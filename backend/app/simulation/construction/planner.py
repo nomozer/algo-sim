@@ -1492,7 +1492,43 @@ def _generate_candidates(
                                 }
                             )
 
+    par_distinct_lines = False
     if gk == "distance_skew_lines" and target_ln1_id and target_ln2_id:
+        with M.using(frame.chart_metric):
+            l1_v, l2_v = lns[target_ln1_id], lns[target_ln2_id]
+            par_distinct_lines = (
+                not MS.skew_lines(l1_v, l2_v)
+                and MS.parallel_lines(l1_v, l2_v)
+                and MS.distance_sq_parallel_lines(l1_v, l2_v) != 0
+            )
+    if par_distinct_lines:
+        # Distinct parallel lines: the line-line distance is transferred to a point-line distance — drop the
+        # perpendicular from a point of one line onto the other (no common-perpendicular / skew-only auxiliaries).
+        pk1 = state.objects[target_ln1_id].canonical_geom_key
+        pk2 = state.objects[target_ln2_id].canonical_geom_key
+        for src_lk, tgt_lid, tgt_lk in ((pk1, target_ln2_id, pk2), (pk2, target_ln1_id, pk1)):
+            if any(
+                r[0] == "perp_point_line_witness" and r[1][1] == tgt_lk and ("point_on_line", (r[1][0], src_lk)) in state.relations
+                for r in state.relations
+            ):
+                continue
+            src_p = next(
+                (pid for pid, pv in sorted(pts.items()) if ("point_on_line", (canonical_point_key(pv), src_lk)) in state.relations),
+                None,
+            )
+            if src_p:
+                candidates.append(
+                    {
+                        "operator_id": "op.project_point_to_line",
+                        "inputs": {"point": src_p, "line": tgt_lid},
+                        "params": {},
+                        "overrides": {"foot": f"K_{src_p}", "segment": f"seg_{src_p}_K", "line": f"ln_{src_p}_K"},
+                        "pending_id": None,
+                        "origin": "AUXILIARY_CONSTRUCTION",
+                        "hint": f"Vì hai đường thẳng song song, chọn {src_p} trên một đường rồi hạ đường vuông góc xuống {tgt_lid}",
+                    }
+                )
+    elif gk == "distance_skew_lines" and target_ln1_id and target_ln2_id:
         candidates.append(
             {
                 "operator_id": "op.common_perpendicular_skew_lines",
@@ -2762,10 +2798,57 @@ def _goal_invalid_precondition(
             return pl, None
         return None, None
 
+    def _resolve_line_checked(ref: Any, label: str) -> tuple[E.Line3 | None, tuple[str, str, str, dict[str, Any]] | None]:
+        r = state.resolve_alias(ref) if isinstance(ref, str) else ref
+        if isinstance(r, str):
+            obj = state.objects.get(r)
+            if obj is not None and obj.object_kind == "line3":
+                return obj.exact_value, None
+            return None, None
+        if isinstance(r, (list, tuple)) and len(r) == 2:
+            resolved_ids = [state.resolve_alias(str(x)) if isinstance(x, str) else x for x in r]
+            if not all(isinstance(x, str) and x in pts for x in resolved_ids):
+                return None, None
+            if pts[resolved_ids[0]] == pts[resolved_ids[1]]:
+                return None, (
+                    deg_status,
+                    "DEGENERATE_COINCIDENT_POINTS",
+                    f"Line operand {label!r} points {list(r)} coincide; the line is undefined.",
+                    {"classification": "DEGENERATE_UNDEFINED_LINE", "operand": label},
+                )
+            return E.Line3.through(pts[resolved_ids[0]], pts[resolved_ids[1]]), None
+        return None, None
+
     for gs in goals:
         gk = gs.goal_kind
         ops = gs.operands
-        if gk in ("distance_planes", "construct_intersection_line"):
+        if gk == "distance_skew_lines":
+            l1, err1 = _resolve_line_checked(ops.get("line1"), "line1")
+            if err1 is not None:
+                return err1
+            l2, err2 = _resolve_line_checked(ops.get("line2"), "line2")
+            if err2 is not None:
+                return err2
+            if l1 is not None and l2 is not None:
+                with M.using(frame.chart_metric):
+                    is_skew = MS.skew_lines(l1, l2)
+                    is_par = (not is_skew) and MS.parallel_lines(l1, l2)
+                    is_coincident = is_par and MS.distance_sq_parallel_lines(l1, l2) == 0
+                if is_coincident:
+                    return (
+                        deg_status,
+                        "DEGENERATE_CONTAINED_INFINITE_INTERSECTION",
+                        f"PRECONDITION_COINCIDENT_LINES: Target lines for {gk} coincide.",
+                        {"classification": "COINCIDENT_LINES", "goal_kind": gk, "mathematical_set_distance": "0"},
+                    )
+                if not is_skew and not is_par:
+                    return (
+                        deg_status,
+                        "DEGENERATE_NON_SKEW_LINES",
+                        "PRECONDITION_INTERSECTING_LINES: Target lines are coplanar and intersect; a line-line distance witness (common perpendicular or parallel transfer) does not exist.",
+                        {"classification": "INTERSECTING_LINES", "goal_kind": gk, "mathematical_inf_distance": "0"},
+                    )
+        elif gk in ("distance_planes", "construct_intersection_line"):
             p1, err1 = _resolve_plane_checked(ops.get("plane1"), "plane1")
             if err1 is not None:
                 return err1

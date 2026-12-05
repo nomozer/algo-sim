@@ -1048,6 +1048,8 @@ def _friendly_learner_text(
             if pt_s:
                 return _normalize_vi_math_prose(f"Quan sát chân đường vuông góc hạ từ {pt_s} xuống đường thẳng để tự suy luận khoảng cách.")
             return "Quan sát hình chiếu và đoạn vuông góc hạ tới đường thẳng mục tiêu để tự suy luận khoảng cách."
+        if goal_kind == "distance_skew_lines" and (node.verification_evidence or {}).get("line_relation") == "parallel_distinct":
+            return "Quan sát hai đường thẳng song song và đoạn vuông góc hạ từ một điểm của đường này xuống đường kia trên mô hình."
         if goal_kind == "distance_skew_lines":
             return "Quan sát hai đường thẳng chéo nhau và yếu tố vuông góc đại diện khoảng cách giữa chúng trên mô hình."
         if goal_kind == "angle_plane_plane":
@@ -1399,6 +1401,8 @@ def _downstream_purpose_clause(
                 return "để xác định khoảng cách theo quan hệ vuông góc tới mặt phẳng."
             if gk == "distance_point_line":
                 return "để xác định khoảng cách vuông góc tới đường thẳng mục tiêu."
+            if gk == "distance_skew_lines" and (ch.verification_evidence or {}).get("line_relation") == "parallel_distinct":
+                return "để xác định khoảng cách giữa hai đường thẳng song song."
             if gk == "distance_skew_lines":
                 return "để xác định khoảng cách giữa hai đường thẳng chéo nhau."
             if gk == "angle_plane_plane":

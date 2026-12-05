@@ -2552,6 +2552,45 @@ def evaluate_goal_if_witnessed(
                 return None
             k1, k2 = canonical_line_key(l1), canonical_line_key(l2)
             pair_sorted = tuple(sorted((k1, k2)))
+            if not MS.skew_lines(l1, l2):
+                # `distance_skew_lines` is the planner lowering of the general "distance between two lines" ask.
+                # Classify exactly before measuring: only DISTINCT PARALLEL lines carry a positive line-line distance
+                # witnessed by a perpendicular dropped from a point of one line to the other line. Intersecting or
+                # coincident lines are rejected by the planner precondition gate; here they are simply not witnessed.
+                if not MS.parallel_lines(l1, l2):
+                    return None
+                d2_par = MS.distance_sq_parallel_lines(l1, l2)
+                if d2_par == 0:
+                    return None
+                for rel in relations:
+                    if rel[0] != "perp_point_line_witness":
+                        continue
+                    src_pk, tgt_lk, foot_pk = rel[1]
+                    if tgt_lk == k2:
+                        src_host = l1
+                    elif tgt_lk == k1:
+                        src_host = l2
+                    else:
+                        continue
+                    src_id = (key_to_ids.get(src_pk) or [None])[0]
+                    foot_id = (key_to_ids.get(foot_pk) or [None])[0]
+                    if not src_id or not foot_id or src_id not in points_by_id or foot_id not in points_by_id:
+                        continue
+                    src_pt, foot_pt = points_by_id[src_id], points_by_id[foot_id]
+                    if MS.distance_sq_point_line(src_pt, src_host) != 0:
+                        continue
+                    d2 = MS.distance_sq(src_pt, foot_pt)
+                    if d2 > 0 and d2 == d2_par:
+                        ans = format_exact_unit_answer(MS.sqrt_rational(d2), unit=unit, dim=1)
+                        return {
+                            "witness_verified": True,
+                            "witness_keys": [k1, k2, src_pk, foot_pk],
+                            "witness_object_ids": [src_id, foot_id],
+                            "line_relation": "parallel_distinct",
+                            "answer": ans["text"],
+                            "answer_exact": ans,
+                        }
+                return None
             d2_ref = MS.distance_sq_skew_lines(l1, l2)
             for rel in relations:
                 if rel[0] == "common_perpendicular_witness" and tuple(sorted((rel[1][0], rel[1][1]))) == pair_sorted:
