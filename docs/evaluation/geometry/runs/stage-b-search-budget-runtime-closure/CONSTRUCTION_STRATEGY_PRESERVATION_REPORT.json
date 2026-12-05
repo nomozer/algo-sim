@@ -1,6 +1,6 @@
 {
   "schema_version": "sbrc-construction-strategy-preservation/1",
-  "generated_at_utc": "2026-12-05T06:21:10.158169+00:00",
+  "generated_at_utc": "2026-12-05T06:29:18.415328+00:00",
   "comparison": "locked candidate vs frozen CICESQ RC (deterministic guide timing in the historical pass; product timing in the fresh pass)",
   "pools": {
     "development_185": {

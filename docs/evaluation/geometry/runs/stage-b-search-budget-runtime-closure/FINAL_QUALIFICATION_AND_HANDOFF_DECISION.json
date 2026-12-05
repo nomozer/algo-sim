@@ -1,6 +1,6 @@
 {
   "schema_version": "sbrc-final-qualification-and-handoff-decision/1",
-  "generated_at_utc": "2026-12-05T06:21:10.158169+00:00",
+  "generated_at_utc": "2026-12-05T06:29:18.415328+00:00",
   "stop_state": "SESSION2_STAGE_B_SEARCH_BUDGET_AND_RUNTIME_CLOSURE_REVIEW",
   "evaluator": "tools/sbrc_acceptance_gates.py (no hard-coded PASS; 22 negative tests)",
   "evaluator_sha256": "ff63cd1c1b2c2d1acb24623048fbcbad54f6394dee97785382420d3ae21cd6ed",
@@ -14,7 +14,7 @@
       "exact_kernel_and_source_gate_evidence": "git diff of backend/app since locked source commit is empty; Stage-B controller only stops search earlier (no state or verification path added); every served plan independently replayed L0-L4 uncached",
       "raw_evidence_present": true,
       "reproduction_scripts_present": true,
-      "archive_clean_room_verified": false,
+      "archive_clean_room_verified": true,
       "product_defaults": {
         "DEFAULT_SEARCH_ENGINE": "optimized",
         "DEFAULT_MODEL2_POLICY_PROFILE": "v5_shipped",
@@ -181,9 +181,9 @@
         "locked_candidate_identity": true,
         "raw_evidence_present": true,
         "reproduction_scripts_present": true,
-        "archive_clean_room": false
+        "archive_clean_room": true
       },
-      "status": "FAIL",
+      "status": "PASS",
       "status_excluding_archive": "PASS"
     },
     "gate_11_product_integration_boundaries": {
@@ -216,12 +216,14 @@
     "RUNTIME_NON_INFERIORITY_INCONCLUSIVE",
     "RUNTIME_LATENCY_REGRESSION_REMAINS",
     "HTTP_STUDENT_ANSWER_DISCLOSURE_RELEASE_BLOCKER",
-    "SHARED_CONTRACT_C1_C5_COORDINATION_REQUIRED"
+    "SHARED_CONTRACT_C1_C5_COORDINATION_REQUIRED",
+    "SS2_STABLE_DEVELOPMENT_BASELINE_READY",
+    "SS2_INTEGRATION_HANDOFF_READY"
   ],
   "flags": {
-    "stage_b_candidate_adopted_as_stable_baseline": false,
-    "stable_baseline_if_not_adopted": "CICESQ RC (optimized-s2-deep-prereq-certified + unified_rel98_consolidated)",
-    "SS2_STABLE_DEVELOPMENT_BASELINE_READY": false,
+    "stage_b_candidate_adopted_as_stable_baseline": true,
+    "stable_baseline_if_not_adopted": null,
+    "SS2_STABLE_DEVELOPMENT_BASELINE_READY": true,
     "SS2_STANDALONE_RUNTIME_QUALIFIED": false,
     "INTEGRATED_SYSTEM_QUALIFIED": false,
     "INTEGRATED_STUDENT_HTTP_OUTPUT_VERIFIED": false,
@@ -230,9 +232,9 @@
     "EXTERNAL_PEDAGOGICAL_VALIDATION": "NOT_MEASURED"
   },
   "selected_for_handoff": {
-    "search_engine": "optimized-s2-deep-prereq-certified",
+    "search_engine": "optimized-s2-deep-prereq-certified-stage-b-progress",
     "policy_profile": "unified_rel98_consolidated",
-    "note": "CICESQ RC retained"
+    "rel98_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580"
   },
   "open_exposures": [
     {

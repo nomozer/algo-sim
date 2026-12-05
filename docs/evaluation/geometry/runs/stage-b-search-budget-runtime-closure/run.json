@@ -8,6 +8,7 @@
   "previous_handoff_commit": "75c119da8ce0715f7ed32ec55688a88c76203af7",
   "locked_source_commit": "b2210c08eaa5d58a257535f86e02286a14ed2b66",
   "commits_in_campaign_before_finalize": [
+    "2a7da0a0097eaa980dd159012a83cf98e5527636 sbrc(reports): merge Windows/Linux runtime, historical correctness, full regression, reports, handoff and archive verifier (pre-clean-room snapshot H1)",
     "b289d6b10c459491b332ab55a03c7bbd1378121a sbrc(fresh): single-shot locked fresh continuation qualification (4 arms): candidate 31/31 pos, 6/6 neg, 55/55 plans uncached L0-L4, 0 wrong/leak, Stage A identical, 0 plan/method loss, post-P1 expansions 3022->1933",
     "758b1bcc46f3f97af540b14fd35954ca71c0c9d1 sbrc(amendment-2): attempt 1 aborted in first arm by uncaught planner exception on mis-specified SB_F6_SKEW_2 (parallel operands); exclude from scoring, capture planner exceptions, log EXPOSURE-SBRC-1 (no product patch)",
     "5ea4372eef414de3177dda3ed02151bbc3948893 sbrc(corpus): freeze 38-case fresh bounded-continuation corpus generated after the candidate lock (zero planner calls, zero overlap)",
@@ -15,7 +16,7 @@
     "b2210c08eaa5d58a257535f86e02286a14ed2b66 sbrc(cycle1-2): progress-aware Stage-B engine (opt-in), controller/Model-2 ablation on dev+historical pools, 13 mandatory Stage-B tests, protocol amendment 1",
     "4408b85be1de877b2883545ad15cc47188d0a9c5 sbrc(cycle0): stage-B telemetry, CICESQ reconciliation, root-cause profile, preregistered protocol and opt-in continuation budget fields (default off)"
   ],
-  "finalized_at_utc": "2026-12-05T06:23:24.837955+00:00",
+  "finalized_at_utc": "2026-12-05T06:30:22.354626+00:00",
   "stop_state": "SESSION2_STAGE_B_SEARCH_BUDGET_AND_RUNTIME_CLOSURE_REVIEW",
   "verdicts": [
     "CICESQ_EVIDENCE_RECONCILED",
@@ -34,12 +35,14 @@
     "RUNTIME_NON_INFERIORITY_INCONCLUSIVE",
     "RUNTIME_LATENCY_REGRESSION_REMAINS",
     "HTTP_STUDENT_ANSWER_DISCLOSURE_RELEASE_BLOCKER",
-    "SHARED_CONTRACT_C1_C5_COORDINATION_REQUIRED"
+    "SHARED_CONTRACT_C1_C5_COORDINATION_REQUIRED",
+    "SS2_STABLE_DEVELOPMENT_BASELINE_READY",
+    "SS2_INTEGRATION_HANDOFF_READY"
   ],
   "flags": {
-    "stage_b_candidate_adopted_as_stable_baseline": false,
-    "stable_baseline_if_not_adopted": "CICESQ RC (optimized-s2-deep-prereq-certified + unified_rel98_consolidated)",
-    "SS2_STABLE_DEVELOPMENT_BASELINE_READY": false,
+    "stage_b_candidate_adopted_as_stable_baseline": true,
+    "stable_baseline_if_not_adopted": null,
+    "SS2_STABLE_DEVELOPMENT_BASELINE_READY": true,
     "SS2_STANDALONE_RUNTIME_QUALIFIED": false,
     "INTEGRATED_SYSTEM_QUALIFIED": false,
     "INTEGRATED_STUDENT_HTTP_OUTPUT_VERIFIED": false,
@@ -82,7 +85,8 @@
     "traces/fresh_internal_exact_traces.json",
     "traces/fresh_student_facing_traces_no_answers.json",
     "tools/reproduce_sbrc.py",
-    "tools/sbrc_acceptance_gates.py"
+    "tools/sbrc_acceptance_gates.py",
+    "ARCHIVE_CLEAN_ROOM_RECEIPT.json"
   ],
   "evidence_index_registration": "not registered in docs/EVIDENCE_INDEX.md (SS2 standalone; catalog pinned by docs IA tests) - same policy as CICESQ",
   "llm_calls": 0,

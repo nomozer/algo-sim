@@ -1,0 +1,85 @@
+{
+  "schema_version": "sbrc-archive-clean-room-receipt/1",
+  "generated_at_utc": "2026-12-05T06:29:05.926802+00:00",
+  "verified_commit_sha": "2a7da0a0097eaa980dd159012a83cf98e5527636",
+  "branch": "feat/geometry-model2-development",
+  "mode": "staging_pre_archive_verification",
+  "archive_rel": "scratch_staging_archive",
+  "checksum_counts": {
+    "archive_entries": 65,
+    "run_dir_entries": 47
+  },
+  "clean_room_checks": {
+    "1_archive_extraction": true,
+    "2_checksums_and_zero_path_leaks": true,
+    "3_git_bundle_recovery": true,
+    "4_frozen_rel98_loading": true,
+    "5_effective_stage_b_configuration": true,
+    "6_p75_46_47_reproduction": true,
+    "7_p75_70_preservation": true,
+    "8_valid_construction_replay": true,
+    "11_student_projection": true,
+    "9_budget_exhaustion_behavior": true,
+    "10_cancellation_and_fallback": true,
+    "12_gate_recomputation": true
+  },
+  "all_checks_passed": true,
+  "child_details": {
+    "stage_b": {
+      "P75_46_mg_cuboid": {
+        "rc": {
+          "plans": 1,
+          "first_plan_expanded": 5,
+          "post_first_plan_expanded": 245,
+          "stop_reason": "GLOBAL_EXPANSION_BUDGET_EXHAUSTED"
+        },
+        "candidate": {
+          "plans": 1,
+          "first_plan_expanded": 5,
+          "post_first_plan_expanded": 128,
+          "stop_reason": "CONTINUATION_PROGRESS_LIMIT"
+        }
+      },
+      "P75_47_mg_rtri": {
+        "rc": {
+          "plans": 1,
+          "first_plan_expanded": 16,
+          "post_first_plan_expanded": 234,
+          "stop_reason": "GLOBAL_EXPANSION_BUDGET_EXHAUSTED"
+        },
+        "candidate": {
+          "plans": 1,
+          "first_plan_expanded": 16,
+          "post_first_plan_expanded": 128,
+          "stop_reason": "CONTINUATION_PROGRESS_LIMIT"
+        }
+      },
+      "P75_70_m0_regtri_vol": {
+        "rc": {
+          "plans": 3,
+          "first_plan_expanded": 2,
+          "post_first_plan_expanded": 127,
+          "stop_reason": "MAX_PLANS_REACHED"
+        },
+        "candidate": {
+          "plans": 3,
+          "first_plan_expanded": 2,
+          "post_first_plan_expanded": 127,
+          "stop_reason": "MAX_PLANS_REACHED"
+        }
+      }
+    },
+    "p75_70_families": [
+      "direct_projection_or_formula",
+      "two_intersecting_lines_perp_plane"
+    ],
+    "replayed_plans": 35,
+    "student_bundles": 22,
+    "budget": {
+      "tiny_status": "SEARCH_RESOURCE_LIMIT",
+      "tiny_stop": "GLOBAL_EXPANSION_BUDGET_EXHAUSTED",
+      "continuation_plans": 1
+    }
+  },
+  "archive_sha256sums_sha256": "09374b76e1b9cc68ffd817221d80fd66c7cee964558e4da1129fd1a113f7b83d"
+}

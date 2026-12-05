@@ -30,8 +30,8 @@ SBRC diagnosed the Stage-B bottleneck (Cycle 0), evaluated 7 controller/Model-2 
    Registered before candidate lock/fresh evaluation. Arm B (`stage_b_max_expansions = 128`) had lower total expansions than C (`1657` vs `1763` on hard cohort) only by luck on `P75_70_m0_regtri_vol`, whose Plan 3 arrived at Stage-B expansion `127` of `128` (`1`-expansion margin before cutoff). Arm B was reclassified as an ablation control, and progress-aware `C_progress_w128` (window re-anchored at every plan milestone, `18`-expansion safety margin on the max observed gap `110`) was selected.
 3. **Protocol Deviation #2 & Exposure `EXPOSURE-SBRC-1` ([preregistered/SBRC_PROTOCOL_AMENDMENT_2.json](preregistered/SBRC_PROTOCOL_AMENDMENT_2.json)):**
    Registered during attempt 1 of fresh evaluation when the **first** arm (`v5_shipped`, before candidate/RC metrics existed) raised `GeometryError: MEASURE_UNDEFINED` on `SB_F6_SKEW_2` because its corpus-authored `distance_skew_lines` operands `P-Q'` and `S-R'` were actually parallel in the box. `SB_F6_SKEW_2` was excluded from scored metrics (corpus bytes untouched) and isolated into an all-arm exposure probe confirming all 4 arms raise the same pre-existing `GeometryError MEASURE_UNDEFINED` instead of failing closed (`EXPOSURE-SBRC-1`, left unpatched to preserve locked source integrity). Scored fresh qualification therefore evaluates `37` cases (`31` positives, `6` negatives).
-4. **Parallel SS1 Advance & Pre-Archive Snapshot Status:**
-   At 13:13:21 +0700, sibling SS1 worktree (`model1-development-optimization`) independently committed Phase 7 (`a4bacf65fdb796bd93fd3f159d543453e464d0e0`), pinning SS2 commit `b289d6b10c459491b332ab55a03c7bbd1378121a`. `MAIN` remained unchanged at `8ce1866a18532869c4fb8717c0bb339b7fe0a601`, and SBRC modified zero files outside SS2 scope (`gate_11 = PASS`). This initial H1 snapshot carries `gate_10 = FAIL (status_excluding_archive = PASS)` pending the Step 6 clean-room verification receipt (`ARCHIVE_CLEAN_ROOM_RECEIPT.json`), which resolves Gate 10 on H2 prior to building the final immutable archive.
+4. **Parallel SS1 Advance & Clean-Room Archive Receipt (`H1`):**
+   At 13:13:21 +0700, sibling SS1 worktree (`model1-development-optimization`) independently committed Phase 7 (`a4bacf65fdb796bd93fd3f159d543453e464d0e0`), pinning SS2 commit `b289d6b10c459491b332ab55a03c7bbd1378121a`. `MAIN` remained unchanged at `8ce1866a18532869c4fb8717c0bb339b7fe0a601`, and SBRC modified zero files outside SS2 scope (`gate_11 = PASS`). Clean-room archive verification executed against clean commit `H1` (`2a7da0a0097eaa980dd159012a83cf98e5527636`, `65` archive entries / `47` run-dir entries, `archive_sha256sums_sha256 = 09374b76e1b9cc68ffd817221d80fd66c7cee964558e4da1129fd1a113f7b83d`) passed **12 / 12** checks ([ARCHIVE_CLEAN_ROOM_RECEIPT.json](ARCHIVE_CLEAN_ROOM_RECEIPT.json), `replayed_plans = 35`, `student_bundles = 22`), resolving Gate 10 to **`PASS`** and setting `stage_b_candidate_adopted_as_stable_baseline = true` and `SS2_STABLE_DEVELOPMENT_BASELINE_READY = true`.
 
 ---
 
@@ -143,7 +143,7 @@ SBRC diagnosed the Stage-B bottleneck (Cycle 0), evaluated 7 controller/Model-2 
 ### Final Readiness (Q27–Q34)
 
 - **Q27. Candidate nào nên được bàn giao?**  
-  The locked standalone SBRC candidate **`optimized-s2-deep-prereq-certified-stage-b-progress`** + **`unified_rel98_consolidated`** (if Gate 10 passes on clean-room archive check, or CICESQ RC as fallback per rule — `stage_b_candidate_adopted_as_stable_baseline` is computed dynamically by `sbrc_acceptance_gates.py`, never hardcoded), kept opt-in while product defaults remain `optimized` + `v5_shipped`.
+  The locked standalone SBRC candidate **`optimized-s2-deep-prereq-certified-stage-b-progress`** + **`unified_rel98_consolidated`** (`stage_b_candidate_adopted_as_stable_baseline = true`, [SS2_STABLE_CANDIDATE_MANIFEST.json](SS2_STABLE_CANDIDATE_MANIFEST.json), computed dynamically by `sbrc_acceptance_gates.py`), kept opt-in while product defaults remain `optimized` + `v5_shipped`.
 
 - **Q28. Có cần thay trọng số Model 2 không?**  
   **No (`NO_ADDITIONAL_TRAINING_REQUIRED`).** Rel98 (`efc30dde...`) stayed byte-identical, passed all 98D `construction-policy-features/5` compatibility checks with zero silent padding, improved Stage A cleanly, and coordinated with Stage-B bounding with zero method losses.
@@ -166,16 +166,16 @@ SBRC diagnosed the Stage-B bottleneck (Cycle 0), evaluated 7 controller/Model-2 
   **Yes — specification and fixtures handed off completely, live HTTP enforcement still pending in integration.** See [SS2_COORDINATED_INTEGRATION_HANDOFF.md](SS2_COORDINATED_INTEGRATION_HANDOFF.md) §2 and the verified offline projection contract `student-construction-bundle/1` (`374/374` offline bundles, `0` leaks).
 
 - **Q34. SS2 có đủ điều kiện chuyển sang integration không?**  
-  - **As SS2 stable development baseline / handoff specification:** Gates 1–7, 9, 11 = `PASS`; Gate 10 `status_excluding_archive = PASS` (awaiting H1 clean-room staging verification receipt in Step 6 -> H2).  
+  - **As SS2 stable development baseline / handoff specification:** **Yes (`SS2_STABLE_DEVELOPMENT_BASELINE_READY = true`, `SS2_INTEGRATION_HANDOFF_READY` emitted; Gates 1–7, 9, 10, 11 = `PASS`).**  
   - **For Owner-authorized production/integrated merge (`SS2_READY_FOR_OWNER_AUTHORIZED_COORDINATED_INTEGRATION`):** **Not yet (`false`)** — blocked on Gate 8 Linux `mp=1` (`1.0572 > 1.05`), plus shared blockers `HTTP_STUDENT_ANSWER_DISCLOSURE_RELEASE_BLOCKER`, `SHARED_CONTRACT_C1_C5_COORDINATION_REQUIRED`, and unmeasured `H-1` / `Full T3`. Recommend Owner/SS1/Shared-Core integration window proceed with shared HTTP projection + C3/C5 contracts while keeping `optimized` + `v5_shipped` as product default until either Linux `mp=1` variance / GC isolation or coordinated integrated benchmark resolves Gate 8.
 
 ---
 
-## 4. Gates 1–11 & §13 Verdicts Summary (H1 Pre-Archive State)
+## 4. Gates 1–11 & §13 Verdicts Summary
 
 Source: [FINAL_QUALIFICATION_AND_HANDOFF_DECISION.json](FINAL_QUALIFICATION_AND_HANDOFF_DECISION.json) (computed by [tools/sbrc_acceptance_gates.py](tools/sbrc_acceptance_gates.py), zero hard-coded PASS, verified by 22 negative fault-injection tests).
 
-| Gate | Description | Status (H1) | Key Observed Evidence |
+| Gate | Description | Status | Key Observed Evidence |
 |---|---|---|---|
 | Gate 1 | Mathematical correctness | **PASS** | `0` wrong-served, `0` invalid witness, `686/686` L0–L4 uncached replay |
 | Gate 2 | Stage-A preservation | **PASS** | `0` Stage-A mismatches across `430` cases; `31/31` Fresh pos, `6/6` Fresh neg |
@@ -186,7 +186,29 @@ Source: [FINAL_QUALIFICATION_AND_HANDOFF_DECISION.json](FINAL_QUALIFICATION_AND_
 | Gate 7 | Windows runtime | **PASS** | Idle host `7.626%`, `mp=1` `[0.6535, 0.9851]`, `mp=3` `[0.4740, 0.9497]` |
 | Gate 8 | Linux 4c/4g runtime | **FAIL** | `mp=3` `[0.4804, 0.9478]` & hard `[0.5114, 0.9294]` PASS; **`mp=1` `1.0572 > 1.05`** |
 | Gate 9 | Resource safety | **PASS** | Peak RSS `89.7 MiB`, cgroup `353.9 MiB`, `0` contamination, clean cancel/workers |
-| Gate 10 | Regression & reproducibility | **PASS (excl. archive)** / `FAIL` pre-receipt | `13995` pass (`0` fail), `11/11` freeze, `166` cache verify; awaiting H1 receipt -> H2 |
+| Gate 10 | Regression & reproducibility | **PASS** | `13995` pass (`0` fail), `11/11` freeze, `166` cache verify, `12/12` clean-room ([ARCHIVE_CLEAN_ROOM_RECEIPT.json](ARCHIVE_CLEAN_ROOM_RECEIPT.json)) |
 | Gate 11 | Product & integration boundaries | **PASS** | Defaults untouched, MAIN `8ce1866a1` untouched, SS1 Phase 7 separate, no Cand 167 |
 
-*(H1 staging clean-room receipt and final H2 Gate 10 `PASS` update will be appended after Step 6 clean-room verification.)*
+### Emitted §13 Verdicts (`19` active verdicts in `FINAL_QUALIFICATION_AND_HANDOFF_DECISION.json`)
+
+- `CICESQ_EVIDENCE_RECONCILED`
+- `STAGE_B_ROOT_CAUSE_VERIFIED`
+- `ADAPTIVE_CONTINUATION_SEARCH_GAIN_VERIFIED`
+- `STAGE_B_SEARCH_EFFICIENCY_IMPROVED`
+- `FIRST_PLAN_CAPABILITY_PRESERVED`
+- `FROZEN_REL98_PRESERVED`
+- `NO_ADDITIONAL_TRAINING_REQUIRED`
+- `MEANINGFUL_CONSTRUCTION_STRATEGIES_PRESERVED`
+- `SS2_STUDENT_PROJECTION_VERIFIED`
+- `FULL_PLAN_REPLAY_VERIFIED`
+- `FULL_DEVELOPMENT_GEOMETRY_REGRESSION_PASS`
+- `HISTORICAL_FREEZE_SUBJECTS_VERIFIED`
+- `WINDOWS_RUNTIME_NON_INFERIORITY_VERIFIED`
+- `RUNTIME_NON_INFERIORITY_INCONCLUSIVE` *(Linux `mp=1` CI upper `1.0572 > 1.05`)*
+- `RUNTIME_LATENCY_REGRESSION_REMAINS` *(Linux `mp=1` + non-Stage-B `mp=3` deltas)*
+- `HTTP_STUDENT_ANSWER_DISCLOSURE_RELEASE_BLOCKER` *(OPEN, outside SS2)*
+- `SHARED_CONTRACT_C1_C5_COORDINATION_REQUIRED` *(OPEN, outside SS2)*
+- `SS2_STABLE_DEVELOPMENT_BASELINE_READY`
+- `SS2_INTEGRATION_HANDOFF_READY`
+
+Strictly withheld (`NOT` emitted): `LINUX_4C4G_QUALIFIED`, `STAGE_B_LATENCY_REGRESSION_CLOSED`, `SS2_STANDALONE_RUNTIME_QUALIFIED`, `SS2_READY_FOR_OWNER_AUTHORIZED_COORDINATED_INTEGRATION`.
