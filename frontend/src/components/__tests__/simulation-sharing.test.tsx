@@ -41,10 +41,10 @@ describe("Simplified Simulation Sharing UI, Read-only Viewer & Routing", () => {
 
         function TestApp() {
           const [mode, setMode] = useState("dialog-public");
-          const [contentRev, setContentRev] = useState(1);
+          const [editVer, setEditVer] = useState(1);
           const view = useAppStore((s) => s.view);
           window.__setTestMode = setMode;
-          window.__setContentRev = setContentRev;
+          window.__setEditVer = setEditVer;
           if (mode === "viewer" || view === "shared") {
             return React.createElement(SharedSimulationView);
           }
@@ -54,14 +54,15 @@ describe("Simplified Simulation Sharing UI, Read-only Viewer & Routing", () => {
           return React.createElement(ShareSimulationDialog, {
             open: true,
             onClose: () => {},
-            title: isPublic ? sample.title : "Hình chóp cá nhân rev " + contentRev,
+            title: isPublic ? sample.title : "Hình chóp cá nhân rev " + editVer,
             problemStatement: sample.problemText || sample.envelope.description,
             scene,
             activeSampleId: sampleId,
             activeHistoryId: historyId,
             hasActiveEditedScene: !isPublic,
-            editSessionId: isPublic ? null : "edit-session-" + contentRev,
-            currentStepIndex: contentRev === 1 ? 1 : 2,
+            editSessionId: isPublic ? null : "edit-session-" + editVer,
+            editVersion: editVer,
+            currentStepIndex: editVer === 1 ? 1 : 2,
             cameraPose: { position: [5, 5, 5], target: [0, 0, 0] },
           });
         }
@@ -75,6 +76,10 @@ describe("Simplified Simulation Sharing UI, Read-only Viewer & Routing", () => {
         window.__resetAppStore = () => {
           useAppStore.getState().reset();
         };
+        window.__seedTabStepProgress = (tabId, current, total) => {
+          useAppStore.getState().setTabStepProgress(tabId, current, total);
+        };
+        window.__readTabStepProgress = () => useAppStore.getState().tabStepProgress;
         window.__resolveRoute = resolveLocationRoute;
         window.__readAppViewAndDest = () => {
           const raw = window.sessionStorage.getItem("axo_intended_destination_v1");
@@ -226,6 +231,35 @@ describe("Simplified Simulation Sharing UI, Read-only Viewer & Routing", () => {
             return;
           }
 
+          if (parsedUrl.pathname === "/api/shares/validPoseStepShare123" && method === "GET") {
+            shareCalls.push({ method, url: parsedUrl.pathname });
+            await route.fulfill({
+              status: 200,
+              contentType: "application/json",
+              body: JSON.stringify({
+                shareId: "validPoseStepShare123",
+                schemaVersion: "simulation-share-snapshot/1",
+                readOnly: true,
+                title: "Bài chia sẻ giữ bước 2",
+                createdAt: "2026-12-01T10:00:00Z",
+                snapshot: {
+                  schemaVersion: "simulation-share-snapshot/1",
+                  title: "Bài chia sẻ giữ bước 2",
+                  problemStatement: "Cho hình chóp S.ABCD có SA vuông góc với đáy.",
+                  simulationId: "geometry.solid3d",
+                  domain: "geometry",
+                  scene3d: sampleEnvelopeScene,
+                  stepOverrides: {},
+                  presentation: {
+                    stepIndex: 1,
+                    cameraPose: { position: [7, 6, 8], target: [0, 1, 0] },
+                  },
+                },
+              }),
+            });
+            return;
+          }
+
           if (parsedUrl.pathname === "/api/shares/revokedShare123") {
             await route.fulfill({
               status: 410,
@@ -361,7 +395,7 @@ describe("Simplified Simulation Sharing UI, Read-only Viewer & Routing", () => {
         expect(await page.locator("#btn-share-revoke-init").count()).toBe(0);
 
         // Editing content clears old cached URL box and mints a NEW revision share on next Copy
-        await page.evaluate(() => { (window as any).__setContentRev(2); });
+        await page.evaluate(() => { (window as any).__setEditVer(2); });
         await page.waitForFunction(() => (document.getElementById("ws-share-link-input") as HTMLInputElement | null)?.value === "");
         await page.click("#btn-share-copy-link");
         await page.waitForFunction(() => document.querySelector("#btn-share-copy-link")?.textContent?.includes("Đã sao chép"));
@@ -370,7 +404,7 @@ describe("Simplified Simulation Sharing UI, Read-only Viewer & Routing", () => {
 
         // Backend 503 on Copy shows honest Vietnamese inline error without leaking raw server text
         postMode = "503";
-        await page.evaluate(() => { (window as any).__setContentRev(3); });
+        await page.evaluate(() => { (window as any).__setEditVer(3); });
         await page.click("#btn-share-copy-link");
         await page.waitForSelector("#ws-share-feedback.is-error", { timeout: 3000 });
         const errTxt = (await page.textContent("#ws-share-feedback")) ?? "";
@@ -393,14 +427,26 @@ describe("Simplified Simulation Sharing UI, Read-only Viewer & Routing", () => {
         const robotsContent = await page.locator('meta[name="robots"]').getAttribute("content");
         expect(robotsContent).toBe("noindex, nofollow");
 
-        // 5. Revoked (410) & missing (404) share identical "Liên kết này không còn khả dụng."
+        // Preserves stepIndex & does not mutate tabStepProgress
+        await page.evaluate(() => {
+          (window as any).__seedTabStepProgress("tab-isolation-check", 2, 5);
+          (window as any).__openShareRoute("validPoseStepShare123");
+        });
+        await page.waitForSelector('li.step-row[data-step="1"][aria-current="step"]', { timeout: 3000 });
+        expect(await page.evaluate(() => (window as any).__readTabStepProgress())).toEqual({
+          "tab-isolation-check": { current: 2, total: 5 },
+        });
+
+        // 5. Revoked (410) & missing (404) share identical "Liên kết này không còn khả dụng." with NO Retry button
         await page.evaluate(() => { (window as any).__openShareRoute("revokedShare123"); });
         await page.waitForSelector(".axo-error-title", { timeout: 3000 });
         expect(await page.textContent(".axo-error-title")).toBe("Liên kết này không còn khả dụng.");
+        expect(await page.locator("#btn-axo-error-retry").count()).toBe(0);
 
         await page.evaluate(() => { (window as any).__openShareRoute("missingShare123"); });
         await page.waitForTimeout(100);
         expect(await page.textContent(".axo-error-title")).toBe("Liên kết này không còn khả dụng.");
+        expect(await page.locator("#btn-axo-error-retry").count()).toBe(0);
 
         await page.evaluate(() => { (window as any).__openShareRoute("badSchema123"); });
         await page.waitForTimeout(100);

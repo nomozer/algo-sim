@@ -755,4 +755,199 @@ describe("Personal Library Store & LibraryView Đã lưu Tabs (Stage X)", () => 
     expect(samplesHtml).not.toContain('id="lib-tab-shared"');
     expect(samplesHtml).toContain('src="/assets/library/samples/pyramid-three-point-section.svg"');
   });
+
+  it("drops stale fetchSavedLibrary responses after resetLibraryState / logout (generation guard)", async () => {
+    const makeItem = (
+      id: number,
+      overrides: Partial<ReturnType<typeof usePersonalLibraryStore.getState>["items"][number]> = {},
+    ) => ({
+      id,
+      sourceKind: "public_sample" as const,
+      sourceRef: `sample-${id}`,
+      sampleId: null,
+      title: `Bài ${id}`,
+      simulationId: "generic.semantic_program",
+      solidFamily: "pyramid",
+      stepCount: 6,
+      availability: "available" as const,
+      canOpen: true,
+      savedAt: "2026-12-02T00:00:00Z",
+      updatedAt: "2026-12-02T00:00:00Z",
+      ...overrides,
+    });
+    useAuthStore.setState({
+      user: {
+        id: 88,
+        email: "race@example.test",
+        displayName: "Race User",
+        role: "student",
+        mustChangePassword: false,
+      },
+      resolved: true,
+    });
+
+    let resolveFetch!: (res: Response) => void;
+    const inflight = new Promise<Response>((resolve) => {
+      resolveFetch = resolve;
+    });
+    vi.spyOn(globalThis, "fetch").mockReturnValueOnce(inflight);
+
+    const fetchPromise = usePersonalLibraryStore.getState().fetchSavedLibrary();
+    useAuthStore.setState({ user: null, resolved: true });
+    usePersonalLibraryStore.getState().resetLibraryState();
+
+    resolveFetch(
+      new Response(
+        JSON.stringify({
+          items: [makeItem(999, { title: "Stale Secret Item" })],
+          maxItems: 100,
+        }),
+        { status: 200 },
+      ),
+    );
+    await fetchPromise;
+
+    expect(usePersonalLibraryStore.getState().items).toEqual([]);
+    expect(usePersonalLibraryStore.getState().status).toBe("idle");
+  });
+
+  it("DP-2 re-save from hidden open active tab stages hidden=true history backing row without History resurrection", async () => {
+    const makeItem = (
+      id: number,
+      overrides: Partial<ReturnType<typeof usePersonalLibraryStore.getState>["items"][number]> = {},
+    ) => ({
+      id,
+      sourceKind: "public_sample" as const,
+      sourceRef: `sample-${id}`,
+      sampleId: null,
+      title: `Bài ${id}`,
+      simulationId: "generic.semantic_program",
+      solidFamily: "pyramid",
+      stepCount: 6,
+      availability: "available" as const,
+      canOpen: true,
+      savedAt: "2026-12-02T00:00:00Z",
+      updatedAt: "2026-12-02T00:00:00Z",
+      ...overrides,
+    });
+    registerAllSimulations();
+    useAppStore.getState().reset();
+    historyStore.clear();
+    useAuthStore.setState({
+      user: {
+        id: 77,
+        email: "student@example.test",
+        displayName: "HS",
+        role: "student",
+        mustChangePassword: false,
+      },
+      resolved: true,
+    });
+    const baseEnv = publicCatalog()[0]!.envelope;
+    useAppStore.getState().loadEnvelope(
+      baseEnv,
+      undefined,
+      "Cho hình chóp S.ABCD đều",
+      "dp2-hid-resave-1",
+      { skipHistoryRecord: true, savedItemId: 501 },
+    );
+
+    const calls: Array<{ url: string; body: Record<string, unknown> }> = [];
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
+      const url = String(input);
+      const body = init?.body ? (JSON.parse(String(init.body)) as Record<string, unknown>) : {};
+      calls.push({ url, body });
+      if (url.includes("/api/history")) {
+        return new Response(JSON.stringify({ ok: true }), { status: 200 });
+      }
+      if (url.includes("/api/library/saved")) {
+        return new Response(
+          JSON.stringify({
+            item: makeItem(502, {
+              sourceKind: "personal_history",
+              sourceRef: "dp2-hid-resave-1",
+              title: "S.ABCD",
+            }),
+            alreadySaved: false,
+          }),
+          { status: 201 },
+        );
+      }
+      return new Response("{}", { status: 200 });
+    });
+
+    const outcome = await usePersonalLibraryStore.getState().toggleSaveSimulation({
+      sourceKind: "personal_history",
+      sourceRef: "dp2-hid-resave-1",
+      title: "S.ABCD",
+    });
+
+    expect(outcome.ok).toBe(true);
+    expect(outcome.status).toBe("saved");
+    expect(calls[0]?.url).toContain("/api/history");
+    expect(calls[0]?.body.hidden).toBe(true);
+    expect(calls[1]?.url).toContain("/api/library/saved");
+    expect(historyStore.list().some((h) => h.id === "dp2-hid-resave-1")).toBe(false);
+  });
+
+  it("queues pendingSavedTabRehydrate when hydrating a persisted DP-2 hidden saved tab without local History", () => {
+    registerAllSimulations();
+    useAppStore.getState().reset();
+    historyStore.clear();
+
+    const storeMap = new Map<string, string>();
+    const memStorage: Storage = {
+      get length() {
+        return storeMap.size;
+      },
+      clear: () => storeMap.clear(),
+      getItem: (k) => storeMap.get(k) ?? null,
+      key: (idx) => Array.from(storeMap.keys())[idx] ?? null,
+      removeItem: (k) => {
+        storeMap.delete(k);
+      },
+      setItem: (k, v) => {
+        storeMap.set(k, v);
+      },
+    };
+    memStorage.setItem(
+      "algosim.workspace_tabs_session.v1",
+      JSON.stringify({
+        version: 1,
+        libraryTabOpen: false,
+        libraryUiState: { search: "", category: "all", scrollTop: 0, activeTab: "samples" },
+        activeTabId: "tab-hist-dp2-reload-1",
+        activeWorkspaceTabId: "tab-hist-dp2-reload-1",
+        view: "workspace",
+        tabs: [
+          {
+            id: "tab-hist-dp2-reload-1",
+            kind: "simulation",
+            sampleId: null,
+            historyId: "dp2-reload-1",
+            savedItemId: 808,
+            initialStepIndex: 2,
+            title: "Hình ẩn đã lưu",
+          },
+        ],
+      }),
+    );
+    vi.stubGlobal("window", {
+      sessionStorage: memStorage,
+      location: { pathname: "/simulation/dp2-reload-1", hash: "", search: "" },
+    });
+
+    try {
+      useAppStore.getState().hydrateWorkspaceSession({ force: true });
+      useAppStore.getState().syncLocationRoute("/simulation/dp2-reload-1", "", "");
+      expect(useAppStore.getState().view).toBe("workspace");
+      expect(useAppStore.getState().routeFailure).toBeNull();
+      expect(useAppStore.getState().pendingSavedTabRehydrate).toEqual({
+        savedItemId: 808,
+        historyId: "dp2-reload-1",
+      });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });

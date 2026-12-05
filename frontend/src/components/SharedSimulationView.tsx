@@ -1,5 +1,4 @@
 import { useEffect } from "react";
-import { anchorOfGeometryStep } from "../simulations/domains/geometry/scene3d-model";
 import { useAppStore } from "../state/store";
 import { AxoErrorExperience } from "./AxoErrorExperience";
 import { AxoWorkspaceV62 } from "./SimulationWorkspace";
@@ -8,6 +7,8 @@ export function SharedSimulationView() {
   const status = useAppStore((s) => s.sharedViewerStatus);
   const record = useAppStore((s) => s.sharedViewerRecord);
   const errorMsg = useAppStore((s) => s.sharedViewerError);
+  const activeShareId = useAppStore((s) => s.activeShareId);
+  const openSharedSnapshot = useAppStore((s) => s.openSharedSnapshot);
   const hasInAppNavigation = useAppStore((s) => s.hasInAppNavigation);
   const escapeFromError = useAppStore((s) => s.escapeFromError);
   const goHome = useAppStore((s) => s.goHome);
@@ -84,16 +85,19 @@ export function SharedSimulationView() {
         onBack={() => escapeFromError()}
         onGoHome={() => goHome()}
         onOpenLibrary={() => openLibrary()}
+        onSecondaryRetry={
+          status === "unavailable" && activeShareId
+            ? () => void openSharedSnapshot(activeShareId, { replaceHistory: true })
+            : undefined
+        }
       />
     );
   }
 
   const snap = record.snapshot;
   const stepIdx = snap.presentation?.stepIndex;
-  const initialAnchor =
-    typeof stepIdx === "number" && Number.isInteger(stepIdx) && stepIdx >= 0
-      ? anchorOfGeometryStep(snap.scene3d, stepIdx)
-      : undefined;
+  const initialPedStepIdx =
+    typeof stepIdx === "number" && Number.isInteger(stepIdx) && stepIdx >= 0 ? stepIdx : null;
 
   return (
     <AxoWorkspaceV62
@@ -103,7 +107,7 @@ export function SharedSimulationView() {
       tieuDe={snap.title || record.title}
       hybrid={snap.hybridView ?? null}
       routeDSimulation={snap.routeDSimulation ?? null}
-      initialStep={initialAnchor}
+      initialPedagogicalStepIndex={initialPedStepIdx}
       readOnlyShared={true}
       sharedMeta={{
         shareId: record.shareId,

@@ -488,6 +488,7 @@ export function AxoWorkspaceV62({
   routeDSimulation,
   alternativePlans,
   initialStep,
+  initialPedagogicalStepIndex = null,
   initialSelectedId = null,
   initialDockCollapsed,
   initialTbCollapsed,
@@ -509,6 +510,7 @@ export function AxoWorkspaceV62({
   routeDSimulation?: RouteDSimulationSummary | null;
   alternativePlans?: VerifiedAlternativePlan[] | null;
   initialStep?: number;
+  initialPedagogicalStepIndex?: number | null;
   initialSelectedId?: string | null;
   initialDockCollapsed?: boolean;
   initialTbCollapsed?: boolean;
@@ -819,6 +821,7 @@ export function AxoWorkspaceV62({
   useEffect(() => {
     if (readOnlyShared || invalidSceneReason || !activeHistoryId || tong <= 0) return;
     if (useAuthStore.getState().user === null) return;
+    if (!historyStore.list().some((h) => h.id === activeHistoryId)) return;
     const syncKey = `${activeHistoryId}:${tong}`;
     if (lastSyncedStepKeyRef.current === syncKey) return;
     lastSyncedStepKeyRef.current = syncKey;
@@ -912,6 +915,15 @@ export function AxoWorkspaceV62({
   );
 
   const resolveInitialAnchor = (snap = initialRecoveredSnapshot) => {
+    if (
+      typeof initialPedagogicalStepIndex === "number" &&
+      Number.isInteger(initialPedagogicalStepIndex) &&
+      initialPedagogicalStepIndex >= 0 &&
+      dsBuoc.length > 0
+    ) {
+      const idx = Math.min(initialPedagogicalStepIndex, Math.max(0, dsBuoc.length - 1));
+      return dsBuoc[idx]?.anchor ?? anchorOfGeometryStep(day, 0);
+    }
     if (typeof initialStep === "number") {
       return resolvePedagogicalStepAnchor(initialStep);
     }
@@ -1077,7 +1089,9 @@ export function AxoWorkspaceV62({
   const [savedCameraPose, setSavedCameraPose] = useState<SceneCameraPose | null>(
     () => initialRecoveredSnapshot?.camera ?? (readOnlyShared ? sharedMeta?.cameraPose ?? null : null),
   );
-  const latestCameraPoseRef = useRef<SceneCameraPose | null>(initialRecoveredSnapshot?.camera ?? null);
+  const latestCameraPoseRef = useRef<SceneCameraPose | null>(
+    initialRecoveredSnapshot?.camera ?? (readOnlyShared ? sharedMeta?.cameraPose ?? null : null),
+  );
 
   const wsBodyRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLElement>(null);
@@ -1392,12 +1406,13 @@ export function AxoWorkspaceV62({
   const giamChuyenDong = prefersReducedMotion();
 
   useEffect(() => {
+    if (readOnlyShared) return;
     const state = useAppStore.getState();
     const { activeTabId: resolvedId } = resolveEffectiveWorkspaceTabs(state);
     if (resolvedId && tong > 0) {
       state.setTabStepProgress(resolvedId, buocHinh + 1, tong);
     }
-  }, [buocHinh, tong, problemSnapshotKey]);
+  }, [readOnlyShared, buocHinh, tong, problemSnapshotKey]);
 
   // Stage Y1: Định vị cuộn MỘT LẦN khi mở Bottom Sheet trên mobile/tablet hẹp (sau khi layout sheet mở xong)
   // - Mở qua nhãn Đề bài (#canvas-mobile-prob-badge): scrollTop = 0 để lộ trọn ĐỀ BÀI.
@@ -1447,7 +1462,8 @@ export function AxoWorkspaceV62({
   }, [isSheetMode, sheetSnap]);
 
   const persistStepProgress = (anchorStep: number) => {
-    if (!activeHistoryId) return;
+    if (readOnlyShared || !activeHistoryId) return;
+    if (!historyStore.list().some((h) => h.id === activeHistoryId)) return;
     const cursorIdx = timChiSoBuocSuPham(anchorStep);
     historyStore.touch(activeHistoryId, { lastCursor: cursorIdx });
     queueMicrotask(() => {
@@ -2079,6 +2095,7 @@ export function AxoWorkspaceV62({
             wasSheetModeRef.current = nextIsSheet;
             setIsSheetMode(nextIsSheet);
             setSheetDragHeightPx(null);
+            setMoreMenuOpen(false);
             if (!nextIsSheet) {
               setDockCollapsed((prev) => (sheetSnap !== "closed" ? false : prev));
             } else {
@@ -2620,7 +2637,11 @@ export function AxoWorkspaceV62({
           ref={stageRef}
           className={`stage-3d${!isStudyInfoOpen ? " is-dock-collapsed" : ""}${
             tbCollapsed ? " is-tb-collapsed" : ""
-          }${compactStage ? " is-compact-stage" : ""}${isSheetMode ? " is-sheet-mode" : ""}`}
+          }${compactStage ? " is-compact-stage" : ""}${isSheetMode ? " is-sheet-mode" : ""}${
+            moreMenuOpen || wsDeleteModal !== null || wsRenameModal !== null || (shareDialogOpen && isFullscreenStage)
+              ? " has-stage-overlay"
+              : ""
+          }`}
           id="stage-3d-box"
         >
           <div
@@ -2903,6 +2924,7 @@ export function AxoWorkspaceV62({
                 onClick={(e) => {
                   moreOpenedByKeyboardRef.current = e.detail === 0;
                   setShareDialogOpen(false);
+                  setGeoCustomOpen(false);
                   setMoreMenuOpen((prev) => !prev);
                 }}
               >
@@ -3237,12 +3259,14 @@ export function AxoWorkspaceV62({
             activeHistoryId={activeHistoryId}
             hasActiveEditedScene={hasActiveEditedScene}
             editSessionId={activeEditSessionId}
+            editVersion={committedVersionRef.current}
             stepOverrides={activeStepOverrides}
             currentStepIndex={buocHinh}
             displayedStepCount={tong}
             cameraPose={latestCameraPoseRef.current}
             readOnlyShared={readOnlyShared}
             sharedShareId={sharedMeta?.shareId ?? null}
+            portalToBody={!isFullscreenStage}
           />
 
           {/* ── PLAYBACK P-A CAPSULE (BOTTOM-LEFT OF STAGE) ───────────────── */}
@@ -4518,6 +4542,7 @@ export function AxoWorkspaceV62({
                           priorStepIds: priorStepIdsForEdit,
                           scene3d: sceneKhung,
                           supersedeInFlight: supersede,
+                          expectedCommittedVersion: committedVersionRef.current,
                         });
                         if (
                           reqSeq !== editRequestSeqRef.current
@@ -4559,6 +4584,16 @@ export function AxoWorkspaceV62({
                           setEditingStepIndex(null);
                           setStepEditRunning(false);
                           setStepEditError(null);
+                          useToastStore.getState().showToast({
+                            id: "step-edit-auth-error",
+                            tone: "error",
+                            title:
+                              res.error_code === "HTTP_401"
+                                ? "Phiên đăng nhập đã hết hạn"
+                                : "Không có quyền chỉnh sửa bước dựng hình",
+                            description: res.learner_error,
+                            durationMs: 5000,
+                          });
                           void useAuthStore.getState().refresh();
                         } else {
                           setStepEditError(res.learner_error);
@@ -5542,6 +5577,7 @@ export function SimulationWorkspace() {
           (active.envelope as { alternative_plans?: VerifiedAlternativePlan[] | null })
             .alternative_plans ?? null
         }
+        initialPedagogicalStepIndex={activeWorkspaceTab?.initialStepIndex ?? null}
       />
     );
   }

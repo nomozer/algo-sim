@@ -48,8 +48,16 @@ describe("token CSS — var() hỏng là lỗi IM LẶNG, phải chặn bằng t
    * animation vẽ dần cạnh. Hợp lệ, không phải token ma.
    * `--geo3d-cao-khung`: chiều cao canvas khả dụng, do `scene3d-playback.tsx` đo và gán (`caoKhungKhaDung`); mọi chỗ
    * dùng đều có giá trị dự phòng `var(--geo3d-cao-khung, min(…))`.
+   * `--cam-compact-w`, `--cam-compact-h`: kích thước khung camera compact sheet do `PhotoProblemDialog.tsx` tính theo tỉ lệ video và viewport thực tế (`compactSize`), đều có fallback trong `global.css`.
+   * `--axo-home-avail-h`: chiều cao khả dụng dưới header khi ghim đáy ô nhập trên `#view-home`, do `HomeView.tsx` đo từ `visualViewport` và gán inline với fallback `calc(100dvh - 44px)`.
    */
-  const RUNTIME_VARS = new Set(["--len", "--geo3d-cao-khung"]);
+  const RUNTIME_VARS = new Set([
+    "--len",
+    "--geo3d-cao-khung",
+    "--cam-compact-w",
+    "--cam-compact-h",
+    "--axo-home-avail-h",
+  ]);
 
   it("mọi var(--token) trong global.css đều được định nghĩa", () => {
     const defined = new Set([...definedTokens(tokensCss), ...definedTokens(globalCss)]);

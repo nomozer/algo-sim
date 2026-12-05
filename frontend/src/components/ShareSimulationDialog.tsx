@@ -33,6 +33,7 @@ export interface ShareSimulationDialogProps {
   readonly activeHistoryId: string | null;
   readonly hasActiveEditedScene: boolean;
   readonly editSessionId: string | null;
+  readonly editVersion?: number;
   readonly stepOverrides?: Record<string, string>;
   readonly currentStepIndex: number;
   readonly displayedStepCount?: number;
@@ -103,6 +104,7 @@ export function ShareSimulationDialog({
   activeHistoryId,
   hasActiveEditedScene,
   editSessionId,
+  editVersion,
   stepOverrides,
   currentStepIndex,
   displayedStepCount,
@@ -130,10 +132,11 @@ export function ShareSimulationDialog({
         activeSampleId,
         activeHistoryId,
         hasActiveEditedScene,
+        editVersion,
         title,
         problemStatement,
       }),
-    [activeSampleId, activeHistoryId, hasActiveEditedScene, title, problemStatement],
+    [activeSampleId, activeHistoryId, hasActiveEditedScene, editVersion, title, problemStatement],
   );
 
   const roundedCamKey = cameraPose
@@ -152,6 +155,7 @@ export function ShareSimulationDialog({
         activeSampleId ?? "",
         activeHistoryId ?? "",
         hasActiveEditedScene ? "1" : "0",
+        editVersion ?? 0,
         title.trim(),
         problemStatement.trim(),
         currentStepIndex,
@@ -165,6 +169,7 @@ export function ShareSimulationDialog({
       activeSampleId,
       activeHistoryId,
       hasActiveEditedScene,
+      editVersion,
       title,
       problemStatement,
       currentStepIndex,

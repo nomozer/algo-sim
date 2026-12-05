@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import { Suspense, useEffect, useRef, useState } from "react";
 import {
   AxoErrorExperience,
@@ -27,8 +28,10 @@ import { AxoScrollbar } from "./components/AxoScrollbar";
 import { recoverCachedCatalogScene3D } from "./data/sample-catalog-meta";
 import { recoverCatalogScene3DAsync } from "./data/sample-loader";
 import { hopLeScene3D } from "./simulations/domains/geometry/scene3d-model";
+import type { SimulationEnvelope } from "./simulations/types";
 import { useAppStore } from "./state/store";
 import { useAuthStore } from "./state/auth";
+import { historyStore } from "./state/history";
 import { usePersonalLibraryStore } from "./state/library";
 import { LIBRARY_TAB_ID } from "./state/workspace-tab-identity";
 import { isChunkLoadError, lazyWithRetry, resetFailedLazyChunks } from "./utils/lazy-with-retry";
@@ -269,6 +272,7 @@ export default function App() {
   const leftRailMobileOpen = useAppStore((s) => s.leftRailMobileOpen);
   const accountModalOpen = useAppStore((s) => s.accountModalOpen);
   const loadingSampleId = useAppStore((s) => s.loadingSampleId);
+  const pendingSavedTabRehydrate = useAppStore((s) => s.pendingSavedTabRehydrate);
   const libraryTabOpen = useAppStore((s) => s.libraryTabOpen);
   const libraryUiState = useAppStore((s) => s.libraryUiState);
 
@@ -299,7 +303,7 @@ export default function App() {
 
   useEffect(() => {
     if (!guestHeaderMenuOpen || typeof window === "undefined") return;
-    const onPointerDown = (e: MouseEvent) => {
+    const onPointerDown = (e: Event) => {
       if (guestHeaderRef.current && !guestHeaderRef.current.contains(e.target as Node)) {
         setGuestHeaderMenuOpen(false);
       }
@@ -309,10 +313,10 @@ export default function App() {
         setGuestHeaderMenuOpen(false);
       }
     };
-    window.addEventListener("mousedown", onPointerDown);
+    window.addEventListener("pointerdown", onPointerDown);
     window.addEventListener("keydown", onKeyDown);
     return () => {
-      window.removeEventListener("mousedown", onPointerDown);
+      window.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("keydown", onKeyDown);
     };
   }, [guestHeaderMenuOpen]);
@@ -576,6 +580,67 @@ export default function App() {
   }, [authResolved, user?.id]);
 
   useEffect(() => {
+    if (!authResolved || !pendingSavedTabRehydrate) return;
+    const req = pendingSavedTabRehydrate;
+    if (useAppStore.getState().view !== "workspace") {
+      useAppStore.getState().setPendingSavedTabRehydrate(null);
+      return;
+    }
+    if (!user) {
+      const cur = useAppStore.getState();
+      cur.setPendingSavedTabRehydrate(null);
+      if (cur.view === "workspace" && !cur.active) {
+        useAppStore.setState({
+          routeFailure: {
+            kind: "not_found",
+            requestedPath: typeof window !== "undefined" ? window.location.pathname : null,
+          },
+        });
+      }
+      return;
+    }
+    let cancelled = false;
+    const startUserId = user.id;
+    void usePersonalLibraryStore
+      .getState()
+      .openSavedSimulation(req.savedItemId)
+      .then((out) => {
+        if (cancelled) return;
+        const cur = useAppStore.getState();
+        cur.setPendingSavedTabRehydrate(null);
+        if ((useAuthStore.getState().user?.id ?? null) !== startUserId) return;
+        if (cur.view !== "workspace") return;
+        if (out.ok && out.status === "personal_history" && out.historyItem) {
+          const h = out.historyItem;
+          const inVisibleHistory = historyStore.list().some((x) => x.id === h.id);
+          cur.loadEnvelope(
+            h.envelope as unknown as SimulationEnvelope,
+            undefined,
+            h.originalInput ?? undefined,
+            h.id,
+            {
+              skipHistoryRecord: !inVisibleHistory,
+              savedItemId: req.savedItemId,
+              initialStepIndex: typeof h.lastCursor === "number" ? h.lastCursor : null,
+            },
+          );
+          return;
+        }
+        if (cur.view === "workspace" && !cur.active) {
+          useAppStore.setState({
+            routeFailure: {
+              kind: "not_found",
+              requestedPath: typeof window !== "undefined" ? window.location.pathname : null,
+            },
+          });
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [authResolved, user?.id, pendingSavedTabRehydrate]);
+
+  useEffect(() => {
     const AUTH_FLOW_VIEWS = new Set(["login", "register", "forgot", "reset", "verify", "activate"]);
     const prevView = prevViewForAuthRef.current;
     prevViewForAuthRef.current = view;
@@ -610,6 +675,13 @@ export default function App() {
 
     if (prevUserId === null && user !== null) {
       void executePostAuthRestorationAndPendingSave(user);
+    } else if (prevUserId !== null && user !== null && prevUserId !== user.id) {
+      clearIntendedDestination();
+      usePersonalLibraryStore.getState().resetLibraryState();
+      const liveView = useAppStore.getState().view;
+      if (liveView === "login" || liveView === "register" || user.mustChangePassword) {
+        void executePostAuthRestorationAndPendingSave(user);
+      }
     } else if (prevUserId !== null && user === null) {
       clearIntendedDestination();
       usePersonalLibraryStore.getState().resetLibraryState();
@@ -620,8 +692,10 @@ export default function App() {
         useAppStore.getState().enterGuestWorkspaceAfterLogout();
       } else if (liveView === "library") {
         // Keep user on public Library while wiping any authenticated private state/history.
+        const currentTab = useAppStore.getState().libraryUiState.activeTab;
         useAppStore.getState().enterGuestWorkspaceAfterLogout();
         useAppStore.getState().openLibrary();
+        useAppStore.getState().setLibraryUiState({ activeTab: currentTab });
       }
     }
   }, [user, view, setView]);
@@ -635,6 +709,12 @@ export default function App() {
       if (liveView === "account") {
         saveIntendedDestination({ kind: "home", originUserId: null });
         setView("login");
+      }
+      return;
+    }
+    if (user.mustChangePassword) {
+      if (liveView !== "reset") {
+        setView("reset");
       }
       return;
     }
@@ -829,11 +909,17 @@ export default function App() {
       if ((recovered as { scene3d?: unknown }).scene3d != null) {
         const cur = useAppStore.getState();
         if (cur.active?.envelope === active.envelope) {
+          const inVisibleHistory = Boolean(
+            cur.activeHistoryId && historyStore.list().some((x) => x.id === cur.activeHistoryId),
+          );
           cur.loadEnvelope(
             recovered,
             cur.activeSampleId ?? undefined,
             cur.active.problemStatement ?? undefined,
             cur.activeHistoryId ?? undefined,
+            {
+              skipHistoryRecord: Boolean(cur.activeHistoryId && !cur.activeSampleId && !inVisibleHistory),
+            },
           );
         }
       }
@@ -1135,7 +1221,7 @@ export default function App() {
                     type="button"
                     id="btn-open-login"
                     role="menuitem"
-                    className="header-guest-menu-item nav-link btn-auth-ghost"
+                    className="header-guest-menu-item"
                     onClick={() => {
                       setGuestHeaderMenuOpen(false);
                       setView("login");
@@ -1147,7 +1233,7 @@ export default function App() {
                     type="button"
                     id="btn-open-signup"
                     role="menuitem"
-                    className="header-guest-menu-item btn-primary nav-cta btn-auth-primary"
+                    className="header-guest-menu-item"
                     onClick={() => {
                       setGuestHeaderMenuOpen(false);
                       setView("register");

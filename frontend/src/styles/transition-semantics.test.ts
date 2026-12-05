@@ -61,6 +61,9 @@ const LAYOUT_EXCEPTIONS: Record<string, string> = {
     "Ô nhập đề trên màn Bài toán mới là khối cuối cùng trong khung căn giữa của " +
     "`#view-home` (không có nội dung học tập nào đứng sau nó trong dòng chảy tài liệu); " +
     "chuyển động `height` mượt theo số dòng gõ giúp tránh giật khung nhập và không đẩy chỗ nhìn.",
+  ".axo-modal-dialog.photo-dialog.camera-fullscreen.dark-surface.is-camera-sheet":
+    "Camera sheet nằm trong lớp nền modal `position: fixed` tách hoàn toàn khỏi dòng chảy tài liệu " +
+    "nên chuyển động `width`/`height` khi mở rộng hoặc thu gọn không bao giờ đẩy nội dung hay chỗ nhìn bên dưới.",
   /* ⛔ `.app-nav-shell` đã gỡ khỏi danh sách cùng cột điều hướng trái. Ngoại lệ
      ấy cấp phép cho `transition` trên bề rộng một ngăn đóng/mở được; hàng ngang
      thay nó không đổi kích thước nên không cần — và giữ lại một ngoại lệ không

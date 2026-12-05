@@ -1726,7 +1726,9 @@ export function LeftSidebar() {
                         }
                         clearIntendedDestination();
                         clearSavedDraftAttachments();
-                        enterGuestWorkspaceAfterLogout();
+                        if (useAppStore.getState().view !== "library") {
+                          enterGuestWorkspaceAfterLogout();
+                        }
                       });
                     }}
                   >

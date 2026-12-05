@@ -8,6 +8,7 @@ import {
 import {
   AXO_PENDING_AUTH_SAVE_KEY,
   PENDING_AUTH_SAVE_TTL_MS,
+  resolveActiveTabHistorySnapshot,
   triggerAuthRouteRedirect,
 } from "./auth-navigation-context";
 import { historyStore, upsertServerHistory } from "./history";
@@ -217,6 +218,8 @@ interface PersonalLibraryState {
   resetLibraryState: () => void;
 }
 
+let libraryRequestGen = 0;
+
 export const usePersonalLibraryStore = create<PersonalLibraryState>((set, get) => ({
   items: [],
   status: "idle",
@@ -255,6 +258,7 @@ export const usePersonalLibraryStore = create<PersonalLibraryState>((set, get) =
   },
 
   resetLibraryState: () => {
+    libraryRequestGen += 1;
     writePersistedPendingAuthSave(null);
     set({
       items: [],
@@ -267,11 +271,15 @@ export const usePersonalLibraryStore = create<PersonalLibraryState>((set, get) =
   },
 
   fetchSavedLibrary: async (opts) => {
+    const reqGen = libraryRequestGen;
     const user = useAuthStore.getState().user;
     if (!user) {
       set({ items: [], status: "idle", hasFetched: false, errorMessage: null });
       return;
     }
+    const startUserId = user.id;
+    const isStale = () =>
+      reqGen !== libraryRequestGen || (useAuthStore.getState().user?.id ?? null) !== startUserId;
     if (!opts?.silent || (!get().hasFetched && get().status === "idle")) {
       set({ status: "loading", errorMessage: null });
     }
@@ -280,11 +288,13 @@ export const usePersonalLibraryStore = create<PersonalLibraryState>((set, get) =
         method: "GET",
         credentials: "include",
       });
+      if (isStale()) return;
       if (res.status === 401) {
         set({ items: [], status: "idle", hasFetched: false, errorMessage: null });
         return;
       }
       const body = await res.json().catch(() => ({}));
+      if (isStale()) return;
       if (res.status === 503 && body?.errorCode === "LIBRARY_UNAVAILABLE") {
         set({
           items: [],
@@ -317,6 +327,7 @@ export const usePersonalLibraryStore = create<PersonalLibraryState>((set, get) =
         errorMessage: null,
       });
     } catch {
+      if (isStale()) return;
       set({
         status: "error",
         hasFetched: true,
@@ -354,6 +365,11 @@ export const usePersonalLibraryStore = create<PersonalLibraryState>((set, get) =
       return { ok: false, status: "auth_required" };
     }
 
+    const reqGen = libraryRequestGen;
+    const startUserId = auth.user.id;
+    const isStale = () =>
+      reqGen !== libraryRequestGen || (useAuthStore.getState().user?.id ?? null) !== startUserId;
+
     if (get().pendingKeys[key]) {
       return { ok: false, status: "busy" };
     }
@@ -371,6 +387,9 @@ export const usePersonalLibraryStore = create<PersonalLibraryState>((set, get) =
           method: "DELETE",
           credentials: "include",
         }).catch(() => null);
+        if (isStale()) {
+          return { ok: false, status: "error", toastTone: "error", toastTitle: "Phiên đăng nhập đã thay đổi" };
+        }
         if (!res) {
           return {
             ok: false,
@@ -380,6 +399,9 @@ export const usePersonalLibraryStore = create<PersonalLibraryState>((set, get) =
           };
         }
         const body = await res.json().catch(() => ({}));
+        if (isStale()) {
+          return { ok: false, status: "error", toastTone: "error", toastTitle: "Phiên đăng nhập đã thay đổi" };
+        }
         if (res.status === 503 && body?.errorCode === "LIBRARY_UNAVAILABLE") {
           set({ status: "unavailable" });
           return {
@@ -425,14 +447,18 @@ export const usePersonalLibraryStore = create<PersonalLibraryState>((set, get) =
             ? historyStore.list().find((h) => h.id === normalizedRef) ?? null
             : null,
         alreadySavedToast: "Đã lưu vào thư viện",
+        reqGen,
+        startUserId,
         set,
       });
     } finally {
-      set((s) => {
-        const nextPending = { ...s.pendingKeys };
-        delete nextPending[key];
-        return { pendingKeys: nextPending };
-      });
+      if (!isStale()) {
+        set((s) => {
+          const nextPending = { ...s.pendingKeys };
+          delete nextPending[key];
+          return { pendingKeys: nextPending };
+        });
+      }
     }
   },
 
@@ -445,6 +471,10 @@ export const usePersonalLibraryStore = create<PersonalLibraryState>((set, get) =
     if (!auth.user) {
       return { ok: false, status: "auth_required" };
     }
+    const reqGen = libraryRequestGen;
+    const startUserId = auth.user.id;
+    const isStale = () =>
+      reqGen !== libraryRequestGen || (useAuthStore.getState().user?.id ?? null) !== startUserId;
     const key = librarySourceKey(sourceKind, normalizedRef);
     if (get().pendingKeys[key]) {
       return { ok: false, status: "busy" };
@@ -461,18 +491,26 @@ export const usePersonalLibraryStore = create<PersonalLibraryState>((set, get) =
             ? historyStore.list().find((h) => h.id === normalizedRef) ?? localHistorySnapshot ?? null
             : null,
         alreadySavedToast: "Mô phỏng đã có trong thư viện",
+        reqGen,
+        startUserId,
         set,
       });
     } finally {
-      set((s) => {
-        const nextPending = { ...s.pendingKeys };
-        delete nextPending[key];
-        return { pendingKeys: nextPending };
-      });
+      if (!isStale()) {
+        set((s) => {
+          const nextPending = { ...s.pendingKeys };
+          delete nextPending[key];
+          return { pendingKeys: nextPending };
+        });
+      }
     }
   },
 
   unsaveById: async (savedId) => {
+    const reqGen = libraryRequestGen;
+    const startUserId = useAuthStore.getState().user?.id ?? null;
+    const isStale = () =>
+      reqGen !== libraryRequestGen || (useAuthStore.getState().user?.id ?? null) !== startUserId;
     const key = `id:${savedId}`;
     if (get().pendingKeys[key]) {
       return { ok: false, status: "busy" };
@@ -481,7 +519,7 @@ export const usePersonalLibraryStore = create<PersonalLibraryState>((set, get) =
     const removedIdx = prevItems.findIndex((item) => item.id === savedId);
     const removedItem = removedIdx >= 0 ? prevItems[removedIdx]! : null;
     const rollbackItem = () => {
-      if (!removedItem) return;
+      if (!removedItem || isStale()) return;
       set((s) => {
         if (s.items.some((item) => item.id === savedId)) return s;
         const next = [...s.items];
@@ -499,6 +537,9 @@ export const usePersonalLibraryStore = create<PersonalLibraryState>((set, get) =
         method: "DELETE",
         credentials: "include",
       }).catch(() => null);
+      if (isStale()) {
+        return { ok: false, status: "error", toastTone: "error", toastTitle: "Phiên đăng nhập đã thay đổi" };
+      }
       if (!res) {
         rollbackItem();
         return {
@@ -517,6 +558,9 @@ export const usePersonalLibraryStore = create<PersonalLibraryState>((set, get) =
       if (!res.ok) {
         rollbackItem();
         const body = await res.json().catch(() => ({}));
+        if (isStale()) {
+          return { ok: false, status: "error", toastTone: "error", toastTitle: "Phiên đăng nhập đã thay đổi" };
+        }
         return {
           ok: false,
           status: res.status === 503 ? "unavailable" : "error",
@@ -530,21 +574,33 @@ export const usePersonalLibraryStore = create<PersonalLibraryState>((set, get) =
         status: "unsaved",
       };
     } finally {
-      set((s) => {
-        const nextPending = { ...s.pendingKeys };
-        delete nextPending[key];
-        return { pendingKeys: nextPending };
-      });
+      if (!isStale()) {
+        set((s) => {
+          const nextPending = { ...s.pendingKeys };
+          delete nextPending[key];
+          return { pendingKeys: nextPending };
+        });
+      }
     }
   },
 
   openSavedSimulation: async (savedId) => {
+    const reqGen = libraryRequestGen;
+    const startUserId = useAuthStore.getState().user?.id ?? null;
+    const isStale = () =>
+      reqGen !== libraryRequestGen || (useAuthStore.getState().user?.id ?? null) !== startUserId;
     try {
       const res = await fetch(`/api/library/saved/${savedId}/open`, {
         method: "GET",
         credentials: "include",
       });
+      if (isStale()) {
+        return { ok: false, status: "error", errorMessage: "Phiên đăng nhập đã thay đổi." };
+      }
       const body = await res.json().catch(() => ({}));
+      if (isStale()) {
+        return { ok: false, status: "error", errorMessage: "Phiên đăng nhập đã thay đổi." };
+      }
       if (res.status === 410 && body?.errorCode === "SHARE_REVOKED") {
         set((s) => ({
           items: s.items.map((item) =>
@@ -660,6 +716,8 @@ async function commitSavePost(params: {
   stepCount?: number;
   localHistorySnapshot: ReturnType<typeof historyStore.list>[number] | null;
   alreadySavedToast: string;
+  reqGen: number;
+  startUserId: number | null;
   set: (
     partial:
       | Partial<PersonalLibraryState>
@@ -673,18 +731,32 @@ async function commitSavePost(params: {
     stepCount,
     localHistorySnapshot,
     alreadySavedToast,
+    reqGen,
+    startUserId,
     set,
   } = params;
+  const isStale = () =>
+    reqGen !== libraryRequestGen || (useAuthStore.getState().user?.id ?? null) !== startUserId;
   const resolvedStepCount =
     typeof stepCount === "number" && Number.isInteger(stepCount) && stepCount > 0
       ? stepCount
       : undefined;
   // Flush personal_history to `/api/history` first (0 analyze calls).
+  // For DP-2 hidden simulations opened from Saved Library, preserve `hidden: true` so re-saving never resurrects History.
   let historySynced = true;
-  if (sourceKind === "personal_history" && localHistorySnapshot) {
-    historySynced = await upsertServerHistory(localHistorySnapshot, {
-      stepCount: resolvedStepCount ?? stepCountOfEnvelopeLite(localHistorySnapshot.envelope),
-    }).catch(() => false);
+  if (sourceKind === "personal_history") {
+    const resolvedSnapshot = localHistorySnapshot ?? resolveActiveTabHistorySnapshot(normalizedRef);
+    const shouldHideHistoryRow =
+      Boolean(resolvedSnapshot) && !historyStore.list().some((h) => h.id === normalizedRef);
+    if (resolvedSnapshot) {
+      historySynced = await upsertServerHistory(resolvedSnapshot, {
+        stepCount: resolvedStepCount ?? stepCountOfEnvelopeLite(resolvedSnapshot.envelope),
+        ...(shouldHideHistoryRow ? { hidden: true } : {}),
+      }).catch(() => false);
+      if (isStale()) {
+        return { ok: false, status: "error", toastTone: "error", toastTitle: "Phiên đăng nhập đã thay đổi" };
+      }
+    }
   }
 
   const res = await fetch("/api/library/saved", {
@@ -697,6 +769,9 @@ async function commitSavePost(params: {
       ...(resolvedStepCount ? { stepCount: resolvedStepCount } : {}),
     }),
   }).catch(() => null);
+  if (isStale()) {
+    return { ok: false, status: "error", toastTone: "error", toastTitle: "Phiên đăng nhập đã thay đổi" };
+  }
 
   if (!res) {
     return {
@@ -707,6 +782,9 @@ async function commitSavePost(params: {
     };
   }
   const body = await res.json().catch(() => ({}));
+  if (isStale()) {
+    return { ok: false, status: "error", toastTone: "error", toastTitle: "Phiên đăng nhập đã thay đổi" };
+  }
   if (res.status === 409 && body?.errorCode === "LIBRARY_LIMIT_REACHED") {
     return {
       ok: false,

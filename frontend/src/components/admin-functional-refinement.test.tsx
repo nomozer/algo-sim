@@ -3,12 +3,14 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { renderToString } from "react-dom/server";
 import {
   AdminWorkspaceView,
+  buildBulkErrorCsvContent,
   computeFloatingMenuPosition,
   foldAdminSearchText,
   formatActivationInviteLabel,
   getBulkConfirmModalSpec,
   getConfirmModalSpec,
   resolveAdminDotsActionScope,
+  sanitizeCsvFormulaCell,
   type AdminUserItem,
 } from "./AdminWorkspaceView";
 import { useAuthStore } from "../state/auth";
@@ -466,5 +468,35 @@ describe("AdminWorkspaceView — Functional Refinement & Honesty Gates", () => {
     // Unread notification row uses neutral surface + blue dot (no fixed blue row tint)
     expect(css).toContain(".admin-notif-row.is-unread {\n  background: var(--surface);");
     expect(css).not.toContain(".admin-notif-row.is-unread {\n  background: var(--accent-sky-tint);");
+  });
+
+  it("neutralizes CSV formula cells and merges client validation + server-rejected rows sorted by rowNum", () => {
+    expect(sanitizeCsvFormulaCell("=CMD|'/C calc'!A0")).toBe("\"'=CMD|'/C calc'!A0\"");
+    expect(sanitizeCsvFormulaCell("+SUM(1,2)")).toBe("\"'+SUM(1,2)\"");
+    expect(sanitizeCsvFormulaCell("-2+3")).toBe("\"'-2+3\"");
+    expect(sanitizeCsvFormulaCell("@SUM(A1)")).toBe("\"'@SUM(A1)\"");
+    expect(sanitizeCsvFormulaCell("\tmalicious")).toBe("\"'\tmalicious\"");
+    expect(sanitizeCsvFormulaCell('Normal "Text"')).toBe('"Normal ""Text"""');
+
+    const csv = buildBulkErrorCsvContent([
+      {
+        rowNum: 5,
+        rawName: "Server Rejected",
+        rawEmail: "dup@example.test",
+        rawSchool: "THPT B",
+        reason: "=HTTP_409_EMAIL_EXISTS",
+      },
+      {
+        rowNum: 2,
+        rawName: "=1+1",
+        rawEmail: "bad-email",
+        rawSchool: "+THPT A",
+        reason: "Email không hợp lệ",
+      },
+    ]);
+    const lines = csv.split("\r\n");
+    expect(lines).toHaveLength(3);
+    expect(lines[1]).toContain('2,"\'=1+1","bad-email","\'+THPT A","Email không hợp lệ"');
+    expect(lines[2]).toContain('5,"Server Rejected","dup@example.test","THPT B","\'=HTTP_409_EMAIL_EXISTS"');
   });
 });

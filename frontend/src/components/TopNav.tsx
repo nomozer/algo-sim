@@ -704,7 +704,7 @@ export function TopNavAccount({ initialOpen = false }: { initialOpen?: boolean }
         ? "Giáo viên"
         : "Học sinh";
 
-  const quotaMax =
+  const baseDailyLimit =
     typeof user.dailyLimit === "number" && user.dailyLimit > 0
       ? user.dailyLimit
       : user.role === "admin"
@@ -712,6 +712,11 @@ export function TopNavAccount({ initialOpen = false }: { initialOpen?: boolean }
         : user.role === "teacher"
           ? 80
           : 15;
+  const quotaMax =
+    baseDailyLimit +
+    (typeof user.bonusQuotaToday === "number" && user.bonusQuotaToday > 0
+      ? user.bonusQuotaToday
+      : 0);
   const quotaUsed = Math.min(
     quotaMax,
     typeof user.usedToday === "number" ? user.usedToday : 0,
@@ -829,7 +834,9 @@ export function TopNavAccount({ initialOpen = false }: { initialOpen?: boolean }
                     void import("./ProblemInput")
                       .then((m) => m.clearSavedDraftAttachments())
                       .catch(() => {});
-                    useAppStore.getState().enterGuestWorkspaceAfterLogout();
+                    if (useAppStore.getState().view !== "library") {
+                      useAppStore.getState().enterGuestWorkspaceAfterLogout();
+                    }
                   });
                 }}
                 aria-label="Đăng xuất"

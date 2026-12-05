@@ -102,21 +102,29 @@ export function buildShareSourceKey(params: {
   readonly activeSampleId: string | null;
   readonly activeHistoryId: string | null;
   readonly hasActiveEditedScene: boolean;
+  readonly editVersion?: number | null;
   readonly title: string;
   readonly problemStatement: string;
 }): string {
+  const verSuffix =
+    params.hasActiveEditedScene &&
+    typeof params.editVersion === "number" &&
+    Number.isInteger(params.editVersion) &&
+    params.editVersion > 1
+      ? `:v${params.editVersion}`
+      : "";
   if (params.activeSampleId && params.hasActiveEditedScene) {
-    return `edited-sample:${params.activeSampleId}`.slice(0, 128);
+    return `edited-sample:${params.activeSampleId}${verSuffix}`.slice(0, 128);
   }
   if (params.activeHistoryId) {
     const cleanHist = params.activeHistoryId.replace(/[^A-Za-z0-9:_-]/g, "_");
-    return `${params.hasActiveEditedScene ? "edited-hist" : "history"}:${cleanHist}`.slice(0, 128);
+    return `${params.hasActiveEditedScene ? "edited-hist" : "history"}:${cleanHist}${verSuffix}`.slice(0, 128);
   }
   if (params.activeSampleId) {
     return `sample:${params.activeSampleId}`.slice(0, 128);
   }
   const hash = stableShortHash(`${params.title}|${params.problemStatement}`);
-  return `inline:${hash}`;
+  return `inline:${hash}${verSuffix}`.slice(0, 128);
 }
 
 export function buildClientSnapshotPayload(params: {
@@ -227,7 +235,8 @@ function resolveNetworkFailure(action: ShareActionContext): {
   kind: ShareApiErrorKind;
   message: string;
 } {
-  const isOffline = typeof navigator !== "undefined" && navigator.onLine === false;
+  const isOffline =
+    typeof navigator !== "undefined" && navigator.onLine === false;
   const kind: ShareApiErrorKind = isOffline ? "network_offline" : "unavailable";
   return {
     kind,
@@ -288,11 +297,7 @@ export async function createSimulationShare(params: {
     });
     const parsed = await parseJsonOrUnavailable<OwnerShareState & Record<string, unknown>>(res);
     if ("unavailable" in parsed) {
-      return {
-        ok: false,
-        kind: "unavailable",
-        message: mapShareFailureMessage("unavailable", "", "create"),
-      };
+      return { ok: false, kind: "unavailable", message: mapShareFailureMessage("unavailable", "", "create") };
     }
     if (!res.ok) {
       const err = classifyErrorResponse(res.status, parsed.json, "create");
@@ -315,11 +320,7 @@ export async function fetchPublicSharedSnapshot(
     });
     const parsed = await parseJsonOrUnavailable<PublicSharedSimulationRecord & Record<string, unknown>>(res);
     if ("unavailable" in parsed) {
-      return {
-        ok: false,
-        kind: "unavailable",
-        message: mapShareFailureMessage("unavailable", "", "open"),
-      };
+      return { ok: false, kind: "unavailable", message: mapShareFailureMessage("unavailable", "", "open") };
     }
     if (!res.ok) {
       const err = classifyErrorResponse(res.status, parsed.json, "open");

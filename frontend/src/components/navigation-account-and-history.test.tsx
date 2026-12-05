@@ -13,6 +13,8 @@ import {
 } from "./TopNav";
 import { registerAllSimulations } from "../simulations";
 import { __resetHistoryForTest } from "../state/history";
+import { publicCatalog } from "../data/offline-catalog";
+import { registerDraftAttachmentsClearHandler } from "../state/auth-navigation-context";
 import { useAppStore } from "../state/store";
 import { useAuthStore } from "../state/auth";
 
@@ -561,6 +563,81 @@ describe("Auth Reset Token & TopNav Account Popover Parity", () => {
     expect(appSrc).toContain('id="btn-account-page-open-settings"');
     expect(appSrc).toContain('id="btn-account-page-verify"');
     expect(appSrc).toContain('id="btn-account-page-go-home"');
+  });
+
+  it("clears draft/active state, closes last tab to entered home, and wipes Account A state including attachments on Account B switch", () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(JSON.stringify({ items: [] }), { status: 200 })),
+    );
+
+    const draftClearedSpy = vi.fn();
+    const unregisterDraftClear = registerDraftAttachmentsClearHandler(draftClearedSpy);
+    try {
+      const sample = publicCatalog()[0]!;
+      useAuthStore.setState({
+        user: {
+          id: 101,
+          email: "account.a@example.test",
+          displayName: "User A",
+          role: "student",
+          mustChangePassword: false,
+          emailVerified: true,
+        },
+        resolved: true,
+      });
+
+      useAppStore.getState().loadEnvelope(sample.envelope, sample.id);
+      expect(useAppStore.getState().active).not.toBeNull();
+      const firstSimTabId = useAppStore.getState().activeTabId!;
+
+      // Switching to draft tab clears previous simulation pointers
+      useAppStore.getState().openDraftWorkspaceTab();
+      useAppStore.getState().activateWorkspaceTab("tab-draft-new");
+      expect(useAppStore.getState().active).toBeNull();
+      expect(useAppStore.getState().activeSampleId).toBeNull();
+      expect(useAppStore.getState().activeHistoryId).toBeNull();
+
+      // Re-activate sim tab, close both tabs -> last close returns to entered home (guestEnteredApp: true)
+      useAppStore.getState().activateWorkspaceTab(firstSimTabId);
+      useAppStore.getState().closeWorkspaceTab(firstSimTabId);
+      useAppStore.getState().closeWorkspaceTab("tab-draft-new");
+      expect(useAppStore.getState().view).toBe("home");
+      expect(useAppStore.getState().guestEnteredApp).toBe(true);
+
+      // Account A -> Account B switch wipes workspace, library, shared viewer, and registered draft attachments
+      useAppStore.getState().loadEnvelope(sample.envelope, sample.id);
+      useAppStore.setState({
+        libraryTabOpen: true,
+        activeShareId: "stale-share-id",
+        leftRailSearchQuery: "secret query",
+        leftRailSearchOpen: true,
+      });
+      draftClearedSpy.mockClear();
+      useAuthStore.setState({
+        user: {
+          id: 202,
+          email: "account.b@example.test",
+          displayName: "User B",
+          role: "teacher",
+          mustChangePassword: false,
+          emailVerified: true,
+        },
+        resolved: true,
+      });
+
+      const afterSwitch = useAppStore.getState();
+      expect(afterSwitch.view).toBe("home");
+      expect(afterSwitch.workspaceTabs).toEqual([]);
+      expect(afterSwitch.active).toBeNull();
+      expect(afterSwitch.activeShareId).toBeNull();
+      expect(afterSwitch.libraryTabOpen).toBe(false);
+      expect(afterSwitch.leftRailSearchOpen).toBe(false);
+      expect(afterSwitch.leftRailSearchQuery).toBe("");
+      expect(draftClearedSpy).toHaveBeenCalledTimes(1);
+    } finally {
+      unregisterDraftClear();
+    }
   });
 
 });

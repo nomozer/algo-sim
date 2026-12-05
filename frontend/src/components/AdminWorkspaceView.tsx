@@ -108,6 +108,35 @@ export function formatActivationInviteLabel(
   }
 }
 
+export function sanitizeCsvFormulaCell(value: unknown): string {
+  const raw = String(value ?? "");
+  const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
+
+export function buildBulkErrorCsvContent(
+  rows: ReadonlyArray<{
+    rowNum: number;
+    rawName: string;
+    rawEmail: string;
+    rawSchool: string;
+    reason: string;
+  }>,
+): string {
+  const header = "Số dòng,Họ và tên,Email,Trường/Đơn vị,Lý do lỗi";
+  const sorted = [...rows].sort((a, b) => a.rowNum - b.rowNum);
+  const lines = sorted.map((r) =>
+    [
+      r.rowNum,
+      sanitizeCsvFormulaCell(r.rawName),
+      sanitizeCsvFormulaCell(r.rawEmail),
+      sanitizeCsvFormulaCell(r.rawSchool),
+      sanitizeCsvFormulaCell(r.reason),
+    ].join(","),
+  );
+  return [header, ...lines].join("\r\n");
+}
+
 export function getConfirmModalSpec(type: AdminConfirmActionType, targetUser: AdminUserItem): {
   title: string;
   desc: string;
@@ -1135,6 +1164,9 @@ export function AdminWorkspaceView({
   const [bulkFileSize, setBulkFileSize] = useState("");
   const [bulkFileExt, setBulkFileExt] = useState("");
   const [bulkRows, setBulkRows] = useState<BulkImportRowItem[]>([]);
+  const [bulkServerErrors, setBulkServerErrors] = useState<
+    Array<{ rowNum: number; rawName: string; rawEmail: string; rawSchool: string; reason: string }>
+  >([]);
   const [bulkFilter, setBulkFilter] = useState<"all" | "valid" | "error">("all");
   const [bulkPreviewPage, setBulkPreviewPage] = useState(1);
   const [bulkErrorMsg, setBulkErrorMsg] = useState("");
@@ -2580,7 +2612,7 @@ export function AdminWorkspaceView({
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       showToastMsg("Đã bắt đầu tải tệp mẫu axo-mau-nhap-tai-khoan.csv (cấu trúc 3 cột chuẩn).", "info");
     } catch {
       showToastMsg("Không thể tạo hoặc tải tệp mẫu CSV trên trình duyệt này.", "error");
@@ -2588,17 +2620,21 @@ export function AdminWorkspaceView({
   };
 
   const handleDownloadBulkErrorCsv = () => {
-    const errRows = bulkRows.filter((r) => !r.isValid);
-    if (errRows.length === 0) {
+    const clientErrRows = bulkRows
+      .filter((r) => !r.isValid)
+      .map((r) => ({
+        rowNum: r.rowNum,
+        rawName: r.rawName,
+        rawEmail: r.rawEmail,
+        rawSchool: r.rawSchool,
+        reason: r.reason,
+      }));
+    const mergedErrRows = [...clientErrRows, ...bulkServerErrors];
+    if (mergedErrRows.length === 0) {
       showToastMsg("Không có dòng lỗi nào cần tải.", "info");
       return;
     }
-    const header = "Số dòng,Họ và tên,Email,Trường/Đơn vị,Lý do lỗi";
-    const lines = errRows.map((r) => {
-      const esc = (v: string) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-      return [r.rowNum, esc(r.rawName), esc(r.rawEmail), esc(r.rawSchool), esc(r.reason)].join(",");
-    });
-    const csv = [header, ...lines].join("\r\n");
+    const csv = buildBulkErrorCsvContent(mergedErrRows);
     try {
       const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
@@ -2608,8 +2644,8 @@ export function AdminWorkspaceView({
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToastMsg(`Đã bắt đầu tải danh sách ${errRows.length} dòng lỗi (.csv).`, "info");
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToastMsg(`Đã bắt đầu tải danh sách ${mergedErrRows.length} dòng lỗi (.csv).`, "info");
     } catch {
       showToastMsg("Không thể tạo hoặc tải tệp danh sách lỗi CSV trên trình duyệt này.", "error");
     }
@@ -2644,6 +2680,7 @@ export function AdminWorkspaceView({
   ): {
     error: string;
     rows: Array<{ rowNum: number; name: string; email: string; school: string }>;
+    truncatedCount?: number;
   } => {
     const clean = String(text ?? "")
       .replace(/^\uFEFF/, "")
@@ -2731,7 +2768,9 @@ export function AdminWorkspaceView({
         rows: [],
       };
     }
-    return { error: "", rows: out };
+    const totalDataRows = Math.max(0, lines.length - startIdx);
+    const truncatedCount = Math.max(0, totalDataRows - 500);
+    return { error: "", rows: out, truncatedCount };
   };
 
   const parseXlsxBufferToCsvText = async (buf: ArrayBuffer): Promise<string | null> => {
@@ -2878,6 +2917,7 @@ export function AdminWorkspaceView({
     if (!file) return;
     setBulkErrorMsg("");
     setBulkStep4Error("");
+    setBulkServerErrors([]);
     const name = String(file.name || "danh-sach.csv");
     const lower = name.toLowerCase();
     const isCsv = lower.endsWith(".csv");
@@ -2913,6 +2953,12 @@ export function AdminWorkspaceView({
         setBulkFilter("all");
         setBulkPreviewPage(1);
         setBulkRows(analyzeBulkInput(parsed.rows));
+        if (parsed.truncatedCount && parsed.truncatedCount > 0) {
+          showToastMsg(
+            `Tệp vượt quá giới hạn 500 bản ghi/lần nhập: đã nạp 500 dòng đầu tiên, bỏ qua ${parsed.truncatedCount} dòng cuối.`,
+            "warning",
+          );
+        }
       } catch {
         setBulkFileName("");
         setBulkRows([]);
@@ -2956,6 +3002,12 @@ export function AdminWorkspaceView({
           setBulkFilter("all");
           setBulkPreviewPage(1);
           setBulkRows(analyzeBulkInput(parsed.rows));
+          if (parsed.truncatedCount && parsed.truncatedCount > 0) {
+            showToastMsg(
+              `Tệp vượt quá giới hạn 500 bản ghi/lần nhập: đã nạp 500 dòng đầu tiên, bỏ qua ${parsed.truncatedCount} dòng cuối.`,
+              "warning",
+            );
+          }
           return;
         }
       }
@@ -7028,9 +7080,17 @@ export function AdminWorkspaceView({
                           onClick={async () => {
                             if (bulkSubmitting) return;
                             setBulkStep4Error("");
+                            setBulkServerErrors([]);
                             setBulkSubmitting(true);
                             let createdCount = 0;
                             const createdIds: number[] = [];
+                            const serverErrList: Array<{
+                              rowNum: number;
+                              rawName: string;
+                              rawEmail: string;
+                              rawSchool: string;
+                              reason: string;
+                            }> = [];
                             let failedOnServer = 0;
                             let unreachableCount = 0;
                             let lastServerErr = "";
@@ -7064,11 +7124,26 @@ export function AdminWorkspaceView({
                                       res,
                                       `Máy chủ từ chối (HTTP ${res.status}).`,
                                     );
+                                    serverErrList.push({
+                                      rowNum: row.rowNum,
+                                      rawName: row.rawName,
+                                      rawEmail: row.rawEmail,
+                                      rawSchool: row.rawSchool,
+                                      reason: lastServerErr,
+                                    });
                                   }
                                 } catch {
                                   unreachableCount++;
+                                  serverErrList.push({
+                                    rowNum: row.rowNum,
+                                    rawName: row.rawName,
+                                    rawEmail: row.rawEmail,
+                                    rawSchool: row.rawSchool,
+                                    reason: "Không kết nối được tới máy chủ khi tạo tài khoản.",
+                                  });
                                 }
                               }
+                              setBulkServerErrors(serverErrList);
 
                               if (createdCount === 0) {
                                 if (unreachableCount === validRows.length) {

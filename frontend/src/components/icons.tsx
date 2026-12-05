@@ -487,3 +487,17 @@ export const IconUnlink = ({ size = 32, strokeWidth = 1.6, className }: IconProp
     <line x1="19" y1="16" x2="22" y2="16" />
   </svg>
 );
+
+export const IconFlash = ({ size = 18, strokeWidth = 1.85, className }: IconProps) => (
+  <Svg size={size} strokeWidth={strokeWidth} className={className}>
+    <polygon points="13 2 4 14 11.5 14 10.5 22 20 10 12.5 10 13 2" />
+  </Svg>
+);
+
+export const IconFlashOff = ({ size = 18, strokeWidth = 1.85, className }: IconProps) => (
+  <Svg size={size} strokeWidth={strokeWidth} className={className}>
+    <path d="M10.5 6.5 13 2l-.5 8H20l-2.6 3.25" />
+    <path d="M14.2 17.2 10.5 22l1-8H4l3.5-4.38" />
+    <line x1="2" y1="2" x2="22" y2="22" />
+  </Svg>
+);

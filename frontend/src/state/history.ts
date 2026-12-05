@@ -958,7 +958,7 @@ export async function fetchServerHistory(): Promise<HistoryItem[] | null> {
 
 export async function upsertServerHistory(
   item: HistoryItem,
-  opts?: { sampleId?: string | null; stepCount?: number },
+  opts?: { sampleId?: string | null; stepCount?: number; hidden?: boolean },
 ): Promise<boolean> {
   try {
     const res = await fetch("/api/history", {
@@ -976,6 +976,7 @@ export async function upsertServerHistory(
         lastCursor: item.lastCursor ?? 0,
         stepCount: opts?.stepCount ?? 0,
         visualMode: item.visualMode ?? "3d",
+        ...(opts?.hidden !== undefined ? { hidden: Boolean(opts.hidden) } : {}),
       }),
     });
     return res.ok;

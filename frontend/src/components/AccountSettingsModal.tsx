@@ -100,6 +100,9 @@ export function AccountSettingsModal() {
       setCurrentPw("");
       setNewPw("");
       setConfirmPw("");
+      setShowCurrentPw(false);
+      setShowNewPw(false);
+      setShowConfirmPw(false);
       setGradeMenuOpen(false);
       setVerifyNote("");
       setVerifySending(false);
@@ -140,7 +143,7 @@ export function AccountSettingsModal() {
         ? "Giáo viên"
         : "Học sinh";
 
-  const quotaMax =
+  const baseDailyLimit =
     typeof user.dailyLimit === "number" && user.dailyLimit > 0
       ? user.dailyLimit
       : user.role === "admin"
@@ -148,6 +151,11 @@ export function AccountSettingsModal() {
         : user.role === "teacher"
           ? 80
           : 15;
+  const quotaMax =
+    baseDailyLimit +
+    (typeof user.bonusQuotaToday === "number" && user.bonusQuotaToday > 0
+      ? user.bonusQuotaToday
+      : 0);
   const quotaUsed = Math.min(
     quotaMax,
     typeof user.usedToday === "number" ? user.usedToday : 0,
@@ -165,6 +173,7 @@ export function AccountSettingsModal() {
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (busy) return;
     const trimmed = displayName.trim();
     if (!trimmed) {
       setNameError("Vui lòng nhập tên hiển thị.");
@@ -174,10 +183,17 @@ export function AccountSettingsModal() {
     const res = await updateProfile({
       displayName: trimmed,
       school: user.role === "teacher" ? teacherSchool.trim() : studentSchool.trim(),
-      grade: studentGrade,
-      className: studentClass.trim(),
-      workplace: teacherSchool.trim(),
-      subject: teacherSubject.trim(),
+      ...(user.role === "student"
+        ? {
+            grade: studentGrade,
+            className: studentClass.trim(),
+          }
+        : user.role === "teacher"
+          ? {
+              workplace: teacherSchool.trim(),
+              subject: teacherSubject.trim(),
+            }
+          : {}),
     });
     if (res.ok) {
       setSavedExtra({
@@ -195,6 +211,7 @@ export function AccountSettingsModal() {
 
   const handleSavePassword = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (busy) return;
     if (!currentPw) {
       setPwFeedback({ tone: "warn", text: "Vui lòng nhập mật khẩu hiện tại." });
       return;

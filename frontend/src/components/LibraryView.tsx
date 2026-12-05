@@ -113,6 +113,11 @@ export function LibraryView({
   const libraryTabOpen = useAppStore((s) => s.libraryTabOpen);
   const libraryUiState = useAppStore((s) => s.libraryUiState);
   const setLibraryUiState = useAppStore((s) => s.setLibraryUiState);
+  const workspaceTabs = useAppStore((s) => s.workspaceTabs);
+  const activeTabId = useAppStore((s) => s.activeTabId);
+  const activeSim = useAppStore((s) => s.active);
+  const activeSampleId = useAppStore((s) => s.activeSampleId);
+  const activeHistoryId = useAppStore((s) => s.activeHistoryId);
 
   const authUser = useAuthStore((s) => s.user);
   const savedItems = usePersonalLibraryStore((s) => s.items);
@@ -125,12 +130,50 @@ export function LibraryView({
   const setPendingAuthSave = usePersonalLibraryStore((s) => s.setPendingAuthSave);
   const pendingLibraryKeys = usePersonalLibraryStore((s) => s.pendingKeys);
 
-  const [activeLibTab, setActiveLibTabState] = useState<"samples" | "saved">(
-    () => initialTab ?? libraryUiState.activeTab ?? "samples",
+  useMemo(
+    () =>
+      resolveEffectiveWorkspaceTabs({
+        workspaceTabs,
+        activeTabId,
+        active: activeSim,
+        activeSampleId,
+        activeHistoryId,
+      }).tabs,
+    [workspaceTabs, activeTabId, activeSim, activeSampleId, activeHistoryId],
   );
+
+  const [controlledTab, setControlledTab] = useState<"samples" | "saved">(() =>
+    initialTab === "saved" ? "saved" : "samples",
+  );
+  const activeLibTab: "samples" | "saved" =
+    initialTab !== undefined
+      ? controlledTab
+      : libraryUiState.activeTab === "saved"
+        ? "saved"
+        : "samples";
   const setActiveLibTab = (next: "samples" | "saved") => {
-    setActiveLibTabState(next);
+    if (initialTab !== undefined) {
+      setControlledTab(next);
+    }
     setLibraryUiState({ activeTab: next });
+    if (
+      typeof window !== "undefined" &&
+      window.location.pathname === "/library" &&
+      typeof window.history?.replaceState === "function"
+    ) {
+      const sp = new URLSearchParams(window.location.search);
+      if (next === "samples") sp.delete("tab");
+      else sp.set("tab", next);
+      const nextSearch = sp.toString();
+      const nextUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ""}${window.location.hash}`;
+      if (`${window.location.pathname}${window.location.search}${window.location.hash}` !== nextUrl) {
+        try {
+          window.history.replaceState(window.history.state, "", nextUrl);
+        } catch {
+          /* ignore */
+        }
+      }
+    }
   };
   const [openingSavedId, setOpeningSavedId] = useState<number | null>(null);
   const [query, setQueryState] = useState<string>(
@@ -156,12 +199,6 @@ export function LibraryView({
       target?.focus();
     }
   }, [activeLibTab]);
-
-  useEffect(() => {
-    if (initialTab === undefined && activeLibTab !== libraryUiState.activeTab) {
-      setActiveLibTabState(libraryUiState.activeTab);
-    }
-  }, [initialTab, libraryUiState.activeTab]);
 
   useEffect(() => {
     if (initialSearch === undefined && query !== libraryUiState.search) {
@@ -401,10 +438,15 @@ export function LibraryView({
           undefined,
           h.originalInput ?? undefined,
           h.id,
-          { skipHistoryRecord: !inVisibleHistory },
+          {
+            skipHistoryRecord: !inVisibleHistory,
+            savedItemId: item.id,
+            initialStepIndex: typeof h.lastCursor === "number" ? h.lastCursor : null,
+          },
         );
         if (useAppStore.getState().active) {
-          if (typeof h.lastCursor === "number" && h.lastCursor > 0) {
+          const domain = h.domain || (h.envelope as { domain?: string } | undefined)?.domain;
+          if (domain !== "geometry" && typeof h.lastCursor === "number" && h.lastCursor > 0) {
             goToStep(h.lastCursor);
           }
           if (h.visualMode) {

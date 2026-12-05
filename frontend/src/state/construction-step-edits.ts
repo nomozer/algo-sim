@@ -6,6 +6,7 @@ import {
   type Scene3D,
 } from "../simulations/domains/geometry/scene3d-model";
 import { verifySceneMathematicalConsistency } from "../simulations/domains/geometry/scene3d-semantic-policy";
+import { registerStepEditsClearHandler } from "./auth-navigation-context";
 
 export const AXO_CLIENT_SESSION_HEADER = "X-Axo-Client-Session";
 
@@ -707,6 +708,36 @@ export async function submitConstructionStepEdit(params: {
     }
   }
 }
+
+export function clearAllPersistedStepEditStates(): void {
+  sessionSeqWatermarks.clear();
+  pendingRetryKeys.clear();
+  for (const [, entry] of inFlightSessions) {
+    entry.abortReason = "cancelled";
+    entry.controller.abort();
+  }
+  inFlightSessions.clear();
+  if (typeof window === "undefined") return;
+  try {
+    const ls = window.localStorage;
+    if (!ls) return;
+    const toRemove: string[] = [];
+    for (let i = 0; i < ls.length; i += 1) {
+      const k = ls.key(i);
+      if (k && k.startsWith(STEP_STATE_STORAGE_PREFIX)) {
+        toRemove.push(k);
+      }
+    }
+    for (const k of toRemove) {
+      ls.removeItem(k);
+    }
+    ls.removeItem(CLIENT_SEQ_STORAGE_KEY);
+  } catch {
+    /* ignore storage errors */
+  }
+}
+
+registerStepEditsClearHandler(clearAllPersistedStepEditStates);
 
 export async function approveVerifiedStepFeedback(
   feedbackId: string,

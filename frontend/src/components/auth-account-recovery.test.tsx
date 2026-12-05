@@ -323,4 +323,27 @@ describe("Xác minh email và khôi phục mật khẩu", () => {
     expect(globalCss).toContain("@keyframes axoAuthCardEnter");
     expect(globalCss).toContain(".axo-auth-card-enter");
   });
+
+  it("renders forced password reset screen for mustChangePassword and preserves reset refresh / verify continue paths", () => {
+    const readLf = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8").replace(/\r\n/g, "\n");
+    useAuthStore.setState({
+      user: { ...STUDENT, emailVerified: true, mustChangePassword: true },
+      resolved: true,
+    });
+    syncStoreForSSR();
+
+    const forcedResetHtml = renderToString(<AuthPageView mode="reset" />);
+    expect(forcedResetHtml).toContain("Quản trị viên đã yêu cầu đặt lại mật khẩu cho tài khoản này");
+    expect(forcedResetHtml).toContain('id="btn-reset-to-login"');
+
+    const authPageSrc = readLf("./AuthPageView.tsx");
+    expect(authPageSrc).toContain("if (user?.mustChangePassword)");
+    expect(authPageSrc).toContain("useAuthStore.getState().logout()");
+    expect(authPageSrc).toContain("await useAuthStore.getState().refresh()");
+    expect(authPageSrc).toContain('id="btn-verify-continue"');
+
+    const appSrc = readLf("../App.tsx");
+    expect(appSrc).toContain("if (user.mustChangePassword)");
+    expect(appSrc).toContain('setView("reset")');
+  });
 });

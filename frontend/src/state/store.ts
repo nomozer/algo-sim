@@ -28,7 +28,10 @@ import { getSimulation } from "../simulations/registry";
 import { useAuthStore } from "./auth";
 import {
   clearIntendedDestination,
+  clearRegisteredDraftAttachments,
+  clearRegisteredStepEditStates,
   intendedDestinationFromReturnPath,
+  registerActiveTabHistorySnapshotResolver,
   registerAuthRouteRedirectHandler,
   saveIntendedDestination,
   type IntendedDestination,
@@ -39,6 +42,7 @@ import {
   clearServerHistory,
   deleteServerHistoryItem,
   fetchServerHistory,
+  HISTORY_SCHEMA_VERSION,
   historyIdOf,
   historyStore,
   INTERRUPTED_BY_RELOAD_REASON,
@@ -145,6 +149,8 @@ export interface WorkspaceTabItem {
   readonly active: ActiveSimulation | null;
   readonly sampleId: string | null;
   readonly historyId: string | null;
+  readonly savedItemId?: number | null;
+  readonly initialStepIndex?: number | null;
   readonly draftText?: string;
 }
 
@@ -619,6 +625,8 @@ interface PersistedWorkspaceTabEntry {
   readonly kind: "simulation" | "draft";
   readonly sampleId: string | null;
   readonly historyId: string | null;
+  readonly savedItemId?: number | null;
+  readonly initialStepIndex?: number | null;
   readonly title: string;
   readonly draftText?: string;
 }
@@ -719,6 +727,14 @@ function persistWorkspaceSessionSnapshot(state: {
       kind: tab.kind,
       sampleId: tab.sampleId,
       historyId: tab.historyId,
+      ...(typeof tab.savedItemId === "number" && Number.isInteger(tab.savedItemId) && tab.savedItemId > 0
+        ? { savedItemId: tab.savedItemId }
+        : {}),
+      ...(typeof tab.initialStepIndex === "number" &&
+      Number.isInteger(tab.initialStepIndex) &&
+      tab.initialStepIndex >= 0
+        ? { initialStepIndex: tab.initialStepIndex }
+        : {}),
       title: tab.title,
       ...(tab.kind === "draft" ? { draftText: tab.draftText ?? "" } : {}),
     });
@@ -767,6 +783,16 @@ function readWorkspaceSessionSnapshot(): PersistedWorkspaceSessionSnapshot | nul
         kind: rec.kind,
         sampleId: typeof rec.sampleId === "string" && rec.sampleId.trim() ? rec.sampleId.trim() : null,
         historyId: typeof rec.historyId === "string" && rec.historyId.trim() ? rec.historyId.trim() : null,
+        ...(typeof rec.savedItemId === "number" &&
+        Number.isInteger(rec.savedItemId) &&
+        rec.savedItemId > 0
+          ? { savedItemId: rec.savedItemId }
+          : {}),
+        ...(typeof rec.initialStepIndex === "number" &&
+        Number.isInteger(rec.initialStepIndex) &&
+        rec.initialStepIndex >= 0
+          ? { initialStepIndex: rec.initialStepIndex }
+          : {}),
         title: typeof rec.title === "string" && rec.title.trim() ? rec.title.trim() : "Mô phỏng 3D",
         ...(rec.kind === "draft" && typeof rec.draftText === "string" ? { draftText: rec.draftText } : {}),
       });
@@ -1337,7 +1363,11 @@ interface AppState {
     sampleId?: string,
     originalInput?: string,
     recordId?: string,
-    options?: { skipHistoryRecord?: boolean },
+    options?: {
+      skipHistoryRecord?: boolean;
+      savedItemId?: number | null;
+      initialStepIndex?: number | null;
+    },
   ) => void;
   loadUnsupported: (u: AnalysisUnsupported, attemptId?: string, statement?: string) => void;
   clearUnsupported: () => void;
@@ -1474,6 +1504,10 @@ interface AppState {
   pendingOpenShareDialog: boolean;
   setPendingOpenShareDialog: (open: boolean) => void;
   consumePendingOpenShareDialog: () => boolean;
+  pendingSavedTabRehydrate: { readonly savedItemId: number; readonly historyId: string | null } | null;
+  setPendingSavedTabRehydrate: (
+    pending: { readonly savedItemId: number; readonly historyId: string | null } | null,
+  ) => void;
   openSharedSnapshot: (
     shareId: string,
     opts?: { readonly replaceHistory?: boolean },
@@ -1534,6 +1568,8 @@ export const useAppStore = create<AppState>((set, get) => {
       if (cur) set({ pendingOpenShareDialog: false });
       return cur;
     },
+    pendingSavedTabRehydrate: null,
+    setPendingSavedTabRehydrate: (pending) => set({ pendingSavedTabRehydrate: pending }),
     view: "home",
     returnView: "home",
     history: historyStore.list(),
@@ -2099,6 +2135,8 @@ export const useAppStore = create<AppState>((set, get) => {
     enterGuestWorkspaceAfterLogout: () => {
       clearWorkspaceSessionSnapshot();
       clearLearnerRecoverySnapshot();
+      clearRegisteredStepEditStates();
+      clearRegisteredDraftAttachments();
       historyStore.clear();
       if (typeof window !== "undefined") {
         try {
@@ -2115,7 +2153,14 @@ export const useAppStore = create<AppState>((set, get) => {
         activeTabId: null,
         activeHistoryId: null,
         activeSampleId: null,
+        activeShareId: null,
+        sharedViewerStatus: "idle",
+        sharedViewerRecord: null,
+        sharedViewerError: null,
+        libraryTabOpen: false,
+        libraryUiState: { ...DEFAULT_LIBRARY_UI_STATE },
         pendingOpenShareDialog: false,
+        pendingSavedTabRehydrate: null,
         history: [],
         problemProcessingRecords: {},
         problemText: "",
@@ -2357,6 +2402,43 @@ export const useAppStore = create<AppState>((set, get) => {
         return;
       }
       if (decision.kind === "not_found") {
+        if (normalizedPathname.startsWith("/simulation/")) {
+          let decodedSlug = normalizedPathname.slice("/simulation/".length);
+          try {
+            decodedSlug = decodeURIComponent(decodedSlug);
+          } catch {
+            /* keep raw slug */
+          }
+          const curState = get();
+          const matchedPending =
+            curState.pendingSavedTabRehydrate?.historyId === decodedSlug
+              ? curState.pendingSavedTabRehydrate
+              : (() => {
+                  const snap = readWorkspaceSessionSnapshot();
+                  const snapTab = snap?.tabs.find(
+                    (t) =>
+                      t.kind === "simulation" &&
+                      t.historyId === decodedSlug &&
+                      typeof t.savedItemId === "number" &&
+                      t.savedItemId > 0,
+                  );
+                  return snapTab && typeof snapTab.savedItemId === "number"
+                    ? { savedItemId: snapTab.savedItemId, historyId: decodedSlug }
+                    : null;
+                })();
+          if (matchedPending) {
+            set({
+              view: "workspace",
+              routeFailure: null,
+              unsupported: null,
+              analysisError: null,
+              clientFailure: null,
+              pendingSavedTabRehydrate: matchedPending,
+              hasInAppNavigation: hadNav,
+            });
+            return;
+          }
+        }
         set({
           view: "not_found",
           routeFailure: { kind: "not_found", requestedPath: decision.requestedPath },
@@ -2507,6 +2589,36 @@ export const useAppStore = create<AppState>((set, get) => {
           return;
         }
         set({ routeFailure: null });
+        const matchedSnapshotSaved =
+          (curState.pendingSavedTabRehydrate?.historyId === decision.historyId
+            ? curState.pendingSavedTabRehydrate
+            : null) ??
+          (() => {
+            if (histMatch) return null;
+            const snap = readWorkspaceSessionSnapshot();
+            const snapTab = snap?.tabs.find(
+              (t) =>
+                t.kind === "simulation" &&
+                t.historyId === decision.historyId &&
+                typeof t.savedItemId === "number" &&
+                t.savedItemId > 0,
+            );
+            return snapTab && typeof snapTab.savedItemId === "number"
+              ? { savedItemId: snapTab.savedItemId, historyId: decision.historyId }
+              : null;
+          })();
+        if (matchedSnapshotSaved) {
+          set({
+            view: "workspace",
+            routeFailure: null,
+            unsupported: null,
+            analysisError: null,
+            clientFailure: null,
+            pendingSavedTabRehydrate: matchedSnapshotSaved,
+            hasInAppNavigation: hadNav,
+          });
+          return;
+        }
         get().reopenFromHistory(decision.historyId);
         if (get().active === null) {
           set({
@@ -2632,13 +2744,20 @@ export const useAppStore = create<AppState>((set, get) => {
           }
         }
       }
-      const requestedLibTab = (() => {
-        if (nextView !== "library" || !search) return null;
-        const tabParam = new URLSearchParams(search).get("tab");
-        if (tabParam === "saved") return "saved" as const;
-        if (tabParam !== null) return "samples" as const;
-        return null;
-      })();
+      const rawTabParam = nextView === "library" && search ? new URLSearchParams(search).get("tab") : null;
+      const requestedLibTab =
+        rawTabParam === "saved"
+          ? "saved"
+          : rawTabParam === "samples" || rawTabParam === "shared"
+            ? "samples"
+            : null;
+      if (rawTabParam === "shared" && typeof window !== "undefined") {
+        try {
+          window.history.replaceState(null, "", "/library");
+        } catch {
+          /* bỏ qua nếu history API bị giới hạn */
+        }
+      }
       set((s) => {
         const syncedTabs = syncCurrentTabInList(
           s.workspaceTabs,
@@ -2827,6 +2946,21 @@ export const useAppStore = create<AppState>((set, get) => {
             return { problemProcessingRecords: nextRecords };
           });
         }
+        if (options?.savedItemId !== undefined || options?.initialStepIndex !== undefined) {
+          set((s) => ({
+            workspaceTabs: s.workspaceTabs.map((t) =>
+              t.id === existingOpenTab.id
+                ? {
+                    ...t,
+                    ...(options?.savedItemId !== undefined ? { savedItemId: options.savedItemId } : {}),
+                    ...(options?.initialStepIndex !== undefined
+                      ? { initialStepIndex: options.initialStepIndex }
+                      : {}),
+                  }
+                : t,
+            ),
+          }));
+        }
         get().activateWorkspaceTab(existingOpenTab.id);
         return;
       }
@@ -2889,6 +3023,16 @@ export const useAppStore = create<AppState>((set, get) => {
         active: nextActive,
         sampleId: resolvedSampleId,
         historyId: item.id,
+        ...(typeof options?.savedItemId === "number" &&
+        Number.isInteger(options.savedItemId) &&
+        options.savedItemId > 0
+          ? { savedItemId: options.savedItemId }
+          : {}),
+        ...(typeof options?.initialStepIndex === "number" &&
+        Number.isInteger(options.initialStepIndex) &&
+        options.initialStepIndex >= 0
+          ? { initialStepIndex: options.initialStepIndex }
+          : {}),
       };
       hasHydratedWorkspaceSession = true;
       set((s) => {
@@ -2958,6 +3102,7 @@ export const useAppStore = create<AppState>((set, get) => {
           analysisError: null,
           clientFailure: null,
           routeFailure: null,
+          pendingSavedTabRehydrate: null,
           activeSampleId: resolvedSampleId,
           playing: false,
           /* W4B-2Z: mô phỏng MỚI luôn mở ở chế độ Quan sát — cờ chế độ không được
@@ -3100,6 +3245,7 @@ export const useAppStore = create<AppState>((set, get) => {
         unsupported: null,
         analysisError: null,
         clientFailure: null,
+        pendingSavedTabRehydrate: null,
         playing: false,
         hasInAppNavigation: opts?.replaceHistory === undefined ? s.hasInAppNavigation : !opts.replaceHistory,
         navHistoryMode: opts?.replaceHistory ? "replace" : "push",
@@ -3225,7 +3371,9 @@ export const useAppStore = create<AppState>((set, get) => {
               ? Math.max(0, Number(patch.scrollTop) || 0)
               : s.libraryUiState.scrollTop,
           activeTab:
-            patch.activeTab === "samples" || patch.activeTab === "saved"
+            patch.activeTab === "samples" ||
+            patch.activeTab === "saved" ||
+            patch.activeTab === "shared"
               ? patch.activeTab
               : s.libraryUiState.activeTab,
         };
@@ -3716,6 +3864,9 @@ export const useAppStore = create<AppState>((set, get) => {
             view: "workspace",
             workspaceTabs: baseTabs,
             activeTabId: target.id,
+            active: null,
+            activeSampleId: null,
+            activeHistoryId: null,
             workspaceNavStack: nav.stack,
             workspaceNavIndex: nav.index,
             navHistoryMode: "push",
@@ -3921,6 +4072,7 @@ export const useAppStore = create<AppState>((set, get) => {
                   : savedDraft;
           return {
             view: fallbackView,
+            guestEnteredApp: fallbackView === "home" ? true : s.guestEnteredApp,
             workspaceTabs: [],
             activeTabId: null,
             active: null,
@@ -4231,6 +4383,7 @@ export const useAppStore = create<AppState>((set, get) => {
       const seenKeys = new Set<string>(nextTabs.map((t) => getWorkspaceTabResourceKey(t)));
       const historyItems = historyStore.list();
       let pendingSampleReloadId: string | null = null;
+      let pendingSavedRehydrate: { savedItemId: number; historyId: string | null } | null = null;
       const snapshotDesiredActiveId = snapshot.activeWorkspaceTabId ?? snapshot.activeTabId;
 
       for (const entry of snapshot.tabs) {
@@ -4261,6 +4414,16 @@ export const useAppStore = create<AppState>((set, get) => {
             (entry.id === snapshotDesiredActiveId || !pendingSampleReloadId)
           ) {
             pendingSampleReloadId = entry.sampleId;
+          } else if (
+            typeof entry.savedItemId === "number" &&
+            Number.isInteger(entry.savedItemId) &&
+            entry.savedItemId > 0 &&
+            (entry.id === snapshotDesiredActiveId || !pendingSavedRehydrate)
+          ) {
+            pendingSavedRehydrate = {
+              savedItemId: entry.savedItemId,
+              historyId: entry.historyId ?? null,
+            };
           }
           continue;
         }
@@ -4352,6 +4515,16 @@ export const useAppStore = create<AppState>((set, get) => {
           },
           sampleId: inferredSampleId,
           historyId: histItem?.id ?? entry.historyId,
+          ...(typeof entry.savedItemId === "number" &&
+          Number.isInteger(entry.savedItemId) &&
+          entry.savedItemId > 0
+            ? { savedItemId: entry.savedItemId }
+            : {}),
+          ...(typeof entry.initialStepIndex === "number" &&
+          Number.isInteger(entry.initialStepIndex) &&
+          entry.initialStepIndex >= 0
+            ? { initialStepIndex: entry.initialStepIndex }
+            : {}),
         });
       }
 
@@ -4368,6 +4541,8 @@ export const useAppStore = create<AppState>((set, get) => {
         nextView = "library";
       } else if (matchedActive && (snapshot.view === "workspace" || nextTabs.length > 0)) {
         nextView = snapshot.view === "home" ? "home" : "workspace";
+      } else if (pendingSavedRehydrate && snapshot.view === "workspace" && !matchedActive) {
+        nextView = "workspace";
       }
 
       set((s) => {
@@ -4428,6 +4603,7 @@ export const useAppStore = create<AppState>((set, get) => {
               ? (matchedActive.draftText ?? "")
               : s.problemText,
           view: effectiveView,
+          pendingSavedTabRehydrate: pendingSavedRehydrate ?? s.pendingSavedTabRehydrate,
           workspaceNavStack: sanitizedNav.stack,
           workspaceNavIndex: sanitizedNav.index,
           navHistoryMode: "replace",
@@ -4458,6 +4634,7 @@ export const useAppStore = create<AppState>((set, get) => {
         unsupported: null,
         analysisError: null,
         clientFailure: null,
+        pendingSavedTabRehydrate: null,
         playing: false,
         navHistoryMode: opts?.replaceHistory ? "replace" : "push",
       });
@@ -4480,7 +4657,10 @@ export const useAppStore = create<AppState>((set, get) => {
             ? "unsupported_schema"
             : res.kind === "invalid_snapshot"
               ? "invalid_snapshot"
-              : res.kind === "unavailable"
+              : res.kind === "unavailable" ||
+                  res.kind === "network_offline" ||
+                  res.kind === "http_error" ||
+                  res.kind === "rate_limited"
                 ? "unavailable"
                 : "not_found";
       set({
@@ -4607,6 +4787,34 @@ registerAuthRouteRedirectHandler((mode, overrides) => {
   s.setView(mode);
 });
 
+registerActiveTabHistorySnapshotResolver((historyId) => {
+  const s = useAppStore.getState();
+  const matchedTab = s.workspaceTabs.find(
+    (t) =>
+      t.kind === "simulation" &&
+      t.active &&
+      (t.historyId === historyId || t.sessionId === historyId || t.problemId === historyId),
+  );
+  const act =
+    matchedTab?.active ?? (s.active && s.activeHistoryId === historyId ? s.active : null);
+  if (!act) return null;
+  const nowMs = Date.now();
+  return {
+    id: historyId,
+    schemaVersion: HISTORY_SCHEMA_VERSION,
+    title: matchedTab?.title || act.envelope.title || "Mô phỏng 3D",
+    simulationId: act.envelope.simulation_id,
+    domain: act.envelope.domain || "geometry",
+    envelope: act.envelope,
+    originalInput: act.problemStatement ?? act.envelope.problem_statement ?? null,
+    createdAt: nowMs,
+    updatedAt: nowMs,
+    lastViewedAt: nowMs,
+    lastCursor: null,
+    visualMode: s.visualMode ?? "3d",
+  };
+});
+
 /* Đồng bộ lịch sử theo tài khoản khi trạng thái đăng nhập thay đổi (bao gồm chuyển trực tiếp Account A -> Account B). */
 useAuthStore.subscribe((state, prevState) => {
   const prevId = prevState.user?.id ?? null;
@@ -4616,7 +4824,10 @@ useAuthStore.subscribe((state, prevState) => {
     clearWorkspaceSessionSnapshot();
     clearLearnerRecoverySnapshot();
     clearIntendedDestination();
+    clearRegisteredStepEditStates();
+    clearRegisteredDraftAttachments();
     historyStore.clear();
+    usePersonalLibraryStore.getState().resetLibraryState();
     if (typeof window !== "undefined") {
       try {
         window.sessionStorage.removeItem("axo_auth_session_hint");
@@ -4624,13 +4835,23 @@ useAuthStore.subscribe((state, prevState) => {
         /* bỏ qua nếu trình duyệt chặn sessionStorage */
       }
     }
-    useAppStore.setState({
+    useAppStore.setState((s) => ({
       active: null,
       workspaceTabs: [],
       activeTabId: null,
       activeHistoryId: null,
       activeSampleId: null,
+      activeShareId: null,
+      sharedViewerStatus: "idle",
+      sharedViewerRecord: null,
+      sharedViewerError: null,
+      libraryTabOpen: false,
+      libraryUiState:
+        s.view === "library"
+          ? { ...DEFAULT_LIBRARY_UI_STATE, activeTab: s.libraryUiState.activeTab }
+          : { ...DEFAULT_LIBRARY_UI_STATE },
       pendingOpenShareDialog: false,
+      pendingSavedTabRehydrate: null,
       history: [],
       problemProcessingRecords: {},
       problemText: "",
@@ -4648,21 +4869,35 @@ useAuthStore.subscribe((state, prevState) => {
       workspaceNavStack: [{ view: "home", tabId: null }],
       workspaceNavIndex: 0,
       validRouteStack: ["home"],
-    });
+    }));
     return;
   }
   if (prevId !== null && prevId !== nextId) {
     clearWorkspaceSessionSnapshot();
     clearLearnerRecoverySnapshot();
+    clearIntendedDestination();
+    clearRegisteredStepEditStates();
+    clearRegisteredDraftAttachments();
     historyStore.clear();
     usePersonalLibraryStore.getState().resetLibraryState();
-    useAppStore.setState({
+    useAppStore.setState((s) => ({
+      view:
+        s.view === "workspace" || s.view === "admin" || s.view === "account"
+          ? "home"
+          : s.view,
       active: null,
       workspaceTabs: [],
       activeTabId: null,
       activeHistoryId: null,
       activeSampleId: null,
+      activeShareId: null,
+      sharedViewerStatus: "idle",
+      sharedViewerRecord: null,
+      sharedViewerError: null,
+      libraryTabOpen: false,
+      libraryUiState: { ...DEFAULT_LIBRARY_UI_STATE },
       pendingOpenShareDialog: false,
+      pendingSavedTabRehydrate: null,
       history: [],
       problemProcessingRecords: {},
       problemText: "",
@@ -4674,8 +4909,13 @@ useAuthStore.subscribe((state, prevState) => {
       playing: false,
       analyzing: false,
       accountModalOpen: false,
+      leftRailSearchOpen: false,
+      leftRailSearchQuery: "",
       tabStepProgress: {},
-    });
+      workspaceNavStack: [{ view: "home", tabId: null }],
+      workspaceNavIndex: 0,
+      validRouteStack: ["home"],
+    }));
   }
   void fetchServerHistory().then((items) => {
     if (items === null) return;

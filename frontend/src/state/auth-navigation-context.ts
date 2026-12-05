@@ -6,6 +6,8 @@
  * `landing-geometry-data.ts` share one contract with zero circular dependencies.
  */
 
+import type { HistoryItem } from "./history";
+
 export const AXO_INTENDED_DESTINATION_KEY = "axo_intended_destination_v1";
 export const AXO_PENDING_AUTH_SAVE_KEY = "axo_pending_auth_save_v1";
 
@@ -62,6 +64,81 @@ let registeredAuthRedirectHandler: AuthRouteRedirectHandler | null = null;
 
 export function registerAuthRouteRedirectHandler(handler: AuthRouteRedirectHandler | null): void {
   registeredAuthRedirectHandler = handler;
+}
+
+const draftAttachmentResetHandlers = new Set<() => void>();
+
+export function registerDraftAttachmentsClearHandler(handler: () => void): () => void {
+  draftAttachmentResetHandlers.add(handler);
+  return () => {
+    draftAttachmentResetHandlers.delete(handler);
+  };
+}
+
+export function clearRegisteredDraftAttachments(): void {
+  for (const handler of draftAttachmentResetHandlers) {
+    try {
+      handler();
+    } catch {
+      /* ignore individual listener failure */
+    }
+  }
+}
+
+const stepEditResetHandlers = new Set<() => void>();
+
+export function registerStepEditsClearHandler(handler: () => void): () => void {
+  stepEditResetHandlers.add(handler);
+  return () => {
+    stepEditResetHandlers.delete(handler);
+  };
+}
+
+export function clearRegisteredStepEditStates(): void {
+  for (const handler of stepEditResetHandlers) {
+    try {
+      handler();
+    } catch {
+      /* ignore individual listener failure */
+    }
+  }
+  if (typeof window === "undefined") return;
+  try {
+    const ls = window.localStorage;
+    if (!ls) return;
+    const toRemove: string[] = [];
+    for (let i = 0; i < ls.length; i += 1) {
+      const k = ls.key(i);
+      if (k && k.startsWith("axo:step-edits:v1:")) {
+        toRemove.push(k);
+      }
+    }
+    for (const k of toRemove) {
+      ls.removeItem(k);
+    }
+    ls.removeItem("axo:step-edit-seq:v1");
+  } catch {
+    /* ignore storage errors */
+  }
+}
+
+export type ActiveTabHistorySnapshotResolver = (historyId: string) => HistoryItem | null;
+
+let registeredActiveTabSnapshotResolver: ActiveTabHistorySnapshotResolver | null = null;
+
+export function registerActiveTabHistorySnapshotResolver(
+  resolver: ActiveTabHistorySnapshotResolver | null,
+): void {
+  registeredActiveTabSnapshotResolver = resolver;
+}
+
+export function resolveActiveTabHistorySnapshot(historyId: string): HistoryItem | null {
+  if (!registeredActiveTabSnapshotResolver || !historyId) return null;
+  try {
+    return registeredActiveTabSnapshotResolver(historyId);
+  } catch {
+    return null;
+  }
 }
 
 export function triggerAuthRouteRedirect(
@@ -143,7 +220,8 @@ export function intendedDestinationFromReturnPath(
       ? parsed.pathname.slice(0, -1)
       : parsed.pathname || "/";
   if (cleanPath === "/library") {
-    const tab = parsed.searchParams.get("tab") === "saved" ? "saved" : "samples";
+    const rawTab = parsed.searchParams.get("tab");
+    const tab = rawTab === "saved" ? "saved" : "samples";
     return { kind: "library", libraryTab: tab };
   }
   if (cleanPath === "/workspace") {
@@ -227,7 +305,11 @@ export function peekIntendedDestination(): IntendedDestination | null {
     try {
       const raw = ss.getItem(AXO_INTENDED_DESTINATION_KEY);
       if (raw) {
-        const parsed = JSON.parse(raw) as IntendedDestination;
+        const parsedRaw = JSON.parse(raw) as Record<string, unknown>;
+        if (parsedRaw && typeof parsedRaw === "object" && parsedRaw.libraryTab === "shared") {
+          parsedRaw.libraryTab = "samples";
+        }
+        const parsed = parsedRaw as unknown as IntendedDestination;
         if (!isIntendedDestinationFresh(parsed)) {
           clearIntendedDestination();
           return null;

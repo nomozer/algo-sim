@@ -575,6 +575,7 @@ export function AuthPageView({
         }
         return;
       }
+      await useAuthStore.getState().refresh();
       if (targetEmail) {
         setLoginEmail(targetEmail);
       }
@@ -1575,19 +1576,31 @@ export function AuthPageView({
                     </div>
                   )}
                   {canResend ? (
-                    <button
-                      type="button"
-                      className="btn-auth-submit"
-                      id="btn-verify-resend"
-                      disabled={busy || verifyCooldown > 0}
-                      onClick={() => void handleResend()}
-                    >
-                      <span>
-                        {verifyCooldown > 0
-                          ? `Gửi lại mã xác minh (${verifyCooldown}s)`
-                          : "Gửi lại mã xác minh"}
-                      </span>
-                    </button>
+                    <>
+                      <button
+                        type="button"
+                        className="btn-auth-submit"
+                        id="btn-verify-resend"
+                        disabled={busy || verifyCooldown > 0}
+                        onClick={() => void handleResend()}
+                      >
+                        <span>
+                          {verifyCooldown > 0
+                            ? `Gửi lại mã xác minh (${verifyCooldown}s)`
+                            : "Gửi lại mã xác minh"}
+                        </span>
+                      </button>
+                      {user && (
+                        <button
+                          type="button"
+                          className="btn-text-link"
+                          id="btn-verify-continue"
+                          onClick={() => continueAfterVerify(true)}
+                        >
+                          <span>Tiếp tục vào Axo</span>
+                        </button>
+                      )}
+                    </>
                   ) : (
                     <button type="button" className="btn-auth-submit" id="btn-verify-continue" onClick={() => continueAfterVerify(true)}>
                       <span>{user ? "Tiếp tục vào Axo" : "Đăng nhập"}</span>
@@ -1977,7 +1990,15 @@ export function AuthPageView({
                 type="button"
                 className="btn-text-link"
                 id="btn-reset-to-login"
-                onClick={() => setView("login")}
+                onClick={() => {
+                  if (user?.mustChangePassword) {
+                    void useAuthStore.getState().logout().finally(() => {
+                      setView("login");
+                    });
+                    return;
+                  }
+                  setView("login");
+                }}
               >
                 ← Quay về Đăng nhập
               </button>
