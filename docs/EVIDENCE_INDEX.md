@@ -1,3 +1,18 @@
+## WAVE_ID = AXO_INTEGRATED_PRODUCT_RELEASE
+
+- `RUN_ID` = integrated-product-release
+- `REPORT` = docs/evaluation/geometry/runs/integrated-product-release/INTEGRATED_PRODUCT_RELEASE_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/integrated-product-release
+- `START_BASE` = 8ce1866a1 (origin/main; bảo toàn nguyên vẹn Nhóm A `11` `.svg`, Thư viện 2 tab, Share Dialog tinh giản `0` WebGL của `b3a5c0c63` & loại bỏ Nhóm B `3d-capture/4`)
+- `CODE_COMMIT` = 653d5f373 · c28f85e21 · b71942e10 · 59b9bebb0 (59 file sản phẩm & kiểm thử từ 4 chiến dịch `simulation-sharing-export`, `product-functional-closure`, `mobile-experience-refinement`, `integrated-product-completion`)
+- `CLASSIFICATION` = INTEGRATED_PRODUCT_RELEASE_COMPLETED + FRONTEND_RELEASED + PRODUCT_BACKEND_SOURCE_RELEASED + PERSONAL_PREVIEW_ROLLOUT_DEFERRED_BY_OWNER
+- `PRODUCT_CHANGE` = YES (Backend Auth/Resend rollback/Guest trial/Admin/Diagnostics/Personal Library DP-2/Sharing hardening + Frontend Mobile/Camera/Landing/Admin CSV/Workspace/Auth/DP-2 reload hòa giải với Thư viện 2 tab & Share tinh giản `b3a5c0c63`; `CACHE_VERSION="166"`, core AI/Geometry & 4 research worktrees nguyên vẹn)
+- `MODEL_REQUEST_COUNT` = 0 external (0 Gemini calls, 0 live Resend emails, 1/4 Resend quota preserved; `EMAIL_ENABLED=false` local outbox mock)
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = INTEGRATED_PRODUCT_RELEASE_REPORT.md; PRODUCT_COMPLETION_MATRIX.md; VERIFICATION_RESULTS.json; run.json (`tsc=0`, `vite build=0` [143 modules, `DIST_SVG_COUNT=11`, `DIST_WEBP_COUNT=0`, `LEAK_COUNT=0`], `npm audit --omit=dev=0`, **Full Vitest `212/212` files [2,421/2,421 tests PASS]**, Backend SQLite `12` files `188/188` + Cache/Pub gate `3` files `31/31` PASS, Cross-browser `Chromium/Firefox/WebKit` + Auth/Resend Mock Outbox + DP-2 + Share + Admin/Diagnostics + 6 Viewports `0px` overflow PASS, `lock_cache_identity.py --verify`, `check_publication_safety.py --range origin/main..HEAD`, `audit_docs_information_architecture.py` PASS)
+- `LIMITATIONS` = PERSONAL_PREVIEW_ROLLOUT_DEFERRED_BY_OWNER; RESEND_LIVE_VERIFICATION_NOT_RUN; PHYSICAL_DEVICE_VERIFICATION — NOT RUN; DEFERRED_BY_OWNER — BACKEND_RESEARCH_IN_PROGRESS; P24 — NOT EXECUTED.
+
 ## WAVE_ID = AXO_GEOMETRY_THUMBNAIL_LIBRARY_REFINEMENT
 
 - `RUN_ID` = geometry-thumbnail-library-refinement

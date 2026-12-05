@@ -1,0 +1,42 @@
+{
+  "schema_version": "verification-results/1",
+  "run_id": "integrated-product-release",
+  "date": "2026-12-05",
+  "baseline_origin_main": "8ce1866a1",
+  "code_commits": [
+    "653d5f373",
+    "c28f85e21",
+    "b71942e10",
+    "59b9bebb0"
+  ],
+  "frontend": {
+    "tsc_no_emit": "PASS",
+    "tsc_b": "PASS",
+    "vite_build": "PASS (143 modules)",
+    "dist_svg_count": 11,
+    "dist_webp_count": 0,
+    "leak_count": 0,
+    "npm_audit_omit_dev": "0 vulnerabilities",
+    "vitest_full": "212/212 files, 2421/2421 passed (120.75s)"
+  },
+  "backend": {
+    "sqlite_product_and_security_12_files": "188 passed, 0 failed (649.73s)",
+    "cache_and_publication_gate_3_files": "31 passed, 0 failed (17.10s)",
+    "postgres_m_postgres": "NOT_RUN_DOCKER_OFFLINE_IN_RC2"
+  },
+  "e2e_cross_browser_and_responsive": {
+    "browsers_passed": ["chromium", "firefox", "webkit"],
+    "auth_resend_mock_outbox": "PASS",
+    "dp2_reload_and_library_logout": "PASS",
+    "simplified_share_0webgl": "PASS",
+    "admin_and_diagnostics_fail_closed": "PASS",
+    "viewports_0px_overflow": ["desktop-1440", "laptop-1280", "ipad-768", "mobile-390", "mobile-320", "mobile-landscape-568"],
+    "analyze_calls": 0,
+    "page_errors": 0
+  },
+  "governance": {
+    "lock_cache_identity_verify": "PASS (CACHE_VERSION=166)",
+    "publication_safety_range": "PASS",
+    "audit_docs_information_architecture": "PASS"
+  }
+}
