@@ -198,11 +198,11 @@ def _verify_archive(archive_dir: pathlib.Path, *, allow_dirty: bool, expected_he
     leaks = _scan_leaks(RUN_DIR, extra_scan)
 
     # Clean-room extraction + test execution in temporary directory.
-    with tempfile.TemporaryDirectory(prefix="circ_cleanroom_") as td:
+    with tempfile.TemporaryDirectory(prefix="cr_") as td:
         td_path = pathlib.Path(td)
-        clone_dir = td_path / "repo"
+        clone_dir = td_path / "r"
         subprocess.run(
-            ["git", "clone", str(archive_dir / "repo.bundle"), str(clone_dir)],
+            ["git", "clone", "-c", "core.longpaths=true", str(archive_dir / "repo.bundle"), str(clone_dir)],
             check=True,
             capture_output=True,
             text=True,
@@ -217,7 +217,7 @@ def _verify_archive(archive_dir: pathlib.Path, *, allow_dirty: bool, expected_he
                 text=True,
             )
             subprocess.run(
-                ["git", "checkout", "-B", "circ-cleanroom", "FETCH_HEAD"],
+                ["git", "-c", "core.longpaths=true", "checkout", "-B", "circ-cleanroom", "FETCH_HEAD"],
                 cwd=clone_dir,
                 check=True,
                 capture_output=True,
