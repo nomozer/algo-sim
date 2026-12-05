@@ -3391,6 +3391,16 @@ class PolicyGuide:
     confidence_abstain_reasons: dict[str, int] = field(default_factory=dict)
     confidence_ms_total: float = 0.0
     confidence_score_type: str = "none"
+    # Opt-in deterministic per-call budget (CIRC). The default "wall_clock" keeps the shipped behaviour byte-identical:
+    # a call whose wall time exceeds `max_call_ms` disables guidance (POLICY_TIMEOUT). CIRC Cycle 2 showed that the only
+    # observed POLICY_TIMEOUT was a 59 ms generation-2 GC pause landing inside a ~1 ms policy call, i.e. wall-clock noise.
+    # "work_units" bounds the call by a deterministic work count instead (candidates x (state objects + 1) for
+    # `offsets_for_candidates`, candidates for `offsets`), so trajectories no longer depend on GC/scheduler timing;
+    # "wall_and_work_units" applies both (wall ceiling = `max_call_ms`). The request deadline still bounds the search.
+    timeout_mode: str = "wall_clock"  # "wall_clock" | "work_units" | "wall_and_work_units"
+    max_call_work_units: int = 4096
+    max_call_work_units_seen: int = 0
+    timeout_basis: str | None = None
     _state_topo_cache: dict[tuple[Any, ...], Any] = field(default_factory=dict, init=False, repr=False)
     _goal_target_cache: dict[tuple[Any, ...], Any] = field(default_factory=dict, init=False, repr=False)
 
@@ -3771,10 +3781,28 @@ class PolicyGuide:
             self.total_ms += ms
             self.inference_ms_total += ms
             self.calls += 1
-        if ms > self.max_call_ms:
+        if self._call_budget_exceeded(ms, len(feats)):
             self.disabled_reason = "POLICY_TIMEOUT"
             return None
         return out
+
+    def _call_budget_exceeded(self, wall_ms: float, work_units: int) -> bool:
+        """Per-call budget check. `wall_clock` (default) is the unchanged shipped rule."""
+        mode = self.timeout_mode
+        if mode == "wall_clock":
+            return wall_ms > self.max_call_ms
+        if work_units > self.max_call_work_units_seen:
+            self.max_call_work_units_seen = work_units
+        if mode not in ("work_units", "wall_and_work_units"):
+            self.timeout_basis = "INVALID_TIMEOUT_MODE"  # fail closed: misconfiguration disables guidance (M0)
+            return True
+        if work_units > self.max_call_work_units:
+            self.timeout_basis = "work_units"
+            return True
+        if mode == "wall_and_work_units" and wall_ms > self.max_call_ms:
+            self.timeout_basis = "wall_clock"
+            return True
+        return False
 
     def offsets_for_candidates(
         self,
@@ -3974,7 +4002,7 @@ class PolicyGuide:
             self.total_ms += ms
             if not locals().get("abstained", False):
                 self.calls += 1
-        if ms > self.max_call_ms:
+        if self._call_budget_exceeded(ms, len(cands) * (len(getattr(state, "objects", None) or ()) + 1)):
             self.disabled_reason = "POLICY_TIMEOUT"
             return None
         return out
@@ -4031,6 +4059,12 @@ class PolicyGuide:
                 "confidence_abstain_reasons": dict(self.confidence_abstain_reasons),
                 "confidence_ms_total": round(self.confidence_ms_total, 3),
             } if self.confidence_mode is not None else {}),
+            **({
+                "timeout_mode": self.timeout_mode,
+                "max_call_work_units": self.max_call_work_units,
+                "max_call_work_units_seen": self.max_call_work_units_seen,
+                "timeout_basis": self.timeout_basis,
+            } if self.timeout_mode != "wall_clock" else {}),
         }
 
 
