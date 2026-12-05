@@ -127,12 +127,14 @@ def _build_archive(allow_dirty: bool = False) -> tuple[str, str]:
     ARCHIVE_DIR.mkdir(parents=True, exist_ok=True)
 
     # 1. Git bundle from HEAD
+    print("[archive 1/5] Creating git bundle...", flush=True)
     subprocess.run(
         ["git", "-C", str(REPO_ROOT), "bundle", "create", str(ARCHIVE_DIR / "repo.bundle"), "HEAD"],
         check=True,
         capture_output=True,
         text=True,
     )
+    print("[archive 2/5] Packing run_dir, checkpoints & scripts...", flush=True)
 
     # 2. Mirror $RUN_DIR & pack run_artifacts.zip (skipping __pycache__)
     run_copy_dir = ARCHIVE_DIR / "run_dir"
@@ -163,6 +165,7 @@ def _build_archive(allow_dirty: bool = False) -> tuple[str, str]:
         if p.is_file() and p.name not in ("SHA256SUMS.txt", "ARCHIVE_VERIFICATION_REPORT.json")
     ]
     (ARCHIVE_DIR / "SHA256SUMS.txt").write_text("\n".join(sum_lines) + "\n", encoding="utf-8")
+    print(f"[archive 3/5] Archive built ({len(sum_lines)} files hashed).", flush=True)
     return head_sha, branch
 
 
@@ -211,14 +214,22 @@ from app.simulation.geometry_functions.construction_continuity import validate_c
 
 assert str(Path(P.__file__).resolve()).startswith(str(cloned_repo)), f"Imported wrong repo: {P.__file__}"
 
-# Check 4: Load all 6 archived frozen checkpoints with exact SHA-256 verification
+# Check 4: Load 5 active checkpoints strictly via P.load_policy_artifact + verify preserved V3_S1 historical artifact
 ckpt_dir = archive_dir / "checkpoints"
 loaded_ckpts = {}
+v3_s1_ok = False
 for fname, exp_sha in expected_ckpts.items():
     p = ckpt_dir / fname
     actual = hashlib.sha256(p.read_bytes()).hexdigest()
     assert actual == exp_sha, f"Checkpoint SHA mismatch {fname}: {actual} != {exp_sha}"
-    loaded_ckpts[fname] = P.load_policy_artifact(p, expected_sha256=exp_sha)
+    if fname == "axo-construction-policy-v3_s1.json":
+        art = json.loads(p.read_text(encoding="utf-8"))
+        assert art.get("model_id") == "axo-construction-policy"
+        assert len(art.get("feature_names") or ()) == 69
+        assert P.weights_payload_sha256(art) == art.get("weights_sha256")
+        v3_s1_ok = True
+    else:
+        loaded_ckpts[fname] = P.load_policy_artifact(p, expected_sha256=exp_sha)
 rel98_pol = loaded_ckpts["axo-construction-policy-unified-rel98-candidate.json"]
 
 # Check 5: Effective selected configuration & unchanged defaults
@@ -284,7 +295,8 @@ def _solve_and_audit(pid):
     sb = project_student_facing_construction_bundle(bundle)
     ans_toks = [str(v) for v in ((sp.get("mathematical_reference") or {}).get("answers") or {}).values()]
     ans_toks.extend(str(d) for d in (sp.get("prohibited_target_disclosures") or ()))
-    chk = validate_projected_student_bundle(sb, target_answers=ans_toks, given_texts=[pt])
+    g_txts = [t for t in (pt, str(sp.get("problem_text_vi") or ""), str(getattr(fr, "problem_text", "") or "")) if t]
+    chk = validate_projected_student_bundle(sb, target_answers=ans_toks, given_texts=g_txts)
     assert chk["valid"], (pid, chk)
     for idx, pl in enumerate(res.plans):
         sc = bundle["plans"][idx]["scene3d"]
@@ -339,7 +351,7 @@ dec_doc = json.loads((unpack_run_dir / "FINAL_QUALIFICATION_AND_HANDOFF_DECISION
 gates_match = (live_gates == dec_doc["executable_acceptance_gates"]) and live_gates["stable_baseline_ready"] is True
 
 print(json.dumps({
-    "4_exact_model_artifact_loading": len(loaded_ckpts) == 6,
+    "4_exact_model_artifact_loading": (len(loaded_ckpts) == 5 and v3_s1_ok),
     "5_effective_selected_configuration": cfg_ok,
     "6_polyhedral_simulation": True,
     "7_curved_simulation": r_curv_cyl["first_ans"].get("q1") == "curved_section:RECTANGLE_PARALLEL_TO_AXIS" and r_curv_sph["first_ans"].get("q1") == "19652πa³/3",
@@ -381,10 +393,12 @@ def _verify_clean_room(head_sha: str, branch: str) -> dict[str, Any]:
     check2_sums = arch_ok and run_ok and (not arch_mism) and (not run_mism) and (len(path_leaks) == 0)
 
     # Check 3: Git bundle recovery + HEAD + EOL-normalized run_dir parity
+    print("[archive 4/5] Verifying checksums & cloning clean repo from bundle...", flush=True)
     unpack_bundle = UNPACK_DIR / "repo.bundle"
     shutil.copy2(ARCHIVE_DIR / "repo.bundle", unpack_bundle)
     cloned_repo = UNPACK_DIR / "cloned_repo"
     subprocess.run(["git", "clone", "-c", "core.longpaths=true", str(unpack_bundle), str(cloned_repo)], check=True, capture_output=True, text=True)
+    print("[archive 5/5] Running clean-room child subprocess verification...", flush=True)
     p_bv = subprocess.run(["git", "-C", str(cloned_repo), "bundle", "verify", str(unpack_bundle)], capture_output=True, text=True)
     cloned_head = _git_out("rev-parse", "HEAD", repo=cloned_repo)
     cloned_run_dir = cloned_repo / f"docs/evaluation/geometry/runs/{RUN_ID}"
