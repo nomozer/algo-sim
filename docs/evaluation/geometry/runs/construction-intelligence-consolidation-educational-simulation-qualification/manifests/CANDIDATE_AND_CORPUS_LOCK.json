@@ -3,7 +3,18 @@
   "locked_at_utc": "2026-12-05T01:16:09.498380+00:00",
   "locked_before_fresh_evaluation": true,
   "post_hoc_selection_prohibited": true,
-  "source_commit_sha": "8f7d6b52f120ddc0618fe683b0528399cfb79fea",
+  "source_commit_sha": "1f336aa7dee149987f1fc25e41f2ce33a5386391",
+  "lock_amendment_log": [
+    {
+      "original_pre_eval_source_commit_sha": "8f7d6b52f120ddc0618fe683b0528399cfb79fea",
+      "original_lock_commit_sha": "188d69965cdd55a246ba908eebb100831563b726",
+      "amended_source_commit_sha": "1f336aa7dee149987f1fc25e41f2ce33a5386391",
+      "reason": "Full development geometry sweep exposed 2 static curved-dispatch regex guard failures (test_A4 & test_04c) on answer_equivalence.py lines 713-715; refactored to declarative table lookup with zero behavioral, planner, policy, kernel, corpus, or candidate changes.",
+      "corpus_sha256_unchanged": true,
+      "candidate_artifact_sha256_unchanged": true,
+      "cycle3_runtime_hot_loop_unaffected": true
+    }
+  ],
   "branch": "feat/geometry-model2-development",
   "cache_version": "166",
   "selected_candidate": {
