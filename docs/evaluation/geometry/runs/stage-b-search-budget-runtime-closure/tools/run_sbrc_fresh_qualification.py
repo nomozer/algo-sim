@@ -30,6 +30,17 @@ from build_sbrc_fresh_continuation_corpus import hydrate_p75  # noqa: E402
 
 LOCK = C.RUN_DIR / "manifests/SBRC_CANDIDATE_LOCK.json"
 CORPUS_MANIFEST = C.RUN_DIR / "manifests/FRESH_CONTINUATION_CORPUS_MANIFEST.json"
+AMEND2 = C.RUN_DIR / "preregistered/SBRC_PROTOCOL_AMENDMENT_2.json"
+
+
+class PlannerException:
+    """Synthetic result for an uncaught planner exception (Amendment 2): never served, never counted as a clean refusal."""
+
+    def __init__(self, exc: BaseException) -> None:
+        self.status = "PLANNER_EXCEPTION"
+        self.failure_code = f"{type(exc).__name__}:{str(exc).split(':', 1)[0][:60]}"
+        self.plans = ()
+        self.telemetry = {}
 
 
 def _load_fe() -> Any:
@@ -43,10 +54,16 @@ def _load_fe() -> Any:
 
 def verify_lock() -> tuple[dict[str, Any], dict[str, Any], str]:
     lock = json.loads(LOCK.read_text(encoding="utf-8"))
+    amend = json.loads(AMEND2.read_text(encoding="utf-8")) if AMEND2.is_file() else {}
+    sup = amend.get("superseded_locked_files_sha256") or {}
     bad = []
     for rel, sha in lock["locked_files_sha256"].items():
         got = C.sha256_file(C.REPO_ROOT / rel)
-        if got != sha:
+        if rel in sup:
+            ok = sup[rel]["locked_sha256"] == sha and sup[rel]["amended_sha256"] == got
+        else:
+            ok = got == sha
+        if not ok:
             bad.append((rel, got[:12], sha[:12]))
     assert not bad, f"Locked file hash mismatch: {bad}"
     sc = lock["selected_candidate"]
@@ -106,7 +123,10 @@ def main() -> int:
         REC.append({"summary": C.stage_summary(res), "plans": _plan_sig_rows(res, gs)})
 
     def pwpf(planner: Any, **kw: Any) -> Any:
-        r = orig_pwpf(planner, **kw)
+        try:
+            r = orig_pwpf(planner, **kw)
+        except Exception as exc:  # Amendment 2: uncaught planner exceptions are recorded, never hidden
+            r = PlannerException(exc)
         _rec(r, kw)
         return r
 
@@ -115,7 +135,10 @@ def main() -> int:
             self.inner = inner
 
         def plan(self, **kw: Any) -> Any:
-            r = self.inner.plan(**kw)
+            try:
+                r = self.inner.plan(**kw)
+            except Exception as exc:
+                r = PlannerException(exc)
             _rec(r, kw)
             return r
 
@@ -136,6 +159,10 @@ def main() -> int:
     pol_v5 = P.load_policy_artifact(C.BACKEND_DIR / P.DEFAULT_MODEL2_POLICY_PATH, expected_sha256=P.DEFAULT_MODEL2_POLICY_SHA256)
     pol_rel = P.load_policy_artifact(C.BACKEND_DIR / P.UNIFIED_REL98_MODEL2_POLICY_PATH, expected_sha256=P.UNIFIED_REL98_MODEL2_POLICY_SHA256)
     cases = list(corpus["cases"])
+    amend = json.loads(AMEND2.read_text(encoding="utf-8")) if (AMEND2.is_file() and not smoke) else {}
+    excluded = {e["case_id"] for e in amend.get("excluded_from_scoring") or ()}
+    probe_cases = [c for c in cases if c["problem_id"] in excluded]
+    cases = [c for c in cases if c["problem_id"] not in excluded]
     cand_engine = lock["selected_candidate"]["search_engine"]
     arms_cfg = [
         ("v5_shipped", "optimized", pol_v5, "v5_shipped", False),
@@ -164,6 +191,19 @@ def main() -> int:
         s = out["summary"]
         print(f"[{arm_id}] pos={s['positive_solved']}/{s['positive_total']} neg={s['negative_refused']}/{s['negative_total']} plans={s['plans_valid_total']}/{s['plans_returned_total']} wrong={s['wrong_served_count']} leaks={s['student_facing_answer_leak_count']}", flush=True)
     P.plan_with_policy_fallback = orig_pwpf
+    # Amendment 2 exposure probe: excluded (mis-specified) corpus items still run on every arm, exceptions captured
+    probe: dict[str, Any] = {}
+    for c in probe_cases:
+        it = FE.BG.hydrate_agci_spec(c)
+        probe[c["problem_id"]] = {}
+        for arm_id, eng, pol, prof, _t in arms_cfg:
+            g = FE._guide_factory(pol, prof)(it["frame"], tuple(it["goal_specs"]), 3) if pol is not None else None
+            try:
+                r = P.plan_with_policy_fallback(planner, policy_guide=g, share_deadline=True, frame=it["frame"], goal_specs=tuple(it["goal_specs"]),
+                                                budget=C.SearchBudget(**FE.BUDGET_COMMON, **P.SEARCH_ENGINES[eng]))
+                probe[c["problem_id"]][arm_id] = {"status": r.status, "failure_code": r.failure_code, "plans": len(r.plans)}
+            except Exception as exc:
+                probe[c["problem_id"]][arm_id] = {"status": "PLANNER_EXCEPTION", "exception_type": type(exc).__name__, "exception_code": str(exc).split(":", 1)[0][:60]}
 
     rc_rows = {r["case_id"]: r for r in arms["frozen_cicesq_rc"]["per_case_rows"]}
 
@@ -189,6 +229,8 @@ def main() -> int:
             if not sb <= sc:
                 mlost.append({"case_id": r["case_id"], "missing": sorted(sb - sc)})
             if b.get("solved_valid") and not r.get("solved_valid"):
+                newref.append(r["case_id"])
+            elif r.get("status") == "PLANNER_EXCEPTION" and b.get("status") != "PLANNER_EXCEPTION":
                 newref.append(r["case_id"])
             fps = [p["footprint_sha"] for p in r["plan_signatures"]]
             dups += len(fps) - len(set(fps))
@@ -221,7 +263,10 @@ def main() -> int:
         "candidate_engine": cand_engine,
         "observed_rel98_sha256": C.sha256_file(C.BACKEND_DIR / P.UNIFIED_REL98_MODEL2_POLICY_PATH),
         "measurement_boundary": "CICESQ Cycle-4 evaluator (planner search + multiplan Scene3D bundle + independent replay + projection); single process, Windows host; correctness/preservation only (latency is qualified in MATCHED_WINDOWS_LINUX_RUNTIME_QUALIFICATION.json)",
-        "candidate": {k: cand.get(k) for k in keys},
+        "candidate": {k: cand.get(k) for k in keys} | {"planner_exception_cases": [r["case_id"] for r in arms["stage_b_candidate"]["per_case_rows"] if r.get("status") == "PLANNER_EXCEPTION"]},
+        "planner_exception_cases_by_arm": {a: [r["case_id"] for r in arms[a]["per_case_rows"] if r.get("status") == "PLANNER_EXCEPTION"] for a in arms},
+        "amendment_2": {"sha256": C.sha256_file(AMEND2) if AMEND2.is_file() else None, "excluded_from_scoring": sorted(excluded), "exposure_probe": probe},
+        "scored_cases": len(cases),
         "vs_frozen_rc": compare("stage_b_candidate"),
         "matched_m0_stage_b_vs_frozen_rc": compare("matched_m0_stage_b"),
         "v5_shipped_vs_frozen_rc": compare("v5_shipped"),
