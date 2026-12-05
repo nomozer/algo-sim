@@ -1,0 +1,72 @@
+{
+  "schema_version": "verification-results/8",
+  "campaign": "geometry-thumbnail-library-refinement",
+  "phase": "owner-approved-integration-and-release",
+  "generated_at": "2026-12-05T11:20:00+07:00",
+  "repository_baseline": {
+    "baseline_origin_main": "753745ebfba4bd09d0d09c0a9ae6b91e45329b0c",
+    "product_release_commit": "b3a5c0c631154a2adffb797ec965ed935b380feb",
+    "cache_version": "166",
+    "research_worktrees_untouched": {
+      "geometry-model2-development": "75c119da8",
+      "local-first-geometry-understanding": "38c6efbdb",
+      "model1-development-optimization": "7b5e1d313",
+      "model1-text-capability-performance": "c05c1c886"
+    }
+  },
+  "verdicts": {
+    "campaign_verdict": "GEOMETRY_THUMBNAIL_LIBRARY_REFINEMENT_CLOSED",
+    "group_a": "GROUP_A_RELEASED",
+    "group_b": "PERSONAL_PREVIEW_ROLLOUT_DEFERRED_BY_OWNER",
+    "physical_device_verification": "PHYSICAL_DEVICE_VERIFICATION — NOT RUN",
+    "production_backend": "DEFERRED_BY_OWNER — BACKEND_RESEARCH_IN_PROGRESS",
+    "database_cutover": "P24 — NOT EXECUTED"
+  },
+  "external_budgets": {
+    "live_ai_calls": 0,
+    "live_resend_emails_this_campaign": 0,
+    "resend_quota_preserved": "1/4"
+  },
+  "math_validation_11": {
+    "total_samples": 11,
+    "mathematically_verified": 11,
+    "validation_incomplete": 0,
+    "mathematical_defect": 0,
+    "templates_tsx_sha256": "868eb219cf26e954f47cb6449f6f014942ad960bd2da3221ab406490ab7e72d8",
+    "historical_evidence_svgs_verified": 8,
+    "final_review_evidence_sha256": "a8c81d50c1c12ca8b7bcc2d24e5b419ee7e79acc569002c289c23ea37423f826"
+  },
+  "isolated_candidate_build_and_vitest": {
+    "tsc_exit": 0,
+    "vite_build_exit": 0,
+    "modules_transformed": 143,
+    "build_duration_s": 5.72,
+    "dist_leak_count": 0,
+    "dist_svg_count": 11,
+    "vitest_files_passed": 211,
+    "vitest_files_total": 211,
+    "vitest_tests_passed": 2408,
+    "vitest_tests_total": 2408,
+    "vitest_skipped": 0,
+    "vitest_duration_s": 138.02
+  },
+  "isolated_candidate_playwright_rc": {
+    "base_url": "http://127.0.0.1:4174",
+    "desktop_1440_library": { "cards": 11, "imgs": 11, "broken": 0, "fallback_svgs": 0, "thumb_heights_px": [116], "gl_created": 0, "overflow_px": 0 },
+    "ipad_768_library": { "imgs": 11, "broken": 0, "overflow_px": 0 },
+    "mobile_390_library": { "imgs": 11, "broken": 0, "overflow_px": 0 },
+    "desktop_share": { "thumb_src": "/assets/library/samples/cube-hexagonal-plane-section.svg", "revoke_btn_count": 0, "width_shift_px": 0, "extra_gl_on_share": 0 },
+    "mobile_share": { "is_portal_fixed": true, "backdrop_position": "fixed", "row_flex_direction": "column", "fits_viewport": true, "button_below_input": true, "overflow_px": 0 },
+    "journeys": { "landing_overflow": false, "landing_gl": 0, "preview_route_workbench_count": 0, "tab_coerced_to_samples": true, "tab_shared_count": 0, "category_menu_visible": true },
+    "console_errors": 0,
+    "page_errors": 0,
+    "cross_browser": { "chromium": "PASS", "firefox": "PASS", "webkit": "PASS" }
+  },
+  "governance": {
+    "lock_cache_identity": "PASS (166, e47b13a2da5acda4...)",
+    "freeze_evaluation_candidate_historical": "PASS (fa4a8f6dc, 161 files)",
+    "check_publication_safety_head": "PASS (scanned=35984, violations=0)",
+    "findings_in_product_files_25": "PASS (0 findings)",
+    "audit_docs_information_architecture": "PASS"
+  }
+}

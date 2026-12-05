@@ -1,3 +1,18 @@
+## WAVE_ID = AXO_GEOMETRY_THUMBNAIL_LIBRARY_REFINEMENT
+
+- `RUN_ID` = geometry-thumbnail-library-refinement
+- `REPORT` = docs/evaluation/geometry/runs/geometry-thumbnail-library-refinement/LIBRARY_REFINEMENT_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/geometry-thumbnail-library-refinement
+- `START_BASE` = 753745ebfba4bd09d0d09c0a9ae6b91e45329b0c (origin/main; tích hợp cô lập hoàn toàn khỏi 4 campaign chưa commit khác & Nhóm B `3d-capture/4`)
+- `CODE_COMMIT` = b3a5c0c63 (25 file sản phẩm & kiểm thử Nhóm A: 11 static SVG `frontend/public/assets/library/samples/*.svg`, `sample-thumbnail-assets.ts`, `LibraryView.tsx` 2 tab, `ShareSimulationDialog.tsx` tinh giản + `SharedSimulationView.tsx`/`sharing.ts`/`icons.tsx`/`store.ts`/`global.css`, gỡ hoàn toàn preview workbench)
+- `CLASSIFICATION` = GEOMETRY_THUMBNAIL_LIBRARY_REFINEMENT_CLOSED + GROUP_A_RELEASED + PERSONAL_PREVIEW_ROLLOUT_DEFERRED_BY_OWNER
+- `PRODUCT_CHANGE` = YES (11 `.svg` tĩnh chuẩn `Informative Mathematical Illustration`, `SampleCardThumbnail` kèm fallback `<CatalogSamplePreview>`, Share tinh giản 0-WebGL 1 nút `Sao chép liên kết` + `IconShare2` không hộp bao + mobile floating sheet + thống nhất `/s/:shareId`; `CACHE_VERSION="166"`, `templates.tsx`, backend & 4 research worktrees nguyên vẹn)
+- `MODEL_REQUEST_COUNT` = 0 external (0 Gemini calls, 0 live Resend sends, 1/4 Resend quota preserved)
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = LIBRARY_REFINEMENT_REPORT.md; OWNER_ACCEPTANCE_CHECKLIST.md; GEOMETRY_THUMBNAIL_DESIGN.md; THUMBNAIL_ARCHITECTURE.md; VERIFICATION_RESULTS.json; FINAL_REVIEW_EVIDENCE.json; run.json; scripts/validate_final_11_release.py; screenshots/after/* (RC cô lập `b3a5c0c63`: `validate_final_11_release.py` 11/11 `MATHEMATICALLY_VERIFIED`, `tsc=0`, `vite build=0` [5.72s, `143` modules, `LEAK_COUNT=0`, `DIST_SVG_COUNT=11`], **Full Vitest `211/211` files [2,408/2,408 tests PASS]**, `verify_rc_release_e2e.mjs` Chromium/Firefox/WebKit + Desktop/iPad/Mobile PASS `0` errors `0px` overflow, `lock_cache_identity.py --verify`, `freeze_evaluation_candidate.py --verify-historical`, `check_publication_safety.py`, `audit_docs_information_architecture.py`)
+- `LIMITATIONS` = PERSONAL_PREVIEW_ROLLOUT_DEFERRED_BY_OWNER (`3d-capture/4` không gộp vào `main`); PHYSICAL_DEVICE_VERIFICATION — NOT RUN; DEFERRED_BY_OWNER — BACKEND_RESEARCH_IN_PROGRESS; P24 — NOT EXECUTED.
+
 ## WAVE_ID = AXO_CANDIDATE_166_FREEZE_FINAL_RELEASE_GATE
 
 - `RUN_ID` = candidate-166-freeze-final-release-gate

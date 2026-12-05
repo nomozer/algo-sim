@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 110" width="180" height="110" fill="none" role="img" aria-label="Hình minh họa Hình chóp S.ABCD và mặt cầu ngoại tiếp tâm I">
+  <circle cx="88" cy="56" r="39.49" fill="rgba(148, 163, 184, 0.09)" stroke="#334155" stroke-width="1.5" />
+  <polygon points="74.37,64.94 58.78,82.37 101.63,88.71 117.22,71.29" fill="rgba(148, 163, 184, 0.16)" stroke="none" stroke-width="1.6" stroke-linejoin="round" />
+  <line x1="74.37" y1="64.94" x2="58.78" y2="82.37" stroke="#64748B" stroke-width="1.25" stroke-linecap="round" stroke-dasharray="3,2.2" stroke-opacity="0.72" />
+  <line x1="74.37" y1="64.94" x2="117.22" y2="71.29" stroke="#64748B" stroke-width="1.25" stroke-linecap="round" stroke-dasharray="3,2.2" stroke-opacity="0.72" />
+  <line x1="74.37" y1="64.94" x2="74.37" y2="23.29" stroke="#64748B" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="3,2.2" stroke-opacity="0.75" />
+  <line x1="58.78" y1="82.37" x2="101.63" y2="88.71" stroke="#1E293B" stroke-width="1.5" stroke-linecap="round" />
+  <line x1="101.63" y1="88.71" x2="117.22" y2="71.29" stroke="#1E293B" stroke-width="1.5" stroke-linecap="round" />
+  <line x1="74.37" y1="23.29" x2="58.78" y2="82.37" stroke="#1E293B" stroke-width="1.5" stroke-linecap="round" />
+  <line x1="74.37" y1="23.29" x2="101.63" y2="88.71" stroke="#1E293B" stroke-width="1.5" stroke-linecap="round" />
+  <line x1="74.37" y1="23.29" x2="117.22" y2="71.29" stroke="#1E293B" stroke-width="1.5" stroke-linecap="round" />
+  <circle cx="74.37" cy="64.94" r="1.85" fill="#1E293B" stroke="#F6F5F4" stroke-width="0.8" />
+  <circle cx="58.78" cy="82.37" r="1.85" fill="#1E293B" stroke="#F6F5F4" stroke-width="0.8" />
+  <circle cx="101.63" cy="88.71" r="1.85" fill="#1E293B" stroke="#F6F5F4" stroke-width="0.8" />
+  <circle cx="117.22" cy="71.29" r="1.85" fill="#1E293B" stroke="#F6F5F4" stroke-width="0.8" />
+  <circle cx="74.37" cy="23.29" r="1.85" fill="#1E293B" stroke="#F6F5F4" stroke-width="0.8" />
+  <circle cx="88" cy="56" r="2.35" fill="#C85A32" stroke="#F6F5F4" stroke-width="0.8" />
+  <text x="67.37" y="17.29" font-family="Inter, system-ui, sans-serif" font-size="8.4" font-weight="600" fill="#1E293B" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke="#F6F5F4" stroke-width="2.6" stroke-linejoin="round">S</text>
+  <text x="96" y="51.5" font-family="Inter, system-ui, sans-serif" font-size="8.6" font-weight="700" fill="#C85A32" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke="#F6F5F4" stroke-width="2.6" stroke-linejoin="round">I</text>
+</svg>

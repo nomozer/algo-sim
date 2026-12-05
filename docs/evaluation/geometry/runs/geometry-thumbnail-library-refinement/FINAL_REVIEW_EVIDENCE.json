@@ -1,0 +1,486 @@
+{
+  "campaign": "geometry-thumbnail-library-refinement",
+  "phase": "visual-identification-final-refinement",
+  "date": "2026-12-05",
+  "base": "753745ebfba4bd09d0d09c0a9ae6b91e45329b0c",
+  "preview_url": "http://localhost:3000/preview/geometry-thumbnails",
+  "status": {
+    "sample_library": "VISUAL_IDENTIFICATION_FINAL_REVIEW_PENDING",
+    "personal_preview": "PERSONAL_PREVIEW_FINAL_REVIEW_PENDING"
+  },
+  "locked_designs": {
+    "01": {
+      "sample_id": "chop-thiet-dien-ba-diem",
+      "identity": "frontend/src/components/preview/curated-samples/01-pyramid-three-point-section-v2.svg",
+      "sha256": "b03c976c8ee12fee50323ff27ea513ac0cde763fb395798961f5a7db16dc0976",
+      "matches_preceding_evidence": true
+    },
+    "04": {
+      "sample_id": "goc-nhi-dien-hai-mat-phang",
+      "identity": "frontend/src/components/geometry2d/templates.tsx#pyramid.dihedral-angle",
+      "sha256": "868eb219cf26e954f47cb6449f6f014942ad960bd2da3221ab406490ab7e72d8",
+      "matches_preceding_evidence": true
+    },
+    "05": {
+      "sample_id": "khoang-cach-hai-duong-cheo-nhau",
+      "identity": "frontend/src/components/preview/curated-samples/05-skew-lines-common-perpendicular-v2.svg",
+      "sha256": "f87e4394437c20b85df951cd070d9ac559ef4a24b3d999eb2ed8cf6a66c9c7ea",
+      "matches_preceding_evidence": true
+    },
+    "07": {
+      "sample_id": "mat-cau-cat-mat-phang",
+      "identity": "frontend/src/components/geometry2d/templates.tsx#sphere.plane-section",
+      "sha256": "868eb219cf26e954f47cb6449f6f014942ad960bd2da3221ab406490ab7e72d8",
+      "matches_preceding_evidence": true
+    },
+    "08": {
+      "sample_id": "oxyz-giao-diem-duong-mat",
+      "identity": "frontend/src/components/preview/curated-samples/08-oxyz-line-plane-intersection-v2.svg",
+      "sha256": "9ea9f6dc792e40f96af41aaabd22eda58af69074802b8dece436e04c25243f14",
+      "matches_preceding_evidence": true
+    },
+    "09": {
+      "sample_id": "mat-phang-tiep-xuc-mat-cau",
+      "identity": "frontend/src/components/preview/curated-samples/09-sphere-tangent-plane-contact-v2.svg",
+      "sha256": "f2dec6cae9353989806092741f6c1ae05ce1d447143d5d040d2ee5eff362625b",
+      "matches_preceding_evidence": false,
+      "prior_recorded_sha256": "f2dec6cae9353989806092741f6c1ae05ce1d447143d5d040d2ee55f2d3e9699",
+      "desktop_before_after_render_sha256": "ba2f9b2d313530dd3574fec50597d677891f6623a2f42d8d4f7fb863446221de",
+      "correction": "Prior SHA-256 transcription corrected using the untouched SVG and matching baseline desktop thumbnail."
+    },
+    "10": {
+      "sample_id": "hinh-non-cat-song-song-day",
+      "identity": "frontend/src/components/geometry2d/templates.tsx#cone.parallel-section",
+      "sha256": "868eb219cf26e954f47cb6449f6f014942ad960bd2da3221ab406490ab7e72d8",
+      "matches_preceding_evidence": true
+    }
+  },
+  "refinements": {
+    "02": {
+      "sample_id": "lap-phuong-thiet-dien-bat-ky",
+      "before_path": "frontend/src/components/preview/curated-samples/02-cube-hexagonal-plane-section-v2.svg",
+      "before_sha256": "bb2d70ae355927619fb0ea44157c979f17acbbde479b1c404f452d75fba375f7",
+      "after_path": "frontend/src/components/preview/curated-samples/02-cube-hexagonal-plane-section-v3.svg",
+      "after_sha256": "e498e65d607844a0ff55b436a011ba2a04b36eb5401a1af4ca9b3eb3c1c7b946"
+    },
+    "03": {
+      "sample_id": "khoang-cach-diem-mat-phang-nghieng",
+      "before_path": "frontend/src/components/preview/curated-samples/03-point-to-inclined-plane-distance-v2.svg",
+      "before_sha256": "2cc004208fcfc1237c579746cd28f4afeb19261b9e6abdc99d331782c93dea7c",
+      "after_path": "frontend/src/components/preview/curated-samples/03-point-to-inclined-plane-distance-v3.svg",
+      "after_sha256": "1d0b374e61d41819b3074a8187e9ff7122d6fc068056a39b447a2200fb08dc68"
+    },
+    "06": {
+      "sample_id": "lang-tru-tam-giac-thiet-dien",
+      "before_path": "frontend/src/components/preview/curated-samples/06-triangular-prism-plane-section-v2.svg",
+      "before_sha256": "8c6573601a869ab5f224306dc5a6e7535e4107090c1527ee228bf8b8bef68013",
+      "after_path": "frontend/src/components/preview/curated-samples/06-triangular-prism-plane-section-v3.svg",
+      "after_sha256": "74ad386650311ee5369a163cb7fc5fb78206c4a0940aa4d8c07564c7dac24b47"
+    },
+    "11": {
+      "sample_id": "chop-mat-cau-ngoai-tiep",
+      "before_path": "frontend/src/components/preview/curated-samples/11-pyramid-circumscribed-sphere-v2.svg",
+      "before_sha256": "c0183ea3bcadada9a6dcf8a47819f8f71eafd50f87cb1624bc2169365434f5a7",
+      "after_path": "frontend/src/components/preview/curated-samples/11-pyramid-circumscribed-sphere-v3.svg",
+      "after_sha256": "0f62ede6c85333defd25b9d770153e7b8bc23bf0664b937969239d01f6f10a3f"
+    }
+  },
+  "mathematical_verification": {
+    "02": {
+      "view_direction": [
+        -0.82,
+        0.69,
+        1.22
+      ],
+      "section_vertex_order": [
+        "M",
+        "N",
+        "E",
+        "P",
+        "F",
+        "Q"
+      ],
+      "section_intersections_xyz": [
+        [
+          "0",
+          "2",
+          "0"
+        ],
+        [
+          "2",
+          "4",
+          "0"
+        ],
+        [
+          "4",
+          "4",
+          "2"
+        ],
+        [
+          "4",
+          "2",
+          "4"
+        ],
+        [
+          "2",
+          "0",
+          "4"
+        ],
+        [
+          "0",
+          "0",
+          "2"
+        ]
+      ],
+      "viewbox_polygon_area_before": 568.5,
+      "viewbox_polygon_area_after": 2732.68,
+      "side_lengths_squared": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ]
+    },
+    "06": {
+      "view_direction": [
+        0.68,
+        1.12,
+        1.15
+      ],
+      "section_vertex_order": [
+        "M",
+        "N",
+        "P",
+        "Q",
+        "E"
+      ],
+      "section_intersections_xyz": [
+        [
+          "3",
+          "0",
+          "0"
+        ],
+        [
+          "2",
+          "2",
+          "0"
+        ],
+        [
+          "0",
+          "4",
+          "2"
+        ],
+        [
+          "0",
+          "2",
+          "4"
+        ],
+        [
+          "1",
+          "0",
+          "4"
+        ]
+      ],
+      "viewbox_polygon_area_before": 3199.5,
+      "viewbox_polygon_area_after": 2887.45
+    },
+    "03": {
+      "H_xyz": [
+        "12/5",
+        "0",
+        "6/5"
+      ],
+      "AH_dot_SB": 0,
+      "AH_dot_BC": 0,
+      "AH_squared": "36/5"
+    },
+    "11": {
+      "I_xyz": [
+        "2",
+        "2",
+        "2"
+      ],
+      "vertex_radii_squared": {
+        "S": 12,
+        "A": 12,
+        "B": 12,
+        "C": 12,
+        "D": 12
+      },
+      "sphere_object": "cau_ngoai_tiep",
+      "sphere_radius_squared": "12"
+    },
+    "scene_source_sha256": "72f2abd9e50588986d95a027270e9fbfb21a5276fb1c85bcaed4df895b43a10b"
+  },
+  "browser": {
+    "engine": "Chromium with SwiftShader",
+    "desktop_is_bare_preview_url": true,
+    "api_offline_stub": true,
+    "external_requests_blocked": true,
+    "viewport_results": {
+      "desktop": {
+        "cards": 11,
+        "glAttempts": 0,
+        "glCreated": 0,
+        "overflow": 0,
+        "images": [
+          {
+            "loaded": true,
+            "width": 180
+          },
+          {
+            "loaded": true,
+            "width": 180
+          },
+          {
+            "loaded": true,
+            "width": 180
+          },
+          {
+            "loaded": true,
+            "width": 180
+          },
+          {
+            "loaded": true,
+            "width": 180
+          },
+          {
+            "loaded": true,
+            "width": 180
+          },
+          {
+            "loaded": true,
+            "width": 180
+          },
+          {
+            "loaded": true,
+            "width": 180
+          }
+        ],
+        "height": 116,
+        "pageErrors": [],
+        "comparisonIndices": [
+          2,
+          3,
+          6,
+          11
+        ]
+      },
+      "mobile": {
+        "cards": 11,
+        "glAttempts": 0,
+        "glCreated": 0,
+        "overflow": 0,
+        "images": [
+          {
+            "loaded": true,
+            "width": 180
+          },
+          {
+            "loaded": true,
+            "width": 180
+          },
+          {
+            "loaded": true,
+            "width": 180
+          },
+          {
+            "loaded": true,
+            "width": 180
+          },
+          {
+            "loaded": true,
+            "width": 180
+          },
+          {
+            "loaded": true,
+            "width": 180
+          },
+          {
+            "loaded": true,
+            "width": 180
+          },
+          {
+            "loaded": true,
+            "width": 180
+          }
+        ],
+        "height": 116,
+        "pageErrors": []
+      },
+      "ipad": {
+        "cards": 11,
+        "glAttempts": 0,
+        "glCreated": 0,
+        "overflow": 0,
+        "images": [
+          {
+            "loaded": true,
+            "width": 180
+          },
+          {
+            "loaded": true,
+            "width": 180
+          },
+          {
+            "loaded": true,
+            "width": 180
+          },
+          {
+            "loaded": true,
+            "width": 180
+          },
+          {
+            "loaded": true,
+            "width": 180
+          },
+          {
+            "loaded": true,
+            "width": 180
+          },
+          {
+            "loaded": true,
+            "width": 180
+          },
+          {
+            "loaded": true,
+            "width": 180
+          }
+        ],
+        "height": 116,
+        "pageErrors": []
+      },
+      "personal": {
+        "cards": 6,
+        "glAttempts": 1,
+        "glCreated": 1,
+        "overflow": 0,
+        "images": [
+          {
+            "loaded": true,
+            "width": 640
+          },
+          {
+            "loaded": true,
+            "width": 640
+          },
+          {
+            "loaded": true,
+            "width": 640
+          },
+          {
+            "loaded": true,
+            "width": 640
+          },
+          {
+            "loaded": true,
+            "width": 640
+          }
+        ],
+        "height": 116,
+        "pageErrors": []
+      }
+    },
+    "current_library_smoke": {
+      "cards": 11,
+      "tabs": [
+        "Bài mẫu",
+        "Đã lưu"
+      ],
+      "webglAttempts": 0,
+      "mutatingApiRequests": 0
+    },
+    "screenshot_sha256": {
+      "gallery-desktop.png": "eb70f3731876e61d6f7c7de03eeb6ebc2b63dd004b477c01ab038d4c1a6a4ce3",
+      "gallery-mobile.png": "4c352c9a7e5bc1851a9cd00c9b5a7f0db9232719260802b522fa5d687cdcc4b1",
+      "gallery-ipad.png": "96b67543c9961a98950e0dbb19f96b2dfd8c64a21bc71c34e2e5848bd4c20228",
+      "personal.png": "5f4ef336d228d6b77c0f5285b0e66de2f8abe9aa097a6d3b834f3df1067ca77e",
+      "compare-02.png": "c078a9c263be9fac2fa0437c31fd906df6e681a50a60c726975d96c5fc74d93b",
+      "compare-03.png": "9ccef2202e3d7790ae684730b2030c141dc3cf71f4920df14f0f430d9da2d996",
+      "compare-06.png": "19759b013fd4ea183f4b98470b5be2a29985e5deffc8db8389d66a915bba7bfb",
+      "compare-11.png": "8ec7f4c166b3e3d800efb97ce5e1e73973dab7df564617cb3782f5fa640d27fd"
+    }
+  },
+  "preserved_personal_evidence": {
+    "prior_evidence_sha256": "be7a7cb5b101a24c662bd9887ab128f4e7643a51a478bc83264596cad570abf1",
+    "regression_acceptable": "17/20",
+    "fresh_acceptable": "9/10",
+    "tests_reused": [
+      "fallback on invalid or degenerate inputs",
+      "profile-specific LRU and logout isolation",
+      "Save/Open and Share existing flows"
+    ],
+    "limitations": [
+      "dual spheres in cube remain hard to separate",
+      "sphere-plane outline slightly faint",
+      "complex models can be less recognizable",
+      "399–438 ms historical cold SwiftShader averages, synchronous capture work"
+    ],
+    "quality_benchmarks_rerun": false,
+    "rollout_enabled": false
+  },
+  "official_sample_webps": {
+    "cone-parallel-base-section.webp": "ad88d42dda44bdfb1a802b3cb6725a6e64e60b1525b17ad831809b7803cdbef5",
+    "cube-hexagonal-plane-section.webp": "286966312dd03f70f4a17e2a2b8c7aba35ec3bc70f0c342656b9df400e85a0a1",
+    "dihedral-angle-between-planes.webp": "647b13dd23ebf952c8768a16bb8bb6e91289607067a97909dc43d24354fe7cc1",
+    "oxyz-line-plane-intersection.webp": "5d96b6137565c94831b8adf82e0ededa79072e8a47e1a4f8a173df96a17fb750",
+    "point-to-inclined-plane-distance.webp": "ff751425fef8d179431d481cdac1101b81f7334d4f4bc7be8612826a40e9afa8",
+    "pyramid-circumscribed-sphere.webp": "68140f610a6339928b264a361c32851101dcc34b7455bf0d7d5cb84df32128c1",
+    "pyramid-three-point-section.webp": "8b5aad2a927af534bbba9ccc966a12a9724bec8a3ecec7b63b94e01b3fe15fb4",
+    "skew-lines-common-perpendicular.webp": "7383117dcbe39c5893aad38e2b914fc15edcfee909d3a5852fefc29fd19d6c1f",
+    "sphere-secant-plane-intersection.webp": "de9cedb0bff97cf7af0cc8ad1f402bae4cb99e312e9a1304ed836be5d1f5917d",
+    "sphere-tangent-plane-contact.webp": "7ec981a8526a5a08e2f820af035a1a702c2582791656659d8978257240e92d52",
+    "triangular-prism-plane-section.webp": "98c23f8ed5493c91c74dd91d1b270fd6de468e6e4cb32287a6dbf65b5393cf23"
+  },
+  "pre_review_checks": {
+    "typecheck": "PASS",
+    "isolated_vite_production_build": "PASS",
+    "production_preview_chunk_route_assets_corpus": "ABSENT",
+    "targeted_vitest": {
+      "files_passed": 4,
+      "tests_passed": 27
+    },
+    "cache_identity_verify": {
+      "status": "PASS",
+      "cache_version": "166"
+    },
+    "historical_freeze_verify": {
+      "status": "PASS",
+      "recorded_commit": "fa4a8f6dc"
+    },
+    "docs_audit": "PASS",
+    "publication_safety": {
+      "head_violations": 0,
+      "campaign_working_scope": "PASS"
+    }
+  },
+  "post_integration_regression": "PENDING_OWNER_APPROVAL_AND_INTEGRATION",
+  "physical_device_verification": "PHYSICAL_DEVICE_VERIFICATION — NOT RUN",
+  "production_backend": "DEFERRED_BY_OWNER — BACKEND_RESEARCH_IN_PROGRESS",
+  "database_cutover": "P24 — NOT EXECUTED",
+  "commit_allowlist": [
+    "frontend/src/App.tsx (two dev-preview guard hunks only)",
+    "frontend/src/components/preview/GeometryThumbnailsPreview.tsx",
+    "frontend/src/components/preview/curated-sample-manifest.ts",
+    "frontend/src/components/preview/curated-samples/02-cube-hexagonal-plane-section-v3.svg",
+    "frontend/src/components/preview/curated-samples/03-point-to-inclined-plane-distance-v3.svg",
+    "frontend/src/components/preview/curated-samples/06-triangular-prism-plane-section-v3.svg",
+    "frontend/src/components/preview/curated-samples/11-pyramid-circumscribed-sphere-v3.svg",
+    "docs/CODE_INDEX.md (thumbnail preview row only)",
+    "docs/EVIDENCE_INDEX.md (thumbnail wave only)",
+    "docs/evaluation/geometry/runs/geometry-thumbnail-library-refinement/LIBRARY_REFINEMENT_REPORT.md",
+    "docs/evaluation/geometry/runs/geometry-thumbnail-library-refinement/OWNER_ACCEPTANCE_CHECKLIST.md",
+    "docs/evaluation/geometry/runs/geometry-thumbnail-library-refinement/run.json",
+    "docs/evaluation/geometry/runs/geometry-thumbnail-library-refinement/FINAL_REVIEW_EVIDENCE.json",
+    "docs/evaluation/geometry/runs/geometry-thumbnail-library-refinement/screenshots/after/final-review/gallery-desktop.png",
+    "docs/evaluation/geometry/runs/geometry-thumbnail-library-refinement/screenshots/after/final-review/gallery-mobile.png",
+    "docs/evaluation/geometry/runs/geometry-thumbnail-library-refinement/screenshots/after/final-review/gallery-ipad.png",
+    "docs/evaluation/geometry/runs/geometry-thumbnail-library-refinement/screenshots/after/final-review/personal.png",
+    "docs/evaluation/geometry/runs/geometry-thumbnail-library-refinement/screenshots/after/final-review/compare-02.png",
+    "docs/evaluation/geometry/runs/geometry-thumbnail-library-refinement/screenshots/after/final-review/compare-03.png",
+    "docs/evaluation/geometry/runs/geometry-thumbnail-library-refinement/screenshots/after/final-review/compare-06.png",
+    "docs/evaluation/geometry/runs/geometry-thumbnail-library-refinement/screenshots/after/final-review/compare-11.png"
+  ]
+}

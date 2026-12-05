@@ -1,0 +1,47 @@
+{
+  "schema_version": "run-metadata/1",
+  "run_id": "geometry-thumbnail-library-refinement",
+  "phase": "owner-approved-integration-and-release",
+  "prior_phases": [
+    "simulation-thumbnail-and-share-simplification",
+    "thumbnail-visual-refinement",
+    "complete-geometry-illustrations",
+    "curated-sample-and-personal-thumbnail-refinement",
+    "visual-identification-direction",
+    "visual-identification-final-refinement",
+    "selective-restoration-and-visual-completion",
+    "thumbnail-integration-and-final-verification",
+    "targeted-illustration-correction-02-03",
+    "final-cleanup-and-release-readiness"
+  ],
+  "task_slug": "geometry-thumbnail-library-refinement",
+  "date": "2026-12-05",
+  "baseline_origin_main": "753745ebfba4bd09d0d09c0a9ae6b91e45329b0c",
+  "product_release_commit": "b3a5c0c631154a2adffb797ec965ed935b380feb",
+  "cache_version": "166",
+  "verdict": "GEOMETRY_THUMBNAIL_LIBRARY_REFINEMENT_CLOSED",
+  "sample_library_verdict": "GROUP_A_RELEASED",
+  "personal_preview_verdict": "PERSONAL_PREVIEW_ROLLOUT_DEFERRED_BY_OWNER",
+  "physical_device_verification": "PHYSICAL_DEVICE_VERIFICATION — NOT RUN",
+  "production_backend_status": "DEFERRED_BY_OWNER — BACKEND_RESEARCH_IN_PROGRESS",
+  "database_cutover_status": "P24 — NOT EXECUTED",
+  "resend_emails_sent_this_campaign": 0,
+  "resend_quota_preserved": "1/4",
+  "live_ai_calls_this_campaign": 0,
+  "core_evaluation_changed_since_parent": [],
+  "core_research_worktrees_observed": {
+    "geometry-model2-development": "75c119da8",
+    "local-first-geometry-understanding": "38c6efbdb",
+    "model1-development-optimization": "7b5e1d313",
+    "model1-text-capability-performance": "c05c1c886"
+  },
+  "artifacts": {
+    "design_doc": "docs/evaluation/geometry/runs/geometry-thumbnail-library-refinement/GEOMETRY_THUMBNAIL_DESIGN.md",
+    "architecture_doc": "docs/evaluation/geometry/runs/geometry-thumbnail-library-refinement/THUMBNAIL_ARCHITECTURE.md",
+    "report": "docs/evaluation/geometry/runs/geometry-thumbnail-library-refinement/LIBRARY_REFINEMENT_REPORT.md",
+    "verification_results": "docs/evaluation/geometry/runs/geometry-thumbnail-library-refinement/VERIFICATION_RESULTS.json",
+    "owner_acceptance_checklist": "docs/evaluation/geometry/runs/geometry-thumbnail-library-refinement/OWNER_ACCEPTANCE_CHECKLIST.md",
+    "final_review_evidence": "docs/evaluation/geometry/runs/geometry-thumbnail-library-refinement/FINAL_REVIEW_EVIDENCE.json",
+    "validation_script": "docs/evaluation/geometry/runs/geometry-thumbnail-library-refinement/scripts/validate_final_11_release.py"
+  }
+}
