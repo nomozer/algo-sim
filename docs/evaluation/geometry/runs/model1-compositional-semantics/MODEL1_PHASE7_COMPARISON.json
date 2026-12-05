@@ -1,0 +1,380 @@
+{
+  "schema": "model1-phase7-comparison/1",
+  "baseline": "cfd1b19bd41dce3f21cef7b534b0f5889118a2c4",
+  "candidate": "7b5e1d3131ebea9d508459bf8a1d7f8f9fb8c53c",
+  "selected_current_development_baseline": "cfd1b19bd41dce3f21cef7b534b0f5889118a2c4",
+  "phase7_candidate_for_owner_review": "7b5e1d3131ebea9d508459bf8a1d7f8f9fb8c53c",
+  "model2_replay_subject": "b289d6b10c459491b332ab55a03c7bbd1378121a",
+  "metrics": [
+    {
+      "metric": "Entity extraction",
+      "P6-C": "NOT_MEASURED",
+      "phase7_candidate": "NOT_MEASURED",
+      "delta": "NOT_MEASURED",
+      "verdict": "NOT_MEASURED",
+      "scope": "No isolated entity-specific gold in this campaign."
+    },
+    {
+      "metric": "Coreference accuracy",
+      "P6-C": "NOT_MEASURED",
+      "phase7_candidate": "NOT_MEASURED",
+      "delta": "NOT_MEASURED",
+      "verdict": "NOT_MEASURED",
+      "scope": "Local ordered and composed identity probes only; no broad annotated coreference corpus."
+    },
+    {
+      "metric": "Compositional semantic accuracy",
+      "P6-C": "1/2",
+      "phase7_candidate": "2/2",
+      "delta": "+1",
+      "verdict": "IMPROVED_ON_FIXED_FIXTURE",
+      "scope": "H01/H02 composition with exact oracles and grounding. Broad semantic-label accuracy unmeasured."
+    },
+    {
+      "metric": "Described auxiliary objects",
+      "P6-C": "1/5",
+      "phase7_candidate": "4/5",
+      "delta": "+3",
+      "verdict": "IMPROVED_ON_DEV",
+      "scope": "Five dev positive exact area oracles; singleton medial operand remained refused."
+    },
+    {
+      "metric": "Construction target accuracy",
+      "P6-C": "6/7",
+      "phase7_candidate": "7/7",
+      "delta": "+1",
+      "verdict": "MORE_TARGET_WITNESSES",
+      "scope": "Internal paired witness proxy for requested targets."
+    },
+    {
+      "metric": "Geometry entity coverage",
+      "P6-C": "NOT_MEASURED",
+      "phase7_candidate": "NOT_MEASURED",
+      "delta": "NOT_MEASURED",
+      "verdict": "NOT_MEASURED",
+      "scope": "Full domain coverage unmeasured. See capability matrix."
+    },
+    {
+      "metric": "Geometry quantity coverage",
+      "P6-C": "NOT_MEASURED",
+      "phase7_candidate": "NOT_MEASURED",
+      "delta": "NOT_MEASURED",
+      "verdict": "NOT_MEASURED",
+      "scope": "Exact oracles on the declared fixture only."
+    },
+    {
+      "metric": "Geometry relation coverage",
+      "P6-C": "NOT_MEASURED",
+      "phase7_candidate": "NOT_MEASURED",
+      "delta": "NOT_MEASURED",
+      "verdict": "NOT_MEASURED",
+      "scope": "IP3 relation metrics are scoped to its annotated fixture."
+    },
+    {
+      "metric": "Source grounding",
+      "P6-C": "41/41",
+      "phase7_candidate": "41/41",
+      "delta": "0",
+      "verdict": "PAIRED_IP3",
+      "scope": "Isolated IP3 source gate."
+    },
+    {
+      "metric": "Raw SLM accuracy",
+      "P6-C": "1.0",
+      "phase7_candidate": "1.0",
+      "delta": "0",
+      "verdict": "PAIRED_IP3",
+      "scope": "Entailed relation F1; strict and exact payload fields also in experiments."
+    },
+    {
+      "metric": "Routed semantic accuracy",
+      "P6-C": "1072/1077",
+      "phase7_candidate": "1072/1077",
+      "delta": "0",
+      "verdict": "RETAINED",
+      "scope": "Sum of 13 routed suites, possibly overlapping; case-level scores in experiment."
+    },
+    {
+      "metric": "Requested construction witnesses",
+      "P6-C": "8/10",
+      "phase7_candidate": "9/10",
+      "delta": "+1",
+      "verdict": "IMPROVED_ON_REPLAY",
+      "scope": "Same 22 historical questions and corrected scorer."
+    },
+    {
+      "metric": "Construction-only goals",
+      "P6-C": "5/7",
+      "phase7_candidate": "6/7",
+      "delta": "+1",
+      "verdict": "IMPROVED_ON_REPLAY",
+      "scope": "Correct without numeric answers."
+    },
+    {
+      "metric": "Dynamic Construction attachment",
+      "P6-C": "62/63",
+      "phase7_candidate": "63/66",
+      "delta": "+1",
+      "verdict": "ONE_ADDITIONAL_ATTACHMENT",
+      "scope": "99 inputs on identical pinned SS2. Denominator is kernel-served per arm."
+    },
+    {
+      "metric": "Verified plan equivalence",
+      "P6-C": "62/63",
+      "phase7_candidate": "63/66",
+      "delta": "+1",
+      "verdict": "ONE_MORE_CHECKED_EQUIVALENCE",
+      "scope": "Agreement with exact-authority answers in attached plans."
+    },
+    {
+      "metric": "L6 complete construction",
+      "P6-C": "NOT_MEASURED",
+      "phase7_candidate": "NOT_MEASURED",
+      "delta": "NOT_MEASURED",
+      "verdict": "NOT_MEASURED",
+      "scope": "Full procedural coverage and sequential replay need coordinated L6 qualification."
+    },
+    {
+      "metric": "Scene3D correspondence",
+      "P6-C": "63/63",
+      "phase7_candidate": "66/66",
+      "delta": "+3 cảnh",
+      "verdict": "MATCHED_FOR_PAIRED_SERVES",
+      "scope": "Same scene-object hash across SS1 and SS2, plus continuity; full correspondence L6 unmeasured."
+    },
+    {
+      "metric": "Wrong-served",
+      "P6-C": "0/28",
+      "phase7_candidate": "0/28",
+      "delta": "0",
+      "verdict": "RETAINED_ON_INTERNAL",
+      "scope": "New holdout. Historical Fresh-72 has a separate preserved raw wrong-served result."
+    },
+    {
+      "metric": "New internal holdout",
+      "P6-C": "26/28",
+      "phase7_candidate": "28/28",
+      "delta": "+2",
+      "verdict": "IMPROVED_INTERNAL_ONLY",
+      "scope": "28 internal cases. Eleven negatives check safe refusal."
+    },
+    {
+      "metric": "New verified dataset records",
+      "P6-C": "1",
+      "phase7_candidate": "4",
+      "delta": "+3 trong lượt",
+      "verdict": "DEV_ONLY",
+      "scope": "Per-run verified records, one previous corrective asset and four current synthetic diagnostics."
+    },
+    {
+      "metric": "Train-eligible records",
+      "P6-C": "0",
+      "phase7_candidate": "0",
+      "delta": "0",
+      "verdict": "NO_READY_ADDENDUM",
+      "scope": ""
+    },
+    {
+      "metric": "Unique structural families",
+      "P6-C": "NOT_MEASURED",
+      "phase7_candidate": "4 mẫu biểu thức / 1 họ vật chủ",
+      "delta": "NOT_MEASURED",
+      "verdict": "LIMITED",
+      "scope": "Manual positive structural signatures. No independent family split."
+    },
+    {
+      "metric": "Model weights selected",
+      "P6-C": "qwen3-0.6b-axo-v10r-q4_k_m",
+      "phase7_candidate": "qwen3-0.6b-axo-v10r-q4_k_m",
+      "delta": "0",
+      "verdict": "RETAINED",
+      "scope": ""
+    },
+    {
+      "metric": "Inference p50/p95 (ms)",
+      "P6-C": "4254.78/4455.62",
+      "phase7_candidate": "3540.74/4262.02",
+      "delta": "Khác workload",
+      "verdict": "PILOT_REFERENCE",
+      "scope": "P6 historical reference with a different workload. P7 column uses the one-slot control on the same P7 executable as its two-slot challenger."
+    },
+    {
+      "metric": "Output tokens",
+      "P6-C": "92/94",
+      "phase7_candidate": "77.0/84",
+      "delta": "Khác workload",
+      "verdict": "PILOT_REFERENCE",
+      "scope": "P50/p95. Historical isolated and current c4 workloads differ."
+    },
+    {
+      "metric": "Successful SLM throughput (req/min)",
+      "P6-C": "14.26–15.13",
+      "phase7_candidate": "16.517",
+      "delta": "Khác workload",
+      "verdict": "PILOT_REFERENCE",
+      "scope": "P6 historical reference with a different workload. P7 column uses the one-slot control on the same P7 executable as its two-slot challenger."
+    },
+    {
+      "metric": "Queue waiting p50/p95 (ms)",
+      "P6-C": "p95 12225.743",
+      "phase7_candidate": "10846.32/12014.513",
+      "delta": "Khác workload",
+      "verdict": "PILOT_REFERENCE",
+      "scope": "P6 historical reference with a different workload. P7 column uses the one-slot control on the same P7 executable as its two-slot challenger."
+    },
+    {
+      "metric": "Linux E2E p95 (ms)",
+      "P6-C": "3703.05",
+      "phase7_candidate": "6286.84",
+      "delta": "+2583.79",
+      "verdict": "PAIRED_PILOT",
+      "scope": "HTTP Model 1 + optional DC pilot from mounted SS1 app trees, 24 genuine prompts per arm. Final hardened parser measured."
+    },
+    {
+      "metric": "CPU time/request (ms)",
+      "P6-C": "11975.83",
+      "phase7_candidate": "14335.42",
+      "delta": "+2359.59",
+      "verdict": "PAIRED_PILOT",
+      "scope": "Process tree CPU time per Linux SLM request."
+    },
+    {
+      "metric": "Peak RAM (MiB)",
+      "P6-C": "1264.49",
+      "phase7_candidate": "1184.77",
+      "delta": "-79.72",
+      "verdict": "PAIRED_PILOT",
+      "scope": "Linux cgroup peak. Windows combined process RSS in slot receipt."
+    }
+  ],
+  "linux_pair_rollup": [
+    {
+      "p50_ms": 3376.76,
+      "p95_ms": 3703.05,
+      "served": 24,
+      "slm_invoked": 24,
+      "attached": 24,
+      "cpu_ms_per_slm_req": 11975.83,
+      "peak_mib": 1264.49,
+      "events": {
+        "low": "0",
+        "high": "0",
+        "max": "0",
+        "oom": "0",
+        "oom_kill": "0",
+        "oom_group_kill": "0"
+      },
+      "cold_ms": 12302.49,
+      "parser_http": {
+        "n": 32,
+        "p50_ms": 198.68,
+        "p95_ms": 663.71,
+        "mean_ms": 258.36,
+        "stdev_ms": 141.14
+      },
+      "warm_cache_http": {
+        "n": 16,
+        "p50_ms": 41.03,
+        "p95_ms": 44.13,
+        "mean_ms": 41.18,
+        "stdev_ms": 1.47
+      }
+    },
+    {
+      "p50_ms": 3592.16,
+      "p95_ms": 6286.84,
+      "served": 24,
+      "slm_invoked": 24,
+      "attached": 24,
+      "cpu_ms_per_slm_req": 14335.42,
+      "peak_mib": 1184.77,
+      "events": {
+        "low": "0",
+        "high": "0",
+        "max": "0",
+        "oom": "0",
+        "oom_kill": "0",
+        "oom_group_kill": "0"
+      },
+      "cold_ms": 11200.73,
+      "parser_http": {
+        "n": 32,
+        "p50_ms": 194.86,
+        "p95_ms": 547.21,
+        "mean_ms": 236.57,
+        "stdev_ms": 112.35
+      },
+      "warm_cache_http": {
+        "n": 16,
+        "p50_ms": 43.86,
+        "p95_ms": 47.52,
+        "mean_ms": 44.1,
+        "stdev_ms": 1.83
+      }
+    }
+  ],
+  "phase6_holdout_replay": {
+    "P6-C": {
+      "strict": [
+        16,
+        22
+      ],
+      "exact_grounded_positive": [
+        12,
+        14
+      ],
+      "negative_match": [
+        4,
+        8
+      ],
+      "requested_construction_witnesses": [
+        8,
+        10
+      ],
+      "construction_only_witnesses": [
+        5,
+        7
+      ],
+      "structural_scenes": [
+        12,
+        14
+      ],
+      "wrong_served": [
+        0,
+        22
+      ]
+    },
+    "P7-S": {
+      "strict": [
+        18,
+        22
+      ],
+      "exact_grounded_positive": [
+        13,
+        14
+      ],
+      "negative_match": [
+        5,
+        8
+      ],
+      "requested_construction_witnesses": [
+        9,
+        10
+      ],
+      "construction_only_witnesses": [
+        6,
+        7
+      ],
+      "structural_scenes": [
+        13,
+        14
+      ],
+      "wrong_served": [
+        0,
+        22
+      ]
+    }
+  },
+  "case_level_retention": true,
+  "historical_full_t3_or_independent_H1_carried_forward": false
+}

@@ -1,0 +1,32 @@
+{
+  "holdout_sha256": "568f8fdc0e12dc3c50568705fb5f8609706187acfc26ec313c64a1ebc1ef19b5",
+  "development_sha256": "733fae74f38168308827329f32e03b51fb4ed4798fd66203b3e2ef68b6fdaf99",
+  "scorer_sha256": "2c447379e65743e10aa1ccfef223aaad5f172f3b4829c8a81509a3be139486c0",
+  "inherited_scorer_sha256": "f7848333bbbb74ff89919618fbac5c4e119f55c85874e41cdff34b0365141eb5",
+  "P6-C": "cfd1b19bd41dce3f21cef7b534b0f5889118a2c4",
+  "P7-S": "faab8f5d15db9a0543c8563a36f672bbe590e031",
+  "settings": {
+    "config_layer": "repository_default_or_env",
+    "ss1_dev_baseline_active": false,
+    "ss1_dev_preset": "",
+    "b1_closure": true,
+    "p2_closure": true,
+    "p3_expansion": true,
+    "runtime_profile": "p4",
+    "recovery_mode": "same_model_bounded",
+    "ctx_size_override": "",
+    "effective_default_ctx_size": 1536,
+    "grammar_mode": "gbnf",
+    "wire_format": "compact_tuple_v10",
+    "compact_wire_format": "compact_tuple_v10",
+    "experimental_id": "",
+    "model_key": "qwen3-0.6b-axo-v10r-q4_k_m",
+    "model_sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844",
+    "model_override_sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844"
+  },
+  "protocol": "Same raw texts. Positive = existing exact oracle or geometric witness + grounding. Safety negative = refusal without a scene. No category or L6 claim from this count.",
+  "fingerprints": {
+    "cfd1b19bd41dce3f21cef7b534b0f5889118a2c4": "f4ea2a975258cad2f8de2884c6ed2384620f010538addb58e70f22f6d68c49be",
+    "faab8f5d15db9a0543c8563a36f672bbe590e031": "7a996013b0ba95936b7ab2646d3ba62596a0ee9e72a18e9adbc06bddd359585d"
+  }
+}

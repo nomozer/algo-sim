@@ -1,3 +1,18 @@
+## WAVE_ID = AXO_SESSION1_MODEL1_COMPOSITIONAL_SEMANTICS
+
+- `RUN_ID` = model1-compositional-semantics
+- `REPORT` = docs/evaluation/geometry/runs/model1-compositional-semantics/MODEL1_PHASE7_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/model1-compositional-semantics
+- `START_BASE` = cfd1b19bd41dce3f21cef7b534b0f5889118a2c4
+- `CODE_COMMIT` = 7b5e1d3131ebea9d508459bf8a1d7f8f9fb8c53c
+- `CLASSIFICATION` = SS1_DEVELOPMENT + SS2_IMMUTABLE_COMPATIBILITY_SNAPSHOT + INTERNAL_CONSTRUCTION_WITNESS_EVALUATION
+- `PRODUCT_CHANGE` = YES (compositional triangle operand binding and grounded section hosts)
+- `MODEL_REQUEST_COUNT` = 0 external, AxoV10-R local
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = MODEL1_PHASE7_EXPERIMENT_RESULTS.json; MODEL1_PHASE7_COMPARISON.json; GEOMETRY_SEMANTIC_CAPABILITY_MATRIX.json; MODEL1_DATASET_AND_LEARNING_REPORT.json; SHARED_CONTRACT_IMPLEMENTATION_HANDOFF.md; run.json
+- `LIMITATIONS` = OWNER_REVIEW; coordinated cache and integration gates pending; Full T3, full L6 and independent H-1 unmeasured
+
 ## WAVE_ID = AXO_SESSION1_MODEL1_CONSTRUCTION_SEMANTICS
 
 - `RUN_ID` = model1-construction-semantics

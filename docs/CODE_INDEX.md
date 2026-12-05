@@ -104,6 +104,7 @@
 
 - `backend/app/ai/local_geometry_parser.py` bảo toàn toán hạng điểm mô tả trong mục tiêu diện tích và làm rõ mặt phẳng cắt còn thiếu. `backend/app/ai/local_curved_sphere_lowering.py` hạ khai báo thiết diện qua trục mà không cần mục tiêu đo.
 - `backend/tests/geometry/test_construction_oriented_local_understanding.py` bao phủ raw text, đoạn nguồn, mục tiêu chỉ dựng và ca phủ định. `backend/scripts/verify_ss1_ss2_cross_compatibility.py` ghi mã từ chối trực tiếp của hook, GoalSpec, hash đối tượng scene và mã continuity trên snapshot SS2 chỉ đọc. [Báo cáo Phase 6](evaluation/geometry/runs/model1-construction-semantics/MODEL1_PHASE6_REPORT.md)
+- `local_geometry_parser.py::parse_described_triangle` và `_bind_triangle_operands` phân giải ba đỉnh có tên hoặc mô tả lồng nhau, hoàn tác cách tách không hợp lệ và giữ ID điểm phụ cùng nguồn. Các quy tắc thiết diện tái dùng tên loại khối trong mục tiêu. [Báo cáo Phase 7](evaluation/geometry/runs/model1-compositional-semantics/MODEL1_PHASE7_REPORT.md)
 
 ## Model 1 capability sync (2026-12-04)
 

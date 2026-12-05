@@ -1,0 +1,84 @@
+[
+  {
+    "case_id": "P7_D01",
+    "family": "midpoint_midpoint_triangle",
+    "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 4a, SA vuông góc với (ABCD) và SA = 6a. Tính diện tích tam giác tạo bởi trung điểm của SC, trung điểm của SD và A.",
+    "expected_outcome": "SERVED",
+    "expected_oracles": [
+      "a²√13"
+    ],
+    "derivation": "Hai trung điểm cách nhau 2a, khoảng cách tới A là a√13.",
+    "source_split": "SS1_synthetic_development"
+  },
+  {
+    "case_id": "P7_D02",
+    "family": "projection_midpoint_triangle",
+    "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 4a, SA vuông góc với (ABCD) và SA = 6a. Tính diện tích tam giác tạo bởi A, hình chiếu vuông góc của trung điểm của SC lên mặt phẳng (ABCD) và trung điểm của SD.",
+    "expected_outcome": "SERVED",
+    "expected_oracles": [
+      "a²√22"
+    ],
+    "derivation": "Tích có hướng của (2,2,0) và (0,2,3) có bình phương độ dài 88.",
+    "source_split": "SS1_synthetic_development"
+  },
+  {
+    "case_id": "P7_D03",
+    "family": "midpoint_of_two_constructed_points",
+    "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 4a, SA vuông góc với (ABCD) và SA = 6a. Tính diện tích tam giác tạo bởi trung điểm của đoạn thẳng nối trung điểm của SC với trung điểm của SD, A và B.",
+    "expected_outcome": "SERVED",
+    "expected_oracles": [
+      "2a²√13"
+    ],
+    "derivation": "Điểm dẫn xuất có tọa độ (1,2,3).",
+    "source_split": "SS1_synthetic_development"
+  },
+  {
+    "case_id": "P7_D04",
+    "family": "midpoint_centroid_triangle",
+    "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 4a, SA vuông góc với (ABCD) và SA = 6a. Tính diện tích tam giác tạo bởi trung điểm của SD, trọng tâm của tam giác SAB và C.",
+    "expected_outcome": "SERVED",
+    "expected_oracles": [
+      "20a²/3"
+    ],
+    "derivation": "Tích có hướng của G−M và C−M có độ dài 40/3.",
+    "source_split": "SS1_synthetic_development"
+  },
+  {
+    "case_id": "P7_D05",
+    "family": "single_middle_operand_gap",
+    "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 4a, SA vuông góc với (ABCD) và SA = 6a. Tính diện tích tam giác tạo bởi A, trung điểm của SC và B.",
+    "expected_outcome": "SERVED",
+    "expected_oracles": [
+      "2a²√13"
+    ],
+    "derivation": "Vẫn đo được về toán học; xác định ranh giới binding.",
+    "source_split": "SS1_synthetic_development"
+  },
+  {
+    "case_id": "P7_D06",
+    "family": "repeated_operand_counterexample",
+    "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 4a, SA vuông góc với (ABCD) và SA = 6a. Tính diện tích tam giác tạo bởi trung điểm của SC, trung điểm của CS và A.",
+    "expected_outcome": "REFUSED",
+    "expected_oracles": [],
+    "derivation": "Hai điểm mô tả là cùng một điểm.",
+    "source_split": "SS1_synthetic_development"
+  },
+  {
+    "case_id": "P7_D07",
+    "family": "undefined_operand_counterexample",
+    "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 4a, SA vuông góc với (ABCD) và SA = 6a. Tính diện tích tam giác tạo bởi trung điểm của SD, trung điểm của ST và B.",
+    "expected_outcome": "REFUSED",
+    "expected_oracles": [],
+    "derivation": "T chưa khai.",
+    "source_split": "SS1_synthetic_development"
+  },
+  {
+    "case_id": "P7_D08",
+    "family": "four_operand_counterexample",
+    "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 4a, SA vuông góc với (ABCD) và SA = 6a. Tính diện tích tam giác tạo bởi A, B, trung điểm của SC và trung điểm của SD.",
+    "expected_outcome": "REFUSED",
+    "expected_oracles": [],
+    "derivation": "Bốn toán hạng trên mục tiêu tam giác.",
+    "source_split": "SS1_synthetic_development"
+  }
+]
