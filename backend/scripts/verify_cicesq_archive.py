@@ -196,7 +196,6 @@ import cicesq_acceptance_gates as AG  # noqa: E402
 import dcp_eval_core as DC  # noqa: E402
 from app.ai import adapter4_route  # noqa: E402
 from app.main import CACHE_VERSION  # noqa: E402
-from app.runtime_identity import operator_contract_hash_v2  # noqa: E402
 from app.simulation.construction import answer_equivalence as AE, policy as P  # noqa: E402
 from app.simulation.construction.bridge import bridge_verified_facts_to_construction_input  # noqa: E402
 from app.simulation.construction.planner import DynamicConstructionPlanner, SearchBudget  # noqa: E402
@@ -227,7 +226,7 @@ cfg_ok = (
     P.DEFAULT_SEARCH_ENGINE == "optimized"
     and P.DEFAULT_MODEL2_POLICY_PROFILE == "v5_shipped"
     and str(CACHE_VERSION) == "166"
-    and operator_contract_hash_v2() == "be5d09cbf387319c"
+    and P.operator_contract_hash_v2() == "be5d09cbf387319c"
     and P.SEARCH_ENGINES["optimized-s2-deep-prereq-certified"].get("enable_action_equivalence_pruning") is True
     and not P.SEARCH_ENGINES["optimized-s2-deep-prereq-certified"].get("por_enabled", False)
     and P.MODEL2_POLICY_PROFILES["unified_rel98_consolidated"]["default_sha256"] == expected_ckpts["axo-construction-policy-unified-rel98-candidate.json"]
