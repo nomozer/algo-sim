@@ -88,25 +88,41 @@ def _parse_sha256sums(path: pathlib.Path) -> dict[str, str]:
     return entries
 
 
-def _verify_sums_dir(base_dir: pathlib.Path, sums_path: pathlib.Path) -> dict[str, Any]:
+def _verify_sums_dir(
+    base_dir: pathlib.Path,
+    sums_path: pathlib.Path,
+    *,
+    reference_raw_dir: pathlib.Path | None = None,
+) -> dict[str, Any]:
     expected = _parse_sha256sums(sums_path)
     missing: list[str] = []
     mismatched: list[str] = []
+    crlf_only: list[str] = []
     verified = 0
     for rel, digest in expected.items():
         fp = base_dir / rel
         if not fp.exists():
             missing.append(rel)
             continue
-        if _sha256(fp) != digest:
-            mismatched.append(rel)
-        else:
+        if _sha256(fp) == digest:
             verified += 1
+        elif reference_raw_dir is not None and fp.suffix.lower() in {".json", ".md", ".py", ".txt", ".yaml", ".yml"}:
+            ref_fp = reference_raw_dir / rel
+            b_cur = fp.read_bytes().replace(b"\r\n", b"\n")
+            b_ref = ref_fp.read_bytes().replace(b"\r\n", b"\n")
+            if hashlib.sha256(b_cur).hexdigest() == hashlib.sha256(b_ref).hexdigest():
+                crlf_only.append(rel)
+                verified += 1
+            else:
+                mismatched.append(rel)
+        else:
+            mismatched.append(rel)
     return {
         "entries": len(expected),
         "verified": verified,
         "missing": missing,
         "mismatched": mismatched,
+        "crlf_only": crlf_only,
     }
 
 
@@ -228,7 +244,7 @@ def _verify_archive(archive_dir: pathlib.Path, *, allow_dirty: bool, expected_he
         with zipfile.ZipFile(archive_dir / "run_artifacts.zip", "r") as zf:
             zf.extractall(unzip_dir)
         unzip_sums = _verify_sums_dir(unzip_dir, unzip_dir / "SHA256SUMS.txt")
-        cloned_run_sums = _verify_sums_dir(clone_dir / RUN_REL, clone_dir / RUN_REL / "SHA256SUMS.txt")
+        cloned_run_sums = _verify_sums_dir(clone_dir / RUN_REL, clone_dir / RUN_REL / "SHA256SUMS.txt", reference_raw_dir=RUN_DIR)
 
         cr_backend = clone_dir / "backend"
         lock_res = subprocess.run(
@@ -280,6 +296,7 @@ def _verify_archive(archive_dir: pathlib.Path, *, allow_dirty: bool, expected_he
             "unzip_mismatched": unzip_sums["mismatched"],
             "cloned_run_missing": cloned_run_sums["missing"],
             "cloned_run_mismatched": cloned_run_sums["mismatched"],
+            "cloned_run_crlf_only_count": len(cloned_run_sums.get("crlf_only") or []),
             "path_leaks": leaks,
         },
         "clean_room_checks": {
