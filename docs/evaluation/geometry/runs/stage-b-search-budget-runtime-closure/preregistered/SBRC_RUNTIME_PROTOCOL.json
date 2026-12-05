@@ -1,0 +1,44 @@
+{
+  "schema_version": "sbrc-runtime-protocol/1",
+  "registered_before": "any Cycle 3 runtime measurement of the locked candidate",
+  "run_id": "stage-b-search-budget-runtime-closure",
+  "arms": {
+    "v5_shipped": {"engine": "optimized", "profile": "v5_shipped", "role": "comparator (product default)"},
+    "frozen_cicesq_rc": {"engine": "optimized-s2-deep-prereq-certified", "profile": "unified_rel98_consolidated", "role": "previous stable development baseline"},
+    "stage_b_candidate": {"engine": "optimized-s2-deep-prereq-certified-stage-b-progress", "profile": "unified_rel98_consolidated", "role": "locked candidate"},
+    "matched_m0_stage_b": {"engine": "optimized-s2-deep-prereq-certified-stage-b-progress", "profile": null, "role": "learned-contribution control (identical controller, no Model 2)"}
+  },
+  "budgets": {"max_depth": 8, "max_expanded_states": 250, "max_candidate_operators": 600, "max_wall_clock_ms": 2500.0, "share_deadline": true},
+  "policy_guide_max_call_ms": "product default (50 ms); POLICY_TIMEOUT fail-closed fallbacks counted per arm. Cross-request contamination checks use max_call_ms=60000 on both the serial reference and the concurrent run so that trajectories are wall-clock independent.",
+  "primary_workload": "CICESQ powered 185 workload (unchanged builder), measurement boundary = planner search wall (P.plan_with_policy_fallback, share_deadline=True), identical to CICESQ Docker/M4 boundary",
+  "secondary_workload": "CICESQ 24-case E2E workload: search + compile_multiplan_scene3d_bundle + project_student_facing_construction_bundle (complete student bundle)",
+  "hard_continuation_cohort_uids": [
+    "Prospective_75::003::P75_04_dpp_regsq", "Prospective_75::045::P75_46_mg_cuboid", "Prospective_75::046::P75_47_mg_rtri",
+    "Prospective_75::066::P75_67_m0_cuboid_vol", "S2_48::096::S2_22_cuboid236_prism_volume", "S2_48::105::S2_31_cuboid236_multigoal_vol_diag",
+    "SS1_Phase6::127::ENT_OBLIQUE_PRISM", "SS1_Phase6::128::ENT_CUBE", "SS1_Phase6::129::ENT_RECT_BOX", "SS1_Phase6::141::QTY_FACE_AREA",
+    "SS1_Phase6::147::REL_ORTHOCENTER_DESC", "SS1_Phase6::177::SYNC_H01", "SS1_Phase6::179::SYNC_H03"
+  ],
+  "hard_cohort_source": "raw/cycle12_controller_ablation_summary.json summary.development_185.hard_continuation_uids (frozen RC global-budget stop after Plan 1)",
+  "rounds": 5,
+  "max_plans": [1, 3],
+  "interleaving": "arm order shuffled per round (random.Random(20261205 + max_plans [+1000 for E2E]))",
+  "bootstrap": {"n_boot": 4000, "seed": 20261205, "unit": "case uid", "estimands": ["ratio of p95 + CI95", "ratio of means + CI95", "mean per-case ratio + CI95"]},
+  "excess_reduction_metric": "For P75_46_mg_cuboid and P75_47_mg_rtri at mp3: reduction = 1 - (mean(cand) - mean(v5)) / (mean(rc) - mean(v5)); target >= 0.50 (research target, not SLA); undefined (reported as such) if RC excess <= 0",
+  "thresholds": {
+    "linux_4c4g": {"mp1_all_p95_ci_upper_vs_v5": 1.05, "mp3_all_p95_ci_upper_vs_v5": 1.05, "hard_cohort_mp3_p95_ci_upper_vs_v5": 1.10},
+    "windows": {"mean_background_cpu_pct_max": 15.0, "mp1_all_p95_ci_upper_vs_v5": 1.05, "mp3_all_p95_ci_upper_vs_v5": 1.05, "max_windows": 3,
+                "precheck_s": 15, "wait_between_windows_s": 60, "on_failure": "WINDOWS_IDLE_HOST_QUALIFICATION_PENDING (last window kept as observational, non-qualifying)"}
+  },
+  "concurrency": {"executor": "multiprocessing.Pool (spawn), one persistent pool per worker count", "workers": [1, 2, 4],
+                  "workloads": {"simple": "E2E-24 positive cases outside the hard cohort", "hard": "hard continuation cohort", "mixed": "E2E-24 + hard cohort"},
+                  "arms": ["frozen_cicesq_rc", "stage_b_candidate"], "max_plans": [1, 3]},
+  "resource_safety": {
+    "bounded": "every request: final-run expanded_states <= 250 and wall <= 2 x 2500 ms (cooperative cancellation granularity); candidate operators reported",
+    "cancellation": "tiny deadline (0.001 ms) request fails closed (no GOAL_VERIFIED), the next full-budget request in the same worker equals the serial reference",
+    "partial_result_preservation": "deadline set to 1.5 x observed first-plan verified time on hard cases keeps >= 1 verified plan (BEST_FOUND_UNDER_DEFINED_BUDGET)",
+    "worker_cleanup": "multiprocessing.active_children() == [] after pool close/join",
+    "contamination": "concurrent results (status, plan count, plan footprints) identical to the serial in-process reference"
+  },
+  "historical_m4": "Historical CICESQ M4 candidate/comparator/workload/thresholds and results are reported unchanged from CICESQ evidence and never re-marked by the new candidate",
+  "no_adaptive_round_extension": true
+}
