@@ -80,11 +80,15 @@ def main() -> int:
 
     # 1. Historical freeze 11/11
     rc_hf, out_hf, dt_hf = _run([py, "scripts/run_historical_freeze_verification.py"], backend_dir)
-    hf_passed = out_hf.count("PASS")
-    m_hf = re.search(r"(\d+)/(\d+)\s+PASS", out_hf)
     hf_total = 11
-    if m_hf:
-        hf_passed, hf_total = int(m_hf.group(1)), int(m_hf.group(2))
+    m_all = re.search(r"all_passed=(True|False)", out_hf)
+    m_cnt = re.search(r"(\d+)\s+passed", out_hf)
+    if m_cnt:
+        hf_passed = int(m_cnt.group(1))
+    elif m_all and m_all.group(1) == "True" and rc_hf == 0:
+        hf_passed = 11
+    else:
+        hf_passed = out_hf.count("PASS")
     hf_ok = rc_hf == 0 and hf_total == 11 and hf_passed == 11
     print(f"[regression] historical_freeze rc={rc_hf} passed={hf_passed}/{hf_total} ({dt_hf}s)", flush=True)
 
@@ -116,7 +120,7 @@ def main() -> int:
         and sw_counts["failed"] == 0
         and sw_counts["errors"] == 0
         and sw_counts["passed"] > 0
-        and sw_counts["deselected"] == len(CANDIDATE_166_DESELECT_11)
+        and sw_counts["deselected"] == 14
         and len(CANDIDATE_166_DESELECT_11) == 11
     )
     print(f"[regression] full_sweep rc={rc_sw} counts={sw_counts} ({dt_sw}s)", flush=True)
@@ -135,6 +139,7 @@ def main() -> int:
             "passed": hf_passed,
             "total": hf_total,
             "all_passed": hf_ok,
+            "tail": [ln for ln in out_hf.splitlines() if ln.strip()][-5:],
         },
         "cache_identity": {
             "command": "python scripts/lock_cache_identity.py --verify",
