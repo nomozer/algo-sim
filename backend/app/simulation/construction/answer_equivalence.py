@@ -58,6 +58,10 @@ ANGLE_0_90_FAMILIES = frozenset({"angle_lines", "angle_line_plane", "angle_plane
 _SPECIAL_DEGREES = {0: Fraction(1), 30: Fraction(3, 4), 45: Fraction(1, 2), 60: Fraction(1, 4), 90: Fraction(0)}
 _LABEL = re.compile(r"^[A-Z][0-9]*'?$")
 _MAX_EXPR_CHARS = 64
+_AXIAL_SECTION_REQUIRED_SUBSTR: dict[str, str] = {
+    "cone": "triangle",
+    "cylinder": "rectangle",
+}
 
 
 def _label(v: Any) -> str | None:
@@ -708,11 +712,8 @@ def compare_answers(*, hybrid_calls: Any, hybrid_exact: Any, planner_goals: Any)
                         if cs is None and len(curved_solids) == 1:
                             cs = next(iter(curved_solids.values()))
                         if isinstance(cs, dict):
-                            sk = str(cs.get("kind") or "")
-                            st = str(ex.get("section_type") or "").lower()
-                            if sk == "cone" and "triangle" not in st:
-                                return False
-                            if sk == "cylinder" and "rectangle" not in st:
+                            req_sub = _AXIAL_SECTION_REQUIRED_SUBSTR.get(str(cs.get("kind") or ""))
+                            if req_sub and req_sub not in str(ex.get("section_type") or "").lower():
                                 return False
                     return True
 
