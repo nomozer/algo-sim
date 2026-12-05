@@ -1,0 +1,120 @@
+{
+  "schema": "circ-final-readiness-and-owner-approval-gate/1",
+  "generated_at_utc": "2026-12-05T15:19:24.710082+00:00",
+  "campaign": "coordinated-integration-reliability-closure",
+  "stop_state": "SESSION2_COORDINATED_INTEGRATION_AND_RELIABILITY_CLOSURE_REVIEW",
+  "approval_state": "OWNER_INTEGRATION_APPROVAL_PENDING",
+  "evaluation_stage": "pre-archive",
+  "flags": {
+    "SS2_CONSTRUCTION_INTELLIGENCE_CONSOLIDATED": true,
+    "SS2_STANDALONE_RUNTIME_MP1_CLOSED": true,
+    "SS2_STANDALONE_RUNTIME_QUALIFIED": false,
+    "INTEGRATED_SYSTEM_QUALIFIED": false,
+    "INTEGRATED_STUDENT_HTTP_OUTPUT_VERIFIED": false,
+    "PRODUCTION_DEPLOYMENT_VERIFIED": "NO",
+    "INDEPENDENT_H1_VALIDATION": "NOT_MEASURED",
+    "EXTERNAL_PEDAGOGICAL_VALIDATION": "NOT_MEASURED"
+  },
+  "gate_evaluation": {
+    "schema": "circ-acceptance-gates-evaluation/1",
+    "gates": {
+      "Gate_A_Baseline_Ownership_Lock": {
+        "pass": true,
+        "checks": {
+          "baseline_receipt_valid": true,
+          "sbrc_run_dir_checksums_clean": true,
+          "sbrc_archive_checksums_clean": true,
+          "sbrc_archive_checks_passed": true,
+          "no_main_dirty_overlap": true,
+          "candidate_lock_present": true,
+          "cache_version_166": true,
+          "default_search_engine_optimized": true,
+          "default_policy_v5_shipped": true,
+          "operator_contract_hash_preserved": true,
+          "rel98_sha256_preserved": true
+        }
+      },
+      "Gate_B_M0_Domain_And_CoW": {
+        "pass": true,
+        "checks": {
+          "exposure_sbrc_1_remediated": true,
+          "m0_domain_verified": true,
+          "sbrc_scoring_unchanged": true,
+          "cow_zero_behavior_change": true,
+          "cow_all_4_arms_checked": true
+        }
+      },
+      "Gate_C_Model2_Operational_Determinism": {
+        "pass": true,
+        "checks": {
+          "m2_determinism_improved": true,
+          "frozen_rel98_preserved": true,
+          "no_additional_training": true
+        }
+      },
+      "Gate_D_SS1_Compatibility_And_Attribution": {
+        "pass": true,
+        "checks": {
+          "ss1_reconciled": true,
+          "ss2_hooks_closed": true,
+          "p7_d01_to_d04_present": true
+        }
+      },
+      "Gate_E_Cycle5_Specs_And_Student_Projection": {
+        "pass": true,
+        "checks": {
+          "all_5_cycle5_specs_present": true,
+          "student_projection_schema_v1": true,
+          "positive_fixtures_ge_6": true,
+          "all_positive_fixtures_valid": true,
+          "negative_tamper_checks_ge_2": true,
+          "all_negative_tamper_caught": true
+        }
+      },
+      "Gate_F_Fresh_Adversarial_And_Full_Regression": {
+        "pass": true,
+        "checks": {
+          "fresh_corpus_zero_overlap": true,
+          "fresh_corpus_sizes": true,
+          "adversarial_safety_clean": true,
+          "adversarial_candidate_verified": true,
+          "full_regression_verdict_pass": true,
+          "historical_freeze_11_of_11": true,
+          "cache_identity_verified": true,
+          "targeted_suites_passed": true,
+          "full_sweep_zero_failures": true,
+          "deselections_exactly_candidate166": true
+        }
+      },
+      "Gate_G_Standalone_Runtime_Qualification": {
+        "pass": false,
+        "mp1_latency_closure_pass": true,
+        "checks": {
+          "mp1_first_plan_latency_closed_both_platforms": true,
+          "linux_4c4g_env_valid": true,
+          "windows_idle_cpu_valid": false,
+          "linux_all_checks_pass": false,
+          "windows_all_checks_pass": false,
+          "standalone_runtime_verdict_pass": false
+        }
+      },
+      "Gate_H_Clean_Room_Archive_And_Truthfulness": {
+        "pass": true,
+        "checks": {
+          "zero_machine_path_leaks": true,
+          "flag_h1_not_measured": true,
+          "flag_pedagogical_not_measured": true,
+          "flag_prod_verified_no": true,
+          "flag_integrated_qualified_false": true,
+          "flag_student_http_false": true
+        }
+      }
+    },
+    "technical_closure_gates_a_to_f_pass": true,
+    "all_gates_a_to_h_pass": false
+  },
+  "recommended_owner_actions": [
+    "Option A: Review COORDINATED_INTEGRATION_EXECUTION_PLAN.md and authorize the coordinated integration branch (SS1 + SS2 + Shared Core + Backend HTTP Student Projection + CACHE_VERSION 166->167 + Frontend).",
+    "Option B: Before integration cutover, re-run confirmatory Windows runtime on an isolated <=15% idle runner and evaluate whether multi-plan mp=3 latency criterion uses mean/paired ratio vs quantile-bootstrap p95 CI."
+  ]
+}
