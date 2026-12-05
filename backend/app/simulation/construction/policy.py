@@ -3036,6 +3036,24 @@ SEARCH_ENGINES: dict[str, dict[str, Any]] = {
         "enable_lazy_pending_closure": True,
         "enable_certified_early_rejection": True,
     },
+    # SBRC opt-in candidate (stage-b-search-budget-runtime-closure): identical Stage A to
+    # `optimized-s2-deep-prereq-certified`; Stage B (after verified Plan 1) stops once 128 expansions pass without a NEW
+    # verified plan, inside the unchanged global envelope (250 states / 600 operators / wall clock). Never the default.
+    "optimized-s2-deep-prereq-certified-stage-b-progress": {
+        "resource_guard": "structural",
+        "reuse_operator_results": True,
+        "skip_duplicate_plan_verification": True,
+        "prune_redundant_root_actions": True,
+        "enable_action_equivalence_pruning": True,
+        "enable_prerequisite_intelligence": True,
+        "enable_advanced_compositions": True,
+        "enable_dependency_aware_heuristic": True,
+        "enable_multigoal_prereq_sharing": True,
+        "preserve_multigoal_focus_across_plans": True,
+        "enable_lazy_pending_closure": True,
+        "enable_certified_early_rejection": True,
+        "stage_b_progress_window": 128,
+    },
     "legacy-r1": {"resource_guard": "structural"},  # rollback without operator reuse, still concurrency-safe
     "legacy": {},  # R0 tracemalloc: process-global, BLIND under concurrent searches — single-request debugging only
 }

@@ -1,0 +1,16 @@
+{
+  "schema_version": "sbrc-protocol-amendment/1",
+  "amendment_id": 1,
+  "recorded_at_local": "2026-12-05T11:57+07:00",
+  "recorded_before": ["candidate lock", "fresh continuation corpus generation", "any Cycle 3 runtime measurement of a new candidate"],
+  "amends": "preregistered/SBRC_PROTOCOL.json :: candidate_selection_criteria_lexicographic (application to strategy B)",
+  "change": "Strategy B (fixed Stage-B budget, stage_b_max_expansions=128) is reclassified from 'candidate' to 'registered control arm', matching the campaign brief (section 4.5 B: 'doi chung don gian de do trade-off'). Selection among adoptable candidates is restricted to progress-aware / method-aware / Model-2-coordination strategies (C, D, E, F). B remains fully reported.",
+  "evidence_motivating_the_change": {
+    "source": "raw/cycle12_controller_ablation_per_case.json (development workload)",
+    "observation": "Under B the P75_70_m0_regtri_vol third verified plan is found at Stage-B expansion 127 (gaps 110 then 17 after Plan 1 at expansion 2) - a margin of ONE expansion below the fixed cap 128. A fixed post-Plan-1 cap therefore preserves P75_70 only by coincidence; any perturbation of Stage-A depth or frontier order would drop a mandatory preserved strategy (Gate 4). Under C (window resets after every verified plan) the binding margin is 128-110 = 18 expansions.",
+    "b_vs_c_effort": {"hard_cohort_stage_b_expanded": {"B": 1657, "C_w128": 1763, "frozen_rc": 2842}, "development_stage_b_expanded": {"B": 3160, "C_w128": 3266, "frozen_rc": 4345}},
+    "both_zero_losses_on_development_holdout150_fresh64": true
+  },
+  "unchanged": ["window value W=128 (set in Cycle 0 from development gaps before any evaluation)", "all thresholds", "workload roles", "statistical methods", "acceptance gates"],
+  "honesty_note": "This is a protocol deviation made after observing development-workload results and before lock; it is disclosed here and in the final report. It does not use any regression, holdout or fresh-qualification data."
+}
