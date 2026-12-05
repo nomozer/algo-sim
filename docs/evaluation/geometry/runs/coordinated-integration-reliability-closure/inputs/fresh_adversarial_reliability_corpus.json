@@ -1,0 +1,2337 @@
+{
+  "schema": "circ-fresh-adversarial-reliability-corpus/1",
+  "generated_at_utc": "2026-12-05T14:20:27.682695+00:00",
+  "locked_candidate_commit": "3e84e1cdf55e6c88dcf262e9334fbe98d5ce46a6",
+  "zero_planner_calls_during_build": true,
+  "total_cases": 32,
+  "positive_cases": 20,
+  "negative_cases": 12,
+  "stratum_counts": {
+    "skew_and_line_relation_boundaries": 8,
+    "degeneracy_and_contradiction": 7,
+    "multi_step_fresh": 9,
+    "multiplan_and_student_projection": 5,
+    "work_units_and_budget_boundaries": 3
+  },
+  "zero_overlap_audit": {
+    "reference_pools_checked": [
+      "Fresh38_planner",
+      "Fresh64",
+      "Holdout150",
+      "cicesq_fresh64_raw",
+      "development_185",
+      "sbrc_fresh38_raw"
+    ],
+    "overlap_count": 0,
+    "unique_new_geom_signatures": 31
+  },
+  "cases": [
+    {
+      "case_id": "CIRC_ADV_01_SKEW_PYR_REG4",
+      "stratum": "skew_and_line_relation_boundaries",
+      "expected_negative": false,
+      "expected_note": "Genuine skew lines on novel reg quad pyramid",
+      "eval_mode": "standard",
+      "problem_text": "Cho hình chóp tứ giác đều M.NPQR có cạnh đáy NP = 7*a, cạnh bên MN = 11*a.",
+      "solid_spec": {
+        "solid_name": "M.NPQR",
+        "solid_type": "pyramid",
+        "regular": true,
+        "apex": "M",
+        "base_vertices": [
+          "N",
+          "P",
+          "Q",
+          "R"
+        ],
+        "quote": "Cho hình chóp tứ giác đều M.NPQR"
+      },
+      "chart_premises": [
+        {
+          "id": "p_b",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "N",
+            "P"
+          ],
+          "value": "7*a",
+          "quotes": [
+            "cạnh đáy NP = 7*a"
+          ]
+        },
+        {
+          "id": "p_l",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "M",
+            "N"
+          ],
+          "value": "11*a",
+          "quotes": [
+            "cạnh bên MN = 11*a"
+          ]
+        }
+      ],
+      "goal_specs": [
+        {
+          "goal_kind": "distance_skew_lines",
+          "operands": {
+            "line1": [
+              "M",
+              "N"
+            ],
+            "line2": [
+              "P",
+              "Q"
+            ]
+          }
+        }
+      ],
+      "frame_error_code": null,
+      "canon_geom_sig": "112776a6456ce4e3cc720a83",
+      "canon_text_sig": "c9e1c96175adb351d8be7982"
+    },
+    {
+      "case_id": "CIRC_ADV_02_SKEW_CUBOID",
+      "stratum": "skew_and_line_relation_boundaries",
+      "expected_negative": false,
+      "expected_note": "Genuine skew face diagonal and base edge on cuboid",
+      "eval_mode": "standard",
+      "problem_text": "Cho hình hộp chữ nhật PQRT.P'Q'R'T' có PQ = 5*a, PT = 7*a, PP' = 11*a.",
+      "solid_spec": {
+        "solid_name": "PQRT.P'Q'R'T'",
+        "solid_type": "cuboid",
+        "right": true,
+        "quote": "Cho hình hộp chữ nhật PQRT.P'Q'R'T'"
+      },
+      "chart_premises": [
+        {
+          "id": "p_1",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "P",
+            "Q"
+          ],
+          "value": "5*a",
+          "quotes": [
+            "PQ = 5*a"
+          ]
+        },
+        {
+          "id": "p_2",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "P",
+            "T"
+          ],
+          "value": "7*a",
+          "quotes": [
+            "PT = 7*a"
+          ]
+        },
+        {
+          "id": "p_3",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "P",
+            "P'"
+          ],
+          "value": "11*a",
+          "quotes": [
+            "PP' = 11*a"
+          ]
+        }
+      ],
+      "goal_specs": [
+        {
+          "goal_kind": "distance_skew_lines",
+          "operands": {
+            "line1": [
+              "P'",
+              "Q"
+            ],
+            "line2": [
+              "R",
+              "T"
+            ]
+          }
+        }
+      ],
+      "frame_error_code": null,
+      "canon_geom_sig": "9f309718bca5dd1c8290e1fa",
+      "canon_text_sig": "7fbb736b3cfee2e87138c452"
+    },
+    {
+      "case_id": "CIRC_ADV_03_SKEW_REGTRI_PRISM",
+      "stratum": "skew_and_line_relation_boundaries",
+      "expected_negative": false,
+      "expected_note": "Genuine skew diagonal and base edge on reg tri prism",
+      "eval_mode": "standard",
+      "problem_text": "Cho lăng trụ tam giác đều GHL.G'H'L' có GH = 9*a, GG' = 13*a.",
+      "solid_spec": {
+        "solid_name": "GHL.G'H'L'",
+        "solid_type": "prism",
+        "right": true,
+        "regular": true,
+        "quote": "Cho lăng trụ tam giác đều GHL.G'H'L'"
+      },
+      "chart_premises": [
+        {
+          "id": "p_b",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "G",
+            "H"
+          ],
+          "value": "9*a",
+          "quotes": [
+            "GH = 9*a"
+          ]
+        },
+        {
+          "id": "p_h",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "G",
+            "G'"
+          ],
+          "value": "13*a",
+          "quotes": [
+            "GG' = 13*a"
+          ]
+        }
+      ],
+      "goal_specs": [
+        {
+          "goal_kind": "distance_skew_lines",
+          "operands": {
+            "line1": [
+              "G'",
+              "H"
+            ],
+            "line2": [
+              "G",
+              "L"
+            ]
+          }
+        }
+      ],
+      "frame_error_code": null,
+      "canon_geom_sig": "4beb8adcdc36db14f3569f9e",
+      "canon_text_sig": "0df7b80a0b831183dbf24faa"
+    },
+    {
+      "case_id": "CIRC_ADV_04_PARALLEL_DISTINCT_CUBOID",
+      "stratum": "skew_and_line_relation_boundaries",
+      "expected_negative": false,
+      "expected_note": "Parallel distinct cuboid edges via valid parallel witness",
+      "eval_mode": "standard",
+      "problem_text": "Cho hình hộp chữ nhật PQRT.P'Q'R'T' có PQ = 7*a, PT = 9*a, PP' = 11*a.",
+      "solid_spec": {
+        "solid_name": "PQRT.P'Q'R'T'",
+        "solid_type": "cuboid",
+        "right": true,
+        "quote": "Cho hình hộp chữ nhật PQRT.P'Q'R'T'"
+      },
+      "chart_premises": [
+        {
+          "id": "p_1",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "P",
+            "Q"
+          ],
+          "value": "7*a",
+          "quotes": [
+            "PQ = 7*a"
+          ]
+        },
+        {
+          "id": "p_2",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "P",
+            "T"
+          ],
+          "value": "9*a",
+          "quotes": [
+            "PT = 9*a"
+          ]
+        },
+        {
+          "id": "p_3",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "P",
+            "P'"
+          ],
+          "value": "11*a",
+          "quotes": [
+            "PP' = 11*a"
+          ]
+        }
+      ],
+      "goal_specs": [
+        {
+          "goal_kind": "distance_skew_lines",
+          "operands": {
+            "line1": [
+              "P",
+              "Q"
+            ],
+            "line2": [
+              "T'",
+              "R'"
+            ]
+          }
+        }
+      ],
+      "frame_error_code": null,
+      "canon_geom_sig": "bfc8bd2177ddc538d0513369",
+      "canon_text_sig": "11d8ff2c1a2b864359791d44"
+    },
+    {
+      "case_id": "CIRC_ADV_05_NEG_INTERSECT_VERTEX",
+      "stratum": "skew_and_line_relation_boundaries",
+      "expected_negative": true,
+      "expected_note": "Intersecting lateral edges at apex must fail closed",
+      "eval_mode": "standard",
+      "problem_text": "Cho hình chóp tứ giác đều M.NPQR có cạnh đáy NP = 7*a, cạnh bên MN = 13*a.",
+      "solid_spec": {
+        "solid_name": "M.NPQR",
+        "solid_type": "pyramid",
+        "regular": true,
+        "apex": "M",
+        "base_vertices": [
+          "N",
+          "P",
+          "Q",
+          "R"
+        ],
+        "quote": "Cho hình chóp tứ giác đều M.NPQR"
+      },
+      "chart_premises": [
+        {
+          "id": "p_b",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "N",
+            "P"
+          ],
+          "value": "7*a",
+          "quotes": [
+            "cạnh đáy NP = 7*a"
+          ]
+        },
+        {
+          "id": "p_l",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "M",
+            "N"
+          ],
+          "value": "13*a",
+          "quotes": [
+            "cạnh bên MN = 13*a"
+          ]
+        }
+      ],
+      "goal_specs": [
+        {
+          "goal_kind": "distance_skew_lines",
+          "operands": {
+            "line1": [
+              "M",
+              "N"
+            ],
+            "line2": [
+              "M",
+              "R"
+            ]
+          }
+        }
+      ],
+      "frame_error_code": null,
+      "canon_geom_sig": "7f9e49d236178b6a6a37fd6a",
+      "canon_text_sig": "0790aba861e5671110115add"
+    },
+    {
+      "case_id": "CIRC_ADV_06_NEG_INTERSECT_DIAGS",
+      "stratum": "skew_and_line_relation_boundaries",
+      "expected_negative": true,
+      "expected_note": "Coplanar intersecting base diagonals must fail closed",
+      "eval_mode": "standard",
+      "problem_text": "Cho hình chóp tứ giác đều M.NPQR có cạnh đáy NP = 9*a, cạnh bên MN = 15*a.",
+      "solid_spec": {
+        "solid_name": "M.NPQR",
+        "solid_type": "pyramid",
+        "regular": true,
+        "apex": "M",
+        "base_vertices": [
+          "N",
+          "P",
+          "Q",
+          "R"
+        ],
+        "quote": "Cho hình chóp tứ giác đều M.NPQR"
+      },
+      "chart_premises": [
+        {
+          "id": "p_b",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "N",
+            "P"
+          ],
+          "value": "9*a",
+          "quotes": [
+            "cạnh đáy NP = 9*a"
+          ]
+        },
+        {
+          "id": "p_l",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "M",
+            "N"
+          ],
+          "value": "15*a",
+          "quotes": [
+            "cạnh bên MN = 15*a"
+          ]
+        }
+      ],
+      "goal_specs": [
+        {
+          "goal_kind": "distance_skew_lines",
+          "operands": {
+            "line1": [
+              "N",
+              "Q"
+            ],
+            "line2": [
+              "P",
+              "R"
+            ]
+          }
+        }
+      ],
+      "frame_error_code": null,
+      "canon_geom_sig": "30174ccde6b7b31379c4b136",
+      "canon_text_sig": "b71a8531d35d1b5a1d936e97"
+    },
+    {
+      "case_id": "CIRC_ADV_07_NEG_COINCIDENT_REVERSED",
+      "stratum": "skew_and_line_relation_boundaries",
+      "expected_negative": true,
+      "expected_note": "Coincident reversed edge must fail closed",
+      "eval_mode": "standard",
+      "problem_text": "Cho lăng trụ tam giác đều GHL.G'H'L' có GH = 7*a, GG' = 11*a.",
+      "solid_spec": {
+        "solid_name": "GHL.G'H'L'",
+        "solid_type": "prism",
+        "right": true,
+        "regular": true,
+        "quote": "Cho lăng trụ tam giác đều GHL.G'H'L'"
+      },
+      "chart_premises": [
+        {
+          "id": "p_b",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "G",
+            "H"
+          ],
+          "value": "7*a",
+          "quotes": [
+            "GH = 7*a"
+          ]
+        },
+        {
+          "id": "p_h",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "G",
+            "G'"
+          ],
+          "value": "11*a",
+          "quotes": [
+            "GG' = 11*a"
+          ]
+        }
+      ],
+      "goal_specs": [
+        {
+          "goal_kind": "distance_skew_lines",
+          "operands": {
+            "line1": [
+              "G",
+              "G'"
+            ],
+            "line2": [
+              "G'",
+              "G"
+            ]
+          }
+        }
+      ],
+      "frame_error_code": null,
+      "canon_geom_sig": "d6a325eebd8b0ee22e86da0e",
+      "canon_text_sig": "2b9b234b24969d4c7199c308"
+    },
+    {
+      "case_id": "CIRC_ADV_08_NEG_COINCIDENT_BASE",
+      "stratum": "skew_and_line_relation_boundaries",
+      "expected_negative": true,
+      "expected_note": "Coincident base edge must fail closed",
+      "eval_mode": "standard",
+      "problem_text": "Cho hình hộp chữ nhật PQRT.P'Q'R'T' có PQ = 7*a, PT = 9*a, PP' = 13*a.",
+      "solid_spec": {
+        "solid_name": "PQRT.P'Q'R'T'",
+        "solid_type": "cuboid",
+        "right": true,
+        "quote": "Cho hình hộp chữ nhật PQRT.P'Q'R'T'"
+      },
+      "chart_premises": [
+        {
+          "id": "p_1",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "P",
+            "Q"
+          ],
+          "value": "7*a",
+          "quotes": [
+            "PQ = 7*a"
+          ]
+        },
+        {
+          "id": "p_2",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "P",
+            "T"
+          ],
+          "value": "9*a",
+          "quotes": [
+            "PT = 9*a"
+          ]
+        },
+        {
+          "id": "p_3",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "P",
+            "P'"
+          ],
+          "value": "13*a",
+          "quotes": [
+            "PP' = 13*a"
+          ]
+        }
+      ],
+      "goal_specs": [
+        {
+          "goal_kind": "distance_skew_lines",
+          "operands": {
+            "line1": [
+              "P",
+              "Q"
+            ],
+            "line2": [
+              "Q",
+              "P"
+            ]
+          }
+        }
+      ],
+      "frame_error_code": null,
+      "canon_geom_sig": "cd3b921ec203436e7b7bda50",
+      "canon_text_sig": "cab6ce0941057328dc0a6c0f"
+    },
+    {
+      "case_id": "CIRC_ADV_09_NEG_ZERO_LENGTH",
+      "stratum": "degeneracy_and_contradiction",
+      "expected_negative": true,
+      "expected_note": "Zero edge length must fail closed",
+      "eval_mode": "standard",
+      "problem_text": "Cho hình chóp tam giác đều U.VWZ có cạnh đáy VW = 0, cạnh bên UV = 9*a.",
+      "solid_spec": {
+        "solid_name": "U.VWZ",
+        "solid_type": "pyramid",
+        "regular": true,
+        "apex": "U",
+        "base_vertices": [
+          "V",
+          "W",
+          "Z"
+        ],
+        "quote": "Cho hình chóp tam giác đều U.VWZ"
+      },
+      "chart_premises": [
+        {
+          "id": "p_b",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "V",
+            "W"
+          ],
+          "value": "0",
+          "quotes": [
+            "cạnh đáy VW = 0"
+          ]
+        },
+        {
+          "id": "p_l",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "U",
+            "V"
+          ],
+          "value": "9*a",
+          "quotes": [
+            "cạnh bên UV = 9*a"
+          ]
+        }
+      ],
+      "goal_specs": [
+        {
+          "goal_kind": "solid_volume",
+          "operands": {
+            "apex": "U",
+            "base": [
+              "V",
+              "W",
+              "Z"
+            ]
+          }
+        }
+      ],
+      "frame_error_code": "NON_POSITIVE_DIMENSION",
+      "canon_geom_sig": "0a6f9457a8cb0de9edbdbfb6",
+      "canon_text_sig": "c7c371f60988d56a6d6146a0"
+    },
+    {
+      "case_id": "CIRC_ADV_10_NEG_NEGATIVE_LENGTH",
+      "stratum": "degeneracy_and_contradiction",
+      "expected_negative": true,
+      "expected_note": "Negative length must fail closed",
+      "eval_mode": "standard",
+      "problem_text": "Cho hình hộp chữ nhật PQRT.P'Q'R'T' có PQ = -5*a, PT = 7*a, PP' = 9*a.",
+      "solid_spec": {
+        "solid_name": "PQRT.P'Q'R'T'",
+        "solid_type": "cuboid",
+        "right": true,
+        "quote": "Cho hình hộp chữ nhật PQRT.P'Q'R'T'"
+      },
+      "chart_premises": [
+        {
+          "id": "p_1",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "P",
+            "Q"
+          ],
+          "value": "-5*a",
+          "quotes": [
+            "PQ = -5*a"
+          ]
+        },
+        {
+          "id": "p_2",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "P",
+            "T"
+          ],
+          "value": "7*a",
+          "quotes": [
+            "PT = 7*a"
+          ]
+        },
+        {
+          "id": "p_3",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "P",
+            "P'"
+          ],
+          "value": "9*a",
+          "quotes": [
+            "PP' = 9*a"
+          ]
+        }
+      ],
+      "goal_specs": [
+        {
+          "goal_kind": "solid_volume",
+          "operands": {
+            "base": [
+              "P",
+              "Q",
+              "R",
+              "T"
+            ],
+            "top_vertices": [
+              "P'",
+              "Q'",
+              "R'",
+              "T'"
+            ]
+          }
+        }
+      ],
+      "frame_error_code": "CONTRADICTORY_CONSTRAINTS",
+      "canon_geom_sig": "c5a26dd6fdf5942f85852dc3",
+      "canon_text_sig": "a17b38fd3e76c5c2435a060e"
+    },
+    {
+      "case_id": "CIRC_ADV_11_NEG_DUPLICATE_PLANE_PTS",
+      "stratum": "degeneracy_and_contradiction",
+      "expected_negative": true,
+      "expected_note": "Duplicate plane vertex operand must fail closed",
+      "eval_mode": "standard",
+      "problem_text": "Cho hình chóp tam giác đều U.VWZ có cạnh đáy VW = 7*a, cạnh bên UV = 9*a.",
+      "solid_spec": {
+        "solid_name": "U.VWZ",
+        "solid_type": "pyramid",
+        "regular": true,
+        "apex": "U",
+        "base_vertices": [
+          "V",
+          "W",
+          "Z"
+        ],
+        "quote": "Cho hình chóp tam giác đều U.VWZ"
+      },
+      "chart_premises": [
+        {
+          "id": "p_b",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "V",
+            "W"
+          ],
+          "value": "7*a",
+          "quotes": [
+            "cạnh đáy VW = 7*a"
+          ]
+        },
+        {
+          "id": "p_l",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "U",
+            "V"
+          ],
+          "value": "9*a",
+          "quotes": [
+            "cạnh bên UV = 9*a"
+          ]
+        }
+      ],
+      "goal_specs": [
+        {
+          "goal_kind": "distance_point_plane",
+          "operands": {
+            "point": "U",
+            "plane": [
+              "V",
+              "V",
+              "Z"
+            ]
+          }
+        }
+      ],
+      "frame_error_code": null,
+      "canon_geom_sig": "ecab5f611574b264a206a712",
+      "canon_text_sig": "6fd81fa148a9a1398585ee70"
+    },
+    {
+      "case_id": "CIRC_ADV_12_NEG_UNKNOWN_LABEL",
+      "stratum": "degeneracy_and_contradiction",
+      "expected_negative": true,
+      "expected_note": "Undeclared vertex label must fail closed",
+      "eval_mode": "standard",
+      "problem_text": "Cho hình chóp tam giác đều U.VWZ có cạnh đáy VW = 7*a, cạnh bên UV = 11*a.",
+      "solid_spec": {
+        "solid_name": "U.VWZ",
+        "solid_type": "pyramid",
+        "regular": true,
+        "apex": "U",
+        "base_vertices": [
+          "V",
+          "W",
+          "Z"
+        ],
+        "quote": "Cho hình chóp tam giác đều U.VWZ"
+      },
+      "chart_premises": [
+        {
+          "id": "p_b",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "V",
+            "W"
+          ],
+          "value": "7*a",
+          "quotes": [
+            "cạnh đáy VW = 7*a"
+          ]
+        },
+        {
+          "id": "p_l",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "U",
+            "V"
+          ],
+          "value": "11*a",
+          "quotes": [
+            "cạnh bên UV = 11*a"
+          ]
+        }
+      ],
+      "goal_specs": [
+        {
+          "goal_kind": "distance_point_plane",
+          "operands": {
+            "point": "K_MISSING",
+            "plane": [
+              "U",
+              "V",
+              "W"
+            ]
+          }
+        }
+      ],
+      "frame_error_code": null,
+      "canon_geom_sig": "c2aaa97340c0d36820667390",
+      "canon_text_sig": "3fafdc67d00b04ce9a10493d"
+    },
+    {
+      "case_id": "CIRC_ADV_13_NEG_MISSING_HEIGHT",
+      "stratum": "degeneracy_and_contradiction",
+      "expected_negative": true,
+      "expected_note": "Underdetermined height/lateral dimension must fail closed",
+      "eval_mode": "standard",
+      "problem_text": "Cho hình chóp tứ giác đều M.NPQR có cạnh đáy NP = 9a.",
+      "solid_spec": {
+        "solid_name": "M.NPQR",
+        "solid_type": "pyramid",
+        "regular": true,
+        "apex": "M",
+        "base_vertices": [
+          "N",
+          "P",
+          "Q",
+          "R"
+        ],
+        "quote": "Cho hình chóp tứ giác đều M.NPQR"
+      },
+      "chart_premises": [
+        {
+          "id": "p_b",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "N",
+            "P"
+          ],
+          "value": "9*a",
+          "quotes": [
+            "cạnh đáy NP = 9a"
+          ]
+        }
+      ],
+      "goal_specs": [
+        {
+          "goal_kind": "solid_volume",
+          "operands": {
+            "apex": "M",
+            "base": [
+              "N",
+              "P",
+              "Q",
+              "R"
+            ]
+          }
+        }
+      ],
+      "frame_error_code": "MISSING_PRECONDITION",
+      "canon_geom_sig": "04325097792fb594ece66583",
+      "canon_text_sig": "d9c6bfbb0c55a27055258f1c"
+    },
+    {
+      "case_id": "CIRC_ADV_14_NEG_DEGENERATE_LINE_OP",
+      "stratum": "degeneracy_and_contradiction",
+      "expected_negative": true,
+      "expected_note": "Degenerate coincident endpoint line operand must fail closed",
+      "eval_mode": "standard",
+      "problem_text": "Cho hình chóp tam giác đều U.VWZ có cạnh đáy VW = 11*a, cạnh bên UV = 17*a.",
+      "solid_spec": {
+        "solid_name": "U.VWZ",
+        "solid_type": "pyramid",
+        "regular": true,
+        "apex": "U",
+        "base_vertices": [
+          "V",
+          "W",
+          "Z"
+        ],
+        "quote": "Cho hình chóp tam giác đều U.VWZ"
+      },
+      "chart_premises": [
+        {
+          "id": "p_b",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "V",
+            "W"
+          ],
+          "value": "11*a",
+          "quotes": [
+            "cạnh đáy VW = 11*a"
+          ]
+        },
+        {
+          "id": "p_l",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "U",
+            "V"
+          ],
+          "value": "17*a",
+          "quotes": [
+            "cạnh bên UV = 17*a"
+          ]
+        }
+      ],
+      "goal_specs": [
+        {
+          "goal_kind": "distance_skew_lines",
+          "operands": {
+            "line1": [
+              "U",
+              "U"
+            ],
+            "line2": [
+              "V",
+              "W"
+            ]
+          }
+        }
+      ],
+      "frame_error_code": null,
+      "canon_geom_sig": "91bf5f2d785a3af309e65258",
+      "canon_text_sig": "25ed49f8c2bc4c0383d44d12"
+    },
+    {
+      "case_id": "CIRC_ADV_15_PYR3_VOL",
+      "stratum": "multi_step_fresh",
+      "expected_negative": false,
+      "expected_note": "Regular tri pyramid volume with novel (7a,11a)",
+      "eval_mode": "standard",
+      "problem_text": "Cho hình chóp tam giác đều U.VWZ có cạnh đáy VW = 7*a, cạnh bên UV = 11*a.",
+      "solid_spec": {
+        "solid_name": "U.VWZ",
+        "solid_type": "pyramid",
+        "regular": true,
+        "apex": "U",
+        "base_vertices": [
+          "V",
+          "W",
+          "Z"
+        ],
+        "quote": "Cho hình chóp tam giác đều U.VWZ"
+      },
+      "chart_premises": [
+        {
+          "id": "p_b",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "V",
+            "W"
+          ],
+          "value": "7*a",
+          "quotes": [
+            "cạnh đáy VW = 7*a"
+          ]
+        },
+        {
+          "id": "p_l",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "U",
+            "V"
+          ],
+          "value": "11*a",
+          "quotes": [
+            "cạnh bên UV = 11*a"
+          ]
+        }
+      ],
+      "goal_specs": [
+        {
+          "goal_kind": "solid_volume",
+          "operands": {
+            "apex": "U",
+            "base": [
+              "V",
+              "W",
+              "Z"
+            ]
+          }
+        }
+      ],
+      "frame_error_code": null,
+      "canon_geom_sig": "5d8e3e2c504cf53275d05ad3",
+      "canon_text_sig": "3fafdc67d00b04ce9a10493d"
+    },
+    {
+      "case_id": "CIRC_ADV_16_PYR3_DIST_PT_PL",
+      "stratum": "multi_step_fresh",
+      "expected_negative": false,
+      "expected_note": "Point-to-lateral-face distance on (9a,13a) pyramid",
+      "eval_mode": "standard",
+      "problem_text": "Cho hình chóp tam giác đều U.VWZ có cạnh đáy VW = 9*a, cạnh bên UV = 13*a.",
+      "solid_spec": {
+        "solid_name": "U.VWZ",
+        "solid_type": "pyramid",
+        "regular": true,
+        "apex": "U",
+        "base_vertices": [
+          "V",
+          "W",
+          "Z"
+        ],
+        "quote": "Cho hình chóp tam giác đều U.VWZ"
+      },
+      "chart_premises": [
+        {
+          "id": "p_b",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "V",
+            "W"
+          ],
+          "value": "9*a",
+          "quotes": [
+            "cạnh đáy VW = 9*a"
+          ]
+        },
+        {
+          "id": "p_l",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "U",
+            "V"
+          ],
+          "value": "13*a",
+          "quotes": [
+            "cạnh bên UV = 13*a"
+          ]
+        }
+      ],
+      "goal_specs": [
+        {
+          "goal_kind": "distance_point_plane",
+          "operands": {
+            "point": "V",
+            "plane": [
+              "U",
+              "W",
+              "Z"
+            ]
+          }
+        }
+      ],
+      "frame_error_code": null,
+      "canon_geom_sig": "91e9bf44d3d858f555be1ab0",
+      "canon_text_sig": "efdb9f97b644ea732987a4be"
+    },
+    {
+      "case_id": "CIRC_ADV_17_PYR4_DIST_OPP_PT_PL",
+      "stratum": "multi_step_fresh",
+      "expected_negative": false,
+      "expected_note": "Opposite vertex to lateral plane on (5a,9a) quad pyramid",
+      "eval_mode": "standard",
+      "problem_text": "Cho hình chóp tứ giác đều M.NPQR có cạnh đáy NP = 5*a, cạnh bên MN = 9*a.",
+      "solid_spec": {
+        "solid_name": "M.NPQR",
+        "solid_type": "pyramid",
+        "regular": true,
+        "apex": "M",
+        "base_vertices": [
+          "N",
+          "P",
+          "Q",
+          "R"
+        ],
+        "quote": "Cho hình chóp tứ giác đều M.NPQR"
+      },
+      "chart_premises": [
+        {
+          "id": "p_b",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "N",
+            "P"
+          ],
+          "value": "5*a",
+          "quotes": [
+            "cạnh đáy NP = 5*a"
+          ]
+        },
+        {
+          "id": "p_l",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "M",
+            "N"
+          ],
+          "value": "9*a",
+          "quotes": [
+            "cạnh bên MN = 9*a"
+          ]
+        }
+      ],
+      "goal_specs": [
+        {
+          "goal_kind": "distance_point_plane",
+          "operands": {
+            "point": "Q",
+            "plane": [
+              "M",
+              "N",
+              "P"
+            ]
+          }
+        }
+      ],
+      "frame_error_code": null,
+      "canon_geom_sig": "48799a5486d3d87b8a0cafbf",
+      "canon_text_sig": "d0fcda36b40aa2b0ba5081eb"
+    },
+    {
+      "case_id": "CIRC_ADV_18_PYR4_ANGLE_LN_PL",
+      "stratum": "multi_step_fresh",
+      "expected_negative": false,
+      "expected_note": "Angle lateral edge to base on (7a,17a) quad pyramid",
+      "eval_mode": "standard",
+      "problem_text": "Cho hình chóp tứ giác đều M.NPQR có cạnh đáy NP = 7*a, cạnh bên MN = 17*a.",
+      "solid_spec": {
+        "solid_name": "M.NPQR",
+        "solid_type": "pyramid",
+        "regular": true,
+        "apex": "M",
+        "base_vertices": [
+          "N",
+          "P",
+          "Q",
+          "R"
+        ],
+        "quote": "Cho hình chóp tứ giác đều M.NPQR"
+      },
+      "chart_premises": [
+        {
+          "id": "p_b",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "N",
+            "P"
+          ],
+          "value": "7*a",
+          "quotes": [
+            "cạnh đáy NP = 7*a"
+          ]
+        },
+        {
+          "id": "p_l",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "M",
+            "N"
+          ],
+          "value": "17*a",
+          "quotes": [
+            "cạnh bên MN = 17*a"
+          ]
+        }
+      ],
+      "goal_specs": [
+        {
+          "goal_kind": "angle_line_plane",
+          "operands": {
+            "line": [
+              "M",
+              "N"
+            ],
+            "plane": [
+              "N",
+              "P",
+              "Q"
+            ]
+          }
+        }
+      ],
+      "frame_error_code": null,
+      "canon_geom_sig": "1638d7218a2c875f10d3554b",
+      "canon_text_sig": "25b4bf4829387e0bb8f5c348"
+    },
+    {
+      "case_id": "CIRC_ADV_19_PRISM3_DIST_PT_PL",
+      "stratum": "multi_step_fresh",
+      "expected_negative": false,
+      "expected_note": "Base vertex to tilted plane in (7a,13a) prism",
+      "eval_mode": "standard",
+      "problem_text": "Cho lăng trụ tam giác đều GHL.G'H'L' có GH = 7*a, GG' = 13*a.",
+      "solid_spec": {
+        "solid_name": "GHL.G'H'L'",
+        "solid_type": "prism",
+        "right": true,
+        "regular": true,
+        "quote": "Cho lăng trụ tam giác đều GHL.G'H'L'"
+      },
+      "chart_premises": [
+        {
+          "id": "p_b",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "G",
+            "H"
+          ],
+          "value": "7*a",
+          "quotes": [
+            "GH = 7*a"
+          ]
+        },
+        {
+          "id": "p_h",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "G",
+            "G'"
+          ],
+          "value": "13*a",
+          "quotes": [
+            "GG' = 13*a"
+          ]
+        }
+      ],
+      "goal_specs": [
+        {
+          "goal_kind": "distance_point_plane",
+          "operands": {
+            "point": "G",
+            "plane": [
+              "G'",
+              "H",
+              "L"
+            ]
+          }
+        }
+      ],
+      "frame_error_code": null,
+      "canon_geom_sig": "5d49eaddbb732769161addba",
+      "canon_text_sig": "989ae2c3a83990d2f4de9960"
+    },
+    {
+      "case_id": "CIRC_ADV_20_PRISM3_VOL",
+      "stratum": "multi_step_fresh",
+      "expected_negative": false,
+      "expected_note": "Prism volume (11a,7a)",
+      "eval_mode": "standard",
+      "problem_text": "Cho lăng trụ tam giác đều GHL.G'H'L' có GH = 11*a, GG' = 7*a.",
+      "solid_spec": {
+        "solid_name": "GHL.G'H'L'",
+        "solid_type": "prism",
+        "right": true,
+        "regular": true,
+        "quote": "Cho lăng trụ tam giác đều GHL.G'H'L'"
+      },
+      "chart_premises": [
+        {
+          "id": "p_b",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "G",
+            "H"
+          ],
+          "value": "11*a",
+          "quotes": [
+            "GH = 11*a"
+          ]
+        },
+        {
+          "id": "p_h",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "G",
+            "G'"
+          ],
+          "value": "7*a",
+          "quotes": [
+            "GG' = 7*a"
+          ]
+        }
+      ],
+      "goal_specs": [
+        {
+          "goal_kind": "solid_volume",
+          "operands": {
+            "base": [
+              "G",
+              "H",
+              "L"
+            ],
+            "top_vertices": [
+              "G'",
+              "H'",
+              "L'"
+            ]
+          }
+        }
+      ],
+      "frame_error_code": null,
+      "canon_geom_sig": "bdbb2c80cf2020ecde81dfe6",
+      "canon_text_sig": "cec69acc5a5b4be53e0873b9"
+    },
+    {
+      "case_id": "CIRC_ADV_21_CUBOID_ANGLE_PL_PL",
+      "stratum": "multi_step_fresh",
+      "expected_negative": false,
+      "expected_note": "Dihedral angle in (5a,11a,7a) cuboid",
+      "eval_mode": "standard",
+      "problem_text": "Cho hình hộp chữ nhật PQRT.P'Q'R'T' có PQ = 5*a, PT = 11*a, PP' = 7*a.",
+      "solid_spec": {
+        "solid_name": "PQRT.P'Q'R'T'",
+        "solid_type": "cuboid",
+        "right": true,
+        "quote": "Cho hình hộp chữ nhật PQRT.P'Q'R'T'"
+      },
+      "chart_premises": [
+        {
+          "id": "p_1",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "P",
+            "Q"
+          ],
+          "value": "5*a",
+          "quotes": [
+            "PQ = 5*a"
+          ]
+        },
+        {
+          "id": "p_2",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "P",
+            "T"
+          ],
+          "value": "11*a",
+          "quotes": [
+            "PT = 11*a"
+          ]
+        },
+        {
+          "id": "p_3",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "P",
+            "P'"
+          ],
+          "value": "7*a",
+          "quotes": [
+            "PP' = 7*a"
+          ]
+        }
+      ],
+      "goal_specs": [
+        {
+          "goal_kind": "angle_plane_plane",
+          "operands": {
+            "plane1": [
+              "P'",
+              "Q",
+              "T"
+            ],
+            "plane2": [
+              "P",
+              "Q",
+              "R"
+            ]
+          }
+        }
+      ],
+      "frame_error_code": null,
+      "canon_geom_sig": "1732c570bd48286f10d8ef95",
+      "canon_text_sig": "d0530717c66df3e4f4ea2bac"
+    },
+    {
+      "case_id": "CIRC_ADV_22_RIGHT_PYR3_DIST",
+      "stratum": "multi_step_fresh",
+      "expected_negative": false,
+      "expected_note": "Foot-to-hypotenuse face distance on right altitude pyramid",
+      "eval_mode": "standard",
+      "problem_text": "Cho hình chóp P.QRT có PQ vuông góc (QRT), đáy QRT vuông tại Q, QR = 5*a, QT = 7*a, PQ = 11*a.",
+      "solid_spec": {
+        "solid_name": "P.QRT",
+        "solid_type": "pyramid",
+        "regular": false,
+        "quote": "Cho hình chóp P.QRT"
+      },
+      "chart_premises": [
+        {
+          "id": "p_p",
+          "role": "premise",
+          "kind": "perpendicular",
+          "points_a": [
+            "P",
+            "Q"
+          ],
+          "points_b": [
+            "Q",
+            "R",
+            "T"
+          ],
+          "quotes": [
+            "PQ vuông góc (QRT)"
+          ]
+        },
+        {
+          "id": "p_ra",
+          "role": "premise",
+          "kind": "right_angle",
+          "at": "Q",
+          "points": [
+            "R",
+            "T"
+          ],
+          "quotes": [
+            "đáy QRT vuông tại Q"
+          ]
+        },
+        {
+          "id": "p_1",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "Q",
+            "R"
+          ],
+          "value": "5*a",
+          "quotes": [
+            "QR = 5*a"
+          ]
+        },
+        {
+          "id": "p_2",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "Q",
+            "T"
+          ],
+          "value": "7*a",
+          "quotes": [
+            "QT = 7*a"
+          ]
+        },
+        {
+          "id": "p_3",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "P",
+            "Q"
+          ],
+          "value": "11*a",
+          "quotes": [
+            "PQ = 11*a"
+          ]
+        }
+      ],
+      "goal_specs": [
+        {
+          "goal_kind": "distance_point_plane",
+          "operands": {
+            "point": "Q",
+            "plane": [
+              "P",
+              "R",
+              "T"
+            ]
+          }
+        }
+      ],
+      "frame_error_code": null,
+      "canon_geom_sig": "74aee98d6cf861a679fc6075",
+      "canon_text_sig": "8fee36bec454bad99baebb43"
+    },
+    {
+      "case_id": "CIRC_ADV_23_RIGHT_PYR3_SKEW",
+      "stratum": "multi_step_fresh",
+      "expected_negative": false,
+      "expected_note": "Right pyramid genuine skew edge distance",
+      "eval_mode": "standard",
+      "problem_text": "Cho hình chóp P.QRT có PQ vuông góc (QRT), đáy QRT vuông tại Q, QR = 8*a, QT = 15*a, PQ = 12*a.",
+      "solid_spec": {
+        "solid_name": "P.QRT",
+        "solid_type": "pyramid",
+        "regular": false,
+        "quote": "Cho hình chóp P.QRT"
+      },
+      "chart_premises": [
+        {
+          "id": "p_p",
+          "role": "premise",
+          "kind": "perpendicular",
+          "points_a": [
+            "P",
+            "Q"
+          ],
+          "points_b": [
+            "Q",
+            "R",
+            "T"
+          ],
+          "quotes": [
+            "PQ vuông góc (QRT)"
+          ]
+        },
+        {
+          "id": "p_ra",
+          "role": "premise",
+          "kind": "right_angle",
+          "at": "Q",
+          "points": [
+            "R",
+            "T"
+          ],
+          "quotes": [
+            "đáy QRT vuông tại Q"
+          ]
+        },
+        {
+          "id": "p_1",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "Q",
+            "R"
+          ],
+          "value": "8*a",
+          "quotes": [
+            "QR = 8*a"
+          ]
+        },
+        {
+          "id": "p_2",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "Q",
+            "T"
+          ],
+          "value": "15*a",
+          "quotes": [
+            "QT = 15*a"
+          ]
+        },
+        {
+          "id": "p_3",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "P",
+            "Q"
+          ],
+          "value": "12*a",
+          "quotes": [
+            "PQ = 12*a"
+          ]
+        }
+      ],
+      "goal_specs": [
+        {
+          "goal_kind": "distance_skew_lines",
+          "operands": {
+            "line1": [
+              "P",
+              "R"
+            ],
+            "line2": [
+              "Q",
+              "T"
+            ]
+          }
+        }
+      ],
+      "frame_error_code": null,
+      "canon_geom_sig": "79d3ad4607bb262ccc220d21",
+      "canon_text_sig": "eec43e82915e33bbc8eb488e"
+    },
+    {
+      "case_id": "CIRC_ADV_24_MP3_PYR4_PROJ",
+      "stratum": "multiplan_and_student_projection",
+      "expected_negative": false,
+      "expected_note": "Multi-plan parity + student projection check",
+      "eval_mode": "student_projection",
+      "problem_text": "Cho hình chóp tứ giác đều M.NPQR có cạnh đáy NP = 5*a, cạnh bên MN = 7*a.",
+      "solid_spec": {
+        "solid_name": "M.NPQR",
+        "solid_type": "pyramid",
+        "regular": true,
+        "apex": "M",
+        "base_vertices": [
+          "N",
+          "P",
+          "Q",
+          "R"
+        ],
+        "quote": "Cho hình chóp tứ giác đều M.NPQR"
+      },
+      "chart_premises": [
+        {
+          "id": "p_b",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "N",
+            "P"
+          ],
+          "value": "5*a",
+          "quotes": [
+            "cạnh đáy NP = 5*a"
+          ]
+        },
+        {
+          "id": "p_l",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "M",
+            "N"
+          ],
+          "value": "7*a",
+          "quotes": [
+            "cạnh bên MN = 7*a"
+          ]
+        }
+      ],
+      "goal_specs": [
+        {
+          "goal_kind": "distance_point_plane",
+          "operands": {
+            "point": "Q",
+            "plane": [
+              "M",
+              "N",
+              "P"
+            ]
+          }
+        }
+      ],
+      "frame_error_code": null,
+      "canon_geom_sig": "4b8fdfa4d1f98405ef83ac01",
+      "canon_text_sig": "da44374773598518b30d9185"
+    },
+    {
+      "case_id": "CIRC_ADV_25_MP3_CUBOID_PROJ",
+      "stratum": "multiplan_and_student_projection",
+      "expected_negative": false,
+      "expected_note": "Multi-plan skew projection check",
+      "eval_mode": "student_projection",
+      "problem_text": "Cho hình hộp chữ nhật PQRT.P'Q'R'T' có PQ = 3*a, PT = 5*a, PP' = 13*a.",
+      "solid_spec": {
+        "solid_name": "PQRT.P'Q'R'T'",
+        "solid_type": "cuboid",
+        "right": true,
+        "quote": "Cho hình hộp chữ nhật PQRT.P'Q'R'T'"
+      },
+      "chart_premises": [
+        {
+          "id": "p_1",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "P",
+            "Q"
+          ],
+          "value": "3*a",
+          "quotes": [
+            "PQ = 3*a"
+          ]
+        },
+        {
+          "id": "p_2",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "P",
+            "T"
+          ],
+          "value": "5*a",
+          "quotes": [
+            "PT = 5*a"
+          ]
+        },
+        {
+          "id": "p_3",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "P",
+            "P'"
+          ],
+          "value": "13*a",
+          "quotes": [
+            "PP' = 13*a"
+          ]
+        }
+      ],
+      "goal_specs": [
+        {
+          "goal_kind": "distance_skew_lines",
+          "operands": {
+            "line1": [
+              "P'",
+              "Q"
+            ],
+            "line2": [
+              "R",
+              "T"
+            ]
+          }
+        }
+      ],
+      "frame_error_code": null,
+      "canon_geom_sig": "9015a1848866765dcd441d01",
+      "canon_text_sig": "2067970bfb082e4dd94ec0c8"
+    },
+    {
+      "case_id": "CIRC_ADV_26_MP3_PYR3_VOL_PROJ",
+      "stratum": "multiplan_and_student_projection",
+      "expected_negative": false,
+      "expected_note": "Multi-plan volume student projection check",
+      "eval_mode": "student_projection",
+      "problem_text": "Cho hình chóp tam giác đều U.VWZ có cạnh đáy VW = 5*a, cạnh bên UV = 7*a.",
+      "solid_spec": {
+        "solid_name": "U.VWZ",
+        "solid_type": "pyramid",
+        "regular": true,
+        "apex": "U",
+        "base_vertices": [
+          "V",
+          "W",
+          "Z"
+        ],
+        "quote": "Cho hình chóp tam giác đều U.VWZ"
+      },
+      "chart_premises": [
+        {
+          "id": "p_b",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "V",
+            "W"
+          ],
+          "value": "5*a",
+          "quotes": [
+            "cạnh đáy VW = 5*a"
+          ]
+        },
+        {
+          "id": "p_l",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "U",
+            "V"
+          ],
+          "value": "7*a",
+          "quotes": [
+            "cạnh bên UV = 7*a"
+          ]
+        }
+      ],
+      "goal_specs": [
+        {
+          "goal_kind": "solid_volume",
+          "operands": {
+            "apex": "U",
+            "base": [
+              "V",
+              "W",
+              "Z"
+            ]
+          }
+        }
+      ],
+      "frame_error_code": null,
+      "canon_geom_sig": "b566ed9462fcb8eda8eda703",
+      "canon_text_sig": "3ee338ec44c9b4025d007e7d"
+    },
+    {
+      "case_id": "CIRC_ADV_27_GIVEN_COLLISION_PROJ",
+      "stratum": "multiplan_and_student_projection",
+      "expected_negative": false,
+      "expected_note": "Given digit (5a,6a,8a) vs computed target boundary check",
+      "eval_mode": "student_projection",
+      "problem_text": "Cho hình hộp chữ nhật PQRT.P'Q'R'T' có PQ = 6*a, PT = 8*a, PP' = 5*a.",
+      "solid_spec": {
+        "solid_name": "PQRT.P'Q'R'T'",
+        "solid_type": "cuboid",
+        "right": true,
+        "quote": "Cho hình hộp chữ nhật PQRT.P'Q'R'T'"
+      },
+      "chart_premises": [
+        {
+          "id": "p_1",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "P",
+            "Q"
+          ],
+          "value": "6*a",
+          "quotes": [
+            "PQ = 6*a"
+          ]
+        },
+        {
+          "id": "p_2",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "P",
+            "T"
+          ],
+          "value": "8*a",
+          "quotes": [
+            "PT = 8*a"
+          ]
+        },
+        {
+          "id": "p_3",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "P",
+            "P'"
+          ],
+          "value": "5*a",
+          "quotes": [
+            "PP' = 5*a"
+          ]
+        }
+      ],
+      "goal_specs": [
+        {
+          "goal_kind": "distance_point_plane",
+          "operands": {
+            "point": "P",
+            "plane": [
+              "P'",
+              "Q",
+              "T"
+            ]
+          }
+        }
+      ],
+      "frame_error_code": null,
+      "canon_geom_sig": "16820ba1a9098687faa66092",
+      "canon_text_sig": "08d99cec629ff2f547ed1c9f"
+    },
+    {
+      "case_id": "CIRC_ADV_28_MP3_PRISM_ANGLE_PROJ",
+      "stratum": "multiplan_and_student_projection",
+      "expected_negative": false,
+      "expected_note": "Prism angle student projection parity check",
+      "eval_mode": "student_projection",
+      "problem_text": "Cho lăng trụ tam giác đều GHL.G'H'L' có GH = 5*a, GG' = 11*a.",
+      "solid_spec": {
+        "solid_name": "GHL.G'H'L'",
+        "solid_type": "prism",
+        "right": true,
+        "regular": true,
+        "quote": "Cho lăng trụ tam giác đều GHL.G'H'L'"
+      },
+      "chart_premises": [
+        {
+          "id": "p_b",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "G",
+            "H"
+          ],
+          "value": "5*a",
+          "quotes": [
+            "GH = 5*a"
+          ]
+        },
+        {
+          "id": "p_h",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "G",
+            "G'"
+          ],
+          "value": "11*a",
+          "quotes": [
+            "GG' = 11*a"
+          ]
+        }
+      ],
+      "goal_specs": [
+        {
+          "goal_kind": "angle_line_plane",
+          "operands": {
+            "line": [
+              "G'",
+              "H"
+            ],
+            "plane": [
+              "G",
+              "H",
+              "L"
+            ]
+          }
+        }
+      ],
+      "frame_error_code": null,
+      "canon_geom_sig": "eb64081784020fe73749fa34",
+      "canon_text_sig": "0c143aa5f9523da8682a1685"
+    },
+    {
+      "case_id": "CIRC_ADV_29_WORK_UNITS_REPEATABLE",
+      "stratum": "work_units_and_budget_boundaries",
+      "expected_negative": false,
+      "expected_note": "Repeated work_units mode exact bit-parity",
+      "eval_mode": "work_units_repeat",
+      "problem_text": "Cho hình hộp chữ nhật PQRT.P'Q'R'T' có PQ = 7*a, PT = 9*a, PP' = 13*a.",
+      "solid_spec": {
+        "solid_name": "PQRT.P'Q'R'T'",
+        "solid_type": "cuboid",
+        "right": true,
+        "quote": "Cho hình hộp chữ nhật PQRT.P'Q'R'T'"
+      },
+      "chart_premises": [
+        {
+          "id": "p_1",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "P",
+            "Q"
+          ],
+          "value": "7*a",
+          "quotes": [
+            "PQ = 7*a"
+          ]
+        },
+        {
+          "id": "p_2",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "P",
+            "T"
+          ],
+          "value": "9*a",
+          "quotes": [
+            "PT = 9*a"
+          ]
+        },
+        {
+          "id": "p_3",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "P",
+            "P'"
+          ],
+          "value": "13*a",
+          "quotes": [
+            "PP' = 13*a"
+          ]
+        }
+      ],
+      "goal_specs": [
+        {
+          "goal_kind": "distance_skew_lines",
+          "operands": {
+            "line1": [
+              "P'",
+              "Q"
+            ],
+            "line2": [
+              "R",
+              "T"
+            ]
+          }
+        }
+      ],
+      "frame_error_code": null,
+      "canon_geom_sig": "cd3b921ec203436e7b7bda50",
+      "canon_text_sig": "cab6ce0941057328dc0a6c0f"
+    },
+    {
+      "case_id": "CIRC_ADV_30_WORK_UNITS_EXHAUST_FALLBACK",
+      "stratum": "work_units_and_budget_boundaries",
+      "expected_negative": false,
+      "expected_note": "max_call_work_units=1 triggers deterministic M0 fallback cleanly",
+      "eval_mode": "work_units_fallback",
+      "problem_text": "Cho hình chóp tứ giác đều M.NPQR có cạnh đáy NP = 11*a, cạnh bên MN = 17*a.",
+      "solid_spec": {
+        "solid_name": "M.NPQR",
+        "solid_type": "pyramid",
+        "regular": true,
+        "apex": "M",
+        "base_vertices": [
+          "N",
+          "P",
+          "Q",
+          "R"
+        ],
+        "quote": "Cho hình chóp tứ giác đều M.NPQR"
+      },
+      "chart_premises": [
+        {
+          "id": "p_b",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "N",
+            "P"
+          ],
+          "value": "11*a",
+          "quotes": [
+            "cạnh đáy NP = 11*a"
+          ]
+        },
+        {
+          "id": "p_l",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "M",
+            "N"
+          ],
+          "value": "17*a",
+          "quotes": [
+            "cạnh bên MN = 17*a"
+          ]
+        }
+      ],
+      "goal_specs": [
+        {
+          "goal_kind": "distance_point_plane",
+          "operands": {
+            "point": "Q",
+            "plane": [
+              "M",
+              "N",
+              "P"
+            ]
+          }
+        }
+      ],
+      "frame_error_code": null,
+      "canon_geom_sig": "8b5a9997809bcdd294b5c5b9",
+      "canon_text_sig": "ab7a1bafdae3b60ec37c3f4e"
+    },
+    {
+      "case_id": "CIRC_ADV_31_EXPIRED_DEADLINE_REFUSAL",
+      "stratum": "work_units_and_budget_boundaries",
+      "expected_negative": true,
+      "expected_note": "Already-expired deadline fails closed cleanly",
+      "eval_mode": "expired_deadline",
+      "problem_text": "Cho hình chóp P.QRT có PQ vuông góc (QRT), đáy QRT vuông tại Q, QR = 9*a, QT = 11*a, PQ = 13*a.",
+      "solid_spec": {
+        "solid_name": "P.QRT",
+        "solid_type": "pyramid",
+        "regular": false,
+        "quote": "Cho hình chóp P.QRT"
+      },
+      "chart_premises": [
+        {
+          "id": "p_p",
+          "role": "premise",
+          "kind": "perpendicular",
+          "points_a": [
+            "P",
+            "Q"
+          ],
+          "points_b": [
+            "Q",
+            "R",
+            "T"
+          ],
+          "quotes": [
+            "PQ vuông góc (QRT)"
+          ]
+        },
+        {
+          "id": "p_ra",
+          "role": "premise",
+          "kind": "right_angle",
+          "at": "Q",
+          "points": [
+            "R",
+            "T"
+          ],
+          "quotes": [
+            "đáy QRT vuông tại Q"
+          ]
+        },
+        {
+          "id": "p_1",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "Q",
+            "R"
+          ],
+          "value": "9*a",
+          "quotes": [
+            "QR = 9*a"
+          ]
+        },
+        {
+          "id": "p_2",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "Q",
+            "T"
+          ],
+          "value": "11*a",
+          "quotes": [
+            "QT = 11*a"
+          ]
+        },
+        {
+          "id": "p_3",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "P",
+            "Q"
+          ],
+          "value": "13*a",
+          "quotes": [
+            "PQ = 13*a"
+          ]
+        }
+      ],
+      "goal_specs": [
+        {
+          "goal_kind": "distance_point_plane",
+          "operands": {
+            "point": "Q",
+            "plane": [
+              "P",
+              "R",
+              "T"
+            ]
+          }
+        }
+      ],
+      "frame_error_code": null,
+      "canon_geom_sig": "7341cb833b33303e130e8e3f",
+      "canon_text_sig": "6627804a68446abfb0f9355d"
+    },
+    {
+      "case_id": "CIRC_ADV_32_NEG_PLANAR_3COL_GOAL",
+      "stratum": "degeneracy_and_contradiction",
+      "expected_negative": true,
+      "expected_note": "Degenerate line with identical endpoints in angle_line_plane must fail closed",
+      "eval_mode": "standard",
+      "problem_text": "Cho hình chóp tam giác đều U.VWZ có cạnh đáy VW = 13*a, cạnh bên UV = 19*a.",
+      "solid_spec": {
+        "solid_name": "U.VWZ",
+        "solid_type": "pyramid",
+        "regular": true,
+        "apex": "U",
+        "base_vertices": [
+          "V",
+          "W",
+          "Z"
+        ],
+        "quote": "Cho hình chóp tam giác đều U.VWZ"
+      },
+      "chart_premises": [
+        {
+          "id": "p_b",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "V",
+            "W"
+          ],
+          "value": "13*a",
+          "quotes": [
+            "cạnh đáy VW = 13*a"
+          ]
+        },
+        {
+          "id": "p_l",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "U",
+            "V"
+          ],
+          "value": "19*a",
+          "quotes": [
+            "cạnh bên UV = 19*a"
+          ]
+        }
+      ],
+      "goal_specs": [
+        {
+          "goal_kind": "angle_line_plane",
+          "operands": {
+            "line": [
+              "U",
+              "U"
+            ],
+            "plane": [
+              "V",
+              "W",
+              "Z"
+            ]
+          }
+        }
+      ],
+      "frame_error_code": null,
+      "canon_geom_sig": "387034654c6c38a854cfb415",
+      "canon_text_sig": "0a15306eb17cd79c6f769e65"
+    }
+  ]
+}
