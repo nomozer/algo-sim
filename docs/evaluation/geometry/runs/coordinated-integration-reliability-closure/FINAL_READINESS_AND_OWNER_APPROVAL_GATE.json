@@ -1,10 +1,10 @@
 {
   "schema": "circ-final-readiness-and-owner-approval-gate/1",
-  "generated_at_utc": "2026-12-05T15:19:24.710082+00:00",
+  "generated_at_utc": "2026-12-05T15:31:11.744756+00:00",
   "campaign": "coordinated-integration-reliability-closure",
   "stop_state": "SESSION2_COORDINATED_INTEGRATION_AND_RELIABILITY_CLOSURE_REVIEW",
   "approval_state": "OWNER_INTEGRATION_APPROVAL_PENDING",
-  "evaluation_stage": "pre-archive",
+  "evaluation_stage": "post-h1",
   "flags": {
     "SS2_CONSTRUCTION_INTELLIGENCE_CONSOLIDATED": true,
     "SS2_STANDALONE_RUNTIME_MP1_CLOSED": true,
@@ -106,7 +106,8 @@
           "flag_pedagogical_not_measured": true,
           "flag_prod_verified_no": true,
           "flag_integrated_qualified_false": true,
-          "flag_student_http_false": true
+          "flag_student_http_false": true,
+          "archive_clean_room_verified": true
         }
       }
     },

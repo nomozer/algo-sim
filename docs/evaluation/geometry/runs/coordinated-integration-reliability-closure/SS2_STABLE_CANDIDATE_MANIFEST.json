@@ -1,6 +1,6 @@
 {
   "schema": "circ-ss2-stable-candidate-manifest/1",
-  "generated_at_utc": "2026-12-05T15:19:24.710082+00:00",
+  "generated_at_utc": "2026-12-05T15:31:11.744756+00:00",
   "campaign": "coordinated-integration-reliability-closure",
   "candidate_id": "ss2-cicesq-unified-rel98-s2cert-v1.0-rc",
   "locked_source_commit": "3e84e1cdf55e6c88dcf262e9334fbe98d5ce46a6",

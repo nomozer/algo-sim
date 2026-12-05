@@ -2,7 +2,7 @@
 
 - **Campaign ID:** `coordinated-integration-reliability-closure` (Session 2 — Geometry & Model 2 Development)
 - **Stop State:** `SESSION2_COORDINATED_INTEGRATION_AND_RELIABILITY_CLOSURE_REVIEW` (`OWNER_INTEGRATION_APPROVAL_PENDING`)
-- **Locked Source Commit:** `3e84e1cdf55e6c88dcf262e9334fbe98d5ce46a6` | **Report Commit:** `b603aca0ce03fed863636028c8e813dd11eea577`
+- **Locked Source Commit:** `3e84e1cdf55e6c88dcf262e9334fbe98d5ce46a6` | **Report Commit:** `1df80c5e09e397a658cdf3289e1e84dbcf082bcc`
 - **Selected Candidate:** `ss2-cicesq-unified-rel98-s2cert-v1.0-rc` (`optimized-s2-deep-prereq-certified` + `unified_rel98_consolidated`, Rel98 SHA-256 `efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580`)
 
 ---
