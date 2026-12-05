@@ -439,3 +439,37 @@ class TestOtpSecurityAndTemplates:
             "/api/auth/reset-password",
             json={"token": grant2, "email": "grantlife@example.test", "newPassword": NEW_PASSWORD + "z"},
         ).status_code == 400
+
+    def test_unauthenticated_otp_expired_and_exhausted_anti_enumeration_parity(self, api, outbox):
+        c = new_client(api)
+        register(c, email="otp.enum@example.test", name="Enum Guard")
+        vmsg = outbox.of("verify_email")[-1]
+        v_otp = _extract_otp(vmsg)
+
+        # Force verify-email OTP expired
+        with accounts_router.SessionLocal() as db:
+            for row in db.execute(
+                select(AuthToken).where(AuthToken.purpose == tokens.PURPOSE_EMAIL_VERIFICATION_OTP)
+            ).scalars():
+                row.expires_at = tokens.utcnow() - timedelta(seconds=5)
+            db.commit()
+
+        anon = new_client(api)
+        unk_verify = anon.post("/api/auth/verify-email", json={"email": "nobody@example.test", "code": v_otp})
+        exp_verify = anon.post("/api/auth/verify-email", json={"email": "otp.enum@example.test", "code": v_otp})
+        assert unk_verify.status_code == 400 and exp_verify.status_code == 400
+        assert exp_verify.json()["detail"] == unk_verify.json()["detail"]
+
+        # Exhaust attempts on recovery OTP -> verify expired parity on verify-recovery-code too
+        anon.post("/api/auth/forgot-password", json={"email": "otp.enum@example.test"})
+        r_otp = _extract_otp(outbox.of("password_reset")[-1])
+        with accounts_router.SessionLocal() as db:
+            for row in db.execute(
+                select(AuthToken).where(AuthToken.purpose == tokens.PURPOSE_PASSWORD_RESET_OTP)
+            ).scalars():
+                row.expires_at = tokens.utcnow() - timedelta(seconds=5)
+            db.commit()
+        unk_rec = anon.post("/api/auth/verify-recovery-code", json={"email": "nobody@example.test", "code": r_otp})
+        exp_rec = anon.post("/api/auth/verify-recovery-code", json={"email": "otp.enum@example.test", "code": r_otp})
+        assert unk_rec.status_code == 400 and exp_rec.status_code == 400
+        assert exp_rec.json()["detail"] == unk_rec.json()["detail"]

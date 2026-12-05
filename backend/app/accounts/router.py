@@ -30,12 +30,12 @@ from typing import Any, Literal
 from urllib.parse import urlencode
 
 from fastapi import APIRouter, BackgroundTasks, Cookie, Depends, HTTPException, Query, Request, Response
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 import logging
 import uuid
 from dataclasses import dataclass
 
-from sqlalchemy import case, delete, func, literal, select, update
+from sqlalchemy import case, delete, func, inspect as sa_inspect, literal, select, update
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from ..persistence.classroom_models import (
@@ -252,12 +252,34 @@ _DEFAULT_SYSTEM_SETTINGS: dict[str, Any] = {
     "vndBudgetRaw": "3.000.000",
     "autoCutoffEnabled": True,
     "budgetCapMode": "chặn yêu cầu mới & thông báo Quản trị viên",
-    "guestTrialLimit": 3,
+    "guestTrialLimit": policy.GUEST_TRIAL_LIMIT,
     "teacherVerifyMode": "cần Quản trị viên duyệt trước khi kích hoạt",
     "maintenanceMode": False,
     "allowNewRegistrations": True,
     "updatedAt": None,
 }
+_ALLOWED_TEACHER_VERIFY_MODES: frozenset[str] = frozenset(
+    {"cần Quản trị viên duyệt trước khi kích hoạt"}
+)
+
+
+def effective_guest_trial_limit(db) -> int:
+    """Trả giới hạn lượt thử của khách đang áp dụng: ưu tiên cấu hình Admin đã lưu, mặc định policy.GUEST_TRIAL_LIMIT."""
+    default_limit = max(0, int(policy.GUEST_TRIAL_LIMIT))
+    if db is None:
+        return default_limit
+    _ensure_admin_tables(db)
+    row = db.get(AdminSystemSetting, "global")
+    if row is not None and row.value_json:
+        try:
+            stored = json.loads(row.value_json)
+        except Exception:
+            stored = None
+        if isinstance(stored, dict) and "guestTrialLimit" in stored:
+            raw = stored["guestTrialLimit"]
+            if isinstance(raw, int) and not isinstance(raw, bool) and 0 <= raw <= 20:
+                return int(raw)
+    return default_limit
 #: Giữ biến mức module để tương thích ngược với fixture kiểm thử cũ; trạng thái thật nằm trong SQLite.
 _USER_EXTRA_META: dict[int, dict[str, Any]] = {}
 _SYSTEM_SETTINGS: dict[str, Any] = dict(_DEFAULT_SYSTEM_SETTINGS)
@@ -414,15 +436,21 @@ class Caller:
         try:
             return Role(self.user.role)
         except ValueError:
-            return Role.TEACHER
+            return None
 
     @property
     def user_id(self) -> int | None:
         return self.user.id if self.user else None
 
-    def require_user(self) -> User:
+    def require_user(self, *, allow_must_change_password: bool = False) -> User:
         if self.user is None:
             raise HTTPException(401, "Em cần đăng nhập để dùng chức năng này.")
+        if not allow_must_change_password and bool(getattr(self.user, "must_change_password", False)):
+            raise HTTPException(
+                403,
+                "Bạn cần đổi mật khẩu tạm thời trước khi tiếp tục sử dụng hệ thống.",
+                headers={"X-Axo-Error-Code": "PASSWORD_CHANGE_REQUIRED"},
+            )
         return self.user
 
     def require_role(self, role: Role) -> User:
@@ -848,6 +876,17 @@ def reserve_analysis_usage(
                         "reason_code": "account_pending_activation",
                     },
                 )
+        if user is not None and bool(getattr(user, "must_change_password", False)):
+            db.commit()
+            return (
+                403,
+                {
+                    "error": "Bạn cần đổi mật khẩu tạm thời trước khi tiếp tục sử dụng hệ thống.",
+                    "detail": "Bạn cần đổi mật khẩu tạm thời trước khi tiếp tục sử dụng hệ thống.",
+                    "reason_code": "PASSWORD_CHANGE_REQUIRED",
+                    "errorCode": "PASSWORD_CHANGE_REQUIRED",
+                },
+            )
         if settings.get("maintenanceMode") and (user is None or user.role != "admin"):
             db.commit()
             return (
@@ -876,7 +915,7 @@ def reserve_analysis_usage(
             refused = (429, {"error": "Bạn đã sử dụng hết hạn mức lượt dựng hình hôm nay. Bạn vẫn có thể mở bài mẫu "
                                       "trong Thư viện hoặc Lịch sử.", "reason_code": "daily_quota_exceeded"})
         else:
-            subject, subject_id, limit = "guest", auth.id, policy.GUEST_TRIAL_LIMIT
+            subject, subject_id, limit = "guest", auth.id, effective_guest_trial_limit(db)
             refused = (402, {"error": "Em đã dùng hết lượt mô phỏng thử. Đăng nhập để tiếp tục thực hành.",
                              "reason_code": "guest_trial_exhausted"})
 
@@ -1070,10 +1109,12 @@ def _me_payload(caller: Caller, auth: AuthSession) -> dict:
     meta_row = _get_user_meta_row(caller.db, caller.user.id) if caller.user is not None else None
     raw_role = caller.user.role if caller.user is not None else None
     account_status = meta_row.status if meta_row is not None else None
+    guest_limit = effective_guest_trial_limit(caller.db) if caller.user is None else None
     ent = entitlement_for(
         raw_role,
         guest_trials_used=auth.guest_trials_used,
         account_status=account_status,
+        guest_trial_limit=guest_limit,
     )
     return {
         "user": _user_public(caller.user, caller.db, meta_row=meta_row) if caller.user else None,
@@ -1186,6 +1227,7 @@ def register(
     caller.user = user
     payload = _me_payload(caller, auth)
     payload["verification"] = {"status": verification_status}
+    caller.db.commit()
     return payload
 
 
@@ -1269,6 +1311,7 @@ def login(
         "emailVerified": is_verified,
         "emailAvailable": email_available,
     }
+    caller.db.commit()
     return payload
 
 
@@ -1293,7 +1336,7 @@ def change_password(
     background_tasks: BackgroundTasks,
     caller: Caller = Depends(get_caller),
 ):
-    user = caller.require_user()
+    user = caller.require_user(allow_must_change_password=True)
     _consume_auth_rate_limit("change_password", request, user.email)
     if service.authenticate(caller.db, email=user.email, password=body.currentPassword) is None:
         raise HTTPException(400, "Mật khẩu hiện tại không đúng.")
@@ -1332,6 +1375,7 @@ class UpsertHistoryBody(BaseModel):
     lastCursor: int = Field(default=0, ge=0)
     stepCount: int = Field(default=0, ge=0)
     visualMode: str = Field(default="3d", max_length=8)
+    hidden: bool = False
 
 
 class TouchHistoryBody(BaseModel):
@@ -1427,6 +1471,7 @@ def upsert_learning_history(
 
     if existing is not None:
         was_hidden = existing.history_hidden_at is not None
+        keep_hidden = bool(body.hidden and was_hidden)
         existing.title = body.title.strip() or existing.title
         if body.sampleId is not None:
             existing.sample_id = body.sampleId
@@ -1441,10 +1486,16 @@ def upsert_learning_history(
         existing.visual_mode = visual_mode
         existing.updated_at = now
         existing.last_viewed_at = now
-        existing.history_hidden_at = None
+        if not keep_hidden:
+            existing.history_hidden_at = None
         caller.db.flush()
-        if was_hidden:
-            prune_unreferenced_history_lru(caller.db, user.id, _MAX_HISTORY_PER_USER)
+        if was_hidden and not keep_hidden:
+            prune_unreferenced_history_lru(
+        caller.db,
+        user.id,
+        _MAX_HISTORY_PER_USER,
+        preserve_hidden_keys={body.id} if body.hidden else None,
+    )
         return {"item": _history_public(existing)}
 
     row = LearningHistoryEntry(
@@ -1462,11 +1513,17 @@ def upsert_learning_history(
         created_at=now,
         updated_at=now,
         last_viewed_at=now,
+        history_hidden_at=_now() if body.hidden else None,
     )
     caller.db.add(row)
     caller.db.flush()
 
-    prune_unreferenced_history_lru(caller.db, user.id, _MAX_HISTORY_PER_USER)
+    prune_unreferenced_history_lru(
+        caller.db,
+        user.id,
+        _MAX_HISTORY_PER_USER,
+        preserve_hidden_keys={body.id} if body.hidden else None,
+    )
 
     return {"item": _history_public(row)}
 
@@ -1691,6 +1748,40 @@ class AdminSystemSettingsBody(BaseModel):
     autoCutoffEnabled: bool | None = None
     settings: dict[str, Any] | None = None
 
+    @field_validator(
+        "studentDailyLimit",
+        "teacherDailyLimit",
+        "studentTokenLimit",
+        "teacherTokenLimit",
+        "studentRpmLimit",
+        "teacherRpmLimit",
+        "monthlyBudgetVnd",
+        "guestTrialLimit",
+        "studentDailyRequests",
+        "teacherDailyRequests",
+        "studentDailyTokens",
+        "teacherDailyTokens",
+        "studentRatePerMin",
+        "teacherRatePerMin",
+        mode="before",
+    )
+    @classmethod
+    def _reject_bool_or_non_int(cls, v: Any) -> Any:
+        if v is None:
+            return v
+        if isinstance(v, bool) or not isinstance(v, int):
+            raise ValueError("Giá trị số nguyên không hợp lệ.")
+        return v
+
+    @field_validator("autoCutoffEnabled", "maintenanceMode", "allowNewRegistrations", mode="before")
+    @classmethod
+    def _reject_non_bool(cls, v: Any) -> Any:
+        if v is None:
+            return v
+        if not isinstance(v, bool):
+            raise ValueError("Giá trị boolean không hợp lệ.")
+        return v
+
 
 _security_log = logging.getLogger("algosim.security")
 
@@ -1738,6 +1829,34 @@ def _lock_user_for_recovery(db, user_id: int) -> None:
         db.execute(select(User.id).where(User.id == user_id).with_for_update()).scalar_one_or_none()
 
 
+def _send_email_with_token_rollback(
+    msg: mailer.OutgoingEmail,
+    *,
+    user_id: int,
+    revoke_purposes: tuple[str, ...],
+) -> None:
+    """Gửi thư trong tác vụ nền; nếu nhà cung cấp không chấp nhận (`status != 'accepted'`), thu hồi & dọn token chưa gửi
+    để người dùng không bị kẹt 60 giây cooldown hoặc mất quyền retry."""
+    res = mailer.send_email(msg)
+    if isinstance(res, mailer.SendResult) and res.status != "accepted" and revoke_purposes:
+        with SessionLocal() as db:
+            db.execute(
+                delete(AuthToken).where(
+                    AuthToken.user_id == user_id,
+                    AuthToken.purpose.in_(revoke_purposes),
+                    AuthToken.revoked_at.is_(None),
+                    AuthToken.consumed_at.is_(None),
+                )
+            )
+            db.commit()
+        _security_log.warning(
+            "email_delivery_failed_token_rollback user_id=%s status=%s reason=%s",
+            user_id,
+            res.status,
+            res.reason,
+        )
+
+
 def _queue_verification_email(db, user: User, background_tasks: BackgroundTasks) -> str:
     """Phát hành token liên kết + mã OTP 6 chữ số xác minh và xếp 1 thư vào hàng gửi. Trả trạng thái máy."""
     if user.role == "admin":
@@ -1755,7 +1874,7 @@ def _queue_verification_email(db, user: User, background_tasks: BackgroundTasks)
     ttl = int(tokens.token_ttl(tokens.PURPOSE_EMAIL_VERIFICATION).total_seconds() // 60)
     otp_ttl = int(tokens.token_ttl(tokens.PURPOSE_EMAIL_VERIFICATION_OTP).total_seconds() // 60)
     background_tasks.add_task(
-        mailer.send_email,
+        _send_email_with_token_rollback,
         email_templates.verification_email(
             to=user.email,
             display_name=user.display_name,
@@ -1763,6 +1882,11 @@ def _queue_verification_email(db, user: User, background_tasks: BackgroundTasks)
             ttl_minutes=ttl,
             otp_code=otp_code,
             otp_ttl_minutes=otp_ttl,
+        ),
+        user_id=user.id,
+        revoke_purposes=(
+            tokens.PURPOSE_EMAIL_VERIFICATION,
+            tokens.PURPOSE_EMAIL_VERIFICATION_OTP,
         ),
     )
     return "queued"
@@ -1864,16 +1988,22 @@ def forgot_password(
         meta.password_reset_requested_at = datetime.now(timezone.utc).strftime("%d/%m/%Y · %H:%M")
         caller.db.flush()
         background_tasks.add_task(
-            mailer.send_email,
+            _send_email_with_token_rollback,
             email_templates.password_reset_email(
                 to=user.email,
                 link=link,
                 ttl_minutes=ttl,
                 otp_code=otp_code,
             ),
+            user_id=user.id,
+            revoke_purposes=(
+                tokens.PURPOSE_PASSWORD_RESET,
+                tokens.PURPOSE_PASSWORD_RESET_OTP,
+            ),
         )
         _security_log.info("password_reset_requested user_id=%s", user.id)
 
+    caller.db.commit()
     return {
         "ok": True,
         "smtpConfigured": True,
@@ -1926,8 +2056,6 @@ def verify_recovery_code(
         caller.db.commit()
         if otp_status == "exhausted":
             raise HTTPException(400, _OTP_EXHAUSTED_MESSAGE)
-        if otp_status == "expired":
-            raise HTTPException(400, _OTP_EXPIRED_MESSAGE)
         raise HTTPException(400, _INVALID_RECOVERY_OTP)
 
     _clear_auth_rate_limit("verify_recovery_code", request, clean_email)
@@ -2355,6 +2483,8 @@ def verify_email(body: VerifyEmailBody, request: Request, caller: Caller = Depen
         )
         if rec is None:
             caller.db.commit()
+            if caller.user is None:
+                raise HTTPException(400, _INVALID_VERIFY_OTP)
             if otp_status == "exhausted":
                 raise HTTPException(400, _OTP_EXHAUSTED_MESSAGE)
             if otp_status == "expired":
@@ -2394,6 +2524,7 @@ def resend_verification_email(
             headers={"Retry-After": str(wait_s)},
         )
     status = _queue_verification_email(caller.db, user, background_tasks)
+    caller.db.commit()
     return {"ok": status == "queued", "status": status}
 
 
@@ -2410,16 +2541,17 @@ def admin_overview(caller: Caller = Depends(get_caller)):
         ev.user_id: ev.email
         for ev in caller.db.execute(select(EmailVerification)).scalars().all()
     }
-    history_rows = (
+    total_history_entries = int(
         caller.db.execute(
-            select(LearningHistoryEntry).where(
+            select(func.count(LearningHistoryEntry.id)).where(
                 LearningHistoryEntry.history_hidden_at.is_(None)
             )
-        )
-        .scalars()
-        .all()
+        ).scalar_one()
+        or 0
     )
-    cache_rows = caller.db.execute(select(SimulationCache)).scalars().all()
+    cached_problems_count = int(
+        caller.db.execute(select(func.count(SimulationCache.id))).scalar_one() or 0
+    )
     telemetry_rows = (
         caller.db.execute(
             select(AdminAnalysisTelemetry).order_by(AdminAnalysisTelemetry.created_at.desc())
@@ -2602,7 +2734,7 @@ def admin_overview(caller: Caller = Depends(get_caller)):
             "studentCount": student_count,
             "teacherCount": teacher_count,
             "adminCount": admin_count,
-            "totalHistoryEntries": len(history_rows),
+            "totalHistoryEntries": total_history_entries,
             "configuredModelId": configured_model_id,
             "totalAnalyses": len(telemetry_rows),
             "analysesToday": len(today_rows),
@@ -2660,7 +2792,7 @@ def admin_overview(caller: Caller = Depends(get_caller)):
                 "monthlyBudgetEnforced": False,
                 "autoCutoffEnforced": False,
             },
-            "cachedProblems": len(cache_rows),
+            "cachedProblems": cached_problems_count,
             "dailyBreakdown": daily_breakdown,
             "roleQuotaSummary": {
                 "student": {
@@ -2963,18 +3095,53 @@ def admin_update_user(
 def _delete_user_records(db, u: User) -> tuple[str, str]:
     """Xóa sạch dữ liệu gắn với một tài khoản (cùng chính sách cho xóa đơn và xóa hàng loạt)."""
     from app.library.service import delete_saved_simulations_for_user
+    from app.persistence.step_edit_models import (
+        StepEditRevisionRecord,
+        StepEditSessionRecord,
+        VerifiedStepFeedbackRecord,
+    )
     from app.sharing.service import delete_shares_for_user
 
     target_email = u.email
     target_name = u.display_name
     uid = u.id
+    user_scope = f"user:{uid}"
     _ensure_admin_tables(db)
     _revoke_user_sessions(db, uid)
     tokens.delete_user_auth_records(db, uid)
     # Lock/scrub/delete shares before caller's saved_simulations (matches users -> shares -> saved lock order).
     delete_shares_for_user(db, uid)
     delete_saved_simulations_for_user(db, uid)
-    db.execute(delete(AdminNotificationState).where(AdminNotificationState.admin_user_id == uid))
+
+    inspector = sa_inspect(db.get_bind())
+    if inspector.has_table(VerifiedStepFeedbackRecord.__tablename__):
+        db.execute(
+            delete(VerifiedStepFeedbackRecord).where(
+                VerifiedStepFeedbackRecord.owner_scope == user_scope
+            )
+        )
+    if inspector.has_table(StepEditRevisionRecord.__tablename__):
+        db.execute(
+            delete(StepEditRevisionRecord).where(
+                StepEditRevisionRecord.owner_scope == user_scope
+            )
+        )
+    if inspector.has_table(StepEditSessionRecord.__tablename__):
+        db.execute(
+            delete(StepEditSessionRecord).where(
+                StepEditSessionRecord.owner_scope == user_scope
+            )
+        )
+    if inspector.has_table(AnalysisUsageLedger.__tablename__):
+        db.execute(
+            delete(AnalysisUsageLedger).where(AnalysisUsageLedger.scope == user_scope)
+        )
+    db.execute(
+        delete(AdminNotificationState).where(
+            (AdminNotificationState.admin_user_id == uid)
+            | AdminNotificationState.event_key.like(f"teacher_req:{uid}:%")
+        )
+    )
     db.execute(delete(UserAccountMeta).where(UserAccountMeta.user_id == uid))
     db.execute(delete(LearningHistoryEntry).where(LearningHistoryEntry.user_id == uid))
     db.delete(u)
@@ -3397,9 +3564,11 @@ def admin_update_settings(
             if val is None and k in nested:
                 val = nested[k]
             if val is not None:
+                if isinstance(val, bool) or not isinstance(val, int):
+                    raise HTTPException(422, f"Giá trị cấu hình {k} phải là số nguyên hợp lệ.")
                 iv = int(val)
                 if iv < lo or (hi is not None and iv > hi):
-                    raise HTTPException(400, f"Giá trị cấu hình {k} không hợp lệ.")
+                    raise HTTPException(422, f"Giá trị cấu hình {k} nằm ngoài phạm vi cho phép.")
                 return iv
         return int(current_settings.get(current_key, lo))
 
@@ -3409,7 +3578,9 @@ def admin_update_settings(
             val = nested[key]
         if val is None:
             return bool(current_settings.get(key, default))
-        return bool(val)
+        if not isinstance(val, bool):
+            raise HTTPException(422, f"Giá trị cấu hình {key} phải là boolean hợp lệ.")
+        return val
 
     student_daily = _pick_int(("studentDailyLimit", "studentDailyRequests"), "studentDailyLimit", 1, 500)
     teacher_daily = _pick_int(("teacherDailyLimit", "teacherDailyRequests"), "teacherDailyLimit", 1, 1000)
@@ -3454,11 +3625,21 @@ def admin_update_settings(
             )
         )
     )
-    teacher_verify_mode = (
+    raw_teacher_verify = (
         body.teacherVerifyMode
-        or nested.get("teacherVerifyMode")
-        or str(current_settings.get("teacherVerifyMode", "cần Quản trị viên duyệt trước khi kích hoạt"))
+        if body.teacherVerifyMode is not None
+        else nested.get("teacherVerifyMode")
+        if "teacherVerifyMode" in nested
+        else None
     )
+    if raw_teacher_verify is not None:
+        if not isinstance(raw_teacher_verify, str) or raw_teacher_verify.strip() not in _ALLOWED_TEACHER_VERIFY_MODES:
+            raise HTTPException(422, "Chế độ xác minh giáo viên không hợp lệ hoặc chưa được hỗ trợ.")
+        teacher_verify_mode = raw_teacher_verify.strip()
+    else:
+        teacher_verify_mode = str(
+            current_settings.get("teacherVerifyMode", "cần Quản trị viên duyệt trước khi kích hoạt")
+        )
     maintenance_mode = _pick_bool("maintenanceMode", False)
     allow_registrations = _pick_bool("allowNewRegistrations", True)
     vnd_budget_display = (
@@ -3498,7 +3679,9 @@ def admin_update_settings(
         or raw_budget_str is not None
     )
     audit_detail = (
-        f"Hạn mức mặc định: Học sinh {student_daily} lượt/ngày, Giáo viên {teacher_daily} lượt/ngày"
+        f"Hạn mức mặc định: Học sinh {student_daily} lượt/ngày, Giáo viên {teacher_daily} lượt/ngày, "
+        f"Lượt thử khách={guest_trial}, Xác minh GV={teacher_verify_mode}, "
+        f"Bảo trì={'bật' if maintenance_mode else 'tắt'}, Đăng ký mới={'mở' if allow_registrations else 'đóng'}"
         + (f", Ngân sách dự kiến tháng={monthly_budget:,} VND." if budget_touched else ".")
     )
     _record_audit_log(

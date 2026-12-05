@@ -28,13 +28,10 @@ import json
 from fractions import Fraction
 
 import pytest
-from fastapi.testclient import TestClient
 
 from app.ai.route_trace import DiagnosticObserver, lan_gan_nhat, xoa_het
-from app.main import app
 from app.simulation.geometry.exact import Line3, Plane3, Vec3
-
-client = TestClient(app)
+from tests.conftest_classroom import TEST_PASSWORD, api, login, new_client, register  # noqa: F401
 
 
 @pytest.fixture(autouse=True)
@@ -111,9 +108,33 @@ def test_kieu_LA_hoac_khong_dumps_duoc_thi_ve_repr_chu_KHONG_nem():
     json.dumps(lan_gan_nhat(1), ensure_ascii=False)
 
 
-def test_endpoint_chan_doan_KHONG_500_khi_luot_hinh_hoc_chay_duoc(monkeypatch):
-    """Test HỒI QUY của chính sự cố: trước bản vá, đây là 500."""
+def _seed_admin_client(base_api, *, email: str = "diag.admin@axo.edu.vn", must_change: bool = False):
+    from app.accounts import router as accounts_router
+    from app.accounts import service as accounts_service
+    from app.persistence.classroom_models import User
+    from sqlalchemy import select
+
+    with accounts_router.SessionLocal() as db:
+        accounts_service.upsert_or_rotate_admin_credentials(
+            db,
+            password=TEST_PASSWORD,
+            email=email,
+            display_name="Diag Admin",
+            create_if_missing=True,
+        )
+        if must_change:
+            u = db.execute(select(User).where(User.email == email)).scalar_one()
+            u.must_change_password = True
+        db.commit()
+    c = new_client(base_api)
+    assert login(c, email=email, password=TEST_PASSWORD).status_code == 200
+    return c
+
+
+def test_endpoint_chan_doan_KHONG_500_khi_luot_hinh_hoc_chay_duoc(api, monkeypatch):
+    """Test HỒI QUY của chính sự cố: Admin authenticated + telemetry on vẫn serialize Fraction an toàn."""
     monkeypatch.setenv("SEMANTIC_TELEMETRY", "1")
+    admin = _seed_admin_client(api)
     obs = DiagnosticObserver("Cho hình chóp S.ABCD…")
     obs.emit("semantic_route", {
         "stage_reached": "served",
@@ -121,6 +142,69 @@ def test_endpoint_chan_doan_KHONG_500_khi_luot_hinh_hoc_chay_duoc(monkeypatch):
     })
     obs.ket_thuc({"status": "ok", "simulation_id": "generic.semantic_program"})
 
-    res = client.get("/api/diagnostics/semantic")
+    res = admin.get("/api/diagnostics/semantic")
     assert res.status_code == 200, res.text
+    assert "no-store" in res.headers.get("cache-control", "")
+    assert "noindex" in res.headers.get("x-robots-tag", "")
     assert res.json()["ban_ghi"][0]["su_kien"][0]["data"]["final_memory"]["khoang_cach"] == "5/2"
+
+
+def test_endpoint_chan_doan_phan_quyen_admin_fail_closed(api, monkeypatch):
+    """GET /api/diagnostics/semantic bắt buộc Admin active; chặn Guest (401), Student/Teacher/MCP (403) và giữ telemetry off."""
+    from app.accounts import router as accounts_router
+    from app.persistence.classroom_models import User, UserAccountMeta
+    from sqlalchemy import select
+
+    guest = api
+    student = new_client(api)
+    teacher = new_client(api)
+
+    assert register(student, email="diag.stu@axo.edu.vn", name="Diag Student").status_code == 200
+    assert register(
+        teacher,
+        email="diag.gv@axo.edu.vn",
+        name="Diag Teacher",
+        role="teacher",
+        teacher_code="MA-GIAO-VIEN-TEST",
+    ).status_code == 200
+    with accounts_router.SessionLocal() as db:
+        u_t = db.execute(select(User).where(User.email == "diag.gv@axo.edu.vn")).scalar_one()
+        meta = db.execute(select(UserAccountMeta).where(UserAccountMeta.user_id == u_t.id)).scalar_one_or_none()
+        if meta is None:
+            meta = UserAccountMeta(user_id=u_t.id, status="active", email_verified=True)
+            db.add(meta)
+        else:
+            meta.status = "active"
+            meta.email_verified = True
+        db.commit()
+
+    monkeypatch.setenv("SEMANTIC_TELEMETRY", "1")
+    obs = DiagnosticObserver("De bi mat cua hoc sinh khac")
+    obs.emit("semantic_route", {"stage_reached": "served"})
+    obs.ket_thuc({"status": "ok"})
+
+    g_res = guest.get("/api/diagnostics/semantic")
+    assert g_res.status_code == 401
+    assert "no-store" in g_res.headers.get("cache-control", "")
+
+    assert student.get("/api/diagnostics/semantic").status_code == 403
+    assert teacher.get("/api/diagnostics/semantic").status_code == 403
+
+    mcp_admin = _seed_admin_client(api, email="diag.mcp@axo.edu.vn", must_change=True)
+    assert mcp_admin.get("/api/diagnostics/semantic").status_code == 403
+
+    admin = _seed_admin_client(api, email="diag.admin@axo.edu.vn", must_change=False)
+
+    # Telemetry off stays fail-closed even for active admin
+    monkeypatch.delenv("SEMANTIC_TELEMETRY", raising=False)
+    off_res = admin.get("/api/diagnostics/semantic")
+    assert off_res.status_code == 200
+    assert off_res.json()["bat"] is False
+    assert "ban_ghi" not in off_res.json()
+
+    # Clamp `n` cleanly when telemetry on
+    monkeypatch.setenv("SEMANTIC_TELEMETRY", "1")
+    clamped_res = admin.get("/api/diagnostics/semantic?n=999")
+    assert clamped_res.status_code == 200
+    assert clamped_res.json()["bat"] is True
+    assert len(clamped_res.json()["ban_ghi"]) <= 20

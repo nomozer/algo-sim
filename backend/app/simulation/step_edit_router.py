@@ -214,6 +214,12 @@ def _require_step_editor_actor(
             status_code=403,
             detail="Tài khoản đang chờ kích hoạt và chưa thể chỉnh sửa bước dựng hình.",
         )
+    if bool(getattr(user, "must_change_password", False)):
+        raise HTTPException(
+            status_code=403,
+            detail="Bạn cần đổi mật khẩu tạm thời trước khi tiếp tục sử dụng hệ thống.",
+            headers={"X-Axo-Error-Code": "PASSWORD_CHANGE_REQUIRED"},
+        )
     if not accounts_policy.can_edit_construction_steps(user.role, account_status=meta_status):
         raise HTTPException(
             status_code=403,

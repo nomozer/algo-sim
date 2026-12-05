@@ -522,3 +522,123 @@ class TestPhaseCAuthAndAccountSettingsAcceptance:
             assert login(new_client(api), email="settings.u@example.test", password=TEST_PASSWORD).status_code == 401
             r_re = login(new_client(api), email="settings.u@example.test", password=STRONG_PW)
             assert r_re.status_code == 200 and r_re.json()["user"]["displayName"] == "Nguyễn Minh Anh"
+
+    def test_must_change_password_blocks_protected_endpoints_until_resolved(self, api, outbox):
+        with new_client(api) as c_user:
+            assert register(c_user, email="mcp.stu@example.test", name="MCP Stu", role="student").status_code == 200
+            with accounts_router.SessionLocal() as db:
+                u = db.execute(select(User).where(User.email == "mcp.stu@example.test")).scalar_one()
+                u.must_change_password = True
+                db.commit()
+
+            me = c_user.get("/api/auth/me")
+            assert me.status_code == 200 and me.json()["user"]["mustChangePassword"] is True
+
+            # Protected routes fail closed with 403 PASSWORD_CHANGE_REQUIRED
+            r_prof = c_user.patch("/api/auth/profile", json={"displayName": "Blocked"})
+            assert r_prof.status_code == 403
+            assert r_prof.headers.get("x-axo-error-code") == "PASSWORD_CHANGE_REQUIRED"
+            assert c_user.get("/api/history").status_code == 403
+            assert c_user.get("/api/library/saved").status_code == 403
+            assert c_user.get("/api/shares/state?sourceKey=sample:x").status_code == 403
+            assert c_user.post("/api/analyze", json={"input": {"type": "text", "content": "Cho hinh chop S.ABC"}}).status_code == 403
+
+            # Allowed route: /api/auth/password succeeds and lifts gate immediately
+            r_pw = c_user.post("/api/auth/password", json={"currentPassword": TEST_PASSWORD, "newPassword": STRONG_PW})
+            assert r_pw.status_code == 200
+            assert c_user.get("/api/history").status_code == 200
+            assert c_user.get("/api/library/saved").status_code == 200
+
+    def test_background_email_failure_rolls_back_token_and_cooldown(self, api, monkeypatch):
+        from app.accounts import tokens
+        from app.persistence.classroom_models import AuthToken
+
+        failing_box = Outbox(mode="failed")
+        monkeypatch.setenv("ALGOSIM_PUBLIC_APP_URL", "http://app.example.test")
+        mailer.set_email_transport(failing_box)
+
+        with new_client(api) as c_user:
+            assert register(c_user, email="mailfail@example.test", name="Mail Fail", role="student").status_code == 200
+            assert len(failing_box.of("verify_email")) == 1
+            with accounts_router.SessionLocal() as db:
+                u = db.execute(select(User).where(User.email == "mailfail@example.test")).scalar_one()
+                rem_verify_tokens = db.execute(
+                    select(AuthToken).where(
+                        AuthToken.user_id == u.id,
+                        AuthToken.purpose.in_([tokens.PURPOSE_EMAIL_VERIFICATION, tokens.PURPOSE_EMAIL_VERIFICATION_OTP]),
+                        AuthToken.revoked_at.is_(None),
+                    )
+                ).scalars().all()
+                assert rem_verify_tokens == []
+
+            # Immediate resend is NOT trapped by 60s cooldown because failed delivery rolled back tokens
+            assert c_user.post("/api/auth/verify-email/resend").status_code == 200
+
+        # Password recovery failure also rolls back undelivered reset tokens/OTP
+        assert new_client(api).post("/api/auth/forgot-password", json={"email": "mailfail@example.test"}).status_code == 200
+        with accounts_router.SessionLocal() as db:
+            u = db.execute(select(User).where(User.email == "mailfail@example.test")).scalar_one()
+            rem_reset_tokens = db.execute(
+                select(AuthToken).where(
+                    AuthToken.user_id == u.id,
+                    AuthToken.purpose.in_([tokens.PURPOSE_PASSWORD_RESET, tokens.PURPOSE_PASSWORD_RESET_OTP]),
+                    AuthToken.revoked_at.is_(None),
+                )
+            ).scalars().all()
+            assert rem_reset_tokens == []
+
+    def test_delete_user_cleans_step_edit_usage_and_notification_orphans(self, api):
+        from app.persistence.classroom_models import AdminNotificationState, AnalysisUsageLedger
+        from app.persistence.step_edit_models import (
+            StepEditRevisionRecord,
+            StepEditSessionRecord,
+            VerifiedStepFeedbackRecord,
+            ensure_step_edit_tables,
+        )
+
+        admin_id = _make_admin()
+        assert login(api, email="admin-lifecycle@example.test").status_code == 200
+        with new_client(api) as c_stu:
+            reg = register(c_stu, email="orphan.del@example.test", name="Orphan Target", role="student")
+            assert reg.status_code == 200
+            uid = reg.json()["user"]["id"]
+            scope = f"user:{uid}"
+            with accounts_router.SessionLocal() as db:
+                ensure_step_edit_tables(db.get_bind())
+                db.add(StepEditSessionRecord(owner_scope=scope, session_id="se-orphan-1", problem_key="k1"))
+                db.add(
+                    StepEditRevisionRecord(
+                        revision_id="rev-orphan-1",
+                        owner_scope=scope,
+                        session_id="se-orphan-1",
+                        version_number=1,
+                        step_id="pt_S",
+                        step_index=0,
+                        previous_instruction="A",
+                        edited_instruction="B",
+                        validation_status="passed",
+                        execution_status="committed",
+                    )
+                )
+                db.add(
+                    VerifiedStepFeedbackRecord(
+                        feedback_id="fb-orphan-1",
+                        revision_id="rev-orphan-1",
+                        owner_scope=scope,
+                        session_id="se-orphan-1",
+                        problem_group_key="pg1",
+                        original_step="A",
+                        corrected_step="B",
+                    )
+                )
+                db.add(AnalysisUsageLedger(scope=scope, attempt_key="att-orphan-1", state="charged", usage_date="2026-12-03"))
+                db.add(AdminNotificationState(admin_user_id=admin_id, event_key=f"teacher_req:{uid}:1"))
+                db.commit()
+
+            assert api.delete(f"/api/admin/users/{uid}").status_code == 200
+            with accounts_router.SessionLocal() as db:
+                assert db.execute(select(StepEditSessionRecord).where(StepEditSessionRecord.owner_scope == scope)).scalars().all() == []
+                assert db.execute(select(StepEditRevisionRecord).where(StepEditRevisionRecord.owner_scope == scope)).scalars().all() == []
+                assert db.execute(select(VerifiedStepFeedbackRecord).where(VerifiedStepFeedbackRecord.owner_scope == scope)).scalars().all() == []
+                assert db.execute(select(AnalysisUsageLedger).where(AnalysisUsageLedger.scope == scope)).scalars().all() == []
+                assert db.execute(select(AdminNotificationState).where(AdminNotificationState.event_key.like(f"teacher_req:{uid}:%"))).scalars().all() == []

@@ -122,3 +122,78 @@ def _use_up_trial(client):
     reservation = reserve_analysis_usage(token, "a" + "e" * 32)
     assert not isinstance(reservation, tuple), reservation
     finalize_analysis_usage(reservation, served=True)
+
+
+def test_admin_guest_trial_limit_co_hieu_luc_runtime_va_chan_0(api):
+    """Admin cập nhật guestTrialLimit tác động ngay tới /api/auth/me, reserve_analysis_usage và /api/analyze (gồm cả = 0)."""
+    from app.accounts import router as accounts_router
+    from app.accounts import service as accounts_service
+    from app.accounts.router import finalize_analysis_usage, reserve_analysis_usage
+
+    with accounts_router.SessionLocal() as db:
+        accounts_service.upsert_or_rotate_admin_credentials(
+            db,
+            password=TEST_PASSWORD,
+            email="trial.admin@axo.edu.vn",
+            display_name="Trial Admin",
+            create_if_missing=True,
+        )
+        db.commit()
+
+    admin_client = new_client(api)
+    assert admin_client.post(
+        "/api/auth/login",
+        json={"identifier": "trial.admin@axo.edu.vn", "password": TEST_PASSWORD},
+    ).status_code == 200
+
+    # 1. Admin sets guestTrialLimit = 2 -> fresh guest sees trialsLeft = 2 and can reserve 2 attempts, 3rd returns 402
+    r_set2 = admin_client.put("/api/admin/settings", json={"guestTrialLimit": 2})
+    assert r_set2.status_code == 200
+    assert r_set2.json()["settings"]["guestTrialLimit"] == 2
+
+    guest2 = new_client(api)
+    me2 = guest2.get("/api/auth/me").json()
+    assert me2["entitlement"]["trialsLeft"] == 2
+    assert me2["entitlement"]["canRunSimulation"] is True
+    tok2 = guest2.cookies.get("algosim_session")
+    assert tok2
+
+    res1 = reserve_analysis_usage(tok2, "k" + "1" * 32)
+    assert not isinstance(res1, tuple)
+    finalize_analysis_usage(res1, served=True)
+    assert guest2.get("/api/auth/me").json()["entitlement"]["trialsLeft"] == 1
+
+    res2 = reserve_analysis_usage(tok2, "k" + "2" * 32)
+    assert not isinstance(res2, tuple)
+    finalize_analysis_usage(res2, served=True)
+    assert guest2.get("/api/auth/me").json()["entitlement"]["trialsLeft"] == 0
+
+    res3 = reserve_analysis_usage(tok2, "k" + "3" * 32)
+    assert isinstance(res3, tuple) and res3[0] == 402
+    assert analyze(guest2).status_code == 402
+
+    # 2. Admin sets guestTrialLimit = 0 -> immediate 0 trials, guest /api/analyze blocked with 402
+    r_set0 = admin_client.put("/api/admin/settings", json={"settings": {"guestTrialLimit": 0}})
+    assert r_set0.status_code == 200
+    assert r_set0.json()["settings"]["guestTrialLimit"] == 0
+
+    guest0 = new_client(api)
+    me0 = guest0.get("/api/auth/me").json()
+    assert me0["entitlement"]["trialsLeft"] == 0
+    assert me0["entitlement"]["canRunSimulation"] is False
+    tok0 = guest0.cookies.get("algosim_session")
+    assert tok0
+    blocked_res = reserve_analysis_usage(tok0, "k" + "4" * 32)
+    assert isinstance(blocked_res, tuple) and blocked_res[0] == 402
+    assert analyze(guest0).status_code == 402
+
+    # 3. Partial unrelated update does NOT reset guestTrialLimit away from 0
+    r_partial = admin_client.put("/api/admin/settings", json={"studentDailyLimit": 19})
+    assert r_partial.status_code == 200
+    assert r_partial.json()["settings"]["guestTrialLimit"] == 0
+
+    # 4. Invalid types rejected cleanly with 422 (no bool-as-int / no 500)
+    assert admin_client.put("/api/admin/settings", json={"guestTrialLimit": True}).status_code == 422
+    assert admin_client.put("/api/admin/settings", json={"settings": {"guestTrialLimit": True}}).status_code == 422
+    assert admin_client.put("/api/admin/settings", json={"settings": {"guestTrialLimit": "abc"}}).status_code == 422
+    assert admin_client.put("/api/admin/settings", json={"settings": {"guestTrialLimit": 21}}).status_code == 422

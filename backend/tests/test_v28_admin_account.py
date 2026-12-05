@@ -613,4 +613,31 @@ class TestV29SingleAdminAndOverviewHardening:
         assert "'=HYPERLINK" in audit_text
         assert "'+SUM(A1:A2)" in audit_text
 
+    def test_admin_settings_validation_and_audit_log_truthfulness(self, api):
+        c_admin = _register_admin(api)
+
+        # Reject unapproved teacherVerifyMode, string bools, and bool-as-int (422, zero privilege escalation)
+        assert c_admin.put("/api/admin/settings", json={"teacherVerifyMode": "auto_approve"}).status_code == 422
+        assert c_admin.put("/api/admin/settings", json={"teacherVerifyMode": ""}).status_code == 422
+        assert c_admin.put("/api/admin/settings", json={"settings": {"maintenanceMode": "false"}}).status_code == 422
+        assert c_admin.put("/api/admin/settings", json={"settings": {"guestTrialLimit": True}}).status_code == 422
+
+        # Valid update writes audit log entry with guestTrialLimit / maintenanceMode / allowNewRegistrations / teacherVerifyMode
+        ok_res = c_admin.put(
+            "/api/admin/settings",
+            json={
+                "settings": {
+                    "guestTrialLimit": 2,
+                    "teacherVerifyMode": "cần Quản trị viên duyệt trước khi kích hoạt",
+                    "maintenanceMode": False,
+                    "allowNewRegistrations": True,
+                }
+            },
+        )
+        assert ok_res.status_code == 200
+        audits = c_admin.get("/api/admin/overview").json()["auditLogs"]
+        latest_detail = audits[0]["detail"]
+        assert "Lượt thử khách=2" in latest_detail
+        assert "Xác minh GV=cần Quản trị viên duyệt trước khi kích hoạt" in latest_detail
+
 

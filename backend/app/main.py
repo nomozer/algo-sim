@@ -20,7 +20,7 @@ from datetime import datetime, timezone
 from typing import Any, Literal
 from urllib.parse import urlsplit
 
-from fastapi import Cookie, FastAPI, Request, Response
+from fastapi import Cookie, Depends, FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.background import BackgroundTask
@@ -72,8 +72,11 @@ from app.runtime_identity import runtime_identity
 from app.accounts import service as accounts_service
 from app.accounts.policy import Role as AccountRole, entitlement_for
 from app.accounts.router import (
+    Caller,
     _peer_is_trusted_proxy,
     check_analyze_quota_and_maintenance,
+    effective_guest_trial_limit,
+    get_caller,
     SESSION_REQUIRED,
     finalize_analysis_usage,
     issue_guest_session,
@@ -1404,22 +1407,48 @@ def diagnostics_runtime():
     return runtime_identity()
 
 
+_DIAGNOSTICS_NO_STORE_HEADERS = {
+    "Cache-Control": "no-store, no-cache, must-revalidate",
+    "Pragma": "no-cache",
+    "X-Robots-Tag": "noindex, nofollow",
+    "X-Content-Type-Options": "nosniff",
+}
+
+
 @app.get("/api/diagnostics/semantic")
-def diagnostics_semantic(request_id: str | None = None, n: int = 5):
-    """Chuỗi sự kiện của các lượt phân tích gần nhất — CÔNG CỤ CHẨN ĐOÁN.
-
-    Trả `{"bat": false}` khi telemetry tắt, thay vì mảng rỗng: "tắt" và "chạy
-    rồi mà không có gì" là hai câu trả lời khác hẳn nhau, và lẫn chúng đúng là
-    kiểu nhầm đã khiến lượt live 2026-08-24 mất một buổi.
-
-    Không có bí mật nào đi qua đây — chỉ các trường `ai/pipeline.py` đã chọn để
-    phát, và chúng không mang credential.
-    """
+def diagnostics_semantic(
+    request_id: str | None = None,
+    n: int = 5,
+    caller: Caller = Depends(get_caller),
+):
+    """Chuỗi sự kiện của các lượt phân tích gần nhất — CHỈ QUẢN TRỊ VIÊN (fail-closed)."""
+    try:
+        caller.require_admin()
+    except HTTPException as exc:
+        merged_headers = {**(exc.headers or {}), **_DIAGNOSTICS_NO_STORE_HEADERS}
+        raise HTTPException(
+            status_code=exc.status_code,
+            detail=exc.detail,
+            headers=merged_headers,
+        ) from exc
+    clamped_n = max(1, min(20, int(n)))
     if not bat_telemetry():
-        return {"bat": False, "cach_bat": "SEMANTIC_TELEMETRY=1 ở container backend"}
+        return JSONResponse(
+            status_code=200,
+            content={"bat": False, "cach_bat": "SEMANTIC_TELEMETRY=1 ở container backend"},
+            headers=_DIAGNOSTICS_NO_STORE_HEADERS,
+        )
     if request_id:
-        return {"bat": True, "ban_ghi": theo_id(request_id)}
-    return {"bat": True, "ban_ghi": lan_gan_nhat(n)}
+        return JSONResponse(
+            status_code=200,
+            content={"bat": True, "ban_ghi": theo_id(request_id)},
+            headers=_DIAGNOSTICS_NO_STORE_HEADERS,
+        )
+    return JSONResponse(
+        status_code=200,
+        content={"bat": True, "ban_ghi": lan_gan_nhat(clamped_n)},
+        headers=_DIAGNOSTICS_NO_STORE_HEADERS,
+    )
 
 
 def _cong_luot_thu(algosim_session: str | None, request: Request | None = None) -> JSONResponse | None:
@@ -1440,15 +1469,34 @@ def _cong_luot_thu(algosim_session: str | None, request: Request | None = None) 
             return refused
         if auth is not None and auth.user_id is not None:
             user = session.get(AccountUser, auth.user_id)
+            if user is not None and bool(getattr(user, "must_change_password", False)):
+                session.commit()
+                return JSONResponse(
+                    status_code=403,
+                    headers={"Cache-Control": "no-store", "X-Axo-Error-Code": "PASSWORD_CHANGE_REQUIRED"},
+                    content={
+                        "error": "Bạn cần đổi mật khẩu tạm thời trước khi tiếp tục sử dụng hệ thống.",
+                        "detail": "Bạn cần đổi mật khẩu tạm thời trước khi tiếp tục sử dụng hệ thống.",
+                        "errorCode": "PASSWORD_CHANGE_REQUIRED",
+                    },
+                )
             if user is not None and getattr(user, "role", None) == "admin":
                 can_run = True
             else:
                 role = AccountRole(user.role) if user else None
                 used = auth.guest_trials_used
-                can_run = entitlement_for(role, guest_trials_used=used).can_run_simulation
+                can_run = entitlement_for(
+                    role,
+                    guest_trials_used=used,
+                    guest_trial_limit=effective_guest_trial_limit(session) if role is None else None,
+                ).can_run_simulation
         else:
             used = auth.guest_trials_used if auth is not None else 0
-            can_run = entitlement_for(None, guest_trials_used=used).can_run_simulation
+            can_run = entitlement_for(
+                None,
+                guest_trials_used=used,
+                guest_trial_limit=effective_guest_trial_limit(session),
+            ).can_run_simulation
         if not can_run:
             session.commit()
             return JSONResponse(status_code=402, content={
@@ -1830,7 +1878,10 @@ async def _analyze_counted(
         _telemetry_log.exception("usage ledger reservation failed; the analysis was not run")
         return _hybrid_infra_error("USAGE_LEDGER_UNAVAILABLE")
     if isinstance(res, tuple):
-        refused = JSONResponse(status_code=res[0], content=res[1], headers={"Cache-Control": "no-store"})
+        resp_headers = {"Cache-Control": "no-store"}
+        if isinstance(res[1], dict) and res[1].get("reason_code") == "PASSWORD_CHANGE_REQUIRED":
+            resp_headers["X-Axo-Error-Code"] = "PASSWORD_CHANGE_REQUIRED"
+        refused = JSONResponse(status_code=res[0], content=res[1], headers=resp_headers)
         if len(res) == 3:                     # session_required: the issued guest session rides on this refusal
             set_session_cookie(refused, res[2], request=request)
         return refused

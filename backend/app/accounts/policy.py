@@ -110,15 +110,17 @@ def entitlement_for(
     *,
     guest_trials_used: int = 0,
     account_status: str | None = None,
+    guest_trial_limit: int | None = None,
 ) -> Entitlement:
     """Quyền của một danh tính. `role is None` = khách chưa đăng nhập.
 
-    Khách được chạy MỘT mô phỏng thật — cùng pipeline production, không phải
+    Khách được chạy lượt mô phỏng thử thật — cùng pipeline production, không phải
     renderer giả — vì không ai đánh giá được sản phẩm qua ảnh chụp màn hình.
     Nhưng khách KHÔNG có lịch sử bền và KHÔNG được chỉnh sửa bước dựng hình.
     """
     if role is None:
-        left = max(0, GUEST_TRIAL_LIMIT - guest_trials_used)
+        limit = GUEST_TRIAL_LIMIT if guest_trial_limit is None else max(0, int(guest_trial_limit))
+        left = max(0, limit - guest_trials_used)
         return Entitlement(
             can_run_simulation=left > 0,
             can_persist_history=False,
