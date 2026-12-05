@@ -1,0 +1,95 @@
+{
+  "schema": "circ-integrated-qualification-protocol/1",
+  "campaign": "coordinated-integration-reliability-closure",
+  "precondition": "Owner approval of OWNER_INTEGRATION_APPROVAL_PENDING and completion of Steps 1-9 of COORDINATED_INTEGRATION_EXECUTION_PLAN.md (on dedicated integration branch, never inside CIRC)",
+  "status_at_circ_handoff": {
+    "INTEGRATED_SYSTEM_QUALIFIED": false,
+    "INTEGRATED_STUDENT_HTTP_OUTPUT_VERIFIED": false,
+    "PRODUCTION_DEPLOYMENT_VERIFIED": "NO",
+    "INDEPENDENT_H1_VALIDATION": "NOT_MEASURED",
+    "EXTERNAL_PEDAGOGICAL_VALIDATION": "NOT_MEASURED"
+  },
+  "suites": {
+    "1_e2e_raw_text_and_shared_contracts_c1_c5": {
+      "description": "Verify SS1 + Shared Source Gate + Exact Kernel + SS2 Bridge/Planner/Hook together with zero hardcoded cases",
+      "must_pass_positives": [
+        "P7_D01",
+        "P7_D02",
+        "P7_D03",
+        "P7_D04",
+        "P7_D05",
+        "FH_56",
+        "SYNC_H04",
+        "P75_70_m0_regtri_vol_shorthand (Tinh V(W.EFG))",
+        "P6_INLINE_SECTION"
+      ],
+      "must_fail_closed_negatives": [
+        "P7_D06 (non-unique/ambiguous)",
+        "P7_D07 (goal clause in premise)",
+        "P7_D08 (conditional/unsupported)",
+        "EXPOSURE-SBRC-1 parallel/intersecting/coincident distance_skew_lines probes -> typed refusal or valid parallel_distinct witness",
+        "True conditional variants derived from FH_56 -> CONDITIONAL_CLAUSE",
+        "Bare unqualified 'dien tich hinh non' derived from SYNC_H04 -> PREDICATE_NOT_IN_QUOTE",
+        "Ratio shorthand V(S1)/V(S2) remains separated from ask_volume",
+        "C1 unnamed curved missing dimension / multiple unnamed solids -> MISSING_DIMENSION / AMBIGUOUS_REFERENCE",
+        "C2 standalone frustum if still unimplemented -> BRIDGE_UNSUPPORTED_CURVED"
+      ],
+      "invariants": {
+        "wrong_served_count": 0,
+        "unsupported_false_acceptance_count": 0,
+        "all_returned_plans_independently_replayed": true
+      }
+    },
+    "2_student_http_and_persistence_zero_answer_leak": {
+      "description": "End-to-end HTTP /api/analyze, cache replay, history, library, sharing, and frontend plan-switching check",
+      "endpoints": [
+        "POST /api/analyze (cold + SimulationCache hit + transient DEFERRED never cached)",
+        "GET /api/history/* (LearningHistoryEntry)",
+        "GET /api/library/* (SavedSimulation personal_history & legacy 166 DB row read-path sanitize)",
+        "POST/GET /api/sharing/* (SharedSimulation snapshot creation & view)"
+      ],
+      "assertions": {
+        "prohibited_keys_absent_recursively": [
+          "answer",
+          "answers",
+          "answer_exact",
+          "unique_answer",
+          "exact_answer",
+          "final_answer",
+          "goal_answers"
+        ],
+        "no_target_answer_tokens_outside_verbatim_problem_givens": true,
+        "no_computed_kq_answer_overlay_in_scene3d": true,
+        "student_bundle_projection_version": "student-construction-bundle/1",
+        "multiplan_answer_parity_verified_true": true,
+        "unauthenticated_or_student_include_answers_bypass_rejected": true,
+        "frontend_vitest_plan_switch_passes_without_answer_field": true
+      }
+    },
+    "3_cache_identity_167_migration": {
+      "description": "Verify coordinated Candidate 167 cache bump, relock, and legacy row isolation",
+      "checks": [
+        "CACHE_VERSION == '167'",
+        "python backend/scripts/lock_cache_identity.py --verify passes cleanly",
+        "SimulationCache rows tagged 166:route-d* record cache MISS against 167",
+        "Historical 166 freeze tests handled per Owner-approved Candidate 167 test replacement commit"
+      ]
+    },
+    "4_integrated_runtime_qualification_linux_4c4g_and_windows": {
+      "description": "Balanced Latin-square multi-arm HTTP + planner workload inside Linux --cpus=4 --memory=4g --network=none and idle Windows (bg CPU <= 15%)",
+      "design_requirements": [
+        "Pre-measurement full module + regex + operator warmup matching production worker boot",
+        "Balanced Latin-square arm ordering across rounds and identical GC settings across every arm",
+        "Measure full HTTP /api/analyze cold/warm latency separately from standalone SS2 planner wall",
+        "Verify cancellation/timeout fallback and zero cross-request cache or thread contamination"
+      ]
+    },
+    "5_independent_h1_and_pedagogical_validation_gate": {
+      "description": "Unexposed held-out benchmark H-1 and external pedagogical study (remaining NOT_MEASURED until executed post-integration)",
+      "requirements": {
+        "INDEPENDENT_H1_VALIDATION": "Run once on frozen integrated commit against sealed unexposed Vietnamese H-1 test set (zero tuning after unsealing)",
+        "EXTERNAL_PEDAGOGICAL_VALIDATION": "Pre-deployment classroom/educational inspection confirming student guidance does not leak answers or confuse spatial reasoning"
+      }
+    }
+  }
+}
