@@ -75,8 +75,10 @@ describe("Camera-First UX tối giản (§5–§8): không có màn crop/xoay th
       />,
     );
     expect(mobileHtml).toContain("Chụp ảnh đề bài");
-    expect(mobileHtml).toContain("Tải tệp từ thiết bị");
+    expect(mobileHtml).toContain("Chọn ảnh");
+    expect(mobileHtml).toContain("Chọn tệp");
     expect(mobileHtml).toMatch(/id="menu-item-camera"[^>]*aria-haspopup="dialog"/);
+    expect(mobileHtml).toContain('id="menu-item-upload-photo"');
     expect(mobileHtml).not.toContain("photo-camera-dialog");
     expect(mobileHtml).not.toContain("<video");
     expect(mobileHtml).toContain('accept=".png,.jpg,.jpeg,.webp,.pdf,.docx"');
@@ -580,11 +582,14 @@ describe("Device-Aware Camera Entry (§2–§9): 15 kịch bản phân loại th
         }}
       />,
     );
-    expect(ipadOpenHtml).toContain('id="menu-item-upload-file"');
     expect(ipadOpenHtml).toContain('id="menu-item-camera"');
+    expect(ipadOpenHtml).toContain('id="menu-item-upload-photo"');
+    expect(ipadOpenHtml).toContain('id="menu-item-upload-file"');
     expect(ipadOpenHtml).toContain("Chụp ảnh đề bài");
+    expect(ipadOpenHtml).toContain("Chọn ảnh");
+    expect(ipadOpenHtml).toContain("Chọn tệp");
     const ipadMenuItems = ipadOpenHtml.match(/role="menuitem"/g) ?? [];
-    expect(ipadMenuItems).toHaveLength(2);
+    expect(ipadMenuItems).toHaveLength(3);
   });
 
   it("Journey A + B (Section X): trích xuất ảnh tự động điền vào problemText; khi học sinh sửa văn bản đề đã trích xuất (SA = 3 -> SA = 6), không gọi lại prepareFn (0 VLM re-call) và gửi đúng đề đã sửa sang analyzeFn", async () => {

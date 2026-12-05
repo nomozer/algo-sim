@@ -97,6 +97,8 @@ export function applyIntendedDestination(dest: IntendedDestination, user: AuthUs
     store.setPendingOpenShareDialog(false);
     if (dest.libraryTab === "samples" || dest.libraryTab === "saved") {
       store.setLibraryUiState({ activeTab: dest.libraryTab });
+    } else if (dest.libraryTab) {
+      store.setLibraryUiState({ activeTab: "samples" });
     }
     store.openLibrary();
     return true;

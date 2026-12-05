@@ -44,6 +44,8 @@ export interface UnifiedAssistState {
   spanExtensions?: Record<string, { token: PhotoUncertainToken; value: string; absorbed: PhotoUncertainToken[]; absorbedValues: Record<string, string> }>;
   /** Thứ tự ban đầu của các chỗ đánh dấu (tách lại trả chúng về đúng vị trí trong danh sách). */
   tokenOrder?: Record<string, number>;
+  /** Dấu vết nguồn gốc do `/api/input/prepare` trả về (bảo toàn qua bước xác nhận của học sinh). */
+  provenance?: Record<string, unknown>;
 }
 
 /** Từ kế tiếp có thể nối vào chỗ `spanId`: khoảng cách 1–3 dấu cách, từ ấy không phải chữ văn xuôi, không sang câu mới,
@@ -177,6 +179,7 @@ export function unifiedAssistReducer(
           freeEdit: false,
           spanExtensions: {},
           tokenOrder: Object.fromEntries(r.uncertain_tokens.map((t, i) => [t.span_id ?? `#${i}`, i])),
+          provenance: r.provenance,
         };
       }
       return initialUnifiedAssistState;

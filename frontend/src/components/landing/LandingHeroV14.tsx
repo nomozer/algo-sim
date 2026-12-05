@@ -351,6 +351,11 @@ export function LandingHeroV14() {
       const target = document.getElementById("about-axo");
       if (!target) return;
       e.preventDefault();
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(
+          new CustomEvent("axo:landing-nav-scroll", { detail: { id: "about-axo" } }),
+        );
+      }
       const isReduced =
         reducedMotion ||
         (typeof window !== "undefined" &&

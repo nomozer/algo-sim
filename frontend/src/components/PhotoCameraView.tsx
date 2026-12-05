@@ -1,12 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  IconBack,
   IconCamera,
   IconCameraOff,
   IconCheck,
   IconClose,
   IconFitContain,
   IconFitCover,
+  IconFlash,
+  IconFlashOff,
   IconImage,
+  IconMoreHorizontal,
   IconNext,
   IconPrev,
   IconSwitchCamera,
@@ -19,8 +23,8 @@ import { PhotoFanStack, type CapturedSessionPhoto } from "./PhotoFanStack";
 /**
  * Máy ảnh trực tiếp Camera-First & Photo Fan Stack (§4–§12):
  * - Chỉ khởi động khi người học bấm “Chụp ảnh đề bài”; không bao giờ chạy lúc tải trang.
- * - Mobile/tablet (<= 820px hoặc cao <= 560px): toàn màn hình nền tối `#0b0c0e`, mặc định `Toàn khung` (`contain`)
- *   và có tùy chọn `Tràn màn` (`cover`), nút chụp tròn trắng chính giữa phía dưới, chụp liên tiếp nhiều ảnh.
+ * - Mobile/tablet: camera bottom sheet nền tối `#0b0c0e` thích ứng kích thước màn hình & tỷ lệ luồng, mặc định full-bleed (`cover`),
+ *   công cụ icon tròn gọn phía trên nút ba chấm, hỗ trợ vuốt mở rộng toàn màn hình và chụp liên tiếp nhiều ảnh.
  * - Desktop: hộp thoại sáng gọn 576px, nút chụp vòng nhẫn mực + đĩa tròn giữa, Photo Fan Stack xòe mượt khi hover/focus,
  *   nút `Xong` cố định không lặp số lượng ảnh và không bị chồng lấn bởi Fan Stack.
  * - Ảnh chụp luôn lấy từ khung cảm biến đầy đủ (`videoWidth × videoHeight`), tạo thumbnail riêng cho Fan Stack
@@ -61,6 +65,108 @@ export type CameraTarget =
 
 export type CameraFitMode = "contain" | "cover";
 export type CameraOrientation = "portrait" | "landscape";
+export type CameraSheetMode = "compact" | "expanded";
+
+export interface CompactCameraSheetSize {
+  widthPx: number;
+  heightPx: number;
+  mode: "phone-portrait" | "phone-landscape" | "tablet";
+}
+
+/** Tính kích thước khung compact của camera sheet theo viewport và tỷ lệ thực của luồng video để hạn chế crop ngoài ý muốn và tránh khoảng đen. */
+export function computeCompactCameraSheetSize(
+  viewport: { width: number; height: number },
+  streamDims?: { width: number; height: number } | null,
+): CompactCameraSheetSize {
+  const vw = Math.max(280, Math.round(viewport.width || 390));
+  const vh = Math.max(280, Math.round(viewport.height || 844));
+  const rawRatio =
+    streamDims && streamDims.width > 0 && streamDims.height > 0
+      ? streamDims.width / streamDims.height
+      : vh >= vw
+        ? 3 / 4
+        : 4 / 3;
+  const ratio = Math.max(0.45, Math.min(2.2, rawRatio));
+
+  if (vh <= 500) {
+    const maxW = Math.max(280, vw - 24);
+    const heightPx = Math.max(240, Math.min(400, Math.round(vh * 0.82)));
+    const minW = Math.min(maxW, Math.max(300, Math.round(heightPx * 1.1)));
+    const idealW = Math.round(heightPx * ratio);
+    const widthPx = Math.max(minW, Math.min(maxW, idealW));
+    return { widthPx, heightPx, mode: "phone-landscape" };
+  }
+
+  if (vw <= 640) {
+    const sideMargin = 12;
+    const widthPx = Math.max(260, vw - sideMargin * 2);
+    const minH = Math.min(340, Math.round(vh * 0.50));
+    const maxH = Math.min(560, Math.round(vh * 0.68));
+    const idealH = Math.round(widthPx / ratio);
+    const heightPx = Math.max(minH, Math.min(maxH, idealH));
+    return { widthPx, heightPx, mode: "phone-portrait" };
+  }
+
+  const maxW = Math.min(vw - 32, ratio >= 1 ? 680 : 540);
+  const maxH = Math.min(Math.round(vh * 0.66), 620);
+  const minW = Math.min(360, vw - 32);
+  const minH = Math.min(340, Math.round(vh * 0.44));
+  let w = maxW;
+  let h = Math.round(w / ratio);
+  if (h > maxH) {
+    h = maxH;
+    w = Math.round(h * ratio);
+  }
+  return {
+    widthPx: Math.max(minW, Math.min(maxW, w)),
+    heightPx: Math.max(minH, Math.min(maxH, h)),
+    mode: "tablet",
+  };
+}
+export type CameraLifecycleState =
+  | "opening"
+  | "permission_pending"
+  | "compact"
+  | "compact_tools"
+  | "expanded"
+  | "expanded_tools"
+  | "capturing"
+  | "native_picker_active"
+  | "error";
+
+const SHEET_SWIPE_DISTANCE_PX = 48;
+const SHEET_SWIPE_VELOCITY_PX_PER_MS = 0.35;
+
+/** Kiểm tra phần cứng đèn flash (`torch`) từ active VideoStreamTrack capabilities; không tạo nút giả khi thiết bị không hỗ trợ. */
+export function detectTrackTorchSupport(
+  track: Pick<MediaStreamTrack, "getCapabilities"> | null | undefined,
+): boolean {
+  if (!track || typeof track.getCapabilities !== "function") return false;
+  try {
+    const caps = track.getCapabilities() as { torch?: boolean } | null | undefined;
+    return Boolean(caps && caps.torch === true);
+  } catch {
+    return false;
+  }
+}
+
+/** Quyết định snap chiều cao bottom sheet camera theo cử chỉ vuốt; vuốt xuống từ trạng thái gọn KHÔNG bao giờ đóng hoặc mất ảnh. */
+export function resolveCameraSheetSnap(
+  currentMode: CameraSheetMode,
+  deltaY: number,
+  velocityY: number,
+): CameraSheetMode {
+  if (currentMode === "compact") {
+    if (deltaY <= -SHEET_SWIPE_DISTANCE_PX || velocityY <= -SHEET_SWIPE_VELOCITY_PX_PER_MS) {
+      return "expanded";
+    }
+    return "compact";
+  }
+  if (deltaY >= SHEET_SWIPE_DISTANCE_PX || velocityY >= SHEET_SWIPE_VELOCITY_PX_PER_MS) {
+    return "compact";
+  }
+  return "expanded";
+}
 
 const IDEAL_SIZE = { width: { ideal: 2560 }, height: { ideal: 1920 } } as const;
 const IDEAL_PORTRAIT_SIZE = {
@@ -501,6 +607,8 @@ export interface PhotoCameraViewProps {
   onPhotosChange?(next: CapturedSessionPhoto[]): void;
   onScreenModeChange?(screen: "camera" | "viewer"): void;
   onMobileModeChange?(isMobile: boolean): void;
+  onSheetModeChange?(mode: CameraSheetMode): void;
+  onStreamDimsChange?(dims: { width: number; height: number }): void;
   onErrorStateChange?(hasError: boolean): void;
 }
 
@@ -513,11 +621,14 @@ export function PhotoCameraView({
   onCapture,
   onCaptureBatch,
   onPickFile,
+  onNativeCamera,
   onRequestClose,
   photos: controlledPhotos,
   onPhotosChange,
   onScreenModeChange,
   onMobileModeChange,
+  onSheetModeChange,
+  onStreamDimsChange,
   onErrorStateChange,
 }: PhotoCameraViewProps) {
   const [mobile, setMobile] = useState(detectMobileCameraPreferred);
@@ -572,6 +683,26 @@ export function PhotoCameraView({
   const [isDraggingPan, setIsDraggingPan] = useState(false);
   const dragStartRef = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(null);
 
+  // Mobile/iPad Adaptive Bottom-Sheet & Lifecycle state
+  const [sheetMode, setSheetMode] = useState<CameraSheetMode>("compact");
+  const sheetModeRef = useRef<CameraSheetMode>("compact");
+  sheetModeRef.current = sheetMode;
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const [capturing, setCapturing] = useState(false);
+  const [nativePickerActive, setNativePickerActive] = useState(false);
+  const nativePickerActiveRef = useRef(false);
+  const [torchSupported, setTorchSupported] = useState(false);
+  const [torchOn, setTorchOn] = useState(false);
+  const [dragOffsetY, setDragOffsetY] = useState(0);
+  const [isDraggingSheet, setIsDraggingSheet] = useState(false);
+  const switchingRef = useRef(false);
+  const unmountedRef = useRef(false);
+  const pausedByVisibilityRef = useRef(false);
+  const suppressHandleClickRef = useRef(false);
+  const suppressHandleClickTimerRef = useRef<number | null>(null);
+  const trackEndedCleanupRef = useRef<(() => void) | null>(null);
+  const dragCleanupRef = useRef<(() => void) | null>(null);
+
   // Undo delete state (5s)
   const [undoState, setUndoState] = useState<DeletedPhotoUndoState | null>(null);
   const undoTimerRef = useRef<number | null>(null);
@@ -613,9 +744,13 @@ export function PhotoCameraView({
   }, []);
 
   function releaseCurrentStream() {
+    trackEndedCleanupRef.current?.();
+    trackEndedCleanupRef.current = null;
     stopStream(streamRef.current);
     streamRef.current = null;
     if (videoRef.current) videoRef.current.srcObject = null;
+    setTorchSupported(false);
+    setTorchOn(false);
   }
 
   useEffect(() => {
@@ -623,8 +758,31 @@ export function PhotoCameraView({
   }, [mobile, onMobileModeChange]);
 
   useEffect(() => {
+    onSheetModeChange?.(sheetMode);
+  }, [sheetMode, onSheetModeChange]);
+
+  useEffect(() => {
+    if (videoDims.width > 0 && videoDims.height > 0) {
+      onStreamDimsChange?.(videoDims);
+    }
+  }, [videoDims, onStreamDimsChange]);
+
+  useEffect(() => {
     onErrorStateChange?.(Boolean(errorInfo));
   }, [errorInfo, onErrorStateChange]);
+
+  useEffect(() => {
+    unmountedRef.current = false;
+    return () => {
+      unmountedRef.current = true;
+      dragCleanupRef.current?.();
+      dragCleanupRef.current = null;
+      if (suppressHandleClickTimerRef.current !== null) {
+        window.clearTimeout(suppressHandleClickTimerRef.current);
+        suppressHandleClickTimerRef.current = null;
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -685,6 +843,7 @@ export function PhotoCameraView({
         const fb = fallbackCameraConstraints(firstErr, target);
         if (!fb || cancelled) {
           if (!cancelled) {
+            switchingRef.current = false;
             setErrorInfo(classifyCameraError(firstErr));
             setSwitching(false);
           }
@@ -694,6 +853,7 @@ export function PhotoCameraView({
           stream = await navigator.mediaDevices.getUserMedia(fb);
         } catch (secondErr) {
           if (!cancelled) {
+            switchingRef.current = false;
             setErrorInfo(classifyCameraError(secondErr));
             setSwitching(false);
           }
@@ -708,6 +868,33 @@ export function PhotoCameraView({
 
       streamRef.current = stream;
       const track = stream.getVideoTracks()[0];
+      if (track && typeof track.addEventListener === "function") {
+        const onTrackEnded = () => {
+          if (
+            unmountedRef.current ||
+            cancelled ||
+            switchingRef.current ||
+            nativePickerActiveRef.current ||
+            pausedByVisibilityRef.current
+          ) {
+            return;
+          }
+          setReady(false);
+          setTorchSupported(false);
+          setTorchOn(false);
+          setErrorInfo({
+            code: "unavailable",
+            title: "Kết nối máy ảnh bị gián đoạn",
+            description:
+              "Luồng máy ảnh đã tạm dừng. Em hãy thử mở lại máy ảnh hoặc chọn ảnh có sẵn từ thiết bị.",
+            canRetry: true,
+          });
+        };
+        track.addEventListener("ended", onTrackEnded);
+        trackEndedCleanupRef.current = () => track.removeEventListener("ended", onTrackEnded);
+      }
+      setTorchSupported(detectTrackTorchSupport(track));
+      setTorchOn(false);
       const settings = track?.getSettings?.();
       const settingsId = settings?.deviceId ?? "";
       setActiveDeviceId(settingsId);
@@ -742,6 +929,7 @@ export function PhotoCameraView({
           })
           .catch(() => undefined);
       }
+      switchingRef.current = false;
       setSwitching(false);
     }
 
@@ -753,6 +941,26 @@ export function PhotoCameraView({
       clearUndoTimer();
     };
   }, [target, attempt, clearUndoTimer]);
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "hidden") {
+        if (streamRef.current && !nativePickerActiveRef.current) {
+          pausedByVisibilityRef.current = true;
+          releaseCurrentStream();
+          setReady(false);
+        }
+      } else if (document.visibilityState === "visible" && pausedByVisibilityRef.current) {
+        pausedByVisibilityRef.current = false;
+        if (!nativePickerActiveRef.current && !errorInfo) {
+          setAttempt((n) => n + 1);
+        }
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => document.removeEventListener("visibilitychange", onVisibilityChange);
+  }, [errorInfo]);
 
   // Khi quay về từ Viewer, đổi giữa mobile/desktop, hoặc hồi phục sau trạng thái lỗi (errorInfo -> null), gắn lại stream vào thẻ <video>
   useEffect(() => {
@@ -776,12 +984,16 @@ export function PhotoCameraView({
 
   function switchCamera() {
     if (switching) return;
+    switchingRef.current = true;
     releaseCurrentStream();
     setSwitching(true);
     setTarget((cur) => nextCameraTarget(cur, activeDeviceId, videoIds, mobile));
   }
 
   function retryCamera() {
+    switchingRef.current = false;
+    nativePickerActiveRef.current = false;
+    setNativePickerActive(false);
     releaseCurrentStream();
     setErrorInfo(null);
     setReady(false);
@@ -790,8 +1002,96 @@ export function PhotoCameraView({
   }
 
   function handlePickFile() {
+    nativePickerActiveRef.current = true;
+    setNativePickerActive(true);
+    setToolsOpen(false);
     releaseCurrentStream();
     onPickFile();
+  }
+
+  function handleNativeCamera() {
+    nativePickerActiveRef.current = true;
+    setNativePickerActive(true);
+    setToolsOpen(false);
+    releaseCurrentStream();
+    onNativeCamera();
+  }
+
+  async function toggleTorch() {
+    const track = streamRef.current?.getVideoTracks?.()[0];
+    if (!track || !detectTrackTorchSupport(track) || typeof track.applyConstraints !== "function") {
+      return;
+    }
+    const nextTorch = !torchOn;
+    try {
+      await track.applyConstraints({
+        advanced: [{ torch: nextTorch }],
+      } as unknown as MediaTrackConstraints);
+      setTorchOn(nextTorch);
+    } catch {
+      /* Ignore if device refuses torch constraint */
+    }
+  }
+
+  function onHandlePointerDown(e: React.PointerEvent) {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    dragCleanupRef.current?.();
+    const startY = e.clientY;
+    let lastY = startY;
+    let lastTs = performance.now();
+    let moved = false;
+
+    setIsDraggingSheet(true);
+
+    const finishDrag = (cancelled: boolean, clientY?: number) => {
+      dragCleanupRef.current?.();
+      dragCleanupRef.current = null;
+      setIsDraggingSheet(false);
+      setDragOffsetY(0);
+
+      if (cancelled) return;
+      const endY = clientY ?? lastY;
+      const totalDeltaY = endY - startY;
+      const dt = Math.max(16, performance.now() - lastTs);
+      const velocityY = (endY - lastY) / dt;
+
+      if (moved && Math.abs(totalDeltaY) >= 8) {
+        suppressHandleClickRef.current = true;
+        if (suppressHandleClickTimerRef.current !== null) {
+          window.clearTimeout(suppressHandleClickTimerRef.current);
+        }
+        suppressHandleClickTimerRef.current = window.setTimeout(() => {
+          suppressHandleClickRef.current = false;
+          suppressHandleClickTimerRef.current = null;
+        }, 240);
+        setSheetMode((cur) => resolveCameraSheetSnap(cur, totalDeltaY, velocityY));
+      }
+    };
+
+    const onMove = (ev: PointerEvent) => {
+      const deltaY = ev.clientY - startY;
+      if (Math.abs(deltaY) >= 6) moved = true;
+      lastY = ev.clientY;
+      lastTs = performance.now();
+      const clamped =
+        sheetModeRef.current === "compact"
+          ? Math.max(-280, Math.min(28, deltaY))
+          : Math.max(-28, Math.min(280, deltaY));
+      setDragOffsetY(clamped);
+    };
+
+    const onUp = (ev: PointerEvent) => finishDrag(false, ev.clientY);
+    const onCancel = () => finishDrag(true);
+
+    window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("pointerup", onUp, { passive: true });
+    window.addEventListener("pointercancel", onCancel, { passive: true });
+
+    dragCleanupRef.current = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onCancel);
+    };
   }
 
   function toggleFitMode() {
@@ -808,6 +1108,7 @@ export function PhotoCameraView({
     canvas.height = height;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
+    setCapturing(true);
     // Luôn chụp toàn bộ khung cảm biến gốc (`videoWidth × videoHeight`), không cắt theo chế độ hiển thị preview.
     ctx.drawImage(v, 0, 0, width, height);
 
@@ -818,6 +1119,7 @@ export function PhotoCameraView({
 
     canvas.toBlob(
       async (blob) => {
+        setCapturing(false);
         if (!blob) {
           canvas.width = 0;
           canvas.height = 0;
@@ -1199,13 +1501,33 @@ export function PhotoCameraView({
   const safeTrayIdx = Math.max(0, Math.min(traySelectedIndex, Math.max(0, photos.length - 1)));
   const selectedTrayPhoto = photos[safeTrayIdx] ?? photos[photos.length - 1] ?? null;
 
-  /* ── 2. MOBILE & TABLET FULLSCREEN DARK CAMERA (§5, §6, §7, §8) ─────────── */
+  const lifecycleState: CameraLifecycleState = errorInfo
+    ? "error"
+    : nativePickerActive
+      ? "native_picker_active"
+      : capturing
+        ? "capturing"
+        : !ready
+          ? streamRef.current
+            ? "opening"
+            : "permission_pending"
+          : sheetMode === "expanded"
+            ? toolsOpen
+              ? "expanded_tools"
+              : "expanded"
+            : toolsOpen
+              ? "compact_tools"
+              : "compact";
+
+  /* ── 2. MOBILE & TABLET ADAPTIVE BOTTOM-SHEET CAMERA ────────────────────── */
   if (mobile) {
     if (errorInfo) {
       return (
         <div
-          className="photo-camera photo-error mobile-error-screen"
+          className="photo-camera photo-error mobile-error-screen cam-sheet-error"
           data-error-code={errorInfo.code}
+          data-camera-state="error"
+          data-sheet-mode={sheetMode}
         >
           <div className="cam-fs-top">
             <button
@@ -1215,7 +1537,7 @@ export function PhotoCameraView({
               onClick={onRequestClose}
               aria-label="Đóng máy ảnh"
             >
-              <IconClose size={18} />
+              <IconBack size={18} />
             </button>
             <span className="cam-top-spacer" />
           </div>
@@ -1235,6 +1557,15 @@ export function PhotoCameraView({
               >
                 <IconImage size={16} />
                 <span>Chọn ảnh</span>
+              </button>
+              <button
+                type="button"
+                id="btn-photo-native-camera"
+                className="mobile-error-secondary"
+                onClick={handleNativeCamera}
+              >
+                <IconCamera size={16} />
+                <span>Mở máy ảnh thiết bị</span>
               </button>
               {errorInfo.canRetry && (
                 <button
@@ -1265,125 +1596,33 @@ export function PhotoCameraView({
 
     return (
       <div
-        className="photo-camera cam-fs-root"
+        className="photo-camera cam-fs-root cam-sheet-root"
         data-viewport-orientation={viewportOrientation}
         data-stream-aspect={streamAspect}
         data-video-width={videoDims.width || undefined}
         data-video-height={videoDims.height || undefined}
-        style={{ "--stream-aspect": streamAspect } as React.CSSProperties}
+        data-sheet-mode={sheetMode}
+        data-tools-open={toolsOpen ? "true" : "false"}
+        data-camera-state={lifecycleState}
+        data-dragging={isDraggingSheet ? "true" : "false"}
+        style={
+          {
+            "--stream-aspect": streamAspect,
+            "--cam-drag-y": `${dragOffsetY}px`,
+          } as React.CSSProperties
+        }
       >
-        <div className="cam-fs-top">
-          <button
-            type="button"
-            id="btn-photo-dialog-close"
-            className="cam-glass-btn icon-only"
-            onClick={onRequestClose}
-            aria-label="Đóng máy ảnh"
-          >
-            <IconClose size={18} />
-          </button>
-
-          {retakeSlotNumber > 0 ? (
-            <div id="photo-retake-banner" className="cam-status-pill" role="status">
-              <span>Chụp lại ảnh {retakeSlotNumber}</span>
-              <button
-                type="button"
-                id="btn-cancel-retake"
-                className="photo-retake-cancel"
-                onClick={() => setRetakeTargetId(null)}
-                aria-label="Hủy chụp lại"
-              >
-                <IconClose size={12} />
-              </button>
-            </div>
-          ) : undoState && !mobileTrayOpen ? (
-            <div id="photo-undo-bar" className="cam-status-pill" role="status" aria-live="polite">
-              <span>Đã xóa ảnh</span>
-              <button
-                type="button"
-                id="btn-photo-undo-delete"
-                className="photo-undo-btn"
-                onClick={handleUndoDelete}
-              >
-                Hoàn tác
-              </button>
-            </div>
-          ) : null}
-
-          {photos.length > 0 ? (
-            <div className="cam-top-right-tools">
-              <button
-                type="button"
-                id="btn-photo-library"
-                className="cam-glass-btn icon-only"
-                onClick={handlePickFile}
-                aria-label="Chọn ảnh có sẵn từ thiết bị"
-                title="Chọn ảnh từ thiết bị"
-              >
-                <IconImage size={18} />
-              </button>
-              <button
-                type="button"
-                id="btn-photo-fit-mode"
-                className="cam-glass-btn icon-only"
-                data-fit-mode={fitMode}
-                onClick={toggleFitMode}
-                aria-label={
-                  fitMode === "contain"
-                    ? "Khung ngắm: Toàn khung. Chạm để đổi sang Tràn màn"
-                    : "Khung ngắm: Tràn màn. Chạm để đổi sang Toàn khung"
-                }
-                title={
-                  fitMode === "contain"
-                    ? "Đang Toàn khung (không cắt chữ sát mép)"
-                    : "Đang Tràn màn"
-                }
-              >
-                {fitMode === "contain" ? <IconFitContain size={16} /> : <IconFitCover size={16} />}
-              </button>
-              {showSwitch && (
-                <button
-                  type="button"
-                  id="btn-photo-switch-camera"
-                  className="cam-glass-btn icon-only"
-                  onClick={switchCamera}
-                  disabled={switching}
-                  aria-label="Đổi máy ảnh trước hoặc sau"
-                  title="Đổi máy ảnh"
-                >
-                  <IconSwitchCamera size={18} />
-                </button>
-              )}
-            </div>
-          ) : (
-            <button
-              type="button"
-              id="btn-photo-fit-mode"
-              className="cam-glass-btn pill"
-              data-fit-mode={fitMode}
-              onClick={toggleFitMode}
-              aria-label={
-                fitMode === "contain"
-                  ? "Khung ngắm: Toàn khung. Chạm để đổi sang Tràn màn"
-                  : "Khung ngắm: Tràn màn. Chạm để đổi sang Toàn khung"
-              }
-            >
-              {fitMode === "contain" ? <IconFitContain size={16} /> : <IconFitCover size={16} />}
-              <span>{fitMode === "contain" ? "Toàn khung" : "Tràn màn"}</span>
-            </button>
-          )}
-        </div>
-
-        <div className="cam-fs-stage photo-camera-stage">
+        <div
+          className="cam-fs-stage cam-sheet-stage photo-camera-stage"
+          onClick={() => {
+            if (toolsOpen) setToolsOpen(false);
+          }}
+        >
           <div className="camera-sensor-box">
             <video
               ref={videoRef}
-              className={
-                fitMode === "cover"
-                  ? "photo-camera-video is-cover"
-                  : "photo-camera-video is-contain"
-              }
-              data-fit-mode={fitMode}
+              className="photo-camera-video is-cover"
+              data-fit-mode="cover"
               playsInline
               muted
               autoPlay
@@ -1408,32 +1647,108 @@ export function PhotoCameraView({
           )}
         </div>
 
-        <div className="cam-fs-bottom-wrap">
+        <div className="cam-sheet-top-overlay">
+          <div
+            id="cam-sheet-handle-bar"
+            className="cam-sheet-handle-bar"
+            onPointerDown={onHandlePointerDown}
+          >
+            <button
+              type="button"
+              id="btn-cam-sheet-handle"
+              className="cam-sheet-handle-btn"
+              aria-expanded={sheetMode === "expanded"}
+              aria-label={
+                sheetMode === "compact"
+                  ? "Mở rộng khung máy ảnh toàn màn hình"
+                  : "Thu gọn khung máy ảnh"
+              }
+              onClick={() => {
+                if (suppressHandleClickRef.current) return;
+                setSheetMode((cur) => (cur === "compact" ? "expanded" : "compact"));
+              }}
+            >
+              <span className="cam-sheet-handle-pill" aria-hidden="true" />
+            </button>
+          </div>
+
+          {(photos.length > 0 || retakeSlotNumber > 0 || (undoState && !mobileTrayOpen)) && (
+            <div className="cam-sheet-status-row">
+              <div className="cam-sheet-status-left">
+                {photos.length > 0 ? (
+                  <PhotoFanStack
+                    photos={photos}
+                    isMobile={true}
+                    justShotPulse={justShotPulse}
+                    onOpenPhoto={openViewerAt}
+                    onOpenMobileTray={() => {
+                      setTraySelectedIndex(photos.length - 1);
+                      setMobileTrayOpen((v) => !v);
+                    }}
+                  />
+                ) : null}
+              </div>
+
+              <div className="cam-sheet-status-center">
+                {retakeSlotNumber > 0 ? (
+                  <div id="photo-retake-banner" className="cam-status-pill" role="status">
+                    <span>Chụp lại ảnh {retakeSlotNumber}</span>
+                    <button
+                      type="button"
+                      id="btn-cancel-retake"
+                      className="photo-retake-cancel"
+                      onClick={() => setRetakeTargetId(null)}
+                      aria-label="Hủy chụp lại"
+                    >
+                      <IconClose size={12} />
+                    </button>
+                  </div>
+                ) : undoState && !mobileTrayOpen ? (
+                  <div id="photo-undo-bar" className="cam-status-pill" role="status" aria-live="polite">
+                    <span>Đã xóa ảnh</span>
+                    <button
+                      type="button"
+                      id="btn-photo-undo-delete"
+                      className="photo-undo-btn"
+                      onClick={handleUndoDelete}
+                    >
+                      Hoàn tác
+                    </button>
+                  </div>
+                ) : null}
+              </div>
+
+              <div className="cam-sheet-status-right">
+                {photos.length > 0 ? (
+                  <button
+                    type="button"
+                    id="btn-photo-done"
+                    className="cam-done-btn"
+                    onClick={handleCommitSession}
+                    aria-label="Xong, đính kèm ảnh vào ô nhập đề bài"
+                  >
+                    <span>Xong</span>
+                    <IconCheck size={15} />
+                  </button>
+                ) : null}
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className="cam-fs-bottom-wrap cam-sheet-controls-overlay">
           <div className="cam-fs-bottom photo-camera-bar">
             <div className="cam-slot-left photo-camera-slot-side">
-              {photos.length > 0 ? (
-                <PhotoFanStack
-                  photos={photos}
-                  isMobile={true}
-                  justShotPulse={justShotPulse}
-                  onOpenPhoto={openViewerAt}
-                  onOpenMobileTray={() => {
-                    setTraySelectedIndex(photos.length - 1);
-                    setMobileTrayOpen((v) => !v);
-                  }}
-                />
-              ) : (
-                <button
-                  type="button"
-                  id="btn-photo-library"
-                  className="cam-round-control"
-                  onClick={handlePickFile}
-                  aria-label="Chọn ảnh có sẵn từ thiết bị"
-                  title="Chọn ảnh từ thiết bị"
-                >
-                  <IconImage size={18} />
-                </button>
-              )}
+              <button
+                type="button"
+                id="btn-photo-dialog-close"
+                className="cam-round-control cam-overlay-btn"
+                onClick={onRequestClose}
+                aria-label="Đóng máy ảnh"
+                title="Đóng máy ảnh"
+              >
+                <IconBack size={19} />
+              </button>
             </div>
 
             <div className="photo-camera-slot-center">
@@ -1454,32 +1769,68 @@ export function PhotoCameraView({
             </div>
 
             <div className="cam-slot-right photo-camera-slot-side is-end">
-              {photos.length > 0 ? (
-                <button
-                  type="button"
-                  id="btn-photo-done"
-                  className="cam-done-btn"
-                  onClick={handleCommitSession}
-                  aria-label="Xong, đính kèm ảnh vào ô nhập đề bài"
+              {toolsOpen && (
+                <div
+                  id="cam-tools-stack"
+                  className="cam-tools-stack"
+                  role="menu"
+                  aria-label="Công cụ máy ảnh"
                 >
-                  <span>Xong</span>
-                  <IconCheck size={15} />
-                </button>
-              ) : showSwitch ? (
-                <button
-                  type="button"
-                  id="btn-photo-switch-camera"
-                  className="cam-round-control"
-                  onClick={switchCamera}
-                  disabled={switching}
-                  aria-label="Đổi máy ảnh trước hoặc sau"
-                  title="Đổi máy ảnh"
-                >
-                  <IconSwitchCamera size={18} />
-                </button>
-              ) : (
-                <span className="cam-round-spacer" aria-hidden="true" />
+                  {torchSupported && (
+                    <button
+                      type="button"
+                      id="btn-photo-torch"
+                      className={`cam-tool-circle${torchOn ? " is-active" : ""}`}
+                      role="menuitemcheckbox"
+                      aria-checked={torchOn}
+                      aria-label={torchOn ? "Tắt đèn flash" : "Bật đèn flash"}
+                      title={torchOn ? "Tắt đèn flash" : "Bật đèn flash"}
+                      onClick={() => {
+                        void toggleTorch();
+                      }}
+                    >
+                      {torchOn ? <IconFlashOff size={19} /> : <IconFlash size={19} />}
+                    </button>
+                  )}
+                  {showSwitch && (
+                    <button
+                      type="button"
+                      id="btn-photo-switch-camera"
+                      className="cam-tool-circle"
+                      role="menuitem"
+                      onClick={switchCamera}
+                      disabled={switching}
+                      aria-label="Đổi máy ảnh trước hoặc sau"
+                      title="Đổi camera"
+                    >
+                      <IconSwitchCamera size={19} />
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    id="btn-photo-library"
+                    className="cam-tool-circle"
+                    role="menuitem"
+                    onClick={handlePickFile}
+                    aria-label="Chọn ảnh có sẵn từ thiết bị"
+                    title="Chọn ảnh"
+                  >
+                    <IconImage size={19} />
+                  </button>
+                </div>
               )}
+              <button
+                type="button"
+                id="btn-cam-tools-toggle"
+                className={`cam-round-control cam-overlay-btn${toolsOpen ? " is-open" : ""}`}
+                aria-expanded={toolsOpen}
+                aria-controls="cam-tools-stack"
+                aria-label={toolsOpen ? "Đóng công cụ máy ảnh" : "Mở thêm công cụ máy ảnh"}
+                title={toolsOpen ? "Đóng công cụ" : "Thêm công cụ"}
+                onClick={() => setToolsOpen((v) => !v)}
+              >
+                {toolsOpen ? <IconClose size={18} /> : <IconMoreHorizontal size={20} />}
+              </button>
             </div>
           </div>
         </div>

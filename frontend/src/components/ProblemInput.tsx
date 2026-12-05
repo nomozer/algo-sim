@@ -3,7 +3,10 @@ import { useAppStore } from "../state/store";
 import { displayBrand } from "../branding";
 import { prefetchSimulationWorkspaceChunks } from "../utils/simulation-prefetch";
 import { useAuthStore } from "../state/auth";
-import { triggerAuthRouteRedirect } from "../state/auth-navigation-context";
+import {
+  registerDraftAttachmentsClearHandler,
+  triggerAuthRouteRedirect,
+} from "../state/auth-navigation-context";
 import { historyStore, newAttemptId } from "../state/history";
 import { useToastStore } from "./TopNav";
 import {
@@ -253,8 +256,13 @@ export function describeComposerError(
             description: normalizeDisplayBrand(clientFailure.learnerDetail),
           };
         }
-        // Local-only server: its 503 message is already learner Vietnamese (model missing / busy), not a cloud-key issue.
-        if (health !== null && health !== "loading" && health.localOnlyMode) {
+        // Local-only server: its 503 message is already learner Vietnamese (model missing / busy / vision off), not a cloud-key issue.
+        const isLocalOnlyReason = Boolean(
+          clientFailure.reasonCode &&
+            (clientFailure.reasonCode === "LOCAL_ONLY_CLOUD_VISION_DISABLED" ||
+              clientFailure.reasonCode.startsWith("LOCAL_")),
+        );
+        if ((health !== null && health !== "loading" && health.localOnlyMode) || isLocalOnlyReason) {
           return {
             tone: "info",
             title: "Bộ đọc đề trên máy chưa sẵn sàng",
@@ -379,6 +387,7 @@ export interface RunComposerSubmitOptions {
   prepareFn?: typeof prepareUnifiedInputViaServer;
   selectedCandidateId?: string;
   overridePreparedText?: string;
+  overrideProvenance?: InputPayload["source_provenance"];
   onAssistRequired?: (response: UnifiedInputPrepareResponse) => void;
 }
 
@@ -564,6 +573,7 @@ export async function runComposerSubmit({
   prepareFn = prepareUnifiedInputViaServer,
   selectedCandidateId,
   overridePreparedText,
+  overrideProvenance,
   onAssistRequired,
 }: RunComposerSubmitOptions): Promise<void> {
   if (!canSubmit || lockRef.current) return;
@@ -635,6 +645,9 @@ export async function runComposerSubmit({
       finalProblemText = overridePreparedText.trim();
       if (finalProblemText) {
         store.setProblemText(finalProblemText);
+      }
+      if (overrideProvenance) {
+        inputProvenance = overrideProvenance;
       }
       if (extractedBatchRef && batchSig) {
         extractedBatchRef.current = batchSig;
@@ -847,6 +860,8 @@ export function clearSavedDraftAttachments() {
   }
 }
 
+registerDraftAttachmentsClearHandler(clearSavedDraftAttachments);
+
 export interface ExecuteScreenCaptureFlowParams {
   busyRef: { current: boolean };
   onCaptured: (file: File) => void;
@@ -931,6 +946,7 @@ export interface ProblemInputProps {
   initialAssistState?: UnifiedAssistState;
   deviceSignals?: CameraDeviceSignals;
   capabilitySignals?: Omit<UploadMenuCapabilitySignals, "deviceSignals">;
+  dockMode?: "bottom" | "center";
 }
 
 export function ProblemInput({
@@ -940,14 +956,27 @@ export function ProblemInput({
   initialAssistState = initialUnifiedAssistState,
   deviceSignals,
   capabilitySignals,
+  dockMode = "center",
 }: ProblemInputProps = {}) {
   const hasExplicitInitialAttachments = initialAttachments !== undefined;
+  const browserViewportWidth =
+    typeof window !== "undefined" && !deviceSignals ? window.innerWidth : undefined;
+  const browserPrimaryCoarse =
+    typeof window !== "undefined" &&
+    !deviceSignals &&
+    typeof window.matchMedia === "function"
+      ? window.matchMedia("(pointer: coarse) and (hover: none)").matches
+      : undefined;
   const menuCaps = resolveUploadMenuCapabilities({
     deviceSignals,
+    viewportWidth: browserViewportWidth,
+    primaryCoarsePointer: browserPrimaryCoarse,
     ...capabilitySignals,
   });
   const showScreenCaptureEntry = menuCaps.showScreenCapture;
   const showCameraEntry = menuCaps.showCamera;
+  const showPhotoPickerEntry = menuCaps.showPhotoPicker;
+  const separatePhotoAndFile = menuCaps.separatePhotoAndFile;
   const visibleMenuCount = menuCaps.visibleActionCount;
   const problemText = useAppStore((s) => s.problemText);
   const setProblemText = useAppStore((s) => s.setProblemText);
@@ -1242,7 +1271,17 @@ export function ProblemInput({
       plusPopoverSizeRef.current?.width ?? 224;
     const baseH =
       plusPopoverSizeRef.current?.height ??
-      (visibleMenuCount >= 3 ? 124 : visibleMenuCount === 2 ? 86 : 48);
+      (separatePhotoAndFile
+        ? visibleMenuCount >= 4
+          ? 192
+          : visibleMenuCount === 3
+            ? 148
+            : 100
+        : visibleMenuCount >= 3
+          ? 124
+          : visibleMenuCount === 2
+            ? 86
+            : 48);
 
     const avoidRects: CollisionRect[] = [];
     const heroTitleEl = document.querySelector(".home-hero-title");
@@ -1301,10 +1340,11 @@ export function ProblemInput({
       }
     }
 
+    const menuHZoom = baseH * cssZoom;
     const pos = computePlusPopoverPosition({
       triggerRect,
       menuWidth: baseW * cssZoom,
-      menuHeight: baseH * cssZoom,
+      menuHeight: menuHZoom,
       viewportWidth,
       viewportHeight,
       cssZoom,
@@ -1336,7 +1376,7 @@ export function ProblemInput({
     if (measured && !measured.outOfView) {
       applyPlusPopoverPosIfChanged(measured.pos);
     }
-  }, [visibleMenuCount, isMultiline, isExpanded, problemText, attachments.length]);
+  }, [visibleMenuCount, dockMode, isMultiline, isExpanded, problemText, attachments.length]);
 
   // Định vị menu `+` dựa trên không gian thực tế của viewport và chống va chạm nội dung (ưu tiên mở lên trên khi vùng dưới trống ở chế độ Expand, tự động lật xuống dưới nút `+` khi chạm tiêu đề hoặc chữ trong vùng nhập).
   useIsomorphicLayoutEffect(() => {
@@ -1373,7 +1413,7 @@ export function ProblemInput({
       vv?.removeEventListener("resize", syncPopoverPosition);
       vv?.removeEventListener("scroll", syncPopoverPosition);
     };
-  }, [plusMenuOpen, visibleMenuCount, isMultiline, isExpanded, problemText, attachments.length]);
+  }, [plusMenuOpen, visibleMenuCount, dockMode, isMultiline, isExpanded, problemText, attachments.length]);
 
   // Đóng menu `+`, modal Tất cả tệp hoặc modal xem trước tệp khi bấm ra ngoài hoặc nhấn Escape.
   useEffect(() => {
@@ -1494,6 +1534,7 @@ export function ProblemInput({
         void el.offsetHeight;
         el.style.transition = prevTransition;
       }
+      if (measured <= 192) el.scrollTop = 0;
       return;
     }
 
@@ -1509,6 +1550,7 @@ export function ProblemInput({
       void el.offsetHeight;
       el.style.transition = prevTransition;
     }
+    if (measured <= 312) el.scrollTop = 0;
   }
 
   useIsomorphicLayoutEffect(() => {
@@ -1747,6 +1789,12 @@ export function ProblemInput({
     setPhotoDialogOpen(false);
   }
 
+  useEffect(() => {
+    if (photoDialogOpen && !showCameraEntry) {
+      setPhotoDialogOpen(false);
+    }
+  }, [photoDialogOpen, showCameraEntry]);
+
   async function startScreenCapture() {
     await executeScreenCaptureFlow({
       busyRef: screenCaptureBusyRef,
@@ -1757,6 +1805,7 @@ export function ProblemInput({
   async function onAnalyze(opts?: {
     selectedCandidateId?: string;
     overridePreparedText?: string;
+    overrideProvenance?: InputPayload["source_provenance"];
   }) {
     if (cancellingRef.current) return;
     dispatchAssist({ type: "reset" });
@@ -1772,6 +1821,7 @@ export function ProblemInput({
       health,
       selectedCandidateId: opts?.selectedCandidateId,
       overridePreparedText: opts?.overridePreparedText,
+      overrideProvenance: opts?.overrideProvenance,
       onAssistRequired: (response) => {
         dispatchAssist({ type: "from-prepare", response });
       },
@@ -1813,7 +1863,25 @@ export function ProblemInput({
 
   function onSubmitConfirmedAssist() {
     if (!canConfirmAssistText(assist)) return;
-    void onAnalyze({ overridePreparedText: assist.draftText });
+    const prov = assist.provenance ?? {};
+    const rawOcrSha = typeof prov.raw_ocr_text_sha256 === "string" ? prov.raw_ocr_text_sha256 : undefined;
+    const prepRegionSha = typeof prov.prepared_region_sha256 === "string" ? prov.prepared_region_sha256 : undefined;
+    const candId = typeof prov.selected_candidate_id === "string" ? prov.selected_candidate_id : undefined;
+    const spanCount = Object.values(assist.spanReviewed).filter(Boolean).length;
+    const overrideProvenance: InputPayload["source_provenance"] | undefined =
+      assist.sourceKind === "image"
+        ? {
+            origin: "local_ocr_student_confirmed",
+            ...(rawOcrSha ? { raw_ocr_text_sha256: rawOcrSha } : {}),
+            ...(prepRegionSha ? { prepared_region_sha256: prepRegionSha } : {}),
+            student_edited: assist.draftText.trim() !== assist.baseText.trim() || assist.freeEdit,
+            confirmed_span_count: spanCount,
+            ...(candId ? { selected_candidate_id: candId } : {}),
+          }
+        : candId
+          ? { origin: "document_extracted", selected_candidate_id: candId }
+          : undefined;
+    void onAnalyze({ overridePreparedText: assist.draftText, overrideProvenance });
   }
 
   const serverStatus =
@@ -1844,6 +1912,7 @@ export function ProblemInput({
         }`}
         id="home-composer-box"
         data-composer-layout={composerLineMode}
+        data-composer-dock={dockMode}
         data-composer-multiline={isMultiline ? "true" : "false"}
         data-composer-expanded={composerExpanded ? "true" : "false"}
       >
@@ -1949,6 +2018,7 @@ export function ProblemInput({
         />
         <input
           ref={cameraImageRef}
+          id="home-camera-input"
           type="file"
           accept={IMAGE_ACCEPT}
           capture="environment"
@@ -1957,6 +2027,7 @@ export function ProblemInput({
         />
         <input
           ref={uploadImageRef}
+          id="home-photo-input"
           type="file"
           accept={IMAGE_ACCEPT}
           multiple
@@ -2312,7 +2383,9 @@ export function ProblemInput({
                   id="plus-popover-menu"
                   className={`plus-popover-menu${
                     showCameraEntry ? " has-camera-item" : ""
-                  }${showScreenCaptureEntry ? " has-screen-capture-item" : ""}${
+                  }${showPhotoPickerEntry ? " has-photo-picker-item" : ""}${
+                    showScreenCaptureEntry ? " has-screen-capture-item" : ""
+                  }${
                     plusMenuOpen ? " open" : ""
                   }`}
                   data-placement={plusPopoverPos?.placement ?? "top"}
@@ -2367,104 +2440,154 @@ export function ProblemInput({
                     items[next].focus();
                   }}
                 >
-                  <button
-                    type="button"
-                    id="menu-item-upload-file"
-                    data-testid="btn-plus-upload-file"
-                    className="plus-menu-item"
-                    role="menuitem"
-                    onClick={() => {
-                      setPlusMenuOpen(false);
-                      fileInputRef.current?.click();
-                    }}
-                  >
-                    <span className="plus-menu-item-icon" aria-hidden="true">
-                      <svg
-                        width="18"
-                        height="18"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.75"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        data-icon="paperclip"
-                        aria-hidden="true"
-                      >
-                        <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
-                      </svg>
-                    </span>
-                    <span id="btn-plus-upload-file">Tải tệp từ thiết bị</span>
-                  </button>
-                  {showCameraEntry && (
-                    <button
-                      type="button"
-                      id="menu-item-camera"
-                      data-testid="btn-plus-camera"
-                      className="plus-menu-item"
-                      role="menuitem"
-                      aria-haspopup="dialog"
-                      onClick={() => {
-                        setPlusMenuOpen(false);
-                        setPhotoDialogOpen(true);
-                      }}
-                    >
-                      <span className="plus-menu-item-icon" aria-hidden="true">
-                        <svg
-                          width="18"
-                          height="18"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.75"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          data-icon="camera"
-                          aria-hidden="true"
+                  {(() => {
+                    const menuNodes: Record<"camera" | "photo" | "file" | "screen", JSX.Element | null> = {
+                      camera: showCameraEntry ? (
+                        <button
+                          key="camera"
+                          type="button"
+                          id="menu-item-camera"
+                          data-testid="btn-plus-camera"
+                          className="plus-menu-item"
+                          role="menuitem"
+                          aria-haspopup="dialog"
+                          onClick={() => {
+                            if (!showCameraEntry) return;
+                            setPlusMenuOpen(false);
+                            setPhotoDialogOpen(true);
+                          }}
                         >
-                          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
-                          <circle cx="12" cy="13" r="3.75" />
-                        </svg>
-                      </span>
-                      <span>Chụp ảnh đề bài</span>
-                    </button>
-                  )}
-                  {showScreenCaptureEntry && (
-                    <button
-                      type="button"
-                      id="menu-item-screen-capture"
-                      data-testid="btn-plus-screen-capture"
-                      className="plus-menu-item"
-                      role="menuitem"
-                      aria-haspopup="dialog"
-                      onClick={() => {
-                        setPlusMenuOpen(false);
-                        void startScreenCapture();
-                      }}
-                    >
-                      <span className="plus-menu-item-icon" aria-hidden="true">
-                        <svg
-                          width="18"
-                          height="18"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.75"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          data-icon="screen-capture"
-                          aria-hidden="true"
+                          <span className="plus-menu-item-icon" aria-hidden="true">
+                            <svg
+                              width="18"
+                              height="18"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="1.75"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              data-icon="camera"
+                              aria-hidden="true"
+                            >
+                              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                              <circle cx="12" cy="13" r="3.75" />
+                            </svg>
+                          </span>
+                          <span>Chụp ảnh đề bài</span>
+                        </button>
+                      ) : null,
+                      photo: showPhotoPickerEntry ? (
+                        <button
+                          key="photo"
+                          type="button"
+                          id="menu-item-upload-photo"
+                          data-testid="btn-plus-upload-photo"
+                          className="plus-menu-item"
+                          role="menuitem"
+                          onClick={() => {
+                            setPlusMenuOpen(false);
+                            uploadImageRef.current?.click();
+                          }}
                         >
-                          <rect x="3" y="4" width="18" height="13" rx="2" />
-                          <path d="M8 21h8" />
-                          <path d="M12 17v4" />
-                          <path d="M7 8h2.5M7 8v2.5" />
-                          <path d="M17 13h-2.5M17 13v-2.5" />
-                        </svg>
-                      </span>
-                      <span>Chụp màn hình</span>
-                    </button>
-                  )}
+                          <span className="plus-menu-item-icon" aria-hidden="true">
+                            <svg
+                              width="18"
+                              height="18"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="1.75"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              data-icon="image"
+                              aria-hidden="true"
+                            >
+                              <rect x="3" y="4" width="18" height="16" rx="2.5" />
+                              <circle cx="8.5" cy="9.5" r="1.5" />
+                              <path d="M21 16l-5-5-4.5 4.5-2.5-2.5L3 18.5" />
+                            </svg>
+                          </span>
+                          <span>Chọn ảnh</span>
+                        </button>
+                      ) : null,
+                      file: (
+                        <button
+                          key="file"
+                          type="button"
+                          id="menu-item-upload-file"
+                          data-testid="btn-plus-upload-file"
+                          className="plus-menu-item"
+                          role="menuitem"
+                          onClick={() => {
+                            setPlusMenuOpen(false);
+                            fileInputRef.current?.click();
+                          }}
+                        >
+                          <span className="plus-menu-item-icon" aria-hidden="true">
+                            <svg
+                              width="18"
+                              height="18"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="1.75"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              data-icon="paperclip"
+                              aria-hidden="true"
+                            >
+                              <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+                            </svg>
+                          </span>
+                          <span id="btn-plus-upload-file">
+                            {separatePhotoAndFile ? "Chọn tệp" : "Tải tệp từ thiết bị"}
+                          </span>
+                        </button>
+                      ),
+                      screen: showScreenCaptureEntry ? (
+                        <button
+                          key="screen"
+                          type="button"
+                          id="menu-item-screen-capture"
+                          data-testid="btn-plus-screen-capture"
+                          className="plus-menu-item"
+                          role="menuitem"
+                          aria-haspopup="dialog"
+                          onClick={() => {
+                            setPlusMenuOpen(false);
+                            void startScreenCapture();
+                          }}
+                        >
+                          <span className="plus-menu-item-icon" aria-hidden="true">
+                            <svg
+                              width="18"
+                              height="18"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="1.75"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              data-icon="screen-capture"
+                              aria-hidden="true"
+                            >
+                              <rect x="3" y="4" width="18" height="13" rx="2" />
+                              <path d="M8 21h8" />
+                              <path d="M12 17v4" />
+                              <path d="M7 8h2.5M7 8v2.5" />
+                              <path d="M17 13h-2.5M17 13v-2.5" />
+                            </svg>
+                          </span>
+                          <span>Chụp màn hình</span>
+                        </button>
+                      ) : null,
+                    };
+                    const order: Array<"camera" | "photo" | "file" | "screen"> = separatePhotoAndFile
+                      ? ["camera", "photo", "file", "screen"]
+                      : ["file", "camera", "screen"];
+                    return order.map((key) => menuNodes[key]);
+                  })()}
                 </div>
               </div>
 
@@ -2809,7 +2932,7 @@ export function ProblemInput({
       )}
 
       <PhotoProblemDialog
-        open={photoDialogOpen}
+        open={photoDialogOpen && showCameraEntry}
         onClose={closePhotoDialog}
         onPickFile={() => {
           setPhotoDialogOpen(false);

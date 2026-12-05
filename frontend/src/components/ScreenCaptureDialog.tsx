@@ -10,11 +10,15 @@ export interface UploadMenuCapabilitySignals {
   isSecureContext?: boolean;
   hasDisplayMedia?: boolean;
   hasUserMedia?: boolean;
+  viewportWidth?: number;
+  primaryCoarsePointer?: boolean;
 }
 
 export interface UploadMenuCapabilities {
   deviceKind: CameraDeviceKind;
   showUploadFile: boolean;
+  showPhotoPicker: boolean;
+  separatePhotoAndFile: boolean;
   showScreenCapture: boolean;
   showCamera: boolean;
   canCaptureScreen: boolean;
@@ -24,18 +28,44 @@ export interface UploadMenuCapabilities {
 
 /**
  * Quyết định các hành động hiển thị trong Upload Menu dựa trên phân loại thiết bị
- * kết hợp kiểm tra khả năng thực tế của trình duyệt (không dựa trên CSS breakpoint):
- * - Desktop / Laptop: ưu tiên `1. Tải tệp từ thiết bị`, `2. Chụp màn hình`.
- * - Phone: ưu tiên `1. Tải tệp từ thiết bị`, `2. Chụp ảnh đề bài`.
- * - Tablet: ưu tiên `1. Tải tệp từ thiết bị`, `2. Chụp ảnh đề bài`, và giữ thêm
- *   `Chụp màn hình` khi trình duyệt thực tế có hỗ trợ `getDisplayMedia`.
+ * kết hợp kiểm tra khả năng thực tế của trình duyệt (không dựa riêng trên viewport hay User-Agent):
+ * - Desktop / Laptop: giữ nguyên `1. Tải tệp từ thiết bị` (ảnh + PDF/DOCX), `2. Chụp màn hình`.
+ * - Phone: tách riêng `1. Chụp ảnh đề bài`, `2. Chọn ảnh`, `3. Chọn tệp`.
+ * - Tablet / iPad: tách riêng `1. Chụp ảnh đề bài`, `2. Chọn ảnh`, `3. Chọn tệp`
+ *   (và giữ `Chụp màn hình` nếu trình duyệt hỗ trợ thực sự `getDisplayMedia`).
  */
 export function resolveUploadMenuCapabilities(
   input?: UploadMenuCapabilitySignals,
 ): UploadMenuCapabilities {
   const effectiveDeviceSignals =
     input?.deviceSignals ?? readBrowserCameraDeviceSignals();
-  const deviceKind = classifyCameraDevice(effectiveDeviceSignals);
+  const baseKind = classifyCameraDevice(effectiveDeviceSignals);
+
+  // Mobile "Request Desktop Website" fallback: only trigger when UA appears desktop-Linux
+  // (Android/iOS desktop-site modes never report Windows/CrOS/macOS) while pointer is strictly coarse + touch + narrow viewport.
+  const rawUa = effectiveDeviceSignals.userAgent ?? "";
+  const rawPlat = effectiveDeviceSignals.platform ?? "";
+  const rawUaPlat = effectiveDeviceSignals.userAgentDataPlatform ?? "";
+  const isExplicitDesktopOs =
+    (/\b(Windows NT|Win32|Win64|WOW64)\b/i.test(rawUa) && !/\bWindows Phone\b/i.test(rawUa)) ||
+    /\b(Win32|Win64|Windows)\b/i.test(rawPlat) ||
+    /^Windows$/i.test(rawUaPlat) ||
+    /\bCrOS\b/i.test(rawUa) ||
+    /^(Chrome OS|Chromium OS|macOS)$/i.test(rawUaPlat) ||
+    /\b(Macintosh|MacIntel|MacPPC|Mac68K)\b/i.test(`${rawUa} ${rawPlat}`);
+
+  const isTouchNarrowMobileFallback =
+    baseKind === "desktop" &&
+    !isExplicitDesktopOs &&
+    effectiveDeviceSignals.userAgentDataMobile !== false &&
+    Boolean(effectiveDeviceSignals.anyCoarsePointer) &&
+    Boolean(input?.primaryCoarsePointer) &&
+    (effectiveDeviceSignals.maxTouchPoints ?? 0) > 0 &&
+    input?.viewportWidth !== undefined &&
+    input.viewportWidth > 0 &&
+    input.viewportWidth <= 820;
+
+  const deviceKind: CameraDeviceKind = isTouchNarrowMobileFallback ? "phone" : baseKind;
 
   const isSecure =
     input?.isSecureContext !== undefined
@@ -63,11 +93,13 @@ export function resolveUploadMenuCapabilities(
     return {
       deviceKind,
       showUploadFile: true,
+      showPhotoPicker: true,
+      separatePhotoAndFile: true,
       showScreenCapture: false,
       showCamera: true,
       canCaptureScreen,
       canCaptureCamera,
-      visibleActionCount: 2,
+      visibleActionCount: 3,
     };
   }
 
@@ -76,11 +108,13 @@ export function resolveUploadMenuCapabilities(
     return {
       deviceKind,
       showUploadFile: true,
+      showPhotoPicker: true,
+      separatePhotoAndFile: true,
       showScreenCapture: showScreenOnTablet,
       showCamera: true,
       canCaptureScreen,
       canCaptureCamera,
-      visibleActionCount: showScreenOnTablet ? 3 : 2,
+      visibleActionCount: showScreenOnTablet ? 4 : 3,
     };
   }
 
@@ -88,6 +122,8 @@ export function resolveUploadMenuCapabilities(
   return {
     deviceKind,
     showUploadFile: true,
+    showPhotoPicker: false,
+    separatePhotoAndFile: false,
     showScreenCapture: true,
     showCamera: false,
     canCaptureScreen,

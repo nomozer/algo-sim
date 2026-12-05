@@ -61,6 +61,7 @@ export interface ClientFailureContract {
   readonly code: ClientFailureCode;
   readonly status?: number;
   readonly message: string;
+  readonly reasonCode?: string;
   /** Lời giải thích của máy chủ khi tuyến cục bộ chưa đọc hết đề (phần nào chưa hiểu) — đã là tiếng Việt sạch. */
   readonly learnerDetail?: string;
   readonly localUnderstanding?: LocalUnderstandingSummary;
@@ -103,6 +104,7 @@ export class AxoClientError extends Error implements ClientFailureContract {
       code: this.code,
       status: this.status,
       message: this.message,
+      ...(this.reasonCode ? { reasonCode: this.reasonCode } : {}),
       learnerDetail: this.learnerDetail,
       ...(this.localUnderstanding ? { localUnderstanding: this.localUnderstanding } : {}),
     };
@@ -119,7 +121,7 @@ function classifyHttpFailureCode(
   status: number,
   rec: Record<string, unknown> | null,
 ): ClientFailureCode {
-  const rawCode = String(rec?.code ?? rec?.error_code ?? "").toUpperCase();
+  const rawCode = String(rec?.code ?? rec?.error_code ?? rec?.reason_code ?? "").toUpperCase();
   if (status === 404 || rawCode === "NOT_FOUND") return "NOT_FOUND";
   if (rawCode === "MAINTENANCE_MODE") return "MAINTENANCE_MODE";
   if (status === 429 || rawCode === "QUOTA_EXCEEDED" || rawCode === "RATE_LIMITED") {

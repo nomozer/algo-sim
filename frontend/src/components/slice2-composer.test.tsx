@@ -231,10 +231,12 @@ describe("Axo V2.7 Slice 2 — 18 Component & Integration Cases (P11.2 & P11.3)"
         }}
       />,
     );
-    expect(mobileOpenHtml).toContain("Tải tệp từ thiết bị");
     expect(mobileOpenHtml).toContain("Chụp ảnh đề bài");
-    expect(mobileOpenHtml).toContain('id="menu-item-upload-file"');
+    expect(mobileOpenHtml).toContain("Chọn ảnh");
+    expect(mobileOpenHtml).toContain("Chọn tệp");
     expect(mobileOpenHtml).toContain('id="menu-item-camera"');
+    expect(mobileOpenHtml).toContain('id="menu-item-upload-photo"');
+    expect(mobileOpenHtml).toContain('id="menu-item-upload-file"');
     expect(mobileOpenHtml).not.toContain('id="menu-item-screen-capture"');
   });
 

@@ -186,7 +186,7 @@ describe("AXO V9.2 — Composer Smooth Height, Multiline Animation & Compact Upl
     expect(openMenuHtml).toContain("Chụp màn hình");
     expect(openMenuHtml).not.toContain('id="menu-item-camera"');
 
-    // Mobile phone: prioritizes File Upload + Camera
+    // Mobile phone: splits Camera + Chọn ảnh + Chọn tệp
     const mobileMenuHtml = renderToString(
       <ProblemInput
         initialPlusMenuOpen
@@ -198,11 +198,13 @@ describe("AXO V9.2 — Composer Smooth Height, Multiline Animation & Compact Upl
         }}
       />,
     );
-    expect(mobileMenuHtml).toContain("plus-popover-menu has-camera-item open");
-    expect(mobileMenuHtml).toContain('id="menu-item-upload-file"');
-    expect(mobileMenuHtml).toContain("Tải tệp từ thiết bị");
+    expect(mobileMenuHtml).toContain("plus-popover-menu has-camera-item has-photo-picker-item open");
     expect(mobileMenuHtml).toContain('id="menu-item-camera"');
     expect(mobileMenuHtml).toContain("Chụp ảnh đề bài");
+    expect(mobileMenuHtml).toContain('id="menu-item-upload-photo"');
+    expect(mobileMenuHtml).toContain("Chọn ảnh");
+    expect(mobileMenuHtml).toContain('id="menu-item-upload-file"');
+    expect(mobileMenuHtml).toContain("Chọn tệp");
     expect(mobileMenuHtml).not.toContain('id="menu-item-screen-capture"');
   });
 

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import {
+  type CameraSheetMode,
+  computeCompactCameraSheetSize,
   detectMobileCameraPreferred,
   PhotoCameraView,
   revokeSessionPhotoUrls,
@@ -49,6 +51,16 @@ export function PhotoProblemDialog({
 
   const [screenMode, setScreenMode] = useState<"camera" | "viewer">("camera");
   const [isMobileSurface, setIsMobileSurface] = useState(detectMobileCameraPreferred);
+  const [cameraSheetMode, setCameraSheetMode] = useState<CameraSheetMode>("compact");
+  const [streamDims, setStreamDims] = useState<{ width: number; height: number }>({
+    width: 0,
+    height: 0,
+  });
+  const [viewportSize, setViewportSize] = useState<{ width: number; height: number }>(() =>
+    typeof window !== "undefined"
+      ? { width: window.innerWidth, height: window.innerHeight }
+      : { width: 390, height: 844 },
+  );
   const [hasCameraError, setHasCameraError] = useState(false);
   const [confirmDiscardOpen, setConfirmDiscardOpen] = useState(false);
 
@@ -58,16 +70,23 @@ export function PhotoProblemDialog({
     setSessionPhotos([]);
     setConfirmDiscardOpen(false);
     setScreenMode("camera");
+    setCameraSheetMode("compact");
   }, []);
 
   useEffect(() => {
     committingRef.current = false;
     if (!open) {
       discardAndCleanupSession();
+      setStreamDims({ width: 0, height: 0 });
       setHasCameraError(false);
       return;
     }
-    setIsMobileSurface(detectMobileCameraPreferred());
+    const mobileSurface = detectMobileCameraPreferred();
+    setIsMobileSurface(mobileSurface);
+    setCameraSheetMode("compact");
+    if (typeof window !== "undefined") {
+      setViewportSize({ width: window.innerWidth, height: window.innerHeight });
+    }
     openerRef.current = document.activeElement;
     const t = window.setTimeout(() => {
       const first = dialogRef.current?.querySelector<HTMLElement>(FOCUSABLE);
@@ -75,9 +94,26 @@ export function PhotoProblemDialog({
     }, 0);
     return () => {
       window.clearTimeout(t);
-      (openerRef.current as HTMLElement | null)?.focus?.();
+      const opener = openerRef.current as HTMLElement | null;
+      openerRef.current = null;
+      if (!opener || typeof opener.focus !== "function") return;
+      // Trên mobile/tablet, không tự focus lại textarea/input để tránh bật bàn phím ảo ngoài ý muốn sau khi đóng Camera.
+      if (mobileSurface && (opener.tagName === "TEXTAREA" || opener.tagName === "INPUT")) {
+        return;
+      }
+      opener.focus({ preventScroll: true });
     };
   }, [open, discardAndCleanupSession]);
+
+  useEffect(() => {
+    if (!open || !isMobileSurface || typeof window === "undefined") return;
+    const onResize = () => {
+      setViewportSize({ width: window.innerWidth, height: window.innerHeight });
+    };
+    onResize();
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [open, isMobileSurface]);
 
   useEffect(() => {
     if (!confirmDiscardOpen) return;
@@ -184,11 +220,19 @@ export function PhotoProblemDialog({
     }
   }
 
+  const compactSize =
+    isMobileSurface &&
+    screenMode === "camera" &&
+    cameraSheetMode === "compact" &&
+    !hasCameraError
+      ? computeCompactCameraSheetSize(viewportSize, streamDims)
+      : null;
+
   const dialogClassName =
     screenMode === "viewer"
       ? "axo-modal-dialog photo-dialog is-viewer-dialog"
       : isMobileSurface
-        ? "axo-modal-dialog photo-dialog camera-fullscreen dark-surface"
+        ? `axo-modal-dialog photo-dialog camera-fullscreen dark-surface is-camera-sheet is-sheet-${cameraSheetMode}`
         : hasCameraError
           ? "axo-modal-dialog photo-dialog camera-dialog is-error-dialog"
           : "axo-modal-dialog photo-dialog camera-dialog";
@@ -199,7 +243,7 @@ export function PhotoProblemDialog({
         screenMode === "viewer"
           ? "axo-modal-backdrop open is-lightbox-backdrop"
           : isMobileSurface
-            ? "axo-modal-backdrop open is-fullscreen-camera"
+            ? `axo-modal-backdrop open is-fullscreen-camera is-camera-sheet is-sheet-${cameraSheetMode}`
             : "axo-modal-backdrop open"
       }
       onMouseDown={(e) => {
@@ -216,6 +260,16 @@ export function PhotoProblemDialog({
         tabIndex={-1}
         onKeyDown={onKeyDown}
         data-photo-screen={screenMode}
+        data-sheet-mode={isMobileSurface ? cameraSheetMode : undefined}
+        data-compact-mode={compactSize?.mode}
+        style={
+          compactSize
+            ? ({
+                "--cam-compact-w": `${compactSize.widthPx}px`,
+                "--cam-compact-h": `${compactSize.heightPx}px`,
+              } as React.CSSProperties)
+            : undefined
+        }
       >
         <div className="photo-dialog-body">
           <PhotoCameraView
@@ -237,6 +291,8 @@ export function PhotoProblemDialog({
             }}
             onScreenModeChange={setScreenMode}
             onMobileModeChange={setIsMobileSurface}
+            onSheetModeChange={setCameraSheetMode}
+            onStreamDimsChange={setStreamDims}
             onErrorStateChange={setHasCameraError}
           />
         </div>

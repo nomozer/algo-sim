@@ -12,9 +12,11 @@ export interface InputPayload {
   filename?: string;
   mime_type?: string;
   source_provenance?: {
-    origin: "local_ocr_auto_verified" | "document_extracted";
+    origin: "local_ocr_auto_verified" | "local_ocr_student_confirmed" | "document_extracted";
     raw_ocr_text_sha256?: string;
     prepared_region_sha256?: string;
+    student_edited?: boolean;
+    confirmed_span_count?: number;
     selected_candidate_id?: string;
   };
 }

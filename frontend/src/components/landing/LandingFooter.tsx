@@ -20,6 +20,13 @@ import { useLandingReveal } from "./useLandingReveal";
 
 export function scrollToLandingSection(id: string) {
   if (typeof document === "undefined") return;
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(
+      new CustomEvent("axo:landing-nav-scroll", {
+        detail: { id: id === "landing-hero" ? null : id },
+      }),
+    );
+  }
   const reduced =
     typeof window !== "undefined" &&
     Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches);

@@ -130,13 +130,32 @@ export function LandingHeader() {
       }
     };
 
+    const onScrollEnd = () => {
+      clickLockUntilRef.current = 0;
+      if (rafId !== 0) window.cancelAnimationFrame(rafId);
+      rafId = window.requestAnimationFrame(syncScrollSpy);
+    };
+
+    const onExternalNavScroll = (ev: Event) => {
+      const targetId = (ev as CustomEvent<{ id?: string | null }>).detail?.id ?? null;
+      const valid =
+        targetId !== null && LANDING_NAV_ITEMS.some((item) => item.id === targetId);
+      setActiveId(valid ? targetId : null);
+      setHoveredId(null);
+      clickLockUntilRef.current = Date.now() + 1400;
+    };
+
     syncScrollSpy();
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("scrollend", onScrollEnd, { passive: true });
     window.addEventListener("resize", onResize, { passive: true });
+    window.addEventListener("axo:landing-nav-scroll", onExternalNavScroll);
     return () => {
       if (rafId !== 0) window.cancelAnimationFrame(rafId);
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("scrollend", onScrollEnd);
       window.removeEventListener("resize", onResize);
+      window.removeEventListener("axo:landing-nav-scroll", onExternalNavScroll);
     };
   }, [updatePillGeometry]);
 
@@ -212,7 +231,10 @@ export function LandingHeader() {
   const scrollToTop = () => {
     setActiveId(null);
     setHoveredId(null);
-    clickLockUntilRef.current = Date.now() + 900;
+    clickLockUntilRef.current = Date.now() + 1400;
+    if (typeof document !== "undefined" && document.body.style.overflow === "hidden") {
+      document.body.style.overflow = "";
+    }
     setMobileOpen(false);
     if (typeof window === "undefined") return;
     const reduced = Boolean(
@@ -224,7 +246,10 @@ export function LandingHeader() {
   const scrollToSection = (sectionId: string) => {
     setActiveId(sectionId);
     setHoveredId(null);
-    clickLockUntilRef.current = Date.now() + 900;
+    clickLockUntilRef.current = Date.now() + 1400;
+    if (typeof document !== "undefined" && document.body.style.overflow === "hidden") {
+      document.body.style.overflow = "";
+    }
     setMobileOpen(false);
     if (typeof document === "undefined") return;
     const reduced =

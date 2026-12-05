@@ -30,6 +30,8 @@ describe("AXO V9.4.2 — Claude Light Mode Upload Menu, Device-Aware Screen Capt
     expect(desktopCaps).toEqual({
       deviceKind: "desktop",
       showUploadFile: true,
+      showPhotoPicker: false,
+      separatePhotoAndFile: false,
       showScreenCapture: true,
       showCamera: false,
       canCaptureScreen: true,
@@ -71,7 +73,7 @@ describe("AXO V9.4.2 — Claude Light Mode Upload Menu, Device-Aware Screen Capt
     expect(desktopUnsupportedApiCaps.showScreenCapture).toBe(true);
     expect(desktopUnsupportedApiCaps.canCaptureScreen).toBe(false);
 
-    // Mobile phone prioritizes Camera and hides Screen Capture
+    // Mobile phone splits Camera + Photo + File and hides Screen Capture
     const phoneCaps = resolveUploadMenuCapabilities({
       deviceSignals: {
         userAgent:
@@ -86,14 +88,16 @@ describe("AXO V9.4.2 — Claude Light Mode Upload Menu, Device-Aware Screen Capt
     expect(phoneCaps).toEqual({
       deviceKind: "phone",
       showUploadFile: true,
+      showPhotoPicker: true,
+      separatePhotoAndFile: true,
       showScreenCapture: false,
       showCamera: true,
       canCaptureScreen: false,
       canCaptureCamera: true,
-      visibleActionCount: 2,
+      visibleActionCount: 3,
     });
 
-    // Tablet without getDisplayMedia -> File Upload + Camera (2 items)
+    // Tablet without getDisplayMedia -> Camera + Photo + File (3 items)
     const tabletCameraOnly = resolveUploadMenuCapabilities({
       deviceSignals: {
         userAgent:
@@ -107,10 +111,12 @@ describe("AXO V9.4.2 — Claude Light Mode Upload Menu, Device-Aware Screen Capt
     });
     expect(tabletCameraOnly.deviceKind).toBe("tablet");
     expect(tabletCameraOnly.showCamera).toBe(true);
+    expect(tabletCameraOnly.showPhotoPicker).toBe(true);
+    expect(tabletCameraOnly.separatePhotoAndFile).toBe(true);
     expect(tabletCameraOnly.showScreenCapture).toBe(false);
-    expect(tabletCameraOnly.visibleActionCount).toBe(2);
+    expect(tabletCameraOnly.visibleActionCount).toBe(3);
 
-    // Tablet supporting BOTH getUserMedia and getDisplayMedia -> keeps both accessible (3 items)
+    // Tablet supporting BOTH getUserMedia and getDisplayMedia -> keeps both + Photo + File (4 items)
     const tabletBoth = resolveUploadMenuCapabilities({
       deviceSignals: {
         userAgent:
@@ -124,8 +130,9 @@ describe("AXO V9.4.2 — Claude Light Mode Upload Menu, Device-Aware Screen Capt
     });
     expect(tabletBoth.deviceKind).toBe("tablet");
     expect(tabletBoth.showCamera).toBe(true);
+    expect(tabletBoth.showPhotoPicker).toBe(true);
     expect(tabletBoth.showScreenCapture).toBe(true);
-    expect(tabletBoth.visibleActionCount).toBe(3);
+    expect(tabletBoth.visibleActionCount).toBe(4);
 
     const tabletHtml = renderToString(
       <ProblemInput
@@ -143,8 +150,9 @@ describe("AXO V9.4.2 — Claude Light Mode Upload Menu, Device-Aware Screen Capt
         }}
       />,
     );
-    expect(tabletHtml).toContain('id="menu-item-upload-file"');
     expect(tabletHtml).toContain('id="menu-item-camera"');
+    expect(tabletHtml).toContain('id="menu-item-upload-photo"');
+    expect(tabletHtml).toContain('id="menu-item-upload-file"');
     expect(tabletHtml).toContain('id="menu-item-screen-capture"');
   });
 

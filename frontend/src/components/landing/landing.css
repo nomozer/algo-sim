@@ -59,6 +59,11 @@
   background-color: var(--axo-sp-bg);
 }
 
+html:has(.axo-v14-root),
+body:has(.axo-v14-root) {
+  background-color: var(--canvas);
+}
+
 #view-landing.axo-sp-root *,
 #view-landing .axo-sp-root * {
   box-sizing: border-box;
@@ -642,6 +647,10 @@
 
 .axo-v14-hero {
   background-color: var(--axo-sp-bg);
+  min-height: calc(100vh - 72px);
+  min-height: calc(100svh - 72px);
+  display: flex;
+  align-items: center;
   padding: clamp(16px, 2.4vh, 36px) 0 clamp(28px, 4.4vh, 56px);
   scroll-margin-top: 72px;
   overflow-x: clip;
@@ -652,7 +661,7 @@
   box-sizing: border-box;
   width: 100%;
   max-width: var(--axo-v14-container-max);
-  min-height: clamp(420px, calc(100svh - 190px), 540px);
+  min-height: 0;
   margin: 0 auto;
   padding-inline: var(--axo-v14-gutter);
   display: grid;
@@ -1002,7 +1011,7 @@
 
 @media (min-height: 980px) {
   .axo-v14-hero-grid {
-    min-height: 560px;
+    min-height: 0;
   }
 }
 
@@ -1013,7 +1022,7 @@
 .axo-about {
   background-color: var(--axo-sp-paper-soft);
   padding: clamp(72px, 8vw, 120px) var(--axo-v14-gutter);
-  scroll-margin-top: 76px;
+  scroll-margin-top: 72px;
 }
 
 .axo-about-grid {
@@ -1184,7 +1193,7 @@
 .axo-how {
   background-color: var(--canvas);
   padding: clamp(76px, 8.5vw, 128px) var(--axo-v14-gutter);
-  scroll-margin-top: 76px;
+  scroll-margin-top: 72px;
 }
 
 .axo-how-shell {
@@ -1361,7 +1370,7 @@
 .axo-samples {
   background-color: var(--axo-sp-paper-gallery);
   padding: clamp(76px, 8.5vw, 128px) var(--axo-v14-gutter);
-  scroll-margin-top: 76px;
+  scroll-margin-top: 72px;
 }
 
 .axo-samples-grid {
@@ -2185,7 +2194,7 @@
 @media (max-width: 1160px) {
   .axo-v14-hero-grid {
     grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
-    min-height: clamp(400px, calc(100svh - 200px), 490px);
+    min-height: 0;
     column-gap: clamp(20px, 2.6vw, 32px);
   }
 
@@ -2330,6 +2339,12 @@
     padding-top: 68px;
   }
 
+  .axo-v14-hero {
+    min-height: calc(100vh - 68px);
+    min-height: calc(100svh - 68px);
+    scroll-margin-top: 68px;
+  }
+
   .axo-sp-nav,
   #btn-landing-header-library {
     display: none;
@@ -2405,6 +2420,12 @@
 
   .axo-sp-header #header-user-actions .user-profile-btn {
     padding: 4px;
+  }
+}
+
+@media (max-height: 560px) {
+  .axo-v14-hero {
+    min-height: auto;
   }
 }
 
