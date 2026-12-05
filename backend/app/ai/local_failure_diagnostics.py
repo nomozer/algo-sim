@@ -338,8 +338,11 @@ def diagnose(*, parse_status: str, parse_reason: str | None, fallback_reason: st
             elif det_status == "PROVED_UNDERDETERMINED":
                 rec.update(root_cause="INSUFFICIENT_CONSTRAINTS", first_loss_layer="NONE", detected_by="PARSER",
                            unresolved_kinds=sorted(kinds))
+            elif kinds == {"missing_operand"} and det_witness == "UNRESOLVED_SEMANTIC_OPERAND":
+                rec.update(root_cause="UNRESOLVED_REFERENCE", first_loss_layer="NONE", detected_by="PARSER",
+                           unresolved_kinds=sorted(kinds))
             elif det_status == "UNPROVED_DUE_TO_CAPABILITY_GAP" and det_witness != "NO_VALID_VARIATION_CONSTRUCTED":
-                if kinds and kinds <= {"missing_operand"} and det_witness != "UNRESOLVED_SEMANTIC_OPERAND":
+                if kinds == {"missing_operand"}:
                     rec.update(root_cause="UNSUPPORTED_DEDUCTION", first_loss_layer="NONE", detected_by="ENGINE",
                                unresolved_kinds=sorted(kinds), refusal_group="CAPABILITY")
                 else:
