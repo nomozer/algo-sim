@@ -1,3 +1,18 @@
+## WAVE_ID = AXO_SESSION1_MODEL1_LEARNED_SEMANTICS
+
+- `RUN_ID` = model1-learned-semantics
+- `REPORT` = docs/evaluation/geometry/runs/model1-learned-semantics/MODEL1_PHASE8_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/model1-learned-semantics
+- `START_BASE` = a4bacf65f
+- `CODE_COMMIT` = 170251f706c3f7c9831a54eeb00ee02ab493977a
+- `CLASSIFICATION` = SS1_DEVELOPMENT + VERIFIED_SYNTHETIC_LEARNING_DATA + SS2_IMMUTABLE_COMPATIBILITY_SNAPSHOT
+- `PRODUCT_CHANGE` = YES (typed missing-operand diagnostics)
+- `MODEL_REQUEST_COUNT` = 0 external, local AxoV10-R evaluation
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = MODEL1_PHASE8_EXPERIMENT_RESULTS.json; MODEL1_PHASE8_COMPARISON.json; MODEL1_DATASET_AND_LEARNING_REPORT.json; MODEL1_PHASE8_RUNTIME_QUALIFICATION.json; GEOMETRY_SEMANTIC_CAPABILITY_MATRIX.json; SHARED_CONTRACT_IMPLEMENTATION_HANDOFF.md; run.json
+- `LIMITATIONS` = OWNER_REVIEW; P6-C and AxoV10-R retained; integrated cache, Full T3, L6 and independent H-1 gates pending
+
 ## WAVE_ID = AXO_SESSION1_MODEL1_COMPOSITIONAL_SEMANTICS
 
 - `RUN_ID` = model1-compositional-semantics

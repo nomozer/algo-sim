@@ -1,0 +1,158 @@
+{
+  "schema": "axo-evaluation-run/1",
+  "run_id": "model1-learned-semantics",
+  "campaign_name": "Session 1 Phase 8 learned semantics and runtime qualification",
+  "client_date": "2026-12-05",
+  "created_at_utc": "2026-12-05T16:52:54.493820+00:00",
+  "branch": "feat/model1-development-optimization",
+  "start_commit": "a4bacf65f",
+  "code_commit": "170251f706c3f7c9831a54eeb00ee02ab493977a",
+  "phase7_implementation": "7b5e1d3131ebea9d508459bf8a1d7f8f9fb8c53c",
+  "ss2_snapshot": "fc9a4bf66211437ebc23011ffb1b673ae6703a6b",
+  "ss2_archive_sha256": "5ffac1e8b756a0c1260fadbc16525ac00f9763909329f68675fd9b3b2e287ea2",
+  "observed_ss2_head_at_packaging": "fc9a4bf66211437ebc23011ffb1b673ae6703a6b",
+  "model_weights": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844",
+  "selected_development_baseline": "cfd1b19bd41dce3f21cef7b534b0f5889118a2c4",
+  "semantic_candidate_for_owner_review": "170251f706c3f7c9831a54eeb00ee02ab493977a",
+  "storage_asset_id": "SS1-04",
+  "storage_manifest_revision": 7,
+  "data_and_evidence_location": "research/SS1/learned-semantics-20261205",
+  "external_ai_budget": 0,
+  "external_ai_calls": 0,
+  "integration_status": "OWNER_REVIEW",
+  "completion_contract": {
+    "P7_SEMANTIC_IMPROVEMENTS_PRESERVED": {
+      "status": "PASS",
+      "evidence": "28/28 replays on the Phase 8 diagnostic-fix subject. Parser source hash retained."
+    },
+    "P7_RUNTIME_REGRESSION_ATTRIBUTED": {
+      "status": "PARTIAL",
+      "evidence": "Paired p95 changes reverse direction. Within-arm variation is largest on P6-C and tracks native inference. The historical Phase 7 increase did not reproduce consistently. Its historical cause remains unverified."
+    },
+    "RAW_SLM_FAILURES_ATTRIBUTED": {
+      "status": "PARTIAL",
+      "evidence": "0/5 on unnamed operands under both prompts. Wire, decoding and grounding separated. Weight effects on unnamed dependencies remain unidentifiable."
+    },
+    "REPRESENTATION_ROUNDTRIP_VERIFIED": {
+      "status": "PASS",
+      "evidence": "Six boundary tests: three wire roundtrips, fabricated aliases fail closed, two construction goal limits."
+    },
+    "LEARNED_SEMANTIC_CAPABILITY_EVALUATED": {
+      "status": "PASS",
+      "evidence": "12 exposed cases × 2 prompt forms with no reconciliation or cache; grouped validation recorded separately."
+    },
+    "CAPABILITY_DRIVEN_DATASET_DEVELOPED": {
+      "status": "PASS",
+      "evidence": "224 generated, 195 independently geometry-verified, with exact witnesses and eligibility checks."
+    },
+    "DATASET_HOST_DIVERSITY_EVALUATED": {
+      "status": "PASS",
+      "evidence": "Nine verified hosts; five host families in the narrowed training/validation trial."
+    },
+    "TRAINING_ELIGIBILITY_EVALUATED": {
+      "status": "PASS",
+      "evidence": "52 eligible plus 20 validation before additional fresh-family exclusions. Trial uses 32/20."
+    },
+    "CONTROLLED_TRAINING_STATUS": {
+      "status": "PASS",
+      "evidence": "Review the immutable checkpoint, validation receipts and paired gains/losses in the learning report."
+    },
+    "MODEL_SELECTION_EVIDENCE_BACKED": {
+      "status": "PASS",
+      "evidence": "AxoV10-R retained based on raw ablation and validation gates."
+    },
+    "SS2_LATEST_VERIFIED_SNAPSHOT_IDENTIFIED": {
+      "status": "PASS",
+      "evidence": "Read-only archive replay at the recorded evaluation cutoff; observed HEAD recorded separately."
+    },
+    "RESEARCH_TO_PRODUCT_CAPABILITIES_EVALUATED": {
+      "status": "PASS",
+      "evidence": "Research and product maturities grounded in committed SS2 scope and replay."
+    },
+    "C1_C5_IMPLEMENTATION_STATUS": {
+      "status": "PARTIAL",
+      "evidence": "C3 and C5 subset verified. Wider Source Gate and shared representation wait at coordinated handoff."
+    },
+    "P7_CONSTRUCTION_GAPS_STATUS": {
+      "status": "PASS",
+      "evidence": "Read-only replay of exact raw-text SS2 bridge and comparator behavior."
+    },
+    "GEOMETRY_CAPABILITY_EXPANSION_STATUS": {
+      "status": "PARTIAL",
+      "evidence": "Verified semantic candidates, more construction joins where exact hooks attach; shared expansions gated."
+    },
+    "RUNTIME_OPTIMIZATIONS_IMPLEMENTED": {
+      "status": "PARTIAL",
+      "evidence": "Experimental slot/context/threads profiles and shorter prompt; deployment defaults retained."
+    },
+    "SLOT_QUALIFICATION_COMPLETE": {
+      "status": "PARTIAL",
+      "evidence": "Recorded per-slot capacity, planned load, native timeout/backpressure and semantic checks where measured. Forced overflow, HTTP client disconnect and live slot switching remain unmeasured."
+    },
+    "SUSTAINED_LOAD_EVALUATED": {
+      "status": "PASS",
+      "evidence": "Both isolated extraction workloads need 180 seconds and 72 attempts for completion."
+    },
+    "LINUX_RESOURCE_QUALIFICATION_STATUS": {
+      "status": "PASS",
+      "evidence": "Bounded development measurements on Linux 4 vCPU and 4 GiB. Integrated production capacity remains unqualified."
+    },
+    "NEW_INTERNAL_HOLDOUT_EVALUATED": {
+      "status": "PASS",
+      "evidence": "40 strict cases on three pinned arms, separately adjudicated by exact authority, immutable originals."
+    },
+    "L6_VERIFICATION_STATUS": {
+      "status": "NOT_MEASURED",
+      "evidence": "Requires coordinated SS2 replay and student-facing scene verification."
+    },
+    "MANDATORY_REGRESSION_STATUS": {
+      "status": "PASS",
+      "evidence": "13/13 routed suites observed; case verdicts and evidence scopes in experiment results."
+    },
+    "CACHE_ISOLATION_STATUS": {
+      "status": "PARTIAL",
+      "evidence": "Experiments isolated. Integrated lock mismatch and slots-only/diagnostic facets need deliberate coordination."
+    },
+    "INCREMENTAL_INTEGRATION_READINESS": {
+      "status": "BLOCKED",
+      "evidence": "Integrated lock, shared Source Gate contracts, L6 and release validation."
+    },
+    "MODEL2_OWNERSHIP_PRESERVED": {
+      "status": "PASS",
+      "evidence": "All SS2 product inputs consumed through read-only Git archives."
+    },
+    "HISTORICAL_BASELINES_PRESERVED": {
+      "status": "PASS",
+      "evidence": "Phase 6 and 7 code and evidence preserved. Candidate 166 checked only at its recorded commit."
+    },
+    "ROLLBACK_AVAILABLE": {
+      "status": "PASS",
+      "evidence": "P6-C immutable SS1 development Git checkpoint. Preserve old model assets."
+    },
+    "SESSION1_PHASE8_STATUS": {
+      "status": "PARTIAL",
+      "evidence": "Owner Review. Semantic candidate, model, runtime and integrated release decisions remain separate."
+    }
+  },
+  "hash_policy": "Git text bytes with LF; external raw receipts use exact on-disk bytes.",
+  "artifacts_sha256": {
+    "GEOMETRY_SEMANTIC_CAPABILITY_MATRIX.json": "71a99c2e6e51489ebf87a310acdea852a7becc5b9ef04c4f2cec57723ed70d53",
+    "inputs/internal-holdout.json": "dc977119320a72775465d8967e8ad4a74f6d7f5d07827e36d9cff8012d194d80",
+    "inputs/internal-holdout.lock.json": "28d5efeb4bde1ad93815af535d07f6a7ed724f0bf82210ed14ee0858db22eff5",
+    "MODEL1_DATASET_AND_LEARNING_REPORT.json": "747828eb41958bc1c89c8118e76d7afc0bc73a44edee014561760d15ed4a650a",
+    "MODEL1_PHASE8_COMPARISON.json": "52b686a2e11905a9126d43f5e3d311e6265a76c914c7d4de60463e1565328997",
+    "MODEL1_PHASE8_EXPERIMENT_RESULTS.json": "4cb870090a9a153ab25e095cc6166d8eedbd97ee82a464bb6fd50dabb4261571",
+    "MODEL1_PHASE8_REPORT.md": "23047769307f4939f996364a3f83baddcfe909f76fd520c8b20c3582c0c7f882",
+    "MODEL1_PHASE8_RUNTIME_QUALIFICATION.json": "737244e287a05e71adfded571003ce3bfc8a05a68818bf900cc55cf20cb3f2ad",
+    "plan.md": "6a3464121517f2902972ed1ee09c55f96e241b2a9dbcc05ce57a83c3a6c18fbc",
+    "SHARED_CONTRACT_IMPLEMENTATION_HANDOFF.md": "33bad4881089f191c51ad5aa9b0740e96933f5fee2809794573c02f09693ad73",
+    "tools/adjudicate_locked_geometry.py": "babd4cb73c765c454325a8ac9fd370a33d28f360134f524d3b8cb8bbd3fb41ac",
+    "tools/evaluate_locked_geometry.py": "d7fb1398a51e94d34779310692de4283ca1daf316a8a23aa8d7f418884b92821",
+    "tools/generate_learning_data.py": "97930bb8a8471a9332dd1b4fe261c8b9553f8527a6d798463ab958b720079350",
+    "tools/learned_extraction.py": "77110c9101a6530b6876c17c991fff2175e5652ce9e64225f6d3fff6c291d15f",
+    "tools/measure_parser_stage.py": "5670f3912f324f91f070e34ccb4356f55534c0de4a76bd5706ab2bbc7c9a0fc2",
+    "tools/qualify_runtime_attribution.py": "47f048bba6071fd4e1f52c136d119effe81108ed9190ab4172a9254b4bf691d5",
+    "tools/qualify_runtime_load.py": "4e93022011dc11259caa8ad54cbeb8d58869e4ba2b742953bd28e18f2f8b9c72",
+    "tools/run_learning_trial.py": "a56559fcaf37e7a99631ad92ad68aa973136ce74ec27192faa7cfbc4b35991d3"
+  }
+}
