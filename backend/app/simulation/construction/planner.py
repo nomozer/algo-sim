@@ -104,6 +104,14 @@ class SearchBudget:
     enable_certified_early_rejection: bool = False
     enable_action_equivalence_pruning: bool = False
     enable_partial_order_reduction: bool = False
+    # --- Stage-B (post verified Plan 1) continuation controls (SBRC; default None = legacy: continue to global caps) ---
+    # Deterministic work-unit bounds evaluated INSIDE the shared global envelope (never grant extra budget):
+    #   stage_b_max_expansions: hard cap on expansions after verified Plan 1 (fixed continuation budget).
+    #   stage_b_progress_window: stop when this many expansions pass without a NEW verified plan (progress-aware).
+    # Exhausting either keeps every verified plan already collected (BEST_FOUND_UNDER_DEFINED_BUDGET); it is never
+    # evidence that no further construction exists.
+    stage_b_max_expansions: int | None = None
+    stage_b_progress_window: int | None = None
 
     def to_dict(self) -> dict[str, Any]:
         out = {
@@ -136,6 +144,8 @@ class SearchBudget:
             "enable_certified_early_rejection",
             "enable_action_equivalence_pruning",
             "enable_partial_order_reduction",
+            "stage_b_max_expansions",
+            "stage_b_progress_window",
         ):
             if getattr(self, k) != getattr(legacy, k):
                 out[k] = getattr(self, k)
@@ -2903,6 +2913,43 @@ class DynamicConstructionPlanner:
         certified_early_rejection = False
         visited_sigs: dict[str, int] = {}
         advisory_telemetry: dict[str, Any] = {"advisor_used": False, "fallback_used": False}
+        # Stage-A/Stage-B observability (telemetry only; never alters search order or admissibility).
+        stop_reason: str | None = None
+        p1_snap: dict[str, Any] | None = None
+        max_frontier_b = 0
+        goal_reached_n = 0
+        goal_dupfoot_n = 0
+        goal_verify_fail_n = 0
+        stage_b_budget_cap: int | None = None
+
+        def _stage_b_block() -> dict[str, Any] | None:
+            if p1_snap is None:
+                return None
+            last_exp = plan_milestones[-1]["expanded_states"] if plan_milestones else p1_snap["expanded"]
+            return {
+                "plan1_expanded": p1_snap["expanded"],
+                "expanded": expanded_states - p1_snap["expanded"],
+                "candidate_ops": candidate_ops_evaluated - p1_snap["cand_ops"],
+                "generated": generated_states - p1_snap["generated"],
+                "duplicate_states_pruned": duplicate_states_pruned - p1_snap["dups"],
+                "pruned_states": pruned_states - p1_snap["pruned"],
+                "goal_states_reached": goal_reached_n - p1_snap["goal_reached"],
+                "goal_states_duplicate_footprint": goal_dupfoot_n - p1_snap["goal_dupfoot"],
+                "goal_states_verification_failed": goal_verify_fail_n - p1_snap["goal_vfail"],
+                "duplicate_plan_verifications_skipped": dup_verify_skipped - p1_snap["dupv"],
+                "action_equivalence_pruned": action_equiv_pruned_count - p1_snap["aeq"],
+                "frontier_at_plan1": p1_snap["frontier"],
+                "max_frontier": max_frontier_b,
+                "plans_found": max(0, len(plan_milestones) - 1),
+                "expanded_since_last_plan": expanded_states - last_exp,
+                "continuation_budget_cap": stage_b_budget_cap,
+                "elapsed_ms": round((time.perf_counter() - p1_snap["t"]) * 1000.0, 3),
+                "phase_ms": (
+                    {k: round(phase_timings_ms[k] - p1_snap["phase"][k], 3) for k in phase_timings_ms}
+                    if cfg.enable_phase_profiling
+                    else None
+                ),
+            }
 
         def _stop_mem() -> float | None:
             if structural_guard:
@@ -2953,6 +3000,8 @@ class DynamicConstructionPlanner:
                 "candidate_operators_evaluated_after_first_plan": (max(0, candidate_ops_evaluated - first_plan_candidate_operators_evaluated) if first_plan_candidate_operators_evaluated is not None else 0),
                 "post_first_plan_search_ms": (round(max(0.0, elapsed_ms - first_plan_elapsed_ms), 3) if first_plan_elapsed_ms is not None else 0.0),
                 "plan_milestones": list(plan_milestones),
+                "stop_reason": stop_reason,
+                "stage_b": _stage_b_block(),
                 **({"policy_guidance": policy_guide.telemetry()} if policy_guide is not None else {}),
                 **({"resource_guard": "structural", "structural_counters": dict(guard_stats)} if structural_guard else {}),
                 **({"operator_cache": {"hits": op_cache.get("__hits__", 0), "misses": op_cache.get("__misses__", 0)}} if op_cache is not None else {}),
@@ -3059,6 +3108,11 @@ class DynamicConstructionPlanner:
                 frontier = list(resume_checkpoint.frontier)
                 heapq.heapify(frontier)
                 path_nll = dict(resume_checkpoint.path_nll)
+            p1_snap = {
+                "expanded": 0, "cand_ops": 0, "generated": 0, "dups": 0, "pruned": 0, "goal_reached": 0,
+                "goal_dupfoot": 0, "goal_vfail": 0, "dupv": 0, "aeq": 0, "frontier": len(frontier),
+                "phase": dict(phase_timings_ms), "t": time.perf_counter(),
+            }
         else:
             init_state = make_initial_search_state(frame)
             pre_err = _goal_invalid_precondition(init_state, frame, goals, mode=self.mode)
@@ -3123,6 +3177,7 @@ class DynamicConstructionPlanner:
             now = time.perf_counter()
             elapsed_ms = (now - t_start) * 1000.0
             if elapsed_ms >= cfg.max_wall_clock_ms or (deadline is not None and now >= deadline):
+                stop_reason = "REQUEST_TIMEOUT"
                 if collected_solutions:
                     break
                 return DynamicPlannerResult(
@@ -3143,6 +3198,7 @@ class DynamicConstructionPlanner:
                 _, cur_peak = tracemalloc.get_traced_memory()
                 over = cur_peak / (1024.0 * 1024.0) > cfg.max_memory_mb
             if over:
+                stop_reason = "RESOURCE_GUARD"
                 if collected_solutions:
                     break
                 return DynamicPlannerResult(
@@ -3155,6 +3211,11 @@ class DynamicConstructionPlanner:
                     telemetry=_base_telemetry(),
                 )
             if expanded_states >= cfg.max_expanded_states or candidate_ops_evaluated >= cfg.max_candidate_operators:
+                stop_reason = (
+                    "GLOBAL_EXPANSION_BUDGET_EXHAUSTED"
+                    if expanded_states >= cfg.max_expanded_states
+                    else "GLOBAL_OPERATOR_BUDGET_EXHAUSTED"
+                )
                 if collected_solutions:
                     break
                 return DynamicPlannerResult(
@@ -3226,6 +3287,19 @@ class DynamicConstructionPlanner:
                         policy_guide.stage_switch_event = str(active_guide.disabled_reason)
                     guidance_rekeyed = True
 
+            if collected_solutions and p1_snap is not None:
+                if cfg.stage_b_max_expansions is not None:
+                    stage_b_budget_cap = int(cfg.stage_b_max_expansions)
+                    if expanded_states - p1_snap["expanded"] >= cfg.stage_b_max_expansions:
+                        stop_reason = "CONTINUATION_BUDGET_EXHAUSTED"
+                        break
+                if cfg.stage_b_progress_window is not None:
+                    last_plan_exp = plan_milestones[-1]["expanded_states"] if plan_milestones else p1_snap["expanded"]
+                    if expanded_states - last_plan_exp >= cfg.stage_b_progress_window:
+                        stop_reason = "CONTINUATION_PROGRESS_LIMIT"
+                        break
+            if collected_solutions and len(frontier) > max_frontier_b:
+                max_frontier_b = len(frontier)
             if cfg.enable_phase_profiling:
                 max_queue_size = max(max_queue_size, len(frontier))
             _, _, _, sig, cur = heapq.heappop(frontier)
@@ -3301,6 +3375,7 @@ class DynamicConstructionPlanner:
                         last_reject_code = def_code or "DEGENERATE_CONSTRUCTION"
                         last_reject_detail = def_detail or "Deferred pending construction failed consistency check."
                         continue
+                goal_reached_n += 1
                 discovered_ms = round((time.perf_counter() - t_start) * 1000.0, 3)
                 eval_tuple = tuple(ev for ev in goal_evals if ev is not None)
                 p_idx = len(collected_solutions) + 1
@@ -3351,6 +3426,21 @@ class DynamicConstructionPlanner:
                         pol_calls_now = policy_guide.calls if policy_guide is not None else 0
                         pol_skips_now = policy_guide.skipped_calls if policy_guide is not None else 0
                         if plan_num == 1:
+                            p1_snap = {
+                                "expanded": expanded_states,
+                                "cand_ops": candidate_ops_evaluated,
+                                "generated": generated_states,
+                                "dups": duplicate_states_pruned,
+                                "pruned": pruned_states,
+                                "goal_reached": goal_reached_n,
+                                "goal_dupfoot": goal_dupfoot_n,
+                                "goal_vfail": goal_verify_fail_n,
+                                "dupv": dup_verify_skipped,
+                                "aeq": action_equiv_pruned_count,
+                                "frontier": len(frontier),
+                                "phase": dict(phase_timings_ms),
+                                "t": time.perf_counter(),
+                            }
                             first_plan_expanded_states = expanded_states
                             first_plan_candidate_operators_evaluated = candidate_ops_evaluated
                             first_plan_elapsed_ms = verified_ms
@@ -3401,10 +3491,15 @@ class DynamicConstructionPlanner:
                                 base_candidate_operators_evaluated=candidate_ops_evaluated,
                                 base_wall_ms=verified_ms,
                             )
+                            stop_reason = "STOP_AFTER_FIRST_PLAN"
                             break
                         if len(collected_solutions) >= cfg.max_plans:
+                            stop_reason = "MAX_PLANS_REACHED"
                             break
+                    else:
+                        goal_dupfoot_n += 1
                     continue
+                goal_verify_fail_n += 1
                 last_reject_code = report.failure_code
                 last_reject_detail = report.failure_detail
 
@@ -4014,6 +4109,8 @@ class DynamicConstructionPlanner:
             if experience is not None and cands:
                 experience.record_expansion(sig, cur.depth, cands, feats, outcomes)
 
+        if stop_reason is None:
+            stop_reason = "CERTIFIED_EARLY_REJECTION" if certified_early_rejection else "FRONTIER_EXHAUSTED"
         if collected_solutions:
             collected_solutions.sort(key=lambda item: item[0])
             ranked_list = [

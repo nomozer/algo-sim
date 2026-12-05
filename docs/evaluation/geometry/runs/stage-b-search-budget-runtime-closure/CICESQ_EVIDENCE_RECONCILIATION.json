@@ -1,0 +1,228 @@
+{
+  "schema_version": "sbrc-cicesq-evidence-reconciliation/1",
+  "generated_at_utc": "2026-12-05T04:46:58.257238+00:00",
+  "append_only_correction_layer": true,
+  "fresh64_first_plan_reconciliation": {
+    "raw_source": "construction-intelligence-consolidation-educational-simulation-qualification/raw/fresh_per_case_results.json (generated 2026-12-05T01:54:38Z, committed 0c04e0051)",
+    "estimand": "clustered ratio of mean first-plan expanded states, candidate vs matched M0 (same engine optimized-s2-deep-prereq-certified), common-solved positives, clusters = group_key family, bootstrap per amocl_eval_core.compute_amocl_metrics",
+    "sample_size_common_solved": 52,
+    "n_clusters": 20,
+    "independent_wins_ties_losses": {
+      "wins": 15,
+      "ties": 37,
+      "losses": 0
+    },
+    "recomputed_from_raw": {
+      "wins_ties_losses_first_plan_expanded": {
+        "wins": 15,
+        "ties": 37,
+        "losses": 0
+      },
+      "clustered_ci95_first_plan_ratio": {
+        "ratio": 0.7701,
+        "ci95_low": 0.6712,
+        "ci95_high": 0.8861,
+        "n_clusters": 20
+      },
+      "common_first_plan_mean_expanded": 3.865,
+      "common_baseline_first_plan_mean_expanded": 5.019,
+      "wins_ties_losses_total_expanded": {
+        "wins": 4,
+        "ties": 48,
+        "losses": 0
+      },
+      "clustered_ci95_total_ratio": {
+        "ratio": 0.9345,
+        "ci95_low": 0.8523,
+        "ci95_high": 1.0,
+        "n_clusters": 20
+      }
+    },
+    "committed_json_values": {
+      "wins_ties_losses_first_plan_expanded": {
+        "wins": 15,
+        "ties": 37,
+        "losses": 0
+      },
+      "clustered_ci95_first_plan_ratio": {
+        "ratio": 0.7701,
+        "ci95_low": 0.6712,
+        "ci95_high": 0.8861,
+        "n_clusters": 20
+      },
+      "wins_ties_losses_total_expanded": {
+        "wins": 4,
+        "ties": 48,
+        "losses": 0
+      },
+      "clustered_ci95_total_ratio": {
+        "ratio": 0.9345,
+        "ci95_low": 0.8523,
+        "ci95_high": 1.0,
+        "n_clusters": 20
+      }
+    },
+    "cicesq_master_report_quoted_values": {
+      "wins_ties_losses_first_plan": "15/35/0",
+      "clustered_ratio": 0.7665,
+      "ci95": [
+        0.6657,
+        0.8824
+      ],
+      "wins_ties_losses_total": "4/46/0",
+      "total_ratio": 0.9339
+    },
+    "finding": "The CICESQ FINAL_MASTER_REPORT (Q6/Q9) quoted statistics from the FIRST Cycle-4.2 execution, in which the evaluation harness mis-filtered Scene3D section objects and counted CQ_38_CYL_AXIAL / CQ_41_CONE_AXIAL as unsolved (50 common-solved). The committed raw rows (52 common-solved after the harness filter fix) give 15/37/0, ratio 0.7701, CI95 [0.6712, 0.8861]; total-expansion 4/48/0, ratio 0.9345. The two added common cases are first-plan ties. The committed JSON is the authoritative value; the master-report numbers are superseded by this correction layer (CICESQ evidence bytes are not modified).",
+    "corrected_values_authoritative": {
+      "wins_ties_losses_first_plan": "15/37/0",
+      "clustered_ci95_first_plan_ratio": {
+        "ratio": 0.7701,
+        "ci95_low": 0.6712,
+        "ci95_high": 0.8861,
+        "n_clusters": 20
+      },
+      "wins_ties_losses_total": {
+        "wins": 4,
+        "ties": 48,
+        "losses": 0
+      },
+      "clustered_ci95_total_ratio": {
+        "ratio": 0.9345,
+        "ci95_low": 0.8523,
+        "ci95_high": 1.0,
+        "n_clusters": 20
+      }
+    },
+    "fresh64_role_from_now_on": "HISTORICAL_REGRESSION_AND_DIAGNOSTIC_ONLY (exposed and re-evaluated after corrections; not an untouched holdout)"
+  },
+  "telemetry_patch_behaviour_neutrality_on_fresh64": {
+    "v5_shipped_optimized": {
+      "cases": 58,
+      "mismatches": []
+    },
+    "m0_s2_certified_deep": {
+      "cases": 58,
+      "mismatches": []
+    },
+    "cicesq_rc": {
+      "cases": 58,
+      "mismatches": []
+    },
+    "behaviour_neutral": true
+  },
+  "historical_runtime_problem_verified_from_committed_receipt": {
+    "measurement_boundary": "planner search wall-clock only (P.plan_with_policy_fallback, share_deadline=True); NO presentation/Scene3D/projection in the 185 workload",
+    "comparator": "v5_shipped_optimized (engine optimized + v5_shipped profile)",
+    "mp1_vs_v5_all": {
+      "clusters": 185,
+      "samples_per_arm": 925,
+      "cand_p95_ms": 17.4733,
+      "base_p95_ms": 20.2958,
+      "p95_ratio": 0.8609,
+      "p95_paired_ci_95": [
+        0.7305,
+        1.1365
+      ],
+      "cand_mean_ms": 7.3914,
+      "base_mean_ms": 7.3512,
+      "mean_ratio": 1.0055,
+      "mean_paired_ci_95": [
+        0.9059,
+        1.0996
+      ],
+      "paired_per_case_ratio_mean": 1.1142,
+      "paired_per_case_ratio_ci_95": [
+        1.083,
+        1.1477
+      ]
+    },
+    "mp3_vs_v5_all": {
+      "clusters": 185,
+      "samples_per_arm": 925,
+      "cand_p95_ms": 503.8761,
+      "base_p95_ms": 454.9796,
+      "p95_ratio": 1.1075,
+      "p95_paired_ci_95": [
+        0.8257,
+        1.7879
+      ],
+      "cand_mean_ms": 116.4796,
+      "base_mean_ms": 93.2913,
+      "mean_ratio": 1.2486,
+      "mean_paired_ci_95": [
+        1.0336,
+        1.5407
+      ],
+      "paired_per_case_ratio_mean": 1.551,
+      "paired_per_case_ratio_ci_95": [
+        1.4278,
+        1.6834
+      ]
+    },
+    "mp3_vs_v5_plan_matched": {
+      "clusters": 161,
+      "samples_per_arm": 805,
+      "cand_p95_ms": 421.5935,
+      "base_p95_ms": 425.1999,
+      "p95_ratio": 0.9915,
+      "p95_paired_ci_95": [
+        0.8404,
+        1.7498
+      ],
+      "cand_mean_ms": 101.9679,
+      "base_mean_ms": 81.6909,
+      "mean_ratio": 1.2482,
+      "mean_paired_ci_95": [
+        1.045,
+        1.5717
+      ],
+      "paired_per_case_ratio_mean": 1.4676,
+      "paired_per_case_ratio_ci_95": [
+        1.3499,
+        1.6027
+      ]
+    },
+    "mp3_top5_plan_matched_deltas": [
+      {
+        "uid": "Prospective_75::046::P75_47_mg_rtri",
+        "delta_ms": 1329.756,
+        "cand_mean_ms": 1544.501,
+        "base_mean_ms": 214.745,
+        "cand_plans": 1,
+        "base_plans": 1
+      },
+      {
+        "uid": "Prospective_75::045::P75_46_mg_cuboid",
+        "delta_ms": 646.99,
+        "cand_mean_ms": 1238.476,
+        "base_mean_ms": 591.485,
+        "cand_plans": 1,
+        "base_plans": 1
+      },
+      {
+        "uid": "SS1_Phase6::147::REL_ORTHOCENTER_DESC",
+        "delta_ms": 246.807,
+        "cand_mean_ms": 656.445,
+        "base_mean_ms": 409.638,
+        "cand_plans": 1,
+        "base_plans": 1
+      },
+      {
+        "uid": "SS1_Phase6::175::W2-EXP-06B",
+        "delta_ms": 144.745,
+        "cand_mean_ms": 453.082,
+        "base_mean_ms": 308.338,
+        "cand_plans": 3,
+        "base_plans": 3
+      },
+      {
+        "uid": "Prospective_75::066::P75_67_m0_cuboid_vol",
+        "delta_ms": 132.421,
+        "cand_mean_ms": 788.61,
+        "base_mean_ms": 656.19,
+        "cand_plans": 1,
+        "base_plans": 1
+      }
+    ]
+  }
+}
