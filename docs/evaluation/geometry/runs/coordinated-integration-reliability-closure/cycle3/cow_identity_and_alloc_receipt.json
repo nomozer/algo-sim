@@ -1,0 +1,291 @@
+{
+  "schema": "circ-cow-identity-and-alloc-receipt/1",
+  "generated_at_utc": "2026-12-05T13:53:26.529549+00:00",
+  "source_git_head": "36d35efff7cc477ca233bcc2b78bff68ec3e3e7a",
+  "planner_optimization": "lazy copy-on-write MappingProxyType & tuple key_to_ids in DynamicConstructionPlanner._apply_candidate_step",
+  "identity_parity_424x4": {
+    "selected_rel98_det": {
+      "total_pools": 4,
+      "pre_cow_planner_sha256": "42bcfd02caf2ff2aa7def6ae4e677ff4678524723f0d6aab2a7a5c1e610af8a6",
+      "post_cow_planner_sha256": "c7352a7612e81ca1dbf660fd5d9ba5011e166eeee7392c121994e98503e8ab76",
+      "verified_zero_diff_on_424_cases": true
+    },
+    "selected_m0": {
+      "total_pools": 4,
+      "pre_cow_planner_sha256": "42bcfd02caf2ff2aa7def6ae4e677ff4678524723f0d6aab2a7a5c1e610af8a6",
+      "post_cow_planner_sha256": "c7352a7612e81ca1dbf660fd5d9ba5011e166eeee7392c121994e98503e8ab76",
+      "verified_zero_diff_on_424_cases": true
+    },
+    "product_v5_det": {
+      "total_pools": 4,
+      "pre_cow_planner_sha256": "42bcfd02caf2ff2aa7def6ae4e677ff4678524723f0d6aab2a7a5c1e610af8a6",
+      "post_cow_planner_sha256": "c7352a7612e81ca1dbf660fd5d9ba5011e166eeee7392c121994e98503e8ab76",
+      "verified_zero_diff_on_424_cases": true
+    },
+    "product_m0": {
+      "total_pools": 4,
+      "pre_cow_planner_sha256": "42bcfd02caf2ff2aa7def6ae4e677ff4678524723f0d6aab2a7a5c1e610af8a6",
+      "post_cow_planner_sha256": "c7352a7612e81ca1dbf660fd5d9ba5011e166eeee7392c121994e98503e8ab76",
+      "verified_zero_diff_on_424_cases": true
+    }
+  },
+  "allocation_comparison_windows": {
+    "mp1:stage_b_candidate": {
+      "before_mean_peak_kib": 537.35,
+      "before_p95_peak_kib": 688.36,
+      "before_max_peak_kib": 823.79,
+      "after_mean_peak_kib": 610.77,
+      "after_p95_peak_kib": 846.05,
+      "after_max_peak_kib": 1010.82,
+      "mean_peak_reduction_pct": -13.66,
+      "p95_peak_reduction_pct": -22.91,
+      "gc_counts_before": [
+        0,
+        0,
+        0
+      ],
+      "gc_counts_after": [
+        2,
+        8,
+        8
+      ],
+      "before_top3_net_allocs": [
+        {
+          "loc": "backend/app/simulation/construction/graph.py:251",
+          "size_diff_kib": 76.41,
+          "count_diff": 595
+        },
+        {
+          "loc": "<string>:5",
+          "size_diff_kib": 43.11,
+          "count_diff": 691
+        },
+        {
+          "loc": "backend/app/simulation/construction/planner.py:518",
+          "size_diff_kib": 37.66,
+          "count_diff": 803
+        }
+      ],
+      "after_top5_retained": [
+        {
+          "loc": "graph.py:251",
+          "size_diff_kib": 76.44,
+          "count_diff": 595
+        },
+        {
+          "loc": "_compiler.py:766",
+          "size_diff_kib": 49.79,
+          "count_diff": 38
+        },
+        {
+          "loc": "<string>:5",
+          "size_diff_kib": 42.7,
+          "count_diff": 684
+        },
+        {
+          "loc": "objects.py:162",
+          "size_diff_kib": 31.91,
+          "count_diff": 362
+        },
+        {
+          "loc": "state.py:1091",
+          "size_diff_kib": 25.62,
+          "count_diff": 545
+        }
+      ]
+    },
+    "mp1:matched_m0_stage_b": {
+      "before_mean_peak_kib": 547.22,
+      "before_p95_peak_kib": 687.05,
+      "before_max_peak_kib": 1441.24,
+      "after_mean_peak_kib": 1327.06,
+      "after_p95_peak_kib": 1792.54,
+      "after_max_peak_kib": 1854.94,
+      "mean_peak_reduction_pct": -142.51,
+      "p95_peak_reduction_pct": -160.9,
+      "gc_counts_before": [
+        0,
+        0,
+        0
+      ],
+      "gc_counts_after": [
+        0,
+        7,
+        9
+      ],
+      "before_top3_net_allocs": [
+        {
+          "loc": "backend/app/simulation/construction/graph.py:251",
+          "size_diff_kib": 76.36,
+          "count_diff": 593
+        },
+        {
+          "loc": "backend/app/simulation/construction/planner.py:518",
+          "size_diff_kib": 68.94,
+          "count_diff": 1470
+        },
+        {
+          "loc": "<string>:5",
+          "size_diff_kib": 39.43,
+          "count_diff": 632
+        }
+      ],
+      "after_top5_retained": [
+        {
+          "loc": "planner.py:534",
+          "size_diff_kib": 170.24,
+          "count_diff": 154
+        },
+        {
+          "loc": "planner.py:487",
+          "size_diff_kib": 170.24,
+          "count_diff": 154
+        },
+        {
+          "loc": "graph.py:251",
+          "size_diff_kib": 76.3,
+          "count_diff": 593
+        },
+        {
+          "loc": "planner.py:471",
+          "size_diff_kib": 47.5,
+          "count_diff": 126
+        },
+        {
+          "loc": "planner.py:475",
+          "size_diff_kib": 46.56,
+          "count_diff": 118
+        }
+      ]
+    },
+    "mp1:v5_shipped": {
+      "before_mean_peak_kib": 523.49,
+      "before_p95_peak_kib": 715.54,
+      "before_max_peak_kib": 792.08,
+      "after_mean_peak_kib": 494.98,
+      "after_p95_peak_kib": 644.95,
+      "after_max_peak_kib": 704.34,
+      "mean_peak_reduction_pct": 5.45,
+      "p95_peak_reduction_pct": 9.87,
+      "gc_counts_before": [
+        0,
+        0,
+        0
+      ],
+      "gc_counts_after": [
+        0,
+        10,
+        6
+      ],
+      "before_top3_net_allocs": [
+        {
+          "loc": "backend/app/simulation/construction/graph.py:251",
+          "size_diff_kib": 76.39,
+          "count_diff": 594
+        },
+        {
+          "loc": "backend/app/simulation/construction/planner.py:518",
+          "size_diff_kib": 61.5,
+          "count_diff": 1312
+        },
+        {
+          "loc": "<string>:5",
+          "size_diff_kib": 50.5,
+          "count_diff": 809
+        }
+      ],
+      "after_top5_retained": [
+        {
+          "loc": "graph.py:251",
+          "size_diff_kib": 76.22,
+          "count_diff": 592
+        },
+        {
+          "loc": "<string>:5",
+          "size_diff_kib": 50.15,
+          "count_diff": 804
+        },
+        {
+          "loc": "objects.py:162",
+          "size_diff_kib": 33.12,
+          "count_diff": 377
+        },
+        {
+          "loc": "graph.py:246",
+          "size_diff_kib": 24.25,
+          "count_diff": 388
+        },
+        {
+          "loc": "state.py:1091",
+          "size_diff_kib": 20.27,
+          "count_diff": 431
+        }
+      ]
+    },
+    "mp3:stage_b_candidate": {
+      "before_mean_peak_kib": 4405.21,
+      "before_p95_peak_kib": 9425.34,
+      "before_max_peak_kib": 10833.47,
+      "after_mean_peak_kib": 2987.79,
+      "after_p95_peak_kib": 7124.7,
+      "after_max_peak_kib": 11848.12,
+      "mean_peak_reduction_pct": 32.18,
+      "p95_peak_reduction_pct": 24.41,
+      "gc_counts_before": [
+        0,
+        0,
+        0
+      ],
+      "gc_counts_after": [
+        0,
+        7,
+        8
+      ],
+      "before_top3_net_allocs": [
+        {
+          "loc": "backend/app/simulation/construction/state.py:107",
+          "size_diff_kib": 1002.3,
+          "count_diff": 2851
+        },
+        {
+          "loc": "backend/app/simulation/construction/planner.py:517",
+          "size_diff_kib": 758.6,
+          "count_diff": 366
+        },
+        {
+          "loc": "backend/app/simulation/construction/planner.py:518",
+          "size_diff_kib": 352.5,
+          "count_diff": 7520
+        }
+      ],
+      "after_top5_retained": [
+        {
+          "loc": "planner.py:534",
+          "size_diff_kib": 1805.55,
+          "count_diff": 868
+        },
+        {
+          "loc": "planner.py:487",
+          "size_diff_kib": 959.55,
+          "count_diff": 868
+        },
+        {
+          "loc": "planner.py:459",
+          "size_diff_kib": 251.53,
+          "count_diff": 1559
+        },
+        {
+          "loc": "planner.py:471",
+          "size_diff_kib": 241.23,
+          "count_diff": 714
+        },
+        {
+          "loc": "planner.py:457",
+          "size_diff_kib": 236.43,
+          "count_diff": 673
+        }
+      ]
+    }
+  },
+  "zero_behavior_change_verified": true
+}

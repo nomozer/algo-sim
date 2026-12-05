@@ -1,0 +1,3466 @@
+{
+  "schema": "circ-gc-allocation-and-runtime-diagnosis/1",
+  "generated_at_utc": "2026-12-05T13:32:06.177301+00:00",
+  "linux_4c4g_timing": {
+    "schema": "circ-gc-runtime-timing-diag/1",
+    "platform": "linux",
+    "cgroup_limits": {
+      "cpu_max": "400000 100000",
+      "memory_max": "4294967296",
+      "cpus": 4.0,
+      "memory_gib": 4.0
+    },
+    "gc_threshold": [
+      700,
+      10,
+      10
+    ],
+    "workload": "wl185 mp=1 rounds=5 seed=20261206",
+    "arm_summary": {
+      "v5_shipped": {
+        "requests": 925,
+        "wall_mean_ms": 9.741,
+        "wall_p95_ms": 27.488,
+        "net_mean_ms": 9.604,
+        "net_p95_ms": 27.066,
+        "gc_ms_total": 126.714,
+        "gc_by_gen": {
+          "gen0": {
+            "count": 361,
+            "ms": 114.722
+          },
+          "gen1": {
+            "count": 34,
+            "ms": 11.992
+          },
+          "gen2": {
+            "count": 0,
+            "ms": 0.0
+          }
+        },
+        "spikes_gt_max_20_or_2xmed": 25,
+        "spikes_with_gen2": 0,
+        "spikes_explained_by_gc": 0,
+        "spikes_gc_ge_50pct_excess": 0,
+        "max_wall_ms": 138.7732,
+        "per_round": {
+          "0": {
+            "arm_order": 3,
+            "wall_mean_ms": 13.964,
+            "wall_p95_ms": 36.38,
+            "net_p95_ms": 36.237,
+            "gc_ms": 45.5,
+            "spikes": 22
+          },
+          "1": {
+            "arm_order": 1,
+            "wall_mean_ms": 8.709,
+            "wall_p95_ms": 23.18,
+            "net_p95_ms": 23.033,
+            "gc_ms": 18.411,
+            "spikes": 0
+          },
+          "2": {
+            "arm_order": 3,
+            "wall_mean_ms": 8.689,
+            "wall_p95_ms": 27.162,
+            "net_p95_ms": 26.802,
+            "gc_ms": 21.264,
+            "spikes": 1
+          },
+          "3": {
+            "arm_order": 3,
+            "wall_mean_ms": 8.796,
+            "wall_p95_ms": 22.843,
+            "net_p95_ms": 22.699,
+            "gc_ms": 21.344,
+            "spikes": 1
+          },
+          "4": {
+            "arm_order": 1,
+            "wall_mean_ms": 8.549,
+            "wall_p95_ms": 21.954,
+            "net_p95_ms": 21.79,
+            "gc_ms": 20.194,
+            "spikes": 1
+          }
+        }
+      },
+      "frozen_cicesq_rc": {
+        "requests": 925,
+        "wall_mean_ms": 9.206,
+        "wall_p95_ms": 21.386,
+        "net_mean_ms": 9.009,
+        "net_p95_ms": 20.793,
+        "gc_ms_total": 181.658,
+        "gc_by_gen": {
+          "gen0": {
+            "count": 478,
+            "ms": 136.873
+          },
+          "gen1": {
+            "count": 41,
+            "ms": 13.79
+          },
+          "gen2": {
+            "count": 1,
+            "ms": 30.995
+          }
+        },
+        "spikes_gt_max_20_or_2xmed": 20,
+        "spikes_with_gen2": 1,
+        "spikes_explained_by_gc": 1,
+        "spikes_gc_ge_50pct_excess": 1,
+        "max_wall_ms": 81.2883,
+        "per_round": {
+          "0": {
+            "arm_order": 2,
+            "wall_mean_ms": 12.682,
+            "wall_p95_ms": 32.45,
+            "net_p95_ms": 32.076,
+            "gc_ms": 47.451,
+            "spikes": 18
+          },
+          "1": {
+            "arm_order": 2,
+            "wall_mean_ms": 7.861,
+            "wall_p95_ms": 16.911,
+            "net_p95_ms": 16.725,
+            "gc_ms": 22.694,
+            "spikes": 0
+          },
+          "2": {
+            "arm_order": 2,
+            "wall_mean_ms": 8.71,
+            "wall_p95_ms": 20.816,
+            "net_p95_ms": 19.58,
+            "gc_ms": 54.73,
+            "spikes": 1
+          },
+          "3": {
+            "arm_order": 2,
+            "wall_mean_ms": 7.978,
+            "wall_p95_ms": 17.401,
+            "net_p95_ms": 17.265,
+            "gc_ms": 26.284,
+            "spikes": 0
+          },
+          "4": {
+            "arm_order": 0,
+            "wall_mean_ms": 8.798,
+            "wall_p95_ms": 19.233,
+            "net_p95_ms": 18.899,
+            "gc_ms": 30.5,
+            "spikes": 1
+          }
+        }
+      },
+      "stage_b_candidate": {
+        "requests": 925,
+        "wall_mean_ms": 9.583,
+        "wall_p95_ms": 23.791,
+        "net_mean_ms": 9.335,
+        "net_p95_ms": 23.026,
+        "gc_ms_total": 228.935,
+        "gc_by_gen": {
+          "gen0": {
+            "count": 471,
+            "ms": 139.845
+          },
+          "gen1": {
+            "count": 45,
+            "ms": 14.979
+          },
+          "gen2": {
+            "count": 2,
+            "ms": 74.111
+          }
+        },
+        "spikes_gt_max_20_or_2xmed": 28,
+        "spikes_with_gen2": 2,
+        "spikes_explained_by_gc": 2,
+        "spikes_gc_ge_50pct_excess": 2,
+        "max_wall_ms": 65.8727,
+        "per_round": {
+          "0": {
+            "arm_order": 1,
+            "wall_mean_ms": 13.326,
+            "wall_p95_ms": 38.833,
+            "net_p95_ms": 37.291,
+            "gc_ms": 51.028,
+            "spikes": 22
+          },
+          "1": {
+            "arm_order": 3,
+            "wall_mean_ms": 9.359,
+            "wall_p95_ms": 20.951,
+            "net_p95_ms": 20.151,
+            "gc_ms": 69.167,
+            "spikes": 4
+          },
+          "2": {
+            "arm_order": 1,
+            "wall_mean_ms": 8.355,
+            "wall_p95_ms": 19.61,
+            "net_p95_ms": 19.483,
+            "gc_ms": 22.089,
+            "spikes": 1
+          },
+          "3": {
+            "arm_order": 1,
+            "wall_mean_ms": 8.786,
+            "wall_p95_ms": 19.725,
+            "net_p95_ms": 19.467,
+            "gc_ms": 64.335,
+            "spikes": 1
+          },
+          "4": {
+            "arm_order": 3,
+            "wall_mean_ms": 8.088,
+            "wall_p95_ms": 18.451,
+            "net_p95_ms": 18.242,
+            "gc_ms": 22.316,
+            "spikes": 0
+          }
+        }
+      },
+      "matched_m0_stage_b": {
+        "requests": 925,
+        "wall_mean_ms": 11.517,
+        "wall_p95_ms": 21.394,
+        "net_mean_ms": 11.205,
+        "net_p95_ms": 20.837,
+        "gc_ms_total": 289.074,
+        "gc_by_gen": {
+          "gen0": {
+            "count": 590,
+            "ms": 154.867
+          },
+          "gen1": {
+            "count": 54,
+            "ms": 26.192
+          },
+          "gen2": {
+            "count": 3,
+            "ms": 108.016
+          }
+        },
+        "spikes_gt_max_20_or_2xmed": 8,
+        "spikes_with_gen2": 2,
+        "spikes_explained_by_gc": 2,
+        "spikes_gc_ge_50pct_excess": 2,
+        "max_wall_ms": 702.4461,
+        "per_round": {
+          "0": {
+            "arm_order": 0,
+            "wall_mean_ms": 14.338,
+            "wall_p95_ms": 27.014,
+            "net_p95_ms": 24.134,
+            "gc_ms": 78.964,
+            "spikes": 6
+          },
+          "1": {
+            "arm_order": 0,
+            "wall_mean_ms": 10.839,
+            "wall_p95_ms": 18.901,
+            "net_p95_ms": 18.615,
+            "gc_ms": 68.744,
+            "spikes": 0
+          },
+          "2": {
+            "arm_order": 0,
+            "wall_mean_ms": 10.418,
+            "wall_p95_ms": 18.909,
+            "net_p95_ms": 18.723,
+            "gc_ms": 30.955,
+            "spikes": 0
+          },
+          "3": {
+            "arm_order": 0,
+            "wall_mean_ms": 10.837,
+            "wall_p95_ms": 21.272,
+            "net_p95_ms": 20.68,
+            "gc_ms": 36.403,
+            "spikes": 0
+          },
+          "4": {
+            "arm_order": 2,
+            "wall_mean_ms": 11.155,
+            "wall_p95_ms": 21.511,
+            "net_p95_ms": 20.909,
+            "gc_ms": 74.008,
+            "spikes": 2
+          }
+        }
+      }
+    },
+    "total_gc_events": 2085,
+    "total_gen2_events": 6,
+    "gen2_event_ms": [
+      33.929,
+      33.414,
+      34.574,
+      30.995,
+      39.538,
+      40.672
+    ],
+    "block_memory": [
+      {
+        "round": 0,
+        "pos": 0,
+        "arm": "matched_m0_stage_b",
+        "rss_before": 69.105,
+        "rss_after": 69.105
+      },
+      {
+        "round": 0,
+        "pos": 1,
+        "arm": "stage_b_candidate",
+        "rss_before": 69.105,
+        "rss_after": 69.105
+      },
+      {
+        "round": 0,
+        "pos": 2,
+        "arm": "frozen_cicesq_rc",
+        "rss_before": 69.105,
+        "rss_after": 69.105
+      },
+      {
+        "round": 0,
+        "pos": 3,
+        "arm": "v5_shipped",
+        "rss_before": 69.105,
+        "rss_after": 69.105
+      },
+      {
+        "round": 1,
+        "pos": 0,
+        "arm": "matched_m0_stage_b",
+        "rss_before": 69.105,
+        "rss_after": 69.105
+      },
+      {
+        "round": 1,
+        "pos": 1,
+        "arm": "v5_shipped",
+        "rss_before": 69.105,
+        "rss_after": 69.105
+      },
+      {
+        "round": 1,
+        "pos": 2,
+        "arm": "frozen_cicesq_rc",
+        "rss_before": 69.105,
+        "rss_after": 69.105
+      },
+      {
+        "round": 1,
+        "pos": 3,
+        "arm": "stage_b_candidate",
+        "rss_before": 69.105,
+        "rss_after": 69.105
+      },
+      {
+        "round": 2,
+        "pos": 0,
+        "arm": "matched_m0_stage_b",
+        "rss_before": 69.105,
+        "rss_after": 69.105
+      },
+      {
+        "round": 2,
+        "pos": 1,
+        "arm": "stage_b_candidate",
+        "rss_before": 69.105,
+        "rss_after": 69.105
+      },
+      {
+        "round": 2,
+        "pos": 2,
+        "arm": "frozen_cicesq_rc",
+        "rss_before": 69.105,
+        "rss_after": 69.105
+      },
+      {
+        "round": 2,
+        "pos": 3,
+        "arm": "v5_shipped",
+        "rss_before": 69.105,
+        "rss_after": 69.105
+      },
+      {
+        "round": 3,
+        "pos": 0,
+        "arm": "matched_m0_stage_b",
+        "rss_before": 69.105,
+        "rss_after": 69.105
+      },
+      {
+        "round": 3,
+        "pos": 1,
+        "arm": "stage_b_candidate",
+        "rss_before": 69.105,
+        "rss_after": 69.48
+      },
+      {
+        "round": 3,
+        "pos": 2,
+        "arm": "frozen_cicesq_rc",
+        "rss_before": 69.48,
+        "rss_after": 69.48
+      },
+      {
+        "round": 3,
+        "pos": 3,
+        "arm": "v5_shipped",
+        "rss_before": 69.48,
+        "rss_after": 69.48
+      },
+      {
+        "round": 4,
+        "pos": 0,
+        "arm": "frozen_cicesq_rc",
+        "rss_before": 69.48,
+        "rss_after": 69.48
+      },
+      {
+        "round": 4,
+        "pos": 1,
+        "arm": "v5_shipped",
+        "rss_before": 69.48,
+        "rss_after": 69.48
+      },
+      {
+        "round": 4,
+        "pos": 2,
+        "arm": "matched_m0_stage_b",
+        "rss_before": 69.48,
+        "rss_after": 69.48
+      },
+      {
+        "round": 4,
+        "pos": 3,
+        "arm": "stage_b_candidate",
+        "rss_before": 69.48,
+        "rss_after": 69.48
+      }
+    ],
+    "memory_end": {
+      "peak_rss_mib": 69.605,
+      "rss_mib": 69.605,
+      "cgroup_memory_peak_mib": 99.586,
+      "cgroup_memory_current_mib": 88.668
+    },
+    "candidate_spikes": [
+      {
+        "req": 251,
+        "round": 0,
+        "arm_order": 1,
+        "arm": "stage_b_candidate",
+        "uid": "Prospective_75::066::P75_67_m0_cuboid_vol",
+        "wall_ms": 59.2678,
+        "gc_ms": 1.0627,
+        "net_ms": 58.2051,
+        "gc_n": 1,
+        "g0_n": 1,
+        "g1_n": 0,
+        "g2_n": 0,
+        "g0_ms": 1.0627,
+        "g1_ms": 0.0,
+        "g2_ms": 0.0,
+        "collected": 365,
+        "c_before": [
+          311,
+          6,
+          5
+        ],
+        "c_after": [
+          0,
+          7,
+          5
+        ],
+        "disabled": null,
+        "case_median_ms": 9.996,
+        "excess_ms": 49.271,
+        "gc_share_of_excess": 0.0216,
+        "explained_by_gc": false
+      },
+      {
+        "req": 369,
+        "round": 0,
+        "arm_order": 1,
+        "arm": "stage_b_candidate",
+        "uid": "SS1_Phase6::184::P6_FORWARD_PLANE",
+        "wall_ms": 56.3668,
+        "gc_ms": 1.6347,
+        "net_ms": 54.7321,
+        "gc_n": 1,
+        "g0_n": 1,
+        "g1_n": 0,
+        "g2_n": 0,
+        "g0_ms": 1.6347,
+        "g1_ms": 0.0,
+        "g2_ms": 0.0,
+        "collected": 418,
+        "c_before": [
+          248,
+          1,
+          10
+        ],
+        "c_after": [
+          0,
+          2,
+          10
+        ],
+        "disabled": null,
+        "case_median_ms": 7.56,
+        "excess_ms": 48.807,
+        "gc_share_of_excess": 0.0335,
+        "explained_by_gc": false
+      },
+      {
+        "req": 268,
+        "round": 0,
+        "arm_order": 1,
+        "arm": "stage_b_candidate",
+        "uid": "S2_48::083::S2_09_prism_eqtri23_skew_AAp_BC",
+        "wall_ms": 55.4783,
+        "gc_ms": 0.96,
+        "net_ms": 54.5183,
+        "gc_n": 1,
+        "g0_n": 1,
+        "g1_n": 0,
+        "g2_n": 0,
+        "g0_ms": 0.96,
+        "g1_ms": 0.0,
+        "g2_ms": 0.0,
+        "collected": 86,
+        "c_before": [
+          2,
+          5,
+          6
+        ],
+        "c_after": [
+          0,
+          6,
+          6
+        ],
+        "disabled": null,
+        "case_median_ms": 8.85,
+        "excess_ms": 46.628,
+        "gc_share_of_excess": 0.0206,
+        "explained_by_gc": false
+      },
+      {
+        "req": 2538,
+        "round": 3,
+        "arm_order": 1,
+        "arm": "stage_b_candidate",
+        "uid": "SS1_Phase6::133::ENT_HOSTED_CIRCUM_SPHERE",
+        "wall_ms": 51.2649,
+        "gc_ms": 39.5377,
+        "net_ms": 11.7272,
+        "gc_n": 1,
+        "g0_n": 0,
+        "g1_n": 0,
+        "g2_n": 1,
+        "g0_ms": 0.0,
+        "g1_ms": 0.0,
+        "g2_ms": 39.5377,
+        "collected": 3153,
+        "c_before": [
+          177,
+          0,
+          27
+        ],
+        "c_after": [
+          276,
+          0,
+          0
+        ],
+        "disabled": null,
+        "case_median_ms": 12.969,
+        "excess_ms": 38.296,
+        "gc_share_of_excess": 1.0324,
+        "explained_by_gc": true
+      },
+      {
+        "req": 233,
+        "round": 0,
+        "arm_order": 1,
+        "arm": "stage_b_candidate",
+        "uid": "Prospective_75::048::P75_49_mg_regtri_prism",
+        "wall_ms": 50.7903,
+        "gc_ms": 0.3968,
+        "net_ms": 50.3935,
+        "gc_n": 1,
+        "g0_n": 1,
+        "g1_n": 0,
+        "g2_n": 0,
+        "g0_ms": 0.3968,
+        "g1_ms": 0.0,
+        "g2_ms": 0.0,
+        "collected": 239,
+        "c_before": [
+          2,
+          6,
+          4
+        ],
+        "c_after": [
+          0,
+          7,
+          4
+        ],
+        "disabled": null,
+        "case_median_ms": 21.548,
+        "excess_ms": 29.243,
+        "gc_share_of_excess": 0.0136,
+        "explained_by_gc": false
+      },
+      {
+        "req": 1388,
+        "round": 1,
+        "arm_order": 3,
+        "arm": "stage_b_candidate",
+        "uid": "S2_48::093::S2_19_rightsq24_parallel_sec_M",
+        "wall_ms": 42.8002,
+        "gc_ms": 34.5737,
+        "net_ms": 8.2266,
+        "gc_n": 1,
+        "g0_n": 0,
+        "g1_n": 0,
+        "g2_n": 1,
+        "g0_ms": 0.0,
+        "g1_ms": 0.0,
+        "g2_ms": 34.5737,
+        "collected": 3412,
+        "c_before": [
+          256,
+          0,
+          28
+        ],
+        "c_after": [
+          0,
+          0,
+          0
+        ],
+        "disabled": null,
+        "case_median_ms": 9.151,
+        "excess_ms": 33.649,
+        "gc_share_of_excess": 1.0275,
+        "explained_by_gc": true
+      },
+      {
+        "req": 234,
+        "round": 0,
+        "arm_order": 1,
+        "arm": "stage_b_candidate",
+        "uid": "Prospective_75::049::P75_50_mg_rect_pyr",
+        "wall_ms": 42.242,
+        "gc_ms": 2.563,
+        "net_ms": 39.679,
+        "gc_n": 1,
+        "g0_n": 1,
+        "g1_n": 0,
+        "g2_n": 0,
+        "g0_ms": 2.563,
+        "g1_ms": 0.0,
+        "g2_ms": 0.0,
+        "collected": 216,
+        "c_before": [
+          2,
+          7,
+          4
+        ],
+        "c_after": [
+          0,
+          8,
+          4
+        ],
+        "disabled": null,
+        "case_median_ms": 12.356,
+        "excess_ms": 29.886,
+        "gc_share_of_excess": 0.0858,
+        "explained_by_gc": false
+      },
+      {
+        "req": 267,
+        "round": 0,
+        "arm_order": 1,
+        "arm": "stage_b_candidate",
+        "uid": "S2_48::082::S2_08_rightsq24_skew_SA_BD",
+        "wall_ms": 41.3823,
+        "gc_ms": 1.3622,
+        "net_ms": 40.0201,
+        "gc_n": 1,
+        "g0_n": 1,
+        "g1_n": 0,
+        "g2_n": 0,
+        "g0_ms": 1.3622,
+        "g1_ms": 0.0,
+        "g2_ms": 0.0,
+        "collected": 146,
+        "c_before": [
+          2,
+          4,
+          6
+        ],
+        "c_after": [
+          0,
+          5,
+          6
+        ],
+        "disabled": null,
+        "case_median_ms": 8.583,
+        "excess_ms": 32.799,
+        "gc_share_of_excess": 0.0415,
+        "explained_by_gc": false
+      },
+      {
+        "req": 212,
+        "round": 0,
+        "arm_order": 1,
+        "arm": "stage_b_candidate",
+        "uid": "Prospective_75::027::P75_28_sec_tri_mids",
+        "wall_ms": 40.607,
+        "gc_ms": 0.523,
+        "net_ms": 40.084,
+        "gc_n": 1,
+        "g0_n": 1,
+        "g1_n": 0,
+        "g2_n": 0,
+        "g0_ms": 0.523,
+        "g1_ms": 0.0,
+        "g2_ms": 0.0,
+        "collected": 455,
+        "c_before": [
+          326,
+          10,
+          2
+        ],
+        "c_after": [
+          0,
+          11,
+          2
+        ],
+        "disabled": null,
+        "case_median_ms": 10.24,
+        "excess_ms": 30.367,
+        "gc_share_of_excess": 0.0172,
+        "explained_by_gc": false
+      },
+      {
+        "req": 208,
+        "round": 0,
+        "arm_order": 1,
+        "arm": "stage_b_candidate",
+        "uid": "Prospective_75::023::P75_24_int_regtri",
+        "wall_ms": 39.4074,
+        "gc_ms": 6.2073,
+        "net_ms": 33.2,
+        "gc_n": 1,
+        "g0_n": 1,
+        "g1_n": 0,
+        "g2_n": 0,
+        "g0_ms": 6.2073,
+        "g1_ms": 0.0,
+        "g2_ms": 0.0,
+        "collected": 427,
+        "c_before": [
+          299,
+          8,
+          2
+        ],
+        "c_after": [
+          0,
+          9,
+          2
+        ],
+        "disabled": null,
+        "case_median_ms": 12.698,
+        "excess_ms": 26.709,
+        "gc_share_of_excess": 0.2324,
+        "explained_by_gc": false
+      },
+      {
+        "req": 1400,
+        "round": 1,
+        "arm_order": 3,
+        "arm": "stage_b_candidate",
+        "uid": "S2_48::105::S2_31_cuboid236_multigoal_vol_diag",
+        "wall_ms": 39.2807,
+        "gc_ms": 0.751,
+        "net_ms": 38.5296,
+        "gc_n": 2,
+        "g0_n": 2,
+        "g1_n": 0,
+        "g2_n": 0,
+        "g0_ms": 0.751,
+        "g1_ms": 0.0,
+        "g2_ms": 0.0,
+        "collected": 427,
+        "c_before": [
+          343,
+          5,
+          0
+        ],
+        "c_after": [
+          0,
+          7,
+          0
+        ],
+        "disabled": null,
+        "case_median_ms": 15.204,
+        "excess_ms": 24.077,
+        "gc_share_of_excess": 0.0312,
+        "explained_by_gc": false
+      },
+      {
+        "req": 254,
+        "round": 0,
+        "arm_order": 1,
+        "arm": "stage_b_candidate",
+        "uid": "Prospective_75::069::P75_70_m0_regtri_vol",
+        "wall_ms": 38.2964,
+        "gc_ms": 1.0058,
+        "net_ms": 37.2906,
+        "gc_n": 1,
+        "g0_n": 1,
+        "g1_n": 0,
+        "g2_n": 0,
+        "g0_ms": 1.0058,
+        "g1_ms": 0.0,
+        "g2_ms": 0.0,
+        "collected": 519,
+        "c_before": [
+          382,
+          7,
+          5
+        ],
+        "c_after": [
+          0,
+          8,
+          5
+        ],
+        "disabled": null,
+        "case_median_ms": 9.271,
+        "excess_ms": 29.026,
+        "gc_share_of_excess": 0.0347,
+        "explained_by_gc": false
+      },
+      {
+        "req": 211,
+        "round": 0,
+        "arm_order": 1,
+        "arm": "stage_b_candidate",
+        "uid": "Prospective_75::026::P75_27_sec_sq_mid",
+        "wall_ms": 36.6775,
+        "gc_ms": 0,
+        "net_ms": 36.6775,
+        "gc_n": 0,
+        "g0_n": 0,
+        "g1_n": 0,
+        "g2_n": 0,
+        "g0_ms": 0.0,
+        "g1_ms": 0.0,
+        "g2_ms": 0.0,
+        "collected": 0,
+        "c_before": [
+          2,
+          10,
+          2
+        ],
+        "c_after": [
+          335,
+          10,
+          2
+        ],
+        "disabled": null,
+        "case_median_ms": 8.144,
+        "excess_ms": 28.533,
+        "gc_share_of_excess": 0.0,
+        "explained_by_gc": false
+      },
+      {
+        "req": 1391,
+        "round": 1,
+        "arm_order": 3,
+        "arm": "stage_b_candidate",
+        "uid": "S2_48::096::S2_22_cuboid236_prism_volume",
+        "wall_ms": 34.3627,
+        "gc_ms": 8.0044,
+        "net_ms": 26.3584,
+        "gc_n": 1,
+        "g0_n": 1,
+        "g1_n": 0,
+        "g2_n": 0,
+        "g0_ms": 8.0044,
+        "g1_ms": 0.0,
+        "g2_ms": 0.0,
+        "collected": 159,
+        "c_before": [
+          2,
+          1,
+          0
+        ],
+        "c_after": [
+          0,
+          2,
+          0
+        ],
+        "disabled": null,
+        "case_median_ms": 10.362,
+        "excess_ms": 24.001,
+        "gc_share_of_excess": 0.3335,
+        "explained_by_gc": false
+      },
+      {
+        "req": 209,
+        "round": 0,
+        "arm_order": 1,
+        "arm": "stage_b_candidate",
+        "uid": "Prospective_75::024::P75_25_int_rect_pyr",
+        "wall_ms": 34.3408,
+        "gc_ms": 0,
+        "net_ms": 34.3408,
+        "gc_n": 0,
+        "g0_n": 0,
+        "g1_n": 0,
+        "g2_n": 0,
+        "g0_ms": 0.0,
+        "g1_ms": 0.0,
+        "g2_ms": 0.0,
+        "collected": 0,
+        "c_before": [
+          2,
+          9,
+          2
+        ],
+        "c_after": [
+          380,
+          9,
+          2
+        ],
+        "disabled": null,
+        "case_median_ms": 9.673,
+        "excess_ms": 24.668,
+        "gc_share_of_excess": 0.0,
+        "explained_by_gc": false
+      },
+      {
+        "req": 193,
+        "round": 0,
+        "arm_order": 1,
+        "arm": "stage_b_candidate",
+        "uid": "Prospective_75::008::P75_09_skew_regtri_prism",
+        "wall_ms": 32.4304,
+        "gc_ms": 0.3412,
+        "net_ms": 32.0892,
+        "gc_n": 1,
+        "g0_n": 0,
+        "g1_n": 1,
+        "g2_n": 0,
+        "g0_ms": 0.0,
+        "g1_ms": 0.3412,
+        "g2_ms": 0.0,
+        "collected": 271,
+        "c_before": [
+          162,
+          11,
+          1
+        ],
+        "c_after": [
+          0,
+          0,
+          2
+        ],
+        "disabled": null,
+        "case_median_ms": 8.435,
+        "excess_ms": 23.996,
+        "gc_share_of_excess": 0.0142,
+        "explained_by_gc": false
+      },
+      {
+        "req": 1724,
+        "round": 2,
+        "arm_order": 1,
+        "arm": "stage_b_candidate",
+        "uid": "Prospective_75::059::P75_60_deep_centroid_ang",
+        "wall_ms": 30.473,
+        "gc_ms": 0,
+        "net_ms": 30.473,
+        "gc_n": 0,
+        "g0_n": 0,
+        "g1_n": 0,
+        "g2_n": 0,
+        "g0_ms": 0.0,
+        "g1_ms": 0.0,
+        "g2_ms": 0.0,
+        "collected": 0,
+        "c_before": [
+          2,
+          5,
+          17
+        ],
+        "c_after": [
+          341,
+          5,
+          17
+        ],
+        "disabled": null,
+        "case_median_ms": 12.562,
+        "excess_ms": 17.911,
+        "gc_share_of_excess": 0.0,
+        "explained_by_gc": false
+      },
+      {
+        "req": 257,
+        "round": 0,
+        "arm_order": 1,
+        "arm": "stage_b_candidate",
+        "uid": "Prospective_75::072::P75_73_po_cuboid_dpl_mid",
+        "wall_ms": 28.4612,
+        "gc_ms": 0.2443,
+        "net_ms": 28.2169,
+        "gc_n": 1,
+        "g0_n": 1,
+        "g1_n": 0,
+        "g2_n": 0,
+        "g0_ms": 0.2443,
+        "g1_ms": 0.0,
+        "g2_ms": 0.0,
+        "collected": 182,
+        "c_before": [
+          2,
+          9,
+          5
+        ],
+        "c_after": [
+          0,
+          10,
+          5
+        ],
+        "disabled": null,
+        "case_median_ms": 9.703,
+        "excess_ms": 18.759,
+        "gc_share_of_excess": 0.013,
+        "explained_by_gc": false
+      },
+      {
+        "req": 194,
+        "round": 0,
+        "arm_order": 1,
+        "arm": "stage_b_candidate",
+        "uid": "Prospective_75::009::P75_10_skew_rect_pyr",
+        "wall_ms": 27.0401,
+        "gc_ms": 0.3035,
+        "net_ms": 26.7367,
+        "gc_n": 1,
+        "g0_n": 1,
+        "g1_n": 0,
+        "g2_n": 0,
+        "g0_ms": 0.3035,
+        "g1_ms": 0.0,
+        "g2_ms": 0.0,
+        "collected": 107,
+        "c_before": [
+          2,
+          0,
+          2
+        ],
+        "c_after": [
+          0,
+          1,
+          2
+        ],
+        "disabled": null,
+        "case_median_ms": 9.22,
+        "excess_ms": 17.82,
+        "gc_share_of_excess": 0.017,
+        "explained_by_gc": false
+      },
+      {
+        "req": 256,
+        "round": 0,
+        "arm_order": 1,
+        "arm": "stage_b_candidate",
+        "uid": "Prospective_75::071::P75_72_po_foot_b1_rect",
+        "wall_ms": 25.8583,
+        "gc_ms": 0.775,
+        "net_ms": 25.0833,
+        "gc_n": 1,
+        "g0_n": 1,
+        "g1_n": 0,
+        "g2_n": 0,
+        "g0_ms": 0.775,
+        "g1_ms": 0.0,
+        "g2_ms": 0.0,
+        "collected": 373,
+        "c_before": [
+          316,
+          8,
+          5
+        ],
+        "c_after": [
+          0,
+          9,
+          5
+        ],
+        "disabled": null,
+        "case_median_ms": 9.55,
+        "excess_ms": 16.308,
+        "gc_share_of_excess": 0.0475,
+        "explained_by_gc": false
+      },
+      {
+        "req": 1403,
+        "round": 1,
+        "arm_order": 3,
+        "arm": "stage_b_candidate",
+        "uid": "S2_48::108::S2_34_prism_eqtri23_multigoal_vol_diag",
+        "wall_ms": 25.1629,
+        "gc_ms": 0.5762,
+        "net_ms": 24.5866,
+        "gc_n": 1,
+        "g0_n": 1,
+        "g1_n": 0,
+        "g2_n": 0,
+        "g0_ms": 0.5762,
+        "g1_ms": 0.0,
+        "g2_ms": 0.0,
+        "collected": 423,
+        "c_before": [
+          321,
+          8,
+          0
+        ],
+        "c_after": [
+          0,
+          9,
+          0
+        ],
+        "disabled": null,
+        "case_median_ms": 9.885,
+        "excess_ms": 15.278,
+        "gc_share_of_excess": 0.0377,
+        "explained_by_gc": false
+      },
+      {
+        "req": 192,
+        "round": 0,
+        "arm_order": 1,
+        "arm": "stage_b_candidate",
+        "uid": "Prospective_75::007::P75_08_skew_rtri_pyr",
+        "wall_ms": 24.503,
+        "gc_ms": 0,
+        "net_ms": 24.503,
+        "gc_n": 0,
+        "g0_n": 0,
+        "g1_n": 0,
+        "g2_n": 0,
+        "g0_ms": 0.0,
+        "g1_ms": 0.0,
+        "g2_ms": 0.0,
+        "collected": 0,
+        "c_before": [
+          2,
+          11,
+          1
+        ],
+        "c_after": [
+          171,
+          11,
+          1
+        ],
+        "disabled": null,
+        "case_median_ms": 7.818,
+        "excess_ms": 16.685,
+        "gc_share_of_excess": 0.0,
+        "explained_by_gc": false
+      },
+      {
+        "req": 214,
+        "round": 0,
+        "arm_order": 1,
+        "arm": "stage_b_candidate",
+        "uid": "Prospective_75::029::P75_30_sec_prism_construct",
+        "wall_ms": 24.2964,
+        "gc_ms": 0.9365,
+        "net_ms": 23.3599,
+        "gc_n": 1,
+        "g0_n": 0,
+        "g1_n": 1,
+        "g2_n": 0,
+        "g0_ms": 0.0,
+        "g1_ms": 0.9365,
+        "g2_ms": 0.0,
+        "collected": 551,
+        "c_before": [
+          328,
+          11,
+          2
+        ],
+        "c_after": [
+          0,
+          0,
+          3
+        ],
+        "disabled": null,
+        "case_median_ms": 9.206,
+        "excess_ms": 15.09,
+        "gc_share_of_excess": 0.0621,
+        "explained_by_gc": false
+      },
+      {
+        "req": 366,
+        "round": 0,
+        "arm_order": 1,
+        "arm": "stage_b_candidate",
+        "uid": "SS1_Phase6::181::P6_DESC_2",
+        "wall_ms": 23.1472,
+        "gc_ms": 0.6379,
+        "net_ms": 22.5092,
+        "gc_n": 1,
+        "g0_n": 1,
+        "g1_n": 0,
+        "g2_n": 0,
+        "g0_ms": 0.6379,
+        "g1_ms": 0.0,
+        "g2_ms": 0.0,
+        "collected": 330,
+        "c_before": [
+          309,
+          0,
+          10
+        ],
+        "c_after": [
+          0,
+          1,
+          10
+        ],
+        "disabled": null,
+        "case_median_ms": 8.777,
+        "excess_ms": 14.37,
+        "gc_share_of_excess": 0.0444,
+        "explained_by_gc": false
+      },
+      {
+        "req": 210,
+        "round": 0,
+        "arm_order": 1,
+        "arm": "stage_b_candidate",
+        "uid": "Prospective_75::025::P75_26_sec_cuboid",
+        "wall_ms": 22.9989,
+        "gc_ms": 0.5849,
+        "net_ms": 22.4141,
+        "gc_n": 1,
+        "g0_n": 1,
+        "g1_n": 0,
+        "g2_n": 0,
+        "g0_ms": 0.5849,
+        "g1_ms": 0.0,
+        "g2_ms": 0.0,
+        "collected": 351,
+        "c_before": [
+          371,
+          9,
+          2
+        ],
+        "c_after": [
+          0,
+          10,
+          2
+        ],
+        "disabled": null,
+        "case_median_ms": 8.331,
+        "excess_ms": 14.668,
+        "gc_share_of_excess": 0.0399,
+        "explained_by_gc": false
+      },
+      {
+        "req": 364,
+        "round": 0,
+        "arm_order": 1,
+        "arm": "stage_b_candidate",
+        "uid": "SS1_Phase6::179::SYNC_H03",
+        "wall_ms": 22.9135,
+        "gc_ms": 0.6066,
+        "net_ms": 22.3069,
+        "gc_n": 1,
+        "g0_n": 0,
+        "g1_n": 1,
+        "g2_n": 0,
+        "g0_ms": 0.0,
+        "g1_ms": 0.6066,
+        "g2_ms": 0.0,
+        "collected": 170,
+        "c_before": [
+          2,
+          11,
+          9
+        ],
+        "c_after": [
+          0,
+          0,
+          10
+        ],
+        "disabled": null,
+        "case_median_ms": 10.757,
+        "excess_ms": 12.156,
+        "gc_share_of_excess": 0.0499,
+        "explained_by_gc": false
+      },
+      {
+        "req": 368,
+        "round": 0,
+        "arm_order": 1,
+        "arm": "stage_b_candidate",
+        "uid": "SS1_Phase6::183::P6_AXIAL_2",
+        "wall_ms": 21.2758,
+        "gc_ms": 0,
+        "net_ms": 21.2758,
+        "gc_n": 0,
+        "g0_n": 0,
+        "g1_n": 0,
+        "g2_n": 0,
+        "g0_ms": 0.0,
+        "g1_ms": 0.0,
+        "g2_ms": 0.0,
+        "collected": 0,
+        "c_before": [
+          106,
+          1,
+          10
+        ],
+        "c_after": [
+          257,
+          1,
+          10
+        ],
+        "disabled": null,
+        "case_median_ms": 2.422,
+        "excess_ms": 18.854,
+        "gc_share_of_excess": 0.0,
+        "explained_by_gc": false
+      },
+      {
+        "req": 191,
+        "round": 0,
+        "arm_order": 1,
+        "arm": "stage_b_candidate",
+        "uid": "Prospective_75::006::P75_07_skew_sq_pyr",
+        "wall_ms": 20.5786,
+        "gc_ms": 0.7143,
+        "net_ms": 19.8644,
+        "gc_n": 1,
+        "g0_n": 1,
+        "g1_n": 0,
+        "g2_n": 0,
+        "g0_ms": 0.7143,
+        "g1_ms": 0.0,
+        "g2_ms": 0.0,
+        "collected": 262,
+        "c_before": [
+          2,
+          10,
+          1
+        ],
+        "c_after": [
+          0,
+          11,
+          1
+        ],
+        "disabled": null,
+        "case_median_ms": 9.21,
+        "excess_ms": 11.369,
+        "gc_share_of_excess": 0.0628,
+        "explained_by_gc": false
+      }
+    ],
+    "all_spikes_count": 81
+  },
+  "windows_timing": {
+    "schema": "circ-gc-runtime-timing-diag/1",
+    "platform": "win32",
+    "cgroup_limits": null,
+    "gc_threshold": [
+      700,
+      10,
+      10
+    ],
+    "workload": "wl185 mp=1 rounds=5 seed=20261206",
+    "arm_summary": {
+      "v5_shipped": {
+        "requests": 925,
+        "wall_mean_ms": 10.239,
+        "wall_p95_ms": 28.171,
+        "net_mean_ms": 10.107,
+        "net_p95_ms": 28.028,
+        "gc_ms_total": 122.26,
+        "gc_by_gen": {
+          "gen0": {
+            "count": 361,
+            "ms": 105.021
+          },
+          "gen1": {
+            "count": 34,
+            "ms": 17.24
+          },
+          "gen2": {
+            "count": 0,
+            "ms": 0.0
+          }
+        },
+        "spikes_gt_max_20_or_2xmed": 25,
+        "spikes_with_gen2": 0,
+        "spikes_explained_by_gc": 0,
+        "spikes_gc_ge_50pct_excess": 0,
+        "max_wall_ms": 213.4098,
+        "per_round": {
+          "0": {
+            "arm_order": 3,
+            "wall_mean_ms": 10.614,
+            "wall_p95_ms": 28.73,
+            "net_p95_ms": 28.528,
+            "gc_ms": 27.437,
+            "spikes": 3
+          },
+          "1": {
+            "arm_order": 1,
+            "wall_mean_ms": 12.715,
+            "wall_p95_ms": 36.035,
+            "net_p95_ms": 35.853,
+            "gc_ms": 27.085,
+            "spikes": 16
+          },
+          "2": {
+            "arm_order": 3,
+            "wall_mean_ms": 8.211,
+            "wall_p95_ms": 22.429,
+            "net_p95_ms": 22.194,
+            "gc_ms": 19.479,
+            "spikes": 1
+          },
+          "3": {
+            "arm_order": 3,
+            "wall_mean_ms": 10.404,
+            "wall_p95_ms": 29.956,
+            "net_p95_ms": 29.436,
+            "gc_ms": 24.369,
+            "spikes": 5
+          },
+          "4": {
+            "arm_order": 1,
+            "wall_mean_ms": 9.25,
+            "wall_p95_ms": 24.212,
+            "net_p95_ms": 24.063,
+            "gc_ms": 23.889,
+            "spikes": 0
+          }
+        }
+      },
+      "frozen_cicesq_rc": {
+        "requests": 925,
+        "wall_mean_ms": 8.683,
+        "wall_p95_ms": 19.529,
+        "net_mean_ms": 8.482,
+        "net_p95_ms": 19.154,
+        "gc_ms_total": 186.227,
+        "gc_by_gen": {
+          "gen0": {
+            "count": 476,
+            "ms": 123.531
+          },
+          "gen1": {
+            "count": 42,
+            "ms": 13.081
+          },
+          "gen2": {
+            "count": 1,
+            "ms": 49.615
+          }
+        },
+        "spikes_gt_max_20_or_2xmed": 4,
+        "spikes_with_gen2": 1,
+        "spikes_explained_by_gc": 1,
+        "spikes_gc_ge_50pct_excess": 1,
+        "max_wall_ms": 66.3485,
+        "per_round": {
+          "0": {
+            "arm_order": 2,
+            "wall_mean_ms": 8.425,
+            "wall_p95_ms": 18.828,
+            "net_p95_ms": 18.72,
+            "gc_ms": 20.377,
+            "spikes": 0
+          },
+          "1": {
+            "arm_order": 2,
+            "wall_mean_ms": 8.89,
+            "wall_p95_ms": 19.605,
+            "net_p95_ms": 19.568,
+            "gc_ms": 29.912,
+            "spikes": 1
+          },
+          "2": {
+            "arm_order": 2,
+            "wall_mean_ms": 8.659,
+            "wall_p95_ms": 17.144,
+            "net_p95_ms": 16.781,
+            "gc_ms": 81.931,
+            "spikes": 1
+          },
+          "3": {
+            "arm_order": 2,
+            "wall_mean_ms": 8.524,
+            "wall_p95_ms": 18.142,
+            "net_p95_ms": 17.951,
+            "gc_ms": 26.224,
+            "spikes": 0
+          },
+          "4": {
+            "arm_order": 0,
+            "wall_mean_ms": 8.918,
+            "wall_p95_ms": 21.427,
+            "net_p95_ms": 21.166,
+            "gc_ms": 27.784,
+            "spikes": 2
+          }
+        }
+      },
+      "stage_b_candidate": {
+        "requests": 925,
+        "wall_mean_ms": 8.792,
+        "wall_p95_ms": 20.367,
+        "net_mean_ms": 8.54,
+        "net_p95_ms": 20.157,
+        "gc_ms_total": 233.065,
+        "gc_by_gen": {
+          "gen0": {
+            "count": 474,
+            "ms": 103.651
+          },
+          "gen1": {
+            "count": 43,
+            "ms": 12.619
+          },
+          "gen2": {
+            "count": 2,
+            "ms": 116.795
+          }
+        },
+        "spikes_gt_max_20_or_2xmed": 12,
+        "spikes_with_gen2": 2,
+        "spikes_explained_by_gc": 2,
+        "spikes_gc_ge_50pct_excess": 2,
+        "max_wall_ms": 96.8536,
+        "per_round": {
+          "0": {
+            "arm_order": 1,
+            "wall_mean_ms": 8.552,
+            "wall_p95_ms": 19.928,
+            "net_p95_ms": 19.546,
+            "gc_ms": 21.883,
+            "spikes": 0
+          },
+          "1": {
+            "arm_order": 3,
+            "wall_mean_ms": 8.534,
+            "wall_p95_ms": 20.351,
+            "net_p95_ms": 19.937,
+            "gc_ms": 104.119,
+            "spikes": 1
+          },
+          "2": {
+            "arm_order": 1,
+            "wall_mean_ms": 8.14,
+            "wall_p95_ms": 19.375,
+            "net_p95_ms": 19.262,
+            "gc_ms": 23.743,
+            "spikes": 3
+          },
+          "3": {
+            "arm_order": 1,
+            "wall_mean_ms": 9.751,
+            "wall_p95_ms": 24.288,
+            "net_p95_ms": 23.419,
+            "gc_ms": 60.869,
+            "spikes": 6
+          },
+          "4": {
+            "arm_order": 3,
+            "wall_mean_ms": 8.982,
+            "wall_p95_ms": 21.836,
+            "net_p95_ms": 21.617,
+            "gc_ms": 22.45,
+            "spikes": 2
+          }
+        }
+      },
+      "matched_m0_stage_b": {
+        "requests": 925,
+        "wall_mean_ms": 12.752,
+        "wall_p95_ms": 23.957,
+        "net_mean_ms": 12.418,
+        "net_p95_ms": 23.513,
+        "gc_ms_total": 309.262,
+        "gc_by_gen": {
+          "gen0": {
+            "count": 585,
+            "ms": 172.479
+          },
+          "gen1": {
+            "count": 54,
+            "ms": 24.456
+          },
+          "gen2": {
+            "count": 3,
+            "ms": 112.327
+          }
+        },
+        "spikes_gt_max_20_or_2xmed": 18,
+        "spikes_with_gen2": 2,
+        "spikes_explained_by_gc": 1,
+        "spikes_gc_ge_50pct_excess": 2,
+        "max_wall_ms": 981.851,
+        "per_round": {
+          "0": {
+            "arm_order": 0,
+            "wall_mean_ms": 11.052,
+            "wall_p95_ms": 21.544,
+            "net_p95_ms": 20.409,
+            "gc_ms": 56.199,
+            "spikes": 1
+          },
+          "1": {
+            "arm_order": 0,
+            "wall_mean_ms": 16.745,
+            "wall_p95_ms": 27.3,
+            "net_p95_ms": 27.016,
+            "gc_ms": 83.436,
+            "spikes": 8
+          },
+          "2": {
+            "arm_order": 0,
+            "wall_mean_ms": 10.515,
+            "wall_p95_ms": 18.576,
+            "net_p95_ms": 18.326,
+            "gc_ms": 35.425,
+            "spikes": 0
+          },
+          "3": {
+            "arm_order": 0,
+            "wall_mean_ms": 11.304,
+            "wall_p95_ms": 23.068,
+            "net_p95_ms": 22.899,
+            "gc_ms": 34.768,
+            "spikes": 0
+          },
+          "4": {
+            "arm_order": 2,
+            "wall_mean_ms": 14.142,
+            "wall_p95_ms": 26.835,
+            "net_p95_ms": 26.333,
+            "gc_ms": 99.434,
+            "spikes": 9
+          }
+        }
+      }
+    },
+    "total_gc_events": 2080,
+    "total_gen2_events": 6,
+    "gen2_event_ms": [
+      27.443,
+      31.709,
+      82.3,
+      49.615,
+      34.495,
+      53.175
+    ],
+    "block_memory": [
+      {
+        "round": 0,
+        "pos": 0,
+        "arm": "matched_m0_stage_b",
+        "rss_before": 69.492,
+        "rss_after": 69.512
+      },
+      {
+        "round": 0,
+        "pos": 1,
+        "arm": "stage_b_candidate",
+        "rss_before": 69.512,
+        "rss_after": 69.512
+      },
+      {
+        "round": 0,
+        "pos": 2,
+        "arm": "frozen_cicesq_rc",
+        "rss_before": 69.512,
+        "rss_after": 69.523
+      },
+      {
+        "round": 0,
+        "pos": 3,
+        "arm": "v5_shipped",
+        "rss_before": 69.523,
+        "rss_after": 69.527
+      },
+      {
+        "round": 1,
+        "pos": 0,
+        "arm": "matched_m0_stage_b",
+        "rss_before": 69.531,
+        "rss_after": 69.539
+      },
+      {
+        "round": 1,
+        "pos": 1,
+        "arm": "v5_shipped",
+        "rss_before": 69.539,
+        "rss_after": 69.539
+      },
+      {
+        "round": 1,
+        "pos": 2,
+        "arm": "frozen_cicesq_rc",
+        "rss_before": 69.539,
+        "rss_after": 69.543
+      },
+      {
+        "round": 1,
+        "pos": 3,
+        "arm": "stage_b_candidate",
+        "rss_before": 69.543,
+        "rss_after": 69.543
+      },
+      {
+        "round": 2,
+        "pos": 0,
+        "arm": "matched_m0_stage_b",
+        "rss_before": 69.543,
+        "rss_after": 69.543
+      },
+      {
+        "round": 2,
+        "pos": 1,
+        "arm": "stage_b_candidate",
+        "rss_before": 69.543,
+        "rss_after": 69.539
+      },
+      {
+        "round": 2,
+        "pos": 2,
+        "arm": "frozen_cicesq_rc",
+        "rss_before": 69.539,
+        "rss_after": 69.539
+      },
+      {
+        "round": 2,
+        "pos": 3,
+        "arm": "v5_shipped",
+        "rss_before": 69.539,
+        "rss_after": 69.555
+      },
+      {
+        "round": 3,
+        "pos": 0,
+        "arm": "matched_m0_stage_b",
+        "rss_before": 69.555,
+        "rss_after": 69.562
+      },
+      {
+        "round": 3,
+        "pos": 1,
+        "arm": "stage_b_candidate",
+        "rss_before": 69.562,
+        "rss_after": 69.566
+      },
+      {
+        "round": 3,
+        "pos": 2,
+        "arm": "frozen_cicesq_rc",
+        "rss_before": 69.566,
+        "rss_after": 69.566
+      },
+      {
+        "round": 3,
+        "pos": 3,
+        "arm": "v5_shipped",
+        "rss_before": 69.566,
+        "rss_after": 69.566
+      },
+      {
+        "round": 4,
+        "pos": 0,
+        "arm": "frozen_cicesq_rc",
+        "rss_before": 69.566,
+        "rss_after": 69.566
+      },
+      {
+        "round": 4,
+        "pos": 1,
+        "arm": "v5_shipped",
+        "rss_before": 69.566,
+        "rss_after": 69.566
+      },
+      {
+        "round": 4,
+        "pos": 2,
+        "arm": "matched_m0_stage_b",
+        "rss_before": 69.566,
+        "rss_after": 69.812
+      },
+      {
+        "round": 4,
+        "pos": 3,
+        "arm": "stage_b_candidate",
+        "rss_before": 69.812,
+        "rss_after": 70.227
+      }
+    ],
+    "memory_end": {
+      "rss_mib": 70.273,
+      "peak_rss_mib": 70.273
+    },
+    "candidate_spikes": [
+      {
+        "req": 1423,
+        "round": 1,
+        "arm_order": 3,
+        "arm": "stage_b_candidate",
+        "uid": "SS1_Phase6::128::ENT_CUBE",
+        "wall_ms": 96.8536,
+        "gc_ms": 82.3005,
+        "net_ms": 14.5531,
+        "gc_n": 1,
+        "g0_n": 0,
+        "g1_n": 0,
+        "g2_n": 1,
+        "g0_ms": 0.0,
+        "g1_ms": 0.0,
+        "g2_ms": 82.3005,
+        "collected": 3146,
+        "c_before": [
+          2,
+          0,
+          29
+        ],
+        "c_after": [
+          0,
+          0,
+          0
+        ],
+        "disabled": null,
+        "case_median_ms": 13.205,
+        "excess_ms": 83.649,
+        "gc_share_of_excess": 0.9839,
+        "explained_by_gc": true
+      },
+      {
+        "req": 2490,
+        "round": 3,
+        "arm_order": 1,
+        "arm": "stage_b_candidate",
+        "uid": "S2_48::085::S2_11_regtri22_skew_SA_BC",
+        "wall_ms": 42.7804,
+        "gc_ms": 34.4947,
+        "net_ms": 8.2857,
+        "gc_n": 1,
+        "g0_n": 0,
+        "g1_n": 0,
+        "g2_n": 1,
+        "g0_ms": 0.0,
+        "g1_ms": 0.0,
+        "g2_ms": 34.4947,
+        "collected": 3098,
+        "c_before": [
+          173,
+          0,
+          27
+        ],
+        "c_after": [
+          0,
+          0,
+          0
+        ],
+        "disabled": null,
+        "case_median_ms": 9.786,
+        "excess_ms": 32.994,
+        "gc_share_of_excess": 1.0455,
+        "explained_by_gc": true
+      },
+      {
+        "req": 3601,
+        "round": 4,
+        "arm_order": 3,
+        "arm": "stage_b_candidate",
+        "uid": "S2_48::086::S2_12_cuboid236_angle_ACp_ABCD",
+        "wall_ms": 41.7693,
+        "gc_ms": 0.2902,
+        "net_ms": 41.4791,
+        "gc_n": 1,
+        "g0_n": 1,
+        "g1_n": 0,
+        "g2_n": 0,
+        "g0_ms": 0.2902,
+        "g1_ms": 0.0,
+        "g2_ms": 0.0,
+        "collected": 134,
+        "c_before": [
+          2,
+          1,
+          15
+        ],
+        "c_after": [
+          0,
+          2,
+          15
+        ],
+        "disabled": null,
+        "case_median_ms": 20.12,
+        "excess_ms": 21.65,
+        "gc_share_of_excess": 0.0134,
+        "explained_by_gc": false
+      },
+      {
+        "req": 2408,
+        "round": 3,
+        "arm_order": 1,
+        "arm": "stage_b_candidate",
+        "uid": "Prospective_75::003::P75_04_dpp_regsq",
+        "wall_ms": 33.8186,
+        "gc_ms": 0.1377,
+        "net_ms": 33.6809,
+        "gc_n": 1,
+        "g0_n": 1,
+        "g1_n": 0,
+        "g2_n": 0,
+        "g0_ms": 0.1377,
+        "g1_ms": 0.0,
+        "g2_ms": 0.0,
+        "collected": 359,
+        "c_before": [
+          306,
+          2,
+          22
+        ],
+        "c_after": [
+          0,
+          3,
+          22
+        ],
+        "disabled": null,
+        "case_median_ms": 10.811,
+        "excess_ms": 23.007,
+        "gc_share_of_excess": 0.006,
+        "explained_by_gc": false
+      },
+      {
+        "req": 3599,
+        "round": 4,
+        "arm_order": 3,
+        "arm": "stage_b_candidate",
+        "uid": "S2_48::084::S2_10_righttri34_12_skew_BC_SA",
+        "wall_ms": 31.8845,
+        "gc_ms": 0,
+        "net_ms": 31.8845,
+        "gc_n": 0,
+        "g0_n": 0,
+        "g1_n": 0,
+        "g2_n": 0,
+        "g0_ms": 0.0,
+        "g1_ms": 0.0,
+        "g2_ms": 0.0,
+        "collected": 0,
+        "c_before": [
+          2,
+          0,
+          15
+        ],
+        "c_after": [
+          182,
+          0,
+          15
+        ],
+        "disabled": null,
+        "case_median_ms": 7.221,
+        "excess_ms": 24.664,
+        "gc_share_of_excess": 0.0,
+        "explained_by_gc": false
+      },
+      {
+        "req": 2411,
+        "round": 3,
+        "arm_order": 1,
+        "arm": "stage_b_candidate",
+        "uid": "Prospective_75::006::P75_07_skew_sq_pyr",
+        "wall_ms": 31.5601,
+        "gc_ms": 0.8666,
+        "net_ms": 30.6935,
+        "gc_n": 1,
+        "g0_n": 1,
+        "g1_n": 0,
+        "g2_n": 0,
+        "g0_ms": 0.8666,
+        "g1_ms": 0.0,
+        "g2_ms": 0.0,
+        "collected": 275,
+        "c_before": [
+          2,
+          4,
+          22
+        ],
+        "c_after": [
+          0,
+          5,
+          22
+        ],
+        "disabled": null,
+        "case_median_ms": 8.329,
+        "excess_ms": 23.231,
+        "gc_share_of_excess": 0.0373,
+        "explained_by_gc": false
+      },
+      {
+        "req": 1791,
+        "round": 2,
+        "arm_order": 1,
+        "arm": "stage_b_candidate",
+        "uid": "SS1_Phase6::126::ENT_RIGHT_PRISM",
+        "wall_ms": 28.534,
+        "gc_ms": 0.6896,
+        "net_ms": 27.8444,
+        "gc_n": 1,
+        "g0_n": 1,
+        "g1_n": 0,
+        "g2_n": 0,
+        "g0_ms": 0.6896,
+        "g1_ms": 0.0,
+        "g2_ms": 0.0,
+        "collected": 267,
+        "c_before": [
+          267,
+          0,
+          19
+        ],
+        "c_after": [
+          0,
+          1,
+          19
+        ],
+        "disabled": null,
+        "case_median_ms": 7.607,
+        "excess_ms": 20.926,
+        "gc_share_of_excess": 0.033,
+        "explained_by_gc": false
+      },
+      {
+        "req": 1691,
+        "round": 2,
+        "arm_order": 1,
+        "arm": "stage_b_candidate",
+        "uid": "Prospective_75::026::P75_27_sec_sq_mid",
+        "wall_ms": 27.3026,
+        "gc_ms": 0,
+        "net_ms": 27.3026,
+        "gc_n": 0,
+        "g0_n": 0,
+        "g1_n": 0,
+        "g2_n": 0,
+        "g0_ms": 0.0,
+        "g1_ms": 0.0,
+        "g2_ms": 0.0,
+        "collected": 0,
+        "c_before": [
+          2,
+          11,
+          13
+        ],
+        "c_after": [
+          335,
+          11,
+          13
+        ],
+        "disabled": null,
+        "case_median_ms": 8.391,
+        "excess_ms": 18.912,
+        "gc_share_of_excess": 0.0,
+        "explained_by_gc": false
+      },
+      {
+        "req": 2409,
+        "round": 3,
+        "arm_order": 1,
+        "arm": "stage_b_candidate",
+        "uid": "Prospective_75::004::P75_05_dpp_rhomb",
+        "wall_ms": 24.2882,
+        "gc_ms": 0,
+        "net_ms": 24.2882,
+        "gc_n": 0,
+        "g0_n": 0,
+        "g1_n": 0,
+        "g2_n": 0,
+        "g0_ms": 0.0,
+        "g1_ms": 0.0,
+        "g2_ms": 0.0,
+        "collected": 0,
+        "c_before": [
+          2,
+          3,
+          22
+        ],
+        "c_after": [
+          294,
+          3,
+          22
+        ],
+        "disabled": null,
+        "case_median_ms": 8.714,
+        "excess_ms": 15.574,
+        "gc_share_of_excess": 0.0,
+        "explained_by_gc": false
+      },
+      {
+        "req": 2431,
+        "round": 3,
+        "arm_order": 1,
+        "arm": "stage_b_candidate",
+        "uid": "Prospective_75::026::P75_27_sec_sq_mid",
+        "wall_ms": 23.4194,
+        "gc_ms": 0,
+        "net_ms": 23.4194,
+        "gc_n": 0,
+        "g0_n": 0,
+        "g1_n": 0,
+        "g2_n": 0,
+        "g0_ms": 0.0,
+        "g1_ms": 0.0,
+        "g2_ms": 0.0,
+        "collected": 0,
+        "c_before": [
+          2,
+          4,
+          23
+        ],
+        "c_after": [
+          335,
+          4,
+          23
+        ],
+        "disabled": null,
+        "case_median_ms": 8.391,
+        "excess_ms": 15.028,
+        "gc_share_of_excess": 0.0,
+        "explained_by_gc": false
+      },
+      {
+        "req": 2430,
+        "round": 3,
+        "arm_order": 1,
+        "arm": "stage_b_candidate",
+        "uid": "Prospective_75::025::P75_26_sec_cuboid",
+        "wall_ms": 21.7413,
+        "gc_ms": 0.3132,
+        "net_ms": 21.4281,
+        "gc_n": 1,
+        "g0_n": 1,
+        "g1_n": 0,
+        "g2_n": 0,
+        "g0_ms": 0.3132,
+        "g1_ms": 0.0,
+        "g2_ms": 0.0,
+        "collected": 351,
+        "c_before": [
+          371,
+          3,
+          23
+        ],
+        "c_after": [
+          0,
+          4,
+          23
+        ],
+        "disabled": null,
+        "case_median_ms": 10.351,
+        "excess_ms": 11.39,
+        "gc_share_of_excess": 0.0275,
+        "explained_by_gc": false
+      },
+      {
+        "req": 1692,
+        "round": 2,
+        "arm_order": 1,
+        "arm": "stage_b_candidate",
+        "uid": "Prospective_75::027::P75_28_sec_tri_mids",
+        "wall_ms": 20.0764,
+        "gc_ms": 0.7372,
+        "net_ms": 19.3392,
+        "gc_n": 1,
+        "g0_n": 0,
+        "g1_n": 1,
+        "g2_n": 0,
+        "g0_ms": 0.0,
+        "g1_ms": 0.7372,
+        "g2_ms": 0.0,
+        "collected": 571,
+        "c_before": [
+          326,
+          11,
+          13
+        ],
+        "c_after": [
+          0,
+          0,
+          14
+        ],
+        "disabled": null,
+        "case_median_ms": 8.757,
+        "excess_ms": 11.32,
+        "gc_share_of_excess": 0.0651,
+        "explained_by_gc": false
+      }
+    ],
+    "all_spikes_count": 59
+  },
+  "linux_alloc": {
+    "schema": "circ-alloc-diag/1",
+    "platform": "linux",
+    "per_arm": {
+      "mp1": {
+        "v5_shipped": {
+          "mean_req_peak_kib": 581.84,
+          "p95_req_peak_kib": 790.37,
+          "max_req_peak_kib": 923.63,
+          "gc_counts_before": [
+            9,
+            0,
+            0
+          ],
+          "gc_counts_after": [
+            0,
+            4,
+            7
+          ],
+          "focus_peak_kib": {
+            "Prospective_75::003::P75_04_dpp_regsq": 246.16,
+            "Prospective_75::007::P75_08_skew_rtri_pyr": 274.79,
+            "Prospective_75::013::P75_14_alp_regtri_prism": 299.72,
+            "Prospective_75::019::P75_20_dih_cuboid": 395.51,
+            "Prospective_75::045::P75_46_mg_cuboid": 531.64,
+            "Prospective_75::046::P75_47_mg_rtri": 727.99
+          },
+          "top_net_allocs": [
+            {
+              "loc": "backend/app/simulation/construction/graph.py:251",
+              "size_diff_kib": 76.39,
+              "count_diff": 594
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:518",
+              "size_diff_kib": 61.5,
+              "count_diff": 1312
+            },
+            {
+              "loc": "<string>:5",
+              "size_diff_kib": 50.39,
+              "count_diff": 807
+            },
+            {
+              "loc": "/usr/local/lib/python3.12/re/_compiler.py:766",
+              "size_diff_kib": 49.79,
+              "count_diff": 38
+            },
+            {
+              "loc": "backend/app/simulation/construction/objects.py:162",
+              "size_diff_kib": 32.23,
+              "count_diff": 366
+            },
+            {
+              "loc": "backend/app/simulation/construction/graph.py:246",
+              "size_diff_kib": 24.25,
+              "count_diff": 388
+            },
+            {
+              "loc": "backend/app/simulation/construction/state.py:1083",
+              "size_diff_kib": 17.17,
+              "count_diff": 314
+            },
+            {
+              "loc": "backend/app/simulation/construction/objects.py:160",
+              "size_diff_kib": 13.45,
+              "count_diff": 153
+            },
+            {
+              "loc": "backend/app/simulation/construction/graph.py:281",
+              "size_diff_kib": 11.86,
+              "count_diff": 130
+            },
+            {
+              "loc": "backend/app/simulation/construction/graph.py:989",
+              "size_diff_kib": 11.0,
+              "count_diff": 19
+            }
+          ]
+        },
+        "frozen_cicesq_rc": {
+          "mean_req_peak_kib": 545.79,
+          "p95_req_peak_kib": 697.16,
+          "max_req_peak_kib": 835.36,
+          "gc_counts_before": [
+            7,
+            0,
+            0
+          ],
+          "gc_counts_after": [
+            0,
+            0,
+            9
+          ],
+          "focus_peak_kib": {
+            "Prospective_75::003::P75_04_dpp_regsq": 225.64,
+            "Prospective_75::007::P75_08_skew_rtri_pyr": 288.31,
+            "Prospective_75::013::P75_14_alp_regtri_prism": 340.16,
+            "Prospective_75::019::P75_20_dih_cuboid": 393.84,
+            "Prospective_75::045::P75_46_mg_cuboid": 526.04,
+            "Prospective_75::046::P75_47_mg_rtri": 835.36
+          },
+          "top_net_allocs": [
+            {
+              "loc": "backend/app/simulation/construction/graph.py:251",
+              "size_diff_kib": 76.41,
+              "count_diff": 595
+            },
+            {
+              "loc": "<string>:5",
+              "size_diff_kib": 42.92,
+              "count_diff": 688
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:518",
+              "size_diff_kib": 37.66,
+              "count_diff": 803
+            },
+            {
+              "loc": "backend/app/simulation/construction/objects.py:162",
+              "size_diff_kib": 33.1,
+              "count_diff": 375
+            },
+            {
+              "loc": "backend/app/simulation/construction/graph.py:246",
+              "size_diff_kib": 22.62,
+              "count_diff": 362
+            },
+            {
+              "loc": "backend/app/simulation/construction/objects.py:160",
+              "size_diff_kib": 13.43,
+              "count_diff": 153
+            },
+            {
+              "loc": "backend/app/simulation/construction/graph.py:281",
+              "size_diff_kib": 13.23,
+              "count_diff": 153
+            },
+            {
+              "loc": "backend/app/simulation/geometry/metric.py:77",
+              "size_diff_kib": 11.0,
+              "count_diff": 176
+            },
+            {
+              "loc": "backend/app/simulation/geometry/metric.py:64",
+              "size_diff_kib": 10.69,
+              "count_diff": 171
+            },
+            {
+              "loc": "backend/app/simulation/construction/state.py:1083",
+              "size_diff_kib": 9.13,
+              "count_diff": 167
+            }
+          ]
+        },
+        "stage_b_candidate": {
+          "mean_req_peak_kib": 537.34,
+          "p95_req_peak_kib": 688.36,
+          "max_req_peak_kib": 823.8,
+          "gc_counts_before": [
+            7,
+            0,
+            0
+          ],
+          "gc_counts_after": [
+            0,
+            0,
+            9
+          ],
+          "focus_peak_kib": {
+            "Prospective_75::003::P75_04_dpp_regsq": 225.79,
+            "Prospective_75::007::P75_08_skew_rtri_pyr": 280.48,
+            "Prospective_75::013::P75_14_alp_regtri_prism": 332.27,
+            "Prospective_75::019::P75_20_dih_cuboid": 385.95,
+            "Prospective_75::045::P75_46_mg_cuboid": 517.86,
+            "Prospective_75::046::P75_47_mg_rtri": 823.8
+          },
+          "top_net_allocs": [
+            {
+              "loc": "backend/app/simulation/construction/graph.py:251",
+              "size_diff_kib": 76.41,
+              "count_diff": 595
+            },
+            {
+              "loc": "<string>:5",
+              "size_diff_kib": 42.92,
+              "count_diff": 688
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:518",
+              "size_diff_kib": 37.66,
+              "count_diff": 803
+            },
+            {
+              "loc": "backend/app/simulation/construction/objects.py:162",
+              "size_diff_kib": 33.18,
+              "count_diff": 376
+            },
+            {
+              "loc": "backend/app/simulation/construction/graph.py:246",
+              "size_diff_kib": 22.62,
+              "count_diff": 362
+            },
+            {
+              "loc": "backend/app/simulation/construction/objects.py:160",
+              "size_diff_kib": 13.28,
+              "count_diff": 151
+            },
+            {
+              "loc": "backend/app/simulation/construction/graph.py:281",
+              "size_diff_kib": 13.23,
+              "count_diff": 153
+            },
+            {
+              "loc": "backend/app/simulation/geometry/metric.py:77",
+              "size_diff_kib": 11.0,
+              "count_diff": 176
+            },
+            {
+              "loc": "backend/app/simulation/geometry/metric.py:64",
+              "size_diff_kib": 10.69,
+              "count_diff": 171
+            },
+            {
+              "loc": "backend/app/simulation/construction/state.py:1083",
+              "size_diff_kib": 9.13,
+              "count_diff": 167
+            }
+          ]
+        },
+        "matched_m0_stage_b": {
+          "mean_req_peak_kib": 1477.64,
+          "p95_req_peak_kib": 1991.12,
+          "max_req_peak_kib": 2028.94,
+          "gc_counts_before": [
+            7,
+            0,
+            0
+          ],
+          "gc_counts_after": [
+            0,
+            1,
+            10
+          ],
+          "focus_peak_kib": {
+            "Prospective_75::003::P75_04_dpp_regsq": 225.54,
+            "Prospective_75::007::P75_08_skew_rtri_pyr": 308.25,
+            "Prospective_75::013::P75_14_alp_regtri_prism": 310.42,
+            "Prospective_75::019::P75_20_dih_cuboid": 390.6,
+            "Prospective_75::045::P75_46_mg_cuboid": 505.07,
+            "Prospective_75::046::P75_47_mg_rtri": 1520.32
+          },
+          "top_net_allocs": [
+            {
+              "loc": "backend/app/simulation/construction/state.py:107",
+              "size_diff_kib": 435.99,
+              "count_diff": 1379
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:517",
+              "size_diff_kib": 181.3,
+              "count_diff": 164
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:518",
+              "size_diff_kib": 143.0,
+              "count_diff": 3050
+            },
+            {
+              "loc": "backend/app/simulation/construction/graph.py:251",
+              "size_diff_kib": 76.2,
+              "count_diff": 592
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:510",
+              "size_diff_kib": 42.7,
+              "count_diff": 446
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:508",
+              "size_diff_kib": 42.35,
+              "count_diff": 435
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:486",
+              "size_diff_kib": 42.34,
+              "count_diff": 443
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:489",
+              "size_diff_kib": 40.7,
+              "count_diff": 429
+            },
+            {
+              "loc": "<string>:5",
+              "size_diff_kib": 39.24,
+              "count_diff": 629
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:493",
+              "size_diff_kib": 36.7,
+              "count_diff": 348
+            }
+          ]
+        }
+      },
+      "mp3": {
+        "v5_shipped": {
+          "mean_req_peak_kib": 5556.34,
+          "p95_req_peak_kib": 11981.36,
+          "max_req_peak_kib": 12982.22,
+          "gc_counts_before": [
+            7,
+            0,
+            0
+          ],
+          "gc_counts_after": [
+            0,
+            7,
+            10
+          ],
+          "focus_peak_kib": {
+            "Prospective_75::003::P75_04_dpp_regsq": 3192.8,
+            "Prospective_75::007::P75_08_skew_rtri_pyr": 687.0,
+            "Prospective_75::013::P75_14_alp_regtri_prism": 4234.41,
+            "Prospective_75::019::P75_20_dih_cuboid": 4316.09,
+            "Prospective_75::045::P75_46_mg_cuboid": 8737.33,
+            "Prospective_75::046::P75_47_mg_rtri": 9164.31
+          },
+          "top_net_allocs": [
+            {
+              "loc": "backend/app/simulation/construction/state.py:107",
+              "size_diff_kib": 3839.55,
+              "count_diff": 10139
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:517",
+              "size_diff_kib": 2720.69,
+              "count_diff": 1296
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:518",
+              "size_diff_kib": 1269.2,
+              "count_diff": 27076
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:516",
+              "size_diff_kib": 240.16,
+              "count_diff": 650
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:486",
+              "size_diff_kib": 219.57,
+              "count_diff": 2310
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:508",
+              "size_diff_kib": 217.85,
+              "count_diff": 2189
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:510",
+              "size_diff_kib": 216.99,
+              "count_diff": 2288
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:493",
+              "size_diff_kib": 196.8,
+              "count_diff": 1866
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:489",
+              "size_diff_kib": 189.34,
+              "count_diff": 2052
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:468",
+              "size_diff_kib": 168.55,
+              "count_diff": 3082
+            }
+          ]
+        },
+        "frozen_cicesq_rc": {
+          "mean_req_peak_kib": 4392.49,
+          "p95_req_peak_kib": 9122.18,
+          "max_req_peak_kib": 10638.46,
+          "gc_counts_before": [
+            7,
+            0,
+            0
+          ],
+          "gc_counts_after": [
+            0,
+            2,
+            6
+          ],
+          "focus_peak_kib": {
+            "Prospective_75::003::P75_04_dpp_regsq": 2058.16,
+            "Prospective_75::007::P75_08_skew_rtri_pyr": 644.46,
+            "Prospective_75::013::P75_14_alp_regtri_prism": 700.06,
+            "Prospective_75::019::P75_20_dih_cuboid": 760.32,
+            "Prospective_75::045::P75_46_mg_cuboid": 3524.59,
+            "Prospective_75::046::P75_47_mg_rtri": 2954.8
+          },
+          "top_net_allocs": [
+            {
+              "loc": "backend/app/simulation/construction/state.py:107",
+              "size_diff_kib": 1199.02,
+              "count_diff": 3368
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:517",
+              "size_diff_kib": 897.56,
+              "count_diff": 432
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:518",
+              "size_diff_kib": 416.98,
+              "count_diff": 8895
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:486",
+              "size_diff_kib": 101.11,
+              "count_diff": 1042
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:510",
+              "size_diff_kib": 100.7,
+              "count_diff": 1038
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:508",
+              "size_diff_kib": 98.84,
+              "count_diff": 973
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:489",
+              "size_diff_kib": 87.8,
+              "count_diff": 928
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:468",
+              "size_diff_kib": 85.1,
+              "count_diff": 1556
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:493",
+              "size_diff_kib": 80.58,
+              "count_diff": 764
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:516",
+              "size_diff_kib": 76.93,
+              "count_diff": 217
+            }
+          ]
+        },
+        "stage_b_candidate": {
+          "mean_req_peak_kib": 3584.93,
+          "p95_req_peak_kib": 7152.43,
+          "max_req_peak_kib": 11116.42,
+          "gc_counts_before": [
+            7,
+            0,
+            0
+          ],
+          "gc_counts_after": [
+            65,
+            5,
+            0
+          ],
+          "focus_peak_kib": {
+            "Prospective_75::003::P75_04_dpp_regsq": 2003.4,
+            "Prospective_75::007::P75_08_skew_rtri_pyr": 639.7,
+            "Prospective_75::013::P75_14_alp_regtri_prism": 695.37,
+            "Prospective_75::019::P75_20_dih_cuboid": 755.5,
+            "Prospective_75::045::P75_46_mg_cuboid": 3699.77,
+            "Prospective_75::046::P75_47_mg_rtri": 3197.64
+          },
+          "top_net_allocs": [
+            {
+              "loc": "backend/app/simulation/construction/state.py:107",
+              "size_diff_kib": 612.23,
+              "count_diff": 1674
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:517",
+              "size_diff_kib": 427.52,
+              "count_diff": 204
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:518",
+              "size_diff_kib": 205.55,
+              "count_diff": 4385
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:508",
+              "size_diff_kib": 45.75,
+              "count_diff": 439
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:510",
+              "size_diff_kib": 44.99,
+              "count_diff": 467
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:486",
+              "size_diff_kib": 44.7,
+              "count_diff": 465
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:516",
+              "size_diff_kib": 39.41,
+              "count_diff": 103
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:493",
+              "size_diff_kib": 37.12,
+              "count_diff": 352
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:489",
+              "size_diff_kib": 35.38,
+              "count_diff": 385
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:523",
+              "size_diff_kib": 26.57,
+              "count_diff": 283
+            }
+          ]
+        },
+        "matched_m0_stage_b": {
+          "mean_req_peak_kib": 3964.83,
+          "p95_req_peak_kib": 6901.89,
+          "max_req_peak_kib": 9766.69,
+          "gc_counts_before": [
+            7,
+            0,
+            0
+          ],
+          "gc_counts_after": [
+            0,
+            4,
+            1
+          ],
+          "focus_peak_kib": {
+            "Prospective_75::003::P75_04_dpp_regsq": 1998.72,
+            "Prospective_75::007::P75_08_skew_rtri_pyr": 607.01,
+            "Prospective_75::013::P75_14_alp_regtri_prism": 659.49,
+            "Prospective_75::019::P75_20_dih_cuboid": 740.81,
+            "Prospective_75::045::P75_46_mg_cuboid": 2751.64,
+            "Prospective_75::046::P75_47_mg_rtri": 3957.93
+          },
+          "top_net_allocs": [
+            {
+              "loc": "backend/app/simulation/construction/state.py:107",
+              "size_diff_kib": 605.78,
+              "count_diff": 1646
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:517",
+              "size_diff_kib": 423.3,
+              "count_diff": 202
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:518",
+              "size_diff_kib": 204.58,
+              "count_diff": 4364
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:510",
+              "size_diff_kib": 44.7,
+              "count_diff": 464
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:486",
+              "size_diff_kib": 44.17,
+              "count_diff": 460
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:508",
+              "size_diff_kib": 43.7,
+              "count_diff": 421
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:516",
+              "size_diff_kib": 39.06,
+              "count_diff": 102
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:493",
+              "size_diff_kib": 37.12,
+              "count_diff": 352
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:489",
+              "size_diff_kib": 34.56,
+              "count_diff": 378
+            },
+            {
+              "loc": "backend/app/simulation/construction/graph.py:246",
+              "size_diff_kib": 32.94,
+              "count_diff": 527
+            }
+          ]
+        }
+      }
+    }
+  },
+  "windows_alloc": {
+    "schema": "circ-alloc-diag/1",
+    "platform": "win32",
+    "per_arm": {
+      "mp1": {
+        "v5_shipped": {
+          "mean_req_peak_kib": 523.49,
+          "p95_req_peak_kib": 715.54,
+          "max_req_peak_kib": 792.08,
+          "gc_counts_before": [
+            9,
+            0,
+            0
+          ],
+          "gc_counts_after": [
+            0,
+            4,
+            7
+          ],
+          "focus_peak_kib": {
+            "Prospective_75::003::P75_04_dpp_regsq": 246.16,
+            "Prospective_75::007::P75_08_skew_rtri_pyr": 274.78,
+            "Prospective_75::013::P75_14_alp_regtri_prism": 299.28,
+            "Prospective_75::019::P75_20_dih_cuboid": 394.46,
+            "Prospective_75::045::P75_46_mg_cuboid": 486.03,
+            "Prospective_75::046::P75_47_mg_rtri": 683.1
+          },
+          "top_net_allocs": [
+            {
+              "loc": "backend/app/simulation/construction/graph.py:251",
+              "size_diff_kib": 76.39,
+              "count_diff": 594
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:518",
+              "size_diff_kib": 61.5,
+              "count_diff": 1312
+            },
+            {
+              "loc": "<string>:5",
+              "size_diff_kib": 50.5,
+              "count_diff": 809
+            },
+            {
+              "loc": "backend/app/simulation/construction/objects.py:162",
+              "size_diff_kib": 32.23,
+              "count_diff": 366
+            },
+            {
+              "loc": "backend/app/simulation/construction/graph.py:246",
+              "size_diff_kib": 24.25,
+              "count_diff": 388
+            },
+            {
+              "loc": "backend/app/simulation/construction/state.py:1083",
+              "size_diff_kib": 20.02,
+              "count_diff": 366
+            },
+            {
+              "loc": "backend/app/simulation/construction/objects.py:160",
+              "size_diff_kib": 13.45,
+              "count_diff": 153
+            },
+            {
+              "loc": "backend/app/simulation/construction/graph.py:281",
+              "size_diff_kib": 11.86,
+              "count_diff": 130
+            },
+            {
+              "loc": "backend/app/simulation/geometry/metric.py:64",
+              "size_diff_kib": 10.25,
+              "count_diff": 164
+            },
+            {
+              "loc": "backend/app/simulation/construction/graph.py:318",
+              "size_diff_kib": 8.41,
+              "count_diff": 82
+            }
+          ]
+        },
+        "frozen_cicesq_rc": {
+          "mean_req_peak_kib": 537.34,
+          "p95_req_peak_kib": 688.39,
+          "max_req_peak_kib": 823.82,
+          "gc_counts_before": [
+            7,
+            0,
+            0
+          ],
+          "gc_counts_after": [
+            0,
+            0,
+            9
+          ],
+          "focus_peak_kib": {
+            "Prospective_75::003::P75_04_dpp_regsq": 225.63,
+            "Prospective_75::007::P75_08_skew_rtri_pyr": 280.3,
+            "Prospective_75::013::P75_14_alp_regtri_prism": 332.28,
+            "Prospective_75::019::P75_20_dih_cuboid": 385.8,
+            "Prospective_75::045::P75_46_mg_cuboid": 517.88,
+            "Prospective_75::046::P75_47_mg_rtri": 823.82
+          },
+          "top_net_allocs": [
+            {
+              "loc": "backend/app/simulation/construction/graph.py:251",
+              "size_diff_kib": 76.41,
+              "count_diff": 595
+            },
+            {
+              "loc": "<string>:5",
+              "size_diff_kib": 43.11,
+              "count_diff": 691
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:518",
+              "size_diff_kib": 37.66,
+              "count_diff": 803
+            },
+            {
+              "loc": "backend/app/simulation/construction/objects.py:162",
+              "size_diff_kib": 33.18,
+              "count_diff": 376
+            },
+            {
+              "loc": "backend/app/simulation/construction/graph.py:246",
+              "size_diff_kib": 22.44,
+              "count_diff": 359
+            },
+            {
+              "loc": "backend/app/simulation/construction/objects.py:160",
+              "size_diff_kib": 13.28,
+              "count_diff": 151
+            },
+            {
+              "loc": "backend/app/simulation/construction/graph.py:281",
+              "size_diff_kib": 13.23,
+              "count_diff": 153
+            },
+            {
+              "loc": "backend/app/simulation/geometry/metric.py:77",
+              "size_diff_kib": 11.0,
+              "count_diff": 176
+            },
+            {
+              "loc": "backend/app/simulation/geometry/metric.py:64",
+              "size_diff_kib": 10.69,
+              "count_diff": 171
+            },
+            {
+              "loc": "backend/app/simulation/construction/state.py:1083",
+              "size_diff_kib": 9.08,
+              "count_diff": 166
+            }
+          ]
+        },
+        "stage_b_candidate": {
+          "mean_req_peak_kib": 537.35,
+          "p95_req_peak_kib": 688.36,
+          "max_req_peak_kib": 823.79,
+          "gc_counts_before": [
+            7,
+            0,
+            0
+          ],
+          "gc_counts_after": [
+            0,
+            0,
+            9
+          ],
+          "focus_peak_kib": {
+            "Prospective_75::003::P75_04_dpp_regsq": 225.78,
+            "Prospective_75::007::P75_08_skew_rtri_pyr": 280.45,
+            "Prospective_75::013::P75_14_alp_regtri_prism": 332.43,
+            "Prospective_75::019::P75_20_dih_cuboid": 385.94,
+            "Prospective_75::045::P75_46_mg_cuboid": 517.85,
+            "Prospective_75::046::P75_47_mg_rtri": 823.79
+          },
+          "top_net_allocs": [
+            {
+              "loc": "backend/app/simulation/construction/graph.py:251",
+              "size_diff_kib": 76.41,
+              "count_diff": 595
+            },
+            {
+              "loc": "<string>:5",
+              "size_diff_kib": 43.11,
+              "count_diff": 691
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:518",
+              "size_diff_kib": 37.66,
+              "count_diff": 803
+            },
+            {
+              "loc": "backend/app/simulation/construction/objects.py:162",
+              "size_diff_kib": 33.18,
+              "count_diff": 376
+            },
+            {
+              "loc": "backend/app/simulation/construction/graph.py:246",
+              "size_diff_kib": 22.44,
+              "count_diff": 359
+            },
+            {
+              "loc": "backend/app/simulation/construction/objects.py:160",
+              "size_diff_kib": 13.28,
+              "count_diff": 151
+            },
+            {
+              "loc": "backend/app/simulation/construction/graph.py:281",
+              "size_diff_kib": 13.23,
+              "count_diff": 153
+            },
+            {
+              "loc": "backend/app/simulation/geometry/metric.py:77",
+              "size_diff_kib": 11.0,
+              "count_diff": 176
+            },
+            {
+              "loc": "backend/app/simulation/geometry/metric.py:64",
+              "size_diff_kib": 10.69,
+              "count_diff": 171
+            },
+            {
+              "loc": "backend/app/simulation/construction/state.py:1083",
+              "size_diff_kib": 9.08,
+              "count_diff": 166
+            }
+          ]
+        },
+        "matched_m0_stage_b": {
+          "mean_req_peak_kib": 547.22,
+          "p95_req_peak_kib": 687.05,
+          "max_req_peak_kib": 1441.24,
+          "gc_counts_before": [
+            7,
+            0,
+            0
+          ],
+          "gc_counts_after": [
+            0,
+            9,
+            9
+          ],
+          "focus_peak_kib": {
+            "Prospective_75::003::P75_04_dpp_regsq": 225.53,
+            "Prospective_75::007::P75_08_skew_rtri_pyr": 308.24,
+            "Prospective_75::013::P75_14_alp_regtri_prism": 310.58,
+            "Prospective_75::019::P75_20_dih_cuboid": 390.59,
+            "Prospective_75::045::P75_46_mg_cuboid": 504.49,
+            "Prospective_75::046::P75_47_mg_rtri": 1441.24
+          },
+          "top_net_allocs": [
+            {
+              "loc": "backend/app/simulation/construction/graph.py:251",
+              "size_diff_kib": 76.36,
+              "count_diff": 593
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:518",
+              "size_diff_kib": 68.94,
+              "count_diff": 1470
+            },
+            {
+              "loc": "<string>:5",
+              "size_diff_kib": 39.43,
+              "count_diff": 632
+            },
+            {
+              "loc": "backend/app/simulation/construction/objects.py:162",
+              "size_diff_kib": 28.91,
+              "count_diff": 320
+            },
+            {
+              "loc": "backend/app/simulation/construction/graph.py:246",
+              "size_diff_kib": 23.19,
+              "count_diff": 371
+            },
+            {
+              "loc": "backend/app/simulation/construction/state.py:1083",
+              "size_diff_kib": 14.33,
+              "count_diff": 262
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:468",
+              "size_diff_kib": 14.22,
+              "count_diff": 260
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:497",
+              "size_diff_kib": 12.63,
+              "count_diff": 167
+            },
+            {
+              "loc": "backend/app/simulation/construction/objects.py:160",
+              "size_diff_kib": 10.94,
+              "count_diff": 121
+            },
+            {
+              "loc": "backend/app/simulation/geometry/metric.py:77",
+              "size_diff_kib": 10.06,
+              "count_diff": 161
+            }
+          ]
+        }
+      },
+      "mp3": {
+        "v5_shipped": {
+          "mean_req_peak_kib": 5434.08,
+          "p95_req_peak_kib": 10945.55,
+          "max_req_peak_kib": 12581.03,
+          "gc_counts_before": [
+            7,
+            0,
+            0
+          ],
+          "gc_counts_after": [
+            0,
+            9,
+            7
+          ],
+          "focus_peak_kib": {
+            "Prospective_75::003::P75_04_dpp_regsq": 3148.71,
+            "Prospective_75::007::P75_08_skew_rtri_pyr": 685.1,
+            "Prospective_75::013::P75_14_alp_regtri_prism": 4207.5,
+            "Prospective_75::019::P75_20_dih_cuboid": 4280.36,
+            "Prospective_75::045::P75_46_mg_cuboid": 9098.29,
+            "Prospective_75::046::P75_47_mg_rtri": 9511.55
+          },
+          "top_net_allocs": [
+            {
+              "loc": "backend/app/simulation/construction/state.py:107",
+              "size_diff_kib": 2194.77,
+              "count_diff": 6002
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:517",
+              "size_diff_kib": 1603.0,
+              "count_diff": 768
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:518",
+              "size_diff_kib": 751.78,
+              "count_diff": 16038
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:516",
+              "size_diff_kib": 139.16,
+              "count_diff": 386
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:486",
+              "size_diff_kib": 138.36,
+              "count_diff": 1449
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:508",
+              "size_diff_kib": 137.59,
+              "count_diff": 1394
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:510",
+              "size_diff_kib": 136.6,
+              "count_diff": 1434
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:489",
+              "size_diff_kib": 123.36,
+              "count_diff": 1321
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:493",
+              "size_diff_kib": 120.87,
+              "count_diff": 1146
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:468",
+              "size_diff_kib": 114.24,
+              "count_diff": 2089
+            }
+          ]
+        },
+        "frozen_cicesq_rc": {
+          "mean_req_peak_kib": 3749.3,
+          "p95_req_peak_kib": 9086.55,
+          "max_req_peak_kib": 11020.92,
+          "gc_counts_before": [
+            7,
+            0,
+            0
+          ],
+          "gc_counts_after": [
+            0,
+            9,
+            2
+          ],
+          "focus_peak_kib": {
+            "Prospective_75::003::P75_04_dpp_regsq": 1957.37,
+            "Prospective_75::007::P75_08_skew_rtri_pyr": 633.77,
+            "Prospective_75::013::P75_14_alp_regtri_prism": 689.33,
+            "Prospective_75::019::P75_20_dih_cuboid": 749.54,
+            "Prospective_75::045::P75_46_mg_cuboid": 3392.05,
+            "Prospective_75::046::P75_47_mg_rtri": 3151.64
+          },
+          "top_net_allocs": [
+            {
+              "loc": "backend/app/simulation/construction/state.py:107",
+              "size_diff_kib": 601.79,
+              "count_diff": 1650
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:517",
+              "size_diff_kib": 423.3,
+              "count_diff": 202
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:518",
+              "size_diff_kib": 204.06,
+              "count_diff": 4353
+            },
+            {
+              "loc": "backend/app/simulation/construction/graph.py:246",
+              "size_diff_kib": 52.88,
+              "count_diff": 846
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:486",
+              "size_diff_kib": 44.45,
+              "count_diff": 461
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:508",
+              "size_diff_kib": 43.87,
+              "count_diff": 423
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:510",
+              "size_diff_kib": 42.34,
+              "count_diff": 443
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:516",
+              "size_diff_kib": 39.02,
+              "count_diff": 102
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:468",
+              "size_diff_kib": 38.55,
+              "count_diff": 705
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:493",
+              "size_diff_kib": 36.7,
+              "count_diff": 348
+            }
+          ]
+        },
+        "stage_b_candidate": {
+          "mean_req_peak_kib": 4405.21,
+          "p95_req_peak_kib": 9425.34,
+          "max_req_peak_kib": 10833.47,
+          "gc_counts_before": [
+            7,
+            0,
+            0
+          ],
+          "gc_counts_after": [
+            0,
+            11,
+            3
+          ],
+          "focus_peak_kib": {
+            "Prospective_75::003::P75_04_dpp_regsq": 1957.52,
+            "Prospective_75::007::P75_08_skew_rtri_pyr": 634.6,
+            "Prospective_75::013::P75_14_alp_regtri_prism": 690.17,
+            "Prospective_75::019::P75_20_dih_cuboid": 750.29,
+            "Prospective_75::045::P75_46_mg_cuboid": 3329.92,
+            "Prospective_75::046::P75_47_mg_rtri": 5153.15
+          },
+          "top_net_allocs": [
+            {
+              "loc": "backend/app/simulation/construction/state.py:107",
+              "size_diff_kib": 1002.3,
+              "count_diff": 2851
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:517",
+              "size_diff_kib": 758.6,
+              "count_diff": 366
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:518",
+              "size_diff_kib": 352.5,
+              "count_diff": 7520
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:486",
+              "size_diff_kib": 85.4,
+              "count_diff": 879
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:508",
+              "size_diff_kib": 83.38,
+              "count_diff": 829
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:510",
+              "size_diff_kib": 83.11,
+              "count_diff": 859
+            },
+            {
+              "loc": "<string>:5",
+              "size_diff_kib": 80.98,
+              "count_diff": 1296
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:468",
+              "size_diff_kib": 74.27,
+              "count_diff": 1358
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:489",
+              "size_diff_kib": 73.91,
+              "count_diff": 781
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:493",
+              "size_diff_kib": 67.29,
+              "count_diff": 638
+            }
+          ]
+        },
+        "matched_m0_stage_b": {
+          "mean_req_peak_kib": 3983.04,
+          "p95_req_peak_kib": 9155.86,
+          "max_req_peak_kib": 10677.41,
+          "gc_counts_before": [
+            7,
+            0,
+            0
+          ],
+          "gc_counts_after": [
+            0,
+            10,
+            8
+          ],
+          "focus_peak_kib": {
+            "Prospective_75::003::P75_04_dpp_regsq": 1611.25,
+            "Prospective_75::007::P75_08_skew_rtri_pyr": 589.3,
+            "Prospective_75::013::P75_14_alp_regtri_prism": 641.87,
+            "Prospective_75::019::P75_20_dih_cuboid": 723.2,
+            "Prospective_75::045::P75_46_mg_cuboid": 2610.76,
+            "Prospective_75::046::P75_47_mg_rtri": 3883.32
+          },
+          "top_net_allocs": [
+            {
+              "loc": "backend/app/simulation/construction/state.py:107",
+              "size_diff_kib": 1708.83,
+              "count_diff": 4771
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:517",
+              "size_diff_kib": 1249.28,
+              "count_diff": 600
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:518",
+              "size_diff_kib": 584.5,
+              "count_diff": 12469
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:508",
+              "size_diff_kib": 134.36,
+              "count_diff": 1322
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:486",
+              "size_diff_kib": 132.97,
+              "count_diff": 1382
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:510",
+              "size_diff_kib": 132.73,
+              "count_diff": 1380
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:489",
+              "size_diff_kib": 113.4,
+              "count_diff": 1215
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:493",
+              "size_diff_kib": 111.38,
+              "count_diff": 1056
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:516",
+              "size_diff_kib": 109.34,
+              "count_diff": 301
+            },
+            {
+              "loc": "backend/app/simulation/construction/planner.py:468",
+              "size_diff_kib": 102.27,
+              "count_diff": 1870
+            }
+          ]
+        }
+      }
+    }
+  },
+  "comparison": {
+    "linux_wall_p95_cand_vs_v5_ratio": 0.8655,
+    "linux_net_excl_gc_p95_cand_vs_v5_ratio": 0.8507,
+    "windows_wall_p95_cand_vs_v5_ratio": 0.723,
+    "windows_net_excl_gc_p95_cand_vs_v5_ratio": 0.7192,
+    "linux_candidate_spikes_total": 28,
+    "linux_candidate_spikes_explained_by_gc": 2,
+    "linux_candidate_spikes_gc_ge_50pct": 2,
+    "windows_candidate_spikes_total": 12,
+    "windows_candidate_spikes_explained_by_gc": 2,
+    "windows_candidate_spikes_gc_ge_50pct": 2
+  },
+  "diagnosis_observations": {
+    "sbrc_seed_arm_order_note": "In SBRC, `random.Random(20261205+1)` placed `matched_m0_stage_b` first in 4/5 rounds, aligning CPython gen-2 GC sweeps onto the following `stage_b_candidate` block (`P75_14`, `P75_08`, `P75_20`, `P75_04`) on both Linux and Windows.",
+    "causal_gc_criteria": "Requires >=50% of candidate tail spikes to have >=50% GC excess share AND net (excl. GC) p95 ratio <= 1.05 on Linux/Windows."
+  },
+  "verdicts": [
+    "GC_LATENCY_HYPOTHESIS_INCONCLUSIVE"
+  ]
+}

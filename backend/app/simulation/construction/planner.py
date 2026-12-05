@@ -8,6 +8,7 @@ import time
 import tracemalloc
 from dataclasses import dataclass, replace
 from fractions import Fraction
+from types import MappingProxyType
 from typing import Any
 
 from app.simulation.geometry import exact as E
@@ -359,12 +360,14 @@ def _apply_candidate_step(
             op_cache[key] = res
             op_cache["__misses__"] = op_cache.get("__misses__", 0) + 1
 
-    new_objects = dict(state.objects)
-    new_key_to_ids: dict[str, list[str]] = {k: list(v) for k, v in state.key_to_ids.items()}
-    new_last_node = dict(state.last_node_by_object)
-    new_rels = set(state.relations)
-    new_rel_nodes = dict(state.relation_node_ids)
-    new_aliases = dict(state.label_aliases)
+    new_objects: dict[str, ConstructionObject] | None = None
+    objects_view = state.objects
+    new_key_to_ids: dict[str, tuple[str, ...]] | None = None
+    key_to_ids_view = state.key_to_ids
+    new_last_node: dict[str, str] | None = None
+    new_rels_added: list[tuple[str, tuple[str, ...]]] = []
+    new_rel_nodes: dict[tuple[str, tuple[str, ...]], str] | None = None
+    new_aliases: dict[str, str] | None = None
 
     nid = f"n_step_{state.depth + 1}_{step_seq}_{operator_id.replace('op.', '')}"
     dep_nids = list(
@@ -411,7 +414,7 @@ def _apply_candidate_step(
 
     for slot, val in out_exact.items():
         ckey = out_canonical_keys[slot]
-        existing_ids = new_key_to_ids.get(ckey, [])
+        existing_ids = key_to_ids_view.get(ckey, ())
         if isinstance(val, CurvedSectionWitness):
             okind = "curved_section3"
         elif isinstance(val, Circle3Witness):
@@ -420,10 +423,12 @@ def _apply_candidate_step(
             okind = "curved_solid3"
         else:
             okind = kind_map.get(slot, "point3")
-        reusable = next((eid for eid in existing_ids if eid in new_objects and new_objects[eid].object_kind == okind), None)
+        reusable = next((eid for eid in existing_ids if eid in objects_view and objects_view[eid].object_kind == okind), None)
         base_lbl = overrides.get(slot)
         if reusable is not None:
-            if base_lbl and base_lbl != reusable and base_lbl not in new_objects:
+            if base_lbl and base_lbl != reusable and base_lbl not in objects_view:
+                if new_aliases is None:
+                    new_aliases = dict(state.label_aliases)
                 new_aliases[base_lbl] = reusable
             reused_outputs[slot] = reusable
             slot_objects[slot] = reusable
@@ -435,19 +440,22 @@ def _apply_candidate_step(
         if not base_lbl:
             prefix = {"point3": "AuxP", "segment3": "aux_seg", "line3": "aux_ln", "plane3": "aux_pl", "section": "sec", "sphere3": "sph", "circle3": "circ", "curved_solid3": "csolid", "curved_section3": "csec"}.get(okind, "aux")
             idx_num = 1
-            while f"{prefix}_{idx_num}" in new_objects:
+            while f"{prefix}_{idx_num}" in objects_view:
                 idx_num += 1
             base_lbl = f"{prefix}_{idx_num}"
         oid = base_lbl
-        if oid in new_objects:
+        if oid in objects_view:
             suffix = 2
-            while f"{base_lbl}_{suffix}" in new_objects:
+            while f"{base_lbl}_{suffix}" in objects_view:
                 suffix += 1
             oid = f"{base_lbl}_{suffix}"
         obj_origin = "DERIVED_OBJECT" if origin == "DERIVED_OBJECT" else "AUXILIARY_CONSTRUCTION"
         if obj_origin == "AUXILIARY_CONSTRUCTION":
             new_aux_count += 1
 
+        if new_objects is None:
+            new_objects = dict(state.objects)
+            objects_view = new_objects
         new_objects[oid] = ConstructionObject(
             object_id=oid,
             object_kind=okind,  # type: ignore[arg-type]
@@ -459,20 +467,29 @@ def _apply_candidate_step(
             supporting_node_id=nid,
             metadata={"operator_id": operator_id, "registry_function_id": spec.registry_function_id},
         )
-        new_key_to_ids.setdefault(ckey, []).append(oid)
+        if new_key_to_ids is None:
+            new_key_to_ids = dict(state.key_to_ids)
+            key_to_ids_view = new_key_to_ids
+        new_key_to_ids[ckey] = (*new_key_to_ids.get(ckey, ()), oid)
+        if new_last_node is None:
+            new_last_node = dict(state.last_node_by_object)
         new_last_node[oid] = nid
         created_out_ids.append(oid)
         slot_objects[slot] = oid
 
+    rel_nodes_view = state.relation_node_ids
     for rel_kind, rel_ops, sym in res.get("relations", []):
         r = (rel_kind, tuple(sorted(rel_ops)) if sym else tuple(rel_ops))
-        new_rels.add(r)
-        if r not in new_rel_nodes:
+        if r not in state.relations:
+            new_rels_added.append(r)
+        if r not in rel_nodes_view:
+            if new_rel_nodes is None:
+                new_rel_nodes = dict(state.relation_node_ids)
+                rel_nodes_view = new_rel_nodes
             new_rel_nodes[r] = nid
 
-    newly_added_rels = new_rels - set(state.relations)
     if not created_out_ids:
-        if not newly_added_rels and pending_resolved_id is None:
+        if not new_rels_added and pending_resolved_id is None:
             return None
         node_type = "DERIVED_RELATION"
     else:
@@ -480,7 +497,7 @@ def _apply_candidate_step(
 
     all_slot_obj_ids = tuple(dict.fromkeys([*created_out_ids, *reused_outputs.values()]))
     primary_out_type = (
-        new_objects[all_slot_obj_ids[0]].object_kind if all_slot_obj_ids and all_slot_obj_ids[0] in new_objects else "relation"
+        objects_view[all_slot_obj_ids[0]].object_kind if all_slot_obj_ids and all_slot_obj_ids[0] in objects_view else "relation"
     )
     geom_ctx: dict[str, Any] = {
         "inputs": dict(resolved_input_map),
@@ -512,18 +529,18 @@ def _apply_candidate_step(
 
     new_pending = tuple(p for p in state.pending if p.req_id != pending_resolved_id) if pending_resolved_id else state.pending
     return PlannerSearchState(
-        objects=new_objects,
+        objects=state.objects if new_objects is None else MappingProxyType(new_objects),
         nodes=(*state.nodes, node),
-        relations=frozenset(new_rels),
-        key_to_ids={k: tuple(v) for k, v in new_key_to_ids.items()},
+        relations=state.relations if not new_rels_added else state.relations.union(new_rels_added),
+        key_to_ids=state.key_to_ids if new_key_to_ids is None else MappingProxyType(new_key_to_ids),
         pending=new_pending,
         cost=state.cost + spec.estimated_cost,
         depth=state.depth + 1,
         aux_count=new_aux_count,
         lineage=(*state.lineage, f"{operator_id}({','.join(f'{k}={v}' for k, v in sorted(resolved_input_map.items()))})"),
-        last_node_by_object=new_last_node,
-        relation_node_ids=new_rel_nodes,
-        label_aliases=new_aliases,
+        last_node_by_object=state.last_node_by_object if new_last_node is None else MappingProxyType(new_last_node),
+        relation_node_ids=state.relation_node_ids if new_rel_nodes is None else MappingProxyType(new_rel_nodes),
+        label_aliases=state.label_aliases if new_aliases is None else MappingProxyType(new_aliases),
     )
 
 
