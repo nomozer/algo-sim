@@ -436,6 +436,17 @@ export const IconShareTray = ({ size = 19, strokeWidth = 1.85, className }: Icon
   </Svg>
 );
 
+/** Biểu tượng chia sẻ ba điểm kết nối (share-2) — dùng trong header ShareSimulationDialog. */
+export const IconShare2 = ({ size = 17, strokeWidth = 1.9, className }: IconProps) => (
+  <Svg size={size} strokeWidth={strokeWidth} className={className}>
+    <circle cx="18" cy="5" r="3" />
+    <circle cx="6" cy="12" r="3" />
+    <circle cx="18" cy="19" r="3" />
+    <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+    <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+  </Svg>
+);
+
 /** Tài liệu hình chữ nhật có các dòng ngang (Thông tin dựng hình) — P3.1. */
 export const IconConstructionInfo = ({ size = 19, strokeWidth = 1.85, className }: IconProps) => (
   <Svg size={size} strokeWidth={strokeWidth} className={className}>

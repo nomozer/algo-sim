@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 110" width="180" height="110" fill="none" role="img" aria-label="Hình minh họa Thiết diện lục giác đều MNEPFQ của hình lập phương ABCD.A'B'C'D'">
+  <polygon points="124.97,80.22 81.18,70.21 46.96,83.02 90.76,93.02" fill="rgba(148, 163, 184, 0.16)" stroke="none" stroke-width="1" stroke-linejoin="round" />
+  <line x1="124.97" y1="80.22" x2="81.18" y2="70.21" stroke="#64748B" stroke-width="1.25" stroke-linecap="round" stroke-dasharray="3.2,2.4" stroke-opacity="0.72" />
+  <line x1="81.18" y1="70.21" x2="46.96" y2="83.02" stroke="#64748B" stroke-width="1.25" stroke-linecap="round" stroke-dasharray="3.2,2.4" stroke-opacity="0.72" />
+  <line x1="81.18" y1="70.21" x2="81.18" y2="17.07" stroke="#64748B" stroke-width="1.25" stroke-linecap="round" stroke-dasharray="3.2,2.4" stroke-opacity="0.72" />
+  <polygon points="107.86,86.62 68.86,88.02 46.96,56.44 64.07,23.47 103.08,22.07 124.97,53.64" fill="rgba(200, 90, 50, 0.25)" stroke="none" stroke-width="1" stroke-linejoin="round" />
+  <line x1="107.86" y1="86.62" x2="68.86" y2="88.02" stroke="#C85A32" stroke-width="1.45" stroke-linecap="round" stroke-dasharray="3,2.2" />
+  <line x1="46.96" y1="56.44" x2="64.07" y2="23.47" stroke="#C85A32" stroke-width="1.45" stroke-linecap="round" stroke-dasharray="3,2.2" />
+  <line x1="103.08" y1="22.07" x2="124.97" y2="53.64" stroke="#C85A32" stroke-width="1.45" stroke-linecap="round" stroke-dasharray="3,2.2" />
+  <line x1="68.86" y1="88.02" x2="46.96" y2="56.44" stroke="#C85A32" stroke-width="2" stroke-linecap="round" />
+  <line x1="64.07" y1="23.47" x2="103.08" y2="22.07" stroke="#C85A32" stroke-width="2" stroke-linecap="round" />
+  <line x1="124.97" y1="53.64" x2="107.86" y2="86.62" stroke="#C85A32" stroke-width="2" stroke-linecap="round" />
+  <line x1="124.97" y1="80.22" x2="90.76" y2="93.02" stroke="#1E293B" stroke-width="1.5" stroke-linecap="round" />
+  <line x1="90.76" y1="93.02" x2="46.96" y2="83.02" stroke="#1E293B" stroke-width="1.5" stroke-linecap="round" />
+  <line x1="124.97" y1="27.07" x2="81.18" y2="17.07" stroke="#1E293B" stroke-width="1.5" stroke-linecap="round" />
+  <line x1="81.18" y1="17.07" x2="46.96" y2="29.87" stroke="#1E293B" stroke-width="1.5" stroke-linecap="round" />
+  <line x1="46.96" y1="29.87" x2="90.76" y2="39.87" stroke="#1E293B" stroke-width="1.5" stroke-linecap="round" />
+  <line x1="90.76" y1="39.87" x2="124.97" y2="27.07" stroke="#1E293B" stroke-width="1.5" stroke-linecap="round" />
+  <line x1="124.97" y1="80.22" x2="124.97" y2="27.07" stroke="#1E293B" stroke-width="1.5" stroke-linecap="round" />
+  <line x1="46.96" y1="83.02" x2="46.96" y2="29.87" stroke="#1E293B" stroke-width="1.5" stroke-linecap="round" />
+  <line x1="90.76" y1="93.02" x2="90.76" y2="39.87" stroke="#1E293B" stroke-width="1.5" stroke-linecap="round" />
+  <circle cx="124.97" cy="80.22" r="1.7" fill="#1E293B" stroke="#F6F5F4" stroke-width="0.8" />
+  <circle cx="81.18" cy="70.21" r="1.7" fill="#1E293B" stroke="#F6F5F4" stroke-width="0.8" />
+  <circle cx="46.96" cy="83.02" r="1.7" fill="#1E293B" stroke="#F6F5F4" stroke-width="0.8" />
+  <circle cx="90.76" cy="93.02" r="1.7" fill="#1E293B" stroke="#F6F5F4" stroke-width="0.8" />
+  <circle cx="124.97" cy="27.07" r="1.7" fill="#1E293B" stroke="#F6F5F4" stroke-width="0.8" />
+  <circle cx="81.18" cy="17.07" r="1.7" fill="#1E293B" stroke="#F6F5F4" stroke-width="0.8" />
+  <circle cx="46.96" cy="29.87" r="1.7" fill="#1E293B" stroke="#F6F5F4" stroke-width="0.8" />
+  <circle cx="90.76" cy="39.87" r="1.7" fill="#1E293B" stroke="#F6F5F4" stroke-width="0.8" />
+  <circle cx="107.86" cy="86.62" r="2.25" fill="#C85A32" stroke="#F6F5F4" stroke-width="0.8" />
+  <circle cx="68.86" cy="88.02" r="2.25" fill="#C85A32" stroke="#F6F5F4" stroke-width="0.8" />
+  <circle cx="46.96" cy="56.44" r="2.25" fill="#C85A32" stroke="#F6F5F4" stroke-width="0.8" />
+  <circle cx="64.07" cy="23.47" r="2.25" fill="#C85A32" stroke="#F6F5F4" stroke-width="0.8" />
+  <circle cx="103.08" cy="22.07" r="2.25" fill="#C85A32" stroke="#F6F5F4" stroke-width="0.8" />
+  <circle cx="124.97" cy="53.64" r="2.25" fill="#C85A32" stroke="#F6F5F4" stroke-width="0.8" />
+  <text x="132.77" y="82.62" font-family="Inter, system-ui, sans-serif" font-size="7.6" font-weight="600" fill="#1E293B" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke="#F6F5F4" stroke-width="2.6" stroke-linejoin="round">A</text>
+  <text x="74.38" y="65.21" font-family="Inter, system-ui, sans-serif" font-size="7.6" font-weight="600" fill="#1E293B" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke="#F6F5F4" stroke-width="2.6" stroke-linejoin="round">B</text>
+  <text x="39.16" y="85.42" font-family="Inter, system-ui, sans-serif" font-size="7.6" font-weight="600" fill="#1E293B" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke="#F6F5F4" stroke-width="2.6" stroke-linejoin="round">C</text>
+  <text x="88.56" y="101.52" font-family="Inter, system-ui, sans-serif" font-size="7.6" font-weight="600" fill="#1E293B" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke="#F6F5F4" stroke-width="2.6" stroke-linejoin="round">D</text>
+  <text x="133.47" y="24.57" font-family="Inter, system-ui, sans-serif" font-size="7.6" font-weight="600" fill="#1E293B" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke="#F6F5F4" stroke-width="2.6" stroke-linejoin="round">A′</text>
+  <text x="83.18" y="8.87" font-family="Inter, system-ui, sans-serif" font-size="7.6" font-weight="600" fill="#1E293B" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke="#F6F5F4" stroke-width="2.6" stroke-linejoin="round">B′</text>
+  <text x="38.46" y="27.27" font-family="Inter, system-ui, sans-serif" font-size="7.6" font-weight="600" fill="#1E293B" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke="#F6F5F4" stroke-width="2.6" stroke-linejoin="round">C′</text>
+  <text x="97.56" y="44.27" font-family="Inter, system-ui, sans-serif" font-size="7.6" font-weight="600" fill="#1E293B" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke="#F6F5F4" stroke-width="2.6" stroke-linejoin="round">D′</text>
+  <text x="111.86" y="94.22" font-family="Inter, system-ui, sans-serif" font-size="8.3" font-weight="700" fill="#C85A32" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke="#F6F5F4" stroke-width="2.6" stroke-linejoin="round">M</text>
+  <text x="63.06" y="95.02" font-family="Inter, system-ui, sans-serif" font-size="8.3" font-weight="700" fill="#C85A32" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke="#F6F5F4" stroke-width="2.6" stroke-linejoin="round">N</text>
+  <text x="38.56" y="56.44" font-family="Inter, system-ui, sans-serif" font-size="8.3" font-weight="700" fill="#C85A32" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke="#F6F5F4" stroke-width="2.6" stroke-linejoin="round">E</text>
+  <text x="59.47" y="15.67" font-family="Inter, system-ui, sans-serif" font-size="8.3" font-weight="700" fill="#C85A32" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke="#F6F5F4" stroke-width="2.6" stroke-linejoin="round">P</text>
+  <text x="107.88" y="14.47" font-family="Inter, system-ui, sans-serif" font-size="8.3" font-weight="700" fill="#C85A32" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke="#F6F5F4" stroke-width="2.6" stroke-linejoin="round">F</text>
+  <text x="133.37" y="54.04" font-family="Inter, system-ui, sans-serif" font-size="8.3" font-weight="700" fill="#C85A32" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke="#F6F5F4" stroke-width="2.6" stroke-linejoin="round">Q</text>
+  <text x="148.5" y="38.0" font-family="Inter, system-ui, sans-serif" font-size="7.8" font-weight="600" fill="#6D28D9" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke="#F6F5F4" stroke-width="2.6" stroke-linejoin="round">(MNP)</text>
+</svg>

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 110" width="180" height="110" fill="none" role="img" aria-label="Hình minh họa Giao điểm M của đường thẳng d và mặt phẳng (P) trong Oxyz">
+  <line x1="62" y1="69" x2="29" y2="91" stroke="#64748B" stroke-width="1.15" stroke-linecap="round" stroke-dasharray="3.2,2.4" stroke-opacity="0.72" />
+  <line x1="62" y1="69" x2="128" y2="78" stroke="#64748B" stroke-width="1.15" stroke-linecap="round" stroke-dasharray="3.2,2.4" stroke-opacity="0.72" />
+  <line x1="62" y1="69" x2="62" y2="27" stroke="#64748B" stroke-width="1.15" stroke-linecap="round" stroke-dasharray="3.2,2.4" stroke-opacity="0.72" />
+  <polygon points="29,91 128,78 62,27" fill="rgba(109, 40, 217, 0.11)" stroke="rgba(109, 40, 217, 0.56)" stroke-width="1.15" stroke-linejoin="round" />
+  <line x1="29" y1="91" x2="20.2" y2="96.87" stroke="#334155" stroke-width="1.35" stroke-linecap="round" />
+  <line x1="128" y1="78" x2="145.6" y2="80.4" stroke="#334155" stroke-width="1.35" stroke-linecap="round" />
+  <line x1="62" y1="27" x2="62" y2="15.8" stroke="#334155" stroke-width="1.35" stroke-linecap="round" />
+  <polygon points="20.2,96.87 23.47,92.04 25.91,95.7" fill="#334155" />
+  <polygon points="145.6,80.4 139.95,81.85 140.55,77.49" fill="#334155" />
+  <polygon points="62,15.8 64.2,21.2 59.8,21.2" fill="#334155" />
+  <line x1="67.5" y1="74.17" x2="71.9" y2="61.5" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="3.2,2.3" />
+  <line x1="71.9" y1="61.5" x2="77.95" y2="44.08" stroke="#2563EB" stroke-width="2.05" stroke-linecap="round" />
+  <circle cx="62" cy="69" r="1.8" fill="#1E293B" stroke="#F6F5F4" stroke-width="0.8" />
+  <circle cx="29" cy="91" r="1.8" fill="#1E293B" stroke="#F6F5F4" stroke-width="0.8" />
+  <circle cx="128" cy="78" r="1.8" fill="#1E293B" stroke="#F6F5F4" stroke-width="0.8" />
+  <circle cx="62" cy="27" r="1.8" fill="#1E293B" stroke="#F6F5F4" stroke-width="0.8" />
+  <circle cx="71.9" cy="61.5" r="2.45" fill="#C85A32" stroke="#F6F5F4" stroke-width="0.8" />
+  <text x="54" y="64" font-family="Inter, system-ui, sans-serif" font-size="8.4" font-weight="600" fill="#1E293B" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke="#F6F5F4" stroke-width="2.6" stroke-linejoin="round">O</text>
+  <text x="21" y="88" font-family="Inter, system-ui, sans-serif" font-size="8.4" font-weight="600" fill="#1E293B" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke="#F6F5F4" stroke-width="2.6" stroke-linejoin="round">A</text>
+  <text x="130" y="86" font-family="Inter, system-ui, sans-serif" font-size="8.4" font-weight="600" fill="#1E293B" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke="#F6F5F4" stroke-width="2.6" stroke-linejoin="round">B</text>
+  <text x="54" y="25" font-family="Inter, system-ui, sans-serif" font-size="8.4" font-weight="600" fill="#1E293B" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke="#F6F5F4" stroke-width="2.6" stroke-linejoin="round">C</text>
+  <text x="13.2" y="99.87" font-family="Inter, system-ui, sans-serif" font-size="8.4" font-style="italic" font-weight="600" fill="#334155" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke="#F6F5F4" stroke-width="2.6" stroke-linejoin="round">x</text>
+  <text x="152.6" y="81.4" font-family="Inter, system-ui, sans-serif" font-size="8.4" font-style="italic" font-weight="600" fill="#334155" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke="#F6F5F4" stroke-width="2.6" stroke-linejoin="round">y</text>
+  <text x="69" y="16.8" font-family="Inter, system-ui, sans-serif" font-size="8.4" font-style="italic" font-weight="600" fill="#334155" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke="#F6F5F4" stroke-width="2.6" stroke-linejoin="round">z</text>
+  <text x="80.9" y="66.5" font-family="Inter, system-ui, sans-serif" font-size="8.4" font-weight="700" fill="#C85A32" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke="#F6F5F4" stroke-width="2.6" stroke-linejoin="round">M</text>
+  <text x="85.95" y="45.08" font-family="Inter, system-ui, sans-serif" font-size="8.4" font-style="italic" font-weight="700" fill="#2563EB" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke="#F6F5F4" stroke-width="2.6" stroke-linejoin="round">d</text>
+  <text x="112" y="42" font-family="Inter, system-ui, sans-serif" font-size="8.4" font-weight="600" fill="#6D28D9" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke="#F6F5F4" stroke-width="2.6" stroke-linejoin="round">(P)</text>
+</svg>

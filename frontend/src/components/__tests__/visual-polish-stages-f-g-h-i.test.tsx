@@ -240,8 +240,8 @@ describe("Stages F–I · Visual Polish, Toast Lifecycle, PDF Export & Math Pres
 
     const shareSrc = readFileSync(path.join(frontendDir, "src/components/ShareSimulationDialog.tsx"), "utf8");
     expect(shareSrc).toContain("Đã sao chép liên kết");
-    expect(shareSrc).toContain("Đã bật chia sẻ mô phỏng");
-    expect(shareSrc).toContain("Đã tắt chia sẻ mô phỏng");
+    expect(shareSrc).toContain("Đã sao chép");
+    expect(shareSrc).not.toContain("useToastStore");
 
     const sidebarSrc = readFileSync(path.join(frontendDir, "src/components/LeftSidebar.tsx"), "utf8");
     const wsSrc = readFileSync(path.join(frontendDir, "src/components/SimulationWorkspace.tsx"), "utf8");

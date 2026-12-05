@@ -11,9 +11,9 @@ const frontendDir = path.resolve(__dirname, "../../..");
 const tokensCss = readFileSync(path.join(frontendDir, "src/styles/tokens.css"), "utf8");
 const globalCss = readFileSync(path.join(frontendDir, "src/styles/global.css"), "utf8");
 
-describe("Stage B · Simulation Sharing UI, Read-only Viewer & Routing", () => {
+describe("Simplified Simulation Sharing UI, Read-only Viewer & Routing", () => {
   it(
-    "covers Public Library direct link, Guest AuthGate, Owner private->create->copy fallback->revoke, backend unavailable, and /s/:shareId read-only/revoked/404/422/503 without /api/analyze",
+    "covers single-flow Copy/Create, static public SVG vs neutral fallback, 0px button shift, double-click lock, clipboard retry, content change revision, zero Revoke UI, and unified unavailable /s/:shareId viewer without /api/analyze",
     async () => {
       const harnessCode = `
         import React, { useState } from "react";
@@ -41,8 +41,10 @@ describe("Stage B · Simulation Sharing UI, Read-only Viewer & Routing", () => {
 
         function TestApp() {
           const [mode, setMode] = useState("dialog-public");
+          const [contentRev, setContentRev] = useState(1);
           const view = useAppStore((s) => s.view);
           window.__setTestMode = setMode;
+          window.__setContentRev = setContentRev;
           if (mode === "viewer" || view === "shared") {
             return React.createElement(SharedSimulationView);
           }
@@ -52,14 +54,14 @@ describe("Stage B · Simulation Sharing UI, Read-only Viewer & Routing", () => {
           return React.createElement(ShareSimulationDialog, {
             open: true,
             onClose: () => {},
-            title: sample.title,
+            title: isPublic ? sample.title : "Hình chóp cá nhân rev " + contentRev,
             problemStatement: sample.problemText || sample.envelope.description,
             scene,
             activeSampleId: sampleId,
             activeHistoryId: historyId,
             hasActiveEditedScene: !isPublic,
-            editSessionId: isPublic ? null : "edit-session-1",
-            currentStepIndex: 1,
+            editSessionId: isPublic ? null : "edit-session-" + contentRev,
+            currentStepIndex: contentRev === 1 ? 1 : 2,
             cameraPose: { position: [5, 5, 5], target: [0, 0, 0] },
           });
         }
@@ -118,8 +120,8 @@ describe("Stage B · Simulation Sharing UI, Read-only Viewer & Routing", () => {
 
       const shareCalls: Array<{ method: string; url: string }> = [];
       let analyzeCalls = 0;
-      let serverShareState: "private" | "public_link" | "unavailable" = "private";
-      const issuedShareId = "Sh4reT0kenAbcdef123456";
+      let createSeq = 0;
+      let postMode: "ok" | "503" = "ok";
 
       await page.addInitScript(() => {
         Object.defineProperty(navigator, "clipboard", {
@@ -150,6 +152,15 @@ describe("Stage B · Simulation Sharing UI, Read-only Viewer & Routing", () => {
             return;
           }
 
+          if (parsedUrl.pathname.startsWith("/assets/library/samples/")) {
+            await route.fulfill({
+              status: 200,
+              contentType: "image/svg+xml",
+              body: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 110"></svg>',
+            });
+            return;
+          }
+
           if (parsedUrl.pathname.startsWith("/api/analyze")) {
             analyzeCalls += 1;
             await route.fulfill({ status: 500, body: JSON.stringify({ detail: "Should not run analyze" }) });
@@ -158,59 +169,32 @@ describe("Stage B · Simulation Sharing UI, Read-only Viewer & Routing", () => {
 
           if (parsedUrl.pathname === "/api/shares/state") {
             shareCalls.push({ method, url: parsedUrl.pathname });
-            if (serverShareState === "unavailable") {
-              await route.fulfill({
-                status: 503,
-                contentType: "application/json",
-                body: JSON.stringify({ errorCode: "SHARE_SERVICE_UNAVAILABLE", detail: "Backend chia sẻ chưa bật" }),
-              });
-              return;
-            }
-            await route.fulfill({
-              status: 200,
-              contentType: "application/json",
-              body: JSON.stringify({
-                accessState: serverShareState,
-                shareId: serverShareState === "public_link" ? issuedShareId : null,
-                shareUrlPath: serverShareState === "public_link" ? `/s/${issuedShareId}` : null,
-                schemaVersion: "simulation-share-snapshot/1",
-                sourceKey: "hist:hist-share-test-1",
-                createdAt: serverShareState === "public_link" ? "2026-12-01T10:00:00Z" : null,
-              }),
-            });
+            await route.fulfill({ status: 500, body: JSON.stringify({ detail: "Must not call /state on open" }) });
             return;
           }
 
           if (parsedUrl.pathname === "/api/shares" && method === "POST") {
             shareCalls.push({ method, url: parsedUrl.pathname });
-            serverShareState = "public_link";
+            if (postMode === "503") {
+              await route.fulfill({
+                status: 503,
+                contentType: "application/json",
+                body: JSON.stringify({ errorCode: "SHARE_UNAVAILABLE", detail: "Raw server stacktrace" }),
+              });
+              return;
+            }
+            createSeq += 1;
+            const sid = `Sh4reRev${createSeq}Abcdef123456`;
             await route.fulfill({
               status: 201,
               contentType: "application/json",
               body: JSON.stringify({
                 accessState: "public_link",
-                shareId: issuedShareId,
-                shareUrlPath: `/s/${issuedShareId}`,
+                shareId: sid,
+                shareUrlPath: `/s/${sid}`,
                 schemaVersion: "simulation-share-snapshot/1",
                 sourceKey: "hist:hist-share-test-1",
                 createdAt: "2026-12-01T10:00:00Z",
-              }),
-            });
-            return;
-          }
-
-          if (parsedUrl.pathname === `/api/shares/${issuedShareId}` && method === "DELETE") {
-            shareCalls.push({ method, url: parsedUrl.pathname });
-            serverShareState = "private";
-            await route.fulfill({
-              status: 200,
-              contentType: "application/json",
-              body: JSON.stringify({
-                ok: true,
-                accessState: "private",
-                shareId: null,
-                revokedShareId: issuedShareId,
-                sourceKey: "hist:hist-share-test-1",
               }),
             });
             return;
@@ -288,23 +272,59 @@ describe("Stage B · Simulation Sharing UI, Read-only Viewer & Routing", () => {
         await page.goto("http://axo.test/app", { waitUntil: "domcontentloaded" });
         await page.waitForSelector("#ws-share-dialog", { timeout: 5000 });
 
-        // 1. Public Library direct URL without calling /api/shares
+        // 1. Header Share-2 icon without box + static .svg sample thumb + 0px Copy button width lock + zero Revoke UI
+        const iconHeaderCheck = await page.evaluate(() => {
+          const wrap = document.querySelector(".ws-share-dialog-icon") as HTMLElement | null;
+          const title = document.getElementById("ws-share-dialog-title") as HTMLElement | null;
+          const svg = wrap?.querySelector("svg") ?? null;
+          const circles = svg?.querySelectorAll("circle").length ?? 0;
+          if (!wrap || !title || !svg) return null;
+          const cs = window.getComputedStyle(wrap);
+          const wRect = wrap.getBoundingClientRect();
+          const tRect = title.getBoundingClientRect();
+          return {
+            circles,
+            bg: cs.backgroundColor,
+            borderTopStyle: cs.borderTopStyle,
+            boxShadow: cs.boxShadow,
+            midDelta: Math.abs((wRect.top + wRect.height / 2) - (tRect.top + tRect.height / 2)),
+          };
+        });
+        expect(iconHeaderCheck).toBeTruthy();
+        expect(iconHeaderCheck!.circles).toBe(3);
+        expect(iconHeaderCheck!.bg).toBe("rgba(0, 0, 0, 0)");
+        expect(iconHeaderCheck!.borderTopStyle).toBe("none");
+        expect(iconHeaderCheck!.boxShadow).toBe("none");
+        expect(iconHeaderCheck!.midDelta).toBeLessThanOrEqual(2);
+
+        const thumbSrc = await page.locator(".ws-share-thumb img.ws-share-thumb-img").getAttribute("src");
+        expect(thumbSrc).toContain("/assets/library/samples/");
+        expect(thumbSrc).toContain(".svg");
+
         const pubUrlVal = await page.inputValue("#ws-share-link-input");
         expect(pubUrlVal).toContain("http://axo.test/simulation/");
         expect(shareCalls.length).toBe(0);
+        expect(await page.locator("#btn-share-revoke-init").count()).toBe(0);
 
-        // 2. Guest user on non-library simulation -> Private -> "Đăng nhập để chia sẻ" routes to /login (no legacy AuthGate popup)
+        const wBefore = await page.locator("#btn-share-copy-link").evaluate((el) => el.getBoundingClientRect().width);
+        await page.click("#btn-share-copy-link");
+        await page.waitForFunction(() => document.querySelector("#btn-share-copy-link")?.textContent?.includes("Đã sao chép"));
+        const wCopied = await page.locator("#btn-share-copy-link").evaluate((el) => el.getBoundingClientRect().width);
+        expect(Math.abs(wCopied - wBefore)).toBeLessThanOrEqual(0.5);
+        expect(await page.locator("#ws-share-dialog").isVisible()).toBe(true);
+        expect(await page.locator('[role="status"][aria-live="polite"]').textContent()).toContain("Đã sao chép liên kết");
+
+        // 2. Guest user on non-library simulation -> "Đăng nhập để chia sẻ" routes to /login (no personal WebGL img)
         await page.evaluate(() => (window as any).__setTestMode("dialog-user"));
         await page.waitForSelector("#btn-share-open-auth-gate", { timeout: 3000 });
+        expect(await page.locator(".ws-share-thumb img.ws-share-thumb-img").count()).toBe(0);
+        expect(await page.locator(".ws-share-thumb svg").count()).toBe(1);
         await page.click("#btn-share-open-auth-gate");
         expect(await page.evaluate(() => (window as any).__openAuthGateCalls)).toEqual([]);
-        const shareLoginRoute = await page.evaluate(() => {
-          const st = (window as any).__readAppViewAndDest?.() ?? null;
-          return st;
-        });
+        const shareLoginRoute = await page.evaluate(() => (window as any).__readAppViewAndDest?.() ?? null);
         expect(shareLoginRoute).toMatchObject({ view: "login", openShareDialog: true });
 
-        // 3. Authenticated Owner -> Private -> Create -> Copy fallback + Clipboard OK -> Confirm Revoke
+        // 3. Authenticated Owner: zero /api/shares/state or POST /api/shares on open!
         await page.evaluate(() => {
           (window as any).__setAuthUser({
             id: 7,
@@ -313,46 +333,51 @@ describe("Stage B · Simulation Sharing UI, Read-only Viewer & Routing", () => {
             role: "teacher",
           });
         });
-        await page.waitForSelector("#btn-share-create", { timeout: 3000 });
-        expect(await page.textContent("#ws-share-access-state")).toContain("Riêng tư");
+        await page.waitForSelector("#btn-share-copy-link", { timeout: 3000 });
+        expect(shareCalls.length).toBe(0);
+        expect(await page.inputValue("#ws-share-link-input")).toBe("");
+        expect(await page.getAttribute("#ws-share-link-input", "placeholder")).toContain("Liên kết sẽ được tạo khi bạn sao chép");
 
-        await page.click("#btn-share-create");
-        await page.waitForSelector("#btn-share-revoke-init", { timeout: 3000 });
-        const createdLink = await page.inputValue("#ws-share-link-input");
-        expect(createdLink).toBe(`http://axo.test/s/${issuedShareId}`);
-
-        // Clipboard denied -> manual select fallback feedback
+        // Rapid double-click with clipboard failure -> sends strictly ONE POST /api/shares, shows manual copy note
         await page.evaluate(() => { (window as any).__clipboardMode = "throw"; });
-        await page.click("#btn-share-copy-link");
-        await page.waitForSelector("#ws-share-feedback", { timeout: 2000 });
+        await page.evaluate(() => {
+          const btn = document.getElementById("btn-share-copy-link") as HTMLButtonElement;
+          btn.click();
+          btn.click();
+        });
+        await page.waitForSelector("#ws-share-feedback", { timeout: 3000 });
+        expect(shareCalls.filter((c) => c.method === "POST")).toHaveLength(1);
+        const createdLink = await page.inputValue("#ws-share-link-input");
+        expect(createdLink).toBe("http://axo.test/s/Sh4reRev1Abcdef123456");
         expect(await page.textContent("#ws-share-feedback")).toContain("sao chép thủ công");
+        expect(await page.textContent("#btn-share-copy-link")).toContain("Sao chép liên kết");
 
-        // Clipboard allowed -> normal copy confirmation
+        // Retry Copy with clipboard allowed -> copies WITHOUT sending another POST /api/shares
         await page.evaluate(() => { (window as any).__clipboardMode = "allow"; });
         await page.click("#btn-share-copy-link");
-        await page.waitForTimeout(50);
+        await page.waitForFunction(() => document.querySelector("#btn-share-copy-link")?.textContent?.includes("Đã sao chép"));
+        expect(shareCalls.filter((c) => c.method === "POST")).toHaveLength(1);
         expect(await page.evaluate(() => (window as any).__copiedText)).toBe(createdLink);
+        expect(await page.locator("#btn-share-revoke-init").count()).toBe(0);
 
-        // Two-step revoke confirmation
-        await page.click("#btn-share-revoke-init");
-        await page.waitForSelector("#btn-share-revoke-confirm", { timeout: 2000 });
-        await page.click("#btn-share-revoke-confirm");
-        await page.waitForSelector("#btn-share-create", { timeout: 3000 });
-        expect(await page.textContent("#ws-share-feedback")).toContain("Đã thu hồi liên kết cũ");
+        // Editing content clears old cached URL box and mints a NEW revision share on next Copy
+        await page.evaluate(() => { (window as any).__setContentRev(2); });
+        await page.waitForFunction(() => (document.getElementById("ws-share-link-input") as HTMLInputElement | null)?.value === "");
+        await page.click("#btn-share-copy-link");
+        await page.waitForFunction(() => document.querySelector("#btn-share-copy-link")?.textContent?.includes("Đã sao chép"));
+        expect(shareCalls.filter((c) => c.method === "POST")).toHaveLength(2);
+        expect(await page.inputValue("#ws-share-link-input")).toBe("http://axo.test/s/Sh4reRev2Abcdef123456");
 
-        // 4. Backend unavailable displays honest notice instead of private fallback
-        serverShareState = "unavailable";
-        await page.evaluate(() => {
-          (window as any).__setAuthUser({
-            id: 8,
-            email: "other@axo.test",
-            displayName: "Other",
-            role: "teacher",
-          });
-        });
-        await page.waitForSelector("#ws-share-unavailable-state", { timeout: 3000 });
+        // Backend 503 on Copy shows honest Vietnamese inline error without leaking raw server text
+        postMode = "503";
+        await page.evaluate(() => { (window as any).__setContentRev(3); });
+        await page.click("#btn-share-copy-link");
+        await page.waitForSelector("#ws-share-feedback.is-error", { timeout: 3000 });
+        const errTxt = (await page.textContent("#ws-share-feedback")) ?? "";
+        expect(errTxt).toContain("tạm thời gián đoạn");
+        expect(errTxt).not.toContain("Raw server");
 
-        // 5. Public SharedSimulationView /s/:shareId even while signed in as teacher -> strict read-only + noindex + zero Step Editor
+        // 4. Public SharedSimulationView /s/:shareId -> strict read-only + noindex + zero Step Editor
         await page.evaluate(() => {
           (window as any).__setAuthUser({
             id: 99,
@@ -364,20 +389,18 @@ describe("Stage B · Simulation Sharing UI, Read-only Viewer & Routing", () => {
         });
         await page.waitForSelector("#dock-shared-readonly-tag", { timeout: 4000 });
         expect(await page.textContent("#dock-shared-readonly-tag")).toContain("Chỉ xem");
-        // No step editor controls in read-only shared mode!
         expect(await page.locator("#btn-open-step-editor").count()).toBe(0);
-        // noindex meta injected
         const robotsContent = await page.locator('meta[name="robots"]').getAttribute("content");
         expect(robotsContent).toBe("noindex, nofollow");
 
-        // 6. Revoked, 404, 422, 503 states
+        // 5. Revoked (410) & missing (404) share identical "Liên kết này không còn khả dụng."
         await page.evaluate(() => { (window as any).__openShareRoute("revokedShare123"); });
         await page.waitForSelector(".axo-error-title", { timeout: 3000 });
-        expect(await page.textContent(".axo-error-title")).toContain("thu hồi");
+        expect(await page.textContent(".axo-error-title")).toBe("Liên kết này không còn khả dụng.");
 
         await page.evaluate(() => { (window as any).__openShareRoute("missingShare123"); });
         await page.waitForTimeout(100);
-        expect(await page.textContent(".axo-error-title")).toContain("không tồn tại");
+        expect(await page.textContent(".axo-error-title")).toBe("Liên kết này không còn khả dụng.");
 
         await page.evaluate(() => { (window as any).__openShareRoute("badSchema123"); });
         await page.waitForTimeout(100);
@@ -387,7 +410,6 @@ describe("Stage B · Simulation Sharing UI, Read-only Viewer & Routing", () => {
         await page.waitForTimeout(100);
         expect(await page.textContent(".axo-error-title")).toContain("Chưa thể tải liên kết chia sẻ");
 
-        // Zero calls to /api/analyze throughout the entire sharing & viewer test!
         expect(analyzeCalls).toBe(0);
         expect(pageErrors).toEqual([]);
       } finally {
@@ -396,4 +418,59 @@ describe("Stage B · Simulation Sharing UI, Read-only Viewer & Routing", () => {
     },
     30000,
   );
+
+  it("maps HTTP 500/503/401/410/404 and network failures to friendly Vietnamese without leaking raw details", async () => {
+    const { createSimulationShare, mapShareFailureMessage } = await import("../../state/sharing");
+    const leakWords = ["Simulated 500", "Backend", "snapshot", "HTTP 500", "HTTP 503"];
+
+    for (const msg of [
+      mapShareFailureMessage("http_error", "", "create"),
+      mapShareFailureMessage("http_error", "", "open"),
+      mapShareFailureMessage("unavailable", "", "create"),
+      mapShareFailureMessage("network_offline", "", "create"),
+      mapShareFailureMessage("unauthorized", "", "create"),
+    ]) {
+      for (const word of leakWords) {
+        expect(msg).not.toContain(word);
+      }
+    }
+
+    expect(mapShareFailureMessage("revoked", "SHARE_REVOKED", "open")).toBe(
+      "Liên kết này không còn khả dụng.",
+    );
+    expect(mapShareFailureMessage("not_found", "SHARE_NOT_FOUND", "open")).toBe(
+      "Liên kết này không còn khả dụng.",
+    );
+
+    const sample = (await import("../../data/offline-catalog")).publicCatalog()[0]!;
+    const scene = (sample.envelope as unknown as { scene3d: any }).scene3d;
+    const origFetch = globalThis.fetch;
+    globalThis.fetch = (async () =>
+      new Response(JSON.stringify({ detail: "Simulated 500 Backend snapshot failure" }), {
+        status: 500,
+        headers: { "Content-Type": "application/json" },
+      })) as typeof fetch;
+    try {
+      const res = await createSimulationShare({
+        sourceKey: "history:h1",
+        snapshot: {
+          schemaVersion: "simulation-share-snapshot/1",
+          title: "Test",
+          problemStatement: "Test",
+          simulationId: "geometry.solid3d",
+          domain: "geometry",
+          scene3d: scene,
+        },
+      });
+      expect(res.ok).toBe(false);
+      if (!res.ok) {
+        for (const word of leakWords) {
+          expect(res.message).not.toContain(word);
+        }
+        expect(res.message).toContain("Không thể tạo liên kết chia sẻ lúc này");
+      }
+    } finally {
+      globalThis.fetch = origFetch;
+    }
+  });
 });

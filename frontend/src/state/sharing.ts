@@ -20,8 +20,11 @@ export type ShareApiErrorKind =
   | "invalid_snapshot"
   | "oversized"
   | "rate_limited"
+  | "network_offline"
   | "unavailable"
   | "http_error";
+
+export type ShareActionContext = "create" | "open";
 
 export interface OwnerShareState {
   readonly accessState: ShareAccessState;
@@ -181,76 +184,92 @@ async function parseJsonOrUnavailable<T>(
   }
 }
 
-function classifyErrorResponse(status: number, body: Record<string, unknown> | null): {
+export function mapShareFailureMessage(
+  kind: ShareApiErrorKind,
+  code: string,
+  action: ShareActionContext,
+): string {
+  switch (kind) {
+    case "network_offline":
+      return "Mất kết nối mạng. Vui lòng kiểm tra đường truyền và thử lại.";
+    case "unavailable":
+      return "Dịch vụ chia sẻ tạm thời gián đoạn. Vui lòng thử lại sau.";
+    case "unauthorized":
+      return "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại để tiếp tục.";
+    case "forbidden":
+      if (code === "PASSWORD_CHANGE_REQUIRED") {
+        return "Vui lòng đổi mật khẩu trước khi thực hiện thao tác chia sẻ.";
+      }
+      return "Tài khoản hiện tại không có quyền thực hiện thao tác chia sẻ này.";
+    case "revoked":
+    case "not_found":
+      return "Liên kết này không còn khả dụng.";
+    case "oversized":
+      return "Mô phỏng vượt quá dung lượng chia sẻ cho phép.";
+    case "rate_limited":
+      return "Bạn thao tác quá nhanh. Vui lòng đợi một lát rồi thử lại.";
+    case "unsupported_schema":
+      return "Phiên bản mô phỏng chia sẻ này chưa tương thích với ứng dụng hiện tại.";
+    case "invalid_snapshot":
+      return "Dữ liệu hình học mô phỏng chưa hợp lệ để chia sẻ. Vui lòng dựng lại mô phỏng rồi thử lại.";
+    case "http_error":
+    default:
+      switch (action) {
+        case "create":
+          return "Không thể tạo liên kết chia sẻ lúc này. Vui lòng thử lại.";
+        case "open":
+          return "Không thể mở mô phỏng chia sẻ lúc này. Vui lòng thử lại.";
+      }
+  }
+}
+
+function resolveNetworkFailure(action: ShareActionContext): {
+  kind: ShareApiErrorKind;
+  message: string;
+} {
+  const isOffline = typeof navigator !== "undefined" && navigator.onLine === false;
+  const kind: ShareApiErrorKind = isOffline ? "network_offline" : "unavailable";
+  return {
+    kind,
+    message: mapShareFailureMessage(kind, "", action),
+  };
+}
+
+function classifyErrorResponse(
+  status: number,
+  body: Record<string, unknown> | null,
+  action: ShareActionContext,
+): {
   kind: ShareApiErrorKind;
   message: string;
 } {
   const code = typeof body?.errorCode === "string" ? body.errorCode : "";
-  const detail =
-    typeof body?.detail === "string" && body.detail.trim()
-      ? body.detail.trim()
-      : null;
+  let kind: ShareApiErrorKind = "http_error";
 
   if (status === 401) {
-    return { kind: "unauthorized", message: detail ?? "Em cần đăng nhập để chia sẻ mô phỏng." };
+    kind = "unauthorized";
+  } else if (status === 403) {
+    kind = "forbidden";
+  } else if (status === 410 || code === "SHARE_REVOKED") {
+    kind = "revoked";
+  } else if (status === 404 || code === "SHARE_NOT_FOUND") {
+    kind = "not_found";
+  } else if (status === 413 || code === "SNAPSHOT_TOO_LARGE") {
+    kind = "oversized";
+  } else if (status === 429) {
+    kind = "rate_limited";
+  } else if (status === 422 && code === "UNSUPPORTED_SNAPSHOT_SCHEMA") {
+    kind = "unsupported_schema";
+  } else if (status === 422) {
+    kind = "invalid_snapshot";
+  } else if (status === 502 || status === 503 || status === 504 || code === "SHARE_UNAVAILABLE") {
+    kind = "unavailable";
   }
-  if (status === 403) {
-    return { kind: "forbidden", message: detail ?? "Tài khoản không có quyền thao tác liên kết chia sẻ này." };
-  }
-  if (status === 410 || code === "SHARE_REVOKED") {
-    return { kind: "revoked", message: detail ?? "Liên kết chia sẻ này đã bị chủ sở hữu thu hồi." };
-  }
-  if (status === 404 || code === "SHARE_NOT_FOUND") {
-    return { kind: "not_found", message: detail ?? "Liên kết chia sẻ không tồn tại." };
-  }
-  if (status === 413 || code === "SNAPSHOT_TOO_LARGE") {
-    return { kind: "oversized", message: detail ?? "Mô phỏng vượt quá kích thước chia sẻ cho phép." };
-  }
-  if (status === 429) {
-    return { kind: "rate_limited", message: detail ?? "Thao tác quá nhanh, vui lòng thử lại sau." };
-  }
-  if (status === 422 && code === "UNSUPPORTED_SNAPSHOT_SCHEMA") {
-    return {
-      kind: "unsupported_schema",
-      message: detail ?? "Phiên bản snapshot mô phỏng không tương thích.",
-    };
-  }
-  if (status === 422) {
-    return { kind: "invalid_snapshot", message: detail ?? "Dữ liệu mô phỏng không hợp lệ để chia sẻ." };
-  }
-  if (status === 502 || status === 503 || status === 504) {
-    return {
-      kind: "unavailable",
-      message: "Dịch vụ chia sẻ máy chủ hiện chưa khả dụng.",
-    };
-  }
+
   return {
-    kind: "http_error",
-    message: detail ?? `Không thể hoàn tất yêu cầu chia sẻ (HTTP ${status}).`,
+    kind,
+    message: mapShareFailureMessage(kind, code, action),
   };
-}
-
-const BACKEND_UNAVAILABLE_MSG =
-  "Chức năng chia sẻ liên kết hiện chưa khả dụng vì máy chủ Backend chưa được kết nối trên môi trường này.";
-
-export async function fetchShareState(sourceKey: string): Promise<ShareApiResult<OwnerShareState>> {
-  try {
-    const res = await fetch(`/api/shares/state?sourceKey=${encodeURIComponent(sourceKey)}`, {
-      method: "GET",
-      credentials: "include",
-    });
-    const parsed = await parseJsonOrUnavailable<OwnerShareState & Record<string, unknown>>(res);
-    if ("unavailable" in parsed) {
-      return { ok: false, kind: "unavailable", message: BACKEND_UNAVAILABLE_MSG };
-    }
-    if (!res.ok) {
-      const err = classifyErrorResponse(res.status, parsed.json);
-      return { ok: false, ...err };
-    }
-    return { ok: true, data: parsed.json };
-  } catch {
-    return { ok: false, kind: "unavailable", message: BACKEND_UNAVAILABLE_MSG };
-  }
 }
 
 export async function createSimulationShare(params: {
@@ -269,35 +288,19 @@ export async function createSimulationShare(params: {
     });
     const parsed = await parseJsonOrUnavailable<OwnerShareState & Record<string, unknown>>(res);
     if ("unavailable" in parsed) {
-      return { ok: false, kind: "unavailable", message: BACKEND_UNAVAILABLE_MSG };
+      return {
+        ok: false,
+        kind: "unavailable",
+        message: mapShareFailureMessage("unavailable", "", "create"),
+      };
     }
     if (!res.ok) {
-      const err = classifyErrorResponse(res.status, parsed.json);
+      const err = classifyErrorResponse(res.status, parsed.json, "create");
       return { ok: false, ...err };
     }
     return { ok: true, data: parsed.json };
   } catch {
-    return { ok: false, kind: "unavailable", message: BACKEND_UNAVAILABLE_MSG };
-  }
-}
-
-export async function revokeSimulationShare(shareId: string): Promise<ShareApiResult<OwnerShareState>> {
-  try {
-    const res = await fetch(`/api/shares/${encodeURIComponent(shareId)}`, {
-      method: "DELETE",
-      credentials: "include",
-    });
-    const parsed = await parseJsonOrUnavailable<OwnerShareState & Record<string, unknown>>(res);
-    if ("unavailable" in parsed) {
-      return { ok: false, kind: "unavailable", message: BACKEND_UNAVAILABLE_MSG };
-    }
-    if (!res.ok) {
-      const err = classifyErrorResponse(res.status, parsed.json);
-      return { ok: false, ...err };
-    }
-    return { ok: true, data: parsed.json };
-  } catch {
-    return { ok: false, kind: "unavailable", message: BACKEND_UNAVAILABLE_MSG };
+    return { ok: false, ...resolveNetworkFailure("create") };
   }
 }
 
@@ -312,10 +315,14 @@ export async function fetchPublicSharedSnapshot(
     });
     const parsed = await parseJsonOrUnavailable<PublicSharedSimulationRecord & Record<string, unknown>>(res);
     if ("unavailable" in parsed) {
-      return { ok: false, kind: "unavailable", message: BACKEND_UNAVAILABLE_MSG };
+      return {
+        ok: false,
+        kind: "unavailable",
+        message: mapShareFailureMessage("unavailable", "", "open"),
+      };
     }
     if (!res.ok) {
-      const err = classifyErrorResponse(res.status, parsed.json);
+      const err = classifyErrorResponse(res.status, parsed.json, "open");
       return { ok: false, ...err };
     }
     const rec = parsed.json;
@@ -327,18 +334,18 @@ export async function fetchPublicSharedSnapshot(
       return {
         ok: false,
         kind: "unsupported_schema",
-        message: "Phiên bản snapshot mô phỏng này chưa tương thích.",
+        message: mapShareFailureMessage("unsupported_schema", "UNSUPPORTED_SNAPSHOT_SCHEMA", "open"),
       };
     }
     if (!hopLeScene3D(rec.snapshot.scene3d)) {
       return {
         ok: false,
         kind: "invalid_snapshot",
-        message: "Dữ liệu hình học 3D trong liên kết chia sẻ không hợp lệ.",
+        message: mapShareFailureMessage("invalid_snapshot", "", "open"),
       };
     }
     return { ok: true, data: rec };
   } catch {
-    return { ok: false, kind: "unavailable", message: BACKEND_UNAVAILABLE_MSG };
+    return { ok: false, ...resolveNetworkFailure("open") };
   }
 }

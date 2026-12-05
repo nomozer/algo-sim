@@ -1,25 +1,23 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import type { HybridPreviewView } from "../simulations/domains/geometry/hybrid-preview-adapter";
 import type {
   RouteDSimulationSummary,
   Scene3D,
 } from "../simulations/domains/geometry/scene3d-model";
 import type { SceneCameraPose } from "../simulations/domains/geometry/scene3d-view";
+import { publicSampleThumbnailUrl } from "../simulations/domains/geometry/thumbnail/sample-thumbnail-assets";
 import { useAuthStore } from "../state/auth";
 import { triggerAuthRouteRedirect } from "../state/auth-navigation-context";
-import { usePersonalLibraryStore } from "../state/library";
 import {
   buildClientSnapshotPayload,
   buildPublicLibraryShareUrl,
   buildShareLinkUrl,
   buildShareSourceKey,
   createSimulationShare,
-  fetchShareState,
-  revokeSimulationShare,
-  type OwnerShareState,
+  type ShareApiErrorKind,
 } from "../state/sharing";
-import { IconCheck, IconClose, IconCopy } from "./icons";
-import { useToastStore } from "./TopNav";
+import { IconCheck, IconClose, IconCopy, IconLibrary, IconShare2 } from "./icons";
 
 export interface ShareSimulationDialogProps {
   readonly open: boolean;
@@ -41,6 +39,27 @@ export interface ShareSimulationDialogProps {
   readonly cameraPose: SceneCameraPose | null;
   readonly readOnlyShared?: boolean;
   readonly sharedShareId?: string | null;
+  readonly portalToBody?: boolean;
+}
+
+function computeSceneRevisionSignature(scene: Scene3D): string {
+  const payload = JSON.stringify({
+    objects: scene.objects?.map((o) => ({
+      id: o.id,
+      type: o.type,
+      label: o.label,
+      render: o.render,
+      xyz: (o as { xyz?: unknown }).xyz ?? null,
+    })) ?? [],
+    eventsCount: scene.events?.length ?? 0,
+    stepsCount: scene.formation?.steps?.length ?? 0,
+  });
+  let h = 2166136261;
+  for (let i = 0; i < payload.length; i += 1) {
+    h ^= payload.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(36);
 }
 
 async function copyShareUrlWithFallback(
@@ -90,6 +109,7 @@ export function ShareSimulationDialog({
   cameraPose,
   readOnlyShared = false,
   sharedShareId = null,
+  portalToBody,
 }: ShareSimulationDialogProps) {
   const authUser = useAuthStore((s) => s.user);
 
@@ -116,94 +136,211 @@ export function ShareSimulationDialog({
     [activeSampleId, activeHistoryId, hasActiveEditedScene, title, problemStatement],
   );
 
-  const [loadingState, setLoadingState] = useState(false);
-  const [mutating, setMutating] = useState(false);
-  const [confirmingRevoke, setConfirmingRevoke] = useState(false);
-  const [shareState, setShareState] = useState<OwnerShareState | null>(null);
-  const [backendUnavailable, setBackendUnavailable] = useState<string | null>(null);
-  const [feedback, setFeedback] = useState<{ kind: "info" | "error"; message: string } | null>(
-    null,
+  const roundedCamKey = cameraPose
+    ? `${cameraPose.position.map((v) => Number(v.toFixed(3))).join(",")}|${cameraPose.target.map((v) => Number(v.toFixed(3))).join(",")}`
+    : "";
+  const sceneSignature = useMemo(() => computeSceneRevisionSignature(scene), [scene]);
+  const overridesKey = useMemo(
+    () => (stepOverrides ? JSON.stringify(stepOverrides) : ""),
+    [stepOverrides],
   );
-  const [copiedNow, setCopiedNow] = useState(false);
+  const subjectRevisionKey = useMemo(
+    () =>
+      [
+        authUser?.id ?? "guest",
+        sourceKey,
+        activeSampleId ?? "",
+        activeHistoryId ?? "",
+        hasActiveEditedScene ? "1" : "0",
+        title.trim(),
+        problemStatement.trim(),
+        currentStepIndex,
+        roundedCamKey,
+        sceneSignature,
+        overridesKey,
+      ].join("::"),
+    [
+      authUser?.id,
+      sourceKey,
+      activeSampleId,
+      activeHistoryId,
+      hasActiveEditedScene,
+      title,
+      problemStatement,
+      currentStepIndex,
+      roundedCamKey,
+      sceneSignature,
+      overridesKey,
+    ],
+  );
 
+  const staticThumbUrl = publicSampleThumbnailUrl(isPublicLibraryDirect ? activeSampleId : null);
+  const [thumbImgError, setThumbImgError] = useState(false);
+  useEffect(() => {
+    setThumbImgError(false);
+  }, [staticThumbUrl]);
+
+  const [createdShare, setCreatedShare] = useState<{
+    readonly key: string;
+    readonly url: string;
+  } | null>(null);
+  const [mutating, setMutating] = useState(false);
+  const [copyState, setCopyState] = useState<"idle" | "copied">("idle");
+  const [manualCopyNote, setManualCopyNote] = useState<string | null>(null);
+  const [errorState, setErrorState] = useState<{
+    readonly kind: ShareApiErrorKind;
+    readonly message: string;
+  } | null>(null);
+
+  const dialogRef = useRef<HTMLDivElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const linkInputRef = useRef<HTMLInputElement>(null);
   const reqSeqRef = useRef(0);
+  const inFlightCopyRef = useRef(false);
+  const copyTimerRef = useRef<number | null>(null);
+  const activeUserIdRef = useRef<number | null>(authUser?.id ?? null);
+  activeUserIdRef.current = authUser?.id ?? null;
+
+  const clearCopyTimer = () => {
+    if (copyTimerRef.current !== null && typeof window !== "undefined") {
+      window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = null;
+    }
+  };
+
+  const resetDialogEphemeralState = () => {
+    clearCopyTimer();
+    reqSeqRef.current += 1;
+    inFlightCopyRef.current = false;
+    setMutating(false);
+    setCopyState("idle");
+    setManualCopyNote(null);
+    setErrorState(null);
+    setCreatedShare(null);
+  };
 
   const handleClose = (restoreKeyboardFocus = false) => {
-    setConfirmingRevoke(false);
-    setFeedback(null);
-    setCopiedNow(false);
+    resetDialogEphemeralState();
     onClose();
     if (restoreKeyboardFocus && returnFocusEl) {
       requestAnimationFrame(() => returnFocusEl.focus());
     }
   };
 
+  useEffect(() => () => clearCopyTimer(), []);
+
   useEffect(() => {
     if (!open) {
-      setConfirmingRevoke(false);
-      setFeedback(null);
-      setCopiedNow(false);
+      resetDialogEphemeralState();
       return;
     }
     if (openedByKeyboard) {
       requestAnimationFrame(() => closeBtnRef.current?.focus());
+    } else {
+      requestAnimationFrame(() => dialogRef.current?.focus());
     }
+  }, [open, openedByKeyboard]);
 
-    if (readOnlyShared || isPublicLibraryDirect || !authUser) {
-      setLoadingState(false);
-      setBackendUnavailable(null);
-      return;
-    }
+  useEffect(() => {
+    clearCopyTimer();
+    reqSeqRef.current += 1;
+    inFlightCopyRef.current = false;
+    setMutating(false);
+    setCopyState("idle");
+    setManualCopyNote(null);
+    setErrorState(null);
+    setCreatedShare((cur) => (cur && cur.key === subjectRevisionKey ? cur : null));
+  }, [subjectRevisionKey]);
 
-    const seq = ++reqSeqRef.current;
-    setLoadingState(true);
-    setBackendUnavailable(null);
-    setFeedback(null);
-    void fetchShareState(sourceKey).then((res) => {
-      if (seq !== reqSeqRef.current) return;
-      setLoadingState(false);
-      if (res.ok) {
-        setShareState(res.data);
-        setBackendUnavailable(null);
-      } else if (res.kind === "unavailable") {
-        setShareState(null);
-        setBackendUnavailable(res.message);
-      } else {
-        setShareState(null);
-        setFeedback({ kind: "error", message: res.message });
+  useEffect(() => {
+    if (!open || typeof window === "undefined") return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        handleClose(true);
+        return;
       }
-    });
-  }, [open, readOnlyShared, isPublicLibraryDirect, authUser?.id, sourceKey]);
+      if (e.key === "Tab" && dialogRef.current) {
+        const focusables = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
+          ),
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey) {
+          if (document.activeElement === first || !dialogRef.current.contains(document.activeElement)) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else if (document.activeElement === last || !dialogRef.current.contains(document.activeElement)) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open]);
 
   if (!open) return null;
 
-  const activeShareUrl = shareState?.shareId ? buildShareLinkUrl(shareState.shareId) : "";
+  const isGuestBlocked = !readOnlyShared && !isPublicLibraryDirect && !authUser;
+  const resolvedPersonalUrl =
+    createdShare && createdShare.key === subjectRevisionKey ? createdShare.url : "";
+  const displayedUrl =
+    readOnlyShared && sharedShareId
+      ? readonlySharedUrl
+      : isPublicLibraryDirect
+        ? publicLibraryUrl
+        : resolvedPersonalUrl;
 
-  const handleCopy = async (urlToCopy: string) => {
-    setCopiedNow(false);
-    const res = await copyShareUrlWithFallback(urlToCopy, linkInputRef.current);
-    if (res.status === "copied") {
-      setCopiedNow(true);
-      setFeedback({ kind: "info", message: res.message });
-      useToastStore.getState().showToast({
-        id: "ws-share-feedback",
-        tone: "success",
-        title: "Đã sao chép liên kết",
-        durationMs: 3600,
-      });
+  const applyCopyToClipboard = async (urlToCopy: string) => {
+    clearCopyTimer();
+    const copyRes = await copyShareUrlWithFallback(urlToCopy, linkInputRef.current);
+    if (copyRes.status === "copied") {
+      setManualCopyNote(null);
+      setCopyState("copied");
+      if (typeof window !== "undefined") {
+        copyTimerRef.current = window.setTimeout(() => {
+          copyTimerRef.current = null;
+          setCopyState("idle");
+        }, 2000);
+      }
     } else {
-      setCopiedNow(false);
-      setFeedback({ kind: "info", message: res.message });
+      setCopyState("idle");
+      setManualCopyNote(copyRes.message);
     }
   };
 
-  const handleCreateShare = async () => {
-    if (mutating || !authUser) return;
+  const handlePrimaryCopyClick = async () => {
+    if (inFlightCopyRef.current || mutating) return;
+
+    if (readOnlyShared && sharedShareId) {
+      await applyCopyToClipboard(readonlySharedUrl);
+      return;
+    }
+    if (isPublicLibraryDirect && activeSampleId) {
+      await applyCopyToClipboard(publicLibraryUrl);
+      return;
+    }
+    if (!authUser) return;
+
+    if (resolvedPersonalUrl) {
+      await applyCopyToClipboard(resolvedPersonalUrl);
+      return;
+    }
+
+    inFlightCopyRef.current = true;
+    const seq = ++reqSeqRef.current;
+    const startUserId = authUser.id;
+    const startKey = subjectRevisionKey;
     setMutating(true);
-    setFeedback(null);
-    setCopiedNow(false);
+    setErrorState(null);
+    setManualCopyNote(null);
+
     try {
       const snapshot = buildClientSnapshotPayload({
         title,
@@ -224,67 +361,36 @@ export function ShareSimulationDialog({
         editSessionId: hasActiveEditedScene ? editSessionId : null,
         snapshot,
       });
-      if (res.ok) {
-        setShareState(res.data);
-        setBackendUnavailable(null);
-        setConfirmingRevoke(false);
-        const createdUrl = res.data.shareId ? buildShareLinkUrl(res.data.shareId) : "";
-        useToastStore.getState().showToast({
-          id: "ws-share-feedback",
-          tone: "success",
-          title: "Đã bật chia sẻ mô phỏng",
-          action: createdUrl
-            ? {
-                label: "Sao chép",
-                onClick: () => {
-                  void handleCopy(createdUrl);
-                },
-              }
-            : undefined,
-        });
-      } else if (res.kind === "unavailable") {
-        setBackendUnavailable(res.message);
-      } else {
-        setFeedback({ kind: "error", message: res.message });
+      if (seq !== reqSeqRef.current || activeUserIdRef.current !== startUserId) {
+        return;
       }
+      if (!res.ok || !res.data.shareId) {
+        setErrorState({
+          kind: res.ok ? "http_error" : res.kind,
+          message: res.ok
+            ? "Không thể tạo liên kết chia sẻ lúc này. Vui lòng thử lại."
+            : res.message,
+        });
+        return;
+      }
+      const nextUrl = buildShareLinkUrl(res.data.shareId);
+      setCreatedShare({ key: startKey, url: nextUrl });
+      await applyCopyToClipboard(nextUrl);
     } finally {
-      setMutating(false);
+      inFlightCopyRef.current = false;
+      if (seq === reqSeqRef.current) {
+        setMutating(false);
+      }
     }
   };
 
-  const handleConfirmRevoke = async () => {
-    if (mutating || !shareState?.shareId) return;
-    const targetShareId = shareState.shareId;
-    setMutating(true);
-    setFeedback(null);
-    setCopiedNow(false);
-    try {
-      const res = await revokeSimulationShare(targetShareId);
-      if (res.ok) {
-        setShareState(res.data);
-        setConfirmingRevoke(false);
-        void usePersonalLibraryStore.getState().fetchSavedLibrary({ silent: true });
-        setFeedback({
-          kind: "info",
-          message: "Đã thu hồi liên kết cũ. Liên kết trước đây không còn truy cập được.",
-        });
-        useToastStore.getState().showToast({
-          id: "ws-share-feedback",
-          tone: "info",
-          title: "Đã tắt chia sẻ mô phỏng",
-          durationMs: 3200,
-        });
-      } else {
-        setFeedback({ kind: "error", message: res.message });
-      }
-    } finally {
-      setMutating(false);
-    }
-  };
+  const displayTitle = title.trim() || "Mô phỏng hình học 3D";
+  const shouldPortal =
+    typeof document !== "undefined" && (portalToBody ?? !document.fullscreenElement);
 
-  return (
+  const dialogTree = (
     <div
-      className="ws-share-dialog-backdrop"
+      className={`ws-share-dialog-backdrop${shouldPortal ? " is-portal-fixed" : ""}`}
       id="ws-share-dialog-backdrop"
       data-che-khung=""
       onClick={(e) => {
@@ -292,16 +398,23 @@ export function ShareSimulationDialog({
       }}
     >
       <div
+        ref={dialogRef}
         id="ws-share-dialog"
         className="ws-share-dialog"
         role="dialog"
         aria-modal="true"
         aria-labelledby="ws-share-dialog-title"
+        tabIndex={-1}
       >
         <div className="ws-share-dialog-head">
-          <h2 id="ws-share-dialog-title" className="ws-share-dialog-title">
-            Chia sẻ mô phỏng
-          </h2>
+          <div className="ws-share-dialog-title-wrap">
+            <span className="ws-share-dialog-icon" aria-hidden="true">
+              <IconShare2 size={17} strokeWidth={1.9} />
+            </span>
+            <h2 id="ws-share-dialog-title" className="ws-share-dialog-title">
+              Chia sẻ mô phỏng
+            </h2>
+          </div>
           <button
             ref={closeBtnRef}
             type="button"
@@ -314,79 +427,29 @@ export function ShareSimulationDialog({
           </button>
         </div>
 
+        <div className="ws-share-summary">
+          <div className="ws-share-thumb" aria-hidden="true">
+            {staticThumbUrl && !thumbImgError ? (
+              <img
+                className="ws-share-thumb-img"
+                src={staticThumbUrl}
+                alt=""
+                decoding="async"
+                onError={() => setThumbImgError(true)}
+              />
+            ) : (
+              <IconLibrary size={20} strokeWidth={1.65} />
+            )}
+          </div>
+          <p className="ws-share-summary-title">{displayTitle}</p>
+        </div>
+
         <div className="ws-share-dialog-body">
-          {readOnlyShared && sharedShareId ? (
+          {isGuestBlocked ? (
             <>
-              <div className="ws-share-status-card">
-                <span className="ws-share-status-badge">
-                  Bất kỳ ai có liên kết · Chỉ xem
-                </span>
-                <p className="ws-share-status-desc">
-                  Đây là bản mô phỏng chỉ xem được chia sẻ từ liên kết này.
-                </p>
-              </div>
-              <div className="ws-share-link-row">
-                <input
-                  ref={linkInputRef}
-                  id="ws-share-link-input"
-                  className="ws-share-link-input"
-                  type="text"
-                  readOnly
-                  aria-label="Liên kết chia sẻ mô phỏng"
-                  value={readonlySharedUrl}
-                  onFocus={(e) => e.currentTarget.select()}
-                />
-                <button
-                  type="button"
-                  id="btn-share-copy-link"
-                  className="ws-share-primary-btn"
-                  onClick={() => void handleCopy(readonlySharedUrl)}
-                >
-                  {copiedNow ? <IconCheck size={15} /> : <IconCopy size={15} />}
-                  <span>Sao chép liên kết</span>
-                </button>
-              </div>
-            </>
-          ) : isPublicLibraryDirect ? (
-            <>
-              <div className="ws-share-status-card">
-                <span className="ws-share-status-badge">
-                  Bài mẫu công khai trong Thư viện · Chỉ xem
-                </span>
-                <p className="ws-share-status-desc">
-                  Bài mô phỏng này đã công khai sẵn trong Thư viện 3D. Em có thể sao chép trực tiếp đường dẫn ổn định để chia sẻ.
-                </p>
-              </div>
-              <div className="ws-share-link-row">
-                <input
-                  ref={linkInputRef}
-                  id="ws-share-link-input"
-                  className="ws-share-link-input"
-                  type="text"
-                  readOnly
-                  aria-label="Liên kết bài mẫu trong Thư viện"
-                  value={publicLibraryUrl}
-                  onFocus={(e) => e.currentTarget.select()}
-                />
-                <button
-                  type="button"
-                  id="btn-share-copy-link"
-                  className="ws-share-primary-btn"
-                  onClick={() => void handleCopy(publicLibraryUrl)}
-                >
-                  {copiedNow ? <IconCheck size={15} /> : <IconCopy size={15} />}
-                  <span>Sao chép liên kết</span>
-                </button>
-              </div>
-            </>
-          ) : !authUser ? (
-            <>
-              <div className="ws-share-status-card">
-                <span className="ws-share-status-badge">Riêng tư</span>
-                <p className="ws-share-status-desc">
-                  Mô phỏng cá nhân mặc định là riêng tư. Đăng nhập để tạo liên kết chỉ xem có chủ sở hữu và có thể thu hồi bất kỳ lúc nào.
-                </p>
-              </div>
+              <p className="ws-share-status-desc">
+                Đăng nhập để tạo liên kết chỉ xem cho mô phỏng cá nhân này và chia sẻ với người khác.
+              </p>
               <div className="ws-share-actions-row">
                 <button
                   type="button"
@@ -401,28 +464,13 @@ export function ShareSimulationDialog({
                 </button>
               </div>
             </>
-          ) : loadingState ? (
-            <div className="ws-share-status-card" role="status" aria-live="polite">
-              <span className="ws-share-status-badge">Đang kiểm tra trạng thái chia sẻ…</span>
-              <p className="ws-share-status-desc">
-                Hệ thống đang đồng bộ trạng thái từ máy chủ, chưa tự động tạo liên kết công khai.
-              </p>
-            </div>
-          ) : backendUnavailable ? (
-            <div className="ws-share-status-card" id="ws-share-unavailable-state">
-              <span className="ws-share-status-badge">Chưa khả dụng trên môi trường này</span>
-              <p className="ws-share-status-desc">{backendUnavailable}</p>
-            </div>
-          ) : shareState?.accessState === "public_link" && activeShareUrl ? (
+          ) : (
             <>
-              <div className="ws-share-status-card">
-                <span className="ws-share-status-badge" id="ws-share-access-state">
-                  Bất kỳ ai có liên kết
-                </span>
-                <p className="ws-share-status-desc">
-                  Quyền: <strong>Chỉ xem</strong>. Người nhận chỉ có thể quan sát hình 3D và các bước dựng theo bản chụp tại thời điểm tạo liên kết.
-                </p>
-              </div>
+              <p className="ws-share-status-desc" id="ws-share-privacy-note">
+                {isPublicLibraryDirect
+                  ? "Bất kỳ ai có liên kết đều có thể xem mô phỏng mẫu công khai này ở chế độ chỉ đọc."
+                  : "Bất kỳ ai có liên kết đều có thể xem mô phỏng này ở chế độ chỉ đọc. Liên kết đã tạo không thu hồi từ giao diện."}
+              </p>
 
               <div className="ws-share-link-row">
                 <input
@@ -431,98 +479,92 @@ export function ShareSimulationDialog({
                   className="ws-share-link-input"
                   type="text"
                   readOnly
-                  aria-label="Liên kết chia sẻ chỉ xem"
-                  value={activeShareUrl}
-                  onFocus={(e) => e.currentTarget.select()}
+                  aria-label="Liên kết chia sẻ mô phỏng"
+                  value={displayedUrl}
+                  placeholder="Liên kết sẽ được tạo khi bạn sao chép"
+                  onFocus={(e) => {
+                    if (e.currentTarget.value) e.currentTarget.select();
+                  }}
+                  onClick={(e) => {
+                    if (e.currentTarget.value) e.currentTarget.select();
+                  }}
                 />
                 <button
                   type="button"
                   id="btn-share-copy-link"
-                  className="ws-share-primary-btn"
+                  className={`ws-share-primary-btn ws-share-copy-btn${copyState === "copied" ? " is-copied" : ""}`}
                   disabled={mutating}
-                  onClick={() => void handleCopy(activeShareUrl)}
+                  onClick={() => void handlePrimaryCopyClick()}
                 >
-                  {copiedNow ? <IconCheck size={15} /> : <IconCopy size={15} />}
-                  <span>Sao chép liên kết</span>
+                  <span className="ws-share-copy-label-stack">
+                    <span className="ws-share-copy-sizer" aria-hidden="true">
+                      <IconCopy size={15} />
+                      <span>Sao chép liên kết</span>
+                    </span>
+                    <span className="ws-share-copy-visible">
+                      {copyState === "copied" ? <IconCheck size={15} /> : <IconCopy size={15} />}
+                      <span>
+                        {mutating
+                          ? "Đang tạo..."
+                          : copyState === "copied"
+                            ? "Đã sao chép"
+                            : "Sao chép liên kết"}
+                      </span>
+                    </span>
+                  </span>
                 </button>
               </div>
 
-              {!confirmingRevoke ? (
-                <div className="ws-share-actions-row">
-                  <button
-                    type="button"
-                    id="btn-share-revoke-init"
-                    className="ws-share-danger-btn"
-                    disabled={mutating}
-                    onClick={() => setConfirmingRevoke(true)}
+              <span className="ws-share-sr-live" role="status" aria-live="polite">
+                {copyState === "copied" ? "Đã sao chép liên kết" : ""}
+              </span>
+
+              {manualCopyNote && (
+                <p
+                  id="ws-share-feedback"
+                  className="ws-share-feedback-note"
+                  role="status"
+                  aria-live="polite"
+                >
+                  {manualCopyNote}
+                </p>
+              )}
+
+              {errorState && (
+                <>
+                  <p
+                    id="ws-share-feedback"
+                    className="ws-share-feedback-note is-error"
+                    role="alert"
                   >
-                    Thu hồi liên kết
-                  </button>
-                </div>
-              ) : (
-                <div className="ws-share-status-card" id="ws-share-revoke-confirm-box">
-                  <p className="ws-share-status-desc">
-                    Xác nhận thu hồi liên kết này? Đường dẫn hiện tại sẽ ngừng hoạt động ngay lập tức và không ảnh hưởng mô phỏng gốc của bạn.
+                    {errorState.message}
                   </p>
-                  <div className="ws-share-actions-row">
-                    <button
-                      type="button"
-                      id="btn-share-revoke-cancel"
-                      className="ws-share-secondary-btn"
-                      disabled={mutating}
-                      onClick={() => setConfirmingRevoke(false)}
-                    >
-                      Hủy
-                    </button>
-                    <button
-                      type="button"
-                      id="btn-share-revoke-confirm"
-                      className="ws-share-danger-btn"
-                      disabled={mutating}
-                      onClick={() => void handleConfirmRevoke()}
-                    >
-                      {mutating ? "Đang thu hồi…" : "Xác nhận thu hồi"}
-                    </button>
-                  </div>
-                </div>
+                  {errorState.kind === "unauthorized" && (
+                    <div className="ws-share-actions-row">
+                      <button
+                        type="button"
+                        id="btn-share-relogin"
+                        className="ws-share-primary-btn"
+                        onClick={() => {
+                          onClose();
+                          triggerAuthRouteRedirect("login", { openShareDialog: true });
+                        }}
+                      >
+                        Đăng nhập lại
+                      </button>
+                    </div>
+                  )}
+                </>
               )}
             </>
-          ) : (
-            <>
-              <div className="ws-share-status-card">
-                <span className="ws-share-status-badge" id="ws-share-access-state">
-                  Riêng tư
-                </span>
-                <p className="ws-share-status-desc">
-                  Hiện chỉ bạn mới truy cập được mô phỏng này. Bật quyền chia sẻ để tạo liên kết cho phép <strong>bất kỳ ai có liên kết — chỉ xem</strong>.
-                </p>
-              </div>
-              <div className="ws-share-actions-row">
-                <button
-                  type="button"
-                  id="btn-share-create"
-                  className="ws-share-primary-btn"
-                  disabled={mutating}
-                  onClick={() => void handleCreateShare()}
-                >
-                  {mutating ? "Đang tạo liên kết…" : "Bật chia sẻ · Tạo liên kết chỉ xem"}
-                </button>
-              </div>
-            </>
-          )}
-
-          {feedback && (
-            <p
-              id="ws-share-feedback"
-              className={`ws-share-feedback-note${feedback.kind === "error" ? " is-error" : ""}`}
-              role="status"
-              aria-live="polite"
-            >
-              {feedback.message}
-            </p>
           )}
         </div>
       </div>
     </div>
   );
+
+  if (shouldPortal) {
+    return createPortal(dialogTree, document.body);
+  }
+  return dialogTree;
 }

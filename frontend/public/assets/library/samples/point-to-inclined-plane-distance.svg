@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 110" width="180" height="110" fill="none" role="img" aria-label="Hình minh họa Khoảng cách từ điểm A đến mặt phẳng nghiêng (SBC)">
+  <polygon points="55.99,85.83 81.71,92.49 116.01,83.61" fill="rgba(148, 163, 184, 0.16)" stroke="none" stroke-linejoin="round" />
+  <polygon points="55.99,15.55 81.71,92.49 116.01,83.61" fill="rgba(109, 40, 217, 0.12)" stroke="rgba(109, 40, 217, 0.52)" stroke-width="1.15" stroke-linejoin="round" />
+  <line x1="55.99" y1="85.83" x2="116.01" y2="83.61" stroke="#64748B" stroke-width="1.25" stroke-linecap="round" stroke-dasharray="3.2,2.4" stroke-opacity="0.72" />
+  <line x1="76.57" y1="77.1" x2="116.01" y2="83.61" stroke="#6D28D9" stroke-width="1.05" stroke-linecap="round" stroke-opacity="0.48" />
+  <line x1="55.99" y1="15.55" x2="55.99" y2="85.83" stroke="#0F766E" stroke-width="1.5" stroke-linecap="round" />
+  <polyline points="59.76,86.81 59.76,81.65 55.99,80.68" fill="none" stroke="#0F766E" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="77.94,91.51 81.71,90.54 85.48,91.51" fill="none" stroke="#334155" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="75.03,72.51 71.97,73.82 73.5,78.4" fill="none" stroke="#C85A32" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="79.93,77.66 77.17,78.83 73.81,78.27" fill="none" stroke="#C85A32" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.78" />
+  <line x1="55.99" y1="85.83" x2="81.71" y2="92.49" stroke="#1E293B" stroke-width="1.55" stroke-linecap="round" />
+  <line x1="81.71" y1="92.49" x2="116.01" y2="83.61" stroke="#1E293B" stroke-width="1.55" stroke-linecap="round" />
+  <line x1="55.99" y1="15.55" x2="81.71" y2="92.49" stroke="#1E293B" stroke-width="1.55" stroke-linecap="round" />
+  <line x1="55.99" y1="15.55" x2="116.01" y2="83.61" stroke="#1E293B" stroke-width="1.55" stroke-linecap="round" />
+  <line x1="55.99" y1="85.83" x2="76.57" y2="77.1" stroke="#C85A32" stroke-width="2.2" stroke-linecap="round" />
+  <circle cx="55.99" cy="85.83" r="1.9" fill="#1E293B" stroke="#F6F5F4" stroke-width="0.8" />
+  <circle cx="81.71" cy="92.49" r="1.9" fill="#1E293B" stroke="#F6F5F4" stroke-width="0.8" />
+  <circle cx="116.01" cy="83.61" r="1.9" fill="#1E293B" stroke="#F6F5F4" stroke-width="0.8" />
+  <circle cx="55.99" cy="15.55" r="1.9" fill="#1E293B" stroke="#F6F5F4" stroke-width="0.8" />
+  <circle cx="76.57" cy="77.1" r="2.4" fill="#C85A32" stroke="#F6F5F4" stroke-width="0.8" />
+  <text x="53.99" y="8.05" font-family="Inter, system-ui, sans-serif" font-size="8.4" font-weight="600" fill="#1E293B" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke="#F6F5F4" stroke-width="2.6" stroke-linejoin="round">S</text>
+  <text x="47.49" y="86.63" font-family="Inter, system-ui, sans-serif" font-size="8.4" font-weight="600" fill="#1E293B" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke="#F6F5F4" stroke-width="2.6" stroke-linejoin="round">A</text>
+  <text x="78.21" y="100.49" font-family="Inter, system-ui, sans-serif" font-size="8.4" font-weight="600" fill="#1E293B" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke="#F6F5F4" stroke-width="2.6" stroke-linejoin="round">B</text>
+  <text x="124.51" y="82.81" font-family="Inter, system-ui, sans-serif" font-size="8.4" font-weight="600" fill="#1E293B" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke="#F6F5F4" stroke-width="2.6" stroke-linejoin="round">C</text>
+  <text x="83.77" y="71.7" font-family="Inter, system-ui, sans-serif" font-size="8.8" font-weight="700" fill="#C85A32" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke="#F6F5F4" stroke-width="2.6" stroke-linejoin="round">H</text>
+  <text x="103.7" y="50.95" font-family="Inter, system-ui, sans-serif" font-size="8.2" font-weight="600" fill="#6D28D9" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke="#F6F5F4" stroke-width="2.6" stroke-linejoin="round">(SBC)</text>
+</svg>

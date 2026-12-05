@@ -2632,12 +2632,13 @@ export const useAppStore = create<AppState>((set, get) => {
           }
         }
       }
-      const requestedLibTab =
-        nextView === "library" && search
-          ? new URLSearchParams(search).get("tab") === "saved"
-            ? "saved"
-            : null
-          : null;
+      const requestedLibTab = (() => {
+        if (nextView !== "library" || !search) return null;
+        const tabParam = new URLSearchParams(search).get("tab");
+        if (tabParam === "saved") return "saved" as const;
+        if (tabParam !== null) return "samples" as const;
+        return null;
+      })();
       set((s) => {
         const syncedTabs = syncCurrentTabInList(
           s.workspaceTabs,

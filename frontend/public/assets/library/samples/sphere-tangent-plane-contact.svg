@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 110" width="180" height="110" fill="none" role="img" aria-label="Hình minh họa Mặt phẳng tiếp diện (P) tiếp xúc với mặt cầu (S) tại A">
+  <circle cx="88" cy="67" r="31" fill="rgba(148, 163, 184, 0.09)" stroke="#334155" stroke-width="1.5" />
+  <path d="M 57 67 A 31 7.5 0 0 1 119 67" stroke="#64748B" stroke-width="1.05" stroke-dasharray="2.8,2.2" stroke-opacity="0.7" fill="none" />
+  <path d="M 57 67 A 31 7.5 0 0 0 119 67" stroke="#64748B" stroke-width="1.15" stroke-opacity="0.75" fill="none" />
+  <polygon points="41.55,42.62 118.43,42.62 134.45,31.22 57.57,31.22" fill="rgba(109, 40, 217, 0.09)" stroke="rgba(109, 40, 217, 0.48)" stroke-width="1.15" stroke-linejoin="round" />
+  <line x1="88" y1="67" x2="88" y2="36.92" stroke="#0F766E" stroke-width="1.95" stroke-linecap="round" />
+  <line x1="88" y1="36.92" x2="111.56" y2="36.92" stroke="#C85A32" stroke-width="1.7" stroke-linecap="round" />
+  <line x1="88" y1="36.92" x2="76.52" y2="33.62" stroke="#C85A32" stroke-width="1.35" stroke-linecap="round" stroke-dasharray="2.8,2.2" />
+  <polyline points="88,42.32 93.4,42.32 93.4,36.92" fill="none" stroke="#0F766E" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="88" cy="67" r="2" fill="#1E293B" stroke="#F6F5F4" stroke-width="0.8" />
+  <circle cx="88" cy="36.92" r="2.45" fill="#C85A32" stroke="#F6F5F4" stroke-width="0.8" />
+  <circle cx="111.56" cy="36.92" r="2" fill="#C85A32" stroke="#F6F5F4" stroke-width="0.8" />
+  <text x="80" y="70" font-family="Inter, system-ui, sans-serif" font-size="8.4" font-weight="600" fill="#1E293B" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke="#F6F5F4" stroke-width="2.6" stroke-linejoin="round">I</text>
+  <text x="82" y="28.92" font-family="Inter, system-ui, sans-serif" font-size="8.4" font-weight="700" fill="#C85A32" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke="#F6F5F4" stroke-width="2.6" stroke-linejoin="round">A</text>
+  <text x="119.56" y="32.92" font-family="Inter, system-ui, sans-serif" font-size="8.4" font-weight="700" fill="#C85A32" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke="#F6F5F4" stroke-width="2.6" stroke-linejoin="round">B</text>
+  <text x="138" y="26" font-family="Inter, system-ui, sans-serif" font-size="8.4" font-weight="600" fill="#6D28D9" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke="#F6F5F4" stroke-width="2.6" stroke-linejoin="round">(P)</text>
+  <text x="46" y="85" font-family="Inter, system-ui, sans-serif" font-size="8.4" font-weight="600" fill="#334155" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke="#F6F5F4" stroke-width="2.6" stroke-linejoin="round">(S)</text>
+</svg>

@@ -1,5 +1,12 @@
 # CODE_INDEX.md — Chỉ mục module + BỘ NHỚ KIẾN TRÚC
 
+## Curated Sample Illustrations, 2-Tab Library & Simplified Share (2026-12-05)
+
+| Hạng mục / Vai trò | Đường dẫn |
+|---|---|
+| Ánh xạ 11 bài mẫu công khai tới bộ hình minh họa tĩnh `.svg` chuẩn `Informative Mathematical Illustration` (`/assets/library/samples/<slug>.svg`, gồm 8 thiết kế toán học trực giao `#01, #02-v5, #03-v4, #05, #06, #08, #09, #11` và 3 SVG xuất nguyên vẹn từ `templates.tsx` `#04, #07, #10`) | `frontend/src/simulations/domains/geometry/thumbnail/sample-thumbnail-assets.ts`, `frontend/public/assets/library/samples/*.svg` · kiểm: `frontend/src/simulations/domains/geometry/thumbnail/sample-thumbnail-assets.test.ts` |
+| Thư viện 2 tab (`Bài mẫu` & `Đã lưu`, ép `?tab=shared` → `samples`), `SampleCardThumbnail` dùng `.svg` tĩnh kèm fallback `<CatalogSamplePreview>`, hộp thoại Chia sẻ tinh giản 1 nút `Sao chép liên kết` tạo-khi-nhấn (`0` WebGL, `IconShare2` không hộp bao, dịch chuyển `0px`, mobile floating sheet, không Revoke UI, mã hóa lỗi an toàn) & thông điệp `/s/:shareId` không khả dụng thống nhất | `frontend/src/components/LibraryView.tsx`, `frontend/src/components/ShareSimulationDialog.tsx`, `frontend/src/components/SharedSimulationView.tsx`, `frontend/src/components/icons.tsx`, `frontend/src/state/sharing.ts`, `frontend/src/state/store.ts`, `frontend/src/styles/global.css` · kiểm: `frontend/src/components/__tests__/simulation-sharing.test.tsx`, `frontend/src/state/__tests__/personal-library.test.tsx`, `frontend/src/components/geometry2d/geometry2d-illustration-system.test.tsx` |
+
 ## Personal Library, Unified Management Menus & Workspace Finalization (2026-12-02)
 
 | Hạng mục / Vai trò | Đường dẫn |

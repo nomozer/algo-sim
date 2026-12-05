@@ -3,6 +3,7 @@ import { renderToString } from "react-dom/server";
 import { GEOMETRY_SAMPLES } from "../../data/geometry-samples";
 import { publicCatalog } from "../../data/offline-catalog";
 import type { Scene3D } from "../../simulations/domains/geometry/scene3d-model";
+import { CatalogSamplePreview } from "../CatalogSamplePreview";
 import { HomeView } from "../HomeView";
 import { LibraryView } from "../LibraryView";
 import { SamplePreview } from "../SamplePreview";
@@ -302,14 +303,32 @@ describe("Axo 2D Geometry Illustration System (Tier A Family Icons + Tier B Comp
     expect(homeHtml).not.toContain('id="home-starter-grid"');
 
     const libHtml = renderToString(<LibraryView />);
-    expect(libHtml).toContain('data-thumb-template="pyramid.section"');
-    expect(libHtml).toContain('data-thumb-template="sphere.plane-section"');
-    expect(libHtml).toContain('data-thumb-template="cube.plane-section"');
-    expect(libHtml).toContain('data-thumb-template="cone.parallel-section"');
+    expect(libHtml).toContain('class="lib-card-thumb-img"');
+    expect(libHtml).toContain('src="/assets/library/samples/pyramid-three-point-section.svg"');
+    expect(libHtml).toContain('src="/assets/library/samples/cube-hexagonal-plane-section.svg"');
+    expect(libHtml).toContain('src="/assets/library/samples/point-to-inclined-plane-distance.svg"');
+    expect(libHtml).toContain('src="/assets/library/samples/dihedral-angle-between-planes.svg"');
+    expect(libHtml).toContain('src="/assets/library/samples/sphere-secant-plane-intersection.svg"');
+    expect(libHtml).toContain('src="/assets/library/samples/cone-parallel-base-section.svg"');
+    expect(libHtml).toContain('src="/assets/library/samples/pyramid-circumscribed-sphere.svg"');
     expect(libHtml).toContain('data-family-icon="pyramid"');
     expect(libHtml).toContain('data-family-icon="sphere"');
     expect(libHtml).toContain('data-family-icon="cylinder"');
     expect(libHtml).toContain('data-family-icon="cone"');
+
+    //Fallback template component vẫn giữ 100% cấu trúc 2D chuẩn xác
+    const tplFallbackHtml = [
+      "chop-thiet-dien-ba-diem",
+      "mat-cau-cat-mat-phang",
+      "lap-phuong-thiet-dien-bat-ky",
+      "hinh-non-cat-song-song-day",
+    ]
+      .map((id) => renderToString(<CatalogSamplePreview sampleId={id} category="Hình học" />))
+      .join("");
+    expect(tplFallbackHtml).toContain('data-thumb-template="pyramid.section"');
+    expect(tplFallbackHtml).toContain('data-thumb-template="sphere.plane-section"');
+    expect(tplFallbackHtml).toContain('data-thumb-template="cube.plane-section"');
+    expect(tplFallbackHtml).toContain('data-thumb-template="cone.parallel-section"');
   });
 
   it("7. IllustrationSpec & Hình tổ hợp (§4.4): hỗ trợ đa khối, fallback an toàn khi quan hệ chưa xác minh và không phụ thuộc thứ tự bài", () => {

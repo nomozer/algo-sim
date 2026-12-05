@@ -21,7 +21,33 @@ import {
 } from "../state/library";
 import { resolveEffectiveWorkspaceTabs, useAppStore } from "../state/store";
 import { findMatchingOpenSimulationTab } from "../state/workspace-tab-identity";
+import { publicSampleThumbnailUrl } from "../simulations/domains/geometry/thumbnail/sample-thumbnail-assets";
 import { CatalogSamplePreview } from "./CatalogSamplePreview";
+
+function SampleCardThumbnail({
+  sampleId,
+  category,
+}: {
+  readonly sampleId: string;
+  readonly category: string;
+}) {
+  const staticUrl = publicSampleThumbnailUrl(sampleId);
+  const [imgError, setImgError] = useState(false);
+
+  if (staticUrl && !imgError) {
+    return (
+      <img
+        className="lib-card-thumb-img"
+        src={staticUrl}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        onError={() => setImgError(true)}
+      />
+    );
+  }
+  return <CatalogSamplePreview sampleId={sampleId} category={category} />;
+}
 import { IconLibrary, IconUnlink } from "./icons";
 import { IconBookmarkAction } from "./management-menu-utils";
 import { useToastStore } from "./TopNav";
@@ -704,7 +730,7 @@ export function LibraryView({
                     }}
                   >
                     <div className="lib-card-thumb" aria-hidden="true">
-                      <CatalogSamplePreview sampleId={entry.id} category={cat} />
+                      <SampleCardThumbnail sampleId={entry.id} category={cat} />
                     </div>
                     <span className="lib-card-cat">{cat}</span>
                     <h3 className="lib-card-title">{entry.title}</h3>
@@ -835,15 +861,14 @@ export function LibraryView({
                       : "Cá nhân";
                 const descText = !isAvailable
                   ? item.availability === "revoked"
-                    ? "Liên kết chia sẻ đã bị chủ sở hữu thu hồi."
+                    ? "Liên kết này không còn khả dụng."
                     : "Mô phỏng gốc không còn tồn tại."
                   : item.sourceKind === "shared_link"
                     ? "Mô phỏng chỉ xem được chia sẻ — mở lại các bước dựng 3D để ôn tập."
                     : item.sourceKind === "public_sample" && sampleMeta
                       ? problemTextForSample(sampleMeta.id) || sampleMeta.description || sampleMeta.title
                       : "Bài toán cá nhân đã lưu từ không gian làm việc của bạn.";
-                const unavailableFootLabel =
-                  item.availability === "revoked" ? "Đã thu hồi" : "Không còn khả dụng";
+                const unavailableFootLabel = "Không còn khả dụng";
 
                 return (
                   <article
@@ -870,7 +895,7 @@ export function LibraryView({
                             <IconUnlink size={32} strokeWidth={1.6} />
                           </div>
                         ) : sampleMeta ? (
-                          <CatalogSamplePreview
+                          <SampleCardThumbnail
                             sampleId={sampleMeta.id}
                             category={geometryShapeLabel(sampleMeta.id)}
                           />

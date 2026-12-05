@@ -314,8 +314,8 @@ describe("Personal Library Store & LibraryView Đã lưu Tabs (Stage X)", () => 
       expect(gridHtml).toContain('data-family-icon="cube"');
       expect(gridHtml).toContain('data-family-icon="prism"');
       expect(gridHtml).toContain('class="lib-card-bookmark-btn"');
-      expect(gridHtml).toContain("Đã thu hồi");
       expect(gridHtml).toContain("Không còn khả dụng");
+      expect(gridHtml).not.toContain("Đã thu hồi");
       expect(gridHtml).toContain("data-icon-unlink");
       expect(await page.locator('#library-saved-grid .lib-card-unsave-btn').count()).toBe(0);
       expect(await page.locator('#library-saved-grid [role="button"] button').count()).toBe(0);
@@ -727,5 +727,32 @@ describe("Personal Library Store & LibraryView Đã lưu Tabs (Stage X)", () => 
     expect(useAppStore.getState().activeHistoryId).toBe("deleted-hist-key-1");
     expect(historyStore.list().some((h) => h.id === "deleted-hist-key-1")).toBe(false);
     expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it("renders strictly 2 Library tabs (Bài mẫu & Đã lưu), coerces legacy ?tab=shared cleanly to Bài mẫu, and uses static .svg illustrations", async () => {
+    const { renderToString } = await import("react-dom/server");
+    const { LibraryView } = await import("../../components/LibraryView");
+
+    for (const tab of ["samples", "saved"] as const) {
+      useAppStore.getState().setLibraryUiState({ activeTab: tab });
+      const html = renderToString(<LibraryView />);
+      expect(html).toContain('id="lib-tab-samples"');
+      expect(html).toContain('id="lib-tab-saved"');
+      expect(html).not.toContain('id="lib-tab-shared"');
+      expect(html).not.toContain('id="library-shared-panel"');
+      const activeClassMatches = html.match(/class="lib-tab-btn is-active"/g) ?? [];
+      const selectedMatches = html.match(/role="tab"[^>]*aria-selected="true"/g) ?? [];
+      expect(activeClassMatches).toHaveLength(1);
+      expect(selectedMatches).toHaveLength(1);
+    }
+
+    useAppStore.getState().setLibraryUiState({ activeTab: "saved" });
+    useAppStore.getState().syncLocationRoute("/library", "", "?tab=shared");
+    expect(useAppStore.getState().libraryUiState.activeTab).toBe("samples");
+
+    const samplesHtml = renderToString(<LibraryView initialTab="samples" />);
+    expect(samplesHtml).toContain('id="library-samples-panel"');
+    expect(samplesHtml).not.toContain('id="lib-tab-shared"');
+    expect(samplesHtml).toContain('src="/assets/library/samples/pyramid-three-point-section.svg"');
   });
 });

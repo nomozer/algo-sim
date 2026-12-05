@@ -61,26 +61,25 @@ export function SharedSimulationView() {
           ? "unsupported_simulation"
           : "not_found";
 
-    const title =
-      status === "revoked"
-        ? "Liên kết chia sẻ đã bị thu hồi"
-        : status === "unsupported_schema"
-          ? "Phiên bản mô phỏng chia sẻ chưa tương thích"
-          : status === "unavailable"
-            ? "Chưa thể tải liên kết chia sẻ từ máy chủ"
-            : status === "invalid_snapshot"
-              ? "Dữ liệu mô phỏng chia sẻ không hợp lệ"
-              : "Liên kết chia sẻ không tồn tại";
+    const isUnavailableLink = status === "revoked" || status === "not_found";
+    const title = isUnavailableLink
+      ? "Liên kết này không còn khả dụng."
+      : status === "unsupported_schema"
+        ? "Phiên bản mô phỏng chia sẻ chưa tương thích"
+        : status === "unavailable"
+          ? "Chưa thể tải liên kết chia sẻ từ máy chủ"
+          : "Dữ liệu mô phỏng chia sẻ không hợp lệ";
+
+    const detail = isUnavailableLink
+      ? "Liên kết mô phỏng không tồn tại hoặc không còn khả dụng."
+      : errorMsg ?? "Không thể mở mô phỏng được chia sẻ lúc này.";
 
     return (
       <AxoErrorExperience
         kind={errorKind}
         variant="page"
         title={title}
-        detail={
-          errorMsg ??
-          "Liên kết mô phỏng không tồn tại, đã bị thu hồi hoặc dịch vụ chia sẻ chưa sẵn sàng."
-        }
+        detail={detail}
         hasBackHistory={hasInAppNavigation}
         onBack={() => escapeFromError()}
         onGoHome={() => goHome()}
