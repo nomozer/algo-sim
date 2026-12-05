@@ -850,6 +850,34 @@ class _AstBuilder:
                     )
         return None
 
+    def parse_described_triangle(self, phrase: str, start: int) -> list[str]:
+        """Bind a three-point list, leaving nested connectors inside point descriptions."""
+        selected: tuple[tuple[str, int], ...] | None = None
+        for first, _, tail, tail_offset in _iter_top_splits(phrase, _TRIANGLE_VERTEX_JOIN):
+            for second, _, third, third_offset in _iter_top_splits(tail, _TRIANGLE_VERTEX_JOIN):
+                operands = ((first, start), (second, start + tail_offset),
+                            (third, start + tail_offset + third_offset))
+                snap = self._snapshot()
+                refs = self._bind_triangle_operands(operands)
+                self._restore(snap)
+                if refs:
+                    if selected is not None:
+                        return []
+                    selected = operands
+        return self._bind_triangle_operands(selected) if selected else []
+
+    def _bind_triangle_operands(self, operands: tuple[tuple[str, int], ...]) -> list[str]:
+        refs: list[str] = []
+        for index, (phrase, offset) in enumerate(operands):
+            if index < 2 and (prefix := _TRIANGLE_PAIR_PREFIX.match(phrase)):
+                phrase = phrase[prefix.end():]
+                offset += prefix.end()
+            ref = self.parse_point_or_described(phrase, offset)
+            if ref is None or ref in refs:
+                return []
+            refs.append(ref)
+        return refs if any(ref.startswith("@") for ref in refs) else []
+
 
 #: A comma joins two sub-clauses unless it separates two bare labels of one list ("M, N lần lượt", "SA, SB") or sits
 #: inside a number ("3,5a") or brackets ("[S, BC, A]", "(ABC)"). Parts with no geometric content are discourse.
@@ -1256,7 +1284,11 @@ _SOLID_LEAD = (
 )
 _SOLID_KIND_WORDS = r"(?:chóp|lăng\s+trụ|hộp(?:\s+chữ\s+nhật)?|lập\s+phương|tứ\s+diện)(?:\s+(?:đứng|đều|xiên|tam\s+giác|tứ\s+giác|lục\s+giác|chữ\s+nhật))*"
 _SOLID_NOT_ANY = rf"(?:{_PT}\.{_PTS3_6}|{_PTS3_6}\.{_PTS3_6}|{_PTS4})"
-_SOLID_WORDS = r"(?:hình|khối)\s+(?:chóp(?:\s+cụt)?|lăng\s+trụ(?:\s+đứng)?|hộp(?:\s+chữ\s+nhật)?|lập\s+phương|tứ\s+diện)"
+# Section requests also use bare solid nouns supported by the Source Gate.
+_SOLID_WORDS = (
+    r"(?:(?:hình|khối)\s+(?:chóp(?:\s+cụt)?|hộp(?:\s+chữ\s+nhật)?|lập\s+phương)"
+    r"|(?:(?:hình|khối)\s+)?(?:chóp|lăng\s+trụ(?:\s+đứng)?|tứ\s+diện))"
+)
 _SOL_SYM = rf"{_PT}\.{_PTS3_6}|{_PTS3_6}\.{_PTS3_6}|{_PTS3_6}"
 _Q_KW_STR = r"(?:diện\s+tích|thể\s+tích|khoảng\s+cách|k/c|độ\s+dài|bán\s+kính|góc\s+(?:giữa|tạo\s+bởi|hợp\s+bởi)|tỉ\s+số|chu\s+vi)"
 
@@ -4475,15 +4507,8 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
     m_tri_desc = _RX_S160.search(ctext_norm)
     if m_tri_desc:
         q_td = _clean_quote(raw, ca + m_tri_desc.start("full"), ca + m_tri_desc.end("full"))
-        if m_tri_desc.group("d1") and m_tri_desc.group("p1")[0].isupper() and m_tri_desc.group("p2")[0].isupper():
-            d_ref = builder.parse_point_or_described(m_tri_desc.group("d1"), ca + m_tri_desc.start("d1"))
-            poly = [d_ref, m_tri_desc.group("p1"), m_tri_desc.group("p2")] if d_ref else []
-        elif m_tri_desc.group("d2") and m_tri_desc.group("q1")[0].isupper() and m_tri_desc.group("q2")[0].isupper():
-            d_ref = builder.parse_point_or_described(m_tri_desc.group("d2"), ca + m_tri_desc.start("d2"))
-            poly = [m_tri_desc.group("q1"), m_tri_desc.group("q2"), d_ref] if d_ref else []
-        else:
-            poly = []
-        if len(poly) == 3:
+        poly = builder.parse_described_triangle(m_tri_desc.group("operands"), ca + m_tri_desc.start("operands"))
+        if poly:
             builder.math_goals.append(
                 {
                     "goal_id": f"q{len(builder.math_goals) + 1}",
@@ -5872,15 +5897,12 @@ _RX_S156 = re.compile(r"\b(?:tính|tìm|xác\s+định|hỏi|hãy\s+cho\s+biết
 _RX_S157 = re.compile(rf"^\s*(?:=|bằng|là)\s*{_VAL}", _RE_IU)
 _RX_S158 = re.compile(r"\b(?:và|cùng)\b|,.*tính", re.IGNORECASE)
 _RX_S159 = re.compile(r"(?P<full>Tính\s+diện\s+tích\s+(?P<kind>toàn\s+phần|xung\s+quanh)\s+của\s+hình\s+(?:trụ|nón))", _RE_IU)
-_TRIANGLE_VERTEX_JOIN = r"(?:\s*,\s*|\s+và\s+)"
-_TRIANGLE_PAIR_PREFIX = r"(?:hai\s+(?:điểm|đỉnh)\s+)?"
+_TRIANGLE_VERTEX_JOIN = r"(?:\s*,\s*|\s+(?:và|với|cùng(?:\s+với)?)\s+)"
+_TRIANGLE_PAIR_PREFIX = re.compile(r"hai\s+(?:điểm|đỉnh)\s+", _RE_IU)
 _RX_S160 = re.compile(
     rf"(?P<full>Tính\s+diện\s+tích\s+(?:của\s+)?tam\s+giác\s+"
     rf"(?:tạo\s+bởi|có\s+(?:ba\s+)?đỉnh(?:\s+là)?|qua)\s+"
-    rf"(?:(?P<d1>.+?){_TRIANGLE_VERTEX_JOIN}{_TRIANGLE_PAIR_PREFIX}"
-    rf"(?P<p1>{_PT}){_TRIANGLE_VERTEX_JOIN}(?P<p2>{_PT})"
-    rf"|{_TRIANGLE_PAIR_PREFIX}(?P<q1>{_PT}){_TRIANGLE_VERTEX_JOIN}(?P<q2>{_PT})"
-    rf"{_TRIANGLE_VERTEX_JOIN}(?P<d2>.+)))$",
+    rf"(?P<operands>.+))$",
     _RE_IU,
 )
 _RX_S161 = re.compile(rf"(?P<full>(?:tính\s+)?diện\s+tích(?:\s+của)?\s+(?:tam\s+giác|tứ\s+giác|hình\s+vuông|hình\s+chữ\s+nhật|hình\s+thoi|hình\s+bình\s+hành|hình\s+thang|đa\s+giác)\s+(?P<poly>{_PTS3_6}))(?![\w'])", _RE_IU)

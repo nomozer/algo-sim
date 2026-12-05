@@ -106,3 +106,64 @@ def test_closed_curved_contract_has_capability_classification(text):
 def test_curved_section_rejects_unread_or_contradictory_targets(suffix):
     text = "Cho hình nón (Q) có bán kính đáy bằng 8a và chiều cao bằng 9a. " + suffix
     assert route_text_input(text).status == "REFUSED"
+
+
+@pytest.mark.parametrize("operands, segments, answer", [
+    ("trung điểm của SC, trung điểm của SD và A", [["S", "C"], ["S", "D"]], "a²√13"),
+    ("trung điểm của SC, A và trung điểm của SD", [["S", "C"], ["S", "D"]], "a²√13"),
+    ("A, hình chiếu vuông góc của trung điểm của SC lên mặt phẳng (ABCD) và trung điểm của SD",
+     [["S", "C"], ["S", "D"]], "a²√22"),
+])
+def test_compositional_triangle_target_keeps_all_operand_roles(operands, segments, answer):
+    problem = (
+        "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 4a, "
+        "SA vuông góc với (ABCD) và SA = 6a. "
+        f"Tính diện tích tam giác tạo bởi {operands}."
+    )
+    outcome = route_text_input(problem)
+    assert outcome.status == "SERVED"
+    assert outcome.receipt["source_gate"]["status"] == "VERIFIED"
+    assert outcome.response["route_d"]["answers"] == {"q1": answer}
+    payload = outcome.local_parse_result.payload
+    assert [point["segment"] for point in payload["described_points"] if point["kind"] == "midpoint"] == segments
+    for point in payload["described_points"]:
+        assert point["quote"] in operands
+
+
+def test_compositional_triangle_rejects_four_vertices():
+    outcome = route_text_input(
+        "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 4a, "
+        "SA vuông góc với (ABCD) và SA = 6a. "
+        "Tính diện tích tam giác tạo bởi A, B, trung điểm của SC và trung điểm của SD."
+    )
+    assert outcome.status == "REFUSED"
+
+
+def test_unverified_middle_descriptor_stays_fail_closed():
+    outcome = route_text_input(
+        "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 4a, "
+        "SA vuông góc với (ABCD) và SA = 6a. "
+        "Tính diện tích tam giác tạo bởi A, trung điểm của SC và B."
+    )
+    assert outcome.status == "REFUSED"
+
+
+def test_section_accepts_unambiguous_unadorned_host_noun():
+    outcome = route_text_input(
+        "Cho lăng trụ đứng KLM.K'L'M' có đáy KLM là tam giác đều cạnh 8a và KK' = 10a. "
+        "Dựng thiết diện của lăng trụ cắt bởi mặt phẳng (KLM')."
+    )
+    assert outcome.status == "SERVED"
+    assert outcome.response["route_d"]["answers"] == {}
+    [section] = outcome.response["route_d"]["sections"]
+    assert set(section["plane_points"]) == {"K", "L", "M'"}
+    assert section["closure_certificate"]["verified"]
+
+
+def test_section_bare_host_still_requires_definition_of_cutting_plane():
+    outcome = route_text_input(
+        "Cho tứ diện đều PQRS cạnh 13a. Dựng thiết diện của tứ diện với mặt phẳng (Ω)."
+    )
+    assert outcome.status == "REFUSED"
+    assert outcome.response["envelope"]["failure_category"] == "insufficient_specification"
+    assert outcome.local_parse_result.payload["unresolved"][0]["missing_roles"] == ["target_line_or_plane"]
