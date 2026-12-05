@@ -342,8 +342,14 @@ def lock_user_for_library_mutation(db: Session, user_id: int) -> bool:
     return db.execute(stmt).first() is not None
 
 
-def prune_unreferenced_history_lru(db: Session, user_id: int, max_history: int = 30) -> int:
+def prune_unreferenced_history_lru(
+    db: Session,
+    user_id: int,
+    max_history: int = 30,
+    preserve_hidden_keys: set[str] | None = None,
+) -> int:
     """Evict unreferenced `learning_history_entries` past `max_history` while preserving saved personal sources."""
+    preserve = preserve_hidden_keys or set()
     saved_keys: set[str] = set()
     if has_saved_simulations_table(db):
         saved_keys = set(
@@ -369,10 +375,18 @@ def prune_unreferenced_history_lru(db: Session, user_id: int, max_history: int =
         .scalars()
         .all()
     )
-    unreferenced = [r for r in all_rows if r.history_key not in saved_keys]
-    hidden_unreferenced = [r for r in unreferenced if r.history_hidden_at is not None]
-    visible_unreferenced = [r for r in unreferenced if r.history_hidden_at is None]
-    to_delete = hidden_unreferenced + visible_unreferenced[max_history:]
+    visible_rows = [r for r in all_rows if r.history_hidden_at is None]
+    hidden_unreferenced = [
+        r for r in all_rows
+        if r.history_hidden_at is not None
+        and r.history_key not in saved_keys
+        and r.history_key not in preserve
+    ]
+    overflow_visible_unreferenced = [
+        r for r in visible_rows[max_history:]
+        if r.history_key not in saved_keys
+    ]
+    to_delete = hidden_unreferenced + overflow_visible_unreferenced
     for row in to_delete:
         db.delete(row)
     if to_delete:
@@ -613,17 +627,7 @@ def save_simulation(
                 LearningHistoryEntry.history_key == canonical_ref,
             )
         ).scalar_one_or_none()
-        existing_saved = (
-            db.execute(
-                select(SavedSimulation.id).where(
-                    SavedSimulation.user_id == user_id,
-                    SavedSimulation.source_kind == "personal_history",
-                    SavedSimulation.source_ref == canonical_ref,
-                )
-            ).first()
-            is not None
-        )
-        if hist is None or (hist.history_hidden_at is not None and not existing_saved):
+        if hist is None:
             raise LibraryServiceError(
                 404,
                 "SOURCE_NOT_FOUND",

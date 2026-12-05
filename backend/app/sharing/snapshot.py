@@ -233,8 +233,8 @@ def _sanitize_presentation(raw: Any) -> dict[str, Any] | None:
             and all(isinstance(n, (int, float)) and not isinstance(n, bool) and math.isfinite(float(n)) and abs(float(n)) <= 1e4 for n in (*pos, *tgt))
         ):
             out["cameraPose"] = {
-                "position": [float(n) for n in pos],
-                "target": [float(n) for n in tgt],
+                "position": [0.0 if (v := round(float(n), 3)) == 0.0 else v for n in pos],
+                "target": [0.0 if (v := round(float(n), 3)) == 0.0 else v for n in tgt],
             }
     return out or None
 
@@ -300,7 +300,29 @@ def build_and_validate_snapshot_for_user(
         except (ValueError, TypeError):
             scene_raw = None
     if scene_raw is None:
-        scene_raw = base_env.get("scene3d")
+        alt_plans = base_env.get("alternative_plans")
+        client_scene = client_data.get("scene3d")
+        if isinstance(alt_plans, list) and isinstance(client_scene, dict) and client_scene.get("objects"):
+            try:
+                client_canonical = json.dumps(
+                    client_scene, ensure_ascii=False, separators=(",", ":"), sort_keys=True
+                )
+            except (TypeError, ValueError):
+                client_canonical = ""
+            if client_canonical:
+                for plan in alt_plans:
+                    if isinstance(plan, dict) and isinstance(plan.get("scene3d"), dict):
+                        try:
+                            plan_canonical = json.dumps(
+                                plan["scene3d"], ensure_ascii=False, separators=(",", ":"), sort_keys=True
+                            )
+                        except (TypeError, ValueError):
+                            continue
+                        if plan_canonical == client_canonical:
+                            scene_raw = plan["scene3d"]
+                            break
+        if scene_raw is None:
+            scene_raw = base_env.get("scene3d")
     if scene_raw is None:
         scene_raw = client_data.get("scene3d")
     scene3d = _validate_scene3d(scene_raw)

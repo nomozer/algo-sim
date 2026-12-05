@@ -873,3 +873,47 @@ class TestPersonalLibraryStepCountFamilyAndDeleteIndependence:
 
             assert guest.get(f"/api/shares/{sh_only.json()['shareId']}").status_code == 200
             assert guest.get(f"/api/shares/{sh_both.json()['shareId']}").status_code == 200
+
+    def test_global_top30_lru_window_and_hidden_history_resave(self, api):
+        assert register(api, email="global30@algosim.edu.vn", name="Global Top30").status_code == 200
+        uid = _verify_user("global30@algosim.edu.vn")
+
+        # 21 unsaved older rows, followed by 10 saved newer rows (total 31 > _MAX_HISTORY_PER_USER=30):
+        # Global top-30 window must prune the oldest unsaved row (`unsaved-1`) so DB count == 30 (not 31),
+        # while keeping total library save mutations under the 15/min rate limit.
+        for idx in range(1, 22):
+            assert api.post(
+                "/api/history",
+                json=_history_payload(f"generic.semantic_program::unsaved-{idx}", f"Unsaved {idx}"),
+            ).status_code == 200
+        for idx in range(1, 11):
+            key = f"generic.semantic_program::saved-{idx}"
+            assert api.post(
+                "/api/history",
+                json=_history_payload(key, f"Saved {idx}"),
+            ).status_code == 200
+            assert api.post(
+                "/api/library/saved",
+                json={"sourceKind": "personal_history", "sourceRef": key},
+            ).status_code == 201
+
+        with accounts_router.SessionLocal() as db:
+            rows = db.execute(select(LearningHistoryEntry).where(LearningHistoryEntry.user_id == uid)).scalars().all()
+            assert len(rows) == 30
+            keys = {r.history_key for r in rows}
+            assert "generic.semantic_program::unsaved-1" not in keys
+            assert "generic.semantic_program::unsaved-2" in keys
+            assert "generic.semantic_program::saved-10" in keys
+
+        # Explicit hidden=True history upsert creates a hidden backing row for re-saving without History resurrection
+        hidden_key = "generic.semantic_program::dp2-resave-hidden"
+        payload_hidden = _history_payload(hidden_key, "Bài ẩn DP-2")
+        payload_hidden["hidden"] = True
+        assert api.post("/api/history", json=payload_hidden).status_code == 200
+        assert hidden_key not in {x["id"] for x in api.get("/api/history").json()["items"]}
+        sv_hidden = api.post(
+            "/api/library/saved",
+            json={"sourceKind": "personal_history", "sourceRef": hidden_key},
+        )
+        assert sv_hidden.status_code == 201
+        assert api.get(f"/api/library/saved/{sv_hidden.json()['item']['id']}/open").status_code == 200

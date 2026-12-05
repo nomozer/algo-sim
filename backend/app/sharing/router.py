@@ -14,8 +14,11 @@ from app.accounts.router import Caller, _consume_auth_rate_limit, _get_user_meta
 from .service import (
     create_or_get_active_share,
     get_owner_share_state,
+    has_shared_simulations_table,
+    list_owner_shares,
     read_public_share,
     revoke_share,
+    sqlite_owner_share_lock,
 )
 from .snapshot import MAX_SHARE_SNAPSHOT_BYTES, SnapshotValidationError
 
@@ -37,13 +40,67 @@ def _json_response(status_code: int, content: dict[str, Any]) -> JSONResponse:
     return JSONResponse(status_code=status_code, content=content, headers=_NO_CACHE_SHARE_HEADERS)
 
 
+def _require_share_user(caller: Caller):
+    try:
+        return caller.require_user()
+    except HTTPException as exc:
+        merged_headers = {**(exc.headers or {}), **_NO_CACHE_SHARE_HEADERS}
+        raise HTTPException(
+            status_code=exc.status_code,
+            detail=exc.detail,
+            headers=merged_headers,
+        ) from exc
+
+
+@router.get("")
+def api_list_owner_shares(
+    request: Request,
+    status: str = Query("all"),
+    q: str | None = Query(None, max_length=120),
+    limit: int = Query(50, ge=1, le=200),
+    offset: int = Query(0, ge=0),
+    caller: Caller = Depends(get_caller),
+):
+    """List authenticated owner's share links (active & revoked) for Personal Library management."""
+    user = _require_share_user(caller)
+    for spoof_key in _SPOOFED_OWNER_KEYS:
+        if spoof_key in request.query_params:
+            return _json_response(
+                403,
+                {
+                    "errorCode": "OWNER_SPOOFING_REJECTED",
+                    "detail": "Không được phép truy vấn danh sách chia sẻ của tài khoản khác.",
+                },
+            )
+    if not has_shared_simulations_table(caller.db):
+        return _json_response(
+            503,
+            {
+                "errorCode": "SHARE_UNAVAILABLE",
+                "detail": "Dịch vụ chia sẻ liên kết hiện chưa sẵn sàng trên cơ sở dữ liệu này.",
+            },
+        )
+    try:
+        payload = list_owner_shares(
+            caller.db,
+            owner_user_id=user.id,
+            status=status,
+            q=q,
+            limit=limit,
+            offset=offset,
+        )
+    except SnapshotValidationError as exc:
+        return _json_response(exc.status_code, {"errorCode": exc.code, "detail": exc.message})
+    return _json_response(200, payload)
+
+
 @router.get("/state")
 def api_get_share_state(
     source_key: str = Query(..., alias="sourceKey", min_length=1, max_length=128),
     caller: Caller = Depends(get_caller),
 ):
     """Return owner's current sharing state for a simulation without auto-creating a share link."""
-    user = caller.require_user()
+    user = _require_share_user(caller)
     try:
         state = get_owner_share_state(caller.db, owner_user_id=user.id, source_key=source_key)
     except SnapshotValidationError as exc:
@@ -63,7 +120,7 @@ def api_create_share(
     caller: Caller = Depends(get_caller),
 ):
     """Create or idempotently return an active read-only snapshot share link owned by the caller."""
-    user = caller.require_user()
+    user = _require_share_user(caller)
     _consume_auth_rate_limit("share_mutate", request, f"u:{user.id}")
     if len(raw_bytes) > MAX_SHARE_SNAPSHOT_BYTES + 32_768:
         return _json_response(
@@ -113,16 +170,20 @@ def api_create_share(
     snapshot = body.get("snapshot") if isinstance(body.get("snapshot"), dict) else None
 
     try:
-        state, created = create_or_get_active_share(
-            caller.db,
-            owner_user_id=user.id,
-            can_edit_steps=can_edit,
-            source_key=source_key,
-            source_history_key=source_history_key,
-            source_sample_id=source_sample_id,
-            edit_session_id=edit_session_id,
-            snapshot=snapshot,
-        )
+        with sqlite_owner_share_lock(caller.db, user.id):
+            state, created = create_or_get_active_share(
+                caller.db,
+                owner_user_id=user.id,
+                can_edit_steps=can_edit,
+                source_key=source_key,
+                source_history_key=source_history_key,
+                source_sample_id=source_sample_id,
+                edit_session_id=edit_session_id,
+                snapshot=snapshot,
+            )
+            bind = caller.db.get_bind()
+            if bind is not None and bind.dialect.name == "sqlite":
+                caller.db.commit()
     except SnapshotValidationError as exc:
         return _json_response(exc.status_code, {"errorCode": exc.code, "detail": exc.message})
 
@@ -146,13 +207,13 @@ def api_read_public_share(share_id: str, request: Request, caller: Caller = Depe
 @router.delete("/{share_id}")
 def api_revoke_share(share_id: str, request: Request, caller: Caller = Depends(get_caller)):
     """Revoke an active share link (strictly limited to its authenticated owner)."""
-    user = caller.require_user()
+    user = _require_share_user(caller)
     _consume_auth_rate_limit("share_mutate", request, f"u:{user.id}")
     status_kind, payload = revoke_share(caller.db, owner_user_id=user.id, share_id=share_id)
     if status_kind == "ok":
         return _json_response(200, payload)
     if status_kind == "unauthorized":
-        raise HTTPException(401, detail=payload["detail"])
+        return _json_response(401, {"errorCode": "SESSION_INVALID", "detail": payload["detail"]})
     if status_kind == "forbidden":
-        raise HTTPException(403, detail=payload["detail"])
-    return _json_response(404, payload)
+        return _json_response(403, {"errorCode": "SHARE_FORBIDDEN", "detail": payload["detail"]})
+    return _json_response(404, {"errorCode": "SHARE_NOT_FOUND", **payload})

@@ -371,19 +371,27 @@ class TestSimulationSharingContract:
         assert pub_snap["stepOverrides"]["sol_SABC"] == "Dựng hình chóp đều S.ABC"
         assert pub_snap["scene3d"]["events"][1]["explain"] == "Bước dựng đã được giáo viên tinh chỉnh"
 
-        # Concurrent share creation on a new key must succeed without duplicate or error
-        def _create_one(_idx: int) -> int:
+        # Concurrent share creation on a new key must serialize cleanly without duplicate DB rows
+        def _create_one(_idx: int) -> tuple[int, str | None]:
             r = teacher.post(
                 "/api/shares",
                 json={"sourceKey": "concurrent:case1", "snapshot": _sample_snapshot()},
             )
-            return r.status_code
+            return r.status_code, (r.json().get("shareId") if r.status_code in (200, 201) else None)
 
         with ThreadPoolExecutor(max_workers=4) as pool:
-            codes = list(pool.map(_create_one, range(4)))
-        assert all(c in (200, 201) for c in codes)
+            results = list(pool.map(_create_one, range(4)))
+        assert all(c in (200, 201) for c, _ in results)
+        assert [c for c, _ in results].count(201) == 1
+        returned_ids = {sid for _, sid in results}
+        assert len(returned_ids) == 1
         concurrent_id = teacher.get("/api/shares/state?sourceKey=concurrent:case1").json()["shareId"]
-        assert concurrent_id is not None
+        assert concurrent_id == next(iter(returned_ids))
+        with accounts_router.SessionLocal() as db:
+            concurrent_rows = db.execute(
+                select(SharedSimulation).where(SharedSimulation.source_key == "concurrent:case1")
+            ).scalars().all()
+            assert len(concurrent_rows) == 1
 
         # Deleting source history item removes it from history WITHOUT revoking active share links (DP-2 AE1)
         assert teacher.delete(f"/api/history/{hist_key}").status_code == 200
@@ -495,3 +503,283 @@ class TestSimulationSharingContract:
         )
         assert res.status_code == 401
         assert res.json()["errorCode"] == "SESSION_INVALID"
+
+    def test_multi_plan_history_preserves_selected_verified_alternative_plan(self, api):
+        owner = api
+        guest = new_client(api)
+        assert register(owner, email="altplan.share@example.test", name="GV AltPlan").status_code in (200, 201)
+        _verify_user("altplan.share@example.test", role="teacher")
+        assert login(owner, email="altplan.share@example.test").status_code == 200
+
+        base_scene = _sample_scene()
+        alt_scene = _sample_scene()
+        alt_scene["events"][1]["explain"] = "Cách dựng 2 trên máy chủ"
+
+        hist_key = "h_alt_plans_verified"
+        assert (
+            owner.post(
+                "/api/history",
+                json={
+                    "id": hist_key,
+                    "title": "Bài toán đa cách dựng",
+                    "simulationId": "geometry-3d",
+                    "domain": "geometry",
+                    "originalInput": "Cho hình chóp S.ABC hai cách dựng.",
+                    "lastCursor": 0,
+                    "stepCount": 2,
+                    "visualMode": "3d",
+                    "envelope": {
+                        "status": "ok",
+                        "simulation_id": "geometry-3d",
+                        "domain": "geometry",
+                        "visual_mode": "3d",
+                        "title": "Bài toán đa cách dựng",
+                        "problem_statement": "Cho hình chóp S.ABC hai cách dựng.",
+                        "config": {},
+                        "scene3d": base_scene,
+                        "alternative_plans": [
+                            {"plan_id": "plan-1", "scene3d": base_scene},
+                            {"plan_id": "plan-2", "scene3d": alt_scene},
+                        ],
+                    },
+                },
+            ).status_code
+            == 200
+        )
+
+        # Selecting verified plan-2 preserves alt_scene in snapshot
+        res_alt = owner.post(
+            "/api/shares",
+            json={
+                "sourceKey": f"history:{hist_key}:alt2",
+                "sourceHistoryKey": hist_key,
+                "snapshot": _sample_snapshot(scene3d=alt_scene),
+            },
+        )
+        assert res_alt.status_code == 201
+        snap_alt = guest.get(f"/api/shares/{res_alt.json()['shareId']}").json()["snapshot"]
+        assert snap_alt["scene3d"]["events"][1]["explain"] == "Cách dựng 2 trên máy chủ"
+
+        # Untrusted/tampered client scene NOT in alternative_plans still falls back to server base_scene
+        tampered_scene = _sample_scene()
+        tampered_scene["events"][1]["explain"] = "Tampered client explanation"
+        res_tamp = owner.post(
+            "/api/shares",
+            json={
+                "sourceKey": f"history:{hist_key}:tampered",
+                "sourceHistoryKey": hist_key,
+                "snapshot": _sample_snapshot(scene3d=tampered_scene),
+            },
+        )
+        assert res_tamp.status_code == 201
+        snap_tamp = guest.get(f"/api/shares/{res_tamp.json()['shareId']}").json()["snapshot"]
+        assert snap_tamp["scene3d"]["events"][1]["explain"] == "Dựng chóp S.ABC"
+
+    def test_owner_shares_list_case3_lifecycle_and_security(self, api):
+        """Case 3 + GET /api/shares: auth, IDOR/spoofing, Case 3 post-history-delete listing & revoke, pagination/filter."""
+        owner = api
+        other = new_client(api)
+        guest = new_client(api)
+
+        assert register(owner, email="case3.owner@example.test", name="Chủ sở hữu A").status_code in (200, 201)
+        owner_id = _verify_user("case3.owner@example.test")
+        assert login(owner, email="case3.owner@example.test").status_code == 200
+
+        assert register(other, email="case3.other@example.test", name="Người khác B").status_code in (200, 201)
+        _verify_user("case3.other@example.test")
+        assert login(other, email="case3.other@example.test").status_code == 200
+
+        # 1. Guest & spoofed query param rejected
+        g_res = guest.get("/api/shares")
+        assert g_res.status_code == 401
+        assert "no-store" in g_res.headers.get("cache-control", "")
+
+        spoof_res = other.get(f"/api/shares?ownerUserId={owner_id}")
+        assert spoof_res.status_code == 403
+        assert spoof_res.json()["errorCode"] == "OWNER_SPOOFING_REJECTED"
+
+        # 2. Suspended & must_change_password accounts rejected
+        with accounts_router.SessionLocal() as db:
+            from app.persistence.classroom_models import User
+
+            u_other = db.get(User, _verify_user("case3.other@example.test"))
+            assert u_other is not None
+            u_other.must_change_password = True
+            db.commit()
+        assert other.get("/api/shares").status_code == 403
+        with accounts_router.SessionLocal() as db:
+            from app.persistence.classroom_models import User
+
+            u_other = db.get(User, _verify_user("case3.other@example.test"))
+            assert u_other is not None
+            u_other.must_change_password = False
+            db.commit()
+
+        # 3. Case 3: Owner creates history -> creates share (NO save to Personal Library) -> deletes history
+        hist_key = "h_case3_only_shared"
+        assert (
+            owner.post(
+                "/api/history",
+                json={
+                    "id": hist_key,
+                    "title": "Hình chóp Case 3 cần quản lý",
+                    "simulationId": "geometry-3d",
+                    "domain": "geometry",
+                    "originalInput": "Cho hình chóp S.ABC Case 3.",
+                    "lastCursor": 1,
+                    "stepCount": 2,
+                    "visualMode": "3d",
+                    "envelope": {
+                        "status": "ok",
+                        "simulation_id": "geometry-3d",
+                        "domain": "geometry",
+                        "visual_mode": "3d",
+                        "title": "Hình chóp Case 3 cần quản lý",
+                        "problem_statement": "Cho hình chóp S.ABC Case 3.",
+                        "config": {},
+                        "scene3d": _sample_scene(),
+                    },
+                },
+            ).status_code
+            == 200
+        )
+
+        sh1_res = owner.post(
+            "/api/shares",
+            json={
+                "sourceKey": f"history:{hist_key}",
+                "sourceHistoryKey": hist_key,
+                "snapshot": _sample_snapshot(title="Hình chóp Case 3 cần quản lý"),
+            },
+        )
+        assert sh1_res.status_code == 201
+        sh1_id = sh1_res.json()["shareId"]
+
+        # Also create a second share that we revoke right away to test active + revoked sorting/filter
+        sh2_res = owner.post(
+            "/api/shares",
+            json={
+                "sourceKey": "inline:second_share_case3",
+                "snapshot": _sample_snapshot(title="Lăng trụ thứ hai"),
+            },
+        )
+        assert sh2_res.status_code == 201
+        sh2_id = sh2_res.json()["shareId"]
+        assert owner.delete(f"/api/shares/{sh2_id}").status_code == 200
+
+        # Delete history entry WITHOUT touching shares (DP-2)
+        del_hist = owner.delete(f"/api/history/{hist_key}")
+        assert del_hist.status_code == 200
+
+        # Owner list STILL exposes sh1 with sourceHistoryExists=False & sourceHistoryStatus='deleted'
+        list_res = owner.get("/api/shares")
+        assert list_res.status_code == 200
+        assert "no-store" in list_res.headers.get("cache-control", "")
+        body = list_res.json()
+        assert body["total"] == 2
+        assert body["activeCount"] == 1
+        assert body["revokedCount"] == 1
+        assert [it["shareId"] for it in body["items"]] == [sh1_id, sh2_id]
+        assert body["items"][0]["sourceHistoryExists"] is False
+        assert body["items"][0]["sourceHistoryStatus"] == "deleted"
+        assert body["items"][0]["isRevoked"] is False
+        assert body["items"][0]["shareUrlPath"] == f"/s/{sh1_id}"
+        assert "snapshot" not in body["items"][0]
+        assert body["items"][1]["isRevoked"] is True
+        assert body["items"][1]["shareUrlPath"] is None
+
+        # Pagination + status filter + search
+        assert len(owner.get("/api/shares?status=active").json()["items"]) == 1
+        assert len(owner.get("/api/shares?status=revoked").json()["items"]) == 1
+        assert len(owner.get("/api/shares?q=Case%203").json()["items"]) == 1
+        p1 = owner.get("/api/shares?limit=1&offset=0").json()
+        assert len(p1["items"]) == 1 and p1["hasMore"] is True
+
+        # Account B cannot see or revoke Account A's shares
+        other_list = other.get("/api/shares").json()
+        assert other_list["total"] == 0 and other_list["items"] == []
+        rev_by_b = other.delete(f"/api/shares/{sh1_id}")
+        assert rev_by_b.status_code == 403
+        assert rev_by_b.json()["errorCode"] == "SHARE_FORBIDDEN"
+
+        # Case 3 completion: Owner revokes sh1 -> public link returns 410, list updates counts
+        assert owner.delete(f"/api/shares/{sh1_id}").status_code == 200
+        assert guest.get(f"/api/shares/{sh1_id}").status_code == 410
+        after_rev = owner.get("/api/shares").json()
+        assert after_rev["activeCount"] == 0
+        assert after_rev["revokedCount"] == 2
+
+    def test_same_content_reuses_link_and_changed_content_creates_new_revision_preserving_previous(self, api):
+        owner = api
+        guest = new_client(api)
+
+        assert register(owner, email="rev.owner@example.test", name="GV Revision").status_code in (200, 201)
+        _verify_user("rev.owner@example.test", role="teacher")
+        assert login(owner, email="rev.owner@example.test").status_code == 200
+
+        rev1_snap = _sample_snapshot(
+            title="Chóp S.ABC (Bản 1)",
+            stepOverrides={"sol_SABC": "Bước dựng bản 1"},
+            presentation={
+                "stepIndex": 0,
+                "cameraPose": {"position": [5.0, 5.0, 5.0], "target": [0.0, 0.0, 0.0]},
+            },
+        )
+        res1 = owner.post("/api/shares", json={"sourceKey": "inline:rev_case", "snapshot": rev1_snap})
+        assert res1.status_code == 201
+        share_id_1 = res1.json()["shareId"]
+
+        # Same content (including sub-millimeter camera pose jitter) reuses exact active link (200)
+        rev1_jitter = _sample_snapshot(
+            title="Chóp S.ABC (Bản 1)",
+            stepOverrides={"sol_SABC": "Bước dựng bản 1"},
+            presentation={
+                "stepIndex": 0,
+                "cameraPose": {"position": [5.0002, 4.9998, 5.0001], "target": [-0.0001, 0.0001, 0.0]},
+            },
+        )
+        res1_repeat = owner.post("/api/shares", json={"sourceKey": "inline:rev_case", "snapshot": rev1_jitter})
+        assert res1_repeat.status_code == 200
+        assert res1_repeat.json()["shareId"] == share_id_1
+
+        # Editing shared content (Revision 2 under same sourceKey) creates NEW share_id_2 while keeping Revision 1 live
+        rev2_scene = _sample_scene()
+        rev2_scene["events"][1]["explain"] = "Bước dựng chóp bản 2 đã cập nhật"
+        rev2_snap = _sample_snapshot(
+            title="Chóp S.ABC (Bản 2)",
+            scene3d=rev2_scene,
+            stepOverrides={"sol_SABC": "Bước dựng bản 2"},
+            presentation={
+                "stepIndex": 1,
+                "cameraPose": {"position": [6.5, 4.0, 5.5], "target": [0.0, 0.0, 0.5]},
+            },
+        )
+        res2 = owner.post("/api/shares", json={"sourceKey": "inline:rev_case", "snapshot": rev2_snap})
+        assert res2.status_code == 201
+        share_id_2 = res2.json()["shareId"]
+        assert share_id_2 != share_id_1
+
+        # Repeating Revision 2 reuses share_id_2 without creating a third row
+        res2_repeat = owner.post("/api/shares", json={"sourceKey": "inline:rev_case", "snapshot": rev2_snap})
+        assert res2_repeat.status_code == 200
+        assert res2_repeat.json()["shareId"] == share_id_2
+
+        with accounts_router.SessionLocal() as db:
+            rev_rows = db.execute(
+                select(SharedSimulation).where(SharedSimulation.source_key == "inline:rev_case")
+            ).scalars().all()
+            assert len(rev_rows) == 2
+
+        # Both Revision 1 and Revision 2 public URLs remain readable with their own immutable snapshots
+        read1 = guest.get(f"/api/shares/{share_id_1}")
+        assert read1.status_code == 200
+        assert read1.json()["title"] == "Chóp S.ABC (Bản 1)"
+        assert read1.json()["snapshot"]["stepOverrides"]["sol_SABC"] == "Bước dựng bản 1"
+        assert read1.json()["snapshot"]["presentation"]["stepIndex"] == 0
+
+        read2 = guest.get(f"/api/shares/{share_id_2}")
+        assert read2.status_code == 200
+        assert read2.json()["title"] == "Chóp S.ABC (Bản 2)"
+        assert read2.json()["snapshot"]["stepOverrides"]["sol_SABC"] == "Bước dựng bản 2"
+        assert read2.json()["snapshot"]["scene3d"]["events"][1]["explain"] == "Bước dựng chóp bản 2 đã cập nhật"
+        assert read2.json()["snapshot"]["presentation"]["stepIndex"] == 1
