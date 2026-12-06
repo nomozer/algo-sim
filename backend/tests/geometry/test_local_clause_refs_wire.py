@@ -3,6 +3,7 @@ from copy import deepcopy
 import json
 import os
 from pathlib import Path
+import re
 
 import pytest
 
@@ -289,6 +290,96 @@ def test_grammar_closed_strict_rules():
     assert "object-4" not in grammar
     assert "[@A-Za-z0-9_" in grammar
     assert "°" in grammar
+    for rule_name in ("sid ::=", "seg-ref ::=", "plane-ref ::=", "poly3-ref ::=", "opt-pname ::=", "row-p ::=", "row-m ::="):
+        assert rule_name in grammar
+    assert '"\\"α\\""' in grammar
+    for missing_role in tfn.MISSING_ROLES:
+        assert f'"\\"{missing_role}\\""' in grammar
+
+
+def _compile_gbnf_root(grammar_str: str) -> re.Pattern[str]:
+    rules: dict[str, str] = {}
+    for line in grammar_str.splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        name, body = line.split("::=", 1)
+        rules[name.strip()] = body.strip()
+
+    def expand(expr: str) -> str:
+        out: list[str] = []
+        i, n = 0, len(expr)
+        while i < n:
+            c = expr[i]
+            if c.isspace():
+                i += 1
+            elif c == '"':
+                j, buf = i + 1, []
+                while j < n and expr[j] != '"':
+                    if expr[j] == "\\":
+                        j += 1
+                        esc = expr[j]
+                        buf.append({"t": "\t", "r": "\r", "n": "\n"}.get(esc, esc))
+                    else:
+                        buf.append(expr[j])
+                    j += 1
+                out.append(re.escape("".join(buf)))
+                i = j + 1
+            elif c == "[":
+                j, buf = i + 1, ["["]
+                while j < n and expr[j] != "]":
+                    if expr[j] == "\\" and j + 1 < n:
+                        buf.append(expr[j : j + 2])
+                        j += 2
+                    else:
+                        buf.append(expr[j])
+                        j += 1
+                buf.append("]")
+                out.append("".join(buf))
+                i = j + 1
+            elif c in "()|*+?{}":
+                if c == "{":
+                    j = expr.index("}", i)
+                    out.append(expr[i : j + 1])
+                    i = j + 1
+                elif c == "(":
+                    out.append("(?:")
+                    i += 1
+                else:
+                    out.append(c)
+                    i += 1
+            elif c.isalpha():
+                j = i
+                while j < n and (expr[j].isalnum() or expr[j] == "-"):
+                    j += 1
+                out.append(f"(?:{expand(rules[expr[i:j]])})")
+                i = j
+            else:
+                raise ValueError(f"Unexpected GBNF char {c!r} at {i}")
+        return "".join(out)
+
+    return re.compile(r"\A" + expand(rules["root"]) + r"\Z", re.DOTALL)
+
+
+def test_tightened_grammar_accepts_valid_and_rejects_malformed():
+    root_pat = _compile_gbnf_root(w2.build_grammar())
+    for text in (COMPOSED, DOUBLE_NESTED, SECTION, INTERSECTION):
+        raw = json.dumps(w2.encode(_parse(text)), ensure_ascii=False, separators=(",", ":"))
+        assert root_pat.match(raw) is not None
+
+    bad_samples = {
+        "axial_in_solid_id": '{"v":"r2","s":[[0,"cone","axial_section","(T)","2a","3"]]}',
+        "double_at_ref": '{"v":"r2","d":[[0,"midpoint","m1","@m1@@m2"]]}',
+        "bad_goal_target_line": '{"v":"r2","g":[[0,"target_line","g1","s1"]]}',
+        "plane_1_ref_str": '{"v":"r2","s":[[0,"pyramid","s1","S.ABCD"]],"p":[[0,"s1","right_prism","P","5"]]}',
+        "plane_2_ref_list": '{"v":"r2","s":[[0,"pyramid","s1","S.ABCD"]],"p":[[0,"s1","perpendicular_line_plane","SA",["E\'","G"]]]}',
+        "plane_at_ref": '{"v":"r2","s":[[0,"pyramid","s1","S.ABCD"]],"p":[[0,"s1","perpendicular_line_plane","SA",["A","B","@m1"]]]}',
+        "seg_1_ref": '{"v":"r2","s":[[0,"pyramid","s1","S.ABCD"]],"p":[[0,"s1","segment_length",["K"],"4"]]}',
+        "subj_3_pts": '{"v":"r2","u":[[0,"ambiguous","u1","K\'LN",["height"]]]}',
+        "bad_missing_role": '{"v":"r2","u":[[0,"missing_operand","u1","",["bad_role"]]]}',
+    }
+    for name, raw in bad_samples.items():
+        assert root_pat.match(raw) is None, f"Tightened GBNF unexpectedly accepted {name}"
 
 
 def test_optional_historical_p8_p9_round_trip():

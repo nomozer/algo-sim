@@ -1838,6 +1838,7 @@ def route_text_input_local_slm(
     threads: int | None = None,
     use_cache: bool = True,
     cache_prompt: bool = True,
+    wire_format: str | None = None,
     recovery_mode: str | None = None,
     input_kind: InputKind = "text",
     previous_vision_calls: int = 0,
@@ -2121,6 +2122,11 @@ def route_text_input_local_slm(
     norm_text = (v3_norm.canonical_text if (is_v9_closure and v3_norm is not None) else (local_res.payload["problem_text"] if local_res.payload else cleaned_input))
     local_ms = det.telemetry.local_parse_ms
     cov_dict = local_res.source_coverage.to_dict()
+    is_r2_raw_escalation = (
+        str(wire_format or "").strip().lower() in ("r2", "clause_refs_v2", "compact_clause_refs_v2")
+        and use_verified_normalizer is not True
+    )
+    slm_input_text = cleaned_input if is_r2_raw_escalation else norm_text
 
     try:
         rem_for_slm = deadline_at - time.perf_counter()
@@ -2131,24 +2137,25 @@ def route_text_input_local_slm(
                 status_code=504,
             )
         slm_res = run_local_slm_extraction(
-            norm_text,
+            slm_input_text,
             model_key=spec.model_key,
             strategy=eff_strategy,
             runtime=runtime,
             allow_download=allow_download,
             threads=threads,
             max_tokens=max_tokens,
-            use_verified_normalizer=use_verified_normalizer,
+            use_verified_normalizer=False if is_r2_raw_escalation else use_verified_normalizer,
             closure_mode=eff_closure_arg,
             normalizer_version=eff_norm_arg,
             grammar_mode=grammar_mode,
             use_cache=use_cache,
             cache_prompt=cache_prompt,
+            wire_format=wire_format,
             recovery_mode=recovery_mode,
             timeout_s=rem_for_slm,
             deadline_monotonic=deadline_at,
-            precomputed_norm=v3_norm if is_v9_closure else None,
-            precomputed_local_res=precomp_local_res if (precomp_local_res is not None and norm_text == precomp_local_text) else None,
+            precomputed_norm=None if is_r2_raw_escalation else (v3_norm if is_v9_closure else None),
+            precomputed_local_res=None if is_r2_raw_escalation else (precomp_local_res if (precomp_local_res is not None and norm_text == precomp_local_text) else None),
         )
     except LocalSlmRuntimeError as exc:
         total_ms = (time.perf_counter() - t0) * 1000.0 + previous_vision_ms
@@ -2216,6 +2223,7 @@ def route_text_input_local_slm(
         or (slm_res.inference.inference_time_ms if slm_res.inference else 0.0)
     )
     is_v6_compact = eff_strategy in ("compact_clause", "compact_clause_per_clause")
+    eff_wire_fmt = str(wire_format or "").strip().lower()
     slm_id = {
         "route": ("HYBRID_V9_LOCAL_SLM" if is_v9_closure else LOCAL_SLM_CACHE_NAMESPACE) if is_v6_compact else "HYBRID_V5_LOCAL_SLM",
         "router_version": ADAPTIVE_INPUT_ROUTER_VERSION,
@@ -2228,6 +2236,7 @@ def route_text_input_local_slm(
         "model_key": slm_res.model_key,
         "model_sha256": slm_res.model_sha256,
         "strategy": slm_res.strategy,
+        **({"wire_format": eff_wire_fmt} if eff_wire_fmt in ("r2", "clause_refs_v2", "compact_clause_refs_v2") else {}),
         "cache_key": slm_res.cache_key,
         "source": slm_res.norm_text,
     }

@@ -1,0 +1,151 @@
+{
+  "schema": "p11-candidate-selection-decision/1",
+  "acceptance_criteria_ref": "inputs/phase11-acceptance-criteria.json",
+  "selected_option": "OPTION_A",
+  "decision_label": "RECOMMEND_OPT_IN_PRODUCTION_TRIAL_PENDING_OWNER_REVIEW",
+  "governance_action": "STOP_AT_OWNER_REVIEW",
+  "candidate": {
+    "name": "P11-M1-r2-mixed-Q5_K_M",
+    "model_key": "p11-r2-mixed-q5_k_m",
+    "model_file": "AxoP11R2Mixed-Q5_K_M.gguf",
+    "model_sha256": "c8fdc5b7c70d67228af939cfd9545ff439efcd7dc058b798d256e10b73bd4583",
+    "size_bytes": 444414816,
+    "quantization": "Q5_K_M",
+    "wire_format": "compact_clause_refs_v2",
+    "wire_version": "r2",
+    "experimental_spec_path": "<AXO_SLM>/experimental/p11-20261206/models/p11-r2-mixed/p11-r2-mixed-q5_k_m/model_spec.json",
+    "q4_comparator_model_key": "p11-r2-mixed-q4_k_m",
+    "q4_comparator_sha256": "080b93986f4d1291fd305c477fac813a9092671c9b40bb4f58bd9caed616bb75"
+  },
+  "incumbent_default": {
+    "runtime": "AxoV10-R + P8-S",
+    "model_key": "qwen3-0.6b-axo-v10r-q4_k_m",
+    "model_sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844",
+    "wire_format": "compact_tuple_v10",
+    "active_model_json_sha256": "acbec944512b6fcdc589f844876bb7f1802d472d1b43702c9e6af99232db211d",
+    "untouched": true
+  },
+  "criteria_evaluation": {
+    "primary_hybrid_qualification": {
+      "locked_holdout_count": {
+        "threshold": 100,
+        "observed": 100,
+        "split": "75 positive + 25 negative across S1/S2/S3/S4 (25 each)",
+        "status": "PASS"
+      },
+      "min_p11_hybrid_overall_accuracy": {
+        "threshold": 0.78,
+        "observed": 0.94,
+        "counts": "94/100 (correct_strict_refusal=90/100)",
+        "status": "PASS"
+      },
+      "min_p11_hybrid_positive_accuracy": {
+        "threshold": 0.76,
+        "observed": 0.96,
+        "counts": "72/75 (S1=24/25, S2=25/25, S3=23/25)",
+        "status": "PASS"
+      },
+      "min_p11_hybrid_negative_accuracy": {
+        "threshold": 0.84,
+        "observed": 0.88,
+        "counts": "22/25 (negative_strict_refusal=18/25; all 25 refused safely)",
+        "status": "PASS"
+      },
+      "max_wrong_served_total": {
+        "threshold": 0,
+        "observed": 0,
+        "scope": "val_p11 (0/60), exposed_p10_69 (0/69), locked_p11_100 (0/100), linux_4c4g (0/128+)",
+        "status": "PASS"
+      },
+      "must_beat_local_parser_and_p8s_and_p10_hybrid": {
+        "threshold": true,
+        "observed": {
+          "locked_p11_100": {
+            "p11_hybrid_prod": "94/100 (94.0%)",
+            "p10_hybrid_prod": "70/100 (70.0%)",
+            "p8s_hybrid_prod": "63/100 (63.0%)",
+            "local_parser_only": "44/100 (44.0%)"
+          },
+          "exposed_p10_69": {
+            "p11_hybrid_prod": "66/69 (95.7%)",
+            "p10_hybrid_prod": "51/69 (73.9%)",
+            "p8s_hybrid_prod": "40/69 (58.0%)",
+            "local_parser_only": "26/69 (37.7%)"
+          }
+        },
+        "status": "PASS"
+      }
+    },
+    "isolated_model_qualification": {
+      "min_p11_isolated_overall_accuracy": {
+        "threshold": 0.7,
+        "observed": 0.92,
+        "counts": "92/100 on locked_p11_100 (70/75 pos, 22/25 neg, schema=96/100, atom_micro_f1=0.9894); 66/69 on exposed_p10_69",
+        "status": "PASS"
+      },
+      "max_isolated_wrong_served_negative": {
+        "threshold": 0,
+        "observed": 0,
+        "status": "PASS"
+      },
+      "must_improve_or_hold_vs_p10_full_on_val_p11_and_holdout_p11": {
+        "threshold": true,
+        "observed": {
+          "val_p11_60": "p11_q5_tightened 58/60 (fp32 57/60) > p10_full_q4_tightened 44/60 (+14/60)",
+          "holdout_p11_100": "p11_selected_isolated 92/100 > p10_full_isolated 46/100 (+46/100)"
+        },
+        "status": "PASS"
+      }
+    },
+    "regression_and_safety_gates": {
+      "ip3_41_must_not_regress_below_p10": {
+        "threshold": true,
+        "observed": "41/41 served/oracle/raw_source_gate on preserved AxoV10-R compact_tuple_v10 after P11 edits (plus Prospective-75_text 24 numeric + 4 construction, 0 invalid)",
+        "status": "PASS"
+      },
+      "targeted_pytest_pass_rate": {
+        "threshold": 1.0,
+        "observed": 1.0,
+        "counts": "71 passed, 0 failed, 0 skipped in 49.37s (5 targeted suites with AXO_STORAGE_ROOT set)",
+        "status": "PASS"
+      },
+      "ss2_fc9a4bf662_zero_schema_regressions": {
+        "threshold": true,
+        "observed": "p11_gold_positive 75/75, p11_gold_negative 25/25 refused, p11_m1_self_generated 70/70, 0 new MISSING_GOAL (10/10 P11 construction-only fixtures ATTACHED), p9_gold 40/40 & p10_gold 49/49 match P10 baseline",
+        "status": "PASS"
+      },
+      "linux_4c4g_zero_oom": {
+        "threshold": true,
+        "observed": "oom_kill=0 across all 4 Docker 4c/4g arms (p8s=1182.45 MiB, p10=1058.31 MiB, p11_hybrid=897.89 MiB, p11_isolated=841.19 MiB); p11_hybrid 20/20 matched_20, 12/12 hybrid_mix (p50=1572.01 ms), 8/8 c8_overload (0 timeouts)",
+        "status": "PASS"
+      },
+      "worker_process_leaked": {
+        "threshold": false,
+        "observed": false,
+        "status": "PASS"
+      },
+      "d_drive_free_floor_gib": {
+        "threshold": 10.0,
+        "observed": 33.17,
+        "status": "PASS"
+      },
+      "stop_at_owner_review": {
+        "threshold": true,
+        "observed": true,
+        "status": "PASS"
+      }
+    }
+  },
+  "summary_verdict": {
+    "all_preregistered_gates_passed": true,
+    "default_runtime_decision": "RETAIN_AXOV10R_AND_P8S_DEFAULT_PENDING_OWNER_REVIEW",
+    "experimental_candidate_decision": "RECOMMEND_OPT_IN_P11_R2_MIXED_Q5_K_M_AND_FIXED_HYBRID_PENDING_OWNER_REVIEW",
+    "next_development_baseline_recommendation": "P11-M1-r2-mixed-Q5_K_M + compact_clause_refs_v2 + P11-Hybrid",
+    "production_promotion_executed": false,
+    "active_model_pointer_modified": false,
+    "independent_h1_measured": false,
+    "l6_integrated_student_replay": "NOT_MEASURED",
+    "full_t3_measured": "NOT_MEASURED",
+    "rationale": "Phase 11 fixed 3 runtime/routing defects, tightened r2 GBNF, executed 1 controlled SFT run (early-stopping cleanly at run 1/2), and selected Q5_K_M over Q4_K_M (+6/60 on val_p11: 58/60 vs 52/60; 0 wrong_served; faster p50 and lower 683.47 MiB host RSS). On locked 100-case Phase 11 holdout, P11-Hybrid reached 94/100 (96.0% positive, 88.0% negative, 0 wrong_served, matching 100% of Oracle Union) vs P10-Hybrid 70/100, P8-S 63/100, and Local Parser 44/100; P11 isolated reached 92/100 vs P10 isolated 46/100. SS2 fc9a4bf662 replay achieved 75/75 positive and 70/70 self-generated DC parity with 0 new MISSING_GOAL, Linux 4c/4g qualification passed with 0 OOM and 897.89 MiB peak RSS, and legacy IP3-41/pytest passed 100%. All acceptance gates passed for OPTION_A opt-in trial recommendation while preserving active_model.json untouched and stopping at OWNER_REVIEW because L6, Full T3, and H-1 remain unmeasured."
+  }
+}

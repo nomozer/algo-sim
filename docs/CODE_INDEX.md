@@ -1,5 +1,12 @@
 # CODE_INDEX.md — Chỉ mục module + BỘ NHỚ KIẾN TRÚC
 
+## Model 1 Phase 11 — Semantic Reliability, Hybrid Qualification & Q5_K_M Candidate (2026-12-06)
+
+| Hạng mục / Vai trò | Đường dẫn |
+|---|---|
+| Khắc phục 3 lỗi biên Hybrid/Extractor/Runtime (`adaptive_input_router.py` giữ `det_v3` `v4` parser & leo thang nguồn thô `cleaned_input` cho `r2`; `local_slm_extractor.py` tắt `n_predict` retry ladder trên GBNF `r2`; `local_slm_runtime.py` khóa khớp `model_key` cho cấu hình thử nghiệm `v10`/`v10r` tránh chiếm quyền `AxoV10-R`) & siết GBNF `compact_clause_refs_v2` (`local_clause_refs_wire.py`, `336/336` gold pass, `9/9` malformed chặn) | `backend/app/ai/adaptive_input_router.py`, `backend/app/ai/local_slm_extractor.py`, `backend/app/ai/local_slm_runtime.py`, `backend/app/ai/local_clause_refs_wire.py` · kiểm: `71 passed, 0 failed` (`backend/tests/geometry/{test_local_clause_refs_wire.py,test_local_clause_refs_hybrid.py,test_slm_compact_extraction.py,test_local_slm_understanding.py}`, `backend/tests/test_hybrid_route_d_cache_and_rollback.py`) |
+| Bằng chứng & công cụ SS1 Phase 11 (`OPTION_A` `OWNER_REVIEW`: `AxoP11R2Mixed-Q5_K_M` + `P11-Hybrid` đạt **`94/100`** holdout khóa `100` ca, `92/100` cô lập, `66/69` chẩn đoán P10, `0 wrong_served`, `41/41 IP3-41`, `75/75` + `70/70` SS2 `fc9a4bf662` parity với `0` `MISSING_GOAL` mới, Linux 4c/4g `897.89 MiB` / `0 OOM`; bảo toàn mặc định `AxoV10-R + P8-S`) | `docs/evaluation/geometry/runs/model1-semantic-reliability-hybrid/{MODEL1_PHASE11_REPORT.md,CANDIDATE_SELECTION_DECISION.json,INTEGRATED_READINESS_AND_BLOCKERS.json,HYBRID_ROUTING_DIAGNOSIS_AND_EVALUATION.json,SEMANTIC_FAILURE_ATTRIBUTION.json,QUANTIZATION_DIAGNOSIS.json,ISOLATED_AND_HYBRID_EVALUATION.json,LEGACY_REGRESSION_EVALUATION.json,LINUX_4C4G_QUALIFICATION.json,SS2_COMPATIBILITY_REPLAY.json,SHARED_CONTRACT_IMPLEMENTATION_HANDOFF.md,PHASE10_EVIDENCE_AUDIT.json,DATASET_AUDIT_AND_NONOVERLAP.json,TRAINING_CURRICULUM_AND_LEARNING_CURVES.json,run.json}` |
+
 ## Model 1 Phase 10 — `compact_clause_refs_v2` (`r2`), Curriculum Learning & Generalization (2026-12-06)
 
 | Hạng mục / Vai trò | Đường dẫn |

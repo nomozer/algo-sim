@@ -1,0 +1,1185 @@
+{
+  "schema": "p11-ss2-construction-only-fixtures/1",
+  "ss2_commit": "fc9a4bf66211437ebc23011ffb1b673ae6703a6b",
+  "ss2_archive_sha256": "5ffac1e8b756a0c1260fadbc16525ac00f9763909329f68675fd9b3b2e287ea2",
+  "fixtures": [
+    {
+      "case_id": "P11H-S2-right_prism-constrained_section-3",
+      "group": "right_prism/constrained_section",
+      "problem_text": "Trong không gian, xét khối lăng trụ đứng EGH.E'G'H'. đoạn EH = 10a. biết tam giác EGH vuông tại E. đoạn EG = 7a. đoạn EE' = 12a. Gọi I là trung điểm của cạnh E'H. Dựng thiết diện của hình cắt bởi mặt phẳng (EGI).",
+      "canonical_payload": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Trong không gian, xét khối lăng trụ đứng EGH.E'G'H'. đoạn EH = 10a. biết tam giác EGH vuông tại E. đoạn EG = 7a. đoạn EE' = 12a. Gọi I là trung điểm của cạnh E'H. Dựng thiết diện của hình cắt bởi mặt phẳng (EGI).",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "prism",
+            "notation": "EGH.E'G'H'",
+            "quote": "Trong không gian, xét khối lăng trụ đứng EGH.E'G'H'"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "right_prism",
+            "args": {
+              "base": [
+                "E",
+                "G",
+                "H"
+              ],
+              "top": [
+                "E'",
+                "G'",
+                "H'"
+              ]
+            },
+            "quote": "Trong không gian, xét khối lăng trụ đứng EGH.E'G'H'",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "right_angle",
+            "args": {
+              "vertex": "E",
+              "rays": [
+                "G",
+                "H"
+              ]
+            },
+            "quote": "biết tam giác EGH vuông tại E",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "E",
+                "G"
+              ],
+              "value": "7a"
+            },
+            "quote": "đoạn EG = 7a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "E",
+                "H"
+              ],
+              "value": "10a"
+            },
+            "quote": "đoạn EH = 10a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "E",
+                "E'"
+              ],
+              "value": "12a"
+            },
+            "quote": "đoạn EE' = 12a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "midpoint",
+            "args": {
+              "point": "I",
+              "segment": [
+                "E'",
+                "H"
+              ]
+            },
+            "quote": "Gọi I là trung điểm của cạnh E'H",
+            "solid_id": "s1"
+          }
+        ],
+        "derived_sections": [
+          {
+            "section_id": "sec",
+            "target_solid_id": "s1",
+            "plane_kind": "constrained",
+            "quote": "Dựng thiết diện của hình cắt bởi mặt phẳng (EGI)",
+            "plane_name": "α",
+            "constraints": [
+              {
+                "kind": "contains_points",
+                "operands": [
+                  "E",
+                  "G",
+                  "I"
+                ]
+              }
+            ]
+          }
+        ],
+        "simulation_goals": [
+          {
+            "kind": "construct_object",
+            "goal_id": "sg1",
+            "target_solid_id": "s1",
+            "quote": "Trong không gian, xét khối lăng trụ đứng EGH.E'G'H'"
+          },
+          {
+            "kind": "construct_plane_section",
+            "goal_id": "sg2",
+            "quote": "Dựng thiết diện của hình cắt bởi mặt phẳng (EGI)",
+            "target_section_id": "sec"
+          }
+        ],
+        "length_unit": "a"
+      },
+      "ss2_dc_status": "ATTACHED",
+      "ss2_dc_reason_code": null,
+      "ss2_kernel_status": "SERVED"
+    },
+    {
+      "case_id": "P11H-S2-oblique_prism-intersection_line-4",
+      "group": "oblique_prism/intersection_line",
+      "problem_text": "Bài toán cho hình lăng trụ xiên KLM.K'L'M'. biết tam giác KLM vuông tại K. cạnh K'L vuông góc mặt phẳng (KLM). đoạn thẳng KL = 8. đoạn thẳng K'L = 8. đoạn thẳng KM = 11. Dựng giao tuyến của hai mặt phẳng (KLM) và (K'KL).",
+      "canonical_payload": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Bài toán cho hình lăng trụ xiên KLM.K'L'M'. biết tam giác KLM vuông tại K. cạnh K'L vuông góc mặt phẳng (KLM). đoạn thẳng KL = 8. đoạn thẳng K'L = 8. đoạn thẳng KM = 11. Dựng giao tuyến của hai mặt phẳng (KLM) và (K'KL).",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "prism",
+            "notation": "KLM.K'L'M'",
+            "quote": "Bài toán cho hình lăng trụ xiên KLM.K'L'M'"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "right_angle",
+            "args": {
+              "vertex": "K",
+              "rays": [
+                "L",
+                "M"
+              ]
+            },
+            "quote": "biết tam giác KLM vuông tại K",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "K",
+                "L"
+              ],
+              "value": "8"
+            },
+            "quote": "đoạn thẳng KL = 8",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "K",
+                "M"
+              ],
+              "value": "11"
+            },
+            "quote": "đoạn thẳng KM = 11",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "perpendicular_line_plane",
+            "args": {
+              "line": [
+                "K'",
+                "L"
+              ],
+              "plane": [
+                "K",
+                "L",
+                "M"
+              ]
+            },
+            "quote": "cạnh K'L vuông góc mặt phẳng (KLM)",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "K'",
+                "L"
+              ],
+              "value": "8"
+            },
+            "quote": "đoạn thẳng K'L = 8",
+            "solid_id": "s1"
+          }
+        ],
+        "simulation_goals": [
+          {
+            "kind": "construct_object",
+            "goal_id": "sg1",
+            "target_solid_id": "s1",
+            "quote": "Bài toán cho hình lăng trụ xiên KLM.K'L'M'"
+          },
+          {
+            "kind": "construct_intersection_line",
+            "goal_id": "sg2",
+            "quote": "Dựng giao tuyến của hai mặt phẳng (KLM) và (K'KL)",
+            "target_planes": [
+              [
+                "K",
+                "L",
+                "M"
+              ],
+              [
+                "K'",
+                "K",
+                "L"
+              ]
+            ]
+          }
+        ]
+      },
+      "ss2_dc_status": "ATTACHED",
+      "ss2_dc_reason_code": null,
+      "ss2_kernel_status": "SERVED"
+    },
+    {
+      "case_id": "P11H-S2-square_pyramid-constrained_section-8",
+      "group": "square_pyramid/constrained_section",
+      "problem_text": "Trong không gian, xét khối chóp tứ giác S.MNRT. biết MNRT là hình vuông cạnh bằng 7. cạnh bên SM vuông góc với mặt phẳng (MNRT). đoạn SM = 10. Gọi I là trung điểm của cạnh ST. Dựng thiết diện của hình cắt bởi mặt phẳng (MNI).",
+      "canonical_payload": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Trong không gian, xét khối chóp tứ giác S.MNRT. biết MNRT là hình vuông cạnh bằng 7. cạnh bên SM vuông góc với mặt phẳng (MNRT). đoạn SM = 10. Gọi I là trung điểm của cạnh ST. Dựng thiết diện của hình cắt bởi mặt phẳng (MNI).",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "pyramid",
+            "notation": "S.MNRT",
+            "quote": "Trong không gian, xét khối chóp tứ giác S.MNRT"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "regular_polygon",
+            "args": {
+              "vertices": [
+                "M",
+                "N",
+                "R",
+                "T"
+              ],
+              "side": "7"
+            },
+            "quote": "biết MNRT là hình vuông cạnh bằng 7",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "perpendicular_line_plane",
+            "args": {
+              "line": [
+                "S",
+                "M"
+              ],
+              "plane": [
+                "M",
+                "N",
+                "R",
+                "T"
+              ]
+            },
+            "quote": "cạnh bên SM vuông góc với mặt phẳng (MNRT)",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "S",
+                "M"
+              ],
+              "value": "10"
+            },
+            "quote": "đoạn SM = 10",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "midpoint",
+            "args": {
+              "point": "I",
+              "segment": [
+                "S",
+                "T"
+              ]
+            },
+            "quote": "Gọi I là trung điểm của cạnh ST",
+            "solid_id": "s1"
+          }
+        ],
+        "derived_sections": [
+          {
+            "section_id": "sec",
+            "target_solid_id": "s1",
+            "plane_kind": "constrained",
+            "quote": "Dựng thiết diện của hình cắt bởi mặt phẳng (MNI)",
+            "plane_name": "α",
+            "constraints": [
+              {
+                "kind": "contains_points",
+                "operands": [
+                  "M",
+                  "N",
+                  "I"
+                ]
+              }
+            ]
+          }
+        ],
+        "simulation_goals": [
+          {
+            "kind": "construct_object",
+            "goal_id": "sg1",
+            "target_solid_id": "s1",
+            "quote": "Trong không gian, xét khối chóp tứ giác S.MNRT"
+          },
+          {
+            "kind": "construct_plane_section",
+            "goal_id": "sg2",
+            "quote": "Dựng thiết diện của hình cắt bởi mặt phẳng (MNI)",
+            "target_section_id": "sec"
+          }
+        ]
+      },
+      "ss2_dc_status": "ATTACHED",
+      "ss2_dc_reason_code": null,
+      "ss2_kernel_status": "SERVED"
+    },
+    {
+      "case_id": "P11H-S2-right_prism-intersection_line-9",
+      "group": "right_prism/intersection_line",
+      "problem_text": "Bài toán cho lăng trụ đứng MPR.M'P'R'. đáy MPR là tam giác vuông tại đỉnh M. đoạn thẳng MP = 8a. đoạn thẳng MM' = 12a. đoạn thẳng MR = 11a. Dựng giao tuyến của hai mặt phẳng (MPR) và (M'MP).",
+      "canonical_payload": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Bài toán cho lăng trụ đứng MPR.M'P'R'. đáy MPR là tam giác vuông tại đỉnh M. đoạn thẳng MP = 8a. đoạn thẳng MM' = 12a. đoạn thẳng MR = 11a. Dựng giao tuyến của hai mặt phẳng (MPR) và (M'MP).",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "prism",
+            "notation": "MPR.M'P'R'",
+            "quote": "Bài toán cho lăng trụ đứng MPR.M'P'R'"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "right_prism",
+            "args": {
+              "base": [
+                "M",
+                "P",
+                "R"
+              ],
+              "top": [
+                "M'",
+                "P'",
+                "R'"
+              ]
+            },
+            "quote": "Bài toán cho lăng trụ đứng MPR.M'P'R'",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "right_angle",
+            "args": {
+              "vertex": "M",
+              "rays": [
+                "P",
+                "R"
+              ]
+            },
+            "quote": "đáy MPR là tam giác vuông tại đỉnh M",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "M",
+                "P"
+              ],
+              "value": "8a"
+            },
+            "quote": "đoạn thẳng MP = 8a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "M",
+                "R"
+              ],
+              "value": "11a"
+            },
+            "quote": "đoạn thẳng MR = 11a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "M",
+                "M'"
+              ],
+              "value": "12a"
+            },
+            "quote": "đoạn thẳng MM' = 12a",
+            "solid_id": "s1"
+          }
+        ],
+        "simulation_goals": [
+          {
+            "kind": "construct_object",
+            "goal_id": "sg1",
+            "target_solid_id": "s1",
+            "quote": "Bài toán cho lăng trụ đứng MPR.M'P'R'"
+          },
+          {
+            "kind": "construct_intersection_line",
+            "goal_id": "sg2",
+            "quote": "Dựng giao tuyến của hai mặt phẳng (MPR) và (M'MP)",
+            "target_planes": [
+              [
+                "M",
+                "P",
+                "R"
+              ],
+              [
+                "M'",
+                "M",
+                "P"
+              ]
+            ]
+          }
+        ],
+        "length_unit": "a"
+      },
+      "ss2_dc_status": "ATTACHED",
+      "ss2_dc_reason_code": null,
+      "ss2_kernel_status": "SERVED"
+    },
+    {
+      "case_id": "P11H-S2-tetrahedron-constrained_section-13",
+      "group": "tetrahedron/constrained_section",
+      "problem_text": "Trong không gian, xét khối chóp tam giác S.PRT. đoạn PT = 10a. cạnh SP vuông góc mặt phẳng (PRT). đoạn SP = 8a. tam giác đáy PRT vuông tại P. đoạn PR = 7a. Gọi I là trung điểm của cạnh ST. Dựng thiết diện của hình cắt bởi mặt phẳng (PRI).",
+      "canonical_payload": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Trong không gian, xét khối chóp tam giác S.PRT. đoạn PT = 10a. cạnh SP vuông góc mặt phẳng (PRT). đoạn SP = 8a. tam giác đáy PRT vuông tại P. đoạn PR = 7a. Gọi I là trung điểm của cạnh ST. Dựng thiết diện của hình cắt bởi mặt phẳng (PRI).",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "pyramid",
+            "notation": "S.PRT",
+            "quote": "Trong không gian, xét khối chóp tam giác S.PRT"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "right_angle",
+            "args": {
+              "vertex": "P",
+              "rays": [
+                "R",
+                "T"
+              ]
+            },
+            "quote": "tam giác đáy PRT vuông tại P",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "P",
+                "R"
+              ],
+              "value": "7a"
+            },
+            "quote": "đoạn PR = 7a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "P",
+                "T"
+              ],
+              "value": "10a"
+            },
+            "quote": "đoạn PT = 10a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "perpendicular_line_plane",
+            "args": {
+              "line": [
+                "S",
+                "P"
+              ],
+              "plane": [
+                "P",
+                "R",
+                "T"
+              ]
+            },
+            "quote": "cạnh SP vuông góc mặt phẳng (PRT)",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "S",
+                "P"
+              ],
+              "value": "8a"
+            },
+            "quote": "đoạn SP = 8a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "midpoint",
+            "args": {
+              "point": "I",
+              "segment": [
+                "S",
+                "T"
+              ]
+            },
+            "quote": "Gọi I là trung điểm của cạnh ST",
+            "solid_id": "s1"
+          }
+        ],
+        "derived_sections": [
+          {
+            "section_id": "sec",
+            "target_solid_id": "s1",
+            "plane_kind": "constrained",
+            "quote": "Dựng thiết diện của hình cắt bởi mặt phẳng (PRI)",
+            "plane_name": "α",
+            "constraints": [
+              {
+                "kind": "contains_points",
+                "operands": [
+                  "P",
+                  "R",
+                  "I"
+                ]
+              }
+            ]
+          }
+        ],
+        "simulation_goals": [
+          {
+            "kind": "construct_object",
+            "goal_id": "sg1",
+            "target_solid_id": "s1",
+            "quote": "Trong không gian, xét khối chóp tam giác S.PRT"
+          },
+          {
+            "kind": "construct_plane_section",
+            "goal_id": "sg2",
+            "quote": "Dựng thiết diện của hình cắt bởi mặt phẳng (PRI)",
+            "target_section_id": "sec"
+          }
+        ],
+        "length_unit": "a"
+      },
+      "ss2_dc_status": "ATTACHED",
+      "ss2_dc_reason_code": null,
+      "ss2_kernel_status": "SERVED"
+    },
+    {
+      "case_id": "P11H-S2-square_pyramid-intersection_line-14",
+      "group": "square_pyramid/intersection_line",
+      "problem_text": "Bài toán cho khối chóp O.CDEF. đoạn thẳng OC = 10. đáy CDEF là hình vuông cạnh 8. biết đường thẳng OC vuông góc với (CDEF). Dựng giao tuyến của hai mặt phẳng (CDE) và (OCD).",
+      "canonical_payload": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Bài toán cho khối chóp O.CDEF. đoạn thẳng OC = 10. đáy CDEF là hình vuông cạnh 8. biết đường thẳng OC vuông góc với (CDEF). Dựng giao tuyến của hai mặt phẳng (CDE) và (OCD).",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "pyramid",
+            "notation": "O.CDEF",
+            "quote": "Bài toán cho khối chóp O.CDEF"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "regular_polygon",
+            "args": {
+              "vertices": [
+                "C",
+                "D",
+                "E",
+                "F"
+              ],
+              "side": "8"
+            },
+            "quote": "đáy CDEF là hình vuông cạnh 8",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "perpendicular_line_plane",
+            "args": {
+              "line": [
+                "O",
+                "C"
+              ],
+              "plane": [
+                "C",
+                "D",
+                "E",
+                "F"
+              ]
+            },
+            "quote": "biết đường thẳng OC vuông góc với (CDEF)",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "O",
+                "C"
+              ],
+              "value": "10"
+            },
+            "quote": "đoạn thẳng OC = 10",
+            "solid_id": "s1"
+          }
+        ],
+        "simulation_goals": [
+          {
+            "kind": "construct_object",
+            "goal_id": "sg1",
+            "target_solid_id": "s1",
+            "quote": "Bài toán cho khối chóp O.CDEF"
+          },
+          {
+            "kind": "construct_intersection_line",
+            "goal_id": "sg2",
+            "quote": "Dựng giao tuyến của hai mặt phẳng (CDE) và (OCD)",
+            "target_planes": [
+              [
+                "C",
+                "D",
+                "E"
+              ],
+              [
+                "O",
+                "C",
+                "D"
+              ]
+            ]
+          }
+        ]
+      },
+      "ss2_dc_status": "ATTACHED",
+      "ss2_dc_reason_code": null,
+      "ss2_kernel_status": "SERVED"
+    },
+    {
+      "case_id": "P11H-S2-cuboid-constrained_section-18",
+      "group": "cuboid/constrained_section",
+      "problem_text": "Trong không gian, xét khối hộp chữ nhật DEGH.D'E'G'H'. đoạn DH = 10. đoạn DD' = 12. đoạn DE = 7. Gọi I là trung điểm của cạnh D'H. Dựng thiết diện của hình cắt bởi mặt phẳng (DEI).",
+      "canonical_payload": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Trong không gian, xét khối hộp chữ nhật DEGH.D'E'G'H'. đoạn DH = 10. đoạn DD' = 12. đoạn DE = 7. Gọi I là trung điểm của cạnh D'H. Dựng thiết diện của hình cắt bởi mặt phẳng (DEI).",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "prism",
+            "notation": "DEGH.D'E'G'H'",
+            "quote": "Trong không gian, xét khối hộp chữ nhật DEGH.D'E'G'H'"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "right_prism",
+            "args": {
+              "base": [
+                "D",
+                "E",
+                "G",
+                "H"
+              ],
+              "top": [
+                "D'",
+                "E'",
+                "G'",
+                "H'"
+              ]
+            },
+            "quote": "Trong không gian, xét khối hộp chữ nhật DEGH.D'E'G'H'",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "rectangle",
+            "args": {
+              "vertices": [
+                "D",
+                "E",
+                "G",
+                "H"
+              ]
+            },
+            "quote": "Trong không gian, xét khối hộp chữ nhật DEGH.D'E'G'H'",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "D",
+                "E"
+              ],
+              "value": "7"
+            },
+            "quote": "đoạn DE = 7",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "D",
+                "H"
+              ],
+              "value": "10"
+            },
+            "quote": "đoạn DH = 10",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "D",
+                "D'"
+              ],
+              "value": "12"
+            },
+            "quote": "đoạn DD' = 12",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "midpoint",
+            "args": {
+              "point": "I",
+              "segment": [
+                "D'",
+                "H"
+              ]
+            },
+            "quote": "Gọi I là trung điểm của cạnh D'H",
+            "solid_id": "s1"
+          }
+        ],
+        "derived_sections": [
+          {
+            "section_id": "sec",
+            "target_solid_id": "s1",
+            "plane_kind": "constrained",
+            "quote": "Dựng thiết diện của hình cắt bởi mặt phẳng (DEI)",
+            "plane_name": "α",
+            "constraints": [
+              {
+                "kind": "contains_points",
+                "operands": [
+                  "D",
+                  "E",
+                  "I"
+                ]
+              }
+            ]
+          }
+        ],
+        "simulation_goals": [
+          {
+            "kind": "construct_object",
+            "goal_id": "sg1",
+            "target_solid_id": "s1",
+            "quote": "Trong không gian, xét khối hộp chữ nhật DEGH.D'E'G'H'"
+          },
+          {
+            "kind": "construct_plane_section",
+            "goal_id": "sg2",
+            "quote": "Dựng thiết diện của hình cắt bởi mặt phẳng (DEI)",
+            "target_section_id": "sec"
+          }
+        ]
+      },
+      "ss2_dc_status": "ATTACHED",
+      "ss2_dc_reason_code": null,
+      "ss2_kernel_status": "SERVED"
+    },
+    {
+      "case_id": "P11H-S2-tetrahedron-intersection_line-19",
+      "group": "tetrahedron/intersection_line",
+      "problem_text": "Bài toán cho tứ diện Q.EGH. tam giác EGH vuông tại E. đoạn thẳng EG = 8a. cạnh bên QE vuông góc với mặt phẳng (EGH). đoạn thẳng QE = 8a. đoạn thẳng EH = 11a. Dựng giao tuyến của hai mặt phẳng (EGH) và (QEG).",
+      "canonical_payload": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Bài toán cho tứ diện Q.EGH. tam giác EGH vuông tại E. đoạn thẳng EG = 8a. cạnh bên QE vuông góc với mặt phẳng (EGH). đoạn thẳng QE = 8a. đoạn thẳng EH = 11a. Dựng giao tuyến của hai mặt phẳng (EGH) và (QEG).",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "pyramid",
+            "notation": "Q.EGH",
+            "quote": "Bài toán cho tứ diện Q.EGH"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "right_angle",
+            "args": {
+              "vertex": "E",
+              "rays": [
+                "G",
+                "H"
+              ]
+            },
+            "quote": "tam giác EGH vuông tại E",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "E",
+                "G"
+              ],
+              "value": "8a"
+            },
+            "quote": "đoạn thẳng EG = 8a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "E",
+                "H"
+              ],
+              "value": "11a"
+            },
+            "quote": "đoạn thẳng EH = 11a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "perpendicular_line_plane",
+            "args": {
+              "line": [
+                "Q",
+                "E"
+              ],
+              "plane": [
+                "E",
+                "G",
+                "H"
+              ]
+            },
+            "quote": "cạnh bên QE vuông góc với mặt phẳng (EGH)",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "Q",
+                "E"
+              ],
+              "value": "8a"
+            },
+            "quote": "đoạn thẳng QE = 8a",
+            "solid_id": "s1"
+          }
+        ],
+        "simulation_goals": [
+          {
+            "kind": "construct_object",
+            "goal_id": "sg1",
+            "target_solid_id": "s1",
+            "quote": "Bài toán cho tứ diện Q.EGH"
+          },
+          {
+            "kind": "construct_intersection_line",
+            "goal_id": "sg2",
+            "quote": "Dựng giao tuyến của hai mặt phẳng (EGH) và (QEG)",
+            "target_planes": [
+              [
+                "E",
+                "G",
+                "H"
+              ],
+              [
+                "Q",
+                "E",
+                "G"
+              ]
+            ]
+          }
+        ],
+        "length_unit": "a"
+      },
+      "ss2_dc_status": "ATTACHED",
+      "ss2_dc_reason_code": null,
+      "ss2_kernel_status": "SERVED"
+    },
+    {
+      "case_id": "P11H-S2-cube-constrained_section-23",
+      "group": "cube/constrained_section",
+      "problem_text": "Trong không gian, xét khối lập phương ABDE.A'B'D'E'. đoạn AB = 7a. Gọi I là trung điểm của cạnh A'E. Dựng thiết diện của hình cắt bởi mặt phẳng (ABI).",
+      "canonical_payload": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Trong không gian, xét khối lập phương ABDE.A'B'D'E'. đoạn AB = 7a. Gọi I là trung điểm của cạnh A'E. Dựng thiết diện của hình cắt bởi mặt phẳng (ABI).",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "prism",
+            "notation": "ABDE.A'B'D'E'",
+            "quote": "Trong không gian, xét khối lập phương ABDE.A'B'D'E'"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "right_prism",
+            "args": {
+              "base": [
+                "A",
+                "B",
+                "D",
+                "E"
+              ],
+              "top": [
+                "A'",
+                "B'",
+                "D'",
+                "E'"
+              ]
+            },
+            "quote": "Trong không gian, xét khối lập phương ABDE.A'B'D'E'",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "regular_polygon",
+            "args": {
+              "vertices": [
+                "A",
+                "B",
+                "D",
+                "E"
+              ]
+            },
+            "quote": "Trong không gian, xét khối lập phương ABDE.A'B'D'E'",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "equal_length",
+            "args": {
+              "segment_a": [
+                "A",
+                "A'"
+              ],
+              "segment_b": [
+                "A",
+                "B"
+              ]
+            },
+            "quote": "Trong không gian, xét khối lập phương ABDE.A'B'D'E'",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "A",
+                "B"
+              ],
+              "value": "7a"
+            },
+            "quote": "đoạn AB = 7a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "midpoint",
+            "args": {
+              "point": "I",
+              "segment": [
+                "A'",
+                "E"
+              ]
+            },
+            "quote": "Gọi I là trung điểm của cạnh A'E",
+            "solid_id": "s1"
+          }
+        ],
+        "derived_sections": [
+          {
+            "section_id": "sec",
+            "target_solid_id": "s1",
+            "plane_kind": "constrained",
+            "quote": "Dựng thiết diện của hình cắt bởi mặt phẳng (ABI)",
+            "plane_name": "α",
+            "constraints": [
+              {
+                "kind": "contains_points",
+                "operands": [
+                  "A",
+                  "B",
+                  "I"
+                ]
+              }
+            ]
+          }
+        ],
+        "simulation_goals": [
+          {
+            "kind": "construct_object",
+            "goal_id": "sg1",
+            "target_solid_id": "s1",
+            "quote": "Trong không gian, xét khối lập phương ABDE.A'B'D'E'"
+          },
+          {
+            "kind": "construct_plane_section",
+            "goal_id": "sg2",
+            "quote": "Dựng thiết diện của hình cắt bởi mặt phẳng (ABI)",
+            "target_section_id": "sec"
+          }
+        ],
+        "length_unit": "a"
+      },
+      "ss2_dc_status": "ATTACHED",
+      "ss2_dc_reason_code": null,
+      "ss2_kernel_status": "SERVED"
+    },
+    {
+      "case_id": "P11H-S2-cuboid-intersection_line-24",
+      "group": "cuboid/intersection_line",
+      "problem_text": "Bài toán cho hình hộp chữ nhật MNRT.M'N'R'T'. đoạn thẳng MN = 8. đoạn thẳng MM' = 12. đoạn thẳng MT = 11. Dựng giao tuyến của hai mặt phẳng (MNR) và (M'MN).",
+      "canonical_payload": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Bài toán cho hình hộp chữ nhật MNRT.M'N'R'T'. đoạn thẳng MN = 8. đoạn thẳng MM' = 12. đoạn thẳng MT = 11. Dựng giao tuyến của hai mặt phẳng (MNR) và (M'MN).",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "prism",
+            "notation": "MNRT.M'N'R'T'",
+            "quote": "Bài toán cho hình hộp chữ nhật MNRT.M'N'R'T'"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "right_prism",
+            "args": {
+              "base": [
+                "M",
+                "N",
+                "R",
+                "T"
+              ],
+              "top": [
+                "M'",
+                "N'",
+                "R'",
+                "T'"
+              ]
+            },
+            "quote": "Bài toán cho hình hộp chữ nhật MNRT.M'N'R'T'",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "rectangle",
+            "args": {
+              "vertices": [
+                "M",
+                "N",
+                "R",
+                "T"
+              ]
+            },
+            "quote": "Bài toán cho hình hộp chữ nhật MNRT.M'N'R'T'",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "M",
+                "N"
+              ],
+              "value": "8"
+            },
+            "quote": "đoạn thẳng MN = 8",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "M",
+                "T"
+              ],
+              "value": "11"
+            },
+            "quote": "đoạn thẳng MT = 11",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "M",
+                "M'"
+              ],
+              "value": "12"
+            },
+            "quote": "đoạn thẳng MM' = 12",
+            "solid_id": "s1"
+          }
+        ],
+        "simulation_goals": [
+          {
+            "kind": "construct_object",
+            "goal_id": "sg1",
+            "target_solid_id": "s1",
+            "quote": "Bài toán cho hình hộp chữ nhật MNRT.M'N'R'T'"
+          },
+          {
+            "kind": "construct_intersection_line",
+            "goal_id": "sg2",
+            "quote": "Dựng giao tuyến của hai mặt phẳng (MNR) và (M'MN)",
+            "target_planes": [
+              [
+                "M",
+                "N",
+                "R"
+              ],
+              [
+                "M'",
+                "M",
+                "N"
+              ]
+            ]
+          }
+        ]
+      },
+      "ss2_dc_status": "ATTACHED",
+      "ss2_dc_reason_code": null,
+      "ss2_kernel_status": "SERVED"
+    }
+  ]
+}

@@ -66,7 +66,7 @@ P2_LOCAL_SLM_MAX_QUEUE_DEFAULT = 8
 P2_LOCAL_SLM_MAX_QUEUE_CONSTRAINED = 4
 P3_ADAPTIVE_CTX_LADDER = (1536, 2048, 3072)
 P3_ADAPTIVE_N_PREDICT_LADDER = (192, 256, 384, 512)
-SUPPORTED_LOCAL_SLM_WIRE_FORMATS = ("v9_dict", "compact_tuple_v10")
+SUPPORTED_LOCAL_SLM_WIRE_FORMATS = ("v9_dict", "compact_tuple_v10", "compact_clause_refs_v2")
 DEFAULT_LOCAL_SLM_WIRE_FORMAT = "v9_dict"
 SUPPORTED_LOCAL_SLM_RECOVERY_MODES = ("off", "same_model_bounded", "v9_fallback_experimental")
 DEFAULT_LOCAL_SLM_RECOVERY_MODE = "off"
@@ -235,6 +235,8 @@ def resolve_local_slm_wire_format(wire_format: str | None = None, *, model_key: 
         return explicit
     if explicit in ("v10", "tuple", "v10_tuple", "compact_tuple"):
         return "compact_tuple_v10"
+    if explicit in ("r2", "clause_refs_v2", "compact_clause_refs_v2"):
+        return "compact_clause_refs_v2"
     if explicit in ("v9", "dict"):
         return "v9_dict"
     dev_preset = _active_ss1_dev_preset()
@@ -627,18 +629,21 @@ def resolve_local_slm_model_spec(model_key: str | None = None) -> LocalSlmModelS
         raw = read_active_local_slm_model_key() or V9_LOCAL_SLM_MODEL_KEY
     elif raw in {"v10", "axo-v10", "v10-exp", V10_EXPERIMENTAL_MODEL_KEY}:
         exp_spec = _load_experimental_model_spec(V10_EXPERIMENTAL_MODEL_KEY)
-        if exp_spec is not None:
+        if exp_spec is not None and exp_spec.model_key.lower() == V10_EXPERIMENTAL_MODEL_KEY:
             return exp_spec
         raw = V10_EXPERIMENTAL_MODEL_KEY
     elif raw in {"v10r", "axo-v10r", "v10r-exp", V10R_EXPERIMENTAL_MODEL_KEY}:
         exp_spec = _load_experimental_model_spec(V10R_EXPERIMENTAL_MODEL_KEY)
-        if exp_spec is not None:
+        if exp_spec is not None and exp_spec.model_key.lower() == V10R_EXPERIMENTAL_MODEL_KEY:
             return exp_spec
         raw = V10R_EXPERIMENTAL_MODEL_KEY
     elif raw == "comparator":
         raw = COMPARATOR_LOCAL_SLM_MODEL_KEY
     spec = LOCAL_SLM_MODELS.get(raw)
     if spec is None:
+        exp_spec = _load_experimental_model_spec(raw)
+        if exp_spec is not None and exp_spec.model_key.lower() == raw:
+            return exp_spec
         raise LocalSlmRuntimeError(
             "INVALID_LOCAL_SLM_MODEL",
             f"Unsupported local SLM model '{model_key}'. Expected one of {sorted(LOCAL_SLM_MODELS)}.",
@@ -1212,6 +1217,12 @@ def ensure_local_slm_provisioned(
         _verify_model_file(model_path, model_spec, force_rehash=force_rehash)
     else:
         model_path = root_dir / "models" / model_spec.model_key / model_spec.filename
+        if not model_path.is_file():
+            env_spec_path = str(os.getenv("LOCAL_SLM_EXPERIMENTAL_MODEL_SPEC") or "").strip()
+            if env_spec_path:
+                sibling_gguf = Path(env_spec_path).expanduser().resolve().parent / model_spec.filename
+                if sibling_gguf.is_file():
+                    model_path = sibling_gguf
         if model_path.is_file():
             try:
                 _verify_model_file(model_path, model_spec, force_rehash=force_rehash)

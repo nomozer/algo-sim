@@ -1,3 +1,18 @@
+## WAVE_ID = AXO_SESSION1_MODEL1_SEMANTIC_RELIABILITY_HYBRID
+
+- `RUN_ID` = model1-semantic-reliability-hybrid
+- `REPORT` = docs/evaluation/geometry/runs/model1-semantic-reliability-hybrid/MODEL1_PHASE11_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/model1-semantic-reliability-hybrid
+- `START_BASE` = 1d2fed641
+- `CODE_COMMIT` = feat/model1-development-optimization (Phase 11 OPTION_A opt-in candidate AxoP11R2Mixed-Q5_K_M + fixed P11-Hybrid; default AxoV10-R + P8-S untouched)
+- `CLASSIFICATION` = SS1_DEVELOPMENT + HYBRID_ROUTING_FIX + GBNF_TIGHTENING + CONTROLLED_SFT_Q5_K_M + SS2_IMMUTABLE_COMPATIBILITY + LINUX_4C4G_QUALIFICATION
+- `PRODUCT_CHANGE` = YES (adaptive_input_router.py raw escalation for r2, local_slm_extractor.py disable r2 n_predict retry ladder, local_slm_runtime.py experimental model_key guard, local_clause_refs_wire.py tightened v2 GBNF; default AxoV10-R + P8-S preserved)
+- `MODEL_REQUEST_COUNT` = 0 external, offline local SFT Run 1/2 + quantization/holdout/IP3-41/Prospective-75 + Docker Linux 4c/4g qualification
+- `CORRECTS` = AXO_SESSION1_MODEL1_SEMANTIC_LEARNING_GENERALIZATION (prose SS2 tar SHA erratum in SHARED_CONTRACT_IMPLEMENTATION_HANDOFF.md)
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = PHASE10_EVIDENCE_AUDIT.json; HYBRID_ROUTING_DIAGNOSIS_AND_EVALUATION.json; SEMANTIC_FAILURE_ATTRIBUTION.json; DATASET_AUDIT_AND_NONOVERLAP.json; TRAINING_CURRICULUM_AND_LEARNING_CURVES.json; QUANTIZATION_DIAGNOSIS.json; ISOLATED_AND_HYBRID_EVALUATION.json; LEGACY_REGRESSION_EVALUATION.json; SS2_COMPATIBILITY_REPLAY.json; SHARED_CONTRACT_IMPLEMENTATION_HANDOFF.md; LINUX_4C4G_QUALIFICATION.json; CANDIDATE_SELECTION_DECISION.json; INTEGRATED_READINESS_AND_BLOCKERS.json; run.json
+- `LIMITATIONS` = OWNER_REVIEW; default AxoV10-R + P8-S retained (active_model.json untouched); L6, Full T3 and independent H-1 NOT_MEASURED
+
 ## WAVE_ID = AXO_SESSION1_MODEL1_SEMANTIC_LEARNING_GENERALIZATION
 
 - `RUN_ID` = model1-semantic-learning-generalization
@@ -9,7 +24,7 @@
 - `PRODUCT_CHANGE` = YES (opt-in experimental compact_clause_refs_v2 wire and GBNF grammar; default AxoV10-R + P8-S preserved)
 - `MODEL_REQUEST_COUNT` = 0 external, offline local SLM training & evaluation + Docker 4c/4g qualification
 - `CORRECTS` = NONE
-- `CORRECTED_BY` = NONE
+- `CORRECTED_BY` = AXO_SESSION1_MODEL1_SEMANTIC_RELIABILITY_HYBRID (prose SS2 tar SHA erratum only; JSON artifacts intact)
 - `VERIFICATION` = FAILURE_ATTRIBUTION_AND_TRAINING_DIAGNOSIS.json; REPRESENTATION_ABLATION_RESULTS.json; DATASET_AUDIT_AND_NONOVERLAP.json; TRAINING_CURRICULUM_AND_LEARNING_CURVES.json; ISOLATED_AND_HYBRID_EVALUATION.json; SS2_COMPATIBILITY_REPLAY.json; LINUX_4C4G_QUALIFICATION.json; CANDIDATE_SELECTION_DECISION.json; SHARED_CONTRACT_IMPLEMENTATION_HANDOFF.md; run.json
 - `LIMITATIONS` = OWNER_REVIEW; default AxoV10-R + P8-S retained (isolated holdout 59.4% < 72% threshold); L6, Full T3 and independent H-1 NOT_MEASURED
 

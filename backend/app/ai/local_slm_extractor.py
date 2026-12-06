@@ -87,6 +87,7 @@ from app.ai.typed_fact_next_extraction import (
     _normalize_transport_payload,
     to_wire_typed_fact_next_v2,
 )
+from app.simulation.geometry_functions.typed_fact_next import TypedFactNextValidationError
 from app.simulation.geometry.expression import ExprParseError, parse_quantity_expr
 from app.simulation.geometry_functions import engine, planner, registry
 
@@ -3079,6 +3080,10 @@ class CompactClauseContext:
 
 
 def _compact_schema_sha256(wire_format: str = "v9_dict") -> str:
+    if wire_format == "compact_clause_refs_v2":
+        from app.ai.local_clause_refs_wire import build_grammar as build_r2_grammar
+
+        return hashlib.sha256(build_r2_grammar().encode("utf-8")).hexdigest()
     raw = COMPACT_TUPLE_V10_GBNF if wire_format == "compact_tuple_v10" else COMPACT_CLAUSE_GBNF
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
@@ -5292,6 +5297,8 @@ def _compact_grounding_policy_version(
         suffix += "|p3e=1"
     if wire_format == "compact_tuple_v10":
         suffix += "|wf=compact_tuple_v10"
+    elif wire_format == "compact_clause_refs_v2":
+        suffix += "|wf=compact_clause_refs_v2"
     if recovery_mode and recovery_mode != "off":
         suffix += f"|rec={recovery_mode}"
     return f"{val_ver}|norm={norm_id}|closure={closure_mode}{suffix}"
@@ -5450,7 +5457,10 @@ def run_local_slm_extraction(
 
     # Build 9-field deterministic cache identity (`§7.D3`) and check in-memory cache BEFORE redundant local parsing
     if eff_strategy in ("compact_clause", "compact_clause_per_clause"):
-        schema_ver = SLM_COMPACT_TUPLE_V10_SCHEMA_VERSION if eff_wire_format == "compact_tuple_v10" else SLM_COMPACT_SCHEMA_VERSION
+        if eff_wire_format == "compact_clause_refs_v2":
+            schema_ver = "local-clause-refs/2"
+        else:
+            schema_ver = SLM_COMPACT_TUPLE_V10_SCHEMA_VERSION if eff_wire_format == "compact_tuple_v10" else SLM_COMPACT_SCHEMA_VERSION
         schema_hash = _compact_schema_sha256(eff_wire_format)
     elif eff_strategy == "minimal_ops":
         schema_ver = "slm-minimal-ops/1"
@@ -5635,7 +5645,7 @@ def run_local_slm_extraction(
                 cur_max_tok = int(call_kw.pop("max_tokens"))
                 ladders_active = resolve_runtime_profile() in ("p3", "p4") or resolve_p3_expansion_enabled()
                 ctx_ladder = P3_ADAPTIVE_CTX_LADDER if ladders_active else ()
-                tok_ladder = P3_ADAPTIVE_N_PREDICT_LADDER if ladders_active else ()
+                tok_ladder = () if eff_wire_format == "compact_clause_refs_v2" else (P3_ADAPTIVE_N_PREDICT_LADDER if ladders_active else ())
                 ctx_escalations = 0
                 tok_escalations = 0
                 while True:
@@ -5703,20 +5713,31 @@ def run_local_slm_extraction(
             inf_res: LocalSlmInferenceResult | None = None
             raw_merged: Any = None
             if eff_strategy == "compact_clause":
-                solids_in_ctx = [e for e in ctx.entities if e.kind == "solid"]
-                use_carrier = bool(is_v9_mode and is_simulation_only_source(ctx) and len(solids_in_ctx) == 1)
-                if use_carrier:
-                    carrier_cid = len(ctx.clauses)
-                messages = _build_compact_clause_messages(ctx, include_sim_carrier=use_carrier, wire_format=eff_wire_format)
-                prompt_build_ms = round((time.perf_counter() - t_pb0) * 1000.0, 3)
-                t_gb0 = time.perf_counter()
-                dyn_grammar = build_compact_grammar_for_context(
-                    ctx,
-                    closure_mode=eff_closure,
-                    allow_sim_carrier=use_carrier,
-                    wire_format=eff_wire_format,
-                )
-                grammar_build_ms = round((time.perf_counter() - t_gb0) * 1000.0, 3)
+                if eff_wire_format == "compact_clause_refs_v2":
+                    from app.ai import local_clause_refs_wire as w2
+
+                    eff_max_tok = max_tokens or 220
+                    ctx_meta["final_max_tokens"] = eff_max_tok
+                    messages = w2.build_messages(working_text)
+                    prompt_build_ms = round((time.perf_counter() - t_pb0) * 1000.0, 3)
+                    t_gb0 = time.perf_counter()
+                    dyn_grammar = w2.build_grammar()
+                    grammar_build_ms = round((time.perf_counter() - t_gb0) * 1000.0, 3)
+                else:
+                    solids_in_ctx = [e for e in ctx.entities if e.kind == "solid"]
+                    use_carrier = bool(is_v9_mode and is_simulation_only_source(ctx) and len(solids_in_ctx) == 1)
+                    if use_carrier:
+                        carrier_cid = len(ctx.clauses)
+                    messages = _build_compact_clause_messages(ctx, include_sim_carrier=use_carrier, wire_format=eff_wire_format)
+                    prompt_build_ms = round((time.perf_counter() - t_pb0) * 1000.0, 3)
+                    t_gb0 = time.perf_counter()
+                    dyn_grammar = build_compact_grammar_for_context(
+                        ctx,
+                        closure_mode=eff_closure,
+                        allow_sim_carrier=use_carrier,
+                        wire_format=eff_wire_format,
+                    )
+                    grammar_build_ms = round((time.perf_counter() - t_gb0) * 1000.0, 3)
                 try:
                     if eff_grammar_mode == "retry_on_invalid":
                         inf_res, ctx_meta = _infer_with_adaptive_ctx(
@@ -5835,6 +5856,34 @@ def run_local_slm_extraction(
                     "accepted_ops": [],
                     "rejected_ops": [primary_exc.detail],
                 }
+            elif eff_wire_format == "compact_clause_refs_v2":
+                from app.ai import local_clause_refs_wire as w2
+
+                def _lower_r2_output(raw_str: str) -> tuple[dict[str, Any] | None, dict[str, Any]]:
+                    try:
+                        lowered = w2.lower(working_text, raw_str)
+                        accepted = [{"kind": p.get("kind")} for p in (lowered.get("premises") or ())]
+                        status_tag = "UNRESOLVED_FORWARDED" if lowered.get("unresolved") else "GROUNDED_AND_LOWERED"
+                        return lowered, {
+                            "validator_version": eff_val_ver,
+                            "grounding_status": status_tag,
+                            "reason_code": None,
+                            "failure_taxonomy": "NONE",
+                            "multi_goal_status": None,
+                            "accepted_ops": accepted,
+                            "rejected_ops": [],
+                        }
+                    except (w2.WireV2Error, TypedFactNextValidationError, ValueError) as exc:
+                        return None, {
+                            "validator_version": eff_val_ver,
+                            "grounding_status": "WIRE_V2_REJECTED",
+                            "reason_code": "WIRE_V2_REJECTED",
+                            "failure_taxonomy": type(exc).__name__,
+                            "accepted_ops": [],
+                            "rejected_ops": [{"op": "wire_v2", "reason": str(exc)[:240]}],
+                        }
+
+                canon_payload, val_diag = _lower_r2_output(inf_res.raw_content if inf_res is not None else "")
             else:
                 canon_payload, val_diag = validate_and_lower_compact_clause(
                     ctx=ctx,
@@ -5862,12 +5911,15 @@ def run_local_slm_extraction(
                     **_budget_kw,
                 )
                 retry_json = _unpack_raw_slm_json(inf_retry.parsed_json, wire_fmt=eff_wire_format)
-                canon_payload, val_diag = validate_and_lower_compact_clause(
-                    ctx=ctx,
-                    raw_slm_json=retry_json,
-                    closure_mode=eff_closure,
-                    allow_parser_reconcile=allow_parser_reconcile,
-                )
+                if eff_wire_format == "compact_clause_refs_v2":
+                    canon_payload, val_diag = _lower_r2_output(inf_retry.raw_content)
+                else:
+                    canon_payload, val_diag = validate_and_lower_compact_clause(
+                        ctx=ctx,
+                        raw_slm_json=retry_json,
+                        closure_mode=eff_closure,
+                        allow_parser_reconcile=allow_parser_reconcile,
+                    )
                 grammar_retry_used = True
                 grammar_retry_ms = round((time.perf_counter() - t_ret0) * 1000.0, 3)
                 inf_res = inf_retry
@@ -5936,7 +5988,7 @@ def run_local_slm_extraction(
             recovery_succeeded = False
             recovery_latency_ms = 0.0
             recovery_model_key: str | None = None
-            if eff_strategy == "compact_clause" and eff_recovery_mode != "off":
+            if eff_strategy == "compact_clause" and eff_recovery_mode != "off" and eff_wire_format != "compact_clause_refs_v2":
                 recovery_trigger = _classify_recovery_trigger(
                     primary_exc=primary_exc,
                     canon_payload=canon_payload,
@@ -6027,8 +6079,13 @@ def run_local_slm_extraction(
             wire_normalize_ms = 0.0
             if canon_payload is not None:
                 t_wn0 = time.perf_counter()
-                wire_payload = to_wire_typed_fact_next_v2(canon_payload)
-                norm_canon = _normalize_transport_payload(wire_payload)
+                if eff_wire_format == "compact_clause_refs_v2":
+                    # `w2.lower()` already emitted validated canonical typed-fact-next/2; keep nested goal fields intact.
+                    wire_payload = raw_merged if isinstance(raw_merged, dict) else None
+                    norm_canon = canon_payload
+                else:
+                    wire_payload = to_wire_typed_fact_next_v2(canon_payload)
+                    norm_canon = _normalize_transport_payload(wire_payload)
                 wire_normalize_ms = round((time.perf_counter() - t_wn0) * 1000.0, 3)
             else:
                 wire_payload = None
@@ -6083,9 +6140,9 @@ def run_local_slm_extraction(
                 )
             )
             unresolved_codes = [
-                str(item.get("k") or "ambig")
+                str(item.get("k") or "ambig") if isinstance(item, dict) else str(item[1] if isinstance(item, list) and len(item) >= 2 else "ambig")
                 for item in (raw_merged or {}).get("u") or ()
-                if isinstance(item, dict)
+                if isinstance(item, (dict, list))
             ] if isinstance(raw_merged, dict) else []
             decoding_cfg = {
                 "temperature": 0.0,
