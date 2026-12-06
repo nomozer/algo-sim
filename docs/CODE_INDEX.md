@@ -1,5 +1,12 @@
 # CODE_INDEX.md — Chỉ mục module + BỘ NHỚ KIẾN TRÚC
 
+## Model 1 Phase 10 — `compact_clause_refs_v2` (`r2`), Curriculum Learning & Generalization (2026-12-06)
+
+| Hạng mục / Vai trò | Đường dẫn |
+|---|---|
+| Wire & ngữ pháp GBNF opt-in `compact_clause_refs_v2` (`r2`, giảm `2.48x–3.11x` completion tokens so với `r1`, hạ tất định ra `typed-fact-next/2`, hỗ trợ `derived_sections.constrained` C17 và `target_solid_id` giao tuyến, giữ nguyên `AxoV10-R` + `compact_tuple_v10` mặc định) | `backend/app/ai/local_clause_refs_wire.py` · kiểm: `backend/tests/geometry/test_local_clause_refs_wire.py` (`41 passed` cùng `backend/tests/geometry/test_local_semantic_wire.py`) |
+| Bộ công cụ & bằng chứng thực nghiệm SS1 Phase 10 (chẩn đoán Phase 9, Same-83 Causal Ablation, curriculum `half/full`, holdout khóa `69` ca, so sánh `P8-S` vs `P10-Hybrid`, kế thừa `IP3-41` `41/41`, replay SS2 bất biến `fc9a4bf662`, Docker Linux `4 vCPU / 4 GiB` offline, lựa chọn ứng viên `OWNER_REVIEW`) | `docs/evaluation/geometry/runs/model1-semantic-learning-generalization/MODEL1_PHASE10_REPORT.md`, `docs/evaluation/geometry/runs/model1-semantic-learning-generalization/CANDIDATE_SELECTION_DECISION.json`, `docs/evaluation/geometry/runs/model1-semantic-learning-generalization/LINUX_4C4G_QUALIFICATION.json`, `docs/evaluation/geometry/runs/model1-semantic-learning-generalization/SS2_COMPATIBILITY_REPLAY.json`, `docs/evaluation/geometry/runs/model1-semantic-learning-generalization/SHARED_CONTRACT_IMPLEMENTATION_HANDOFF.md`, `docs/evaluation/geometry/runs/model1-semantic-learning-generalization/run.json` |
+
 ## Candidate 166 Freeze, Release Security Closure & Cleanup (2026-12-02)
 
 | Hạng mục / Vai trò | Đường dẫn |

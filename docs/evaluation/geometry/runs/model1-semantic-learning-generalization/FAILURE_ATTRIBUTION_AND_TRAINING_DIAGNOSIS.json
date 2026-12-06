@@ -1,0 +1,1169 @@
+{
+  "schema": "p10-workstream-a-diagnosis/1",
+  "reclassified_phase9_holdout_status": "EXPOSED_DIAGNOSTIC_DEVELOPMENT",
+  "categories_catalog": {
+    "1": "1_vietnamese_comprehension_error",
+    "2": "2_wrong_solid_or_object_kind",
+    "3": "3_omitted_premise",
+    "4": "4_omitted_or_wrong_goal",
+    "5": "5_wrong_quantity_expression_unit",
+    "6": "6_invalid_json_or_truncation",
+    "7": "7_invalid_schema_or_arity",
+    "8": "8_wrong_entity_identity",
+    "9": "9_wrong_reference_or_dependency",
+    "10": "10_wrong_operand_order",
+    "11": "11_wrong_source_quote",
+    "12": "12_source_gate_valid_refusal",
+    "13": "13_source_gate_false_rejection_on_gold",
+    "14": "14_canonical_lowering_failure",
+    "15": "15_bridge_or_shared_contract_unsupported",
+    "16": "16_kernel_refused_insufficient_data",
+    "17": "17_wrong_or_mismatched_refusal_code",
+    "18": "18_other_evidenced_failure"
+  },
+  "attribution_summary": {
+    "r1_validation_20": {
+      "n": 20,
+      "fp32_schema": 4,
+      "fp32_correct": 4,
+      "q4_no_gbnf_schema": 2,
+      "q4_no_gbnf_correct": 1,
+      "q4_gbnf_schema": 3,
+      "q4_gbnf_correct": 2,
+      "category_counts": {
+        "11_wrong_source_quote": 1,
+        "7_invalid_schema_or_arity": 9,
+        "4_omitted_or_wrong_goal": 3,
+        "6_invalid_json_or_truncation": 4,
+        "9_wrong_reference_or_dependency": 1
+      },
+      "quantization_or_gbnf_flips": 7,
+      "tf_zero_wrong_yet_failed_q4": 3
+    },
+    "v10_validation_20": {
+      "n": 20,
+      "correct": 1,
+      "category_counts": {
+        "4_omitted_or_wrong_goal": 8,
+        "5_wrong_quantity_expression_unit": 2,
+        "14_canonical_lowering_failure": 9
+      },
+      "layer_counts": {
+        "WIRE_GBNF": 17,
+        "MODEL": 2
+      }
+    },
+    "r1_exposed_polyhedra_54": {
+      "n": 54,
+      "correct": 2,
+      "category_counts": {
+        "6_invalid_json_or_truncation": 12,
+        "14_canonical_lowering_failure": 19,
+        "8_wrong_entity_identity": 2,
+        "7_invalid_schema_or_arity": 10,
+        "11_wrong_source_quote": 1,
+        "16_kernel_refused_insufficient_data": 1,
+        "9_wrong_reference_or_dependency": 1,
+        "17_wrong_or_mismatched_refusal_code": 6
+      },
+      "layer_counts": {
+        "MODEL": 22,
+        "WIRE_GBNF": 29,
+        "KERNEL": 1
+      }
+    },
+    "v10_exposed_polyhedra_54": {
+      "n": 54,
+      "correct": 0,
+      "category_counts": {
+        "4_omitted_or_wrong_goal": 48,
+        "17_wrong_or_mismatched_refusal_code": 6
+      },
+      "layer_counts": {
+        "WIRE_GBNF": 48,
+        "MODEL": 6
+      }
+    },
+    "r1_exposed_curved_8": {
+      "n": 8,
+      "correct": 0,
+      "category_counts": {
+        "14_canonical_lowering_failure": 5,
+        "7_invalid_schema_or_arity": 1,
+        "6_invalid_json_or_truncation": 2
+      },
+      "layer_counts": {
+        "WIRE_GBNF": 6,
+        "MODEL": 2
+      }
+    },
+    "v10_exposed_curved_8": {
+      "n": 8,
+      "correct": 0,
+      "category_counts": {
+        "14_canonical_lowering_failure": 8
+      },
+      "layer_counts": {
+        "WIRE_GBNF": 8
+      }
+    },
+    "r1_exposed_dev5": {
+      "n": 5,
+      "correct": 0,
+      "category_counts": {
+        "14_canonical_lowering_failure": 4,
+        "6_invalid_json_or_truncation": 1
+      },
+      "layer_counts": {
+        "WIRE_GBNF": 4,
+        "MODEL": 1
+      }
+    },
+    "v10_exposed_dev5": {
+      "n": 5,
+      "correct": 0,
+      "category_counts": {
+        "8_wrong_entity_identity": 4,
+        "4_omitted_or_wrong_goal": 1
+      },
+      "layer_counts": {
+        "MODEL": 4,
+        "WIRE_GBNF": 1
+      }
+    }
+  },
+  "training_diagnosis": {
+    "chat_template_alignment": {
+      "identical_jinja_to_parent": true,
+      "enable_thinking": false,
+      "llama_server_kwargs": "chat_template_kwargs={'enable_thinking': False} sent via supports_thinking=True"
+    },
+    "tokenization": {
+      "vocab_equal": true,
+      "padding_free_batch1": true,
+      "bos_prepend": "None in Qwen3 ChatML"
+    },
+    "special_tokens_and_stop": {
+      "eos_token": "'<|im_end|>'",
+      "eos_token_id": 151645,
+      "control_token_override_warning": "token 128247 '</s>' overridden at load (harmless for Qwen3 <|im_end|>)",
+      "truncation_at_max_tokens_400": 4
+    },
+    "assistant_completion_masking": {
+      "prompt_masked_with_-100": true,
+      "assert_full_starts_with_prompt": true
+    },
+    "label_formatting": {
+      "wire_tokens_per_sample_r1_vs_v10": "250-383 vs 82-122 (3-4x longer due to verbatim quote strings + nested dict objects)"
+    },
+    "context_truncation": {
+      "train_truncated_at_1152": 0,
+      "val_truncated_at_1152": 0,
+      "inference_ctx_size": 1536,
+      "inference_max_tokens": 400
+    },
+    "grammar_and_tokenizer_compat": {
+      "loose_object4_allows_illegal_keys": true,
+      "observed_illegal_tokens": [
+        "surface_area",
+        "base_radius",
+        "goal_type:pyramid",
+        "target_planes tuple of 3"
+      ]
+    },
+    "teacher_forcing_vs_free_running_gap": {
+      "tf_val_loss": 0.01569,
+      "tf_total_val_tokens": 4817,
+      "tf_wrong_tokens_total": 23,
+      "tf_token_accuracy": 0.99523,
+      "fp32_free_running_exact_route": "4/20",
+      "q4_gbnf_free_running_exact_route": "2/20",
+      "diagnosis": "0.46% wrong branching tokens at key structural boundaries (prefix 'l', premise kind, 'd' key, goal kind, quote char) cause 85-90% sequence failure; mean cross-entropy hides structural branching errors behind ~240 copied boilerplate/quote tokens."
+    },
+    "training_distribution_and_diversity": {
+      "total_rows": 83,
+      "r1_rows": 75,
+      "v10_replay_rows": 8,
+      "cone_train_rows": 0,
+      "cylinder_area_train_rows": 0,
+      "axial_section_train_rows": 0,
+      "negative_r1_train_rows": 0,
+      "multi_goal_poly_train_rows": 0,
+      "prompt_style_mismatch": "r1 switched AxoV10-R from Vietnamese /no_think clause-indexed tuple prompt to English zero-shot wire prompt"
+    },
+    "memorization_on_train_sample": {
+      "n_checked": 75,
+      "mean_tf_loss_r1_train": 0.01632
+    },
+    "sequence_and_completion_lengths": {
+      "train_max_seq": 846,
+      "train_max_ctok": 385,
+      "val_max_ctok": 337
+    },
+    "hyperparams_and_checkpoint": {
+      "epochs": 2,
+      "lr": 0.00012,
+      "grad_accum": 4,
+      "optimizer_steps": 42,
+      "best_epoch": 2,
+      "selection_criterion": "diluted_teacher_forced_val_loss"
+    },
+    "fp16_merge_and_gguf_export": {
+      "valid_fp32_to_fp16_merge": true,
+      "val_loss_post_merge": 0.01569
+    },
+    "quantization_effect_q4_k_m": {
+      "fp32_no_gbnf_val": "4/20 (4/20 schema)",
+      "q4_no_gbnf_val": "1/20 (2/20 schema)",
+      "q4_with_gbnf_val": "2/20 (3/20 schema)"
+    },
+    "linux_vs_windows_parity": {
+      "val_correct_win_vs_linux": "2/20 vs 2/20 (exact parity); Linux 4-vCPU decode p95 20.47s & 1,789.5 MiB peak due to verbose 300+ token sequences"
+    }
+  },
+  "validation_20_case_attribution": [
+    {
+      "case_id": "P8L-square_pyramid-intersection_line-1",
+      "group": "square_pyramid/intersection_line",
+      "tf_loss": 0.01421,
+      "tf_wrong_count": 1,
+      "tf_wrong_tokens": [
+        {
+          "pos": 39,
+          "gold": "regular",
+          "pred": "right",
+          "loss": 0.774
+        }
+      ],
+      "fp32_no_gbnf": {
+        "raw_json": true,
+        "schema_valid": false,
+        "source_gate": false,
+        "correct_route": false,
+        "reason": "INVALID_PREMISE_ARGS",
+        "error_detail": "INVALID_PREMISE_ARGS: Premise 'right_angle' needs args [{'vertices': 'refs3=', 'right_at': 'ref'}, {'vertex': 'ref', 'rays': 'refs2='}], got ['base', 'length', 'side']."
+      },
+      "q4_no_gbnf": {
+        "raw_json": true,
+        "schema_valid": true,
+        "source_gate": true,
+        "correct_route": true,
+        "reason": null,
+        "error_detail": "",
+        "completion_tokens": 235
+      },
+      "q4_with_gbnf": {
+        "raw_json": true,
+        "schema_valid": true,
+        "source_gate": true,
+        "correct_route": true,
+        "reason": null,
+        "error_detail": "",
+        "completion_tokens": 235
+      },
+      "matches_p9_sha256": true,
+      "primary_failure_category": "NONE",
+      "cascading_effects": [],
+      "owner_layer": "NONE"
+    },
+    {
+      "case_id": "P8L-square_pyramid-intersection_line-2",
+      "group": "square_pyramid/intersection_line",
+      "tf_loss": 0.01761,
+      "tf_wrong_count": 1,
+      "tf_wrong_tokens": [
+        {
+          "pos": 35,
+          "gold": "regular",
+          "pred": "right",
+          "loss": 1.193
+        }
+      ],
+      "fp32_no_gbnf": {
+        "raw_json": true,
+        "schema_valid": false,
+        "source_gate": false,
+        "correct_route": false,
+        "reason": "WIRE_VALIDATION_REFUSED",
+        "error_detail": "Invalid geometry wire JSON."
+      },
+      "q4_no_gbnf": {
+        "raw_json": true,
+        "schema_valid": true,
+        "source_gate": false,
+        "correct_route": false,
+        "reason": "OBJECT_NOT_IN_QUOTE",
+        "error_detail": "",
+        "completion_tokens": 227
+      },
+      "q4_with_gbnf": {
+        "raw_json": true,
+        "schema_valid": true,
+        "source_gate": false,
+        "correct_route": false,
+        "reason": "OBJECT_NOT_IN_QUOTE",
+        "error_detail": "",
+        "completion_tokens": 227
+      },
+      "matches_p9_sha256": true,
+      "primary_failure_category": "11_wrong_source_quote",
+      "cascading_effects": [
+        "verbose_quote_altered_from_problem_text",
+        "OBJECT_NOT_IN_QUOTE"
+      ],
+      "owner_layer": "MODEL"
+    },
+    {
+      "case_id": "P8L-square_pyramid-intersection_line-3",
+      "group": "square_pyramid/intersection_line",
+      "tf_loss": 0.02331,
+      "tf_wrong_count": 2,
+      "tf_wrong_tokens": [
+        {
+          "pos": 6,
+          "gold": "l",
+          "pred": "s",
+          "loss": 1.725
+        },
+        {
+          "pos": 41,
+          "gold": "regular",
+          "pred": "right",
+          "loss": 0.787
+        }
+      ],
+      "fp32_no_gbnf": {
+        "raw_json": true,
+        "schema_valid": false,
+        "source_gate": false,
+        "correct_route": false,
+        "reason": "INVALID_PREMISE_ARGS",
+        "error_detail": "INVALID_PREMISE_ARGS: Premise 'right_angle' needs args [{'vertices': 'refs3=', 'right_at': 'ref'}, {'vertex': 'ref', 'rays': 'refs2='}], got ['base', 'length', 'side']."
+      },
+      "q4_no_gbnf": {
+        "raw_json": true,
+        "schema_valid": false,
+        "source_gate": false,
+        "correct_route": false,
+        "reason": "WIRE_VALIDATION_REFUSED",
+        "error_detail": "Unknown or out-of-order geometry wire fields.",
+        "completion_tokens": 229
+      },
+      "q4_with_gbnf": {
+        "raw_json": true,
+        "schema_valid": true,
+        "source_gate": true,
+        "correct_route": true,
+        "reason": null,
+        "error_detail": "",
+        "completion_tokens": 239
+      },
+      "matches_p9_sha256": true,
+      "primary_failure_category": "NONE",
+      "cascading_effects": [],
+      "owner_layer": "NONE"
+    },
+    {
+      "case_id": "P8L-square_pyramid-intersection_line-4",
+      "group": "square_pyramid/intersection_line",
+      "tf_loss": 0.01598,
+      "tf_wrong_count": 1,
+      "tf_wrong_tokens": [
+        {
+          "pos": 186,
+          "gold": "],",
+          "pred": "]],",
+          "loss": 0.791
+        }
+      ],
+      "fp32_no_gbnf": {
+        "raw_json": true,
+        "schema_valid": false,
+        "source_gate": false,
+        "correct_route": false,
+        "reason": "INVALID_TYPED_FACT_NEXT",
+        "error_detail": "INVALID_TYPED_FACT_NEXT: 1 validation error for TypedFactNextPayloadV2\nmath_goals.0.goal_type\n  Input should be 'distance', 'angle', 'volume', 'radius', 'area' or 'lateral_area' [type=literal_error, input_value='pyramid'"
+      },
+      "q4_no_gbnf": {
+        "raw_json": true,
+        "schema_valid": false,
+        "source_gate": false,
+        "correct_route": false,
+        "reason": "WIRE_VALIDATION_REFUSED",
+        "error_detail": "Invalid premises row header.",
+        "completion_tokens": 285
+      },
+      "q4_with_gbnf": {
+        "raw_json": true,
+        "schema_valid": false,
+        "source_gate": false,
+        "correct_route": false,
+        "reason": "WIRE_VALIDATION_REFUSED",
+        "error_detail": "Unknown or repeated premises row fields.",
+        "completion_tokens": 287
+      },
+      "matches_p9_sha256": true,
+      "primary_failure_category": "7_invalid_schema_or_arity",
+      "cascading_effects": [
+        "unknown or repeated premises row fields."
+      ],
+      "owner_layer": "WIRE_GBNF"
+    },
+    {
+      "case_id": "P8L-tetrahedron-midpoint_triangle-1",
+      "group": "tetrahedron/midpoint_triangle",
+      "tf_loss": 0.01117,
+      "tf_wrong_count": 1,
+      "tf_wrong_tokens": [
+        {
+          "pos": 209,
+          "gold": "d",
+          "pred": "g",
+          "loss": 1.496
+        }
+      ],
+      "fp32_no_gbnf": {
+        "raw_json": true,
+        "schema_valid": false,
+        "source_gate": false,
+        "correct_route": false,
+        "reason": "INVALID_TYPED_FACT_NEXT",
+        "error_detail": "INVALID_TYPED_FACT_NEXT: 1 validation error for TypedFactNextPayloadV2\nsimulation_goals.1.target_planes\n  Tuple should have at most 2 items after validation, not 3 [type=too_long, input_value=[['S', 'C'], ['C', 'F'], ['F"
+      },
+      "q4_no_gbnf": {
+        "raw_json": true,
+        "schema_valid": false,
+        "source_gate": false,
+        "correct_route": false,
+        "reason": "INVALID_TYPED_FACT_NEXT",
+        "error_detail": "INVALID_TYPED_FACT_NEXT: 2 validation errors for TypedFactNextPayloadV2\nsimulation_goals.1.target_planes.0.2\n  Field required [type=missing, input_value=['S', 'C'], input_type=list]\n    For further information visit http",
+        "completion_tokens": 269
+      },
+      "q4_with_gbnf": {
+        "raw_json": true,
+        "schema_valid": false,
+        "source_gate": false,
+        "correct_route": false,
+        "reason": "INVALID_TYPED_FACT_NEXT",
+        "error_detail": "INVALID_TYPED_FACT_NEXT: 2 validation errors for TypedFactNextPayloadV2\nsimulation_goals.1.target_planes.0.2\n  Field required [type=missing, input_value=['S', 'C'], input_type=list]\n    For further information visit http",
+        "completion_tokens": 269
+      },
+      "matches_p9_sha256": true,
+      "primary_failure_category": "4_omitted_or_wrong_goal",
+      "cascading_effects": [
+        "wrong_goal_type_or_target_planes_shape",
+        "schema_validation_fail"
+      ],
+      "owner_layer": "MODEL"
+    },
+    {
+      "case_id": "P8L-tetrahedron-midpoint_triangle-2",
+      "group": "tetrahedron/midpoint_triangle",
+      "tf_loss": 0.01236,
+      "tf_wrong_count": 1,
+      "tf_wrong_tokens": [
+        {
+          "pos": 207,
+          "gold": "d",
+          "pred": "g",
+          "loss": 1.435
+        }
+      ],
+      "fp32_no_gbnf": {
+        "raw_json": true,
+        "schema_valid": false,
+        "source_gate": false,
+        "correct_route": false,
+        "reason": "WIRE_VALIDATION_REFUSED",
+        "error_detail": "Unknown or repeated simulation_goals row fields."
+      },
+      "q4_no_gbnf": {
+        "raw_json": true,
+        "schema_valid": false,
+        "source_gate": false,
+        "correct_route": false,
+        "reason": "INVALID_TYPED_FACT_NEXT",
+        "error_detail": "INVALID_TYPED_FACT_NEXT: 1 validation error for TypedFactNextPayloadV2\nsimulation_goals.1.target_planes\n  Tuple should have at most 2 items after validation, not 3 [type=too_long, input_value=[['S', 'B'], ['B', 'E'], ['B",
+        "completion_tokens": 269
+      },
+      "q4_with_gbnf": {
+        "raw_json": true,
+        "schema_valid": false,
+        "source_gate": false,
+        "correct_route": false,
+        "reason": "INVALID_TYPED_FACT_NEXT",
+        "error_detail": "INVALID_TYPED_FACT_NEXT: 1 validation error for TypedFactNextPayloadV2\nsimulation_goals.1.target_planes\n  Tuple should have at most 2 items after validation, not 3 [type=too_long, input_value=[['S', 'B'], ['B', 'E'], ['B",
+        "completion_tokens": 269
+      },
+      "matches_p9_sha256": true,
+      "primary_failure_category": "4_omitted_or_wrong_goal",
+      "cascading_effects": [
+        "wrong_goal_type_or_target_planes_shape",
+        "schema_validation_fail"
+      ],
+      "owner_layer": "MODEL"
+    },
+    {
+      "case_id": "P8L-tetrahedron-midpoint_triangle-3",
+      "group": "tetrahedron/midpoint_triangle",
+      "tf_loss": 0.01521,
+      "tf_wrong_count": 2,
+      "tf_wrong_tokens": [
+        {
+          "pos": 6,
+          "gold": "l",
+          "pred": "s",
+          "loss": 2.073
+        },
+        {
+          "pos": 220,
+          "gold": "d",
+          "pred": "g",
+          "loss": 1.157
+        }
+      ],
+      "fp32_no_gbnf": {
+        "raw_json": true,
+        "schema_valid": false,
+        "source_gate": false,
+        "correct_route": false,
+        "reason": "WIRE_VALIDATION_REFUSED",
+        "error_detail": "Unknown or repeated simulation_goals row fields."
+      },
+      "q4_no_gbnf": {
+        "raw_json": true,
+        "schema_valid": false,
+        "source_gate": false,
+        "correct_route": false,
+        "reason": "WIRE_VALIDATION_REFUSED",
+        "error_detail": "Unknown or repeated simulation_goals row fields.",
+        "completion_tokens": 287
+      },
+      "q4_with_gbnf": {
+        "raw_json": true,
+        "schema_valid": false,
+        "source_gate": false,
+        "correct_route": false,
+        "reason": "WIRE_VALIDATION_REFUSED",
+        "error_detail": "Unknown or repeated simulation_goals row fields.",
+        "completion_tokens": 287
+      },
+      "matches_p9_sha256": true,
+      "primary_failure_category": "7_invalid_schema_or_arity",
+      "cascading_effects": [
+        "unknown or repeated simulation_goals row fields."
+      ],
+      "owner_layer": "WIRE_GBNF"
+    },
+    {
+      "case_id": "P8L-tetrahedron-midpoint_triangle-4",
+      "group": "tetrahedron/midpoint_triangle",
+      "tf_loss": 0.0125,
+      "tf_wrong_count": 1,
+      "tf_wrong_tokens": [
+        {
+          "pos": 212,
+          "gold": "d",
+          "pred": "g",
+          "loss": 1.963
+        }
+      ],
+      "fp32_no_gbnf": {
+        "raw_json": true,
+        "schema_valid": false,
+        "source_gate": false,
+        "correct_route": false,
+        "reason": "UNKNOWN_DERIVED_REFERENCE",
+        "error_detail": "UNKNOWN_DERIVED_REFERENCE: described point(s) ['m1', 'm2'] are not declared"
+      },
+      "q4_no_gbnf": {
+        "raw_json": false,
+        "schema_valid": false,
+        "source_gate": false,
+        "correct_route": false,
+        "reason": "LOCAL_SLM_RESPONSE_INVALID",
+        "error_detail": "LOCAL_SLM_RESPONSE_INVALID: Local SLM content is not valid JSON: Unterminated string starting at: line 1 column 1074 (char 1073); content={\"v\":\"r1\",\"s\":[[\"pyramid\",\"s1\",\"Xét tứ diện S.DHV\",{\"base\":[\"D\",\"H\",\"V",
+        "completion_tokens": null
+      },
+      "q4_with_gbnf": {
+        "raw_json": true,
+        "schema_valid": false,
+        "source_gate": false,
+        "correct_route": false,
+        "reason": "WIRE_VALIDATION_REFUSED",
+        "error_detail": "Unknown or repeated solids row fields.",
+        "completion_tokens": 217
+      },
+      "matches_p9_sha256": true,
+      "primary_failure_category": "7_invalid_schema_or_arity",
+      "cascading_effects": [
+        "loose_gbnf_object4_or_premise_schema_error",
+        "WIRE_VALIDATION_REFUSED"
+      ],
+      "owner_layer": "WIRE_GBNF"
+    },
+    {
+      "case_id": "P8L-right_prism-midpoint_construction-1",
+      "group": "right_prism/midpoint_construction",
+      "tf_loss": 0.00962,
+      "tf_wrong_count": 1,
+      "tf_wrong_tokens": [
+        {
+          "pos": 302,
+          "gold": "highlight",
+          "pred": "construct",
+          "loss": 0.858
+        }
+      ],
+      "fp32_no_gbnf": {
+        "raw_json": true,
+        "schema_valid": false,
+        "source_gate": false,
+        "correct_route": false,
+        "reason": "INVALID_TYPED_FACT_NEXT",
+        "error_detail": "INVALID_TYPED_FACT_NEXT: 2 validation errors for TypedFactNextPayloadV2\nsimulation_goals.1.target_planes.0.2\n  Field required [type=missing, input_value=['M', \"C'\"], input_type=list]\n    For further information visit htt"
+      },
+      "q4_no_gbnf": {
+        "raw_json": true,
+        "schema_valid": false,
+        "source_gate": false,
+        "correct_route": false,
+        "reason": "INVALID_TYPED_FACT_NEXT",
+        "error_detail": "INVALID_TYPED_FACT_NEXT: 2 validation errors for TypedFactNextPayloadV2\nsimulation_goals.1.target_planes.0.2\n  Field required [type=missing, input_value=['M', \"C'\"], input_type=list]\n    For further information visit htt",
+        "completion_tokens": 284
+      },
+      "q4_with_gbnf": {
+        "raw_json": true,
+        "schema_valid": false,
+        "source_gate": false,
+        "correct_route": false,
+        "reason": "INVALID_TYPED_FACT_NEXT",
+        "error_detail": "INVALID_TYPED_FACT_NEXT: 2 validation errors for TypedFactNextPayloadV2\nsimulation_goals.1.target_planes.0.2\n  Field required [type=missing, input_value=['M', \"C'\"], input_type=list]\n    For further information visit htt",
+        "completion_tokens": 284
+      },
+      "matches_p9_sha256": true,
+      "primary_failure_category": "4_omitted_or_wrong_goal",
+      "cascading_effects": [
+        "wrong_goal_type_or_target_planes_shape",
+        "schema_validation_fail"
+      ],
+      "owner_layer": "MODEL"
+    },
+    {
+      "case_id": "P8L-right_prism-midpoint_construction-2",
+      "group": "right_prism/midpoint_construction",
+      "tf_loss": 0.00974,
+      "tf_wrong_count": 0,
+      "tf_wrong_tokens": [],
+      "fp32_no_gbnf": {
+        "raw_json": true,
+        "schema_valid": true,
+        "source_gate": true,
+        "correct_route": true,
+        "reason": null,
+        "error_detail": ""
+      },
+      "q4_no_gbnf": {
+        "raw_json": false,
+        "schema_valid": false,
+        "source_gate": false,
+        "correct_route": false,
+        "reason": "LOCAL_SLM_RESPONSE_INVALID",
+        "error_detail": "LOCAL_SLM_RESPONSE_INVALID: Local SLM content is not valid JSON: Unterminated string starting at: line 1 column 1123 (char 1122); content={\"v\":\"r1\",\"s\":[[\"prism\",\"s1\",\"Cho hình lăng trụ đứng BER.B'E'R'\",{\"not",
+        "completion_tokens": null
+      },
+      "q4_with_gbnf": {
+        "raw_json": false,
+        "schema_valid": false,
+        "source_gate": false,
+        "correct_route": false,
+        "reason": "LOCAL_SLM_RESPONSE_INVALID",
+        "error_detail": "LOCAL_SLM_RESPONSE_INVALID: Local SLM content is not valid JSON: Expecting ',' delimiter: line 1 column 797 (char 796); content={\"v\":\"r1\",\"s\":[[\"prism\",\"s1\",\"Cho hình lăng trụ đứng BER.B'E'R'\",{\"notation\":\"BE",
+        "completion_tokens": null
+      },
+      "matches_p9_sha256": true,
+      "primary_failure_category": "6_invalid_json_or_truncation",
+      "cascading_effects": [
+        "invalid_or_truncated_json_at_runtime"
+      ],
+      "owner_layer": "MODEL"
+    },
+    {
+      "case_id": "P8L-right_prism-midpoint_construction-3",
+      "group": "right_prism/midpoint_construction",
+      "tf_loss": 0.01898,
+      "tf_wrong_count": 2,
+      "tf_wrong_tokens": [
+        {
+          "pos": 6,
+          "gold": "l",
+          "pred": "s",
+          "loss": 1.699
+        },
+        {
+          "pos": 62,
+          "gold": ".K",
+          "pred": " là",
+          "loss": 0.949
+        }
+      ],
+      "fp32_no_gbnf": {
+        "raw_json": true,
+        "schema_valid": true,
+        "source_gate": true,
+        "correct_route": true,
+        "reason": null,
+        "error_detail": ""
+      },
+      "q4_no_gbnf": {
+        "raw_json": true,
+        "schema_valid": false,
+        "source_gate": false,
+        "correct_route": false,
+        "reason": "WIRE_VALIDATION_REFUSED",
+        "error_detail": "Invalid operand count for orthogonal_projection.",
+        "completion_tokens": 256
+      },
+      "q4_with_gbnf": {
+        "raw_json": false,
+        "schema_valid": false,
+        "source_gate": false,
+        "correct_route": false,
+        "reason": "LOCAL_SLM_RESPONSE_INVALID",
+        "error_detail": "LOCAL_SLM_RESPONSE_INVALID: Local SLM content is not valid JSON: Unterminated string starting at: line 1 column 647 (char 646); content={\"v\":\"r1\",\"s\":[[\"prism\",\"s1\",\"Cho hình lăng trụ đứng KPX.K'P'X'\",{\"notat",
+        "completion_tokens": null
+      },
+      "matches_p9_sha256": true,
+      "primary_failure_category": "6_invalid_json_or_truncation",
+      "cascading_effects": [
+        "invalid_or_truncated_json_at_runtime"
+      ],
+      "owner_layer": "MODEL"
+    },
+    {
+      "case_id": "P8L-right_prism-midpoint_construction-4",
+      "group": "right_prism/midpoint_construction",
+      "tf_loss": 0.00822,
+      "tf_wrong_count": 0,
+      "tf_wrong_tokens": [],
+      "fp32_no_gbnf": {
+        "raw_json": true,
+        "schema_valid": true,
+        "source_gate": true,
+        "correct_route": true,
+        "reason": null,
+        "error_detail": ""
+      },
+      "q4_no_gbnf": {
+        "raw_json": true,
+        "schema_valid": false,
+        "source_gate": false,
+        "correct_route": false,
+        "reason": "INVALID_DESCRIBED_POINT",
+        "error_detail": "INVALID_DESCRIBED_POINT: a described point (@id) stands where only a label may (premise, plane, relation)",
+        "completion_tokens": 278
+      },
+      "q4_with_gbnf": {
+        "raw_json": true,
+        "schema_valid": false,
+        "source_gate": false,
+        "correct_route": false,
+        "reason": "INVALID_DESCRIBED_POINT",
+        "error_detail": "INVALID_DESCRIBED_POINT: a described point (@id) stands where only a label may (premise, plane, relation)",
+        "completion_tokens": 278
+      },
+      "matches_p9_sha256": true,
+      "primary_failure_category": "9_wrong_reference_or_dependency",
+      "cascading_effects": [
+        "malformed_described_point_ref_or_chain",
+        "INVALID_DESCRIBED_POINT"
+      ],
+      "owner_layer": "MODEL"
+    },
+    {
+      "case_id": "P8L-cylinder-volume+area-1",
+      "group": "cylinder/volume+area",
+      "tf_loss": 0.01945,
+      "tf_wrong_count": 1,
+      "tf_wrong_tokens": [
+        {
+          "pos": 160,
+          "gold": "area",
+          "pred": "surface",
+          "loss": 0.885
+        }
+      ],
+      "fp32_no_gbnf": {
+        "raw_json": true,
+        "schema_valid": false,
+        "source_gate": false,
+        "correct_route": false,
+        "reason": "INVALID_TYPED_FACT_NEXT",
+        "error_detail": "INVALID_TYPED_FACT_NEXT: 1 validation error for TypedFactNextPayloadV2\nmath_goals.1.goal_type\n  Input should be 'distance', 'angle', 'volume', 'radius', 'area' or 'lateral_area' [type=literal_error, input_value='surface_"
+      },
+      "q4_no_gbnf": {
+        "raw_json": true,
+        "schema_valid": false,
+        "source_gate": false,
+        "correct_route": false,
+        "reason": "INVALID_PREMISE_ARGS",
+        "error_detail": "INVALID_PREMISE_ARGS: Premise 'right_prism' needs args [{'base': 'refs3', 'top': 'refs3'}], got ['base', 'height'].",
+        "completion_tokens": 383
+      },
+      "q4_with_gbnf": {
+        "raw_json": true,
+        "schema_valid": false,
+        "source_gate": false,
+        "correct_route": false,
+        "reason": "INVALID_PREMISE_ARGS",
+        "error_detail": "INVALID_PREMISE_ARGS: Premise 'right_prism' needs args [{'base': 'refs3', 'top': 'refs3'}], got ['base', 'height'].",
+        "completion_tokens": 383
+      },
+      "matches_p9_sha256": true,
+      "primary_failure_category": "7_invalid_schema_or_arity",
+      "cascading_effects": [
+        "loose_gbnf_object4_or_premise_schema_error",
+        "INVALID_PREMISE_ARGS"
+      ],
+      "owner_layer": "WIRE_GBNF"
+    },
+    {
+      "case_id": "P8L-cylinder-volume+area-2",
+      "group": "cylinder/volume+area",
+      "tf_loss": 0.01914,
+      "tf_wrong_count": 0,
+      "tf_wrong_tokens": [],
+      "fp32_no_gbnf": {
+        "raw_json": true,
+        "schema_valid": true,
+        "source_gate": true,
+        "correct_route": true,
+        "reason": null,
+        "error_detail": ""
+      },
+      "q4_no_gbnf": {
+        "raw_json": true,
+        "schema_valid": false,
+        "source_gate": false,
+        "correct_route": false,
+        "reason": "INVALID_PREMISE_ARGS",
+        "error_detail": "INVALID_PREMISE_ARGS: Premise 'right_prism' needs args [{'base': 'refs3', 'top': 'refs3'}], got ['base', 'height'].",
+        "completion_tokens": 336
+      },
+      "q4_with_gbnf": {
+        "raw_json": true,
+        "schema_valid": false,
+        "source_gate": false,
+        "correct_route": false,
+        "reason": "INVALID_PREMISE_ARGS",
+        "error_detail": "INVALID_PREMISE_ARGS: Premise 'right_prism' needs args [{'base': 'refs3', 'top': 'refs3'}], got ['base', 'height'].",
+        "completion_tokens": 336
+      },
+      "matches_p9_sha256": true,
+      "primary_failure_category": "7_invalid_schema_or_arity",
+      "cascading_effects": [
+        "loose_gbnf_object4_or_premise_schema_error",
+        "INVALID_PREMISE_ARGS"
+      ],
+      "owner_layer": "WIRE_GBNF"
+    },
+    {
+      "case_id": "P8L-cylinder-volume+area-3",
+      "group": "cylinder/volume+area",
+      "tf_loss": 0.02408,
+      "tf_wrong_count": 3,
+      "tf_wrong_tokens": [
+        {
+          "pos": 6,
+          "gold": "l",
+          "pred": "s",
+          "loss": 1.385
+        },
+        {
+          "pos": 64,
+          "gold": "g",
+          "pred": "p",
+          "loss": 0.852
+        },
+        {
+          "pos": 170,
+          "gold": "area",
+          "pred": "surface",
+          "loss": 0.89
+        }
+      ],
+      "fp32_no_gbnf": {
+        "raw_json": true,
+        "schema_valid": false,
+        "source_gate": false,
+        "correct_route": false,
+        "reason": "INVALID_TYPED_FACT_NEXT",
+        "error_detail": "INVALID_TYPED_FACT_NEXT: 1 validation error for TypedFactNextPayloadV2\nmath_goals.1.goal_type\n  Input should be 'distance', 'angle', 'volume', 'radius', 'area' or 'lateral_area' [type=literal_error, input_value='surface_"
+      },
+      "q4_no_gbnf": {
+        "raw_json": true,
+        "schema_valid": false,
+        "source_gate": false,
+        "correct_route": false,
+        "reason": "WIRE_VALIDATION_REFUSED",
+        "error_detail": "Unknown or out-of-order geometry wire fields.",
+        "completion_tokens": 220
+      },
+      "q4_with_gbnf": {
+        "raw_json": true,
+        "schema_valid": false,
+        "source_gate": false,
+        "correct_route": false,
+        "reason": "WIRE_VALIDATION_REFUSED",
+        "error_detail": "Unknown or repeated solids row fields.",
+        "completion_tokens": 207
+      },
+      "matches_p9_sha256": true,
+      "primary_failure_category": "7_invalid_schema_or_arity",
+      "cascading_effects": [
+        "loose_gbnf_object4_or_premise_schema_error",
+        "WIRE_VALIDATION_REFUSED"
+      ],
+      "owner_layer": "WIRE_GBNF"
+    },
+    {
+      "case_id": "P8L-cylinder-volume+area-4",
+      "group": "cylinder/volume+area",
+      "tf_loss": 0.02121,
+      "tf_wrong_count": 1,
+      "tf_wrong_tokens": [
+        {
+          "pos": 162,
+          "gold": "area",
+          "pred": "surface",
+          "loss": 0.954
+        }
+      ],
+      "fp32_no_gbnf": {
+        "raw_json": true,
+        "schema_valid": false,
+        "source_gate": false,
+        "correct_route": false,
+        "reason": "INVALID_TYPED_FACT_NEXT",
+        "error_detail": "INVALID_TYPED_FACT_NEXT: 1 validation error for TypedFactNextPayloadV2\nmath_goals.1.goal_type\n  Input should be 'distance', 'angle', 'volume', 'radius', 'area' or 'lateral_area' [type=literal_error, input_value='surface_"
+      },
+      "q4_no_gbnf": {
+        "raw_json": true,
+        "schema_valid": false,
+        "source_gate": false,
+        "correct_route": false,
+        "reason": "WIRE_VALIDATION_REFUSED",
+        "error_detail": "Unknown or repeated solids row fields.",
+        "completion_tokens": 199
+      },
+      "q4_with_gbnf": {
+        "raw_json": true,
+        "schema_valid": false,
+        "source_gate": false,
+        "correct_route": false,
+        "reason": "WIRE_VALIDATION_REFUSED",
+        "error_detail": "Unknown or repeated solids row fields.",
+        "completion_tokens": 199
+      },
+      "matches_p9_sha256": true,
+      "primary_failure_category": "7_invalid_schema_or_arity",
+      "cascading_effects": [
+        "loose_gbnf_object4_or_premise_schema_error",
+        "WIRE_VALIDATION_REFUSED"
+      ],
+      "owner_layer": "WIRE_GBNF"
+    },
+    {
+      "case_id": "P8L-cone-volume-1",
+      "group": "cone/volume",
+      "tf_loss": 0.01971,
+      "tf_wrong_count": 1,
+      "tf_wrong_tokens": [
+        {
+          "pos": 43,
+          "gold": "height",
+          "pred": "base",
+          "loss": 0.847
+        }
+      ],
+      "fp32_no_gbnf": {
+        "raw_json": true,
+        "schema_valid": false,
+        "source_gate": false,
+        "correct_route": false,
+        "reason": "WIRE_VALIDATION_REFUSED",
+        "error_detail": "Unknown or repeated solids row fields."
+      },
+      "q4_no_gbnf": {
+        "raw_json": true,
+        "schema_valid": false,
+        "source_gate": false,
+        "correct_route": false,
+        "reason": "WIRE_VALIDATION_REFUSED",
+        "error_detail": "Invalid premises row header.",
+        "completion_tokens": 278
+      },
+      "q4_with_gbnf": {
+        "raw_json": true,
+        "schema_valid": false,
+        "source_gate": false,
+        "correct_route": false,
+        "reason": "INVALID_PREMISE_ARGS",
+        "error_detail": "INVALID_PREMISE_ARGS: Premise 'right_angle' needs args [{'vertices': 'refs3=', 'right_at': 'ref'}, {'vertex': 'ref', 'rays': 'refs2='}], got ['base', 'vertex'].",
+        "completion_tokens": 249
+      },
+      "matches_p9_sha256": true,
+      "primary_failure_category": "7_invalid_schema_or_arity",
+      "cascading_effects": [
+        "loose_gbnf_object4_or_premise_schema_error",
+        "INVALID_PREMISE_ARGS"
+      ],
+      "owner_layer": "WIRE_GBNF"
+    },
+    {
+      "case_id": "P8L-cone-volume-2",
+      "group": "cone/volume",
+      "tf_loss": 0.01869,
+      "tf_wrong_count": 1,
+      "tf_wrong_tokens": [
+        {
+          "pos": 47,
+          "gold": "\",\"",
+          "pred": "\"}",
+          "loss": 0.878
+        }
+      ],
+      "fp32_no_gbnf": {
+        "raw_json": true,
+        "schema_valid": false,
+        "source_gate": false,
+        "correct_route": false,
+        "reason": "INVALID_TYPED_FACT_NEXT",
+        "error_detail": "INVALID_TYPED_FACT_NEXT: 1 validation error for TypedFactNextPayloadV2\nsolids.0.notation\n  Field required [type=missing, input_value={'solid_type': 'cone', 'q...s': '6', 'height': '14'}, input_type=dict]\n    For further "
+      },
+      "q4_no_gbnf": {
+        "raw_json": true,
+        "schema_valid": false,
+        "source_gate": false,
+        "correct_route": false,
+        "reason": "WIRE_VALIDATION_REFUSED",
+        "error_detail": "Invalid premises row header.",
+        "completion_tokens": 103
+      },
+      "q4_with_gbnf": {
+        "raw_json": true,
+        "schema_valid": false,
+        "source_gate": false,
+        "correct_route": false,
+        "reason": "INVALID_PREMISE_ARGS",
+        "error_detail": "INVALID_PREMISE_ARGS: Premise 'right_angle' needs args [{'vertices': 'refs3=', 'right_at': 'ref'}, {'vertex': 'ref', 'rays': 'refs2='}], got ['base', 'height'].",
+        "completion_tokens": 166
+      },
+      "matches_p9_sha256": true,
+      "primary_failure_category": "7_invalid_schema_or_arity",
+      "cascading_effects": [
+        "loose_gbnf_object4_or_premise_schema_error",
+        "INVALID_PREMISE_ARGS"
+      ],
+      "owner_layer": "WIRE_GBNF"
+    },
+    {
+      "case_id": "P8L-cone-volume-3",
+      "group": "cone/volume",
+      "tf_loss": 0.0238,
+      "tf_wrong_count": 2,
+      "tf_wrong_tokens": [
+        {
+          "pos": 6,
+          "gold": "l",
+          "pred": "s",
+          "loss": 1.325
+        },
+        {
+          "pos": 64,
+          "gold": "g",
+          "pred": "p",
+          "loss": 1.042
+        }
+      ],
+      "fp32_no_gbnf": {
+        "raw_json": true,
+        "schema_valid": false,
+        "source_gate": false,
+        "correct_route": false,
+        "reason": "WIRE_VALIDATION_REFUSED",
+        "error_detail": "Unknown or repeated solids row fields."
+      },
+      "q4_no_gbnf": {
+        "raw_json": false,
+        "schema_valid": false,
+        "source_gate": false,
+        "correct_route": false,
+        "reason": "LOCAL_SLM_RESPONSE_INVALID",
+        "error_detail": "LOCAL_SLM_RESPONSE_INVALID: Local SLM content is not valid JSON: Unterminated string starting at: line 1 column 140 (char 139); content={\"v\":\"r1\",\"s\":[[\"cone\",\"s1\", \"Cho hình nón (Z) có bán kính đáy bằng 7a v",
+        "completion_tokens": null
+      },
+      "q4_with_gbnf": {
+        "raw_json": false,
+        "schema_valid": false,
+        "source_gate": false,
+        "correct_route": false,
+        "reason": "LOCAL_SLM_RESPONSE_INVALID",
+        "error_detail": "LOCAL_SLM_RESPONSE_INVALID: Local SLM content is not valid JSON: Unterminated string starting at: line 1 column 140 (char 139); content={\"v\":\"r1\",\"s\":[[\"cone\",\"s1\", \"Cho hình nón (Z) có bán kính đáy bằng 7a v",
+        "completion_tokens": null
+      },
+      "matches_p9_sha256": true,
+      "primary_failure_category": "6_invalid_json_or_truncation",
+      "cascading_effects": [
+        "invalid_or_truncated_json_at_runtime"
+      ],
+      "owner_layer": "MODEL"
+    },
+    {
+      "case_id": "P8L-cone-volume-4",
+      "group": "cone/volume",
+      "tf_loss": 0.02031,
+      "tf_wrong_count": 1,
+      "tf_wrong_tokens": [
+        {
+          "pos": 44,
+          "gold": "height",
+          "pred": "base",
+          "loss": 0.976
+        }
+      ],
+      "fp32_no_gbnf": {
+        "raw_json": true,
+        "schema_valid": false,
+        "source_gate": false,
+        "correct_route": false,
+        "reason": "WIRE_VALIDATION_REFUSED",
+        "error_detail": "Unknown or repeated solids row fields."
+      },
+      "q4_no_gbnf": {
+        "raw_json": true,
+        "schema_valid": false,
+        "source_gate": false,
+        "correct_route": false,
+        "reason": "WIRE_VALIDATION_REFUSED",
+        "error_detail": "Unknown or repeated solids row fields.",
+        "completion_tokens": 79
+      },
+      "q4_with_gbnf": {
+        "raw_json": false,
+        "schema_valid": false,
+        "source_gate": false,
+        "correct_route": false,
+        "reason": "LOCAL_SLM_RESPONSE_INVALID",
+        "error_detail": "LOCAL_SLM_RESPONSE_INVALID: Local SLM content is not valid JSON: Unterminated string starting at: line 1 column 1043 (char 1042); content={\"v\":\"r1\",\"s\":[[\"cone\",\"s1\", \"Xét hình nón (W) có bán kính đáy bằng 8 ",
+        "completion_tokens": null
+      },
+      "matches_p9_sha256": true,
+      "primary_failure_category": "6_invalid_json_or_truncation",
+      "cascading_effects": [
+        "invalid_or_truncated_json_at_runtime"
+      ],
+      "owner_layer": "MODEL"
+    }
+  ]
+}

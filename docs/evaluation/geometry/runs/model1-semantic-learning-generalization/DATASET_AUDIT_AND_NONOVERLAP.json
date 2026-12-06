@@ -1,0 +1,70 @@
+{
+  "schema": "p10-dataset-audit/1",
+  "counts": {
+    "train_r2_verified": 227,
+    "v10_replay": 32,
+    "train_total": 259,
+    "train_half_total": 130,
+    "val_r2": 40,
+    "holdout_total": 69,
+    "holdout_by_stratum": {
+      "S1_language": 18,
+      "S2_compositional": 18,
+      "S3_unseen_host_goal": 16,
+      "S4_hard_negative": 17
+    },
+    "train_by_stage": {
+      "1": 18,
+      "2": 105,
+      "4": 13,
+      "3": 22,
+      "5": 51,
+      "7": 18
+    },
+    "train_by_host": {
+      "tetrahedron": 32,
+      "square_pyramid": 32,
+      "right_prism": 35,
+      "oblique_prism": 30,
+      "cube": 26,
+      "cuboid": 32,
+      "cone": 6,
+      "cylinder": 10,
+      "sphere": 6,
+      "undefined_plane": 6,
+      "ambiguous_midpoint": 6,
+      "unsupported_surface": 6
+    }
+  },
+  "drops": {
+    "train": {
+      "verify_failed": 48,
+      "split_skeleton_overlap": 13
+    },
+    "val": {},
+    "holdout": {
+      "verify_failed": 3
+    }
+  },
+  "dedup_and_nonoverlap": {
+    "exact_overlap_train_val": 0,
+    "exact_overlap_train_holdout": 0,
+    "exact_overlap_val_holdout": 0,
+    "skeleton_overlap_train_val": 0,
+    "skeleton_overlap_train_holdout": 0,
+    "skeleton_overlap_val_holdout": 0,
+    "historical_exact_overlap_train": 0,
+    "historical_exact_overlap_val": 0,
+    "historical_exact_overlap_holdout": 0,
+    "protected_overlap": "NOT_MEASURED"
+  },
+  "artifacts_sha256": {
+    "train_labels.jsonl": "4167fdffe73c8981c51b2413bcad6676db936225e540887a6c9690d96aa320bf",
+    "val_labels.jsonl": "81008f01827a7ae29289af8a58d90db337ddee73c2b80988fa6babb58a47132e",
+    "holdout.jsonl": "f49b85e5d8721e56be1827c42c02fdc47b1b4c26942702c603dd4eab7d59e87b",
+    "train_r2.jsonl": "3cc3c7dba035921405218723eba60dd354de806c5ec48e8ad0efe5a115ebd63e",
+    "train_r2_half.jsonl": "cfe0d690fb7326cd1ed48f3d9d54980895b42230aebd53c152e2dbbfc2e6accd",
+    "val_r2.jsonl": "47dca3428352508628eb9cd36b65ea7ea2ee88c8cfdcea547d4ab3a93a9be6aa",
+    "holdout_r2.jsonl": "0b295f811c4a3625ed5df659aaadc653d879a4ddb2bbfe0aab895ce69081b7c4"
+  }
+}

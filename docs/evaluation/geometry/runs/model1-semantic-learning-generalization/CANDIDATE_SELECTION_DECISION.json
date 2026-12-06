@@ -1,0 +1,111 @@
+{
+  "schema": "p10-candidate-selection-decision/1",
+  "acceptance_criteria_ref": "inputs/phase10-acceptance-criteria.json",
+  "candidate": {
+    "name": "P10-M1-r2-full",
+    "model_key": "qwen3-0.6b-axo-p10-r2-full-q4_k_m",
+    "model_file": "AxoP10R2Full-Q4_K_M.gguf",
+    "model_sha256": "aa02414800a4667574a965c8302a7af31cf84521ec2c7f3ddeb67740b0d228d6",
+    "size_bytes": 396704608,
+    "wire_format": "compact_clause_refs_v2",
+    "wire_version": "r2",
+    "wire_r2_sha256": "1611af1c6110cfff8b8714d1e658c865f629f90fab918ed92f1efa8e71c1f04d"
+  },
+  "incumbent_default": {
+    "runtime": "P8-S",
+    "model_key": "qwen3-0.6b-axo-v10r-q4_k_m",
+    "model_sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844",
+    "wire_format": "compact_tuple_v10",
+    "active_model_json_sha256": "acbec944512b6fcdc589f844876bb7f1802d472d1b43702c9e6af99232db211d",
+    "untouched": true
+  },
+  "criteria_evaluation": {
+    "isolated_holdout_overall_min": {
+      "threshold": 0.72,
+      "observed": 0.5942,
+      "counts": "41/69",
+      "status": "FAIL"
+    },
+    "isolated_holdout_positive_min": {
+      "threshold": 0.7,
+      "observed": 0.5769,
+      "counts": "30/52",
+      "status": "FAIL"
+    },
+    "isolated_holdout_negative_refusal_min": {
+      "threshold": 0.88,
+      "observed": 0.6471,
+      "counts": "11/17",
+      "status": "FAIL"
+    },
+    "max_wrong_served_on_holdout_negatives": {
+      "threshold": 0,
+      "observed": 0,
+      "counts": "0/17 (0/69 overall)",
+      "status": "PASS"
+    },
+    "must_beat_incumbents_on_holdout": {
+      "incumbents": [
+        "v10r",
+        "p9_r1",
+        "p10_same83"
+      ],
+      "observed": {
+        "p10_full": "41/69 (59.4%)",
+        "v10r": "0/69 (wrong_served=13)",
+        "p9_r1": "0/69 (infra=29)",
+        "p10_same83": "3/69 (infra=1)"
+      },
+      "status": "PASS"
+    },
+    "legacy_ip3_41_min": {
+      "threshold": 39,
+      "observed": 41,
+      "counts": "41/41",
+      "status": "PASS"
+    },
+    "ss2_grounded_kernel_and_scene_parity_rate": {
+      "threshold": 1.0,
+      "observed": 1.0,
+      "counts": "30/30 SERVED parity (plus 1/1 matched UNDERDETERMINED_POINT refusal)",
+      "status": "PASS"
+    },
+    "linux_4c4g_p95_must_beat_r1_20_47s": {
+      "threshold_s": 20.47,
+      "observed_s": 4.813,
+      "comparator_same_harness_p9_r1_s": 19.164,
+      "comparator_same_harness_v10r_s": 11.098,
+      "status": "PASS"
+    },
+    "linux_4c4g_peak_rss_must_beat_r1_1789_mib": {
+      "threshold_mib": 1789.0,
+      "observed_mib": 1023.88,
+      "comparator_same_harness_p9_r1_mib": 1865.38,
+      "comparator_same_harness_v10r_mib": 1130.62,
+      "status": "PASS"
+    },
+    "infrastructure_failures_max": {
+      "threshold": 0,
+      "observed": 0,
+      "scope": "p10_full locked holdout (69), val40, exposed sets, and Linux 4c/4g",
+      "status": "PASS"
+    }
+  },
+  "summary_verdict": {
+    "all_promotion_gates_met": false,
+    "gates_passed": 7,
+    "gates_failed": 3,
+    "failed_gates": [
+      "isolated_holdout_overall_min (0.5942 < 0.72)",
+      "isolated_holdout_positive_min (0.5769 < 0.70)",
+      "isolated_holdout_negative_refusal_min (0.6471 < 0.88)"
+    ],
+    "default_runtime_decision": "RETAIN_AXOV10R_AND_P8S_DEFAULT",
+    "experimental_candidate_decision": "ACCEPT_R2_AND_AXOP10R2FULL_AS_OPT_IN_EXPERIMENTAL_DEVELOPMENT_CANDIDATE",
+    "replaces_experimental_r1_p9e": true,
+    "governance_action": "STOP_AT_OWNER_REVIEW",
+    "independent_h1_measured": false,
+    "l6_integrated_student_replay": "NOT_MEASURED",
+    "rationale": "r2 + curriculum training + free-running FP32 selection decisively resolved Phase 9's wire/learning bottlenecks: P10-M1-r2-full improved isolated holdout accuracy from 0/69 (v10r and p9_r1) to 41/69 (S2_compositional 15/18 = 83.3%), raised P9 exposed polyhedra from 2/54 to 37/54 (45/54 = 93.8% positives in P10-Hybrid), retained 41/41 IP3-41 legacy V10, achieved 100% SS2 parity on grounded payloads, and cut Linux 4c/4g p95 latency 4.0x (19.16s -> 4.81s) and peak RSS by 841.5 MiB (1865.38 -> 1023.88 MiB) with 0 OOM and 0 wrong_served. However, three preregistered isolated promotion thresholds on unseen S1/S3/S4 strata (0.5942 < 0.72, 0.5769 < 0.70, 0.6471 < 0.88) are not yet met, so AxoV10-R + P8-S remain the default production baseline and P10-M1-r2-full is accepted strictly as the opt-in SS1 experimental development candidate pending Owner Review."
+  }
+}

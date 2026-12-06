@@ -1,0 +1,381 @@
+{
+  "schema": "p10-representation-ablation/1",
+  "stage": "stage1_and_stage2_causal_ablation_complete",
+  "wire_format": "compact_clause_refs_v2",
+  "wire_version": "r2",
+  "grammar_sha256": "e9dbac21e0ab95c1bc7fbd7a86536c6daa85d5a4582f045323c9371c1dfe67cc",
+  "grammar_bytes": 5670,
+  "splits": {
+    "train": {
+      "n": 75,
+      "r1": {
+        "prompt_tok": {
+          "min": 396,
+          "mean": 431.08,
+          "max": 464
+        },
+        "comp_tok": {
+          "min": 113,
+          "mean": 285.93,
+          "max": 383
+        },
+        "total_tok": {
+          "min": 509,
+          "mean": 717.01,
+          "max": 844
+        },
+        "lower_ms": {
+          "min": 0.18280000040249433,
+          "mean": 0.49,
+          "max": 1.0449000001244713
+        }
+      },
+      "r2": {
+        "prompt_tok": {
+          "min": 395,
+          "mean": 439.76,
+          "max": 478
+        },
+        "comp_tok": {
+          "min": 40,
+          "mean": 114.21,
+          "max": 162
+        },
+        "total_tok": {
+          "min": 435,
+          "mean": 553.97,
+          "max": 639
+        },
+        "lower_ms": {
+          "min": 0.18319999981031287,
+          "mean": 0.43,
+          "max": 0.9577000000717817
+        }
+      },
+      "comp_token_reduction_ratio": 2.504
+    },
+    "val": {
+      "n": 20,
+      "r1": {
+        "prompt_tok": {
+          "min": 408,
+          "mean": 429.0,
+          "max": 447
+        },
+        "comp_tok": {
+          "min": 141,
+          "mean": 238.85,
+          "max": 335
+        },
+        "total_tok": {
+          "min": 549,
+          "mean": 667.85,
+          "max": 780
+        },
+        "lower_ms": {
+          "min": 0.2620999994178419,
+          "mean": 0.61,
+          "max": 2.2983999997450155
+        }
+      },
+      "r2": {
+        "prompt_tok": {
+          "min": 407,
+          "mean": 436.4,
+          "max": 461
+        },
+        "comp_tok": {
+          "min": 42,
+          "mean": 91.4,
+          "max": 138
+        },
+        "total_tok": {
+          "min": 449,
+          "mean": 527.8,
+          "max": 597
+        },
+        "lower_ms": {
+          "min": 0.19410000004427275,
+          "mean": 0.55,
+          "max": 1.670900000135589
+        }
+      },
+      "comp_token_reduction_ratio": 2.613
+    },
+    "holdout_poly": {
+      "n": 54,
+      "r1": {
+        "prompt_tok": {
+          "min": 404,
+          "mean": 449.52,
+          "max": 478
+        },
+        "comp_tok": {
+          "min": 45,
+          "mean": 324.28,
+          "max": 419
+        },
+        "total_tok": {
+          "min": 449,
+          "mean": 773.8,
+          "max": 875
+        },
+        "lower_ms": {
+          "min": 0.10550000024522888,
+          "mean": 0.65,
+          "max": 1.1447999995652935
+        }
+      },
+      "r2": {
+        "prompt_tok": {
+          "min": 406,
+          "mean": 463.02,
+          "max": 498
+        },
+        "comp_tok": {
+          "min": 27,
+          "mean": 130.81,
+          "max": 166
+        },
+        "total_tok": {
+          "min": 433,
+          "mean": 593.83,
+          "max": 654
+        },
+        "lower_ms": {
+          "min": 0.10750000001280569,
+          "mean": 0.59,
+          "max": 1.3500000004569301
+        }
+      },
+      "comp_token_reduction_ratio": 2.479
+    },
+    "holdout_curved": {
+      "n": 8,
+      "r1": {
+        "prompt_tok": {
+          "min": 429,
+          "mean": 431.25,
+          "max": 434
+        },
+        "comp_tok": {
+          "min": 228,
+          "mean": 233.0,
+          "max": 242
+        },
+        "total_tok": {
+          "min": 657,
+          "mean": 664.25,
+          "max": 676
+        },
+        "lower_ms": {
+          "min": 0.2511000002414221,
+          "mean": 0.34,
+          "max": 0.6759999996575061
+        }
+      },
+      "r2": {
+        "prompt_tok": {
+          "min": 431,
+          "mean": 433.25,
+          "max": 436
+        },
+        "comp_tok": {
+          "min": 74,
+          "mean": 75.0,
+          "max": 77
+        },
+        "total_tok": {
+          "min": 506,
+          "mean": 508.25,
+          "max": 512
+        },
+        "lower_ms": {
+          "min": 0.22770000032323878,
+          "mean": 0.29,
+          "max": 0.3932999998141895
+        }
+      },
+      "comp_token_reduction_ratio": 3.107
+    }
+  },
+  "causal_same83_ablation": {
+    "training_examples": {
+      "n_train": 83,
+      "p9_train_examples": 75,
+      "v10_replay": 8,
+      "n_val": 20,
+      "epochs": 4,
+      "best_epoch": 3
+    },
+    "r1_phase9_baseline": {
+      "fp32_no_gbnf_val": 4,
+      "fp32_schema_val": 4,
+      "q4_no_gbnf_val": 1,
+      "q4_gbnf_val": 2,
+      "q4_gbnf_schema_val": 3,
+      "exposed_polyhedra_54": 2,
+      "exposed_curved_8": 0
+    },
+    "r2_same83_epoch_progression": [
+      {
+        "epoch": 1,
+        "train_loss": 0.237479,
+        "val_loss": 0.026348,
+        "tf_wrong_tokens": 20,
+        "tf_total_tokens": 1868,
+        "fp32_schema": 11,
+        "fp32_source_gate": 7,
+        "fp32_correct_route": 5,
+        "fp32_wrong_served": 0
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.009949,
+        "val_loss": 0.014006,
+        "tf_wrong_tokens": 5,
+        "tf_total_tokens": 1868,
+        "fp32_schema": 20,
+        "fp32_source_gate": 16,
+        "fp32_correct_route": 15,
+        "fp32_wrong_served": 0
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.001512,
+        "val_loss": 0.012595,
+        "tf_wrong_tokens": 4,
+        "tf_total_tokens": 1868,
+        "fp32_schema": 20,
+        "fp32_source_gate": 16,
+        "fp32_correct_route": 16,
+        "fp32_wrong_served": 0
+      },
+      {
+        "epoch": 4,
+        "train_loss": 0.000557,
+        "val_loss": 0.012634,
+        "tf_wrong_tokens": 4,
+        "tf_total_tokens": 1868,
+        "fp32_schema": 20,
+        "fp32_source_gate": 16,
+        "fp32_correct_route": 16,
+        "fp32_wrong_served": 0
+      }
+    ],
+    "r2_same83_final": {
+      "model_sha256": "1dc58f46ffea9975f9fa4ea9b81046f8e8c2cffdf786d095233f1d33cfe606ec",
+      "post_merge_fp32_val": {
+        "n": 20,
+        "n_positive": 20,
+        "n_negative": 0,
+        "raw_json": 20,
+        "schema_valid": 20,
+        "source_gate": 16,
+        "equivalent_semantics": 16,
+        "correct_route": 16,
+        "positive_correct": 16,
+        "negative_correct": 0,
+        "wrong_served": 0,
+        "neg_wrong_served": 0,
+        "category_counts": {
+          "11_wrong_source_quote": 4
+        },
+        "layer_counts": {
+          "MODEL": 4
+        }
+      },
+      "q4_no_gbnf_val": {
+        "n": 20,
+        "n_positive": 20,
+        "n_negative": 0,
+        "raw_json": 20,
+        "schema_valid": 17,
+        "source_gate": 13,
+        "equivalent_semantics": 13,
+        "correct_route": 13,
+        "positive_correct": 13,
+        "negative_correct": 0,
+        "wrong_served": 0,
+        "neg_wrong_served": 0,
+        "category_counts": {
+          "7_invalid_schema_or_arity": 3,
+          "11_wrong_source_quote": 4
+        },
+        "layer_counts": {
+          "WIRE_GBNF": 3,
+          "MODEL": 4
+        }
+      },
+      "q4_gbnf_val": {
+        "n": 20,
+        "n_positive": 20,
+        "n_negative": 0,
+        "raw_json": 20,
+        "schema_valid": 18,
+        "source_gate": 14,
+        "equivalent_semantics": 14,
+        "correct_route": 14,
+        "positive_correct": 14,
+        "negative_correct": 0,
+        "wrong_served": 0,
+        "neg_wrong_served": 0,
+        "category_counts": {
+          "7_invalid_schema_or_arity": 2,
+          "11_wrong_source_quote": 4
+        },
+        "layer_counts": {
+          "WIRE_GBNF": 2,
+          "MODEL": 4
+        }
+      },
+      "exposed_polyhedra_54": {
+        "n": 54,
+        "n_positive": 48,
+        "n_negative": 6,
+        "raw_json": 54,
+        "schema_valid": 7,
+        "source_gate": 4,
+        "equivalent_semantics": 4,
+        "correct_route": 4,
+        "positive_correct": 4,
+        "negative_correct": 0,
+        "wrong_served": 0,
+        "neg_wrong_served": 0,
+        "category_counts": {
+          "7_invalid_schema_or_arity": 47,
+          "12_source_gate_valid_refusal": 3
+        },
+        "layer_counts": {
+          "WIRE_GBNF": 47,
+          "SOURCE_GATE": 3
+        }
+      },
+      "exposed_curved_8": {
+        "n": 8,
+        "n_positive": 8,
+        "n_negative": 0,
+        "raw_json": 8,
+        "schema_valid": 8,
+        "source_gate": 0,
+        "equivalent_semantics": 0,
+        "correct_route": 0,
+        "positive_correct": 0,
+        "negative_correct": 0,
+        "wrong_served": 0,
+        "neg_wrong_served": 0,
+        "category_counts": {
+          "11_wrong_source_quote": 4,
+          "13_source_gate_false_rejection_on_gold": 4
+        },
+        "layer_counts": {
+          "MODEL": 4,
+          "SOURCE_GATE": 4
+        }
+      },
+      "fp32_to_q4_no_gbnf_drop": 3,
+      "fp32_to_q4_gbnf_drop": 2
+    },
+    "causal_conclusion": "Holding the exact 83 training examples constant, switching r1->r2 improved val route accuracy 7.0x in Q4+GBNF (2/20->14/20), 4.0x in FP32 (4/20->16/20), and 13.0x in Q4 no-GBNF (1/20->13/20), with 0 wrong-served. Remaining 0/8 curved axial and 4/54 OOD polyhedra confirm Same-83 lacks multi-goal/cone/section/negative training coverage (addressed by Workstreams C+D)."
+  }
+}

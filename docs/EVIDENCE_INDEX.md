@@ -1,3 +1,18 @@
+## WAVE_ID = AXO_SESSION1_MODEL1_SEMANTIC_LEARNING_GENERALIZATION
+
+- `RUN_ID` = model1-semantic-learning-generalization
+- `REPORT` = docs/evaluation/geometry/runs/model1-semantic-learning-generalization/MODEL1_PHASE10_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/model1-semantic-learning-generalization
+- `START_BASE` = 72c65fb06
+- `CODE_COMMIT` = feat/model1-development-optimization (Phase 10 opt-in candidate; default AxoV10-R untouched)
+- `CLASSIFICATION` = SS1_DEVELOPMENT + OPT_IN_CLAUSE_REFS_V2_WIRE + CURRICULUM_LEARNING_EVALUATION + SS2_IMMUTABLE_COMPATIBILITY
+- `PRODUCT_CHANGE` = YES (opt-in experimental compact_clause_refs_v2 wire and GBNF grammar; default AxoV10-R + P8-S preserved)
+- `MODEL_REQUEST_COUNT` = 0 external, offline local SLM training & evaluation + Docker 4c/4g qualification
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = FAILURE_ATTRIBUTION_AND_TRAINING_DIAGNOSIS.json; REPRESENTATION_ABLATION_RESULTS.json; DATASET_AUDIT_AND_NONOVERLAP.json; TRAINING_CURRICULUM_AND_LEARNING_CURVES.json; ISOLATED_AND_HYBRID_EVALUATION.json; SS2_COMPATIBILITY_REPLAY.json; LINUX_4C4G_QUALIFICATION.json; CANDIDATE_SELECTION_DECISION.json; SHARED_CONTRACT_IMPLEMENTATION_HANDOFF.md; run.json
+- `LIMITATIONS` = OWNER_REVIEW; default AxoV10-R + P8-S retained (isolated holdout 59.4% < 72% threshold); L6, Full T3 and independent H-1 NOT_MEASURED
+
 ## WAVE_ID = AXO_SESSION1_MODEL1_SEMANTIC_REPRESENTATION
 
 - `RUN_ID` = model1-semantic-representation

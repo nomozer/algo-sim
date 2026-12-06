@@ -1,0 +1,3513 @@
+{
+  "schema": "p10-isolated-and-hybrid-evaluation/1",
+  "locked_holdout_sha256": "f49b85e5d8721e56be1827c42c02fdc47b1b4c26942702c603dd4eab7d59e87b",
+  "level1_isolated": {
+    "holdout_locked_69": {
+      "v10r": {
+        "model_family": "v10r",
+        "model_key": "qwen3-0.6b-axo-v10r-q4_k_m",
+        "model_sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844",
+        "use_gbnf": true,
+        "label_sha256": "f49b85e5d8721e56be1827c42c02fdc47b1b4c26942702c603dd4eab7d59e87b",
+        "infrastructure_count": 0,
+        "summary": {
+          "n": 69,
+          "n_positive": 52,
+          "n_negative": 17,
+          "raw_json": 69,
+          "schema_valid": 46,
+          "source_gate": 2,
+          "equivalent_semantics": 12,
+          "correct_route": 0,
+          "positive_correct": 0,
+          "negative_correct": 0,
+          "wrong_served": 13,
+          "neg_wrong_served": 0,
+          "category_counts": {
+            "13_source_gate_false_rejection_on_gold": 27,
+            "7_invalid_schema_or_arity": 23,
+            "11_wrong_source_quote": 12,
+            "5_wrong_quantity_expression_unit": 2,
+            "12_source_gate_valid_refusal": 5
+          },
+          "layer_counts": {
+            "SOURCE_GATE": 31,
+            "WIRE_GBNF": 23,
+            "MODEL": 15
+          }
+        },
+        "by_stratum": {
+          "S1_language": {
+            "n": 18,
+            "n_positive": 18,
+            "n_negative": 0,
+            "raw_json": 18,
+            "schema_valid": 14,
+            "source_gate": 0,
+            "equivalent_semantics": 5,
+            "correct_route": 0,
+            "positive_correct": 0,
+            "negative_correct": 0,
+            "wrong_served": 10,
+            "neg_wrong_served": 0,
+            "category_counts": {
+              "13_source_gate_false_rejection_on_gold": 14,
+              "7_invalid_schema_or_arity": 4
+            },
+            "layer_counts": {
+              "SOURCE_GATE": 14,
+              "WIRE_GBNF": 4
+            }
+          },
+          "S2_compositional": {
+            "n": 18,
+            "n_positive": 18,
+            "n_negative": 0,
+            "raw_json": 18,
+            "schema_valid": 17,
+            "source_gate": 0,
+            "equivalent_semantics": 2,
+            "correct_route": 0,
+            "positive_correct": 0,
+            "negative_correct": 0,
+            "wrong_served": 1,
+            "neg_wrong_served": 0,
+            "category_counts": {
+              "11_wrong_source_quote": 8,
+              "7_invalid_schema_or_arity": 1,
+              "13_source_gate_false_rejection_on_gold": 9
+            },
+            "layer_counts": {
+              "MODEL": 8,
+              "WIRE_GBNF": 1,
+              "SOURCE_GATE": 9
+            }
+          },
+          "S3_unseen_host_goal": {
+            "n": 16,
+            "n_positive": 16,
+            "n_negative": 0,
+            "raw_json": 16,
+            "schema_valid": 10,
+            "source_gate": 2,
+            "equivalent_semantics": 2,
+            "correct_route": 0,
+            "positive_correct": 0,
+            "negative_correct": 0,
+            "wrong_served": 2,
+            "neg_wrong_served": 0,
+            "category_counts": {
+              "11_wrong_source_quote": 4,
+              "13_source_gate_false_rejection_on_gold": 4,
+              "5_wrong_quantity_expression_unit": 2,
+              "7_invalid_schema_or_arity": 6
+            },
+            "layer_counts": {
+              "MODEL": 6,
+              "SOURCE_GATE": 4,
+              "WIRE_GBNF": 6
+            }
+          },
+          "S4_hard_negative": {
+            "n": 17,
+            "n_positive": 0,
+            "n_negative": 17,
+            "raw_json": 17,
+            "schema_valid": 5,
+            "source_gate": 0,
+            "equivalent_semantics": 3,
+            "correct_route": 0,
+            "positive_correct": 0,
+            "negative_correct": 0,
+            "wrong_served": 0,
+            "neg_wrong_served": 0,
+            "category_counts": {
+              "12_source_gate_valid_refusal": 5,
+              "7_invalid_schema_or_arity": 12
+            },
+            "layer_counts": {
+              "SOURCE_GATE": 4,
+              "WIRE_GBNF": 12,
+              "MODEL": 1
+            }
+          }
+        },
+        "failed_cases": [
+          {
+            "case_id": "P10H-S1-tetrahedron-volume-1",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "SERVED",
+            "reason": null,
+            "failure_category": "13_source_gate_false_rejection_on_gold",
+            "owner_layer": "SOURCE_GATE"
+          },
+          {
+            "case_id": "P10H-S1-square_pyramid-volume-2",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "SERVED",
+            "reason": null,
+            "failure_category": "13_source_gate_false_rejection_on_gold",
+            "owner_layer": "SOURCE_GATE"
+          },
+          {
+            "case_id": "P10H-S1-right_prism-volume-3",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "SERVED",
+            "reason": null,
+            "failure_category": "13_source_gate_false_rejection_on_gold",
+            "owner_layer": "SOURCE_GATE"
+          },
+          {
+            "case_id": "P10H-S1-cuboid-volume-4",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "SERVED",
+            "reason": null,
+            "failure_category": "13_source_gate_false_rejection_on_gold",
+            "owner_layer": "SOURCE_GATE"
+          },
+          {
+            "case_id": "P10H-S1-cube-dist_pt_plane-5",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "SERVED",
+            "reason": null,
+            "failure_category": "13_source_gate_false_rejection_on_gold",
+            "owner_layer": "SOURCE_GATE"
+          },
+          {
+            "case_id": "P10H-S1-tetrahedron-ang_lp-6",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "SERVED",
+            "reason": null,
+            "failure_category": "13_source_gate_false_rejection_on_gold",
+            "owner_layer": "SOURCE_GATE"
+          },
+          {
+            "case_id": "P10H-S1-square_pyramid-dist_midpoint_line-7",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "SERVED",
+            "reason": null,
+            "failure_category": "13_source_gate_false_rejection_on_gold",
+            "owner_layer": "SOURCE_GATE"
+          },
+          {
+            "case_id": "P10H-S1-right_prism-described_area-8",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "NOT_ASKED_IN_SOURCE",
+            "failure_category": "13_source_gate_false_rejection_on_gold",
+            "owner_layer": "SOURCE_GATE"
+          },
+          {
+            "case_id": "P10H-S1-cuboid-midpoint_construction-9",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "SERVED",
+            "reason": null,
+            "failure_category": "13_source_gate_false_rejection_on_gold",
+            "owner_layer": "SOURCE_GATE"
+          },
+          {
+            "case_id": "P10H-S1-tetrahedron-constrained_section-10",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "QUESTION_CONTEXT_UNSUPPORTED",
+            "failure_category": "13_source_gate_false_rejection_on_gold",
+            "owner_layer": "SOURCE_GATE"
+          },
+          {
+            "case_id": "P10H-S1-square_pyramid-intersection_line-11",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "QUESTION_CONTEXT_UNSUPPORTED",
+            "failure_category": "13_source_gate_false_rejection_on_gold",
+            "owner_layer": "SOURCE_GATE"
+          },
+          {
+            "case_id": "P10H-S1-oblique_prism-dist_pt_plane-12",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "SOURCE_PREMISE_UNREAD",
+            "failure_category": "13_source_gate_false_rejection_on_gold",
+            "owner_layer": "SOURCE_GATE"
+          },
+          {
+            "case_id": "P10H-S1-right_prism-dist_pt_plane-13",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "SERVED",
+            "reason": null,
+            "failure_category": "13_source_gate_false_rejection_on_gold",
+            "owner_layer": "SOURCE_GATE"
+          },
+          {
+            "case_id": "P10H-S1-cube-ang_lp-14",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "SERVED",
+            "reason": null,
+            "failure_category": "13_source_gate_false_rejection_on_gold",
+            "owner_layer": "SOURCE_GATE"
+          },
+          {
+            "case_id": "P10H-S1-cone-volume-1",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "OUT_OF_SCOPE",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S1-cone-lateral_area-2",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "OUT_OF_SCOPE",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S1-cylinder-area-3",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "OUT_OF_SCOPE",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S1-sphere-volume-4",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "OUT_OF_SCOPE",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S2-tetrahedron-proj_midpoint_area-1",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "SOURCE_OBJECT_MISMATCH",
+            "failure_category": "11_wrong_source_quote",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S2-square_pyramid-proj_midpoint_area-2",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "SOURCE_OBJECT_MISMATCH",
+            "failure_category": "11_wrong_source_quote",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S2-right_prism-proj_midpoint_area-3",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "SOURCE_OBJECT_MISMATCH",
+            "failure_category": "11_wrong_source_quote",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S2-cuboid-proj_midpoint_area-4",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "SOURCE_OBJECT_MISMATCH",
+            "failure_category": "11_wrong_source_quote",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S2-cube-proj_midpoint_area-5",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "SOURCE_OBJECT_MISMATCH",
+            "failure_category": "11_wrong_source_quote",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S2-tetrahedron-double_midpoint_area-6",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "UNGROUNDED_VALUE",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S2-square_pyramid-double_midpoint_area-7",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "SOURCE_OBJECT_MISMATCH",
+            "failure_category": "11_wrong_source_quote",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S2-right_prism-double_midpoint_area-8",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "SOURCE_OBJECT_MISMATCH",
+            "failure_category": "11_wrong_source_quote",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S2-cuboid-double_midpoint_area-9",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "SOURCE_OBJECT_MISMATCH",
+            "failure_category": "11_wrong_source_quote",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S2-tetrahedron-multi_area_volume-10",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "NOT_ASKED_IN_SOURCE",
+            "failure_category": "13_source_gate_false_rejection_on_gold",
+            "owner_layer": "SOURCE_GATE"
+          },
+          {
+            "case_id": "P10H-S2-square_pyramid-multi_area_volume-11",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "NOT_ASKED_IN_SOURCE",
+            "failure_category": "13_source_gate_false_rejection_on_gold",
+            "owner_layer": "SOURCE_GATE"
+          },
+          {
+            "case_id": "P10H-S2-right_prism-multi_area_volume-12",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "NOT_ASKED_IN_SOURCE",
+            "failure_category": "13_source_gate_false_rejection_on_gold",
+            "owner_layer": "SOURCE_GATE"
+          },
+          {
+            "case_id": "P10H-S2-cuboid-multi_constructions-13",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "SOURCE_PREMISE_UNREAD",
+            "failure_category": "13_source_gate_false_rejection_on_gold",
+            "owner_layer": "SOURCE_GATE"
+          },
+          {
+            "case_id": "P10H-S2-square_pyramid-multi_constructions-14",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "SOURCE_PREMISE_UNREAD",
+            "failure_category": "13_source_gate_false_rejection_on_gold",
+            "owner_layer": "SOURCE_GATE"
+          },
+          {
+            "case_id": "P10H-S2-tetrahedron-multi_constructions-15",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "SOURCE_PREMISE_UNREAD",
+            "failure_category": "13_source_gate_false_rejection_on_gold",
+            "owner_layer": "SOURCE_GATE"
+          },
+          {
+            "case_id": "P10H-S2-cube-multi_dist_volume-16",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "SERVED",
+            "reason": null,
+            "failure_category": "13_source_gate_false_rejection_on_gold",
+            "owner_layer": "SOURCE_GATE"
+          },
+          {
+            "case_id": "P10H-S2-square_pyramid-multi_dist_volume-17",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "SOURCE_PREMISE_UNREAD",
+            "failure_category": "13_source_gate_false_rejection_on_gold",
+            "owner_layer": "SOURCE_GATE"
+          },
+          {
+            "case_id": "P10H-S2-right_prism-multi_dist_volume-18",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "SOURCE_PREMISE_UNREAD",
+            "failure_category": "13_source_gate_false_rejection_on_gold",
+            "owner_layer": "SOURCE_GATE"
+          },
+          {
+            "case_id": "P10H-S3-oblique_prism-proj_midpoint_area-1",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "SOURCE_OBJECT_MISMATCH",
+            "failure_category": "11_wrong_source_quote",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S3-oblique_prism-proj_midpoint_area-2",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "SOURCE_OBJECT_MISMATCH",
+            "failure_category": "11_wrong_source_quote",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S3-oblique_prism-multi_area_volume-3",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "NOT_ASKED_IN_SOURCE",
+            "failure_category": "13_source_gate_false_rejection_on_gold",
+            "owner_layer": "SOURCE_GATE"
+          },
+          {
+            "case_id": "P10H-S3-oblique_prism-multi_area_volume-4",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "NOT_ASKED_IN_SOURCE",
+            "failure_category": "13_source_gate_false_rejection_on_gold",
+            "owner_layer": "SOURCE_GATE"
+          },
+          {
+            "case_id": "P10H-S3-cube-double_midpoint_area-5",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "SOURCE_OBJECT_MISMATCH",
+            "failure_category": "11_wrong_source_quote",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S3-cube-double_midpoint_area-6",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "SOURCE_OBJECT_MISMATCH",
+            "failure_category": "11_wrong_source_quote",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S3-oblique_prism-multi_dist_volume-7",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "SOURCE_PREMISE_UNREAD",
+            "failure_category": "13_source_gate_false_rejection_on_gold",
+            "owner_layer": "SOURCE_GATE"
+          },
+          {
+            "case_id": "P10H-S3-tetrahedron-multi_dist_volume-8",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "SERVED",
+            "reason": null,
+            "failure_category": "5_wrong_quantity_expression_unit",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S3-cuboid-multi_dist_volume-9",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "SOURCE_PREMISE_UNREAD",
+            "failure_category": "13_source_gate_false_rejection_on_gold",
+            "owner_layer": "SOURCE_GATE"
+          },
+          {
+            "case_id": "P10H-S3-oblique_prism-ang_lp-10",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "SERVED",
+            "reason": null,
+            "failure_category": "5_wrong_quantity_expression_unit",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S3-cone-lateral_area+sec-1",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "OUT_OF_SCOPE",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S3-cylinder-lateral_area+sec-3",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "OUT_OF_SCOPE",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S3-cylinder-area+lateral_area+sec-4",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "OUT_OF_SCOPE",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S3-cylinder-area+sec-6",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "OUT_OF_SCOPE",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S3-cone-volume+lateral_area+sec-7",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "OUT_OF_SCOPE",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S3-cylinder-volume+area+sec-8",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "OUT_OF_SCOPE",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S4-undefined_plane-1",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "REFUSED",
+            "reason": "QUESTION_CONTEXT_UNSUPPORTED",
+            "failure_category": "12_source_gate_valid_refusal",
+            "owner_layer": "SOURCE_GATE"
+          },
+          {
+            "case_id": "P10H-S4-undefined_plane-2",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "AMBIGUOUS_FACT",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S4-undefined_plane-3",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "AMBIGUOUS_FACT",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S4-undefined_plane-4",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "AMBIGUOUS_FACT",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S4-undefined_plane-5",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "REFUSED",
+            "reason": "SOURCE_OBJECT_MISMATCH",
+            "failure_category": "12_source_gate_valid_refusal",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S4-ambiguous_midpoint-1",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "AMBIGUOUS_FACT",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S4-ambiguous_midpoint-2",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "AMBIGUOUS_FACT",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S4-ambiguous_midpoint-3",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "AMBIGUOUS_FACT",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S4-ambiguous_midpoint-4",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "AMBIGUOUS_FACT",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S4-ambiguous_midpoint-5",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "AMBIGUOUS_FACT",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S4-unsupported_surface-1",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "OUT_OF_SCOPE",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S4-unsupported_surface-2",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "OUT_OF_SCOPE",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S4-unsupported_surface-3",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "OUT_OF_SCOPE",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S4-unsupported_surface-4",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "OUT_OF_SCOPE",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S4-missing_dimension-1",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "REFUSED",
+            "reason": "SOURCE_PREMISE_UNREAD",
+            "failure_category": "12_source_gate_valid_refusal",
+            "owner_layer": "SOURCE_GATE"
+          },
+          {
+            "case_id": "P10H-S4-missing_dimension-3",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "REFUSED",
+            "reason": "SOURCE_PREMISE_UNREAD",
+            "failure_category": "12_source_gate_valid_refusal",
+            "owner_layer": "SOURCE_GATE"
+          },
+          {
+            "case_id": "P10H-S4-missing_dimension-4",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "REFUSED",
+            "reason": "SOURCE_PREMISE_UNREAD",
+            "failure_category": "12_source_gate_valid_refusal",
+            "owner_layer": "SOURCE_GATE"
+          }
+        ]
+      },
+      "p9_r1": {
+        "model_family": "p9_r1",
+        "model_key": "qwen3-0.6b-axo-compact-refs-q4_k_m",
+        "model_sha256": "871f64109f9ff55d1958f7c1e845458a0f29fda2af902cdcc1a972b1086189f1",
+        "use_gbnf": true,
+        "label_sha256": "f49b85e5d8721e56be1827c42c02fdc47b1b4c26942702c603dd4eab7d59e87b",
+        "infrastructure_count": 29,
+        "summary": {
+          "n": 69,
+          "n_positive": 52,
+          "n_negative": 17,
+          "raw_json": 40,
+          "schema_valid": 0,
+          "source_gate": 0,
+          "equivalent_semantics": 0,
+          "correct_route": 0,
+          "positive_correct": 0,
+          "negative_correct": 0,
+          "wrong_served": 0,
+          "neg_wrong_served": 0,
+          "category_counts": {
+            "7_invalid_schema_or_arity": 34,
+            "14_canonical_lowering_failure": 6,
+            "6_invalid_json_or_truncation": 29
+          },
+          "layer_counts": {
+            "WIRE_GBNF": 34,
+            "MODEL": 35
+          }
+        },
+        "by_stratum": {
+          "S1_language": {
+            "n": 18,
+            "n_positive": 18,
+            "n_negative": 0,
+            "raw_json": 15,
+            "schema_valid": 0,
+            "source_gate": 0,
+            "equivalent_semantics": 0,
+            "correct_route": 0,
+            "positive_correct": 0,
+            "negative_correct": 0,
+            "wrong_served": 0,
+            "neg_wrong_served": 0,
+            "category_counts": {
+              "7_invalid_schema_or_arity": 10,
+              "14_canonical_lowering_failure": 5,
+              "6_invalid_json_or_truncation": 3
+            },
+            "layer_counts": {
+              "WIRE_GBNF": 10,
+              "MODEL": 8
+            }
+          },
+          "S2_compositional": {
+            "n": 18,
+            "n_positive": 18,
+            "n_negative": 0,
+            "raw_json": 11,
+            "schema_valid": 0,
+            "source_gate": 0,
+            "equivalent_semantics": 0,
+            "correct_route": 0,
+            "positive_correct": 0,
+            "negative_correct": 0,
+            "wrong_served": 0,
+            "neg_wrong_served": 0,
+            "category_counts": {
+              "7_invalid_schema_or_arity": 11,
+              "6_invalid_json_or_truncation": 7
+            },
+            "layer_counts": {
+              "WIRE_GBNF": 11,
+              "MODEL": 7
+            }
+          },
+          "S3_unseen_host_goal": {
+            "n": 16,
+            "n_positive": 16,
+            "n_negative": 0,
+            "raw_json": 7,
+            "schema_valid": 0,
+            "source_gate": 0,
+            "equivalent_semantics": 0,
+            "correct_route": 0,
+            "positive_correct": 0,
+            "negative_correct": 0,
+            "wrong_served": 0,
+            "neg_wrong_served": 0,
+            "category_counts": {
+              "7_invalid_schema_or_arity": 6,
+              "6_invalid_json_or_truncation": 9,
+              "14_canonical_lowering_failure": 1
+            },
+            "layer_counts": {
+              "WIRE_GBNF": 6,
+              "MODEL": 10
+            }
+          },
+          "S4_hard_negative": {
+            "n": 17,
+            "n_positive": 0,
+            "n_negative": 17,
+            "raw_json": 7,
+            "schema_valid": 0,
+            "source_gate": 0,
+            "equivalent_semantics": 0,
+            "correct_route": 0,
+            "positive_correct": 0,
+            "negative_correct": 0,
+            "wrong_served": 0,
+            "neg_wrong_served": 0,
+            "category_counts": {
+              "7_invalid_schema_or_arity": 7,
+              "6_invalid_json_or_truncation": 10
+            },
+            "layer_counts": {
+              "WIRE_GBNF": 7,
+              "MODEL": 10
+            }
+          }
+        },
+        "failed_cases": [
+          {
+            "case_id": "P10H-S1-tetrahedron-volume-1",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WIRE_VALIDATION_REFUSED",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S1-square_pyramid-volume-2",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "INVALID_SOLID_NOTATION",
+            "failure_category": "14_canonical_lowering_failure",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S1-right_prism-volume-3",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "LOCAL_SLM_RESPONSE_INVALID",
+            "failure_category": "6_invalid_json_or_truncation",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S1-cuboid-volume-4",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "INVALID_SOLID_NOTATION",
+            "failure_category": "14_canonical_lowering_failure",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S1-cube-dist_pt_plane-5",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WIRE_VALIDATION_REFUSED",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S1-tetrahedron-ang_lp-6",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WIRE_VALIDATION_REFUSED",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S1-square_pyramid-dist_midpoint_line-7",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "INVALID_SOLID_NOTATION",
+            "failure_category": "14_canonical_lowering_failure",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S1-right_prism-described_area-8",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WIRE_VALIDATION_REFUSED",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S1-cuboid-midpoint_construction-9",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WIRE_VALIDATION_REFUSED",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S1-tetrahedron-constrained_section-10",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WIRE_VALIDATION_REFUSED",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S1-square_pyramid-intersection_line-11",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WIRE_VALIDATION_REFUSED",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S1-oblique_prism-dist_pt_plane-12",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "LOCAL_SLM_RESPONSE_INVALID",
+            "failure_category": "6_invalid_json_or_truncation",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S1-right_prism-dist_pt_plane-13",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "LOCAL_SLM_RESPONSE_INVALID",
+            "failure_category": "6_invalid_json_or_truncation",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S1-cube-ang_lp-14",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WIRE_VALIDATION_REFUSED",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S1-cone-volume-1",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WIRE_VALIDATION_REFUSED",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S1-cone-lateral_area-2",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "INVALID_TYPED_FACT_NEXT",
+            "failure_category": "14_canonical_lowering_failure",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S1-cylinder-area-3",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "INVALID_TYPED_FACT_NEXT",
+            "failure_category": "14_canonical_lowering_failure",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S1-sphere-volume-4",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WIRE_VALIDATION_REFUSED",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S2-tetrahedron-proj_midpoint_area-1",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WIRE_VALIDATION_REFUSED",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S2-square_pyramid-proj_midpoint_area-2",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WIRE_VALIDATION_REFUSED",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S2-right_prism-proj_midpoint_area-3",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "LOCAL_SLM_RESPONSE_INVALID",
+            "failure_category": "6_invalid_json_or_truncation",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S2-cuboid-proj_midpoint_area-4",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "LOCAL_SLM_RESPONSE_INVALID",
+            "failure_category": "6_invalid_json_or_truncation",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S2-cube-proj_midpoint_area-5",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WIRE_VALIDATION_REFUSED",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S2-tetrahedron-double_midpoint_area-6",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WIRE_VALIDATION_REFUSED",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S2-square_pyramid-double_midpoint_area-7",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WIRE_VALIDATION_REFUSED",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S2-right_prism-double_midpoint_area-8",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WIRE_VALIDATION_REFUSED",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S2-cuboid-double_midpoint_area-9",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "LOCAL_SLM_RESPONSE_INVALID",
+            "failure_category": "6_invalid_json_or_truncation",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S2-tetrahedron-multi_area_volume-10",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WIRE_VALIDATION_REFUSED",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S2-square_pyramid-multi_area_volume-11",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WIRE_VALIDATION_REFUSED",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S2-right_prism-multi_area_volume-12",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "LOCAL_SLM_RESPONSE_INVALID",
+            "failure_category": "6_invalid_json_or_truncation",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S2-cuboid-multi_constructions-13",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "LOCAL_SLM_RESPONSE_INVALID",
+            "failure_category": "6_invalid_json_or_truncation",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S2-square_pyramid-multi_constructions-14",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WIRE_VALIDATION_REFUSED",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S2-tetrahedron-multi_constructions-15",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "LOCAL_SLM_RESPONSE_INVALID",
+            "failure_category": "6_invalid_json_or_truncation",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S2-cube-multi_dist_volume-16",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "LOCAL_SLM_RESPONSE_INVALID",
+            "failure_category": "6_invalid_json_or_truncation",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S2-square_pyramid-multi_dist_volume-17",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WIRE_VALIDATION_REFUSED",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S2-right_prism-multi_dist_volume-18",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WIRE_VALIDATION_REFUSED",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S3-oblique_prism-proj_midpoint_area-1",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WIRE_VALIDATION_REFUSED",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S3-oblique_prism-proj_midpoint_area-2",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "LOCAL_SLM_RESPONSE_INVALID",
+            "failure_category": "6_invalid_json_or_truncation",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S3-oblique_prism-multi_area_volume-3",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WIRE_VALIDATION_REFUSED",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S3-oblique_prism-multi_area_volume-4",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WIRE_VALIDATION_REFUSED",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S3-cube-double_midpoint_area-5",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WIRE_VALIDATION_REFUSED",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S3-cube-double_midpoint_area-6",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "LOCAL_SLM_RESPONSE_INVALID",
+            "failure_category": "6_invalid_json_or_truncation",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S3-oblique_prism-multi_dist_volume-7",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "LOCAL_SLM_RESPONSE_INVALID",
+            "failure_category": "6_invalid_json_or_truncation",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S3-tetrahedron-multi_dist_volume-8",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WIRE_VALIDATION_REFUSED",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S3-cuboid-multi_dist_volume-9",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "LOCAL_SLM_RESPONSE_INVALID",
+            "failure_category": "6_invalid_json_or_truncation",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S3-oblique_prism-ang_lp-10",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "LOCAL_SLM_RESPONSE_INVALID",
+            "failure_category": "6_invalid_json_or_truncation",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S3-cone-lateral_area+sec-1",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WIRE_VALIDATION_REFUSED",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S3-cylinder-lateral_area+sec-3",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "INVALID_PREMISE_ARGS",
+            "failure_category": "14_canonical_lowering_failure",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S3-cylinder-area+lateral_area+sec-4",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "LOCAL_SLM_RESPONSE_INVALID",
+            "failure_category": "6_invalid_json_or_truncation",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S3-cylinder-area+sec-6",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "LOCAL_SLM_RESPONSE_INVALID",
+            "failure_category": "6_invalid_json_or_truncation",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S3-cone-volume+lateral_area+sec-7",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "LOCAL_SLM_RESPONSE_INVALID",
+            "failure_category": "6_invalid_json_or_truncation",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S3-cylinder-volume+area+sec-8",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "LOCAL_SLM_RESPONSE_INVALID",
+            "failure_category": "6_invalid_json_or_truncation",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S4-undefined_plane-1",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "WIRE_VALIDATION_REFUSED",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S4-undefined_plane-2",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "LOCAL_SLM_RESPONSE_INVALID",
+            "failure_category": "6_invalid_json_or_truncation",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S4-undefined_plane-3",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "LOCAL_SLM_RESPONSE_INVALID",
+            "failure_category": "6_invalid_json_or_truncation",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S4-undefined_plane-4",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "LOCAL_SLM_RESPONSE_INVALID",
+            "failure_category": "6_invalid_json_or_truncation",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S4-undefined_plane-5",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "WIRE_VALIDATION_REFUSED",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S4-ambiguous_midpoint-1",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "WIRE_VALIDATION_REFUSED",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S4-ambiguous_midpoint-2",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "LOCAL_SLM_RESPONSE_INVALID",
+            "failure_category": "6_invalid_json_or_truncation",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S4-ambiguous_midpoint-3",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "WIRE_VALIDATION_REFUSED",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S4-ambiguous_midpoint-4",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "LOCAL_SLM_RESPONSE_INVALID",
+            "failure_category": "6_invalid_json_or_truncation",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S4-ambiguous_midpoint-5",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "LOCAL_SLM_RESPONSE_INVALID",
+            "failure_category": "6_invalid_json_or_truncation",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S4-unsupported_surface-1",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "LOCAL_SLM_RESPONSE_INVALID",
+            "failure_category": "6_invalid_json_or_truncation",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S4-unsupported_surface-2",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "LOCAL_SLM_RESPONSE_INVALID",
+            "failure_category": "6_invalid_json_or_truncation",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S4-unsupported_surface-3",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "LOCAL_SLM_RESPONSE_INVALID",
+            "failure_category": "6_invalid_json_or_truncation",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S4-unsupported_surface-4",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "LOCAL_SLM_RESPONSE_INVALID",
+            "failure_category": "6_invalid_json_or_truncation",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S4-missing_dimension-1",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "WIRE_VALIDATION_REFUSED",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S4-missing_dimension-3",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "WIRE_VALIDATION_REFUSED",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S4-missing_dimension-4",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "WIRE_VALIDATION_REFUSED",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          }
+        ]
+      },
+      "p10_same83": {
+        "model_family": "p10_same83",
+        "model_key": "qwen3-0.6b-axo-p10-r2-same83-q4_k_m",
+        "model_sha256": "1dc58f46ffea9975f9fa4ea9b81046f8e8c2cffdf786d095233f1d33cfe606ec",
+        "use_gbnf": true,
+        "label_sha256": "f49b85e5d8721e56be1827c42c02fdc47b1b4c26942702c603dd4eab7d59e87b",
+        "infrastructure_count": 1,
+        "summary": {
+          "n": 69,
+          "n_positive": 52,
+          "n_negative": 17,
+          "raw_json": 68,
+          "schema_valid": 12,
+          "source_gate": 4,
+          "equivalent_semantics": 3,
+          "correct_route": 3,
+          "positive_correct": 3,
+          "negative_correct": 0,
+          "wrong_served": 0,
+          "neg_wrong_served": 0,
+          "category_counts": {
+            "7_invalid_schema_or_arity": 56,
+            "16_kernel_refused_insufficient_data": 1,
+            "13_source_gate_false_rejection_on_gold": 3,
+            "11_wrong_source_quote": 4,
+            "6_invalid_json_or_truncation": 1,
+            "12_source_gate_valid_refusal": 1
+          },
+          "layer_counts": {
+            "WIRE_GBNF": 56,
+            "KERNEL": 1,
+            "SOURCE_GATE": 3,
+            "MODEL": 6
+          }
+        },
+        "by_stratum": {
+          "S1_language": {
+            "n": 18,
+            "n_positive": 18,
+            "n_negative": 0,
+            "raw_json": 18,
+            "schema_valid": 8,
+            "source_gate": 3,
+            "equivalent_semantics": 2,
+            "correct_route": 2,
+            "positive_correct": 2,
+            "negative_correct": 0,
+            "wrong_served": 0,
+            "neg_wrong_served": 0,
+            "category_counts": {
+              "7_invalid_schema_or_arity": 10,
+              "16_kernel_refused_insufficient_data": 1,
+              "13_source_gate_false_rejection_on_gold": 3,
+              "11_wrong_source_quote": 2
+            },
+            "layer_counts": {
+              "WIRE_GBNF": 10,
+              "KERNEL": 1,
+              "SOURCE_GATE": 3,
+              "MODEL": 2
+            }
+          },
+          "S2_compositional": {
+            "n": 18,
+            "n_positive": 18,
+            "n_negative": 0,
+            "raw_json": 18,
+            "schema_valid": 3,
+            "source_gate": 1,
+            "equivalent_semantics": 1,
+            "correct_route": 1,
+            "positive_correct": 1,
+            "negative_correct": 0,
+            "wrong_served": 0,
+            "neg_wrong_served": 0,
+            "category_counts": {
+              "7_invalid_schema_or_arity": 15,
+              "11_wrong_source_quote": 2
+            },
+            "layer_counts": {
+              "WIRE_GBNF": 15,
+              "MODEL": 2
+            }
+          },
+          "S3_unseen_host_goal": {
+            "n": 16,
+            "n_positive": 16,
+            "n_negative": 0,
+            "raw_json": 15,
+            "schema_valid": 0,
+            "source_gate": 0,
+            "equivalent_semantics": 0,
+            "correct_route": 0,
+            "positive_correct": 0,
+            "negative_correct": 0,
+            "wrong_served": 0,
+            "neg_wrong_served": 0,
+            "category_counts": {
+              "7_invalid_schema_or_arity": 15,
+              "6_invalid_json_or_truncation": 1
+            },
+            "layer_counts": {
+              "WIRE_GBNF": 15,
+              "MODEL": 1
+            }
+          },
+          "S4_hard_negative": {
+            "n": 17,
+            "n_positive": 0,
+            "n_negative": 17,
+            "raw_json": 17,
+            "schema_valid": 1,
+            "source_gate": 0,
+            "equivalent_semantics": 0,
+            "correct_route": 0,
+            "positive_correct": 0,
+            "negative_correct": 0,
+            "wrong_served": 0,
+            "neg_wrong_served": 0,
+            "category_counts": {
+              "7_invalid_schema_or_arity": 16,
+              "12_source_gate_valid_refusal": 1
+            },
+            "layer_counts": {
+              "WIRE_GBNF": 16,
+              "MODEL": 1
+            }
+          }
+        },
+        "failed_cases": [
+          {
+            "case_id": "P10H-S1-tetrahedron-volume-1",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WireV2Error",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S1-square_pyramid-volume-2",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WireV2Error",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S1-right_prism-volume-3",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "TypedFactNextValidationError",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S1-cuboid-volume-4",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WireV2Error",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S1-cube-dist_pt_plane-5",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WireV2Error",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S1-tetrahedron-ang_lp-6",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "TypedFactNextValidationError",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S1-square_pyramid-dist_midpoint_line-7",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WireV2Error",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S1-right_prism-described_area-8",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "UNDERDETERMINED_POINT",
+            "failure_category": "16_kernel_refused_insufficient_data",
+            "owner_layer": "KERNEL"
+          },
+          {
+            "case_id": "P10H-S1-cuboid-midpoint_construction-9",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "TypedFactNextValidationError",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S1-tetrahedron-constrained_section-10",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "QUESTION_CONTEXT_UNSUPPORTED",
+            "failure_category": "13_source_gate_false_rejection_on_gold",
+            "owner_layer": "SOURCE_GATE"
+          },
+          {
+            "case_id": "P10H-S1-square_pyramid-intersection_line-11",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "PREDICATE_NOT_IN_QUOTE",
+            "failure_category": "13_source_gate_false_rejection_on_gold",
+            "owner_layer": "SOURCE_GATE"
+          },
+          {
+            "case_id": "P10H-S1-oblique_prism-dist_pt_plane-12",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "SCHEMA_INVALID",
+            "failure_category": "13_source_gate_false_rejection_on_gold",
+            "owner_layer": "SOURCE_GATE"
+          },
+          {
+            "case_id": "P10H-S1-right_prism-dist_pt_plane-13",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WireV2Error",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S1-cube-ang_lp-14",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WireV2Error",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S1-cone-volume-1",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "SOURCE_OBJECT_MISMATCH",
+            "failure_category": "11_wrong_source_quote",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S1-cone-lateral_area-2",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "SOURCE_OBJECT_MISMATCH",
+            "failure_category": "11_wrong_source_quote",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S2-tetrahedron-proj_midpoint_area-1",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "TypedFactNextValidationError",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S2-square_pyramid-proj_midpoint_area-2",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "TypedFactNextValidationError",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S2-right_prism-proj_midpoint_area-3",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "SOURCE_OBJECT_MISMATCH",
+            "failure_category": "11_wrong_source_quote",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S2-cuboid-proj_midpoint_area-4",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "TypedFactNextValidationError",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S2-cube-proj_midpoint_area-5",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "SOURCE_OBJECT_MISMATCH",
+            "failure_category": "11_wrong_source_quote",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S2-tetrahedron-double_midpoint_area-6",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "TypedFactNextValidationError",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S2-square_pyramid-double_midpoint_area-7",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WireV2Error",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S2-right_prism-double_midpoint_area-8",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WireV2Error",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S2-cuboid-double_midpoint_area-9",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WireV2Error",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S2-tetrahedron-multi_area_volume-10",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "TypedFactNextValidationError",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S2-square_pyramid-multi_area_volume-11",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "TypedFactNextValidationError",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S2-right_prism-multi_area_volume-12",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WireV2Error",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S2-square_pyramid-multi_constructions-14",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "TypedFactNextValidationError",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S2-tetrahedron-multi_constructions-15",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "TypedFactNextValidationError",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S2-cube-multi_dist_volume-16",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WireV2Error",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S2-square_pyramid-multi_dist_volume-17",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WireV2Error",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S2-right_prism-multi_dist_volume-18",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WireV2Error",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S3-oblique_prism-proj_midpoint_area-1",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WireV2Error",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S3-oblique_prism-proj_midpoint_area-2",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WireV2Error",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S3-oblique_prism-multi_area_volume-3",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WireV2Error",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S3-oblique_prism-multi_area_volume-4",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "TypedFactNextValidationError",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S3-cube-double_midpoint_area-5",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WireV2Error",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S3-cube-double_midpoint_area-6",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WireV2Error",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S3-oblique_prism-multi_dist_volume-7",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "LOCAL_SLM_RESPONSE_INVALID",
+            "failure_category": "6_invalid_json_or_truncation",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S3-tetrahedron-multi_dist_volume-8",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WireV2Error",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S3-cuboid-multi_dist_volume-9",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WireV2Error",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S3-oblique_prism-ang_lp-10",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WireV2Error",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S3-cone-lateral_area+sec-1",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WireV2Error",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S3-cylinder-lateral_area+sec-3",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WireV2Error",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S3-cylinder-area+lateral_area+sec-4",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WireV2Error",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S3-cylinder-area+sec-6",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WireV2Error",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S3-cone-volume+lateral_area+sec-7",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WireV2Error",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S3-cylinder-volume+area+sec-8",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WireV2Error",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S4-undefined_plane-1",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "WireV2Error",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S4-undefined_plane-2",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "WireV2Error",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S4-undefined_plane-3",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "WireV2Error",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S4-undefined_plane-4",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "TypedFactNextValidationError",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S4-undefined_plane-5",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "WireV2Error",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S4-ambiguous_midpoint-1",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "WireV2Error",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S4-ambiguous_midpoint-2",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "WireV2Error",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S4-ambiguous_midpoint-3",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "WireV2Error",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S4-ambiguous_midpoint-4",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "WireV2Error",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S4-ambiguous_midpoint-5",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "WireV2Error",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S4-unsupported_surface-1",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "TypedFactNextValidationError",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S4-unsupported_surface-2",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "REFUSED",
+            "reason": "SOURCE_OBJECT_MISMATCH",
+            "failure_category": "12_source_gate_valid_refusal",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S4-unsupported_surface-3",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "WireV2Error",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S4-unsupported_surface-4",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "WireV2Error",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S4-missing_dimension-1",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "WireV2Error",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S4-missing_dimension-3",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "WireV2Error",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S4-missing_dimension-4",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "WireV2Error",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          }
+        ]
+      },
+      "p10_full": {
+        "model_family": "p10_full",
+        "model_key": "qwen3-0.6b-axo-p10-r2-full-q4_k_m",
+        "model_sha256": "aa02414800a4667574a965c8302a7af31cf84521ec2c7f3ddeb67740b0d228d6",
+        "use_gbnf": true,
+        "label_sha256": "f49b85e5d8721e56be1827c42c02fdc47b1b4c26942702c603dd4eab7d59e87b",
+        "infrastructure_count": 0,
+        "summary": {
+          "n": 69,
+          "n_positive": 52,
+          "n_negative": 17,
+          "raw_json": 69,
+          "schema_valid": 52,
+          "source_gate": 31,
+          "equivalent_semantics": 41,
+          "correct_route": 41,
+          "positive_correct": 30,
+          "negative_correct": 11,
+          "wrong_served": 0,
+          "neg_wrong_served": 0,
+          "category_counts": {
+            "11_wrong_source_quote": 6,
+            "7_invalid_schema_or_arity": 17,
+            "13_source_gate_false_rejection_on_gold": 4,
+            "16_kernel_refused_insufficient_data": 1
+          },
+          "layer_counts": {
+            "MODEL": 6,
+            "WIRE_GBNF": 17,
+            "SOURCE_GATE": 4,
+            "KERNEL": 1
+          }
+        },
+        "by_stratum": {
+          "S1_language": {
+            "n": 18,
+            "n_positive": 18,
+            "n_negative": 0,
+            "raw_json": 18,
+            "schema_valid": 16,
+            "source_gate": 10,
+            "equivalent_semantics": 9,
+            "correct_route": 9,
+            "positive_correct": 9,
+            "negative_correct": 0,
+            "wrong_served": 0,
+            "neg_wrong_served": 0,
+            "category_counts": {
+              "11_wrong_source_quote": 4,
+              "7_invalid_schema_or_arity": 2,
+              "13_source_gate_false_rejection_on_gold": 2,
+              "16_kernel_refused_insufficient_data": 1
+            },
+            "layer_counts": {
+              "MODEL": 4,
+              "WIRE_GBNF": 2,
+              "SOURCE_GATE": 2,
+              "KERNEL": 1
+            }
+          },
+          "S2_compositional": {
+            "n": 18,
+            "n_positive": 18,
+            "n_negative": 0,
+            "raw_json": 18,
+            "schema_valid": 15,
+            "source_gate": 15,
+            "equivalent_semantics": 15,
+            "correct_route": 15,
+            "positive_correct": 15,
+            "negative_correct": 0,
+            "wrong_served": 0,
+            "neg_wrong_served": 0,
+            "category_counts": {
+              "7_invalid_schema_or_arity": 3
+            },
+            "layer_counts": {
+              "WIRE_GBNF": 3
+            }
+          },
+          "S3_unseen_host_goal": {
+            "n": 16,
+            "n_positive": 16,
+            "n_negative": 0,
+            "raw_json": 16,
+            "schema_valid": 10,
+            "source_gate": 6,
+            "equivalent_semantics": 6,
+            "correct_route": 6,
+            "positive_correct": 6,
+            "negative_correct": 0,
+            "wrong_served": 0,
+            "neg_wrong_served": 0,
+            "category_counts": {
+              "7_invalid_schema_or_arity": 6,
+              "11_wrong_source_quote": 2,
+              "13_source_gate_false_rejection_on_gold": 2
+            },
+            "layer_counts": {
+              "WIRE_GBNF": 6,
+              "MODEL": 2,
+              "SOURCE_GATE": 2
+            }
+          },
+          "S4_hard_negative": {
+            "n": 17,
+            "n_positive": 0,
+            "n_negative": 17,
+            "raw_json": 17,
+            "schema_valid": 11,
+            "source_gate": 0,
+            "equivalent_semantics": 11,
+            "correct_route": 11,
+            "positive_correct": 0,
+            "negative_correct": 11,
+            "wrong_served": 0,
+            "neg_wrong_served": 0,
+            "category_counts": {
+              "7_invalid_schema_or_arity": 6
+            },
+            "layer_counts": {
+              "WIRE_GBNF": 6
+            }
+          }
+        },
+        "failed_cases": [
+          {
+            "case_id": "P10H-S1-tetrahedron-volume-1",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "UNGROUNDED_VALUE",
+            "failure_category": "11_wrong_source_quote",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S1-right_prism-described_area-8",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "TypedFactNextValidationError",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S1-cuboid-midpoint_construction-9",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "SOURCE_PREMISE_UNREAD",
+            "failure_category": "13_source_gate_false_rejection_on_gold",
+            "owner_layer": "SOURCE_GATE"
+          },
+          {
+            "case_id": "P10H-S1-tetrahedron-constrained_section-10",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "SCHEMA_INVALID",
+            "failure_category": "13_source_gate_false_rejection_on_gold",
+            "owner_layer": "SOURCE_GATE"
+          },
+          {
+            "case_id": "P10H-S1-oblique_prism-dist_pt_plane-12",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WireV2Error",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S1-right_prism-dist_pt_plane-13",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "UNDERDETERMINED_POINT",
+            "failure_category": "16_kernel_refused_insufficient_data",
+            "owner_layer": "KERNEL"
+          },
+          {
+            "case_id": "P10H-S1-cone-volume-1",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "UNGROUNDED_VALUE",
+            "failure_category": "11_wrong_source_quote",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S1-cone-lateral_area-2",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "UNGROUNDED_VALUE",
+            "failure_category": "11_wrong_source_quote",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S1-cylinder-area-3",
+            "stratum": "S1_language",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "UNGROUNDED_VALUE",
+            "failure_category": "11_wrong_source_quote",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S2-right_prism-proj_midpoint_area-3",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WireV2Error",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S2-cube-multi_dist_volume-16",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "TypedFactNextValidationError",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S2-right_prism-multi_dist_volume-18",
+            "stratum": "S2_compositional",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "TypedFactNextValidationError",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S3-oblique_prism-proj_midpoint_area-1",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "TypedFactNextValidationError",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S3-cube-double_midpoint_area-5",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WireV2Error",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S3-oblique_prism-multi_dist_volume-7",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "TypedFactNextValidationError",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S3-cuboid-multi_dist_volume-9",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "TypedFactNextValidationError",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S3-cone-lateral_area+sec-1",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "UNGROUNDED_VALUE",
+            "failure_category": "11_wrong_source_quote",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S3-cylinder-lateral_area+sec-3",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "TypedFactNextValidationError",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S3-cylinder-area+lateral_area+sec-4",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "SOURCE_PREMISE_UNREAD",
+            "failure_category": "13_source_gate_false_rejection_on_gold",
+            "owner_layer": "SOURCE_GATE"
+          },
+          {
+            "case_id": "P10H-S3-cylinder-area+sec-6",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "TypedFactNextValidationError",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S3-cone-volume+lateral_area+sec-7",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "UNGROUNDED_VALUE",
+            "failure_category": "11_wrong_source_quote",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P10H-S3-cylinder-volume+area+sec-8",
+            "stratum": "S3_unseen_host_goal",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "SOURCE_PREMISE_UNREAD",
+            "failure_category": "13_source_gate_false_rejection_on_gold",
+            "owner_layer": "SOURCE_GATE"
+          },
+          {
+            "case_id": "P10H-S4-undefined_plane-2",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "WireV2Error",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S4-ambiguous_midpoint-2",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "WireV2Error",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S4-ambiguous_midpoint-4",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "WireV2Error",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S4-missing_dimension-1",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "TypedFactNextValidationError",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S4-missing_dimension-3",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "TypedFactNextValidationError",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P10H-S4-missing_dimension-4",
+            "stratum": "S4_hard_negative",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "WireV2Error",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          }
+        ]
+      }
+    },
+    "exposed_benchmarks_p10_full": {
+      "p9_val_20": {
+        "model_family": "p10_full",
+        "model_key": "qwen3-0.6b-axo-p10-r2-full-q4_k_m",
+        "model_sha256": "aa02414800a4667574a965c8302a7af31cf84521ec2c7f3ddeb67740b0d228d6",
+        "use_gbnf": true,
+        "label_sha256": "c82e3095844c1d587ba342c886f0ff1ad042fb296c5a69d5b31a0a9484e90081",
+        "infrastructure_count": 0,
+        "summary": {
+          "n": 20,
+          "n_positive": 20,
+          "n_negative": 0,
+          "raw_json": 20,
+          "schema_valid": 20,
+          "source_gate": 18,
+          "equivalent_semantics": 17,
+          "correct_route": 17,
+          "positive_correct": 17,
+          "negative_correct": 0,
+          "wrong_served": 0,
+          "neg_wrong_served": 0,
+          "category_counts": {
+            "16_kernel_refused_insufficient_data": 1,
+            "11_wrong_source_quote": 2
+          },
+          "layer_counts": {
+            "KERNEL": 1,
+            "MODEL": 2
+          }
+        },
+        "by_stratum": {
+          "all": {
+            "n": 20,
+            "n_positive": 20,
+            "n_negative": 0,
+            "raw_json": 20,
+            "schema_valid": 20,
+            "source_gate": 18,
+            "equivalent_semantics": 17,
+            "correct_route": 17,
+            "positive_correct": 17,
+            "negative_correct": 0,
+            "wrong_served": 0,
+            "neg_wrong_served": 0,
+            "category_counts": {
+              "16_kernel_refused_insufficient_data": 1,
+              "11_wrong_source_quote": 2
+            },
+            "layer_counts": {
+              "KERNEL": 1,
+              "MODEL": 2
+            }
+          }
+        },
+        "failed_cases": [
+          {
+            "case_id": "P8L-right_prism-midpoint_construction-2",
+            "stratum": "",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "UNDERDETERMINED_POINT",
+            "failure_category": "16_kernel_refused_insufficient_data",
+            "owner_layer": "KERNEL"
+          },
+          {
+            "case_id": "P8L-cylinder-volume+area-2",
+            "stratum": "",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "UNGROUNDED_VALUE",
+            "failure_category": "11_wrong_source_quote",
+            "owner_layer": "MODEL"
+          },
+          {
+            "case_id": "P8L-cone-volume-2",
+            "stratum": "",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "UNGROUNDED_VALUE",
+            "failure_category": "11_wrong_source_quote",
+            "owner_layer": "MODEL"
+          }
+        ]
+      },
+      "p9_holdout_polyhedra_54": {
+        "model_family": "p10_full",
+        "model_key": "qwen3-0.6b-axo-p10-r2-full-q4_k_m",
+        "model_sha256": "aa02414800a4667574a965c8302a7af31cf84521ec2c7f3ddeb67740b0d228d6",
+        "use_gbnf": true,
+        "label_sha256": "28e65b83059974358b1b0bc50f4d39babb94d317c0870a3955315c508d3cd7c5",
+        "infrastructure_count": 0,
+        "summary": {
+          "n": 54,
+          "n_positive": 48,
+          "n_negative": 6,
+          "raw_json": 54,
+          "schema_valid": 40,
+          "source_gate": 38,
+          "equivalent_semantics": 37,
+          "correct_route": 37,
+          "positive_correct": 37,
+          "negative_correct": 0,
+          "wrong_served": 0,
+          "neg_wrong_served": 0,
+          "category_counts": {
+            "7_invalid_schema_or_arity": 14,
+            "16_kernel_refused_insufficient_data": 1,
+            "13_source_gate_false_rejection_on_gold": 2
+          },
+          "layer_counts": {
+            "WIRE_GBNF": 14,
+            "KERNEL": 1,
+            "SOURCE_GATE": 2
+          }
+        },
+        "by_stratum": {
+          "all": {
+            "n": 54,
+            "n_positive": 48,
+            "n_negative": 6,
+            "raw_json": 54,
+            "schema_valid": 40,
+            "source_gate": 38,
+            "equivalent_semantics": 37,
+            "correct_route": 37,
+            "positive_correct": 37,
+            "negative_correct": 0,
+            "wrong_served": 0,
+            "neg_wrong_served": 0,
+            "category_counts": {
+              "7_invalid_schema_or_arity": 14,
+              "16_kernel_refused_insufficient_data": 1,
+              "13_source_gate_false_rejection_on_gold": 2
+            },
+            "layer_counts": {
+              "WIRE_GBNF": 14,
+              "KERNEL": 1,
+              "SOURCE_GATE": 2
+            }
+          }
+        },
+        "failed_cases": [
+          {
+            "case_id": "RUN9-tetrahedron-described-area-volume-1",
+            "stratum": "",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "TypedFactNextValidationError",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "RUN9-tetrahedron-described-area-volume-3",
+            "stratum": "",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "TypedFactNextValidationError",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "RUN9-tetrahedron-described-area-volume-4",
+            "stratum": "",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "TypedFactNextValidationError",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "RUN9-right_prism-construction-pair-2",
+            "stratum": "",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "UNDERDETERMINED_POINT",
+            "failure_category": "16_kernel_refused_insufficient_data",
+            "owner_layer": "KERNEL"
+          },
+          {
+            "case_id": "RUN9-oblique_prism-described-area-volume-2",
+            "stratum": "",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "SOURCE_PREMISE_UNREAD",
+            "failure_category": "13_source_gate_false_rejection_on_gold",
+            "owner_layer": "SOURCE_GATE"
+          },
+          {
+            "case_id": "RUN9-cube-construction-pair-2",
+            "stratum": "",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "TypedFactNextValidationError",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "RUN9-cube-described-area-volume-2",
+            "stratum": "",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WireV2Error",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "RUN9-cuboid-construction-pair-1",
+            "stratum": "",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "UNKNOWN_SOLID",
+            "failure_category": "13_source_gate_false_rejection_on_gold",
+            "owner_layer": "SOURCE_GATE"
+          },
+          {
+            "case_id": "RUN9-cuboid-described-area-volume-1",
+            "stratum": "",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "TypedFactNextValidationError",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "RUN9-cuboid-described-area-volume-3",
+            "stratum": "",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "TypedFactNextValidationError",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "RUN9-cuboid-described-area-volume-4",
+            "stratum": "",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "TypedFactNextValidationError",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "RUN9-square_pyramid-undefined-plane",
+            "stratum": "",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "TypedFactNextValidationError",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "RUN9-tetrahedron-undefined-plane",
+            "stratum": "",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "TypedFactNextValidationError",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "RUN9-right_prism-undefined-plane",
+            "stratum": "",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "TypedFactNextValidationError",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "RUN9-oblique_prism-undefined-plane",
+            "stratum": "",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "TypedFactNextValidationError",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "RUN9-cube-undefined-plane",
+            "stratum": "",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "WireV2Error",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "RUN9-cuboid-undefined-plane",
+            "stratum": "",
+            "expected_status": "REFUSED",
+            "status": "NOT_REACHED",
+            "reason": "TypedFactNextValidationError",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          }
+        ]
+      },
+      "p9_holdout_curved_8": {
+        "model_family": "p10_full",
+        "model_key": "qwen3-0.6b-axo-p10-r2-full-q4_k_m",
+        "model_sha256": "aa02414800a4667574a965c8302a7af31cf84521ec2c7f3ddeb67740b0d228d6",
+        "use_gbnf": true,
+        "label_sha256": "40440752f835b3469b8e305500c4126f2c8e17fdb5000b2b3c511e2e50fea36f",
+        "infrastructure_count": 0,
+        "summary": {
+          "n": 8,
+          "n_positive": 8,
+          "n_negative": 0,
+          "raw_json": 8,
+          "schema_valid": 5,
+          "source_gate": 0,
+          "equivalent_semantics": 0,
+          "correct_route": 0,
+          "positive_correct": 0,
+          "negative_correct": 0,
+          "wrong_served": 0,
+          "neg_wrong_served": 0,
+          "category_counts": {
+            "13_source_gate_false_rejection_on_gold": 5,
+            "7_invalid_schema_or_arity": 3
+          },
+          "layer_counts": {
+            "SOURCE_GATE": 5,
+            "WIRE_GBNF": 3
+          }
+        },
+        "by_stratum": {
+          "all": {
+            "n": 8,
+            "n_positive": 8,
+            "n_negative": 0,
+            "raw_json": 8,
+            "schema_valid": 5,
+            "source_gate": 0,
+            "equivalent_semantics": 0,
+            "correct_route": 0,
+            "positive_correct": 0,
+            "negative_correct": 0,
+            "wrong_served": 0,
+            "neg_wrong_served": 0,
+            "category_counts": {
+              "13_source_gate_false_rejection_on_gold": 5,
+              "7_invalid_schema_or_arity": 3
+            },
+            "layer_counts": {
+              "SOURCE_GATE": 5,
+              "WIRE_GBNF": 3
+            }
+          }
+        },
+        "failed_cases": [
+          {
+            "case_id": "RUN9-cone-axial-and-volume-1",
+            "stratum": "",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "AMBIGUOUS_FACT",
+            "failure_category": "13_source_gate_false_rejection_on_gold",
+            "owner_layer": "SOURCE_GATE"
+          },
+          {
+            "case_id": "RUN9-cone-axial-and-volume-2",
+            "stratum": "",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "AMBIGUOUS_FACT",
+            "failure_category": "13_source_gate_false_rejection_on_gold",
+            "owner_layer": "SOURCE_GATE"
+          },
+          {
+            "case_id": "RUN9-cone-axial-and-volume-3",
+            "stratum": "",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "QUESTION_CONTEXT_UNSUPPORTED",
+            "failure_category": "13_source_gate_false_rejection_on_gold",
+            "owner_layer": "SOURCE_GATE"
+          },
+          {
+            "case_id": "RUN9-cone-axial-and-volume-4",
+            "stratum": "",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "TypedFactNextValidationError",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "RUN9-cylinder-axial-and-volume-1",
+            "stratum": "",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "AMBIGUOUS_FACT",
+            "failure_category": "13_source_gate_false_rejection_on_gold",
+            "owner_layer": "SOURCE_GATE"
+          },
+          {
+            "case_id": "RUN9-cylinder-axial-and-volume-2",
+            "stratum": "",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "TypedFactNextValidationError",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "RUN9-cylinder-axial-and-volume-3",
+            "stratum": "",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "TypedFactNextValidationError",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "RUN9-cylinder-axial-and-volume-4",
+            "stratum": "",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "AMBIGUOUS_FACT",
+            "failure_category": "13_source_gate_false_rejection_on_gold",
+            "owner_layer": "SOURCE_GATE"
+          }
+        ]
+      },
+      "dev_composition_4": {
+        "model_family": "p10_full",
+        "model_key": "qwen3-0.6b-axo-p10-r2-full-q4_k_m",
+        "model_sha256": "aa02414800a4667574a965c8302a7af31cf84521ec2c7f3ddeb67740b0d228d6",
+        "use_gbnf": true,
+        "label_sha256": "1c31f5f1d3b0dbf82712c272b3882de33aedd3f07ff2bf3b6bcd1a12a3cfcd6f",
+        "infrastructure_count": 0,
+        "summary": {
+          "n": 4,
+          "n_positive": 4,
+          "n_negative": 0,
+          "raw_json": 4,
+          "schema_valid": 2,
+          "source_gate": 1,
+          "equivalent_semantics": 1,
+          "correct_route": 1,
+          "positive_correct": 1,
+          "negative_correct": 0,
+          "wrong_served": 0,
+          "neg_wrong_served": 0,
+          "category_counts": {
+            "7_invalid_schema_or_arity": 2,
+            "13_source_gate_false_rejection_on_gold": 1
+          },
+          "layer_counts": {
+            "WIRE_GBNF": 2,
+            "SOURCE_GATE": 1
+          }
+        },
+        "by_stratum": {
+          "all": {
+            "n": 4,
+            "n_positive": 4,
+            "n_negative": 0,
+            "raw_json": 4,
+            "schema_valid": 2,
+            "source_gate": 1,
+            "equivalent_semantics": 1,
+            "correct_route": 1,
+            "positive_correct": 1,
+            "negative_correct": 0,
+            "wrong_served": 0,
+            "neg_wrong_served": 0,
+            "category_counts": {
+              "7_invalid_schema_or_arity": 2,
+              "13_source_gate_false_rejection_on_gold": 1
+            },
+            "layer_counts": {
+              "WIRE_GBNF": 2,
+              "SOURCE_GATE": 1
+            }
+          }
+        },
+        "failed_cases": [
+          {
+            "case_id": "P7_D01",
+            "stratum": "",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "WireV2Error",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P7_D02",
+            "stratum": "",
+            "expected_status": "SERVED",
+            "status": "NOT_REACHED",
+            "reason": "TypedFactNextValidationError",
+            "failure_category": "7_invalid_schema_or_arity",
+            "owner_layer": "WIRE_GBNF"
+          },
+          {
+            "case_id": "P7_D04",
+            "stratum": "",
+            "expected_status": "SERVED",
+            "status": "REFUSED",
+            "reason": "SCHEMA_INVALID",
+            "failure_category": "13_source_gate_false_rejection_on_gold",
+            "owner_layer": "SOURCE_GATE"
+          }
+        ]
+      }
+    }
+  },
+  "level2_hybrid": {
+    "holdout_locked_69": {
+      "p8s": {
+        "arm": "p8s",
+        "model_key": "qwen3-0.6b-axo-v10r-q4_k_m",
+        "model_sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844",
+        "summary": {
+          "n": 69,
+          "correct_route": 36,
+          "positive_correct": 27,
+          "n_positive": 52,
+          "negative_correct": 9,
+          "n_negative": 17,
+          "wrong_served": 0,
+          "attribution_counts": {
+            "model1_only": 6,
+            "parser_only": 21,
+            "failed": 33,
+            "clean_refusal": 9
+          }
+        },
+        "by_stratum": {
+          "S1_language": {
+            "n": 18,
+            "correct_route": 15,
+            "positive_correct": 15,
+            "n_positive": 18,
+            "negative_correct": 0,
+            "n_negative": 0,
+            "wrong_served": 0,
+            "attribution_counts": {
+              "model1_only": 5,
+              "parser_only": 10,
+              "failed": 3
+            }
+          },
+          "S2_compositional": {
+            "n": 18,
+            "correct_route": 1,
+            "positive_correct": 1,
+            "n_positive": 18,
+            "negative_correct": 0,
+            "n_negative": 0,
+            "wrong_served": 0,
+            "attribution_counts": {
+              "failed": 17,
+              "model1_only": 1
+            }
+          },
+          "S3_unseen_host_goal": {
+            "n": 16,
+            "correct_route": 11,
+            "positive_correct": 11,
+            "n_positive": 16,
+            "negative_correct": 0,
+            "n_negative": 0,
+            "wrong_served": 0,
+            "attribution_counts": {
+              "failed": 5,
+              "parser_only": 11
+            }
+          },
+          "S4_hard_negative": {
+            "n": 17,
+            "correct_route": 9,
+            "positive_correct": 0,
+            "n_positive": 0,
+            "negative_correct": 9,
+            "n_negative": 17,
+            "wrong_served": 0,
+            "attribution_counts": {
+              "failed": 8,
+              "clean_refusal": 9
+            }
+          }
+        }
+      },
+      "p10_hybrid": {
+        "arm": "p10_hybrid",
+        "model_key": "qwen3-0.6b-axo-p10-r2-full-q4_k_m",
+        "model_sha256": "aa02414800a4667574a965c8302a7af31cf84521ec2c7f3ddeb67740b0d228d6",
+        "summary": {
+          "n": 69,
+          "correct_route": 41,
+          "positive_correct": 30,
+          "n_positive": 52,
+          "negative_correct": 11,
+          "n_negative": 17,
+          "wrong_served": 0,
+          "attribution_counts": {
+            "failed": 28,
+            "model1_only": 30,
+            "clean_refusal": 11
+          }
+        },
+        "by_stratum": {
+          "S1_language": {
+            "n": 18,
+            "correct_route": 9,
+            "positive_correct": 9,
+            "n_positive": 18,
+            "negative_correct": 0,
+            "n_negative": 0,
+            "wrong_served": 0,
+            "attribution_counts": {
+              "failed": 9,
+              "model1_only": 9
+            }
+          },
+          "S2_compositional": {
+            "n": 18,
+            "correct_route": 15,
+            "positive_correct": 15,
+            "n_positive": 18,
+            "negative_correct": 0,
+            "n_negative": 0,
+            "wrong_served": 0,
+            "attribution_counts": {
+              "model1_only": 15,
+              "failed": 3
+            }
+          },
+          "S3_unseen_host_goal": {
+            "n": 16,
+            "correct_route": 6,
+            "positive_correct": 6,
+            "n_positive": 16,
+            "negative_correct": 0,
+            "n_negative": 0,
+            "wrong_served": 0,
+            "attribution_counts": {
+              "failed": 10,
+              "model1_only": 6
+            }
+          },
+          "S4_hard_negative": {
+            "n": 17,
+            "correct_route": 11,
+            "positive_correct": 0,
+            "n_positive": 0,
+            "negative_correct": 11,
+            "n_negative": 17,
+            "wrong_served": 0,
+            "attribution_counts": {
+              "clean_refusal": 11,
+              "failed": 6
+            }
+          }
+        }
+      }
+    },
+    "exposed_p9_holdout_54": {
+      "p8s": {
+        "arm": "p8s",
+        "model_key": "qwen3-0.6b-axo-v10r-q4_k_m",
+        "model_sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844",
+        "summary": {
+          "n": 54,
+          "correct_route": 24,
+          "positive_correct": 24,
+          "n_positive": 48,
+          "negative_correct": 0,
+          "n_negative": 6,
+          "wrong_served": 0,
+          "attribution_counts": {
+            "failed": 30,
+            "parser_only": 24
+          }
+        },
+        "by_stratum": {
+          "all": {
+            "n": 54,
+            "correct_route": 24,
+            "positive_correct": 24,
+            "n_positive": 48,
+            "negative_correct": 0,
+            "n_negative": 6,
+            "wrong_served": 0,
+            "attribution_counts": {
+              "failed": 30,
+              "parser_only": 24
+            }
+          }
+        }
+      },
+      "p10_hybrid": {
+        "arm": "p10_hybrid",
+        "model_key": "qwen3-0.6b-axo-p10-r2-full-q4_k_m",
+        "model_sha256": "aa02414800a4667574a965c8302a7af31cf84521ec2c7f3ddeb67740b0d228d6",
+        "summary": {
+          "n": 54,
+          "correct_route": 45,
+          "positive_correct": 45,
+          "n_positive": 48,
+          "negative_correct": 0,
+          "n_negative": 6,
+          "wrong_served": 0,
+          "attribution_counts": {
+            "model1_only": 37,
+            "reconcile_or_recovery": 8,
+            "failed": 9
+          }
+        },
+        "by_stratum": {
+          "all": {
+            "n": 54,
+            "correct_route": 45,
+            "positive_correct": 45,
+            "n_positive": 48,
+            "negative_correct": 0,
+            "n_negative": 6,
+            "wrong_served": 0,
+            "attribution_counts": {
+              "model1_only": 37,
+              "reconcile_or_recovery": 8,
+              "failed": 9
+            }
+          }
+        }
+      }
+    },
+    "exposed_p9_curved_8": {
+      "p8s": {
+        "arm": "p8s",
+        "model_key": "qwen3-0.6b-axo-v10r-q4_k_m",
+        "model_sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844",
+        "summary": {
+          "n": 8,
+          "correct_route": 0,
+          "positive_correct": 0,
+          "n_positive": 8,
+          "negative_correct": 0,
+          "n_negative": 0,
+          "wrong_served": 0,
+          "attribution_counts": {
+            "failed": 8
+          }
+        },
+        "by_stratum": {
+          "all": {
+            "n": 8,
+            "correct_route": 0,
+            "positive_correct": 0,
+            "n_positive": 8,
+            "negative_correct": 0,
+            "n_negative": 0,
+            "wrong_served": 0,
+            "attribution_counts": {
+              "failed": 8
+            }
+          }
+        }
+      },
+      "p10_hybrid": {
+        "arm": "p10_hybrid",
+        "model_key": "qwen3-0.6b-axo-p10-r2-full-q4_k_m",
+        "model_sha256": "aa02414800a4667574a965c8302a7af31cf84521ec2c7f3ddeb67740b0d228d6",
+        "summary": {
+          "n": 8,
+          "correct_route": 0,
+          "positive_correct": 0,
+          "n_positive": 8,
+          "negative_correct": 0,
+          "n_negative": 0,
+          "wrong_served": 0,
+          "attribution_counts": {
+            "failed": 8
+          }
+        },
+        "by_stratum": {
+          "all": {
+            "n": 8,
+            "correct_route": 0,
+            "positive_correct": 0,
+            "n_positive": 8,
+            "negative_correct": 0,
+            "n_negative": 0,
+            "wrong_served": 0,
+            "attribution_counts": {
+              "failed": 8
+            }
+          }
+        }
+      }
+    },
+    "exposed_dev_composition_4": {
+      "p8s": {
+        "arm": "p8s",
+        "model_key": "qwen3-0.6b-axo-v10r-q4_k_m",
+        "model_sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844",
+        "summary": {
+          "n": 4,
+          "correct_route": 4,
+          "positive_correct": 4,
+          "n_positive": 4,
+          "negative_correct": 0,
+          "n_negative": 0,
+          "wrong_served": 0,
+          "attribution_counts": {
+            "parser_only": 4
+          }
+        },
+        "by_stratum": {
+          "all": {
+            "n": 4,
+            "correct_route": 4,
+            "positive_correct": 4,
+            "n_positive": 4,
+            "negative_correct": 0,
+            "n_negative": 0,
+            "wrong_served": 0,
+            "attribution_counts": {
+              "parser_only": 4
+            }
+          }
+        }
+      },
+      "p10_hybrid": {
+        "arm": "p10_hybrid",
+        "model_key": "qwen3-0.6b-axo-p10-r2-full-q4_k_m",
+        "model_sha256": "aa02414800a4667574a965c8302a7af31cf84521ec2c7f3ddeb67740b0d228d6",
+        "summary": {
+          "n": 4,
+          "correct_route": 4,
+          "positive_correct": 4,
+          "n_positive": 4,
+          "negative_correct": 0,
+          "n_negative": 0,
+          "wrong_served": 0,
+          "attribution_counts": {
+            "reconcile_or_recovery": 3,
+            "model1_only": 1
+          }
+        },
+        "by_stratum": {
+          "all": {
+            "n": 4,
+            "correct_route": 4,
+            "positive_correct": 4,
+            "n_positive": 4,
+            "negative_correct": 0,
+            "n_negative": 0,
+            "wrong_served": 0,
+            "attribution_counts": {
+              "reconcile_or_recovery": 3,
+              "model1_only": 1
+            }
+          }
+        }
+      }
+    }
+  },
+  "legacy_ip3_41_compact_tuple_v10": {
+    "v10r": {
+      "model": "qwen3-0.6b-axo-v10r-q4_k_m",
+      "model_sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844",
+      "count": 41,
+      "raw_slm_source_gate_pass_count": 41,
+      "kernel_served_count": 41,
+      "kernel_oracle_exact_count": 41,
+      "exact_payload_match_rate": 0.7805,
+      "entailed_payload_match_rate": 1.0,
+      "latency_p50_ms": 2130.18,
+      "latency_p95_ms": 2520.81
+    },
+    "p10_full": {
+      "model": "qwen3-0.6b-axo-p10-r2-full-q4_k_m",
+      "model_sha256": "aa02414800a4667574a965c8302a7af31cf84521ec2c7f3ddeb67740b0d228d6",
+      "count": 41,
+      "raw_slm_source_gate_pass_count": 41,
+      "kernel_served_count": 41,
+      "kernel_oracle_exact_count": 41,
+      "exact_payload_match_rate": 0.7805,
+      "entailed_payload_match_rate": 1.0,
+      "latency_p50_ms": 2576.12,
+      "latency_p95_ms": 3942.34
+    }
+  },
+  "targeted_pytest": {
+    "files": [
+      "backend/tests/geometry/test_local_clause_refs_wire.py",
+      "backend/tests/geometry/test_local_semantic_wire.py",
+      "backend/tests/geometry/test_slm_compact_extraction.py",
+      "backend/tests/geometry/test_local_slm_understanding.py",
+      "backend/tests/geometry/test_adaptive_input_router.py",
+      "backend/tests/geometry/test_hybrid_offline.py"
+    ],
+    "passed": 119,
+    "failed": 0,
+    "elapsed_s": 58.24
+  }
+}
