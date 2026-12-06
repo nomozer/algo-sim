@@ -335,7 +335,7 @@ class VACLCuratorStore:
                     eligibility_receipt.feedback_id,
                     eligibility_receipt.verification_id,
                     eligibility_receipt.classification,
-                    1 if (eligibility_receipt.eligible and not suppress_as_duplicate and not has_preference_conflict) else 0,
+                    1 if (eligibility_receipt.eligible and eligibility_receipt.preference_training_eligible and not suppress_as_duplicate and not has_preference_conflict) else 0,
                     "INELIGIBLE" if (suppress_as_duplicate or has_preference_conflict) else eligibility_receipt.eligibility_status,
                     (
                         "CONFLICT_QUARANTINED"
@@ -429,13 +429,13 @@ class VACLCuratorStore:
                         ps.preference_semantic,
                         ps.source_actor_digest,
                         1 if ps.training_permission else 0,
-                        "ELIGIBLE" if eligibility_receipt.eligible else "INELIGIBLE",
+                        "ELIGIBLE" if (eligibility_receipt.eligible and eligibility_receipt.preference_training_eligible) else "INELIGIBLE",
                         eligibility_receipt.exclusion_reason,
                         json.dumps(ps.to_dict(), ensure_ascii=False),
                         ps.created_at_utc,
                     ),
                 )
-                if eligibility_receipt.eligible:
+                if eligibility_receipt.eligible and eligibility_receipt.preference_training_eligible:
                     admitted_ids.append(ps.sample_id)
 
             conn.commit()

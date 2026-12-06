@@ -319,12 +319,14 @@ function doMoMatTrongTam(
   huong: Diem3,
   matTrongTam: readonly Diem3[],
   coKhoiCong = false,
-): { tb: number; minNghieng: number; coMatDung: boolean } {
-  if (matTrongTam.length === 0) return { tb: 0, minNghieng: 1, coMatDung: false };
+): { tb: number; minNghieng: number; coMatDung: boolean; minDay: number; coMatDay: boolean } {
+  if (matTrongTam.length === 0) return { tb: 0, minNghieng: 1, coMatDung: false, minDay: 1, coMatDay: false };
   const d = chuan(huong);
   let tong = 0;
   let minNghieng = Infinity;
   let coMatDung = false;
+  let minDay = Infinity;
+  let coMatDay = false;
   let dem = 0;
   for (const rawN of matTrongTam) {
     const len = Math.hypot(...rawN);
@@ -339,12 +341,17 @@ function doMoMatTrongTam(
     if (Math.abs(n[2]) < 0.90) {
       coMatDung = true;
       minNghieng = Math.min(minNghieng, mo);
+    } else if (Math.abs(n[2]) >= 0.85) {
+      coMatDay = true;
+      minDay = Math.min(minDay, mo);
     }
   }
   return {
     tb: dem > 0 ? tong / dem : 0,
     minNghieng: Number.isFinite(minNghieng) ? minNghieng : 1,
     coMatDung,
+    minDay: Number.isFinite(minDay) ? minDay : 1,
+    coMatDay,
   };
 }
 
@@ -495,7 +502,7 @@ export function chonHuongNhin(
     const napMo = kiemMoPhoiCanhNapDaDien(camEst, matCap);
     const datKhongDetNap = truInfo.hopLe && napMo && tiepDienInfo.hopLe;
     const datCoBan = datNguong(q, tran) && datKhongDetNap;
-    const datMo = (!mo.coMatDung || mo.minNghieng >= 0.55) && tiepDienInfo.hopLe;
+    const datMo = (!mo.coMatDung || mo.minNghieng >= 0.55) && (!mo.coMatDay || mo.minDay >= 0.34) && tiepDienInfo.hopLe;
     return { huong, q, mo, truInfo, tiepDienInfo, datKhongDetNap, datCoBan, datDayDu: datCoBan && datMo };
   });
   const coUngVienMo = danhSach.some((x) => x.datDayDu);

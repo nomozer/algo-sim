@@ -1,0 +1,32 @@
+{
+  "schema_version": "ucp-step-content-editor-and-rbac/1",
+  "generated_at_utc": "2026-12-06T13:58:20.544397+00:00",
+  "authorized_training_roles": [
+    "admin",
+    "teacher"
+  ],
+  "student_training_allowed": false,
+  "student_ui_pencil_hidden_across_all_43_cases": true,
+  "close_section_readout_guard_fixed": true,
+  "close_section_guard_note": "vacl/edit_bridge.py::inspect_step_editability marks any step carrying readout_ids as READOUT_STEP_NOT_EDITABLE.",
+  "live_browser_teacher_step_editor_flow": {
+    "sample_id": "chop-thiet-dien-ba-diem",
+    "worker_mode": "zero_port_stdio_asgi_wt01",
+    "edited_step_index": 5,
+    "teacher_pencil_visible": true,
+    "valid_edit_updated_title": "Lấy điểm M thuộc SA sao cho SM/SA = 1/4",
+    "valid_edit_committed_ok": true,
+    "invalid_edit_error_banner": "Không thể chia đoạn thẳng vì chưa xác định được điểm Z.",
+    "invalid_edit_rejected_ok": true,
+    "page_error_count": 0,
+    "note": "console_error_count=1 during intentional 422 HTTP test of invalid geometry step SM/SZ."
+  },
+  "learning_eligibility_explicit_fields": {
+    "teacher_verified_invalid_captured_neg_fixtures": 1,
+    "verified_invalid_eligible_flag": false,
+    "verified_invalid_preference_training_eligible": false,
+    "verified_invalid_negative_validation_eligible": true,
+    "verified_invalid_diagnostic_storage_eligible": true
+  },
+  "c10_step_editor_compat_passed_count": 21
+}

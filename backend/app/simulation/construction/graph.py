@@ -1349,7 +1349,7 @@ def _friendly_learner_text(
             if s_out and not MACHINE_ID_RE.search(s_out) and s_out not in out_syms:
                 out_syms.append(s_out)
         out_clause = (
-            f"tia {out_syms[0]} và mặt phẳng góc nhị diện {out_syms[1]}"
+            f"cặp tia {out_syms[0]} và {out_syms[1]}"
             if len(out_syms) >= 2
             else (out_syms[0] if out_syms else "hai tia vuông góc")
         )

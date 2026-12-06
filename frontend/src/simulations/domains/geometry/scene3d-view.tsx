@@ -5007,8 +5007,12 @@ export function Scene3DWorkspace({
     depIds: [...stepHighlightTargets.depIds].sort(),
   });
   const sphereFormationSpecs = useMemo(() => {
-    const isFirstPedStep = pedSteps.length > 0 ? activePedStep === pedSteps[0] : buoc === 0;
-    if (!isFirstPedStep) return [];
+    const activePedIndex = activePedStep ? pedSteps.indexOf(activePedStep) : -1;
+    const prevAnchor = activePedIndex > 0 ? pedSteps[activePedIndex - 1]?.anchor ?? -1 : -1;
+    const prevPresentIds =
+      prevAnchor >= 0
+        ? new Set(objectsAt(scene, prevAnchor).map((o) => o.id))
+        : new Set<string>();
     const presentIds = new Set(objectsAt(scene, buoc).map((o) => o.id));
     const byId = new Map(scene.objects.map((o) => [o.id, o]));
     const specs: {
@@ -5019,15 +5023,19 @@ export function Scene3DWorkspace({
       segKey: string | null;
     }[] = [];
     for (const o of scene.objects) {
-      if (o.type !== "curved_solid" || o.curved_kind !== "ball" || !o.anchor || !presentIds.has(o.id)) continue;
-      if (classifySphereSemanticRole(scene, o) !== "STANDALONE_SPHERE") continue;
+      if (o.type !== "curved_solid" || o.curved_kind !== "ball" || !o.anchor) continue;
+      if (!presentIds.has(o.id) || prevPresentIds.has(o.id)) continue;
       const radCandId = `${o.id}__radius`;
+      const circRadCandId = `seg_circ_radius_${o.id}`;
       const radSeg = presentIds.has(radCandId)
         ? byId.get(radCandId)
-        : scene.objects.find((cand) => {
-            if (cand.type !== "segment3" || !presentIds.has(cand.id)) return false;
-            return classifyCurvedSegmentRole(scene, cand)?.kind === "radius";
-          });
+        : presentIds.has(circRadCandId)
+          ? byId.get(circRadCandId)
+          : scene.objects.find((cand) => {
+              if (cand.type !== "segment3" || !presentIds.has(cand.id)) return false;
+              if ((cand.display_group ?? []).includes("sphere_radius")) return true;
+              return classifyCurvedSegmentRole(scene, cand)?.kind === "radius";
+            });
       const origin = toVec3(o.anchor);
       let refPtId: string | null = null;
       let segKey: string | null = null;

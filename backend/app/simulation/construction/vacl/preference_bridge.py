@@ -570,7 +570,7 @@ def extract_98d_preference_samples(
             "created_at_utc": now_utc,
         })
 
-    if not rcp.eligible or len(cands) < 2:
+    if not (rcp.eligible and rcp.preference_training_eligible) or len(cands) < 2:
         return {
             "preference_samples": [],
             "negative_fixtures": negative_fixtures,

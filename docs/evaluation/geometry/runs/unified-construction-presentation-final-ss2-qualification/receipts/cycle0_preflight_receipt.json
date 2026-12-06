@@ -1,0 +1,55 @@
+{
+  "schema_version": "ucp-cycle0-preflight-receipt/1",
+  "generated_at_utc": "2026-12-06T12:55:35.650213+00:00",
+  "run_id": "unified-construction-presentation-final-ss2-qualification",
+  "worktree_id": "WT-01",
+  "branch": "feat/geometry-model2-development",
+  "baseline_head_commit": "c1183d7f1702e94335301cfefe5799164103ae9c",
+  "expected_ecqclq_commit": "c1183d7f1702e94335301cfefe5799164103ae9c",
+  "cpseq_source_commit": "28b0d933a92c3d0a899826cdff7d6ab0ae5faf54",
+  "cpseq_backend_app_tree": "38432de48f5cc07d807b57775e4b65928a67c39e",
+  "cpseq_ancestor_of_head": true,
+  "rel98_repo_relpath": "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-unified-rel98-candidate.json",
+  "rel98_artifact_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+  "rel98_authoritative_sha256_expected": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+  "rel98_sha256_match": true,
+  "rel98_weights_sha256": "3417fb2678a680d945e5b121e6b9a0455e6a63832c73aaff55b46b8d2a4b6bca",
+  "prompt_typo_note": "Prompt line 120 contained '28a0c233'; authoritative artifact and manifest digest verified as 'efc30dde...28a0a2338fdf92580'.",
+  "production_defaults": {
+    "DEFAULT_SEARCH_ENGINE": "optimized",
+    "DEFAULT_MODEL2_POLICY_PROFILE": "v5_shipped",
+    "operator_contract_hash_v2": "be5d09cbf387319c"
+  },
+  "cache_version": "166",
+  "d_free_gib": 33.206,
+  "frontend_build_setup": {
+    "node_modules_junction_in_wt01": true,
+    "vite_cache_dir": "frontend/.vite-cache",
+    "wt_main_untouched": true
+  },
+  "shared_file_ownership_plan": {
+    "ss2_owned_backend": [
+      "backend/app/simulation/construction/educational_presentation.py",
+      "backend/app/simulation/construction/presentation_adapter.py",
+      "backend/app/simulation/construction/graph.py",
+      "backend/app/simulation/construction/vacl/schema.py",
+      "backend/app/simulation/construction/vacl/edit_bridge.py",
+      "backend/app/simulation/construction/vacl/preference_bridge.py",
+      "backend/app/simulation/construction/vacl/curator.py",
+      "backend/app/simulation/construction/vacl/trainer.py"
+    ],
+    "shared_requires_coordinated_integration": [
+      "backend/app/simulation/geometry_functions/construction_continuity.py",
+      "frontend/src/components/ConstructionPlanSwitcher.tsx",
+      "frontend/src/components/SimulationWorkspace.tsx",
+      "frontend/src/simulations/domains/geometry/scene3d-semantic-policy.ts",
+      "frontend/src/simulations/domains/geometry/scene3d-student-presentation-policy.ts",
+      "frontend/src/simulations/domains/geometry/scene3d-auxiliary.ts",
+      "frontend/src/simulations/domains/geometry/scene3d-camera.ts",
+      "frontend/src/simulations/domains/geometry/scene3d-view.tsx",
+      "frontend/src/styles/global.css",
+      "frontend/src/data/geometry-samples.json (if needed)",
+      "frontend/src/data/advanced-geometry-samples.json (if needed)"
+    ]
+  }
+}

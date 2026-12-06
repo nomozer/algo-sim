@@ -270,7 +270,12 @@ def inspect_step_editability(ctx: ConstructionEditContext, step_id: str) -> Step
             learner_text=ltext,
         )
 
-    if step.get("semantic_kind") == "FINAL_RESULT" or p_role == "OBSERVATION" or (objs and all(o.get("type") == "quantity" for o in objs)):
+    if (
+        step.get("semantic_kind") == "FINAL_RESULT"
+        or p_role == "OBSERVATION"
+        or bool(step.get("readout_ids"))
+        or (objs and all(o.get("type") == "quantity" for o in objs))
+    ):
         return StepEditabilityInfo(
             step_id=step_id,
             step_index=sidx,
@@ -520,6 +525,9 @@ def apply_verified_b7b_step_edit(
         student_bundle: dict[str, Any] | None = None,
         m1_diag: dict[str, Any] | None = None,
         proposed_act: dict[str, Any] | None = None,
+        diagnostic_storage_eligible: bool = True,
+        negative_validation_eligible: bool = False,
+        preference_training_eligible: bool | None = None,
     ) -> VerifiedFeedbackOutcome:
         ver_rec_no_sig = VerifiedCorrectionRecord(
             verification_id=ver_id,
@@ -552,6 +560,7 @@ def apply_verified_b7b_step_edit(
         ver_sig = sign_server_receipt(ver_rec_no_sig.signing_payload())
         ver_rec = VerifiedCorrectionRecord(**{**ver_rec_no_sig.to_dict(), "server_receipt_sig": ver_sig})
 
+        pref_elig = eligible if preference_training_eligible is None else preference_training_eligible
         rcp_no_sig = LearningEligibilityReceipt(
             receipt_id=rcp_id,
             feedback_id=fb_id,
@@ -567,6 +576,9 @@ def apply_verified_b7b_step_edit(
             decided_by="vacl_server_auto_gate",
             server_receipt_sig="",
             decided_at_utc=now_utc,
+            diagnostic_storage_eligible=diagnostic_storage_eligible,
+            negative_validation_eligible=negative_validation_eligible,
+            preference_training_eligible=pref_elig,
         )
         rcp_sig = sign_server_receipt(rcp_no_sig.signing_payload())
         rcp = LearningEligibilityReceipt(**{**rcp_no_sig.to_dict(), "server_receipt_sig": rcp_sig})
@@ -780,6 +792,7 @@ def apply_verified_b7b_step_edit(
         )
     except SE.StepEditRefusal as exc:
         cls, attr = _classify_refusal(exc.error_code, str(exc), student_proposal=proposal_env)
+        neg_elig = bool(cls == "VERIFIED_INVALID" and effective_perm and exc.error_code not in _UNSUPPORTED_REFUSAL_CODES)
         return _finalize(
             classification=cls,
             attribution=attr,
@@ -788,13 +801,16 @@ def apply_verified_b7b_step_edit(
             downstream_ok=False, method_equiv=False, student_safe=True,
             diag_code=exc.error_code,
             diag_detail=str(exc),
-            # Verified mathematical invalid proposals can still become diagnostic/negative evidence (checked by preference_bridge)
-            eligible=(cls == "VERIFIED_INVALID" and effective_perm and exc.error_code not in _UNSUPPORTED_REFUSAL_CODES),
-            elig_status="ELIGIBLE" if (cls == "VERIFIED_INVALID" and effective_perm) else "INELIGIBLE",
-            elig_reasons=("verified_invalid_negative_evidence",) if (cls == "VERIFIED_INVALID" and effective_perm) else (f"refusal:{exc.error_code}",),
-            excl_reason=None if (cls == "VERIFIED_INVALID" and effective_perm) else (
+            # Verified mathematical invalid proposals are NEVER eligible for preference training; authorized ones may serve only as negative validation/diagnostic evidence.
+            eligible=False,
+            elig_status="DIAGNOSTIC_AND_NEGATIVE_VALIDATION_ONLY" if neg_elig else "INELIGIBLE",
+            elig_reasons=("verified_invalid_negative_evidence",) if neg_elig else (f"refusal:{exc.error_code}",),
+            excl_reason="NEGATIVE_VALIDATION_ONLY_NOT_PREFERENCE_TRAINING" if neg_elig else (
                 "PRIVACY_OR_PERMISSION_DENIED" if (has_pii or not training_permission) else exc.error_code
             ),
+            diagnostic_storage_eligible=True,
+            negative_validation_eligible=neg_elig,
+            preference_training_eligible=False,
             proposed_act=proposed_act,
         )
 
@@ -897,6 +913,7 @@ def apply_verified_b7b_step_edit(
         diag_code = "EQUIVALENT_CONSTRUCTION_METHOD"
 
     elig_auto = bool(val_ok and student_safe and cls in ("VERIFIED_CORRECTION", "VERIFIED_EQUIVALENT_ALTERNATIVE", "VERIFIED_VALID_NON_PREFERRED"))
+    pref_elig_auto = bool(val_ok and student_safe and cls in ("VERIFIED_CORRECTION", "VERIFIED_VALID_NON_PREFERRED"))
     return _finalize(
         classification=cls,
         attribution=attr,
@@ -914,6 +931,9 @@ def apply_verified_b7b_step_edit(
         elig_status="ELIGIBLE" if elig_auto else "INELIGIBLE",
         elig_reasons=("server_verified_premises_goal_continuity_student_safe", f"classification:{cls}"),
         excl_reason=None if elig_auto else "STUDENT_PROJECTION_UNSAFE",
+        diagnostic_storage_eligible=True,
+        negative_validation_eligible=False,
+        preference_training_eligible=pref_elig_auto,
         edit_result=edit_res,
         rebuilt_scene3d=after_scene,
         student_bundle=student_bundle,

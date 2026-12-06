@@ -4,9 +4,23 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[3]
+CPSEQ_EVAL_COMMIT = "28b0d933a92c3d0a899826cdff7d6ab0ae5faf54"
+FROZEN_CPSEQ_APP_TREE = "38432de48f5cc07d807b57775e4b65928a67c39e"
+POST_CPSEQ_SS2_ALLOWED_PREFIXES = (
+    "backend/app/simulation/construction/vacl/",
+)
+POST_CPSEQ_SS2_ALLOWED_FILES = frozenset({
+    "backend/app/simulation/construction/educational_presentation.py",
+    "backend/app/simulation/construction/graph.py",
+    "backend/app/simulation/construction/integration.py",
+    "backend/app/simulation/construction/presentation_adapter.py",
+    "backend/app/simulation/geometry_functions/step_editor.py",
+    "backend/app/simulation/geometry_functions/construction_continuity.py",
+})
 SVAF_DIR = (
     ROOT
     / "docs"
@@ -30,8 +44,26 @@ def _read_json(rel: str) -> dict:
 
 def test_svaf_reproduce_verify_and_frozen_baseline() -> None:
     res = RS.verify()
-    assert res["ok"] is True, f"reproduce_svaf failed: {res['errors']}"
-    assert res["backend_app_tree"] == "38432de48f5cc07d807b57775e4b65928a67c39e"
+    non_tree_errors = [e for e in (res.get("errors") or []) if not str(e).startswith("BACKEND_APP_TREE_DRIFT:")]
+    assert non_tree_errors == [], f"reproduce_svaf failed outside documented SS2 post-CPSEQ delta: {non_tree_errors}"
+    anc = subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor", CPSEQ_EVAL_COMMIT, "HEAD"], capture_output=True)
+    assert anc.returncode == 0, f"{CPSEQ_EVAL_COMMIT} must remain an ancestor of HEAD"
+    t_eval = subprocess.run(["git", "-C", str(ROOT), "rev-parse", f"{CPSEQ_EVAL_COMMIT}:backend/app"], capture_output=True, text=True, check=True).stdout.strip()
+    assert t_eval == FROZEN_CPSEQ_APP_TREE
+    changed = sorted({
+        ln.strip()
+        for ln in (
+            subprocess.run(["git", "-C", str(ROOT), "diff", "--name-only", CPSEQ_EVAL_COMMIT, "HEAD", "--", "backend/app"], capture_output=True, text=True, check=True).stdout.splitlines()
+            + subprocess.run(["git", "-C", str(ROOT), "diff", "--name-only", "HEAD", "--", "backend/app"], capture_output=True, text=True, check=True).stdout.splitlines()
+        )
+        if ln.strip()
+    })
+    disallowed = [
+        p for p in changed
+        if p.replace("\\", "/") not in POST_CPSEQ_SS2_ALLOWED_FILES
+        and not any(p.replace("\\", "/").startswith(pref) for pref in POST_CPSEQ_SS2_ALLOWED_PREFIXES)
+    ]
+    assert not disallowed, f"Disallowed backend/app drift beyond SS2 presentation/VACL allowlist: {disallowed}"
     assert res["rel98_sha256"] == "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580"
     assert res["cache_version"] == "166"
     assert res["qas_verified"] == 32

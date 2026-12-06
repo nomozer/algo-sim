@@ -1,0 +1,32 @@
+{
+  "schema_version": "historical-baseline-reconciliation/1",
+  "run_id": "unified-construction-presentation-final-ss2-qualification",
+  "baseline_worktree": "WT-01",
+  "cpseq_commit": "28b0d933a92c3d0a899826cdff7d6ab0ae5faf54",
+  "frozen_cpseq_backend_app_tree": "38432de48f5cc07d807b57775e4b65928a67c39e",
+  "frozen_rel98_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+  "frozen_cache_version": "166",
+  "frozen_operator_contract_hash_v2": "be5d09cbf387319c",
+  "frozen_production_defaults": {
+    "DEFAULT_SEARCH_ENGINE": "optimized",
+    "DEFAULT_MODEL2_POLICY_PROFILE": "v5_shipped",
+    "AXO_VACL_MODE_DEFAULT": "off"
+  },
+  "historical_svaf_mutated": false,
+  "tests_reconciled": [
+    "backend/tests/geometry/test_srfra_scientific_freeze_and_config.py::test_b2_baseline_tree_and_frozen_invariants",
+    "backend/tests/geometry/test_svaf_visual_and_vacl_audit.py::test_svaf_reproduce_verify_and_frozen_baseline"
+  ],
+  "allowed_post_cpseq_ss2_prefixes": [
+    "backend/app/simulation/construction/vacl/"
+  ],
+  "allowed_post_cpseq_ss2_files": [
+    "backend/app/simulation/construction/educational_presentation.py",
+    "backend/app/simulation/construction/graph.py",
+    "backend/app/simulation/construction/integration.py",
+    "backend/app/simulation/construction/presentation_adapter.py",
+    "backend/app/simulation/geometry_functions/step_editor.py",
+    "backend/app/simulation/geometry_functions/construction_continuity.py"
+  ],
+  "reconciliation_policy": "Verify CPSEQ ancestry + frozen backend/app tree at 28b0d933... + frozen Rel98 + defaults + strict SS2 presentation/VACL allowlist without skipping tests or mutating historical SVAF deliverables."
+}

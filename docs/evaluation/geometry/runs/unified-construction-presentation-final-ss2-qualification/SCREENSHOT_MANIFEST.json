@@ -1,0 +1,384 @@
+{
+  "schema_version": "ucp-screenshot-manifest/1",
+  "generated_at_utc": "2026-12-06T13:51:01.816121+00:00",
+  "served_dist_dir": "<WT01_FRONTEND_DIST>",
+  "zero_ports_opened": true,
+  "envelopes_rendered": 43,
+  "generated_cases_rendered": 21,
+  "official_samples_rendered": 22,
+  "curated_proof_screenshots_count": 28,
+  "total_contact_sheets": 5,
+  "webgl_ready_count": 43,
+  "canvas_non_blank_count": 43,
+  "student_pencil_hidden_all": true,
+  "yellow_goal_summary_absent_all": true,
+  "zero_console_errors": true,
+  "zero_page_errors": true,
+  "proof_checks": {
+    "p75_31_k_efgh_title_ok": true,
+    "standalone_sphere": {
+      "step0_toggle_count": 0,
+      "ohm_step2_has_evidence_toggle": true
+    },
+    "sample_reversible_hiding": {
+      "h14_before": "c4d55968d943fc60",
+      "h15_hidden": "cae21904fcedfa5b",
+      "h14_after": "c4d55968d943fc60",
+      "changed_on_step15": true,
+      "restored_exact_hash": true,
+      "restored_mean_pixel_diff": 0,
+      "reversible_ok": true
+    },
+    "generated_reversible_hiding": {
+      "h8_before": "e399180dd82b3a8b",
+      "h9_hidden": "2b300a2dadf67ccb",
+      "h8_after": "e399180dd82b3a8b",
+      "changed_on_step9": true,
+      "restored_exact_hash": true,
+      "restored_mean_pixel_diff": 0,
+      "reversible_ok": true
+    },
+    "cone_axial_q": {
+      "step0_toggle_count": 0,
+      "step3_has_evidence_toggle": true,
+      "drawer_non_empty": true,
+      "drawer_zero_boilerplate": true
+    },
+    "constrained_section_s2": {
+      "step7_has_evidence_toggle": true,
+      "step7_drawer_text": "Vì JK ⊂ (JKM), LP ⊂ (DLP) và JK ∥ LP nên giao tuyến của (JKM) với (DLP) đi qua M phải song song với JK, cắt cạnh PD tại H.",
+      "step7_zero_boilerplate": true
+    },
+    "desktop_inline_switcher": {
+      "inline_in_dock_sec_head": true,
+      "default_indicator": "Cách 1/3",
+      "after_next_indicator": "Cách 2/3",
+      "after_arrow_left_indicator": "Cách 1/3",
+      "default_arrow_opacity": [
+        "0",
+        "0"
+      ],
+      "hover_arrow_opacity": [
+        "1",
+        "1"
+      ],
+      "delta_width": 0,
+      "delta_x": 0,
+      "delta_ind_x": 0,
+      "zero_layout_shift": true
+    },
+    "mobile_inline_switcher": {
+      "arrow_opacity_without_hover": [
+        "1",
+        "1"
+      ],
+      "prev_box": {
+        "width": 24,
+        "height": 24
+      },
+      "next_box": {
+        "width": 24,
+        "height": 24
+      },
+      "yellow_goal_summary_count": 0,
+      "always_visible_ok": true
+    },
+    "teacher_step_editor": {
+      "sample_id": "chop-thiet-dien-ba-diem",
+      "edited_step_index": 5,
+      "teacher_pencil_visible": true,
+      "valid_edit_updated_title": "Lấy điểm M thuộc SA sao cho SM/SA = 1/4",
+      "valid_edit_committed_ok": true,
+      "invalid_edit_error_banner": "Không thể chia đoạn thẳng vì chưa xác định được điểm Z.",
+      "invalid_edit_rejected_ok": true,
+      "console_error_count": 1,
+      "page_error_count": 0
+    }
+  },
+  "contact_sheets": [
+    {
+      "kind": "overview_21_generated",
+      "file": "contact_sheets/overview_21_generated_cases.png",
+      "sha256": "ba58178fe065f618939970be6db8150a26b7a37509353054e70d29867d71eb4d",
+      "bytes": 1176252
+    },
+    {
+      "kind": "overview_22_samples",
+      "file": "contact_sheets/overview_22_official_samples.png",
+      "sha256": "c39aa812fc8bb30ea1e2a07a1b797aba25806945b6d591a6b6ac8e1a72a0319b",
+      "bytes": 824827
+    },
+    {
+      "kind": "proof_upright_pyramids",
+      "file": "contact_sheets/proof_upright_pyramids_and_camera.png",
+      "sha256": "1d603b4cc7abaec28836dd1ceded5569b914b451b6f4abf783e07d8f31b3223e",
+      "bytes": 337281
+    },
+    {
+      "kind": "proof_sphere_hiding",
+      "file": "contact_sheets/proof_sphere_and_reversible_hiding.png",
+      "sha256": "ff06ebaf916fdf2849bd518a89b8306ec74366d8b5993c1d3b7d14610c483040",
+      "bytes": 262844
+    },
+    {
+      "kind": "proof_sections_switcher_editor",
+      "file": "contact_sheets/proof_sections_cone_switcher_and_editor.png",
+      "sha256": "0fdbbe0aed827f09a0f7160ca035113973e0c2aff5b9c519e189c098710011bc",
+      "bytes": 348526
+    }
+  ],
+  "curated_proof_screenshots": [
+    {
+      "tag": "pyramid_P75_01_dpp_rect_pyr",
+      "case_id": "P75_01_dpp_rect_pyr",
+      "step_index": 4,
+      "note": "Upright rectangular-base pyramid E.FGHK style K.EFGH (apex above base)",
+      "file": "screenshots/proof_01_p75_01_upright.png",
+      "sha256": "1e4f1a961fd76df34af6116583e18d83257bcf9f75df5c8e0fdfc663884783e6",
+      "bytes": 121022
+    },
+    {
+      "tag": "pyramid_P75_31_proj_sq_foot",
+      "case_id": "P75_31_proj_sq_foot",
+      "step_index": 4,
+      "note": "Pyramid K.EFGH square base upright + title shows K.EFGH",
+      "file": "screenshots/proof_02_p75_31_k_efgh.png",
+      "sha256": "f4cdaf954e706cad5c4cbfc6375d7e239f8b0e0d558a41e9623d48c18338f83b",
+      "bytes": 114649
+    },
+    {
+      "tag": "pyramid_P75_12_alp_rtri_pyr",
+      "case_id": "P75_12_alp_rtri_pyr",
+      "step_index": 4,
+      "note": "Upright pyramid line-plane angle",
+      "file": "screenshots/proof_03_p75_12_upright.png",
+      "sha256": "5bc0829d474b84b82e983ca02f04c8b7d2c9969ffe83ff3f8588db3094f6616b",
+      "bytes": 156134
+    },
+    {
+      "tag": "pyramid_P75_17_dih_sq_pyr",
+      "case_id": "P75_17_dih_sq_pyr",
+      "step_index": 4,
+      "note": "Upright square pyramid dihedral angle",
+      "file": "screenshots/proof_04_p75_17_upright.png",
+      "sha256": "74caf15ec48fc9582037bc752b650e03b11e794ff39ec7bca1da0c102ba31f7e",
+      "bytes": 153221
+    },
+    {
+      "tag": "pyramid_P75_07_skew_sq_pyr",
+      "case_id": "P75_07_skew_sq_pyr",
+      "step_index": 7,
+      "note": "Upright square pyramid skew common perpendicular",
+      "file": "screenshots/proof_05_p75_07_upright.png",
+      "sha256": "2ac65f692c7e503bb07514222aa0b6098ee135cbb2b061abfd080859158f4485",
+      "bytes": 150925
+    },
+    {
+      "tag": "pyramid_P75_02_dpp_rtri_pyr",
+      "case_id": "P75_02_dpp_rtri_pyr",
+      "step_index": 4,
+      "note": "Upright right-triangle pyramid multi-strategy",
+      "file": "screenshots/proof_06_p75_02_upright.png",
+      "sha256": "9fee6de853187f4abe9bbd33e112001e1448dad1079e1b90592a20cd6168ee22",
+      "bytes": 145519
+    },
+    {
+      "tag": "sphere_standalone_mid",
+      "case_id": "SEC_SPHERE_AT_DIST",
+      "step_index": 0,
+      "note": "Standalone sphere Step 0 mid-formation (~480ms): center + radius + expanding shell",
+      "file": "screenshots/proof_07_sphere_standalone_mid.png",
+      "sha256": "0641ff91e2fc2f170dbb61cb6b8a738655068da401e3608a6a3396c5f988967f",
+      "bytes": 154312
+    },
+    {
+      "tag": "sphere_standalone_final",
+      "case_id": "SEC_SPHERE_AT_DIST",
+      "step_index": 0,
+      "note": "Standalone sphere Step 0 settled with radius witness",
+      "file": "screenshots/proof_08_sphere_standalone_final.png",
+      "sha256": "10a70d17453483cec7ef472b8da499ea07a4a0e419cbc6b06029226a9fe134a5",
+      "bytes": 155177
+    },
+    {
+      "tag": "sec_sphere_ohm_witness",
+      "case_id": "SEC_SPHERE_AT_DIST",
+      "step_index": 2,
+      "note": "SEC_SPHERE_AT_DIST Step 2: OH perpendicular + M rim + right triangle OHM",
+      "file": "screenshots/proof_09_sec_sphere_ohm_witness.png",
+      "sha256": "40a8bf8c402e4294dee313d63cc8086d469878c57a59ca3593b79e36ae83b191",
+      "bytes": 181236
+    },
+    {
+      "tag": "sample_circ_step14_shown",
+      "case_id": "chop-mat-cau-ngoai-tiep",
+      "step_index": 13,
+      "note": "Sample circumsphere Step 14 (idx=13): auxiliary bisector planes & axis shown",
+      "file": "screenshots/proof_10_sample_circ_step14_shown.png",
+      "sha256": "05c109a2c17d50869701ac7b4880a706b60e9c25fdcdc55e34cc51f2721ad3ad",
+      "bytes": 152840
+    },
+    {
+      "tag": "sample_circ_step15_hidden",
+      "case_id": "chop-mat-cau-ngoai-tiep",
+      "step_index": 14,
+      "note": "Sample circumsphere Step 15 (idx=14): auxiliary planes hidden after sphere completes",
+      "file": "screenshots/proof_11_sample_circ_step15_hidden.png",
+      "sha256": "7663cf1cbb8c207e1d248b3476074a3e407c4247781cdcc3533eb0e47d055326",
+      "bytes": 164127
+    },
+    {
+      "tag": "sample_circ_step14_restored",
+      "case_id": "chop-mat-cau-ngoai-tiep",
+      "step_index": 13,
+      "note": "Sample circumsphere backward scrub to Step 14 (idx=13): auxiliary planes restored",
+      "file": "screenshots/proof_12_sample_circ_step14_restored.png",
+      "sha256": "05c109a2c17d50869701ac7b4880a706b60e9c25fdcdc55e34cc51f2721ad3ad",
+      "bytes": 152840
+    },
+    {
+      "tag": "p75_47_step8_shown",
+      "case_id": "P75_47_mg_rtri",
+      "step_index": 8,
+      "note": "P75_47_mg_rtri idx=8 (before sphere): bisector plane & axis shown",
+      "file": "screenshots/proof_13_p75_47_step8_shown.png",
+      "sha256": "24f55a7810222ae1d6cd72c874535111ae0bddfdf903d881981dcd81781eacb2",
+      "bytes": 165262
+    },
+    {
+      "tag": "p75_47_step9_mid",
+      "case_id": "P75_47_mg_rtri",
+      "step_index": 9,
+      "note": "P75_47_mg_rtri idx=9 mid-formation via playback: radius + forming circumsphere",
+      "file": "screenshots/proof_14_p75_47_step9_mid.png",
+      "sha256": "7e3dfa0e2c2a586bcb06e018448b88cf2072ea41f3900e384263c109b68c30fb",
+      "bytes": 181984
+    },
+    {
+      "tag": "p75_47_step9_hidden",
+      "case_id": "P75_47_mg_rtri",
+      "step_index": 9,
+      "note": "P75_47_mg_rtri idx=9 settled: circumsphere + radius shown, axis & bisector hidden",
+      "file": "screenshots/proof_15_p75_47_step9_hidden.png",
+      "sha256": "114e9f6980a2bf947e9d66649fad6a84e822443af4004d8dffe9c020a80ee972",
+      "bytes": 186551
+    },
+    {
+      "tag": "p75_47_step8_restored",
+      "case_id": "P75_47_mg_rtri",
+      "step_index": 8,
+      "note": "P75_47_mg_rtri backward to idx=8: axis & bisector restored",
+      "file": "screenshots/proof_16_p75_47_step8_restored.png",
+      "sha256": "24f55a7810222ae1d6cd72c874535111ae0bddfdf903d881981dcd81781eacb2",
+      "bytes": 165262
+    },
+    {
+      "tag": "cone_axial_q_collapsed",
+      "case_id": "CGVIS_REF_C3_CONE_AXIAL_AND_VOL",
+      "step_index": 3,
+      "note": "Cone axial plane (Q) + triangle SAB, selective drawer collapsed",
+      "file": "screenshots/proof_17_cone_axial_q_collapsed.png",
+      "sha256": "cc1e355f30607cfdca8b36b1ef2b16b3e834d200c5c387613e5d5919b806bffd",
+      "bytes": 149161
+    },
+    {
+      "tag": "cone_axial_q_expanded",
+      "case_id": "CGVIS_REF_C3_CONE_AXIAL_AND_VOL",
+      "step_index": 3,
+      "note": "Cone axial plane (Q) explanation drawer expanded with clean theorem rationale",
+      "file": "screenshots/proof_18_cone_axial_q_expanded.png",
+      "sha256": "a3c6e441638dfa4149be1e2306237a4ed1758c4222d57ac8ee09cab640ff718a",
+      "bytes": 154270
+    },
+    {
+      "tag": "s2_step7_parallel_mh",
+      "case_id": "CGVIS_REF_S2_CONSTRAINED_SECTION",
+      "step_index": 7,
+      "note": "Constrained section Step 7: parallel trace MH on (DLP)",
+      "file": "screenshots/proof_19_s2_step7_parallel_mh.png",
+      "sha256": "84b8499a09e713005177b084673ed0b7552ad1e9a9a049997e1a0d47d3722d1f",
+      "bytes": 155447
+    },
+    {
+      "tag": "s2_step7_explained",
+      "case_id": "CGVIS_REF_S2_CONSTRAINED_SECTION",
+      "step_index": 7,
+      "note": "Constrained section Step 7 parallel-trace theorem explanation expanded",
+      "file": "screenshots/proof_20_s2_step7_explained.png",
+      "sha256": "93f991d82dfbeeed896745a9cb203fc4b2e5641ab930de8ce319fa60bd24bac3",
+      "bytes": 154384
+    },
+    {
+      "tag": "s2_step9_closed_jkmh",
+      "case_id": "CGVIS_REF_S2_CONSTRAINED_SECTION",
+      "step_index": 9,
+      "note": "Constrained section Step 9: closed section JKMH",
+      "file": "screenshots/proof_21_s2_step9_closed_jkmh.png",
+      "sha256": "d6b92ebb8dccbe075e6a492ce7b7bd83643b36bd72bb58f3e8a7e6c173b4efb4",
+      "bytes": 155585
+    },
+    {
+      "tag": "switcher_desktop_default",
+      "case_id": "P75_17_dih_sq_pyr",
+      "step_index": 0,
+      "note": "Inline compact switcher default state inside .dock-sec-head (Cach 1/3, arrows hidden)",
+      "file": "screenshots/proof_22_switcher_desktop_default.png",
+      "sha256": "8c4864863f2758376a3b0a8e05c8541180709962a42b64cb8efa072c56d1a423",
+      "bytes": 154925
+    },
+    {
+      "tag": "switcher_desktop_hover",
+      "case_id": "P75_17_dih_sq_pyr",
+      "step_index": 0,
+      "note": "Inline compact switcher hover: arrows revealed with zero layout shift",
+      "file": "screenshots/proof_23_switcher_desktop_hover.png",
+      "sha256": "877c48f55af8a3dd977b52a4a6a867aca0427c910f876eeed1d0625ef56265ee",
+      "bytes": 155766
+    },
+    {
+      "tag": "switcher_desktop_plan2",
+      "case_id": "P75_17_dih_sq_pyr",
+      "step_index": 0,
+      "note": "Inline compact switcher switched to Cach 2/3",
+      "file": "screenshots/proof_24_switcher_desktop_plan2.png",
+      "sha256": "de9f127863faf470a2ccd0ee859f3a536e2f5c5b40ca7a7f4a736bd620c4cdfb",
+      "bytes": 136287
+    },
+    {
+      "tag": "switcher_mobile",
+      "case_id": "P75_17_dih_sq_pyr",
+      "step_index": 0,
+      "note": "Mobile 390x844 switcher arrows always visible (>=24x24px, opacity=1, zero yellow goal box)",
+      "file": "screenshots/proof_25_switcher_mobile.png",
+      "sha256": "5edbe2878acac6abd7420d7f69518cc6f0e7906a67105901595e5bf17482b17c",
+      "bytes": 56598
+    },
+    {
+      "tag": "teacher_editor_ready",
+      "case_id": "chop-thiet-dien-ba-diem",
+      "step_index": 5,
+      "note": "Teacher mode: edit pencil buttons visible on editable steps",
+      "file": "screenshots/proof_26_teacher_editor_ready.png",
+      "sha256": "e7e199f878c21c8c887eee416b67875638c5091c70f7c388962a4a427a6949eb",
+      "bytes": 141012
+    },
+    {
+      "tag": "teacher_editor_valid",
+      "case_id": "chop-thiet-dien-ba-diem",
+      "step_index": 5,
+      "note": "Teacher valid edit committed cleanly & scene rebuilt",
+      "file": "screenshots/proof_27_teacher_editor_valid.png",
+      "sha256": "871738984e89324355cc8a173ca1116c156452fdba491729227656d25ab88434",
+      "bytes": 136629
+    },
+    {
+      "tag": "teacher_editor_invalid",
+      "case_id": "chop-thiet-dien-ba-diem",
+      "step_index": 5,
+      "note": "Teacher invalid edit rejected inline with scene preserved",
+      "file": "screenshots/proof_28_teacher_editor_invalid.png",
+      "sha256": "ec7df9e807d6fa79da00abee29549fd97a6e77c45aa54ce48748b4799c889bbc",
+      "bytes": 130977
+    }
+  ]
+}

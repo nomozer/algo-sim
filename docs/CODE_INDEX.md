@@ -1,5 +1,14 @@
 # CODE_INDEX.md — Chỉ mục module + BỘ NHỚ KIẾN TRÚC
 
+## SS2 Unified Construction Presentation & Final SS2 Qualification (2026-12-06)
+
+| Hạng mục / Vai trò | Đường dẫn |
+|---|---|
+| Khớp đỉnh đáy chóp đứng thẳng, gộp `CLOSE_SECTION` + `kq_goal`, nhân chứng `OHM`, giao tuyến song song `MH`, bước đơn mặt cầu + `(Q)` hình nón, xóa continuity boilerplate | `backend/app/simulation/construction/educational_presentation.py`, `backend/app/simulation/construction/graph.py`, `backend/app/simulation/construction/presentation_adapter.py`, `backend/app/simulation/geometry_functions/construction_continuity.py` |
+| Tách 3 cờ `diagnostic_storage_eligible` / `negative_validation_eligible` / `preference_training_eligible`, chặn sửa `readout_ids`, tùy chọn `optimizer_mode="proximal_anchored"` trong `trainer.py` | `backend/app/simulation/construction/vacl/{schema.py,edit_bridge.py,curator.py,preference_bridge.py,trainer.py}` |
+| Xóa `#dock-goal-summary`, bộ chuyển cách gọn inline `‹ Cách 1/N ›`, nhận `pedagogical_subtitle`, `Xem giải thích` chọn lọc, hoạt ảnh đơn bước mọi `ball`, ẩn/khôi phục thuận nghịch bằng `toVec3`, góc nhìn mở đáy `sin(20°)` | `frontend/src/components/{ConstructionPlanSwitcher.tsx,SimulationWorkspace.tsx}`, `frontend/src/simulations/domains/geometry/{scene3d-model.ts,scene3d-semantic-policy.ts,scene3d-view.tsx,scene3d-auxiliary.ts,scene3d-camera.ts,Scene3DExplorer.tsx}`, `frontend/src/styles/global.css` |
+| Bộ kiểm thử đối soát CPSEQ, RBAC/presentation, headless Chromium 43 ca + 28 ảnh proof + 5 contact sheet + VACL diagnosis & báo cáo UCPFSQ | `backend/tests/geometry/{test_ecq_educational_construction_and_vacl.py,test_vacl_closed_loop_implementation.py,test_srfra_scientific_freeze_and_config.py,test_svaf_visual_and_vacl_audit.py}`, `docs/evaluation/geometry/runs/unified-construction-presentation-final-ss2-qualification/` |
+
 ## SS2 Educational Construction Quality & Continual Learning Qualification (2026-12-06)
 
 | Hạng mục / Vai trò | Đường dẫn |

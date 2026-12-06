@@ -1,0 +1,98 @@
+{
+  "schema_version": "ucp-unified-presentation-and-visibility/1",
+  "generated_at_utc": "2026-12-06T13:58:20.544397+00:00",
+  "progressive_construction": {
+    "renderable_cases": 21,
+    "premature_solid_at_step0_count": 0,
+    "upright_pyramids_all": true,
+    "p75_31_exact_k_efgh_title_verified": true,
+    "standalone_sphere_single_step_init_verified": true,
+    "circumscribed_sphere_single_step_radius_witness_verified": true
+  },
+  "reversible_auxiliary_hiding": {
+    "official_sample_chop_mat_cau_ngoai_tiep": {
+      "h14_before": "c4d55968d943fc60",
+      "h15_hidden": "cae21904fcedfa5b",
+      "h14_after": "c4d55968d943fc60",
+      "changed_on_step15": true,
+      "restored_exact_hash": true,
+      "restored_mean_pixel_diff": 0,
+      "reversible_ok": true
+    },
+    "generated_p75_47_mg_rtri": {
+      "h8_before": "e399180dd82b3a8b",
+      "h9_hidden": "2b300a2dadf67ccb",
+      "h8_after": "e399180dd82b3a8b",
+      "changed_on_step9": true,
+      "restored_exact_hash": true,
+      "restored_mean_pixel_diff": 0,
+      "reversible_ok": true
+    }
+  },
+  "cone_section_and_selective_explanation": {
+    "cone_axial_plane_Q_and_SAB": {
+      "step0_toggle_count": 0,
+      "step3_has_evidence_toggle": true,
+      "drawer_non_empty": true,
+      "drawer_zero_boilerplate": true
+    },
+    "constrained_section_s2_parallel_MH": {
+      "step7_has_evidence_toggle": true,
+      "step7_drawer_text": "Vì JK ⊂ (JKM), LP ⊂ (DLP) và JK ∥ LP nên giao tuyến của (JKM) với (DLP) đi qua M phải song song với JK, cắt cạnh PD tại H.",
+      "step7_zero_boilerplate": true
+    },
+    "sec_sphere_at_dist_ohm_witness": {
+      "step0_toggle_count": 0,
+      "ohm_step2_has_evidence_toggle": true
+    },
+    "boilerplate_hits_generated": 0,
+    "boilerplate_hits_official_samples": 0
+  },
+  "ui_cleanliness_and_compact_switcher": {
+    "yellow_dock_goal_summary_removed_all_43": true,
+    "desktop_inline_switcher_1280x800": {
+      "inline_in_dock_sec_head": true,
+      "default_indicator": "Cách 1/3",
+      "after_next_indicator": "Cách 2/3",
+      "after_arrow_left_indicator": "Cách 1/3",
+      "default_arrow_opacity": [
+        "0",
+        "0"
+      ],
+      "hover_arrow_opacity": [
+        "1",
+        "1"
+      ],
+      "delta_width": 0,
+      "delta_x": 0,
+      "delta_ind_x": 0,
+      "zero_layout_shift": true
+    },
+    "mobile_inline_switcher_390x844": {
+      "arrow_opacity_without_hover": [
+        "1",
+        "1"
+      ],
+      "prev_box": {
+        "width": 24,
+        "height": 24
+      },
+      "next_box": {
+        "width": 24,
+        "height": 24
+      },
+      "yellow_goal_summary_count": 0,
+      "always_visible_ok": true
+    }
+  },
+  "honest_boundaries": {
+    "missing_goal_boundary_count": 1,
+    "missing_goal_cases": [
+      {
+        "case_id": "P10V-tetrahedron-midpoint_construction-6",
+        "status": "BRIDGE_REFUSED",
+        "bridge_code": "MISSING_GOAL"
+      }
+    ]
+  }
+}

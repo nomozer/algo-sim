@@ -1,3 +1,18 @@
+## WAVE_ID = AXO_SS2_UCPFSQ
+
+- `RUN_ID` = unified-construction-presentation-final-ss2-qualification
+- `REPORT` = docs/evaluation/geometry/runs/unified-construction-presentation-final-ss2-qualification/FINAL_MASTER_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/unified-construction-presentation-final-ss2-qualification
+- `START_BASE` = c1183d7f1702e94335301cfefe5799164103ae9c (SS2 WT-01 `feat/geometry-model2-development`, CPSEQ ancestor `28b0d933a92c3d0a899826cdff7d6ab0ae5faf54`)
+- `CODE_COMMIT` = pending-ucp-ss2-local-commit (`educational_presentation.py`, `graph.py`, `presentation_adapter.py`, `construction_continuity.py`, `vacl/{schema,edit_bridge,curator,preference_bridge,trainer}.py`, `frontend/src/components/{ConstructionPlanSwitcher,SimulationWorkspace}.tsx`, `frontend/src/simulations/domains/geometry/{scene3d-model,scene3d-semantic-policy,scene3d-view,scene3d-auxiliary,scene3d-camera,Scene3DExplorer}`, `frontend/src/styles/global.css`)
+- `CLASSIFICATION` = UNIFIED_EDUCATIONAL_PRESENTATION + CHROMIUM_43_VISUAL_QUALIFICATION + INLINE_SWITCHER_AND_CLEAN_UI + VACL_DIAGNOSIS_AND_ELIGIBILITY_CLARIFICATION + HISTORICAL_FREEZE_RECONCILIATION
+- `PRODUCT_CHANGE` = YES (`AXO_VACL_MODE = "off"`, `CACHE_VERSION = "166"`, `DEFAULT_SEARCH_ENGINE = "optimized"`, `DEFAULT_MODEL2_POLICY_PROFILE = "v5_shipped"`, frozen `Rel98` `efc30dde...` intact; upright pyramids, single-step sphere, reversible circumsphere auxiliary hiding, selective `Xem giải thích`, compact inline `Cách 1/N`, removed `#dock-goal-summary`, VACL eligibility split & optional `proximal_anchored` trainer)
+- `MODEL_REQUEST_COUNT` = 0 external (0 Gemini calls, `$0.00` spend; exact kernel, Headless Chromium SwiftShader & local 98D linear Rel98 diagnosis only)
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = FINAL_MASTER_REPORT.md; UNIFIED_PRESENTATION_AND_VISIBILITY_REPORT.json; SAMPLE_AND_GENERATED_VISUAL_QUALIFICATION_REPORT.json; STEP_CONTENT_EDITOR_AND_RBAC_REPORT.json; VACL_FINAL_QUALIFICATION_REPORT.json; OWNER_VISUAL_REVIEW_GUIDE.md; COORDINATED_INTEGRATION_HANDOFF.md; run.json; SCREENSHOT_MANIFEST.json; SHA256SUMS.txt; receipts/cycle0_preflight_receipt.json; receipts/historical_baseline_reconciliation.json; receipts/cleanup_receipt.json
+- `LIMITATIONS` = GENERATED_RUBRIC_MEAN=20.0/20 (21/21, L0-L4 strict_node_replay=True, 0 boilerplate/ID leaks); OFFICIAL_SAMPLES_AUDITED=22/22 (0 boilerplate); CHROMIUM_WEBGL=43/43 (0 console/page errors Student, 0 #dock-goal-summary, 0 student pencils, desktop/mobile switcher + reversible hiding + Teacher Step Editor live verified); MISSING_GOAL_BOUNDARY_PRESERVED=true; CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED (Adam zero-moment reset L2=1.5813 diagnosed vs proximal_anchored L2=0.0179 with 0/208 solve regressions and 0 answer mismatches, development_185 already saturated under Rel98 50/54 vs 50/54 blind_solved_delta=0 so Rel98 retained untouched); OWNER_VISUAL_REVIEW_PENDING=true; OWNER_INTEGRATION_APPROVAL_PENDING=true; HTTP_STUDENT_ANSWER_DISCLOSURE_RELEASE_BLOCKER_CLOSED=false; PRODUCTION_DEPLOYMENT_VERIFIED=false; INDEPENDENT_H1_VALIDATED=false
+
 ## WAVE_ID = AXO_SS2_ECQCLQ
 
 - `RUN_ID` = educational-construction-quality-continual-learning-qualification

@@ -510,7 +510,10 @@ export function Scene3DExplorer({
             <ConstructionPlanSwitcher
               plans={validPlans}
               activePlanIndex={activePlanIndex}
-              onSelectPlan={setActivePlanIndex}
+              onSelectPlan={(idx) => {
+                setActivePlanIndex(idx);
+                setFitToken((n) => n + 1);
+              }}
               compact
             />
           )}

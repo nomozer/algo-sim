@@ -11,8 +11,8 @@
  * Đường chỉ để đo (vd đường BD của "khoảng cách từ S tới BD") KHÔNG ẩn: đó là vật đề gọi tên.
  * Công tắc «Hình phụ» hiện tất cả; chọn hình phụ — hoặc một vật mà chuỗi phụ thuộc chứa nó — cũng hiện nó.
  */
-import type { Scene3D } from "./scene3d-model";
-import { clampStep, geometryStepOf, geometryTimeline, measurementOnlyPlanes, objectsAt, stepCount } from "./scene3d-model";
+import type { Scene3D, SceneObject } from "./scene3d-model";
+import { clampStep, geometryStepOf, geometryTimeline, measurementOnlyPlanes, objectsAt, stepCount, toVec3 } from "./scene3d-model";
 import { dependencyClosure } from "./interaction-state";
 
 export const VAI_PHU = "CONSTRUCT_AUXILIARY_GEOMETRY";
@@ -157,6 +157,11 @@ export function auxiliaryObjects(scene: Scene3D): Map<string, HinhPhu> {
     const stack = [...first];
     const sphereLeaves: string[] = [];
     let sawCenterPoint = false;
+    const startObj = scene.objects.find((x) => x.id === startId);
+    const isAuxTagged = Boolean(
+      startObj
+      && ((startObj.display_group ?? []).includes("auxiliary") || (startObj.formation_roles ?? []).includes(VAI_PHU)),
+    );
     while (stack.length > 0) {
       const cur = stack.pop()!;
       if (visited.has(cur.id)) continue;
@@ -182,7 +187,7 @@ export function auxiliaryObjects(scene: Scene3D): Map<string, HinhPhu> {
       if (next.length === 0) return null;
       stack.push(...next);
     }
-    return sphereLeaves.length > 0 && sawCenterPoint ? sphereLeaves : null;
+    return sphereLeaves.length > 0 && (sawCenterPoint || isAuxTagged) ? sphereLeaves : null;
   };
   for (const o of scene.objects) {
     const vai = o.formation_roles ?? [];
@@ -364,6 +369,75 @@ export function auxiliaryHiddenAt(scene: Scene3D, step: number, shown: boolean, 
   const ra = new Set<string>();
   for (const [id, h] of phu) {
     if (!tieuDiem.has(id) && k > h.xongTai) ra.add(id);
+  }
+  const isDynScene = Boolean(
+    scene.diagnostics
+    && !Array.isArray(scene.diagnostics)
+    && (scene.diagnostics as { dynamic_planner_used?: boolean }).dynamic_planner_used,
+  );
+  if (isDynScene && k >= 0) {
+    const solidFaces = new Set<string>();
+    const solidObj = scene.objects.find((x) => x.type === "solid");
+    const byId = new Map(scene.objects.map((o) => [o.id, o]));
+    const facePlanes: { verts: [number, number, number][] }[] = [];
+    if (solidObj?.vertices && solidObj.faces) {
+      for (const f of solidObj.faces) {
+        const pts = f
+          .map((idx) => solidObj.vertices![idx])
+          .filter(Boolean)
+          .map((v) => toVec3(v));
+        if (pts.length >= 3) facePlanes.push({ verts: pts });
+      }
+    }
+    const isSolidFacePlane = (o: SceneObject): boolean => {
+      if (!o.point || !o.normal || facePlanes.length === 0) return false;
+      const p0 = toVec3(o.point);
+      const n = toVec3(o.normal);
+      const nLen = Math.hypot(n[0], n[1], n[2]);
+      if (!(nLen > 1e-9)) return false;
+      return facePlanes.some((fp) =>
+        fp.verts.every((v) => {
+          const d = ((v[0] - p0[0]) * n[0] + (v[1] - p0[1]) * n[1] + (v[2] - p0[2]) * n[2]) / nLen;
+          return Math.abs(d) <= 1e-4;
+        }),
+      );
+    };
+    for (const o of scene.objects) {
+      if (
+        o.type === "plane3"
+        && o.surface_role !== "CUTTING_PLANE"
+        && o.surface_role !== "SECTION_REGION"
+        && !(o.display_group ?? []).includes("target")
+        && !(o.formation_roles ?? []).includes("CONSTRUCT_CUTTING_OBJECT")
+        && isSolidFacePlane(o)
+      ) {
+        solidFaces.add(o.id);
+      }
+    }
+    if (solidFaces.size > 0) {
+      const fStep = scene.formation?.steps?.find((s) => s.step_index === k) ?? scene.formation?.steps?.[k];
+      const ev = scene.events.find((e) => e.step_index === k) ?? scene.events[k];
+      const activeIds = new Set<string>();
+      for (const hid of fStep?.highlighted_ids ?? []) activeIds.add(hid);
+      for (const dpid of fStep?.depends_on ?? []) activeIds.add(dpid);
+      const evActStr = ev?.action as string | undefined;
+      if (evActStr === "HIGHLIGHT" || evActStr === "READOUT") {
+        if (ev.object) activeIds.add(ev.object);
+        for (const oid of ev.objects ?? []) activeIds.add(oid);
+      }
+      for (const dep of ev?.depends ?? []) activeIds.add(dep);
+      for (const cid of [...(fStep?.created_ids ?? []), ...(fStep?.readout_ids ?? [])]) {
+        const co = byId.get(cid);
+        if (co && co.type !== "solid") {
+          for (const d of co.depends ?? []) activeIds.add(d);
+        }
+      }
+      for (const fid of solidFaces) {
+        if (!tieuDiem.has(fid) && !activeIds.has(fid)) {
+          ra.add(fid);
+        }
+      }
+    }
   }
   return ra;
 }

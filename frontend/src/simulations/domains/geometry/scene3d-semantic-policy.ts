@@ -5300,6 +5300,8 @@ export function cauTrucSuPham(
       }
       if (horizFaces.length >= 2) {
         matCap.push(...horizFaces);
+      } else if (horizFaces.length === 1) {
+        matTrongTam.push(horizFaces[0]![1]);
       }
     }
     if (
@@ -13830,7 +13832,7 @@ function expandPrimaryCurvedFoundation(baseScene: Scene3D): { scene: Scene3D; di
     const cs = byId.get(rawCs.id);
     if (!cs) continue;
     const evIdx = curScene.events.findIndex(
-      (ev) => ev.action === "CREATE" && (ev.object === cs.id || (ev.objects ?? []).includes(cs.id)),
+      (ev) => (ev.action === "CREATE" || ev.action === "INIT") && (ev.object === cs.id || (ev.objects ?? []).includes(cs.id)),
     );
     if (evIdx < 0) continue;
 
@@ -16875,6 +16877,15 @@ function expandVerifiedExplanatoryRelations(rawScene: Scene3D): { scene: Scene3D
   return { scene: curScene, didExpand };
 }
 
+const _TECH_CONTINUITY_RE =
+  /^(?:source_gate|frame|spd_metric|proof_node|construct|constructed|state_inherited|exact_kernel|perpendicular_witness|section_cut|plane_unique):|bước dựng kế thừa trực tiếp|các đỉnh và yếu tố xác định đối tượng đã có đủ|các đối tượng tham gia phép tính đã xác định chính xác|hệ quy chiếu|chứng chỉ đại số|trạng thái hình học hợp lệ của bước liền trước|suy ra trực tiếp từ các đối tượng và chứng chỉ hình học ở bước trước|mặt phẳng được xác định duy nhất từ các điểm không thẳng hàng và quan hệ hình học đã kiểm tra/iu;
+
+function isTechnicalContinuityBoilerplate(text: string | null | undefined): boolean {
+  const s = (text ?? "").trim();
+  if (!s) return true;
+  return _TECH_CONTINUITY_RE.test(s);
+}
+
 /**
  * Xây dựng `PedagogicalConstructionPlan` trực tiếp 1:1 từ `scene.formation.steps` do Dynamic Planner / PresentationStepGraph
  * phát hành (`diagnostics.dynamic_planner_used === true`), tuyệt đối không gộp hay phá vỡ cấu trúc bước đã chứng minh.
@@ -16895,6 +16906,7 @@ function buildDynamicPresentationPlan(scene: Scene3D, rawScene: Scene3D): Pedago
     const focused = fst.focus_ids ?? [];
     const highlighted = fst.highlighted_ids ?? [];
     const reused = fst.reused_ids ?? fst.depends_on ?? [];
+    const fRoles = (fst as { formation_roles?: string[] }).formation_roles ?? [];
 
     const targetIds = [
       ...new Set([
@@ -16906,11 +16918,31 @@ function buildDynamicPresentationPlan(scene: Scene3D, rawScene: Scene3D): Pedago
     const prerequisiteIds = [...new Set(reused)];
     const visibleIds = [...new Set([...(fst.visible_ids ?? []), ...readouts])];
 
+    const isCloseSectionStep =
+      fRoles.includes("CLOSE_SECTION")
+      || created.some((id) => byId.get(id)?.type === "section");
+    const isPureGivenStep =
+      idx === 0
+      || ev?.action === "INIT"
+      || (
+        created.length > 0
+        && readouts.length === 0
+        && !isCloseSectionStep
+        && created.every((id) => {
+          const obj = byId.get(id);
+          const orig = obj?.origin as string | undefined;
+          return Boolean(obj && (orig === "given" || orig === "free") && obj.authoritative !== false);
+        })
+      );
+
     let epistemicCategory: PedagogicalEpistemicCategory = "constructed";
     let stepRole: PedagogicalStepRole = "construct_geometry";
-    if (idx === 0) {
+    if (isPureGivenStep) {
       epistemicCategory = "given";
       stepRole = "identify_given";
+    } else if (isCloseSectionStep) {
+      epistemicCategory = "derived";
+      stepRole = "construct_intersection_or_section";
     } else if (fst.semantic_kind === "FINAL_RESULT" || readouts.length > 0 || ev?.semantic_kind === "FINAL_RESULT") {
       epistemicCategory = "conclusion";
       stepRole = "conclude_and_calculate";
@@ -16920,7 +16952,7 @@ function buildDynamicPresentationPlan(scene: Scene3D, rawScene: Scene3D): Pedago
         return Boolean(
           obj
           && (obj.display_group?.includes("auxiliary")
-            || obj.origin === "derived" && (obj.producer?.includes("project") || obj.producer?.includes("circumcenter") || obj.producer?.includes("perp"))),
+            || (obj.origin === "derived" && (obj.producer?.includes("project") || obj.producer?.includes("circumcenter") || obj.producer?.includes("perp")))),
         );
       })
     ) {
@@ -16929,8 +16961,10 @@ function buildDynamicPresentationPlan(scene: Scene3D, rawScene: Scene3D): Pedago
     } else if (
       targetIds.some((id) => {
         const obj = byId.get(id);
-        return Boolean(obj && (obj.type === "section" || obj.producer?.startsWith("section.") || obj.producer?.includes("intersect")));
+        return Boolean(obj && (obj.type === "section" || obj.producer?.startsWith("section.") || obj.producer?.includes("intersect") || obj.producer === "cone_axial_section_witness"));
       })
+      || fRoles.includes("CONSTRUCT_CUTTING_OBJECT")
+      || fRoles.includes("CONSTRUCT_INTERSECTION")
     ) {
       epistemicCategory = "derived";
       stepRole = "construct_intersection_or_section";
@@ -16960,21 +16994,29 @@ function buildDynamicPresentationPlan(scene: Scene3D, rawScene: Scene3D): Pedago
       title,
       operation: whatText,
     });
-    const premise = (
-      asText(fst.step_summary?.validity)
-      || (idx === 0
-        ? "Các đối tượng ban đầu xuất phát từ giả thiết đã kiểm chứng của đề bài."
-        : "Suy ra trực tiếp từ các đối tượng và chứng chỉ hình học ở bước trước.")
-    );
+    const pedSub = asText(fst.pedagogical_subtitle) || asText(ev?.pedagogical_subtitle);
+    const rawValidity = asText(fst.step_summary?.validity);
+    const cleanValidity = isTechnicalContinuityBoilerplate(rawValidity) ? "" : rawValidity;
+    const conciseRationale =
+      (pedSub && !isTechnicalContinuityBoilerplate(pedSub) && pedSub !== title ? pedSub : "")
+      || (cleanValidity && cleanValidity !== title ? cleanValidity : "");
+    const premise = conciseRationale || title;
+
     const nextUseText = asText(fst.step_summary?.next_use);
     const resultText = asText(fst.step_summary?.result);
-    const subtitle = nextUseText || resultText;
-    const detailedEvidence = [
-      asText(fst.step_summary?.validity),
-      resultText,
-      ...(fst.preconditions ?? []),
-      ...(fst.verification_refs ?? []),
-    ].filter((x): x is string => typeof x === "string" && x.trim().length > 0);
+    const subtitle =
+      (nextUseText && !isTechnicalContinuityBoilerplate(nextUseText) ? nextUseText : "")
+      || (resultText && !isTechnicalContinuityBoilerplate(resultText) && !resultText.startsWith("Kết quả =") ? resultText : "")
+      || conciseRationale;
+
+    const rawJust = asText(fst.justification_text) || asText(ev?.justification_text);
+    const detailedEvidence =
+      rawJust
+      && !isTechnicalContinuityBoilerplate(rawJust)
+      && rawJust !== title
+      && rawJust !== conciseRationale
+        ? [rawJust]
+        : [];
 
     const linkedParents = new Set<number>();
     for (const pid of prerequisiteIds) {
@@ -16995,8 +17037,8 @@ function buildDynamicPresentationPlan(scene: Scene3D, rawScene: Scene3D): Pedago
 
     const fallbackNarration: PedagogicalStepNarration = {
       actionTitle: title,
-      conciseRationale: premise,
-      detailedEvidence: detailedEvidence.length > 0 ? detailedEvidence : [title],
+      conciseRationale,
+      detailedEvidence,
     };
 
     const item: PedagogicalStepItem = {

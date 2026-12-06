@@ -712,6 +712,7 @@ export interface SceneEvent {
   depends: string[];
   explanation: string;
   learner_text?: string;
+  pedagogical_subtitle?: string | null;
   /** W4 · Vì sao của bước, chỉ khi backend KIỂM CHÍNH XÁC được quan hệ nó nêu (`details.justification`). */
   justification_text?: string | null;
   display_label?: string;
@@ -754,6 +755,7 @@ export interface FormationStep {
     next_use?: string | string[];
   };
   learner_text: string;
+  pedagogical_subtitle?: string | null;
   justification_text?: string | null;
   details?: Record<string, unknown>;
   semantic_kind?: FormationSemanticKind;

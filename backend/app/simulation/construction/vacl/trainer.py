@@ -278,6 +278,7 @@ def train_continual_rel98_candidate(
     max_replay_groups: int | None = None,
     preserve_rel98_replay_balance: bool = True,
     seed: int = 20261231,
+    optimizer_mode: str = "adam",
 ) -> tuple[P.ConstructionPolicy, TrainedCandidateReceipt]:
     """Train a Rel98-compatible 98D candidate from verified feedback samples + bounded historical replay."""
     if not feedback_samples:
@@ -339,28 +340,42 @@ def train_continual_rel98_candidate(
     all_pairs = fb_pairs + replay_pairs
     init_obj = _pairwise_objective(all_pairs, w_parent, l2, w_parent, anchor_lambda)
 
-    # 3. Continual Adam updates initialized from parent weights with L2 + parent anchoring
+    # 3. Continual updates initialized from parent weights with L2 + parent anchoring
     w = list(w_parent)
-    mw, vw = [0.0] * d, [0.0] * d
-    t_step = 0
-    b1, b2, eps = 0.9, 0.999, 1e-8
-    rng = random.Random(seed)
-
-    for _ep in range(epochs):
-        idxs = list(range(len(all_pairs)))
-        rng.shuffle(idxs)
-        for pi in idxs:
-            xp, xo, wt = all_pairs[pi]
-            diff = [xp[j] - xo[j] for j in range(d)]
-            p = _sigmoid(sum(w[j] * diff[j] for j in range(d)))
-            gs = wt * (p - 1.0)
-            t_step += 1
-            c1, c2 = 1.0 - b1**t_step, 1.0 - b2**t_step
+    if optimizer_mode == "proximal_anchored":
+        total_wt = sum(max(0.0, float(wt)) for _, _, wt in all_pairs) or 1.0
+        for _ep in range(epochs):
+            grad = [0.0] * d
+            for xp, xo, wt in all_pairs:
+                diff = [xp[j] - xo[j] for j in range(d)]
+                p = _sigmoid(sum(w[j] * diff[j] for j in range(d)))
+                gs = wt * (p - 1.0)
+                for j in range(d):
+                    grad[j] += gs * diff[j]
             for j in range(d):
-                gj = gs * diff[j] + l2 * w[j] + anchor_lambda * (w[j] - w_parent[j])
-                mw[j] = b1 * mw[j] + (1.0 - b1) * gj
-                vw[j] = b2 * vw[j] + (1.0 - b2) * (gj * gj)
-                w[j] -= lr * (mw[j] / c1) / (math.sqrt(vw[j] / c2) + eps)
+                gj = (grad[j] / total_wt) + l2 * w[j] + anchor_lambda * (w[j] - w_parent[j])
+                w[j] -= lr * gj
+    else:
+        mw, vw = [0.0] * d, [0.0] * d
+        t_step = 0
+        b1, b2, eps = 0.9, 0.999, 1e-8
+        rng = random.Random(seed)
+
+        for _ep in range(epochs):
+            idxs = list(range(len(all_pairs)))
+            rng.shuffle(idxs)
+            for pi in idxs:
+                xp, xo, wt = all_pairs[pi]
+                diff = [xp[j] - xo[j] for j in range(d)]
+                p = _sigmoid(sum(w[j] * diff[j] for j in range(d)))
+                gs = wt * (p - 1.0)
+                t_step += 1
+                c1, c2 = 1.0 - b1**t_step, 1.0 - b2**t_step
+                for j in range(d):
+                    gj = gs * diff[j] + l2 * w[j] + anchor_lambda * (w[j] - w_parent[j])
+                    mw[j] = b1 * mw[j] + (1.0 - b1) * gj
+                    vw[j] = b2 * vw[j] + (1.0 - b2) * (gj * gj)
+                    w[j] -= lr * (mw[j] / c1) / (math.sqrt(vw[j] / c2) + eps)
 
     final_obj = _pairwise_objective(all_pairs, w, l2, w_parent, anchor_lambda)
     l2_diff = math.sqrt(sum((wj - wp) ** 2 for wj, wp in zip(w, w_parent)))

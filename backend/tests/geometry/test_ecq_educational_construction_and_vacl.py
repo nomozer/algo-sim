@@ -202,9 +202,14 @@ def test_ecq_hard_teacher_admin_rbac_and_goal_aware_state_sig(tmp_path: Path, ec
     # Admin undergoes full exact math verification (no bypass)
     a_tok = issue_trusted_actor_context("admin", "adm1")
     a_ok = apply_verified_b7b_step_edit(ctx, step_id=ed_sid, edited_instruction="Hạ hình chiếu vuông góc I của E lên (KFG)", actor_role="admin", actor_id="adm1", revision_id="rev-1", training_permission=True, method_cost_comparison="strict_better", auth_context=a_tok, require_auth_context=True)
-    assert a_ok.verified_record.classification == "VERIFIED_CORRECTION" and a_ok.eligibility_receipt.eligible
+    assert a_ok.verified_record.classification == "VERIFIED_CORRECTION" and a_ok.eligibility_receipt.eligible and a_ok.eligibility_receipt.preference_training_eligible
     a_bad = apply_verified_b7b_step_edit(ctx, step_id=ed_sid, edited_instruction="Xác định trung điểm I của EF", actor_role="admin", actor_id="adm1", revision_id="rev-1", training_permission=True, auth_context=a_tok, require_auth_context=True)
     assert a_bad.verified_record.classification == "VERIFIED_INVALID" and not a_bad.verified_record.l0_l4_passed
+    assert a_bad.eligibility_receipt.eligible is False
+    assert a_bad.eligibility_receipt.preference_training_eligible is False
+    assert a_bad.eligibility_receipt.negative_validation_eligible is True
+    assert a_bad.eligibility_receipt.diagnostic_storage_eligible is True
+    assert a_bad.eligibility_receipt.eligibility_status == "DIAGNOSTIC_AND_NEGATIVE_VALIDATION_ONLY"
 
     # Goal-aware state_sig prevents cross-goal collision on identical frames
     st0 = make_initial_search_state(ecq_fixtures["pyr"]["frame"])

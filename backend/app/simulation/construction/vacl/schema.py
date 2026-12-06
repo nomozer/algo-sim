@@ -382,6 +382,9 @@ class LearningEligibilityReceipt:
     decided_by: str
     server_receipt_sig: str
     decided_at_utc: str
+    diagnostic_storage_eligible: bool = True
+    negative_validation_eligible: bool = False
+    preference_training_eligible: bool = False
 
     def signing_payload(self) -> dict[str, Any]:
         return {
@@ -391,6 +394,9 @@ class LearningEligibilityReceipt:
             "classification": self.classification,
             "eligible": self.eligible,
             "eligibility_status": self.eligibility_status,
+            "diagnostic_storage_eligible": self.diagnostic_storage_eligible,
+            "negative_validation_eligible": self.negative_validation_eligible,
+            "preference_training_eligible": self.preference_training_eligible,
             "manual_admin_approval_required": self.manual_admin_approval_required,
             "decided_by": self.decided_by,
         }

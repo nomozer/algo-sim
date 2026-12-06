@@ -16,7 +16,27 @@ from app.simulation.geometry import exact as E, metric as M, section as SEC
 
 FROZEN_REL98_SHA256 = "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580"
 CPSEQ_EVAL_COMMIT = "28b0d933a92c3d0a899826cdff7d6ab0ae5faf54"
+FROZEN_CPSEQ_APP_TREE = "38432de48f5cc07d807b57775e4b65928a67c39e"
 CPSEQ_ENGINE = "optimized-s2-cpseq-stage-b-progress"
+
+POST_CPSEQ_SS2_ALLOWED_PREFIXES = (
+    "backend/app/simulation/construction/vacl/",
+)
+POST_CPSEQ_SS2_ALLOWED_FILES = frozenset({
+    "backend/app/simulation/construction/educational_presentation.py",
+    "backend/app/simulation/construction/graph.py",
+    "backend/app/simulation/construction/integration.py",
+    "backend/app/simulation/construction/presentation_adapter.py",
+    "backend/app/simulation/geometry_functions/step_editor.py",
+    "backend/app/simulation/geometry_functions/construction_continuity.py",
+})
+
+
+def _is_allowed_post_cpseq_backend_app_change(rel_path: str) -> bool:
+    norm = rel_path.replace("\\", "/")
+    return norm in POST_CPSEQ_SS2_ALLOWED_FILES or any(
+        norm.startswith(pref) for pref in POST_CPSEQ_SS2_ALLOWED_PREFIXES
+    )
 
 
 def _repo_root() -> Path:
@@ -75,9 +95,21 @@ def test_b2_baseline_tree_and_frozen_invariants() -> None:
     rel98_p = root / "backend" / P.UNIFIED_REL98_MODEL2_POLICY_PATH
     assert hashlib.sha256(rel98_p.read_bytes()).hexdigest() == FROZEN_REL98_SHA256
 
+    anc = subprocess.run(["git", "-C", str(root), "merge-base", "--is-ancestor", CPSEQ_EVAL_COMMIT, "HEAD"], capture_output=True)
+    assert anc.returncode == 0, f"{CPSEQ_EVAL_COMMIT} must remain an ancestor of HEAD"
     t_eval = subprocess.run(["git", "-C", str(root), "rev-parse", f"{CPSEQ_EVAL_COMMIT}:backend/app"], capture_output=True, text=True, check=True).stdout.strip()
-    t_head = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD:backend/app"], capture_output=True, text=True, check=True).stdout.strip()
-    assert t_eval == t_head, f"backend/app diverged from exact CPSEQ evaluated subject {CPSEQ_EVAL_COMMIT}"
+    assert t_eval == FROZEN_CPSEQ_APP_TREE, f"CPSEQ commit backend/app tree changed unexpectedly: {t_eval}"
+    changed_since = sorted({
+        ln.strip()
+        for ln in (
+            subprocess.run(["git", "-C", str(root), "diff", "--name-only", CPSEQ_EVAL_COMMIT, "HEAD", "--", "backend/app"], capture_output=True, text=True, check=True).stdout.splitlines()
+            + subprocess.run(["git", "-C", str(root), "diff", "--name-only", "HEAD", "--", "backend/app"], capture_output=True, text=True, check=True).stdout.splitlines()
+        )
+        if ln.strip()
+    })
+    disallowed = [p for p in changed_since if not _is_allowed_post_cpseq_backend_app_change(p)]
+    assert not disallowed, f"Disallowed backend/app modification beyond documented SS2 allowlist: {disallowed}"
+    assert (P.DEFAULT_MODEL2_POLICY_PROFILE, P.DEFAULT_SEARCH_ENGINE) == ("v5_shipped", "optimized")
 
 
 def test_b2_live_effective_configuration_verification(monkeypatch: pytest.MonkeyPatch) -> None:

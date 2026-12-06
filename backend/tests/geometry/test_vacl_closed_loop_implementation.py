@@ -243,8 +243,14 @@ def test_a3_equivalent_invalid_and_non_model2_attributions(vacl_fixtures: dict[s
     )
     assert inv_out.verified_record.classification == "VERIFIED_INVALID"
     assert inv_out.verified_record.l0_l4_passed is False
+    assert inv_out.eligibility_receipt.eligible is False
+    assert inv_out.eligibility_receipt.preference_training_eligible is False
+    assert inv_out.eligibility_receipt.negative_validation_eligible is True
+    assert inv_out.eligibility_receipt.diagnostic_storage_eligible is True
+    assert inv_out.eligibility_receipt.eligibility_status == "DIAGNOSTIC_AND_NEGATIVE_VALIDATION_ONLY"
     ext_inv = extract_98d_preference_samples(ctx01, inv_out)
     assert len(ext_inv["negative_fixtures"]) == 1
+    assert ext_inv["preference_samples"] == []
 
     # Missing dependency
     dep_out = apply_verified_b7b_step_edit(
