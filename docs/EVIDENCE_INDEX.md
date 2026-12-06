@@ -1,3 +1,18 @@
+## WAVE_ID = AXO_SS2_GCRPQ
+
+- `RUN_ID` = generalized-construction-reliability-pedagogical-qualification
+- `REPORT` = docs/evaluation/geometry/runs/generalized-construction-reliability-pedagogical-qualification/FINAL_MASTER_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/generalized-construction-reliability-pedagogical-qualification
+- `START_BASE` = 96f940810841467df06950a2bed25a6c2897d6b6 (SS2 WT-01 `feat/geometry-model2-development`, CRPF baseline)
+- `CODE_COMMIT` = pending-gcrpq-ss2-local-commit (`git_diff_app_src_sha256=4dfbc6fcf0da787e8e147b657bd1cda6e811220a2e15d450ba69a8155a5af9d1`, locked before blind eval, 0 post-blind code edits)
+- `CLASSIFICATION` = GENERALIZED_ROOT_CAUSE_FIXES + RUNTIME_VALIDATOR_11_INVARIANTS + BLIND_16_QUALIFICATION + CHROMIUM_69_VISUAL_ACCEPTANCE + TEACHER_PREMISE_ISOLATION
+- `PRODUCT_CHANGE` = YES (`AXO_VACL_MODE = "off"`, `CACHE_VERSION = "166"`, `DEFAULT_SEARCH_ENGINE = "optimized"`, `DEFAULT_MODEL2_POLICY_PROFILE = "v5_shipped"`, frozen `Rel98` `efc30dde...` intact; word-boundary unit inference, orphan computation-point exclusion, cone/dihedral exact witnesses, 3-level copy dedup, exact rational solid-face/lifecycle flags, 11-invariant validator, 5-way feedback DB isolation)
+- `MODEL_REQUEST_COUNT` = 0 external (0 Gemini calls, `$0.00` spend; exact kernel, Headless Chromium SwiftShader & local ASGI step-editor worker only)
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = FINAL_MASTER_REPORT.md; GENERALIZED_CAPABILITY_AND_ROOT_CAUSE_MATRIX.json; CONSTRUCTION_SEMANTIC_AND_VISIBILITY_QUALIFICATION.json; GENERALIZATION_AND_VALIDATOR_QUALIFICATION_REPORT.json; OWNER_VISUAL_REVIEW_GUIDE.md; COORDINATED_INTEGRATION_HANDOFF.md; SCREENSHOT_MANIFEST.json; SHA256SUMS.txt; run.json; receipts/{cycle0_preflight_receipt,tested_source_identity,regression_33_after_summary,blind_16_qualification_results,official_22_samples_audit,validator_overhead_benchmark,learning_safety_receipt,test_execution_receipt,cleanup_receipt}.json; tools/reproduce_gcrpq.py
+- `LIMITATIONS` = INDEPENDENT_QUALIFICATION_NOT_PASSED (blind_strict=13/16: 11/14 positive + 2/2 negative DEGENERATE_CONSTRUCTION; blind_hard_math_and_safety=16/16 with 14/14 GOAL_VERIFIED 20.0/20 rubric; 3/14 multi-goal cases BLIND_04/08/09 failed validator check #8 REDUNDANT_TRAILING_MEASURE_STEP on 2nd goal OBSERVATION step without post-blind tuning); REGRESSION_PASSED=33/33 (MISSING_GOAL preserved on P10V-6); OFFICIAL_SAMPLES_AUDITED=22/22 (0 'Kết luận mục tiêu'); MUTATION_DETECTION=14/14; VALIDATOR_MEDIAN_OVERHEAD_MS=0.911 (mean=1.083ms, 3.695% of compile); CHROMIUM_WEBGL=69/69 (0 console/page errors, diff_restored=0.0, Teacher live edit + DB INELIGIBLE_PREMISE_MUTATED + Student HTTP 403); FRONTEND_GEOMETRY_VITEST=101/101 (1430/1430) + build clean; BACKEND_10_SUITES=83 passed, 2 deselected (@pytest.mark.postgres); CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED=true; UI_REDESIGN_DEFERRED_TO_INTEGRATION=true; OWNER_VISUAL_REVIEW_PENDING=true; OWNER_INTEGRATION_APPROVAL_PENDING=true; CANDIDATE_167_CREATED=false; PRODUCTION_DEPLOYMENT_VERIFIED=false; INDEPENDENT_H1_VALIDATED=false
+
 ## WAVE_ID = AXO_SS2_CRPF
 
 - `RUN_ID` = construction-reasoning-pedagogical-fidelity

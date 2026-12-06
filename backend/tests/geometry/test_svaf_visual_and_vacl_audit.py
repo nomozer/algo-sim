@@ -14,12 +14,15 @@ POST_CPSEQ_SS2_ALLOWED_PREFIXES = (
     "backend/app/simulation/construction/vacl/",
 )
 POST_CPSEQ_SS2_ALLOWED_FILES = frozenset({
+    "backend/app/simulation/construction/bridge.py",
     "backend/app/simulation/construction/educational_presentation.py",
     "backend/app/simulation/construction/graph.py",
     "backend/app/simulation/construction/integration.py",
     "backend/app/simulation/construction/presentation_adapter.py",
     "backend/app/simulation/geometry_functions/step_editor.py",
+    "backend/app/simulation/geometry_functions/feedback_dataset.py",
     "backend/app/simulation/geometry_functions/construction_continuity.py",
+    "backend/app/simulation/step_edit_router.py",
 })
 SVAF_DIR = (
     ROOT

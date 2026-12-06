@@ -107,7 +107,7 @@ def test_ecq_progressive_solid_decomposition_planes_sections_and_wording(ecq_fix
     assert "CONSTRUCT_BASE" in (pyr_steps[0].get("formation_roles") or ())
     assert any("CONSTRUCT_HEIGHT" in (s.get("formation_roles") or ()) for s in pyr_steps)
     assert any("CLOSE_SOLID" in (s.get("formation_roles") or ()) for s in pyr_steps)
-    assert pyr_steps[-1].get("presentation_role") == "OBSERVATION"
+    assert pyr_steps[-1].get("presentation_role") == "OBSERVATION" or bool(pyr_steps[-1].get("readout_ids"))
 
     # Oblique pyramid (apex not perpendicular over any base vertex): strict chart_metric guard yields perp_foot_index=None
     eye_m = MET.Metric(g=((Fraction(1, 1), Fraction(0, 1), Fraction(0, 1)), (Fraction(0, 1), Fraction(1, 1), Fraction(0, 1)), (Fraction(0, 1), Fraction(0, 1), Fraction(1, 1))))

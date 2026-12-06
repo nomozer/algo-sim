@@ -1,0 +1,170 @@
+{
+  "schema_version": "gcrpq-capability-root-cause-matrix/1",
+  "run_id": "generalized-construction-reliability-pedagogical-qualification",
+  "baseline_commit": "96f940810841467df06950a2bed25a6c2897d6b6",
+  "tested_source_diff_sha256": "4dfbc6fcf0da787e8e147b657bd1cda6e811220a2e15d450ba69a8155a5af9d1",
+  "m0_and_model2_modified": false,
+  "rel98_preserved": true,
+  "root_cause_families": [
+    {
+      "family_id": "RC-01",
+      "crpf_symptom": "Dimensionless curved/solid problems rendered spurious unit suffix a (e.g., R = 5a, h = 8a) due to substring matching in length unit inference",
+      "attributed_layer": "Bridge + Presentation",
+      "shared_implementation": [
+        "backend/app/simulation/construction/bridge.py::_infer_source_length_unit",
+        "backend/app/simulation/construction/educational_presentation.py::_infer_problem_text_length_unit",
+        "backend/app/simulation/construction/educational_presentation.py::resolve_effective_display_length_unit",
+        "backend/app/simulation/construction/presentation_adapter.py"
+      ],
+      "status": "FIXED_GENERALIZED",
+      "verified_cases": [
+        "CPSEQ_CURVED_CYL_1",
+        "CRPF_GEN_07_CYL_AXIAL_RENAMED",
+        "CPSEQ_CURVED_CONE_1",
+        "GCRPQ_BLIND_01_RECT_PYR_NUM",
+        "GCRPQ_BLIND_02_ISO_FOOT_CM",
+        "GCRPQ_BLIND_09_CYL_NUM_NO_ORPHAN",
+        "GCRPQ_BLIND_11_CONE_MG_NUM"
+      ]
+    },
+    {
+      "family_id": "RC-02",
+      "crpf_symptom": "Unreferenced internal/computational points (e.g., cylinder D / renamed Z) exposed to students as orphan geometric vertices",
+      "attributed_layer": "Presentation",
+      "shared_implementation": [
+        "backend/app/simulation/construction/educational_presentation.py::classify_point_necessity",
+        "backend/app/simulation/construction/presentation_adapter.py"
+      ],
+      "status": "FIXED_GENERALIZED",
+      "verified_cases": [
+        "CPSEQ_CURVED_CYL_1",
+        "CRPF_GEN_07_CYL_AXIAL_RENAMED",
+        "GCRPQ_BLIND_09_CYL_NUM_NO_ORPHAN"
+      ]
+    },
+    {
+      "family_id": "RC-03",
+      "crpf_symptom": "Internal point naming leakage (<L>p -> Op/Ip/Kp, <L>_ax), missing bisector perpendicularity witnesses on cone circumspheres, and dihedral ray corner vs interior foot handling",
+      "attributed_layer": "Graph + Presentation",
+      "shared_implementation": [
+        "backend/app/simulation/construction/graph.py::_alloc_non_textbook_point",
+        "backend/app/simulation/construction/educational_presentation.py::detect_cone_circumsphere_bisector_witness",
+        "backend/app/simulation/construction/educational_presentation.py::detect_dihedral_linear_angle_witness"
+      ],
+      "status": "FIXED_GENERALIZED",
+      "verified_cases": [
+        "CPSEQ_CURVED_CONE_1",
+        "CRPF_GEN_06_CONE_PAR_SEC_RENAMED",
+        "S2_17_prism_eqtri23_dihedral_ApBC_ABC",
+        "CRPF_GEN_10_PRISM_DIHEDRAL_RENAMED",
+        "GCRPQ_BLIND_05_PRISM_DIHEDRAL_NUM",
+        "GCRPQ_BLIND_11_CONE_MG_NUM"
+      ]
+    },
+    {
+      "family_id": "RC-04",
+      "crpf_symptom": "Parallel plane-to-two-lines & curved plane sections lacked exact rational coplanarity / typed section classification; redundant trailing purpose filler & Ket luan muc tieu labels",
+      "attributed_layer": "Graph + Presentation + Frontend Policy",
+      "shared_implementation": [
+        "backend/app/simulation/construction/graph.py::op.plane_through_point_parallel_two_lines",
+        "backend/app/simulation/construction/graph.py::op.curved_solid_plane_section",
+        "backend/app/simulation/construction/presentation_adapter.py",
+        "frontend/src/simulations/domains/geometry/scene3d-semantic-policy.ts"
+      ],
+      "status": "PARTIAL_SINGLE_GOAL_FIXED_MULTI_GOAL_GAP",
+      "open_gap": "On 3/14 positive blind multi-goal problems (GCRPQ_BLIND_04, GCRPQ_BLIND_08, GCRPQ_BLIND_09), goal #1 folded into construction step while goal #2 left an unfolded trailing OBSERVATION step triggering REDUNDANT_TRAILING_MEASURE_STEP in validate_student_presentation_output."
+    },
+    {
+      "family_id": "RC-05",
+      "crpf_symptom": "Frontend float heuristic isSolidFacePlane/facePlanes & hardcoded producer string checks instead of exact backend rational metadata and multi-goal retirement lifecycle",
+      "attributed_layer": "Backend Exact Kernel Adapter + Frontend Auxiliary Policy",
+      "shared_implementation": [
+        "backend/app/simulation/construction/presentation_adapter.py",
+        "frontend/src/simulations/domains/geometry/scene3d-model.ts",
+        "frontend/src/simulations/domains/geometry/scene3d-auxiliary.ts",
+        "frontend/src/simulations/domains/geometry/scene3d-view.tsx"
+      ],
+      "status": "FIXED_GENERALIZED",
+      "verified_cases": [
+        "P75_47_mg_rtri",
+        "chop-mat-cau-ngoai-tiep"
+      ]
+    },
+    {
+      "family_id": "RC-06",
+      "crpf_symptom": "No unified runtime output validator gate across presentation & continuity, risking silent low-quality outputs",
+      "attributed_layer": "Presentation Validator + Adapter",
+      "shared_implementation": [
+        "backend/app/simulation/construction/educational_presentation.py::validate_student_presentation_output",
+        "backend/app/simulation/construction/presentation_adapter.py::compile_multiplan_scene3d_bundle"
+      ],
+      "status": "FIXED_GENERALIZED",
+      "stats": {
+        "schema_version": "gcrpq-validator-overhead/1",
+        "sample_size": 47,
+        "median_overhead_ms": 0.911,
+        "mean_overhead_ms": 1.083,
+        "p95_overhead_ms": 1.785,
+        "max_overhead_ms": 2.32,
+        "mean_compile_ms": 29.319,
+        "mean_overhead_pct_of_compile": 3.695
+      }
+    },
+    {
+      "family_id": "RC-07",
+      "crpf_symptom": "Teacher premise-mutating edits (e.g. M midpoint SA -> SM/SA=1/4) not separated by 5-way semantic class or blocked at training DB/export boundary, and non-primary pending premises unchecked",
+      "attributed_layer": "VACL Edit Bridge + Step Edit Router + Feedback Dataset",
+      "shared_implementation": [
+        "backend/app/simulation/geometry_functions/feedback_dataset.py::EDIT_SEMANTIC_CLASSES",
+        "backend/app/simulation/geometry_functions/feedback_dataset.py::classify_edit_semantic_class",
+        "backend/app/simulation/step_edit_router.py",
+        "backend/app/simulation/construction/vacl/edit_bridge.py::inspect_step_editability",
+        "backend/app/simulation/construction/vacl/edit_bridge.py::_check_source_premises_and_goal_preserved"
+      ],
+      "status": "FIXED_GENERALIZED_WITH_FROZEN_UI_NOTE",
+      "note": "Backend classifies PREMISE_MUTATING_EXPLORATORY and persists INELIGIBLE_PREMISE_MUTATED; frozen frontend construction-step-edits.ts:110 strictly requires feedback_status===GEOMETRY_VERIFIED and defensively preserves original premise UI."
+    }
+  ],
+  "capability_coverage_matrix": [
+    {
+      "family": "Right/rectangular/isosceles/oblique pyramid distance/angle/volume",
+      "status": "SUPPORTED",
+      "notes": "Validated on regression + Blind 01, 02, 03, 14"
+    },
+    {
+      "family": "Right/equilateral prism dihedral & angle",
+      "status": "SUPPORTED",
+      "notes": "Validated with dihedral ray witness on S2_17, GEN_10, Blind 05"
+    },
+    {
+      "family": "Cube & prism planar/parallel sections + segment ratio",
+      "status": "SUPPORTED",
+      "notes": "Validated on S2_19, CGVIS_REF_S2, Blind 06, 07"
+    },
+    {
+      "family": "Curved solids (cylinder parallel/axial section, cone circumsphere/parallel section, sphere section)",
+      "status": "SUPPORTED_SINGLE_GOAL_PARTIAL_MULTI_GOAL",
+      "notes": "Single-goal curved solids pass 100%; multi-goal Blind 09 keeps clean geometry/units while leaving 2nd MEASURE_GOAL unfolded"
+    },
+    {
+      "family": "Multi-goal solids & nested circumspheres",
+      "status": "PARTIAL_STEP_FOLDING_GAP",
+      "notes": "Math L4 100% verified (P75_47, Blind 04, 08, 09, 11); Blind 04/08/09 trip validator check #8"
+    },
+    {
+      "family": "Degenerate / contradictory curved & sphere constructions",
+      "status": "FAIL_CLOSED_SUPPORTED",
+      "notes": "Blind 15 & 16 fail-closed DEGENERATE_CONSTRUCTION"
+    },
+    {
+      "family": "Pure construction without computable target (MISSING_GOAL / highlight_geometry)",
+      "status": "FAIL_CLOSED_BOUNDARY_PRESERVED",
+      "notes": "P10V-tetrahedron-midpoint_construction-6 returns MISSING_GOAL cleanly"
+    },
+    {
+      "family": "Combined natural Vietnamese + full live Gemini NLU / H-1",
+      "status": "NOT_IN_SS2_ISOLATED_SCOPE",
+      "notes": "Deferred to coordinated integration & independent H-1"
+    }
+  ]
+}

@@ -1,0 +1,1136 @@
+{
+  "schema_version": "gcrpq-screenshot-manifest/1",
+  "generated_at_utc": "2026-12-06T19:51:05.357369+00:00",
+  "total_rendered_cases": 69,
+  "regression_rendered_count": 33,
+  "blind_positive_rendered_count": 14,
+  "official_samples_rendered_count": 22,
+  "all_cases_passed": true,
+  "all_proofs_passed": true,
+  "zero_console_errors": true,
+  "zero_page_errors": true,
+  "zero_conclusion_labels_dom": true,
+  "contact_sheets": [
+    {
+      "file": "contact_sheets/overview_33_regression.png",
+      "width": 1340,
+      "height": 2164,
+      "bytes": 1390974,
+      "sha256": "db258dc06c8f0b5d067252ca044e16b0dda420f6fa7753b1898c8323ca91da2c"
+    },
+    {
+      "file": "contact_sheets/overview_14_blind_positive.png",
+      "width": 1340,
+      "height": 994,
+      "bytes": 545539,
+      "sha256": "8b37105aaf9fa378fb87cb77e32b2c478c3a43385dea2a85defdf0c7ecacb0c1"
+    },
+    {
+      "file": "contact_sheets/overview_22_official_samples.png",
+      "width": 1340,
+      "height": 1462,
+      "bytes": 766037,
+      "sha256": "18c60d47193c320af400440973c63a57adeedd45138880c4a5925bd0e6ba9d3e"
+    },
+    {
+      "file": "contact_sheets/before_after_gcrpq_root_cause_fixes.png",
+      "width": 1420,
+      "height": 874,
+      "bytes": 584535,
+      "sha256": "76dec45872b09f2b4e920b86d0689de7c00b7e8e89575b00f6aa91da3ff6b2c0"
+    },
+    {
+      "file": "contact_sheets/proof_blind_reversibility_and_teacher_safety.png",
+      "width": 1420,
+      "height": 874,
+      "bytes": 457393,
+      "sha256": "a7780ef8447342b43aef45a675072013bc6baee8ad81f1a09b898d3603c183d0"
+    }
+  ],
+  "proof_checks": {
+    "cylinder_orphan_and_unit": {
+      "cyl1_d_seen_anywhere": false,
+      "cyl1_spurious_a_seen": false,
+      "gen07_z_seen": false,
+      "passed": true
+    },
+    "cone_bisector_and_unit": {
+      "sph_idx": 4,
+      "has_spurious_unit_a": false,
+      "passed": true
+    },
+    "s2_17_dihedral": {
+      "dih_idx": 4,
+      "has_tia_ray": true,
+      "has_conclusion_label": false,
+      "passed": true
+    },
+    "p75_07_switcher": {
+      "indicator_after_next": "Cách 2/3",
+      "switched_ok": true
+    },
+    "p75_47_reversible_hiding": {
+      "diff_forward": 0.0269,
+      "diff_restored": 0,
+      "reversible_ok": true
+    },
+    "sample_reversible_hiding": {
+      "diff_forward": 0.023256,
+      "diff_restored": 0,
+      "reversible_ok": true
+    },
+    "teacher_step_editor_and_rbac": {
+      "edited_step_index": 5,
+      "valid_edit_committed_ok": true,
+      "equiv_edit_semantic_class": "METHOD_EQUIVALENT_VALID",
+      "equiv_premise_preserved": true,
+      "http_edit_semantic_class": "PREMISE_MUTATING_EXPLORATORY",
+      "http_feedback_status": "EXPLORATORY_PREMISE_MUTATED",
+      "http_premise_preserved": false,
+      "http_dataset_eligibility": "INELIGIBLE_PREMISE_MUTATED",
+      "frontend_premise_preservation_alert": "Mô hình dựng lại chưa vượt qua kiểm chứng hình học nên trạng thái hợp lệ trước đó được giữ nguyên.",
+      "sqlite_feedback_count": 2,
+      "sqlite_row_mutated": {
+        "feedback_id": "fb-19743337ad924c7f",
+        "original_step": "Lấy điểm M thuộc SA sao cho SM/SA = 1/2",
+        "corrected_step": "Lấy điểm M thuộc SA sao cho SM/SA = 1/4",
+        "user_acceptance_status": "EXPLORATORY_PREMISE_MUTATED",
+        "dataset_eligibility": "INELIGIBLE_PREMISE_MUTATED",
+        "edit_semantic_class": null,
+        "premise_preserved": null,
+        "equivalence_class": null,
+        "reviewer_note": null
+      },
+      "premise_mutation_isolated_ok": true,
+      "invalid_edit_rejected_ok": true,
+      "student_api_forbidden_status": 403,
+      "student_rbac_403_ok": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    }
+  },
+  "curated_proof_screenshots": [
+    {
+      "tag": "final_P75_01_dpp_rect_pyr",
+      "case_id": "P75_01_dpp_rect_pyr",
+      "step_index": 4,
+      "note": "P75_01 folded trailing readout without conclusion header",
+      "file": "screenshots/gcrpq_05_p75_01_folded_final.png",
+      "sha256": "e19a07f7ac863ca8f28be9d178f9d4007677af2042b00942b9f771a3891c8fd3",
+      "bytes": 111460
+    },
+    {
+      "tag": "final_S2_17_prism_eqtri23_dihedral_ApBC_ABC",
+      "case_id": "S2_17_prism_eqtri23_dihedral_ApBC_ABC",
+      "step_index": 4,
+      "note": "S2_17 prism dihedral with ray witness",
+      "file": "screenshots/gcrpq_04_s2_17_dihedral_final.png",
+      "sha256": "07af0fb21ff2b6d881abeea10167973ceec97fcff2ff0b76e7af080e35b51427",
+      "bytes": 162988
+    },
+    {
+      "tag": "final_CPSEQ_CURVED_CONE_1",
+      "case_id": "CPSEQ_CURVED_CONE_1",
+      "step_index": 12,
+      "note": "CPSEQ_CURVED_CONE_1 bisector witness + settled circumsphere",
+      "file": "screenshots/gcrpq_03_cone_circumsphere_final.png",
+      "sha256": "172793005c69245620946e98f6e17c98fb9b8327faa0c9df166584a42f07d49e",
+      "bytes": 195077
+    },
+    {
+      "tag": "final_CPSEQ_CURVED_CYL_1",
+      "case_id": "CPSEQ_CURVED_CYL_1",
+      "step_index": 7,
+      "note": "CPSEQ_CURVED_CYL_1 final dimensionless without orphan D",
+      "file": "screenshots/gcrpq_01_cyl_final_no_orphan_no_a.png",
+      "sha256": "4fd043e398fd4db683b967d6e07d740e064f4a2bf7f0a1b588e2d750c1bf7d8f",
+      "bytes": 156912
+    },
+    {
+      "tag": "final_CRPF_GEN_07_CYL_AXIAL_RENAMED",
+      "case_id": "CRPF_GEN_07_CYL_AXIAL_RENAMED",
+      "step_index": 7,
+      "note": "CRPF_GEN_07 dimensionless cylinder without orphan Z",
+      "file": "screenshots/gcrpq_02_gen07_cyl_final_no_z.png",
+      "sha256": "054b06d99b8960291ab9883805e210d642fb5accd83a7d01464147a3b57122ed",
+      "bytes": 156248
+    },
+    {
+      "tag": "final_GCRPQ_BLIND_01_RECT_PYR_NUM",
+      "case_id": "GCRPQ_BLIND_01_RECT_PYR_NUM",
+      "step_index": 5,
+      "note": "Blind 01 numeric pyramid final",
+      "file": "screenshots/gcrpq_06_blind_01_rect_pyr_num.png",
+      "sha256": "8724734c0f1a025ee22248ce06478b6209ade2923bc473b406b79e93fa3f6d1b",
+      "bytes": 145106
+    },
+    {
+      "tag": "final_GCRPQ_BLIND_02_ISO_FOOT_CM",
+      "case_id": "GCRPQ_BLIND_02_ISO_FOOT_CM",
+      "step_index": 4,
+      "note": "Blind 02 isosceles cm unit preserved",
+      "file": "screenshots/gcrpq_07_blind_02_iso_foot_cm.png",
+      "sha256": "81be2164431f19b84fac576aba37b9163031a483e92ac0160e2d76e6f3b0afc0",
+      "bytes": 151607
+    },
+    {
+      "tag": "final_GCRPQ_BLIND_05_PRISM_DIHEDRAL_NUM",
+      "case_id": "GCRPQ_BLIND_05_PRISM_DIHEDRAL_NUM",
+      "step_index": 4,
+      "note": "Blind 05 numeric prism dihedral witness",
+      "file": "screenshots/gcrpq_08_blind_05_prism_dihedral_num.png",
+      "sha256": "2f20f32f6c6bcb0ffedd44165ac62caf29ef004572d9f03fefb94abeb42feda7",
+      "bytes": 174005
+    },
+    {
+      "tag": "final_GCRPQ_BLIND_09_CYL_NUM_NO_ORPHAN",
+      "case_id": "GCRPQ_BLIND_09_CYL_NUM_NO_ORPHAN",
+      "step_index": 6,
+      "note": "Blind 09 honest finding: clean cylinder, unfolded 2nd goal",
+      "file": "screenshots/gcrpq_10_blind_09_cyl_unfolded_step.png",
+      "sha256": "1e71fcc7c11ff5342d3b62b2954ad211d8cf9ae1711d11d2305632402c7f202a",
+      "bytes": 154068
+    },
+    {
+      "tag": "final_GCRPQ_BLIND_11_CONE_MG_NUM",
+      "case_id": "GCRPQ_BLIND_11_CONE_MG_NUM",
+      "step_index": 9,
+      "note": "Blind 11 multi-goal cone circumsphere",
+      "file": "screenshots/gcrpq_09_blind_11_cone_mg_num.png",
+      "sha256": "30905466fca35530034cfb1fa89a83de82a1f25c1f3bb2f3e380d15bf92b7013",
+      "bytes": 184655
+    },
+    {
+      "tag": "cyl_s0_base",
+      "case_id": "CPSEQ_CURVED_CYL_1",
+      "step_index": 0,
+      "note": "Cylinder step 0: dimensionless & orphan D excluded",
+      "file": "screenshots/proof_cyl_s0_base.png",
+      "sha256": "e1ec9dabeb782d5f1b2c04760139ac4a6ebb844f7a22284dbf5b950e6e857728",
+      "bytes": 134129
+    },
+    {
+      "tag": "cyl_s2",
+      "case_id": "CPSEQ_CURVED_CYL_1",
+      "step_index": 2,
+      "note": "Cylinder step 2: dimensionless & orphan D excluded",
+      "file": "screenshots/proof_cyl_s2.png",
+      "sha256": "3be4172d80055e45c35d1616ab7aad97a3c14598248ba83e11e188882fb50095",
+      "bytes": 144155
+    },
+    {
+      "tag": "cyl_s6",
+      "case_id": "CPSEQ_CURVED_CYL_1",
+      "step_index": 6,
+      "note": "Cylinder step 6: dimensionless & orphan D excluded",
+      "file": "screenshots/proof_cyl_s6.png",
+      "sha256": "36d7658ff26ad0dbb916f7510e7295c9e49cb9a5eb941f1f60d2d6999dd58fbe",
+      "bytes": 153647
+    },
+    {
+      "tag": "cyl_s_final",
+      "case_id": "CPSEQ_CURVED_CYL_1",
+      "step_index": 7,
+      "note": "Cylinder step 7: dimensionless & orphan D excluded",
+      "file": "screenshots/proof_cyl_s_final.png",
+      "sha256": "e8559f98ea76a69beaec97271d5285498dc6c8e3ca3324e32f67e512614e8b77",
+      "bytes": 152511
+    },
+    {
+      "tag": "cone_bisector_witness",
+      "case_id": "CPSEQ_CURVED_CONE_1",
+      "step_index": 3,
+      "note": "Cone step 3 bisector witness",
+      "file": "screenshots/proof_cone_bisector_witness.png",
+      "sha256": "68b9b13c71f86fe29e46839de2101efea82b6ddc54824fd9ea02b2a2a59cfebf",
+      "bytes": 148679
+    },
+    {
+      "tag": "s2_17_dihedral_step",
+      "case_id": "S2_17_prism_eqtri23_dihedral_ApBC_ABC",
+      "step_index": 4,
+      "note": "S2_17 dihedral step 4",
+      "file": "screenshots/proof_s2_17_dihedral_step.png",
+      "sha256": "b9e56437d813a4628e117345787869a74cb8da46ebb75da70f2c4996c7045988",
+      "bytes": 178650
+    },
+    {
+      "tag": "p75_07_plan2_switched",
+      "case_id": "P75_07_skew_sq_pyr",
+      "step_index": 0,
+      "note": "Multi-plan switched to Cách 2/3",
+      "file": "screenshots/proof_p75_07_plan2_switched.png",
+      "sha256": "a5ded1036463abb45ff2adc3fd2246c7169a0350ff85ffb7bc71172147001312",
+      "bytes": 124129
+    },
+    {
+      "tag": "p75_47_pre_sphere",
+      "case_id": "P75_47_mg_rtri",
+      "step_index": 9,
+      "note": "P75_47 step before circumsphere",
+      "file": "screenshots/proof_p75_47_pre_sphere.png",
+      "sha256": "be275c7f3e253a031f7dc0df06613aa684a0351b2c578046d7e258dae26ca0b3",
+      "bytes": 155667
+    },
+    {
+      "tag": "p75_47_sphere_settled",
+      "case_id": "P75_47_mg_rtri",
+      "step_index": 10,
+      "note": "P75_47 sphere settled with auxiliary hidden",
+      "file": "screenshots/proof_p75_47_sphere_settled_aux_hidden.png",
+      "sha256": "67d878ede589ba024540feb81113de12f850a80e0dc41982a834e39dfed98e16",
+      "bytes": 177886
+    },
+    {
+      "tag": "p75_47_restored",
+      "case_id": "P75_47_mg_rtri",
+      "step_index": 9,
+      "note": "P75_47 stepped backward — aux restored",
+      "file": "screenshots/proof_p75_47_restored.png",
+      "sha256": "154b2b8b014f0205e43878e6e6a3bbe86df59fb9bfb42c9e87f4139d52f627a6",
+      "bytes": 157555
+    },
+    {
+      "tag": "sample_circ_s14_shown",
+      "case_id": "chop-mat-cau-ngoai-tiep",
+      "step_index": 13,
+      "note": "Sample circumsphere step 14 aux shown",
+      "file": "screenshots/proof_sample_circ_s14_shown.png",
+      "sha256": "99d2cae1abdc36c038ffec32cffdbbdbd18d3ee8d3d401058417b55a71445078",
+      "bytes": 152264
+    },
+    {
+      "tag": "sample_circ_s15_hidden",
+      "case_id": "chop-mat-cau-ngoai-tiep",
+      "step_index": 14,
+      "note": "Sample circumsphere step 15 settled aux hidden",
+      "file": "screenshots/proof_sample_circ_s15_hidden.png",
+      "sha256": "823e8b4f307fc102a58f83d519486edc041de1f4be8e0aab8b4552bd74d4648b",
+      "bytes": 163531
+    },
+    {
+      "tag": "sample_circ_s14_restored",
+      "case_id": "chop-mat-cau-ngoai-tiep",
+      "step_index": 13,
+      "note": "Sample circumsphere step 14 restored",
+      "file": "screenshots/proof_sample_circ_s14_restored.png",
+      "sha256": "99d2cae1abdc36c038ffec32cffdbbdbd18d3ee8d3d401058417b55a71445078",
+      "bytes": 152264
+    },
+    {
+      "tag": "p75_01_step3",
+      "case_id": "P75_01_dpp_rect_pyr",
+      "step_index": 3,
+      "note": "P75_01 Step 3 auxiliary plane (KEF)",
+      "file": "screenshots/proof_p75_01_step3.png",
+      "sha256": "d2a07c6a1195cc2b1d316e1f46dac6f76e871cb6d8f1b4b7b99c375eb4aeac46",
+      "bytes": 133733
+    },
+    {
+      "tag": "blind_05_dihedral_step",
+      "case_id": "GCRPQ_BLIND_05_PRISM_DIHEDRAL_NUM",
+      "step_index": 4,
+      "note": "Blind 05 dihedral witness step 4",
+      "file": "screenshots/proof_blind_05_dihedral_step.png",
+      "sha256": "f430cd26ff63a9837d1714778f47ac4707fe4d5468e13135bb024777ddfe815e",
+      "bytes": 174537
+    },
+    {
+      "tag": "blind_11_bisector_step",
+      "case_id": "GCRPQ_BLIND_11_CONE_MG_NUM",
+      "step_index": 3,
+      "note": "Blind 11 cone bisector step 3",
+      "file": "screenshots/proof_blind_11_bisector_step.png",
+      "sha256": "f4e3f081e13105d03d7b00051e1a51d56008a0b5ed06e3a57e29016f91967cd8",
+      "bytes": 148626
+    },
+    {
+      "tag": "teacher_equivalent_committed",
+      "case_id": "chop-thiet-dien-ba-diem",
+      "step_index": 5,
+      "note": "Live Teacher equivalent correction (SM/SA=1/2) committed in UI",
+      "file": "screenshots/proof_teacher_equivalent_committed.png",
+      "sha256": "96ca2ed2a432e546990e00e164718578f16d497123c0c8c3efc60620874991dc",
+      "bytes": 135890
+    },
+    {
+      "tag": "teacher_premise_mutation",
+      "case_id": "chop-thiet-dien-ba-diem",
+      "step_index": 5,
+      "note": "Live Teacher premise mutation (M mid -> SM/SA=1/4) persisted INELIGIBLE_PREMISE_MUTATED in DB while UI preserves original premise",
+      "file": "screenshots/proof_teacher_premise_mutation.png",
+      "sha256": "cbef8ba93890d5773321c6af42bdc3839b7c31783c7434a838c204b9f5b090f4",
+      "bytes": 131099
+    },
+    {
+      "tag": "teacher_invalid_rejected",
+      "case_id": "chop-thiet-dien-ba-diem",
+      "step_index": 5,
+      "note": "Teacher invalid edit rejected inline",
+      "file": "screenshots/proof_teacher_invalid_rejected.png",
+      "sha256": "11d9edc479da49e2dca8d6c2c466802b421dd30c96d83233c0cb5010cb6dd41a",
+      "bytes": 130551
+    }
+  ],
+  "rendered_cases_summary": [
+    {
+      "case_id": "P75_01_dpp_rect_pyr",
+      "source_set": "regression_33",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 5,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "CGVIS_REF_S1_TETRA_PARAPHRASE_VOL",
+      "source_set": "regression_33",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 4,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "P75_31_proj_sq_foot",
+      "source_set": "regression_33",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 5,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "P75_67_m0_cuboid_vol",
+      "source_set": "regression_33",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 4,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "P75_66_m0_cube_diag",
+      "source_set": "regression_33",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 4,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "S2_17_prism_eqtri23_dihedral_ApBC_ABC",
+      "source_set": "regression_33",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 5,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "P75_29_sec_cube_construct",
+      "source_set": "regression_33",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 8,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "S2_19_rightsq24_parallel_sec_M",
+      "source_set": "regression_33",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 10,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "CGVIS_REF_S2_CONSTRAINED_SECTION",
+      "source_set": "regression_33",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 10,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "P75_30_sec_prism_construct",
+      "source_set": "regression_33",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 9,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "P75_12_alp_rtri_pyr",
+      "source_set": "regression_33",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 4,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "P75_17_dih_sq_pyr",
+      "source_set": "regression_33",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 4,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "P75_07_skew_sq_pyr",
+      "source_set": "regression_33",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 6,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "P7_D04",
+      "source_set": "regression_33",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 8,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "P75_57_deep_ratio_dpl",
+      "source_set": "regression_33",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 5,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "P75_02_dpp_rtri_pyr",
+      "source_set": "regression_33",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 5,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "P75_47_mg_rtri",
+      "source_set": "regression_33",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 14,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "CGVIS_REF_C3_CONE_AXIAL_AND_VOL",
+      "source_set": "regression_33",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 5,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "CPSEQ_CURVED_CONE_1",
+      "source_set": "regression_33",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 13,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "CPSEQ_CURVED_CYL_1",
+      "source_set": "regression_33",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 8,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "SEC_SPHERE_AT_DIST",
+      "source_set": "regression_33",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 3,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "CRPF_GEN_01_RECT_PYR_RENAMED",
+      "source_set": "regression_33",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 5,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "CRPF_GEN_02_RTRI_PYR_ALP_RENAMED",
+      "source_set": "regression_33",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 4,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "CRPF_GEN_03_SQ_PYR_DIH_RENAMED",
+      "source_set": "regression_33",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 4,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "CRPF_GEN_04_SKEW_PYR_RENAMED",
+      "source_set": "regression_33",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 6,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "CRPF_GEN_05_RTRI_CIRCUM_RENAMED",
+      "source_set": "regression_33",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 14,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "CRPF_GEN_06_CONE_PAR_SEC_RENAMED",
+      "source_set": "regression_33",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 13,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "CRPF_GEN_07_CYL_AXIAL_RENAMED",
+      "source_set": "regression_33",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 8,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "CRPF_GEN_08_PAR_SEC_RENAMED",
+      "source_set": "regression_33",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 10,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "CRPF_GEN_09_OBLIQUE_FOOT_INTERIOR",
+      "source_set": "regression_33",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 5,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "CRPF_GEN_10_PRISM_DIHEDRAL_RENAMED",
+      "source_set": "regression_33",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 5,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "CRPF_GEN_11_RATIO_POINT_TWO_THIRDS",
+      "source_set": "regression_33",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 5,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "CRPF_GEN_12_SPHERE_SEC_RENAMED",
+      "source_set": "regression_33",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 3,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "GCRPQ_BLIND_01_RECT_PYR_NUM",
+      "source_set": "blind_14_positive",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 6,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "GCRPQ_BLIND_02_ISO_FOOT_CM",
+      "source_set": "blind_14_positive",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 5,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "GCRPQ_BLIND_03_SKEW_MULTIPLAN",
+      "source_set": "blind_14_positive",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 6,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "GCRPQ_BLIND_04_RTRI_MG_ANGLE_SPHERE",
+      "source_set": "blind_14_positive",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 11,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "GCRPQ_BLIND_05_PRISM_DIHEDRAL_NUM",
+      "source_set": "blind_14_positive",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 5,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "GCRPQ_BLIND_06_CUBE_SECTION",
+      "source_set": "blind_14_positive",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 13,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "GCRPQ_BLIND_07_PARALLEL_SEC_RATIO_ONE_THIRD",
+      "source_set": "blind_14_positive",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 10,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "GCRPQ_BLIND_08_CUBOID_MG_VOL_DIAG",
+      "source_set": "blind_14_positive",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 6,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "GCRPQ_BLIND_09_CYL_NUM_NO_ORPHAN",
+      "source_set": "blind_14_positive",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 7,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "GCRPQ_BLIND_10_CYL_LAT_AREA_SYMB",
+      "source_set": "blind_14_positive",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 4,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "GCRPQ_BLIND_11_CONE_MG_NUM",
+      "source_set": "blind_14_positive",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 10,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "GCRPQ_BLIND_12_CONE_VOL_SYMB",
+      "source_set": "blind_14_positive",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 5,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "GCRPQ_BLIND_13_SPHERE_SEC_NUM",
+      "source_set": "blind_14_positive",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 3,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "GCRPQ_BLIND_14_RATIO_TWO_FIFTHS_DPL",
+      "source_set": "blind_14_positive",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 5,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "thiet-dien-chop",
+      "source_set": "official_sample_22",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 10,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "mat-cheo-sac",
+      "source_set": "official_sample_22",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 6,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "vuong-goc-chop",
+      "source_set": "official_sample_22",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 5,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "mp-vuong-goc-duong",
+      "source_set": "official_sample_22",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 7,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "the-tich-chop",
+      "source_set": "official_sample_22",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 4,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "cau-the-tich",
+      "source_set": "official_sample_22",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 1,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "cau-cat-mat-phang",
+      "source_set": "official_sample_22",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 5,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "tru-truc-xien",
+      "source_set": "official_sample_22",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 3,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "tru-thiet-dien-tron",
+      "source_set": "official_sample_22",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 6,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "non-duong-sinh",
+      "source_set": "official_sample_22",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 4,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "non-thiet-dien-truc",
+      "source_set": "official_sample_22",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 5,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "chop-thiet-dien-ba-diem",
+      "source_set": "official_sample_22",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 12,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "lap-phuong-thiet-dien-bat-ky",
+      "source_set": "official_sample_22",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 12,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "khoang-cach-diem-mat-phang-nghieng",
+      "source_set": "official_sample_22",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 7,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "goc-nhi-dien-hai-mat-phang",
+      "source_set": "official_sample_22",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 9,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "khoang-cach-hai-duong-cheo-nhau",
+      "source_set": "official_sample_22",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 10,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "lang-tru-tam-giac-thiet-dien",
+      "source_set": "official_sample_22",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 11,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "mat-cau-cat-mat-phang",
+      "source_set": "official_sample_22",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 7,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "oxyz-giao-diem-duong-mat",
+      "source_set": "official_sample_22",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 7,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "mat-phang-tiep-xuc-mat-cau",
+      "source_set": "official_sample_22",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 6,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "hinh-non-cat-song-song-day",
+      "source_set": "official_sample_22",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 12,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "chop-mat-cau-ngoai-tiep",
+      "source_set": "official_sample_22",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 17,
+      "student_pencil_hidden": true,
+      "dom_conclusion_hits": 0,
+      "console_error_count": 0,
+      "page_error_count": 0
+    }
+  ]
+}

@@ -270,11 +270,15 @@ def inspect_step_editability(ctx: ConstructionEditContext, step_id: str) -> Step
             learner_text=ltext,
         )
 
+    has_geom_created = any(
+        o.get("type") in ("point3", "segment3", "line3", "plane3", "section", "sphere3", "circle3")
+        for o in objs
+    )
     if (
         step.get("semantic_kind") == "FINAL_RESULT"
-        or p_role == "OBSERVATION"
-        or bool(step.get("readout_ids"))
+        or p_role in ("OBSERVATION", "CLOSE_SECTION")
         or (objs and all(o.get("type") == "quantity" for o in objs))
+        or (bool(step.get("readout_ids")) and not has_geom_created)
     ):
         return StepEditabilityInfo(
             step_id=step_id,
@@ -359,12 +363,11 @@ def _check_source_premises_and_goal_preserved(
                 premises_ok = False
                 premise_note = f"pending_premise_missing:{pid}"
                 break
-            if pid == primary_target_id:
-                # Compare exact coordinates / plane normal
-                if any(bo.get(k) != ao.get(k) for k in ("xyz", "point", "normal", "direction")):
-                    premises_ok = False
-                    premise_note = f"pending_premise_mutated:{pid}"
-                    break
+            # Compare exact coordinates / plane normal for EVERY pending premise, not only primary_target_id
+            if any(bo.get(k) != ao.get(k) for k in ("xyz", "point", "normal", "direction")):
+                premises_ok = False
+                premise_note = f"pending_premise_mutated:{pid}"
+                break
 
     # 2. Target goal values in after_scene vs ctx.original_answers_exact
     goal_ok = True

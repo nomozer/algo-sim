@@ -1,0 +1,332 @@
+{
+  "schema_version": "gcrpq-generalization-validator-report/1",
+  "preregistered_blind_set_sha256": "798984de25f44894524161c45ce8185de1e0b05ae3518ee636f823f1465449aa",
+  "locked_before_execution": true,
+  "post_blind_tuning_performed": false,
+  "qualification_verdict": "INDEPENDENT_QUALIFICATION_NOT_PASSED",
+  "summary": {
+    "positive_strict_passed": 11,
+    "positive_hard_math_and_safety_passed": 14,
+    "positive_total": 14,
+    "negative_fail_closed_passed": 2,
+    "negative_total": 2,
+    "combined_strict_passed": 13,
+    "combined_total": 16
+  },
+  "blind_failing_root_cause": {
+    "defect_code": "REDUNDANT_TRAILING_MEASURE_STEP",
+    "affected_cases": [
+      "GCRPQ_BLIND_04_RTRI_MG_ANGLE_SPHERE",
+      "GCRPQ_BLIND_08_CUBOID_MG_VOL_DIAG",
+      "GCRPQ_BLIND_09_CYL_NUM_NO_ORPHAN"
+    ],
+    "affected_scope": "Multi-goal scenes where goal #1 folded into steps[-2] while goal #2 left a separate trailing OBSERVATION step",
+    "math_or_safety_impact": "None (all 3 passed L4 strict_node_replay, continuity, provenance, multiplan, student zero-leak, and scored 20/20 CRPF rubric)",
+    "proposed_resolution": "Generalize trailing MEASURE_GOAL folding loop to attach every trailing measurement readout onto its matching prior construction step instead of folding only once before steps[-1], then validate against a newly generated blind set."
+  },
+  "validator_invariants_and_mutations": {
+    "check_count": 11,
+    "mutations_tested": 14,
+    "mutations_detected": 14,
+    "mutation_matrix": [
+      {
+        "id": "mut01_unit_mismatch",
+        "expected_check": "unit_fidelity",
+        "detected": true
+      },
+      {
+        "id": "mut02_phantom_a_prose",
+        "expected_check": "unit_fidelity",
+        "detected": true
+      },
+      {
+        "id": "mut03_orphan_point_injected",
+        "expected_check": "no_orphan_unexplained_points",
+        "detected": true
+      },
+      {
+        "id": "mut04_missing_provenance",
+        "expected_check": "point_provenance_and_visibility",
+        "detected": true
+      },
+      {
+        "id": "mut05_non_monotonic_vis",
+        "expected_check": "step_monotonicity_and_continuity",
+        "detected": true
+      },
+      {
+        "id": "mut06_banned_phrase",
+        "expected_check": "no_banned_phrases_or_raw_ids",
+        "detected": true
+      },
+      {
+        "id": "mut07_raw_machine_id",
+        "expected_check": "no_banned_phrases_or_raw_ids",
+        "detected": true
+      },
+      {
+        "id": "mut08_empty_delta",
+        "expected_check": "non_empty_visual_delta_per_step",
+        "detected": true
+      },
+      {
+        "id": "mut09_purpose_filler",
+        "expected_check": "sample_grade_three_level_copy",
+        "detected": true
+      },
+      {
+        "id": "mut10_duplicate_subtitle",
+        "expected_check": "sample_grade_three_level_copy",
+        "detected": true
+      },
+      {
+        "id": "mut11_redundant_measure",
+        "expected_check": "no_redundant_trailing_measure_step",
+        "detected": true
+      },
+      {
+        "id": "mut12_missing_plane_flag",
+        "expected_check": "exact_plane_face_classification",
+        "detected": true
+      },
+      {
+        "id": "mut13_answer_leak",
+        "expected_check": "student_zero_answer_leak",
+        "detected": true
+      },
+      {
+        "id": "mut14_corrupt_witness",
+        "expected_check": "witness_geometric_soundness",
+        "detected": true
+      }
+    ],
+    "known_validator_gaps": [
+      "Grammatical or semantic nuances in free Vietnamese prose outside pattern rules",
+      "Screen-space 2D label overlap (verified via Playwright Chromium DOM checks)",
+      "Pre-planner REFUSED/DEGENERATE cases without Scene3D (guarded by Source Gate and Planner M0)",
+      "Live upstream NLU extraction errors before bridge"
+    ]
+  },
+  "validator_overhead_benchmark": {
+    "schema_version": "gcrpq-validator-overhead/1",
+    "sample_size": 47,
+    "median_overhead_ms": 0.911,
+    "mean_overhead_ms": 1.083,
+    "p95_overhead_ms": 1.785,
+    "max_overhead_ms": 2.32,
+    "mean_compile_ms": 29.319,
+    "mean_overhead_pct_of_compile": 3.695
+  },
+  "blind_cases": [
+    {
+      "case_id": "GCRPQ_BLIND_01_RECT_PYR_NUM",
+      "family_bucket": "pyramid",
+      "expected_outcome": "GOAL_VERIFIED",
+      "planner_status": "GOAL_VERIFIED",
+      "renderable": true,
+      "blind_case_passed": true,
+      "hard_math_and_safety_passed": true,
+      "validator_valid": true,
+      "validator_issues": [],
+      "length_unit_effective": "1"
+    },
+    {
+      "case_id": "GCRPQ_BLIND_02_ISO_FOOT_CM",
+      "family_bucket": "pyramid",
+      "expected_outcome": "GOAL_VERIFIED",
+      "planner_status": "GOAL_VERIFIED",
+      "renderable": true,
+      "blind_case_passed": true,
+      "hard_math_and_safety_passed": true,
+      "validator_valid": true,
+      "validator_issues": [],
+      "length_unit_effective": "cm"
+    },
+    {
+      "case_id": "GCRPQ_BLIND_03_SKEW_MULTIPLAN",
+      "family_bucket": "angle_distance",
+      "expected_outcome": "GOAL_VERIFIED",
+      "planner_status": "GOAL_VERIFIED",
+      "renderable": true,
+      "blind_case_passed": true,
+      "hard_math_and_safety_passed": true,
+      "validator_valid": true,
+      "validator_issues": [],
+      "length_unit_effective": "a"
+    },
+    {
+      "case_id": "GCRPQ_BLIND_04_RTRI_MG_ANGLE_SPHERE",
+      "family_bucket": "multi_goal",
+      "expected_outcome": "GOAL_VERIFIED",
+      "planner_status": "GOAL_VERIFIED",
+      "renderable": true,
+      "blind_case_passed": false,
+      "hard_math_and_safety_passed": true,
+      "validator_valid": false,
+      "validator_issues": [
+        {
+          "code": "REDUNDANT_TRAILING_MEASURE_STEP",
+          "check": "no_redundant_trailing_measure_step",
+          "detail": "Trailing quantity-only step should be folded onto supporting construction step."
+        }
+      ],
+      "length_unit_effective": "a"
+    },
+    {
+      "case_id": "GCRPQ_BLIND_05_PRISM_DIHEDRAL_NUM",
+      "family_bucket": "prism_cuboid",
+      "expected_outcome": "GOAL_VERIFIED",
+      "planner_status": "GOAL_VERIFIED",
+      "renderable": true,
+      "blind_case_passed": true,
+      "hard_math_and_safety_passed": true,
+      "validator_valid": true,
+      "validator_issues": [],
+      "length_unit_effective": "1"
+    },
+    {
+      "case_id": "GCRPQ_BLIND_06_CUBE_SECTION",
+      "family_bucket": "section",
+      "expected_outcome": "GOAL_VERIFIED",
+      "planner_status": "GOAL_VERIFIED",
+      "renderable": true,
+      "blind_case_passed": true,
+      "hard_math_and_safety_passed": true,
+      "validator_valid": true,
+      "validator_issues": [],
+      "length_unit_effective": "a"
+    },
+    {
+      "case_id": "GCRPQ_BLIND_07_PARALLEL_SEC_RATIO_ONE_THIRD",
+      "family_bucket": "section",
+      "expected_outcome": "GOAL_VERIFIED",
+      "planner_status": "GOAL_VERIFIED",
+      "renderable": true,
+      "blind_case_passed": true,
+      "hard_math_and_safety_passed": true,
+      "validator_valid": true,
+      "validator_issues": [],
+      "length_unit_effective": "a"
+    },
+    {
+      "case_id": "GCRPQ_BLIND_08_CUBOID_MG_VOL_DIAG",
+      "family_bucket": "prism_cuboid",
+      "expected_outcome": "GOAL_VERIFIED",
+      "planner_status": "GOAL_VERIFIED",
+      "renderable": true,
+      "blind_case_passed": false,
+      "hard_math_and_safety_passed": true,
+      "validator_valid": false,
+      "validator_issues": [
+        {
+          "code": "REDUNDANT_TRAILING_MEASURE_STEP",
+          "check": "no_redundant_trailing_measure_step",
+          "detail": "Trailing quantity-only step should be folded onto supporting construction step."
+        }
+      ],
+      "length_unit_effective": "cm"
+    },
+    {
+      "case_id": "GCRPQ_BLIND_09_CYL_NUM_NO_ORPHAN",
+      "family_bucket": "curved_cylinder",
+      "expected_outcome": "GOAL_VERIFIED",
+      "planner_status": "GOAL_VERIFIED",
+      "renderable": true,
+      "blind_case_passed": false,
+      "hard_math_and_safety_passed": true,
+      "validator_valid": false,
+      "validator_issues": [
+        {
+          "code": "REDUNDANT_TRAILING_MEASURE_STEP",
+          "check": "no_redundant_trailing_measure_step",
+          "detail": "Trailing quantity-only step should be folded onto supporting construction step."
+        }
+      ],
+      "length_unit_effective": "1"
+    },
+    {
+      "case_id": "GCRPQ_BLIND_10_CYL_LAT_AREA_SYMB",
+      "family_bucket": "curved_cylinder",
+      "expected_outcome": "GOAL_VERIFIED",
+      "planner_status": "GOAL_VERIFIED",
+      "renderable": true,
+      "blind_case_passed": true,
+      "hard_math_and_safety_passed": true,
+      "validator_valid": true,
+      "validator_issues": [],
+      "length_unit_effective": "a"
+    },
+    {
+      "case_id": "GCRPQ_BLIND_11_CONE_MG_NUM",
+      "family_bucket": "curved_cone",
+      "expected_outcome": "GOAL_VERIFIED",
+      "planner_status": "GOAL_VERIFIED",
+      "renderable": true,
+      "blind_case_passed": true,
+      "hard_math_and_safety_passed": true,
+      "validator_valid": true,
+      "validator_issues": [],
+      "length_unit_effective": "1"
+    },
+    {
+      "case_id": "GCRPQ_BLIND_12_CONE_VOL_SYMB",
+      "family_bucket": "curved_cone",
+      "expected_outcome": "GOAL_VERIFIED",
+      "planner_status": "GOAL_VERIFIED",
+      "renderable": true,
+      "blind_case_passed": true,
+      "hard_math_and_safety_passed": true,
+      "validator_valid": true,
+      "validator_issues": [],
+      "length_unit_effective": "a"
+    },
+    {
+      "case_id": "GCRPQ_BLIND_13_SPHERE_SEC_NUM",
+      "family_bucket": "curved_sphere",
+      "expected_outcome": "GOAL_VERIFIED",
+      "planner_status": "GOAL_VERIFIED",
+      "renderable": true,
+      "blind_case_passed": true,
+      "hard_math_and_safety_passed": true,
+      "validator_valid": true,
+      "validator_issues": [],
+      "length_unit_effective": "1"
+    },
+    {
+      "case_id": "GCRPQ_BLIND_14_RATIO_TWO_FIFTHS_DPL",
+      "family_bucket": "derived_point",
+      "expected_outcome": "GOAL_VERIFIED",
+      "planner_status": "GOAL_VERIFIED",
+      "renderable": true,
+      "blind_case_passed": true,
+      "hard_math_and_safety_passed": true,
+      "validator_valid": true,
+      "validator_issues": [],
+      "length_unit_effective": "a"
+    },
+    {
+      "case_id": "GCRPQ_BLIND_15_NEG_CYL_TANGENT_GENERATRIX",
+      "family_bucket": "fail_closed_boundary",
+      "expected_outcome": "DEGENERATE_TANGENT_GENERATRIX",
+      "planner_status": "DEGENERATE_CONSTRUCTION",
+      "renderable": false,
+      "blind_case_passed": true,
+      "hard_math_and_safety_passed": null,
+      "validator_valid": null,
+      "validator_issues": null,
+      "length_unit_effective": null
+    },
+    {
+      "case_id": "GCRPQ_BLIND_16_NEG_SPHERE_DISJOINT",
+      "family_bucket": "fail_closed_boundary",
+      "expected_outcome": "FAIL_CLOSED_REFUSED",
+      "planner_status": "DEGENERATE_CONSTRUCTION",
+      "renderable": false,
+      "blind_case_passed": true,
+      "hard_math_and_safety_passed": null,
+      "validator_valid": null,
+      "validator_issues": null,
+      "length_unit_effective": null
+    }
+  ]
+}

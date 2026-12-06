@@ -1,5 +1,14 @@
 # CODE_INDEX.md — Chỉ mục module + BỘ NHỚ KIẾN TRÚC
 
+## SS2 Generalized Construction Reliability & Pedagogical Qualification (2026-12-07)
+
+| Hạng mục / Vai trò | Đường dẫn |
+|---|---|
+| Chuẩn hóa đơn vị word-boundary (`_infer_source_length_unit`, `resolve_effective_display_length_unit`), tỉa điểm tính toán dư (`classify_point_necessity`), nhân chứng trung trực ngoại tiếp nón & tia góc nhị diện, kiểm tra thiết diện/mặt song song hữu tỷ, validator 11 bất biến lúc biên dịch (`validate_student_presentation_output`) + metadata `coincides_with_solid_face`, `visual_role`, `visibility_lifecycle`, `retired_ids` | `backend/app/simulation/construction/{bridge.py,educational_presentation.py,graph.py,presentation_adapter.py}` |
+| Phân loại 5 lớp sửa bước giáo viên (`EDIT_SEMANTIC_CLASSES`, `PREMISE_MUTATING_EXPLORATORY`, `INELIGIBLE_PREMISE_MUTATED`), chặn `promote_to_training=True` & export, kiểm tra đủ `pending_premise_map`, fallback replay `"INELIGIBLE"` | `backend/app/simulation/geometry_functions/feedback_dataset.py`, `backend/app/simulation/step_edit_router.py`, `backend/app/simulation/construction/vacl/edit_bridge.py` |
+| Tiêu thụ metadata hữu tỷ `coincides_with_solid_face`/`visibility_lifecycle`/`retired_ids` thay heuristic float `facePlanes`/`isSolidFacePlane`, bỏ `"Kết luận mục tiêu"` & check `producer ===`, dọn `.distanceToSquared(` & assertion cũ | `frontend/src/simulations/domains/geometry/{scene3d-model.ts,scene3d-semantic-policy.ts,scene3d-auxiliary.ts,scene3d-view.tsx,axo-pedagogical-presentation-policy.test.tsx}` |
+| Bộ kiểm thử H1–H5 (gồm `14/14` mutation + DB gate), đồng bộ test CRPF/ECQ/VACL/SVAF/SRFRA & hồ sơ kiểm chứng GCRPQ (`69` ca Chromium, `16` ca blind khóa trước) | `backend/tests/test_gcrpq_generalized_reliability.py`, `backend/tests/test_crpf_point_provenance_and_pedagogy.py`, `backend/tests/geometry/{test_ecq_educational_construction_and_vacl.py,test_srfra_scientific_freeze_and_config.py,test_svaf_visual_and_vacl_audit.py,test_vacl_closed_loop_implementation.py}`, `docs/evaluation/geometry/runs/generalized-construction-reliability-pedagogical-qualification/` |
+
 ## SS2 Construction Reasoning & Pedagogical Fidelity (2026-12-07)
 
 | Hạng mục / Vai trò | Đường dẫn |

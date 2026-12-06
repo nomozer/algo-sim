@@ -156,10 +156,20 @@ def test_a1_step0_guard_and_b7b_corrective_edit_recomputes_goals_and_student_saf
         assert info_init.editable is False
         assert info_init.reason_code == "INITIAL_STEP_NOT_EDITABLE"
 
-    # Final/observation step must be locked with READOUT_STEP_NOT_EDITABLE
-    info_last = inspect_step_editability(ctx01, str(steps01[-1]["step_id"]))
-    assert info_last.editable is False
-    assert info_last.reason_code == "READOUT_STEP_NOT_EDITABLE"
+    # Folded construction witness steps remain editable; pure OBSERVATION/FINAL_RESULT steps stay locked
+    last_step = steps01[-1]
+    info_last = inspect_step_editability(ctx01, str(last_step["step_id"]))
+    if last_step.get("presentation_role") == "CONSTRUCTION":
+        assert info_last.editable is True
+        cuboid_ctx = vacl_fixtures["ctx67"] if "ctx67" in vacl_fixtures else None
+        if cuboid_ctx is not None:
+            c_steps = (cuboid_ctx.scene3d.get("formation") or {}).get("steps") or []
+            info_obs = inspect_step_editability(cuboid_ctx, str(c_steps[-1]["step_id"]))
+            assert info_obs.editable is False
+            assert info_obs.reason_code == "READOUT_STEP_NOT_EDITABLE"
+    else:
+        assert info_last.editable is False
+        assert info_last.reason_code == "READOUT_STEP_NOT_EDITABLE"
 
     out0 = apply_verified_b7b_step_edit(
         ctx01,

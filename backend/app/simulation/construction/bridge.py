@@ -216,6 +216,44 @@ class VerifiedBridgeOutcome:
     provenance: dict[str, Any] | None = None
 
 
+def _infer_source_length_unit(problem_text: str, facts: list[dict[str, Any]] | None = None) -> str:
+    """Infer exact source length unit ('cm'/'dm'/'mm'/'m', 'a', or '1') from measured expressions without word collisions."""
+    metric_re = re.compile(r"(?<![A-Za-zÀ-Ỹà-ỹ])\d+(?:[.,/]\d+)?\s*(cm|dm|mm|m)(?![A-Za-zÀ-Ỹà-ỹ])")
+    sym_a_num_re = re.compile(r"(?<![A-Za-zÀ-Ỹà-ỹ])\d+(?:[.,/]\d+)?\s*a(?![A-Za-zÀ-Ỹà-ỹ])")
+    sym_a_rad_re = re.compile(r"(?<![A-Za-zÀ-Ỹà-ỹ])a\s*(?:√\s*\d+|căn\s*\d+|[²³])")
+    sym_a_eq_re = re.compile(
+        r"(?:=|bằng|cạnh|dài|bán\s+kính|chiều\s+cao|khoảng\s+cách)\s*a(?![A-Za-zÀ-Ỹà-ỹ])",
+        re.IGNORECASE | re.UNICODE,
+    )
+
+    values: list[str] = []
+    for f in facts or ():
+        if not isinstance(f, dict):
+            continue
+        if f.get("kind") == "length" and f.get("value") is not None:
+            values.append(str(f["value"]))
+        cp = f.get("curved")
+        if isinstance(cp, dict):
+            for k in ("radius", "height", "distance"):
+                if cp.get(k) is not None:
+                    values.append(str(cp[k]))
+    norm_pt = _norm_canonical_surface(problem_text or "")
+    for txt in (*values, norm_pt):
+        if not txt:
+            continue
+        mm = metric_re.search(txt)
+        if mm:
+            return mm.group(1)
+    for txt in (*values, norm_pt):
+        if not txt:
+            continue
+        if sym_a_num_re.search(txt) or sym_a_rad_re.search(txt) or sym_a_eq_re.search(txt):
+            return "a"
+        if txt in values and txt.strip() == "a":
+            return "a"
+    return "1"
+
+
 def bridge_verified_facts_to_construction_input(
     *,
     case_id: str,
@@ -248,29 +286,16 @@ def bridge_verified_facts_to_construction_input(
             if isinstance(raw_facts_payload, dict)
             else getattr(raw_facts_payload, "length_unit", None)
         )
-        eff_lu = "1" if raw_lu in (None, "", "1") else str(raw_lu)
+        eff_lu = _infer_source_length_unit(problem_text, facts) if raw_lu in (None, "") else str(raw_lu)
         frame_lu = goal_lu = eff_lu
     else:
         explicit_lu = raw_facts_payload.get("length_unit") if isinstance(raw_facts_payload, dict) else None
         if explicit_lu is not None:
-            eff_lu = "1" if str(explicit_lu) in ("", "1") else str(explicit_lu)
+            eff_lu = _infer_source_length_unit(problem_text, facts) if str(explicit_lu) == "" else str(explicit_lu)
             frame_lu = goal_lu = eff_lu
         else:
-            def _has_a_token(v: Any) -> bool:
-                return bool(v) and "a" in str(v)
-
-            has_a = any(
-                isinstance(f, dict)
-                and (
-                    (f.get("kind") == "length" and _has_a_token(f.get("value")))
-                    or (
-                        isinstance(f.get("curved"), dict)
-                        and (_has_a_token(f["curved"].get("radius")) or _has_a_token(f["curved"].get("height")))
-                    )
-                )
-                for f in facts
-            )
-            frame_lu = goal_lu = "a" if has_a else "1"
+            eff_lu = _infer_source_length_unit(problem_text, facts)
+            frame_lu = goal_lu = eff_lu
 
     has_can = isinstance(verified_canonical_source, str) and bool(verified_canonical_source.strip())
     if has_can:

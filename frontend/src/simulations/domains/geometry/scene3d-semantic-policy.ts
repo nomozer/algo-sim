@@ -13227,7 +13227,7 @@ const PEDAGOGICAL_CATEGORY_LABELS: Record<PedagogicalEpistemicCategory, string> 
   derived: "Được suy ra",
   constructed: "Được dựng",
   auxiliary: "Hình phụ",
-  conclusion: "Kết luận mục tiêu",
+  conclusion: "Quan sát mục tiêu",
 };
 
 const PEDAGOGICAL_STEP_ROLE_LABELS: Record<PedagogicalStepRole, string> = {
@@ -16935,17 +16935,33 @@ function buildDynamicPresentationPlan(scene: Scene3D, rawScene: Scene3D): Pedago
         })
       );
 
+    const isConstructionCat =
+      fst.semantic_kind === "GEOMETRY_CONSTRUCTION"
+      || fst.presentation_role === "CONSTRUCTION"
+      || fRoles.includes("CLOSE_SECTION")
+      || created.some((id) => {
+        const obj = byId.get(id);
+        return Boolean(obj && obj.type !== "quantity");
+      });
+
+    const explicitCat = fst.pedagogical_category;
     let epistemicCategory: PedagogicalEpistemicCategory = "constructed";
     let stepRole: PedagogicalStepRole = "construct_geometry";
-    if (isPureGivenStep) {
+    if (explicitCat === "given" || explicitCat === "derived" || explicitCat === "constructed" || explicitCat === "auxiliary") {
+      epistemicCategory = explicitCat;
+      if (epistemicCategory === "given") stepRole = "identify_given";
+      else if (epistemicCategory === "auxiliary") stepRole = "identify_auxiliary";
+      else if (epistemicCategory === "derived") stepRole = "deduce_relation";
+      else stepRole = "construct_geometry";
+    } else if (isPureGivenStep) {
       epistemicCategory = "given";
       stepRole = "identify_given";
     } else if (isCloseSectionStep) {
       epistemicCategory = "derived";
       stepRole = "construct_intersection_or_section";
-    } else if (fst.semantic_kind === "FINAL_RESULT" || readouts.length > 0 || ev?.semantic_kind === "FINAL_RESULT") {
-      epistemicCategory = "conclusion";
-      stepRole = "conclude_and_calculate";
+    } else if ((fst.semantic_kind === "FINAL_RESULT" || readouts.length > 0 || ev?.semantic_kind === "FINAL_RESULT") && !isConstructionCat) {
+      epistemicCategory = "derived";
+      stepRole = "emphasize_result";
     } else if (
       targetIds.some((id) => {
         const obj = byId.get(id);
@@ -16961,7 +16977,7 @@ function buildDynamicPresentationPlan(scene: Scene3D, rawScene: Scene3D): Pedago
     } else if (
       targetIds.some((id) => {
         const obj = byId.get(id);
-        return Boolean(obj && (obj.type === "section" || obj.producer?.startsWith("section.") || obj.producer?.includes("intersect") || obj.producer === "cone_axial_section_witness"));
+        return Boolean(obj && (obj.type === "section" || obj.surface_role === "SECTION_REGION" || obj.visual_role === "section" || (obj.display_group ?? []).includes("axial_section_witness")));
       })
       || fRoles.includes("CONSTRUCT_CUTTING_OBJECT")
       || fRoles.includes("CONSTRUCT_INTERSECTION")

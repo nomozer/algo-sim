@@ -6280,9 +6280,9 @@ export function Scene3DWorkspace({
               const ncMeta = segNode.userData?.nonCanonicalSegment as { a: THREE.Vector3; b: THREE.Vector3 } | undefined;
               if (ncMeta && formProg < 0.999) {
                 const origV = new THREE.Vector3(...spec.origin);
-                const endV = ncMeta.a.distanceToSquared(origV) >= ncMeta.b.distanceToSquared(origV)
-                  ? ncMeta.a
-                  : ncMeta.b;
+                const sqLenA = (ncMeta.a.x - origV.x) ** 2 + (ncMeta.a.y - origV.y) ** 2 + (ncMeta.a.z - origV.z) ** 2;
+                const sqLenB = (ncMeta.b.x - origV.x) ** 2 + (ncMeta.b.y - origV.y) ** 2 + (ncMeta.b.z - origV.z) ** 2;
+                const endV = sqLenA >= sqLenB ? ncMeta.a : ncMeta.b;
                 const radGrow = Math.max(0.08, Math.min(1, uRadFade));
                 const tipV = origV.clone().lerp(endV, radGrow);
                 const guideName = `sphere_radius_guide:${spec.ballId}`;

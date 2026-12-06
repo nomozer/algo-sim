@@ -436,14 +436,15 @@ def test_crpf_22_ucpfsq_cases_provenance_and_pedagogical_fidelity() -> None:
         assert pp.get("category"), f"Missing point_provenance on {pt_id}"
         assert pp.get("is_free_representative") is (pt_id in ("A", "B", "C"))
 
-    # 2. Cylinder point provenance, chord perp witness, zero '3a' leak
-    _, cyl_steps, _ = by_id["CPSEQ_CURVED_CYL_1"]
+    # 2. Cylinder point provenance, chord perp witness, zero '3a'/'5a'/'8a' leak & zero orphan D
+    _, cyl_steps, cyl_sc = by_id["CPSEQ_CURVED_CYL_1"]
     cyl_solid_idx = next(i for i, st in enumerate(cyl_steps) if "csolid_main" in st["created_ids"])
-    d_idx = next(i for i, st in enumerate(cyl_steps) if "D" in st["created_ids"])
+    assert "D" not in {o["id"] for o in cyl_sc["objects"]}
+    assert "D" in (cyl_sc.get("diagnostics") or {}).get("omitted_unnecessary_points", ())
     pl_abc_idx = next(i for i, st in enumerate(cyl_steps) if {"A", "B", "C", "pl_sec"}.issubset(set(st["created_ids"])))
-    assert d_idx > cyl_solid_idx and pl_abc_idx > d_idx
+    assert pl_abc_idx > cyl_solid_idx
     assert any("OH ⊥ AB" in st["learner_text"] and "OH ⊥ OO'" in st["learner_text"] for st in cyl_steps)
-    assert all("3a" not in st["learner_text"] for st in cyl_steps)
+    assert all(tok not in st["learner_text"] for st in cyl_steps for tok in ("3a", "5a", "8a"))
 
     # 3. Sequential parallel traces (S2_19)
     _, s219_steps, s219_sc = by_id["S2_19_rightsq24_parallel_sec_M"]

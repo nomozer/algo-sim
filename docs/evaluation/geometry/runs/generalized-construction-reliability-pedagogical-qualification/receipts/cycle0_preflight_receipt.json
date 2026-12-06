@@ -1,0 +1,151 @@
+{
+  "schema_version": "gcrpq-preflight/1",
+  "run_id": "generalized-construction-reliability-pedagogical-qualification",
+  "generated_at_utc": "2026-12-06T19:11:39.427546+00:00",
+  "worktree": "<WT01>",
+  "branch": "feat/geometry-model2-development",
+  "head_commit": "96f940810841467df06950a2bed25a6c2897d6b6",
+  "baseline_crpf_commit": "96f940810841467df06950a2bed25a6c2897d6b6",
+  "previous_ucpfsq_commit": "9a7c73c5e11d100fd9c48d951cfd7ba3a0f86099",
+  "cpseq_commit": "28b0d933a92c3d0a899826cdff7d6ab0ae5faf54",
+  "cpseq_app_tree": "d90723df887720c977d29196dd94bd9419c22867",
+  "git_clean_at_start": false,
+  "storage": {
+    "drive_c_free_gib": 42.117,
+    "drive_d_free_gib": 34.693,
+    "min_required_d_gib": 10.0,
+    "cache_cleanup": {
+      "removed_cache_dirs": 0,
+      "freed_mib": 0.0,
+      "protected_dirs_untouched": true
+    },
+    "working_dir": "<GCRPQ_WORK>",
+    "temp_node_modules_junction_exists": false
+  },
+  "frozen_rel98_artifact_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+  "frozen_rel98_weights_sha256": "3417fb2678a680d945e5b121e6b9a0455e6a63832c73aaff55b46b8d2a4b6bca",
+  "rel98_match": true,
+  "runtime_defaults": {
+    "cache_version": "166",
+    "default_search_engine": "optimized",
+    "default_model2_policy_profile": "v5_shipped",
+    "axo_vacl_mode": "off",
+    "operator_contract_hash_v2": "be5d09cbf387319c",
+    "base_operator_count": 33,
+    "total_operator_count": 35,
+    "authorized_training_roles": [
+      "admin",
+      "teacher"
+    ],
+    "student_training_allowed": false
+  },
+  "preregistered_blind_set": {
+    "path": "preregistered/independent_qualification_set.json",
+    "count": 16,
+    "sha256": "798984de25f44894524161c45ce8185de1e0b05ae3518ee636f823f1465449aa",
+    "materialization_only_verified": true,
+    "materialized_cases": [
+      {
+        "case_id": "GCRPQ_BLIND_01_RECT_PYR_NUM",
+        "spec_kind": "typed_fact_next_v2",
+        "bridge_status": "ACCEPTED",
+        "goal_count": 1
+      },
+      {
+        "case_id": "GCRPQ_BLIND_02_ISO_FOOT_CM",
+        "spec_kind": "poly_frame_v1",
+        "bridge_status": "WORKLOAD",
+        "goal_count": 1
+      },
+      {
+        "case_id": "GCRPQ_BLIND_03_SKEW_MULTIPLAN",
+        "spec_kind": "typed_fact_next_v2",
+        "bridge_status": "ACCEPTED",
+        "goal_count": 1
+      },
+      {
+        "case_id": "GCRPQ_BLIND_04_RTRI_MG_ANGLE_SPHERE",
+        "spec_kind": "poly_frame_v1",
+        "bridge_status": "WORKLOAD",
+        "goal_count": 2
+      },
+      {
+        "case_id": "GCRPQ_BLIND_05_PRISM_DIHEDRAL_NUM",
+        "spec_kind": "poly_frame_v1",
+        "bridge_status": "WORKLOAD",
+        "goal_count": 1
+      },
+      {
+        "case_id": "GCRPQ_BLIND_06_CUBE_SECTION",
+        "spec_kind": "typed_fact_next_v2",
+        "bridge_status": "ACCEPTED",
+        "goal_count": 1
+      },
+      {
+        "case_id": "GCRPQ_BLIND_07_PARALLEL_SEC_RATIO_ONE_THIRD",
+        "spec_kind": "poly_frame_v1",
+        "bridge_status": "WORKLOAD",
+        "goal_count": 1
+      },
+      {
+        "case_id": "GCRPQ_BLIND_08_CUBOID_MG_VOL_DIAG",
+        "spec_kind": "poly_frame_v1",
+        "bridge_status": "WORKLOAD",
+        "goal_count": 2
+      },
+      {
+        "case_id": "GCRPQ_BLIND_09_CYL_NUM_NO_ORPHAN",
+        "spec_kind": "curved_frame_v1",
+        "bridge_status": "WORKLOAD",
+        "goal_count": 2
+      },
+      {
+        "case_id": "GCRPQ_BLIND_10_CYL_LAT_AREA_SYMB",
+        "spec_kind": "curved_frame_v1",
+        "bridge_status": "WORKLOAD",
+        "goal_count": 1
+      },
+      {
+        "case_id": "GCRPQ_BLIND_11_CONE_MG_NUM",
+        "spec_kind": "curved_frame_v1",
+        "bridge_status": "WORKLOAD",
+        "goal_count": 3
+      },
+      {
+        "case_id": "GCRPQ_BLIND_12_CONE_VOL_SYMB",
+        "spec_kind": "typed_fact_next_v2",
+        "bridge_status": "ACCEPTED",
+        "goal_count": 1
+      },
+      {
+        "case_id": "GCRPQ_BLIND_13_SPHERE_SEC_NUM",
+        "spec_kind": "sphere_frame_v1",
+        "bridge_status": "WORKLOAD",
+        "goal_count": 1
+      },
+      {
+        "case_id": "GCRPQ_BLIND_14_RATIO_TWO_FIFTHS_DPL",
+        "spec_kind": "typed_fact_next_v2",
+        "bridge_status": "ACCEPTED",
+        "goal_count": 1
+      },
+      {
+        "case_id": "GCRPQ_BLIND_15_NEG_CYL_TANGENT_GENERATRIX",
+        "spec_kind": "curved_frame_v1",
+        "bridge_status": "WORKLOAD",
+        "goal_count": 1
+      },
+      {
+        "case_id": "GCRPQ_BLIND_16_NEG_SPHERE_DISJOINT",
+        "spec_kind": "sphere_frame_v1",
+        "bridge_status": "WORKLOAD",
+        "goal_count": 1
+      }
+    ]
+  },
+  "before_snapshots": {
+    "before_33_count": 34,
+    "before_22_samples_count": 22,
+    "before_33_sha256": "9e2606e91b768ea2d6b325c1e328eab0becb2c97272e56c7419963f7cd3741ea"
+  }
+}

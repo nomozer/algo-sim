@@ -1,0 +1,170 @@
+{
+  "schema_version": "gcrpq-run-manifest/1",
+  "run_id": "generalized-construction-reliability-pedagogical-qualification",
+  "wave_id": "AXO_SS2_GCRPQ",
+  "branch": "feat/geometry-model2-development",
+  "base_commit": "96f940810841467df06950a2bed25a6c2897d6b6",
+  "tested_source_diff_sha256": "4dfbc6fcf0da787e8e147b657bd1cda6e811220a2e15d450ba69a8155a5af9d1",
+  "preregistered_blind_set_sha256": "798984de25f44894524161c45ce8185de1e0b05ae3518ee636f823f1465449aa",
+  "rel98_artifact_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+  "rel98_weights_sha256": "3417fb2678a680d945e5b121e6b9a0455e6a63832c73aaff55b46b8d2a4b6bca",
+  "rel98_match": true,
+  "runtime_defaults": {
+    "cache_version": "166",
+    "default_search_engine": "optimized",
+    "default_model2_policy_profile": "v5_shipped",
+    "axo_vacl_mode": "off",
+    "default_vacl_mode": "off",
+    "student_training_allowed": false,
+    "authorized_training_roles": [
+      "admin",
+      "teacher"
+    ]
+  },
+  "gates": {
+    "Gate_A_Generalized_Architecture": "PASS",
+    "Gate_B_Mathematical_And_Source_Fidelity": "PASS",
+    "Gate_C_Point_And_Object_Provenance": "PASS",
+    "Gate_D_Educational_Language": "PASS",
+    "Gate_E_Learner_Step_Semantics": "PARTIAL_MULTI_GOAL_TRAILING_OBSERVATION",
+    "Gate_F_Contextual_Visibility": "PASS",
+    "Gate_G_Generalization": "NOT_PASSED_STRICT_13_OF_16_BLIND",
+    "Gate_H_Runtime_Reliability": "PASS",
+    "Gate_I_Teacher_Edit_And_Learning_Safety": "PASS_WITH_FROZEN_UI_NOTE",
+    "Gate_J_Browser_And_Visual_Evidence": "PASS",
+    "Gate_K_Scientific_Integrity": "PASS",
+    "Gate_L_Handoff_Readiness": "PASS_HONEST_DISCLOSURE"
+  },
+  "verdicts": [
+    "GENERALIZED_ROOT_CAUSE_FIXES_VERIFIED",
+    "SOURCE_SEMANTIC_FIDELITY_VERIFIED",
+    "CONSTRUCTION_METHOD_FIDELITY_VERIFIED",
+    "POINT_PROVENANCE_AND_RELEVANCE_VERIFIED",
+    "SEMANTIC_STEP_GENERATION_VERIFIED",
+    "SAMPLE_QUALITY_LANGUAGE_VERIFIED",
+    "REDUNDANT_STEP_REDUCTION_PARTIAL_MULTI_GOAL_GAP",
+    "GOAL_CONCLUSION_LABEL_REMOVED",
+    "GENERALIZED_AUXILIARY_VISIBILITY_VERIFIED",
+    "MULTI_GOAL_VISUAL_FOCUS_VERIFIED",
+    "GENERALIZED_RUNTIME_VALIDATION_VERIFIED",
+    "MUTATION_DETECTION_VERIFIED",
+    "INDEPENDENT_QUALIFICATION_NOT_PASSED",
+    "TEACHER_PREMISE_PRESERVATION_VERIFIED",
+    "TRAINING_ELIGIBILITY_SAFETY_VERIFIED",
+    "FROZEN_RESEARCH_BASELINE_PRESERVED",
+    "CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED",
+    "UI_REDESIGN_DEFERRED_TO_INTEGRATION",
+    "OWNER_VISUAL_REVIEW_PENDING",
+    "OWNER_INTEGRATION_APPROVAL_PENDING"
+  ],
+  "stop_state": "SESSION2_GENERALIZED_CONSTRUCTION_RELIABILITY_AND_PEDAGOGICAL_QUALIFICATION_REVIEW",
+  "deliverables": [
+    "FINAL_MASTER_REPORT.md",
+    "GENERALIZED_CAPABILITY_AND_ROOT_CAUSE_MATRIX.json",
+    "CONSTRUCTION_SEMANTIC_AND_VISIBILITY_QUALIFICATION.json",
+    "GENERALIZATION_AND_VALIDATOR_QUALIFICATION_REPORT.json",
+    "OWNER_VISUAL_REVIEW_GUIDE.md",
+    "COORDINATED_INTEGRATION_HANDOFF.md",
+    "run.json",
+    "SCREENSHOT_MANIFEST.json",
+    "SHA256SUMS.txt"
+  ],
+  "receipts": {
+    "cycle0_preflight": "receipts/cycle0_preflight_receipt.json",
+    "tested_source_identity": "receipts/tested_source_identity.json",
+    "regression_summary": "receipts/regression_33_after_summary.json",
+    "blind_qualification": "receipts/blind_16_qualification_results.json",
+    "official_samples": "receipts/official_22_samples_audit.json",
+    "validator_overhead": "receipts/validator_overhead_benchmark.json",
+    "learning_safety": "receipts/learning_safety_receipt.json",
+    "test_execution": "receipts/test_execution_receipt.json",
+    "cleanup": "receipts/cleanup_receipt.json"
+  },
+  "tests": {
+    "schema_version": "gcrpq-test-execution-receipt/1",
+    "recorded_at_utc": "2026-12-06T19:52:00+00:00",
+    "tested_source_diff_sha256": "4dfbc6fcf0da787e8e147b657bd1cda6e811220a2e15d450ba69a8155a5af9d1",
+    "frontend_geometry_vitest": {
+      "scope": "src/simulations/domains/geometry/",
+      "files_passed": 101,
+      "files_total": 101,
+      "tests_passed": 1430,
+      "tests_total": 1430,
+      "failed": 0,
+      "duration_s": 98.83,
+      "exit_code": 0
+    },
+    "frontend_build": {
+      "command": "npm run build (tsc -b && vite build)",
+      "exit_code": 0,
+      "duration_s": 8.95,
+      "output_artifact": "<WT01>/frontend/dist/index.html"
+    },
+    "backend_pytest_10_suites": {
+      "suites": [
+        "tests/test_gcrpq_generalized_reliability.py",
+        "tests/test_crpf_point_provenance_and_pedagogy.py",
+        "tests/geometry/test_ecq_educational_construction_and_vacl.py",
+        "tests/geometry/test_vacl_closed_loop_implementation.py",
+        "tests/geometry/test_svaf_visual_and_vacl_audit.py",
+        "tests/geometry/test_srfra_scientific_freeze_and_config.py",
+        "tests/geometry/test_scene3d_causal_pedagogical_integrity.py",
+        "tests/geometry/test_pedagogical_section_generalization.py",
+        "tests/geometry/test_step_editor_integration_closure.py",
+        "tests/geometry/test_editable_construction_steps.py"
+      ],
+      "collected": 85,
+      "passed": 83,
+      "deselected": 2,
+      "deselected_reason": "backend/pytest.ini addopts='-m \"not postgres and not external_evidence\"' excludes opt-in @pytest.mark.postgres live Docker tests at tests/geometry/test_step_editor_integration_closure.py:724,1389",
+      "failed": 0,
+      "exit_code": 0
+    },
+    "cache_identity_lock_verify": {
+      "command": "backend/scripts/lock_cache_identity.py --verify",
+      "cache_version": "166",
+      "lock_prefix": "e47b13a2da5acda4",
+      "exit_code": 0
+    },
+    "chromium_zero_port_visual_acceptance": {
+      "cases_rendered": 69,
+      "webgl_ready": 69,
+      "canvas_non_blank": 69,
+      "zero_console_errors": true,
+      "zero_page_errors": true,
+      "zero_conclusion_labels_dom": true,
+      "all_cases_passed": true,
+      "all_proofs_passed": true,
+      "contact_sheets": 5,
+      "curated_screenshots": 29
+    }
+  },
+  "cleanup": {
+    "schema_version": "gcrpq-cleanup-receipt/1",
+    "cleaned_at_utc": "2026-12-06T19:52:00+00:00",
+    "temporary_junction": {
+      "target_rel": "<WT01>/frontend/node_modules",
+      "removal_command": "cmd /c rmdir <WT01>/frontend/node_modules",
+      "removed_confirmed": true,
+      "main_node_modules_intact": true
+    },
+    "cache_cleanup": {
+      "removed_patterns_in_wt01": [
+        "__pycache__",
+        ".pytest_cache"
+      ],
+      "frontend_dist_gitignored": true
+    },
+    "storage": {
+      "drive": "D:",
+      "free_gib": 34.657,
+      "min_required_gib": 10.0,
+      "requirement_met": true,
+      "scratch_work_rel": "<GCRPQ_WORK>",
+      "scratch_file_count": 75,
+      "scratch_total_mib": 24.134
+    },
+    "main_repo_untouched": true,
+    "ss1_worktree_untouched": true
+  }
+}

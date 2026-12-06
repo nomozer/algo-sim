@@ -539,8 +539,16 @@ def learner_display_names(
     def _alloc_non_textbook_point(pid: str, sup_op: str | None = None) -> str:
         if sup_op == "op.triangle_centroid" and "G" not in taken_pts and "G" not in used_derived_labels:
             return "G"
-        if pid == "Op" and "O'" not in taken_pts and "O'" not in used_derived_labels:
-            return "O'"
+        m_prime = re.fullmatch(r"([A-Z])p", pid)
+        if m_prime:
+            cand = f"{m_prime.group(1)}'"
+            if cand not in taken_pts and cand not in used_derived_labels:
+                return cand
+        m_ax = re.fullmatch(r"([A-Z])_ax", pid)
+        if m_ax:
+            cand = m_ax.group(1)
+            if cand not in taken_pts and cand not in used_derived_labels:
+                return cand
         lead = pid.split("_")[0]
         if _TEXTBOOK_POINT.match(lead) and lead not in taken_pts and lead not in used_derived_labels:
             return lead
@@ -549,12 +557,12 @@ def learner_display_names(
             "X₁",
         )
 
-    # Reserve learner-facing names for non-textbook given points (e.g. `S_ax`, `T_ax`, `Op`) present in frame.points.
+    # Reserve learner-facing names for non-textbook given points (e.g. `S_ax`, `T_ax`, `Op`, `Ip`, `Kp`) present in frame.points.
     for rp in reserved_points:
         rp_s = str(rp)
         if not rp_s or _TEXTBOOK_POINT.match(rp_s) or rp_s in pts or rp_s in named:
             continue
-        if rp_s in ("S_ax", "T_ax", "Op") or MACHINE_ID_RE.search(rp_s):
+        if re.fullmatch(r"[A-Z]p|[A-Z]_ax", rp_s) or MACHINE_ID_RE.search(rp_s):
             rp_name = _alloc_non_textbook_point(rp_s)
             taken_pts.add(rp_name)
             used_derived_labels.add(rp_name)
@@ -1439,10 +1447,29 @@ def _friendly_learner_text(
         return _normalize_vi_math_prose(f"Qua {sym(p)} dựng mặt phẳng {sym(out)} song song với {fn(pl)}.")
 
     if op_id == "op.plane_through_point_parallel_two_lines":
+        from app.simulation.geometry import exact as E
+
         p = inputs_dict.get("point") or (in_ids[0] if len(in_ids) > 0 else "")
         l1 = inputs_dict.get("line1") or (in_ids[1] if len(in_ids) > 1 else "")
         l2 = inputs_dict.get("line2") or (in_ids[2] if len(in_ids) > 2 else "")
         out = out_objs[0] if out_objs else ""
+        p_val = proof_graph.objects[p].exact_value if (proof_graph and p in proof_graph.objects) else None
+        l1_val = proof_graph.objects[l1].exact_value if (proof_graph and l1 in proof_graph.objects) else None
+        l2_val = proof_graph.objects[l2].exact_value if (proof_graph and l2 in proof_graph.objects) else None
+        on_l1 = (
+            isinstance(p_val, E.Vec3)
+            and isinstance(l1_val, E.Line3)
+            and (p_val - l1_val.point).cross(l1_val.direction).is_zero()
+        )
+        on_l2 = (
+            isinstance(p_val, E.Vec3)
+            and isinstance(l2_val, E.Line3)
+            and (p_val - l2_val.point).cross(l2_val.direction).is_zero()
+        )
+        if on_l1 and not on_l2:
+            return _normalize_vi_math_prose(f"Qua đường thẳng {sym(l1)} (chứa {sym(p)}) dựng mặt phẳng {sym(out)} song song với đường thẳng {sym(l2)}.")
+        if on_l2 and not on_l1:
+            return _normalize_vi_math_prose(f"Qua đường thẳng {sym(l2)} (chứa {sym(p)}) dựng mặt phẳng {sym(out)} song song với đường thẳng {sym(l1)}.")
         return _normalize_vi_math_prose(f"Qua {sym(p)} dựng mặt phẳng {sym(out)} song song với cả hai đường thẳng {sym(l1)} và {sym(l2)}.")
 
     if op_id == "op.intersect_coplanar_lines":
@@ -1568,7 +1595,11 @@ def _friendly_learner_text(
         sec_type_w = getattr(getattr(sec_obj, "exact_value", None), "section_type", "")
         solid_noun = "hình nón" if solid_kind_w == "cone" else ("hình trụ" if solid_kind_w == "cylinder" else "khối tròn xoay")
         if sec_type_w == "CIRCLE_PERP_AXIS":
-            return _normalize_vi_math_prose(f"Mặt phẳng {sym(pl)} cắt {solid_noun} theo đường tròn thiết diện vuông góc với trục.")
+            return _normalize_vi_math_prose(f"Mặt phẳng {sym(pl)} vuông góc với trục cắt {solid_noun} theo thiết diện hình tròn.")
+        if sec_type_w == "RECTANGLE_PARALLEL_TO_AXIS":
+            return _normalize_vi_math_prose(f"Mặt phẳng {sym(pl)} song song với trục cắt {solid_noun} theo thiết diện hình chữ nhật gồm hai đường sinh và hai dây cung đáy.")
+        if sec_type_w == "TRIANGLE_THROUGH_AXIS":
+            return _normalize_vi_math_prose(f"Mặt phẳng {sym(pl)} đi qua trục cắt {solid_noun} theo thiết diện tam giác cân tại đỉnh.")
         return _normalize_vi_math_prose(f"Xác định thiết diện khi mặt phẳng {sym(pl)} cắt {solid_noun}.")
 
     if op_id == "op.circumscribed_sphere_cone":
@@ -2292,9 +2323,6 @@ def project_to_presentation_graph(
         max_rank = max((birth_rank.get(oid, 0) for oid in out_objs), default=10**6)
         allowed_here = {oid for oid, rk in birth_rank.items() if rk <= max_rank} | set(out_objs)
         learner_text = _friendly_learner_text(node, out_objs, full_names, proof_graph=proof_graph, allowed_ids=allowed_here)
-        if node.node_type in ("CONSTRUCTION", "DERIVED_RELATION"):
-            purpose = _downstream_purpose_clause(node, downstream_map, full_names, proof_graph, allowed_ids=allowed_here)
-            learner_text = _attach_purpose_clause(learner_text, purpose)
         steps.append(
             PresentationStep(
                 step_id=step_id,

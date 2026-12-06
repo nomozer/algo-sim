@@ -1,0 +1,59 @@
+{
+  "schema_version": "gcrpq-test-execution-receipt/1",
+  "recorded_at_utc": "2026-12-06T19:52:00+00:00",
+  "tested_source_diff_sha256": "4dfbc6fcf0da787e8e147b657bd1cda6e811220a2e15d450ba69a8155a5af9d1",
+  "frontend_geometry_vitest": {
+    "scope": "src/simulations/domains/geometry/",
+    "files_passed": 101,
+    "files_total": 101,
+    "tests_passed": 1430,
+    "tests_total": 1430,
+    "failed": 0,
+    "duration_s": 98.83,
+    "exit_code": 0
+  },
+  "frontend_build": {
+    "command": "npm run build (tsc -b && vite build)",
+    "exit_code": 0,
+    "duration_s": 8.95,
+    "output_artifact": "<WT01>/frontend/dist/index.html"
+  },
+  "backend_pytest_10_suites": {
+    "suites": [
+      "tests/test_gcrpq_generalized_reliability.py",
+      "tests/test_crpf_point_provenance_and_pedagogy.py",
+      "tests/geometry/test_ecq_educational_construction_and_vacl.py",
+      "tests/geometry/test_vacl_closed_loop_implementation.py",
+      "tests/geometry/test_svaf_visual_and_vacl_audit.py",
+      "tests/geometry/test_srfra_scientific_freeze_and_config.py",
+      "tests/geometry/test_scene3d_causal_pedagogical_integrity.py",
+      "tests/geometry/test_pedagogical_section_generalization.py",
+      "tests/geometry/test_step_editor_integration_closure.py",
+      "tests/geometry/test_editable_construction_steps.py"
+    ],
+    "collected": 85,
+    "passed": 83,
+    "deselected": 2,
+    "deselected_reason": "backend/pytest.ini addopts='-m \"not postgres and not external_evidence\"' excludes opt-in @pytest.mark.postgres live Docker tests at tests/geometry/test_step_editor_integration_closure.py:724,1389",
+    "failed": 0,
+    "exit_code": 0
+  },
+  "cache_identity_lock_verify": {
+    "command": "backend/scripts/lock_cache_identity.py --verify",
+    "cache_version": "166",
+    "lock_prefix": "e47b13a2da5acda4",
+    "exit_code": 0
+  },
+  "chromium_zero_port_visual_acceptance": {
+    "cases_rendered": 69,
+    "webgl_ready": 69,
+    "canvas_non_blank": 69,
+    "zero_console_errors": true,
+    "zero_page_errors": true,
+    "zero_conclusion_labels_dom": true,
+    "all_cases_passed": true,
+    "all_proofs_passed": true,
+    "contact_sheets": 5,
+    "curated_screenshots": 29
+  }
+}
