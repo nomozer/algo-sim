@@ -1,0 +1,35 @@
+{
+  "schema_version": "csisv-fresh-corpus-manifest/1",
+  "generated_at_utc": "2026-12-06T02:42:10.738965+00:00",
+  "run_id": "construction-strategy-intelligence-scientific-validation",
+  "corpus_logical_path": "docs/evaluation/geometry/runs/construction-strategy-intelligence-scientific-validation/inputs/fresh_csisv_structural_corpus.json",
+  "corpus_sha256": "e6a66cfa1090cfdc55a6d91895db9bc6ab7bcb5ce1c7b57b183c52f13e70d797",
+  "total_cases": 48,
+  "positive_cases": 42,
+  "negative_cases": 6,
+  "cohort_sizes": {
+    "C1_oblique_polyhedra": 5,
+    "C2_deep_auxiliary_chains": 5,
+    "C3_coupled_multigoal": 5,
+    "C4_multistrategy_families": 5,
+    "C5_hosted_sphere_sections": 5,
+    "C6_curved_derived_solids": 6,
+    "C7_metric_chart_nonorth_isometric": 5,
+    "C8_invariance_transforms": 6,
+    "C9_negative_fail_closed": 6
+  },
+  "overlap_10_axes": {
+    "case_id": 0,
+    "original_text": 0,
+    "normalized_text": 0,
+    "exact_geom_sig_hist": 0,
+    "exact_geom_sig_intra_non_c8": 0,
+    "norm_geom_sig_hist": 0,
+    "norm_geom_sig_intra_non_c8": 0,
+    "typed_fact_sig": 0,
+    "ss1_record": 0,
+    "intra_dup_id": 0,
+    "oracle_discrepancy": 0
+  },
+  "planner_calls_during_build": 0
+}
