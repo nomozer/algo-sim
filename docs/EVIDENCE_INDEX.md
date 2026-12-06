@@ -1,3 +1,18 @@
+## WAVE_ID = AXO_ADAPTIVE_ILLUSTRATION_DISPLAY
+
+- `RUN_ID` = adaptive-illustration-display
+- `REPORT` = docs/evaluation/geometry/runs/adaptive-illustration-display/ILLUSTRATION_MODE_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/adaptive-illustration-display
+- `START_BASE` = 2e67558d10729edb0fd2e5031e15cc546842198b (origin/main; tích hợp cô lập hoàn chỉnh, giữ nguyên cây dirty ngoài phạm vi trên `WT-MAIN` và retire sạch Nhóm B `3d-capture/4`)
+- `CODE_COMMIT` = 77ccbdb803ca37b02d9e417588942b6b1d384fe7 · 02085d47a84b71450171bb921315b7748bf9dc21 (23 file sản phẩm/kiểm thử cho `svg-illustration/2@2.1` + `docs/CODE_INDEX.md`; giữ `CACHE_VERSION="166"`, `11` `.svg` tĩnh & `templates.tsx` nguyên byte)
+- `CLASSIFICATION` = ADAPTIVE_ILLUSTRATION_DISPLAY_CLOSED + ILLUSTRATION_MODE_SOURCE_RELEASED + FRONTEND_RELEASED + PRODUCT_BACKEND_SOURCE_RELEASED + PERSONAL_PREVIEW_CAPTURE_RETIRED
+- `PRODUCT_CHANGE` = YES (`svg-illustration/2@2.1` tổng quát 0-WebGL, `markOwnedBatchScene3D` + `freezeImmutableScene3D` đóng băng bất biến lười cho `WeakMap` chỉ trên snapshot bất biến, `hasExactRevisionMatch` tuyệt đối, `pendingQueue` đồng thời `<= 2` + `latestTokenBySavedId`, `libraryFetchSeq`/`libraryMutationSeq` + `cancelResponseBody`, điều tiết khung hình `SAVED_CARDS_MOUNT_SLICE=12` + `MAX_BATCH_COMMIT_SLICE=8` + scheduler `4/4`, retire `3d-capture/4` đã lưu trữ SHA-256)
+- `MODEL_REQUEST_COUNT` = 0 external (0 live Gemini calls, 0 live Resend sends)
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = ILLUSTRATION_MODE_REPORT.md; EVALUATION_RESULTS.json (`adaptive-illustration-eval/5`); run.json; screenshots/ (RC phát hành `77ccbdb80` + `02085d47a`: `tsc=0`, `vite build=0` [156 modules, `index-BePzNlLJ.js=557,159B < 563,200B`, `LibraryView-Bdj5MO7f.js=163,489B`, `has3dCapture=false`, `hasThree=false`], **Full Vitest `215/215` files / `2,454/2,454` tests PASS**, Backend Pytest **`103/103` PASS**, `code-index-sync.test.ts` `3/3` PASS, E2E thật **`16/16` PASS** incl. `row15` & `row14b_404`, Đa trình duyệt **`9/9` PASS** `0` WebGL `0px` tràn, 63-ca MicroBench `63/63 semanticReadability` / steady cold `p95=7.2ms<=25ms` / warm `p95=0.4ms<=1ms`, Scale `N=12,30,48,100` **`12/12 PASS <= 50.0ms` & `0` `longTasksGt50ms`**, Vercel Live `https://hoclieu.tech` PASS [`index-BePzNlLJ.js`, `etag "d5d4da3e9e65b435d6047ae27744c2de"`, `404` fail-closed `/api/health` & `/illustrations`], Archive `retired-personal-preview-3d-capture-4-20261206` `0` safety hits + restore dry-run PASS, `lock_cache_identity --verify`, `freeze_evaluation_candidate --verify-historical`, `audit_docs_information_architecture`, `check_publication_safety --head` & `--range`)
+- `LIMITATIONS` = POSTGRESQL_16_VERIFICATION_NOT_RUN; PHYSICAL_DEVICE_VERIFICATION — NOT RUN; DEFERRED_BY_OWNER — BACKEND_RESEARCH_IN_PROGRESS; P24 — NOT EXECUTED; NO_MANUAL_1TO1_PARITY_CLAIM.
+
 ## WAVE_ID = AXO_INTEGRATED_PRODUCT_RELEASE
 
 - `RUN_ID` = integrated-product-release

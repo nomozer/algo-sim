@@ -1,0 +1,59 @@
+{
+  "schema_version": "run-metadata/1",
+  "run_id": "adaptive-illustration-display",
+  "task_slug": "adaptive-illustration-display",
+  "campaign": "adaptive-illustration-display",
+  "phase": "release-closure-and-repository-cleanup",
+  "date": "2026-12-06",
+  "base_origin_main": "2e67558d10729edb0fd2e5031e15cc546842198b",
+  "local_head": "9d8dfa04a",
+  "cache_version": "166",
+  "pipeline_version": "svg-illustration/2",
+  "presentation_revision": "2.1",
+  "phase1_pipeline_version": "svg-illustration/1",
+  "selected_approach": "Approach A (svg-illustration/2@2.1, dynamic orthographic SVG, zero WebGL)",
+  "selected_backend_contract": "Option B — Bounded Batch Hydration (POST /api/library/saved/illustrations, max 24 IDs/request) + illustrationRevision & sourceUpdatedAt on GET /api/library/saved",
+  "quality_gate": "PASSED",
+  "semantic_readability_gate": "PASSED_63_OF_63",
+  "data_coverage_gate": "PASSED_15_OF_15_REAL_SQLITE_E2E",
+  "performance_gate": "PASSED_ALL_12_SCALE_TRIALS_LE_50MS",
+  "postgresql_16_verification": "POSTGRESQL_16_VERIFICATION_NOT_RUN",
+  "verdict": "ADAPTIVE_ILLUSTRATION_DISPLAY_CLOSED",
+  "production_rollout": "FRONTEND_RELEASED_BACKEND_SOURCE_RELEASED_BACKEND_DEPLOY_DEFERRED",
+  "external_ai_calls": 0,
+  "resend_live_calls": 0,
+  "artifacts": {
+    "report": "docs/evaluation/geometry/runs/adaptive-illustration-display/ILLUSTRATION_MODE_REPORT.md",
+    "results": "docs/evaluation/geometry/runs/adaptive-illustration-display/EVALUATION_RESULTS.json",
+    "screenshots_dir": "docs/evaluation/geometry/runs/adaptive-illustration-display/screenshots"
+  },
+  "release_commits": [
+    "77ccbdb803ca37b02d9e417588942b6b1d384fe7",
+    "02085d47a84b71450171bb921315b7748bf9dc21"
+  ],
+  "remote_main_release_sha": "02085d47a84b71450171bb921315b7748bf9dc21",
+  "vercel_deployment": {
+    "url": "https://hoclieu.tech",
+    "etag": "\"d5d4da3e9e65b435d6047ae27744c2de\"",
+    "last_modified": "Sun, 06 Dec 2026 08:46:59 GMT",
+    "x_vercel_id": "hkg1::4xn6d-1796546832489-702b4238da59",
+    "entry_chunk": "index-BePzNlLJ.js",
+    "library_chunk": "LibraryView-Bdj5MO7f.js",
+    "verdict": "FRONTEND_RELEASED_VERCEL_LIVE_VERIFIED"
+  },
+  "legacy_capture_retirement": "PERSONAL_PREVIEW_CAPTURE_RETIRED",
+  "physical_device_verification": "PHYSICAL_DEVICE_VERIFICATION — NOT RUN",
+  "production_backend_status": "DEFERRED_BY_OWNER — BACKEND_RESEARCH_IN_PROGRESS",
+  "p24_status": "P24 — NOT EXECUTED",
+  "closure_statuses": [
+    "ADAPTIVE_ILLUSTRATION_DISPLAY_CLOSED",
+    "ILLUSTRATION_MODE_SOURCE_RELEASED",
+    "FRONTEND_RELEASED",
+    "PRODUCT_BACKEND_SOURCE_RELEASED",
+    "PERSONAL_PREVIEW_CAPTURE_RETIRED",
+    "DEFERRED_BY_OWNER — BACKEND_RESEARCH_IN_PROGRESS",
+    "P24 — NOT EXECUTED",
+    "POSTGRESQL_16_VERIFICATION_NOT_RUN",
+    "PHYSICAL_DEVICE_VERIFICATION — NOT RUN"
+  ]
+}
