@@ -8,3 +8,5 @@ docs/evaluation/geometry/runs/production-runtime-default-cutover/tools/*.sh text
 backend/Dockerfile.model1 text eol=lf
 # Frozen holdout inputs are byte-pinned (SHA-256 recorded in TEST4_LOCK.json): never normalize line endings.
 docs/evaluation/geometry/runs/production-runtime-default-cutover/inputs/*.json -text
+# Keep official static sample SVG assets byte-identical (LF) across Windows autocrlf and Linux checkouts.
+frontend/public/assets/library/samples/*.svg text eol=lf

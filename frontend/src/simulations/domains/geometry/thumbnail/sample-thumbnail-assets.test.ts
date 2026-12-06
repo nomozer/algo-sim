@@ -17,9 +17,9 @@ const EXPECTED_CURATED_SHA256: Record<string, string> = {
   "pyramid-three-point-section.svg":
     "b03c976c8ee12fee50323ff27ea513ac0cde763fb395798961f5a7db16dc0976",
   "cube-hexagonal-plane-section.svg":
-    "122acb2cf3d5850013deefcbb83688b3498768d0766982210531c05a0e9807f6",
+    "c019784a910bd77baf057adaf3becb0acb91214adee9569c6fa8a242b6ef34a2",
   "point-to-inclined-plane-distance.svg":
-    "aca562bef1a1f69d6bf6f4165b880edf28f1b7e46f6936a6771c5fa19a74ab06",
+    "e380abe481b04eab74639b2c42cbcd3042a77cd9acaabbf170a05dde0c501a46",
   "skew-lines-common-perpendicular.svg":
     "f87e4394437c20b85df951cd070d9ac559ef4a24b3d999eb2ed8cf6a66c9c7ea",
   "triangular-prism-plane-section.svg":
@@ -68,7 +68,9 @@ describe("Group A Official Static Sample Illustrations (.svg)", () => {
     expect(files).toEqual(expectedFiles);
 
     for (const file of files) {
-      const raw = readFileSync(path.join(PUBLIC_SAMPLES_DIR, file), "utf8");
+      const bytes = readFileSync(path.join(PUBLIC_SAMPLES_DIR, file));
+      expect(bytes.includes(0x0d), `${file} must use LF line endings`).toBe(false);
+      const raw = bytes.toString("utf8");
       expect(raw).toContain("<svg ");
       expect(raw).toContain('viewBox="0 0 180 110"');
       expect(raw).not.toContain("&#x27;");
