@@ -1,0 +1,168 @@
+{
+  "schema_version": "srfra-claim-and-limitation-matrix/1",
+  "generated_at_utc": "2026-12-06T06:48:25.229031+00:00",
+  "run_id": "scientific-research-freeze-reproducibility-audit",
+  "frozen_method_id": "B7b_CPSEQ_Rel98",
+  "frozen_product_source_commit": "28b0d933a92c3d0a899826cdff7d6ab0ae5faf54",
+  "allowed_claim_statuses": [
+    "SUPPORTED_WITHIN_EVALUATED_SCOPE",
+    "PARTIALLY_SUPPORTED",
+    "NOT_ESTABLISHED",
+    "NOT_MEASURED"
+  ],
+  "prohibited_overclaims": [
+    "Never call finite empirical results 'proven'.",
+    "Never claim global optimality or mathematical completeness of bounded M0 search.",
+    "Never claim Rel98 outperforms M0 end-to-end on curved solids.",
+    "Never generalize Fresh-56 or historical dev185/Holdout150/Fresh38/Fresh64 as untouched blind tests.",
+    "Never assert Windows p95 tail non-inferiority on quiet contention-free host or Linux 4c/4g SLA compliance.",
+    "Never equate standalone SS2 student-construction-bundle/1 with integrated SS1+SS2 HTTP compliance, H-1 validation, or classroom pedagogical efficacy."
+  ],
+  "claims": [
+    {
+      "claim_id": "SRF-CLM-01",
+      "category": "engineering_optimization",
+      "statement": "O1 (ExactTargetKeyCache) and O2 (CompiledStrategyGoalContext) preserve bit-identical heuristic scores across 8,672 checks and exact Stage-A/B expansion & method parity on all 5 CPSEQ pools + Fresh-56 while cutting clean hard-59 wall time from 2529.96 ms (B5_Frozen_CSISV) to 2429.49 ms (1.0414x) and 3973.37 ms (B4_Reconciled) to 2429.49 ms (0.6114x ratio).",
+      "status": "SUPPORTED_WITHIN_EVALUATED_SCOPE",
+      "source_subject": "28b0d933a92c3d0a899826cdff7d6ab0ae5faf54",
+      "evidence_files": [
+        "CPSEQ_SCIENTIFIC_EVIDENCE_AUDIT.json",
+        "SCIENTIFIC_RESULTS_REPRODUCTION_REPORT.json",
+        "../construction-planning-scientific-consolidation-efficiency-qualification/STRATEGY_AWARE_M0_EFFICIENCY_REPORT.json"
+      ],
+      "limits_and_non_claims": "Engineering caching/pre-indexing optimization, NOT an algorithmic discovery; does not establish contention-free Windows p95 tail non-inferiority."
+    },
+    {
+      "claim_id": "SRF-CLM-02",
+      "category": "algorithmic_stage_b_window",
+      "statement": "Stage-B stagnation progress window W128 leaves Stage-A fp invariant across all evaluated pools and reduces deep Stage-B continuation effort on development_185 (12W/159T/0L positional n=171, 28.7544 -> 22.4327, p=0.000488281; 12/155/0 dedup n=167) and Fresh38_planner (10W/18T/0L, 113.0714 -> 73.4286, p=0.00195312).",
+      "status": "SUPPORTED_WITHIN_EVALUATED_SCOPE",
+      "source_subject": "28b0d933a92c3d0a899826cdff7d6ab0ae5faf54",
+      "evidence_files": [
+        "CPSEQ_SCIENTIFIC_EVIDENCE_AUDIT.json",
+        "raw/srfra_recomputed_stats.json"
+      ],
+      "limits_and_non_claims": "Yields 0/N/0 difference on smaller pools (Holdout150, Fresh64, CSISV_Fresh48, Fresh56); bounds post-first-plan stagnation rather than guaranteeing global optimality or completeness."
+    },
+    {
+      "claim_id": "SRF-CLM-03",
+      "category": "algorithmic_strategy_aware_m0",
+      "statement": "Target-resolved prerequisite planning with strategy-aware heuristic (B7_CPSEQ_M0) reduces Stage-A expansions relative to heuristic-disabled (B0) and Reconciled M0 (B4) on Holdout150 (15.0167 / 12.6583 -> 9.0833) and Fresh56 (6.60 -> 4.70) without solve loss.",
+      "status": "SUPPORTED_WITHIN_EVALUATED_SCOPE",
+      "source_subject": "28b0d933a92c3d0a899826cdff7d6ab0ae5faf54",
+      "evidence_files": [
+        "CPSEQ_SCIENTIFIC_EVIDENCE_AUDIT.json",
+        "raw/srfra_recomputed_stats.json"
+      ],
+      "limits_and_non_claims": "p_Holm < 1e-6 holds ONLY on case-level Stage-A Wilcoxon in dev185 (C1,C3) and Holdout150 (C1-C4); Holdout150 13-cluster permutation p_Holm >= 0.03125 and Fresh56 min p_Holm = 0.00146485."
+    },
+    {
+      "claim_id": "SRF-CLM-04",
+      "category": "learned_policy_model2",
+      "statement": "Frozen Rel98 (98D linear pairwise ranking policy, architecture.hidden=0) is bit-identically reproducible from training commit 7df41876 using amocl_train_dev_v5_multiobjective.json (weights SHA-256 3417fb26..., max_diff=0.0, cosine=1.0) and reduces Stage-A expansions on Holdout150 (9.0833 -> 5.6417, 59W/61T/0L, p=1.96e-11) and Fresh56 (4.70 -> 3.78, 8W/42T/0L, p_Holm=0.0234375).",
+      "status": "SUPPORTED_WITHIN_EVALUATED_SCOPE",
+      "source_subject": "28b0d933a92c3d0a899826cdff7d6ab0ae5faf54",
+      "evidence_files": [
+        "REL98_TRAINING_PROVENANCE_AND_REPRODUCIBILITY.json",
+        "raw/rel98_reproduced_scratch_receipt.json",
+        "raw/srfra_recomputed_stats.json"
+      ],
+      "limits_and_non_claims": "ms_dev_stage_a belongs to pool_unified so dev185 is not independent held-out evidence; 18 rel_predicate_state weights equal 0.0; 3/20 long-horizon misranks on P75_05_dpp_rhomb."
+    },
+    {
+      "claim_id": "SRF-CLM-05",
+      "category": "learned_policy_curved_domain",
+      "statement": "Whether Rel98 improves end-to-end search expansions over M0 on genuine multi-action curved solids.",
+      "status": "NOT_ESTABLISHED",
+      "source_subject": "28b0d933a92c3d0a899826cdff7d6ab0ae5faf54",
+      "evidence_files": [
+        "CPSEQ_SCIENTIFIC_EVIDENCE_AUDIT.json",
+        "../construction-planning-scientific-consolidation-efficiency-qualification/MODEL2_LONG_HORIZON_AND_CURVED_DOMAIN_REPORT.json"
+      ],
+      "limits_and_non_claims": "Curved counterfactual pairwise accuracy is 6/6, but E2E Stage-A fp equals M0 on all 8 solved curved cases and both hit max_depth=8 on HOSTED_SPH_1/2."
+    },
+    {
+      "claim_id": "SRF-CLM-06",
+      "category": "failure_attribution_depth_cap",
+      "statement": "CPSEQ_HOSTED_SPH_1 and CPSEQ_HOSTED_SPH_2 failures stem strictly from operational depth cap max_depth=8 (< minimum 9 required sequential construction steps), solving cleanly in 10 expansions / 9 verified steps at max_depth=12 without adding operators.",
+      "status": "SUPPORTED_WITHIN_EVALUATED_SCOPE",
+      "source_subject": "28b0d933a92c3d0a899826cdff7d6ab0ae5faf54",
+      "evidence_files": [
+        "GEOMETRY_FAILURE_AND_DEADLINE_RELIABILITY_REPORT.json"
+      ],
+      "limits_and_non_claims": "B7b_CPSEQ_Rel98 retains max_depth=8 intentionally in the frozen research method; deep >=9-step hosted-sphere multi-goal problems exceed the frozen operational budget."
+    },
+    {
+      "claim_id": "SRF-CLM-07",
+      "category": "deadline_semantics",
+      "statement": "Planner wall-clock termination at planner.py:3325 implements cooperative top-of-loop polling (1 ms timeout triggers SEARCH_TIMEOUT at ~2.2-2.5 ms with clean post-timeout recovery) rather than hard preemptive interruption.",
+      "status": "SUPPORTED_WITHIN_EVALUATED_SCOPE",
+      "source_subject": "28b0d933a92c3d0a899826cdff7d6ab0ae5faf54",
+      "evidence_files": [
+        "GEOMETRY_FAILURE_AND_DEADLINE_RELIABILITY_REPORT.json",
+        "FINAL_RUNTIME_QUALIFICATION.json"
+      ],
+      "limits_and_non_claims": "Sub-3 ms hard real-time SLA enforcement is NOT provided."
+    },
+    {
+      "claim_id": "SRF-CLM-08",
+      "category": "method_equivalence",
+      "statement": "canonical_method_signature_v2 with commutative slot normalization classifies the fresh 37-pair internal mathematical benchmark at 37/37 (100%) binary accuracy (0 false splits/merges) and 36/37 (97.30%) 4-class subtype accuracy.",
+      "status": "PARTIALLY_SUPPORTED",
+      "source_subject": "28b0d933a92c3d0a899826cdff7d6ab0ae5faf54",
+      "evidence_files": [
+        "CPSEQ_SCIENTIFIC_EVIDENCE_AUDIT.json",
+        "SCIENTIFIC_RESULTS_REPRODUCTION_REPORT.json"
+      ],
+      "limits_and_non_claims": "Internal mathematical post-fix regression benchmark (not external teacher-panel blind evaluation); 1 residual subtype mismatch on CP_EQ_05_comm_centroid_3pts."
+    },
+    {
+      "claim_id": "SRF-CLM-09",
+      "category": "educational_projection_ss2",
+      "statement": "Standalone SS2 student-construction-bundle/1 passes uncached strict L0-L4 verification and zero-answer-leakage validation across D1-D6 (147 cases, 251 plans), MG_dev18, WL13, curved solved (8 cases), and Fresh-56 (50 solved positives).",
+      "status": "SUPPORTED_WITHIN_EVALUATED_SCOPE",
+      "source_subject": "28b0d933a92c3d0a899826cdff7d6ab0ae5faf54",
+      "evidence_files": [
+        "SCIENTIFIC_RESULTS_REPRODUCTION_REPORT.json",
+        "raw/srfra_representative_examples.json"
+      ],
+      "limits_and_non_claims": "Applies ONLY to standalone SS2 presentation_adapter projection; end-to-end SS1+SS2 HTTP route remains guarded under HTTP_STUDENT_ANSWER_DISCLOSURE_RELEASE_BLOCKER."
+    },
+    {
+      "claim_id": "SRF-CLM-10",
+      "category": "runtime_qualification_windows",
+      "statement": "Windows 4x4 Williams balanced runtime qualification yielded point-estimate improvements (WL185 mp=3 round mean 6553.44 ms vs B5b 7328.94 ms, B7b/B5b mp3 p95 CI95=[0.8172, 0.9926], hard59 mp3 p95 CI95=[0.7852, 1.2241], K32GetProcessMemoryInfo peak WS=91.195 MiB) on a contended Windows host (CPU 6%-83%).",
+      "status": "PARTIALLY_SUPPORTED",
+      "source_subject": "28b0d933a92c3d0a899826cdff7d6ab0ae5faf54",
+      "evidence_files": [
+        "FINAL_RUNTIME_QUALIFICATION.json",
+        "preregistered/SRFRA_RUNTIME_PROTOCOL.json"
+      ],
+      "limits_and_non_claims": "Formal Windows tail non-inferiority verdict is RUNTIME_NON_INFERIORITY_INCONCLUSIVE because quiet-host CPU<=15% was violated and hard59 p95 CI95 upper 1.2241 exceeded 1.10."
+    },
+    {
+      "claim_id": "SRF-CLM-11",
+      "category": "literature_and_novelty",
+      "statement": "Primary-source verification of 10 arXiv full-text HTML manuscripts + xu09c.html + OpenAlex W2282070325 + Nature DOI supports a bounded gap combining target-resolved AND/OR 3D prerequisite planning on exact Gram coordinates, linear LTR (Rel98), Stage-B equivalence folding, and answer-free student projection.",
+      "status": "PARTIALLY_SUPPORTED",
+      "source_subject": "literature-corpus-2009-2026",
+      "evidence_files": [
+        "PRIMARY_SOURCE_RESEARCH_GAP_VERIFICATION.md",
+        "raw/srfra_literature_verification_receipt.json"
+      ],
+      "limits_and_non_claims": "Linear LTR for forward planning (Xu et al. 2009; Garrett et al. 2016) and 2D educational aux tutoring (iGeoTutor 2015, AGPT 2017) are prior art; iGeoTutor full-text PDF reset TLS on direct download."
+    },
+    {
+      "claim_id": "SRF-CLM-12",
+      "category": "unmeasured_production_and_external",
+      "statement": "Linux 4-vCPU / 4-GiB runtime qualification, end-to-end SS1+SS2 HTTP latency & answer disclosure compliance, external human pedagogy study, external independent replication, sealed H-1 accuracy, and production deployment readiness.",
+      "status": "NOT_MEASURED",
+      "source_subject": "N/A",
+      "evidence_files": [
+        "FINAL_RUNTIME_QUALIFICATION.json",
+        "SS2_FINAL_RESEARCH_AND_INTEGRATION_HANDOFF.md"
+      ],
+      "limits_and_non_claims": "Docker Linux engine unavailable on host; H-1 sealed; classroom trials & SS1 integration live outside standalone SS2 freeze scope."
+    }
+  ]
+}

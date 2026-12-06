@@ -1,0 +1,68 @@
+{
+  "schema_version": "srfra-final-research-freeze-decision/1",
+  "generated_at_utc": "2026-12-06T06:48:25.176465+00:00",
+  "run_id": "scientific-research-freeze-reproducibility-audit",
+  "freeze_classification": "SCIENTIFIC_RESEARCH_METHOD_FREEZE_AND_INTEGRATION_HANDOFF",
+  "evaluated_product_source_commit": "28b0d933a92c3d0a899826cdff7d6ab0ae5faf54",
+  "cpseq_final_commit": "4be8c6ce27c31cb1b8d8611b63bbc19702e2c00f",
+  "srfra_base_commit": "4be8c6ce27c31cb1b8d8611b63bbc19702e2c00f",
+  "backend_app_tree_hash": "38432de48f5cc07d807b57775e4b65928a67c39e",
+  "backend_app_identical_to_28b0d933": true,
+  "frozen_method": {
+    "candidate_arm": "B7b_CPSEQ_Rel98",
+    "subsystem_terminology": "Learning-Guided Symbolic Construction Planning",
+    "search_engine": "optimized-s2-cpseq-stage-b-progress",
+    "model2_profile": "unified_rel98_consolidated",
+    "rel98_artifact_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+    "rel98_weights_sha256": "3417fb2678a680d945e5b121e6b9a0455e6a63832c73aaff55b46b8d2a4b6bca",
+    "preserved_defaults": {
+      "DEFAULT_SEARCH_ENGINE": "optimized",
+      "DEFAULT_MODEL2_POLICY_PROFILE": "v5_shipped",
+      "cache_version": "166",
+      "operator_contract_hash_v2": "be5d09cbf387319c"
+    }
+  },
+  "recoverable_original_integration_baseline": "864cbe26d239cb1a28383db89bc6359f90284b04",
+  "gates": {
+    "Gate_A_Baseline_Integrity": "PASS",
+    "Gate_B_Scientific_Evidence_Integrity": "PASS",
+    "Gate_C_Formal_Method": "PASS",
+    "Gate_D_Model_Reproducibility": "PASS",
+    "Gate_E_Reliability": "PASS",
+    "Gate_F_Scientific_Reproducibility": "PASS",
+    "Gate_G_Runtime": "OPEN_LIMITATION_NON_INFERIORITY_INCONCLUSIVE_AND_LINUX_NOT_MEASURED",
+    "Gate_H_Publication_Integrity": "PASS",
+    "Gate_I_Integration_Handoff": "PASS"
+  },
+  "issued_verdicts": [
+    "CPSEQ_SCIENTIFIC_EVIDENCE_RECONCILED",
+    "SCIENTIFIC_METHOD_FROZEN",
+    "FORMAL_METHOD_SPECIFICATION_VERIFIED",
+    "FROZEN_REL98_PRESERVED",
+    "REL98_TRAINING_PROVENANCE_RECOVERED",
+    "TRAINING_PIPELINE_REPRODUCED",
+    "SCIENTIFIC_RESULTS_REPRODUCED",
+    "HOSTED_SPHERE_FAILURES_ATTRIBUTED",
+    "COOPERATIVE_DEADLINE_LIMITATION_DOCUMENTED",
+    "NO_ADDITIONAL_MODEL2_TRAINING_REQUIRED",
+    "RUNTIME_NON_INFERIORITY_INCONCLUSIVE",
+    "LINUX_RUNTIME_QUALIFICATION_NOT_MEASURED",
+    "RESEARCH_GAP_SUPPORTED_WITHIN_REVIEWED_SCOPE",
+    "SCIENTIFIC_NOVELTY_PARTIALLY_ESTABLISHED",
+    "PUBLICATION_EVIDENCE_FROZEN",
+    "MANUSCRIPT_DRAFT_READY",
+    "ORIGINAL_INTEGRATION_BASELINE_PRESERVED",
+    "SS2_SCIENTIFIC_RESEARCH_BASELINE_READY",
+    "SS2_FINAL_INTEGRATION_HANDOFF_READY",
+    "OWNER_INTEGRATION_APPROVAL_PENDING"
+  ],
+  "explicitly_not_claimed_verdicts": [
+    "INTEGRATED_SYSTEM_QUALIFIED",
+    "INTEGRATED_STUDENT_HTTP_OUTPUT_VERIFIED",
+    "INDEPENDENT_H1_VALIDATED",
+    "EXTERNAL_PEDAGOGICAL_EFFECTIVENESS_VERIFIED",
+    "PRODUCTION_DEPLOYMENT_VERIFIED"
+  ],
+  "stop_state": "SESSION2_SCIENTIFIC_RESEARCH_FREEZE_AND_REPRODUCIBILITY_AUDIT_REVIEW",
+  "approval_state": "OWNER_INTEGRATION_APPROVAL_PENDING"
+}

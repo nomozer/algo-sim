@@ -1,0 +1,206 @@
+{
+  "schema_version": "srfra-geometry-failure-and-deadline-report/1",
+  "generated_at_utc": "2026-12-06T06:05:56.545353+00:00",
+  "run_id": "scientific-research-freeze-reproducibility-audit",
+  "e1_to_e4_hosted_sphere_attribution": {
+    "cases": [
+      {
+        "case_id": "CPSEQ_HOSTED_SPH_1",
+        "independent_exact_math_reference": {
+          "well_posed_unique_right_tetrahedron": true,
+          "R_circ_squared": "164",
+          "section_area_pi_coeff": "100",
+          "d_A_SBC_squared": "1152/17"
+        },
+        "ablation_runs": {
+          "G0_circumsphere_only": {
+            "status": "GOAL_VERIFIED",
+            "stop_reason": "MAX_PLANS_REACHED",
+            "expanded_states": 7,
+            "steps_plan1": 6,
+            "answers": {
+              "q1": "2a√41"
+            },
+            "l0_l4_and_student_ok": true
+          },
+          "G1_sphere_plane_area_only": {
+            "status": "GOAL_VERIFIED",
+            "stop_reason": "MAX_PLANS_REACHED",
+            "expanded_states": 12,
+            "steps_plan1": 8,
+            "answers": {
+              "q1": "100πa²"
+            },
+            "l0_l4_and_student_ok": true
+          },
+          "G2_dist_pt_plane_only": {
+            "status": "GOAL_VERIFIED",
+            "stop_reason": "MAX_PLANS_REACHED",
+            "expanded_states": 3,
+            "steps_plan1": 2,
+            "answers": {
+              "q1": "24a√34/17"
+            },
+            "l0_l4_and_student_ok": true
+          },
+          "G0_plus_G1_depth8": {
+            "status": "GOAL_VERIFIED",
+            "stop_reason": "MAX_PLANS_REACHED",
+            "expanded_states": 8,
+            "steps_plan1": 7,
+            "answers": {
+              "q1": "2a√41",
+              "q2": "100πa²"
+            },
+            "l0_l4_and_student_ok": true
+          },
+          "G0_plus_G2_depth8": {
+            "status": "GOAL_VERIFIED",
+            "stop_reason": "MAX_PLANS_REACHED",
+            "expanded_states": 15,
+            "steps_plan1": 8,
+            "answers": {
+              "q1": "2a√41",
+              "q2": "24a√34/17"
+            },
+            "l0_l4_and_student_ok": true
+          },
+          "G1_plus_G2_depth8": {
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "stop_reason": "FRONTIER_EXHAUSTED",
+            "expanded_states": 56,
+            "steps_plan1": null,
+            "answers": null,
+            "l0_l4_and_student_ok": false
+          },
+          "ALL3_default_depth8": {
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "stop_reason": "GLOBAL_EXPANSION_BUDGET_EXHAUSTED",
+            "expanded_states": 250,
+            "steps_plan1": null,
+            "answers": null,
+            "l0_l4_and_student_ok": false
+          },
+          "ALL3_relaxed_depth12_e600": {
+            "status": "GOAL_VERIFIED",
+            "stop_reason": "MAX_PLANS_REACHED",
+            "expanded_states": 10,
+            "steps_plan1": 9,
+            "answers": {
+              "q1": "2a√41",
+              "q2": "100πa²",
+              "q3": "24a√34/17"
+            },
+            "l0_l4_and_student_ok": true
+          }
+        }
+      },
+      {
+        "case_id": "CPSEQ_HOSTED_SPH_2",
+        "independent_exact_math_reference": {
+          "well_posed_unique_right_tetrahedron": true,
+          "R_circ_squared": "50",
+          "section_area_pi_coeff": "34",
+          "d_A_SBC_squared": "14400/769"
+        },
+        "ablation_runs": {
+          "G0_circumsphere_only": {
+            "status": "GOAL_VERIFIED",
+            "stop_reason": "MAX_PLANS_REACHED",
+            "expanded_states": 7,
+            "steps_plan1": 6,
+            "answers": {
+              "q1": "5a√2"
+            },
+            "l0_l4_and_student_ok": true
+          },
+          "G1_sphere_plane_area_only": {
+            "status": "GOAL_VERIFIED",
+            "stop_reason": "MAX_PLANS_REACHED",
+            "expanded_states": 12,
+            "steps_plan1": 8,
+            "answers": {
+              "q1": "34πa²"
+            },
+            "l0_l4_and_student_ok": true
+          },
+          "G2_dist_pt_plane_only": {
+            "status": "GOAL_VERIFIED",
+            "stop_reason": "MAX_PLANS_REACHED",
+            "expanded_states": 3,
+            "steps_plan1": 2,
+            "answers": {
+              "q1": "120a√769/769"
+            },
+            "l0_l4_and_student_ok": true
+          },
+          "G0_plus_G1_depth8": {
+            "status": "GOAL_VERIFIED",
+            "stop_reason": "MAX_PLANS_REACHED",
+            "expanded_states": 8,
+            "steps_plan1": 7,
+            "answers": {
+              "q1": "5a√2",
+              "q2": "34πa²"
+            },
+            "l0_l4_and_student_ok": true
+          },
+          "G0_plus_G2_depth8": {
+            "status": "GOAL_VERIFIED",
+            "stop_reason": "MAX_PLANS_REACHED",
+            "expanded_states": 15,
+            "steps_plan1": 8,
+            "answers": {
+              "q1": "5a√2",
+              "q2": "120a√769/769"
+            },
+            "l0_l4_and_student_ok": true
+          },
+          "G1_plus_G2_depth8": {
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "stop_reason": "FRONTIER_EXHAUSTED",
+            "expanded_states": 56,
+            "steps_plan1": null,
+            "answers": null,
+            "l0_l4_and_student_ok": false
+          },
+          "ALL3_default_depth8": {
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "stop_reason": "GLOBAL_EXPANSION_BUDGET_EXHAUSTED",
+            "expanded_states": 250,
+            "steps_plan1": null,
+            "answers": null,
+            "l0_l4_and_student_ok": false
+          },
+          "ALL3_relaxed_depth12_e600": {
+            "status": "GOAL_VERIFIED",
+            "stop_reason": "MAX_PLANS_REACHED",
+            "expanded_states": 10,
+            "steps_plan1": 9,
+            "answers": {
+              "q1": "5a√2",
+              "q2": "34πa²",
+              "q3": "120a√769/769"
+            },
+            "l0_l4_and_student_ok": true
+          }
+        }
+      }
+    ],
+    "verified_root_cause": "Pure operational search-budget / depth-cap bound (`max_depth=8`), NOT missing operators, Model 2 failure, or degenerate geometry: all 3 individual goals solve in 3-12 expansions, G0+G1 solves in 7 sequential steps (8 exp), G0+G2 solves in 8 steps (15 exp), and the combined 3-goal request requires minimum 9 sequential construction steps (7 circumsphere+secant steps + 2 distance steps > max_depth=8). Relaxing only max_depth=12 solves both cases in 10 expansions (9 verified steps, L0-L4 & student zero-leak clean) matching independent exact coordinates.",
+    "remediation_boundary": "Keep max_depth=8 frozen on B7b_CPSEQ_Rel98 and document explicitly as operational depth-bound limitation (zero operator expansion or contract changes).",
+    "verdict": "HOSTED_SPHERE_FAILURES_ATTRIBUTED"
+  },
+  "e5_deadline_overshoot_and_reliability": {
+    "tight_1ms_probe_case": "P75_47_mg_rtri",
+    "tight_1ms_status": "SEARCH_TIMEOUT",
+    "tight_1ms_elapsed_ms": 2.51,
+    "tight_1ms_expanded_states": 0,
+    "post_timeout_normal_status": "GOAL_VERIFIED",
+    "post_timeout_normal_ms": 276.27,
+    "recovery_clean": true,
+    "checkpoint_mechanism": "planner.py:3325 checks `elapsed_ms >= cfg.max_wall_clock_ms or (deadline is not None and now >= deadline)` at the top of the `while frontier:` loop (cooperative polling once per popped state expansion; initial root setup + indivisible child generation/verification atomic step accounts for 1-3 ms overshoot on tight <= 1 ms deadlines).",
+    "semantics_classification": "COOPERATIVE_WALL_CLOCK_TIMEOUT_NOT_HARD_REALTIME_PREEMPTION",
+    "verdict": "COOPERATIVE_DEADLINE_LIMITATION_DOCUMENTED"
+  }
+}
