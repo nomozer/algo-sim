@@ -1,0 +1,43 @@
+{
+  "schema_version": "vacl-source-allowlist/1",
+  "owned_new_package": [
+    "backend/app/simulation/construction/vacl/__init__.py",
+    "backend/app/simulation/construction/vacl/schema.py",
+    "backend/app/simulation/construction/vacl/edit_bridge.py",
+    "backend/app/simulation/construction/vacl/preference_bridge.py",
+    "backend/app/simulation/construction/vacl/curator.py",
+    "backend/app/simulation/construction/vacl/trainer.py",
+    "backend/app/simulation/construction/vacl/registry.py",
+    "backend/app/simulation/construction/vacl/evaluator.py",
+    "backend/app/simulation/construction/vacl/orchestrator.py"
+  ],
+  "scoped_existing_ss2_edits": [
+    {
+      "path": "backend/app/simulation/construction/graph.py",
+      "scope": "learner_display_names ONLY (Workstream I6: S_ax, Op, csec_1, source-grounded plane notation; machine IDs untouched)",
+      "integration_review_required": true
+    },
+    {
+      "path": "backend/app/simulation/geometry_functions/step_editor.py",
+      "scope": "B7b step_0 protection, display-alias mapping & op.* downstream recomputation (Workstream B; legacy semantic behavior 100% preserved)",
+      "integration_review_required": true
+    },
+    {
+      "path": "backend/app/simulation/construction/integration.py",
+      "scope": "Export build_effective_vacl_cache_identity helper while keeping dynamic_cache_policy_suffix & CACHE_VERSION='166' backward compatible",
+      "integration_review_required": true
+    }
+  ],
+  "new_tests": [
+    "backend/tests/geometry/test_vacl_closed_loop_implementation.py"
+  ],
+  "forbidden_mutations": [
+    "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-unified-rel98-candidate.json",
+    "backend/app/main.py",
+    "backend/app/ai/*",
+    "backend/app/accounts/*",
+    "backend/app/persistence/*",
+    "backend/tests/geometry/test_srfra_scientific_freeze_and_config.py",
+    "backend/tests/geometry/test_svaf_visual_and_vacl_audit.py"
+  ]
+}

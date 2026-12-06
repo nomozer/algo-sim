@@ -1,0 +1,221 @@
+{
+  "schema_version": "vacl-autonomous-training-and-lifecycle/1",
+  "generated_at_utc": "2026-12-06T10:27:56.875187+00:00",
+  "scheduler_policies": {
+    "test_policy": {
+      "policy_id": "vacl-test-policy/1",
+      "min_unique_groups": 4,
+      "min_distinct_families": 2,
+      "min_novel_ratio": 0.5,
+      "cooldown_seconds": 5.0,
+      "min_free_disk_gib": 10.0,
+      "shadow_min_sessions": 5,
+      "canary_duration_seconds": 86400.0,
+      "clock_mode": "controlled_clock_test"
+    },
+    "proposed_production_policy_hypothesis": {
+      "policy_id": "vacl-prod-hypothesis/1",
+      "status": "CONFIGURABLE_HYPOTHESIS_NOT_PROVEN_OPTIMAL",
+      "min_unique_groups": 25,
+      "min_distinct_families": 4,
+      "min_novel_ratio": 0.6,
+      "cooldown_seconds": 21600.0,
+      "min_free_disk_gib": 20.0,
+      "shadow_min_sessions": 200,
+      "canary_duration_seconds": 86400.0
+    }
+  },
+  "orchestrator_durable_recovery_l4": {
+    "lease_expiry_pre_artifact_recovered": [
+      {
+        "job_id": "vacl_job_00c7ce326683",
+        "previous_state": "LEASED",
+        "recovered_state": "QUEUED",
+        "action": "REQUEUED_PRE_ARTIFACT"
+      }
+    ],
+    "before_training_crash": {
+      "sim": {
+        "tick_executed": false,
+        "simulated_crash": "before_training",
+        "job_id": "vacl_job_00c7ce326683"
+      },
+      "recovered": [
+        {
+          "job_id": "vacl_job_00c7ce326683",
+          "previous_state": "SNAPSHOT_LOCKED",
+          "recovered_state": "QUEUED",
+          "action": "REQUEUED_PRE_ARTIFACT"
+        }
+      ]
+    },
+    "after_artifact_write_crash": {
+      "sim": {
+        "tick_executed": false,
+        "simulated_crash": "after_artifact_write",
+        "job_id": "vacl_job_00c7ce326683",
+        "candidate_entry_id": "cand_vacl_job_00c7ce326683"
+      },
+      "recovered": [
+        {
+          "job_id": "vacl_job_00c7ce326683",
+          "previous_state": "ARTIFACT_WRITTEN",
+          "recovered_state": "ARTIFACT_WRITTEN",
+          "action": "RESUMED_AT_ARTIFACT_WRITTEN"
+        }
+      ]
+    },
+    "during_evaluation_crash": {
+      "sim": {
+        "tick_executed": false,
+        "simulated_crash": "during_evaluation",
+        "job_id": "vacl_job_00c7ce326683",
+        "candidate_entry_id": "cand_vacl_job_00c7ce326683"
+      },
+      "recovered": [
+        {
+          "job_id": "vacl_job_00c7ce326683",
+          "previous_state": "EVALUATING",
+          "recovered_state": "ARTIFACT_WRITTEN",
+          "action": "RESUMED_AT_ARTIFACT_WRITTEN"
+        }
+      ],
+      "resumed_final_state": "COMPLETED_REJECTED",
+      "resumed_without_retrain": true
+    }
+  },
+  "scheduler_safety_guards": {
+    "low_disk_refused": true,
+    "pause_blocked": true,
+    "resume_restored": true,
+    "single_job_lease_contention_blocked_worker_b": true
+  },
+  "test_scoped_lifecycle_mechanics": {
+    "scope_disclaimer": "Synthetic preregistered test gate used solely to verify shadow/canary/promotion/pinning/cache-identity engineering mechanics; NOT real L2 learning gain.",
+    "canary_before_24h_ready": false,
+    "canary_after_24h_ready": true,
+    "unauthorized_caller_blocked": true,
+    "atomic_promotion_generation": 2,
+    "idempotent_replay_verified": true,
+    "stale_generation_blocked": true,
+    "in_flight_session_pinned_gen": 1,
+    "in_flight_pin_isolated_across_promotion": true,
+    "cache_identity_distinct_across_weights": true,
+    "cache_identity_distinct_across_work_units": true,
+    "cache_identity_distinct_across_projection": true,
+    "cache_identity_distinct_across_model1": true,
+    "integration_wrapper_matches": true
+  },
+  "degraded_candidate_rejection_l3": {
+    "cycle": "L3",
+    "degraded_candidate_rejected": true,
+    "rejection_reason": "LEARNING_GATE_NOT_MET:L1_meaningful_gain_on_independent_eval,L2_historical_preservation,L4_search_effort",
+    "learning_gates": {
+      "L1_meaningful_gain_on_independent_eval": false,
+      "L2_historical_preservation": false,
+      "L3_family_guard": true,
+      "L4_search_effort": false,
+      "L5_runtime_behavior": true
+    },
+    "hard_gates": {
+      "H1_artifact_integrity": true,
+      "H2_feature_schema_integrity": true,
+      "H3_no_unauthorized_data": true,
+      "H4_zero_correctness_regression": true,
+      "H5_zero_invalid_plan": true,
+      "H6_zero_answer_disclosure": true,
+      "H7_no_fallback_masking": true,
+      "H8_recoverable_previous": true
+    },
+    "active_model_preserved": true,
+    "rejection_receipt_persisted": "rejection_cand_l3_degraded_eval_a904a.json",
+    "bounded_rejection_retention_count": 3,
+    "bounded_retention_ok": true
+  },
+  "all_9_rollback_triggers_verified": {
+    "total": 9,
+    "verified": 9,
+    "details": {
+      "ARTIFACT_MISSING": {
+        "trigger_matched": true,
+        "restored_entry_id": "entry_research_baseline_rel98",
+        "restored_to_previous_qualified": true,
+        "restored_weights_sha256_matches_rel98": true,
+        "student_projection_remains_enforced": true,
+        "generation_after_rollback": 3
+      },
+      "CHECKSUM_MISMATCH": {
+        "trigger_matched": true,
+        "restored_entry_id": "entry_research_baseline_rel98",
+        "restored_to_previous_qualified": true,
+        "restored_weights_sha256_matches_rel98": true,
+        "student_projection_remains_enforced": true,
+        "generation_after_rollback": 3
+      },
+      "LOAD_FAILURE": {
+        "trigger_matched": true,
+        "restored_entry_id": "entry_research_baseline_rel98",
+        "restored_to_previous_qualified": true,
+        "restored_weights_sha256_matches_rel98": true,
+        "student_projection_remains_enforced": true,
+        "generation_after_rollback": 3
+      },
+      "VERIFICATION_REGRESSION": {
+        "trigger_matched": true,
+        "restored_entry_id": "entry_research_baseline_rel98",
+        "restored_to_previous_qualified": true,
+        "restored_weights_sha256_matches_rel98": true,
+        "student_projection_remains_enforced": true,
+        "generation_after_rollback": 3
+      },
+      "UNEXPECTED_FALLBACK_REGRESSION": {
+        "trigger_matched": true,
+        "restored_entry_id": "entry_research_baseline_rel98",
+        "restored_to_previous_qualified": true,
+        "restored_weights_sha256_matches_rel98": true,
+        "student_projection_remains_enforced": true,
+        "generation_after_rollback": 3
+      },
+      "ERROR_RATE_BREACH": {
+        "trigger_matched": true,
+        "restored_entry_id": "entry_research_baseline_rel98",
+        "restored_to_previous_qualified": true,
+        "restored_weights_sha256_matches_rel98": true,
+        "student_projection_remains_enforced": true,
+        "generation_after_rollback": 3
+      },
+      "LATENCY_BREACH": {
+        "trigger_matched": true,
+        "restored_entry_id": "entry_research_baseline_rel98",
+        "restored_to_previous_qualified": true,
+        "restored_weights_sha256_matches_rel98": true,
+        "student_projection_remains_enforced": true,
+        "generation_after_rollback": 3
+      },
+      "INTERRUPTED_PROMOTION_RECOVERY": {
+        "trigger_matched": true,
+        "restored_entry_id": "entry_research_baseline_rel98",
+        "restored_to_previous_qualified": true,
+        "restored_weights_sha256_matches_rel98": true,
+        "student_projection_remains_enforced": true,
+        "generation_after_rollback": 3
+      },
+      "CORRUPTED_ACTIVE_POINTER": {
+        "trigger_matched": true,
+        "restored_entry_id": "entry_research_baseline_rel98",
+        "restored_to_previous_qualified": true,
+        "restored_weights_sha256_matches_rel98": true,
+        "student_projection_remains_enforced": true,
+        "generation_after_rollback": 3
+      }
+    },
+    "post_rollback_student_safety_check": {
+      "pinned_model_version": "c2",
+      "pinned_weights_sha256": "3417fb2678a680d945e5b121e6b9a0455e6a63832c73aaff55b46b8d2a4b6bca",
+      "pinned_cache_identity": "5e300b26b5d974ec505b6c89b5a7118dec37d92fdf3c09d410666deeb6e7889f",
+      "solved": true,
+      "student_proj_valid": true,
+      "student_zero_leak": true
+    }
+  }
+}

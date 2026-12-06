@@ -1,0 +1,246 @@
+{
+  "schema_version": "vacl-implementation-manifest/1",
+  "generated_at_utc": "2026-12-06T10:27:56.875187+00:00",
+  "run_id": "verified-autonomous-continual-learning-implementation",
+  "vacl_core_version": "vacl-core/1",
+  "default_vacl_mode": "off",
+  "baseline_head_at_start": "ae98268faf6ea750a0aa178f27be3f716a22816f",
+  "head_at_consolidation": "ae98268faf6ea750a0aa178f27be3f716a22816f",
+  "historical_backend_app_tree_28b0d933": "38432de48f5cc07d807b57775e4b65928a67c39e",
+  "historical_backend_app_tree_ae98268f": "38432de48f5cc07d807b57775e4b65928a67c39e",
+  "owned_new_package": [
+    "backend/app/simulation/construction/vacl/__init__.py",
+    "backend/app/simulation/construction/vacl/schema.py",
+    "backend/app/simulation/construction/vacl/edit_bridge.py",
+    "backend/app/simulation/construction/vacl/preference_bridge.py",
+    "backend/app/simulation/construction/vacl/curator.py",
+    "backend/app/simulation/construction/vacl/trainer.py",
+    "backend/app/simulation/construction/vacl/registry.py",
+    "backend/app/simulation/construction/vacl/evaluator.py",
+    "backend/app/simulation/construction/vacl/orchestrator.py"
+  ],
+  "scoped_existing_ss2_edits": [
+    {
+      "path": "backend/app/simulation/construction/graph.py",
+      "scope": "learner_display_names ONLY (Workstream I6: S_ax, Op, csec_1, source-grounded plane notation; machine IDs untouched)",
+      "integration_review_required": true
+    },
+    {
+      "path": "backend/app/simulation/geometry_functions/step_editor.py",
+      "scope": "B7b step_0 protection, display-alias mapping & op.* downstream recomputation (Workstream B; legacy semantic behavior 100% preserved)",
+      "integration_review_required": true
+    },
+    {
+      "path": "backend/app/simulation/construction/integration.py",
+      "scope": "Export build_effective_vacl_cache_identity helper while keeping dynamic_cache_policy_suffix & CACHE_VERSION='166' backward compatible",
+      "integration_review_required": true
+    }
+  ],
+  "new_tests": [
+    "backend/tests/geometry/test_vacl_closed_loop_implementation.py"
+  ],
+  "preserved_production_defaults": {
+    "AXO_VACL_MODE": "off",
+    "DEFAULT_SEARCH_ENGINE": "optimized",
+    "DEFAULT_MODEL2_POLICY_PROFILE": "v5_shipped",
+    "CACHE_VERSION": "166",
+    "operator_contract_hash_v2": "be5d09cbf387319c",
+    "dynamic_cache_policy_suffix": ":dyn:3e9d4e050e75"
+  },
+  "frozen_rel98": {
+    "path": "app/simulation/construction/policy_artifacts/axo-construction-policy-unified-rel98-candidate.json",
+    "file_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+    "weights_sha256": "3417fb2678a680d945e5b121e6b9a0455e6a63832c73aaff55b46b8d2a4b6bca",
+    "feature_schema": "construction-policy-features/5",
+    "feature_dim": 98,
+    "svaf_misstated_schema_1_reconciled": true,
+    "trainer_parity_exact_match": {
+      "parity_verified": true,
+      "orig_weights_sha256": "3417fb2678a680d945e5b121e6b9a0455e6a63832c73aaff55b46b8d2a4b6bca",
+      "repro_weights_sha256": "3417fb2678a680d945e5b121e6b9a0455e6a63832c73aaff55b46b8d2a4b6bca",
+      "weights_sha256_exact_match": true,
+      "max_abs_weight_diff": 0.0,
+      "max_abs_mean_diff": 0.0,
+      "max_abs_std_diff": 0.0,
+      "pool_groups_passed": 306,
+      "pairs_trained": 788
+    }
+  },
+  "svaf_visual_label_fixes": {
+    "schema_version": "vacl-visual-label-verification/1",
+    "generated_at_utc": "2026-12-06T10:20:12.205Z",
+    "zero_ports_opened": true,
+    "python_verification": {
+      "schema_version": "vacl-visual-python-check/1",
+      "generated_at_utc": "2026-12-06T10:20:05.941583+00:00",
+      "cases_verified": 3,
+      "all_python_label_checks_passed": true,
+      "cases": [
+        {
+          "case_id": "CGVIS_REF_C3_CONE_AXIAL_AND_VOL",
+          "fix_description": "S_ax -> S and zero internal leak",
+          "status": "GOAL_VERIFIED",
+          "l0_l4_all_passed": true,
+          "student_proj_valid": true,
+          "student_zero_leak": true,
+          "required_labels_present": true,
+          "missing_required_labels": [],
+          "forbidden_token_leaks_in_labels_or_steps": [],
+          "object_labels_sample": [
+            "Khối cone csolid_main",
+            "Kết quả",
+            "S",
+            "Điểm O"
+          ],
+          "machine_ids_preserved_count": 4,
+          "passed": true
+        },
+        {
+          "case_id": "CPSEQ_CURVED_CYL_1",
+          "fix_description": "Op -> O' and csec_1 -> Thiết diện",
+          "status": "GOAL_VERIFIED",
+          "l0_l4_all_passed": true,
+          "student_proj_valid": true,
+          "student_zero_leak": true,
+          "required_labels_present": true,
+          "missing_required_labels": [],
+          "forbidden_token_leaks_in_labels_or_steps": [],
+          "object_labels_sample": [
+            "(ABC)",
+            "H",
+            "Khối cylinder csolid_main",
+            "Kết quả",
+            "O'",
+            "OH",
+            "Thiết diện",
+            "Điểm A",
+            "Điểm B",
+            "Điểm C",
+            "Điểm D",
+            "Điểm O"
+          ],
+          "machine_ids_preserved_count": 14,
+          "passed": true
+        },
+        {
+          "case_id": "SEC_SPHERE_AT_DIST",
+          "fix_description": "pl_P -> (P) without (alpha) fallback",
+          "status": "GOAL_VERIFIED",
+          "l0_l4_all_passed": true,
+          "student_proj_valid": true,
+          "student_zero_leak": true,
+          "required_labels_present": true,
+          "missing_required_labels": [],
+          "forbidden_token_leaks_in_labels_or_steps": [],
+          "object_labels_sample": [
+            "(P)",
+            "(S)",
+            "H",
+            "Kết quả",
+            "circ_sec",
+            "Điểm O"
+          ],
+          "machine_ids_preserved_count": 6,
+          "passed": true
+        }
+      ]
+    },
+    "browser_verification": {
+      "cases_rendered": 3,
+      "all_passed": true,
+      "cases": [
+        {
+          "case_id": "CGVIS_REF_C3_CONE_AXIAL_AND_VOL",
+          "webgl_ready": true,
+          "canvas_non_blank": true,
+          "step_count": 2,
+          "dom_forbidden_label_hits": [],
+          "student_pencil_hidden": true,
+          "screenshot_relpath": "screenshots/vacl_fix_01_CGVIS_REF_C3_CONE_AXIAL_AND_VOL.png",
+          "console_error_count": 0,
+          "page_error_count": 0,
+          "passed": true,
+          "screenshot_bytes": 90207
+        },
+        {
+          "case_id": "CPSEQ_CURVED_CYL_1",
+          "webgl_ready": true,
+          "canvas_non_blank": true,
+          "step_count": 6,
+          "dom_forbidden_label_hits": [],
+          "student_pencil_hidden": true,
+          "screenshot_relpath": "screenshots/vacl_fix_02_CPSEQ_CURVED_CYL_1.png",
+          "console_error_count": 0,
+          "page_error_count": 0,
+          "passed": true,
+          "screenshot_bytes": 133952
+        },
+        {
+          "case_id": "SEC_SPHERE_AT_DIST",
+          "webgl_ready": true,
+          "canvas_non_blank": true,
+          "step_count": 3,
+          "dom_forbidden_label_hits": [],
+          "student_pencil_hidden": true,
+          "screenshot_relpath": "screenshots/vacl_fix_03_SEC_SPHERE_AT_DIST.png",
+          "console_error_count": 0,
+          "page_error_count": 0,
+          "passed": true,
+          "screenshot_bytes": 146273
+        }
+      ]
+    },
+    "all_visual_label_fixes_verified": true
+  },
+  "pytest_verification": {
+    "schema_version": "vacl-pytest-receipt/1",
+    "generated_at_utc": "2026-12-06T10:25:12.722085+00:00",
+    "suites_total": 6,
+    "suites_passed": 6,
+    "all_passed": true,
+    "suites": [
+      {
+        "test_path": "backend/tests/geometry/test_vacl_closed_loop_implementation.py",
+        "returncode": 0,
+        "summary_line": "11 passed in 18.17s",
+        "wall_ms": 19418.86,
+        "passed": true
+      },
+      {
+        "test_path": "backend/tests/geometry/test_step_editor_main_release_acceptance.py",
+        "returncode": 0,
+        "summary_line": "4 passed in 4.30s",
+        "wall_ms": 5294.04,
+        "passed": true
+      },
+      {
+        "test_path": "backend/tests/test_model2_access_control.py",
+        "returncode": 0,
+        "summary_line": "6 passed, 2 warnings in 37.72s",
+        "wall_ms": 38695.63,
+        "passed": true
+      },
+      {
+        "test_path": "backend/tests/geometry/test_verified_corrective_learning_lifecycle.py",
+        "returncode": 0,
+        "summary_line": "3 passed in 2.79s",
+        "wall_ms": 3640.61,
+        "passed": true
+      },
+      {
+        "test_path": "backend/tests/geometry/test_cgvis_cross_session_integration_fixtures.py",
+        "returncode": 0,
+        "summary_line": "5 passed in 13.03s",
+        "wall_ms": 14128.68,
+        "passed": true
+      },
+      {
+        "test_path": "backend/tests/geometry/test_session2_quality_closure.py",
+        "returncode": 0,
+        "summary_line": "12 passed in 4.54s",
+        "wall_ms": 5417.94,
+        "passed": true
+      }
+    ]
+  }
+}

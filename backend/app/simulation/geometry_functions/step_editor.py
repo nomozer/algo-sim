@@ -1139,8 +1139,13 @@ def _hydrate_object_value(obj: dict[str, Any], mem: dict[str, Any]) -> Any:
             height_sq_khai=hsq if (apex is None and is_axial) else None,
         )
     if otype == "quantity":
-        if obj.get("exact") is not None:
-            ex = parse_exact(obj["exact"])
+        ex_raw = obj.get("exact")
+        if isinstance(ex_raw, dict) and isinstance(ex_raw.get("coef"), str):
+            ex_coef = parse_exact(ex_raw["coef"])
+            if ex_coef is not None:
+                return ex_coef
+        if ex_raw is not None:
+            ex = parse_exact(ex_raw)
             if ex is not None:
                 return ex
         if obj.get("value") is not None:
@@ -1190,26 +1195,45 @@ def _reevaluate_object(
     """Deterministically re-evaluate a single downstream dependent object using Exact Kernel primitives."""
     prod = obj.get("producer") or (obj.get("source") or {}).get("instruction") or ""
     deps = list(obj.get("depends") or ())
+    otype = obj.get("type")
 
-    if prod == "construct_point.midpoint":
+    if prod in ("construct_point.midpoint", "op.midpoint_segment"):
         pts = [d for d in deps if isinstance(mem.get(d), Vec3)]
         if len(pts) != 2:
             raise StepEditRefusal("MISSING_DEPENDENCY", "kernel", f"Điểm '{obj['id']}' thiếu hai đầu mút.")
         return K.midpoint(mem[pts[0]], mem[pts[1]])
 
-    if prod == "construct_point.divide_segment":
+    if prod in ("construct_point.divide_segment", "op.divide_segment_ratio"):
         recovered = _recover_divide_segment_params(obj, mem)
         if recovered is None:
             raise StepEditRefusal("MISSING_DEPENDENCY", "kernel", f"Không xác định được tỉ lệ chia đoạn của điểm '{obj['id']}'.")
         a_id, b_id, t = recovered
         return K.divide_segment(mem[a_id], mem[b_id], t)
 
-    if prod == "construct_point.centroid":
+    if prod in ("construct_point.centroid", "op.triangle_centroid"):
         pts = [d for d in deps if isinstance(mem.get(d), Vec3)]
         if len(pts) < 3:
             raise StepEditRefusal("MISSING_DEPENDENCY", "kernel", f"Trọng tâm '{obj['id']}' thiếu đủ đỉnh tam giác.")
         acc = mem[pts[0]] + mem[pts[1]] + mem[pts[2]]
         return acc.scale(Fraction(1, 3))
+
+    if prod in ("op.triangle_circumcenter", "op.triangle_orthocenter"):
+        pts = [d for d in deps if isinstance(mem.get(d), Vec3)]
+        if len(pts) < 3:
+            raise StepEditRefusal("MISSING_DEPENDENCY", "kernel", f"Điểm đặc biệt '{obj['id']}' thiếu ba đỉnh tam giác.")
+        pa, pb, pc = mem[pts[0]], mem[pts[1]], mem[pts[2]]
+        u, v = pb - pa, pc - pa
+        g11, g12, g22 = _m.dot(u, u), _m.dot(u, v), _m.dot(v, v)
+        delta = g11 * g22 - g12 * g12
+        if delta <= 0:
+            raise GeometryError("COLLINEAR_POINTS", "Tam giác suy biến khi tính lại điểm đặc biệt.")
+        if prod == "op.triangle_circumcenter":
+            alpha = (g22 * (g11 - g12)) / (2 * delta)
+            beta = (g11 * (g22 - g12)) / (2 * delta)
+        else:
+            alpha = (g12 * (g22 - g12)) / delta
+            beta = (g12 * (g11 - g12)) / delta
+        return pa + u.scale(alpha) + v.scale(beta)
 
     if prod == "construct_point.project_onto":
         pt_id = next((d for d in deps if isinstance(mem.get(d), Vec3)), None)
@@ -1221,14 +1245,31 @@ def _reevaluate_object(
             return K.project_point_onto_plane(mem[pt_id], tgt)
         return K.project_point_onto_line(mem[pt_id], tgt)
 
-    if prod == "construct_point.intersect_line_plane":
+    if prod in ("op.project_point_to_line", "op.project_point_to_plane", "op.sphere_plane_tangency"):
+        pt_deps = [d for d in deps if isinstance(mem.get(d), Vec3)]
+        tgt_id = next((d for d in deps if isinstance(mem.get(d), (Plane3, Line3))), None)
+        if not pt_deps or tgt_id is None:
+            raise StepEditRefusal("MISSING_DEPENDENCY", "kernel", f"Phép chiếu '{obj['id']}' thiếu điểm nguồn hoặc đối tượng chiếu.")
+        src_pt = mem[pt_deps[0]]
+        tgt = mem[tgt_id]
+        foot = K.project_point_onto_plane(src_pt, tgt) if isinstance(tgt, Plane3) else K.project_point_onto_line(src_pt, tgt)
+        if otype == "point3":
+            return foot
+        if P.same_point(src_pt, foot):
+            raise GeometryError("DEGENERATE_SEGMENT", "Điểm nguồn trùng với hình chiếu vuông góc.")
+        if otype == "segment3":
+            return Segment3.between(src_pt, foot)
+        if otype == "line3":
+            return Line3.through(src_pt, foot)
+
+    if prod in ("construct_point.intersect_line_plane", "op.intersect_line_plane"):
         ln_id = next((d for d in deps if isinstance(mem.get(d), Line3)), None)
         pl_id = next((d for d in deps if isinstance(mem.get(d), Plane3)), None)
         if ln_id is None or pl_id is None:
             raise StepEditRefusal("MISSING_DEPENDENCY", "kernel", f"Giao điểm '{obj['id']}' thiếu đường thẳng hoặc mặt phẳng.")
         return K.intersect_line_plane(mem[ln_id], mem[pl_id])
 
-    if prod in ("construct_point.intersect_line_line", "construct_point.intersect_lines"):
+    if prod in ("construct_point.intersect_line_line", "construct_point.intersect_lines", "op.intersect_coplanar_lines"):
         lns = [d for d in deps if isinstance(mem.get(d), Line3)]
         if len(lns) != 2:
             raise StepEditRefusal("MISSING_DEPENDENCY", "kernel", f"Giao điểm '{obj['id']}' cần hai đường thẳng.")
@@ -1241,20 +1282,47 @@ def _reevaluate_object(
             raise StepEditRefusal("MISSING_DEPENDENCY", "kernel", f"Điểm tịnh tiến '{obj['id']}' thiếu điểm gốc hoặc vectơ.")
         return K.translate(mem[pt_id], mem[vec_id])
 
-    if prod == "construct_line":
+    if prod == "op.translate_point_by_vector":
+        pts = [d for d in deps if isinstance(mem.get(d), Vec3)]
+        if len(pts) != 3:
+            raise StepEditRefusal("MISSING_DEPENDENCY", "kernel", f"Điểm tịnh tiến '{obj['id']}' thiếu điểm gốc hoặc vectơ.")
+        return K.translate(mem[pts[0]], mem[pts[2]] - mem[pts[1]])
+
+    if prod == "op.point_reflection":
+        pts = [d for d in deps if isinstance(mem.get(d), Vec3)]
+        if len(pts) != 2:
+            raise StepEditRefusal("MISSING_DEPENDENCY", "kernel", f"Điểm đối xứng '{obj['id']}' thiếu điểm gốc hoặc tâm đối xứng.")
+        return K.translate(mem[pts[1]], mem[pts[1]] - mem[pts[0]])
+
+    if prod in ("construct_line", "op.line_through_points"):
         pts = [d for d in deps if isinstance(mem.get(d), Vec3)]
         if len(pts) != 2:
             raise StepEditRefusal("MISSING_DEPENDENCY", "kernel", f"Đường thẳng '{obj['id']}' thiếu hai điểm.")
         return Line3.through(mem[pts[0]], mem[pts[1]])
 
-    if prod == "construct_segment":
+    if prod == "op.line_parallel_through_point":
+        pt_id = next((d for d in deps if isinstance(mem.get(d), Vec3)), None)
+        ln_id = next((d for d in deps if isinstance(mem.get(d), Line3)), None)
+        if pt_id is None or ln_id is None:
+            raise StepEditRefusal("MISSING_DEPENDENCY", "kernel", f"Đường thẳng song song '{obj['id']}' thiếu điểm hoặc đường tham chiếu.")
+        return K.line_through_point_parallel_to(mem[pt_id], mem[ln_id])
+
+    if prod == "op.project_line_to_plane":
+        ln_id = next((d for d in deps if isinstance(mem.get(d), Line3)), None)
+        pl_id = next((d for d in deps if isinstance(mem.get(d), Plane3)), None)
+        if ln_id is None or pl_id is None:
+            raise StepEditRefusal("MISSING_DEPENDENCY", "kernel", f"Hình chiếu đường thẳng '{obj['id']}' thiếu toán hạng.")
+        ln_v, pl_v = mem[ln_id], mem[pl_id]
+        return Line3.through(K.project_point_onto_plane(ln_v.point, pl_v), K.project_point_onto_plane(ln_v.point + ln_v.direction, pl_v))
+
+    if prod in ("construct_segment", "op.connect_segment"):
         eids = list(obj.get("endpoint_ids") or ())
-        pts = eids if len(eids) == 2 else [d for d in deps if isinstance(mem.get(d), Vec3)]
+        pts = eids if (len(eids) == 2 and all(isinstance(mem.get(x), Vec3) for x in eids)) else [d for d in deps if isinstance(mem.get(d), Vec3)]
         if len(pts) != 2:
             raise StepEditRefusal("MISSING_DEPENDENCY", "kernel", f"Đoạn thẳng '{obj['id']}' thiếu hai đầu mút.")
         return Segment3.between(mem[pts[0]], mem[pts[1]])
 
-    if prod == "construct_plane":
+    if prod in ("construct_plane", "op.plane_through_three_points"):
         pts = [d for d in deps if isinstance(mem.get(d), Vec3)]
         if len(pts) < 3:
             raise StepEditRefusal("MISSING_DEPENDENCY", "kernel", f"Mặt phẳng '{obj['id']}' cần ít nhất ba điểm.")
@@ -1275,14 +1343,21 @@ def _reevaluate_object(
                 raise GeometryError("NON_COPLANAR_POINTS", f"Điểm '{p}' không đồng phẳng với các điểm còn lại.")
         return pl
 
-    if prod == "plane_perpendicular_to_line":
+    if prod == "op.plane_through_line_parallel_line":
+        lns = [d for d in deps if isinstance(mem.get(d), Line3)]
+        if len(lns) != 2:
+            raise StepEditRefusal("MISSING_DEPENDENCY", "kernel", f"Mặt phẳng '{obj['id']}' thiếu hai đường thẳng.")
+        ln_base, ln_dir = mem[lns[0]], mem[lns[1]]
+        return Plane3.through(ln_base.point, ln_base.point + ln_base.direction, ln_base.point + ln_dir.direction)
+
+    if prod in ("plane_perpendicular_to_line", "op.plane_through_point_perp_line"):
         pt_id = next((d for d in deps if by_id.get(d, {}).get("type") == "point3"), None)
         ln_id = next((d for d in deps if by_id.get(d, {}).get("type") == "line3"), None)
         if pt_id is None or ln_id is None:
             raise StepEditRefusal("MISSING_DEPENDENCY", "kernel", f"Mặt phẳng '{obj['id']}' thiếu điểm đi qua hoặc đường vuông góc.")
         return K.plane_through_point_perpendicular_to(mem[pt_id], mem[ln_id])
 
-    if prod == "intersect_plane_plane":
+    if prod in ("intersect_plane_plane", "op.intersect_planes"):
         pls = [d for d in deps if isinstance(mem.get(d), Plane3)]
         if len(pls) != 2:
             raise StepEditRefusal("MISSING_DEPENDENCY", "kernel", f"Giao tuyến '{obj['id']}' cần hai mặt phẳng.")
@@ -1301,7 +1376,7 @@ def _reevaluate_object(
         faces = tuple(tuple(int(i) for i in f) for f in (obj.get("faces") or ()))
         return Polyhedron(vertices=tuple(mem[v] for v in vids), faces=faces)
 
-    if prod == "construct_section":
+    if prod in ("construct_section", "op.polyhedron_plane_section"):
         sol_id = next((d for d in deps if isinstance(mem.get(d), Polyhedron)), None)
         pl_id = next((d for d in deps if isinstance(mem.get(d), Plane3)), None)
         if sol_id is None or pl_id is None:
@@ -1424,14 +1499,14 @@ def _reevaluate_object(
                 return radical_add(q_vals[0], q_vals[1])
             raise StepEditRefusal("MISSING_DEPENDENCY", "kernel", f"Không tìm thấy khối cong cho diện tích toàn phần '{obj['id']}'.")
 
-    if prod == "plane_parallel_to_plane":
+    if prod in ("plane_parallel_to_plane", "op.plane_through_point_parallel_plane"):
         pt_id = next((d for d in deps if isinstance(mem.get(d), Vec3)), None)
         ref_id = next((d for d in deps if isinstance(mem.get(d), Plane3)), None)
         if pt_id is None or ref_id is None:
             raise StepEditRefusal("MISSING_DEPENDENCY", "kernel", f"Mặt phẳng song song '{obj['id']}' thiếu điểm đi qua hoặc mặt phẳng tham chiếu.")
         return K.plane_through_point_parallel_to(mem[pt_id], mem[ref_id])
 
-    if prod == "line_perpendicular_to_plane":
+    if prod in ("line_perpendicular_to_plane", "op.line_perp_plane_through_point"):
         pt_id = next((d for d in deps if isinstance(mem.get(d), Vec3)), None)
         pl_id = next((d for d in deps if isinstance(mem.get(d), Plane3)), None)
         if pt_id is None or pl_id is None:
@@ -1441,15 +1516,74 @@ def _reevaluate_object(
             raise GeometryError("ZERO_VECTOR", "Vectơ pháp tuyến suy biến.")
         return Line3(mem[pt_id], dir_v)
 
+    if prod == "op.common_perpendicular_skew_lines":
+        lns = [d for d in deps if isinstance(mem.get(d), Line3)]
+        if len(lns) != 2:
+            raise StepEditRefusal("MISSING_DEPENDENCY", "kernel", f"Đoạn vuông góc chung '{obj['id']}' thiếu hai đường thẳng.")
+        p1, p2 = K.common_perpendicular_feet(mem[lns[0]], mem[lns[1]])
+        if otype == "segment3":
+            return Segment3.between(p1, p2)
+        if otype == "line3":
+            return Line3.through(p1, p2)
+        if otype == "point3":
+            return p1 if not deps or "2" not in str(obj.get("id") or "") else p2
+
     if prod == "construct_plane_from_equation":
         return _hydrate_object_value(obj, mem)
 
-    if prod == "circumscribed_sphere.center":
+    if prod == "circumscribed_sphere.center" or (prod == "op.circumscribed_sphere_polyhedron" and otype == "point3"):
         sol_id = next((d for d in deps if isinstance(mem.get(d), Polyhedron)), None)
         if sol_id is None:
             raise StepEditRefusal("MISSING_DEPENDENCY", "kernel", f"Tâm mặt cầu ngoại tiếp '{obj['id']}' thiếu khối đa diện.")
         c_ex, _ = circumscribed_sphere(mem[sol_id].vertices)
         return c_ex
+
+    if prod == "op.circumscribed_sphere_polyhedron" and otype == "curved_solid":
+        sol_id = next((d for d in deps if isinstance(mem.get(d), Polyhedron)), None)
+        if sol_id is None:
+            raise StepEditRefusal("MISSING_DEPENDENCY", "kernel", f"Mặt cầu ngoại tiếp '{obj['id']}' thiếu khối đa diện.")
+        c_ex, rsq_ex = circumscribed_sphere(mem[sol_id].vertices)
+        return CurvedSolid(_AXISLESS_CURVED_KIND, anchor=c_ex, apex_or_top=None, rim_point=None, radius_sq_khai=rsq_ex)
+
+    if prod.startswith("goal.") and otype == "quantity":
+        if "value" not in obj and "exact" not in obj:
+            return None
+        gkind = prod.split(".", 1)[1]
+        if gkind == "distance_point_plane":
+            pt_id = next((d for d in deps if isinstance(mem.get(d), Vec3)), None)
+            pl_id = next((d for d in deps if isinstance(mem.get(d), Plane3)), None)
+            if pt_id and pl_id:
+                return sqrt_rational(M.distance_sq_point_plane(mem[pt_id], mem[pl_id]))
+        if gkind == "distance_point_line":
+            pt_id = next((d for d in deps if isinstance(mem.get(d), Vec3)), None)
+            ln_id = next((d for d in deps if isinstance(mem.get(d), Line3)), None)
+            if pt_id and ln_id:
+                return sqrt_rational(M.distance_sq_point_line(mem[pt_id], mem[ln_id]))
+        if gkind == "distance_skew_lines":
+            lns = [d for d in deps if isinstance(mem.get(d), Line3)]
+            if len(lns) >= 2:
+                return sqrt_rational(M.distance_sq_lines(mem[lns[0]], mem[lns[1]]))
+        if gkind in ("segment_length", "point_distance"):
+            seg_id = next((d for d in deps if isinstance(mem.get(d), Segment3)), None)
+            if seg_id:
+                return sqrt_rational(M.distance_sq(mem[seg_id].point_a, mem[seg_id].point_b))
+            pts = [d for d in deps if isinstance(mem.get(d), Vec3)]
+            if len(pts) >= 2:
+                return sqrt_rational(M.distance_sq(mem[pts[0]], mem[pts[1]]))
+        if gkind in ("section_area", "polygon_area"):
+            subj = next((mem[d] for d in deps if isinstance(mem.get(d), (Section, Circle3, Ellipse3, tuple))), None)
+            if subj is not None:
+                return area_of(subj)
+        if gkind == "solid_volume":
+            subj = next((mem[d] for d in deps if isinstance(mem.get(d), (Polyhedron, CurvedSolid))), None)
+            if subj is not None:
+                return volume_of(subj)
+        if gkind == "circumscribed_sphere_radius":
+            sol = next((mem[d] for d in deps if isinstance(mem.get(d), Polyhedron)), None)
+            if sol is not None:
+                _, rsq = circumscribed_sphere(sol.vertices)
+                return sqrt_rational(rsq)
+        return _hydrate_object_value(obj, mem)
 
     if prod == "vector_from_points":
         pts = [d for d in deps if isinstance(mem.get(d), Vec3)]
@@ -1632,11 +1766,19 @@ def _sync_scene_object_from_value(
         obj["vertices"] = [_exact_xyz_list(v) for v in val]
     elif isinstance(val, (Fraction, Radical)):
         txt = radical_display(val)
-        obj["value"] = txt
-        obj["exact"] = radical_to_json(val)
+        prev_ex = obj.get("exact")
+        if isinstance(prev_ex, dict) and "dim" in prev_ex and "unit" in prev_ex:
+            from app.simulation.construction.verifier import format_exact_unit_answer
+
+            fmt = format_exact_unit_answer(val, unit=str(prev_ex.get("unit") or "a"), dim=int(prev_ex.get("dim", 0)))
+            obj["value"] = str(fmt.get("text") or txt)
+            obj["exact"] = fmt
+        else:
+            obj["value"] = txt
+            obj["exact"] = radical_to_json(val)
         if isinstance(obj.get("formula"), dict):
             prefix = (obj.get("notation") or obj.get("reference") or obj.get("label") or "Giá trị")
-            obj["formula"]["text"] = f"{prefix} = {txt}"
+            obj["formula"]["text"] = f"{prefix} = {obj['value']}"
 
 
 # ── Dependency DAG builder & cycle/closure analyzer ────────────────────────────
@@ -1790,14 +1932,16 @@ def _symbol_index_before_step(
             continue
         if not allow_post_step and target_step_anchor is not None:
             is_prior_by_ui = prior_step_ids is not None and oid in prior_step_ids
-            if o.get("origin") != "free" and not is_prior_by_ui and event_step_of.get(oid, 0) > target_step_anchor:
+            if o.get("origin") not in ("free", "given") and not is_prior_by_ui and event_step_of.get(oid, 0) > target_step_anchor:
                 continue
         if o.get("type") == "point3":
             if o.get("origin") == "derived" and "notation" in o and o.get("notation") is None:
                 continue
             ref_tok = o.get("reference")
             ref_sym = ref_tok if (isinstance(ref_tok, str) and re.fullmatch(r"[A-Z][0-9]*[′']?", ref_tok.strip())) else None
-            for cand in (o.get("notation"), ref_sym, oid if re.fullmatch(r"[A-Z][0-9]*(?:'|_prime)?", oid) else None):
+            disp_tok = o.get("display_label")
+            disp_sym = disp_tok if (isinstance(disp_tok, str) and re.fullmatch(r"[A-Z][0-9]*[′']?", disp_tok.strip())) else None
+            for cand in (o.get("notation"), disp_sym, ref_sym, oid if re.fullmatch(r"[A-Z][0-9]*(?:'|_prime)?", oid) else None):
                 if cand:
                     _add(cand.replace("_prime", "'"), o)
         elif o.get("type") == "plane3":
@@ -2110,7 +2254,7 @@ def verify_rebuilt_geometry(
     before_free = {
         o["id"]: o.get("xyz")
         for o in (before_scene.get("objects") or ())
-        if o.get("type") == "point3" and o.get("origin") == "free"
+        if o.get("type") == "point3" and o.get("origin") in ("free", "given")
     }
     for fid, old_xyz in before_free.items():
         if by_id.get(fid, {}).get("xyz") != old_xyz:
@@ -2132,13 +2276,13 @@ def verify_rebuilt_geometry(
 
             if o.get("type") == "point3" and isinstance(mem.get(oid), Vec3):
                 pt = mem[oid]
-                if prod == "construct_point.midpoint":
+                if prod in ("construct_point.midpoint", "op.midpoint_segment"):
                     p_ids = [d for d in deps if isinstance(mem.get(d), Vec3)]
                     if len(p_ids) != 2 or not P.same_point(pt, K.midpoint(mem[p_ids[0]], mem[p_ids[1]])):
                         raise StepEditRefusal("MIDPOINT_VERIFICATION_FAILED", "validation", f"Kiểm chứng trung điểm '{o.get('notation') or oid}' thất bại.")
                     checks_passed.append(f"midpoint:{oid}")
 
-                elif prod == "construct_point.divide_segment":
+                elif prod in ("construct_point.divide_segment", "op.divide_segment_ratio"):
                     rec = _recover_divide_segment_params(o, mem)
                     if rec is None:
                         raise StepEditRefusal("RATIO_VERIFICATION_FAILED", "validation", f"Thiếu tỉ lệ chia đoạn của '{oid}'.")
@@ -2147,7 +2291,7 @@ def verify_rebuilt_geometry(
                         raise StepEditRefusal("RATIO_VERIFICATION_FAILED", "validation", f"Điểm chia đoạn '{o.get('notation') or oid}' không đúng tỉ lệ trong đoạn.")
                     checks_passed.append(f"divide_segment:{oid}")
 
-                elif prod == "construct_point.project_onto":
+                elif prod in ("construct_point.project_onto", "op.project_point_to_line", "op.project_point_to_plane"):
                     src_pt = next((mem[d] for d in deps if isinstance(mem.get(d), Vec3)), None)
                     tgt = next((mem[d] for d in deps if isinstance(mem.get(d), (Plane3, Line3))), None)
                     if src_pt is None or tgt is None:
@@ -2166,14 +2310,14 @@ def verify_rebuilt_geometry(
                             raise StepEditRefusal("PROJECTION_VERIFICATION_FAILED", "validation", f"Đoạn hạ hình chiếu tại '{oid}' không vuông góc với đường thẳng.")
                     checks_passed.append(f"projection:{oid}")
 
-                elif prod == "construct_point.intersect_line_plane":
+                elif prod in ("construct_point.intersect_line_plane", "op.intersect_line_plane"):
                     ln = next((mem[d] for d in deps if isinstance(mem.get(d), Line3)), None)
                     pl = next((mem[d] for d in deps if isinstance(mem.get(d), Plane3)), None)
                     if ln is None or pl is None or not P.point_on_line(pt, ln) or not P.point_on_plane(pt, pl):
                         raise StepEditRefusal("INTERSECTION_VERIFICATION_FAILED", "validation", f"Giao điểm '{o.get('notation') or oid}' không thuộc đồng thời đường thẳng và mặt phẳng.")
                     checks_passed.append(f"intersect_line_plane:{oid}")
 
-                elif prod in ("construct_point.intersect_line_line", "construct_point.intersect_lines"):
+                elif prod in ("construct_point.intersect_line_line", "construct_point.intersect_lines", "op.intersect_coplanar_lines"):
                     lns = [mem[d] for d in deps if isinstance(mem.get(d), Line3)]
                     if len(lns) != 2 or not P.point_on_line(pt, lns[0]) or not P.point_on_line(pt, lns[1]):
                         raise StepEditRefusal("INTERSECTION_VERIFICATION_FAILED", "validation", f"Giao điểm '{o.get('notation') or oid}' không thuộc hai đường thẳng.")
@@ -2491,7 +2635,13 @@ def _compute_geometric_equivalence(
         )
         downstream_invariant = len(mutated_downstream_ids) == 0
         # Quantities/sections/balls present before must also be present after with identical exact value
-        b_q = {o["id"] for o in (before_scene.get("objects") or ()) if o.get("type") in ("quantity", "section", "curved_solid", "solid") and o.get("id")}
+        b_q = {
+            o["id"]
+            for o in (before_scene.get("objects") or ())
+            if o.get("id")
+            and o.get("type") in ("quantity", "section", "curved_solid", "solid")
+            and not (o.get("type") == "quantity" and o.get("value") is None and o.get("exact") is None)
+        }
         if not (b_q <= set(a_mem.keys())):
             downstream_invariant = False
         geometrically_equivalent = bool(primary_equiv and downstream_invariant)
@@ -2709,6 +2859,45 @@ def execute_step_edit(
             f"Không xác định được đối tượng hình học tương ứng với bước {step_index + 1}.",
         )
 
+    if str(step_id or "") in ("step_0", "pstep_0") or all(by_id[tid].get("origin") == "given" for tid in resolved_target_ids):
+        raise StepEditRefusal(
+            "INITIAL_STEP_NOT_EDITABLE",
+            "planner",
+            "Bước khởi tạo hình ban đầu từ giả thiết không thể chỉnh sửa trực tiếp; hãy chỉnh sửa từ các bước dựng tiếp theo.",
+        )
+
+    # Disambiguate multi-object B7b steps (e.g., ['H_E', 'seg_E_H'] or ['seg_I_H', 'ln_I_H']) by matching expected clause output type.
+    if len(resolved_target_ids) > 1 and parsed_new.clauses:
+        last_cl = parsed_new.clauses[-1]
+        desired_type: str | None = {
+            "midpoint": "point3",
+            "divide_segment": "point3",
+            "centroid": "point3",
+            "orthogonal_projection_line": "point3",
+            "intersect_line_plane": "point3",
+            "intersect_three_planes": "point3",
+            "intersect_line_line": "point3",
+            "construct_line": "line3",
+            "intersection_line": "line3",
+            "construct_segment": "segment3",
+            "perpendicular_bisector_plane": "plane3",
+            "plane_perpendicular_to_line": "plane3",
+            "plane_parallel_to_plane": "plane3",
+            "plane_through_three_points": "plane3",
+            "construct_solid": "solid",
+            "ball_center_rim": "curved_solid",
+        }.get(last_cl.op)
+        if last_cl.op == "orthogonal_projection_plane":
+            desired_type = "segment3" if last_cl.params.get("segment_role") == "altitude" else "point3"
+        elif last_cl.op == "circumscribed_sphere":
+            desired_type = "point3" if any(by_id[t].get("type") == "point3" for t in resolved_target_ids) else "curved_solid"
+        elif last_cl.op in ("construct_section", "construct_polygon"):
+            desired_type = "section" if any(by_id[t].get("type") == "section" for t in resolved_target_ids) else "polygon3"
+        if desired_type is not None:
+            typed_matches = [t for t in resolved_target_ids if by_id[t].get("type") == desired_type]
+            if typed_matches and (last_cl.op != "construct_segment" or len(last_cl.params.get("segments") or [1]) != len(resolved_target_ids)):
+                resolved_target_ids = [typed_matches[0]]
+
     primary_id = resolved_target_ids[0]
     primary_obj = by_id[primary_id]
     # Identify helper objects exclusively owned by this UI step (absorbed or inline_step_parent == primary_id)
@@ -2752,7 +2941,7 @@ def execute_step_edit(
     post_step_ids = {
         oid
         for oid, o in by_id.items()
-        if o.get("origin") != "free"
+        if o.get("origin") not in ("free", "given")
         and oid not in target_set
         and oid not in exclusive_helpers
         and oid not in downstream_ids
@@ -4113,11 +4302,26 @@ def execute_step_edit(
                     if oid not in target_set
                     and oid not in retired_set
                     and oid not in new_helper_ids
-                    and by_id.get(oid, {}).get("origin") != "free"
+                    and by_id.get(oid, {}).get("origin") not in ("free", "given")
                 ]
                 if force_full_rebuild
                 else [oid for oid in graph["topo_order"] if oid in downstream_ids and oid not in retired_set]
             )
+            # Cache original divide_segment_ratio parameters BEFORE overwriting upstream mem coordinates
+            for did in topo_targets:
+                d_obj = by_id[did]
+                d_prod = d_obj.get("producer") or (d_obj.get("source") or {}).get("instruction") or ""
+                if d_prod in ("construct_point.divide_segment", "op.divide_segment_ratio"):
+                    rec_orig = _recover_divide_segment_params(d_obj, mem)
+                    if rec_orig is not None:
+                        src_d = dict(d_obj.get("source") or {})
+                        src_params = dict(src_d.get("params") or {})
+                        src_params.setdefault("a", rec_orig[0])
+                        src_params.setdefault("b", rec_orig[1])
+                        src_params.setdefault("ratio", str(rec_orig[2]))
+                        src_d["params"] = src_params
+                        d_obj["source"] = src_d
+
             for did in topo_targets:
                 d_obj = by_id[did]
                 # Ensure all depends still exist and aren't retired
@@ -4129,9 +4333,10 @@ def execute_step_edit(
                             f"Phép dựng phía sau '{d_obj.get('label') or did}' tham chiếu đối tượng '{ddep}' đã bị loại bỏ.",
                         )
                 new_val = _reevaluate_object(d_obj, mem, by_id)
-                mem[did] = new_val
-                _sync_scene_object_from_value(d_obj, new_val, by_id)
-                recomputed_ids.append(did)
+                if new_val is not None:
+                    mem[did] = new_val
+                    _sync_scene_object_from_value(d_obj, new_val, by_id)
+                    recomputed_ids.append(did)
             timings["dependency_rebuild_ms"] = round((time.perf_counter() - t_dep) * 1000.0, 3)
 
         except StepEditRefusal:
@@ -4237,7 +4442,11 @@ def execute_step_edit(
                     for ev_field in ("learner_text", "display_label", "explanation", "title", "justification_text"):
                         if isinstance(ev_copy.get(ev_field), str):
                             ev_copy[ev_field] = _apply_notation_renames(ev_copy[ev_field], notation_renames)
-                if cur_o.get("type") == "quantity" and cur_o.get("value") is not None:
+                if (
+                    cur_o.get("type") == "quantity"
+                    and cur_o.get("value") is not None
+                    and not str(cur_o.get("producer") or "").startswith("goal.")
+                ):
                     ev_copy["learner_text"] = f"{cur_o.get('label') or cur_o['id']} bằng {cur_o['value']}."
                 elif ev_oid == primary_id and parsed_new.normalized_text:
                     ev_copy["learner_text"] = parsed_new.normalized_text

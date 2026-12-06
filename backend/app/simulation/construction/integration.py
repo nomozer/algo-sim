@@ -54,6 +54,41 @@ def dynamic_cache_policy_suffix() -> str:
     return ":dyn:" + sha256(ident.encode("utf-8")).hexdigest()[:12]
 
 
+def build_effective_vacl_cache_identity(
+    *,
+    model1_identity: str,
+    model2_artifact_path: Any = None,
+    model2_policy: Any = None,
+    search_engine: str | None = None,
+    timeout_mode: str = "work_units",
+    work_units: int = 4096,
+    search_budgets: dict[str, Any] | None = None,
+    stage_b_progress_window: int = 128,
+    student_projection_version: str = "student-construction-bundle/1",
+    runtime_flags: dict[str, Any] | None = None,
+) -> str:
+    """Coordinated-integration cache identity helper covering Model 1/2 hashes, work_units, W128 & student projection.
+
+    Does NOT alter `dynamic_cache_policy_suffix()` or `CACHE_VERSION='166'` while `AXO_VACL_MODE='off'`.
+    """
+    from .policy import DEFAULT_SEARCH_ENGINE
+    from .vacl.registry import build_effective_vacl_cache_identity as _build_ident
+
+    ident = _build_ident(
+        model1_identity=model1_identity,
+        model2_artifact_path=model2_artifact_path,
+        model2_policy=model2_policy,
+        search_engine=search_engine or DEFAULT_SEARCH_ENGINE,
+        timeout_mode=timeout_mode,
+        work_units=work_units,
+        search_budgets=search_budgets,
+        stage_b_progress_window=stage_b_progress_window,
+        student_projection_version=student_projection_version,
+        runtime_flags=runtime_flags,
+    )
+    return ident.digest()
+
+
 #: Skips that say nothing about the problem — a retry may attach plans. `/api/analyze` must not cache such a response
 #: (`main._dynamic_construction_deferred`); stable skips (Source Gate, unsupported goal, proven mismatch, no plan within
 #: the deterministic R1 budget) may be cached like any served result.

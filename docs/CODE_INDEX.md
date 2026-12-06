@@ -1,5 +1,12 @@
 # CODE_INDEX.md — Chỉ mục module + BỘ NHỚ KIẾN TRÚC
 
+## SS2 Verified Autonomous Continual Learning Core (2026-12-06)
+
+| Hạng mục / Vai trò | Đường dẫn |
+|---|---|
+| Gói lõi VACL cô lập (`AXO_VACL_MODE="off"` mặc định): schema & ký HMAC (`schema.py`), cầu nối sửa bước B7b tự kiểm chứng (`edit_bridge.py`), cầu nối cặp ưu tiên `98D` `construction-policy-features/5` (`preference_bridge.py`), SQLite curator chống trùng/xung đột/PII/holdout (`curator.py`), trainer continual tương thích `Rel98` (`trainer.py`), registry cô lập + ghim phiên + cache identity + `9` trigger rollback (`registry.py`), cổng đánh giá champion–challenger (`evaluator.py`), scheduler/worker bền phục hồi crash (`orchestrator.py`) | `backend/app/simulation/construction/vacl/{__init__.py,schema.py,edit_bridge.py,preference_bridge.py,curator.py,trainer.py,registry.py,evaluator.py,orchestrator.py}` |
+| Vá liên thông SS2 (bảo vệ `step_0`, alias nhãn, tính lại `op.*`/`goal.*`, khử lộ nhãn `S_ax`/`Op`/`csec_1`/`pl_P`, export `build_effective_vacl_cache_identity`) & bộ kiểm thử VACL A–E + tài liệu nghiệm thu `verified-autonomous-continual-learning-implementation` | `backend/app/simulation/construction/graph.py`, `backend/app/simulation/geometry_functions/step_editor.py`, `backend/app/simulation/construction/integration.py`, `backend/tests/geometry/test_vacl_closed_loop_implementation.py`, `docs/evaluation/geometry/runs/verified-autonomous-continual-learning-implementation/` |
+
 ## Candidate 166 Freeze, Release Security Closure & Cleanup (2026-12-02)
 
 | Hạng mục / Vai trò | Đường dẫn |

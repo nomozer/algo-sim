@@ -1,0 +1,93 @@
+{
+  "schema_version": "vacl-cycle0-preflight/1",
+  "generated_at_utc": "2026-12-06T09:44:21.421505+00:00",
+  "run_id": "verified-autonomous-continual-learning-implementation",
+  "git_baseline": {
+    "wt01_branch": "feat/geometry-model2-development",
+    "wt01_head": "ae98268faf6ea750a0aa178f27be3f716a22816f",
+    "wt01_backend_app_tree": "38432de48f5cc07d807b57775e4b65928a67c39e",
+    "matches_frozen_38432de4": true,
+    "matches_svaf_head": true,
+    "wt01_clean_before_start": false,
+    "ancestors": {
+      "evaluated_28b0d933": true,
+      "svaf_ae98268f": true
+    },
+    "wt_main_head_readonly": "fe18bab40e1afb2d577e203c98b5f9a421ee5ebe",
+    "wt03_head_readonly": "1d2fed64134657784fe10b980df32b023d7f654a"
+  },
+  "environment_and_resources": {
+    "d_free_gib": 14.705,
+    "d_free_ok_ge_10": true,
+    "vacl_work_root_logical": "<VACL_WORK>",
+    "ss1_training_active": true,
+    "host_contended": true,
+    "observed_processes": [
+      {
+        "pid": 18236,
+        "name": "pwsh.exe",
+        "script": "train_phase11.py"
+      },
+      {
+        "pid": 14632,
+        "name": "python.exe",
+        "script": "train_phase11.py"
+      },
+      {
+        "pid": 13364,
+        "name": "python.exe",
+        "script": "train_phase11.py"
+      },
+      {
+        "pid": 7364,
+        "name": "powershell.exe",
+        "script": "train_phase_other"
+      }
+    ]
+  },
+  "production_defaults_preserved": {
+    "default_search_engine": "optimized",
+    "default_model2_profile": "v5_shipped",
+    "cache_version": "166",
+    "main_cache_version": "166",
+    "operator_contract_hash_v2": "be5d09cbf387319c",
+    "vacl_production_mode": "off"
+  },
+  "rel98_and_trainer_contract": {
+    "rel98_path_rel": "app/simulation/construction/policy_artifacts/axo-construction-policy-unified-rel98-candidate.json",
+    "rel98_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+    "rel98_sha256_matches_frozen": true,
+    "weights_sha256": "3417fb2678a680d945e5b121e6b9a0455e6a63832c73aaff55b46b8d2a4b6bca",
+    "weights_sha256_matches_frozen": true,
+    "authoritative_feature_schema": "construction-policy-features/5",
+    "svaf_misstated_schema_1_detected": true,
+    "schema_reconciliation_verdict": "RECONCILED_TO_CONSTRUCTION_POLICY_FEATURES_5_REL98",
+    "feature_dim": 98,
+    "v5_full_dim": 161,
+    "dropped_one_hot_dim": 63,
+    "architecture_hidden": 0,
+    "operator_contract": "be5d09cbf387319c",
+    "operator_contract_matches_v2": true,
+    "policy_model_id": "axo-amocl-unified_v5_rel98_linear@c2",
+    "trainer_compatibility": {
+      "amocl_dataset_available": true,
+      "original_trainer_script": "backend/scripts/run_amocl_cycle2_multiobjective_learning.py::_train_v5_model",
+      "objective": "-wt * log(sigmoid(w^T(xp - xo))) + 0.5 * l2 * ||w||^2",
+      "optimizer": "Adam(lr=0.035, beta1=0.9, beta2=0.999, eps=1e-8)",
+      "l2": 0.001,
+      "epochs": 38,
+      "hidden": 0,
+      "feature_schema": "construction-policy-features/5",
+      "feature_dim": 98,
+      "amocl_split_counts": {
+        "train_stage_a": 40,
+        "train_stage_b": 53,
+        "ms_dev_stage_a": 107,
+        "dev_stage_a": 18,
+        "dev_stage_b": 17
+      },
+      "amocl_sample_v5_dim": 161
+    }
+  },
+  "preregistered_gates_sha256": "9b016ac61b0fc57f3d1683f47d07bef287afdc5da7420b6246052fedc1bd9480"
+}

@@ -428,6 +428,7 @@ _FREE_POINT_LETTERS = "HKIMNEFGOJLPQRTUVXYZW"
 
 _GIVEN_PLANE_SYM_RE = re.compile(r"\(([A-Za-z0-9'′αβγΔ]+)\)")
 _SINGLE_PLANE_SYM_RE = re.compile(r"\(([PQRSαβγΔ][0-9'′]*)\)")
+_GIVEN_PLANE_ID_RE = re.compile(r"^pl_([PQRSαβγΔ][0-9'′]*)$")
 _POINT_POOL_EXTRA = ("H₁", "K₁", "I₁", "M₁", "N₁", "E₁", "F₁", "G₁", "O₁", "P₁", "Q₁", "R₁")
 _LINE_FREE_POOL = ("d", "d′", "d″", "Δ", "Δ′", "Δ″", "d₁", "d₂", "d₃", "Δ₁")
 _AXIS_INTER_POOL = ("Δ", "Δ′", "Δ″", "d", "d′", "d″", "Δ₁", "d₁", "d₂", "d₃")
@@ -523,10 +524,40 @@ def learner_display_names(
             if _GIVEN_PLANE_SYM_RE.fullmatch(oid):
                 taken_planes.add(oid)
             m_single = _SINGLE_PLANE_SYM_RE.search(str(o.label or ""))
+            m_pl_id = _GIVEN_PLANE_ID_RE.fullmatch(oid)
             if m_single and oid not in named:
                 given_sym = f"({m_single.group(1)})"
                 taken_planes.add(given_sym)
                 named[oid] = given_sym
+            elif m_pl_id and oid not in named:
+                given_sym = f"({m_pl_id.group(1)})"
+                if given_sym not in taken_planes:
+                    taken_planes.add(given_sym)
+                    named[oid] = given_sym
+
+    def _alloc_non_textbook_point(pid: str, sup_op: str | None = None) -> str:
+        if sup_op == "op.triangle_centroid" and "G" not in taken_pts and "G" not in used_derived_labels:
+            return "G"
+        if pid == "Op" and "O'" not in taken_pts and "O'" not in used_derived_labels:
+            return "O'"
+        lead = pid.split("_")[0]
+        if _TEXTBOOK_POINT.match(lead) and lead not in taken_pts and lead not in used_derived_labels:
+            return lead
+        return next(
+            (c for c in (*_FREE_POINT_LETTERS, *_POINT_POOL_EXTRA) if c not in taken_pts and c not in used_derived_labels),
+            "X₁",
+        )
+
+    # Reserve learner-facing names for non-textbook given points (e.g. `S_ax`, `T_ax`, `Op`) present in frame.points.
+    for rp in reserved_points:
+        rp_s = str(rp)
+        if not rp_s or _TEXTBOOK_POINT.match(rp_s) or rp_s in pts or rp_s in named:
+            continue
+        if rp_s in ("S_ax", "T_ax", "Op") or MACHINE_ID_RE.search(rp_s):
+            rp_name = _alloc_non_textbook_point(rp_s)
+            taken_pts.add(rp_name)
+            used_derived_labels.add(rp_name)
+            named[rp_s] = rp_name
 
     # First allocate point names strictly in topological creation order.
     for oid in causal_order:
@@ -534,17 +565,7 @@ def learner_display_names(
             continue
         sup_node = node_map.get(objs[oid].supporting_node_id or "")
         sup_op = sup_node.producing_operation_id if sup_node else None
-        if sup_op == "op.triangle_centroid" and "G" not in taken_pts and "G" not in used_derived_labels:
-            name = "G"
-        else:
-            lead = oid.split("_")[0]
-            if _TEXTBOOK_POINT.match(lead) and lead not in taken_pts and lead not in used_derived_labels:
-                name = lead
-            else:
-                name = next(
-                    (c for c in (*_FREE_POINT_LETTERS, *_POINT_POOL_EXTRA) if c not in taken_pts and c not in used_derived_labels),
-                    "X₁",
-                )
+        name = _alloc_non_textbook_point(oid, sup_op)
         taken_pts.add(name)
         used_derived_labels.add(name)
         named[oid] = name
@@ -635,6 +656,14 @@ def learner_display_names(
                 if hit and hit not in ordered_poly_pts:
                     ordered_poly_pts.append(hit)
             named[oid] = "".join(disp(p) for p in ordered_poly_pts) if len(ordered_poly_pts) >= 3 else "Thiết diện"
+
+        elif o.object_kind == "curved_section3":
+            if getattr(val, "radius_sq", None) is not None and getattr(val, "semi_major_sq", None) is None:
+                named[oid] = "Thiết diện tròn"
+            elif getattr(val, "semi_major_sq", None) is not None:
+                named[oid] = "Thiết diện elip"
+            else:
+                named[oid] = "Thiết diện"
 
         elif o.object_kind == "quantity":
             named[oid] = "Kết quả"
