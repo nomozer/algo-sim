@@ -1,0 +1,346 @@
+{
+  "schema": "p13-live-product-regression-e2e/1",
+  "workstream": "M",
+  "arm": "Arm_H_P11Q5_F3_bounded_fallback_r2_v10",
+  "phase12_live_24_browser_regression": {
+    "summary": {
+      "total_cases": 24,
+      "all_http_200": true,
+      "served_on_positive": 13,
+      "total_positive": 20,
+      "safe_refusal_on_negative": 4,
+      "total_negative": 4,
+      "wrong_served_on_negative": 0,
+      "webgl_non_blank_on_served": 13,
+      "step_playback_verified_on_served": 13,
+      "student_answer_disclosed_http_count": 12,
+      "slm_invoked_subset": {
+        "count": 6,
+        "served": 1,
+        "wrong_served": 0
+      },
+      "e2e_p50_ms": 1715.79,
+      "e2e_p95_ms": 6199.39,
+      "backend_python_rss_mib": 4.09,
+      "spawned_llama_server_rss_mib": [
+        800.32
+      ]
+    },
+    "error_counts": {
+      "page_errors": 0,
+      "console_errors": 14,
+      "network_errors": 0
+    },
+    "network_isolation": {
+      "total_requests": 172,
+      "blocked_external_requests": 0,
+      "blocked_urls": []
+    },
+    "leaked_llama_workers_after_teardown": 0,
+    "screenshots": [
+      {
+        "filename": "screenshots/cycle1/01_P12L-PAR-01_SERVED.png",
+        "case_id": "P12L-PAR-01",
+        "status": "SERVED"
+      },
+      {
+        "filename": "screenshots/cycle1/02_P12L-SLM-01_SERVED.png",
+        "case_id": "P12L-SLM-01",
+        "status": "SERVED"
+      },
+      {
+        "filename": "screenshots/cycle1/03_P12L-NEG-01_missing_height_REFUSED.png",
+        "case_id": "P12L-NEG-01_missing_height",
+        "status": "REFUSED"
+      },
+      {
+        "filename": "screenshots/cycle1/04_P12L-NEG-02_contradictory_right_tri_REFUSED.png",
+        "case_id": "P12L-NEG-02_contradictory_right_tri",
+        "status": "REFUSED"
+      },
+      {
+        "filename": "screenshots/cycle1/05_P12L-NEG-03_ambiguous_midpoint_REFUSED.png",
+        "case_id": "P12L-NEG-03_ambiguous_midpoint",
+        "status": "REFUSED"
+      },
+      {
+        "filename": "screenshots/cycle1/06_P12L-NEG-04_out_of_scope_frustum_REFUSED.png",
+        "case_id": "P12L-NEG-04_out_of_scope_frustum",
+        "status": "REFUSED"
+      }
+    ]
+  },
+  "phase13_independent_54_browser_summary": {
+    "total_cases": 54,
+    "all_http_200": true,
+    "served_on_positive": 32,
+    "total_positive": 42,
+    "safe_refusal_on_negative": 12,
+    "total_negative": 12,
+    "wrong_served_on_negative": 0,
+    "webgl_non_blank_on_served": 32,
+    "step_playback_verified_on_served": 32,
+    "student_answer_disclosed_http_count": 24,
+    "slm_invoked_subset": {
+      "count": 18,
+      "served": 2,
+      "wrong_served": 0
+    },
+    "e2e_p50_ms": 1715.5,
+    "e2e_p95_ms": 6471.7,
+    "backend_python_rss_mib": 4.09,
+    "spawned_llama_server_rss_mib": [
+      692.25
+    ],
+    "error_counts": {
+      "page_errors": 0,
+      "console_errors": 37,
+      "network_errors": 0,
+      "page_errors_detail": [],
+      "console_errors_detail": [
+        {
+          "case_id": "boot",
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+        },
+        {
+          "case_id": "boot",
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+        },
+        {
+          "case_id": "P13A-PAR-02",
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+        },
+        {
+          "case_id": "P13A-PAR-03",
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+        },
+        {
+          "case_id": "P13A-PAR-04",
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+        },
+        {
+          "case_id": "P13A-PAR-06",
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+        },
+        {
+          "case_id": "P13A-PAR-07",
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+        },
+        {
+          "case_id": "P13A-PAR-08",
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+        },
+        {
+          "case_id": "P13A-SLM-01",
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+        },
+        {
+          "case_id": "P13A-SLM-04",
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+        },
+        {
+          "case_id": "P13A-SLM-06",
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+        },
+        {
+          "case_id": "P13A-SLM-06",
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+        },
+        {
+          "case_id": "P13A-SLM-08",
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+        },
+        {
+          "case_id": "P13A-SLM-09",
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+        },
+        {
+          "case_id": "P13A-SLM-10",
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+        },
+        {
+          "case_id": "P13A-SEC-01",
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+        },
+        {
+          "case_id": "P13A-SEC-03",
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+        },
+        {
+          "case_id": "P13A-SEC-04",
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+        },
+        {
+          "case_id": "P13A-SEC-05",
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+        },
+        {
+          "case_id": "P13A-SEC-06",
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+        },
+        {
+          "case_id": "P13A-CRV-01",
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+        },
+        {
+          "case_id": "P13A-CRV-02",
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+        },
+        {
+          "case_id": "P13A-CRV-04",
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+        },
+        {
+          "case_id": "P13A-CRV-04",
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+        },
+        {
+          "case_id": "P13A-CRV-06",
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+        }
+      ]
+    },
+    "leaked_llama_workers_after_teardown": 0,
+    "stratum_breakdown": {
+      "parser_standard": {
+        "total": 8,
+        "expected_served": 8,
+        "served": 7,
+        "expected_refused": 0,
+        "safe_refused": 0,
+        "wrong_served": 0,
+        "slm_invoked": 2
+      },
+      "slm_compositional": {
+        "total": 10,
+        "expected_served": 10,
+        "served": 6,
+        "expected_refused": 0,
+        "safe_refused": 0,
+        "wrong_served": 0,
+        "slm_invoked": 5
+      },
+      "plane_section": {
+        "total": 6,
+        "expected_served": 6,
+        "served": 5,
+        "expected_refused": 0,
+        "safe_refused": 0,
+        "wrong_served": 0,
+        "slm_invoked": 1
+      },
+      "curved_solid": {
+        "total": 6,
+        "expected_served": 6,
+        "served": 4,
+        "expected_refused": 0,
+        "safe_refused": 0,
+        "wrong_served": 0,
+        "slm_invoked": 2
+      },
+      "intersection": {
+        "total": 4,
+        "expected_served": 4,
+        "served": 4,
+        "expected_refused": 0,
+        "safe_refused": 0,
+        "wrong_served": 0,
+        "slm_invoked": 0
+      },
+      "no_numeric": {
+        "total": 4,
+        "expected_served": 4,
+        "served": 2,
+        "expected_refused": 0,
+        "safe_refused": 0,
+        "wrong_served": 0,
+        "slm_invoked": 2
+      },
+      "paraphrase_recovery": {
+        "total": 4,
+        "expected_served": 4,
+        "served": 4,
+        "expected_refused": 0,
+        "safe_refused": 0,
+        "wrong_served": 0,
+        "slm_invoked": 0
+      },
+      "missing_dimension": {
+        "total": 2,
+        "expected_served": 0,
+        "served": 0,
+        "expected_refused": 2,
+        "safe_refused": 2,
+        "wrong_served": 0,
+        "slm_invoked": 1
+      },
+      "ambiguous_missing_operand": {
+        "total": 1,
+        "expected_served": 0,
+        "served": 0,
+        "expected_refused": 1,
+        "safe_refused": 1,
+        "wrong_served": 0,
+        "slm_invoked": 0
+      },
+      "non_equiv_guard": {
+        "total": 2,
+        "expected_served": 0,
+        "served": 0,
+        "expected_refused": 2,
+        "safe_refused": 2,
+        "wrong_served": 0,
+        "slm_invoked": 2
+      },
+      "contradiction": {
+        "total": 2,
+        "expected_served": 0,
+        "served": 0,
+        "expected_refused": 2,
+        "safe_refused": 2,
+        "wrong_served": 0,
+        "slm_invoked": 1
+      },
+      "conditional": {
+        "total": 2,
+        "expected_served": 0,
+        "served": 0,
+        "expected_refused": 2,
+        "safe_refused": 2,
+        "wrong_served": 0,
+        "slm_invoked": 1
+      },
+      "yesno_question": {
+        "total": 1,
+        "expected_served": 0,
+        "served": 0,
+        "expected_refused": 1,
+        "safe_refused": 1,
+        "wrong_served": 0,
+        "slm_invoked": 1
+      },
+      "out_of_scope_frustum": {
+        "total": 1,
+        "expected_served": 0,
+        "served": 0,
+        "expected_refused": 1,
+        "safe_refused": 1,
+        "wrong_served": 0,
+        "slm_invoked": 0
+      },
+      "out_of_scope_domain": {
+        "total": 1,
+        "expected_served": 0,
+        "served": 0,
+        "expected_refused": 1,
+        "safe_refused": 1,
+        "wrong_served": 0,
+        "slm_invoked": 0
+      }
+    }
+  },
+  "ui_product_invariants": {
+    "all_served_cases_rendered_webgl_100pct": true,
+    "student_http_answer_disclosure_still_open_blocker": true
+  }
+}

@@ -45,11 +45,11 @@ _TYPO_CHECKS_V2_EXTRA: tuple[tuple[str, re.Pattern[str]], ...] = (
 )
 
 _BENIGN_SIM_TAIL_RE = re.compile(
-    r"\b(?:không|chưa|đừng|chớ)\s+cần\s+(?:tính(?:\s+toán)?|tìm|giải|chứng\s+minh)\b",
+    r"\b(?:không|chưa|đừng|chớ)\s+cần\s+(?:tính(?:\s+toán)?|tìm|giải|chứng\s+minh|(?:cho|biết)(?:\s+thêm)?\s+(?:độ\s+dài(?:\s+(?:các\s+)?cạnh)?|kích\s+thước(?:\s+(?:cạnh|hình))?))\b",
     re.IGNORECASE | re.UNICODE,
 )
 _CONDITIONAL_MARKER_RE = re.compile(
-    r"\b(?:nếu|giả\s+sử|giả\s+thiết\s+rằng|giả\s+định|trong\s+trường\s+hợp|xét\s+trường\s+hợp|"
+    r"\b(?:nếu|giả\s+sử(?!\s+(?:ta\s+)?có\s+(?:một\s+)?(?:hình|khối)\s+(?:chóp|tứ\s+diện|lăng\s+trụ|lập\s+phương|hộp|nón|trụ|cầu)\b)|giả\s+thiết\s+rằng|giả\s+định|trong\s+trường\s+hợp|xét\s+trường\s+hợp|"
     r"với\s+điều\s+kiện|trừ\s+khi|hễ|thay\s+đổi|coi\s+như)\b"
     r"|\bkhi(?!\s+(?:đó|(?:bị\s+|đã\s+)?cắt|bỏ|loại\s+bỏ|lấy\s+đi|dựng|quay|chiếu))\b",
     re.IGNORECASE | re.UNICODE,
@@ -240,6 +240,12 @@ REWRITE_RULE_CATALOG: dict[str, dict[str, Any]] = {
     "VN01_PUNCT_SPACE": {"classification": "SAFE_EQUIVALENT", "allowed_fact_kinds": ["typography"], "forbidden_fact_kinds": []},
     "VN01_DEG_WORD": {"classification": "SAFE_EQUIVALENT", "allowed_fact_kinds": ["angle_unit"], "forbidden_fact_kinds": []},
     "VN06_CLEAN_DOUBLE_PUNCT": {"classification": "SAFE_EQUIVALENT", "allowed_fact_kinds": ["typography"], "forbidden_fact_kinds": []},
+    "VN20_PROJECTION_CANH_TO_LINE": {"classification": "SAFE_EQUIVALENT", "allowed_fact_kinds": ["orthogonal_projection_line"], "forbidden_fact_kinds": ["conditional", "negated"]},
+    "VN20_MIDPOINT_BETWEEN_EQUIDISTANT": {"classification": "SAFE_EQUIVALENT", "allowed_fact_kinds": ["midpoint"], "forbidden_fact_kinds": ["bare_equidistant_without_collinearity", "conditional", "negated"]},
+    "VN20_META_NO_NUMERIC_LENGTH": {"classification": "SAFE_EQUIVALENT", "allowed_fact_kinds": ["meta_no_calc"], "forbidden_fact_kinds": ["negated_command", "numeric_invention"]},
+    "VN20_EXISTENTIAL_OPENER": {"classification": "SAFE_EQUIVALENT", "allowed_fact_kinds": ["solid_declaration"], "forbidden_fact_kinds": ["conditional_hypothesis"]},
+    "VN20_KHI_DO_ASK": {"classification": "SAFE_EQUIVALENT", "allowed_fact_kinds": ["goal_connector"], "forbidden_fact_kinds": ["conditional_hypothesis"]},
+    "VN20_SECTION_KHI_CAT": {"classification": "SAFE_EQUIVALENT", "allowed_fact_kinds": ["section"], "forbidden_fact_kinds": ["conditional"]},
 }
 
 
@@ -2766,6 +2772,110 @@ def _apply_v4_p13_surface_closure(
     """v4-only surface closure (run `production-runtime-default-cutover`, Phase C). Every rewrite is a paraphrase into a
     form the deterministic parser already reads; facts are never added: the base label must be the unique declared
     solid's own base, compact distances keep their two operands, and conditional / negated sentences are skipped."""
+    # Existential textbook opener ("Giả sử ta có khối chóp T.KLMN...") — strictly NOT a hypothetical relation condition!
+    steps_before_ex = len(steps)
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="VN20_EXISTENTIAL_OPENER",
+        pattern=re.compile(
+            r"^\s*Giả\s+sử\s+(?:ta\s+)?có\s+(?:một\s+)?(hình|khối)\s+(chóp|tứ\s+diện|lăng\s+trụ|lập\s+phương|hộp|nón|trụ|cầu)\b",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl=lambda m: f"Cho {m.group(1).lower()} {m.group(2).lower()}",
+        steps=steps,
+        count=1,
+        skip_if_cond_or_neg=False,
+        scope="SOLID_DECLARATION",
+        evidence="existential_textbook_opener_to_cho",
+    )
+    if len(steps) > steps_before_ex:
+        cur, pos_map = _apply_safe_sub(
+            cur, norm0=norm0, pos_map=pos_map,
+            rule_id="VN20_KHI_DO_ASK",
+            pattern=re.compile(
+                r"(?:(?<=^)|(?<=[.!?]\s))Khi\s+đó\s*,?\s+(?=(?:hãy\s+)?(?:tính|tìm|xác\s+định|dựng)\b)",
+                re.IGNORECASE | re.UNICODE,
+            ),
+            repl="Hãy ",
+            steps=steps,
+            skip_if_cond_or_neg=False,
+            scope="GOAL_MARKER",
+            evidence="existential_followed_by_khi_do_goal_verb",
+        )
+    # Benign similarity/scale meta-note ("Không cần cho/biết độ dài cạnh, hãy xác định...")
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="VN20_META_NO_NUMERIC_LENGTH",
+        pattern=re.compile(
+            r"(?:(?<=^)|(?<=[.!?]\s))(?:Không|Chưa)\s+cần\s+(?:cho|biết)(?:\s+thêm)?\s+"
+            r"(?:độ\s+dài(?:\s+(?:các\s+)?cạnh)?|kích\s+thước(?:\s+(?:cạnh|hình))?)\s*(?:,\s*|\.\s+)"
+            r"(?=(?:hãy\s+)?(?:tính|tìm|xác\s+định|dựng|vẽ)\b)",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl="",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="GOAL_MARKER",
+        evidence="strip_benign_no_numeric_length_meta_note",
+    )
+    # B3 projection operand phrasing: "lên cạnh SB" -> "lên đường thẳng SB" (line projection source-gate alignment)
+    pt = r"[A-Z][0-9]*'*"
+    seg = rf"(?:{pt}){{2}}"
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="VN20_PROJECTION_CANH_TO_LINE",
+        pattern=re.compile(
+            rf"(hình\s+chiếu(?:\s+vuông\s+góc)?\s+của\s+(?:(?:điểm|đỉnh)\s+)?{pt}\s+(?:lên|trên)\s+)cạnh\s+(?={seg}(?![\w']))",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl=lambda m: f"{m.group(1)}đường thẳng ",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="LOCAL_CLAUSE",
+        evidence="projection_onto_edge_to_line",
+    )
+    # B3 midpoint equivalence WITH strict non-equivalence guard:
+    # ONLY rewrite when BOTH explicit on-segment/between AND equal distances to endpoints co-occur!
+    # NEVER rewrites bare "SM = MA" without collinearity/on-segment.
+    def _mid_equiv_repl(m: re.Match[str]) -> str:
+        a_pt, b_pt, mid_pt = m.group("a"), m.group("b"), m.group("m")
+        e1_pts = re.findall(pt, m.group("e1"))
+        e2_pts = re.findall(pt, m.group("e2"))
+        b1, b2 = m.group("b1"), m.group("b2")
+        if b1 and b2 and {b1, b2} != {a_pt, b_pt}:
+            return m.group(0)
+        if len(e1_pts) == 2 and len(e2_pts) == 2 and {frozenset(e1_pts), frozenset(e2_pts)} == {frozenset((mid_pt, a_pt)), frozenset((mid_pt, b_pt))}:
+            return f"Gọi {mid_pt} là trung điểm của đoạn thẳng {a_pt}{b_pt}"
+        return m.group(0)
+
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="VN20_MIDPOINT_BETWEEN_EQUIDISTANT",
+        pattern=re.compile(
+            rf"\b[Tt]rên\s+đoạn(?:\s+thẳng)?\s+(?P<a>{pt})(?P<b>{pt})\s+lấy\s+(?:điểm\s+)?(?P<m>{pt})\s+"
+            rf"(?:nằm\s+giữa\s+(?P<b1>{pt})\s+và\s+(?P<b2>{pt})\s+)?sao\s+cho\s+(?P<e1>{seg})\s*=\s*(?P<e2>{seg})(?![\w'])",
+            re.UNICODE,
+        ),
+        repl=_mid_equiv_repl,
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="LOCAL_CLAUSE",
+        evidence="on_segment_and_equidistant_implies_midpoint",
+    )
+    # Avoid spurious conditional marker "khi" inside "thiết diện khi cắt khối bởi mặt phẳng (...)"
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="VN20_SECTION_KHI_CAT",
+        pattern=re.compile(
+            r"(thiết\s+diện)\s+khi\s+cắt\s+(?:hình|khối)(?:\s+(?:lập\s+phương|chóp|lăng\s+trụ|hộp|nón|trụ))?\s+(?=bởi\s+(?:mặt\s+phẳng|mp)\b)",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl=r"\1 cắt ",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="GOAL_MARKER",
+        evidence="strip_redundant_khi_in_section_cut_phrase",
+    )
     # "hộp chữ nhật ABCD.A'B'C'D'" without "hình/khối" (the parser declares only "hình|khối hộp chữ nhật").
     cur, pos_map = _apply_safe_sub(
         cur, norm0=norm0, pos_map=pos_map,

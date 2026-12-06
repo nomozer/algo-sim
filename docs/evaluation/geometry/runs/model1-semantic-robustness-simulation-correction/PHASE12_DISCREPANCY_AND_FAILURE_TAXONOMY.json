@@ -1,0 +1,313 @@
+{
+  "schema": "p13-discrepancy-and-failure-taxonomy/1",
+  "phase12_reference_metrics": {
+    "p11_hybrid_holdout": "94/100 (benchmark) / 90/100 (strict refusal)",
+    "p11_isolated_holdout": "92/100",
+    "p12_live_positive": "10/20 (50.0%)",
+    "p12_slm_escalated_live": "1/8 (12.5%)",
+    "p12_construction_only_live": "1/4 (25.0%)",
+    "ip3_41_p11_r2": "8/41 (19.51%, 6 hallucinated cases / 7 atoms)",
+    "ip3_41_p11_v10": "41/41 (100.0%, 0 hallucinations)",
+    "pert_b": "4/7",
+    "legacy_13_suites": "1047/1077 raw / 1048/1077 adjudicated FH_62",
+    "prospective_75_text": "26/54",
+    "student_answer_disclosure": "9/10 served",
+    "midpoint_missing_goal": "8/8 MISSING_GOAL on SS2"
+  },
+  "distribution_comparison": {
+    "p11_train_r2": {
+      "name": "p11_train_r2",
+      "count": 341,
+      "avg_clauses": 5.18,
+      "min_clauses": 1,
+      "max_clauses": 9,
+      "clause_count_hist": {
+        "1": 9,
+        "2": 31,
+        "3": 59,
+        "4": 20,
+        "5": 58,
+        "6": 48,
+        "7": 73,
+        "8": 37,
+        "9": 6
+      },
+      "comma_clause_ratio": 0.0956,
+      "avg_words": 36.99,
+      "curved_wording_cases": 57,
+      "section_or_intersection_cases": 74,
+      "prime_notation_cases": 160
+    },
+    "p11_val_r2": {
+      "name": "p11_val_r2",
+      "count": 60,
+      "avg_clauses": 4.75,
+      "min_clauses": 1,
+      "max_clauses": 8,
+      "clause_count_hist": {
+        "1": 2,
+        "2": 9,
+        "3": 12,
+        "4": 3,
+        "5": 9,
+        "6": 10,
+        "7": 8,
+        "8": 7
+      },
+      "comma_clause_ratio": 0.1053,
+      "avg_words": 34.8,
+      "curved_wording_cases": 13,
+      "section_or_intersection_cases": 8,
+      "prime_notation_cases": 22
+    },
+    "p11_holdout_r2": {
+      "name": "p11_holdout_r2",
+      "count": 100,
+      "avg_clauses": 4.75,
+      "min_clauses": 1,
+      "max_clauses": 8,
+      "clause_count_hist": {
+        "1": 4,
+        "2": 1,
+        "3": 37,
+        "4": 11,
+        "5": 7,
+        "6": 14,
+        "7": 13,
+        "8": 13
+      },
+      "comma_clause_ratio": 0.1095,
+      "avg_words": 38.37,
+      "curved_wording_cases": 26,
+      "section_or_intersection_cases": 14,
+      "prime_notation_cases": 38
+    },
+    "ip3_41": {
+      "name": "ip3_41",
+      "count": 41,
+      "avg_clauses": 1.88,
+      "min_clauses": 1,
+      "max_clauses": 2,
+      "clause_count_hist": {
+        "1": 5,
+        "2": 36
+      },
+      "comma_clause_ratio": 0.5325,
+      "avg_words": 28.71,
+      "curved_wording_cases": 0,
+      "section_or_intersection_cases": 0,
+      "prime_notation_cases": 19
+    },
+    "phase12_live_24": {
+      "name": "phase12_live_24",
+      "count": 24,
+      "avg_clauses": 2.58,
+      "min_clauses": 2,
+      "max_clauses": 4,
+      "clause_count_hist": {
+        "2": 12,
+        "3": 10,
+        "4": 2
+      },
+      "comma_clause_ratio": 0.3871,
+      "avg_words": 39.12,
+      "curved_wording_cases": 4,
+      "section_or_intersection_cases": 6,
+      "prime_notation_cases": 8
+    },
+    "phase12_live_8_slm_escalated": {
+      "name": "phase12_live_8_slm_escalated",
+      "count": 8,
+      "avg_clauses": 3.0,
+      "min_clauses": 2,
+      "max_clauses": 4,
+      "clause_count_hist": {
+        "2": 2,
+        "3": 4,
+        "4": 2
+      },
+      "comma_clause_ratio": 0.4167,
+      "avg_words": 47.75,
+      "curved_wording_cases": 1,
+      "section_or_intersection_cases": 4,
+      "prime_notation_cases": 3
+    }
+  },
+  "paired_interpretation_guard": "94/100 (Phase 11 synthetic holdout) and 10/20 (Phase 12 live 24) are NOT paired experiments on identical distributions: 44% of P11 holdout points came from parser/negatives and train_p11_r2 was 96.1% single-premise non-comma clauses, whereas Live 24 forced harder multi-premise/section/oblique THPT cases through static context-free r2 GBNF.",
+  "independent_math_proof_p12l_con_04": {
+    "case_id": "P12L-CON-04",
+    "claim": "Plane through A parallel to PQ and perpendicular to SD has NO solution unless PQ is perpendicular to SD.",
+    "normal_vector_SD_units_of_a": [
+      "0",
+      "4",
+      "-6"
+    ],
+    "direction_vector_PQ_units_of_a": [
+      "0",
+      "2",
+      "0"
+    ],
+    "dot_product_SD_dot_PQ_units_of_a2": "8",
+    "is_perpendicular": false,
+    "verdict": "MATHEMATICALLY_IMPOSSIBLE_CONSTRAINED_PLANE",
+    "governance_note": "Raw Phase 12 label is NOT mutated; reported separately as independent mathematical adjudication."
+  },
+  "failure_taxonomy": [
+    {
+      "family_id": "FAM-01_STATIC_R2_GBNF_UNGROUNDED",
+      "root_cause": "local_clause_refs_wire.build_grammar() is static/context-free (@lru_cache(1)): allows sphere/cone/cylinder on polyhedra, cid up to 31, arbitrary vertex strings ('right_polygon','IAOU','SDRACT'), solid IDs in section refs ('sec:s1'), and garbage qty words ('radius','midpoint','target').",
+      "reproduction": "Run P11 Q5 + r2 on IP3S06..IP3S13, P12L-SLM-02/05/06/10, P12L-CON-01/04.",
+      "owner_layer": "SS1_GRAMMAR_AND_EXTRACTOR",
+      "affected_capability": [
+        "polyhedra",
+        "sections",
+        "projection",
+        "intersection_line",
+        "multi_goal"
+      ],
+      "impact_scope": "Causes 15 BRIDGE_UNSUPPORTED_CURVED + ~13 WIRE_V2_REJECTED on IP3-41 (P11 r2 = 8/41 vs same weights on dynamic-GBNF v10 = 41/41) and 6/7 live SLM failures.",
+      "proposed_correction": "Context-conditioned dynamic GBNF build_grammar_for_source(problem_text) restricting cid, solid types/notations, vertex tokens, numeric/symbolic quantities, and section IDs strictly to source text + whitespace-free separators.",
+      "regression_strategy": "Unit tests verifying dynamic grammar blocks ungrounded curved types/vertices/cid + IP3-41 + live regression.",
+      "verification_evidence": "Pending Step 3"
+    },
+    {
+      "family_id": "FAM-02_R2_TRAINING_CLAUSE_STRUCTURE_AND_NORM_MISMATCH",
+      "root_cause": "train_p11_r2.jsonl has only 3.9% comma clauses (synthetic '. '.join templates); live & IP3-41 pack multiple premises per clause; furthermore use_verified_normalizer=True rewrites phrasing away from raw patterns causing P12L-SLM-01 instability.",
+      "reproduction": "Run P12L-SLM-01 with use_verified_normalizer=True (3 solids hallucinated, WIRE_V2_REJECTED) vs False (clean SERVED 6a√37/37).",
+      "owner_layer": "SS1_DATA_AND_EXTRACTOR_NORMALIZATION",
+      "affected_capability": [
+        "natural_multi_clause_vietnamese",
+        "clause_shuffling",
+        "reproducibility"
+      ],
+      "impact_scope": "Explains PERT-B clause-reorder failure and P12L-SLM-01 intermittent failure between live browser (norm=False) and SS2 replay script.",
+      "proposed_correction": "Keep raw source for r2 escalation (skip v4 rewrite on r2 path), stabilize clause splitting, evaluate F2 dual-wire with V10 for dense polyhedra, and conditionally run targeted SFT if weight-level multi-clause gaps remain.",
+      "regression_strategy": "Uncached cold/warm reproducibility probe + PERT-A/B/C + compositional multi-clause metamorphic tests.",
+      "verification_evidence": "Pending Step 2/3/4"
+    },
+    {
+      "family_id": "FAM-03_R2_DETERMINISTIC_LOWERING_AND_CUBE_ENTAILMENT_GAPS",
+      "root_cause": "local_clause_refs_wire.lower() lacks deterministic duplicate technical ID de-duplication when distinct entities reuse 'sec'/'sg2', and does not lower explicit cube header premise ('hình lập phương ... cạnh <q>') when SLM relies on header rather than repeating edge length in 'p'.",
+      "reproduction": "IP3E09/10/12 (raw SLM exact_payload_match=True on r2, Source Gate OK, Kernel MISSING_DIMENSION); P12L-SLM-06 DUPLICATE_SECTION_ID.",
+      "owner_layer": "SS1_SYMBOLIC_LOWERING",
+      "affected_capability": [
+        "cube",
+        "sections",
+        "id_allocation"
+      ],
+      "impact_scope": "3/41 IP3-41 failures + duplicate section ID rejections.",
+      "proposed_correction": "Move technical ID allocation/uniqueness and unambiguous cube/box/right-prism header lowering into deterministic symbolic lowering without inventing missing dimensions.",
+      "regression_strategy": "SEMANTIC_UNIT tests for ID de-dup (distinct vs genuinely ambiguous) and cube header lowering parity with V10.",
+      "verification_evidence": "Pending Step 3"
+    },
+    {
+      "family_id": "FAM-04_BENIGN_META_NO_CALC_AND_OBLIQUE_PRISM_GUARD",
+      "root_cause": "'Không cần cho độ dài cạnh' not stripped as benign meta-clause (causing SLM false u1 missing_operand on D'); V10 grammar forced regular-solid bit '1' on oblique prism with equilateral base (P12L-SLM-10).",
+      "reproduction": "P12L-CON-03 & P12L-SLM-10.",
+      "owner_layer": "SS1_SURFACE_ANALYSIS_AND_GRAMMAR",
+      "affected_capability": [
+        "unitless_illustrative",
+        "oblique_prism"
+      ],
+      "impact_scope": "Blocks unitless qualitative angle problems and mis-constrains oblique prisms.",
+      "proposed_correction": "Extend META_NO_CALC_RE cleanly for 'Không cần cho độ dài cạnh' and guard oblique prism against is_regular_solid=True.",
+      "regression_strategy": "Metamorphic unit tests with/without meta-clause & regular vs oblique prism minimal pairs.",
+      "verification_evidence": "Pending Step 3"
+    },
+    {
+      "family_id": "FAM-05_BENCHMARK_VS_LIVE_EXPOSURE_AND_PARSER_MASKING",
+      "root_cause": "Phase 11 holdout (100 cases) shared generator style with P11 train (single-premise atomic sentences) and ~44% parser-handled/refusal cases; Phase 12 Live 24 also mixed ~42% parser-only with harder compositional THPT prompts where SLM was isolated.",
+      "reproduction": "Compare dataset profiles: P11 holdout 9.0% comma clauses vs Live 24/IP3-41.",
+      "owner_layer": "EVALUATION_GOVERNANCE",
+      "affected_capability": [
+        "all_slm_capabilities"
+      ],
+      "impact_scope": "Masked sub-1B r2 fragility behind deterministic parser pass rate (94/100 holdout vs 1/8 live SLM).",
+      "proposed_correction": "Enforce 4-tier evaluation framework separating SEMANTIC_UNIT, DEVELOPMENT_REGRESSION, LIVE_PRODUCT_SUITE, and INDEPENDENT_ACCEPTANCE with explicit SLM-invoked denominator.",
+      "regression_strategy": "EXPOSURE_REGISTRY + locked independent acceptance corpus with strict SLM representation.",
+      "verification_evidence": "Step 1 profile + Step 6 acceptance"
+    },
+    {
+      "family_id": "FAM-06_ANNOTATION_IMPOSSIBILITY_P12L_CON_04",
+      "root_cause": "P12L-CON-04 requests section through A parallel to PQ (P=mid SB, Q=mid SC -> PQ // BC) and perpendicular to SD; SymPy proves SD·PQ = 8a^2 != 0 so no such plane exists mathematically.",
+      "reproduction": "SymPy geometric proof in PHASE12_DISCREPANCY_AND_FAILURE_TAXONOMY.json.",
+      "owner_layer": "ANNOTATION_AND_BENCHMARK_GOLD",
+      "affected_capability": [
+        "constrained_section"
+      ],
+      "impact_scope": "1/20 positive live cases cannot mathematically be served by any valid solver.",
+      "proposed_correction": "Keep raw Phase 12 gold intact; verify impossibility via exact math & publish separate adjudicated count; verify all Phase 13 acceptance cases with SymPy before locking.",
+      "regression_strategy": "Pre-lock SymPy feasibility check on every independent acceptance fixture.",
+      "verification_evidence": "SymPy proof completed in Step 1"
+    },
+    {
+      "family_id": "FAM-07_SIMULATION_WITHOUT_NUMERICS_POLICY_GAP",
+      "root_cause": "Kernel/Source Gate couples geometric constructibility with unique numeric determinacy on under-parameterized shapes (cuboid sections, pyramid heightless distance, skew common perp, general tetrahedron angle).",
+      "reproduction": "Phase 12 Workstream C: only 2/9 no-numeric cases served.",
+      "owner_layer": "SHARED_CONTRACT_AND_KERNEL_POLICY",
+      "affected_capability": [
+        "simulation_only",
+        "illustrative_configuration"
+      ],
+      "impact_scope": "Blocks valid visualization of degree-of-freedom configurations and construction-only geometry.",
+      "proposed_correction": "Classify 7-tier J1 simulation feasibility cleanly, separate numeric_determinacy from simulation_feasibility in evaluation v2, and hand off illustrative scaling spec to SS2/Kernel.",
+      "regression_strategy": "13-case J4 suite in Step 5.",
+      "verification_evidence": "Pending Step 5"
+    },
+    {
+      "family_id": "FAM-08_SS2_MIDPOINT_MISSING_GOAL",
+      "root_cause": "SS2 construction/bridge.py:1061 classifies highlight_geometry in _NO_NEW_FACT_GOALS and raises MISSING_GOAL without construction GoalSpec mapping.",
+      "reproduction": "Immutable replay of 7 historical + P12D-M01 midpoint fixtures on SS2 fc9a4bf662 & 9a7c73c5e -> 8/8 Kernel SERVED, 8/8 DC MISSING_GOAL.",
+      "owner_layer": "SS2_OWNER_HANDOFF",
+      "affected_capability": [
+        "construct_midpoint",
+        "highlight_geometry"
+      ],
+      "impact_scope": "All 8/8 standalone midpoint/segment highlight constructions.",
+      "proposed_correction": "Explicitly out of SS1 edit scope: maintain OPEN blocker BLK-P12-SS2-MIDPOINT-MISSING-GOAL and deliver complete reproduction + GoalSpec handoff.",
+      "regression_strategy": "Immutable dual-snapshot SS2 replay in Step 5.",
+      "verification_evidence": "Verified in Phase 12 & re-checked Step 5"
+    },
+    {
+      "family_id": "FAM-09_ADAPTER4_PRIME_SECTION_LABEL",
+      "root_cause": "adapter4_route.py:_validate_sections point_of(label) rejects any internal kernel section boundary vertex ID containing '_prime' (e.g. P_primeQ_primeR_primeS_prime::edge:Q_prime-R_prime).",
+      "reproduction": "P12L-REC-02 solves 18a^2 in Kernel, then refused PREVIEW_RESULT_INVALID by Adapter /4.",
+      "owner_layer": "INTEGRATED_ADAPTER4_OWNER_HANDOFF",
+      "affected_capability": [
+        "prism_and_cube_section"
+      ],
+      "impact_scope": "Blocks valid Kernel/Scene3D section solutions on primed prisms/cubes.",
+      "proposed_correction": "Adapter4 is owned by Session 2 / Integrated runtime (git log 1a7d0d408). Maintain OPEN blocker BLK-P12-ADAPTER4-PRIME-SECTION-LABEL with exact fix spec & 7-point verification test matrix in Step 5 handoff.",
+      "regression_strategy": "Adapter4 boundary handoff fixture verification.",
+      "verification_evidence": "Verified at adapter4_route.py:465-478"
+    },
+    {
+      "family_id": "FAM-10_STUDENT_ANSWER_DISCLOSURE",
+      "root_cause": "main.py POST /api/analyze does not apply SS2 student-construction-bundle/1 role projection, shares cache across roles, and leaves /api/diagnostics/* open to student role.",
+      "reproduction": "Live HTTP student audit: 9/10 served live cases leak answers.",
+      "owner_layer": "INTEGRATED_MAIN_PRESENTATION_OWNER_HANDOFF",
+      "affected_capability": [
+        "student_role_projection",
+        "cache_isolation"
+      ],
+      "impact_scope": "HTTP_STUDENT_ANSWER_DISCLOSURE_RELEASE_BLOCKER (product release blocker).",
+      "proposed_correction": "Outside SS1 extraction ownership; keep OPEN and provide full cross-role cache/endpoint matrix in Workstream L.",
+      "regression_strategy": "Teacher->Student / Student->Teacher live HTTP audit in Step 5.",
+      "verification_evidence": "Pending Step 5"
+    },
+    {
+      "family_id": "FAM-11_SUBJECT_IDENTITY_UNKNOWN_GIT_SHA",
+      "root_cause": "runtime_identity() returned ALGOSIM_GIT_SHA='unknown' and missing model SHA/wire/recovery on health/diagnostics when env vars omitted.",
+      "reproduction": "Phase 12 LIVE_HTTP_EVALUATION.json health.runtime.git_sha='unknown'.",
+      "owner_layer": "SS1_RUNTIME_IDENTITY",
+      "affected_capability": [
+        "observability",
+        "reproducibility"
+      ],
+      "impact_scope": "Weakens subject traceability across runs.",
+      "proposed_correction": "Resolve concrete git SHA / backend app tree SHA-256 / build timestamp & expose full Model 1 wire/recovery/hash identity in runtime_identity(), hybrid_offline.py, and grounding_envelope.",
+      "regression_strategy": "Verify non-'unknown' runtime_identity() in Step 1 & live health checks.",
+      "verification_evidence": "Implemented in Step 1"
+    }
+  ]
+}

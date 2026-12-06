@@ -1,0 +1,187 @@
+{
+  "schema": "p13-storage-lifecycle-audit/1",
+  "phase": "FINAL_STEP7",
+  "manifest_registry_revision": 7,
+  "manifest_protected_untouched": [
+    "MODEL-STORAGE-01 (<AXO_SLM> active models/training venv/base_hf/merged_hf/gguf_build/active_model.json — DENY)",
+    "SS1-01..SS1-04 (2026-12-04/05 protected research copies — DENY)",
+    "SS2-OUTPUT-DEST & SS2-ARCHIVES & WT-01 (..<REPO_SS2>)",
+    "MANAGED-TEMP/wt-product-completion & ige_eval.sqlite3 (active external session)"
+  ],
+  "classification_summary": {
+    "ACTIVE": [
+      "WT-03 SS1 worktree",
+      "AxoP11R2Mixed-Q5_K_M.gguf",
+      "active_model.json (AxoV10-R/P8-S)"
+    ],
+    "PROTECTED": [
+      "WT-MAIN",
+      "WT-01 (SS2)",
+      "AxoV9",
+      "AxoV10-R",
+      "Candidate 166 lock",
+      "SS1-01..04",
+      "H-1",
+      "MODEL-STORAGE-01"
+    ],
+    "RESEARCH_COMPARATOR": [
+      "AxoCompactRefs-P9-r1",
+      "AxoP10R2Full",
+      "AxoP10R2Same83",
+      "AxoP11R2Mixed-Q4_K_M"
+    ],
+    "REUSABLE": [
+      "AxoP11R2Mixed best/ adapter",
+      "P10/P11 datasets"
+    ],
+    "REGENERABLE": [
+      "backend/.pytest_cache",
+      "tmp build caches outside DENY"
+    ],
+    "SAFE_DELETE": [
+      "epoch_2 byte-identical duplicate of best/ adapter"
+    ],
+    "UNKNOWN": [
+      "None touched"
+    ]
+  },
+  "reclaimed_items": [
+    {
+      "id": "REC13-02_backend_pytest_cache",
+      "path": "<REPO>/backend/.pytest_cache",
+      "class": "REGENERABLE",
+      "bytes": 9786,
+      "mib": 0.01,
+      "action": "DELETED",
+      "reason": "Regenerable pytest step cache."
+    },
+    {
+      "id": "REC13-01_p9_epoch2_exact_duplicate",
+      "path": "<AXO_STORAGE>/research/SS1/semantic-representation-20261206/learned-refs/adapter/epoch_2",
+      "class": "SAFE_DELETE",
+      "bytes": null,
+      "reference_identical_adapter_bytes": 40422168,
+      "mib": 38.56,
+      "action": "DELETED_IN_INITIAL_STEP1_RECLAIM",
+      "reason": "Byte-identical copy of AxoCompactRefs_P9_r1_best_adapter (SHA-256 24ce2a67c84b77c6...); purged on initial Step 1 --reclaim run; best/ adapter & GGUF preserved."
+    }
+  ],
+  "total_reclaimed_bytes": 9786,
+  "total_reclaimed_mib": 38.57,
+  "disk_free_before_gib": {
+    "C:": 42.125,
+    "D:": 34.687
+  },
+  "disk_free_after_gib": {
+    "C:": 42.122,
+    "D:": 34.687
+  },
+  "preserved_comparators_verified": {
+    "AxoV9_Q4_K_M": {
+      "path": "<AXO_SLM>/models/qwen3-0.6b-axo-v9-q4_k_m/Qwen3-0.6B-AxoV9-Q4_K_M.gguf",
+      "class": "PROTECTED",
+      "sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+      "reverified_at_step7": true,
+      "actual_sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35"
+    },
+    "AxoV10R_Q4_K_M": {
+      "path": "<AXO_SLM>/models/qwen3-0.6b-axo-v10r-q4_k_m/Qwen3-0.6B-AxoV10R-Q4_K_M.gguf",
+      "class": "PROTECTED",
+      "sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844",
+      "reverified_at_step7": true,
+      "actual_sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844"
+    },
+    "AxoCompactRefs_P9_r1_Q4_K_M": {
+      "path": "<AXO_STORAGE>/research/SS1/semantic-representation-20261206/learned-refs/model/AxoCompactRefs-Q4_K_M.gguf",
+      "class": "RESEARCH_COMPARATOR",
+      "sha256": "871f64109f9ff55d1958f7c1e845458a0f29fda2af902cdcc1a972b1086189f1",
+      "reverified_at_step7": true,
+      "actual_sha256": "871f64109f9ff55d1958f7c1e845458a0f29fda2af902cdcc1a972b1086189f1"
+    },
+    "AxoCompactRefs_P9_r1_best_adapter": {
+      "path": "<AXO_STORAGE>/research/SS1/semantic-representation-20261206/learned-refs/adapter/best/adapter_model.safetensors",
+      "class": "RESEARCH_COMPARATOR",
+      "sha256": "24ce2a67c84b77c6daf5e1310a5cce2c3444b0f068957e5ec14ab3435b431b58",
+      "reverified_at_step7": true,
+      "actual_sha256": "24ce2a67c84b77c6daf5e1310a5cce2c3444b0f068957e5ec14ab3435b431b58"
+    },
+    "AxoP10R2Full_Q4_K_M": {
+      "path": "<AXO_STORAGE>/research/SS1/semantic-learning-generalization-20261206/p10-r2-full/model/AxoP10R2Full-Q4_K_M.gguf",
+      "class": "RESEARCH_COMPARATOR",
+      "sha256": "aa02414800a4667574a965c8302a7af31cf84521ec2c7f3ddeb67740b0d228d6",
+      "reverified_at_step7": true,
+      "actual_sha256": "aa02414800a4667574a965c8302a7af31cf84521ec2c7f3ddeb67740b0d228d6"
+    },
+    "AxoP10R2Same83_Q4_K_M": {
+      "path": "<AXO_STORAGE>/research/SS1/semantic-learning-generalization-20261206/ablation-same83/model/AxoP10R2Same83-Q4_K_M.gguf",
+      "class": "RESEARCH_COMPARATOR",
+      "sha256": "1dc58f46ffea9975f9fa4ea9b81046f8e8c2cffdf786d095233f1d33cfe606ec",
+      "reverified_at_step7": true,
+      "actual_sha256": "1dc58f46ffea9975f9fa4ea9b81046f8e8c2cffdf786d095233f1d33cfe606ec"
+    },
+    "AxoP11R2Mixed_Q5_K_M": {
+      "path": "<AXO_SLM>/experimental/p11-20261206/models/p11-r2-mixed/p11-r2-mixed-q5_k_m/AxoP11R2Mixed-Q5_K_M.gguf",
+      "class": "ACTIVE",
+      "sha256": "c8fdc5b7c70d67228af939cfd9545ff439efcd7dc058b798d256e10b73bd4583",
+      "reverified_at_step7": true,
+      "actual_sha256": "c8fdc5b7c70d67228af939cfd9545ff439efcd7dc058b798d256e10b73bd4583"
+    },
+    "AxoP11R2Mixed_Q4_K_M": {
+      "path": "<AXO_SLM>/experimental/p11-20261206/models/p11-r2-mixed/p11-r2-mixed-q4_k_m/AxoP11R2Mixed-Q4_K_M.gguf",
+      "class": "RESEARCH_COMPARATOR",
+      "sha256": "080b93986f4d1291fd305c477fac813a9092671c9b40bb4f58bd9caed616bb75",
+      "reverified_at_step7": true,
+      "actual_sha256": "080b93986f4d1291fd305c477fac813a9092671c9b40bb4f58bd9caed616bb75"
+    },
+    "AxoP11R2Mixed_best_adapter": {
+      "path": "<AXO_STORAGE>/research/SS1/semantic-reliability-hybrid-20261206/adapters/p11-r2-mixed/adapter/best/adapter_model.safetensors",
+      "class": "REUSABLE",
+      "sha256": "62910f30f59a709a270dfd2474ede556f990e69dac471959ec4eaf271350cebd",
+      "reverified_at_step7": true,
+      "actual_sha256": "62910f30f59a709a270dfd2474ede556f990e69dac471959ec4eaf271350cebd"
+    }
+  },
+  "verified_environment": {
+    "ss1_branch": "feat/model1-development-optimization",
+    "ss1_head": "c2155192c6bb98845b805498bc5cdf2857c43e2f",
+    "ss2_branch": "feat/geometry-model2-development",
+    "ss2_head": "96f940810841467df06950a2bed25a6c2897d6b6",
+    "ss2_clean": true,
+    "protected_external_ports": {
+      "3000": "PID 14900",
+      "8000": "PID 2548"
+    },
+    "runtime_identity_hardened": {
+      "git_sha": "c2155192c6bb98845b805498bc5cdf2857c43e2f",
+      "backend_git_tree_sha": "4cfaeb51ed3490f91cbf5c54819f01b9cd533440",
+      "backend_app_tree_sha256": "e69aeaf3b1e5dfc3fb7d5d5a4374bf9796ad44d95cf4296bd6078ffdb66b9c6d",
+      "build_timestamp": "2026-12-07T00:46:46+07:00",
+      "local_slm_model_sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+      "local_slm_wire_format": "v9_dict",
+      "local_slm_recovery_mode": "off",
+      "model1_semantic_fingerprint": "cd8780bdcbb7f4f8e48048aaaffd3ea04d489b7d2cdf6e5ebd0866256beda1f9"
+    },
+    "semantic_environment_hash": "154800f01d80f644b1e56812acd24b7a5f8ce3444c859b2c03f60c8fb45facb5"
+  },
+  "scratch_cleaned_at_step7": [
+    {
+      "path": "<SCRATCH_TMP>/p13-scratch",
+      "reclaimed_bytes": 11747605,
+      "reclaimed_mib": 11.2,
+      "action": "DELETED_AT_STEP7"
+    },
+    {
+      "path": "<SCRATCH_TMP>/p12-scratch/step2",
+      "reclaimed_bytes": 344064,
+      "reclaimed_mib": 0.33,
+      "action": "DELETED_AT_STEP7"
+    }
+  ],
+  "all_preserved_comparators_intact": true,
+  "disk_free_after_step7_gib": {
+    "C:": 42.157,
+    "D:": 34.644
+  },
+  "active_model_json_sha256": "acbec944512b6fcdc589f844876bb7f1802d472d1b43702c9e6af99232db211d",
+  "mirror_destination": "<AXO_STORAGE>/research/SS1/semantic-robustness-simulation-correction-20261207"
+}

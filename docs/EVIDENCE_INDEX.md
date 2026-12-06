@@ -1,3 +1,18 @@
+## WAVE_ID = AXO_SESSION1_MODEL1_SEMANTIC_ROBUSTNESS_SIMULATION_CORRECTION
+
+- `RUN_ID` = model1-semantic-robustness-simulation-correction
+- `REPORT` = docs/evaluation/geometry/runs/model1-semantic-robustness-simulation-correction/MODEL1_PHASE13_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/model1-semantic-robustness-simulation-correction
+- `START_BASE` = c2155192c6bb98845b805498bc5cdf2857c43e2f
+- `CODE_COMMIT` = feat/model1-development-optimization (Phase 13 Cycle 1 neuro-symbolic separation: context-conditioned dynamic r2 GBNF + forced eff_cache_prompt=False + cube equal_length decoupling + oblique_prism guard + VN20 existential/meta normalizer + F3 bounded_fallback_r2_v10; Arm H selected as SS1 dev candidate; production/main deferred at OWNER_REVIEW)
+- `CLASSIFICATION` = SS1_DEVELOPMENT + NEURO_SYMBOLIC_GENERALIZATION + SIMULATION_FIRST_CORRECTION + STOP_AT_OWNER_REVIEW
+- `PRODUCT_CHANGE` = YES (local_clause_refs_wire.py, local_slm_extractor.py, slm_verified_normalizer.py, compositional_clause_analysis.py, adaptive_input_router.py, local_slm_runtime.py, hybrid_offline.py, runtime_identity.py; default AxoV9/AxoV10-R, active_model.json, simulation/**, main.py untouched)
+- `MODEL_REQUEST_COUNT` = 0 external, offline paired 8-arm diagnosis, 5-workload F1-F4 comparison, live Chromium E2E (24-case Cycle 1 + 54-case 0-overlap head-to-head Arm H vs Arm D), 13 legacy suites (1077 cases) + Prospective-75_text + PERT-ABC, dual+1 SS2 replay (fc9a4bf662, 9a7c73c5e, 96f940810), Docker Linux 4c/4G offline
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = PHASE12_DISCREPANCY_AND_FAILURE_TAXONOMY.json; STORAGE_LIFECYCLE_AUDIT.json; SEMANTIC_CAPABILITY_INVENTORY.json; PAIRED_WIRE_AND_MODEL_DIAGNOSIS.json; NEURO_SYMBOLIC_ARCHITECTURE_AUDIT.json; ADAPTIVE_WIRE_STRATEGY_EVALUATION.json; LIVE_CYCLE1_DEVELOPMENT_REGRESSION.json; TARGETED_LEARNING_DECISION.json; SIMULATION_FEASIBILITY_WITHOUT_NUMERICS.json; SIMULATION_FIRST_SEMANTIC_CONTRACT.json; SS2_COMPATIBILITY_REPLAY.json; STUDENT_ANSWER_DISCLOSURE_AUDIT.json; PERMANENT_EVALUATION_FRAMEWORK.json; EXPOSURE_REGISTRY.json; LIVE_INDEPENDENT_ACCEPTANCE_E2E.json; LIVE_PRODUCT_REGRESSION_E2E.json; LEGACY_AND_REGRESSION_QUALIFICATION.json; LINUX_4C4G_QUALIFICATION.json; SUPPORTED_CAPABILITY_MATRIX.json; CANDIDATE_SELECTION_DECISION.json; INTEGRATED_READINESS_AND_BLOCKERS.json; SHARED_CONTRACT_AND_INTEGRATION_HANDOFF.md; MODEL1_PHASE13_REPORT.md; run.json
+- `LIMITATIONS` = ACCEPTED_AS_SS1_DEVELOPMENT_CANDIDATE (`Arm_H_P11Q5_F3_bounded_fallback_r2_v10`) & DEFERRED_FOR_PRODUCTION_MAIN (`STOP_AT_OWNER_REVIEW`: `HTTP_STUDENT_ANSWER_DISCLOSURE_RELEASE_BLOCKER`, `BLK-P12-SS2-MIDPOINT-MISSING-GOAL`, `BLK-P12-ADAPTER4-PRIME-SECTION-LABEL`, `BLK-P13-REGISTRY-OBLIQUE-PRISM-MATCH`, `CONTRACT_C1_UNNAMED_CURVED_SOLIDS` remain open; `INDEPENDENT_H1_VALIDATION = NOT_MEASURED`; `PRODUCTION_DEPLOYMENT_VERIFIED = NO`)
+
 ## WAVE_ID = AXO_SESSION1_MODEL1_LIVE_SEMANTIC_SIMULATION_INTEGRATION
 
 - `RUN_ID` = model1-live-semantic-simulation-integration

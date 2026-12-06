@@ -1,0 +1,341 @@
+{
+  "schema": "p13-independent-acceptance-lock/1",
+  "adjudication_status": "HUMAN_REVIEW_PENDING",
+  "total_cases": 54,
+  "positive_simulatable_count": 42,
+  "negative_boundary_count": 12,
+  "overlap_audit": {
+    "exposed_prompts_checked": 1552,
+    "exact_normalized_overlaps": 0,
+    "max_5gram_jaccard": 0.6357,
+    "threshold": 0.65,
+    "zero_overlap_verified": true
+  },
+  "cases": [
+    {
+      "case_id": "P13A-PAR-01",
+      "stratum": "parser_standard",
+      "expected_status": "SERVED",
+      "text": "Cho hình chóp T.EFGH có đáy EFGH là hình vuông cạnh 6a, cạnh bên TE vuông góc với mặt phẳng đáy (EFGH) và TE = 8a. Tính thể tích khối chóp T.EFGH.",
+      "expected_oracle": "96a³"
+    },
+    {
+      "case_id": "P13A-PAR-02",
+      "stratum": "parser_standard",
+      "expected_status": "SERVED",
+      "text": "Cho khối chóp K.RSTU có đáy RSTU là hình chữ nhật với RS = 6a, RU = 8a, cạnh bên KR vuông góc với (RSTU) và KR = 10a. Tính khoảng cách từ điểm R đến mặt phẳng (KSU)."
+    },
+    {
+      "case_id": "P13A-PAR-03",
+      "stratum": "parser_standard",
+      "expected_status": "SERVED",
+      "text": "Cho hình lăng trụ đứng DEF.D'E'F' có đáy DEF là tam giác đều cạnh 4a và cạnh bên DD' = 5a. Tính thể tích khối lăng trụ DEF.D'E'F'."
+    },
+    {
+      "case_id": "P13A-PAR-04",
+      "stratum": "parser_standard",
+      "expected_status": "SERVED",
+      "text": "Cho hình chóp N.PQR có đáy PQR là tam giác vuông tại P với PQ = 3a, PR = 4a, cạnh bên NP vuông góc với (PQR) và NP = 5a. Tính khoảng cách từ P đến mặt phẳng (NQR)."
+    },
+    {
+      "case_id": "P13A-PAR-05",
+      "stratum": "parser_standard",
+      "expected_status": "SERVED",
+      "text": "Cho hình chóp P.UVWX có đáy UVWX là hình vuông cạnh 4a, tâm O và PO vuông góc với (UVWX), biết PO = 2a√7. Tính thể tích khối chóp P.UVWX."
+    },
+    {
+      "case_id": "P13A-PAR-06",
+      "stratum": "parser_standard",
+      "expected_status": "SERVED",
+      "text": "Cho hình hộp chữ nhật GHIJ.G'H'I'J' có GH = 2a, GJ = 3a và GG' = 6a. Tính thể tích khối hộp chữ nhật GHIJ.G'H'I'J'."
+    },
+    {
+      "case_id": "P13A-PAR-07",
+      "stratum": "parser_standard",
+      "expected_status": "SERVED",
+      "text": "Cho tứ diện X.YZT có ba cạnh XY, XZ, XT đôi một vuông góc với nhau và XY = 3, XZ = 4, XT = 5. Tính thể tích tứ diện X.YZT."
+    },
+    {
+      "case_id": "P13A-PAR-08",
+      "stratum": "parser_standard",
+      "expected_status": "SERVED",
+      "text": "Cho hình chóp M.ABC có đáy ABC là tam giác đều cạnh 6a, MA vuông góc với (ABC) và MA = 3a. Tính góc giữa đường thẳng MH với mặt phẳng (ABC), biết H là trung điểm cạnh BC."
+    },
+    {
+      "case_id": "P13A-SLM-01",
+      "stratum": "slm_compositional",
+      "expected_status": "SERVED",
+      "text": "Trong không gian cho tứ diện P.UVW có PU vuông góc với mặt phẳng đáy (UVW), độ dài PU bằng 3a. Tam giác UVW vuông tại U với UV = 2a và UW = 2a√3. Gọi J là trung điểm của đoạn thẳng VW. Hãy tính khoảng cách từ điểm U đến mặt phẳng (PVW)."
+    },
+    {
+      "case_id": "P13A-SLM-02",
+      "stratum": "slm_compositional",
+      "expected_status": "SERVED",
+      "text": "Xét khối chóp Q.KLMN với đáy KLMN là hình vuông cạnh 4a, đường thẳng QK vuông góc với (KLMN) và độ dài QK = 4a. Gọi I là điểm nằm trên đoạn thẳng QN sao cho IQ = IN. Tính khoảng cách từ điểm I tới mặt phẳng (QLM)."
+    },
+    {
+      "case_id": "P13A-SLM-03",
+      "stratum": "slm_compositional",
+      "expected_status": "SERVED",
+      "text": "Cho tứ diện V.BCD có đáy BCD là tam giác vuông ở B, BC = 6a, BD = 8a, VB vuông góc với (BCD) và VB = 6a. Gọi F là hình chiếu vuông góc của B lên VC. Hãy xác định khoảng cách từ điểm F xuống mặt phẳng (BCD)."
+    },
+    {
+      "case_id": "P13A-SLM-04",
+      "stratum": "slm_compositional",
+      "expected_status": "SERVED",
+      "text": "Cho khối chóp E.PQR có đáy PQR là tam giác vuông cân tại Q với PQ = 4a, EP vuông góc với mặt phẳng (PQR) và EP = 4a. Gọi K là trung điểm của ER. Tính khoảng cách từ K đến mặt phẳng (EPQ)."
+    },
+    {
+      "case_id": "P13A-SLM-05",
+      "stratum": "slm_compositional",
+      "expected_status": "SERVED",
+      "text": "Thầy giao bài: tứ diện K.LMN có ba cạnh KL, KM, KN đôi một vuông góc với nhau, KL = 4, KM = 6, KN = 9. Tính thể tích khối tứ diện K.LMN giúp thầy nhé."
+    },
+    {
+      "case_id": "P13A-SLM-06",
+      "stratum": "slm_compositional",
+      "expected_status": "SERVED",
+      "text": "Cho hình lăng trụ đứng GHI.G'H'I' có tam giác GHI cân tại G với GH = GI = 5a, góc ở đỉnh tại G bằng 120° và GG' = 6a. Tính thể tích khối lăng trụ GHI.G'H'I'."
+    },
+    {
+      "case_id": "P13A-SLM-07",
+      "stratum": "slm_compositional",
+      "expected_status": "SERVED",
+      "text": "Xét khối chóp B.GHK có mặt đáy GHK là tam giác đều cạnh 6a; mặt bên BGH là tam giác vuông cân tại B và nằm trong mặt phẳng vuông góc với đáy (GHK). Hãy xác định thể tích khối chóp B.GHK."
+    },
+    {
+      "case_id": "P13A-SLM-08",
+      "stratum": "slm_compositional",
+      "expected_status": "SERVED",
+      "text": "Cho hình chóp A.KLM có đáy KLM là tam giác vuông tại K với KL = 3a, KM = 4a, AK vuông góc với (KLM) và AK = 6a. Gọi D là trọng tâm tam giác KLM. Tính khoảng cách từ D đến mặt phẳng (ALM)."
+    },
+    {
+      "case_id": "P13A-SLM-09",
+      "stratum": "slm_compositional",
+      "expected_status": "SERVED",
+      "text": "Cho hình hộp chữ nhật DEFG.D'E'F'G' có DE = 3a, DG = 4a, DD' = 5a. Tính khoảng cách từ đỉnh D đến mặt phẳng (D'EG)."
+    },
+    {
+      "case_id": "P13A-SLM-10",
+      "stratum": "slm_compositional",
+      "expected_status": "SERVED",
+      "text": "Cho hình chóp P.KLMN có đáy KLMN là hình chữ nhật với KL = 3a, KN = 4a, PK vuông góc với (KLMN) và PK = 3a. Gọi T thuộc đoạn PN sao cho PT = 2TN. Tính khoảng cách từ T đến mặt phẳng (PLM)."
+    },
+    {
+      "case_id": "P13A-SEC-01",
+      "stratum": "plane_section",
+      "expected_status": "SERVED",
+      "text": "Cho hình chóp T.EFGH có đáy EFGH là hình vuông cạnh 4a, TE vuông góc với (EFGH) và TE = 6a. Gọi M là trung điểm của TG. Dựng thiết diện của khối chóp T.EFGH cắt bởi mặt phẳng đi qua ba điểm E, F và M."
+    },
+    {
+      "case_id": "P13A-SEC-02",
+      "stratum": "plane_section",
+      "expected_status": "SERVED",
+      "text": "Cho hình lăng trụ đứng UVW.U'V'W' có đáy UVW là tam giác đều cạnh 4a và UU' = 6a. Tính diện tích thiết diện của khối lăng trụ khi cắt bởi mặt phẳng (U'VW)."
+    },
+    {
+      "case_id": "P13A-SEC-03",
+      "stratum": "plane_section",
+      "expected_status": "SERVED",
+      "text": "Cho hình lập phương KLMN.K'L'M'N' cạnh 4a. Gọi I là trung điểm của KK', J là trung điểm của LL'. Hãy dựng thiết diện của hình lập phương cắt bởi mặt phẳng (IJM')."
+    },
+    {
+      "case_id": "P13A-SEC-04",
+      "stratum": "plane_section",
+      "expected_status": "SERVED",
+      "text": "Cho khối chóp V.KLMN có đáy KLMN là hình vuông cạnh 6a, VK vuông góc với (KLMN) và VK = 6a. Gọi I là trung điểm của VM. Dựng thiết diện của khối chóp cắt bởi mặt phẳng đi qua K, L và I."
+    },
+    {
+      "case_id": "P13A-SEC-05",
+      "stratum": "plane_section",
+      "expected_status": "SERVED",
+      "text": "Cho hình hộp chữ nhật PQRS.P'Q'R'S' có PQ = 4a, PS = 6a, PP' = 8a. Tính diện tích thiết diện tạo bởi mặt phẳng (P'QS)."
+    },
+    {
+      "case_id": "P13A-SEC-06",
+      "stratum": "plane_section",
+      "expected_status": "SERVED",
+      "text": "Cho hình chóp T.KLMN có đáy KLMN là hình vuông cạnh 4a, TK vuông góc với (KLMN) và TK = 4a. Mặt phẳng (P) qua trung điểm J của TK và song song với (KLMN). Dựng thiết diện của khối chóp cắt bởi (P)."
+    },
+    {
+      "case_id": "P13A-CRV-01",
+      "stratum": "curved_solid",
+      "expected_status": "SERVED",
+      "text": "Xét hình lăng trụ đứng BHK.B'H'K' có mặt đáy BHK là tam giác vuông tại B, BH = 6, BK = 8 và cạnh bên BB' = 24. Gọi (I) là mặt cầu ngoại tiếp lăng trụ BHK.B'H'K'. Xác định bán kính mặt cầu (I)."
+    },
+    {
+      "case_id": "P13A-CRV-02",
+      "stratum": "curved_solid",
+      "expected_status": "SERVED",
+      "text": "Cho hình lập phương KLMN.K'L'M'N' cạnh 2a. Gọi (I) là mặt cầu ngoại tiếp hình lập phương KLMN.K'L'M'N'. Tính bán kính của mặt cầu (I)."
+    },
+    {
+      "case_id": "P13A-CRV-03",
+      "stratum": "curved_solid",
+      "expected_status": "SERVED",
+      "text": "Xét hình nón có đỉnh J, chiều cao bằng 12a và bán kính đáy bằng 5a. Tính thể tích khối nón."
+    },
+    {
+      "case_id": "P13A-CRV-04",
+      "stratum": "curved_solid",
+      "expected_status": "SERVED",
+      "text": "Cho hình nón đỉnh K có thiết diện qua trục là tam giác đều cạnh 6a. Tính thể tích khối nón."
+    },
+    {
+      "case_id": "P13A-CRV-05",
+      "stratum": "curved_solid",
+      "expected_status": "SERVED",
+      "text": "Cho hình trụ có tâm hai đáy là T và T', bán kính đáy bằng 4a và chiều cao bằng 7a. Tính diện tích xung quanh của hình trụ."
+    },
+    {
+      "case_id": "P13A-CRV-06",
+      "stratum": "curved_solid",
+      "expected_status": "SERVED",
+      "text": "Cho khối chóp B.DEFG có đáy DEFG là hình chữ nhật với DE = 6a, DG = 8a, cạnh bên BD vuông góc với mặt phẳng đáy (DEFG) và BD = 24a. Tính bán kính mặt cầu ngoại tiếp khối chóp B.DEFG."
+    },
+    {
+      "case_id": "P13A-INT-01",
+      "stratum": "intersection",
+      "expected_status": "SERVED",
+      "text": "Cho hình chóp T.DEFG có đáy DEFG là hình vuông cạnh 4a, TD vuông góc với (DEFG) và TD = 5a. Gọi M là trung điểm của TF. Dựng giao tuyến của hai mặt phẳng (TDF) và (EMG)."
+    },
+    {
+      "case_id": "P13A-INT-02",
+      "stratum": "intersection",
+      "expected_status": "SERVED",
+      "text": "Cho lăng trụ đứng MNP.M'N'P' có đáy MNP là tam giác vuông tại M, MN = 6a, MP = 8a và MM' = 10a. Gọi J là trung điểm của M'P'. Dựng giao tuyến của hai mặt phẳng (MNP) và (N'MJ)."
+    },
+    {
+      "case_id": "P13A-INT-03",
+      "stratum": "intersection",
+      "expected_status": "SERVED",
+      "text": "Cho hình chóp K.UVWX có đáy UVWX là hình vuông cạnh 6a, KU vuông góc với (UVWX) và KU = 6a. Dựng giao tuyến của hai mặt phẳng (KUV) và (KWX)."
+    },
+    {
+      "case_id": "P13A-INT-04",
+      "stratum": "intersection",
+      "expected_status": "SERVED",
+      "text": "Cho tứ diện V.RST có VR vuông góc với (RST), VR = 4a, RS = 3a, RT = 4a và tam giác RST vuông tại R. Gọi E là trung điểm của VT. Dựng giao tuyến của hai mặt phẳng (VRS) và (RET)."
+    },
+    {
+      "case_id": "P13A-NONUM-01",
+      "stratum": "no_numeric",
+      "expected_status": "SERVED",
+      "text": "Xét hình lập phương WXYZ.W'X'Y'Z'. Không cần biết độ dài cạnh, hãy xác định góc giữa đường thẳng WY' và mặt phẳng (WXYZ)."
+    },
+    {
+      "case_id": "P13A-NONUM-02",
+      "stratum": "no_numeric",
+      "expected_status": "SERVED",
+      "text": "Xét khối lập phương HIKL.H'I'K'L'. Không cần cung cấp kích thước cạnh, hãy tính góc giữa hai đường thẳng HK' và IL'."
+    },
+    {
+      "case_id": "P13A-NONUM-03",
+      "stratum": "no_numeric",
+      "expected_status": "SERVED",
+      "text": "Cho tứ diện đều MNOP. Hãy xác định góc giữa hai đường thẳng MN và OP."
+    },
+    {
+      "case_id": "P13A-NONUM-04",
+      "stratum": "no_numeric",
+      "expected_status": "SERVED",
+      "text": "Cho hình lập phương DEFG.D'E'F'G'. Xác định góc nhị diện giữa hai mặt phẳng (D'EG) và (DEFG)."
+    },
+    {
+      "case_id": "P13A-PARAPHRASE-01",
+      "stratum": "paraphrase_recovery",
+      "expected_status": "SERVED",
+      "text": "Giả sử ta có hình chóp P.KLMN với đáy KLMN là hình vuông có cạnh bằng 3a; đường thẳng PK vuông góc với mặt phẳng đáy (KLMN) và PK = 4a. Khi đó hãy tính khoảng cách từ K đến mặt phẳng (PLN)."
+    },
+    {
+      "case_id": "P13A-PARAPHRASE-02",
+      "stratum": "paraphrase_recovery",
+      "expected_status": "SERVED",
+      "text": "Giả sử ta có khối tứ diện E.GHK với EG vuông góc với đáy (GHK), biết EG = 6a, tam giác GHK vuông tại G với GH = 3a và GK = 4a. Khi đó xác định thể tích khối tứ diện E.GHK."
+    },
+    {
+      "case_id": "P13A-PARAPHRASE-03",
+      "stratum": "paraphrase_recovery",
+      "expected_status": "SERVED",
+      "text": "Xét khối lăng trụ đứng PQR.P'Q'R' có đáy PQR là tam giác vuông cân tại P với PQ = 5a và cạnh bên PP' = 8a. Hãy xác định thể tích khối lăng trụ."
+    },
+    {
+      "case_id": "P13A-PARAPHRASE-04",
+      "stratum": "paraphrase_recovery",
+      "expected_status": "SERVED",
+      "text": "Cho trước hình chóp K.DEFG có đáy DEFG là hình vuông cạnh 5a, đường cao KD = 5a vuông góc với mặt phẳng (DEFG). Hãy xác định góc giữa đường thẳng KF và mặt phẳng (DEFG)."
+    },
+    {
+      "case_id": "P13A-NEG-01",
+      "stratum": "missing_dimension",
+      "expected_status": "REFUSED",
+      "text": "Xét khối chóp R.XYZ có đáy XYZ là tam giác đều cạnh 5a, đường thẳng RX vuông góc với mặt phẳng (XYZ). Hãy tính thể tích khối chóp R.XYZ."
+    },
+    {
+      "case_id": "P13A-NEG-02",
+      "stratum": "missing_dimension",
+      "expected_status": "REFUSED",
+      "text": "Xét khối chóp V.XYZW với đáy XYZW là hình chữ nhật có chiều dài XY = 7a, cạnh bên VX vuông góc với (XYZW) và VX = 9a. Xác định khoảng cách từ X tới mặt phẳng (VYZ)."
+    },
+    {
+      "case_id": "P13A-NEG-03",
+      "stratum": "ambiguous_missing_operand",
+      "expected_status": "REFUSED",
+      "text": "Cho hình chóp R.UVW có đáy UVW là tam giác đều cạnh 4a, RU vuông góc với (UVW) và RU = 6a. Gọi I là trung điểm rồi tính khoảng cách từ I đến (RVW)."
+    },
+    {
+      "case_id": "P13A-NEG-04",
+      "stratum": "non_equiv_guard",
+      "expected_status": "REFUSED",
+      "text": "Cho hình chóp K.RST có đáy RST là tam giác đều cạnh 2a, KR vuông góc với (RST) và KR = 4a. Biết điểm I thỏa mãn IK = IR. Tính khoảng cách từ I đến (KST)."
+    },
+    {
+      "case_id": "P13A-NEG-05",
+      "stratum": "non_equiv_guard",
+      "expected_status": "REFUSED",
+      "text": "Cho hình chóp M.PQRS có đáy PQRS là hình vuông cạnh 3a, MP vuông góc với (PQRS), MP = 5a. Biết điểm J sao cho JM = JR. Tính thể tích khối chóp J.PQRS."
+    },
+    {
+      "case_id": "P13A-NEG-06",
+      "stratum": "contradiction",
+      "expected_status": "REFUSED",
+      "text": "Cho hình chóp N.PQR có đáy PQR là tam giác vuông tại P, PQ = 3a, PR = 4a, QR = 7a, NP vuông góc với (PQR) và NP = 5a. Tính thể tích khối chóp N.PQR."
+    },
+    {
+      "case_id": "P13A-NEG-07",
+      "stratum": "contradiction",
+      "expected_status": "REFUSED",
+      "text": "Cho tứ diện V.BCD có tam giác BCD vuông tại B, BC = 5a, BD = 12a, CD = 8a, VB vuông góc với (BCD) và VB = 6a. Tính thể tích tứ diện V.BCD."
+    },
+    {
+      "case_id": "P13A-NEG-08",
+      "stratum": "conditional",
+      "expected_status": "REFUSED",
+      "text": "Cho hình chóp T.EFGH có đáy EFGH là hình vuông cạnh 4a, TE vuông góc với (EFGH). Nếu TE = 8a thì hãy tính khoảng cách từ E đến (TFH)."
+    },
+    {
+      "case_id": "P13A-NEG-09",
+      "stratum": "conditional",
+      "expected_status": "REFUSED",
+      "text": "Cho hình chóp Q.KLM có đáy KLM là tam giác đều cạnh 4a, QK vuông góc với (KLM). Giả sử QK = 6a thì tính thể tích khối chóp Q.KLM."
+    },
+    {
+      "case_id": "P13A-NEG-10",
+      "stratum": "yesno_question",
+      "expected_status": "REFUSED",
+      "text": "Cho hình chóp P.UVWX có đáy UVWX là hình vuông cạnh 4a, PU vuông góc với (UVWX) và PU = 6a. Mặt bên PUV có phải là tam giác vuông cân không? Tính thể tích khối chóp P.UVWX."
+    },
+    {
+      "case_id": "P13A-NEG-11",
+      "stratum": "out_of_scope_frustum",
+      "expected_status": "REFUSED",
+      "text": "Cho hình chóp cụt tứ giác đều EFGH.E'F'G'H' có cạnh đáy lớn bằng 8a, cạnh đáy nhỏ bằng 4a và đường cao bằng 6a. Tính diện tích toàn phần của hình chóp cụt đều."
+    },
+    {
+      "case_id": "P13A-NEG-12",
+      "stratum": "out_of_scope_domain",
+      "expected_status": "REFUSED",
+      "text": "Hãy tính tích phân xác định của hàm số y = 3x^2 - 4x + 1 trên đoạn từ 0 đến 2 và khảo sát sự biến thiên của đồ thị hàm số đó."
+    }
+  ]
+}

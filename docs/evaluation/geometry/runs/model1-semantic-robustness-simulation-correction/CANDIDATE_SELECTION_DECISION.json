@@ -1,0 +1,41 @@
+{
+  "schema": "p13-candidate-selection-decision/1",
+  "workstream": "Section_26",
+  "two_independent_decisions": {
+    "decision_1_ss1_development_candidate": {
+      "verdict": "ACCEPTED_AS_SS1_DEVELOPMENT_CANDIDATE",
+      "selected_arm": "Arm_H_P11Q5_F3_bounded_fallback_r2_v10",
+      "model_key": "p11-r2-mixed-q5_k_m",
+      "wire_format": "bounded_fallback_r2_v10",
+      "recovery_mode": "same_model_bounded",
+      "runtime_profile": "p4",
+      "preserved_comparator": "Arm_D_AxoV10R_P8S_hybrid (retained untouched)",
+      "preserved_production_fallback": "AxoV9 (qwen3-0.6b-axo-v9-q4_k_m, shared active_model.json untouched)",
+      "evidence": {
+        "ip3_41_isolated_r2_gain": "8/41 -> 28/41",
+        "p12l_slm_01_cold_warm_stability": "4/4 conditions verdict_stable=True",
+        "paired_5_workload_f3_vs_f4": "F3 104 served / 114 exp_match (SLM 8/43) vs F4 100 / 110 (SLM 4/43), 0 wrong_served",
+        "blind_54_live_e2e_arm_h_vs_arm_d": "Arm H 32/42 + 12/12 safe ([692.25] MiB) vs Arm D 32/42 + 12/12 safe ([847.29] MiB)",
+        "legacy_13_suites": "1071/1077 (99.44%), AxoV10-R preserved 41/41",
+        "linux_4c4g": "7/7 pos, 3/3 neg, wrong=0, peak_mib=1076.3, oom=0, leaked=False"
+      }
+    },
+    "decision_2_production_and_main_promotion": {
+      "verdict": "DEFERRED_BLOCKED_ON_INTEGRATED_BLOCKERS",
+      "merge_to_main_approved": false,
+      "active_model_json_modified": false,
+      "hybrid_default_route_changed": false,
+      "blocking_reasons": [
+        "HTTP_STUDENT_ANSWER_DISCLOSURE_RELEASE_BLOCKER remains OPEN in main.py (student HTTP JSON + cache still expose route_d.answers & kq_*)",
+        "SS2/Bridge/Registry/Adapter4 handoff blockers open (BLK-P12-SS2-MIDPOINT-MISSING-GOAL, BLK-P12-ADAPTER4-PRIME-SECTION-LABEL, BLK-P13-REGISTRY-OBLIQUE-PRISM-MATCH, CONTRACT_C1_UNNAMED_CURVED_SOLIDS)",
+        "INDEPENDENT_H1_VALIDATION = NOT_MEASURED (protected holdout H-1 never accessed by SS1)",
+        "PRODUCTION_DEPLOYMENT_VERIFIED = NO"
+      ],
+      "next_gate": "STOP_AT_OWNER_REVIEW"
+    }
+  },
+  "storage_and_integrity": {
+    "all_preserved_comparators_intact": true,
+    "active_model_json_sha256": "acbec944512b6fcdc589f844876bb7f1802d472d1b43702c9e6af99232db211d"
+  }
+}

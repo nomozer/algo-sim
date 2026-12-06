@@ -1,0 +1,207 @@
+{
+  "schema": "p13-exposure-registry/1",
+  "workstream": "H",
+  "total_exposed_corpora": 24,
+  "total_exposed_prompts": 1552,
+  "corpora": [
+    {
+      "corpus_id": "D-144",
+      "tier": "legacy_regression",
+      "count": 144,
+      "normalized_corpus_sha256_prefix": "efc9811135f50a15",
+      "blind_acceptance_eligible": false,
+      "notes": "Historical Phase 1-11 regression / prospective suite"
+    },
+    {
+      "corpus_id": "lfa_nf_12",
+      "tier": "legacy_regression",
+      "count": 12,
+      "normalized_corpus_sha256_prefix": "35b7545fecbfb9d3",
+      "blind_acceptance_eligible": false,
+      "notes": "Historical Phase 1-11 regression / prospective suite"
+    },
+    {
+      "corpus_id": "Prospective-28",
+      "tier": "legacy_regression",
+      "count": 28,
+      "normalized_corpus_sha256_prefix": "d78ff15934ebe74a",
+      "blind_acceptance_eligible": false,
+      "notes": "Historical Phase 1-11 regression / prospective suite"
+    },
+    {
+      "corpus_id": "SLM_V9_UNSEEN_40_STRATIFIED",
+      "tier": "legacy_regression",
+      "count": 40,
+      "normalized_corpus_sha256_prefix": "f10b2f6d224fb538",
+      "blind_acceptance_eligible": false,
+      "notes": "Historical Phase 1-11 regression / prospective suite"
+    },
+    {
+      "corpus_id": "SLM_V9_UNSEEN_110_REMAINDER",
+      "tier": "legacy_regression",
+      "count": 110,
+      "normalized_corpus_sha256_prefix": "f0619e3061d9c0f2",
+      "blind_acceptance_eligible": false,
+      "notes": "Historical Phase 1-11 regression / prospective suite"
+    },
+    {
+      "corpus_id": "LFCA-120",
+      "tier": "legacy_regression",
+      "count": 164,
+      "normalized_corpus_sha256_prefix": "19f0abfb727481e2",
+      "blind_acceptance_eligible": false,
+      "notes": "Historical Phase 1-11 regression / prospective suite"
+    },
+    {
+      "corpus_id": "LFCA-80",
+      "tier": "legacy_regression",
+      "count": 104,
+      "normalized_corpus_sha256_prefix": "b310065368348f95",
+      "blind_acceptance_eligible": false,
+      "notes": "Historical Phase 1-11 regression / prospective suite"
+    },
+    {
+      "corpus_id": "IP-3_188",
+      "tier": "legacy_regression",
+      "count": 188,
+      "normalized_corpus_sha256_prefix": "8ffd22287d772a98",
+      "blind_acceptance_eligible": false,
+      "notes": "Historical Phase 1-11 regression / prospective suite"
+    },
+    {
+      "corpus_id": "Model1-Gen-Invariance-64",
+      "tier": "legacy_regression",
+      "count": 64,
+      "normalized_corpus_sha256_prefix": "c7e3b923dd11ecf2",
+      "blind_acceptance_eligible": false,
+      "notes": "Historical Phase 1-11 regression / prospective suite"
+    },
+    {
+      "corpus_id": "Prospective-75_text",
+      "tier": "legacy_regression",
+      "count": 54,
+      "normalized_corpus_sha256_prefix": "d84b9eff387bdf78",
+      "blind_acceptance_eligible": false,
+      "notes": "Historical Phase 1-11 regression / prospective suite"
+    },
+    {
+      "corpus_id": "Stress_11_Clauses",
+      "tier": "legacy_regression",
+      "count": 3,
+      "normalized_corpus_sha256_prefix": "80c5b1a7eda4ef70",
+      "blind_acceptance_eligible": false,
+      "notes": "Historical Phase 1-11 regression / prospective suite"
+    },
+    {
+      "corpus_id": "Fresh-72",
+      "tier": "legacy_regression",
+      "count": 72,
+      "normalized_corpus_sha256_prefix": "2907f263bca9a5ed",
+      "blind_acceptance_eligible": false,
+      "notes": "Historical Phase 1-11 regression / prospective suite"
+    },
+    {
+      "corpus_id": "Phase3-88",
+      "tier": "legacy_regression",
+      "count": 88,
+      "normalized_corpus_sha256_prefix": "21d87c25a1699e90",
+      "blind_acceptance_eligible": false,
+      "notes": "Historical Phase 1-11 regression / prospective suite"
+    },
+    {
+      "corpus_id": "Phase4-60",
+      "tier": "legacy_regression",
+      "count": 60,
+      "normalized_corpus_sha256_prefix": "71c4f36a275ce1b8",
+      "blind_acceptance_eligible": false,
+      "notes": "Historical Phase 1-11 regression / prospective suite"
+    },
+    {
+      "corpus_id": "IP3-41",
+      "tier": "diagnostic_and_legacy",
+      "count": 41,
+      "normalized_corpus_sha256_prefix": "7f9aef2e6d1ee53b",
+      "blind_acceptance_eligible": false,
+      "notes": "Gold typed-fact schema/kernel diagnostic set"
+    },
+    {
+      "corpus_id": "Phase12_Live_24",
+      "tier": "cycle1_dev_regression",
+      "count": 24,
+      "normalized_corpus_sha256_prefix": "86921c76e947fd8d",
+      "blind_acceptance_eligible": false,
+      "notes": "Phase 12 acceptance corpus — demoted to regression-only in Phase 13"
+    },
+    {
+      "corpus_id": "PERT-ABC",
+      "tier": "perturbation_diagnostic",
+      "count": 18,
+      "normalized_corpus_sha256_prefix": "caf8d6627a8a6b34",
+      "blind_acceptance_eligible": false,
+      "notes": "Workstream B/F invariant perturbation probes"
+    },
+    {
+      "corpus_id": "Primitives_Compositional_12",
+      "tier": "diagnostic_compositional",
+      "count": 12,
+      "normalized_corpus_sha256_prefix": "d4456dd95d5c5335",
+      "blind_acceptance_eligible": false,
+      "notes": "Workstream B 12 compositional/guard probes"
+    },
+    {
+      "corpus_id": "P9_train",
+      "tier": "historical_train_or_holdout",
+      "count": 75,
+      "normalized_corpus_sha256_prefix": "324b7cf5a641b65a",
+      "blind_acceptance_eligible": false,
+      "notes": "Exposed historical study dataset (<AXO_STORAGE>/research/SS1/semantic-representation-20261206/learning/train.jsonl)"
+    },
+    {
+      "corpus_id": "P9_validation",
+      "tier": "historical_train_or_holdout",
+      "count": 20,
+      "normalized_corpus_sha256_prefix": "8bd67f1c73a58973",
+      "blind_acceptance_eligible": false,
+      "notes": "Exposed historical study dataset (<AXO_STORAGE>/research/SS1/semantic-representation-20261206/learning/validation.jsonl)"
+    },
+    {
+      "corpus_id": "P9_holdout",
+      "tier": "historical_train_or_holdout",
+      "count": 54,
+      "normalized_corpus_sha256_prefix": "cd13e8d714465c09",
+      "blind_acceptance_eligible": false,
+      "notes": "Exposed historical study dataset (<AXO_STORAGE>/research/SS1/semantic-representation-20261206/learning/holdout.jsonl)"
+    },
+    {
+      "corpus_id": "P9_curved_holdout",
+      "tier": "historical_train_or_holdout",
+      "count": 8,
+      "normalized_corpus_sha256_prefix": "a3769cb13d391eea",
+      "blind_acceptance_eligible": false,
+      "notes": "Exposed historical study dataset (<AXO_STORAGE>/research/SS1/semantic-representation-20261206/curved/holdout.jsonl)"
+    },
+    {
+      "corpus_id": "P10_holdout",
+      "tier": "historical_train_or_holdout",
+      "count": 69,
+      "normalized_corpus_sha256_prefix": "8b0a078a3634e97c",
+      "blind_acceptance_eligible": false,
+      "notes": "Exposed historical study dataset (<AXO_STORAGE>/research/SS1/semantic-learning-generalization-20261206/dataset/holdout.jsonl)"
+    },
+    {
+      "corpus_id": "P11_holdout",
+      "tier": "historical_train_or_holdout",
+      "count": 100,
+      "normalized_corpus_sha256_prefix": "e4aa4d07bda41560",
+      "blind_acceptance_eligible": false,
+      "notes": "Exposed historical study dataset (<AXO_STORAGE>/research/SS1/semantic-reliability-hybrid-20261206/datasets/holdout_p11.jsonl)"
+    },
+    {
+      "corpus_id": "H-1_Protected_Holdout",
+      "tier": "INDEPENDENT_EXTERNAL_H1",
+      "count": null,
+      "blind_acceptance_eligible": true,
+      "notes": "NEVER ACCESSED by SS1 automation; INDEPENDENT_H1_VALIDATION = NOT_MEASURED."
+    }
+  ]
+}

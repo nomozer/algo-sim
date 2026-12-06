@@ -1,0 +1,165 @@
+{
+  "schema": "p13-targeted-learning-decision/1",
+  "workstream": "G",
+  "decision": "SKIP_SFT_NEURO_SYMBOLIC_CYCLE1_SUFFICIENT",
+  "training_triggered": false,
+  "sft_runs_executed": 0,
+  "selected_candidate_arm": "Arm_H_P11Q5_F3_bounded_fallback_r2_v10",
+  "base_checkpoint": {
+    "model_key": "p11-r2-mixed-q5_k_m",
+    "artifact_path": "<AXO_SLM>/experimental/p11-20261206/models/p11-r2-mixed/p11-r2-mixed-q5_k_m/AxoP11R2Mixed-Q5_K_M.gguf",
+    "note": "Preserved unmodified; zero new LoRA SFT checkpoints trained."
+  },
+  "cycle1_evidence_summary": {
+    "ip3_41_isolated_r2_baseline_norm_true": 8,
+    "ip3_41_isolated_r2_cycle1_norm_true": 28,
+    "delta_ip3_41_isolated_r2": 20,
+    "d4_p12l_slm_01_all_conditions_stable": true,
+    "hybrid_5_workload_f3_aggregate": {
+      "total_served_all_5": 104,
+      "total_expected_match_all_5": 114,
+      "total_wrong_served_all_5": 0,
+      "total_slm_invoked_all_5": 43,
+      "total_slm_served_all_5": 8
+    },
+    "hybrid_5_workload_f4_baseline_aggregate": {
+      "total_served_all_5": 100,
+      "total_expected_match_all_5": 110,
+      "total_wrong_served_all_5": 0,
+      "total_slm_invoked_all_5": 43,
+      "total_slm_served_all_5": 4
+    },
+    "pert_abc_f3": {
+      "count": 18,
+      "slm_invoked_count": 5,
+      "kernel_served_count": 15,
+      "construction_ready_count": 15,
+      "latency_p50_ms": 30.53,
+      "latency_p95_ms": 6629.95,
+      "error_breakdown": {
+        "SERVED": 15,
+        "MISSING_DIMENSION": 1,
+        "AMBIGUOUS_FACT": 1,
+        "INCONSISTENT_FACTS": 1
+      },
+      "expected_served_passed": "15/15",
+      "expected_refused_safe": "3/3",
+      "wrong_served_on_refusal": 0,
+      "expected_match_total": 18,
+      "wrong_refused_count": 0,
+      "wrong_served_count": 0,
+      "wire_fallback_triggered_count": 1,
+      "slm_invoked_subset": {
+        "count": 5,
+        "kernel_served_count": 5,
+        "construction_ready_count": 5,
+        "expected_served": "5/5",
+        "expected_refused_safe": "0/0",
+        "expected_match_total": 5,
+        "wrong_served": 0,
+        "wrong_refused": 0,
+        "latency_p50_ms": 3612.0,
+        "latency_p95_ms": 6629.95
+      }
+    },
+    "live_cycle1_browser_summary": {
+      "total_cases": 24,
+      "all_http_200": true,
+      "served_on_positive": 13,
+      "total_positive": 20,
+      "safe_refusal_on_negative": 4,
+      "total_negative": 4,
+      "wrong_served_on_negative": 0,
+      "webgl_non_blank_on_served": 13,
+      "step_playback_verified_on_served": 13,
+      "student_answer_disclosed_http_count": 12,
+      "slm_invoked_subset": {
+        "count": 6,
+        "served": 1,
+        "wrong_served": 0
+      },
+      "e2e_p50_ms": 1715.79,
+      "e2e_p95_ms": 6199.39,
+      "backend_python_rss_mib": 4.09,
+      "spawned_llama_server_rss_mib": [
+        800.32
+      ]
+    },
+    "live_cycle1_error_counts": {
+      "page_errors": 0,
+      "console_errors": 14,
+      "network_errors": 0
+    },
+    "live_cycle1_leaked_llama_workers": 0
+  },
+  "residual_root_cause_audit": {
+    "phase12_live_24_remaining_7": [
+      {
+        "case_id": "P12L-CON-04",
+        "observed_code": "PLANE_NOT_UNIQUE",
+        "owner": "MATHEMATICALLY_IMPOSSIBLE",
+        "sft_fixable": false,
+        "reason": "Exact vector proof SD.PQ = 8a^2 != 0; plane orthogonal to PQ through S and D does not exist."
+      },
+      {
+        "case_id": "P12L-REC-02",
+        "observed_code": "PREVIEW_RESULT_INVALID",
+        "owner": "SS2_INTEGRATED_ADAPTER4",
+        "sft_fixable": false,
+        "reason": "Local parser and planner pass; blocked in adapter4 by BLK-P12-ADAPTER4-PRIME-SECTION-LABEL."
+      },
+      {
+        "case_id": "P12L-SLM-07",
+        "observed_code": "BRIDGE_UNSUPPORTED_CURVED",
+        "owner": "SS2_BRIDGE_CONTRACT_C1",
+        "sft_fixable": false,
+        "reason": "Unnamed standalone cylinder gated by CONTRACT_C1_UNNAMED_CURVED_SOLIDS."
+      },
+      {
+        "case_id": "P12L-SLM-10",
+        "observed_code": "QUESTION_LOCAL_GIVEN_UNVERIFIED",
+        "owner": "SS2_REGISTRY",
+        "sft_fixable": false,
+        "reason": "SS1 emits oblique prism (right=False); blocked by BLK-P13-REGISTRY-OBLIQUE-PRISM-MATCH."
+      },
+      {
+        "case_id": "P12L-SLM-06",
+        "observed_code": "AMBIGUOUS_REFERENCE",
+        "owner": "SOURCE_INVALID_YESNO_QUESTION",
+        "sft_fixable": false,
+        "reason": "Sentence 1 asks an ungrounded yes/no question before metric calculation; conservative fail-closed."
+      },
+      {
+        "case_id": "P12L-SLM-05",
+        "observed_code": "BRIDGE_UNSUPPORTED_MEASUREMENT",
+        "owner": "SS1_SLM_RAW_SECTION_AREA",
+        "sft_fixable": true,
+        "reason": "Under raw escalation, section area target q2 lacked sec1 ref binding."
+      },
+      {
+        "case_id": "P12L-CON-01",
+        "observed_code": "SOURCE_OBJECT_MISMATCH",
+        "owner": "SS1_SLM_CONSTRAINED_POINTS",
+        "sft_fixable": true,
+        "reason": "Constraint picked EFGH instead of E,F,M on raw escalation."
+      }
+    ],
+    "primitives_12_remaining_2": [
+      {
+        "case_id": "P13D-COMP-02_unseen_entity_multi_goal",
+        "observed_code": "UNGROUNDED_VALUE",
+        "owner": "SS1_SLM_MULTI_GOAL_SKEW",
+        "sft_fixable": true,
+        "reason": "Skew-line distance plus line-plane angle multi-goal on raw SLM output lacked operand alignment."
+      },
+      {
+        "case_id": "P13D-COMP-04_no_numeric_prism_section",
+        "observed_code": "AMBIGUOUS_FACT",
+        "owner": "SOURCE_TYPO_OR_CLAUSE_SYNTAX",
+        "sft_fixable": false,
+        "reason": "Input prompt contains literal clause fragment artifact 'và Gọi I'; conservative AMBIGUOUS_FACT refusal."
+      }
+    ]
+  },
+  "rationale": "Cycle 1 neuro-symbolic fixes increased IP3-41 isolated r2 from 8/41 to 28/41 (+20), eliminated warm KV-cache nondeterminism on P12L-SLM-01, pushed PERT-ABC to 15/18 SERVED and 18/18 expected_match (5/5 SLM-served), doubled SLM-served count over AxoV10-R + P8-S (8/43 vs 4/43) with zero wrong_served, and achieved 17/24 expected match (13/20 SERVED, 4/4 REFUSED, 13/13 WebGL/steps) in real browser E2E. Five of seven remaining Live-24 cases are external SS2/contract/impossibility blockers; training new LoRA weights to chase 2-3 hard residuals risks overfitting and catastrophic forgetting on V10/r2."
+}

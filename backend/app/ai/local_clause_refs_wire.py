@@ -601,6 +601,48 @@ def lower(problem_text: str, raw: str) -> dict[str, Any]:
     if solids_out:
         out["solids"] = solids_out
 
+    def _localize_premise_quote(p_kind: str, p_quote: str, p_args: dict[str, Any]) -> str:
+        """Select a narrower verbatim comma/semicolon sub-span when multiple constructions share one sentence."""
+        if p_kind not in (
+            "midpoint", "point_is_midpoint", "orthogonal_projection", "orthogonal_projection_line",
+            "point_is_foot", "centroid", "point_is_centroid", "intersect_line_line", "intersect_line_plane",
+            "segment_length", "divide_segment", "point_divides_segment",
+        ):
+            return p_quote
+        if "," not in p_quote and ";" not in p_quote:
+            return p_quote
+        req_pts: list[str] = []
+        for v in p_args.values():
+            if isinstance(v, list):
+                req_pts.extend(str(x).replace("′", "'") for x in v)
+            elif isinstance(v, str) and v not in ("s1", "s2") and re.fullmatch(r"[A-Z][0-9]*'?", v.replace("′", "'")):
+                req_pts.append(v.replace("′", "'"))
+        cue_map = {
+            "midpoint": ("trung điểm", "chính giữa"),
+            "point_is_midpoint": ("trung điểm", "chính giữa"),
+            "orthogonal_projection": ("hình chiếu", "chiếu"),
+            "orthogonal_projection_line": ("hình chiếu", "chiếu"),
+            "point_is_foot": ("hình chiếu", "chân đường"),
+            "centroid": ("trọng tâm",),
+            "point_is_centroid": ("trọng tâm",),
+            "intersect_line_line": ("giao điểm", "cắt"),
+            "intersect_line_plane": ("giao điểm", "cắt"),
+            "segment_length": ("=", "bằng", "dài", "cạnh", "chiều cao", "đường cao"),
+        }
+        cues = cue_map.get(p_kind, ())
+        parts = [seg.strip() for seg in re.split(r"[,;]+", p_quote) if seg.strip()]
+        best: str | None = None
+        for seg in parts:
+            seg_norm = seg.replace("′", "'")
+            if seg not in problem_text:
+                continue
+            if cues and not any(c in seg.lower() for c in cues):
+                continue
+            if all(re.search(rf"(?<![A-Z0-9']){re.escape(pt)}(?![A-Z0-9'])", seg_norm) or pt in seg_norm for pt in req_pts):
+                if best is None or len(seg) < len(best):
+                    best = seg
+        return best or p_quote
+
     # Premises
     premises_out: list[dict[str, Any]] = []
     for row in doc.get("p") or []:
@@ -608,6 +650,8 @@ def lower(problem_text: str, raw: str) -> dict[str, Any]:
             raise WireV2Error("Invalid premise row.")
         quote = clause_at(row[0])
         sid, kind = str(row[1]), str(row[2])
+        if kind == "right_prism" and "xiên" in quote.lower() and "đứng" not in quote.lower():
+            continue
         tail = row[3:]
         args: dict[str, Any] = {}
         if kind in _P_BASE_CHAIN:
@@ -658,16 +702,64 @@ def lower(problem_text: str, raw: str) -> dict[str, Any]:
                 elif kind_tag == "pt":
                     args[fname] = _single_ref(val)
                 else:
-                    args[fname] = str(val).strip()
+                    sval = str(val).strip()
+                    if fname == "value" and kind == "vertex_angle":
+                        sval = re.sub(r"(?:°|\s*độ)$", "", sval, flags=re.IGNORECASE).strip()
+                    args[fname] = sval
         elif kind in _P_QUAD_SPEC:
             spec_fields = _P_QUAD_SPEC[kind]
             if len(tail) != len(spec_fields):
                 raise WireV2Error(f"Premise {kind} expects {len(spec_fields)} args.")
             for (fname, kind_tag, min_n), val in zip(spec_fields, tail):
-                args[fname] = _unpack_refs(val, min_len=min_n or 2) if kind_tag == "refs" else (_single_ref(val) if kind_tag == "pt" else str(val).strip())
+                if kind_tag == "refs":
+                    args[fname] = _unpack_refs(val, min_len=min_n or 2)
+                elif kind_tag == "pt":
+                    args[fname] = _single_ref(val)
+                else:
+                    args[fname] = str(val).strip()
         else:
             raise WireV2Error(f"Unknown premise kind {kind!r}.")
-        premises_out.append({"kind": kind, "args": args, "quote": quote, "solid_id": sid})
+        loc_quote = _localize_premise_quote(kind, quote, args)
+        premises_out.append({"kind": kind, "args": args, "quote": loc_quote, "solid_id": sid})
+
+    # Grounded polyhedral prism header entailment (never guesses on oblique prisms or missing metrics)
+    def _has_p(sk: str, kinds: tuple[str, ...]) -> bool:
+        return any(p["solid_id"] == sk and p["kind"] in kinds for p in premises_out)
+
+    for srec in solids_out:
+        if srec["solid_type"] != "prism" or "." not in srec["notation"]:
+            continue
+        sq = srec["quote"]
+        sq_low = sq.lower()
+        if "xiên" in sq_low and "đứng" not in sq_low:
+            continue
+        if not re.search(r"lăng\s+trụ\s+(?:tam\s+giác\s+|tứ\s+giác\s+)?đều|lăng\s+trụ\s+đứng|lập\s+phương|hộp\s+chữ\s+nhật", sq_low):
+            continue
+        sid = srec["solid_id"]
+        left_s, right_s = srec["notation"].split(".", 1)
+        b_verts = re.findall(r"[A-Z][0-9]*'*", left_s)
+        t_verts = re.findall(r"[A-Z][0-9]*'*", right_s)
+        if len(b_verts) < 3 or len(b_verts) != len(t_verts):
+            continue
+        if not _has_p(sid, ("right_prism",)):
+            premises_out.append({"kind": "right_prism", "args": {"base": b_verts, "top": t_verts}, "quote": sq, "solid_id": sid})
+        if "hộp chữ nhật" in sq_low and not _has_p(sid, ("rectangle", "base_is_rectangle")):
+            premises_out.append({"kind": "rectangle", "args": {"vertices": b_verts}, "quote": sq, "solid_id": sid})
+        if "lập phương" in sq_low:
+            edge_m = re.findall(r"(?<![A-Za-z0-9'])(?:bằng\s+|cạnh\s+)(\d*(?:[.,]\d+)?[a-z]?(?:√\d+)?(?:/\d+)?)(?![A-Za-z0-9√'])", sq)
+            has_non_edge = any(k in sq_low for k in ("đường chéo", "diện tích", "thể tích", "bán kính"))
+            if not _has_p(sid, ("regular_polygon", "base_is_square")):
+                if len(edge_m) == 1 and not has_non_edge:
+                    val = edge_m[0].replace(",", ".")
+                    premises_out.append({"kind": "regular_polygon", "args": {"vertices": b_verts, "side": val}, "quote": sq, "solid_id": sid})
+                    if not _has_p(sid, ("segment_length",)):
+                        premises_out.append({"kind": "segment_length", "args": {"segment": [b_verts[0], t_verts[0]], "value": val}, "quote": sq, "solid_id": sid})
+                else:
+                    premises_out.append({"kind": "regular_polygon", "args": {"vertices": b_verts}, "quote": sq, "solid_id": sid})
+            if not _has_p(sid, ("equal_length", "equal_segments")):
+                premises_out.append({"kind": "equal_length", "args": {"segment_a": [b_verts[0], t_verts[0]], "segment_b": [b_verts[0], b_verts[1]]}, "quote": sq, "solid_id": sid})
+        elif re.search(r"lăng\s+trụ\s+(?:tam\s+giác\s+|tứ\s+giác\s+)?đều", sq_low) and not _has_p(sid, ("regular_polygon", "base_is_square", "base_is_equilateral_triangle", "base_is_regular_polygon")):
+            premises_out.append({"kind": "regular_polygon", "args": {"vertices": b_verts}, "quote": sq, "solid_id": sid})
     if premises_out:
         out["premises"] = premises_out
 
@@ -734,13 +826,20 @@ def lower(problem_text: str, raw: str) -> dict[str, Any]:
     if raw_d_items:
         out["described_points"] = [ordered_d_map[did] for _, _, did, _, _ in raw_d_items]
 
-    # Derived sections
+    # Derived sections (de-duplicate IDs safely)
     x_out: list[dict[str, Any]] = []
+    seen_x_ids: set[str] = set()
     for row in doc.get("x") or []:
         if not isinstance(row, list) or len(row) < 5:
             raise WireV2Error("Invalid derived section row.")
         quote = clause_at(row[0])
-        sid, pk, xid, pname = str(row[1]), str(row[2]), str(row[3]), str(row[4]).replace("′", "'").strip()
+        sid, pk, xid_raw, pname = str(row[1]), str(row[2]), str(row[3]), str(row[4]).replace("′", "'").strip()
+        xid = xid_raw
+        suf = 2
+        while xid in seen_x_ids:
+            xid = f"{xid_raw}_{suf}"
+            suf += 1
+        seen_x_ids.add(xid)
         xrec: dict[str, Any] = {"section_id": xid, "target_solid_id": sid, "plane_kind": pk, "quote": quote}
         if pname:
             xrec["plane_name"] = pname
@@ -1157,5 +1256,332 @@ m-ratio-seg ::= "\\"length_ratio\\"" ws comma id-tok comma seg-ref comma seg-ref
 m-ratio-poly ::= "\\"area_ratio\\"" ws comma id-tok comma poly-ref comma poly-ref
 
 row-u ::= "[" ws cid comma ("\\"ambiguous\\"" | "\\"missing_operand\\"" | "\\"unrecognized_term\\"" | "\\"unsupported\\"") ws comma id-tok comma subj (comma role-list)? "]" ws
+'''
+    return (root + "\n" + rules.strip()).strip()
+
+
+def build_grammar_for_source(problem_text: str) -> str:
+    """Context-conditioned dynamic GBNF for `compact_clause_refs_v2`.
+
+    Bounds `cid`, whitespace (`ws ::= ""`), allowed solid families (preventing curved hallucinations on pure
+    polyhedra), harvested point tokens, solid notations, and source-grounded quantity tokens without changing the
+    `r2` wire contract.
+    """
+    clauses = split_verbatim_clauses(problem_text)
+    low = problem_text.lower()
+
+    def lit(s: str) -> str:
+        return json.dumps(s, ensure_ascii=False)
+
+    def alts(items: list[str]) -> str:
+        uniq = list(dict.fromkeys(items))
+        return " | ".join(lit(_compact_json(x)) for x in uniq)
+
+    cid_rule = " | ".join(lit(str(i)) for i in range(len(clauses)))
+
+    # Source-grounded curved solid gating (never confuse "lăng trụ" prism with cylinder)
+    curved_kinds: list[str] = []
+    if re.search(r"\b(?:hình|khối)\s+nón\s+cụt\b", low):
+        curved_kinds.append("cone_frustum")
+    if re.search(r"\b(?:hình|khối)\s+nón\b(?!\s+cụt)", low):
+        curved_kinds.append("cone")
+    if re.search(r"\b(?:hình|khối)\s+trụ\b|trụ\s+tròn\s+xoay", low):
+        curved_kinds.append("cylinder")
+    if re.search(r"\b(?:hình|khối|mặt)\s+cầu\b|bán\s+kính\s+mặt\s+cầu|ngoại\s+tiếp|nội\s+tiếp", low):
+        curved_kinds.append("sphere")
+
+    poly_kinds = []
+    if any(k in low for k in ("chóp", "tứ diện")):
+        poly_kinds.append("pyramid")
+    if any(k in low for k in ("lăng trụ", "lập phương", "hộp chữ nhật", "hình hộp")):
+        poly_kinds.append("prism")
+    if not poly_kinds and not curved_kinds:
+        poly_kinds = ["pyramid", "prism"]
+
+    # Harvest source points, solid notations, and numeric/symbolic quantities cleanly (never harvest Vietnamese words)
+    norm_src = problem_text.replace("′", "'")
+    pt_tokens: list[str] = []
+    for tok in re.findall(r"[A-Z][0-9]*'?(?![a-zà-ỹ])", norm_src):
+        if tok not in pt_tokens:
+            pt_tokens.append(tok)
+    if "′" in problem_text:
+        for tok in list(pt_tokens):
+            if "'" in tok:
+                p_tok = tok.replace("'", "′")
+                if p_tok not in pt_tokens:
+                    pt_tokens.append(p_tok)
+
+    solid_toks: list[str] = []
+    explicit_poly_solids: list[str] = []
+    for sm in re.findall(r"(?<![A-Za-zÀ-Ỹà-ỹ0-9'])[A-Z][A-Z0-9']*\.[A-Z][A-Z0-9']*(?![A-Za-zÀ-Ỹà-ỹ0-9'])", norm_src):
+        if sm not in solid_toks:
+            solid_toks.append(sm)
+            explicit_poly_solids.append(sm)
+    for tm in re.finditer(
+        r"\b(?:tứ\s+diện(?:\s+đều)?|lăng\s+trụ(?:\s+đứng|\s+đều|\s+xiên)?|hình\s+lập\s+phương|khối\s+lập\s+phương|hình\s+hộp(?:\s+chữ\s+nhật)?|khối\s+hộp(?:\s+chữ\s+nhật)?)\s+([A-Z][0-9']*(?:[A-Z][0-9']*){2,7})(?![A-Za-zÀ-Ỹà-ỹ0-9'])",
+        norm_src,
+        re.IGNORECASE | re.UNICODE,
+    ):
+        cand = tm.group(1)
+        if len(re.findall(r"[A-Z][0-9]*'?", cand)) >= 4 and cand not in solid_toks:
+            solid_toks.append(cand)
+            explicit_poly_solids.append(cand)
+    if "′" in problem_text:
+        for tok in list(solid_toks):
+            if "'" in tok:
+                p_tok = tok.replace("'", "′")
+                if p_tok not in solid_toks:
+                    solid_toks.append(p_tok)
+    if not solid_toks and not curved_kinds:
+        for m4 in re.findall(r"(?<![A-Za-zÀ-Ỹà-ỹ0-9'])[A-Z][0-9']*(?:[A-Z][0-9']*){3,7}(?![A-Za-zÀ-Ỹà-ỹ0-9'])", norm_src):
+            if m4 not in solid_toks:
+                solid_toks.append(m4)
+    if curved_kinds:
+        for p in pt_tokens:
+            for c_lit in (p, f"({p})", f"({p};{p})"):
+                if c_lit not in solid_toks:
+                    solid_toks.append(c_lit)
+        if "()" not in solid_toks:
+            solid_toks.append("()")
+
+    is_multi_solid = (
+        len(explicit_poly_solids) >= 2
+        or (bool(poly_kinds) and bool(curved_kinds))
+        or len(curved_kinds) >= 2
+        or any(w in low for w in ("ngoại tiếp", "nội tiếp", "tiếp xúc", "tỉ số thể tích", "tỷ số thể tích", "phần còn lại", "thể tích phần"))
+    )
+    is_multi_section = any(
+        w in low
+        for w in ("hai thiết diện", "2 thiết diện", "thiết diện thứ hai", "hai mặt cắt", "hai mặt phẳng cắt")
+    )
+
+    qty_tokens: list[str] = []
+    raw_qtys = re.findall(
+        r"(?<![A-Za-zÀ-Ỹà-ỹ])(?:\d+(?:[.,]\d+)?\s*)?(?:a(?:\s*√\s*\d+)?|\d+(?:[.,]\d+)?(?:\s*√\s*\d+)?)(?:/\d+)?(?![A-Za-zÀ-Ỹà-ỹ])",
+        norm_src,
+    )
+    for rq in raw_qtys:
+        cq = "".join(rq.split()).rstrip(".,;:")
+        if not cq:
+            continue
+        if len(cq) <= 18 and re.fullmatch(r"[A-Za-z0-9.,√π^²³()/+-]+", cq):
+            if cq not in qty_tokens:
+                qty_tokens.append(cq)
+    for qd in re.findall(r"\b(\d+(?:[.,]\d+)?)\s*(?:°|độ)\b", norm_src, re.IGNORECASE):
+        qdn = qd.replace(",", ".")
+        if qdn not in qty_tokens:
+            qty_tokens.append(qdn)
+    for base_q in ("1", "2", "3", "4", "1/2", "1/3", "2/3", "3/2", "a", "2a", "30", "45", "60", "90"):
+        if base_q not in qty_tokens and (
+            base_q in norm_src
+            or any(w in low for w in ("nửa", "gấp đôi", "hai lần", "ba lần", "chia", "tỉ số", "tỷ số", "vuông", "đều", "lập phương", "góc"))
+        ):
+            qty_tokens.append(base_q)
+    if not qty_tokens:
+        qty_tokens = ["a", "1", "2"]
+
+    vlabel_core_def = (
+        "vlabel-core ::= " + " | ".join(lit(tok) for tok in dict.fromkeys(pt_tokens))
+        if pt_tokens
+        else 'vlabel-core ::= [A-Z] [0-9]* ("\'" | "′")?'
+    )
+    poly_tok_rule = alts(solid_toks) if solid_toks else '"\\"" [@A-Za-z0-9_.′\'():*+/-]{1,24} "\\""'
+    qty_rule = alts(qty_tokens)
+    opt_qty_rule = f'({qty_rule}) | {lit(_compact_json(""))}'
+
+    has_section_cue = any(
+        k in low
+        for k in (
+            "thiết diện", "mặt cắt", "qua trục", "cắt bởi", "khi cắt", "cắt hình", "cắt khối",
+            "song song với mặt đáy", "cách đáy", "cách tâm", "cách trục", "nối tiếp",
+        )
+    )
+    has_inter_cue = "giao tuyến" in low
+    has_construct_only_cue = any(
+        k in low for k in ("dựng ", "vẽ ", "mô phỏng", "chỉ ra", "chỉ cần vẽ", "chỉ cần dựng", "không cần tính")
+    )
+    has_sec_or_con = has_section_cue or bool(curved_kinds) or is_multi_solid
+    has_goal_g = has_section_cue or has_inter_cue or has_construct_only_cue
+    allowed_secs = (
+        ["s", "p", "d"]
+        + (["x"] if has_sec_or_con else [])
+        + ["r"]
+        + (["g"] if has_goal_g else [])
+        + ["m", "u"]
+    )
+    sec_clauses_list: list[str] = []
+    for sec in allowed_secs:
+        if sec == "s":
+            s_body = "(row-s (comma row-s)?)?" if is_multi_solid else "row-s?"
+            sec_clauses_list.append(f' (comma {lit(_compact_json(sec))} sep "[" {s_body} "]")?')
+        else:
+            sec_clauses_list.append(f' (comma {lit(_compact_json(sec))} sep "[" (row-{sec} (comma row-{sec})*)? "]")?')
+    sec_clauses = "".join(sec_clauses_list)
+    root = f'root ::= "{{" {lit(_compact_json("v"))} sep {lit(_compact_json(WIRE_VERSION))}{sec_clauses} "}}"'
+
+    g_tails = ["g-obj"] + (["g-sec"] if has_section_cue else []) + ["g-hi"] + (["g-pair-tail"] if has_inter_cue else []) + (["g-der-tail"] if (has_section_cue and is_multi_solid) else [])
+    g_body_expr = " | ".join(g_tails)
+    m_vol_tgt = "sid" if not is_multi_solid else "(sid | poly-tok)"
+
+    noside_ops = [op for op in sorted(_P_BASE_CHAIN - _P_OPT_SIDE) if (op != "parallelogram" or "bình hành" in low) and (op not in ("rectangle", "base_is_rectangle") or "chữ nhật" in low)]
+    side_ops = [op for op in sorted(_P_OPT_SIDE) if (op != "rhombus" or "thoi" in low)]
+    if not side_ops:
+        side_ops = sorted(_P_OPT_SIDE)
+    p_base_noside = alts(noside_ops) if noside_ops else ""
+    p_base_side = alts(side_ops)
+    p_ptc_seg = alts(["base_is_right_triangle", "midpoint", "point_is_midpoint", "right_angle"])
+    p_ptc_poly = alts(["centroid", "point_is_centroid", "regular_pyramid"])
+    p_cc_ss = alts(["equal_length", "equal_segments", "line_perp_line", "perpendicular_lines"])
+    p_cc_sp = alts(["line_perp_plane", "perpendicular_line_plane"])
+    is_oblique_prism = ("lăng trụ xiên" in low) or (
+        "lăng trụ" in low
+        and "hình chiếu" in low
+        and not any(w in low for w in ("đứng", "đều", "lập phương", "hộp chữ nhật"))
+    )
+    cc_pp_ops = ["face_perpendicular_base", "plane_perp_base"] + ([] if is_oblique_prism else ["right_prism"])
+    p_cc_pp = alts(cc_pp_ops)
+    p_pt_pt = alts(sorted(_P_PT_PT))
+    p_cq_seg = alts(["segment_length"])
+    p_cq_poly = alts(["face_area"])
+    p_qty_only = alts(sorted(_P_QTY_ONLY))
+    p_tri_ppp = alts(["point_reflection"])
+    p_tri_ppr_p = alts(["orthogonal_projection", "point_is_foot"])
+    p_tri_ppr_l = alts(["orthogonal_projection_line"])
+    p_tri_prr_ll = alts(["intersect_line_line"])
+    p_tri_prr_lp = alts(["intersect_line_plane"])
+    p_tri_prq = alts(["divide_segment", "point_divides_segment", "vertex_angle"])
+    p_tri_rrq_ll = alts(["line_line_angle", "segment_ratio"])
+    p_tri_rrq_lp = alts(["line_plane_angle"])
+    p_tri_rrq_pp = alts(["plane_plane_angle"])
+    has_trapezoid = "thang" in low
+    p_tri_rrr = alts(["isosceles_trapezoid", "trapezoid"]) if has_trapezoid else ""
+    p_quad = alts(sorted(_P_QUAD_SPEC))
+    u_roles = alts(sorted(facts.MISSING_ROLES))
+    sid_rule = '"\\"s1\\"" | "\\"s2\\""' if is_multi_solid else '"\\"s1\\""'
+    sec_id_rule = '"\\"sec1\\"" | "\\"sec2\\""' if is_multi_section else '"\\"sec1\\""'
+    sec_tgt_rule = '"\\"sec:sec1\\"" | "\\"sec:sec2\\""' if is_multi_section else '"\\"sec:sec1\\""'
+    qual_prefix = '("s1" | "s2")' if is_multi_solid else '"s1"'
+    p_base_body = f'(({p_base_noside}) comma poly-ref) | (({p_base_side}) comma poly-ref (comma qty)?)' if p_base_noside else f'(({p_base_side}) comma poly-ref (comma qty)?)'
+    p_tri_trap = f' | (({p_tri_rrr}) comma quad-ref comma seg-ref comma seg-ref)' if p_tri_rrr else ""
+    has_plane_in_src = any(w in low for w in ("mặt", "đáy", "("))
+    m_lp_branch = " | m-lp" if has_plane_in_src else ""
+    m_pp_branch = " | m-pp" if has_plane_in_src else ""
+
+    s_tails: list[str] = []
+    if poly_kinds:
+        s_tails.append("s-poly-tail")
+    if curved_kinds:
+        s_tails.append("s-curved-tail")
+    if not s_tails:
+        s_tails = ["s-poly-tail"]
+
+    poly_tail_def = (
+        f's-poly-tail ::= ({alts(poly_kinds)}) comma sid comma poly-tok'
+        if poly_kinds
+        else 's-poly-tail ::= "\\"prism\\"" comma sid comma poly-tok'
+    )
+    curved_tail_def = (
+        f's-curved-tail ::= ({alts(curved_kinds)}) comma sid comma tok comma opt-qty comma opt-qty (comma opt-curved-tail (comma opt-curved-tail (comma opt-curved-tail (comma opt-curved-tail (comma opt-curved-tail)?)?)?)?)?'
+        if curved_kinds
+        else ""
+    )
+
+    rules = f'''
+ws ::= ""
+comma ::= ","
+sep ::= ":"
+cid ::= ({cid_rule})
+sid ::= {sid_rule}
+sec-id ::= {sec_id_rule}
+id-tok ::= "\\"" [a-z] [A-Za-z0-9_]{{0,11}} "\\""
+{vlabel_core_def}
+qual-core ::= {qual_prefix} "::" vlabel-core
+dref-core ::= "@" [A-Za-z] [A-Za-z0-9_]{{0,16}}
+vlabel ::= "\\"" vlabel-core "\\""
+ptref ::= "\\"" (vlabel-core | qual-core | dref-core) "\\""
+plane-pt ::= "\\"" (vlabel-core | qual-core | dref-core) "\\""
+opt-pname ::= vlabel | "\\"α\\"" | "\\"β\\"" | "\\"P\\"" | "\\"Q\\"" | "\\"\\""
+opt-curved-tail ::= ptref | sid | "\\"\\""
+poly-tok ::= {poly_tok_rule}
+tok ::= {poly_tok_rule}
+qty ::= {qty_rule}
+opt-qty ::= {opt_qty_rule}
+subj ::= vlabel | "\\"\\""
+role ::= ({u_roles})
+role-list ::= "[" (role (comma role)*)? "]"
+seg-chain ::= "\\"" vlabel-core vlabel-core "\\""
+seg-ref ::= seg-chain | ("[" ptref comma ptref "]")
+poly3-chain ::= "\\"" vlabel-core vlabel-core vlabel-core "\\""
+poly3-ref ::= poly3-chain | ("[" ptref comma ptref comma ptref "]")
+plane3-ref ::= poly3-chain | ("[" plane-pt comma plane-pt comma plane-pt "]")
+plane-chain ::= "\\"" vlabel-core vlabel-core vlabel-core (vlabel-core (vlabel-core (vlabel-core)?)?)? "\\""
+plane-ref ::= plane-chain | ("[" plane-pt comma plane-pt comma plane-pt (comma plane-pt)* "]")
+quad-chain ::= "\\"" vlabel-core vlabel-core vlabel-core vlabel-core "\\""
+quad-ref ::= quad-chain | ("[" plane-pt comma plane-pt comma plane-pt comma plane-pt "]")
+poly-ref ::= plane-ref
+ref2plus ::= seg-ref | poly-ref
+any-ref ::= ptref | seg-ref | poly-ref
+sec-tgt ::= {sec_tgt_rule}
+
+row-s ::= "[" cid comma ({" | ".join(s_tails)}) "]"
+{poly_tail_def}
+{curved_tail_def}
+
+row-p ::= "[" cid comma sid comma (p-base | p-ptc | p-cc | p-pp | p-cq | p-q | p-tri | p-quad) "]"
+p-base ::= {p_base_body}
+p-ptc ::= (({p_ptc_seg}) comma ptref comma seg-ref) | (({p_ptc_poly}) comma ptref comma poly-ref)
+p-cc ::= (({p_cc_ss}) comma seg-ref comma seg-ref) | (({p_cc_sp}) comma seg-ref comma plane-ref) | (({p_cc_pp}) comma plane-ref comma plane-ref)
+p-pp ::= ({p_pt_pt}) comma ptref comma ptref
+p-cq ::= (({p_cq_seg}) comma seg-ref comma qty) | (({p_cq_poly}) comma poly-ref comma qty)
+p-q ::= ({p_qty_only}) comma qty
+p-tri ::= (({p_tri_ppp}) comma ptref comma ptref comma ptref) | (({p_tri_ppr_p}) comma ptref comma ptref comma plane-ref) | (({p_tri_ppr_l}) comma ptref comma ptref comma seg-ref) | (({p_tri_prr_ll}) comma ptref comma seg-ref comma seg-ref) | (({p_tri_prr_lp}) comma ptref comma seg-ref comma plane-ref) | (({p_tri_prq}) comma ptref comma seg-ref comma qty) | (({p_tri_rrq_ll}) comma seg-ref comma seg-ref comma qty) | (({p_tri_rrq_lp}) comma seg-ref comma plane-ref comma qty) | (({p_tri_rrq_pp}) comma plane-ref comma plane-ref comma qty){p_tri_trap}
+p-quad ::= ({p_quad}) comma ptref comma seg-ref comma ptref comma qty
+
+row-d ::= "[" cid comma (d-mid | d-tri | d-proj-p | d-proj-l | d-ill | d-ilp) "]"
+d-mid ::= "\\"midpoint\\"" comma id-tok comma seg-ref
+d-tri ::= ("\\"centroid\\"" | "\\"orthocenter\\"" | "\\"circumcenter\\"") comma id-tok comma poly3-ref
+d-proj-p ::= "\\"orthogonal_projection\\"" comma id-tok comma ptref comma plane-ref
+d-proj-l ::= "\\"orthogonal_projection_line\\"" comma id-tok comma ptref comma seg-ref
+d-ill ::= "\\"intersect_line_line\\"" comma id-tok comma seg-ref comma seg-ref
+d-ilp ::= "\\"intersect_line_plane\\"" comma id-tok comma seg-ref comma plane-ref
+
+row-x ::= "[" cid comma sid comma (x-zero | x-dist | x-pt2-plane | x-pt2-line | x-pt3 | x-con) "]"
+x-zero ::= ("\\"axial_section\\"" | "\\"through_center\\"") comma sec-id comma opt-pname
+x-dist ::= ("\\"at_distance_from_center\\"" | "\\"parallel_to_base_at_distance\\"" | "\\"parallel_to_base_at_ratio\\"") comma sec-id comma opt-pname comma qty
+x-pt2-plane ::= "\\"through_point_parallel_plane\\"" comma sec-id comma opt-pname comma ptref comma plane3-ref
+x-pt2-line ::= "\\"through_point_perpendicular_line\\"" comma sec-id comma opt-pname comma ptref comma seg-ref
+x-pt3 ::= "\\"through_point_parallel_two_lines\\"" comma sec-id comma opt-pname comma ptref comma seg-ref comma seg-ref
+x-con ::= "\\"constrained\\"" comma sec-id comma opt-pname comma "[" con-item (comma con-item)* "]"
+con-item ::= "[" (("\\"contains_points\\"" comma any-ref) | ("\\"parallel_to_line\\"" comma seg-ref) | ("\\"perpendicular_to_plane\\"" comma plane-ref)) "]"
+
+row-r ::= "[" cid comma (r-pair-sid | r-pair-ent | r-pair-con | r-pair-sec | r-tan-tail) "]"
+r-pair-sid ::= ("\\"circumscribes\\"" | "\\"inscribed_in\\"") comma id-tok comma sid comma sid
+r-pair-ent ::= ("\\"parallel\\"" | "\\"perpendicular\\"") comma id-tok comma ref2plus comma ref2plus
+r-pair-con ::= "\\"containment\\"" comma id-tok comma (ptref | sid) comma (ptref | sid)
+r-pair-sec ::= "\\"section_membership\\"" comma id-tok comma sec-id comma any-ref
+r-tan-tail ::= "\\"tangent_to\\"" comma id-tok comma sid comma sid comma plane-ref (comma ptref)?
+
+row-g ::= "[" cid comma ({g_body_expr}) "]"
+g-obj ::= "\\"construct_object\\"" comma id-tok comma sid
+g-sec ::= "\\"construct_plane_section\\"" comma id-tok comma sec-id
+g-hi ::= "\\"highlight_geometry\\"" comma id-tok comma any-ref
+g-pair-tail ::= "\\"construct_intersection_line\\"" comma id-tok comma plane-ref comma plane-ref (comma sid)?
+g-der-tail ::= "\\"construct_derived_solid\\"" comma id-tok comma (id-tok | sid) comma (sid | "\\"\\"") comma sec-id comma ptref
+
+row-m ::= "[" cid comma (m-ratio-sid | m-ratio-seg | m-ratio-poly | sid comma (m-vol | m-area | m-lat-rad | m-len | m-pt-plane | m-pt-line | m-ll{m_lp_branch}{m_pp_branch})) "]"
+m-vol ::= "\\"volume\\"" comma id-tok comma {m_vol_tgt}
+m-area ::= "\\"area\\"" comma id-tok comma (sec-tgt | sid | poly-ref)
+m-lat-rad ::= ("\\"lateral_area\\"" | "\\"radius\\"") comma id-tok comma (sec-tgt | sid | tok)
+m-len ::= "\\"len\\"" comma id-tok comma seg-ref
+m-pt-plane ::= "\\"dist_pt_plane\\"" comma id-tok comma ptref comma plane-ref
+m-pt-line ::= "\\"dist_pt_line\\"" comma id-tok comma ptref comma seg-ref
+m-ll ::= ("\\"dist_lines\\"" | "\\"ang_ll\\"") comma id-tok comma seg-ref comma seg-ref
+m-lp ::= ("\\"dist_line_plane\\"" | "\\"ang_lp\\"") comma id-tok comma seg-ref comma plane-ref
+m-pp ::= ("\\"dist_planes\\"" | "\\"ang_pp\\"") comma id-tok comma plane-ref comma plane-ref
+m-ratio-sid ::= ("\\"volume_ratio\\"" | "\\"residual_volume\\"") comma id-tok comma sid comma sid
+m-ratio-seg ::= "\\"length_ratio\\"" comma id-tok comma seg-ref comma seg-ref
+m-ratio-poly ::= "\\"area_ratio\\"" comma id-tok comma poly-ref comma poly-ref
+
+row-u ::= "[" cid comma ("\\"ambiguous\\"" | "\\"missing_operand\\"" | "\\"unrecognized_term\\"" | "\\"unsupported\\"") comma id-tok comma subj (comma role-list)? "]"
 '''
     return (root + "\n" + rules.strip()).strip()

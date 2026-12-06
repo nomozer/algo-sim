@@ -1823,6 +1823,47 @@ def _verify_canonical_against_original_source(
     return True, None
 
 
+_BOUNDED_WIRE_FALLBACK_CODES: frozenset[str] = frozenset({
+    "WIRE_V2_REJECTED",
+    "LOCAL_SLM_RESPONSE_INVALID",
+    "SCHEMA_VALIDATION_FAILED",
+    "SCHEMA_INVALID",
+    "UNKNOWN_VERTEX_REF",
+    "UNKNOWN_SECTION_ID",
+    "PREDICATE_NOT_IN_QUOTE",
+    "AMBIGUOUS_VALUE_QUOTE",
+    "SOURCE_PREMISE_UNREAD",
+    "SOURCE_OBJECT_MISMATCH",
+    "MISSING_DIMENSION",
+    "UNGROUNDED_VALUE",
+})
+
+
+def select_capability_aware_wire_format(problem_text: str) -> str:
+    """F2 capability-aware dual-wire selector using ONLY deterministic structural text cues.
+
+    Routes curved solids, plane sections, intersection lines, construction-only prompts, or multi-solid
+    prompts through dynamic `compact_clause_refs_v2`; routes standard single-polyhedron metric problems through
+    `compact_tuple_v10`. Zero case-ID, gold, or oracle leakage.
+    """
+    txt = normalize_problem_text(problem_text or "")
+    low = txt.lower()
+    if re.search(
+        r"\b(?:hình|khối)\s+(?:nón|trụ|cầu)\b|\bmặt\s+cầu\b|ngoại\s+tiếp|nội\s+tiếp|trụ\s+tròn\s+xoay",
+        low,
+    ):
+        return "compact_clause_refs_v2"
+    if any(
+        cue in low
+        for cue in ("thiết diện", "mặt cắt", "giao tuyến", "qua trục", "chỉ cần vẽ", "chỉ cần dựng", "không cần tính", "mô phỏng", "hãy dựng")
+    ):
+        return "compact_clause_refs_v2"
+    solids = {m.group(0).replace("′", "'") for m in re.finditer(r"\b[A-Z][A-Z0-9']*\.[A-Z][A-Z0-9']*\b", txt)}
+    if len(solids) >= 2:
+        return "compact_clause_refs_v2"
+    return "compact_tuple_v10"
+
+
 def route_text_input_local_slm(
     problem_text: str,
     *,
@@ -1871,7 +1912,16 @@ def route_text_input_local_slm(
     from app.ai.slm_verified_normalizer import detect_ambiguous_typos, normalize_for_slm_grounding
 
     spec = resolve_local_slm_model_spec(model_key)
-    eff_wire_fmt = resolve_local_slm_wire_format(wire_format, model_key=spec.model_key)
+    raw_wire_req = str(wire_format if wire_format is not None else (os.getenv("LOCAL_SLM_WIRE_FORMAT") or "")).strip().lower()
+    if raw_wire_req in ("capability_dual_v10_r2", "f2_capability_dual"):
+        eff_wire_fmt = select_capability_aware_wire_format(problem_text)
+        bounded_fallback_enabled = False
+    elif raw_wire_req in ("bounded_fallback_r2_v10", "f3_bounded_fallback"):
+        eff_wire_fmt = select_capability_aware_wire_format(problem_text)
+        bounded_fallback_enabled = True
+    else:
+        eff_wire_fmt = resolve_local_slm_wire_format(wire_format, model_key=spec.model_key)
+        bounded_fallback_enabled = False
     eff_strategy = resolve_local_slm_strategy(strategy)
     eff_policy = policy or hybrid_offline_policy({"HYBRID_ROUTE_D_PREVIEW": "1"})
     is_v9_closure = str(closure_mode or "").strip().lower() == V9_CLOSURE_MODE or str(normalizer_version or "").strip().lower() in ("v3", "3", "slm-verified-normalizer/3", "v4", "4", "slm-verified-normalizer/4")
@@ -2318,7 +2368,7 @@ def route_text_input_local_slm(
             "adaptive_telemetry": tel_ref.to_dict(),
             "slm_grounding_envelope": slm_res.grounding_envelope,
         }
-        return AdaptiveRouteOutcome(
+        out_primary = AdaptiveRouteOutcome(
             status="REFUSED",
             response=resp_ref,
             receipt=rec_ref,
@@ -2326,6 +2376,36 @@ def route_text_input_local_slm(
             local_parse_result=local_res,
             cache_key=None,
         )
+        if bounded_fallback_enabled and fail_code in _BOUNDED_WIRE_FALLBACK_CODES and (deadline_at - time.perf_counter()) > 0.5:
+            alt_wire = "compact_tuple_v10" if eff_wire_fmt == "compact_clause_refs_v2" else "compact_clause_refs_v2"
+            alt_out = route_text_input_local_slm(
+                problem_text,
+                model_key=model_key,
+                strategy=strategy,
+                runtime=runtime,
+                allow_download=allow_download,
+                use_verified_normalizer=use_verified_normalizer,
+                closure_mode=closure_mode,
+                normalizer_version=normalizer_version,
+                grammar_mode=grammar_mode,
+                max_tokens=max_tokens,
+                threads=threads,
+                use_cache=use_cache,
+                cache_prompt=cache_prompt,
+                wire_format=alt_wire,
+                recovery_mode=recovery_mode,
+                input_kind=input_kind,
+                previous_vision_calls=previous_vision_calls,
+                previous_vision_ms=previous_vision_ms,
+                policy=policy,
+                timeout_seconds=max(0.2, deadline_at - time.perf_counter()),
+            )
+            if isinstance(alt_out.response, dict) and isinstance(alt_out.response.get("route_d"), dict):
+                alt_out.response["route_d"].setdefault("adaptive_telemetry", {})
+                alt_out.response["route_d"]["wire_fallback_attempted"] = f"{eff_wire_fmt}->{alt_wire}"
+                alt_out.response["route_d"]["wire_fallback_trigger"] = fail_code
+            return alt_out
+        return out_primary
 
     t_hyb0 = time.perf_counter()
     rem_for_hyb = max(0.05, deadline_at - t_hyb0)
@@ -2395,7 +2475,7 @@ def route_text_input_local_slm(
         "adaptive_telemetry": tel_ok.to_dict(),
         "slm_grounding_envelope": slm_res.grounding_envelope,
     }
-    return AdaptiveRouteOutcome(
+    out_final = AdaptiveRouteOutcome(
         status=status_str,
         response=resp_ok,
         receipt=rec_ok,
@@ -2403,3 +2483,35 @@ def route_text_input_local_slm(
         local_parse_result=local_res,
         cache_key=slm_cache_key if status_str == "SERVED" else None,
     )
+    if bounded_fallback_enabled and status_str != "SERVED" and (deadline_at - time.perf_counter()) > 0.5:
+        ref_code_hyb = str(((route_d.get("refusal") or {}).get("reason_code") or (route_d.get("refusal") or {}).get("code") or ""))
+        if ref_code_hyb in _BOUNDED_WIRE_FALLBACK_CODES:
+            alt_wire = "compact_tuple_v10" if eff_wire_fmt == "compact_clause_refs_v2" else "compact_clause_refs_v2"
+            alt_out = route_text_input_local_slm(
+                problem_text,
+                model_key=model_key,
+                strategy=strategy,
+                runtime=runtime,
+                allow_download=allow_download,
+                use_verified_normalizer=use_verified_normalizer,
+                closure_mode=closure_mode,
+                normalizer_version=normalizer_version,
+                grammar_mode=grammar_mode,
+                max_tokens=max_tokens,
+                threads=threads,
+                use_cache=use_cache,
+                cache_prompt=cache_prompt,
+                wire_format=alt_wire,
+                recovery_mode=recovery_mode,
+                input_kind=input_kind,
+                previous_vision_calls=previous_vision_calls,
+                previous_vision_ms=previous_vision_ms,
+                policy=policy,
+                timeout_seconds=max(0.2, deadline_at - time.perf_counter()),
+            )
+            if isinstance(alt_out.response, dict) and isinstance(alt_out.response.get("route_d"), dict):
+                alt_out.response["route_d"]["wire_fallback_attempted"] = f"{eff_wire_fmt}->{alt_wire}"
+                alt_out.response["route_d"]["wire_fallback_trigger"] = ref_code_hyb
+            if alt_out.status == "SERVED":
+                return alt_out
+    return out_final

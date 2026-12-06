@@ -173,7 +173,7 @@ def test_hybrid_r2_escalates_intersection_line_preserving_nested_target_planes(m
     )
     assert out.status == "SERVED"
     assert len(rt.calls) == 1
-    assert rt.calls[0]["grammar"] == w2.build_grammar()
+    assert rt.calls[0]["grammar"] == w2.build_grammar_for_source(text)
     assert out.response["route_d"]["slm_grounding_envelope"]["wire_format"] == "compact_clause_refs_v2"
 
 

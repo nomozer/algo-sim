@@ -60,6 +60,7 @@ from app.ai.local_slm_runtime import (
     LocalSlmRuntime,
     LocalSlmRuntimeError,
     build_local_slm_cache_identity,
+    compute_model1_semantic_fingerprint,
     get_shared_local_slm_extraction_cache,
     get_shared_local_slm_runtime,
     resolve_adaptive_inference_budget,
@@ -1557,7 +1558,7 @@ def validate_and_lower_minimal_ops(
         is_reg or any(k in clauses[solid_raw["clause_id"]].text.lower() for k in ("đứng", "lập phương", "hộp chữ nhật"))
     ) and solid_info["solid_type"] == "prism":
         ctext_s = clauses[solid_raw["clause_id"]].text
-        if any(k in ctext_s.lower() for k in ("đứng", "lập phương", "hộp chữ nhật")):
+        if "xiên" not in ctext_s.lower() and any(k in ctext_s.lower() for k in ("đứng", "lập phương", "hộp chữ nhật")):
             left_s, right_s = solid_info["notation"].split(".", 1)
             b_verts = re.findall(r"[A-Z][0-9]*'*", left_s)
             t_verts = re.findall(r"[A-Z][0-9]*'*", right_s)
@@ -2218,7 +2219,8 @@ def _build_compact_grammar_for_context_uncached(
             continue
         scid_rule = " | ".join(f'"{c}"' for c in scids)
         stype_val = se.solid_subtype if se.solid_subtype in ("pyr", "pri", "cube", "box") else "pyr"
-        bit_rule = '"1"' if (se.is_regular_solid or stype_val in ("cube", "box")) else '"0"'
+        is_oblique = any("xiên" in c.text.lower() for c in ctx.clauses if c.clause_id in se.clause_ids)
+        bit_rule = '"0"' if is_oblique else ('"1"' if (se.is_regular_solid or stype_val in ("cube", "box")) else '"0"')
         rname = f"solid{idx_s}"
         lines.append(
             rf'{rname} ::= "[" ({scid_rule}) "," {_gbnf_str_literal(stype_val)} "," {_gbnf_str_literal(se.label)} "," {bit_rule} "]"'
@@ -4566,7 +4568,7 @@ def validate_and_lower_compact_clause(
                 premises.append({"kind": "regular_polygon", "args": {"vertices": base}, "quote": solid_quote, "solid_id": "s1"})
                 premises.append({"kind": "equal_length", "args": {"segment_a": [apex, base[0]], "segment_b": [base[0], base[1]]}, "quote": solid_quote, "solid_id": "s1"})
                 accepted_ops.append({"kind": "tetrahedron_unitless_expansion", "clause_id": solid_raw[0]})
-    elif solid_info["solid_type"] == "prism" and re.search(
+    elif solid_info["solid_type"] == "prism" and "xiên" not in cs_low and re.search(
         r"lăng\s+trụ\s+(?:tam\s+giác\s+|tứ\s+giác\s+)?đều|lăng\s+trụ\s+đứng|lập\s+phương|hộp\s+chữ\s+nhật",
         cs_low,
     ):
@@ -5721,9 +5723,12 @@ def run_local_slm_extraction(
                     messages = w2.build_messages(working_text)
                     prompt_build_ms = round((time.perf_counter() - t_pb0) * 1000.0, 3)
                     t_gb0 = time.perf_counter()
-                    dyn_grammar = w2.build_grammar()
+                    dyn_grammar = w2.build_grammar_for_source(working_text)
                     grammar_build_ms = round((time.perf_counter() - t_gb0) * 1000.0, 3)
+                    eff_grammar_mode = "dynamic_r2_source_conditioned"
+                    eff_cache_prompt = False
                 else:
+                    eff_cache_prompt = cache_prompt
                     solids_in_ctx = [e for e in ctx.entities if e.kind == "solid"]
                     use_carrier = bool(is_v9_mode and is_simulation_only_source(ctx) and len(solids_in_ctx) == 1)
                     if use_carrier:
@@ -5744,7 +5749,7 @@ def run_local_slm_extraction(
                             messages=messages,
                             json_schema={"type": "object"},
                             schema_name="compact_clause_loose",
-                            cache_prompt=cache_prompt,
+                            cache_prompt=eff_cache_prompt,
                             model_key=spec.model_key,
                             ctx_size=eff_ctx_size,
                             max_tokens=eff_max_tok,
@@ -5756,7 +5761,7 @@ def run_local_slm_extraction(
                         inf_res, ctx_meta = _infer_with_adaptive_ctx(
                             messages=messages,
                             grammar=dyn_grammar,
-                            cache_prompt=cache_prompt,
+                            cache_prompt=eff_cache_prompt,
                             model_key=spec.model_key,
                             ctx_size=eff_ctx_size,
                             max_tokens=eff_max_tok,
@@ -6170,6 +6175,10 @@ def run_local_slm_extraction(
                 "adaptive_ctx_escalations": ctx_meta["adaptive_ctx_escalations"],
                 "adaptive_n_predict_escalations": ctx_meta["adaptive_n_predict_escalations"],
                 "normalizer_version": eff_norm_ver if eff_use_norm else "none",
+                "runtime_profile": eff_prof,
+                "model1_semantic_fingerprint": compute_model1_semantic_fingerprint(),
+                "split_dense_clauses": eff_split_dense,
+                "allow_parser_reconcile": bool(allow_parser_reconcile),
                 "model_key": inf_res.model_key,
                 "model_sha256": inf_res.model_sha256,
                 "slm_invoked": True,

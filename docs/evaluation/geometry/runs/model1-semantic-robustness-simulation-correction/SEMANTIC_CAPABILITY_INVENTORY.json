@@ -1,0 +1,836 @@
+{
+  "schema": "p13-semantic-capability-inventory/1",
+  "governance_note": "Strictly maps existing repository contracts (TypedFactNext/2, Registry/33, Local Parser, compact_tuple_v10, compact_clause_refs_v2, Source Gate) with zero new invented ontology.",
+  "contract_refs": {
+    "typed_fact_next": "typed-fact-next/2",
+    "registry": "geometry-functions/33",
+    "registry_count": 64,
+    "wire_r2": "compact_clause_refs_v2/r2",
+    "wire_v10": "slm-compact-tuple/10"
+  },
+  "b1_taxonomy_to_repo_mapping": {
+    "entities": {
+      "Point": {
+        "typed_fact_next": [
+          "SolidSpec.vertices / apex / base / top",
+          "PointRef (`'[A-Z][0-9]*'?`)",
+          "DESCRIBED_POINT_FIELDS"
+        ],
+        "local_parser": [
+          "Point tokens",
+          "PointRef prime normalization"
+        ],
+        "wire_v10": [
+          "vlabel tokens inside s/d/p/g rows"
+        ],
+        "wire_r2": [
+          "e/d/p/r/g vertex lists"
+        ]
+      },
+      "Line": {
+        "typed_fact_next": [
+          "line_pair_or_ref in segment/line_line_angle/line_plane_angle",
+          "Derived intersection_line"
+        ],
+        "local_parser": [
+          "parse_line_or_described",
+          "intersection_line"
+        ],
+        "wire_v10": [
+          "2-point line args"
+        ],
+        "wire_r2": [
+          "p/r rows with 2-point args"
+        ]
+      },
+      "Segment": {
+        "typed_fact_next": [
+          "segment_length",
+          "equal_length",
+          "segment_ratio",
+          "midpoint.segment"
+        ],
+        "local_parser": [
+          "segment_length",
+          "equal_length",
+          "segment_ratio"
+        ],
+        "wire_v10": [
+          "len/eq_len/ratio/div rows"
+        ],
+        "wire_r2": [
+          "p/d rows (`segment_length`, `equal_length`, `midpoint`)"
+        ]
+      },
+      "Plane": {
+        "typed_fact_next": [
+          "3-4 point tuples",
+          "PlaneConstraintSpec (contains_points/parallel_to_line/perpendicular_to_plane)",
+          "DerivedPlaneSectionSpecV2 (10 plane_kind literals)"
+        ],
+        "local_parser": [
+          "parse_plane_or_base",
+          "construct_plane_section"
+        ],
+        "wire_v10": [
+          "plane pt tuples + section carrier"
+        ],
+        "wire_r2": [
+          "x rows (10 plane_kind literals + constraints + stated_intersections + declared_boundary)"
+        ]
+      },
+      "Polygon": {
+        "typed_fact_next": [
+          "regular_polygon",
+          "rectangle",
+          "parallelogram",
+          "rhombus",
+          "trapezoid",
+          "isosceles_trapezoid",
+          "right_angle",
+          "vertex_angle"
+        ],
+        "local_parser": [
+          "base_polygon rules (square, rectangle, right/equilateral/isosceles triangle, rhombus, parallelogram, trapezoid)"
+        ],
+        "wire_v10": [
+          "reg_poly/rect/para/rhom/trap/iso_trap/right_tri/right_iso_tri/iso_tri"
+        ],
+        "wire_r2": [
+          "p rows (`regular_polygon`, `rectangle`, `rhombus`, `parallelogram`, `trapezoid`, `isosceles_trapezoid`, `right_angle`, `vertex_angle`)"
+        ]
+      },
+      "Solid": {
+        "typed_fact_next": [
+          "SolidSpec.solid_type = pyramid | prism",
+          "regular_pyramid",
+          "right_prism"
+        ],
+        "local_parser": [
+          "pyramid, regular_pyramid, tetrahedron, prism, right_prism, regular_prism, cube, box/cuboid"
+        ],
+        "wire_v10": [
+          "s row (`pyramid`, `prism`, `regular_pyramid`, `right_prism`) + `is_regular` flag"
+        ],
+        "wire_r2": [
+          "s row (`pyramid`, `prism`) + p row (`regular_pyramid`, `right_prism`)"
+        ]
+      },
+      "Sphere_and_CurvedSurface": {
+        "typed_fact_next": [
+          "SolidSpec.solid_type = sphere | cone | cylinder | cone_frustum (cone_frustum Kernel/Gate out_of_scope/capability_gap)"
+        ],
+        "local_parser": [
+          "curved_solid unsupported/deferred to SLM/Gate as configured"
+        ],
+        "wire_v10": [
+          "c-row/solid metadata (`cone`, `cylinder`, `sphere`)"
+        ],
+        "wire_r2": [
+          "s row curved-solid tail (`cone`, `cylinder`, `sphere`, `cone_frustum`, radius, height/slant)"
+        ]
+      },
+      "DerivedEntity": {
+        "typed_fact_next": [
+          "centroid",
+          "circumcenter",
+          "intersect_line_line",
+          "intersect_line_plane",
+          "midpoint",
+          "orthocenter",
+          "orthogonal_projection",
+          "orthogonal_projection_line",
+          "DerivedPlaneSectionSpecV2"
+        ],
+        "wire_r2": [
+          "d row (described points)",
+          "x row (sections/intersection lines)"
+        ]
+      }
+    },
+    "relations": {
+      "Incidence_Membership": {
+        "typed_fact_next": [
+          "containment",
+          "section_membership",
+          "PlaneConstraintSpec(contains_points)"
+        ],
+        "wire_r2": [
+          "r row / x row"
+        ],
+        "registry": [
+          "section",
+          "curved_section"
+        ]
+      },
+      "Parallelism": {
+        "typed_fact_next": [
+          "relation_v2: parallel",
+          "PlaneConstraintSpec(parallel_to_line)",
+          "plane_kind=parallel_*"
+        ],
+        "wire_r2": [
+          "r row (`parallel`) / x row"
+        ]
+      },
+      "Perpendicularity": {
+        "typed_fact_next": [
+          "perpendicular_line_plane",
+          "perpendicular_lines",
+          "face_perpendicular_base",
+          "relation_v2: perpendicular"
+        ],
+        "wire_v10": [
+          "perp_lp",
+          "perp_ll",
+          "face_perp"
+        ],
+        "wire_r2": [
+          "p/r rows"
+        ],
+        "registry": [
+          "perpendicular_line_plane",
+          "perpendicular_lines",
+          "face_perpendicular_base"
+        ]
+      },
+      "Equality": {
+        "typed_fact_next": [
+          "equal_length",
+          "vertex_angle"
+        ],
+        "wire_v10": [
+          "eq_len"
+        ],
+        "wire_r2": [
+          "p row (`equal_length`)"
+        ],
+        "registry": [
+          "equal_length"
+        ]
+      },
+      "Ratio": {
+        "typed_fact_next": [
+          "segment_ratio",
+          "point_divides_segment"
+        ],
+        "wire_v10": [
+          "ratio",
+          "div"
+        ],
+        "wire_r2": [
+          "p/d rows (`segment_ratio`, `divide_segment`, `point_divides_segment`)"
+        ],
+        "registry": [
+          "segment_ratio",
+          "divide_segment"
+        ]
+      },
+      "Collinearity_Coplanarity": {
+        "typed_fact_next": [
+          "intersect_line_line",
+          "intersect_line_plane",
+          "orthogonal_projection_line",
+          "point_divides_segment",
+          "PlaneConstraintSpec(contains_points)"
+        ],
+        "registry": [
+          "intersect_line_line",
+          "intersect_line_plane",
+          "divide_segment",
+          "Kernel coplanarity & collinearity checks"
+        ]
+      },
+      "Intersection": {
+        "typed_fact_next": [
+          "intersect_line_line",
+          "intersect_line_plane",
+          "construct_intersection_line",
+          "construct_plane_section"
+        ],
+        "registry": [
+          "intersect_line_line",
+          "intersect_line_plane",
+          "intersection_line",
+          "section"
+        ]
+      },
+      "Tangency": {
+        "typed_fact_next": [
+          "relation_v2: tangent_to"
+        ],
+        "wire_r2": [
+          "r row (`tangent_to`)"
+        ],
+        "registry": [
+          "sphere_tangent_plane"
+        ]
+      },
+      "RelativePosition_Sharing": {
+        "typed_fact_next": [
+          "shared_vertices",
+          "shared_faces",
+          "circumscribes",
+          "inscribed_in",
+          "coordinate_frame"
+        ],
+        "wire_r2": [
+          "r row"
+        ]
+      }
+    },
+    "derived_entities": {
+      "described_points": [
+        "centroid",
+        "circumcenter",
+        "intersect_line_line",
+        "intersect_line_plane",
+        "midpoint",
+        "orthocenter",
+        "orthogonal_projection",
+        "orthogonal_projection_line"
+      ],
+      "plane_sections": [
+        "contains_points",
+        "parallel_to_line",
+        "perpendicular_to_plane"
+      ],
+      "section_primitives": [
+        "axial_section",
+        "through_point_parallel_plane",
+        "through_point_perpendicular_line",
+        "through_point_parallel_two_lines",
+        "parallel_to_base_at_distance",
+        "parallel_to_base_at_ratio",
+        "plane_equation",
+        "at_distance_from_center",
+        "through_center",
+        "constrained"
+      ],
+      "wire_v10_pred_codes_subset": [
+        "reg_poly",
+        "rect",
+        "para",
+        "rhom",
+        "trap",
+        "iso_trap",
+        "right_tri",
+        "right_iso_tri",
+        "iso_tri",
+        "perp_lp",
+        "perp_ll",
+        "face_perp",
+        "mid",
+        "cent",
+        "proj",
+        "alt",
+        "inter_ll",
+        "inter_lp",
+        "div",
+        "len",
+        "eq_len",
+        "height",
+        "ang_lp",
+        "ang_pp",
+        "dihed",
+        "ang_ll",
+        "ang_vtx",
+        "area",
+        "vol",
+        "ratio"
+      ],
+      "wire_r2_all_premise_kinds": [
+        "altitude",
+        "base_is_equilateral_triangle",
+        "base_is_rectangle",
+        "base_is_regular_polygon",
+        "base_is_right_triangle",
+        "base_is_square",
+        "centroid",
+        "dihedral_angle",
+        "divide_segment",
+        "equal_length",
+        "equal_segments",
+        "face_area",
+        "face_perpendicular_base",
+        "height",
+        "intersect_line_line",
+        "intersect_line_plane",
+        "isosceles_trapezoid",
+        "line_line_angle",
+        "line_perp_line",
+        "line_perp_plane",
+        "line_plane_angle",
+        "midpoint",
+        "orthogonal_projection",
+        "orthogonal_projection_line",
+        "parallelogram",
+        "perpendicular_line_plane",
+        "perpendicular_lines",
+        "plane_perp_base",
+        "plane_plane_angle",
+        "point_divides_segment",
+        "point_is_centroid",
+        "point_is_foot",
+        "point_is_midpoint",
+        "point_reflection",
+        "rectangle",
+        "regular_polygon",
+        "regular_pyramid",
+        "rhombus",
+        "right_angle",
+        "right_prism",
+        "segment_length",
+        "segment_ratio",
+        "solid_volume",
+        "trapezoid",
+        "vertex_angle"
+      ]
+    },
+    "metric_information": {
+      "Length": [
+        "segment_length",
+        "height",
+        "altitude",
+        "regular_polygon.side"
+      ],
+      "Angle": [
+        "line_plane_angle",
+        "line_line_angle",
+        "plane_plane_angle",
+        "dihedral_angle",
+        "right_angle",
+        "vertex_angle"
+      ],
+      "Area": [
+        "face_area",
+        "polygon_area"
+      ],
+      "Volume": [
+        "solid_volume"
+      ],
+      "Radius": [
+        "SolidSpec.radius_expr"
+      ],
+      "SymbolicExpression": [
+        "Exact canonical strings e.g. `a`, `2a`, `a√3`, `3a/2`, `60°`, `atan(√2)` (no hardcoded decimals)"
+      ],
+      "TrigonometricRelation": [
+        "sin/cos/tan/cot angle expressions in Local Parser / Source Gate / Kernel"
+      ]
+    },
+    "goals": {
+      "simulation_goals_v2": {
+        "construct_object": [
+          "goal_id",
+          "kind",
+          "quote",
+          "style_role",
+          "target_refs",
+          "target_solid_id"
+        ],
+        "construct_plane_section": [
+          "goal_id",
+          "kind",
+          "quote",
+          "style_role",
+          "target_refs",
+          "target_section_id",
+          "target_solid_id"
+        ],
+        "construct_derived_solid": [
+          "apex_ref",
+          "derived_solid_id",
+          "goal_id",
+          "kind",
+          "parent_solid_id",
+          "quote",
+          "style_role",
+          "target_refs",
+          "target_section_id"
+        ],
+        "highlight_geometry": [
+          "goal_id",
+          "kind",
+          "quote",
+          "style_role",
+          "target_refs",
+          "target_section_id",
+          "target_solid_id"
+        ],
+        "construction_sequence": [
+          "goal_id",
+          "kind",
+          "quote",
+          "style_role",
+          "target_refs",
+          "target_solid_id"
+        ],
+        "construct_intersection_line": [
+          "goal_id",
+          "kind",
+          "quote",
+          "target_planes",
+          "target_solid_id"
+        ]
+      },
+      "math_goals_v2": {
+        "volume_ratio": [
+          "denominator_solid_id",
+          "goal_id",
+          "kind",
+          "numerator_solid_id",
+          "quote"
+        ],
+        "residual_volume": [
+          "cut_solid_id",
+          "goal_id",
+          "kind",
+          "parent_solid_id",
+          "quote"
+        ],
+        "measurement": [
+          "goal_id",
+          "goal_type",
+          "kind",
+          "quote",
+          "requested_unit",
+          "rounding",
+          "solid_id",
+          "target"
+        ],
+        "length_ratio": [
+          "denominator_segment",
+          "goal_id",
+          "kind",
+          "numerator_segment",
+          "quote",
+          "rounding",
+          "solid_id"
+        ],
+        "area_ratio": [
+          "denominator_polygon",
+          "goal_id",
+          "kind",
+          "numerator_polygon",
+          "quote",
+          "rounding",
+          "solid_id"
+        ]
+      },
+      "goal_target_alternatives": [
+        "angle",
+        "area",
+        "distance",
+        "lateral_area",
+        "radius",
+        "volume"
+      ],
+      "registry_ask_functions": [
+        "ask_angle_line_plane",
+        "ask_angle_lines",
+        "ask_angle_plane_plane",
+        "ask_area",
+        "ask_area_ratio",
+        "ask_curved_residual_volume",
+        "ask_curved_section_area",
+        "ask_curved_section_radius",
+        "ask_curved_volume",
+        "ask_curved_volume_ratio",
+        "ask_distance_line_plane",
+        "ask_distance_lines",
+        "ask_distance_planes",
+        "ask_distance_point_plane",
+        "ask_lateral_area",
+        "ask_length",
+        "ask_length_ratio",
+        "ask_radius",
+        "ask_residual_volume",
+        "ask_section_area",
+        "ask_surface_area",
+        "ask_volume",
+        "ask_volume_ratio"
+      ],
+      "wire_v10_goal_codes": [
+        "vol",
+        "dist",
+        "dist_pt_plane",
+        "dist_pt_line",
+        "dist_line_line",
+        "dist_line_plane",
+        "dist_planes",
+        "ang",
+        "ang_lp",
+        "ang_ll",
+        "ang_pp",
+        "area",
+        "len",
+        "lratio",
+        "aratio"
+      ],
+      "wire_r2_rows": [
+        "g (math_goal_v2)",
+        "x/c/e supporting section/construction-only/composite goals"
+      ],
+      "source_gate_contract": [
+        "registry.kiem_nguon",
+        "bridge_v2"
+      ]
+    }
+  },
+  "b2_semantic_understanding_levels": [
+    {
+      "level": 1,
+      "name": "Single semantic component recognition",
+      "vi": "Nhận diện thành phần ngữ nghĩa đơn lẻ",
+      "example": "Tam giác vuông tại B / SA = 3a"
+    },
+    {
+      "level": 2,
+      "name": "Equivalent phrasing recognition",
+      "vi": "Hiểu cách diễn đạt tương đương",
+      "example": "M là trung điểm SA ≡ M nằm giữa S, A và MS = MA"
+    },
+    {
+      "level": 3,
+      "name": "Correct operand binding",
+      "vi": "Xác định đúng toán hạng của quan hệ",
+      "example": "d(A, (SBC)) vs d(S, (ABC)); SN = 2ND ordered ratio"
+    },
+    {
+      "level": 4,
+      "name": "Reference identification & resolution",
+      "vi": "Nhận diện và phân giải tham chiếu",
+      "example": "từ đỉnh H vừa tìm được -> point H (proj(A, SB))"
+    },
+    {
+      "level": 5,
+      "name": "Multi-relation composition",
+      "vi": "Kết hợp nhiều quan hệ",
+      "example": "midpoint(I, NP) + proj(M, ON) + perp(OM, MNP)"
+    },
+    {
+      "level": 6,
+      "name": "Host solid + relation composition",
+      "vi": "Kết hợp quan hệ với vật chủ",
+      "example": "oblique prism + foot of A' onto midpoint M of BC"
+    },
+    {
+      "level": 7,
+      "name": "Multi-goal composition",
+      "vi": "Kết hợp nhiều mục tiêu",
+      "example": "skew distance AND line-plane angle in same problem"
+    },
+    {
+      "level": 8,
+      "name": "Unseen training composition",
+      "vi": "Hiểu tổ hợp chưa từng xuất hiện trong training",
+      "example": "novel vertex set + nested derived points + construction section"
+    },
+    {
+      "level": 9,
+      "name": "Ambiguous or contradictory structure detection",
+      "vi": "Nhận diện cấu trúc mơ hồ hoặc mâu thuẫn",
+      "example": "SM = MA without collinearity -> NOT midpoint; right triangle 3a,4a,2a -> REFUSED"
+    }
+  ],
+  "b3_semantic_equivalence_groups": [
+    {
+      "group": "Midpoint",
+      "equivalent_phrasings": [
+        "M là trung điểm của SA",
+        "M là trung điểm SA",
+        "M nằm giữa S và A sao cho MS = MA",
+        "M ∈ đoạn SA và chia SA thành 2 đoạn bằng nhau"
+      ],
+      "non_equivalence_guard": "SM = MA alone WITHOUT on-segment / collinearity condition MUST NOT entail midpoint (infinite perpendicular bisector plane in 3D)."
+    },
+    {
+      "group": "Projection",
+      "equivalent_phrasings": [
+        "H là hình chiếu vuông góc của A lên (SBC)",
+        "hạ AH ⊥ (SBC)",
+        "hình chiếu của A xuống (SBC) là H"
+      ],
+      "non_equivalence_guard": "Projection onto line SB (`orthogonal_projection_line`) != projection onto plane (SBC) (`orthogonal_projection`)."
+    },
+    {
+      "group": "Parallelism",
+      "equivalent_phrasings": [
+        "(α) đi qua A và song song với (SBC)",
+        "d // BC",
+        "(P) // d1, (P) // d2"
+      ],
+      "non_equivalence_guard": "Containing point A + parallel to one line does NOT define a unique plane unless two non-parallel directions or a parallel plane are stated."
+    },
+    {
+      "group": "Perpendicularity",
+      "equivalent_phrasings": [
+        "SA ⊥ (ABCD)",
+        "SA vuông góc với đáy",
+        "đường cao SA",
+        "(SAB) ⊥ (ABCD)"
+      ],
+      "non_equivalence_guard": "Lateral edge perpendicular to one base edge does NOT entail perp to base plane; oblique prism does NOT entail right_prism."
+    },
+    {
+      "group": "Equal lengths",
+      "equivalent_phrasings": [
+        "các cạnh đều bằng a",
+        "SA = SB = SC",
+        "tam giác cân tại S",
+        "hình thoi ABCD có AB = a"
+      ],
+      "non_equivalence_guard": "Two equal lateral edges in a pyramid do NOT entail a regular pyramid."
+    },
+    {
+      "group": "Ratios",
+      "equivalent_phrasings": [
+        "SM = 2MC (M trên đoạn SC)",
+        "trên cạnh SC lấy M với SM/SC = 2/3",
+        "M chia SC theo tỉ số 2:1"
+      ],
+      "non_equivalence_guard": "Direction/order of segment matters: SN = 2ND != SD = 2SN."
+    },
+    {
+      "group": "Incidence",
+      "equivalent_phrasings": [
+        "M thuộc cạnh BC",
+        "trên tia đối tia BC",
+        "A' chiếu lên đúng trọng tâm G"
+      ],
+      "non_equivalence_guard": "Point on extended ray != point inside segment if ratio direction flips."
+    },
+    {
+      "group": "Intersection",
+      "equivalent_phrasings": [
+        "M = AC ∩ BD",
+        "giao điểm I của AM và (SBC)",
+        "giao tuyến d = (P) ∩ (Q)"
+      ],
+      "non_equivalence_guard": "Line-plane intersection requires non-parallel line and plane."
+    },
+    {
+      "group": "Angle goals",
+      "equivalent_phrasings": [
+        "Tính góc giữa SA và (ABCD)",
+        "Xác định góc tạo bởi SA với mặt đáy",
+        "Tìm số đo góc [S, BC, A]"
+      ],
+      "non_equivalence_guard": "Line-plane angle != dihedral angle != line-line angle; sin/cos/tan target vs bare angle."
+    },
+    {
+      "group": "Distance goals",
+      "equivalent_phrasings": [
+        "Tính khoảng cách từ A đến (SBD)",
+        "d(A, (SBD))",
+        "khoảng cách giữa hai đường chéo nhau SA và BC"
+      ],
+      "non_equivalence_guard": "Point-plane != point-line != skew-lines; order of point vs plane must not invert."
+    },
+    {
+      "group": "Construction-only goals",
+      "equivalent_phrasings": [
+        "Xác định/dựng thiết diện bởi (EFM)",
+        "Không cần biết độ dài cạnh, hãy xác định góc...",
+        "Tìm giao tuyến của hai mặt phẳng"
+      ],
+      "non_equivalence_guard": "Must not invent numeric length dimensions when source explicitly omits or suppresses numerics."
+    }
+  ],
+  "b4_compositional_generalization_axes": [
+    {
+      "axis": "unseen_linguistic_realization",
+      "description": "Novel Vietnamese clause connectives, openers, comma-dense phrasing for identical geometry"
+    },
+    {
+      "axis": "unseen_entity_naming",
+      "description": "Non-canonical point alphabets e.g. P.KLMN, UVW.U'V'W', E.PQRS"
+    },
+    {
+      "axis": "unseen_relation_composition",
+      "description": "Combining orthogonal_projection + midpoint + ratio + face_perpendicular_base"
+    },
+    {
+      "axis": "unseen_dependency_structure",
+      "description": "Multi-hop nested derived points V = proj(K, PU) where U = mid(LM)"
+    },
+    {
+      "axis": "unseen_host_goal_combination",
+      "description": "Unusual solid/host (oblique prism, regular tetrahedron) paired with section/angle/skew distance"
+    },
+    {
+      "axis": "unseen_multi_goal_combination",
+      "description": "Two independent goals in one prompt e.g. skew distance + line-plane angle"
+    }
+  ],
+  "parser_supported_kinds": [
+    "altitude",
+    "ambiguous",
+    "area_ratio",
+    "centroid",
+    "construct_derived_solid",
+    "construct_intersection_line",
+    "construct_object",
+    "construct_plane_section",
+    "contains_points",
+    "coordinate_frame",
+    "dihedral_angle",
+    "equal_length",
+    "face_area",
+    "face_perpendicular_base",
+    "height",
+    "highlight_geometry",
+    "intersect_line_line",
+    "intersect_line_plane",
+    "isosceles_trapezoid",
+    "length_ratio",
+    "line_line_angle",
+    "line_plane_angle",
+    "measurement",
+    "midpoint",
+    "missing_operand",
+    "orthogonal_projection",
+    "orthogonal_projection_line",
+    "parallel_to_line",
+    "parallelogram",
+    "perpendicular_line_plane",
+    "perpendicular_lines",
+    "perpendicular_to_plane",
+    "plane_plane_angle",
+    "point_divides_segment",
+    "point_reflection",
+    "rectangle",
+    "regular_polygon",
+    "regular_pyramid",
+    "residual_volume",
+    "rhombus",
+    "right_angle",
+    "right_prism",
+    "segment_length",
+    "segment_ratio",
+    "shared_faces",
+    "solid_volume",
+    "tangent_to",
+    "trapezoid",
+    "unsupported",
+    "vertex_angle",
+    "volume_ratio"
+  ],
+  "local_parser_status_codes": [
+    "LOCAL_PARSE_COMPLETE",
+    "LOCAL_PARSE_PARTIAL",
+    "LOCAL_PARSE_UNSUPPORTED"
+  ],
+  "source_gate_contract": {
+    "validator": "registry.kiem_nguon",
+    "planner": "planner.lap_ke_hoach",
+    "bridge": "bridge_v2",
+    "fail_closed_categories": [
+      "MISSING_DATA",
+      "INVALID_DATA",
+      "CAPABILITY",
+      "VerificationGap"
+    ]
+  }
+}

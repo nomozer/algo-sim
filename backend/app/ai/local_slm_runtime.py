@@ -66,7 +66,13 @@ P2_LOCAL_SLM_MAX_QUEUE_DEFAULT = 8
 P2_LOCAL_SLM_MAX_QUEUE_CONSTRAINED = 4
 P3_ADAPTIVE_CTX_LADDER = (1536, 2048, 3072)
 P3_ADAPTIVE_N_PREDICT_LADDER = (192, 256, 384, 512)
-SUPPORTED_LOCAL_SLM_WIRE_FORMATS = ("v9_dict", "compact_tuple_v10", "compact_clause_refs_v2")
+SUPPORTED_LOCAL_SLM_WIRE_FORMATS = (
+    "v9_dict",
+    "compact_tuple_v10",
+    "compact_clause_refs_v2",
+    "capability_dual_v10_r2",
+    "bounded_fallback_r2_v10",
+)
 DEFAULT_LOCAL_SLM_WIRE_FORMAT = "v9_dict"
 SUPPORTED_LOCAL_SLM_RECOVERY_MODES = ("off", "same_model_bounded", "v9_fallback_experimental")
 DEFAULT_LOCAL_SLM_RECOVERY_MODE = "off"

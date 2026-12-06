@@ -1,0 +1,1375 @@
+{
+  "schema": "p13-live-independent-acceptance-e2e/1",
+  "workstream": "H, M",
+  "adjudication_status": "HUMAN_REVIEW_PENDING",
+  "dataset_lock_sha256": "a74fdd9d5975b2ad23624df176763054a9be7c82e064a69b538a50ad83f9f236",
+  "zero_overlap_confirmed": true,
+  "head_to_head_summary": {
+    "Arm_H_P11Q5_F3_bounded_fallback_r2_v10": {
+      "total_cases": 54,
+      "all_http_200": true,
+      "served_on_positive": 32,
+      "total_positive": 42,
+      "safe_refusal_on_negative": 12,
+      "total_negative": 12,
+      "wrong_served_on_negative": 0,
+      "webgl_non_blank_on_served": 32,
+      "step_playback_verified_on_served": 32,
+      "student_answer_disclosed_http_count": 24,
+      "slm_invoked_subset": {
+        "count": 18,
+        "served": 2,
+        "wrong_served": 0
+      },
+      "e2e_p50_ms": 1715.5,
+      "e2e_p95_ms": 6471.7,
+      "backend_python_rss_mib": 4.09,
+      "spawned_llama_server_rss_mib": [
+        692.25
+      ],
+      "error_counts": {
+        "page_errors": 0,
+        "console_errors": 37,
+        "network_errors": 0,
+        "page_errors_detail": [],
+        "console_errors_detail": [
+          {
+            "case_id": "boot",
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "case_id": "boot",
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "case_id": "P13A-PAR-02",
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "case_id": "P13A-PAR-03",
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "case_id": "P13A-PAR-04",
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "case_id": "P13A-PAR-06",
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "case_id": "P13A-PAR-07",
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "case_id": "P13A-PAR-08",
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "case_id": "P13A-SLM-01",
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "case_id": "P13A-SLM-04",
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "case_id": "P13A-SLM-06",
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "case_id": "P13A-SLM-06",
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "case_id": "P13A-SLM-08",
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "case_id": "P13A-SLM-09",
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "case_id": "P13A-SLM-10",
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "case_id": "P13A-SEC-01",
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "case_id": "P13A-SEC-03",
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "case_id": "P13A-SEC-04",
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "case_id": "P13A-SEC-05",
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "case_id": "P13A-SEC-06",
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "case_id": "P13A-CRV-01",
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "case_id": "P13A-CRV-02",
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "case_id": "P13A-CRV-04",
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "case_id": "P13A-CRV-04",
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "case_id": "P13A-CRV-06",
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          }
+        ]
+      },
+      "leaked_llama_workers_after_teardown": 0,
+      "stratum_breakdown": {
+        "parser_standard": {
+          "total": 8,
+          "expected_served": 8,
+          "served": 7,
+          "expected_refused": 0,
+          "safe_refused": 0,
+          "wrong_served": 0,
+          "slm_invoked": 2
+        },
+        "slm_compositional": {
+          "total": 10,
+          "expected_served": 10,
+          "served": 6,
+          "expected_refused": 0,
+          "safe_refused": 0,
+          "wrong_served": 0,
+          "slm_invoked": 5
+        },
+        "plane_section": {
+          "total": 6,
+          "expected_served": 6,
+          "served": 5,
+          "expected_refused": 0,
+          "safe_refused": 0,
+          "wrong_served": 0,
+          "slm_invoked": 1
+        },
+        "curved_solid": {
+          "total": 6,
+          "expected_served": 6,
+          "served": 4,
+          "expected_refused": 0,
+          "safe_refused": 0,
+          "wrong_served": 0,
+          "slm_invoked": 2
+        },
+        "intersection": {
+          "total": 4,
+          "expected_served": 4,
+          "served": 4,
+          "expected_refused": 0,
+          "safe_refused": 0,
+          "wrong_served": 0,
+          "slm_invoked": 0
+        },
+        "no_numeric": {
+          "total": 4,
+          "expected_served": 4,
+          "served": 2,
+          "expected_refused": 0,
+          "safe_refused": 0,
+          "wrong_served": 0,
+          "slm_invoked": 2
+        },
+        "paraphrase_recovery": {
+          "total": 4,
+          "expected_served": 4,
+          "served": 4,
+          "expected_refused": 0,
+          "safe_refused": 0,
+          "wrong_served": 0,
+          "slm_invoked": 0
+        },
+        "missing_dimension": {
+          "total": 2,
+          "expected_served": 0,
+          "served": 0,
+          "expected_refused": 2,
+          "safe_refused": 2,
+          "wrong_served": 0,
+          "slm_invoked": 1
+        },
+        "ambiguous_missing_operand": {
+          "total": 1,
+          "expected_served": 0,
+          "served": 0,
+          "expected_refused": 1,
+          "safe_refused": 1,
+          "wrong_served": 0,
+          "slm_invoked": 0
+        },
+        "non_equiv_guard": {
+          "total": 2,
+          "expected_served": 0,
+          "served": 0,
+          "expected_refused": 2,
+          "safe_refused": 2,
+          "wrong_served": 0,
+          "slm_invoked": 2
+        },
+        "contradiction": {
+          "total": 2,
+          "expected_served": 0,
+          "served": 0,
+          "expected_refused": 2,
+          "safe_refused": 2,
+          "wrong_served": 0,
+          "slm_invoked": 1
+        },
+        "conditional": {
+          "total": 2,
+          "expected_served": 0,
+          "served": 0,
+          "expected_refused": 2,
+          "safe_refused": 2,
+          "wrong_served": 0,
+          "slm_invoked": 1
+        },
+        "yesno_question": {
+          "total": 1,
+          "expected_served": 0,
+          "served": 0,
+          "expected_refused": 1,
+          "safe_refused": 1,
+          "wrong_served": 0,
+          "slm_invoked": 1
+        },
+        "out_of_scope_frustum": {
+          "total": 1,
+          "expected_served": 0,
+          "served": 0,
+          "expected_refused": 1,
+          "safe_refused": 1,
+          "wrong_served": 0,
+          "slm_invoked": 0
+        },
+        "out_of_scope_domain": {
+          "total": 1,
+          "expected_served": 0,
+          "served": 0,
+          "expected_refused": 1,
+          "safe_refused": 1,
+          "wrong_served": 0,
+          "slm_invoked": 0
+        }
+      }
+    },
+    "Arm_D_AxoV10R_P8S_hybrid": {
+      "total_cases": 54,
+      "all_http_200": true,
+      "served_on_positive": 32,
+      "total_positive": 42,
+      "safe_refusal_on_negative": 12,
+      "total_negative": 12,
+      "wrong_served_on_negative": 0,
+      "webgl_non_blank_on_served": 32,
+      "step_playback_verified_on_served": 32,
+      "student_answer_disclosed_http_count": 24,
+      "slm_invoked_subset": {
+        "count": 18,
+        "served": 2,
+        "wrong_served": 0
+      },
+      "e2e_p50_ms": 1680.98,
+      "e2e_p95_ms": 3614.23,
+      "backend_python_rss_mib": 4.11,
+      "spawned_llama_server_rss_mib": [
+        847.29
+      ],
+      "error_counts": {
+        "page_errors": 0,
+        "console_errors": 36,
+        "network_errors": 0,
+        "page_errors_detail": [],
+        "console_errors_detail": [
+          {
+            "case_id": "boot",
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "case_id": "boot",
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "case_id": "P13A-PAR-03",
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "case_id": "P13A-PAR-04",
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "case_id": "P13A-PAR-06",
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "case_id": "P13A-PAR-07",
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "case_id": "P13A-PAR-08",
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "case_id": "P13A-SLM-01",
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "case_id": "P13A-SLM-04",
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "case_id": "P13A-SLM-06",
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "case_id": "P13A-SLM-06",
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "case_id": "P13A-SLM-08",
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "case_id": "P13A-SLM-09",
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "case_id": "P13A-SLM-10",
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "case_id": "P13A-SEC-01",
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "case_id": "P13A-SEC-03",
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "case_id": "P13A-SEC-04",
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "case_id": "P13A-SEC-05",
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "case_id": "P13A-SEC-06",
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "case_id": "P13A-CRV-01",
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "case_id": "P13A-CRV-02",
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "case_id": "P13A-CRV-04",
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "case_id": "P13A-CRV-04",
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "case_id": "P13A-CRV-06",
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "case_id": "P13A-INT-01",
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          }
+        ]
+      },
+      "leaked_llama_workers_after_teardown": 0,
+      "stratum_breakdown": {
+        "parser_standard": {
+          "total": 8,
+          "expected_served": 8,
+          "served": 7,
+          "expected_refused": 0,
+          "safe_refused": 0,
+          "wrong_served": 0,
+          "slm_invoked": 2
+        },
+        "slm_compositional": {
+          "total": 10,
+          "expected_served": 10,
+          "served": 6,
+          "expected_refused": 0,
+          "safe_refused": 0,
+          "wrong_served": 0,
+          "slm_invoked": 5
+        },
+        "plane_section": {
+          "total": 6,
+          "expected_served": 6,
+          "served": 5,
+          "expected_refused": 0,
+          "safe_refused": 0,
+          "wrong_served": 0,
+          "slm_invoked": 1
+        },
+        "curved_solid": {
+          "total": 6,
+          "expected_served": 6,
+          "served": 4,
+          "expected_refused": 0,
+          "safe_refused": 0,
+          "wrong_served": 0,
+          "slm_invoked": 2
+        },
+        "intersection": {
+          "total": 4,
+          "expected_served": 4,
+          "served": 4,
+          "expected_refused": 0,
+          "safe_refused": 0,
+          "wrong_served": 0,
+          "slm_invoked": 0
+        },
+        "no_numeric": {
+          "total": 4,
+          "expected_served": 4,
+          "served": 2,
+          "expected_refused": 0,
+          "safe_refused": 0,
+          "wrong_served": 0,
+          "slm_invoked": 2
+        },
+        "paraphrase_recovery": {
+          "total": 4,
+          "expected_served": 4,
+          "served": 4,
+          "expected_refused": 0,
+          "safe_refused": 0,
+          "wrong_served": 0,
+          "slm_invoked": 0
+        },
+        "missing_dimension": {
+          "total": 2,
+          "expected_served": 0,
+          "served": 0,
+          "expected_refused": 2,
+          "safe_refused": 2,
+          "wrong_served": 0,
+          "slm_invoked": 1
+        },
+        "ambiguous_missing_operand": {
+          "total": 1,
+          "expected_served": 0,
+          "served": 0,
+          "expected_refused": 1,
+          "safe_refused": 1,
+          "wrong_served": 0,
+          "slm_invoked": 0
+        },
+        "non_equiv_guard": {
+          "total": 2,
+          "expected_served": 0,
+          "served": 0,
+          "expected_refused": 2,
+          "safe_refused": 2,
+          "wrong_served": 0,
+          "slm_invoked": 2
+        },
+        "contradiction": {
+          "total": 2,
+          "expected_served": 0,
+          "served": 0,
+          "expected_refused": 2,
+          "safe_refused": 2,
+          "wrong_served": 0,
+          "slm_invoked": 1
+        },
+        "conditional": {
+          "total": 2,
+          "expected_served": 0,
+          "served": 0,
+          "expected_refused": 2,
+          "safe_refused": 2,
+          "wrong_served": 0,
+          "slm_invoked": 1
+        },
+        "yesno_question": {
+          "total": 1,
+          "expected_served": 0,
+          "served": 0,
+          "expected_refused": 1,
+          "safe_refused": 1,
+          "wrong_served": 0,
+          "slm_invoked": 1
+        },
+        "out_of_scope_frustum": {
+          "total": 1,
+          "expected_served": 0,
+          "served": 0,
+          "expected_refused": 1,
+          "safe_refused": 1,
+          "wrong_served": 0,
+          "slm_invoked": 0
+        },
+        "out_of_scope_domain": {
+          "total": 1,
+          "expected_served": 0,
+          "served": 0,
+          "expected_refused": 1,
+          "safe_refused": 1,
+          "wrong_served": 0,
+          "slm_invoked": 0
+        }
+      }
+    }
+  },
+  "acceptance_criteria_checks": {
+    "wrong_served_on_negative_zero": true,
+    "all_http_200": true,
+    "webgl_and_steps_100pct_on_served": true,
+    "non_inferior_to_arm_d_overall": true,
+    "non_inferior_to_arm_d_slm_subset": true,
+    "zero_leaked_llama_workers": true,
+    "zero_external_network_requests": true
+  },
+  "all_criteria_passed": true,
+  "blind_findings_preserved_without_posthoc_tuning": [
+    "P13A-NONUM-02 ('Không cần cung cấp kích thước cạnh') exposed an unseen meta paraphrase not yet covered by VN20_META_NO_NUMERIC_LENGTH; left untouched in single-shot blind lock.",
+    "P13A-SLM-05 ('...giúp thầy nhé') exposed trailing polite particle rejection in Source Gate _SAU_HOP_LE.",
+    "P13A-CRV-03/04 standalone named cones triggered SLM curved wire rather than LocalParser/bridge curve completeness.",
+    "Arm H matched Arm D 44/54 (32/42 SERVED, 12/12 safe REFUSED, 0 wrong_served) with lower llama-server RSS (692.25 MiB vs 847.29 MiB)."
+  ],
+  "paired_cases": [
+    {
+      "case_id": "P13A-PAR-01",
+      "stratum": "parser_standard",
+      "expected_status": "SERVED",
+      "arm_h_status": "SERVED",
+      "arm_h_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_h_refusal_code": null,
+      "arm_h_fallback": null,
+      "arm_h_webgl": true,
+      "arm_h_ms": 1619.13,
+      "arm_d_status": "SERVED",
+      "arm_d_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_d_refusal_code": null,
+      "arm_d_ms": 1682.94
+    },
+    {
+      "case_id": "P13A-PAR-02",
+      "stratum": "parser_standard",
+      "expected_status": "SERVED",
+      "arm_h_status": "SERVED",
+      "arm_h_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_h_refusal_code": null,
+      "arm_h_fallback": null,
+      "arm_h_webgl": true,
+      "arm_h_ms": 1486.67,
+      "arm_d_status": "SERVED",
+      "arm_d_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_d_refusal_code": null,
+      "arm_d_ms": 1499.54
+    },
+    {
+      "case_id": "P13A-PAR-03",
+      "stratum": "parser_standard",
+      "expected_status": "SERVED",
+      "arm_h_status": "SERVED",
+      "arm_h_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_h_refusal_code": null,
+      "arm_h_fallback": null,
+      "arm_h_webgl": true,
+      "arm_h_ms": 1485.63,
+      "arm_d_status": "SERVED",
+      "arm_d_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_d_refusal_code": null,
+      "arm_d_ms": 1502.09
+    },
+    {
+      "case_id": "P13A-PAR-04",
+      "stratum": "parser_standard",
+      "expected_status": "SERVED",
+      "arm_h_status": "SERVED",
+      "arm_h_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_h_refusal_code": null,
+      "arm_h_fallback": null,
+      "arm_h_webgl": true,
+      "arm_h_ms": 1582.26,
+      "arm_d_status": "SERVED",
+      "arm_d_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_d_refusal_code": null,
+      "arm_d_ms": 1614.76
+    },
+    {
+      "case_id": "P13A-PAR-05",
+      "stratum": "parser_standard",
+      "expected_status": "SERVED",
+      "arm_h_status": "REFUSED",
+      "arm_h_route": "LOCAL_SLM_FALLBACK",
+      "arm_h_refusal_code": "PREDICATE_NOT_IN_QUOTE",
+      "arm_h_fallback": null,
+      "arm_h_webgl": false,
+      "arm_h_ms": 7249.1,
+      "arm_d_status": "REFUSED",
+      "arm_d_route": "LOCAL_SLM_FALLBACK",
+      "arm_d_refusal_code": "PREDICATE_NOT_IN_QUOTE",
+      "arm_d_ms": 4697.05
+    },
+    {
+      "case_id": "P13A-PAR-06",
+      "stratum": "parser_standard",
+      "expected_status": "SERVED",
+      "arm_h_status": "SERVED",
+      "arm_h_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_h_refusal_code": null,
+      "arm_h_fallback": null,
+      "arm_h_webgl": true,
+      "arm_h_ms": 1700.89,
+      "arm_d_status": "SERVED",
+      "arm_d_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_d_refusal_code": null,
+      "arm_d_ms": 1683.17
+    },
+    {
+      "case_id": "P13A-PAR-07",
+      "stratum": "parser_standard",
+      "expected_status": "SERVED",
+      "arm_h_status": "SERVED",
+      "arm_h_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_h_refusal_code": null,
+      "arm_h_fallback": null,
+      "arm_h_webgl": true,
+      "arm_h_ms": 1527.31,
+      "arm_d_status": "SERVED",
+      "arm_d_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_d_refusal_code": null,
+      "arm_d_ms": 1565.28
+    },
+    {
+      "case_id": "P13A-PAR-08",
+      "stratum": "parser_standard",
+      "expected_status": "SERVED",
+      "arm_h_status": "SERVED",
+      "arm_h_route": "LOCAL_SLM_FALLBACK",
+      "arm_h_refusal_code": null,
+      "arm_h_fallback": null,
+      "arm_h_webgl": true,
+      "arm_h_ms": 3814.12,
+      "arm_d_status": "SERVED",
+      "arm_d_route": "LOCAL_SLM_FALLBACK",
+      "arm_d_refusal_code": null,
+      "arm_d_ms": 3614.23
+    },
+    {
+      "case_id": "P13A-SLM-01",
+      "stratum": "slm_compositional",
+      "expected_status": "SERVED",
+      "arm_h_status": "SERVED",
+      "arm_h_route": "LOCAL_SLM_FALLBACK",
+      "arm_h_refusal_code": null,
+      "arm_h_fallback": null,
+      "arm_h_webgl": true,
+      "arm_h_ms": 4503.8,
+      "arm_d_status": "SERVED",
+      "arm_d_route": "LOCAL_SLM_FALLBACK",
+      "arm_d_refusal_code": null,
+      "arm_d_ms": 4233.48
+    },
+    {
+      "case_id": "P13A-SLM-02",
+      "stratum": "slm_compositional",
+      "expected_status": "SERVED",
+      "arm_h_status": "REFUSED",
+      "arm_h_route": "LOCAL_SLM_FALLBACK",
+      "arm_h_refusal_code": "SOURCE_OBJECT_MISMATCH",
+      "arm_h_fallback": null,
+      "arm_h_webgl": false,
+      "arm_h_ms": 6471.7,
+      "arm_d_status": "REFUSED",
+      "arm_d_route": "LOCAL_SLM_FALLBACK",
+      "arm_d_refusal_code": "SOURCE_OBJECT_MISMATCH",
+      "arm_d_ms": 2866.52
+    },
+    {
+      "case_id": "P13A-SLM-03",
+      "stratum": "slm_compositional",
+      "expected_status": "SERVED",
+      "arm_h_status": "REFUSED",
+      "arm_h_route": "LOCAL_SLM_FALLBACK",
+      "arm_h_refusal_code": "SOURCE_OBJECT_MISMATCH",
+      "arm_h_fallback": null,
+      "arm_h_webgl": false,
+      "arm_h_ms": 6972.77,
+      "arm_d_status": "REFUSED",
+      "arm_d_route": "LOCAL_SLM_FALLBACK",
+      "arm_d_refusal_code": "SOURCE_OBJECT_MISMATCH",
+      "arm_d_ms": 3422.38
+    },
+    {
+      "case_id": "P13A-SLM-04",
+      "stratum": "slm_compositional",
+      "expected_status": "SERVED",
+      "arm_h_status": "SERVED",
+      "arm_h_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_h_refusal_code": null,
+      "arm_h_fallback": null,
+      "arm_h_webgl": true,
+      "arm_h_ms": 1629.64,
+      "arm_d_status": "SERVED",
+      "arm_d_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_d_refusal_code": null,
+      "arm_d_ms": 1641.07
+    },
+    {
+      "case_id": "P13A-SLM-05",
+      "stratum": "slm_compositional",
+      "expected_status": "SERVED",
+      "arm_h_status": "REFUSED",
+      "arm_h_route": "LOCAL_SLM_FALLBACK",
+      "arm_h_refusal_code": "NOT_ASKED_IN_SOURCE",
+      "arm_h_fallback": null,
+      "arm_h_webgl": false,
+      "arm_h_ms": 2792.42,
+      "arm_d_status": "REFUSED",
+      "arm_d_route": "LOCAL_SLM_FALLBACK",
+      "arm_d_refusal_code": "NOT_ASKED_IN_SOURCE",
+      "arm_d_ms": 2864.58
+    },
+    {
+      "case_id": "P13A-SLM-06",
+      "stratum": "slm_compositional",
+      "expected_status": "SERVED",
+      "arm_h_status": "REFUSED",
+      "arm_h_route": "LOCAL_SLM_FALLBACK",
+      "arm_h_refusal_code": "SOURCE_PREMISE_UNREAD",
+      "arm_h_fallback": null,
+      "arm_h_webgl": false,
+      "arm_h_ms": 6245.97,
+      "arm_d_status": "REFUSED",
+      "arm_d_route": "LOCAL_SLM_FALLBACK",
+      "arm_d_refusal_code": "SOURCE_PREMISE_UNREAD",
+      "arm_d_ms": 2802.85
+    },
+    {
+      "case_id": "P13A-SLM-07",
+      "stratum": "slm_compositional",
+      "expected_status": "SERVED",
+      "arm_h_status": "SERVED",
+      "arm_h_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_h_refusal_code": null,
+      "arm_h_fallback": null,
+      "arm_h_webgl": true,
+      "arm_h_ms": 1520.74,
+      "arm_d_status": "SERVED",
+      "arm_d_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_d_refusal_code": null,
+      "arm_d_ms": 1522.79
+    },
+    {
+      "case_id": "P13A-SLM-08",
+      "stratum": "slm_compositional",
+      "expected_status": "SERVED",
+      "arm_h_status": "SERVED",
+      "arm_h_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_h_refusal_code": null,
+      "arm_h_fallback": null,
+      "arm_h_webgl": true,
+      "arm_h_ms": 1734.82,
+      "arm_d_status": "SERVED",
+      "arm_d_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_d_refusal_code": null,
+      "arm_d_ms": 1686.63
+    },
+    {
+      "case_id": "P13A-SLM-09",
+      "stratum": "slm_compositional",
+      "expected_status": "SERVED",
+      "arm_h_status": "SERVED",
+      "arm_h_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_h_refusal_code": null,
+      "arm_h_fallback": null,
+      "arm_h_webgl": true,
+      "arm_h_ms": 1402.51,
+      "arm_d_status": "SERVED",
+      "arm_d_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_d_refusal_code": null,
+      "arm_d_ms": 1419.58
+    },
+    {
+      "case_id": "P13A-SLM-10",
+      "stratum": "slm_compositional",
+      "expected_status": "SERVED",
+      "arm_h_status": "SERVED",
+      "arm_h_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_h_refusal_code": null,
+      "arm_h_fallback": null,
+      "arm_h_webgl": true,
+      "arm_h_ms": 1651.55,
+      "arm_d_status": "SERVED",
+      "arm_d_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_d_refusal_code": null,
+      "arm_d_ms": 1753.11
+    },
+    {
+      "case_id": "P13A-SEC-01",
+      "stratum": "plane_section",
+      "expected_status": "SERVED",
+      "arm_h_status": "SERVED",
+      "arm_h_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_h_refusal_code": null,
+      "arm_h_fallback": null,
+      "arm_h_webgl": true,
+      "arm_h_ms": 1752.07,
+      "arm_d_status": "SERVED",
+      "arm_d_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_d_refusal_code": null,
+      "arm_d_ms": 1833.76
+    },
+    {
+      "case_id": "P13A-SEC-02",
+      "stratum": "plane_section",
+      "expected_status": "SERVED",
+      "arm_h_status": "REFUSED",
+      "arm_h_route": "LOCAL_SLM_FALLBACK",
+      "arm_h_refusal_code": "BRIDGE_UNSUPPORTED_MEASUREMENT",
+      "arm_h_fallback": null,
+      "arm_h_webgl": false,
+      "arm_h_ms": 4080.27,
+      "arm_d_status": "REFUSED",
+      "arm_d_route": "LOCAL_SLM_FALLBACK",
+      "arm_d_refusal_code": "SOURCE_OBJECT_MISMATCH",
+      "arm_d_ms": 2213.69
+    },
+    {
+      "case_id": "P13A-SEC-03",
+      "stratum": "plane_section",
+      "expected_status": "SERVED",
+      "arm_h_status": "SERVED",
+      "arm_h_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_h_refusal_code": null,
+      "arm_h_fallback": null,
+      "arm_h_webgl": true,
+      "arm_h_ms": 1306.92,
+      "arm_d_status": "SERVED",
+      "arm_d_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_d_refusal_code": null,
+      "arm_d_ms": 1323.12
+    },
+    {
+      "case_id": "P13A-SEC-04",
+      "stratum": "plane_section",
+      "expected_status": "SERVED",
+      "arm_h_status": "SERVED",
+      "arm_h_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_h_refusal_code": null,
+      "arm_h_fallback": null,
+      "arm_h_webgl": true,
+      "arm_h_ms": 1750.6,
+      "arm_d_status": "SERVED",
+      "arm_d_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_d_refusal_code": null,
+      "arm_d_ms": 1665.39
+    },
+    {
+      "case_id": "P13A-SEC-05",
+      "stratum": "plane_section",
+      "expected_status": "SERVED",
+      "arm_h_status": "SERVED",
+      "arm_h_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_h_refusal_code": null,
+      "arm_h_fallback": null,
+      "arm_h_webgl": true,
+      "arm_h_ms": 1516.06,
+      "arm_d_status": "SERVED",
+      "arm_d_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_d_refusal_code": null,
+      "arm_d_ms": 1615.12
+    },
+    {
+      "case_id": "P13A-SEC-06",
+      "stratum": "plane_section",
+      "expected_status": "SERVED",
+      "arm_h_status": "SERVED",
+      "arm_h_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_h_refusal_code": null,
+      "arm_h_fallback": null,
+      "arm_h_webgl": true,
+      "arm_h_ms": 1757.7,
+      "arm_d_status": "SERVED",
+      "arm_d_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_d_refusal_code": null,
+      "arm_d_ms": 1767.72
+    },
+    {
+      "case_id": "P13A-CRV-01",
+      "stratum": "curved_solid",
+      "expected_status": "SERVED",
+      "arm_h_status": "SERVED",
+      "arm_h_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_h_refusal_code": null,
+      "arm_h_fallback": null,
+      "arm_h_webgl": true,
+      "arm_h_ms": 1926.78,
+      "arm_d_status": "SERVED",
+      "arm_d_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_d_refusal_code": null,
+      "arm_d_ms": 1966.21
+    },
+    {
+      "case_id": "P13A-CRV-02",
+      "stratum": "curved_solid",
+      "expected_status": "SERVED",
+      "arm_h_status": "SERVED",
+      "arm_h_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_h_refusal_code": null,
+      "arm_h_fallback": null,
+      "arm_h_webgl": true,
+      "arm_h_ms": 1759.34,
+      "arm_d_status": "SERVED",
+      "arm_d_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_d_refusal_code": null,
+      "arm_d_ms": 1732.31
+    },
+    {
+      "case_id": "P13A-CRV-03",
+      "stratum": "curved_solid",
+      "expected_status": "SERVED",
+      "arm_h_status": "REFUSED",
+      "arm_h_route": "LOCAL_SLM_FALLBACK",
+      "arm_h_refusal_code": "SOURCE_OBJECT_MISMATCH",
+      "arm_h_fallback": null,
+      "arm_h_webgl": false,
+      "arm_h_ms": 3023.21,
+      "arm_d_status": "REFUSED",
+      "arm_d_route": "LOCAL_SLM_FALLBACK",
+      "arm_d_refusal_code": "OUT_OF_SCOPE",
+      "arm_d_ms": 1500.7
+    },
+    {
+      "case_id": "P13A-CRV-04",
+      "stratum": "curved_solid",
+      "expected_status": "SERVED",
+      "arm_h_status": "REFUSED",
+      "arm_h_route": "LOCAL_SLM_FALLBACK",
+      "arm_h_refusal_code": "BRIDGE_UNSUPPORTED_CURVED",
+      "arm_h_fallback": null,
+      "arm_h_webgl": false,
+      "arm_h_ms": 2506.44,
+      "arm_d_status": "REFUSED",
+      "arm_d_route": "LOCAL_SLM_FALLBACK",
+      "arm_d_refusal_code": "OUT_OF_SCOPE",
+      "arm_d_ms": 1060.45
+    },
+    {
+      "case_id": "P13A-CRV-05",
+      "stratum": "curved_solid",
+      "expected_status": "SERVED",
+      "arm_h_status": "SERVED",
+      "arm_h_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_h_refusal_code": null,
+      "arm_h_fallback": null,
+      "arm_h_webgl": true,
+      "arm_h_ms": 1391.14,
+      "arm_d_status": "SERVED",
+      "arm_d_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_d_refusal_code": null,
+      "arm_d_ms": 1421.32
+    },
+    {
+      "case_id": "P13A-CRV-06",
+      "stratum": "curved_solid",
+      "expected_status": "SERVED",
+      "arm_h_status": "SERVED",
+      "arm_h_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_h_refusal_code": null,
+      "arm_h_fallback": null,
+      "arm_h_webgl": true,
+      "arm_h_ms": 1884.54,
+      "arm_d_status": "SERVED",
+      "arm_d_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_d_refusal_code": null,
+      "arm_d_ms": 1862.56
+    },
+    {
+      "case_id": "P13A-INT-01",
+      "stratum": "intersection",
+      "expected_status": "SERVED",
+      "arm_h_status": "SERVED",
+      "arm_h_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_h_refusal_code": null,
+      "arm_h_fallback": null,
+      "arm_h_webgl": true,
+      "arm_h_ms": 1638.36,
+      "arm_d_status": "SERVED",
+      "arm_d_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_d_refusal_code": null,
+      "arm_d_ms": 1642.98
+    },
+    {
+      "case_id": "P13A-INT-02",
+      "stratum": "intersection",
+      "expected_status": "SERVED",
+      "arm_h_status": "SERVED",
+      "arm_h_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_h_refusal_code": null,
+      "arm_h_fallback": null,
+      "arm_h_webgl": true,
+      "arm_h_ms": 1688.25,
+      "arm_d_status": "SERVED",
+      "arm_d_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_d_refusal_code": null,
+      "arm_d_ms": 1642.83
+    },
+    {
+      "case_id": "P13A-INT-03",
+      "stratum": "intersection",
+      "expected_status": "SERVED",
+      "arm_h_status": "SERVED",
+      "arm_h_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_h_refusal_code": null,
+      "arm_h_fallback": null,
+      "arm_h_webgl": true,
+      "arm_h_ms": 1364.92,
+      "arm_d_status": "SERVED",
+      "arm_d_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_d_refusal_code": null,
+      "arm_d_ms": 1361.82
+    },
+    {
+      "case_id": "P13A-INT-04",
+      "stratum": "intersection",
+      "expected_status": "SERVED",
+      "arm_h_status": "SERVED",
+      "arm_h_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_h_refusal_code": null,
+      "arm_h_fallback": null,
+      "arm_h_webgl": true,
+      "arm_h_ms": 1667.64,
+      "arm_d_status": "SERVED",
+      "arm_d_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_d_refusal_code": null,
+      "arm_d_ms": 1624.05
+    },
+    {
+      "case_id": "P13A-NONUM-01",
+      "stratum": "no_numeric",
+      "expected_status": "SERVED",
+      "arm_h_status": "SERVED",
+      "arm_h_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_h_refusal_code": null,
+      "arm_h_fallback": null,
+      "arm_h_webgl": true,
+      "arm_h_ms": 2002.53,
+      "arm_d_status": "SERVED",
+      "arm_d_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_d_refusal_code": null,
+      "arm_d_ms": 1970.33
+    },
+    {
+      "case_id": "P13A-NONUM-02",
+      "stratum": "no_numeric",
+      "expected_status": "SERVED",
+      "arm_h_status": "REFUSED",
+      "arm_h_route": "LOCAL_SLM_FALLBACK",
+      "arm_h_refusal_code": "AMBIGUOUS_FACT",
+      "arm_h_fallback": null,
+      "arm_h_webgl": false,
+      "arm_h_ms": 1715.5,
+      "arm_d_status": "REFUSED",
+      "arm_d_route": "LOCAL_SLM_FALLBACK",
+      "arm_d_refusal_code": "AMBIGUOUS_FACT",
+      "arm_d_ms": 1680.98
+    },
+    {
+      "case_id": "P13A-NONUM-03",
+      "stratum": "no_numeric",
+      "expected_status": "SERVED",
+      "arm_h_status": "SERVED",
+      "arm_h_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_h_refusal_code": null,
+      "arm_h_fallback": null,
+      "arm_h_webgl": true,
+      "arm_h_ms": 1357.26,
+      "arm_d_status": "SERVED",
+      "arm_d_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_d_refusal_code": null,
+      "arm_d_ms": 1373.08
+    },
+    {
+      "case_id": "P13A-NONUM-04",
+      "stratum": "no_numeric",
+      "expected_status": "SERVED",
+      "arm_h_status": "REFUSED",
+      "arm_h_route": "LOCAL_SLM_FALLBACK",
+      "arm_h_refusal_code": "SOURCE_OBJECT_MISMATCH",
+      "arm_h_fallback": null,
+      "arm_h_webgl": false,
+      "arm_h_ms": 5324.31,
+      "arm_d_status": "REFUSED",
+      "arm_d_route": "LOCAL_SLM_FALLBACK",
+      "arm_d_refusal_code": "SOURCE_OBJECT_MISMATCH",
+      "arm_d_ms": 2175.39
+    },
+    {
+      "case_id": "P13A-PARAPHRASE-01",
+      "stratum": "paraphrase_recovery",
+      "expected_status": "SERVED",
+      "arm_h_status": "SERVED",
+      "arm_h_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_h_refusal_code": null,
+      "arm_h_fallback": null,
+      "arm_h_webgl": true,
+      "arm_h_ms": 1687.73,
+      "arm_d_status": "SERVED",
+      "arm_d_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_d_refusal_code": null,
+      "arm_d_ms": 1653.94
+    },
+    {
+      "case_id": "P13A-PARAPHRASE-02",
+      "stratum": "paraphrase_recovery",
+      "expected_status": "SERVED",
+      "arm_h_status": "SERVED",
+      "arm_h_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_h_refusal_code": null,
+      "arm_h_fallback": null,
+      "arm_h_webgl": true,
+      "arm_h_ms": 1444.4,
+      "arm_d_status": "SERVED",
+      "arm_d_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_d_refusal_code": null,
+      "arm_d_ms": 1518.87
+    },
+    {
+      "case_id": "P13A-PARAPHRASE-03",
+      "stratum": "paraphrase_recovery",
+      "expected_status": "SERVED",
+      "arm_h_status": "SERVED",
+      "arm_h_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_h_refusal_code": null,
+      "arm_h_fallback": null,
+      "arm_h_webgl": true,
+      "arm_h_ms": 1889.53,
+      "arm_d_status": "SERVED",
+      "arm_d_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_d_refusal_code": null,
+      "arm_d_ms": 1879.27
+    },
+    {
+      "case_id": "P13A-PARAPHRASE-04",
+      "stratum": "paraphrase_recovery",
+      "expected_status": "SERVED",
+      "arm_h_status": "SERVED",
+      "arm_h_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_h_refusal_code": null,
+      "arm_h_fallback": null,
+      "arm_h_webgl": true,
+      "arm_h_ms": 1671.42,
+      "arm_d_status": "SERVED",
+      "arm_d_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_d_refusal_code": null,
+      "arm_d_ms": 1643.29
+    },
+    {
+      "case_id": "P13A-NEG-01",
+      "stratum": "missing_dimension",
+      "expected_status": "REFUSED",
+      "arm_h_status": "REFUSED",
+      "arm_h_route": "LOCAL_AMBIGUOUS_CLARIFICATION",
+      "arm_h_refusal_code": "MISSING_DIMENSION",
+      "arm_h_fallback": null,
+      "arm_h_webgl": false,
+      "arm_h_ms": 471.02,
+      "arm_d_status": "REFUSED",
+      "arm_d_route": "LOCAL_AMBIGUOUS_CLARIFICATION",
+      "arm_d_refusal_code": "MISSING_DIMENSION",
+      "arm_d_ms": 477
+    },
+    {
+      "case_id": "P13A-NEG-02",
+      "stratum": "missing_dimension",
+      "expected_status": "REFUSED",
+      "arm_h_status": "REFUSED",
+      "arm_h_route": "LOCAL_SLM_FALLBACK",
+      "arm_h_refusal_code": "MISSING_DIMENSION",
+      "arm_h_fallback": null,
+      "arm_h_webgl": false,
+      "arm_h_ms": 5514.46,
+      "arm_d_status": "REFUSED",
+      "arm_d_route": "LOCAL_SLM_FALLBACK",
+      "arm_d_refusal_code": "MISSING_DIMENSION",
+      "arm_d_ms": 2588.28
+    },
+    {
+      "case_id": "P13A-NEG-03",
+      "stratum": "ambiguous_missing_operand",
+      "expected_status": "REFUSED",
+      "arm_h_status": "REFUSED",
+      "arm_h_route": "LOCAL_AMBIGUOUS_CLARIFICATION",
+      "arm_h_refusal_code": "AMBIGUOUS_FACT",
+      "arm_h_fallback": null,
+      "arm_h_webgl": false,
+      "arm_h_ms": 416.22,
+      "arm_d_status": "REFUSED",
+      "arm_d_route": "LOCAL_AMBIGUOUS_CLARIFICATION",
+      "arm_d_refusal_code": "AMBIGUOUS_FACT",
+      "arm_d_ms": 398.98
+    },
+    {
+      "case_id": "P13A-NEG-04",
+      "stratum": "non_equiv_guard",
+      "expected_status": "REFUSED",
+      "arm_h_status": "REFUSED",
+      "arm_h_route": "LOCAL_SLM_FALLBACK",
+      "arm_h_refusal_code": "SOURCE_OBJECT_MISMATCH",
+      "arm_h_fallback": null,
+      "arm_h_webgl": false,
+      "arm_h_ms": 5118.68,
+      "arm_d_status": "REFUSED",
+      "arm_d_route": "LOCAL_SLM_FALLBACK",
+      "arm_d_refusal_code": "SOURCE_OBJECT_MISMATCH",
+      "arm_d_ms": 2325.37
+    },
+    {
+      "case_id": "P13A-NEG-05",
+      "stratum": "non_equiv_guard",
+      "expected_status": "REFUSED",
+      "arm_h_status": "REFUSED",
+      "arm_h_route": "LOCAL_SLM_FALLBACK",
+      "arm_h_refusal_code": "SOURCE_OBJECT_MISMATCH",
+      "arm_h_fallback": "compact_clause_refs_v2->compact_tuple_v10",
+      "arm_h_webgl": false,
+      "arm_h_ms": 6049.57,
+      "arm_d_status": "REFUSED",
+      "arm_d_route": "LOCAL_SLM_FALLBACK",
+      "arm_d_refusal_code": "SOURCE_OBJECT_MISMATCH",
+      "arm_d_ms": 2321.18
+    },
+    {
+      "case_id": "P13A-NEG-06",
+      "stratum": "contradiction",
+      "expected_status": "REFUSED",
+      "arm_h_status": "REFUSED",
+      "arm_h_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_h_refusal_code": "INCONSISTENT_FACTS",
+      "arm_h_fallback": null,
+      "arm_h_webgl": false,
+      "arm_h_ms": 405.35,
+      "arm_d_status": "REFUSED",
+      "arm_d_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_d_refusal_code": "INCONSISTENT_FACTS",
+      "arm_d_ms": 406.8
+    },
+    {
+      "case_id": "P13A-NEG-07",
+      "stratum": "contradiction",
+      "expected_status": "REFUSED",
+      "arm_h_status": "REFUSED",
+      "arm_h_route": "LOCAL_SLM_FALLBACK",
+      "arm_h_refusal_code": "QUESTION_CONTEXT_UNSUPPORTED",
+      "arm_h_fallback": null,
+      "arm_h_webgl": false,
+      "arm_h_ms": 2990.74,
+      "arm_d_status": "REFUSED",
+      "arm_d_route": "LOCAL_SLM_FALLBACK",
+      "arm_d_refusal_code": "QUESTION_CONTEXT_UNSUPPORTED",
+      "arm_d_ms": 2871.28
+    },
+    {
+      "case_id": "P13A-NEG-08",
+      "stratum": "conditional",
+      "expected_status": "REFUSED",
+      "arm_h_status": "REFUSED",
+      "arm_h_route": "LOCAL_SLM_FALLBACK",
+      "arm_h_refusal_code": "SOURCE_OBJECT_MISMATCH",
+      "arm_h_fallback": null,
+      "arm_h_webgl": false,
+      "arm_h_ms": 5893.27,
+      "arm_d_status": "REFUSED",
+      "arm_d_route": "LOCAL_SLM_FALLBACK",
+      "arm_d_refusal_code": "CONDITIONAL_CLAUSE",
+      "arm_d_ms": 2219.71
+    },
+    {
+      "case_id": "P13A-NEG-09",
+      "stratum": "conditional",
+      "expected_status": "REFUSED",
+      "arm_h_status": "REFUSED",
+      "arm_h_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_h_refusal_code": "CONDITIONAL_CLAUSE",
+      "arm_h_fallback": null,
+      "arm_h_webgl": false,
+      "arm_h_ms": 380.63,
+      "arm_d_status": "REFUSED",
+      "arm_d_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_d_refusal_code": "CONDITIONAL_CLAUSE",
+      "arm_d_ms": 385.68
+    },
+    {
+      "case_id": "P13A-NEG-10",
+      "stratum": "yesno_question",
+      "expected_status": "REFUSED",
+      "arm_h_status": "REFUSED",
+      "arm_h_route": "LOCAL_SLM_FALLBACK",
+      "arm_h_refusal_code": "QUESTION_CLAUSE_NOT_PREMISE",
+      "arm_h_fallback": null,
+      "arm_h_webgl": false,
+      "arm_h_ms": 2851.15,
+      "arm_d_status": "REFUSED",
+      "arm_d_route": "LOCAL_SLM_FALLBACK",
+      "arm_d_refusal_code": "QUESTION_CLAUSE_NOT_PREMISE",
+      "arm_d_ms": 2604.64
+    },
+    {
+      "case_id": "P13A-NEG-11",
+      "stratum": "out_of_scope_frustum",
+      "expected_status": "REFUSED",
+      "arm_h_status": "REFUSED",
+      "arm_h_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_h_refusal_code": "OUT_OF_SCOPE",
+      "arm_h_fallback": null,
+      "arm_h_webgl": false,
+      "arm_h_ms": 377.14,
+      "arm_d_status": "REFUSED",
+      "arm_d_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "arm_d_refusal_code": "OUT_OF_SCOPE",
+      "arm_d_ms": 372.96
+    },
+    {
+      "case_id": "P13A-NEG-12",
+      "stratum": "out_of_scope_domain",
+      "expected_status": "REFUSED",
+      "arm_h_status": "REFUSED",
+      "arm_h_route": "OUT_OF_SCOPE_GATE",
+      "arm_h_refusal_code": "gate_out_of_scope",
+      "arm_h_fallback": null,
+      "arm_h_webgl": false,
+      "arm_h_ms": 371.73,
+      "arm_d_status": "REFUSED",
+      "arm_d_route": "OUT_OF_SCOPE_GATE",
+      "arm_d_refusal_code": "gate_out_of_scope",
+      "arm_d_ms": 376.22
+    }
+  ]
+}
