@@ -1,0 +1,134 @@
+{
+  "schema": "integration-preflight-disk-and-env-readiness/1",
+  "generated_at_utc": "2026-12-06T01:21:48.426101+00:00",
+  "disk_free_space": {
+    "drive_d_free_gib": 17.35,
+    "drive_d_total_gib": 125.0,
+    "drive_c_free_gib": 39.46,
+    "drive_c_total_gib": 350.07,
+    "physical_ssd_note": "C: (350.07 GiB) and D: (125.00 GiB) share the same physical SSD, separated by Recovery (891 MiB). Local copies are NOT independent hardware backups.",
+    "minimum_d_free_gib_policy": 10
+  },
+  "storage_manifest_audit": {
+    "registry_revision": 7,
+    "last_verified_at": "2026-12-05T16:54:00+07:00",
+    "stale_worktree_heads": [
+      {
+        "worktree_id": "WT-MAIN",
+        "manifest_rev7_head": "8ce1866a18532869c4fb8717c0bb339b7fe0a601",
+        "actual_head": "9d8dfa04ad608b0ad521978d36d22eaeb785be88"
+      },
+      {
+        "worktree_id": "WT-01",
+        "manifest_rev7_head": "7c92106e84c98a58e3b75e0b01f0630712ea2620",
+        "actual_head": "fc9a4bf66211437ebc23011ffb1b673ae6703a6b"
+      },
+      {
+        "worktree_id": "WT-03",
+        "manifest_rev7_head": "a4bacf65fdb796bd93fd3f159d543453e464d0e0",
+        "actual_head": "c1151b4d70a81411ca4c7af2d6bf0502d0f1c43f"
+      }
+    ],
+    "protected_archives_count_rule": "Never delete SS2-ARCHIVES, MODEL-STORAGE-01, SS1-01..04, EVIDENCE-01, or OCR-WT02-ASSETS."
+  },
+  "measured_sizes_mib": {
+    "git_common_dir": 3085.24,
+    "superpowers_archives": 23235.78,
+    "active_slm_store": 16683.25,
+    "backend_venv": 190.71,
+    "frontend_node_modules": 230.72,
+    "full_checkout_wt01": 4584.89,
+    "docs_evaluation_geometry_only": 4504.61,
+    "sparse_checkout_excluding_eval_geometry": 80.28
+  },
+  "stage_ii_peak_additional_storage_estimate_mib": {
+    "sparse_integration_worktree": 80.28,
+    "new_run_reports_and_traces": 50.0,
+    "temp_sqlite_pg_and_playwright_artifacts": 350.0,
+    "reused_no_copy_assets": [
+      "backend/.venv (190 MiB)",
+      "frontend/node_modules (231 MiB)",
+      "active_model_store (16.3 GiB)",
+      "docker_images (axo-backend-c166:base)"
+    ],
+    "compact_archive_head_only_plus_reports": 350.0,
+    "estimated_total_additional_mib": 835.0,
+    "projected_drive_d_free_gib_after_stage_ii": 16.54,
+    "sufficient_with_sparse_checkout": true
+  },
+  "runtime_environment_snapshot": {
+    "docker_daemon_running": false,
+    "ports_listening": {
+      "3000": false,
+      "5173": false,
+      "5432": false,
+      "8000": false,
+      "8080": false,
+      "11434": false
+    },
+    "active_python_or_llama_processes": [
+      {
+        "pid": 20432,
+        "name": "python.exe",
+        "cmd": "\"<active_model_store>\\training\\.venv\\Scripts\\python.exe\" docs/evaluation/geometry/runs/model1-semantic-representation/tools/train_representa"
+      },
+      {
+        "pid": 7304,
+        "name": "python.exe",
+        "cmd": "\"<user_home>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" docs/evaluation/geometry/runs/model1-semantic-representation/tools/train_re"
+      },
+      {
+        "pid": 2188,
+        "name": "python.exe",
+        "cmd": "\"<wt_main>\\backend\\.venv\\Scripts\\python.exe\" -m pytest tests/test_account_lifecycle_regression.py tests/test_auth_account_recovery.py tests/"
+      },
+      {
+        "pid": 7688,
+        "name": "python.exe",
+        "cmd": "\"<user_home>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m pytest tests/test_account_lifecycle_regression.py tests/test_auth_accoun"
+      },
+      {
+        "pid": 11620,
+        "name": "python.exe",
+        "cmd": "\"<wt_main>\\backend\\.venv\\Scripts\\python.exe\" -u docs/evaluation/geometry/runs/integration-preflight-coordinated-system-integration/tools/bui"
+      },
+      {
+        "pid": 8120,
+        "name": "python.exe",
+        "cmd": "\"<user_home>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -u docs/evaluation/geometry/runs/integration-preflight-coordinated-system-i"
+      },
+      {
+        "pid": 2824,
+        "name": "python.exe",
+        "cmd": "\"<wt_main>\\backend\\.venv\\Scripts\\python.exe\" -c \"import runpy,sys; sys.path.append('<active_model_store>/training/.venv/Lib/site-packages');"
+      },
+      {
+        "pid": 2960,
+        "name": "python.exe",
+        "cmd": "\"<user_home>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -c \"import runpy,sys; sys.path.append('<active_model_store>/training/.venv/"
+      },
+      {
+        "pid": 13528,
+        "name": "python.exe",
+        "cmd": "\"<user_home>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" \"-c\" \"from multiprocessing.spawn import spawn_main; spawn_main(parent_pid=7"
+      },
+      {
+        "pid": 10716,
+        "name": "python.exe",
+        "cmd": "\"<user_home>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" \"-c\" \"from multiprocessing.spawn import spawn_main; spawn_main(parent_pid=7"
+      }
+    ],
+    "external_ai_budget": {
+      "ALLOW_LIVE_AI": "0",
+      "live_llm_calls": 0
+    }
+  },
+  "proposed_stage_ii_topology": {
+    "existing_integration_worktree_reusable": false,
+    "reason": "Only WT-MAIN (main), WT-01 (SS2), and WT-03 (SS1) exist, all actively bound.",
+    "proposed_branch": "integration/axo-v1-coordinated-cutover",
+    "circ_alias_note": "Matches existing repo `integration/*` convention (`integration/axo-hybrid4-reliability`, `integration/candidate-165-main`, `integration/parallel-ingestion-reasoning`); alternative alias from CIRC doc is `int/axo-v1-coordinated-cutover`.",
+    "proposed_worktree_logical_path": "<repo_root>/.superpowers/worktrees/axo-v1-coordinated-cutover",
+    "checkout_mode": "git worktree add + git sparse-checkout (exclude heavy historical `docs/evaluation/geometry` blobs; include code, tests, scripts, and active integration run dir)"
+  }
+}
