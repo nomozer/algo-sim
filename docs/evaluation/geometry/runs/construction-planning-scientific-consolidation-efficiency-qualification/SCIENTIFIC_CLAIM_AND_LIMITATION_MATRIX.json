@@ -1,0 +1,148 @@
+{
+  "schema_version": "cpseq-scientific-claim-and-limitation-matrix/1",
+  "generated_at_utc": "2026-12-06T05:30:49.136392+00:00",
+  "run_id": "construction-planning-scientific-consolidation-efficiency-qualification",
+  "proven_claims": [
+    {
+      "id": "CLM-01",
+      "claim": "CSISV evidence reconciled (30/30 SHA); W128 operates strictly on Stage-B (`0` Stage-A difference) reducing total expansions on hard subsets (`dev185`: `28.75->22.43`, `Fresh38`: `113.07->73.43`, `p=0.001953`).",
+      "evidence_ref": "CSISV_SCIENTIFIC_EVIDENCE_RECONCILIATION.json",
+      "observed_metrics": {
+        "csisv_sha_verified": 30,
+        "fresh38_w128_on_tot": 73.4286,
+        "fresh38_w128_off_tot": 113.0714
+      }
+    },
+    {
+      "id": "CLM-02",
+      "claim": "Cycle 1 O1 ExactTargetKeyCache + O2 CompiledStrategyGoalContext achieve 100% bit-identical heuristic & search parity (`8,672` checks, `max_abs_diff=0.0`; `10/10` pool-arm parity) while cutting clean hard59 wall time (`3973.37 -> 2529.96 -> 2429.49 ms`).",
+      "evidence_ref": "STRATEGY_AWARE_M0_EFFICIENCY_REPORT.json & CORRECTED_COMPARATIVE_AND_ABLATION_RESULTS.json",
+      "observed_metrics": {
+        "heuristic_checks": 8672,
+        "max_abs_diff": 0.0,
+        "clean_wall_ms": {
+          "reconciled_b4": 3973.37,
+          "frozen_csisv_b5": 2529.96,
+          "cpseq_o1_o2": 2429.49,
+          "speedup_vs_frozen_csisv": 1.0414,
+          "ratio_vs_reconciled_b4": 0.6114
+        },
+        "exact_10_parity": true
+      }
+    },
+    {
+      "id": "CLM-03",
+      "claim": "Multi-goal construction intelligence solves 14/14 dev (all 9 categories), refuses 4/4 fail-closed negatives, reduces `fp_exp_mean` (`8.0->5.1429->4.2857`), and triangulates 13/13 `wl185` multi-goal cases with 100% uncached L0-L4 and student zero-leak.",
+      "evidence_ref": "MULTIGOAL_CONSTRUCTION_INTELLIGENCE_REPORT.json",
+      "observed_metrics": {
+        "dev_positive_solved": "14/14",
+        "dev_negative_refused": "4/4",
+        "wl185_mg_solved": "13/13",
+        "dev_fp_mean_cpseq_rel98": 4.2857
+      }
+    },
+    {
+      "id": "CLM-04",
+      "claim": "Non-circular M0 counterfactual oracle (`70/73` = `0.9589`) + stratified long-horizon E2E confirm `Rel98` reduces deep-horizon Stage-A (`Holdout150`: `14.2951->7.623`, `53W/8T/0L`; `dev185`: `9.7143->7.5714`, `9W/5T/0L`); frozen `Rel98` remains preferred (`NO_ADDITIONAL_TRAINING_JUSTIFIED`).",
+      "evidence_ref": "MODEL2_LONG_HORIZON_AND_CURVED_DOMAIN_REPORT.json",
+      "observed_metrics": {
+        "cf_accuracy": 0.9589,
+        "holdout_deep_horizon_rel98_fp": 7.623,
+        "frozen_rel98_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580"
+      }
+    },
+    {
+      "id": "CLM-05",
+      "claim": "Fresh 37-pair method-equivalence benchmark (`0` CSISV overlap, `INTERNAL_MATHEMATICAL_ADJUDICATION`) achieves `36/37 (0.9730)` post-fix with `0` false splits & `0` false merges; `P75_70` (3 plans, 2 families) and 147-case educational quality (147/147, 0 continuity issues) are preserved.",
+      "evidence_ref": "INDEPENDENT_METHOD_EQUIVALENCE_EVALUATION.json",
+      "observed_metrics": {
+        "post_fix_correct": 36,
+        "post_fix_accuracy": 0.973,
+        "false_splits": 0,
+        "false_merges": 0
+      }
+    },
+    {
+      "id": "CLM-06",
+      "claim": "Locked 56-case 12-regime fresh confirmatory corpus (`0/11` overlap across 14 historical corpora) achieves `50/50` solved, `50/50` analytic exact, `6/6` fail-closed refused, `56/56` H6 identical operator lineage, and `7/7` arms 100% uncached L0-L4 & student zero-leak.",
+      "evidence_ref": "FRESH_STRUCTURAL_CONFIRMATORY_EVALUATION.json",
+      "observed_metrics": {
+        "pos_total": 50,
+        "pos_solved": 50,
+        "pos_analytic_exact": 50,
+        "neg_total": 6,
+        "neg_fail_closed_refused": 6,
+        "plans_total": 76,
+        "uncached_l0_l4_passed_plans": 76,
+        "student_leak_clean_cases": 50,
+        "student_proj_valid_cases": 50,
+        "distinct_methods_v2_total": 73,
+        "fp_mean": 3.78,
+        "tot_mean": 7.6,
+        "cand_ops_mean": 8.66,
+        "wall_sum_ms": 729.87
+      }
+    },
+    {
+      "id": "CLM-07",
+      "claim": "Deadline cancellation recovers cleanly (`tight 1ms` -> `SEARCH_TIMEOUT` in `3.22 ms` -> `GOAL_VERIFIED` in `336.0 ms`) and `wl24` complete-bundle E2E latency drops (`944.9` B1 / `928.17` B5b -> `912.76 ms` B7b) at `12.4113 MiB` peak `tracemalloc`.",
+      "evidence_ref": "MATCHED_RUNTIME_AND_RESOURCE_QUALIFICATION.json",
+      "observed_metrics": {
+        "wl24_mp3_complete_bundle_ms": 912.76,
+        "deadline_recovery": {
+          "tight_1ms_status": "SEARCH_TIMEOUT",
+          "tight_1ms_elapsed_ms": 3.22,
+          "tight_bounded_safely": false,
+          "post_timeout_normal_status": "GOAL_VERIFIED",
+          "post_timeout_normal_ms": 336.0,
+          "recovery_verified": true
+        },
+        "tracemalloc_peak_mib": 12.4113
+      }
+    },
+    {
+      "id": "CLM-08",
+      "claim": "Full regression suite (`historical_freeze 11/11`, `cache_identity 166`, targeted CPSEQ/CSISV/Docs IA, and full `tests/geometry` minus `CANDIDATE_166_DESELECT_11`) passed with original production defaults (`optimized`, `v5_shipped`, `be5d09cbf387319c`) intact.",
+      "evidence_ref": "raw/regression_receipts.json",
+      "observed_metrics": {
+        "targeted_summary": "58 passed in 29.51s",
+        "full_geometry_summary": "14058 passed, 6 skipped, 14 deselected, 13 xfailed, 2 warnings in 1498.25s (0:24:58)"
+      }
+    }
+  ],
+  "negative_and_inconclusive_findings": [
+    {
+      "id": "INC-01",
+      "finding": "CURVED_DOMAIN_LEARNED_GAIN_NOT_ESTABLISHED",
+      "detail": "8/10 multi-action curved cases solved (2 hosted sphere-pyramids hit 250 cap), counterfactual pairwise accuracy on curved group = 6/6 (1.0), and Rel98 was called 30 times, yet Stage-A E2E `fp` equaled M0 on all 8 solved curved cases (6 vs 6, 3 vs 3, 3 vs 3)."
+    },
+    {
+      "id": "INC-02",
+      "finding": "RUNTIME_NON_INFERIORITY_INCONCLUSIVE_ON_CONTENDED_HOST",
+      "detail": "Even though `B7b_CPSEQ_Rel98` had lower 5-round mean wall times than B5b/B4b (`mp=1`: 1275.42 vs 1385.55 ms; `mp=3`: 5544.66 vs 6479.61 ms), observed Windows CPU load samples exceeded the 15% quiet-host gate (reaching 72% in mp1 and 42% in mp3)."
+    },
+    {
+      "id": "INC-03",
+      "finding": "LINUX_RUNTIME_QUALIFICATION_NOT_MEASURED",
+      "detail": "Docker daemon pipe unavailable in this environment; no Linux 4c/4g measurement was run."
+    },
+    {
+      "id": "INC-04",
+      "finding": "WINDOWS_PSAPI_WORKING_SET_NOT_RECOVERABLE",
+      "detail": "ctypes PSAPI GetProcessMemoryInfo returned None across all arms; heap memory was verified strictly via separate clean `tracemalloc` passes."
+    },
+    {
+      "id": "INC-05",
+      "finding": "INTERNAL_ADJUDICATION_AND_MULTIGOAL_ORDERING_SENSITIVITY",
+      "detail": "37-pair equivalence oracle is INTERNAL_MATHEMATICAL_ADJUDICATION (not external teacher/expert study); 1/14 multigoal case (`CPSEQ_MG_CAT6_PEND_B`) shifted total expansions 11->18 under reversed goal order and 1/14 (`CPSEQ_MG_CAT1_PYR_ALT_B`) shifted 96->98 under relabel/scale (answers/plans invariant)."
+    }
+  ],
+  "non_verified_and_prohibited_overclaims": [
+    "INTEGRATED_SYSTEM_QUALIFIED",
+    "INTEGRATED_HTTP_OUTPUT_VERIFIED",
+    "INDEPENDENT_H1_VALIDATED",
+    "EXTERNAL_PEDAGOGICAL_EFFECTIVENESS_VERIFIED",
+    "PRODUCTION_DEPLOYMENT_VERIFIED",
+    "REL98_AS_DEEP_NEURAL_NETWORK"
+  ]
+}

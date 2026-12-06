@@ -487,8 +487,10 @@ def _claim_ledger_a6() -> list[dict[str, Any]]:
 def main() -> int:
     dirs = CP.make_run_dirs()
     wt01_head = _git(CP.REPO_ROOT, "rev-parse", "HEAD")
-    wt_main_head = _git(Path(r"D:\Documents\projects\algo-sim"), "rev-parse", "HEAD")
-    wt03_head = _git(Path(r"D:\Documents\projects\algo-sim\.superpowers\worktrees\model1-development-optimization"), "rev-parse", "HEAD")
+    wt_main_dir = CP.REPO_ROOT.parents[2] if CP.REPO_ROOT.parent.name == "worktrees" else CP.REPO_ROOT
+    wt03_dir = CP.REPO_ROOT.parent / "model1-development-optimization"
+    wt_main_head = _git(wt_main_dir, "rev-parse", "HEAD")
+    wt03_head = _git(wt03_dir, "rev-parse", "HEAD") if wt03_dir.exists() else "UNKNOWN"
     m2_path = CP.BACKEND_DIR / CP.P.UNIFIED_REL98_MODEL2_POLICY_PATH
 
     source_identities = {

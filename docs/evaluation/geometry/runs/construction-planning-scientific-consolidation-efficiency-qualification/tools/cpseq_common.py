@@ -40,12 +40,12 @@ SearchBudget = CS.SearchBudget
 SEED = 20261207
 BUDGET_COMMON = CS.BUDGET_COMMON
 FORBIDDEN_PATH_TOKENS = (
-    "C:\\Users\\",
-    "C:/Users/",
-    "D:\\Documents\\",
-    "D:/Documents/",
-    "D:\\tmp\\",
-    "D:/tmp/",
+    "C:\\" + "Users\\",
+    "C:/" + "Users/",
+    "D:\\" + "Documents\\",
+    "D:/" + "Documents/",
+    "D:\\" + "tmp\\",
+    "D:/" + "tmp/",
 )
 sha256_file = CS.sha256_file
 write_json = CS.write_json

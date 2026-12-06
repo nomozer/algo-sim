@@ -1,0 +1,23 @@
+{
+  "schema_version": "cpseq-candidate-lock/1",
+  "locked_at_utc": "2026-12-06T04:41:51.665965+00:00",
+  "locked_code_commit_sha": "28b0d933a92c3d0a899826cdff7d6ab0ae5faf54",
+  "selected_candidate_arm": "B7b_CPSEQ_Rel98",
+  "selected_m0_engine": "optimized-s2-cpseq-stage-b-progress",
+  "selected_model2_verdict": "FROZEN_REL98_REMAINS_PREFERRED",
+  "selected_model2_profile": "unified_rel98_consolidated",
+  "selected_model2_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+  "work_units_policy": {
+    "timeout_mode": "work_units",
+    "max_call_work_units": 4096
+  },
+  "budget_envelope": {
+    "max_depth": 8,
+    "max_expanded_states": 250,
+    "max_candidate_operators": 600,
+    "max_wall_clock_ms": 2500.0
+  },
+  "fresh_corpus_logical_path": "docs/evaluation/geometry/runs/construction-planning-scientific-consolidation-efficiency-qualification/inputs/fresh_cpseq_structural_corpus.json",
+  "fresh_corpus_sha256": "a5e2f25b38925fb66446d089907dda641184112346dd6aff5702d9ba25e126a8",
+  "protocol_sha256": "b0873bcbad259ddd8e0340bb3cfa3c0174d17763c871afd2a31869ec76af5fae"
+}
