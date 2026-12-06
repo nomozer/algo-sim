@@ -1,6 +1,6 @@
 {
   "schema_version": "ucp-sample-and-generated-visual-qualification/1",
-  "generated_at_utc": "2026-12-06T13:58:20.544397+00:00",
+  "generated_at_utc": "2026-12-06T14:01:12.795965+00:00",
   "served_dist_dir": "<WT01_FRONTEND_DIST>",
   "zero_ports_opened": true,
   "generated_acceptance_cases": {

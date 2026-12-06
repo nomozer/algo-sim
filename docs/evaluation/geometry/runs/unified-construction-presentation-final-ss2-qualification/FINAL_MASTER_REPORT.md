@@ -1,6 +1,6 @@
 # Báo Cáo Tổng Hợp Trình Bày Dựng Hình Thống Nhất & Nghiệm Thu Cuối SS2 (`FINAL_MASTER_REPORT.md`)
 
-- **Run ID:** `unified-construction-presentation-final-ss2-qualification` · **Worktree:** `WT-01` (`feat/geometry-model2-development`, gốc `c1183d7f1702e94335301cfefe5799164103ae9c`) · **Thời gian:** `2026-12-06T13:58:20.544397+00:00`
+- **Run ID:** `unified-construction-presentation-final-ss2-qualification` · **Worktree:** `WT-01` (`feat/geometry-model2-development`, gốc `c1183d7f1702e94335301cfefe5799164103ae9c`) · **Thời gian:** `2026-12-06T14:01:12.795965+00:00`
 - **Trạng thái dừng:** **`SESSION2_UNIFIED_CONSTRUCTION_PRESENTATION_AND_FINAL_QUALIFICATION_REVIEW`** (`OWNER_VISUAL_REVIEW_PENDING = true`, `OWNER_INTEGRATION_APPROVAL_PENDING = true`)
 - **Ranh giới an toàn đã kiểm chứng:** `WT-MAIN` & `WT-03` nguyên vẹn · `Rel98` (`efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580`) nguyên vẹn · `CACHE_VERSION = '166'` · `DEFAULT_SEARCH_ENGINE = 'optimized'` · `DEFAULT_MODEL2_POLICY_PROFILE = 'v5_shipped'` · `AXO_VACL_MODE = 'off'` · `0` gọi Gemini (`$0.00`) · `H-1` & `holdout69` thô không chạm.
 
@@ -20,7 +20,7 @@
 
 ## 3. Phân Biệt Tường Minh Quyền Dữ Liệu & Kiểm Chứng VACL (Cycle 4)
 - **Tách bạch 3 cờ trong `LearningEligibilityReceipt`:** phản hồi giáo viên sai (`VERIFIED_INVALID`) luôn được lưu chẩn đoán (`diagnostic_storage_eligible = True`) và tạo mẫu kiểm chứng âm (`negative_validation_eligible = True`), nhưng **không bao giờ** vào cặp huấn luyện ưu tiên (`eligible = False`, `preference_training_eligible = False`).
-- **Chẩn đoán gốc sụt giảm `AMOCL dev_val` ở ECQCLQ:** `verify_rel98_trainer_parity` giữ sai số trọng số **`0.0`**. Trên `AMOCL dev_val` (`35` cặp), `Rel98` gốc đạt `pair_acc = {dv_rel['pair_acc']}` (`top1 = {dv_rel['top1_acc']}`); Adam khởi tạo `(mw, vw) = (0, 0)` từ `w_parent` gây nhảy bước dấu đơn vị trên toàn bộ 98 chiều (`weight_l2_diff = {dv_adam['weight_l2_diff']}`), làm rớt `pair_acc -> {dv_adam['pair_acc']}` (`top1 -> {dv_adam['top1_acc']}`). Chuyển sang `proximal_anchored` giữ trôi nhẹ `weight_l2_diff = {dv_prox['weight_l2_diff']}` (`dev_val top1 = {dv_prox['top1_acc']}`, `pair_acc = {dv_prox['pair_acc']}`), `0` hồi quy giải & `0` lệch đáp số trên `208` ca lịch sử (`{dv_prox['hist_reg_solved']}`).
+- **Chẩn đoán gốc sụt giảm `AMOCL dev_val` ở ECQCLQ:** `verify_rel98_trainer_parity` giữ sai số trọng số **`0.0`**. Trên `AMOCL dev_val` (`35` cặp), `Rel98` gốc đạt `pair_acc = 0.8667` (`top1 = 0.8286`); Adam khởi tạo `(mw, vw) = (0, 0)` từ `w_parent` gây nhảy bước dấu đơn vị trên toàn bộ 98 chiều (`weight_l2_diff = 1.58127279`), làm rớt `pair_acc -> 0.7333` (`top1 -> 0.6571`). Chuyển sang `proximal_anchored` giữ trôi nhẹ `weight_l2_diff = 0.01793389` (`dev_val top1 = 0.8286`, `pair_acc = 0.8`), `0` hồi quy giải & `0` lệch đáp số trên `208` ca lịch sử (`172/208`).
 - **Kiểm toán bão hòa trên `development_185` tách rời (`131` train / `54` blind, `0%` chạm `Holdout150`/`Fresh64`/`holdout69`/`H-1`):** `Rel98` đã giải sẵn `121/131` ca train và `50/54` ca blind (`mean_exp = 29.611`), hòa tuyệt đối với `proximal_anchored` (`50/54`, `mean_exp = 29.611`, `blind_solved_delta = 0`).
 - **Phán quyết trung thực:** **`CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED`** — bảo toàn `Rel98` nguyên vẹn và giữ `AXO_VACL_MODE = 'off'`.
 

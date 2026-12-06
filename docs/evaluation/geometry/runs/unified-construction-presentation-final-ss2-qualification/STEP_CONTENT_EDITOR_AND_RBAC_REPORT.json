@@ -1,6 +1,6 @@
 {
   "schema_version": "ucp-step-content-editor-and-rbac/1",
-  "generated_at_utc": "2026-12-06T13:58:20.544397+00:00",
+  "generated_at_utc": "2026-12-06T14:01:12.795965+00:00",
   "authorized_training_roles": [
     "admin",
     "teacher"
