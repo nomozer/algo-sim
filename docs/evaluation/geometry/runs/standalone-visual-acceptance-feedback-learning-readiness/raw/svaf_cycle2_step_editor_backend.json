@@ -1,0 +1,312 @@
+{
+  "schema_version": "svaf-cycle2-step-editor-backend/1",
+  "generated_at_utc": "2026-12-06T08:52:32.722758+00:00",
+  "scenarios_count": 10,
+  "scenarios_passed": 10,
+  "all_scenarios_passed": true,
+  "scenarios": [
+    {
+      "scenario_id": "A_valid_teacher_edit_and_recompute",
+      "passed": true,
+      "http_status": 200,
+      "wall_ms": 388.86,
+      "committed_version_after": 2,
+      "feedback_id": "fb-1fbf3fefdf7e473a",
+      "feedback_status": "GEOMETRY_VERIFIED",
+      "dataset_eligibility": "INELIGIBLE",
+      "mode": "PARTIAL_TOPOLOGICAL_REBUILD",
+      "rebuilt_objects_count": 24,
+      "downstream_recomputed": false
+    },
+    {
+      "scenario_id": "B_invalid_math_rejected_state_preserved",
+      "passed": true,
+      "http_status": 422,
+      "error_code": "COLLINEAR_POINTS",
+      "draft_preserved": true,
+      "session_a_committed_version_preserved": 2
+    },
+    {
+      "scenario_id": "C_equivalent_alternative_method",
+      "passed": true,
+      "http_status": 200,
+      "equivalence_info": {
+        "geometrically_equivalent": false,
+        "primary_equivalent": false,
+        "downstream_invariant": false,
+        "mutated_downstream_ids": [
+          "M_AB",
+          "truc_day"
+        ],
+        "change_classification": "GEOMETRY_MUTATED"
+      },
+      "mode": "PARTIAL_TOPOLOGICAL_REBUILD",
+      "feedback_id": "fb-62524a8022a44a6a"
+    },
+    {
+      "scenario_id": "D_valid_non_preferred_edit",
+      "passed": true,
+      "http_status": 200,
+      "feedback_status": "GEOMETRY_VERIFIED",
+      "dataset_eligibility": "INELIGIBLE",
+      "equivalence_info": {
+        "geometrically_equivalent": false,
+        "primary_equivalent": false,
+        "downstream_invariant": false,
+        "mutated_downstream_ids": [
+          "E",
+          "F",
+          "S_td",
+          "mp_MNP",
+          "thiet_dien"
+        ],
+        "change_classification": "GEOMETRY_MUTATED"
+      },
+      "honest_note": "Geometrically verified edit persists with GEOMETRY_VERIFIED + ELIGIBLE, pending manual approval under current policy (NOT auto-promoted)."
+    },
+    {
+      "scenario_id": "E_broken_dependency_rejected",
+      "passed": true,
+      "http_status": 422,
+      "error_code": "MISSING_DEPENDENCY",
+      "draft_preserved": true
+    },
+    {
+      "scenario_id": "F_student_role_blocked",
+      "passed": true,
+      "edit_status": 403,
+      "approve_status": 403
+    },
+    {
+      "scenario_id": "G_unsupported_syntax_curved_and_readout",
+      "passed": true,
+      "syntax_http_status": 422,
+      "syntax_error_code": "UNSUPPORTED_STEP_SYNTAX",
+      "quantity_refusal_code": "READOUT_STEP_NOT_EDITABLE",
+      "curved_solid_refusal_code": "UNSUPPORTED_CURVED_OR_FREEFORM_STEP"
+    },
+    {
+      "scenario_id": "H_idempotent_replay_and_cancel",
+      "passed": true,
+      "replay_status": 200,
+      "idempotent_replay": true,
+      "same_revision_id": true,
+      "cancel_status": 200,
+      "post_cancel_error_code": "EDIT_CANCELLED"
+    },
+    {
+      "scenario_id": "I_stale_version_and_seq_conflicts",
+      "passed": true,
+      "stale_version_code": "STALE_REVISION_CONFLICT",
+      "stale_seq_code": "EDIT_SUPERSEDED"
+    },
+    {
+      "scenario_id": "J_cross_owner_isolation_and_promotion_governance",
+      "passed": true,
+      "cross_owner_found": false,
+      "teacher_promote_status": 403,
+      "admin_promote_status": 200,
+      "admin_promote_acceptance_status": "TRAINING_ELIGIBLE",
+      "admin_promote_eligibility": "ELIGIBLE",
+      "state_a_final_committed_version": 2
+    }
+  ],
+  "b7b_scene3d_interoperability": [
+    {
+      "case_id": "P75_01_dpp_rect_pyr",
+      "step_id": "step_0",
+      "step_index": 0,
+      "obj_origin_fields": [
+        "computational_depends",
+        "dependency_edges",
+        "depends",
+        "display_group",
+        "display_label",
+        "id",
+        "label",
+        "notation",
+        "origin",
+        "producer",
+        "reference",
+        "render",
+        "role",
+        "source",
+        "type",
+        "visible_prerequisites",
+        "visual_transform",
+        "xyz"
+      ],
+      "http_status": 422,
+      "verified": false,
+      "error_code": "MISSING_DEPENDENCY",
+      "failed_stage": "planner",
+      "learner_error": "Không thể xác định trung điểm vì chưa xác định được điểm S."
+    },
+    {
+      "case_id": "P75_57_deep_ratio_dpl",
+      "step_id": "step_0",
+      "step_index": 0,
+      "obj_origin_fields": [
+        "computational_depends",
+        "dependency_edges",
+        "depends",
+        "display_group",
+        "display_label",
+        "id",
+        "label",
+        "notation",
+        "origin",
+        "producer",
+        "reference",
+        "render",
+        "role",
+        "source",
+        "type",
+        "visible_prerequisites",
+        "visual_transform",
+        "xyz"
+      ],
+      "http_status": 422,
+      "verified": false,
+      "error_code": "MISSING_DEPENDENCY",
+      "failed_stage": "planner",
+      "learner_error": "Không thể xác định trung điểm vì chưa xác định được điểm S."
+    }
+  ],
+  "db_persistence_counts": {
+    "sessions": 8,
+    "revisions_total": 10,
+    "revisions_passed": 4,
+    "feedback_total": 10,
+    "feedback_promoted": 1
+  },
+  "feedback_lifecycle": {
+    "admin_feedback_status": {
+      "schema_version": "axo-step-feedback/1",
+      "dataset_schema_version": "axo-step-feedback-dataset/1",
+      "model_status": "MODEL_NOT_TRAINED",
+      "model_trained": false,
+      "total_records": 8,
+      "counts_by_acceptance": {
+        "PENDING_VERIFICATION": 0,
+        "GEOMETRY_VERIFIED": 3,
+        "USER_APPROVED": 0,
+        "REJECTED": 4,
+        "TRAINING_ELIGIBLE": 1
+      },
+      "training_eligible_count": 1,
+      "quarantined_count": 0,
+      "recent_feedback": [
+        {
+          "feedback_id": "fb-372a96f84d7a42e4",
+          "revision_id": "rev-4b0ce8b712244f9d",
+          "problem_group_key": "sample-chop-mat-cau-ngoai-tiep:b01a15a6b6bfa03e",
+          "original_step": "Dựng mặt phẳng trung trực (α) của AB",
+          "corrected_step": "Dựng mặt xoắn ốc đi qua A, B, C, S",
+          "user_acceptance_status": "REJECTED",
+          "dataset_eligibility": "INELIGIBLE"
+        },
+        {
+          "feedback_id": "fb-c2a40532f5504e62",
+          "revision_id": "rev-2e91ca19f9b44a99",
+          "problem_group_key": "sample-chop-mat-cau-ngoai-tiep:b01a15a6b6bfa03e",
+          "original_step": "Dựng mặt phẳng trung trực (α) của AB",
+          "corrected_step": "Dựng mặt phẳng trung trực (P) của cạnh SZ.",
+          "user_acceptance_status": "REJECTED",
+          "dataset_eligibility": "INELIGIBLE"
+        },
+        {
+          "feedback_id": "fb-0c6a2736f26e4370",
+          "revision_id": "rev-7b7e16897ca1487c",
+          "problem_group_key": "sample-chop-thiet-dien-ba-diem:3b6b34c8770576fe",
+          "original_step": "Xác định trung điểm M của SA",
+          "corrected_step": "Lấy điểm M thuộc SA sao cho SM/SA = 3/4",
+          "user_acceptance_status": "GEOMETRY_VERIFIED",
+          "dataset_eligibility": "INELIGIBLE"
+        },
+        {
+          "feedback_id": "fb-62524a8022a44a6a",
+          "revision_id": "rev-6d0b0229fd87432f",
+          "problem_group_key": "sample-chop-mat-cau-ngoai-tiep:b01a15a6b6bfa03e",
+          "original_step": "Dựng mặt phẳng trung trực (α) của cạnh AB",
+          "corrected_step": "Dựng mặt phẳng trung trực (α) của cạnh SB",
+          "user_acceptance_status": "GEOMETRY_VERIFIED",
+          "dataset_eligibility": "INELIGIBLE"
+        },
+        {
+          "feedback_id": "fb-286cf4d8191a41ec",
+          "revision_id": "rev-f8099cb9a041405e",
+          "problem_group_key": "sample-chop-mat-cau-ngoai-tiep:b01a15a6b6bfa03e",
+          "original_step": "Dựng mặt phẳng trung trực (α) của AB",
+          "corrected_step": "Dựng mặt phẳng (P) đi qua điểm A, O, C",
+          "user_acceptance_status": "REJECTED",
+          "dataset_eligibility": "INELIGIBLE"
+        },
+        {
+          "feedback_id": "fb-8c0366b92fc64e76",
+          "revision_id": "rev-6b5cbae904d64075",
+          "problem_group_key": "sample-chop-thiet-dien-ba-diem:3b6b34c8770576fe",
+          "original_step": "Xác định trung điểm M của SA",
+          "corrected_step": "Lấy điểm M thuộc SA sao cho SM/SA = 2",
+          "user_acceptance_status": "REJECTED",
+          "dataset_eligibility": "INELIGIBLE"
+        },
+        {
+          "feedback_id": "fb-1fbf3fefdf7e473a",
+          "revision_id": "rev-be6baae223094109",
+          "problem_group_key": "sample-chop-thiet-dien-ba-diem:3b6b34c8770576fe",
+          "original_step": "Lấy điểm M thuộc SA sao cho SM/SA = 1/4",
+          "corrected_step": "Xác định trung điểm M của SA",
+          "user_acceptance_status": "TRAINING_ELIGIBLE",
+          "dataset_eligibility": "ELIGIBLE"
+        },
+        {
+          "feedback_id": "fb-0f603f01b5984743",
+          "revision_id": "rev-2d74aa8e4d9b417f",
+          "problem_group_key": "sample-chop-thiet-dien-ba-diem:3b6b34c8770576fe",
+          "original_step": "Xác định trung điểm M của SA",
+          "corrected_step": "Lấy điểm M thuộc SA sao cho SM/SA = 1/4",
+          "user_acceptance_status": "GEOMETRY_VERIFIED",
+          "dataset_eligibility": "INELIGIBLE"
+        }
+      ]
+    },
+    "promoted_export_count": 1,
+    "split_counts": {
+      "train": 1,
+      "val": 0,
+      "test": 0
+    },
+    "quarantined_count": 0,
+    "export_schema_version": "axo-step-feedback-dataset/1",
+    "model_status": "MODEL_NOT_TRAINED",
+    "untrained_adapter_benchmark": {
+      "model_status": "MODEL_NOT_TRAINED",
+      "model_trained": false,
+      "adapter_mode": "RULE_BASELINE_FALLBACK",
+      "case_count": 24,
+      "passed_count": 24,
+      "parser_baseline_accuracy": 1.0
+    }
+  },
+  "isolated_model2_corrective_smoke": {
+    "smoke_dataset_sha256": "8f3850710d0434ca08ddc1cad53d25dab7aa718874df289b739a977a32e03023",
+    "trained_epochs": 12,
+    "initial_loss": 0.554492,
+    "final_loss": 0.000701,
+    "candidate_sha256": "ef7701c68122a10f287afebae4269091ead5bf0f64c2314bc420ebf01c116ffe",
+    "candidate_loaded_model_version": "v5_smoke_isolated",
+    "candidate_loaded_model_id": "axo-construction-policy-smoke@v5_smoke_isolated",
+    "candidate_prefers_verified_first": true,
+    "incompatible_schema_fail_closed_codes": [
+      "INCOMPATIBLE_FEATURE_SCHEMA",
+      "INCOMPATIBLE_FEATURE_SCHEMA"
+    ],
+    "rollback_v5_sha256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+    "rollback_v5_ok": true,
+    "shipped_v5_unmutated": true,
+    "shipped_axov9_unmutated": true,
+    "axov9_present_checked": true,
+    "rel98_immutable_verified": true
+  }
+}

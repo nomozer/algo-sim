@@ -1,0 +1,46 @@
+{
+  "schema_version": "svaf-preflight-resource-ownership/1",
+  "generated_at_utc": "2026-12-06T08:34:38.239690+00:00",
+  "d_drive_free_gib": 10.286,
+  "minimum_required_free_gib": 10.0,
+  "storage_safety_ok": true,
+  "cleanup_executed": false,
+  "environment_check": {
+    "python_executable": "python.exe",
+    "py_playwright_installed": false,
+    "wt01_frontend_has_node_modules": false,
+    "wt01_frontend_has_dist": false,
+    "main_frontend_has_node_modules": true,
+    "main_frontend_has_dist": true,
+    "main_frontend_dist_capabilities": {
+      "has_step_edit_pencil_btn": true,
+      "has_step_edit_form": true,
+      "has_steps_edit_api": true,
+      "has_steps_cancel_api": true,
+      "has_plan_switcher": true,
+      "has_dynamic_construction_consumer": false,
+      "has_student_projection_consumer": false,
+      "has_feedback_approve_consumer": false
+    }
+  },
+  "runtime_ownership_assessment": {
+    "port_checks": {
+      "3000": {
+        "listening": false,
+        "error": "URLError"
+      },
+      "8000": {
+        "listening": false,
+        "error": "URLError"
+      }
+    },
+    "initial_1526_external_ports_observed": {
+      "3000": "PID 13092 static_proxy_server.mjs",
+      "8000": "PID 11936 uvicorn staging-replay"
+    },
+    "port_3000_owned_by_external_session": false,
+    "localhost_3000_live_preview_status": "OWNER_VISUAL_REVIEW_PENDING",
+    "reason": "At 15:26:50, 127.0.0.1:3000/8000 were occupied by an external session in staging-replay mode; by 15:33:54 those transient processes had exited, while SS1 Phase 11 training/evaluation + llama-server remain active. WT-01 frontend has no node_modules/dist, WT-01 & MAIN frontend trees diverge, MAIN/frontend/dist lacks dynamic_construction consumer, and frozen product defaults (v5_shipped, optimized, ALLOW_LIVE_AI=0) cannot be mutated.",
+    "zero_port_browser_mechanism": "Playwright Chromium + MAIN compiled Axo frontend/dist via page.route('https://svaf-preview.invalid/**', ...) using zero TCP ports and feeding 100% real frozen WT-01 B7b_CPSEQ_Rel98 (work_units=4096) student-safe bundles & real step_edit_router ASGI worker."
+  }
+}

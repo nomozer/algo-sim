@@ -1,0 +1,83 @@
+{
+  "schema_version": "svaf-baseline-reconciliation-receipt/1",
+  "generated_at_utc": "2026-12-06T08:34:34.147701+00:00",
+  "run_id": "standalone-visual-acceptance-feedback-learning-readiness",
+  "cgvis_commit_reconciliation": {
+    "actual_wt01_branch": "feat/geometry-model2-development",
+    "actual_cgvis_head_commit": "fcd900f85f817c17b99a629d345577b142f0bced",
+    "actual_commit_subject": "docs(cgvis): cross-session geometry validation, reference package & integration support",
+    "expected_actual_cgvis_hash": "fcd900f85f817c17b99a629d345577b142f0bced",
+    "reported_summary_typo_hash": "fcd900f85f817c17b99a629d345577b5ac2c4fbd",
+    "summary_typo_hash_exists_in_git": false,
+    "reconciliation_verdict": "CGVIS_COMMIT_IDENTITY_RECONCILED",
+    "explanation": "Git object database confirms actual CGVIS commit is fcd900f85f817c17b99a629d345577b142f0bced (verified by post-commit output in log and git rev-parse HEAD); fcd900f85f817c17b99a629d345577b5ac2c4fbd does not exist in Git and was a chat-summary transcription typo with same 16-char prefix fcd900f85f817c17.",
+    "cgvis_reproduce_verify": {
+      "schema_version": "cgvis-reproducibility-check/1",
+      "ok": true,
+      "errors": [],
+      "sha256_files_verified": 20,
+      "cgvis_dir_mib": 0.724,
+      "d_free_gib": 10.286,
+      "backend_app_tree": "38432de48f5cc07d807b57775e4b65928a67c39e",
+      "rel98_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+      "cache_version": "166",
+      "qas_verified": 23,
+      "holdout_leaks": 0
+    }
+  },
+  "ancestry": {
+    "evaluated_28b0d933_is_ancestor": true,
+    "srfra_6c7def2c_is_ancestor": true,
+    "orig_integration_864cbe26_is_ancestor": true
+  },
+  "frozen_product_invariants": {
+    "backend_app_tree": "38432de48f5cc07d807b57775e4b65928a67c39e",
+    "matches_frozen_38432de4": true,
+    "rel98_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+    "rel98_matches": true,
+    "weights_sha256": "3417fb2678a680d945e5b121e6b9a0455e6a63832c73aaff55b46b8d2a4b6bca",
+    "weights_matches": true,
+    "feature_dim": 98,
+    "default_search_engine": "optimized",
+    "default_model2_profile": "v5_shipped",
+    "cache_version": "166",
+    "main_cache_version": "166",
+    "operator_contract_hash_v2": "be5d09cbf387319c",
+    "cpseq_engine": "optimized-s2-cpseq-stage-b-progress",
+    "cpseq_flags": {
+      "resource_guard": "structural",
+      "reuse_operator_results": true,
+      "skip_duplicate_plan_verification": true,
+      "prune_redundant_root_actions": true,
+      "enable_action_equivalence_pruning": true,
+      "enable_prerequisite_intelligence": true,
+      "enable_advanced_compositions": true,
+      "enable_dependency_aware_heuristic": true,
+      "enable_strategy_aware_prereq_heuristic": true,
+      "enable_multigoal_prereq_sharing": true,
+      "preserve_multigoal_focus_across_plans": true,
+      "enable_lazy_pending_closure": true,
+      "enable_certified_early_rejection": true,
+      "enable_fast_target_resolution": true,
+      "enable_fast_strategy_heuristic": true,
+      "stage_b_progress_window": 128
+    },
+    "budget_defaults_checked": {
+      "max_plans": 3,
+      "max_depth": 8,
+      "max_expanded_states": 250,
+      "max_candidate_operators": 600,
+      "max_wall_clock_ms": 2500.0,
+      "enable_partial_order_reduction": false,
+      "reuse_verified_proof_fragments": false,
+      "stage_b_progress_window": 128
+    }
+  },
+  "sibling_worktrees_readonly": {
+    "wt_main_head": "9d8dfa04ad608b0ad521978d36d22eaeb785be88",
+    "wt_main_frontend_tree": "7255b92710c314c3632f68a471f13870c20dffb6",
+    "wt01_frontend_tree": "0ef8b9cd85a523cd14e7bdca1fc9192d194cc6cb",
+    "wt01_and_main_frontend_diverge": true,
+    "wt03_head": "1d2fed64134657784fe10b980df32b023d7f654a"
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "schema_version": "svaf-vacl-ownership-matrix/1",
+  "generated_at_utc": "2026-12-06T09:01:49.170445+00:00",
+  "roles_covered": [
+    "SS1",
+    "SS2",
+    "SHARED_CORE",
+    "BACKEND",
+    "FRONTEND",
+    "COORDINATED_INTEGRATION",
+    "RELEASE_QUALIFICATION"
+  ],
+  "rows": [
+    {
+      "component_id": "VACL_C1_SS1_EXTRACTION_LEARNING",
+      "domain": "Model 1 (SS1): Vietnamese -> TypedFactNext /2 r2 Extraction",
+      "primary_owner": "SS1",
+      "supporting_owners": [
+        "SHARED_CORE"
+      ],
+      "current_state": "AxoP10R2Full offline eval; offline Model 1 8-field contract in verified_corrective_lifecycle.py.",
+      "target_vacl_state": "Grounded Source Gate / extraction corrections feed SS1 training corpus under strict holdout exclusion and schema checks.",
+      "forbidden_coupling": "Do NOT mix Vietnamese step-edit strings into Model 2 98D weights."
+    },
+    {
+      "component_id": "VACL_C2_SS2_STEP_EDIT_INTEROP",
+      "domain": "Model 2 (SS2) Scene3D <-> Step Editor Dependency Bridge",
+      "primary_owner": "SS2",
+      "supporting_owners": [
+        "SHARED_CORE"
+      ],
+      "current_state": "Step Editor works 10/10 on semantic catalog; B7b presentation_adapter Scene3D refuses 422 MISSING_DEPENDENCY on S.",
+      "target_vacl_state": "presentation_adapter emits explicit vertex/derived origin, step_id, and computational_depends compatible with step_editor.py.",
+      "forbidden_coupling": "Must preserve strict L0-L4 verification & zero answer leakage."
+    },
+    {
+      "component_id": "VACL_C3_SYMBOLIC_AUTO_GATE",
+      "domain": "Symbolic L0-L4 Auto-Verification, Conflict Quarantine & Trust Tiering",
+      "primary_owner": "SHARED_CORE",
+      "supporting_owners": [
+        "SS2",
+        "BACKEND"
+      ],
+      "current_state": "Server already runs verify_rebuilt_geometry + validate_construction_continuity, yet hardcodes dataset_eligibility='INELIGIBLE' awaiting admin click.",
+      "target_vacl_state": "Automatic promotion to TRAINING_ELIGIBLE / ELIGIBLE inside backend once L0-L4 + equivalence + dedup + quarantine pass; zero per-feedback admin gate.",
+      "forbidden_coupling": "Zero unverified freeform text may enter training datasets."
+    },
+    {
+      "component_id": "VACL_C4_MODEL2_98D_PREFERENCE_CAPTURE",
+      "domain": "Model 2 98D Pairwise State/Candidate Preference Extraction",
+      "primary_owner": "SS2",
+      "supporting_owners": [
+        "BACKEND",
+        "SHARED_CORE"
+      ],
+      "current_state": "VerifiedStepFeedbackRecord captures step strings only; MODEL_STATUS='MODEL_NOT_TRAINED'.",
+      "target_vacl_state": "Counterfactual B7b planner trace around verified user edit emits valid 98D (preferred_action, valid_detour_action) preference groups matching policy.py schema v1/v2.",
+      "forbidden_coupling": "Zero holdout69/H-1 problem fingerprints allowed in training groups."
+    },
+    {
+      "component_id": "VACL_C5_AUTONOMOUS_TRAINER_SCHEDULER",
+      "domain": "Scheduled Autonomous Batch Retraining, Single-Job Lock & Crash Recovery",
+      "primary_owner": "BACKEND",
+      "supporting_owners": [
+        "SS2"
+      ],
+      "current_state": "Offline CLI scripts construction_policy_pipeline.py & verified_corrective_lifecycle.py only.",
+      "target_vacl_state": "Background scheduler triggered by verified novel group threshold + time SLA, protected by DB advisory lock and resumable stage checkpoints.",
+      "forbidden_coupling": "Zero synchronous training inside request-response latency path."
+    },
+    {
+      "component_id": "VACL_C6_IMMUTABLE_RESEARCH_VS_REGISTRY",
+      "domain": "Mutable Production Model Registry vs Immutable Research Rel98 Lineage",
+      "primary_owner": "COORDINATED_INTEGRATION",
+      "supporting_owners": [
+        "SS2",
+        "BACKEND"
+      ],
+      "current_state": "Hardcoded dict MODEL2_POLICY_PROFILES + env vars; requires redeploy.",
+      "target_vacl_state": "Versioned registry (active, shadow, rollback_prev) completely isolated from frozen researchRel98 artifact.",
+      "forbidden_coupling": "Research Rel98 artifact & hash MUST remain immutable across production updates."
+    },
+    {
+      "component_id": "VACL_C7_SHADOW_PROMOTE_ROLLBACK",
+      "domain": "Automated Offline Benchmark Gate, Shadow Canary, Telemetry & Auto-Rollback",
+      "primary_owner": "RELEASE_QUALIFICATION",
+      "supporting_owners": [
+        "BACKEND",
+        "SS2"
+      ],
+      "current_state": "Offline V5 rollback smoke only; no runtime watcher.",
+      "target_vacl_state": "Candidate must clear zero-regression offline gate + shadow KPI parity before atomic pointer switch; auto-reverts to rollback_prev on fallback/latency regression.",
+      "forbidden_coupling": "No silent silent-fallback masking failed candidate health checks."
+    },
+    {
+      "component_id": "VACL_C8_STUDENT_UI_AND_CACHE",
+      "domain": "Student Feedback Submission, HTTP Projection & Dynamic Cache Key Isolation",
+      "primary_owner": "FRONTEND",
+      "supporting_owners": [
+        "BACKEND",
+        "SS2",
+        "COORDINATED_INTEGRATION"
+      ],
+      "current_state": "Student blocked 403 from edits; built frontend lacks dynamic_construction & student_projection consumers; ROUTE_D_CACHE_POLICY='166:route-d'.",
+      "target_vacl_state": "Authenticated proposal queue + HTTP projection wiring + cache key suffix embedding model_sha256, work_units, budget & projection_version.",
+      "forbidden_coupling": "Students NEVER overwrite canonical committed lessons or view locked answers."
+    }
+  ]
+}
