@@ -11,6 +11,10 @@ import {
   resolveActiveTabHistorySnapshot,
   triggerAuthRouteRedirect,
 } from "./auth-navigation-context";
+import {
+  clearRegisteredPrivateIllustrations,
+  evictRegisteredPrivateIllustration,
+} from "../simulations/domains/geometry/illustration/illustration-lifecycle-hooks";
 import { historyStore, upsertServerHistory } from "./history";
 import { useAuthStore } from "./auth";
 
@@ -30,6 +34,8 @@ export interface SavedSimulationItem {
   canOpen: boolean;
   savedAt: string | null;
   updatedAt: string | null;
+  illustrationRevision?: string | null;
+  sourceUpdatedAt?: string | null;
 }
 
 export interface PendingLibrarySave {
@@ -219,6 +225,25 @@ interface PersonalLibraryState {
 }
 
 let libraryRequestGen = 0;
+let libraryFetchSeq = 0;
+let libraryMutationSeq = 0;
+let activeSavedFetchCtrl: AbortController | null = null;
+let activeSavedFetchInfo: {
+  readonly userId: number;
+  readonly mutationSeq: number;
+  readonly fetchSeq: number;
+  readonly promise: Promise<void>;
+} | null = null;
+
+function cancelResponseBody(res: Response | null | undefined): void {
+  try {
+    if (res && res.body && typeof res.body.cancel === "function") {
+      void res.body.cancel().catch(() => {});
+    }
+  } catch {
+    /* ignore stream cancel failure */
+  }
+}
 
 export const usePersonalLibraryStore = create<PersonalLibraryState>((set, get) => ({
   items: [],
@@ -259,6 +284,12 @@ export const usePersonalLibraryStore = create<PersonalLibraryState>((set, get) =
 
   resetLibraryState: () => {
     libraryRequestGen += 1;
+    libraryFetchSeq += 1;
+    libraryMutationSeq += 1;
+    activeSavedFetchCtrl?.abort();
+    activeSavedFetchCtrl = null;
+    activeSavedFetchInfo = null;
+    clearRegisteredPrivateIllustrations();
     writePersistedPendingAuthSave(null);
     set({
       items: [],
@@ -278,62 +309,122 @@ export const usePersonalLibraryStore = create<PersonalLibraryState>((set, get) =
       return;
     }
     const startUserId = user.id;
+    const curMutationSeq = libraryMutationSeq;
+    if (
+      activeSavedFetchInfo
+      && activeSavedFetchInfo.userId === startUserId
+      && activeSavedFetchInfo.mutationSeq === curMutationSeq
+    ) {
+      return activeSavedFetchInfo.promise;
+    }
+
+    activeSavedFetchCtrl?.abort();
+    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    activeSavedFetchCtrl = ctrl;
+
+    const myFetchSeq = ++libraryFetchSeq;
+    const startMutationSeq = curMutationSeq;
     const isStale = () =>
-      reqGen !== libraryRequestGen || (useAuthStore.getState().user?.id ?? null) !== startUserId;
+      reqGen !== libraryRequestGen ||
+      myFetchSeq !== libraryFetchSeq ||
+      (useAuthStore.getState().user?.id ?? null) !== startUserId;
     if (!opts?.silent || (!get().hasFetched && get().status === "idle")) {
       set({ status: "loading", errorMessage: null });
     }
-    try {
-      const res = await fetch("/api/library/saved?limit=200&offset=0", {
-        method: "GET",
-        credentials: "include",
-      });
-      if (isStale()) return;
-      if (res.status === 401) {
-        set({ items: [], status: "idle", hasFetched: false, errorMessage: null });
-        return;
-      }
-      const body = await res.json().catch(() => ({}));
-      if (isStale()) return;
-      if (res.status === 503 && body?.errorCode === "LIBRARY_UNAVAILABLE") {
-        set({
-          items: [],
-          status: "unavailable",
-          hasFetched: true,
-          errorMessage:
-            typeof body?.detail === "string"
-              ? body.detail
-              : "Thư viện cá nhân cần cập nhật cơ sở dữ liệu trước khi sử dụng.",
+
+    const run = (async () => {
+      try {
+        const res = await fetch("/api/library/saved?limit=200&offset=0", {
+          method: "GET",
+          credentials: "include",
+          ...(ctrl ? { signal: ctrl.signal } : {}),
         });
-        return;
-      }
-      if (!res.ok) {
+        if (isStale()) {
+          cancelResponseBody(res);
+          return;
+        }
+        if (res.status === 401) {
+          cancelResponseBody(res);
+          set({ items: [], status: "idle", hasFetched: false, errorMessage: null });
+          return;
+        }
+        const body = await res.json().catch(() => ({}));
+        if (isStale()) return;
+        if (libraryMutationSeq !== startMutationSeq) {
+          if (Object.keys(get().pendingKeys).length === 0) {
+            if (activeSavedFetchInfo?.mutationSeq === startMutationSeq) {
+              activeSavedFetchInfo = null;
+            }
+            void get().fetchSavedLibrary({ silent: true });
+          }
+          return;
+        }
+        if (res.status === 503 && body?.errorCode === "LIBRARY_UNAVAILABLE") {
+          set({
+            items: [],
+            status: "unavailable",
+            hasFetched: true,
+            errorMessage:
+              typeof body?.detail === "string"
+                ? body.detail
+                : "Thư viện cá nhân cần cập nhật cơ sở dữ liệu trước khi sử dụng.",
+          });
+          return;
+        }
+        if (!res.ok) {
+          set({
+            status: "error",
+            hasFetched: true,
+            errorMessage:
+              typeof body?.detail === "string" ? body.detail : "Không thể tải danh sách mô phỏng đã lưu.",
+          });
+          return;
+        }
+        const nextItems = Array.isArray(body?.items) ? (body.items as SavedSimulationItem[]) : [];
+        const nextIdSet = new Set(nextItems.map((it) => it.id));
+        for (const prev of get().items) {
+          if (!nextIdSet.has(prev.id)) {
+            evictRegisteredPrivateIllustration(prev.id);
+          }
+        }
+        for (const it of nextItems) {
+          if (it.availability !== "available") {
+            evictRegisteredPrivateIllustration(it.id);
+          }
+        }
+        const nextMax =
+          typeof body?.maxItems === "number" && body.maxItems > 0 ? body.maxItems : get().maxItems;
+        set({
+          items: nextItems,
+          maxItems: nextMax,
+          status: "ready",
+          hasFetched: true,
+          errorMessage: null,
+        });
+      } catch {
+        if (isStale() || ctrl?.signal.aborted) return;
         set({
           status: "error",
           hasFetched: true,
-          errorMessage:
-            typeof body?.detail === "string" ? body.detail : "Không thể tải danh sách mô phỏng đã lưu.",
+          errorMessage: "Không kết nối được máy chủ để tải danh sách đã lưu.",
         });
-        return;
+      } finally {
+        if (activeSavedFetchCtrl === ctrl) {
+          activeSavedFetchCtrl = null;
+        }
+        if (activeSavedFetchInfo?.fetchSeq === myFetchSeq) {
+          activeSavedFetchInfo = null;
+        }
       }
-      const nextItems = Array.isArray(body?.items) ? (body.items as SavedSimulationItem[]) : [];
-      const nextMax =
-        typeof body?.maxItems === "number" && body.maxItems > 0 ? body.maxItems : get().maxItems;
-      set({
-        items: nextItems,
-        maxItems: nextMax,
-        status: "ready",
-        hasFetched: true,
-        errorMessage: null,
-      });
-    } catch {
-      if (isStale()) return;
-      set({
-        status: "error",
-        hasFetched: true,
-        errorMessage: "Không kết nối được máy chủ để tải danh sách đã lưu.",
-      });
-    }
+    })();
+
+    activeSavedFetchInfo = {
+      userId: startUserId,
+      mutationSeq: startMutationSeq,
+      fetchSeq: myFetchSeq,
+      promise: run,
+    };
+    return run;
   },
 
   toggleSaveSimulation: async ({ sourceKind, sourceRef, title, stepCount }) => {
@@ -380,9 +471,14 @@ export const usePersonalLibraryStore = create<PersonalLibraryState>((set, get) =
         librarySourceKey(item.sourceKind, item.sourceRef ?? "") === key,
     );
 
+    libraryMutationSeq += 1;
     set((s) => ({ pendingKeys: { ...s.pendingKeys, [key]: true } }));
     try {
       if (existing) {
+        evictRegisteredPrivateIllustration(existing.id);
+        set((s) => ({
+          items: s.items.filter((item) => item.id !== existing.id),
+        }));
         const res = await fetch(`/api/library/saved/${existing.id}`, {
           method: "DELETE",
           credentials: "include",
@@ -391,6 +487,8 @@ export const usePersonalLibraryStore = create<PersonalLibraryState>((set, get) =
           return { ok: false, status: "error", toastTone: "error", toastTitle: "Phiên đăng nhập đã thay đổi" };
         }
         if (!res) {
+          libraryMutationSeq += 1;
+          set((s) => (s.items.some((item) => item.id === existing.id) ? s : { items: [existing, ...s.items] }));
           return {
             ok: false,
             status: "error",
@@ -403,6 +501,7 @@ export const usePersonalLibraryStore = create<PersonalLibraryState>((set, get) =
           return { ok: false, status: "error", toastTone: "error", toastTitle: "Phiên đăng nhập đã thay đổi" };
         }
         if (res.status === 503 && body?.errorCode === "LIBRARY_UNAVAILABLE") {
+          libraryMutationSeq += 1;
           set({ status: "unavailable" });
           return {
             ok: false,
@@ -412,6 +511,8 @@ export const usePersonalLibraryStore = create<PersonalLibraryState>((set, get) =
           };
         }
         if (res.status === 404) {
+          libraryMutationSeq += 1;
+          evictRegisteredPrivateIllustration(existing.id);
           set((s) => ({
             items: s.items.filter((item) => item.id !== existing.id),
           }));
@@ -421,6 +522,8 @@ export const usePersonalLibraryStore = create<PersonalLibraryState>((set, get) =
           };
         }
         if (!res.ok) {
+          libraryMutationSeq += 1;
+          set((s) => (s.items.some((item) => item.id === existing.id) ? s : { items: [existing, ...s.items] }));
           return {
             ok: false,
             status: "error",
@@ -428,6 +531,8 @@ export const usePersonalLibraryStore = create<PersonalLibraryState>((set, get) =
             toastTitle: "Không thể bỏ lưu mô phỏng",
           };
         }
+        libraryMutationSeq += 1;
+        evictRegisteredPrivateIllustration(existing.id);
         set((s) => ({
           items: s.items.filter((item) => item.id !== existing.id),
         }));
@@ -479,6 +584,7 @@ export const usePersonalLibraryStore = create<PersonalLibraryState>((set, get) =
     if (get().pendingKeys[key]) {
       return { ok: false, status: "busy" };
     }
+    libraryMutationSeq += 1;
     set((s) => ({ pendingKeys: { ...s.pendingKeys, [key]: true } }));
     try {
       return await commitSavePost({
@@ -528,6 +634,8 @@ export const usePersonalLibraryStore = create<PersonalLibraryState>((set, get) =
         return { items: next };
       });
     };
+    libraryMutationSeq += 1;
+    evictRegisteredPrivateIllustration(savedId);
     set((s) => ({
       items: s.items.filter((item) => item.id !== savedId),
       pendingKeys: { ...s.pendingKeys, [key]: true },
@@ -541,6 +649,7 @@ export const usePersonalLibraryStore = create<PersonalLibraryState>((set, get) =
         return { ok: false, status: "error", toastTone: "error", toastTitle: "Phiên đăng nhập đã thay đổi" };
       }
       if (!res) {
+        libraryMutationSeq += 1;
         rollbackItem();
         return {
           ok: false,
@@ -550,12 +659,15 @@ export const usePersonalLibraryStore = create<PersonalLibraryState>((set, get) =
         };
       }
       if (res.status === 404) {
+        libraryMutationSeq += 1;
+        evictRegisteredPrivateIllustration(savedId);
         return {
           ok: true,
           status: "unsaved",
         };
       }
       if (!res.ok) {
+        libraryMutationSeq += 1;
         rollbackItem();
         const body = await res.json().catch(() => ({}));
         if (isStale()) {
@@ -569,6 +681,8 @@ export const usePersonalLibraryStore = create<PersonalLibraryState>((set, get) =
           toastDescription: typeof body?.detail === "string" ? body.detail : undefined,
         };
       }
+      libraryMutationSeq += 1;
+      evictRegisteredPrivateIllustration(savedId);
       return {
         ok: true,
         status: "unsaved",
@@ -602,6 +716,7 @@ export const usePersonalLibraryStore = create<PersonalLibraryState>((set, get) =
         return { ok: false, status: "error", errorMessage: "Phiên đăng nhập đã thay đổi." };
       }
       if (res.status === 410 && body?.errorCode === "SHARE_REVOKED") {
+        evictRegisteredPrivateIllustration(savedId);
         set((s) => ({
           items: s.items.map((item) =>
             item.id === savedId
@@ -613,6 +728,8 @@ export const usePersonalLibraryStore = create<PersonalLibraryState>((set, get) =
                   sourceRef: null,
                   availability: "revoked",
                   canOpen: false,
+                  illustrationRevision: null,
+                  sourceUpdatedAt: null,
                 }
               : item,
           ),
@@ -627,6 +744,7 @@ export const usePersonalLibraryStore = create<PersonalLibraryState>((set, get) =
         };
       }
       if (res.status === 404) {
+        evictRegisteredPrivateIllustration(savedId);
         set((s) => ({
           items: s.items.map((item) =>
             item.id === savedId
@@ -638,6 +756,8 @@ export const usePersonalLibraryStore = create<PersonalLibraryState>((set, get) =
                   sourceRef: null,
                   availability: "source_deleted",
                   canOpen: false,
+                  illustrationRevision: null,
+                  sourceUpdatedAt: null,
                 }
               : item,
           ),
@@ -831,6 +951,7 @@ async function commitSavePost(params: {
     };
   }
   const savedItem = body.item as SavedSimulationItem;
+  libraryMutationSeq += 1;
   set((s) => {
     const filtered = s.items.filter(
       (it) =>

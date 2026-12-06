@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import os
@@ -17,11 +18,13 @@ from app.persistence.db import _now
 from app.persistence.library_models import SavedSimulation
 from app.persistence.sharing_models import SharedSimulation
 from app.sharing.service import read_public_share
+from app.sharing.snapshot import SUPPORTED_SHARE_SCHEMA_VERSIONS
 
 from .catalog import resolve_public_sample
 
 SOURCE_KINDS: frozenset[str] = frozenset({"public_sample", "personal_history", "shared_link"})
 DEFAULT_LIBRARY_MAX_ITEMS = 100
+MAX_ILLUSTRATION_BATCH_IDS = 24
 UNAVAILABLE_PLACEHOLDER_TITLE = "Mô phỏng không còn khả dụng"
 
 
@@ -467,6 +470,49 @@ def _normalize_source(
     return kind, ref
 
 
+def _extract_valid_geometry_scene3d(
+    payload_obj: Any, default_domain: str | None = "geometry"
+) -> dict[str, Any] | None:
+    """Return validated `scene3d` dict for geometry items without fabricating defaults."""
+    dom = default_domain.strip().lower() if isinstance(default_domain, str) and default_domain.strip() else ""
+    if dom and dom != "geometry":
+        return None
+    if not isinstance(payload_obj, dict):
+        return None
+    raw_dom = payload_obj.get("domain")
+    if isinstance(raw_dom, str) and raw_dom.strip() and raw_dom.strip().lower() != "geometry":
+        return None
+    cand = payload_obj.get("scene3d")
+    if cand is None and isinstance(payload_obj.get("config"), dict):
+        cand = payload_obj["config"].get("scene3d")
+    if not isinstance(cand, dict):
+        return None
+    objs = cand.get("objects")
+    evs = cand.get("events")
+    free_objs = cand.get("free_objects")
+    if (
+        not isinstance(objs, list)
+        or len(objs) == 0
+        or not isinstance(evs, list)
+        or len(evs) == 0
+        or not isinstance(free_objs, list)
+    ):
+        return None
+    return cand
+
+
+def _personal_illustration_revision(hist: LearningHistoryEntry) -> str:
+    raw = (hist.envelope_json or "").encode("utf-8")
+    return f"hist:{hashlib.sha256(raw).hexdigest()[:16]}"
+
+
+def _share_illustration_revision(share: SharedSimulation) -> str:
+    base = (share.snapshot_sha256 or "").strip()
+    if not base:
+        base = hashlib.sha256((share.snapshot_json or "").encode("utf-8")).hexdigest()
+    return f"share:{base[:16]}"
+
+
 def _resolve_live_availability(
     row: SavedSimulation,
     *,
@@ -490,6 +536,8 @@ def _resolve_live_availability(
             "canOpen": True,
             "savedAt": _iso_utc(row.created_at),
             "updatedAt": _iso_utc(row.updated_at),
+            "illustrationRevision": None,
+            "sourceUpdatedAt": None,
         }
 
     if row.source_kind == "personal_history":
@@ -500,8 +548,9 @@ def _resolve_live_availability(
             env = json.loads(hist.envelope_json)
         except Exception:
             env = {}
+        hist_scene = _extract_valid_geometry_scene3d(env, hist.domain)
         solid_family, steps = _extract_solid_family_and_steps(
-            env.get("scene3d") if isinstance(env, dict) else None,
+            hist_scene if hist_scene is not None else (env.get("scene3d") if isinstance(env, dict) else None),
             _valid_positive_steps(hist.step_count) or _valid_positive_steps(row.step_count) or 0,
             hist.title,
         )
@@ -518,6 +567,8 @@ def _resolve_live_availability(
             "canOpen": True,
             "savedAt": _iso_utc(row.created_at),
             "updatedAt": _iso_utc(row.updated_at),
+            "illustrationRevision": _personal_illustration_revision(hist) if hist_scene is not None else None,
+            "sourceUpdatedAt": _iso_utc(hist.updated_at),
         }
 
     # shared_link
@@ -531,7 +582,15 @@ def _resolve_live_availability(
         share_snap = json.loads(share.snapshot_json) if share.snapshot_json else {}
     except Exception:
         share_snap = {}
-    share_scene = share_snap.get("scene3d") if isinstance(share_snap, dict) else None
+    share_dom = share_snap.get("domain") if isinstance(share_snap, dict) else "geometry"
+    share_scene_valid = (
+        _extract_valid_geometry_scene3d(share_snap, share_dom)
+        if share.schema_version in SUPPORTED_SHARE_SCHEMA_VERSIONS
+        else None
+    )
+    share_scene = share_scene_valid if share_scene_valid is not None else (
+        share_snap.get("scene3d") if isinstance(share_snap, dict) else None
+    )
     snap_family = _infer_solid_family(share_scene, share.title)
     if snap_family is not None:
         inferred_family = snap_family
@@ -568,6 +627,8 @@ def _resolve_live_availability(
         "canOpen": True,
         "savedAt": _iso_utc(row.created_at),
         "updatedAt": _iso_utc(row.updated_at),
+        "illustrationRevision": _share_illustration_revision(share) if share_scene_valid is not None else None,
+        "sourceUpdatedAt": _iso_utc(share.created_at),
     }
 
 
@@ -586,6 +647,8 @@ def _unavailable_item_dict(row: SavedSimulation, availability: str) -> dict[str,
         "canOpen": False,
         "savedAt": _iso_utc(row.created_at),
         "updatedAt": _iso_utc(row.updated_at),
+        "illustrationRevision": None,
+        "sourceUpdatedAt": None,
     }
 
 
@@ -987,6 +1050,175 @@ def delete_saved_simulation(db: Session, *, user_id: int, saved_id: int) -> dict
     if row is None:
         raise LibraryServiceError(404, "SAVED_NOT_FOUND", "Không tìm thấy mục đã lưu trong thư viện của bạn.")
     return _delete_row_and_prune_history(db, user_id=user_id, row=row)
+
+
+def get_saved_illustration_batch(
+    db: Session,
+    *,
+    user_id: int,
+    saved_ids: list[int],
+) -> dict[str, Any]:
+    """Return strictly owned, bounded batch Scene3D payloads for Illustration Mode cards.
+
+    Preserves DP-2 (`history_hidden_at` sources remain renderable without reviving History),
+    DP-3 (items beyond top-30 visible History remain renderable while stored),
+    and `shared_link` snapshot isolation / revocation semantics (DP-1).
+    """
+    ensure_library_table_ready(db)
+    unique_ids: list[int] = []
+    seen: set[int] = set()
+    for sid in saved_ids:
+        if isinstance(sid, int) and not isinstance(sid, bool) and sid > 0 and sid not in seen:
+            seen.add(sid)
+            unique_ids.append(sid)
+    if not unique_ids or len(unique_ids) > MAX_ILLUSTRATION_BATCH_IDS:
+        raise LibraryServiceError(
+            422,
+            "INVALID_BATCH_REQUEST",
+            f"Số lượng mục mỗi lượt tải phải nằm trong khoảng 1..{MAX_ILLUSTRATION_BATCH_IDS}.",
+        )
+
+    rows = (
+        db.execute(
+            select(SavedSimulation).where(
+                SavedSimulation.user_id == user_id,
+                SavedSimulation.id.in_(unique_ids),
+            )
+        )
+        .scalars()
+        .all()
+    )
+    by_id = {r.id: r for r in rows}
+
+    hist_refs = [r.source_ref for r in rows if r.source_kind == "personal_history" and r.source_ref]
+    share_refs = [r.source_ref for r in rows if r.source_kind == "shared_link" and r.source_ref]
+
+    hist_by_key: dict[str, LearningHistoryEntry] = {}
+    if hist_refs:
+        hist_rows = (
+            db.execute(
+                select(LearningHistoryEntry).where(
+                    LearningHistoryEntry.user_id == user_id,
+                    LearningHistoryEntry.history_key.in_(hist_refs),
+                )
+            )
+            .scalars()
+            .all()
+        )
+        hist_by_key = {h.history_key: h for h in hist_rows}
+
+    shares_by_id: dict[str, SharedSimulation] = {}
+    if share_refs:
+        share_rows = (
+            db.execute(
+                select(SharedSimulation).where(SharedSimulation.share_id.in_(share_refs))
+            )
+            .scalars()
+            .all()
+        )
+        shares_by_id = {s.share_id: s for s in share_rows}
+
+    batch_items: list[dict[str, Any]] = []
+    for sid in unique_ids:
+        row = by_id.get(sid)
+        if row is None:
+            continue
+        avail, dto = _resolve_live_availability(
+            row, hist_by_key=hist_by_key, shares_by_id=shares_by_id
+        )
+        if avail != "available":
+            batch_items.append(
+                {
+                    "savedId": row.id,
+                    "sourceKind": row.source_kind,
+                    "availability": avail,
+                    "canOpen": False,
+                    "simulationId": "",
+                    "solidFamily": None,
+                    "illustrationRevision": None,
+                    "sourceUpdatedAt": None,
+                    "illustrationStatus": "unavailable",
+                    "scene3d": None,
+                }
+            )
+            continue
+
+        if row.source_kind == "public_sample":
+            batch_items.append(
+                {
+                    "savedId": row.id,
+                    "sourceKind": "public_sample",
+                    "availability": "available",
+                    "canOpen": True,
+                    "simulationId": dto["simulationId"],
+                    "solidFamily": dto["solidFamily"],
+                    "illustrationRevision": None,
+                    "sourceUpdatedAt": None,
+                    "illustrationStatus": "public_sample_static_svg",
+                    "scene3d": None,
+                }
+            )
+            continue
+
+        scene3d_obj: dict[str, Any] | None = None
+        if row.source_kind == "personal_history":
+            hist = hist_by_key.get(row.source_ref)
+            if hist is not None:
+                try:
+                    env = json.loads(hist.envelope_json)
+                except Exception:
+                    env = None
+                scene3d_obj = _extract_valid_geometry_scene3d(env, hist.domain)
+        else:
+            share = shares_by_id.get(row.source_ref)
+            if (
+                share is not None
+                and share.access_state == "public_link"
+                and share.revoked_at is None
+                and share.schema_version in SUPPORTED_SHARE_SCHEMA_VERSIONS
+            ):
+                try:
+                    snap = json.loads(share.snapshot_json) if share.snapshot_json else None
+                except Exception:
+                    snap = None
+                snap_dom = snap.get("domain") if isinstance(snap, dict) else "geometry"
+                scene3d_obj = _extract_valid_geometry_scene3d(snap, snap_dom)
+
+        if scene3d_obj is not None:
+            batch_items.append(
+                {
+                    "savedId": row.id,
+                    "sourceKind": row.source_kind,
+                    "availability": "available",
+                    "canOpen": True,
+                    "simulationId": dto["simulationId"],
+                    "solidFamily": dto["solidFamily"],
+                    "illustrationRevision": dto["illustrationRevision"],
+                    "sourceUpdatedAt": dto["sourceUpdatedAt"],
+                    "illustrationStatus": "ready",
+                    "scene3d": scene3d_obj,
+                }
+            )
+        else:
+            batch_items.append(
+                {
+                    "savedId": row.id,
+                    "sourceKind": row.source_kind,
+                    "availability": "available",
+                    "canOpen": True,
+                    "simulationId": dto["simulationId"],
+                    "solidFamily": dto["solidFamily"],
+                    "illustrationRevision": None,
+                    "sourceUpdatedAt": dto["sourceUpdatedAt"],
+                    "illustrationStatus": "missing_scene",
+                    "scene3d": None,
+                }
+            )
+
+    return {
+        "items": batch_items,
+        "maxBatchSize": MAX_ILLUSTRATION_BATCH_IDS,
+    }
 
 
 def delete_saved_simulation_by_source(

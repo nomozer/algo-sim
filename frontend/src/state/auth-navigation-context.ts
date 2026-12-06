@@ -122,6 +122,25 @@ export function clearRegisteredStepEditStates(): void {
   }
 }
 
+const privateThumbnailCacheResetHandlers = new Set<() => void>();
+
+export function registerPrivateThumbnailCacheClearHandler(handler: () => void): () => void {
+  privateThumbnailCacheResetHandlers.add(handler);
+  return () => {
+    privateThumbnailCacheResetHandlers.delete(handler);
+  };
+}
+
+export function clearRegisteredPrivateThumbnailCaches(): void {
+  for (const handler of privateThumbnailCacheResetHandlers) {
+    try {
+      handler();
+    } catch {
+      /* ignore individual listener failure */
+    }
+  }
+}
+
 export type ActiveTabHistorySnapshotResolver = (historyId: string) => HistoryItem | null;
 
 let registeredActiveTabSnapshotResolver: ActiveTabHistorySnapshotResolver | null = null;

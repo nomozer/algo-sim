@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import {
   geometryShapeLabel,
   getCachedSampleEnvelope,
@@ -22,6 +22,13 @@ import {
 import { resolveEffectiveWorkspaceTabs, useAppStore } from "../state/store";
 import { findMatchingOpenSimulationTab } from "../state/workspace-tab-identity";
 import { publicSampleThumbnailUrl } from "../simulations/domains/geometry/thumbnail/sample-thumbnail-assets";
+import { IllustrationSurface } from "../simulations/domains/geometry/illustration/IllustrationSurface";
+import {
+  abortInFlightLibraryIllustrations,
+  useLibraryIllustrationStore,
+  type SavedIllustrationBatchRequestItem,
+} from "../simulations/domains/geometry/illustration/library-illustration-client";
+import { resolveSavedItemIllustrationScene } from "../simulations/domains/geometry/illustration/saved-illustration-resolver";
 import { CatalogSamplePreview } from "./CatalogSamplePreview";
 
 function SampleCardThumbnail({
@@ -48,6 +55,84 @@ function SampleCardThumbnail({
   }
   return <CatalogSamplePreview sampleId={sampleId} category={category} />;
 }
+
+const SavedCardThumbnailSlot = memo(function SavedCardThumbnailSlot({
+  item,
+  isAvailable,
+  sampleMeta,
+  authUserId,
+  storeHistory,
+  effectiveWorkspaceTabs,
+  sharedViewerRecord,
+}: {
+  readonly item: SavedSimulationItem;
+  readonly isAvailable: boolean;
+  readonly sampleMeta: SampleCatalogMeta | null | undefined;
+  readonly authUserId: number | null;
+  readonly storeHistory: ReturnType<typeof useAppStore.getState>["history"];
+  readonly effectiveWorkspaceTabs: ReturnType<typeof resolveEffectiveWorkspaceTabs>["tabs"];
+  readonly sharedViewerRecord: ReturnType<typeof useAppStore.getState>["sharedViewerRecord"];
+}) {
+  const batchEntry = useLibraryIllustrationStore((s) => s.entries[item.id] ?? null);
+  const illResolution =
+    isAvailable && !sampleMeta && item.sourceKind !== "public_sample"
+      ? resolveSavedItemIllustrationScene(item, {
+          authUserId,
+          historyItems: storeHistory,
+          workspaceTabs: effectiveWorkspaceTabs,
+          sharedViewerRecord,
+          batchEntry,
+        })
+      : null;
+  const effectiveIllScene = illResolution?.scene ?? null;
+  const illState = !isAvailable
+    ? "fallback"
+    : sampleMeta
+      ? "static-svg"
+      : effectiveIllScene
+        ? "svg-illustration"
+        : batchEntry?.status === "loading"
+          ? "loading"
+          : "fallback";
+
+  return (
+    <div
+      className="lib-card-thumb"
+      data-illustration-state={illState}
+      style={{ contain: "layout paint style" }}
+      aria-hidden="true"
+    >
+      {!isAvailable ? (
+        <div className="lib-card-unavailable-thumb">
+          <IconUnlink size={32} strokeWidth={1.6} />
+        </div>
+      ) : sampleMeta ? (
+        <SampleCardThumbnail
+          sampleId={sampleMeta.id}
+          category={geometryShapeLabel(sampleMeta.id)}
+        />
+      ) : illResolution ? (
+        <IllustrationSurface
+          scene={effectiveIllScene}
+          solidFamily={item.solidFamily}
+          sourceKind={item.sourceKind}
+          sourceId={illResolution.sourceId}
+          revisionKey={illResolution.revisionKey}
+          userId={authUserId}
+          ariaLabel={item.title}
+          deferColdRender
+        />
+      ) : (
+        <div className="lib-card-saved-thumb">
+          <GeometryFamilyIcon
+            family={normalizeGeometryFamily(item.solidFamily ?? "")}
+            size={34}
+          />
+        </div>
+      )}
+    </div>
+  );
+});
 import { IconLibrary, IconUnlink } from "./icons";
 import { IconBookmarkAction } from "./management-menu-utils";
 import { useToastStore } from "./TopNav";
@@ -67,6 +152,8 @@ import { GeometryFamilyIcon, normalizeGeometryFamily } from "./geometry2d/family
  */
 
 export const GROUP_ORDER: Domain[] = ["geometry"];
+
+const SAVED_CARDS_MOUNT_SLICE = 12;
 
 const PROBLEM_CATALOG_ORDER: readonly string[] = [
   "chop-thiet-dien-ba-diem",
@@ -118,6 +205,8 @@ export function LibraryView({
   const activeSim = useAppStore((s) => s.active);
   const activeSampleId = useAppStore((s) => s.activeSampleId);
   const activeHistoryId = useAppStore((s) => s.activeHistoryId);
+  const storeHistory = useAppStore((s) => s.history);
+  const sharedViewerRecord = useAppStore((s) => s.sharedViewerRecord);
 
   const authUser = useAuthStore((s) => s.user);
   const savedItems = usePersonalLibraryStore((s) => s.items);
@@ -130,7 +219,7 @@ export function LibraryView({
   const setPendingAuthSave = usePersonalLibraryStore((s) => s.setPendingAuthSave);
   const pendingLibraryKeys = usePersonalLibraryStore((s) => s.pendingKeys);
 
-  useMemo(
+  const effectiveWorkspaceTabs = useMemo(
     () =>
       resolveEffectiveWorkspaceTabs({
         workspaceTabs,
@@ -176,6 +265,7 @@ export function LibraryView({
     }
   };
   const [openingSavedId, setOpeningSavedId] = useState<number | null>(null);
+  const [mountedSavedLimit, setMountedSavedLimit] = useState<number>(SAVED_CARDS_MOUNT_SLICE);
   const [query, setQueryState] = useState<string>(
     initialSearch !== undefined ? initialSearch : libraryUiState.search,
   );
@@ -342,6 +432,49 @@ export function LibraryView({
     }
   }, [activeLibTab, authUser?.id]);
 
+  useEffect(() => {
+    return () => {
+      abortInFlightLibraryIllustrations();
+    };
+  }, [authUser?.id]);
+
+  useEffect(() => {
+    if (activeLibTab !== "saved") {
+      abortInFlightLibraryIllustrations();
+      return;
+    }
+    const uid = authUser?.id ?? null;
+    if (!uid || savedItems.length === 0) return;
+
+    const illStore = useLibraryIllustrationStore.getState();
+    const requests: SavedIllustrationBatchRequestItem[] = [];
+
+    for (const item of savedItems) {
+      if (item.availability !== "available" || !item.canOpen) continue;
+      if (item.sourceKind === "public_sample") continue;
+      if (item.illustrationRevision === null) continue;
+
+      const existingBatch = illStore.entries[item.id] ?? null;
+      const fastRes = resolveSavedItemIllustrationScene(item, {
+        authUserId: uid,
+        historyItems: storeHistory,
+        workspaceTabs: effectiveWorkspaceTabs,
+        sharedViewerRecord,
+        batchEntry: existingBatch,
+      });
+      if (fastRes.scene) continue;
+
+      requests.push({
+        savedId: item.id,
+        expectedRevision: item.illustrationRevision,
+      });
+    }
+
+    if (requests.length > 0) {
+      void illStore.requestIllustrations(uid, requests);
+    }
+  }, [activeLibTab, authUser?.id, savedItems, storeHistory]);
+
   const activeCatName = activeCat === "all" ? "Tất cả" : activeCat;
 
   const filteredSavedItems = useMemo(() => {
@@ -357,6 +490,35 @@ export function LibraryView({
       return `${item.title} ${sourceLabel}`.toLowerCase().includes(normalizedSavedQuery);
     });
   }, [savedItems, normalizedSavedQuery]);
+
+  useEffect(() => {
+    if (activeLibTab !== "saved") {
+      if (mountedSavedLimit !== SAVED_CARDS_MOUNT_SLICE) {
+        setMountedSavedLimit(SAVED_CARDS_MOUNT_SLICE);
+      }
+      return;
+    }
+    if (typeof window === "undefined" || typeof window.requestAnimationFrame !== "function") {
+      return;
+    }
+    if (mountedSavedLimit < filteredSavedItems.length) {
+      const rafId = window.requestAnimationFrame(() => {
+        setMountedSavedLimit((n) =>
+          Math.min(filteredSavedItems.length, n + SAVED_CARDS_MOUNT_SLICE),
+        );
+      });
+      return () => {
+        window.cancelAnimationFrame(rafId);
+      };
+    }
+  }, [activeLibTab, filteredSavedItems.length, mountedSavedLimit]);
+
+  const canPaceSavedMount =
+    typeof window !== "undefined" && typeof window.requestAnimationFrame === "function";
+  const visibleSavedItems =
+    canPaceSavedMount && filteredSavedItems.length > mountedSavedLimit
+      ? filteredSavedItems.slice(0, mountedSavedLimit)
+      : filteredSavedItems;
 
   const showLibraryToolbar =
     activeLibTab === "samples" ||
@@ -883,7 +1045,7 @@ export function LibraryView({
             </div>
           ) : (
             <div className="lib-cards-grid" id="library-saved-grid">
-              {filteredSavedItems.map((item, idx) => {
+              {visibleSavedItems.map((item, idx) => {
                 const isAvailable = item.availability === "available" && item.canOpen;
                 const isBusy =
                   openingSavedId === item.id || Boolean(pendingLibraryKeys[`id:${item.id}`]);
@@ -931,25 +1093,15 @@ export function LibraryView({
                       />
                     )}
                     <div className="lib-card-thumb-wrap">
-                      <div className="lib-card-thumb" aria-hidden="true">
-                        {!isAvailable ? (
-                          <div className="lib-card-unavailable-thumb">
-                            <IconUnlink size={32} strokeWidth={1.6} />
-                          </div>
-                        ) : sampleMeta ? (
-                          <SampleCardThumbnail
-                            sampleId={sampleMeta.id}
-                            category={geometryShapeLabel(sampleMeta.id)}
-                          />
-                        ) : (
-                          <div className="lib-card-saved-thumb">
-                            <GeometryFamilyIcon
-                              family={normalizeGeometryFamily(item.solidFamily ?? "")}
-                              size={34}
-                            />
-                          </div>
-                        )}
-                      </div>
+                      <SavedCardThumbnailSlot
+                        item={item}
+                        isAvailable={isAvailable}
+                        sampleMeta={sampleMeta}
+                        authUserId={authUser?.id ?? null}
+                        storeHistory={storeHistory}
+                        effectiveWorkspaceTabs={effectiveWorkspaceTabs}
+                        sharedViewerRecord={sharedViewerRecord}
+                      />
                       <button
                         type="button"
                         id={`btn-lib-unsave-${item.id}`}

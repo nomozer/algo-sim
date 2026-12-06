@@ -29,6 +29,7 @@ import { useAuthStore } from "./auth";
 import {
   clearIntendedDestination,
   clearRegisteredDraftAttachments,
+  clearRegisteredPrivateThumbnailCaches,
   clearRegisteredStepEditStates,
   intendedDestinationFromReturnPath,
   registerActiveTabHistorySnapshotResolver,
@@ -2137,6 +2138,7 @@ export const useAppStore = create<AppState>((set, get) => {
       clearLearnerRecoverySnapshot();
       clearRegisteredStepEditStates();
       clearRegisteredDraftAttachments();
+      clearRegisteredPrivateThumbnailCaches();
       historyStore.clear();
       if (typeof window !== "undefined") {
         try {
@@ -4826,6 +4828,7 @@ useAuthStore.subscribe((state, prevState) => {
     clearIntendedDestination();
     clearRegisteredStepEditStates();
     clearRegisteredDraftAttachments();
+    clearRegisteredPrivateThumbnailCaches();
     historyStore.clear();
     usePersonalLibraryStore.getState().resetLibraryState();
     if (typeof window !== "undefined") {
@@ -4878,6 +4881,7 @@ useAuthStore.subscribe((state, prevState) => {
     clearIntendedDestination();
     clearRegisteredStepEditStates();
     clearRegisteredDraftAttachments();
+    clearRegisteredPrivateThumbnailCaches();
     historyStore.clear();
     usePersonalLibraryStore.getState().resetLibraryState();
     useAppStore.setState((s) => ({
