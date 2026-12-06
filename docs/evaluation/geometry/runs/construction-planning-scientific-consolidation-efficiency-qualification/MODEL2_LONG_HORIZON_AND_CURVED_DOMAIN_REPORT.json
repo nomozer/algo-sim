@@ -1,0 +1,491 @@
+{
+  "schema_version": "cpseq-model2-long-horizon-and-curved-report/1",
+  "generated_at_utc": "2026-12-06T04:14:05.760588+00:00",
+  "d1_frozen_rel98_integrity": {
+    "sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+    "matches_expected": true,
+    "architecture": {
+      "hidden": 0
+    },
+    "terminology_note": "Rel98 is a 98-feature linear pairwise ranking function (hidden=0), not a deep neural network.",
+    "feature_schema": "construction-policy-features/5"
+  },
+  "d2_non_circular_counterfactual_oracle": {
+    "oracle_engine": "optimized-s2-cpseq-stage-b-progress",
+    "guide": null,
+    "six_classes": [
+      "SHORTENS_TO_GOAL",
+      "NEUTRAL_SOLVABLE",
+      "LENGTHENS_SOLVABLE",
+      "DEAD_END_OR_UNSOLVED",
+      "DUPLICATE_STATE",
+      "NON_GOAL_DISTRACTOR"
+    ],
+    "class_counts": {
+      "SHORTENS_TO_GOAL": 32,
+      "NON_GOAL_DISTRACTOR": 47,
+      "DEAD_END_OR_UNSOLVED": 10,
+      "LENGTHENS_SOLVABLE": 4,
+      "NEUTRAL_SOLVABLE": 59
+    },
+    "overall_summary": {
+      "groups": 50,
+      "pairs": 73,
+      "correct": 70,
+      "ties": 0,
+      "accuracy": 0.9589,
+      "feature_collisions": 0,
+      "collision_rate": 0.0
+    },
+    "polyhedral_dev_summary": {
+      "groups": 34,
+      "pairs": 67,
+      "correct": 64,
+      "ties": 0,
+      "accuracy": 0.9552,
+      "feature_collisions": 0,
+      "collision_rate": 0.0
+    }
+  },
+  "d3_long_horizon_non_terminal_audit": {
+    "min_remaining_ge_2": {
+      "groups": 24,
+      "pairs": 20,
+      "correct": 17,
+      "ties": 0,
+      "accuracy": 0.85,
+      "feature_collisions": 0,
+      "collision_rate": 0.0
+    },
+    "min_remaining_ge_3": {
+      "groups": 11,
+      "pairs": 13,
+      "correct": 10,
+      "ties": 0,
+      "accuracy": 0.7692,
+      "feature_collisions": 0,
+      "collision_rate": 0.0
+    },
+    "e2e_stratified_m0_vs_rel98": {
+      "development_185": {
+        "all_solved": {
+          "cases": 171,
+          "m0_fp_mean": 3.3509,
+          "rel98_fp_mean": 3.117,
+          "m0_tot_mean": 21.7076,
+          "rel98_tot_mean": 22.4327,
+          "mean_policy_calls": 1.5906,
+          "stage_a_wtl": {
+            "wins_x_lt_y": 19,
+            "ties": 152,
+            "losses_x_gt_y": 0
+          }
+        },
+        "deep_horizon_fp_ge6": {
+          "cases": 14,
+          "m0_fp_mean": 9.7143,
+          "rel98_fp_mean": 7.5714,
+          "m0_tot_mean": 30.7857,
+          "rel98_tot_mean": 30.0,
+          "mean_policy_calls": 7.5,
+          "stage_a_wtl": {
+            "wins_x_lt_y": 9,
+            "ties": 5,
+            "losses_x_gt_y": 0
+          }
+        },
+        "non_trivial_fp_ge4": {
+          "cases": 55,
+          "m0_fp_mean": 5.8,
+          "rel98_fp_mean": 5.0727,
+          "m0_tot_mean": 17.2545,
+          "rel98_tot_mean": 16.8727,
+          "mean_policy_calls": 2.6182,
+          "stage_a_wtl": {
+            "wins_x_lt_y": 19,
+            "ties": 36,
+            "losses_x_gt_y": 0
+          }
+        },
+        "policy_invoked_multiaction": {
+          "cases": 41,
+          "m0_fp_mean": 5.9756,
+          "rel98_fp_mean": 5.0,
+          "m0_tot_mean": 26.9268,
+          "rel98_tot_mean": 28.8537,
+          "mean_policy_calls": 6.6341,
+          "stage_a_wtl": {
+            "wins_x_lt_y": 19,
+            "ties": 22,
+            "losses_x_gt_y": 0
+          }
+        }
+      },
+      "Holdout150": {
+        "all_solved": {
+          "cases": 120,
+          "m0_fp_mean": 9.0833,
+          "rel98_fp_mean": 5.6417,
+          "m0_tot_mean": 14.575,
+          "rel98_tot_mean": 12.9,
+          "mean_policy_calls": 2.175,
+          "stage_a_wtl": {
+            "wins_x_lt_y": 59,
+            "ties": 61,
+            "losses_x_gt_y": 0
+          }
+        },
+        "deep_horizon_fp_ge6": {
+          "cases": 61,
+          "m0_fp_mean": 14.2951,
+          "rel98_fp_mean": 7.623,
+          "m0_tot_mean": 22.459,
+          "rel98_tot_mean": 19.1639,
+          "mean_policy_calls": 3.8852,
+          "stage_a_wtl": {
+            "wins_x_lt_y": 53,
+            "ties": 8,
+            "losses_x_gt_y": 0
+          }
+        },
+        "non_trivial_fp_ge4": {
+          "cases": 98,
+          "m0_fp_mean": 10.551,
+          "rel98_fp_mean": 6.3367,
+          "m0_tot_mean": 17.0,
+          "rel98_tot_mean": 14.949,
+          "mean_policy_calls": 2.5714,
+          "stage_a_wtl": {
+            "wins_x_lt_y": 59,
+            "ties": 39,
+            "losses_x_gt_y": 0
+          }
+        },
+        "policy_invoked_multiaction": {
+          "cases": 81,
+          "m0_fp_mean": 11.5679,
+          "rel98_fp_mean": 6.4691,
+          "m0_tot_mean": 19.1111,
+          "rel98_tot_mean": 16.6296,
+          "mean_policy_calls": 3.2222,
+          "stage_a_wtl": {
+            "wins_x_lt_y": 59,
+            "ties": 22,
+            "losses_x_gt_y": 0
+          }
+        }
+      }
+    }
+  },
+  "d4_d5_genuine_curved_multi_action_domain": {
+    "cases_total": 10,
+    "subfamilies": {
+      "cone_section_circumsphere": 4,
+      "cone_frustum_residual": 2,
+      "cylinder_section_and_distance": 2,
+      "sphere_hosted_pyramid_secant": 2
+    },
+    "zero_cloned_distractors": true,
+    "counterfactual_learned_ranking": {
+      "groups": 16,
+      "pairs": 6,
+      "correct": 6,
+      "ties": 0,
+      "accuracy": 1.0,
+      "feature_collisions": 0,
+      "collision_rate": 0.0
+    },
+    "e2e_coverage_vs_learned_calls": [
+      {
+        "case_id": "CPSEQ_CURVED_CONE_1",
+        "subfamily": "cone_section_circumsphere",
+        "b4_m0_solved": true,
+        "cpseq_m0_solved": true,
+        "cpseq_rel98_solved": true,
+        "b4_fp": 6,
+        "cpseq_m0_fp": 6,
+        "cpseq_rel98_fp": 6,
+        "cpseq_m0_tot": 27,
+        "cpseq_rel98_tot": 27,
+        "policy_calls": 7,
+        "policy_skipped_calls": 8,
+        "l0_l4_ok": true,
+        "student_zero_leak": true
+      },
+      {
+        "case_id": "CPSEQ_CURVED_CONE_2",
+        "subfamily": "cone_section_circumsphere",
+        "b4_m0_solved": true,
+        "cpseq_m0_solved": true,
+        "cpseq_rel98_solved": true,
+        "b4_fp": 6,
+        "cpseq_m0_fp": 6,
+        "cpseq_rel98_fp": 6,
+        "cpseq_m0_tot": 27,
+        "cpseq_rel98_tot": 27,
+        "policy_calls": 7,
+        "policy_skipped_calls": 8,
+        "l0_l4_ok": true,
+        "student_zero_leak": true
+      },
+      {
+        "case_id": "CPSEQ_CURVED_CONE_3",
+        "subfamily": "cone_section_circumsphere",
+        "b4_m0_solved": true,
+        "cpseq_m0_solved": true,
+        "cpseq_rel98_solved": true,
+        "b4_fp": 6,
+        "cpseq_m0_fp": 6,
+        "cpseq_rel98_fp": 6,
+        "cpseq_m0_tot": 27,
+        "cpseq_rel98_tot": 27,
+        "policy_calls": 7,
+        "policy_skipped_calls": 8,
+        "l0_l4_ok": true,
+        "student_zero_leak": true
+      },
+      {
+        "case_id": "CPSEQ_CURVED_CONE_4",
+        "subfamily": "cone_section_circumsphere",
+        "b4_m0_solved": true,
+        "cpseq_m0_solved": true,
+        "cpseq_rel98_solved": true,
+        "b4_fp": 6,
+        "cpseq_m0_fp": 6,
+        "cpseq_rel98_fp": 6,
+        "cpseq_m0_tot": 27,
+        "cpseq_rel98_tot": 27,
+        "policy_calls": 7,
+        "policy_skipped_calls": 8,
+        "l0_l4_ok": true,
+        "student_zero_leak": true
+      },
+      {
+        "case_id": "CPSEQ_CURVED_FRUSTUM_1",
+        "subfamily": "cone_frustum_residual",
+        "b4_m0_solved": true,
+        "cpseq_m0_solved": true,
+        "cpseq_rel98_solved": true,
+        "b4_fp": 3,
+        "cpseq_m0_fp": 3,
+        "cpseq_rel98_fp": 3,
+        "cpseq_m0_tot": 3,
+        "cpseq_rel98_tot": 3,
+        "policy_calls": 0,
+        "policy_skipped_calls": 2,
+        "l0_l4_ok": true,
+        "student_zero_leak": true
+      },
+      {
+        "case_id": "CPSEQ_CURVED_FRUSTUM_2",
+        "subfamily": "cone_frustum_residual",
+        "b4_m0_solved": true,
+        "cpseq_m0_solved": true,
+        "cpseq_rel98_solved": true,
+        "b4_fp": 3,
+        "cpseq_m0_fp": 3,
+        "cpseq_rel98_fp": 3,
+        "cpseq_m0_tot": 3,
+        "cpseq_rel98_tot": 3,
+        "policy_calls": 0,
+        "policy_skipped_calls": 2,
+        "l0_l4_ok": true,
+        "student_zero_leak": true
+      },
+      {
+        "case_id": "CPSEQ_CURVED_CYL_1",
+        "subfamily": "cylinder_section_and_distance",
+        "b4_m0_solved": true,
+        "cpseq_m0_solved": true,
+        "cpseq_rel98_solved": true,
+        "b4_fp": 3,
+        "cpseq_m0_fp": 3,
+        "cpseq_rel98_fp": 3,
+        "cpseq_m0_tot": 6,
+        "cpseq_rel98_tot": 6,
+        "policy_calls": 1,
+        "policy_skipped_calls": 3,
+        "l0_l4_ok": true,
+        "student_zero_leak": true
+      },
+      {
+        "case_id": "CPSEQ_CURVED_CYL_2",
+        "subfamily": "cylinder_section_and_distance",
+        "b4_m0_solved": true,
+        "cpseq_m0_solved": true,
+        "cpseq_rel98_solved": true,
+        "b4_fp": 3,
+        "cpseq_m0_fp": 3,
+        "cpseq_rel98_fp": 3,
+        "cpseq_m0_tot": 6,
+        "cpseq_rel98_tot": 6,
+        "policy_calls": 1,
+        "policy_skipped_calls": 3,
+        "l0_l4_ok": true,
+        "student_zero_leak": true
+      },
+      {
+        "case_id": "CPSEQ_HOSTED_SPH_1",
+        "subfamily": "sphere_hosted_pyramid_secant",
+        "b4_m0_solved": false,
+        "cpseq_m0_solved": false,
+        "cpseq_rel98_solved": false,
+        "b4_fp": 44,
+        "cpseq_m0_fp": 250,
+        "cpseq_rel98_fp": 250,
+        "cpseq_m0_tot": 250,
+        "cpseq_rel98_tot": 250,
+        "policy_calls": 0,
+        "policy_skipped_calls": 0,
+        "l0_l4_ok": false,
+        "student_zero_leak": false
+      },
+      {
+        "case_id": "CPSEQ_HOSTED_SPH_2",
+        "subfamily": "sphere_hosted_pyramid_secant",
+        "b4_m0_solved": false,
+        "cpseq_m0_solved": false,
+        "cpseq_rel98_solved": false,
+        "b4_fp": 44,
+        "cpseq_m0_fp": 250,
+        "cpseq_rel98_fp": 250,
+        "cpseq_m0_tot": 250,
+        "cpseq_rel98_tot": 250,
+        "policy_calls": 0,
+        "policy_skipped_calls": 0,
+        "l0_l4_ok": false,
+        "student_zero_leak": false
+      }
+    ],
+    "coverage_summary": {
+      "b4_m0_solved": 8,
+      "cpseq_m0_solved": 8,
+      "cpseq_rel98_solved": 8,
+      "cases_where_policy_was_actually_invoked": 6,
+      "total_policy_calls_across_10_cases": 30,
+      "l0_l4_all_passed": 8,
+      "student_zero_leak_all": 8
+    }
+  },
+  "d6_98d_feature_audit": {
+    "schema_dims": 98,
+    "groups_audited": 50,
+    "state_rows_audited": 152,
+    "state_varying_dims": 50,
+    "always_state_constant_dims_count": 48,
+    "always_zero_dims_count": 24,
+    "semantic_group_audit": {
+      "base_op_and_search": {
+        "dims": 16,
+        "weight_l2": 3.1421,
+        "weight_l1": 7.1866,
+        "state_varying_dims": 7,
+        "mean_firing_rate": 0.5164,
+        "ablation_delta_acc_all": -0.0137,
+        "ablation_delta_acc_long_horizon": -0.05
+      },
+      "cat_object_types": {
+        "dims": 7,
+        "weight_l2": 1.6449,
+        "weight_l1": 3.0174,
+        "state_varying_dims": 6,
+        "mean_firing_rate": 0.1429,
+        "ablation_delta_acc_all": -0.0137,
+        "ablation_delta_acc_long_horizon": 0.0
+      },
+      "g1_to_g4_goal_heuristic": {
+        "dims": 29,
+        "weight_l2": 4.4128,
+        "weight_l1": 17.3239,
+        "state_varying_dims": 23,
+        "mean_firing_rate": 0.5236,
+        "ablation_delta_acc_all": -0.0137,
+        "ablation_delta_acc_long_horizon": 0.05
+      },
+      "g6_prerequisite_dag": {
+        "dims": 10,
+        "weight_l2": 3.3994,
+        "weight_l1": 8.2403,
+        "state_varying_dims": 6,
+        "mean_firing_rate": 0.5283,
+        "ablation_delta_acc_all": -0.0548,
+        "ablation_delta_acc_long_horizon": -0.05
+      },
+      "rel_predicate_state": {
+        "dims": 18,
+        "weight_l2": 0.0,
+        "weight_l1": 0.0,
+        "state_varying_dims": 0,
+        "mean_firing_rate": 0.0928,
+        "ablation_delta_acc_all": 0.0,
+        "ablation_delta_acc_long_horizon": 0.0
+      },
+      "v3_structural": {
+        "dims": 8,
+        "weight_l2": 3.0131,
+        "weight_l1": 6.8283,
+        "state_varying_dims": 7,
+        "mean_firing_rate": 0.3347,
+        "ablation_delta_acc_all": 0.0,
+        "ablation_delta_acc_long_horizon": 0.0
+      },
+      "v5_domain_and_metric": {
+        "dims": 10,
+        "weight_l2": 2.6968,
+        "weight_l1": 5.0017,
+        "state_varying_dims": 1,
+        "mean_firing_rate": 0.3,
+        "ablation_delta_acc_all": 0.0,
+        "ablation_delta_acc_long_horizon": 0.0
+      }
+    },
+    "scale_invariance_k3_poly_max_abs_diff": 0.0,
+    "scale_invariance_k3_curved_max_abs_diff": 0.0
+  },
+  "d7_d8_conditional_training_and_selection": {
+    "triggered": true,
+    "trigger_threshold": 0.9,
+    "observed_accuracies": {
+      "all_cf": 0.9589,
+      "long_horizon_ge2": 0.85,
+      "curved_multi_action": 1.0
+    },
+    "training_meta": {
+      "training_pairs": 30,
+      "epochs": 25,
+      "lr": 0.04,
+      "l2_anchor": 0.3
+    },
+    "val_cf_frozen": {
+      "groups": 22,
+      "pairs": 43,
+      "correct": 43,
+      "ties": 0,
+      "accuracy": 1.0,
+      "feature_collisions": 0,
+      "collision_rate": 0.0
+    },
+    "val_cf_candidate": {
+      "groups": 22,
+      "pairs": 43,
+      "correct": 43,
+      "ties": 0,
+      "accuracy": 1.0,
+      "feature_collisions": 0,
+      "collision_rate": 0.0
+    },
+    "e2e_dev_slice_check": {
+      "cases": 60,
+      "solved_rel98": 54,
+      "solved_cand": 54,
+      "fp_sum_rel98": 151,
+      "fp_sum_cand": 151,
+      "tot_sum_rel98": 1193,
+      "tot_sum_cand": 1193
+    },
+    "promoted": false,
+    "decision_note": "Candidate did not improve strictly across validation splits without regression; retain Frozen Rel98."
+  },
+  "final_model2_selection_verdict": "FROZEN_REL98_REMAINS_PREFERRED",
+  "no_additional_training_justified": true
+}

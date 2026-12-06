@@ -230,3 +230,84 @@ def sample_windows_cpu_load_pct() -> float | None:
     except Exception:
         return None
     return None
+
+
+def verify_plans_uncached_l0_l4_and_student(
+    frame: Any,
+    plans: tuple[Any, ...],
+    *,
+    problem_text: str = "",
+) -> dict[str, Any]:
+    """Uncached L0-L4 verification (replay_cache=None) and strict student-projection zero-leak audit."""
+    from app.simulation.construction import presentation_adapter as PA, verifier as VR
+
+    if not plans:
+        return {
+            "plans_checked": 0,
+            "all_l0_l4_passed": False,
+            "student_leak_clean": False,
+            "student_proj_valid": False,
+            "multiplan_parity_verified": False,
+        }
+
+    PA._BUNDLE_SCENE_CACHE.clear()
+    bundle = PA.compile_multiplan_scene3d_bundle(frame, plans)
+    safe = PA.project_student_facing_construction_bundle(bundle)
+    mv = bundle.get("multiplan_validation") or {}
+    parity_ok = bool(mv.get("valid") and mv.get("answer_parity_verified"))
+
+    l0_l4_ok_n = 0
+    leak_ok_n = 0
+    proj_ok_n = 0
+    for idx_p, plan in enumerate(plans):
+        pg = plan.proof_graph
+        pres = plan.presentation_graph
+        sc = PA.compile_proof_graph_to_scene3d(frame, pg, pres)
+        rep = VR.verify_full_proof_and_scene(
+            pg, frame.chart_metric, scene3d=sc, strict_node_replay=True, replay_cache=None
+        )
+        if rep.passed:
+            l0_l4_ok_n += 1
+
+        gnodes = [n for n in pg.nodes if n.node_type == "GOAL"]
+        ans_toks = tuple(str(gn.geometry_context.get("answer")) for gn in gnodes if gn.geometry_context.get("answer") is not None)
+        if not ans_toks:
+            ans_toks = tuple(str(v) for v in (getattr(plan, "answers", None) or {}).values()) or (str(plan.answer),)
+        leak = PA.validate_student_facing_no_answer_leakage(
+            pg,
+            pres,
+            sc,
+            target_answers=ans_toks,
+            method_label=bundle["plans"][idx_p].get("method_label"),
+            given_texts=(problem_text,),
+        )
+        if leak.get("valid") and int(leak.get("issue_count", 0)) == 0:
+            leak_ok_n += 1
+
+        proj_pl = safe["plans"][idx_p]
+        sub_proj = {
+            "student_projection_version": safe.get("student_projection_version"),
+            "audience": safe.get("audience"),
+            "multiplan_validation": safe.get("multiplan_validation"),
+            "plans": [proj_pl],
+        }
+        vproj = PA.validate_projected_student_bundle(sub_proj, target_answers=ans_toks, given_texts=(problem_text,))
+        if (
+            "answer" not in proj_pl
+            and "answers" not in proj_pl
+            and "unique_answer" not in (safe.get("multiplan_validation") or {})
+            and bool(vproj.get("valid"))
+        ):
+            proj_ok_n += 1
+
+    n = len(plans)
+    return {
+        "plans_checked": n,
+        "plans_l0_l4_passed": l0_l4_ok_n,
+        "all_l0_l4_passed": l0_l4_ok_n == n,
+        "leak_clean_plans": leak_ok_n,
+        "student_leak_clean": leak_ok_n == n,
+        "proj_valid_plans": proj_ok_n,
+        "student_proj_valid": proj_ok_n == n,
+        "multiplan_parity_verified": parity_ok,
+    }

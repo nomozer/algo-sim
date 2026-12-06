@@ -1,0 +1,390 @@
+{
+  "schema_version": "cpseq-fresh-method-equivalence-gold/1",
+  "generated_at_utc": "2026-12-06T04:17:11.296562+00:00",
+  "adjudication_provenance": "INTERNAL_MATHEMATICAL_ADJUDICATION_NOT_EXTERNAL_EXPERT_REVIEW",
+  "disjoint_from_csisv_28_pairs": true,
+  "categories_9": [
+    "commutative_slot_reordering",
+    "equivalent_auxiliary_point_role_permutation",
+    "genuinely_distinct_dag_depth_or_chain",
+    "genuinely_distinct_noncommutative_slot_swap",
+    "genuinely_distinct_theorem_family",
+    "identical_core_method",
+    "independent_step_permutation",
+    "real_multiplan_distinct_family",
+    "real_multiplan_same_family_redundant"
+  ],
+  "total_pairs": 37,
+  "pairs": [
+    {
+      "pair_id": "CP_EQ_01_id_angle_proj",
+      "category": "identical_core_method",
+      "gold": "IDENTICAL_CORE_METHOD",
+      "rationale": "Identical projection+ray steps",
+      "pre_fix_pred": "IDENTICAL_CORE_METHOD",
+      "post_fix_pred": "IDENTICAL_CORE_METHOD",
+      "v2_sig_a": "direct_projection_or_formula|aux=5|roles=bb34f4f7|dag=86288582bb2f3b35|goals=angle_line_plane",
+      "v2_sig_b": "direct_projection_or_formula|aux=5|roles=bb34f4f7|dag=86288582bb2f3b35|goals=angle_line_plane"
+    },
+    {
+      "pair_id": "CP_EQ_02_id_circumcenter",
+      "category": "identical_core_method",
+      "gold": "IDENTICAL_CORE_METHOD",
+      "rationale": "Identical triangle circumcenter",
+      "pre_fix_pred": "IDENTICAL_CORE_METHOD",
+      "post_fix_pred": "IDENTICAL_CORE_METHOD",
+      "v2_sig_a": "direct_projection_or_formula|aux=5|roles=95a83fed|dag=31c6787cb9e16051|goals=angle_line_plane",
+      "v2_sig_b": "direct_projection_or_formula|aux=5|roles=95a83fed|dag=31c6787cb9e16051|goals=angle_line_plane"
+    },
+    {
+      "pair_id": "CP_EQ_03_id_perp_cut",
+      "category": "identical_core_method",
+      "gold": "IDENTICAL_CORE_METHOD",
+      "rationale": "Identical perp cut + intersection",
+      "pre_fix_pred": "IDENTICAL_CORE_METHOD",
+      "post_fix_pred": "IDENTICAL_CORE_METHOD",
+      "v2_sig_a": "perp_plane_cut_method|aux=5|roles=2bb7e4b8|dag=4f78a8232298ee1f|goals=angle_line_plane",
+      "v2_sig_b": "perp_plane_cut_method|aux=5|roles=2bb7e4b8|dag=4f78a8232298ee1f|goals=angle_line_plane"
+    },
+    {
+      "pair_id": "CP_EQ_04_id_par_transfer",
+      "category": "identical_core_method",
+      "gold": "IDENTICAL_CORE_METHOD",
+      "rationale": "Identical parallel-line-plane transfer",
+      "pre_fix_pred": "IDENTICAL_CORE_METHOD",
+      "post_fix_pred": "IDENTICAL_CORE_METHOD",
+      "v2_sig_a": "parallel_line_plane_transfer|aux=5|roles=10a1ceb3|dag=a8e866a12539bc9f|goals=angle_line_plane",
+      "v2_sig_b": "parallel_line_plane_transfer|aux=5|roles=10a1ceb3|dag=a8e866a12539bc9f|goals=angle_line_plane"
+    },
+    {
+      "pair_id": "CP_EQ_05_comm_centroid_3pts",
+      "category": "commutative_slot_reordering",
+      "gold": "TRIVIAL_REORDERING",
+      "rationale": "Cyclic permutation of centroid vertices",
+      "pre_fix_pred": "IDENTICAL_CORE_METHOD",
+      "post_fix_pred": "IDENTICAL_CORE_METHOD",
+      "v2_sig_a": "direct_projection_or_formula|aux=5|roles=95a83fed|dag=d42d7400b95bbdaf|goals=angle_line_plane",
+      "v2_sig_b": "direct_projection_or_formula|aux=5|roles=95a83fed|dag=d42d7400b95bbdaf|goals=angle_line_plane"
+    },
+    {
+      "pair_id": "CP_EQ_06_comm_perp_bisector_edge",
+      "category": "commutative_slot_reordering",
+      "gold": "TRIVIAL_REORDERING",
+      "rationale": "Commutative plane intersection slots",
+      "pre_fix_pred": "TRIVIAL_REORDERING",
+      "post_fix_pred": "TRIVIAL_REORDERING",
+      "v2_sig_a": "perp_plane_cut_method|aux=5|roles=10a1ceb3|dag=c8ad30f0b77d88ab|goals=angle_line_plane",
+      "v2_sig_b": "perp_plane_cut_method|aux=5|roles=10a1ceb3|dag=c8ad30f0b77d88ab|goals=angle_line_plane"
+    },
+    {
+      "pair_id": "CP_EQ_07_comm_twoline_perp_2",
+      "category": "commutative_slot_reordering",
+      "gold": "TRIVIAL_REORDERING",
+      "rationale": "Swapping two planar orthogonal lines",
+      "pre_fix_pred": "GENUINELY_DISTINCT_METHOD",
+      "post_fix_pred": "TRIVIAL_REORDERING",
+      "v2_sig_a": "two_intersecting_lines_perp_plane|aux=5|roles=87f05c55|dag=c312e8790cd0f9db|goals=angle_line_plane",
+      "v2_sig_b": "two_intersecting_lines_perp_plane|aux=5|roles=87f05c55|dag=c312e8790cd0f9db|goals=angle_line_plane"
+    },
+    {
+      "pair_id": "CP_EQ_08_comm_skew_cp",
+      "category": "commutative_slot_reordering",
+      "gold": "TRIVIAL_REORDERING",
+      "rationale": "Commutative skew pair in common perpendicular",
+      "pre_fix_pred": "TRIVIAL_REORDERING",
+      "post_fix_pred": "TRIVIAL_REORDERING",
+      "v2_sig_a": "skew_common_perpendicular_direct|aux=5|roles=c7e109da|dag=1a91089dc8774b2a|goals=angle_line_plane",
+      "v2_sig_b": "skew_common_perpendicular_direct|aux=5|roles=c7e109da|dag=1a91089dc8774b2a|goals=angle_line_plane"
+    },
+    {
+      "pair_id": "CP_EQ_09_indep_seg_proj",
+      "category": "independent_step_permutation",
+      "gold": "TRIVIAL_REORDERING",
+      "rationale": "Commuting independent segment and projection steps",
+      "pre_fix_pred": "TRIVIAL_REORDERING",
+      "post_fix_pred": "TRIVIAL_REORDERING",
+      "v2_sig_a": "direct_projection_or_formula|aux=5|roles=57736d11|dag=a9145a1c1394b772|goals=angle_line_plane",
+      "v2_sig_b": "direct_projection_or_formula|aux=5|roles=57736d11|dag=a9145a1c1394b772|goals=angle_line_plane"
+    },
+    {
+      "pair_id": "CP_EQ_10_indep_mid_line",
+      "category": "independent_step_permutation",
+      "gold": "TRIVIAL_REORDERING",
+      "rationale": "Independent midpoint and line order swap",
+      "pre_fix_pred": "TRIVIAL_REORDERING",
+      "post_fix_pred": "TRIVIAL_REORDERING",
+      "v2_sig_a": "direct_projection_or_formula|aux=5|roles=921e23b5|dag=91a52ecd67d4bfb2|goals=angle_line_plane",
+      "v2_sig_b": "direct_projection_or_formula|aux=5|roles=921e23b5|dag=91a52ecd67d4bfb2|goals=angle_line_plane"
+    },
+    {
+      "pair_id": "CP_EQ_11_indep_pl3_circum",
+      "category": "independent_step_permutation",
+      "gold": "TRIVIAL_REORDERING",
+      "rationale": "Independent auxiliary plane vs base circumcenter",
+      "pre_fix_pred": "TRIVIAL_REORDERING",
+      "post_fix_pred": "TRIVIAL_REORDERING",
+      "v2_sig_a": "direct_projection_or_formula|aux=5|roles=076f6c22|dag=446acf40fe8c7677|goals=angle_line_plane",
+      "v2_sig_b": "direct_projection_or_formula|aux=5|roles=076f6c22|dag=446acf40fe8c7677|goals=angle_line_plane"
+    },
+    {
+      "pair_id": "CP_EQ_12_indep_orthocenter_sec",
+      "category": "independent_step_permutation",
+      "gold": "TRIVIAL_REORDERING",
+      "rationale": "Independent orthocenter and segment order swap",
+      "pre_fix_pred": "TRIVIAL_REORDERING",
+      "post_fix_pred": "TRIVIAL_REORDERING",
+      "v2_sig_a": "triangle_orthocenter_altitude|aux=5|roles=ccfdb32d|dag=6abb29bf8ce0a25f|goals=angle_line_plane",
+      "v2_sig_b": "triangle_orthocenter_altitude|aux=5|roles=ccfdb32d|dag=6abb29bf8ce0a25f|goals=angle_line_plane"
+    },
+    {
+      "pair_id": "CP_EQ_13_aux_mid_QR_vs_QN",
+      "category": "equivalent_auxiliary_point_role_permutation",
+      "gold": "EQUIVALENT_AUXILIARY_PERMUTATION",
+      "rationale": "Symmetric midpoint swap across rectangle edges",
+      "pre_fix_pred": "EQUIVALENT_AUXILIARY_PERMUTATION",
+      "post_fix_pred": "EQUIVALENT_AUXILIARY_PERMUTATION",
+      "v2_sig_a": "direct_projection_or_formula|aux=5|roles=e5d20df2|dag=3deffbb0f135869c|goals=angle_line_plane",
+      "v2_sig_b": "direct_projection_or_formula|aux=5|roles=e5d20df2|dag=3deffbb0f135869c|goals=angle_line_plane"
+    },
+    {
+      "pair_id": "CP_EQ_14_aux_proj_f1_R_vs_M",
+      "category": "equivalent_auxiliary_point_role_permutation",
+      "gold": "EQUIVALENT_AUXILIARY_PERMUTATION",
+      "rationale": "Congruent base vertex projection choice",
+      "pre_fix_pred": "EQUIVALENT_AUXILIARY_PERMUTATION",
+      "post_fix_pred": "EQUIVALENT_AUXILIARY_PERMUTATION",
+      "v2_sig_a": "direct_projection_or_formula|aux=5|roles=10a1ceb3|dag=c906eb1a412dd370|goals=angle_line_plane",
+      "v2_sig_b": "direct_projection_or_formula|aux=5|roles=10a1ceb3|dag=c906eb1a412dd370|goals=angle_line_plane"
+    },
+    {
+      "pair_id": "CP_EQ_15_aux_line_perp_R_vs_M",
+      "category": "equivalent_auxiliary_point_role_permutation",
+      "gold": "EQUIVALENT_AUXILIARY_PERMUTATION",
+      "rationale": "Equivalent congruent line foot choice",
+      "pre_fix_pred": "EQUIVALENT_AUXILIARY_PERMUTATION",
+      "post_fix_pred": "EQUIVALENT_AUXILIARY_PERMUTATION",
+      "v2_sig_a": "direct_projection_or_formula|aux=5|roles=2bb7e4b8|dag=ad9089811482bad2|goals=angle_line_plane",
+      "v2_sig_b": "direct_projection_or_formula|aux=5|roles=2bb7e4b8|dag=ad9089811482bad2|goals=angle_line_plane"
+    },
+    {
+      "pair_id": "CP_EQ_16_aux_perp_plane_R_vs_M",
+      "category": "equivalent_auxiliary_point_role_permutation",
+      "gold": "EQUIVALENT_AUXILIARY_PERMUTATION",
+      "rationale": "Equivalent perpendicular cut through congruent points",
+      "pre_fix_pred": "EQUIVALENT_AUXILIARY_PERMUTATION",
+      "post_fix_pred": "EQUIVALENT_AUXILIARY_PERMUTATION",
+      "v2_sig_a": "direct_projection_or_formula|aux=5|roles=10a1ceb3|dag=3379675a9c48c0d2|goals=angle_line_plane",
+      "v2_sig_b": "direct_projection_or_formula|aux=5|roles=10a1ceb3|dag=3379675a9c48c0d2|goals=angle_line_plane"
+    },
+    {
+      "pair_id": "CP_EQ_17_fam_normalcut_vs_3perp",
+      "category": "genuinely_distinct_theorem_family",
+      "gold": "GENUINELY_DISTINCT_METHOD",
+      "rationale": "Normal-plane cut vs three-perpendicular theorem",
+      "pre_fix_pred": "GENUINELY_DISTINCT_METHOD",
+      "post_fix_pred": "GENUINELY_DISTINCT_METHOD",
+      "v2_sig_a": "perp_plane_cut_method|aux=5|roles=2bb7e4b8|dag=4f78a8232298ee1f|goals=angle_line_plane",
+      "v2_sig_b": "direct_projection_or_formula|aux=5|roles=2bb7e4b8|dag=d381b473cd609924|goals=angle_line_plane"
+    },
+    {
+      "pair_id": "CP_EQ_18_fam_circum_vs_orthocenter",
+      "category": "genuinely_distinct_theorem_family",
+      "gold": "GENUINELY_DISTINCT_METHOD",
+      "rationale": "Circumcenter theorem vs orthocenter theorem",
+      "pre_fix_pred": "GENUINELY_DISTINCT_METHOD",
+      "post_fix_pred": "GENUINELY_DISTINCT_METHOD",
+      "v2_sig_a": "direct_projection_or_formula|aux=5|roles=95a83fed|dag=31c6787cb9e16051|goals=angle_line_plane",
+      "v2_sig_b": "triangle_orthocenter_altitude|aux=5|roles=95a83fed|dag=34512ba96640254c|goals=angle_line_plane"
+    },
+    {
+      "pair_id": "CP_EQ_19_fam_parplane_vs_interline",
+      "category": "genuinely_distinct_theorem_family",
+      "gold": "GENUINELY_DISTINCT_METHOD",
+      "rationale": "Parallel auxiliary plane vs planar intersection trace",
+      "pre_fix_pred": "GENUINELY_DISTINCT_METHOD",
+      "post_fix_pred": "GENUINELY_DISTINCT_METHOD",
+      "v2_sig_a": "skew_parallel_plane_transfer|aux=5|roles=c7e109da|dag=ecf9e6acf20d35a8|goals=angle_line_plane",
+      "v2_sig_b": "direct_projection_or_formula|aux=5|roles=1e886733|dag=40ea5578a5147eaa|goals=angle_line_plane"
+    },
+    {
+      "pair_id": "CP_EQ_20_fam_dihedral_vs_par_transfer",
+      "category": "genuinely_distinct_theorem_family",
+      "gold": "GENUINELY_DISTINCT_METHOD",
+      "rationale": "Direct dihedral linear angle vs parallel transfer projection",
+      "pre_fix_pred": "GENUINELY_DISTINCT_METHOD",
+      "post_fix_pred": "GENUINELY_DISTINCT_METHOD",
+      "v2_sig_a": "dihedral_linear_rays_at_edge|aux=5|roles=c7e109da|dag=fe8d6dd9a95bfd6d|goals=angle_line_plane",
+      "v2_sig_b": "parallel_line_plane_transfer|aux=5|roles=10a1ceb3|dag=a8e866a12539bc9f|goals=angle_line_plane"
+    },
+    {
+      "pair_id": "CP_EQ_21_fam_two_line_vs_common_perp",
+      "category": "genuinely_distinct_theorem_family",
+      "gold": "GENUINELY_DISTINCT_METHOD",
+      "rationale": "Two-line orthogonality criterion vs common perpendicular",
+      "pre_fix_pred": "GENUINELY_DISTINCT_METHOD",
+      "post_fix_pred": "GENUINELY_DISTINCT_METHOD",
+      "v2_sig_a": "two_intersecting_lines_perp_plane|aux=5|roles=87f05c55|dag=2f67e7a7d12c49ee|goals=angle_line_plane",
+      "v2_sig_b": "skew_common_perpendicular_direct|aux=5|roles=c7e109da|dag=1a91089dc8774b2a|goals=angle_line_plane"
+    },
+    {
+      "pair_id": "CP_EQ_22_noncomm_par_swap",
+      "category": "genuinely_distinct_noncommutative_slot_swap",
+      "gold": "GENUINELY_DISTINCT_METHOD",
+      "rationale": "Non-commutative host vs parallel direction lines",
+      "pre_fix_pred": "GENUINELY_DISTINCT_METHOD",
+      "post_fix_pred": "GENUINELY_DISTINCT_METHOD",
+      "v2_sig_a": "skew_parallel_plane_transfer|aux=5|roles=c7e109da|dag=ecf9e6acf20d35a8|goals=angle_line_plane",
+      "v2_sig_b": "skew_parallel_plane_transfer|aux=5|roles=c7e109da|dag=f0eb995fc585d114|goals=angle_line_plane"
+    },
+    {
+      "pair_id": "CP_EQ_23_noncomm_twoline_line_vs_planar",
+      "category": "genuinely_distinct_noncommutative_slot_swap",
+      "gold": "GENUINELY_DISTINCT_METHOD",
+      "rationale": "Swapping normal line with planar generator line",
+      "pre_fix_pred": "GENUINELY_DISTINCT_METHOD",
+      "post_fix_pred": "GENUINELY_DISTINCT_METHOD",
+      "v2_sig_a": "two_intersecting_lines_perp_plane|aux=5|roles=87f05c55|dag=2f67e7a7d12c49ee|goals=angle_line_plane",
+      "v2_sig_b": "two_intersecting_lines_perp_plane|aux=5|roles=ee722772|dag=232d94761fc66b5b|goals=angle_line_plane"
+    },
+    {
+      "pair_id": "CP_EQ_24_noncomm_project_diff_plane",
+      "category": "genuinely_distinct_noncommutative_slot_swap",
+      "gold": "GENUINELY_DISTINCT_METHOD",
+      "rationale": "Projection onto non-equivalent faces f1 vs f2",
+      "pre_fix_pred": "GENUINELY_DISTINCT_METHOD",
+      "post_fix_pred": "GENUINELY_DISTINCT_METHOD",
+      "v2_sig_a": "direct_projection_or_formula|aux=5|roles=10a1ceb3|dag=58e0c2a287c3dfcb|goals=angle_line_plane",
+      "v2_sig_b": "direct_projection_or_formula|aux=5|roles=10a1ceb3|dag=c906eb1a412dd370|goals=angle_line_plane"
+    },
+    {
+      "pair_id": "CP_EQ_25_noncomm_intersect_coplanar_vs_skew",
+      "category": "genuinely_distinct_noncommutative_slot_swap",
+      "gold": "GENUINELY_DISTINCT_METHOD",
+      "rationale": "Perpendicular plane to distinct direction lines r1 vs r2",
+      "pre_fix_pred": "GENUINELY_DISTINCT_METHOD",
+      "post_fix_pred": "GENUINELY_DISTINCT_METHOD",
+      "v2_sig_a": "direct_projection_or_formula|aux=5|roles=10a1ceb3|dag=3379675a9c48c0d2|goals=angle_line_plane",
+      "v2_sig_b": "direct_projection_or_formula|aux=5|roles=2bb7e4b8|dag=4e761348b8998355|goals=angle_line_plane"
+    },
+    {
+      "pair_id": "CP_EQ_26_depth_1_vs_2_intersect",
+      "category": "genuinely_distinct_dag_depth_or_chain",
+      "gold": "GENUINELY_DISTINCT_METHOD",
+      "rationale": "Direct projection vs normal-line + intersection chain",
+      "pre_fix_pred": "GENUINELY_DISTINCT_METHOD",
+      "post_fix_pred": "GENUINELY_DISTINCT_METHOD",
+      "v2_sig_a": "direct_projection_or_formula|aux=5|roles=10a1ceb3|dag=58e0c2a287c3dfcb|goals=angle_line_plane",
+      "v2_sig_b": "direct_projection_or_formula|aux=5|roles=10a1ceb3|dag=27a79f1d103bae36|goals=angle_line_plane"
+    },
+    {
+      "pair_id": "CP_EQ_27_depth_mid_vs_diag_intersect",
+      "category": "genuinely_distinct_dag_depth_or_chain",
+      "gold": "GENUINELY_DISTINCT_METHOD",
+      "rationale": "Midpoint construction vs diagonal intersection + segment",
+      "pre_fix_pred": "GENUINELY_DISTINCT_METHOD",
+      "post_fix_pred": "GENUINELY_DISTINCT_METHOD",
+      "v2_sig_a": "direct_projection_or_formula|aux=5|roles=e5d20df2|dag=3deffbb0f135869c|goals=angle_line_plane",
+      "v2_sig_b": "direct_projection_or_formula|aux=5|roles=2bb7e4b8|dag=3515db362f497c9a|goals=angle_line_plane"
+    },
+    {
+      "pair_id": "CP_EQ_28_depth_2_vs_3_dihedral",
+      "category": "genuinely_distinct_dag_depth_or_chain",
+      "gold": "GENUINELY_DISTINCT_METHOD",
+      "rationale": "Two-foot projection vs 3-perp full ray chain",
+      "pre_fix_pred": "GENUINELY_DISTINCT_METHOD",
+      "post_fix_pred": "GENUINELY_DISTINCT_METHOD",
+      "v2_sig_a": "direct_projection_or_formula|aux=5|roles=eaabda7e|dag=aba0d4df380a7cac|goals=angle_line_plane",
+      "v2_sig_b": "direct_projection_or_formula|aux=5|roles=2bb7e4b8|dag=cda81971b5d58a98|goals=angle_line_plane"
+    },
+    {
+      "pair_id": "CP_EQ_29_depth_1_vs_3_perp",
+      "category": "genuinely_distinct_dag_depth_or_chain",
+      "gold": "GENUINELY_DISTINCT_METHOD",
+      "rationale": "Direct segment vs 3-step auxiliary perp-plane proof",
+      "pre_fix_pred": "GENUINELY_DISTINCT_METHOD",
+      "post_fix_pred": "GENUINELY_DISTINCT_METHOD",
+      "v2_sig_a": "direct_projection_or_formula|aux=5|roles=e5d20df2|dag=8c67cd401c82ef54|goals=angle_line_plane",
+      "v2_sig_b": "two_intersecting_lines_perp_plane|aux=5|roles=ab530c86|dag=6e56c98d4e11d04e|goals=angle_line_plane"
+    },
+    {
+      "pair_id": "CP_EQ_REAL_DIST_1_BASE_RHOMBUS",
+      "category": "real_multiplan_distinct_family",
+      "gold": "GENUINELY_DISTINCT_METHOD",
+      "rationale": "Real planner distinct theorem families on BASE_RHOMBUS",
+      "pre_fix_pred": "GENUINELY_DISTINCT_METHOD",
+      "post_fix_pred": "GENUINELY_DISTINCT_METHOD",
+      "v2_sig_a": "direct_projection_or_formula|aux=1|roles=7f1db47a|dag=c6425571261eaec8|goals=angle_line_plane",
+      "v2_sig_b": "orthogonal_line_projection|aux=1|roles=eec2f95c|dag=4a8fd2e09d0937d2|goals=angle_line_plane"
+    },
+    {
+      "pair_id": "CP_EQ_REAL_DIST_2_ENT_TETRAHEDRON",
+      "category": "real_multiplan_distinct_family",
+      "gold": "GENUINELY_DISTINCT_METHOD",
+      "rationale": "Real planner distinct theorem families on ENT_TETRAHEDRON",
+      "pre_fix_pred": "GENUINELY_DISTINCT_METHOD",
+      "post_fix_pred": "GENUINELY_DISTINCT_METHOD",
+      "v2_sig_a": "direct_projection_or_formula|aux=0|roles=be0ecdbe|dag=d29cfc5327186f52|goals=solid_volume",
+      "v2_sig_b": "two_intersecting_lines_perp_plane|aux=7|roles=505dc4d8|dag=7e064faae1e00abf|goals=solid_volume"
+    },
+    {
+      "pair_id": "CP_EQ_REAL_DIST_3_GOAL_ANGLE_TRIG_COS",
+      "category": "real_multiplan_distinct_family",
+      "gold": "GENUINELY_DISTINCT_METHOD",
+      "rationale": "Real planner distinct theorem families on GOAL_ANGLE_TRIG_COS",
+      "pre_fix_pred": "GENUINELY_DISTINCT_METHOD",
+      "post_fix_pred": "GENUINELY_DISTINCT_METHOD",
+      "v2_sig_a": "dihedral_linear_rays_at_edge|aux=3|roles=d62c453c|dag=e9cee1c74130b557|goals=angle_plane_plane",
+      "v2_sig_b": "dihedral_altitude_and_linear_rays|aux=5|roles=d62c453c|dag=852c81b143f5fb4e|goals=angle_plane_plane"
+    },
+    {
+      "pair_id": "CP_EQ_REAL_SAME_1_GOAL_DIST_LINE_PLANE",
+      "category": "real_multiplan_same_family_redundant",
+      "gold": "EQUIVALENT_AUXILIARY_PERMUTATION",
+      "rationale": "Real planner same-family pair on GOAL_DIST_LINE_PLANE",
+      "pre_fix_pred": "EQUIVALENT_AUXILIARY_PERMUTATION",
+      "post_fix_pred": "EQUIVALENT_AUXILIARY_PERMUTATION",
+      "v2_sig_a": "parallel_line_plane_transfer|aux=3|roles=3eb4387d|dag=c17103e3664787b4|goals=distance_line_plane",
+      "v2_sig_b": "parallel_line_plane_transfer|aux=3|roles=3eb4387d|dag=c17103e3664787b4|goals=distance_line_plane"
+    },
+    {
+      "pair_id": "CP_EQ_REAL_DIST_4_GOAL_MULTI_3",
+      "category": "real_multiplan_distinct_family",
+      "gold": "GENUINELY_DISTINCT_METHOD",
+      "rationale": "Real planner distinct theorem families on GOAL_MULTI_3",
+      "pre_fix_pred": "GENUINELY_DISTINCT_METHOD",
+      "post_fix_pred": "GENUINELY_DISTINCT_METHOD",
+      "v2_sig_a": "direct_projection_or_formula|aux=3|roles=151d472e|dag=459fc3931d2f9b2d|goals=distance_point_plane,segment_length,solid_volume",
+      "v2_sig_b": "two_intersecting_lines_perp_plane|aux=3|roles=98124d04|dag=eadf6e1f48f8819b|goals=distance_point_plane,segment_length,solid_volume"
+    },
+    {
+      "pair_id": "CP_EQ_REAL_SAME_2_P75_36_aux_lp_cuboid",
+      "category": "real_multiplan_same_family_redundant",
+      "gold": "EQUIVALENT_AUXILIARY_PERMUTATION",
+      "rationale": "Real planner same-family pair on P75_36_aux_lp_cuboid",
+      "pre_fix_pred": "EQUIVALENT_AUXILIARY_PERMUTATION",
+      "post_fix_pred": "EQUIVALENT_AUXILIARY_PERMUTATION",
+      "v2_sig_a": "parallel_line_plane_transfer|aux=3|roles=1634814f|dag=c17103e3664787b4|goals=distance_line_plane",
+      "v2_sig_b": "parallel_line_plane_transfer|aux=3|roles=1634814f|dag=c17103e3664787b4|goals=distance_line_plane"
+    },
+    {
+      "pair_id": "CP_EQ_REAL_SAME_3_P75_37_aux_lp_sq",
+      "category": "real_multiplan_same_family_redundant",
+      "gold": "EQUIVALENT_AUXILIARY_PERMUTATION",
+      "rationale": "Real planner same-family pair on P75_37_aux_lp_sq",
+      "pre_fix_pred": "EQUIVALENT_AUXILIARY_PERMUTATION",
+      "post_fix_pred": "EQUIVALENT_AUXILIARY_PERMUTATION",
+      "v2_sig_a": "parallel_line_plane_transfer|aux=3|roles=eec2f95c|dag=f0a8b353c2ab6710|goals=distance_line_plane",
+      "v2_sig_b": "parallel_line_plane_transfer|aux=3|roles=eec2f95c|dag=f0a8b353c2ab6710|goals=distance_line_plane"
+    },
+    {
+      "pair_id": "CP_EQ_REAL_SAME_4_P75_38_aux_planes_cube",
+      "category": "real_multiplan_same_family_redundant",
+      "gold": "EQUIVALENT_AUXILIARY_PERMUTATION",
+      "rationale": "Real planner same-family pair on P75_38_aux_planes_cube",
+      "pre_fix_pred": "EQUIVALENT_AUXILIARY_PERMUTATION",
+      "post_fix_pred": "EQUIVALENT_AUXILIARY_PERMUTATION",
+      "v2_sig_a": "direct_projection_or_formula|aux=3|roles=5c051dcc|dag=eed13d6d01c3f5ca|goals=distance_planes",
+      "v2_sig_b": "direct_projection_or_formula|aux=3|roles=5c051dcc|dag=eed13d6d01c3f5ca|goals=distance_planes"
+    }
+  ]
+}
