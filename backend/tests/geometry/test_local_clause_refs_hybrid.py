@@ -273,7 +273,11 @@ def test_hybrid_r2_cache_key_isolated_from_v9_and_v10():
         )
 
 
-def test_hybrid_r2_keeps_v4_parser_recovery_and_escalates_raw_source_to_slm():
+def test_hybrid_r2_keeps_v4_parser_recovery_and_escalates_raw_source_to_slm(monkeypatch):
+    from dataclasses import replace
+
+    from app.ai import adaptive_input_router as air
+    from app.ai.local_geometry_parser import LOCAL_PARSE_PARTIAL
     from app.ai.slm_verified_normalizer import normalize_for_slm_grounding
 
     # Parser-solved sentence needing v4 cleanup stays handled deterministically (0 SLM calls).
@@ -317,6 +321,31 @@ def test_hybrid_r2_keeps_v4_parser_recovery_and_escalates_raw_source_to_slm():
         ],
         "m": [[6, "s1", "ang_lp", "q1", "SC", "ABC"]],
     }
+    real_route_text = air.route_text_input
+
+    def _force_esc_after_det(problem_text, **kwargs):
+        out_orig = real_route_text(problem_text, **kwargs)
+        partial_lp = replace(
+            out_orig.local_parse_result,
+            status=LOCAL_PARSE_PARTIAL,
+            payload=None,
+            reason_code="FORCED_RAW_R2_ESCALATION_TEST",
+            fallback_reason="FORCED_RAW_R2_ESCALATION_TEST",
+        )
+        new_tel = replace(
+            out_orig.telemetry,
+            chosen_route="FAIL_CLOSED_LIVE_AI_DISABLED",
+            local_parse_status=LOCAL_PARSE_PARTIAL,
+        )
+        return replace(
+            out_orig,
+            telemetry=new_tel,
+            status="REFUSED",
+            response={"route_d": {"status": "REFUSED", "refusal": {"code": "LIVE_AI_DISABLED"}}},
+            local_parse_result=partial_lp,
+        )
+
+    monkeypatch.setattr(air, "route_text_input", _force_esc_after_det)
     rt = _StubR2Runtime(json.dumps(wire_out, ensure_ascii=False, separators=(",", ":")))
     out_esc = route_text_input_local_slm(
         esc_text,
@@ -420,3 +449,144 @@ def test_r2_does_not_retry_n_predict_ladder_on_output_truncated(monkeypatch):
         )
     assert exc.value.reason_code == "LOCAL_SLM_RESPONSE_INVALID"
     assert len(rt.calls) == 1
+
+
+def test_prepare_local_slm_v9_hybrid_preserves_default_and_isolates_r2_wire():
+    from app.ai.hybrid_offline import prepare_local_slm_v9_hybrid
+
+    text = "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 4a, SA vuông góc với (ABCD) và SA = 6a. Tính thể tích khối chóp S.ABCD."
+    base_v9 = prepare_local_slm_v9_hybrid(text, model_key="v9")
+    explicit_v9 = prepare_local_slm_v9_hybrid(text, model_key="v9", wire_format="v9_dict", recovery_mode="off")
+    r2_run = prepare_local_slm_v9_hybrid(text, model_key="v9", wire_format="compact_clause_refs_v2")
+    assert base_v9.wire_format == "v9_dict"
+    assert base_v9.cache_key == explicit_v9.cache_key
+    assert r2_run.wire_format == "compact_clause_refs_v2"
+    assert r2_run.cache_key != base_v9.cache_key
+
+
+def test_local_slm_ready_status_reports_wire_format_without_mutation(tmp_path):
+    from app.ai.hybrid_offline import local_slm_ready_status
+
+    res = local_slm_ready_status(
+        {
+            "LOCAL_SLM_CACHE_DIR": str(tmp_path),
+            "LOCAL_SLM_WIRE_FORMAT": "compact_clause_refs_v2",
+        },
+        "local-only-scoped",
+    )
+    assert res["localOnlyMode"] is True
+    assert res["localSlmWireFormat"] == "compact_clause_refs_v2"
+
+
+def test_phase12_generalizable_parser_normalizer_and_wire_r2_fixes():
+    from app.ai.local_geometry_parser import LOCAL_PARSE_COMPLETE, parse_geometry_problem_locally
+    from app.ai.slm_verified_normalizer import normalize_for_slm_grounding
+
+    policy = hybrid_offline_policy({"HYBRID_ROUTE_D_PREVIEW": "1"})
+
+    # 1. Triangular pyramid + "tại đỉnh D" + "Cho trước ..." + "Xét bài toán cho ..." + "tứ diện XYZW đều"
+    variants = [
+        "Xét khối chóp tam giác O.DGH. độ dài OD = 12a. độ dài DH = 9a. đường cao OD vuông góc với (DGH). đáy DGH là tam giác vuông tại đỉnh D. độ dài DG = 7a√2. Xác định góc giữa đường thẳng OH và mặt phẳng (DGH).",
+        "Cho trước hình chóp P.DEFG có đáy DEFG là hình vuông cạnh 5a, PD vuông góc với (DEFG) và PD = 8a. Tính thể tích khối chóp P.DEFG.",
+        "Xét bài toán cho lăng trụ đứng EFG.E'F'G' có đáy EFG là tam giác vuông tại đỉnh E, EF = 3a, EG = 4a và EE' = 7a. Tính thể tích khối lăng trụ đó.",
+        "Xét hình lăng trụ đứng MPR.M'P'R' có tam giác đáy MPR vuông tại đỉnh M, MP = 6, MR = 7 và MM' = 9. Mặt cầu (T) ngoại tiếp lăng trụ MPR.M'P'R'. Tính bán kính mặt cầu (T).",
+        "Cho tứ diện PQRS đều. Xác định góc giữa hai đường thẳng PQ và RS.",
+        "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 4a, SA vuông góc với (ABCD), SA = 6a. Gọi M là trung điểm của SC. Dựng điểm M.",
+    ]
+    for txt in variants:
+        out = route_text_input_local_slm(
+            txt,
+            model_key="v9",
+            wire_format="compact_clause_refs_v2",
+            runtime=_FailIfCalledRuntime(),
+            closure_mode="v9",
+            normalizer_version="v4",
+            allow_download=False,
+            use_cache=False,
+            policy=policy,
+        )
+        assert out.status == "SERVED", f"Expected SERVED on variant: {txt!r}, got {out.response}"
+
+    # 2. Undefined section plane -> clean AMBIGUOUS_FACT clarification (never WIRE_V2_REJECTED)
+    undef_txt = "Bài toán cho hình chóp O.DEGH có đáy là hình vuông cạnh 5a. OD vuông góc đáy và OD = 6a. Tìm mặt cắt của khối chóp với mặt phẳng (G1)."
+    out_undef = route_text_input_local_slm(
+        undef_txt,
+        model_key="v9",
+        wire_format="compact_clause_refs_v2",
+        runtime=_FailIfCalledRuntime(),
+        closure_mode="v9",
+        normalizer_version="v4",
+        allow_download=False,
+        use_cache=False,
+        policy=policy,
+    )
+    assert out_undef.status == "REFUSED"
+    assert (out_undef.response.get("route_d") or {}).get("refusal", {}).get("code") == "AMBIGUOUS_FACT"
+
+    # 3. Bare midpoint + draw request -> AMBIGUOUS_FACT clarification (never blind midpoint / silent drop)
+    bare_mid_clean_txt = (
+        "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 4a, SA vuông góc với (ABCD), SA = 6a. "
+        "Gọi K1 là trung điểm rồi dựng điểm K1."
+    )
+    out_bm = route_text_input_local_slm(
+        bare_mid_clean_txt,
+        model_key="v9",
+        wire_format="compact_clause_refs_v2",
+        runtime=_FailIfCalledRuntime(),
+        closure_mode="v9",
+        normalizer_version="v4",
+        allow_download=False,
+        use_cache=False,
+        policy=policy,
+    )
+    assert out_bm.status == "REFUSED"
+    assert (out_bm.response.get("route_d") or {}).get("refusal", {}).get("code") == "AMBIGUOUS_FACT"
+    bare_mid_raw_v4 = normalize_for_slm_grounding(
+        "Bài toán cho tứ diện Q.EGH có đáy là tam giác vuông cạnh góc vuông 8a. QE = 6a vuông góc đáy. Gọi K1 là trung điểm rồi dựng điểm K1.",
+        normalizer_version="v4",
+    ).canonical_text
+    lp_bm = parse_geometry_problem_locally(bare_mid_raw_v4)
+    assert lp_bm.reason_code == "AMBIGUOUS_FACT"
+    assert (lp_bm.payload or {}).get("unresolved", [{}])[0].get("missing_roles") == ["source_point"]
+
+    # 4. Conditional opener "Giả sử ..." MUST remain REFUSED CONDITIONAL_CLAUSE
+    cond_txt = "Giả sử hình chóp tứ giác đều S.ABCD có cạnh đáy bằng 4a và đường cao SO = 6a với O là tâm đáy. Khi đó hãy tính khoảng cách từ O đến mặt phẳng (SCD)."
+    vn_cond = normalize_for_slm_grounding(cond_txt, normalizer_version="v4")
+    assert "Giả sử" in vn_cond.canonical_text
+    out_cond = route_text_input_local_slm(
+        cond_txt,
+        model_key="v9",
+        wire_format="compact_clause_refs_v2",
+        runtime=_FailIfCalledRuntime(),
+        closure_mode="v9",
+        normalizer_version="v4",
+        allow_download=False,
+        use_cache=False,
+        policy=policy,
+    )
+    assert out_cond.status == "REFUSED"
+    assert (out_cond.response.get("route_d") or {}).get("refusal", {}).get("code") == "CONDITIONAL_CLAUSE"
+
+    # 5. Wire r2 grounded sphere quote recovery from unique sphere clause
+    prism_txt = (
+        "Xét hình lăng trụ đứng MPR.M'P'R' có đáy MPR là tam giác vuông tại M, MP = 6, MR = 7 và MM' = 9. "
+        "Gọi (T) là mặt cầu ngoại tiếp lăng trụ MPR.M'P'R'. Xác định bán kính mặt cầu (T)."
+    )
+    wrong_cid_raw = json.dumps(
+        {
+            "v": "r2",
+            "s": [[0, "prism", "s1", "MPR.M'P'R'"], [0, "sphere", "s2", "(T)", "", "", "", "s1"]],
+            "m": [[2, "s2", "radius", "q1", "s2"]],
+        },
+        ensure_ascii=False,
+    )
+    lowered = w2.lower(prism_txt, wrong_cid_raw)
+    sph = [x for x in lowered["solids"] if x["solid_type"] == "sphere"][0]
+    assert "mặt cầu" in sph["quote"].lower() and "(T)" in sph["quote"]
+
+    # 6. Highlight safety guard: unknown point MUST NOT be promoted to highlight_geometry
+    res_unknown_hl = parse_geometry_problem_locally(
+        "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 4a, SA vuông góc với (ABCD), SA = 6a. Dựng điểm Z."
+    )
+    assert res_unknown_hl.status != LOCAL_PARSE_COMPLETE
+

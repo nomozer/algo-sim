@@ -1,3 +1,18 @@
+## WAVE_ID = AXO_SESSION1_MODEL1_LIVE_SEMANTIC_SIMULATION_INTEGRATION
+
+- `RUN_ID` = model1-live-semantic-simulation-integration
+- `REPORT` = docs/evaluation/geometry/runs/model1-live-semantic-simulation-integration/MODEL1_PHASE12_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/model1-live-semantic-simulation-integration
+- `START_BASE` = cccfca2262b2e948d699554505bdcfec15125acb
+- `CODE_COMMIT` = feat/model1-development-optimization (Phase 12 Step 3.3 SS1 runtime/cache/parser/normalizer/r2-wire fixes + live Chromium E2E, dual-snapshot SS2 replay & direct P11 Q5 legacy qualification; default AxoV10-R + P8-S preserved)
+- `CLASSIFICATION` = SS1_LIVE_VALIDATION + ROOT_CAUSE_REMEDIATION + SIMULATION_INTEGRATION_BLOCKERS_AT_OWNER_REVIEW
+- `PRODUCT_CHANGE` = YES (hybrid_offline.py wire/recovery cache isolation & readiness telemetry, adaptive_input_router.py effective wire propagation, local_geometry_parser.py pyramid/sphere/section/midpoint/highlight generalizations, slm_verified_normalizer.py v4 Cho truoc & post-deu polarity-guarded, local_clause_refs_wire.py unique sphere quote recovery; default AxoV10-R + P8-S and simulation/** untouched)
+- `MODEL_REQUEST_COUNT` = 0 external, offline Chromium WebGL E2E (24 THPT cases + 2 cache hits), Workstream C (12 probes), diagnostic (14 cases), dual SS2 replay (fc9a4bf662 & 9a7c73c5e), direct IP3-41 (3 arms) + 13 long legacy suites + Prospective-75_text + Perturbation I2 (18 probes) + Docker Linux 4c/4g
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = BASELINE_AND_PHASE11_AUDIT.json; STORAGE_LIFECYCLE_AUDIT.json; SIMULATION_FIRST_SEMANTIC_CONTRACT.json; QUALIFY_WITHOUT_NUMERIC_ANSWERS.json; STUDENT_ANSWER_DISCLOSURE_AUDIT.json; PRE_FIX_DIAGNOSIS.json; ROOT_CAUSE_ATTRIBUTION.json; LIVE_BROWSER_E2E_EVALUATION.json; LIVE_HTTP_EVALUATION.json; REAL_OUTPUT_QUALIFICATION.json; RUNTIME_AND_LIVE_PERFORMANCE.json; SS2_COMPATIBILITY_REPLAY.json; LEGACY_AND_GENERALIZATION_QUALIFICATION.json; LINUX_4C4G_QUALIFICATION.json; SHARED_CONTRACT_AND_SS2_HANDOFF.md; CANDIDATE_SELECTION_DECISION.json; INTEGRATED_READINESS_AND_BLOCKERS.json; MODEL1_PHASE12_REPORT.md; run.json
+- `LIMITATIONS` = BLOCKED_PENDING_ROOT_CAUSE_CORRECTION & STOP_AT_OWNER_REVIEW (Gate 1 unseen live 10/20 = 50.0% < 78% with 7/10 SLM r2 weight/wire failures & IP3-41 r2 = 8/41, HTTP_STUDENT_ANSWER_DISCLOSURE_RELEASE_BLOCKER 9/10 served leak answers to student, SS2 bridge.py:1061 8/8 midpoint MISSING_GOAL on fc9a4bf662 & 9a7c73c5e, ADAPTER4 P12L-REC-02 _prime PREVIEW_RESULT_INVALID); default AxoV10-R + P8-S retained (41/41 IP3-41 preserved); Full T3, Candidate 167, and independent H-1 NOT_MEASURED
+
 ## WAVE_ID = AXO_SESSION1_MODEL1_SEMANTIC_RELIABILITY_HYBRID
 
 - `RUN_ID` = model1-semantic-reliability-hybrid

@@ -576,6 +576,16 @@ def lower(problem_text: str, raw: str) -> dict[str, Any]:
             raise WireV2Error("Invalid solid row.")
         quote = clause_at(row[0])
         stype, sid, notation = str(row[1]), str(row[2]), str(row[3]).replace("′", "'")
+        if stype == "sphere" and "cầu" not in quote.lower() and notation and notation not in quote:
+            sph_matches = [
+                c
+                for c in clauses
+                if "cầu" in c.lower()
+                and notation in c.replace("′", "'")
+                and not re.match(r"^\s*(?:hãy\s+)?(?:tính|tìm|xác\s+định|hỏi|cho\s+biết)\b", c, re.IGNORECASE)
+            ]
+            if len(sph_matches) == 1:
+                quote = sph_matches[0]
         srec: dict[str, Any] = {"solid_id": sid, "solid_type": stype, "notation": notation, "quote": quote}
         if stype in ("pyramid", "prism"):
             if len(row) != 4:

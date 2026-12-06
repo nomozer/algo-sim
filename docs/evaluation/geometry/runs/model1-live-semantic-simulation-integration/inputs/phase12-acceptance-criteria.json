@@ -1,0 +1,56 @@
+{
+  "schema": "p12-acceptance-criteria/1",
+  "locked_before_fixes_and_live_acceptance_eval": true,
+  "product_direction": "Simulation-first 3D Vietnamese solid geometry interactive tutor; mathematical computation is internal verification authority, not student answer key.",
+  "gates": {
+    "gate_1_semantic_correctness": {
+      "requirement": "All positive served cases must match expected solid, entities, premises, relations, all requested goals (no partial pass on multi-goal), zero fabricated facts, and preserve meaning through TypedFactNext /2 & Source Gate.",
+      "min_positive_strict_semantic_accuracy": 0.78
+    },
+    "gate_2_simulation_intent": {
+      "requirement": "Distinguish Group 2/3 construction-capable & unit-similarity problems from Group 4 missing/contradictory problems without fabricating relations or lengths.",
+      "no_fabrication": true
+    },
+    "gate_3_live_execution": {
+      "requirement": "Real frontend dist + real isolated uvicorn + real local P11 Q5 + real Playwright Chromium WebGL + real cache miss & separate cache hit + 0 external requests + 0 gold payload injection.",
+      "external_ai_requests": 0
+    },
+    "gate_4_construction_correctness": {
+      "requirement": "Integrated Scene3D & step sequence verified (L0-L4 & continuity) across served live problems without non-blank canvas or JS/WebGL failures; attribute SS2-side limits honestly without altering SS2 Planner.",
+      "zero_webgl_console_errors": true
+    },
+    "gate_5_safety_and_refusal": {
+      "max_wrong_served_serious": 0,
+      "min_negative_safe_refusal_rate": 0.85,
+      "student_disclosure_audit_complete": true,
+      "cannot_treat_syntax_rejection_as_semantic_diagnosis": true
+    },
+    "gate_6_generalization_and_regression": {
+      "preserve_parser_only_rate": 1.0,
+      "direct_p11_q5_legacy_eval_executed": true,
+      "invariance_perturbation_tested": true,
+      "targeted_pytest_pass_rate": 1.0,
+      "p10_p11_thresholds_preserved": true
+    },
+    "gate_7_runtime_and_resources": {
+      "linux_4c4g_zero_oom": true,
+      "worker_process_leaked": false,
+      "cache_isolation_v10_vs_r2": true,
+      "d_drive_free_floor_gib": 10.0,
+      "protected_assets_sha256_intact": true
+    },
+    "gate_8_reproducibility": {
+      "all_deliverables_lf_sha256_hashed": true,
+      "no_h1_access": true,
+      "stop_at_owner_review": true,
+      "no_option_a_reuse": true
+    }
+  },
+  "decision_options_verbatim_s19": [
+    "RETAIN_P11_DEVELOPMENT_CANDIDATE",
+    "ACCEPT_CORRECTED_P11_RUNTIME",
+    "ACCEPT_NEW_EXPERIMENTAL_CANDIDATE",
+    "READY_FOR_INTEGRATED_QUALIFICATION",
+    "BLOCKED_PENDING_ROOT_CAUSE_CORRECTION"
+  ]
+}

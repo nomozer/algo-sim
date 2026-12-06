@@ -3893,6 +3893,19 @@ def normalize_for_slm_grounding(
     if use_v2:
         cur, pos_map = _apply_safe_sub(
             cur, norm0=norm0, pos_map=pos_map,
+            rule_id="VN03_CHO_TRUOC_OPENER",
+            pattern=re.compile(
+                r"^\s*(?:Cho\s+trước|Xét\s+bài\s+toán\s+cho|Bài\s+toán\s+cho)\s+(hình|khối|lăng|tứ\s+diện)\s+",
+                re.IGNORECASE | re.UNICODE,
+            ),
+            repl=lambda m: f"Cho {m.group(1).lower()} ",
+            steps=steps,
+            count=1,
+            scope="SOLID_DECLARATION",
+            evidence="canonical_solid_declaration_opener",
+        )
+        cur, pos_map = _apply_safe_sub(
+            cur, norm0=norm0, pos_map=pos_map,
             rule_id="VN03_XET_TU_DIEN",
             pattern=re.compile(r"^\s*(?:Trong|Xét)\s+(tứ\s+diện(?:\s+đều)?)\s+", re.IGNORECASE | re.UNICODE),
             repl=lambda m: f"Cho {m.group(1).lower()} ",
@@ -3900,6 +3913,19 @@ def normalize_for_slm_grounding(
             count=1,
             scope="SOLID_DECLARATION",
             evidence="canonical_tetrahedron_declaration_opener",
+        )
+        cur, pos_map = _apply_safe_sub(
+            cur, norm0=norm0, pos_map=pos_map,
+            rule_id="VN03_TU_DIEN_POST_DEU",
+            pattern=re.compile(
+                r"\b((?:(?:hình|khối)\s+)?tứ\s+diện)\s+([A-Z][0-9]*'?(?:\.(?:[A-Z][0-9]*'?){3}|(?:[A-Z][0-9]*'?){3}))\s+đều(?!\s*(?:bằng|là|thuộc|nằm|vuông\s+góc|song\s+song|cắt|đi\s+qua|=))\b",
+                re.IGNORECASE | re.UNICODE,
+            ),
+            repl=lambda m: f"{m.group(1)} đều {m.group(2)}",
+            steps=steps,
+            skip_if_cond_or_neg=True,
+            scope="SOLID_DECLARATION",
+            evidence="canonical_regular_tetrahedron_modifier_order",
         )
     cur, pos_map = _apply_safe_sub(
         cur, norm0=norm0, pos_map=pos_map,

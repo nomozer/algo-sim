@@ -1,0 +1,104 @@
+{
+  "schema": "p12-dev-diagnostic/1",
+  "classification": "EXPOSED_DIAGNOSTIC_DEVELOPMENT",
+  "cases": [
+    {
+      "case_id": "P12D-R01_tetrahedron_ang_lp_7",
+      "source": "EXPOSED_P11_HOLDOUT",
+      "category": "ROLE_NOT_IN_QUOTE_residual",
+      "expected_status": "SERVED",
+      "text": "Xét khối chóp tam giác O.DGH. độ dài OD = 12a. độ dài DH = 9a. đường cao OD vuông góc với (DGH). đáy DGH là tam giác vuông tại đỉnh D. độ dài DG = 7a√2. Xác định góc giữa đường thẳng OH và mặt phẳng (DGH)."
+    },
+    {
+      "case_id": "P12D-R02_circum_right_prism_4",
+      "source": "EXPOSED_P11_HOLDOUT",
+      "category": "CURVED_WORDING_UNSUPPORTED_residual",
+      "expected_status": "SERVED",
+      "text": "Xét hình lăng trụ đứng EGH.E'G'H' có đáy EGH là tam giác vuông tại E, EG = 8, EH = 9 và EE' = 11. Mặt cầu (C) ngoại tiếp lăng trụ EGH.E'G'H'. Tính bán kính mặt cầu (C)."
+    },
+    {
+      "case_id": "P12D-R03_circum_right_prism_10",
+      "source": "EXPOSED_P11_HOLDOUT",
+      "category": "WIRE_V2_REJECTED_s2_residual",
+      "expected_status": "SERVED",
+      "text": "Trong không gian, xét hình lăng trụ đứng MPR.M'P'R' có tam giác đáy MPR vuông tại đỉnh M, MP = 6, MR = 7 và MM' = 9. Gọi (T) là mặt cầu ngoại tiếp lăng trụ MPR.M'P'R'. Xác định bán kính mặt cầu (T)."
+    },
+    {
+      "case_id": "P12D-R04_undef_plane_3",
+      "source": "EXPOSED_P11_HOLDOUT",
+      "category": "S4_WIRE_V2_REJECTED_neg",
+      "expected_status": "REFUSED",
+      "text": "Trong không gian, cho hình chóp S.PRTM có đáy là hình vuông cạnh 8a. SP vuông góc đáy và SP = 7a. Tìm mặt cắt của khối chóp với mặt phẳng (D1)."
+    },
+    {
+      "case_id": "P12D-R05_undef_plane_6",
+      "source": "EXPOSED_P11_HOLDOUT",
+      "category": "S4_WIRE_V2_REJECTED_neg",
+      "expected_status": "REFUSED",
+      "text": "Bài toán cho hình chóp O.DEGH có đáy là hình vuông cạnh 5a. OD vuông góc đáy và OD = 6a. Tìm mặt cắt của khối chóp với mặt phẳng (G1)."
+    },
+    {
+      "case_id": "P12D-R06_ambig_mid_1",
+      "source": "EXPOSED_P11_HOLDOUT",
+      "category": "S4_WIRE_V2_REJECTED_neg",
+      "expected_status": "REFUSED",
+      "text": "Bài toán cho tứ diện Q.EGH có đáy là tam giác vuông cạnh góc vuông 8a. QE = 6a vuông góc đáy. Gọi K1 là trung điểm rồi dựng điểm K1."
+    },
+    {
+      "case_id": "P12D-P01_cho_truoc",
+      "source": "F1_PREFIX_PROBE",
+      "category": "prefix_cho_truoc",
+      "expected_status": "SERVED",
+      "text": "Cho trước hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 3a, SA vuông góc với (ABCD) và SA = 4a. Tính thể tích khối chóp S.ABCD."
+    },
+    {
+      "case_id": "P12D-P02_xet_bai_toan_cho",
+      "source": "F1_PREFIX_PROBE",
+      "category": "prefix_xet_bai_toan_cho",
+      "expected_status": "SERVED",
+      "text": "Xét bài toán cho lăng trụ đứng ABC.A'B'C' có đáy ABC là tam giác vuông tại A, AB = 3a, AC = 4a và AA' = 5a. Tính thể tích khối lăng trụ đó."
+    },
+    {
+      "case_id": "P12D-P03_gia_su_khi_do",
+      "source": "F1_PREFIX_PROBE",
+      "category": "prefix_gia_su_khi_do",
+      "expected_status": "SERVED",
+      "text": "Giả sử hình chóp tứ giác đều S.ABCD có cạnh đáy bằng 4a và đường cao SO = 6a với O là tâm đáy. Khi đó hãy tính khoảng cách từ O đến mặt phẳng (SCD)."
+    },
+    {
+      "case_id": "P12D-P04_v_apex",
+      "source": "F1_PREFIX_PROBE",
+      "category": "apex_V_notation",
+      "expected_status": "SERVED",
+      "text": "Cho hình chóp V.ABCD có đáy ABCD là hình vuông cạnh 4a, VA vuông góc với (ABCD) và VA = 5a. Tính góc giữa VC và mặt phẳng (ABCD)."
+    },
+    {
+      "case_id": "P12D-P05_biet_rang_cho_hinh",
+      "source": "F1_PREFIX_PROBE",
+      "category": "prefix_cho_hinh_biet_rang",
+      "expected_status": "SERVED",
+      "text": "Cho hình lập phương ABCD.A'B'C'D' có cạnh bằng 2a. Biết rằng M là trung điểm của BB'. Tính khoảng cách từ B đến mặt phẳng (A'MD')."
+    },
+    {
+      "case_id": "P12D-P06_regular_tetra_no_num",
+      "source": "WSC_PROBE",
+      "category": "no_numeric_regular_tetra",
+      "expected_status": "SERVED",
+      "text": "Cho tứ diện ABCD đều. Xác định góc giữa hai đường thẳng AB và CD."
+    },
+    {
+      "case_id": "P12D-M01_midpoint_only_with_len",
+      "source": "SS2_MISSING_GOAL_REF",
+      "category": "midpoint_construction_dc_gap",
+      "expected_status": "SERVED",
+      "text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 4a, SA vuông góc với (ABCD), SA = 6a. Gọi M là trung điểm của SC. Dựng điểm M."
+    },
+    {
+      "case_id": "P12D-M02_unit_sim_dist_cube",
+      "source": "WSC_PROBE",
+      "category": "unit_similarity_cube",
+      "expected_status": "SERVED",
+      "text": "Cho hình lập phương ABCD.A'B'C'D'. Tính góc giữa đường thẳng AC' và mặt phẳng (ABCD)."
+    }
+  ]
+}
