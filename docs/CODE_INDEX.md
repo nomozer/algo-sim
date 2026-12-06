@@ -1,5 +1,13 @@
 # CODE_INDEX.md — Chỉ mục module + BỘ NHỚ KIẾN TRÚC
 
+## SS2 Educational Construction Quality & Continual Learning Qualification (2026-12-06)
+
+| Hạng mục / Vai trò | Đường dẫn |
+|---|---|
+| Phân rã khởi tạo khối tuần tự theo `chart_metric` (chóp, tứ diện, lăng trụ, hộp, lập phương, nón, trụ, cầu), khôi phục mặt phẳng nguồn `(Q)`/`(P)`, tổng hợp mô tả bước `OBSERVATION` sát hình học & chuyển progressive thiết diện đa diện + `learner_display_names` không lộ ID máy | `backend/app/simulation/construction/educational_presentation.py`, `backend/app/simulation/construction/graph.py`, `backend/app/simulation/construction/presentation_adapter.py` |
+| Cứng hóa RBAC `AUTHORIZED_TRAINING_ROLES = {"teacher", "admin"}` (`STUDENT_TRAINING_ALLOWED = False`, `TrustedActorContext` ký HMAC, khóa mọi bước khởi tạo/quan sát Step Editor, phòng thủ sâu `Curator` & `PreferenceBridge`), tách chữ ký theo mục tiêu (`goal_aware_state_signature`) & khôi phục cân bằng replay `Rel98` (`preserve_rel98_replay_balance=True`) | `backend/app/simulation/construction/vacl/{schema.py,edit_bridge.py,curator.py,preference_bridge.py,trainer.py,orchestrator.py}` |
+| Bộ kiểm thử hồi quy chất lượng dựng hình & RBAC/VACL, đồng bộ `test_vacl_closed_loop_implementation.py` & `test_session2_quality_closure.py`, báo cáo Chromium 27 ca / 242 ảnh / 6 bảng so sánh và hiệu chỉnh VACL 8 cấu hình | `backend/tests/geometry/{test_ecq_educational_construction_and_vacl.py,test_vacl_closed_loop_implementation.py,test_session2_quality_closure.py}`, `docs/evaluation/geometry/runs/educational-construction-quality-continual-learning-qualification/` |
+
 ## SS2 Verified Autonomous Continual Learning Core (2026-12-06)
 
 | Hạng mục / Vai trò | Đường dẫn |

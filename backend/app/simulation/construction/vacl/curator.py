@@ -13,6 +13,7 @@ import uuid
 
 from .. import policy as P
 from .schema import (
+    AUTHORIZED_TRAINING_ROLES,
     LearningEligibilityReceipt,
     PreferenceSampleRecord,
     RawFeedbackEvent,
@@ -188,6 +189,30 @@ class VACLCuratorStore:
         """Validate receipts, deduplicate, guard poisoning/privacy/protected data, and store atomically."""
         now = datetime.now(timezone.utc).isoformat()
         with self._connect() as conn:
+            # 0. Defense-in-depth Teacher/Admin-only RBAC guard (student & unauthorized roles quarantined before any write)
+            role_norm = str(raw_event.actor_role or "").strip().lower()
+            src_norm = str(raw_event.source_kind or "").strip().lower()
+            if role_norm in ("student", "student_proposal") or src_norm == "student_proposal":
+                q = self._quarantine(
+                    conn,
+                    feedback_id=raw_event.feedback_id,
+                    reason_code="STUDENT_TRAINING_DISABLED",
+                    detail=f"Runtime student training/proposal disabled (role={raw_event.actor_role!r}, source={raw_event.source_kind!r})",
+                    payload={"feedback_id": raw_event.feedback_id, "actor_role": raw_event.actor_role},
+                )
+                conn.commit()
+                return {"accepted": False, "curation_status": "NOT_TRAINING_ELIGIBLE", "reason": "STUDENT_TRAINING_DISABLED", "quarantine": q}
+            if role_norm not in AUTHORIZED_TRAINING_ROLES:
+                q = self._quarantine(
+                    conn,
+                    feedback_id=raw_event.feedback_id,
+                    reason_code="UNAUTHORIZED_TRAINING_ROLE",
+                    detail=f"Actor role {raw_event.actor_role!r} not in AUTHORIZED_TRAINING_ROLES",
+                    payload={"feedback_id": raw_event.feedback_id, "actor_role": raw_event.actor_role},
+                )
+                conn.commit()
+                return {"accepted": False, "curation_status": "NOT_TRAINING_ELIGIBLE", "reason": "UNAUTHORIZED_TRAINING_ROLE", "quarantine": q}
+
             # 1. PII & permission safety check
             has_pii, pii_reasons = contains_pii({
                 "instruction": raw_event.proposed_instruction,

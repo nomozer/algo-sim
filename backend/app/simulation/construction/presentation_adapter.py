@@ -14,6 +14,10 @@ from app.simulation.geometry import section as S
 from app.simulation.geometry_functions import certificates, construction_continuity
 
 from . import PRESENTATION_VALIDATOR_VERSION, SCENE3D_BRIDGE_VERSION
+from .educational_presentation import (
+    append_missing_source_planes_and_collect_init_steps,
+    describe_curved_or_solid_goal_observation,
+)
 from .graph import (
     ConstructionProofGraph,
     PresentationStepGraph,
@@ -41,14 +45,36 @@ def _apply_learner_names(scene: dict[str, Any], names: dict[str, str]) -> None:
     for o in scene["objects"]:
         if o["id"] in names:
             old = o.get("label")
-            o["label"] = o["display_label"] = o["notation"] = names[o["id"]]
-            if o.get("role") == old:
-                o["role"] = names[o["id"]]
+            new_sym = names[o["id"]]
+            if o.get("type") in ("circle3",) and new_sym.startswith("("):
+                o["label"] = f"Đường tròn giao tuyến {new_sym}"
+                o["display_label"] = o["notation"] = new_sym
+            elif o.get("type") in ("curved_solid", "solid", "sphere3"):
+                o["label"] = new_sym
+                o["display_label"] = new_sym
+                if o.get("notation") in (o["id"], old) or (isinstance(o.get("notation"), str) and ("_" in o["notation"] or "Khối cone" in o["notation"])):
+                    o["notation"] = new_sym
+            else:
+                o["label"] = o["display_label"] = o["notation"] = new_sym
+            if o.get("role") == old or (isinstance(o.get("role"), str) and o["id"] in o["role"]):
+                o["role"] = o["label"]
         o["role"] = sub(o.get("role"))
+        for lk in ("label", "display_label", "notation"):
+            if isinstance(o.get(lk), str):
+                cleaned_v = sub(o[lk])
+                cleaned_v = re.sub(r"\bKhối\s+(?:cone|cylinder|frustum|ball)\s+", "", cleaned_v, flags=re.IGNORECASE).strip()
+                o[lk] = cleaned_v
     for e in scene["events"]:
         e["learner_text"], e["explanation"] = sub(e.get("learner_text")), sub(e.get("explanation"))
     for s in scene["formation"]["steps"]:
         s["learner_text"] = sub(s.get("learner_text"))
+        ssum = s.get("step_summary")
+        if isinstance(ssum, dict):
+            for sk in ("what", "result"):
+                if isinstance(ssum.get(sk), str):
+                    ssum[sk] = sub(ssum[sk])
+            if isinstance(ssum.get("inputs"), list):
+                ssum["inputs"] = [sub(x) if isinstance(x, str) else x for x in ssum["inputs"]]
 
 
 def _scene_object_from_construction_obj(
@@ -492,57 +518,156 @@ def compile_proof_graph_to_scene3d(
     cumulative_visible: list[str] = []
     seen_created: set[str] = set()
 
-    given_init_ids = [
-        o["id"]
-        for o in scene_objs
-        if o["origin"] == "given" and o["type"] in ("point3", "solid", "segment3", "curved_solid")
-    ]
-    extra_given_ids = [
-        o["id"]
-        for o in scene_objs
-        if o["origin"] == "given" and o["id"] not in given_init_ids and o["type"] in ("line3", "plane3")
-    ]
-    all_init_ids = [*given_init_ids, *extra_given_ids]
-    events.append(
-        {
-            "step_index": 0,
-            "action": "INIT",
-            "object": "solid_main" if "solid_main" in all_init_ids else (all_init_ids[0] if all_init_ids else None),
-            "objects": all_init_ids,
-            "depends": [],
-            "explanation": "Khởi tạo các điểm, cạnh và khối ban đầu từ giả thiết đã kiểm chứng.",
-            "semantic_kind": "GEOMETRY_CONSTRUCTION",
-            "learner_text": "Khởi tạo hình ban đầu từ giả thiết của đề bài.",
-        }
+    all_names = {**base_names, **constituents["extra_names"]}
+    init_step_specs = append_missing_source_planes_and_collect_init_steps(
+        frame, proof_graph, scene_objs, included_ids, all_names
     )
-    cumulative_visible.extend(all_init_ids)
-    seen_created.update(all_init_ids)
+    obj_map = {o["id"]: o for o in scene_objs}
 
-    formation_steps.append(
-        {
-            "step_index": 0,
-            "step_id": "pstep_0",
-            "coordinate_frame_id": construction_continuity.CANONICAL_COORDINATE_FRAME_ID,
-            "visible_ids": list(cumulative_visible),
-            "readout_ids": [],
-            "focus_ids": [oid for oid in given_init_ids if obj_map[oid]["type"] in ("point3", "solid", "curved_solid")][:6],
-            "depends_on": [],
-            "visible_prerequisites": [],
-            "preconditions": ["frame:canonical_chart_v1", "source_gate:verified"],
-            "created_ids": list(all_init_ids),
-            "reused_ids": [],
-            "highlighted_ids": [],
-            "retired_ids": [],
-            "verification_refs": ["source_gate:verified", "spd_metric:verified"],
-            "semantic_kind": "GEOMETRY_CONSTRUCTION",
-            "learner_text": "Khởi tạo hình ban đầu từ giả thiết của đề bài.",
-        }
-    )
+    pstep_idx = -1
+    for st_spec in init_step_specs:
+        pstep_idx += 1
+        cids = list(st_spec["created_ids"])
+        fids = list(st_spec["focus_ids"])
+        prior_here = set(cumulative_visible)
+        for oid in cids:
+            if oid not in cumulative_visible:
+                cumulative_visible.append(oid)
+            seen_created.add(oid)
+        ev_deps = sorted({dep for oid in cids for dep in (obj_map[oid].get("depends") or ()) if dep in prior_here})
+        reused_init = [d for d in ev_deps if d in prior_here]
+        events.append(
+            {
+                "step_index": pstep_idx,
+                "action": st_spec["action"],
+                "object": cids[0] if cids else ("solid_main" if "solid_main" in obj_map else None),
+                "objects": cids,
+                "depends": ev_deps,
+                "explanation": st_spec["learner_text"],
+                "semantic_kind": "GEOMETRY_CONSTRUCTION",
+                "formation_roles": list(st_spec["formation_roles"]),
+                "learner_text": st_spec["learner_text"],
+            }
+        )
+        formation_steps.append(
+            {
+                "step_index": pstep_idx,
+                "step_id": f"pstep_{pstep_idx}",
+                "coordinate_frame_id": construction_continuity.CANONICAL_COORDINATE_FRAME_ID,
+                "visible_ids": list(cumulative_visible),
+                "readout_ids": [],
+                "focus_ids": fids or cids[:6],
+                "depends_on": list(reused_init),
+                "visible_prerequisites": list(reused_init),
+                "preconditions": (
+                    ["frame:canonical_chart_v1", "source_gate:verified"]
+                    if pstep_idx == 0
+                    else [f"constructed:{d}" for d in reused_init] or [f"state_inherited:step_{pstep_idx - 1}"]
+                ),
+                "created_ids": cids,
+                "reused_ids": list(reused_init),
+                "highlighted_ids": [d for d in reused_init if d in prior_here][:4],
+                "retired_ids": [],
+                "verification_refs": ["source_gate:verified", "spd_metric:verified"],
+                "semantic_kind": "GEOMETRY_CONSTRUCTION",
+                "presentation_role": "CONSTRUCTION",
+                "formation_roles": list(st_spec["formation_roles"]),
+                "learner_text": st_spec["learner_text"],
+            }
+        )
 
-    pstep_idx = 0
+    if pstep_idx < 0:
+        pstep_idx = 0
+
+    sec_progress_edges: dict[str, list[str]] = {}
     for pstep in presentation_graph.steps:
         if pstep.action_type == "INIT_GIVEN":
             continue
+        comp_phase = (pstep.explanation_evidence or {}).get("composite_phase")
+        comp_parent_nid = (pstep.explanation_evidence or {}).get("composite_parent")
+        parent_node = node_map.get(str(comp_parent_nid or "")) or (
+            node_map.get(pstep.construction_graph_refs[0]) if pstep.construction_graph_refs else None
+        )
+
+        # Progressive per-trace section substeps (`CONSTRUCT_INTERSECTION` with geometry_progress closed=False)
+        if comp_phase == "face_traces" and parent_node is not None and parent_node.output_objects:
+            sec_oid = parent_node.output_objects[0]
+            sec_info = constituents["by_section"].get(sec_oid)
+            if sec_info is not None:
+                seg_spec_by_id = {sp["id"]: sp for sp in sec_info["segment_specs"]}
+                new_segs = [oid for oid in pstep.object_ids if oid in obj_map and oid not in seen_created]
+                cum_edges = sec_progress_edges.setdefault(sec_oid, [sid for sid in sec_info["all_segment_ids"] if sid in seen_created])
+                # Emit one progressive trace substep per new face-trace segment (or one consolidated highlight step if all reused)
+                trace_batches = [[sid] for sid in new_segs] if new_segs else [[]]
+                for b_idx, batch in enumerate(trace_batches):
+                    pstep_idx += 1
+                    prior_set = set(cumulative_visible)
+                    for sid in batch:
+                        seen_created.add(sid)
+                        if sid not in cumulative_visible:
+                            cumulative_visible.append(sid)
+                        if sid not in cum_edges:
+                            cum_edges.append(sid)
+                    if not batch:
+                        for sid in sec_info["all_segment_ids"]:
+                            if sid not in cum_edges:
+                                cum_edges.append(sid)
+                    sp0 = seg_spec_by_id.get(batch[0]) if batch else None
+                    f_lbl = sp0["face_label"] if sp0 else ""
+                    s_lbl = sp0["label"] if sp0 else ""
+                    sub_txt = (
+                        f"Trên mặt {f_lbl}, nối đoạn giao tuyến {s_lbl}."
+                        if (sp0 and f_lbl and s_lbl)
+                        else (f"Nối đoạn giao tuyến {s_lbl} của thiết diện." if s_lbl else pstep.learner_text)
+                    )
+                    ev_deps = sorted({dep for oid in batch for dep in (obj_map[oid].get("depends") or ())})
+                    reused = [d for d in ev_deps if d in prior_set]
+                    hi_list = [eid for eid in pstep.visual_emphasis if eid in prior_set]
+                    gp_entry = {
+                        "object_id": sec_oid,
+                        "visible_edge_ids": list(cum_edges),
+                        "ordered_construction_ids": list(cum_edges),
+                        "closed": False,
+                        "fill_visible": False,
+                    }
+                    events.append(
+                        {
+                            "step_index": pstep_idx,
+                            "action": "CREATE" if batch else "HIGHLIGHT",
+                            "object": batch[0] if batch else (hi_list[0] if hi_list else sec_oid),
+                            "objects": batch if batch else hi_list,
+                            "depends": ev_deps,
+                            "explanation": sub_txt,
+                            "semantic_kind": "GEOMETRY_CONSTRUCTION",
+                            "formation_roles": ["CONSTRUCT_INTERSECTION"],
+                            "learner_text": sub_txt,
+                        }
+                    )
+                    formation_steps.append(
+                        {
+                            "step_index": pstep_idx,
+                            "step_id": f"{pstep.step_id}_tr{b_idx}" if len(trace_batches) > 1 else pstep.step_id,
+                            "coordinate_frame_id": construction_continuity.CANONICAL_COORDINATE_FRAME_ID,
+                            "visible_ids": list(cumulative_visible),
+                            "readout_ids": [],
+                            "focus_ids": list(batch or hi_list),
+                            "depends_on": list(reused),
+                            "visible_prerequisites": list(reused),
+                            "preconditions": list((pstep.explanation_evidence.get("preconditions") or [])),
+                            "created_ids": list(batch),
+                            "reused_ids": list(reused),
+                            "highlighted_ids": hi_list if not batch else [],
+                            "retired_ids": [],
+                            "verification_refs": [f"proof_node:{ref}" for ref in pstep.construction_graph_refs],
+                            "semantic_kind": "GEOMETRY_CONSTRUCTION",
+                            "presentation_role": "CONSTRUCTION",
+                            "formation_roles": ["CONSTRUCT_INTERSECTION"],
+                            "geometry_progress": [gp_entry],
+                            "learner_text": sub_txt,
+                        }
+                    )
+                continue
+
         pstep_idx += 1
         new_vis_objs = [oid for oid in pstep.object_ids if oid in obj_map and oid not in seen_created and obj_map[oid]["type"] != "quantity"]
         new_read_objs = [oid for oid in pstep.object_ids if oid in obj_map and obj_map[oid]["type"] == "quantity"]
@@ -557,34 +682,67 @@ def compile_proof_graph_to_scene3d(
             if oid not in cumulative_visible:
                 cumulative_visible.append(oid)
 
+        prior_set = set(cumulative_visible) - set(new_vis_objs)
+        ev_deps = sorted({dep for oid in [*new_vis_objs, *new_read_objs] for dep in (obj_map[oid].get("depends") or ())})
+        reused = [d for d in ev_deps if d in prior_set]
+        hi_ids = [eid for eid in pstep.visual_emphasis if eid in prior_set]
+
+        step_learner_text = pstep.learner_text
+        gp_list: list[dict[str, Any]] = []
+        f_roles: list[str] = []
+
         if pstep.action_type == "MEASURE_GOAL" or new_read_objs:
             skind = "FINAL_RESULT"
+            pres_role = "OBSERVATION"
             ev_act = "READOUT"
             ev_obj = new_read_objs[0] if new_read_objs else None
+            # Enrich GOAL observation wording specifically from scene geometry & source premises
+            g_node = node_map.get(pstep.construction_graph_refs[0]) if pstep.construction_graph_refs else None
+            if g_node is not None and g_node.node_type == "GOAL":
+                gk = str((g_node.geometry_context or {}).get("goal_kind") or "")
+                specific_obs = describe_curved_or_solid_goal_observation(gk, proof_graph, frame, all_names)
+                if specific_obs:
+                    step_learner_text = specific_obs
         else:
             skind = "GEOMETRY_CONSTRUCTION"
+            pres_role = "CONSTRUCTION"
             ev_act = "CREATE" if new_vis_objs else "HIGHLIGHT"
             ev_obj = new_vis_objs[0] if new_vis_objs else (
                 pstep.object_ids[0]
                 if pstep.object_ids
                 else (pstep.visual_emphasis[0] if pstep.visual_emphasis else None)
             )
+            if comp_phase == "polygon_close" and parent_node is not None and parent_node.output_objects:
+                sec_oid = parent_node.output_objects[0]
+                sec_info = constituents["by_section"].get(sec_oid)
+                all_edges = list(sec_info["all_segment_ids"]) if sec_info else sec_progress_edges.get(sec_oid, [])
+                gp_list = [{
+                    "object_id": sec_oid,
+                    "visible_edge_ids": all_edges,
+                    "ordered_construction_ids": all_edges,
+                    "closed": True,
+                    "fill_visible": True,
+                }]
+                f_roles = ["CLOSE_SECTION"]
+            elif any(obj_map.get(x, {}).get("surface_role") == "SECTION_REGION" for x in new_vis_objs):
+                f_roles = ["CONSTRUCT_CUTTING_OBJECT"]
+            # Ensure non-empty highlight/delta on derived relation steps
+            if ev_act == "HIGHLIGHT" and not hi_ids:
+                hi_ids = [oid for oid in reused if oid in prior_set][:4] or [oid for oid in cumulative_visible if obj_map[oid].get("type") in ("point3", "segment3", "solid", "curved_solid")][:3]
 
-        ev_deps = sorted({dep for oid in [*new_vis_objs, *new_read_objs] for dep in (obj_map[oid].get("depends") or ())})
         events.append(
             {
                 "step_index": pstep_idx,
                 "action": ev_act,
                 "object": ev_obj,
-                "objects": [*new_vis_objs, *new_read_objs] if new_vis_objs or new_read_objs else list(pstep.visual_emphasis),
+                "objects": [*new_vis_objs, *new_read_objs] if new_vis_objs or new_read_objs else list(hi_ids or pstep.visual_emphasis),
                 "depends": ev_deps,
-                "explanation": pstep.learner_text,
+                "explanation": step_learner_text,
                 "semantic_kind": skind,
-                "learner_text": pstep.learner_text,
+                **({"formation_roles": f_roles} if f_roles else {}),
+                "learner_text": step_learner_text,
             }
         )
-        prior_set = set(cumulative_visible) - set(new_vis_objs)
-        reused = [d for d in ev_deps if d in prior_set]
         formation_steps.append(
             {
                 "step_index": pstep_idx,
@@ -592,17 +750,20 @@ def compile_proof_graph_to_scene3d(
                 "coordinate_frame_id": construction_continuity.CANONICAL_COORDINATE_FRAME_ID,
                 "visible_ids": list(cumulative_visible),
                 "readout_ids": list(new_read_objs),
-                "focus_ids": list(new_vis_objs or new_read_objs or pstep.visual_emphasis),
+                "focus_ids": list(new_vis_objs or new_read_objs or hi_ids or pstep.visual_emphasis),
                 "depends_on": list(reused),
                 "visible_prerequisites": list(reused),
                 "preconditions": list((pstep.explanation_evidence.get("preconditions") or [])),
                 "created_ids": [*new_vis_objs, *new_read_objs],
                 "reused_ids": list(reused),
-                "highlighted_ids": [eid for eid in pstep.visual_emphasis if eid in prior_set],
+                "highlighted_ids": list(hi_ids),
                 "retired_ids": [],
                 "verification_refs": [f"proof_node:{ref}" for ref in pstep.construction_graph_refs],
                 "semantic_kind": skind,
-                "learner_text": pstep.learner_text,
+                "presentation_role": pres_role,
+                **({"formation_roles": f_roles} if f_roles else {}),
+                **({"geometry_progress": gp_list} if gp_list else {}),
+                "learner_text": step_learner_text,
             }
         )
 
@@ -634,9 +795,10 @@ def compile_proof_graph_to_scene3d(
         "chart_metric": [list(r) for r in frame.chart_metric_strs],
         "length_unit": frame.length_unit,
     }
-    all_names = {**base_names, **constituents["extra_names"]}
     _apply_learner_names(scene3d, all_names)
     construction_continuity.enrich_construction_continuity(scene3d)
+    # Re-apply learner names AFTER enrich_construction_continuity so step_summary.what/result/inputs never retain raw tokens
+    _apply_learner_names(scene3d, all_names)
     return scene3d
 
 

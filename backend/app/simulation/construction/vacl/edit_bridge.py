@@ -24,17 +24,20 @@ from ..presentation_adapter import (
 from ..state import InitialGeometryFrame
 from ..verifier import verify_full_proof_and_scene
 from .schema import (
+    AUTHORIZED_TRAINING_ROLES,
     FORBIDDEN_CLIENT_ASSERTION_FIELDS,
     PROPOSAL_CONTRACT_VERSION,
     LearningEligibilityReceipt,
     RawFeedbackEvent,
     StudentProposalEnvelope,
+    TrustedActorContext,
     VerifiedCorrectionRecord,
     canonical_sha256,
     contains_pii,
     normalize_vi_text_key,
     sign_server_receipt,
     source_actor_digest,
+    verify_trusted_actor_context,
 )
 
 _UNSUPPORTED_REFUSAL_CODES = frozenset({
@@ -49,7 +52,8 @@ _NON_EDITABLE_REFUSAL_CODES = frozenset({
     "READOUT_STEP_NOT_EDITABLE",
 })
 
-_ALLOWED_DIRECT_EDIT_ROLES = frozenset({"teacher", "admin", "automated_fixture"})
+_ALLOWED_DIRECT_EDIT_ROLES = AUTHORIZED_TRAINING_ROLES
+_PRIVILEGE_ESCALATION_KEYS = frozenset({"actor_role", "role", "is_admin", "is_teacher", "bypass_verification", "skip_verification"})
 
 
 @dataclass(frozen=True)
@@ -245,7 +249,13 @@ def inspect_step_editability(ctx: ConstructionEditContext, step_id: str) -> Step
     dlabels = {t: str(by_id[t].get("display_label") or by_id[t].get("notation") or t) for t in raw_tids}
     is_pending = any(t in ctx.pending_premise_map for t in raw_tids)
 
-    if step_id in ("step_0", "pstep_0") or (objs and all(o.get("origin") == "given" for o in objs)):
+    f_roles = {str(r) for r in (step.get("formation_roles") or ())}
+    p_role = str(step.get("presentation_role") or "")
+    if (
+        step_id in ("step_0", "pstep_0")
+        or bool(f_roles & {"CONSTRUCT_BASE", "CONSTRUCT_HEIGHT", "CONSTRUCT_LATERAL_BOUNDARY", "CONSTRUCT_TRANSLATED_FACE", "CLOSE_SOLID"})
+        or (objs and all(o.get("origin") == "given" for o in objs))
+    ):
         return StepEditabilityInfo(
             step_id=step_id,
             step_index=sidx,
@@ -260,7 +270,7 @@ def inspect_step_editability(ctx: ConstructionEditContext, step_id: str) -> Step
             learner_text=ltext,
         )
 
-    if step.get("semantic_kind") == "FINAL_RESULT" or (objs and all(o.get("type") == "quantity" for o in objs)):
+    if step.get("semantic_kind") == "FINAL_RESULT" or p_role == "OBSERVATION" or (objs and all(o.get("type") == "quantity" for o in objs)):
         return StepEditabilityInfo(
             step_id=step_id,
             step_index=sidx,
@@ -426,6 +436,8 @@ def apply_verified_b7b_step_edit(
     simulate_resource_limit: bool = False,
     simulate_inconclusive: bool = False,
     method_cost_comparison: str | None = None,  # None | "strict_better" | "equivalent" | "non_preferred"
+    auth_context: TrustedActorContext | dict[str, Any] | None = None,
+    require_auth_context: bool = False,
 ) -> VerifiedFeedbackOutcome:
     """Execute and independently verify a B7b step edit, automatically computing server eligibility without admin approval."""
     now_utc = datetime.now(timezone.utc).isoformat()
@@ -445,29 +457,23 @@ def apply_verified_b7b_step_edit(
 
     # Detect forged client-side privilege/verification fields (§7 C4, §9 E3)
     rejected_client_fields: list[str] = []
+    role_forgery_claimed = False
     if isinstance(client_payload, dict):
         for fk in FORBIDDEN_CLIENT_ASSERTION_FIELDS:
             if fk in client_payload:
                 rejected_client_fields.append(fk)
+        for pk in _PRIVILEGE_ESCALATION_KEYS:
+            if pk in client_payload and client_payload[pk] not in (None, "", False):
+                role_forgery_claimed = True
+                rejected_client_fields.append(pk)
 
     # Check PII in payload or instruction (§9 E4)
     has_pii, pii_reasons = contains_pii({"instruction": edited_instruction, "payload": client_payload or {}})
-    effective_perm = bool(training_permission) and (not has_pii)
+    role_low = actor_role.strip().lower()
+    effective_perm = bool(training_permission) and (not has_pii) and (role_low in _ALLOWED_DIRECT_EDIT_ROLES) and (not role_forgery_claimed)
 
+    # Runtime student training / proposal ingestion strictly disabled (Teacher/Admin-only policy).
     proposal_env: StudentProposalEnvelope | None = None
-    if actor_role.strip().lower() == "student" and student_proposal_mode:
-        proposal_env = StudentProposalEnvelope(
-            schema_version=PROPOSAL_CONTRACT_VERSION,
-            proposal_id=f"sprop_{uuid.uuid4().hex[:14]}",
-            problem_id=ctx.problem_id,
-            revision_id=revision_id,
-            step_id=step_id,
-            proposed_instruction=edited_instruction,
-            training_permission=effective_perm,
-            actor_role="student_proposal",
-            actor_digest=actor_dig,
-            submitted_at_utc=now_utc,
-        )
 
     raw_event = RawFeedbackEvent(
         feedback_id=fb_id,
@@ -575,7 +581,19 @@ def apply_verified_b7b_step_edit(
             model1_handoffDiagnostic=m1_diag,
         )
 
-    # Gate 0a: Reject forged verification/eligibility/feature assertions from client
+    # Gate 0a: Reject forged verification/eligibility/feature/role assertions from client
+    if role_forgery_claimed:
+        return _finalize(
+            classification="NOT_TRAINING_ELIGIBLE",
+            attribution="PRESENTATION",
+            premises_ok=True, goal_ok=True, op_ok=False, l0_l4_ok=False,
+            deps_ok=False, downstream_ok=False, method_equiv=False, student_safe=True,
+            diag_code="FORGED_ROLE_CLAIM",
+            diag_detail=f"Client payload attempted forbidden privilege claim: {rejected_client_fields}",
+            eligible=False, elig_status="INELIGIBLE",
+            elig_reasons=("client_forged_role_claim_rejected",),
+            excl_reason="FORGED_ROLE_CLAIM",
+        )
     if rejected_client_fields:
         return _finalize(
             classification="TECHNICAL_DEFECT",
@@ -603,20 +621,45 @@ def apply_verified_b7b_step_edit(
             excl_reason=f"PROTECTED_EVALUATION_EXCLUDED:{protected_evaluation_match}",
         )
 
-    # Gate 0c: RBAC & proposal boundary (do NOT widen production student edit permissions)
-    role_low = actor_role.strip().lower()
-    if role_low not in _ALLOWED_DIRECT_EDIT_ROLES and not (role_low == "student" and student_proposal_mode):
+    # Gate 0c: Hard Teacher/Admin-only RBAC (student training & student proposals completely disabled)
+    if role_low == "student" or role_low == "student_proposal" or source_kind.strip().lower() == "student_proposal":
         return _finalize(
             classification="NOT_TRAINING_ELIGIBLE",
             attribution="PRESENTATION",
             premises_ok=True, goal_ok=True, op_ok=False, l0_l4_ok=False,
             deps_ok=False, downstream_ok=False, method_equiv=False, student_safe=True,
-            diag_code="UNAUTHORIZED_PROPOSAL",
-            diag_detail=f"Role {actor_role!r} is not permitted to mutate step directly; must use isolated student proposal contract.",
+            diag_code="STUDENT_TRAINING_DISABLED",
+            diag_detail=f"Student training & feedback ingestion disabled under Teacher/Admin-only policy (student_proposal_mode={student_proposal_mode}).",
             eligible=False, elig_status="INELIGIBLE",
-            elig_reasons=("unauthorized_role_or_direct_student_mutation_blocked",),
-            excl_reason="UNAUTHORIZED_PROPOSAL",
+            elig_reasons=("student_training_disabled_teacher_admin_only",),
+            excl_reason="STUDENT_TRAINING_DISABLED",
         )
+    if role_low not in _ALLOWED_DIRECT_EDIT_ROLES:
+        return _finalize(
+            classification="NOT_TRAINING_ELIGIBLE",
+            attribution="PRESENTATION",
+            premises_ok=True, goal_ok=True, op_ok=False, l0_l4_ok=False,
+            deps_ok=False, downstream_ok=False, method_equiv=False, student_safe=True,
+            diag_code="UNAUTHORIZED_ROLE",
+            diag_detail=f"Role {actor_role!r} is not authorized; only Teacher/Admin accounts may submit training feedback.",
+            eligible=False, elig_status="INELIGIBLE",
+            elig_reasons=("unauthorized_role_rejected",),
+            excl_reason="UNAUTHORIZED_ROLE",
+        )
+    if auth_context is not None or require_auth_context:
+        auth_ok, auth_err = verify_trusted_actor_context(auth_context, expected_role=role_low, expected_actor_id=actor_id)
+        if not auth_ok:
+            return _finalize(
+                classification="NOT_TRAINING_ELIGIBLE",
+                attribution="PRESENTATION",
+                premises_ok=True, goal_ok=True, op_ok=False, l0_l4_ok=False,
+                deps_ok=False, downstream_ok=False, method_equiv=False, student_safe=True,
+                diag_code=auth_err,
+                diag_detail=f"Trusted actor credential verification failed: {auth_err}",
+                eligible=False, elig_status="INELIGIBLE",
+                elig_reasons=(f"auth_context_rejected:{auth_err}",),
+                excl_reason=auth_err,
+            )
 
     # Gate 0d: Stale revision check
     if str(revision_id) != ctx.revision_id:

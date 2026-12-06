@@ -1,3 +1,18 @@
+## WAVE_ID = AXO_SS2_ECQCLQ
+
+- `RUN_ID` = educational-construction-quality-continual-learning-qualification
+- `REPORT` = docs/evaluation/geometry/runs/educational-construction-quality-continual-learning-qualification/FINAL_MASTER_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/educational-construction-quality-continual-learning-qualification
+- `START_BASE` = 696838f6c8334678339025c72ecf521fb2453ebc (SS2 WT-01 `feat/geometry-model2-development` post-VACL baseline)
+- `CODE_COMMIT` = pending-ecq-ss2-local-commit (`educational_presentation.py`, `graph.py`, `presentation_adapter.py`, `vacl/{schema,edit_bridge,curator,preference_bridge,trainer,orchestrator}.py`, `test_ecq_educational_construction_and_vacl.py`, `test_vacl_closed_loop_implementation.py`, `test_session2_quality_closure.py`)
+- `CLASSIFICATION` = EDUCATIONAL_PROGRESSIVE_CONSTRUCTION + CHROMIUM_VISUAL_ACCEPTANCE_27 + TEACHER_ADMIN_RBAC_HARDENING + VACL_SIGNAL_REPLAY_FIX_AND_PREREGISTERED_CALIBRATION
+- `PRODUCT_CHANGE` = YES (`AXO_VACL_MODE = "off"`, `CACHE_VERSION = "166"`, `DEFAULT_SEARCH_ENGINE = "optimized"`, `DEFAULT_MODEL2_POLICY_PROFILE = "v5_shipped"`, frozen `Rel98` `efc30dde...` intact; additive `educational_presentation.py` + `CONSTRUCT_BASE`/`HEIGHT`/`LATERAL_BOUNDARY`/`TRANSLATED_FACE`/`CLOSE_SOLID` progression + section `geometry_progress` + `AUTHORIZED_TRAINING_ROLES={'teacher','admin'}` + `goal_aware_state_signature` + `preserve_rel98_replay_balance=True`)
+- `MODEL_REQUEST_COUNT` = 0 external (0 Gemini calls, `$0.00` spend; exact kernel, Headless Chromium SwiftShader & local 98D linear Rel98 calibration only)
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = FINAL_MASTER_REPORT.md; EDUCATIONAL_CONSTRUCTION_QUALITY_REPORT.json; SAMPLE_REFERENCE_AND_PRESENTATION_CONTRACT.md; STEP_EDITOR_AND_RBAC_QUALIFICATION_REPORT.json; VACL_LEARNING_EFFECTIVENESS_REPORT.json; OWNER_VISUAL_REVIEW_GUIDE.md; COORDINATED_INTEGRATION_HANDOFF.md; SCREENSHOT_MANIFEST.json; SHA256SUMS.txt; run.json; reproduce_ecq.py; preregistered/independent_qualification_cohort.json; preregistered/learning_calibration_protocol.json; receipts/cleanup_receipt.json; receipts/cycle0_preflight_receipt.json
+- `LIMITATIONS` = EDUCATIONAL_RUBRIC_MEAN=20.0/20 (21/21, 0 premature solid step 0, 27/27 Chromium WebGL healthy, 242 PNG + 6 contact sheets); TEACHER_ADMIN_RBAC_BLOCKED=15/15; MISSING_GOAL_BOUNDARY_PRESERVED=true (P10V-tetrahedron-midpoint_construction-6); SYNTHETIC_TEACHER_ROLE_FEEDBACK_ONLY (17 dev185 cases, 3 ops, 3 families); REGRESSION_ELIMINATED_PROMOTION_GATE_NOT_MET_REL98_RETAINED (cfg1_fb_only_no_replay 0 regressions on 208 cases [9.601->9.572 exp], AMOCL dev 0.8667->0.8667, sealed 32-case cohort 28/28+4/4 saturated by Rel98 so L1_meaningful_gain_on_independent_eval=false); HTTP_STUDENT_ANSWER_DISCLOSURE_RELEASE_BLOCKER_CLOSED=false; PRODUCTION_DEPLOYMENT_VERIFIED=false; INDEPENDENT_H1_VALIDATED=false
+
 ## WAVE_ID = AXO_SS2_VACL_IMPLEMENTATION
 
 - `RUN_ID` = verified-autonomous-continual-learning-implementation

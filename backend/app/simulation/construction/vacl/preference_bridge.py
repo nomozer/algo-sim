@@ -31,7 +31,18 @@ from ..prerequisites import compute_dependency_aware_heuristic
 from ..state import InitialGeometryFrame, PlannerSearchState, make_initial_search_state
 from .. import policy as P
 from .edit_bridge import ConstructionEditContext, VerifiedFeedbackOutcome
-from .schema import PreferenceSampleRecord, canonical_sha256
+from .schema import AUTHORIZED_TRAINING_ROLES, PreferenceSampleRecord, canonical_sha256
+
+
+def goal_aware_state_signature(state: PlannerSearchState, goal_specs: tuple[GoalSpec, ...]) -> str:
+    """Canonical state signature parameterized by exact goal_specs to prevent cross-goal collisions."""
+    return canonical_sha256({
+        "state_sig": state.canonical_state_signature(),
+        "goals": sorted(
+            [{"gk": g.goal_kind, "ops": dict(sorted((g.operands or {}).items()))} for g in goal_specs],
+            key=lambda x: (str(x["gk"]), str(x["ops"])),
+        ),
+    })
 
 REL98_COLS: tuple[int, ...] = tuple(P.V5_FEATURE_INDEX[name] for name in P.V5_RELATIONAL_FEATURE_NAMES)
 assert len(REL98_COLS) == 98
@@ -150,6 +161,7 @@ def recover_pre_action_state(
         "target_node_id": target_node_id,
         "replayed_node_ids": replayed_nodes,
         "pre_action_state_sig": cur.canonical_state_signature(),
+        "goal_aware_state_sig": goal_aware_state_signature(cur, ctx.goal_specs),
         "pre_action_depth": int(cur.depth),
     }
 
@@ -461,6 +473,16 @@ def extract_98d_preference_samples(
     rcp = outcome.eligibility_receipt
     cls = vr.classification
 
+    actor_role_norm = str(outcome.raw_event.actor_role or "").strip().lower()
+    if actor_role_norm not in AUTHORIZED_TRAINING_ROLES or str(outcome.raw_event.source_kind or "").strip().lower() == "student_proposal":
+        rej = "STUDENT_TRAINING_DISABLED" if actor_role_norm in ("student", "student_proposal") else "UNAUTHORIZED_TRAINING_ROLE"
+        return {
+            "preference_samples": [],
+            "negative_fixtures": [],
+            "excluded_reason": rej,
+            "state_recovered": False,
+        }
+
     # Non-eligible classes (exploration mutations, M1 errors, inconclusive, resource-limited, etc.) never enter training
     if cls in ("GEOMETRY_MUTATED", "MODEL1_SEMANTIC_ERROR", "RESOURCE_LIMITED", "VERIFICATION_INCONCLUSIVE", "UNSUPPORTED_CONTRACT", "TECHNICAL_DEFECT", "NOT_TRAINING_ELIGIBLE"):
         return {
@@ -558,7 +580,8 @@ def extract_98d_preference_samples(
             "candidate_validation": prop_val.__dict__,
         }
 
-    # Build counterfactual-verified strict preference pairs
+    # Build counterfactual-verified strict preference pairs with goal-aware state_sig
+    g_state_sig = goal_aware_state_signature(pre_state, ctx.goal_specs)
     solved_indices = [i for i, r in enumerate(rollouts) if r.solved]
     samples: list[PreferenceSampleRecord] = []
 
@@ -650,6 +673,7 @@ def extract_98d_preference_samples(
         rec_13 = {
             "current_geometry_state": {
                 "state_sig": pre_state.canonical_state_signature(),
+                "goal_aware_state_sig": g_state_sig,
                 "structural_fingerprint": ctx.problem_group_key,
                 "problem_sha256": canonical_sha256(ctx.problem_text),
             },
@@ -683,7 +707,7 @@ def extract_98d_preference_samples(
                 problem_group_key=ctx.problem_group_key,
                 structural_family=ctx.structural_family,
                 verified_context_digest=context_digest,
-                state_sig=pre_state.canonical_state_signature(),
+                state_sig=g_state_sig,
                 preferred_action_id=pref_act_id,
                 comparison_action_id=comp_act_id,
                 preference_semantic=pref_sem,

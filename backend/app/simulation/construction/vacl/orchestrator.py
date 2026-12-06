@@ -36,7 +36,8 @@ class VACLSchedulerPolicy:
     epochs: int = 10
     anchor_lambda: float = 0.02
     feedback_upweight: float = 2.0
-    max_replay_groups: int = 90
+    max_replay_groups: int | None = None
+    preserve_rel98_replay_balance: bool = True
     auto_promote_if_qualified: bool = True
 
     def to_dict(self) -> dict[str, Any]:
@@ -226,7 +227,16 @@ class AutonomousTrainingOrchestrator:
         replay_cnt = 0
         if self.amocl_replay_path is not None and self.amocl_replay_path.is_file():
             ds = json.loads(self.amocl_replay_path.read_text(encoding="utf-8"))
-            replay_cnt = len(ds.get("train_stage_a") or ()) + len(ds.get("train_stage_b") or ()) + len(ds.get("ms_dev_stage_a") or ())
+            tr_a = list(ds.get("train_stage_a") or ())
+            tr_b = list(ds.get("train_stage_b") or ())
+            ms_dev = list(ds.get("ms_dev_stage_a") or ())
+            if self.policy.preserve_rel98_replay_balance and self.policy.max_replay_groups is None:
+                rep_b = min(3, max(1, round(len(tr_a + ms_dev) / max(1, len(tr_b))))) if tr_b else 1
+                replay_cnt = len(tr_a) + len(ms_dev) + len(tr_b) * rep_b
+            else:
+                replay_cnt = len(tr_a) + len(tr_b) + len(ms_dev)
+                if self.policy.max_replay_groups is not None:
+                    replay_cnt = min(int(self.policy.max_replay_groups), replay_cnt)
             replay_sha = str(self.amocl_replay_path.stat().st_size)
 
         snap = self.curator.create_training_snapshot(
@@ -235,7 +245,7 @@ class AutonomousTrainingOrchestrator:
             normalization_sha256=str(active_row["normalization_sha256"]),
             historical_replay_source_ref="<AMOCL_TRAIN_DEV_DATASET>",
             historical_replay_sha256=replay_sha,
-            historical_replay_group_count=min(self.policy.max_replay_groups, replay_cnt),
+            historical_replay_group_count=replay_cnt,
             training_config=self.policy.to_dict(),
         )
         now = datetime.now(timezone.utc).isoformat()
@@ -391,6 +401,7 @@ class AutonomousTrainingOrchestrator:
                 anchor_lambda=self.policy.anchor_lambda,
                 feedback_upweight=self.policy.feedback_upweight,
                 max_replay_groups=self.policy.max_replay_groups,
+                preserve_rel98_replay_balance=self.policy.preserve_rel98_replay_balance,
             )
             cand_entry = self.registry.register_candidate(
                 entry_id=f"cand_{job_id}",

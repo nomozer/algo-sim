@@ -276,6 +276,7 @@ def train_continual_rel98_candidate(
     anchor_lambda: float = 0.02,
     feedback_upweight: float = 2.0,
     max_replay_groups: int | None = None,
+    preserve_rel98_replay_balance: bool = True,
     seed: int = 20261231,
 ) -> tuple[P.ConstructionPolicy, TrainedCandidateReceipt]:
     """Train a Rel98-compatible 98D candidate from verified feedback samples + bounded historical replay."""
@@ -310,20 +311,30 @@ def train_continual_rel98_candidate(
         eff_wt = float(s.train_pair_weight) * float(feedback_upweight) * fam_w * grp_w
         fb_pairs.append((_norm_98(s.preferred_features_98, mean, std), _norm_98(s.comparison_features_98, mean, std), eff_wt))
 
-    # 2. Bounded historical AMOCL training replay ONLY (`train_stage_a`, `train_stage_b`, `ms_dev_stage_a`)
+    # 2. Historical AMOCL training replay ONLY (`train_stage_a`, `train_stage_b`, `ms_dev_stage_a`)
     # NEVER includes `dev_stage_a`, `dev_stage_b`, `Fresh56`, `Holdout150`, `holdout69`, or `H-1`.
     replay_pairs: list[tuple[list[float], list[float], float]] = []
     replay_groups_used = 0
     if amocl_replay_path is not None and Path(amocl_replay_path).is_file():
         ds = json.loads(Path(amocl_replay_path).read_text(encoding="utf-8"))
-        replay_pool = list(ds.get("train_stage_a") or ()) + list(ds.get("train_stage_b") or ()) + list(ds.get("ms_dev_stage_a") or ())
-        if max_replay_groups is not None and len(replay_pool) > max_replay_groups:
-            rng_r = random.Random(seed)
-            replay_pool = rng_r.sample(replay_pool, max_replay_groups)
+        tr_a = list(ds.get("train_stage_a") or ())
+        tr_b = list(ds.get("train_stage_b") or ())
+        ms_dev = list(ds.get("ms_dev_stage_a") or ())
+        if max_replay_groups == 0:
+            replay_pool = []
+        elif preserve_rel98_replay_balance and max_replay_groups is None:
+            rep_b = min(3, max(1, round(len(tr_a + ms_dev) / max(1, len(tr_b))))) if tr_b else 1
+            replay_pool = (tr_a + ms_dev) + (tr_b * rep_b)
+        else:
+            replay_pool = tr_a + tr_b + ms_dev
+            if max_replay_groups is not None and len(replay_pool) > max_replay_groups:
+                rng_r = random.Random(seed)
+                replay_pool = rng_r.sample(replay_pool, max_replay_groups)
         replay_groups_used = len(replay_pool)
-        cols = list(REL98_COLS)
-        raw_rep = _make_pairs_by_key_v5(replay_pool, feat_key="features_v5", seed=seed)
-        replay_pairs = [(_norm_vec(xp, cols, mean, std), _norm_vec(xo, cols, mean, std), float(wt)) for xp, xo, wt in raw_rep]
+        if replay_pool:
+            cols = list(REL98_COLS)
+            raw_rep = _make_pairs_by_key_v5(replay_pool, feat_key="features_v5", seed=seed)
+            replay_pairs = [(_norm_vec(xp, cols, mean, std), _norm_vec(xo, cols, mean, std), float(wt)) for xp, xo, wt in raw_rep]
 
     all_pairs = fb_pairs + replay_pairs
     init_obj = _pairwise_objective(all_pairs, w_parent, l2, w_parent, anchor_lambda)
@@ -427,6 +438,7 @@ def train_continual_rel98_candidate(
             "anchor_lambda": anchor_lambda,
             "feedback_upweight": feedback_upweight,
             "max_replay_groups": max_replay_groups,
+            "preserve_rel98_replay_balance": preserve_rel98_replay_balance,
             "seed": seed,
             "normalization_preserved_from_parent": True,
         },

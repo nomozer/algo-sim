@@ -434,6 +434,7 @@ _LINE_FREE_POOL = ("d", "d′", "d″", "Δ", "Δ′", "Δ″", "d₁", "d₂", 
 _AXIS_INTER_POOL = ("Δ", "Δ′", "Δ″", "d", "d′", "d″", "Δ₁", "d₁", "d₂", "d₃")
 _PLANE_FREE_POOL = ("(α)", "(β)", "(γ)", "(Q)", "(R)", "(P)", "(P₁)", "(P₂)", "(P₃)", "(Q₁)")
 _SPHERE_FREE_POOL = ("(S)", "(S′)", "(S″)", "(S₁)", "(S₂)")
+_CIRCLE_FREE_POOL = ("(C)", "(C′)", "(C₁)", "(C₂)", "(C₃)")
 
 
 def _compute_birth_ranks(proof_graph: "ConstructionProofGraph") -> tuple[dict[str, int], dict[str, int]]:
@@ -579,11 +580,16 @@ def learner_display_names(
 
     pts_alpha = sorted(pts.keys())
     taken_spheres: set[str] = set()
+    taken_circles: set[str] = set()
 
     for oid in causal_order:
         o = objs[oid]
         val = o.exact_value
-        if not MACHINE_ID_RE.search(oid) or oid in named:
+        if oid in named:
+            continue
+        if o.object_kind in ("circle3", "curved_solid3", "solid", "sphere3"):
+            pass
+        elif not MACHINE_ID_RE.search(oid):
             continue
         rank_cur = birth_rank.get(oid, 10**6)
         sup_node = node_map.get(o.supporting_node_id or "")
@@ -647,6 +653,30 @@ def learner_display_names(
             taken_spheres.add(sph_label)
             used_derived_labels.add(sph_label)
             named[oid] = sph_label
+
+        elif o.object_kind == "circle3":
+            circ_label = next((c for c in _CIRCLE_FREE_POOL if c not in taken_circles and c not in used_derived_labels), "(C₁)")
+            taken_circles.add(circ_label)
+            used_derived_labels.add(circ_label)
+            named[oid] = circ_label
+
+        elif o.object_kind == "curved_solid3":
+            ckind = str(getattr(val, "kind", "") or "cone")
+            named[oid] = {
+                "cone": "Hình nón",
+                "cylinder": "Hình trụ",
+                "frustum": "Hình nón cụt",
+                "ball": "Mặt cầu",
+            }.get(ckind, "Khối tròn xoay")
+
+        elif o.object_kind == "solid":
+            v_cnt = len(getattr(val, "vertices", None) or ())
+            if v_cnt == 4:
+                named[oid] = "Tứ diện"
+            elif v_cnt == 5:
+                named[oid] = "Hình chóp"
+            else:
+                named[oid] = "Hình lăng trụ" if v_cnt >= 6 else "Khối đa diện"
 
         elif o.object_kind == "section":
             poly = getattr(val, "polygon", None) or ()
@@ -921,7 +951,11 @@ def _friendly_obj_name(oid: str, names: dict[str, str] | None = None) -> str:
         ("pl_", "mặt phẳng"),
         ("mp_", "mặt phẳng"),
         ("bis_", "mặt phẳng trung trực"),
+        ("sph_main", "mặt cầu"),
         ("sph_", "mặt cầu ngoại tiếp"),
+        ("circ_", "đường tròn"),
+        ("csolid_", "khối"),
+        ("solid_", ""),
         ("sec_", "thiết diện"),
         ("ax_", "trục ngoại tiếp"),
         ("ln_", "đường thẳng"),

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
+from datetime import datetime, timedelta, timezone
 import hashlib
 import hmac
 import json
@@ -12,6 +13,10 @@ from typing import Any
 
 VACL_RECORD_SCHEMA = "axo-vacl-record/1"
 PROPOSAL_CONTRACT_VERSION = "student-proposal-envelope/1"
+
+#: Hard Teacher/Admin-only VACL training RBAC (runtime student training/proposals strictly disabled).
+AUTHORIZED_TRAINING_ROLES: frozenset[str] = frozenset({"teacher", "admin"})
+STUDENT_TRAINING_ALLOWED: bool = False
 
 #: Canonical §7 C3 structured feedback classifications.
 FEEDBACK_CLASSIFICATIONS: tuple[str, ...] = (
@@ -163,6 +168,104 @@ def source_actor_digest(actor_role: str, actor_id: str) -> str:
     """One-way pseudonymized actor token preventing raw identity persistence in training corpora."""
     raw = f"{actor_role.strip().lower()}::{actor_id.strip()}".encode("utf-8")
     return "src_" + hashlib.sha256(raw).hexdigest()[:20]
+
+
+@dataclass(frozen=True)
+class TrustedActorContext:
+    """Server-issued signed Teacher/Admin identity context preventing role spoofing."""
+
+    actor_role: str
+    actor_id: str
+    issued_at_utc: str
+    expires_at_utc: str
+    context_sig: str
+
+    def signing_payload(self) -> dict[str, Any]:
+        return {
+            "actor_role": self.actor_role.strip().lower(),
+            "actor_id": self.actor_id.strip(),
+            "issued_at_utc": self.issued_at_utc,
+            "expires_at_utc": self.expires_at_utc,
+        }
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+def issue_trusted_actor_context(
+    actor_role: str,
+    actor_id: str,
+    *,
+    ttl_seconds: int = 3600,
+    issued_at_utc: str | None = None,
+    expires_at_utc: str | None = None,
+) -> TrustedActorContext:
+    """Mint a signed server-trusted actor role credential."""
+    now_dt = datetime.now(timezone.utc)
+    iss = issued_at_utc or now_dt.isoformat()
+    exp = expires_at_utc or (now_dt + timedelta(seconds=ttl_seconds)).isoformat()
+    role_norm = str(actor_role or "").strip().lower()
+    id_norm = str(actor_id or "").strip()
+    sig = sign_server_receipt({
+        "actor_role": role_norm,
+        "actor_id": id_norm,
+        "issued_at_utc": iss,
+        "expires_at_utc": exp,
+    })
+    return TrustedActorContext(
+        actor_role=role_norm,
+        actor_id=id_norm,
+        issued_at_utc=iss,
+        expires_at_utc=exp,
+        context_sig=sig,
+    )
+
+
+def verify_trusted_actor_context(
+    ctx: TrustedActorContext | dict[str, Any] | None,
+    *,
+    expected_role: str,
+    expected_actor_id: str,
+    now_utc: str | None = None,
+) -> tuple[bool, str]:
+    """Verify server-signed actor credentials against claimed role/id and expiration."""
+    if ctx is None:
+        return False, "MISSING_AUTH_CONTEXT"
+    if isinstance(ctx, dict):
+        role_claim = str(ctx.get("actor_role") or "").strip().lower()
+        id_claim = str(ctx.get("actor_id") or "").strip()
+        iss = str(ctx.get("issued_at_utc") or "")
+        exp = str(ctx.get("expires_at_utc") or "")
+        sig = str(ctx.get("context_sig") or "")
+    elif isinstance(ctx, TrustedActorContext):
+        role_claim = ctx.actor_role.strip().lower()
+        id_claim = ctx.actor_id.strip()
+        iss = ctx.issued_at_utc
+        exp = ctx.expires_at_utc
+        sig = ctx.context_sig
+    else:
+        return False, "FORGED_ROLE_CLAIM"
+
+    payload = {
+        "actor_role": role_claim,
+        "actor_id": id_claim,
+        "issued_at_utc": iss,
+        "expires_at_utc": exp,
+    }
+    if not sig or not verify_server_receipt(payload, sig):
+        return False, "FORGED_ROLE_CLAIM"
+    if role_claim != str(expected_role or "").strip().lower() or id_claim != str(expected_actor_id or "").strip():
+        return False, "ACCOUNT_MISMATCH"
+    try:
+        exp_dt = datetime.fromisoformat(exp.replace("Z", "+00:00"))
+        now_dt = datetime.fromisoformat(now_utc.replace("Z", "+00:00")) if now_utc else datetime.now(timezone.utc)
+        if exp_dt <= now_dt:
+            return False, "EXPIRED_CREDENTIALS"
+    except ValueError:
+        return False, "FORGED_ROLE_CLAIM"
+    if role_claim not in AUTHORIZED_TRAINING_ROLES:
+        return False, ("STUDENT_TRAINING_DISABLED" if role_claim == "student" else "UNAUTHORIZED_ROLE")
+    return True, "OK"
 
 
 @dataclass(frozen=True)

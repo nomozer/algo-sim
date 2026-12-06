@@ -53,8 +53,39 @@ from app.simulation.construction.vacl.registry import (  # noqa: E402
     IsolatedModelRegistry,
     build_effective_vacl_cache_identity,
 )
-from app.simulation.construction.vacl.schema import PreferenceSampleRecord  # noqa: E402
+from app.simulation.construction.vacl.schema import (  # noqa: E402
+    AUTHORIZED_TRAINING_ROLES,
+    PreferenceSampleRecord,
+    issue_trusted_actor_context,
+)
 from app.simulation.construction.vacl.trainer import train_continual_rel98_candidate  # noqa: E402
+
+
+def _editable_step_ids(ctx: Any) -> list[str]:
+    steps = (ctx.scene3d.get("formation") or {}).get("steps") or []
+    return [
+        str(st.get("step_id") or "")
+        for st in steps
+        if inspect_step_editability(ctx, str(st.get("step_id") or "")).editable
+    ]
+
+
+def _first_editable_step_id(ctx: Any) -> str:
+    eds = _editable_step_ids(ctx)
+    assert eds, f"No editable steps found in {ctx.problem_id}"
+    return eds[0]
+
+
+def _editable_step_id_for_target(ctx: Any, target_id: str, fallback_idx: int = 0) -> str:
+    steps = (ctx.scene3d.get("formation") or {}).get("steps") or []
+    for st in steps:
+        sid = str(st.get("step_id") or "")
+        info = inspect_step_editability(ctx, sid)
+        if info.editable and any(t == target_id or t.startswith(f"{target_id}_") for t in info.target_ids):
+            return sid
+    eds = _editable_step_ids(ctx)
+    assert eds, f"No editable steps found in {ctx.problem_id}"
+    return eds[min(fallback_idx, len(eds) - 1)]
 
 
 REL98_PATH = BACKEND_DIR / P.UNIFIED_REL98_MODEL2_POLICY_PATH
@@ -113,9 +144,22 @@ def vacl_fixtures() -> dict[str, Any]:
 
 def test_a1_step0_guard_and_b7b_corrective_edit_recomputes_goals_and_student_safe(vacl_fixtures: dict[str, Any]):
     ctx01 = vacl_fixtures["ctx01"]
-    info0 = inspect_step_editability(ctx01, "step_0")
-    assert info0.editable is False
-    assert info0.reason_code == "INITIAL_STEP_NOT_EDITABLE"
+    steps01 = (ctx01.scene3d.get("formation") or {}).get("steps") or []
+    # Every progressive initial-solid step must be locked with INITIAL_STEP_NOT_EDITABLE
+    init_steps = [
+        st for st in steps01
+        if set(st.get("formation_roles") or ()) & {"CONSTRUCT_BASE", "CONSTRUCT_HEIGHT", "CONSTRUCT_LATERAL_BOUNDARY", "CONSTRUCT_TRANSLATED_FACE", "CLOSE_SOLID"}
+    ]
+    assert len(init_steps) >= 2
+    for ist in init_steps:
+        info_init = inspect_step_editability(ctx01, str(ist["step_id"]))
+        assert info_init.editable is False
+        assert info_init.reason_code == "INITIAL_STEP_NOT_EDITABLE"
+
+    # Final/observation step must be locked with READOUT_STEP_NOT_EDITABLE
+    info_last = inspect_step_editability(ctx01, str(steps01[-1]["step_id"]))
+    assert info_last.editable is False
+    assert info_last.reason_code == "READOUT_STEP_NOT_EDITABLE"
 
     out0 = apply_verified_b7b_step_edit(
         ctx01,
@@ -129,9 +173,10 @@ def test_a1_step0_guard_and_b7b_corrective_edit_recomputes_goals_and_student_saf
     assert out0.verified_record.diagnostic_code == "INITIAL_STEP_NOT_EDITABLE"
     assert out0.eligibility_receipt.eligible is False
 
+    ed01 = _first_editable_step_id(ctx01)
     out1 = apply_verified_b7b_step_edit(
         ctx01,
-        step_id="step_1",
+        step_id=ed01,
         edited_instruction="Hạ hình chiếu vuông góc I của E lên (KFG)",
         actor_role="teacher",
         actor_id="t_a1",
@@ -152,7 +197,7 @@ def test_a2_premise_mutation_separated_from_correction(vacl_fixtures: dict[str, 
     ctx57 = vacl_fixtures["ctx57"]
     out = apply_verified_b7b_step_edit(
         ctx57,
-        step_id="step_1",
+        step_id=_first_editable_step_id(ctx57),
         edited_instruction="Xác định trung điểm I của TM",
         actor_role="teacher",
         actor_id="t_a2",
@@ -168,11 +213,13 @@ def test_a2_premise_mutation_separated_from_correction(vacl_fixtures: dict[str, 
 def test_a3_equivalent_invalid_and_non_model2_attributions(vacl_fixtures: dict[str, Any]):
     ctx01 = vacl_fixtures["ctx01"]
     ctx57 = vacl_fixtures["ctx57"]
+    ed01 = _first_editable_step_id(ctx01)
+    ed57 = _first_editable_step_id(ctx57)
 
     # Equivalent alternative -> verified without forced strict preference gradient
     eq_out = apply_verified_b7b_step_edit(
         ctx01,
-        step_id="step_1",
+        step_id=ed01,
         edited_instruction="Hạ hình chiếu vuông góc I của E lên (KFG)",
         actor_role="teacher",
         actor_id="t_a3",
@@ -187,7 +234,7 @@ def test_a3_equivalent_invalid_and_non_model2_attributions(vacl_fixtures: dict[s
     # Invalid edit -> fail-closed
     inv_out = apply_verified_b7b_step_edit(
         ctx01,
-        step_id="step_1",
+        step_id=ed01,
         edited_instruction="Xác định trung điểm I của EF",
         actor_role="teacher",
         actor_id="t_a3",
@@ -202,7 +249,7 @@ def test_a3_equivalent_invalid_and_non_model2_attributions(vacl_fixtures: dict[s
     # Missing dependency
     dep_out = apply_verified_b7b_step_edit(
         ctx57,
-        step_id="step_1",
+        step_id=ed57,
         edited_instruction="Xác định trung điểm I của SA",
         actor_role="teacher",
         actor_id="t_a3",
@@ -212,15 +259,15 @@ def test_a3_equivalent_invalid_and_non_model2_attributions(vacl_fixtures: dict[s
     assert dep_out.verified_record.diagnostic_code == "MISSING_DEPENDENCY"
 
     # Unsupported contract, resource limit, inconclusive, Model 1 attribution
-    uns_out = apply_verified_b7b_step_edit(ctx01, step_id="step_1", edited_instruction="Vẽ đường cong bậc ba tùy ý qua E và F", actor_role="teacher", actor_id="t_a3", revision_id="rev-1", training_permission=True)
+    uns_out = apply_verified_b7b_step_edit(ctx01, step_id=ed01, edited_instruction="Vẽ đường cong bậc ba tùy ý qua E và F", actor_role="teacher", actor_id="t_a3", revision_id="rev-1", training_permission=True)
     assert uns_out.verified_record.classification == "UNSUPPORTED_CONTRACT"
     assert uns_out.verified_record.failure_attribution == "REGISTRY_CONTRACT"
 
-    res_out = apply_verified_b7b_step_edit(ctx01, step_id="step_1", edited_instruction="Hạ hình chiếu vuông góc I của E lên (KFG)", actor_role="teacher", actor_id="t_a3", revision_id="rev-1", training_permission=True, simulate_resource_limit=True)
+    res_out = apply_verified_b7b_step_edit(ctx01, step_id=ed01, edited_instruction="Hạ hình chiếu vuông góc I của E lên (KFG)", actor_role="teacher", actor_id="t_a3", revision_id="rev-1", training_permission=True, simulate_resource_limit=True)
     assert res_out.verified_record.classification == "RESOURCE_LIMITED"
     assert res_out.verified_record.failure_attribution == "M0"
 
-    inc_out = apply_verified_b7b_step_edit(ctx01, step_id="step_1", edited_instruction="Hạ hình chiếu vuông góc I của E lên (KFG)", actor_role="teacher", actor_id="t_a3", revision_id="rev-1", training_permission=True, simulate_inconclusive=True)
+    inc_out = apply_verified_b7b_step_edit(ctx01, step_id=ed01, edited_instruction="Hạ hình chiếu vuông góc I của E lên (KFG)", actor_role="teacher", actor_id="t_a3", revision_id="rev-1", training_permission=True, simulate_inconclusive=True)
     assert inc_out.verified_record.classification == "VERIFICATION_INCONCLUSIVE"
 
     ctx_m1 = build_edit_context_from_plan_result(
@@ -233,7 +280,7 @@ def test_a3_equivalent_invalid_and_non_model2_attributions(vacl_fixtures: dict[s
         model1_verified=False,
         model1_diagnostic_code="SOURCE_OBJECT_MISMATCH",
     )
-    m1_out = apply_verified_b7b_step_edit(ctx_m1, step_id="step_1", edited_instruction="Hạ hình chiếu vuông góc I của E lên (KFG)", actor_role="teacher", actor_id="t_a3", revision_id="rev-1", training_permission=True)
+    m1_out = apply_verified_b7b_step_edit(ctx_m1, step_id=_first_editable_step_id(ctx_m1), edited_instruction="Hạ hình chiếu vuông góc I của E lên (KFG)", actor_role="teacher", actor_id="t_a3", revision_id="rev-1", training_permission=True)
     assert m1_out.verified_record.classification == "MODEL1_SEMANTIC_ERROR"
     assert m1_out.verified_record.failure_attribution == "MODEL1"
     assert m1_out.model1_handoffDiagnostic is not None
@@ -271,9 +318,10 @@ def test_a4_svaf_visual_label_fixes():
 
 def test_b1_client_forgery_hmac_tamper_and_stale_revision(tmp_path: Path, vacl_fixtures: dict[str, Any]):
     ctx01 = vacl_fixtures["ctx01"]
+    ed01 = _first_editable_step_id(ctx01)
     forged = apply_verified_b7b_step_edit(
         ctx01,
-        step_id="step_1",
+        step_id=ed01,
         edited_instruction="Hạ hình chiếu vuông góc I của E lên (KFG)",
         actor_role="teacher",
         actor_id="t_forge",
@@ -287,7 +335,7 @@ def test_b1_client_forgery_hmac_tamper_and_stale_revision(tmp_path: Path, vacl_f
 
     stale = apply_verified_b7b_step_edit(
         ctx01,
-        step_id="step_1",
+        step_id=ed01,
         edited_instruction="Hạ hình chiếu vuông góc I của E lên (KFG)",
         actor_role="teacher",
         actor_id="t_stale",
@@ -300,7 +348,7 @@ def test_b1_client_forgery_hmac_tamper_and_stale_revision(tmp_path: Path, vacl_f
     # Server HMAC signature tamper check inside Curator
     curator = VACLCuratorStore(tmp_path / "curator_hmac.sqlite3")
     valid = apply_verified_b7b_step_edit(
-        ctx01, step_id="step_1", edited_instruction="Hạ hình chiếu vuông góc I của E lên (KFG)",
+        ctx01, step_id=ed01, edited_instruction="Hạ hình chiếu vuông góc I của E lên (KFG)",
         actor_role="teacher", actor_id="t_ok", revision_id="rev-1", training_permission=True, method_cost_comparison="strict_better",
     )
     from dataclasses import replace as _dc_replace
@@ -313,24 +361,56 @@ def test_b1_client_forgery_hmac_tamper_and_stale_revision(tmp_path: Path, vacl_f
     assert cur["reason"] == "FORGED_VERIFICATION_RECEIPT"
 
 
-def test_b2_student_proposal_isolation_and_negative_fixtures(vacl_fixtures: dict[str, Any]):
+def test_b2_student_proposal_isolation_and_negative_fixtures(tmp_path: Path, vacl_fixtures: dict[str, Any]):
+    assert AUTHORIZED_TRAINING_ROLES == frozenset({"teacher", "admin"})
     ctx01 = vacl_fixtures["ctx01"]
+    ed01 = _first_editable_step_id(ctx01)
+
     direct = apply_verified_b7b_step_edit(
-        ctx01, step_id="step_1", edited_instruction="Hạ hình chiếu vuông góc I của E lên (KFG)",
+        ctx01, step_id=ed01, edited_instruction="Hạ hình chiếu vuông góc I của E lên (KFG)",
         actor_role="student", actor_id="stu_direct", revision_id="rev-1", training_permission=False, student_proposal_mode=False,
     )
-    assert direct.verified_record.diagnostic_code == "UNAUTHORIZED_PROPOSAL"
+    assert direct.verified_record.classification == "NOT_TRAINING_ELIGIBLE"
+    assert direct.verified_record.diagnostic_code == "STUDENT_TRAINING_DISABLED"
     assert direct.eligibility_receipt.eligible is False
 
+    # Even with student_proposal_mode=True, runtime student training & proposal ingestion remain completely disabled
     prop = apply_verified_b7b_step_edit(
-        ctx01, step_id="step_1", edited_instruction="Xác định trung điểm I của EF",
+        ctx01, step_id=ed01, edited_instruction="Xác định trung điểm I của EF",
         actor_role="student", actor_id="stu_prop", revision_id="rev-1", training_permission=True, student_proposal_mode=True,
     )
-    assert prop.student_proposal is not None
-    assert prop.verified_record.classification == "VERIFIED_INVALID"
+    assert prop.student_proposal is None
+    assert prop.verified_record.classification == "NOT_TRAINING_ELIGIBLE"
+    assert prop.verified_record.diagnostic_code == "STUDENT_TRAINING_DISABLED"
+    assert prop.eligibility_receipt.eligible is False
+
     ext = extract_98d_preference_samples(ctx01, prop)
-    assert len(ext["negative_fixtures"]) == 1
-    assert ext["negative_fixtures"][0]["is_student_mistake"] is True
+    assert ext["preference_samples"] == []
+    assert ext["negative_fixtures"] == []
+    assert ext["excluded_reason"] == "STUDENT_TRAINING_DISABLED"
+
+    curator = VACLCuratorStore(tmp_path / "rbac_student.sqlite3")
+    ing = curator.ingest_feedback_and_samples(
+        raw_event=prop.raw_event, verified_record=prop.verified_record,
+        eligibility_receipt=prop.eligibility_receipt, preference_samples=ext["preference_samples"],
+        problem_text=ctx01.problem_text,
+    )
+    assert ing["accepted"] is False
+    assert ing["reason"] == "STUDENT_TRAINING_DISABLED"
+    with curator._connect() as conn:
+        assert conn.execute("SELECT COUNT(*) FROM raw_feedback_events").fetchone()[0] == 0
+        assert conn.execute("SELECT COUNT(*) FROM preference_samples").fetchone()[0] == 0
+        assert conn.execute("SELECT COUNT(*) FROM negative_fixtures").fetchone()[0] == 0
+
+    # Admin role IS authorized and still undergoes full math verification (no bypass)
+    admin_tok = issue_trusted_actor_context("admin", "adm_1")
+    adm_inv = apply_verified_b7b_step_edit(
+        ctx01, step_id=ed01, edited_instruction="Xác định trung điểm I của EF",
+        actor_role="admin", actor_id="adm_1", revision_id="rev-1", training_permission=True,
+        auth_context=admin_tok, require_auth_context=True,
+    )
+    assert adm_inv.verified_record.classification == "VERIFIED_INVALID"
+    assert adm_inv.verified_record.l0_l4_passed is False
 
 
 def test_b3_curator_dedup_conflict_ratelimit_sourcecap_pii_perm_and_protected(tmp_path: Path, vacl_fixtures: dict[str, Any]):
@@ -347,7 +427,8 @@ def test_b3_curator_dedup_conflict_ratelimit_sourcecap_pii_perm_and_protected(tm
         max_source_share_in_snapshot=0.50,
     )
 
-    out1 = apply_verified_b7b_step_edit(ctx01, step_id="step_1", edited_instruction="Hạ hình chiếu vuông góc I của E lên (KFG)", actor_role="teacher", actor_id="t1", revision_id="rev-1", training_permission=True, method_cost_comparison="strict_better")
+    ed01 = _first_editable_step_id(ctx01)
+    out1 = apply_verified_b7b_step_edit(ctx01, step_id=ed01, edited_instruction="Hạ hình chiếu vuông góc I của E lên (KFG)", actor_role="teacher", actor_id="t1", revision_id="rev-1", training_permission=True, method_cost_comparison="strict_better")
     ext1 = extract_98d_preference_samples(ctx01, out1)
     assert len(ext1["preference_samples"]) >= 1
     ing1 = curator.ingest_feedback_and_samples(raw_event=out1.raw_event, verified_record=out1.verified_record, eligibility_receipt=out1.eligibility_receipt, preference_samples=ext1["preference_samples"], problem_text=ctx01.problem_text)
@@ -366,7 +447,7 @@ def test_b3_curator_dedup_conflict_ratelimit_sourcecap_pii_perm_and_protected(tm
     d_inv["preferred_features_v5_161"], d_inv["comparison_features_v5_161"] = ps.comparison_features_v5_161, ps.preferred_features_v5_161
     for fk in ("feature_names", "preferred_features_98", "comparison_features_98", "preferred_features_v5_161", "comparison_features_v5_161"):
         d_inv[fk] = tuple(d_inv[fk])
-    out_other = apply_verified_b7b_step_edit(ctx01, step_id="step_1", edited_instruction="Hạ hình chiếu vuông góc I của E lên (KFG)", actor_role="teacher", actor_id="t_conflict", revision_id="rev-1", training_permission=True, method_cost_comparison="non_preferred")
+    out_other = apply_verified_b7b_step_edit(ctx01, step_id=ed01, edited_instruction="Hạ hình chiếu vuông góc I của E lên (KFG)", actor_role="teacher", actor_id="t_conflict", revision_id="rev-1", training_permission=True, method_cost_comparison="non_preferred")
     d_inv["feedback_id"] = out_other.raw_event.feedback_id
     ing_conf = curator.ingest_feedback_and_samples(raw_event=out_other.raw_event, verified_record=out_other.verified_record, eligibility_receipt=out_other.eligibility_receipt, preference_samples=[PreferenceSampleRecord(**d_inv)], problem_text=ctx01.problem_text)
     assert ing_conf["curation_status"] == "CONFLICT_QUARANTINED"
@@ -377,9 +458,9 @@ def test_b3_curator_dedup_conflict_ratelimit_sourcecap_pii_perm_and_protected(tm
     assert curator.is_protected_problem(problem_id="new_id", problem_text=h69_txt, problem_group_key="g") == "PROTECTED_HOLDOUT_TEXT_HASH"
 
     # PII & missing permission
-    pii_out = apply_verified_b7b_step_edit(ctx01, step_id="step_1", edited_instruction="Hạ hình chiếu vuông góc I của E lên (KFG)", actor_role="teacher", actor_id="t_pii", revision_id="rev-1", training_permission=True, client_payload={"email": "a@b.vn"})
+    pii_out = apply_verified_b7b_step_edit(ctx01, step_id=ed01, edited_instruction="Hạ hình chiếu vuông góc I của E lên (KFG)", actor_role="teacher", actor_id="t_pii", revision_id="rev-1", training_permission=True, client_payload={"email": "a@b.vn"})
     assert pii_out.verified_record.diagnostic_code == "PII_DETECTED"
-    perm_out = apply_verified_b7b_step_edit(ctx01, step_id="step_1", edited_instruction="Hạ hình chiếu vuông góc I của E lên (KFG)", actor_role="teacher", actor_id="t_noperm", revision_id="rev-1", training_permission=False)
+    perm_out = apply_verified_b7b_step_edit(ctx01, step_id=ed01, edited_instruction="Hạ hình chiếu vuông góc I của E lên (KFG)", actor_role="teacher", actor_id="t_noperm", revision_id="rev-1", training_permission=False)
     assert perm_out.verified_record.diagnostic_code == "TRAINING_PERMISSION_DENIED"
 
 
@@ -389,8 +470,9 @@ def test_b3_curator_dedup_conflict_ratelimit_sourcecap_pii_perm_and_protected(tm
 
 def test_c1_multistep_state_recovery_and_98d_feature_bridge(vacl_fixtures: dict[str, Any]):
     ctx46 = vacl_fixtures["ctx46"]
+    ed46 = _editable_step_id_for_target(ctx46, "H_M", fallback_idx=0)
     out = apply_verified_b7b_step_edit(
-        ctx46, step_id="step_3", edited_instruction="Hạ hình chiếu vuông góc H của M lên (M'NQ)",
+        ctx46, step_id=ed46, edited_instruction="Hạ hình chiếu vuông góc H của M lên (M'NQ)",
         actor_role="teacher", actor_id="t_c1", revision_id="rev-1", training_permission=True, method_cost_comparison="strict_better",
     )
     ext = extract_98d_preference_samples(ctx46, out)
@@ -413,9 +495,9 @@ def test_c2_and_c3_continual_trainer_and_orchestrator_crash_recovery(tmp_path: P
     reg.initialize_with_baseline(REL98_PATH)
 
     specs = [
-        (vacl_fixtures["ctx01"], "step_1", "Hạ hình chiếu vuông góc I của E lên (KFG)", "tc_1"),
-        (vacl_fixtures["ctx46"], "step_3", "Hạ hình chiếu vuông góc H của M lên (M'NQ)", "tc_2"),
-        (vacl_fixtures["ctx_s2"], "step_1", "Hạ hình chiếu vuông góc H của A lên (SBC)", "tc_3"),
+        (vacl_fixtures["ctx01"], _first_editable_step_id(vacl_fixtures["ctx01"]), "Hạ hình chiếu vuông góc I của E lên (KFG)", "tc_1"),
+        (vacl_fixtures["ctx46"], _editable_step_id_for_target(vacl_fixtures["ctx46"], "H_M", fallback_idx=0), "Hạ hình chiếu vuông góc H của M lên (M'NQ)", "tc_2"),
+        (vacl_fixtures["ctx_s2"], _first_editable_step_id(vacl_fixtures["ctx_s2"]), "Hạ hình chiếu vuông góc H của A lên (SBC)", "tc_3"),
     ]
     for ctx, sid, instr, actor in specs:
         out = apply_verified_b7b_step_edit(ctx, step_id=sid, edited_instruction=instr, actor_role="teacher", actor_id=actor, revision_id="rev-1", training_permission=True, method_cost_comparison="strict_better")
