@@ -11,13 +11,20 @@
     "integrated-product-completion"
   ],
   "cache_version": "166",
-  "verdict": "INTEGRATED_PRODUCT_RELEASE_COMPLETED",
+  "verdict": "INTEGRATED_PRODUCT_RELEASE_CLOSED",
+  "closure_date": "2026-12-06",
+  "closure_baseline_head": "9d8dfa04a",
+  "closure_commits": [
+    "3f0b679de",
+    "a44a74519"
+  ],
   "resend_emails_sent": 0,
   "resend_quota_preserved": "1/4",
   "live_ai_calls": 0,
   "limitations": [
     "PERSONAL_PREVIEW_ROLLOUT_DEFERRED_BY_OWNER",
     "RESEND_LIVE_VERIFICATION_NOT_RUN",
+    "POSTGRESQL_16_VERIFICATION_NOT_RUN",
     "PHYSICAL_DEVICE_VERIFICATION — NOT RUN",
     "DEFERRED_BY_OWNER — BACKEND_RESEARCH_IN_PROGRESS",
     "P24 — NOT EXECUTED"

@@ -38,5 +38,49 @@
     "lock_cache_identity_verify": "PASS (CACHE_VERSION=166)",
     "publication_safety_range": "PASS",
     "audit_docs_information_architecture": "PASS"
+  },
+  "account_recovery_final_closure": {
+    "date": "2026-12-06",
+    "baseline_head": "9d8dfa04a",
+    "commits": ["3f0b679de", "a44a74519"],
+    "svg_line_ending_hygiene": {
+      "gitattributes_lf_rule": "frontend/public/assets/library/samples/*.svg text eol=lf",
+      "fresh_windows_autocrlf_checkout": "i/lf w/lf (11/11 SVG)",
+      "sample_thumbnail_assets_test": "2 passed, 0 failed"
+    },
+    "frontend": {
+      "tsc_no_emit": "PASS",
+      "tsc_b": "PASS",
+      "vite_build": "PASS (143 modules, /assets/index-TxtYnWcG.js)",
+      "dist_svg_count": 11,
+      "dist_webp_count": 0,
+      "leak_count": 0,
+      "vitest_full": "212/212 files, 2422/2422 passed (162.27s)"
+    },
+    "backend": {
+      "recovery_security_concurrency_6_files": "140 passed, 2 upstream Starlette/FastAPI TestClient deprecation warnings (263.58s)",
+      "resend_preflight_check": "PASS (provider=resend, enabled=true, available=true, senderDomain=mail.hoclieu.tech, issues=[])",
+      "resend_live_verification": "RESEND_LIVE_VERIFICATION_NOT_RUN (1/4 quota preserved)",
+      "postgres_verification": "POSTGRESQL_16_VERIFICATION_NOT_RUN (docker_engine_offline)"
+    },
+    "e2e_cross_browser_and_smoke": {
+      "browsers_passed": ["chromium", "firefox", "webkit"],
+      "mobile_emulation": "Pixel 7",
+      "physical_device_verification": "PHYSICAL_DEVICE_VERIFICATION — NOT RUN",
+      "route_switch_race_clean": true,
+      "backend_unavailable_404_simplified": true,
+      "email_disabled_200_false": true,
+      "landing_overflow_px": 0,
+      "library_2tab_11_svg": true,
+      "share_minimal_0_canvas_0_webp": true,
+      "mobile_composer_split_menu": true
+    },
+    "governance": {
+      "lock_cache_identity_verify": "PASS (CACHE_VERSION=166)",
+      "freeze_evaluation_candidate_historical": "PASS (fa4a8f6dc)",
+      "audit_docs_information_architecture": "PASS (0 broken links, 0 secret leaks)",
+      "code_index_sync_test": "3 passed, 0 failed",
+      "publication_safety_range": "PASS"
+    }
   }
 }
