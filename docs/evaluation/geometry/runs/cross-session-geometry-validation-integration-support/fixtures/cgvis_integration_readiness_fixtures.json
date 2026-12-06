@@ -1,0 +1,368 @@
+{
+  "schema_version": "cgvis-integration-readiness-fixtures/1",
+  "generated_at_utc": "2026-12-06T07:43:19.773251+00:00",
+  "run_id": "cross-session-geometry-validation-integration-support",
+  "g1_effective_rel98_config": {
+    "baseline": {
+      "engine": "optimized-s2-cpseq-stage-b-progress",
+      "profile": "unified_rel98_consolidated",
+      "sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+      "weights_sha256": "3417fb2678a680d945e5b121e6b9a0455e6a63832c73aaff55b46b8d2a4b6bca",
+      "rel98_feature_dim": 98,
+      "timeout_mode": "work_units",
+      "work_units": 4096,
+      "stage_b_progress_window": 128,
+      "guide_loaded": true,
+      "runtime_identity_digest": "ec77503a16fa2ebaf7ad8ba634bd9f5c26525caf1239584e0897a91f7cd01147",
+      "expected_runtime_identity_digest": "ec77503a16fa2ebaf7ad8ba634bd9f5c26525caf1239584e0897a91f7cd01147"
+    },
+    "baseline_valid": true,
+    "drift_detectors_passed": 7,
+    "drift_detectors_total": 7,
+    "drift_detectors": [
+      {
+        "detector_id": "G1_DRIFT_WRONG_ENGINE",
+        "injected_mutation": {
+          "engine": "optimized-s2"
+        },
+        "expected_code": "WRONG_ENGINE",
+        "detected": true,
+        "actual_codes": [
+          "WRONG_ENGINE"
+        ]
+      },
+      {
+        "detector_id": "G1_DRIFT_WRONG_ARTIFACT",
+        "injected_mutation": {
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "expected_code": "WRONG_ARTIFACT_OR_PROFILE",
+        "detected": true,
+        "actual_codes": [
+          "WRONG_ARTIFACT_OR_PROFILE"
+        ]
+      },
+      {
+        "detector_id": "G1_DRIFT_WRONG_TIMEOUT_MODE",
+        "injected_mutation": {
+          "timeout_mode": "wall_clock"
+        },
+        "expected_code": "WRONG_TIMEOUT_MODE",
+        "detected": true,
+        "actual_codes": [
+          "WRONG_TIMEOUT_MODE"
+        ]
+      },
+      {
+        "detector_id": "G1_DRIFT_WRONG_WORK_UNITS",
+        "injected_mutation": {
+          "work_units": 512
+        },
+        "expected_code": "WRONG_WORK_UNITS",
+        "detected": true,
+        "actual_codes": [
+          "WRONG_WORK_UNITS"
+        ]
+      },
+      {
+        "detector_id": "G1_DRIFT_MISSING_W128",
+        "injected_mutation": {
+          "stage_b_progress_window": null
+        },
+        "expected_code": "MISSING_W128",
+        "detected": true,
+        "actual_codes": [
+          "MISSING_W128"
+        ]
+      },
+      {
+        "detector_id": "G1_DRIFT_SILENT_FALLBACK",
+        "injected_mutation": {
+          "guide_loaded": false
+        },
+        "expected_code": "SILENT_FALLBACK_TO_M0",
+        "detected": true,
+        "actual_codes": [
+          "SILENT_FALLBACK_TO_M0"
+        ]
+      },
+      {
+        "detector_id": "G1_DRIFT_UNEXPECTED_RUNTIME_IDENTITY",
+        "injected_mutation": {
+          "runtime_identity_digest": "stale-container-fp"
+        },
+        "expected_code": "UNEXPECTED_RUNTIME_IDENTITY",
+        "detected": true,
+        "actual_codes": [
+          "UNEXPECTED_RUNTIME_IDENTITY"
+        ]
+      }
+    ]
+  },
+  "g2_student_http_leakage_audit": {
+    "circ_positive_bundles_reused": 6,
+    "circ_positive_all_valid": true,
+    "circ_positive_audits": [
+      {
+        "fixture_id": "single_plan_volume_radical",
+        "case_id": "P75_70_m0_regtri_vol",
+        "valid": true,
+        "issues": []
+      },
+      {
+        "fixture_id": "multi_plan_volume_radical",
+        "case_id": "P75_70_m0_regtri_vol",
+        "valid": true,
+        "issues": []
+      },
+      {
+        "fixture_id": "multi_plan_distance",
+        "case_id": "P75_01_dpp_rect_pyr",
+        "valid": true,
+        "issues": []
+      },
+      {
+        "fixture_id": "multi_plan_angle",
+        "case_id": "P75_11_alp_cuboid",
+        "valid": true,
+        "issues": []
+      },
+      {
+        "fixture_id": "multi_plan_other",
+        "case_id": "P75_41_sph_cuboid_r",
+        "valid": true,
+        "issues": []
+      },
+      {
+        "fixture_id": "multi_plan_volume",
+        "case_id": "P75_44_sph_sq_vol",
+        "valid": true,
+        "issues": []
+      }
+    ],
+    "given_premise_preservation_passed": true,
+    "adversarial_surfaces_rejected": 10,
+    "adversarial_surfaces_total": 10,
+    "adversarial_probes": [
+      {
+        "probe_id": "G2_01_route_d_answers",
+        "rejected": true,
+        "findings": [
+          "prohibited_http_key:http.route_d.answers"
+        ]
+      },
+      {
+        "probe_id": "G2_02_route_d_answer_exact",
+        "rejected": true,
+        "findings": [
+          "prohibited_http_key:http.route_d.answer_exact"
+        ]
+      },
+      {
+        "probe_id": "G2_03_dc_answer",
+        "rejected": true,
+        "findings": [
+          "prohibited_http_key:http.dynamic_construction.answer"
+        ]
+      },
+      {
+        "probe_id": "G2_04_alternate_plan_answers",
+        "rejected": true,
+        "findings": [
+          "prohibited_http_key:http.dynamic_construction.bundle.plans[1].answers",
+          "bundle.plans[1].answers"
+        ]
+      },
+      {
+        "probe_id": "G2_05_nested_computed_quantity",
+        "rejected": true,
+        "findings": [
+          "bundle.plans[0].scene3d.objects[10].display_value"
+        ]
+      },
+      {
+        "probe_id": "G2_06_computed_value_in_learner_text",
+        "rejected": true,
+        "findings": [
+          "plan[0].psg.pstep_0.learner_text discloses solution phrasing: 'Kết quả = a²√13'",
+          "plan[0].psg.pstep_0.learner_text leaks 'a²√13': 'Kết quả = a²√13'"
+        ]
+      },
+      {
+        "probe_id": "G2_07_forged_or_unverified_parity",
+        "rejected": true,
+        "findings": [
+          "answer_parity_verified is not True"
+        ]
+      },
+      {
+        "probe_id": "G2_08_legacy_166_unprojected_envelope",
+        "rejected": true,
+        "findings": [
+          "missing or invalid student_projection_version"
+        ]
+      },
+      {
+        "probe_id": "G2_09_learning_history_entry_answer",
+        "rejected": true,
+        "findings": [
+          "prohibited_http_key:http.LearningHistoryEntry.final_answer"
+        ]
+      },
+      {
+        "probe_id": "G2_10_shared_simulation_goal_answers",
+        "rejected": true,
+        "findings": [
+          "prohibited_http_key:http.SharedSimulation.goal_answers"
+        ]
+      }
+    ],
+    "http_student_answer_disclosure_release_blocker": "OPEN"
+  },
+  "g3_cache_isolation_contracts": {
+    "contracts_passed": 8,
+    "contracts_total": 8,
+    "contracts": [
+      {
+        "contract_id": "G3_01_cache_version_166_untouched",
+        "passed": true,
+        "observed": "166"
+      },
+      {
+        "contract_id": "G3_02_off_mode_suffix_empty",
+        "passed": true,
+        "observed": {
+          "off": "166:route-d",
+          "default_unset": "166:route-d:dyn:3e9d4e050e75"
+        }
+      },
+      {
+        "contract_id": "G3_03_shadow_mode_isolated_from_serving_policy",
+        "passed": true,
+        "observed": "166:route-d"
+      },
+      {
+        "contract_id": "G3_04_experimental_mode_adds_dyn_suffix",
+        "passed": true,
+        "observed": "166:route-d:dyn:b81dad5ff973"
+      },
+      {
+        "contract_id": "G3_05_engine_switch_changes_cache_policy_hash",
+        "passed": true,
+        "observed": [
+          "166:route-d:dyn:b81dad5ff973",
+          "166:route-d:dyn:a1a6ca37bdd9"
+        ]
+      },
+      {
+        "contract_id": "G3_06_profile_switch_changes_cache_policy_hash",
+        "passed": true,
+        "observed": [
+          "166:route-d:dyn:b81dad5ff973",
+          "166:route-d:dyn:73e664b3ed96"
+        ]
+      },
+      {
+        "contract_id": "G3_07_transient_deferred_never_cached",
+        "passed": true,
+        "observed": {
+          "deferred_true": true,
+          "attached_false": true
+        }
+      },
+      {
+        "contract_id": "G3_08_legacy_166_isolated_from_dyn_and_work_units_observation",
+        "passed": true,
+        "work_units_in_suffix": false,
+        "note": "work_units/timeout_mode are runtime execution budget params not hashed in dynamic_cache_policy_suffix (gap documented for Coordinated Integration)."
+      }
+    ]
+  },
+  "g4_e2e_reference_contracts": {
+    "contracts_passed": 8,
+    "contracts_total": 8,
+    "contracts": [
+      {
+        "contract_id": "G4_01_SERVED_POLYHEDRON",
+        "kind": "served_polyhedron",
+        "observed": {
+          "l3_status": "SERVED",
+          "l3_code": null,
+          "bridge_accepted": true,
+          "b7b_status": "GOAL_VERIFIED"
+        },
+        "passed": true
+      },
+      {
+        "contract_id": "G4_02_SERVED_MULTIGOAL",
+        "kind": "served_multigoal",
+        "observed": {
+          "l3_status": "SERVED",
+          "l3_code": null,
+          "bridge_accepted": true,
+          "b7b_status": "GOAL_VERIFIED"
+        },
+        "passed": true
+      },
+      {
+        "contract_id": "G4_03_SERVED_CURVED_SOLID",
+        "kind": "served_curved_solid",
+        "observed": {
+          "l3_status": "SERVED",
+          "l3_code": null,
+          "bridge_accepted": true,
+          "b7b_status": "GOAL_VERIFIED"
+        },
+        "passed": true
+      },
+      {
+        "contract_id": "G4_04_SERVED_AXIAL_SECTION",
+        "kind": "served_axial_section",
+        "observed": {
+          "l3_status": "SERVED",
+          "l3_code": null,
+          "bridge_accepted": true,
+          "b7b_status": "GOAL_VERIFIED"
+        },
+        "passed": true
+      },
+      {
+        "contract_id": "G4_05_HIGHLIGHT_MISSING_GOAL_BOUNDARY",
+        "kind": "bridge_boundary",
+        "observed": {
+          "l3_status": "SERVED",
+          "l3_code": null,
+          "bridge_accepted": false,
+          "bridge_reason": "MISSING_GOAL"
+        },
+        "passed": true
+      },
+      {
+        "contract_id": "G4_06_MISSING_DIMENSION_FAIL_CLOSED",
+        "kind": "refused_missing_dimension",
+        "observed": {
+          "l3_status": "REFUSED",
+          "l3_code": "MISSING_DIMENSION"
+        },
+        "passed": true
+      },
+      {
+        "contract_id": "G4_07_AMBIGUOUS_FACT_CLARIFICATION",
+        "kind": "refused_ambiguous_fact",
+        "observed": {
+          "l3_status": "REFUSED",
+          "l3_code": "AMBIGUOUS_FACT"
+        },
+        "passed": true
+      },
+      {
+        "contract_id": "G4_08_OUT_OF_SCOPE_DOMAIN_GATE",
+        "kind": "out_of_scope_gate",
+        "expected": "gate_out_of_scope",
+        "observed": "gate_out_of_scope",
+        "passed": true
+      }
+    ]
+  },
+  "verdict": "INTEGRATION_FIXTURES_READY"
+}

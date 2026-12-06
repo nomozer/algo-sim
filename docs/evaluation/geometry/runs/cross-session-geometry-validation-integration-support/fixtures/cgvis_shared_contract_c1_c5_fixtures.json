@@ -1,0 +1,85 @@
+{
+  "schema_version": "cgvis-shared-contract-c1-c5-fixtures/1",
+  "generated_at_utc": "2026-12-06T07:43:15.395702+00:00",
+  "run_id": "cross-session-geometry-validation-integration-support",
+  "circ_spec_reference": "docs/evaluation/geometry/runs/coordinated-integration-reliability-closure/SHARED_CONTRACT_C1_C5_INTEGRATION_SPECIFICATION.md",
+  "fixtures_count": 7,
+  "all_fixtures_passed": true,
+  "deferred_without_code_edit": [
+    "C1",
+    "C2_highlight_geometry_goal_mapping",
+    "C4_implicit_sphere_target"
+  ],
+  "fixtures": [
+    {
+      "fixture_id": "CGVIS_C3_POS_CONE_AXIAL",
+      "contract": "C3",
+      "polarity": "positive",
+      "expected_l3_status": "SERVED",
+      "actual_l3_status": "SERVED",
+      "actual_l3_code": null,
+      "passed": true,
+      "b7b_status": "GOAL_VERIFIED",
+      "wall_ms": 1.86
+    },
+    {
+      "fixture_id": "CGVIS_C3_NEG_SYNC_H04",
+      "contract": "C3",
+      "polarity": "fail_closed_negative",
+      "expected_l3_status": "REFUSED",
+      "actual_l3_status": "REFUSED",
+      "actual_l3_code": "SOURCE_OBJECT_MISMATCH",
+      "passed": true
+    },
+    {
+      "fixture_id": "CGVIS_C5_NEG_FH_56",
+      "contract": "C5",
+      "polarity": "fail_closed_negative",
+      "expected_l3_status": "REFUSED",
+      "actual_l3_status": "REFUSED",
+      "actual_l3_code": "CONDITIONAL_CLAUSE",
+      "passed": true
+    },
+    {
+      "fixture_id": "CGVIS_C5_POS_CUBOID_UNCONDITIONAL",
+      "contract": "C5",
+      "polarity": "positive",
+      "expected_l3_status": "SERVED",
+      "actual_l3_status": "SERVED",
+      "actual_l3_code": null,
+      "passed": true,
+      "b7b_status": "GOAL_VERIFIED",
+      "wall_ms": 259.94
+    },
+    {
+      "fixture_id": "CGVIS_C5_NEG_P75_70_V_SHORTHAND",
+      "contract": "C5",
+      "polarity": "fail_closed_negative",
+      "expected_l3_status": "REFUSED",
+      "actual_l3_status": "REFUSED",
+      "actual_l3_code": "SOURCE_OBJECT_MISMATCH",
+      "passed": true
+    },
+    {
+      "fixture_id": "CGVIS_C5_POS_CONSTRAINED_SECTION",
+      "contract": "C5",
+      "polarity": "positive",
+      "expected_l3_status": "SERVED",
+      "actual_l3_status": "SERVED",
+      "actual_l3_code": null,
+      "passed": true,
+      "b7b_status": "GOAL_VERIFIED",
+      "wall_ms": 9.12
+    },
+    {
+      "fixture_id": "CGVIS_C5_HIGHLIGHT_GEOMETRY_MISSING_GOAL_SPEC",
+      "contract": "C2/C5",
+      "polarity": "coordinated_contract_boundary",
+      "l3_status": "SERVED",
+      "bridge_accepted": false,
+      "bridge_source_gate_code": "MISSING_GOAL",
+      "passed": true,
+      "coordinated_change_needed": "Map highlight_geometry simulation_goal (on pure construction problems without math_goals) -> construction target GoalSpec during Coordinated Integration."
+    }
+  ]
+}
