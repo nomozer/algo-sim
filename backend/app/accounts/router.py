@@ -15,6 +15,7 @@ Ba luật xuyên suốt file này:
 
 from __future__ import annotations
 
+import contextlib
 import csv
 import hashlib
 import io
@@ -1822,11 +1823,37 @@ def _email_cooldown_remaining(db, user_id: int, purpose: str) -> int:
     return max(0, int(remaining.total_seconds()) + 1) if remaining.total_seconds() > 0 else 0
 
 
+_SQLITE_RECOVERY_LOCKS_GUARD = threading.Lock()
+_SQLITE_RECOVERY_LOCKS: dict[int, threading.RLock] = {}
+
+
 def _lock_user_for_recovery(db, user_id: int) -> None:
     """Tuần tự hóa các giao dịch phát hành/xác minh/tiêu thụ khôi phục mật khẩu trên PostgreSQL theo tài khoản."""
     bind = db.get_bind() if hasattr(db, "get_bind") else None
     if bind is not None and bind.dialect.name == "postgresql":
         db.execute(select(User.id).where(User.id == user_id).with_for_update()).scalar_one_or_none()
+
+
+@contextlib.contextmanager
+def _user_recovery_lock(db, user_id: int):
+    """Tuần tự hóa các thao tác khôi phục/xác minh theo tài khoản trên cả PostgreSQL (FOR UPDATE) và SQLite (per-user RLock)."""
+    bind = db.get_bind() if hasattr(db, "get_bind") else None
+    if bind is not None and bind.dialect.name == "postgresql":
+        _lock_user_for_recovery(db, user_id)
+        yield
+        return
+    if bind is not None and bind.dialect.name == "sqlite":
+        with _SQLITE_RECOVERY_LOCKS_GUARD:
+            lock = _SQLITE_RECOVERY_LOCKS.get(user_id)
+            if lock is None:
+                lock = threading.RLock()
+                _SQLITE_RECOVERY_LOCKS[user_id] = lock
+        with lock:
+            # Kết thúc snapshot đọc trước lock để giao dịch thấy đầy đủ thay đổi đã commit từ luồng trước.
+            db.rollback()
+            yield
+        return
+    yield
 
 
 def _send_email_with_token_rollback(
@@ -1964,46 +1991,49 @@ def forgot_password(
         }
 
     _ensure_admin_tables(caller.db)
-    user = caller.db.execute(select(User).where(User.email == clean_email)).scalar_one_or_none()
-    if user is not None and user.role != "admin":
-        _lock_user_for_recovery(caller.db, user.id)
-    meta_row = _get_user_meta_row(caller.db, user.id) if user is not None else None
-    eligible = (
-        user is not None
-        # Admin không khôi phục qua kênh công khai — chỉ qua `scripts/manage_admin.py` trên máy chủ.
-        and user.role != "admin"
-        and not (meta_row is not None and meta_row.status in ("suspended", "pending_activation"))
-        and _email_cooldown_remaining(caller.db, user.id, tokens.PURPOSE_PASSWORD_RESET) == 0
-    )
-    link = None
-    otp_code = None
-    if eligible and mailer.public_app_url() is not None:
-        tokens.revoke_password_reset_artifacts(caller.db, user.id)
-        raw = tokens.issue_token(caller.db, user=user, purpose=tokens.PURPOSE_PASSWORD_RESET)
-        otp_code = tokens.issue_otp_code(caller.db, user=user, purpose=tokens.PURPOSE_PASSWORD_RESET_OTP)
-        link = _app_link("/reset", reset_token=raw)
-    if eligible and link is not None and otp_code is not None:
-        ttl = int(tokens.token_ttl(tokens.PURPOSE_PASSWORD_RESET).total_seconds() // 60)
-        meta = _ensure_user_meta_row(caller.db, user.id)
-        meta.password_reset_requested_at = datetime.now(timezone.utc).strftime("%d/%m/%Y · %H:%M")
-        caller.db.flush()
-        background_tasks.add_task(
-            _send_email_with_token_rollback,
-            email_templates.password_reset_email(
-                to=user.email,
-                link=link,
-                ttl_minutes=ttl,
-                otp_code=otp_code,
-            ),
-            user_id=user.id,
-            revoke_purposes=(
-                tokens.PURPOSE_PASSWORD_RESET,
-                tokens.PURPOSE_PASSWORD_RESET_OTP,
-            ),
-        )
-        _security_log.info("password_reset_requested user_id=%s", user.id)
-
-    caller.db.commit()
+    peek_user = caller.db.execute(select(User).where(User.email == clean_email)).scalar_one_or_none()
+    target_uid = int(peek_user.id) if (peek_user is not None and peek_user.role != "admin") else None
+    if target_uid is not None:
+        with _user_recovery_lock(caller.db, target_uid):
+            user = caller.db.get(User, target_uid)
+            meta_row = _get_user_meta_row(caller.db, user.id) if user is not None else None
+            eligible = (
+                user is not None
+                # Admin không khôi phục qua kênh công khai — chỉ qua `scripts/manage_admin.py` trên máy chủ.
+                and user.role != "admin"
+                and not (meta_row is not None and meta_row.status in ("suspended", "pending_activation"))
+                and _email_cooldown_remaining(caller.db, user.id, tokens.PURPOSE_PASSWORD_RESET) == 0
+            )
+            link = None
+            otp_code = None
+            if eligible and mailer.public_app_url() is not None:
+                tokens.revoke_password_reset_artifacts(caller.db, user.id)
+                raw = tokens.issue_token(caller.db, user=user, purpose=tokens.PURPOSE_PASSWORD_RESET)
+                otp_code = tokens.issue_otp_code(caller.db, user=user, purpose=tokens.PURPOSE_PASSWORD_RESET_OTP)
+                link = _app_link("/reset", reset_token=raw)
+            if eligible and link is not None and otp_code is not None:
+                ttl = int(tokens.token_ttl(tokens.PURPOSE_PASSWORD_RESET).total_seconds() // 60)
+                meta = _ensure_user_meta_row(caller.db, user.id)
+                meta.password_reset_requested_at = datetime.now(timezone.utc).strftime("%d/%m/%Y · %H:%M")
+                caller.db.flush()
+                background_tasks.add_task(
+                    _send_email_with_token_rollback,
+                    email_templates.password_reset_email(
+                        to=user.email,
+                        link=link,
+                        ttl_minutes=ttl,
+                        otp_code=otp_code,
+                    ),
+                    user_id=user.id,
+                    revoke_purposes=(
+                        tokens.PURPOSE_PASSWORD_RESET,
+                        tokens.PURPOSE_PASSWORD_RESET_OTP,
+                    ),
+                )
+                _security_log.info("password_reset_requested user_id=%s", user.id)
+            caller.db.commit()
+    else:
+        caller.db.commit()
     return {
         "ok": True,
         "smtpConfigured": True,
@@ -2033,43 +2063,49 @@ def verify_recovery_code(
         raise HTTPException(400, _INVALID_RECOVERY_OTP)
 
     _ensure_admin_tables(caller.db)
-    user = caller.db.execute(select(User).where(User.email == clean_email)).scalar_one_or_none()
-    if user is not None and user.role != "admin":
-        _lock_user_for_recovery(caller.db, user.id)
-    meta_row = _get_user_meta_row(caller.db, user.id) if user is not None else None
-    if (
-        user is None
-        or user.role == "admin"
-        or (meta_row is not None and meta_row.status in ("suspended", "pending_activation"))
-    ):
+    peek_user = caller.db.execute(select(User).where(User.email == clean_email)).scalar_one_or_none()
+    if peek_user is None or peek_user.role == "admin":
         tokens.dummy_otp_compare()
         raise HTTPException(400, _INVALID_RECOVERY_OTP)
 
-    rec, otp_status = tokens.verify_and_consume_otp(
-        caller.db,
-        user=user,
-        code=clean_code,
-        purpose=tokens.PURPOSE_PASSWORD_RESET_OTP,
-    )
-    if rec is None:
-        # Bắt buộc commit bộ đếm thử sai / thu hồi challenge trước khi ném HTTPException để tránh rollback.
-        caller.db.commit()
-        if otp_status == "exhausted":
-            raise HTTPException(400, _OTP_EXHAUSTED_MESSAGE)
-        raise HTTPException(400, _INVALID_RECOVERY_OTP)
+    target_uid = int(peek_user.id)
+    with _user_recovery_lock(caller.db, target_uid):
+        user = caller.db.get(User, target_uid)
+        meta_row = _get_user_meta_row(caller.db, user.id) if user is not None else None
+        if (
+            user is None
+            or user.role == "admin"
+            or (meta_row is not None and meta_row.status in ("suspended", "pending_activation"))
+        ):
+            tokens.dummy_otp_compare()
+            raise HTTPException(400, _INVALID_RECOVERY_OTP)
 
-    _clear_auth_rate_limit("verify_recovery_code", request, clean_email)
-    tokens.revoke_user_tokens(caller.db, user.id, purpose=tokens.PURPOSE_PASSWORD_RESET)
-    grant = tokens.issue_token(caller.db, user=user, purpose=tokens.PURPOSE_PASSWORD_RESET_GRANT)
-    expires_in = int(tokens.token_ttl(tokens.PURPOSE_PASSWORD_RESET_GRANT).total_seconds())
-    caller.db.flush()
-    _security_log.info("password_reset_otp_verified user_id=%s", user.id)
-    return {
-        "ok": True,
-        "verified": True,
-        "resetToken": grant,
-        "expiresInSeconds": expires_in,
-    }
+        rec, otp_status = tokens.verify_and_consume_otp(
+            caller.db,
+            user=user,
+            code=clean_code,
+            purpose=tokens.PURPOSE_PASSWORD_RESET_OTP,
+        )
+        if rec is None:
+            # Bắt buộc commit bộ đếm thử sai / thu hồi challenge trước khi ném HTTPException để tránh rollback.
+            caller.db.commit()
+            if otp_status == "exhausted":
+                raise HTTPException(400, _OTP_EXHAUSTED_MESSAGE)
+            raise HTTPException(400, _INVALID_RECOVERY_OTP)
+
+        _clear_auth_rate_limit("verify_recovery_code", request, clean_email)
+        tokens.revoke_user_tokens(caller.db, user.id, purpose=tokens.PURPOSE_PASSWORD_RESET)
+        grant = tokens.issue_token(caller.db, user=user, purpose=tokens.PURPOSE_PASSWORD_RESET_GRANT)
+        expires_in = int(tokens.token_ttl(tokens.PURPOSE_PASSWORD_RESET_GRANT).total_seconds())
+        caller.db.flush()
+        _security_log.info("password_reset_otp_verified user_id=%s", user.id)
+        caller.db.commit()
+        return {
+            "ok": True,
+            "verified": True,
+            "resetToken": grant,
+            "expiresInSeconds": expires_in,
+        }
 
 
 @router.post("/auth/reset-password")
@@ -2094,36 +2130,40 @@ def reset_password(
             raw_token,
             purposes=(tokens.PURPOSE_PASSWORD_RESET_GRANT, tokens.PURPOSE_PASSWORD_RESET),
         )
-        if peek_uid is not None:
-            _lock_user_for_recovery(caller.db, peek_uid)
-        rec = tokens.consume_token(caller.db, raw_token, purpose=tokens.PURPOSE_PASSWORD_RESET_GRANT)
-        if rec is None:
-            rec = tokens.consume_token(caller.db, raw_token, purpose=tokens.PURPOSE_PASSWORD_RESET)
-        target_user = caller.db.get(User, int(rec.user_id)) if rec is not None else None
-        meta_row = _get_user_meta_row(caller.db, target_user.id) if target_user is not None else None
-        expected_email = service.normalize_email(body.email) if body.email else ""
-        if (
-            rec is None
-            or target_user is None
-            or target_user.role == "admin"
-            or rec.email != target_user.email
-            or (expected_email and rec.email != expected_email)
-            or (meta_row is not None and meta_row.status in ("suspended", "pending_activation"))
-        ):
+        if peek_uid is None:
+            tokens.dummy_otp_compare()
             raise HTTPException(400, _INVALID_RESET_TOKEN)
+        with _user_recovery_lock(caller.db, peek_uid):
+            rec = tokens.consume_token(caller.db, raw_token, purpose=tokens.PURPOSE_PASSWORD_RESET_GRANT)
+            if rec is None:
+                rec = tokens.consume_token(caller.db, raw_token, purpose=tokens.PURPOSE_PASSWORD_RESET)
+            target_user = caller.db.get(User, int(rec.user_id)) if rec is not None else None
+            meta_row = _get_user_meta_row(caller.db, target_user.id) if target_user is not None else None
+            expected_email = service.normalize_email(body.email) if body.email else ""
+            if (
+                rec is None
+                or target_user is None
+                or target_user.role == "admin"
+                or rec.email != target_user.email
+                or (expected_email and rec.email != expected_email)
+                or (meta_row is not None and meta_row.status in ("suspended", "pending_activation"))
+            ):
+                caller.db.rollback()
+                raise HTTPException(400, _INVALID_RESET_TOKEN)
 
-        service.set_password(caller.db, target_user, body.newPassword)
-        target_user.must_change_password = False
-        tokens.revoke_password_reset_artifacts(caller.db, target_user.id)
-        _revoke_user_sessions(caller.db, target_user.id)
-        # Nhận được thư đặt lại = sở hữu hộp thư: đánh dấu email đã xác minh.
-        tokens.mark_email_verified(caller.db, target_user, method="password_reset")
-        if meta_row is not None:
-            meta_row.password_reset_requested_at = None
-        caller.db.flush()
-        _security_log.info("password_reset_completed user_id=%s", target_user.id)
-        _queue_password_changed_email(target_user, background_tasks)
-        return {"ok": True, "updated": True}
+            service.set_password(caller.db, target_user, body.newPassword)
+            target_user.must_change_password = False
+            tokens.revoke_password_reset_artifacts(caller.db, target_user.id)
+            _revoke_user_sessions(caller.db, target_user.id)
+            # Nhận được thư đặt lại = sở hữu hộp thư: đánh dấu email đã xác minh.
+            tokens.mark_email_verified(caller.db, target_user, method="password_reset")
+            if meta_row is not None:
+                meta_row.password_reset_requested_at = None
+            caller.db.flush()
+            _security_log.info("password_reset_completed user_id=%s", target_user.id)
+            _queue_password_changed_email(target_user, background_tasks)
+            caller.db.commit()
+            return {"ok": True, "updated": True}
 
     if caller.user is not None and caller.user.must_change_password:
         try:
@@ -2465,37 +2505,53 @@ def verify_email(body: VerifyEmailBody, request: Request, caller: Caller = Depen
                 "Mã xác minh phải gồm đúng 6 chữ số." if caller.user is not None else _INVALID_VERIFY_OTP,
             )
 
-        target_meta = _get_user_meta_row(caller.db, target_user.id) if target_user is not None else None
-        if (
-            target_user is None
-            or target_user.role == "admin"
-            or (target_meta is not None and target_meta.status in ("suspended", "pending_activation"))
-        ):
+        if target_user is None or target_user.role == "admin":
             tokens.dummy_otp_compare()
             raise HTTPException(400, _INVALID_VERIFY_OTP)
 
-        _lock_user_for_recovery(caller.db, target_user.id)
-        rec, otp_status = tokens.verify_and_consume_otp(
-            caller.db,
-            user=target_user,
-            code=raw_code,
-            purpose=tokens.PURPOSE_EMAIL_VERIFICATION_OTP,
-        )
-        if rec is None:
-            caller.db.commit()
-            if caller.user is None:
+        target_uid = int(target_user.id)
+        has_caller_user = caller.user is not None
+        caller_uid = int(caller.user.id) if caller.user is not None else None
+        with _user_recovery_lock(caller.db, target_uid):
+            locked_user = caller.db.get(User, target_uid)
+            if (
+                locked_user is not None
+                and caller_uid is not None
+                and caller_uid == locked_user.id
+                and tokens.is_email_verified(caller.db, locked_user)
+            ):
+                return {"ok": True, "verified": True, "alreadyVerified": True}
+            target_meta = _get_user_meta_row(caller.db, locked_user.id) if locked_user is not None else None
+            if (
+                locked_user is None
+                or locked_user.role == "admin"
+                or (target_meta is not None and target_meta.status in ("suspended", "pending_activation"))
+            ):
+                tokens.dummy_otp_compare()
                 raise HTTPException(400, _INVALID_VERIFY_OTP)
-            if otp_status == "exhausted":
-                raise HTTPException(400, _OTP_EXHAUSTED_MESSAGE)
-            if otp_status == "expired":
-                raise HTTPException(400, _VERIFY_OTP_EXPIRED_MESSAGE)
-            raise HTTPException(400, _INVALID_VERIFY_OTP)
 
-        tokens.mark_email_verified(caller.db, target_user, method="email_otp")
-        tokens.revoke_email_verification_artifacts(caller.db, target_user.id)
-        _clear_auth_rate_limit("verify_email_otp", request, target_user.email)
-        _security_log.info("email_verified user_id=%s method=email_otp", target_user.id)
-        return {"ok": True, "verified": True}
+            rec, otp_status = tokens.verify_and_consume_otp(
+                caller.db,
+                user=locked_user,
+                code=raw_code,
+                purpose=tokens.PURPOSE_EMAIL_VERIFICATION_OTP,
+            )
+            if rec is None:
+                caller.db.commit()
+                if not has_caller_user:
+                    raise HTTPException(400, _INVALID_VERIFY_OTP)
+                if otp_status == "exhausted":
+                    raise HTTPException(400, _OTP_EXHAUSTED_MESSAGE)
+                if otp_status == "expired":
+                    raise HTTPException(400, _VERIFY_OTP_EXPIRED_MESSAGE)
+                raise HTTPException(400, _INVALID_VERIFY_OTP)
+
+            tokens.mark_email_verified(caller.db, locked_user, method="email_otp")
+            tokens.revoke_email_verification_artifacts(caller.db, locked_user.id)
+            _clear_auth_rate_limit("verify_email_otp", request, locked_user.email)
+            _security_log.info("email_verified user_id=%s method=email_otp", locked_user.id)
+            caller.db.commit()
+            return {"ok": True, "verified": True}
 
     raise HTTPException(
         400,
@@ -2512,20 +2568,25 @@ def resend_verification_email(
     _ensure_admin_tables(caller.db)
     if user.role == "admin":
         return {"ok": True, "status": "not_applicable"}
-    if tokens.is_email_verified(caller.db, user):
-        return {"ok": True, "status": "already_verified"}
-    if not mailer.email_available():
-        return {"ok": False, "status": "unavailable"}
-    wait_s = _email_cooldown_remaining(caller.db, user.id, tokens.PURPOSE_EMAIL_VERIFICATION)
-    if wait_s > 0:
-        raise HTTPException(
-            429,
-            "Bạn vừa yêu cầu gửi thư xác minh. Vui lòng đợi một chút rồi thử lại.",
-            headers={"Retry-After": str(wait_s)},
-        )
-    status = _queue_verification_email(caller.db, user, background_tasks)
-    caller.db.commit()
-    return {"ok": status == "queued", "status": status}
+    uid = int(user.id)
+    with _user_recovery_lock(caller.db, uid):
+        locked_user = caller.db.get(User, uid)
+        if locked_user is None or locked_user.role == "admin":
+            return {"ok": True, "status": "not_applicable"}
+        if tokens.is_email_verified(caller.db, locked_user):
+            return {"ok": True, "status": "already_verified"}
+        if not mailer.email_available():
+            return {"ok": False, "status": "unavailable"}
+        wait_s = _email_cooldown_remaining(caller.db, locked_user.id, tokens.PURPOSE_EMAIL_VERIFICATION)
+        if wait_s > 0:
+            raise HTTPException(
+                429,
+                "Bạn vừa yêu cầu gửi thư xác minh. Vui lòng đợi một chút rồi thử lại.",
+                headers={"Retry-After": str(wait_s)},
+            )
+        status = _queue_verification_email(caller.db, locked_user, background_tasks)
+        caller.db.commit()
+        return {"ok": status == "queued", "status": status}
 
 
 @router.get("/admin/overview")

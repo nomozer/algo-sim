@@ -68,6 +68,8 @@ const UNKNOWN: Entitlement = {
   trialsLeft: null,
 };
 
+let recoveryReqSeq = 0;
+
 interface AuthState {
   user: AuthUser | null;
   entitlement: Entitlement;
@@ -108,19 +110,26 @@ interface AuthState {
   ) => Promise<{ ok: boolean; error?: string }>;
   requestPasswordReset: (
     email: string,
+    options?: { signal?: AbortSignal },
   ) => Promise<{
     ok: boolean;
+    aborted?: boolean;
     smtpConfigured?: boolean;
     deliveryStatus?: string;
     message?: string;
     error?: string;
   }>;
-  fetchRecoveryStatus: () => Promise<{ emailRecoveryAvailable: boolean }>;
+  fetchRecoveryStatus: (options?: { signal?: AbortSignal; timeoutMs?: number }) => Promise<{
+    emailRecoveryAvailable: boolean;
+    unavailableReason?: "backend_unreachable" | "email_disabled";
+  }>;
   verifyRecoveryCode: (
     email: string,
     code: string,
+    options?: { signal?: AbortSignal },
   ) => Promise<{
     ok: boolean;
+    aborted?: boolean;
     resetToken?: string;
     expiresInSeconds?: number;
     rateLimited?: boolean;
@@ -131,7 +140,8 @@ interface AuthState {
     token: string,
     newPassword: string,
     email?: string,
-  ) => Promise<{ ok: boolean; updated?: boolean; error?: string }>;
+    options?: { signal?: AbortSignal },
+  ) => Promise<{ ok: boolean; aborted?: boolean; updated?: boolean; error?: string }>;
   verifyEmail: (
     input: string | { token?: string; code?: string; email?: string },
   ) => Promise<{ ok: boolean; rateLimited?: boolean; retryAfterSeconds?: number; error?: string }>;
@@ -304,44 +314,106 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     return { ok: true };
   },
 
-  requestPasswordReset: async (email) => {
+  requestPasswordReset: async (email, options) => {
+    const reqSeq = ++recoveryReqSeq;
     set({ busy: true, error: null });
-    const res = await fetch("/api/auth/forgot-password", {
-      ...OPTS,
-      method: "POST",
-      body: JSON.stringify({ email }),
-    }).catch(() => null);
-    if (!res || !res.ok) {
-      const err = res ? await errorOf(res) : "Không kết nối được máy chủ.";
-      set({ busy: false, error: err });
-      return { ok: false, error: err };
+    try {
+      const res = await fetch("/api/auth/forgot-password", {
+        ...OPTS,
+        method: "POST",
+        body: JSON.stringify({ email }),
+        ...(options?.signal ? { signal: options.signal } : {}),
+      }).catch(() => null);
+      if (options?.signal?.aborted) {
+        return { ok: false, aborted: true };
+      }
+      if (!res || !res.ok) {
+        const err = res ? await errorOf(res) : "Không kết nối được máy chủ.";
+        if (reqSeq === recoveryReqSeq) {
+          set({ busy: false, error: err });
+        }
+        return { ok: false, error: err };
+      }
+      const body = await res.json().catch(() => null);
+      if (!body || typeof body !== "object" || Array.isArray(body)) {
+        const err = "Phản hồi máy chủ không hợp lệ.";
+        if (reqSeq === recoveryReqSeq) {
+          set({ busy: false, error: err });
+        }
+        return { ok: false, error: err };
+      }
+      if (reqSeq === recoveryReqSeq) {
+        set({ busy: false, error: null });
+      }
+      const parsed = body as {
+        smtpConfigured?: unknown;
+        deliveryStatus?: unknown;
+        message?: unknown;
+      };
+      return {
+        ok: true,
+        smtpConfigured: Boolean(parsed.smtpConfigured),
+        deliveryStatus: typeof parsed.deliveryStatus === "string" ? parsed.deliveryStatus : undefined,
+        message: typeof parsed.message === "string" ? parsed.message : undefined,
+      };
+    } finally {
+      if (reqSeq === recoveryReqSeq && get().busy) {
+        set({ busy: false });
+      }
     }
-    const body = await res.json();
-    set({ busy: false, error: null });
-    return {
-      ok: true,
-      smtpConfigured: Boolean(body.smtpConfigured),
-      deliveryStatus: typeof body.deliveryStatus === "string" ? body.deliveryStatus : undefined,
-      message: typeof body.message === "string" ? body.message : undefined,
-    };
   },
 
-  fetchRecoveryStatus: async () => {
-    const res = await fetch("/api/auth/recovery-status", OPTS).catch(() => null);
-    if (!res || !res.ok) {
-      return { emailRecoveryAvailable: false };
+  fetchRecoveryStatus: async (options) => {
+    const extSignal = options?.signal;
+    if (extSignal?.aborted) {
+      return { emailRecoveryAvailable: false, unavailableReason: "backend_unreachable" };
     }
-    const body = await res.json().catch(() => ({}));
-    return { emailRecoveryAvailable: Boolean(body?.emailRecoveryAvailable) };
+    const timeoutMs =
+      typeof options?.timeoutMs === "number" && options.timeoutMs > 0 ? options.timeoutMs : 10_000;
+    const controller = new AbortController();
+    const onExtAbort = () => controller.abort();
+    if (extSignal) {
+      extSignal.addEventListener("abort", onExtAbort, { once: true });
+    }
+    const timer = globalThis.setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const res = await fetch("/api/auth/recovery-status", {
+        ...OPTS,
+        signal: controller.signal,
+      }).catch(() => null);
+      if (!res || !res.ok) {
+        return { emailRecoveryAvailable: false, unavailableReason: "backend_unreachable" };
+      }
+      const body = await res.json().catch(() => null);
+      if (
+        body === null ||
+        typeof body !== "object" ||
+        Array.isArray(body) ||
+        typeof (body as { emailRecoveryAvailable?: unknown }).emailRecoveryAvailable !== "boolean"
+      ) {
+        return { emailRecoveryAvailable: false, unavailableReason: "backend_unreachable" };
+      }
+      if ((body as { emailRecoveryAvailable: boolean }).emailRecoveryAvailable) {
+        return { emailRecoveryAvailable: true };
+      }
+      return { emailRecoveryAvailable: false, unavailableReason: "email_disabled" };
+    } finally {
+      globalThis.clearTimeout(timer);
+      extSignal?.removeEventListener("abort", onExtAbort);
+    }
   },
 
-  verifyRecoveryCode: async (email, code) => {
+  verifyRecoveryCode: async (email, code, options) => {
     set({ error: null });
     const res = await fetch("/api/auth/verify-recovery-code", {
       ...OPTS,
       method: "POST",
       body: JSON.stringify({ email, code }),
+      ...(options?.signal ? { signal: options.signal } : {}),
     }).catch(() => null);
+    if (options?.signal?.aborted) {
+      return { ok: false, aborted: true };
+    }
     if (!res) {
       return { ok: false, error: "Không kết nối được máy chủ." };
     }
@@ -357,29 +429,63 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     if (!res.ok) {
       return { ok: false, error: await errorOf(res) };
     }
-    const body = await res.json().catch(() => ({}));
+    const body = await res.json().catch(() => null);
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return { ok: false, error: "Phản hồi máy chủ không hợp lệ." };
+    }
+    const parsed = body as {
+      ok?: unknown;
+      resetToken?: unknown;
+      expiresInSeconds?: unknown;
+    };
     return {
-      ok: Boolean(body?.ok ?? true),
-      resetToken: typeof body?.resetToken === "string" ? body.resetToken : undefined,
-      expiresInSeconds: typeof body?.expiresInSeconds === "number" ? body.expiresInSeconds : undefined,
+      ok: Boolean(parsed.ok ?? true),
+      resetToken: typeof parsed.resetToken === "string" ? parsed.resetToken : undefined,
+      expiresInSeconds:
+        typeof parsed.expiresInSeconds === "number" ? parsed.expiresInSeconds : undefined,
     };
   },
 
-  resetPassword: async (token, newPassword, email) => {
+  resetPassword: async (token, newPassword, email, options) => {
+    const reqSeq = ++recoveryReqSeq;
     set({ busy: true, error: null });
-    const res = await fetch("/api/auth/reset-password", {
-      ...OPTS,
-      method: "POST",
-      body: JSON.stringify({ token, newPassword, ...(email ? { email } : {}) }),
-    }).catch(() => null);
-    if (!res || !res.ok) {
-      const err = res ? await errorOf(res) : "Không kết nối được máy chủ.";
-      set({ busy: false, error: err });
-      return { ok: false, error: err };
+    try {
+      const res = await fetch("/api/auth/reset-password", {
+        ...OPTS,
+        method: "POST",
+        body: JSON.stringify({ token, newPassword, ...(email ? { email } : {}) }),
+        ...(options?.signal ? { signal: options.signal } : {}),
+      }).catch(() => null);
+      if (options?.signal?.aborted) {
+        return { ok: false, aborted: true };
+      }
+      if (!res || !res.ok) {
+        const err = res ? await errorOf(res) : "Không kết nối được máy chủ.";
+        if (reqSeq === recoveryReqSeq) {
+          set({ busy: false, error: err });
+        }
+        return { ok: false, error: err };
+      }
+      const body = await res.json().catch(() => null);
+      if (!body || typeof body !== "object" || Array.isArray(body)) {
+        const err = "Phản hồi máy chủ không hợp lệ.";
+        if (reqSeq === recoveryReqSeq) {
+          set({ busy: false, error: err });
+        }
+        return { ok: false, error: err };
+      }
+      if (reqSeq === recoveryReqSeq) {
+        set({ busy: false, error: null });
+      }
+      return {
+        ok: true,
+        updated: Boolean((body as { updated?: unknown }).updated),
+      };
+    } finally {
+      if (reqSeq === recoveryReqSeq && get().busy) {
+        set({ busy: false });
+      }
     }
-    const body = await res.json();
-    set({ busy: false, error: null });
-    return { ok: true, updated: Boolean(body.updated) };
   },
 
   verifyEmail: async (input) => {

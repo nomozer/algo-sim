@@ -346,4 +346,145 @@ describe("Xác minh email và khôi phục mật khẩu", () => {
     expect(appSrc).toContain("if (user.mustChangePassword)");
     expect(appSrc).toContain('setView("reset")');
   });
+
+  it("canonicalizes forgot view to /forgot-password, distinguishes backend_unreachable vs email_disabled, and clears forgotEmail on reset", async () => {
+    const readLf = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8").replace(/\r\n/g, "\n");
+    expect(canonicalPathForView("forgot")).toBe("/forgot-password");
+    expect(resolveLocationRoute("/forgot")).toEqual({ kind: "view", view: "forgot" });
+    expect(resolveLocationRoute("/forgot-password")).toEqual({ kind: "view", view: "forgot" });
+
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response("Not Found", { status: 404 }))
+      .mockResolvedValueOnce(new Response("Service Unavailable", { status: 503 }))
+      .mockRejectedValueOnce(new Error("Network error"))
+      .mockResolvedValueOnce(json({ emailRecoveryAvailable: false }, 200))
+      .mockResolvedValueOnce(json({ emailRecoveryAvailable: true }, 200));
+    vi.stubGlobal("fetch", fetchMock);
+
+    expect(await useAuthStore.getState().fetchRecoveryStatus()).toEqual({
+      emailRecoveryAvailable: false,
+      unavailableReason: "backend_unreachable",
+    });
+    expect(await useAuthStore.getState().fetchRecoveryStatus()).toEqual({
+      emailRecoveryAvailable: false,
+      unavailableReason: "backend_unreachable",
+    });
+    expect(await useAuthStore.getState().fetchRecoveryStatus()).toEqual({
+      emailRecoveryAvailable: false,
+      unavailableReason: "backend_unreachable",
+    });
+    expect(await useAuthStore.getState().fetchRecoveryStatus()).toEqual({
+      emailRecoveryAvailable: false,
+      unavailableReason: "email_disabled",
+    });
+    expect(await useAuthStore.getState().fetchRecoveryStatus()).toEqual({
+      emailRecoveryAvailable: true,
+    });
+
+    // Malformed / unexpected HTTP 200 payloads must fail closed as backend_unreachable (never enabled)
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockResolvedValueOnce(json({}, 200))
+        .mockResolvedValueOnce(json([], 200))
+        .mockResolvedValueOnce(json(null, 200))
+        .mockResolvedValueOnce(json({ emailRecoveryAvailable: "true" }, 200))
+        .mockResolvedValueOnce(json({ emailRecoveryAvailable: 1 }, 200))
+        .mockResolvedValueOnce(new Response("<html>not json</html>", { status: 200 })),
+    );
+    for (let i = 0; i < 6; i += 1) {
+      expect(await useAuthStore.getState().fetchRecoveryStatus()).toEqual({
+        emailRecoveryAvailable: false,
+        unavailableReason: "backend_unreachable",
+      });
+    }
+
+    // Timeout & caller abort fail closed as backend_unreachable without hanging
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((_url: string, init?: RequestInit) => {
+        return new Promise((_resolve, reject) => {
+          if (init?.signal?.aborted) {
+            reject(new DOMException("Aborted", "AbortError"));
+            return;
+          }
+          init?.signal?.addEventListener("abort", () => reject(new DOMException("Aborted", "AbortError")), {
+            once: true,
+          });
+        });
+      }),
+    );
+    expect(await useAuthStore.getState().fetchRecoveryStatus({ timeoutMs: 15 })).toEqual({
+      emailRecoveryAvailable: false,
+      unavailableReason: "backend_unreachable",
+    });
+    const abortCtrl = new AbortController();
+    const pendingAbort = useAuthStore.getState().fetchRecoveryStatus({ signal: abortCtrl.signal });
+    abortCtrl.abort();
+    expect(await pendingAbort).toEqual({
+      emailRecoveryAvailable: false,
+      unavailableReason: "backend_unreachable",
+    });
+    const preAborted = new AbortController();
+    preAborted.abort();
+    expect(await useAuthStore.getState().fetchRecoveryStatus({ signal: preAborted.signal })).toEqual({
+      emailRecoveryAvailable: false,
+      unavailableReason: "backend_unreachable",
+    });
+
+    // Busy flag ALWAYS releases cleanly after malformed 200 or network failure on reset operations
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockResolvedValueOnce(new Response("<html>bad</html>", { status: 200 }))
+        .mockRejectedValueOnce(new Error("Offline")),
+    );
+    const malformedForgot = await useAuthStore.getState().requestPasswordReset("hs@example.test");
+    expect(malformedForgot.ok).toBe(false);
+    expect(useAuthStore.getState().busy).toBe(false);
+    const failedReset = await useAuthStore.getState().resetPassword("tok", "MatKhauManh123!");
+    expect(failedReset.ok).toBe(false);
+    expect(useAuthStore.getState().busy).toBe(false);
+
+    const unreachableHtml = renderToString(
+      <AuthPageView
+        mode="forgot"
+        initialEmailRecoveryAvailable={false}
+        initialRecoveryUnavailableReason="backend_unreachable"
+      />,
+    );
+    expect(unreachableHtml).toContain("Quên mật khẩu?");
+    expect(unreachableHtml).toContain('id="forgot-unavailable-note"');
+    expect(unreachableHtml).toContain("Dịch vụ khôi phục mật khẩu hiện chưa khả dụng. Vui lòng thử lại sau.");
+    expect(unreachableHtml).not.toContain('class="auth-subtitle"');
+    expect(unreachableHtml).not.toContain("auth-recovery-notice-title");
+    expect(unreachableHtml).toContain('id="btn-forgot-to-login"');
+    expect(unreachableHtml).toContain("Quay về Đăng nhập");
+    expect(unreachableHtml).not.toContain('id="form-forgot"');
+    expect(unreachableHtml).not.toContain('id="forgot-email-input"');
+    expect(unreachableHtml).not.toContain("SMTP");
+
+    const emailDisabledHtml = renderToString(
+      <AuthPageView
+        mode="forgot"
+        initialEmailRecoveryAvailable={false}
+        initialRecoveryUnavailableReason="email_disabled"
+      />,
+    );
+    expect(emailDisabledHtml).toContain("Tính năng gửi email khôi phục chưa được bật");
+    expect(emailDisabledHtml).toContain('id="btn-forgot-to-login"');
+
+    const authPageSrc = readLf("./AuthPageView.tsx");
+    expect(authPageSrc).toContain('setForgotEmail("")');
+    expect(authPageSrc).toContain("mountedRef");
+    expect(authPageSrc).toContain("forgotSessionGenRef");
+    expect(authPageSrc).toContain("recoveryActionAbortRef");
+    expect(authPageSrc).toContain("forgotSendingRef");
+    expect(authPageSrc).toContain("forgotOtpBusyRef");
+    expect(authPageSrc).toContain("resetSendingRef");
+    expect(authPageSrc).toContain("useAuthStore.getState().busy");
+  });
 });

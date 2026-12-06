@@ -11,6 +11,7 @@ import logging
 import re
 import secrets
 import threading
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from urllib.parse import parse_qs, urlsplit
 
@@ -688,4 +689,79 @@ class TestEmailSmokeTestScript:
         assert new_client(api).post("/api/auth/verify-email", json={"token": susp_link_tok}).status_code == 400
         assert new_client(api).post("/api/auth/verify-email", json={"email": "susp.verify@example.test", "code": susp_otp}).status_code == 400
         assert verify_otp != ""
+
+
+class TestRecoveryConcurrency:
+    def test_concurrent_forgot_verify_and_reset_are_serialized_on_sqlite(self, api, monkeypatch):
+        monkeypatch.setenv("EMAIL_ENABLED", "true")
+        monkeypatch.setenv("RESEND_API_KEY", FAKE_KEY)
+        monkeypatch.setenv("EMAIL_FROM", SENDER)
+        monkeypatch.setenv("ALGOSIM_PUBLIC_APP_URL", "http://app.example.test")
+
+        sent_lock = threading.Lock()
+        sent: list[mailer.OutgoingEmail] = []
+
+        def _capture_transport(msg: mailer.OutgoingEmail) -> mailer.SendResult:
+            with sent_lock:
+                sent.append(msg)
+                return mailer.SendResult("accepted", provider_id=f"conc-{len(sent)}")
+
+        mailer.set_email_transport(_capture_transport)
+
+        victim = new_client(api)
+        assert register(victim, email="race@example.test", name="Race User").status_code == 200
+        verify_tok = param(sent[0], "token")
+        assert victim.post("/api/auth/verify-email", json={"token": verify_tok}).status_code == 200
+        sent.clear()
+
+        # 1. 4 concurrent POST /api/auth/forgot-password for the same email -> strictly 1 recovery email queued
+        barrier1 = threading.Barrier(4)
+
+        def _post_forgot():
+            c = new_client(api)
+            barrier1.wait()
+            return c.post("/api/auth/forgot-password", json={"email": "race@example.test"})
+
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            res_forgot = [f.result() for f in [pool.submit(_post_forgot) for _ in range(4)]]
+
+        assert all(r.status_code == 200 for r in res_forgot)
+        reset_mails = [m for m in sent if m.category == "password_reset"]
+        assert len(reset_mails) == 1
+        otp_match = re.search(r"\b(\d{6})\b", reset_mails[0].text)
+        assert otp_match is not None
+        otp_code = otp_match.group(1)
+
+        # 2. 4 concurrent POST /api/auth/verify-recovery-code with the same OTP -> strictly 1 grant issued
+        barrier2 = threading.Barrier(4)
+
+        def _post_verify():
+            c = new_client(api)
+            barrier2.wait()
+            return c.post("/api/auth/verify-recovery-code", json={"email": "race@example.test", "code": otp_code})
+
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            res_verify = [f.result() for f in [pool.submit(_post_verify) for _ in range(4)]]
+
+        ok_verify = [r for r in res_verify if r.status_code == 200]
+        fail_verify = [r for r in res_verify if r.status_code == 400]
+        assert len(ok_verify) == 1 and len(fail_verify) == 3
+        grant_token = ok_verify[0].json()["resetToken"]
+
+        # 3. 4 concurrent POST /api/auth/reset-password with the same resetToken -> strictly 1 succeeds & revokes session
+        barrier3 = threading.Barrier(4)
+
+        def _post_reset():
+            c = new_client(api)
+            barrier3.wait()
+            return c.post("/api/auth/reset-password", json={"token": grant_token, "newPassword": NEW_PASSWORD})
+
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            res_reset = [f.result() for f in [pool.submit(_post_reset) for _ in range(4)]]
+
+        assert sum(1 for r in res_reset if r.status_code == 200) == 1
+        assert sum(1 for r in res_reset if r.status_code == 400) == 3
+        assert victim.get("/api/auth/me").json()["user"] is None
+        assert login(new_client(api), email="race@example.test", password=NEW_PASSWORD).status_code == 200
+
 

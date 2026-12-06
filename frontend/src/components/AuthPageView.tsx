@@ -35,11 +35,13 @@ export function maskEmailForDisplay(rawEmail: string): string {
 export function AuthPageView({
   mode,
   initialEmailRecoveryAvailable = null,
+  initialRecoveryUnavailableReason = null,
   initialForgotStep = "email",
   initialResetToken,
 }: {
   mode: "login" | "register" | "forgot" | "reset" | "verify" | "activate";
   initialEmailRecoveryAvailable?: boolean | null;
+  initialRecoveryUnavailableReason?: "backend_unreachable" | "email_disabled" | null;
   initialForgotStep?: "email" | "otp" | "new_password";
   initialResetToken?: string;
 }) {
@@ -66,6 +68,9 @@ export function AuthPageView({
   const [emailRecoveryAvailable, setEmailRecoveryAvailable] = useState<boolean | null>(
     initialEmailRecoveryAvailable,
   );
+  const [recoveryUnavailableReason, setRecoveryUnavailableReason] = useState<
+    "backend_unreachable" | "email_disabled" | null
+  >(initialRecoveryUnavailableReason);
 
   useEffect(() => {
     const store = useToastStore.getState();
@@ -78,16 +83,23 @@ export function AuthPageView({
 
   useEffect(() => {
     if (mode !== "forgot") return;
+    if (initialEmailRecoveryAvailable === null) {
+      setEmailRecoveryAvailable(null);
+      setRecoveryUnavailableReason(null);
+    }
     let cancelled = false;
-    void fetchRecoveryStatus().then((st) => {
-      if (!cancelled) {
+    const controller = new AbortController();
+    void fetchRecoveryStatus({ signal: controller.signal }).then((st) => {
+      if (!cancelled && mountedRef.current) {
         setEmailRecoveryAvailable(st.emailRecoveryAvailable);
+        setRecoveryUnavailableReason(st.unavailableReason ?? null);
       }
     });
     return () => {
       cancelled = true;
+      controller.abort();
     };
-  }, [mode, fetchRecoveryStatus]);
+  }, [mode, fetchRecoveryStatus, initialEmailRecoveryAvailable]);
 
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPw, setLoginPw] = useState("");
@@ -130,7 +142,27 @@ export function AuthPageView({
   const [forgotOtpBusy, setForgotOtpBusy] = useState(false);
   const [forgotGrantToken, setForgotGrantToken] = useState("");
   const [forgotResetTrigger, setForgotResetTrigger] = useState(0);
+  const mountedRef = useRef(true);
+  const forgotSessionGenRef = useRef(0);
+  const recoveryActionAbortRef = useRef<AbortController | null>(null);
   const forgotVerifySeqRef = useRef(0);
+  const forgotSendingRef = useRef(false);
+  const forgotOtpBusyRef = useRef(false);
+  const resetSendingRef = useRef(false);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      forgotSessionGenRef.current += 1;
+      forgotVerifySeqRef.current += 1;
+      recoveryActionAbortRef.current?.abort();
+      recoveryActionAbortRef.current = null;
+      forgotSendingRef.current = false;
+      forgotOtpBusyRef.current = false;
+      resetSendingRef.current = false;
+    };
+  }, []);
 
   const [resetToken, setResetToken] = useState(() =>
     initialResetToken !== undefined ? initialResetToken : readQueryToken("reset_token"),
@@ -217,6 +249,7 @@ export function AuthPageView({
     setForgotEmailErr("");
     setForgotBanner({ tone: "neutral", text: "" });
     setForgotStep(initialForgotStep);
+    setRecoveryUnavailableReason(initialRecoveryUnavailableReason);
     setForgotSubmittedEmail("");
     setForgotCooldown(0);
     setForgotOtp("");
@@ -224,6 +257,12 @@ export function AuthPageView({
     setForgotOtpError("");
     setForgotOtpBusy(false);
     setForgotGrantToken("");
+    forgotSessionGenRef.current += 1;
+    recoveryActionAbortRef.current?.abort();
+    recoveryActionAbortRef.current = null;
+    forgotSendingRef.current = false;
+    forgotOtpBusyRef.current = false;
+    resetSendingRef.current = false;
     forgotVerifySeqRef.current += 1;
     setResetErrors({});
     setResetBanner({ tone: "", text: "" });
@@ -422,33 +461,53 @@ export function AuthPageView({
   };
 
   const submitForgotEmail = async (em: string) => {
-    setForgotEmailErr("");
-    const res = await requestPasswordReset(em);
-    if (res.ok) {
-      setAuthResetEmail(em);
-      const smtpReady = Boolean(res.smtpConfigured);
-      if (smtpReady) {
-        setForgotSubmittedEmail(em);
-        setForgotStep("otp");
-        setForgotCooldown(60);
-        setForgotBanner({ tone: "neutral", text: "" });
-        requestAnimationFrame(() => focusById("forgot-otp-input"));
+    if (forgotSendingRef.current || useAuthStore.getState().busy) return;
+    const gen = ++forgotSessionGenRef.current;
+    recoveryActionAbortRef.current?.abort();
+    const controller = new AbortController();
+    recoveryActionAbortRef.current = controller;
+    forgotSendingRef.current = true;
+    try {
+      setForgotEmailErr("");
+      const res = await requestPasswordReset(em, { signal: controller.signal });
+      if (!mountedRef.current || gen !== forgotSessionGenRef.current || res.aborted) return;
+      if (res.ok) {
+        setAuthResetEmail(em);
+        const smtpReady = Boolean(res.smtpConfigured);
+        if (smtpReady) {
+          setForgotSubmittedEmail(em);
+          setForgotStep("otp");
+          setForgotCooldown(60);
+          setForgotBanner({ tone: "neutral", text: "" });
+          requestAnimationFrame(() => focusById("forgot-otp-input"));
+        } else {
+          setEmailRecoveryAvailable(false);
+          setRecoveryUnavailableReason("email_disabled");
+          setForgotStep("email");
+          setForgotBanner({ tone: "neutral", text: "" });
+        }
       } else {
-        setEmailRecoveryAvailable(false);
-        setForgotStep("email");
-        setForgotBanner({ tone: "neutral", text: "" });
+        setForgotBanner({
+          tone: "warn",
+          text: res.error || res.message || "Không gửi được yêu cầu đặt lại mật khẩu.",
+        });
       }
-    } else {
-      setForgotBanner({
-        tone: "warn",
-        text: res.error || res.message || "Không gửi được yêu cầu đặt lại mật khẩu.",
-      });
+    } finally {
+      if (recoveryActionAbortRef.current === controller) {
+        recoveryActionAbortRef.current = null;
+      }
+      forgotSendingRef.current = false;
     }
   };
 
   const handleForgotSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (emailRecoveryAvailable !== true || busy) {
+    if (
+      emailRecoveryAvailable !== true ||
+      busy ||
+      forgotSendingRef.current ||
+      useAuthStore.getState().busy
+    ) {
       return;
     }
     const em = forgotEmail.trim();
@@ -466,13 +525,22 @@ export function AuthPageView({
     setForgotOtpStatus("idle");
     setForgotOtpError("");
     setForgotGrantToken("");
+    forgotOtpBusyRef.current = false;
     forgotVerifySeqRef.current += 1;
     await submitForgotEmail(em);
   };
 
   const handleVerifyRecoveryOtp = async (codeOverride?: string) => {
     const code = (codeOverride ?? forgotOtp).trim();
-    if (forgotOtpBusy || busy || !forgotSubmittedEmail) return;
+    if (
+      forgotOtpBusy ||
+      forgotOtpBusyRef.current ||
+      busy ||
+      useAuthStore.getState().busy ||
+      !forgotSubmittedEmail
+    ) {
+      return;
+    }
     if (code.length !== 6) {
       setForgotOtpStatus("error");
       setForgotOtpError("Vui lòng nhập đủ 6 chữ số khôi phục.");
@@ -480,33 +548,53 @@ export function AuthPageView({
       return;
     }
     const seq = ++forgotVerifySeqRef.current;
+    const gen = forgotSessionGenRef.current;
+    recoveryActionAbortRef.current?.abort();
+    const controller = new AbortController();
+    recoveryActionAbortRef.current = controller;
+    forgotOtpBusyRef.current = true;
     setForgotOtpBusy(true);
     setForgotOtpStatus("verifying");
     setForgotOtpError("");
-    const res = await verifyRecoveryCode(forgotSubmittedEmail, code);
-    if (seq !== forgotVerifySeqRef.current) return;
-    setForgotOtpBusy(false);
-    if (res.ok && res.resetToken) {
-      setForgotGrantToken(res.resetToken);
-      setForgotOtpStatus("verified");
-      setForgotBanner({ tone: "neutral", text: "" });
-      setForgotStep("new_password");
-      setResetPw("");
-      setResetPwConfirm("");
-      setResetErrors({});
-      setResetBanner({ tone: "", text: "" });
-      requestAnimationFrame(() => focusById("reset-pw-input"));
-      return;
-    }
-    setForgotOtpStatus("error");
-    if (res.rateLimited && res.retryAfterSeconds) {
-      setForgotOtpError(
-        `${res.error || "Bạn thao tác quá nhanh."} (Thử lại sau ${res.retryAfterSeconds}s).`,
-      );
-    } else {
-      setForgotOtpError(
-        res.error || "Mã khôi phục không đúng hoặc đã hết hạn. Vui lòng kiểm tra lại hoặc yêu cầu gửi lại mã mới.",
-      );
+    try {
+      const res = await verifyRecoveryCode(forgotSubmittedEmail, code, {
+        signal: controller.signal,
+      });
+      if (!mountedRef.current || seq !== forgotVerifySeqRef.current || gen !== forgotSessionGenRef.current || res.aborted) {
+        return;
+      }
+      if (res.ok && res.resetToken) {
+        setForgotGrantToken(res.resetToken);
+        setForgotOtpStatus("verified");
+        setForgotBanner({ tone: "neutral", text: "" });
+        setForgotStep("new_password");
+        setResetPw("");
+        setResetPwConfirm("");
+        setResetErrors({});
+        setResetBanner({ tone: "", text: "" });
+        requestAnimationFrame(() => focusById("reset-pw-input"));
+        return;
+      }
+      setForgotOtpStatus("error");
+      if (res.rateLimited && res.retryAfterSeconds) {
+        setForgotOtpError(
+          `${res.error || "Bạn thao tác quá nhanh."} (Thử lại sau ${res.retryAfterSeconds}s).`,
+        );
+      } else {
+        setForgotOtpError(
+          res.error || "Mã khôi phục không đúng hoặc đã hết hạn. Vui lòng kiểm tra lại hoặc yêu cầu gửi lại mã mới.",
+        );
+      }
+    } finally {
+      if (recoveryActionAbortRef.current === controller) {
+        recoveryActionAbortRef.current = null;
+      }
+      if (seq === forgotVerifySeqRef.current) {
+        forgotOtpBusyRef.current = false;
+        if (mountedRef.current) {
+          setForgotOtpBusy(false);
+        }
+      }
     }
   };
 
@@ -516,7 +604,7 @@ export function AuthPageView({
     emailOverride?: string,
   ) => {
     e.preventDefault();
-    if (busy) return;
+    if (busy || resetSendingRef.current || useAuthStore.getState().busy) return;
     const cleanToken = (tokenOverride ?? resetToken).trim();
     const errs: { pw?: string; pwConfirm?: string } = {};
     if (!resetPw) {
@@ -546,51 +634,69 @@ export function AuthPageView({
     setResetErrors({});
     const targetEmail =
       (emailOverride ?? (tokenFromLink ? undefined : authResetEmail)) || undefined;
-    const res = await resetPassword(cleanToken, resetPw, targetEmail);
-    if (res.ok) {
-      const wasForcedChange = Boolean(useAuthStore.getState().user?.mustChangePassword);
-      setAuthResetEmail("");
-      setResetToken("");
-      setResetPw("");
-      setResetPwConfirm("");
-      setForgotGrantToken("");
-      setForgotOtp("");
-      setForgotOtpStatus("idle");
-      setForgotOtpError("");
-      setForgotSubmittedEmail("");
-      setForgotStep("email");
-      if (wasForcedChange) {
+    const gen = forgotSessionGenRef.current;
+    recoveryActionAbortRef.current?.abort();
+    const controller = new AbortController();
+    recoveryActionAbortRef.current = controller;
+    resetSendingRef.current = true;
+    try {
+      const res = await resetPassword(cleanToken, resetPw, targetEmail, {
+        signal: controller.signal,
+      });
+      if (!mountedRef.current || res.aborted || (mode === "forgot" && gen !== forgotSessionGenRef.current)) {
+        return;
+      }
+      if (res.ok) {
+        const wasForcedChange = Boolean(useAuthStore.getState().user?.mustChangePassword);
+        setAuthResetEmail("");
+        setResetToken("");
+        setResetPw("");
+        setResetPwConfirm("");
+        setForgotGrantToken("");
+        setForgotOtp("");
+        setForgotOtpStatus("idle");
+        setForgotOtpError("");
+        setForgotEmail("");
+        setForgotSubmittedEmail("");
+        setForgotStep("email");
+        if (wasForcedChange) {
+          await useAuthStore.getState().refresh();
+          const cur = useAuthStore.getState().user;
+          useToastStore.getState().showToast({
+            id: "auth-flow-reset-success",
+            tone: "success",
+            title: "Đặt lại mật khẩu thành công.",
+            durationMs: 5200,
+          });
+          if (cur?.role === "admin") setView("admin");
+          else {
+            useAppStore.getState().setGuestEnteredApp(true);
+            goHome();
+          }
+          return;
+        }
         await useAuthStore.getState().refresh();
-        const cur = useAuthStore.getState().user;
+        if (targetEmail) {
+          setLoginEmail(targetEmail);
+        }
         useToastStore.getState().showToast({
           id: "auth-flow-reset-success",
           tone: "success",
-          title: "Đặt lại mật khẩu thành công.",
-          durationMs: 5200,
+          title: "Đặt lại mật khẩu thành công. Vui lòng đăng nhập lại.",
+          durationMs: 6000,
         });
-        if (cur?.role === "admin") setView("admin");
-        else {
-          useAppStore.getState().setGuestEnteredApp(true);
-          goHome();
-        }
-        return;
+        setView("login");
+      } else {
+        setResetBanner({
+          tone: "warn",
+          text: res.error ?? "Không đặt lại được mật khẩu.",
+        });
       }
-      await useAuthStore.getState().refresh();
-      if (targetEmail) {
-        setLoginEmail(targetEmail);
+    } finally {
+      if (recoveryActionAbortRef.current === controller) {
+        recoveryActionAbortRef.current = null;
       }
-      useToastStore.getState().showToast({
-        id: "auth-flow-reset-success",
-        tone: "success",
-        title: "Đặt lại mật khẩu thành công. Vui lòng đăng nhập lại.",
-        durationMs: 6000,
-      });
-      setView("login");
-    } else {
-      setResetBanner({
-        tone: "warn",
-        text: res.error ?? "Không đặt lại được mật khẩu.",
-      });
+      resetSendingRef.current = false;
     }
   };
 
@@ -1633,6 +1739,7 @@ export function AuthPageView({
   if (mode === "forgot") {
     const recoveryChecking = emailRecoveryAvailable === null;
     const recoveryDisabled = emailRecoveryAvailable === false;
+    const isBackendUnreachable = recoveryDisabled && recoveryUnavailableReason === "backend_unreachable";
     const isOtpStep = emailRecoveryAvailable === true && forgotStep === "otp";
     const isNewPasswordStep = emailRecoveryAvailable === true && forgotStep === "new_password";
     const isEmailStep = emailRecoveryAvailable === true && forgotStep === "email";
@@ -1651,17 +1758,19 @@ export function AuthPageView({
                       ? "Tạo mật khẩu mới"
                       : "Quên mật khẩu?"}
                 </h1>
-                <p className="auth-subtitle">
-                  {recoveryChecking
-                    ? "Đang kiểm tra trạng thái khôi phục mật khẩu của hệ thống."
-                    : recoveryDisabled
-                      ? "Khôi phục mật khẩu qua email hiện chưa khả dụng trên hệ thống này."
-                      : isOtpStep
-                        ? "Nếu email đủ điều kiện khôi phục, bạn sẽ nhận được mã gồm 6 chữ số."
-                        : isNewPasswordStep
-                          ? "Thiết lập mật khẩu mới cho tài khoản Axo của bạn."
-                          : "Nhập địa chỉ email tài khoản để nhận mã khôi phục gồm 6 chữ số."}
-                </p>
+                {!isBackendUnreachable && (
+                  <p className="auth-subtitle">
+                    {recoveryChecking
+                      ? "Đang kiểm tra trạng thái khôi phục mật khẩu của hệ thống."
+                      : recoveryDisabled
+                        ? "Khôi phục mật khẩu qua email hiện chưa khả dụng trên hệ thống này."
+                        : isOtpStep
+                          ? "Nếu email đủ điều kiện khôi phục, bạn sẽ nhận được mã gồm 6 chữ số."
+                          : isNewPasswordStep
+                            ? "Thiết lập mật khẩu mới cho tài khoản Axo của bạn."
+                            : "Nhập địa chỉ email tài khoản để nhận mã khôi phục gồm 6 chữ số."}
+                  </p>
+                )}
               </div>
 
               {recoveryChecking && (
@@ -1690,13 +1799,15 @@ export function AuthPageView({
                       <AuthInfoIcon />
                     </span>
                     <div className="auth-recovery-notice-body">
-                      <p className="auth-recovery-notice-title">
-                        Tính năng gửi email khôi phục chưa được bật
-                      </p>
+                      {!isBackendUnreachable && (
+                        <p className="auth-recovery-notice-title">
+                          Tính năng gửi email khôi phục chưa được bật
+                        </p>
+                      )}
                       <p className="auth-recovery-notice-copy">
-                        Hệ thống hiện chưa hỗ trợ gửi mã đặt lại mật khẩu tự động qua email. Vui
-                        lòng liên hệ giáo viên hoặc quản trị viên hệ thống để được hỗ trợ đặt lại
-                        mật khẩu.
+                        {isBackendUnreachable
+                          ? "Dịch vụ khôi phục mật khẩu hiện chưa khả dụng. Vui lòng thử lại sau."
+                          : "Hệ thống hiện chưa hỗ trợ gửi mã đặt lại mật khẩu tự động qua email. Vui lòng liên hệ giáo viên hoặc quản trị viên hệ thống để được hỗ trợ đặt lại mật khẩu."}
                       </p>
                     </div>
                   </div>
@@ -1852,8 +1963,16 @@ export function AuthPageView({
                           disabled={busy || forgotOtpBusy || forgotCooldown > 0}
                           aria-busy={busy}
                           onClick={() => {
-                            if (!busy && !forgotOtpBusy && forgotCooldown <= 0 && forgotSubmittedEmail) {
+                            if (
+                              !busy &&
+                              !forgotOtpBusy &&
+                              !forgotSendingRef.current &&
+                              !useAuthStore.getState().busy &&
+                              forgotCooldown <= 0 &&
+                              forgotSubmittedEmail
+                            ) {
                               forgotVerifySeqRef.current += 1;
+                              forgotOtpBusyRef.current = false;
                               setForgotOtp("");
                               setForgotOtpStatus("idle");
                               setForgotOtpError("");
@@ -1879,7 +1998,12 @@ export function AuthPageView({
                       id="btn-forgot-change-email"
                       disabled={busy || forgotOtpBusy}
                       onClick={() => {
+                        forgotSessionGenRef.current += 1;
+                        recoveryActionAbortRef.current?.abort();
+                        recoveryActionAbortRef.current = null;
+                        forgotSendingRef.current = false;
                         forgotVerifySeqRef.current += 1;
+                        forgotOtpBusyRef.current = false;
                         setForgotStep("email");
                         setForgotOtp("");
                         setForgotOtpStatus("idle");
@@ -1910,6 +2034,11 @@ export function AuthPageView({
                     token: forgotGrantToken,
                     email: forgotSubmittedEmail,
                     onRequestNewRecovery: () => {
+                      forgotSessionGenRef.current += 1;
+                      recoveryActionAbortRef.current?.abort();
+                      recoveryActionAbortRef.current = null;
+                      forgotSendingRef.current = false;
+                      forgotOtpBusyRef.current = false;
                       forgotVerifySeqRef.current += 1;
                       setForgotStep("email");
                       setForgotOtp("");

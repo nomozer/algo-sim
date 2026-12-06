@@ -68,7 +68,7 @@ export function canonicalPathForView(
     case "register":
       return "/register";
     case "forgot":
-      return "/forgot";
+      return "/forgot-password";
     case "reset":
       return "/reset";
     case "verify":
