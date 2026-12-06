@@ -1,5 +1,13 @@
 # CODE_INDEX.md — Chỉ mục module + BỘ NHỚ KIẾN TRÚC
 
+## SS2 Construction Reasoning & Pedagogical Fidelity (2026-12-07)
+
+| Hạng mục / Vai trò | Đường dẫn |
+|---|---|
+| Xuất xứ điểm (`point_provenance`, `is_free_representative`), bỏ rò rỉ `'3a'` ở mặt cắt song song trục, tra tọa độ hợp nhất `proof_graph` + `frame.points` (`_coord_key`), 3 đường vuông góc Case A+B (`detect_perp_face_altitude_witness`), phân rã vết song song `S2_19`, pha `"skew_check"` + văn phong sư phạm sạch cụm máy | `backend/app/simulation/construction/educational_presentation.py`, `backend/app/simulation/construction/graph.py`, `backend/app/simulation/construction/presentation_adapter.py` |
+| Timeline hình thành mặt cầu 4 nhịp (`Workstream G2`, `prevPresentIds`, Step-0 trigger, transient `sphere_radius_guide` giữ `yieldColinear: true`) & test G2 | `frontend/src/simulations/domains/geometry/scene3d-view.tsx`, `frontend/src/simulations/domains/geometry/axo-ui-ux-and-pedagogical-presentation-audit.test.tsx` |
+| Bộ kiểm thử xuất xứ điểm, 21 UCPFSQ + 12 tổng quát hóa & đối soát hợp đồng `formation.steps` | `backend/tests/test_crpf_point_provenance_and_pedagogy.py`, `backend/tests/geometry/test_session2_learnable_policy_and_closure.py`, `docs/evaluation/geometry/runs/construction-reasoning-pedagogical-fidelity/` |
+
 ## SS2 Unified Construction Presentation & Final SS2 Qualification (2026-12-06)
 
 | Hạng mục / Vai trò | Đường dẫn |

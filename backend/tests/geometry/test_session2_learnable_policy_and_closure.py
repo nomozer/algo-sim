@@ -138,7 +138,9 @@ def test_c1_skew_cube_three_step_common_perpendicular_decomposition() -> None:
     for pl_b in bundle["plans"]:
         sc = pl_b["scene3d"]
         assert validate_construction_continuity(sc) == []
-        assert len(sc["formation"]["steps"]) == len(pl_b["presentation_step_graph"]["steps"])
+        # Progressive INIT (ECQCLQ/UCPFSQ) and 3-perpendiculars decomposition (CRPF) expand Scene3D steps
+        assert len(sc["formation"]["steps"]) >= len(pl_b["presentation_step_graph"]["steps"])
+        assert len(sc["formation"]["steps"]) == len(sc["events"])
 
 
 # ---------------------------------------------------------------------------

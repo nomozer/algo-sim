@@ -5047,6 +5047,7 @@ export function Scene3DWorkspace({
         for (const epId of epIds) {
           const pt = byId.get(epId);
           if (!pt || pt.type !== "point3" || !pt.xyz) continue;
+          if (prevPresentIds.has(pt.id)) continue;
           const pv = toVec3(pt.xyz);
           if (Math.hypot(pv[0] - origin[0], pv[1] - origin[1], pv[2] - origin[2]) > 1e-4) {
             refPtId = pt.id;
@@ -5121,7 +5122,7 @@ export function Scene3DWorkspace({
       };
       sphereFormationRef.current = {
         startMs: now,
-        durationMs: !replayRequested || reduced || sphereFormationSpecs.length === 0 ? 0 : SPHERE_FORMATION_DURATION_MS,
+        durationMs: (!replayRequested && buoc !== 0) || reduced || sphereFormationSpecs.length === 0 ? 0 : SPHERE_FORMATION_DURATION_MS,
         reducedMotion: reduced,
         specs: sphereFormationSpecs,
         overrideProgress: null,
@@ -5130,6 +5131,7 @@ export function Scene3DWorkspace({
       return;
     }
     if (prev.buoc !== buoc || replayRequested) {
+      const forwardStep = buoc > prev.buoc;
       prevStepSceneRef.current = { scene, buoc };
       huongNhanRef.current.clear();
       lechNhanRef.current.clear();
@@ -5143,7 +5145,7 @@ export function Scene3DWorkspace({
       };
       sphereFormationRef.current = {
         startMs: now,
-        durationMs: (!isPlaying && !replayRequested) || reduced || sphereFormationSpecs.length === 0 ? 0 : SPHERE_FORMATION_DURATION_MS,
+        durationMs: (!forwardStep && !isPlaying && !replayRequested) || reduced || sphereFormationSpecs.length === 0 ? 0 : SPHERE_FORMATION_DURATION_MS,
         reducedMotion: reduced,
         specs: sphereFormationSpecs,
         overrideProgress: null,
@@ -6235,10 +6237,10 @@ export function Scene3DWorkspace({
         .elements;
       const projElements = camera.projectionMatrix.elements;
       const formProg = currentSphereFormationProgress();
-      const showRadiusBeat = formProg >= 0.2;
-      const uRadFadeRaw = Math.max(0, Math.min(1, (formProg - 0.2) / 0.3));
+      const showRadiusBeat = formProg >= 0.22;
+      const uRadFadeRaw = Math.max(0, Math.min(1, (formProg - 0.22) / 0.34));
       const uRadFade = formProg >= 1 ? 1 : 1 - (1 - uRadFadeRaw) * (1 - uRadFadeRaw);
-      const uShellRaw = Math.max(0, Math.min(1, (formProg - 0.54) / 0.46));
+      const uShellRaw = Math.max(0, Math.min(1, (formProg - 0.56) / 0.44));
       const uShell = formProg >= 1 ? 1 : 1 - (1 - uShellRaw) * (1 - uShellRaw);
 
       for (const rootDom of [nhanRef.current, soDoRef.current]) {
@@ -6251,6 +6253,10 @@ export function Scene3DWorkspace({
 
       const sfSpecs = sphereFormationRef.current.specs;
       const formingBallIds = new Set(sfSpecs.map((s) => s.ballId));
+
+      for (const ch of rootGroup.children) {
+        if (ch.name.startsWith("sphere_radius_guide:")) ch.visible = false;
+      }
 
       for (const spec of sfSpecs) {
         if (spec.radiusSegId) {
@@ -6271,6 +6277,38 @@ export function Scene3DWorkspace({
                 (mat as THREE.LineBasicMaterial).opacity =
                   (lineObj.userData.steadyRadOpacity as number) * (0.45 + 0.55 * uRadFade);
               });
+              const ncMeta = segNode.userData?.nonCanonicalSegment as { a: THREE.Vector3; b: THREE.Vector3 } | undefined;
+              if (ncMeta && formProg < 0.999) {
+                const origV = new THREE.Vector3(...spec.origin);
+                const endV = ncMeta.a.distanceToSquared(origV) >= ncMeta.b.distanceToSquared(origV)
+                  ? ncMeta.a
+                  : ncMeta.b;
+                const radGrow = Math.max(0.08, Math.min(1, uRadFade));
+                const tipV = origV.clone().lerp(endV, radGrow);
+                const guideName = `sphere_radius_guide:${spec.ballId}`;
+                let guide = rootGroup.getObjectByName(guideName) as THREE.Line | undefined;
+                if (!guide) {
+                  const gGeo = new THREE.BufferGeometry().setFromPoints([origV, tipV]);
+                  const gMat = new THREE.LineBasicMaterial({
+                    color: 0xd97706,
+                    transparent: true,
+                    opacity: 0.98,
+                    depthTest: false,
+                    depthWrite: false,
+                  });
+                  guide = new THREE.Line(gGeo, gMat);
+                  guide.name = guideName;
+                  guide.renderOrder = 30;
+                  guide.raycast = () => {};
+                  rootGroup.add(guide);
+                } else {
+                  const posAttr = guide.geometry.getAttribute("position") as THREE.BufferAttribute;
+                  posAttr.setXYZ(0, origV.x, origV.y, origV.z);
+                  posAttr.setXYZ(1, tipV.x, tipV.y, tipV.z);
+                  posAttr.needsUpdate = true;
+                }
+                guide.visible = true;
+              }
             }
             segNode.updateMatrixWorld(true);
           }
@@ -6400,6 +6438,8 @@ export function Scene3DWorkspace({
         const maxOverlap = Number((1 - smoothedProjScale).toFixed(4));
         const shellScale = formingBallIds.has(ballId) ? uShell : 1;
         const effectiveScale = smoothedProjScale * shellScale;
+        eqRim.thayMesh.visible = effectiveScale > 0.01;
+        eqRim.khuatMesh.visible = effectiveScale > 0.01;
         thayMat.opacity = effectiveScale <= 0.01 ? 0 : steadyFront * effectiveScale;
         khuatMat.opacity = effectiveScale <= 0.01 ? 0 : steadyHidden * effectiveScale;
         refProjectionDiag[ballId] = {

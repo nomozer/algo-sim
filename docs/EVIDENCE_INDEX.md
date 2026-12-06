@@ -1,3 +1,18 @@
+## WAVE_ID = AXO_SS2_CRPF
+
+- `RUN_ID` = construction-reasoning-pedagogical-fidelity
+- `REPORT` = docs/evaluation/geometry/runs/construction-reasoning-pedagogical-fidelity/FINAL_MASTER_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/construction-reasoning-pedagogical-fidelity
+- `START_BASE` = 9a7c73c5e11d100fd9c48d951cfd7ba3a0f86099 (SS2 WT-01 `feat/geometry-model2-development`, UCPFSQ baseline)
+- `CODE_COMMIT` = pending-crpf-ss2-local-commit (`backend/app/simulation/construction/{educational_presentation,graph,presentation_adapter}.py`, `frontend/src/simulations/domains/geometry/{scene3d-view.tsx,axo-ui-ux-and-pedagogical-presentation-audit.test.tsx}`, `backend/tests/{test_crpf_point_provenance_and_pedagogy.py,geometry/test_session2_learnable_policy_and_closure.py}`)
+- `CLASSIFICATION` = POINT_PROVENANCE + CONSTRUCTION_REASONING_PEDAGOGY + D4_SOURCE_FIDELITY + WORKSTREAM_G2_SPHERE_TIMELINE + CHROMIUM_55_GENERALIZATION
+- `PRODUCT_CHANGE` = YES (`AXO_VACL_MODE = "off"`, `CACHE_VERSION = "166"`, `DEFAULT_SEARCH_ENGINE = "optimized"`, `DEFAULT_MODEL2_POLICY_PROFILE = "v5_shipped"`, frozen `Rel98` `efc30dde...` intact; unified proof/frame coordinate lookup, point_provenance & interior base-edge 3-perp witness, skew_check phase wording, D4 label preservation, Workstream G2 4-beat sphere timeline + transient radius guide)
+- `MODEL_REQUEST_COUNT` = 0 external (0 Gemini calls, `$0.00` spend; exact kernel, Headless Chromium SwiftShader & local ASGI step-editor worker only)
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = FINAL_MASTER_REPORT.md; POINT_PROVENANCE_AND_CONSTRUCTION_REASONING_REPORT.json; PEDAGOGICAL_STEP_QUALITY_AND_GENERALIZATION_REPORT.json; OWNER_VISUAL_REVIEW_GUIDE.md; COORDINATED_INTEGRATION_HANDOFF.md; SCREENSHOT_MANIFEST.json; SHA256SUMS.txt; run.json; receipts/cycle0_preflight_receipt.json; receipts/source_change_manifest.json; receipts/test_receipts.json; receipts/cleanup_receipt.json; tools/reproduce_crpf.py
+- `LIMITATIONS` = GENERATED_AND_GENERALIZATION_RUBRIC=33/33 (21 UCPFSQ + 12 generalization, 20.0/20, L4 strict_node_replay=True, 0 boilerplate/ID leaks/answer leaks); OFFICIAL_SAMPLES_AUDITED=22/22 (0 boilerplate); CHROMIUM_WEBGL=55/55 (0 console/page errors, 46 curated proofs + 6 contact sheets visually verified, wall-clock sphere 4-beat telemetry & Student HTTP 403 RBAC + Teacher live step editing verified); MISSING_GOAL_BOUNDARY_PRESERVED=true; CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED=true; UI_REDESIGN_DEFERRED_TO_INTEGRATION=true; OWNER_VISUAL_REVIEW_PENDING=true; OWNER_INTEGRATION_APPROVAL_PENDING=true; CANDIDATE_167_CREATED=false; PRODUCTION_DEPLOYMENT_VERIFIED=false; INDEPENDENT_H1_VALIDATED=false
+
 ## WAVE_ID = AXO_SS2_UCPFSQ
 
 - `RUN_ID` = unified-construction-presentation-final-ss2-qualification

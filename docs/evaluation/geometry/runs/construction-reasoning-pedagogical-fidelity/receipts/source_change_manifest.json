@@ -1,0 +1,47 @@
+{
+  "schema_version": "crpf-source-change-manifest/1",
+  "worktree": "WT-01",
+  "branch": "feat/geometry-model2-development",
+  "baseline_commit": "9a7c73c5e11d100fd9c48d951cfd7ba3a0f86099",
+  "head_at_consolidation": "9a7c73c5e11d100fd9c48d951cfd7ba3a0f86099",
+  "modified_product_files": [
+    {
+      "path": "backend/app/simulation/construction/educational_presentation.py",
+      "purpose": "D4 source edge fidelity matching, curved-solid base/section deferred provenance, Gram-verified 3-perpendiculars (vertex & interior base foot) and chord-midpoint detectors, reused-foot and right-triangle circumcenter enrichment, curved center lookup via _coord_key across proof_graph+frame, answer-leak removal on curved parallel cutting planes, and point_provenance attachment."
+    },
+    {
+      "path": "backend/app/simulation/construction/graph.py",
+      "purpose": "Exact witness GOAL step learner prose, outward-oriented dihedral ray naming (e.g. tia FT & tia FE), clean unnamed-vertex prism wording, explicit exact ratio rendering, restored composite_phase=['skew_check','common_perp_feet','common_perp_segment'] with preserved 'tái sử dụng' phrasing, and removal of generic boilerplate."
+    },
+    {
+      "path": "backend/app/simulation/construction/presentation_adapter.py",
+      "purpose": "Deferred curved-section plane/point release, multi-pass parallel-trace wave propagation & topological ordering (S2_19 sequential H->K->I), 2-step 3-perpendiculars decomposition (including interior base foot non-authoritative witness objects), chord/reused-foot/circumcenter enrichment, skew_check filler skip in Scene3D, and validate_point_provenance_and_visibility."
+    },
+    {
+      "path": "frontend/src/simulations/domains/geometry/scene3d-view.tsx",
+      "purpose": "Workstream G2 single-step 4-beat sphere formation timeline: guard pre-existing vertices from hiding in Beat 1, trigger SPHERE_FORMATION_DURATION_MS on initial Step-0 sphere load and forward steps (buoc > prev.buoc), enforce 0.22/0.56 beat thresholds + equator visibility toggle, and render transient Beat-2/3 sphere_radius_guide line without UI redesign or yieldColinear collision."
+    }
+  ],
+  "modified_or_added_test_files": [
+    {
+      "path": "backend/tests/test_crpf_point_provenance_and_pedagogy.py",
+      "purpose": "CRPF suite testing all 22 UCPFSQ cases (21 renderable + 1 MISSING_GOAL boundary) and 12 independent renamed/rescaled/structural generalization cases."
+    },
+    {
+      "path": "backend/tests/geometry/test_session2_learnable_policy_and_closure.py",
+      "purpose": "One-line reconciliation at line 141 allowing progressive INIT and 3-perpendiculars Scene3D step expansion (>= PresentationStepGraph step count) while preserving exact event parity.",
+      "reconciled": true
+    },
+    {
+      "path": "frontend/src/simulations/domains/geometry/axo-ui-ux-and-pedagogical-presentation-audit.test.tsx",
+      "purpose": "Added Workstream G2 assertions covering pre-existing vertex preservation, Step-0 & forward-step triggers, beat thresholds, and equator visibility toggle."
+    }
+  ],
+  "untouched_frozen_assets": {
+    "rel98_path": "app/simulation/construction/policy_artifacts/axo-construction-policy-unified-rel98-candidate.json",
+    "rel98_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+    "rel98_untouched": true,
+    "cache_version": "166",
+    "operator_contract_hash_v2": "be5d09cbf387319c"
+  }
+}

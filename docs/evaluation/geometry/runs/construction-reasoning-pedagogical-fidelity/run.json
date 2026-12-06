@@ -1,0 +1,67 @@
+{
+  "schema_version": "crpf-run-manifest/1",
+  "run_id": "construction-reasoning-pedagogical-fidelity",
+  "campaign_code": "CRPF",
+  "campaign_title": "Construction Reasoning & Pedagogical Fidelity",
+  "generated_at_utc": "2026-12-06T18:10:34.178252+00:00",
+  "baseline_commit": "9a7c73c5e11d100fd9c48d951cfd7ba3a0f86099",
+  "head_at_consolidation": "9a7c73c5e11d100fd9c48d951cfd7ba3a0f86099",
+  "branch": "feat/geometry-model2-development",
+  "worktree": "WT-01",
+  "stop_state": "SESSION2_CONSTRUCTION_REASONING_AND_PEDAGOGICAL_FIDELITY_REVIEW",
+  "approval_state": "OWNER_VISUAL_REVIEW_PENDING",
+  "integration_approval_state": "OWNER_INTEGRATION_APPROVAL_PENDING",
+  "ui_redesign_state": "UI_REDESIGN_DEFERRED_TO_INTEGRATION",
+  "vacl_verdict": "CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED",
+  "cache_version": "166",
+  "frozen_rel98_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+  "production_defaults": {
+    "DEFAULT_SEARCH_ENGINE": "optimized",
+    "DEFAULT_MODEL2_POLICY_PROFILE": "v5_shipped",
+    "AXO_VACL_MODE": "off",
+    "EFFECTIVE_VACL_MODE": "off",
+    "AUTHORIZED_TRAINING_ROLES": [
+      "admin",
+      "teacher"
+    ],
+    "STUDENT_TRAINING_ALLOWED": false,
+    "operator_contract_hash_v2": "be5d09cbf387319c"
+  },
+  "verdicts": {
+    "POINT_PROVENANCE_VERIFIED": true,
+    "PEDAGOGICAL_STEP_FIDELITY_20_OF_20": true,
+    "SPHERE_SINGLE_STEP_4BEAT_VERIFIED": true,
+    "CHROMIUM_ZERO_PORT_55_CASES_PASSED": true,
+    "STEP_EDITOR_AND_RBAC_403_VERIFIED": true,
+    "REL98_RETAINED_UNTOUCHED": true,
+    "TEMP_JUNCTION_REMOVED": true,
+    "CANDIDATE_167_CREATED": false,
+    "OWNER_VISUAL_REVIEW_PENDING": true,
+    "OWNER_INTEGRATION_APPROVAL_PENDING": true,
+    "UI_REDESIGN_DEFERRED_TO_INTEGRATION": true,
+    "PRODUCTION_DEPLOYMENT_VERIFIED": false,
+    "INDEPENDENT_H1_VALIDATED": false
+  },
+  "metrics_summary": {
+    "ucpfsq_renderable_cases": 21,
+    "generalization_cases": 12,
+    "official_samples_audited": 22,
+    "missing_goal_boundary_preserved": 1,
+    "chromium_cases_rendered": "55/55",
+    "curated_proof_screenshots": 46,
+    "contact_sheets": 6,
+    "backend_pytest_passed": "110/110",
+    "frontend_targeted_vitest_passed": "77/77",
+    "cone_provenance_passed": true,
+    "cyl_provenance_passed": true,
+    "s219_sequential_traces_passed": true
+  },
+  "core_deliverables": [
+    "FINAL_MASTER_REPORT.md",
+    "POINT_PROVENANCE_AND_CONSTRUCTION_REASONING_REPORT.json",
+    "PEDAGOGICAL_STEP_QUALITY_AND_GENERALIZATION_REPORT.json",
+    "OWNER_VISUAL_REVIEW_GUIDE.md",
+    "COORDINATED_INTEGRATION_HANDOFF.md",
+    "run.json"
+  ]
+}

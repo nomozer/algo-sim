@@ -19,7 +19,12 @@ from .educational_presentation import (
     _metric_norm_sq,
     _norm_disp,
     append_missing_source_planes_and_collect_init_steps,
+    classify_and_attach_point_provenance,
     describe_curved_or_solid_goal_observation,
+    detect_cylinder_chord_perp_witness,
+    detect_perp_face_altitude_witness,
+    detect_reused_foot_perp_witness,
+    detect_right_triangle_hypotenuse_midpoint,
 )
 from .graph import (
     ConstructionProofGraph,
@@ -720,7 +725,13 @@ def _detect_parallel_section_trace(
     if not (face_vids_match and edge_sym and pq_sym):
         return None
 
-    # Find known polyhedron edge XY lying inside the cutting plane mp_plane, parallel to seg_dir & not collinear with PQ
+    u_sym = _norm_disp(u_id, all_names)
+    v_sym = _norm_disp(v_id, all_names)
+    face_lbl = str(seg_spec.get("face_label") or f"({''.join(_norm_disp(x, all_names) for x in face_vids_match)})")
+    pl_lbl = _norm_disp(mp_obj.object_id, all_names)
+    seg_sym = f"{u_sym}{v_sym}"
+
+    # Case 1: polyhedron edge XY lies inside cutting plane `mp_plane` (e.g. JK ⊂ (JKM) ∩ (DLP))
     xy_sym = ""
     for f in poly.faces:
         f_vids = [poly_vids_by_coord.get(tuple(vec3_to_rational_list(poly.vertices[idx]))) for idx in f]
@@ -738,18 +749,38 @@ def _detect_parallel_section_trace(
         if xy_sym:
             break
 
-    if not xy_sym:
-        return None
+    if xy_sym:
+        title_txt = f"Trong mặt phẳng {face_lbl}, qua {u_sym} kẻ đường thẳng song song với {xy_sym} cắt cạnh {edge_sym} tại {v_sym} (nối {seg_sym})."
+        sub_txt = f"Áp dụng định lý giao tuyến song song trên mặt {face_lbl} để xác định {v_sym} ∈ {edge_sym} và đoạn {seg_sym}."
+        just_txt = f"Vì {xy_sym} ⊂ {pl_lbl}, {pq_sym} ⊂ {face_lbl} và {xy_sym} ∥ {pq_sym} nên giao tuyến của {pl_lbl} với {face_lbl} đi qua {u_sym} phải song song với {xy_sym}, cắt cạnh {edge_sym} tại {v_sym}."
+        return title_txt, sub_txt, just_txt
 
-    u_sym = _norm_disp(u_id, all_names)
-    v_sym = _norm_disp(v_id, all_names)
-    face_lbl = str(seg_spec.get("face_label") or f"({''.join(_norm_disp(x, all_names) for x in face_vids_match)})")
-    pl_lbl = _norm_disp(mp_obj.object_id, all_names)
-    seg_sym = f"{u_sym}{v_sym}"
-    title_txt = f"Trong mặt phẳng {face_lbl}, qua {u_sym} kẻ đường thẳng song song với {xy_sym} cắt cạnh {edge_sym} tại {v_sym} (nối {seg_sym})."
-    sub_txt = f"Áp dụng định lý giao tuyến song song trên mặt {face_lbl} để xác định {v_sym} ∈ {edge_sym} và đoạn {seg_sym}."
-    just_txt = f"Vì {xy_sym} ⊂ {pl_lbl}, {pq_sym} ⊂ {face_lbl} và {xy_sym} ∥ {pq_sym} nên giao tuyến của {pl_lbl} với {face_lbl} đi qua {u_sym} phải song song với {xy_sym}, cắt cạnh {edge_sym} tại {v_sym}."
-    return title_txt, sub_txt, just_txt
+    # Case 2: cutting plane `mp_plane` is parallel to a polyhedron face sharing edge `pq_sym` with `face_lbl`
+    par_face_lbl = ""
+    for f in poly.faces:
+        f_vids = [poly_vids_by_coord.get(tuple(vec3_to_rational_list(poly.vertices[idx]))) for idx in f]
+        if any(x is None for x in f_vids) or len(f_vids) < 3:
+            continue
+        f_pts = [solid_pts[x] for x in f_vids]  # type: ignore[index]
+        fn = (f_pts[1] - f_pts[0]).cross(f_pts[2] - f_pts[0])
+        if fn.is_zero() or not fn.cross(mp_plane.normal).is_zero() or mp_plane.signed_eval(f_pts[0]) == 0:
+            continue
+        for i in range(len(f_vids)):
+            x_vid, y_vid = f_vids[i], f_vids[(i + 1) % len(f_vids)]
+            cand = f"{_norm_disp(x_vid, all_names)}{_norm_disp(y_vid, all_names)}"  # type: ignore[arg-type]
+            if cand == pq_sym or cand[::-1] == pq_sym:
+                par_face_lbl = f"({''.join(_norm_disp(x, all_names) for x in f_vids if x)})"
+                break
+        if par_face_lbl:
+            break
+
+    if par_face_lbl:
+        title_txt = f"Trong mặt phẳng {face_lbl}, qua {u_sym} kẻ đường thẳng song song với {pq_sym} cắt cạnh {edge_sym} tại {v_sym} (nối {seg_sym})."
+        sub_txt = f"Áp dụng tính chất hai mặt phẳng song song {pl_lbl} ∥ {par_face_lbl} trên mặt {face_lbl} để xác định {v_sym} ∈ {edge_sym}."
+        just_txt = f"Vì {pl_lbl} ∥ {par_face_lbl} và mặt phẳng {face_lbl} cắt cả hai theo các giao tuyến chứa {pq_sym} và qua {u_sym}, giao tuyến qua {u_sym} phải song song với {pq_sym}, cắt cạnh {edge_sym} tại {v_sym}."
+        return title_txt, sub_txt, just_txt
+
+    return None
 
 
 def _derive_step_pedagogical_metadata(
@@ -770,23 +801,54 @@ def _derive_step_pedagogical_metadata(
         gk = str((getattr(parent_node, "geometry_context", None) or {}).get("goal_kind") or "")
         sub_by_goal = {
             "distance_point_plane": "Dùng đoạn vuông góc vừa dựng để xác định khoảng cách từ điểm tới mặt phẳng.",
+            "distance_point_line": "Dùng đoạn vuông góc hạ tới đường thẳng để xác định khoảng cách.",
             "distance_skew_lines": "Độ dài đoạn vuông góc chung là khoảng cách giữa hai đường thẳng chéo nhau.",
             "angle_line_plane": "Góc giữa đường thẳng và mặt phẳng là góc giữa đường thẳng và hình chiếu vuông góc của nó.",
             "angle_plane_plane": "Góc nhị diện đo bằng góc giữa hai tia cùng vuông góc với giao tuyến trong hai mặt.",
-            "circumscribed_sphere_radius": "Bán kính mặt cầu ngoại tiếp là khoảng cách từ tâm cách đều đến bất kỳ đỉnh nào.",
+            "circumscribed_sphere_radius": "Bán kính mặt cầu ngoại tiếp là khoảng cách từ tâm cách đều đến các đỉnh của khối.",
+            "curved_circumscribed_sphere_radius": "Bán kính mặt cầu ngoại tiếp hình nón bằng khoảng cách từ tâm trên trục tới đỉnh hoặc vành đáy.",
             "sphere_plane_section_area": "Liên hệ R, khoảng cách d và bán kính đường tròn giao tuyến r qua định lý Pitago.",
+            "solid_volume": "Thể tích được xác định từ diện tích đáy và chiều cao tương ứng của khối đa diện.",
+            "section_area": "Tổng hợp hình dạng và kích thước các cạnh của đa giác thiết diện vừa khép kín.",
+            "polygon_area": "Sử dụng độ dài các cạnh và đường cao trong đa giác để tính diện tích.",
+            "segment_length": "Áp dụng các hệ thức lượng trong tam giác liên hệ để tính độ dài đoạn thẳng.",
+            "curved_volume_ratio": "Áp dụng tính chất đồng dạng giữa hai khối nón theo tỉ số đường cao tương ứng.",
+            "curved_section_area": "Sử dụng bán kính hoặc cạnh của thiết diện để xác định diện tích mặt cắt.",
+            "curved_solid_lateral_area": "Liên hệ bán kính đáy, chiều cao và đường sinh để xác định diện tích xung quanh.",
+            "curved_solid_volume": "Xác định bán kính đáy và chiều cao tương ứng trên mô hình để tính thể tích.",
         }
-        return sub_by_goal.get(gk, "Tổng hợp các yếu tố hình học đã dựng để xác định đại lượng mục tiêu."), None
+        return sub_by_goal.get(gk, "Tổng hợp các yếu tố hình học đã dựng trên mô hình để suy luận kết quả."), None
 
+    if op_id == "op.common_perpendicular_skew_lines":
+        if comp_phase == "common_perp_feet":
+            return (
+                "Đoạn vuông góc chung là đoạn thẳng duy nhất vừa cắt vừa vuông góc với cả hai đường thẳng chéo nhau.",
+                "Hệ kiểm chứng trực tiếp tồn tại duy nhất hai điểm trên hai đường thẳng chéo nhau sao cho đoạn nối chúng vuông góc với cả hai đường. Để tự dựng tuần tự bằng tay, có thể chọn Cách 2 hoặc Cách 3 dùng mặt phẳng phụ song song.",
+            )
+        return (
+            "Đoạn vuông góc chung biểu diễn khoảng cách giữa hai đường thẳng chéo nhau.",
+            None,
+        )
+    if op_id == "op.divide_segment_ratio":
+        return "Chia đoạn thẳng theo đúng tỉ số đã cho làm điểm tựa cho phép dựng tiếp theo.", None
+    if op_id == "op.curved_solid_plane_section":
+        return "Mặt phẳng cắt giao với khối tròn xoay tạo thành thiết diện xác định.", None
+    if op_id == "op.derive_cone_subsolid_from_section":
+        return "Mặt phẳng song song đáy tách ra một khối nón nhỏ đồng dạng với hình nón ban đầu theo tỉ số chiều cao.", None
+    if op_id == "op.circumscribed_sphere_cone":
+        return (
+            "Tâm mặt cầu ngoại tiếp nằm trên trục hình nón và cách đều đỉnh cùng mọi điểm trên đường tròn đáy.",
+            "Mọi điểm nằm trên trục hình nón đều cách đều đường tròn đáy; chọn giao điểm trên trục cách đều đỉnh và vành đáy làm tâm mặt cầu ngoại tiếp.",
+        )
     if op_id == "op.project_point_to_plane":
         return (
             "Đoạn vuông góc hạ từ điểm tới mặt phẳng là cơ sở xác định hình chiếu và khoảng cách.",
-            "Đường thẳng đi qua điểm và vuông góc mặt phẳng cho trước xác định duy nhất hình chiếu vuông góc, mọi đường qua hình chiếu nằm trong mặt đều vuông góc với đoạn hạ này.",
+            "Đường thẳng đi qua điểm và vuông góc mặt phẳng cho trước xác định duy nhất hình chiếu vuông góc; mọi đường nằm trong mặt phẳng và đi qua hình chiếu đều vuông góc với đoạn hạ này.",
         )
     if op_id == "op.construct_dihedral_linear_angle":
         return (
             "Hai tia cùng nằm trong hai mặt và vuông góc với giao tuyến tại một điểm lập thành góc phẳng nhị diện.",
-            "Theo định nghĩa góc nhị diện, tại giao điểm trên giao tuyến, hai tia thuộc mỗi mặt cùng vuông góc giao tuyến tạo góc có số đo bằng góc giữa hai mặt phẳng.",
+            "Tại một điểm thuộc giao tuyến của hai mặt phẳng, hai tia nằm trong mỗi mặt và cùng vuông góc với giao tuyến tạo thành góc phẳng nhị diện đo góc giữa hai mặt.",
         )
     if op_id == "op.line_perp_plane_through_point":
         return (
@@ -823,7 +885,7 @@ def _derive_step_pedagogical_metadata(
                     "Do mặt phẳng cắt song song với đáy nên trên từng mặt bên, giao tuyến đi qua giao điểm đã biết và song song với cạnh đáy tương ứng.",
                 )
         if comp_phase == "polygon_close":
-            return "Nối khép kín các đoạn giao tuyến liên tiếp trên các mặt bị cắt để thu được đa giác thiết diện.", None
+            return "Các đoạn giao tuyến liên tiếp tạo thành đa giác thiết diện khép kín trên các mặt bị cắt.", None
     if comp_phase is None and op_id == "op.midpoint_segment":
         return "Xác định trung điểm của đoạn thẳng phục vụ các bước dựng tiếp theo.", None
     if op_id == "op.triangle_circumcenter":
@@ -1025,19 +1087,26 @@ def compile_proof_graph_to_scene3d(
     seen_created: set[str] = set()
 
     all_names = {**base_names, **constituents["extra_names"]}
+    deferred_curved: dict[str, Any] = {}
     init_step_specs = append_missing_source_planes_and_collect_init_steps(
-        frame, proof_graph, scene_objs, included_ids, all_names
+        frame, proof_graph, scene_objs, included_ids, all_names, deferred_out=deferred_curved
     )
+    deferred_plane_steps: dict[str, dict[str, Any]] = dict(deferred_curved.get("deferred_plane_steps") or {})
+    deferred_plane_points: dict[str, list[dict[str, Any]]] = dict(deferred_curved.get("deferred_plane_points") or {})
     extra_witnesses_by_target, witness_step_meta = _append_sphere_and_section_radius_witnesses(
         frame, proof_graph, node_map, scene_objs, included_ids, points_rat_map, coord_to_pid, all_names
     )
     obj_map = {o["id"]: o for o in scene_objs}
 
     pstep_idx = -1
-    for st_spec in init_step_specs:
+
+    def _emit_init_style_step(st_spec: dict[str, Any]) -> None:
+        nonlocal pstep_idx
         pstep_idx += 1
-        cids = list(st_spec["created_ids"])
-        fids = list(st_spec["focus_ids"])
+        cids = [oid for oid in st_spec["created_ids"] if oid in obj_map and oid not in seen_created]
+        if not cids:
+            return
+        fids = [oid for oid in st_spec["focus_ids"] if oid in obj_map]
         prior_here = set(cumulative_visible)
         for oid in cids:
             if oid not in cumulative_visible:
@@ -1047,10 +1116,11 @@ def compile_proof_graph_to_scene3d(
         reused_init = [d for d in ev_deps if d in prior_here]
         st_sub = str(st_spec.get("pedagogical_subtitle") or "").strip()
         st_just = str(st_spec.get("justification_text") or "").strip()
+        ev_action = st_spec["action"] if pstep_idx == 0 else ("CREATE" if st_spec["action"] == "INIT" else st_spec["action"])
         events.append(
             {
                 "step_index": pstep_idx,
-                "action": st_spec["action"],
+                "action": ev_action,
                 "object": cids[0] if cids else ("solid_main" if "solid_main" in obj_map else None),
                 "objects": cids,
                 "depends": ev_deps,
@@ -1091,12 +1161,16 @@ def compile_proof_graph_to_scene3d(
             }
         )
 
+    for st_spec in init_step_specs:
+        _emit_init_style_step(st_spec)
+
     if pstep_idx < 0:
         pstep_idx = 0
 
     sec_progress_edges: dict[str, list[str]] = {}
     deferred_sec_pt_to_seg: dict[str, dict[str, Any]] = {}
     seg_trace_overrides: dict[str, dict[str, Any]] = {}
+    trace_wave_order: dict[str, int] = {}
     for pstep in presentation_graph.steps:
         if pstep.action_type == "INIT_GIVEN":
             continue
@@ -1106,7 +1180,21 @@ def compile_proof_graph_to_scene3d(
             node_map.get(pstep.construction_graph_refs[0]) if pstep.construction_graph_refs else None
         )
 
-        # Avoid emitting redundant zero-object highlight for `edge_intersections` & defer parallel-trace pts to `face_traces`
+        # Flush deferred curved cutting plane immediately BEFORE its section operation, or before any GOAL step
+        if parent_node is not None and parent_node.producing_operation_id == "op.curved_solid_plane_section":
+            pl_in_sec = (parent_node.geometry_context or {}).get("inputs", {}).get("plane") or (
+                parent_node.input_object_ids[1] if len(parent_node.input_object_ids) > 1 else ""
+            )
+            if pl_in_sec and pl_in_sec in deferred_plane_steps:
+                _emit_init_style_step(deferred_plane_steps.pop(pl_in_sec))
+        if (pstep.action_type == "MEASURE_GOAL" or (parent_node is not None and parent_node.node_type == "GOAL")) and deferred_plane_steps:
+            for rem_pl in list(deferred_plane_steps):
+                _emit_init_style_step(deferred_plane_steps.pop(rem_pl))
+
+        if comp_phase == "skew_check":
+            continue
+
+        # Avoid emitting redundant zero-object highlight for `edge_intersections` & defer parallel-trace pts via multi-pass wave closure
         if comp_phase == "edge_intersections" and parent_node is not None and parent_node.output_objects:
             sec_oid = parent_node.output_objects[0]
             sec_info = constituents["by_section"].get(sec_oid)
@@ -1116,31 +1204,42 @@ def compile_proof_graph_to_scene3d(
             if sec_info is not None and frame.polyhedron is not None:
                 mp_id = parent_node.input_object_ids[1] if len(parent_node.input_object_ids) >= 2 else None
                 mp_obj = proof_graph.objects.get(mp_id) if mp_id else None
-                for pt_id in list(new_pts):
-                    # Check whether deferring pt_id to its trace segment violates any earlier trace dependency
-                    seg_specs = list(sec_info["segment_specs"])
-                    matched_tr: tuple[dict[str, Any], tuple[str, str, str]] | None = None
-                    can_defer = True
+                seg_specs = list(sec_info["segment_specs"])
+                virt_created = set(seen_created)
+                new_pt_set = set(new_pts)
+                wave_idx = 0
+                while True:
+                    progressed = False
                     for sg in seg_specs:
+                        sg_id = sg["id"]
+                        if sg_id in seg_trace_overrides:
+                            continue
                         eps = list(sg.get("endpoint_ids") or ())
-                        if pt_id in eps and matched_tr is None:
-                            det = _detect_parallel_section_trace(sg, pt_id, frame.polyhedron, mp_obj, points_rat_map, all_names)
-                            other_ep = eps[1] if eps[0] == pt_id else eps[0]
-                            if det is not None and other_ep in seen_created:
-                                matched_tr = (sg, det)
-                                break
-                            else:
-                                can_defer = False
-                                break
-                    if can_defer and matched_tr is not None:
-                        sg, det = matched_tr
-                        deferred_sec_pt_to_seg[pt_id] = {"seg_id": sg["id"]}
-                        seg_trace_overrides[sg["id"]] = {
-                            "pt_id": pt_id,
-                            "title": det[0],
-                            "subtitle": det[1],
-                            "justification": det[2],
-                        }
+                        if len(eps) != 2:
+                            continue
+                        ep0, ep1 = str(eps[0]), str(eps[1])
+                        cand_target: str | None = None
+                        if ep0 in virt_created and ep1 in new_pt_set and ep1 not in deferred_sec_pt_to_seg:
+                            cand_target = ep1
+                        elif ep1 in virt_created and ep0 in new_pt_set and ep0 not in deferred_sec_pt_to_seg:
+                            cand_target = ep0
+                        if cand_target is None:
+                            continue
+                        det = _detect_parallel_section_trace(sg, cand_target, frame.polyhedron, mp_obj, points_rat_map, all_names)
+                        if det is not None:
+                            deferred_sec_pt_to_seg[cand_target] = {"seg_id": sg_id}
+                            seg_trace_overrides[sg_id] = {
+                                "pt_id": cand_target,
+                                "title": det[0],
+                                "subtitle": det[1],
+                                "justification": det[2],
+                            }
+                            trace_wave_order[sg_id] = wave_idx
+                            wave_idx += 1
+                            virt_created.add(cand_target)
+                            progressed = True
+                    if not progressed:
+                        break
                 remaining_pts = [oid for oid in new_pts if oid not in deferred_sec_pt_to_seg]
                 if not remaining_pts:
                     continue
@@ -1152,6 +1251,9 @@ def compile_proof_graph_to_scene3d(
             if sec_info is not None:
                 seg_spec_by_id = {sp["id"]: sp for sp in sec_info["segment_specs"]}
                 new_segs = [oid for oid in pstep.object_ids if oid in obj_map and oid not in seen_created]
+                # Order segments respecting multi-pass parallel-trace wave dependencies so every other endpoint is visible first
+                if trace_wave_order:
+                    new_segs.sort(key=lambda sid: (trace_wave_order.get(sid, 10**5), pstep.object_ids.index(sid) if sid in pstep.object_ids else 10**5))
                 cum_edges = sec_progress_edges.setdefault(sec_oid, [sid for sid in sec_info["all_segment_ids"] if sid in seen_created])
                 # Emit one progressive trace substep per new face-trace segment (or one consolidated highlight step if all reused)
                 trace_batches = [[sid] for sid in new_segs] if new_segs else [[]]
@@ -1256,6 +1358,42 @@ def compile_proof_graph_to_scene3d(
             oid for oid in pstep.object_ids
             if oid in obj_map and oid not in seen_created and oid not in deferred_sec_pt_to_seg and obj_map[oid]["type"] != "quantity"
         ]
+        # Attach deferred curved cutting-plane points when their cutting section (`op.curved_solid_plane_section`) runs
+        curved_pt_override_meta: dict[str, str] = {}
+        if parent_node is not None and parent_node.producing_operation_id == "op.curved_solid_plane_section":
+            pl_in_sec = (parent_node.geometry_context or {}).get("inputs", {}).get("plane") or (
+                parent_node.input_object_ids[1] if len(parent_node.input_object_ids) > 1 else ""
+            )
+            gen_descs = deferred_plane_points.pop(pl_in_sec, [])
+            if gen_descs:
+                for gitem in gen_descs:
+                    pid_g = gitem["id"]
+                    if pid_g in obj_map and pid_g not in seen_created and pid_g not in raw_vis_objs:
+                        raw_vis_objs.insert(0, pid_g)
+                pl_sym_s = _norm_disp(pl_in_sec, all_names)
+                p_syms_list = [gitem["symbol"] for gitem in gen_descs]
+                gens_with_ratio = [gitem for gitem in gen_descs if gitem.get("generator_label")]
+                if gens_with_ratio and len(gens_with_ratio) == len(gen_descs):
+                    same_ratio = len({gitem.get("ratio_label") for gitem in gens_with_ratio}) == 1
+                    gen_list_str = ", ".join(gitem["generator_label"] for gitem in gens_with_ratio)
+                    if same_ratio and gens_with_ratio[0].get("ratio_label") == "trung điểm":
+                        curved_pt_override_meta = {
+                            "learner_text": f"Mặt phẳng {pl_sym_s} cắt hình nón theo đường tròn thiết diện song song đáy đi qua {', '.join(p_syms_list)} (lần lượt là trung điểm các đường sinh {gen_list_str}).",
+                            "pedagogical_subtitle": f"Giao tuyến của {pl_sym_s} với hình nón là đường tròn đồng dạng với đáy và xác định {', '.join(p_syms_list)} trên các đường sinh.",
+                            "justification_text": f"Vì {pl_sym_s} song song với mặt đáy nên {pl_sym_s} cắt mặt xung quanh theo đường tròn có tâm nằm trên trục và cắt các đường sinh {gen_list_str} tương ứng tại {', '.join(p_syms_list)}.",
+                        }
+                    else:
+                        curved_pt_override_meta = {
+                            "learner_text": f"Mặt phẳng {pl_sym_s} cắt hình nón theo đường tròn thiết diện song song đáy đi qua {', '.join(p_syms_list)} thuộc các đường sinh {gen_list_str}.",
+                            "pedagogical_subtitle": f"Giao của {pl_sym_s} và hình nón xác định đường tròn thiết diện chứa {', '.join(p_syms_list)}.",
+                            "justification_text": f"Do {pl_sym_s} song song với mặt phẳng đáy, giao của {pl_sym_s} với hình nón là đường tròn thiết diện đi qua {', '.join(p_syms_list)} trên {gen_list_str}.",
+                        }
+                else:
+                    curved_pt_override_meta = {
+                        "learner_text": f"Mặt phẳng {pl_sym_s} cắt hình nón theo đường tròn thiết diện song song đáy đi qua {', '.join(p_syms_list)}.",
+                        "pedagogical_subtitle": f"Chỉ khi {pl_sym_s} cắt hình nón mới xác định được đường tròn thiết diện chứa {', '.join(p_syms_list)}.",
+                    }
+
         new_read_objs = [oid for oid in pstep.object_ids if oid in obj_map and obj_map[oid]["type"] == "quantity"]
         # Fold redundant trailing `construct_section` confirmation into the preceding `CLOSE_SECTION` step
         if pstep.action_type == "MEASURE_GOAL" and not raw_vis_objs and new_read_objs and formation_steps:
@@ -1276,6 +1414,216 @@ def compile_proof_graph_to_scene3d(
                     if pr not in prev_st["verification_refs"]:
                         prev_st["verification_refs"].append(pr)
                 continue
+
+        # Workstream C2: Decompose direct `op.project_point_to_plane` into 2 verified educational steps when 3-perpendiculars witness applies
+        if (
+            parent_node is not None
+            and parent_node.node_type == "CONSTRUCTION"
+            and parent_node.producing_operation_id == "op.project_point_to_plane"
+            and raw_vis_objs
+        ):
+            in_ctx = (parent_node.geometry_context or {}).get("inputs") or {}
+            pt_c = in_ctx.get("point") or (parent_node.input_object_ids[0] if parent_node.input_object_ids else "")
+            pl_c = in_ctx.get("plane") or (parent_node.input_object_ids[1] if len(parent_node.input_object_ids) > 1 else "")
+            foot_c = next((oid for oid in raw_vis_objs if obj_map[oid].get("type") == "point3"), "")
+            pf_wit = detect_perp_face_altitude_witness(frame, proof_graph, str(pt_c), str(pl_c), str(foot_c), all_names) if (pt_c and pl_c and foot_c) else None
+            if pf_wit is not None:
+                prior_aux = set(cumulative_visible)
+                ibf = pf_wit.get("interior_base_foot")
+                if ibf:
+                    foot_oid = str(ibf["foot_id"])
+                    foot_sym = str(ibf["symbol"])
+                    pt_oid = str(ibf["point_id"])
+                    ap_oid = str(ibf["apex_id"])
+                    eb_oid = str(ibf["edge_b"])
+                    ec_oid = str(ibf["edge_c"])
+                    pt_xyz = obj_map[pt_oid]["xyz"] if pt_oid in obj_map else vec3_to_rational_list(frame.points[pt_oid])
+                    ap_xyz = obj_map[ap_oid]["xyz"] if ap_oid in obj_map else vec3_to_rational_list(frame.points[ap_oid])
+                    f_xyz = list(ibf["xyz"])
+                    seg_am_id = f"seg_aux_{pt_oid}_{foot_sym}"
+                    seg_sm_id = f"seg_aux_{ap_oid}_{foot_sym}"
+                    all_names[foot_oid] = foot_sym
+                    all_names[seg_am_id] = f"{_norm_disp(pt_oid, all_names)}{foot_sym}"
+                    all_names[seg_sm_id] = f"{_norm_disp(ap_oid, all_names)}{foot_sym}"
+                    new_ibf_objs = [
+                        {
+                            "id": foot_oid,
+                            "label": f"Điểm {foot_sym}",
+                            "notation": foot_sym,
+                            "reference": foot_oid,
+                            "role": f"Chân đường vuông góc từ {_norm_disp(pt_oid, all_names)} xuống {_norm_disp(eb_oid, all_names)}{_norm_disp(ec_oid, all_names)}",
+                            "display_label": foot_sym,
+                            "type": "point3",
+                            "render": "point_marker",
+                            "origin": "derived",
+                            "authoritative": False,
+                            "producer": "perp_face_altitude_witness",
+                            "depends": [pt_oid, eb_oid, ec_oid],
+                            "visible_prerequisites": [pt_oid, eb_oid, ec_oid],
+                            "dependency_edges": [
+                                {"source_id": pt_oid, "relation": "construction"},
+                                {"source_id": eb_oid, "relation": "construction"},
+                                {"source_id": ec_oid, "relation": "construction"},
+                            ],
+                            "display_group": ["construction", "auxiliary_perpendicular_witness"],
+                            "formation_roles": ["DERIVE_WITNESS"],
+                            "visual_transform": {"translate": [0, 0, 0], "scale": 1},
+                            "source": {"provenance": "PRESENTATION_PERP_WITNESS", "proof_node_id": None, "producing_operation_id": "op.project_point_to_plane"},
+                            "xyz": f_xyz,
+                        },
+                        {
+                            "id": seg_am_id,
+                            "label": all_names[seg_am_id],
+                            "notation": all_names[seg_am_id],
+                            "reference": seg_am_id,
+                            "role": f"Đường vuông góc phụ {all_names[seg_am_id]}",
+                            "display_label": all_names[seg_am_id],
+                            "type": "segment3",
+                            "render": "segment",
+                            "origin": "derived",
+                            "authoritative": False,
+                            "producer": "perp_face_altitude_witness",
+                            "depends": [pt_oid, foot_oid],
+                            "endpoint_ids": [pt_oid, foot_oid],
+                            "visible_prerequisites": [pt_oid, foot_oid],
+                            "dependency_edges": [
+                                {"source_id": pt_oid, "relation": "construction"},
+                                {"source_id": foot_oid, "relation": "construction"},
+                            ],
+                            "display_group": ["construction", "auxiliary_perpendicular_witness"],
+                            "formation_roles": ["DERIVE_WITNESS"],
+                            "visual_transform": {"translate": [0, 0, 0], "scale": 1},
+                            "source": {"provenance": "PRESENTATION_PERP_WITNESS", "proof_node_id": None, "producing_operation_id": "op.project_point_to_plane"},
+                            "point_a": pt_xyz,
+                            "point_b": f_xyz,
+                            "endpoints": [pt_xyz, f_xyz],
+                        },
+                        {
+                            "id": seg_sm_id,
+                            "label": all_names[seg_sm_id],
+                            "notation": all_names[seg_sm_id],
+                            "reference": seg_sm_id,
+                            "role": f"Đoạn nối phụ {all_names[seg_sm_id]}",
+                            "display_label": all_names[seg_sm_id],
+                            "type": "segment3",
+                            "render": "segment",
+                            "origin": "derived",
+                            "authoritative": False,
+                            "producer": "perp_face_altitude_witness",
+                            "depends": [ap_oid, foot_oid],
+                            "endpoint_ids": [ap_oid, foot_oid],
+                            "visible_prerequisites": [ap_oid, foot_oid],
+                            "dependency_edges": [
+                                {"source_id": ap_oid, "relation": "construction"},
+                                {"source_id": foot_oid, "relation": "construction"},
+                            ],
+                            "display_group": ["construction", "auxiliary_perpendicular_witness"],
+                            "formation_roles": ["DERIVE_WITNESS"],
+                            "visual_transform": {"translate": [0, 0, 0], "scale": 1},
+                            "source": {"provenance": "PRESENTATION_PERP_WITNESS", "proof_node_id": None, "producing_operation_id": "op.project_point_to_plane"},
+                            "point_a": ap_xyz,
+                            "point_b": f_xyz,
+                            "endpoints": [ap_xyz, f_xyz],
+                        },
+                    ]
+                    created_ibf: list[str] = []
+                    for n_obj in new_ibf_objs:
+                        nid_x = str(n_obj["id"])
+                        if nid_x not in included_ids:
+                            scene_objs.append(n_obj)
+                            included_ids.add(nid_x)
+                            obj_map[nid_x] = n_obj
+                        if nid_x not in cumulative_visible:
+                            cumulative_visible.append(nid_x)
+                        seen_created.add(nid_x)
+                        created_ibf.append(nid_x)
+                    deps_step1 = [x for x in (pt_oid, eb_oid, ec_oid, ap_oid) if x in prior_aux]
+                    pstep_idx += 1
+                    events.append(
+                        {
+                            "step_index": pstep_idx,
+                            "action": "CREATE",
+                            "object": created_ibf[0] if created_ibf else None,
+                            "objects": list(created_ibf),
+                            "depends": list(deps_step1),
+                            "explanation": pf_wit["step1_text"],
+                            "semantic_kind": "GEOMETRY_CONSTRUCTION",
+                            "pedagogical_subtitle": pf_wit["step1_sub"],
+                            "justification_text": pf_wit["step1_just"],
+                            "learner_text": pf_wit["step1_text"],
+                        }
+                    )
+                    formation_steps.append(
+                        {
+                            "step_index": pstep_idx,
+                            "step_id": f"{pstep.step_id}_aux_perp",
+                            "coordinate_frame_id": construction_continuity.CANONICAL_COORDINATE_FRAME_ID,
+                            "visible_ids": list(cumulative_visible),
+                            "readout_ids": [],
+                            "focus_ids": list(created_ibf),
+                            "depends_on": list(deps_step1),
+                            "visible_prerequisites": list(deps_step1),
+                            "preconditions": list((pstep.explanation_evidence.get("preconditions") or [])),
+                            "created_ids": list(created_ibf),
+                            "reused_ids": list(deps_step1),
+                            "highlighted_ids": [*created_ibf, *deps_step1],
+                            "retired_ids": [],
+                            "verification_refs": [f"proof_node:{ref}" for ref in pstep.construction_graph_refs],
+                            "semantic_kind": "GEOMETRY_CONSTRUCTION",
+                            "presentation_role": "CONSTRUCTION",
+                            "pedagogical_subtitle": pf_wit["step1_sub"],
+                            "justification_text": pf_wit["step1_just"],
+                            "learner_text": pf_wit["step1_text"],
+                        }
+                    )
+                else:
+                    hi_step1 = [x for x in (*pf_wit["aux_plane_ids"], *pf_wit["highlight_vertex_ids"]) if x in prior_aux]
+                    if not hi_step1:
+                        hi_step1 = [x for x in (pt_c, pl_c) if x and x in prior_aux]
+                    pstep_idx += 1
+                    events.append(
+                        {
+                            "step_index": pstep_idx,
+                            "action": "HIGHLIGHT",
+                            "object": hi_step1[0] if hi_step1 else None,
+                            "objects": list(hi_step1),
+                            "depends": list(hi_step1),
+                            "explanation": pf_wit["step1_text"],
+                            "semantic_kind": "GEOMETRY_CONSTRUCTION",
+                            "pedagogical_subtitle": pf_wit["step1_sub"],
+                            "justification_text": pf_wit["step1_just"],
+                            "learner_text": pf_wit["step1_text"],
+                        }
+                    )
+                    formation_steps.append(
+                        {
+                            "step_index": pstep_idx,
+                            "step_id": f"{pstep.step_id}_aux_perp",
+                            "coordinate_frame_id": construction_continuity.CANONICAL_COORDINATE_FRAME_ID,
+                            "visible_ids": list(cumulative_visible),
+                            "readout_ids": [],
+                            "focus_ids": list(hi_step1),
+                            "depends_on": list(hi_step1),
+                            "visible_prerequisites": list(hi_step1),
+                            "preconditions": list((pstep.explanation_evidence.get("preconditions") or [])),
+                            "created_ids": [],
+                            "reused_ids": list(hi_step1),
+                            "highlighted_ids": list(hi_step1),
+                            "retired_ids": [],
+                            "verification_refs": [f"proof_node:{ref}" for ref in pstep.construction_graph_refs],
+                            "semantic_kind": "GEOMETRY_CONSTRUCTION",
+                            "presentation_role": "CONSTRUCTION",
+                            "pedagogical_subtitle": pf_wit["step1_sub"],
+                            "justification_text": pf_wit["step1_just"],
+                            "learner_text": pf_wit["step1_text"],
+                        }
+                    )
+                # Override next emitted step with Step 2 exact face-altitude & 3-perps conclusion
+                curved_pt_override_meta = {
+                    "learner_text": pf_wit["step2_text"],
+                    "pedagogical_subtitle": pf_wit["step2_sub"],
+                    "justification_text": pf_wit["step2_just"],
+                }
 
         pstep_idx += 1
         new_vis_objs = list(raw_vis_objs)
@@ -1317,6 +1665,58 @@ def compile_proof_graph_to_scene3d(
                 step_sub = wm.get("pedagogical_subtitle") or step_sub
                 step_just = wm.get("justification_text") or step_just
                 break
+        if curved_pt_override_meta:
+            step_learner_text = curved_pt_override_meta.get("learner_text") or step_learner_text
+            step_sub = curved_pt_override_meta.get("pedagogical_subtitle") or step_sub
+            step_just = curved_pt_override_meta.get("justification_text") or step_just
+
+        # Structure-driven method enrichment for cylinder chord perp, reused feet, and right-triangle circumcenter
+        if parent_node is not None and not curved_pt_override_meta:
+            p_op = parent_node.producing_operation_id
+            in_ctx = (parent_node.geometry_context or {}).get("inputs") or {}
+            if parent_node.node_type == "CONSTRUCTION" and p_op == "op.project_point_to_plane" and new_vis_objs:
+                pt_c = in_ctx.get("point") or (parent_node.input_object_ids[0] if parent_node.input_object_ids else "")
+                pl_c = in_ctx.get("plane") or (parent_node.input_object_ids[1] if len(parent_node.input_object_ids) > 1 else "")
+                foot_c = next((oid for oid in new_vis_objs if obj_map[oid].get("type") == "point3"), "")
+                cyl_wit = detect_cylinder_chord_perp_witness(frame, proof_graph, str(pt_c), str(pl_c), str(foot_c), all_names) if (pt_c and pl_c and foot_c) else None
+                if cyl_wit is not None:
+                    step_learner_text = cyl_wit["text"]
+                    step_sub = cyl_wit["subtitle"]
+                    step_just = cyl_wit["justification"]
+            elif parent_node.node_type == "DERIVED_RELATION" and p_op in ("op.project_point_to_plane", "op.project_point_to_line"):
+                pt_c = in_ctx.get("point") or (parent_node.input_object_ids[0] if parent_node.input_object_ids else "")
+                tgt_c = in_ctx.get("plane") or in_ctx.get("line") or (parent_node.input_object_ids[1] if len(parent_node.input_object_ids) > 1 else "")
+                reused_obs = tuple(parent_node.geometry_context.get("reused_objects") or ())
+                foot_c = next((r for r in reused_obs if proof_graph.objects.get(r) and proof_graph.objects[r].object_kind == "point3"), "") or next(
+                    (r for r in parent_node.object_refs if r != pt_c and proof_graph.objects.get(r) and proof_graph.objects[r].object_kind == "point3"),
+                    "",
+                )
+                rf_wit = detect_reused_foot_perp_witness(frame, proof_graph, str(pt_c), str(tgt_c), str(foot_c), all_names) if (pt_c and tgt_c and foot_c) else None
+                if rf_wit is not None:
+                    step_learner_text = rf_wit["text"]
+                    step_sub = rf_wit["subtitle"]
+                    step_just = rf_wit["justification"]
+            elif parent_node.node_type == "CONSTRUCTION" and p_op == "op.triangle_circumcenter" and len(parent_node.input_object_ids) >= 3:
+                out_sym = _norm_disp(new_vis_objs[0], all_names) if new_vis_objs else "O"
+                rt_wit = detect_right_triangle_hypotenuse_midpoint(frame, tuple(parent_node.input_object_ids[:3]), all_names)
+                if rt_wit is not None:
+                    step_learner_text = f"Vì tam giác {rt_wit['tri_sym']} vuông tại {rt_wit['right_vertex']}, tâm đường tròn ngoại tiếp {out_sym} là trung điểm cạnh huyền {rt_wit['hypotenuse_sym']}."
+                    step_sub = f"Tâm đường tròn ngoại tiếp tam giác vuông tại {rt_wit['right_vertex']} trùng với trung điểm cạnh huyền {rt_wit['hypotenuse_sym']}."
+                    step_just = f"Tam giác {rt_wit['tri_sym']} vuông tại {rt_wit['right_vertex']} nên cạnh huyền {rt_wit['hypotenuse_sym']} nhìn góc vuông 90°; trung điểm {out_sym} cách đều cả ba đỉnh."
+            elif p_op == "op.circumscribed_sphere_polyhedron" and comp_phase == "equidistant_check":
+                # Check via exact Gram geometry whether center coincides with an edge midpoint whose opposite base vertices subtend 90 deg
+                ctr_c = in_ctx.get("center") or ""
+                ea_c = in_ctx.get("edge_a") or ""
+                eb_c = in_ctx.get("edge_b") or ""
+                if ctr_c and ea_c and eb_c:
+                    ctr_s = _norm_disp(str(ctr_c), all_names)
+                    ea_s = _norm_disp(str(ea_c), all_names)
+                    eb_s = _norm_disp(str(eb_c), all_names)
+                    ctr_v = points_rat_map.get(str(ctr_c))
+                    ea_v = points_rat_map.get(str(ea_c))
+                    eb_v = points_rat_map.get(str(eb_c))
+                    if ctr_v and ea_v and eb_v and all(2 * ctr_v[k] == ea_v[k] + eb_v[k] for k in range(3)):
+                        step_sub = f"Trung điểm {ctr_s} của {ea_s}{eb_s} đồng thời nằm trên trục đáy và mặt phẳng trung trực nên là tâm mặt cầu ngoại tiếp."
         gp_list: list[dict[str, Any]] = []
         f_roles: list[str] = []
 
@@ -1438,7 +1838,63 @@ def compile_proof_graph_to_scene3d(
     construction_continuity.enrich_construction_continuity(scene3d)
     # Re-apply learner names AFTER enrich_construction_continuity so step_summary.what/result/inputs never retain raw tokens
     _apply_learner_names(scene3d, all_names)
+    classify_and_attach_point_provenance(frame, proof_graph, scene3d, all_names)
     return scene3d
+
+
+def validate_point_provenance_and_visibility(scene3d: dict[str, Any]) -> dict[str, Any]:
+    """Audit structured point provenance, dependency step order, and zero premature point leakage."""
+    issues: list[str] = []
+    objs = list(scene3d.get("objects") or ())
+    obj_map = {o.get("id"): o for o in objs if o.get("id")}
+    steps = list((scene3d.get("formation") or {}).get("steps") or ())
+
+    first_vis_step: dict[str, int] = {}
+    for st in steps:
+        sidx = int(st.get("step_index", 0))
+        for oid in st.get("visible_ids") or ():
+            if oid not in first_vis_step:
+                first_vis_step[oid] = sidx
+
+    pt_first: dict[str, int] = {}
+    for o in objs:
+        if o.get("type") != "point3":
+            continue
+        oid = str(o.get("id") or "")
+        prov = o.get("point_provenance")
+        if not isinstance(prov, dict):
+            issues.append(f"point {oid!r} missing point_provenance")
+            continue
+        for req_k in (
+            "point_id", "label", "category", "is_free_representative", "source_relation",
+            "construction_action", "supporting_objects", "dependency_ids",
+            "first_valid_step_index", "witness", "pedagogical_role", "visibility_role",
+        ):
+            if req_k not in prov:
+                issues.append(f"point {oid!r} point_provenance missing {req_k!r}")
+        fvs = int(prov.get("first_valid_step_index", -1))
+        if fvs != first_vis_step.get(oid, -2):
+            issues.append(f"point {oid!r} first_valid_step_index {fvs} != actual first visible step {first_vis_step.get(oid)}")
+        pt_first[oid] = fvs
+        for dep in prov.get("dependency_ids") or ():
+            if dep in obj_map and obj_map[dep].get("render") != "non_visual":
+                dep_step = first_vis_step.get(dep, 10**6)
+                if dep_step > fvs:
+                    issues.append(f"point {oid!r} at step {fvs} depends on future object {dep!r} at step {dep_step}")
+
+    for st in steps:
+        sidx = int(st.get("step_index", 0))
+        for key in ("visible_ids", "created_ids", "highlighted_ids", "focus_ids"):
+            for oid in st.get(key) or ():
+                if oid in pt_first and sidx < pt_first[oid]:
+                    issues.append(f"step {sidx} {key} exposes premature point {oid!r} (valid at step {pt_first[oid]})")
+
+    return {
+        "valid": len(issues) == 0,
+        "issue_count": len(issues),
+        "issues": issues,
+        "point_count": len(pt_first),
+    }
 
 
 def validate_presentation_step_graph(
