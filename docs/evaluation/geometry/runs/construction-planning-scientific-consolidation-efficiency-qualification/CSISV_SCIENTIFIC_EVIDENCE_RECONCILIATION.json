@@ -1,0 +1,2158 @@
+{
+  "schema": "cpseq-csisv-scientific-evidence-reconciliation/1",
+  "generated_at_utc": "2026-12-06T03:49:02.955320+00:00",
+  "run_id": "construction-planning-scientific-consolidation-efficiency-qualification",
+  "append_only_policy": "Historical CSISV/CIRC/SBRC/CICESQ artifacts and manifests are untouched read-only records; corrections apply via this append-only reconciliation receipt.",
+  "a1_csisv_artifact_and_ancestry_verification": {
+    "sha256sums_verified": 30,
+    "sha256sums_total": 30,
+    "sha256_bad": [],
+    "required_files_present": true,
+    "missing_required_files": [],
+    "git_ancestry": {
+      "stable_integration_ancestor_of_csisv_eval": true,
+      "csisv_eval_ancestor_of_csisv_final": true,
+      "csisv_final_ancestor_of_head": true
+    }
+  },
+  "a2_w128_contrast_reconciliation_and_isolated_ablation": {
+    "csisv_c5_c6_bug_diagnosis": {
+      "development_185": {
+        "csisv_c5_stage_a_w_t_l": [
+          14,
+          154,
+          3
+        ],
+        "csisv_c6_stage_a_w_t_l": [
+          14,
+          154,
+          3
+        ],
+        "stage_a_exactly_duplicated": true,
+        "root_cause": "run_csisv_cycle3_quality_and_comparative.py:408 compared B5_StrategyAware_Rel98 (`optimized-s2-strategy-aware-stage-b-progress`) against B3_M0_Rel98_NoW128 (`optimized-s2-deep-prereq-certified`), confounding Strategy-Aware M0 with Stage-B W128."
+      },
+      "Holdout150": {
+        "csisv_c5_stage_a_w_t_l": [
+          17,
+          101,
+          2
+        ],
+        "csisv_c6_stage_a_w_t_l": [
+          17,
+          101,
+          2
+        ],
+        "stage_a_exactly_duplicated": true,
+        "root_cause": "run_csisv_cycle3_quality_and_comparative.py:408 compared B5_StrategyAware_Rel98 (`optimized-s2-strategy-aware-stage-b-progress`) against B3_M0_Rel98_NoW128 (`optimized-s2-deep-prereq-certified`), confounding Strategy-Aware M0 with Stage-B W128."
+      },
+      "Fresh64": {
+        "csisv_c5_stage_a_w_t_l": [
+          4,
+          48,
+          0
+        ],
+        "csisv_c6_stage_a_w_t_l": [
+          4,
+          48,
+          0
+        ],
+        "stage_a_exactly_duplicated": true,
+        "root_cause": "run_csisv_cycle3_quality_and_comparative.py:408 compared B5_StrategyAware_Rel98 (`optimized-s2-strategy-aware-stage-b-progress`) against B3_M0_Rel98_NoW128 (`optimized-s2-deep-prereq-certified`), confounding Strategy-Aware M0 with Stage-B W128."
+      },
+      "Fresh38_planner": {
+        "csisv_c5_stage_a_w_t_l": [
+          4,
+          24,
+          0
+        ],
+        "csisv_c6_stage_a_w_t_l": [
+          4,
+          24,
+          0
+        ],
+        "stage_a_exactly_duplicated": true,
+        "root_cause": "run_csisv_cycle3_quality_and_comparative.py:408 compared B5_StrategyAware_Rel98 (`optimized-s2-strategy-aware-stage-b-progress`) against B3_M0_Rel98_NoW128 (`optimized-s2-deep-prereq-certified`), confounding Strategy-Aware M0 with Stage-B W128."
+      }
+    },
+    "isolated_engine_diff_keys": [
+      "stage_b_progress_window"
+    ],
+    "attribution_rule": "Stage-A first-plan effort is 100% invariant to W128; ALL W128 savings occur strictly in Stage-B continuation (`post_first_plan_expanded_states`) and MUST NOT be attributed to Stage-A learned or heuristic intelligence.",
+    "matched_w128_ablation_results": {
+      "development_185": {
+        "arms": {
+          "StratAware_Rel98_W128_ON": {
+            "total": 185,
+            "solved": 171,
+            "fp_mean": 3.117,
+            "post_fp_mean": 19.3158,
+            "tot_mean": 22.4327,
+            "cand_ops_mean": 48.6959,
+            "plans_total": 309,
+            "distinct_methods_v2_total": 288,
+            "wall_total_ms": 8745.21,
+            "stop_reasons": {
+              "CONTINUATION_PROGRESS_LIMIT": 12,
+              "CONTRADICTORY_CONSTRAINTS": 3,
+              "FRONTIER_EXHAUSTED": 105,
+              "GLOBAL_OPERATOR_BUDGET_EXHAUSTED": 1,
+              "MAX_PLANS_REACHED": 57,
+              "MISSING_PRECONDITION": 6,
+              "UNSUPPORTED_OPERATOR": 1
+            }
+          },
+          "StratAware_Rel98_W128_OFF": {
+            "total": 185,
+            "solved": 171,
+            "fp_mean": 3.117,
+            "post_fp_mean": 25.6374,
+            "tot_mean": 28.7544,
+            "cand_ops_mean": 63.2573,
+            "plans_total": 309,
+            "distinct_methods_v2_total": 288,
+            "wall_total_ms": 10340.76,
+            "stop_reasons": {
+              "CONTRADICTORY_CONSTRAINTS": 3,
+              "FRONTIER_EXHAUSTED": 105,
+              "GLOBAL_EXPANSION_BUDGET_EXHAUSTED": 4,
+              "GLOBAL_OPERATOR_BUDGET_EXHAUSTED": 9,
+              "MAX_PLANS_REACHED": 57,
+              "MISSING_PRECONDITION": 6,
+              "UNSUPPORTED_OPERATOR": 1
+            }
+          }
+        },
+        "common_solved": 171,
+        "stage_a_fp_bit_identical": true,
+        "stage_a_fp_wtl_on_vs_off": {
+          "wins_x_lt_y": 0,
+          "ties": 171,
+          "losses_x_gt_y": 0
+        },
+        "stage_b_total_wtl_on_vs_off": {
+          "wins_x_lt_y": 12,
+          "ties": 159,
+          "losses_x_gt_y": 0
+        },
+        "total_expanded_wilcoxon": {
+          "n_total": 171,
+          "n_nonzero": 12,
+          "wins_x_lt_y": 12,
+          "ties": 159,
+          "losses_x_gt_y": 0,
+          "w_plus": 0,
+          "w_minus": 78.0,
+          "p_value": 0.000488281,
+          "method": "exact_dp"
+        },
+        "total_expanded_paired_rank_biserial": -1.0,
+        "plan_count_delta_on_minus_off": 0,
+        "method_v2_delta_on_minus_off": 0
+      },
+      "Holdout150": {
+        "arms": {
+          "StratAware_Rel98_W128_ON": {
+            "total": 150,
+            "solved": 120,
+            "fp_mean": 5.6417,
+            "post_fp_mean": 7.2583,
+            "tot_mean": 12.9,
+            "cand_ops_mean": 16.7667,
+            "plans_total": 236,
+            "distinct_methods_v2_total": 228,
+            "wall_total_ms": 4576.04,
+            "stop_reasons": {
+              "CERTIFIED_EARLY_REJECTION": 9,
+              "DEGENERATE_CONSTRUCTION": 2,
+              "FRONTIER_EXHAUSTED": 87,
+              "MAX_PLANS_REACHED": 48,
+              "MISSING_PRECONDITION": 1,
+              "UNSUPPORTED_OPERATOR": 3
+            }
+          },
+          "StratAware_Rel98_W128_OFF": {
+            "total": 150,
+            "solved": 120,
+            "fp_mean": 5.6417,
+            "post_fp_mean": 7.2583,
+            "tot_mean": 12.9,
+            "cand_ops_mean": 16.7667,
+            "plans_total": 236,
+            "distinct_methods_v2_total": 228,
+            "wall_total_ms": 4607.78,
+            "stop_reasons": {
+              "CERTIFIED_EARLY_REJECTION": 9,
+              "DEGENERATE_CONSTRUCTION": 2,
+              "FRONTIER_EXHAUSTED": 87,
+              "MAX_PLANS_REACHED": 48,
+              "MISSING_PRECONDITION": 1,
+              "UNSUPPORTED_OPERATOR": 3
+            }
+          }
+        },
+        "common_solved": 120,
+        "stage_a_fp_bit_identical": true,
+        "stage_a_fp_wtl_on_vs_off": {
+          "wins_x_lt_y": 0,
+          "ties": 120,
+          "losses_x_gt_y": 0
+        },
+        "stage_b_total_wtl_on_vs_off": {
+          "wins_x_lt_y": 0,
+          "ties": 120,
+          "losses_x_gt_y": 0
+        },
+        "total_expanded_wilcoxon": {
+          "n_total": 120,
+          "n_nonzero": 0,
+          "wins_x_lt_y": 0,
+          "ties": 120,
+          "losses_x_gt_y": 0,
+          "w_plus": 0.0,
+          "w_minus": 0.0,
+          "p_value": 1.0,
+          "method": "degenerate_all_zero"
+        },
+        "total_expanded_paired_rank_biserial": null,
+        "plan_count_delta_on_minus_off": 0,
+        "method_v2_delta_on_minus_off": 0
+      },
+      "Fresh64": {
+        "arms": {
+          "StratAware_Rel98_W128_ON": {
+            "total": 58,
+            "solved": 52,
+            "fp_mean": 3.75,
+            "post_fp_mean": 4.4808,
+            "tot_mean": 8.2308,
+            "cand_ops_mean": 10.3077,
+            "plans_total": 86,
+            "distinct_methods_v2_total": 82,
+            "wall_total_ms": 910.41,
+            "stop_reasons": {
+              "CERTIFIED_EARLY_REJECTION": 6,
+              "FRONTIER_EXHAUSTED": 38,
+              "MAX_PLANS_REACHED": 14
+            }
+          },
+          "StratAware_Rel98_W128_OFF": {
+            "total": 58,
+            "solved": 52,
+            "fp_mean": 3.75,
+            "post_fp_mean": 4.4808,
+            "tot_mean": 8.2308,
+            "cand_ops_mean": 10.3077,
+            "plans_total": 86,
+            "distinct_methods_v2_total": 82,
+            "wall_total_ms": 932.75,
+            "stop_reasons": {
+              "CERTIFIED_EARLY_REJECTION": 6,
+              "FRONTIER_EXHAUSTED": 38,
+              "MAX_PLANS_REACHED": 14
+            }
+          }
+        },
+        "common_solved": 52,
+        "stage_a_fp_bit_identical": true,
+        "stage_a_fp_wtl_on_vs_off": {
+          "wins_x_lt_y": 0,
+          "ties": 52,
+          "losses_x_gt_y": 0
+        },
+        "stage_b_total_wtl_on_vs_off": {
+          "wins_x_lt_y": 0,
+          "ties": 52,
+          "losses_x_gt_y": 0
+        },
+        "total_expanded_wilcoxon": {
+          "n_total": 52,
+          "n_nonzero": 0,
+          "wins_x_lt_y": 0,
+          "ties": 52,
+          "losses_x_gt_y": 0,
+          "w_plus": 0.0,
+          "w_minus": 0.0,
+          "p_value": 1.0,
+          "method": "degenerate_all_zero"
+        },
+        "total_expanded_paired_rank_biserial": null,
+        "plan_count_delta_on_minus_off": 0,
+        "method_v2_delta_on_minus_off": 0
+      },
+      "Fresh38_planner": {
+        "arms": {
+          "StratAware_Rel98_W128_ON": {
+            "total": 31,
+            "solved": 28,
+            "fp_mean": 4.0357,
+            "post_fp_mean": 69.3929,
+            "tot_mean": 73.4286,
+            "cand_ops_mean": 158.75,
+            "plans_total": 53,
+            "distinct_methods_v2_total": 49,
+            "wall_total_ms": 4725.22,
+            "stop_reasons": {
+              "CERTIFIED_EARLY_REJECTION": 3,
+              "CONTINUATION_PROGRESS_LIMIT": 10,
+              "FRONTIER_EXHAUSTED": 6,
+              "MAX_PLANS_REACHED": 12
+            }
+          },
+          "StratAware_Rel98_W128_OFF": {
+            "total": 31,
+            "solved": 28,
+            "fp_mean": 4.0357,
+            "post_fp_mean": 109.0357,
+            "tot_mean": 113.0714,
+            "cand_ops_mean": 233.75,
+            "plans_total": 53,
+            "distinct_methods_v2_total": 49,
+            "wall_total_ms": 6847.61,
+            "stop_reasons": {
+              "CERTIFIED_EARLY_REJECTION": 3,
+              "FRONTIER_EXHAUSTED": 6,
+              "GLOBAL_EXPANSION_BUDGET_EXHAUSTED": 6,
+              "GLOBAL_OPERATOR_BUDGET_EXHAUSTED": 4,
+              "MAX_PLANS_REACHED": 12
+            }
+          }
+        },
+        "common_solved": 28,
+        "stage_a_fp_bit_identical": true,
+        "stage_a_fp_wtl_on_vs_off": {
+          "wins_x_lt_y": 0,
+          "ties": 28,
+          "losses_x_gt_y": 0
+        },
+        "stage_b_total_wtl_on_vs_off": {
+          "wins_x_lt_y": 10,
+          "ties": 18,
+          "losses_x_gt_y": 0
+        },
+        "total_expanded_wilcoxon": {
+          "n_total": 28,
+          "n_nonzero": 10,
+          "wins_x_lt_y": 10,
+          "ties": 18,
+          "losses_x_gt_y": 0,
+          "w_plus": 0,
+          "w_minus": 55.0,
+          "p_value": 0.00195312,
+          "method": "exact_dp"
+        },
+        "total_expanded_paired_rank_biserial": -1.0,
+        "plan_count_delta_on_minus_off": 0,
+        "method_v2_delta_on_minus_off": 0
+      },
+      "CSISV_Fresh48": {
+        "arms": {
+          "StratAware_Rel98_W128_ON": {
+            "total": 42,
+            "solved": 42,
+            "fp_mean": 4.0238,
+            "post_fp_mean": 3.3571,
+            "tot_mean": 7.381,
+            "cand_ops_mean": 8.6905,
+            "plans_total": 64,
+            "distinct_methods_v2_total": 61,
+            "wall_total_ms": 1144.08,
+            "stop_reasons": {
+              "FRONTIER_EXHAUSTED": 32,
+              "MAX_PLANS_REACHED": 10
+            }
+          },
+          "StratAware_Rel98_W128_OFF": {
+            "total": 42,
+            "solved": 42,
+            "fp_mean": 4.0238,
+            "post_fp_mean": 3.3571,
+            "tot_mean": 7.381,
+            "cand_ops_mean": 8.6905,
+            "plans_total": 64,
+            "distinct_methods_v2_total": 61,
+            "wall_total_ms": 869.87,
+            "stop_reasons": {
+              "FRONTIER_EXHAUSTED": 32,
+              "MAX_PLANS_REACHED": 10
+            }
+          }
+        },
+        "common_solved": 42,
+        "stage_a_fp_bit_identical": true,
+        "stage_a_fp_wtl_on_vs_off": {
+          "wins_x_lt_y": 0,
+          "ties": 42,
+          "losses_x_gt_y": 0
+        },
+        "stage_b_total_wtl_on_vs_off": {
+          "wins_x_lt_y": 0,
+          "ties": 42,
+          "losses_x_gt_y": 0
+        },
+        "total_expanded_wilcoxon": {
+          "n_total": 42,
+          "n_nonzero": 0,
+          "wins_x_lt_y": 0,
+          "ties": 42,
+          "losses_x_gt_y": 0,
+          "w_plus": 0.0,
+          "w_minus": 0.0,
+          "p_value": 1.0,
+          "method": "degenerate_all_zero"
+        },
+        "total_expanded_paired_rank_biserial": null,
+        "plan_count_delta_on_minus_off": 0,
+        "method_v2_delta_on_minus_off": 0
+      }
+    }
+  },
+  "a3_historical_corpus_scope_reconciliation": {
+    "fresh64_summary": {
+      "original_total": 64,
+      "planner_scope_included": 58,
+      "planner_excluded": 6,
+      "common_solved_positives": 52
+    },
+    "fresh64_per_case_mapping": [
+      {
+        "case_id": "CQ_01_PYR_REGSQ",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "custom_frame",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "CQ_02_PYR_SA",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "custom_frame",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "CQ_03_PYR_REGTRI",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "custom_frame",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "CQ_04_PYR_TRAP",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "custom_frame",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "CQ_05_PRM_RTRI",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "custom_frame",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "CQ_06_PRM_HEX",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "custom_frame",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "CQ_07_PRM_OBL",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "custom_frame",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "CQ_08_BOX_CUBOID",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "custom_frame",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "CQ_09_BOX_CUBE",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "custom_frame",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "CQ_10_BOX_OBL",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "custom_frame",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "CQ_11_PAR_L2P",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "custom_frame",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "CQ_12_PAR_P2P",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "custom_frame",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "CQ_13_PAR_OPPFACE",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "custom_frame",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "CQ_14_PERP_EDGE",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "custom_frame",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "CQ_15_PERP_THREEP",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "custom_frame",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "CQ_16_PERP_MIDNORM",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "typed_fact_next_v2",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "CQ_17_PROJ_FOOT",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "agci_custom",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "CQ_18_PROJ_AREA",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "agci_custom",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "CQ_19_PROJ_ORTHO",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "agci_custom",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "CQ_20_DIST_P2PL",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "custom_frame",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "CQ_21_DIST_P2LN",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "custom_frame",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "CQ_22_DIST_SKEW1",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "custom_frame",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "CQ_23_DIST_SKEW2",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "custom_frame",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "CQ_24_ANG_L2PL",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "custom_frame",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "CQ_25_ANG_DIHED1",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "custom_frame",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "CQ_26_ANG_DIHED2",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "custom_frame",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "CQ_27_ANG_LINES",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "custom_frame",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "CQ_28_SEC_PYR",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "agci_custom",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "CQ_29_SEC_BOX",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "custom_frame",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "CQ_30_SEC_SPH_C",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "typed_fact_next_v2",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "CQ_31_SEC_CONE_P",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "typed_fact_next_v2",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "CQ_32_SPH_CIRCUM",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "custom_frame",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "CQ_33_SPH_INS",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "custom_frame",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "CQ_34_SPH_CONE_HOST",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "typed_fact_next_v2",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "CQ_35_SPH_VOL",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "typed_fact_next_v2",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "CQ_36_CYL_VOL",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "typed_fact_next_v2",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "CQ_37_CYL_TSA",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "typed_fact_next_v2",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "CQ_38_CYL_AXIAL",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "typed_fact_next_v2",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "CQ_39_CONE_LAT",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "typed_fact_next_v2",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "CQ_40_CONE_VOL",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "typed_fact_next_v2",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "CQ_41_CONE_AXIAL",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "typed_fact_next_v2",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "CQ_42_DER_SUBVOL",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "typed_fact_next_v2",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "CQ_43_DER_RESVOL1",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "typed_fact_next_v2",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "CQ_44_DER_RESVOL2",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "typed_fact_next_v2",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "CQ_45_MG_HEX",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "custom_frame",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "CQ_46_MG_PYR",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "custom_frame",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "CQ_47_MG_BOX",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "custom_frame",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "CQ_48_DEEP_CENT",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "agci_custom",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "CQ_49_DEEP_ORTHO",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "agci_custom",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "CQ_50_DEEP_DESC",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "typed_fact_next_v2",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "CQ_51_SCALAR_SPH",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "typed_fact_next_v2",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "CQ_52_SCALAR_CONE",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "typed_fact_next_v2",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "CQ_53_NEG_DEGEN_PYR",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "agci_custom",
+        "expected_outcome": "NEGATIVE_REFUSAL",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": false,
+        "included_or_excluded_reason": "INCLUDED_IN_58_EXPECTED_NEGATIVE_REFUSAL (planner refused across all arms: CONTRADICTORY_CONSTRAINTS)",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "CONTRADICTORY_CONSTRAINTS"
+      },
+      {
+        "case_id": "CQ_54_NEG_NONCOPLANAR",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "agci_custom",
+        "expected_outcome": "NEGATIVE_REFUSAL",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": false,
+        "included_or_excluded_reason": "INCLUDED_IN_58_EXPECTED_NEGATIVE_REFUSAL (planner refused across all arms: CONTRADICTORY_CONSTRAINTS)",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "CONTRADICTORY_CONSTRAINTS"
+      },
+      {
+        "case_id": "CQ_55_NEG_CYL_CIRCUM",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "agci_custom",
+        "expected_outcome": "NEGATIVE_REFUSAL",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": false,
+        "included_or_excluded_reason": "INCLUDED_IN_58_EXPECTED_NEGATIVE_REFUSAL (planner refused across all arms: NO_PLAN_FOUND_WITHIN_BUDGET)",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "NO_PLAN_FOUND_WITHIN_BUDGET"
+      },
+      {
+        "case_id": "CQ_56_NEG_ZERO_RAD",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "agci_custom",
+        "expected_outcome": "NEGATIVE_REFUSAL",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": false,
+        "included_or_excluded_reason": "INCLUDED_IN_58_EXPECTED_NEGATIVE_REFUSAL (planner refused across all arms: CONTRADICTORY_CONSTRAINTS)",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "CONTRADICTORY_CONSTRAINTS"
+      },
+      {
+        "case_id": "CQ_57_NEG_FLAT_INS",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "agci_custom",
+        "expected_outcome": "NEGATIVE_REFUSAL",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": false,
+        "included_or_excluded_reason": "INCLUDED_IN_58_EXPECTED_NEGATIVE_REFUSAL (planner refused across all arms: DEGENERATE_CONSTRUCTION)",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "DEGENERATE_CONSTRUCTION"
+      },
+      {
+        "case_id": "CQ_58_NEG_COINC_PEND",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "agci_custom",
+        "expected_outcome": "NEGATIVE_REFUSAL",
+        "planner_scope_eligible": true,
+        "included_in_csisv_58": true,
+        "included_in_common_solved_52": false,
+        "included_or_excluded_reason": "INCLUDED_IN_58_EXPECTED_NEGATIVE_REFUSAL (planner refused across all arms: DEGENERATE_CONSTRUCTION)",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "DEGENERATE_CONSTRUCTION"
+      },
+      {
+        "case_id": "CQ_59_NEG_C1_UNNAMED",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "typed_fact_next_v2",
+        "expected_outcome": "NEGATIVE_REFUSAL",
+        "planner_scope_eligible": false,
+        "included_in_csisv_58": false,
+        "included_in_common_solved_52": false,
+        "included_or_excluded_reason": "EXCLUDED_FROM_PLANNER_SCOPE (expected_bridge_refusal=True, spec_kind=typed_fact_next_v2: bridge-layer negative refusal outside planner frame loader `hydrate_fresh64`)",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "NON_PLANNER_BRIDGE_INPUT"
+      },
+      {
+        "case_id": "CQ_60_NEG_C2_FRUSTUM",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "typed_fact_next_v2",
+        "expected_outcome": "NEGATIVE_REFUSAL",
+        "planner_scope_eligible": false,
+        "included_in_csisv_58": false,
+        "included_in_common_solved_52": false,
+        "included_or_excluded_reason": "EXCLUDED_FROM_PLANNER_SCOPE (expected_bridge_refusal=True, spec_kind=typed_fact_next_v2: bridge-layer negative refusal outside planner frame loader `hydrate_fresh64`)",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "NON_PLANNER_BRIDGE_INPUT"
+      },
+      {
+        "case_id": "CQ_61_NEG_C2_PYRFRUST",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "typed_fact_next_v2",
+        "expected_outcome": "NEGATIVE_REFUSAL",
+        "planner_scope_eligible": false,
+        "included_in_csisv_58": false,
+        "included_in_common_solved_52": false,
+        "included_or_excluded_reason": "EXCLUDED_FROM_PLANNER_SCOPE (expected_bridge_refusal=True, spec_kind=typed_fact_next_v2: bridge-layer negative refusal outside planner frame loader `hydrate_fresh64`)",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "NON_PLANNER_BRIDGE_INPUT"
+      },
+      {
+        "case_id": "CQ_62_NEG_C3_ANG40",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "typed_fact_next_v2",
+        "expected_outcome": "NEGATIVE_REFUSAL",
+        "planner_scope_eligible": false,
+        "included_in_csisv_58": false,
+        "included_in_common_solved_52": false,
+        "included_or_excluded_reason": "EXCLUDED_FROM_PLANNER_SCOPE (expected_bridge_refusal=True, spec_kind=typed_fact_next_v2: bridge-layer negative refusal outside planner frame loader `hydrate_fresh64`)",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "NON_PLANNER_BRIDGE_INPUT"
+      },
+      {
+        "case_id": "CQ_63_NEG_C4_TANGENT",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "typed_fact_next_v2",
+        "expected_outcome": "NEGATIVE_REFUSAL",
+        "planner_scope_eligible": false,
+        "included_in_csisv_58": false,
+        "included_in_common_solved_52": false,
+        "included_or_excluded_reason": "EXCLUDED_FROM_PLANNER_SCOPE (expected_bridge_refusal=True, spec_kind=typed_fact_next_v2: bridge-layer negative refusal outside planner frame loader `hydrate_fresh64`)",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "NON_PLANNER_BRIDGE_INPUT"
+      },
+      {
+        "case_id": "CQ_64_NEG_C5_COND",
+        "dataset": "Fresh-64",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+        "spec_kind": "typed_fact_next_v2",
+        "expected_outcome": "NEGATIVE_REFUSAL",
+        "planner_scope_eligible": false,
+        "included_in_csisv_58": false,
+        "included_in_common_solved_52": false,
+        "included_or_excluded_reason": "EXCLUDED_FROM_PLANNER_SCOPE (expected_bridge_refusal=True, spec_kind=typed_fact_next_v2: bridge-layer negative refusal outside planner frame loader `hydrate_fresh64`)",
+        "historical_exposure": "CICESQ_Cycle4 + SBRC + CIRC + CSISV",
+        "current_b5_status": "NON_PLANNER_BRIDGE_INPUT"
+      }
+    ],
+    "fresh38_summary": {
+      "original_total": 38,
+      "sbrc_scored_note": "37 scored + 1 excluded defect probe (SB_F6_SKEW_2, fixed in CIRC Cycle 1)",
+      "planner_scope_included": 31,
+      "planner_excluded": 7,
+      "common_solved_positives": 28
+    },
+    "fresh38_per_case_mapping": [
+      {
+        "case_id": "SB_F1_REGTRI_VOL_1",
+        "dataset": "Fresh-38",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_37_SCORED_PLUS_1_EXPOSURE_DEFECT",
+        "spec_kind": "p75_style",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_31": true,
+        "included_in_common_solved_28": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "SBRC_Cycle4 + CIRC_Cycle1_DefectFix(SB_F6_SKEW_2) + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "SB_F1_REGTRI_VOL_2",
+        "dataset": "Fresh-38",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_37_SCORED_PLUS_1_EXPOSURE_DEFECT",
+        "spec_kind": "p75_style",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_31": true,
+        "included_in_common_solved_28": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "SBRC_Cycle4 + CIRC_Cycle1_DefectFix(SB_F6_SKEW_2) + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "SB_F1_REGTRI_VOL_3",
+        "dataset": "Fresh-38",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_37_SCORED_PLUS_1_EXPOSURE_DEFECT",
+        "spec_kind": "p75_style",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_31": true,
+        "included_in_common_solved_28": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "SBRC_Cycle4 + CIRC_Cycle1_DefectFix(SB_F6_SKEW_2) + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "SB_F1_REGTRI_VOL_4",
+        "dataset": "Fresh-38",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_37_SCORED_PLUS_1_EXPOSURE_DEFECT",
+        "spec_kind": "p75_style",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_31": true,
+        "included_in_common_solved_28": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "SBRC_Cycle4 + CIRC_Cycle1_DefectFix(SB_F6_SKEW_2) + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "SB_F1_REGTRI_VOL_5",
+        "dataset": "Fresh-38",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_37_SCORED_PLUS_1_EXPOSURE_DEFECT",
+        "spec_kind": "p75_style",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_31": true,
+        "included_in_common_solved_28": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "SBRC_Cycle4 + CIRC_Cycle1_DefectFix(SB_F6_SKEW_2) + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "SB_F2_CUBOID_VOL_1",
+        "dataset": "Fresh-38",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_37_SCORED_PLUS_1_EXPOSURE_DEFECT",
+        "spec_kind": "p75_style",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_31": true,
+        "included_in_common_solved_28": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "SBRC_Cycle4 + CIRC_Cycle1_DefectFix(SB_F6_SKEW_2) + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "SB_F2_CUBOID_VOL_2",
+        "dataset": "Fresh-38",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_37_SCORED_PLUS_1_EXPOSURE_DEFECT",
+        "spec_kind": "p75_style",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_31": true,
+        "included_in_common_solved_28": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "SBRC_Cycle4 + CIRC_Cycle1_DefectFix(SB_F6_SKEW_2) + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "SB_F2_CUBOID_VOL_3",
+        "dataset": "Fresh-38",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_37_SCORED_PLUS_1_EXPOSURE_DEFECT",
+        "spec_kind": "p75_style",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_31": true,
+        "included_in_common_solved_28": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "SBRC_Cycle4 + CIRC_Cycle1_DefectFix(SB_F6_SKEW_2) + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "SB_F2_CUBOID_VOL_4",
+        "dataset": "Fresh-38",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_37_SCORED_PLUS_1_EXPOSURE_DEFECT",
+        "spec_kind": "p75_style",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_31": true,
+        "included_in_common_solved_28": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "SBRC_Cycle4 + CIRC_Cycle1_DefectFix(SB_F6_SKEW_2) + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "SB_F3_MG_CUBOID_1",
+        "dataset": "Fresh-38",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_37_SCORED_PLUS_1_EXPOSURE_DEFECT",
+        "spec_kind": "p75_style",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_31": true,
+        "included_in_common_solved_28": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "SBRC_Cycle4 + CIRC_Cycle1_DefectFix(SB_F6_SKEW_2) + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "SB_F3_MG_CUBOID_2",
+        "dataset": "Fresh-38",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_37_SCORED_PLUS_1_EXPOSURE_DEFECT",
+        "spec_kind": "p75_style",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_31": true,
+        "included_in_common_solved_28": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "SBRC_Cycle4 + CIRC_Cycle1_DefectFix(SB_F6_SKEW_2) + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "SB_F3_MG_CUBOID_3",
+        "dataset": "Fresh-38",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_37_SCORED_PLUS_1_EXPOSURE_DEFECT",
+        "spec_kind": "p75_style",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_31": true,
+        "included_in_common_solved_28": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "SBRC_Cycle4 + CIRC_Cycle1_DefectFix(SB_F6_SKEW_2) + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "SB_F4_MG_RTRI_1",
+        "dataset": "Fresh-38",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_37_SCORED_PLUS_1_EXPOSURE_DEFECT",
+        "spec_kind": "p75_style",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_31": true,
+        "included_in_common_solved_28": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "SBRC_Cycle4 + CIRC_Cycle1_DefectFix(SB_F6_SKEW_2) + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "SB_F4_MG_RTRI_2",
+        "dataset": "Fresh-38",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_37_SCORED_PLUS_1_EXPOSURE_DEFECT",
+        "spec_kind": "p75_style",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_31": true,
+        "included_in_common_solved_28": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "SBRC_Cycle4 + CIRC_Cycle1_DefectFix(SB_F6_SKEW_2) + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "SB_F4_MG_RTRI_3",
+        "dataset": "Fresh-38",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_37_SCORED_PLUS_1_EXPOSURE_DEFECT",
+        "spec_kind": "p75_style",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_31": true,
+        "included_in_common_solved_28": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "SBRC_Cycle4 + CIRC_Cycle1_DefectFix(SB_F6_SKEW_2) + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "SB_F5_DEEP_CENT_1",
+        "dataset": "Fresh-38",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_37_SCORED_PLUS_1_EXPOSURE_DEFECT",
+        "spec_kind": "agci_custom",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_31": true,
+        "included_in_common_solved_28": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "SBRC_Cycle4 + CIRC_Cycle1_DefectFix(SB_F6_SKEW_2) + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "SB_F5_DEEP_MID_2",
+        "dataset": "Fresh-38",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_37_SCORED_PLUS_1_EXPOSURE_DEFECT",
+        "spec_kind": "agci_custom",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_31": true,
+        "included_in_common_solved_28": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "SBRC_Cycle4 + CIRC_Cycle1_DefectFix(SB_F6_SKEW_2) + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "SB_F5_DEEP_ORTHO_3",
+        "dataset": "Fresh-38",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_37_SCORED_PLUS_1_EXPOSURE_DEFECT",
+        "spec_kind": "agci_custom",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_31": true,
+        "included_in_common_solved_28": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "SBRC_Cycle4 + CIRC_Cycle1_DefectFix(SB_F6_SKEW_2) + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "SB_F6_SKEW_1",
+        "dataset": "Fresh-38",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_37_SCORED_PLUS_1_EXPOSURE_DEFECT",
+        "spec_kind": "custom_frame",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_31": true,
+        "included_in_common_solved_28": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "SBRC_Cycle4 + CIRC_Cycle1_DefectFix(SB_F6_SKEW_2) + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "SB_F6_SKEW_2",
+        "dataset": "Fresh-38",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_37_SCORED_PLUS_1_EXPOSURE_DEFECT",
+        "spec_kind": "custom_frame",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_31": true,
+        "included_in_common_solved_28": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "SBRC_Cycle4 + CIRC_Cycle1_DefectFix(SB_F6_SKEW_2) + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "SB_F6_SKEW_3",
+        "dataset": "Fresh-38",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_37_SCORED_PLUS_1_EXPOSURE_DEFECT",
+        "spec_kind": "custom_frame",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_31": true,
+        "included_in_common_solved_28": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "SBRC_Cycle4 + CIRC_Cycle1_DefectFix(SB_F6_SKEW_2) + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "SB_F7_DIH_PRISM_1",
+        "dataset": "Fresh-38",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_37_SCORED_PLUS_1_EXPOSURE_DEFECT",
+        "spec_kind": "custom_frame",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_31": true,
+        "included_in_common_solved_28": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "SBRC_Cycle4 + CIRC_Cycle1_DefectFix(SB_F6_SKEW_2) + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "SB_F7_DIH_BOX_2",
+        "dataset": "Fresh-38",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_37_SCORED_PLUS_1_EXPOSURE_DEFECT",
+        "spec_kind": "custom_frame",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_31": true,
+        "included_in_common_solved_28": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "SBRC_Cycle4 + CIRC_Cycle1_DefectFix(SB_F6_SKEW_2) + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "SB_F7_ANG_PYR_3",
+        "dataset": "Fresh-38",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_37_SCORED_PLUS_1_EXPOSURE_DEFECT",
+        "spec_kind": "custom_frame",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_31": true,
+        "included_in_common_solved_28": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "SBRC_Cycle4 + CIRC_Cycle1_DefectFix(SB_F6_SKEW_2) + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "SB_F7_DIST_PYR_4",
+        "dataset": "Fresh-38",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_37_SCORED_PLUS_1_EXPOSURE_DEFECT",
+        "spec_kind": "custom_frame",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_31": true,
+        "included_in_common_solved_28": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "SBRC_Cycle4 + CIRC_Cycle1_DefectFix(SB_F6_SKEW_2) + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "SB_F7_DIH_TRI_5",
+        "dataset": "Fresh-38",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_37_SCORED_PLUS_1_EXPOSURE_DEFECT",
+        "spec_kind": "custom_frame",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_31": true,
+        "included_in_common_solved_28": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "SBRC_Cycle4 + CIRC_Cycle1_DefectFix(SB_F6_SKEW_2) + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "SB_F8_HEX_DIH_1",
+        "dataset": "Fresh-38",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_37_SCORED_PLUS_1_EXPOSURE_DEFECT",
+        "spec_kind": "custom_frame",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_31": true,
+        "included_in_common_solved_28": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "SBRC_Cycle4 + CIRC_Cycle1_DefectFix(SB_F6_SKEW_2) + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "SB_F8_HEX_VOL_2",
+        "dataset": "Fresh-38",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_37_SCORED_PLUS_1_EXPOSURE_DEFECT",
+        "spec_kind": "custom_frame",
+        "expected_outcome": "GOAL_VERIFIED",
+        "planner_scope_eligible": true,
+        "included_in_csisv_31": true,
+        "included_in_common_solved_28": true,
+        "included_or_excluded_reason": "INCLUDED_COMMON_SOLVED_POSITIVE",
+        "historical_exposure": "SBRC_Cycle4 + CIRC_Cycle1_DefectFix(SB_F6_SKEW_2) + CSISV",
+        "current_b5_status": "GOAL_VERIFIED"
+      },
+      {
+        "case_id": "SB_F9_CYL_VOL_1",
+        "dataset": "Fresh-38",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_37_SCORED_PLUS_1_EXPOSURE_DEFECT",
+        "spec_kind": "typed_fact_next_v2",
+        "expected_outcome": "NEGATIVE_REFUSAL",
+        "planner_scope_eligible": false,
+        "included_in_csisv_31": false,
+        "included_in_common_solved_28": false,
+        "included_or_excluded_reason": "EXCLUDED_FROM_PLANNER_SCOPE (`typed_fact_next_v2` bridge/source-gate record, not planner frame)",
+        "historical_exposure": "SBRC_Cycle4 + CIRC_Cycle1_DefectFix(SB_F6_SKEW_2) + CSISV",
+        "current_b5_status": "NON_PLANNER_BRIDGE_INPUT"
+      },
+      {
+        "case_id": "SB_F9_CONE_VOL_2",
+        "dataset": "Fresh-38",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_37_SCORED_PLUS_1_EXPOSURE_DEFECT",
+        "spec_kind": "typed_fact_next_v2",
+        "expected_outcome": "NEGATIVE_REFUSAL",
+        "planner_scope_eligible": false,
+        "included_in_csisv_31": false,
+        "included_in_common_solved_28": false,
+        "included_or_excluded_reason": "EXCLUDED_FROM_PLANNER_SCOPE (`typed_fact_next_v2` bridge/source-gate record, not planner frame)",
+        "historical_exposure": "SBRC_Cycle4 + CIRC_Cycle1_DefectFix(SB_F6_SKEW_2) + CSISV",
+        "current_b5_status": "NON_PLANNER_BRIDGE_INPUT"
+      },
+      {
+        "case_id": "SB_F9_SPH_AREA_3",
+        "dataset": "Fresh-38",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_37_SCORED_PLUS_1_EXPOSURE_DEFECT",
+        "spec_kind": "typed_fact_next_v2",
+        "expected_outcome": "NEGATIVE_REFUSAL",
+        "planner_scope_eligible": false,
+        "included_in_csisv_31": false,
+        "included_in_common_solved_28": false,
+        "included_or_excluded_reason": "EXCLUDED_FROM_PLANNER_SCOPE (`typed_fact_next_v2` bridge/source-gate record, not planner frame)",
+        "historical_exposure": "SBRC_Cycle4 + CIRC_Cycle1_DefectFix(SB_F6_SKEW_2) + CSISV",
+        "current_b5_status": "NON_PLANNER_BRIDGE_INPUT"
+      },
+      {
+        "case_id": "SB_F9_CONE_AXIAL_4",
+        "dataset": "Fresh-38",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_37_SCORED_PLUS_1_EXPOSURE_DEFECT",
+        "spec_kind": "typed_fact_next_v2",
+        "expected_outcome": "NEGATIVE_REFUSAL",
+        "planner_scope_eligible": false,
+        "included_in_csisv_31": false,
+        "included_in_common_solved_28": false,
+        "included_or_excluded_reason": "EXCLUDED_FROM_PLANNER_SCOPE (`typed_fact_next_v2` bridge/source-gate record, not planner frame)",
+        "historical_exposure": "SBRC_Cycle4 + CIRC_Cycle1_DefectFix(SB_F6_SKEW_2) + CSISV",
+        "current_b5_status": "NON_PLANNER_BRIDGE_INPUT"
+      },
+      {
+        "case_id": "SB_F10_NEG_DEGEN_1",
+        "dataset": "Fresh-38",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_37_SCORED_PLUS_1_EXPOSURE_DEFECT",
+        "spec_kind": "agci_custom",
+        "expected_outcome": "NEGATIVE_REFUSAL",
+        "planner_scope_eligible": true,
+        "included_in_csisv_31": true,
+        "included_in_common_solved_28": false,
+        "included_or_excluded_reason": "INCLUDED_IN_31_NEGATIVE_OR_DEFECT_PROBE (CONTRADICTORY_CONSTRAINTS)",
+        "historical_exposure": "SBRC_Cycle4 + CIRC_Cycle1_DefectFix(SB_F6_SKEW_2) + CSISV",
+        "current_b5_status": "CONTRADICTORY_CONSTRAINTS"
+      },
+      {
+        "case_id": "SB_F10_NEG_NONCYC_2",
+        "dataset": "Fresh-38",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_37_SCORED_PLUS_1_EXPOSURE_DEFECT",
+        "spec_kind": "agci_custom",
+        "expected_outcome": "NEGATIVE_REFUSAL",
+        "planner_scope_eligible": true,
+        "included_in_csisv_31": true,
+        "included_in_common_solved_28": false,
+        "included_or_excluded_reason": "INCLUDED_IN_31_NEGATIVE_OR_DEFECT_PROBE (CONTRADICTORY_CONSTRAINTS)",
+        "historical_exposure": "SBRC_Cycle4 + CIRC_Cycle1_DefectFix(SB_F6_SKEW_2) + CSISV",
+        "current_b5_status": "CONTRADICTORY_CONSTRAINTS"
+      },
+      {
+        "case_id": "SB_F10_NEG_FLAT_3",
+        "dataset": "Fresh-38",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_37_SCORED_PLUS_1_EXPOSURE_DEFECT",
+        "spec_kind": "agci_custom",
+        "expected_outcome": "NEGATIVE_REFUSAL",
+        "planner_scope_eligible": true,
+        "included_in_csisv_31": true,
+        "included_in_common_solved_28": false,
+        "included_or_excluded_reason": "INCLUDED_IN_31_NEGATIVE_OR_DEFECT_PROBE (DEGENERATE_CONSTRUCTION)",
+        "historical_exposure": "SBRC_Cycle4 + CIRC_Cycle1_DefectFix(SB_F6_SKEW_2) + CSISV",
+        "current_b5_status": "DEGENERATE_CONSTRUCTION"
+      },
+      {
+        "case_id": "SB_F10_NEG_C1_4",
+        "dataset": "Fresh-38",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_37_SCORED_PLUS_1_EXPOSURE_DEFECT",
+        "spec_kind": "typed_fact_next_v2",
+        "expected_outcome": "NEGATIVE_REFUSAL",
+        "planner_scope_eligible": false,
+        "included_in_csisv_31": false,
+        "included_in_common_solved_28": false,
+        "included_or_excluded_reason": "EXCLUDED_FROM_PLANNER_SCOPE (`typed_fact_next_v2` bridge/source-gate record, not planner frame)",
+        "historical_exposure": "SBRC_Cycle4 + CIRC_Cycle1_DefectFix(SB_F6_SKEW_2) + CSISV",
+        "current_b5_status": "NON_PLANNER_BRIDGE_INPUT"
+      },
+      {
+        "case_id": "SB_F10_NEG_C2_5",
+        "dataset": "Fresh-38",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_37_SCORED_PLUS_1_EXPOSURE_DEFECT",
+        "spec_kind": "typed_fact_next_v2",
+        "expected_outcome": "NEGATIVE_REFUSAL",
+        "planner_scope_eligible": false,
+        "included_in_csisv_31": false,
+        "included_in_common_solved_28": false,
+        "included_or_excluded_reason": "EXCLUDED_FROM_PLANNER_SCOPE (`typed_fact_next_v2` bridge/source-gate record, not planner frame)",
+        "historical_exposure": "SBRC_Cycle4 + CIRC_Cycle1_DefectFix(SB_F6_SKEW_2) + CSISV",
+        "current_b5_status": "NON_PLANNER_BRIDGE_INPUT"
+      },
+      {
+        "case_id": "SB_F10_NEG_C3_6",
+        "dataset": "Fresh-38",
+        "dataset_role": "EXPOSED_HISTORICAL_REGRESSION_37_SCORED_PLUS_1_EXPOSURE_DEFECT",
+        "spec_kind": "typed_fact_next_v2",
+        "expected_outcome": "NEGATIVE_REFUSAL",
+        "planner_scope_eligible": false,
+        "included_in_csisv_31": false,
+        "included_in_common_solved_28": false,
+        "included_or_excluded_reason": "EXCLUDED_FROM_PLANNER_SCOPE (`typed_fact_next_v2` bridge/source-gate record, not planner frame)",
+        "historical_exposure": "SBRC_Cycle4 + CIRC_Cycle1_DefectFix(SB_F6_SKEW_2) + CSISV",
+        "current_b5_status": "NON_PLANNER_BRIDGE_INPUT"
+      }
+    ]
+  },
+  "a4_fresh48_verification": {
+    "lock_sha256_and_chronology_valid": true,
+    "locked_commit_sha": "df1626d4a2c6ce60f3c061626b629d6000d057c8",
+    "locked_before_eval": "2026-12-06T02:42:10.770736+00:00 < 2026-12-06T02:43:04.696815+00:00",
+    "csisv_selected_metrics": {
+      "positive_total": 42,
+      "positive_solved": 42,
+      "positive_solve_rate": 1.0,
+      "positive_analytic_answer_exact": 42,
+      "negative_total": 6,
+      "negative_refused": 6,
+      "false_served_on_negatives": 0,
+      "fp_mean_expanded": 4.0238,
+      "tot_mean_expanded": 7.381,
+      "tot_mean_cand_ops": 8.6905,
+      "plans_total": 64,
+      "distinct_methods_v2_total": 61,
+      "uncached_l0_l4_replay": "64/64",
+      "student_bundle_v1_clean": "42/42"
+    },
+    "honest_provenance_role": "INTERNALLY_GENERATED_LOCKED_PREVIOUSLY_UNEXPOSED_NOW_HISTORICAL_REGRESSION_ONLY",
+    "externally_independent": false
+  },
+  "a5_statistical_reconciliation": {
+    "estimand_clarification": "Paired matched-pairs rank-biserial (`r_rb`) measures paired ordering wins/losses; unpaired Cliff's delta measures pooled marginal dominance and appears near zero (~ -0.006 to -0.04) when many cases tie around small depths.",
+    "clustering_note": "42 positive cases collapse into 39 structural clusters because 3 C8 invariance twins (scale x5, SO3 rot345, relabel perm) share clusters with their bases.",
+    "fresh48_csisv_vs_b4_superiority_established": false,
+    "recomputed_fresh48_contrasts": [
+      {
+        "contrast": "CSISV_vs_B4_Reconciled_Rel98",
+        "n_cases": 42,
+        "n_structural_clusters": 39,
+        "stage_a_wtl": {
+          "wins_x_lt_y": 3,
+          "ties": 39,
+          "losses_x_gt_y": 0
+        },
+        "stage_a_wilcoxon": {
+          "n_total": 42,
+          "n_nonzero": 3,
+          "wins_x_lt_y": 3,
+          "ties": 39,
+          "losses_x_gt_y": 0,
+          "w_plus": 0,
+          "w_minus": 6.0,
+          "p_value": 0.25,
+          "method": "exact_dp"
+        },
+        "stage_a_paired_rank_biserial": -1.0,
+        "stage_a_unpaired_cliffs_delta": -0.0062,
+        "stage_a_cluster_permutation": {
+          "clusters_total": 39,
+          "clusters_nonzero": 3,
+          "mean_cluster_diff": -1.0769,
+          "p_value": 0.25,
+          "method": "exact_cluster_sign_flip"
+        },
+        "stage_a_cluster_bootstrap": {
+          "clusters": 39,
+          "samples_per_arm": 42,
+          "cand_p95_ms": 8.0,
+          "base_p95_ms": 8.0,
+          "p95_ratio": 1.0,
+          "p95_paired_ci_95": [
+            0.3103,
+            1.0
+          ],
+          "cand_mean_ms": 4.0238,
+          "base_mean_ms": 5.0238,
+          "mean_ratio": 0.8009,
+          "mean_paired_ci_95": [
+            0.639,
+            1.0
+          ],
+          "paired_per_case_ratio_mean": 0.9582,
+          "paired_per_case_ratio_ci_95": [
+            0.9052,
+            1.0
+          ]
+        },
+        "total_wtl": {
+          "wins_x_lt_y": 4,
+          "ties": 37,
+          "losses_x_gt_y": 1
+        },
+        "total_wilcoxon": {
+          "n_total": 42,
+          "n_nonzero": 5,
+          "wins_x_lt_y": 4,
+          "ties": 37,
+          "losses_x_gt_y": 1,
+          "w_plus": 2.5,
+          "w_minus": 12.5,
+          "p_value": 0.25,
+          "method": "exact_dp"
+        },
+        "total_paired_rank_biserial": -0.6667,
+        "total_cluster_permutation": {
+          "clusters_total": 39,
+          "clusters_nonzero": 5,
+          "mean_cluster_diff": -0.7436,
+          "p_value": 0.25,
+          "method": "exact_cluster_sign_flip"
+        },
+        "stage_a_cluster_perm_p_holm": 0.25
+      },
+      {
+        "contrast": "CSISV_vs_B5_StrategyAware_M0",
+        "n_cases": 42,
+        "n_structural_clusters": 39,
+        "stage_a_wtl": {
+          "wins_x_lt_y": 8,
+          "ties": 34,
+          "losses_x_gt_y": 0
+        },
+        "stage_a_wilcoxon": {
+          "n_total": 42,
+          "n_nonzero": 8,
+          "wins_x_lt_y": 8,
+          "ties": 34,
+          "losses_x_gt_y": 0,
+          "w_plus": 0,
+          "w_minus": 36.0,
+          "p_value": 0.0078125,
+          "method": "exact_dp"
+        },
+        "stage_a_paired_rank_biserial": -1.0,
+        "stage_a_unpaired_cliffs_delta": -0.0278,
+        "stage_a_cluster_permutation": {
+          "clusters_total": 39,
+          "clusters_nonzero": 8,
+          "mean_cluster_diff": -1.1795,
+          "p_value": 0.0078125,
+          "method": "exact_cluster_sign_flip"
+        },
+        "stage_a_cluster_bootstrap": {
+          "clusters": 39,
+          "samples_per_arm": 42,
+          "cand_p95_ms": 8.0,
+          "base_p95_ms": 14.0,
+          "p95_ratio": 0.5714,
+          "p95_paired_ci_95": [
+            0.3913,
+            1.0
+          ],
+          "cand_mean_ms": 4.0238,
+          "base_mean_ms": 5.119,
+          "mean_ratio": 0.786,
+          "mean_paired_ci_95": [
+            0.6738,
+            0.9325
+          ],
+          "paired_per_case_ratio_mean": 0.926,
+          "paired_per_case_ratio_ci_95": [
+            0.8691,
+            0.9733
+          ]
+        },
+        "total_wtl": {
+          "wins_x_lt_y": 5,
+          "ties": 37,
+          "losses_x_gt_y": 0
+        },
+        "total_wilcoxon": {
+          "n_total": 42,
+          "n_nonzero": 5,
+          "wins_x_lt_y": 5,
+          "ties": 37,
+          "losses_x_gt_y": 0,
+          "w_plus": 0,
+          "w_minus": 15.0,
+          "p_value": 0.0625,
+          "method": "exact_dp"
+        },
+        "total_paired_rank_biserial": -1.0,
+        "total_cluster_permutation": {
+          "clusters_total": 39,
+          "clusters_nonzero": 5,
+          "mean_cluster_diff": -0.9487,
+          "p_value": 0.0625,
+          "method": "exact_cluster_sign_flip"
+        },
+        "stage_a_cluster_perm_p_holm": 0.015625
+      },
+      {
+        "contrast": "CSISV_vs_B2_M0_W128",
+        "n_cases": 42,
+        "n_structural_clusters": 39,
+        "stage_a_wtl": {
+          "wins_x_lt_y": 9,
+          "ties": 33,
+          "losses_x_gt_y": 0
+        },
+        "stage_a_wilcoxon": {
+          "n_total": 42,
+          "n_nonzero": 9,
+          "wins_x_lt_y": 9,
+          "ties": 33,
+          "losses_x_gt_y": 0,
+          "w_plus": 0,
+          "w_minus": 45.0,
+          "p_value": 0.00390625,
+          "method": "exact_dp"
+        },
+        "stage_a_paired_rank_biserial": -1.0,
+        "stage_a_unpaired_cliffs_delta": -0.042,
+        "stage_a_cluster_permutation": {
+          "clusters_total": 39,
+          "clusters_nonzero": 9,
+          "mean_cluster_diff": -2.8718,
+          "p_value": 0.00390625,
+          "method": "exact_cluster_sign_flip"
+        },
+        "stage_a_cluster_bootstrap": {
+          "clusters": 39,
+          "samples_per_arm": 42,
+          "cand_p95_ms": 8.0,
+          "base_p95_ms": 27.0,
+          "p95_ratio": 0.2963,
+          "p95_paired_ci_95": [
+            0.1957,
+            0.75
+          ],
+          "cand_mean_ms": 4.0238,
+          "base_mean_ms": 6.6905,
+          "mean_ratio": 0.6014,
+          "mean_paired_ci_95": [
+            0.4468,
+            0.8786
+          ],
+          "paired_per_case_ratio_mean": 0.8908,
+          "paired_per_case_ratio_ci_95": [
+            0.812,
+            0.9574
+          ]
+        },
+        "total_wtl": {
+          "wins_x_lt_y": 6,
+          "ties": 35,
+          "losses_x_gt_y": 1
+        },
+        "total_wilcoxon": {
+          "n_total": 42,
+          "n_nonzero": 7,
+          "wins_x_lt_y": 6,
+          "ties": 35,
+          "losses_x_gt_y": 1,
+          "w_plus": 2.5,
+          "w_minus": 25.5,
+          "p_value": 0.0625,
+          "method": "exact_dp"
+        },
+        "total_paired_rank_biserial": -0.8214,
+        "total_cluster_permutation": {
+          "clusters_total": 39,
+          "clusters_nonzero": 7,
+          "mean_cluster_diff": -1.9231,
+          "p_value": 0.0625,
+          "method": "exact_cluster_sign_flip"
+        },
+        "stage_a_cluster_perm_p_holm": 0.015625
+      },
+      {
+        "contrast": "CSISV_vs_B1_HeuristicDisabled_Bounded",
+        "n_cases": 42,
+        "n_structural_clusters": 39,
+        "stage_a_wtl": {
+          "wins_x_lt_y": 9,
+          "ties": 33,
+          "losses_x_gt_y": 0
+        },
+        "stage_a_wilcoxon": {
+          "n_total": 42,
+          "n_nonzero": 9,
+          "wins_x_lt_y": 9,
+          "ties": 33,
+          "losses_x_gt_y": 0,
+          "w_plus": 0,
+          "w_minus": 45.0,
+          "p_value": 0.00390625,
+          "method": "exact_dp"
+        },
+        "stage_a_paired_rank_biserial": -1.0,
+        "stage_a_unpaired_cliffs_delta": -0.0414,
+        "stage_a_cluster_permutation": {
+          "clusters_total": 39,
+          "clusters_nonzero": 9,
+          "mean_cluster_diff": -3.4103,
+          "p_value": 0.00390625,
+          "method": "exact_cluster_sign_flip"
+        },
+        "stage_a_cluster_bootstrap": {
+          "clusters": 39,
+          "samples_per_arm": 42,
+          "cand_p95_ms": 8.0,
+          "base_p95_ms": 33.0,
+          "p95_ratio": 0.2424,
+          "p95_paired_ci_95": [
+            0.1905,
+            0.75
+          ],
+          "cand_mean_ms": 4.0238,
+          "base_mean_ms": 7.1905,
+          "mean_ratio": 0.5596,
+          "mean_paired_ci_95": [
+            0.4329,
+            0.7826
+          ],
+          "paired_per_case_ratio_mean": 0.8675,
+          "paired_per_case_ratio_ci_95": [
+            0.7798,
+            0.9431
+          ]
+        },
+        "total_wtl": {
+          "wins_x_lt_y": 5,
+          "ties": 18,
+          "losses_x_gt_y": 19
+        },
+        "total_wilcoxon": {
+          "n_total": 42,
+          "n_nonzero": 24,
+          "wins_x_lt_y": 5,
+          "ties": 18,
+          "losses_x_gt_y": 19,
+          "w_plus": 190.0,
+          "w_minus": 110.0,
+          "p_value": 0.241994,
+          "method": "normal_approx_tie_corrected"
+        },
+        "total_paired_rank_biserial": 0.2667,
+        "total_cluster_permutation": {
+          "clusters_total": 39,
+          "clusters_nonzero": 21,
+          "mean_cluster_diff": -1.4103,
+          "p_value": 0.308669,
+          "method": "mc_cluster_sign_flip_10000"
+        },
+        "stage_a_cluster_perm_p_holm": 0.015625
+      }
+    ],
+    "b1_ucs_naming_correction": {
+      "historical_name": "B_UCS_Matched / optimized-s2-ucs",
+      "corrected_scientific_name": "heuristic-disabled bounded search",
+      "why_not_pure_ucs": "Uses `visited_sigs[nxt_sig] <= nxt.depth` (depth-based duplicate pruning rather than path-cost optimality) plus `action_equivalence_pruning`, `prune_redundant_root_actions`, `multigoal_prereq_sharing`, `stage_b_progress_window=128`, and multi-goal `_compute_goal_heuristic` tie-focus (`planner.py:3699`).",
+      "actual_flags": {
+        "resource_guard": "structural",
+        "reuse_operator_results": true,
+        "skip_duplicate_plan_verification": true,
+        "prune_redundant_root_actions": true,
+        "enable_action_equivalence_pruning": true,
+        "enable_multigoal_prereq_sharing": true,
+        "preserve_multigoal_focus_across_plans": true,
+        "enable_lazy_pending_closure": true,
+        "enable_certified_early_rejection": true,
+        "stage_b_progress_window": 128,
+        "disable_heuristic": true
+      }
+    }
+  },
+  "a6_claim_correction_ledger": [
+    {
+      "claim_id": "CLM-1",
+      "historical_text": "Target-resolved prerequisite verification + multi-step decomposition strictly reduces Stage-A expanded states vs Reconciled M0 (`B2`).",
+      "disposition": "NARROWED",
+      "corrected_text": "Reduces mean/distributional Stage-A expanded states across all 4 development/regression pools (`dev185` 4.86->3.35, `Holdout150` 12.66->9.08, `Fresh64` 5.02->4.31, `Fresh38` 25.75->5.43), while exhibiting 2 small losses on dev-185 (`P75_41`, `P75_43`: 11->13) and higher per-state heuristic CPU cost."
+    },
+    {
+      "claim_id": "CLM-3",
+      "historical_text": "Frozen Rel98 PolicyGuide remains strictly additive and zero-regression stacked over Strategy-Aware M0 (`B5_StrategyAware_Rel98`), with 0 Stage-A losses.",
+      "disposition": "NARROWED",
+      "corrected_text": "Observed 0 Stage-A expansion losses over matched Strategy-Aware M0 on the evaluated datasets (`dev185`, `Holdout150`, `Fresh64`, `Fresh38`, `Fresh48`), which is finite empirical non-regression on Stage-A expansions — NOT zero total-work/latency/memory overhead (wl185 total expanded +83 vs `B4`, `tracemalloc` peak 12668 vs 11197 KiB, wl24 e2e diagnostic 42.06 vs 38.16 ms) and NOT guaranteed zero Stage-A loss on unseen problems."
+    },
+    {
+      "claim_id": "FRESH48-C8",
+      "historical_text": "`search_trajectory_invariant: true` on C8 scale/rotation/relabeling pairs.",
+      "disposition": "NARROWED",
+      "corrected_text": "`SEARCH_WORK_COUNT_PARITY` (`fp` and `tot` expansion counts matched, 3 and 6); full operator sequence and canonical plan trace equality were NOT checked in CSISV Fresh-48 JSON and are explicitly audited in CPSEQ Phase H6."
+    },
+    {
+      "claim_id": "MOD2-CURVED",
+      "historical_text": "Curved pairwise accuracy `8/8` (`1.0000`) demonstrates strong curved generalization.",
+      "disposition": "NARROWED",
+      "corrected_text": "Preliminary 8-pair dev check (`4` cone + `4` hosted pyramid); on Fresh-48 C6 all arms tied at `fp=3.333`, so `CURVED_DOMAIN_LEARNED_GAIN_NOT_ESTABLISHED` applies until genuine curved branching gain is demonstrated."
+    },
+    {
+      "claim_id": "FRESH48-SUP",
+      "historical_text": "CSISV Selected (`4.0238`) outperforms Reconciled W128+Rel98 (`5.0238`) on Fresh-48.",
+      "disposition": "NARROWED",
+      "corrected_text": "Lower sample mean (`4.0238` vs `5.0238`, 3 wins / 39 ties / 0 losses, coupled multi-goal C3 driving difference), NOT statistically established superiority on Fresh-48 (`Wilcoxon p=0.25`, bootstrap CI95 `[0.6364, 1.0000]`)."
+    },
+    {
+      "claim_id": "RUNTIME-W13",
+      "historical_text": "CSISV `MATCHED_RUNTIME_AND_RESOURCE_QUALIFICATION.json` rationale: `Host Windows CPU load=13.0% (>15% idle ceiling or unavailable) and docker_daemon_available=False`.",
+      "disposition": "CORRECTED",
+      "corrected_text": "`13.0% <= 15.0%` satisfied the single-point Windows idle check; `RUNTIME_NON_INFERIORITY_INCONCLUSIVE` held because CSISV only ran a 1-round diagnostic without continuous per-round CPU monitoring and `docker_daemon_available=False` (`LINUX_RUNTIME_QUALIFICATION_NOT_MEASURED`)."
+    },
+    {
+      "claim_id": "COMPLEXITY-SUBMS",
+      "historical_text": "Any informal summary suggesting polynomial global search or sub-ms complete search.",
+      "disposition": "RETRACTED",
+      "corrected_text": "Unbounded geometric construction search is exponential `O(sum b^d)`; operational caps (`250` expansions, `600` operators, depth `8`) enforce bounded execution rather than global completeness or optimality, and complete multi-plan bundle latency reaches tens to hundreds of ms on hard workloads."
+    }
+  ]
+}

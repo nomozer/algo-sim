@@ -1,0 +1,25 @@
+{
+  "schema": "cpseq-source-identities/1",
+  "generated_at_utc": "2026-12-06T03:47:25.401793+00:00",
+  "run_id": "construction-planning-scientific-consolidation-efficiency-qualification",
+  "branch": "feat/geometry-model2-development",
+  "wt01_starting_head": "3c1a28633aa6f3895b7c707a665289d012996e15",
+  "wt_main_head": "9d8dfa04ad608b0ad521978d36d22eaeb785be88",
+  "wt03_head": "72c65fb06f7317b7450b341f55e98937ce29f985",
+  "historical_commits": {
+    "stable_integration_handoff": "864cbe26d239cb1a28383db89bc6359f90284b04",
+    "circ_baseline": "fc9a4bf66211437ebc23011ffb1b673ae6703a6b",
+    "sbrc_baseline": "7c92106e84c98a58e3b75e0b01f0630712ea2620",
+    "csisv_locked_eval_subject": "df1626d4a2c6ce60f3c061626b629d6000d057c8",
+    "csisv_final_commit": "3c1a28633aa6f3895b7c707a665289d012996e15"
+  },
+  "public_contracts_and_locks": {
+    "DEFAULT_SEARCH_ENGINE": "optimized",
+    "DEFAULT_MODEL2_POLICY_PROFILE": "v5_shipped",
+    "operator_contract_hash_v2": "be5d09cbf387319c",
+    "cache_version": "166",
+    "frozen_rel98_logical_path": "app/simulation/construction/policy_artifacts/axo-construction-policy-unified-rel98-candidate.json",
+    "frozen_rel98_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+    "frozen_rel98_matches_expected": true
+  }
+}

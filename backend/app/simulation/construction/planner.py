@@ -53,11 +53,15 @@ from .state import (
     materialize_proof_graph_from_state,
 )
 from .prerequisites import (
+    CompiledStrategyGoalContext,
+    ExactTargetKeyCache,
     build_prerequisite_plan_for_goals,
     build_strategy_aware_prerequisite_plan,
+    compile_strategy_goal_context,
     compute_dependency_aware_heuristic,
     compute_goal_relevant_pending_ids,
     compute_strategy_aware_heuristic,
+    compute_strategy_aware_heuristic_fast,
 )
 from .verifier import (
     VerificationError,
@@ -115,8 +119,10 @@ class SearchBudget:
     # evidence that no further construction exists.
     stage_b_max_expansions: int | None = None
     stage_b_progress_window: int | None = None
-    # Research opt-in CSISV controls (defaults preserve all historical baselines identically).
+    # Research opt-in CSISV / CPSEQ controls (defaults preserve all historical baselines identically).
     enable_strategy_aware_prereq_heuristic: bool = False
+    enable_fast_target_resolution: bool = False
+    enable_fast_strategy_heuristic: bool = False
     disable_heuristic: bool = False
 
     def to_dict(self) -> dict[str, Any]:
@@ -153,6 +159,8 @@ class SearchBudget:
             "stage_b_max_expansions",
             "stage_b_progress_window",
             "enable_strategy_aware_prereq_heuristic",
+            "enable_fast_target_resolution",
+            "enable_fast_strategy_heuristic",
             "disable_heuristic",
         ):
             if getattr(self, k) != getattr(legacy, k):
@@ -280,6 +288,7 @@ def _resolve_object_by_ref(
     kind: str,
     *,
     pts: dict[str, E.Point3] | None = None,
+    key_cache: ExactTargetKeyCache | None = None,
 ) -> str | None:
     if isinstance(ref, str):
         resolved = state.resolve_alias(ref)
@@ -291,21 +300,26 @@ def _resolve_object_by_ref(
         parts = ref[3:].split("_", 1)
         r0, r1 = state.resolve_alias(parts[0]), state.resolve_alias(parts[1])
         if r0 in pts and r1 in pts and pts[r0] != pts[r1]:
-            lk = canonical_line_key(E.Line3.through(pts[r0], pts[r1]))
+            lk = key_cache.get_line_key(pts[r0], pts[r1]) if key_cache is not None else canonical_line_key(E.Line3.through(pts[r0], pts[r1]))
             ids = state.key_to_ids.get(lk, ())
             return next((oid for oid in ids if oid in state.objects and state.objects[oid].object_kind == "line3"), None)
     if kind == "line3" and isinstance(ref, (list, tuple)) and len(ref) == 2:
         r0 = state.resolve_alias(str(ref[0])) if isinstance(ref[0], str) else ref[0]
         r1 = state.resolve_alias(str(ref[1])) if isinstance(ref[1], str) else ref[1]
         if r0 in pts and r1 in pts and pts[r0] != pts[r1]:
-            lk = canonical_line_key(E.Line3.through(pts[r0], pts[r1]))
+            lk = key_cache.get_line_key(pts[r0], pts[r1]) if key_cache is not None else canonical_line_key(E.Line3.through(pts[r0], pts[r1]))
             ids = state.key_to_ids.get(lk, ())
             return next((oid for oid in ids if oid in state.objects and state.objects[oid].object_kind == "line3"), None)
     if kind == "plane3" and isinstance(ref, (list, tuple)) and len(ref) >= 3:
         rs = [state.resolve_alias(str(x)) if isinstance(x, str) else x for x in ref[:3]]
         if all(x in pts for x in rs):
             try:
-                plk = canonical_plane_key(E.Plane3.through(pts[rs[0]], pts[rs[1]], pts[rs[2]]))
+                if key_cache is not None:
+                    plk = key_cache.get_plane_key(pts[rs[0]], pts[rs[1]], pts[rs[2]])
+                    if plk == "__COLLINEAR__":
+                        return None
+                else:
+                    plk = canonical_plane_key(E.Plane3.through(pts[rs[0]], pts[rs[1]], pts[rs[2]]))
                 ids = state.key_to_ids.get(plk, ())
                 return next((oid for oid in ids if oid in state.objects and state.objects[oid].object_kind == "plane3"), None)
             except E.GeometryError:
@@ -314,7 +328,7 @@ def _resolve_object_by_ref(
         r0 = state.resolve_alias(str(ref[0])) if isinstance(ref[0], str) else ref[0]
         r1 = state.resolve_alias(str(ref[1])) if isinstance(ref[1], str) else ref[1]
         if r0 in pts and r1 in pts and pts[r0] != pts[r1]:
-            sk = canonical_segment_key(E.Segment3.between(pts[r0], pts[r1]))
+            sk = key_cache.get_segment_key(pts[r0], pts[r1]) if key_cache is not None else canonical_segment_key(E.Segment3.between(pts[r0], pts[r1]))
             ids = state.key_to_ids.get(sk, ())
             return next((oid for oid in ids if oid in state.objects and state.objects[oid].object_kind == "segment3"), None)
     return None
@@ -562,6 +576,7 @@ def _append_circumscribed_sphere_candidates(
     candidates: list[dict[str, Any]],
     *,
     reject_notes: list[tuple[str, str]] | None = None,
+    key_cache: ExactTargetKeyCache | None = None,
 ) -> None:
     """Emit step-by-step circumscribed sphere construction candidates shared by circumsphere & sphere-plane goals."""
     if any(r[0] == "circumscribed_sphere_witness" for r in state.relations):
@@ -654,7 +669,7 @@ def _append_circumscribed_sphere_candidates(
         else:
             for tid in top_ids:
                 for bid in bot_ids:
-                    if _resolve_object_by_ref(state, [tid, bid], "line3", pts=pts) is not None and M.dot(pts[tid] - pts[bid], ax_ln.direction) != 0:
+                    if _resolve_object_by_ref(state, [tid, bid], "line3", pts=pts, key_cache=key_cache) is not None and M.dot(pts[tid] - pts[bid], ax_ln.direction) != 0:
                         edge_pairs.append((tid, bid))
                         break
             if not edge_pairs:
@@ -665,7 +680,7 @@ def _append_circumscribed_sphere_candidates(
                             break
 
     def _edge_stage(tid: str, bid: str) -> tuple[str | None, str | None, str | None, str | None, int, int, int, int]:
-        eln_id = _resolve_object_by_ref(state, [tid, bid], "line3", pts=pts)
+        eln_id = _resolve_object_by_ref(state, [tid, bid], "line3", pts=pts, key_cache=key_cache)
         mid_pt = (pts[tid] + pts[bid]).scale(Fraction(1, 2))
         mid_k = canonical_point_key(mid_pt)
         mid_id = next((pid for pid in state.key_to_ids.get(mid_k, ()) if pid in pts), None)
@@ -793,6 +808,8 @@ def _append_circumscribed_sphere_candidates(
 def _generate_pending_candidates(
     state: PlannerSearchState,
     pts: dict[str, E.Point3],
+    *,
+    key_cache: ExactTargetKeyCache | None = None,
 ) -> list[dict[str, Any]]:
     """Expand explicitly declared pending derived constructions whose inputs are now available."""
     def _al(ref: Any) -> Any:
@@ -816,7 +833,7 @@ def _generate_pending_candidates(
                     expected_kind = "plane3"
                 elif "line" in slot or slot == "axis":
                     expected_kind = "line3"
-                oid = _resolve_object_by_ref(state, ref, expected_kind)
+                oid = _resolve_object_by_ref(state, ref, expected_kind, pts=pts, key_cache=key_cache)
                 if oid is None:
                     if expected_kind == "plane3" and isinstance(ref, (list, tuple)) and len(ref) >= 3:
                         r_pts = [_al(x) for x in ref[:3]]
@@ -1197,6 +1214,7 @@ def _generate_candidates(
     typed_views: tuple[Any, ...] | None = None,
     reject_notes: list[tuple[str, str]] | None = None,
     enable_advanced_compositions: bool = False,
+    key_cache: ExactTargetKeyCache | None = None,
 ) -> list[dict[str, Any]]:
     """Structurally enumerate valid next atomic operators from `state` and `goal_spec` (NO oracle input)."""
     pts, lns, pls, _, _, _ = typed_views if typed_views is not None else _collect_typed_views(state)
@@ -1205,7 +1223,7 @@ def _generate_candidates(
     def _al(ref: Any) -> Any:
         return state.resolve_alias(ref) if isinstance(ref, str) else ref
 
-    pending_cands = _generate_pending_candidates(state, pts)
+    pending_cands = _generate_pending_candidates(state, pts, key_cache=key_cache)
     if pending_cands:
         candidates.extend(pending_cands)
         return candidates
@@ -1220,7 +1238,7 @@ def _generate_candidates(
         if isinstance(r, str) and r in pls:
             return r
         if isinstance(r, (list, tuple)) and len(r) >= 3:
-            oid = _resolve_object_by_ref(state, r, "plane3")
+            oid = _resolve_object_by_ref(state, r, "plane3", pts=pts, key_cache=key_cache)
             if oid:
                 return oid
             r_pts = [_al(x) for x in r[:3]]
@@ -1243,7 +1261,7 @@ def _generate_candidates(
         if isinstance(r, str) and r in lns:
             return r
         if isinstance(r, (list, tuple)) and len(r) == 2:
-            oid = _resolve_object_by_ref(state, r, "line3", pts=pts)
+            oid = _resolve_object_by_ref(state, r, "line3", pts=pts, key_cache=key_cache)
             if oid:
                 return oid
             r_pts = [_al(x) for x in r]
@@ -1275,7 +1293,7 @@ def _generate_candidates(
         a, b = _al(ops.get("a")), _al(ops.get("b"))
         if a in pts and b in pts:
             if gk == "segment_length" or pts[a] != pts[b]:
-                if pts[a] == pts[b] or _resolve_object_by_ref(state, [a, b], "segment3") is None:
+                if pts[a] == pts[b] or _resolve_object_by_ref(state, [a, b], "segment3", pts=pts, key_cache=key_cache) is None:
                     candidates.append(
                         {
                             "operator_id": "op.connect_segment",
@@ -1293,7 +1311,7 @@ def _generate_candidates(
         if len(verts) >= 3 and all(v in pts for v in verts):
             for i in range(len(verts)):
                 u, v = verts[i], verts[(i + 1) % len(verts)]
-                if _resolve_object_by_ref(state, [u, v], "segment3", pts=pts) is None:
+                if _resolve_object_by_ref(state, [u, v], "segment3", pts=pts, key_cache=key_cache) is None:
                     candidates.append(
                         {
                             "operator_id": "op.connect_segment",
@@ -1419,7 +1437,7 @@ def _generate_candidates(
     elif gk in ("circumscribed_sphere_radius", "circumscribed_sphere_surface_area", "circumscribed_sphere_volume") and target_pl_id and "solid_main" in state.objects and not state.pending:
         base_all = [_al(x) for x in (ops.get("base") or ())]
         _append_circumscribed_sphere_candidates(
-            state, frame, pts, lns, pls, base_all, target_pl_id, candidates, reject_notes=reject_notes
+            state, frame, pts, lns, pls, base_all, target_pl_id, candidates, reject_notes=reject_notes, key_cache=key_cache
         )
     elif gk == "angle_line_plane" and target_ln_id and target_pl_id:
         lnk = state.objects[target_ln_id].canonical_geom_key
@@ -1503,7 +1521,7 @@ def _generate_candidates(
                             pl_target_id = target_pl_id
                             break
                         foot_id = (state.key_to_ids.get(feet[0]) or [None])[0]
-                        if meet_id and foot_id and _resolve_object_by_ref(state, [meet_id, foot_id], "segment3") is None:
+                        if meet_id and foot_id and _resolve_object_by_ref(state, [meet_id, foot_id], "segment3", pts=pts, key_cache=key_cache) is None:
                             candidates.append(
                                 {
                                     "operator_id": "op.connect_segment",
@@ -1722,10 +1740,10 @@ def _generate_candidates(
                         m_id = (state.key_to_ids.get(feet_on_edge[0]) or [None])[0]
                         if not m_id:
                             continue
-                        aux_pl_id = _resolve_object_by_ref(state, [third_id, pt_target_id, m_id], "plane3")
-                        slant_id = _resolve_object_by_ref(state, [third_id, m_id], "line3")
-                        vert_id = _resolve_object_by_ref(state, [third_id, pt_target_id], "line3")
-                        am_id = _resolve_object_by_ref(state, [pt_target_id, m_id], "line3")
+                        aux_pl_id = _resolve_object_by_ref(state, [third_id, pt_target_id, m_id], "plane3", pts=pts, key_cache=key_cache)
+                        slant_id = _resolve_object_by_ref(state, [third_id, m_id], "line3", pts=pts, key_cache=key_cache)
+                        vert_id = _resolve_object_by_ref(state, [third_id, pt_target_id], "line3", pts=pts, key_cache=key_cache)
+                        am_id = _resolve_object_by_ref(state, [pt_target_id, m_id], "line3", pts=pts, key_cache=key_cache)
                         if aux_pl_id is None:
                             candidates.append(
                                 {
@@ -1797,7 +1815,7 @@ def _generate_candidates(
                                     )
                                 else:
                                     k_id = (state.key_to_ids.get(feet_on_slant[0]) or [None])[0]
-                                    ak_ln_id = _resolve_object_by_ref(state, [pt_target_id, k_id], "line3") if k_id else None
+                                    ak_ln_id = _resolve_object_by_ref(state, [pt_target_id, k_id], "line3", pts=pts, key_cache=key_cache) if k_id else None
                                     if k_id and ak_ln_id:
                                         perp_rel_key = ("perp_line_plane", (edge_k, aux_plk))
                                         req_rel_nid = state.relation_node_ids.get(perp_rel_key)
@@ -1901,7 +1919,7 @@ def _generate_candidates(
                                         )
                                     else:
                                         k_ln_id = (state.key_to_ids.get(fk2[0]) or [None])[0]
-                                        aux_pl_k_id = _resolve_object_by_ref(state, [pt_dpl, foot_pl_id, k_ln_id], "plane3") if k_ln_id else None
+                                        aux_pl_k_id = _resolve_object_by_ref(state, [pt_dpl, foot_pl_id, k_ln_id], "plane3", pts=pts, key_cache=key_cache) if k_ln_id else None
                                         if k_ln_id and aux_pl_k_id is None:
                                             candidates.append(
                                                 {
@@ -1915,9 +1933,9 @@ def _generate_candidates(
                                                 }
                                             )
                                         elif k_ln_id and aux_pl_k_id:
-                                            perp_pl_ln = _resolve_object_by_ref(state, [pt_dpl, foot_pl_id], "line3")
-                                            base_ln_k = _resolve_object_by_ref(state, [foot_pl_id, k_ln_id], "line3")
-                                            pk_ln = _resolve_object_by_ref(state, [pt_dpl, k_ln_id], "line3")
+                                            perp_pl_ln = _resolve_object_by_ref(state, [pt_dpl, foot_pl_id], "line3", pts=pts, key_cache=key_cache)
+                                            base_ln_k = _resolve_object_by_ref(state, [foot_pl_id, k_ln_id], "line3", pts=pts, key_cache=key_cache)
+                                            pk_ln = _resolve_object_by_ref(state, [pt_dpl, k_ln_id], "line3", pts=pts, key_cache=key_cache)
                                             if pk_ln is None:
                                                 candidates.append(
                                                     {
@@ -2157,9 +2175,9 @@ def _generate_candidates(
                                     for other_id, oval in sorted(pts.items()):
                                         if other_id != pid and pls[target_pl2_id].signed_eval(oval) == 0 and M.dot(oval - pval, lns[edge_id].direction) == 0:
                                             if len({other_id, pid, m_id}) == 3:
-                                                aux_pl_id = _resolve_object_by_ref(state, [other_id, pid, m_id], "plane3")
-                                                l_a = _resolve_object_by_ref(state, [pid, m_id], "line3")
-                                                l_b = _resolve_object_by_ref(state, [other_id, pid], "line3")
+                                                aux_pl_id = _resolve_object_by_ref(state, [other_id, pid, m_id], "plane3", pts=pts, key_cache=key_cache)
+                                                l_a = _resolve_object_by_ref(state, [pid, m_id], "line3", pts=pts, key_cache=key_cache)
+                                                l_b = _resolve_object_by_ref(state, [other_id, pid], "line3", pts=pts, key_cache=key_cache)
                                                 if aux_pl_id is None:
                                                     candidates.append(
                                                         {
@@ -2298,7 +2316,7 @@ def _generate_candidates(
                     base_all_c = [pid for pid, pv in sorted(pts.items()) if pid in frame.points and bpl_val.signed_eval(pv) == 0]
             if base_pl_c is not None and len(base_all_c) >= 3:
                 _append_circumscribed_sphere_candidates(
-                    state, frame, pts, lns, pls, base_all_c, base_pl_c, candidates, reject_notes=reject_notes
+                    state, frame, pts, lns, pls, base_all_c, base_pl_c, candidates, reject_notes=reject_notes, key_cache=key_cache
                 )
         if sph_id is not None and target_pl_id is not None:
             sph_w = spheres_map[sph_id]
@@ -3187,10 +3205,24 @@ class DynamicConstructionPlanner:
                 telemetry=_base_telemetry(),
             )
 
+        target_key_cache: ExactTargetKeyCache | None = (
+            ExactTargetKeyCache() if (cfg.enable_fast_target_resolution or cfg.enable_fast_strategy_heuristic) else None
+        )
+        res_key_cache: ExactTargetKeyCache | None = target_key_cache if cfg.enable_fast_target_resolution else None
+        strategy_ctx: CompiledStrategyGoalContext | None = (
+            compile_strategy_goal_context(goals, key_cache=target_key_cache)
+            if (cfg.enable_strategy_aware_prereq_heuristic and cfg.enable_fast_strategy_heuristic)
+            else None
+        )
         if cfg.disable_heuristic:
             _state_h = lambda _st, _gs: 0.0  # noqa: E731
         elif cfg.enable_strategy_aware_prereq_heuristic:
-            _state_h = compute_strategy_aware_heuristic
+            if strategy_ctx is not None:
+                _state_h = lambda _st, _gs: compute_strategy_aware_heuristic_fast(_st, _gs, strategy_ctx)  # noqa: E731
+            elif res_key_cache is not None:
+                _state_h = lambda _st, _gs: compute_strategy_aware_heuristic(_st, _gs, key_cache=res_key_cache)  # noqa: E731
+            else:
+                _state_h = compute_strategy_aware_heuristic
         elif cfg.enable_dependency_aware_heuristic:
             _state_h = compute_dependency_aware_heuristic
         else:
@@ -3668,6 +3700,7 @@ class DynamicConstructionPlanner:
                     typed_views=typed_views,
                     reject_notes=reject_notes,
                     enable_advanced_compositions=cfg.enable_advanced_compositions,
+                    key_cache=res_key_cache,
                 ):
                     if cand.get("pending_id") is None and cand["operator_id"] in ("op.project_point_to_plane", "op.project_point_to_line"):
                         proj_key = (
@@ -3756,7 +3789,7 @@ class DynamicConstructionPlanner:
                         action_equiv_pruned_count += 1
             if cfg.enable_prerequisite_intelligence and policy_guide is None and len(cands) > 1:
                 pplan = (
-                    build_strategy_aware_prerequisite_plan(cur, active_goals)
+                    build_strategy_aware_prerequisite_plan(cur, active_goals, key_cache=target_key_cache)
                     if cfg.enable_strategy_aware_prereq_heuristic
                     else build_prerequisite_plan_for_goals(cur, active_goals)
                 )
