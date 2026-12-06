@@ -7,8 +7,10 @@ problem IDs or vertex labels, and computes all Policy V4 Group G6 features stric
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from fractions import Fraction
 from typing import Any, Iterable, Mapping
 
+from .objects import canonical_line_key, canonical_plane_key, canonical_point_key
 from .operators import GoalSpec
 from .state import PendingConstruction, PlannerSearchState
 
@@ -288,7 +290,43 @@ def _pending_downstream_map(pending_list: tuple[PendingConstruction, ...]) -> di
     return counts
 
 
-def _is_goal_satisfied_fast(state: PlannerSearchState, gs: GoalSpec) -> bool:
+def _resolve_point_obj_key(state: PlannerSearchState, ref: Any) -> tuple[bool, str | None, Any | None]:
+    """Return (exists, canonical_point_key, exact_value) for a resolved `point3` object."""
+    if not isinstance(ref, str):
+        return False, None, None
+    rid = state.resolve_alias(ref)
+    obj = state.objects.get(rid)
+    if obj is not None and obj.object_kind == "point3":
+        return True, obj.canonical_geom_key, obj.exact_value
+    return False, None, None
+
+
+def _resolve_line_obj_exact(state: PlannerSearchState, ref: Any) -> tuple[bool, str | None]:
+    """Resolve a line or 2-point pair to an existing `line3` object key via alias or exact collinearity."""
+    if isinstance(ref, str):
+        rid = state.resolve_alias(ref)
+        obj = state.objects.get(rid)
+        if obj is not None and obj.object_kind in ("line3", "segment3"):
+            return True, obj.canonical_geom_key
+        return False, None
+    if isinstance(ref, (list, tuple)) and len(ref) == 2:
+        ok0, _, p0 = _resolve_point_obj_key(state, ref[0])
+        ok1, _, p1 = _resolve_point_obj_key(state, ref[1])
+        if ok0 and ok1 and p0 is not None and p1 is not None and p0 != p1:
+            for obj in state.objects.values():
+                if obj.object_kind == "line3":
+                    lv = obj.exact_value
+                    if (p0 - lv.point).cross(lv.direction).is_zero() and (p1 - lv.point).cross(lv.direction).is_zero():
+                        return True, obj.canonical_geom_key
+    return False, None
+
+
+def _is_goal_satisfied_fast(
+    state: PlannerSearchState,
+    gs: GoalSpec,
+    *,
+    target_resolved: bool = False,
+) -> bool:
     """Fast structural witness check using only valid `PlannerSearchState` fields."""
     gk = gs.goal_kind
     ops = gs.operands
@@ -348,6 +386,33 @@ def _is_goal_satisfied_fast(state: PlannerSearchState, gs: GoalSpec) -> bool:
                 rk == "dihedral_linear_angle_witness" and len(args) >= 2 and tuple(sorted((args[0], args[1]))) == pair_k
                 for rk, args in state.relations
             )
+    if target_resolved:
+        if gk == "angle_line_plane":
+            ln_ok, lnk = _resolve_line_obj_exact(state, ops.get("line"))
+            pl_ok, plk = _resolve_plane_obj(state, ops.get("plane"))
+            if ln_ok and pl_ok and lnk and plk:
+                return any(
+                    rk == "line_plane_projection_witness" and len(args) >= 2 and args[0] == lnk and args[1] == plk
+                    for rk, args in state.relations
+                )
+        if gk == "distance_skew_lines":
+            l1_ok, lk1 = _resolve_line_obj_exact(state, ops.get("line1"))
+            l2_ok, lk2 = _resolve_line_obj_exact(state, ops.get("line2"))
+            if l1_ok and l2_ok and lk1 and lk2:
+                pair_l = tuple(sorted((lk1, lk2)))
+                if any(
+                    rk == "common_perpendicular_witness" and len(args) >= 2 and tuple(sorted((args[0], args[1]))) == pair_l
+                    for rk, args in state.relations
+                ):
+                    return True
+        if gk == "distance_point_line":
+            _, pk, _ = _resolve_point_obj_key(state, ops.get("point"))
+            ln_ok, lk = _resolve_line_obj_exact(state, ops.get("line"))
+            if pk and ln_ok and lk:
+                return any(
+                    rk == "perp_point_line_witness" and len(args) >= 2 and args[0] == pk and args[1] == lk
+                    for rk, args in state.relations
+                )
     return False
 
 
@@ -356,6 +421,24 @@ def build_prerequisite_plan_for_goals(
     goal_specs: tuple[GoalSpec, ...] | list[GoalSpec],
 ) -> PrerequisitePlan:
     """Build explicit deduplicated AND/OR prerequisite DAG over unmet goals & pending items."""
+    return _build_prerequisite_plan_impl(state, goal_specs, target_resolved=False)
+
+
+def build_strategy_aware_prerequisite_plan(
+    state: PlannerSearchState,
+    goal_specs: tuple[GoalSpec, ...] | list[GoalSpec],
+) -> PrerequisitePlan:
+    """Target-resolved AND/OR prerequisite DAG with multi-step decomposition for strategy-aware M0 search."""
+    return _build_prerequisite_plan_impl(state, goal_specs, target_resolved=True)
+
+
+def _build_prerequisite_plan_impl(
+    state: PlannerSearchState,
+    goal_specs: tuple[GoalSpec, ...] | list[GoalSpec],
+    *,
+    target_resolved: bool = False,
+) -> PrerequisitePlan:
+    """Shared prerequisite DAG builder parameterized by `target_resolved`."""
     nodes_by_id: dict[str, PrerequisiteNode] = {}
     target_to_nid: dict[str, str] = {}
     goal_share_map: dict[str, list[int]] = {}
@@ -490,7 +573,22 @@ def build_prerequisite_plan_for_goals(
         pend_deps = _collect_operand_pending_deps(ops)
 
         if gk == "distance_point_plane":
-            pl_ok = _has_plane_or_3pts_ready(state, ops.get("plane")) and has_plane
+            pl_ok, plk_t = _resolve_plane_obj(state, ops.get("plane"))
+            pl_ok = pl_ok and has_plane
+            if target_resolved and pl_ok and plk_t:
+                pt_ok, ptk, ptv = _resolve_point_obj_key(state, ops.get("point"))
+                on_pl = False
+                if pt_ok and ptv is not None:
+                    pl_o = next((o for o in state.objects.values() if o.object_kind == "plane3" and o.canonical_geom_key == plk_t), None)
+                    on_pl = bool(pl_o is not None and pl_o.exact_value.signed_eval(ptv) == 0)
+                proj_sat = on_pl or bool(
+                    pt_ok and ptk and any(
+                        rk == "perp_point_plane_witness" and len(args) >= 2 and args[0] == ptk and args[1] == plk_t
+                        for rk, args in state.relations
+                    )
+                )
+            else:
+                proj_sat = has_perp_rel and pl_ok
             n_pl = _add_node(
                 kind="LEAF",
                 label="construct_target_plane",
@@ -507,8 +605,8 @@ def build_prerequisite_plan_for_goals(
                 target_key=f"dpp_witness:{ops.get('point')}|{_canon_pts_key(ops.get('plane'))}",
                 hints=("op.project_point_to_plane", "op.line_parallel_through_point", "op.deduce_parallel_line_plane_transfer"),
                 deps=(n_pl,),
-                satisfied=has_perp_rel and pl_ok,
-                cost=1.0,
+                satisfied=proj_sat,
+                cost=1.5 if target_resolved else 1.0,
                 g_idx=gi,
             )
             alt_branches.append(("op.project_point_to_plane", "op.deduce_parallel_line_plane_transfer"))
@@ -519,13 +617,34 @@ def build_prerequisite_plan_for_goals(
                     target_key=f"goal:{gi}:{gk}:{_canon_pts_key(ops.get('point'))}|{_canon_pts_key(ops.get('plane'))}",
                     hints=("op.project_point_to_plane",),
                     deps=(n_pl, n_proj),
-                    satisfied=False,
-                    cost=1.0,
+                    satisfied=proj_sat if target_resolved else False,
+                    cost=0.3 if target_resolved else 1.0,
                     g_idx=gi,
                 )
             )
         elif gk == "angle_line_plane":
-            pl_ok = _has_plane_or_3pts_ready(state, ops.get("plane")) and has_plane
+            pl_ok, plk_t = _resolve_plane_obj(state, ops.get("plane"))
+            pl_ok = pl_ok and has_plane
+            ln_ok_t, lnk_t = _resolve_line_obj_exact(state, ops.get("line")) if target_resolved else (has_line, None)
+            if target_resolved and pl_ok and plk_t and ln_ok_t and lnk_t:
+                witness_sat = any(
+                    rk == "line_plane_projection_witness" and len(args) >= 2 and args[0] == lnk_t and args[1] == plk_t
+                    for rk, args in state.relations
+                )
+                if not witness_sat:
+                    has_lp_int = any(
+                        rk == "line_plane_intersection_witness" and len(args) >= 2 and args[0] == lnk_t and args[1] == plk_t
+                        for rk, args in state.relations
+                    )
+                    has_pt_proj = any(
+                        rk == "perp_point_plane_witness" and len(args) >= 2 and args[1] == plk_t
+                        for rk, args in state.relations
+                    )
+                else:
+                    has_lp_int, has_pt_proj = True, True
+            else:
+                witness_sat = has_perp_rel and pl_ok and ln_ok_t
+                has_lp_int, has_pt_proj = False, False
             n_pl = _add_node(
                 kind="LEAF",
                 label="ensure_target_plane",
@@ -542,17 +661,30 @@ def build_prerequisite_plan_for_goals(
                 target_key=f"line:{_canon_pts_key(ops.get('line'))}",
                 hints=("op.line_through_points",),
                 deps=pend_deps,
-                satisfied=has_line,
-                cost=1.0,
+                satisfied=ln_ok_t,
+                cost=0.8 if target_resolved else 1.0,
                 g_idx=gi,
             )
+            witness_deps = [n_pl, n_ln]
+            if target_resolved:
+                n_int = _add_node(
+                    kind="LEAF",
+                    label="line_plane_anchor_or_projection",
+                    target_key=f"alp_anchor:{_canon_pts_key(ops.get('line'))}|{_canon_pts_key(ops.get('plane'))}",
+                    hints=("op.intersect_line_plane", "op.project_point_to_plane"),
+                    deps=(n_pl, n_ln),
+                    satisfied=witness_sat or has_lp_int or has_pt_proj,
+                    cost=1.1,
+                    g_idx=gi,
+                )
+                witness_deps.append(n_int)
             n_witness = _add_node(
                 kind="OR",
                 label="project_point_or_line_to_plane",
                 target_key=f"alp_proj:{_canon_pts_key(ops.get('line'))}|{_canon_pts_key(ops.get('plane'))}",
                 hints=("op.project_point_to_plane", "op.intersect_line_plane", "op.project_line_to_plane"),
-                deps=(n_pl, n_ln),
-                satisfied=has_perp_rel and pl_ok and has_line,
+                deps=tuple(witness_deps),
+                satisfied=witness_sat,
                 cost=1.5,
                 g_idx=gi,
             )
@@ -564,8 +696,8 @@ def build_prerequisite_plan_for_goals(
                     target_key=f"goal:{gi}:{gk}:{_canon_pts_key(ops.get('line'))}",
                     hints=("op.project_point_to_plane", "op.project_line_to_plane"),
                     deps=(n_pl, n_ln, n_witness),
-                    satisfied=False,
-                    cost=1.5,
+                    satisfied=witness_sat if target_resolved else False,
+                    cost=0.5 if target_resolved else 1.5,
                     g_idx=gi,
                 )
             )
@@ -647,14 +779,23 @@ def build_prerequisite_plan_for_goals(
                 )
             )
         elif gk == "distance_point_line":
+            ln_ok_d, lnk_d = _resolve_line_obj_exact(state, ops.get("line")) if target_resolved else (has_line, None)
+            _, pt_k_d, _ = _resolve_point_obj_key(state, ops.get("point")) if target_resolved else (False, None, None)
+            dpl_sat = bool(
+                target_resolved
+                and ln_ok_d
+                and lnk_d
+                and pt_k_d
+                and any(rk == "perp_point_line_witness" and len(args) >= 2 and args[0] == pt_k_d and args[1] == lnk_d for rk, args in state.relations)
+            )
             n_ln = _add_node(
                 kind="LEAF",
                 label="ensure_target_line",
                 target_key=f"line:{_canon_pts_key(ops.get('line'))}",
                 hints=("op.line_through_points",),
                 deps=pend_deps,
-                satisfied=has_line,
-                cost=1.0,
+                satisfied=ln_ok_d,
+                cost=0.8 if target_resolved else 1.0,
                 g_idx=gi,
             )
             n_dpl = _add_node(
@@ -663,7 +804,7 @@ def build_prerequisite_plan_for_goals(
                 target_key=f"dpl_witness:{ops.get('point')}|{_canon_pts_key(ops.get('line'))}",
                 hints=("op.project_point_to_line", "op.plane_through_point_perp_line", "op.intersect_line_plane", "op.connect_segment"),
                 deps=(n_ln,),
-                satisfied=False,
+                satisfied=dpl_sat,
                 cost=1.5,
                 g_idx=gi,
             )
@@ -675,33 +816,95 @@ def build_prerequisite_plan_for_goals(
                     target_key=f"goal:{gi}:{gk}",
                     hints=("op.project_point_to_line", "op.plane_through_point_perp_line"),
                     deps=(n_ln, n_dpl),
-                    satisfied=False,
-                    cost=1.5,
+                    satisfied=dpl_sat,
+                    cost=0.5 if target_resolved else 1.5,
                     g_idx=gi,
                 )
             )
-        elif gk in ("distance_skew_lines", "distance_line_plane", "distance_planes", "angle_lines"):
-            hints_map = {
-                "distance_skew_lines": ("op.common_perpendicular_skew_lines", "op.line_parallel_through_point", "op.plane_through_line_parallel_line", "op.plane_through_point_parallel_two_lines", "op.project_point_to_plane"),
-                "distance_line_plane": ("op.line_through_points", "op.plane_through_three_points", "op.deduce_parallel_line_plane_transfer", "op.project_point_to_plane"),
-                "distance_planes": ("op.plane_through_three_points", "op.plane_through_point_parallel_plane", "op.project_point_to_plane"),
-                "angle_lines": ("op.line_through_points", "op.line_parallel_through_point", "op.intersect_coplanar_lines"),
-            }
-            hs = hints_map[gk]
-            if gk in ("distance_skew_lines", "angle_lines"):
+        elif gk == "distance_skew_lines":
+            if target_resolved:
+                l1_ok, lk1 = _resolve_line_obj_exact(state, ops.get("line1"))
+                l2_ok, lk2 = _resolve_line_obj_exact(state, ops.get("line2"))
+                n_l1 = _add_node(kind="LEAF", label="ensure_skew_line1", target_key=f"line:{_canon_pts_key(ops.get('line1'))}", hints=("op.line_through_points",), deps=pend_deps, satisfied=l1_ok, cost=0.6, g_idx=gi)
+                n_l2 = _add_node(kind="LEAF", label="ensure_skew_line2", target_key=f"line:{_canon_pts_key(ops.get('line2'))}", hints=("op.line_through_points",), deps=pend_deps, satisfied=l2_ok, cost=0.6, g_idx=gi)
+                pair_k = tuple(sorted((lk1, lk2))) if (lk1 and lk2) else None
+                has_cp = bool(pair_k and any(rk == "common_perpendicular_witness" and len(args) >= 2 and tuple(sorted((args[0], args[1]))) == pair_k for rk, args in state.relations))
+                has_aux_par = has_cp or any(
+                    (rk == "parallel_line_plane" and len(args) >= 2 and args[0] in (lk1, lk2))
+                    for rk, args in state.relations
+                ) or any(nd.producing_operation_id in ("op.line_parallel_through_point", "op.plane_through_line_parallel_line", "op.plane_through_point_parallel_two_lines") for nd in state.nodes)
+                n_aux = _add_node(
+                    kind="OR",
+                    label="skew_common_perp_or_parallel_bridge",
+                    target_key=f"skew_aux:{_canon_pts_key(ops.get('line1'))}|{_canon_pts_key(ops.get('line2'))}",
+                    hints=("op.common_perpendicular_skew_lines", "op.line_parallel_through_point", "op.plane_through_line_parallel_line", "op.plane_through_point_parallel_two_lines"),
+                    deps=(n_l1, n_l2),
+                    satisfied=has_aux_par,
+                    cost=1.6,
+                    g_idx=gi,
+                )
+                alt_branches.append(("op.common_perpendicular_skew_lines", "op.plane_through_line_parallel_line"))
+                root_ids.append(
+                    _add_node(
+                        kind="OR",
+                        label=f"goal:{gk}",
+                        target_key=f"goal:{gi}:{gk}:{_canon_pts_key(ops)}",
+                        hints=("op.common_perpendicular_skew_lines", "op.project_point_to_plane", "op.project_point_to_line"),
+                        deps=(n_l1, n_l2, n_aux),
+                        satisfied=has_cp,
+                        cost=1.8,
+                        g_idx=gi,
+                    )
+                )
+            else:
+                hs = ("op.common_perpendicular_skew_lines", "op.line_parallel_through_point", "op.plane_through_line_parallel_line", "op.plane_through_point_parallel_two_lines", "op.project_point_to_plane")
                 alt_branches.append(hs[:2])
-            root_ids.append(
-                _add_node(
-                    kind="OR" if len(hs) > 1 else "LEAF",
-                    label=f"goal:{gk}",
-                    target_key=f"goal:{gi}:{gk}:{_canon_pts_key(ops)}",
-                    hints=hs,
-                    deps=pend_deps,
-                    satisfied=False,
-                    cost=1.5 if gk in ("distance_skew_lines", "distance_line_plane") else 1.0,
-                    g_idx=gi,
+                root_ids.append(_add_node(kind="OR", label=f"goal:{gk}", target_key=f"goal:{gi}:{gk}:{_canon_pts_key(ops)}", hints=hs, deps=pend_deps, satisfied=False, cost=1.5, g_idx=gi))
+        elif gk == "distance_line_plane":
+            if target_resolved:
+                ln_ok_lp, lnk_lp = _resolve_line_obj_exact(state, ops.get("line"))
+                pl_ok_lp, plk_lp = _resolve_plane_obj(state, ops.get("plane"))
+                has_tr = bool(
+                    ln_ok_lp and pl_ok_lp and lnk_lp and plk_lp
+                    and any(rk == "distance_transfer_line_to_point" and len(args) >= 2 and args[0] == lnk_lp and args[1] == plk_lp for rk, args in state.relations)
                 )
-            )
+                has_proj_lp = bool(
+                    has_tr and plk_lp and any(
+                        rk == "perp_point_plane_witness" and len(args) >= 2 and args[1] == plk_lp and any(tr_r[0] == "distance_transfer_line_to_point" and len(tr_r[1]) >= 3 and tr_r[1][0] == lnk_lp and tr_r[1][1] == plk_lp and tr_r[1][2] == args[0] for tr_r in state.relations)
+                        for rk, args in state.relations
+                    )
+                )
+                n_ln = _add_node(kind="LEAF", label="ensure_target_line", target_key=f"line:{_canon_pts_key(ops.get('line'))}", hints=("op.line_through_points",), deps=pend_deps, satisfied=ln_ok_lp, cost=0.6, g_idx=gi)
+                n_pl = _add_node(kind="LEAF", label="ensure_target_plane", target_key=f"plane:{_canon_pts_key(ops.get('plane'))}", hints=("op.plane_through_three_points", "op.plane_through_point_parallel_plane"), deps=pend_deps, satisfied=pl_ok_lp, cost=0.8, g_idx=gi)
+                n_tr = _add_node(kind="LEAF", label="deduce_parallel_line_plane_transfer", target_key=f"dlp_transfer:{_canon_pts_key(ops.get('line'))}|{_canon_pts_key(ops.get('plane'))}", hints=("op.deduce_parallel_line_plane_transfer",), deps=(n_ln, n_pl), satisfied=has_tr, cost=0.9, g_idx=gi)
+                root_ids.append(_add_node(kind="AND", label=f"goal:{gk}", target_key=f"goal:{gi}:{gk}:{_canon_pts_key(ops)}", hints=("op.project_point_to_plane", "op.deduce_parallel_line_plane_transfer"), deps=(n_tr,), satisfied=has_proj_lp, cost=1.8, g_idx=gi))
+            else:
+                hs = ("op.line_through_points", "op.plane_through_three_points", "op.deduce_parallel_line_plane_transfer", "op.project_point_to_plane")
+                root_ids.append(_add_node(kind="OR", label=f"goal:{gk}", target_key=f"goal:{gi}:{gk}:{_canon_pts_key(ops)}", hints=hs, deps=pend_deps, satisfied=False, cost=1.5, g_idx=gi))
+        elif gk in ("distance_planes", "angle_lines"):
+            if target_resolved and gk == "distance_planes":
+                ok1, pk1 = _resolve_plane_obj(state, ops.get("plane1"))
+                ok2, pk2 = _resolve_plane_obj(state, ops.get("plane2"))
+                n_p1 = _add_node(kind="LEAF", label="ensure_dist_plane1", target_key=f"plane:{_canon_pts_key(ops.get('plane1'))}", hints=("op.plane_through_three_points", "op.plane_through_point_parallel_plane"), deps=pend_deps, satisfied=ok1, cost=0.8, g_idx=gi)
+                n_p2 = _add_node(kind="LEAF", label="ensure_dist_plane2", target_key=f"plane:{_canon_pts_key(ops.get('plane2'))}", hints=("op.plane_through_three_points", "op.plane_through_point_parallel_plane"), deps=pend_deps, satisfied=ok2, cost=0.8, g_idx=gi)
+                has_dp = bool(ok1 and ok2 and pk1 and pk2 and any(rk == "perp_point_plane_witness" and len(args) >= 2 and args[1] in (pk1, pk2) for rk, args in state.relations))
+                root_ids.append(_add_node(kind="AND", label=f"goal:{gk}", target_key=f"goal:{gi}:{gk}:{_canon_pts_key(ops)}", hints=("op.project_point_to_plane",), deps=(n_p1, n_p2), satisfied=has_dp, cost=1.8, g_idx=gi))
+            elif target_resolved and gk == "angle_lines":
+                l1_ok, _ = _resolve_line_obj_exact(state, ops.get("line1"))
+                l2_ok, _ = _resolve_line_obj_exact(state, ops.get("line2"))
+                n_l1 = _add_node(kind="LEAF", label="ensure_angle_line1", target_key=f"line:{_canon_pts_key(ops.get('line1'))}", hints=("op.line_through_points",), deps=pend_deps, satisfied=l1_ok, cost=0.6, g_idx=gi)
+                n_l2 = _add_node(kind="LEAF", label="ensure_angle_line2", target_key=f"line:{_canon_pts_key(ops.get('line2'))}", hints=("op.line_through_points",), deps=pend_deps, satisfied=l2_ok, cost=0.6, g_idx=gi)
+                alt_branches.append(("op.line_through_points", "op.line_parallel_through_point"))
+                root_ids.append(_add_node(kind="OR", label=f"goal:{gk}", target_key=f"goal:{gi}:{gk}:{_canon_pts_key(ops)}", hints=("op.line_parallel_through_point", "op.intersect_coplanar_lines"), deps=(n_l1, n_l2), satisfied=False, cost=1.3, g_idx=gi))
+            else:
+                hints_map = {
+                    "distance_planes": ("op.plane_through_three_points", "op.plane_through_point_parallel_plane", "op.project_point_to_plane"),
+                    "angle_lines": ("op.line_through_points", "op.line_parallel_through_point", "op.intersect_coplanar_lines"),
+                }
+                hs = hints_map[gk]
+                if gk == "angle_lines":
+                    alt_branches.append(hs[:2])
+                root_ids.append(_add_node(kind="OR", label=f"goal:{gk}", target_key=f"goal:{gi}:{gk}:{_canon_pts_key(ops)}", hints=hs, deps=pend_deps, satisfied=False, cost=1.0, g_idx=gi))
         elif gk in ("section_area", "construct_section"):
             pl_ref = ops.get("plane")
             pl_ok = isinstance(pl_ref, str) and state.resolve_alias(pl_ref) in state.objects
@@ -728,38 +931,70 @@ def build_prerequisite_plan_for_goals(
                 )
             )
         elif gk in ("circumscribed_sphere_radius", "circumscribed_sphere_surface_area", "circumscribed_sphere_volume"):
-            n_cc = _add_node(
-                kind="LEAF",
-                label="base_circumcenter",
-                target_key=f"circumcenter:{_canon_pts_key(ops.get('base'))}",
-                hints=("op.triangle_circumcenter", "op.intersect_coplanar_lines", "op.midpoint_segment"),
-                deps=pend_deps,
-                satisfied=False,
-                cost=1.0,
-                g_idx=gi,
-            )
-            n_ax = _add_node(
-                kind="LEAF",
-                label="circumscribed_axis_perp_base",
-                target_key=f"circum_axis:{_canon_pts_key(ops.get('base'))}",
-                hints=("op.line_perp_plane_through_point",),
-                deps=(n_cc,),
-                satisfied=has_perp_lp,
-                cost=1.0,
-                g_idx=gi,
-            )
-            root_ids.append(
-                _add_node(
-                    kind="AND",
-                    label=f"goal:{gk}",
-                    target_key=f"goal:{gi}:circum_sph:{_canon_pts_key(ops.get('base'))}",
-                    hints=("op.circumscribed_sphere_polyhedron",),
-                    deps=(n_ax,),
-                    satisfied=has_circum_sph,
+            if target_resolved:
+                cc_sat = has_circum_sph or any(rk == "triangle_circumcenter_witness" for rk, _ in state.relations)
+                _, base_plk = _resolve_plane_obj(state, ops.get("base"))
+                ax_sat = has_circum_sph or bool(
+                    cc_sat
+                    and base_plk
+                    and any(rk == "perp_line_plane" and len(args) >= 2 and args[1] == base_plk for rk, args in state.relations)
+                )
+                mid_sat = has_circum_sph or any(
+                    nd.producing_operation_id == "op.midpoint_segment" for nd in state.nodes
+                )
+                bis_sat = has_circum_sph or bool(
+                    mid_sat
+                    and any(rk == "perp_line_plane" and len(args) >= 2 and args[1] != base_plk for rk, args in state.relations)
+                )
+                n_cc = _add_node(kind="LEAF", label="base_circumcenter", target_key=f"circumcenter:{_canon_pts_key(ops.get('base'))}", hints=("op.triangle_circumcenter", "op.intersect_coplanar_lines"), deps=pend_deps, satisfied=cc_sat, cost=1.25, g_idx=gi)
+                n_ax = _add_node(kind="LEAF", label="circumscribed_axis_perp_base", target_key=f"circum_axis:{_canon_pts_key(ops.get('base'))}", hints=("op.line_perp_plane_through_point",), deps=(n_cc,), satisfied=ax_sat, cost=1.25, g_idx=gi)
+                n_mid = _add_node(kind="LEAF", label="lateral_edge_midpoint", target_key=f"circum_mid:{_canon_pts_key(ops.get('base'))}", hints=("op.midpoint_segment",), deps=(n_ax,), satisfied=mid_sat, cost=1.05, g_idx=gi)
+                n_bis = _add_node(kind="LEAF", label="edge_perp_bisector_plane", target_key=f"circum_bis:{_canon_pts_key(ops.get('base'))}", hints=("op.plane_through_point_perp_line", "op.intersect_line_plane"), deps=(n_mid,), satisfied=bis_sat, cost=1.45, g_idx=gi)
+                root_ids.append(
+                    _add_node(
+                        kind="AND",
+                        label=f"goal:{gk}",
+                        target_key=f"goal:{gi}:circum_sph:{_canon_pts_key(ops.get('base'))}",
+                        hints=("op.circumscribed_sphere_polyhedron",),
+                        deps=(n_bis,),
+                        satisfied=has_circum_sph,
+                        cost=2.2,
+                        g_idx=gi,
+                    )
+                )
+            else:
+                n_cc = _add_node(
+                    kind="LEAF",
+                    label="base_circumcenter",
+                    target_key=f"circumcenter:{_canon_pts_key(ops.get('base'))}",
+                    hints=("op.triangle_circumcenter", "op.intersect_coplanar_lines", "op.midpoint_segment"),
+                    deps=pend_deps,
+                    satisfied=False,
                     cost=1.0,
                     g_idx=gi,
                 )
-            )
+                n_ax = _add_node(
+                    kind="LEAF",
+                    label="circumscribed_axis_perp_base",
+                    target_key=f"circum_axis:{_canon_pts_key(ops.get('base'))}",
+                    hints=("op.line_perp_plane_through_point",),
+                    deps=(n_cc,),
+                    satisfied=has_perp_lp,
+                    cost=1.0,
+                    g_idx=gi,
+                )
+                root_ids.append(
+                    _add_node(
+                        kind="AND",
+                        label=f"goal:{gk}",
+                        target_key=f"goal:{gi}:circum_sph:{_canon_pts_key(ops.get('base'))}",
+                        hints=("op.circumscribed_sphere_polyhedron",),
+                        deps=(n_ax,),
+                        satisfied=has_circum_sph,
+                        cost=1.0,
+                        g_idx=gi,
+                    )
+                )
         elif gk in ("inscribed_sphere_radius", "inscribed_sphere_surface_area", "inscribed_sphere_volume"):
             root_ids.append(
                 _add_node(
@@ -959,6 +1194,21 @@ def compute_dependency_aware_heuristic(
         return 0.0
     plan = build_prerequisite_plan_for_goals(state, unmet)
     # Count unique unmet nodes + discounted residual pending depth so multi-goal shares credit instead of double counting
+    pend_rem = len(plan.active_pending_ids)
+    shared_discount = 0.25 * len(plan.shared_subgoal_keys)
+    score = max(0.25, plan.estimated_min_steps + 0.35 * pend_rem - shared_discount)
+    return round(score, 4)
+
+
+def compute_strategy_aware_heuristic(
+    state: PlannerSearchState,
+    goal_specs: tuple[GoalSpec, ...] | list[GoalSpec],
+) -> float:
+    """Target-resolved sub-additive prerequisite DAG heuristic with full multi-step decomposition."""
+    unmet = [gs for gs in goal_specs if not _is_goal_satisfied_fast(state, gs, target_resolved=True)]
+    if not unmet:
+        return 0.0
+    plan = build_strategy_aware_prerequisite_plan(state, unmet)
     pend_rem = len(plan.active_pending_ids)
     shared_discount = 0.25 * len(plan.shared_subgoal_keys)
     score = max(0.25, plan.estimated_min_steps + 0.35 * pend_rem - shared_discount)

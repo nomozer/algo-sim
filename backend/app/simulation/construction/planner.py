@@ -54,8 +54,10 @@ from .state import (
 )
 from .prerequisites import (
     build_prerequisite_plan_for_goals,
+    build_strategy_aware_prerequisite_plan,
     compute_dependency_aware_heuristic,
     compute_goal_relevant_pending_ids,
+    compute_strategy_aware_heuristic,
 )
 from .verifier import (
     VerificationError,
@@ -113,6 +115,9 @@ class SearchBudget:
     # evidence that no further construction exists.
     stage_b_max_expansions: int | None = None
     stage_b_progress_window: int | None = None
+    # Research opt-in CSISV controls (defaults preserve all historical baselines identically).
+    enable_strategy_aware_prereq_heuristic: bool = False
+    disable_heuristic: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         out = {
@@ -147,6 +152,8 @@ class SearchBudget:
             "enable_partial_order_reduction",
             "stage_b_max_expansions",
             "stage_b_progress_window",
+            "enable_strategy_aware_prereq_heuristic",
+            "disable_heuristic",
         ):
             if getattr(self, k) != getattr(legacy, k):
                 out[k] = getattr(self, k)
@@ -3180,7 +3187,14 @@ class DynamicConstructionPlanner:
                 telemetry=_base_telemetry(),
             )
 
-        _state_h = compute_dependency_aware_heuristic if cfg.enable_dependency_aware_heuristic else _compute_heuristic
+        if cfg.disable_heuristic:
+            _state_h = lambda _st, _gs: 0.0  # noqa: E731
+        elif cfg.enable_strategy_aware_prereq_heuristic:
+            _state_h = compute_strategy_aware_heuristic
+        elif cfg.enable_dependency_aware_heuristic:
+            _state_h = compute_dependency_aware_heuristic
+        else:
+            _state_h = _compute_heuristic
         if resume_checkpoint is not None:
             init_state = resume_checkpoint.init_state
             deferred_pending = resume_checkpoint.deferred_pending
@@ -3680,8 +3694,9 @@ class DynamicConstructionPlanner:
             )
             primary_goal_idx: int | None = None
             if focus_single_unmet:
+                use_prereq_h = cfg.enable_strategy_aware_prereq_heuristic or cfg.enable_dependency_aware_heuristic
                 non_empty = [
-                    (idx, _state_h(cur, (ag,)) if cfg.enable_dependency_aware_heuristic else _compute_goal_heuristic(cur, ag))
+                    (idx, _state_h(cur, (ag,)) if use_prereq_h else _compute_goal_heuristic(cur, ag))
                     for idx, (ag, ag_list) in enumerate(per_goal_cands)
                     if ag_list
                 ]
@@ -3740,7 +3755,11 @@ class DynamicConstructionPlanner:
                     elif cfg.enable_action_equivalence_pruning and eff_ck != ck:
                         action_equiv_pruned_count += 1
             if cfg.enable_prerequisite_intelligence and policy_guide is None and len(cands) > 1:
-                pplan = build_prerequisite_plan_for_goals(cur, active_goals)
+                pplan = (
+                    build_strategy_aware_prerequisite_plan(cur, active_goals)
+                    if cfg.enable_strategy_aware_prereq_heuristic
+                    else build_prerequisite_plan_for_goals(cur, active_goals)
+                )
                 if pplan.is_acyclic:
                     active_p_ops = pplan.active_prereq_ops
                     cands.sort(

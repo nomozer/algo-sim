@@ -889,11 +889,17 @@ def classify_alternative_plan_pair(base_plan: Any, alt_plan: Any) -> str:
 _COMMUTATIVE_SLOTS_V2: dict[str, frozenset[str]] = {
     "op.plane_through_three_points": frozenset(("a", "b", "c")),
     "op.midpoint_segment": frozenset(("a", "b")),
-    "op.line_through_two_points": frozenset(("a", "b")),
-    "op.intersect_lines": frozenset(("line1", "line2")),
+    "op.connect_segment": frozenset(("a", "b")),
+    "op.line_through_points": frozenset(("a", "b")),
+    "op.intersect_coplanar_lines": frozenset(("line1", "line2")),
     "op.intersect_planes": frozenset(("plane1", "plane2")),
     "op.common_perpendicular_skew_lines": frozenset(("line1", "line2")),
-    "op.deduce_line_perp_plane_two_lines": frozenset(("line_a", "line_b")),
+    "op.deduce_line_perp_plane_two_lines": frozenset(("planar_line1", "planar_line2")),
+    "op.plane_through_point_parallel_two_lines": frozenset(("line1", "line2")),
+    "op.triangle_centroid": frozenset(("a", "b", "c")),
+    "op.triangle_circumcenter": frozenset(("a", "b", "c")),
+    "op.triangle_orthocenter": frozenset(("a", "b", "c")),
+    "op.construct_dihedral_linear_angle": frozenset(("plane1", "plane2")),
 }
 
 

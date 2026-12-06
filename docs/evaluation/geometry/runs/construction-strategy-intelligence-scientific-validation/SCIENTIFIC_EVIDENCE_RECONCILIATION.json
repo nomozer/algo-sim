@@ -1,0 +1,358 @@
+{
+  "schema": "csisv-scientific-evidence-reconciliation/1",
+  "generated_at_utc": "2026-12-06T02:03:45.479317+00:00",
+  "append_only_policy": "Historical artifacts and manifests are read-only and unmodified; all corrections live in append-only reconciliation receipts.",
+  "historical_campaign_chain": [
+    {
+      "tag": "DCP",
+      "run_id": "dynamic-construction-planner-model2",
+      "date": "2026-11-22",
+      "commits": {
+        "base_commit": "08b40cc3cff9c2a66adec60dfa0b5b3808f82a62"
+      },
+      "stop_state": "RECORDED",
+      "sha256sums": {
+        "present": false,
+        "ok": 0,
+        "total": 0,
+        "bad": []
+      }
+    },
+    {
+      "tag": "TCP",
+      "run_id": "trainable-construction-policy",
+      "date": "2026-11-26",
+      "commits": {
+        "base_commit": "f1ef150bbcb8c523faa8c3a12792115b4b8878d3",
+        "code_commit": "db2ee9a69"
+      },
+      "stop_state": "RECORDED",
+      "sha256sums": {
+        "present": false,
+        "ok": 0,
+        "total": 0,
+        "bad": []
+      }
+    },
+    {
+      "tag": "AGCI",
+      "run_id": "advanced-geometric-construction-intelligence",
+      "date": "",
+      "commits": {},
+      "stop_state": "RECORDED",
+      "sha256sums": {
+        "present": true,
+        "ok": 14,
+        "total": 14,
+        "bad": []
+      }
+    },
+    {
+      "tag": "DCP_FC",
+      "run_id": "deep-compositional-planning-geometry-failure-closure",
+      "date": "2026-12-04",
+      "commits": {
+        "base_commit": "461e1fd4c6d28f81fd63754694b5b602621a4450",
+        "code_freeze_commit": "208b67112b47b87946f44f9cea6044fb90bdc209"
+      },
+      "stop_state": "SESSION2_DEEP_COMPOSITIONAL_PLANNING_AND_GEOMETRY_FAILURE_CLOSURE_REVIEW",
+      "sha256sums": {
+        "present": true,
+        "ok": 20,
+        "total": 20,
+        "bad": []
+      }
+    },
+    {
+      "tag": "AMOCL",
+      "run_id": "adaptive-multi-objective-construction-learning",
+      "date": "2026-12-04",
+      "commits": {
+        "base_commit": "4d589ed55d184233fbf424e312d1e439b1a27cfe",
+        "code_freeze_commit": "21d1b3547e897b8ed8c22fe98b3f47740fb7d766"
+      },
+      "stop_state": "SESSION2_ADAPTIVE_MULTI_OBJECTIVE_CONSTRUCTION_LEARNING_REVIEW",
+      "sha256sums": {
+        "present": true,
+        "ok": 24,
+        "total": 24,
+        "bad": []
+      }
+    },
+    {
+      "tag": "SGCCI",
+      "run_id": "structural-generalization-confidence-aware-construction-intelligence",
+      "date": "2026-12-04",
+      "commits": {
+        "base_commit": "4cfda1aad0024a55fccd887db88caf3fda908569",
+        "locked_holdout_commit": "8b242abb6df2d0891780a22c2fd61c6237993f9d"
+      },
+      "stop_state": "SESSION2_STRUCTURAL_GENERALIZATION_AND_CONFIDENCE_AWARE_CONSTRUCTION_INTELLIGENCE_REVIEW",
+      "sha256sums": {
+        "present": true,
+        "ok": 27,
+        "total": 27,
+        "bad": []
+      }
+    },
+    {
+      "tag": "GCE",
+      "run_id": "geometry-capability-expansion-cross-session-verified-learning",
+      "date": "2026-12-04",
+      "commits": {
+        "base_commit": "8a31f8b37de1233fee235f04e5524ac64139b9d0",
+        "evaluated_commit": "d1a2a0e579c417749a94f33857c674a2cd14c8a1"
+      },
+      "stop_state": "SESSION2_GEOMETRY_CAPABILITY_EXPANSION_AND_CROSS_SESSION_VERIFIED_LEARNING_REVIEW",
+      "sha256sums": {
+        "present": true,
+        "ok": 28,
+        "total": 28,
+        "bad": []
+      }
+    },
+    {
+      "tag": "CICESQ",
+      "run_id": "construction-intelligence-consolidation-educational-simulation-qualification",
+      "date": "2026-12-05",
+      "commits": {
+        "starting_head_sha": "3477da425d6a01d038a573dd5c11d2e74bd34909"
+      },
+      "stop_state": "SESSION2_CONSTRUCTION_INTELLIGENCE_CONSOLIDATION_AND_EDUCATIONAL_SIMULATION_QUALIFICATION_REVIEW",
+      "sha256sums": {
+        "present": true,
+        "ok": 47,
+        "total": 47,
+        "bad": []
+      }
+    },
+    {
+      "tag": "SBRC",
+      "run_id": "stage-b-search-budget-runtime-closure",
+      "date": "",
+      "commits": {
+        "locked_source_commit": "b2210c08eaa5d58a257535f86e02286a14ed2b66"
+      },
+      "stop_state": "SESSION2_STAGE_B_SEARCH_BUDGET_AND_RUNTIME_CLOSURE_REVIEW",
+      "sha256sums": {
+        "present": true,
+        "ok": 48,
+        "total": 48,
+        "bad": []
+      }
+    },
+    {
+      "tag": "CIRC",
+      "run_id": "coordinated-integration-reliability-closure",
+      "date": "2026-12-05",
+      "commits": {
+        "locked_source_commit": "3e84e1cdf55e6c88dcf262e9334fbe98d5ce46a6",
+        "report_commit": "1df80c5e09e397a658cdf3289e1e84dbcf082bcc"
+      },
+      "stop_state": "SESSION2_COORDINATED_INTEGRATION_AND_RELIABILITY_CLOSURE_REVIEW",
+      "sha256sums": {
+        "present": true,
+        "ok": 85,
+        "total": 85,
+        "bad": []
+      }
+    },
+    {
+      "tag": "PREFLIGHT",
+      "run_id": "integration-preflight-coordinated-system-integration",
+      "date": "2026-12-06",
+      "commits": {},
+      "stop_state": "INTEGRATION_PREFLIGHT_REVIEW",
+      "sha256sums": {
+        "present": true,
+        "ok": 8,
+        "total": 8,
+        "bad": []
+      }
+    }
+  ],
+  "circ_configuration_reconciliation": {
+    "source_ref": "integration-preflight/SS2_CANDIDATE_IDENTITY_RECONCILIATION.json",
+    "discrepancy_verified": "SBRC selected and locked `optimized-s2-deep-prereq-certified-stage-b-progress` (stage_b_progress_window=128). In CIRC, Cycle 1, Cycle 2, Cycle 3a, and Cycle 4 imported C.SELECTED_ENGINE (`...-stage-b-progress`), whereas Cycle 3b (`write_circ_candidate_lock.py`), Cycle 3c (`confirmatory`), Cycle 5 (`student_http_projection_fixtures`), Cycle 6a (`fresh_adversarial`), and Cycle 7 (`SS2_STABLE_CANDIDATE_MANIFEST.json`) emitted and ran `optimized-s2-deep-prereq-certified` (without stage_b_progress_window=128) and paired `frozen_cicesq_rc` with engine `optimized`.",
+    "circ_lock_selected_arms": {
+      "v5_shipped": {
+        "engine": "optimized",
+        "profile": "v5_shipped",
+        "timeout_mode": "wall_clock",
+        "role": "shipped_product_baseline"
+      },
+      "frozen_cicesq_rc": {
+        "engine": "optimized",
+        "profile": "unified_rel98_consolidated",
+        "timeout_mode": "wall_clock",
+        "role": "cicesq_policy_only_reference"
+      },
+      "stage_b_candidate": {
+        "engine": "optimized-s2-deep-prereq-certified",
+        "profile": "unified_rel98_consolidated",
+        "timeout_mode": "wall_clock",
+        "role": "primary_ss2_candidate"
+      },
+      "stage_b_cand_work_units": {
+        "engine": "optimized-s2-deep-prereq-certified",
+        "profile": "unified_rel98_consolidated",
+        "timeout_mode": "work_units",
+        "max_call_work_units": 4096,
+        "role": "operational_deterministic_mode"
+      },
+      "matched_m0_stage_b": {
+        "engine": "optimized-s2-deep-prereq-certified",
+        "profile": null,
+        "timeout_mode": null,
+        "role": "matched_m0_untrained_ablation"
+      }
+    },
+    "sbrc_locked_engine": "optimized-s2-deep-prereq-certified-stage-b-progress",
+    "circ_cycles_1_2_3a_4_engine": "optimized-s2-deep-prereq-certified-stage-b-progress",
+    "circ_cycles_3b_3c_5_6a_7_engine": "optimized-s2-deep-prereq-certified",
+    "circ_frozen_cicesq_rc_mismatch": {
+      "claimed_role": "cicesq_policy_only_reference",
+      "actual_circ_lock_engine": "optimized",
+      "actual_cicesq_selected_engine": "optimized-s2-deep-prereq-certified",
+      "impact": "Comparator ran `optimized` instead of `optimized-s2-deep-prereq-certified` in CIRC Cycle 3c."
+    },
+    "stage_a_mp1_cow_transfer_validity": "Identical Stage A behavior (stage_b_progress_window only triggers after Plan 1 is verified); therefore CIRC mp=1 runtime closure holds for Stage-B W128 as well.",
+    "stage_b_mp3_unmeasured_combination": "Joint `W128 + Rel98 + CIRC CoW + work_units` on mp=3 remained unmeasured together in CIRC Cycle 3c because Cycle 3c omitted stage_b_progress_window=128.",
+    "circ_confirmatory_runtime_status": {
+      "linux_4c4g_valid": true,
+      "windows_idle_cpu_valid": false,
+      "windows_mean_background_cpu_pct": 33.94,
+      "linux_mp1_wall_p95_ci95": [
+        0.7753,
+        1.0214
+      ],
+      "linux_mp1_work_units_wall_p95_ci95": [
+        0.7929,
+        1.0435
+      ],
+      "linux_mp3_wall_p95_ci95": [
+        0.7087,
+        1.3771
+      ],
+      "verdict": "STANDALONE_RUNTIME_QUALIFICATION_FAILED"
+    }
+  },
+  "reconciled_prior_corrections": {
+    "cicesq_fresh64_reconciliation_ref": {
+      "raw_source": "construction-intelligence-consolidation-educational-simulation-qualification/raw/fresh_per_case_results.json (generated 2026-12-05T01:54:38Z, committed 0c04e0051)",
+      "estimand": "clustered ratio of mean first-plan expanded states, candidate vs matched M0 (same engine optimized-s2-deep-prereq-certified), common-solved positives, clusters = group_key family, bootstrap per amocl_eval_core.compute_amocl_metrics",
+      "sample_size_common_solved": 52,
+      "n_clusters": 20,
+      "independent_wins_ties_losses": {
+        "wins": 15,
+        "ties": 37,
+        "losses": 0
+      },
+      "recomputed_from_raw": {
+        "wins_ties_losses_first_plan_expanded": {
+          "wins": 15,
+          "ties": 37,
+          "losses": 0
+        },
+        "clustered_ci95_first_plan_ratio": {
+          "ratio": 0.7701,
+          "ci95_low": 0.6712,
+          "ci95_high": 0.8861,
+          "n_clusters": 20
+        },
+        "common_first_plan_mean_expanded": 3.865,
+        "common_baseline_first_plan_mean_expanded": 5.019,
+        "wins_ties_losses_total_expanded": {
+          "wins": 4,
+          "ties": 48,
+          "losses": 0
+        },
+        "clustered_ci95_total_ratio": {
+          "ratio": 0.9345,
+          "ci95_low": 0.8523,
+          "ci95_high": 1.0,
+          "n_clusters": 20
+        }
+      },
+      "committed_json_values": {
+        "wins_ties_losses_first_plan_expanded": {
+          "wins": 15,
+          "ties": 37,
+          "losses": 0
+        },
+        "clustered_ci95_first_plan_ratio": {
+          "ratio": 0.7701,
+          "ci95_low": 0.6712,
+          "ci95_high": 0.8861,
+          "n_clusters": 20
+        },
+        "wins_ties_losses_total_expanded": {
+          "wins": 4,
+          "ties": 48,
+          "losses": 0
+        },
+        "clustered_ci95_total_ratio": {
+          "ratio": 0.9345,
+          "ci95_low": 0.8523,
+          "ci95_high": 1.0,
+          "n_clusters": 20
+        }
+      },
+      "cicesq_master_report_quoted_values": {
+        "wins_ties_losses_first_plan": "15/35/0",
+        "clustered_ratio": 0.7665,
+        "ci95": [
+          0.6657,
+          0.8824
+        ],
+        "wins_ties_losses_total": "4/46/0",
+        "total_ratio": 0.9339
+      },
+      "finding": "The CICESQ FINAL_MASTER_REPORT (Q6/Q9) quoted statistics from the FIRST Cycle-4.2 execution, in which the evaluation harness mis-filtered Scene3D section objects and counted CQ_38_CYL_AXIAL / CQ_41_CONE_AXIAL as unsolved (50 common-solved). The committed raw rows (52 common-solved after the harness filter fix) give 15/37/0, ratio 0.7701, CI95 [0.6712, 0.8861]; total-expansion 4/48/0, ratio 0.9345. The two added common cases are first-plan ties. The committed JSON is the authoritative value; the master-report numbers are superseded by this correction layer (CICESQ evidence bytes are not modified).",
+      "corrected_values_authoritative": {
+        "wins_ties_losses_first_plan": "15/37/0",
+        "clustered_ci95_first_plan_ratio": {
+          "ratio": 0.7701,
+          "ci95_low": 0.6712,
+          "ci95_high": 0.8861,
+          "n_clusters": 20
+        },
+        "wins_ties_losses_total": {
+          "wins": 4,
+          "ties": 48,
+          "losses": 0
+        },
+        "clustered_ci95_total_ratio": {
+          "ratio": 0.9345,
+          "ci95_low": 0.8523,
+          "ci95_high": 1.0,
+          "n_clusters": 20
+        }
+      },
+      "fresh64_role_from_now_on": "HISTORICAL_REGRESSION_AND_DIAGNOSTIC_ONLY (exposed and re-evaluated after corrections; not an untouched holdout)"
+    },
+    "sbrc_fresh38_record_preserved": {
+      "scored_cases": 37,
+      "excluded_defect_case": "SB_F6_SKEW_2 (EXPOSURE-SBRC-1; never retroactively rewritten as 38/38)",
+      "circ_cycle1_remediation_note": "Fixed non-skew refusal & distinct-parallel witness in CIRC Cycle 1 (`SB_F6_SKEW_2 -> GOAL_VERIFIED`)."
+    },
+    "ss1_gce_transfer_counts_preserved": {
+      "diagnostic-only": 69,
+      "evaluation-protected": 14,
+      "training-eligible": 12
+    }
+  },
+  "reconciled_research_baseline": {
+    "search_engine": "optimized-s2-deep-prereq-certified-stage-b-progress",
+    "stage_b_progress_window": 128,
+    "por_enabled": false,
+    "reuse_verified_proof_fragments": false,
+    "model2_profile": "unified_rel98_consolidated",
+    "rel98_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+    "architecture": "Linear 98D (hidden=0)",
+    "feature_schema": "construction-policy-features/5",
+    "timeout_mode": "work_units",
+    "max_call_work_units": 4096,
+    "note": "work_units mode is verified in PolicyGuide (`policy.py`) and activated via isolated SS2 harness; production default profile and shared routing remain untouched."
+  }
+}
