@@ -1,0 +1,2831 @@
+{
+  "schema": "model1-phase9-comparison/1",
+  "subjects": {
+    "P6-C": "cfd1b19bd41dce3f21cef7b534b0f5889118a2c4",
+    "P8-S": "170251f706c3f7c9831a54eeb00ee02ab493977a",
+    "P9-E": "c1151b4d70a81411ca4c7af2d6bf0502d0f1c43f"
+  },
+  "selection": {
+    "development_baseline": "P8-S",
+    "semantic_candidate": "c1151b4d70a81411ca4c7af2d6bf0502d0f1c43f",
+    "runtime": "p4_c_selected, one slot, 1536, bounded recovery",
+    "active_model": "AxoV10-R",
+    "active_model_sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844",
+    "active_wire": "compact_tuple_v10",
+    "experimental_wire": "compact_refs_v1",
+    "release": "OWNER_REVIEW"
+  },
+  "runtime": {
+    "subjects": {
+      "P6-C": "cfd1b19bd41dce3f21cef7b534b0f5889118a2c4",
+      "P8-S": "170251f706c3f7c9831a54eeb00ee02ab493977a"
+    },
+    "simulation_tree_git_object": "8839682a28663e362346d2e3104fb860af628adf",
+    "source_archives_sha256": {
+      "P6-C": "f7928dfe8046fec66e7039f96e263e78a7159135329122e2770ade4aea9ef21b",
+      "P8-S": "f55e7c08f26825cfe3fc96f07479f73ed7550c428d7b9ae8d5d6368d6b2083df"
+    },
+    "image": "sha256:614de08fe5317d8caac65ec01ef1a0d262624d72fbed17278972432c277f7cf6",
+    "model_sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844",
+    "resources": {
+      "cpu": 4,
+      "memory_gib": 4,
+      "network": "none",
+      "memory_swap_gib": 4
+    },
+    "workload_sha256": "759a5ff9549589fdebe4a4845776c376caf097563516e49b4553ff0c3ca188a7",
+    "order": [
+      "P6-C",
+      "P8-S",
+      "P8-S",
+      "P6-C"
+    ],
+    "cache_policy": "Phase 7 HTTP defaults, fresh process and SQLite per round, clear SQLite and SLM extraction cache after cold request, explicit repeated cache workload last.",
+    "stage_units": "milliseconds, inclusive and may overlap; token and call counts are separately named",
+    "rounds": [
+      {
+        "arm": "P6-C",
+        "status": "OK",
+        "threads_effective": 4,
+        "cold_start_ms": 9508.55,
+        "cold_http": 200,
+        "parser_plus_dc_32": [
+          297.12,
+          130.78,
+          127.08,
+          332.48,
+          290.02,
+          292.96,
+          246.67,
+          552.88,
+          520.79,
+          186.93,
+          170.96,
+          136.24,
+          144.56,
+          163.04,
+          183.03,
+          182.85,
+          133.92,
+          164.51,
+          307.96,
+          128.51,
+          154.63,
+          165.68,
+          316.36,
+          172.85,
+          134.74,
+          131.89,
+          135.5,
+          167.88,
+          144.23,
+          144.85,
+          165.65,
+          120.75
+        ],
+        "model1_plus_dc_24": [
+          3058.53,
+          2821.55,
+          2945.66,
+          2732.62,
+          2634.75,
+          2863.35,
+          2669.18,
+          2773.74,
+          2686.14,
+          2530.05,
+          2486.81,
+          1760.3,
+          2177.78,
+          1848.38,
+          2629.39,
+          2800.52,
+          3053.66,
+          2691.22,
+          3346.87,
+          2834.24,
+          2147.11,
+          3170.5,
+          2877.96,
+          2864.63
+        ],
+        "per_prompt_served": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "model1_plus_dc_served": 24,
+        "slm_invoked_count": 24,
+        "dc_attached": 24,
+        "cross_request_leakage_count": 0,
+        "cache_hit_16": [
+          44.1,
+          36.68,
+          34.68,
+          33.36,
+          35.37,
+          36.04,
+          35.95,
+          35.14,
+          36.35,
+          35.4,
+          37.82,
+          34.6,
+          34.0,
+          33.63,
+          33.96,
+          34.58
+        ],
+        "cpu_time_per_slm_req_ms": 9751.67,
+        "cgroup_memory_peak_mib": 1264.76,
+        "cgroup_memory_events": {
+          "low": "0",
+          "high": "0",
+          "max": "0",
+          "oom": "0",
+          "oom_kill": "0",
+          "oom_group_kill": "0"
+        },
+        "parser_plus_dc_32_stats": {
+          "n": 32,
+          "p50_ms": 165.65,
+          "p95_ms": 520.79,
+          "mean_ms": 207.76,
+          "stdev_ms": 107.65
+        },
+        "model1_plus_dc_24_stats": {
+          "n": 24,
+          "p50_ms": 2732.62,
+          "p95_ms": 3170.5,
+          "mean_ms": 2683.54,
+          "stdev_ms": 381.85
+        },
+        "cache_hit_16_stats": {
+          "n": 16,
+          "p50_ms": 35.14,
+          "p95_ms": 44.1,
+          "mean_ms": 35.73,
+          "stdev_ms": 2.53
+        },
+        "native_metrics": {
+          "inference": {
+            "n": 24,
+            "p50": 2457.27,
+            "p95": 2882.74
+          },
+          "queue": {
+            "n": 24,
+            "p50": 0.006,
+            "p95": 0.007
+          },
+          "source_gate": {
+            "n": 24,
+            "p50": 17.774,
+            "p95": 21.126
+          },
+          "dynamic_construction": {
+            "n": 24,
+            "p50": 45.908,
+            "p95": 410.432
+          },
+          "scene_generation": {
+            "n": 24,
+            "p50": 0.274,
+            "p95": 0.382
+          },
+          "tokens_out": {
+            "n": 24,
+            "p50": 88,
+            "p95": 93
+          }
+        },
+        "served_per_min_serial": 22.359
+      },
+      {
+        "arm": "P8-S",
+        "status": "OK",
+        "threads_effective": 4,
+        "cold_start_ms": 10289.1,
+        "cold_http": 200,
+        "parser_plus_dc_32": [
+          298.25,
+          130.32,
+          128.25,
+          327.15,
+          280.59,
+          276.52,
+          254.41,
+          541.88,
+          514.76,
+          190.81,
+          178.07,
+          138.51,
+          135.05,
+          160.05,
+          183.92,
+          198.45,
+          135.03,
+          161.71,
+          312.28,
+          120.1,
+          138.97,
+          167.19,
+          303.96,
+          169.16,
+          137.42,
+          132.35,
+          136.87,
+          164.51,
+          140.47,
+          143.43,
+          170.92,
+          121.54
+        ],
+        "model1_plus_dc_24": [
+          2601.72,
+          3314.02,
+          2916.49,
+          2812.67,
+          2791.27,
+          2796.63,
+          2884.44,
+          2810.37,
+          3072.87,
+          3156.97,
+          2760.34,
+          2059.66,
+          2613.04,
+          1965.97,
+          2850.62,
+          2906.03,
+          2885.06,
+          2782.31,
+          3028.31,
+          3063.01,
+          2186.84,
+          3434.92,
+          3020.89,
+          2834.39
+        ],
+        "per_prompt_served": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "model1_plus_dc_served": 24,
+        "slm_invoked_count": 24,
+        "dc_attached": 24,
+        "cross_request_leakage_count": 0,
+        "cache_hit_16": [
+          36.9,
+          36.05,
+          36.13,
+          35.35,
+          36.05,
+          35.21,
+          34.49,
+          33.95,
+          34.87,
+          39.19,
+          34.68,
+          35.27,
+          33.77,
+          34.06,
+          33.9,
+          38.67
+        ],
+        "cpu_time_per_slm_req_ms": 10269.17,
+        "cgroup_memory_peak_mib": 1210.68,
+        "cgroup_memory_events": {
+          "low": "0",
+          "high": "0",
+          "max": "0",
+          "oom": "0",
+          "oom_kill": "0",
+          "oom_group_kill": "0"
+        },
+        "parser_plus_dc_32_stats": {
+          "n": 32,
+          "p50_ms": 164.51,
+          "p95_ms": 514.76,
+          "mean_ms": 206.03,
+          "stdev_ms": 105.5
+        },
+        "model1_plus_dc_24_stats": {
+          "n": 24,
+          "p50_ms": 2834.39,
+          "p95_ms": 3314.02,
+          "mean_ms": 2814.53,
+          "stdev_ms": 347.25
+        },
+        "cache_hit_16_stats": {
+          "n": 16,
+          "p50_ms": 35.21,
+          "p95_ms": 39.19,
+          "mean_ms": 35.53,
+          "stdev_ms": 1.61
+        },
+        "native_metrics": {
+          "inference": {
+            "n": 24,
+            "p50": 2563.67,
+            "p95": 2908.36
+          },
+          "queue": {
+            "n": 24,
+            "p50": 0.006,
+            "p95": 0.008
+          },
+          "source_gate": {
+            "n": 24,
+            "p50": 18.444,
+            "p95": 20.176
+          },
+          "dynamic_construction": {
+            "n": 24,
+            "p50": 44.843,
+            "p95": 417.585
+          },
+          "scene_generation": {
+            "n": 24,
+            "p50": 0.277,
+            "p95": 0.506
+          },
+          "tokens_out": {
+            "n": 24,
+            "p50": 88,
+            "p95": 93
+          }
+        },
+        "served_per_min_serial": 21.318
+      },
+      {
+        "arm": "P8-S",
+        "status": "OK",
+        "threads_effective": 4,
+        "cold_start_ms": 9557.59,
+        "cold_http": 200,
+        "parser_plus_dc_32": [
+          295.15,
+          128.35,
+          128.46,
+          348.8,
+          290.2,
+          286.11,
+          249.45,
+          556.61,
+          524.68,
+          191.21,
+          170.04,
+          135.67,
+          144.37,
+          163.98,
+          187.23,
+          190.79,
+          137.25,
+          160.88,
+          308.88,
+          119.18,
+          137.39,
+          166.08,
+          310.97,
+          172.1,
+          147.44,
+          144.89,
+          139.22,
+          171.34,
+          148.84,
+          141.85,
+          170.46,
+          126.47
+        ],
+        "model1_plus_dc_24": [
+          2465.07,
+          2874.86,
+          3064.8,
+          2745.95,
+          2671.01,
+          3160.87,
+          2648.0,
+          2812.55,
+          3084.18,
+          2627.32,
+          2447.29,
+          1940.58,
+          2155.07,
+          2003.21,
+          2664.58,
+          2773.14,
+          2795.79,
+          2659.63,
+          2692.77,
+          2749.72,
+          2067.19,
+          3335.74,
+          2930.77,
+          2858.14
+        ],
+        "per_prompt_served": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "model1_plus_dc_served": 24,
+        "slm_invoked_count": 24,
+        "dc_attached": 24,
+        "cross_request_leakage_count": 0,
+        "cache_hit_16": [
+          35.46,
+          35.37,
+          34.22,
+          35.96,
+          35.97,
+          35.98,
+          34.21,
+          34.32,
+          35.89,
+          35.61,
+          35.76,
+          42.23,
+          35.06,
+          37.1,
+          34.61,
+          33.49
+        ],
+        "cpu_time_per_slm_req_ms": 9722.08,
+        "cgroup_memory_peak_mib": 1211.53,
+        "cgroup_memory_events": {
+          "low": "0",
+          "high": "0",
+          "max": "0",
+          "oom": "0",
+          "oom_kill": "0",
+          "oom_group_kill": "0"
+        },
+        "parser_plus_dc_32_stats": {
+          "n": 32,
+          "p50_ms": 166.08,
+          "p95_ms": 524.68,
+          "mean_ms": 209.2,
+          "stdev_ms": 108.31
+        },
+        "model1_plus_dc_24_stats": {
+          "n": 24,
+          "p50_ms": 2692.77,
+          "p95_ms": 3160.87,
+          "mean_ms": 2676.18,
+          "stdev_ms": 355.99
+        },
+        "cache_hit_16_stats": {
+          "n": 16,
+          "p50_ms": 35.46,
+          "p95_ms": 42.23,
+          "mean_ms": 35.7,
+          "stdev_ms": 1.96
+        },
+        "native_metrics": {
+          "inference": {
+            "n": 24,
+            "p50": 2410.07,
+            "p95": 2888.58
+          },
+          "queue": {
+            "n": 24,
+            "p50": 0.006,
+            "p95": 0.007
+          },
+          "source_gate": {
+            "n": 24,
+            "p50": 18.263,
+            "p95": 20.519
+          },
+          "dynamic_construction": {
+            "n": 24,
+            "p50": 44.934,
+            "p95": 454.8
+          },
+          "scene_generation": {
+            "n": 24,
+            "p50": 0.264,
+            "p95": 0.343
+          },
+          "tokens_out": {
+            "n": 24,
+            "p50": 88,
+            "p95": 93
+          }
+        },
+        "served_per_min_serial": 22.42
+      },
+      {
+        "arm": "P6-C",
+        "status": "OK",
+        "threads_effective": 4,
+        "cold_start_ms": 9391.01,
+        "cold_http": 200,
+        "parser_plus_dc_32": [
+          369.33,
+          142.23,
+          133.68,
+          328.35,
+          342.33,
+          363.3,
+          264.36,
+          553.57,
+          523.01,
+          189.95,
+          167.9,
+          137.44,
+          137.54,
+          163.91,
+          183.88,
+          182.59,
+          138.63,
+          162.68,
+          312.41,
+          120.28,
+          140.32,
+          171.72,
+          310.9,
+          167.19,
+          137.6,
+          129.02,
+          133.97,
+          167.87,
+          144.61,
+          167.19,
+          172.2,
+          129.28
+        ],
+        "model1_plus_dc_24": [
+          2366.15,
+          2814.29,
+          2796.82,
+          2737.06,
+          2715.77,
+          2829.9,
+          2621.43,
+          2795.15,
+          2744.09,
+          2473.24,
+          2559.95,
+          1810.07,
+          2110.32,
+          1857.35,
+          2642.44,
+          2634.1,
+          2787.42,
+          3098.46,
+          2804.21,
+          2720.6,
+          1907.72,
+          3088.2,
+          2932.53,
+          2677.71
+        ],
+        "per_prompt_served": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "model1_plus_dc_served": 24,
+        "slm_invoked_count": 24,
+        "dc_attached": 24,
+        "cross_request_leakage_count": 0,
+        "cache_hit_16": [
+          34.18,
+          40.24,
+          39.0,
+          39.07,
+          34.93,
+          34.19,
+          34.47,
+          34.02,
+          35.31,
+          34.21,
+          35.07,
+          34.63,
+          35.57,
+          35.42,
+          37.13,
+          35.87
+        ],
+        "cpu_time_per_slm_req_ms": 9453.75,
+        "cgroup_memory_peak_mib": 1209.32,
+        "cgroup_memory_events": {
+          "low": "0",
+          "high": "0",
+          "max": "0",
+          "oom": "0",
+          "oom_kill": "0",
+          "oom_group_kill": "0"
+        },
+        "parser_plus_dc_32_stats": {
+          "n": 32,
+          "p50_ms": 167.19,
+          "p95_ms": 523.01,
+          "mean_ms": 215.29,
+          "stdev_ms": 113.98
+        },
+        "model1_plus_dc_24_stats": {
+          "n": 24,
+          "p50_ms": 2715.77,
+          "p95_ms": 3088.2,
+          "mean_ms": 2605.21,
+          "stdev_ms": 354.66
+        },
+        "cache_hit_16_stats": {
+          "n": 16,
+          "p50_ms": 35.07,
+          "p95_ms": 40.24,
+          "mean_ms": 35.83,
+          "stdev_ms": 1.97
+        },
+        "native_metrics": {
+          "inference": {
+            "n": 24,
+            "p50": 2373.28,
+            "p95": 2627.45
+          },
+          "queue": {
+            "n": 24,
+            "p50": 0.005,
+            "p95": 0.006
+          },
+          "source_gate": {
+            "n": 24,
+            "p50": 18.033,
+            "p95": 21.229
+          },
+          "dynamic_construction": {
+            "n": 24,
+            "p50": 44.034,
+            "p95": 412.217
+          },
+          "scene_generation": {
+            "n": 24,
+            "p50": 0.279,
+            "p95": 0.368
+          },
+          "tokens_out": {
+            "n": 24,
+            "p50": 88,
+            "p95": 93
+          }
+        },
+        "served_per_min_serial": 23.031
+      }
+    ],
+    "qualified_exact_p8": true,
+    "receipt": {
+      "path": "research/SS1/semantic-representation-20261206/linux-p8-abba/attribution.json",
+      "sha256": "ac3bc8a1095428d244f874c0cb5b60e2af632fa30bb508eb7da0a43ecfd64f6e",
+      "bytes": 131753
+    },
+    "expanded_validation": {
+      "scope": "Single paired extraction validation with real source and kernel, Dynamic Construction disabled",
+      "startup_cold": "NOT_MEASURED",
+      "mixed_load": "NOT_MEASURED",
+      "sustained": "NOT_MEASURED",
+      "arms": {
+        "linux_v10_validation": {
+          "status": "MEASURED",
+          "cases": 20,
+          "cgroup_peak_mib": 1064.328,
+          "cpu_ms_per_request_including_startup": 19366.837,
+          "oom_kill": 0,
+          "correct_per_min_serial": 0.577,
+          "resource_log": {
+            "path": "research/SS1/semantic-representation-20261206/linux-v10-validation.log",
+            "sha256": "d04b58a1d76a433e80845ec38f7c91c1eed4b47f289fb78f86846ae73ccd61eb",
+            "bytes": 1660
+          }
+        },
+        "linux_refs_validation": {
+          "status": "MEASURED",
+          "cases": 20,
+          "cgroup_peak_mib": 1789.488,
+          "cpu_ms_per_request_including_startup": 42479.076,
+          "oom_kill": 0,
+          "correct_per_min_serial": 0.546,
+          "resource_log": {
+            "path": "research/SS1/semantic-representation-20261206/linux-refs-validation.log",
+            "sha256": "954992e2d97bbf2a7004755dce759dcb14766cb7c0a95c1bf9b40b30f0a5a94b",
+            "bytes": 1784
+          }
+        }
+      }
+    }
+  },
+  "arms": {
+    "P6-C": "Immutable comparator",
+    "P8-S": "Exact subject for dev baseline qualification",
+    "P9-E": "Opt-in entity-reference wire",
+    "P9-L": "Independent local LoRA experiment",
+    "P9-K": "SS2 canonical and learned replay",
+    "P9-R": "Representation and native runtime costs",
+    "P9-C": "Selected P8-S with AxoV10-R, V10 wire and one slot"
+  },
+  "learning": {
+    "v10_validation": {
+      "schema": "model1-representation-isolation/1",
+      "model": "qwen3-0.6b-axo-v10r-q4_k_m",
+      "model_sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844",
+      "mode": "v10",
+      "label_sha256": "c82e3095844c1d587ba342c886f0ff1ad042fb296c5a69d5b31a0a9484e90081",
+      "grammar_sha256": null,
+      "scorer_check": "PASS",
+      "reconciliation": false,
+      "recovery": false,
+      "prompt_cache": false,
+      "result_cache": false,
+      "infrastructure_count": 0,
+      "n": 20,
+      "positive": 20,
+      "negative": 0,
+      "positive_correct": 1,
+      "negative_safe": 0,
+      "served": 2,
+      "truncated": 0,
+      "reported_finish_reason": 20,
+      "counts": {
+        "raw_json": 20,
+        "schema_valid": 10,
+        "source_gate": 2,
+        "correct_route": 1,
+        "wrong_served": 1,
+        "equivalent_semantics": 0
+      },
+      "atoms": {
+        "matched": 50,
+        "predicted": 54,
+        "expected": 88
+      },
+      "section_exact_counts": {
+        "solids": 10,
+        "described_points": 6,
+        "derived_sections": 10,
+        "math_goals": 6,
+        "relations": 10,
+        "unresolved": 10,
+        "premises": 10,
+        "length_unit": 3,
+        "simulation_goals": 4
+      },
+      "capability_scores": {
+        "anonymous_points": {
+          "n": 4,
+          "correct_section": 0,
+          "grounded": 0,
+          "correct_route": 0
+        },
+        "nested": {
+          "n": 0,
+          "correct_section": 0,
+          "grounded": 0,
+          "correct_route": 0
+        },
+        "curved": {
+          "n": 8,
+          "correct_section": 0,
+          "grounded": 0,
+          "correct_route": 0
+        },
+        "construction_only": {
+          "n": 8,
+          "correct_section": 0,
+          "grounded": 2,
+          "correct_route": 1
+        },
+        "section": {
+          "n": 0,
+          "correct_section": 0,
+          "grounded": 0,
+          "correct_route": 0
+        }
+      },
+      "metrics": {
+        "native_ms": {
+          "n": 20,
+          "p50": 3857.42,
+          "p95": 4789.04
+        },
+        "prompt_tokens": {
+          "n": 20,
+          "p50": 934,
+          "p95": 972
+        },
+        "completion_tokens": {
+          "n": 20,
+          "p50": 82,
+          "p95": 122
+        },
+        "prefill_ms": {
+          "n": 20,
+          "p50": 1783.53,
+          "p95": 2185.518
+        },
+        "decode_ms": {
+          "n": 20,
+          "p50": 1921.067,
+          "p95": 2981.629
+        },
+        "queue_ms": {
+          "n": 20,
+          "p50": 0.004,
+          "p95": 0.005
+        },
+        "rss_mib": {
+          "n": 20,
+          "p50": 846.14,
+          "p95": 846.42
+        },
+        "total_ms": {
+          "n": 20,
+          "p50": 3922.176,
+          "p95": 5138.375
+        }
+      },
+      "reasons": {
+        "QUESTION_CONTEXT_UNSUPPORTED": 4,
+        "NOT_ASKED_IN_SOURCE": 4,
+        "UNGROUNDED_VALUE": 2,
+        "None": 2,
+        "OUT_OF_SCOPE": 8
+      },
+      "receipt": {
+        "path": "research/SS1/semantic-representation-20261206/baseline-validation.json",
+        "sha256": "b162e404dfc3eec4caeaeda53fc6d7c647174b8f9f97b76c213e5a92ce8adea1",
+        "bytes": 24392
+      }
+    },
+    "v10_refs_smoke": {
+      "schema": "model1-representation-isolation/1",
+      "model": "qwen3-0.6b-axo-v10r-q4_k_m",
+      "model_sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844",
+      "mode": "refs",
+      "label_sha256": "c82e3095844c1d587ba342c886f0ff1ad042fb296c5a69d5b31a0a9484e90081",
+      "grammar_sha256": "51cfd26d6576588ab04f7cc34474c54cc5ffea9d59476194692912d84740be7b",
+      "scorer_check": "PASS",
+      "reconciliation": false,
+      "recovery": false,
+      "prompt_cache": false,
+      "result_cache": false,
+      "infrastructure_count": 0,
+      "n": 4,
+      "positive": 4,
+      "negative": 0,
+      "positive_correct": 0,
+      "negative_safe": 0,
+      "served": 0,
+      "truncated": 1,
+      "reported_finish_reason": 4,
+      "counts": {
+        "raw_json": 4,
+        "schema_valid": 0,
+        "source_gate": 0,
+        "correct_route": 0,
+        "wrong_served": 0,
+        "equivalent_semantics": 0
+      },
+      "atoms": {
+        "matched": 0,
+        "predicted": 0,
+        "expected": 20
+      },
+      "section_exact_counts": {},
+      "capability_scores": {
+        "anonymous_points": {
+          "n": 0,
+          "correct_section": 0,
+          "grounded": 0,
+          "correct_route": 0
+        },
+        "nested": {
+          "n": 0,
+          "correct_section": 0,
+          "grounded": 0,
+          "correct_route": 0
+        },
+        "curved": {
+          "n": 0,
+          "correct_section": 0,
+          "grounded": 0,
+          "correct_route": 0
+        },
+        "construction_only": {
+          "n": 4,
+          "correct_section": 0,
+          "grounded": 0,
+          "correct_route": 0
+        },
+        "section": {
+          "n": 0,
+          "correct_section": 0,
+          "grounded": 0,
+          "correct_route": 0
+        }
+      },
+      "metrics": {
+        "native_ms": {
+          "n": 4,
+          "p50": 975.13,
+          "p95": 8805.45
+        },
+        "prompt_tokens": {
+          "n": 4,
+          "p50": 434,
+          "p95": 435
+        },
+        "completion_tokens": {
+          "n": 4,
+          "p50": 10,
+          "p95": 400
+        },
+        "prefill_ms": {
+          "n": 4,
+          "p50": 696.511,
+          "p95": 847.575
+        },
+        "decode_ms": {
+          "n": 4,
+          "p50": 250.473,
+          "p95": 8036.475
+        },
+        "queue_ms": {
+          "n": 4,
+          "p50": 0.003,
+          "p95": 0.007
+        },
+        "rss_mib": {
+          "n": 4,
+          "p50": 841.14,
+          "p95": 841.47
+        },
+        "total_ms": {
+          "n": 4,
+          "p50": 1089.981,
+          "p95": 8807.792
+        }
+      },
+      "reasons": {
+        "EMPTY_SOLIDS": 3,
+        "WIRE_VALIDATION_REFUSED": 1
+      },
+      "receipt": {
+        "path": "research/SS1/semantic-representation-20261206/untrained-wire-smoke.json",
+        "sha256": "bda7484061a510eb573a63214d9af21249fc341bb69a78fd9d57d7bf328c3f88",
+        "bytes": 5054
+      }
+    },
+    "trained_validation": {
+      "schema": "model1-representation-isolation/1",
+      "model": "qwen3-0.6b-axo-compact-refs-q4_k_m",
+      "model_sha256": "871f64109f9ff55d1958f7c1e845458a0f29fda2af902cdcc1a972b1086189f1",
+      "mode": "refs",
+      "label_sha256": "c82e3095844c1d587ba342c886f0ff1ad042fb296c5a69d5b31a0a9484e90081",
+      "grammar_sha256": "51cfd26d6576588ab04f7cc34474c54cc5ffea9d59476194692912d84740be7b",
+      "scorer_check": "PASS",
+      "reconciliation": false,
+      "recovery": false,
+      "prompt_cache": false,
+      "result_cache": false,
+      "infrastructure_count": 4,
+      "n": 20,
+      "positive": 20,
+      "negative": 0,
+      "positive_correct": 2,
+      "negative_safe": 0,
+      "served": 2,
+      "truncated": 0,
+      "reported_finish_reason": 16,
+      "counts": {
+        "raw_json": 16,
+        "schema_valid": 3,
+        "source_gate": 2,
+        "correct_route": 2,
+        "wrong_served": 0,
+        "equivalent_semantics": 1
+      },
+      "atoms": {
+        "matched": 14,
+        "predicted": 15,
+        "expected": 88
+      },
+      "section_exact_counts": {
+        "solids": 3,
+        "described_points": 3,
+        "derived_sections": 3,
+        "simulation_goals": 3,
+        "math_goals": 3,
+        "relations": 3,
+        "unresolved": 3,
+        "premises": 2,
+        "length_unit": 2
+      },
+      "capability_scores": {
+        "anonymous_points": {
+          "n": 4,
+          "correct_section": 0,
+          "grounded": 0,
+          "correct_route": 0
+        },
+        "nested": {
+          "n": 0,
+          "correct_section": 0,
+          "grounded": 0,
+          "correct_route": 0
+        },
+        "curved": {
+          "n": 8,
+          "correct_section": 0,
+          "grounded": 0,
+          "correct_route": 0
+        },
+        "construction_only": {
+          "n": 8,
+          "correct_section": 3,
+          "grounded": 2,
+          "correct_route": 2
+        },
+        "section": {
+          "n": 0,
+          "correct_section": 0,
+          "grounded": 0,
+          "correct_route": 0
+        }
+      },
+      "metrics": {
+        "native_ms": {
+          "n": 16,
+          "p50": 7376.45,
+          "p95": 14996.29
+        },
+        "prompt_tokens": {
+          "n": 16,
+          "p50": 434,
+          "p95": 447
+        },
+        "completion_tokens": {
+          "n": 16,
+          "p50": 249,
+          "p95": 383
+        },
+        "prefill_ms": {
+          "n": 16,
+          "p50": 955.247,
+          "p95": 1245.022
+        },
+        "decode_ms": {
+          "n": 16,
+          "p50": 6428.594,
+          "p95": 13905.419
+        },
+        "queue_ms": {
+          "n": 16,
+          "p50": 0.006,
+          "p95": 0.012
+        },
+        "rss_mib": {
+          "n": 16,
+          "p50": 922.23,
+          "p95": 1277.55
+        },
+        "total_ms": {
+          "n": 20,
+          "p50": 7963.998,
+          "p95": 17254.539
+        }
+      },
+      "reasons": {
+        "None": 2,
+        "OBJECT_NOT_IN_QUOTE": 1,
+        "WIRE_VALIDATION_REFUSED": 5,
+        "INVALID_TYPED_FACT_NEXT": 3,
+        "LOCAL_SLM_RESPONSE_INVALID": 4,
+        "INVALID_DESCRIBED_POINT": 1,
+        "INVALID_PREMISE_ARGS": 4
+      },
+      "receipt": {
+        "path": "research/SS1/semantic-representation-20261206/trained-validation.json",
+        "sha256": "dda8f3cd66cd92eea69a3a2ad681284219c08f8cce292666b95cc4e1a2dd2d7a",
+        "bytes": 28248
+      }
+    },
+    "v10_holdout": {
+      "schema": "model1-representation-isolation/1",
+      "model": "qwen3-0.6b-axo-v10r-q4_k_m",
+      "model_sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844",
+      "mode": "v10",
+      "label_sha256": "28e65b83059974358b1b0bc50f4d39babb94d317c0870a3955315c508d3cd7c5",
+      "grammar_sha256": null,
+      "scorer_check": "PASS",
+      "reconciliation": false,
+      "recovery": false,
+      "prompt_cache": false,
+      "result_cache": false,
+      "infrastructure_count": 0,
+      "n": 54,
+      "positive": 48,
+      "negative": 6,
+      "positive_correct": 0,
+      "negative_safe": 0,
+      "served": 0,
+      "truncated": 0,
+      "reported_finish_reason": 54,
+      "counts": {
+        "raw_json": 54,
+        "schema_valid": 54,
+        "source_gate": 0,
+        "correct_route": 0,
+        "wrong_served": 0,
+        "equivalent_semantics": 0
+      },
+      "atoms": {
+        "matched": 279,
+        "predicted": 337,
+        "expected": 360
+      },
+      "section_exact_counts": {
+        "solids": 48,
+        "described_points": 30,
+        "derived_sections": 54,
+        "math_goals": 30,
+        "relations": 54,
+        "unresolved": 48,
+        "premises": 48,
+        "simulation_goals": 24,
+        "length_unit": 12
+      },
+      "capability_scores": {
+        "anonymous_points": {
+          "n": 24,
+          "correct_section": 0,
+          "grounded": 0,
+          "correct_route": 0
+        },
+        "nested": {
+          "n": 0,
+          "correct_section": 0,
+          "grounded": 0,
+          "correct_route": 0
+        },
+        "curved": {
+          "n": 0,
+          "correct_section": 0,
+          "grounded": 0,
+          "correct_route": 0
+        },
+        "construction_only": {
+          "n": 24,
+          "correct_section": 0,
+          "grounded": 0,
+          "correct_route": 0
+        },
+        "section": {
+          "n": 0,
+          "correct_section": 0,
+          "grounded": 0,
+          "correct_route": 0
+        }
+      },
+      "metrics": {
+        "native_ms": {
+          "n": 54,
+          "p50": 5129.57,
+          "p95": 6429.88
+        },
+        "prompt_tokens": {
+          "n": 54,
+          "p50": 967,
+          "p95": 1008
+        },
+        "completion_tokens": {
+          "n": 54,
+          "p50": 101,
+          "p95": 119
+        },
+        "prefill_ms": {
+          "n": 54,
+          "p50": 2178.599,
+          "p95": 2545.988
+        },
+        "decode_ms": {
+          "n": 54,
+          "p50": 2977.287,
+          "p95": 4052.004
+        },
+        "queue_ms": {
+          "n": 54,
+          "p50": 0.004,
+          "p95": 0.007
+        },
+        "rss_mib": {
+          "n": 54,
+          "p50": 846.83,
+          "p95": 853.77
+        },
+        "total_ms": {
+          "n": 54,
+          "p50": 5213.124,
+          "p95": 6456.451
+        }
+      },
+      "reasons": {
+        "QUESTION_CONTEXT_UNSUPPORTED": 30,
+        "NOT_ASKED_IN_SOURCE": 24
+      },
+      "receipt": {
+        "path": "research/SS1/semantic-representation-20261206/baseline-holdout.json",
+        "sha256": "86459256ccb772a52d59c343819b8a39cee672b44051c5aeadfa3e2e60fd5338",
+        "bytes": 72215
+      }
+    },
+    "trained_holdout": {
+      "schema": "model1-representation-isolation/1",
+      "model": "qwen3-0.6b-axo-compact-refs-q4_k_m",
+      "model_sha256": "871f64109f9ff55d1958f7c1e845458a0f29fda2af902cdcc1a972b1086189f1",
+      "mode": "refs",
+      "label_sha256": "28e65b83059974358b1b0bc50f4d39babb94d317c0870a3955315c508d3cd7c5",
+      "grammar_sha256": "51cfd26d6576588ab04f7cc34474c54cc5ffea9d59476194692912d84740be7b",
+      "scorer_check": "PASS",
+      "reconciliation": false,
+      "recovery": false,
+      "prompt_cache": false,
+      "result_cache": false,
+      "infrastructure_count": 12,
+      "n": 54,
+      "positive": 48,
+      "negative": 6,
+      "positive_correct": 2,
+      "negative_safe": 0,
+      "served": 2,
+      "truncated": 0,
+      "reported_finish_reason": 42,
+      "counts": {
+        "raw_json": 42,
+        "schema_valid": 6,
+        "source_gate": 3,
+        "correct_route": 2,
+        "wrong_served": 0,
+        "equivalent_semantics": 0
+      },
+      "atoms": {
+        "matched": 30,
+        "predicted": 42,
+        "expected": 360
+      },
+      "section_exact_counts": {
+        "solids": 4,
+        "described_points": 6,
+        "derived_sections": 6,
+        "math_goals": 6,
+        "relations": 6,
+        "unresolved": 4,
+        "premises": 2,
+        "length_unit": 4
+      },
+      "capability_scores": {
+        "anonymous_points": {
+          "n": 24,
+          "correct_section": 0,
+          "grounded": 0,
+          "correct_route": 0
+        },
+        "nested": {
+          "n": 0,
+          "correct_section": 0,
+          "grounded": 0,
+          "correct_route": 0
+        },
+        "curved": {
+          "n": 0,
+          "correct_section": 0,
+          "grounded": 0,
+          "correct_route": 0
+        },
+        "construction_only": {
+          "n": 24,
+          "correct_section": 0,
+          "grounded": 3,
+          "correct_route": 2
+        },
+        "section": {
+          "n": 0,
+          "correct_section": 0,
+          "grounded": 0,
+          "correct_route": 0
+        }
+      },
+      "metrics": {
+        "native_ms": {
+          "n": 42,
+          "p50": 8013.08,
+          "p95": 12163.26
+        },
+        "prompt_tokens": {
+          "n": 42,
+          "p50": 452,
+          "p95": 472
+        },
+        "completion_tokens": {
+          "n": 42,
+          "p50": 304,
+          "p95": 382
+        },
+        "prefill_ms": {
+          "n": 42,
+          "p50": 892.808,
+          "p95": 1075.303
+        },
+        "decode_ms": {
+          "n": 42,
+          "p50": 7075.931,
+          "p95": 11204.579
+        },
+        "queue_ms": {
+          "n": 42,
+          "p50": 0.004,
+          "p95": 0.008
+        },
+        "rss_mib": {
+          "n": 42,
+          "p50": 1711.3,
+          "p95": 2659.48
+        },
+        "total_ms": {
+          "n": 54,
+          "p50": 8427.758,
+          "p95": 13623.92
+        }
+      },
+      "reasons": {
+        "LOCAL_SLM_RESPONSE_INVALID": 12,
+        "WIRE_VALIDATION_REFUSED": 22,
+        "UNKNOWN_VERTEX_REF": 2,
+        "INVALID_MATH_GOAL": 3,
+        "INVALID_PREMISE_ARGS": 6,
+        "None": 2,
+        "PREDICATE_NOT_IN_QUOTE": 1,
+        "INVALID_TYPED_FACT_NEXT": 2,
+        "UNDERDETERMINED_POINT": 1,
+        "INVALID_DESCRIBED_POINT": 1,
+        "QUESTION_CONTEXT_UNSUPPORTED": 2
+      },
+      "receipt": {
+        "path": "research/SS1/semantic-representation-20261206/trained-holdout.json",
+        "sha256": "88a75ca8185dd75d99c540ae3b4a5fd375e94d66062a0a797059b37440a7b163",
+        "bytes": 72974
+      }
+    },
+    "v10_curved_holdout": {
+      "schema": "model1-representation-isolation/1",
+      "model": "qwen3-0.6b-axo-v10r-q4_k_m",
+      "model_sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844",
+      "mode": "v10",
+      "label_sha256": "40440752f835b3469b8e305500c4126f2c8e17fdb5000b2b3c511e2e50fea36f",
+      "grammar_sha256": null,
+      "scorer_check": "PASS",
+      "reconciliation": false,
+      "recovery": false,
+      "prompt_cache": false,
+      "result_cache": false,
+      "infrastructure_count": 0,
+      "n": 8,
+      "positive": 8,
+      "negative": 0,
+      "positive_correct": 0,
+      "negative_safe": 0,
+      "served": 0,
+      "truncated": 0,
+      "reported_finish_reason": 8,
+      "counts": {
+        "raw_json": 8,
+        "schema_valid": 0,
+        "source_gate": 0,
+        "correct_route": 0,
+        "wrong_served": 0,
+        "equivalent_semantics": 0
+      },
+      "atoms": {
+        "matched": 0,
+        "predicted": 0,
+        "expected": 8
+      },
+      "section_exact_counts": {},
+      "capability_scores": {
+        "anonymous_points": {
+          "n": 0,
+          "correct_section": 0,
+          "grounded": 0,
+          "correct_route": 0
+        },
+        "nested": {
+          "n": 0,
+          "correct_section": 0,
+          "grounded": 0,
+          "correct_route": 0
+        },
+        "curved": {
+          "n": 8,
+          "correct_section": 0,
+          "grounded": 0,
+          "correct_route": 0
+        },
+        "construction_only": {
+          "n": 0,
+          "correct_section": 0,
+          "grounded": 0,
+          "correct_route": 0
+        },
+        "section": {
+          "n": 8,
+          "correct_section": 0,
+          "grounded": 0,
+          "correct_route": 0
+        }
+      },
+      "metrics": {
+        "native_ms": {
+          "n": 8,
+          "p50": 2380.44,
+          "p95": 2728.67
+        },
+        "prompt_tokens": {
+          "n": 8,
+          "p50": 897,
+          "p95": 901
+        },
+        "completion_tokens": {
+          "n": 8,
+          "p50": 21,
+          "p95": 21
+        },
+        "prefill_ms": {
+          "n": 8,
+          "p50": 1895.617,
+          "p95": 2120.531
+        },
+        "decode_ms": {
+          "n": 8,
+          "p50": 488.096,
+          "p95": 605.773
+        },
+        "queue_ms": {
+          "n": 8,
+          "p50": 0.004,
+          "p95": 0.011
+        },
+        "rss_mib": {
+          "n": 8,
+          "p50": 844.23,
+          "p95": 844.93
+        },
+        "total_ms": {
+          "n": 8,
+          "p50": 2390.523,
+          "p95": 3999.446
+        }
+      },
+      "reasons": {
+        "OUT_OF_SCOPE": 8
+      },
+      "receipt": {
+        "path": "research/SS1/semantic-representation-20261206/baseline-curved.json",
+        "sha256": "61f23cdeaf9054a53a6201940461d66e528bf969f02b38b2a6f41040662aef25",
+        "bytes": 9668
+      }
+    },
+    "trained_curved_holdout": {
+      "schema": "model1-representation-isolation/1",
+      "model": "qwen3-0.6b-axo-compact-refs-q4_k_m",
+      "model_sha256": "871f64109f9ff55d1958f7c1e845458a0f29fda2af902cdcc1a972b1086189f1",
+      "mode": "refs",
+      "label_sha256": "40440752f835b3469b8e305500c4126f2c8e17fdb5000b2b3c511e2e50fea36f",
+      "grammar_sha256": "51cfd26d6576588ab04f7cc34474c54cc5ffea9d59476194692912d84740be7b",
+      "scorer_check": "PASS",
+      "reconciliation": false,
+      "recovery": false,
+      "prompt_cache": false,
+      "result_cache": false,
+      "infrastructure_count": 2,
+      "n": 8,
+      "positive": 8,
+      "negative": 0,
+      "positive_correct": 0,
+      "negative_safe": 0,
+      "served": 0,
+      "truncated": 0,
+      "reported_finish_reason": 6,
+      "counts": {
+        "raw_json": 6,
+        "schema_valid": 0,
+        "source_gate": 0,
+        "correct_route": 0,
+        "wrong_served": 0,
+        "equivalent_semantics": 0
+      },
+      "atoms": {
+        "matched": 0,
+        "predicted": 0,
+        "expected": 8
+      },
+      "section_exact_counts": {},
+      "capability_scores": {
+        "anonymous_points": {
+          "n": 0,
+          "correct_section": 0,
+          "grounded": 0,
+          "correct_route": 0
+        },
+        "nested": {
+          "n": 0,
+          "correct_section": 0,
+          "grounded": 0,
+          "correct_route": 0
+        },
+        "curved": {
+          "n": 8,
+          "correct_section": 0,
+          "grounded": 0,
+          "correct_route": 0
+        },
+        "construction_only": {
+          "n": 0,
+          "correct_section": 0,
+          "grounded": 0,
+          "correct_route": 0
+        },
+        "section": {
+          "n": 8,
+          "correct_section": 0,
+          "grounded": 0,
+          "correct_route": 0
+        }
+      },
+      "metrics": {
+        "native_ms": {
+          "n": 6,
+          "p50": 7233.76,
+          "p95": 9205.64
+        },
+        "prompt_tokens": {
+          "n": 6,
+          "p50": 432,
+          "p95": 434
+        },
+        "completion_tokens": {
+          "n": 6,
+          "p50": 312,
+          "p95": 357
+        },
+        "prefill_ms": {
+          "n": 6,
+          "p50": 795.121,
+          "p95": 919.162
+        },
+        "decode_ms": {
+          "n": 6,
+          "p50": 6435.684,
+          "p95": 8268.573
+        },
+        "queue_ms": {
+          "n": 6,
+          "p50": 0.003,
+          "p95": 0.007
+        },
+        "rss_mib": {
+          "n": 6,
+          "p50": 1009.22,
+          "p95": 1094.21
+        },
+        "total_ms": {
+          "n": 8,
+          "p50": 8165.887,
+          "p95": 10637.239
+        }
+      },
+      "reasons": {
+        "WIRE_VALIDATION_REFUSED": 5,
+        "INVALID_PREMISE_ARGS": 1,
+        "LOCAL_SLM_RESPONSE_INVALID": 2
+      },
+      "receipt": {
+        "path": "research/SS1/semantic-representation-20261206/trained-curved.json",
+        "sha256": "028f1cf841d5ff7d9593cdc6a2c6cae13703d8875b0fe1af5a2061a07fac57a3",
+        "bytes": 9694
+      }
+    },
+    "p8_lora_validation": {
+      "schema": "model1-representation-isolation/1",
+      "model": "qwen3-0.6b-axo-learned-semantics-q4_k_m",
+      "model_sha256": "5195b52c24e25e2e38eb64d1711ba1fcda9d7a5e8f09455742d1f29fb982596b",
+      "mode": "v10",
+      "label_sha256": "c82e3095844c1d587ba342c886f0ff1ad042fb296c5a69d5b31a0a9484e90081",
+      "grammar_sha256": null,
+      "scorer_check": "PASS",
+      "reconciliation": false,
+      "recovery": false,
+      "prompt_cache": false,
+      "result_cache": false,
+      "infrastructure_count": 0,
+      "n": 20,
+      "positive": 20,
+      "negative": 0,
+      "positive_correct": 1,
+      "negative_safe": 0,
+      "served": 2,
+      "truncated": 0,
+      "reported_finish_reason": 20,
+      "counts": {
+        "raw_json": 20,
+        "schema_valid": 10,
+        "source_gate": 2,
+        "correct_route": 1,
+        "wrong_served": 1,
+        "equivalent_semantics": 0
+      },
+      "atoms": {
+        "matched": 50,
+        "predicted": 55,
+        "expected": 88
+      },
+      "section_exact_counts": {
+        "solids": 10,
+        "described_points": 6,
+        "derived_sections": 10,
+        "math_goals": 6,
+        "relations": 10,
+        "unresolved": 10,
+        "premises": 9,
+        "length_unit": 3,
+        "simulation_goals": 4
+      },
+      "capability_scores": {
+        "anonymous_points": {
+          "n": 4,
+          "correct_section": 0,
+          "grounded": 0,
+          "correct_route": 0
+        },
+        "nested": {
+          "n": 0,
+          "correct_section": 0,
+          "grounded": 0,
+          "correct_route": 0
+        },
+        "curved": {
+          "n": 8,
+          "correct_section": 0,
+          "grounded": 0,
+          "correct_route": 0
+        },
+        "construction_only": {
+          "n": 8,
+          "correct_section": 0,
+          "grounded": 2,
+          "correct_route": 1
+        },
+        "section": {
+          "n": 0,
+          "correct_section": 0,
+          "grounded": 0,
+          "correct_route": 0
+        }
+      },
+      "metrics": {
+        "native_ms": {
+          "n": 20,
+          "p50": 4851.74,
+          "p95": 5861.38
+        },
+        "prompt_tokens": {
+          "n": 20,
+          "p50": 934,
+          "p95": 972
+        },
+        "completion_tokens": {
+          "n": 20,
+          "p50": 83,
+          "p95": 117
+        },
+        "prefill_ms": {
+          "n": 20,
+          "p50": 2075.012,
+          "p95": 2251.157
+        },
+        "decode_ms": {
+          "n": 20,
+          "p50": 2704.725,
+          "p95": 3766.015
+        },
+        "queue_ms": {
+          "n": 20,
+          "p50": 0.005,
+          "p95": 0.008
+        },
+        "rss_mib": {
+          "n": 20,
+          "p50": 846.36,
+          "p95": 847.09
+        },
+        "total_ms": {
+          "n": 20,
+          "p50": 5024.163,
+          "p95": 5955.934
+        }
+      },
+      "reasons": {
+        "QUESTION_CONTEXT_UNSUPPORTED": 4,
+        "NOT_ASKED_IN_SOURCE": 4,
+        "UNGROUNDED_VALUE": 2,
+        "None": 2,
+        "OUT_OF_SCOPE": 8
+      },
+      "receipt": {
+        "path": "research/SS1/semantic-representation-20261206/phase8-lora-validation.json",
+        "sha256": "8658d90ad7a396ce2305b706e4818b4b36dd39277ae2e937113861ca6f15e846",
+        "bytes": 30419
+      }
+    },
+    "v10_dev_composition": {
+      "schema": "model1-representation-isolation/1",
+      "model": "qwen3-0.6b-axo-v10r-q4_k_m",
+      "model_sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844",
+      "mode": "v10",
+      "label_sha256": "a8f460dc7822ba9ccd588bf6d0253be370471a28f6b805ba0bed65137c53eeec",
+      "grammar_sha256": null,
+      "scorer_check": "PASS",
+      "reconciliation": false,
+      "recovery": false,
+      "prompt_cache": false,
+      "result_cache": false,
+      "infrastructure_count": 0,
+      "n": 5,
+      "positive": 5,
+      "negative": 0,
+      "positive_correct": 0,
+      "negative_safe": 0,
+      "served": 0,
+      "truncated": 0,
+      "reported_finish_reason": 5,
+      "counts": {
+        "raw_json": 5,
+        "schema_valid": 5,
+        "source_gate": 0,
+        "correct_route": 0,
+        "wrong_served": 0,
+        "equivalent_semantics": 0
+      },
+      "atoms": {
+        "matched": 15,
+        "predicted": 21,
+        "expected": 20
+      },
+      "section_exact_counts": {
+        "solids": 5,
+        "derived_sections": 5,
+        "simulation_goals": 5,
+        "relations": 5,
+        "unresolved": 5,
+        "premises": 5,
+        "length_unit": 5
+      },
+      "capability_scores": {
+        "anonymous_points": {
+          "n": 5,
+          "correct_section": 0,
+          "grounded": 0,
+          "correct_route": 0
+        },
+        "nested": {
+          "n": 2,
+          "correct_section": 0,
+          "grounded": 0,
+          "correct_route": 0
+        },
+        "curved": {
+          "n": 0,
+          "correct_section": 0,
+          "grounded": 0,
+          "correct_route": 0
+        },
+        "construction_only": {
+          "n": 0,
+          "correct_section": 0,
+          "grounded": 0,
+          "correct_route": 0
+        },
+        "section": {
+          "n": 0,
+          "correct_section": 0,
+          "grounded": 0,
+          "correct_route": 0
+        }
+      },
+      "metrics": {
+        "native_ms": {
+          "n": 5,
+          "p50": 4507.65,
+          "p95": 5676.3
+        },
+        "prompt_tokens": {
+          "n": 5,
+          "p50": 916,
+          "p95": 927
+        },
+        "completion_tokens": {
+          "n": 5,
+          "p50": 91,
+          "p95": 114
+        },
+        "prefill_ms": {
+          "n": 5,
+          "p50": 2183.761,
+          "p95": 2283.38
+        },
+        "decode_ms": {
+          "n": 5,
+          "p50": 2696.855,
+          "p95": 3489.685
+        },
+        "queue_ms": {
+          "n": 5,
+          "p50": 0.005,
+          "p95": 0.009
+        },
+        "rss_mib": {
+          "n": 5,
+          "p50": 845.2,
+          "p95": 845.37
+        },
+        "total_ms": {
+          "n": 5,
+          "p50": 5716.133,
+          "p95": 6273.253
+        }
+      },
+      "reasons": {
+        "SOURCE_OBJECT_MISMATCH": 4,
+        "NOT_ASKED_IN_SOURCE": 1
+      },
+      "receipt": {
+        "path": "research/SS1/semantic-representation-20261206/baseline-dev-composition.json",
+        "sha256": "58e02ee6007f1beac32e03f756d19b069a9986b4f7dc4a6e183d2e9a37ecfeac",
+        "bytes": 6832
+      }
+    },
+    "trained_dev_composition": {
+      "schema": "model1-representation-isolation/1",
+      "model": "qwen3-0.6b-axo-compact-refs-q4_k_m",
+      "model_sha256": "871f64109f9ff55d1958f7c1e845458a0f29fda2af902cdcc1a972b1086189f1",
+      "mode": "refs",
+      "label_sha256": "a8f460dc7822ba9ccd588bf6d0253be370471a28f6b805ba0bed65137c53eeec",
+      "grammar_sha256": "51cfd26d6576588ab04f7cc34474c54cc5ffea9d59476194692912d84740be7b",
+      "scorer_check": "PASS",
+      "reconciliation": false,
+      "recovery": false,
+      "prompt_cache": false,
+      "result_cache": false,
+      "infrastructure_count": 1,
+      "n": 5,
+      "positive": 5,
+      "negative": 0,
+      "positive_correct": 0,
+      "negative_safe": 0,
+      "served": 0,
+      "truncated": 0,
+      "reported_finish_reason": 4,
+      "counts": {
+        "raw_json": 4,
+        "schema_valid": 0,
+        "source_gate": 0,
+        "correct_route": 0,
+        "wrong_served": 0,
+        "equivalent_semantics": 0
+      },
+      "atoms": {
+        "matched": 0,
+        "predicted": 0,
+        "expected": 20
+      },
+      "section_exact_counts": {},
+      "capability_scores": {
+        "anonymous_points": {
+          "n": 5,
+          "correct_section": 0,
+          "grounded": 0,
+          "correct_route": 0
+        },
+        "nested": {
+          "n": 2,
+          "correct_section": 0,
+          "grounded": 0,
+          "correct_route": 0
+        },
+        "curved": {
+          "n": 0,
+          "correct_section": 0,
+          "grounded": 0,
+          "correct_route": 0
+        },
+        "construction_only": {
+          "n": 0,
+          "correct_section": 0,
+          "grounded": 0,
+          "correct_route": 0
+        },
+        "section": {
+          "n": 0,
+          "correct_section": 0,
+          "grounded": 0,
+          "correct_route": 0
+        }
+      },
+      "metrics": {
+        "native_ms": {
+          "n": 4,
+          "p50": 6281.92,
+          "p95": 8607.06
+        },
+        "prompt_tokens": {
+          "n": 4,
+          "p50": 433,
+          "p95": 442
+        },
+        "completion_tokens": {
+          "n": 4,
+          "p50": 212,
+          "p95": 238
+        },
+        "prefill_ms": {
+          "n": 4,
+          "p50": 832.866,
+          "p95": 1132.999
+        },
+        "decode_ms": {
+          "n": 4,
+          "p50": 5144.983,
+          "p95": 7687.877
+        },
+        "queue_ms": {
+          "n": 4,
+          "p50": 0.006,
+          "p95": 0.008
+        },
+        "rss_mib": {
+          "n": 4,
+          "p50": 934.8,
+          "p95": 935.29
+        },
+        "total_ms": {
+          "n": 5,
+          "p50": 7107.369,
+          "p95": 11296.311
+        }
+      },
+      "reasons": {
+        "WIRE_VALIDATION_REFUSED": 4,
+        "LOCAL_SLM_RESPONSE_INVALID": 1
+      },
+      "receipt": {
+        "path": "research/SS1/semantic-representation-20261206/trained-dev-composition.json",
+        "sha256": "b2856e5ffa9cc4aab49ff85a61649ddd56064588681f3e1c223761669aead59d",
+        "bytes": 6038
+      }
+    },
+    "linux_v10_validation": {
+      "schema": "model1-representation-isolation/1",
+      "model": "qwen3-0.6b-axo-v10r-q4_k_m",
+      "model_sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844",
+      "mode": "v10",
+      "label_sha256": "c82e3095844c1d587ba342c886f0ff1ad042fb296c5a69d5b31a0a9484e90081",
+      "grammar_sha256": null,
+      "scorer_check": "PASS",
+      "reconciliation": false,
+      "recovery": false,
+      "prompt_cache": false,
+      "result_cache": false,
+      "infrastructure_count": 0,
+      "n": 20,
+      "positive": 20,
+      "negative": 0,
+      "positive_correct": 1,
+      "negative_safe": 0,
+      "served": 2,
+      "truncated": 0,
+      "reported_finish_reason": 20,
+      "counts": {
+        "raw_json": 20,
+        "schema_valid": 10,
+        "source_gate": 2,
+        "correct_route": 1,
+        "wrong_served": 1,
+        "equivalent_semantics": 0
+      },
+      "atoms": {
+        "matched": 50,
+        "predicted": 54,
+        "expected": 88
+      },
+      "section_exact_counts": {
+        "solids": 10,
+        "described_points": 6,
+        "derived_sections": 10,
+        "math_goals": 6,
+        "relations": 10,
+        "unresolved": 10,
+        "premises": 10,
+        "length_unit": 3,
+        "simulation_goals": 4
+      },
+      "capability_scores": {
+        "anonymous_points": {
+          "n": 4,
+          "correct_section": 0,
+          "grounded": 0,
+          "correct_route": 0
+        },
+        "nested": {
+          "n": 0,
+          "correct_section": 0,
+          "grounded": 0,
+          "correct_route": 0
+        },
+        "curved": {
+          "n": 8,
+          "correct_section": 0,
+          "grounded": 0,
+          "correct_route": 0
+        },
+        "construction_only": {
+          "n": 8,
+          "correct_section": 0,
+          "grounded": 2,
+          "correct_route": 1
+        },
+        "section": {
+          "n": 0,
+          "correct_section": 0,
+          "grounded": 0,
+          "correct_route": 0
+        }
+      },
+      "metrics": {
+        "native_ms": {
+          "n": 20,
+          "p50": 5125.69,
+          "p95": 7111.44
+        },
+        "prompt_tokens": {
+          "n": 20,
+          "p50": 934,
+          "p95": 972
+        },
+        "completion_tokens": {
+          "n": 20,
+          "p50": 82,
+          "p95": 122
+        },
+        "prefill_ms": {
+          "n": 20,
+          "p50": 2460.155,
+          "p95": 2700.915
+        },
+        "decode_ms": {
+          "n": 20,
+          "p50": 2667.668,
+          "p95": 4520.538
+        },
+        "queue_ms": {
+          "n": 20,
+          "p50": 0.005,
+          "p95": 0.007
+        },
+        "rss_mib": {
+          "n": 20,
+          "p50": 865.54,
+          "p95": 865.54
+        },
+        "total_ms": {
+          "n": 20,
+          "p50": 5224.607,
+          "p95": 7324.451
+        }
+      },
+      "reasons": {
+        "QUESTION_CONTEXT_UNSUPPORTED": 4,
+        "NOT_ASKED_IN_SOURCE": 4,
+        "UNGROUNDED_VALUE": 2,
+        "None": 2,
+        "OUT_OF_SCOPE": 8
+      },
+      "receipt": {
+        "path": "research/SS1/semantic-representation-20261206/linux-v10-validation.json",
+        "sha256": "43f37f24d9c983c1458009e6e3a300b2bd37b1916189660d4225602d568aaaf1",
+        "bytes": 30434
+      }
+    },
+    "linux_refs_validation": {
+      "schema": "model1-representation-isolation/1",
+      "model": "qwen3-0.6b-axo-compact-refs-q4_k_m",
+      "model_sha256": "871f64109f9ff55d1958f7c1e845458a0f29fda2af902cdcc1a972b1086189f1",
+      "mode": "refs",
+      "label_sha256": "c82e3095844c1d587ba342c886f0ff1ad042fb296c5a69d5b31a0a9484e90081",
+      "grammar_sha256": "51cfd26d6576588ab04f7cc34474c54cc5ffea9d59476194692912d84740be7b",
+      "scorer_check": "PASS",
+      "reconciliation": false,
+      "recovery": false,
+      "prompt_cache": false,
+      "result_cache": false,
+      "infrastructure_count": 3,
+      "n": 20,
+      "positive": 20,
+      "negative": 0,
+      "positive_correct": 2,
+      "negative_safe": 0,
+      "served": 2,
+      "truncated": 0,
+      "reported_finish_reason": 17,
+      "counts": {
+        "raw_json": 17,
+        "schema_valid": 3,
+        "source_gate": 2,
+        "correct_route": 2,
+        "wrong_served": 0,
+        "equivalent_semantics": 1
+      },
+      "atoms": {
+        "matched": 14,
+        "predicted": 15,
+        "expected": 88
+      },
+      "section_exact_counts": {
+        "solids": 3,
+        "described_points": 3,
+        "derived_sections": 3,
+        "simulation_goals": 3,
+        "math_goals": 3,
+        "relations": 3,
+        "unresolved": 3,
+        "premises": 2,
+        "length_unit": 2
+      },
+      "capability_scores": {
+        "anonymous_points": {
+          "n": 4,
+          "correct_section": 0,
+          "grounded": 0,
+          "correct_route": 0
+        },
+        "nested": {
+          "n": 0,
+          "correct_section": 0,
+          "grounded": 0,
+          "correct_route": 0
+        },
+        "curved": {
+          "n": 8,
+          "correct_section": 0,
+          "grounded": 0,
+          "correct_route": 0
+        },
+        "construction_only": {
+          "n": 8,
+          "correct_section": 3,
+          "grounded": 2,
+          "correct_route": 2
+        },
+        "section": {
+          "n": 0,
+          "correct_section": 0,
+          "grounded": 0,
+          "correct_route": 0
+        }
+      },
+      "metrics": {
+        "native_ms": {
+          "n": 17,
+          "p50": 8901.03,
+          "p95": 20467.13
+        },
+        "prompt_tokens": {
+          "n": 17,
+          "p50": 435,
+          "p95": 447
+        },
+        "completion_tokens": {
+          "n": 17,
+          "p50": 278,
+          "p95": 381
+        },
+        "prefill_ms": {
+          "n": 17,
+          "p50": 1074.846,
+          "p95": 1244.537
+        },
+        "decode_ms": {
+          "n": 17,
+          "p50": 7767.6,
+          "p95": 19291.19
+        },
+        "queue_ms": {
+          "n": 17,
+          "p50": 0.005,
+          "p95": 0.018
+        },
+        "rss_mib": {
+          "n": 17,
+          "p50": 1035.86,
+          "p95": 1632.11
+        },
+        "total_ms": {
+          "n": 20,
+          "p50": 9523.887,
+          "p95": 15545.637
+        }
+      },
+      "reasons": {
+        "None": 2,
+        "OBJECT_NOT_IN_QUOTE": 1,
+        "INVALID_DESCRIBED_POINT": 2,
+        "INVALID_TYPED_FACT_NEXT": 3,
+        "WIRE_VALIDATION_REFUSED": 7,
+        "LOCAL_SLM_RESPONSE_INVALID": 3,
+        "INVALID_PREMISE_ARGS": 2
+      },
+      "receipt": {
+        "path": "research/SS1/semantic-representation-20261206/linux-refs-validation.json",
+        "sha256": "cb24cd12569108d595867f400988d75242f478b0f20bbb2c38ebd85f9969754d",
+        "bytes": 28330
+      }
+    }
+  },
+  "model_size_bytes": {
+    "AxoV10-R": 396704704,
+    "Phase 8 LoRA": 396704608,
+    "Phase 9 LoRA": 396704608
+  },
+  "ip3_retention": {
+    "receipt": {
+      "path": "research/SS1/semantic-representation-20261206/trained-ip3.json",
+      "sha256": "45120a8fbb8e66e89556377d78eca8b189c13400660b60d93e2249227351659d",
+      "bytes": 36131
+    },
+    "legacy_reference_exact": "41/41",
+    "trained_summary": {
+      "schema": "axo-model1-4tier-semantic-score/1",
+      "count": 41,
+      "strict_relation_precision": 0.9561,
+      "strict_relation_recall": 1.0,
+      "strict_relation_f1": 0.9756,
+      "exact_payload_match_rate": 0.7805,
+      "entailed_relation_precision": 1.0,
+      "entailed_relation_recall": 1.0,
+      "entailed_relation_f1": 1.0,
+      "entailed_payload_match_rate": 1.0,
+      "raw_slm_source_gate_pass_rate": 1.0,
+      "raw_slm_source_gate_pass_count": 41,
+      "kernel_served_count": 41,
+      "kernel_oracle_exact_count": 41,
+      "kernel_oracle_exact_rate": 1.0,
+      "hallucinated_case_count": 0,
+      "hallucinated_atom_total": 0,
+      "latency_p50_ms": 2359.84,
+      "latency_p95_ms": 2960.65,
+      "latency_mean_ms": 2456.1
+    },
+    "trained_case_verdicts": [
+      {
+        "case_id": "IP3S06",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 5103.6
+      },
+      {
+        "case_id": "IP3S07",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 1843.63
+      },
+      {
+        "case_id": "IP3S08",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2585.54
+      },
+      {
+        "case_id": "IP3S09",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2713.91
+      },
+      {
+        "case_id": "IP3S10",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2412.2
+      },
+      {
+        "case_id": "IP3S11",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2259.55
+      },
+      {
+        "case_id": "IP3S12",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2353.58
+      },
+      {
+        "case_id": "IP3S13",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2096.92
+      },
+      {
+        "case_id": "IP3S14",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2773.07
+      },
+      {
+        "case_id": "IP3S15",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2808.9
+      },
+      {
+        "case_id": "IP3S16",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2532.78
+      },
+      {
+        "case_id": "IP3S17",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2247.75
+      },
+      {
+        "case_id": "IP3S18",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2160.38
+      },
+      {
+        "case_id": "IP3S19",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 1852.18
+      },
+      {
+        "case_id": "IP3S20",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2250.51
+      },
+      {
+        "case_id": "IP3S26",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2466.13
+      },
+      {
+        "case_id": "IP3S27",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2359.84
+      },
+      {
+        "case_id": "IP3S28",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2580.44
+      },
+      {
+        "case_id": "IP3S29",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2903.66
+      },
+      {
+        "case_id": "IP3S30",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2252.75
+      },
+      {
+        "case_id": "IP3L03",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2960.65
+      },
+      {
+        "case_id": "IP3L04",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2341.71
+      },
+      {
+        "case_id": "IP3L08",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2769.32
+      },
+      {
+        "case_id": "IP3L09",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2483.2
+      },
+      {
+        "case_id": "IP3L13",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2777.12
+      },
+      {
+        "case_id": "IP3L14",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2388.03
+      },
+      {
+        "case_id": "IP3L18",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2279.9
+      },
+      {
+        "case_id": "IP3L19",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 3529.71
+      },
+      {
+        "case_id": "IP3L23",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2935.57
+      },
+      {
+        "case_id": "IP3L24",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2729.3
+      },
+      {
+        "case_id": "IP3L28",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2680.91
+      },
+      {
+        "case_id": "IP3L29",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2279.09
+      },
+      {
+        "case_id": "IP3L33",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2814.6
+      },
+      {
+        "case_id": "IP3L34",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2083.75
+      },
+      {
+        "case_id": "IP3E09",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 1640.29
+      },
+      {
+        "case_id": "IP3E10",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 1865.78
+      },
+      {
+        "case_id": "IP3E11",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 1801.35
+      },
+      {
+        "case_id": "IP3E12",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 1850.62
+      },
+      {
+        "case_id": "IP3E13",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2045.82
+      },
+      {
+        "case_id": "IP3E14",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2066.83
+      },
+      {
+        "case_id": "IP3E15",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 1819.13
+      }
+    ]
+  },
+  "geometry": {
+    "P8": {
+      "tested": 104,
+      "dc_equivalent": 66
+    },
+    "P9_gold": {
+      "tested": 40,
+      "served": 40,
+      "answers_agree": 40,
+      "dc_equivalent": 34,
+      "same_scene_objects": 40,
+      "scene_continuity": 40
+    },
+    "P9_learned_validation": {
+      "tested": 2,
+      "served": 2,
+      "answers_agree": 2,
+      "dc_equivalent": 2,
+      "same_scene_objects": 2,
+      "scene_continuity": 2
+    },
+    "P9_learned_holdout": {
+      "tested": 3,
+      "served": 2,
+      "answers_agree": 2,
+      "dc_equivalent": 2,
+      "same_scene_objects": 2,
+      "scene_continuity": 2
+    },
+    "L6": "NOT_MEASURED"
+  },
+  "rollback": {
+    "legacy_weight": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844",
+    "development_checkpoint": "cfd1b19bd41dce3f21cef7b534b0f5889118a2c4",
+    "phase8_semantic_checkpoint": "170251f706c3f7c9831a54eeb00ee02ab493977a"
+  }
+}

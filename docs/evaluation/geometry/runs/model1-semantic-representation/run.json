@@ -1,0 +1,178 @@
+{
+  "schema": "axo-evaluation-run/1",
+  "run_id": "model1-semantic-representation",
+  "client_date": "2026-12-06",
+  "created_at_utc": "2026-12-06T02:16:46.968220+00:00",
+  "start_commit": "0f4b4eeeb",
+  "code_commit": "c1151b4d70a81411ca4c7af2d6bf0502d0f1c43f",
+  "ss2_snapshot": "fc9a4bf66211437ebc23011ffb1b673ae6703a6b",
+  "ss2_archive_sha256": "5ffac1e8b756a0c1260fadbc16525ac00f9763909329f68675fd9b3b2e287ea2",
+  "integrated_state": "OWNER_REVIEW",
+  "storage_registry_revision": 7,
+  "storage_relative": "research/SS1/semantic-representation-20261206",
+  "external_ai_calls": 0,
+  "external_ai_budget": 0,
+  "selection": {
+    "development_baseline": "P8-S",
+    "semantic_candidate": "c1151b4d70a81411ca4c7af2d6bf0502d0f1c43f",
+    "runtime": "p4_c_selected, one slot, 1536, bounded recovery",
+    "active_model": "AxoV10-R",
+    "active_model_sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844",
+    "active_wire": "compact_tuple_v10",
+    "experimental_wire": "compact_refs_v1",
+    "release": "OWNER_REVIEW"
+  },
+  "completion_contract": {
+    "P8S_EXACT_SUBJECT_QUALIFIED": {
+      "status": "PASS",
+      "evidence": "Pinned P8-S Linux ABBA, 13 retained case-level suites, diagnostics and existing CIRC compatibility."
+    },
+    "DEVELOPMENT_BASELINE_DECISION": {
+      "status": "PASS",
+      "evidence": "P8-S"
+    },
+    "DIAGNOSTIC_CACHE_IDENTITY_RESOLVED": {
+      "status": "PASS",
+      "evidence": "Refusal diagnostics do not reuse stored rows. No identity migration needed for this behavior."
+    },
+    "REPRESENTATION_LIMITATIONS_ATTRIBUTED": {
+      "status": "PASS",
+      "evidence": "Same canonical labels compare representability, grammar, native decoding and downstream Gate separately."
+    },
+    "EXTENDED_REPRESENTATION_IMPLEMENTED": {
+      "status": "PASS",
+      "evidence": "Compact typed entity rows are opt-in."
+    },
+    "VERSIONED_GRAMMAR_IMPLEMENTED": {
+      "status": "PASS",
+      "evidence": "Native grammar replay on r1 with bounded JSON and closed kind alternatives."
+    },
+    "DETERMINISTIC_LOWERING_VERIFIED": {
+      "status": "PASS",
+      "evidence": "Verbatim quotes, exact operand order, canonical /2 schema reuse."
+    },
+    "REPRESENTATION_ROUNDTRIP_VERIFIED": {
+      "status": "PASS",
+      "evidence": "195 verified Phase 8 records rechecked plus 62 authored internal labels."
+    },
+    "REPRESENTATION_RESOURCE_BOUNDS_VERIFIED": {
+      "status": "PASS",
+      "evidence": "Raw bytes, row count, field/list width and nested graph checks measured."
+    },
+    "LEGACY_COMPATIBILITY_VERIFIED": {
+      "status": "PASS",
+      "evidence": "V10 wire untouched, 72 paired labels and focused regressions."
+    },
+    "PHASE8_DATASET_REELIGIBILITY_EVALUATED": {
+      "status": "PASS",
+      "evidence": "195 checked, 123 newly representable; preserved originals and quarantine."
+    },
+    "CONSTRUCTION_ORIENTED_DATASET_DEVELOPED": {
+      "status": "PASS",
+      "evidence": "75 expanded training and 20 validation, plus 8 legacy replay."
+    },
+    "SYMBOLIC_SCORER_VERIFIED_BEFORE_TRAINING": {
+      "status": "PASS",
+      "evidence": "Structured quantity checks, prime/alias check, exact construction-only witness."
+    },
+    "TRAINING_HYPOTHESIS_EVIDENCE_BACKED": {
+      "status": "PASS",
+      "evidence": "V10 sourced two of twenty and passed one complete target; exact canonical labels cover this deficit."
+    },
+    "CONTROLLED_TRAINING_STATUS": {
+      "status": "PASS",
+      "evidence": "Local LoRA trial and paired native validation."
+    },
+    "LEARNED_COMPOSITIONAL_CAPABILITY_STATUS": {
+      "status": "PARTIAL",
+      "evidence": "LoRA yields 2/20 validation and 2/62 held-out construction cases with 41/41 IP3 V10 retention; broad grounded compositional capability and resource gates are not met for promotion."
+    },
+    "MODEL_SELECTION_EVIDENCE_BACKED": {
+      "status": "PASS",
+      "evidence": "Retain AxoV10-R; r1 passes 41/41 IP3 V10 retention but held-out compositional accuracy (2/62) and native Linux resource costs do not justify promotion."
+    },
+    "SS2_LATEST_VERIFIED_SNAPSHOT_IDENTIFIED": {
+      "status": "PARTIAL",
+      "evidence": "Read-only exact CIRC archive."
+    },
+    "SS2_CAPABILITY_DELTA_IMPLEMENTATION_STATUS": {
+      "status": "PARTIAL",
+      "evidence": "Existing 30-goal V2 surface and new semantic representation replay on SS1."
+    },
+    "C1_C5_IMPLEMENTATION_STATUS": {
+      "status": "PARTIAL",
+      "evidence": "Named and bounded cases verified. Shared markers in coordination handoff."
+    },
+    "PHASE8_GEOMETRY_GAPS_STATUS": {
+      "status": "PARTIAL",
+      "evidence": "Six original-source controls identify gate/contract discussion, shared policy changes pending."
+    },
+    "CONSTRUCTION_COMPATIBILITY_EVALUATED": {
+      "status": "PASS",
+      "evidence": "SS2 round-trip and learned receipt are separate."
+    },
+    "L6_VERIFICATION_STATUS": {
+      "status": "NOT_MEASURED",
+      "evidence": "Integrated SS2 replay and student scene verification absent."
+    },
+    "REPRESENTATION_RUNTIME_QUALIFIED": {
+      "status": "PARTIAL",
+      "evidence": "Token cost, native timing and lowering measured. New wire remains experimental."
+    },
+    "LINUX_RESOURCE_QUALIFICATION_STATUS": {
+      "status": "PARTIAL",
+      "evidence": "P8-S passed exact ABBA at 4 vCPU/4 GiB. Single-shot paired validation at 4 vCPU/4 GiB completed (V10 1064.3 MiB vs r1 1789.5 MiB, 0 OOM); cold startup, mixed load and sustained qualification remain unmeasured."
+    },
+    "NEW_INTERNAL_HOLDOUT_EVALUATED": {
+      "status": "PASS",
+      "evidence": "Lock 54 polyhedra/ambiguity (r1 2/54, V10 0/54, 0 wrong-served) plus 8 curved joint requests (0/8 both). Independent H-1 remains separate."
+    },
+    "MANDATORY_REGRESSION_STATUS": {
+      "status": "PASS",
+      "evidence": "Accepted weights and runtime retain pinned P8-S case evidence (1072/1077, IP3 41/41); experimental r1 scored 41/41 exact on IP3 V10 retention."
+    },
+    "CACHE_ISOLATION_STATUS": {
+      "status": "PARTIAL",
+      "evidence": "Experimental caching disabled; Candidate 166 integrated cache migration waits for owner coordination."
+    },
+    "HISTORICAL_ASSETS_PRESERVED": {
+      "status": "PASS",
+      "evidence": "Immutable P6/P7/P8, local weights, active pointer and archived candidate retained."
+    },
+    "SS2_OWNERSHIP_PRESERVED": {
+      "status": "PASS",
+      "evidence": "Only read-only Git archive and pinned verification worker."
+    },
+    "ROLLBACK_AVAILABLE": {
+      "status": "PASS",
+      "evidence": "P6-C plus existing AxoV10-R and V10 wire."
+    },
+    "INCREMENTAL_INTEGRATION_READINESS": {
+      "status": "BLOCKED",
+      "evidence": "Shared release blockers, L6 and independent H-1."
+    },
+    "SESSION1_PHASE9_STATUS": {
+      "status": "PARTIAL",
+      "evidence": "Owner Review. No release acceptance implied."
+    }
+  },
+  "artifacts_sha256": {
+    "GEOMETRY_SEMANTIC_CAPABILITY_MATRIX.json": "d3c9f7dcec7e072a1e3cb5094773361f38c060e2565e02ad8fd2b9a03b591711",
+    "inputs/internal-holdout.lock.json": "967dcafcb301f41895d255017d18f0a7a96f7d511efe4a1ac9e15d04e54c8b64",
+    "MODEL1_DATASET_AND_LEARNING_REPORT.json": "72b85441589596a6afe623f5b2280b955d67bb7c03f0228b1bf1197322bf2333",
+    "MODEL1_PHASE9_COMPARISON.json": "29eda2a6fccbdfcee78be2e39a352d0ac99bd345c1925a6ae1cdcff17c5eac4d",
+    "MODEL1_PHASE9_EXPERIMENT_RESULTS.json": "ddd7f068dc0ec711bb94e3b8493899495130e73d0af7dc3d6b5f834c0060285d",
+    "MODEL1_PHASE9_REPORT.md": "8def48f7512d7d8d54e8b3982366b8a7e3905819c3a508c7ea3b3ab621a89262",
+    "plan.md": "3a91345beb039d272d094ebf518d56c2f99494659ad0162dca0016495f248ae0",
+    "SEMANTIC_REPRESENTATION_QUALIFICATION.json": "0abe0014d9be2549caf2aebecb098653cadbe7d1263a0c049c2e62c4c33f375c",
+    "SHARED_CONTRACT_IMPLEMENTATION_HANDOFF.md": "b5b34854ce8354d6ca260dc2e9086eead4043d3cbc767b3eec914dab5748be2a",
+    "tools/evaluate_learning.py": "f16334e1d5a952ce2490071cc7b84410fe2bb7f8d6d8be20ed3b9c41c84527cf",
+    "tools/measure_legacy_retention.py": "adf07670ef389aaa77d7d04ca4bbf845ef2e4dad0bebcffd59b73b2ac3597123",
+    "tools/measure_representation.py": "56a8fd9a8c604e53efdfc06de28fd9eea699537a4fe5586501ed226a9575b361",
+    "tools/prepare_learning.py": "dd24b356f8bd5801c5ab5b0c3839f7238bcd18863789b9343869058457d2ee5f",
+    "tools/probe_development.py": "bd24a4b39463c76482be00f97630c2244ca4c5190ac677d38e96d2fcef0f2bf8",
+    "tools/qualify_baseline.py": "923fe587e2a9f14381cb112ab2c098aeb7076b76df5ab960fd1f9166752e220b",
+    "tools/replay_representation.py": "510989ebba25d26d2fc5fe7022e13dff7934650d0656bff4ee3fa7b30847c354",
+    "tools/train_representation.py": "ed8822acfc7fe777d078f7fc1285545a7faffc5f63a115b19092688a6472eed4"
+  }
+}

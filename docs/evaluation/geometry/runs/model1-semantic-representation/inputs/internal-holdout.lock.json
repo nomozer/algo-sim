@@ -1,0 +1,29 @@
+{
+  "schema": "ss1-model1-representation-holdout-lock/1",
+  "legacy_subject": "170251f706c3f7c9831a54eeb00ee02ab493977a",
+  "ss2_snapshot": "fc9a4bf66211437ebc23011ffb1b673ae6703a6b",
+  "holdout_sha256": {
+    "learning": "28e65b83059974358b1b0bc50f4d39babb94d317c0870a3955315c508d3cd7c5",
+    "curved": "40440752f835b3469b8e305500c4126f2c8e17fdb5000b2b3c511e2e50fea36f"
+  },
+  "scorer_sha256": "f16334e1d5a952ce2490071cc7b84410fe2bb7f8d6d8be20ed3b9c41c84527cf",
+  "wire_sha256": "2e8a479b8b83dfdc1cdf04152dbafacdfa99a9fcf1081c1c834e455986a12f98",
+  "scope": "62 internal author-generated items: 54 polyhedral/ambiguity and an 8-case curved supplement. Distinct joint-goal structural groups; known hosts and previously exposed ingredients. No independent H-1.",
+  "protocol": {
+    "source_gate": "exact source and TypedFactNext /2",
+    "math": "structured unit/dimension and distinct independent symbolic oracles",
+    "scene": "existing construction witnesses",
+    "reconciliation": false,
+    "result_cache": false,
+    "prompt_cache": false,
+    "recovery": false,
+    "concurrency": 1,
+    "ctx": 1536,
+    "threads": 4,
+    "external_calls": 0
+  },
+  "rows": {
+    "learning": 54,
+    "curved": 8
+  }
+}

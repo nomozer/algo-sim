@@ -1,3 +1,18 @@
+## WAVE_ID = AXO_SESSION1_MODEL1_SEMANTIC_REPRESENTATION
+
+- `RUN_ID` = model1-semantic-representation
+- `REPORT` = docs/evaluation/geometry/runs/model1-semantic-representation/MODEL1_PHASE9_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/model1-semantic-representation
+- `START_BASE` = 0f4b4eeeb
+- `CODE_COMMIT` = c1151b4d70a81411ca4c7af2d6bf0502d0f1c43f
+- `CLASSIFICATION` = SS1_DEVELOPMENT + OPT_IN_ENTITY_REFERENCE_WIRE + SS2_IMMUTABLE_COMPATIBILITY
+- `PRODUCT_CHANGE` = YES (experimental compact reference rows and deterministic lowering)
+- `MODEL_REQUEST_COUNT` = 0 external, bounded local evaluation
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = SEMANTIC_REPRESENTATION_QUALIFICATION.json; MODEL1_PHASE9_EXPERIMENT_RESULTS.json; MODEL1_PHASE9_COMPARISON.json; MODEL1_DATASET_AND_LEARNING_REPORT.json; GEOMETRY_SEMANTIC_CAPABILITY_MATRIX.json; SHARED_CONTRACT_IMPLEMENTATION_HANDOFF.md; run.json
+- `LIMITATIONS` = OWNER_REVIEW; integrated cache, student HTTP projection, Full T3, L6 and independent H-1 pending
+
 ## WAVE_ID = AXO_SESSION1_MODEL1_LEARNED_SEMANTICS
 
 - `RUN_ID` = model1-learned-semantics
