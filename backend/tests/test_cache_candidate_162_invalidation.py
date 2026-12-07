@@ -94,9 +94,10 @@ def test_161_rows_miss_and_dynamic_modes_are_isolated(monkeypatch, tmp_path):
     monkeypatch.setenv("HYBRID_REPLAY_CORPUS", str(corpus))
 
     with TestClient(M.app) as client:
+        from app.accounts.policy import Role
         from tests.route_client import sign_in
 
-        sign_in(client)
+        sign_in(client, role=Role.TEACHER)
         assert client.post("/api/simulation/construction/plan", json={}).status_code == 404
 
         with SessionLocal() as s:

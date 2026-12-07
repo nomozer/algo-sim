@@ -297,10 +297,10 @@ def export_shared_contract_c1_c5_matrix() -> dict[str, Any]:
     contracts = [
         {
             "contract_id": CONTRACT_C1_UNNAMED_CURVED_SOLIDS,
-            "ss2_readiness_status": INTERNAL_RESEARCH_CAPABILITY_READY,
-            "public_route_status": WAITING_SHARED_CONTRACT,
+            "ss2_readiness_status": SUPPORTED_UNDER_EXISTING_CONTRACT,
+            "public_route_status": SUPPORTED_UNDER_EXISTING_CONTRACT,
             "mathematical_definition": "Standalone cylinder/cone/sphere uniquely determined by positive R, h (or R) using canonical origin-center / z-axis coordinate pose without user-named points.",
-            "supported_internal_representation": "UnnamedCurvedSolidResearchSpec (anonymous ID, source_named=False, no fabricated source quotes) -> geometry.curved.CurvedSolid(height_sq_khai, radius_sq_khai).",
+            "supported_internal_representation": "Anonymous notation `()` (`source_named=False`, zero fabricated source quotes/symbols) -> geometry.curved.CurvedSolid(height_sq_khai, radius_sq_khai).",
             "premise_quantity_goal_types": {
                 "premises": ["curved_solid_radius", "curved_solid_height", "diameter"],
                 "quantities": ["radius", "height", "volume", "curved_surface_area", "total_surface_area"],
@@ -311,17 +311,17 @@ def export_shared_contract_c1_c5_matrix() -> dict[str, Any]:
             "preconditions": ["r^2 > 0", "h^2 > 0 for axial solids", "Homogeneous length unit"],
             "proof_witnesses": ["CurvedSolidWitness(height_sq=...)", "SphereWitness(sphere_kind='given')"],
             "positive_examples": [
-                "Hinh tru ban kinh day R=4, chieu cao h=6 (internal anonymous C1 spec -> V=96pi)",
-                "Mat cau ban kinh R=3a (internal anonymous C1 spec -> V=36pia^3, S=36pia^2)",
+                "Hinh tru ban kinh day r=3a, chieu cao h=4a -> V=36pia^3, DC attached (source_named=False)",
+                "Mat cau ban kinh R=3a -> S=36pia^2, DC attached (source_named=False)",
             ],
             "negative_examples": [
-                "Missing height h on cylinder -> NON_POSITIVE / MISSING_DIMENSION",
-                "Public /api/analyze unnamed curved prompt -> fail-closed BRIDGE_UNSUPPORTED_CURVED until shared contract approved",
+                "Multiple unnamed curved solids -> AMBIGUOUS_REFERENCE",
+                "Explicit notation (N) not written in source -> SOURCE_OBJECT_MISMATCH",
             ],
-            "source_grounding_requirements": "registry.kiem_nguon currently requires grounded point/notation substring; internal anonymous IDs MUST NOT be emitted as fabricated quotes.",
+            "source_grounding_requirements": "registry.kiem_nguon accepts anonymous `()` strictly when source writes no notation and names no center/apex/top point; fabricated symbols stay refused.",
             "backward_compatibility": "Named curved solids ((T), (N), (S), S.O, OO') are SUPPORTED_UNDER_EXISTING_CONTRACT and attached in DC.",
-            "ownership": "Shared Contract (TypedFactNext /2 + registry.kiem_nguon + SS2 bridge.py); SS2 owns internal anonymous representation.",
-            "blocking_dependencies": ["Joint approval to update shared registry.py anonymous curved grounding", "Shared TypedFactNext /2 optional anonymous curved entity contract"],
+            "ownership": "Shared Contract (TypedFactNext /2 + registry.kiem_nguon + engine + SS2 bridge.py + local_curved_sphere_lowering.py).",
+            "blocking_dependencies": [],
         },
         {
             "contract_id": CONTRACT_C2_STANDALONE_FRUSTUMS,

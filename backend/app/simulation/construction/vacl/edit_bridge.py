@@ -459,7 +459,6 @@ def _is_phrasing_only_edit(
         if ot == "point3" and o.get("xyz"):
             return ("point3", tuple(o["xyz"]))
         if ot in ("line3", "plane3"):
-            # Compare hydrated Line3/Plane3 up to parameterization/normal sign via step_editor equivalence
             hv = SE._hydrate_object_value(o, {})
             return (ot, hv)
         return (ot, oid)

@@ -1,0 +1,383 @@
+{
+  "schema_version": "cinsl-verified-feedback-closed-loop-report/1",
+  "campaign_id": "construction-intelligence-neuro-symbolic-learning",
+  "production_safety": {
+    "AXO_VACL_MODE_default": "off",
+    "production_claim": "CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED",
+    "teacher_promote_blocked": true,
+    "isolated_offline_cycle_dir": "<storage_root>/research/SS2/cinsl-working/closed_loop/cycle_run_1"
+  },
+  "feedback_classes_verification": {
+    "J1_01_phrasing_only": {
+      "classification": "VERIFIED_EQUIVALENT_ALTERNATIVE",
+      "diagnostic_code": "PHRASING_ONLY_EQUIVALENT",
+      "training_eligible": false,
+      "samples_count": 0,
+      "passed": true
+    },
+    "J1_02_presentation_only": {
+      "classification": "NOT_TRAINING_ELIGIBLE",
+      "attribution": "PRESENTATION",
+      "diagnostic_code": "INITIAL_STEP_NOT_EDITABLE",
+      "training_eligible": false,
+      "passed": true
+    },
+    "J1_03_equivalent_valid_construction": {
+      "classification": "VERIFIED_EQUIVALENT_ALTERNATIVE",
+      "l0_l4_passed": true,
+      "training_eligible": false,
+      "samples_count": 0,
+      "passed": true
+    },
+    "J1_04_verified_corrective_construction": {
+      "corrective_cases_count": 3,
+      "curated_eligible_samples": 6,
+      "samples_preview": [
+        {
+          "case_id": "S2_21_prism_eqtri23_poly_area_ApBC",
+          "step_id": "step_3",
+          "classification": "VERIFIED_CORRECTION",
+          "samples_extracted": 1,
+          "ingested": true,
+          "lifecycle_13_complete": true,
+          "dim_98_ok": true
+        },
+        {
+          "case_id": "S2_31_cuboid236_multigoal_vol_diag",
+          "step_id": "step_3",
+          "classification": "VERIFIED_CORRECTION",
+          "samples_extracted": 4,
+          "ingested": true,
+          "lifecycle_13_complete": true,
+          "dim_98_ok": true
+        },
+        {
+          "case_id": "S2_34_prism_eqtri23_multigoal_vol_diag",
+          "step_id": "step_3",
+          "classification": "VERIFIED_CORRECTION",
+          "samples_extracted": 1,
+          "ingested": true,
+          "lifecycle_13_complete": true,
+          "dim_98_ok": true
+        }
+      ],
+      "passed": true
+    },
+    "J1_05_alternative_valid_method": {
+      "classification": "VERIFIED_VALID_NON_PREFERRED",
+      "l0_l4_passed": true,
+      "training_eligible": true,
+      "passed": true
+    },
+    "J1_06_invalid_geometry": {
+      "classification": "VERIFIED_INVALID",
+      "diagnostic_code": "GEOMETRIC_STEP_CONTRADICTION",
+      "rebuilt_scene3d_is_none": true,
+      "scene_unchanged": true,
+      "negative_validation_eligible": true,
+      "preference_training_eligible": false,
+      "samples_count": 0,
+      "passed": true
+    },
+    "J1_07_premise_mutation": {
+      "classification": "GEOMETRY_MUTATED",
+      "source_premises_preserved": false,
+      "training_eligible": false,
+      "sqlite_feedback_dataset_eligibility": "INELIGIBLE_PREMISE_MUTATED",
+      "sqlite_promotion_blocked": true,
+      "passed": true
+    },
+    "J1_08_goal_mutation": {
+      "classification": "GEOMETRY_MUTATED",
+      "source_premises_preserved": false,
+      "original_goal_preserved": false,
+      "training_eligible": false,
+      "passed": true
+    },
+    "J1_09_exploratory_configuration": {
+      "classification": "NOT_TRAINING_ELIGIBLE",
+      "diagnostic_code": "TRAINING_PERMISSION_DENIED",
+      "training_eligible": false,
+      "passed": true
+    },
+    "J1_10_unverified_and_security_gates": {
+      "inconclusive_diag": "VERIFICATION_INCONCLUSIVE",
+      "student_diag": "STUDENT_TRAINING_DISABLED",
+      "student_curator_accepted": false,
+      "auth_tamper_rejected": true,
+      "auth_tamper_code": "FORGED_ROLE_CLAIM",
+      "protected_match": "PROTECTED_CASE_ID",
+      "protected_eval_accepted": false,
+      "passed": true
+    }
+  },
+  "closed_loop_10_step_cycle": {
+    "snapshot_id": "snap_cc234db8db4ed774",
+    "feedback_samples_used": 6,
+    "candidate_entry_id": "cand_cinsl_cl_cycle1",
+    "candidate_artifact_sha256": "7a143b9db50b7cc664ab040413fa07173045cb2668de0db4d5f4756f7ebbceb3",
+    "train_receipt": {
+      "candidate_id": "cinsl_cl_cycle1",
+      "model_id": "axo-vacl-rel98-cinsl_cl_cycle1",
+      "model_version": "vacl-20261207T155440Z",
+      "parent_model_id": "axo-amocl-unified_v5_rel98_linear@c2",
+      "parent_weights_sha256": "3417fb2678a680d945e5b121e6b9a0455e6a63832c73aaff55b46b8d2a4b6bca",
+      "artifact_path": "<storage_root>\\research\\SS2\\cinsl-working\\closed_loop\\cycle_run_1\\candidates\\cinsl_cl_cycle1_7a143b9db50b.json",
+      "artifact_sha256": "7a143b9db50b7cc664ab040413fa07173045cb2668de0db4d5f4756f7ebbceb3",
+      "weights_sha256": "0fe6e410d5478f796e27458341a142f6db7ffa55bba90068e829dcc9e3428a29",
+      "normalization_sha256": "aa8f5b7e24ab5bc921fd985b1ae3af278601d129889b59a5e6177ccecbb72071",
+      "snapshot_id": "snap_cc234db8db4ed774",
+      "dataset_sha256": "cc234db8db4ed774a0b9f4c1b97d3ac71e7fd02ce5841ed31690859721d6182d",
+      "feature_schema": "construction-policy-features/5",
+      "feedback_groups_count": 3,
+      "feedback_samples_count": 6,
+      "replay_groups_count": 40,
+      "replay_pairs_count": 111,
+      "initial_objective": 0.073706,
+      "final_objective": 0.073557,
+      "weight_l2_diff_from_parent": 0.20436118,
+      "weight_max_abs_diff_from_parent": 0.07106814,
+      "wall_time_s": 0.1148,
+      "peak_rss_mb": null,
+      "training_config": {
+        "lr": 0.008,
+        "epochs": 8,
+        "l2": 0.001,
+        "anchor_lambda": 0.05,
+        "feedback_upweight": 2.0,
+        "max_replay_groups": 40,
+        "preserve_rel98_replay_balance": true,
+        "seed": 20261231,
+        "normalization_preserved_from_parent": true
+      },
+      "created_at_utc": "2026-12-07T15:54:40.335716+00:00"
+    },
+    "eval_champion_vs_challenger_gates": {
+      "schema_version": "vacl-champion-challenger-eval/1",
+      "receipt_id": "eval_2ea60698d6a14667",
+      "evaluated_at_utc": "2026-12-07T15:54:40.357379+00:00",
+      "evaluation_policy": {
+        "policy_id": "vacl-preregistered-eval-policy/1",
+        "work_units": 4096,
+        "stage_b_progress_window": 128,
+        "max_plans": 3,
+        "max_depth": 8,
+        "max_expanded_states": 250,
+        "max_candidate_operators": 600,
+        "max_wall_clock_ms": 2500.0,
+        "max_reg_exp_ratio": 1.05,
+        "max_ind_exp_ratio": 1.05,
+        "min_ind_solve_delta_only": 2,
+        "min_joint_exp_reduction_pct": 5.0,
+        "min_pref_acc_delta": 0.03,
+        "max_family_solve_drop": 1,
+        "max_retained_rejections": 10
+      },
+      "champion_entry_id": "entry_research_baseline_rel98",
+      "champion_model_id": "axo-amocl-unified_v5_rel98_linear@c2",
+      "champion_weights_sha256": "3417fb2678a680d945e5b121e6b9a0455e6a63832c73aaff55b46b8d2a4b6bca",
+      "candidate_entry_id": "cand_cinsl_cl_cycle1",
+      "candidate_model_id": "axo-vacl-rel98-cinsl_cl_cycle1@vacl-20261207T155440Z",
+      "candidate_weights_sha256": "0fe6e410d5478f796e27458341a142f6db7ffa55bba90068e829dcc9e3428a29",
+      "host_contended": true,
+      "runtime_sla_valid_for_production": false,
+      "independent_evaluation": {
+        "champion": {
+          "total_cases": 12,
+          "positive_cases": 12,
+          "negative_cases": 0,
+          "solved_positive_count": 12,
+          "solve_rate": 1.0,
+          "correct_refusal_count": 0,
+          "correct_refusal_rate": 1.0,
+          "mean_first_plan_expansions": 2.583,
+          "mean_total_expansions": 12.5,
+          "mean_method_diversity": 2.5,
+          "mean_aux_count": 5.083,
+          "l0_l4_valid_rate": 1.0,
+          "student_zero_leak_rate": 1.0,
+          "unexpected_fallbacks": 0,
+          "planned_stage_b_switches": 10,
+          "total_wall_s": 0.925,
+          "family_solved": {
+            "S2_48": 12
+          }
+        },
+        "candidate": {
+          "total_cases": 12,
+          "positive_cases": 12,
+          "negative_cases": 0,
+          "solved_positive_count": 12,
+          "solve_rate": 1.0,
+          "correct_refusal_count": 0,
+          "correct_refusal_rate": 1.0,
+          "mean_first_plan_expansions": 2.583,
+          "mean_total_expansions": 12.5,
+          "mean_method_diversity": 2.5,
+          "mean_aux_count": 5.083,
+          "l0_l4_valid_rate": 1.0,
+          "student_zero_leak_rate": 1.0,
+          "unexpected_fallbacks": 0,
+          "planned_stage_b_switches": 10,
+          "total_wall_s": 0.74,
+          "family_solved": {
+            "S2_48": 12
+          }
+        },
+        "solve_delta": 0,
+        "jointly_solved_count": 12,
+        "joint_total_exp_delta_pct": 0.0,
+        "first_plan_exp_ratio": 1.0,
+        "total_exp_ratio": 1.0,
+        "family_solve_deltas": {
+          "S2_48": 0
+        },
+        "max_single_family_solve_drop": 0
+      },
+      "regression_guard": {
+        "champion": {
+          "total_cases": 20,
+          "positive_cases": 20,
+          "negative_cases": 0,
+          "solved_positive_count": 20,
+          "solve_rate": 1.0,
+          "correct_refusal_count": 0,
+          "correct_refusal_rate": 1.0,
+          "mean_first_plan_expansions": 4.95,
+          "mean_total_expansions": 9.7,
+          "mean_method_diversity": 1.45,
+          "mean_aux_count": 6.35,
+          "l0_l4_valid_rate": 1.0,
+          "student_zero_leak_rate": 0.85,
+          "unexpected_fallbacks": 0,
+          "planned_stage_b_switches": 8,
+          "total_wall_s": 1.94,
+          "family_solved": {
+            "AGCI_RECT_PYR": 11,
+            "AGCI_TRI_PYR": 1,
+            "AGCI_OBL_RECT_PRISM": 1,
+            "AGCI_OBL_TRI_PRISM": 1,
+            "AGCI_RIGHT_RECT_PRISM": 5,
+            "AGCI_HEX_PRISM": 1
+          }
+        },
+        "candidate": {
+          "total_cases": 20,
+          "positive_cases": 20,
+          "negative_cases": 0,
+          "solved_positive_count": 20,
+          "solve_rate": 1.0,
+          "correct_refusal_count": 0,
+          "correct_refusal_rate": 1.0,
+          "mean_first_plan_expansions": 4.95,
+          "mean_total_expansions": 9.7,
+          "mean_method_diversity": 1.45,
+          "mean_aux_count": 6.35,
+          "l0_l4_valid_rate": 1.0,
+          "student_zero_leak_rate": 0.85,
+          "unexpected_fallbacks": 0,
+          "planned_stage_b_switches": 8,
+          "total_wall_s": 1.416,
+          "family_solved": {
+            "AGCI_RECT_PYR": 11,
+            "AGCI_TRI_PYR": 1,
+            "AGCI_OBL_RECT_PRISM": 1,
+            "AGCI_OBL_TRI_PRISM": 1,
+            "AGCI_RIGHT_RECT_PRISM": 5,
+            "AGCI_HEX_PRISM": 1
+          }
+        },
+        "solve_delta": 0,
+        "solve_regressions": 0,
+        "answer_mismatches": 0,
+        "total_exp_ratio": 1.0
+      },
+      "preference_ranking_eval": {
+        "champion": {
+          "groups": 49,
+          "pairs": 135,
+          "top1_acc": 0.9388,
+          "pair_acc": 0.9556,
+          "score_wall_ms": 1.502
+        },
+        "candidate": {
+          "groups": 49,
+          "pairs": 135,
+          "top1_acc": 0.9184,
+          "pair_acc": 0.9407,
+          "score_wall_ms": 1.415
+        },
+        "pair_acc_delta": -0.0149
+      },
+      "hard_gates": {
+        "H1_artifact_integrity": true,
+        "H2_feature_schema_integrity": true,
+        "H3_no_unauthorized_data": true,
+        "H4_zero_correctness_regression": true,
+        "H5_zero_invalid_plan": true,
+        "H6_zero_answer_disclosure": false,
+        "H7_no_fallback_masking": true,
+        "H8_recoverable_previous": true
+      },
+      "learning_gates": {
+        "L1_meaningful_gain_on_independent_eval": false,
+        "L2_historical_preservation": true,
+        "L3_family_guard": true,
+        "L4_search_effort": true,
+        "L5_runtime_behavior": true
+      },
+      "hard_gates_passed": false,
+      "learning_gates_passed": false,
+      "promote_eligible": false,
+      "decision": "REJECTED",
+      "rejection_reason": "HARD_GATE_FAILED:H6_zero_answer_disclosure"
+    },
+    "decision": "HONESTLY_REJECTED_GATE_AND_ROLLBACK_DRILL_VERIFIED",
+    "promotion_result": {
+      "promoted": false,
+      "reason": "CHAMPION_NOT_BEATEN_BY_REQUIRED_MARGIN"
+    },
+    "rollback_result": {
+      "rolled_back": true,
+      "trigger_code": "VERIFICATION_REGRESSION",
+      "detail": "Workstream J instant rollback drill",
+      "generation": 3,
+      "rolled_back_from_entry_id": "cand_drill",
+      "restored_entry_id": "entry_research_baseline_rel98",
+      "restored_weights_sha256": "3417fb2678a680d945e5b121e6b9a0455e6a63832c73aaff55b46b8d2a4b6bca",
+      "student_projection_remains_enforced": true
+    },
+    "post_rollback_active_entry": "entry_research_baseline_rel98",
+    "non_forgetting_checks": {
+      "Fresh56_before": {
+        "cohort": "Fresh56_before",
+        "total": 50,
+        "solved": 50
+      },
+      "Fresh56_after": {
+        "cohort": "Fresh56_after",
+        "total": 50,
+        "solved": 50
+      },
+      "Holdout150_before": {
+        "cohort": "Holdout150_before",
+        "total": 120,
+        "solved": 120
+      },
+      "Holdout150_after": {
+        "cohort": "Holdout150_after",
+        "total": 120,
+        "solved": 120
+      },
+      "zero_regression": true
+    }
+  },
+  "postgres_16_blocker": {
+    "status": "BLOCKED_ENVIRONMENT_PG16_OFFLINE",
+    "reason": "DOCKER_DESKTOP_ENGINE_OFFLINE_NO_LOCAL_PG16_DAEMON",
+    "sqlite_fallback_verified_via": [
+      "backend/tests/geometry/test_step_editor_integration_closure.py",
+      "backend/tests/test_gaclq_vacl_and_feedback_qualification.py"
+    ]
+  }
+}

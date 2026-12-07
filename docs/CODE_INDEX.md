@@ -1,5 +1,14 @@
 # CODE_INDEX.md — Chỉ mục module + BỘ NHỚ KIẾN TRÚC
 
+## SS2 Construction Intelligence & Neuro-Symbolic Learning (2026-12-07)
+
+| Hạng mục / Vai trò | Đường dẫn |
+|---|---|
+| Cổng cắt Stage-B direct-witness (`SearchBudget.enable_direct_witness_stage_b_cut`) & cấu hình tìm kiếm opt-in `SEARCH_ENGINES["optimized-s2-cinsl-symbolic"]` (giữ `DEFAULT_SEARCH_ENGINE="optimized"`) | `backend/app/simulation/construction/planner.py`, `backend/app/simulation/construction/policy.py` |
+| Mở rộng runtime thuần `stdlib` `mlp_forward(residual=True)` (`weights.w_skip`), kiểm định `validate_policy_artifact`, artifact opt-in `ResMLP16-Rel98` (`rel98_neural_candidate`, `a5523217...`, giữ `v5_shipped` mặc định) | `backend/app/simulation/construction/policy.py`, `backend/app/simulation/construction/policy_artifacts/axo-construction-policy-rel98-neural-candidate.json` |
+| Tiền lập chỉ mục phụ thuộc bắc cầu `created_ids[*].depends`/`readout_ids[*].depends` chống ẩn sớm hình phụ (`P75_38`/`P75_39`) & lọc `not o.get("witness_only")` trong kiểm đếm đa mục tiêu (`P6_AXIAL_1`) | `backend/app/simulation/construction/presentation_adapter.py`, `backend/app/simulation/construction/educational_presentation.py` |
+| Đồng bộ Gate A GDCFQ/SPIQ (`response_projection.py` + `student-construction-bundle/1`), dọn `RESULT_CERTIFICATE.certified_values` cho Student, bộ kiểm SPIQ Backend/Frontend & hồ sơ nghiệm thu CINSL (`reproduce_cinsl.py`) | `backend/app/ai/response_projection.py`, `backend/tests/geometry/test_spiq_semantic_presentation_qualification.py`, `frontend/src/simulations/domains/geometry/spiq-unified-visibility.test.ts`, `docs/evaluation/geometry/runs/construction-intelligence-neuro-symbolic-learning/` |
+
 ## SS2 Generalization Assurance & Continual Learning Qualification (2026-12-07)
 
 | Hạng mục / Vai trò | Đường dẫn |

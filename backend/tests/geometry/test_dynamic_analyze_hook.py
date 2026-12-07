@@ -255,6 +255,18 @@ def test_hook_runs_the_server_trained_policy_and_reports_its_calls(served, monke
     assert out["dynamic_construction"]["answers"] == off["dynamic_construction"]["answers"]  # Hybrid stays the authority
 
 
+def _strip_wallclock_timings(obj):
+    if isinstance(obj, dict):
+        return {
+            k: _strip_wallclock_timings(v)
+            for k, v in obj.items()
+            if k not in {"overhead_ms", "validator_overhead_ms"}
+        }
+    if isinstance(obj, list):
+        return [_strip_wallclock_timings(x) for x in obj]
+    return obj
+
+
 @pytest.mark.parametrize(("path", "sha", "code"), [
     ("app/simulation/construction/policy_artifacts/missing.json", M2_SHA256, "MISSING_MODEL_ARTIFACT"),
     (M2_ARTIFACT, "0" * 64, "CHECKSUM_MISMATCH"),
@@ -269,7 +281,7 @@ def test_hook_with_a_missing_or_corrupt_artifact_falls_back_to_m0(served, monkey
     out = hook(raw, kq)
     m2 = out["dynamic_construction"]["model2_policy"]
     assert out["status"] == "ATTACHED" and m2["loaded"] is False and m2["load_failure"] == code and m2["policy_calls"] == 0
-    assert out["alternative_plans"] == off["alternative_plans"]  # exactly the deterministic M0 plans
+    assert _strip_wallclock_timings(out["alternative_plans"]) == _strip_wallclock_timings(off["alternative_plans"])  # exactly the deterministic M0 plans (excluding perf_counter timings)
 
 
 def test_cache_policy_separates_trained_policy_rows(monkeypatch):

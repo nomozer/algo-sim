@@ -1784,7 +1784,19 @@ async def _analyze_hybrid_route(
             **out_response,
             "local_ai_ux": build_local_ai_ux_descriptor(status_code=200, body=out_response, local_only=True),
         }
-    return JSONResponse(content=out_response, headers={"Cache-Control": "no-store", "X-Algosim-Cache": state})
+    if isinstance(out_response, dict):
+        from starlette.concurrency import run_in_threadpool as _rtp
+        from app.ai.response_projection import (
+            project_api_response_for_role as _project_api_response_for_role,
+            resolve_audience_for_session as _resolve_audience_for_session,
+        )
+
+        audience = await _rtp(_resolve_audience_for_session, algosim_session, session_factory=SessionLocal)
+        out_response = _project_api_response_for_role(out_response, audience=audience)
+    return JSONResponse(
+        content=out_response,
+        headers={"Cache-Control": "no-store, private", "Vary": "Cookie", "X-Algosim-Cache": state},
+    )
 
 
 @app.post("/api/analyze")

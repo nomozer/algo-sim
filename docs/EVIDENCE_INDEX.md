@@ -1,3 +1,18 @@
+## WAVE_ID = AXO_SS2_CINSL
+
+- `RUN_ID` = construction-intelligence-neuro-symbolic-learning
+- `REPORT` = docs/evaluation/geometry/runs/construction-intelligence-neuro-symbolic-learning/FINAL_MASTER_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/construction-intelligence-neuro-symbolic-learning
+- `START_BASE` = eb3167909800c0487ab01aae735c22b35e22edf6 (SS2 WT-01 `feat/geometry-model2-development`, GACLQ baseline + Gate A sync from WT-SFI@16cc487159e)
+- `CODE_COMMIT` = pending-cinsl-ss2-local-commit
+- `CLASSIFICATION` = SYMBOLIC_DIRECT_WITNESS_CUT + TRANSITIVE_DEPENDS_LIFECYCLE + WITNESS_ONLY_CAUSAL_PARITY + STUDENT_CERTIFICATE_ZERO_LEAK + REL98_LINEAR_CANCELLATION_PROOF + ZERO_LEAKAGE_98D_DATASET + RESMLP16_9RUN_EXPERIMENTS + PAIRED_SCIENTIFIC_ABLATIONS + VACL_10CLASS_OFFLINE_CYCLE + LIVE_PORT3000_E2E
+- `PRODUCT_CHANGE` = YES (`CACHE_VERSION = "166"`, `DEFAULT_SEARCH_ENGINE = "optimized"`, `DEFAULT_MODEL2_POLICY_PROFILE = "v5_shipped"`, `AXO_VACL_MODE = "off"`, `operator_contract_hash = a6dd514b48a50638`, `operator_contract_hash_v2 = be5d09cbf387319c`, frozen `Rel98` `efc30dde...` & `V5` `bd190eae...` intact; opt-in `optimized-s2-cinsl-symbolic` & `rel98_neural_candidate` `a5523217...`; `presentation_adapter.py` transitive `depends` pre-index; `educational_presentation.py` `witness_only` filter; `response_projection.py` `RESULT_CERTIFICATE` student scrubbing)
+- `MODEL_REQUEST_COUNT` = 0 external (0 Gemini calls, `$0.00` spend; local PyTorch float64 offline training, exact kernel, Headless Chromium SwiftShader & local AxoV9 runtime only)
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = FINAL_MASTER_REPORT.md; FINAL_INTEGRATION_HANDOFF.md; run.json; SHA256SUMS.txt; manifests/{DATASET_MANIFEST,SCIENTIFIC_EVALUATION_PROTOCOL}.json; artifacts/{INTEGRATION_SYNC_RECEIPT,CONSTRUCTION_INTELLIGENCE_AUDIT,SYMBOLIC_AND_PRESENTATION_IMPROVEMENTS,WITNESS_ONLY_CAUSAL_VERIFICATION,MODEL2_ARCHITECTURE_AND_RESEARCH_AUDIT,TRAINING_MANIFEST_AND_RECEIPTS,NEURO_SYMBOLIC_DECISION_TRACES,VERIFIED_FEEDBACK_AND_CLOSED_LOOP_REPORT,SCIENTIFIC_COMPARISON_AND_ABLATIONS,RUNTIME_AND_FOOTPRINT_BENCHMARK,REGRESSION_AND_COMPATIBILITY_REPORT,LIVE_EXECUTION_AND_WORKFLOW_REPORT}.json; receipts/{stage1_preflight_and_sync_plan,storage_cleanup_receipt}.json; visual/{sheet_01_student_3d_flows.png,sheet_02_teacher_step_editor.png,SCREENSHOT_MANIFEST.json}; tools/reproduce_cinsl.py
+- `LIMITATIONS` = OPTION_B_REL98_RETAINED + EXIT_A_SS2_DEV_QUALIFIED + EXIT_D_LEARNING_BENEFIT_NOT_ESTABLISHED (ResMLP16-Rel98 vs Rel98_Linear on n=342 jointly solved: +0.0556 FP exp wilcoxon_p=0.00592, +0.3041 tot exp wilcoxon_p=0.000581, +1.4548 ms, 59.7KB vs 11.1KB; A1 disabling 18 rel_predicate_state gave 0.0 delta; A4 heuristic ablation proved M0 DAG heuristic is primary driver; 10-step offline closed-loop cycle_run_1 honestly rejected & rollback verified; CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED=true; PG16_DOCKER_OFFLINE=true [2 deselected]; HISTORICAL_SVAF_ALLOWLIST_UNTOUCHED=true [1 deselected]; PREEXISTING_SCENE3D_VIEW_VITEST=2 [209/211 full vitest, 8/8 SS2 targeted 131/131]; ln_064=L0_SOURCE_OBJECT_MISMATCH; SPCSC_IQ_05=OUT_OF_SCOPE_DIHEDRAL_UNSUPPORTED; CANDIDATE_167_CREATED=false; PRODUCTION_DEPLOYMENT_VERIFIED=false; INDEPENDENT_H1_VALIDATION=NOT_MEASURED)
+
 ## WAVE_ID = AXO_SS2_GACLQ
 
 - `RUN_ID` = generalization-assurance-and-continual-learning-qualification

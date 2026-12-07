@@ -1,0 +1,719 @@
+{
+  "schema_version": "cinsl-construction-intelligence-audit/1",
+  "campaign_id": "construction-intelligence-neuro-symbolic-learning",
+  "engine_audited": "optimized-s2-cpseq + Rel98 (pre-Workstream-C baseline on synced WT-01)",
+  "b2_capability_inventory": {
+    "operator_count_v2": 33,
+    "operator_count_all": 35,
+    "registry_33_count": 65,
+    "compliance": {
+      "schema_version": "operator-contract-compliance/1",
+      "operator_count": 33,
+      "registry_33_count": 65,
+      "mapped_direct_count": 14,
+      "counts_by_decision": {
+        "DEFER_PROPOSE_REGISTRY_ADDITION": 13,
+        "WRAP_COMPATIBLE_PRIMITIVE": 3,
+        "MAPPED_DIRECT": 14,
+        "WRAP_DEDUCTIVE_THEOREM_CONTRACT": 3
+      },
+      "counts_by_authority": {
+        "DEDUCTIVE_THEOREM_CERTIFICATE": 3,
+        "EXACT_KERNEL_PRIMITIVE": 16,
+        "REGISTRY_33_DIRECT": 14
+      },
+      "missing_registry_ids": [],
+      "invalid_contracts": [],
+      "compliant": true
+    },
+    "goal_kind_count_all": 40,
+    "goal_kind_count_v2": 30,
+    "goal_kind_count_v3": 10,
+    "operators_by_tier": {
+      "Tier_6_Spheres": [
+        "op.circumscribed_sphere_cone",
+        "op.circumscribed_sphere_polyhedron",
+        "op.inscribed_sphere_polyhedron"
+      ],
+      "Tier_3_Incidence_Projections": [
+        "op.common_perpendicular_skew_lines",
+        "op.intersect_line_plane",
+        "op.intersect_planes"
+      ],
+      "Tier_2_Lines_Segments_Planes": [
+        "op.connect_segment",
+        "op.line_through_points",
+        "op.plane_through_three_points"
+      ],
+      "Tier_Other": [
+        "op.construct_dihedral_linear_angle",
+        "op.deduce_line_perp_plane_two_lines",
+        "op.deduce_parallel_line_plane_transfer",
+        "op.deduce_planar_perp_from_perp_plane",
+        "op.intersect_coplanar_lines",
+        "op.line_parallel_through_point",
+        "op.line_perp_plane_through_point",
+        "op.plane_through_line_parallel_line",
+        "op.plane_through_point_parallel_plane",
+        "op.plane_through_point_parallel_two_lines",
+        "op.plane_through_point_perp_line",
+        "op.polyhedron_plane_section",
+        "op.project_line_to_plane",
+        "op.project_point_to_line",
+        "op.project_point_to_plane",
+        "op.sphere_plane_intersection",
+        "op.sphere_plane_tangency"
+      ],
+      "Tier_5_Sections_Curved_Subsolids": [
+        "op.curved_solid_plane_section",
+        "op.derive_cone_subsolid_from_section"
+      ],
+      "Tier_1_Points_Vectors": [
+        "op.divide_segment_ratio",
+        "op.midpoint_segment",
+        "op.point_reflection",
+        "op.translate_point_by_vector",
+        "op.triangle_centroid",
+        "op.triangle_circumcenter",
+        "op.triangle_orthocenter"
+      ]
+    },
+    "operator_ids_all": [
+      "op.circumscribed_sphere_cone",
+      "op.circumscribed_sphere_polyhedron",
+      "op.common_perpendicular_skew_lines",
+      "op.connect_segment",
+      "op.construct_dihedral_linear_angle",
+      "op.curved_solid_plane_section",
+      "op.deduce_line_perp_plane_two_lines",
+      "op.deduce_parallel_line_plane_transfer",
+      "op.deduce_planar_perp_from_perp_plane",
+      "op.derive_cone_subsolid_from_section",
+      "op.divide_segment_ratio",
+      "op.inscribed_sphere_polyhedron",
+      "op.intersect_coplanar_lines",
+      "op.intersect_line_plane",
+      "op.intersect_planes",
+      "op.line_parallel_through_point",
+      "op.line_perp_plane_through_point",
+      "op.line_through_points",
+      "op.midpoint_segment",
+      "op.plane_through_line_parallel_line",
+      "op.plane_through_point_parallel_plane",
+      "op.plane_through_point_parallel_two_lines",
+      "op.plane_through_point_perp_line",
+      "op.plane_through_three_points",
+      "op.point_reflection",
+      "op.polyhedron_plane_section",
+      "op.project_line_to_plane",
+      "op.project_point_to_line",
+      "op.project_point_to_plane",
+      "op.sphere_plane_intersection",
+      "op.sphere_plane_tangency",
+      "op.translate_point_by_vector",
+      "op.triangle_centroid",
+      "op.triangle_circumcenter",
+      "op.triangle_orthocenter"
+    ],
+    "goal_inventory": [
+      {
+        "goal_kind": "angle_line_plane",
+        "bucket": "SUPPORTED_V2",
+        "witness_only_aware": true
+      },
+      {
+        "goal_kind": "angle_lines",
+        "bucket": "SUPPORTED_V2",
+        "witness_only_aware": true
+      },
+      {
+        "goal_kind": "angle_plane_plane",
+        "bucket": "SUPPORTED_V2",
+        "witness_only_aware": true
+      },
+      {
+        "goal_kind": "circumscribed_sphere_radius",
+        "bucket": "SUPPORTED_V2",
+        "witness_only_aware": true
+      },
+      {
+        "goal_kind": "circumscribed_sphere_surface_area",
+        "bucket": "SUPPORTED_V2",
+        "witness_only_aware": true
+      },
+      {
+        "goal_kind": "circumscribed_sphere_volume",
+        "bucket": "SUPPORTED_V2",
+        "witness_only_aware": true
+      },
+      {
+        "goal_kind": "construct_curved_section",
+        "bucket": "SUPPORTED_V2",
+        "witness_only_aware": true
+      },
+      {
+        "goal_kind": "construct_intersection_line",
+        "bucket": "SUPPORTED_V2",
+        "witness_only_aware": true
+      },
+      {
+        "goal_kind": "construct_point",
+        "bucket": "SUPPORTED_V2",
+        "witness_only_aware": true
+      },
+      {
+        "goal_kind": "construct_section",
+        "bucket": "SUPPORTED_V2",
+        "witness_only_aware": true
+      },
+      {
+        "goal_kind": "construct_sphere_plane_circle",
+        "bucket": "SUPPORTED_V2",
+        "witness_only_aware": true
+      },
+      {
+        "goal_kind": "curved_circumscribed_sphere_radius",
+        "bucket": "RESEARCH_V3",
+        "witness_only_aware": true
+      },
+      {
+        "goal_kind": "curved_circumscribed_sphere_surface_area",
+        "bucket": "RESEARCH_V3",
+        "witness_only_aware": true
+      },
+      {
+        "goal_kind": "curved_circumscribed_sphere_volume",
+        "bucket": "RESEARCH_V3",
+        "witness_only_aware": true
+      },
+      {
+        "goal_kind": "curved_residual_volume",
+        "bucket": "RESEARCH_V3",
+        "witness_only_aware": true
+      },
+      {
+        "goal_kind": "curved_section_area",
+        "bucket": "SUPPORTED_V2",
+        "witness_only_aware": true
+      },
+      {
+        "goal_kind": "curved_section_radius",
+        "bucket": "RESEARCH_V3",
+        "witness_only_aware": true
+      },
+      {
+        "goal_kind": "curved_solid_lateral_area",
+        "bucket": "RESEARCH_V3",
+        "witness_only_aware": true
+      },
+      {
+        "goal_kind": "curved_solid_surface_area",
+        "bucket": "RESEARCH_V3",
+        "witness_only_aware": true
+      },
+      {
+        "goal_kind": "curved_solid_volume",
+        "bucket": "RESEARCH_V3",
+        "witness_only_aware": true
+      },
+      {
+        "goal_kind": "curved_volume_ratio",
+        "bucket": "RESEARCH_V3",
+        "witness_only_aware": true
+      },
+      {
+        "goal_kind": "distance_line_plane",
+        "bucket": "SUPPORTED_V2",
+        "witness_only_aware": true
+      },
+      {
+        "goal_kind": "distance_planes",
+        "bucket": "SUPPORTED_V2",
+        "witness_only_aware": true
+      },
+      {
+        "goal_kind": "distance_point_line",
+        "bucket": "SUPPORTED_V2",
+        "witness_only_aware": true
+      },
+      {
+        "goal_kind": "distance_point_plane",
+        "bucket": "SUPPORTED_V2",
+        "witness_only_aware": true
+      },
+      {
+        "goal_kind": "distance_skew_lines",
+        "bucket": "SUPPORTED_V2",
+        "witness_only_aware": true
+      },
+      {
+        "goal_kind": "inscribed_sphere_radius",
+        "bucket": "SUPPORTED_V2",
+        "witness_only_aware": true
+      },
+      {
+        "goal_kind": "inscribed_sphere_surface_area",
+        "bucket": "SUPPORTED_V2",
+        "witness_only_aware": true
+      },
+      {
+        "goal_kind": "inscribed_sphere_volume",
+        "bucket": "SUPPORTED_V2",
+        "witness_only_aware": true
+      },
+      {
+        "goal_kind": "length_ratio",
+        "bucket": "RESEARCH_V3",
+        "witness_only_aware": true
+      },
+      {
+        "goal_kind": "point_distance",
+        "bucket": "SUPPORTED_V2",
+        "witness_only_aware": true
+      },
+      {
+        "goal_kind": "polygon_area",
+        "bucket": "SUPPORTED_V2",
+        "witness_only_aware": true
+      },
+      {
+        "goal_kind": "section_area",
+        "bucket": "SUPPORTED_V2",
+        "witness_only_aware": true
+      },
+      {
+        "goal_kind": "segment_length",
+        "bucket": "SUPPORTED_V2",
+        "witness_only_aware": true
+      },
+      {
+        "goal_kind": "solid_volume",
+        "bucket": "SUPPORTED_V2",
+        "witness_only_aware": true
+      },
+      {
+        "goal_kind": "sphere_plane_section_area",
+        "bucket": "SUPPORTED_V2",
+        "witness_only_aware": true
+      },
+      {
+        "goal_kind": "sphere_plane_section_circumference",
+        "bucket": "SUPPORTED_V2",
+        "witness_only_aware": true
+      },
+      {
+        "goal_kind": "sphere_plane_section_radius",
+        "bucket": "SUPPORTED_V2",
+        "witness_only_aware": true
+      },
+      {
+        "goal_kind": "sphere_plane_tangent_point",
+        "bucket": "SUPPORTED_V2",
+        "witness_only_aware": true
+      },
+      {
+        "goal_kind": "unsupported_goal",
+        "bucket": "SUPPORTED_V2",
+        "witness_only_aware": false
+      }
+    ]
+  },
+  "cohort_diagnostics": {
+    "development_185": {
+      "positive_total": 171,
+      "positive_solved": 171,
+      "multiplan_ge2": 81,
+      "miss_count": 0,
+      "misses": [],
+      "presentation_issue_cases": [
+        {
+          "case_id": "P75_38_aux_planes_cube",
+          "cohort": "Prospective_75",
+          "critical": 0,
+          "major": 1,
+          "issues": [
+            {
+              "code": "MISSING_REUSED_OBJECT_REACTIVATION",
+              "check": "L2_reused_object_reactivated",
+              "severity": "MAJOR",
+              "detail": "Object 'mp_target_1' retired at step 4 is required at step 5 without reactivation."
+            }
+          ]
+        },
+        {
+          "case_id": "P75_39_aux_planes_rect",
+          "cohort": "Prospective_75",
+          "critical": 0,
+          "major": 1,
+          "issues": [
+            {
+              "code": "MISSING_REUSED_OBJECT_REACTIVATION",
+              "check": "L2_reused_object_reactivated",
+              "severity": "MAJOR",
+              "detail": "Object 'mp_target_1' retired at step 4 is required at step 5 without reactivation."
+            }
+          ]
+        }
+      ]
+    },
+    "Prospective_75": {
+      "positive_total": 75,
+      "positive_solved": 75,
+      "multiplan_ge2": 51,
+      "miss_count": 0,
+      "misses": [],
+      "presentation_issue_cases": [
+        {
+          "case_id": "P75_38_aux_planes_cube",
+          "cohort": "Prospective_75",
+          "critical": 0,
+          "major": 1,
+          "issues": [
+            {
+              "code": "MISSING_REUSED_OBJECT_REACTIVATION",
+              "check": "L2_reused_object_reactivated",
+              "severity": "MAJOR",
+              "detail": "Object 'mp_target_1' retired at step 4 is required at step 5 without reactivation."
+            }
+          ]
+        },
+        {
+          "case_id": "P75_39_aux_planes_rect",
+          "cohort": "Prospective_75",
+          "critical": 0,
+          "major": 1,
+          "issues": [
+            {
+              "code": "MISSING_REUSED_OBJECT_REACTIVATION",
+              "check": "L2_reused_object_reactivated",
+              "severity": "MAJOR",
+              "detail": "Object 'mp_target_1' retired at step 4 is required at step 5 without reactivation."
+            }
+          ]
+        }
+      ]
+    },
+    "Fresh56": {
+      "positive_total": 50,
+      "positive_solved": 50,
+      "multiplan_ge2": 16,
+      "miss_count": 0,
+      "misses": [],
+      "presentation_issue_cases": []
+    },
+    "CPPFV_20": {
+      "positive_total": 17,
+      "positive_solved": 17,
+      "multiplan_ge2": 8,
+      "miss_count": 0,
+      "misses": [],
+      "presentation_issue_cases": []
+    },
+    "SPCSC_16": {
+      "positive_total": 14,
+      "positive_solved": 13,
+      "multiplan_ge2": 6,
+      "miss_count": 1,
+      "misses": [
+        {
+          "case_id": "SPCSC_IQ_05_PYR_TRUE_OBTUSE_DIHEDRAL",
+          "cohort": "SPCSC_16",
+          "expected_positive": true,
+          "solved": false,
+          "status": "UNSUPPORTED_OPERATOR",
+          "plans_count": 0,
+          "expanded_states": 0,
+          "first_plan_expansions": null,
+          "search_ms": 0.01,
+          "l0_l4_ok": false,
+          "pres_crit": 0,
+          "pres_maj": 0,
+          "leak_issues": 0,
+          "best_answer": null,
+          "best_ops": [],
+          "failure_layer": "L4_PLANNER_UNSUPPORTED_OPERATOR",
+          "prereq_diag": {
+            "pending_count": 0,
+            "rejection_reasons": [],
+            "stop_reason": null,
+            "expanded_states": 0,
+            "generated_candidates": 0,
+            "prereq_active_ops": [],
+            "prereq_est_steps": 1.0,
+            "goal_kinds": [
+              "dihedral_angle"
+            ]
+          }
+        }
+      ],
+      "presentation_issue_cases": []
+    },
+    "GACLQ_18": {
+      "positive_total": 15,
+      "positive_solved": 15,
+      "multiplan_ge2": 8,
+      "miss_count": 0,
+      "misses": [],
+      "presentation_issue_cases": []
+    },
+    "ln_057_to_064": [
+      {
+        "case_id": "ln_057",
+        "layer": "NONE",
+        "bridge_code": null,
+        "pending_count": 1,
+        "goal_kinds": [
+          "solid_volume"
+        ],
+        "solved": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "expanded_states": 96,
+        "best_answer": "8a³√3",
+        "best_ops": [
+          "op.midpoint_segment(a=E,b=F)",
+          "op.project_point_to_plane(plane=day_EFG,point=K)"
+        ],
+        "oracle_exact": "8√3a³"
+      },
+      {
+        "case_id": "ln_058",
+        "layer": "NONE",
+        "bridge_code": null,
+        "pending_count": 1,
+        "goal_kinds": [
+          "solid_volume"
+        ],
+        "solved": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "expanded_states": 24,
+        "best_answer": "32a³√3/3",
+        "best_ops": [
+          "op.midpoint_segment(a=D,b=E)",
+          "op.project_point_to_plane(plane=day_DEFG,point=P)"
+        ],
+        "oracle_exact": "32√3a³/3"
+      },
+      {
+        "case_id": "ln_059",
+        "layer": "NONE",
+        "bridge_code": null,
+        "pending_count": 1,
+        "goal_kinds": [
+          "solid_volume"
+        ],
+        "solved": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "expanded_states": 114,
+        "best_answer": "6a³√3",
+        "best_ops": [
+          "op.triangle_centroid(a=K,b=L,c=M)",
+          "op.project_point_to_plane(plane=day_KLM,point=T)"
+        ],
+        "oracle_exact": "6√3a³"
+      },
+      {
+        "case_id": "ln_060",
+        "layer": "NONE",
+        "bridge_code": null,
+        "pending_count": 1,
+        "goal_kinds": [
+          "solid_volume"
+        ],
+        "solved": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "expanded_states": 97,
+        "best_answer": "8a³",
+        "best_ops": [
+          "op.midpoint_segment(a=N,b=P)",
+          "op.project_point_to_plane(plane=day_MNP,point=Q)"
+        ],
+        "oracle_exact": "8a³"
+      },
+      {
+        "case_id": "ln_061",
+        "layer": "NONE",
+        "bridge_code": null,
+        "pending_count": 1,
+        "goal_kinds": [
+          "solid_volume"
+        ],
+        "solved": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "expanded_states": 24,
+        "best_answer": "64a³",
+        "best_ops": [
+          "op.midpoint_segment(a=E,b=F)",
+          "op.project_point_to_plane(plane=day_EFGH,point=D)"
+        ],
+        "oracle_exact": "64a³"
+      },
+      {
+        "case_id": "ln_062",
+        "layer": "NONE",
+        "bridge_code": null,
+        "pending_count": 1,
+        "goal_kinds": [
+          "angle_line_plane"
+        ],
+        "solved": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "expanded_states": 6,
+        "best_answer": "60°",
+        "best_ops": [
+          "op.midpoint_segment(a=E,b=G)",
+          "op.project_line_to_plane(line=ln_K_F,plane=day_EFG)"
+        ],
+        "oracle_exact": "60°"
+      },
+      {
+        "case_id": "ln_063",
+        "layer": "NONE",
+        "bridge_code": null,
+        "pending_count": 1,
+        "goal_kinds": [
+          "solid_volume"
+        ],
+        "solved": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "expanded_states": 139,
+        "best_answer": "9a³√3/4",
+        "best_ops": [
+          "op.triangle_centroid(a=P,b=Q,c=R)",
+          "op.project_point_to_plane(plane=day_PQR,point=E)"
+        ],
+        "oracle_exact": "9√3a³/4"
+      },
+      {
+        "case_id": "ln_064",
+        "layer": "L0_LOCAL_PARSER",
+        "status": "LOCAL_PARSE_PARTIAL",
+        "reason": "SOURCE_OBJECT_MISMATCH"
+      }
+    ],
+    "p75_spotlights": {
+      "P75_05_dpp_rhomb": {
+        "case_id": "P75_05_dpp_rhomb",
+        "cohort": "Prospective_75",
+        "expected_positive": true,
+        "solved": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 2,
+        "expanded_states": 46,
+        "first_plan_expansions": 2,
+        "search_ms": 40.83,
+        "l0_l4_ok": true,
+        "pres_crit": 0,
+        "pres_maj": 0,
+        "leak_issues": 0,
+        "best_answer": "120a√1201/1201",
+        "best_ops": [
+          "op.project_point_to_plane(plane=mat_TFG,point=E)"
+        ],
+        "failure_layer": "NONE"
+      },
+      "P75_23_int_mid_sq": {
+        "case_id": "P75_23_int_mid_sq",
+        "cohort": "Prospective_75",
+        "expected_positive": true,
+        "solved": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "expanded_states": 3,
+        "first_plan_expansions": 3,
+        "search_ms": 8.6,
+        "l0_l4_ok": true,
+        "pres_crit": 0,
+        "pres_maj": 0,
+        "leak_issues": 0,
+        "best_answer": "intersection_line:ln(p=0,0,1|d=1,0,0)",
+        "best_ops": [
+          "op.midpoint_segment(a=T,b=G)",
+          "op.intersect_planes(plane1=mat_TGH,plane2=mat_TEF)"
+        ],
+        "failure_layer": "NONE"
+      },
+      "P75_34_proj_cuboid_foot": {
+        "case_id": "P75_34_proj_cuboid_foot",
+        "cohort": "Prospective_75",
+        "expected_positive": true,
+        "solved": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "expanded_states": 3,
+        "first_plan_expansions": 3,
+        "search_ms": 4.51,
+        "l0_l4_ok": true,
+        "pres_crit": 0,
+        "pres_maj": 0,
+        "leak_issues": 0,
+        "best_answer": "2a√6/3",
+        "best_ops": [
+          "op.plane_through_three_points(a=M',b=N,c=Q)",
+          "op.project_point_to_plane(plane=pl_M'NQ,point=M)"
+        ],
+        "failure_layer": "NONE"
+      },
+      "P75_47_mg_rtri": {
+        "case_id": "P75_47_mg_rtri",
+        "cohort": "Prospective_75",
+        "expected_positive": true,
+        "solved": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "expanded_states": 250,
+        "first_plan_expansions": 9,
+        "search_ms": 343.29,
+        "l0_l4_ok": true,
+        "pres_crit": 0,
+        "pres_maj": 0,
+        "leak_issues": 0,
+        "best_answer": "12a√17/17",
+        "best_ops": [
+          "op.project_point_to_plane(plane=mat_KFG,point=E)",
+          "op.intersect_planes(plane1=mat_KFG,plane2=day_EFG)",
+          "op.construct_dihedral_linear_angle(edge=ln_F_G,plane1=mat_KFG,plane2=day_EFG,vertex=F)",
+          "op.triangle_circumcenter(a=E,b=F,c=G)",
+          "op.line_perp_plane_through_point(plane=day_EFG,point=O_base)",
+          "op.midpoint_segment(a=K,b=G)",
+          "op.plane_through_point_perp_line(line=ln_K_G,point=M_K_G)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_K_G,center=M_K_G,edge_a=K,edge_b=G,midpoint=M_K_G,solid=solid_main)"
+        ],
+        "failure_layer": "NONE"
+      }
+    }
+  },
+  "b3_failure_attribution_10_layers": {
+    "layers": [
+      "L0_LOCAL_PARSER",
+      "L1_L2_BRIDGE_OR_PENDING",
+      "L3_STATE_OR_CHART_PREMISE",
+      "L4_PLANNER_NO_PLAN_EXHAUSTED",
+      "L5_PREREQ_OR_CANDIDATE_GAP",
+      "L6_VERIFIER_REJECT",
+      "L7_PRESENTATION_VALIDATION",
+      "L8_SCENE3D_PROJECTION",
+      "L9_STUDENT_PROJECTION_LEAK",
+      "L10_INFRA_RUNTIME"
+    ],
+    "observed_miss_layer_counts": {}
+  },
+  "b1_architecture_findings_q1_q10": {
+    "Q1_state_representation": "PlannerSearchState stores immutable dicts of Exact objects, canonical geometric keys, relations tuple, ConstructionProofGraph, deferred PendingConstruction items, and label_aliases.",
+    "Q2_goal_representation": "GoalSpec captures typed goal_kind (30 V2 + 10 Research V3), symbolic point/line/plane/solid/section operands, and length_unit without any scalar oracle.",
+    "Q3_operator_library": "35 exact operators across 7 geometric tiers backed by Registry /33 + Exact Kernel + VerificationError degeneracy checks.",
+    "Q4_prerequisite_dag": "prerequisites.py constructs target-resolved AND/OR prerequisite graphs with shared subgoal tracking and admissible-style structural heuristic.",
+    "Q5_search_and_pruning": "Best-first prioritized search (M0 + Rel98/PolicyGuide) with partial-order reduction, action equivalence hashing, lazy pending closure, and Stage-B progress cutoff.",
+    "Q6_multi_step_composition": "Gaps audited empirically in misses & single-plan traces across dev_185, Prospective_75, Fresh56, and ln_057..064.",
+    "Q7_multigoal_sharing": "GoalSpec lists evaluate conjointly via prerequisite shared_goal_indices and preserve_multigoal_focus_across_plans.",
+    "Q8_multiplan_diversity": "Method-family tagging & distinct action footprints rank alternative plans.",
+    "Q9_pedagogical_translation": "presentation_adapter + educational_presentation project proof DAG + presentation DAG -> 3-level Vietnamese steps + progressive Scene3D formations.",
+    "Q10_model2_interaction": "Rel98 scores pre-execution 98D state-action features to adjust frontier priority; zero effect on candidate legality, exactness, or completeness (protected by L0-L4 verifier & M0 stall fallback)."
+  }
+}

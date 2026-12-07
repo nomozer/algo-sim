@@ -91,8 +91,9 @@ def test_default_local_only_serves_keyless_and_invalidates_162_cache(monkeypatch
         )
         s.commit()
 
+    from app.accounts.policy import Role
     with TestClient(M.app) as client:
-        sign_in(client)
+        sign_in(client, role=Role.TEACHER)
         r = client.post("/api/analyze", json={"input": {"type": "text", "content": TEXT}})
         assert r.status_code == 200
         body = r.json()

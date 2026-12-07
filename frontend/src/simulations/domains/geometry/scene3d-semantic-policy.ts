@@ -41,10 +41,12 @@ import {
   hienBieuThucDaiLuong,
   hybridViewOfScene,
   isDynamicPlannerScene,
+  isObjectActiveAtStepByContract,
   isSceneWorldTransformed,
   isVectorLeakString,
   learnerTextIsSafe,
   measurementOnlyPlanes,
+  normalizeOfficialSampleSemanticContract,
   objectsAt,
   propagateSceneLineage,
   registerExactSceneOrigin,
@@ -65,6 +67,7 @@ import {
   type SceneObject,
   type Vec3,
 } from "./scene3d-model";
+export { isObjectActiveAtStepByContract, normalizeOfficialSampleSemanticContract };
 import { annotationsAt, DEFAULT_ANNOTATION_VIEW } from "./scene3d-annotations";
 import { auxiliaryHiddenAt, auxiliaryObjects, measurementOnlyLines } from "./scene3d-auxiliary";
 import { diemTaiDinhThietDien, entitiesPresentAt, isSubEntity, laDiemPhuDungMatPhang, parentSolidOf, sectionDetails, withSubEntities } from "./scene3d-subentities";
@@ -2770,16 +2773,30 @@ export function resolvePlaneSectionVisibility(
   if (!directlySelected) {
     const fSteps = scene.formation?.steps ?? [];
     const curFStep = fSteps.find((s) => s.step_index === k) ?? fSteps[k];
+    const contractActive = isObjectActiveAtStepByContract(scene, planeObj, k);
+    if (contractActive === false) {
+      return {
+        visible: auxiliaryShown,
+        subRole: "CONSTRUCTION_TOOL_PLANE",
+        opacityScale: auxiliaryShown ? 0.45 : 0,
+        lifecycleStage: "retired_scaffold",
+        showPlaneLabel: auxiliaryShown,
+      };
+    }
     const curActiveHere = new Set<string>([
       ...(curFStep?.focus_ids ?? []),
       ...(curFStep?.highlighted_ids ?? []),
       ...(curFStep?.created_ids ?? []),
     ]);
     const vlc = planeObj.visibility_lifecycle as
-      | { hide_after_step?: number | null; reappear_steps?: number[] }
+      | { hide_after_step?: number | null; reappear_steps?: number[]; active_windows?: [number, number][] }
       | undefined;
     const reappearSet = new Set<number>((vlc?.reappear_steps ?? []).map((x) => Number(x)));
     const ha = vlc?.hide_after_step;
+    const inActiveWindow =
+      Array.isArray(vlc?.active_windows) && vlc.active_windows.length > 0
+        ? vlc.active_windows.some(([s, e]) => k >= s && k <= e)
+        : false;
     let retiredByStepList = false;
     for (const fst of fSteps) {
       const si = typeof fst.step_index === "number" ? fst.step_index : -1;
@@ -2787,12 +2804,12 @@ export function resolvePlaneSectionVisibility(
       if ((fst.retired_ids ?? []).includes(planeObj.id)) {
         retiredByStepList = true;
       }
-      if (si === k && (fst.focus_ids ?? []).includes(planeObj.id)) {
+      if (si === k && ((fst.focus_ids ?? []).includes(planeObj.id) || inActiveWindow)) {
         retiredByStepList = false;
       }
     }
-    const pastHideAfter = typeof ha === "number" && k > ha && !reappearSet.has(k);
-    if ((pastHideAfter || retiredByStepList) && !curActiveHere.has(planeObj.id) && !reappearSet.has(k)) {
+    const pastHideAfter = typeof ha === "number" && k > ha && !reappearSet.has(k) && !inActiveWindow;
+    if ((pastHideAfter || retiredByStepList) && !curActiveHere.has(planeObj.id) && !reappearSet.has(k) && !inActiveWindow) {
       return {
         visible: auxiliaryShown,
         subRole: "CONSTRUCTION_TOOL_PLANE",
@@ -2802,7 +2819,7 @@ export function resolvePlaneSectionVisibility(
       };
     }
     const auxEntry = auxiliaryObjects(scene).get(planeObj.id);
-    if (auxEntry?.loai === "dung" && k > auxEntry.xongTai) {
+    if (auxEntry?.loai === "dung" && k > auxEntry.xongTai && contractActive !== true) {
       return {
         visible: auxiliaryShown,
         subRole: "CONSTRUCTION_TOOL_PLANE",
@@ -3700,19 +3717,20 @@ export function resolveStepVisualRoles(
     }
 
     const lc = o.visibility_lifecycle;
+    const contractActive = isObjectActiveAtStepByContract(scene, o, k);
     const lcReappear = lc?.reappear_steps ?? [];
     const isSupersededMathHelper =
       o.visual_role === "superseded_math_helper" || lc?.hide_after_step === -1;
-    if (isSupersededMathHelper && !selectedConnectedAuxIds.has(o.id)) {
+    if ((isSupersededMathHelper || contractActive === false) && o.type !== "plane3" && !selectedConnectedAuxIds.has(o.id) && !auxiliaryShown) {
       result.set(
         o.id,
         enrichEntry(o, {
           objectId: o.id,
-          role: "INACTIVE",
+          role: isSupersededMathHelper ? "INACTIVE" : "SUPPORT",
           presentationTier: "COMPLETED_AUXILIARY",
           visible: false,
           opacityScale: 0,
-          reason: "superseded_math_helper",
+          reason: isSupersededMathHelper ? "superseded_math_helper" : (lc?.lifecycle_reason ?? "retired_auxiliary"),
           showObjectLabel: false,
         }),
       );
@@ -6986,6 +7004,38 @@ export function preferredPointOrderForPolygon(
  * Phân loại hình dạng chính xác của đa giác đồng phẳng trên Q^3 (tôn trọng `chart_metric` affine nếu có).
  * Không dùng số thực dấu phẩy động hay suy đoán từ hình chiếu.
  */
+function hasDistinctFracVecs(pts: readonly FracVec3[]): boolean {
+  for (let i = 0; i < pts.length; i += 1) {
+    for (let j = i + 1; j < pts.length; j += 1) {
+      if (vIsZero(vSub(pts[i], pts[j]))) return false;
+    }
+  }
+  return true;
+}
+
+function isStrictlyConvexSimplePolygon(
+  pts: readonly FracVec3[],
+  edges: readonly FracVec3[],
+  turnVecs: readonly FracVec3[],
+): boolean {
+  const n = pts.length;
+  if (n < 3 || !hasDistinctFracVecs(pts)) return false;
+  const refTurn = turnVecs[0];
+  if (vIsZero(refTurn)) return false;
+  for (let i = 0; i < n; i += 1) {
+    if (vIsZero(turnVecs[i]) || plainDotFrac(turnVecs[i], refTurn)[0] <= 0n) return false;
+  }
+  for (let i = 0; i < n; i += 1) {
+    const nextIdx = (i + 1) % n;
+    for (let k = 0; k < n; k += 1) {
+      if (k === i || k === nextIdx) continue;
+      const cross = vCross(edges[i], vSub(pts[k], pts[i]));
+      if (plainDotFrac(cross, refTurn)[0] <= 0n) return false;
+    }
+  }
+  return true;
+}
+
 export function classifyExactPolygonShape(
   pts: readonly ExactVec3[],
   chartMetric?: Exact[][],
@@ -7041,9 +7091,11 @@ export function classifyExactPolygonShape(
   const adjDots = edges.map((e, i) => metricDot(e, edges[(i + 1) % n], chartMetric));
   const allAnglesEqual = adjDots.every((d) => fEq(d, adjDots[0]));
   const turnVecs = edges.map((e, i) => vCross(e, edges[(i + 1) % n]));
-  const strictlyConvexSameTurn =
-    !vIsZero(turnVecs[0]) && turnVecs.every((tv) => !vIsZero(tv) && plainDotFrac(tv, turnVecs[0])[0] > 0n);
-  const isRegularN = allSidesEqual && allAnglesEqual && strictlyConvexSameTurn;
+  const strictlyConvexSimple = isStrictlyConvexSimplePolygon(v, edges, turnVecs);
+  const exteriorCosPositive = adjDots[0][0] > 0n;
+  const exactHexAngle = n !== 6 || adjDots.every((d) => fEq(fMul(d, [2n, 1n]), sqLens[0]));
+  const isRegularN =
+    allSidesEqual && allAnglesEqual && strictlyConvexSimple && exteriorCosPositive && exactHexAngle;
 
   if (n === 5) return isRegularN ? "ngũ giác đều" : "ngũ giác";
   if (n === 6) return isRegularN ? "lục giác đều" : "lục giác";
@@ -7112,7 +7164,7 @@ function isUncertifiedPolygonSource(polyObj: SceneObject, hostSolid?: SceneObjec
 
 function declaredExactPolygonShape(polyObj: SceneObject, hostSolid?: SceneObject): string | null {
   const txt = `${polyObj.label ?? ""} ${polyObj.role ?? ""} ${hostSolid?.label ?? ""} ${hostSolid?.role ?? ""}`;
-  if (/\bhình\s+vuông\b|\bchóp\s+tứ\s+giác\s+đều\b|\blăng\s+trụ\s+tứ\s+giác\s+đều\b/iu.test(txt)) return "hình vuông";
+  if (/\bhình\s+vuông\b|\bchóp\s+tứ\s+giác\s+đều\b|\blăng\s+trụ\s+tứ\s+giác\s+đều\b|\bhình\s+lập\s+phương\b/iu.test(txt)) return "hình vuông";
   if (/\btam\s+giác(?:\s+[A-Z0-9′']+)?\s+đều\b|\bchóp\s+tam\s+giác\s+đều\b|\blăng\s+trụ\s+tam\s+giác\s+đều\b/iu.test(txt)) {
     return "tam giác đều";
   }
@@ -9359,7 +9411,9 @@ function inspectPolygonMetricCertification(
   isBaseRegion: boolean;
   isBaseMetricCertified: boolean;
   hasAnyMetricCertifiedBase: boolean;
+  hasAnyUncertifiedBase: boolean;
   parallelToCertifiedBase: boolean;
+  hasUncertifiedParallelBase: boolean;
   parallelBaseProvenShape: string | null;
   parallelBaseSideCount: number | null;
   hasCertifiedVerticalWitness: boolean;
@@ -9387,7 +9441,11 @@ function inspectPolygonMetricCertification(
   const baseVertexIds = new Set<string>();
   const pSample = (polyObj.polygon ?? polyObj.vertices)?.[0];
   let parallelToCertifiedBase = false;
+  let hasUncertifiedParallelBase = false;
   let hasAnyMetricCertifiedBase = false;
+  let hasAnyUncertifiedBase = false;
+  let parallelBaseCount = 0;
+  let parallelHasAnyUncertified = false;
   let parallelBaseProvenShape: string | null = null;
   let parallelBaseSideCount: number | null = null;
   for (const base of scene.objects) {
@@ -9402,7 +9460,11 @@ function inspectPolygonMetricCertification(
       (baseProv.provenance === "GIVEN" || baseProv.provenance === "DERIVED_VERIFIED")
       && baseProv.certifiedShape !== null
       && baseProv.certifiedShape === bCoordShape;
-    if (baseIsCertified) hasAnyMetricCertifiedBase = true;
+    if (baseIsCertified) {
+      hasAnyMetricCertifiedBase = true;
+    } else {
+      hasAnyUncertifiedBase = true;
+    }
     const depNames = (base.depends ?? []).map((id) => shortSym(byId.get(id))).filter(Boolean);
     const cyc = depNames.length >= 3
       ? canonicalizeCycleNames(depNames, preferredPointOrderForPolygon(scene, base)).join("")
@@ -9417,15 +9479,24 @@ function inspectPolygonMetricCertification(
       || !pSample
       || !fIsZero(plainDotFrac(vSub(parseFracVec3(pSample), b0), bNormal));
     if (!vIsZero(polyNormal) && !vIsZero(bNormal) && vParallel(polyNormal, bNormal) && strictlyParallel) {
+      parallelBaseCount += 1;
       parallelBaseProvenShape = bShape;
       parallelBaseSideCount = bPts.length;
       if (baseIsCertified) {
         parallelToCertifiedBase = true;
+      } else {
+        parallelHasAnyUncertified = true;
+        if (hasUncertifiedObjectSource(base) || hasContradictoryObjectProvenance(base)) {
+          hasUncertifiedParallelBase = true;
+        }
       }
       if (!isBaseRegion) {
         supportingPremises.push(`Mặt phẳng đa giác song song với mặt đáy (${cyc})`);
       }
     }
+  }
+  if (parallelBaseCount > 1 && parallelHasAnyUncertified) {
+    hasUncertifiedParallelBase = true;
   }
 
   let hasCertifiedVerticalWitness = false;
@@ -9501,7 +9572,9 @@ function inspectPolygonMetricCertification(
     isBaseRegion,
     isBaseMetricCertified,
     hasAnyMetricCertifiedBase,
+    hasAnyUncertifiedBase,
     parallelToCertifiedBase,
+    hasUncertifiedParallelBase,
     parallelBaseProvenShape,
     parallelBaseSideCount,
     hasCertifiedVerticalWitness,
@@ -9602,16 +9675,29 @@ export function deriveExactPolygonMathBasis(
 
   const coordinateShape = classifyExactPolygonShape(pts, scene.chart_metric);
   const cert = inspectPolygonMetricCertification(scene, polyObj, areaVec);
-  const hasAnyPolyBase = scene.objects.some(
+  const selfUncertified =
+    hasUncertifiedObjectSource(polyObj) || hasContradictoryObjectProvenance(polyObj);
+  const hasPolyhedralSolid = scene.objects.some(
+    (s) => !isSubEntity(s.id) && s.type === "solid",
+  );
+  const polyBaseObjects = scene.objects.filter(
     (b) => !isSubEntity(b.id) && b.surface_role === "BASE_REGION" && b.type === "polygon3",
   );
   const isParallelToPolyBase = !cert.isBaseRegion && cert.parallelBaseProvenShape !== null;
-  const metricCertified = cert.isBaseRegion
-    ? cert.isBaseMetricCertified
-    : isParallelToPolyBase
-      ? cert.parallelToCertifiedBase
-      : (cert.hasCertifiedVerticalWitness && (!hasAnyPolyBase || cert.hasAnyMetricCertifiedBase))
-        || (n === 3 && cert.hasCertifiedConeSymmetry);
+  const metricCertified = selfUncertified
+    ? false
+    : cert.isBaseRegion
+      ? cert.isBaseMetricCertified
+      : isParallelToPolyBase
+        ? cert.parallelToCertifiedBase && !cert.hasUncertifiedParallelBase
+        : (
+            cert.hasCertifiedVerticalWitness
+            && (
+              (polyBaseObjects.length > 0 && cert.hasAnyMetricCertifiedBase && !cert.hasAnyUncertifiedBase)
+              || (polyBaseObjects.length === 0 && !hasPolyhedralSolid)
+            )
+          )
+          || (n === 3 && cert.hasCertifiedConeSymmetry);
 
   const edgeNames = allNamed ? names.map((nm, i) => `${nm}${names[(i + 1) % n]}`) : [];
 
@@ -9811,6 +9897,8 @@ export function deriveExactPolygonMathBasis(
         || isCertifiedRightPair(edges[0], edges[1])
         || isCertifiedRightPair(edges[1], edges[2]);
       provenShape = hasCertRightAngle ? "tam giác vuông" : "tam giác";
+    } else if (n >= 5) {
+      provenShape = n === 5 ? "ngũ giác" : n === 6 ? "lục giác" : `đa giác ${n} cạnh`;
     }
     if (coordinateShape && coordinateShape !== provenShape) {
       const provenAlreadyRight = Boolean(provenShape && provenShape.includes("vuông"));
@@ -9887,6 +9975,34 @@ export function deriveExactPolygonMathBasis(
           metricFacts.push(`${A2}${A0} ⊥ ${A2}${A1} tại ${A2}`);
         }
       }
+    } else if (n >= 5) {
+      const topoNoun = n === 5 ? "ngũ giác" : n === 6 ? "lục giác" : `đa giác ${n} cạnh`;
+      const allSidesEqual = sqLens.every((l) => fEq(l, sqLens[0]));
+      const adjDots = edges.map((e, i) => metricDot(e, edges[(i + 1) % n], scene.chart_metric));
+      const allAnglesEqual = adjDots.every((d) => fEq(d, adjDots[0]));
+      const turnVecs = edges.map((e, i) => vCross(e, edges[(i + 1) % n]));
+      const strictlyConvexSimple = isStrictlyConvexSimplePolygon(v, edges, turnVecs);
+      const exteriorCosPositive = adjDots[0][0] > 0n;
+      const exactHexAngle = n !== 6 || adjDots.every((d) => fEq(fMul(d, [2n, 1n]), sqLens[0]));
+      const isRegularN =
+        allSidesEqual && allAnglesEqual && strictlyConvexSimple && exteriorCosPositive && exactHexAngle;
+      if (metricCertified && isRegularN && provenShape?.includes("đều")) {
+        metricFacts.push(edgeNames.join(" = "));
+        metricFacts.push(
+          n === 6
+            ? "các góc trong đều bằng 120°"
+            : n === 5
+              ? "các góc trong đều bằng 108°"
+              : "các góc trong bằng nhau",
+        );
+      } else if (metricCertified && allSidesEqual) {
+        metricFacts.push(edgeNames.join(" = "));
+        if (provenShape?.includes("đều")) {
+          provenShape = topoNoun;
+        }
+      } else if (provenShape?.includes("đều")) {
+        provenShape = topoNoun;
+      }
     }
   } else if (provenShape) {
     if (provenShape === "hình vuông") metricFacts.push("hai cặp cạnh đối song song, 4 cạnh bằng nhau và có góc vuông");
@@ -9900,7 +10016,17 @@ export function deriveExactPolygonMathBasis(
       );
     } else if (provenShape.startsWith("hình thang")) {
       metricFacts.push("có một cặp cạnh đối song song");
+    } else if (provenShape === "lục giác đều") {
+      metricFacts.push("6 cạnh bằng nhau và các góc trong đều bằng 120°");
+    } else if (provenShape === "ngũ giác đều") {
+      metricFacts.push("5 cạnh bằng nhau và các góc trong đều bằng 108°");
+    } else if (provenShape.includes("đều") && n >= 5) {
+      metricFacts.push(`${n} cạnh bằng nhau và các góc trong bằng nhau`);
     }
+  }
+
+  if (n >= 5 && provenShape?.includes("đều") && metricFacts.length === 0) {
+    provenShape = n === 5 ? "ngũ giác" : n === 6 ? "lục giác" : `đa giác ${n} cạnh`;
   }
 
   const epistemicLevel: EpistemicConclusionLevel = cert.isBaseRegion
@@ -11328,8 +11454,9 @@ export function resolveCertifiedRightAngleMarkers(
  * Tuyệt đối fail-closed khi `hasUncertifiedObjectSource` hoặc thiếu tia hình học xác định góc.
  */
 export function resolveVerifiedAngleArcs(
-  scene: Pick<Scene3D, "objects" | "chart_metric">,
+  scene: Pick<Scene3D, "objects" | "chart_metric" | "formation" | "semantic_presentation_contract">,
   visibleObjects: readonly SceneObject[],
+  options?: { stepIndex?: number },
 ): VerifiedAngleArcSpec[] {
   const exactScene = exactSceneOriginOf(scene);
   const byId = new Map(scene.objects.map((x) => [x.id, x]));
@@ -11403,6 +11530,75 @@ export function resolveVerifiedAngleArcs(
       sourceQuantityId,
     });
   };
+
+  // 0) Ưu tiên hợp đồng nhân chứng góc cấu trúc (`step.angle_witness_meta`), hoàn toàn không phụ thuộc `q.value` hay regex nhãn (hoạt động nguyên vẹn cả ở chế độ Học sinh!)
+  const fSteps = scene.formation?.steps ?? [];
+  const maxStepIdx = options?.stepIndex ?? (fSteps.length > 0 ? fSteps.length - 1 : 0);
+  for (let i = fSteps.length - 1; i >= 0; i -= 1) {
+    const fst = fSteps[i];
+    if (!fst) continue;
+    const sIdx = typeof fst.step_index === "number" ? fst.step_index : i;
+    if (sIdx > maxStepIdx) continue;
+    const meta = fst.angle_witness_meta;
+    if (!meta || meta.arc_expected === false) continue;
+    const vId = meta.vertex_id ?? meta.apex_id ?? meta.foot_id;
+    if (!vId || !visSet.has(vId)) continue;
+    const vPt = byId.get(vId);
+    const exVPt = exactById.get(vId) ?? vPt;
+    if (!vPt || !exVPt?.xyz) continue;
+
+    const resolveEndpointFromRay = (rayId: string | undefined, tipId: string | undefined): [SceneObject, FracVec3] | null => {
+      if (tipId && visSet.has(tipId)) {
+        const tp = byId.get(tipId);
+        const exTp = exactById.get(tipId) ?? tp;
+        if (tp?.xyz && exTp?.xyz && (!rayId || visSet.has(rayId))) {
+          return [tp, parseFracVec3(exTp.xyz)];
+        }
+      }
+      if (rayId && visSet.has(rayId)) {
+        const ro = byId.get(rayId);
+        if (ro && (ro.type === "segment3" || ro.type === "line3")) {
+          const pair = endpointPairOfLinear(ro, byId);
+          if (pair && (pair[0] === vId || pair[1] === vId)) {
+            const otherId = pair[0] === vId ? pair[1] : pair[0];
+            const op = byId.get(otherId);
+            const exOp = exactById.get(otherId) ?? op;
+            if (op?.xyz && exOp?.xyz) {
+              return [op, parseFracVec3(exOp.xyz)];
+            }
+          }
+        }
+      }
+      return null;
+    };
+
+    const r1 = resolveEndpointFromRay(meta.ray1_id, meta.tip1_id);
+    const r2 = resolveEndpointFromRay(meta.ray2_id, meta.tip2_id);
+    if (!r1 || !r2 || r1[0].id === r2[0].id || !r1[0].xyz || !r2[0].xyz) continue;
+    const vEx = parseFracVec3(exVPt.xyz);
+    const d1Ex = vSub(r1[1], vEx);
+    const d2Ex = vSub(r2[1], vEx);
+    if (vIsZero(d1Ex) || vIsZero(d2Ex) || vIsZero(vCross(d1Ex, d2Ex))) continue;
+    if (fIsZero(metricDot(d1Ex, d2Ex, exactScene.chart_metric))) continue;
+
+    const gkMeta = String(meta.goal_kind ?? "");
+    const arcKind: VerifiedAngleArcSpec["kind"] =
+      gkMeta === "angle_line_plane"
+        ? "line_plane"
+        : gkMeta === "angle_lines" || gkMeta === "angle_line_line"
+          ? "line_line"
+          : "dihedral";
+    const acuteOnly = arcKind !== "dihedral" && meta.goal_kind !== "dihedral_angle";
+    emitArc(
+      `arc_meta:${meta.goal_id ?? sIdx}:${vId}`,
+      arcKind,
+      vPt,
+      toVec3(r1[0].xyz),
+      toVec3(r2[0].xyz),
+      meta.goal_id ?? `step_${sIdx}`,
+      acuteOnly,
+    );
+  }
 
   const exactPlaneNormalAndPoint = (plObj: SceneObject): { p0: FracVec3; n: FracVec3 } | null => {
     const ex = exactById.get(plObj.id) ?? plObj;
@@ -20407,6 +20603,13 @@ function resolveStudentObjectPresentationCore(
       });
     }
 
+    const isSolidVertex = presentObjs.some(
+      (s) =>
+        (s.type === "solid" || (s.type === "polygon3" && s.surface_role === "BASE_REGION"))
+        && ((s.vertex_ids ?? s.depends ?? []).includes(obj!.id)),
+    );
+    const isFreeSolidVertex = isSolidVertex && obj.origin === "free";
+
     const perpWitnessSeg = presentObjs.find((s) => {
       if (s.type !== "segment3" && s.type !== "line3") return false;
       if ((s.formation_roles ?? []).includes("CONSTRUCT_HEIGHT")) return false;
@@ -20417,7 +20620,7 @@ function resolveStudentObjectPresentationCore(
       const exFoot = (exS.perpendicular_witness ?? exS.annotation?.witness)?.foot;
       return Boolean(exFoot && exPtObj.xyz && exFoot.join("|") === exPtObj.xyz.join("|"));
     });
-    if (obj.perpendicular_witness || perpWitnessSeg) {
+    if (obj.perpendicular_witness || (perpWitnessSeg && !isFreeSolidVertex)) {
       const pw = obj.perpendicular_witness ?? perpWitnessSeg?.perpendicular_witness ?? perpWitnessSeg?.annotation?.witness;
       const fromObj = pw?.from && presentIds.has(pw.from) ? byId.get(pw.from) : undefined;
       const onObj = pw?.on && presentIds.has(pw.on) ? byId.get(pw.on) : undefined;
@@ -20460,11 +20663,6 @@ function resolveStudentObjectPresentationCore(
       });
     }
 
-    const isSolidVertex = presentObjs.some(
-      (s) =>
-        (s.type === "solid" || (s.type === "polygon3" && s.surface_role === "BASE_REGION"))
-        && ((s.vertex_ids ?? s.depends ?? []).includes(obj!.id)),
-    );
     const cleanedRole = stripStudentSpoilerSuffix(obj.role);
     const hasSpecificRole = Boolean(cleanedRole && cleanedRole !== "Điểm" && cleanedRole !== cleanLearnerText(obj.label));
     if (isSolidVertex && !hasSpecificRole) {
@@ -21520,8 +21718,10 @@ export function buildStepEntityGroups(
 
   const isRenderableDockEntity = (o: SceneObject | undefined): o is SceneObject => {
     if (!o || !presentIds.has(o.id)) return false;
+    const contractActive = isObjectActiveAtStepByContract(scene, o, k);
     if (
       ungrounded.has(o.id)
+      || (contractActive === false && selectedId !== o.id && !activeFaceCarrierIds.has(o.id))
       || (hiddenAux.has(o.id) && !activeFaceCarrierIds.has(o.id) && !isSphereFoundationVisibleAtStep(o))
       || hiddenAns.has(o.id)
     ) {
@@ -21666,6 +21866,154 @@ export function buildStepEntityGroups(
   const tierRank = (tier: "primary" | "context" | "other") =>
     tier === "primary" ? 0 : tier === "context" ? 1 : 2;
 
+  const isGivenDependencyObject = (depObj: SceneObject | undefined, depth = 0): boolean => {
+    if (
+      !depObj
+      || depth > 4
+      || hasUncertifiedObjectSource(depObj)
+      || hasContradictoryObjectProvenance(depObj, true)
+    ) {
+      return false;
+    }
+    const depSrc = depObj.source as Record<string, unknown> | undefined;
+    if (depSrc?.is_given === true || depSrc?.provenance === "GIVEN") return true;
+    if (depObj.origin === "free") {
+      return true;
+    }
+    if (depObj.type === "point3") {
+      const depProd = (depObj.producer ?? "").toLowerCase();
+      const isGivenPointCtor =
+        depProd.includes("midpoint")
+        || depProd.includes("ratio")
+        || depProd.includes("on_segment")
+        || depProd.includes("on_edge");
+      const hasExplicitGrounding =
+        depSrc?.binding === "TEXT_RELATION"
+        || Boolean(depSrc?.fact_id);
+      const refs = depObj.depends ?? [];
+      return (
+        isGivenPointCtor
+        && hasExplicitGrounding
+        && refs.length > 0
+        && refs.every((rid) => isGivenDependencyObject(byId.get(rid), depth + 1))
+      );
+    }
+    if (
+      (depObj.type === "segment3" || depObj.type === "polygon3" || depObj.type === "solid")
+      && depObj.authoritative !== false
+    ) {
+      const refs = depObj.vertex_ids ?? depObj.depends ?? [];
+      return refs.length > 0 && refs.every((rid) => isGivenDependencyObject(byId.get(rid), depth + 1));
+    }
+    return false;
+  };
+
+  const classifyEntityEpistemicBadge = (
+    o: SceneObject,
+    sem: ReturnType<typeof classifySceneObjectSemantics>,
+  ): "Đề cho" | "Được suy ra" | "Được dựng" | "Hình phụ" => {
+    if (
+      (o.authoritative === false && o.semantic_role === "AUXILIARY_CONSTRUCTION")
+      || sem.epistemicStatus === "auxiliary"
+      || (o.formation_roles ?? []).some((r) => r.startsWith("AUXILIARY"))
+    ) {
+      return "Hình phụ";
+    }
+    if (hasUncertifiedObjectSource(o) || hasContradictoryObjectProvenance(o, true)) {
+      return "Được dựng";
+    }
+    if (sem.epistemicStatus === "given") {
+      return "Đề cho";
+    }
+    const src = o.source as Record<string, unknown> | undefined;
+    if (src?.is_given === true || src?.provenance === "GIVEN") {
+      return "Đề cho";
+    }
+    if (o.type === "solid" || o.type === "curved_solid") {
+      const vIds = o.vertex_ids ?? o.depends ?? [];
+      if (o.origin === "free" || (vIds.length > 0 && vIds.every((vid) => isGivenDependencyObject(byId.get(vid))))) {
+        return "Đề cho";
+      }
+    }
+    if (o.type === "polygon3" && o.surface_role === "BASE_REGION") {
+      const vIds = o.vertex_ids ?? o.depends ?? [];
+      if (vIds.length > 0 && vIds.every((vid) => isGivenDependencyObject(byId.get(vid)))) {
+        return "Đề cho";
+      }
+    }
+    if (o.type === "segment3") {
+      const prod = (o.producer ?? "").toLowerCase();
+      const roles = o.formation_roles ?? [];
+      const isSolidWireEdge =
+        roles.includes("BASE_EDGE")
+        || roles.includes("LATERAL_EDGE")
+        || roles.includes("CONSTRUCT_LATERAL_BOUNDARY")
+        || prod.startsWith("solid.")
+        || prod.startsWith("cube.")
+        || prod.startsWith("prism.")
+        || prod.startsWith("pyramid.");
+      const deps = (o.endpoint_ids?.length ? o.endpoint_ids : o.depends) ?? [];
+      if (isSolidWireEdge && deps.length > 0 && deps.every((did) => isGivenDependencyObject(byId.get(did)))) {
+        return "Đề cho";
+      }
+    }
+    if (o.type === "point3") {
+      const prod = (o.producer ?? "").toLowerCase();
+      const deps = o.depends ?? [];
+      const isGivenPointCtor =
+        prod.includes("midpoint")
+        || prod.includes("ratio")
+        || prod.includes("on_segment")
+        || prod.includes("on_edge");
+      const hasExplicitTextGrounding =
+        src?.binding === "TEXT_RELATION"
+        || Boolean(src?.fact_id)
+        || src?.provenance === "GIVEN"
+        || src?.is_given === true;
+      if (
+        isGivenPointCtor
+        && hasExplicitTextGrounding
+        && deps.length > 0
+        && deps.every((did) => isGivenDependencyObject(byId.get(did)))
+      ) {
+        return "Đề cho";
+      }
+    }
+    const prodLower = (o.producer ?? "").toLowerCase();
+    const rolesAll = o.formation_roles ?? [];
+    const isDerivedMathResult =
+      src?.provenance === "DERIVED_VERIFIED"
+      || src?.provenance === "DERIVED"
+      || src?.binding === "DERIVED"
+      || prodLower.includes("intersect")
+      || prodLower.includes("project")
+      || prodLower.includes("foot")
+      || prodLower.includes("circumcenter")
+      || prodLower.includes("incenter")
+      || prodLower.includes("centroid")
+      || prodLower.includes("orthocenter")
+      || prodLower.includes("excenter")
+      || prodLower.includes("circumcircle")
+      || prodLower.includes("incircle")
+      || prodLower.includes("circumsphere")
+      || prodLower.includes("insphere")
+      || prodLower.includes("tangent")
+      || prodLower.includes("reflect")
+      || prodLower.includes("symmetry")
+      || prodLower.includes("parallel_through")
+      || prodLower.includes("perp_")
+      || prodLower.includes("perpendicular")
+      || rolesAll.some(
+        (r) =>
+          r === "CONSTRUCT_INTERSECTION"
+          || r === "DERIVE_INTERSECTION"
+          || r === "DERIVE_RESULT"
+          || r === "DERIVE_PROJECTION"
+          || r === "DERIVE_CENTER",
+      );
+    return isDerivedMathResult ? "Được suy ra" : "Được dựng";
+  };
+
   const builtItems: DockEntityChipItem[] = rawCandidates.map((o) => {
     const retiredAuxPlane =
       o.type === "plane3"
@@ -21684,17 +22032,8 @@ export function buildStepEntityGroups(
           : "other";
     const shortLabel = formatCompactEntityChipLabel(scene, o, rawCandidates);
     const pres = resolveStudentObjectPresentation(scene, o.id, k);
-    const sem = classifySceneObjectSemantics(scene, o, k, selectedId);
-    const epistemicBadge =
-      o.authoritative === false && o.semantic_role === "AUXILIARY_CONSTRUCTION"
-        ? "Hình phụ"
-        : sem.epistemicStatus === "given"
-          ? "Đề cho"
-          : sem.epistemicStatus === "auxiliary"
-            ? "Hình phụ"
-            : sem.epistemicStatus === "constructed_result"
-              ? "Được suy ra"
-              : "Được dựng";
+    const badgeSem = classifySceneObjectSemantics(scene, o, k, null);
+    const epistemicBadge = classifyEntityEpistemicBadge(o, badgeSem);
     const cleanFullName = cleanLearnerText(pres?.title || o.label || shortLabel);
     const cleanBody = cleanLearnerText(pres?.description || "");
     const fullTooltip = cleanBody && cleanBody !== cleanFullName

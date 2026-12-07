@@ -12,6 +12,7 @@ gọi đã có sẵn: module này KHÔNG gọi provider, KHÔNG nhập `pipeline
 from __future__ import annotations
 
 from fractions import Fraction
+import os
 import re
 from typing import Any
 
@@ -542,12 +543,62 @@ def _chuan_hoa_be_mat_khoi_cong(canh: dict[str, Any], trace: list[dict[str, Any]
                     buoc[e["step_index"]]["learner_text"] = cau
 
 
+def _dong_bo_chung_chi_thiet_dien(canh: dict[str, Any], certificates: list[dict[str, Any]]) -> None:
+    """Align Category B section certificate vertex/boundary order with `simulation_state` cycle normalization."""
+    if not certificates:
+        return
+    from fractions import Fraction
+    from app.simulation.geometry.exact import Vec3
+    from app.simulation.geometry.section import same_section_cycle
+
+    objs = {o["id"]: o for o in canh.get("objects") or ()}
+    for cert in certificates:
+        if cert.get("certificate_category") != "ENGINE_DERIVED_SECTION":
+            continue
+        obj = objs.get(cert.get("section_object_id") or "")
+        vertices = cert.get("vertices") or []
+        poly_raw = (obj or {}).get("polygon") or []
+        if not obj or obj.get("type") != "section" or len(poly_raw) != len(vertices) or len(vertices) < 3:
+            continue
+        if [v.get("xyz") for v in vertices] == poly_raw:
+            continue
+        cert_pts = [Vec3(*(Fraction(c) for c in v["xyz"])) for v in vertices]
+        poly_pts = [Vec3(*(Fraction(c) for c in xyz)) for xyz in poly_raw]
+        if not same_section_cycle(poly_pts, cert_pts):
+            continue
+        by_xyz = {tuple(v["xyz"]): v for v in vertices}
+        if len(by_xyz) != len(vertices):
+            continue
+        reordered = []
+        for idx, xyz in enumerate(poly_raw):
+            src_v = by_xyz.get(tuple(xyz))
+            if src_v is None:
+                reordered = []
+                break
+            reordered.append({**src_v, "ordinal": idx})
+        if not reordered:
+            continue
+        cert["vertices"] = reordered
+        boundary_ids = [v["entity_id"] for v in reordered]
+        cert["boundary"] = boundary_ids
+        if isinstance(cert.get("closure_certificate"), dict):
+            cert["closure_certificate"]["boundary"] = list(boundary_ids)
+            cert["closure_certificate"]["polygon"] = [list(v["xyz"]) for v in reordered]
+
+
 def run_function_route(problem_text: str, plan: Any, auxiliary: tuple[dict, ...] = (),
                        read_quotes: tuple[str, ...] = ()) -> KetQuaTuyen:
     """`auxiliary` chỉ do `run_fact_route` truyền (điểm phụ của planner); nhánh A không có đường nào đặt nó.
     `read_quotes` cũng vậy: quote của goal / mệnh đề phủ định mà planner giữ và route kiểm trên hình — đã đọc, không là
     giả thiết (cổng phủ tiền đề tính chúng là đã đọc)."""
-    r = dung_tu_loi_goi(problem_text, plan, auxiliary, read_quotes)
+    allow_sim_first = os.environ.get("AXO_SIMULATION_FIRST_MODE", "on").strip().lower() != "off"
+    r = dung_tu_loi_goi(
+        problem_text,
+        plan,
+        auxiliary,
+        read_quotes,
+        allow_illustrative_construction=allow_sim_first,
+    )
     if r.status != "SERVED":
         return r
     try:
@@ -595,6 +646,14 @@ def run_function_route(problem_text: str, plan: Any, auxiliary: tuple[dict, ...]
             _an_dinh_thiet_dien_phu(canh, auxiliary)
             _vai_mat_cat(canh, auxiliary)
             _chuan_hoa_be_mat_khoi_cong(canh, r.trace)
+            _dong_bo_chung_chi_thiet_dien(canh, r.section_certificates)
+            cp_objs = {s["object"] for s in r.trace if s.get("step") == "construct_common_perpendicular" and s.get("object")}
+            if cp_objs:
+                for ev in canh.get("events") or ():
+                    if ev.get("object") in cp_objs:
+                        ev["semantic_kind"] = "GEOMETRY_CONSTRUCTION"
+                        if (sidx := ev.get("step_index")) is not None and 0 <= sidx < len((canh.get("formation") or {}).get("steps") or ()):
+                            canh["formation"]["steps"][sidx]["semantic_kind"] = "GEOMETRY_CONSTRUCTION"
     except _KhoiKhongKhai as e:
         return KetQuaTuyen("REFUSED", "SCENE_BUILD_FAILED",
                            f"khối {e} dựng trên đỉnh thiết diện không tên mà không có khối dẫn xuất đã khai",
@@ -610,6 +669,41 @@ def run_function_route(problem_text: str, plan: Any, auxiliary: tuple[dict, ...]
         scene_out["length_unit"] = {"symbol": r.length_unit, "display_scale": f"{r.length_unit} = 1 đơn vị dựng",
                                     "is_given": False}
     _cc.enrich_construction_continuity(scene_out, trace=r.trace)
+    scene_cfg = (r.details or {}).get("scene_configuration") or {}
+    if scene_cfg.get("kind") == "SIMULATION_FIRST_ILLUSTRATIVE":
+        stripped_qids: set[str] = set()
+        for obj in scene_out.get("objects") or ():
+            if obj.get("type") == "quantity" and obj.get("origin") != "given":
+                stripped_qids.add(str(obj.get("id") or ""))
+                obj.pop("value", None)
+                obj.pop("exact", None)
+                obj.pop("display_value", None)
+                obj.pop("formula", None)
+                obj.pop("formulas", None)
+                if isinstance(obj.get("measured_quantity"), dict):
+                    obj["measured_quantity"].pop("value", None)
+                    obj["measured_quantity"].pop("exact", None)
+                obj["illustrative_only"] = True
+                obj["numeric_answer_determined"] = False
+        if stripped_qids:
+            note_txt = "Xác định hình học mục tiêu trên cấu hình minh họa (không tính giá trị số do đề không ấn định kích thước duy nhất)."
+            for ev in scene_out.get("events") or ():
+                if ev.get("object") in stripped_qids or ev.get("semantic_kind") in ("FINAL_RESULT", "MEASUREMENT"):
+                    if ev.get("object") in stripped_qids or ev.get("semantic_kind") == "FINAL_RESULT":
+                        ev["semantic_kind"] = "GEOMETRY_CONSTRUCTION"
+                        ev["learner_text"] = note_txt
+                        ev["explanation"] = note_txt
+            for fst in (scene_out.get("formation") or {}).get("steps") or ():
+                if isinstance(fst.get("readout_ids"), list):
+                    fst["readout_ids"] = [rid for rid in fst["readout_ids"] if rid not in stripped_qids]
+                created = set(fst.get("created_ids") or ())
+                if (created & stripped_qids) or fst.get("semantic_kind") in ("FINAL_RESULT", "MEASUREMENT"):
+                    if (created & stripped_qids) or fst.get("semantic_kind") == "FINAL_RESULT":
+                        fst["semantic_kind"] = "GEOMETRY_CONSTRUCTION"
+                        fst["learner_text"] = note_txt
+                        if isinstance(fst.get("step_summary"), dict):
+                            fst["step_summary"].pop("result", None)
+                            fst["step_summary"]["next_use"] = ["Giữ trong mô hình 3D để quan sát và đối chiếu trực quan."]
     continuity_issues = _cc.validate_construction_continuity(scene_out, trace=r.trace)
     if continuity_issues:
         head = continuity_issues[0]

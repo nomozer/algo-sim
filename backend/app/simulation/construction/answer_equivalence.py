@@ -544,7 +544,13 @@ def _compare_values(family: str, hybrid: Any, planner: Any) -> tuple[str, str]:
     return (EQUIVALENT, "EXACT_EQUAL") if h == p else (NOT_EQUIVALENT, "EXACT_DIFFERENT")
 
 
-def compare_answers(*, hybrid_calls: Any, hybrid_exact: Any, planner_goals: Any) -> dict[str, Any]:
+def compare_answers(
+    *,
+    hybrid_calls: Any,
+    hybrid_exact: Any,
+    planner_goals: Any,
+    hybrid_points: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     """`hybrid_calls`: Hybrid's calls (only `ask_*` are goals); `hybrid_exact`: `KetQuaTuyen.answer_exact`;
     `planner_goals`: `[{"goal_kind", "operands", "exact"}]` for EVERY planner goal. Returns verdict + per-goal detail."""
     out: dict[str, Any] = {"version": COMPARATOR_VERSION, "verdict": UNKNOWN, "per_goal": [], "reason": None}
@@ -606,35 +612,111 @@ def compare_answers(*, hybrid_calls: Any, hybrid_exact: Any, planner_goals: Any)
             out["reason"] = "DUPLICATE_HYBRID_GOAL"
             return out
         hyb[ident] = (str(c.get("id")), hybrid_exact.get(str(c.get("id"))))
-    if not hyb and planner_goals and all(
-        isinstance(g, dict)
-        and g.get("goal_kind") in (
+    def _is_pure_construction_goal(g: Any) -> bool:
+        if not isinstance(g, dict):
+            return False
+        gk = g.get("goal_kind")
+        if gk in (
             "construct_section",
             "construct_intersection_line",
             "construct_curved_section",
             "construct_sphere_plane_circle",
-        )
-        for g in planner_goals
-    ):
+            "construct_point",
+        ):
+            return True
+        if gk == "distance_skew_lines" and isinstance(g.get("operands"), dict) and g["operands"].get("construction_only"):
+            return True
+        return False
+
+    if not hyb and planner_goals and all(_is_pure_construction_goal(g) for g in planner_goals):
         hyb_secs = [c for c in hybrid_calls if isinstance(c, dict) and c.get("fn") == "section"]
         hyb_ils = [c for c in hybrid_calls if isinstance(c, dict) and c.get("fn") == "intersection_line"]
         hyb_csecs = [c for c in hybrid_calls if isinstance(c, dict) and c.get("fn") == "curved_section"]
+        hyb_cps = [c for c in hybrid_calls if isinstance(c, dict) and c.get("fn") == "common_perpendicular"]
         n_sec_goals = sum(1 for g in planner_goals if g["goal_kind"] == "construct_section")
         n_il_goals = sum(1 for g in planner_goals if g["goal_kind"] == "construct_intersection_line")
         n_csec_goals = sum(
             1 for g in planner_goals if g["goal_kind"] in ("construct_curved_section", "construct_sphere_plane_circle")
         )
-        if len(hyb_secs) != n_sec_goals or len(hyb_ils) != n_il_goals or len(hyb_csecs) != n_csec_goals:
+        n_cp_goals = sum(1 for g in planner_goals if g["goal_kind"] == "distance_skew_lines")
+        if (
+            len(hyb_secs) != n_sec_goals
+            or len(hyb_ils) != n_il_goals
+            or len(hyb_csecs) != n_csec_goals
+            or (n_cp_goals > 0 and len(hyb_cps) != n_cp_goals)
+        ):
             out["reason"] = "GOAL_SETS_DIFFER"
             return out
         used_secs: set[int] = set()
         used_ils: set[int] = set()
         used_csecs: set[int] = set()
+        used_cps: set[int] = set()
         curved_solids = (hyb_ctx or {}).get("curved_solids") or {}
+        known_hyb_pts: set[str] = set()
+        for c in hybrid_calls:
+            if not isinstance(c, dict):
+                continue
+            ca = c.get("args") if isinstance(c.get("args"), dict) else {}
+            if isinstance(ca.get("apex"), str):
+                known_hyb_pts.add(str(ca["apex"]))
+            for k_list in ("base", "top", "top_vertices"):
+                for v in ca.get(k_list) or ():
+                    if isinstance(v, str):
+                        known_hyb_pts.add(v)
+            for k_pt in ("point", "image", "at"):
+                if isinstance(ca.get(k_pt), str):
+                    known_hyb_pts.add(str(ca[k_pt]))
+        if isinstance(hybrid_points, dict):
+            known_hyb_pts.update(str(k) for k in hybrid_points)
         for g in planner_goals:
             gk = g["goal_kind"]
             ex = g.get("exact")
             ops = g.get("operands") if isinstance(g.get("operands"), dict) else {}
+            if gk == "construct_point":
+                tid = str(ops.get("target_object_id") or "")
+                xyz = ex.get("xyz") if isinstance(ex, dict) else None
+                if (
+                    not tid
+                    or not isinstance(ex, dict)
+                    or ex.get("kind") != "point"
+                    or not isinstance(xyz, list)
+                    or len(xyz) != 3
+                ):
+                    out["reason"] = "SIMULATION_ONLY_WITNESS_MISSING"
+                    return out
+                if tid not in known_hyb_pts:
+                    out["reason"] = "GOAL_SETS_DIFFER"
+                    return out
+                if isinstance(hybrid_points, dict) and tid in hybrid_points:
+                    h_pt = hybrid_points[tid]
+                    h_xyz = [str(c) for c in h_pt]
+                    if h_xyz != [str(c) for c in xyz]:
+                        out["verdict"] = NOT_EQUIVALENT
+                        out["reason"] = f"POINT_COORDINATES_DIFFER:{tid}"
+                        out["per_goal"].append({"hybrid_goal": tid, "family": gk, "verdict": NOT_EQUIVALENT, "reason": out["reason"]})
+                        return out
+                out["per_goal"].append({"hybrid_goal": tid, "family": gk, "verdict": EQUIVALENT, "reason": "SIMULATION_ONLY_WITNESS_MATCHED"})
+                continue
+            if gk == "distance_skew_lines":
+                if not isinstance(ex, dict) or ex.get("kind") != "common_perpendicular" or not ex.get("segment_key"):
+                    out["reason"] = "SIMULATION_ONLY_WITNESS_MISSING"
+                    return out
+                l_pair = tuple(sorted((_canon_operand(ops.get("line1")), _canon_operand(ops.get("line2")))))
+                idx = next(
+                    (
+                        i
+                        for i, hc in enumerate(hyb_cps)
+                        if i not in used_cps
+                        and tuple(sorted((_canon_operand((hc.get("args") or {}).get("line1")), _canon_operand((hc.get("args") or {}).get("line2"))))) == l_pair
+                    ),
+                    None,
+                )
+                if idx is None:
+                    out["reason"] = "GOAL_SETS_DIFFER"
+                    return out
+                used_cps.add(idx)
+                out["per_goal"].append({"hybrid_goal": str(hyb_cps[idx].get("id")), "family": "common_perpendicular", "verdict": EQUIVALENT, "reason": "SIMULATION_ONLY_WITNESS_MATCHED"})
+                continue
             if gk in ("construct_section", "construct_intersection_line"):
                 if not isinstance(ex, dict) or ex.get("kind") != ("section" if gk == "construct_section" else "intersection_line"):
                     out["reason"] = "SIMULATION_ONLY_WITNESS_MISSING"

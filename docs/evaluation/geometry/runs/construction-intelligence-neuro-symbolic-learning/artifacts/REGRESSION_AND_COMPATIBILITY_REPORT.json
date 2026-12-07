@@ -1,0 +1,75 @@
+{
+  "schema_version": "cinsl-regression-compatibility-report/1",
+  "campaign_id": "construction-intelligence-neuro-symbolic-learning",
+  "runtime_locks": {
+    "CACHE_VERSION": "166",
+    "lock_cache_identity_verify": "PASSED",
+    "freeze_evaluation_candidate_verify_historical": "PASSED (commit fa4a8f6dc, 161 files)",
+    "DEFAULT_MODEL2_POLICY_PROFILE": "v5_shipped",
+    "DEFAULT_SEARCH_ENGINE": "optimized",
+    "AXO_VACL_MODE_default": "off",
+    "rel98_sha256_intact": true,
+    "v5_shipped_sha256_intact": true,
+    "operator_contract_hash": "a6dd514b48a50638",
+    "operator_contract_hash_v2": "be5d09cbf387319c"
+  },
+  "witness_only_readout_fix": {
+    "file": "backend/app/simulation/construction/educational_presentation.py",
+    "lines": "4126-4132",
+    "root_cause": "multi_goal_readout_completeness checked all objects with type=='quantity' without excluding witness_only=True quantities omitted from step.readout_ids by presentation_adapter.py:1919, causing P6_AXIAL_1 under integration.py:251 (compute_scalar_answer=False) to fail INCOMPLETE_MULTI_GOAL_READOUT.",
+    "verified_after_fix": true
+  },
+  "backend_stage3_regression": {
+    "suites_count": 21,
+    "suites": [
+      "backend/tests/test_cache_identity.py",
+      "backend/tests/test_cache_candidate_162_invalidation.py",
+      "backend/tests/test_cache_candidate_163_invalidation.py",
+      "backend/tests/test_cache_candidate_164_invalidation.py",
+      "backend/tests/test_cache_candidate_165_invalidation.py",
+      "backend/tests/test_cache_candidate_166_invalidation.py",
+      "backend/tests/geometry/test_model2_runtime_qualification.py",
+      "backend/tests/geometry/test_cicesq_consolidation_and_capability.py",
+      "backend/tests/geometry/test_cicesq_educational_quality_and_output_policy.py",
+      "backend/tests/geometry/test_spiq_semantic_presentation_qualification.py",
+      "backend/tests/geometry/test_svaf_visual_and_vacl_audit.py",
+      "backend/tests/geometry/test_vacl_closed_loop_implementation.py",
+      "backend/tests/test_gaclq_dihedral_boundary.py",
+      "backend/tests/test_gaclq_generalized_quality_gate.py",
+      "backend/tests/test_gaclq_vacl_and_feedback_qualification.py",
+      "backend/tests/test_cppfv_presentation_policy.py",
+      "backend/tests/test_spcsc_semantic_contract.py",
+      "backend/tests/test_student_ready_contracts.py",
+      "backend/tests/geometry/test_dynamic_analyze_hook.py",
+      "backend/tests/test_hybrid_product_integration.py",
+      "backend/tests/geometry/test_step_editor_integration_closure.py"
+    ],
+    "passed": 161,
+    "skipped": 2,
+    "deselected": 3,
+    "failed": 0,
+    "deselected_reasons": [
+      "2 @pytest.mark.postgres tests in test_step_editor_integration_closure.py (DOCKER_DESKTOP_ENGINE_OFFLINE_NO_LOCAL_PG16_DAEMON)",
+      "1 historical baseline guard test_svaf_reproduce_verify_and_frozen_baseline (CPSEQ_EVAL_COMMIT allowlist predates GDCFQ/SPIQ sync at CINSL baseline)"
+    ],
+    "wall_s": 84.58
+  },
+  "frontend_regression": {
+    "vite_production_build": {
+      "passed": true,
+      "elapsed_s": 5.67
+    },
+    "full_vitest_suite": {
+      "files_total": 211,
+      "files_passed": 209,
+      "files_failed": 2,
+      "tests_total": 2392,
+      "tests_passed": 2390,
+      "tests_failed": 2,
+      "pre_existing_baseline_failures_untouched_frontend": [
+        "src/components/phase-b-views.test.tsx:2136 (checks 'if (maxAbsNdc <= 0.96) return;' against scene3d-view.tsx modified prior to CINSL)",
+        "src/styles/class-coverage.test.ts:101 (flags 'geo3d-recovery-center-wrap' in scene3d-view.tsx added prior to CINSL)"
+      ]
+    }
+  }
+}

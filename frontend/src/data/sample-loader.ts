@@ -5,7 +5,7 @@
  * Chỉ tải khi người dùng mở một bài mẫu hoặc khôi phục `scene3d` thiếu từ lịch sử.
  * Tuyệt đối không nằm trong dependency graph khởi động của Landing hay App Shell.
  */
-import type { Scene3D } from "../simulations/domains/geometry/scene3d-model";
+import { normalizeOfficialSampleSemanticContract, type Scene3D } from "../simulations/domains/geometry/scene3d-model";
 import {
   attachProblemContextToScene,
   normalizeCylinderEnvelopeTitle,
@@ -48,6 +48,7 @@ function hydrateRawSamples(
         title: s.envelope.title,
         statement: s.problemText || s.envelope.description,
       });
+      normalizeOfficialSampleSemanticContract(sc);
     }
     const normalizedTitle = normalizeCylinderEnvelopeTitle(s.envelope.title, sc);
     const normalizedEnvelope =

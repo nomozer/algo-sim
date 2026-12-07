@@ -1140,6 +1140,10 @@ def _hydrate_object_value(obj: dict[str, Any], mem: dict[str, Any]) -> Any:
         )
     if otype == "quantity":
         ex_raw = obj.get("exact")
+        if obj.get("witness_only") or (isinstance(ex_raw, dict) and ex_raw.get("mode") == "witness_only"):
+            if isinstance(ex_raw, dict) and isinstance(ex_raw.get("line_key"), str):
+                return ("quantity_line_key", ex_raw["line_key"])
+            return ("quantity_witness_only", json.dumps(ex_raw if isinstance(ex_raw, dict) else {"mode": "witness_only"}, sort_keys=True, ensure_ascii=False))
         if isinstance(ex_raw, dict) and isinstance(ex_raw.get("coef"), str):
             ex_coef = parse_exact(ex_raw["coef"])
             if ex_coef is not None:
@@ -1337,12 +1341,49 @@ def _reevaluate_object(
         ln_v, pl_v = mem[ln_id], mem[pl_id]
         return Line3.through(K.project_point_onto_plane(ln_v.point, pl_v), K.project_point_onto_plane(ln_v.point + ln_v.direction, pl_v))
 
-    if prod in ("construct_segment", "op.connect_segment"):
+    if prod in (
+        "construct_segment",
+        "op.connect_segment",
+    ) or (
+        otype == "segment3"
+        and prod
+        in (
+            "angle_line_plane_witness",
+            "angle_lines_witness",
+            "dihedral_linear_angle_witness",
+            "circumscribed_sphere_radius_witness",
+            "sphere_plane_radius_witness",
+            "cone_circumsphere_bisector_witness",
+            "perp_face_altitude_witness",
+        )
+    ):
         eids = list(obj.get("endpoint_ids") or ())
         pts = eids if (len(eids) == 2 and all(isinstance(mem.get(x), Vec3) for x in eids)) else [d for d in deps if isinstance(mem.get(d), Vec3)]
         if len(pts) != 2:
             raise StepEditRefusal("MISSING_DEPENDENCY", "kernel", f"Đoạn thẳng '{obj['id']}' thiếu hai đầu mút.")
         return Segment3.between(mem[pts[0]], mem[pts[1]])
+
+    if prod == "cone_circumsphere_bisector_witness" and otype == "point3":
+        pts = [d for d in deps if isinstance(mem.get(d), Vec3)]
+        if len(pts) != 2:
+            raise StepEditRefusal("MISSING_DEPENDENCY", "kernel", f"Điểm trung điểm '{obj['id']}' thiếu hai đầu mút.")
+        return K.midpoint(mem[pts[0]], mem[pts[1]])
+
+    if prod == "cone_circumsphere_bisector_witness" and otype == "plane3":
+        pts = [d for d in deps if isinstance(mem.get(d), Vec3)]
+        if len(pts) != 2:
+            raise StepEditRefusal("MISSING_DEPENDENCY", "kernel", f"Mặt trung trực '{obj['id']}' thiếu hai đầu mút.")
+        mid = K.midpoint(mem[pts[0]], mem[pts[1]])
+        axis_ln = Line3.through(mem[pts[0]], mem[pts[1]])
+        return K.plane_through_point_perpendicular_to(mid, axis_ln)
+
+    if prod == "perp_face_altitude_witness" and otype == "point3":
+        pt_deps = [d for d in deps if isinstance(mem.get(d), Vec3)]
+        tgt_id = next((d for d in deps if isinstance(mem.get(d), (Plane3, Line3))), None)
+        if not pt_deps or tgt_id is None:
+            raise StepEditRefusal("MISSING_DEPENDENCY", "kernel", f"Chân đường cao '{obj['id']}' thiếu điểm nguồn hoặc đối tượng chiếu.")
+        tgt = mem[tgt_id]
+        return K.project_point_onto_plane(mem[pt_deps[0]], tgt) if isinstance(tgt, Plane3) else K.project_point_onto_line(mem[pt_deps[0]], tgt)
 
     if prod in ("construct_plane", "op.plane_through_three_points"):
         pts = [d for d in deps if isinstance(mem.get(d), Vec3)]
@@ -1568,9 +1609,27 @@ def _reevaluate_object(
         return CurvedSolid(_AXISLESS_CURVED_KIND, anchor=c_ex, apex_or_top=None, rim_point=None, radius_sq_khai=rsq_ex)
 
     if prod.startswith("goal.") and otype == "quantity":
-        if "value" not in obj and "exact" not in obj:
+        ex_d = obj.get("exact") if isinstance(obj.get("exact"), dict) else {}
+        is_witness_only = bool(obj.get("witness_only")) or ex_d.get("mode") == "witness_only"
+        if "value" not in obj and "exact" not in obj and not is_witness_only:
             return None
         gkind = prod.split(".", 1)[1]
+        if gkind == "construct_intersection_line":
+            from app.simulation.construction.state import canonical_line_key
+
+            pls = [mem[d] for d in deps if isinstance(mem.get(d), Plane3)]
+            ln_v = K.intersect_plane_plane(pls[0], pls[1]) if len(pls) >= 2 else next((mem[d] for d in deps if isinstance(mem.get(d), Line3)), None)
+            if isinstance(ln_v, Line3):
+                return ("quantity_line_key", canonical_line_key(ln_v))
+        if gkind in ("construct_section", "construct_curved_section"):
+            sec_v = next((mem[d] for d in deps if isinstance(mem.get(d), (Section, Circle3, Ellipse3))), None)
+            if is_witness_only:
+                return ("quantity_witness_only", json.dumps(ex_d or {"mode": "witness_only"}, sort_keys=True, ensure_ascii=False))
+            if sec_v is not None and isinstance(ex_d.get("area"), dict):
+                vc = len(sec_v.polygon) if isinstance(sec_v, Section) else ex_d.get("vertex_count")
+                return ("quantity_section", ex_d.get("kind"), vc, ex_d.get("section_type"), area_of(sec_v))
+        if is_witness_only:
+            return _hydrate_object_value(obj, mem)
         if gkind == "distance_point_plane":
             pt_id = next((d for d in deps if isinstance(mem.get(d), Vec3)), None)
             pl_id = next((d for d in deps if isinstance(mem.get(d), Plane3)), None)
@@ -1609,19 +1668,6 @@ def _reevaluate_object(
             ang_ops = [mem[d] for d in deps if isinstance(mem.get(d), (Line3, Plane3))]
             if len(ang_ops) >= 2:
                 return ("quantity_cos_sq", M.cos_sq_giua(ang_ops[0], ang_ops[1]))
-        if gkind == "construct_intersection_line":
-            from app.simulation.construction.state import canonical_line_key
-
-            pls = [mem[d] for d in deps if isinstance(mem.get(d), Plane3)]
-            ln_v = K.intersect_plane_plane(pls[0], pls[1]) if len(pls) >= 2 else next((mem[d] for d in deps if isinstance(mem.get(d), Line3)), None)
-            if isinstance(ln_v, Line3):
-                return ("quantity_line_key", canonical_line_key(ln_v))
-        if gkind in ("construct_section", "construct_curved_section"):
-            sec_v = next((mem[d] for d in deps if isinstance(mem.get(d), (Section, Circle3, Ellipse3))), None)
-            ex_d = obj.get("exact") if isinstance(obj.get("exact"), dict) else {}
-            if sec_v is not None and isinstance(ex_d.get("area"), dict):
-                vc = len(sec_v.polygon) if isinstance(sec_v, Section) else ex_d.get("vertex_count")
-                return ("quantity_section", ex_d.get("kind"), vc, ex_d.get("section_type"), area_of(sec_v))
         return _hydrate_object_value(obj, mem)
 
     if prod == "vector_from_points":
@@ -1818,7 +1864,7 @@ def _sync_scene_object_from_value(
         if isinstance(obj.get("formula"), dict):
             prefix = (obj.get("notation") or obj.get("reference") or obj.get("label") or "Giá trị")
             obj["formula"]["text"] = f"{prefix} = {obj['value']}"
-    elif isinstance(val, tuple) and len(val) == 2 and val[0] == "quantity_cos_sq" and isinstance(val[1], Fraction):
+    elif isinstance(val, tuple) and len(val) == 2 and val[0] == "quantity_cos_sq" and isinstance(val[1], Fraction) and not obj.get("witness_only"):
         csq = val[1]
         prev_ex = obj.get("exact") if isinstance(obj.get("exact"), dict) else {}
         if prev_ex.get("cos_sq") != str(csq):
@@ -1826,7 +1872,7 @@ def _sync_scene_object_from_value(
             txt = deg_map.get(csq, f"cos²={csq}")
             obj["value"] = txt
             obj["exact"] = {**prev_ex, "cos_sq": str(csq), "text": txt}
-    elif isinstance(val, tuple) and len(val) == 2 and val[0] == "quantity_line_key" and isinstance(val[1], str):
+    elif isinstance(val, tuple) and len(val) == 2 and val[0] == "quantity_line_key" and isinstance(val[1], str) and not obj.get("witness_only"):
         lk = val[1]
         prev_ex = obj.get("exact") if isinstance(obj.get("exact"), dict) else {}
         if prev_ex.get("line_key") != lk:

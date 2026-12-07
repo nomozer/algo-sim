@@ -1,0 +1,44 @@
+{
+  "schema_version": "cinsl-dataset-manifest/1",
+  "campaign_id": "construction-intelligence-neuro-symbolic-learning",
+  "dataset_logical_path": "<storage_root>/research/SS2/cinsl-working/datasets/cinsl_rel98_multipos_dataset.json",
+  "dataset_sha256": "8e22dc8c557607bf78a9bc492767859e38f0b2967da412c4d440881722790e09",
+  "feature_schema": "construction-policy-features/5",
+  "feature_dim": 98,
+  "counts": {
+    "total_groups": 252,
+    "amocl_groups": 235,
+    "disjoint_dev185_groups": 17,
+    "train_groups": 203,
+    "val_groups": 49,
+    "train_pairs": 503,
+    "val_pairs": 135,
+    "total_pairs": 638,
+    "unique_problems_total": 152,
+    "unique_problems_train": 121,
+    "unique_problems_val": 31
+  },
+  "source_hygiene": {
+    "amocl_filtered_overlap_count": 0,
+    "dev185_skipped_overlap_count": 85,
+    "dev185_clean_problems_used": 86
+  },
+  "zero_leakage_gate": {
+    "passed": true,
+    "train_val_problem_id_overlap": 0,
+    "forbidden_eval_corpora_checked": {
+      "Holdout150": 150,
+      "Fresh64_supported58": 58,
+      "Fresh38_planner": 31,
+      "Prospective_75": 75,
+      "Fresh56": 56,
+      "CPPFV_20": 20,
+      "SPCSC_16": 16,
+      "GACLQ_18": 18
+    },
+    "forbidden_problem_id_overlap": 0,
+    "all_vectors_dim_98": true,
+    "all_vectors_finite": true,
+    "multi_positive_non_penalizing_enforced": true
+  }
+}

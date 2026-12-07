@@ -94,6 +94,20 @@ def can_edit_construction_steps(
     return False
 
 
+def can_view_internal_answers(
+    role: str | Role | None,
+    *,
+    account_status: str | None = None,
+) -> bool:
+    """Chính sách hiển thị đáp số / lời giải nội bộ — fail-closed giống quyền biên tập.
+
+    Chỉ Admin hợp lệ và Giáo viên đã được kích hoạt/xác minh mới được xem đáp số và lời giải chi tiết.
+    Học sinh, khách (`None`), `share_viewer`, `pending_teacher`, `pending_activation`, `suspended` và
+    vai trò/trạng thái không xác định luôn bị từ chối (`False`).
+    """
+    return can_edit_construction_steps(role, account_status=account_status)
+
+
 @dataclass(frozen=True)
 class Entitlement:
     """Được làm gì — dẫn xuất từ danh tính, không lưu trong client."""

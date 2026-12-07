@@ -31,8 +31,10 @@ export interface VerifiedAlternativePlan {
   rank: number;
   label: string;
   method_label?: string;
-  answer: string;
+  answer?: string;
   answers?: Record<string, string>;
+  audience?: "student" | "internal";
+  student_projection_version?: string;
   auxiliary_count?: number;
   step_count?: number;
   proof_graph_id: string;
@@ -44,9 +46,12 @@ export interface VerifiedMultiPlanBundle {
   active_plan_index: number;
   plans_count: number;
   plans: VerifiedAlternativePlan[];
+  audience?: "student" | "internal";
+  student_projection_version?: string;
   multiplan_validation?: {
     valid: boolean;
     unique_answer?: string | null;
+    answer_parity_verified?: boolean;
     issues?: string[];
   };
 }
@@ -90,9 +95,29 @@ export function extractValidAlternativePlans(
   input: VerifiedAlternativePlan[] | VerifiedMultiPlanBundle | null | undefined,
 ): VerifiedAlternativePlan[] {
   if (!input) return [];
+  const bundleMeta = Array.isArray(input) ? null : input;
   const raw = Array.isArray(input) ? input : input.plans;
   if (!Array.isArray(raw)) return [];
   const valid = raw.filter(isValidVerifiedPlan);
+  const isStudentBundle =
+    bundleMeta?.audience === "student" ||
+    bundleMeta?.student_projection_version === "student-construction-bundle/1" ||
+    valid.some((p) => p.audience === "student" || p.student_projection_version === "student-construction-bundle/1");
+  if (isStudentBundle) {
+    if (bundleMeta?.multiplan_validation?.answer_parity_verified === false) {
+      return [];
+    }
+    if (
+      valid.some(
+        (p) =>
+          (typeof p.answer === "string" && p.answer.trim().length > 0) ||
+          (p.answers && Object.keys(p.answers).length > 0),
+      )
+    ) {
+      return [];
+    }
+    return valid;
+  }
   if (valid.length < 2) return valid;
   // Require unique mathematical answer parity across switchable verified plans
   const ans0 = valid[0].answer;
@@ -106,7 +131,19 @@ export function validatePlanSwitchInvariant(
   prevPlan: VerifiedAlternativePlan,
   nextPlan: VerifiedAlternativePlan,
 ): { valid: boolean; reason: string | null } {
-  if (prevPlan.answer !== nextPlan.answer) {
+  const isStudentSwitch =
+    prevPlan.audience === "student" ||
+    nextPlan.audience === "student" ||
+    prevPlan.student_projection_version === "student-construction-bundle/1" ||
+    nextPlan.student_projection_version === "student-construction-bundle/1";
+  if (isStudentSwitch) {
+    if (
+      (typeof prevPlan.answer === "string" && prevPlan.answer.trim().length > 0) ||
+      (typeof nextPlan.answer === "string" && nextPlan.answer.trim().length > 0)
+    ) {
+      return { valid: false, reason: "Student plan cannot disclose answer." };
+    }
+  } else if (prevPlan.answer !== nextPlan.answer) {
     return { valid: false, reason: "Alternative plan answer mismatch." };
   }
   const isGivenCore = (o: Scene3D["objects"][number]) =>

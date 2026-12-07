@@ -1,0 +1,208 @@
+{
+  "schema_version": "cinsl-symbolic-presentation-improvements/1",
+  "campaign_id": "construction-intelligence-neuro-symbolic-learning",
+  "invariant_hashes": {
+    "operator_contract_hash": "a6dd514b48a50638",
+    "operator_contract_hash_v2": "be5d09cbf387319c",
+    "DEFAULT_SEARCH_ENGINE": "optimized",
+    "new_opt_in_engine": "optimized-s2-cinsl-symbolic"
+  },
+  "root_cause_fixes": [
+    {
+      "id": "C_DIRECT_WITNESS_STAGE_B_CUT",
+      "file": "backend/app/simulation/construction/{planner,policy}.py",
+      "mechanism": "enable_direct_witness_stage_b_cut=True + enable_method_novelty_continuation=True + stage_b_progress_window=128 in SEARCH_ENGINES['optimized-s2-cinsl-symbolic'] cleanly halts redundant Stage-B clutter expansion once Plan 1 verifies all direct readout goals with 0 auxiliary objects and 0 pending constructions."
+    },
+    {
+      "id": "E_CONTINUITY_DEPENDS_LIFECYCLE_SYNC",
+      "file": "backend/app/simulation/construction/presentation_adapter.py",
+      "mechanism": "Pre-index created_ids[*].depends and readout_ids[*].depends into obj_max_dep_consumer_step and obj_geom_steps before lifecycle hide_after computation so helpers required by later consumer steps (e.g. parallel plane distance witnesses mp_target_1) never retire prematurely."
+    }
+  ],
+  "development_185_comparison": {
+    "optimized": {
+      "engine": "optimized",
+      "cases": 171,
+      "solved": 171,
+      "multiplan_ge2": 63,
+      "mean_first_plan_exp": 3.965,
+      "mean_total_exp": 25.029,
+      "median_total_exp": 6.0,
+      "p95_total_exp": 158,
+      "mean_cand_ops": 73.74,
+      "total_search_ms": 8003.9,
+      "stop_reasons": {
+        "FRONTIER_EXHAUSTED": 111,
+        "GLOBAL_OPERATOR_BUDGET_EXHAUSTED": 17,
+        "MAX_PLANS_REACHED": 43
+      }
+    },
+    "optimized-s2-cpseq": {
+      "engine": "optimized-s2-cpseq",
+      "cases": 171,
+      "solved": 171,
+      "multiplan_ge2": 80,
+      "mean_first_plan_exp": 3.351,
+      "mean_total_exp": 27.865,
+      "median_total_exp": 7.0,
+      "p95_total_exp": 215,
+      "mean_cand_ops": 63.79,
+      "total_search_ms": 6553.56,
+      "stop_reasons": {
+        "FRONTIER_EXHAUSTED": 101,
+        "GLOBAL_OPERATOR_BUDGET_EXHAUSTED": 11,
+        "MAX_PLANS_REACHED": 57,
+        "GLOBAL_EXPANSION_BUDGET_EXHAUSTED": 2
+      }
+    },
+    "optimized-s2-cinsl-symbolic": {
+      "engine": "optimized-s2-cinsl-symbolic",
+      "cases": 171,
+      "solved": 171,
+      "multiplan_ge2": 80,
+      "mean_first_plan_exp": 3.351,
+      "mean_total_exp": 21.719,
+      "median_total_exp": 7.0,
+      "p95_total_exp": 130,
+      "mean_cand_ops": 49.98,
+      "total_search_ms": 6197.66,
+      "stop_reasons": {
+        "FRONTIER_EXHAUSTED": 79,
+        "CONTINUATION_PROGRESS_LIMIT": 12,
+        "MAX_PLANS_REACHED": 57,
+        "DIRECT_WITNESS_SUFFICIENT": 22,
+        "GLOBAL_OPERATOR_BUDGET_EXHAUSTED": 1
+      },
+      "presentation_critical": 0,
+      "presentation_major": 0,
+      "multiplan_validation_failures": 0,
+      "leak_cases": 1,
+      "presentation_issue_details": []
+    }
+  },
+  "ln_057_to_063_comparison": [
+    {
+      "case_id": "ln_057",
+      "optimized-s2-cpseq": {
+        "solved": true,
+        "exp": 96,
+        "fp_exp": 3,
+        "plans": 3,
+        "stop": "MAX_PLANS_REACHED"
+      },
+      "optimized-s2-cinsl-symbolic": {
+        "solved": true,
+        "exp": 123,
+        "fp_exp": 3,
+        "plans": 3,
+        "stop": "MAX_PLANS_REACHED"
+      }
+    },
+    {
+      "case_id": "ln_058",
+      "optimized-s2-cpseq": {
+        "solved": true,
+        "exp": 24,
+        "fp_exp": 3,
+        "plans": 3,
+        "stop": "MAX_PLANS_REACHED"
+      },
+      "optimized-s2-cinsl-symbolic": {
+        "solved": true,
+        "exp": 24,
+        "fp_exp": 3,
+        "plans": 3,
+        "stop": "MAX_PLANS_REACHED"
+      }
+    },
+    {
+      "case_id": "ln_059",
+      "optimized-s2-cpseq": {
+        "solved": true,
+        "exp": 114,
+        "fp_exp": 3,
+        "plans": 1,
+        "stop": "GLOBAL_OPERATOR_BUDGET_EXHAUSTED"
+      },
+      "optimized-s2-cinsl-symbolic": {
+        "solved": true,
+        "exp": 114,
+        "fp_exp": 3,
+        "plans": 1,
+        "stop": "GLOBAL_OPERATOR_BUDGET_EXHAUSTED"
+      }
+    },
+    {
+      "case_id": "ln_060",
+      "optimized-s2-cpseq": {
+        "solved": true,
+        "exp": 97,
+        "fp_exp": 3,
+        "plans": 3,
+        "stop": "MAX_PLANS_REACHED"
+      },
+      "optimized-s2-cinsl-symbolic": {
+        "solved": true,
+        "exp": 124,
+        "fp_exp": 3,
+        "plans": 3,
+        "stop": "MAX_PLANS_REACHED"
+      }
+    },
+    {
+      "case_id": "ln_061",
+      "optimized-s2-cpseq": {
+        "solved": true,
+        "exp": 24,
+        "fp_exp": 3,
+        "plans": 3,
+        "stop": "MAX_PLANS_REACHED"
+      },
+      "optimized-s2-cinsl-symbolic": {
+        "solved": true,
+        "exp": 24,
+        "fp_exp": 3,
+        "plans": 3,
+        "stop": "MAX_PLANS_REACHED"
+      }
+    },
+    {
+      "case_id": "ln_062",
+      "optimized-s2-cpseq": {
+        "solved": true,
+        "exp": 6,
+        "fp_exp": 3,
+        "plans": 3,
+        "stop": "MAX_PLANS_REACHED"
+      },
+      "optimized-s2-cinsl-symbolic": {
+        "solved": true,
+        "exp": 6,
+        "fp_exp": 3,
+        "plans": 3,
+        "stop": "MAX_PLANS_REACHED"
+      }
+    },
+    {
+      "case_id": "ln_063",
+      "optimized-s2-cpseq": {
+        "solved": true,
+        "exp": 139,
+        "fp_exp": 3,
+        "plans": 1,
+        "stop": "GLOBAL_OPERATOR_BUDGET_EXHAUSTED"
+      },
+      "optimized-s2-cinsl-symbolic": {
+        "solved": true,
+        "exp": 131,
+        "fp_exp": 3,
+        "plans": 1,
+        "stop": "CONTINUATION_PROGRESS_LIMIT"
+      }
+    }
+  ],
+  "operator_35_template_audit": {
+    "total_operators": 35,
+    "all_clean_metadata": true
+  }
+}

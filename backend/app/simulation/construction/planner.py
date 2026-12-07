@@ -123,6 +123,7 @@ class SearchBudget:
     enable_strategy_aware_prereq_heuristic: bool = False
     enable_fast_target_resolution: bool = False
     enable_fast_strategy_heuristic: bool = False
+    enable_direct_witness_stage_b_cut: bool = False
     disable_heuristic: bool = False
 
     def to_dict(self) -> dict[str, Any]:
@@ -161,11 +162,23 @@ class SearchBudget:
             "enable_strategy_aware_prereq_heuristic",
             "enable_fast_target_resolution",
             "enable_fast_strategy_heuristic",
+            "enable_direct_witness_stage_b_cut",
             "disable_heuristic",
         ):
             if getattr(self, k) != getattr(legacy, k):
                 out[k] = getattr(self, k)
         return out
+
+
+_DIRECT_WITNESS_STAGE_B_CUT_GOALS = frozenset({
+    "solid_volume",
+    "polygon_area",
+    "segment_length",
+    "point_distance",
+    "curved_solid_volume",
+    "curved_solid_lateral_area",
+    "curved_solid_surface_area",
+})
 
 
 def _max_fraction_bits(value: Any, depth: int = 0) -> int:
@@ -612,7 +625,7 @@ def _append_circumscribed_sphere_candidates(
                 "overrides": {"point": "O_base" if "O_base" not in pts else None},
                 "pending_id": None,
                 "origin": "AUXILIARY_CONSTRUCTION",
-                "hint": f"Xác định tâm đường tròn ngoại tiếp {base_noun} {base_str} để làm chân trục ngoại tiếp",
+                "hint": f"Xác định tâm đường tròn ngoại tiếp {base_noun} {base_str} để làm chân trục ngoại tiếp.",
             }
         )
         return
@@ -651,7 +664,7 @@ def _append_circumscribed_sphere_candidates(
                 "overrides": {"line": "ax_circ" if "ax_circ" not in lns else None},
                 "pending_id": None,
                 "origin": "AUXILIARY_CONSTRUCTION",
-                "hint": f"Dựng trục ngoại tiếp đáy qua tâm {o_id} và vuông góc với mặt đáy (mọi điểm trên trục cách đều các đỉnh đáy)",
+                "hint": f"Dựng trục ngoại tiếp đáy qua tâm {o_id} và vuông góc với mặt đáy (mọi điểm trên trục cách đều các đỉnh đáy).",
             }
         )
         return
@@ -2975,6 +2988,7 @@ class DynamicConstructionPlanner:
         stop_after_first_plan: bool = False,
         resume_checkpoint: ContinuationCheckpoint | None = None,
         rekey_on_resume: bool = True,
+        compute_scalar_answer: bool = True,
     ) -> DynamicPlannerResult:
         """Search and verify one or more construction plans. Takes NO oracle argument.
 
@@ -3496,6 +3510,7 @@ class DynamicConstructionPlanner:
                         key_to_ids=cur.key_to_ids,
                         chart_metric=frame.chart_metric,
                         label_aliases=cur.label_aliases,
+                        compute_scalar_answer=compute_scalar_answer,
                     )
                 except R.RadicalDomainError as exc:
                     ev = None
@@ -3641,6 +3656,20 @@ class DynamicConstructionPlanner:
                             break
                         if len(collected_solutions) >= cfg.max_plans:
                             stop_reason = "MAX_PLANS_REACHED"
+                            break
+                        if (
+                            cfg.enable_direct_witness_stage_b_cut
+                            and len(collected_solutions) == 1
+                            and aux_count == 0
+                            and not init_state.pending
+                            and not cur.pending
+                            and all(g.goal_kind in _DIRECT_WITNESS_STAGE_B_CUT_GOALS for g in goals)
+                            and (
+                                all(g.goal_kind != "solid_volume" for g in goals)
+                                or any(rk in ("perp_point_plane_witness", "perp_line_plane") for rk, _ in init_state.relations)
+                            )
+                        ):
+                            stop_reason = "DIRECT_WITNESS_SUFFICIENT"
                             break
                     else:
                         goal_dupfoot_n += 1

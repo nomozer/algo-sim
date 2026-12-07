@@ -1,0 +1,926 @@
+{
+  "schema_version": "cinsl-witness-only-causal-verification/1",
+  "campaign_id": "construction-intelligence-neuro-symbolic-learning",
+  "goal_families_covered": [
+    "angle_line_plane",
+    "angle_lines",
+    "angle_plane_plane",
+    "circumscribed_sphere_radius",
+    "circumscribed_sphere_surface_area",
+    "circumscribed_sphere_volume",
+    "construct_curved_section",
+    "construct_intersection_line",
+    "construct_section",
+    "curved_circumscribed_sphere_radius",
+    "curved_residual_volume",
+    "curved_section_area",
+    "curved_solid_lateral_area",
+    "curved_solid_surface_area",
+    "curved_solid_volume",
+    "curved_volume_ratio",
+    "distance_line_plane",
+    "distance_planes",
+    "distance_point_line",
+    "distance_point_plane",
+    "distance_skew_lines",
+    "inscribed_sphere_radius",
+    "length_ratio",
+    "point_distance",
+    "polygon_area",
+    "section_area",
+    "segment_length",
+    "solid_volume",
+    "sphere_plane_section_area"
+  ],
+  "goal_families_count": 29,
+  "total_cases_verified": 48,
+  "trajectory_parity_matches": 48,
+  "witness_only_empty_answer_cases": 48,
+  "l0_l4_strict_replay_passed": 48,
+  "scalar_angle_format_calls_total": 0,
+  "zero_scalar_format_leak_cases": 48,
+  "all_verified": true,
+  "cases": [
+    {
+      "case_id": "P75_11_alp_cuboid",
+      "probe_tag": "family:angle_line_plane",
+      "goal_kinds": [
+        "angle_line_plane"
+      ],
+      "status_true": "GOAL_VERIFIED",
+      "status_false": "GOAL_VERIFIED",
+      "expanded_true": 6,
+      "expanded_false": 6,
+      "plans_true": 3,
+      "plans_false": 3,
+      "trajectory_parity": true,
+      "witness_only_empty_answers": true,
+      "scalar_angle_fmt_calls": 0,
+      "l0_l4_strict_replay_passed": true,
+      "true_answer_sample": "cos²=17/25"
+    },
+    {
+      "case_id": "S2_15_rightsq24_angle_SB_CD",
+      "probe_tag": "family:angle_lines",
+      "goal_kinds": [
+        "angle_lines"
+      ],
+      "status_true": "GOAL_VERIFIED",
+      "status_false": "GOAL_VERIFIED",
+      "expanded_true": 3,
+      "expanded_false": 3,
+      "plans_true": 2,
+      "plans_false": 2,
+      "trajectory_parity": true,
+      "witness_only_empty_answers": true,
+      "scalar_angle_fmt_calls": 0,
+      "l0_l4_strict_replay_passed": true,
+      "true_answer_sample": "cos²=1/5"
+    },
+    {
+      "case_id": "P75_16_dih_rtri_pyr",
+      "probe_tag": "family:angle_plane_plane",
+      "goal_kinds": [
+        "angle_plane_plane"
+      ],
+      "status_true": "GOAL_VERIFIED",
+      "status_false": "GOAL_VERIFIED",
+      "expanded_true": 13,
+      "expanded_false": 13,
+      "plans_true": 3,
+      "plans_false": 3,
+      "trajectory_parity": true,
+      "witness_only_empty_answers": true,
+      "scalar_angle_fmt_calls": 0,
+      "l0_l4_strict_replay_passed": true,
+      "true_answer_sample": "cos²=4/13"
+    },
+    {
+      "case_id": "P75_41_sph_cuboid_r",
+      "probe_tag": "family:circumscribed_sphere_radius",
+      "goal_kinds": [
+        "circumscribed_sphere_radius"
+      ],
+      "status_true": "GOAL_VERIFIED",
+      "status_false": "GOAL_VERIFIED",
+      "expanded_true": 15,
+      "expanded_false": 15,
+      "plans_true": 3,
+      "plans_false": 3,
+      "trajectory_parity": true,
+      "witness_only_empty_answers": true,
+      "scalar_angle_fmt_calls": 0,
+      "l0_l4_strict_replay_passed": true,
+      "true_answer_sample": "9a/2"
+    },
+    {
+      "case_id": "P75_43_sph_regtri_area",
+      "probe_tag": "family:circumscribed_sphere_surface_area",
+      "goal_kinds": [
+        "circumscribed_sphere_surface_area"
+      ],
+      "status_true": "GOAL_VERIFIED",
+      "status_false": "GOAL_VERIFIED",
+      "expanded_true": 15,
+      "expanded_false": 15,
+      "plans_true": 3,
+      "plans_false": 3,
+      "trajectory_parity": true,
+      "witness_only_empty_answers": true,
+      "scalar_angle_fmt_calls": 0,
+      "l0_l4_strict_replay_passed": true,
+      "true_answer_sample": "112πa²"
+    },
+    {
+      "case_id": "P75_44_sph_sq_vol",
+      "probe_tag": "family:circumscribed_sphere_volume",
+      "goal_kinds": [
+        "circumscribed_sphere_volume"
+      ],
+      "status_true": "GOAL_VERIFIED",
+      "status_false": "GOAL_VERIFIED",
+      "expanded_true": 14,
+      "expanded_false": 14,
+      "plans_true": 3,
+      "plans_false": 3,
+      "trajectory_parity": true,
+      "witness_only_empty_answers": true,
+      "scalar_angle_fmt_calls": 0,
+      "l0_l4_strict_replay_passed": true,
+      "true_answer_sample": "136πa³√34/3"
+    },
+    {
+      "case_id": "P6_AXIAL_1",
+      "probe_tag": "family:construct_curved_section",
+      "goal_kinds": [
+        "construct_curved_section"
+      ],
+      "status_true": "GOAL_VERIFIED",
+      "status_false": "GOAL_VERIFIED",
+      "expanded_true": 2,
+      "expanded_false": 2,
+      "plans_true": 1,
+      "plans_false": 1,
+      "trajectory_parity": true,
+      "witness_only_empty_answers": true,
+      "scalar_angle_fmt_calls": 0,
+      "l0_l4_strict_replay_passed": true,
+      "true_answer_sample": "curved_section:ISOSCELES_TRIANGLE_THROUGH_APEX"
+    },
+    {
+      "case_id": "P75_21_int_sq_pyr",
+      "probe_tag": "family:construct_intersection_line",
+      "goal_kinds": [
+        "construct_intersection_line"
+      ],
+      "status_true": "GOAL_VERIFIED",
+      "status_false": "GOAL_VERIFIED",
+      "expanded_true": 5,
+      "expanded_false": 5,
+      "plans_true": 1,
+      "plans_false": 1,
+      "trajectory_parity": true,
+      "witness_only_empty_answers": true,
+      "scalar_angle_fmt_calls": 0,
+      "l0_l4_strict_replay_passed": true,
+      "true_answer_sample": "intersection_line:ln(p=0,0,1|d=1,1,-2)"
+    },
+    {
+      "case_id": "P75_29_sec_cube_construct",
+      "probe_tag": "family:construct_section",
+      "goal_kinds": [
+        "construct_section"
+      ],
+      "status_true": "GOAL_VERIFIED",
+      "status_false": "GOAL_VERIFIED",
+      "expanded_true": 3,
+      "expanded_false": 3,
+      "plans_true": 1,
+      "plans_false": 1,
+      "trajectory_parity": true,
+      "witness_only_empty_answers": true,
+      "scalar_angle_fmt_calls": 0,
+      "l0_l4_strict_replay_passed": true,
+      "true_answer_sample": "section:3_vertices"
+    },
+    {
+      "case_id": "P4_C4_CONE_CIRCUM_EXPLICIT_CENTER",
+      "probe_tag": "family:curved_circumscribed_sphere_radius",
+      "goal_kinds": [
+        "curved_circumscribed_sphere_radius"
+      ],
+      "status_true": "GOAL_VERIFIED",
+      "status_false": "GOAL_VERIFIED",
+      "expanded_true": 2,
+      "expanded_false": 2,
+      "plans_true": 1,
+      "plans_false": 1,
+      "trajectory_parity": true,
+      "witness_only_empty_answers": true,
+      "scalar_angle_fmt_calls": 0,
+      "l0_l4_strict_replay_passed": true,
+      "true_answer_sample": "25/8"
+    },
+    {
+      "case_id": "GOAL_RESIDUAL_VOLUME",
+      "probe_tag": "family:curved_residual_volume",
+      "goal_kinds": [
+        "curved_residual_volume"
+      ],
+      "status_true": "GOAL_VERIFIED",
+      "status_false": "GOAL_VERIFIED",
+      "expanded_true": 5,
+      "expanded_false": 5,
+      "plans_true": 1,
+      "plans_false": 1,
+      "trajectory_parity": true,
+      "witness_only_empty_answers": true,
+      "scalar_angle_fmt_calls": 0,
+      "l0_l4_strict_replay_passed": true,
+      "true_answer_sample": "42π"
+    },
+    {
+      "case_id": "SEC_CURVED_AXIAL",
+      "probe_tag": "family:curved_section_area",
+      "goal_kinds": [
+        "curved_section_area"
+      ],
+      "status_true": "GOAL_VERIFIED",
+      "status_false": "GOAL_VERIFIED",
+      "expanded_true": 2,
+      "expanded_false": 2,
+      "plans_true": 1,
+      "plans_false": 1,
+      "trajectory_parity": true,
+      "witness_only_empty_answers": true,
+      "scalar_angle_fmt_calls": 0,
+      "l0_l4_strict_replay_passed": true,
+      "true_answer_sample": "24"
+    },
+    {
+      "case_id": "ENT_CONE_NAMED",
+      "probe_tag": "family:curved_solid_lateral_area",
+      "goal_kinds": [
+        "curved_solid_lateral_area"
+      ],
+      "status_true": "GOAL_VERIFIED",
+      "status_false": "GOAL_VERIFIED",
+      "expanded_true": 1,
+      "expanded_false": 1,
+      "plans_true": 1,
+      "plans_false": 1,
+      "trajectory_parity": true,
+      "witness_only_empty_answers": true,
+      "scalar_angle_fmt_calls": 0,
+      "l0_l4_strict_replay_passed": true,
+      "true_answer_sample": "15π"
+    },
+    {
+      "case_id": "ENT_SPHERE_NAMED",
+      "probe_tag": "family:curved_solid_surface_area",
+      "goal_kinds": [
+        "curved_solid_surface_area",
+        "curved_solid_volume"
+      ],
+      "status_true": "GOAL_VERIFIED",
+      "status_false": "GOAL_VERIFIED",
+      "expanded_true": 1,
+      "expanded_false": 1,
+      "plans_true": 1,
+      "plans_false": 1,
+      "trajectory_parity": true,
+      "witness_only_empty_answers": true,
+      "scalar_angle_fmt_calls": 0,
+      "l0_l4_strict_replay_passed": true,
+      "true_answer_sample": "36πa²"
+    },
+    {
+      "case_id": "ENT_CYLINDER_NAMED",
+      "probe_tag": "family:curved_solid_volume",
+      "goal_kinds": [
+        "curved_solid_volume"
+      ],
+      "status_true": "GOAL_VERIFIED",
+      "status_false": "GOAL_VERIFIED",
+      "expanded_true": 1,
+      "expanded_false": 1,
+      "plans_true": 1,
+      "plans_false": 1,
+      "trajectory_parity": true,
+      "witness_only_empty_answers": true,
+      "scalar_angle_fmt_calls": 0,
+      "l0_l4_strict_replay_passed": true,
+      "true_answer_sample": "36πa³"
+    },
+    {
+      "case_id": "SEC_CONE_RATIO_SUBSOLID",
+      "probe_tag": "family:curved_volume_ratio",
+      "goal_kinds": [
+        "curved_volume_ratio"
+      ],
+      "status_true": "GOAL_VERIFIED",
+      "status_false": "GOAL_VERIFIED",
+      "expanded_true": 5,
+      "expanded_false": 5,
+      "plans_true": 1,
+      "plans_false": 1,
+      "trajectory_parity": true,
+      "witness_only_empty_answers": true,
+      "scalar_angle_fmt_calls": 0,
+      "l0_l4_strict_replay_passed": true,
+      "true_answer_sample": "1/8"
+    },
+    {
+      "case_id": "P75_36_aux_lp_cuboid",
+      "probe_tag": "family:distance_line_plane",
+      "goal_kinds": [
+        "distance_line_plane"
+      ],
+      "status_true": "GOAL_VERIFIED",
+      "status_false": "GOAL_VERIFIED",
+      "expanded_true": 20,
+      "expanded_false": 20,
+      "plans_true": 3,
+      "plans_false": 3,
+      "trajectory_parity": true,
+      "witness_only_empty_answers": true,
+      "scalar_angle_fmt_calls": 0,
+      "l0_l4_strict_replay_passed": true,
+      "true_answer_sample": "30a√61/61"
+    },
+    {
+      "case_id": "P75_38_aux_planes_cube",
+      "probe_tag": "family:distance_planes",
+      "goal_kinds": [
+        "distance_planes"
+      ],
+      "status_true": "GOAL_VERIFIED",
+      "status_false": "GOAL_VERIFIED",
+      "expanded_true": 7,
+      "expanded_false": 7,
+      "plans_true": 3,
+      "plans_false": 3,
+      "trajectory_parity": true,
+      "witness_only_empty_answers": true,
+      "scalar_angle_fmt_calls": 0,
+      "l0_l4_strict_replay_passed": true,
+      "true_answer_sample": "5a√3/3"
+    },
+    {
+      "case_id": "P75_33_proj_rtri_foot",
+      "probe_tag": "family:distance_point_line",
+      "goal_kinds": [
+        "distance_point_line"
+      ],
+      "status_true": "GOAL_VERIFIED",
+      "status_false": "GOAL_VERIFIED",
+      "expanded_true": 14,
+      "expanded_false": 14,
+      "plans_true": 3,
+      "plans_false": 3,
+      "trajectory_parity": true,
+      "witness_only_empty_answers": true,
+      "scalar_angle_fmt_calls": 0,
+      "l0_l4_strict_replay_passed": true,
+      "true_answer_sample": "9a√34/34"
+    },
+    {
+      "case_id": "P75_01_dpp_rect_pyr",
+      "probe_tag": "family:distance_point_plane",
+      "goal_kinds": [
+        "distance_point_plane"
+      ],
+      "status_true": "GOAL_VERIFIED",
+      "status_false": "GOAL_VERIFIED",
+      "expanded_true": 20,
+      "expanded_false": 20,
+      "plans_true": 2,
+      "plans_false": 2,
+      "trajectory_parity": true,
+      "witness_only_empty_answers": true,
+      "scalar_angle_fmt_calls": 0,
+      "l0_l4_strict_replay_passed": true,
+      "true_answer_sample": "12a/5"
+    },
+    {
+      "case_id": "P75_06_skew_cuboid",
+      "probe_tag": "family:distance_skew_lines",
+      "goal_kinds": [
+        "distance_skew_lines"
+      ],
+      "status_true": "GOAL_VERIFIED",
+      "status_false": "GOAL_VERIFIED",
+      "expanded_true": 16,
+      "expanded_false": 16,
+      "plans_true": 3,
+      "plans_false": 3,
+      "trajectory_parity": true,
+      "witness_only_empty_answers": true,
+      "scalar_angle_fmt_calls": 0,
+      "l0_l4_strict_replay_passed": true,
+      "true_answer_sample": "140a√2409/2409"
+    },
+    {
+      "case_id": "ENT_HOSTED_INSCRIBED_SPHERE",
+      "probe_tag": "family:inscribed_sphere_radius",
+      "goal_kinds": [
+        "inscribed_sphere_radius"
+      ],
+      "status_true": "GOAL_VERIFIED",
+      "status_false": "GOAL_VERIFIED",
+      "expanded_true": 2,
+      "expanded_false": 2,
+      "plans_true": 1,
+      "plans_false": 1,
+      "trajectory_parity": true,
+      "witness_only_empty_answers": true,
+      "scalar_angle_fmt_calls": 0,
+      "l0_l4_strict_replay_passed": true,
+      "true_answer_sample": "a"
+    },
+    {
+      "case_id": "GOAL_LENGTH_RATIO",
+      "probe_tag": "family:length_ratio",
+      "goal_kinds": [
+        "length_ratio"
+      ],
+      "status_true": "GOAL_VERIFIED",
+      "status_false": "GOAL_VERIFIED",
+      "expanded_true": 2,
+      "expanded_false": 2,
+      "plans_true": 1,
+      "plans_false": 1,
+      "trajectory_parity": true,
+      "witness_only_empty_answers": true,
+      "scalar_angle_fmt_calls": 0,
+      "l0_l4_strict_replay_passed": true,
+      "true_answer_sample": "1/2"
+    },
+    {
+      "case_id": "S2_29_rightsq24_coincident_O1_O2_zero",
+      "probe_tag": "family:point_distance",
+      "goal_kinds": [
+        "point_distance"
+      ],
+      "status_true": "GOAL_VERIFIED",
+      "status_false": "GOAL_VERIFIED",
+      "expanded_true": 3,
+      "expanded_false": 3,
+      "plans_true": 1,
+      "plans_false": 1,
+      "trajectory_parity": true,
+      "witness_only_empty_answers": true,
+      "scalar_angle_fmt_calls": 0,
+      "l0_l4_strict_replay_passed": true,
+      "true_answer_sample": "0"
+    },
+    {
+      "case_id": "P75_50_mg_rect_pyr",
+      "probe_tag": "family:polygon_area",
+      "goal_kinds": [
+        "polygon_area",
+        "distance_line_plane"
+      ],
+      "status_true": "GOAL_VERIFIED",
+      "status_false": "GOAL_VERIFIED",
+      "expanded_true": 11,
+      "expanded_false": 11,
+      "plans_true": 3,
+      "plans_false": 3,
+      "trajectory_parity": true,
+      "witness_only_empty_answers": true,
+      "scalar_angle_fmt_calls": 0,
+      "l0_l4_strict_replay_passed": true,
+      "true_answer_sample": "25a²/2"
+    },
+    {
+      "case_id": "P75_26_sec_cuboid",
+      "probe_tag": "family:section_area",
+      "goal_kinds": [
+        "section_area"
+      ],
+      "status_true": "GOAL_VERIFIED",
+      "status_false": "GOAL_VERIFIED",
+      "expanded_true": 3,
+      "expanded_false": 3,
+      "plans_true": 1,
+      "plans_false": 1,
+      "trajectory_parity": true,
+      "witness_only_empty_answers": true,
+      "scalar_angle_fmt_calls": 0,
+      "l0_l4_strict_replay_passed": true,
+      "true_answer_sample": "25a²"
+    },
+    {
+      "case_id": "P75_31_proj_sq_foot",
+      "probe_tag": "family:segment_length",
+      "goal_kinds": [
+        "segment_length"
+      ],
+      "status_true": "GOAL_VERIFIED",
+      "status_false": "GOAL_VERIFIED",
+      "expanded_true": 2,
+      "expanded_false": 2,
+      "plans_true": 1,
+      "plans_false": 1,
+      "trajectory_parity": true,
+      "witness_only_empty_answers": true,
+      "scalar_angle_fmt_calls": 0,
+      "l0_l4_strict_replay_passed": true,
+      "true_answer_sample": "2a√2"
+    },
+    {
+      "case_id": "P75_46_mg_cuboid",
+      "probe_tag": "family:solid_volume",
+      "goal_kinds": [
+        "segment_length",
+        "solid_volume",
+        "distance_point_plane"
+      ],
+      "status_true": "GOAL_VERIFIED",
+      "status_false": "GOAL_VERIFIED",
+      "expanded_true": 250,
+      "expanded_false": 250,
+      "plans_true": 1,
+      "plans_false": 1,
+      "trajectory_parity": true,
+      "witness_only_empty_answers": true,
+      "scalar_angle_fmt_calls": 0,
+      "l0_l4_strict_replay_passed": true,
+      "true_answer_sample": "13a"
+    },
+    {
+      "case_id": "SEC_SPHERE_AT_DIST",
+      "probe_tag": "family:sphere_plane_section_area",
+      "goal_kinds": [
+        "sphere_plane_section_area"
+      ],
+      "status_true": "GOAL_VERIFIED",
+      "status_false": "GOAL_VERIFIED",
+      "expanded_true": 2,
+      "expanded_false": 2,
+      "plans_true": 1,
+      "plans_false": 1,
+      "trajectory_parity": true,
+      "witness_only_empty_answers": true,
+      "scalar_angle_fmt_calls": 0,
+      "l0_l4_strict_replay_passed": true,
+      "true_answer_sample": "16π"
+    },
+    {
+      "case_id": "CPPFV_IH_01_OBLIQUE_PYR_DPP",
+      "probe_tag": "cppfv_pos",
+      "goal_kinds": [
+        "distance_point_plane"
+      ],
+      "status_true": "GOAL_VERIFIED",
+      "status_false": "GOAL_VERIFIED",
+      "expanded_true": 40,
+      "expanded_false": 40,
+      "plans_true": 3,
+      "plans_false": 3,
+      "trajectory_parity": true,
+      "witness_only_empty_answers": true,
+      "scalar_angle_fmt_calls": 0,
+      "l0_l4_strict_replay_passed": true,
+      "true_answer_sample": "6cm√2"
+    },
+    {
+      "case_id": "CPPFV_IH_02_PYR_ALP_RATIO",
+      "probe_tag": "cppfv_pos",
+      "goal_kinds": [
+        "angle_line_plane"
+      ],
+      "status_true": "GOAL_VERIFIED",
+      "status_false": "GOAL_VERIFIED",
+      "expanded_true": 7,
+      "expanded_false": 7,
+      "plans_true": 3,
+      "plans_false": 3,
+      "trajectory_parity": true,
+      "witness_only_empty_answers": true,
+      "scalar_angle_fmt_calls": 0,
+      "l0_l4_strict_replay_passed": true,
+      "true_answer_sample": "cos²=2/3"
+    },
+    {
+      "case_id": "CPPFV_IH_03_PYR_DIHEDRAL_ACUTE",
+      "probe_tag": "cppfv_pos",
+      "goal_kinds": [
+        "angle_plane_plane"
+      ],
+      "status_true": "GOAL_VERIFIED",
+      "status_false": "GOAL_VERIFIED",
+      "expanded_true": 9,
+      "expanded_false": 9,
+      "plans_true": 3,
+      "plans_false": 3,
+      "trajectory_parity": true,
+      "witness_only_empty_answers": true,
+      "scalar_angle_fmt_calls": 0,
+      "l0_l4_strict_replay_passed": true,
+      "true_answer_sample": "60°"
+    },
+    {
+      "case_id": "CPPFV_IH_04_PYR_CIRCUM_RTRI",
+      "probe_tag": "cppfv_pos",
+      "goal_kinds": [
+        "circumscribed_sphere_radius"
+      ],
+      "status_true": "GOAL_VERIFIED",
+      "status_false": "GOAL_VERIFIED",
+      "expanded_true": 14,
+      "expanded_false": 14,
+      "plans_true": 3,
+      "plans_false": 3,
+      "trajectory_parity": true,
+      "witness_only_empty_answers": true,
+      "scalar_angle_fmt_calls": 0,
+      "l0_l4_strict_replay_passed": true,
+      "true_answer_sample": "√269/2"
+    },
+    {
+      "case_id": "CPPFV_IH_05_PRISM_DIHEDRAL",
+      "probe_tag": "cppfv_pos",
+      "goal_kinds": [
+        "angle_plane_plane"
+      ],
+      "status_true": "GOAL_VERIFIED",
+      "status_false": "GOAL_VERIFIED",
+      "expanded_true": 10,
+      "expanded_false": 10,
+      "plans_true": 3,
+      "plans_false": 3,
+      "trajectory_parity": true,
+      "witness_only_empty_answers": true,
+      "scalar_angle_fmt_calls": 0,
+      "l0_l4_strict_replay_passed": true,
+      "true_answer_sample": "60°"
+    },
+    {
+      "case_id": "CPPFV_IH_06_PRISM_OBLIQUE_SEC",
+      "probe_tag": "cppfv_pos",
+      "goal_kinds": [
+        "section_area"
+      ],
+      "status_true": "GOAL_VERIFIED",
+      "status_false": "GOAL_VERIFIED",
+      "expanded_true": 5,
+      "expanded_false": 5,
+      "plans_true": 1,
+      "plans_false": 1,
+      "trajectory_parity": true,
+      "witness_only_empty_answers": true,
+      "scalar_angle_fmt_calls": 0,
+      "l0_l4_strict_replay_passed": true,
+      "true_answer_sample": "3a²√661"
+    },
+    {
+      "case_id": "CPPFV_IH_07_CUBE_PAR_SEC",
+      "probe_tag": "cppfv_pos",
+      "goal_kinds": [
+        "section_area"
+      ],
+      "status_true": "GOAL_VERIFIED",
+      "status_false": "GOAL_VERIFIED",
+      "expanded_true": 5,
+      "expanded_false": 5,
+      "plans_true": 1,
+      "plans_false": 1,
+      "trajectory_parity": true,
+      "witness_only_empty_answers": true,
+      "scalar_angle_fmt_calls": 0,
+      "l0_l4_strict_replay_passed": true,
+      "true_answer_sample": "21dm²√17/2"
+    },
+    {
+      "case_id": "CPPFV_IH_08_PYR_RATIO_SEC",
+      "probe_tag": "cppfv_pos",
+      "goal_kinds": [
+        "section_area"
+      ],
+      "status_true": "GOAL_VERIFIED",
+      "status_false": "GOAL_VERIFIED",
+      "expanded_true": 4,
+      "expanded_false": 4,
+      "plans_true": 1,
+      "plans_false": 1,
+      "trajectory_parity": true,
+      "witness_only_empty_answers": true,
+      "scalar_angle_fmt_calls": 0,
+      "l0_l4_strict_replay_passed": true,
+      "true_answer_sample": "4a²"
+    },
+    {
+      "case_id": "CPPFV_IH_09_SKEW_MULTIPLAN",
+      "probe_tag": "cppfv_pos",
+      "goal_kinds": [
+        "distance_skew_lines"
+      ],
+      "status_true": "GOAL_VERIFIED",
+      "status_false": "GOAL_VERIFIED",
+      "expanded_true": 13,
+      "expanded_false": 13,
+      "plans_true": 3,
+      "plans_false": 3,
+      "trajectory_parity": true,
+      "witness_only_empty_answers": true,
+      "scalar_angle_fmt_calls": 0,
+      "l0_l4_strict_replay_passed": true,
+      "true_answer_sample": "4a"
+    },
+    {
+      "case_id": "CPPFV_IH_10_CONE_MG_CIRCUM_SEC",
+      "probe_tag": "cppfv_pos",
+      "goal_kinds": [
+        "curved_circumscribed_sphere_radius",
+        "curved_section_area"
+      ],
+      "status_true": "GOAL_VERIFIED",
+      "status_false": "GOAL_VERIFIED",
+      "expanded_true": 3,
+      "expanded_false": 3,
+      "plans_true": 1,
+      "plans_false": 1,
+      "trajectory_parity": true,
+      "witness_only_empty_answers": true,
+      "scalar_angle_fmt_calls": 0,
+      "l0_l4_strict_replay_passed": true,
+      "true_answer_sample": "289/30"
+    },
+    {
+      "case_id": "CPPFV_IH_11_CYL_3GOAL",
+      "probe_tag": "cppfv_pos",
+      "goal_kinds": [
+        "curved_section_area",
+        "distance_point_plane",
+        "curved_solid_lateral_area"
+      ],
+      "status_true": "GOAL_VERIFIED",
+      "status_false": "GOAL_VERIFIED",
+      "expanded_true": 6,
+      "expanded_false": 6,
+      "plans_true": 1,
+      "plans_false": 1,
+      "trajectory_parity": true,
+      "witness_only_empty_answers": true,
+      "scalar_angle_fmt_calls": 0,
+      "l0_l4_strict_replay_passed": true,
+      "true_answer_sample": "240cm²"
+    },
+    {
+      "case_id": "CPPFV_IH_12_SPHERE_MG",
+      "probe_tag": "cppfv_pos",
+      "goal_kinds": [
+        "sphere_plane_section_area",
+        "distance_point_plane"
+      ],
+      "status_true": "GOAL_VERIFIED",
+      "status_false": "GOAL_VERIFIED",
+      "expanded_true": 4,
+      "expanded_false": 4,
+      "plans_true": 1,
+      "plans_false": 1,
+      "trajectory_parity": true,
+      "witness_only_empty_answers": true,
+      "scalar_angle_fmt_calls": 0,
+      "l0_l4_strict_replay_passed": true,
+      "true_answer_sample": "225πa²"
+    },
+    {
+      "case_id": "CPPFV_IH_13_PYR_3GOAL_FULL",
+      "probe_tag": "cppfv_pos",
+      "goal_kinds": [
+        "distance_point_plane",
+        "angle_plane_plane",
+        "circumscribed_sphere_radius"
+      ],
+      "status_true": "GOAL_VERIFIED",
+      "status_false": "GOAL_VERIFIED",
+      "expanded_true": 250,
+      "expanded_false": 250,
+      "plans_true": 1,
+      "plans_false": 1,
+      "trajectory_parity": true,
+      "witness_only_empty_answers": true,
+      "scalar_angle_fmt_calls": 0,
+      "l0_l4_strict_replay_passed": true,
+      "true_answer_sample": "15a√34/17"
+    },
+    {
+      "case_id": "CPPFV_IH_14_CUBOID_3GOAL",
+      "probe_tag": "cppfv_pos",
+      "goal_kinds": [
+        "segment_length",
+        "angle_line_plane",
+        "solid_volume"
+      ],
+      "status_true": "GOAL_VERIFIED",
+      "status_false": "GOAL_VERIFIED",
+      "expanded_true": 8,
+      "expanded_false": 8,
+      "plans_true": 3,
+      "plans_false": 3,
+      "trajectory_parity": true,
+      "witness_only_empty_answers": true,
+      "scalar_angle_fmt_calls": 0,
+      "l0_l4_strict_replay_passed": true,
+      "true_answer_sample": "26m"
+    },
+    {
+      "case_id": "CPPFV_IH_15_SHARED_AUX_REUSE",
+      "probe_tag": "cppfv_pos",
+      "goal_kinds": [
+        "section_area",
+        "distance_point_plane"
+      ],
+      "status_true": "GOAL_VERIFIED",
+      "status_false": "GOAL_VERIFIED",
+      "expanded_true": 8,
+      "expanded_false": 8,
+      "plans_true": 1,
+      "plans_false": 1,
+      "trajectory_parity": true,
+      "witness_only_empty_answers": true,
+      "scalar_angle_fmt_calls": 0,
+      "l0_l4_strict_replay_passed": true,
+      "true_answer_sample": "4a²"
+    },
+    {
+      "case_id": "CPPFV_IH_16_PYR_DIHEDRAL_OBTUSE",
+      "probe_tag": "cppfv_pos",
+      "goal_kinds": [
+        "angle_plane_plane"
+      ],
+      "status_true": "GOAL_VERIFIED",
+      "status_false": "GOAL_VERIFIED",
+      "expanded_true": 9,
+      "expanded_false": 9,
+      "plans_true": 3,
+      "plans_false": 3,
+      "trajectory_parity": true,
+      "witness_only_empty_answers": true,
+      "scalar_angle_fmt_calls": 0,
+      "l0_l4_strict_replay_passed": true,
+      "true_answer_sample": "60°"
+    },
+    {
+      "case_id": "CPPFV_IH_17_CONE_SIMILAR_MG",
+      "probe_tag": "cppfv_pos",
+      "goal_kinds": [
+        "curved_section_area",
+        "curved_volume_ratio",
+        "curved_residual_volume"
+      ],
+      "status_true": "GOAL_VERIFIED",
+      "status_false": "GOAL_VERIFIED",
+      "expanded_true": 3,
+      "expanded_false": 3,
+      "plans_true": 1,
+      "plans_false": 1,
+      "trajectory_parity": true,
+      "witness_only_empty_answers": true,
+      "scalar_angle_fmt_calls": 0,
+      "l0_l4_strict_replay_passed": true,
+      "true_answer_sample": "4πa²"
+    },
+    {
+      "case_id": "COPRIME_DIAG_2_3_5",
+      "probe_tag": "coprime_frame",
+      "goal_kinds": [
+        "distance_point_plane",
+        "angle_plane_plane"
+      ],
+      "status_true": "GOAL_VERIFIED",
+      "status_false": "GOAL_VERIFIED",
+      "expanded_true": 8,
+      "expanded_false": 8,
+      "plans_true": 3,
+      "plans_false": 3,
+      "trajectory_parity": true,
+      "witness_only_empty_answers": true,
+      "scalar_angle_fmt_calls": 0,
+      "l0_l4_strict_replay_passed": true,
+      "true_answer_sample": "30a/19"
+    },
+    {
+      "case_id": "COPRIME_SHEARED_SPD",
+      "probe_tag": "coprime_frame",
+      "goal_kinds": [
+        "distance_point_plane",
+        "angle_plane_plane"
+      ],
+      "status_true": "GOAL_VERIFIED",
+      "status_false": "GOAL_VERIFIED",
+      "expanded_true": 12,
+      "expanded_false": 12,
+      "plans_true": 3,
+      "plans_false": 3,
+      "trajectory_parity": true,
+      "witness_only_empty_answers": true,
+      "scalar_angle_fmt_calls": 0,
+      "l0_l4_strict_replay_passed": true,
+      "true_answer_sample": "a√48278/101"
+    }
+  ]
+}

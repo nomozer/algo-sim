@@ -114,8 +114,10 @@ def test_c166_invalidates_stale_165_cache_and_serves_verified_adaptive_v5(monkey
         s.commit()
 
     try:
+        from app.accounts.policy import Role
+
         with TestClient(M.app) as client:
-            sign_in(client)
+            sign_in(client, role=Role.TEACHER)
             r = client.post("/api/analyze", json={"input": {"type": "text", "content": MULTIPLAN_TEXT}})
             assert r.status_code == 200
             body = r.json()
@@ -133,6 +135,15 @@ def test_c166_invalidates_stale_165_cache_and_serves_verified_adaptive_v5(monkey
             assert m2["artifact_sha256"] == DEFAULT_MODEL2_POLICY_SHA256
             assert m2["policy_calls"] > 0
             assert m2["switch_or_fallback"] == "SWITCH_TO_M0_AFTER_FIRST_PLAN"
+
+        # Student warm hit on the same cached problem receives student projection without answers
+        with TestClient(M.app) as stu_client:
+            sign_in(stu_client, role=Role.STUDENT)
+            rs = stu_client.post("/api/analyze", json={"input": {"type": "text", "content": MULTIPLAN_TEXT}})
+            assert rs.status_code == 200
+            sb = rs.json()
+            assert sb["audience"] == "student" and sb["route_d"]["status"] == "SERVED"
+            assert "answers" not in sb["route_d"]
     finally:
         with SessionLocal() as s:
             s.query(SimulationCache).filter_by(key=scoped_key).delete()
