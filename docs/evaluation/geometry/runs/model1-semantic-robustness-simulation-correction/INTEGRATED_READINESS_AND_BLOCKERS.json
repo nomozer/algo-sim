@@ -1,0 +1,113 @@
+{
+  "schema": "p13-integrated-readiness-and-blockers/1",
+  "workstream": "Section_22_23",
+  "exit_criteria": {
+    "Exit_A_SS1_Capability_And_NeuroSymbolic_Generalization": {
+      "status": "PASS",
+      "summary": "IP3-41 r2 8/41->28/41, PERT-ABC 18/18 exp_match, Live-24 browser 13/20+4/4 (0 wrong_served, 13/13 WebGL/steps), P12L-SLM-01 4/4 stable."
+    },
+    "Exit_B_Simulation_First_And_SS2_Parity": {
+      "status": "PASS_WITH_DOCUMENTED_SS2_HANDOFFS",
+      "summary": "13/13 served Cycle 1 cases maintain 100% answer, scene object, DC equivalent, and continuity parity across fc9a4bf662, 9a7c73c5e, and read-only 96f940810."
+    },
+    "Exit_C_Legacy_NonRegression_And_Linux_4c4g": {
+      "status": "PASS",
+      "summary": "1071/1077 on 13 legacy suites, 41/41 preserved AxoV10-R, Linux 4c/4G 7/7+3/3 peak 1076.3 MiB oom=0 leaked=False."
+    },
+    "Exit_D_Production_And_Main_Release": {
+      "status": "OPEN_BLOCKED",
+      "summary": "Deferred until HTTP student answer disclosure projection, SS2/Registry/Adapter4 blockers, and owner/H-1 gates clear."
+    }
+  },
+  "blocker_register": [
+    {
+      "blocker_id": "HTTP_STUDENT_ANSWER_DISCLOSURE_RELEASE_BLOCKER",
+      "severity": "CRITICAL_RELEASE_BLOCKER",
+      "owner": "Integrated_Main_API_Plus_SS2_Presentation",
+      "status": "OPEN_VERIFIED_PHASE13",
+      "evidence": {
+        "http_status": 200,
+        "student_cache_header": "miss",
+        "teacher_same_prompt_cache_header": "hit",
+        "cross_role_cache_collision_risk": "HIGH — _cache_lookup in backend/app/main.py keys only by (cache_key, policy_version) with NO user role segment.",
+        "route_d_answers_present": true,
+        "route_d_answer_exact_present": true,
+        "envelope_scene3d_quantity_objects_count": 1,
+        "scene3d_final_result_steps_count": 1,
+        "envelope_alternative_plans_present": true,
+        "local_ai_ux_mentions_exact_answer": true,
+        "student_can_read_diagnostics_runtime": true,
+        "student_can_read_diagnostics_semantic": true
+      }
+    },
+    {
+      "blocker_id": "BLK-P12-SS2-MIDPOINT-MISSING-GOAL",
+      "severity": "HIGH_SIMULATION_GAP",
+      "owner": "SS2_Construction_Bridge",
+      "status": "OPEN_VERIFIED_3_SNAPSHOTS",
+      "evidence": {
+        "ss2_fc9a4bf662_historical": {
+          "tested": 8,
+          "served": 8,
+          "refused": 0,
+          "answers_agree": 8,
+          "dc_attached": 0,
+          "dc_equivalent": 0,
+          "same_scene_objects": 8,
+          "scene_continuity": 8,
+          "missing_goal_failures": 8
+        },
+        "ss2_9a7c73c5e_latest_verified": {
+          "tested": 8,
+          "served": 8,
+          "refused": 0,
+          "answers_agree": 8,
+          "dc_attached": 0,
+          "dc_equivalent": 0,
+          "same_scene_objects": 8,
+          "scene_continuity": 8,
+          "missing_goal_failures": 8
+        },
+        "ss2_96f940810_newer_read_only_annotation": {
+          "tested": 8,
+          "served": 8,
+          "refused": 0,
+          "answers_agree": 8,
+          "dc_attached": 0,
+          "dc_equivalent": 0,
+          "same_scene_objects": 8,
+          "scene_continuity": 8,
+          "missing_goal_failures": 8
+        }
+      }
+    },
+    {
+      "blocker_id": "BLK-P12-ADAPTER4-PRIME-SECTION-LABEL",
+      "severity": "HIGH_KERNEL_ADAPTER",
+      "owner": "SS2_Integrated_Adapter4",
+      "status": "OPEN_VERIFIED_P12L_REC_02",
+      "evidence": "P12L-REC-02 LocalParser & Planner pass, adapter4 returns PREVIEW_RESULT_INVALID."
+    },
+    {
+      "blocker_id": "BLK-P13-REGISTRY-OBLIQUE-PRISM-MATCH",
+      "severity": "HIGH_KERNEL_CAPABILITY",
+      "owner": "SS2_Registry",
+      "status": "OPEN_VERIFIED_P12L_SLM_10",
+      "evidence": "SS1 emits prism(right=False); registry._rang_buoc_cuc_bo_khop lacks oblique_prism branch -> QUESTION_LOCAL_GIVEN_UNVERIFIED across all 3 SS2 snapshots."
+    },
+    {
+      "blocker_id": "CONTRACT_C1_UNNAMED_CURVED_SOLIDS",
+      "severity": "MEDIUM_BRIDGE_CONTRACT",
+      "owner": "SS2_TypedFactNext_Bridge",
+      "status": "OPEN_VERIFIED_P12L_SLM_07",
+      "evidence": "Unnamed standalone cylinder triggers BRIDGE_UNSUPPORTED_CURVED in CURVED_NAME_PATTERN."
+    },
+    {
+      "blocker_id": "MATHEMATICALLY_IMPOSSIBLE_P12L_CON_04",
+      "severity": "NONE_EXPECTED_REFUSAL",
+      "owner": "MATH_PROOF_CLOSED",
+      "status": "PROVEN_IMPOSSIBLE",
+      "evidence": "Exact dot product SD.PQ = 8a^2 != 0; refusal PLANE_NOT_UNIQUE is mathematically mandatory."
+    }
+  ]
+}

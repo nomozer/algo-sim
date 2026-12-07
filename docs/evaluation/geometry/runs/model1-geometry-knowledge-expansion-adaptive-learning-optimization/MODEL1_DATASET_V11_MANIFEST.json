@@ -1,0 +1,133 @@
+{
+  "schema_version": "axo-datasets-v11-manifest/1",
+  "generated_at_utc": "2026-12-03T17:47:17Z",
+  "datasets_v9_and_v10_preserved_unmutated": true,
+  "preserved_sha256s": {
+    "v9_train": "4432a5c7bb470750df84c5d8eaa1cde9212849e1cd0f354af8954aa05a882342",
+    "v9_val": "86e25ae9561ff878fe2a453ed40d4f80f5721e742935c6e7534170710bdc42e8",
+    "v10_train": "7a75231342419e46a1ba0f400a1362dc53da336a34e2574a0241bfb494107341",
+    "v10_val": "9d06f7d675983f1e061726a1b4da323bfcf93e11643c0cffe0c0640fa580ab77",
+    "v10_corr": "31149cdf2b7e0478165d67d9095207f04366b42f24ce2896c5c1e8d6a08b1419"
+  },
+  "phase3_holdout_lock_verified_sha256": "eb2e6ac826f26aab2850bb11d1e79c60137ea8867129031cf6ae5c91839a3f8b",
+  "output_paths_redacted": {
+    "train_v11": "<LOCALAPPDATA>/axo-slm/training/datasets_v11/train_v11.jsonl",
+    "val_v11": "<LOCALAPPDATA>/axo-slm/training/datasets_v11/val_v11.jsonl",
+    "corrective_experiences_v11": "<LOCALAPPDATA>/axo-slm/training/datasets_v11/corrective_experiences_v11.jsonl"
+  },
+  "counts": {
+    "train_rows": 345,
+    "val_rows": 89,
+    "total_rows": 434,
+    "unique_split_groups": 134,
+    "unique_problem_families": 64,
+    "provenance_breakdown": {
+      "SYNTHETIC_VERIFIED_AUGMENTATION": 72,
+      "V9_CURATED_CLEAN": 329,
+      "OBSERVED_MODEL_FAILURE": 33
+    },
+    "correction_class_breakdown": {
+      "goal_extraction_gap": 26,
+      "quantity_extraction_gap": 243,
+      "wrong_served_or_hallucination_guard": 101,
+      "relation_composition_gap": 42,
+      "entity_capability_gap": 22
+    },
+    "newly_harvested_observed_failures": 10,
+    "newly_harvested_by_model": {
+      "AxoV10": 10,
+      "AxoV9": 10
+    },
+    "newly_promoted_synthetic_p3": 23,
+    "quarantined_tested_p2_and_p3": 11,
+    "quarantined_promoted_to_dataset": 0
+  },
+  "leakage_audit": {
+    "holdout_suites_checked": [
+      "Phase3-Capability-Holdout-88",
+      "docs/evaluation/geometry/holdout/cases.json",
+      "docs/evaluation/geometry/holdout/pool.json",
+      "docs/evaluation/geometry/runs/axo-construction-proof-integrity-independent-evaluation-controlled-integration/INDEPENDENT_CONSTRUCTION_HOLDOUT_MANIFEST.json",
+      "docs/evaluation/geometry/runs/axo-hybrid-local-ai-replacement-vietnamese-nlu-offline-cutover/SLM_V9_UNSEEN_MANIFEST.json",
+      "docs/evaluation/geometry/runs/deterministic-geometry-language-closure-slm-finetuning/SLM_V7_HOLDOUT_MANIFEST.json",
+      "docs/evaluation/geometry/runs/goal-directed-function-composition/corpus-holdout.json",
+      "docs/evaluation/geometry/runs/hybrid-semantic-grounding-reliability/unseen/authored.json",
+      "docs/evaluation/geometry/runs/hybrid-semantic-grounding-reliability/unseen/cases.json",
+      "docs/evaluation/geometry/runs/hybrid-v2-independent-vietnamese-geometry-holdout-wave3/inputs/holdout-wave3.json",
+      "docs/evaluation/geometry/runs/hybrid-v2-independent-vietnamese-section-holdout-wave2/inputs/holdout-wave2.json",
+      "docs/evaluation/geometry/runs/independent-validation-local-ai-production-readiness/PERMISSIBLE_UNSEEN_CORPUS_MANIFEST.json",
+      "docs/evaluation/geometry/runs/local-first-cutover-completion/LOCAL_FIRST_ACCEPTANCE_MANIFEST.json",
+      "docs/evaluation/geometry/runs/local-native-default-adoption/LOCAL_UNDERSTANDING_ACCEPTANCE_MANIFEST.json",
+      "docs/evaluation/geometry/runs/local-native-finalization-learned-policy-adoption/PROSPECTIVE_24_MODEL1_CASES.json",
+      "docs/evaluation/geometry/runs/local-native-finalization-learned-policy-adoption/PROSPECTIVE_75_CONSTRUCTION_BENCHMARK.json",
+      "docs/evaluation/geometry/runs/model1-generalization-corrective-runtime-optimization/inputs/model1_fresh_generalization_holdout.json",
+      "docs/evaluation/geometry/runs/model1-intelligence-learning-runtime-optimization/inputs/model1_gen_invariance_holdout.json",
+      "docs/evaluation/geometry/runs/production-runtime-default-cutover/TARGETED_LIVE_ACCEPTANCE_MANIFEST.json",
+      "docs/evaluation/geometry/runs/slm-local-geometry-understanding/independent_slm_holdout_manifest.json",
+      "docs/evaluation/geometry/runs/specialized-geometry-extraction-slm-optimization/SLM_NEW_HOLDOUT_MANIFEST.json"
+    ],
+    "exact_overlaps": 0,
+    "skeleton_overlaps": 0,
+    "train_val_overlap": 0,
+    "zero_leakage_verified": true
+  },
+  "quarantine_receipts": [
+    {
+      "label": "UNVERIFIED_OFFLINE_FLAG",
+      "provenance_tag": "OBSERVED_MODEL_FAILURE",
+      "quarantine_status": "QUARANTINED_UNVERIFIED",
+      "dataset_eligibility": false
+    },
+    {
+      "label": "EXPLICIT_QUARANTINED_TAG",
+      "provenance_tag": "QUARANTINED",
+      "quarantine_status": "QUARANTINED_UNVERIFIED",
+      "dataset_eligibility": false
+    },
+    {
+      "label": "MISSING_TYPED_FACTS",
+      "provenance_tag": "OBSERVED_MODEL_FAILURE",
+      "quarantine_status": "QUARANTINED_UNVERIFIED",
+      "dataset_eligibility": false
+    },
+    {
+      "label": "HALLUCINATED_VALUE_IN_IR",
+      "provenance_tag": "SYNTHETIC_VERIFIED_AUGMENTATION",
+      "quarantine_status": "QUARANTINED_UNVERIFIED",
+      "dataset_eligibility": false
+    },
+    {
+      "label": "UNDERDETERMINED_POS_NO_HEIGHT",
+      "provenance_tag": "SYNTHETIC_VERIFIED_AUGMENTATION",
+      "quarantine_status": "QUARANTINED_UNVERIFIED",
+      "dataset_eligibility": false
+    },
+    {
+      "label": "SWAPPED_FACE_PERP_BASE_GUARD",
+      "provenance_tag": "OBSERVED_MODEL_FAILURE",
+      "quarantine_status": "QUARANTINED_UNVERIFIED",
+      "dataset_eligibility": false
+    }
+  ],
+  "pipeline_stats": {
+    "v10_read": 408,
+    "v10_kept:SYNTHETIC_VERIFIED_AUGMENTATION": 49,
+    "v10_kept:V9_CURATED_CLEAN": 329,
+    "v10_kept:OBSERVED_MODEL_FAILURE": 23,
+    "v10_drop:LOWERING_FAILED": 7,
+    "dev_holdout_excluded": 62,
+    "dev_unmapped:NO_MATH_GOALS": 53,
+    "dev_unmapped:MULTI_OR_NO_SOLID": 89,
+    "dev_unmapped:UNSUPPORTED_PREMISE_KIND": 4,
+    "dev_gold_invalid:LOWERING_FAILED": 68,
+    "dev_gold_invalid:SOURCE_GATE_FAILED": 8,
+    "obs_class:quantity_extraction_gap": 10,
+    "syn_class:relation_composition_gap": 3,
+    "syn_class:quantity_extraction_gap": 9,
+    "syn_rejected:LOWERING_FAILED": 1,
+    "syn_class:entity_capability_gap": 3,
+    "syn_class:goal_extraction_gap": 5,
+    "syn_rejected:SOURCE_GATE_FAILED": 1,
+    "syn_class:wrong_served_or_hallucination_guard": 3
+  }
+}

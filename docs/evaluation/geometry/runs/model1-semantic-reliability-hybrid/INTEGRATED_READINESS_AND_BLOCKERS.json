@@ -1,0 +1,66 @@
+{
+  "schema": "p11-integrated-readiness-and-blockers/1",
+  "governance_flags": {
+    "HYBRID_DEFAULT_CUTOVER_COMPLETE": "YES",
+    "LEGACY_EXECUTION_RETIRED": "YES",
+    "LEGACY_FULLY_RETIRED": "NO",
+    "PRODUCTION_DEPLOYMENT_VERIFIED": "NO",
+    "INDEPENDENT_H1_VALIDATION": "NOT_MEASURED",
+    "L6_STUDENT_HTTP_REPLAY": "NOT_MEASURED",
+    "FULL_T3_INTEGRATED": "NOT_MEASURED",
+    "CANDIDATE_167_CREATED": false,
+    "ACTIVE_MODEL_POINTER_MODIFIED": false,
+    "OWNER_REVIEW_REQUIRED": true
+  },
+  "verified_ss1_readiness": {
+    "hybrid_routing_and_gbnf_reliability": "PASS (51/69 == 100% Oracle Union on P10 diagnostic 69; 66/69 with P11-Q5_K_M; 94/100 on locked P11 100 holdout; 0 wrong_served)",
+    "wire_and_unit_tests": "PASS (71/71 pytest across 5 targeted suites with AXO_STORAGE_ROOT set)",
+    "legacy_v10_non_regression": "PASS (IP3-41 41/41 served/oracle/SourceGate; Prospective-75_text 24 numeric + 4 construction, 0 invalid serves)",
+    "ss2_immutable_snapshot_parity": "PASS (fc9a4bf662 tar SHA 5ffac1e8...; 75/75 gold_pos + 70/70 m1_self_generated + 25/25 negative refusal; 10/10 construction-only ATTACHED; 0 new MISSING_GOAL)",
+    "linux_4c4g_offline_container": "PASS (0 OOM across all 4 arms; p11_hybrid peak 897.89 MiB, 20/20 matched_20, 12/12 hybrid_mix p50=1572.01 ms, 8/8 c8_overload 0 timeouts, worker_process_leaked=false)"
+  },
+  "open_blockers_and_boundaries": [
+    {
+      "id": "BLK-INTEGRATED-H1-L6-T3",
+      "owner": "Integrated Release / Owner Approval",
+      "status": "NOT_MEASURED",
+      "detail": "L6 student-construction-bundle/1 HTTP replay, Full T3 post-SS2 merge verification, and Independent H-1 Validation remain outside single-session SS1 scope."
+    },
+    {
+      "id": "BLK-CACHE-LOCK-V166",
+      "owner": "Candidate Freeze Governance",
+      "status": "EXPECTED_HISTORICAL_MISMATCH_UNTOUCHED",
+      "detail": "backend/cache_identity.lock.json intentionally remains frozen on Candidate 166 (lock_cache_identity.py --verify reports HISTORICAL_MISMATCH_ON_V166 until coordinated SS1+SS2 Candidate 167 freeze)."
+    },
+    {
+      "id": "BLK-SS2-LEGACY-MIDPOINT-MISSING-GOAL",
+      "owner": "SS2 / Shared DC Mapping",
+      "status": "PARTIAL (7 legacy cases remaining)",
+      "detail": "While all 10 P11 construction-only section/intersection fixtures attach DC cleanly (ss2_dc_status=ATTACHED), 6 P9 midpoint_construction and 1 P10 midpoint_construction (P10H-S1-cuboid-midpoint_construction-9) still emit highlight_geometry without a numeric/DC goal and report MISSING_GOAL on SS2 fc9a4bf662."
+    },
+    {
+      "id": "BLK-KERNEL-BRIDGE-CURVED-AND-CONTEXT",
+      "owner": "SS2 / Shared Kernel & Parser Contract",
+      "status": "OUT_OF_CONTRACT_BOUNDARY",
+      "detail": "Verified in Step 4 probes and holdout misses: cone_frustum (BRIDGE_UNSUPPORTED_CURVED), cone_slant_height_only (CURVED_RELATION_UNSUPPORTED), trig_line_plane_angle_sin (SCHEMA_INVALID), cone_axial 'tam giác cân' wording (CURVED_WORDING_UNSUPPORTED, also seen on P11H-S3-circum-right_prism-4), chained @p1 over @m1 (BRIDGE_UNSUPPORTED_DESCRIBED_POINT), and question prefixes 'V.' / 'Cho trước' / 'Xét bài toán cho' (QUESTION_CONTEXT_UNSUPPORTED)."
+    },
+    {
+      "id": "BLK-P11-HOLDOUT-6-RESIDUAL-MISSES",
+      "owner": "SS1 Model 1 / Wire Boundary",
+      "status": "RESIDUAL_SAFE_REFUSALS (0 wrong_served)",
+      "detail": "6/100 misses in p11_hybrid_prod: P11H-S1-tetrahedron-ang_lp-7 (ROLE_NOT_IN_QUOTE), P11H-S3-circum-right_prism-4 (CURVED_WORDING_UNSUPPORTED), P11H-S3-circum-right_prism-10 (WIRE_V2_REJECTED), and 3 S4 hard negatives where wire/refusal triggered non-specific refusal (P11H-S4-undef_plane-3, P11H-S4-undef_plane-6, P11H-S4-ambig_mid-1 via WIRE_V2_REJECTED)."
+    },
+    {
+      "id": "BLK-V10R-ISOLATED-R2-SCORER-INCOMPATIBLE",
+      "owner": "Evaluation Tooling Note",
+      "status": "NOT_SCORABLE_IN_R2_ISOLATED_SCORER",
+      "detail": "score_predictions_p11.py scores r2/r1 outputs and raises ValueError on compact_tuple_v10 in isolated mode; AxoV10-R was validly evaluated on IP3-41 (41/41), Prospective-75_text (24+4), and end-to-end p8s_hybrid_prod (63/100 holdout, 40/69 P10, Docker 4c/4g)."
+    },
+    {
+      "id": "BLK-MULTI-HOST-C1-EXTENDED",
+      "owner": "SS1 + SS2 Shared Contract (C1-C5)",
+      "status": "OPEN_POST_P11",
+      "detail": "Multi-solid problems with multiple solids of the same type lacking explicit source notation remain outside verified C1 contract."
+    }
+  ]
+}

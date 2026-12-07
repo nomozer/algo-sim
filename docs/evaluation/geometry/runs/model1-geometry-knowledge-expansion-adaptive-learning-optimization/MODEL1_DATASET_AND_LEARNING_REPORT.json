@@ -1,0 +1,287 @@
+{
+  "schema_version": "model1-dataset-and-learning-report/2",
+  "generated_at_utc": "2026-12-03T19:00:35.551089+00:00",
+  "owner_preserved_baseline": {
+    "primary_model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+    "experimental_preserved_model_key": "qwen3-0.6b-axo-v10-q4_k_m",
+    "phase3_experimental_candidate_key": "qwen3-0.6b-axo-v10r-q4_k_m"
+  },
+  "datasets_v11_manifest": {
+    "schema_version": "axo-datasets-v11-manifest/1",
+    "generated_at_utc": "2026-12-03T17:47:17Z",
+    "datasets_v9_and_v10_preserved_unmutated": true,
+    "preserved_sha256s": {
+      "v9_train": "4432a5c7bb470750df84c5d8eaa1cde9212849e1cd0f354af8954aa05a882342",
+      "v9_val": "86e25ae9561ff878fe2a453ed40d4f80f5721e742935c6e7534170710bdc42e8",
+      "v10_train": "7a75231342419e46a1ba0f400a1362dc53da336a34e2574a0241bfb494107341",
+      "v10_val": "9d06f7d675983f1e061726a1b4da323bfcf93e11643c0cffe0c0640fa580ab77",
+      "v10_corr": "31149cdf2b7e0478165d67d9095207f04366b42f24ce2896c5c1e8d6a08b1419"
+    },
+    "phase3_holdout_lock_verified_sha256": "eb2e6ac826f26aab2850bb11d1e79c60137ea8867129031cf6ae5c91839a3f8b",
+    "output_paths_redacted": {
+      "train_v11": "<LOCALAPPDATA>/axo-slm/training/datasets_v11/train_v11.jsonl",
+      "val_v11": "<LOCALAPPDATA>/axo-slm/training/datasets_v11/val_v11.jsonl",
+      "corrective_experiences_v11": "<LOCALAPPDATA>/axo-slm/training/datasets_v11/corrective_experiences_v11.jsonl"
+    },
+    "counts": {
+      "train_rows": 345,
+      "val_rows": 89,
+      "total_rows": 434,
+      "unique_split_groups": 134,
+      "unique_problem_families": 64,
+      "provenance_breakdown": {
+        "SYNTHETIC_VERIFIED_AUGMENTATION": 72,
+        "V9_CURATED_CLEAN": 329,
+        "OBSERVED_MODEL_FAILURE": 33
+      },
+      "correction_class_breakdown": {
+        "goal_extraction_gap": 26,
+        "quantity_extraction_gap": 243,
+        "wrong_served_or_hallucination_guard": 101,
+        "relation_composition_gap": 42,
+        "entity_capability_gap": 22
+      },
+      "newly_harvested_observed_failures": 10,
+      "newly_harvested_by_model": {
+        "AxoV10": 10,
+        "AxoV9": 10
+      },
+      "newly_promoted_synthetic_p3": 23,
+      "quarantined_tested_p2_and_p3": 11,
+      "quarantined_promoted_to_dataset": 0
+    },
+    "leakage_audit": {
+      "holdout_suites_checked": [
+        "Phase3-Capability-Holdout-88",
+        "docs/evaluation/geometry/holdout/cases.json",
+        "docs/evaluation/geometry/holdout/pool.json",
+        "docs/evaluation/geometry/runs/axo-construction-proof-integrity-independent-evaluation-controlled-integration/INDEPENDENT_CONSTRUCTION_HOLDOUT_MANIFEST.json",
+        "docs/evaluation/geometry/runs/axo-hybrid-local-ai-replacement-vietnamese-nlu-offline-cutover/SLM_V9_UNSEEN_MANIFEST.json",
+        "docs/evaluation/geometry/runs/deterministic-geometry-language-closure-slm-finetuning/SLM_V7_HOLDOUT_MANIFEST.json",
+        "docs/evaluation/geometry/runs/goal-directed-function-composition/corpus-holdout.json",
+        "docs/evaluation/geometry/runs/hybrid-semantic-grounding-reliability/unseen/authored.json",
+        "docs/evaluation/geometry/runs/hybrid-semantic-grounding-reliability/unseen/cases.json",
+        "docs/evaluation/geometry/runs/hybrid-v2-independent-vietnamese-geometry-holdout-wave3/inputs/holdout-wave3.json",
+        "docs/evaluation/geometry/runs/hybrid-v2-independent-vietnamese-section-holdout-wave2/inputs/holdout-wave2.json",
+        "docs/evaluation/geometry/runs/independent-validation-local-ai-production-readiness/PERMISSIBLE_UNSEEN_CORPUS_MANIFEST.json",
+        "docs/evaluation/geometry/runs/local-first-cutover-completion/LOCAL_FIRST_ACCEPTANCE_MANIFEST.json",
+        "docs/evaluation/geometry/runs/local-native-default-adoption/LOCAL_UNDERSTANDING_ACCEPTANCE_MANIFEST.json",
+        "docs/evaluation/geometry/runs/local-native-finalization-learned-policy-adoption/PROSPECTIVE_24_MODEL1_CASES.json",
+        "docs/evaluation/geometry/runs/local-native-finalization-learned-policy-adoption/PROSPECTIVE_75_CONSTRUCTION_BENCHMARK.json",
+        "docs/evaluation/geometry/runs/model1-generalization-corrective-runtime-optimization/inputs/model1_fresh_generalization_holdout.json",
+        "docs/evaluation/geometry/runs/model1-intelligence-learning-runtime-optimization/inputs/model1_gen_invariance_holdout.json",
+        "docs/evaluation/geometry/runs/production-runtime-default-cutover/TARGETED_LIVE_ACCEPTANCE_MANIFEST.json",
+        "docs/evaluation/geometry/runs/slm-local-geometry-understanding/independent_slm_holdout_manifest.json",
+        "docs/evaluation/geometry/runs/specialized-geometry-extraction-slm-optimization/SLM_NEW_HOLDOUT_MANIFEST.json"
+      ],
+      "exact_overlaps": 0,
+      "skeleton_overlaps": 0,
+      "train_val_overlap": 0,
+      "zero_leakage_verified": true
+    },
+    "quarantine_receipts": [
+      {
+        "label": "UNVERIFIED_OFFLINE_FLAG",
+        "provenance_tag": "OBSERVED_MODEL_FAILURE",
+        "quarantine_status": "QUARANTINED_UNVERIFIED",
+        "dataset_eligibility": false
+      },
+      {
+        "label": "EXPLICIT_QUARANTINED_TAG",
+        "provenance_tag": "QUARANTINED",
+        "quarantine_status": "QUARANTINED_UNVERIFIED",
+        "dataset_eligibility": false
+      },
+      {
+        "label": "MISSING_TYPED_FACTS",
+        "provenance_tag": "OBSERVED_MODEL_FAILURE",
+        "quarantine_status": "QUARANTINED_UNVERIFIED",
+        "dataset_eligibility": false
+      },
+      {
+        "label": "HALLUCINATED_VALUE_IN_IR",
+        "provenance_tag": "SYNTHETIC_VERIFIED_AUGMENTATION",
+        "quarantine_status": "QUARANTINED_UNVERIFIED",
+        "dataset_eligibility": false
+      },
+      {
+        "label": "UNDERDETERMINED_POS_NO_HEIGHT",
+        "provenance_tag": "SYNTHETIC_VERIFIED_AUGMENTATION",
+        "quarantine_status": "QUARANTINED_UNVERIFIED",
+        "dataset_eligibility": false
+      },
+      {
+        "label": "SWAPPED_FACE_PERP_BASE_GUARD",
+        "provenance_tag": "OBSERVED_MODEL_FAILURE",
+        "quarantine_status": "QUARANTINED_UNVERIFIED",
+        "dataset_eligibility": false
+      }
+    ],
+    "pipeline_stats": {
+      "v10_read": 408,
+      "v10_kept:SYNTHETIC_VERIFIED_AUGMENTATION": 49,
+      "v10_kept:V9_CURATED_CLEAN": 329,
+      "v10_kept:OBSERVED_MODEL_FAILURE": 23,
+      "v10_drop:LOWERING_FAILED": 7,
+      "dev_holdout_excluded": 62,
+      "dev_unmapped:NO_MATH_GOALS": 53,
+      "dev_unmapped:MULTI_OR_NO_SOLID": 89,
+      "dev_unmapped:UNSUPPORTED_PREMISE_KIND": 4,
+      "dev_gold_invalid:LOWERING_FAILED": 68,
+      "dev_gold_invalid:SOURCE_GATE_FAILED": 8,
+      "obs_class:quantity_extraction_gap": 10,
+      "syn_class:relation_composition_gap": 3,
+      "syn_class:quantity_extraction_gap": 9,
+      "syn_rejected:LOWERING_FAILED": 1,
+      "syn_class:entity_capability_gap": 3,
+      "syn_class:goal_extraction_gap": 5,
+      "syn_rejected:SOURCE_GATE_FAILED": 1,
+      "syn_class:wrong_served_or_hallucination_guard": 3
+    }
+  },
+  "axov10r_training_and_val_eval": {
+    "schema_version": "axo-v10r-training-summary/1",
+    "generated_at_utc": "2026-12-03T18:28:48.303870+00:00",
+    "initialized_from": "<LOCALAPPDATA>/axo-slm/merged_hf/qwen3-0.6b-axo-v9-fp16",
+    "dataset_dir": "<LOCALAPPDATA>/axo-slm/training/datasets_v11",
+    "train_rows": 345,
+    "val_rows": 89,
+    "hyperparameters": {
+      "seed": 20261204,
+      "lora_r": 16,
+      "lora_alpha": 32,
+      "lora_dropout": 0.05,
+      "dtype": "float32_masked_lm_head",
+      "epochs": 2,
+      "lr": 0.00012,
+      "grad_accum": 8,
+      "max_seq_len": 1408,
+      "gradient_checkpointing": true,
+      "val_decode_at_epoch": false
+    },
+    "training_history": [
+      {
+        "epoch": 0,
+        "train_loss": null,
+        "val_loss": 0.204615,
+        "elapsed_s": 92.43
+      },
+      {
+        "epoch": 1,
+        "train_loss": 0.030338,
+        "val_loss": 0.022329,
+        "elapsed_s": 1093.76
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.005551,
+        "val_loss": 0.016025,
+        "elapsed_s": 1090.33
+      }
+    ],
+    "best_epoch": 2,
+    "best_val_loss": 0.016025,
+    "peak_vram_mib": 3053.6,
+    "total_train_export_s": 2309.23,
+    "trainer_state_pt": {
+      "path": "<LOCALAPPDATA>/axo-slm/adapters/qwen3-0.6b-axo-v10r-lora/trainer_state.pt",
+      "sha256": "ab9a22e6df1ce8bc0eec641e5f2e9a63c9c4619da97f11dc3ba370ea044ca22c",
+      "size_bytes": 81084580
+    },
+    "exported_model": {
+      "model_key": "qwen3-0.6b-axo-v10r-q4_k_m",
+      "gguf_path": "<LOCALAPPDATA>/axo-slm/models/qwen3-0.6b-axo-v10r-q4_k_m/Qwen3-0.6B-AxoV10R-Q4_K_M.gguf",
+      "sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844",
+      "size_bytes": 396704704,
+      "size_mb": 378.33,
+      "model_spec_path": "<LOCALAPPDATA>/axo-slm/models/qwen3-0.6b-axo-v10r-q4_k_m/model_spec.json"
+    },
+    "preserved_assets_sha256": {
+      "axov9_gguf": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+      "axov7_gguf": "36e784d135627225e0b9c11b097c9a36222ee1e0e3f6f1d6116cc3060ac5e148",
+      "base_qwen3_gguf": "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a",
+      "active_model_json": "acbec944512b6fcdc589f844876bb7f1802d472d1b43702c9e6af99232db211d",
+      "datasets_v9_train": "4432a5c7bb470750df84c5d8eaa1cde9212849e1cd0f354af8954aa05a882342",
+      "datasets_v9_val": "86e25ae9561ff878fe2a453ed40d4f80f5721e742935c6e7534170710bdc42e8",
+      "merged_v9_fp16_safetensors": "ed9e558a48bd4f6e66813a1da91aa64cd2efa3fafdd2707970a07d4f3185afa9",
+      "axov10_gguf": "4a5544812a01d6317fc585acf2a8e4f1c60cebe9477ec6bc0e5ccaa987e9fb23",
+      "axov10_spec": "1547e9577edf2147c78b04aa1ee87513d62b5895daecbc540c0c33e5f93bbbb1",
+      "datasets_v10_train": "7a75231342419e46a1ba0f400a1362dc53da336a34e2574a0241bfb494107341",
+      "datasets_v10_val": "9d06f7d675983f1e061726a1b4da323bfcf93e11643c0cffe0c0640fa580ab77",
+      "datasets_v10_corr": "31149cdf2b7e0478165d67d9095207f04366b42f24ce2896c5c1e8d6a08b1419",
+      "datasets_v11_train": "440918f7738d7e19d2e91bcc7b61013ee4fc2e5b1bce2826096eeaf4147f14ee",
+      "datasets_v11_val": "ae8250c0c79561a1782baa0215077eb9a2cb0501c9ae844769408712f7bf4560",
+      "datasets_v11_corr": "18871c24b1ec15b9c70400b49c71e2ae720fc5300b9668f72f9f817af41f5e39",
+      "phase3_holdout": "eb2e6ac826f26aab2850bb11d1e79c60137ea8867129031cf6ae5c91839a3f8b",
+      "phase2_holdout": "5a5f8c0a18570d1640db25214fcabcc2e6ec785ce486aca05e7f059ac2a832f5"
+    },
+    "val_v11_llama_server_eval": {
+      "AxoV9": {
+        "model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+        "wire_format": "v9_dict",
+        "val_total": 89,
+        "pos_total": 67,
+        "pos_raw_sg_ok": 58,
+        "pos_kernel_ok": 58,
+        "pos_kernel_rate": 0.8657,
+        "neg_total": 22,
+        "extractor_neg_refused": 13,
+        "neg_refused": 22,
+        "neg_wrong_served": 0,
+        "neg_refusal_rate": 1.0,
+        "strict_relation_f1": 0.8776,
+        "entailed_relation_f1": 0.8776,
+        "exact_payload_rate": 0.8657,
+        "hallucinated_facts": 1,
+        "latency_p50_ms": 4013.8,
+        "latency_p95_ms": 6650.4,
+        "avg_prompt_tokens": 1015.6,
+        "avg_completion_tokens": 93.9
+      },
+      "AxoV10": {
+        "model_key": "qwen3-0.6b-axo-v10-q4_k_m",
+        "wire_format": "compact_tuple_v10",
+        "val_total": 89,
+        "pos_total": 67,
+        "pos_raw_sg_ok": 63,
+        "pos_kernel_ok": 63,
+        "pos_kernel_rate": 0.9403,
+        "neg_total": 22,
+        "extractor_neg_refused": 13,
+        "neg_refused": 22,
+        "neg_wrong_served": 0,
+        "neg_refusal_rate": 1.0,
+        "strict_relation_f1": 0.978,
+        "entailed_relation_f1": 0.978,
+        "exact_payload_rate": 0.9403,
+        "hallucinated_facts": 1,
+        "latency_p50_ms": 2299.5,
+        "latency_p95_ms": 3599.4,
+        "avg_prompt_tokens": 908.6,
+        "avg_completion_tokens": 67.8
+      },
+      "AxoV10-R": {
+        "model_key": "qwen3-0.6b-axo-v10r-q4_k_m",
+        "wire_format": "compact_tuple_v10",
+        "val_total": 89,
+        "pos_total": 67,
+        "pos_raw_sg_ok": 67,
+        "pos_kernel_ok": 67,
+        "pos_kernel_rate": 1.0,
+        "neg_total": 22,
+        "extractor_neg_refused": 6,
+        "neg_refused": 22,
+        "neg_wrong_served": 0,
+        "neg_refusal_rate": 1.0,
+        "strict_relation_f1": 1.0,
+        "entailed_relation_f1": 1.0,
+        "exact_payload_rate": 1.0,
+        "hallucinated_facts": 0,
+        "latency_p50_ms": 3039.8,
+        "latency_p95_ms": 5114.9,
+        "avg_prompt_tokens": 908.6,
+        "avg_completion_tokens": 72.5
+      }
+    }
+  }
+}

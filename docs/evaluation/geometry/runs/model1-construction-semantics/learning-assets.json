@@ -1,0 +1,240 @@
+{
+  "source_snapshot_sha": "5c6143114f8e8896dfccb41787f8147128d61fda",
+  "source_corpus": "docs/evaluation/geometry/runs/geometry-capability-expansion/corpus-dev.json",
+  "source_corpus_sha256": "c704accceb6edb5b9ccaee7f4ee300b6185aed69cd803671e4900181d10afd0e",
+  "raw_problem": "Cho hình chóp S.ABCD. Đáy ABCD là hình vuông cạnh 1. SA vuông góc với (ABCD). SA = 3. Gọi M là điểm thuộc cạnh SA sao cho SM = 2MA. Tính diện tích tam giác tạo bởi trung điểm của MC và hai điểm A, B.",
+  "previous_asset": {
+    "experience_sha256": "64b0757eeb116ee5b055a1a09934433169a66cb8f4dea5d3572e2b84a02e1136",
+    "source_gate_and_kernel_verified": false,
+    "verification_code": "EMPTY_CORRECTION_CANDIDATE",
+    "verified_kernel_answers": {},
+    "structural_fingerprint": "2e3bf860d34f5b6a9eff6b43",
+    "problem_sha256": "16758f7f56efa34b846bf7dc5456ca579bce4eb1d7315b4ff4cddd47ec836cda"
+  },
+  "failure_owner": "SS1_PARSER",
+  "failure_attribution": "CONSTRUCTION_TARGET_EXTRACTION_FAILURE",
+  "source_spans": [
+    {
+      "payload_section": "solids",
+      "start": 0,
+      "end": 20,
+      "quote": "Cho hình chóp S.ABCD"
+    },
+    {
+      "payload_section": "premises",
+      "start": 22,
+      "end": 51,
+      "quote": "Đáy ABCD là hình vuông cạnh 1"
+    },
+    {
+      "payload_section": "premises",
+      "start": 53,
+      "end": 76,
+      "quote": "SA vuông góc với (ABCD)"
+    },
+    {
+      "payload_section": "premises",
+      "start": 78,
+      "end": 84,
+      "quote": "SA = 3"
+    },
+    {
+      "payload_section": "premises",
+      "start": 86,
+      "end": 130,
+      "quote": "Gọi M là điểm thuộc cạnh SA sao cho SM = 2MA"
+    },
+    {
+      "payload_section": "described_points",
+      "start": 164,
+      "end": 181,
+      "quote": "trung điểm của MC"
+    },
+    {
+      "payload_section": "simulation_goals",
+      "start": 0,
+      "end": 20,
+      "quote": "Cho hình chóp S.ABCD"
+    },
+    {
+      "payload_section": "math_goals",
+      "start": 132,
+      "end": 198,
+      "quote": "Tính diện tích tam giác tạo bởi trung điểm của MC và hai điểm A, B"
+    }
+  ],
+  "verified_experience": {
+    "model_version": "qwen3-0.6b-axo-v10r-q4_k_m",
+    "input_provenance": {
+      "case_id": "dev-ratio-midpoint-area",
+      "source_kind": "ss2_committed_dev_regression",
+      "structural_fingerprint": "2e3bf860d34f5b6a9eff6b43",
+      "problem_sha256": "16758f7f56efa34b846bf7dc5456ca579bce4eb1d7315b4ff4cddd47ec836cda",
+      "source_gate_authority": "registry.kiem_nguon",
+      "adapter_version": "hybrid-simulation-adapter/4",
+      "verification_code": null,
+      "verified_kernel_answers": {
+        "q1": "√2/4"
+      }
+    },
+    "predicted_structured_output": {},
+    "verified_corrected_output": {
+      "schema_version": "typed-fact-next/2",
+      "problem_text": "Cho hình chóp S.ABCD. Đáy ABCD là hình vuông cạnh 1. SA vuông góc với (ABCD). SA = 3. Gọi M là điểm thuộc cạnh SA sao cho SM = 2MA. Tính diện tích tam giác tạo bởi trung điểm của MC và hai điểm A, B.",
+      "length_unit": "1",
+      "solids": [
+        {
+          "solid_id": "s1",
+          "solid_type": "pyramid",
+          "notation": "S.ABCD",
+          "quote": "Cho hình chóp S.ABCD"
+        }
+      ],
+      "premises": [
+        {
+          "kind": "regular_polygon",
+          "args": {
+            "vertices": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "side": "1"
+          },
+          "quote": "Đáy ABCD là hình vuông cạnh 1",
+          "solid_id": "s1"
+        },
+        {
+          "kind": "perpendicular_line_plane",
+          "args": {
+            "line": [
+              "S",
+              "A"
+            ],
+            "plane": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ]
+          },
+          "quote": "SA vuông góc với (ABCD)",
+          "solid_id": "s1"
+        },
+        {
+          "kind": "segment_length",
+          "args": {
+            "segment": [
+              "S",
+              "A"
+            ],
+            "value": "3"
+          },
+          "quote": "SA = 3",
+          "solid_id": "s1"
+        },
+        {
+          "kind": "point_divides_segment",
+          "args": {
+            "point": "M",
+            "segment": [
+              "S",
+              "A"
+            ],
+            "ratio": "2/3"
+          },
+          "quote": "Gọi M là điểm thuộc cạnh SA sao cho SM = 2MA",
+          "solid_id": "s1"
+        }
+      ],
+      "relations": [],
+      "derived_sections": [],
+      "simulation_goals": [
+        {
+          "goal_id": "sg1",
+          "kind": "construct_object",
+          "target_solid_id": "s1",
+          "quote": "Cho hình chóp S.ABCD"
+        }
+      ],
+      "math_goals": [
+        {
+          "goal_id": "q1",
+          "kind": "measurement",
+          "goal_type": "area",
+          "target": {
+            "polygon": [
+              "@m1",
+              "A",
+              "B"
+            ]
+          },
+          "solid_id": "s1",
+          "quote": "Tính diện tích tam giác tạo bởi trung điểm của MC và hai điểm A, B"
+        }
+      ],
+      "described_points": [
+        {
+          "described_id": "m1",
+          "kind": "midpoint",
+          "segment": [
+            "M",
+            "C"
+          ],
+          "quote": "trung điểm của MC"
+        }
+      ]
+    },
+    "failure_category": "GOAL_IDENTIFICATION_FAILURE",
+    "verification_status": "SOURCE_GATE_AND_KERNEL_VERIFIED",
+    "dataset_eligibility": false,
+    "privacy_classification": "SYNTHETIC_NO_PII"
+  },
+  "experience_sha256": "0294ad784141afbf14911e77cb48043394b938782b178a8241be85c48c033f1f",
+  "verified_objects": [
+    {
+      "id": "M",
+      "type": "point3",
+      "producer": "construct_point.divide_segment",
+      "depends": [
+        "A",
+        "S"
+      ],
+      "xyz": [
+        "0",
+        "0",
+        "1/3"
+      ]
+    },
+    {
+      "id": "M1",
+      "type": "point3",
+      "producer": "construct_point.midpoint",
+      "depends": [
+        "C",
+        "M"
+      ],
+      "xyz": [
+        "1/2",
+        "1/2",
+        "1/6"
+      ]
+    }
+  ],
+  "mathematical_verification": {
+    "source_gate": {
+      "status": "VERIFIED",
+      "authority": "registry.kiem_nguon"
+    },
+    "answers": {
+      "q1": "√2/4"
+    },
+    "formation_continuity_issue_codes": []
+  },
+  "dataset_eligibility": "DEVELOPMENT_REGRESSION_ONLY",
+  "eligibility_reason": "The raw case informed a product patch and is reused in paired SS1/SS2 compatibility. Do not emit it into training or independent evaluation.",
+  "new_train_eligible": 0,
+  "model2_plan_used_as_model1_target": false,
+  "numeric_free_assets_status": "Separate geometry witnesses are stored in the evaluation set. They remain protected. The current corrective capture API still requires a measurement result."
+}

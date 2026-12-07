@@ -1,0 +1,75 @@
+{
+  "schema": "axo-evaluation-run/1",
+  "run_id": "model1-intelligence-learning-runtime-optimization",
+  "campaign_name": "SESSION 1 — MODEL 1 INTELLIGENCE, LEARNING & RUNTIME OPTIMIZATION (PHASE 1)",
+  "created_at_utc": "2026-12-02T09:04:54Z",
+  "worktree": ".superpowers/worktrees/model1-development-optimization",
+  "branch": "feat/model1-development-optimization",
+  "git_lineage": {
+    "baseline_commit": "2864d1fb58693e8dac55649ab5af25cd405be6ff",
+    "implementation_commit": "a3c42baed9cd8dbd1926fb8ff79535a987958dbd",
+    "historical_candidate_166_freeze_commit": "fa4a8f6dc149917108472c3a13026ebc69abe935"
+  },
+  "candidate": {
+    "active_candidate_id": 166,
+    "historical_freeze_commit": "fa4a8f6dc149917108472c3a13026ebc69abe935",
+    "historical_measured_files": 161,
+    "active_cache_version": "166",
+    "route_d_cache_policy": "166:route-d",
+    "semantic_environment_hash": "d179c32c33ec3bdd22a30eb0265034c5595edb48be4ce3151ac92847f93e9e1e",
+    "cache_identity_lock_sha256": "c6f55ad7194756be26139e2b3a4ac123970a3ce48a5d0a74e1b1c5cba203dbbf",
+    "phase1_integration_status": "COMMITTED_ON_FEATURE_BRANCH_AWAITING_OWNER_REVIEW"
+  },
+  "runtime_defaults": {
+    "selected_arm": "B3",
+    "LOCAL_SLM_B1_CLOSURE": "1",
+    "LOCAL_SLM_RUNTIME_PROFILE": "b2",
+    "HYBRID_ROUTE_MODE": "local-only-scoped",
+    "ALLOW_LIVE_AI": "0",
+    "b2_ctx_size": 1536,
+    "b2_threads_cap": 6,
+    "b2_no_slots": true,
+    "b2_samplers": [
+      "top_k"
+    ],
+    "b2_top_k": 1,
+    "b2_max_queue": 16,
+    "b2_route_deadline_s": 45.0,
+    "gbnf_lru_maxsize": 256,
+    "external_ai_calls": 0,
+    "external_ai_spend_usd": 0.0
+  },
+  "provenance": {
+    "axov9_gguf_sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+    "axov7_gguf_sha256": "36e784d135627225e0b9c11b097c9a36222ee1e0e3f6f1d6116cc3060ac5e148",
+    "model2_v5_pin_sha256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+    "corrective_package_sha256": "d9ad13f89f9fef45ca0ee317795b27ab0882b3f6f06b19ff849c23aab80d0e9c",
+    "c3_finetuning_decision": "SKIPPED_WITH_JUSTIFICATION",
+    "v9_trainer_state_pt_available": false
+  },
+  "completion_contract": {
+    "SESSION1_SCOPE_PRESERVED": "PASS",
+    "MODEL1_BASELINE_PRESERVED": "PASS",
+    "MODEL1_ERROR_ATTRIBUTION_COMPLETE": "PASS",
+    "MODEL1_INTELLIGENCE_EVALUATED": "PASS",
+    "MODEL1_LEARNING_PIPELINE_EVALUATED": "PASS",
+    "MODEL1_RUNTIME_PROFILED": "PASS",
+    "MODEL1_EFFICIENCY_EVALUATED": "PASS",
+    "MODEL1_IMPROVEMENTS_IMPLEMENTED": "PASS",
+    "MODEL1_COMPARATIVE_EVALUATION_COMPLETE": "PASS",
+    "MODEL1_ACCEPTANCE_GATES_PASSED": "PASS",
+    "MODEL2_UNCHANGED": "YES",
+    "GEOMETRY_ENGINE_UNCHANGED": "YES",
+    "SHARED_CONTRACTS_PRESERVED": "YES",
+    "GEMINI_RUNTIME_REMOVAL_PRESERVED": "YES",
+    "ROLLBACK_AVAILABLE": "YES",
+    "SESSION1_PHASE1_COMPLETE": "PASS"
+  },
+  "deliverables_sha256": {
+    "MODEL1_PHASE1_REPORT.md": "e172a33d444a835e91a2bfba5b480cd2d3b5b5d59ee6f09af7e57df952b4e026",
+    "MODEL1_BASELINE_COMPARISON.json": "453df986d2c3cb42519ecf184ec272090d03e89d021c99df85169371a8957562",
+    "MODEL1_EXPERIMENT_RESULTS.json": "733d0a7cd52816c79fce3ee3c16b15eda8c5b17a8abea0c649f8e7a358eaeee8",
+    "MODEL1_ERROR_ATTRIBUTION.json": "00da40e9b1cfd7fff29a6796773f2103da4c553c4cc46125c553dd0a4b6057a0",
+    "inputs/model1_gen_invariance_holdout.json": "16981656ab240c639be7b4cc8d5eb5d97ebfbb1fddced0bef8b673b706d28afb"
+  }
+}

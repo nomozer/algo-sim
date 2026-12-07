@@ -1,0 +1,22 @@
+{
+  "schema": "p10-acceptance-criteria/1",
+  "locked_at_utc": "2026-12-06T03:57:47.450449+00:00",
+  "governance_action_on_pass": "STOP_AT_OWNER_REVIEW",
+  "default_runtime_preserved": "AxoV10-R + P8-S (active_model.json untouched)",
+  "thresholds": {
+    "isolated_holdout_overall_min": 0.72,
+    "isolated_holdout_positive_min": 0.7,
+    "isolated_holdout_negative_refusal_min": 0.88,
+    "max_wrong_served_on_holdout_negatives": 0,
+    "must_beat_incumbents_on_holdout": [
+      "v10r",
+      "p9_r1",
+      "p10_same83"
+    ],
+    "legacy_ip3_41_min": 39,
+    "ss2_grounded_kernel_and_scene_parity_rate": 1.0,
+    "linux_4c4g_p95_must_beat_r1_20_47s": true,
+    "linux_4c4g_peak_rss_must_beat_r1_1789_mib": true,
+    "infrastructure_failures_max": 0
+  }
+}

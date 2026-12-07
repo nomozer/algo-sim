@@ -1,0 +1,857 @@
+{
+  "schema_version": "axo-model1-phase2-dataset-and-learning-report/1",
+  "generated_at_utc": "2026-12-02T12:03:43.212875+00:00",
+  "v9_preservation": {
+    "path": "<LOCALAPPDATA>/axo-slm/training/datasets_v9",
+    "sha256": {
+      "train_v9.jsonl": "4432a5c7bb470750df84c5d8eaa1cde9212849e1cd0f354af8954aa05a882342",
+      "val_v9.jsonl": "86e25ae9561ff878fe2a453ed40d4f80f5721e742935c6e7534170710bdc42e8"
+    },
+    "untouched": true
+  },
+  "v9_quality_audit": {
+    "schema_version": "axo-model1-dataset-quality-audit/1",
+    "splits": {
+      "train_v9.jsonl": {
+        "count": 474,
+        "1_schema_validity_rate": 1.0,
+        "2_intra_split_duplicate_count": 108,
+        "3_vertex_naming_distribution": {
+          "top_10_vertices": [
+            [
+              "E",
+              119
+            ],
+            [
+              "M",
+              112
+            ],
+            [
+              "K",
+              109
+            ],
+            [
+              "P",
+              99
+            ],
+            [
+              "D",
+              91
+            ],
+            [
+              "H",
+              88
+            ],
+            [
+              "R",
+              85
+            ],
+            [
+              "I",
+              78
+            ],
+            [
+              "Q",
+              76
+            ],
+            [
+              "T",
+              73
+            ]
+          ],
+          "distinct_vertex_tokens": 35,
+          "primed_vs_unprimed_ratio": 0.0992
+        },
+        "4_solid_family_balance": {
+          "pyr": 380,
+          "pri": 46,
+          "box": 20,
+          "cube": 12
+        },
+        "5_premise_family_balance": {
+          "len": 682,
+          "perp_lp": 228,
+          "reg_poly": 205,
+          "perp_ll": 90,
+          "mid": 78,
+          "rect": 72,
+          "ang_lp": 53,
+          "ang_vtx": 40,
+          "right_iso_tri": 35,
+          "proj": 34,
+          "right_tri": 30,
+          "rhom": 28,
+          "cent": 27,
+          "face_perp": 26,
+          "ang_pp": 15,
+          "para": 12,
+          "iso_trap": 12,
+          "eq_len": 10,
+          "div": 10
+        },
+        "6_goal_family_balance": {
+          "vol": 196,
+          "dist_pt_plane": 142,
+          "len": 83,
+          "dist_line_line": 32,
+          "ang_lp": 12,
+          "ang_ll": 12,
+          "ang_pp": 10,
+          "dist_pt_line": 8,
+          "multi_goal_records": 61
+        },
+        "7_negative_vs_positive_balance": {
+          "positive": 386,
+          "negative_unresolved": 88,
+          "negative_share": 0.1857
+        },
+        "8_clause_and_length_distribution": {
+          "clause_count_p50": 6,
+          "clause_count_p95": 8,
+          "char_len_p50": 156,
+          "char_len_p95": 212
+        },
+        "9_label_consistency": {
+          "both_goal_and_unresolved": 0,
+          "inplane_perplp_in_gold": 0
+        }
+      },
+      "val_v9.jsonl": {
+        "count": 126,
+        "1_schema_validity_rate": 1.0,
+        "2_intra_split_duplicate_count": 40,
+        "3_vertex_naming_distribution": {
+          "top_10_vertices": [
+            [
+              "I",
+              54
+            ],
+            [
+              "X",
+              36
+            ],
+            [
+              "G",
+              30
+            ],
+            [
+              "P",
+              27
+            ],
+            [
+              "N",
+              26
+            ],
+            [
+              "D",
+              26
+            ],
+            [
+              "E",
+              26
+            ],
+            [
+              "R",
+              25
+            ],
+            [
+              "F",
+              24
+            ],
+            [
+              "M",
+              24
+            ]
+          ],
+          "distinct_vertex_tokens": 30,
+          "primed_vs_unprimed_ratio": 0.1218
+        },
+        "4_solid_family_balance": {
+          "pyr": 79,
+          "pri": 31,
+          "box": 7
+        },
+        "5_premise_family_balance": {
+          "len": 210,
+          "mid": 38,
+          "rect": 33,
+          "right_tri": 31,
+          "rhom": 29,
+          "perp_lp": 28,
+          "face_perp": 24,
+          "ang_vtx": 24,
+          "reg_poly": 16,
+          "right_iso_tri": 12,
+          "perp_ll": 12,
+          "para": 5,
+          "cent": 4,
+          "proj": 4
+        },
+        "6_goal_family_balance": {
+          "dist_pt_plane": 48,
+          "vol": 26,
+          "len": 15,
+          "dist_line_line": 12,
+          "ang_ll": 7,
+          "ang_pp": 7,
+          "multi_goal_records": 14
+        },
+        "7_negative_vs_positive_balance": {
+          "positive": 94,
+          "negative_unresolved": 32,
+          "negative_share": 0.254
+        },
+        "8_clause_and_length_distribution": {
+          "clause_count_p50": 6,
+          "clause_count_p95": 8,
+          "char_len_p50": 166,
+          "char_len_p95": 188
+        },
+        "9_label_consistency": {
+          "both_goal_and_unresolved": 0,
+          "inplane_perplp_in_gold": 0
+        }
+      }
+    },
+    "train_val_exact_overlap": 0,
+    "corrective_curated_summary": {
+      "total_records": 0,
+      "eligible_records": 0,
+      "rejected_records": 0
+    },
+    "10_benchmark_leakage": {
+      "docs/evaluation/geometry/runs/local-native-default-adoption/LOCAL_UNDERSTANDING_ACCEPTANCE_MANIFEST.json": {
+        "n_cases": 144,
+        "exact_normalized_overlaps_vs_v9_train_val": 0,
+        "skel_jaccard_ge_0_85_vs_v9_train_val": 5
+      },
+      "docs/evaluation/geometry/runs/local-first-cutover-completion/LOCAL_FIRST_ACCEPTANCE_MANIFEST.json": {
+        "n_cases": 105,
+        "exact_normalized_overlaps_vs_v9_train_val": 0,
+        "skel_jaccard_ge_0_85_vs_v9_train_val": 7
+      },
+      "docs/evaluation/geometry/runs/local-native-finalization-learned-policy-adoption/PROSPECTIVE_24_MODEL1_CASES.json": {
+        "n_cases": 28,
+        "exact_normalized_overlaps_vs_v9_train_val": 0,
+        "skel_jaccard_ge_0_85_vs_v9_train_val": 3
+      },
+      "docs/evaluation/geometry/runs/local-native-finalization-learned-policy-adoption/PROSPECTIVE_75_CONSTRUCTION_BENCHMARK.json": {
+        "n_cases": 75,
+        "exact_normalized_overlaps_vs_v9_train_val": 0,
+        "skel_jaccard_ge_0_85_vs_v9_train_val": 0
+      },
+      "docs/evaluation/geometry/runs/axo-hybrid-local-ai-replacement-vietnamese-nlu-offline-cutover/SLM_V9_UNSEEN_MANIFEST.json": {
+        "n_cases": 150,
+        "exact_normalized_overlaps_vs_v9_train_val": 0,
+        "skel_jaccard_ge_0_85_vs_v9_train_val": 20
+      },
+      "docs/evaluation/geometry/runs/model1-intelligence-learning-runtime-optimization/inputs/model1_gen_invariance_holdout.json": {
+        "n_cases": 114,
+        "exact_normalized_overlaps_vs_v9_train_val": 0,
+        "skel_jaccard_ge_0_85_vs_v9_train_val": 0
+      },
+      "docs/evaluation/geometry/runs/model1-generalization-corrective-runtime-optimization/inputs/model1_fresh_generalization_holdout.json": {
+        "n_cases": 128,
+        "exact_normalized_overlaps_vs_v9_train_val": 0,
+        "skel_jaccard_ge_0_85_vs_v9_train_val": 2
+      },
+      "docs/evaluation/geometry/runs/deterministic-geometry-language-closure-slm-finetuning/SLM_V7_HOLDOUT_MANIFEST.json": {
+        "n_cases": 112,
+        "exact_normalized_overlaps_vs_v9_train_val": 0,
+        "skel_jaccard_ge_0_85_vs_v9_train_val": 7
+      },
+      "docs/evaluation/geometry/runs/specialized-geometry-extraction-slm-optimization/SLM_NEW_HOLDOUT_MANIFEST.json": {
+        "n_cases": 48,
+        "exact_normalized_overlaps_vs_v9_train_val": 0,
+        "skel_jaccard_ge_0_85_vs_v9_train_val": 3
+      },
+      "docs/evaluation/geometry/runs/independent-validation-local-ai-production-readiness/PERMISSIBLE_UNSEEN_CORPUS_MANIFEST.json": {
+        "n_cases": 77,
+        "exact_normalized_overlaps_vs_v9_train_val": 0,
+        "skel_jaccard_ge_0_85_vs_v9_train_val": 1
+      },
+      "docs/evaluation/geometry/runs/slm-local-geometry-understanding/independent_slm_holdout_manifest.json": {
+        "n_cases": 40,
+        "exact_normalized_overlaps_vs_v9_train_val": 0,
+        "skel_jaccard_ge_0_85_vs_v9_train_val": 2
+      },
+      "docs/evaluation/geometry/runs/production-runtime-default-cutover/TARGETED_LIVE_ACCEPTANCE_MANIFEST.json": {
+        "n_cases": 80,
+        "exact_normalized_overlaps_vs_v9_train_val": 0,
+        "skel_jaccard_ge_0_85_vs_v9_train_val": 6
+      },
+      "docs/evaluation/geometry/runs/axo-construction-proof-integrity-independent-evaluation-controlled-integration/INDEPENDENT_CONSTRUCTION_HOLDOUT_MANIFEST.json": {
+        "n_cases": 60,
+        "exact_normalized_overlaps_vs_v9_train_val": 0,
+        "skel_jaccard_ge_0_85_vs_v9_train_val": 0
+      },
+      "docs/evaluation/geometry/holdout/cases.json": {
+        "n_cases": 20,
+        "exact_normalized_overlaps_vs_v9_train_val": 0,
+        "skel_jaccard_ge_0_85_vs_v9_train_val": 0
+      },
+      "docs/evaluation/geometry/holdout/pool.json": {
+        "n_cases": 48,
+        "exact_normalized_overlaps_vs_v9_train_val": 0,
+        "skel_jaccard_ge_0_85_vs_v9_train_val": 0
+      },
+      "docs/evaluation/geometry/runs/hybrid-v2-independent-vietnamese-section-holdout-wave2/inputs/holdout-wave2.json": {
+        "n_cases": 96,
+        "exact_normalized_overlaps_vs_v9_train_val": 0,
+        "skel_jaccard_ge_0_85_vs_v9_train_val": 0
+      },
+      "docs/evaluation/geometry/runs/hybrid-v2-independent-vietnamese-geometry-holdout-wave3/inputs/holdout-wave3.json": {
+        "n_cases": 144,
+        "exact_normalized_overlaps_vs_v9_train_val": 0,
+        "skel_jaccard_ge_0_85_vs_v9_train_val": 0
+      },
+      "docs/evaluation/geometry/runs/goal-directed-function-composition/corpus-holdout.json": {
+        "n_cases": 24,
+        "exact_normalized_overlaps_vs_v9_train_val": 0,
+        "skel_jaccard_ge_0_85_vs_v9_train_val": 0
+      },
+      "docs/evaluation/geometry/runs/hybrid-semantic-grounding-reliability/unseen/authored.json": {
+        "n_cases": 40,
+        "exact_normalized_overlaps_vs_v9_train_val": 0,
+        "skel_jaccard_ge_0_85_vs_v9_train_val": 0
+      },
+      "docs/evaluation/geometry/runs/hybrid-semantic-grounding-reliability/unseen/cases.json": {
+        "n_cases": 41,
+        "exact_normalized_overlaps_vs_v9_train_val": 0,
+        "skel_jaccard_ge_0_85_vs_v9_train_val": 0
+      }
+    }
+  },
+  "v10_dataset_manifest": {
+    "schema_version": "axo-model1-dataset-manifest/10",
+    "generated_at_utc": "2026-12-02T12:03:43.212875+00:00",
+    "wire_format": "compact_tuple_v10",
+    "files": {
+      "train_v10.jsonl": {
+        "path": "<LOCALAPPDATA>/axo-slm/training/datasets_v10/train_v10.jsonl",
+        "sha256": "7a75231342419e46a1ba0f400a1362dc53da336a34e2574a0241bfb494107341",
+        "rows": 325
+      },
+      "val_v10.jsonl": {
+        "path": "<LOCALAPPDATA>/axo-slm/training/datasets_v10/val_v10.jsonl",
+        "sha256": "9d06f7d675983f1e061726a1b4da323bfcf93e11643c0cffe0c0640fa580ab77",
+        "rows": 83
+      },
+      "corrective_experiences_v10.jsonl": {
+        "path": "<LOCALAPPDATA>/axo-slm/training/datasets_v10/corrective_experiences_v10.jsonl",
+        "sha256": "31149cdf2b7e0478165d67d9095207f04366b42f24ce2896c5c1e8d6a08b1419",
+        "rows": 408
+      }
+    },
+    "v9_preservation_sha256": {
+      "train_v9.jsonl": "4432a5c7bb470750df84c5d8eaa1cde9212849e1cd0f354af8954aa05a882342",
+      "val_v9.jsonl": "86e25ae9561ff878fe2a453ed40d4f80f5721e742935c6e7534170710bdc42e8"
+    },
+    "split_stats": {
+      "train_v10": {
+        "count": 325,
+        "positive": 249,
+        "negative": 76,
+        "negative_kinds": {
+          "ambig": 15,
+          "unsup": 21,
+          "contra": 24,
+          "missing": 16
+        },
+        "solid_families": {
+          "cube": 28,
+          "pyr": 259,
+          "None": 17,
+          "pri": 14,
+          "box": 7
+        },
+        "provenance_counts": {
+          "VERIFIED_SYNTHETIC_AUGMENTATION": 32,
+          "V9_CURATED_CLEAN": 278,
+          "OBSERVED_MODEL_FAILURE": 15
+        },
+        "long_clause_ge7": 2,
+        "multi_goal": 62
+      },
+      "val_v10": {
+        "count": 83,
+        "positive": 61,
+        "negative": 22,
+        "negative_kinds": {
+          "contra": 14,
+          "ambig": 8
+        },
+        "solid_families": {
+          "cube": 14,
+          "pyr": 65,
+          "pri": 4
+        },
+        "provenance_counts": {
+          "VERIFIED_SYNTHETIC_AUGMENTATION": 17,
+          "V9_CURATED_CLEAN": 58,
+          "OBSERVED_MODEL_FAILURE": 8
+        },
+        "long_clause_ge7": 2,
+        "multi_goal": 16
+      }
+    }
+  },
+  "v10_quality_audit": {
+    "schema_version": "axo-model1-dataset-quality-audit/1",
+    "splits": {
+      "train_v10.jsonl": {
+        "count": 325,
+        "1_schema_validity_rate": 1.0,
+        "2_intra_split_duplicate_count": 0,
+        "3_vertex_naming_distribution": {
+          "top_10_vertices": [
+            [
+              "K",
+              82
+            ],
+            [
+              "M",
+              82
+            ],
+            [
+              "E",
+              69
+            ],
+            [
+              "R",
+              66
+            ],
+            [
+              "P",
+              60
+            ],
+            [
+              "S",
+              60
+            ],
+            [
+              "I",
+              53
+            ],
+            [
+              "Z",
+              44
+            ],
+            [
+              "Q",
+              44
+            ],
+            [
+              "T",
+              42
+            ]
+          ],
+          "distinct_vertex_tokens": 43,
+          "primed_vs_unprimed_ratio": 0.0933
+        },
+        "4_solid_family_balance": {
+          "cube": 28,
+          "pyr": 259,
+          "pri": 14,
+          "box": 7
+        },
+        "5_premise_family_balance": {},
+        "6_goal_family_balance": {
+          "multi_goal_records": 62
+        },
+        "7_negative_vs_positive_balance": {
+          "positive": 249,
+          "negative_unresolved": 76,
+          "negative_share": 0.2338
+        },
+        "8_clause_and_length_distribution": {
+          "clause_count_p50": 5,
+          "clause_count_p95": 9,
+          "char_len_p50": 151,
+          "char_len_p95": 208
+        },
+        "9_label_consistency": {
+          "both_goal_and_unresolved": 0,
+          "inplane_perplp_in_gold": 0
+        }
+      },
+      "val_v10.jsonl": {
+        "count": 83,
+        "1_schema_validity_rate": 1.0,
+        "2_intra_split_duplicate_count": 0,
+        "3_vertex_naming_distribution": {
+          "top_10_vertices": [
+            [
+              "R",
+              26
+            ],
+            [
+              "K",
+              24
+            ],
+            [
+              "S",
+              20
+            ],
+            [
+              "P",
+              16
+            ],
+            [
+              "Q",
+              14
+            ],
+            [
+              "M",
+              12
+            ],
+            [
+              "B",
+              11
+            ],
+            [
+              "D",
+              11
+            ],
+            [
+              "E",
+              10
+            ],
+            [
+              "T",
+              9
+            ]
+          ],
+          "distinct_vertex_tokens": 34,
+          "primed_vs_unprimed_ratio": 0.1212
+        },
+        "4_solid_family_balance": {
+          "cube": 14,
+          "pyr": 65,
+          "pri": 4
+        },
+        "5_premise_family_balance": {},
+        "6_goal_family_balance": {
+          "multi_goal_records": 16
+        },
+        "7_negative_vs_positive_balance": {
+          "positive": 61,
+          "negative_unresolved": 22,
+          "negative_share": 0.2651
+        },
+        "8_clause_and_length_distribution": {
+          "clause_count_p50": 5,
+          "clause_count_p95": 7,
+          "char_len_p50": 137,
+          "char_len_p95": 182
+        },
+        "9_label_consistency": {
+          "both_goal_and_unresolved": 0,
+          "inplane_perplp_in_gold": 0
+        }
+      }
+    },
+    "train_val_exact_overlap": 0,
+    "corrective_curated_summary": {
+      "total_records": 408,
+      "eligible_records": 408,
+      "rejected_records": 0
+    },
+    "10_benchmark_leakage": {
+      "docs/evaluation/geometry/runs/local-native-default-adoption/LOCAL_UNDERSTANDING_ACCEPTANCE_MANIFEST.json": {
+        "n_cases": 144,
+        "exact_normalized_overlaps_vs_v9_train_val": 0,
+        "skel_jaccard_ge_0_85_vs_v9_train_val": 13
+      },
+      "docs/evaluation/geometry/runs/local-first-cutover-completion/LOCAL_FIRST_ACCEPTANCE_MANIFEST.json": {
+        "n_cases": 105,
+        "exact_normalized_overlaps_vs_v9_train_val": 0,
+        "skel_jaccard_ge_0_85_vs_v9_train_val": 12
+      },
+      "docs/evaluation/geometry/runs/local-native-finalization-learned-policy-adoption/PROSPECTIVE_24_MODEL1_CASES.json": {
+        "n_cases": 28,
+        "exact_normalized_overlaps_vs_v9_train_val": 0,
+        "skel_jaccard_ge_0_85_vs_v9_train_val": 5
+      },
+      "docs/evaluation/geometry/runs/local-native-finalization-learned-policy-adoption/PROSPECTIVE_75_CONSTRUCTION_BENCHMARK.json": {
+        "n_cases": 75,
+        "exact_normalized_overlaps_vs_v9_train_val": 0,
+        "skel_jaccard_ge_0_85_vs_v9_train_val": 0
+      },
+      "docs/evaluation/geometry/runs/axo-hybrid-local-ai-replacement-vietnamese-nlu-offline-cutover/SLM_V9_UNSEEN_MANIFEST.json": {
+        "n_cases": 150,
+        "exact_normalized_overlaps_vs_v9_train_val": 0,
+        "skel_jaccard_ge_0_85_vs_v9_train_val": 8
+      },
+      "docs/evaluation/geometry/runs/model1-intelligence-learning-runtime-optimization/inputs/model1_gen_invariance_holdout.json": {
+        "n_cases": 114,
+        "exact_normalized_overlaps_vs_v9_train_val": 0,
+        "skel_jaccard_ge_0_85_vs_v9_train_val": 5
+      },
+      "docs/evaluation/geometry/runs/model1-generalization-corrective-runtime-optimization/inputs/model1_fresh_generalization_holdout.json": {
+        "n_cases": 128,
+        "exact_normalized_overlaps_vs_v9_train_val": 0,
+        "skel_jaccard_ge_0_85_vs_v9_train_val": 6
+      },
+      "docs/evaluation/geometry/runs/deterministic-geometry-language-closure-slm-finetuning/SLM_V7_HOLDOUT_MANIFEST.json": {
+        "n_cases": 112,
+        "exact_normalized_overlaps_vs_v9_train_val": 0,
+        "skel_jaccard_ge_0_85_vs_v9_train_val": 9
+      },
+      "docs/evaluation/geometry/runs/specialized-geometry-extraction-slm-optimization/SLM_NEW_HOLDOUT_MANIFEST.json": {
+        "n_cases": 48,
+        "exact_normalized_overlaps_vs_v9_train_val": 0,
+        "skel_jaccard_ge_0_85_vs_v9_train_val": 4
+      },
+      "docs/evaluation/geometry/runs/independent-validation-local-ai-production-readiness/PERMISSIBLE_UNSEEN_CORPUS_MANIFEST.json": {
+        "n_cases": 77,
+        "exact_normalized_overlaps_vs_v9_train_val": 0,
+        "skel_jaccard_ge_0_85_vs_v9_train_val": 4
+      },
+      "docs/evaluation/geometry/runs/slm-local-geometry-understanding/independent_slm_holdout_manifest.json": {
+        "n_cases": 40,
+        "exact_normalized_overlaps_vs_v9_train_val": 0,
+        "skel_jaccard_ge_0_85_vs_v9_train_val": 3
+      },
+      "docs/evaluation/geometry/runs/production-runtime-default-cutover/TARGETED_LIVE_ACCEPTANCE_MANIFEST.json": {
+        "n_cases": 80,
+        "exact_normalized_overlaps_vs_v9_train_val": 0,
+        "skel_jaccard_ge_0_85_vs_v9_train_val": 11
+      },
+      "docs/evaluation/geometry/runs/axo-construction-proof-integrity-independent-evaluation-controlled-integration/INDEPENDENT_CONSTRUCTION_HOLDOUT_MANIFEST.json": {
+        "n_cases": 60,
+        "exact_normalized_overlaps_vs_v9_train_val": 0,
+        "skel_jaccard_ge_0_85_vs_v9_train_val": 0
+      },
+      "docs/evaluation/geometry/holdout/cases.json": {
+        "n_cases": 20,
+        "exact_normalized_overlaps_vs_v9_train_val": 0,
+        "skel_jaccard_ge_0_85_vs_v9_train_val": 1
+      },
+      "docs/evaluation/geometry/holdout/pool.json": {
+        "n_cases": 48,
+        "exact_normalized_overlaps_vs_v9_train_val": 0,
+        "skel_jaccard_ge_0_85_vs_v9_train_val": 1
+      },
+      "docs/evaluation/geometry/runs/hybrid-v2-independent-vietnamese-section-holdout-wave2/inputs/holdout-wave2.json": {
+        "n_cases": 96,
+        "exact_normalized_overlaps_vs_v9_train_val": 0,
+        "skel_jaccard_ge_0_85_vs_v9_train_val": 0
+      },
+      "docs/evaluation/geometry/runs/hybrid-v2-independent-vietnamese-geometry-holdout-wave3/inputs/holdout-wave3.json": {
+        "n_cases": 144,
+        "exact_normalized_overlaps_vs_v9_train_val": 0,
+        "skel_jaccard_ge_0_85_vs_v9_train_val": 0
+      },
+      "docs/evaluation/geometry/runs/goal-directed-function-composition/corpus-holdout.json": {
+        "n_cases": 24,
+        "exact_normalized_overlaps_vs_v9_train_val": 0,
+        "skel_jaccard_ge_0_85_vs_v9_train_val": 0
+      },
+      "docs/evaluation/geometry/runs/hybrid-semantic-grounding-reliability/unseen/authored.json": {
+        "n_cases": 40,
+        "exact_normalized_overlaps_vs_v9_train_val": 0,
+        "skel_jaccard_ge_0_85_vs_v9_train_val": 0
+      },
+      "docs/evaluation/geometry/runs/hybrid-semantic-grounding-reliability/unseen/cases.json": {
+        "n_cases": 41,
+        "exact_normalized_overlaps_vs_v9_train_val": 0,
+        "skel_jaccard_ge_0_85_vs_v9_train_val": 7
+      }
+    }
+  },
+  "curation_pipeline_stats": {
+    "v9_total_read": 600,
+    "v9_clean_kept": 336,
+    "v9_dropped:LOWERING_FAILED": 95,
+    "v9_dedup_dropped": 158,
+    "v9_dropped:SOURCE_GATE_FAILED": 11,
+    "dev_verify_fail:LOWERING_FAILED": 39,
+    "dev_unmapped:UNSUPPORTED_GOAL_TYPE": 8,
+    "dev_verify_fail:SOURCE_GATE_FAILED": 1,
+    "dev_holdout_excluded": 62,
+    "dev_unmapped:UNSUPPORTED_RIGHT_ANGLE_ARGS": 69,
+    "dev_unmapped:NO_MATH_GOALS": 14,
+    "dev_unmapped:EMPTY_PROJ_ARGS": 9,
+    "dev_unmapped:MULTI_OR_NO_SOLID": 89,
+    "dev_unmapped:UNSUPPORTED_PREMISE_KIND": 3,
+    "syn_verify_fail:SOURCE_GATE_FAILED": 1,
+    "syn_verify_fail:LOWERING_FAILED": 1
+  },
+  "corrective_learning_governance": {
+    "schema_fields": [
+      "experience_id",
+      "raw_input",
+      "normalized_input",
+      "clause_map",
+      "gold_compact_ir",
+      "gold_typed_facts",
+      "source_gate_verdict",
+      "kernel_verdict",
+      "oracle_result",
+      "failure_stage_recovered",
+      "provenance_tag",
+      "split_group_id"
+    ],
+    "allowed_provenance_tags": [
+      "OBSERVED_MODEL_FAILURE",
+      "VERIFIED_SYNTHETIC_AUGMENTATION"
+    ],
+    "quarantine_status_constant": "QUARANTINED_UNVERIFIED",
+    "observed_model_failure_promoted": 23,
+    "verified_synthetic_augmentation_promoted": 49,
+    "v9_curated_clean_promoted": 336,
+    "total_verified_experiences": 408,
+    "quarantined_unverified_tested": 5,
+    "quarantined_examples": [
+      {
+        "case": "UNVERIFIED_FLAG_FALSE",
+        "experience_id": "m1p2_a5f67f78332f147d",
+        "quarantine_status": "QUARANTINED_UNVERIFIED",
+        "dataset_eligibility": false
+      },
+      {
+        "case": "HALLUCINATED_EDGE_SB_99A",
+        "experience_id": "m1p2_a5f67f78332f147d",
+        "quarantine_status": "QUARANTINED_UNVERIFIED",
+        "dataset_eligibility": false
+      },
+      {
+        "case": "UNGROUNDED_SOURCE_GATE_FAIL",
+        "experience_id": "m1p2_9a88e7f118e35ed5",
+        "quarantine_status": "QUARANTINED_UNVERIFIED",
+        "dataset_eligibility": false
+      },
+      {
+        "case": "UNDERDETERMINED_POS_KERNEL_FAIL",
+        "experience_id": "m1p2_18e97e2e48aa702c",
+        "quarantine_status": "QUARANTINED_UNVERIFIED",
+        "dataset_eligibility": false
+      },
+      {
+        "case": "MISSING_TYPED_FACTS",
+        "experience_id": "m1p2_a5f67f78332f147d",
+        "quarantine_status": "QUARANTINED_UNVERIFIED",
+        "dataset_eligibility": false
+      }
+    ],
+    "unverified_promoted": 0
+  },
+  "leakage_and_split_guarantees": {
+    "holdout_suites_indexed": 20,
+    "holdout_exact_hashes": 1378,
+    "holdout_skeleton_hashes": 1142,
+    "train_val_exact_overlap": 0,
+    "train_val_split_group_overlap": 0,
+    "val_cube_count": 14,
+    "zero_holdout_exact_leakage": true
+  },
+  "axov10_training_and_val_eval": {
+    "schema_version": "axo-v10-training-summary/1",
+    "generated_at_utc": "2026-12-02T13:28:03.690431+00:00",
+    "initialized_from": "<LOCALAPPDATA>/axo-slm/merged_hf/qwen3-0.6b-axo-v9-fp16",
+    "dataset_dir": "<LOCALAPPDATA>/axo-slm/training/datasets_v10",
+    "train_rows": 325,
+    "val_rows": 83,
+    "hyperparameters": {
+      "lora_r": 16,
+      "lora_alpha": 32,
+      "lora_dropout": 0.05,
+      "dtype": "float32_masked_lm_head",
+      "epochs": 2,
+      "lr": 0.00015,
+      "grad_accum": 8,
+      "max_seq_len": 1408,
+      "gradient_checkpointing": true,
+      "val_decode_at_epoch": false
+    },
+    "training_history": [
+      {
+        "epoch": 0,
+        "train_loss": null,
+        "val_loss": 0.21391,
+        "elapsed_s": 83.97
+      },
+      {
+        "epoch": 1,
+        "train_loss": 0.022137,
+        "val_loss": 0.017078,
+        "elapsed_s": 1027.52
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.001693,
+        "val_loss": 0.018139,
+        "elapsed_s": 1200.45
+      }
+    ],
+    "best_epoch": 1,
+    "best_val_loss": 0.017078,
+    "total_train_export_s": 2356.22,
+    "exported_model": {
+      "model_key": "qwen3-0.6b-axo-v10-q4_k_m",
+      "gguf_path": "<LOCALAPPDATA>/axo-slm/models/qwen3-0.6b-axo-v10-q4_k_m/Qwen3-0.6B-AxoV10-Q4_K_M.gguf",
+      "sha256": "4a5544812a01d6317fc585acf2a8e4f1c60cebe9477ec6bc0e5ccaa987e9fb23",
+      "size_bytes": 396704736,
+      "size_mb": 378.33,
+      "model_spec_path": "<LOCALAPPDATA>/axo-slm/models/qwen3-0.6b-axo-v10-q4_k_m/model_spec.json"
+    },
+    "historical_assets_preserved_sha256": {
+      "axov9_gguf": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+      "axov7_gguf": "36e784d135627225e0b9c11b097c9a36222ee1e0e3f6f1d6116cc3060ac5e148",
+      "base_qwen3_gguf": "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a",
+      "active_model_json": "acbec944512b6fcdc589f844876bb7f1802d472d1b43702c9e6af99232db211d",
+      "datasets_v9_train": "4432a5c7bb470750df84c5d8eaa1cde9212849e1cd0f354af8954aa05a882342",
+      "datasets_v9_val": "86e25ae9561ff878fe2a453ed40d4f80f5721e742935c6e7534170710bdc42e8",
+      "merged_v9_fp16_safetensors": "ed9e558a48bd4f6e66813a1da91aa64cd2efa3fafdd2707970a07d4f3185afa9"
+    },
+    "val_v10_llama_server_eval": {
+      "AxoV9": {
+        "model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+        "wire_format": "v9_dict",
+        "val_total": 83,
+        "pos_total": 61,
+        "pos_raw_sg_ok": 53,
+        "pos_kernel_ok": 53,
+        "pos_kernel_rate": 0.8689,
+        "cube_total": 14,
+        "cube_kernel_ok": 6,
+        "cube_kernel_rate": 0.4286,
+        "neg_total": 22,
+        "neg_refused": 17,
+        "neg_refusal_rate": 0.7727,
+        "strict_relation_f1": 0.8689,
+        "entailed_relation_f1": 0.8689,
+        "exact_payload_rate": 0.8689,
+        "hallucinated_facts": 0,
+        "latency_p50_ms": 3087.7,
+        "latency_p95_ms": 6264.5,
+        "avg_prompt_tokens": 1015.5,
+        "avg_completion_tokens": 92.8
+      },
+      "AxoV10": {
+        "model_key": "qwen3-0.6b-axo-v10-q4_k_m",
+        "wire_format": "compact_tuple_v10",
+        "val_total": 83,
+        "pos_total": 61,
+        "pos_raw_sg_ok": 60,
+        "pos_kernel_ok": 60,
+        "pos_kernel_rate": 0.9836,
+        "cube_total": 14,
+        "cube_kernel_ok": 14,
+        "cube_kernel_rate": 1.0,
+        "neg_total": 22,
+        "neg_refused": 17,
+        "neg_refusal_rate": 0.7727,
+        "strict_relation_f1": 0.9959,
+        "entailed_relation_f1": 0.9959,
+        "exact_payload_rate": 0.9836,
+        "hallucinated_facts": 1,
+        "latency_p50_ms": 2130.3,
+        "latency_p95_ms": 3108.6,
+        "avg_prompt_tokens": 908.5,
+        "avg_completion_tokens": 67.3
+      }
+    }
+  }
+}

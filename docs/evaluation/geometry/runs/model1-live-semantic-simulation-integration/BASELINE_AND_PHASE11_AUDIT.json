@@ -1,0 +1,98 @@
+{
+  "schema": "p12-baseline-and-phase11-audit/1",
+  "verified_environment": {
+    "ss1_branch": "feat/model1-development-optimization",
+    "ss1_head": "cccfca2262b2e948d699554505bdcfec15125acb",
+    "ss1_clean": false,
+    "ss2_branch": "feat/geometry-model2-development",
+    "ss2_head": "9a7c73c5e11d100fd9c48d951cfd7ba3a0f86099",
+    "ss2_clean": true,
+    "disk_free_before_cleanup_gib": {
+      "C:": 42.298,
+      "D:": 33.166
+    },
+    "storage_manifest_registry_revision": 7,
+    "cache_identity_lock": {
+      "khai": "Cặp (CACHE_VERSION ↔ môi trường sinh ngữ nghĩa). Sinh bởi `scripts/lock_cache_identity.py`; đừng sửa tay. Khoá bởi `tests/test_cache_identity.py`.",
+      "cache_version": "166",
+      "semantic_environment_hash": "e45133b52afc9235eec5b5dc981e2b4a220471ed00cd5a9c154f40c7dc7f307b",
+      "components": {
+        "prompts": "cb272862541ae2dcdeb4ede7535c4b36f14e6abc739321ff32ae60fea592a385",
+        "grammar_card": "fb2b54383009021f1e176f027de9f9583d1168d53af8b0f8da79043276d6d748",
+        "synthesis_schema": "7c7b180dd48ce2655a04ea879bf098a85e807bb0f625b6a0052fecd2641962f4",
+        "analyze_schema": "db5766412e45d974b5966ab7cef3d7d630f94595d8890ad776e3d9d7e1f74f9e",
+        "capability": "f1518bb80fe7434208427019ec20c8d8991d886ac5cd3c3ff54732633e2b5f50",
+        "typed_fact_next_surface": "958f0a2f68a412a4bb1cb5c9c190d295c23ec04e6594d479f84fbb36bb72adc2",
+        "model1_semantic_fingerprint": "517529a9758cceac93ba7e59202eb35a4d33d35bc502ee0cd4c71f4edb8d98db",
+        "dynamic_construction_surface": "98aef82d362b8dd9808fde6e97a76e4287605b7248ae5827548536795edb0e7c",
+        "hybrid_route_surface": "6dacf9de1f2aba85fa0f17a6ab56c22a431d4eb756d183c4f1519940cfd95e11"
+      }
+    },
+    "other_session_ports_untouched": {
+      "3000": "PID 14900 (static_proxy_server.mjs in session 3ba1bc28)",
+      "8000": "PID 2548 (uvicorn app.main:app in session 3ba1bc28)"
+    }
+  },
+  "verified_model_identities": {
+    "active_model_json_sha256": "acbec944512b6fcdc589f844876bb7f1802d472d1b43702c9e6af99232db211d",
+    "active_model_json": {
+      "schema": "axo-local-slm-active-model/1",
+      "model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+      "sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+      "reason": "cli_activate",
+      "updated_at_utc": "2026-11-19T10:28:36Z"
+    },
+    "AxoV9_Q4_K_M": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+    "AxoV10R_Q4_K_M": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844",
+    "AxoP10R2Full_Q4_K_M": "aa02414800a4667574a965c8302a7af31cf84521ec2c7f3ddeb67740b0d228d6",
+    "AxoP11R2Mixed_Q5_K_M": "c8fdc5b7c70d67228af939cfd9545ff439efcd7dc058b798d256e10b73bd4583"
+  },
+  "phase11_verified_metrics": {
+    "hybrid_holdout": "94/100",
+    "hybrid_strict_correctness": "90/100",
+    "isolated_model1": "92/100",
+    "positive_hybrid": "72/75",
+    "positive_isolated": "70/75",
+    "negative_correctness": "22/25",
+    "strict_negative_refusal": "18/25",
+    "safe_negative_refusal": "25/25 (0 wrong-served)",
+    "s1_language": "24/25",
+    "s2_compositional": "25/25",
+    "s3_unseen_host_goal": "23/25",
+    "s4_hard_negative": "22/25",
+    "curved_circumscribed_cases": "24/26",
+    "wrong_served": 0,
+    "hybrid_latency_p50_ms": 1811.94,
+    "hybrid_latency_p95_ms": 6297.06,
+    "ss2_self_generated_replay": "70/70",
+    "linux_4c4g_peak_memory_mib": 897.89
+  },
+  "phase11_distinctions_and_governance": {
+    "benchmark_vs_strict_note": "94/100 (benchmark correctness) accepts non-specific safe refusals (e.g. WIRE_V2_REJECTED on 3 S4 cases plus 18 exact reason refusals = 22/25 + 4 non-exact), whereas 90/100 (strict semantic correctness) counts only exact refusal reasons on negatives (18/25); 25/25 negatives were safely refused (0 wrong-served). Notice: when Phase 12 uses Phase 11's 100-case holdout for root-cause diagnostics, it is reclassified as EXPOSED_DIAGNOSTIC_DEVELOPMENT.",
+    "phase11_limitations_audited": [
+      "1. IP3-41 (41/41) in Phase 11 was measured on preserved AxoV10-R post-edit, NOT directly on AxoP11R2Mixed-Q5_K_M.",
+      "2. 13 longer legacy suites (D-144, lfa_nf_12, Prospective-28, SLM_V9_UNSEEN_40_STRATIFIED, SLM_V9_UNSEEN_110_REMAINDER, LFCA-120, LFCA-80, IP-3_188, Stress_11_Clauses, Model1-Gen-Invariance-64, Fresh-72, Phase3-88, Phase4-60) were NOT_MEASURED in Phase 11.",
+      "3. Formal L6 student-construction-bundle/1 was NOT_MEASURED.",
+      "4. Full T3 post-SS2 merge was NOT_MEASURED.",
+      "5. Independent H-1 Validation was NOT_MEASURED.",
+      "6. SS2 compatibility was tested only on historical snapshot fc9a4bf662 prior to verified SS2 UCP commit 9a7c73c5e.",
+      "7. Live interactive Chromium browser E2E execution of P11 Q5 + P11-Hybrid + Scene3D was NOT_MEASURED.",
+      "8. 7 legacy midpoint_construction cases (6 P9 + 1 P10) remained MISSING_GOAL in SS2 Dynamic Construction.",
+      "9. score_predictions_p11.py r2 scorer was incompatible with isolated V10 (ValueError: Unsupported wire_mode='v10')."
+    ],
+    "governance_flags_from_p11": {
+      "HYBRID_DEFAULT_CUTOVER_COMPLETE": "YES",
+      "LEGACY_EXECUTION_RETIRED": "YES",
+      "LEGACY_FULLY_RETIRED": "NO",
+      "PRODUCTION_DEPLOYMENT_VERIFIED": "NO",
+      "INDEPENDENT_H1_VALIDATION": "NOT_MEASURED",
+      "L6_STUDENT_HTTP_REPLAY": "NOT_MEASURED",
+      "FULL_T3_INTEGRATED": "NOT_MEASURED",
+      "CANDIDATE_167_CREATED": false,
+      "ACTIVE_MODEL_POINTER_MODIFIED": false,
+      "OWNER_REVIEW_REQUIRED": true
+    },
+    "historical_retirement_vs_p11_production": "HYBRID_DEFAULT_CUTOVER_COMPLETE=YES and LEGACY_EXECUTION_RETIRED=YES refer to the 2026-11-04 Hybrid /4 architecture cutover and 2026-12-01 local-native default AxoV10-R + P8-S. They do NOT mean P11 Q5 is in production; active_model.json remains untouched and Phase 11 OPTION_A is strictly an opt-in trial recommendation pending OWNER_REVIEW.",
+    "phase11_option_a_scope": "RECOMMEND_OPT_IN_PRODUCTION_TRIAL_PENDING_OWNER_REVIEW"
+  }
+}

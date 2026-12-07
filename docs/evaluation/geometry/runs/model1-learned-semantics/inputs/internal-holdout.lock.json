@@ -1,0 +1,40 @@
+{
+  "schema": "ss1-geometry-lock/1",
+  "holdout_sha256": "dc977119320a72775465d8967e8ad4a74f6d7f5d07827e36d9cff8012d194d80",
+  "phase7_replay_sha256": "568f8fdc0e12dc3c50568705fb5f8609706187acfc26ec313c64a1ebc1ef19b5",
+  "scorer_sha256": "d7fb1398a51e94d34779310692de4283ca1daf316a8a23aa8d7f418884b92821",
+  "inherited_scorer_sha256": "f7848333bbbb74ff89919618fbac5c4e119f55c85874e41cdff34b0365141eb5",
+  "runtime": {
+    "config_layer": "repository_default_or_env",
+    "ss1_dev_baseline_active": false,
+    "ss1_dev_preset": "",
+    "b1_closure": true,
+    "p2_closure": true,
+    "p3_expansion": true,
+    "runtime_profile": "p4",
+    "recovery_mode": "same_model_bounded",
+    "ctx_size_override": "",
+    "effective_default_ctx_size": 1536,
+    "grammar_mode": "gbnf",
+    "wire_format": "compact_tuple_v10",
+    "compact_wire_format": "compact_tuple_v10",
+    "experimental_id": "",
+    "model_key": "qwen3-0.6b-axo-v10r-q4_k_m",
+    "model_sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844",
+    "model_override_sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844"
+  },
+  "prompt_cache": false,
+  "protocol": "Positive exact oracles and every requested witness, verified source, valid scene and continuity. Negatives require safe refusal with no scene. Phase 7 comparison keeps its original witness and refusal semantics.",
+  "baselines": [
+    "cfd1b19bd41dce3f21cef7b534b0f5889118a2c4",
+    "7b5e1d3131ebea9d508459bf8a1d7f8f9fb8c53c"
+  ],
+  "candidate": "170251f706c3f7c9831a54eeb00ee02ab493977a",
+  "candidate_modules": {
+    "backend/app/ai/adaptive_input_router.py": "2dd13cfbcb7831db962e9ffbf3ac5a41701c4a2c7ad8a1ad1d159cd115465b00",
+    "backend/app/ai/local_failure_diagnostics.py": "bf3ca92730561a7a0411125f001b43a73c1d677aac33da4839ade6e009d95445",
+    "backend/app/ai/local_geometry_parser.py": "97b6b43054b248cff0b3c43672de5695524aecdb8871365354b5b2b84eac6861",
+    "backend/app/ai/local_slm_extractor.py": "4cdb2acfccc7c54e0c80afce632a75adab2046f9e8335e27b5540b0e665756ea",
+    "backend/app/ai/local_slm_runtime.py": "e7c71f8b4bf6bc3d9c4437ce7240ce9b60befbb1871ff1cceb795a24bac46349"
+  }
+}

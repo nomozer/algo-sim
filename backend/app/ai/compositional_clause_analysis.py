@@ -65,13 +65,13 @@ _TRAILING_GOAL_SPLIT_RE = re.compile(
 # Meta "no calculation needed" phrases (must NOT be turned into contra / missing goal or negated command)
 META_NO_CALC_RE = re.compile(
     r"^\s*(?:(?:chỉ\s+cần\s+vẽ\s+hình\s*,?\s*)?(?:và\s+)?(?:không|chưa)\s+cần\s+"
-    r"(?:tính(?:\s+toán|\s+gì(?:\s+thêm)?)?|làm\s+gì\s+thêm)"
+    r"(?:tính(?:\s+toán|\s+gì(?:\s+thêm)?)?|làm\s+gì\s+thêm|(?:cho|biết|cung\s+cấp|nêu|ghi)(?:\s+thêm)?\s+(?:độ\s+dài(?:\s+(?:các\s+)?cạnh)?|kích\s+thước(?:\s+(?:các\s+)?cạnh|\s+hình)?))"
     r"|chỉ\s+(?:vẽ|dựng)(?:\s+hình)?\s*,\s*không\s+tính(?:\s+toán)?"
     r"|(?:(?:em|mình|tôi)\s+)?chỉ\s+cần\s+hình\s+vẽ\s+thôi)\s*[:,.;!]*\s*$",
     re.IGNORECASE | re.UNICODE,
 )
 INLINE_LEADING_META_RE = re.compile(
-    r"^\s*(?:(?:chỉ\s+cần\s+(?:vẽ|dựng|mô\s+phỏng)\s+hình\s*,?\s*)?(?:và\s+)?(?:không|chưa)\s+cần\s+tính(?:\s+toán|\s+gì(?:\s+thêm)?)?\s*(?:[:,;]\s*|,\s*(?=(?:hãy\s+)?(?:vẽ|dựng|mô\s+phỏng|biểu\s+diễn|hiển\s+thị)\b)))",
+    r"^\s*(?:(?:chỉ\s+cần\s+(?:vẽ|dựng|mô\s+phỏng)\s+hình\s*,?\s*)?(?:và\s+)?(?:không|chưa)\s+cần\s+(?:tính(?:\s+toán|\s+gì(?:\s+thêm)?)?|(?:cho|biết|cung\s+cấp|nêu|ghi)(?:\s+thêm)?\s+(?:độ\s+dài(?:\s+(?:các\s+)?cạnh)?|kích\s+thước(?:\s+(?:các\s+)?cạnh|\s+hình)?))\s*(?:[:,;]\s*|,\s*(?=(?:hãy\s+)?(?:vẽ|dựng|mô\s+phỏng|biểu\s+diễn|hiển\s+thị|xác\s+định|tính|tìm)\b)))",
     re.IGNORECASE | re.UNICODE,
 )
 INLINE_TRAILING_META_RE = re.compile(

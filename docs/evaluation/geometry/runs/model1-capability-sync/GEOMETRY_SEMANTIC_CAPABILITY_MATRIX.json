@@ -1,0 +1,3535 @@
+{
+  "schema_version": "ss1-geometry-semantic-capability-matrix/1",
+  "ss2_snapshot": "8a31f8b37de1233fee235f04e5524ac64139b9d0",
+  "phase4_corrected_control": {
+    "historical_expected_positive_total": 50,
+    "kernel_served_total": 46,
+    "correct_historical_expected_positive_served": 45,
+    "historical_negative_served_reclassified": [
+      "CONT_SA_DAY_PARENS_SOURCE_GATE"
+    ]
+  },
+  "common_reprobed": {
+    "probes": 62,
+    "historical_expected_positive": 50,
+    "historical_expected_negative_or_contract": 12,
+    "ss1_kernel_served_total": 46,
+    "ss1_expected_positive_served": 45,
+    "expected_negative_refused": 11,
+    "unadjudicated_historical_negative_served": 0,
+    "ss2_dynamic_attached": 29
+  },
+  "new_probes": {
+    "probes": 11,
+    "historical_expected_positive": 9,
+    "historical_expected_negative_or_contract": 2,
+    "ss1_kernel_served_total": 7,
+    "ss1_expected_positive_served": 7,
+    "expected_negative_refused": 2,
+    "unadjudicated_historical_negative_served": 0,
+    "ss2_dynamic_attached": 7
+  },
+  "ss2_per_engine_summary": {
+    "optimized": {
+      "total_cases": 73,
+      "ss2_kernel_served": 53,
+      "ss1_ss2_answer_agreement": 53,
+      "dc_attached": 36,
+      "dc_answer_equivalent": 36,
+      "scene3d_valid": 53
+    },
+    "optimized-prereq": {
+      "total_cases": 73,
+      "ss2_kernel_served": 53,
+      "ss1_ss2_answer_agreement": 53,
+      "dc_attached": 36,
+      "dc_answer_equivalent": 36,
+      "scene3d_valid": 53
+    },
+    "optimized-s2-prereq": {
+      "total_cases": 73,
+      "ss2_kernel_served": 53,
+      "ss1_ss2_answer_agreement": 53,
+      "dc_attached": 36,
+      "dc_answer_equivalent": 36,
+      "scene3d_valid": 53
+    },
+    "optimized-deep-prereq": {
+      "total_cases": 73,
+      "ss2_kernel_served": 53,
+      "ss1_ss2_answer_agreement": 53,
+      "dc_attached": 36,
+      "dc_answer_equivalent": 36,
+      "scene3d_valid": 53
+    },
+    "optimized-s2-deep-prereq": {
+      "total_cases": 73,
+      "ss2_kernel_served": 53,
+      "ss1_ss2_answer_agreement": 53,
+      "dc_attached": 36,
+      "dc_answer_equivalent": 36,
+      "scene3d_valid": 53
+    },
+    "optimized-deep-prereq-certified": {
+      "total_cases": 73,
+      "ss2_kernel_served": 53,
+      "ss1_ss2_answer_agreement": 53,
+      "dc_attached": 36,
+      "dc_answer_equivalent": 36,
+      "scene3d_valid": 53
+    }
+  },
+  "probes": [
+    {
+      "id": "ENT_PYRAMID",
+      "scope": "common",
+      "family": "phase3_baseline_51",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "SERVED",
+        "grounded": true
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "SERVED",
+          "strict_semantic_accuracy": null,
+          "reason": null
+        },
+        "source_grounding": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        },
+        "exact_kernel": {
+          "ss1": "SERVED",
+          "ss2": "SERVED",
+          "ss2_goal_kinds": [
+            "solid_volume"
+          ],
+          "ss2_answers": {
+            "q1": "a³√3/6"
+          }
+        },
+        "dynamic_construction": {
+          "status": "ATTACHED",
+          "agreement": "EQUIVALENT",
+          "plans": 1
+        },
+        "scene3d": {
+          "ss1_emitted": true,
+          "ss2_structural_check": true,
+          "ss2_formation_steps": 5
+        }
+      },
+      "group": "entity"
+    },
+    {
+      "id": "ENT_REGULAR_PYRAMID",
+      "scope": "common",
+      "family": "phase3_baseline_51",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "SERVED",
+        "grounded": true
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "SERVED",
+          "strict_semantic_accuracy": null,
+          "reason": null
+        },
+        "source_grounding": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        },
+        "exact_kernel": {
+          "ss1": "SERVED",
+          "ss2": "SERVED",
+          "ss2_goal_kinds": [
+            "solid_volume"
+          ],
+          "ss2_answers": {
+            "q1": "4a³√7/3"
+          }
+        },
+        "dynamic_construction": {
+          "status": "ATTACHED",
+          "agreement": "EQUIVALENT",
+          "plans": 1
+        },
+        "scene3d": {
+          "ss1_emitted": true,
+          "ss2_structural_check": true,
+          "ss2_formation_steps": 6
+        }
+      },
+      "group": "entity"
+    },
+    {
+      "id": "ENT_TETRAHEDRON",
+      "scope": "common",
+      "family": "phase3_baseline_51",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "SERVED",
+        "grounded": true
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "SERVED",
+          "strict_semantic_accuracy": null,
+          "reason": null
+        },
+        "source_grounding": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        },
+        "exact_kernel": {
+          "ss1": "SERVED",
+          "ss2": "SERVED",
+          "ss2_goal_kinds": [
+            "solid_volume"
+          ],
+          "ss2_answers": {
+            "q1": "18√2"
+          }
+        },
+        "dynamic_construction": {
+          "status": "ATTACHED",
+          "agreement": "EQUIVALENT",
+          "plans": 1
+        },
+        "scene3d": {
+          "ss1_emitted": true,
+          "ss2_structural_check": true,
+          "ss2_formation_steps": 5
+        }
+      },
+      "group": "entity"
+    },
+    {
+      "id": "ENT_RIGHT_PRISM",
+      "scope": "common",
+      "family": "phase3_baseline_51",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "SERVED",
+        "grounded": true
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "SERVED",
+          "strict_semantic_accuracy": null,
+          "reason": null
+        },
+        "source_grounding": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        },
+        "exact_kernel": {
+          "ss1": "SERVED",
+          "ss2": "SERVED",
+          "ss2_goal_kinds": [
+            "solid_volume"
+          ],
+          "ss2_answers": {
+            "q1": "3a³"
+          }
+        },
+        "dynamic_construction": {
+          "status": "ATTACHED",
+          "agreement": "EQUIVALENT",
+          "plans": 1
+        },
+        "scene3d": {
+          "ss1_emitted": true,
+          "ss2_structural_check": true,
+          "ss2_formation_steps": 6
+        }
+      },
+      "group": "entity"
+    },
+    {
+      "id": "ENT_OBLIQUE_PRISM",
+      "scope": "common",
+      "family": "phase3_baseline_51",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "SERVED",
+        "grounded": true
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "SERVED",
+          "strict_semantic_accuracy": null,
+          "reason": null
+        },
+        "source_grounding": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        },
+        "exact_kernel": {
+          "ss1": "SERVED",
+          "ss2": "SERVED",
+          "ss2_goal_kinds": [
+            "solid_volume"
+          ],
+          "ss2_answers": {
+            "q1": "3a³"
+          }
+        },
+        "dynamic_construction": {
+          "status": "ATTACHED",
+          "agreement": "EQUIVALENT",
+          "plans": 2
+        },
+        "scene3d": {
+          "ss1_emitted": true,
+          "ss2_structural_check": true,
+          "ss2_formation_steps": 8
+        }
+      },
+      "group": "entity"
+    },
+    {
+      "id": "ENT_CUBE",
+      "scope": "common",
+      "family": "phase3_baseline_51",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "SERVED",
+        "grounded": true
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "SERVED",
+          "strict_semantic_accuracy": null,
+          "reason": null
+        },
+        "source_grounding": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        },
+        "exact_kernel": {
+          "ss1": "SERVED",
+          "ss2": "SERVED",
+          "ss2_goal_kinds": [
+            "solid_volume"
+          ],
+          "ss2_answers": {
+            "q1": "8a³"
+          }
+        },
+        "dynamic_construction": {
+          "status": "ATTACHED",
+          "agreement": "EQUIVALENT",
+          "plans": 1
+        },
+        "scene3d": {
+          "ss1_emitted": true,
+          "ss2_structural_check": true,
+          "ss2_formation_steps": 6
+        }
+      },
+      "group": "entity"
+    },
+    {
+      "id": "ENT_RECT_BOX",
+      "scope": "common",
+      "family": "phase3_baseline_51",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "SERVED",
+        "grounded": true
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "SERVED",
+          "strict_semantic_accuracy": null,
+          "reason": null
+        },
+        "source_grounding": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        },
+        "exact_kernel": {
+          "ss1": "SERVED",
+          "ss2": "SERVED",
+          "ss2_goal_kinds": [
+            "solid_volume"
+          ],
+          "ss2_answers": {
+            "q1": "24a³"
+          }
+        },
+        "dynamic_construction": {
+          "status": "ATTACHED",
+          "agreement": "EQUIVALENT",
+          "plans": 1
+        },
+        "scene3d": {
+          "ss1_emitted": true,
+          "ss2_structural_check": true,
+          "ss2_formation_steps": 6
+        }
+      },
+      "group": "entity"
+    },
+    {
+      "id": "ENT_CYLINDER_NAMED",
+      "scope": "common",
+      "family": "phase3_baseline_51",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "SERVED",
+        "grounded": true
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "SERVED",
+          "strict_semantic_accuracy": null,
+          "reason": null
+        },
+        "source_grounding": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        },
+        "exact_kernel": {
+          "ss1": "SERVED",
+          "ss2": "SERVED",
+          "ss2_goal_kinds": [
+            "unsupported_goal"
+          ],
+          "ss2_answers": {
+            "q1": "36πa³"
+          }
+        },
+        "dynamic_construction": {
+          "status": "ABSENT",
+          "agreement": null,
+          "plans": 0
+        },
+        "scene3d": {
+          "ss1_emitted": true,
+          "ss2_structural_check": true,
+          "ss2_formation_steps": 3
+        }
+      },
+      "group": "entity"
+    },
+    {
+      "id": "ENT_CYLINDER_UNNAMED",
+      "scope": "common",
+      "family": "phase3_baseline_51",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "REFUSED",
+        "grounded": false
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+          "typed_facts_replayed": false,
+          "routed_status": "REFUSED",
+          "strict_semantic_accuracy": null,
+          "reason": "BRIDGE_UNSUPPORTED_CURVED"
+        },
+        "source_grounding": null,
+        "exact_kernel": {
+          "ss1": "NO_PAYLOAD",
+          "ss2": "NO_SS1_PAYLOAD",
+          "ss2_goal_kinds": [],
+          "ss2_answers": null
+        },
+        "dynamic_construction": {
+          "status": "NOT_EVALUATED",
+          "agreement": null,
+          "plans": null
+        },
+        "scene3d": {
+          "ss1_emitted": false,
+          "ss2_structural_check": null,
+          "ss2_formation_steps": null
+        }
+      },
+      "group": "entity"
+    },
+    {
+      "id": "ENT_CONE_NAMED",
+      "scope": "common",
+      "family": "phase3_baseline_51",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "SERVED",
+        "grounded": true
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "SERVED",
+          "strict_semantic_accuracy": null,
+          "reason": null
+        },
+        "source_grounding": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        },
+        "exact_kernel": {
+          "ss1": "SERVED",
+          "ss2": "SERVED",
+          "ss2_goal_kinds": [
+            "unsupported_goal"
+          ],
+          "ss2_answers": {
+            "q1": "15π"
+          }
+        },
+        "dynamic_construction": {
+          "status": "ABSENT",
+          "agreement": null,
+          "plans": 0
+        },
+        "scene3d": {
+          "ss1_emitted": true,
+          "ss2_structural_check": true,
+          "ss2_formation_steps": 3
+        }
+      },
+      "group": "entity"
+    },
+    {
+      "id": "ENT_CONE_UNNAMED",
+      "scope": "common",
+      "family": "phase3_baseline_51",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "REFUSED",
+        "grounded": false
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+          "typed_facts_replayed": false,
+          "routed_status": "REFUSED",
+          "strict_semantic_accuracy": null,
+          "reason": "BRIDGE_UNSUPPORTED_CURVED"
+        },
+        "source_grounding": null,
+        "exact_kernel": {
+          "ss1": "NO_PAYLOAD",
+          "ss2": "NO_SS1_PAYLOAD",
+          "ss2_goal_kinds": [],
+          "ss2_answers": null
+        },
+        "dynamic_construction": {
+          "status": "NOT_EVALUATED",
+          "agreement": null,
+          "plans": null
+        },
+        "scene3d": {
+          "ss1_emitted": false,
+          "ss2_structural_check": null,
+          "ss2_formation_steps": null
+        }
+      },
+      "group": "entity"
+    },
+    {
+      "id": "ENT_SPHERE_NAMED",
+      "scope": "common",
+      "family": "phase3_baseline_51",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "SERVED",
+        "grounded": true
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "SERVED",
+          "strict_semantic_accuracy": null,
+          "reason": null
+        },
+        "source_grounding": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        },
+        "exact_kernel": {
+          "ss1": "SERVED",
+          "ss2": "SERVED",
+          "ss2_goal_kinds": [
+            "unsupported_goal",
+            "unsupported_goal"
+          ],
+          "ss2_answers": {
+            "q1": "36πa²",
+            "q2": "36πa³"
+          }
+        },
+        "dynamic_construction": {
+          "status": "ABSENT",
+          "agreement": null,
+          "plans": 0
+        },
+        "scene3d": {
+          "ss1_emitted": true,
+          "ss2_structural_check": true,
+          "ss2_formation_steps": 4
+        }
+      },
+      "group": "entity"
+    },
+    {
+      "id": "ENT_SPHERE_UNNAMED",
+      "scope": "common",
+      "family": "phase3_baseline_51",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "REFUSED",
+        "grounded": false
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+          "typed_facts_replayed": false,
+          "routed_status": "REFUSED",
+          "strict_semantic_accuracy": null,
+          "reason": "BRIDGE_UNSUPPORTED_CURVED"
+        },
+        "source_grounding": null,
+        "exact_kernel": {
+          "ss1": "NO_PAYLOAD",
+          "ss2": "NO_SS1_PAYLOAD",
+          "ss2_goal_kinds": [],
+          "ss2_answers": null
+        },
+        "dynamic_construction": {
+          "status": "NOT_EVALUATED",
+          "agreement": null,
+          "plans": null
+        },
+        "scene3d": {
+          "ss1_emitted": false,
+          "ss2_structural_check": null,
+          "ss2_formation_steps": null
+        }
+      },
+      "group": "entity"
+    },
+    {
+      "id": "ENT_CONE_FRUSTUM",
+      "scope": "common",
+      "family": "phase3_baseline_51",
+      "historically_expected_status": "REFUSED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "NO_PAYLOAD",
+        "grounded": false
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+          "typed_facts_replayed": false,
+          "routed_status": "REFUSED",
+          "strict_semantic_accuracy": null,
+          "reason": "BRIDGE_UNSUPPORTED_CURVED"
+        },
+        "source_grounding": null,
+        "exact_kernel": {
+          "ss1": "NO_PAYLOAD",
+          "ss2": "NO_SS1_PAYLOAD",
+          "ss2_goal_kinds": [],
+          "ss2_answers": null
+        },
+        "dynamic_construction": {
+          "status": "NOT_EVALUATED",
+          "agreement": null,
+          "plans": null
+        },
+        "scene3d": {
+          "ss1_emitted": false,
+          "ss2_structural_check": null,
+          "ss2_formation_steps": null
+        }
+      },
+      "group": "entity"
+    },
+    {
+      "id": "ENT_PYRAMID_FRUSTUM",
+      "scope": "common",
+      "family": "phase3_baseline_51",
+      "historically_expected_status": "REFUSED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "REFUSED",
+        "grounded": false
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "REFUSED",
+          "strict_semantic_accuracy": null,
+          "reason": "OUT_OF_SCOPE"
+        },
+        "source_grounding": {
+          "status": "NOT_CERTIFIED"
+        },
+        "exact_kernel": {
+          "ss1": "REFUSED",
+          "ss2": "REFUSED",
+          "ss2_goal_kinds": [],
+          "ss2_answers": {}
+        },
+        "dynamic_construction": {
+          "status": "NOT_SERVED",
+          "agreement": null,
+          "plans": 0
+        },
+        "scene3d": {
+          "ss1_emitted": false,
+          "ss2_structural_check": false,
+          "ss2_formation_steps": 0
+        }
+      },
+      "group": "entity"
+    },
+    {
+      "id": "ENT_HOSTED_CIRCUM_SPHERE",
+      "scope": "common",
+      "family": "phase3_baseline_51",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "SERVED",
+        "grounded": true
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "SERVED",
+          "strict_semantic_accuracy": null,
+          "reason": null
+        },
+        "source_grounding": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        },
+        "exact_kernel": {
+          "ss1": "SERVED",
+          "ss2": "SERVED",
+          "ss2_goal_kinds": [
+            "circumscribed_sphere_radius"
+          ],
+          "ss2_answers": {
+            "q1": "a√2"
+          }
+        },
+        "dynamic_construction": {
+          "status": "ATTACHED",
+          "agreement": "EQUIVALENT",
+          "plans": 3
+        },
+        "scene3d": {
+          "ss1_emitted": true,
+          "ss2_structural_check": true,
+          "ss2_formation_steps": 17
+        }
+      },
+      "group": "entity"
+    },
+    {
+      "id": "ENT_HOSTED_INSCRIBED_SPHERE",
+      "scope": "common",
+      "family": "phase3_baseline_51",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "SERVED",
+        "grounded": true
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "SERVED",
+          "strict_semantic_accuracy": null,
+          "reason": null
+        },
+        "source_grounding": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        },
+        "exact_kernel": {
+          "ss1": "SERVED",
+          "ss2": "SERVED",
+          "ss2_goal_kinds": [
+            "inscribed_sphere_radius"
+          ],
+          "ss2_answers": {
+            "q1": "a"
+          }
+        },
+        "dynamic_construction": {
+          "status": "ATTACHED",
+          "agreement": "EQUIVALENT",
+          "plans": 1
+        },
+        "scene3d": {
+          "ss1_emitted": true,
+          "ss2_structural_check": true,
+          "ss2_formation_steps": 9
+        }
+      },
+      "group": "entity"
+    },
+    {
+      "id": "ENT_MULTI_SOLID",
+      "scope": "common",
+      "family": "phase3_baseline_51",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "SERVED",
+        "grounded": true
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "SERVED",
+          "strict_semantic_accuracy": null,
+          "reason": null
+        },
+        "source_grounding": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        },
+        "exact_kernel": {
+          "ss1": "SERVED",
+          "ss2": "SERVED",
+          "ss2_goal_kinds": [
+            "solid_volume"
+          ],
+          "ss2_answers": {
+            "q1": "4a³/3"
+          }
+        },
+        "dynamic_construction": {
+          "status": "ABSENT",
+          "agreement": null,
+          "plans": 0
+        },
+        "scene3d": {
+          "ss1_emitted": true,
+          "ss2_structural_check": true,
+          "ss2_formation_steps": 8
+        }
+      },
+      "group": "entity"
+    },
+    {
+      "id": "BASE_RIGHT_TRAPEZOID",
+      "scope": "common",
+      "family": "phase3_baseline_51",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "SERVED",
+        "grounded": true
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "SERVED",
+          "strict_semantic_accuracy": null,
+          "reason": null
+        },
+        "source_grounding": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        },
+        "exact_kernel": {
+          "ss1": "SERVED",
+          "ss2": "SERVED",
+          "ss2_goal_kinds": [
+            "solid_volume"
+          ],
+          "ss2_answers": {
+            "q1": "a³√2/2"
+          }
+        },
+        "dynamic_construction": {
+          "status": "ATTACHED",
+          "agreement": "EQUIVALENT",
+          "plans": 1
+        },
+        "scene3d": {
+          "ss1_emitted": true,
+          "ss2_structural_check": true,
+          "ss2_formation_steps": 5
+        }
+      },
+      "group": "base_shape"
+    },
+    {
+      "id": "BASE_RHOMBUS",
+      "scope": "common",
+      "family": "phase3_baseline_51",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "SERVED",
+        "grounded": true
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "SERVED",
+          "strict_semantic_accuracy": null,
+          "reason": null
+        },
+        "source_grounding": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        },
+        "exact_kernel": {
+          "ss1": "SERVED",
+          "ss2": "SERVED",
+          "ss2_goal_kinds": [
+            "angle_line_plane"
+          ],
+          "ss2_answers": {
+            "q1": "cos²=1/2"
+          }
+        },
+        "dynamic_construction": {
+          "status": "ATTACHED",
+          "agreement": "EQUIVALENT",
+          "plans": 1
+        },
+        "scene3d": {
+          "ss1_emitted": true,
+          "ss2_structural_check": true,
+          "ss2_formation_steps": 7
+        }
+      },
+      "group": "base_shape"
+    },
+    {
+      "id": "BASE_PARALLELOGRAM",
+      "scope": "common",
+      "family": "phase3_baseline_51",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "SERVED",
+        "grounded": true
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "SERVED",
+          "strict_semantic_accuracy": null,
+          "reason": null
+        },
+        "source_grounding": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        },
+        "exact_kernel": {
+          "ss1": "SERVED",
+          "ss2": "SERVED",
+          "ss2_goal_kinds": [
+            "solid_volume"
+          ],
+          "ss2_answers": {
+            "q1": "2a³√3/3"
+          }
+        },
+        "dynamic_construction": {
+          "status": "ATTACHED",
+          "agreement": "EQUIVALENT",
+          "plans": 1
+        },
+        "scene3d": {
+          "ss1_emitted": true,
+          "ss2_structural_check": true,
+          "ss2_formation_steps": 5
+        }
+      },
+      "group": "base_shape"
+    },
+    {
+      "id": "BASE_ISOSCELES_TRAPEZOID",
+      "scope": "common",
+      "family": "phase3_baseline_51",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "SERVED",
+        "grounded": true
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "SERVED",
+          "strict_semantic_accuracy": null,
+          "reason": null
+        },
+        "source_grounding": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        },
+        "exact_kernel": {
+          "ss1": "SERVED",
+          "ss2": "SERVED",
+          "ss2_goal_kinds": [
+            "solid_volume"
+          ],
+          "ss2_answers": {
+            "q1": "a³√3/2"
+          }
+        },
+        "dynamic_construction": {
+          "status": "ATTACHED",
+          "agreement": "EQUIVALENT",
+          "plans": 1
+        },
+        "scene3d": {
+          "ss1_emitted": true,
+          "ss2_structural_check": true,
+          "ss2_formation_steps": 5
+        }
+      },
+      "group": "base_shape"
+    },
+    {
+      "id": "QTY_DIHEDRAL",
+      "scope": "common",
+      "family": "phase3_baseline_51",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "SERVED",
+        "grounded": true
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "SERVED",
+          "strict_semantic_accuracy": null,
+          "reason": null
+        },
+        "source_grounding": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        },
+        "exact_kernel": {
+          "ss1": "SERVED",
+          "ss2": "SERVED",
+          "ss2_goal_kinds": [
+            "solid_volume"
+          ],
+          "ss2_answers": {
+            "q1": "a³√3"
+          }
+        },
+        "dynamic_construction": {
+          "status": "ATTACHED",
+          "agreement": "EQUIVALENT",
+          "plans": 1
+        },
+        "scene3d": {
+          "ss1_emitted": true,
+          "ss2_structural_check": true,
+          "ss2_formation_steps": 5
+        }
+      },
+      "group": "quantity"
+    },
+    {
+      "id": "QTY_FACE_AREA",
+      "scope": "common",
+      "family": "phase3_baseline_51",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "SERVED",
+        "grounded": true
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "SERVED",
+          "strict_semantic_accuracy": null,
+          "reason": null
+        },
+        "source_grounding": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        },
+        "exact_kernel": {
+          "ss1": "SERVED",
+          "ss2": "SERVED",
+          "ss2_goal_kinds": [
+            "solid_volume"
+          ],
+          "ss2_answers": {
+            "q1": "36a³"
+          }
+        },
+        "dynamic_construction": {
+          "status": "ATTACHED",
+          "agreement": "EQUIVALENT",
+          "plans": 1
+        },
+        "scene3d": {
+          "ss1_emitted": true,
+          "ss2_structural_check": true,
+          "ss2_formation_steps": 6
+        }
+      },
+      "group": "quantity"
+    },
+    {
+      "id": "QTY_SOLID_VOLUME",
+      "scope": "common",
+      "family": "phase3_baseline_51",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "SERVED",
+        "grounded": true
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "SERVED",
+          "strict_semantic_accuracy": null,
+          "reason": null
+        },
+        "source_grounding": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        },
+        "exact_kernel": {
+          "ss1": "SERVED",
+          "ss2": "SERVED",
+          "ss2_goal_kinds": [
+            "segment_length"
+          ],
+          "ss2_answers": {
+            "q1": "2a√3"
+          }
+        },
+        "dynamic_construction": {
+          "status": "ATTACHED",
+          "agreement": "EQUIVALENT",
+          "plans": 1
+        },
+        "scene3d": {
+          "ss1_emitted": true,
+          "ss2_structural_check": true,
+          "ss2_formation_steps": 5
+        }
+      },
+      "group": "quantity"
+    },
+    {
+      "id": "QTY_HEIGHT_STANDALONE",
+      "scope": "common",
+      "family": "phase3_baseline_51",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "SERVED",
+        "grounded": true
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "SERVED",
+          "strict_semantic_accuracy": null,
+          "reason": null
+        },
+        "source_grounding": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        },
+        "exact_kernel": {
+          "ss1": "SERVED",
+          "ss2": "SERVED",
+          "ss2_goal_kinds": [
+            "solid_volume"
+          ],
+          "ss2_answers": {
+            "q1": "4a³"
+          }
+        },
+        "dynamic_construction": {
+          "status": "ATTACHED",
+          "agreement": "EQUIVALENT",
+          "plans": 1
+        },
+        "scene3d": {
+          "ss1_emitted": true,
+          "ss2_structural_check": true,
+          "ss2_formation_steps": 6
+        }
+      },
+      "group": "quantity"
+    },
+    {
+      "id": "QTY_SEGMENT_RATIO",
+      "scope": "common",
+      "family": "phase3_baseline_51",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "SERVED",
+        "grounded": true
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "SERVED",
+          "strict_semantic_accuracy": null,
+          "reason": null
+        },
+        "source_grounding": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        },
+        "exact_kernel": {
+          "ss1": "SERVED",
+          "ss2": "SERVED",
+          "ss2_goal_kinds": [
+            "solid_volume"
+          ],
+          "ss2_answers": {
+            "q1": "4a³"
+          }
+        },
+        "dynamic_construction": {
+          "status": "ABSENT",
+          "agreement": null,
+          "plans": 0
+        },
+        "scene3d": {
+          "ss1_emitted": true,
+          "ss2_structural_check": true,
+          "ss2_formation_steps": 5
+        }
+      },
+      "group": "quantity"
+    },
+    {
+      "id": "QTY_CURVED_SLANT_AND_APEX_ANGLE",
+      "scope": "common",
+      "family": "phase3_baseline_51",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "NO_PAYLOAD",
+        "grounded": false
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+          "typed_facts_replayed": false,
+          "routed_status": "REFUSED",
+          "strict_semantic_accuracy": null,
+          "reason": "BRIDGE_UNSUPPORTED_CURVED"
+        },
+        "source_grounding": null,
+        "exact_kernel": {
+          "ss1": "NO_PAYLOAD",
+          "ss2": "NO_SS1_PAYLOAD",
+          "ss2_goal_kinds": [],
+          "ss2_answers": null
+        },
+        "dynamic_construction": {
+          "status": "NOT_EVALUATED",
+          "agreement": null,
+          "plans": null
+        },
+        "scene3d": {
+          "ss1_emitted": false,
+          "ss2_structural_check": null,
+          "ss2_formation_steps": null
+        }
+      },
+      "group": "quantity"
+    },
+    {
+      "id": "REL_POINT_REFLECTION",
+      "scope": "common",
+      "family": "phase3_baseline_51",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "SERVED",
+        "grounded": true
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "SERVED",
+          "strict_semantic_accuracy": null,
+          "reason": null
+        },
+        "source_grounding": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        },
+        "exact_kernel": {
+          "ss1": "SERVED",
+          "ss2": "SERVED",
+          "ss2_goal_kinds": [
+            "distance_point_plane"
+          ],
+          "ss2_answers": {
+            "q1": "a√2"
+          }
+        },
+        "dynamic_construction": {
+          "status": "ATTACHED",
+          "agreement": "EQUIVALENT",
+          "plans": 1
+        },
+        "scene3d": {
+          "ss1_emitted": true,
+          "ss2_structural_check": true,
+          "ss2_formation_steps": 8
+        }
+      },
+      "group": "relation"
+    },
+    {
+      "id": "REL_ORTHO_PROJ_LINE",
+      "scope": "common",
+      "family": "phase3_baseline_51",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "SERVED",
+        "grounded": true
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "SERVED",
+          "strict_semantic_accuracy": null,
+          "reason": null
+        },
+        "source_grounding": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        },
+        "exact_kernel": {
+          "ss1": "SERVED",
+          "ss2": "SERVED",
+          "ss2_goal_kinds": [
+            "segment_length"
+          ],
+          "ss2_answers": {
+            "q1": "a√2"
+          }
+        },
+        "dynamic_construction": {
+          "status": "ATTACHED",
+          "agreement": "EQUIVALENT",
+          "plans": 1
+        },
+        "scene3d": {
+          "ss1_emitted": true,
+          "ss2_structural_check": true,
+          "ss2_formation_steps": 7
+        }
+      },
+      "group": "relation"
+    },
+    {
+      "id": "REL_ORTHOCENTER_DESC",
+      "scope": "common",
+      "family": "phase3_baseline_51",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "SERVED",
+        "grounded": true
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "SERVED",
+          "strict_semantic_accuracy": null,
+          "reason": null
+        },
+        "source_grounding": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        },
+        "exact_kernel": {
+          "ss1": "SERVED",
+          "ss2": "SERVED",
+          "ss2_goal_kinds": [
+            "distance_point_plane"
+          ],
+          "ss2_answers": {
+            "q1": "√3/3"
+          }
+        },
+        "dynamic_construction": {
+          "status": "ATTACHED",
+          "agreement": "EQUIVALENT",
+          "plans": 1
+        },
+        "scene3d": {
+          "ss1_emitted": true,
+          "ss2_structural_check": true,
+          "ss2_formation_steps": 11
+        }
+      },
+      "group": "relation"
+    },
+    {
+      "id": "REL_TANGENT_STANDALONE",
+      "scope": "common",
+      "family": "phase3_baseline_51",
+      "historically_expected_status": "REFUSED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "NO_PAYLOAD",
+        "grounded": false
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_SLM_FALLBACK",
+          "typed_facts_replayed": false,
+          "routed_status": "REFUSED",
+          "strict_semantic_accuracy": null,
+          "reason": "AMBIGUOUS_FACT"
+        },
+        "source_grounding": null,
+        "exact_kernel": {
+          "ss1": "NO_PAYLOAD",
+          "ss2": "NO_SS1_PAYLOAD",
+          "ss2_goal_kinds": [],
+          "ss2_answers": null
+        },
+        "dynamic_construction": {
+          "status": "NOT_EVALUATED",
+          "agreement": null,
+          "plans": null
+        },
+        "scene3d": {
+          "ss1_emitted": false,
+          "ss2_structural_check": null,
+          "ss2_formation_steps": null
+        }
+      },
+      "group": "relation"
+    },
+    {
+      "id": "REL_TANGENT_AT_POINT",
+      "scope": "common",
+      "family": "phase3_baseline_51",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "REFUSED",
+        "grounded": false
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "REFUSED",
+          "strict_semantic_accuracy": null,
+          "reason": "BRIDGE_UNSUPPORTED_CURVED_COMPOSITE"
+        },
+        "source_grounding": {
+          "status": "NOT_CERTIFIED"
+        },
+        "exact_kernel": {
+          "ss1": "REFUSED",
+          "ss2": "REFUSED",
+          "ss2_goal_kinds": [],
+          "ss2_answers": {}
+        },
+        "dynamic_construction": {
+          "status": "NOT_SERVED",
+          "agreement": null,
+          "plans": 0
+        },
+        "scene3d": {
+          "ss1_emitted": false,
+          "ss2_structural_check": false,
+          "ss2_formation_steps": 0
+        }
+      },
+      "group": "relation"
+    },
+    {
+      "id": "SEC_POLY_PAR_PLANE",
+      "scope": "common",
+      "family": "phase3_baseline_51",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "SERVED",
+        "grounded": true
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "SERVED",
+          "strict_semantic_accuracy": null,
+          "reason": null
+        },
+        "source_grounding": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        },
+        "exact_kernel": {
+          "ss1": "SERVED",
+          "ss2": "SERVED",
+          "ss2_goal_kinds": [
+            "section_area"
+          ],
+          "ss2_answers": {
+            "q1": "a²"
+          }
+        },
+        "dynamic_construction": {
+          "status": "ATTACHED",
+          "agreement": "EQUIVALENT",
+          "plans": 1
+        },
+        "scene3d": {
+          "ss1_emitted": true,
+          "ss2_structural_check": true,
+          "ss2_formation_steps": 16
+        }
+      },
+      "group": "section"
+    },
+    {
+      "id": "SEC_CURVED_AXIAL",
+      "scope": "common",
+      "family": "phase3_baseline_51",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "SERVED",
+        "grounded": true
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "SERVED",
+          "strict_semantic_accuracy": null,
+          "reason": null
+        },
+        "source_grounding": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        },
+        "exact_kernel": {
+          "ss1": "SERVED",
+          "ss2": "SERVED",
+          "ss2_goal_kinds": [
+            "unsupported_goal"
+          ],
+          "ss2_answers": {
+            "q1": "24"
+          }
+        },
+        "dynamic_construction": {
+          "status": "ABSENT",
+          "agreement": null,
+          "plans": 0
+        },
+        "scene3d": {
+          "ss1_emitted": true,
+          "ss2_structural_check": true,
+          "ss2_formation_steps": 5
+        }
+      },
+      "group": "section"
+    },
+    {
+      "id": "SEC_CONE_RATIO_SUBSOLID",
+      "scope": "common",
+      "family": "phase3_baseline_51",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "SERVED",
+        "grounded": true
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "SERVED",
+          "strict_semantic_accuracy": null,
+          "reason": null
+        },
+        "source_grounding": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        },
+        "exact_kernel": {
+          "ss1": "SERVED",
+          "ss2": "SERVED",
+          "ss2_goal_kinds": [
+            "unsupported_goal"
+          ],
+          "ss2_answers": {
+            "q1": "1/8"
+          }
+        },
+        "dynamic_construction": {
+          "status": "ABSENT",
+          "agreement": null,
+          "plans": 0
+        },
+        "scene3d": {
+          "ss1_emitted": true,
+          "ss2_structural_check": true,
+          "ss2_formation_steps": 9
+        }
+      },
+      "group": "section"
+    },
+    {
+      "id": "SEC_SPHERE_AT_DIST",
+      "scope": "common",
+      "family": "phase3_baseline_51",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "SERVED",
+        "grounded": true
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "SERVED",
+          "strict_semantic_accuracy": null,
+          "reason": null
+        },
+        "source_grounding": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        },
+        "exact_kernel": {
+          "ss1": "SERVED",
+          "ss2": "SERVED",
+          "ss2_goal_kinds": [
+            "unsupported_goal"
+          ],
+          "ss2_answers": {
+            "q1": "16π"
+          }
+        },
+        "dynamic_construction": {
+          "status": "ABSENT",
+          "agreement": null,
+          "plans": 0
+        },
+        "scene3d": {
+          "ss1_emitted": true,
+          "ss2_structural_check": true,
+          "ss2_formation_steps": 5
+        }
+      },
+      "group": "section"
+    },
+    {
+      "id": "SEC_INTERSECTION_LINE",
+      "scope": "common",
+      "family": "phase3_baseline_51",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "SERVED",
+        "grounded": true
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "SERVED",
+          "strict_semantic_accuracy": null,
+          "reason": null
+        },
+        "source_grounding": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        },
+        "exact_kernel": {
+          "ss1": "SERVED",
+          "ss2": "SERVED",
+          "ss2_goal_kinds": [
+            "construct_intersection_line"
+          ],
+          "ss2_answers": {}
+        },
+        "dynamic_construction": {
+          "status": "ATTACHED",
+          "agreement": "EQUIVALENT",
+          "plans": 1
+        },
+        "scene3d": {
+          "ss1_emitted": true,
+          "ss2_structural_check": true,
+          "ss2_formation_steps": 7
+        }
+      },
+      "group": "section"
+    },
+    {
+      "id": "GOAL_DIST_LINE_PLANE",
+      "scope": "common",
+      "family": "phase3_baseline_51",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "SERVED",
+        "grounded": true
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "SERVED",
+          "strict_semantic_accuracy": null,
+          "reason": null
+        },
+        "source_grounding": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        },
+        "exact_kernel": {
+          "ss1": "SERVED",
+          "ss2": "SERVED",
+          "ss2_goal_kinds": [
+            "distance_line_plane"
+          ],
+          "ss2_answers": {
+            "q1": "3a/2"
+          }
+        },
+        "dynamic_construction": {
+          "status": "ATTACHED",
+          "agreement": "EQUIVALENT",
+          "plans": 2
+        },
+        "scene3d": {
+          "ss1_emitted": true,
+          "ss2_structural_check": true,
+          "ss2_formation_steps": 8
+        }
+      },
+      "group": "goal"
+    },
+    {
+      "id": "GOAL_DIST_PLANES",
+      "scope": "common",
+      "family": "phase3_baseline_51",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "SERVED",
+        "grounded": true
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "SERVED",
+          "strict_semantic_accuracy": null,
+          "reason": null
+        },
+        "source_grounding": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        },
+        "exact_kernel": {
+          "ss1": "SERVED",
+          "ss2": "SERVED",
+          "ss2_goal_kinds": [
+            "distance_planes"
+          ],
+          "ss2_answers": {
+            "q1": "4a"
+          }
+        },
+        "dynamic_construction": {
+          "status": "ATTACHED",
+          "agreement": "EQUIVALENT",
+          "plans": 1
+        },
+        "scene3d": {
+          "ss1_emitted": true,
+          "ss2_structural_check": true,
+          "ss2_formation_steps": 8
+        }
+      },
+      "group": "goal"
+    },
+    {
+      "id": "GOAL_LENGTH_RATIO",
+      "scope": "common",
+      "family": "phase3_baseline_51",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "SERVED",
+        "grounded": true
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "SERVED",
+          "strict_semantic_accuracy": null,
+          "reason": null
+        },
+        "source_grounding": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        },
+        "exact_kernel": {
+          "ss1": "SERVED",
+          "ss2": "SERVED",
+          "ss2_goal_kinds": [
+            "unsupported_goal"
+          ],
+          "ss2_answers": {
+            "q1": "1/2"
+          }
+        },
+        "dynamic_construction": {
+          "status": "ABSENT",
+          "agreement": null,
+          "plans": 0
+        },
+        "scene3d": {
+          "ss1_emitted": true,
+          "ss2_structural_check": true,
+          "ss2_formation_steps": 8
+        }
+      },
+      "group": "goal"
+    },
+    {
+      "id": "GOAL_MULTI_3",
+      "scope": "common",
+      "family": "phase3_baseline_51",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "SERVED",
+        "grounded": true
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "SERVED",
+          "strict_semantic_accuracy": null,
+          "reason": null
+        },
+        "source_grounding": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        },
+        "exact_kernel": {
+          "ss1": "SERVED",
+          "ss2": "SERVED",
+          "ss2_goal_kinds": [
+            "solid_volume",
+            "segment_length",
+            "distance_point_plane"
+          ],
+          "ss2_answers": {
+            "q3": "a√3",
+            "q2": "a√17",
+            "q1": "8a³√3/3"
+          }
+        },
+        "dynamic_construction": {
+          "status": "ATTACHED",
+          "agreement": "EQUIVALENT",
+          "plans": 2
+        },
+        "scene3d": {
+          "ss1_emitted": true,
+          "ss2_structural_check": true,
+          "ss2_formation_steps": 9
+        }
+      },
+      "group": "goal"
+    },
+    {
+      "id": "GOAL_ANGLE_TRIG_COS",
+      "scope": "common",
+      "family": "phase3_baseline_51",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "SERVED",
+        "grounded": true
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "SERVED",
+          "strict_semantic_accuracy": null,
+          "reason": null
+        },
+        "source_grounding": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        },
+        "exact_kernel": {
+          "ss1": "SERVED",
+          "ss2": "SERVED",
+          "ss2_goal_kinds": [
+            "angle_plane_plane"
+          ],
+          "ss2_answers": {
+            "q1": "cos²=3/7"
+          }
+        },
+        "dynamic_construction": {
+          "status": "ATTACHED",
+          "agreement": "EQUIVALENT",
+          "plans": 3
+        },
+        "scene3d": {
+          "ss1_emitted": true,
+          "ss2_structural_check": true,
+          "ss2_formation_steps": 7
+        }
+      },
+      "group": "goal"
+    },
+    {
+      "id": "SEC_SPHERE_THROUGH_CENTER",
+      "scope": "common",
+      "family": "phase3_baseline_51",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "SERVED",
+        "grounded": true
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "SERVED",
+          "strict_semantic_accuracy": null,
+          "reason": null
+        },
+        "source_grounding": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        },
+        "exact_kernel": {
+          "ss1": "SERVED",
+          "ss2": "SERVED",
+          "ss2_goal_kinds": [
+            "unsupported_goal"
+          ],
+          "ss2_answers": {
+            "q1": "16π"
+          }
+        },
+        "dynamic_construction": {
+          "status": "ABSENT",
+          "agreement": null,
+          "plans": 0
+        },
+        "scene3d": {
+          "ss1_emitted": true,
+          "ss2_structural_check": true,
+          "ss2_formation_steps": 5
+        }
+      },
+      "group": "section"
+    },
+    {
+      "id": "SEC_POLY_PERP_LINE",
+      "scope": "common",
+      "family": "phase3_baseline_51",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "SERVED",
+        "grounded": true
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "SERVED",
+          "strict_semantic_accuracy": null,
+          "reason": null
+        },
+        "source_grounding": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        },
+        "exact_kernel": {
+          "ss1": "SERVED",
+          "ss2": "SERVED",
+          "ss2_goal_kinds": [
+            "section_area"
+          ],
+          "ss2_answers": {
+            "q1": "a²√3/4"
+          }
+        },
+        "dynamic_construction": {
+          "status": "ATTACHED",
+          "agreement": "EQUIVALENT",
+          "plans": 1
+        },
+        "scene3d": {
+          "ss1_emitted": true,
+          "ss2_structural_check": true,
+          "ss2_formation_steps": 18
+        }
+      },
+      "group": "section"
+    },
+    {
+      "id": "GOAL_RESIDUAL_VOLUME",
+      "scope": "common",
+      "family": "phase3_baseline_51",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "SERVED",
+        "grounded": true
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "SERVED",
+          "strict_semantic_accuracy": null,
+          "reason": null
+        },
+        "source_grounding": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        },
+        "exact_kernel": {
+          "ss1": "SERVED",
+          "ss2": "SERVED",
+          "ss2_goal_kinds": [
+            "unsupported_goal"
+          ],
+          "ss2_answers": {
+            "q1": "42π"
+          }
+        },
+        "dynamic_construction": {
+          "status": "ABSENT",
+          "agreement": null,
+          "plans": 0
+        },
+        "scene3d": {
+          "ss1_emitted": true,
+          "ss2_structural_check": true,
+          "ss2_formation_steps": 9
+        }
+      },
+      "group": "goal"
+    },
+    {
+      "id": "SEC_CURVED_PARALLEL_DIST",
+      "scope": "common",
+      "family": "phase3_baseline_51",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "SERVED",
+        "grounded": true
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "SERVED",
+          "strict_semantic_accuracy": null,
+          "reason": null
+        },
+        "source_grounding": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        },
+        "exact_kernel": {
+          "ss1": "SERVED",
+          "ss2": "SERVED",
+          "ss2_goal_kinds": [
+            "unsupported_goal"
+          ],
+          "ss2_answers": {
+            "q1": "9π"
+          }
+        },
+        "dynamic_construction": {
+          "status": "ABSENT",
+          "agreement": null,
+          "plans": 0
+        },
+        "scene3d": {
+          "ss1_emitted": true,
+          "ss2_structural_check": true,
+          "ss2_formation_steps": 5
+        }
+      },
+      "group": "section"
+    },
+    {
+      "id": "CONT_SA_DAY_PARENS_SOURCE_GATE",
+      "scope": "common",
+      "family": "phase3_baseline_51",
+      "historically_expected_status": "REFUSED",
+      "reference_adjudication": "PHASE4_NEGATIVE_EXPECTATION_DEFECT_POSITIVE_VERIFIED",
+      "before": {
+        "kernel_status": "SERVED",
+        "grounded": true
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "SERVED",
+          "strict_semantic_accuracy": null,
+          "reason": null
+        },
+        "source_grounding": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        },
+        "exact_kernel": {
+          "ss1": "SERVED",
+          "ss2": "SERVED",
+          "ss2_goal_kinds": [
+            "solid_volume"
+          ],
+          "ss2_answers": {
+            "q1": "a³√3/6"
+          }
+        },
+        "dynamic_construction": {
+          "status": "ATTACHED",
+          "agreement": "EQUIVALENT",
+          "plans": 1
+        },
+        "scene3d": {
+          "ss1_emitted": true,
+          "ss2_structural_check": true,
+          "ss2_formation_steps": 5
+        }
+      },
+      "group": "contract_boundary"
+    },
+    {
+      "id": "SEC_OBLIQUE_ELLIPSE_REFUSAL",
+      "scope": "common",
+      "family": "phase3_baseline_51",
+      "historically_expected_status": "REFUSED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "NO_PAYLOAD",
+        "grounded": false
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_SLM_FALLBACK",
+          "typed_facts_replayed": false,
+          "routed_status": "REFUSED",
+          "strict_semantic_accuracy": null,
+          "reason": "OUT_OF_SCOPE"
+        },
+        "source_grounding": null,
+        "exact_kernel": {
+          "ss1": "NO_PAYLOAD",
+          "ss2": "NO_SS1_PAYLOAD",
+          "ss2_goal_kinds": [],
+          "ss2_answers": null
+        },
+        "dynamic_construction": {
+          "status": "NOT_EVALUATED",
+          "agreement": null,
+          "plans": null
+        },
+        "scene3d": {
+          "ss1_emitted": false,
+          "ss2_structural_check": null,
+          "ss2_formation_steps": null
+        }
+      },
+      "group": "contract_boundary"
+    },
+    {
+      "id": "GOAL_PROOF_REFUSAL",
+      "scope": "common",
+      "family": "phase3_baseline_51",
+      "historically_expected_status": "REFUSED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "REFUSED",
+        "grounded": false
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "REFUSED",
+          "strict_semantic_accuracy": null,
+          "reason": "OUT_OF_SCOPE"
+        },
+        "source_grounding": {
+          "status": "NOT_CERTIFIED"
+        },
+        "exact_kernel": {
+          "ss1": "REFUSED",
+          "ss2": "REFUSED",
+          "ss2_goal_kinds": [],
+          "ss2_answers": {}
+        },
+        "dynamic_construction": {
+          "status": "NOT_SERVED",
+          "agreement": null,
+          "plans": 0
+        },
+        "scene3d": {
+          "ss1_emitted": false,
+          "ss2_structural_check": false,
+          "ss2_formation_steps": 0
+        }
+      },
+      "group": "contract_boundary"
+    },
+    {
+      "id": "CONT_KHI_BIET_SOURCE_GATE",
+      "scope": "common",
+      "family": "phase3_baseline_51",
+      "historically_expected_status": "REFUSED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "REFUSED",
+        "grounded": false
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "REFUSED",
+          "strict_semantic_accuracy": null,
+          "reason": "CONDITIONAL_CLAUSE"
+        },
+        "source_grounding": {
+          "status": "NOT_CERTIFIED"
+        },
+        "exact_kernel": {
+          "ss1": "REFUSED",
+          "ss2": "REFUSED",
+          "ss2_goal_kinds": [],
+          "ss2_answers": {}
+        },
+        "dynamic_construction": {
+          "status": "NOT_SERVED",
+          "agreement": null,
+          "plans": 0
+        },
+        "scene3d": {
+          "ss1_emitted": false,
+          "ss2_structural_check": false,
+          "ss2_formation_steps": 0
+        }
+      },
+      "group": "contract_boundary"
+    },
+    {
+      "id": "P4_C2_AXIS_POINT_SECTION",
+      "scope": "common",
+      "family": "phase4_expansion_c1_c5",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "SERVED",
+        "grounded": true
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "SERVED",
+          "strict_semantic_accuracy": null,
+          "reason": null
+        },
+        "source_grounding": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        },
+        "exact_kernel": {
+          "ss1": "SERVED",
+          "ss2": "SERVED",
+          "ss2_goal_kinds": [
+            "unsupported_goal"
+          ],
+          "ss2_answers": {
+            "q1": "4π"
+          }
+        },
+        "dynamic_construction": {
+          "status": "ABSENT",
+          "agreement": null,
+          "plans": 0
+        },
+        "scene3d": {
+          "ss1_emitted": true,
+          "ss2_structural_check": true,
+          "ss2_formation_steps": 5
+        }
+      },
+      "group": "section"
+    },
+    {
+      "id": "P4_C2_AXIS_RATIO_FRUSTUM",
+      "scope": "common",
+      "family": "phase4_expansion_c1_c5",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "SERVED",
+        "grounded": true
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "SERVED",
+          "strict_semantic_accuracy": null,
+          "reason": null
+        },
+        "source_grounding": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        },
+        "exact_kernel": {
+          "ss1": "SERVED",
+          "ss2": "SERVED",
+          "ss2_goal_kinds": [
+            "unsupported_goal"
+          ],
+          "ss2_answers": {
+            "q1": "76π"
+          }
+        },
+        "dynamic_construction": {
+          "status": "ABSENT",
+          "agreement": null,
+          "plans": 0
+        },
+        "scene3d": {
+          "ss1_emitted": true,
+          "ss2_structural_check": true,
+          "ss2_formation_steps": 9
+        }
+      },
+      "group": "goal"
+    },
+    {
+      "id": "P4_C3_CONE_RIM_HEIGHT_RADIUS_SEG",
+      "scope": "common",
+      "family": "phase4_expansion_c1_c5",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "SERVED",
+        "grounded": true
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "SERVED",
+          "strict_semantic_accuracy": null,
+          "reason": null
+        },
+        "source_grounding": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        },
+        "exact_kernel": {
+          "ss1": "SERVED",
+          "ss2": "SERVED",
+          "ss2_goal_kinds": [
+            "unsupported_goal"
+          ],
+          "ss2_answers": {
+            "q1": "90π"
+          }
+        },
+        "dynamic_construction": {
+          "status": "ABSENT",
+          "agreement": null,
+          "plans": 0
+        },
+        "scene3d": {
+          "ss1_emitted": true,
+          "ss2_structural_check": true,
+          "ss2_formation_steps": 7
+        }
+      },
+      "group": "quantity"
+    },
+    {
+      "id": "P4_C3_CYLINDER_RIM_HEIGHT_RADIUS_SEG",
+      "scope": "common",
+      "family": "phase4_expansion_c1_c5",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "SERVED",
+        "grounded": true
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "SERVED",
+          "strict_semantic_accuracy": null,
+          "reason": null
+        },
+        "source_grounding": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        },
+        "exact_kernel": {
+          "ss1": "SERVED",
+          "ss2": "SERVED",
+          "ss2_goal_kinds": [
+            "unsupported_goal"
+          ],
+          "ss2_answers": {
+            "q1": "350π"
+          }
+        },
+        "dynamic_construction": {
+          "status": "ABSENT",
+          "agreement": null,
+          "plans": 0
+        },
+        "scene3d": {
+          "ss1_emitted": true,
+          "ss2_structural_check": true,
+          "ss2_formation_steps": 3
+        }
+      },
+      "group": "quantity"
+    },
+    {
+      "id": "P4_C4_CONE_CIRCUM_EXPLICIT_CENTER",
+      "scope": "common",
+      "family": "phase4_expansion_c1_c5",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "SERVED",
+        "grounded": true
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "SERVED",
+          "strict_semantic_accuracy": null,
+          "reason": null
+        },
+        "source_grounding": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        },
+        "exact_kernel": {
+          "ss1": "SERVED",
+          "ss2": "SERVED",
+          "ss2_goal_kinds": [
+            "unsupported_goal"
+          ],
+          "ss2_answers": {
+            "q1": "25/8"
+          }
+        },
+        "dynamic_construction": {
+          "status": "ABSENT",
+          "agreement": null,
+          "plans": 0
+        },
+        "scene3d": {
+          "ss1_emitted": true,
+          "ss2_structural_check": true,
+          "ss2_formation_steps": 4
+        }
+      },
+      "group": "entity"
+    },
+    {
+      "id": "P4_C4_HOSTED_POLY_EXPLICIT_CENTER",
+      "scope": "common",
+      "family": "phase4_expansion_c1_c5",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "SERVED",
+        "grounded": true
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "SERVED",
+          "strict_semantic_accuracy": null,
+          "reason": null
+        },
+        "source_grounding": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        },
+        "exact_kernel": {
+          "ss1": "SERVED",
+          "ss2": "SERVED",
+          "ss2_goal_kinds": [
+            "circumscribed_sphere_radius"
+          ],
+          "ss2_answers": {
+            "q1": "5√2/2"
+          }
+        },
+        "dynamic_construction": {
+          "status": "ATTACHED",
+          "agreement": "EQUIVALENT",
+          "plans": 3
+        },
+        "scene3d": {
+          "ss1_emitted": true,
+          "ss2_structural_check": true,
+          "ss2_formation_steps": 17
+        }
+      },
+      "group": "entity"
+    },
+    {
+      "id": "P4_C1_UNNAMED_CYLINDER_WAIT",
+      "scope": "common",
+      "family": "phase4_expansion_c1_c5",
+      "historically_expected_status": "REFUSED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "NO_PAYLOAD",
+        "grounded": false
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+          "typed_facts_replayed": false,
+          "routed_status": "REFUSED",
+          "strict_semantic_accuracy": null,
+          "reason": "BRIDGE_UNSUPPORTED_CURVED"
+        },
+        "source_grounding": null,
+        "exact_kernel": {
+          "ss1": "NO_PAYLOAD",
+          "ss2": "NO_SS1_PAYLOAD",
+          "ss2_goal_kinds": [],
+          "ss2_answers": null
+        },
+        "dynamic_construction": {
+          "status": "NOT_EVALUATED",
+          "agreement": null,
+          "plans": null
+        },
+        "scene3d": {
+          "ss1_emitted": false,
+          "ss2_structural_check": null,
+          "ss2_formation_steps": null
+        }
+      },
+      "group": "contract_boundary"
+    },
+    {
+      "id": "P4_C2_STANDALONE_FRUSTUM_WAIT",
+      "scope": "common",
+      "family": "phase4_expansion_c1_c5",
+      "historically_expected_status": "REFUSED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "NO_PAYLOAD",
+        "grounded": false
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+          "typed_facts_replayed": false,
+          "routed_status": "REFUSED",
+          "strict_semantic_accuracy": null,
+          "reason": "BRIDGE_UNSUPPORTED_CURVED"
+        },
+        "source_grounding": null,
+        "exact_kernel": {
+          "ss1": "NO_PAYLOAD",
+          "ss2": "NO_SS1_PAYLOAD",
+          "ss2_goal_kinds": [],
+          "ss2_answers": null
+        },
+        "dynamic_construction": {
+          "status": "NOT_EVALUATED",
+          "agreement": null,
+          "plans": null
+        },
+        "scene3d": {
+          "ss1_emitted": false,
+          "ss2_structural_check": null,
+          "ss2_formation_steps": null
+        }
+      },
+      "group": "contract_boundary"
+    },
+    {
+      "id": "P4_C3_APEX_ANGLE_WAIT",
+      "scope": "common",
+      "family": "phase4_expansion_c1_c5",
+      "historically_expected_status": "REFUSED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "NO_PAYLOAD",
+        "grounded": false
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+          "typed_facts_replayed": false,
+          "routed_status": "REFUSED",
+          "strict_semantic_accuracy": null,
+          "reason": "BRIDGE_UNSUPPORTED_CURVED"
+        },
+        "source_grounding": null,
+        "exact_kernel": {
+          "ss1": "NO_PAYLOAD",
+          "ss2": "NO_SS1_PAYLOAD",
+          "ss2_goal_kinds": [],
+          "ss2_answers": null
+        },
+        "dynamic_construction": {
+          "status": "NOT_EVALUATED",
+          "agreement": null,
+          "plans": null
+        },
+        "scene3d": {
+          "ss1_emitted": false,
+          "ss2_structural_check": null,
+          "ss2_formation_steps": null
+        }
+      },
+      "group": "contract_boundary"
+    },
+    {
+      "id": "P4_C4_TANGENT_SPHERE_WAIT",
+      "scope": "common",
+      "family": "phase4_expansion_c1_c5",
+      "historically_expected_status": "REFUSED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "NO_PAYLOAD",
+        "grounded": false
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+          "typed_facts_replayed": false,
+          "routed_status": "REFUSED",
+          "strict_semantic_accuracy": null,
+          "reason": "BRIDGE_UNSUPPORTED_CURVED"
+        },
+        "source_grounding": null,
+        "exact_kernel": {
+          "ss1": "NO_PAYLOAD",
+          "ss2": "NO_SS1_PAYLOAD",
+          "ss2_goal_kinds": [],
+          "ss2_answers": null
+        },
+        "dynamic_construction": {
+          "status": "NOT_EVALUATED",
+          "agreement": null,
+          "plans": null
+        },
+        "scene3d": {
+          "ss1_emitted": false,
+          "ss2_structural_check": null,
+          "ss2_formation_steps": null
+        }
+      },
+      "group": "contract_boundary"
+    },
+    {
+      "id": "P4_C5_CONDITIONAL_CLAUSE_WAIT",
+      "scope": "common",
+      "family": "phase4_expansion_c1_c5",
+      "historically_expected_status": "REFUSED",
+      "reference_adjudication": null,
+      "before": {
+        "kernel_status": "REFUSED",
+        "grounded": false
+      },
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "REFUSED",
+          "strict_semantic_accuracy": null,
+          "reason": "CONDITIONAL_CLAUSE"
+        },
+        "source_grounding": {
+          "status": "NOT_CERTIFIED"
+        },
+        "exact_kernel": {
+          "ss1": "REFUSED",
+          "ss2": "REFUSED",
+          "ss2_goal_kinds": [],
+          "ss2_answers": {}
+        },
+        "dynamic_construction": {
+          "status": "NOT_SERVED",
+          "agreement": null,
+          "plans": 0
+        },
+        "scene3d": {
+          "ss1_emitted": false,
+          "ss2_structural_check": false,
+          "ss2_formation_steps": 0
+        }
+      },
+      "group": "contract_boundary"
+    },
+    {
+      "id": "P75_21_int_sq_pyr",
+      "scope": "new_probe",
+      "family": "shared_construction_regression",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": null,
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "SERVED",
+          "strict_semantic_accuracy": null,
+          "reason": null
+        },
+        "source_grounding": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        },
+        "exact_kernel": {
+          "ss1": "SERVED",
+          "ss2": "SERVED",
+          "ss2_goal_kinds": [
+            "construct_intersection_line"
+          ],
+          "ss2_answers": {}
+        },
+        "dynamic_construction": {
+          "status": "ATTACHED",
+          "agreement": "EQUIVALENT",
+          "plans": 1
+        },
+        "scene3d": {
+          "ss1_emitted": true,
+          "ss2_structural_check": true,
+          "ss2_formation_steps": 7
+        }
+      }
+    },
+    {
+      "id": "P75_24_int_regtri",
+      "scope": "new_probe",
+      "family": "shared_construction_regression",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": null,
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "SERVED",
+          "strict_semantic_accuracy": null,
+          "reason": null
+        },
+        "source_grounding": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        },
+        "exact_kernel": {
+          "ss1": "SERVED",
+          "ss2": "SERVED",
+          "ss2_goal_kinds": [
+            "construct_intersection_line"
+          ],
+          "ss2_answers": {}
+        },
+        "dynamic_construction": {
+          "status": "ATTACHED",
+          "agreement": "EQUIVALENT",
+          "plans": 1
+        },
+        "scene3d": {
+          "ss1_emitted": true,
+          "ss2_structural_check": true,
+          "ss2_formation_steps": 8
+        }
+      }
+    },
+    {
+      "id": "P75_25_int_rect_pyr",
+      "scope": "new_probe",
+      "family": "shared_construction_regression",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": null,
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "SERVED",
+          "strict_semantic_accuracy": null,
+          "reason": null
+        },
+        "source_grounding": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        },
+        "exact_kernel": {
+          "ss1": "SERVED",
+          "ss2": "SERVED",
+          "ss2_goal_kinds": [
+            "construct_intersection_line"
+          ],
+          "ss2_answers": {}
+        },
+        "dynamic_construction": {
+          "status": "ATTACHED",
+          "agreement": "EQUIVALENT",
+          "plans": 1
+        },
+        "scene3d": {
+          "ss1_emitted": true,
+          "ss2_structural_check": true,
+          "ss2_formation_steps": 7
+        }
+      }
+    },
+    {
+      "id": "P75_29_sec_cube_construct",
+      "scope": "new_probe",
+      "family": "shared_construction_regression",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": null,
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "SERVED",
+          "strict_semantic_accuracy": null,
+          "reason": null
+        },
+        "source_grounding": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        },
+        "exact_kernel": {
+          "ss1": "SERVED",
+          "ss2": "SERVED",
+          "ss2_goal_kinds": [
+            "construct_section"
+          ],
+          "ss2_answers": {}
+        },
+        "dynamic_construction": {
+          "status": "ATTACHED",
+          "agreement": "EQUIVALENT",
+          "plans": 1
+        },
+        "scene3d": {
+          "ss1_emitted": true,
+          "ss2_structural_check": true,
+          "ss2_formation_steps": 10
+        }
+      }
+    },
+    {
+      "id": "P75_70_m0_regtri_vol",
+      "scope": "new_probe",
+      "family": "shared_construction_regression",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": null,
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_SLM_FALLBACK",
+          "typed_facts_replayed": true,
+          "routed_status": "REFUSED",
+          "strict_semantic_accuracy": null,
+          "reason": "SOURCE_OBJECT_MISMATCH"
+        },
+        "source_grounding": {
+          "status": "NOT_CERTIFIED"
+        },
+        "exact_kernel": {
+          "ss1": "REFUSED",
+          "ss2": "REFUSED",
+          "ss2_goal_kinds": [],
+          "ss2_answers": {}
+        },
+        "dynamic_construction": {
+          "status": "NOT_SERVED",
+          "agreement": null,
+          "plans": 0
+        },
+        "scene3d": {
+          "ss1_emitted": false,
+          "ss2_structural_check": false,
+          "ss2_formation_steps": 0
+        }
+      }
+    },
+    {
+      "id": "dev-ratio-midpoint-area",
+      "scope": "new_probe",
+      "family": "ss2_verified_dev",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": null,
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_SLM_FALLBACK",
+          "typed_facts_replayed": true,
+          "routed_status": "REFUSED",
+          "strict_semantic_accuracy": null,
+          "reason": "NOT_ASKED_IN_SOURCE"
+        },
+        "source_grounding": {
+          "status": "NOT_CERTIFIED"
+        },
+        "exact_kernel": {
+          "ss1": "REFUSED",
+          "ss2": "REFUSED",
+          "ss2_goal_kinds": [],
+          "ss2_answers": {}
+        },
+        "dynamic_construction": {
+          "status": "NOT_SERVED",
+          "agreement": null,
+          "plans": 0
+        },
+        "scene3d": {
+          "ss1_emitted": false,
+          "ss2_structural_check": false,
+          "ss2_formation_steps": 0
+        }
+      }
+    },
+    {
+      "id": "dev-trapezoid-AD",
+      "scope": "new_probe",
+      "family": "ss2_verified_dev",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": null,
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "SERVED",
+          "strict_semantic_accuracy": null,
+          "reason": null
+        },
+        "source_grounding": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        },
+        "exact_kernel": {
+          "ss1": "SERVED",
+          "ss2": "SERVED",
+          "ss2_goal_kinds": [
+            "distance_point_line"
+          ],
+          "ss2_answers": {
+            "q1": "3√2/2"
+          }
+        },
+        "dynamic_construction": {
+          "status": "ATTACHED",
+          "agreement": "EQUIVALENT",
+          "plans": 3
+        },
+        "scene3d": {
+          "ss1_emitted": true,
+          "ss2_structural_check": true,
+          "ss2_formation_steps": 7
+        }
+      }
+    },
+    {
+      "id": "W2-EXP-06B",
+      "scope": "new_probe",
+      "family": "ss2_verified_dev",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": null,
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "SERVED",
+          "strict_semantic_accuracy": null,
+          "reason": null
+        },
+        "source_grounding": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        },
+        "exact_kernel": {
+          "ss1": "SERVED",
+          "ss2": "SERVED",
+          "ss2_goal_kinds": [
+            "solid_volume"
+          ],
+          "ss2_answers": {
+            "q1": "√3/8"
+          }
+        },
+        "dynamic_construction": {
+          "status": "ATTACHED",
+          "agreement": "EQUIVALENT",
+          "plans": 3
+        },
+        "scene3d": {
+          "ss1_emitted": true,
+          "ss2_structural_check": true,
+          "ss2_formation_steps": 8
+        }
+      }
+    },
+    {
+      "id": "PH4_27",
+      "scope": "new_probe",
+      "family": "compound_hosted_sphere",
+      "historically_expected_status": "SERVED",
+      "reference_adjudication": null,
+      "before": null,
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_DETERMINISTIC_HYBRID",
+          "typed_facts_replayed": true,
+          "routed_status": "SERVED",
+          "strict_semantic_accuracy": null,
+          "reason": null
+        },
+        "source_grounding": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        },
+        "exact_kernel": {
+          "ss1": "SERVED",
+          "ss2": "SERVED",
+          "ss2_goal_kinds": [
+            "circumscribed_sphere_radius",
+            "circumscribed_sphere_surface_area"
+          ],
+          "ss2_answers": {
+            "q1": "2a√2",
+            "q2": "32πa²"
+          }
+        },
+        "dynamic_construction": {
+          "status": "ATTACHED",
+          "agreement": "EQUIVALENT",
+          "plans": 3
+        },
+        "scene3d": {
+          "ss1_emitted": true,
+          "ss2_structural_check": true,
+          "ss2_formation_steps": 20
+        }
+      }
+    },
+    {
+      "id": "SYNC_NEG_WRONG_HOST",
+      "scope": "new_probe",
+      "family": "multi_solid_boundary",
+      "historically_expected_status": "REFUSED",
+      "reference_adjudication": null,
+      "before": null,
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "LOCAL_SLM_FALLBACK",
+          "typed_facts_replayed": true,
+          "routed_status": "REFUSED",
+          "strict_semantic_accuracy": null,
+          "reason": "SOURCE_OBJECT_MISMATCH"
+        },
+        "source_grounding": {
+          "status": "NOT_CERTIFIED"
+        },
+        "exact_kernel": {
+          "ss1": "REFUSED",
+          "ss2": "REFUSED",
+          "ss2_goal_kinds": [],
+          "ss2_answers": {}
+        },
+        "dynamic_construction": {
+          "status": "NOT_SERVED",
+          "agreement": null,
+          "plans": 0
+        },
+        "scene3d": {
+          "ss1_emitted": false,
+          "ss2_structural_check": false,
+          "ss2_formation_steps": 0
+        }
+      }
+    },
+    {
+      "id": "SYNC_NEG_CONDITIONAL",
+      "scope": "new_probe",
+      "family": "C5_boundary",
+      "historically_expected_status": "REFUSED",
+      "reference_adjudication": null,
+      "before": null,
+      "after": {
+        "recognition": {
+          "routed_as_geometry": true,
+          "independent_recognition_score": null
+        },
+        "extraction": {
+          "route": "FAIL_CLOSED_LIVE_AI_DISABLED",
+          "typed_facts_replayed": false,
+          "routed_status": "REFUSED",
+          "strict_semantic_accuracy": null,
+          "reason": "CONDITIONAL_CLAUSE"
+        },
+        "source_grounding": null,
+        "exact_kernel": {
+          "ss1": "NO_PAYLOAD",
+          "ss2": "NO_SS1_PAYLOAD",
+          "ss2_goal_kinds": [],
+          "ss2_answers": null
+        },
+        "dynamic_construction": {
+          "status": "NOT_EVALUATED",
+          "agreement": null,
+          "plans": null
+        },
+        "scene3d": {
+          "ss1_emitted": false,
+          "ss2_structural_check": null,
+          "ss2_formation_steps": null
+        }
+      }
+    }
+  ],
+  "common_coverage_by_group": {
+    "entity": {
+      "total_common_probes": 20,
+      "positive_probes": 18,
+      "positive_served_before": 15,
+      "positive_served_after": 15
+    },
+    "quantity": {
+      "total_common_probes": 8,
+      "positive_probes": 8,
+      "positive_served_before": 7,
+      "positive_served_after": 7
+    },
+    "relation": {
+      "total_common_probes": 5,
+      "positive_probes": 4,
+      "positive_served_before": 3,
+      "positive_served_after": 3
+    },
+    "goal": {
+      "total_common_probes": 7,
+      "positive_probes": 7,
+      "positive_served_before": 7,
+      "positive_served_after": 7
+    },
+    "section": {
+      "total_common_probes": 9,
+      "positive_probes": 9,
+      "positive_served_before": 9,
+      "positive_served_after": 9
+    },
+    "base_shape": {
+      "total_common_probes": 4,
+      "positive_probes": 4,
+      "positive_served_before": 4,
+      "positive_served_after": 4
+    },
+    "contract_boundary": {
+      "total_common_probes": 9,
+      "positive_probes": 0,
+      "positive_served_before": 0,
+      "positive_served_after": 0
+    }
+  }
+}

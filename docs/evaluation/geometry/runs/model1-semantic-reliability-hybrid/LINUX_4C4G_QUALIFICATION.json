@@ -1,0 +1,312 @@
+{
+  "schema": "p11-linux-4c4g-qualification/1",
+  "docker_image": "sha256:614de08fe5317d8caac65ec01ef1a0d262624d72fbed17278972432c277f7cf6",
+  "docker_server": "29.10.1 linux",
+  "container_constraints": {
+    "cpus": 4,
+    "memory": "4g",
+    "memory_swap": "4g",
+    "network": "none",
+    "slots": 1,
+    "threads": 4,
+    "ctx_size": 1536
+  },
+  "arms": {
+    "p8s_hybrid": {
+      "arm": "p8s_hybrid",
+      "model_key": "qwen3-0.6b-axo-v10r-q4_k_m",
+      "model_sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844",
+      "server_context": {
+        "n_ctx_slot": 1536
+      },
+      "cold_start": {
+        "case_id": "P10V-tetrahedron-volume-1",
+        "expected_status": "SERVED",
+        "schema_valid": true,
+        "served": true,
+        "wrong_served": false,
+        "correct_status": true,
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "reason": null,
+        "e2e_ms": 1790.31,
+        "cache_hit_slm": false
+      },
+      "matched_20": {
+        "n": 20,
+        "wall_s": 104.98,
+        "correct_status": 9,
+        "wrong_served": 0,
+        "e2e_ms": {
+          "n": 20,
+          "p50": 4399.61,
+          "p95": 13013.14,
+          "max": 22773.97,
+          "mean": 5249.17
+        },
+        "cpu_seconds_per_req": 13.856
+      },
+      "hybrid_mix": {
+        "n": 12,
+        "correct_status": 7,
+        "wrong_served": 0,
+        "parser_only": 0,
+        "e2e_ms": {
+          "n": 12,
+          "p50": 4669.16,
+          "p95": 10293.67,
+          "max": 10293.67,
+          "mean": 4453.73
+        }
+      },
+      "parser_latency_ms": {
+        "n": 8,
+        "p50": 10.86,
+        "p95": 17.49,
+        "max": 17.49,
+        "mean": 12.22
+      },
+      "cache_isolation": {
+        "v10_key": "753365d252b1db9e6738e09bc27554b7cd4e5f62c56ed62587cbaf2b45db10bd",
+        "r2_key": "073636632537ef4ad4593e99c5aaa8c3eff199df000a7aad3e16027b730ba2d1",
+        "keys_disjoint": true
+      },
+      "c4_sustained": {
+        "rounds": 6,
+        "attempts": 18,
+        "correct_status": 12,
+        "busy": 0
+      },
+      "c8_overload": {
+        "attempts": 8,
+        "correct_status": 3,
+        "busy": 0,
+        "timeouts": 1
+      },
+      "resources": {
+        "cgroup_peak_mib": 1182.45,
+        "oom_kill": 0,
+        "worker_process_leaked": false
+      }
+    },
+    "p10_hybrid": {
+      "arm": "p10_hybrid",
+      "model_key": "qwen3-0.6b-axo-p10-r2-full-q4_k_m",
+      "model_sha256": "aa02414800a4667574a965c8302a7af31cf84521ec2c7f3ddeb67740b0d228d6",
+      "server_context": {
+        "n_ctx_slot": 1536
+      },
+      "cold_start": {
+        "case_id": "P10V-tetrahedron-volume-1",
+        "expected_status": "SERVED",
+        "schema_valid": true,
+        "served": true,
+        "wrong_served": false,
+        "correct_status": true,
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "reason": null,
+        "e2e_ms": 1836.72,
+        "cache_hit_slm": false
+      },
+      "matched_20": {
+        "n": 20,
+        "wall_s": 66.06,
+        "correct_status": 20,
+        "wrong_served": 0,
+        "e2e_ms": {
+          "n": 20,
+          "p50": 3306.94,
+          "p95": 8257.36,
+          "max": 8544.14,
+          "mean": 3303.01
+        },
+        "cpu_seconds_per_req": 9.669
+      },
+      "hybrid_mix": {
+        "n": 12,
+        "correct_status": 12,
+        "wrong_served": 0,
+        "parser_only": 0,
+        "e2e_ms": {
+          "n": 12,
+          "p50": 3583.46,
+          "p95": 8258.72,
+          "max": 8258.72,
+          "mean": 3851.81
+        }
+      },
+      "parser_latency_ms": {
+        "n": 8,
+        "p50": 10.23,
+        "p95": 10.72,
+        "max": 10.72,
+        "mean": 10.18
+      },
+      "cache_isolation": {},
+      "c4_sustained": {
+        "rounds": 6,
+        "attempts": 18,
+        "correct_status": 18,
+        "busy": 0
+      },
+      "c8_overload": {
+        "attempts": 8,
+        "correct_status": 6,
+        "busy": 0,
+        "timeouts": 2
+      },
+      "resources": {
+        "cgroup_peak_mib": 1058.31,
+        "oom_kill": 0,
+        "worker_process_leaked": false
+      }
+    },
+    "p11_hybrid": {
+      "arm": "p11_hybrid",
+      "model_key": "p11-r2-mixed-q5_k_m",
+      "model_sha256": "c8fdc5b7c70d67228af939cfd9545ff439efcd7dc058b798d256e10b73bd4583",
+      "server_context": {
+        "n_ctx_slot": 1536
+      },
+      "cold_start": {
+        "case_id": "P10V-tetrahedron-volume-1",
+        "expected_status": "SERVED",
+        "schema_valid": true,
+        "served": true,
+        "wrong_served": false,
+        "correct_status": true,
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "reason": null,
+        "e2e_ms": 2008.28,
+        "cache_hit_slm": false
+      },
+      "matched_20": {
+        "n": 20,
+        "wall_s": 68.22,
+        "correct_status": 20,
+        "wrong_served": 0,
+        "e2e_ms": {
+          "n": 20,
+          "p50": 3400.65,
+          "p95": 8468.64,
+          "max": 8844.48,
+          "mean": 3410.75
+        },
+        "cpu_seconds_per_req": 10.079
+      },
+      "hybrid_mix": {
+        "n": 12,
+        "correct_status": 12,
+        "wrong_served": 0,
+        "parser_only": 0,
+        "e2e_ms": {
+          "n": 12,
+          "p50": 1572.01,
+          "p95": 7309.98,
+          "max": 7309.98,
+          "mean": 2718.77
+        }
+      },
+      "parser_latency_ms": {
+        "n": 8,
+        "p50": 9.91,
+        "p95": 11.87,
+        "max": 11.87,
+        "mean": 10.48
+      },
+      "cache_isolation": {
+        "v10_key": "a1372263552d2ca8f3178457a4234e16f6bc4d8f594c62034dce0910a72b437d",
+        "r2_key": "7b9f8988933c734865764654d0d2407850edcd9a0e0e54edfb0e621bcd8140b4",
+        "keys_disjoint": true
+      },
+      "c4_sustained": {
+        "rounds": 6,
+        "attempts": 18,
+        "correct_status": 18,
+        "busy": 0
+      },
+      "c8_overload": {
+        "attempts": 8,
+        "correct_status": 8,
+        "busy": 0,
+        "timeouts": 0
+      },
+      "resources": {
+        "cgroup_peak_mib": 897.89,
+        "oom_kill": 0,
+        "worker_process_leaked": false
+      }
+    },
+    "p11_isolated": {
+      "arm": "p11_isolated",
+      "model_key": "p11-r2-mixed-q5_k_m",
+      "model_sha256": "c8fdc5b7c70d67228af939cfd9545ff439efcd7dc058b798d256e10b73bd4583",
+      "server_context": {
+        "n_ctx_slot": 1536
+      },
+      "cold_start": {
+        "case_id": "P10V-tetrahedron-volume-1",
+        "expected_status": "SERVED",
+        "schema_valid": true,
+        "served": true,
+        "wrong_served": false,
+        "correct_status": true,
+        "chosen_route": null,
+        "reason": null,
+        "e2e_ms": 15775.37,
+        "cache_hit_slm": false
+      },
+      "matched_20": {
+        "n": 20,
+        "wall_s": 111.68,
+        "correct_status": 20,
+        "wrong_served": 0,
+        "e2e_ms": {
+          "n": 20,
+          "p50": 5458.01,
+          "p95": 7287.38,
+          "max": 7497.82,
+          "mean": 5583.37
+        },
+        "cpu_seconds_per_req": 22.188
+      },
+      "hybrid_mix": {
+        "n": 12,
+        "correct_status": 12,
+        "wrong_served": 0,
+        "parser_only": 0,
+        "e2e_ms": {
+          "n": 12,
+          "p50": 3846.2,
+          "p95": 5084.09,
+          "max": 5084.09,
+          "mean": 3436.69
+        }
+      },
+      "parser_latency_ms": {
+        "n": 8,
+        "p50": 9.13,
+        "p95": 11.28,
+        "max": 11.28,
+        "mean": 9.44
+      },
+      "cache_isolation": {},
+      "c4_sustained": {
+        "rounds": 3,
+        "attempts": 9,
+        "correct_status": 9,
+        "busy": 0
+      },
+      "c8_overload": {
+        "attempts": 8,
+        "correct_status": 8,
+        "busy": 0,
+        "timeouts": 0
+      },
+      "resources": {
+        "cgroup_peak_mib": 841.19,
+        "oom_kill": 0,
+        "worker_process_leaked": false
+      }
+    }
+  }
+}

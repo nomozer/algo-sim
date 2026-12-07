@@ -1,0 +1,512 @@
+{
+  "schema": "p12-ss2-compatibility-replay/1",
+  "read_only_worktree_guarantee": true,
+  "snapshots": {
+    "ss2_fc9a4bf662_historical": {
+      "commit": "fc9a4bf66211437ebc23011ffb1b673ae6703a6b",
+      "archive_sha256": "5ffac1e8b756a0c1260fadbc16525ac00f9763909329f68675fd9b3b2e287ea2",
+      "meta": {
+        "default_search_engine": "optimized",
+        "qualified_engines_requested": [
+          "optimized"
+        ],
+        "advisor_mode": "trained_policy",
+        "trained_policy_cache_identity": "trained_policy|policy-guided-best-first/1|AXO_MODEL2_POLICY_SHA256=bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb|AXO_MODEL2_POLICY_BETA=0.5|AXO_MODEL2_POLICY_FIRST_PLAN_ONLY=1|AXO_MODEL2_POLICY_STALL_EXPANSIONS=24|AXO_MODEL2_POLICY_WARMUP_EXPANSIONS=0|AXO_MODEL2_POLICY_RESTART=1|AXO_MODEL2_POLICY_SHARE_OPERATOR_RESULTS=1",
+        "supported_goal_kinds_count": 30,
+        "operator_contract_v2": "be5d09cbf387319c",
+        "goal_kinds": [
+          "angle_line_plane",
+          "angle_lines",
+          "angle_plane_plane",
+          "circumscribed_sphere_radius",
+          "circumscribed_sphere_surface_area",
+          "circumscribed_sphere_volume",
+          "construct_curved_section",
+          "construct_intersection_line",
+          "construct_point",
+          "construct_section",
+          "construct_sphere_plane_circle",
+          "curved_section_area",
+          "distance_line_plane",
+          "distance_planes",
+          "distance_point_line",
+          "distance_point_plane",
+          "distance_skew_lines",
+          "inscribed_sphere_radius",
+          "inscribed_sphere_surface_area",
+          "inscribed_sphere_volume",
+          "point_distance",
+          "polygon_area",
+          "section_area",
+          "segment_length",
+          "solid_volume",
+          "sphere_plane_section_area",
+          "sphere_plane_section_circumference",
+          "sphere_plane_section_radius",
+          "sphere_plane_tangent_point",
+          "unsupported_goal"
+        ]
+      },
+      "datasets": {
+        "p11_gold_positive": {
+          "tested": 75,
+          "served": 75,
+          "refused": 0,
+          "answers_agree": 75,
+          "dc_attached": 75,
+          "dc_equivalent": 75,
+          "same_scene_objects": 75,
+          "scene_continuity": 75,
+          "missing_goal_failures": 0
+        },
+        "p11_gold_negative": {
+          "tested": 25,
+          "served": 0,
+          "refused": 25,
+          "answers_agree": 25,
+          "dc_attached": 0,
+          "dc_equivalent": 0,
+          "same_scene_objects": 25,
+          "scene_continuity": 0,
+          "missing_goal_failures": 0
+        },
+        "p12_live_self_generated_served": {
+          "tested": 10,
+          "served": 9,
+          "refused": 1,
+          "answers_agree": 10,
+          "dc_attached": 9,
+          "dc_equivalent": 9,
+          "same_scene_objects": 10,
+          "scene_continuity": 9,
+          "missing_goal_failures": 0
+        },
+        "midpoint_7_plus_p12_m01": {
+          "tested": 8,
+          "served": 8,
+          "refused": 0,
+          "answers_agree": 8,
+          "dc_attached": 0,
+          "dc_equivalent": 0,
+          "same_scene_objects": 8,
+          "scene_continuity": 8,
+          "missing_goal_failures": 8
+        }
+      },
+      "p12_live_rows": [
+        {
+          "case_id": "P12L-PAR-01",
+          "ss2_kernel_status": "SERVED",
+          "same_kernel_answers": true,
+          "dc_status": "ATTACHED",
+          "dc_answer_agreement": "EQUIVALENT",
+          "dc_reason_code": null,
+          "dc_plans_count": 3,
+          "same_scene_objects": true,
+          "formation_steps_count": 6
+        },
+        {
+          "case_id": "P12L-PAR-02",
+          "ss2_kernel_status": "SERVED",
+          "same_kernel_answers": true,
+          "dc_status": "ATTACHED",
+          "dc_answer_agreement": "EQUIVALENT",
+          "dc_reason_code": null,
+          "dc_plans_count": 2,
+          "same_scene_objects": true,
+          "formation_steps_count": 8
+        },
+        {
+          "case_id": "P12L-PAR-03",
+          "ss2_kernel_status": "SERVED",
+          "same_kernel_answers": true,
+          "dc_status": "ATTACHED",
+          "dc_answer_agreement": "EQUIVALENT",
+          "dc_reason_code": null,
+          "dc_plans_count": 1,
+          "same_scene_objects": true,
+          "formation_steps_count": 5
+        },
+        {
+          "case_id": "P12L-PAR-04",
+          "ss2_kernel_status": "SERVED",
+          "same_kernel_answers": true,
+          "dc_status": "ATTACHED",
+          "dc_answer_agreement": "EQUIVALENT",
+          "dc_reason_code": null,
+          "dc_plans_count": 1,
+          "same_scene_objects": true,
+          "formation_steps_count": 5
+        },
+        {
+          "case_id": "P12L-SLM-01",
+          "ss2_kernel_status": "REFUSED",
+          "same_kernel_answers": true,
+          "dc_status": "NOT_SERVED",
+          "dc_answer_agreement": null,
+          "dc_reason_code": null,
+          "dc_plans_count": 0,
+          "same_scene_objects": true,
+          "formation_steps_count": 0
+        },
+        {
+          "case_id": "P12L-SLM-03",
+          "ss2_kernel_status": "SERVED",
+          "same_kernel_answers": true,
+          "dc_status": "ATTACHED",
+          "dc_answer_agreement": "EQUIVALENT",
+          "dc_reason_code": null,
+          "dc_plans_count": 1,
+          "same_scene_objects": true,
+          "formation_steps_count": 5
+        },
+        {
+          "case_id": "P12L-SLM-04",
+          "ss2_kernel_status": "SERVED",
+          "same_kernel_answers": true,
+          "dc_status": "ATTACHED",
+          "dc_answer_agreement": "EQUIVALENT",
+          "dc_reason_code": null,
+          "dc_plans_count": 1,
+          "same_scene_objects": true,
+          "formation_steps_count": 12
+        },
+        {
+          "case_id": "P12L-SLM-08",
+          "ss2_kernel_status": "SERVED",
+          "same_kernel_answers": true,
+          "dc_status": "ATTACHED",
+          "dc_answer_agreement": "EQUIVALENT",
+          "dc_reason_code": null,
+          "dc_plans_count": 3,
+          "same_scene_objects": true,
+          "formation_steps_count": 17
+        },
+        {
+          "case_id": "P12L-SLM-09",
+          "ss2_kernel_status": "SERVED",
+          "same_kernel_answers": true,
+          "dc_status": "ATTACHED",
+          "dc_answer_agreement": "EQUIVALENT",
+          "dc_reason_code": null,
+          "dc_plans_count": 3,
+          "same_scene_objects": true,
+          "formation_steps_count": 8
+        },
+        {
+          "case_id": "P12L-CON-02",
+          "ss2_kernel_status": "SERVED",
+          "same_kernel_answers": true,
+          "dc_status": "ATTACHED",
+          "dc_answer_agreement": "EQUIVALENT",
+          "dc_reason_code": null,
+          "dc_plans_count": 1,
+          "same_scene_objects": true,
+          "formation_steps_count": 9
+        }
+      ]
+    },
+    "ss2_9a7c73c5e_latest_verified": {
+      "commit": "9a7c73c5e11d100fd9c48d951cfd7ba3a0f86099",
+      "archive_sha256": "9b927ee0bfda54743c6815a8f9f13b5f7479a17e403a2d136137c67ada5e762f",
+      "meta": {
+        "default_search_engine": "optimized",
+        "qualified_engines_requested": [
+          "optimized"
+        ],
+        "advisor_mode": "trained_policy",
+        "trained_policy_cache_identity": "trained_policy|policy-guided-best-first/1|AXO_MODEL2_POLICY_SHA256=bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb|AXO_MODEL2_POLICY_BETA=0.5|AXO_MODEL2_POLICY_FIRST_PLAN_ONLY=1|AXO_MODEL2_POLICY_STALL_EXPANSIONS=24|AXO_MODEL2_POLICY_WARMUP_EXPANSIONS=0|AXO_MODEL2_POLICY_RESTART=1|AXO_MODEL2_POLICY_SHARE_OPERATOR_RESULTS=1",
+        "supported_goal_kinds_count": 30,
+        "operator_contract_v2": "be5d09cbf387319c",
+        "goal_kinds": [
+          "angle_line_plane",
+          "angle_lines",
+          "angle_plane_plane",
+          "circumscribed_sphere_radius",
+          "circumscribed_sphere_surface_area",
+          "circumscribed_sphere_volume",
+          "construct_curved_section",
+          "construct_intersection_line",
+          "construct_point",
+          "construct_section",
+          "construct_sphere_plane_circle",
+          "curved_section_area",
+          "distance_line_plane",
+          "distance_planes",
+          "distance_point_line",
+          "distance_point_plane",
+          "distance_skew_lines",
+          "inscribed_sphere_radius",
+          "inscribed_sphere_surface_area",
+          "inscribed_sphere_volume",
+          "point_distance",
+          "polygon_area",
+          "section_area",
+          "segment_length",
+          "solid_volume",
+          "sphere_plane_section_area",
+          "sphere_plane_section_circumference",
+          "sphere_plane_section_radius",
+          "sphere_plane_tangent_point",
+          "unsupported_goal"
+        ]
+      },
+      "datasets": {
+        "p11_gold_positive": {
+          "tested": 75,
+          "served": 75,
+          "refused": 0,
+          "answers_agree": 75,
+          "dc_attached": 75,
+          "dc_equivalent": 75,
+          "same_scene_objects": 75,
+          "scene_continuity": 75,
+          "missing_goal_failures": 0
+        },
+        "p11_gold_negative": {
+          "tested": 25,
+          "served": 0,
+          "refused": 25,
+          "answers_agree": 25,
+          "dc_attached": 0,
+          "dc_equivalent": 0,
+          "same_scene_objects": 25,
+          "scene_continuity": 0,
+          "missing_goal_failures": 0
+        },
+        "p12_live_self_generated_served": {
+          "tested": 10,
+          "served": 9,
+          "refused": 1,
+          "answers_agree": 10,
+          "dc_attached": 9,
+          "dc_equivalent": 9,
+          "same_scene_objects": 10,
+          "scene_continuity": 9,
+          "missing_goal_failures": 0
+        },
+        "midpoint_7_plus_p12_m01": {
+          "tested": 8,
+          "served": 8,
+          "refused": 0,
+          "answers_agree": 8,
+          "dc_attached": 0,
+          "dc_equivalent": 0,
+          "same_scene_objects": 8,
+          "scene_continuity": 8,
+          "missing_goal_failures": 8
+        }
+      },
+      "p12_live_rows": [
+        {
+          "case_id": "P12L-PAR-01",
+          "ss2_kernel_status": "SERVED",
+          "same_kernel_answers": true,
+          "dc_status": "ATTACHED",
+          "dc_answer_agreement": "EQUIVALENT",
+          "dc_reason_code": null,
+          "dc_plans_count": 3,
+          "same_scene_objects": true,
+          "formation_steps_count": 6
+        },
+        {
+          "case_id": "P12L-PAR-02",
+          "ss2_kernel_status": "SERVED",
+          "same_kernel_answers": true,
+          "dc_status": "ATTACHED",
+          "dc_answer_agreement": "EQUIVALENT",
+          "dc_reason_code": null,
+          "dc_plans_count": 2,
+          "same_scene_objects": true,
+          "formation_steps_count": 8
+        },
+        {
+          "case_id": "P12L-PAR-03",
+          "ss2_kernel_status": "SERVED",
+          "same_kernel_answers": true,
+          "dc_status": "ATTACHED",
+          "dc_answer_agreement": "EQUIVALENT",
+          "dc_reason_code": null,
+          "dc_plans_count": 1,
+          "same_scene_objects": true,
+          "formation_steps_count": 5
+        },
+        {
+          "case_id": "P12L-PAR-04",
+          "ss2_kernel_status": "SERVED",
+          "same_kernel_answers": true,
+          "dc_status": "ATTACHED",
+          "dc_answer_agreement": "EQUIVALENT",
+          "dc_reason_code": null,
+          "dc_plans_count": 1,
+          "same_scene_objects": true,
+          "formation_steps_count": 5
+        },
+        {
+          "case_id": "P12L-SLM-01",
+          "ss2_kernel_status": "REFUSED",
+          "same_kernel_answers": true,
+          "dc_status": "NOT_SERVED",
+          "dc_answer_agreement": null,
+          "dc_reason_code": null,
+          "dc_plans_count": 0,
+          "same_scene_objects": true,
+          "formation_steps_count": 0
+        },
+        {
+          "case_id": "P12L-SLM-03",
+          "ss2_kernel_status": "SERVED",
+          "same_kernel_answers": true,
+          "dc_status": "ATTACHED",
+          "dc_answer_agreement": "EQUIVALENT",
+          "dc_reason_code": null,
+          "dc_plans_count": 1,
+          "same_scene_objects": true,
+          "formation_steps_count": 5
+        },
+        {
+          "case_id": "P12L-SLM-04",
+          "ss2_kernel_status": "SERVED",
+          "same_kernel_answers": true,
+          "dc_status": "ATTACHED",
+          "dc_answer_agreement": "EQUIVALENT",
+          "dc_reason_code": null,
+          "dc_plans_count": 1,
+          "same_scene_objects": true,
+          "formation_steps_count": 12
+        },
+        {
+          "case_id": "P12L-SLM-08",
+          "ss2_kernel_status": "SERVED",
+          "same_kernel_answers": true,
+          "dc_status": "ATTACHED",
+          "dc_answer_agreement": "EQUIVALENT",
+          "dc_reason_code": null,
+          "dc_plans_count": 3,
+          "same_scene_objects": true,
+          "formation_steps_count": 17
+        },
+        {
+          "case_id": "P12L-SLM-09",
+          "ss2_kernel_status": "SERVED",
+          "same_kernel_answers": true,
+          "dc_status": "ATTACHED",
+          "dc_answer_agreement": "EQUIVALENT",
+          "dc_reason_code": null,
+          "dc_plans_count": 3,
+          "same_scene_objects": true,
+          "formation_steps_count": 8
+        },
+        {
+          "case_id": "P12L-CON-02",
+          "ss2_kernel_status": "SERVED",
+          "same_kernel_answers": true,
+          "dc_status": "ATTACHED",
+          "dc_answer_agreement": "EQUIVALENT",
+          "dc_reason_code": null,
+          "dc_plans_count": 1,
+          "same_scene_objects": true,
+          "formation_steps_count": 9
+        }
+      ]
+    }
+  },
+  "comparison_summary": {
+    "p11_gold_positive": {
+      "ss2_fc9a4bf662_historical": {
+        "tested": 75,
+        "served": 75,
+        "refused": 0,
+        "answers_agree": 75,
+        "dc_attached": 75,
+        "dc_equivalent": 75,
+        "same_scene_objects": 75,
+        "scene_continuity": 75,
+        "missing_goal_failures": 0
+      },
+      "ss2_9a7c73c5e_latest_verified": {
+        "tested": 75,
+        "served": 75,
+        "refused": 0,
+        "answers_agree": 75,
+        "dc_attached": 75,
+        "dc_equivalent": 75,
+        "same_scene_objects": 75,
+        "scene_continuity": 75,
+        "missing_goal_failures": 0
+      }
+    },
+    "p11_gold_negative": {
+      "ss2_fc9a4bf662_historical": {
+        "tested": 25,
+        "served": 0,
+        "refused": 25,
+        "answers_agree": 25,
+        "dc_attached": 0,
+        "dc_equivalent": 0,
+        "same_scene_objects": 25,
+        "scene_continuity": 0,
+        "missing_goal_failures": 0
+      },
+      "ss2_9a7c73c5e_latest_verified": {
+        "tested": 25,
+        "served": 0,
+        "refused": 25,
+        "answers_agree": 25,
+        "dc_attached": 0,
+        "dc_equivalent": 0,
+        "same_scene_objects": 25,
+        "scene_continuity": 0,
+        "missing_goal_failures": 0
+      }
+    },
+    "p12_live_self_generated_served": {
+      "ss2_fc9a4bf662_historical": {
+        "tested": 10,
+        "served": 9,
+        "refused": 1,
+        "answers_agree": 10,
+        "dc_attached": 9,
+        "dc_equivalent": 9,
+        "same_scene_objects": 10,
+        "scene_continuity": 9,
+        "missing_goal_failures": 0
+      },
+      "ss2_9a7c73c5e_latest_verified": {
+        "tested": 10,
+        "served": 9,
+        "refused": 1,
+        "answers_agree": 10,
+        "dc_attached": 9,
+        "dc_equivalent": 9,
+        "same_scene_objects": 10,
+        "scene_continuity": 9,
+        "missing_goal_failures": 0
+      }
+    },
+    "midpoint_7_plus_p12_m01": {
+      "ss2_fc9a4bf662_historical": {
+        "tested": 8,
+        "served": 8,
+        "refused": 0,
+        "answers_agree": 8,
+        "dc_attached": 0,
+        "dc_equivalent": 0,
+        "same_scene_objects": 8,
+        "scene_continuity": 8,
+        "missing_goal_failures": 8
+      },
+      "ss2_9a7c73c5e_latest_verified": {
+        "tested": 8,
+        "served": 8,
+        "refused": 0,
+        "answers_agree": 8,
+        "dc_attached": 0,
+        "dc_equivalent": 0,
+        "same_scene_objects": 8,
+        "scene_continuity": 8,
+        "missing_goal_failures": 8
+      }
+    }
+  }
+}

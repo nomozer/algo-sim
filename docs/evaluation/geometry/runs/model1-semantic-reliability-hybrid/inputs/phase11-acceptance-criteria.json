@@ -1,0 +1,38 @@
+{
+  "schema": "p11-acceptance-criteria/1",
+  "locked_before_training": true,
+  "base_commit": "1d2fed64134657784fe10b980df32b023d7f654a",
+  "runtime_default_preserved": {
+    "active_model_json_immutable": true,
+    "default_route_wire_format": "compact_tuple_v10",
+    "r2_opt_in_only": true,
+    "source_gate_preserved_no_relaxation": true
+  },
+  "primary_hybrid_qualification": {
+    "locked_holdout_count": 100,
+    "min_p11_hybrid_overall_accuracy": 0.78,
+    "min_p11_hybrid_positive_accuracy": 0.76,
+    "min_p11_hybrid_negative_accuracy": 0.84,
+    "max_wrong_served_total": 0,
+    "must_beat_local_parser_and_p8s_and_p10_hybrid": true
+  },
+  "isolated_model_qualification": {
+    "min_p11_isolated_overall_accuracy": 0.70,
+    "max_isolated_wrong_served_negative": 0,
+    "must_improve_or_hold_vs_p10_full_on_val_p11_and_holdout_p11": true
+  },
+  "regression_and_safety_gates": {
+    "ip3_41_must_not_regress_below_p10": true,
+    "targeted_pytest_pass_rate": 1.0,
+    "ss2_fc9a4bf662_zero_schema_regressions": true,
+    "linux_4c4g_zero_oom": true,
+    "worker_process_leaked": false,
+    "d_drive_free_floor_gib": 10.0,
+    "stop_at_owner_review": true
+  },
+  "decision_options": {
+    "OPTION_A": "RECOMMEND_OPT_IN_PRODUCTION_TRIAL_PENDING_OWNER_REVIEW",
+    "OPTION_B": "ACCEPT_P11_EXPERIMENTALLY_CONTINUE_WITH_HYBRID_ROUTING_GAPS_DOCUMENTED",
+    "OPTION_C": "RETAIN_P10_OR_P8S_AS_EXPERIMENT_BASELINE_DO_NOT_PROMOTE"
+  }
+}

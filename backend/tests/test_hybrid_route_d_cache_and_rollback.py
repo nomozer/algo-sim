@@ -141,6 +141,43 @@ def test_refusals_are_never_cached(env):
         assert s.query(SimulationCache).filter_by(key=key).count() == 0
 
 
+def test_a_stale_plane_diagnostic_is_never_reused(env, monkeypatch):
+    from types import SimpleNamespace
+
+    from app.ai.adaptive_input_router import route_text_input
+    from tests.geometry.test_compositional_semantics_goals import B4
+
+    text = f"{B4}. Gọi M là trung điểm của SA. Xác định thiết diện của hình chóp bởi mặt phẳng (P)."
+    key = _cache_key(text)
+    _purge(text)
+    stale = {"route_d": {"status": "REFUSED", "local_diagnostics": {"root_cause": "UNSUPPORTED_DEDUCTION"}}}
+    with SessionLocal() as session:
+        session.add(SimulationCache(key=key, problem_text=text, simulation_id="obsolete",
+                                    envelope_json=json.dumps(stale), dsl_version=main_module.DSL_VERSION,
+                                    policy_version=main_module.ROUTE_D_CACHE_POLICY))
+        session.commit()
+    calls = []
+
+    def run():
+        calls.append(1)
+        result = route_text_input(text, allow_live_ai=False)
+        return H.HybridOfflineResult(result.response, result.receipt)
+
+    try:
+        monkeypatch.setattr(H, "prepare_staging_replay", lambda *_: SimpleNamespace(cache_key=key, run=run))
+        for _ in range(2):
+            response = _post(text)
+            assert response.status_code == 200
+            assert response.headers["x-algosim-cache"] == "none"
+            assert response.json()["route_d"]["local_diagnostics"]["root_cause"] == "UNRESOLVED_REFERENCE"
+        assert len(calls) == 2
+        with SessionLocal() as session:
+            row = session.query(SimulationCache).filter_by(key=key).one()
+            assert json.loads(row.envelope_json) == stale and row.hit_count == 0
+    finally:
+        _purge(text)
+
+
 @pytest.mark.parametrize("stored", ["not json", json.dumps({"route_d": {"status": "REFUSED"}}), json.dumps([1])])
 def test_a_stored_row_that_is_not_a_served_response_is_a_miss_and_is_replaced(env, monkeypatch, stored):
     raw, path = env

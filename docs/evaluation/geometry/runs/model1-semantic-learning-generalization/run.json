@@ -1,0 +1,92 @@
+{
+  "schema": "axo-evaluation-run/1",
+  "run_id": "model1-semantic-learning-generalization",
+  "client_date": "2026-12-06",
+  "created_at_utc": "2026-12-06T06:55:08.512531+00:00",
+  "start_commit": "72c65fb06",
+  "start_commit_full": "72c65fb06f7317b7450b341f55e98937ce29f985",
+  "ss2_snapshot": "fc9a4bf66211437ebc23011ffb1b673ae6703a6b",
+  "ss2_archive_sha256": "5ffac1e8b756a0c1260fadbc16525ac00f9763909329f68675fd9b3b2e287ea2",
+  "integrated_state": "OWNER_REVIEW",
+  "storage_registry_revision": 7,
+  "storage_relative": "research/SS1/semantic-learning-generalization-20261206",
+  "external_ai_calls": 0,
+  "external_ai_budget": 0,
+  "selection": {
+    "default_runtime": "P8-S (RETAINED)",
+    "active_model": "AxoV10-R",
+    "active_model_sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844",
+    "active_model_json_sha256": "acbec944512b6fcdc589f844876bb7f1802d472d1b43702c9e6af99232db211d",
+    "active_wire": "compact_tuple_v10",
+    "experimental_candidate": "P10-M1-r2-full",
+    "experimental_model": "qwen3-0.6b-axo-p10-r2-full-q4_k_m",
+    "experimental_model_sha256": "aa02414800a4667574a965c8302a7af31cf84521ec2c7f3ddeb67740b0d228d6",
+    "experimental_wire": "compact_clause_refs_v2",
+    "release": "OWNER_REVIEW"
+  },
+  "completion_contract": {
+    "WORKSTREAM_A_DIAGNOSIS": {
+      "status": "PASS",
+      "evidence": "20/20 Phase 9 raw_sha256 reproduced identically; template/EOS/tokenizer defects ruled out; r1 token bloat and small uniform dataset confirmed."
+    },
+    "WORKSTREAM_B_REPRESENTATION_R2": {
+      "status": "PASS",
+      "evidence": "compact_clause_refs_v2 (r2) implemented opt-in (41 pytest pass, 2.48x-3.11x shorter completions); Same-83 ablation improved P9 val 2/20 -> 14/20 Q4+GBNF (7.0x) and 4/20 -> 16/20 FP32 (4.0x)."
+    },
+    "WORKSTREAM_C_MULTICAPABILITY_DATASET_AND_LOCK": {
+      "status": "PASS",
+      "evidence": "train=259 (227 r2 curriculum + 32 V10 replay), val=40, locked holdout=69 (0 exact/skeleton/historical overlap; protected_overlap=NOT_MEASURED), SCORER_SELFCHECK=PASS."
+    },
+    "WORKSTREAM_D_CURRICULUM_AND_QUANTIZATION": {
+      "status": "PASS",
+      "evidence": "val40 scaling 33/40 (half 130) -> 37/40 (full 259, 92.5%, 0 wrong_served) FP32; Q4 no-GBNF 31/40; Q4+GBNF 33/40 (24/24 polyhedra, 0 wrong_served)."
+    },
+    "WORKSTREAM_E_ISOLATED_AND_HYBRID_EVALUATION": {
+      "status": "PARTIAL",
+      "evidence": "p10_full 41/69 isolated holdout (59.4%: pos=30/52, neg=11/17, S2_compositional=15/18, wrong_served=0) vs v10r 0/69 (13 wrong) and p9_r1 0/69 (29 infra); P10-Hybrid 45/54 P9 exposed (93.8% pos) and 41/69 holdout (30 model1_only vs P8-S 6); fails preregistered 0.72/0.70/0.88 promotion thresholds."
+    },
+    "LEGACY_IP3_41_RETENTION": {
+      "status": "PASS",
+      "evidence": "41/41 served/oracle/SourceGate on compact_tuple_v10 (matched AxoV10-R 41/41); 119 targeted pytest pass."
+    },
+    "WORKSTREAM_F_SS2_COMPATIBILITY": {
+      "status": "PASS",
+      "evidence": "Read-only archive fc9a4bf662: p9_gold 40/40, p10_gold 49/49, p10_m1_self_generated 30/30 SERVED parity + 1/1 matched UNDERDETERMINED_POINT refusal; 7 DC MISSING_GOAL cases documented in handoff."
+    },
+    "WORKSTREAM_G_LINUX_4C4G_QUALIFICATION": {
+      "status": "PASS",
+      "evidence": "Docker 4c/4g --network none (20-case P9 val, 1 slot/4 threads): p10_full p95 4.81s (vs r1 19.16s), peak RSS 1023.88 MiB (vs r1 1865.38 MiB), 17/20 served, 15/15 mixed c=4, 8/8 c=8 (0 timeouts), 0 OOM, worker_process_leaked=False."
+    },
+    "WORKSTREAM_H_CANDIDATE_SELECTION": {
+      "status": "PASS",
+      "evidence": "Retain AxoV10-R + P8-S default (active_model.json untouched); accept P10-M1-r2-full + r2 strictly as opt-in experimental development candidate; STOP_AT_OWNER_REVIEW."
+    },
+    "L6_AND_INDEPENDENT_H1": {
+      "status": "NOT_MEASURED",
+      "evidence": "Student HTTP replay (L6) and independent H-1 remain outside single-session SS1 scope."
+    }
+  },
+  "artifacts_sha256": {
+    "CANDIDATE_SELECTION_DECISION.json": "ffaf999628b7e5d5ba9a6d1204c1d3c50140901058c466bde8b4d4f91adc2cad",
+    "DATASET_AUDIT_AND_NONOVERLAP.json": "79bec158dbb91f2de219ff6122b2721610bdc480d78a7d71e73a006125a1b391",
+    "FAILURE_ATTRIBUTION_AND_TRAINING_DIAGNOSIS.json": "9cc5d5b228b9d35179d647847dd86395f17c2a323c4e1a1b1f437830e7ab5d08",
+    "ISOLATED_AND_HYBRID_EVALUATION.json": "4649a8131d5c7cd3d719ea998fff0dc9f8c5f0890ae0e159df0ea3a483eb2af1",
+    "LINUX_4C4G_QUALIFICATION.json": "6541109772f36d300f6ee113658b47a4805322208d6187c3fcfb1a19d5134ddb",
+    "MODEL1_PHASE10_REPORT.md": "e675c81f21c4d8298bde7f1f0fb45a98686d757d397e0cf180a5a135276e162d",
+    "REPRESENTATION_ABLATION_RESULTS.json": "895ef43f4ae50cdae0441078e163ce3f84335626ad34f15d905b1245b50393f5",
+    "SHARED_CONTRACT_IMPLEMENTATION_HANDOFF.md": "10f8bdd70edc0dbc93e23d2fec00f8e3ba74417eaa435d1f4dfec37e651beccc",
+    "SS2_COMPATIBILITY_REPLAY.json": "d2ff2a41d174f63be35356f713153a1a5f1d068a823ffd7bfaa4ad24047f4843",
+    "TRAINING_CURRICULUM_AND_LEARNING_CURVES.json": "60d1cc82310b85c2410a357b576f3216602155ce286f87043e54a7196838f2d3",
+    "inputs/phase10-acceptance-criteria.json": "f0f9827874266d2a15f37db2538408b00b0652f020f4fefdddfaed23759aae76",
+    "inputs/phase10-internal-holdout.lock.json": "4871d426a39c9c36a957f64ed00dd293045cf0b0ad090d53e0514d9188fa8d94",
+    "plan.md": "cebece7e69067685e17dfca6d07bfb6b0ca65efc02f163a1f237c24860df1e64",
+    "tools/build_phase10_dataset.py": "3ddd8420e491f146dc81471e02e4ada2b97724fff51d1a1ca8e174b744f150d6",
+    "tools/diagnose_phase9.py": "75807d2716989161afa3acda7f1e60750d12a89b8e577dd70d9b371fbd5c3d39",
+    "tools/evaluate_phase10.py": "7370863099c6b3ad908caf8d1694fee0f5285dfb8fce08d2c72526c2618c4236",
+    "tools/evaluate_phase10_hybrid.py": "2840db704dadc2a8fe934b263d09e21cc422c6ad345a76c1d0fe95a9eea6d404",
+    "tools/qualify_linux_phase10.py": "b3da954dc523c7039d0ed460aab2995ded476a2c2b48597e59e8c09760052b8c",
+    "tools/replay_phase10_ss2.py": "747545ebd351fb6dc894fbbc1c2d3ca706761c15f295a1642dc3a5989e8cd312",
+    "tools/score_predictions_backend.py": "4acc76af0a4beb7c796eb7cfc078ed765953b10e2f3c8fcd1787aab9b74420c0",
+    "tools/train_phase10.py": "5a1e8be6a9bab109748d71925578cc428ebdd80d353d6e6988511c0245d66ce9"
+  }
+}

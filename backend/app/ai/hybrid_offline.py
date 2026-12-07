@@ -470,6 +470,8 @@ class LocalSlmV9HybridRun:
     extraction_surface: str
     policy: RoutePolicy
     cache_key: str
+    wire_format: str = 'v9_dict'
+    recovery_mode: str = 'off'
 
     def run(
         self,
@@ -489,6 +491,8 @@ class LocalSlmV9HybridRun:
                 strategy=self.strategy,
                 closure_mode=V9_CLOSURE_MODE,
                 normalizer_version='v4',
+                wire_format=self.wire_format,
+                recovery_mode=self.recovery_mode,
                 allow_download=allow_download,
                 policy=self.policy,
                 timeout_seconds=eff_timeout,
@@ -504,6 +508,8 @@ def prepare_local_slm_v9_hybrid(
     mode_tag: str = 'local-only-scoped',
     model_key: str | None = None,
     strategy: str | None = None,
+    wire_format: str | None = None,
+    recovery_mode: str | None = None,
 ) -> LocalSlmV9HybridRun:
     from app.ai.adaptive_input_router import ADAPTIVE_INPUT_ROUTER_VERSION
     from app.ai.local_geometry_parser import LOCAL_GEOMETRY_PARSER_VERSION
@@ -517,14 +523,20 @@ def prepare_local_slm_v9_hybrid(
     from app.ai.local_slm_runtime import (
         LOCAL_SLM_CACHE_V9_NAMESPACE,
         LOCAL_SLM_RUNTIME_V9_VERSION,
+        _active_ss1_dev_preset,
         compute_model1_semantic_fingerprint,
         resolve_local_slm_model_spec,
+        resolve_local_slm_recovery_mode,
+        resolve_local_slm_wire_format,
     )
     from app.ai.slm_verified_normalizer import SLM_VERIFIED_NORMALIZER_V4_VERSION
 
-    req_model = model_key or os.getenv('LOCAL_SLM_MODEL') or 'v9-active'
+    dev_preset = _active_ss1_dev_preset()
+    req_model = model_key or os.getenv('LOCAL_SLM_MODEL') or dev_preset.get('model_key') or 'v9-active'
     spec = resolve_local_slm_model_spec(req_model)
     eff_strategy = resolve_local_slm_strategy(strategy)
+    eff_wire_format = resolve_local_slm_wire_format(wire_format, model_key=spec.model_key)
+    eff_recovery_mode = resolve_local_slm_recovery_mode(recovery_mode)
     policy = hybrid_offline_policy({'HYBRID_ROUTE_D_PREVIEW': '1'})
     ext_fp = _tfn_extraction.typed_fact_next_surface_fingerprint()
     identity = {
@@ -547,8 +559,22 @@ def prepare_local_slm_v9_hybrid(
         'response_contract': policy.response_contract,
         'source': problem_text,
     }
+    if eff_wire_format != 'v9_dict':
+        identity['wire_format'] = eff_wire_format
+    if eff_recovery_mode != 'off':
+        identity['recovery_mode'] = eff_recovery_mode
     key = sha256(json.dumps(identity, sort_keys=True, ensure_ascii=False).encode('utf-8')).hexdigest()
-    return LocalSlmV9HybridRun(problem_text, mode_tag, spec.model_key, eff_strategy, ext_fp, policy, key)
+    return LocalSlmV9HybridRun(
+        problem_text,
+        mode_tag,
+        spec.model_key,
+        eff_strategy,
+        ext_fp,
+        policy,
+        key,
+        wire_format=eff_wire_format,
+        recovery_mode=eff_recovery_mode,
+    )
 
 
 LOCAL_ONLY_HYBRID_MODES = ('local-slm', 'offline-lab', 'local-only-scoped', 'local-only-general')
@@ -557,23 +583,41 @@ LOCAL_ONLY_HYBRID_MODES = ('local-slm', 'offline-lab', 'local-only-scoped', 'loc
 def local_slm_ready_status(env: Mapping[str, str], mode: str) -> dict[str, Any]:
     """Non-throwing readiness summary for `/api/health` and runtime diagnostics."""
     local_only = mode in LOCAL_ONLY_HYBRID_MODES
-    pref = str(env.get('LOCAL_SLM_MODEL') or ('v9-active' if mode != 'local-slm' else 'finetuned')).strip() or 'v9-active'
+    dev_mkey = ''
+    try:
+        from app.ai.local_slm_runtime import _active_ss1_dev_preset
+
+        dev_mkey = str(_active_ss1_dev_preset().get('model_key') or '').strip()
+    except Exception:
+        dev_mkey = ''
+    pref = str(env.get('LOCAL_SLM_MODEL') or (dev_mkey if (mode != 'local-slm' and dev_mkey) else ('v9-active' if mode != 'local-slm' else 'finetuned'))).strip() or 'v9-active'
     model_key: str | None = None
+    model_sha256: str | None = None
     ready = False
     runtime_platform = 'unknown'
     m1_fp = ''
+    wire_fmt = 'v9_dict'
+    recovery_mode = 'off'
+    runtime_profile = 'unknown'
     try:
         from app.ai.local_slm_runtime import (
             compute_model1_semantic_fingerprint,
             ensure_local_slm_provisioned,
             resolve_llama_cpp_runtime_spec,
             resolve_local_slm_model_spec,
+            resolve_local_slm_recovery_mode,
+            resolve_local_slm_wire_format,
+            resolve_runtime_profile,
         )
 
         m1_fp = compute_model1_semantic_fingerprint()
         runtime_platform = resolve_llama_cpp_runtime_spec().platform_key
         spec = resolve_local_slm_model_spec(pref)
         model_key = spec.model_key
+        model_sha256 = spec.sha256
+        wire_fmt = resolve_local_slm_wire_format(env.get('LOCAL_SLM_WIRE_FORMAT'), model_key=model_key)
+        recovery_mode = resolve_local_slm_recovery_mode(env.get('LOCAL_SLM_RECOVERY_MODE'))
+        runtime_profile = resolve_runtime_profile(env.get('LOCAL_SLM_RUNTIME_PROFILE'))
         ensure_local_slm_provisioned(model_key=spec.model_key, allow_download=False)
         ready = True
     except Exception:
@@ -588,6 +632,10 @@ def local_slm_ready_status(env: Mapping[str, str], mode: str) -> dict[str, Any]:
         'localOnlyMode': local_only,
         'localSlmReady': ready,
         'localSlmModel': model_key,
+        'localSlmModelSha256': model_sha256,
+        'localSlmWireFormat': wire_fmt,
+        'localSlmRecoveryMode': recovery_mode,
+        'localSlmRuntimeProfile': runtime_profile,
         'extractionBackend': backend,
         'runtimePlatform': runtime_platform,
         'model1SemanticFingerprint': m1_fp,
@@ -708,9 +756,18 @@ def hybrid_route_identity(mode: str, env: Mapping[str, str]) -> dict[str, Any]:
         'simulated': mode == 'staging-replay',
         'local_only': local_stat['localOnlyMode'],
         'local_slm_model_key': local_stat['localSlmModel'],
+        'local_slm_model_sha256': local_stat['localSlmModelSha256'],
+        'local_slm_wire_format': local_stat['localSlmWireFormat'],
+        'local_slm_recovery_mode': local_stat['localSlmRecoveryMode'],
+        'local_slm_runtime_profile': local_stat['localSlmRuntimeProfile'],
         'local_slm_provisioned': local_stat['localSlmReady'],
         'local_slm_platform': local_stat['runtimePlatform'],
         'model1_semantic_fingerprint': local_stat['model1SemanticFingerprint'],
+        'dynamic_construction_surface': {
+            k: surface[k]
+            for k in ('dynamic_construction_mode', 'dynamic_construction_version', 'model2_advisor_mode')
+            if k in surface
+        } or {'dynamic_construction_mode': 'off'},
         'extraction_mode': extraction_mode,
         'local_parser_version': LOCAL_GEOMETRY_PARSER_VERSION,
         'adaptive_router_version': ADAPTIVE_INPUT_ROUTER_VERSION,

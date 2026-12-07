@@ -1,0 +1,59 @@
+{
+  "schema": "axo-ss1-isolated-dev-config/1",
+  "scope": "SS1_DEVELOPMENT_ONLY",
+  "description": "Isolated SS1 development baseline configuration (does NOT alter shared active_model.json, production defaults, or SS2 runtime).",
+  "config_layers": {
+    "repository_code_default": {
+      "model_key": "qwen3-0.6b-q4_k_m",
+      "runtime_profile": "b2",
+      "wire_format": "v9_dict",
+      "p3_expansion": true
+    },
+    "shared_active_model_pointer": {
+      "file": "active_model.json",
+      "model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+      "model_sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+      "untouched_by_ss1": true
+    },
+    "ss1_development_runtime_configuration": {
+      "activation_env": "LOCAL_SLM_SS1_DEV_BASELINE=1",
+      "active_preset": "p4_c_selected"
+    },
+    "selected_experimental_configuration": {
+      "preset": "p4_c_selected",
+      "model_key": "qwen3-0.6b-axo-v10r-q4_k_m"
+    },
+    "future_integrated_production_default": {
+      "status": "DEFERRED_PENDING_COORDINATED_OWNER_APPROVAL"
+    }
+  },
+  "active_preset": "p4_c_selected",
+  "presets": {
+    "p3_l_baseline": {
+      "label": "P3-L Isolated SS1 Development Baseline (AxoV10-R, p3, p3_expansion=1, compact_tuple_v10)",
+      "model_key": "qwen3-0.6b-axo-v10r-q4_k_m",
+      "model_sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844",
+      "runtime_profile": "p3",
+      "b1_closure": true,
+      "p2_closure": true,
+      "p3_expansion": true,
+      "wire_format": "compact_tuple_v10",
+      "recovery_mode": "off",
+      "ctx_size": 1536,
+      "experimental_id": "ss1-dev-p3-l-baseline"
+    },
+    "p4_c_selected": {
+      "label": "P4-C Selected SS1 Development Configuration (AxoV10-R, p4, p2_closure=1, p3_expansion=1, compact_tuple_v10, recovery=same_model_bounded)",
+      "model_key": "qwen3-0.6b-axo-v10r-q4_k_m",
+      "model_sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844",
+      "runtime_profile": "p4",
+      "b1_closure": true,
+      "p2_closure": true,
+      "p3_expansion": true,
+      "wire_format": "compact_tuple_v10",
+      "recovery_mode": "same_model_bounded",
+      "ctx_size": 1536,
+      "experimental_id": "ss1-dev-p4-c-selected"
+    }
+  }
+}

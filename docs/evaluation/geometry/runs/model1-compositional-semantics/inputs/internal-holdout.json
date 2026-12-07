@@ -1,0 +1,368 @@
+{
+  "scope": "Authored SS1 internal holdout. Families are manually named and share some historical structures. Labels were written before paired evaluation, without tuning the product on these texts. Refusal labels check safe coverage, not category precision.",
+  "cases": [
+    {
+      "case_id": "P7_H01",
+      "family": "rect_pyramid_two_midpoints",
+      "problem_text": "Cho hình chóp T.KLMN có đáy KLMN là hình chữ nhật với KL = 6a, KN = 8a, TK vuông góc với (KLMN) và TK = 10a. Tính diện tích tam giác tạo bởi trung điểm của TM, K và trung điểm của TN.",
+      "expected_outcome": "SERVED",
+      "expected_oracles": [
+        "3a²√41/2"
+      ],
+      "witnesses": [],
+      "goal_category": "measurement",
+      "derivation": "PQ=3a, khoảng cách từ K đến PQ bằng a√41."
+    },
+    {
+      "case_id": "P7_H02",
+      "family": "projected_three_point_distance",
+      "problem_text": "Cho hình chóp T.KLMN có đáy KLMN là hình vuông cạnh 12a, TK vuông góc với (KLMN) và TK = 2a. Tính độ dài đoạn thẳng nối hình chiếu vuông góc của trung điểm của TM lên mặt phẳng (KLMN) với K.",
+      "expected_outcome": "SERVED",
+      "expected_oracles": [
+        "6a√2"
+      ],
+      "witnesses": [],
+      "goal_category": "measurement",
+      "derivation": "Tâm đáy là ảnh của trung điểm TM."
+    },
+    {
+      "case_id": "P7_H03",
+      "family": "tetrahedron_volume",
+      "problem_text": "Cho tứ diện đều KLMN có cạnh bằng 6. Tính thể tích của tứ diện KLMN.",
+      "expected_outcome": "SERVED",
+      "expected_oracles": [
+        "18√2"
+      ],
+      "witnesses": [],
+      "goal_category": "measurement",
+      "derivation": "Cạnh 6 và V=s³√2/12."
+    },
+    {
+      "case_id": "P7_H04",
+      "family": "cone_slant_measurement",
+      "problem_text": "Cho hình nón (F) có bán kính đáy bằng 5a và chiều cao bằng 12a. Tính diện tích xung quanh của hình nón (F).",
+      "expected_outcome": "SERVED",
+      "expected_oracles": [
+        "65πa²"
+      ],
+      "witnesses": [],
+      "goal_category": "measurement",
+      "derivation": "Đường sinh bằng 13a."
+    },
+    {
+      "case_id": "P7_H05",
+      "family": "cylinder_volume",
+      "problem_text": "Cho hình trụ (T) có bán kính đáy bằng 4a và chiều cao bằng 9a. Tính thể tích khối trụ (T).",
+      "expected_outcome": "SERVED",
+      "expected_oracles": [
+        "144πa³"
+      ],
+      "witnesses": [],
+      "goal_category": "measurement",
+      "derivation": "π·4²·9."
+    },
+    {
+      "case_id": "P7_H06",
+      "family": "sphere_radius_measurement",
+      "problem_text": "Cho mặt cầu (T) có bán kính bằng 5a. Tính diện tích mặt cầu (T).",
+      "expected_outcome": "SERVED",
+      "expected_oracles": [
+        "100πa²"
+      ],
+      "witnesses": [],
+      "goal_category": "measurement",
+      "derivation": "4π·5²."
+    },
+    {
+      "case_id": "P7_H07",
+      "family": "cube_intersection_without_metric",
+      "problem_text": "Cho hình lập phương KLMN.K'L'M'N'. Dựng giao tuyến của hai mặt phẳng (KLM) và (KLL').",
+      "expected_outcome": "SERVED",
+      "expected_oracles": [],
+      "witnesses": [
+        {
+          "goal_kind": "construct_intersection_line",
+          "operands": {
+            "plane1": [
+              "K",
+              "L",
+              "M"
+            ],
+            "plane2": [
+              "K",
+              "L",
+              "L'"
+            ]
+          }
+        }
+      ],
+      "goal_category": "construction",
+      "derivation": "Giao tuyến KL bất biến theo tỉ lệ."
+    },
+    {
+      "case_id": "P7_H08",
+      "family": "right_prism_three_point_section",
+      "problem_text": "Cho lăng trụ đứng UVW.U'V'W' có đáy UVW là tam giác đều cạnh 10a và UU' = 13a. Tìm thiết diện của lăng trụ cắt bởi mặt phẳng (UVW').",
+      "expected_outcome": "SERVED",
+      "expected_oracles": [],
+      "witnesses": [
+        {
+          "goal_kind": "construct_section",
+          "operands": {
+            "plane": [
+              "U",
+              "V",
+              "W'"
+            ]
+          }
+        }
+      ],
+      "goal_category": "construction",
+      "derivation": "Mặt qua U,V,W′ cho biên khép kín ba cạnh."
+    },
+    {
+      "case_id": "P7_H09",
+      "family": "cube_diagonal_plane_section",
+      "problem_text": "Cho hình lập phương KLMN.K'L'M'N' cạnh bằng 8a. Dựng thiết diện của hình lập phương cắt bởi mặt phẳng (LNN').",
+      "expected_outcome": "SERVED",
+      "expected_oracles": [],
+      "witnesses": [
+        {
+          "goal_kind": "construct_section",
+          "operands": {
+            "plane": [
+              "L",
+              "N",
+              "N'"
+            ]
+          }
+        }
+      ],
+      "goal_category": "construction",
+      "derivation": "Thiết diện LNN′L′ là hình chữ nhật."
+    },
+    {
+      "case_id": "P7_H10",
+      "family": "parallel_box_plane_faces",
+      "problem_text": "Cho hình hộp chữ nhật KLMN.K'L'M'N' có KL = 3a, KN = 8a và KK' = 6a. Tính khoảng cách từ M' đến mặt phẳng (KLM).",
+      "expected_outcome": "SERVED",
+      "expected_oracles": [
+        "6a"
+      ],
+      "witnesses": [],
+      "goal_category": "measurement",
+      "derivation": "M′M vuông góc đáy."
+    },
+    {
+      "case_id": "P7_H11",
+      "family": "right_pyramid_explicit_plane_intersection",
+      "problem_text": "Cho hình chóp Q.KLMN có đáy KLMN là hình chữ nhật, KL = 6a, KN = 8a, QK vuông góc với (KLMN) và QK = 10a. Dựng giao tuyến của hai mặt phẳng (QKM) và (QLN).",
+      "expected_outcome": "SERVED",
+      "expected_oracles": [],
+      "witnesses": [
+        {
+          "goal_kind": "construct_intersection_line",
+          "operands": {
+            "plane1": [
+              "Q",
+              "K",
+              "M"
+            ],
+            "plane2": [
+              "Q",
+              "L",
+              "N"
+            ]
+          }
+        }
+      ],
+      "goal_category": "construction",
+      "derivation": "Hai mặt phẳng chứa Q và tâm đáy."
+    },
+    {
+      "case_id": "P7_H12",
+      "family": "symbolic_cuboid_circumsphere",
+      "problem_text": "Cho hình hộp chữ nhật KLMN.K'L'M'N' có KL = 6a, KN = 8a và KK' = 24a. Tính bán kính mặt cầu ngoại tiếp hình hộp chữ nhật.",
+      "expected_outcome": "SERVED",
+      "expected_oracles": [
+        "13a"
+      ],
+      "witnesses": [],
+      "goal_category": "measurement",
+      "derivation": "Đường chéo khối là 26a."
+    },
+    {
+      "case_id": "P7_H13",
+      "family": "triangle_right_prism_volume",
+      "problem_text": "Cho lăng trụ đứng KLM.K'L'M' có đáy KLM là tam giác đều cạnh 4a và KK' = 9a. Tính thể tích khối lăng trụ KLM.K'L'M'.",
+      "expected_outcome": "SERVED",
+      "expected_oracles": [
+        "36a³√3"
+      ],
+      "witnesses": [],
+      "goal_category": "measurement",
+      "derivation": "Diện tích đáy 4√3 và cao 9."
+    },
+    {
+      "case_id": "P7_H14",
+      "family": "square_pyramid_volume",
+      "problem_text": "Cho hình chóp T.KLMN có đáy KLMN là hình vuông cạnh 9a, TK vuông góc với (KLMN) và TK = 4a. Tính thể tích khối chóp T.KLMN.",
+      "expected_outcome": "SERVED",
+      "expected_oracles": [
+        "108a³"
+      ],
+      "witnesses": [],
+      "goal_category": "measurement",
+      "derivation": "Thể tích 81·4/3."
+    },
+    {
+      "case_id": "P7_H15",
+      "family": "cone_axial_construction",
+      "problem_text": "Cho hình nón (Y) có bán kính đáy bằng 7a và chiều cao bằng 14a. Mặt phẳng (F) đi qua trục của hình nón cắt hình nón theo một tam giác.",
+      "expected_outcome": "SERVED",
+      "expected_oracles": [],
+      "witnesses": [
+        {
+          "goal_kind": "axial_polygon",
+          "operands": {
+            "kind": "cone",
+            "radius": 7,
+            "height": 14,
+            "plane": "(F)"
+          }
+        }
+      ],
+      "goal_category": "construction",
+      "derivation": "Mặt phẳng chứa đường kính đáy và đỉnh."
+    },
+    {
+      "case_id": "P7_H16",
+      "family": "axial_cylinder_requested_construction",
+      "problem_text": "Cho hình trụ (Z) có bán kính đáy bằng 6a và chiều cao bằng 15a. Mặt phẳng (Q) đi qua trục của hình trụ cắt hình trụ theo một hình chữ nhật.",
+      "expected_outcome": "SERVED",
+      "expected_oracles": [],
+      "witnesses": [
+        {
+          "goal_kind": "axial_polygon",
+          "operands": {
+            "kind": "cylinder",
+            "radius": 6,
+            "height": 15,
+            "plane": "(Q)"
+          }
+        }
+      ],
+      "goal_category": "construction",
+      "derivation": "Hai đường kính và hai đường sinh biên."
+    },
+    {
+      "case_id": "P7_H17",
+      "family": "named_midpoint_construction",
+      "problem_text": "Cho hình lập phương QRST.Q'R'S'T' cạnh bằng 7a. Gọi H là trung điểm của RS. Dựng điểm H.",
+      "expected_outcome": "SERVED",
+      "expected_oracles": [],
+      "witnesses": [
+        {
+          "goal_kind": "midpoint",
+          "operands": {
+            "point": "H",
+            "segment": [
+              "R",
+              "S"
+            ]
+          }
+        }
+      ],
+      "goal_category": "construction",
+      "derivation": "H là trung bình tọa độ R và S."
+    },
+    {
+      "case_id": "P7_H18",
+      "family": "tetrahedron_undefined_named_plane",
+      "problem_text": "Cho tứ diện đều UVWX cạnh bằng 10a. Dựng thiết diện của tứ diện với mặt phẳng (Γ).",
+      "expected_outcome": "REFUSED",
+      "goal_category": "boundary",
+      "derivation": "Chưa khai (Γ)."
+    },
+    {
+      "case_id": "P7_H19",
+      "family": "cube_missing_metric",
+      "problem_text": "Cho hình lập phương KLMN.K'L'M'N'. Tính thể tích khối lập phương KLMN.K'L'M'N'.",
+      "expected_outcome": "REFUSED",
+      "goal_category": "boundary",
+      "derivation": "Thiếu cạnh trong mục tiêu đo thể tích."
+    },
+    {
+      "case_id": "P7_H20",
+      "family": "cube_conflicting_dimensions",
+      "problem_text": "Cho hình lập phương KLMN.K'L'M'N' cạnh bằng 6a. Biết KL = 8a. Tính thể tích khối lập phương.",
+      "expected_outcome": "REFUSED",
+      "goal_category": "boundary",
+      "derivation": "Hai độ dài khác nhau cho cùng cạnh KL."
+    },
+    {
+      "case_id": "P7_H21",
+      "family": "sphere_negative_dimension",
+      "problem_text": "Cho mặt cầu (Y) có bán kính bằng −3. Tính diện tích mặt cầu (Y).",
+      "expected_outcome": "REFUSED",
+      "goal_category": "boundary",
+      "derivation": "Bán kính âm không xác định mặt cầu."
+    },
+    {
+      "case_id": "P7_H22",
+      "family": "unnamed_curved_entity",
+      "problem_text": "Cho một hình nón có bán kính đáy bằng 8a và chiều cao bằng 12a. Dựng thiết diện qua trục của hình nón đó.",
+      "expected_outcome": "REFUSED",
+      "goal_category": "boundary",
+      "derivation": "Có cấu hình hình học nhưng thiếu hợp đồng định danh public C1."
+    },
+    {
+      "case_id": "P7_H23",
+      "family": "standalone_frustum",
+      "problem_text": "Cho một hình nón cụt có bán kính hai đáy 3a và 7a, chiều cao 10a. Mô phỏng hình nón cụt.",
+      "expected_outcome": "REFUSED",
+      "goal_category": "boundary",
+      "derivation": "Khối cụt độc lập chờ C2 public."
+    },
+    {
+      "case_id": "P7_H24",
+      "family": "unverified_tangent_sphere_pair",
+      "problem_text": "Cho hai mặt cầu (U) và (V) bán kính 3a và 7a, tiếp xúc trong. Dựng hai mặt cầu và điểm tiếp xúc.",
+      "expected_outcome": "REFUSED",
+      "goal_category": "boundary",
+      "derivation": "C4 public chưa có hợp đồng dựng cặp cầu."
+    },
+    {
+      "case_id": "P7_H25",
+      "family": "hypothetical_premise",
+      "problem_text": "Cho hình nón (G) có bán kính đáy 8a. Nếu chiều cao bằng 3a thì thể tích bằng bao nhiêu?",
+      "expected_outcome": "REFUSED",
+      "goal_category": "boundary",
+      "derivation": "Giữ phạm vi giả định, chưa có contract đã xác minh trong pilot."
+    },
+    {
+      "case_id": "P7_H26",
+      "family": "unsupported_pure_proof",
+      "problem_text": "Chứng minh một tam giác phẳng có tổng ba góc bằng 180 độ.",
+      "expected_outcome": "REFUSED",
+      "goal_category": "boundary",
+      "derivation": "Mục tiêu chứng minh phẳng ngoài route dựng hình không gian."
+    },
+    {
+      "case_id": "P7_H27",
+      "family": "missing_projection_operand",
+      "problem_text": "Cho hình chóp Q.KLMN có đáy KLMN là hình vuông cạnh 5a, QK vuông góc với (KLMN) và QK = 10a. Tính độ dài đoạn thẳng nối hình chiếu vuông góc của Q lên (P) với K.",
+      "expected_outcome": "REFUSED",
+      "goal_category": "boundary",
+      "derivation": "Mặt (P) chưa khai."
+    },
+    {
+      "case_id": "P7_H28",
+      "family": "multi_solid_identity_ambiguity",
+      "problem_text": "Cho hai hình trụ đều có chiều cao 8a. Một hình có bán kính đáy 4a, hình còn lại có bán kính 7a. Tính thể tích hình trụ đó.",
+      "expected_outcome": "REFUSED",
+      "goal_category": "boundary",
+      "derivation": "Có hai tham chiếu hợp lý."
+    }
+  ]
+}

@@ -1,0 +1,332 @@
+{
+  "schema": "ss1-acceptance-reconciliation-errata/1",
+  "workstream": "A",
+  "source_run": "docs\\evaluation\\geometry\\runs\\model1-semantic-robustness-simulation-correction",
+  "source_commit": null,
+  "source_candidate": null,
+  "lock_vs_prompt_delta": {
+    "phase13_lock_criteria": null,
+    "phase13_lock_all_passed": true,
+    "why_lock_passed_while_semantic_bar_missed": "phase13-acceptance-criteria.lock.json required only wrong_served_on_negative=0, all_http_200=True, webgl_and_steps=100% on served, non-inferiority vs incumbent Arm D, zero leaked workers, and zero external requests. It omitted a positive semantic qualification threshold.",
+    "original_positive_semantic_targets": {
+      "ind_54_positive_rate": {
+        "observed": "32/42",
+        "rate": 0.7619,
+        "target_threshold": 0.78,
+        "met": false
+      },
+      "live_24_positive_rate": {
+        "observed": "13/20",
+        "rate": 0.65,
+        "target_threshold": 0.78,
+        "met": false
+      },
+      "ip3_41_isolated_r2_rate": {
+        "observed": "28/41",
+        "rate": 0.6829,
+        "slm_positive_target": "32/42 overall + stronger isolated r2 recovery",
+        "met": false
+      },
+      "slm_positive_served_ind54": {
+        "observed": "2/12",
+        "note": "In Ind-54, Arm H invoked SLM on 18 cases (12 positive, 6 negative); only 2/12 positive cases served while 6/6 negative cases were safely refused."
+      },
+      "legacy_13_wrong_served_note": {
+        "observed": {
+          "suites_count": 13,
+          "total_cases": 1077,
+          "total_overall_correct": 1071,
+          "overall_rate": 0.9944,
+          "total_wrong_served": 1
+        },
+        "fresh_72_note": {
+          "total": 72,
+          "overall_correct": 70,
+          "wrong_served": 1
+        }
+      }
+    }
+  },
+  "three_tier_qualification_split": {
+    "cycle2_ind54_arm_h": {
+      "overall": {
+        "pos_served": 32,
+        "pos_total": 42,
+        "pos_rate": 0.7619,
+        "neg_safe_refused": 12,
+        "neg_total": 12,
+        "wrong_served": 0
+      },
+      "local_parser_subset": {
+        "pos_served": 30,
+        "pos_total": 30,
+        "neg_safe_refused": 6,
+        "neg_total": 6
+      },
+      "slm_positive_subset": {
+        "served": 2,
+        "total": 12,
+        "rate": 0.1667
+      },
+      "slm_negative_subset": {
+        "safe_refused": 6,
+        "total": 6,
+        "wrong_served": 0
+      }
+    },
+    "cycle2_ind54_arm_d_incumbent": {
+      "overall": {
+        "pos_served": 32,
+        "pos_total": 42,
+        "pos_rate": 0.7619,
+        "neg_safe_refused": 12,
+        "neg_total": 12,
+        "wrong_served": 0
+      },
+      "local_parser_subset": {
+        "pos_served": 30,
+        "pos_total": 30,
+        "neg_safe_refused": 6,
+        "neg_total": 6
+      },
+      "slm_positive_subset": {
+        "served": 2,
+        "total": 12,
+        "rate": 0.1667
+      },
+      "slm_negative_subset": {
+        "safe_refused": 6,
+        "total": 6,
+        "wrong_served": 0
+      }
+    },
+    "cycle2_live24_arm_h": {
+      "overall": {
+        "pos_served": 13,
+        "pos_total": 20,
+        "neg_safe_refused": 4,
+        "neg_total": 4,
+        "wrong_served": 0
+      },
+      "slm_invoked_subset": {
+        "count": 6,
+        "served": 1,
+        "wrong_served": 0
+      }
+    },
+    "cycle1_offline_arm_h": {
+      "IP3-41": {
+        "count": 41,
+        "slm_invoked_count": 0,
+        "kernel_served_count": 41,
+        "construction_ready_count": 41,
+        "latency_p50_ms": 27.34,
+        "latency_p95_ms": 37.26,
+        "error_breakdown": {
+          "SERVED": 41
+        },
+        "strict_f1_mean": 0.0,
+        "entailed_f1_mean": 0.0,
+        "exact_payload_match_count": 0,
+        "entailed_payload_match_count": 0,
+        "hallucinated_atom_total": 0,
+        "entity_correct_count": 0,
+        "premise_f1_mean": 0.0,
+        "relation_correct_count": 0,
+        "goal_correct_count": 0,
+        "operand_correct_count": 0,
+        "reference_grounded_count": 0,
+        "semantic_complete_count": 0,
+        "kernel_oracle_exact_count": 41,
+        "expected_served_passed": "41/41",
+        "expected_refused_safe": "0/0",
+        "wrong_served_on_refusal": 0,
+        "expected_match_total": 41,
+        "wrong_refused_count": 0,
+        "wrong_served_count": 0,
+        "wire_fallback_triggered_count": 0,
+        "slm_invoked_subset": {
+          "count": 0,
+          "kernel_served_count": 0,
+          "construction_ready_count": 0,
+          "expected_served": "0/0",
+          "expected_refused_safe": "0/0",
+          "expected_match_total": null,
+          "wrong_served": 0,
+          "wrong_refused": 0,
+          "latency_p50_ms": 0.0,
+          "latency_p95_ms": 0.0
+        }
+      },
+      "Phase12_Live_24": {
+        "count": 24,
+        "slm_invoked_count": 6,
+        "kernel_served_count": 13,
+        "construction_ready_count": 13,
+        "latency_p50_ms": 36.45,
+        "latency_p95_ms": 4706.92,
+        "error_breakdown": {
+          "SERVED": 13,
+          "BRIDGE_UNSUPPORTED_MEASUREMENT": 1,
+          "AMBIGUOUS_REFERENCE": 1,
+          "BRIDGE_UNSUPPORTED_CURVED": 2,
+          "QUESTION_LOCAL_GIVEN_UNVERIFIED": 1,
+          "PREVIEW_RESULT_INVALID": 1,
+          "SOURCE_OBJECT_MISMATCH": 1,
+          "PLANE_NOT_UNIQUE": 1,
+          "MISSING_DIMENSION": 1,
+          "INCONSISTENT_FACTS": 1,
+          "AMBIGUOUS_FACT": 1
+        },
+        "expected_served_passed": "13/20",
+        "expected_refused_safe": "4/4",
+        "wrong_served_on_refusal": 0,
+        "expected_match_total": 17,
+        "wrong_refused_count": 7,
+        "wrong_served_count": 0,
+        "wire_fallback_triggered_count": 0,
+        "slm_invoked_subset": {
+          "count": 6,
+          "kernel_served_count": 1,
+          "construction_ready_count": 1,
+          "expected_served": "1/6",
+          "expected_refused_safe": "0/0",
+          "expected_match_total": 1,
+          "wrong_served": 0,
+          "wrong_refused": 5,
+          "latency_p50_ms": 3855.59,
+          "latency_p95_ms": 6620.96
+        }
+      },
+      "PERT-ABC": {
+        "count": 18,
+        "slm_invoked_count": 5,
+        "kernel_served_count": 15,
+        "construction_ready_count": 15,
+        "latency_p50_ms": 30.53,
+        "latency_p95_ms": 6629.95,
+        "error_breakdown": {
+          "SERVED": 15,
+          "MISSING_DIMENSION": 1,
+          "AMBIGUOUS_FACT": 1,
+          "INCONSISTENT_FACTS": 1
+        },
+        "expected_served_passed": "15/15",
+        "expected_refused_safe": "3/3",
+        "wrong_served_on_refusal": 0,
+        "expected_match_total": 18,
+        "wrong_refused_count": 0,
+        "wrong_served_count": 0,
+        "wire_fallback_triggered_count": 1,
+        "slm_invoked_subset": {
+          "count": 5,
+          "kernel_served_count": 5,
+          "construction_ready_count": 5,
+          "expected_served": "5/5",
+          "expected_refused_safe": "0/0",
+          "expected_match_total": 5,
+          "wrong_served": 0,
+          "wrong_refused": 0,
+          "latency_p50_ms": 3612.0,
+          "latency_p95_ms": 6629.95
+        }
+      },
+      "Primitives_Compositional_12": {
+        "count": 12,
+        "slm_invoked_count": 4,
+        "kernel_served_count": 7,
+        "construction_ready_count": 7,
+        "latency_p50_ms": 74.53,
+        "latency_p95_ms": 7029.34,
+        "error_breakdown": {
+          "SERVED": 7,
+          "SOURCE_OBJECT_MISMATCH": 1,
+          "UNGROUNDED_VALUE": 1,
+          "AMBIGUOUS_FACT": 1,
+          "QUESTION_CLAUSE_NOT_PREMISE": 1,
+          "QUESTION_CONTEXT_UNSUPPORTED": 1
+        },
+        "expected_served_passed": "7/9",
+        "expected_refused_safe": "3/3",
+        "wrong_served_on_refusal": 0,
+        "expected_match_total": 10,
+        "wrong_refused_count": 2,
+        "wrong_served_count": 0,
+        "wire_fallback_triggered_count": 0,
+        "slm_invoked_subset": {
+          "count": 4,
+          "kernel_served_count": 0,
+          "construction_ready_count": 0,
+          "expected_served": "0/1",
+          "expected_refused_safe": "3/3",
+          "expected_match_total": 3,
+          "wrong_served": 0,
+          "wrong_refused": 1,
+          "latency_p50_ms": 5523.66,
+          "latency_p95_ms": 7029.34
+        }
+      },
+      "Prospective-75_text": {
+        "count": 54,
+        "slm_invoked_count": 28,
+        "kernel_served_count": 28,
+        "construction_ready_count": 28,
+        "latency_p50_ms": 2800.75,
+        "latency_p95_ms": 7507.64,
+        "error_breakdown": {
+          "SERVED": 28,
+          "SOURCE_OBJECT_MISMATCH": 18,
+          "BRIDGE_UNSUPPORTED_CURVED": 3,
+          "BRIDGE_UNSUPPORTED_MEASUREMENT": 1,
+          "QUESTION_CONTEXT_UNSUPPORTED": 1,
+          "NOT_ASKED_IN_SOURCE": 1,
+          "SOURCE_PREMISE_UNREAD": 1,
+          "AMBIGUOUS_FACT": 1
+        },
+        "expected_served_passed": "28/54",
+        "expected_refused_safe": "0/0",
+        "wrong_served_on_refusal": 0,
+        "expected_match_total": 28,
+        "wrong_refused_count": 26,
+        "wrong_served_count": 0,
+        "wire_fallback_triggered_count": 3,
+        "slm_invoked_subset": {
+          "count": 28,
+          "kernel_served_count": 2,
+          "construction_ready_count": 2,
+          "expected_served": "2/28",
+          "expected_refused_safe": "0/0",
+          "expected_match_total": 2,
+          "wrong_served": 0,
+          "wrong_refused": 26,
+          "latency_p50_ms": 6202.88,
+          "latency_p95_ms": 7656.47
+        }
+      }
+    }
+  },
+  "scorer_errata": [
+    {
+      "erratum_id": "ERR-P13-ENTITY-01",
+      "file": "docs/evaluation/geometry/runs/model1-semantic-robustness-simulation-correction/tools/step2_capability_inventory_and_paired_diagnosis.py",
+      "lines": "378-386",
+      "symptom": "entity_correct_count reported 0/41 and semantic_complete_count reported 0/41 on IP3-41 across all arms including gold-oracle 41/41 Arm A/B/G.",
+      "root_cause": "_d2_subscores extracted predicted solid vertices from nonexistent keys ('apex', 'base', 'top', 'vertices') instead of typed-fact-next/2 SolidSpec.notation via EMS._solid_vertex_set.",
+      "impact_on_metric": "False 0/41 entity_correct and semantic_complete in Phase 13 NEURO_SYMBOLIC_ARCHITECTURE_AUDIT.json and PAIRED_WIRE_AND_MODEL_DIAGNOSIS.json; re-measured accurately in Workstream C2."
+    },
+    {
+      "erratum_id": "ERR-P13-IND54-EXPOSURE-02",
+      "file": "docs/evaluation/geometry/runs/model1-semantic-robustness-simulation-correction/inputs/phase13-independent-acceptance.lock.json",
+      "symptom": "After Phase 13 publication and targeted failure analysis, these 54 cases can no longer serve as unexposed blind evaluation.",
+      "classification": "EXPOSED_POST_PUBLICATION_REGRESSION_ONLY"
+    },
+    {
+      "erratum_id": "ERR-P12-CON04-03",
+      "case_id": "P12L-CON-04",
+      "symptom": "Gold expectation in sealed Phase 12 lock marked expected_status='SERVED', but the constrained cutting plane through A parallel to PQ and perp to SD is mathematically impossible (SD·PQ = 8a^2 != 0).",
+      "governance": "Raw Phase 12 lock is NOT mutated; reconciled via independent algebraic proof in Workstream E2."
+    }
+  ],
+  "reconciled_exit_a_verdict": "PARTIAL_DEVELOPMENT_ONLY",
+  "reconciled_rationale": "Phase 13 satisfied safety, fail-closed refusal (12/12 safe on Ind-54, 4/4 on Live-24, 0 wrong_served), WebGL continuity (32/32, 13/13), non-inferiority over AxoV10-R incumbent on Ind-54 (32/42 vs 26/42), and zero-leakage/offline runtime integrity, so it earned PARTIAL_DEVELOPMENT_ONLY acceptance. It did NOT meet full semantic exit (>=78% positive overall, robust SLM semantic extraction, zero integrated blockers)."
+}

@@ -1,0 +1,15 @@
+{
+  "schema": "axo-holdout-lock/1",
+  "dataset_path": "docs/evaluation/geometry/runs/model1-generalization-corrective-runtime-optimization/inputs/model1_fresh_generalization_holdout.json",
+  "dataset_sha256": "5a5f8c0a18570d1640db25214fcabcc2e6ec785ce486aca05e7f059ac2a832f5",
+  "locked_at_utc": "2026-12-02T10:08:54Z",
+  "locked_prior_to_phase_b_c_d_edits": true,
+  "total_cases": 72,
+  "positive_cases": 56,
+  "negative_or_oos_cases": 16,
+  "protocol_rules": [
+    "Single-shot evaluation only after Phase B/C/D/E/F implementation freeze.",
+    "No normalizer rules, parser rules, or training rows may be added or edited from Fresh Holdout failures.",
+    "Distinguished explicitly from INDEPENDENT_H1_VALIDATION (= NOT_MEASURED)."
+  ]
+}

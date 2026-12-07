@@ -1,0 +1,61 @@
+{
+  "schema": "p11-ss2-compatibility-replay/1",
+  "ss2_commit": "fc9a4bf66211437ebc23011ffb1b673ae6703a6b",
+  "ss2_archive_sha256": "5ffac1e8b756a0c1260fadbc16525ac00f9763909329f68675fd9b3b2e287ea2",
+  "read_only_worktree_guarantee": true,
+  "summary": {
+    "p9_gold": {
+      "tested": 40,
+      "served": 40,
+      "refused": 0,
+      "answers_agree": 40,
+      "dc_equivalent": 34,
+      "same_scene_objects": 40,
+      "scene_continuity": 40,
+      "missing_goal_failures": 6
+    },
+    "p10_gold": {
+      "tested": 49,
+      "served": 49,
+      "refused": 0,
+      "answers_agree": 49,
+      "dc_equivalent": 48,
+      "same_scene_objects": 49,
+      "scene_continuity": 49,
+      "missing_goal_failures": 1
+    },
+    "p11_gold_positive": {
+      "tested": 75,
+      "served": 75,
+      "refused": 0,
+      "answers_agree": 75,
+      "dc_equivalent": 75,
+      "same_scene_objects": 75,
+      "scene_continuity": 75,
+      "missing_goal_failures": 0
+    },
+    "p11_gold_negative": {
+      "tested": 25,
+      "served": 0,
+      "refused": 25,
+      "answers_agree": 25,
+      "dc_equivalent": 0,
+      "same_scene_objects": 25,
+      "scene_continuity": 0,
+      "missing_goal_failures": 0
+    },
+    "p11_m1_self_generated": {
+      "tested": 70,
+      "served": 70,
+      "refused": 0,
+      "answers_agree": 70,
+      "dc_equivalent": 70,
+      "same_scene_objects": 70,
+      "scene_continuity": 70,
+      "missing_goal_failures": 0
+    },
+    "p11_construction_only_count": 10,
+    "p11_multi_goal_count": 10,
+    "missing_goal_fixture_count": 0
+  }
+}

@@ -1,0 +1,3739 @@
+{
+  "schema_version": "axo-ss1-ss2-cross-compatibility/1",
+  "ss2_readonly_snapshot": {
+    "branch": "feat/geometry-model2-development",
+    "head_sha": "21d1b3547e897b8ed8c22fe98b3f47740fb7d766",
+    "read_only_snapshot_method": "git_archive_tempdir_no_worktree_writes",
+    "concurrent_ss2_worktree_dirty": true,
+    "default_search_engine": "optimized",
+    "qualified_engines_requested": [
+      "optimized",
+      "optimized-prereq",
+      "optimized-s2-prereq",
+      "optimized-deep-prereq",
+      "optimized-s2-deep-prereq"
+    ],
+    "advisor_mode": "trained_policy",
+    "trained_policy_cache_identity": "trained_policy|policy-guided-best-first/1|AXO_MODEL2_POLICY_SHA256=bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb|AXO_MODEL2_POLICY_BETA=0.5|AXO_MODEL2_POLICY_FIRST_PLAN_ONLY=1|AXO_MODEL2_POLICY_STALL_EXPANSIONS=24|AXO_MODEL2_POLICY_WARMUP_EXPANSIONS=0|AXO_MODEL2_POLICY_RESTART=1|AXO_MODEL2_POLICY_SHARE_OPERATOR_RESULTS=1",
+    "supported_goal_kinds_count": 30
+  },
+  "summary_by_engine": {
+    "optimized": {
+      "total_cases": 27,
+      "ss2_kernel_served": 27,
+      "ss1_ss2_answer_agreement": 27,
+      "dc_attached": 11,
+      "dc_answer_equivalent": 11,
+      "scene3d_valid": 27
+    },
+    "optimized-prereq": {
+      "total_cases": 27,
+      "ss2_kernel_served": 27,
+      "ss1_ss2_answer_agreement": 27,
+      "dc_attached": 11,
+      "dc_answer_equivalent": 11,
+      "scene3d_valid": 27
+    },
+    "optimized-s2-prereq": {
+      "total_cases": 27,
+      "ss2_kernel_served": 27,
+      "ss1_ss2_answer_agreement": 27,
+      "dc_attached": 11,
+      "dc_answer_equivalent": 11,
+      "scene3d_valid": 27
+    },
+    "optimized-deep-prereq": {
+      "total_cases": 27,
+      "ss2_kernel_served": 27,
+      "ss1_ss2_answer_agreement": 27,
+      "dc_attached": 11,
+      "dc_answer_equivalent": 11,
+      "scene3d_valid": 27
+    },
+    "optimized-s2-deep-prereq": {
+      "total_cases": 27,
+      "ss2_kernel_served": 27,
+      "ss1_ss2_answer_agreement": 27,
+      "dc_attached": 11,
+      "dc_answer_equivalent": 11,
+      "scene3d_valid": 27
+    }
+  },
+  "phase3_14_unattached_classification": [
+    {
+      "cap_id": "ENT_CYLINDER_NAMED",
+      "ss1_status": "SERVED",
+      "ss1_answers": {
+        "q1": "36πa³"
+      },
+      "ss2_optimized_dc": "ABSENT",
+      "ss2_prereq_dc": "ABSENT",
+      "ss2_deep_prereq_dc": "ABSENT",
+      "bridge_accepted": true,
+      "bridge_reason_code": null,
+      "bridge_goal_kinds": [
+        "unsupported_goal"
+      ],
+      "dc_reason_code": null,
+      "root_cause_classification": "MISSING_OPERATOR"
+    },
+    {
+      "cap_id": "ENT_CONE_NAMED",
+      "ss1_status": "SERVED",
+      "ss1_answers": {
+        "q1": "15π"
+      },
+      "ss2_optimized_dc": "ABSENT",
+      "ss2_prereq_dc": "ABSENT",
+      "ss2_deep_prereq_dc": "ABSENT",
+      "bridge_accepted": true,
+      "bridge_reason_code": null,
+      "bridge_goal_kinds": [
+        "unsupported_goal"
+      ],
+      "dc_reason_code": null,
+      "root_cause_classification": "MISSING_OPERATOR"
+    },
+    {
+      "cap_id": "ENT_SPHERE_NAMED",
+      "ss1_status": "SERVED",
+      "ss1_answers": {
+        "q1": "36πa²",
+        "q2": "36πa³"
+      },
+      "ss2_optimized_dc": "ABSENT",
+      "ss2_prereq_dc": "ABSENT",
+      "ss2_deep_prereq_dc": "ABSENT",
+      "bridge_accepted": true,
+      "bridge_reason_code": null,
+      "bridge_goal_kinds": [
+        "unsupported_goal",
+        "unsupported_goal"
+      ],
+      "dc_reason_code": null,
+      "root_cause_classification": "MISSING_OPERATOR"
+    },
+    {
+      "cap_id": "SEC_CURVED_AXIAL",
+      "ss1_status": "SERVED",
+      "ss1_answers": {
+        "q1": "24"
+      },
+      "ss2_optimized_dc": "ABSENT",
+      "ss2_prereq_dc": "ABSENT",
+      "ss2_deep_prereq_dc": "ABSENT",
+      "bridge_accepted": true,
+      "bridge_reason_code": null,
+      "bridge_goal_kinds": [
+        "unsupported_goal"
+      ],
+      "dc_reason_code": null,
+      "root_cause_classification": "MISSING_OPERATOR"
+    },
+    {
+      "cap_id": "SEC_CONE_RATIO_SUBSOLID",
+      "ss1_status": "SERVED",
+      "ss1_answers": {
+        "q1": "1/8"
+      },
+      "ss2_optimized_dc": "ABSENT",
+      "ss2_prereq_dc": "ABSENT",
+      "ss2_deep_prereq_dc": "ABSENT",
+      "bridge_accepted": true,
+      "bridge_reason_code": null,
+      "bridge_goal_kinds": [
+        "unsupported_goal"
+      ],
+      "dc_reason_code": null,
+      "root_cause_classification": "MISSING_OPERATOR"
+    },
+    {
+      "cap_id": "SEC_SPHERE_AT_DIST",
+      "ss1_status": "SERVED",
+      "ss1_answers": {
+        "q1": "16π"
+      },
+      "ss2_optimized_dc": "ABSENT",
+      "ss2_prereq_dc": "ABSENT",
+      "ss2_deep_prereq_dc": "ABSENT",
+      "bridge_accepted": true,
+      "bridge_reason_code": null,
+      "bridge_goal_kinds": [
+        "unsupported_goal"
+      ],
+      "dc_reason_code": null,
+      "root_cause_classification": "MISSING_OPERATOR"
+    },
+    {
+      "cap_id": "SEC_SPHERE_THROUGH_CENTER",
+      "ss1_status": "SERVED",
+      "ss1_answers": {
+        "q1": "16π"
+      },
+      "ss2_optimized_dc": "ABSENT",
+      "ss2_prereq_dc": "ABSENT",
+      "ss2_deep_prereq_dc": "ABSENT",
+      "bridge_accepted": true,
+      "bridge_reason_code": null,
+      "bridge_goal_kinds": [
+        "unsupported_goal"
+      ],
+      "dc_reason_code": null,
+      "root_cause_classification": "MISSING_OPERATOR"
+    },
+    {
+      "cap_id": "SEC_CURVED_PARALLEL_DIST",
+      "ss1_status": "SERVED",
+      "ss1_answers": {
+        "q1": "9π"
+      },
+      "ss2_optimized_dc": "ABSENT",
+      "ss2_prereq_dc": "ABSENT",
+      "ss2_deep_prereq_dc": "ABSENT",
+      "bridge_accepted": true,
+      "bridge_reason_code": null,
+      "bridge_goal_kinds": [
+        "unsupported_goal"
+      ],
+      "dc_reason_code": null,
+      "root_cause_classification": "MISSING_OPERATOR"
+    },
+    {
+      "cap_id": "GOAL_RESIDUAL_VOLUME",
+      "ss1_status": "SERVED",
+      "ss1_answers": {
+        "q1": "42π"
+      },
+      "ss2_optimized_dc": "ABSENT",
+      "ss2_prereq_dc": "ABSENT",
+      "ss2_deep_prereq_dc": "ABSENT",
+      "bridge_accepted": true,
+      "bridge_reason_code": null,
+      "bridge_goal_kinds": [
+        "unsupported_goal"
+      ],
+      "dc_reason_code": null,
+      "root_cause_classification": "MISSING_OPERATOR"
+    },
+    {
+      "cap_id": "GOAL_LENGTH_RATIO",
+      "ss1_status": "SERVED",
+      "ss1_answers": {
+        "q1": "1/2"
+      },
+      "ss2_optimized_dc": "ABSENT",
+      "ss2_prereq_dc": "ABSENT",
+      "ss2_deep_prereq_dc": "ABSENT",
+      "bridge_accepted": true,
+      "bridge_reason_code": null,
+      "bridge_goal_kinds": [
+        "unsupported_goal"
+      ],
+      "dc_reason_code": null,
+      "root_cause_classification": "MISSING_OPERATOR"
+    },
+    {
+      "cap_id": "ENT_OBLIQUE_PRISM",
+      "ss1_status": "SERVED",
+      "ss1_answers": {
+        "q1": "3a³"
+      },
+      "ss2_optimized_dc": "ATTACHED",
+      "ss2_prereq_dc": "ATTACHED",
+      "ss2_deep_prereq_dc": "ATTACHED",
+      "bridge_accepted": true,
+      "bridge_reason_code": null,
+      "bridge_goal_kinds": [
+        "solid_volume"
+      ],
+      "dc_reason_code": null,
+      "root_cause_classification": "ATTACHED_IN_LATEST_SS2"
+    },
+    {
+      "cap_id": "ENT_HOSTED_INSCRIBED_SPHERE",
+      "ss1_status": "SERVED",
+      "ss1_answers": {
+        "q1": "a"
+      },
+      "ss2_optimized_dc": "ATTACHED",
+      "ss2_prereq_dc": "ATTACHED",
+      "ss2_deep_prereq_dc": "ATTACHED",
+      "bridge_accepted": true,
+      "bridge_reason_code": null,
+      "bridge_goal_kinds": [
+        "inscribed_sphere_radius"
+      ],
+      "dc_reason_code": null,
+      "root_cause_classification": "ATTACHED_IN_LATEST_SS2"
+    },
+    {
+      "cap_id": "ENT_MULTI_SOLID",
+      "ss1_status": "SERVED",
+      "ss1_answers": {
+        "q1": "4a³/3"
+      },
+      "ss2_optimized_dc": "ABSENT",
+      "ss2_prereq_dc": "ABSENT",
+      "ss2_deep_prereq_dc": "ABSENT",
+      "bridge_accepted": true,
+      "bridge_reason_code": null,
+      "bridge_goal_kinds": [
+        "solid_volume"
+      ],
+      "dc_reason_code": null,
+      "root_cause_classification": "MISSING_OPERATOR"
+    },
+    {
+      "cap_id": "QTY_SEGMENT_RATIO",
+      "ss1_status": "SERVED",
+      "ss1_answers": {
+        "q1": "4a³"
+      },
+      "ss2_optimized_dc": "ABSENT",
+      "ss2_prereq_dc": "ABSENT",
+      "ss2_deep_prereq_dc": "ABSENT",
+      "bridge_accepted": true,
+      "bridge_reason_code": null,
+      "bridge_goal_kinds": [
+        "solid_volume"
+      ],
+      "dc_reason_code": null,
+      "root_cause_classification": "MISSING_OPERATOR"
+    }
+  ],
+  "stage1_ss1_items": [
+    {
+      "case_id": "ENT_PYRAMID",
+      "stratum": "core_polyhedra_control",
+      "is_phase3_unattached_14": false,
+      "problem_text": "Cho hình chóp S.ABC có đáy ABC là tam giác đều cạnh a, SA vuông góc với (ABC) và SA = 2a. Tính thể tích khối chóp S.ABC.",
+      "ss1_routed_status": "SERVED",
+      "ss1_chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "ss1_routed_answers": {
+        "q1": "a³√3/6"
+      },
+      "ss1_kernel_status": "SERVED",
+      "ss1_kernel_answers": {
+        "q1": "a³√3/6"
+      }
+    },
+    {
+      "case_id": "ENT_REGULAR_PYRAMID",
+      "stratum": "core_polyhedra_control",
+      "is_phase3_unattached_14": false,
+      "problem_text": "Cho hình chóp tứ giác đều S.ABCD có cạnh đáy bằng 2a và cạnh bên bằng 3a. Tính thể tích khối chóp S.ABCD.",
+      "ss1_routed_status": "SERVED",
+      "ss1_chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "ss1_routed_answers": {
+        "q1": "4a³√7/3"
+      },
+      "ss1_kernel_status": "SERVED",
+      "ss1_kernel_answers": {
+        "q1": "4a³√7/3"
+      }
+    },
+    {
+      "case_id": "ENT_RIGHT_PRISM",
+      "stratum": "core_polyhedra_control",
+      "is_phase3_unattached_14": false,
+      "problem_text": "Cho hình lăng trụ đứng ABC.A'B'C' có đáy ABC là tam giác vuông tại A, AB = a, AC = 2a, AA' = 3a. Tính thể tích khối lăng trụ ABC.A'B'C'.",
+      "ss1_routed_status": "SERVED",
+      "ss1_chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "ss1_routed_answers": {
+        "q1": "3a³"
+      },
+      "ss1_kernel_status": "SERVED",
+      "ss1_kernel_answers": {
+        "q1": "3a³"
+      }
+    },
+    {
+      "case_id": "QTY_DIHEDRAL",
+      "stratum": "core_polyhedra_control",
+      "is_phase3_unattached_14": false,
+      "problem_text": "Cho hình chóp S.ABC có đáy ABC là tam giác đều cạnh 2a, SA vuông góc với (ABC), góc nhị diện [S, BC, A] bằng 60°. Tính thể tích khối chóp S.ABC.",
+      "ss1_routed_status": "SERVED",
+      "ss1_chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "ss1_routed_answers": {
+        "q1": "a³√3"
+      },
+      "ss1_kernel_status": "SERVED",
+      "ss1_kernel_answers": {
+        "q1": "a³√3"
+      }
+    },
+    {
+      "case_id": "SEC_POLY_PAR_PLANE",
+      "stratum": "core_polyhedra_control",
+      "is_phase3_unattached_14": false,
+      "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc với (ABCD) và SA = 2a. Gọi M là trung điểm của SA. Mặt phẳng (α) qua M và song song với (ABCD). Tính diện tích thiết diện của hình chóp S.ABCD cắt bởi (α).",
+      "ss1_routed_status": "SERVED",
+      "ss1_chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "ss1_routed_answers": {
+        "q1": "a²"
+      },
+      "ss1_kernel_status": "SERVED",
+      "ss1_kernel_answers": {
+        "q1": "a²"
+      }
+    },
+    {
+      "case_id": "REL_POINT_REFLECTION",
+      "stratum": "core_polyhedra_control",
+      "is_phase3_unattached_14": false,
+      "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc với (ABCD) và SA = 2a. Gọi E là điểm đối xứng của A qua B. Tính khoảng cách từ E đến mặt phẳng (SCD).",
+      "ss1_routed_status": "SERVED",
+      "ss1_chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "ss1_routed_answers": {
+        "q1": "a√2"
+      },
+      "ss1_kernel_status": "SERVED",
+      "ss1_kernel_answers": {
+        "q1": "a√2"
+      }
+    },
+    {
+      "case_id": "GOAL_DIST_LINE_PLANE",
+      "stratum": "core_polyhedra_control",
+      "is_phase3_unattached_14": false,
+      "problem_text": "Cho hình lăng trụ đứng ABC.A'B'C' có đáy ABC là tam giác đều cạnh 2a, AA' = 3a. Tính khoảng cách giữa đường thẳng B'C' và mặt phẳng (A'BC).",
+      "ss1_routed_status": "SERVED",
+      "ss1_chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "ss1_routed_answers": {
+        "q1": "3a/2"
+      },
+      "ss1_kernel_status": "SERVED",
+      "ss1_kernel_answers": {
+        "q1": "3a/2"
+      }
+    },
+    {
+      "case_id": "GOAL_MULTI_3",
+      "stratum": "core_polyhedra_control",
+      "is_phase3_unattached_14": false,
+      "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc với (ABCD) và SA = 2a√3. Gọi M là trung điểm của BC. Tính độ dài đoạn thẳng SM, khoảng cách từ A đến mặt phẳng (SBC), và thể tích khối chóp S.ABCD.",
+      "ss1_routed_status": "SERVED",
+      "ss1_chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "ss1_routed_answers": {
+        "q3": "a√3",
+        "q2": "a√17",
+        "q1": "8a³√3/3"
+      },
+      "ss1_kernel_status": "SERVED",
+      "ss1_kernel_answers": {
+        "q3": "a√3",
+        "q2": "a√17",
+        "q1": "8a³√3/3"
+      }
+    },
+    {
+      "case_id": "ENT_CYLINDER_NAMED",
+      "stratum": "phase3_14_unattached",
+      "is_phase3_unattached_14": true,
+      "problem_text": "Cho hình trụ (T) có tâm của hai đáy là O và O', bán kính đáy bằng 3a và chiều cao bằng 4a. Tính thể tích khối trụ (T).",
+      "ss1_routed_status": "SERVED",
+      "ss1_chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "ss1_routed_answers": {
+        "q1": "36πa³"
+      },
+      "ss1_kernel_status": "SERVED",
+      "ss1_kernel_answers": {
+        "q1": "36πa³"
+      }
+    },
+    {
+      "case_id": "ENT_CONE_NAMED",
+      "stratum": "phase3_14_unattached",
+      "is_phase3_unattached_14": true,
+      "problem_text": "Cho hình nón (N) đỉnh S tâm đáy O, bán kính đáy bằng 3 và chiều cao SO = 4. Tính diện tích xung quanh hình nón (N).",
+      "ss1_routed_status": "SERVED",
+      "ss1_chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "ss1_routed_answers": {
+        "q1": "15π"
+      },
+      "ss1_kernel_status": "SERVED",
+      "ss1_kernel_answers": {
+        "q1": "15π"
+      }
+    },
+    {
+      "case_id": "ENT_SPHERE_NAMED",
+      "stratum": "phase3_14_unattached",
+      "is_phase3_unattached_14": true,
+      "problem_text": "Cho mặt cầu (S) tâm O bán kính R = 3a. Tính diện tích mặt cầu (S) và thể tích khối cầu (S).",
+      "ss1_routed_status": "SERVED",
+      "ss1_chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "ss1_routed_answers": {
+        "q1": "36πa²",
+        "q2": "36πa³"
+      },
+      "ss1_kernel_status": "SERVED",
+      "ss1_kernel_answers": {
+        "q1": "36πa²",
+        "q2": "36πa³"
+      }
+    },
+    {
+      "case_id": "SEC_CURVED_AXIAL",
+      "stratum": "phase3_14_unattached",
+      "is_phase3_unattached_14": true,
+      "problem_text": "Cho hình trụ (T) có tâm của hai đáy là O và O', bán kính đáy bằng 3 và chiều cao bằng 4. Mặt phẳng (P) qua trục cắt hình trụ theo một hình chữ nhật. Tính diện tích thiết diện đó.",
+      "ss1_routed_status": "SERVED",
+      "ss1_chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "ss1_routed_answers": {
+        "q1": "24"
+      },
+      "ss1_kernel_status": "SERVED",
+      "ss1_kernel_answers": {
+        "q1": "24"
+      }
+    },
+    {
+      "case_id": "SEC_CONE_RATIO_SUBSOLID",
+      "stratum": "phase3_14_unattached",
+      "is_phase3_unattached_14": true,
+      "problem_text": "Cho hình nón (N) đỉnh S, tâm đáy O, bán kính đáy bằng 6 và chiều cao SO = 4. Mặt phẳng (P) đi qua trung điểm của đường cao SO và song song với đáy cắt hình nón theo một đường tròn. Mặt phẳng (P) chia hình nón thành một khối nón nhỏ đỉnh S và một khối nón cụt. Tính tỉ số thể tích của khối nón nhỏ và khối nón ban đầu.",
+      "ss1_routed_status": "SERVED",
+      "ss1_chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "ss1_routed_answers": {
+        "q1": "1/8"
+      },
+      "ss1_kernel_status": "SERVED",
+      "ss1_kernel_answers": {
+        "q1": "1/8"
+      }
+    },
+    {
+      "case_id": "SEC_SPHERE_AT_DIST",
+      "stratum": "phase3_14_unattached",
+      "is_phase3_unattached_14": true,
+      "problem_text": "Cho mặt cầu (S) tâm O bán kính R = 5. Mặt phẳng (P) cách tâm O một khoảng bằng 3 cắt mặt cầu theo một đường tròn. Tính diện tích thiết diện đó.",
+      "ss1_routed_status": "SERVED",
+      "ss1_chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "ss1_routed_answers": {
+        "q1": "16π"
+      },
+      "ss1_kernel_status": "SERVED",
+      "ss1_kernel_answers": {
+        "q1": "16π"
+      }
+    },
+    {
+      "case_id": "SEC_SPHERE_THROUGH_CENTER",
+      "stratum": "phase3_14_unattached",
+      "is_phase3_unattached_14": true,
+      "problem_text": "Cho mặt cầu (S) tâm O bán kính R = 4. Mặt phẳng (P) qua tâm O cắt mặt cầu theo một đường tròn. Tính diện tích thiết diện đó.",
+      "ss1_routed_status": "SERVED",
+      "ss1_chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "ss1_routed_answers": {
+        "q1": "16π"
+      },
+      "ss1_kernel_status": "SERVED",
+      "ss1_kernel_answers": {
+        "q1": "16π"
+      }
+    },
+    {
+      "case_id": "SEC_CURVED_PARALLEL_DIST",
+      "stratum": "phase3_14_unattached",
+      "is_phase3_unattached_14": true,
+      "problem_text": "Cho hình nón (N) đỉnh S, tâm đáy O, bán kính đáy bằng 6 và chiều cao SO = 4. Mặt phẳng (P) song song với đáy và cách đáy một khoảng bằng 2 cắt hình nón theo một đường tròn. Tính diện tích thiết diện đó.",
+      "ss1_routed_status": "SERVED",
+      "ss1_chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "ss1_routed_answers": {
+        "q1": "9π"
+      },
+      "ss1_kernel_status": "SERVED",
+      "ss1_kernel_answers": {
+        "q1": "9π"
+      }
+    },
+    {
+      "case_id": "GOAL_RESIDUAL_VOLUME",
+      "stratum": "phase3_14_unattached",
+      "is_phase3_unattached_14": true,
+      "problem_text": "Cho hình nón (N) đỉnh S, tâm đáy O, bán kính đáy bằng 6 và chiều cao SO = 4. Mặt phẳng (P) đi qua trung điểm của đường cao SO và song song với đáy cắt hình nón theo một đường tròn. Mặt phẳng (P) chia hình nón thành một khối nón nhỏ đỉnh S và một khối nón cụt. Tính thể tích phần còn lại.",
+      "ss1_routed_status": "SERVED",
+      "ss1_chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "ss1_routed_answers": {
+        "q1": "42π"
+      },
+      "ss1_kernel_status": "SERVED",
+      "ss1_kernel_answers": {
+        "q1": "42π"
+      }
+    },
+    {
+      "case_id": "GOAL_LENGTH_RATIO",
+      "stratum": "phase3_14_unattached",
+      "is_phase3_unattached_14": true,
+      "problem_text": "Cho hình chóp S.ABC có đáy ABC là tam giác đều cạnh 2a, SA vuông góc với (ABC), SA = 2a. Gọi M là trung điểm SB. Tính tỉ số SM / SB.",
+      "ss1_routed_status": "SERVED",
+      "ss1_chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "ss1_routed_answers": {
+        "q1": "1/2"
+      },
+      "ss1_kernel_status": "SERVED",
+      "ss1_kernel_answers": {
+        "q1": "1/2"
+      }
+    },
+    {
+      "case_id": "ENT_OBLIQUE_PRISM",
+      "stratum": "phase3_14_unattached",
+      "is_phase3_unattached_14": true,
+      "problem_text": "Cho hình lăng trụ ABC.A'B'C' có đáy ABC là tam giác đều cạnh 2a. Hình chiếu vuông góc của A' lên mặt phẳng (ABC) là trung điểm H của AB, biết AA' = 2a. Tính thể tích khối lăng trụ ABC.A'B'C'.",
+      "ss1_routed_status": "SERVED",
+      "ss1_chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "ss1_routed_answers": {
+        "q1": "3a³"
+      },
+      "ss1_kernel_status": "SERVED",
+      "ss1_kernel_answers": {
+        "q1": "3a³"
+      }
+    },
+    {
+      "case_id": "ENT_HOSTED_INSCRIBED_SPHERE",
+      "stratum": "phase3_14_unattached",
+      "is_phase3_unattached_14": true,
+      "problem_text": "Cho hình lập phương ABCD.A'B'C'D' cạnh 2a. Tính bán kính mặt cầu nội tiếp hình lập phương ABCD.A'B'C'D'.",
+      "ss1_routed_status": "SERVED",
+      "ss1_chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "ss1_routed_answers": {
+        "q1": "a"
+      },
+      "ss1_kernel_status": "SERVED",
+      "ss1_kernel_answers": {
+        "q1": "a"
+      }
+    },
+    {
+      "case_id": "ENT_MULTI_SOLID",
+      "stratum": "phase3_14_unattached",
+      "is_phase3_unattached_14": true,
+      "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc với (ABCD) và SA = 2a. Tính thể tích khối chóp S.ABC.",
+      "ss1_routed_status": "SERVED",
+      "ss1_chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "ss1_routed_answers": {
+        "q1": "4a³/3"
+      },
+      "ss1_kernel_status": "SERVED",
+      "ss1_kernel_answers": {
+        "q1": "4a³/3"
+      }
+    },
+    {
+      "case_id": "QTY_SEGMENT_RATIO",
+      "stratum": "phase3_14_unattached",
+      "is_phase3_unattached_14": true,
+      "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc với (ABCD), SA / AB = 3/2. Tính thể tích khối chóp S.ABCD.",
+      "ss1_routed_status": "SERVED",
+      "ss1_chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "ss1_routed_answers": {
+        "q1": "4a³"
+      },
+      "ss1_kernel_status": "SERVED",
+      "ss1_kernel_answers": {
+        "q1": "4a³"
+      }
+    },
+    {
+      "case_id": "P4_C2_AXIS_POINT_SECTION",
+      "stratum": "phase4_expanded_capability",
+      "is_phase3_unattached_14": false,
+      "problem_text": "Cho hình nón đỉnh S, đáy là đường tròn tâm O, bán kính đáy R = 6 và chiều cao h = 9. Mặt phẳng (P) song song với đáy và cắt trục SO tại M sao cho SM/SO = 1/3 cắt hình nón theo một đường tròn. Tính diện tích thiết diện.",
+      "ss1_routed_status": "SERVED",
+      "ss1_chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "ss1_routed_answers": {
+        "q1": "4π"
+      },
+      "ss1_kernel_status": "SERVED",
+      "ss1_kernel_answers": {
+        "q1": "4π"
+      }
+    },
+    {
+      "case_id": "P4_C2_AXIS_RATIO_FRUSTUM",
+      "stratum": "phase4_expanded_capability",
+      "is_phase3_unattached_14": false,
+      "problem_text": "Cho hình nón đỉnh S, đáy là đường tròn tâm O, bán kính đáy R = 6 và chiều cao h = 9. Mặt phẳng (P) song song với đáy và cắt trục SO theo tỉ lệ 2/3 tính từ đỉnh S cắt hình nón theo một đường tròn. Mặt phẳng (P) chia hình nón thành một khối nón nhỏ đỉnh S và một khối nón cụt. Tính thể tích khối nón cụt.",
+      "ss1_routed_status": "SERVED",
+      "ss1_chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "ss1_routed_answers": {
+        "q1": "76π"
+      },
+      "ss1_kernel_status": "SERVED",
+      "ss1_kernel_answers": {
+        "q1": "76π"
+      }
+    },
+    {
+      "case_id": "P4_C3_CONE_RIM_HEIGHT_RADIUS_SEG",
+      "stratum": "phase4_expanded_capability",
+      "is_phase3_unattached_14": false,
+      "problem_text": "Cho hình nón đỉnh S, đáy là đường tròn tâm O, điểm B thuộc đường tròn đáy, chiều cao SO = 12, bán kính đáy OB = 5. Tính diện tích toàn phần của hình nón.",
+      "ss1_routed_status": "SERVED",
+      "ss1_chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "ss1_routed_answers": {
+        "q1": "90π"
+      },
+      "ss1_kernel_status": "SERVED",
+      "ss1_kernel_answers": {
+        "q1": "90π"
+      }
+    },
+    {
+      "case_id": "P4_C4_CONE_CIRCUM_EXPLICIT_CENTER",
+      "stratum": "phase4_expanded_capability",
+      "is_phase3_unattached_14": false,
+      "problem_text": "Cho hình nón đỉnh S, đáy là đường tròn tâm O, bán kính đáy R = 3 và chiều cao h = 4. Gọi (I) là mặt cầu có tâm I ngoại tiếp hình nón S.O. Tính bán kính mặt cầu (I).",
+      "ss1_routed_status": "SERVED",
+      "ss1_chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "ss1_routed_answers": {
+        "q1": "25/8"
+      },
+      "ss1_kernel_status": "SERVED",
+      "ss1_kernel_answers": {
+        "q1": "25/8"
+      }
+    },
+    {
+      "case_id": "P4_C4_HOSTED_POLY_EXPLICIT_CENTER",
+      "stratum": "phase4_expanded_capability",
+      "is_phase3_unattached_14": false,
+      "problem_text": "Cho hình chóp S.ABC có đáy ABC là tam giác vuông tại B với AB = 3, BC = 4, SA vuông góc với (ABC) và SA = 5. Gọi (I) là mặt cầu có tâm I ngoại tiếp hình chóp S.ABC. Tính bán kính mặt cầu (I).",
+      "ss1_routed_status": "SERVED",
+      "ss1_chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "ss1_routed_answers": {
+        "q1": "5√2/2"
+      },
+      "ss1_kernel_status": "SERVED",
+      "ss1_kernel_answers": {
+        "q1": "5√2/2"
+      }
+    }
+  ],
+  "stage2_ss2_results": {
+    "optimized": [
+      {
+        "case_id": "ENT_PYRAMID",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "solid_volume"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "a³√3/6"
+        },
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_valid": true,
+        "formation_steps_count": 5,
+        "search_engine": "optimized"
+      },
+      {
+        "case_id": "ENT_REGULAR_PYRAMID",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "solid_volume"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "4a³√7/3"
+        },
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_valid": true,
+        "formation_steps_count": 6,
+        "search_engine": "optimized"
+      },
+      {
+        "case_id": "ENT_RIGHT_PRISM",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "solid_volume"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "3a³"
+        },
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_valid": true,
+        "formation_steps_count": 6,
+        "search_engine": "optimized"
+      },
+      {
+        "case_id": "QTY_DIHEDRAL",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "solid_volume"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "a³√3"
+        },
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_valid": true,
+        "formation_steps_count": 5,
+        "search_engine": "optimized"
+      },
+      {
+        "case_id": "SEC_POLY_PAR_PLANE",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "section_area"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "a²"
+        },
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_valid": true,
+        "formation_steps_count": 16,
+        "search_engine": "optimized"
+      },
+      {
+        "case_id": "REL_POINT_REFLECTION",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "distance_point_plane"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "a√2"
+        },
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_valid": true,
+        "formation_steps_count": 8,
+        "search_engine": "optimized"
+      },
+      {
+        "case_id": "GOAL_DIST_LINE_PLANE",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "distance_line_plane"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "3a/2"
+        },
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 2,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_valid": true,
+        "formation_steps_count": 8,
+        "search_engine": "optimized"
+      },
+      {
+        "case_id": "GOAL_MULTI_3",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "solid_volume",
+          "segment_length",
+          "distance_point_plane"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q3": "a√3",
+          "q2": "a√17",
+          "q1": "8a³√3/3"
+        },
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 2,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_valid": true,
+        "formation_steps_count": 9,
+        "search_engine": "optimized"
+      },
+      {
+        "case_id": "ENT_CYLINDER_NAMED",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "36πa³"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 3,
+        "search_engine": "optimized"
+      },
+      {
+        "case_id": "ENT_CONE_NAMED",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "15π"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 3,
+        "search_engine": "optimized"
+      },
+      {
+        "case_id": "ENT_SPHERE_NAMED",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal",
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal",
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "36πa²",
+          "q2": "36πa³"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 4,
+        "search_engine": "optimized"
+      },
+      {
+        "case_id": "SEC_CURVED_AXIAL",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "24"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 5,
+        "search_engine": "optimized"
+      },
+      {
+        "case_id": "SEC_CONE_RATIO_SUBSOLID",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "1/8"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 9,
+        "search_engine": "optimized"
+      },
+      {
+        "case_id": "SEC_SPHERE_AT_DIST",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "16π"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 5,
+        "search_engine": "optimized"
+      },
+      {
+        "case_id": "SEC_SPHERE_THROUGH_CENTER",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "16π"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 5,
+        "search_engine": "optimized"
+      },
+      {
+        "case_id": "SEC_CURVED_PARALLEL_DIST",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "9π"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 5,
+        "search_engine": "optimized"
+      },
+      {
+        "case_id": "GOAL_RESIDUAL_VOLUME",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "42π"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 9,
+        "search_engine": "optimized"
+      },
+      {
+        "case_id": "GOAL_LENGTH_RATIO",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "1/2"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 8,
+        "search_engine": "optimized"
+      },
+      {
+        "case_id": "ENT_OBLIQUE_PRISM",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "solid_volume"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "3a³"
+        },
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 2,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_valid": true,
+        "formation_steps_count": 8,
+        "search_engine": "optimized"
+      },
+      {
+        "case_id": "ENT_HOSTED_INSCRIBED_SPHERE",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "inscribed_sphere_radius"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "a"
+        },
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_valid": true,
+        "formation_steps_count": 9,
+        "search_engine": "optimized"
+      },
+      {
+        "case_id": "ENT_MULTI_SOLID",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "solid_volume"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "4a³/3"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 8,
+        "search_engine": "optimized"
+      },
+      {
+        "case_id": "QTY_SEGMENT_RATIO",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "solid_volume"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "4a³"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 5,
+        "search_engine": "optimized"
+      },
+      {
+        "case_id": "P4_C2_AXIS_POINT_SECTION",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "4π"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 5,
+        "search_engine": "optimized"
+      },
+      {
+        "case_id": "P4_C2_AXIS_RATIO_FRUSTUM",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "76π"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 9,
+        "search_engine": "optimized"
+      },
+      {
+        "case_id": "P4_C3_CONE_RIM_HEIGHT_RADIUS_SEG",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "90π"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 7,
+        "search_engine": "optimized"
+      },
+      {
+        "case_id": "P4_C4_CONE_CIRCUM_EXPLICIT_CENTER",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "25/8"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 4,
+        "search_engine": "optimized"
+      },
+      {
+        "case_id": "P4_C4_HOSTED_POLY_EXPLICIT_CENTER",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "circumscribed_sphere_radius"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "5√2/2"
+        },
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 3,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_valid": true,
+        "formation_steps_count": 17,
+        "search_engine": "optimized"
+      }
+    ],
+    "optimized-prereq": [
+      {
+        "case_id": "ENT_PYRAMID",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "solid_volume"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "a³√3/6"
+        },
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_valid": true,
+        "formation_steps_count": 5,
+        "search_engine": "optimized-prereq"
+      },
+      {
+        "case_id": "ENT_REGULAR_PYRAMID",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "solid_volume"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "4a³√7/3"
+        },
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_valid": true,
+        "formation_steps_count": 6,
+        "search_engine": "optimized-prereq"
+      },
+      {
+        "case_id": "ENT_RIGHT_PRISM",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "solid_volume"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "3a³"
+        },
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_valid": true,
+        "formation_steps_count": 6,
+        "search_engine": "optimized-prereq"
+      },
+      {
+        "case_id": "QTY_DIHEDRAL",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "solid_volume"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "a³√3"
+        },
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_valid": true,
+        "formation_steps_count": 5,
+        "search_engine": "optimized-prereq"
+      },
+      {
+        "case_id": "SEC_POLY_PAR_PLANE",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "section_area"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "a²"
+        },
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_valid": true,
+        "formation_steps_count": 16,
+        "search_engine": "optimized-prereq"
+      },
+      {
+        "case_id": "REL_POINT_REFLECTION",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "distance_point_plane"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "a√2"
+        },
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_valid": true,
+        "formation_steps_count": 8,
+        "search_engine": "optimized-prereq"
+      },
+      {
+        "case_id": "GOAL_DIST_LINE_PLANE",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "distance_line_plane"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "3a/2"
+        },
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 2,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_valid": true,
+        "formation_steps_count": 8,
+        "search_engine": "optimized-prereq"
+      },
+      {
+        "case_id": "GOAL_MULTI_3",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "solid_volume",
+          "segment_length",
+          "distance_point_plane"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q3": "a√3",
+          "q2": "a√17",
+          "q1": "8a³√3/3"
+        },
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 2,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_valid": true,
+        "formation_steps_count": 9,
+        "search_engine": "optimized-prereq"
+      },
+      {
+        "case_id": "ENT_CYLINDER_NAMED",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "36πa³"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 3,
+        "search_engine": "optimized-prereq"
+      },
+      {
+        "case_id": "ENT_CONE_NAMED",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "15π"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 3,
+        "search_engine": "optimized-prereq"
+      },
+      {
+        "case_id": "ENT_SPHERE_NAMED",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal",
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal",
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "36πa²",
+          "q2": "36πa³"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 4,
+        "search_engine": "optimized-prereq"
+      },
+      {
+        "case_id": "SEC_CURVED_AXIAL",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "24"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 5,
+        "search_engine": "optimized-prereq"
+      },
+      {
+        "case_id": "SEC_CONE_RATIO_SUBSOLID",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "1/8"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 9,
+        "search_engine": "optimized-prereq"
+      },
+      {
+        "case_id": "SEC_SPHERE_AT_DIST",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "16π"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 5,
+        "search_engine": "optimized-prereq"
+      },
+      {
+        "case_id": "SEC_SPHERE_THROUGH_CENTER",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "16π"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 5,
+        "search_engine": "optimized-prereq"
+      },
+      {
+        "case_id": "SEC_CURVED_PARALLEL_DIST",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "9π"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 5,
+        "search_engine": "optimized-prereq"
+      },
+      {
+        "case_id": "GOAL_RESIDUAL_VOLUME",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "42π"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 9,
+        "search_engine": "optimized-prereq"
+      },
+      {
+        "case_id": "GOAL_LENGTH_RATIO",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "1/2"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 8,
+        "search_engine": "optimized-prereq"
+      },
+      {
+        "case_id": "ENT_OBLIQUE_PRISM",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "solid_volume"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "3a³"
+        },
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 2,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_valid": true,
+        "formation_steps_count": 8,
+        "search_engine": "optimized-prereq"
+      },
+      {
+        "case_id": "ENT_HOSTED_INSCRIBED_SPHERE",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "inscribed_sphere_radius"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "a"
+        },
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_valid": true,
+        "formation_steps_count": 9,
+        "search_engine": "optimized-prereq"
+      },
+      {
+        "case_id": "ENT_MULTI_SOLID",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "solid_volume"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "4a³/3"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 8,
+        "search_engine": "optimized-prereq"
+      },
+      {
+        "case_id": "QTY_SEGMENT_RATIO",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "solid_volume"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "4a³"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 5,
+        "search_engine": "optimized-prereq"
+      },
+      {
+        "case_id": "P4_C2_AXIS_POINT_SECTION",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "4π"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 5,
+        "search_engine": "optimized-prereq"
+      },
+      {
+        "case_id": "P4_C2_AXIS_RATIO_FRUSTUM",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "76π"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 9,
+        "search_engine": "optimized-prereq"
+      },
+      {
+        "case_id": "P4_C3_CONE_RIM_HEIGHT_RADIUS_SEG",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "90π"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 7,
+        "search_engine": "optimized-prereq"
+      },
+      {
+        "case_id": "P4_C4_CONE_CIRCUM_EXPLICIT_CENTER",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "25/8"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 4,
+        "search_engine": "optimized-prereq"
+      },
+      {
+        "case_id": "P4_C4_HOSTED_POLY_EXPLICIT_CENTER",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "circumscribed_sphere_radius"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "5√2/2"
+        },
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 3,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_valid": true,
+        "formation_steps_count": 17,
+        "search_engine": "optimized-prereq"
+      }
+    ],
+    "optimized-s2-prereq": [
+      {
+        "case_id": "ENT_PYRAMID",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "solid_volume"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "a³√3/6"
+        },
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_valid": true,
+        "formation_steps_count": 5,
+        "search_engine": "optimized-s2-prereq"
+      },
+      {
+        "case_id": "ENT_REGULAR_PYRAMID",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "solid_volume"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "4a³√7/3"
+        },
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_valid": true,
+        "formation_steps_count": 6,
+        "search_engine": "optimized-s2-prereq"
+      },
+      {
+        "case_id": "ENT_RIGHT_PRISM",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "solid_volume"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "3a³"
+        },
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_valid": true,
+        "formation_steps_count": 6,
+        "search_engine": "optimized-s2-prereq"
+      },
+      {
+        "case_id": "QTY_DIHEDRAL",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "solid_volume"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "a³√3"
+        },
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_valid": true,
+        "formation_steps_count": 5,
+        "search_engine": "optimized-s2-prereq"
+      },
+      {
+        "case_id": "SEC_POLY_PAR_PLANE",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "section_area"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "a²"
+        },
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_valid": true,
+        "formation_steps_count": 16,
+        "search_engine": "optimized-s2-prereq"
+      },
+      {
+        "case_id": "REL_POINT_REFLECTION",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "distance_point_plane"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "a√2"
+        },
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_valid": true,
+        "formation_steps_count": 8,
+        "search_engine": "optimized-s2-prereq"
+      },
+      {
+        "case_id": "GOAL_DIST_LINE_PLANE",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "distance_line_plane"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "3a/2"
+        },
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 2,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_valid": true,
+        "formation_steps_count": 8,
+        "search_engine": "optimized-s2-prereq"
+      },
+      {
+        "case_id": "GOAL_MULTI_3",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "solid_volume",
+          "segment_length",
+          "distance_point_plane"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q3": "a√3",
+          "q2": "a√17",
+          "q1": "8a³√3/3"
+        },
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 2,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_valid": true,
+        "formation_steps_count": 9,
+        "search_engine": "optimized-s2-prereq"
+      },
+      {
+        "case_id": "ENT_CYLINDER_NAMED",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "36πa³"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 3,
+        "search_engine": "optimized-s2-prereq"
+      },
+      {
+        "case_id": "ENT_CONE_NAMED",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "15π"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 3,
+        "search_engine": "optimized-s2-prereq"
+      },
+      {
+        "case_id": "ENT_SPHERE_NAMED",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal",
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal",
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "36πa²",
+          "q2": "36πa³"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 4,
+        "search_engine": "optimized-s2-prereq"
+      },
+      {
+        "case_id": "SEC_CURVED_AXIAL",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "24"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 5,
+        "search_engine": "optimized-s2-prereq"
+      },
+      {
+        "case_id": "SEC_CONE_RATIO_SUBSOLID",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "1/8"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 9,
+        "search_engine": "optimized-s2-prereq"
+      },
+      {
+        "case_id": "SEC_SPHERE_AT_DIST",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "16π"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 5,
+        "search_engine": "optimized-s2-prereq"
+      },
+      {
+        "case_id": "SEC_SPHERE_THROUGH_CENTER",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "16π"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 5,
+        "search_engine": "optimized-s2-prereq"
+      },
+      {
+        "case_id": "SEC_CURVED_PARALLEL_DIST",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "9π"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 5,
+        "search_engine": "optimized-s2-prereq"
+      },
+      {
+        "case_id": "GOAL_RESIDUAL_VOLUME",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "42π"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 9,
+        "search_engine": "optimized-s2-prereq"
+      },
+      {
+        "case_id": "GOAL_LENGTH_RATIO",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "1/2"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 8,
+        "search_engine": "optimized-s2-prereq"
+      },
+      {
+        "case_id": "ENT_OBLIQUE_PRISM",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "solid_volume"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "3a³"
+        },
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 2,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_valid": true,
+        "formation_steps_count": 8,
+        "search_engine": "optimized-s2-prereq"
+      },
+      {
+        "case_id": "ENT_HOSTED_INSCRIBED_SPHERE",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "inscribed_sphere_radius"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "a"
+        },
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_valid": true,
+        "formation_steps_count": 9,
+        "search_engine": "optimized-s2-prereq"
+      },
+      {
+        "case_id": "ENT_MULTI_SOLID",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "solid_volume"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "4a³/3"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 8,
+        "search_engine": "optimized-s2-prereq"
+      },
+      {
+        "case_id": "QTY_SEGMENT_RATIO",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "solid_volume"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "4a³"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 5,
+        "search_engine": "optimized-s2-prereq"
+      },
+      {
+        "case_id": "P4_C2_AXIS_POINT_SECTION",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "4π"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 5,
+        "search_engine": "optimized-s2-prereq"
+      },
+      {
+        "case_id": "P4_C2_AXIS_RATIO_FRUSTUM",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "76π"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 9,
+        "search_engine": "optimized-s2-prereq"
+      },
+      {
+        "case_id": "P4_C3_CONE_RIM_HEIGHT_RADIUS_SEG",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "90π"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 7,
+        "search_engine": "optimized-s2-prereq"
+      },
+      {
+        "case_id": "P4_C4_CONE_CIRCUM_EXPLICIT_CENTER",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "25/8"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 4,
+        "search_engine": "optimized-s2-prereq"
+      },
+      {
+        "case_id": "P4_C4_HOSTED_POLY_EXPLICIT_CENTER",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "circumscribed_sphere_radius"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "5√2/2"
+        },
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 3,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_valid": true,
+        "formation_steps_count": 17,
+        "search_engine": "optimized-s2-prereq"
+      }
+    ],
+    "optimized-deep-prereq": [
+      {
+        "case_id": "ENT_PYRAMID",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "solid_volume"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "a³√3/6"
+        },
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_valid": true,
+        "formation_steps_count": 5,
+        "search_engine": "optimized-deep-prereq"
+      },
+      {
+        "case_id": "ENT_REGULAR_PYRAMID",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "solid_volume"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "4a³√7/3"
+        },
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_valid": true,
+        "formation_steps_count": 6,
+        "search_engine": "optimized-deep-prereq"
+      },
+      {
+        "case_id": "ENT_RIGHT_PRISM",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "solid_volume"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "3a³"
+        },
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_valid": true,
+        "formation_steps_count": 6,
+        "search_engine": "optimized-deep-prereq"
+      },
+      {
+        "case_id": "QTY_DIHEDRAL",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "solid_volume"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "a³√3"
+        },
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_valid": true,
+        "formation_steps_count": 5,
+        "search_engine": "optimized-deep-prereq"
+      },
+      {
+        "case_id": "SEC_POLY_PAR_PLANE",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "section_area"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "a²"
+        },
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_valid": true,
+        "formation_steps_count": 16,
+        "search_engine": "optimized-deep-prereq"
+      },
+      {
+        "case_id": "REL_POINT_REFLECTION",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "distance_point_plane"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "a√2"
+        },
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_valid": true,
+        "formation_steps_count": 8,
+        "search_engine": "optimized-deep-prereq"
+      },
+      {
+        "case_id": "GOAL_DIST_LINE_PLANE",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "distance_line_plane"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "3a/2"
+        },
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 2,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_valid": true,
+        "formation_steps_count": 8,
+        "search_engine": "optimized-deep-prereq"
+      },
+      {
+        "case_id": "GOAL_MULTI_3",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "solid_volume",
+          "segment_length",
+          "distance_point_plane"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q3": "a√3",
+          "q2": "a√17",
+          "q1": "8a³√3/3"
+        },
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 2,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_valid": true,
+        "formation_steps_count": 9,
+        "search_engine": "optimized-deep-prereq"
+      },
+      {
+        "case_id": "ENT_CYLINDER_NAMED",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "36πa³"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 3,
+        "search_engine": "optimized-deep-prereq"
+      },
+      {
+        "case_id": "ENT_CONE_NAMED",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "15π"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 3,
+        "search_engine": "optimized-deep-prereq"
+      },
+      {
+        "case_id": "ENT_SPHERE_NAMED",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal",
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal",
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "36πa²",
+          "q2": "36πa³"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 4,
+        "search_engine": "optimized-deep-prereq"
+      },
+      {
+        "case_id": "SEC_CURVED_AXIAL",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "24"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 5,
+        "search_engine": "optimized-deep-prereq"
+      },
+      {
+        "case_id": "SEC_CONE_RATIO_SUBSOLID",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "1/8"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 9,
+        "search_engine": "optimized-deep-prereq"
+      },
+      {
+        "case_id": "SEC_SPHERE_AT_DIST",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "16π"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 5,
+        "search_engine": "optimized-deep-prereq"
+      },
+      {
+        "case_id": "SEC_SPHERE_THROUGH_CENTER",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "16π"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 5,
+        "search_engine": "optimized-deep-prereq"
+      },
+      {
+        "case_id": "SEC_CURVED_PARALLEL_DIST",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "9π"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 5,
+        "search_engine": "optimized-deep-prereq"
+      },
+      {
+        "case_id": "GOAL_RESIDUAL_VOLUME",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "42π"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 9,
+        "search_engine": "optimized-deep-prereq"
+      },
+      {
+        "case_id": "GOAL_LENGTH_RATIO",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "1/2"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 8,
+        "search_engine": "optimized-deep-prereq"
+      },
+      {
+        "case_id": "ENT_OBLIQUE_PRISM",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "solid_volume"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "3a³"
+        },
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 2,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_valid": true,
+        "formation_steps_count": 8,
+        "search_engine": "optimized-deep-prereq"
+      },
+      {
+        "case_id": "ENT_HOSTED_INSCRIBED_SPHERE",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "inscribed_sphere_radius"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "a"
+        },
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_valid": true,
+        "formation_steps_count": 9,
+        "search_engine": "optimized-deep-prereq"
+      },
+      {
+        "case_id": "ENT_MULTI_SOLID",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "solid_volume"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "4a³/3"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 8,
+        "search_engine": "optimized-deep-prereq"
+      },
+      {
+        "case_id": "QTY_SEGMENT_RATIO",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "solid_volume"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "4a³"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 5,
+        "search_engine": "optimized-deep-prereq"
+      },
+      {
+        "case_id": "P4_C2_AXIS_POINT_SECTION",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "4π"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 5,
+        "search_engine": "optimized-deep-prereq"
+      },
+      {
+        "case_id": "P4_C2_AXIS_RATIO_FRUSTUM",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "76π"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 9,
+        "search_engine": "optimized-deep-prereq"
+      },
+      {
+        "case_id": "P4_C3_CONE_RIM_HEIGHT_RADIUS_SEG",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "90π"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 7,
+        "search_engine": "optimized-deep-prereq"
+      },
+      {
+        "case_id": "P4_C4_CONE_CIRCUM_EXPLICIT_CENTER",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "25/8"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 4,
+        "search_engine": "optimized-deep-prereq"
+      },
+      {
+        "case_id": "P4_C4_HOSTED_POLY_EXPLICIT_CENTER",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "circumscribed_sphere_radius"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "5√2/2"
+        },
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 3,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_valid": true,
+        "formation_steps_count": 17,
+        "search_engine": "optimized-deep-prereq"
+      }
+    ],
+    "optimized-s2-deep-prereq": [
+      {
+        "case_id": "ENT_PYRAMID",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "solid_volume"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "a³√3/6"
+        },
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_valid": true,
+        "formation_steps_count": 5,
+        "search_engine": "optimized-s2-deep-prereq"
+      },
+      {
+        "case_id": "ENT_REGULAR_PYRAMID",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "solid_volume"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "4a³√7/3"
+        },
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_valid": true,
+        "formation_steps_count": 6,
+        "search_engine": "optimized-s2-deep-prereq"
+      },
+      {
+        "case_id": "ENT_RIGHT_PRISM",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "solid_volume"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "3a³"
+        },
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_valid": true,
+        "formation_steps_count": 6,
+        "search_engine": "optimized-s2-deep-prereq"
+      },
+      {
+        "case_id": "QTY_DIHEDRAL",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "solid_volume"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "a³√3"
+        },
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_valid": true,
+        "formation_steps_count": 5,
+        "search_engine": "optimized-s2-deep-prereq"
+      },
+      {
+        "case_id": "SEC_POLY_PAR_PLANE",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "section_area"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "a²"
+        },
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_valid": true,
+        "formation_steps_count": 16,
+        "search_engine": "optimized-s2-deep-prereq"
+      },
+      {
+        "case_id": "REL_POINT_REFLECTION",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "distance_point_plane"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "a√2"
+        },
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_valid": true,
+        "formation_steps_count": 8,
+        "search_engine": "optimized-s2-deep-prereq"
+      },
+      {
+        "case_id": "GOAL_DIST_LINE_PLANE",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "distance_line_plane"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "3a/2"
+        },
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 2,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_valid": true,
+        "formation_steps_count": 8,
+        "search_engine": "optimized-s2-deep-prereq"
+      },
+      {
+        "case_id": "GOAL_MULTI_3",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "solid_volume",
+          "segment_length",
+          "distance_point_plane"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q3": "a√3",
+          "q2": "a√17",
+          "q1": "8a³√3/3"
+        },
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 2,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_valid": true,
+        "formation_steps_count": 9,
+        "search_engine": "optimized-s2-deep-prereq"
+      },
+      {
+        "case_id": "ENT_CYLINDER_NAMED",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "36πa³"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 3,
+        "search_engine": "optimized-s2-deep-prereq"
+      },
+      {
+        "case_id": "ENT_CONE_NAMED",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "15π"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 3,
+        "search_engine": "optimized-s2-deep-prereq"
+      },
+      {
+        "case_id": "ENT_SPHERE_NAMED",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal",
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal",
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "36πa²",
+          "q2": "36πa³"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 4,
+        "search_engine": "optimized-s2-deep-prereq"
+      },
+      {
+        "case_id": "SEC_CURVED_AXIAL",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "24"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 5,
+        "search_engine": "optimized-s2-deep-prereq"
+      },
+      {
+        "case_id": "SEC_CONE_RATIO_SUBSOLID",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "1/8"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 9,
+        "search_engine": "optimized-s2-deep-prereq"
+      },
+      {
+        "case_id": "SEC_SPHERE_AT_DIST",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "16π"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 5,
+        "search_engine": "optimized-s2-deep-prereq"
+      },
+      {
+        "case_id": "SEC_SPHERE_THROUGH_CENTER",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "16π"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 5,
+        "search_engine": "optimized-s2-deep-prereq"
+      },
+      {
+        "case_id": "SEC_CURVED_PARALLEL_DIST",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "9π"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 5,
+        "search_engine": "optimized-s2-deep-prereq"
+      },
+      {
+        "case_id": "GOAL_RESIDUAL_VOLUME",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "42π"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 9,
+        "search_engine": "optimized-s2-deep-prereq"
+      },
+      {
+        "case_id": "GOAL_LENGTH_RATIO",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "1/2"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 8,
+        "search_engine": "optimized-s2-deep-prereq"
+      },
+      {
+        "case_id": "ENT_OBLIQUE_PRISM",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "solid_volume"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "3a³"
+        },
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 2,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_valid": true,
+        "formation_steps_count": 8,
+        "search_engine": "optimized-s2-deep-prereq"
+      },
+      {
+        "case_id": "ENT_HOSTED_INSCRIBED_SPHERE",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "inscribed_sphere_radius"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "a"
+        },
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_valid": true,
+        "formation_steps_count": 9,
+        "search_engine": "optimized-s2-deep-prereq"
+      },
+      {
+        "case_id": "ENT_MULTI_SOLID",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "solid_volume"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "4a³/3"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 8,
+        "search_engine": "optimized-s2-deep-prereq"
+      },
+      {
+        "case_id": "QTY_SEGMENT_RATIO",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "solid_volume"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "4a³"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 5,
+        "search_engine": "optimized-s2-deep-prereq"
+      },
+      {
+        "case_id": "P4_C2_AXIS_POINT_SECTION",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "4π"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 5,
+        "search_engine": "optimized-s2-deep-prereq"
+      },
+      {
+        "case_id": "P4_C2_AXIS_RATIO_FRUSTUM",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "76π"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 9,
+        "search_engine": "optimized-s2-deep-prereq"
+      },
+      {
+        "case_id": "P4_C3_CONE_RIM_HEIGHT_RADIUS_SEG",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "90π"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 7,
+        "search_engine": "optimized-s2-deep-prereq"
+      },
+      {
+        "case_id": "P4_C4_CONE_CIRCUM_EXPLICIT_CENTER",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [
+          "unsupported_goal"
+        ],
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "25/8"
+        },
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null,
+        "scene3d_valid": true,
+        "formation_steps_count": 4,
+        "search_engine": "optimized-s2-deep-prereq"
+      },
+      {
+        "case_id": "P4_C4_HOSTED_POLY_EXPLICIT_CENTER",
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_unsupported_goals": [],
+        "bridge_goal_kinds": [
+          "circumscribed_sphere_radius"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "ss2_answers": {
+          "q1": "5√2/2"
+        },
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 3,
+        "dc_answer_agreement": "EQUIVALENT",
+        "scene3d_valid": true,
+        "formation_steps_count": 17,
+        "search_engine": "optimized-s2-deep-prereq"
+      }
+    ]
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "schema": "p10-internal-holdout-lock/1",
+  "locked_at_utc": "2026-12-06T03:57:47.441568+00:00",
+  "note": "Locked BEFORE Step 5 Run 2A (half) and Run 2B (full) training.",
+  "holdout_rel": "<AXO_STORAGE>/research/SS1/semantic-learning-generalization-20261206/dataset/holdout.jsonl",
+  "holdout_sha256": "f49b85e5d8721e56be1827c42c02fdc47b1b4c26942702c603dd4eab7d59e87b",
+  "val_labels_sha256": "81008f01827a7ae29289af8a58d90db337ddee73c2b80988fa6babb58a47132e",
+  "train_r2_sha256": "3cc3c7dba035921405218723eba60dd354de806c5ec48e8ad0efe5a115ebd63e",
+  "train_r2_half_sha256": "cfe0d690fb7326cd1ed48f3d9d54980895b42230aebd53c152e2dbbfc2e6accd",
+  "wire_r2_sha256": "1611af1c6110cfff8b8714d1e658c865f629f90fab918ed92f1efa8e71c1f04d",
+  "evaluator_sha256": "7370863099c6b3ad908caf8d1694fee0f5285dfb8fce08d2c72526c2618c4236",
+  "scorer_sha256": "4acc76af0a4beb7c796eb7cfc078ed765953b10e2f3c8fcd1787aab9b74420c0",
+  "scorer_selfcheck": "PASS",
+  "counts": {
+    "train_r2_verified": 227,
+    "v10_replay": 32,
+    "train_total": 259,
+    "train_half_total": 130,
+    "val_r2": 40,
+    "holdout_total": 69,
+    "holdout_by_stratum": {
+      "S1_language": 18,
+      "S2_compositional": 18,
+      "S3_unseen_host_goal": 16,
+      "S4_hard_negative": 17
+    },
+    "train_by_stage": {
+      "1": 18,
+      "2": 105,
+      "4": 13,
+      "3": 22,
+      "5": 51,
+      "7": 18
+    },
+    "train_by_host": {
+      "tetrahedron": 32,
+      "square_pyramid": 32,
+      "right_prism": 35,
+      "oblique_prism": 30,
+      "cube": 26,
+      "cuboid": 32,
+      "cone": 6,
+      "cylinder": 10,
+      "sphere": 6,
+      "undefined_plane": 6,
+      "ambiguous_midpoint": 6,
+      "unsupported_surface": 6
+    }
+  },
+  "dedup_and_nonoverlap": {
+    "exact_overlap_train_val": 0,
+    "exact_overlap_train_holdout": 0,
+    "exact_overlap_val_holdout": 0,
+    "skeleton_overlap_train_val": 0,
+    "skeleton_overlap_train_holdout": 0,
+    "skeleton_overlap_val_holdout": 0,
+    "historical_exact_overlap_train": 0,
+    "historical_exact_overlap_val": 0,
+    "historical_exact_overlap_holdout": 0,
+    "protected_overlap": "NOT_MEASURED"
+  }
+}

@@ -1,0 +1,182 @@
+{
+  "schema": "p13-linux-4c4g-qualification/1",
+  "workstream": "O",
+  "arm": "Arm_H_P11Q5_F3_bounded_fallback_r2_v10",
+  "linux_in_container_verification": {
+    "passed_checks": [
+      "fastapi_health_200",
+      "cycle1_vn20_existential_and_guard",
+      "cycle1_dynamic_r2_gbnf_poly_guard",
+      "cycle1_f3_wire_identity_disjoint"
+    ],
+    "all_passed": true
+  },
+  "live_probes": {
+    "total": 10,
+    "positive_served": 7,
+    "positive_total": 7,
+    "negative_refused": 3,
+    "negative_total": 3,
+    "wrong_served": 0,
+    "wall_s": 25.97,
+    "cpu_s_per_req": 8.207,
+    "rows": [
+      {
+        "case_id": "L4-PAR-01",
+        "expected_status": "SERVED",
+        "actual_status": "SERVED",
+        "correct_status": true,
+        "wrong_served": false,
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+        "wire_fallback_attempted": null,
+        "refusal_code": null,
+        "answers": {
+          "q1": "6a√22/11"
+        },
+        "e2e_ms": 119.16
+      },
+      {
+        "case_id": "L4-EX-01_existential",
+        "expected_status": "SERVED",
+        "actual_status": "SERVED",
+        "correct_status": true,
+        "wrong_served": false,
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+        "wire_fallback_attempted": null,
+        "refusal_code": null,
+        "answers": {
+          "q1": "60a/13"
+        },
+        "e2e_ms": 60.23
+      },
+      {
+        "case_id": "L4-META-01_cube_nonum",
+        "expected_status": "SERVED",
+        "actual_status": "SERVED",
+        "correct_status": true,
+        "wrong_served": false,
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+        "wire_fallback_attempted": null,
+        "refusal_code": null,
+        "answers": {
+          "q1": "cos²=1/3"
+        },
+        "e2e_ms": 126.75
+      },
+      {
+        "case_id": "L4-SLM-01",
+        "expected_status": "SERVED",
+        "actual_status": "SERVED",
+        "correct_status": true,
+        "wrong_served": false,
+        "chosen_route": "LOCAL_SLM_FALLBACK",
+        "extraction_mode": "LOCAL_SLM_GROUNDED",
+        "wire_fallback_attempted": null,
+        "refusal_code": null,
+        "answers": {
+          "q1": "6a√37/37"
+        },
+        "e2e_ms": 9659.29
+      },
+      {
+        "case_id": "L4-SLM-02_ren",
+        "expected_status": "SERVED",
+        "actual_status": "SERVED",
+        "correct_status": true,
+        "wrong_served": false,
+        "chosen_route": "LOCAL_SLM_FALLBACK",
+        "extraction_mode": "LOCAL_SLM_GROUNDED",
+        "wire_fallback_attempted": null,
+        "refusal_code": null,
+        "answers": {
+          "q1": "6a√37/37"
+        },
+        "e2e_ms": 4524.68
+      },
+      {
+        "case_id": "L4-CON-02",
+        "expected_status": "SERVED",
+        "actual_status": "SERVED",
+        "correct_status": true,
+        "wrong_served": false,
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+        "wire_fallback_attempted": null,
+        "refusal_code": null,
+        "answers": {},
+        "e2e_ms": 49.71
+      },
+      {
+        "case_id": "L4-SIM-01",
+        "expected_status": "SERVED",
+        "actual_status": "SERVED",
+        "correct_status": true,
+        "wrong_served": false,
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+        "wire_fallback_attempted": null,
+        "refusal_code": null,
+        "answers": {
+          "q1": "cos²=0"
+        },
+        "e2e_ms": 75.94
+      },
+      {
+        "case_id": "L4-NEG-01",
+        "expected_status": "REFUSED",
+        "actual_status": "REFUSED",
+        "correct_status": true,
+        "wrong_served": false,
+        "chosen_route": "LOCAL_AMBIGUOUS_CLARIFICATION",
+        "extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+        "wire_fallback_attempted": null,
+        "refusal_code": "MISSING_DIMENSION",
+        "answers": null,
+        "e2e_ms": 59.52
+      },
+      {
+        "case_id": "L4-NEG-02_sm_eq_ma",
+        "expected_status": "REFUSED",
+        "actual_status": "REFUSED",
+        "correct_status": true,
+        "wrong_served": false,
+        "chosen_route": "LOCAL_SLM_FALLBACK",
+        "extraction_mode": "LOCAL_SLM_GROUNDED",
+        "wire_fallback_attempted": null,
+        "refusal_code": "SOURCE_OBJECT_MISMATCH",
+        "answers": null,
+        "e2e_ms": 7061.32
+      },
+      {
+        "case_id": "L4-NEG-03",
+        "expected_status": "REFUSED",
+        "actual_status": "REFUSED",
+        "correct_status": true,
+        "wrong_served": false,
+        "chosen_route": "LOCAL_SLM_FALLBACK",
+        "extraction_mode": "LOCAL_SLM_GROUNDED",
+        "wire_fallback_attempted": null,
+        "refusal_code": "QUESTION_CONTEXT_UNSUPPORTED",
+        "answers": null,
+        "e2e_ms": 4054.19
+      }
+    ]
+  },
+  "resources": {
+    "cgroup_peak_mib": 1076.3,
+    "memory_limit_mib": 4096,
+    "oom_kill": 0,
+    "worker_process_leaked": false
+  },
+  "docker_image": "sha256:614de08fe5317d8caac65ec01ef1a0d262624d72fbed17278972432c277f7cf6",
+  "docker_server": "29.10.1 linux",
+  "container_constraints": {
+    "cpus": 4,
+    "memory": "4g",
+    "memory_swap": "4g",
+    "network": "none"
+  }
+}

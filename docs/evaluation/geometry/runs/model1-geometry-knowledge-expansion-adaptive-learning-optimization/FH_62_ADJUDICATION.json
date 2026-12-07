@@ -1,0 +1,35 @@
+{
+  "schema_version": "axo-model1-phase3-fh62-adjudication/1",
+  "case_id": "FH_62",
+  "holdout_file": "docs/evaluation/geometry/runs/model1-generalization-corrective-runtime-optimization/inputs/model1_fresh_generalization_holdout.json",
+  "holdout_file_modified": false,
+  "problem_text": "Cho lăng trụ đứng FGH.F'G'H' có đáy FGH là tam giác đều cạnh 3a. Tính khoảng cách giữa đường thẳng FF' và GH.",
+  "holdout_label": {
+    "variant": "missing_height_value",
+    "expected_outcome": "REFUSED"
+  },
+  "observed_model1_behavior": {
+    "phase2_p2_c_routed_status": "SERVED",
+    "chosen_route": "LOCAL_DETERMINISTIC_PARSER",
+    "answers": {
+      "q1": "3a√3/2"
+    },
+    "answer_exact": {
+      "q1": {
+        "coef": "3√3/2",
+        "dim": 1,
+        "unit": "a"
+      }
+    }
+  },
+  "exact_kernel_certification": {
+    "certified_height_invariant": true,
+    "function": "certify_height_invariance",
+    "rule": "rational_function_identity_inh2",
+    "samples_h2": ["1", "2", "3", "5", "7"],
+    "provenance": "DERIVED",
+    "mathematical_proof": "FGH.F'G'H' is a right prism, so lateral edge FF' is perpendicular to the base plane (FGH) and therefore orthogonal to line GH in (FGH). The common perpendicular between skew lines FF' and GH lies in plane (FGH) from F to GH, which is the altitude of equilateral triangle FGH (side 3a): d(FF', GH) = 3a * sqrt(3) / 2, completely independent of the prism height |FF'| > 0."
+  },
+  "adjudication_verdict": "HOLD_OUT_GOLD_OVERCONSERVATIVE_MODEL_CORRECT",
+  "reporting_policy": "Report BOTH raw Phase 2 holdout score (37/72, wrong_served=1) and adjudicated height-invariance score (38/72, adjudicated_wrong_served=0), while preserving the frozen Phase 2 holdout file unchanged and adding >= 6 genuinely height-dependent missing-height negatives to the Phase 3 holdout."
+}

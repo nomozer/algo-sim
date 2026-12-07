@@ -1,0 +1,17 @@
+{
+  "schema": "axo-holdout-lock/1",
+  "dataset_path": "docs/evaluation/geometry/runs/model1-geometry-knowledge-expansion-adaptive-learning-optimization/inputs/model1_phase3_capability_holdout.json",
+  "dataset_sha256": "eb2e6ac826f26aab2850bb11d1e79c60137ea8867129031cf6ae5c91839a3f8b",
+  "locked_at_utc": "2026-12-03T17:09:36Z",
+  "locked_prior_to_model1_eval": true,
+  "total_cases": 88,
+  "positive_cases": 64,
+  "negative_or_oos_cases": 24,
+  "missing_height_negative_cases": 6,
+  "zero_leakage_verified": true,
+  "protocol_rules": [
+    "Single-shot evaluation only after Phase 3 knowledge, training, and runtime freeze.",
+    "No normalizer rules, parser rules, or training rows may be added or edited from Phase 3 holdout failures.",
+    "Distinguished explicitly from INDEPENDENT_H1_VALIDATION (= NOT_MEASURED)."
+  ]
+}

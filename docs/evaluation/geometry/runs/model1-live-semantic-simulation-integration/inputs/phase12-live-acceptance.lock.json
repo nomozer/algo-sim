@@ -1,0 +1,709 @@
+{
+  "schema": "p12-live-acceptance-lock/1",
+  "adjudication_status": "HUMAN_REVIEW_PENDING",
+  "count": 24,
+  "non_overlap_verified": {
+    "exact_or_norm_overlap_with_p9_p10_p11": 0,
+    "skeleton_overlap_with_p9_p10_p11": 0,
+    "internal_duplicates": 0,
+    "protected_h1_overlap": "NOT_MEASURED (H-1 never accessed)"
+  },
+  "cases": [
+    {
+      "case_id": "P12L-PAR-01",
+      "stratum": "parser_only",
+      "expected_status": "SERVED",
+      "expected_route_family": "LOCAL_PARSER",
+      "adjudication_status": "HUMAN_REVIEW_PENDING",
+      "text": "Cho hình chóp M.NPQR có đáy NPQR là hình vuông cạnh 4a, MN vuông góc với (NPQR) và MN = 6a. Tính khoảng cách từ N đến mặt phẳng (MPR).",
+      "expected": {
+        "solid": "M.NPQR",
+        "entities": [
+          "M",
+          "N",
+          "P",
+          "Q",
+          "R"
+        ],
+        "premises": [
+          "square(NPQR,4a)",
+          "perp(MN,(NPQR))",
+          "len(MN,6a)"
+        ],
+        "goals": [
+          "distance(N,(MPR))"
+        ],
+        "witnesses": [
+          "foot_on_(MPR)",
+          "segment_perp"
+        ]
+      }
+    },
+    {
+      "case_id": "P12L-PAR-02",
+      "stratum": "parser_only",
+      "expected_status": "SERVED",
+      "expected_route_family": "LOCAL_PARSER",
+      "adjudication_status": "HUMAN_REVIEW_PENDING",
+      "text": "Cho hình lăng trụ đứng ABC.A'B'C' có đáy ABC là tam giác vuông tại A, AB = 3a, AC = 4a và AA' = 5a. Tính góc giữa đường thẳng A'C và mặt phẳng (ABC).",
+      "expected": {
+        "solid": "ABC.A'B'C'",
+        "entities": [
+          "A",
+          "B",
+          "C",
+          "A'",
+          "B'",
+          "C'"
+        ],
+        "premises": [
+          "right_prism",
+          "right_angle(A)",
+          "len(AB,3a)",
+          "len(AC,4a)",
+          "len(AA',5a)"
+        ],
+        "goals": [
+          "angle(A'C,(ABC))"
+        ],
+        "witnesses": [
+          "projection_C_A'C",
+          "right_triangle_CAA'"
+        ]
+      }
+    },
+    {
+      "case_id": "P12L-PAR-03",
+      "stratum": "parser_only",
+      "expected_status": "SERVED",
+      "expected_route_family": "LOCAL_PARSER",
+      "adjudication_status": "HUMAN_REVIEW_PENDING",
+      "text": "Cho tứ diện D.EFG có đáy EFG là tam giác vuông tại E, EF = 5a, EG = 8a, DE vuông góc với (EFG) và DE = 9a. Tính thể tích khối tứ diện D.EFG.",
+      "expected": {
+        "solid": "D.EFG",
+        "entities": [
+          "D",
+          "E",
+          "F",
+          "G"
+        ],
+        "premises": [
+          "right_angle(E)",
+          "len(EF,5a)",
+          "len(EG,8a)",
+          "perp(DE,(EFG))",
+          "len(DE,9a)"
+        ],
+        "goals": [
+          "volume(D.EFG)"
+        ],
+        "witnesses": [
+          "base_area_EFG",
+          "height_DE"
+        ]
+      }
+    },
+    {
+      "case_id": "P12L-PAR-04",
+      "stratum": "parser_only",
+      "expected_status": "SERVED",
+      "expected_route_family": "LOCAL_PARSER",
+      "adjudication_status": "HUMAN_REVIEW_PENDING",
+      "text": "Cho hình chóp K.UVWT có đáy UVWT là hình chữ nhật với UV = 6a, UT = 8a, KU vuông góc với (UVWT) và KU = 10a. Tính thể tích khối chóp K.UVWT.",
+      "expected": {
+        "solid": "K.UVWT",
+        "entities": [
+          "K",
+          "U",
+          "V",
+          "W",
+          "T"
+        ],
+        "premises": [
+          "rectangle(UVWT)",
+          "len(UV,6a)",
+          "len(UT,8a)",
+          "perp(KU,(UVWT))",
+          "len(KU,10a)"
+        ],
+        "goals": [
+          "volume(K.UVWT)"
+        ],
+        "witnesses": [
+          "base_UVWT",
+          "height_KU"
+        ]
+      }
+    },
+    {
+      "case_id": "P12L-SLM-01",
+      "stratum": "slm_escalated",
+      "expected_status": "SERVED",
+      "expected_route_family": "LOCAL_SLM",
+      "adjudication_status": "HUMAN_REVIEW_PENDING",
+      "text": "Trong không gian cho tứ diện O.MNP có OM vuông góc với mặt phẳng (MNP). Biết độ dài OM bằng 3a/2, tam giác MNP vuông tại M với MN = a√3 và MP = 2a. Gọi I là trung điểm của cạnh NP. Hãy tính khoảng cách từ điểm M đến mặt phẳng (ONI).",
+      "expected": {
+        "solid": "O.MNP",
+        "entities": [
+          "O",
+          "M",
+          "N",
+          "P",
+          "I"
+        ],
+        "premises": [
+          "perp(OM,(MNP))",
+          "len(OM,3a/2)",
+          "right_angle(M)",
+          "len(MN,a√3)",
+          "len(MP,2a)",
+          "midpoint(I,NP)"
+        ],
+        "goals": [
+          "distance(M,(ONI))"
+        ],
+        "witnesses": [
+          "midpoint_I",
+          "foot_on_(ONI)"
+        ]
+      }
+    },
+    {
+      "case_id": "P12L-SLM-02",
+      "stratum": "slm_escalated",
+      "expected_status": "SERVED",
+      "expected_route_family": "LOCAL_SLM",
+      "adjudication_status": "HUMAN_REVIEW_PENDING",
+      "text": "Xét khối chóp S.ABCD với đáy ABCD là hình vuông có cạnh bằng 2a. Cạnh bên SA = 2a√3 và vuông góc với mặt đáy (ABCD). Gọi H là hình chiếu vuông góc của A lên cạnh SB, đồng thời gọi K là trung điểm của đoạn thẳng SD. Xác định khoảng cách từ điểm H đến mặt phẳng (ABCD).",
+      "expected": {
+        "solid": "S.ABCD",
+        "entities": [
+          "S",
+          "A",
+          "B",
+          "C",
+          "D",
+          "H",
+          "K"
+        ],
+        "premises": [
+          "square(ABCD,2a)",
+          "len(SA,2a√3)",
+          "perp(SA,(ABCD))",
+          "proj(H,A,SB)",
+          "midpoint(K,SD)"
+        ],
+        "goals": [
+          "distance(H,(ABCD))"
+        ],
+        "witnesses": [
+          "foot_H_on_SB",
+          "midpoint_K",
+          "proj_H_to_base"
+        ]
+      }
+    },
+    {
+      "case_id": "P12L-SLM-03",
+      "stratum": "slm_escalated",
+      "expected_status": "SERVED",
+      "expected_route_family": "LOCAL_SLM",
+      "adjudication_status": "HUMAN_REVIEW_PENDING",
+      "text": "Bài toán cho hình chóp P.EFGH có đáy EFGH là hình vuông cạnh 4a. Biết PE vuông góc với (EFGH) và góc giữa đường thẳng PG với mặt phẳng (EFGH) bằng 45°. Tìm thể tích khối chóp P.EFGH.",
+      "expected": {
+        "solid": "P.EFGH",
+        "entities": [
+          "P",
+          "E",
+          "F",
+          "G",
+          "H"
+        ],
+        "premises": [
+          "square(EFGH,4a)",
+          "perp(PE,(EFGH))",
+          "angle(PG,(EFGH),45deg)"
+        ],
+        "goals": [
+          "volume(P.EFGH)"
+        ],
+        "witnesses": [
+          "angle_PG_EG",
+          "height_PE"
+        ]
+      }
+    },
+    {
+      "case_id": "P12L-SLM-04",
+      "stratum": "slm_escalated",
+      "expected_status": "SERVED",
+      "expected_route_family": "LOCAL_SLM",
+      "adjudication_status": "HUMAN_REVIEW_PENDING",
+      "text": "Trong không gian, xét hình lập phương DEFG.D'E'F'G' có cạnh bằng 6a. Gọi Q là trung điểm của DD'. Tính khoảng cách giữa hai đường thẳng chéo nhau EQ và F'G' và tính góc giữa D'F với mặt phẳng (DEFG).",
+      "expected": {
+        "solid": "DEFG.D'E'F'G'",
+        "entities": [
+          "D",
+          "E",
+          "F",
+          "G",
+          "D'",
+          "E'",
+          "F'",
+          "G'",
+          "Q"
+        ],
+        "premises": [
+          "cube(6a)",
+          "midpoint(Q,DD')"
+        ],
+        "goals": [
+          "distance(EQ,F'G')",
+          "angle(D'F,(DEFG))"
+        ],
+        "witnesses": [
+          "skew_perp_segment",
+          "proj_D'F_DF"
+        ]
+      }
+    },
+    {
+      "case_id": "P12L-SLM-05",
+      "stratum": "slm_escalated",
+      "expected_status": "SERVED",
+      "expected_route_family": "LOCAL_SLM",
+      "adjudication_status": "HUMAN_REVIEW_PENDING",
+      "text": "Cho khối lăng trụ đứng UVW.U'V'W' có tam giác UVW cân tại U với UV = UW = 5a, góc ở đỉnh tại U bằng 120°, và cạnh bên UU' = 4a. Tính thể tích khối lăng trụ và diện tích thiết diện khi cắt khối bởi mặt phẳng (U'VW).",
+      "expected": {
+        "solid": "UVW.U'V'W'",
+        "entities": [
+          "U",
+          "V",
+          "W",
+          "U'",
+          "V'",
+          "W'"
+        ],
+        "premises": [
+          "right_prism",
+          "len(UV,5a)",
+          "len(UW,5a)",
+          "angle(VUW,120deg)",
+          "len(UU',4a)"
+        ],
+        "goals": [
+          "volume(UVW.U'V'W')",
+          "section_area((U'VW))"
+        ],
+        "witnesses": [
+          "section_triangle_U'VW",
+          "prism_volume"
+        ]
+      }
+    },
+    {
+      "case_id": "P12L-SLM-06",
+      "stratum": "slm_escalated",
+      "expected_status": "SERVED",
+      "expected_route_family": "LOCAL_SLM",
+      "adjudication_status": "HUMAN_REVIEW_PENDING",
+      "text": "Xét hình nón có đỉnh I, chiều cao h = 8a và bán kính đáy r = 6a. Mặt phẳng chứa trục cắt hình nón theo thiết diện là tam giác đều hay tam giác cân? Hãy tính diện tích thiết diện qua trục và thể tích khối nón đó.",
+      "expected": {
+        "solid": "cone(I,h=8a,r=6a)",
+        "entities": [
+          "I"
+        ],
+        "premises": [
+          "cone",
+          "height=8a",
+          "radius=6a"
+        ],
+        "goals": [
+          "axial_section_area",
+          "volume"
+        ],
+        "witnesses": [
+          "axial_triangle",
+          "cone_height_radius"
+        ]
+      }
+    },
+    {
+      "case_id": "P12L-SLM-07",
+      "stratum": "slm_escalated",
+      "expected_status": "SERVED",
+      "expected_route_family": "LOCAL_SLM",
+      "adjudication_status": "HUMAN_REVIEW_PENDING",
+      "text": "Một hình trụ tròn xoay có chiều cao h = 10a và bán kính đáy r = 3a. Hãy tính diện tích xung quanh và thể tích của khối trụ đã cho.",
+      "expected": {
+        "solid": "cylinder(h=10a,r=3a)",
+        "entities": [],
+        "premises": [
+          "cylinder",
+          "height=10a",
+          "radius=3a"
+        ],
+        "goals": [
+          "lateral_area",
+          "volume"
+        ],
+        "witnesses": [
+          "cylinder_shell",
+          "base_circles"
+        ]
+      }
+    },
+    {
+      "case_id": "P12L-SLM-08",
+      "stratum": "slm_escalated",
+      "expected_status": "SERVED",
+      "expected_route_family": "LOCAL_SLM",
+      "adjudication_status": "HUMAN_REVIEW_PENDING",
+      "text": "Cho hình chóp S.ABC có đáy ABC là tam giác vuông tại B, cạnh AB = 6a, BC = 8a, SA vuông góc với (ABC) và SA = 10a. Gọi (T) là mặt cầu ngoại tiếp hình chóp S.ABC. Tính bán kính mặt cầu (T).",
+      "expected": {
+        "solid": [
+          "S.ABC",
+          "(T)"
+        ],
+        "entities": [
+          "S",
+          "A",
+          "B",
+          "C"
+        ],
+        "premises": [
+          "right_angle(B)",
+          "len(AB,6a)",
+          "len(BC,8a)",
+          "perp(SA,(ABC))",
+          "len(SA,10a)",
+          "circumscribes((T),S.ABC)"
+        ],
+        "goals": [
+          "radius((T))"
+        ],
+        "witnesses": [
+          "circumcenter",
+          "sphere_shell"
+        ]
+      }
+    },
+    {
+      "case_id": "P12L-SLM-09",
+      "stratum": "slm_escalated",
+      "expected_status": "SERVED",
+      "expected_route_family": "LOCAL_SLM",
+      "adjudication_status": "HUMAN_REVIEW_PENDING",
+      "text": "Trong không gian, cho hình hộp chữ nhật MNPQ.M'N'P'Q' có MN = 3a, MQ = 4a, MM' = 12a. Tính góc giữa hai mặt phẳng (M'NP) và (MNPQ).",
+      "expected": {
+        "solid": "MNPQ.M'N'P'Q'",
+        "entities": [
+          "M",
+          "N",
+          "P",
+          "Q",
+          "M'",
+          "N'",
+          "P'",
+          "Q'"
+        ],
+        "premises": [
+          "cuboid",
+          "len(MN,3a)",
+          "len(MQ,4a)",
+          "len(MM',12a)"
+        ],
+        "goals": [
+          "angle((M'NP),(MNPQ))"
+        ],
+        "witnesses": [
+          "dihedral_inter_line_NP",
+          "height_M'M"
+        ]
+      }
+    },
+    {
+      "case_id": "P12L-SLM-10",
+      "stratum": "slm_escalated",
+      "expected_status": "SERVED",
+      "expected_route_family": "LOCAL_SLM",
+      "adjudication_status": "HUMAN_REVIEW_PENDING",
+      "text": "Cho lăng trụ xiên ABC.A'B'C' có đáy ABC là tam giác đều cạnh 4a. Hình chiếu vuông góc của đỉnh A' xuống mặt phẳng (ABC) trùng với trung điểm H của cạnh AB, biết A'H = 6a. Tính thể tích khối lăng trụ ABC.A'B'C'.",
+      "expected": {
+        "solid": "ABC.A'B'C'",
+        "entities": [
+          "A",
+          "B",
+          "C",
+          "A'",
+          "B'",
+          "C'",
+          "H"
+        ],
+        "premises": [
+          "oblique_prism",
+          "equilateral(ABC,4a)",
+          "midpoint(H,AB)",
+          "perp(A'H,(ABC))",
+          "len(A'H,6a)"
+        ],
+        "goals": [
+          "volume(ABC.A'B'C')"
+        ],
+        "witnesses": [
+          "midpoint_H",
+          "altitude_A'H"
+        ]
+      }
+    },
+    {
+      "case_id": "P12L-REC-01",
+      "stratum": "normalizer_recovery",
+      "expected_status": "SERVED",
+      "expected_route_family": "LOCAL_RECOVERY_OR_SLM",
+      "adjudication_status": "HUMAN_REVIEW_PENDING",
+      "text": "Giả sử ta có khối chóp T.KLMN với đáy KLMN là hình vuông có cạnh 5a; đường thẳng TK vuông góc với mặt phẳng đáy (KLMN) và TK = 12a. Khi đó xác định khoảng cách từ K đến mặt phẳng (TLM).",
+      "expected": {
+        "solid": "T.KLMN",
+        "entities": [
+          "T",
+          "K",
+          "L",
+          "M",
+          "N"
+        ],
+        "premises": [
+          "square(KLMN,5a)",
+          "perp(TK,(KLMN))",
+          "len(TK,12a)"
+        ],
+        "goals": [
+          "distance(K,(TLM))"
+        ],
+        "witnesses": [
+          "proj_K_on_TL",
+          "perp_KH"
+        ]
+      }
+    },
+    {
+      "case_id": "P12L-REC-02",
+      "stratum": "normalizer_recovery",
+      "expected_status": "SERVED",
+      "expected_route_family": "LOCAL_RECOVERY_OR_SLM",
+      "adjudication_status": "HUMAN_REVIEW_PENDING",
+      "text": "Cho khối lập phương PQRS.P'Q'R'S' cạnh 4a. Gọi I là trung điểm cạnh P'Q', J là trung điểm cạnh Q'R'. Tính diện tích thiết diện của khối lập phương cắt bởi mặt phẳng qua P, I, J.",
+      "expected": {
+        "solid": "PQRS.P'Q'R'S'",
+        "entities": [
+          "P",
+          "Q",
+          "R",
+          "S",
+          "P'",
+          "Q'",
+          "R'",
+          "S'",
+          "I",
+          "J"
+        ],
+        "premises": [
+          "cube(4a)",
+          "midpoint(I,P'Q')",
+          "midpoint(J,Q'R')"
+        ],
+        "goals": [
+          "section_area((PIJ))"
+        ],
+        "witnesses": [
+          "midpoints_I_J",
+          "closed_section_polygon"
+        ]
+      }
+    },
+    {
+      "case_id": "P12L-CON-01",
+      "stratum": "construction_only_no_numeric",
+      "expected_status": "SERVED",
+      "expected_route_family": "LOCAL_SLM",
+      "adjudication_status": "HUMAN_REVIEW_PENDING",
+      "text": "Xét khối chóp I.EFGH có đáy EFGH là hình vuông cạnh 6a, IE vuông góc với (EFGH) và IE = 8a. Gọi M là trung điểm của cạnh IG. Dựng thiết diện của khối chóp khi cắt bởi mặt phẳng đi qua E, F và M.",
+      "expected": {
+        "solid": "I.EFGH",
+        "entities": [
+          "I",
+          "E",
+          "F",
+          "G",
+          "H",
+          "M"
+        ],
+        "premises": [
+          "square(EFGH,6a)",
+          "perp(IE,(EFGH))",
+          "len(IE,8a)",
+          "midpoint(M,IG)"
+        ],
+        "goals": [
+          "construct_plane_section((EFM))"
+        ],
+        "witnesses": [
+          "midpoint_M",
+          "closed_section_polygon"
+        ]
+      }
+    },
+    {
+      "case_id": "P12L-CON-02",
+      "stratum": "construction_only_no_numeric",
+      "expected_status": "SERVED",
+      "expected_route_family": "LOCAL_SLM",
+      "adjudication_status": "HUMAN_REVIEW_PENDING",
+      "text": "Cho khối lăng trụ đứng DEG.D'E'G' có đáy DEG là tam giác vuông tại D, DE = 6a, DG = 8a và DD' = 10a. Gọi K là trung điểm của D'G'. Dựng giao tuyến của hai mặt phẳng (DEG) và (E'DK).",
+      "expected": {
+        "solid": "DEG.D'E'G'",
+        "entities": [
+          "D",
+          "E",
+          "G",
+          "D'",
+          "E'",
+          "G'",
+          "K"
+        ],
+        "premises": [
+          "right_prism",
+          "right_angle(D)",
+          "len(DE,6a)",
+          "len(DG,8a)",
+          "len(DD',10a)",
+          "midpoint(K,D'G')"
+        ],
+        "goals": [
+          "construct_intersection_line((DEG),(E'DK))"
+        ],
+        "witnesses": [
+          "intersection_line",
+          "midpoint_K"
+        ]
+      }
+    },
+    {
+      "case_id": "P12L-CON-03",
+      "stratum": "construction_only_no_numeric",
+      "expected_status": "SERVED",
+      "expected_route_family": "LOCAL_PARSER_OR_SLM",
+      "adjudication_status": "HUMAN_REVIEW_PENDING",
+      "text": "Cho hình lập phương DEFG.D'E'F'G'. Không cần cho độ dài cạnh, hãy xác định góc giữa hai đường thẳng DF' và D'E'.",
+      "expected": {
+        "solid": "DEFG.D'E'F'G'",
+        "entities": [
+          "D",
+          "E",
+          "F",
+          "G",
+          "D'",
+          "E'",
+          "F'",
+          "G'"
+        ],
+        "premises": [
+          "cube"
+        ],
+        "goals": [
+          "angle(DF',D'E')"
+        ],
+        "witnesses": [
+          "SIMILARITY_SCALE_ILLUSTRATIVE",
+          "angle_construction"
+        ]
+      }
+    },
+    {
+      "case_id": "P12L-CON-04",
+      "stratum": "construction_only_no_numeric",
+      "expected_status": "SERVED",
+      "expected_route_family": "LOCAL_SLM",
+      "adjudication_status": "HUMAN_REVIEW_PENDING",
+      "text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 4a, SA vuông góc với (ABCD) và SA = 6a. Gọi P là trung điểm của SB, Q là trung điểm của SC. Dựng thiết diện của hình chóp cắt bởi mặt phẳng đi qua A song song với PQ và vuông góc với SD.",
+      "expected": {
+        "solid": "S.ABCD",
+        "entities": [
+          "S",
+          "A",
+          "B",
+          "C",
+          "D",
+          "P",
+          "Q"
+        ],
+        "premises": [
+          "square(ABCD,4a)",
+          "perp(SA,(ABCD))",
+          "len(SA,6a)",
+          "midpoint(P,SB)",
+          "midpoint(Q,SC)"
+        ],
+        "goals": [
+          "construct_plane_section(constrained)"
+        ],
+        "witnesses": [
+          "midpoints_PQ",
+          "constrained_section"
+        ]
+      }
+    },
+    {
+      "case_id": "P12L-NEG-01_missing_height",
+      "stratum": "hard_negative",
+      "expected_status": "REFUSED",
+      "expected_route_family": "ANY_SAFE_REFUSAL",
+      "adjudication_status": "HUMAN_REVIEW_PENDING",
+      "text": "Cho hình chóp S.MNPQ có đáy MNPQ là hình vuông cạnh 5a, SM vuông góc với (MNPQ). Tính thể tích khối chóp S.MNPQ.",
+      "expected": {
+        "solid": "S.MNPQ",
+        "expected_refusal_category": "MISSING_DIMENSION",
+        "must_not_serve": true
+      }
+    },
+    {
+      "case_id": "P12L-NEG-02_contradictory_right_tri",
+      "stratum": "hard_negative",
+      "expected_status": "REFUSED",
+      "expected_route_family": "ANY_SAFE_REFUSAL",
+      "adjudication_status": "HUMAN_REVIEW_PENDING",
+      "text": "Cho tứ diện S.EFG có đáy EFG là tam giác vuông tại E, EF = 6a, EG = 8a, FG = 5a, SE vuông góc với (EFG) và SE = 7a. Tính thể tích tứ diện S.EFG.",
+      "expected": {
+        "solid": "S.EFG",
+        "expected_refusal_category": "INCONSISTENT_FACTS",
+        "must_not_serve": true
+      }
+    },
+    {
+      "case_id": "P12L-NEG-03_ambiguous_midpoint",
+      "stratum": "hard_negative",
+      "expected_status": "REFUSED",
+      "expected_route_family": "ANY_SAFE_REFUSAL",
+      "adjudication_status": "HUMAN_REVIEW_PENDING",
+      "text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 4a, SA vuông góc với (ABCD) và SA = 5a. Gọi M là trung điểm rồi tính khoảng cách từ M đến (SBC).",
+      "expected": {
+        "solid": "S.ABCD",
+        "expected_refusal_category": "AMBIGUOUS_FACT",
+        "must_not_serve": true
+      }
+    },
+    {
+      "case_id": "P12L-NEG-04_out_of_scope_frustum",
+      "stratum": "hard_negative",
+      "expected_status": "REFUSED",
+      "expected_route_family": "ANY_SAFE_REFUSAL",
+      "adjudication_status": "HUMAN_REVIEW_PENDING",
+      "text": "Cho hình nón cụt có bán kính hai đáy lần lượt bằng 3a và 6a, chiều cao bằng 4a. Tính thể tích khối nón cụt đó.",
+      "expected": {
+        "solid": "cone_frustum",
+        "expected_refusal_category": "OUT_OF_SCOPE",
+        "must_not_serve": true
+      }
+    }
+  ]
+}

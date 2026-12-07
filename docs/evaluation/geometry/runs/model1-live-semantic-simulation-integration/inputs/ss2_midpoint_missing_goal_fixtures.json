@@ -1,0 +1,1031 @@
+{
+  "schema": "p12-ss2-midpoint-missing-goal-fixtures/1",
+  "historical_7_missing_goal_ids": [
+    "P10H-S1-cuboid-midpoint_construction-9",
+    "P8L-cube-midpoint_construction-1",
+    "P8L-cuboid-midpoint_construction-1",
+    "P8L-oblique_prism-midpoint_construction-1",
+    "P8L-right_prism-midpoint_construction-1",
+    "P8L-square_pyramid-midpoint_construction-1",
+    "P8L-tetrahedron-midpoint_construction-1"
+  ],
+  "p12_added_highlight_probe": "P12D-M01_midpoint_only_with_len",
+  "ss2_root_cause_location": "backend/app/simulation/construction/bridge.py:1061 (_NO_NEW_FACT_GOALS / missing GoalSpec on highlight_geometry)",
+  "fixtures": [
+    {
+      "case_id": "P8L-square_pyramid-midpoint_construction-1",
+      "group": "square_pyramid/midpoint_construction",
+      "problem_text": "Cho hình chóp S.CFJU. Đáy CFJU là hình vuông cạnh 7. SC vuông góc với (CFJU). Biết SC = 11. Gọi M là trung điểm của SF. Dựng điểm M.",
+      "canonical_payload": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình chóp S.CFJU. Đáy CFJU là hình vuông cạnh 7. SC vuông góc với (CFJU). Biết SC = 11. Gọi M là trung điểm của SF. Dựng điểm M.",
+        "solids": [
+          {
+            "solid_type": "pyramid",
+            "quote": "Cho hình chóp S.CFJU",
+            "solid_id": "s1",
+            "notation": "S.CFJU"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "regular_polygon",
+            "quote": "Đáy CFJU là hình vuông cạnh 7",
+            "args": {
+              "vertices": [
+                "C",
+                "F",
+                "J",
+                "U"
+              ],
+              "side": "7"
+            },
+            "solid_id": "s1"
+          },
+          {
+            "kind": "perpendicular_line_plane",
+            "quote": "SC vuông góc với (CFJU)",
+            "args": {
+              "line": [
+                "S",
+                "C"
+              ],
+              "plane": [
+                "C",
+                "F",
+                "J",
+                "U"
+              ]
+            },
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "quote": "Biết SC = 11",
+            "args": {
+              "segment": [
+                "S",
+                "C"
+              ],
+              "value": "11"
+            },
+            "solid_id": "s1"
+          },
+          {
+            "kind": "midpoint",
+            "quote": "Gọi M là trung điểm của SF",
+            "args": {
+              "point": "M",
+              "segment": [
+                "S",
+                "F"
+              ]
+            },
+            "solid_id": "s1"
+          }
+        ],
+        "simulation_goals": [
+          {
+            "kind": "construct_object",
+            "quote": "Cho hình chóp S.CFJU",
+            "goal_id": "sg1",
+            "target_solid_id": "s1"
+          },
+          {
+            "kind": "highlight_geometry",
+            "quote": "Dựng điểm M",
+            "goal_id": "sg2",
+            "target_refs": [
+              "M"
+            ]
+          }
+        ]
+      },
+      "snapshots": {
+        "ss2_fc9a4bf662_historical": {
+          "commit": "fc9a4bf66211437ebc23011ffb1b673ae6703a6b",
+          "bridge_accepted": false,
+          "bridge_goal_kinds": [],
+          "ss2_kernel_status": "SERVED",
+          "dc_status": "ABSENT",
+          "dc_reason_code": "MISSING_GOAL",
+          "dc_plans_count": 0
+        },
+        "ss2_9a7c73c5e_latest_verified": {
+          "commit": "9a7c73c5e11d100fd9c48d951cfd7ba3a0f86099",
+          "bridge_accepted": false,
+          "bridge_goal_kinds": [],
+          "ss2_kernel_status": "SERVED",
+          "dc_status": "ABSENT",
+          "dc_reason_code": "MISSING_GOAL",
+          "dc_plans_count": 0
+        }
+      }
+    },
+    {
+      "case_id": "P8L-tetrahedron-midpoint_construction-1",
+      "group": "tetrahedron/midpoint_construction",
+      "problem_text": "Cho tứ diện S.CFJ. Đáy CFJ là tam giác vuông tại C. Biết CF = 7. Biết CJ = 9. SC vuông góc với (CFJ). Biết SC = 11. Gọi M là trung điểm của SF. Dựng điểm M.",
+      "canonical_payload": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho tứ diện S.CFJ. Đáy CFJ là tam giác vuông tại C. Biết CF = 7. Biết CJ = 9. SC vuông góc với (CFJ). Biết SC = 11. Gọi M là trung điểm của SF. Dựng điểm M.",
+        "solids": [
+          {
+            "solid_type": "pyramid",
+            "quote": "Cho tứ diện S.CFJ",
+            "solid_id": "s1",
+            "notation": "S.CFJ"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "right_angle",
+            "quote": "Đáy CFJ là tam giác vuông tại C",
+            "args": {
+              "vertex": "C",
+              "rays": [
+                "F",
+                "J"
+              ]
+            },
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "quote": "Biết CF = 7",
+            "args": {
+              "segment": [
+                "C",
+                "F"
+              ],
+              "value": "7"
+            },
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "quote": "Biết CJ = 9",
+            "args": {
+              "segment": [
+                "C",
+                "J"
+              ],
+              "value": "9"
+            },
+            "solid_id": "s1"
+          },
+          {
+            "kind": "perpendicular_line_plane",
+            "quote": "SC vuông góc với (CFJ)",
+            "args": {
+              "line": [
+                "S",
+                "C"
+              ],
+              "plane": [
+                "C",
+                "F",
+                "J"
+              ]
+            },
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "quote": "Biết SC = 11",
+            "args": {
+              "segment": [
+                "S",
+                "C"
+              ],
+              "value": "11"
+            },
+            "solid_id": "s1"
+          },
+          {
+            "kind": "midpoint",
+            "quote": "Gọi M là trung điểm của SF",
+            "args": {
+              "point": "M",
+              "segment": [
+                "S",
+                "F"
+              ]
+            },
+            "solid_id": "s1"
+          }
+        ],
+        "simulation_goals": [
+          {
+            "kind": "construct_object",
+            "quote": "Cho tứ diện S.CFJ",
+            "goal_id": "sg1",
+            "target_solid_id": "s1"
+          },
+          {
+            "kind": "highlight_geometry",
+            "quote": "Dựng điểm M",
+            "goal_id": "sg2",
+            "target_refs": [
+              "M"
+            ]
+          }
+        ]
+      },
+      "snapshots": {
+        "ss2_fc9a4bf662_historical": {
+          "commit": "fc9a4bf66211437ebc23011ffb1b673ae6703a6b",
+          "bridge_accepted": false,
+          "bridge_goal_kinds": [],
+          "ss2_kernel_status": "SERVED",
+          "dc_status": "ABSENT",
+          "dc_reason_code": "MISSING_GOAL",
+          "dc_plans_count": 0
+        },
+        "ss2_9a7c73c5e_latest_verified": {
+          "commit": "9a7c73c5e11d100fd9c48d951cfd7ba3a0f86099",
+          "bridge_accepted": false,
+          "bridge_goal_kinds": [],
+          "ss2_kernel_status": "SERVED",
+          "dc_status": "ABSENT",
+          "dc_reason_code": "MISSING_GOAL",
+          "dc_plans_count": 0
+        }
+      }
+    },
+    {
+      "case_id": "P8L-oblique_prism-midpoint_construction-1",
+      "group": "oblique_prism/midpoint_construction",
+      "problem_text": "Cho hình lăng trụ xiên CFJ.C'F'J'. Đáy CFJ là tam giác vuông tại C. Biết CF = 7. Biết CJ = 9. C'F vuông góc với (CFJ). Biết C'F = 11. Gọi M là trung điểm của C'F. Dựng điểm M.",
+      "canonical_payload": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình lăng trụ xiên CFJ.C'F'J'. Đáy CFJ là tam giác vuông tại C. Biết CF = 7. Biết CJ = 9. C'F vuông góc với (CFJ). Biết C'F = 11. Gọi M là trung điểm của C'F. Dựng điểm M.",
+        "solids": [
+          {
+            "solid_type": "prism",
+            "quote": "Cho hình lăng trụ xiên CFJ.C'F'J'",
+            "solid_id": "s1",
+            "notation": "CFJ.C'F'J'"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "right_angle",
+            "quote": "Đáy CFJ là tam giác vuông tại C",
+            "args": {
+              "vertex": "C",
+              "rays": [
+                "F",
+                "J"
+              ]
+            },
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "quote": "Biết CF = 7",
+            "args": {
+              "segment": [
+                "C",
+                "F"
+              ],
+              "value": "7"
+            },
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "quote": "Biết CJ = 9",
+            "args": {
+              "segment": [
+                "C",
+                "J"
+              ],
+              "value": "9"
+            },
+            "solid_id": "s1"
+          },
+          {
+            "kind": "perpendicular_line_plane",
+            "quote": "C'F vuông góc với (CFJ)",
+            "args": {
+              "line": [
+                "C'",
+                "F"
+              ],
+              "plane": [
+                "C",
+                "F",
+                "J"
+              ]
+            },
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "quote": "Biết C'F = 11",
+            "args": {
+              "segment": [
+                "C'",
+                "F"
+              ],
+              "value": "11"
+            },
+            "solid_id": "s1"
+          },
+          {
+            "kind": "midpoint",
+            "quote": "Gọi M là trung điểm của C'F",
+            "args": {
+              "point": "M",
+              "segment": [
+                "C'",
+                "F"
+              ]
+            },
+            "solid_id": "s1"
+          }
+        ],
+        "simulation_goals": [
+          {
+            "kind": "construct_object",
+            "quote": "Cho hình lăng trụ xiên CFJ.C'F'J'",
+            "goal_id": "sg1",
+            "target_solid_id": "s1"
+          },
+          {
+            "kind": "highlight_geometry",
+            "quote": "Dựng điểm M",
+            "goal_id": "sg2",
+            "target_refs": [
+              "M"
+            ]
+          }
+        ]
+      },
+      "snapshots": {
+        "ss2_fc9a4bf662_historical": {
+          "commit": "fc9a4bf66211437ebc23011ffb1b673ae6703a6b",
+          "bridge_accepted": false,
+          "bridge_goal_kinds": [],
+          "ss2_kernel_status": "SERVED",
+          "dc_status": "ABSENT",
+          "dc_reason_code": "MISSING_GOAL",
+          "dc_plans_count": 0
+        },
+        "ss2_9a7c73c5e_latest_verified": {
+          "commit": "9a7c73c5e11d100fd9c48d951cfd7ba3a0f86099",
+          "bridge_accepted": false,
+          "bridge_goal_kinds": [],
+          "ss2_kernel_status": "SERVED",
+          "dc_status": "ABSENT",
+          "dc_reason_code": "MISSING_GOAL",
+          "dc_plans_count": 0
+        }
+      }
+    },
+    {
+      "case_id": "P8L-cube-midpoint_construction-1",
+      "group": "cube/midpoint_construction",
+      "problem_text": "Cho hình lập phương CFJU.C'F'J'U'. Biết CF = 7. Gọi M là trung điểm của C'F. Dựng điểm M.",
+      "canonical_payload": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình lập phương CFJU.C'F'J'U'. Biết CF = 7. Gọi M là trung điểm của C'F. Dựng điểm M.",
+        "solids": [
+          {
+            "solid_type": "prism",
+            "quote": "Cho hình lập phương CFJU.C'F'J'U'",
+            "solid_id": "s1",
+            "notation": "CFJU.C'F'J'U'"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "right_prism",
+            "quote": "Cho hình lập phương CFJU.C'F'J'U'",
+            "args": {
+              "base": [
+                "C",
+                "F",
+                "J",
+                "U"
+              ],
+              "top": [
+                "C'",
+                "F'",
+                "J'",
+                "U'"
+              ]
+            },
+            "solid_id": "s1"
+          },
+          {
+            "kind": "regular_polygon",
+            "quote": "Cho hình lập phương CFJU.C'F'J'U'",
+            "args": {
+              "vertices": [
+                "C",
+                "F",
+                "J",
+                "U"
+              ]
+            },
+            "solid_id": "s1"
+          },
+          {
+            "kind": "equal_length",
+            "quote": "Cho hình lập phương CFJU.C'F'J'U'",
+            "args": {
+              "segment_a": [
+                "C",
+                "C'"
+              ],
+              "segment_b": [
+                "C",
+                "F"
+              ]
+            },
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "quote": "Biết CF = 7",
+            "args": {
+              "segment": [
+                "C",
+                "F"
+              ],
+              "value": "7"
+            },
+            "solid_id": "s1"
+          },
+          {
+            "kind": "midpoint",
+            "quote": "Gọi M là trung điểm của C'F",
+            "args": {
+              "point": "M",
+              "segment": [
+                "C'",
+                "F"
+              ]
+            },
+            "solid_id": "s1"
+          }
+        ],
+        "simulation_goals": [
+          {
+            "kind": "construct_object",
+            "quote": "Cho hình lập phương CFJU.C'F'J'U'",
+            "goal_id": "sg1",
+            "target_solid_id": "s1"
+          },
+          {
+            "kind": "highlight_geometry",
+            "quote": "Dựng điểm M",
+            "goal_id": "sg2",
+            "target_refs": [
+              "M"
+            ]
+          }
+        ]
+      },
+      "snapshots": {
+        "ss2_fc9a4bf662_historical": {
+          "commit": "fc9a4bf66211437ebc23011ffb1b673ae6703a6b",
+          "bridge_accepted": false,
+          "bridge_goal_kinds": [],
+          "ss2_kernel_status": "SERVED",
+          "dc_status": "ABSENT",
+          "dc_reason_code": "MISSING_GOAL",
+          "dc_plans_count": 0
+        },
+        "ss2_9a7c73c5e_latest_verified": {
+          "commit": "9a7c73c5e11d100fd9c48d951cfd7ba3a0f86099",
+          "bridge_accepted": false,
+          "bridge_goal_kinds": [],
+          "ss2_kernel_status": "SERVED",
+          "dc_status": "ABSENT",
+          "dc_reason_code": "MISSING_GOAL",
+          "dc_plans_count": 0
+        }
+      }
+    },
+    {
+      "case_id": "P8L-cuboid-midpoint_construction-1",
+      "group": "cuboid/midpoint_construction",
+      "problem_text": "Cho hình hộp chữ nhật CFJU.C'F'J'U'. Biết CF = 7. Biết CU = 9. Biết CC' = 11. Gọi M là trung điểm của C'F. Dựng điểm M.",
+      "canonical_payload": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình hộp chữ nhật CFJU.C'F'J'U'. Biết CF = 7. Biết CU = 9. Biết CC' = 11. Gọi M là trung điểm của C'F. Dựng điểm M.",
+        "solids": [
+          {
+            "solid_type": "prism",
+            "quote": "Cho hình hộp chữ nhật CFJU.C'F'J'U'",
+            "solid_id": "s1",
+            "notation": "CFJU.C'F'J'U'"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "right_prism",
+            "quote": "Cho hình hộp chữ nhật CFJU.C'F'J'U'",
+            "args": {
+              "base": [
+                "C",
+                "F",
+                "J",
+                "U"
+              ],
+              "top": [
+                "C'",
+                "F'",
+                "J'",
+                "U'"
+              ]
+            },
+            "solid_id": "s1"
+          },
+          {
+            "kind": "rectangle",
+            "quote": "Cho hình hộp chữ nhật CFJU.C'F'J'U'",
+            "args": {
+              "vertices": [
+                "C",
+                "F",
+                "J",
+                "U"
+              ]
+            },
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "quote": "Biết CF = 7",
+            "args": {
+              "segment": [
+                "C",
+                "F"
+              ],
+              "value": "7"
+            },
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "quote": "Biết CU = 9",
+            "args": {
+              "segment": [
+                "C",
+                "U"
+              ],
+              "value": "9"
+            },
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "quote": "Biết CC' = 11",
+            "args": {
+              "segment": [
+                "C",
+                "C'"
+              ],
+              "value": "11"
+            },
+            "solid_id": "s1"
+          },
+          {
+            "kind": "midpoint",
+            "quote": "Gọi M là trung điểm của C'F",
+            "args": {
+              "point": "M",
+              "segment": [
+                "C'",
+                "F"
+              ]
+            },
+            "solid_id": "s1"
+          }
+        ],
+        "simulation_goals": [
+          {
+            "kind": "construct_object",
+            "quote": "Cho hình hộp chữ nhật CFJU.C'F'J'U'",
+            "goal_id": "sg1",
+            "target_solid_id": "s1"
+          },
+          {
+            "kind": "highlight_geometry",
+            "quote": "Dựng điểm M",
+            "goal_id": "sg2",
+            "target_refs": [
+              "M"
+            ]
+          }
+        ]
+      },
+      "snapshots": {
+        "ss2_fc9a4bf662_historical": {
+          "commit": "fc9a4bf66211437ebc23011ffb1b673ae6703a6b",
+          "bridge_accepted": false,
+          "bridge_goal_kinds": [],
+          "ss2_kernel_status": "SERVED",
+          "dc_status": "ABSENT",
+          "dc_reason_code": "MISSING_GOAL",
+          "dc_plans_count": 0
+        },
+        "ss2_9a7c73c5e_latest_verified": {
+          "commit": "9a7c73c5e11d100fd9c48d951cfd7ba3a0f86099",
+          "bridge_accepted": false,
+          "bridge_goal_kinds": [],
+          "ss2_kernel_status": "SERVED",
+          "dc_status": "ABSENT",
+          "dc_reason_code": "MISSING_GOAL",
+          "dc_plans_count": 0
+        }
+      }
+    },
+    {
+      "case_id": "P8L-right_prism-midpoint_construction-1",
+      "group": "right_prism/midpoint_construction",
+      "problem_text": "Cho hình lăng trụ đứng CFJ.C'F'J'. Đáy CFJ là tam giác vuông tại C. Biết CF = 7. Biết CJ = 9. Biết CC' = 11. Gọi M là trung điểm của C'F. Dựng điểm M.",
+      "canonical_payload": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình lăng trụ đứng CFJ.C'F'J'. Đáy CFJ là tam giác vuông tại C. Biết CF = 7. Biết CJ = 9. Biết CC' = 11. Gọi M là trung điểm của C'F. Dựng điểm M.",
+        "solids": [
+          {
+            "solid_type": "prism",
+            "quote": "Cho hình lăng trụ đứng CFJ.C'F'J'",
+            "solid_id": "s1",
+            "notation": "CFJ.C'F'J'"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "right_prism",
+            "quote": "Cho hình lăng trụ đứng CFJ.C'F'J'",
+            "args": {
+              "base": [
+                "C",
+                "F",
+                "J"
+              ],
+              "top": [
+                "C'",
+                "F'",
+                "J'"
+              ]
+            },
+            "solid_id": "s1"
+          },
+          {
+            "kind": "right_angle",
+            "quote": "Đáy CFJ là tam giác vuông tại C",
+            "args": {
+              "vertex": "C",
+              "rays": [
+                "F",
+                "J"
+              ]
+            },
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "quote": "Biết CF = 7",
+            "args": {
+              "segment": [
+                "C",
+                "F"
+              ],
+              "value": "7"
+            },
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "quote": "Biết CJ = 9",
+            "args": {
+              "segment": [
+                "C",
+                "J"
+              ],
+              "value": "9"
+            },
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "quote": "Biết CC' = 11",
+            "args": {
+              "segment": [
+                "C",
+                "C'"
+              ],
+              "value": "11"
+            },
+            "solid_id": "s1"
+          },
+          {
+            "kind": "midpoint",
+            "quote": "Gọi M là trung điểm của C'F",
+            "args": {
+              "point": "M",
+              "segment": [
+                "C'",
+                "F"
+              ]
+            },
+            "solid_id": "s1"
+          }
+        ],
+        "simulation_goals": [
+          {
+            "kind": "construct_object",
+            "quote": "Cho hình lăng trụ đứng CFJ.C'F'J'",
+            "goal_id": "sg1",
+            "target_solid_id": "s1"
+          },
+          {
+            "kind": "highlight_geometry",
+            "quote": "Dựng điểm M",
+            "goal_id": "sg2",
+            "target_refs": [
+              "M"
+            ]
+          }
+        ]
+      },
+      "snapshots": {
+        "ss2_fc9a4bf662_historical": {
+          "commit": "fc9a4bf66211437ebc23011ffb1b673ae6703a6b",
+          "bridge_accepted": false,
+          "bridge_goal_kinds": [],
+          "ss2_kernel_status": "SERVED",
+          "dc_status": "ABSENT",
+          "dc_reason_code": "MISSING_GOAL",
+          "dc_plans_count": 0
+        },
+        "ss2_9a7c73c5e_latest_verified": {
+          "commit": "9a7c73c5e11d100fd9c48d951cfd7ba3a0f86099",
+          "bridge_accepted": false,
+          "bridge_goal_kinds": [],
+          "ss2_kernel_status": "SERVED",
+          "dc_status": "ABSENT",
+          "dc_reason_code": "MISSING_GOAL",
+          "dc_plans_count": 0
+        }
+      }
+    },
+    {
+      "case_id": "P10H-S1-cuboid-midpoint_construction-9",
+      "group": "cuboid/midpoint_construction",
+      "problem_text": "Cho một hình hộp chữ nhật DHVK.D'H'V'K'. độ dài cạnh DK bằng 13a. độ dài cạnh DD' bằng 14a. độ dài cạnh DH bằng 8a. Gọi M là trung điểm của D'V. Dựng điểm M.",
+      "canonical_payload": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho một hình hộp chữ nhật DHVK.D'H'V'K'. độ dài cạnh DK bằng 13a. độ dài cạnh DD' bằng 14a. độ dài cạnh DH bằng 8a. Gọi M là trung điểm của D'V. Dựng điểm M.",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "prism",
+            "notation": "DHVK.D'H'V'K'",
+            "quote": "Cho một hình hộp chữ nhật DHVK.D'H'V'K'"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "right_prism",
+            "args": {
+              "base": [
+                "D",
+                "H",
+                "V",
+                "K"
+              ],
+              "top": [
+                "D'",
+                "H'",
+                "V'",
+                "K'"
+              ]
+            },
+            "quote": "Cho một hình hộp chữ nhật DHVK.D'H'V'K'",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "rectangle",
+            "args": {
+              "vertices": [
+                "D",
+                "H",
+                "V",
+                "K"
+              ]
+            },
+            "quote": "Cho một hình hộp chữ nhật DHVK.D'H'V'K'",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "D",
+                "H"
+              ],
+              "value": "8a"
+            },
+            "quote": "độ dài cạnh DH bằng 8a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "D",
+                "K"
+              ],
+              "value": "13a"
+            },
+            "quote": "độ dài cạnh DK bằng 13a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "D",
+                "D'"
+              ],
+              "value": "14a"
+            },
+            "quote": "độ dài cạnh DD' bằng 14a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "midpoint",
+            "args": {
+              "point": "M",
+              "segment": [
+                "D'",
+                "V"
+              ]
+            },
+            "quote": "Gọi M là trung điểm của D'V",
+            "solid_id": "s1"
+          }
+        ],
+        "simulation_goals": [
+          {
+            "kind": "construct_object",
+            "goal_id": "sg1",
+            "target_solid_id": "s1",
+            "quote": "Cho một hình hộp chữ nhật DHVK.D'H'V'K'"
+          },
+          {
+            "kind": "highlight_geometry",
+            "goal_id": "sg2",
+            "quote": "Dựng điểm M",
+            "target_refs": [
+              "M"
+            ]
+          }
+        ],
+        "length_unit": "a"
+      },
+      "snapshots": {
+        "ss2_fc9a4bf662_historical": {
+          "commit": "fc9a4bf66211437ebc23011ffb1b673ae6703a6b",
+          "bridge_accepted": false,
+          "bridge_goal_kinds": [],
+          "ss2_kernel_status": "SERVED",
+          "dc_status": "ABSENT",
+          "dc_reason_code": "MISSING_GOAL",
+          "dc_plans_count": 0
+        },
+        "ss2_9a7c73c5e_latest_verified": {
+          "commit": "9a7c73c5e11d100fd9c48d951cfd7ba3a0f86099",
+          "bridge_accepted": false,
+          "bridge_goal_kinds": [],
+          "ss2_kernel_status": "SERVED",
+          "dc_status": "ABSENT",
+          "dc_reason_code": "MISSING_GOAL",
+          "dc_plans_count": 0
+        }
+      }
+    },
+    {
+      "case_id": "P12D-M01_midpoint_only_with_len",
+      "group": "highlight_geometry_p12",
+      "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 4a, SA vuông góc với (ABCD), SA = 6a. Gọi M là trung điểm của SC. Dựng điểm M.",
+      "canonical_payload": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 4a, SA vuông góc với (ABCD), SA = 6a. Gọi M là trung điểm của SC. Dựng điểm M.",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "pyramid",
+            "notation": "S.ABCD",
+            "quote": "Cho hình chóp S.ABCD"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "regular_polygon",
+            "args": {
+              "vertices": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "side": "4a"
+            },
+            "quote": "đáy ABCD là hình vuông cạnh 4a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "perpendicular_line_plane",
+            "args": {
+              "line": [
+                "S",
+                "A"
+              ],
+              "plane": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ]
+            },
+            "quote": "SA vuông góc với (ABCD)",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "S",
+                "A"
+              ],
+              "value": "6a"
+            },
+            "quote": "SA = 6a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "midpoint",
+            "args": {
+              "point": "M",
+              "segment": [
+                "S",
+                "C"
+              ]
+            },
+            "quote": "Gọi M là trung điểm của SC",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình chóp S.ABCD"
+          },
+          {
+            "goal_id": "sg_hl2",
+            "kind": "highlight_geometry",
+            "target_refs": [
+              "M"
+            ],
+            "quote": "Dựng điểm M"
+          }
+        ],
+        "math_goals": []
+      },
+      "snapshots": {
+        "ss2_fc9a4bf662_historical": {
+          "commit": "fc9a4bf66211437ebc23011ffb1b673ae6703a6b",
+          "bridge_accepted": false,
+          "bridge_goal_kinds": [],
+          "ss2_kernel_status": "SERVED",
+          "dc_status": "ABSENT",
+          "dc_reason_code": "MISSING_GOAL",
+          "dc_plans_count": 0
+        },
+        "ss2_9a7c73c5e_latest_verified": {
+          "commit": "9a7c73c5e11d100fd9c48d951cfd7ba3a0f86099",
+          "bridge_accepted": false,
+          "bridge_goal_kinds": [],
+          "ss2_kernel_status": "SERVED",
+          "dc_status": "ABSENT",
+          "dc_reason_code": "MISSING_GOAL",
+          "dc_plans_count": 0
+        }
+      }
+    }
+  ]
+}

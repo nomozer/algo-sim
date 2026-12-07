@@ -1,0 +1,80 @@
+{
+  "schema_version": "ss1-internal-geometry-text-lock/1",
+  "locked_at_utc": "2026-12-04T09:46:06.411597+00:00",
+  "dataset_sha256": "ce92133596ec3110edb67f80ede6e1d9229a0c70eeda5f20dfd8f4d512bc6e8f",
+  "scorer_sha256": "d79eeed60e09bd81ea4f57e7a750dcd347f04cd2ca0dbc96a693a2cba8d27b9f",
+  "semantic_fingerprint": "3185717f5235a05bf29c18b9373458c778d9cb752170383e453adbf806751068",
+  "settings": {
+    "config_layer": "repository_default_or_env",
+    "ss1_dev_baseline_active": false,
+    "ss1_dev_preset": "",
+    "b1_closure": true,
+    "p2_closure": true,
+    "p3_expansion": true,
+    "runtime_profile": "p4",
+    "recovery_mode": "same_model_bounded",
+    "ctx_size_override": "",
+    "effective_default_ctx_size": 1536,
+    "grammar_mode": "gbnf",
+    "wire_format": "compact_tuple_v10",
+    "compact_wire_format": "compact_tuple_v10",
+    "experimental_id": "",
+    "model_key": "qwen3-0.6b-axo-v10r-q4_k_m",
+    "model_sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844",
+    "model_override_sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844"
+  },
+  "protocol": "One evaluation. Require expected status plus exact answer count and provided oracle match for positives; require expected refusal category for negatives. Diagnose without changing the locked inputs.",
+  "text_overlap": [
+    {
+      "case_id": "SYNC_H01",
+      "exact_sources": [],
+      "text_skeleton_jaccard_ge_0_85_sources": []
+    },
+    {
+      "case_id": "SYNC_H02",
+      "exact_sources": [],
+      "text_skeleton_jaccard_ge_0_85_sources": [
+        "D-144",
+        "Prospective-28",
+        "lfa_nf_12"
+      ]
+    },
+    {
+      "case_id": "SYNC_H03",
+      "exact_sources": [],
+      "text_skeleton_jaccard_ge_0_85_sources": [
+        "D-144"
+      ]
+    },
+    {
+      "case_id": "SYNC_H04",
+      "exact_sources": [],
+      "text_skeleton_jaccard_ge_0_85_sources": []
+    },
+    {
+      "case_id": "SYNC_H05",
+      "exact_sources": [],
+      "text_skeleton_jaccard_ge_0_85_sources": []
+    },
+    {
+      "case_id": "SYNC_H06",
+      "exact_sources": [],
+      "text_skeleton_jaccard_ge_0_85_sources": []
+    },
+    {
+      "case_id": "SYNC_H07",
+      "exact_sources": [],
+      "text_skeleton_jaccard_ge_0_85_sources": [
+        "D-144",
+        "IP-3_188"
+      ]
+    },
+    {
+      "case_id": "SYNC_H08",
+      "exact_sources": [],
+      "text_skeleton_jaccard_ge_0_85_sources": []
+    }
+  ],
+  "problem_family_independence": "NOT_ESTABLISHED",
+  "external_h1": "NOT_MEASURED"
+}

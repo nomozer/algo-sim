@@ -1,0 +1,2166 @@
+{
+  "schema_version": "axo-model1-phase3-capability-matrix/1",
+  "label": "after",
+  "mode": "all",
+  "config": {
+    "p3_expansion": "1",
+    "runtime_profile": "p3"
+  },
+  "summary": {
+    "total": 51,
+    "ss1_routed_match": 45,
+    "kernel_match": 43,
+    "ss2_attached": 25,
+    "by_group": {
+      "base_shape": {
+        "total": 4,
+        "ss1_routed_match": 4,
+        "kernel_match": 4,
+        "ss2_attached": 4
+      },
+      "contract_boundary": {
+        "total": 4,
+        "ss1_routed_match": 3,
+        "kernel_match": 2,
+        "ss2_attached": 0
+      },
+      "entity": {
+        "total": 18,
+        "ss1_routed_match": 15,
+        "kernel_match": 14,
+        "ss2_attached": 7
+      },
+      "goal": {
+        "total": 6,
+        "ss1_routed_match": 6,
+        "kernel_match": 6,
+        "ss2_attached": 4
+      },
+      "quantity": {
+        "total": 6,
+        "ss1_routed_match": 5,
+        "kernel_match": 5,
+        "ss2_attached": 4
+      },
+      "relation": {
+        "total": 5,
+        "ss1_routed_match": 4,
+        "kernel_match": 4,
+        "ss2_attached": 3
+      },
+      "section": {
+        "total": 8,
+        "ss1_routed_match": 8,
+        "kernel_match": 8,
+        "ss2_attached": 3
+      }
+    }
+  },
+  "capabilities": [
+    {
+      "cap_id": "ENT_PYRAMID",
+      "group": "entity",
+      "capability": "General pyramid S.ABC / S.ABCD",
+      "expected_outcome": "SERVED",
+      "oracle_payload_present": true,
+      "ss1_routed": {
+        "status": "SERVED",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "refusal_code": null,
+        "refusal_reason": null,
+        "answers": {
+          "q1": "a³√3/6"
+        },
+        "matches_expected": true
+      },
+      "ss1_isolated": {
+        "ok": true,
+        "reason_code": null,
+        "reason_detail": null,
+        "premise_kinds": [
+          "regular_polygon",
+          "perpendicular_line_plane",
+          "segment_length"
+        ]
+      },
+      "kernel": {
+        "status": "SERVED",
+        "reason_code": null,
+        "reason": null,
+        "answers": {
+          "q1": "a³√3/6"
+        }
+      },
+      "ss2_dynamic": {
+        "route_status": "SERVED",
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT"
+      },
+      "note": "",
+      "verdict": "IMPROVED_EXISTING"
+    },
+    {
+      "cap_id": "ENT_REGULAR_PYRAMID",
+      "group": "entity",
+      "capability": "Regular pyramid (tam giác đều / tứ giác đều)",
+      "expected_outcome": "SERVED",
+      "oracle_payload_present": true,
+      "ss1_routed": {
+        "status": "SERVED",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "refusal_code": null,
+        "refusal_reason": null,
+        "answers": {
+          "q1": "4a³√7/3"
+        },
+        "matches_expected": true
+      },
+      "ss1_isolated": {
+        "ok": true,
+        "reason_code": null,
+        "reason_detail": null,
+        "premise_kinds": [
+          "regular_pyramid",
+          "regular_polygon",
+          "segment_length"
+        ]
+      },
+      "kernel": {
+        "status": "SERVED",
+        "reason_code": null,
+        "reason": null,
+        "answers": {
+          "q1": "4a³√7/3"
+        }
+      },
+      "ss2_dynamic": {
+        "route_status": "SERVED",
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT"
+      },
+      "note": "",
+      "verdict": "IMPROVED_EXISTING"
+    },
+    {
+      "cap_id": "ENT_TETRAHEDRON",
+      "group": "entity",
+      "capability": "General & regular tetrahedron",
+      "expected_outcome": "SERVED",
+      "oracle_payload_present": true,
+      "ss1_routed": {
+        "status": "SERVED",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "refusal_code": null,
+        "refusal_reason": null,
+        "answers": {
+          "q1": "18√2"
+        },
+        "matches_expected": true
+      },
+      "ss1_isolated": {
+        "ok": true,
+        "reason_code": null,
+        "reason_detail": null,
+        "premise_kinds": [
+          "regular_pyramid",
+          "regular_polygon",
+          "segment_length"
+        ]
+      },
+      "kernel": {
+        "status": "SERVED",
+        "reason_code": null,
+        "reason": null,
+        "answers": {
+          "q1": "18√2"
+        }
+      },
+      "ss2_dynamic": {
+        "route_status": "SERVED",
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT"
+      },
+      "note": "",
+      "verdict": "IMPROVED_EXISTING"
+    },
+    {
+      "cap_id": "ENT_RIGHT_PRISM",
+      "group": "entity",
+      "capability": "Right / regular prism",
+      "expected_outcome": "SERVED",
+      "oracle_payload_present": true,
+      "ss1_routed": {
+        "status": "SERVED",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "refusal_code": null,
+        "refusal_reason": null,
+        "answers": {
+          "q1": "3a³"
+        },
+        "matches_expected": true
+      },
+      "ss1_isolated": {
+        "ok": true,
+        "reason_code": null,
+        "reason_detail": null,
+        "premise_kinds": [
+          "right_prism",
+          "right_angle",
+          "segment_length",
+          "segment_length",
+          "segment_length"
+        ]
+      },
+      "kernel": {
+        "status": "SERVED",
+        "reason_code": null,
+        "reason": null,
+        "answers": {
+          "q1": "3a³"
+        }
+      },
+      "ss2_dynamic": {
+        "route_status": "SERVED",
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT"
+      },
+      "note": "",
+      "verdict": "IMPROVED_EXISTING"
+    },
+    {
+      "cap_id": "ENT_OBLIQUE_PRISM",
+      "group": "entity",
+      "capability": "Oblique prism",
+      "expected_outcome": "SERVED",
+      "oracle_payload_present": true,
+      "ss1_routed": {
+        "status": "SERVED",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "refusal_code": null,
+        "refusal_reason": null,
+        "answers": {
+          "q1": "3a³"
+        },
+        "matches_expected": true
+      },
+      "ss1_isolated": {
+        "ok": true,
+        "reason_code": null,
+        "reason_detail": null,
+        "premise_kinds": [
+          "regular_polygon",
+          "midpoint",
+          "orthogonal_projection",
+          "segment_length"
+        ]
+      },
+      "kernel": {
+        "status": "SERVED",
+        "reason_code": null,
+        "reason": null,
+        "answers": {
+          "q1": "3a³"
+        }
+      },
+      "ss2_dynamic": {
+        "route_status": "SERVED",
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null
+      },
+      "note": "",
+      "verdict": "IMPROVED_EXISTING"
+    },
+    {
+      "cap_id": "ENT_CUBE",
+      "group": "entity",
+      "capability": "Cube (hình lập phương)",
+      "expected_outcome": "SERVED",
+      "oracle_payload_present": true,
+      "ss1_routed": {
+        "status": "SERVED",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "refusal_code": null,
+        "refusal_reason": null,
+        "answers": {
+          "q1": "8a³"
+        },
+        "matches_expected": true
+      },
+      "ss1_isolated": {
+        "ok": true,
+        "reason_code": null,
+        "reason_detail": null,
+        "premise_kinds": [
+          "right_prism",
+          "regular_polygon",
+          "segment_length"
+        ]
+      },
+      "kernel": {
+        "status": "SERVED",
+        "reason_code": null,
+        "reason": null,
+        "answers": {
+          "q1": "8a³"
+        }
+      },
+      "ss2_dynamic": {
+        "route_status": "SERVED",
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT"
+      },
+      "note": "",
+      "verdict": "IMPROVED_EXISTING"
+    },
+    {
+      "cap_id": "ENT_RECT_BOX",
+      "group": "entity",
+      "capability": "Rectangular box (hình hộp chữ nhật)",
+      "expected_outcome": "SERVED",
+      "oracle_payload_present": true,
+      "ss1_routed": {
+        "status": "SERVED",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "refusal_code": null,
+        "refusal_reason": null,
+        "answers": {
+          "q1": "24a³"
+        },
+        "matches_expected": true
+      },
+      "ss1_isolated": {
+        "ok": true,
+        "reason_code": null,
+        "reason_detail": null,
+        "premise_kinds": [
+          "right_prism",
+          "rectangle",
+          "segment_length",
+          "segment_length",
+          "segment_length"
+        ]
+      },
+      "kernel": {
+        "status": "SERVED",
+        "reason_code": null,
+        "reason": null,
+        "answers": {
+          "q1": "24a³"
+        }
+      },
+      "ss2_dynamic": {
+        "route_status": "SERVED",
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT"
+      },
+      "note": "",
+      "verdict": "IMPROVED_EXISTING"
+    },
+    {
+      "cap_id": "ENT_CYLINDER_NAMED",
+      "group": "entity",
+      "capability": "Cylinder (named (T) / OO')",
+      "expected_outcome": "SERVED",
+      "oracle_payload_present": true,
+      "ss1_routed": {
+        "status": "SERVED",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "refusal_code": null,
+        "refusal_reason": null,
+        "answers": {
+          "q1": "36πa³"
+        },
+        "matches_expected": true
+      },
+      "ss1_isolated": {
+        "ok": false,
+        "reason_code": "OUT_OF_SCOPE",
+        "reason_detail": "[{'op': 'unresolved', 'reason': 'SLM marked clause 0 as unsupported.'}]",
+        "premise_kinds": []
+      },
+      "kernel": {
+        "status": "SERVED",
+        "reason_code": null,
+        "reason": null,
+        "answers": {
+          "q1": "36πa³"
+        }
+      },
+      "ss2_dynamic": {
+        "route_status": "SERVED",
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null
+      },
+      "note": "",
+      "verdict": "NEWLY_SUPPORTED"
+    },
+    {
+      "cap_id": "ENT_CYLINDER_UNNAMED",
+      "group": "entity",
+      "capability": "Cylinder (unnamed standalone)",
+      "expected_outcome": "SERVED",
+      "oracle_payload_present": true,
+      "ss1_routed": {
+        "status": "REFUSED",
+        "chosen_route": "LOCAL_SLM_FALLBACK",
+        "refusal_code": "OUT_OF_SCOPE",
+        "refusal_reason": null,
+        "answers": null,
+        "matches_expected": false
+      },
+      "ss1_isolated": {
+        "ok": false,
+        "reason_code": "OUT_OF_SCOPE",
+        "reason_detail": "[{'op': 'unresolved', 'reason': 'SLM marked clause 0 as unsupported.'}]",
+        "premise_kinds": []
+      },
+      "kernel": {
+        "status": "REFUSED",
+        "reason_code": "BRIDGE_UNSUPPORTED_CURVED",
+        "reason": "['T']: ký hiệu khối tròn xoay này chưa diễn đạt được trên planner",
+        "answers": {}
+      },
+      "ss2_dynamic": {
+        "route_status": "REFUSED",
+        "dc_status": "NOT_SERVED",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null
+      },
+      "note": "",
+      "verdict": "NOT_SUPPORTED"
+    },
+    {
+      "cap_id": "ENT_CONE_NAMED",
+      "group": "entity",
+      "capability": "Cone (named (N) / đỉnh S tâm O)",
+      "expected_outcome": "SERVED",
+      "oracle_payload_present": true,
+      "ss1_routed": {
+        "status": "SERVED",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "refusal_code": null,
+        "refusal_reason": null,
+        "answers": {
+          "q1": "15π"
+        },
+        "matches_expected": true
+      },
+      "ss1_isolated": {
+        "ok": false,
+        "reason_code": "OUT_OF_SCOPE",
+        "reason_detail": "[{'op': 'unresolved', 'reason': 'SLM marked clause 0 as unsupported.'}]",
+        "premise_kinds": []
+      },
+      "kernel": {
+        "status": "SERVED",
+        "reason_code": null,
+        "reason": null,
+        "answers": {
+          "q1": "15π"
+        }
+      },
+      "ss2_dynamic": {
+        "route_status": "SERVED",
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null
+      },
+      "note": "",
+      "verdict": "NEWLY_SUPPORTED"
+    },
+    {
+      "cap_id": "ENT_CONE_UNNAMED",
+      "group": "entity",
+      "capability": "Cone (unnamed standalone)",
+      "expected_outcome": "SERVED",
+      "oracle_payload_present": true,
+      "ss1_routed": {
+        "status": "REFUSED",
+        "chosen_route": "LOCAL_SLM_FALLBACK",
+        "refusal_code": "OUT_OF_SCOPE",
+        "refusal_reason": null,
+        "answers": null,
+        "matches_expected": false
+      },
+      "ss1_isolated": {
+        "ok": false,
+        "reason_code": "OUT_OF_SCOPE",
+        "reason_detail": "[{'op': 'unresolved', 'reason': 'SLM marked clause 0 as unsupported.'}]",
+        "premise_kinds": []
+      },
+      "kernel": {
+        "status": "REFUSED",
+        "reason_code": "BRIDGE_UNSUPPORTED_CURVED",
+        "reason": "['N']: ký hiệu khối tròn xoay này chưa diễn đạt được trên planner",
+        "answers": {}
+      },
+      "ss2_dynamic": {
+        "route_status": "REFUSED",
+        "dc_status": "NOT_SERVED",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null
+      },
+      "note": "",
+      "verdict": "NOT_SUPPORTED"
+    },
+    {
+      "cap_id": "ENT_SPHERE_NAMED",
+      "group": "entity",
+      "capability": "Sphere (named (S) / tâm O)",
+      "expected_outcome": "SERVED",
+      "oracle_payload_present": true,
+      "ss1_routed": {
+        "status": "SERVED",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "refusal_code": null,
+        "refusal_reason": null,
+        "answers": {
+          "q1": "36πa²",
+          "q2": "36πa³"
+        },
+        "matches_expected": true
+      },
+      "ss1_isolated": {
+        "ok": false,
+        "reason_code": "OUT_OF_SCOPE",
+        "reason_detail": "[{'op': 'unresolved', 'reason': 'SLM marked clause 0 as unsupported.'}]",
+        "premise_kinds": []
+      },
+      "kernel": {
+        "status": "SERVED",
+        "reason_code": null,
+        "reason": null,
+        "answers": {
+          "q1": "36πa²",
+          "q2": "36πa³"
+        }
+      },
+      "ss2_dynamic": {
+        "route_status": "SERVED",
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null
+      },
+      "note": "",
+      "verdict": "NEWLY_SUPPORTED"
+    },
+    {
+      "cap_id": "ENT_SPHERE_UNNAMED",
+      "group": "entity",
+      "capability": "Sphere (unnamed standalone)",
+      "expected_outcome": "SERVED",
+      "oracle_payload_present": true,
+      "ss1_routed": {
+        "status": "REFUSED",
+        "chosen_route": "LOCAL_SLM_FALLBACK",
+        "refusal_code": "OUT_OF_SCOPE",
+        "refusal_reason": null,
+        "answers": null,
+        "matches_expected": false
+      },
+      "ss1_isolated": {
+        "ok": false,
+        "reason_code": "OUT_OF_SCOPE",
+        "reason_detail": "[{'op': 'unresolved', 'reason': 'SLM marked clause 0 as unsupported.'}]",
+        "premise_kinds": []
+      },
+      "kernel": {
+        "status": "REFUSED",
+        "reason_code": "BRIDGE_UNSUPPORTED_CURVED",
+        "reason": "['S_sph']: ký hiệu khối tròn xoay này chưa diễn đạt được trên planner",
+        "answers": {}
+      },
+      "ss2_dynamic": {
+        "route_status": "REFUSED",
+        "dc_status": "NOT_SERVED",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null
+      },
+      "note": "",
+      "verdict": "NOT_SUPPORTED"
+    },
+    {
+      "cap_id": "ENT_CONE_FRUSTUM",
+      "group": "entity",
+      "capability": "Standalone cone frustum (hình nón cụt)",
+      "expected_outcome": "REFUSED",
+      "oracle_payload_present": true,
+      "ss1_routed": {
+        "status": "REFUSED",
+        "chosen_route": "LOCAL_SLM_FALLBACK",
+        "refusal_code": "OUT_OF_SCOPE",
+        "refusal_reason": null,
+        "answers": null,
+        "matches_expected": true
+      },
+      "ss1_isolated": {
+        "ok": false,
+        "reason_code": "OUT_OF_SCOPE",
+        "reason_detail": "[{'op': 'unresolved', 'reason': 'SLM marked clause 0 as unsupported.'}]",
+        "premise_kinds": []
+      },
+      "kernel": {
+        "status": "REFUSED",
+        "reason_code": "BRIDGE_UNSUPPORTED_CURVED",
+        "reason": "['CF']: ký hiệu khối tròn xoay này chưa diễn đạt được trên planner",
+        "answers": {}
+      },
+      "ss2_dynamic": {
+        "route_status": "REFUSED",
+        "dc_status": "NOT_SERVED",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null
+      },
+      "note": "",
+      "verdict": "IMPROVED_EXISTING"
+    },
+    {
+      "cap_id": "ENT_PYRAMID_FRUSTUM",
+      "group": "entity",
+      "capability": "Pyramid frustum (hình chóp cụt)",
+      "expected_outcome": "REFUSED",
+      "oracle_payload_present": false,
+      "ss1_routed": {
+        "status": "REFUSED",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "refusal_code": "OUT_OF_SCOPE",
+        "refusal_reason": null,
+        "answers": null,
+        "matches_expected": true
+      },
+      "ss1_isolated": {
+        "ok": false,
+        "reason_code": "AMBIGUOUS_FACT",
+        "reason_detail": "[{'op': 'unresolved', 'reason': 'SLM marked clause 0 as ambiguous.'}]",
+        "premise_kinds": []
+      },
+      "kernel": {
+        "status": "NO_ORACLE_CONTRACT",
+        "reason_code": "NO_TYPED_FACT_NEXT_REPRESENTATION"
+      },
+      "ss2_dynamic": {
+        "route_status": "NO_ORACLE_CONTRACT",
+        "dc_status": "NO_ORACLE_CONTRACT",
+        "dc_reason_code": "NO_TYPED_FACT_NEXT_REPRESENTATION"
+      },
+      "note": "No SolidSpec solid_type for pyramid_frustum in TypedFactNext /2.",
+      "verdict": "NOT_SUPPORTED"
+    },
+    {
+      "cap_id": "ENT_HOSTED_CIRCUM_SPHERE",
+      "group": "entity",
+      "capability": "Hosted circumscribed sphere",
+      "expected_outcome": "SERVED",
+      "oracle_payload_present": true,
+      "ss1_routed": {
+        "status": "SERVED",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "refusal_code": null,
+        "refusal_reason": null,
+        "answers": {
+          "q1": "a√2"
+        },
+        "matches_expected": true
+      },
+      "ss1_isolated": {
+        "ok": false,
+        "reason_code": "AMBIGUOUS_FACT",
+        "reason_detail": "[{'op': 'goal:vol', 'reason': 'UNGROUNDED_GOAL_CLAUSE_TOKENS:volume'}]",
+        "premise_kinds": []
+      },
+      "kernel": {
+        "status": "SERVED",
+        "reason_code": null,
+        "reason": null,
+        "answers": {
+          "q1": "a√2"
+        }
+      },
+      "ss2_dynamic": {
+        "route_status": "SERVED",
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 3,
+        "dc_answer_agreement": "EQUIVALENT"
+      },
+      "note": "",
+      "verdict": "IMPROVED_EXISTING"
+    },
+    {
+      "cap_id": "ENT_HOSTED_INSCRIBED_SPHERE",
+      "group": "entity",
+      "capability": "Hosted inscribed sphere (polyhedron)",
+      "expected_outcome": "SERVED",
+      "oracle_payload_present": true,
+      "ss1_routed": {
+        "status": "SERVED",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "refusal_code": null,
+        "refusal_reason": null,
+        "answers": {
+          "q1": "a"
+        },
+        "matches_expected": true
+      },
+      "ss1_isolated": {
+        "ok": false,
+        "reason_code": "AMBIGUOUS_FACT",
+        "reason_detail": "[{'op': 'goal:vol', 'reason': 'UNGROUNDED_GOAL_CLAUSE_TOKENS:volume'}]",
+        "premise_kinds": []
+      },
+      "kernel": {
+        "status": "SERVED",
+        "reason_code": null,
+        "reason": null,
+        "answers": {
+          "q1": "a"
+        }
+      },
+      "ss2_dynamic": {
+        "route_status": "SERVED",
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null
+      },
+      "note": "",
+      "verdict": "IMPROVED_EXISTING"
+    },
+    {
+      "cap_id": "ENT_MULTI_SOLID",
+      "group": "entity",
+      "capability": "Derived sub-solid sharing host vertices",
+      "expected_outcome": "SERVED",
+      "oracle_payload_present": true,
+      "ss1_routed": {
+        "status": "SERVED",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "refusal_code": null,
+        "refusal_reason": null,
+        "answers": {
+          "q1": "4a³/3"
+        },
+        "matches_expected": true
+      },
+      "ss1_isolated": {
+        "ok": true,
+        "reason_code": null,
+        "reason_detail": null,
+        "premise_kinds": [
+          "regular_polygon",
+          "perpendicular_line_plane",
+          "segment_length"
+        ]
+      },
+      "kernel": {
+        "status": "SERVED",
+        "reason_code": null,
+        "reason": null,
+        "answers": {
+          "q1": "4a³/3"
+        }
+      },
+      "ss2_dynamic": {
+        "route_status": "SERVED",
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null
+      },
+      "note": "",
+      "verdict": "IMPROVED_EXISTING"
+    },
+    {
+      "cap_id": "BASE_RIGHT_TRAPEZOID",
+      "group": "base_shape",
+      "capability": "Right / isosceles / general trapezoid base",
+      "expected_outcome": "SERVED",
+      "oracle_payload_present": true,
+      "ss1_routed": {
+        "status": "SERVED",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "refusal_code": null,
+        "refusal_reason": null,
+        "answers": {
+          "q1": "a³√2/2"
+        },
+        "matches_expected": true
+      },
+      "ss1_isolated": {
+        "ok": true,
+        "reason_code": null,
+        "reason_detail": null,
+        "premise_kinds": [
+          "trapezoid",
+          "segment_length",
+          "segment_length",
+          "segment_length",
+          "perpendicular_line_plane",
+          "segment_length"
+        ]
+      },
+      "kernel": {
+        "status": "SERVED",
+        "reason_code": null,
+        "reason": null,
+        "answers": {
+          "q1": "a³√2/2"
+        }
+      },
+      "ss2_dynamic": {
+        "route_status": "SERVED",
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT"
+      },
+      "note": "",
+      "verdict": "NEWLY_SUPPORTED"
+    },
+    {
+      "cap_id": "BASE_RHOMBUS",
+      "group": "base_shape",
+      "capability": "Rhombus & parallelogram base",
+      "expected_outcome": "SERVED",
+      "oracle_payload_present": true,
+      "ss1_routed": {
+        "status": "SERVED",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "refusal_code": null,
+        "refusal_reason": null,
+        "answers": {
+          "q1": "cos²=1/2"
+        },
+        "matches_expected": true
+      },
+      "ss1_isolated": {
+        "ok": true,
+        "reason_code": null,
+        "reason_detail": null,
+        "premise_kinds": [
+          "rhombus",
+          "vertex_angle",
+          "perpendicular_line_plane",
+          "segment_length"
+        ]
+      },
+      "kernel": {
+        "status": "SERVED",
+        "reason_code": null,
+        "reason": null,
+        "answers": {
+          "q1": "cos²=1/2"
+        }
+      },
+      "ss2_dynamic": {
+        "route_status": "SERVED",
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT"
+      },
+      "note": "",
+      "verdict": "IMPROVED_EXISTING"
+    },
+    {
+      "cap_id": "BASE_PARALLELOGRAM",
+      "group": "base_shape",
+      "capability": "Parallelogram base",
+      "expected_outcome": "SERVED",
+      "oracle_payload_present": true,
+      "ss1_routed": {
+        "status": "SERVED",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "refusal_code": null,
+        "refusal_reason": null,
+        "answers": {
+          "q1": "2a³√3/3"
+        },
+        "matches_expected": true
+      },
+      "ss1_isolated": {
+        "ok": true,
+        "reason_code": null,
+        "reason_detail": null,
+        "premise_kinds": [
+          "parallelogram",
+          "segment_length",
+          "segment_length",
+          "vertex_angle",
+          "perpendicular_line_plane",
+          "segment_length"
+        ]
+      },
+      "kernel": {
+        "status": "SERVED",
+        "reason_code": null,
+        "reason": null,
+        "answers": {
+          "q1": "2a³√3/3"
+        }
+      },
+      "ss2_dynamic": {
+        "route_status": "SERVED",
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT"
+      },
+      "note": "",
+      "verdict": "IMPROVED_EXISTING"
+    },
+    {
+      "cap_id": "BASE_ISOSCELES_TRAPEZOID",
+      "group": "base_shape",
+      "capability": "Isosceles trapezoid base",
+      "expected_outcome": "SERVED",
+      "oracle_payload_present": true,
+      "ss1_routed": {
+        "status": "SERVED",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "refusal_code": null,
+        "refusal_reason": null,
+        "answers": {
+          "q1": "a³√3/2"
+        },
+        "matches_expected": true
+      },
+      "ss1_isolated": {
+        "ok": false,
+        "reason_code": "AMBIGUOUS_FACT",
+        "reason_detail": "[{'op': 'unresolved', 'reason': 'SLM marked clause 0 as ambiguous.'}]",
+        "premise_kinds": []
+      },
+      "kernel": {
+        "status": "SERVED",
+        "reason_code": null,
+        "reason": null,
+        "answers": {
+          "q1": "a³√3/2"
+        }
+      },
+      "ss2_dynamic": {
+        "route_status": "SERVED",
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT"
+      },
+      "note": "",
+      "verdict": "IMPROVED_EXISTING"
+    },
+    {
+      "cap_id": "QTY_DIHEDRAL",
+      "group": "quantity",
+      "capability": "Dihedral angle [P, XY, Q]",
+      "expected_outcome": "SERVED",
+      "oracle_payload_present": true,
+      "ss1_routed": {
+        "status": "SERVED",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "refusal_code": null,
+        "refusal_reason": null,
+        "answers": {
+          "q1": "a³√3"
+        },
+        "matches_expected": true
+      },
+      "ss1_isolated": {
+        "ok": true,
+        "reason_code": null,
+        "reason_detail": null,
+        "premise_kinds": [
+          "regular_polygon",
+          "perpendicular_line_plane"
+        ]
+      },
+      "kernel": {
+        "status": "SERVED",
+        "reason_code": null,
+        "reason": null,
+        "answers": {
+          "q1": "a³√3"
+        }
+      },
+      "ss2_dynamic": {
+        "route_status": "SERVED",
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT"
+      },
+      "note": "",
+      "verdict": "IMPROVED_EXISTING"
+    },
+    {
+      "cap_id": "QTY_FACE_AREA",
+      "group": "quantity",
+      "capability": "Face area & solid volume premise",
+      "expected_outcome": "SERVED",
+      "oracle_payload_present": true,
+      "ss1_routed": {
+        "status": "SERVED",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "refusal_code": null,
+        "refusal_reason": null,
+        "answers": {
+          "q1": "36a³"
+        },
+        "matches_expected": true
+      },
+      "ss1_isolated": {
+        "ok": true,
+        "reason_code": null,
+        "reason_detail": null,
+        "premise_kinds": [
+          "right_prism",
+          "regular_polygon",
+          "segment_length"
+        ]
+      },
+      "kernel": {
+        "status": "SERVED",
+        "reason_code": null,
+        "reason": null,
+        "answers": {
+          "q1": "36a³"
+        }
+      },
+      "ss2_dynamic": {
+        "route_status": "SERVED",
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT"
+      },
+      "note": "",
+      "verdict": "IMPROVED_EXISTING"
+    },
+    {
+      "cap_id": "QTY_SOLID_VOLUME",
+      "group": "quantity",
+      "capability": "Solid volume premise (V = val)",
+      "expected_outcome": "SERVED",
+      "oracle_payload_present": true,
+      "ss1_routed": {
+        "status": "SERVED",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "refusal_code": null,
+        "refusal_reason": null,
+        "answers": {
+          "q1": "2a√3"
+        },
+        "matches_expected": true
+      },
+      "ss1_isolated": {
+        "ok": true,
+        "reason_code": null,
+        "reason_detail": null,
+        "premise_kinds": [
+          "regular_polygon",
+          "perpendicular_line_plane"
+        ]
+      },
+      "kernel": {
+        "status": "SERVED",
+        "reason_code": null,
+        "reason": null,
+        "answers": {
+          "q1": "2a√3"
+        }
+      },
+      "ss2_dynamic": {
+        "route_status": "SERVED",
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT"
+      },
+      "note": "",
+      "verdict": "IMPROVED_EXISTING"
+    },
+    {
+      "cap_id": "QTY_HEIGHT_STANDALONE",
+      "group": "quantity",
+      "capability": "Standalone solid height premise",
+      "expected_outcome": "SERVED",
+      "oracle_payload_present": true,
+      "ss1_routed": {
+        "status": "SERVED",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "refusal_code": null,
+        "refusal_reason": null,
+        "answers": {
+          "q1": "4a³"
+        },
+        "matches_expected": true
+      },
+      "ss1_isolated": {
+        "ok": true,
+        "reason_code": null,
+        "reason_detail": null,
+        "premise_kinds": [
+          "regular_pyramid",
+          "regular_polygon",
+          "height"
+        ]
+      },
+      "kernel": {
+        "status": "SERVED",
+        "reason_code": null,
+        "reason": null,
+        "answers": {
+          "q1": "4a³"
+        }
+      },
+      "ss2_dynamic": {
+        "route_status": "SERVED",
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT"
+      },
+      "note": "",
+      "verdict": "IMPROVED_EXISTING"
+    },
+    {
+      "cap_id": "QTY_SEGMENT_RATIO",
+      "group": "quantity",
+      "capability": "Segment ratio premise (SA / AB = k)",
+      "expected_outcome": "SERVED",
+      "oracle_payload_present": true,
+      "ss1_routed": {
+        "status": "SERVED",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "refusal_code": null,
+        "refusal_reason": null,
+        "answers": {
+          "q1": "4a³"
+        },
+        "matches_expected": true
+      },
+      "ss1_isolated": {
+        "ok": true,
+        "reason_code": null,
+        "reason_detail": null,
+        "premise_kinds": [
+          "regular_polygon",
+          "perpendicular_line_plane",
+          "segment_length"
+        ]
+      },
+      "kernel": {
+        "status": "SERVED",
+        "reason_code": null,
+        "reason": null,
+        "answers": {
+          "q1": "4a³"
+        }
+      },
+      "ss2_dynamic": {
+        "route_status": "SERVED",
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null
+      },
+      "note": "",
+      "verdict": "IMPROVED_EXISTING"
+    },
+    {
+      "cap_id": "QTY_CURVED_SLANT_AND_APEX_ANGLE",
+      "group": "quantity",
+      "capability": "Curved solid diameter / slant height / apex angle",
+      "expected_outcome": "SERVED",
+      "oracle_payload_present": false,
+      "ss1_routed": {
+        "status": "REFUSED",
+        "chosen_route": "LOCAL_SLM_FALLBACK",
+        "refusal_code": "OUT_OF_SCOPE",
+        "refusal_reason": null,
+        "answers": null,
+        "matches_expected": false
+      },
+      "ss1_isolated": {
+        "ok": false,
+        "reason_code": "OUT_OF_SCOPE",
+        "reason_detail": "[{'op': 'unresolved', 'reason': 'SLM marked clause 0 as unsupported.'}]",
+        "premise_kinds": []
+      },
+      "kernel": {
+        "status": "NO_ORACLE_CONTRACT",
+        "reason_code": "NO_TYPED_FACT_NEXT_REPRESENTATION"
+      },
+      "ss2_dynamic": {
+        "route_status": "NO_ORACLE_CONTRACT",
+        "dc_status": "NO_ORACLE_CONTRACT",
+        "dc_reason_code": "NO_TYPED_FACT_NEXT_REPRESENTATION"
+      },
+      "note": "Check how Source Gate & curved kernel accept đường sinh / đường kính / góc ở đỉnh.",
+      "verdict": "NOT_SUPPORTED"
+    },
+    {
+      "cap_id": "REL_POINT_REFLECTION",
+      "group": "relation",
+      "capability": "Point reflection (đối xứng qua điểm)",
+      "expected_outcome": "SERVED",
+      "oracle_payload_present": true,
+      "ss1_routed": {
+        "status": "SERVED",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "refusal_code": null,
+        "refusal_reason": null,
+        "answers": {
+          "q1": "a√2"
+        },
+        "matches_expected": true
+      },
+      "ss1_isolated": {
+        "ok": true,
+        "reason_code": null,
+        "reason_detail": null,
+        "premise_kinds": [
+          "regular_polygon",
+          "perpendicular_line_plane",
+          "segment_length"
+        ]
+      },
+      "kernel": {
+        "status": "SERVED",
+        "reason_code": null,
+        "reason": null,
+        "answers": {
+          "q1": "a√2"
+        }
+      },
+      "ss2_dynamic": {
+        "route_status": "SERVED",
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT"
+      },
+      "note": "",
+      "verdict": "IMPROVED_EXISTING"
+    },
+    {
+      "cap_id": "REL_ORTHO_PROJ_LINE",
+      "group": "relation",
+      "capability": "Orthogonal projection onto line",
+      "expected_outcome": "SERVED",
+      "oracle_payload_present": true,
+      "ss1_routed": {
+        "status": "SERVED",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "refusal_code": null,
+        "refusal_reason": null,
+        "answers": {
+          "q1": "a√2"
+        },
+        "matches_expected": true
+      },
+      "ss1_isolated": {
+        "ok": true,
+        "reason_code": null,
+        "reason_detail": null,
+        "premise_kinds": [
+          "regular_polygon",
+          "perpendicular_line_plane",
+          "segment_length",
+          "orthogonal_projection_line"
+        ]
+      },
+      "kernel": {
+        "status": "SERVED",
+        "reason_code": null,
+        "reason": null,
+        "answers": {
+          "q1": "a√2"
+        }
+      },
+      "ss2_dynamic": {
+        "route_status": "SERVED",
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT"
+      },
+      "note": "",
+      "verdict": "IMPROVED_EXISTING"
+    },
+    {
+      "cap_id": "REL_ORTHOCENTER_DESC",
+      "group": "relation",
+      "capability": "Triangle orthocenter / circumcenter (named & described)",
+      "expected_outcome": "SERVED",
+      "oracle_payload_present": true,
+      "ss1_routed": {
+        "status": "SERVED",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "refusal_code": null,
+        "refusal_reason": null,
+        "answers": {
+          "q1": "√3/3"
+        },
+        "matches_expected": true
+      },
+      "ss1_isolated": {
+        "ok": true,
+        "reason_code": null,
+        "reason_detail": null,
+        "premise_kinds": [
+          "regular_polygon",
+          "perpendicular_line_plane",
+          "segment_length"
+        ]
+      },
+      "kernel": {
+        "status": "SERVED",
+        "reason_code": null,
+        "reason": null,
+        "answers": {
+          "q1": "√3/3"
+        }
+      },
+      "ss2_dynamic": {
+        "route_status": "SERVED",
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT"
+      },
+      "note": "",
+      "verdict": "IMPROVED_EXISTING"
+    },
+    {
+      "cap_id": "REL_TANGENT_STANDALONE",
+      "group": "relation",
+      "capability": "Sphere tangent to plane (underdetermined standalone vs hosted)",
+      "expected_outcome": "REFUSED",
+      "oracle_payload_present": true,
+      "ss1_routed": {
+        "status": "REFUSED",
+        "chosen_route": "LOCAL_SLM_FALLBACK",
+        "refusal_code": "AMBIGUOUS_FACT",
+        "refusal_reason": null,
+        "answers": null,
+        "matches_expected": true
+      },
+      "ss1_isolated": {
+        "ok": false,
+        "reason_code": "AMBIGUOUS_FACT",
+        "reason_detail": "[{'op': 'goal:vol', 'reason': 'UNGROUNDED_GOAL_CLAUSE_TOKENS:volume'}]",
+        "premise_kinds": []
+      },
+      "kernel": {
+        "status": "REFUSED",
+        "reason_code": "BRIDGE_UNSUPPORTED_CURVED_COMPOSITE",
+        "reason": "['I']: khối tròn xoay cùng khối khác trong một bài chưa có chứng chỉ quan hệ trên planner",
+        "answers": {}
+      },
+      "ss2_dynamic": {
+        "route_status": "REFUSED",
+        "dc_status": "NOT_SERVED",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null
+      },
+      "note": "",
+      "verdict": "IMPROVED_EXISTING"
+    },
+    {
+      "cap_id": "REL_TANGENT_AT_POINT",
+      "group": "relation",
+      "capability": "Sphere tangent_to plane with named center & contact point",
+      "expected_outcome": "SERVED",
+      "oracle_payload_present": true,
+      "ss1_routed": {
+        "status": "REFUSED",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "refusal_code": "BRIDGE_UNSUPPORTED_CURVED_COMPOSITE",
+        "refusal_reason": null,
+        "answers": null,
+        "matches_expected": false
+      },
+      "ss1_isolated": {
+        "ok": false,
+        "reason_code": "AMBIGUOUS_FACT",
+        "reason_detail": "[{'op': 'goal:vol', 'reason': 'UNGROUNDED_GOAL_CLAUSE_TOKENS:volume'}]",
+        "premise_kinds": []
+      },
+      "kernel": {
+        "status": "REFUSED",
+        "reason_code": "BRIDGE_UNSUPPORTED_CURVED_COMPOSITE",
+        "reason": "['I']: khối tròn xoay cùng khối khác trong một bài chưa có chứng chỉ quan hệ trên planner",
+        "answers": {}
+      },
+      "ss2_dynamic": {
+        "route_status": "REFUSED",
+        "dc_status": "NOT_SERVED",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null
+      },
+      "note": "",
+      "verdict": "NOT_SUPPORTED"
+    },
+    {
+      "cap_id": "SEC_POLY_PAR_PLANE",
+      "group": "section",
+      "capability": "Polyhedral plane section (through point || plane)",
+      "expected_outcome": "SERVED",
+      "oracle_payload_present": true,
+      "ss1_routed": {
+        "status": "SERVED",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "refusal_code": null,
+        "refusal_reason": null,
+        "answers": {
+          "q1": "a²"
+        },
+        "matches_expected": true
+      },
+      "ss1_isolated": {
+        "ok": true,
+        "reason_code": null,
+        "reason_detail": null,
+        "premise_kinds": [
+          "regular_polygon",
+          "perpendicular_line_plane",
+          "segment_length",
+          "midpoint"
+        ]
+      },
+      "kernel": {
+        "status": "SERVED",
+        "reason_code": null,
+        "reason": null,
+        "answers": {
+          "q1": "a²"
+        }
+      },
+      "ss2_dynamic": {
+        "route_status": "SERVED",
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT"
+      },
+      "note": "",
+      "verdict": "IMPROVED_EXISTING"
+    },
+    {
+      "cap_id": "SEC_CURVED_AXIAL",
+      "group": "section",
+      "capability": "Curved axial section (cylinder/cone)",
+      "expected_outcome": "SERVED",
+      "oracle_payload_present": true,
+      "ss1_routed": {
+        "status": "SERVED",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "refusal_code": null,
+        "refusal_reason": null,
+        "answers": {
+          "q1": "24"
+        },
+        "matches_expected": true
+      },
+      "ss1_isolated": {
+        "ok": false,
+        "reason_code": "OUT_OF_SCOPE",
+        "reason_detail": "[{'op': 'unresolved', 'reason': 'SLM marked clause 0 as unsupported.'}]",
+        "premise_kinds": []
+      },
+      "kernel": {
+        "status": "SERVED",
+        "reason_code": null,
+        "reason": null,
+        "answers": {
+          "q1": "24"
+        }
+      },
+      "ss2_dynamic": {
+        "route_status": "SERVED",
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null
+      },
+      "note": "",
+      "verdict": "NEWLY_SUPPORTED"
+    },
+    {
+      "cap_id": "SEC_CONE_RATIO_SUBSOLID",
+      "group": "section",
+      "capability": "Curved section at ratio + volume_ratio / residual_volume",
+      "expected_outcome": "SERVED",
+      "oracle_payload_present": true,
+      "ss1_routed": {
+        "status": "SERVED",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "refusal_code": null,
+        "refusal_reason": null,
+        "answers": {
+          "q1": "1/8"
+        },
+        "matches_expected": true
+      },
+      "ss1_isolated": {
+        "ok": false,
+        "reason_code": "OUT_OF_SCOPE",
+        "reason_detail": "[{'op': 'unresolved', 'reason': 'SLM marked clause 0 as unsupported.'}]",
+        "premise_kinds": []
+      },
+      "kernel": {
+        "status": "SERVED",
+        "reason_code": null,
+        "reason": null,
+        "answers": {
+          "q1": "1/8"
+        }
+      },
+      "ss2_dynamic": {
+        "route_status": "SERVED",
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null
+      },
+      "note": "",
+      "verdict": "NEWLY_SUPPORTED"
+    },
+    {
+      "cap_id": "SEC_SPHERE_AT_DIST",
+      "group": "section",
+      "capability": "Sphere plane section (at_distance_from_center / through_center)",
+      "expected_outcome": "SERVED",
+      "oracle_payload_present": true,
+      "ss1_routed": {
+        "status": "SERVED",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "refusal_code": null,
+        "refusal_reason": null,
+        "answers": {
+          "q1": "16π"
+        },
+        "matches_expected": true
+      },
+      "ss1_isolated": {
+        "ok": false,
+        "reason_code": "OUT_OF_SCOPE",
+        "reason_detail": "[{'op': 'unresolved', 'reason': 'SLM marked clause 0 as unsupported.'}]",
+        "premise_kinds": []
+      },
+      "kernel": {
+        "status": "SERVED",
+        "reason_code": null,
+        "reason": null,
+        "answers": {
+          "q1": "16π"
+        }
+      },
+      "ss2_dynamic": {
+        "route_status": "SERVED",
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null
+      },
+      "note": "",
+      "verdict": "NEWLY_SUPPORTED"
+    },
+    {
+      "cap_id": "SEC_INTERSECTION_LINE",
+      "group": "section",
+      "capability": "Construct intersection line of two planes",
+      "expected_outcome": "SERVED",
+      "oracle_payload_present": true,
+      "ss1_routed": {
+        "status": "SERVED",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "refusal_code": null,
+        "refusal_reason": null,
+        "answers": {},
+        "matches_expected": true
+      },
+      "ss1_isolated": {
+        "ok": false,
+        "reason_code": "AMBIGUOUS_FACT",
+        "reason_detail": "[{'op': 'goal:vol', 'reason': 'UNGROUNDED_GOAL_CLAUSE_TOKENS:volume'}]",
+        "premise_kinds": []
+      },
+      "kernel": {
+        "status": "SERVED",
+        "reason_code": null,
+        "reason": null,
+        "answers": {}
+      },
+      "ss2_dynamic": {
+        "route_status": "SERVED",
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT"
+      },
+      "note": "",
+      "verdict": "NEWLY_SUPPORTED"
+    },
+    {
+      "cap_id": "GOAL_DIST_LINE_PLANE",
+      "group": "goal",
+      "capability": "Distance between line and plane",
+      "expected_outcome": "SERVED",
+      "oracle_payload_present": true,
+      "ss1_routed": {
+        "status": "SERVED",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "refusal_code": null,
+        "refusal_reason": null,
+        "answers": {
+          "q1": "3a/2"
+        },
+        "matches_expected": true
+      },
+      "ss1_isolated": {
+        "ok": true,
+        "reason_code": null,
+        "reason_detail": null,
+        "premise_kinds": [
+          "right_prism",
+          "regular_polygon",
+          "segment_length"
+        ]
+      },
+      "kernel": {
+        "status": "SERVED",
+        "reason_code": null,
+        "reason": null,
+        "answers": {
+          "q1": "3a/2"
+        }
+      },
+      "ss2_dynamic": {
+        "route_status": "SERVED",
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 2,
+        "dc_answer_agreement": "EQUIVALENT"
+      },
+      "note": "",
+      "verdict": "IMPROVED_EXISTING"
+    },
+    {
+      "cap_id": "GOAL_DIST_PLANES",
+      "group": "goal",
+      "capability": "Distance between parallel planes",
+      "expected_outcome": "SERVED",
+      "oracle_payload_present": true,
+      "ss1_routed": {
+        "status": "SERVED",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "refusal_code": null,
+        "refusal_reason": null,
+        "answers": {
+          "q1": "4a"
+        },
+        "matches_expected": true
+      },
+      "ss1_isolated": {
+        "ok": true,
+        "reason_code": null,
+        "reason_detail": null,
+        "premise_kinds": [
+          "right_prism",
+          "rectangle",
+          "segment_length",
+          "segment_length",
+          "segment_length"
+        ]
+      },
+      "kernel": {
+        "status": "SERVED",
+        "reason_code": null,
+        "reason": null,
+        "answers": {
+          "q1": "4a"
+        }
+      },
+      "ss2_dynamic": {
+        "route_status": "SERVED",
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT"
+      },
+      "note": "",
+      "verdict": "IMPROVED_EXISTING"
+    },
+    {
+      "cap_id": "GOAL_LENGTH_RATIO",
+      "group": "goal",
+      "capability": "Length ratio & polygon area ratio goals",
+      "expected_outcome": "SERVED",
+      "oracle_payload_present": true,
+      "ss1_routed": {
+        "status": "SERVED",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "refusal_code": null,
+        "refusal_reason": null,
+        "answers": {
+          "q1": "1/2"
+        },
+        "matches_expected": true
+      },
+      "ss1_isolated": {
+        "ok": true,
+        "reason_code": null,
+        "reason_detail": null,
+        "premise_kinds": [
+          "regular_polygon",
+          "perpendicular_line_plane",
+          "segment_length",
+          "midpoint"
+        ]
+      },
+      "kernel": {
+        "status": "SERVED",
+        "reason_code": null,
+        "reason": null,
+        "answers": {
+          "q1": "1/2"
+        }
+      },
+      "ss2_dynamic": {
+        "route_status": "SERVED",
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null
+      },
+      "note": "",
+      "verdict": "IMPROVED_EXISTING"
+    },
+    {
+      "cap_id": "GOAL_MULTI_3",
+      "group": "goal",
+      "capability": "Multi-goal extraction (2-3 goals in one prompt)",
+      "expected_outcome": "SERVED",
+      "oracle_payload_present": true,
+      "ss1_routed": {
+        "status": "SERVED",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "refusal_code": null,
+        "refusal_reason": null,
+        "answers": {
+          "q3": "a√3",
+          "q2": "a√17",
+          "q1": "8a³√3/3"
+        },
+        "matches_expected": true
+      },
+      "ss1_isolated": {
+        "ok": false,
+        "reason_code": "REQUEST_NOT_ANSWERED",
+        "reason_detail": "[{'op': 'multi_goal', 'reason': 'EXTRACTED_2_OF_3'}]",
+        "premise_kinds": []
+      },
+      "kernel": {
+        "status": "SERVED",
+        "reason_code": null,
+        "reason": null,
+        "answers": {
+          "q2": "a√3",
+          "q1": "a√17",
+          "q3": "8a³√3/3"
+        }
+      },
+      "ss2_dynamic": {
+        "route_status": "SERVED",
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 2,
+        "dc_answer_agreement": "EQUIVALENT"
+      },
+      "note": "",
+      "verdict": "IMPROVED_EXISTING"
+    },
+    {
+      "cap_id": "GOAL_ANGLE_TRIG_COS",
+      "group": "goal",
+      "capability": "Trigonometric angle goal wrapper (Tìm côsin/sin/tan của góc)",
+      "expected_outcome": "SERVED",
+      "oracle_payload_present": true,
+      "ss1_routed": {
+        "status": "SERVED",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "refusal_code": null,
+        "refusal_reason": null,
+        "answers": {
+          "q1": "cos²=3/7"
+        },
+        "matches_expected": true
+      },
+      "ss1_isolated": {
+        "ok": true,
+        "reason_code": null,
+        "reason_detail": null,
+        "premise_kinds": [
+          "regular_polygon",
+          "perpendicular_line_plane",
+          "segment_length"
+        ]
+      },
+      "kernel": {
+        "status": "SERVED",
+        "reason_code": null,
+        "reason": null,
+        "answers": {
+          "q1": "cos²=3/7"
+        }
+      },
+      "ss2_dynamic": {
+        "route_status": "SERVED",
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 3,
+        "dc_answer_agreement": "EQUIVALENT"
+      },
+      "note": "",
+      "verdict": "IMPROVED_EXISTING"
+    },
+    {
+      "cap_id": "SEC_SPHERE_THROUGH_CENTER",
+      "group": "section",
+      "capability": "Sphere section through center (through_center)",
+      "expected_outcome": "SERVED",
+      "oracle_payload_present": true,
+      "ss1_routed": {
+        "status": "SERVED",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "refusal_code": null,
+        "refusal_reason": null,
+        "answers": {
+          "q1": "16π"
+        },
+        "matches_expected": true
+      },
+      "ss1_isolated": {
+        "ok": false,
+        "reason_code": "OUT_OF_SCOPE",
+        "reason_detail": "[{'op': 'unresolved', 'reason': 'SLM marked clause 0 as unsupported.'}]",
+        "premise_kinds": []
+      },
+      "kernel": {
+        "status": "SERVED",
+        "reason_code": null,
+        "reason": null,
+        "answers": {
+          "q1": "16π"
+        }
+      },
+      "ss2_dynamic": {
+        "route_status": "SERVED",
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null
+      },
+      "note": "",
+      "verdict": "NEWLY_SUPPORTED"
+    },
+    {
+      "cap_id": "SEC_POLY_PERP_LINE",
+      "group": "section",
+      "capability": "Polyhedral plane section (through point ⊥ line)",
+      "expected_outcome": "SERVED",
+      "oracle_payload_present": true,
+      "ss1_routed": {
+        "status": "SERVED",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "refusal_code": null,
+        "refusal_reason": null,
+        "answers": {
+          "q1": "a²√3/4"
+        },
+        "matches_expected": true
+      },
+      "ss1_isolated": {
+        "ok": true,
+        "reason_code": null,
+        "reason_detail": null,
+        "premise_kinds": [
+          "regular_polygon",
+          "perpendicular_line_plane",
+          "segment_length",
+          "midpoint"
+        ]
+      },
+      "kernel": {
+        "status": "SERVED",
+        "reason_code": null,
+        "reason": null,
+        "answers": {
+          "q1": "a²√3/4"
+        }
+      },
+      "ss2_dynamic": {
+        "route_status": "SERVED",
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_plans_count": 1,
+        "dc_answer_agreement": "EQUIVALENT"
+      },
+      "note": "",
+      "verdict": "IMPROVED_EXISTING"
+    },
+    {
+      "cap_id": "GOAL_RESIDUAL_VOLUME",
+      "group": "goal",
+      "capability": "Residual volume after section cut (partial frustum)",
+      "expected_outcome": "SERVED",
+      "oracle_payload_present": true,
+      "ss1_routed": {
+        "status": "SERVED",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "refusal_code": null,
+        "refusal_reason": null,
+        "answers": {
+          "q1": "42π"
+        },
+        "matches_expected": true
+      },
+      "ss1_isolated": {
+        "ok": false,
+        "reason_code": "OUT_OF_SCOPE",
+        "reason_detail": "[{'op': 'unresolved', 'reason': 'SLM marked clause 0 as unsupported.'}]",
+        "premise_kinds": []
+      },
+      "kernel": {
+        "status": "SERVED",
+        "reason_code": null,
+        "reason": null,
+        "answers": {
+          "q1": "42π"
+        }
+      },
+      "ss2_dynamic": {
+        "route_status": "SERVED",
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null
+      },
+      "note": "",
+      "verdict": "NEWLY_SUPPORTED"
+    },
+    {
+      "cap_id": "SEC_CURVED_PARALLEL_DIST",
+      "group": "section",
+      "capability": "Curved section parallel to base at distance",
+      "expected_outcome": "SERVED",
+      "oracle_payload_present": true,
+      "ss1_routed": {
+        "status": "SERVED",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "refusal_code": null,
+        "refusal_reason": null,
+        "answers": {
+          "q1": "9π"
+        },
+        "matches_expected": true
+      },
+      "ss1_isolated": {
+        "ok": false,
+        "reason_code": "OUT_OF_SCOPE",
+        "reason_detail": "[{'op': 'unresolved', 'reason': 'SLM marked clause 0 as unsupported.'}]",
+        "premise_kinds": []
+      },
+      "kernel": {
+        "status": "SERVED",
+        "reason_code": null,
+        "reason": null,
+        "answers": {
+          "q1": "9π"
+        }
+      },
+      "ss2_dynamic": {
+        "route_status": "SERVED",
+        "dc_status": "ABSENT",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null
+      },
+      "note": "",
+      "verdict": "NEWLY_SUPPORTED"
+    },
+    {
+      "cap_id": "CONT_SA_DAY_PARENS_SOURCE_GATE",
+      "group": "contract_boundary",
+      "capability": "Source Gate phrase 'vuông góc với đáy (ABC)' in role-bound sentence",
+      "expected_outcome": "REFUSED",
+      "oracle_payload_present": true,
+      "ss1_routed": {
+        "status": "SERVED",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "refusal_code": null,
+        "refusal_reason": null,
+        "answers": {
+          "q1": "a³√3/6"
+        },
+        "matches_expected": false
+      },
+      "ss1_isolated": {
+        "ok": true,
+        "reason_code": null,
+        "reason_detail": null,
+        "premise_kinds": [
+          "regular_polygon",
+          "perpendicular_line_plane",
+          "segment_length"
+        ]
+      },
+      "kernel": {
+        "status": "REFUSED",
+        "reason_code": "UNGROUNDED_VALUE",
+        "reason": "p1: 'đáy ABC là tam giác đều cạnh a' không gắn a với vai trò của ô này trong một câu đọc trọn",
+        "answers": {}
+      },
+      "ss2_dynamic": {
+        "route_status": "REFUSED",
+        "dc_status": "NOT_SERVED",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null
+      },
+      "note": "Measures read-only registry.py _C_VUONG L1842 requiring 'đáy' OR '(ABC)' (not 'đáy (ABC)') inside sentence role-binding.",
+      "verdict": "WAITING_SS2_CONTRACT"
+    },
+    {
+      "cap_id": "SEC_OBLIQUE_ELLIPSE_REFUSAL",
+      "group": "contract_boundary",
+      "capability": "Oblique elliptical curved section refusal",
+      "expected_outcome": "REFUSED",
+      "oracle_payload_present": false,
+      "ss1_routed": {
+        "status": "REFUSED",
+        "chosen_route": "LOCAL_SLM_FALLBACK",
+        "refusal_code": "OUT_OF_SCOPE",
+        "refusal_reason": null,
+        "answers": null,
+        "matches_expected": true
+      },
+      "ss1_isolated": {
+        "ok": false,
+        "reason_code": "OUT_OF_SCOPE",
+        "reason_detail": "[{'op': 'unresolved', 'reason': 'SLM marked clause 0 as unsupported.'}]",
+        "premise_kinds": []
+      },
+      "kernel": {
+        "status": "NO_ORACLE_CONTRACT",
+        "reason_code": "NO_TYPED_FACT_NEXT_REPRESENTATION"
+      },
+      "ss2_dynamic": {
+        "route_status": "NO_ORACLE_CONTRACT",
+        "dc_status": "NO_ORACLE_CONTRACT",
+        "dc_reason_code": "NO_TYPED_FACT_NEXT_REPRESENTATION"
+      },
+      "note": "Curved module intentionally refuses oblique elliptical sections (ERR_NGOAI_BAO_DONG).",
+      "verdict": "NOT_SUPPORTED"
+    },
+    {
+      "cap_id": "GOAL_PROOF_REFUSAL",
+      "group": "contract_boundary",
+      "capability": "Pure proof goal honest refusal",
+      "expected_outcome": "REFUSED",
+      "oracle_payload_present": false,
+      "ss1_routed": {
+        "status": "REFUSED",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "refusal_code": "OUT_OF_SCOPE",
+        "refusal_reason": null,
+        "answers": null,
+        "matches_expected": true
+      },
+      "ss1_isolated": {
+        "ok": false,
+        "reason_code": "AMBIGUOUS_FACT",
+        "reason_detail": "[{'op': 'unresolved', 'reason': 'SLM marked clause 0 as ambiguous.'}]",
+        "premise_kinds": []
+      },
+      "kernel": {
+        "status": "NO_ORACLE_CONTRACT",
+        "reason_code": "NO_TYPED_FACT_NEXT_REPRESENTATION"
+      },
+      "ss2_dynamic": {
+        "route_status": "NO_ORACLE_CONTRACT",
+        "dc_status": "NO_ORACLE_CONTRACT",
+        "dc_reason_code": "NO_TYPED_FACT_NEXT_REPRESENTATION"
+      },
+      "note": "",
+      "verdict": "NOT_SUPPORTED"
+    },
+    {
+      "cap_id": "CONT_KHI_BIET_SOURCE_GATE",
+      "group": "contract_boundary",
+      "capability": "Source Gate conditional phrase 'khi biết'",
+      "expected_outcome": "REFUSED",
+      "oracle_payload_present": true,
+      "ss1_routed": {
+        "status": "REFUSED",
+        "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "refusal_code": "CONDITIONAL_CLAUSE",
+        "refusal_reason": null,
+        "answers": null,
+        "matches_expected": true
+      },
+      "ss1_isolated": {
+        "ok": true,
+        "reason_code": null,
+        "reason_detail": null,
+        "premise_kinds": [
+          "right_prism",
+          "rectangle",
+          "regular_polygon",
+          "segment_length"
+        ]
+      },
+      "kernel": {
+        "status": "REFUSED",
+        "reason_code": "CONDITIONAL_CLAUSE",
+        "reason": "BOX: \"khối hộp chữ nhật KLMN.K'L'M'N'\" nằm trong mệnh đề điều kiện — không phải dữ kiện",
+        "answers": {}
+      },
+      "ss2_dynamic": {
+        "route_status": "REFUSED",
+        "dc_status": "NOT_SERVED",
+        "dc_reason_code": null,
+        "dc_plans_count": 0,
+        "dc_answer_agreement": null
+      },
+      "note": "Measures whether read-only registry.kiem_nguon _DIEU_KIEN_SAU refuses 'khi biết'.",
+      "verdict": "IMPROVED_EXISTING"
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "schema": "p13-student-answer-disclosure-audit/1",
+  "release_blocker_id": "HTTP_STUDENT_ANSWER_DISCLOSURE_RELEASE_BLOCKER",
+  "ss1_vs_ss2_projection_status": {
+    "ss2_has_student_construction_bundle_1": true,
+    "ss1_has_student_construction_bundle_1": false,
+    "main_post_analyze_enforces_student_projection": false
+  },
+  "live_http_observations_for_student_role": {
+    "http_status": 200,
+    "student_cache_header": "miss",
+    "teacher_same_prompt_cache_header": "hit",
+    "cross_role_cache_collision_risk": "HIGH — _cache_lookup in backend/app/main.py keys only by (cache_key, policy_version) with NO user role segment.",
+    "route_d_answers_present": true,
+    "route_d_answer_exact_present": true,
+    "envelope_scene3d_quantity_objects_count": 1,
+    "scene3d_final_result_steps_count": 1,
+    "envelope_alternative_plans_present": true,
+    "local_ai_ux_mentions_exact_answer": true,
+    "student_can_read_diagnostics_runtime": true,
+    "student_can_read_diagnostics_semantic": true
+  },
+  "channel_by_channel_audit": [
+    {
+      "channel": "POST /api/analyze (student HTTP JSON)",
+      "status": "FAIL_LEAKS_TO_STUDENT_CLIENT",
+      "detail": "Sends route_d.answers, route_d.answer_exact, scene3d.objects['kq_*'], FINAL_RESULT step text/readouts, and config frames even when caller role == 'student'."
+    },
+    {
+      "channel": "SQLite response cache (_cache_lookup / _store_route_d)",
+      "status": "BLOCKED_NEEDS_ROLE_SEGREGATION_OR_POST_CACHE_PROJECTION",
+      "detail": "Verified live: student cached response (miss) -> teacher got exact same row (hit). Sharing raw cache entries without role-scoped projection risks leaking answers after projection is added."
+    },
+    {
+      "channel": "Frontend SimulationWorkspace state & PDF export",
+      "status": "PARTIAL (UI hides default panel but client holds raw JSON)",
+      "detail": "Hiding readout panels in DOM/CSS is insufficient when raw HTTP JSON contains route_d.answers & kq_* objects."
+    },
+    {
+      "channel": "Sharing snapshot (/api/shares, sharing/snapshot.py)",
+      "status": "BLOCKED_INHERITS_ANALYZE_FIELDS",
+      "detail": "snapshot.py copies route_d_simulation, scene3d, and hybridView directly into canonical share JSON without student redaction."
+    },
+    {
+      "channel": "Student Construction Bundle (student-construction-bundle/1)",
+      "status": "IMPLEMENTED_IN_SS2_NOT_IN_SS1_OR_MAIN_ANALYZE",
+      "detail": "Exists on SS2 branch (presentation_adapter.py:2374) stripping prohibited keys & FINAL_RESULT step_summary.result, but not yet integrated on main /api/analyze."
+    },
+    {
+      "channel": "Diagnostics endpoints (/api/diagnostics/runtime, /semantic)",
+      "status": "OPEN_NO_ROLE_GATE",
+      "detail": "Student received HTTP 200 on /runtime and 200 on /semantic."
+    }
+  ],
+  "remediation_handoff": "Integrate SS2 student-construction-bundle/1 projection + route_d/scene3d post-cache role projection in main.py (/api/analyze, /api/shares, /api/history) while keeping Teacher/Admin access and internal Exact Kernel oracle untouched.",
+  "audit_status": "BLOCKER_STILL_OPEN_VERIFYING_MAIN_UNMODIFIED"
+}

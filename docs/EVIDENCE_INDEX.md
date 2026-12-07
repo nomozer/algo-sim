@@ -42,6 +42,169 @@
 - `CORRECTED_BY` = NONE
 - `VERIFICATION` = LIBRARY_REFINEMENT_REPORT.md; OWNER_ACCEPTANCE_CHECKLIST.md; GEOMETRY_THUMBNAIL_DESIGN.md; THUMBNAIL_ARCHITECTURE.md; VERIFICATION_RESULTS.json; FINAL_REVIEW_EVIDENCE.json; run.json; scripts/validate_final_11_release.py; screenshots/after/* (RC cô lập `b3a5c0c63`: `validate_final_11_release.py` 11/11 `MATHEMATICALLY_VERIFIED`, `tsc=0`, `vite build=0` [5.72s, `143` modules, `LEAK_COUNT=0`, `DIST_SVG_COUNT=11`], **Full Vitest `211/211` files [2,408/2,408 tests PASS]**, `verify_rc_release_e2e.mjs` Chromium/Firefox/WebKit + Desktop/iPad/Mobile PASS `0` errors `0px` overflow, `lock_cache_identity.py --verify`, `freeze_evaluation_candidate.py --verify-historical`, `check_publication_safety.py`, `audit_docs_information_architecture.py`)
 - `LIMITATIONS` = PERSONAL_PREVIEW_ROLLOUT_DEFERRED_BY_OWNER (`3d-capture/4` không gộp vào `main`); PHYSICAL_DEVICE_VERIFICATION — NOT RUN; DEFERRED_BY_OWNER — BACKEND_RESEARCH_IN_PROGRESS; P24 — NOT EXECUTED.
+## WAVE_ID = AXO_SESSION1_MODEL1_FINAL_STABILIZATION_HANDOFF
+
+- `RUN_ID` = model1-final-stabilization-handoff
+- `REPORT` = docs/evaluation/geometry/runs/model1-final-stabilization-handoff/REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/model1-final-stabilization-handoff
+- `START_BASE` = 4b01d10a128e84d4e82a4e14369783c6d48ab443
+- `CODE_COMMIT` = feat/model1-development-optimization (SS1 Final Stabilization: VN02/VN06 classroom openers & particle tails, VN20/VN21 nonum/midpoint-on-segment/khi-cat/base-center/isosceles-apex/xuong-dist, local_clause_refs_wire.py C1 duplicate-id & m-area guards + tightened C2 qty_tokens cutting IP3-41 raw hallucinations 13->7 and lifting r2 28->29, D1 MISSING_DIMENSION no-retry + slm_inference_calls telemetry; Exit B + Exit C STOP_AT_OWNER_REVIEW)
+- `CLASSIFICATION` = SS1_STABILIZATION + INTEGRATION_HANDOFF + STOP_AT_OWNER_REVIEW
+- `PRODUCT_CHANGE` = YES (slm_verified_normalizer.py, compositional_clause_analysis.py, local_geometry_parser.py, local_clause_refs_wire.py, adaptive_input_router.py; default AxoV9/active_model.json, simulation/**, main.py, adapter4_route.py untouched)
+- `MODEL_REQUEST_COUNT` = 0 external, offline paired audit & C2/C3/J4/legacy-1077, real Chromium E2E (Phase12_Live_24 15/20+4/4, COMP-02 SERVED, EXPOSED_POST_PUBLICATION Phase13_PostPub_54 H2H Arm H 39/42+12/12 vs AxoV10-R 39/42+12/12, 0 wrong_served), Docker Linux 4c4g PASSED 7/7 (255.03 MiB)
+- `CORRECTS` = AXO_SESSION1_MODEL1_SEMANTIC_ROBUSTNESS_SIMULATION_CORRECTION (Exit A lock-vs-target reconciliation -> PARTIAL_DEVELOPMENT_ONLY; step2 entity_correct=0/41 scorer erratum -> 36/41; Ind-54 marked EXPOSED_POST_PUBLICATION_REGRESSION_ONLY; 10 SS1-owned phrasing/wire issues closed)
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = ACCEPTANCE_RECONCILIATION_AND_ERRATA.json; STABILIZATION_VERIFICATION_AND_GRAMMAR_AUDIT.json; LIVE_CYCLE2_STABILIZATION_24_E2E.json; LIVE_CYCLE2_POSTPUB_54_H2H_E2E.json; CANDIDATE_SELECTION_DECISION.json; INTEGRATED_READINESS_AND_BLOCKERS.json; SUPPORTED_CAPABILITY_MATRIX.json; EXPOSURE_REGISTRY.json; SHARED_CONTRACT_AND_INTEGRATION_HANDOFF.md; STORAGE_LIFECYCLE_AUDIT.json; REPORT.md; run.json
+- `LIMITATIONS` = EXIT_B_DEVELOPMENT_CANDIDATE_QUALIFICATION_PENDING + EXIT_C_INTEGRATION_BLOCKED (`STOP_AT_OWNER_REVIEW`: SLM positive subset remains weak (`0/3` Live-24, `1/4` PostPub-54), no unexposed SS1 holdout remains (`Ind-54` `EXPOSED_POST_PUBLICATION_REGRESSION_ONLY`, `H-1` `NOT_MEASURED`), downstream F1–F6 blockers remain `OPEN`)
+
+## WAVE_ID = AXO_SESSION1_MODEL1_SEMANTIC_ROBUSTNESS_SIMULATION_CORRECTION
+
+- `RUN_ID` = model1-semantic-robustness-simulation-correction
+- `REPORT` = docs/evaluation/geometry/runs/model1-semantic-robustness-simulation-correction/MODEL1_PHASE13_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/model1-semantic-robustness-simulation-correction
+- `START_BASE` = c2155192c6bb98845b805498bc5cdf2857c43e2f
+- `CODE_COMMIT` = feat/model1-development-optimization (Phase 13 Cycle 1 neuro-symbolic separation: context-conditioned dynamic r2 GBNF + forced eff_cache_prompt=False + cube equal_length decoupling + oblique_prism guard + VN20 existential/meta normalizer + F3 bounded_fallback_r2_v10; Arm H selected as SS1 dev candidate; production/main deferred at OWNER_REVIEW)
+- `CLASSIFICATION` = SS1_DEVELOPMENT + NEURO_SYMBOLIC_GENERALIZATION + SIMULATION_FIRST_CORRECTION + STOP_AT_OWNER_REVIEW
+- `PRODUCT_CHANGE` = YES (local_clause_refs_wire.py, local_slm_extractor.py, slm_verified_normalizer.py, compositional_clause_analysis.py, adaptive_input_router.py, local_slm_runtime.py, hybrid_offline.py, runtime_identity.py; default AxoV9/AxoV10-R, active_model.json, simulation/**, main.py untouched)
+- `MODEL_REQUEST_COUNT` = 0 external, offline paired 8-arm diagnosis, 5-workload F1-F4 comparison, live Chromium E2E (24-case Cycle 1 + 54-case 0-overlap head-to-head Arm H vs Arm D), 13 legacy suites (1077 cases) + Prospective-75_text + PERT-ABC, dual+1 SS2 replay (fc9a4bf662, 9a7c73c5e, 96f940810), Docker Linux 4c/4G offline
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = AXO_SESSION1_MODEL1_FINAL_STABILIZATION_HANDOFF (reconciles Exit A to PARTIAL_DEVELOPMENT_ONLY, fixes entity_correct=0/41 scorer erratum -> 36/41, tags Ind-54 EXPOSED_POST_PUBLICATION_REGRESSION_ONLY, and closes 10 SS1-owned phrasing/wire issues)
+- `VERIFICATION` = PHASE12_DISCREPANCY_AND_FAILURE_TAXONOMY.json; STORAGE_LIFECYCLE_AUDIT.json; SEMANTIC_CAPABILITY_INVENTORY.json; PAIRED_WIRE_AND_MODEL_DIAGNOSIS.json; NEURO_SYMBOLIC_ARCHITECTURE_AUDIT.json; ADAPTIVE_WIRE_STRATEGY_EVALUATION.json; LIVE_CYCLE1_DEVELOPMENT_REGRESSION.json; TARGETED_LEARNING_DECISION.json; SIMULATION_FEASIBILITY_WITHOUT_NUMERICS.json; SIMULATION_FIRST_SEMANTIC_CONTRACT.json; SS2_COMPATIBILITY_REPLAY.json; STUDENT_ANSWER_DISCLOSURE_AUDIT.json; PERMANENT_EVALUATION_FRAMEWORK.json; EXPOSURE_REGISTRY.json; LIVE_INDEPENDENT_ACCEPTANCE_E2E.json; LIVE_PRODUCT_REGRESSION_E2E.json; LEGACY_AND_REGRESSION_QUALIFICATION.json; LINUX_4C4G_QUALIFICATION.json; SUPPORTED_CAPABILITY_MATRIX.json; CANDIDATE_SELECTION_DECISION.json; INTEGRATED_READINESS_AND_BLOCKERS.json; SHARED_CONTRACT_AND_INTEGRATION_HANDOFF.md; MODEL1_PHASE13_REPORT.md; run.json
+- `LIMITATIONS` = ACCEPTED_AS_SS1_DEVELOPMENT_CANDIDATE (`Arm_H_P11Q5_F3_bounded_fallback_r2_v10`) & DEFERRED_FOR_PRODUCTION_MAIN (`STOP_AT_OWNER_REVIEW`: `HTTP_STUDENT_ANSWER_DISCLOSURE_RELEASE_BLOCKER`, `BLK-P12-SS2-MIDPOINT-MISSING-GOAL`, `BLK-P12-ADAPTER4-PRIME-SECTION-LABEL`, `BLK-P13-REGISTRY-OBLIQUE-PRISM-MATCH`, `CONTRACT_C1_UNNAMED_CURVED_SOLIDS` remain open; `INDEPENDENT_H1_VALIDATION = NOT_MEASURED`; `PRODUCTION_DEPLOYMENT_VERIFIED = NO`)
+
+## WAVE_ID = AXO_SESSION1_MODEL1_LIVE_SEMANTIC_SIMULATION_INTEGRATION
+
+- `RUN_ID` = model1-live-semantic-simulation-integration
+- `REPORT` = docs/evaluation/geometry/runs/model1-live-semantic-simulation-integration/MODEL1_PHASE12_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/model1-live-semantic-simulation-integration
+- `START_BASE` = cccfca2262b2e948d699554505bdcfec15125acb
+- `CODE_COMMIT` = feat/model1-development-optimization (Phase 12 Step 3.3 SS1 runtime/cache/parser/normalizer/r2-wire fixes + live Chromium E2E, dual-snapshot SS2 replay & direct P11 Q5 legacy qualification; default AxoV10-R + P8-S preserved)
+- `CLASSIFICATION` = SS1_LIVE_VALIDATION + ROOT_CAUSE_REMEDIATION + SIMULATION_INTEGRATION_BLOCKERS_AT_OWNER_REVIEW
+- `PRODUCT_CHANGE` = YES (hybrid_offline.py wire/recovery cache isolation & readiness telemetry, adaptive_input_router.py effective wire propagation, local_geometry_parser.py pyramid/sphere/section/midpoint/highlight generalizations, slm_verified_normalizer.py v4 Cho truoc & post-deu polarity-guarded, local_clause_refs_wire.py unique sphere quote recovery; default AxoV10-R + P8-S and simulation/** untouched)
+- `MODEL_REQUEST_COUNT` = 0 external, offline Chromium WebGL E2E (24 THPT cases + 2 cache hits), Workstream C (12 probes), diagnostic (14 cases), dual SS2 replay (fc9a4bf662 & 9a7c73c5e), direct IP3-41 (3 arms) + 13 long legacy suites + Prospective-75_text + Perturbation I2 (18 probes) + Docker Linux 4c/4g
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = BASELINE_AND_PHASE11_AUDIT.json; STORAGE_LIFECYCLE_AUDIT.json; SIMULATION_FIRST_SEMANTIC_CONTRACT.json; QUALIFY_WITHOUT_NUMERIC_ANSWERS.json; STUDENT_ANSWER_DISCLOSURE_AUDIT.json; PRE_FIX_DIAGNOSIS.json; ROOT_CAUSE_ATTRIBUTION.json; LIVE_BROWSER_E2E_EVALUATION.json; LIVE_HTTP_EVALUATION.json; REAL_OUTPUT_QUALIFICATION.json; RUNTIME_AND_LIVE_PERFORMANCE.json; SS2_COMPATIBILITY_REPLAY.json; LEGACY_AND_GENERALIZATION_QUALIFICATION.json; LINUX_4C4G_QUALIFICATION.json; SHARED_CONTRACT_AND_SS2_HANDOFF.md; CANDIDATE_SELECTION_DECISION.json; INTEGRATED_READINESS_AND_BLOCKERS.json; MODEL1_PHASE12_REPORT.md; run.json
+- `LIMITATIONS` = BLOCKED_PENDING_ROOT_CAUSE_CORRECTION & STOP_AT_OWNER_REVIEW (Gate 1 unseen live 10/20 = 50.0% < 78% with 7/10 SLM r2 weight/wire failures & IP3-41 r2 = 8/41, HTTP_STUDENT_ANSWER_DISCLOSURE_RELEASE_BLOCKER 9/10 served leak answers to student, SS2 bridge.py:1061 8/8 midpoint MISSING_GOAL on fc9a4bf662 & 9a7c73c5e, ADAPTER4 P12L-REC-02 _prime PREVIEW_RESULT_INVALID); default AxoV10-R + P8-S retained (41/41 IP3-41 preserved); Full T3, Candidate 167, and independent H-1 NOT_MEASURED
+
+## WAVE_ID = AXO_SESSION1_MODEL1_SEMANTIC_RELIABILITY_HYBRID
+
+- `RUN_ID` = model1-semantic-reliability-hybrid
+- `REPORT` = docs/evaluation/geometry/runs/model1-semantic-reliability-hybrid/MODEL1_PHASE11_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/model1-semantic-reliability-hybrid
+- `START_BASE` = 1d2fed641
+- `CODE_COMMIT` = feat/model1-development-optimization (Phase 11 OPTION_A opt-in candidate AxoP11R2Mixed-Q5_K_M + fixed P11-Hybrid; default AxoV10-R + P8-S untouched)
+- `CLASSIFICATION` = SS1_DEVELOPMENT + HYBRID_ROUTING_FIX + GBNF_TIGHTENING + CONTROLLED_SFT_Q5_K_M + SS2_IMMUTABLE_COMPATIBILITY + LINUX_4C4G_QUALIFICATION
+- `PRODUCT_CHANGE` = YES (adaptive_input_router.py raw escalation for r2, local_slm_extractor.py disable r2 n_predict retry ladder, local_slm_runtime.py experimental model_key guard, local_clause_refs_wire.py tightened v2 GBNF; default AxoV10-R + P8-S preserved)
+- `MODEL_REQUEST_COUNT` = 0 external, offline local SFT Run 1/2 + quantization/holdout/IP3-41/Prospective-75 + Docker Linux 4c/4g qualification
+- `CORRECTS` = AXO_SESSION1_MODEL1_SEMANTIC_LEARNING_GENERALIZATION (prose SS2 tar SHA erratum in SHARED_CONTRACT_IMPLEMENTATION_HANDOFF.md)
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = PHASE10_EVIDENCE_AUDIT.json; HYBRID_ROUTING_DIAGNOSIS_AND_EVALUATION.json; SEMANTIC_FAILURE_ATTRIBUTION.json; DATASET_AUDIT_AND_NONOVERLAP.json; TRAINING_CURRICULUM_AND_LEARNING_CURVES.json; QUANTIZATION_DIAGNOSIS.json; ISOLATED_AND_HYBRID_EVALUATION.json; LEGACY_REGRESSION_EVALUATION.json; SS2_COMPATIBILITY_REPLAY.json; SHARED_CONTRACT_IMPLEMENTATION_HANDOFF.md; LINUX_4C4G_QUALIFICATION.json; CANDIDATE_SELECTION_DECISION.json; INTEGRATED_READINESS_AND_BLOCKERS.json; run.json
+- `LIMITATIONS` = OWNER_REVIEW; default AxoV10-R + P8-S retained (active_model.json untouched); L6, Full T3 and independent H-1 NOT_MEASURED
+
+## WAVE_ID = AXO_SESSION1_MODEL1_SEMANTIC_LEARNING_GENERALIZATION
+
+- `RUN_ID` = model1-semantic-learning-generalization
+- `REPORT` = docs/evaluation/geometry/runs/model1-semantic-learning-generalization/MODEL1_PHASE10_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/model1-semantic-learning-generalization
+- `START_BASE` = 72c65fb06
+- `CODE_COMMIT` = feat/model1-development-optimization (Phase 10 opt-in candidate; default AxoV10-R untouched)
+- `CLASSIFICATION` = SS1_DEVELOPMENT + OPT_IN_CLAUSE_REFS_V2_WIRE + CURRICULUM_LEARNING_EVALUATION + SS2_IMMUTABLE_COMPATIBILITY
+- `PRODUCT_CHANGE` = YES (opt-in experimental compact_clause_refs_v2 wire and GBNF grammar; default AxoV10-R + P8-S preserved)
+- `MODEL_REQUEST_COUNT` = 0 external, offline local SLM training & evaluation + Docker 4c/4g qualification
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = AXO_SESSION1_MODEL1_SEMANTIC_RELIABILITY_HYBRID (prose SS2 tar SHA erratum only; JSON artifacts intact)
+- `VERIFICATION` = FAILURE_ATTRIBUTION_AND_TRAINING_DIAGNOSIS.json; REPRESENTATION_ABLATION_RESULTS.json; DATASET_AUDIT_AND_NONOVERLAP.json; TRAINING_CURRICULUM_AND_LEARNING_CURVES.json; ISOLATED_AND_HYBRID_EVALUATION.json; SS2_COMPATIBILITY_REPLAY.json; LINUX_4C4G_QUALIFICATION.json; CANDIDATE_SELECTION_DECISION.json; SHARED_CONTRACT_IMPLEMENTATION_HANDOFF.md; run.json
+- `LIMITATIONS` = OWNER_REVIEW; default AxoV10-R + P8-S retained (isolated holdout 59.4% < 72% threshold); L6, Full T3 and independent H-1 NOT_MEASURED
+
+## WAVE_ID = AXO_SESSION1_MODEL1_SEMANTIC_REPRESENTATION
+
+- `RUN_ID` = model1-semantic-representation
+- `REPORT` = docs/evaluation/geometry/runs/model1-semantic-representation/MODEL1_PHASE9_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/model1-semantic-representation
+- `START_BASE` = 0f4b4eeeb
+- `CODE_COMMIT` = c1151b4d70a81411ca4c7af2d6bf0502d0f1c43f
+- `CLASSIFICATION` = SS1_DEVELOPMENT + OPT_IN_ENTITY_REFERENCE_WIRE + SS2_IMMUTABLE_COMPATIBILITY
+- `PRODUCT_CHANGE` = YES (experimental compact reference rows and deterministic lowering)
+- `MODEL_REQUEST_COUNT` = 0 external, bounded local evaluation
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = SEMANTIC_REPRESENTATION_QUALIFICATION.json; MODEL1_PHASE9_EXPERIMENT_RESULTS.json; MODEL1_PHASE9_COMPARISON.json; MODEL1_DATASET_AND_LEARNING_REPORT.json; GEOMETRY_SEMANTIC_CAPABILITY_MATRIX.json; SHARED_CONTRACT_IMPLEMENTATION_HANDOFF.md; run.json
+- `LIMITATIONS` = OWNER_REVIEW; integrated cache, student HTTP projection, Full T3, L6 and independent H-1 pending
+
+## WAVE_ID = AXO_SESSION1_MODEL1_LEARNED_SEMANTICS
+
+- `RUN_ID` = model1-learned-semantics
+- `REPORT` = docs/evaluation/geometry/runs/model1-learned-semantics/MODEL1_PHASE8_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/model1-learned-semantics
+- `START_BASE` = a4bacf65f
+- `CODE_COMMIT` = 170251f706c3f7c9831a54eeb00ee02ab493977a
+- `CLASSIFICATION` = SS1_DEVELOPMENT + VERIFIED_SYNTHETIC_LEARNING_DATA + SS2_IMMUTABLE_COMPATIBILITY_SNAPSHOT
+- `PRODUCT_CHANGE` = YES (typed missing-operand diagnostics)
+- `MODEL_REQUEST_COUNT` = 0 external, local AxoV10-R evaluation
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = MODEL1_PHASE8_EXPERIMENT_RESULTS.json; MODEL1_PHASE8_COMPARISON.json; MODEL1_DATASET_AND_LEARNING_REPORT.json; MODEL1_PHASE8_RUNTIME_QUALIFICATION.json; GEOMETRY_SEMANTIC_CAPABILITY_MATRIX.json; SHARED_CONTRACT_IMPLEMENTATION_HANDOFF.md; run.json
+- `LIMITATIONS` = OWNER_REVIEW; P6-C and AxoV10-R retained; integrated cache, Full T3, L6 and independent H-1 gates pending
+
+## WAVE_ID = AXO_SESSION1_MODEL1_COMPOSITIONAL_SEMANTICS
+
+- `RUN_ID` = model1-compositional-semantics
+- `REPORT` = docs/evaluation/geometry/runs/model1-compositional-semantics/MODEL1_PHASE7_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/model1-compositional-semantics
+- `START_BASE` = cfd1b19bd41dce3f21cef7b534b0f5889118a2c4
+- `CODE_COMMIT` = 7b5e1d3131ebea9d508459bf8a1d7f8f9fb8c53c
+- `CLASSIFICATION` = SS1_DEVELOPMENT + SS2_IMMUTABLE_COMPATIBILITY_SNAPSHOT + INTERNAL_CONSTRUCTION_WITNESS_EVALUATION
+- `PRODUCT_CHANGE` = YES (compositional triangle operand binding and grounded section hosts)
+- `MODEL_REQUEST_COUNT` = 0 external, AxoV10-R local
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = MODEL1_PHASE7_EXPERIMENT_RESULTS.json; MODEL1_PHASE7_COMPARISON.json; GEOMETRY_SEMANTIC_CAPABILITY_MATRIX.json; MODEL1_DATASET_AND_LEARNING_REPORT.json; SHARED_CONTRACT_IMPLEMENTATION_HANDOFF.md; run.json
+- `LIMITATIONS` = OWNER_REVIEW; coordinated cache and integration gates pending; Full T3, full L6 and independent H-1 unmeasured
+
+## WAVE_ID = AXO_SESSION1_MODEL1_CONSTRUCTION_SEMANTICS
+
+- `RUN_ID` = model1-construction-semantics
+- `REPORT` = docs/evaluation/geometry/runs/model1-construction-semantics/MODEL1_PHASE6_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/model1-construction-semantics
+- `START_BASE` = 73707f435dad6bc04044c787e9389f2b51d9993d
+- `CODE_COMMIT` = 205c607323bb030a0e85c2e286c8dfd9ebcdf9a8
+- `CLASSIFICATION` = SS1_DEVELOPMENT + SS2_IMMUTABLE_COMPATIBILITY_SNAPSHOT + CONSTRUCTION_WITNESS_INTERNAL_EVALUATION
+- `PRODUCT_CHANGE` = YES (described construction operands, declared axial sections, refusal metadata)
+- `MODEL_REQUEST_COUNT` = 0 external; AxoV10-R local
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = MODEL1_PHASE6_EXPERIMENT_RESULTS.json; MODEL1_PHASE6_COMPARISON.json; GEOMETRY_SEMANTIC_CAPABILITY_MATRIX.json; SS2_CAPABILITY_DELTA.json; SHARED_CONTRACT_IMPLEMENTATION_HANDOFF.md; run.json
+- `LIMITATIONS` = OWNER_REVIEW; shared contract and coordinated cache lock pending; independent H-1 and full L6 unmeasured
+
+## WAVE_ID = AXO_SESSION1_MODEL1_CAPABILITY_SYNC
+
+- `RUN_ID` = model1-capability-sync
+- `REPORT` = docs/evaluation/geometry/runs/model1-capability-sync/MODEL1_PHASE5_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/model1-capability-sync
+- `START_BASE` = e3ff15d1a3e0a75e9a428b9e689d45eabcda70ee
+- `CODE_COMMIT` = 22373cca07a12adc8bbf810683e556de0d5ff37c
+- `CLASSIFICATION` = SS1_DEVELOPMENT + SS2_IMMUTABLE_COMPATIBILITY_SNAPSHOT + INTERNAL_HOLDOUT + HISTORICAL_SCORING_CORRECTION
+- `PRODUCT_CHANGE` = YES (grounded hosted-sphere target binding in SS1)
+- `MODEL_REQUEST_COUNT` = 0 external, AxoV10-R local
+- `CORRECTS` = AXO_SESSION1_MODEL1_CAPABILITY_CLOSURE
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = MODEL1_PHASE5_EXPERIMENT_RESULTS.json; MODEL1_PHASE5_COMPARISON.json; GEOMETRY_SEMANTIC_CAPABILITY_MATRIX.json; SS2_CAPABILITY_DELTA.json; SS1_SS2_CAPABILITY_SYNC_HANDOFF.md; run.json
+- `LIMITATIONS` = OWNER_REVIEW; P4-C runtime preset retained; independent H-1 and coordinated freeze pending; C1–C5 boundaries remain
+
+## WAVE_ID = AXO_SESSION1_MODEL1_CAPABILITY_CLOSURE
+
+- `RUN_ID` = model1-capability-closure-reliability-coordinated-integration
+- `REPORT` = docs/evaluation/geometry/runs/model1-capability-closure-reliability-coordinated-integration/MODEL1_PHASE4_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/model1-capability-closure-reliability-coordinated-integration
+- `CODE_COMMIT` = e3ff15d1a3e0a75e9a428b9e689d45eabcda70ee
+- `CLASSIFICATION` = HISTORICAL_SS1_DEVELOPMENT_BASELINE
+- `PRODUCT_CHANGE` = YES (P4-C selected development profile)
+- `MODEL_REQUEST_COUNT` = 0 external
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = AXO_SESSION1_MODEL1_CAPABILITY_SYNC
+- `VERIFICATION` = MODEL1_PHASE4_EXPERIMENT_RESULTS.json; GEOMETRY_SEMANTIC_CAPABILITY_MATRIX.json; run.json
+- `LIMITATIONS` = Phase 5 records the correct positive-probe denominator and adjudicates the four historical construction-only EMPTY_ANSWERS flags.
 
 ## WAVE_ID = AXO_CANDIDATE_166_FREEZE_FINAL_RELEASE_GATE
 

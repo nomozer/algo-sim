@@ -1,0 +1,48 @@
+{
+  "schema": "ss1-storage-lifecycle-audit/1",
+  "scratch_cleaned": {
+    "path": "<AXO_STORAGE>/temp/stab-scratch",
+    "reclaimed_bytes": 12080869,
+    "reclaimed_mib": 11.52,
+    "exists_after_clean": false
+  },
+  "preserved_assets_verified": {
+    "active_model_json": {
+      "path": "<AXO_SLM>/active_model.json",
+      "bytes": 249,
+      "sha256": "acbec944512b6fcdc589f844876bb7f1802d472d1b43702c9e6af99232db211d",
+      "intact": true
+    },
+    "arm_h_p11_r2_gguf": {
+      "path": "<AXO_SLM>/experimental/p11-20261206/models/p11-r2-mixed/p11-r2-mixed-q5_k_m/AxoP11R2Mixed-Q5_K_M.gguf",
+      "bytes": 444414816,
+      "sha256": "c8fdc5b7c70d67228af939cfd9545ff439efcd7dc058b798d256e10b73bd4583",
+      "intact": true
+    },
+    "arm_h_p11_r2_spec": {
+      "path": "<AXO_SLM>/experimental/p11-20261206/models/p11-r2-mixed/p11-r2-mixed-q5_k_m/model_spec.json",
+      "bytes": 507,
+      "sha256": "f9d2d3248af4fec4072c9787bfdf7989565433e3ff1a0c1c6a115067b2678c4c",
+      "intact": true
+    },
+    "axov10r_gguf": {
+      "path": "<AXO_SLM>/models/qwen3-0.6b-axo-v10r-q4_k_m/Qwen3-0.6B-AxoV10R-Q4_K_M.gguf",
+      "bytes": 396704704,
+      "sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844",
+      "intact": true
+    },
+    "axov9_gguf": {
+      "path": "<AXO_SLM>/models/qwen3-0.6b-axo-v9-q4_k_m/Qwen3-0.6B-AxoV9-Q4_K_M.gguf",
+      "bytes": 396704736,
+      "sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+      "intact": true
+    }
+  },
+  "all_assets_intact": true,
+  "active_model_json_untouched": true,
+  "disk_free_gib": {
+    "C:": 42.178,
+    "D:": 34.571
+  },
+  "mirror_destination": "<AXO_STORAGE>/research/SS1/final-stabilization-handoff-20261207"
+}

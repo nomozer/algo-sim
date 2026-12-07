@@ -1,0 +1,81 @@
+{
+  "schema": "p11-legacy-regression-evaluation/1",
+  "subject": "feat/model1-development-optimization (Phase 11 post-edit router/runtime/extractor)",
+  "incumbent_default_verified": {
+    "model_key": "qwen3-0.6b-axo-v10r-q4_k_m",
+    "model_sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844",
+    "wire_format": "compact_tuple_v10",
+    "active_model_json_sha256": "acbec944512b6fcdc589f844876bb7f1802d472d1b43702c9e6af99232db211d",
+    "untouched": true
+  },
+  "ip3_41_isolated_v10": {
+    "status": "PASS",
+    "count": 41,
+    "kernel_served_count": 41,
+    "kernel_oracle_exact_count": 41,
+    "kernel_oracle_exact_rate": 1.0,
+    "raw_slm_source_gate_pass_count": 41,
+    "hallucinated_case_count": 0,
+    "hallucinated_atom_total": 0,
+    "strict_relation_f1": 0.9756,
+    "entailed_relation_f1": 1.0,
+    "latency_p50_ms": 4086.05,
+    "latency_p95_ms": 7470.19,
+    "artifact_rel": "<AXO_STORAGE>/research/SS1/semantic-reliability-hybrid-20261206/legacy_eval/ip3_41_isolated.json"
+  },
+  "prospective_75_text": {
+    "status": "PASS_PARITY_WITH_P4C_AND_P8",
+    "dataset_sha256": "1ceaf11feb1da08c6933b1d3d74b141626c068ef893fa6128b989a2cb825791b",
+    "total": 54,
+    "legacy_numeric_output_count": 24,
+    "construction_verified_count": 4,
+    "served_with_neither_numeric_output_nor_verified_construction": 0,
+    "p50_ms": 2219.068,
+    "comparators": {
+      "p4c": {
+        "legacy_numeric_output_count": 24,
+        "construction_verified_count": 4,
+        "invalid": 0
+      },
+      "p8": {
+        "legacy_numeric_output_count": 24,
+        "construction_verified_count": 4,
+        "invalid": 0
+      }
+    },
+    "artifact_rel": "<AXO_STORAGE>/research/SS1/semantic-reliability-hybrid-20261206/legacy_eval/prospective_75.json"
+  },
+  "targeted_pytest_5_suites": {
+    "command": "AXO_STORAGE_ROOT=<AXO_STORAGE> AXO_CONSTRUCTION_EXECUTION=inline ALLOW_LIVE_AI=0 ALGOSIM_DISABLE_DOTENV=1 pytest -q backend/tests/geometry/test_local_clause_refs_wire.py backend/tests/geometry/test_local_clause_refs_hybrid.py backend/tests/geometry/test_slm_compact_extraction.py backend/tests/geometry/test_local_slm_understanding.py backend/tests/test_hybrid_route_d_cache_and_rollback.py",
+    "passed": 71,
+    "skipped": 0,
+    "failed": 0,
+    "duration_s": 49.37
+  },
+  "suite_accounting": {
+    "measured_in_p11": [
+      "IP3-41 (41/41)",
+      "Prospective-75_text (54 total: 24 numeric + 4 construction)",
+      "5 targeted pytest suites (71 passed, 0 failed, 0 skipped)"
+    ],
+    "not_measured_in_p11": [
+      "D-144",
+      "lfa_nf_12",
+      "Prospective-28",
+      "SLM_V9_UNSEEN_40_STRATIFIED",
+      "SLM_V9_UNSEEN_110_REMAINDER",
+      "LFCA-120",
+      "LFCA-80",
+      "IP-3_188",
+      "Stress_11_Clauses",
+      "Model1-Gen-Invariance-64",
+      "Fresh-72",
+      "Phase3-88",
+      "Phase4-60"
+    ],
+    "protected_never_accessed": [
+      "H-1 (independent holdout)",
+      "Phase4 internal_holdout (--suite holdout)"
+    ]
+  }
+}

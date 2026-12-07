@@ -1,0 +1,1133 @@
+{
+  "schema": "model1-phase9-geometry-capability/1",
+  "ss1_subject": "c1151b4d70a81411ca4c7af2d6bf0502d0f1c43f",
+  "ss2_observed": "864cbe26d239cb1a28383db89bc6359f90284b04",
+  "pinned_ss2": "fc9a4bf66211437ebc23011ffb1b673ae6703a6b",
+  "historical_104": {
+    "total_cases": 104,
+    "ss2_kernel_served": 66,
+    "ss1_ss2_answer_agreement": 66,
+    "dc_attached": 66,
+    "dc_answer_equivalent": 66,
+    "scene3d_valid": 66,
+    "identical_scene_objects": 66,
+    "formation_continuity_valid": 66
+  },
+  "gold_round_trips": {
+    "ss2_commit": "fc9a4bf66211437ebc23011ffb1b673ae6703a6b",
+    "backend_archive_sha256": "5ffac1e8b756a0c1260fadbc16525ac00f9763909329f68675fd9b3b2e287ea2",
+    "scope": "VERIFIED_GOLD_ROUND_TRIPS",
+    "ss2_meta": {
+      "default_search_engine": "optimized",
+      "qualified_engines_requested": [
+        "optimized"
+      ],
+      "advisor_mode": "trained_policy",
+      "trained_policy_cache_identity": "trained_policy|policy-guided-best-first/1|AXO_MODEL2_POLICY_SHA256=bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb|AXO_MODEL2_POLICY_BETA=0.5|AXO_MODEL2_POLICY_FIRST_PLAN_ONLY=1|AXO_MODEL2_POLICY_STALL_EXPANSIONS=24|AXO_MODEL2_POLICY_WARMUP_EXPANSIONS=0|AXO_MODEL2_POLICY_RESTART=1|AXO_MODEL2_POLICY_SHARE_OPERATOR_RESULTS=1",
+      "supported_goal_kinds_count": 30,
+      "operator_contract_v2": "be5d09cbf387319c",
+      "goal_kinds": [
+        "angle_line_plane",
+        "angle_lines",
+        "angle_plane_plane",
+        "circumscribed_sphere_radius",
+        "circumscribed_sphere_surface_area",
+        "circumscribed_sphere_volume",
+        "construct_curved_section",
+        "construct_intersection_line",
+        "construct_point",
+        "construct_section",
+        "construct_sphere_plane_circle",
+        "curved_section_area",
+        "distance_line_plane",
+        "distance_planes",
+        "distance_point_line",
+        "distance_point_plane",
+        "distance_skew_lines",
+        "inscribed_sphere_radius",
+        "inscribed_sphere_surface_area",
+        "inscribed_sphere_volume",
+        "point_distance",
+        "polygon_area",
+        "section_area",
+        "segment_length",
+        "solid_volume",
+        "sphere_plane_section_area",
+        "sphere_plane_section_circumference",
+        "sphere_plane_section_radius",
+        "sphere_plane_tangent_point",
+        "unsupported_goal"
+      ]
+    },
+    "counts": {
+      "tested": 40,
+      "served": 40,
+      "answers_agree": 40,
+      "dc_equivalent": 34,
+      "same_scene_objects": 40,
+      "scene_continuity": 40
+    },
+    "L6": "NOT_MEASURED",
+    "receipt": {
+      "path": "research/SS1/semantic-representation-20261206/ss2-gold-replay/compatibility.json",
+      "sha256": "264b4b1440eb34d1349f42dabc1e9cb98ccd855feb48f55dd93e90f19a164b91",
+      "bytes": 70598
+    },
+    "case_verdicts": [
+      {
+        "group": "square_pyramid/midpoint_triangle",
+        "case_id": "P8L-square_pyramid-midpoint_triangle-1",
+        "bridge_accepted": true,
+        "bridge_goal_kinds": [
+          "polygon_area"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": "EQUIVALENT",
+        "same_kernel_answers": true,
+        "same_scene_objects": true,
+        "formation_continuity_issue_codes": [],
+        "formation_steps_count": 7
+      },
+      {
+        "group": "square_pyramid/midpoint_construction",
+        "case_id": "P8L-square_pyramid-midpoint_construction-1",
+        "bridge_accepted": false,
+        "bridge_goal_kinds": [],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "dc_status": "ABSENT",
+        "dc_reason_code": "MISSING_GOAL",
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": null,
+        "same_kernel_answers": true,
+        "same_scene_objects": true,
+        "formation_continuity_issue_codes": [],
+        "formation_steps_count": 5
+      },
+      {
+        "group": "tetrahedron/nested_midpoint_triangle",
+        "case_id": "P8L-tetrahedron-nested_midpoint_triangle-1",
+        "bridge_accepted": true,
+        "bridge_goal_kinds": [
+          "polygon_area"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": "EQUIVALENT",
+        "same_kernel_answers": true,
+        "same_scene_objects": true,
+        "formation_continuity_issue_codes": [],
+        "formation_steps_count": 8
+      },
+      {
+        "group": "tetrahedron/midpoint_construction",
+        "case_id": "P8L-tetrahedron-midpoint_construction-1",
+        "bridge_accepted": false,
+        "bridge_goal_kinds": [],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "dc_status": "ABSENT",
+        "dc_reason_code": "MISSING_GOAL",
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": null,
+        "same_kernel_answers": true,
+        "same_scene_objects": true,
+        "formation_continuity_issue_codes": [],
+        "formation_steps_count": 5
+      },
+      {
+        "group": "tetrahedron/intersection_line",
+        "case_id": "P8L-tetrahedron-intersection_line-1",
+        "bridge_accepted": true,
+        "bridge_goal_kinds": [
+          "construct_intersection_line"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": "EQUIVALENT",
+        "same_kernel_answers": true,
+        "same_scene_objects": true,
+        "formation_continuity_issue_codes": [],
+        "formation_steps_count": 7
+      },
+      {
+        "group": "right_prism/midpoint_triangle",
+        "case_id": "P8L-right_prism-midpoint_triangle-1",
+        "bridge_accepted": true,
+        "bridge_goal_kinds": [
+          "polygon_area"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": "EQUIVALENT",
+        "same_kernel_answers": true,
+        "same_scene_objects": true,
+        "formation_continuity_issue_codes": [],
+        "formation_steps_count": 8
+      },
+      {
+        "group": "right_prism/nested_midpoint_triangle",
+        "case_id": "P8L-right_prism-nested_midpoint_triangle-1",
+        "bridge_accepted": true,
+        "bridge_goal_kinds": [
+          "polygon_area"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": "EQUIVALENT",
+        "same_kernel_answers": true,
+        "same_scene_objects": true,
+        "formation_continuity_issue_codes": [],
+        "formation_steps_count": 9
+      },
+      {
+        "group": "right_prism/intersection_line",
+        "case_id": "P8L-right_prism-intersection_line-1",
+        "bridge_accepted": true,
+        "bridge_goal_kinds": [
+          "construct_intersection_line"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": "EQUIVALENT",
+        "same_kernel_answers": true,
+        "same_scene_objects": true,
+        "formation_continuity_issue_codes": [],
+        "formation_steps_count": 8
+      },
+      {
+        "group": "oblique_prism/midpoint_triangle",
+        "case_id": "P8L-oblique_prism-midpoint_triangle-1",
+        "bridge_accepted": true,
+        "bridge_goal_kinds": [
+          "polygon_area"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": "EQUIVALENT",
+        "same_kernel_answers": true,
+        "same_scene_objects": true,
+        "formation_continuity_issue_codes": [],
+        "formation_steps_count": 9
+      },
+      {
+        "group": "oblique_prism/nested_midpoint_triangle",
+        "case_id": "P8L-oblique_prism-nested_midpoint_triangle-1",
+        "bridge_accepted": true,
+        "bridge_goal_kinds": [
+          "polygon_area"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": "EQUIVALENT",
+        "same_kernel_answers": true,
+        "same_scene_objects": true,
+        "formation_continuity_issue_codes": [],
+        "formation_steps_count": 10
+      },
+      {
+        "group": "oblique_prism/midpoint_construction",
+        "case_id": "P8L-oblique_prism-midpoint_construction-1",
+        "bridge_accepted": false,
+        "bridge_goal_kinds": [],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "dc_status": "ABSENT",
+        "dc_reason_code": "MISSING_GOAL",
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": null,
+        "same_kernel_answers": true,
+        "same_scene_objects": true,
+        "formation_continuity_issue_codes": [],
+        "formation_steps_count": 7
+      },
+      {
+        "group": "oblique_prism/intersection_line",
+        "case_id": "P8L-oblique_prism-intersection_line-1",
+        "bridge_accepted": true,
+        "bridge_goal_kinds": [
+          "construct_intersection_line"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": "EQUIVALENT",
+        "same_kernel_answers": true,
+        "same_scene_objects": true,
+        "formation_continuity_issue_codes": [],
+        "formation_steps_count": 9
+      },
+      {
+        "group": "cube/midpoint_triangle",
+        "case_id": "P8L-cube-midpoint_triangle-1",
+        "bridge_accepted": true,
+        "bridge_goal_kinds": [
+          "polygon_area"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": "EQUIVALENT",
+        "same_kernel_answers": true,
+        "same_scene_objects": true,
+        "formation_continuity_issue_codes": [],
+        "formation_steps_count": 8
+      },
+      {
+        "group": "cube/midpoint_construction",
+        "case_id": "P8L-cube-midpoint_construction-1",
+        "bridge_accepted": false,
+        "bridge_goal_kinds": [],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "dc_status": "ABSENT",
+        "dc_reason_code": "MISSING_GOAL",
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": null,
+        "same_kernel_answers": true,
+        "same_scene_objects": true,
+        "formation_continuity_issue_codes": [],
+        "formation_steps_count": 6
+      },
+      {
+        "group": "cube/intersection_line",
+        "case_id": "P8L-cube-intersection_line-1",
+        "bridge_accepted": true,
+        "bridge_goal_kinds": [
+          "construct_intersection_line"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": "EQUIVALENT",
+        "same_kernel_answers": true,
+        "same_scene_objects": true,
+        "formation_continuity_issue_codes": [],
+        "formation_steps_count": 8
+      },
+      {
+        "group": "cuboid/midpoint_triangle",
+        "case_id": "P8L-cuboid-midpoint_triangle-1",
+        "bridge_accepted": true,
+        "bridge_goal_kinds": [
+          "polygon_area"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": "EQUIVALENT",
+        "same_kernel_answers": true,
+        "same_scene_objects": true,
+        "formation_continuity_issue_codes": [],
+        "formation_steps_count": 8
+      },
+      {
+        "group": "cuboid/midpoint_construction",
+        "case_id": "P8L-cuboid-midpoint_construction-1",
+        "bridge_accepted": false,
+        "bridge_goal_kinds": [],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "dc_status": "ABSENT",
+        "dc_reason_code": "MISSING_GOAL",
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": null,
+        "same_kernel_answers": true,
+        "same_scene_objects": true,
+        "formation_continuity_issue_codes": [],
+        "formation_steps_count": 6
+      },
+      {
+        "group": "cuboid/intersection_line",
+        "case_id": "P8L-cuboid-intersection_line-1",
+        "bridge_accepted": true,
+        "bridge_goal_kinds": [
+          "construct_intersection_line"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": "EQUIVALENT",
+        "same_kernel_answers": true,
+        "same_scene_objects": true,
+        "formation_continuity_issue_codes": [],
+        "formation_steps_count": 8
+      },
+      {
+        "group": "cylinder/volume",
+        "case_id": "P8L-cylinder-volume-1",
+        "bridge_accepted": true,
+        "bridge_goal_kinds": [
+          "curved_solid_volume"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": "EQUIVALENT",
+        "same_kernel_answers": true,
+        "same_scene_objects": true,
+        "formation_continuity_issue_codes": [],
+        "formation_steps_count": 3
+      },
+      {
+        "group": "sphere/volume",
+        "case_id": "P8L-sphere-volume-1",
+        "bridge_accepted": true,
+        "bridge_goal_kinds": [
+          "curved_solid_volume"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": "EQUIVALENT",
+        "same_kernel_answers": true,
+        "same_scene_objects": true,
+        "formation_continuity_issue_codes": [],
+        "formation_steps_count": 3
+      },
+      {
+        "group": "sphere/volume+area",
+        "case_id": "P8L-sphere-volume+area-1",
+        "bridge_accepted": true,
+        "bridge_goal_kinds": [
+          "curved_solid_volume",
+          "curved_solid_surface_area"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": "EQUIVALENT",
+        "same_kernel_answers": true,
+        "same_scene_objects": true,
+        "formation_continuity_issue_codes": [],
+        "formation_steps_count": 4
+      },
+      {
+        "group": "square_pyramid/intersection_line",
+        "case_id": "P8L-square_pyramid-intersection_line-1",
+        "bridge_accepted": true,
+        "bridge_goal_kinds": [
+          "construct_intersection_line"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": "EQUIVALENT",
+        "same_kernel_answers": true,
+        "same_scene_objects": true,
+        "formation_continuity_issue_codes": [],
+        "formation_steps_count": 7
+      },
+      {
+        "group": "tetrahedron/midpoint_triangle",
+        "case_id": "P8L-tetrahedron-midpoint_triangle-1",
+        "bridge_accepted": true,
+        "bridge_goal_kinds": [
+          "polygon_area"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": "EQUIVALENT",
+        "same_kernel_answers": true,
+        "same_scene_objects": true,
+        "formation_continuity_issue_codes": [],
+        "formation_steps_count": 7
+      },
+      {
+        "group": "right_prism/midpoint_construction",
+        "case_id": "P8L-right_prism-midpoint_construction-1",
+        "bridge_accepted": false,
+        "bridge_goal_kinds": [],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "dc_status": "ABSENT",
+        "dc_reason_code": "MISSING_GOAL",
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": null,
+        "same_kernel_answers": true,
+        "same_scene_objects": true,
+        "formation_continuity_issue_codes": [],
+        "formation_steps_count": 6
+      },
+      {
+        "group": "cylinder/volume+area",
+        "case_id": "P8L-cylinder-volume+area-1",
+        "bridge_accepted": true,
+        "bridge_goal_kinds": [
+          "curved_solid_volume",
+          "curved_solid_surface_area"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": "EQUIVALENT",
+        "same_kernel_answers": true,
+        "same_scene_objects": true,
+        "formation_continuity_issue_codes": [],
+        "formation_steps_count": 8
+      },
+      {
+        "group": "cone/volume",
+        "case_id": "P8L-cone-volume-1",
+        "bridge_accepted": true,
+        "bridge_goal_kinds": [
+          "curved_solid_volume"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": "EQUIVALENT",
+        "same_kernel_answers": true,
+        "same_scene_objects": true,
+        "formation_continuity_issue_codes": [],
+        "formation_steps_count": 3
+      },
+      {
+        "group": "square_pyramid/intersection_and_midpoint_construction",
+        "case_id": "RUN9-square_pyramid-construction-pair-1",
+        "bridge_accepted": true,
+        "bridge_goal_kinds": [
+          "construct_intersection_line"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": "EQUIVALENT",
+        "same_kernel_answers": true,
+        "same_scene_objects": true,
+        "formation_continuity_issue_codes": [],
+        "formation_steps_count": 8
+      },
+      {
+        "group": "square_pyramid/described_area_and_volume",
+        "case_id": "RUN9-square_pyramid-described-area-volume-1",
+        "bridge_accepted": true,
+        "bridge_goal_kinds": [
+          "polygon_area",
+          "solid_volume"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": "EQUIVALENT",
+        "same_kernel_answers": true,
+        "same_scene_objects": true,
+        "formation_continuity_issue_codes": [],
+        "formation_steps_count": 8
+      },
+      {
+        "group": "tetrahedron/intersection_and_midpoint_construction",
+        "case_id": "RUN9-tetrahedron-construction-pair-1",
+        "bridge_accepted": true,
+        "bridge_goal_kinds": [
+          "construct_intersection_line"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": "EQUIVALENT",
+        "same_kernel_answers": true,
+        "same_scene_objects": true,
+        "formation_continuity_issue_codes": [],
+        "formation_steps_count": 8
+      },
+      {
+        "group": "tetrahedron/described_area_and_volume",
+        "case_id": "RUN9-tetrahedron-described-area-volume-1",
+        "bridge_accepted": true,
+        "bridge_goal_kinds": [
+          "polygon_area",
+          "solid_volume"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": "EQUIVALENT",
+        "same_kernel_answers": true,
+        "same_scene_objects": true,
+        "formation_continuity_issue_codes": [],
+        "formation_steps_count": 8
+      },
+      {
+        "group": "right_prism/intersection_and_midpoint_construction",
+        "case_id": "RUN9-right_prism-construction-pair-1",
+        "bridge_accepted": true,
+        "bridge_goal_kinds": [
+          "construct_intersection_line"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": "EQUIVALENT",
+        "same_kernel_answers": true,
+        "same_scene_objects": true,
+        "formation_continuity_issue_codes": [],
+        "formation_steps_count": 9
+      },
+      {
+        "group": "right_prism/described_area_and_volume",
+        "case_id": "RUN9-right_prism-described-area-volume-1",
+        "bridge_accepted": true,
+        "bridge_goal_kinds": [
+          "polygon_area",
+          "solid_volume"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": "EQUIVALENT",
+        "same_kernel_answers": true,
+        "same_scene_objects": true,
+        "formation_continuity_issue_codes": [],
+        "formation_steps_count": 9
+      },
+      {
+        "group": "oblique_prism/intersection_and_midpoint_construction",
+        "case_id": "RUN9-oblique_prism-construction-pair-1",
+        "bridge_accepted": true,
+        "bridge_goal_kinds": [
+          "construct_intersection_line"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": "EQUIVALENT",
+        "same_kernel_answers": true,
+        "same_scene_objects": true,
+        "formation_continuity_issue_codes": [],
+        "formation_steps_count": 10
+      },
+      {
+        "group": "oblique_prism/described_area_and_volume",
+        "case_id": "RUN9-oblique_prism-described-area-volume-1",
+        "bridge_accepted": true,
+        "bridge_goal_kinds": [
+          "polygon_area",
+          "solid_volume"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": "EQUIVALENT",
+        "same_kernel_answers": true,
+        "same_scene_objects": true,
+        "formation_continuity_issue_codes": [],
+        "formation_steps_count": 10
+      },
+      {
+        "group": "cube/intersection_and_midpoint_construction",
+        "case_id": "RUN9-cube-construction-pair-1",
+        "bridge_accepted": true,
+        "bridge_goal_kinds": [
+          "construct_intersection_line"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": "EQUIVALENT",
+        "same_kernel_answers": true,
+        "same_scene_objects": true,
+        "formation_continuity_issue_codes": [],
+        "formation_steps_count": 9
+      },
+      {
+        "group": "cube/described_area_and_volume",
+        "case_id": "RUN9-cube-described-area-volume-1",
+        "bridge_accepted": true,
+        "bridge_goal_kinds": [
+          "polygon_area",
+          "solid_volume"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": "EQUIVALENT",
+        "same_kernel_answers": true,
+        "same_scene_objects": true,
+        "formation_continuity_issue_codes": [],
+        "formation_steps_count": 9
+      },
+      {
+        "group": "cuboid/intersection_and_midpoint_construction",
+        "case_id": "RUN9-cuboid-construction-pair-1",
+        "bridge_accepted": true,
+        "bridge_goal_kinds": [
+          "construct_intersection_line"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": "EQUIVALENT",
+        "same_kernel_answers": true,
+        "same_scene_objects": true,
+        "formation_continuity_issue_codes": [],
+        "formation_steps_count": 9
+      },
+      {
+        "group": "cuboid/described_area_and_volume",
+        "case_id": "RUN9-cuboid-described-area-volume-1",
+        "bridge_accepted": true,
+        "bridge_goal_kinds": [
+          "polygon_area",
+          "solid_volume"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": "EQUIVALENT",
+        "same_kernel_answers": true,
+        "same_scene_objects": true,
+        "formation_continuity_issue_codes": [],
+        "formation_steps_count": 9
+      },
+      {
+        "group": "cone/axial_section_and_volume",
+        "case_id": "RUN9-cone-axial-and-volume-1",
+        "bridge_accepted": true,
+        "bridge_goal_kinds": [
+          "curved_solid_volume"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": "EQUIVALENT",
+        "same_kernel_answers": true,
+        "same_scene_objects": true,
+        "formation_continuity_issue_codes": [],
+        "formation_steps_count": 5
+      },
+      {
+        "group": "cylinder/axial_section_and_volume",
+        "case_id": "RUN9-cylinder-axial-and-volume-1",
+        "bridge_accepted": true,
+        "bridge_goal_kinds": [
+          "curved_solid_volume"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": "EQUIVALENT",
+        "same_kernel_answers": true,
+        "same_scene_objects": true,
+        "formation_continuity_issue_codes": [],
+        "formation_steps_count": 5
+      }
+    ]
+  },
+  "native_validation_replay": {
+    "ss2_commit": "fc9a4bf66211437ebc23011ffb1b673ae6703a6b",
+    "backend_archive_sha256": "5ffac1e8b756a0c1260fadbc16525ac00f9763909329f68675fd9b3b2e287ea2",
+    "scope": "NATIVE_LEARNED_GROUNDED",
+    "ss2_meta": {
+      "default_search_engine": "optimized",
+      "qualified_engines_requested": [
+        "optimized"
+      ],
+      "advisor_mode": "trained_policy",
+      "trained_policy_cache_identity": "trained_policy|policy-guided-best-first/1|AXO_MODEL2_POLICY_SHA256=bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb|AXO_MODEL2_POLICY_BETA=0.5|AXO_MODEL2_POLICY_FIRST_PLAN_ONLY=1|AXO_MODEL2_POLICY_STALL_EXPANSIONS=24|AXO_MODEL2_POLICY_WARMUP_EXPANSIONS=0|AXO_MODEL2_POLICY_RESTART=1|AXO_MODEL2_POLICY_SHARE_OPERATOR_RESULTS=1",
+      "supported_goal_kinds_count": 30,
+      "operator_contract_v2": "be5d09cbf387319c",
+      "goal_kinds": [
+        "angle_line_plane",
+        "angle_lines",
+        "angle_plane_plane",
+        "circumscribed_sphere_radius",
+        "circumscribed_sphere_surface_area",
+        "circumscribed_sphere_volume",
+        "construct_curved_section",
+        "construct_intersection_line",
+        "construct_point",
+        "construct_section",
+        "construct_sphere_plane_circle",
+        "curved_section_area",
+        "distance_line_plane",
+        "distance_planes",
+        "distance_point_line",
+        "distance_point_plane",
+        "distance_skew_lines",
+        "inscribed_sphere_radius",
+        "inscribed_sphere_surface_area",
+        "inscribed_sphere_volume",
+        "point_distance",
+        "polygon_area",
+        "section_area",
+        "segment_length",
+        "solid_volume",
+        "sphere_plane_section_area",
+        "sphere_plane_section_circumference",
+        "sphere_plane_section_radius",
+        "sphere_plane_tangent_point",
+        "unsupported_goal"
+      ]
+    },
+    "counts": {
+      "tested": 2,
+      "served": 2,
+      "answers_agree": 2,
+      "dc_equivalent": 2,
+      "same_scene_objects": 2,
+      "scene_continuity": 2
+    },
+    "L6": "NOT_MEASURED",
+    "receipt": {
+      "path": "research/SS1/semantic-representation-20261206/ss2-native-validation-replay/compatibility.json",
+      "sha256": "c766585807d27a9de56dbee610e805b0e21a2866f2a5d496bc68dfcc24077667",
+      "bytes": 5142
+    },
+    "case_verdicts": [
+      {
+        "group": "learned_native_grounded",
+        "case_id": "P8L-square_pyramid-intersection_line-1",
+        "bridge_accepted": true,
+        "bridge_goal_kinds": [
+          "construct_intersection_line"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": "EQUIVALENT",
+        "same_kernel_answers": true,
+        "same_scene_objects": true,
+        "formation_continuity_issue_codes": [],
+        "formation_steps_count": 7
+      },
+      {
+        "group": "learned_native_grounded",
+        "case_id": "P8L-square_pyramid-intersection_line-3",
+        "bridge_accepted": true,
+        "bridge_goal_kinds": [
+          "construct_intersection_line"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": "EQUIVALENT",
+        "same_kernel_answers": true,
+        "same_scene_objects": true,
+        "formation_continuity_issue_codes": [],
+        "formation_steps_count": 7
+      }
+    ]
+  },
+  "native_learned_replay": {
+    "ss2_commit": "fc9a4bf66211437ebc23011ffb1b673ae6703a6b",
+    "backend_archive_sha256": "5ffac1e8b756a0c1260fadbc16525ac00f9763909329f68675fd9b3b2e287ea2",
+    "scope": "NATIVE_LEARNED_GROUNDED",
+    "ss2_meta": {
+      "default_search_engine": "optimized",
+      "qualified_engines_requested": [
+        "optimized"
+      ],
+      "advisor_mode": "trained_policy",
+      "trained_policy_cache_identity": "trained_policy|policy-guided-best-first/1|AXO_MODEL2_POLICY_SHA256=bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb|AXO_MODEL2_POLICY_BETA=0.5|AXO_MODEL2_POLICY_FIRST_PLAN_ONLY=1|AXO_MODEL2_POLICY_STALL_EXPANSIONS=24|AXO_MODEL2_POLICY_WARMUP_EXPANSIONS=0|AXO_MODEL2_POLICY_RESTART=1|AXO_MODEL2_POLICY_SHARE_OPERATOR_RESULTS=1",
+      "supported_goal_kinds_count": 30,
+      "operator_contract_v2": "be5d09cbf387319c",
+      "goal_kinds": [
+        "angle_line_plane",
+        "angle_lines",
+        "angle_plane_plane",
+        "circumscribed_sphere_radius",
+        "circumscribed_sphere_surface_area",
+        "circumscribed_sphere_volume",
+        "construct_curved_section",
+        "construct_intersection_line",
+        "construct_point",
+        "construct_section",
+        "construct_sphere_plane_circle",
+        "curved_section_area",
+        "distance_line_plane",
+        "distance_planes",
+        "distance_point_line",
+        "distance_point_plane",
+        "distance_skew_lines",
+        "inscribed_sphere_radius",
+        "inscribed_sphere_surface_area",
+        "inscribed_sphere_volume",
+        "point_distance",
+        "polygon_area",
+        "section_area",
+        "segment_length",
+        "solid_volume",
+        "sphere_plane_section_area",
+        "sphere_plane_section_circumference",
+        "sphere_plane_section_radius",
+        "sphere_plane_tangent_point",
+        "unsupported_goal"
+      ]
+    },
+    "counts": {
+      "tested": 3,
+      "served": 2,
+      "answers_agree": 2,
+      "dc_equivalent": 2,
+      "same_scene_objects": 2,
+      "scene_continuity": 2
+    },
+    "L6": "NOT_MEASURED",
+    "receipt": {
+      "path": "research/SS1/semantic-representation-20261206/ss2-learned-replay/compatibility.json",
+      "sha256": "c75fdc6b3d139ee5ad9f050a48b684c5a4522cceaa003371bb0b5d243232711a",
+      "bytes": 6621
+    },
+    "case_verdicts": [
+      {
+        "group": "learned_native_grounded",
+        "case_id": "RUN9-tetrahedron-construction-pair-3",
+        "bridge_accepted": true,
+        "bridge_goal_kinds": [
+          "construct_intersection_line"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": "EQUIVALENT",
+        "same_kernel_answers": true,
+        "same_scene_objects": true,
+        "formation_continuity_issue_codes": [],
+        "formation_steps_count": 8
+      },
+      {
+        "group": "learned_native_grounded",
+        "case_id": "RUN9-right_prism-construction-pair-3",
+        "bridge_accepted": true,
+        "bridge_goal_kinds": [
+          "construct_intersection_line"
+        ],
+        "ss2_kernel_status": "REFUSED",
+        "ss2_kernel_code": "UNDERDETERMINED_POINT",
+        "dc_status": "NOT_SERVED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": null,
+        "same_kernel_answers": false,
+        "same_scene_objects": false,
+        "formation_continuity_issue_codes": null,
+        "formation_steps_count": 0
+      },
+      {
+        "group": "learned_native_grounded",
+        "case_id": "RUN9-oblique_prism-construction-pair-1",
+        "bridge_accepted": true,
+        "bridge_goal_kinds": [
+          "construct_intersection_line"
+        ],
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": "EQUIVALENT",
+        "same_kernel_answers": true,
+        "same_scene_objects": true,
+        "formation_continuity_issue_codes": [],
+        "formation_steps_count": 10
+      }
+    ]
+  },
+  "contracts": {
+    "C1": {
+      "status": "WAITING_CONTRACT",
+      "capability": "Named and axis- or center-bound curved geometry; separate internal IDs",
+      "gap": "TypedFactNext /2 requires notation. Source and representative scale for unnamed multi-solid requests need coordination."
+    },
+    "C2": {
+      "status": "PARTIAL",
+      "capability": "Existing parent-derived frustum and section representation",
+      "gap": "Standalone frustum defaults and two-base constraints need a shared contract."
+    },
+    "C3": {
+      "status": "PARTIAL",
+      "capability": "Named cone/cylinder axial section and supported curved measurements",
+      "gap": "Implicit radius/height syntax, sphere named-plane measurements and standalone construction wording encounter the actual Source Gate."
+    },
+    "C4": {
+      "status": "PARTIAL",
+      "capability": "Canonical relations can encode existing hosted and tangent_to forms",
+      "gap": "Multiple anonymous hosts and general tangency need distinct source-grounded identities and downstream semantics."
+    },
+    "C5": {
+      "status": "PARTIAL",
+      "capability": "Nested described points, distinct section targets, intersection and multiple groups survive round-trip",
+      "gap": "Six gold midpoint highlights yield MISSING_GOAL in DC. Typed contract/Bridge needs exact construction intent. Conditional and alternate inline goals still need Source Gate coordination."
+    }
+  },
+  "gaps": [
+    {
+      "case_id": "LEARN_E04",
+      "code": "CURVED_WORDING_UNSUPPORTED",
+      "finding": "Name and values are valid when the original source states both quantities with the established equality wording."
+    },
+    {
+      "case_id": "LEARN_E06",
+      "code": "NOT_ASKED_IN_SOURCE",
+      "finding": "Offset plane and area can be written in /2. Exact verbatim named-plane request fails current goal/source validation."
+    },
+    {
+      "case_id": "LEARN_E11",
+      "code": "SOURCE_OBJECT_MISMATCH",
+      "finding": "The same typed tetrahedron and three midpoint witnesses serve with the existing 'cắt bởi' role."
+    },
+    {
+      "case_id": "LEARN_E13",
+      "code": "CURVED_WORDING_UNSUPPORTED",
+      "finding": "Known axial shape serves upon removing the extra standalone request and using the established declaration role."
+    },
+    {
+      "case_id": "LEARN_E14",
+      "code": "QUESTION_CONTEXT_UNSUPPORTED",
+      "finding": "The curved section declaration serves on its own. The added standalone construction ask needs its existing section bound by the shared gate."
+    },
+    {
+      "case_id": "LEARN_E40",
+      "code": "CURVED_WORDING_UNSUPPORTED",
+      "finding": "Area serves with an explicit equivalent radius. Radius derived from a source diameter needs a licensed relation."
+    }
+  ],
+  "boundary_controls": {
+    "LEARN_E04": {
+      "control": "SERVED",
+      "control_code": null,
+      "same_geometry_on_original": "REFUSED",
+      "original_code": "CURVED_WORDING_UNSUPPORTED",
+      "control_source_sha256": "e1cf69d19d28bb57dd491f92bdb450e1d57e442b2936f9e5befd0402f1f0c9b1",
+      "control_answers": {
+        "q1": "72πa²"
+      }
+    },
+    "LEARN_E06": {
+      "same_geometry_on_original": "REFUSED",
+      "original_code": "NOT_ASKED_IN_SOURCE"
+    },
+    "LEARN_E11": {
+      "control": "SERVED",
+      "control_code": null,
+      "same_geometry_on_original": "REFUSED",
+      "original_code": "SOURCE_OBJECT_MISMATCH",
+      "control_source_sha256": "c8baff74cef4c753bcf6f1c5fcc6ebe41c581b92c5f3ef5308b0f43f3c2a6aa0",
+      "control_answers": {}
+    },
+    "LEARN_E13": {
+      "control": "SERVED",
+      "control_code": null,
+      "same_geometry_on_original": "REFUSED",
+      "original_code": "CURVED_WORDING_UNSUPPORTED",
+      "control_source_sha256": "77d38e87b1215b364220c626dcc7dbdbade0fb2bbf9deb03e08bdd013d571bce",
+      "control_answers": {}
+    },
+    "LEARN_E14": {
+      "control": "SERVED",
+      "control_code": null,
+      "same_geometry_on_original": "REFUSED",
+      "original_code": "QUESTION_CONTEXT_UNSUPPORTED",
+      "control_source_sha256": "5b3f54e084bda224ff2bf4ec3c8d4272f4b906b0a46712453bf495dda6638a80",
+      "control_answers": {}
+    },
+    "LEARN_E40": {
+      "control": "SERVED",
+      "control_code": null,
+      "same_geometry_on_original": "REFUSED",
+      "original_code": "CURVED_WORDING_UNSUPPORTED",
+      "control_source_sha256": "6c46af977c542f19abbca1758aff480cf67b816389eefe96839c62736ef4db55",
+      "control_answers": {
+        "q1": "324πa²"
+      }
+    }
+  },
+  "boundary_receipt": {
+    "path": "research/SS1/semantic-representation-20261206/development-raw-comparison/geometry-boundaries.json",
+    "sha256": "e4e557ea851860e63e7b4dd9272c36e2fdbdf6a8bfe430418e8b38252d8aec99",
+    "bytes": 1620
+  },
+  "L6": "NOT_MEASURED",
+  "release_blockers": [
+    "HTTP_STUDENT_ANSWER_DISCLOSURE_RELEASE_BLOCKER",
+    "CACHE_IDENTITY_COORDINATION",
+    "L6",
+    "Full T3",
+    "Independent H-1"
+  ]
+}
