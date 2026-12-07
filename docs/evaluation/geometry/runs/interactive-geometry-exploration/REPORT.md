@@ -1,9 +1,10 @@
 # Interactive Geometry Exploration — Final Validation & Closure Report (Phase 1 + Phase 2 + Final Validation)
 
-- **Campaign:** `interactive-geometry-exploration` · **Phase:** `final-interaction-validation-and-closure`
+- **Campaign:** `interactive-geometry-exploration` · **Phase:** `integrated-product-release` (Closed)
 - **Date:** `2026-12-07`
-- **Release Gate Classification:** **`INTERACTIVE_GEOMETRY_EXPLORATION_READY_FOR_FINAL_RELEASE`** · **`OWNER_VISUAL_AND_INTERACTION_ACCEPTANCE_PENDING`**
-- **Worktree / Branch:** `<storage_root>/temp/wt-product-completion` · `feat/product-functional-completion` (`origin/main` base `fe18bab40e1afb2d577e203c98b5f9a421ee5ebe`; `WT-MAIN` untouched; `STAGED_COUNT = 0`; uncommitted pending Owner acceptance)
+- **Release Gate Classification:** **`INTERACTIVE_GEOMETRY_EXPLORATION_SOURCE_RELEASED`** · **`INTEGRATED_FRONTEND_RELEASE_VERIFIED`** (`PRODUCT_FUNCTIONAL_COMPLETION_SOURCE_RELEASED`)
+- **Integration & Git Identities:** Consolidated Release Commit **`e2fdfa03c5eae2cb605d2a8fc252afc9351a37b2`** trên `feat/product-functional-completion` → đẩy fast-forward lên **`origin/main` (`e2fdfa03c5eae2cb605d2a8fc252afc9351a37b2`)** từ `<storage_root>/temp/wt-product-completion`; `WT-MAIN` & local `main` giữ nguyên không đụng ở `fe18bab40e1afb2d577e203c98b5f9a421ee5ebe` (có uncommitted edits của user); hai worktree nghiên cứu `WT-01` (`b5264a06...`) và `WT-03` (`3471b29f...`) bảo toàn nguyên vẹn.
+- **Live Vercel Frontend (`https://hoclieu.tech`):** **`VERIFIED`** — đã deploy đúng **`index-DTPQ2WsH.js`** (`498,343 B <= 563,200 B`, `0` WebGL/exploration leaks, `x-vercel-id: hkg1::m7kwj-1796615054966-c53f68ee1cc2`, `x-content-type-options: nosniff`, `x-frame-options: DENY`, `cache-control: public, max-age=0, must-revalidate`; `/api/nonexistent` & `/assets/nonexistent.js` trả `404`), `/library` `0` WebGL & đúng `11` mẫu công khai, kéo trực tiếp Chóp (`37.73 px`, hint `rail_1d` + auto-hide + undo/redo + `#btn-reset-pos`), Lập phương (`41.18 px`), Cầu (`35.75 px`), Oxyz (`glide_2d`, `34.01 px`), Nón (`32.01 px`), Mobile `390×844` touch (`39.98 px`, `0 px` overflow) đều PASS với `0` lỗi trang. Backend production giữ nguyên **`BACKEND_DEPLOYMENT_PENDING`** (không tuyên bố production end-to-end PASS).
 - **Checkpoints:**
   - Prior PFC H4 Baseline: `<storage_root>/evidence/checkpoints/product-functional-completion-h4-20261206/MANIFEST.json` (`tracked.patch` SHA-256 `5A7ACE0A9F3E3828E571E9DB0C797EB043DC93CF608AED44B2DF14C9B4224FD9`, `66` files preserved)
   - Recoverable Phase 2 Checkpoint: `<storage_root>/evidence/checkpoints/interactive-geometry-exploration-phase2-20261207/` (`84` files)
@@ -104,12 +105,13 @@
 - **45-Scene Generalization (`<storage_root>/evidence/interactive-geometry-exploration/generalization_45_scenes.json`):** `45 / 45` load, `38` editable (`38 / 38` kéo đạt) + `7` view-only (`30` fixtures ngoài 11 mẫu công khai + `15` synthetic độc lập), `175` supported + `18` unsupported fail-closed, `45 / 45` bất biến/phụ thuộc/khôi phục, `0` bất thường.
 - **78-Transaction Stress & WebGL Recovery (`<storage_root>/evidence/interactive-geometry-exploration/stress_test_72_tx_final.json`):** **`78` giao dịch PASSED** (`0` pageErrors, `0` consoleErrors), undo chính xác `5 -> 0`, xác minh nắp stack **`50` bước**, `WEBGL_lose_context` (`lostDuringOutage = true`, `stillLostAfterRestore = false`, `postRecoveryDragOk = true`, `postRecoveryOrbitEnabled = true`), `heap = 23.37 -> 23.37 MB` (`netDelta = 0 MB`), `geometries = 162 -> 162`, `textures = 1 -> 1`.
 - **Cross-Browser `3×8` Matrix, 12 Tuyến & Demo (`<storage_root>/evidence/interactive-geometry-exploration/e2e_final_matrix.json`, `<storage_root>/evidence/interactive-geometry-exploration/ige_final_demo.webm`):** **`24 / 24` ô PASSED** (`failedCells = 0`, `overflowPx = 0`, `stepsShiftPx = 0`, `escRecovered = true`, `pointerCancelRecovered = true`, `hintAutoHid = true`, `routeSwitchClean = true`; `multiTouchOrbitOk = true` trên `8/8` Chromium CDP / `playwright_non_cdp_single_pointer_only` trên Firefox & WebKit), `/library` `0` WebGL canvas, **`12 / 12` tuyến mẫu loaded**, video `1,485,420 B`.
+- **Integrated PG16 & Live Vercel Re-Verification:** Tái kiểm PostgreSQL 16.6 cô lập trên candidate tích hợp: **`21 passed, 0 failed, 0 skipped` (`274.30s`)**; kiểm tra live Vercel (`<storage_root>/evidence/interactive-geometry-exploration/vercel_production_verification_20261207.json`): **`https://hoclieu.tech`** phục vụ `index-DTPQ2WsH.js` (`498,343 B`), `/library` `0` WebGL & `11` mẫu công khai, kéo tương tác 5 họ + Mobile `390×844` touch đều PASS (`0` page errors).
 
 ---
 
-## 5. Hướng dẫn Tương tác theo Từng URL Live (Verified from Live `dist/` Bundle)
+## 5. Hướng dẫn Tương tác theo Từng URL Live (Verified on Release `dist/` & `https://hoclieu.tech`)
 
-Hai dịch vụ local đang hoạt động phục vụ Owner nghiệm thu (`ALLOW_LIVE_AI=0`, `HYBRID_ROUTE_MODE=staging-replay`, `EMAIL_ENABLED=false`, SQLite cô lập `<storage_root>/temp/ige_eval.sqlite3`; Backend `http://127.0.0.1:8000`, Frontend `http://localhost:3000`):
+Bản production frontend phát hành trên `https://hoclieu.tech` (cũng như bản kiểm định localhost cô lập) hỗ trợ tương tác trực tiếp các tay nắm đã xác minh (`11` mẫu công khai + `1` fixture nội bộ `/simulation/cylinder-perpendicular-section` cho kiểm thử tự động):
 
 | STT | Tuyến Live (`http://localhost:3000/simulation/...`) | Tay nắm kéo thực tế (`editableHandles`) | Phản ứng & Thao tác đề xuất |
 |---|---|---|---|
@@ -126,4 +128,4 @@ Hai dịch vụ local đang hoạt động phục vụ Owner nghiệm thu (`ALLO
 | 11 | `/simulation/pyramid-circumscribed-sphere` | `S` (cao), `B, C, D` (đáy) | Kéo `S` & đáy quan sát tâm ngoại tiếp `I` và mặt cầu ngoại tiếp co giãn đồng bộ |
 | 12 | `/simulation/cylinder-perpendicular-section` *(internal fixture)* | `O_prime` (cao), `M` (trên trục), `P` (mặt cắt vuông góc trục) | Kéo `O_prime` đổi chiều cao trụ; bấm nhãn `P` kéo thiết diện tròn hoặc kéo `M` trượt trên trục (tại tâm chung ưu tiên điểm `M`, repeat-tap xoay sang `P`) |
 
-**Cờ giới hạn bắt buộc:** `NOT_TESTED_ON_PHYSICAL_DEVICE` · `RESEND_LIVE_UNVERIFIED` · `DEFERRED_BY_OWNER — BACKEND_RESEARCH_IN_PROGRESS` · `P24 — NOT EXECUTED`.
+**Cờ trạng thái đóng & giới hạn bắt buộc:** `PRODUCT_FUNCTIONAL_COMPLETION_SOURCE_RELEASED` · `INTERACTIVE_GEOMETRY_EXPLORATION_SOURCE_RELEASED` · `INTEGRATED_FRONTEND_RELEASE_VERIFIED` · `NOT_TESTED_ON_PHYSICAL_DEVICE` · `RESEND_LIVE_UNVERIFIED` · `DEFERRED_BY_OWNER — BACKEND_RESEARCH_IN_PROGRESS` · `P24 — NOT EXECUTED` · `BACKEND_DEPLOYMENT_PENDING`.

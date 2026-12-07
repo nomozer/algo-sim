@@ -1,22 +1,24 @@
 # Product Functional Completion & Frontend Optimization — Owner Acceptance Report (H4)
 
 - **Campaign:** `product-functional-completion`
-- **Phase:** `product-release-verification-and-closure` (Owner Acceptance Gate **H4**)
-- **Date:** `2026-12-06`
-- **Base Commit (`origin/main` & `WT-MAIN`):** `fe18bab40e1afb2d577e203c98b5f9a421ee5ebe`
-- **Branch / Worktree Status:** `feat/product-functional-completion` (tất cả thay đổi đang giữ ở trạng thái uncommitted để Owner nghiệm thu — **chưa commit, chưa merge, chưa push, chưa deploy**)
+- **Phase:** `integrated-product-release` (Closed after Owner Approval `H4` + Integrated Release)
+- **Date:** `2026-12-07`
+- **Base Commit (`WT-MAIN` & local `main` untouched):** `fe18bab40e1afb2d577e203c98b5f9a421ee5ebe`
+- **Release Commit & Remote `origin/main`:** **`e2fdfa03c5eae2cb605d2a8fc252afc9351a37b2`** (tích hợp chung với `interactive-geometry-exploration`, 84 files allowlist; Vercel production `https://hoclieu.tech` đã xác minh phục vụ **`index-DTPQ2WsH.js`** `498,343 B`, `x-vercel-id: hkg1::m7kwj-1796615054966-c53f68ee1cc2`; PostgreSQL 16.6 tái kiểm `21/21 PASS` trên candidate tích hợp).
 - **External AI / Live Resend Calls:** `0` (`ALLOW_LIVE_AI=0`, `HYBRID_ROUTE_MODE=staging-replay`, `EMAIL_ENABLED=false`)
 
 ## Trạng thái tổng thể (Status Tokens)
 
-- `PRODUCT_FUNCTIONAL_COMPLETION_READY_FOR_FINAL_RELEASE`
+- **`PRODUCT_FUNCTIONAL_COMPLETION_SOURCE_RELEASED`**
+- **`INTEGRATED_FRONTEND_RELEASE_VERIFIED`**
 - `ADMIN_FUNCTIONAL_COMPLETION_VERIFIED`
 - `ACCOUNT_LIFECYCLE_VERIFIED`
 - `FRONTEND_OPTIMIZATION_VERIFIED`
-- `POSTGRESQL_16_VERIFIED`
-- `RESEND_LIVE_VERIFICATION_NOT_RUN` (`BLOCKED_PENDING_OWNER_RECIPIENT_AND_CAP`)
-- `DEFERRED_BY_OWNER — BACKEND_RESEARCH_IN_PROGRESS` (`interactive-geometry-exploration` / SS2)
+- `POSTGRESQL_16_VERIFIED` (`21/21 PASS` re-verified on integrated candidate)
+- `RESEND_LIVE_UNVERIFIED`
+- `DEFERRED_BY_OWNER — BACKEND_RESEARCH_IN_PROGRESS` (`SS2`)
 - `P24 — NOT EXECUTED`
+- `BACKEND_DEPLOYMENT_PENDING` (chưa triển khai backend production)
 
 ---
 

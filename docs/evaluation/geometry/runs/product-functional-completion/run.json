@@ -3,10 +3,11 @@
   "run_id": "product-functional-completion",
   "task_slug": "product-functional-completion",
   "campaign": "product-functional-completion",
-  "phase": "product-release-verification-and-closure",
-  "date": "2026-12-06",
+  "phase": "integrated-product-release",
+  "date": "2026-12-07",
   "base_origin_main": "fe18bab40e1afb2d577e203c98b5f9a421ee5ebe",
-  "code_commit": "pending-owner-acceptance",
+  "code_commit": "e2fdfa03c5eae2cb605d2a8fc252afc9351a37b2",
+  "remote_origin_main_at_release": "e2fdfa03c5eae2cb605d2a8fc252afc9351a37b2",
   "cache_version": "166",
   "resend_live_verification": "RESEND_LIVE_VERIFICATION_NOT_RUN",
   "resend_live_reason": "BLOCKED_PENDING_OWNER_RECIPIENT_AND_CAP",
@@ -17,8 +18,9 @@
     "frontend_vitest_full": "PASSED (216/216 files, 2460/2460 tests, 0 failed, 0 skipped, 153.32s)",
     "illustration_mode_vitest": "PASSED (3/3 files, 32/32 tests, 0 WebGL on Library, 6.37s)",
     "backend_sqlite_suites": "PASSED (18 suites: 218 passed, 3 deselected -m 'not postgres', 0 failed, 0 skipped, 555.36s)",
-    "backend_postgres_16_6": "PASSED (21/21 -m postgres, 16001 deselected, 0 failed, 0 skipped, alembic head a4d7e2b9c5f1, 274.06s)",
+    "backend_postgres_16_6": "PASSED (21/21 -m postgres, 16001 deselected, 0 failed, 0 skipped, alembic head a4d7e2b9c5f1, 274.30s re-verified on integrated candidate)",
     "email_smoke_check": "READ_ONLY_CHECKED (EMAIL_ENABLED=false, available=false, issues=[EMAIL_DISABLED,RESEND_API_KEY_MISSING,EMAIL_FROM_INVALID], exit=1 expected, 0 live sends)",
+    "vercel_frontend_release": "VERIFIED (https://hoclieu.tech serving index-DTPQ2WsH.js 498343 B from commit e2fdfa03c5eae2cb605d2a8fc252afc9351a37b2; BACKEND_DEPLOYMENT_PENDING)",
     "e2e_matrix_3x7": "PASSED (168 cells: chromium/firefox/webkit x 7 viewports incl. 320x568 & 844x390 x 8 routes + flows, 0 failures, maxOverflowPx=0)",
     "visual_screenshot_audit": "PASSED (15 priority desktop/mobile/iPad PNG screenshots visually audited via read_file)"
   },
@@ -87,15 +89,15 @@
     "report": "docs/evaluation/geometry/runs/product-functional-completion/REPORT.md"
   },
   "closure_statuses": [
-    "PRODUCT_FUNCTIONAL_COMPLETION_READY_FOR_FINAL_RELEASE",
+    "PRODUCT_FUNCTIONAL_COMPLETION_SOURCE_RELEASED",
+    "INTEGRATED_FRONTEND_RELEASE_VERIFIED",
     "ADMIN_FUNCTIONAL_COMPLETION_VERIFIED",
     "ACCOUNT_LIFECYCLE_VERIFIED",
     "FRONTEND_OPTIMIZATION_VERIFIED",
     "POSTGRESQL_16_VERIFIED",
-    "RESEND_LIVE_VERIFICATION_NOT_RUN",
-    "BLOCKED_PENDING_OWNER_RECIPIENT_AND_CAP",
+    "RESEND_LIVE_UNVERIFIED",
     "DEFERRED_BY_OWNER — BACKEND_RESEARCH_IN_PROGRESS",
     "P24 — NOT EXECUTED",
-    "COMMIT_AND_DEPLOY_HELD_FOR_OWNER_ACCEPTANCE"
+    "BACKEND_DEPLOYMENT_PENDING"
   ]
 }

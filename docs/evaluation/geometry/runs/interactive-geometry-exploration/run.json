@@ -3,9 +3,12 @@
   "run_id": "interactive-geometry-exploration",
   "task_slug": "interactive-geometry-exploration",
   "campaign": "interactive-geometry-exploration",
-  "phase": "final-interaction-validation-and-closure",
+  "phase": "integrated-product-release",
   "date": "2026-12-07",
   "base_origin_main": "fe18bab40e1afb2d577e203c98b5f9a421ee5ebe",
+  "release_commit": "e2fdfa03c5eae2cb605d2a8fc252afc9351a37b2",
+  "remote_origin_main_at_release": "e2fdfa03c5eae2cb605d2a8fc252afc9351a37b2",
+  "wt_main_local_main_preserved": "fe18bab40e1afb2d577e203c98b5f9a421ee5ebe",
   "prior_checkpoint": {
     "name": "product-functional-completion-h4-20261206",
     "manifest": "<storage_root>/evidence/checkpoints/product-functional-completion-h4-20261206/MANIFEST.json",
@@ -28,7 +31,7 @@
     "manifest": "<storage_root>/evidence/checkpoints/interactive-geometry-exploration-final-rc-normalized-20261207/MANIFEST.json",
     "total_files": 84
   },
-  "code_commit": "pending-owner-acceptance",
+  "code_commit": "e2fdfa03c5eae2cb605d2a8fc252afc9351a37b2",
   "cache_version": "166",
   "external_ai_calls": 0,
   "resend_live_calls": 0,
@@ -89,6 +92,30 @@
       "texturesStartEnd": "1 -> 1"
     },
     "e2e_final_matrix_3x8": "PASSED (24/24 cells: overflowPx=0, stepsShiftPx=0, escRecovered=true, pointerCancelRecovered=true, hintAutoHid=true, routeSwitchClean=true; multiTouchOrbitOk=true on 8/8 Chromium CDP / playwright_non_cdp_single_pointer_only on Firefox/WebKit; libraryWebglCanvasCount=0; 12/12 sampleRoutes loaded; 1485420 B ige_final_demo.webm)",
+    "integrated_postgres_16_reverify": "PASSED (21/21 -m postgres, 16001 deselected, 0 failed, 0 skipped, 274.30s via isolated ALGOSIM_PG16_BIN)",
+    "publication_safety_range_check": "PASSED (scanned=84, messages=1, violations=0, verdict=PASS on fe18bab4..e2fdfa03)",
+    "vercel_production_verification": {
+      "site": "https://hoclieu.tech",
+      "entry_chunk": "index-DTPQ2WsH.js",
+      "entry_bytes": 498343,
+      "within_budget_563200": true,
+      "entry_leaks": [],
+      "x_vercel_id_sample": "hkg1::m7kwj-1796615054966-c53f68ee1cc2",
+      "library_webgl": 0,
+      "library_public_samples": 11,
+      "cylinder_hidden_from_library": true,
+      "pyramid_drag_moved_px": 37.73,
+      "cube_drag_moved_px": 41.18,
+      "sphere_drag_moved_px": 35.75,
+      "oxyz_drag_moved_px": 34.01,
+      "cone_drag_moved_px": 32.01,
+      "mobile_390_touch_moved_px": 39.98,
+      "mobile_390_overflow_px": 0,
+      "page_errors": 0,
+      "unexpected_failed_reqs": 0,
+      "backend_production_status": "BACKEND_DEPLOYMENT_PENDING",
+      "evidence": "<storage_root>/evidence/interactive-geometry-exploration/vercel_production_verification_20261207.json"
+    },
     "phase2_bench_after_preserved": "<storage_root>/evidence/interactive-geometry-exploration/bench_phase2_after.json",
     "phase2_profile_preserved": "<storage_root>/evidence/interactive-geometry-exploration/profile_phase2_after.json",
     "phase1_artifacts_preserved": "<storage_root>/evidence/interactive-geometry-exploration/{bench_stage*,bench_drag_perf,e2e_interaction_matrix}.json"
@@ -118,13 +145,14 @@
     "report": "docs/evaluation/geometry/runs/interactive-geometry-exploration/REPORT.md"
   },
   "closure_statuses": [
-    "INTERACTIVE_GEOMETRY_EXPLORATION_READY_FOR_FINAL_RELEASE",
-    "OWNER_VISUAL_AND_INTERACTION_ACCEPTANCE_PENDING",
+    "PRODUCT_FUNCTIONAL_COMPLETION_SOURCE_RELEASED",
+    "INTERACTIVE_GEOMETRY_EXPLORATION_SOURCE_RELEASED",
+    "INTEGRATED_FRONTEND_RELEASE_VERIFIED",
     "NOT_TESTED_ON_PHYSICAL_DEVICE",
     "RESEND_LIVE_UNVERIFIED",
     "DEFERRED_BY_OWNER — BACKEND_RESEARCH_IN_PROGRESS",
     "P24 — NOT EXECUTED",
     "DEPENDENT_ON_FUTURE_SS2_CAPABILITY",
-    "COMMIT_AND_DEPLOY_HELD_FOR_OWNER_ACCEPTANCE"
+    "BACKEND_DEPLOYMENT_PENDING"
   ]
 }
