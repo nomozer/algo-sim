@@ -1,5 +1,13 @@
 # CODE_INDEX.md — Chỉ mục module + BỘ NHỚ KIẾN TRÚC
 
+## SS2 Semantic Presentation Contract & Closure (2026-12-07)
+
+| Hạng mục / Vai trò | Đường dẫn |
+|---|---|
+| Hợp đồng `semantic-presentation-contract/1`, bảo toàn ký hiệu nguồn (`_CONTEXT_PLANE_SYM_RE`, `_GREEK_PLANE_ID_MAP`), hoàn thiện dấu chấm `_finalize_step_sentence` (đóng `cs_rect` không sửa `planner.py`), phân tách tâm vs biên đường tròn (`classify_circle_section_points`), nhân chứng góc tù kề bù (`build_plane_angle_witness`), validator `19+7` bất biến & bộ quét xuất xứ mệnh đề (`_build_answer_leak_scanner`, bảo toàn `retired_ids`, lọc `solid_main`) | `backend/app/simulation/construction/{educational_presentation.py,graph.py,presentation_adapter.py}` |
+| Bỏ fallback filler ở `buildDynamicPresentationPlan`, thực thi `visibility_lifecycle.hide_after_step`/`retired_ids`, loại `solid`/`curved_solid`/`quantity` khỏi highlight cục bộ, ẩn/hiện nguyên tử `.geo3d-nhan-mp` theo `stepVisualRoles`, tách cảnh báo cô lập tiếng Việt `PREMISE_MUTATING_EXPLORATORY` | `frontend/src/simulations/domains/geometry/{scene3d-auxiliary.ts,scene3d-semantic-policy.ts,scene3d-view.tsx}`, `frontend/src/state/construction-step-edits.ts` |
+| Bộ kiểm thử hợp đồng ngữ nghĩa, biến thể hình thái, `10+` lớp đột biến, kiểm thử visibility/UI Step Editor & hồ sơ nghiệm thu SPCSC (`85` Chromium WebGL, `16`-ca locked qualification, `reproduce_spcsc.py`) | `backend/tests/test_spcsc_semantic_contract.py`, `frontend/src/simulations/domains/geometry/spcsc-contract-and-visibility.test.ts`, `frontend/src/state/construction-step-edits.test.ts`, `docs/evaluation/geometry/runs/semantic-presentation-contract-and-ss2-closure/` |
+
 ## SS2 Construction Presentation Policy & Final Validation (2026-12-07)
 
 | Hạng mục / Vai trò | Đường dẫn |

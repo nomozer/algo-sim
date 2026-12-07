@@ -1,0 +1,38 @@
+{
+  "schema_version": "spcsc-tested-source-identity/1",
+  "locked_at_utc": "2026-12-07T04:24:49.240114+00:00",
+  "base_commit": "b5264a06d2025daea6de729a692cb099381152b2",
+  "head_commit_at_lock": "b5264a06d2025daea6de729a692cb099381152b2",
+  "git_diff_app_src_sha256": "8efa69d30f9a4bda3a96763ff646610f108008c554714194e476f5163d825a9c",
+  "spcsc_qualification_set_sha256": "111829488f18f1d9bf9b7c6edfce11a7c579a83f77e26c25f510168b879b3705",
+  "rel98_artifact_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+  "rel98_weights_sha256": "3417fb2678a680d945e5b121e6b9a0455e6a63832c73aaff55b46b8d2a4b6bca",
+  "operator_contract_hash_v2": "be5d09cbf387319c",
+  "rel98_and_contract_match": true,
+  "runtime_defaults": {
+    "cache_version": "166",
+    "default_search_engine": "optimized",
+    "default_model2_policy_profile": "v5_shipped",
+    "axo_vacl_mode": "off",
+    "default_vacl_mode": "off",
+    "student_training_allowed": false,
+    "authorized_training_roles": [
+      "admin",
+      "teacher"
+    ]
+  },
+  "modified_file_sha256": {
+    "backend/app/simulation/construction/educational_presentation.py": "393d3ca16014dc1b48b149940ca619f8ce5d5538e39e7e7dbf6dd65880a30db2",
+    "backend/app/simulation/construction/graph.py": "1963a96de6ddef190990958c5911ae82483faac8badeecfc0a3acc8ecfa23b2e",
+    "backend/app/simulation/construction/presentation_adapter.py": "a6130ad32f6fa767b04d047ea675734b0d94d7d09787c5c4913b284ef3f13611",
+    "backend/tests/test_spcsc_semantic_contract.py": "510d0c18440a1a5a9f9bd4f4d59641d512dff94e033ab8397ccfa042b3420328",
+    "frontend/src/simulations/domains/geometry/scene3d-auxiliary.ts": "00c9296c269c36f790787f488add165ce5493560c0d939bdf236169e845ef731",
+    "frontend/src/simulations/domains/geometry/scene3d-semantic-policy.ts": "68663d5433997a4421fa4fe46322e4703151a336165aad2d9e8c8c26e391ad0f",
+    "frontend/src/simulations/domains/geometry/scene3d-view.tsx": "f31d393ab7efc51f99f6e4a044f1ea7bfce7804ddbc128df92496a9b2ee2634d",
+    "frontend/src/simulations/domains/geometry/spcsc-contract-and-visibility.test.ts": "c29f2ac279d71bd2ca229a7bf69c41a3eaa83a584365407f1756d253cb90f8df",
+    "frontend/src/state/construction-step-edits.ts": "34b75f96544ec0857a5f61df61dc4746a962de500ed2c6259d2814ed80d42622",
+    "frontend/src/state/construction-step-edits.test.ts": "a252e66a11fd178e895427cd60dbe56c5972e18474d928477ec55c6929dbc823",
+    "frontend/dist/index.html": "7a6350390c4d9e6bd6b7e812abbf3dc5cf6c243d9ab5f21383c6ac96ae2de7fc"
+  },
+  "locked_before_qualification_execution": true
+}

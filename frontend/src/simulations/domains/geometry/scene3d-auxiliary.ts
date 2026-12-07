@@ -393,7 +393,7 @@ export function auxiliaryHiddenAt(scene: Scene3D, step: number, shown: boolean, 
     for (const cid of [...(fStep?.created_ids ?? []), ...(fStep?.readout_ids ?? [])]) {
       activeIds.add(cid);
       const co = byId.get(cid);
-      if (co && co.type !== "solid") {
+      if (co && co.type !== "solid" && co.type !== "curved_solid" && co.type !== "quantity") {
         for (const d of co.depends ?? []) activeIds.add(d);
       }
     }

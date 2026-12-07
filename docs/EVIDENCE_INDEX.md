@@ -1,3 +1,18 @@
+## WAVE_ID = AXO_SS2_SPCSC
+
+- `RUN_ID` = semantic-presentation-contract-and-ss2-closure
+- `REPORT` = docs/evaluation/geometry/runs/semantic-presentation-contract-and-ss2-closure/FINAL_MASTER_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/semantic-presentation-contract-and-ss2-closure
+- `START_BASE` = b5264a06d2025daea6de729a692cb099381152b2 (SS2 WT-01 `feat/geometry-model2-development`, CPPFV baseline)
+- `CODE_COMMIT` = pending-spcsc-ss2-local-commit (`git_diff_app_src_sha256=8efa69d30f9a4bda3a96763ff646610f108008c554714194e476f5163d825a9c`, locked before qualification eval, 0 post-lock product edits)
+- `CLASSIFICATION` = SEMANTIC_PRESENTATION_CONTRACT + OBJECT_ROLE_CONSISTENCY + PROVENANCE_ANSWER_LEAK_GUARD + ATOMIC_BADGE_VISIBILITY + VALIDATOR_19_PLUS_7 + CHROMIUM_85_VISUAL_ACCEPTANCE
+- `PRODUCT_CHANGE` = YES (`AXO_VACL_MODE = "off"`, `CACHE_VERSION = "166"`, `DEFAULT_SEARCH_ENGINE = "optimized"`, `DEFAULT_MODEL2_POLICY_PROFILE = "v5_shipped"`, frozen `Rel98` `efc30dde...`, `weights_sha256=3417fb26...` & `operator_contract_hash_v2 = be5d09cbf387319c` intact; `semantic-presentation-contract/1`, Greek/plane symbol preservation, center-vs-rim classification, obtuse supplement witness, provenance answer-leak scanner, atomic `.geo3d-nhan-mp` lifecycle, Beat-3 vertex focus, `PREMISE_MUTATING_EXPLORATORY` isolation copy, `cs_rect` period in `graph.py`)
+- `MODEL_REQUEST_COUNT` = 0 external (0 Gemini calls, `$0.00` spend; exact kernel, Headless Chromium SwiftShader & local ASGI step-editor worker only)
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = FINAL_MASTER_REPORT.md; SEMANTIC_PRESENTATION_CONTRACT_REPORT.json; GENERALIZATION_AND_VALIDATOR_QUALIFICATION.json; OWNER_VISUAL_REVIEW_GUIDE.md; COORDINATED_INTEGRATION_HANDOFF.md; SCREENSHOT_MANIFEST.json; run.json; SHA256SUMS.txt; preregistered/{spcsc_internal_qualification_set,qualification_protocol,tested_source_identity}.json; tools/{init_spcsc_cycle0,run_spcsc_eval,compose_spcsc_visuals,render_spcsc_chromium,reproduce_spcsc}.{py,mjs}; visual/*.png (16 PNGs, 4.781 MiB)
+- `LIMITATIONS` = SS2_PRESENTATION_CLOSURE_BLOCKED (`INTERNAL_QUALIFICATION_NOT_PASSED`: spcsc_internal_qualification_16 13/14 positive + 2/2 negative fail-closed; SPCSC_IQ_05_PYR_TRUE_OBTUSE_DIHEDRAL rejected pre-presentation at frozen planner.py UNSUPPORTED_OPERATOR for goal_kind='dihedral_angle' outside ALL_GOAL_KINDS; all 13/13 supported positive IQ cases passed 19+7 checks & student_zero_leak=true; not_claimed_as_external_validation=true); METAMORPHIC_EVAL_HARNESS_CONE_KEYERROR=2/5_variants_in_run_spcsc_eval_py (3/3 rhombus passed; inline cone dict used legacy keys, frozen post-lock); OFFICIAL_SAMPLES=22/22; REGRESSION_33=33/33; DIAGNOSTIC_GCRPQ_BLIND=14+2/16; DIAGNOSTIC_CPPFV_HOLDOUT=17+3/20 (all IH_08/09/10/16/17 fixed); MUTATION_SUITE=12/12_FP_0; VALIDATOR_OVERHEAD_MEDIAN_MS=1.351 (p95=2.441, max=3.836, n=77); CHROMIUM_WEBGL=85/85 (IQ_05 skipped UNSUPPORTED_OPERATOR, 5/5 behavioral suites incl. live 4-beat sphere, IH_17 toggle, IH_16 obtuse, Teacher 1/4 + Student 403, 16 PNGs 4.781 MiB reviewed); FRONTEND_VITEST=111/111 (1480/1480) + build clean; BACKEND_16_SUITES=139_passed (incl. cs_rect period); lock_cache_identity=0; reproduce_spcsc=ok; CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED=true; UI_REDESIGN_DEFERRED_TO_INTEGRATION=true; OWNER_VISUAL_REVIEW_PENDING=true; OWNER_INTEGRATION_APPROVAL_PENDING=true; CANDIDATE_167_CREATED=false; PRODUCTION_DEPLOYMENT_VERIFIED=false; INDEPENDENT_H1_VALIDATED=false
+
 ## WAVE_ID = AXO_SS2_CPPFV
 
 - `RUN_ID` = construction-presentation-policy-final-validation

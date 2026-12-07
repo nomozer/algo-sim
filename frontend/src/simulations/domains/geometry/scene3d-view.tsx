@@ -9032,6 +9032,7 @@ export function Scene3DWorkspace({
     )
       && veTrenKhung(o)
       && !anPhu.has(o.id)
+      && (stepVisualRoles.get(o.id)?.visible ?? true)
       && (quyetDinhMatPhang.get(o.id)?.visible ?? true)
       && (o.type !== "plane3" || (quyetDinhMatPhang.get(o.id)?.showPlaneLabel ?? true) || auxiliaryShown || tuongTac.selected_id === o.id)
       && isVisible(tuongTac, o.id, tapHienId),
