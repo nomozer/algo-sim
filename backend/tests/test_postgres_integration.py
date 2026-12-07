@@ -23,7 +23,6 @@ khởi động lại), cuối cùng `alembic check` sạch trên chính dialect 
 """
 
 import os
-import shutil
 import socket
 import subprocess
 import sys
@@ -33,6 +32,12 @@ import uuid
 from pathlib import Path
 
 import pytest
+
+from tests._temp_resource_hygiene import (
+    build_owned_temp_resource,
+    mark_infrastructure_skip,
+    register_item_temp_resource,
+)
 
 pytestmark = pytest.mark.postgres
 
@@ -152,7 +157,7 @@ def _alembic(args: list[str], url: str) -> subprocess.CompletedProcess:
 
 
 @pytest.fixture(scope="module")
-def pg_container():
+def pg_container(request):
     """Isolated throwaway PostgreSQL 16 instance (Docker container or local pg_ctl data dir)."""
     if not _docker_ok():
         bin_dir = _local_pg_bin_dir()
@@ -161,7 +166,16 @@ def pg_container():
         pw = "algosim_test_pw"
         dbname = "algosim_test"
         port = str(_free_port())
-        tmp_root = Path(tempfile.mkdtemp(prefix="algosim-pg16-"))
+        allowed_root = Path(os.path.realpath(tempfile.gettempdir()))
+        tmp_root = Path(tempfile.mkdtemp(prefix="algosim-pg16-", dir=str(allowed_root)))
+        pg_resource = build_owned_temp_resource(
+            owner_token=uuid.uuid4().hex,
+            kind="owned_tree",
+            allowed_temp_root=allowed_root,
+            dir_path=tmp_root,
+            scope="module",
+            expected_name_tokens=("algosim-pg16-",),
+        )
         pgdata = tmp_root / "data"
         pglog = tmp_root / "postgres.log"
         pwfile = tmp_root / "pw.txt"
@@ -178,7 +192,13 @@ def pg_container():
         init_res = _run(init_cmd)
         pwfile.unlink(missing_ok=True)
         if init_res.returncode != 0:
-            shutil.rmtree(tmp_root, ignore_errors=True)
+            (tmp_root / "initdb.out").write_text(
+                (init_res.stdout or "") + "\n" + (init_res.stderr or ""),
+                encoding="utf-8",
+                errors="replace",
+            )
+            mark_infrastructure_skip(request, f"initdb PostgreSQL 16 failed rc={init_res.returncode}")
+            register_item_temp_resource(request, pg_resource)
             pytest.skip(f"initdb PostgreSQL 16 thất bại: {init_res.stderr}")
         pg_ctl_bin = str(bin_dir / ("pg_ctl.exe" if (bin_dir / "pg_ctl.exe").is_file() else "pg_ctl"))
         start_rc, start_out = _run_pg_ctl(
@@ -190,10 +210,12 @@ def pg_container():
         )
         if start_rc != 0:
             log_tail = pglog.read_text(encoding="utf-8", errors="ignore") if pglog.exists() else ""
-            shutil.rmtree(tmp_root, ignore_errors=True)
+            mark_infrastructure_skip(request, f"pg_ctl start failed rc={start_rc}")
+            register_item_temp_resource(request, pg_resource)
             pytest.skip(f"pg_ctl start thất bại: {start_out}\n{log_tail}")
         try:
             if not _pg_ready(port, pw, "postgres"):
+                mark_infrastructure_skip(request, "postgres readiness timeout")
                 pytest.skip("Postgres cục bộ không sẵn sàng kịp khi khởi tạo.")
             conn = psycopg2.connect(host="127.0.0.1", port=port, user="postgres", password=pw, dbname="postgres")
             conn.autocommit = True
@@ -213,11 +235,13 @@ def pg_container():
                 "pglog": str(pglog),
             }
         finally:
-            _run_pg_ctl(
-                [pg_ctl_bin, "-D", str(pgdata), "-m", "immediate", "stop"],
+            stop_rc, _stop_out = _run_pg_ctl(
+                [pg_ctl_bin, "-D", str(pgdata), "-m", "immediate", "-w", "-t", "30", "stop"],
                 tmp_root / "pg_ctl_stop.out",
             )
-            shutil.rmtree(tmp_root, ignore_errors=True)
+            if stop_rc != 0:
+                mark_infrastructure_skip(request, f"pg_ctl stop failed rc={stop_rc}")
+            register_item_temp_resource(request, pg_resource)
         return
 
     # Pull tường minh trước: tách độ trễ tải image (lần đầu ~vài chục giây) khỏi

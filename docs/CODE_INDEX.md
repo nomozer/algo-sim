@@ -2585,6 +2585,8 @@ mạng thật của httpx; (3) socket chỉ nối loopback (`tests/offline_child
 `GEMINI_API_KEY=""` trước khi `.env` kịp nạp lại, cùng guard socket + httpx (run `gemini-credential-transport`).
 Exports: `BLOCK_MESSAGE`, `live_allowed`, `OFFLINE_CHILD_DIR`. Tests: `test_offline_guard.py`.
 
+**Vệ sinh tài nguyên tạm & bảo toàn bằng chứng lỗi (`backend/tests/_temp_resource_hygiene.py`, 2026-12-07):** Phân loại đối tượng tệp qua `lstat`/`st_reparse_tag` (`classify_fs_object`, phân biệt NTFS junction / dir-file symlink / mount point / unknown reparse point), kiểm boundary kết hợp lexical + canonical + inode từ root tới lá (`_validate_root_chain`, `_has_link_ancestor`, `is_within_root`), khóa định danh `build_owned_temp_resource` (`capture_fs_identity`, PID + `process_instance_token`), dọn fail-closed theo trạng thái `CleanupResult` (`dir_fd`+`O_NOFOLLOW` trên POSIX, không xóa sidecar SQLite khi DB chính còn khóa), và điều phối vòng đời `hookwrapper(tryfirst=True)` cho `pytest_runtest_makereport` / `pytest_runtest_protocol` / `pytest_sessionfinish` (`mark_infrastructure_skip`, `mark_internal_error`) dùng chung cho `backend/conftest.py`, `backend/tests/conftest_classroom.py` và `backend/tests/test_postgres_integration.py`. Tests: `backend/tests/test_cleanup_safety_and_pytest_hygiene.py`.
+
 ---
 
 ## Frontend — `frontend/src/`

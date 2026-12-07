@@ -12,6 +12,7 @@ liệu test sinh tại chỗ.
 
 from __future__ import annotations
 
+import os
 import secrets
 import tempfile
 import uuid
@@ -22,12 +23,14 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
+from tests._temp_resource_hygiene import build_owned_temp_resource, register_item_temp_resource
+
 # Generated per test session: no credential-shaped literal in the repository (publication scan `HARDCODED_PASSWORD`).
 TEST_PASSWORD = "t" + secrets.token_hex(8)
 
 
 @pytest.fixture()
-def api(monkeypatch):
+def api(monkeypatch, request):
     """FastAPI client trên một DB trống hoàn toàn.
 
     ĐỔI CHỖ `SessionLocal`, KHÔNG nạp lại module. Bản đầu dùng
@@ -44,8 +47,10 @@ def api(monkeypatch):
     import app.persistence.classroom_models  # noqa: F401  (đăng ký bảng)
     from app.persistence import db as db_mod
 
-    tmpdir = Path(tempfile.mkdtemp(prefix="algosim-test-"))
-    db_path = tmpdir / f"{uuid.uuid4().hex}.db"
+    allowed_root = Path(os.path.realpath(tempfile.gettempdir()))
+    tmpdir = Path(tempfile.mkdtemp(prefix="algosim-test-", dir=str(allowed_root)))
+    db_name = f"{uuid.uuid4().hex}.db"
+    db_path = tmpdir / db_name
     # Mã giáo viên: cố định trong test để kiểm được cả nhánh đúng lẫn nhánh sai.
     monkeypatch.setenv("ALGOSIM_TEACHER_SIGNUP_CODE", "MA-GIAO-VIEN-TEST")
 
@@ -59,13 +64,28 @@ def api(monkeypatch):
         connect_args={"check_same_thread": False},
     )
     db_mod.Base.metadata.create_all(engine)
+    # Khóa định danh root/dir/file SAU khi DB khởi tạo xong nhưng TRƯỚC khi TestClient/test body chạy.
+    register_item_temp_resource(
+        request,
+        build_owned_temp_resource(
+            owner_token=uuid.uuid4().hex,
+            kind="sqlite_dir",
+            allowed_temp_root=allowed_root,
+            db_path=db_path,
+            dir_path=tmpdir,
+            scope="function",
+            expected_name_tokens=(db_name,),
+        ),
+    )
     TestSession = sessionmaker(bind=engine, autoflush=False)
     monkeypatch.setattr(router_mod, "SessionLocal", TestSession)
     monkeypatch.setattr(main_mod, "SessionLocal", TestSession)
 
-    with TestClient(main_mod.app) as client:
-        yield client
-    engine.dispose()
+    try:
+        with TestClient(main_mod.app) as client:
+            yield client
+    finally:
+        engine.dispose()
 
 
 def register(client, *, email: str, name: str, role: str | None = None,

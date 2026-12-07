@@ -25,17 +25,29 @@ import sys
 import tempfile
 import uuid
 from pathlib import Path
+from typing import Any
 
 _SESSION_NONCE = uuid.uuid4().hex[:8]
 
 import httpx
 import pytest
 
+from tests._temp_resource_hygiene import (
+    build_owned_temp_resource,
+    finalize_item_resources,
+    finalize_session_resources,
+    mark_internal_error,
+    record_test_report,
+    register_session_temp_resource,
+)
+
 # One root conftest authority: a child conftest would shadow imports of this
 # module in test_offline_guard. The plugin pins the locked, hash-verified A/B
 # provider surface for the two named A/B reproduction modules only — no
 # environment switch; every other test sees the current adapters.
 pytest_plugins = ("geometry_regression_fixtures",)
+
+_SESSION_ALLOWED_TEMP_ROOT = Path(os.path.realpath(tempfile.gettempdir()))
 
 
 def duong_dan_db_test(pid: int | None = None, nonce: str | None = None) -> str:
@@ -65,30 +77,89 @@ def duong_dan_db_test(pid: int | None = None, nonce: str | None = None) -> str:
     """
     resolved_pid = os.getpid() if pid is None else pid
     resolved_nonce = _SESSION_NONCE if nonce is None else nonce
-    return f"sqlite:///{Path(tempfile.gettempdir()) / f'algosim-test-{resolved_pid}-{resolved_nonce}.db'}"
+    return f"sqlite:///{_SESSION_ALLOWED_TEMP_ROOT / f'algosim-test-{resolved_pid}-{resolved_nonce}.db'}"
 
+
+_SESSION_SQLITE_PATH = _SESSION_ALLOWED_TEMP_ROOT / f"algosim-test-{os.getpid()}-{_SESSION_NONCE}.db"
+_SESSION_SQLITE_URL = f"sqlite:///{_SESSION_SQLITE_PATH}"
 
 # `setdefault`, KHÔNG gán đè: lượt chỉ định DATABASE_URL tường minh (smoke
 # Postgres, CI trỏ DB khác) phải thắng. Test `-m postgres` truyền URL cho tiến
 # trình con nên không đi qua đây.
-os.environ.setdefault("DATABASE_URL", duong_dan_db_test())
+_OWNS_SESSION_SQLITE_DB = "DATABASE_URL" not in os.environ
+os.environ.setdefault("DATABASE_URL", _SESSION_SQLITE_URL)
+_SESSION_SQLITE_RESOURCE = (
+    build_owned_temp_resource(
+        owner_token=_SESSION_NONCE,
+        kind="sqlite_file",
+        allowed_temp_root=_SESSION_ALLOWED_TEMP_ROOT,
+        db_path=_SESSION_SQLITE_PATH,
+        scope="session",
+        expected_name_tokens=(str(os.getpid()), _SESSION_NONCE),
+    )
+    if _OWNS_SESSION_SQLITE_DB
+    else None
+)
 
 
-def pytest_sessionfinish(session, exitstatus):
-    """Dọn file DB của lượt này — thư mục tạm không phải chỗ để rác tích lại."""
-    duong_dan = os.environ.get("DATABASE_URL", "")
-    if duong_dan != duong_dan_db_test():
-        return  # DB do người khác chỉ định — không phải của ta, không đụng
-    db_mod = sys.modules.get("app.persistence.db")
-    if db_mod is not None and getattr(db_mod, "engine", None) is not None:
-        try:
-            db_mod.engine.dispose()
-        except Exception:
-            pass
+@pytest.hookimpl(hookwrapper=True, tryfirst=True)
+def pytest_runtest_makereport(item, call):
+    outcome = yield
+    record_test_report(item, outcome.get_result())
+
+
+@pytest.hookimpl(hookwrapper=True, tryfirst=True)
+def pytest_runtest_protocol(item, nextitem):
+    yield
+    finalize_item_resources(item)
+
+
+def pytest_internalerror(excrepr, excinfo):
+    mark_internal_error()
+
+
+def pytest_keyboard_interrupt(excinfo):
+    mark_internal_error()
+
+
+def _engine_targets_path(engine: Any, expected_path: Path) -> bool:
+    url = getattr(engine, "url", None)
+    if url is None:
+        return False
+    driver = str(getattr(url, "drivername", "")).lower()
+    if not driver.startswith("sqlite"):
+        return False
+    db_target = getattr(url, "database", None)
+    if not db_target or str(db_target) == ":memory:":
+        return False
     try:
-        Path(duong_dan.removeprefix("sqlite:///")).unlink(missing_ok=True)
+        return os.path.normcase(os.path.realpath(str(db_target))) == os.path.normcase(
+            os.path.realpath(str(expected_path))
+        )
     except OSError:
-        pass  # Windows còn giữ handle là chuyện thường; rác trong temp vô hại
+        return False
+
+
+@pytest.hookimpl(hookwrapper=True, tryfirst=True)
+def pytest_sessionfinish(session, exitstatus):
+    """Dọn DB thuộc phiên SAU khi toàn bộ runner/fixture teardown hoàn tất và chỉ khi phiên sạch."""
+    try:
+        outcome = yield
+        outcome.get_result()
+    except BaseException:
+        mark_internal_error(session)
+        raise
+    finally:
+        if _SESSION_SQLITE_RESOURCE is not None:
+            db_mod = sys.modules.get("app.persistence.db")
+            if db_mod is not None and getattr(db_mod, "engine", None) is not None:
+                if _engine_targets_path(db_mod.engine, _SESSION_SQLITE_PATH):
+                    try:
+                        db_mod.engine.dispose()
+                    except Exception:
+                        mark_internal_error(session)
+            register_session_temp_resource(session, _SESSION_SQLITE_RESOURCE)
+        finalize_session_resources(session, exitstatus)
 
 
 # Fix WinError 10013 on Windows ephemeral port bind in asyncio self-pipe
