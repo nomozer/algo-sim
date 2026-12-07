@@ -3267,6 +3267,156 @@ def _audit_spcsc_semantic_contract_checks(
     return sem
 
 
+SEVERITY_CRITICAL = "CRITICAL"
+SEVERITY_MAJOR = "MAJOR"
+SEVERITY_MINOR = "MINOR"
+SEVERITY_NONE = "NONE"
+
+PRESENTATION_ISSUE_SEVERITY: dict[str, str] = {
+    # CRITICAL: math/premise/witness error, answer leak, auth/training contamination
+    "UNIT_MISMATCH": SEVERITY_CRITICAL,
+    "STUDENT_ANSWER_LEAK": SEVERITY_CRITICAL,
+    "UNVERIFIED_WITNESS_GEOMETRY": SEVERITY_CRITICAL,
+    "INVALID_DIHEDRAL_PERP_WITNESS": SEVERITY_CRITICAL,
+    "SOURCE_SYMBOL_FIDELITY_ERROR": SEVERITY_CRITICAL,
+    "SAMPLE_ANSWER_LEAK": SEVERITY_CRITICAL,
+    "PROHIBITED_ANSWER_KEY": SEVERITY_CRITICAL,
+    "BUNDLE_CONTRACT_VIOLATION": SEVERITY_CRITICAL,
+    "MULTIPLAN_ANSWER_MISMATCH": SEVERITY_CRITICAL,
+    "MULTIPLAN_L0_L4_FAILURE": SEVERITY_CRITICAL,
+    "AUTH_OR_TRAINING_CONTAMINATION": SEVERITY_CRITICAL,
+    # MAJOR: missing required step/contract, wrong object/relation, misleading lifecycle, duplicate disguised plan
+    "ORPHAN_POINTS_PRESENT": SEVERITY_MAJOR,
+    "INVALID_POINT_PROVENANCE": SEVERITY_MAJOR,
+    "CONTINUITY_OR_MONOTONICITY_ERROR": SEVERITY_MAJOR,
+    "BANNED_PHRASE_OR_RAW_ID": SEVERITY_MAJOR,
+    "EMPTY_VISUAL_DELTA": SEVERITY_MAJOR,
+    "NON_SAMPLE_GRADE_COPY": SEVERITY_MAJOR,
+    "REDUNDANT_TRAILING_MEASURE_STEP": SEVERITY_MAJOR,
+    "MISSING_PLANE_FACE_FLAG": SEVERITY_MAJOR,
+    "PARAPHRASE_OR_FILLER_SUBTITLE": SEVERITY_MAJOR,
+    "LOW_VALUE_OR_DUPLICATE_JUSTIFICATION": SEVERITY_MAJOR,
+    "STEP_COPY_SEMANTIC_MISALIGNMENT": SEVERITY_MAJOR,
+    "INCOMPLETE_MULTI_GOAL_READOUT": SEVERITY_MAJOR,
+    "INVALID_AUXILIARY_LIFECYCLE": SEVERITY_MAJOR,
+    "CROSS_GOAL_AUXILIARY_LEAK": SEVERITY_MAJOR,
+    "SAMPLE_GENERATED_CONTRACT_MISMATCH": SEVERITY_MAJOR,
+    "MISSING_SEMANTIC_CONTRACT": SEVERITY_MAJOR,
+    "SEMANTIC_FILLER_LEAK": SEVERITY_MAJOR,
+    "OBJECT_ROLE_SEMANTIC_MISMATCH": SEVERITY_MAJOR,
+    "ANGLE_WITNESS_OR_ALIAS_ERROR": SEVERITY_MAJOR,
+    "RETIRED_LIFECYCLE_HYGIENE_ERROR": SEVERITY_MAJOR,
+    "OVER_HIGHLIGHT_HYGIENE_ERROR": SEVERITY_MAJOR,
+    "DISGUISED_DUPLICATE_PLAN": SEVERITY_MAJOR,
+    "MULTIPLAN_SWITCH_INVARIANT_ERROR": SEVERITY_MAJOR,
+    "EMPTY_SAMPLE_SCENE": SEVERITY_MAJOR,
+    "SAMPLE_BANNED_PHRASE": SEVERITY_MAJOR,
+    "SAMPLE_RAW_ID": SEVERITY_MAJOR,
+    "SAMPLE_PARAPHRASE_SUBTITLE": SEVERITY_MAJOR,
+    # MINOR: non-blocking phrasing or aesthetic polish advisories (e.g. U ≡ B co-located labels)
+    "COLOCATED_POINT_LABELS": SEVERITY_MINOR,
+    "LONG_STEP_COPY_POLISH": SEVERITY_MINOR,
+}
+
+
+def classify_presentation_issue_severity(code: str) -> str:
+    """Map a quality-gate issue code to its canonical severity (`CRITICAL` / `MAJOR` / `MINOR`)."""
+    return PRESENTATION_ISSUE_SEVERITY.get(str(code or "").strip(), SEVERITY_MAJOR)
+
+
+def _summarize_issue_severities(
+    blocking_issues: list[dict[str, str]],
+    minor_advisories: list[dict[str, str]] | None = None,
+) -> tuple[dict[str, int], str]:
+    counts = {SEVERITY_CRITICAL: 0, SEVERITY_MAJOR: 0, SEVERITY_MINOR: 0}
+    for item in blocking_issues:
+        sev = item.get("severity") or classify_presentation_issue_severity(item.get("code", ""))
+        if sev in counts:
+            counts[sev] += 1
+        else:
+            counts[SEVERITY_MAJOR] += 1
+    for adv in minor_advisories or ():
+        sev = adv.get("severity") or SEVERITY_MINOR
+        if sev in counts:
+            counts[sev] += 1
+    if counts[SEVERITY_CRITICAL] > 0:
+        max_sev = SEVERITY_CRITICAL
+    elif counts[SEVERITY_MAJOR] > 0:
+        max_sev = SEVERITY_MAJOR
+    elif counts[SEVERITY_MINOR] > 0:
+        max_sev = SEVERITY_MINOR
+    else:
+        max_sev = SEVERITY_NONE
+    return counts, max_sev
+
+
+def _detect_minor_presentation_advisories(
+    objs: list[dict[str, Any]],
+    steps: list[dict[str, Any]],
+) -> list[dict[str, str]]:
+    """Detect non-blocking MINOR aesthetic/polish advisories without failing valid mathematical scenes."""
+    advisories: list[dict[str, str]] = []
+    max_step = max((int(st.get("step_index") or i) for i, st in enumerate(steps)), default=0)
+
+    pt_records: list[tuple[tuple[Fraction, Fraction, Fraction], str, set[int]]] = []
+    for o in objs:
+        if o.get("type") != "point3":
+            continue
+        raw_xyz = o.get("xyz") or o.get("position") or o.get("coords")
+        if not isinstance(raw_xyz, (list, tuple)) or len(raw_xyz) != 3:
+            continue
+        lbl = str(o.get("display_label") or o.get("notation") or o.get("label") or "").strip()
+        if not lbl:
+            continue
+        try:
+            coord_key = (Fraction(str(raw_xyz[0])), Fraction(str(raw_xyz[1])), Fraction(str(raw_xyz[2])))
+        except Exception:
+            continue
+        vlc = o.get("visibility_lifecycle") if isinstance(o.get("visibility_lifecycle"), dict) else None
+        if vlc is not None:
+            fs = int(vlc.get("first_step") or 0)
+            ha = vlc.get("hide_after_step")
+            if isinstance(ha, int) and ha < 0:
+                continue
+            end_s = int(ha) if isinstance(ha, int) else max_step
+            reappear = {int(s) for s in (vlc.get("reappear_steps") or ())}
+            vis_steps = set(range(fs, min(end_s, max_step) + 1)) | reappear
+        else:
+            oid = str(o.get("id") or "")
+            vis_steps = {
+                int(st.get("step_index") or idx)
+                for idx, st in enumerate(steps)
+                if oid in (st.get("visible_ids") or ())
+            }
+            if not vis_steps:
+                vis_steps = {0}
+        if vis_steps:
+            pt_records.append((coord_key, lbl, vis_steps))
+
+    by_coord: dict[tuple[Fraction, Fraction, Fraction], list[tuple[str, set[int]]]] = {}
+    for ck, lbl, vsteps in pt_records:
+        by_coord.setdefault(ck, []).append((lbl, vsteps))
+    for ck, entries in sorted(by_coord.items(), key=lambda kv: tuple(float(c) for c in kv[0])):
+        if len({lbl for lbl, _ in entries}) < 2:
+            continue
+        co_visible_labels: set[str] = set()
+        for i in range(len(entries)):
+            for j in range(i + 1, len(entries)):
+                if entries[i][0] != entries[j][0] and (entries[i][1] & entries[j][1]):
+                    co_visible_labels.add(entries[i][0])
+                    co_visible_labels.add(entries[j][0])
+        if len(co_visible_labels) >= 2:
+            joined = " ≡ ".join(sorted(co_visible_labels))
+            advisories.append(
+                {
+                    "code": "COLOCATED_POINT_LABELS",
+                    "severity": SEVERITY_MINOR,
+                    "detail": f"Co-located visible point labels {joined} at ({ck[0]}, {ck[1]}, {ck[2]}).",
+                }
+            )
+    return advisories
+
+
 def validate_student_presentation_output(
     scene3d: dict[str, Any],
     frame: InitialGeometryFrame,
@@ -3290,7 +3440,14 @@ def validate_student_presentation_output(
 
     def _fail(code: str, check_name: str, detail: str) -> None:
         checks[check_name] = False
-        issues.append({"code": code, "check": check_name, "detail": detail})
+        issues.append(
+            {
+                "code": code,
+                "check": check_name,
+                "severity": classify_presentation_issue_severity(code),
+                "detail": detail,
+            }
+        )
 
     # 1. unit_fidelity
     eff_unit, _u_diag = resolve_effective_display_length_unit(frame)
@@ -3749,12 +3906,15 @@ def validate_student_presentation_output(
         checks["auxiliary_lifecycle_completeness"] = False
         _fail("OVER_HIGHLIGHT_HYGIENE_ERROR", "auxiliary_lifecycle_completeness", sem_checks["focused_step_highlight_hygiene"]["detail"])
 
+    minor_advisories = _detect_minor_presentation_advisories(objs, steps)
+    severity_counts, max_severity = _summarize_issue_severities(issues, minor_advisories)
     elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 3)
     passed = len(issues) == 0
     if strict and not passed:
         raise ValueError(f"STUDENT_PRESENTATION_VALIDATION_FAILED: {issues[0]['code']} - {issues[0]['detail']}")
     return {
         "valid": passed,
+        "blocking_valid": passed,
         "check_count": len(checks),
         "checks": checks,
         "semantic_check_count": len(sem_checks),
@@ -3762,6 +3922,10 @@ def validate_student_presentation_output(
         "semantic_details": sem_checks,
         "issue_count": len(issues),
         "issues": issues,
+        "advisory_count": len(minor_advisories),
+        "minor_advisories": minor_advisories,
+        "severity_counts": severity_counts,
+        "max_severity": max_severity,
         "overhead_ms": elapsed_ms,
     }
 
@@ -3775,7 +3939,14 @@ def validate_official_sample_scene_presentation(sample_scene: dict[str, Any]) ->
 
     def _sfail(code: str, name: str, detail: str) -> None:
         checks[name] = False
-        issues.append({"code": code, "check": name, "detail": detail})
+        issues.append(
+            {
+                "code": code,
+                "check": name,
+                "severity": classify_presentation_issue_severity(code),
+                "detail": detail,
+            }
+        )
 
     has_events = len(events) >= 1 and len(objs) >= 1
     checks["non_empty_sample_scene"] = has_events
@@ -3817,10 +3988,18 @@ def validate_official_sample_scene_presentation(sample_scene: dict[str, Any]) ->
     if paraphrase_bad:
         _sfail("SAMPLE_PARAPHRASE_SUBTITLE", "sample_no_paraphrase_or_filler_subtitle", "Sample event has filler or duplicate subtitle.")
 
+    sample_steps = list((sample_scene.get("formation") or {}).get("steps") or ())
+    minor_advisories = _detect_minor_presentation_advisories(objs, sample_steps)
+    severity_counts, max_severity = _summarize_issue_severities(issues, minor_advisories)
     return {
         "valid": len(issues) == 0,
+        "blocking_valid": len(issues) == 0,
         "check_count": len(checks),
         "checks": checks,
         "issue_count": len(issues),
         "issues": issues,
+        "advisory_count": len(minor_advisories),
+        "minor_advisories": minor_advisories,
+        "severity_counts": severity_counts,
+        "max_severity": max_severity,
     }

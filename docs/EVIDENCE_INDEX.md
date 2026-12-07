@@ -1,3 +1,18 @@
+## WAVE_ID = AXO_SS2_GACLQ
+
+- `RUN_ID` = generalization-assurance-and-continual-learning-qualification
+- `REPORT` = docs/evaluation/geometry/runs/generalization-assurance-and-continual-learning-qualification/FINAL_MASTER_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/generalization-assurance-and-continual-learning-qualification
+- `START_BASE` = 09720a2307698be5920e7f4e20ec5306bee3693e (SS2 WT-01 `feat/geometry-model2-development`, SPCSC baseline)
+- `CODE_COMMIT` = pending-gaclq-ss2-local-commit (`git_diff_app_src_sha256=62afd73a284bf0a38bf7018164065f349848299924454d7d8d7578bde465b365`, `tested_source_identity_sha256=5eee3650f039a79f1ce053000bc2f72d9ddb27635bf3dccbc11f423a832c851d`, locked before Stage-C 1-shot eval, 0 post-lock product/spec edits)
+- `CLASSIFICATION` = DIHEDRAL_GRAM_BOUNDARY_GUARD + MULTIPLAN_DISTINCTNESS_AND_HELPER_RETIREMENT + PROVENANCE_LEAK_CLOSURE + VALIDATOR_SEVERITY_TAXONOMY + VACL_QUANTITY_HYDRATION_AND_PHRASING_GUARD + LOCKED_18_FAMILY_1SHOT_QUALIFICATION + CHROMIUM_100_VISUAL_ACCEPTANCE
+- `PRODUCT_CHANGE` = YES (`AXO_VACL_MODE = "off"`, `CACHE_VERSION = "166"`, `DEFAULT_SEARCH_ENGINE = "optimized"`, `DEFAULT_MODEL2_POLICY_PROFILE = "v5_shipped"`, frozen `Rel98` `efc30dde...`, `weights_sha256=3417fb26...` & `operator_contract_hash_v2 = be5d09cbf387319c` intact; `bridge.py` exact Gram `N_AB >= 0` non-obtuse guard, `presentation_adapter.py` FIX-01 & FIX-03, `graph.py` FIX-02, `educational_presentation.py` `CRITICAL`/`MAJOR`/`MINOR` severity, `step_editor.py` + `vacl/edit_bridge.py` `GACLQ-VACL-BUG-01`)
+- `MODEL_REQUEST_COUNT` = 0 external (0 Gemini calls, `$0.00` spend; exact kernel, Headless Chromium SwiftShader & local ASGI step-editor worker only)
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = FINAL_MASTER_REPORT.md; GENERALIZATION_AND_QUALITY_QUALIFICATION.json; CONTINUAL_LEARNING_QUALIFICATION.json; COORDINATED_INTEGRATION_HANDOFF.md; SCREENSHOT_MANIFEST.json; run.json; SHA256SUMS.txt; preregistered/{gaclq_locked_evaluation_set,gaclq_evaluation_protocol,tested_source_identity}.json; tools/{gaclq_spec_validator,run_gaclq_stage_bc,compose_gaclq_visuals,render_gaclq_chromium,reproduce_gaclq}.{py,mjs}; visual/*.png (11 PNGs, 3.966 MiB)
+- `LIMITATIONS` = READY_FOR_OWNER_REVIEW_WITH_DOCUMENTED_LIMITS (`INTERNAL_QUALIFICATION_PASSED`: gaclq_locked_stage_c_18 15/15 positive + 2/2 negative fail-closed + 1/1 unsupported boundary across 18 distinct family_cluster_ids disjoint from 616 IDs & 647 text hashes; CRITICAL=0, MAJOR=0, MINOR=1 colocated label advisory on LE_13; not_claimed_as_external_validation=true); ORIENTED_DIHEDRAL_ANGLE_0_TO_180=OUT_OF_SCOPE_FAIL_CLOSED_UNSUPPORTED_OPERATOR (never coerced 120->60; SS1/MAIN cache-locked parser/registry dihedral alignment deferred to Candidate 167); CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED=true (0 real human Teacher/Admin feedback rows -> INSUFFICIENT_ELIGIBLE_FEEDBACK; 4 prior challengers 0/248 first-plan wins vs Rel98; phrasing-only leak 0/119); OFFICIAL_SAMPLES=22/22; REGRESSION_33=33/33; DIAGNOSTIC_POOLS=GCRPQ_14+2/16_CPPFV_17+3/20_SPCSC_13+1+2/16; CONE_METAMORPHIC_RERUN=2/2 (16pi_a2->64pi_cm2); DEV_VARIANT_MATRIX=32/32_across_9_base_families; MULTIPLAN_DISTINCT=28/28; MUTATION_SUITE=12/12_FP_0; VALIDATOR_OVERHEAD_MEDIAN_MS=1.417 (p95=2.677, max=15.252, n=92); CHROMIUM_WEBGL=100/100 (5/5 behavioral suites, 11 PNGs 3.966 MiB < 20 MiB); UI_REDESIGN_DEFERRED_TO_INTEGRATION=true; OWNER_VISUAL_REVIEW_PENDING=true; OWNER_INTEGRATION_APPROVAL_PENDING=true; CANDIDATE_167_CREATED=false; PRODUCTION_DEPLOYMENT_VERIFIED=false; INDEPENDENT_H1_VALIDATED=false
+
 ## WAVE_ID = AXO_SS2_SPCSC
 
 - `RUN_ID` = semantic-presentation-contract-and-ss2-closure

@@ -1053,6 +1053,7 @@ def _normalize_vi_math_prose(text: str) -> str:
         (r"\bhình\s+chiếu\s+(?:chân\s+đường\s+vuông\s+góc|hình\s+chiếu)\b", "hình chiếu"),
         (r"\bgiao\s+tuyến\s+giao\s+tuyến\b", "giao tuyến"),
         (r"\btrục\s+trục\s+ngoại\s+tiếp\b", "trục ngoại tiếp"),
+        (r"\bđoạn(?:\s+thẳng)?\s+đường\s+thẳng\b", "đoạn thẳng"),
         (r"\s{2,}", " "),
     )
     for pat, rep in replacements:
@@ -1497,7 +1498,7 @@ def _friendly_learner_text(
         ln = inputs_dict.get("line") or (in_ids[1] if len(in_ids) > 1 else "")
         out = out_objs[0] if out_objs else ""
         if out.startswith("bis_") or p.startswith("M_"):
-            return _normalize_vi_math_prose(f"Dựng mặt phẳng trung trực {sym(out)} của đoạn {fn(ln)}.")
+            return _normalize_vi_math_prose(f"Dựng mặt phẳng trung trực {sym(out)} của đoạn thẳng {sym(ln)}.")
         return _normalize_vi_math_prose(f"Dựng mặt phẳng {sym(out)} đi qua {sym(p)} và ⊥ {fn(ln)}.")
 
     if op_id == "op.plane_through_line_parallel_line":

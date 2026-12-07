@@ -1149,7 +1149,29 @@ def _hydrate_object_value(obj: dict[str, Any], mem: dict[str, Any]) -> Any:
             if ex is not None:
                 return ex
         if obj.get("value") is not None:
-            return parse_exact(obj["value"])
+            parsed_val = parse_exact(obj["value"])
+            if parsed_val is not None:
+                return parsed_val
+        if isinstance(ex_raw, dict):
+            if isinstance(ex_raw.get("cos_sq"), str):
+                try:
+                    return ("quantity_cos_sq", Fraction(ex_raw["cos_sq"]))
+                except (ValueError, ZeroDivisionError):
+                    pass
+            if isinstance(ex_raw.get("line_key"), str):
+                return ("quantity_line_key", ex_raw["line_key"])
+            if isinstance(ex_raw.get("area"), dict) and isinstance(ex_raw["area"].get("coef"), str):
+                ar = parse_exact(ex_raw["area"]["coef"])
+                if ar is not None:
+                    return ("quantity_section", ex_raw.get("kind"), ex_raw.get("vertex_count"), ex_raw.get("section_type"), ar)
+            if isinstance(ex_raw.get("xyz"), list) and len(ex_raw["xyz"]) == 3:
+                try:
+                    return ("quantity_point", Vec3.of(*ex_raw["xyz"]))
+                except (ValueError, ZeroDivisionError):
+                    pass
+            return ("quantity_dict", json.dumps(ex_raw, sort_keys=True, ensure_ascii=False))
+        if obj.get("value") is not None:
+            return ("quantity_text", str(obj["value"]).strip())
     return None
 
 
@@ -1583,6 +1605,23 @@ def _reevaluate_object(
             if sol is not None:
                 _, rsq = circumscribed_sphere(sol.vertices)
                 return sqrt_rational(rsq)
+        if gkind in ("angle_line_plane", "angle_plane_plane", "angle_lines", "angle_line_line", "dihedral_angle"):
+            ang_ops = [mem[d] for d in deps if isinstance(mem.get(d), (Line3, Plane3))]
+            if len(ang_ops) >= 2:
+                return ("quantity_cos_sq", M.cos_sq_giua(ang_ops[0], ang_ops[1]))
+        if gkind == "construct_intersection_line":
+            from app.simulation.construction.state import canonical_line_key
+
+            pls = [mem[d] for d in deps if isinstance(mem.get(d), Plane3)]
+            ln_v = K.intersect_plane_plane(pls[0], pls[1]) if len(pls) >= 2 else next((mem[d] for d in deps if isinstance(mem.get(d), Line3)), None)
+            if isinstance(ln_v, Line3):
+                return ("quantity_line_key", canonical_line_key(ln_v))
+        if gkind in ("construct_section", "construct_curved_section"):
+            sec_v = next((mem[d] for d in deps if isinstance(mem.get(d), (Section, Circle3, Ellipse3))), None)
+            ex_d = obj.get("exact") if isinstance(obj.get("exact"), dict) else {}
+            if sec_v is not None and isinstance(ex_d.get("area"), dict):
+                vc = len(sec_v.polygon) if isinstance(sec_v, Section) else ex_d.get("vertex_count")
+                return ("quantity_section", ex_d.get("kind"), vc, ex_d.get("section_type"), area_of(sec_v))
         return _hydrate_object_value(obj, mem)
 
     if prod == "vector_from_points":
@@ -1779,6 +1818,21 @@ def _sync_scene_object_from_value(
         if isinstance(obj.get("formula"), dict):
             prefix = (obj.get("notation") or obj.get("reference") or obj.get("label") or "Giá trị")
             obj["formula"]["text"] = f"{prefix} = {obj['value']}"
+    elif isinstance(val, tuple) and len(val) == 2 and val[0] == "quantity_cos_sq" and isinstance(val[1], Fraction):
+        csq = val[1]
+        prev_ex = obj.get("exact") if isinstance(obj.get("exact"), dict) else {}
+        if prev_ex.get("cos_sq") != str(csq):
+            deg_map = {Fraction(0): "90°", Fraction(1, 4): "60°", Fraction(1, 2): "45°", Fraction(3, 4): "30°", Fraction(1): "0°"}
+            txt = deg_map.get(csq, f"cos²={csq}")
+            obj["value"] = txt
+            obj["exact"] = {**prev_ex, "cos_sq": str(csq), "text": txt}
+    elif isinstance(val, tuple) and len(val) == 2 and val[0] == "quantity_line_key" and isinstance(val[1], str):
+        lk = val[1]
+        prev_ex = obj.get("exact") if isinstance(obj.get("exact"), dict) else {}
+        if prev_ex.get("line_key") != lk:
+            txt = f"intersection_line:{lk}"
+            obj["value"] = txt
+            obj["exact"] = {**prev_ex, "line_key": lk, "text": txt}
 
 
 # ── Dependency DAG builder & cycle/closure analyzer ────────────────────────────

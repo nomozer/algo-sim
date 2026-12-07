@@ -1910,6 +1910,170 @@ def compile_proof_graph_to_scene3d(
 
             if best_tgt_idx is not None:
                 tgt_st = formation_steps[best_tgt_idx]
+                has_explicit_dih = any(
+                    nd_d.producing_operation_id == "op.construct_dihedral_linear_angle"
+                    for nd_d in proof_graph.nodes
+                )
+                ang_wit = (
+                    build_plane_angle_witness(frame, proof_graph, g_chk, all_names)
+                    if (g_chk is not None and gk_chk in ("angle_plane_plane", "dihedral_angle") and not has_explicit_dih)
+                    else None
+                )
+                if ang_wit is not None and not tgt_st.get("angle_witness_meta"):
+                    # Emit a dedicated two-ray linear-angle witness step without erasing prior theorem/construction steps
+                    f_id = str(ang_wit["foot_id"])
+                    f_vec = ang_wit["foot_vec"]
+                    t1_id = str(ang_wit["tip1_id"])
+                    t1_vec = ang_wit["tip1_vec"]
+                    t2_id = str(ang_wit["tip2_id"])
+                    t2_vec = ang_wit["tip2_vec"]
+                    raw_e_id = str(ang_wit["edge_id"])
+                    ed_vec = ang_wit["edge_u_dir"]
+
+                    edge_on_id = ""
+                    for so in scene_objs:
+                        if so.get("type") == "segment3" and len(so.get("endpoint_ids") or ()) == 2:
+                            e0, e1 = str(so["endpoint_ids"][0]), str(so["endpoint_ids"][1])
+                            if e0 in points_rat_map and e1 in points_rat_map:
+                                v0, v1 = E.Vec3(*points_rat_map[e0]), E.Vec3(*points_rat_map[e1])
+                                if (v0 - f_vec).cross(ed_vec).is_zero() and (v1 - f_vec).cross(ed_vec).is_zero():
+                                    edge_on_id = str(so["id"])
+                                    break
+                    if not edge_on_id and raw_e_id in obj_map:
+                        edge_on_id = raw_e_id
+
+                    seg_by_pair: dict[frozenset[str], dict[str, Any]] = {
+                        frozenset(str(x) for x in (so.get("endpoint_ids") or ())): so
+                        for so in scene_objs
+                        if so.get("type") == "segment3" and len(so.get("endpoint_ids") or ()) == 2
+                    }
+                    prior_vis_ang = set(cumulative_visible)
+                    ray_seg_ids: list[str] = []
+                    created_ray_ids: list[str] = []
+                    for r_tag, tip_id_r, tip_vec_r, pl_r_id in (
+                        ("r1", t1_id, t1_vec, ang_wit["plane1_id"]),
+                        ("r2", t2_id, t2_vec, ang_wit["plane2_id"]),
+                    ):
+                        pair_k = frozenset((f_id, tip_id_r))
+                        ex_so = seg_by_pair.get(pair_k)
+                        v_ray_r = tip_vec_r - f_vec
+                        pw_cert = None
+                        if edge_on_id and _metric_dot(ed_vec, v_ray_r, frame.chart_metric) == 0:
+                            pw_cert = {
+                                "from": tip_id_r,
+                                "foot_id": f_id,
+                                "foot": [str(f_vec.x), str(f_vec.y), str(f_vec.z)],
+                                "on": edge_on_id,
+                                "relation": "line_perp_line",
+                                "marker": {
+                                    "u": [str(ed_vec.x), str(ed_vec.y), str(ed_vec.z)],
+                                    "v": [str(v_ray_r.x), str(v_ray_r.y), str(v_ray_r.z)],
+                                },
+                                "certificate": certificates.CERTIFICATE_SCHEMA,
+                                "status": "PROVEN",
+                                "rule": "dihedral_ray_perp_edge",
+                                "metric_spd": True,
+                                "can_present_as_proven": True,
+                            }
+                        if ex_so is not None:
+                            sid_r = str(ex_so["id"])
+                            if pw_cert is not None and not ex_so.get("perpendicular_witness"):
+                                ex_so["perpendicular_witness"] = pw_cert
+                        else:
+                            sid_r = f"seg_ang_{r_tag}_{f_id}_{tip_id_r}"
+                            if sid_r not in obj_map:
+                                f_s_r = _norm_disp(f_id, all_names)
+                                t_s_r = _norm_disp(tip_id_r, all_names)
+                                all_names[sid_r] = f"{f_s_r}{t_s_r}"
+                                new_so = _add_aux_segment_obj(
+                                    scene_objs, included_ids, seg_id=sid_r, ua=f_id, ub=tip_id_r,
+                                    va=f_vec, vb=tip_vec_r, label=f"Tia {f_s_r}{t_s_r}",
+                                    notation=f"{f_s_r}{t_s_r}", role=f"Tia {f_s_r}{t_s_r} vuông góc giao tuyến trong {_norm_disp(pl_r_id, all_names)}",
+                                    producer="dihedral_linear_angle_witness",
+                                    display_group=["construction", "dihedral_witness"],
+                                    formation_roles=["CONSTRUCT_AUXILIARY_GEOMETRY"],
+                                    proof_node_id=g_chk.node_id, authoritative=False,
+                                )
+                                if pw_cert is not None:
+                                    new_so["perpendicular_witness"] = pw_cert
+                                obj_map[sid_r] = new_so
+                                seen_created.add(sid_r)
+                                created_ray_ids.append(sid_r)
+                                if sid_r not in cumulative_visible:
+                                    cumulative_visible.append(sid_r)
+                        ray_seg_ids.append(sid_r)
+
+                    for rid in new_read_objs:
+                        seen_created.add(rid)
+
+                    a_title, a_sub, a_just = normalize_three_tier_step_copy(
+                        ang_wit["learner_text"],
+                        ang_wit["pedagogical_subtitle"],
+                        ang_wit["justification_text"],
+                    )
+                    focused_ang = list(
+                        dict.fromkeys(
+                            x for x in [f_id, raw_e_id, *ray_seg_ids, t1_id, t2_id]
+                            if x in obj_map and obj_map[x].get("type") not in ("solid", "curved_solid")
+                        )
+                    )
+                    deps_ang = [
+                        x for x in dict.fromkeys([f_id, raw_e_id, t1_id, t2_id, *(r for r in ray_seg_ids if r not in created_ray_ids)])
+                        if x in prior_vis_ang
+                    ]
+                    ang_meta = {
+                        "goal_kind": ang_wit["goal_kind"],
+                        "edge_id": raw_e_id,
+                        "foot_id": f_id,
+                        "ray1_id": ray_seg_ids[0] if len(ray_seg_ids) > 0 else t1_id,
+                        "ray2_id": ray_seg_ids[1] if len(ray_seg_ids) > 1 else t2_id,
+                        "is_obtuse": bool(ang_wit["is_obtuse"]),
+                        "base_plane_id": ang_wit.get("base_plane_id"),
+                    }
+                    pstep_idx += 1
+                    ev_objs_ang = [*created_ray_ids, *new_read_objs] if (created_ray_ids or new_read_objs) else list(focused_ang)
+                    events.append(
+                        {
+                            "step_index": pstep_idx,
+                            "action": "CREATE" if created_ray_ids else "HIGHLIGHT",
+                            "object": ev_objs_ang[0] if ev_objs_ang else None,
+                            "objects": ev_objs_ang,
+                            "depends": list(deps_ang),
+                            "explanation": a_title,
+                            "semantic_kind": "GEOMETRY_CONSTRUCTION",
+                            **({"pedagogical_subtitle": a_sub} if a_sub else {}),
+                            **({"justification_text": a_just} if a_just else {}),
+                            "learner_text": a_title,
+                        }
+                    )
+                    formation_steps.append(
+                        {
+                            "step_index": pstep_idx,
+                            "step_id": f"{pstep.step_id}_linear_angle",
+                            "coordinate_frame_id": construction_continuity.CANONICAL_COORDINATE_FRAME_ID,
+                            "visible_ids": list(cumulative_visible),
+                            "readout_ids": list(new_read_objs),
+                            "focus_ids": list(focused_ang),
+                            "depends_on": list(deps_ang),
+                            "visible_prerequisites": list(deps_ang),
+                            "preconditions": list((pstep.explanation_evidence.get("preconditions") or [])),
+                            "created_ids": [*created_ray_ids, *new_read_objs],
+                            "reused_ids": list(deps_ang),
+                            "highlighted_ids": list(focused_ang),
+                            "retired_ids": [],
+                            "verification_refs": [f"proof_node:{ref}" for ref in pstep.construction_graph_refs],
+                            "semantic_kind": "GEOMETRY_CONSTRUCTION",
+                            "presentation_role": "CONSTRUCTION",
+                            "pedagogical_category": "derived",
+                            "formation_roles": ["CONSTRUCT_AUXILIARY_GEOMETRY"],
+                            "angle_witness_meta": ang_meta,
+                            **({"pedagogical_subtitle": a_sub} if a_sub else {}),
+                            **({"justification_text": a_just} if a_just else {}),
+                            "learner_text": a_title,
+                        }
+                    )
+                    continue
+
                 for rid in new_read_objs:
                     seen_created.add(rid)
                     if rid not in tgt_st["readout_ids"]:
@@ -1922,137 +2086,6 @@ def compile_proof_graph_to_scene3d(
                     pr = f"proof_node:{ref}"
                     if pr not in tgt_st["verification_refs"]:
                         tgt_st["verification_refs"].append(pr)
-
-                # C3/C4: Enrich folded angle_plane_plane / dihedral_angle witness when no `construct_dihedral_linear_angle` exists
-                if g_chk is not None and gk_chk in ("angle_plane_plane", "dihedral_angle"):
-                    has_explicit_dih = any(
-                        nd_d.producing_operation_id == "op.construct_dihedral_linear_angle"
-                        for nd_d in proof_graph.nodes
-                    )
-                    if not has_explicit_dih:
-                        ang_wit = build_plane_angle_witness(frame, proof_graph, g_chk, all_names)
-                        if ang_wit is not None:
-                            f_id = str(ang_wit["foot_id"])
-                            f_vec = ang_wit["foot_vec"]
-                            t1_id = str(ang_wit["tip1_id"])
-                            t1_vec = ang_wit["tip1_vec"]
-                            t2_id = str(ang_wit["tip2_id"])
-                            t2_vec = ang_wit["tip2_vec"]
-                            raw_e_id = str(ang_wit["edge_id"])
-                            ed_vec = ang_wit["edge_u_dir"]
-
-                            # Locate actual segment3 on edge for exact perpendicular_witness `on` ref
-                            edge_on_id = ""
-                            for so in scene_objs:
-                                if so.get("type") == "segment3" and len(so.get("endpoint_ids") or ()) == 2:
-                                    e0, e1 = str(so["endpoint_ids"][0]), str(so["endpoint_ids"][1])
-                                    if e0 in points_rat_map and e1 in points_rat_map:
-                                        v0, v1 = E.Vec3(*points_rat_map[e0]), E.Vec3(*points_rat_map[e1])
-                                        if (v0 - f_vec).cross(ed_vec).is_zero() and (v1 - f_vec).cross(ed_vec).is_zero():
-                                            edge_on_id = str(so["id"])
-                                            break
-                            if not edge_on_id and raw_e_id in obj_map:
-                                edge_on_id = raw_e_id
-
-                            seg_by_pair: dict[frozenset[str], dict[str, Any]] = {
-                                frozenset(str(x) for x in (so.get("endpoint_ids") or ())): so
-                                for so in scene_objs
-                                if so.get("type") == "segment3" and len(so.get("endpoint_ids") or ()) == 2
-                            }
-                            ray_seg_ids: list[str] = []
-                            created_ray_ids: list[str] = []
-                            for r_tag, tip_id_r, tip_vec_r, pl_r_id in (
-                                ("r1", t1_id, t1_vec, ang_wit["plane1_id"]),
-                                ("r2", t2_id, t2_vec, ang_wit["plane2_id"]),
-                            ):
-                                pair_k = frozenset((f_id, tip_id_r))
-                                ex_so = seg_by_pair.get(pair_k)
-                                v_ray_r = tip_vec_r - f_vec
-                                pw_cert = None
-                                if edge_on_id and _metric_dot(ed_vec, v_ray_r, frame.chart_metric) == 0:
-                                    pw_cert = {
-                                        "from": tip_id_r,
-                                        "foot_id": f_id,
-                                        "foot": [str(f_vec.x), str(f_vec.y), str(f_vec.z)],
-                                        "on": edge_on_id,
-                                        "relation": "line_perp_line",
-                                        "marker": {
-                                            "u": [str(ed_vec.x), str(ed_vec.y), str(ed_vec.z)],
-                                            "v": [str(v_ray_r.x), str(v_ray_r.y), str(v_ray_r.z)],
-                                        },
-                                        "certificate": certificates.CERTIFICATE_SCHEMA,
-                                        "status": "PROVEN",
-                                        "rule": "dihedral_ray_perp_edge",
-                                        "metric_spd": True,
-                                        "can_present_as_proven": True,
-                                    }
-                                if ex_so is not None:
-                                    sid_r = str(ex_so["id"])
-                                    if pw_cert is not None and not ex_so.get("perpendicular_witness"):
-                                        ex_so["perpendicular_witness"] = pw_cert
-                                else:
-                                    sid_r = f"seg_ang_{r_tag}_{f_id}_{tip_id_r}"
-                                    if sid_r not in obj_map:
-                                        f_s_r = _norm_disp(f_id, all_names)
-                                        t_s_r = _norm_disp(tip_id_r, all_names)
-                                        all_names[sid_r] = f"{f_s_r}{t_s_r}"
-                                        new_so = _add_aux_segment_obj(
-                                            scene_objs, included_ids, seg_id=sid_r, ua=f_id, ub=tip_id_r,
-                                            va=f_vec, vb=tip_vec_r, label=f"Tia {f_s_r}{t_s_r}",
-                                            notation=f"{f_s_r}{t_s_r}", role=f"Tia {f_s_r}{t_s_r} vuông góc giao tuyến trong {_norm_disp(pl_r_id, all_names)}",
-                                            producer="dihedral_linear_angle_witness",
-                                            display_group=["construction", "dihedral_witness"],
-                                            formation_roles=["CONSTRUCT_AUXILIARY_GEOMETRY"],
-                                            proof_node_id=g_chk.node_id, authoritative=False,
-                                        )
-                                        if pw_cert is not None:
-                                            new_so["perpendicular_witness"] = pw_cert
-                                        obj_map[sid_r] = new_so
-                                        seen_created.add(sid_r)
-                                        created_ray_ids.append(sid_r)
-                                        if sid_r not in tgt_st["created_ids"]:
-                                            tgt_st["created_ids"].append(sid_r)
-                                        if sid_r not in cumulative_visible:
-                                            cumulative_visible.append(sid_r)
-                                        for st_v in formation_steps[best_tgt_idx:]:
-                                            if sid_r not in st_v["visible_ids"]:
-                                                st_v["visible_ids"].append(sid_r)
-                                ray_seg_ids.append(sid_r)
-
-                            a_title, a_sub, a_just = normalize_three_tier_step_copy(
-                                ang_wit["learner_text"],
-                                ang_wit["pedagogical_subtitle"],
-                                ang_wit["justification_text"],
-                            )
-                            tgt_st["learner_text"] = a_title
-                            if a_sub:
-                                tgt_st["pedagogical_subtitle"] = a_sub
-                            if a_just:
-                                tgt_st["justification_text"] = a_just
-                            focused_ang = [
-                                x for x in [f_id, raw_e_id, *ray_seg_ids, t1_id, t2_id]
-                                if x in obj_map and obj_map[x].get("type") not in ("solid", "curved_solid")
-                            ]
-                            tgt_st["focus_ids"] = list(dict.fromkeys(focused_ang))
-                            tgt_st["highlighted_ids"] = list(dict.fromkeys(focused_ang))
-                            tgt_st["angle_witness_meta"] = {
-                                "goal_kind": ang_wit["goal_kind"],
-                                "edge_id": raw_e_id,
-                                "foot_id": f_id,
-                                "ray1_id": ray_seg_ids[0] if len(ray_seg_ids) > 0 else t1_id,
-                                "ray2_id": ray_seg_ids[1] if len(ray_seg_ids) > 1 else t2_id,
-                                "is_obtuse": bool(ang_wit["is_obtuse"]),
-                                "base_plane_id": ang_wit.get("base_plane_id"),
-                            }
-                            if best_tgt_idx < len(events):
-                                ev_t = events[best_tgt_idx]
-                                ev_t["learner_text"] = a_title
-                                ev_t["explanation"] = a_title
-                                if a_sub:
-                                    ev_t["pedagogical_subtitle"] = a_sub
-                                if a_just:
-                                    ev_t["justification_text"] = a_just
-                                ev_t["objects"] = [*dict.fromkeys([*(ev_t.get("objects") or ()), *created_ray_ids, *new_read_objs])]
                 continue
 
         # Workstream C2: Decompose direct `op.project_point_to_plane` into 2 verified educational steps when 3-perpendiculars witness applies
@@ -2801,6 +2834,16 @@ def compile_proof_graph_to_scene3d(
             elif sph_built_step < last_step_idx and o.get("type") in ("plane3", "line3"):
                 hide_after = sph_built_step
                 lifecycle_reason = "retired_after_circumsphere_built"
+        elif (
+            v_role == "construction_helper"
+            and o.get("origin") != "given"
+            and o.get("type") in ("plane3", "line3")
+            and active_steps
+        ):
+            max_helper_act = max(max(active_steps), obj_max_dep_consumer_step.get(oid, first_step))
+            if max_helper_act < last_step_idx:
+                hide_after = max_helper_act
+                lifecycle_reason = "retired_after_helper_consumed"
 
         # Cross-goal retirement: any derived helper / plane owned strictly by earlier goals ends when its last owning goal ends
         if (
@@ -3022,25 +3065,66 @@ def validate_presentation_step_graph(
     }
 
 
+def _compiled_scene_step_distinctness_signature(scene: dict[str, Any]) -> tuple[tuple[str, ...], tuple[tuple[str, tuple[str, ...], tuple[str, ...]], ...]]:
+    """Canonical student-facing step sequence signature for detecting disguised duplicate alternative plans."""
+    by_id = {str(o.get("id")): o for o in (scene.get("objects") or ()) if o.get("id")}
+    steps = list((scene.get("formation") or {}).get("steps") or ())
+    text_sig: list[str] = []
+    full_sig: list[tuple[str, tuple[str, ...], tuple[str, ...]]] = []
+    for st in steps:
+        norm_txt = re.sub(r"\s+", " ", str(st.get("learner_text") or "").strip().lower()).rstrip(".")
+        c_non_qty = tuple(
+            sorted(
+                str(x)
+                for x in (st.get("created_ids") or ())
+                if by_id.get(str(x), {}).get("type") != "quantity"
+            )
+        )
+        f_non_qty = tuple(
+            sorted(
+                str(x)
+                for x in (st.get("focus_ids") or ())
+                if by_id.get(str(x), {}).get("type") != "quantity"
+            )
+        )
+        text_sig.append(norm_txt)
+        full_sig.append((norm_txt, c_non_qty, f_non_qty))
+    return tuple(text_sig), tuple(full_sig)
+
+
 def validate_multiplan_switching(
     frame: InitialGeometryFrame,
     plans: tuple[Any, ...],
     *,
     compiled_scenes: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    """Compile and audit all multi-plan Scene3D switch invariants."""
+    """Compile and audit all multi-plan Scene3D switch invariants (including disguised duplicate plan detection)."""
     if not plans:
-        return {"valid": False, "issues": ["empty plans list"], "plan_bundles": []}
+        return {
+            "valid": False,
+            "issues": ["empty plans list"],
+            "classified_issues": [{"code": "MULTIPLAN_SWITCH_INVARIANT_ERROR", "severity": "MAJOR", "detail": "empty plans list"}],
+            "severity_counts": {"CRITICAL": 0, "MAJOR": 1, "MINOR": 0},
+            "max_severity": "MAJOR",
+            "plan_bundles": [],
+        }
 
     bundles: list[dict[str, Any]] = []
     issues: list[str] = []
+    classified_issues: list[dict[str, str]] = []
     answers: set[str] = set()
     given_sets: list[frozenset[str]] = []
+    scene_step_sigs: list[tuple[tuple[str, ...], tuple[tuple[str, tuple[str, ...], tuple[str, ...]], ...]]] = []
+
+    def _add_mp_issue(code: str, sev: str, msg: str) -> None:
+        issues.append(msg)
+        classified_issues.append({"code": code, "severity": sev, "detail": msg})
 
     for idx, plan in enumerate(plans):
         pres_check = validate_presentation_step_graph(plan.proof_graph, plan.presentation_graph)
         if not pres_check["valid"]:
-            issues.extend(f"plan_{idx + 1}: {x}" for x in pres_check["issues"])
+            for x in pres_check["issues"]:
+                _add_mp_issue("MULTIPLAN_SWITCH_INVARIANT_ERROR", "MAJOR", f"plan_{idx + 1}: {x}")
         if compiled_scenes is not None and idx < len(compiled_scenes):
             scene = compiled_scenes[idx]
         else:
@@ -3049,7 +3133,11 @@ def validate_multiplan_switching(
             plan.proof_graph, frame.chart_metric, scene3d=scene, strict_node_replay=True
         )
         if not rep.passed:
-            issues.append(f"plan_{idx + 1} failed L0-L4 Scene3D verification: {rep.failure_code}")
+            _add_mp_issue(
+                "MULTIPLAN_L0_L4_FAILURE",
+                "CRITICAL",
+                f"plan_{idx + 1} failed L0-L4 Scene3D verification: {rep.failure_code}",
+            )
 
         answers.add(str(plan.answer))
         omitted_orphans = set((scene.get("diagnostics") or {}).get("omitted_unnecessary_points") or ())
@@ -3058,20 +3146,33 @@ def validate_multiplan_switching(
         )
         missing_frame_pts = set(frame.points.keys()) - given_core_ids - omitted_orphans
         if missing_frame_pts:
-            issues.append(f"plan_{idx + 1} dropped given frame points: {sorted(missing_frame_pts)}")
+            _add_mp_issue(
+                "MULTIPLAN_SWITCH_INVARIANT_ERROR",
+                "MAJOR",
+                f"plan_{idx + 1} dropped given frame points: {sorted(missing_frame_pts)}",
+            )
         given_sets.append(given_core_ids)
 
         scene_ids = {o["id"] for o in scene["objects"]}
         for step in scene["formation"]["steps"]:
             for vis in step.get("visible_ids", []):
                 if vis not in scene_ids:
-                    issues.append(f"plan_{idx + 1} step {step['step_id']} references missing object {vis!r}")
+                    _add_mp_issue(
+                        "MULTIPLAN_SWITCH_INVARIANT_ERROR",
+                        "MAJOR",
+                        f"plan_{idx + 1} step {step['step_id']} references missing object {vis!r}",
+                    )
             for hi in step.get("highlighted_ids", []):
                 if hi not in scene_ids:
-                    issues.append(f"plan_{idx + 1} step {step['step_id']} highlights non-existent {hi!r}")
+                    _add_mp_issue(
+                        "MULTIPLAN_SWITCH_INVARIANT_ERROR",
+                        "MAJOR",
+                        f"plan_{idx + 1} step {step['step_id']} highlights non-existent {hi!r}",
+                    )
         if scene.get("chart_metric") != [list(r) for r in frame.chart_metric_strs]:
-            issues.append(f"plan_{idx + 1} altered chart_metric")
+            _add_mp_issue("MULTIPLAN_L0_L4_FAILURE", "CRITICAL", f"plan_{idx + 1} altered chart_metric")
 
+        scene_step_sigs.append(_compiled_scene_step_distinctness_signature(scene))
         bundles.append(
             {
                 "plan_rank": plan.rank,
@@ -3088,12 +3189,40 @@ def validate_multiplan_switching(
         )
 
     if len(answers) != 1:
-        issues.append(f"Alternative plans produced conflicting mathematical answers: {sorted(answers)}")
+        _add_mp_issue(
+            "MULTIPLAN_ANSWER_MISMATCH",
+            "CRITICAL",
+            f"Alternative plans produced conflicting mathematical answers: {sorted(answers)}",
+        )
     if len(set(given_sets)) != 1:
-        issues.append("Given object set changed when switching plans")
+        _add_mp_issue(
+            "MULTIPLAN_SWITCH_INVARIANT_ERROR",
+            "MAJOR",
+            "Given object set changed when switching plans",
+        )
     pg_ids = [b["source_proof_graph_id"] for b in bundles]
     if len(pg_ids) != len(set(pg_ids)):
-        issues.append("Duplicate source_proof_graph_id across alternative plan bundles")
+        _add_mp_issue(
+            "DISGUISED_DUPLICATE_PLAN",
+            "MAJOR",
+            "Duplicate source_proof_graph_id across alternative plan bundles",
+        )
+
+    for i in range(len(scene_step_sigs)):
+        for j in range(i + 1, len(scene_step_sigs)):
+            txt_i, full_i = scene_step_sigs[i]
+            txt_j, full_j = scene_step_sigs[j]
+            if txt_i and (txt_i == txt_j or full_i == full_j):
+                _add_mp_issue(
+                    "DISGUISED_DUPLICATE_PLAN",
+                    "MAJOR",
+                    f"DISGUISED_DUPLICATE_PLAN: plan_{i + 1} and plan_{j + 1} compile to identical student-facing step sequences",
+                )
+
+    sev_counts = {"CRITICAL": 0, "MAJOR": 0, "MINOR": 0}
+    for ci in classified_issues:
+        sev_counts[ci["severity"]] = sev_counts.get(ci["severity"], 0) + 1
+    max_sev = "CRITICAL" if sev_counts["CRITICAL"] > 0 else ("MAJOR" if sev_counts["MAJOR"] > 0 else "NONE")
 
     parity_verified = bool(
         len(answers) == 1
@@ -3105,6 +3234,9 @@ def validate_multiplan_switching(
         "valid": len(issues) == 0,
         "issue_count": len(issues),
         "issues": issues,
+        "classified_issues": classified_issues,
+        "severity_counts": sev_counts,
+        "max_severity": max_sev,
         "plans_count": len(bundles),
         "unique_answer": next(iter(answers)) if len(answers) == 1 else None,
         "answer_parity_verified": parity_verified,
@@ -3804,6 +3936,31 @@ def _expand_equivalent_answer_forms(raw_tok: str) -> tuple[str, ...]:
                 pass
     if "√" in s:
         forms.append(re.sub(r"√([0-9]+)", r"sqrt(\1)", s))
+    # Algebraic commutation & grouping variants: c*a^p*√k/d <-> c*√k*a^p/d <-> (c*a^p*√k)/d <-> (c*√k/d)a^p
+    m_alg_a_rad = re.fullmatch(r"([0-9]*)a(²|³)?√([0-9]+)(?:/([0-9]+))?", s)
+    if m_alg_a_rad:
+        c_p, pw, rad_k, den_k = m_alg_a_rad.group(1) or "", m_alg_a_rad.group(2) or "", m_alg_a_rad.group(3), m_alg_a_rad.group(4)
+        div_s = f"/{den_k}" if den_k else ""
+        forms.append(f"{c_p}√{rad_k}a{pw}{div_s}")
+        if den_k:
+            forms.append(f"({c_p}a{pw}√{rad_k})/{den_k}")
+            forms.append(f"({c_p}√{rad_k}/{den_k})a{pw}")
+    m_alg_rad_a = re.fullmatch(r"([0-9]*)√([0-9]+)a(²|³)?(?:/([0-9]+))?", s)
+    if m_alg_rad_a:
+        c_p, rad_k, pw, den_k = m_alg_rad_a.group(1) or "", m_alg_rad_a.group(2), m_alg_rad_a.group(3) or "", m_alg_rad_a.group(4)
+        div_s = f"/{den_k}" if den_k else ""
+        forms.append(f"{c_p}a{pw}√{rad_k}{div_s}")
+        if den_k:
+            forms.append(f"({c_p}a{pw}√{rad_k})/{den_k}")
+            forms.append(f"({c_p}√{rad_k}/{den_k})a{pw}")
+    m_alg_pi = re.fullmatch(r"([0-9]*)πa(²|³)?(?:/([0-9]+))?", s)
+    if m_alg_pi:
+        c_p, pw, den_k = m_alg_pi.group(1) or "", m_alg_pi.group(2) or "", m_alg_pi.group(3)
+        div_s = f"/{den_k}" if den_k else ""
+        forms.append(f"{c_p}a{pw}π{div_s}")
+        if den_k:
+            num_pi = c_p or "1"
+            forms.append(f"({num_pi}/{den_k})πa{pw}")
     return tuple(dict.fromkeys(f for f in forms if f))
 
 
@@ -4306,11 +4463,23 @@ def validate_student_facing_no_answer_leakage(
             out_issues=issues,
         )
 
+    def _scan_nested_overlay_strings(prefix: str, node: Any, *, is_goal_ctx: bool, out_list: list[str]) -> None:
+        if isinstance(node, str):
+            scan_text(prefix, node, is_final_or_goal_step=is_goal_ctx, out_issues=out_list)
+        elif isinstance(node, list):
+            for i_ov, item_ov in enumerate(node):
+                _scan_nested_overlay_strings(f"{prefix}[{i_ov}]", item_ov, is_goal_ctx=is_goal_ctx, out_list=out_list)
+        elif isinstance(node, dict):
+            for k_ov, v_ov in node.items():
+                _scan_nested_overlay_strings(f"{prefix}.{k_ov}", v_ov, is_goal_ctx=is_goal_ctx, out_list=out_list)
+
     for ev in scene3d.get("events") or ():
         sidx = ev.get("step_index")
         is_goal_ev = ev.get("semantic_kind") == "FINAL_RESULT"
         scan_text(f"scene3d.event[{sidx}].learner_text", ev.get("learner_text"), is_final_or_goal_step=is_goal_ev, out_issues=issues)
         scan_text(f"scene3d.event[{sidx}].explanation", ev.get("explanation"), is_final_or_goal_step=is_goal_ev, out_issues=issues)
+        scan_text(f"scene3d.event[{sidx}].pedagogical_subtitle", ev.get("pedagogical_subtitle"), is_final_or_goal_step=is_goal_ev, out_issues=issues)
+        scan_text(f"scene3d.event[{sidx}].justification_text", ev.get("justification_text"), is_final_or_goal_step=is_goal_ev, out_issues=issues)
 
     for fst in (scene3d.get("formation") or {}).get("steps") or ():
         sidx = fst.get("step_index")
@@ -4318,6 +4487,16 @@ def validate_student_facing_no_answer_leakage(
             str(cid) in final_obj_ids for cid in (fst.get("created_ids") or ())
         )
         scan_text(f"scene3d.formation.step[{sidx}].learner_text", fst.get("learner_text"), is_final_or_goal_step=is_final_step, out_issues=issues)
+        scan_text(f"scene3d.formation.step[{sidx}].pedagogical_subtitle", fst.get("pedagogical_subtitle"), is_final_or_goal_step=is_final_step, out_issues=issues)
+        scan_text(f"scene3d.formation.step[{sidx}].justification_text", fst.get("justification_text"), is_final_or_goal_step=is_final_step, out_issues=issues)
+        s_contract = fst.get("semantic_contract")
+        if isinstance(s_contract, dict):
+            for sc_k in ("primary_action", "goal_link", "why_needed", "visual_focus"):
+                sc_val = s_contract.get(sc_k)
+                if isinstance(sc_val, str):
+                    scan_text(f"scene3d.formation.step[{sidx}].semantic_contract.{sc_k}", sc_val, is_final_or_goal_step=is_final_step, out_issues=issues)
+        if fst.get("overlays") is not None:
+            _scan_nested_overlay_strings(f"scene3d.formation.step[{sidx}].overlays", fst.get("overlays"), is_goal_ctx=is_final_step, out_list=issues)
         ssum = fst.get("step_summary")
         if isinstance(ssum, dict):
             has_unstripped_final = is_final_step and any(
@@ -4351,13 +4530,26 @@ def validate_student_facing_no_answer_leakage(
         oid = str(obj.get("id") or "")
         for field_name in ("label", "display_label", "role", "tooltip", "annotation", "explanation"):
             scan_text(f"scene3d.object[{oid}].{field_name}", obj.get(field_name), out_issues=issues)
+        if obj.get("overlays") is not None:
+            _scan_nested_overlay_strings(f"scene3d.object[{oid}].overlays", obj.get("overlays"), is_goal_ctx=False, out_list=issues)
         check_qty(obj, final_obj_ids=final_obj_ids, has_given_texts=has_given_texts, out_issues=issues)
 
+    for top_ov_k in ("overlays", "annotations", "badges", "semantic_presentation_contract"):
+        if scene3d.get(top_ov_k) is not None:
+            _scan_nested_overlay_strings(f"scene3d.{top_ov_k}", scene3d.get(top_ov_k), is_goal_ctx=True, out_list=issues)
+
+    classified_leak_issues = [
+        {"code": "STUDENT_ANSWER_LEAK", "severity": "CRITICAL", "detail": msg}
+        for msg in issues
+    ]
     return {
         "schema_version": "student-facing-no-answer-audit/2",
         "valid": len(issues) == 0,
         "issue_count": len(issues),
         "issues": issues,
+        "classified_issues": classified_leak_issues,
+        "severity_counts": {"CRITICAL": len(issues), "MAJOR": 0, "MINOR": 0},
+        "max_severity": "CRITICAL" if issues else "NONE",
         "checked_answer_tokens": scanner["variants"],
         "verified_source_premises_count": len(scanner["source_premises"]),
     }
@@ -4484,6 +4676,20 @@ def validate_projected_student_bundle(
     scan_text = scanner["scan_text"]
     check_qty = scanner["check_quantity_object_value"]
 
+    def _scan_proj_overlays(prefix: str, node: Any, *, is_goal_ctx: bool) -> None:
+        if isinstance(node, str):
+            scan_text(prefix, node, is_final_or_goal_step=is_goal_ctx, out_issues=leakage_violations)
+        elif isinstance(node, list):
+            for i_ov, item_ov in enumerate(node):
+                _scan_proj_overlays(f"{prefix}[{i_ov}]", item_ov, is_goal_ctx=is_goal_ctx)
+        elif isinstance(node, dict):
+            for k_ov, v_ov in node.items():
+                _scan_proj_overlays(f"{prefix}.{k_ov}", v_ov, is_goal_ctx=is_goal_ctx)
+
+    for top_b_ov in ("overlays", "annotations", "badges"):
+        if projected_bundle.get(top_b_ov) is not None:
+            _scan_proj_overlays(f"bundle.{top_b_ov}", projected_bundle.get(top_b_ov), is_goal_ctx=True)
+
     for idx, pl in enumerate(projected_bundle.get("plans") or ()):
         scan_text(f"plan[{idx}].method_label", pl.get("method_label"), is_final_or_goal_step=True, out_issues=leakage_violations)
         scan_text(f"plan[{idx}].method_description", pl.get("method_description"), is_final_or_goal_step=True, out_issues=leakage_violations)
@@ -4513,12 +4719,24 @@ def validate_projected_student_bundle(
             is_goal_ev = ev.get("semantic_kind") == "FINAL_RESULT"
             scan_text(f"plan[{idx}].event[{ev.get('step_index')}].learner_text", ev.get("learner_text"), is_final_or_goal_step=is_goal_ev, out_issues=leakage_violations)
             scan_text(f"plan[{idx}].event[{ev.get('step_index')}].explanation", ev.get("explanation"), is_final_or_goal_step=is_goal_ev, out_issues=leakage_violations)
+            scan_text(f"plan[{idx}].event[{ev.get('step_index')}].pedagogical_subtitle", ev.get("pedagogical_subtitle"), is_final_or_goal_step=is_goal_ev, out_issues=leakage_violations)
+            scan_text(f"plan[{idx}].event[{ev.get('step_index')}].justification_text", ev.get("justification_text"), is_final_or_goal_step=is_goal_ev, out_issues=leakage_violations)
         for fst in (sc.get("formation") or {}).get("steps") or ():
             sidx = fst.get("step_index")
             is_goal_fst = fst.get("semantic_kind") == "FINAL_RESULT" or any(
                 str(cid) in final_obj_ids for cid in (fst.get("created_ids") or ())
             )
             scan_text(f"plan[{idx}].formation[{sidx}].learner_text", fst.get("learner_text"), is_final_or_goal_step=is_goal_fst, out_issues=leakage_violations)
+            scan_text(f"plan[{idx}].formation[{sidx}].pedagogical_subtitle", fst.get("pedagogical_subtitle"), is_final_or_goal_step=is_goal_fst, out_issues=leakage_violations)
+            scan_text(f"plan[{idx}].formation[{sidx}].justification_text", fst.get("justification_text"), is_final_or_goal_step=is_goal_fst, out_issues=leakage_violations)
+            s_contract = fst.get("semantic_contract")
+            if isinstance(s_contract, dict):
+                for sc_k in ("primary_action", "goal_link", "why_needed", "visual_focus"):
+                    sc_val = s_contract.get(sc_k)
+                    if isinstance(sc_val, str):
+                        scan_text(f"plan[{idx}].formation[{sidx}].semantic_contract.{sc_k}", sc_val, is_final_or_goal_step=is_goal_fst, out_issues=leakage_violations)
+            if fst.get("overlays") is not None:
+                _scan_proj_overlays(f"plan[{idx}].formation[{sidx}].overlays", fst.get("overlays"), is_goal_ctx=is_goal_fst)
             ssum = fst.get("step_summary")
             if isinstance(ssum, dict):
                 for sk_k, sk_v in ssum.items():
@@ -4531,13 +4749,35 @@ def validate_projected_student_bundle(
         for obj in sc.get("objects") or ():
             for fname in ("label", "display_label", "role", "tooltip", "annotation", "explanation"):
                 scan_text(f"plan[{idx}].obj[{obj.get('id')}].{fname}", obj.get(fname), out_issues=leakage_violations)
+            if obj.get("overlays") is not None:
+                _scan_proj_overlays(f"plan[{idx}].obj[{obj.get('id')}].overlays", obj.get("overlays"), is_goal_ctx=False)
             check_qty(obj, final_obj_ids=final_obj_ids, has_given_texts=has_given_texts, out_issues=leakage_violations)
+        for top_ov_k in ("overlays", "annotations", "badges", "semantic_presentation_contract"):
+            if sc.get(top_ov_k) is not None:
+                _scan_proj_overlays(f"plan[{idx}].scene3d.{top_ov_k}", sc.get(top_ov_k), is_goal_ctx=True)
 
     valid = not (structural_issues or prohibited_keys_found or leakage_violations)
+    classified_proj_issues = [
+        *(
+            {"code": "BUNDLE_CONTRACT_VIOLATION", "severity": "CRITICAL", "detail": m}
+            for m in structural_issues
+        ),
+        *(
+            {"code": "PROHIBITED_ANSWER_KEY", "severity": "CRITICAL", "detail": m}
+            for m in prohibited_keys_found
+        ),
+        *(
+            {"code": "STUDENT_ANSWER_LEAK", "severity": "CRITICAL", "detail": m}
+            for m in leakage_violations
+        ),
+    ]
     return {
         "schema_version": "projected-student-bundle-audit/1",
         "valid": valid,
         "structural_issues": structural_issues,
         "prohibited_keys_found": prohibited_keys_found,
         "leakage_violations": leakage_violations,
+        "classified_issues": classified_proj_issues,
+        "severity_counts": {"CRITICAL": len(classified_proj_issues), "MAJOR": 0, "MINOR": 0},
+        "max_severity": "CRITICAL" if classified_proj_issues else "NONE",
     }

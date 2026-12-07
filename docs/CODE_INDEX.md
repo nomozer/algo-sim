@@ -1,5 +1,14 @@
 # CODE_INDEX.md — Chỉ mục module + BỘ NHỚ KIẾN TRÚC
 
+## SS2 Generalization Assurance & Continual Learning Qualification (2026-12-07)
+
+| Hạng mục / Vai trò | Đường dẫn |
+|---|---|
+| Định thức Gram hữu tỷ chính xác `N_AB >= 0` trong `_fact_to_goal` chặn ép sai góc nhị diện nửa mặt phẳng tù `[pa, XY, pb]` (`120° -> 60°`) về `angle_plane_plane`, giữ fail-closed `UNSUPPORTED_OPERATOR` cho `dihedral_angle` ngoài `ALL_GOAL_KINDS` | `backend/app/simulation/construction/bridge.py`, `backend/tests/test_gaclq_dihedral_boundary.py` |
+| Khử phương án trùng lặp ngụy trang `DISGUISED_DUPLICATE_PLAN` (`28/28` đa phương án phân biệt) & thu hồi `retired_after_helper_consumed` (`FIX-01`), chuẩn hóa `"của đoạn thẳng XY"` (`FIX-02`), mở rộng quét xuất xứ đáp số trên mọi bề mặt & biểu thức giao hoán (`FIX-03`), phân tầng mức độ nghiêm trọng `CRITICAL`/`MAJOR`/`MINOR` trên validator `19+7` | `backend/app/simulation/construction/{presentation_adapter.py,graph.py,educational_presentation.py}`, `backend/tests/test_gaclq_generalized_quality_gate.py` |
+| Vá `GACLQ-VACL-BUG-01`: hydrate đủ `6` schema đại lượng chính xác (`coef`, `cos_sq`, `line_key`, `area`, `xyz`, symbolic) + tính lại xuôi dòng `angle_*`/`construct_intersection_line`/`construct_section` & loại sửa đổi thuần ngôn từ (`PHRASING_ONLY_EQUIVALENT` -> `PRESENTATION`, `0/119` rò rỉ cặp `98D`) | `backend/app/simulation/geometry_functions/step_editor.py`, `backend/app/simulation/construction/vacl/edit_bridge.py`, `backend/tests/test_gaclq_vacl_and_feedback_qualification.py` |
+| Bộ kiểm định spec tiền khóa không gọi planner (`gaclq_spec_validator.py`), runner khóa Stage B / chạy 1-shot Stage C (`run_gaclq_stage_bc.py`), bộ nghiệm thu zero-port Chromium `100` envelope (`render_gaclq_chromium.mjs`, `compose_gaclq_visuals.py`), trình tự kiểm tái lập offline (`reproduce_gaclq.py`) & hồ sơ GACLQ | `backend/tests/test_gaclq_spec_validator.py`, `docs/evaluation/geometry/runs/generalization-assurance-and-continual-learning-qualification/` |
+
 ## SS2 Semantic Presentation Contract & Closure (2026-12-07)
 
 | Hạng mục / Vai trò | Đường dẫn |
