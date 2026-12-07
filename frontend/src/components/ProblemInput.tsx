@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
 import { useAppStore } from "../state/store";
 import { displayBrand } from "../branding";
 import { prefetchSimulationWorkspaceChunks } from "../utils/simulation-prefetch";
@@ -39,7 +39,9 @@ import {
 } from "../llm/input";
 import type { AnalysisUnsupported } from "../core/types";
 import type { SimulationEnvelope } from "../simulations/types";
-import { PhotoProblemDialog } from "./PhotoProblemDialog";
+const LazyPhotoProblemDialog = lazy(() =>
+  import("./PhotoProblemDialog").then((m) => ({ default: m.PhotoProblemDialog })),
+);
 import { type CameraDeviceSignals } from "./PhotoCameraView";
 import {
   captureScreenStillFrame,
@@ -982,6 +984,7 @@ export function ProblemInput({
   const setProblemText = useAppStore((s) => s.setProblemText);
   const analyzing = useAppStore((s) => s.analyzing);
   const analysisError = useAppStore((s) => s.analysisError);
+  const userRole = useAuthStore((s) => s.user?.role ?? null);
 
   const [health, setHealth] = useState<ServerHealth | null | "loading">("loading");
   const [attachments, setAttachmentsState] = useState<ComposerAttachmentItem[]>(
@@ -1187,14 +1190,16 @@ export function ProblemInput({
   }, [hasExplicitInitialAttachments]);
 
   useEffect(() => {
-    let cancelled = false;
-    fetchHealth().then((h) => {
-      if (!cancelled) setHealth(h);
+    const controller = new AbortController();
+    fetchHealth(false, controller.signal).then((h) => {
+      if (!controller.signal.aborted) setHealth(h);
     });
     return () => {
-      cancelled = true;
+      controller.abort();
     };
   }, [analyzing]);
+
+  useEffect(() => () => historyStore.flushDraftText?.(), []);
 
   // Tự đóng modal Tất cả tệp hoặc modal xem trước nếu người dùng xóa tệp hoặc tệp không hỗ trợ xem trước.
   useEffect(() => {
@@ -1886,15 +1891,19 @@ export function ProblemInput({
 
   const serverStatus =
     health === null ? (
-      <span className="composer-sr-only">
-        Máy chủ phân tích chưa chạy — vẫn dùng được các mô phỏng mẫu bên dưới
-      </span>
+      <div className="composer-server-status-notice" id="composer-server-status-notice" role="status">
+        Máy chủ phân tích chưa chạy — vẫn dùng được các mô phỏng mẫu và bài đã lưu.
+      </div>
+    ) : health !== "loading" && health.maintenanceMode && userRole !== "admin" ? (
+      <div className="composer-server-status-notice" id="composer-server-status-notice" role="status">
+        Hệ thống đang trong chế độ bảo trì — vui lòng quay lại sau.
+      </div>
     ) : health !== "loading" && !isAiAvailable(health) ? (
-      <span className="composer-sr-only">
+      <div className="composer-server-status-notice" id="composer-server-status-notice" role="status">
         {health.localOnlyMode
-          ? "Mô hình AI cục bộ chưa sẵn sàng — vẫn dùng được các mô phỏng mẫu bên dưới"
-          : "Máy chủ thiếu khóa AI — vẫn dùng được các mô phỏng mẫu bên dưới"}
-      </span>
+          ? "Mô hình AI cục bộ chưa sẵn sàng — vẫn dùng được các mô phỏng mẫu bên dưới."
+          : "Máy chủ thiếu khóa AI — vẫn dùng được các mô phỏng mẫu bên dưới."}
+      </div>
     ) : null;
 
   return (
@@ -2931,26 +2940,30 @@ export function ProblemInput({
         </div>
       )}
 
-      <PhotoProblemDialog
-        open={photoDialogOpen && showCameraEntry}
-        onClose={closePhotoDialog}
-        onPickFile={() => {
-          setPhotoDialogOpen(false);
-          uploadImageRef.current?.click();
-        }}
-        onNativeCamera={() => {
-          setPhotoDialogOpen(false);
-          cameraImageRef.current?.click();
-        }}
-        onCaptured={(file) => {
-          addFilesToComposer([file], { source: "camera" });
-          setPhotoDialogOpen(false);
-        }}
-        onCapturedBatch={(files) => {
-          addFilesToComposer(files, { source: "camera" });
-          setPhotoDialogOpen(false);
-        }}
-      />
+      {photoDialogOpen && showCameraEntry ? (
+        <Suspense fallback={null}>
+          <LazyPhotoProblemDialog
+            open={photoDialogOpen && showCameraEntry}
+            onClose={closePhotoDialog}
+            onPickFile={() => {
+              setPhotoDialogOpen(false);
+              uploadImageRef.current?.click();
+            }}
+            onNativeCamera={() => {
+              setPhotoDialogOpen(false);
+              cameraImageRef.current?.click();
+            }}
+            onCaptured={(file) => {
+              addFilesToComposer([file], { source: "camera" });
+              setPhotoDialogOpen(false);
+            }}
+            onCapturedBatch={(files) => {
+              addFilesToComposer(files, { source: "camera" });
+              setPhotoDialogOpen(false);
+            }}
+          />
+        </Suspense>
+      ) : null}
 
       {serverStatus}
       {analysisError && /lượt mô phỏng thử/.test(analysisError) ? (

@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { resetHealthCache } from "../llm/client";
 
 /**
  * M18 — DANH TÍNH VÀ QUYỀN, ĐỌC TỪ MÁY CHỦ.
@@ -220,6 +221,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     }
     const body = await res.json();
     const verStatus = body?.verification?.status;
+    resetHealthCache();
     set({
       user: body.user,
       entitlement: body.entitlement,
@@ -248,6 +250,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     }
     const body = await res.json();
     const status = body?.verification?.status;
+    resetHealthCache();
     set({
       user: body.user,
       entitlement: body.entitlement,
@@ -265,6 +268,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       await get().refresh();
       return get().user === null;
     }
+    resetHealthCache();
     set({ user: null, entitlement: UNKNOWN, authGate: null, lastVerificationStatus: null });
     await get().refresh();
     return get().user === null;

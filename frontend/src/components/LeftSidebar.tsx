@@ -10,7 +10,12 @@ import {
   resolveGeometrySolidFamily,
   type GeometrySolidFamily,
 } from "./family-icons";
-import { IconSettings, IconSidebarPanel } from "./icons";
+import {
+  IconSettings,
+  IconSidebarCollapsedTrigger,
+  IconSidebarToggle,
+} from "./icons";
+export { IconSidebarCollapsedTrigger, IconSidebarToggle };
 import {
   handleManagementMenuKeyDown,
   IconBookmarkAction,
@@ -19,7 +24,10 @@ import {
   IconTrashAction,
 } from "./management-menu-utils";
 import { useToastStore } from "./TopNav";
-import { clearSavedDraftAttachments } from "./ProblemInput";
+import {
+  clearIntendedDestination,
+  clearRegisteredDraftAttachments,
+} from "../state/auth-navigation-context";
 import { useAuthStore } from "../state/auth";
 import { historyStore } from "../state/history";
 import {
@@ -27,7 +35,6 @@ import {
   usePersonalLibraryStore,
   type SavedSourceKind,
 } from "../state/library";
-import { clearIntendedDestination } from "./landing/landing-geometry-data";
 import { loadLearnerRecoverySnapshot } from "../state/learner-recovery-snapshot";
 import {
   buildUnifiedProblemList,
@@ -41,6 +48,7 @@ import {
 function formatStepSubtitle(
   tab: WorkspaceTabItem,
   liveProgress: { current: number; total: number } | undefined,
+  recoveredStepIndex?: number | null,
 ): string {
   if (tab.kind === "draft") {
     return "Đang nhập đề toán";
@@ -51,12 +59,10 @@ function formatStepSubtitle(
   }
   const env = tab.active?.envelope;
   const totalSteps = env ? stepCountOfEnvelopeLite(env) : 0;
-  const problemKey = tab.sampleId || tab.historyId || env?.simulation_id || tab.id;
-  const recovered = problemKey ? loadLearnerRecoverySnapshot(problemKey) : null;
   if (totalSteps > 0) {
     const stepNum =
-      typeof recovered?.stepIndex === "number"
-        ? Math.max(1, Math.min(recovered.stepIndex + 1, totalSteps))
+      typeof recoveredStepIndex === "number"
+        ? Math.max(1, Math.min(recoveredStepIndex + 1, totalSteps))
         : 1;
     return `Bước ${stepNum}/${totalSteps}`;
   }
@@ -66,6 +72,7 @@ function formatStepSubtitle(
 function formatUnifiedProblemSubtitle(
   item: UnifiedSidebarProblemItem,
   tabStepProgress: Record<string, { current: number; total: number }>,
+  recoveredStepByTabId?: ReadonlyMap<string, number>,
 ): string {
   if (item.processingStatus === "in_progress") {
     return "Đang tiến hành";
@@ -78,7 +85,11 @@ function formatUnifiedProblemSubtitle(
     );
   }
   if (item.openTab) {
-    const sub = formatStepSubtitle(item.openTab, tabStepProgress[item.openTab.id]);
+    const sub = formatStepSubtitle(
+      item.openTab,
+      tabStepProgress[item.openTab.id],
+      recoveredStepByTabId?.get(item.openTab.id),
+    );
     return item.kind === "draft" ? sub : `Đang mở · ${sub}`;
   }
   if (item.historyItem) {
@@ -179,14 +190,6 @@ const FILTER_OPTIONS_ORDER: readonly LeftRailProblemFilter[] = [
   "needs_attention",
   "in_progress",
 ];
-
-export function IconSidebarToggle() {
-  return <IconSidebarPanel />;
-}
-
-export function IconSidebarCollapsedTrigger() {
-  return <IconSidebarToggle />;
-}
 
 function IconFilterOption({ filter }: { filter: LeftRailProblemFilter }) {
   if (filter === "ready") {
@@ -744,19 +747,22 @@ export function LeftSidebar() {
 
   const unifiedSidebarItems = useMemo(
     () =>
-      buildUnifiedProblemList({
-        effectiveTabs,
-        effectiveActiveTabId,
-        view,
-        history,
-        filter: leftRailProblemFilter,
-        processingRecords: problemProcessingRecords,
-        analyzing,
-        activeProblemText: problemText,
-        hasActiveSimulation: active !== null,
-        loadingSampleId,
-      }),
+      leftRailProblemFilter === "all"
+        ? allUnifiedItems
+        : buildUnifiedProblemList({
+            effectiveTabs,
+            effectiveActiveTabId,
+            view,
+            history,
+            filter: leftRailProblemFilter,
+            processingRecords: problemProcessingRecords,
+            analyzing,
+            activeProblemText: problemText,
+            hasActiveSimulation: active !== null,
+            loadingSampleId,
+          }),
     [
+      allUnifiedItems,
       effectiveTabs,
       effectiveActiveTabId,
       view,
@@ -770,6 +776,23 @@ export function LeftSidebar() {
       loadingSampleId,
     ],
   );
+
+  const recoveredStepByTabId = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const item of allUnifiedItems) {
+      const tab = item.openTab;
+      if (!tab || tab.kind === "draft") continue;
+      if (tabStepProgress[tab.id]?.total) continue;
+      const key =
+        tab.sampleId || tab.historyId || tab.active?.envelope?.simulation_id || tab.id;
+      if (!key) continue;
+      const recovered = loadLearnerRecoverySnapshot(key);
+      if (typeof recovered?.stepIndex === "number") {
+        map.set(tab.id, recovered.stepIndex);
+      }
+    }
+    return map;
+  }, [allUnifiedItems, tabStepProgress]);
 
   const hasAnyTrackedProblems = useMemo(
     () =>
@@ -918,7 +941,11 @@ export function LeftSidebar() {
         seenSampleIds.add(item.openTab.sampleId);
       }
       seenTitles.add(foldVietnamese(item.title));
-      const sub = formatUnifiedProblemSubtitle(item, tabStepProgress);
+      const sub = formatUnifiedProblemSubtitle(
+        item,
+        tabStepProgress,
+        recoveredStepByTabId,
+      );
       const badgeText = item.isCurrentActiveTab
         ? "Đang xem"
         : item.isOpenInTab
@@ -1016,7 +1043,7 @@ export function LeftSidebar() {
     if (!curState.analyzing) {
       setProblemText("");
       historyStore.clearDraftText();
-      clearSavedDraftAttachments();
+      clearRegisteredDraftAttachments();
     }
     goHome();
     closeMobileIfOpen();
@@ -1725,7 +1752,7 @@ export function LeftSidebar() {
                           return;
                         }
                         clearIntendedDestination();
-                        clearSavedDraftAttachments();
+                        clearRegisteredDraftAttachments();
                         if (useAppStore.getState().view !== "library") {
                           enterGuestWorkspaceAfterLogout();
                         }

@@ -465,7 +465,10 @@ describe("AXO Master Continuation §4–§6: Root-Cause Runtime Recovery, Fault 
     expect(foundWebglEffectDeps).toBe(true);
     expect(foundTerminalLatchGuard).toBe(true);
     expect(foundRafCancelAndGlobalCleanup).toBe(true);
-    expect(viewSrc).toMatch(/const nhom = nhanChungRef\.current;[\s\S]{0,160}?disposeScene3DObject\(con\)/);
+    const nhanChungIdx = viewSrc.indexOf("const nhom = nhanChungRef.current;");
+    expect(nhanChungIdx).toBeGreaterThan(-1);
+    const nhanChungBlock = viewSrc.slice(nhanChungIdx, viewSrc.indexOf("useEffect(", nhanChungIdx + 1));
+    expect(nhanChungBlock).toMatch(/disposeScene3DObject\(con\)/);
 
     // Lock MAJOR-5: disposeScene3DObject disposes SpriteMaterial.map & alphaMap textures (e.g., Oxyz axis CanvasTextures)
     const mapTex = new THREE.Texture();
@@ -795,7 +798,8 @@ describe("AXO Master Continuation §4–§6: Root-Cause Runtime Recovery, Fault 
         initialSelectedId="thiet_dien"
       />,
     );
-    expect(step0Html).not.toContain('data-context-object="thiet_dien"');
+    expect(step0Html).not.toContain('data-selected-object="thiet_dien"');
+    expect(step0Html).not.toContain('class="context-object-card"');
 
     // Valid synthesized sub-entity (`chop::face:0`) MUST be preserved at the final step (`MAJOR-R2-3`)!
     const subEntityHtml = renderToString(
@@ -806,7 +810,8 @@ describe("AXO Master Continuation §4–§6: Root-Cause Runtime Recovery, Fault 
         initialSelectedId="chop::face:0"
       />,
     );
-    expect(subEntityHtml).toContain('data-context-object="chop::face:0"');
+    expect(subEntityHtml).toContain('data-selected-object="chop::face:0"');
+    expect(subEntityHtml).not.toContain('class="context-object-card"');
 
     // Pending-step given quantity pill MUST render `disabled` and reject `initialSelectedId` at step 0 (`MAJOR-R2-3`)
     const pendingQtyScene: Scene3D = {
@@ -866,7 +871,7 @@ describe("AXO Master Continuation §4–§6: Root-Cause Runtime Recovery, Fault 
         initialSelectedId="q_sa_future"
       />,
     );
-    expect(pendingStep0Html).not.toContain('data-context-object="q_sa_future"');
+    expect(pendingStep0Html).not.toContain('data-selected-object="q_sa_future"');
     expect(pendingStep0Html).toMatch(
       /class="dock-given-param-pill"[^>]*data-given-param-id="q_sa_future"[^>]*data-given-param-status="pending_step"[^>]*disabled/,
     );

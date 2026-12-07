@@ -94,7 +94,7 @@ export function AxoScrollbar({ targetRef, className = "" }: AxoScrollbarProps) {
     }
   }, [updateThumb]);
 
-  // Scroll and resize listener
+  // Scroll and resize listener (coalesced per animation frame)
   useEffect(() => {
     const isWindow = !targetRef || !targetRef.current;
     const scrollTarget = isWindow ? window : targetRef?.current;
@@ -102,12 +102,25 @@ export function AxoScrollbar({ targetRef, className = "" }: AxoScrollbarProps) {
 
     updateThumb();
 
+    let thumbRafId: number | null = null;
+    const scheduleThumbUpdate = () => {
+      if (thumbRafId !== null) return;
+      thumbRafId = window.requestAnimationFrame(() => {
+        thumbRafId = null;
+        updateThumb();
+      });
+    };
+
     const handleScroll = () => {
-      showThumb();
+      if (thumbRafId !== null) return;
+      thumbRafId = window.requestAnimationFrame(() => {
+        thumbRafId = null;
+        showThumb();
+      });
     };
 
     const handleResize = () => {
-      updateThumb();
+      scheduleThumbUpdate();
     };
 
     scrollTarget.addEventListener("scroll", handleScroll, { passive: true });
@@ -117,7 +130,7 @@ export function AxoScrollbar({ targetRef, className = "" }: AxoScrollbarProps) {
     let ro: ResizeObserver | null = null;
     if (typeof ResizeObserver !== "undefined") {
       ro = new ResizeObserver(() => {
-        updateThumb();
+        scheduleThumbUpdate();
       });
       if (isWindow && document.body) {
         ro.observe(document.body);
@@ -130,6 +143,7 @@ export function AxoScrollbar({ targetRef, className = "" }: AxoScrollbarProps) {
       scrollTarget.removeEventListener("scroll", handleScroll);
       window.removeEventListener("resize", handleResize);
       if (ro) ro.disconnect();
+      if (thumbRafId !== null) window.cancelAnimationFrame(thumbRafId);
       if (hideTimerRef.current) clearTimeout(hideTimerRef.current);
     };
   }, [targetRef, showThumb, updateThumb]);

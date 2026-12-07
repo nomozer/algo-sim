@@ -74,3 +74,26 @@
   - Khẳng định `PROVED` bắt buộc phải có hash bằng chứng máy đi kèm.
 - **Bảo mật & Tối giản:** Không lưu API key, token bí mật, traceback thô hoặc model output raw vào tài liệu hay git tree.
 - **Đo lường có trần:** Mọi request live ra provider bên ngoài phải đăng ký trước ngân sách và luật dừng bắt buộc.
+
+---
+
+## 5. Storage Governance & Link-Safe Cleanup
+
+- **Single Source of Truth & Tính khả chuyển (`<storage_root>`):** Tài liệu chuẩn hóa của kho dùng tham chiếu khả chuyển `<storage_root>`; ánh xạ cục bộ của máy và trạng thái thực tế nằm tại `<storage_root>/storage-manifest.json` và `<storage_root>/governance/STORAGE_POLICY.md` (không nhân bản đường dẫn cá nhân của máy vào tài liệu công khai trong repo). Phân biệt rạch ròi: quy tắc toàn repo, cấu hình máy cục bộ, kho nghiên cứu (`research`), kho bằng chứng (`evidence`), lưu trữ tạm có thể tái tạo (`temp`), điểm khôi phục (`checkpoints`/`archives`), và hạ tầng production.
+- **Tôn trọng đường dẫn & Bảo toàn:** Dùng `active_path` đã xác minh cho runtime hiện tại; lưu kết quả nghiên cứu và minh chứng duy nhất vào `<storage_root>`, không lưu dữ liệu duy nhất trong `Windows Temp`. Không mặc định tạo `git bundle` toàn repo sau mỗi tác vụ; kiểm tra `worktree_registry` trước khi tạo worktree mới; ưu tiên `sparse-checkout` nếu tác vụ không cần `docs/evaluation/geometry`; kiểm tra dung lượng trống (`G04`); báo cáo mâu thuẫn giữa manifest và đĩa thay vì suy đoán.
+- **Quy trình bắt buộc khi dọn thư mục hoặc retire worktree (11 bước an toàn link):**
+  1. Xác định chính xác quyền sở hữu (ownership) của từng thư mục/tệp.
+  2. Kiểm tra tiến trình và file handle đang mở (`Get-CimInstance` / process lock).
+  3. Kiểm tra danh sách registered worktrees (`git worktree list --porcelain`) và active sessions.
+  4. Liệt kê mọi NTFS junction, symbolic link và reparse point **không đệ quy xuyên qua link** (`lstat` / `os.scandir`).
+  5. Phân giải canonical targets của mọi link phát hiện được.
+  6. Phân loại `protected_assets` (`.venv`, `node_modules`, model weights, dataset, archives, checkpoints).
+  7. Xác minh checkpoint hoặc release provenance trước khi xóa.
+  8. Xác minh khả năng khôi phục và tính nguyên vẹn checksum.
+  9. **Tháo link trước khi xóa cây thư mục** bằng thao tác không đi xuyên vào đích (`os.rmdir` / `[System.IO.Directory]::Delete($link, $false)` với NTFS junction và directory symlink trên Windows; `os.unlink` với file symlink hoặc symlink POSIX).
+  10. Xác minh toàn bộ canonical targets vẫn tồn tại và nguyên vẹn.
+  11. Chỉ sau đó mới xóa cây thư mục thuộc ownership đã xác nhận.
+- **Phân định phạm vi giữa Policy, Procedure & Helper kỹ thuật:**
+  - *Storage Governance Policy & 11 bước trên* (`<storage_root>/governance/STORAGE_POLICY.md`) là chuẩn quy trình cho con người và agent khi thao tác cây thư mục/worktree thật.
+  - *Helper kỹ thuật* (`backend/tests/_temp_resource_hygiene.py`) chỉ bảo vệ vòng đời tài nguyên tạm do `pytest` / fixture đăng ký trong sandbox được phép (`allowed_temp_root`, kiểm cả đường dẫn từ vựng lẫn canonical, phân loại `st_reparse_tag`, khóa định danh `st_dev`/`st_ino` + `process_instance_token`, fail-closed khi `OSError`/lệch sở hữu/khóa SQLite/skip hạ tầng). Helper này **không** chặn được lệnh OS/shell chạy trực tiếp bên ngoài helper; trên Windows (không có `dir_fd`), thao tác kiểm-rồi-xóa theo đường dẫn vẫn giữ cửa sổ race rất hẹp ở mức OS nếu tiến trình ngoài cố tình tráo đối tượng trong `%TEMP%` giữa lúc kiểm tra và xóa (trên POSIX dùng `dir_fd` + `O_NOFOLLOW`).
+- **Cấm tuyệt đối khi dọn dẹp:** Không xóa đệ quy (`rm -rf`, `Remove-Item -Recurse`, `shutil.rmtree`) trên cây chứa link chưa phân loại; không chạy `git worktree remove` trước khi tháo shared junctions (sự cố `2026-12-07`: `git worktree remove` đi xuyên qua junction `backend/.venv` vào `WT-MAIN`); không chạy `takeown` hoặc nới ACL để cưỡng chế xóa vùng chưa xác minh; không xóa đích của junction/symlink chỉ vì link nằm trong thư mục cần dọn.

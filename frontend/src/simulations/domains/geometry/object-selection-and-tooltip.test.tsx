@@ -34,7 +34,7 @@ function prepareScene(raw: Scene3D) {
 }
 
 describe("Object Selection, Pointer Tap Tracking & Verified Hover Tooltip", () => {
-  it("omits Isolate/Hide controls and restore banner while rendering V9.4.17 Xem quan hệ and Định vị actions", () => {
+  it("omits object information card and Isolate/Hide controls while tracking selected identity on #ws-dock", () => {
     const sample = extractCatalogSample("chop-thiet-dien-ba-diem");
     const raw = sampleRawScene(sample);
     const { disp } = prepareScene(raw);
@@ -55,8 +55,10 @@ describe("Object Selection, Pointer Tap Tracking & Verified Hover Tooltip", () =
           initialSelectedId={selId}
         />,
       );
-      expect(html).toContain('class="context-object-card"');
-      expect(html).toContain('id="btn-clear-pick"');
+      expect(html).not.toContain('class="context-object-card"');
+      expect(html).not.toContain('id="dock-context-object-mount"');
+      expect(html).not.toContain('id="btn-clear-pick"');
+      expect(html).toContain(`data-selected-object="${selId}"`);
       expect(html).not.toContain('id="btn-card-isolate"');
       expect(html).not.toContain('id="btn-card-hide"');
       expect(html).not.toContain('id="dock-visibility-restore-bar"');
@@ -66,8 +68,6 @@ describe("Object Selection, Pointer Tap Tracking & Verified Hover Tooltip", () =
       expect(html).not.toContain("Hiện lại toàn hình");
       expect(html).not.toContain("Hiện lại tất cả");
       expect(html).not.toContain("Tập trung");
-      expect(html).toContain("Xem quan hệ");
-      expect(html).toContain("Định vị");
     }
   });
 

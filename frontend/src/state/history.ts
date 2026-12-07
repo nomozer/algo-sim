@@ -1,6 +1,5 @@
 import type { SimulationEnvelope, VisualMode } from "../simulations/types";
-import { hopLeScene3D } from "../simulations/domains/geometry/scene3d-model";
-import { normalizeCylinderEnvelopeTitle } from "../simulations/domains/geometry/scene3d-metadata";
+import { hopLeScene3D, normalizeCylinderEnvelopeTitle } from "../simulations/domains/geometry/scene3d-validate";
 import { hybridViewCua, kiemHybridView, KHOA_HYBRID_VIEW } from "../simulations/domains/geometry/hybrid-preview-adapter";
 
 /**
@@ -261,6 +260,7 @@ export interface HistoryStore {
   clearProcessingRecords(): void;
   readDraftText(): string;
   writeDraftText(text: string): void;
+  flushDraftText?(): void;
   clearDraftText(): void;
   remove(id: string): void;
   clear(): void;
@@ -388,7 +388,42 @@ export function createHistoryStore(storage: StorageLike | null): HistoryStore {
     }
   }
 
+  let pendingDraftMirror: string | null = null;
+  let draftSyncTimer: ReturnType<typeof setTimeout> | null = null;
+  let draftFlushRegistered = false;
+
+  function persistDraftTextNow(text: string): void {
+    if (storage) {
+      try {
+        storage.setItem(PROBLEM_DRAFT_STORAGE_KEY, text);
+      } catch {
+        /* bỏ qua êm */
+      }
+    }
+    const ss = getSessionStorageSafe();
+    if (ss) {
+      try {
+        ss.setItem(PROBLEM_DRAFT_STORAGE_KEY, text);
+      } catch {
+        /* bỏ qua êm */
+      }
+    }
+  }
+
+  function flushPendingDraftSync(): void {
+    if (draftSyncTimer !== null) {
+      clearTimeout(draftSyncTimer);
+      draftSyncTimer = null;
+    }
+    if (pendingDraftMirror !== null) {
+      persistDraftTextNow(pendingDraftMirror);
+    }
+  }
+
   function readDraftTextRaw(): string {
+    if (pendingDraftMirror !== null) {
+      return pendingDraftMirror;
+    }
     const ss = getSessionStorageSafe();
     try {
       const fromStorage = storage?.getItem(PROBLEM_DRAFT_STORAGE_KEY) ?? null;
@@ -411,24 +446,40 @@ export function createHistoryStore(storage: StorageLike | null): HistoryStore {
       clearDraftTextRaw();
       return;
     }
-    if (storage) {
-      try {
-        storage.setItem(PROBLEM_DRAFT_STORAGE_KEY, text);
-      } catch {
-        /* bỏ qua êm */
+    pendingDraftMirror = text;
+    if (
+      !draftFlushRegistered &&
+      typeof window !== "undefined" &&
+      typeof window.addEventListener === "function"
+    ) {
+      draftFlushRegistered = true;
+      window.addEventListener("pagehide", flushPendingDraftSync);
+      window.addEventListener("beforeunload", flushPendingDraftSync);
+      if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "hidden") {
+            flushPendingDraftSync();
+          }
+        });
       }
     }
-    const ss = getSessionStorageSafe();
-    if (ss) {
-      try {
-        ss.setItem(PROBLEM_DRAFT_STORAGE_KEY, text);
-      } catch {
-        /* bỏ qua êm */
-      }
+    if (draftSyncTimer !== null) {
+      clearTimeout(draftSyncTimer);
     }
+    draftSyncTimer = setTimeout(() => {
+      draftSyncTimer = null;
+      if (pendingDraftMirror !== null) {
+        persistDraftTextNow(pendingDraftMirror);
+      }
+    }, 250);
   }
 
   function clearDraftTextRaw(): void {
+    if (draftSyncTimer !== null) {
+      clearTimeout(draftSyncTimer);
+      draftSyncTimer = null;
+    }
+    pendingDraftMirror = null;
     if (storage) {
       try {
         storage.removeItem(PROBLEM_DRAFT_STORAGE_KEY);
@@ -801,6 +852,10 @@ export function createHistoryStore(storage: StorageLike | null): HistoryStore {
       writeDraftTextRaw(text);
     },
 
+    flushDraftText() {
+      flushPendingDraftSync();
+    },
+
     clearDraftText() {
       clearDraftTextRaw();
     },
@@ -820,6 +875,11 @@ export function createHistoryStore(storage: StorageLike | null): HistoryStore {
     },
 
     clear() {
+      if (draftSyncTimer !== null) {
+        clearTimeout(draftSyncTimer);
+        draftSyncTimer = null;
+      }
+      pendingDraftMirror = null;
       if (storage) {
         try {
           for (const k of itemKeys(storage)) storage.removeItem(k);

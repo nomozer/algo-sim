@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToString } from "react-dom/server";
 import { AuthPageView } from "./AuthGate";
 import { canonicalPathForView, resolveLocationRoute } from "./AxoErrorExperience";
+import { executePostAuthRestorationAndPendingSave } from "./landing/landing-geometry-data";
 import { useToastStore } from "./TopNav";
 import { useAppStore } from "../state/store";
 import { useAuthStore } from "../state/auth";
@@ -486,5 +487,17 @@ describe("Xác minh email và khôi phục mật khẩu", () => {
     expect(authPageSrc).toContain("forgotOtpBusyRef");
     expect(authPageSrc).toContain("resetSendingRef");
     expect(authPageSrc).toContain("useAuthStore.getState().busy");
+  });
+
+  it("giữ nguyên màn hình /verify-email khi tải lại phiên chưa xác minh, chỉ rời đi khi cho phép bỏ qua", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => json({ items: [] })));
+    useAppStore.getState().setView("verify");
+    const unverified = { ...STUDENT, emailVerified: false };
+    useAuthStore.setState({ user: unverified, lastVerificationStatus: null });
+    await executePostAuthRestorationAndPendingSave(unverified, { fromSessionBootstrap: true });
+    expect(useAppStore.getState().view).toBe("verify");
+
+    await executePostAuthRestorationAndPendingSave(unverified, { allowDeferredVerify: true });
+    expect(useAppStore.getState().view).toBe("home");
   });
 });

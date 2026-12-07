@@ -93,16 +93,18 @@ def _history_payload(
 
 
 def _verify_user(email: str, *, role: str = "student") -> int:
+    from app.accounts import tokens as account_tokens
+
     with accounts_router.SessionLocal() as db:
         u = db.execute(select(User).where(User.email == email)).scalar_one()
         u.role = role
         meta = db.execute(select(UserAccountMeta).where(UserAccountMeta.user_id == u.id)).scalar_one_or_none()
         if meta is None:
-            meta = UserAccountMeta(user_id=u.id, status="active", email_verified=True)
+            meta = UserAccountMeta(user_id=u.id, status="active")
             db.add(meta)
         else:
             meta.status = "active"
-            meta.email_verified = True
+        account_tokens.mark_email_verified(db, u, method="test")
         db.commit()
         return u.id
 

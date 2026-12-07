@@ -10,10 +10,7 @@ import type {
   GeometryTemplateId,
   VerifiedTemplateLabels,
 } from "../components/geometry2d/templates";
-import {
-  geometryStepCount,
-  hopLeScene3D,
-} from "../simulations/domains/geometry/scene3d-model";
+import { geometryStepCountLite, hopLeScene3D } from "../simulations/domains/geometry/scene3d-validate";
 import { getSimulation } from "../simulations/registry";
 import type { Domain, SimulationEnvelope } from "../simulations/types";
 import { historyIdOf } from "../state/history";
@@ -963,7 +960,7 @@ export function stepCountOfEnvelopeLite(envelope: SimulationEnvelope): number {
   }
   const scene3d = (envelope as { scene3d?: unknown }).scene3d;
   if (hopLeScene3D(scene3d)) {
-    const count3d = geometryStepCount(scene3d);
+    const count3d = geometryStepCountLite(scene3d);
     if (count3d > 0) return count3d;
   }
   const mod = getSimulation(envelope.simulation_id);

@@ -6,9 +6,9 @@ import {
 } from "../data/offline-catalog";
 import {
   geometryStepCount,
-  hopLeScene3D,
   type Scene3D,
 } from "../simulations/domains/geometry/scene3d-model";
+import { hopLeScene3D } from "../simulations/domains/geometry/scene3d-validate";
 import { buildPedagogicalConstructionPlan } from "../simulations/domains/geometry/scene3d-semantic-policy";
 import { withSubEntities } from "../simulations/domains/geometry/scene3d-subentities";
 import { getSimulation } from "../simulations/registry";

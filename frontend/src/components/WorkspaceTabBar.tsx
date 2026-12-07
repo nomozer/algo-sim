@@ -21,13 +21,13 @@ import {
   type ProjectedWorkspaceTab,
 } from "../state/workspace-tab-identity";
 import { GeometryFamilyIcon } from "./family-icons";
-import { IconSidebarCollapsedTrigger } from "./LeftSidebar";
 import {
   IconChevronRight,
   IconClose,
   IconFileDoc,
   IconLibrary,
   IconPlus,
+  IconSidebarCollapsedTrigger,
 } from "./icons";
 
 export interface WorkspaceTabBarProps {

@@ -418,6 +418,14 @@ export function IconSidebarPanel() {
   );
 }
 
+export function IconSidebarToggle() {
+  return <IconSidebarPanel />;
+}
+
+export function IconSidebarCollapsedTrigger() {
+  return <IconSidebarToggle />;
+}
+
 /** Ba chấm ngang (More / Tùy chọn xuất mô phỏng) — P3.1. */
 export const IconMoreHorizontal = ({ size = 19, strokeWidth = 1.85, className }: IconProps) => (
   <Svg size={size} strokeWidth={strokeWidth} className={className}>

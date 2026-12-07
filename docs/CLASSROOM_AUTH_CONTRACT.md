@@ -91,3 +91,7 @@ ALGOSIM_TEACHER_SIGNUP_CODE=<mã do trường cấp>
 (Classroom / Live Session đã gỡ vĩnh viễn khỏi HTTP và UI ở V1),
 `frontend/scripts/accept-live-classroom.mjs` hiện fail-closed với
 `CLASSROOM_FEATURE_RETIRED` (`exit 2`).
+
+> **Cập nhật 2026-12-06 (`product-functional-completion`):**
+> - **Resend & Vòng đời tài khoản:** bổ sung đặt chỗ & hoàn tác quota gửi mail theo giờ + 24 giờ (`EMAIL_MAX_PER_DAY`, `_reserve_volume_slot` / `_release_volume_slot` chỉ hoàn khi `is_definite_non_delivery(result)` là `True`; giữ slot/token với lỗi đường truyền/5xx mơ hồ; đếm RAM theo từng worker), phản hồi chống dò email/OTP (`anti-enumeration`) & giới hạn độ dài mật khẩu `MAX_PASSWORD_LENGTH`, giữ nguyên hợp đồng `emailReadiness` (`5` khóa) kèm `emailDiagnostics`.
+> - **Admin & Hạn mức vận hành:** `GET /api/admin/overview` chạy probe `SELECT 1` độc lập, trả `alembicHead`/`alembicUpToDate` động qua `ScriptDirectory`, `dbPoolSupported` (SQLite không áp dụng pool), giá trị nullable `None` khi mất kết nối bảng đếm & `localOcrAvailable`; `PUT /api/admin/settings` thực thi nghiêm `guestTrialLimit`, `allowNewRegistrations` (`403` công khai / Admin vẫn tạo `200`), `maintenanceMode` (`503` non-admin, phản ánh trên `/api/health` & `/api/auth/me`); `PATCH /api/admin/users/:id` (`AdminUpdateUserBody`) xác thực chặt `422` (`bonusQuotaToday` `0..500`, `dailyLimit`/`customDailyLimit` `1..1000`, `tokenCap` `1000..10000000`, chặn `bool`) và sửa hồ sơ inline.

@@ -382,17 +382,17 @@ describe("Axo V2.7 Phase B — Header Logo, Homepage, Library & History (P3–P8
     expect(wsHtml).toContain('id="btn-display-pop"');
     expect(wsHtml).toContain('id="btn-tb-collapse"');
 
-    // 5. Unified Study Dock (#ws-dock) — Phase C.1 P6.6: không còn nút trùng lặp #btn-toggle-prob-sec
+    // 5. Unified Study Dock (#ws-dock) — Phase C.1 P6.6 & IGE card removal: không còn #btn-toggle-prob-sec hay .context-object-card
     expect(wsHtml).toContain('id="ws-dock"');
     expect(wsHtml).not.toContain('id="btn-toggle-prob-sec"');
     expect(wsHtml).not.toContain('id="btn-collapse-dock"');
     expect(wsHtml).toContain('id="dock-prob-statement"');
-    expect(wsHtml).toContain('id="dock-context-object-mount"');
+    expect(wsHtml).not.toContain('id="dock-context-object-mount"');
     expect(wsHtml).toContain('id="dock-steps-counter"');
     expect(wsHtml).toContain('id="dock-steps-ul"');
     expect(wsHtml).toContain('id="dock-entities-pills"');
 
-    // 6. Contextual Selected Object Card khi chọn một đối tượng thực tế của Scene3D
+    // 6. Selecting a Scene3D object keeps right dock card-free (data-selected-object only, no layout shift)
     const firstObjId = scene.objects[0]?.id ?? null;
     const selectedHtml = renderToString(
       <AxoWorkspaceV62
@@ -404,8 +404,9 @@ describe("Axo V2.7 Phase B — Header Logo, Homepage, Library & History (P3–P8
         initialPaExpanded={true}
       />,
     );
-    expect(selectedHtml).toContain('class="context-object-card"');
-    expect(selectedHtml).toContain('id="btn-clear-pick"');
+    expect(selectedHtml).not.toContain('class="context-object-card"');
+    expect(selectedHtml).not.toContain('id="btn-clear-pick"');
+    expect(selectedHtml).toContain(`data-selected-object="${firstObjId}"`);
     expect(selectedHtml).not.toContain("Chỉ xem phần này");
     expect(selectedHtml).not.toContain("Ẩn đối tượng");
     expect(selectedHtml).toContain('class="tb-display-popover tb-popover is-open"');

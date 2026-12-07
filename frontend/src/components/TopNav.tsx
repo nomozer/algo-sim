@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { create } from "zustand";
 import { useAppStore, type AppView } from "../state/store";
 import { useAuthStore } from "../state/auth";
-import { clearIntendedDestination } from "./landing/landing-geometry-data";
+import { clearIntendedDestination } from "../state/auth-navigation-context";
 import {
   IconAlert,
   IconAxoLogo,

@@ -18,6 +18,8 @@ export interface ServerHealth {
   localSlmReady?: boolean;
   localSlmModel?: string | null;
   routeMode?: string;
+  maintenanceMode?: boolean;
+  allowNewRegistrations?: boolean;
 }
 
 export function isAiAvailable(health: ServerHealth | null | "loading"): boolean {
@@ -280,14 +282,74 @@ async function postJsonWithBoundedRetry<T>(
   }
 }
 
-export async function fetchHealth(): Promise<ServerHealth | null> {
-  try {
-    const res = await fetch("/api/health", { credentials: "include" });
-    if (!res.ok) return null;
-    return (await res.json()) as ServerHealth;
-  } catch {
-    return null;
+const HEALTH_CACHE_TTL_MS = 30_000;
+let cachedHealthValue: ServerHealth | null = null;
+let cachedHealthExpiresAt = 0;
+let inFlightHealthPromise: Promise<ServerHealth | null> | null = null;
+
+export function resetHealthCache(): void {
+  cachedHealthValue = null;
+  cachedHealthExpiresAt = 0;
+  inFlightHealthPromise = null;
+}
+
+function raceWithAbort<T>(promise: Promise<T>, signal?: AbortSignal): Promise<T | null> {
+  if (!signal) return promise;
+  if (signal.aborted) return Promise.resolve(null);
+  return new Promise<T | null>((resolve, reject) => {
+    const onAbort = () => resolve(null);
+    signal.addEventListener("abort", onAbort, { once: true });
+    promise.then(
+      (val) => {
+        signal.removeEventListener("abort", onAbort);
+        resolve(val);
+      },
+      (err) => {
+        signal.removeEventListener("abort", onAbort);
+        reject(err);
+      },
+    );
+  });
+}
+
+export async function fetchHealth(
+  forceRefresh = false,
+  signal?: AbortSignal,
+): Promise<ServerHealth | null> {
+  if (signal?.aborted) return null;
+  const now = Date.now();
+  if (!forceRefresh && cachedHealthValue !== null && now < cachedHealthExpiresAt) {
+    return cachedHealthValue;
   }
+  if (!forceRefresh && inFlightHealthPromise) {
+    return raceWithAbort(inFlightHealthPromise, signal);
+  }
+  const pending: Promise<ServerHealth | null> = (async (): Promise<ServerHealth | null> => {
+    try {
+      const res = await fetch("/api/health", { credentials: "include" });
+      if (!res.ok) {
+        cachedHealthValue = null;
+        cachedHealthExpiresAt = 0;
+        return null;
+      }
+      const data = (await res.json()) as ServerHealth;
+      cachedHealthValue = data;
+      cachedHealthExpiresAt = Date.now() + HEALTH_CACHE_TTL_MS;
+      return data;
+    } catch {
+      cachedHealthValue = null;
+      cachedHealthExpiresAt = 0;
+      return null;
+    } finally {
+      queueMicrotask(() => {
+        if (inFlightHealthPromise === pending) {
+          inFlightHealthPromise = null;
+        }
+      });
+    }
+  })();
+  inFlightHealthPromise = pending;
+  return raceWithAbort(pending, signal);
 }
 
 /** Pipeline phân tích: đầu vào chuẩn hóa text/document/code/image (M4), có retry giới hạn cho lỗi mạng/gateway tạm thời.

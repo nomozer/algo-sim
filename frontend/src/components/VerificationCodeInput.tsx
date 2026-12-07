@@ -189,7 +189,7 @@ export function VerificationCodeInput({
     if (e.key === "Backspace" && selStart === selEnd && selStart === 0 && len > 0) {
       return;
     }
-    if (e.key === "Enter" && len === length) {
+    if (e.key === "Enter" && len === length && !isError && lastSubmittedRef.current !== normalized) {
       e.preventDefault();
       lastSubmittedRef.current = normalized;
       onCompleteRef.current?.(normalized);

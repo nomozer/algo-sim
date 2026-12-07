@@ -63,7 +63,10 @@ def set_email_transport(transport: Transport | None) -> None:
 
 
 def _env(name: str) -> str:
-    return os.getenv(name, "").strip()
+    val = os.getenv(name, "").strip()
+    if len(val) >= 2 and val[0] == val[-1] and val[0] in ("'", '"'):
+        return val[1:-1].strip()
+    return val
 
 
 def _truthy(raw: str) -> bool:
@@ -104,10 +107,26 @@ def readiness() -> dict:
     """Trạng thái cấu hình — chỉ boolean và mã lỗi, không có giá trị bí mật."""
     provider = email_provider()
     sender = _sender()
+    raw_app_url = _env("ALGOSIM_PUBLIC_APP_URL")
     app_url = public_app_url()
+    otp_secret_configured = bool(_env("ALGOSIM_OTP_SECRET") or _env("APP_SESSION_SECRET"))
+    warnings: list[str] = []
+    if not raw_app_url:
+        warnings.append("PUBLIC_APP_URL_DEFAULT_LOCALHOST")
+    if not otp_secret_configured:
+        warnings.append("OTP_SECRET_EPHEMERAL_FALLBACK")
     issues: list[str] = []
     if _TEST_TRANSPORT is not None:
-        return {"provider": "test", "enabled": True, "available": True, "issues": [], "publicAppUrl": app_url}
+        return {
+            "provider": "test",
+            "enabled": True,
+            "available": True,
+            "issues": [],
+            "warnings": warnings,
+            "publicAppUrl": app_url,
+            "publicAppUrlConfigured": bool(raw_app_url),
+            "otpSecretConfigured": otp_secret_configured,
+        }
     if provider == "resend":
         enabled = _truthy(_env("EMAIL_ENABLED"))
         if not enabled:
@@ -134,8 +153,11 @@ def readiness() -> dict:
         "enabled": enabled,
         "available": not issues,
         "issues": issues,
+        "warnings": warnings,
         "senderDomain": sender_addr.split("@", 1)[1] if "@" in sender_addr else None,
         "publicAppUrl": app_url,
+        "publicAppUrlConfigured": bool(raw_app_url),
+        "otpSecretConfigured": otp_secret_configured,
     }
 
 
@@ -149,7 +171,31 @@ def email_available() -> bool:
 _VOLUME_LOCK = threading.Lock()
 _RECIPIENT_SENDS: dict[str, deque[float]] = {}
 _GLOBAL_SENDS: deque[float] = deque()
+_GLOBAL_DAILY_SENDS: deque[float] = deque()
 _WINDOW_S = 3600.0
+_DAY_WINDOW_S = 86400.0
+# Các mã thất bại chắc chắn nhà cung cấp CHƯA tiếp nhận (an toàn hoàn slot/rollback token).
+# Các lỗi mơ hồ (PROVIDER_TIMEOUT, PROVIDER_NETWORK_ERROR, TRANSPORT_EXCEPTION, 5xx) KHÔNG tự hoàn slot
+# vì nhà cung cấp có thể đã nhận và gửi thư trên đường truyền.
+_DEFINITE_NON_DELIVERY_REASONS = frozenset({
+    "EMAIL_NOT_CONFIGURED",
+    "EMAIL_VOLUME_LIMIT",
+    "PROVIDER_RATE_LIMITED",
+    "PROVIDER_HTTP_400",
+    "PROVIDER_HTTP_401",
+    "PROVIDER_HTTP_403",
+    "PROVIDER_HTTP_404",
+    "PROVIDER_HTTP_422",
+})
+
+
+def is_definite_non_delivery(result: SendResult) -> bool:
+    """Chỉ True khi chắc chắn nhà cung cấp từ chối / chưa từng gửi thư (an toàn để hoàn slot & thu hồi token)."""
+    if result.status in ("unavailable", "throttled"):
+        return True
+    if result.status != "failed":
+        return False
+    return (result.reason or "") in _DEFINITE_NON_DELIVERY_REASONS
 
 
 def _int_env(name: str, default: int, low: int, high: int) -> int:
@@ -163,28 +209,65 @@ def reset_volume_limits() -> None:
     with _VOLUME_LOCK:
         _RECIPIENT_SENDS.clear()
         _GLOBAL_SENDS.clear()
+        _GLOBAL_DAILY_SENDS.clear()
 
 
-def _reserve_volume(recipient: str) -> bool:
+def _reserve_volume_slot(recipient: str) -> float | None:
     per_recipient = _int_env("EMAIL_MAX_PER_RECIPIENT_PER_HOUR", 5, 1, 50)
     global_cap = _int_env("EMAIL_MAX_PER_HOUR", 200, 1, 10000)
+    daily_cap = _int_env("EMAIL_MAX_PER_DAY", 100, 1, 100000)
     now = time.monotonic()
     cutoff = now - _WINDOW_S
+    day_cutoff = now - _DAY_WINDOW_S
     key = recipient.strip().lower()
     with _VOLUME_LOCK:
         while _GLOBAL_SENDS and _GLOBAL_SENDS[0] <= cutoff:
             _GLOBAL_SENDS.popleft()
+        while _GLOBAL_DAILY_SENDS and _GLOBAL_DAILY_SENDS[0] <= day_cutoff:
+            _GLOBAL_DAILY_SENDS.popleft()
         dq = _RECIPIENT_SENDS.setdefault(key, deque())
         while dq and dq[0] <= cutoff:
             dq.popleft()
-        if len(dq) >= per_recipient or len(_GLOBAL_SENDS) >= global_cap:
-            return False
+        if (
+            len(dq) >= per_recipient
+            or len(_GLOBAL_SENDS) >= global_cap
+            or len(_GLOBAL_DAILY_SENDS) >= daily_cap
+        ):
+            return None
         dq.append(now)
         _GLOBAL_SENDS.append(now)
+        _GLOBAL_DAILY_SENDS.append(now)
         if len(_RECIPIENT_SENDS) > 4096:
             for stale in [k for k, v in _RECIPIENT_SENDS.items() if not v or v[-1] <= cutoff]:
                 _RECIPIENT_SENDS.pop(stale, None)
-        return True
+        return now
+
+
+def _reserve_volume(recipient: str) -> bool:
+    return _reserve_volume_slot(recipient) is not None
+
+
+def _release_volume_slot(recipient: str, slot: float | None) -> None:
+    if slot is None:
+        return
+    key = recipient.strip().lower()
+    with _VOLUME_LOCK:
+        dq = _RECIPIENT_SENDS.get(key)
+        if dq:
+            try:
+                dq.remove(slot)
+            except ValueError:
+                pass
+            if not dq:
+                _RECIPIENT_SENDS.pop(key, None)
+        try:
+            _GLOBAL_SENDS.remove(slot)
+        except ValueError:
+            pass
+        try:
+            _GLOBAL_DAILY_SENDS.remove(slot)
+        except ValueError:
+            pass
 
 
 # ── Kênh gửi ────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -240,14 +323,18 @@ def send_email(msg: OutgoingEmail) -> SendResult:
     """Một lần thử, có timeout, không thử lại vô hạn. Không bao giờ ném lỗi ra ngoài."""
     if not email_available():
         result = SendResult("unavailable", reason="EMAIL_NOT_CONFIGURED")
-    elif not _reserve_volume(msg.to):
-        result = SendResult("throttled", reason="EMAIL_VOLUME_LIMIT")
     else:
-        transport = _TEST_TRANSPORT or (_smtp_transport if email_provider() == "smtp" else _resend_transport)
-        try:
-            result = transport(msg)
-        except Exception:  # noqa: BLE001 — kênh gửi lỗi không được làm hỏng yêu cầu HTTP
-            result = SendResult("failed", reason="TRANSPORT_EXCEPTION")
+        slot = _reserve_volume_slot(msg.to)
+        if slot is None:
+            result = SendResult("throttled", reason="EMAIL_VOLUME_LIMIT")
+        else:
+            transport = _TEST_TRANSPORT or (_smtp_transport if email_provider() == "smtp" else _resend_transport)
+            try:
+                result = transport(msg)
+            except Exception:  # noqa: BLE001 — kênh gửi lỗi không được làm hỏng yêu cầu HTTP
+                result = SendResult("failed", reason="TRANSPORT_EXCEPTION")
+            if is_definite_non_delivery(result):
+                _release_volume_slot(msg.to, slot)
     domain = msg.to.rsplit("@", 1)[-1].lower() if "@" in msg.to else "?"
     log_fn = _log.info if result.status == "accepted" else _log.warning
     log_fn(
