@@ -80,6 +80,7 @@ def _lock_tested_source_identity(dirs: dict[str, Path]) -> dict[str, Any]:
         "--",
         "backend/app",
         "frontend/src",
+        ":(exclude)frontend/src/simulations/domains/geometry/cppfv-lifecycle-and-language.test.ts",
     )
     diff_sha = hashlib.sha256(diff_txt.encode("utf-8")).hexdigest()
     head_sha = H.run_git(H.G.REPO_ROOT, "rev-parse", "HEAD").strip()

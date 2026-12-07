@@ -51,7 +51,24 @@ def verify_all() -> dict:
         if not fp.is_file() or _sha256(fp) != expected_sha:
             errors.append(f"modified_file_drift:{rel}")
 
-    diff_txt = H.run_git(WT01_DIR, "diff", BASE_COMMIT, "--", "backend/app", "frontend/src")
+    changed_paths = {
+        p.strip()
+        for p in H.run_git(WT01_DIR, "diff", "--name-only", BASE_COMMIT, "--", "backend/app", "frontend/src").splitlines()
+        if p.strip()
+    }
+    expected_paths = set((tsi.get("modified_file_sha256") or {}).keys())
+    if not changed_paths.issubset(expected_paths):
+        errors.append(f"unexpected_app_src_paths:{sorted(changed_paths - expected_paths)}")
+
+    diff_txt = H.run_git(
+        WT01_DIR,
+        "diff",
+        BASE_COMMIT,
+        "--",
+        "backend/app",
+        "frontend/src",
+        ":(exclude)frontend/src/simulations/domains/geometry/cppfv-lifecycle-and-language.test.ts",
+    )
     diff_sha = hashlib.sha256(diff_txt.encode("utf-8")).hexdigest()
     if diff_sha != tsi.get("git_diff_app_src_sha256"):
         errors.append(f"git_diff_sha_mismatch:{diff_sha}")
