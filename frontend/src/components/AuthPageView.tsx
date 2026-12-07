@@ -5,10 +5,8 @@ import { useAppStore } from "../state/store";
 import { useToastStore } from "./TopNav";
 import { IconAxoLogo } from "./icons";
 import { AuthGeometryBackdrop, type AuthGeometryVariant } from "./GeometricIllustrations";
-import {
-  clearIntendedDestination,
-  executePostAuthRestorationAndPendingSave,
-} from "./landing/landing-geometry-data";
+import { clearIntendedDestination } from "../state/auth-navigation-context";
+import { executePostAuthRestorationAndPendingSave } from "../state/post-auth-restoration";
 import { AuthInfoIcon, AuthInlineAlertIcon, PwToggleButton } from "./auth-shared";
 import { VerificationCodeInput, type OtpInputStatus } from "./VerificationCodeInput";
 
@@ -187,8 +185,11 @@ export function AuthPageView({
   const [verifyOtpStatus, setVerifyOtpStatus] = useState<OtpInputStatus>("idle");
   const [verifyOtpError, setVerifyOtpError] = useState("");
   const [verifyOtpBusy, setVerifyOtpBusy] = useState(false);
+  const [verifyResending, setVerifyResending] = useState(false);
   const [verifyResetTrigger, setVerifyResetTrigger] = useState(0);
   const verifySeqRef = useRef(0);
+  const verifyOtpBusyRef = useRef(false);
+  const verifyResendBusyRef = useRef(false);
   const [verifyCooldown, setVerifyCooldown] = useState(() =>
     mode === "verify" && !readQueryToken("token") && useAuthStore.getState().lastVerificationStatus === "queued"
       ? 60
@@ -280,6 +281,9 @@ export function AuthPageView({
     setVerifyOtpStatus("idle");
     setVerifyOtpError("");
     setVerifyOtpBusy(false);
+    setVerifyResending(false);
+    verifyOtpBusyRef.current = false;
+    verifyResendBusyRef.current = false;
     verifySeqRef.current += 1;
     if (
       mode === "verify" &&
@@ -659,7 +663,7 @@ export function AuthPageView({
         setForgotEmail("");
         setForgotSubmittedEmail("");
         setForgotStep("email");
-        if (wasForcedChange) {
+        if (wasForcedChange && !cleanToken) {
           await useAuthStore.getState().refresh();
           const cur = useAuthStore.getState().user;
           useToastStore.getState().showToast({
@@ -669,9 +673,11 @@ export function AuthPageView({
             durationMs: 5200,
           });
           if (cur?.role === "admin") setView("admin");
-          else {
+          else if (cur) {
             useAppStore.getState().setGuestEnteredApp(true);
             goHome();
+          } else {
+            setView("login");
           }
           return;
         }
@@ -1475,7 +1481,7 @@ export function AuthPageView({
     };
     const handleVerifyOtp = async (codeOverride?: string) => {
       const code = (codeOverride ?? verifyOtp).trim();
-      if (busy || verifyOtpBusy || !user) return;
+      if (busy || verifyOtpBusy || verifyOtpBusyRef.current || !user) return;
       if (code.length !== 6) {
         setVerifyOtpStatus("error");
         setVerifyOtpError("Vui lòng nhập đủ 6 chữ số xác minh.");
@@ -1483,66 +1489,87 @@ export function AuthPageView({
         return;
       }
       const seq = ++verifySeqRef.current;
+      verifyOtpBusyRef.current = true;
       setVerifyOtpBusy(true);
       setVerifyOtpStatus("verifying");
       setVerifyOtpError("");
       setResendNote(null);
-      const res = await verifyEmail({ code, email: user.email });
-      if (seq !== verifySeqRef.current) return;
-      setVerifyOtpBusy(false);
-      if (res.ok) {
-        setVerifyOtpStatus("verified");
-        useToastStore.getState().showToast({
-          id: "auth-flow-verify-success",
-          tone: "success",
-          title: "Xác minh email thành công.",
-          durationMs: 5500,
-        });
-        continueAfterVerify();
-      } else {
-        setVerifyOtpStatus("error");
-        if (res.rateLimited && res.retryAfterSeconds) {
-          setVerifyOtpError(
-            `${res.error || "Bạn thao tác quá nhanh."} (Thử lại sau ${res.retryAfterSeconds}s).`,
-          );
+      try {
+        const res = await verifyEmail({ code, email: user.email });
+        if (!mountedRef.current || seq !== verifySeqRef.current) return;
+        if (res.ok) {
+          setVerifyOtpStatus("verified");
+          useToastStore.getState().showToast({
+            id: "auth-flow-verify-success",
+            tone: "success",
+            title: "Xác minh email thành công.",
+            durationMs: 5500,
+          });
+          continueAfterVerify();
         } else {
-          setVerifyOtpError(res.error ?? "Mã xác minh không đúng hoặc đã hết hạn.");
+          setVerifyOtpStatus("error");
+          if (res.rateLimited && res.retryAfterSeconds) {
+            setVerifyOtpError(
+              `${res.error || "Bạn thao tác quá nhanh."} (Thử lại sau ${res.retryAfterSeconds}s).`,
+            );
+          } else {
+            setVerifyOtpError(res.error ?? "Mã xác minh không đúng hoặc đã hết hạn.");
+          }
+        }
+      } finally {
+        if (seq === verifySeqRef.current) {
+          verifyOtpBusyRef.current = false;
+          if (mountedRef.current) {
+            setVerifyOtpBusy(false);
+          }
         }
       }
     };
     const handleResend = async () => {
-      if (busy || verifyOtpBusy || verifyCooldown > 0) return;
+      if (busy || verifyOtpBusy || verifyResending || verifyResendBusyRef.current || verifyCooldown > 0) return;
+      verifyResendBusyRef.current = true;
+      setVerifyResending(true);
       verifySeqRef.current += 1;
+      verifyOtpBusyRef.current = false;
+      setVerifyOtpBusy(false);
       setVerifyOtp("");
       setVerifyOtpStatus("idle");
       setVerifyOtpError("");
       setVerifyResetTrigger((c) => c + 1);
-      const res = await resendVerification();
-      if (res.status === "queued") {
-        setVerifyToken("");
-        setVerifyState("idle");
-        setVerifyMessage("");
-        setVerifyCooldown(60);
-        setResendNote(null);
-        requestAnimationFrame(() => focusById("verify-otp-input"));
-      } else if (res.status === "already_verified") {
-        useToastStore.getState().showToast({
-          id: "auth-flow-verify-success",
-          tone: "success",
-          title: "Địa chỉ email của bạn đã được xác minh.",
-          durationMs: 5200,
-        });
-        continueAfterVerify();
-      } else if (res.status === "throttled") {
-        setVerifyCooldown(res.retryAfterSeconds ?? 60);
-        setResendNote({
-          tone: "warn",
-          text: res.error ?? "Bạn vừa yêu cầu gửi thư xác minh. Vui lòng đợi một chút rồi thử lại.",
-        });
-      } else if (res.status === "unavailable") {
-        setResendNote({ tone: "warn", text: "Hệ thống hiện chưa gửi được email. Vui lòng thử lại sau." });
-      } else {
-        setResendNote({ tone: "warn", text: res.error ?? "Không gửi lại được email xác minh." });
+      try {
+        const res = await resendVerification();
+        if (!mountedRef.current) return;
+        if (res.status === "queued") {
+          setVerifyToken("");
+          setVerifyState("idle");
+          setVerifyMessage("");
+          setVerifyCooldown(60);
+          setResendNote(null);
+          requestAnimationFrame(() => focusById("verify-otp-input"));
+        } else if (res.status === "already_verified") {
+          useToastStore.getState().showToast({
+            id: "auth-flow-verify-success",
+            tone: "success",
+            title: "Địa chỉ email của bạn đã được xác minh.",
+            durationMs: 5200,
+          });
+          continueAfterVerify();
+        } else if (res.status === "throttled") {
+          setVerifyCooldown(res.retryAfterSeconds ?? 60);
+          setResendNote({
+            tone: "warn",
+            text: res.error ?? "Bạn vừa yêu cầu gửi thư xác minh. Vui lòng đợi một chút rồi thử lại.",
+          });
+        } else if (res.status === "unavailable") {
+          setResendNote({ tone: "warn", text: "Hệ thống hiện chưa gửi được email. Vui lòng thử lại sau." });
+        } else {
+          setResendNote({ tone: "warn", text: res.error ?? "Không gửi lại được email xác minh." });
+        }
+      } finally {
+        verifyResendBusyRef.current = false;
+        if (mountedRef.current) {
+          setVerifyResending(false);
+        }
       }
     };
     const canResend = Boolean(user && user.role !== "admin" && !user.emailVerified);
@@ -1637,11 +1664,11 @@ export function AuthPageView({
                         type="button"
                         className="auth-resend-btn"
                         id="btn-verify-resend"
-                        disabled={busy || verifyOtpBusy || verifyCooldown > 0}
-                        aria-busy={busy}
+                        disabled={busy || verifyOtpBusy || verifyResending || verifyCooldown > 0}
+                        aria-busy={busy || verifyResending}
                         onClick={() => void handleResend()}
                       >
-                        {busy
+                        {busy || verifyResending
                           ? "Đang gửi..."
                           : verifyCooldown > 0
                             ? `Gửi lại sau ${verifyCooldown}s`

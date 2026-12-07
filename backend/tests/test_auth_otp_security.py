@@ -294,7 +294,13 @@ class TestOtpSecurityAndTemplates:
         otp4 = _extract_otp(outbox.of("password_reset")[-1])
         blocked = anon.post("/api/auth/verify-recovery-code", json={"email": "windowcap@example.test", "code": otp4})
         assert blocked.status_code == 400
-        assert "quá số lần" in blocked.json()["detail"].lower()
+        assert blocked.json()["detail"] == accounts_router._INVALID_RECOVERY_OTP
+        # Chống dò tài khoản ngay cả khi đã vượt quá số lần thử sai (exhausted vs unknown)
+        unknown_blocked = anon.post(
+            "/api/auth/verify-recovery-code", json={"email": "nonexistent-windowcap@example.test", "code": otp4}
+        )
+        assert unknown_blocked.status_code == 400
+        assert unknown_blocked.json()["detail"] == blocked.json()["detail"]
 
         # 2) Người dùng hợp lệ nhập sai 5 lần trên OTP #1 (< 10 lần/cửa sổ) rồi gửi lại OTP #2 vẫn xác minh bình thường
         register(new_client(api), email="legitresend@example.test", name="Legit")

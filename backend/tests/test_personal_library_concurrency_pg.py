@@ -92,6 +92,8 @@ def _share_body(source_key: str, title: str, hist_key: str | None = None) -> dic
 
 
 def _register_and_verify(client: TestClient, SessionCls, *, email: str, name: str, role: str = "student") -> int:
+    from app.accounts import tokens as account_tokens
+
     r = client.post(
         "/api/auth/register",
         json={"email": email, "displayName": name, "password": TEST_PASSWORD},
@@ -102,10 +104,10 @@ def _register_and_verify(client: TestClient, SessionCls, *, email: str, name: st
         u.role = role
         meta = db.execute(select(UserAccountMeta).where(UserAccountMeta.user_id == u.id)).scalar_one_or_none()
         if meta is None:
-            db.add(UserAccountMeta(user_id=u.id, status="active", email_verified=True))
+            db.add(UserAccountMeta(user_id=u.id, status="active"))
         else:
             meta.status = "active"
-            meta.email_verified = True
+        account_tokens.mark_email_verified(db, u, method="test")
         db.commit()
         return u.id
 
@@ -121,6 +123,8 @@ def pg_app(pg_container, monkeypatch):  # noqa: F811
             "saved_simulations",
             "shared_simulations",
             "learning_history_entries",
+            "auth_tokens",
+            "email_verifications",
             "auth_sessions",
             "user_account_meta",
             "admin_audit_logs",

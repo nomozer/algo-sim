@@ -20,7 +20,6 @@
  *    GPU cần float, nên phép ấy phải xảy ra; nó chỉ không được xảy ra sớm hơn.
  */
 
-/** Toạ độ chính xác: chuỗi phân số như `"0"`, `"2"`, `"1/2"`, `"-3/4"`. */
 export type Exact = string;
 export type ExactVec3 = [Exact, Exact, Exact];
 export type Vec3 = [number, number, number];
@@ -69,27 +68,6 @@ export function hopLeChartMetric(chart_metric: unknown): boolean {
   return d2 > EPS_CHART_SPD;
 }
 
-/**
- * Loại hình vẽ — **ĐỒNG BỘ CỨNG** với `scene3d.RENDER_HINT` ở backend.
- *
- * Khoá bằng `tests/geometry/test_scene3d_ts_sync.py`: thêm một loại ở Python mà
- * quên nhánh ở đây thì renderer sẽ **im lặng bỏ qua** đối tượng — đúng chế độ
- * hỏng của bất biến #33 (đã xảy ra thật với `bar_chart`).
- */
-/**
- * Kiểm hình dạng `Scene3D` tại BIÊN NHẬN. Không tin dữ liệu qua mạng.
- *
- * `envelope.scene3d` đến từ backend, và `SimulationEnvelope.config` cũng khai
- * `unknown` với cùng lý do: qua mạng thì không có gì bảo đảm hình dạng ngoài
- * việc **kiểm tại chỗ nhận**. Module dùng guard này trước khi chấp nhận
- * envelope; shell dùng lại để chọn bố cục. Cảnh đã gửi nhưng hỏng không
- * được nhận như một mô phỏng 2D hợp lệ.
- *
- * Ở cạnh định nghĩa `Scene3D` chứ không ở component, vì đây là phép kiểm của
- * KIỂU — component nào nhận cảnh cũng cần nó, và trước 2026-08-30 nó nằm trong
- * `Scene3DSection.tsx` nên `SimulationWorkspace` phải import một component chỉ
- * để mượn một type guard.
- */
 export function hopLeScene3D(x: unknown): x is Scene3D {
   if (!x || typeof x !== "object") return false;
   const s = x as Partial<Scene3D>;
@@ -876,16 +854,6 @@ export interface Scene3D {
   length_unit?: SceneLengthUnit | null;
 }
 
-/**
- * Chuỗi phân số → `number`. **Chỗ duy nhất** float xuất hiện.
- *
- * `"1/2"` → `0.5`, `"-3/4"` → `-0.75`, `"2"` → `2`. Không dùng `eval` cũng
- * không `Number("1/2")` (trả `NaN`) — tách tử/mẫu tường minh.
- *
- * Chuỗi hỏng ném lỗi thay vì trả `NaN`: một `NaN` lọt vào buffer của three.js
- * làm cả mesh biến mất **không báo gì**, và truy ngược từ một khung hình trống
- * về một chuỗi sai là chỗ tốn nhiều giờ nhất.
- */
 export function toNumber(s: Exact): number {
   const t = String(s).trim();
   const m = /^(-?\d+)(?:\/(\d+))?$/.exec(t);

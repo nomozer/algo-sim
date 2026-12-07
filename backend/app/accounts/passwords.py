@@ -28,6 +28,7 @@ _SALT_BYTES = 16
 
 #: Mật khẩu ngắn hơn mức này bị từ chối ngay ở tầng miền, không đợi UI.
 MIN_PASSWORD_LENGTH = 8
+MAX_PASSWORD_LENGTH = 128
 
 
 class WeakPasswordError(ValueError):
@@ -43,6 +44,8 @@ def check_password_policy(password: str) -> None:
     """
     if not isinstance(password, str) or len(password) < MIN_PASSWORD_LENGTH:
         raise WeakPasswordError(f"Mật khẩu phải có ít nhất {MIN_PASSWORD_LENGTH} ký tự.")
+    if len(password) > MAX_PASSWORD_LENGTH:
+        raise WeakPasswordError(f"Mật khẩu không được vượt quá {MAX_PASSWORD_LENGTH} ký tự.")
 
 
 def hash_password(password: str, *, iterations: int | None = None) -> str:

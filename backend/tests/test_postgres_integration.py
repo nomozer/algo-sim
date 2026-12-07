@@ -382,7 +382,7 @@ def test_postgres_admin_audit_log_32bit_and_schema_guard(pg_container):
 
 
 def test_postgres_upgrade_rehearsal_c7e3a1f9d2b4_to_sharing(pg_container):
-    """Rehearse upgrading from baseline revision c7e3a1f9d2b4 -> e1b4c9d7a2f8 on ephemeral PG16,
+    """Rehearse upgrading from baseline revision c7e3a1f9d2b4 -> head (a4d7e2b9c5f1) on ephemeral PG16,
     insert/read/revoke SharedSimulation + delete user cascade, then downgrade and re-upgrade cleanly.
     """
     from sqlalchemy import create_engine, text
@@ -394,12 +394,12 @@ def test_postgres_upgrade_rehearsal_c7e3a1f9d2b4_to_sharing(pg_container):
 
     url = pg_container["url"]
 
-    # 1. Start at previous baseline revision c7e3a1f9d2b4 (mirrors current local DB state)
+    # 1. Start at previous baseline revision c7e3a1f9d2b4 (mirrors prior local DB state)
     up_base = _alembic(["upgrade", "c7e3a1f9d2b4"], url)
     assert up_base.returncode == 0, up_base.stdout + up_base.stderr
 
-    # 2. Upgrade to new sharing revision e1b4c9d7a2f8 (head) and verify alembic check
-    up_head = _alembic(["upgrade", "e1b4c9d7a2f8"], url)
+    # 2. Upgrade to current Alembic head (a4d7e2b9c5f1) and verify alembic check
+    up_head = _alembic(["upgrade", "head"], url)
     assert up_head.returncode == 0, up_head.stdout + up_head.stderr
     chk1 = _alembic(["check"], url)
     assert chk1.returncode == 0, chk1.stdout + chk1.stderr

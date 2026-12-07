@@ -50,7 +50,7 @@ def _layout(
             'border-radius:10px;text-align:center;">'
             f'<div style="margin:0 0 6px;font-size:12px;font-weight:600;color:{_MUTED};'
             f'text-transform:uppercase;letter-spacing:0.06em;">{lbl}</div>'
-            f'<div style="margin:0 0 6px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;'
+            f'<div style="margin:0 0 6px;padding-left:0.28em;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;'
             f'font-size:30px;line-height:1.25;font-weight:700;letter-spacing:0.28em;color:{_INK};">{code_html}</div>'
             f'<div style="margin:0;font-size:12px;line-height:1.45;color:{_MUTED};">{hint}</div>'
             "</td></tr></table>"
@@ -143,15 +143,17 @@ def password_reset_email(
     link: str,
     ttl_minutes: int,
     otp_code: str | None = None,
+    otp_ttl_minutes: int | None = None,
 ) -> OutgoingEmail:
     ttl = _ttl_label(ttl_minutes)
+    otp_ttl = _ttl_label(otp_ttl_minutes if otp_ttl_minutes is not None else ttl_minutes)
     if otp_code:
         paragraphs = [
             "Chúng tôi nhận được yêu cầu đặt lại mật khẩu cho tài khoản Axo gắn với địa chỉ email này.",
-            f"Nhập mã khôi phục gồm 6 chữ số bên dưới để tiếp tục đặt mật khẩu mới (hoặc mở liên kết dự phòng nếu cần). Mã và liên kết có hiệu lực trong {ttl}, chỉ dùng một lần.",
+            f"Nhập mã khôi phục gồm 6 chữ số bên dưới để tiếp tục đặt mật khẩu mới (hoặc mở liên kết dự phòng nếu cần). Mã khôi phục có hiệu lực trong {otp_ttl}, liên kết dự phòng có hiệu lực trong {ttl} (chỉ dùng một lần).",
             "Sau khi đặt lại mật khẩu thành công, toàn bộ phiên đăng nhập cũ sẽ tự động bị đăng xuất.",
         ]
-        otp_hint = f"Hết hạn sau {ttl}. Không chia sẻ mã này với bất kỳ ai."
+        otp_hint = f"Hết hạn sau {otp_ttl}. Không chia sẻ mã này với bất kỳ ai."
         text_parts = [*paragraphs, f"Mã khôi phục 6 chữ số: {otp_code.strip()}"]
     else:
         paragraphs = [

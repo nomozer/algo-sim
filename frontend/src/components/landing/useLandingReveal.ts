@@ -32,10 +32,21 @@ export function useLandingReveal<T extends HTMLElement>() {
 
     setRevealState("pending");
 
+    const targetEl = el;
     let revealed = false;
+    function onScrollFallback() {
+      if (revealed) return;
+      const box = targetEl.getBoundingClientRect();
+      if (box.top < window.innerHeight * 0.96) {
+        markRevealed();
+        observer.disconnect();
+      }
+    }
+
     const markRevealed = () => {
       if (revealed) return;
       revealed = true;
+      window.removeEventListener("scroll", onScrollFallback);
       setRevealState("revealed");
     };
 
@@ -52,15 +63,6 @@ export function useLandingReveal<T extends HTMLElement>() {
       { threshold: 0.08, rootMargin: "0px 0px -24px 0px" },
     );
     observer.observe(el);
-
-    const onScrollFallback = () => {
-      if (revealed) return;
-      const box = el.getBoundingClientRect();
-      if (box.top < window.innerHeight * 0.96) {
-        markRevealed();
-        observer.disconnect();
-      }
-    };
 
     window.addEventListener("scroll", onScrollFallback, { passive: true });
     return () => {

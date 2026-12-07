@@ -92,13 +92,14 @@ def _assert_scene_identity_invariants(scene: dict, *, forbidden_id_in_objs: str 
 
 
 def test_p0_schema_contract_15_vs_20_tables_valid_states(tmp_path: Path):
-    """Prove both 24-table (migrated/fresh alembic) and 19-table (core ORM, no legacy) states are valid at head.
+    """Prove both 25-table (migrated/fresh alembic) and 20-table (core ORM, no legacy) states are valid at head.
 
     Counts grew by 2 at `b6d2f0a8c4e1` (auth_tokens, email_verifications — run authentication-account-recovery),
     by 1 at `c7e3a1f9d2b4` (admin_notification_states — run admin-ui-polish),
-    and by 1 at `e1b4c9d7a2f8` (shared_simulations — run simulation-sharing).
+    by 1 at `e1b4c9d7a2f8` (shared_simulations — run simulation-sharing),
+    and by 1 at `a4d7e2b9c5f1` (saved_simulations — run personal-library).
     """
-    # 1. Fresh empty DB via alembic upgrade head -> 24 tables (18 core + 5 retained Classroom + alembic_version)
+    # 1. Fresh empty DB via alembic upgrade head -> 25 tables (19 core + 5 retained Classroom + alembic_version)
     fresh_url = f"sqlite:///{(tmp_path / 'fresh20.db').as_posix()}"
     work_f, ini_f, env_f = _stage_alembic_workspace(tmp_path, fresh_url, "fresh20_w")
     assert _run_alembic(work_f, ini_f, env_f, "upgrade", "head").returncode == 0
@@ -106,11 +107,11 @@ def test_p0_schema_contract_15_vs_20_tables_valid_states(tmp_path: Path):
     assert _run_alembic(work_f, ini_f, env_f, "check").returncode == 0
     eng_f = create_engine(fresh_url)
     fresh_tables = {t for t in inspect(eng_f).get_table_names() if t != "sqlite_sequence"}
-    assert len(fresh_tables) == 24
+    assert len(fresh_tables) == 25
     assert fresh_tables - set(LEGACY_TABLES) - {"alembic_version"} == set(Base.metadata.tables.keys())
     eng_f.dispose()
 
-    # 2. Legacy DB upgraded e437149641fa -> head -> identical 24 tables
+    # 2. Legacy DB upgraded e437149641fa -> head -> identical 25 tables
     leg_url = f"sqlite:///{(tmp_path / 'leg20.db').as_posix()}"
     work_l, ini_l, env_l = _stage_alembic_workspace(tmp_path, leg_url, "leg20_w")
     assert _run_alembic(work_l, ini_l, env_l, "upgrade", "e437149641fa").returncode == 0
@@ -122,7 +123,7 @@ def test_p0_schema_contract_15_vs_20_tables_valid_states(tmp_path: Path):
     assert leg_tables == fresh_tables
     eng_l.dispose()
 
-    # 3. Core-only 19-table DB at head (0 legacy tables) is also contract-valid
+    # 3. Core-only 20-table DB at head (0 legacy tables) is also contract-valid
     core_url = f"sqlite:///{(tmp_path / 'core15.db').as_posix()}"
     work_c, ini_c, env_c = _stage_alembic_workspace(tmp_path, core_url, "core15_w")
     assert _run_alembic(work_c, ini_c, env_c, "upgrade", "head").returncode == 0
@@ -131,7 +132,7 @@ def test_p0_schema_contract_15_vs_20_tables_valid_states(tmp_path: Path):
         for lt in LEGACY_TABLES:
             conn.execute(text(f'DROP TABLE "{lt}"'))
     core_tables = {t for t in inspect(eng_c).get_table_names() if t != "sqlite_sequence"}
-    assert len(core_tables) == 19
+    assert len(core_tables) == 20
     assert _run_preflight(work_c, ini_c, env_c, "--startup", "--json").returncode == 0
     assert _run_alembic(work_c, ini_c, env_c, "check").returncode == 0
     eng_c.dispose()

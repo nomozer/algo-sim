@@ -168,14 +168,16 @@ def test_endpoint_chan_doan_phan_quyen_admin_fail_closed(api, monkeypatch):
         teacher_code="MA-GIAO-VIEN-TEST",
     ).status_code == 200
     with accounts_router.SessionLocal() as db:
+        from app.accounts import tokens as account_tokens
+
         u_t = db.execute(select(User).where(User.email == "diag.gv@axo.edu.vn")).scalar_one()
         meta = db.execute(select(UserAccountMeta).where(UserAccountMeta.user_id == u_t.id)).scalar_one_or_none()
         if meta is None:
-            meta = UserAccountMeta(user_id=u_t.id, status="active", email_verified=True)
+            meta = UserAccountMeta(user_id=u_t.id, status="active")
             db.add(meta)
         else:
             meta.status = "active"
-            meta.email_verified = True
+        account_tokens.mark_email_verified(db, u_t, method="test")
         db.commit()
 
     monkeypatch.setenv("SEMANTIC_TELEMETRY", "1")

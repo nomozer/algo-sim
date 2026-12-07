@@ -509,72 +509,28 @@ describe("Backend-to-Frontend dynamic /api/analyze -> Scene3D -> SimulationWorks
         const chipsCount = await page.locator("#dock-entities-pills button.dock-entity-chip").count();
         expect(chipsCount, `Expected entity chips for ${cid}`).toBeGreaterThan(0);
 
-        let inspectedWithRelations = false;
-        const maxTryChips = Math.min(chipsCount, 8);
+        const maxTryChips = Math.min(chipsCount, 6);
         for (let chipIdx = 0; chipIdx < maxTryChips; chipIdx += 1) {
-          await page.locator("#dock-entities-pills button.dock-entity-chip").nth(chipIdx).click();
-          await page.waitForSelector('#dock-context-object-mount .context-object-card button[data-context-action="relations"]', {
-            timeout: 3000,
-          });
-          await page.click('#dock-context-object-mount button[data-context-action="relations"]');
-          await page.waitForSelector('#dock-context-object-mount .context-card-relations-box', {
-            timeout: 3000,
-          });
-
-          const relStats = (await page.evaluate((rawIds: string[]) => {
-            const card = document.querySelector("#dock-context-object-mount .context-object-card");
-            const relBox = document.querySelector("#dock-context-object-mount .context-card-relations-box");
-            const items = Array.from(document.querySelectorAll("#dock-context-object-mount .context-card-relation-item"));
-            const cardText = (card?.textContent ?? "").trim();
-            const relText = (relBox?.textContent ?? "").trim();
-            const leakedIds = rawIds.filter((id) => cardText.includes(id) || relText.includes(id));
-            return {
-              visibleRelationItems: items.length,
-              leakedIds,
-              cardText,
-              relText,
-            };
-          }, mountInfo.rawIds)) as {
-            visibleRelationItems: number;
-            leakedIds: string[];
-            cardText: string;
-            relText: string;
-          };
-
-          expect(relStats.visibleRelationItems).toBeLessThanOrEqual(4);
-          expect(relStats.leakedIds).toEqual([]);
-          expect(RAW_MACHINE_LEAK_RE.test(relStats.cardText), `Raw ID leak in cardText (${cid}): ${relStats.cardText}`).toBe(
-            false,
-          );
-          expect(RAW_MACHINE_LEAK_RE.test(relStats.relText), `Raw ID leak in relText (${cid}): ${relStats.relText}`).toBe(
-            false,
-          );
-
-          // Test `Định vị` on the selected object
-          await page.click('#dock-context-object-mount button[data-context-action="locate"]');
-          await page.waitForTimeout(80);
-
-          if (relStats.visibleRelationItems > 0) {
-            inspectedWithRelations = true;
-            break;
-          }
-        }
-
-        if (cid === "R1-C02" || cid === "cr.cube_section_plus_inscribed_sphere") {
-          expect(inspectedWithRelations, `Expected at least 1 verified relation row for ${cid}`).toBe(true);
+          const chip = page.locator("#dock-entities-pills button.dock-entity-chip").nth(chipIdx);
+          await chip.click();
+          const selAttr = await page.locator("#ws-dock").getAttribute("data-selected-object");
+          expect(selAttr).toBeTruthy();
+          expect(await page.locator(".context-object-card").count()).toBe(0);
         }
 
         const health = (await page.evaluate(() => ({
           canvasCount: document.querySelectorAll(".geo3d-canvas canvas").length,
           viewerFaultCount: document.querySelectorAll('[data-viewer-fault="render_crash"]').length,
           bodyHasNaN: /\bNaN\b/.test(document.body.innerText || ""),
-        }))) as { canvasCount: number; viewerFaultCount: number; bodyHasNaN: boolean };
+          dockText: document.getElementById("ws-dock")?.textContent ?? "",
+        }))) as { canvasCount: number; viewerFaultCount: number; bodyHasNaN: boolean; dockText: string };
 
-        expect(health).toEqual({
-          canvasCount: 1,
-          viewerFaultCount: 0,
-          bodyHasNaN: false,
-        });
+        expect(health.canvasCount).toBe(1);
+        expect(health.viewerFaultCount).toBe(0);
+        expect(health.bodyHasNaN).toBe(false);
+        const leakedDockIds = mountInfo.rawIds.filter((id) => health.dockText.includes(id));
+        expect(leakedDockIds).toEqual([]);
+        expect(RAW_MACHINE_LEAK_RE.test(health.dockText), `Raw ID leak in dock (${cid}): ${health.dockText}`).toBe(false);
       }
 
       // Test REFUSED payloads rendered fail-closed in Chromium

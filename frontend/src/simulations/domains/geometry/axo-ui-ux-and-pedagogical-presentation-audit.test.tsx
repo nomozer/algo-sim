@@ -458,7 +458,7 @@ describe("AXO — System-Wide UI/UX Hardening & Final Pedagogical Presentation A
     expect(shortBadge).not.toBeNull();
     expect(shortBadge!.length).toBeLessThanOrEqual(26);
 
-    const ssrCardHtml = renderToString(
+    const ssrSelHtml = renderToString(
       <AxoWorkspaceV62
         scene={sampleRawScene("cau-cat-mat-phang")}
         tieuDe="Đường tròn giao của mặt phẳng và mặt cầu"
@@ -466,21 +466,14 @@ describe("AXO — System-Wide UI/UX Hardening & Final Pedagogical Presentation A
         initialSelectedId="cau__ref_pt"
       />,
     );
-    expect(ssrCardHtml).toContain("Điểm tham chiếu X");
-    expect(ssrCardHtml).toContain("Điểm phụ trợ");
-    expect(ssrCardHtml).not.toContain("Điểm tham chiếu X thuộc mặt cầu dùng để mở bán kính từ tâm I");
+    expect(ssrSelHtml).toContain('data-selected-object="cau__ref_pt"');
+    expect(ssrSelHtml).not.toContain('class="context-object-card"');
+    expect(ssrSelHtml).not.toContain("Điểm tham chiếu X thuộc mặt cầu dùng để mở bán kính từ tâm I");
   });
 
-  it("§8.1, §8.2, §8.5, §8.6 — Enforces responsive CSS & canvas tooltip edge-clamping contract (zero overflow, visible close icon, unbroken math tokens, no overflow:hidden masking)", () => {
-    // 1. Close button SVG has explicit dimensions so it never collapses to 0px width
-    expect(GLOBAL_CSS).toMatch(/\.context-card-close\s*\{[^}]*width:\s*\d+px/s);
-    expect(GLOBAL_CSS).toMatch(/\.context-card-close\s+svg\s*\{[^}]*width:\s*\d+px/s);
-
-    // 2. Role badge wraps / stays bounded and never forces horizontal scroll or overflow:hidden clipping on card body
-    const cardBlock = /\.context-object-card\s*\{([^}]*)\}/s.exec(GLOBAL_CSS)?.[1] ?? "";
-    expect(cardBlock).not.toMatch(/overflow\s*:\s*hidden/);
-    const bodyBlock = /\.context-card-body\s*\{([^}]*)\}/s.exec(GLOBAL_CSS)?.[1] ?? "";
-    expect(bodyBlock).not.toMatch(/overflow\s*:\s*hidden/);
+  it("§8.1, §8.2, §8.5, §8.6 — Enforces responsive CSS & canvas tooltip edge-clamping contract (zero card clutter, unbroken math tokens, no overflow)", () => {
+    // 1. Right-panel context object card CSS was removed with the card; math-nowrap remains intact
+    expect(GLOBAL_CSS).not.toMatch(/\.context-object-card\s*\{/);
     expect(GLOBAL_CSS).toContain(".math-nowrap");
 
     // 3. Canvas tooltip clamping helper keeps real measured tooltip inside stage at left/right/top/bottom edges and avoids floating toolbars
@@ -617,7 +610,8 @@ describe("AXO — System-Wide UI/UX Hardening & Final Pedagogical Presentation A
       expect(m[0]).toContain("aria-label=");
       expect(m[0]).toContain("aria-pressed=");
     }
-    expect(html).toContain('id="btn-clear-pick"');
+    expect(html).not.toContain('id="btn-clear-pick"');
+    expect(html).toContain('data-selected-object="cau__ref_pt"');
     expect(html).toContain('aria-current="step"');
 
     // Mutual exclusion of #tb-display-pop / #tb-geo-custom-pop, Escape dismissal, Step-1 #pa-play replay, and prefers-reduced-motion

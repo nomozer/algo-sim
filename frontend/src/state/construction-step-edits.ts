@@ -1,10 +1,10 @@
 import { veKhongGian } from "../simulations/domains/geometry/scene3d-chart";
 import {
-  hopLeScene3D,
   inspectScene3DPayloadIntegrity,
   markVerifiedStepEditedScene,
   type Scene3D,
 } from "../simulations/domains/geometry/scene3d-model";
+import { hopLeScene3D } from "../simulations/domains/geometry/scene3d-validate";
 import { verifySceneMathematicalConsistency } from "../simulations/domains/geometry/scene3d-semantic-policy";
 import { registerStepEditsClearHandler } from "./auth-navigation-context";
 
@@ -359,12 +359,16 @@ export function saveCachedStepEditState(sessionId: string, snapshot: PersistedSt
   }
 }
 
-export async function fetchStepEditSessionState(sessionId: string): Promise<PersistedStepEditSnapshot | null> {
+export async function fetchStepEditSessionState(
+  sessionId: string,
+  signal?: AbortSignal,
+): Promise<PersistedStepEditSnapshot | null> {
   if (!sessionId) return null;
   try {
     const res = await fetch(`/api/simulation/sessions/${encodeURIComponent(sessionId)}/state`, {
       method: "GET",
       credentials: "include",
+      signal,
       headers: {
         [AXO_CLIENT_SESSION_HEADER]: getOrCreateAxoClientSessionToken(),
       },

@@ -1,6 +1,4 @@
 import { renderToString } from "react-dom/server";
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { AxoWorkspaceV62 } from "../../../components/SimulationWorkspace";
 import { PUBLIC_GEOMETRY_SAMPLES, type GeometrySample } from "../../../data/geometry-samples";
@@ -455,7 +453,7 @@ describe("Geometry Relationship Presentation & Certified Plane Context Audit", (
       }
     }
 
-    // Inline card in AxoWorkspaceV62 exposes [Xem quan hệ] action and enforces 4-item initial truncation
+    // Verified relations API stays intact (>4 items) while AxoWorkspaceV62 omits right-panel context card
     const sec = disp.objects.find((o) => o.type === "section")!;
     const secRel = resolveVerifiedObjectRelations(disp, sec.id, lastAnchor);
     expect(secRel.relations.length).toBeGreaterThan(DEFAULT_VISIBLE_RELATION_LIMIT);
@@ -468,15 +466,9 @@ describe("Geometry Relationship Presentation & Certified Plane Context Audit", (
         initialSelectedId={sec.id}
       />,
     );
-    expect(html).toContain("Thiết diện MENPF");
-    expect(html).toContain('data-context-action="relations"');
-    const wsSrc = readFileSync(
-      fileURLToPath(new URL("../../../components/SimulationWorkspace.tsx", import.meta.url)),
-      "utf8",
-    );
-    expect(wsSrc).toContain("const INITIAL_VISIBLE_RELATIONS = 4;");
-    expect(wsSrc).toContain('id="btn-context-toggle-more-relations"');
-    expect(wsSrc).toContain("`Xem thêm ${hiddenCount} quan hệ`");
+    expect(html).toContain(`data-selected-object="${sec.id}"`);
+    expect(html).not.toContain('class="context-object-card"');
+    expect(html).not.toContain('id="dock-context-object-mount"');
   });
 
   it("5. Preserves key mathematical invariants across F = SD ∩ (MNP), MENPF / MNEPFQ cyclic order, Oxyz, and Sphere tangent / secant circle", () => {

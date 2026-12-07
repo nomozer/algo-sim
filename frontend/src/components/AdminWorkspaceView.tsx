@@ -225,6 +225,7 @@ export interface AdminUserItem {
   customDailyLimit?: number | null;
   tokenCap: number;
   usedToday: number;
+  bonusQuotaToday?: number;
   tokensToday: string;
 }
 
@@ -357,6 +358,7 @@ interface AdminAuditLogItem {
   action: string;
   target: string;
   detail: string;
+  severity?: string;
 }
 
 interface BulkImportRowItem {
@@ -377,7 +379,11 @@ export interface AdminEmailReadinessInfo {
   enabled?: boolean;
   available?: boolean;
   senderDomain?: string | null;
+  publicAppUrl?: string | null;
+  publicAppUrlConfigured?: boolean;
+  otpSecretConfigured?: boolean;
   issues?: string[];
+  warnings?: string[];
 }
 
 export interface AdminRuntimeDiagnosticsInfo {
@@ -416,7 +422,7 @@ export interface AdminOverviewStatsFixture {
   cachedTotal?: number;
   avgLatencyMs?: number | null;
   avgLatency7dMs?: number | null;
-  totalHistoryEntries?: number;
+  totalHistoryEntries?: number | null;
   totalClasses?: number;
   totalSessions?: number;
   tokensMeasured?: boolean;
@@ -430,8 +436,25 @@ export interface AdminOverviewStatsFixture {
   localSlmReady?: boolean | null;
   runtimeDiagnostics?: AdminRuntimeDiagnosticsInfo | null;
   dbConnected?: boolean | null;
+  dbLatencyMs?: number | null;
+  alembicRevision?: string | null;
+  alembicHead?: string | null;
+  alembicUpToDate?: boolean | null;
+  dbPoolSupported?: boolean;
+  dbPool?: { size: number; checkedOut: number; overflow: number } | null;
   databaseDialect?: string | null;
+  localOcrAvailable?: boolean | null;
+  localOcrStatus?: string | null;
   emailReadiness?: AdminEmailReadinessInfo | null;
+  emailDiagnostics?: {
+    publicAppUrl?: string | null;
+    publicAppUrlConfigured?: boolean;
+    otpSecretConfigured?: boolean;
+    warnings?: string[];
+  } | null;
+  totalSavedSimulations?: number | null;
+  totalSharedSimulations?: number | null;
+  totalActiveSessions?: number | null;
   quotaEnforcement?: {
     dailyRequestsEnforced: boolean;
     dailyTokensEnforced: boolean;
@@ -439,7 +462,7 @@ export interface AdminOverviewStatsFixture {
     monthlyBudgetEnforced: boolean;
     autoCutoffEnforced: boolean;
   } | null;
-  cachedProblems?: number;
+  cachedProblems?: number | null;
   dailyBreakdown?: Array<{
     dateIso: string;
     dateLabel: string;
@@ -946,7 +969,7 @@ export function AdminWorkspaceView({
     cachedTotal: number;
     avgLatencyMs: number | null;
     avgLatency7dMs: number | null;
-    totalHistoryEntries: number;
+    totalHistoryEntries: number | null;
     totalClasses: number;
     totalSessions: number;
     tokensMeasured: boolean;
@@ -960,8 +983,25 @@ export function AdminWorkspaceView({
     localSlmReady: boolean | null;
     runtimeDiagnostics: AdminRuntimeDiagnosticsInfo | null;
     dbConnected: boolean | null;
+    dbLatencyMs: number | null;
+    alembicRevision: string | null;
+    alembicHead: string | null;
+    alembicUpToDate: boolean | null;
+    dbPoolSupported: boolean | null;
+    dbPool: { size: number; checkedOut: number; overflow: number } | null;
     databaseDialect: string | null;
+    localOcrAvailable: boolean | null;
+    localOcrStatus: string | null;
     emailReadiness: AdminEmailReadinessInfo | null;
+    emailDiagnostics?: {
+      publicAppUrl?: string | null;
+      publicAppUrlConfigured?: boolean;
+      otpSecretConfigured?: boolean;
+      warnings?: string[];
+    } | null;
+    totalSavedSimulations: number | null;
+    totalSharedSimulations: number | null;
+    totalActiveSessions: number | null;
     quotaEnforcement: {
       dailyRequestsEnforced: boolean;
       dailyTokensEnforced: boolean;
@@ -969,7 +1009,7 @@ export function AdminWorkspaceView({
       monthlyBudgetEnforced: boolean;
       autoCutoffEnforced: boolean;
     } | null;
-    cachedProblems: number;
+    cachedProblems: number | null;
     dailyBreakdown: Array<{
       dateIso: string;
       dateLabel: string;
@@ -1007,7 +1047,7 @@ export function AdminWorkspaceView({
     cachedTotal: 0,
     avgLatencyMs: null,
     avgLatency7dMs: null,
-    totalHistoryEntries: 0,
+    totalHistoryEntries: null,
     totalClasses: 0,
     totalSessions: 0,
     tokensMeasured: false,
@@ -1021,10 +1061,22 @@ export function AdminWorkspaceView({
     localSlmReady: null,
     runtimeDiagnostics: null,
     dbConnected: null,
+    dbLatencyMs: null,
+    alembicRevision: null,
+    alembicHead: null,
+    alembicUpToDate: null,
+    dbPoolSupported: null,
+    dbPool: null,
     databaseDialect: null,
+    localOcrAvailable: null,
+    localOcrStatus: null,
     emailReadiness: null,
+    emailDiagnostics: null,
+    totalSavedSimulations: null,
+    totalSharedSimulations: null,
+    totalActiveSessions: null,
     quotaEnforcement: null,
-    cachedProblems: 0,
+    cachedProblems: null,
     dailyBreakdown: [],
     roleQuotaSummary: null,
     ...initialOverviewFixture,
@@ -1033,6 +1085,7 @@ export function AdminWorkspaceView({
   const [quotaConfig, setQuotaConfig] = useState({
     studentDailyRequests: 15,
     teacherDailyRequests: 80,
+    guestTrialLimit: 3,
     studentDailyTokens: 45000,
     teacherDailyTokens: 240000,
     studentRatePerMin: 4,
@@ -1045,6 +1098,9 @@ export function AdminWorkspaceView({
 
   const [quotaDraft, setQuotaDraft] = useState(quotaConfig);
   const [sysDiscardConfirmOpen, setSysDiscardConfirmOpen] = useState(false);
+  const [auditSearch, setAuditSearch] = useState("");
+  const [auditSeverityFilter, setAuditSeverityFilter] = useState<"all" | "info" | "warning" | "danger">("all");
+  const [auditPage, setAuditPage] = useState(1);
 
   const [dotsMenu, setDotsMenu] = useState<{
     userId: number | string;
@@ -1061,6 +1117,12 @@ export function AdminWorkspaceView({
   const [mainScrolled, setMainScrolled] = useState(false);
 
   const [detailUser, setDetailUser] = useState<AdminUserItem | null>(null);
+  const [detailEditMode, setDetailEditMode] = useState(false);
+  const [detailEditName, setDetailEditName] = useState("");
+  const [detailEditSchool, setDetailEditSchool] = useState("");
+  const [detailEditNote, setDetailEditNote] = useState("");
+  const [detailEditSaving, setDetailEditSaving] = useState(false);
+  const [detailEditErr, setDetailEditErr] = useState("");
   const [detailMobileMenuOpen, setDetailMobileMenuOpen] = useState(false);
   const detailTriggerRef = useRef<HTMLElement | null>(null);
   const confirmTriggerRef = useRef<HTMLElement | null>(null);
@@ -1069,6 +1131,7 @@ export function AdminWorkspaceView({
   const selectAllCheckboxRef = useRef<HTMLInputElement | null>(null);
   const [quotaModalTargets, setQuotaModalTargets] = useState<AdminUserItem[] | null>(null);
   const [quotaInputVal, setQuotaInputVal] = useState("15");
+  const [quotaBonusVal, setQuotaBonusVal] = useState("0");
   const [quotaInputErr, setQuotaInputErr] = useState("");
   const [confirmExpandTargets, setConfirmExpandTargets] = useState(false);
 
@@ -1088,6 +1151,7 @@ export function AdminWorkspaceView({
       setQuotaInputErr("");
       setQuotaModalTargets(targets);
       setQuotaInputVal(initialVal);
+      setQuotaBonusVal(String(Math.max(0, Number(first.bonusQuotaToday) || 0)));
     },
     [quotaConfig.studentDailyRequests, quotaConfig.teacherDailyRequests],
   );
@@ -1196,9 +1260,10 @@ export function AdminWorkspaceView({
   const [bulkSubmitting, setBulkSubmitting] = useState(false);
   const [sysSaving, setSysSaving] = useState(false);
   const [numDrafts, setNumDrafts] = useState<Partial<Record<
-    "studentDailyRequests" | "teacherDailyRequests",
+    "studentDailyRequests" | "teacherDailyRequests" | "guestTrialLimit",
     string
   >>>({});
+  const overviewAbortRef = useRef<AbortController | null>(null);
 
   const showToastMsg = useCallback((msg: string, tone: ToastTone = "info") => {
     const clean = msg.trim();
@@ -1225,9 +1290,15 @@ export function AdminWorkspaceView({
 
   const fetchAdminUsers = useCallback(async (): Promise<boolean> => {
     if (!user || user.role !== "admin") return false;
+    overviewAbortRef.current?.abort();
+    const controller = new AbortController();
+    overviewAbortRef.current = controller;
     setOverviewLoading(true);
     try {
-      const r = await fetch("/api/admin/overview", { credentials: "include" });
+      const r = await fetch("/api/admin/overview", {
+        credentials: "include",
+        signal: controller.signal,
+      });
       if (r.status === 401 || r.status === 403) {
         setOverviewError(
           "Phiên quản trị đã hết hạn hoặc không còn hợp lệ. Vui lòng đăng nhập lại để tiếp tục.",
@@ -1271,6 +1342,7 @@ export function AdminWorkspaceView({
           tokenCap?: number;
           usedToday?: number;
           tokensToday?: string;
+          bonusQuotaToday?: number;
           createdAt: string;
         }>;
         stats?: {
@@ -1290,7 +1362,7 @@ export function AdminWorkspaceView({
           cachedTotal?: number;
           avgLatencyMs?: number | null;
           avgLatency7dMs?: number | null;
-          totalHistoryEntries?: number;
+          totalHistoryEntries?: number | null;
           totalClasses?: number;
           totalSessions?: number;
           tokensMeasured?: boolean;
@@ -1304,8 +1376,25 @@ export function AdminWorkspaceView({
           localSlmReady?: boolean | null;
           runtimeDiagnostics?: AdminRuntimeDiagnosticsInfo | null;
           dbConnected?: boolean;
+          dbLatencyMs?: number | null;
+          alembicRevision?: string | null;
+          alembicHead?: string | null;
+          alembicUpToDate?: boolean | null;
+          dbPoolSupported?: boolean;
+          dbPool?: { size: number; checkedOut: number; overflow: number } | null;
           databaseDialect?: string | null;
+          localOcrAvailable?: boolean | null;
+          localOcrStatus?: string | null;
           emailReadiness?: AdminEmailReadinessInfo | null;
+  emailDiagnostics?: {
+    publicAppUrl?: string | null;
+    publicAppUrlConfigured?: boolean;
+    otpSecretConfigured?: boolean;
+    warnings?: string[];
+  } | null;
+          totalSavedSimulations?: number | null;
+          totalSharedSimulations?: number | null;
+          totalActiveSessions?: number | null;
           quotaEnforcement?: {
             dailyRequestsEnforced: boolean;
             dailyTokensEnforced: boolean;
@@ -1313,7 +1402,7 @@ export function AdminWorkspaceView({
             monthlyBudgetEnforced: boolean;
             autoCutoffEnforced: boolean;
           } | null;
-          cachedProblems?: number;
+          cachedProblems?: number | null;
           dailyBreakdown?: Array<{
             dateIso: string;
             dateLabel: string;
@@ -1346,6 +1435,7 @@ export function AdminWorkspaceView({
           action: string;
           target: string;
           detail: string;
+          severity?: string;
         }>;
       };
       if (body.stats) {
@@ -1370,7 +1460,8 @@ export function AdminWorkspaceView({
           cachedTotal: Number(st.cachedTotal) || 0,
           avgLatencyMs: typeof st.avgLatencyMs === "number" ? st.avgLatencyMs : null,
           avgLatency7dMs: typeof st.avgLatency7dMs === "number" ? st.avgLatency7dMs : null,
-          totalHistoryEntries: Number(st.totalHistoryEntries) || 0,
+          totalHistoryEntries:
+            typeof st.totalHistoryEntries === "number" ? st.totalHistoryEntries : null,
           totalClasses: Number(st.totalClasses) || 0,
           totalSessions: Number(st.totalSessions) || 0,
           tokensMeasured: Boolean(st.tokensMeasured),
@@ -1388,19 +1479,55 @@ export function AdminWorkspaceView({
               ? st.runtimeDiagnostics
               : null,
           dbConnected: typeof st.dbConnected === "boolean" ? st.dbConnected : null,
+          dbLatencyMs: typeof st.dbLatencyMs === "number" ? st.dbLatencyMs : null,
+          alembicRevision:
+            typeof st.alembicRevision === "string" && st.alembicRevision.trim()
+              ? st.alembicRevision.trim()
+              : null,
+          alembicHead:
+            typeof st.alembicHead === "string" && st.alembicHead.trim()
+              ? st.alembicHead.trim()
+              : null,
+          alembicUpToDate:
+            typeof st.alembicUpToDate === "boolean" ? st.alembicUpToDate : null,
+          dbPoolSupported:
+            typeof st.dbPoolSupported === "boolean" ? st.dbPoolSupported : null,
+          dbPool:
+            st.dbPool && typeof st.dbPool === "object"
+              ? {
+                  size: Number(st.dbPool.size) || 0,
+                  checkedOut: Number(st.dbPool.checkedOut) || 0,
+                  overflow: Number(st.dbPool.overflow) || 0,
+                }
+              : null,
           databaseDialect:
             typeof st.databaseDialect === "string" && st.databaseDialect.trim()
               ? st.databaseDialect.trim()
               : null,
+          localOcrAvailable:
+            typeof st.localOcrAvailable === "boolean" ? st.localOcrAvailable : null,
+          localOcrStatus:
+            typeof st.localOcrStatus === "string" ? st.localOcrStatus : null,
           emailReadiness:
             st.emailReadiness && typeof st.emailReadiness === "object"
               ? st.emailReadiness
               : null,
+          emailDiagnostics:
+            st.emailDiagnostics && typeof st.emailDiagnostics === "object"
+              ? st.emailDiagnostics
+              : null,
+          totalSavedSimulations:
+            typeof st.totalSavedSimulations === "number" ? st.totalSavedSimulations : null,
+          totalSharedSimulations:
+            typeof st.totalSharedSimulations === "number" ? st.totalSharedSimulations : null,
+          totalActiveSessions:
+            typeof st.totalActiveSessions === "number" ? st.totalActiveSessions : null,
           quotaEnforcement:
             st.quotaEnforcement && typeof st.quotaEnforcement === "object"
               ? st.quotaEnforcement
               : null,
-          cachedProblems: Number(st.cachedProblems) || 0,
+          cachedProblems:
+            typeof st.cachedProblems === "number" ? st.cachedProblems : null,
           dailyBreakdown: Array.isArray(st.dailyBreakdown) ? st.dailyBreakdown : [],
           roleQuotaSummary: st.roleQuotaSummary ?? null,
         });
@@ -1419,6 +1546,9 @@ export function AdminWorkspaceView({
             Number(s.studentDailyRequests ?? s.studentDailyLimit ?? s.defaultStudentQuota) || 15,
           teacherDailyRequests:
             Number(s.teacherDailyRequests ?? s.teacherDailyLimit ?? s.defaultTeacherQuota) || 80,
+          guestTrialLimit: Number.isFinite(Number(s.guestTrialLimit))
+            ? Math.max(0, Math.min(20, Math.round(Number(s.guestTrialLimit))))
+            : 3,
           studentDailyTokens:
             Number(s.studentDailyTokens ?? s.studentTokenLimit) || 45000,
           teacherDailyTokens:
@@ -1450,6 +1580,7 @@ export function AdminWorkspaceView({
             action: item.action,
             target: item.target,
             detail: item.detail,
+            severity: item.severity || "info",
           })),
         );
       }
@@ -1509,6 +1640,7 @@ export function AdminWorkspaceView({
                   : null,
               tokenCap: tCap,
               usedToday: Number(u.usedToday) || 0,
+              bonusQuotaToday: Number(u.bonusQuotaToday) || 0,
               tokensToday: u.tokensToday || "Chưa đo token",
             };
           }),
@@ -1525,16 +1657,25 @@ export function AdminWorkspaceView({
       setOverviewError(null);
       setOverviewLoaded(true);
       return true;
-    } catch {
+    } catch (err) {
+      if (err instanceof DOMException && err.name === "AbortError") {
+        return false;
+      }
       setOverviewError("Không kết nối được tới máy chủ quản trị. Vui lòng kiểm tra và thử lại.");
       return false;
     } finally {
-      setOverviewLoading(false);
+      if (overviewAbortRef.current === controller) {
+        overviewAbortRef.current = null;
+        setOverviewLoading(false);
+      }
     }
   }, [user]);
 
   useEffect(() => {
     void fetchAdminUsers();
+    return () => {
+      overviewAbortRef.current?.abort();
+    };
   }, [fetchAdminUsers]);
 
   useEffect(() => {
@@ -1595,6 +1736,8 @@ export function AdminWorkspaceView({
 
   const closeDetailModal = useCallback(() => {
     setDetailMobileMenuOpen(false);
+    setDetailEditMode(false);
+    setDetailEditErr("");
     setDetailUser(null);
     const trigger = detailTriggerRef.current;
     detailTriggerRef.current = null;
@@ -1606,6 +1749,11 @@ export function AdminWorkspaceView({
   const openDetailModal = useCallback((u: AdminUserItem, triggerEl?: HTMLElement | null) => {
     closeAllPopovers();
     detailTriggerRef.current = triggerEl ?? null;
+    setDetailEditMode(false);
+    setDetailEditErr("");
+    setDetailEditName(u.name || "");
+    setDetailEditSchool(u.school === "Chưa cập nhật đơn vị" ? "" : (u.school || ""));
+    setDetailEditNote(u.adminNote || "");
     setDetailUser(u);
   }, [closeAllPopovers]);
 
@@ -1927,8 +2075,17 @@ export function AdminWorkspaceView({
   }, [pendingTeachers, pendingSort]);
 
   const sortedAuditLogs = useMemo(() => {
+    const q = foldAdminSearchText(auditSearch.trim());
+    const filtered = auditLogs.filter((log) => {
+      if (auditSeverityFilter !== "all" && (log.severity || "info") !== auditSeverityFilter) {
+        return false;
+      }
+      if (!q) return true;
+      const hay = foldAdminSearchText(`${log.actor} ${log.action} ${log.target} ${log.detail}`);
+      return hay.includes(q);
+    });
     const dirMul = auditSort.dir === "asc" ? 1 : -1;
-    return [...auditLogs].sort((a, b) => {
+    return [...filtered].sort((a, b) => {
       let cmp = 0;
       if (auditSort.field === "actor") {
         cmp = a.actor.localeCompare(b.actor, "vi") * dirMul;
@@ -1942,7 +2099,15 @@ export function AdminWorkspaceView({
       if (cmp !== 0) return cmp;
       return a.id.localeCompare(b.id);
     });
-  }, [auditLogs, auditSort]);
+  }, [auditLogs, auditSort, auditSearch, auditSeverityFilter]);
+
+  const auditPageSize = 15;
+  const auditTotalPages = Math.max(1, Math.ceil(sortedAuditLogs.length / auditPageSize));
+  const safeAuditPage = Math.min(auditPage, auditTotalPages);
+  const pagedAuditLogs = useMemo(() => {
+    const start = (safeAuditPage - 1) * auditPageSize;
+    return sortedAuditLogs.slice(start, start + auditPageSize);
+  }, [sortedAuditLogs, safeAuditPage]);
 
   const analyticsChartModel = useMemo(
     () => buildAdminAnalyticsChartModel(overviewStats.dailyBreakdown, overviewStats.analyses7d),
@@ -3023,7 +3188,10 @@ export function AdminWorkspaceView({
 
   const isSysDraftDirty =
     quotaDraft.studentDailyRequests !== quotaConfig.studentDailyRequests ||
-    quotaDraft.teacherDailyRequests !== quotaConfig.teacherDailyRequests;
+    quotaDraft.teacherDailyRequests !== quotaConfig.teacherDailyRequests ||
+    quotaDraft.guestTrialLimit !== quotaConfig.guestTrialLimit ||
+    quotaDraft.allowNewRegistrations !== quotaConfig.allowNewRegistrations ||
+    quotaDraft.maintenanceMode !== quotaConfig.maintenanceMode;
 
   const attemptCloseSysSettings = () => {
     if (isSysDraftDirty) {
@@ -3861,7 +4029,7 @@ export function AdminWorkspaceView({
                             ? `7 ngày: ${overviewStats.analyses7d.toLocaleString("vi-VN")} lượt · ${overviewStats.succeeded7d}/${overviewStats.analyses7d} thành công`
                             : overviewStats.totalAnalyses > 0
                               ? `Tổng ghi nhận: ${overviewStats.succeededRequests}/${overviewStats.totalAnalyses} thành công`
-                              : `0/0 yêu cầu · ${overviewStats.totalHistoryEntries} phiên lưu`}
+                              : `0/0 yêu cầu · ${typeof overviewStats.totalHistoryEntries === "number" ? overviewStats.totalHistoryEntries : "—"} phiên lưu`}
                       </div>
                     </div>
                     <div className="admin-kpi-card">
@@ -3874,6 +4042,117 @@ export function AdminWorkspaceView({
                         {sysHealthValue}
                       </div>
                       <div className="admin-kpi-sub">{sysHealthSub}</div>
+                    </div>
+                  </div>
+
+                  <div className="admin-panel-card admin-db-infra-panel" id="admin-overview-db-panel">
+                    <div className="admin-panel-head">
+                      <div>
+                        <h2 className="admin-panel-title">Cơ sở dữ liệu &amp; Hạ tầng</h2>
+                        <div className="admin-panel-sub">
+                          {showLoadErrPlaceholder
+                            ? "Không tải được thông số máy chủ."
+                            : `Truy vấn kiểm tra thực tế (${dialectLabel ?? "CSDL"})${typeof overviewStats.dbLatencyMs === "number" ? ` · ${overviewStats.dbLatencyMs} ms` : ""}${overviewStats.alembicRevision ? ` · Migration ${overviewStats.alembicRevision}` : ""}`}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        className="btn-admin-sm"
+                        id="btn-overview-open-service"
+                        onClick={() => {
+                          setSysSettingsTab("service");
+                          setSysSettingsOpen(true);
+                        }}
+                      >
+                        Chi tiết dịch vụ →
+                      </button>
+                    </div>
+                    <div className="admin-db-metrics-grid" id="admin-overview-db-metrics">
+                      <div className="admin-db-metric-cell" data-db-metric="connection">
+                        <span className="admin-db-metric-lbl">Kết nối CSDL</span>
+                        <span className="admin-db-metric-val">
+                          {showLoadErrPlaceholder
+                            ? "Mất kết nối"
+                            : overviewStats.dbConnected === true
+                              ? `Sẵn sàng (${dialectLabel ?? "CSDL"})`
+                              : overviewStats.dbConnected === false
+                                ? "Lỗi kết nối"
+                                : "Chưa xác định"}
+                        </span>
+                        <span className="admin-db-metric-sub">
+                          {typeof overviewStats.dbLatencyMs === "number"
+                            ? `Độ trễ SELECT 1: ${overviewStats.dbLatencyMs} ms`
+                            : "Kiểm tra kết nối trực tiếp"}
+                        </span>
+                      </div>
+                      <div className="admin-db-metric-cell" data-db-metric="schema">
+                        <span className="admin-db-metric-lbl">Lược đồ &amp; Pool</span>
+                        <span className="admin-db-metric-val">
+                          {showLoadErrPlaceholder || overviewStats.dbConnected === false
+                            ? "Không khả dụng"
+                            : overviewStats.alembicRevision
+                              ? `${overviewStats.alembicRevision}${
+                                  overviewStats.alembicUpToDate === true
+                                    ? " (mới nhất)"
+                                    : overviewStats.alembicUpToDate === false
+                                      ? " (lệch head)"
+                                      : ""
+                                }`
+                              : overviewStats.databaseDialect === "sqlite"
+                                ? "Khởi tạo chuẩn (SQLite)"
+                                : "Chưa có dữ liệu"}
+                        </span>
+                        <span className="admin-db-metric-sub">
+                          {showLoadErrPlaceholder || overviewStats.dbConnected === false
+                            ? "Không đo được khi mất kết nối CSDL"
+                            : overviewStats.dbPool
+                              ? `Pool PG: ${overviewStats.dbPool.checkedOut}/${overviewStats.dbPool.size} đang dùng · tràn ${overviewStats.dbPool.overflow}`
+                              : overviewStats.dbPoolSupported === false || overviewStats.databaseDialect === "sqlite"
+                                ? `Không áp dụng pool (SQLite)${
+                                    typeof overviewStats.totalActiveSessions === "number"
+                                      ? ` · ${overviewStats.totalActiveSessions.toLocaleString("vi-VN")} phiên`
+                                      : ""
+                                  }`
+                                : typeof overviewStats.totalActiveSessions === "number"
+                                  ? `${overviewStats.totalActiveSessions.toLocaleString("vi-VN")} phiên đang mở`
+                                  : "Không hỗ trợ chỉ số pool"}
+                        </span>
+                      </div>
+                      <div className="admin-db-metric-cell" data-db-metric="content">
+                        <span className="admin-db-metric-lbl">Kho dữ liệu học tập</span>
+                        <span className="admin-db-metric-val">
+                          {showLoadErrPlaceholder ||
+                          overviewStats.dbConnected === false ||
+                          overviewStats.cachedProblems === null
+                            ? "—"
+                            : `${overviewStats.cachedProblems.toLocaleString("vi-VN")} bài cache`}
+                        </span>
+                        <span className="admin-db-metric-sub">
+                          {showLoadErrPlaceholder ||
+                          overviewStats.dbConnected === false ||
+                          overviewStats.totalSavedSimulations === null ||
+                          overviewStats.totalSharedSimulations === null
+                            ? "Không có dữ liệu"
+                            : `${overviewStats.totalSavedSimulations.toLocaleString("vi-VN")} bài lưu · ${overviewStats.totalSharedSimulations.toLocaleString("vi-VN")} liên kết chia sẻ`}
+                        </span>
+                      </div>
+                      <div className="admin-db-metric-cell" data-db-metric="services">
+                        <span className="admin-db-metric-lbl">Email &amp; OCR cục bộ</span>
+                        <span className="admin-db-metric-val">
+                          {showLoadErrPlaceholder
+                            ? "—"
+                            : overviewStats.emailReadiness?.available
+                              ? "Email sẵn sàng"
+                              : "Email tắt/thiếu"}
+                        </span>
+                        <span className="admin-db-metric-sub">
+                          {overviewStats.localOcrAvailable === true
+                            ? "Local OCR: Sẵn sàng"
+                            : overviewStats.localOcrStatus === "misconfigured"
+                              ? "Local OCR: Thiếu cấu hình"
+                              : "Local OCR: Chưa bật"}
+                        </span>
+                      </div>
                     </div>
                   </div>
 
@@ -5031,13 +5310,49 @@ export function AdminWorkspaceView({
                   </div>
 
                   <div className="admin-panel-card">
+                    <div className="admin-audit-toolbar" id="audit-filter-bar">
+                      <div className="admin-audit-search-wrap">
+                        <input
+                          type="search"
+                          id="audit-filter-search"
+                          className="auth-input admin-audit-search-input"
+                          placeholder="Tìm theo quản trị viên, thao tác, đối tượng hoặc chi tiết..."
+                          value={auditSearch}
+                          onChange={(e) => {
+                            setAuditSearch(e.target.value);
+                            setAuditPage(1);
+                          }}
+                          aria-label="Tìm kiếm trong nhật ký quản trị"
+                        />
+                      </div>
+                      <div className="admin-audit-severity-wrap">
+                        <label className="composer-sr-only" htmlFor="audit-filter-severity">
+                          Lọc mức độ nhật ký
+                        </label>
+                        <select
+                          id="audit-filter-severity"
+                          className="admin-audit-severity-select"
+                          value={auditSeverityFilter}
+                          onChange={(e) => {
+                            setAuditSeverityFilter(e.target.value as typeof auditSeverityFilter);
+                            setAuditPage(1);
+                          }}
+                        >
+                          <option value="all">Tất cả mức độ</option>
+                          <option value="info">Thông tin</option>
+                          <option value="warning">Cảnh báo</option>
+                          <option value="danger">Nghiêm trọng</option>
+                        </select>
+                      </div>
+                    </div>
                     <div className="admin-audit-meta-row" id="admin-audit-meta-row">
                       <span>
                         {showLoadErrPlaceholder ? (
                           "Không có dữ liệu máy chủ"
                         ) : (
                           <>
-                            Tổng cộng <strong>{auditLogs.length}</strong> bản ghi · Mặc định hiển thị{" "}
+                            Hiển thị <strong>{sortedAuditLogs.length}</strong> /{" "}
+                            <strong>{auditLogs.length}</strong> bản ghi · Mặc định{" "}
                             <strong>hoạt động mới nhất trước</strong>
                           </>
                         )}
@@ -5056,32 +5371,67 @@ export function AdminWorkspaceView({
                           </tr>
                         </thead>
                         <tbody>
-                          {sortedAuditLogs.length === 0 ? (
+                          {pagedAuditLogs.length === 0 ? (
                             <tr>
                               <td colSpan={5} className="admin-table-empty">
                                 {showLoadErrPlaceholder
                                   ? "Không tải được nhật ký quản trị từ máy chủ."
-                                  : "Chưa ghi nhận thao tác quản trị nào."}
+                                  : auditLogs.length > 0
+                                    ? "Không có bản ghi nào khớp với bộ lọc hiện tại."
+                                    : "Chưa ghi nhận thao tác quản trị nào."}
                               </td>
                             </tr>
                           ) : (
-                            sortedAuditLogs.map((log) => (
-                              <tr key={log.id}>
-                                <td>{log.time || log.timestamp || "—"}</td>
-                                <td>
-                                  <code>{log.actor}</code>
-                                </td>
-                                <td>
-                                  <strong>{log.action}</strong>
-                                </td>
-                                <td>{log.target}</td>
-                                <td>{log.detail}</td>
-                              </tr>
-                            ))
+                            pagedAuditLogs.map((log) => {
+                              const sev = log.severity || "info";
+                              const sevChipCls =
+                                sev === "danger" ? "locked" : sev === "warning" ? "pending" : "neutral";
+                              const sevLbl =
+                                sev === "danger" ? "Nghiêm trọng" : sev === "warning" ? "Cảnh báo" : "Thông tin";
+                              return (
+                                <tr key={log.id}>
+                                  <td>{log.time || log.timestamp || "—"}</td>
+                                  <td>
+                                    <code>{log.actor}</code>
+                                  </td>
+                                  <td>
+                                    <strong>{log.action}</strong>{" "}
+                                    <span className={`role-chip ${sevChipCls}`}>{sevLbl}</span>
+                                  </td>
+                                  <td>{log.target}</td>
+                                  <td>{log.detail}</td>
+                                </tr>
+                              );
+                            })
                           )}
                         </tbody>
                       </table>
                     </div>
+                    {auditTotalPages > 1 && (
+                      <div className="admin-audit-pagination" id="admin-audit-pagination">
+                        <button
+                          type="button"
+                          className="btn-admin-sm"
+                          id="btn-audit-prev"
+                          disabled={safeAuditPage <= 1}
+                          onClick={() => setAuditPage((p) => Math.max(1, p - 1))}
+                        >
+                          ← Trang trước
+                        </button>
+                        <span className="admin-audit-page-info">
+                          Trang {safeAuditPage} / {auditTotalPages}
+                        </span>
+                        <button
+                          type="button"
+                          className="btn-admin-sm"
+                          id="btn-audit-next"
+                          disabled={safeAuditPage >= auditTotalPages}
+                          onClick={() => setAuditPage((p) => Math.min(auditTotalPages, p + 1))}
+                        >
+                          Trang sau →
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </>
               )}
@@ -5697,7 +6047,147 @@ export function AdminWorkspaceView({
                       id="user-detail-sec-info"
                       aria-label="Thông tin tài khoản"
                     >
-                      <h3 className="user-detail-group-heading">Thông tin tài khoản</h3>
+                      <div className="user-detail-heading-row">
+                        <h3 className="user-detail-group-heading">Thông tin tài khoản</h3>
+                        {detailUser.role !== "admin" && !detailEditMode && (
+                          <button
+                            type="button"
+                            className="btn-text-link user-detail-edit-btn"
+                            id="btn-detail-edit-profile"
+                            onClick={() => {
+                              setDetailEditErr("");
+                              setDetailEditName(detailUser.name || "");
+                              setDetailEditSchool(
+                                detailUser.school === "Chưa cập nhật đơn vị"
+                                  ? ""
+                                  : detailUser.school || "",
+                              );
+                              setDetailEditNote(detailUser.adminNote || "");
+                              setDetailEditMode(true);
+                            }}
+                          >
+                            Chỉnh sửa
+                          </button>
+                        )}
+                      </div>
+                      {detailEditMode && detailUser.role !== "admin" ? (
+                        <form
+                          className="user-detail-edit-form"
+                          id="detail-edit-profile-form"
+                          onSubmit={async (e) => {
+                            e.preventDefault();
+                            if (detailEditSaving) return;
+                            const cleanName = detailEditName.trim();
+                            if (!cleanName) {
+                              setDetailEditErr("Tên hiển thị không được để trống.");
+                              return;
+                            }
+                            setDetailEditErr("");
+                            setDetailEditSaving(true);
+                            try {
+                              const r = await fetch(`/api/admin/users/${detailUser.id}`, {
+                                method: "PATCH",
+                                headers: { "Content-Type": "application/json" },
+                                credentials: "include",
+                                body: JSON.stringify({
+                                  displayName: cleanName,
+                                  school: detailEditSchool.trim(),
+                                  adminNote: detailEditNote.trim(),
+                                }),
+                              });
+                              if (!r.ok) {
+                                const errMsg = await extractServerError(
+                                  r,
+                                  "Không thể cập nhật thông tin tài khoản.",
+                                );
+                                setDetailEditErr(errMsg);
+                                return;
+                              }
+                              const refreshed = await fetchAdminUsers();
+                              setDetailEditMode(false);
+                              notifyAfterAdminRefresh(
+                                refreshed,
+                                `Đã cập nhật hồ sơ của ${cleanName}.`,
+                                "success",
+                              );
+                            } catch {
+                              setDetailEditErr("Không kết nối được máy chủ.");
+                            } finally {
+                              setDetailEditSaving(false);
+                            }
+                          }}
+                        >
+                          <div className="auth-field">
+                            <label className="auth-label" htmlFor="inp-detail-edit-name">
+                              Tên hiển thị
+                            </label>
+                            <input
+                              type="text"
+                              id="inp-detail-edit-name"
+                              className="auth-input"
+                              maxLength={120}
+                              disabled={detailEditSaving}
+                              value={detailEditName}
+                              onChange={(e) => setDetailEditName(e.target.value)}
+                            />
+                          </div>
+                          <div className="auth-field">
+                            <label className="auth-label" htmlFor="inp-detail-edit-school">
+                              Trường / Đơn vị
+                            </label>
+                            <input
+                              type="text"
+                              id="inp-detail-edit-school"
+                              className="auth-input"
+                              maxLength={160}
+                              disabled={detailEditSaving}
+                              value={detailEditSchool}
+                              onChange={(e) => setDetailEditSchool(e.target.value)}
+                            />
+                          </div>
+                          <div className="auth-field">
+                            <label className="auth-label" htmlFor="inp-detail-edit-note">
+                              Ghi chú quản trị
+                            </label>
+                            <input
+                              type="text"
+                              id="inp-detail-edit-note"
+                              className="auth-input"
+                              maxLength={240}
+                              disabled={detailEditSaving}
+                              value={detailEditNote}
+                              onChange={(e) => setDetailEditNote(e.target.value)}
+                            />
+                          </div>
+                          {detailEditErr && (
+                            <div className="field-inline-error visible" role="alert">
+                              {detailEditErr}
+                            </div>
+                          )}
+                          <div className="user-detail-edit-actions">
+                            <button
+                              type="button"
+                              className="btn-admin-sm"
+                              id="btn-detail-cancel-profile"
+                              disabled={detailEditSaving}
+                              onClick={() => {
+                                setDetailEditErr("");
+                                setDetailEditMode(false);
+                              }}
+                            >
+                              Hủy
+                            </button>
+                            <button
+                              type="submit"
+                              className="btn-admin-sm approve"
+                              id="btn-detail-save-profile"
+                              disabled={detailEditSaving}
+                            >
+                              {detailEditSaving ? "Đang lưu..." : "Lưu thông tin"}
+                            </button>
+                          </div>
+                        </form>
+                      ) : (
                       <dl className="user-detail-dl">
                         <div className="user-detail-dl-row">
                           <dt>Vai trò</dt>
@@ -5740,6 +6230,7 @@ export function AdminWorkspaceView({
                           </dd>
                         </div>
                       </dl>
+                      )}
                     </section>
 
                     <section
@@ -7287,41 +7778,54 @@ export function AdminWorkspaceView({
                           if (bulkInviteSending || !bulkResult || bulkResult.createdUserIds.length === 0) return;
                           setBulkInviteSending(true);
                           try {
-                            const r = await fetch("/api/admin/users/bulk-activation", {
-                              method: "POST",
-                              headers: { "Content-Type": "application/json" },
-                              credentials: "include",
-                              body: JSON.stringify({ userIds: bulkResult.createdUserIds.slice(0, 50) }),
-                            });
-                            if (!r.ok) {
-                              const errMsg = await extractServerError(
-                                r,
-                                "Không thể gửi lời mời kích hoạt cho nhóm tài khoản vừa nhập.",
-                              );
-                              setBulkResult((prev) =>
-                                prev
-                                  ? {
-                                      ...prev,
-                                      inviteSummary: r.status === 503 ? "Kênh email chưa sẵn sàng" : "Gửi thất bại",
-                                      inviteTone: "danger",
-                                    }
-                                  : prev,
-                              );
-                              showToastMsg(errMsg, "error");
-                              return;
+                            const ids = bulkResult.createdUserIds;
+                            const MAX_INVITE_BATCH = 50;
+                            let acc = 0;
+                            let fail = 0;
+                            let unavail = 0;
+                            let elig = 0;
+                            let lastMsg = "";
+                            for (let start = 0; start < ids.length; start += MAX_INVITE_BATCH) {
+                              const chunkIds = ids.slice(start, start + MAX_INVITE_BATCH);
+                              const r = await fetch("/api/admin/users/bulk-activation", {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                credentials: "include",
+                                body: JSON.stringify({ userIds: chunkIds }),
+                              });
+                              if (!r.ok) {
+                                const errMsg = await extractServerError(
+                                  r,
+                                  "Không thể gửi lời mời kích hoạt cho nhóm tài khoản vừa nhập.",
+                                );
+                                setBulkResult((prev) =>
+                                  prev
+                                    ? {
+                                        ...prev,
+                                        inviteSummary: r.status === 503 ? "Kênh email chưa sẵn sàng" : "Gửi thất bại",
+                                        inviteTone: "danger",
+                                      }
+                                    : prev,
+                                );
+                                showToastMsg(errMsg, "error");
+                                return;
+                              }
+                              const body = (await r.json().catch(() => ({}))) as {
+                                eligibleCount?: number;
+                                acceptedCount?: number;
+                                failedCount?: number;
+                                throttledCount?: number;
+                                unavailableCount?: number;
+                                message?: string;
+                              };
+                              acc += Number(body.acceptedCount) || 0;
+                              fail += Number(body.failedCount) || 0;
+                              unavail += Number(body.unavailableCount) || 0;
+                              elig += Number(body.eligibleCount) || chunkIds.length;
+                              if (typeof body.message === "string" && body.message.trim()) {
+                                lastMsg = body.message;
+                              }
                             }
-                            const body = (await r.json().catch(() => ({}))) as {
-                              eligibleCount?: number;
-                              acceptedCount?: number;
-                              failedCount?: number;
-                              throttledCount?: number;
-                              unavailableCount?: number;
-                              message?: string;
-                            };
-                            const acc = Number(body.acceptedCount) || 0;
-                            const fail = Number(body.failedCount) || 0;
-                            const unavail = Number(body.unavailableCount) || 0;
-                            const elig = Number(body.eligibleCount) || bulkResult.createdUserIds.length;
                             const refreshed = await fetchAdminUsers();
                             const toneKey: "success" | "warn" | "danger" =
                               acc > 0 && fail === 0 && unavail === 0
@@ -7344,8 +7848,9 @@ export function AdminWorkspaceView({
                             );
                             notifyAfterAdminRefresh(
                               refreshed,
-                              body.message ||
-                                `Nhà cung cấp email đã chấp nhận gửi lời mời kích hoạt (${acc}/${elig}).`,
+                              lastMsg && ids.length <= MAX_INVITE_BATCH
+                                ? lastMsg
+                                : `Nhà cung cấp email đã chấp nhận gửi lời mời kích hoạt (${acc}/${elig}).`,
                               toastTone,
                             );
                           } catch {
@@ -7494,6 +7999,20 @@ export function AdminWorkspaceView({
                 setQuotaInputErr("Vui lòng nhập số nguyên hợp lệ từ 1 đến 500 lượt/ngày.");
                 return;
               }
+              let nextBonus: number | undefined;
+              if (!isBulkQuota) {
+                const parsedBonus = Number(quotaBonusVal.trim() === "" ? "0" : quotaBonusVal);
+                if (
+                  !Number.isFinite(parsedBonus) ||
+                  !Number.isInteger(parsedBonus) ||
+                  parsedBonus < 0 ||
+                  parsedBonus > 200
+                ) {
+                  setQuotaInputErr("Lượt bổ sung hôm nay phải là số nguyên từ 0 đến 200.");
+                  return;
+                }
+                nextBonus = parsedBonus;
+              }
               const nextLim = parsed;
               setQuotaSaving(true);
               try {
@@ -7528,11 +8047,15 @@ export function AdminWorkspaceView({
                     "success",
                   );
                 } else {
+                  const patchPayload: Record<string, number> = { dailyLimit: nextLim };
+                  if (nextBonus !== undefined) {
+                    patchPayload.bonusQuotaToday = nextBonus;
+                  }
                   const r = await fetch(`/api/admin/users/${firstUser.id}`, {
                     method: "PATCH",
                     headers: { "Content-Type": "application/json" },
                     credentials: "include",
-                    body: JSON.stringify({ dailyLimit: nextLim }),
+                    body: JSON.stringify(patchPayload),
                   });
                   if (!r.ok) {
                     const errMsg = await extractServerError(
@@ -7544,9 +8067,11 @@ export function AdminWorkspaceView({
                   }
                   const refreshed = await fetchAdminUsers();
                   closeQuotaModal();
+                  const bonusSuffix =
+                    nextBonus && nextBonus > 0 ? ` (+${nextBonus} lượt bổ sung hôm nay)` : "";
                   notifyAfterAdminRefresh(
                     refreshed,
-                    `Đã lưu hạn mức ${nextLim} lượt/ngày cho ${firstUser.name} (${firstUser.email}).`,
+                    `Đã lưu hạn mức ${nextLim} lượt/ngày${bonusSuffix} cho ${firstUser.name} (${firstUser.email}).`,
                     "success",
                   );
                 }
@@ -7686,6 +8211,31 @@ export function AdminWorkspaceView({
                         <p className="quota-helper-text">
                           Giá trị hợp lệ từ 1 đến 500 lượt. Mặc định: {inheritHintText}.
                         </p>
+                        {!isBulkQuota && (
+                          <div className="quota-bonus-row">
+                            <label className="auth-label" htmlFor="inp-modal-user-bonus-quota">
+                              Lượt bổ sung hôm nay (+bonus)
+                            </label>
+                            <div className="quota-modal-input-row">
+                              <input
+                                type="number"
+                                id="inp-modal-user-bonus-quota"
+                                className="quota-num-input"
+                                min={0}
+                                max={200}
+                                disabled={quotaSaving}
+                                value={quotaBonusVal}
+                                onChange={(e) => {
+                                  setQuotaBonusVal(e.target.value);
+                                  if (quotaInputErr) setQuotaInputErr("");
+                                }}
+                              />
+                              <span className="settings-unit-lbl">
+                                lượt thêm trong ngày hôm nay (0–200)
+                              </span>
+                            </div>
+                          </div>
+                        )}
                         {quotaInputErr && (
                           <div className="field-inline-error visible" role="alert">
                             {quotaInputErr}
@@ -7958,6 +8508,89 @@ export function AdminWorkspaceView({
                     <p className="settings-quota-note">
                       Tài khoản đã được cấp hạn mức riêng giữ nguyên giá trị cá nhân cho tới khi đặt lại về mặc định vai trò tại trang <strong>Tài khoản</strong>.
                     </p>
+
+                    <div className="settings-access-controls" id="settings-access-controls">
+                      <div className="settings-access-row">
+                        <div className="settings-metric-name">
+                          <label htmlFor="inp-q-guest-trial">Lượt dùng thử khách chưa đăng nhập</label>
+                          <div className="settings-metric-hint">
+                            Giới hạn số lần phân tích thử trước khi yêu cầu đăng nhập (0–20).
+                          </div>
+                        </div>
+                        <div className="settings-input-unit-wrap">
+                          <input
+                            type="number"
+                            id="inp-q-guest-trial"
+                            className="quota-num-input"
+                            min={0}
+                            max={20}
+                            disabled={showLoadErrPlaceholder}
+                            value={
+                              showLoadErrPlaceholder
+                                ? ""
+                                : (numDrafts.guestTrialLimit ?? String(quotaDraft.guestTrialLimit))
+                            }
+                            onChange={(e) => {
+                              const raw = e.target.value;
+                              setNumDrafts((prev) => ({ ...prev, guestTrialLimit: raw }));
+                              const parsed = Number(raw);
+                              if (raw.trim() !== "" && Number.isFinite(parsed) && parsed >= 0) {
+                                setQuotaDraft((prev) => ({
+                                  ...prev,
+                                  guestTrialLimit: Math.max(0, Math.min(20, Math.round(parsed))),
+                                }));
+                              }
+                            }}
+                            onBlur={() => {
+                              setNumDrafts((prev) => ({ ...prev, guestTrialLimit: undefined }));
+                            }}
+                          />
+                          <span className="settings-unit-lbl">lượt/khách</span>
+                        </div>
+                      </div>
+
+                      <label className="settings-toggle-row" htmlFor="chk-allow-registrations">
+                        <span>
+                          <span className="settings-metric-name">Cho phép đăng ký tài khoản mới</span>
+                          <span className="settings-metric-hint">
+                            Khi tắt, cổng đăng ký công khai sẽ tạm đóng (Quản trị viên vẫn tạo thủ công được).
+                          </span>
+                        </span>
+                        <input
+                          type="checkbox"
+                          id="chk-allow-registrations"
+                          disabled={showLoadErrPlaceholder}
+                          checked={quotaDraft.allowNewRegistrations}
+                          onChange={(e) =>
+                            setQuotaDraft((prev) => ({
+                              ...prev,
+                              allowNewRegistrations: e.target.checked,
+                            }))
+                          }
+                        />
+                      </label>
+
+                      <label className="settings-toggle-row" htmlFor="chk-maintenance-mode">
+                        <span>
+                          <span className="settings-metric-name">Chế độ bảo trì hệ thống</span>
+                          <span className="settings-metric-hint">
+                            Tạm dừng đăng nhập và phân tích đối với người dùng thường; Quản trị viên vẫn truy cập được.
+                          </span>
+                        </span>
+                        <input
+                          type="checkbox"
+                          id="chk-maintenance-mode"
+                          disabled={showLoadErrPlaceholder}
+                          checked={quotaDraft.maintenanceMode}
+                          onChange={(e) =>
+                            setQuotaDraft((prev) => ({
+                              ...prev,
+                              maintenanceMode: e.target.checked,
+                            }))
+                          }
+                        />
+                      </label>
+                    </div>
                   </section>
                 ) : (
                   (() => {
@@ -8118,6 +8751,15 @@ export function AdminWorkspaceView({
                                   : overviewStats.databaseDialect === "sqlite"
                                     ? "SQLite"
                                     : overviewStats.databaseDialect || "Chưa xác định"}
+                                {typeof overviewStats.dbLatencyMs === "number"
+                                  ? ` · Probe SELECT 1: ${overviewStats.dbLatencyMs} ms`
+                                  : ""}
+                                {overviewStats.alembicRevision
+                                  ? ` · Revision ${overviewStats.alembicRevision}`
+                                  : ""}
+                                {overviewStats.dbPool
+                                  ? ` · Pool ${overviewStats.dbPool.checkedOut}/${overviewStats.dbPool.size}`
+                                  : ""}
                               </span>
                             </div>
                             <span
@@ -8139,11 +8781,30 @@ export function AdminWorkspaceView({
 
                           <div className="service-info-row" data-service-row="email">
                             <div className="service-info-head">
-                              <span className="service-info-lbl">Email giao dịch (Resend)</span>
+                              <span className="service-info-lbl">
+                                Email giao dịch (
+                                {overviewStats.emailReadiness?.provider === "smtp"
+                                  ? "SMTP"
+                                  : overviewStats.emailReadiness?.provider === "test"
+                                    ? "Test Transport"
+                                    : "Resend"}
+                                )
+                              </span>
                               <span className="service-info-meta">
                                 {overviewStats.emailReadiness?.senderDomain
-                                  ? `Tên miền gửi: ${overviewStats.emailReadiness.senderDomain}`
+                                  ? `Tên miền: ${overviewStats.emailReadiness.senderDomain}`
                                   : "Quản lý qua biến môi trường máy chủ"}
+                                {(overviewStats.emailDiagnostics?.publicAppUrl ??
+                                  overviewStats.emailReadiness?.publicAppUrl)
+                                  ? ` · App URL: ${overviewStats.emailDiagnostics?.publicAppUrl ?? overviewStats.emailReadiness?.publicAppUrl}`
+                                  : ""}
+                                {overviewStats.emailReadiness?.issues?.length
+                                  ? ` · Lỗi: ${overviewStats.emailReadiness.issues.join(", ")}`
+                                  : ""}
+                                {(overviewStats.emailDiagnostics?.warnings?.length ??
+                                  overviewStats.emailReadiness?.warnings?.length)
+                                  ? ` · Cảnh báo: ${(overviewStats.emailDiagnostics?.warnings ?? overviewStats.emailReadiness?.warnings ?? []).join(", ")}`
+                                  : ""}
                               </span>
                             </div>
                             <span
@@ -8164,6 +8825,34 @@ export function AdminWorkspaceView({
                                     ? "Đang tắt"
                                     : "Thiếu cấu hình"
                                 : "Chưa xác định"}
+                            </span>
+                          </div>
+
+                          <div className="service-info-row" data-service-row="ocr">
+                            <div className="service-info-head">
+                              <span className="service-info-lbl">Nhận dạng ảnh đề bài (Local OCR)</span>
+                              <span className="service-info-meta">
+                                {overviewStats.localOcrAvailable === true
+                                  ? "Sidecar OCR cục bộ đã sẵn sàng"
+                                  : overviewStats.localOcrStatus === "misconfigured"
+                                    ? "Biến môi trường LOCAL_OCR_* trỏ tới tệp/thư mục không tồn tại"
+                                    : "Chưa bật LOCAL_OCR_PYTHON trên máy chủ"}
+                              </span>
+                            </div>
+                            <span
+                              className={`role-chip ${
+                                overviewStats.localOcrAvailable === true
+                                  ? "teacher"
+                                  : overviewStats.localOcrStatus === "misconfigured"
+                                    ? "pending"
+                                    : "neutral"
+                              }`}
+                            >
+                              {overviewStats.localOcrAvailable === true
+                                ? "Có sẵn mô-đun"
+                                : overviewStats.localOcrStatus === "misconfigured"
+                                  ? "Thiếu cấu hình"
+                                  : "Đang tắt"}
                             </span>
                           </div>
                         </div>
@@ -8227,6 +8916,9 @@ export function AdminWorkspaceView({
                         body: JSON.stringify({
                           studentDailyLimit: quotaDraft.studentDailyRequests,
                           teacherDailyLimit: quotaDraft.teacherDailyRequests,
+                          guestTrialLimit: quotaDraft.guestTrialLimit,
+                          allowNewRegistrations: quotaDraft.allowNewRegistrations,
+                          maintenanceMode: quotaDraft.maintenanceMode,
                         }),
                       });
                       if (!r.ok) {

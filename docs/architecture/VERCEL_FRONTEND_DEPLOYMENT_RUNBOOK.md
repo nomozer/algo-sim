@@ -77,8 +77,9 @@ Cấu hình nằm tại [`frontend/vercel.json`](../../frontend/vercel.json) the
    ```bash
    cd frontend
    npm run build
-   npx vitest run src/vercel-config.test.ts src/code-index-sync.test.ts
+   npx vitest run src/vercel-config.test.ts src/code-index-sync.test.ts src/components/__tests__/bundle-isolation.test.ts src/styles/class-coverage.test.ts
    ```
+   > **Kiến trúc chia nhỏ bundle (cập nhật 2026-12-06):** `entry.js` (`index-_ccpHBKX.js` = `498,343 B` raw / `141,506 B` gzip, dư `64,857 B` dưới trần `550 KiB = 563,200 B` được khóa bởi `src/components/__tests__/bundle-isolation.test.ts`) tách kiểm tra `Scene3D` nhẹ (`hopLeScene3D`, `hopLeChartMetric`, `geometryStepCountLite`, `kiemChartMetricCholesky`, `normalizeCylinderEnvelopeTitle`, `attachProblemContextToScene`) sang `src/simulations/domains/geometry/scene3d-validate.ts` để loại hoàn toàn `scene3d-model.ts`, `scene3d-chart.ts` và `scene3d-metadata.ts` khỏi entry chunk; preload `LazySharedSimulationView` trên route `/s/:shareId`; tách điều phối khôi phục phiên sang `src/state/post-auth-restoration.ts`; tải lười `offline-catalog.ts` + `PhotoProblemDialog.tsx`; tách CSS ứng dụng (`load-app-styles-*.css`, giảm `-25,047 B`); và không kéo `geometry-samples-*` lên `/app`, `/library`, `/history` hay `/s/:id`.
 2. **Vercel Preview Deployment:**
    - Tạo preview từ feature branch (hoặc chạy `npx vercel deploy` khi đã xác thực Vercel CLI trên máy có quyền).
    - Kiểm tra trực tiếp trên URL preview các deep link: `/about`, `/login`, `/register`, `/forgot-password`, `/simulation/pyramid-circumscribed-sphere`, `/khong-ton-tai`, và kiểm tra `/api/nonexistent` + `/assets/nonexistent.js` không trả `text/html`.

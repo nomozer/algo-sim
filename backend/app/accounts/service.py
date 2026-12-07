@@ -14,9 +14,10 @@ import string
 from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import delete, select
+from sqlalchemy.exc import IntegrityError
 
 from ..persistence.classroom_models import AuthSession, User, UserAccountMeta
-from .passwords import hash_password, verify_password
+from .passwords import MAX_PASSWORD_LENGTH, hash_password, verify_password
 from .policy import Role
 
 _USERNAME_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$")
@@ -120,7 +121,7 @@ def create_user(session, *, email: str, display_name: str, password: str,
                 role: Role, must_change_password: bool = False) -> User:
     """Tạo tài khoản. Ném `ValueError` khi email đã tồn tại hoặc mật khẩu yếu."""
     norm = normalize_email(email)
-    if not norm or "@" not in norm:
+    if not norm or "@" not in norm or len(norm) > 254:
         raise ValueError("Email không hợp lệ.")
     if not (display_name or "").strip():
         raise ValueError("Cần nhập tên hiển thị.")
@@ -130,12 +131,16 @@ def create_user(session, *, email: str, display_name: str, password: str,
     user = User(
         email=norm,
         display_name=display_name.strip()[:120],
-        password_hash=hash_password(password),  # ném WeakPasswordError nếu yếu
+        password_hash=hash_password(password),  # ném WeakPasswordError nếu yếu hoặc quá dài
         role=role.value,
         must_change_password=must_change_password,
     )
-    session.add(user)
-    session.flush()
+    try:
+        with session.begin_nested():
+            session.add(user)
+            session.flush()
+    except IntegrityError as exc:
+        raise ValueError("Email này đã có tài khoản.") from exc
     return user
 
 
@@ -227,6 +232,8 @@ def authenticate(
             user = None
 
     if user is None:
+        return None
+    if not isinstance(password, str) or len(password) > MAX_PASSWORD_LENGTH:
         return None
     if not verify_password(password, user.password_hash):
         return None

@@ -677,7 +677,8 @@ describe("AXO — Cross-Family Scene3D Stabilization & Acceptance Suite (§4–�
           initialSelectedId={item.selectId}
         />,
       );
-      expect(html, `${item.kind} card should mount`).toContain('class="context-object-card"');
+      expect(html, `${item.kind} selection must track on dock without rendering context-object-card`).toContain(`data-selected-object="${item.selectId}"`);
+      expect(html, `${item.kind} must not mount context-object-card`).not.toContain('class="context-object-card"');
       expect(html, `${item.kind} card must omit removed #btn-card-hide`).not.toContain('id="btn-card-hide"');
       expect(html, `${item.kind} card must omit removed #btn-card-isolate`).not.toContain('id="btn-card-isolate"');
       expect(html, `${item.kind} workspace must omit removed #dock-visibility-restore-bar`).not.toContain('id="dock-visibility-restore-bar"');

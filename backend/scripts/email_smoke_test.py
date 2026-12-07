@@ -36,7 +36,7 @@ def _check() -> dict:
     from app.accounts import mailer
 
     state = mailer.readiness()
-    state["resendApiKeyPresent"] = bool(os.getenv("RESEND_API_KEY", "").strip())
+    state["resendApiKeyPresent"] = bool(mailer._env("RESEND_API_KEY"))
     return state
 
 
@@ -116,7 +116,12 @@ def _status(email_id: str) -> dict:
         return {"status": "failed", "reason": f"PROVIDER_HTTP_{resp.status_code}"}
     if resp.status_code != 200:
         return {"status": "failed", "reason": f"PROVIDER_HTTP_{resp.status_code}"}
-    body = resp.json()
+    try:
+        body = resp.json()
+    except ValueError:
+        return {"status": "failed", "reason": "PROVIDER_INVALID_JSON"}
+    if not isinstance(body, dict):
+        return {"status": "failed", "reason": "PROVIDER_INVALID_JSON"}
     return {"status": "ok", "id": body.get("id"), "lastEvent": body.get("last_event"), "createdAt": body.get("created_at")}
 
 

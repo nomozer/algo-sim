@@ -9,7 +9,7 @@ import type { Scene3D } from "../simulations/domains/geometry/scene3d-model";
 import {
   attachProblemContextToScene,
   normalizeCylinderEnvelopeTitle,
-} from "../simulations/domains/geometry/scene3d-metadata";
+} from "../simulations/domains/geometry/scene3d-validate";
 import type { SimulationEnvelope } from "../simulations/types";
 import { shouldPrefetchOnIntent } from "../utils/lazy-with-retry";
 import {

@@ -364,8 +364,9 @@ describe("Simulation Error Classification & Bounded Recovery (AXO Reliability)",
         await page.clock.fastForward(150);
         expect(await page.locator('[data-viewer-recovery-phase]').count()).toBe(0);
         expect(await page.locator("#dock-steps-counter").innerText()).toContain("Bước 2/");
+        expect(await page.locator("#ws-dock").getAttribute("data-selected-object")).toBeTruthy();
         if (selectedLabel) {
-          expect(await page.locator("#dock-context-object-mount").innerText()).toContain(selectedLabel);
+          expect(await page.locator("#dock-entities-pills").innerText()).toContain(selectedLabel);
         }
 
         // Single animation loop / no duplicate RAF leak check

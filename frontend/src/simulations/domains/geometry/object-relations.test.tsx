@@ -173,7 +173,7 @@ describe("Verified Object Relations & Context Card UI", () => {
     expect(res.summaryMessage).toBe("Chưa có dữ liệu quan hệ đã xác minh cho đối tượng này");
   });
 
-  it("12. SimulationWorkspace renders [Xem quan hệ] & [Định vị] without legacy Isolate/Hide buttons and keeps scene intact on select", () => {
+  it("12. SimulationWorkspace omits right-panel object information card & legacy Isolate/Hide buttons and keeps scene intact on select", () => {
     const { title, description, scene: raw } = sampleRaw("chop-thiet-dien-ba-diem");
     const disp = prepareDisplayScene(raw);
     const segSa = disp.objects.find((o) => o.id === "chieu_cao_SA")
@@ -188,11 +188,9 @@ describe("Verified Object Relations & Context Card UI", () => {
         initialSelectedId={segSa.id}
       />,
     );
-    expect(html).toContain('data-context-action="relations"');
-    expect(html).toContain('aria-pressed="false"');
-    expect(html).toContain("Xem quan hệ");
-    expect(html).toContain('data-context-action="locate"');
-    expect(html).toContain("Định vị");
+    expect(html).toContain(`data-selected-object="${segSa.id}"`);
+    expect(html).not.toContain('class="context-object-card"');
+    expect(html).not.toContain('id="dock-context-object-mount"');
     expect(html).not.toContain("Chỉ xem phần này");
     expect(html).not.toContain("Ẩn đối tượng");
     expect(html).not.toContain("Hiện lại tất cả");
@@ -208,32 +206,19 @@ describe("Verified Object Relations & Context Card UI", () => {
     expect(clearedState.hidden_ids).toEqual([]);
   });
 
-  it("13. Architectural & CSS hygiene contracts hold in SimulationWorkspace, scene3d-view, and global.css", () => {
+  it("13. Shared locate & relation APIs remain intact in scene3d-view while context card markup/CSS are removed", () => {
     const viewSrc = readFileSync(fileURLToPath(new URL("./scene3d-view.tsx", import.meta.url)), "utf8");
     const wsSrc = readFileSync(fileURLToPath(new URL("../../../components/SimulationWorkspace.tsx", import.meta.url)), "utf8");
     const cssSrc = readFileSync(fileURLToPath(new URL("../../../styles/global.css", import.meta.url)), "utf8");
 
-    expect(wsSrc).toContain("setLocateRequest");
+    expect(wsSrc).not.toContain("context-object-card");
     expect(viewSrc).toContain("computeSmartLocateCamera");
     expect(viewSrc).toContain("durationMs = isReducedMotionActive() ? 0 : 300");
     expect(viewSrc).toContain('dieuKhien.addEventListener("start", onManualCamStart)');
     expect(viewSrc).toContain('renderer.domElement.addEventListener("wheel", onManualCamStart');
     expect(viewSrc).toContain("__geo3d_relation_highlight_ids");
     expect(viewSrc).toContain("__geo3d_locate_state");
-
-    for (const cls of [
-      ".context-action-pill--ghost",
-      ".context-card-locate-status",
-      ".context-card-relations-box",
-      ".context-card-relation-list",
-      ".context-card-relation-item",
-      ".context-card-relation-badge",
-      ".context-card-relation-text",
-      ".context-card-relation-empty",
-      ".context-relations-more-btn",
-    ]) {
-      expect(cssSrc).toContain(cls);
-    }
+    expect(cssSrc).not.toContain(".context-object-card");
   });
 
   it("14. V9.4.18 canonical naming consistency: MENPF and MNEPFQ match across designation, relations, and SSR workspace", () => {
@@ -255,7 +240,7 @@ describe("Verified Object Relations & Context Card UI", () => {
       const html = renderToString(
         <AxoWorkspaceV62 scene={raw} de={description} tieuDe={title} initialSelectedId={sec.id} />,
       );
-      expect(html).toContain(`Thiết diện ${canonName}`);
+      expect(html).toContain(canonName);
       expect(html).not.toContain(rotatedName);
     }
   });
@@ -397,7 +382,7 @@ describe("Verified Object Relations & Context Card UI", () => {
     expect(relSaAgain.relations).toEqual(relSa.relations);
   });
 
-  it("20. V9.4.18 relations card enforces initial 4-item inline limit with #btn-context-toggle-more-relations", () => {
+  it("20. V9.4.18 verified relations model provides >4 items for MENPF while AxoWorkspaceV62 suppresses right-panel card", () => {
     const { title, description, scene: raw } = sampleRaw("chop-thiet-dien-ba-diem");
     const disp = prepareDisplayScene(raw);
     const steps = pedagogicalStepList(disp);
@@ -409,14 +394,8 @@ describe("Verified Object Relations & Context Card UI", () => {
     const html = renderToString(
       <AxoWorkspaceV62 scene={raw} de={description} tieuDe={title} initialSelectedId={sec.id} />,
     );
-    expect(html).toContain(`Thiết diện ${resolveCanonicalSectionDesignation(disp, sec)!.compactLabel}`);
-    expect(html).toContain(`data-context-action="relations"`);
-
-    const wsSrc = readFileSync(fileURLToPath(new URL("../../../components/SimulationWorkspace.tsx", import.meta.url)), "utf8");
-    expect(wsSrc).toContain("const INITIAL_VISIBLE_RELATIONS = 4;");
-    expect(wsSrc).toContain(`id="btn-context-toggle-more-relations"`);
-    expect(wsSrc).toContain("aria-expanded={relationsExpanded}");
-    expect(wsSrc).toContain("`Xem thêm ${hiddenCount} quan hệ`");
+    expect(html).toContain(`data-selected-object="${sec.id}"`);
+    expect(html).not.toContain('class="context-object-card"');
   });
 
   it("21. V9.4.18 sphere tangent & secant scenes never emit self-referential or duplicate bare/point tangency relations", () => {

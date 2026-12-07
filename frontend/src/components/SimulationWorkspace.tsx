@@ -35,12 +35,12 @@ import {
 } from "../state/library";
 import { displayBrand } from "../branding";
 import { historyIdOf, historyStore, touchServerHistory } from "../state/history";
-import { recoverCatalogScene3D } from "../data/offline-catalog";
 import {
+  problemTextForSample,
+  recoverCachedCatalogScene3D,
   sampleMetaByHistoryId,
   sampleMetaById,
 } from "../data/sample-catalog-meta";
-import { GEOMETRY_SAMPLES } from "../data/geometry-samples";
 import { HomeView } from "./HomeView";
 import { ShareSimulationDialog } from "./ShareSimulationDialog";
 import { ConstructionPlanSwitcher } from "./ConstructionPlanSwitcher";
@@ -49,6 +49,7 @@ import {
   IconConstructionInfo,
   IconMoreHorizontal,
   IconShareTray,
+  IconSidebarCollapsedTrigger,
 } from "./icons";
 import {
   handleManagementMenuKeyDown,
@@ -57,7 +58,6 @@ import {
   IconRenameAction,
   IconTrashAction,
 } from "./management-menu-utils";
-import { IconSidebarCollapsedTrigger } from "./LeftSidebar";
 import { WorkspaceTabBar } from "./WorkspaceTabBar";
 import { TEN_TRANG, useToastStore } from "./TopNav";
 import { SimulationInspector } from "./SimulationInspector";
@@ -79,16 +79,11 @@ import { veKhongGian } from "../simulations/domains/geometry/scene3d-chart";
 import {
   anchorOfGeometryStep,
   attachHybridViewToScene,
-
   clampStep,
-  classifySceneEntityProvenance,
-  coherentFormula,
   geometryAnchor,
   geometryFocusAt,
   geometryNarrationAt,
   geometryStepCount,
-  hienBieuThucDaiLuong,
-  hopLeScene3D,
   inspectScene3DPayloadIntegrity,
   learnerTextIsSafe,
   objectsAt,
@@ -100,26 +95,36 @@ import {
   type Scene3D,
 } from "../simulations/domains/geometry/scene3d-model";
 import {
+  analyzeSceneExplorationCapabilities,
+  canonicalizeExplorationOverrides,
+  commitExplorationTransaction,
+  createExplorationHistory,
+  evaluateExplorationScene,
+  explorationTopologySignature,
+  isExplorationOverridesEmpty,
+  redoExploration,
+  restoreExplorationOriginal,
+  undoExploration,
+  updateSubEntitiesIncremental,
+  type ExplorationHistoryState,
+  type ExplorationOverrides,
+} from "../simulations/domains/geometry/scene3d-exploration";
+import { hopLeScene3D } from "../simulations/domains/geometry/scene3d-validate";
+import {
   attachProblemContextToScene,
   buildPedagogicalConstructionPlan,
   buildStepEntityGroups,
-  buildVerifiedObjectTooltip,
-  formatCycleNotation,
   getSemanticConstructionContract,
+  inheritTopologyPreservingPolicyCaches,
   inspectAxialCurvedOrthogonality,
   isExplicitOxyzCoordinateScene,
   normalizeCylinderEnvelopeTitle,
-  preferredPointOrderForPolygon,
   registerExactSceneOrigin,
-  resolveCanonicalSectionDesignation,
-  resolveStudentObjectPresentation,
-  resolveVerifiedObjectRelations,
   verifySceneMathematicalConsistency,
 } from "../simulations/domains/geometry/scene3d-semantic-policy";
 import {
   DEFAULT_ANNOTATION_VIEW,
   givenQuantitiesSummary,
-  quantitySources,
   type AnnotationView,
 } from "../simulations/domains/geometry/scene3d-annotations";
 import {
@@ -128,11 +133,9 @@ import {
 import {
   buildPedagogicalStepNarration,
   evaluateStudentPresentationPolicy,
-  sanitizeStudentDescriptorText,
 } from "../simulations/domains/geometry/scene3d-student-presentation-policy";
 import {
   clearIsolate,
-  directDependencies,
   select,
   showAll,
   taoTrangThai,
@@ -140,7 +143,6 @@ import {
 } from "../simulations/domains/geometry/interaction-state";
 import {
   entitiesPresentAt,
-  sectionDetails,
   withSubEntities,
 } from "../simulations/domains/geometry/scene3d-subentities";
 import { AxoErrorExperience } from "./AxoErrorExperience";
@@ -183,8 +185,8 @@ import {
  * - Thanh công cụ 3D nổi kéo thả (`.toolbar-3d-floating#floating-toolbar-3d` + `#tb-display-pop` + `#toolbar-3d-collapsed`)
  *   nối trực tiếp vào state hiển thị của `Scene3D` (X-ray, Bung mặt/Tách khối, Đặt lại góc nhìn, Nhãn đỉnh, Kích thước,
  *   Góc vuông, Nét đứt, Hình phụ, Lưới nền).
- * - Khung Học tập hợp nhất (`aside.study-dock#ws-dock`) gồm Đề bài (có thể thu gọn/mở rộng),
- *   Thẻ thông tin đối tượng đang chọn (`#dock-context-object-mount`), và danh sách Các bước dựng hình (`#dock-steps-ul`).
+ * - Khung Học tập hợp nhất (`aside.study-dock#ws-dock`) gồm Đề bài (có thể thu gọn/mở rộng)
+ *   và danh sách Các bước dựng hình (`#dock-steps-ul`).
  */
 export interface ViewerRecoveryState {
   phase: "recovering" | "failed";
@@ -709,9 +711,11 @@ export function AxoWorkspaceV62({
     } else {
       setEditedSceneState(null);
     }
-    void fetchStepEditSessionState(activeEditSessionId).then((remote) => {
+    const abortController = new AbortController();
+    void fetchStepEditSessionState(activeEditSessionId, abortController.signal).then((remote) => {
       if (
         cancelled
+        || abortController.signal.aborted
         || activeEditSessionIdRef.current !== activeEditSessionId
         || epochAtStart !== editMutationEpochRef.current
         || !remote?.committedScene
@@ -731,6 +735,7 @@ export function AxoWorkspaceV62({
     });
     return () => {
       cancelled = true;
+      abortController.abort();
       cancelInFlightStepEdit(activeEditSessionId);
     };
   }, [activeEditSessionId, canEditSteps]);
@@ -814,6 +819,129 @@ export function AxoWorkspaceV62({
   const scene = preparedSceneResult.displayScene;
   const semanticContract = preparedSceneResult.semanticContract;
   const day = scene;
+
+  const [explorationHistory, setExplorationHistory] = useState<ExplorationHistoryState>(() => createExplorationHistory());
+  const [explorationPreview, setExplorationPreview] = useState<ExplorationOverrides | null>(null);
+  const explorationHistoryRef = useRef(explorationHistory);
+  explorationHistoryRef.current = explorationHistory;
+  const lastValidExploredSceneRef = useRef<{
+    disp: Scene3D;
+    topoSig: string;
+    dirtyIds: Set<string>;
+  } | null>(null);
+
+  useEffect(() => {
+    setExplorationHistory(createExplorationHistory());
+    setExplorationPreview(null);
+    lastValidExploredSceneRef.current = null;
+  }, [problemSnapshotKey, sceneKhung]);
+
+  const explorationCapabilities = useMemo(
+    () => (invalidSceneReason ? null : analyzeSceneExplorationCapabilities(sceneKhung)),
+    [sceneKhung, invalidSceneReason],
+  );
+  const baseTopoSig = useMemo(
+    () => (invalidSceneReason ? null : explorationTopologySignature(sceneKhung)),
+    [sceneKhung, invalidSceneReason],
+  );
+  const activeExplorationOverrides =
+    explorationPreview ?? (explorationHistory.isModified ? explorationHistory.present : null);
+  const isExplorationModified = explorationHistory.isModified;
+
+  const renderedExploration = useMemo(() => {
+    if (
+      invalidSceneReason !== null
+      || unavailableOverride
+      || !activeExplorationOverrides
+      || isExplorationOverridesEmpty(activeExplorationOverrides)
+    ) {
+      lastValidExploredSceneRef.current = null;
+      return { disp: day, topoSig: baseTopoSig, dirtyIds: null as ReadonlySet<string> | null };
+    }
+    try {
+      const evalRes = evaluateExplorationScene(sceneKhung, activeExplorationOverrides);
+      if (!evalRes.ok || !evalRes.scene) {
+        const prev = lastValidExploredSceneRef.current;
+        return prev
+          ? { disp: prev.disp, topoSig: prev.topoSig, dirtyIds: null as ReadonlySet<string> | null }
+          : { disp: day, topoSig: null as string | null, dirtyIds: null as ReadonlySet<string> | null };
+      }
+      const nextTopoSig = explorationTopologySignature(evalRes.scene);
+      const rawDirty = evalRes.dirtyIds ?? new Set<string>();
+      const prevState = lastValidExploredSceneRef.current;
+      const prevBase =
+        prevState && prevState.topoSig === nextTopoSig
+          ? prevState.disp
+          : baseTopoSig === nextTopoSig
+            ? day
+            : null;
+      const combinedDirty = new Set<string>(rawDirty);
+      if (prevState && prevState.topoSig === nextTopoSig) {
+        for (const id of prevState.dirtyIds) combinedDirty.add(id);
+      }
+      const inc = prevBase ? updateSubEntitiesIncremental(prevBase, evalRes.scene, combinedDirty, sceneKhung) : null;
+      if (inc) {
+        registerExactSceneOrigin(inc.scene, evalRes.scene);
+        attachHybridViewToScene(inc.scene, hybrid);
+        attachProblemContextToScene(inc.scene, { title: tieuDe, statement: de });
+        inheritTopologyPreservingPolicyCaches(inc.scene, day);
+        lastValidExploredSceneRef.current = { disp: inc.scene, topoSig: nextTopoSig, dirtyIds: new Set(rawDirty) };
+        return { disp: inc.scene, topoSig: nextTopoSig, dirtyIds: inc.expandedDirtyIds };
+      }
+      const working = ensureMutableSceneForAttachment(evalRes.scene);
+      if (working !== evalRes.scene) {
+        registerExactSceneOrigin(working, evalRes.scene);
+      }
+      attachHybridViewToScene(working, hybrid);
+      attachProblemContextToScene(working, { title: tieuDe, statement: de });
+      const withSub = withSubEntities(working);
+      if (pedPlan.scene.formation) {
+        withSub.formation = pedPlan.scene.formation;
+      }
+      const disp = registerExactSceneOrigin(veKhongGian(withSub), withSub);
+      lastValidExploredSceneRef.current = { disp, topoSig: nextTopoSig, dirtyIds: new Set(rawDirty) };
+      return { disp, topoSig: nextTopoSig, dirtyIds: null as ReadonlySet<string> | null };
+    } catch {
+      const prev = lastValidExploredSceneRef.current;
+      return prev
+        ? { disp: prev.disp, topoSig: prev.topoSig, dirtyIds: null as ReadonlySet<string> | null }
+        : { disp: day, topoSig: null as string | null, dirtyIds: null as ReadonlySet<string> | null };
+    }
+  }, [
+    invalidSceneReason,
+    unavailableOverride,
+    activeExplorationOverrides,
+    sceneKhung,
+    hybrid,
+    tieuDe,
+    de,
+    pedPlan.scene.formation,
+    day,
+    baseTopoSig,
+  ]);
+  const renderedScene = renderedExploration.disp;
+
+  const handleExplorationPreview = useCallback((objectId: string, value: number | [number, number, number]) => {
+    setExplorationPreview(
+      canonicalizeExplorationOverrides(sceneKhung, explorationHistoryRef.current.present, objectId, value),
+    );
+  }, [sceneKhung]);
+  const handleExplorationCommit = useCallback((objectId: string, value: number | [number, number, number]) => {
+    setExplorationPreview(null);
+    setExplorationHistory((prev) => commitExplorationTransaction(prev, objectId, value, 50, sceneKhung));
+  }, [sceneKhung]);
+  const handleExplorationCancel = useCallback(() => {
+    setExplorationPreview(null);
+  }, []);
+  const handleExplorationUndo = useCallback(() => {
+    setExplorationPreview(null);
+    setExplorationHistory((prev) => undoExploration(prev));
+  }, []);
+  const handleExplorationRedo = useCallback(() => {
+    setExplorationPreview(null);
+    setExplorationHistory((prev) => redoExploration(prev));
+  }, []);
+
   const dsBuoc = pedPlan.steps;
   const tong = Math.max(1, dsBuoc.length);
 
@@ -828,23 +956,63 @@ export function AxoWorkspaceV62({
     void touchServerHistory(activeHistoryId, { stepCount: tong });
   }, [readOnlyShared, invalidSceneReason, activeHistoryId, tong]);
 
-  const resolveStepDisplayMeta = (b: (typeof dsBuoc)[number]) => {
-    const fallbackDisplay = moTaBuocDungHienThi(day, b);
-    const stepNarration =
-      b.narration
-      ?? buildPedagogicalStepNarration(day, {
-        ...b,
-        title: fallbackDisplay.title,
-        subtitle: fallbackDisplay.subtitle,
+  const stepRowMetaByIndex = useMemo(() => {
+    const rawById = new Map(sceneKhung.objects.map((o) => [o.id, o]));
+    const out = new Map<
+      number,
+      {
+        primaryTargetId: string;
+        tieuDeBuoc: string;
+        stepNarration: ReturnType<typeof buildPedagogicalStepNarration>;
+        absorbedHelperIds: string[];
+        priorStepIdsForEdit: string[];
+      }
+    >();
+    const cumulativePriorIds = new Set<string>();
+    for (const b of dsBuoc) {
+      const fallbackDisplay = moTaBuocDungHienThi(day, b);
+      const stepNarration =
+        b.narration
+        ?? buildPedagogicalStepNarration(day, {
+          ...b,
+          title: fallbackDisplay.title,
+          subtitle: fallbackDisplay.subtitle,
+        });
+      const primaryTargetId =
+        b.targetIds.find((tid) => !tid.endsWith("__label"))
+        ?? b.targetIds[0]
+        ?? `step_${b.index}`;
+      const baseTieuDeBuoc = stepNarration.actionTitle || fallbackDisplay.title;
+      const tieuDeBuoc = activeStepOverrides[primaryTargetId] || baseTieuDeBuoc;
+      const pObj = rawById.get(primaryTargetId);
+      const absorbedHelperIds = pObj
+        ? (pObj.depends ?? []).filter((depId) => {
+            const depObj = rawById.get(depId);
+            return Boolean(depObj && depObj.type === "point3" && !depObj.notation?.trim());
+          })
+        : [];
+      out.set(b.index, {
+        primaryTargetId,
+        tieuDeBuoc,
+        stepNarration,
+        absorbedHelperIds,
+        priorStepIdsForEdit: Array.from(cumulativePriorIds),
       });
-    const primaryTargetId =
-      b.targetIds.find((tid) => !tid.endsWith("__label"))
-      ?? b.targetIds[0]
-      ?? `step_${b.index}`;
-    const baseTieuDeBuoc = stepNarration.actionTitle || fallbackDisplay.title;
-    const tieuDeBuoc = activeStepOverrides[primaryTargetId] || baseTieuDeBuoc;
-    return { primaryTargetId, tieuDeBuoc, stepNarration };
-  };
+      for (const id of [...b.targetIds, ...b.visibleIds]) {
+        if (id && !id.endsWith("__label")) cumulativePriorIds.add(id);
+      }
+    }
+    return out;
+  }, [day, dsBuoc, sceneKhung, activeStepOverrides]);
+
+  const resolveStepDisplayMeta = (b: (typeof dsBuoc)[number]) =>
+    stepRowMetaByIndex.get(b.index) ?? {
+      primaryTargetId: `step_${b.index}`,
+      tieuDeBuoc: `Bước ${b.index + 1}`,
+      stepNarration: buildPedagogicalStepNarration(day, b),
+      absorbedHelperIds: [] as string[],
+      priorStepIdsForEdit: [] as string[],
+    };
 
   const loaiCanh = useMemo((): {
     key: "sphere" | "pyramid" | "cylinder" | "cone" | "solid";
@@ -980,25 +1148,6 @@ export function AxoWorkspaceV62({
   const [dangPhat, setDangPhat] = useState(false);
   const [fitToken, setFitToken] = useState(0);
   const [replayNonce, setReplayNonce] = useState(0);
-  const [relationActiveForId, setRelationActiveForId] = useState<string | null>(() => {
-    const initSel = resolveInitialSelectedId();
-    return initialRecoveredSnapshot?.relationActiveForId && initSel === initialRecoveredSnapshot.relationActiveForId
-      ? initialRecoveredSnapshot.relationActiveForId
-      : null;
-  });
-  const [relationsExpanded, setRelationsExpanded] = useState<boolean>(() => {
-    const initSel = resolveInitialSelectedId();
-    return Boolean(
-      initialRecoveredSnapshot?.relationsExpanded
-      && initialRecoveredSnapshot.relationActiveForId
-      && initSel === initialRecoveredSnapshot.relationActiveForId,
-    );
-  });
-  const [locateRequest, setLocateRequest] = useState<{ objectId: string; nonce: number } | null>(null);
-  const [restoreCameraNonce, setRestoreCameraNonce] = useState(0);
-  const [canRestoreLocatedCamera, setCanRestoreLocatedCamera] = useState(false);
-  const [locateStatusMessage, setLocateStatusMessage] = useState<string | null>(null);
-  const locateNonceCounterRef = useRef(0);
   const [xray, setXray] = useState(() => initialRecoveredSnapshot?.display.xray ?? false);
   const [hinhPhu, setHinhPhu] = useState(() => initialRecoveredSnapshot?.display.auxiliaryShown ?? false);
   const [luoi, setLuoi] = useState(() => initialRecoveredSnapshot?.display.gridShown ?? true);
@@ -1294,7 +1443,6 @@ export function AxoWorkspaceV62({
         };
       });
       setDangPhat(false);
-      setLocateRequest(null);
       if (webglLifecycleRef.current.phase !== "healthy" || stageWebglFailed || viewerBoundaryCrashed) {
         setViewerMountGen((n) => n + 1);
         setWebglLifecycle({ phase: "healthy", attempt: 0, maxAttempts: 2 });
@@ -1306,10 +1454,6 @@ export function AxoWorkspaceV62({
       const snap = problemSnapshotKey ? loadLearnerRecoverySnapshot(problemSnapshotKey) : null;
       const startAnchor = resolveInitialAnchor(snap);
       const nextSelectedId = resolveInitialSelectedId(snap, startAnchor);
-      const restoredRelationId =
-        snap?.relationActiveForId && snap.relationActiveForId === nextSelectedId
-          ? snap.relationActiveForId
-          : null;
       setTt({
         ...taoTrangThai(),
         current_step: startAnchor,
@@ -1342,11 +1486,6 @@ export function AxoWorkspaceV62({
       setSheetDragHeightPx(null);
       setMoreEntitiesOpen(false);
       setExpandedEvidenceStep(null);
-      setRelationActiveForId(restoredRelationId);
-      setRelationsExpanded(Boolean(restoredRelationId && snap?.relationsExpanded));
-      setLocateRequest(null);
-      setCanRestoreLocatedCamera(false);
-      setLocateStatusMessage(null);
       if (webglLifecycleRef.current.phase !== "healthy" || stageWebglFailed || viewerBoundaryCrashed) {
         setViewerMountGen((n) => n + 1);
       }
@@ -1461,27 +1600,64 @@ export function AxoWorkspaceV62({
     };
   }, [isSheetMode, sheetSnap]);
 
-  const persistStepProgress = (anchorStep: number) => {
-    if (readOnlyShared || !activeHistoryId) return;
-    if (!historyStore.list().some((h) => h.id === activeHistoryId)) return;
-    const cursorIdx = timChiSoBuocSuPham(anchorStep);
-    historyStore.touch(activeHistoryId, { lastCursor: cursorIdx });
-    queueMicrotask(() => {
-      useAppStore.setState({ history: historyStore.list() });
-    });
-    if (useAuthStore.getState().user !== null) {
-      void touchServerHistory(activeHistoryId, {
-        lastCursor: cursorIdx,
-        stepCount: tong,
-      });
+  const stepPersistBaselineRef = useRef<{ historyId: string | undefined; stepAnchor: number } | null>(null);
+  const serverStepSyncTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (readOnlyShared || !activeHistoryId) {
+      stepPersistBaselineRef.current = null;
+      return;
     }
-  };
+    const prevBaseline = stepPersistBaselineRef.current;
+    if (!prevBaseline || prevBaseline.historyId !== activeHistoryId) {
+      stepPersistBaselineRef.current = {
+        historyId: activeHistoryId,
+        stepAnchor: tt.current_step,
+      };
+      return;
+    }
+    if (prevBaseline.stepAnchor === tt.current_step) return;
+    prevBaseline.stepAnchor = tt.current_step;
+
+    const existing = historyStore.list().find((h) => h.id === activeHistoryId);
+    if (!existing) return;
+    const cursorIdx = timChiSoBuocSuPham(tt.current_step);
+    if (existing.lastCursor !== cursorIdx) {
+      historyStore.touch(activeHistoryId, { lastCursor: cursorIdx });
+      useAppStore.setState({ history: historyStore.list() });
+    }
+    if (serverStepSyncTimerRef.current !== null && typeof window !== "undefined") {
+      window.clearTimeout(serverStepSyncTimerRef.current);
+      serverStepSyncTimerRef.current = null;
+    }
+    if (useAuthStore.getState().user !== null) {
+      const targetId = activeHistoryId;
+      const totalSteps = tong;
+      serverStepSyncTimerRef.current = window.setTimeout(() => {
+        serverStepSyncTimerRef.current = null;
+        if (useAuthStore.getState().user !== null) {
+          void touchServerHistory(targetId, {
+            lastCursor: cursorIdx,
+            stepCount: totalSteps,
+          });
+        }
+      }, 400);
+    }
+  }, [tt.current_step, activeHistoryId, readOnlyShared, tong]);
+
+  useEffect(() => {
+    return () => {
+      if (serverStepSyncTimerRef.current !== null && typeof window !== "undefined") {
+        window.clearTimeout(serverStepSyncTimerRef.current);
+        serverStepSyncTimerRef.current = null;
+      }
+    };
+  }, []);
 
   const setStep = (next: number | ((prev: number) => number)) => {
     setTt((prevState) => {
       const rawNext = typeof next === "function" ? next(prevState.current_step) : next;
       const anchored = resolvePedagogicalStepAnchor(rawNext);
-      persistStepProgress(anchored);
       const nextSelected = isSelectableAtAnchor(prevState.selected_id, anchored)
         ? prevState.selected_id
         : null;
@@ -1553,23 +1729,6 @@ export function AxoWorkspaceV62({
       setDockScrollTopProgrammatic(sc, sc.scrollTop + (r.bottom - c.bottom + 8));
     }
   }, [buocHinh, problemSnapshotKey, tong, scene, isStudyInfoOpen]);
-
-  // Cuộn thẻ thông tin đối tượng (.context-object-card) vào vùng nhìn thấy của Study Dock khi chọn đối tượng (nhất là trên mobile)
-  useEffect(() => {
-    if (!tt.selected_id) return;
-    const scrollArea = dockScrollRef.current;
-    if (!scrollArea) return;
-    const card = scrollArea.querySelector<HTMLElement>(".context-object-card");
-    if (!card) return;
-    const r = card.getBoundingClientRect();
-    const c = scrollArea.getBoundingClientRect();
-    if (r.height <= 0 || c.height <= 0) return;
-    if (r.top < c.top) {
-      scrollArea.scrollTop += r.top - c.top - 8;
-    } else if (r.bottom > c.bottom) {
-      scrollArea.scrollTop += r.bottom - c.bottom + 8;
-    }
-  }, [tt.selected_id]);
 
   // Đóng popover/menu/sheet khi bấm ra ngoài hoặc nhấn phím tắt (bảng Tùy chỉnh hình giữ mở khi xoay 3D)
   useEffect(() => {
@@ -1653,6 +1812,25 @@ export function AxoWorkspaceV62({
         }
         return;
       }
+      if ((e.metaKey || e.ctrlKey) && !e.altKey) {
+        const k = e.key.toLowerCase();
+        if (wsDeleteModal || wsRenameModal || shareDialogOpen || moreMenuOpen) return;
+        if (k === "z" && !e.shiftKey) {
+          if (explorationHistoryRef.current.past.length > 0) {
+            e.preventDefault();
+            handleExplorationUndo();
+          }
+          return;
+        }
+        if (k === "y" || (k === "z" && e.shiftKey)) {
+          if (explorationHistoryRef.current.future.length > 0) {
+            e.preventDefault();
+            handleExplorationRedo();
+          }
+          return;
+        }
+        return;
+      }
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === "Escape") {
         if (geoCustomOpen) {
@@ -1717,42 +1895,7 @@ export function AxoWorkspaceV62({
   const theoId = useMemo(() => new Map(day.objects.map((o) => [o.id, o])), [day]);
   const chon = (id: string | null) => {
     const safeId = id && isSelectableAtAnchor(id, buocHien) ? id : null;
-    const nextRelationId = relationActiveForId && relationActiveForId === safeId ? relationActiveForId : null;
-    const nextRelationsExpanded = Boolean(nextRelationId && relationsExpanded);
     setTt((s) => select(s, safeId));
-    setLocateStatusMessage(null);
-    setRelationActiveForId(nextRelationId);
-    if (!nextRelationId) {
-      setRelationsExpanded(false);
-    }
-    if (problemSnapshotKey && invalidSceneReason === null && mathVerification.valid) {
-      saveLearnerRecoverySnapshot({
-        problemKey: problemSnapshotKey,
-        stepIndex: buocHinh,
-        selectedId: safeId,
-        dockCollapsed,
-        mobileViewMode: dockCollapsed ? "stage_expanded" : "dock_open",
-        sheetSnap,
-        display: {
-          showShell,
-          showVertexLabels,
-          showPlane,
-          showSection,
-          showAxes,
-          showDimensionLabels,
-          showRightAngles,
-          showDashedHidden,
-          auxiliaryShown: hinhPhu,
-          gridShown: luoi,
-          xray,
-          shellOpacityPct,
-          planeOpacityPct,
-        },
-        camera: latestCameraPoseRef.current,
-        relationActiveForId: nextRelationId,
-        relationsExpanded: nextRelationsExpanded,
-      });
-    }
     onFocus?.(safeId, safeId === null ? "clear" : "select");
   };
 
@@ -1760,45 +1903,6 @@ export function AxoWorkspaceV62({
     tt.selected_id && isSelectableAtAnchor(tt.selected_id, buocHien)
       ? theoId.get(tt.selected_id) ?? null
       : null;
-
-  const isRelationViewActive = Boolean(dangChon && relationActiveForId === dangChon.id);
-  const verifiedObjectRelations = useMemo(
-    () => (dangChon ? resolveVerifiedObjectRelations(day, dangChon.id, buocHien) : null),
-    [day, dangChon, buocHien],
-  );
-  const activeRelationHighlightIds = useMemo(
-    () => (isRelationViewActive && verifiedObjectRelations ? verifiedObjectRelations.relatedIds : null),
-    [isRelationViewActive, verifiedObjectRelations],
-  );
-  const relationResetCtxRef = useRef<{
-    key: string | null | undefined;
-    id: string | null;
-    anchor: number;
-  }>({
-    key: problemSnapshotKey,
-    id: dangChon?.id ?? null,
-    anchor: buocHien,
-  });
-  useEffect(() => {
-    setLocateStatusMessage(null);
-    if (!dangChon) {
-      setRelationActiveForId(null);
-    } else if (relationActiveForId !== null && relationActiveForId !== dangChon.id) {
-      setRelationActiveForId(null);
-    }
-  }, [dangChon?.id]);
-
-  useEffect(() => {
-    const prev = relationResetCtxRef.current;
-    const nextId = dangChon?.id ?? null;
-    relationResetCtxRef.current = { key: problemSnapshotKey, id: nextId, anchor: buocHien };
-    if (prev.key !== problemSnapshotKey) {
-      return;
-    }
-    if (prev.id !== nextId || prev.anchor !== buocHien) {
-      setRelationsExpanded(false);
-    }
-  }, [problemSnapshotKey, dangChon?.id, buocHien]);
 
   const phanTichToan = useMemo(
     () => phanTichToanHocCuaCanh(day, hybrid, routeDSimulation),
@@ -1851,8 +1955,6 @@ export function AxoWorkspaceV62({
         planeOpacityPct,
       },
       camera: latestCameraPoseRef.current,
-      relationActiveForId,
-      relationsExpanded,
     });
   }, [
     problemSnapshotKey,
@@ -1874,8 +1976,6 @@ export function AxoWorkspaceV62({
     xray,
     shellOpacityPct,
     planeOpacityPct,
-    relationActiveForId,
-    relationsExpanded,
   ]);
 
   const givenParamsAtStep = useMemo(
@@ -1887,70 +1987,6 @@ export function AxoWorkspaceV62({
     () => auxiliaryHiddenAt(day, buocHien, hinhPhu, tt.selected_id),
     [day, buocHien, hinhPhu, tt.selected_id],
   );
-
-  const tenThietDien = (secObj: Scene3D["objects"][number]): string => {
-    const canon = resolveCanonicalSectionDesignation(day, secObj);
-    if (canon?.compactLabel) {
-      return `Thiết diện ${canon.compactLabel}`;
-    }
-    const c = sectionDetails(day, secObj.id);
-    const cyc =
-      c && c.vertexNames.length > 0
-        ? formatCycleNotation(
-            c.vertexNames,
-            preferredPointOrderForPolygon(day, secObj),
-          )
-        : null;
-    if (cyc) {
-      return `Thiết diện ${cyc}`;
-    }
-    return secObj.reference?.trim() || secObj.display_label?.trim() || secObj.label?.trim() || secObj.id;
-  };
-
-  const ten = (id: string) => {
-    const o = theoId.get(id);
-    if (!o) return id;
-    if (o.type === "section") {
-      return tenThietDien(o);
-    }
-    return o.reference?.trim() || o.display_label?.trim() || o.label?.trim() || id;
-  };
-  const kyHieu = (id: string) => {
-    const o = theoId.get(id);
-    if (o?.type === "section") {
-      const canon = resolveCanonicalSectionDesignation(day, o);
-      if (canon?.compactLabel) return canon.compactLabel;
-      const c = sectionDetails(day, o.id);
-      const cyc =
-        c && c.vertexNames.length > 0
-          ? formatCycleNotation(c.vertexNames, preferredPointOrderForPolygon(day, o))
-          : null;
-      if (cyc) return cyc;
-    }
-    return o?.notation?.trim() || o?.display_label?.trim() || o?.label?.trim() || id;
-  };
-  const giaTri = (id: string) => {
-    const o = theoId.get(id);
-    if (!o) return ten(id);
-    const v = hienBieuThucDaiLuong(o)?.trim() ?? "";
-    return v ? `${kyHieu(id)} = ${v}` : ten(id);
-  };
-
-  const ctThietDien =
-    dangChon?.type === "section" ? sectionDetails(day, dangChon.id) : null;
-  const formula = dangChon ? coherentFormula(day, dangChon) : null;
-  const laDaiLuong = Boolean(
-    dangChon &&
-      (dangChon.type === "quantity" ||
-        (dangChon.value !== undefined && dangChon.value !== "")),
-  );
-  const nguon = dangChon ? quantitySources(day, dangChon.id) : null;
-  const doTren =
-    laDaiLuong && nguon && nguon.givens.length + nguon.inputs.length === 0
-      ? directDependencies(day, dangChon!.id).filter(
-          (id) => theoId.get(id)?.type !== "quantity",
-        )
-      : [];
 
   // Phân nhóm đối tượng tại bước hiện tại theo 3 mức ưu tiên sư phạm (Chính / Liên quan / Khác)
   const entityGroups = useMemo(
@@ -2070,15 +2106,25 @@ export function AxoWorkspaceV62({
   }, []);
 
   const handleResetView = () => {
-    setTt((s) => showAll(clearIsolate(s)));
+    const hadExploration =
+      explorationHistoryRef.current.isModified
+      || explorationHistoryRef.current.past.length > 0
+      || explorationHistoryRef.current.future.length > 0
+      || explorationPreview !== null;
+    if (hadExploration) {
+      setExplorationPreview(null);
+      lastValidExploredSceneRef.current = null;
+      setExplorationHistory(restoreExplorationOriginal());
+      setTt((s) => ({ ...showAll(clearIsolate(s)), selected_id: null }));
+    } else {
+      setTt((s) => showAll(clearIsolate(s)));
+    }
     setTbPos(null);
     tbRatioRef.current = null;
     writeSavedToolbarRatio(null);
     setGeoCustomPos(null);
     latestCameraPoseRef.current = null;
     setSavedCameraPose(null);
-    setCanRestoreLocatedCamera(false);
-    setLocateStatusMessage(null);
     setFitToken((n) => n + 1);
   };
 
@@ -2753,7 +2799,14 @@ export function AxoWorkspaceV62({
               >
                 <Scene3DWorkspace
                   key={`scene3d-${viewerMountGen}-${webglStageAttempt}`}
-                  scene={day}
+                  scene={renderedScene}
+                  explorationCapabilities={explorationCapabilities}
+                  explorationDirtyIds={renderedExploration.dirtyIds}
+                  explorationTopologySig={renderedExploration.topoSig}
+                  isExplorationScene={isExplorationModified || explorationPreview !== null}
+                  onExplorationPreview={handleExplorationPreview}
+                  onExplorationCommit={handleExplorationCommit}
+                  onExplorationCancel={handleExplorationCancel}
                   step={buocHien}
                   interaction={tt}
                   onSelect={chon}
@@ -2772,24 +2825,7 @@ export function AxoWorkspaceV62({
                   planeOpacityPct={planeOpacityPct}
                   rightAnglesShown={showRightAngles}
                   dashedHiddenShown={showDashedHidden}
-                  relationHighlightIds={activeRelationHighlightIds}
-                  locateRequest={locateRequest}
-                  restoreCameraNonce={restoreCameraNonce}
                   exportHandleRef={sceneExportRef}
-                  onLocateFeedback={(fb) => {
-                    setCanRestoreLocatedCamera(fb.canRestore);
-                    if (
-                      fb.status === "unchanged" &&
-                      (fb.reason === "current_view_already_optimal" || fb.reason === "already_optimal") &&
-                      fb.objectId
-                    ) {
-                      setLocateStatusMessage("Góc nhìn hiện tại đã hiển thị rõ đối tượng này.");
-                    } else if (fb.status === "fallback_unchanged" && fb.message) {
-                      setLocateStatusMessage(fb.message);
-                    } else {
-                      setLocateStatusMessage(null);
-                    }
-                  }}
                   initialCameraPose={savedCameraPose}
                   sceneIdentityKey={problemSnapshotKey || activeEditSessionId}
                   onCameraPoseChange={(pose) => {
@@ -2818,8 +2854,6 @@ export function AxoWorkspaceV62({
                             planeOpacityPct,
                           },
                           camera: pose,
-                          relationActiveForId,
-                          relationsExpanded,
                         });
                       }
                     }}
@@ -3982,6 +4016,7 @@ export function AxoWorkspaceV62({
             isSheetMode ? " is-sheet-mode" : ""
           }`}
           id="ws-dock"
+          data-selected-object={dangChon?.id ?? undefined}
           data-sheet-snap={isSheetMode ? sheetSnap : "desktop"}
           aria-label="Khung học tập: Đề bài và Các bước dựng hình"
           aria-hidden={isSheetMode ? sheetSnap === "closed" && sheetDragHeightPx === null : dockCollapsed}
@@ -4141,300 +4176,6 @@ export function AxoWorkspaceV62({
               )}
             </div>
 
-            {/* CONTEXTUAL SELECTED OBJECT CARD MOUNT */}
-            <div
-              className="dock-context-mount"
-              id="dock-context-object-mount"
-              data-context-object={dangChon?.id ?? undefined}
-            >
-              {dangChon && (() => {
-                const objPres = resolveStudentObjectPresentation(day, dangChon.id, buocHien);
-                const verifiedObjTip = buildVerifiedObjectTooltip(day, dangChon.id, buocHien);
-                const selectedQtyProv = laDaiLuong ? classifySceneEntityProvenance(day, dangChon) : "DERIVED_VERIFIED";
-                const canShowStudentEntityValue = presentationPolicy.canDisplayEntityValue(dangChon);
-                const canShowStudentEntityFormula = presentationPolicy.canDisplayEntityFormula(dangChon);
-                const rawRoleForStudent = objPres?.role ?? presentationPolicy.formatStudentObjectRole(dangChon);
-                const safeRoleForStudent =
-                  rawRoleForStudent
-                  && dangChon.type === "plane3"
-                  && !isExplicitOxyzCoordinateScene(day, dangChon)
-                  && /phương\s+trình/iu.test(rawRoleForStudent)
-                    ? "Mặt phẳng"
-                    : rawRoleForStudent;
-                const resolvedTitle =
-                  dangChon.type === "section" && ctThietDien && ctThietDien.vertexNames.length > 0
-                    ? tenThietDien(dangChon)
-                    : (objPres?.title ?? (sanitizeStudentDescriptorText(dangChon.label) || dangChon.label));
-                const resolvedDesc = objPres?.description ?? verifiedObjTip?.body ?? null;
-                const accentDotHex = objPres?.accentHex ?? verifiedObjTip?.accentHex;
-                return (
-                <div className="context-object-card">
-                  <div className="context-card-head">
-                    <div className="context-card-title" id="ctx-obj-name">
-                      <span
-                        className="context-card-dot"
-                        style={accentDotHex ? { backgroundColor: accentDotHex } : undefined}
-                        aria-hidden="true"
-                      />
-                      <span id="ctx-obj-title">
-                        <MathDisplay text={resolvedTitle} />
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      className="context-card-close"
-                      id="btn-clear-pick"
-                      title="Bỏ chọn đối tượng (Esc)"
-                      aria-label="Bỏ chọn đối tượng"
-                      onClick={() => chon(null)}
-                    >
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        aria-hidden="true"
-                      >
-                        <line x1="18" y1="6" x2="6" y2="18" />
-                        <line x1="6" y1="6" x2="18" y2="18" />
-                      </svg>
-                    </button>
-                  </div>
-                  {safeRoleForStudent && (
-                    <div className="context-card-meta-badges">
-                      <span className="context-card-role-badge">
-                        {safeRoleForStudent}
-                      </span>
-                    </div>
-                  )}
-                  <div className="context-card-body" id="ctx-obj-desc">
-                    {resolvedDesc && (
-                      <div
-                        className="context-card-meta-line context-card-verified-relation"
-                        data-verified-relation={dangChon.id}
-                      >
-                        <MathDisplay text={resolvedDesc} />
-                      </div>
-                    )}
-                    {objPres?.evidence && (
-                      <div className="context-card-meta-line context-card-evidence">
-                        <MathDisplay text={objPres.evidence} />
-                      </div>
-                    )}
-                    {dangChon.parent && (
-                      <div className="context-card-meta-line">
-                        Thuộc <strong>{ten(dangChon.parent)}</strong>
-                      </div>
-                    )}
-                    {formula && !dapAnAn.has(dangChon.id) && canShowStudentEntityFormula && (
-                      <div
-                        className="context-card-formula"
-                        data-formula-entity={dangChon.id}
-                      >
-                        <MathDisplay text={formula.text} />
-                      </div>
-                    )}
-                    {!formula && laDaiLuong && !dapAnAn.has(dangChon.id) && canShowStudentEntityValue && (
-                      <div
-                        className="context-card-formula"
-                        data-value-entity={dangChon.id}
-                      >
-                        <MathDisplay text={giaTri(dangChon.id)} />
-                      </div>
-                    )}
-                    {laDaiLuong && !dapAnAn.has(dangChon.id) && selectedQtyProv === "UNDERDETERMINED" && (
-                      <div
-                        className="context-card-formula"
-                        data-underdetermined-entity={dangChon.id}
-                      >
-                        Chưa có chứng nhận kết quả từ dữ kiện đề bài
-                      </div>
-                    )}
-                    {nguon &&
-                      ((canShowStudentEntityValue && nguon.givens.length > 0) || doTren.length > 0) && (
-                        <div className="context-card-sources" id="ctx-obj-meta">
-                          {canShowStudentEntityValue && nguon.givens.length > 0 && (
-                            <div>
-                              <span>Từ dữ kiện đề cho:</span>{" "}
-                              <strong>
-                                {nguon.givens.map(giaTri).join(", ")}
-                              </strong>
-                            </div>
-                          )}
-                          {doTren.length > 0 && (
-                            <div>
-                              <span>Đo trên:</span>{" "}
-                              <strong>
-                                {[...new Set(doTren.map(ten))].join(", ")}
-                              </strong>
-                            </div>
-                          )}
-                        </div>
-                      )}
-                    {dangChon.source?.assumption &&
-                      (isExplicitOxyzCoordinateScene(day, dangChon) ||
-                        !/hệ\s+trục|gốc\s+toạ\s+độ|gốc\s+tọa\s+độ/iu.test(dangChon.source.assumption)) && (
-                      <div className="context-card-meta-line">
-                        Giả thiết dựng: <strong>{dangChon.source.assumption}</strong>
-                      </div>
-                    )}
-                    <div className="context-card-actions" role="group" aria-label="Tương tác đối tượng">
-                      <button
-                        type="button"
-                        className={`context-action-pill${isRelationViewActive ? " is-active" : ""}`}
-                        aria-pressed={isRelationViewActive}
-                        data-context-action="relations"
-                        onClick={() =>
-                          setRelationActiveForId((prev) => (prev === dangChon.id ? null : dangChon.id))
-                        }
-                      >
-                        <svg
-                          width="12"
-                          height="12"
-                          viewBox="0 0 16 16"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.5"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          aria-hidden="true"
-                        >
-                          <circle cx="4" cy="4.5" r="2" />
-                          <circle cx="12" cy="4.5" r="2" />
-                          <circle cx="8" cy="12" r="2" />
-                          <path d="M5.7 5.7 6.9 10.2M10.3 5.7 9.1 10.2M6 4.5h4" />
-                        </svg>
-                        <span>Xem quan hệ</span>
-                      </button>
-                      <button
-                        type="button"
-                        className="context-action-pill"
-                        data-context-action="locate"
-                        onClick={() => {
-                          if (dangChon.type === "quantity") {
-                            const subjId = (dangChon.depends ?? []).find((depId) => {
-                              const dep = theoId.get(depId);
-                              return Boolean(dep && dep.type !== "quantity");
-                            });
-                            if (!subjId) {
-                              setLocateStatusMessage("Đại lượng số đo không có vị trí riêng trên mô hình 3D.");
-                              return;
-                            }
-                            locateNonceCounterRef.current += 1;
-                            setLocateStatusMessage(null);
-                            setLocateRequest({ objectId: subjId, nonce: locateNonceCounterRef.current });
-                            return;
-                          }
-                          locateNonceCounterRef.current += 1;
-                          setLocateStatusMessage(null);
-                          setLocateRequest({ objectId: dangChon.id, nonce: locateNonceCounterRef.current });
-                        }}
-                      >
-                        <svg
-                          width="12"
-                          height="12"
-                          viewBox="0 0 16 16"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.5"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          aria-hidden="true"
-                        >
-                          <circle cx="8" cy="8" r="4.5" />
-                          <circle cx="8" cy="8" r="1.2" />
-                          <path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2" />
-                        </svg>
-                        <span>Định vị</span>
-                      </button>
-                      {canRestoreLocatedCamera && (
-                        <button
-                          type="button"
-                          className="context-action-pill context-action-pill--ghost"
-                          data-context-action="restore-camera"
-                          onClick={() => {
-                            locateNonceCounterRef.current += 1;
-                            setLocateStatusMessage(null);
-                            setCanRestoreLocatedCamera(false);
-                            setRestoreCameraNonce(locateNonceCounterRef.current);
-                          }}
-                        >
-                          <svg
-                            width="12"
-                            height="12"
-                            viewBox="0 0 16 16"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="1.5"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            aria-hidden="true"
-                          >
-                            <path d="M3.5 6.5H10a3.5 3.5 0 1 1 0 7H6.5" />
-                            <path d="M6 4 3.5 6.5 6 9" />
-                          </svg>
-                          <span>Góc nhìn trước</span>
-                        </button>
-                      )}
-                    </div>
-                    {locateStatusMessage && (
-                      <div className="context-card-locate-status" role="status">
-                        {locateStatusMessage}
-                      </div>
-                    )}
-                    {isRelationViewActive && verifiedObjectRelations && (() => {
-                      const INITIAL_VISIBLE_RELATIONS = 4;
-                      const allRels = verifiedObjectRelations.relations;
-                      const visibleRels = relationsExpanded
-                        ? allRels
-                        : allRels.slice(0, INITIAL_VISIBLE_RELATIONS);
-                      const hiddenCount = Math.max(0, allRels.length - visibleRels.length);
-                      return (
-                        <div className="context-card-relations-box" data-relations-for={dangChon.id}>
-                          {verifiedObjectRelations.hasVerifiedRelations && allRels.length > 0 ? (
-                            <>
-                              <ul className="context-card-relation-list">
-                                {visibleRels.map((rel, idx) => (
-                                  <li
-                                    key={`${rel.kind}-${idx}`}
-                                    className="context-card-relation-item"
-                                    data-relation-kind={rel.kind}
-                                  >
-                                    <span className="context-card-relation-badge">{rel.kindLabel}</span>
-                                    <span className="context-card-relation-text">
-                                      <MathDisplay text={rel.statement} />
-                                    </span>
-                                  </li>
-                                ))}
-                              </ul>
-                              {allRels.length > INITIAL_VISIBLE_RELATIONS && (
-                                <button
-                                  id="btn-context-toggle-more-relations"
-                                  type="button"
-                                  className="context-relations-more-btn"
-                                  aria-expanded={relationsExpanded}
-                                  onClick={() => setRelationsExpanded((v) => !v)}
-                                >
-                                  {relationsExpanded ? "Thu gọn" : `Xem thêm ${hiddenCount} quan hệ`}
-                                </button>
-                              )}
-                            </>
-                          ) : (
-                            <div className="context-card-relation-empty">
-                              {verifiedObjectRelations.summaryMessage}
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })()}
-                  </div>
-                </div>
-                );
-              })()}
-            </div>
-
             {/* SECTION B: CÁC BƯỚC DỰNG HÌNH */}
             {!shouldOmitDockConstructionSteps(simulationError) && (
             <div className="dock-section">
@@ -4446,6 +4187,15 @@ export function AxoWorkspaceV62({
                   {`Bước ${buocHinh + 1}/${tong}`}
                 </span>
               </div>
+              {isExplorationModified && (
+                <p
+                  className="dock-exploration-status"
+                  id="dock-exploration-steps-status"
+                  role="status"
+                >
+                  Các bước theo đề bài gốc
+                </p>
+              )}
               {!hasActiveEditedScene && validPlans.length >= 2 && (
                 <div style={{ padding: "4px 0 8px 0" }}>
                   <ConstructionPlanSwitcher
@@ -4474,7 +4224,7 @@ export function AxoWorkspaceV62({
                     {dsBuoc.map((b) => {
                       const active = b.index === buocHinh;
                       const isEditingThisStep = canEditSteps && editingStepIndex === b.index;
-                      const { primaryTargetId, tieuDeBuoc, stepNarration } = resolveStepDisplayMeta(b);
+                      const { primaryTargetId, tieuDeBuoc, stepNarration, absorbedHelperIds, priorStepIdsForEdit } = resolveStepDisplayMeta(b);
                       const moTa = stepNarration.conciseRationale;
                       const chungCuChiTiet = active ? stepNarration.detailedEvidence : [];
                       const isEvidenceOpen = active && expandedEvidenceStep === b.index;
@@ -4488,23 +4238,6 @@ export function AxoWorkspaceV62({
                         }
                         setStep(b.anchor);
                       };
-                      const absorbedHelperIds = (() => {
-                        const rawById = new Map(sceneKhung.objects.map((o) => [o.id, o]));
-                        const pObj = rawById.get(primaryTargetId);
-                        if (!pObj) return [] as string[];
-                        return (pObj.depends ?? []).filter((depId) => {
-                          const depObj = rawById.get(depId);
-                          return Boolean(depObj && depObj.type === "point3" && !depObj.notation?.trim());
-                        });
-                      })();
-                      const priorStepIdsForEdit = Array.from(
-                        new Set(
-                          dsBuoc
-                            .slice(0, b.index)
-                            .flatMap((prevStep) => [...prevStep.targetIds, ...prevStep.visibleIds])
-                            .filter((id) => Boolean(id) && !id.endsWith("__label")),
-                        ),
-                      );
                       const restoreFocusToStepPencil = (stepIdx: number) => {
                         if (typeof window === "undefined") return;
                         window.requestAnimationFrame(() => {
@@ -5392,6 +5125,30 @@ export function SimulationWorkspace() {
   const activeTabId = useAppStore((s) => s.activeTabId);
   const hasInAppNavigation = useAppStore((s) => s.hasInAppNavigation);
   const leftRailMobileOpen = useAppStore((s) => s.leftRailMobileOpen);
+  const [asyncRecoveredScene, setAsyncRecoveredScene] = useState<{
+    env: object;
+    scene3d: unknown;
+  } | null>(null);
+
+  useEffect(() => {
+    const env = active?.envelope;
+    if (!env) return;
+    const immediate = (recoverCachedCatalogScene3D(env) as { scene3d?: unknown })?.scene3d ?? null;
+    if (immediate !== null && immediate !== undefined) return;
+    let cancelled = false;
+    void import("../data/offline-catalog")
+      .then((m) => {
+        if (cancelled) return;
+        const recovered = (m.recoverCatalogScene3D(env) as { scene3d?: unknown })?.scene3d ?? null;
+        if (recovered !== null && recovered !== undefined) {
+          setAsyncRecoveredScene({ env, scene3d: recovered });
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [active]);
 
   const activeWorkspaceTab = workspaceTabs.find((t) => t.id === activeTabId) ?? null;
   if (activeWorkspaceTab?.kind === "draft") {
@@ -5514,8 +5271,11 @@ export function SimulationWorkspace() {
     : undefined;
   let canh3d: unknown = null;
   try {
-    const env3d = recoverCatalogScene3D(active.envelope);
-    canh3d = (env3d as { scene3d?: unknown })?.scene3d ?? null;
+    const env3d = recoverCachedCatalogScene3D(active.envelope);
+    canh3d =
+      (env3d as { scene3d?: unknown })?.scene3d ??
+      (asyncRecoveredScene?.env === active.envelope ? asyncRecoveredScene.scene3d : null) ??
+      null;
   } catch {
     canh3d = null;
   }
@@ -5528,7 +5288,7 @@ export function SimulationWorkspace() {
   //     do mô hình viết) chỉ hiện kèm nhãn, không bao giờ đứng thay đề. Ô soạn `problemText` không bao giờ dùng.
   const catalogSampleId = active.problemStatement ? null : activeSampleId;
   const catalogStatement = catalogSampleId
-    ? GEOMETRY_SAMPLES.find((s) => s.id === catalogSampleId)?.problemText ?? null
+    ? (problemTextForSample(catalogSampleId) || null)
     : null;
   const modelDescription = active.envelope.description?.trim() || null;
   const statement: { text: string; source: "learner" | "catalog" | "missing" } = active.problemStatement

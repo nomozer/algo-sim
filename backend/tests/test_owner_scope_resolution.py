@@ -437,7 +437,7 @@ def test_step_editor_end_to_end_pipeline_persistence_and_conflicts(tmp_path: Pat
 
 @pytest.mark.postgres
 def test_option_b_postgres16_20_table_legacy_retention_and_step_edit_isolation(pg_container, tmp_path: Path, monkeypatch):
-    """Verify PostgreSQL 16 preserves all 5 populated Classroom tables across upgrade + Step Edit commits (23 tables total: 18 active including admin_notification_states + 5 legacy)."""
+    """Verify PostgreSQL 16 preserves all 5 populated Classroom tables across upgrade + Step Edit commits (25 tables total: 20 active including admin_notification_states & saved_simulations + 5 legacy)."""
     pg_url = pg_container["url"]
     work, ini, env = _stage_alembic_workspace(tmp_path, pg_url, "osr_pg_w")
     assert _run_alembic(work, ini, env, "upgrade", "e437149641fa").returncode == 0
@@ -454,7 +454,7 @@ def test_option_b_postgres16_20_table_legacy_retention_and_step_edit_isolation(p
     assert _run_alembic(work, ini, env, "check").returncode == 0
 
     tables = set(inspect(eng).get_table_names())
-    assert len(tables) == 24, f"Expected 24 tables (19 active + 5 legacy), got {len(tables)}: {sorted(tables)}"
+    assert len(tables) == 25, f"Expected 25 tables (20 active + 5 legacy), got {len(tables)}: {sorted(tables)}"
     for tbl in LEGACY_TABLES:
         assert tbl in tables
 

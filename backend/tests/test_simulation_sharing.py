@@ -68,17 +68,18 @@ def _sample_snapshot(**overrides) -> dict:
 
 def _verify_user(email: str, *, role: str = "student", status: str = "active") -> int:
     with accounts_router.SessionLocal() as db:
+        from app.accounts import tokens as account_tokens
         from app.persistence.classroom_models import User
 
         u = db.execute(select(User).where(User.email == email)).scalar_one()
         u.role = role
         meta = db.execute(select(UserAccountMeta).where(UserAccountMeta.user_id == u.id)).scalar_one_or_none()
         if meta is None:
-            meta = UserAccountMeta(user_id=u.id, status=status, email_verified=True)
+            meta = UserAccountMeta(user_id=u.id, status=status)
             db.add(meta)
         else:
             meta.status = status
-            meta.email_verified = True
+        account_tokens.mark_email_verified(db, u, method="test")
         db.commit()
         return u.id
 
@@ -441,7 +442,7 @@ class TestSimulationSharingContract:
             )
         rehearsal_engine.dispose()
 
-        # Upgrade to new head e1b4c9d7a2f8 -> table created, existing user preserved, schema check clean
+        # Upgrade to new head (a4d7e2b9c5f1) -> table created, existing user preserved, schema check clean
         _alembic("upgrade", "head")
         _alembic("check")
         rehearsal_engine = create_engine(db_url, connect_args={"check_same_thread": False})

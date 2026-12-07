@@ -36,7 +36,7 @@ import logging
 import uuid
 from dataclasses import dataclass
 
-from sqlalchemy import case, delete, func, inspect as sa_inspect, literal, select, update
+from sqlalchemy import case, delete, func, inspect as sa_inspect, literal, select, text, update
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from ..persistence.classroom_models import (
@@ -1117,6 +1117,7 @@ def _me_payload(caller: Caller, auth: AuthSession) -> dict:
         account_status=account_status,
         guest_trial_limit=guest_limit,
     )
+    settings = _load_system_settings(caller.db)
     return {
         "user": _user_public(caller.user, caller.db, meta_row=meta_row) if caller.user else None,
         "entitlement": {
@@ -1125,6 +1126,7 @@ def _me_payload(caller: Caller, auth: AuthSession) -> dict:
             "canEditConstructionSteps": ent.can_edit_construction_steps,
             "trialsLeft": ent.trials_left,
         },
+        "maintenanceMode": bool(settings.get("maintenanceMode", False)),
     }
 
 
@@ -1271,37 +1273,55 @@ def login(
         ver_status = "not_applicable"
     else:
         _ensure_admin_tables(caller.db)
-        is_verified = tokens.is_email_verified(caller.db, user)
-        if is_verified:
-            ver_status = "verified"
-        elif not email_available:
-            ver_status = "unavailable"
-        else:
-            now = tokens.utcnow()
-            has_active_verify_token = (
-                caller.db.execute(
-                    select(AuthToken.id)
-                    .where(
-                        AuthToken.user_id == user.id,
-                        AuthToken.purpose == tokens.PURPOSE_EMAIL_VERIFICATION,
-                        AuthToken.consumed_at.is_(None),
-                        AuthToken.revoked_at.is_(None),
-                        AuthToken.expires_at > now,
-                    )
-                    .limit(1)
-                ).scalar_one_or_none()
-                is not None
-            )
-            if (
-                has_active_verify_token
-                or _email_cooldown_remaining(
-                    caller.db, user.id, tokens.PURPOSE_EMAIL_VERIFICATION
-                )
-                > 0
-            ):
-                ver_status = "pending"
+        uid = int(user.id)
+        with _user_recovery_lock(caller.db, uid):
+            locked_user = caller.db.get(User, uid) or user
+            user = locked_user
+            is_verified = tokens.is_email_verified(caller.db, locked_user)
+            if is_verified:
+                ver_status = "verified"
+            elif not email_available:
+                ver_status = "unavailable"
             else:
-                ver_status = _queue_verification_email(caller.db, user, background_tasks)
+                now = tokens.utcnow()
+                has_active_verify_link = (
+                    caller.db.execute(
+                        select(AuthToken.id)
+                        .where(
+                            AuthToken.user_id == locked_user.id,
+                            AuthToken.purpose == tokens.PURPOSE_EMAIL_VERIFICATION,
+                            AuthToken.consumed_at.is_(None),
+                            AuthToken.revoked_at.is_(None),
+                            AuthToken.expires_at > now,
+                        )
+                        .limit(1)
+                    ).scalar_one_or_none()
+                    is not None
+                )
+                has_active_verify_otp = (
+                    caller.db.execute(
+                        select(AuthToken.id)
+                        .where(
+                            AuthToken.user_id == locked_user.id,
+                            AuthToken.purpose == tokens.PURPOSE_EMAIL_VERIFICATION_OTP,
+                            AuthToken.consumed_at.is_(None),
+                            AuthToken.revoked_at.is_(None),
+                            AuthToken.expires_at > now,
+                        )
+                        .limit(1)
+                    ).scalar_one_or_none()
+                    is not None
+                )
+                if (
+                    (has_active_verify_link and has_active_verify_otp)
+                    or _email_cooldown_remaining(
+                        caller.db, locked_user.id, tokens.PURPOSE_EMAIL_VERIFICATION
+                    )
+                    > 0
+                ):
+                    ver_status = "pending"
+                else:
+                    ver_status = _queue_verification_email(caller.db, locked_user, background_tasks)
     auth = _ensure_session(caller.db, caller.auth, response, request=request)
     service.attach_user(caller.db, auth, user)
     set_session_cookie(response, auth.token, request=request)
@@ -1708,11 +1728,20 @@ class AdminUpdateUserBody(BaseModel):
     workplace: str | None = None
     subject: str | None = None
     adminNote: str | None = None
-    customDailyLimit: int | None = None
-    dailyLimit: int | None = None
+    customDailyLimit: int | None = Field(default=None, ge=1, le=1000)
+    dailyLimit: int | None = Field(default=None, ge=1, le=1000)
     resetCustomDailyLimit: bool = False
-    tokenCap: int | None = None
-    bonusQuotaToday: int | None = None
+    tokenCap: int | None = Field(default=None, ge=1000, le=10000000)
+    bonusQuotaToday: int | None = Field(default=None, ge=0, le=500)
+
+    @field_validator("customDailyLimit", "dailyLimit", "tokenCap", "bonusQuotaToday", mode="before")
+    @classmethod
+    def _reject_bool_or_non_int(cls, v: Any) -> Any:
+        if v is None:
+            return v
+        if isinstance(v, bool) or not isinstance(v, int):
+            raise ValueError("Giá trị số nguyên không hợp lệ.")
+        return v
 
 
 MAX_ADMIN_BULK_BATCH = 50
@@ -1814,9 +1843,13 @@ def _app_link(path: str, **query: str) -> str | None:
 
 
 def _email_cooldown_remaining(db, user_id: int, purpose: str) -> int:
-    latest = db.execute(
-        select(func.max(AuthToken.created_at)).where(AuthToken.user_id == user_id, AuthToken.purpose == purpose)
-    ).scalar_one_or_none()
+    stmt = select(func.max(AuthToken.created_at)).where(
+        AuthToken.user_id == user_id,
+        AuthToken.purpose == purpose,
+    )
+    if purpose == tokens.PURPOSE_ACCOUNT_ACTIVATION:
+        stmt = stmt.where(AuthToken.revoked_at.is_(None))
+    latest = db.execute(stmt).scalar_one_or_none()
     if latest is None:
         return 0
     remaining = (latest + _EMAIL_COOLDOWN) - tokens.utcnow()
@@ -1856,25 +1889,47 @@ def _user_recovery_lock(db, user_id: int):
     yield
 
 
+def _active_unconsumed_token_ids(db, user_id: int, purposes: tuple[str, ...]) -> tuple[int, ...]:
+    rows = (
+        db.execute(
+            select(AuthToken.id).where(
+                AuthToken.user_id == user_id,
+                AuthToken.purpose.in_(purposes),
+                AuthToken.revoked_at.is_(None),
+                AuthToken.consumed_at.is_(None),
+            )
+        )
+        .scalars()
+        .all()
+    )
+    return tuple(int(r) for r in rows)
+
+
 def _send_email_with_token_rollback(
     msg: mailer.OutgoingEmail,
     *,
     user_id: int,
     revoke_purposes: tuple[str, ...],
+    token_ids: tuple[int, ...] | None = None,
 ) -> None:
-    """Gửi thư trong tác vụ nền; nếu nhà cung cấp không chấp nhận (`status != 'accepted'`), thu hồi & dọn token chưa gửi
-    để người dùng không bị kẹt 60 giây cooldown hoặc mất quyền retry."""
+    """Gửi thư trong tác vụ nền; nếu nhà cung cấp không chấp nhận (`status != 'accepted'`), dọn đúng token vừa phát
+    hành để người dùng không bị kẹt 60 giây cooldown và không xóa nhầm token mới hơn từ một request song song."""
     res = mailer.send_email(msg)
-    if isinstance(res, mailer.SendResult) and res.status != "accepted" and revoke_purposes:
+    if (
+        isinstance(res, mailer.SendResult)
+        and mailer.is_definite_non_delivery(res)
+        and revoke_purposes
+    ):
         with SessionLocal() as db:
-            db.execute(
-                delete(AuthToken).where(
-                    AuthToken.user_id == user_id,
-                    AuthToken.purpose.in_(revoke_purposes),
-                    AuthToken.revoked_at.is_(None),
-                    AuthToken.consumed_at.is_(None),
-                )
+            stmt = delete(AuthToken).where(
+                AuthToken.user_id == user_id,
+                AuthToken.purpose.in_(revoke_purposes),
+                AuthToken.revoked_at.is_(None),
+                AuthToken.consumed_at.is_(None),
             )
+            if token_ids:
+                stmt = stmt.where(AuthToken.id.in_(token_ids))
+            db.execute(stmt)
             db.commit()
         _security_log.warning(
             "email_delivery_failed_token_rollback user_id=%s status=%s reason=%s",
@@ -1895,9 +1950,14 @@ def _queue_verification_email(db, user: User, background_tasks: BackgroundTasks)
         return "unavailable"
     raw = tokens.issue_token(db, user=user, purpose=tokens.PURPOSE_EMAIL_VERIFICATION)
     otp_code = tokens.issue_otp_code(db, user=user, purpose=tokens.PURPOSE_EMAIL_VERIFICATION_OTP)
+    purposes = (
+        tokens.PURPOSE_EMAIL_VERIFICATION,
+        tokens.PURPOSE_EMAIL_VERIFICATION_OTP,
+    )
     link = _app_link("/verify-email", token=raw)
     if link is None:
         return "unavailable"
+    issued_ids = _active_unconsumed_token_ids(db, user.id, purposes)
     ttl = int(tokens.token_ttl(tokens.PURPOSE_EMAIL_VERIFICATION).total_seconds() // 60)
     otp_ttl = int(tokens.token_ttl(tokens.PURPOSE_EMAIL_VERIFICATION_OTP).total_seconds() // 60)
     background_tasks.add_task(
@@ -1911,10 +1971,8 @@ def _queue_verification_email(db, user: User, background_tasks: BackgroundTasks)
             otp_ttl_minutes=otp_ttl,
         ),
         user_id=user.id,
-        revoke_purposes=(
-            tokens.PURPOSE_EMAIL_VERIFICATION,
-            tokens.PURPOSE_EMAIL_VERIFICATION_OTP,
-        ),
+        revoke_purposes=purposes,
+        token_ids=issued_ids,
     )
     return "queued"
 
@@ -2012,7 +2070,13 @@ def forgot_password(
                 otp_code = tokens.issue_otp_code(caller.db, user=user, purpose=tokens.PURPOSE_PASSWORD_RESET_OTP)
                 link = _app_link("/reset", reset_token=raw)
             if eligible and link is not None and otp_code is not None:
+                reset_purposes = (
+                    tokens.PURPOSE_PASSWORD_RESET,
+                    tokens.PURPOSE_PASSWORD_RESET_OTP,
+                )
+                issued_ids = _active_unconsumed_token_ids(caller.db, user.id, reset_purposes)
                 ttl = int(tokens.token_ttl(tokens.PURPOSE_PASSWORD_RESET).total_seconds() // 60)
+                otp_ttl = int(tokens.token_ttl(tokens.PURPOSE_PASSWORD_RESET_OTP).total_seconds() // 60)
                 meta = _ensure_user_meta_row(caller.db, user.id)
                 meta.password_reset_requested_at = datetime.now(timezone.utc).strftime("%d/%m/%Y · %H:%M")
                 caller.db.flush()
@@ -2023,12 +2087,11 @@ def forgot_password(
                         link=link,
                         ttl_minutes=ttl,
                         otp_code=otp_code,
+                        otp_ttl_minutes=otp_ttl,
                     ),
                     user_id=user.id,
-                    revoke_purposes=(
-                        tokens.PURPOSE_PASSWORD_RESET,
-                        tokens.PURPOSE_PASSWORD_RESET_OTP,
-                    ),
+                    revoke_purposes=reset_purposes,
+                    token_ids=issued_ids,
                 )
                 _security_log.info("password_reset_requested user_id=%s", user.id)
             caller.db.commit()
@@ -2088,9 +2151,8 @@ def verify_recovery_code(
         )
         if rec is None:
             # Bắt buộc commit bộ đếm thử sai / thu hồi challenge trước khi ném HTTPException để tránh rollback.
+            # Trả CÙNG một câu trung tính cho sai/hết hạn/quá số lần để chống dò tài khoản.
             caller.db.commit()
-            if otp_status == "exhausted":
-                raise HTTPException(400, _OTP_EXHAUSTED_MESSAGE)
             raise HTTPException(400, _INVALID_RECOVERY_OTP)
 
         _clear_auth_rate_limit("verify_recovery_code", request, clean_email)
@@ -2217,39 +2279,54 @@ def activate_account(
     Chỉ nhận POST để trình quét liên kết (GET) không thể vô tình tiêu thụ token.
     Kiểm chính sách mật khẩu TRƯỚC khi tiêu thụ token để mật khẩu yếu không làm cháy liên kết hợp lệ.
     """
-    _consume_auth_rate_limit("activate_account", request)
+    _consume_auth_rate_limit(
+        "activate_account",
+        request,
+        f"tok:{tokens.digest(body.token)[:16]}",
+    )
     try:
         check_password_policy(body.newPassword)
     except WeakPasswordError as exc:
         raise HTTPException(400, str(exc)) from exc
 
     _ensure_admin_tables(caller.db)
-    rec = tokens.consume_token(caller.db, body.token, purpose=tokens.PURPOSE_ACCOUNT_ACTIVATION)
-    target_user = caller.db.get(User, int(rec.user_id)) if rec is not None else None
-    meta_row = _get_user_meta_row(caller.db, target_user.id) if target_user is not None else None
-    if (
-        rec is None
-        or target_user is None
-        or target_user.role == "admin"
-        or rec.email != target_user.email
-        or meta_row is None
-        or meta_row.status != "pending_activation"
-    ):
+    peek_uid = tokens.peek_token_user_id(
+        caller.db,
+        body.token,
+        purposes=(tokens.PURPOSE_ACCOUNT_ACTIVATION,),
+    )
+    if peek_uid is None:
+        tokens.dummy_otp_compare()
         raise HTTPException(400, _INVALID_ACTIVATION_TOKEN)
+    with _user_recovery_lock(caller.db, peek_uid):
+        rec = tokens.consume_token(caller.db, body.token, purpose=tokens.PURPOSE_ACCOUNT_ACTIVATION)
+        target_user = caller.db.get(User, int(rec.user_id)) if rec is not None else None
+        meta_row = _get_user_meta_row(caller.db, target_user.id) if target_user is not None else None
+        if (
+            rec is None
+            or target_user is None
+            or target_user.role == "admin"
+            or rec.email != target_user.email
+            or meta_row is None
+            or meta_row.status != "pending_activation"
+        ):
+            caller.db.rollback()
+            raise HTTPException(400, _INVALID_ACTIVATION_TOKEN)
 
-    service.set_password(caller.db, target_user, body.newPassword)
-    target_user.must_change_password = False
-    meta_row.status = "verified" if target_user.role == "teacher" else "active"
-    meta_row.activation_invite_status = "activated"
-    meta_row.updated_at = datetime.now(timezone.utc)
-    tokens.mark_email_verified(caller.db, target_user, method="activation_token")
-    tokens.revoke_user_tokens(caller.db, target_user.id, purpose=tokens.PURPOSE_ACCOUNT_ACTIVATION)
-    tokens.revoke_password_reset_artifacts(caller.db, target_user.id)
-    tokens.revoke_email_verification_artifacts(caller.db, target_user.id)
-    _revoke_user_sessions(caller.db, target_user.id)
-    caller.db.flush()
-    _security_log.info("account_activated user_id=%s", target_user.id)
-    return {"ok": True, "activated": True, "emailVerified": True}
+        service.set_password(caller.db, target_user, body.newPassword)
+        target_user.must_change_password = False
+        meta_row.status = "verified" if target_user.role == "teacher" else "active"
+        meta_row.activation_invite_status = "activated"
+        meta_row.updated_at = datetime.now(timezone.utc)
+        tokens.mark_email_verified(caller.db, target_user, method="activation_token")
+        tokens.revoke_user_tokens(caller.db, target_user.id, purpose=tokens.PURPOSE_ACCOUNT_ACTIVATION)
+        tokens.revoke_password_reset_artifacts(caller.db, target_user.id)
+        tokens.revoke_email_verification_artifacts(caller.db, target_user.id)
+        _revoke_user_sessions(caller.db, target_user.id)
+        caller.db.flush()
+        _security_log.info("account_activated user_id=%s", target_user.id)
+        caller.db.commit()
+        return {"ok": True, "activated": True, "emailVerified": True}
 
 
 class AdminNotificationActionBody(BaseModel):
@@ -2429,6 +2506,7 @@ def _send_activation_invite_for_user(db, target: User, meta_row: UserAccountMeta
     link = _app_link("/activate", token=raw)
     if link is None:
         tokens.revoke_user_tokens(db, target.id, purpose=tokens.PURPOSE_ACCOUNT_ACTIVATION)
+        db.flush()
         return {"status": "unavailable", "reason": "PUBLIC_APP_URL_INVALID"}
     ttl_hours = max(1, int(tokens.token_ttl(tokens.PURPOSE_ACCOUNT_ACTIVATION).total_seconds() // 3600))
     res = mailer.send_email(
@@ -2444,10 +2522,11 @@ def _send_activation_invite_for_user(db, target: User, meta_row: UserAccountMeta
         meta_row.activation_invite_sent_at = tokens.utcnow()
         db.flush()
         return {"status": "accepted", "providerId": res.provider_id, "reason": None}
-    tokens.revoke_user_tokens(db, target.id, purpose=tokens.PURPOSE_ACCOUNT_ACTIVATION)
+    if mailer.is_definite_non_delivery(res):
+        tokens.revoke_user_tokens(db, target.id, purpose=tokens.PURPOSE_ACCOUNT_ACTIVATION)
     if res.status == "failed":
         meta_row.activation_invite_status = "failed"
-        db.flush()
+    db.flush()
     return {"status": res.status, "providerId": None, "reason": res.reason}
 
 
@@ -2457,25 +2536,43 @@ def verify_email(body: VerifyEmailBody, request: Request, caller: Caller = Depen
     _ensure_admin_tables(caller.db)
     raw_token = (body.token or "").strip()
     if raw_token:
-        _consume_auth_rate_limit("verify_email", request)
-        rec = tokens.consume_token(caller.db, raw_token, purpose=tokens.PURPOSE_EMAIL_VERIFICATION)
-        user = caller.db.get(User, int(rec.user_id)) if rec is not None else None
-        meta_row = _get_user_meta_row(caller.db, user.id) if user is not None else None
-        if (
-            rec is None
-            or user is None
-            or rec.email != user.email
-            or (meta_row is not None and meta_row.status in ("suspended", "pending_activation"))
-        ):
+        _consume_auth_rate_limit(
+            "verify_email",
+            request,
+            f"tok:{tokens.digest(raw_token)[:16]}",
+        )
+        peek_uid = tokens.peek_token_user_id(
+            caller.db,
+            raw_token,
+            purposes=(tokens.PURPOSE_EMAIL_VERIFICATION,),
+        )
+        if peek_uid is None:
+            tokens.dummy_otp_compare()
             raise HTTPException(400, _INVALID_VERIFY_TOKEN)
-        tokens.mark_email_verified(caller.db, user, method="email_link")
-        tokens.revoke_email_verification_artifacts(caller.db, user.id)
-        _security_log.info("email_verified user_id=%s", user.id)
-        return {"ok": True, "verified": True}
+        with _user_recovery_lock(caller.db, peek_uid):
+            rec = tokens.consume_token(caller.db, raw_token, purpose=tokens.PURPOSE_EMAIL_VERIFICATION)
+            user = caller.db.get(User, int(rec.user_id)) if rec is not None else None
+            meta_row = _get_user_meta_row(caller.db, user.id) if user is not None else None
+            if (
+                rec is None
+                or user is None
+                or rec.email != user.email
+                or (meta_row is not None and meta_row.status in ("suspended", "pending_activation"))
+            ):
+                caller.db.rollback()
+                raise HTTPException(400, _INVALID_VERIFY_TOKEN)
+            tokens.mark_email_verified(caller.db, user, method="email_link")
+            tokens.revoke_email_verification_artifacts(caller.db, user.id)
+            _security_log.info("email_verified user_id=%s", user.id)
+            caller.db.commit()
+            return {"ok": True, "verified": True}
 
     raw_code = (body.code or "").strip()
     if raw_code:
         req_email = service.normalize_email(body.email) if body.email else ""
+        if req_email and (len(req_email) > 254 or "@" not in req_email):
+            tokens.dummy_otp_compare()
+            raise HTTPException(400, _INVALID_VERIFY_OTP)
         rate_key = req_email or (caller.user.email if caller.user is not None else "")
         _consume_auth_rate_limit("verify_email_otp", request, rate_key)
 
@@ -2589,10 +2686,116 @@ def resend_verification_email(
         return {"ok": status == "queued", "status": status}
 
 
+_ALEMBIC_HEAD_UNSET = object()
+_ALEMBIC_SCRIPT_HEAD_CACHE: str | None | object = _ALEMBIC_HEAD_UNSET
+
+
+def _resolve_alembic_script_head() -> str | None:
+    """Đọc revision head thực tế từ `backend/alembic` một lần, không hardcode chuỗi revision."""
+    global _ALEMBIC_SCRIPT_HEAD_CACHE
+    if _ALEMBIC_SCRIPT_HEAD_CACHE is not _ALEMBIC_HEAD_UNSET:
+        return _ALEMBIC_SCRIPT_HEAD_CACHE  # type: ignore[return-value]
+    try:
+        from pathlib import Path
+        from alembic.config import Config
+        from alembic.script import ScriptDirectory
+
+        backend_root = Path(__file__).resolve().parents[2]
+        alembic_dir = backend_root / "alembic"
+        if not alembic_dir.is_dir():
+            _ALEMBIC_SCRIPT_HEAD_CACHE = None
+            return None
+        cfg = Config()
+        cfg.set_main_option("script_location", str(alembic_dir))
+        heads = list(ScriptDirectory.from_config(cfg).get_heads())
+        resolved = str(heads[0]).strip()[:64] if len(heads) == 1 else None
+        _ALEMBIC_SCRIPT_HEAD_CACHE = resolved
+        return resolved
+    except Exception:
+        _ALEMBIC_SCRIPT_HEAD_CACHE = None
+        return None
+
+
 @router.get("/admin/overview")
 def admin_overview(caller: Caller = Depends(get_caller)):
     admin_user = caller.require_admin()
     _ensure_admin_tables(caller.db)
+    bind = caller.db.get_bind()
+    dialect_name = getattr(getattr(bind, "dialect", None), "name", None) or db_dialect()
+    db_connected = False
+    db_latency_ms: float | None = None
+    alembic_revision: str | None = None
+    alembic_head: str | None = _resolve_alembic_script_head()
+    db_pool: dict[str, int] | None = None
+
+    from ..persistence.library_models import SavedSimulation
+    from ..persistence.sharing_models import SharedSimulation
+
+    now_sess = datetime.now(timezone.utc)
+    total_history_entries: int | None = None
+    cached_problems_count: int | None = None
+    total_saved_simulations: int | None = None
+    total_shared_simulations: int | None = None
+    total_active_sessions: int | None = None
+    try:
+        t0 = time.perf_counter()
+        caller.db.execute(text("SELECT 1")).scalar_one()
+        db_latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+        db_connected = True
+    except SQLAlchemyError:
+        db_connected = False
+        db_latency_ms = None
+
+    if db_connected:
+        try:
+            with caller.db.begin_nested():
+                counts_row = caller.db.execute(
+                    select(
+                        select(func.count(LearningHistoryEntry.id))
+                        .where(LearningHistoryEntry.history_hidden_at.is_(None))
+                        .scalar_subquery(),
+                        select(func.count(SimulationCache.id)).scalar_subquery(),
+                        select(func.count(SavedSimulation.id)).scalar_subquery(),
+                        select(func.count(SharedSimulation.id)).scalar_subquery(),
+                        select(func.count(AuthSession.id))
+                        .where(AuthSession.expires_at > now_sess)
+                        .scalar_subquery(),
+                    )
+                ).one()
+                total_history_entries = int(counts_row[0] or 0)
+                cached_problems_count = int(counts_row[1] or 0)
+                total_saved_simulations = int(counts_row[2] or 0)
+                total_shared_simulations = int(counts_row[3] or 0)
+                total_active_sessions = int(counts_row[4] or 0)
+        except SQLAlchemyError:
+            total_history_entries = None
+            cached_problems_count = None
+            total_saved_simulations = None
+            total_shared_simulations = None
+            total_active_sessions = None
+
+    if db_connected and bind is not None:
+        try:
+            with caller.db.begin_nested():
+                rev = caller.db.execute(
+                    text("SELECT version_num FROM alembic_version LIMIT 1")
+                ).scalar_one_or_none()
+                if isinstance(rev, str) and rev.strip():
+                    alembic_revision = rev.strip()[:64]
+        except SQLAlchemyError:
+            alembic_revision = None
+        if dialect_name == "postgresql":
+            pool = getattr(bind, "pool", None)
+            if pool is not None:
+                try:
+                    db_pool = {
+                        "size": int(pool.size()) if callable(getattr(pool, "size", None)) else 0,
+                        "checkedOut": int(pool.checkedout()) if callable(getattr(pool, "checkedout", None)) else 0,
+                        "overflow": int(pool.overflow()) if callable(getattr(pool, "overflow", None)) else 0,
+                    }
+                except Exception:
+                    db_pool = None
+
     settings = _load_system_settings(caller.db)
     users = caller.db.execute(select(User).order_by(User.created_at.desc())).scalars().all()
     meta_by_uid = {
@@ -2602,17 +2805,6 @@ def admin_overview(caller: Caller = Depends(get_caller)):
         ev.user_id: ev.email
         for ev in caller.db.execute(select(EmailVerification)).scalars().all()
     }
-    total_history_entries = int(
-        caller.db.execute(
-            select(func.count(LearningHistoryEntry.id)).where(
-                LearningHistoryEntry.history_hidden_at.is_(None)
-            )
-        ).scalar_one()
-        or 0
-    )
-    cached_problems_count = int(
-        caller.db.execute(select(func.count(SimulationCache.id))).scalar_one() or 0
-    )
     telemetry_rows = (
         caller.db.execute(
             select(AdminAnalysisTelemetry).order_by(AdminAnalysisTelemetry.created_at.desc())
@@ -2712,6 +2904,24 @@ def admin_overview(caller: Caller = Depends(get_caller)):
         "senderDomain": raw_email_readiness.get("senderDomain"),
         "issues": list(raw_email_readiness.get("issues") or []),
     }
+    email_diagnostics = {
+        "publicAppUrl": raw_email_readiness.get("publicAppUrl"),
+        "publicAppUrlConfigured": bool(raw_email_readiness.get("publicAppUrlConfigured")),
+        "otpSecretConfigured": bool(raw_email_readiness.get("otpSecretConfigured")),
+        "warnings": list(raw_email_readiness.get("warnings") or []),
+    }
+    local_ocr_available = False
+    local_ocr_status = "not_configured"
+    try:
+        from ..ingestion.local_ocr import local_ocr_config
+
+        ocr_cfg = local_ocr_config()
+        if ocr_cfg is not None:
+            local_ocr_available = bool(ocr_cfg.get("available"))
+            local_ocr_status = "ready" if local_ocr_available else "misconfigured"
+    except Exception:
+        local_ocr_available = False
+        local_ocr_status = "not_configured"
 
     now_utc = datetime.now(timezone.utc)
     today_date = now_utc.date()
@@ -2843,9 +3053,25 @@ def admin_overview(caller: Caller = Depends(get_caller)):
             "allowLiveAi": allow_live_ai,
             "localSlmReady": local_slm_ready,
             "runtimeDiagnostics": runtime_diagnostics,
-            "dbConnected": True,
-            "databaseDialect": db_dialect(),
+            "dbConnected": db_connected,
+            "dbLatencyMs": db_latency_ms,
+            "alembicRevision": alembic_revision,
+            "alembicHead": alembic_head,
+            "alembicUpToDate": (
+                alembic_revision == alembic_head
+                if (alembic_revision and alembic_head)
+                else None
+            ),
+            "dbPoolSupported": dialect_name == "postgresql",
+            "dbPool": db_pool,
+            "databaseDialect": dialect_name,
+            "localOcrAvailable": local_ocr_available,
+            "localOcrStatus": local_ocr_status,
             "emailReadiness": email_readiness,
+            "emailDiagnostics": email_diagnostics,
+            "totalSavedSimulations": total_saved_simulations,
+            "totalSharedSimulations": total_shared_simulations,
+            "totalActiveSessions": total_active_sessions,
             "quotaEnforcement": {
                 "dailyRequestsEnforced": True,
                 "dailyTokensEnforced": False,
@@ -3227,7 +3453,7 @@ def admin_delete_user(user_id: int, caller: Caller = Depends(get_caller)):
         caller.db.rollback()
         raise HTTPException(
             409,
-            "Không thể xóa tài khoản vì vẫn còn dữ liệu lớp học hoặc thực hành liên kết trong cơ sở dữ liệu.",
+            "Không thể xóa tài khoản vì vẫn còn dữ liệu học tập hoặc bản ghi liên kết trong cơ sở dữ liệu.",
         ) from exc
     _USER_EXTRA_META.pop(user_id, None)
     _record_audit_log(

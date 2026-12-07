@@ -8356,7 +8356,7 @@ export function verifySceneMathematicalConsistency(
         }
       }
 
-      if (depObjs.length === 2) {
+      if (depObjs.length === 2 && !(obj.render === "non_visual" && obj.display_role === "non_visual" && (obj.source as Record<string, unknown> | undefined)?.exploratory_variant === true)) {
         const ln = depObjs.find((d) => d.type === "line3" || d.type === "segment3");
         const pl = depObjs.find((d) => d.type === "plane3");
         if (ln && pl && pl.point && pl.normal) {
@@ -21917,6 +21917,46 @@ const _semanticContractCache = new WeakMap<
   Scene3D,
   { hybrid: ReturnType<typeof hybridViewOfScene>; sig: string; contract: SemanticConstructionContract }
 >();
+
+export function inheritTopologyPreservingPolicyCaches(
+  nextScene: Scene3D,
+  baseScene: Scene3D,
+): void {
+  const curHybrid = hybridViewOfScene(nextScene);
+  const nextSig = sceneCacheSignature(nextScene);
+  const lookupChain: Scene3D[] = [baseScene];
+  let anc = derivedSceneParentOf(baseScene);
+  for (let i = 0; anc && i < 4; i += 1) {
+    lookupChain.push(anc);
+    anc = derivedSceneParentOf(anc);
+  }
+  const baseExact = exactSceneOriginOf(baseScene);
+  if (baseExact !== baseScene && !lookupChain.includes(baseExact)) {
+    lookupChain.push(baseExact);
+  }
+
+  for (const src of lookupChain) {
+    const splitEntry = _pedPlanCache.get(src);
+    if (splitEntry && splitEntry.hybrid === curHybrid) {
+      const inheritedPlan: PedagogicalConstructionPlan = {
+        ...splitEntry.plan,
+        scene: nextScene,
+      };
+      _pedPlanCache.set(nextScene, { plan: inheritedPlan, hybrid: curHybrid, sig: nextSig });
+      _pedPlanNoSplitCache.set(nextScene, { plan: inheritedPlan, hybrid: curHybrid, sig: nextSig });
+      break;
+    }
+    const noSplitEntry = _pedPlanNoSplitCache.get(src);
+    if (noSplitEntry && noSplitEntry.hybrid === curHybrid) {
+      const inheritedPlan: PedagogicalConstructionPlan = {
+        ...noSplitEntry.plan,
+        scene: nextScene,
+      };
+      _pedPlanNoSplitCache.set(nextScene, { plan: inheritedPlan, hybrid: curHybrid, sig: nextSig });
+      break;
+    }
+  }
+}
 
 function mapSemanticGeometricType(obj: SceneObject): SemanticGeometricType {
   if (isSubEntity(obj.id) || obj.type === "edge" || obj.type === "face") return "sub_entity";

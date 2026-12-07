@@ -60,13 +60,30 @@ import {
 export { classifySolidEdgeVisibility, dongBoNetDayManHinh } from "./scene3d-edge-visibility";
 import {
   BAN_KINH_NHIN,
+  HINT_AUTO_HIDE_MS,
   KHOANG_CAM_MAC_DINH,
   banKinhBamDiem,
   banKinhBamPx,
   coDauDinhPx,
+  computeAdaptivePickRadiiPx,
+  computeConstrainedScreenDelta1D,
+  computeContextualHintGeometry,
+  computeDragPlaneIntersection,
   donViMoiPx,
   hangCuThe,
+  isEditableCapability,
   nguongBamCanh,
+  projectNdcToCanvasPx,
+  rankSmartPickCandidates,
+  resolveRepeatTapCycle,
+  screenDistPointToSegmentSq,
+  type DirectManipulationCapability,
+  type HintEdgeSegment,
+  type HintLabelBox,
+  type HintObstacleRect,
+  type PickVec3,
+  type RepeatTapCycleState,
+  type SmartPickCandidate,
 } from "./pick-target";
 import {
   kyHieu,
@@ -1395,6 +1412,11 @@ export function updateCanonicalEdgeVisibility(
     if (curvedMeta) curvedVolumes.push({ ...curvedMeta, worldToLocal: candidate.matrixWorld.clone().invert() });
     updateCurvedSolidSilhouette(candidate, camera);
   });
+  const occluderEpoch = (root.userData?.occluderGeomEpoch as number | undefined) ?? 0;
+  const distinctSolidCount = solidCandidates.reduce(
+    (set, item) => set.add(item.source.id),
+    new Set<string>(),
+  ).size;
   for (const { candidate, source } of solidCandidates) {
     const localCamera = candidate.worldToLocal(camera.position.clone());
     const signature = [
@@ -1404,6 +1426,7 @@ export function updateCanonicalEdgeVisibility(
         ...camera.projectionMatrix.elements,
       ].map(khoa),
       renderSignature,
+      ...(distinctSolidCount > 1 ? [String(occluderEpoch)] : []),
     ].join("|");
     let audit = candidate.userData.edgeVisibilityAudit as EdgeVisibilityAudit | undefined;
     if (!audit || candidate.userData.edgeVisibilitySignature !== signature) {
@@ -1474,8 +1497,11 @@ export function updateCanonicalEdgeVisibility(
     });
   }
 
-  const occluderSignature = [...occluders.flatMap(o => o.matrixWorld?.elements ?? []),
-    ...curvedVolumes.flatMap(o => o.worldToLocal?.elements ?? [])].map(khoa).join(",");
+  const occluderSignature = [
+    ...occluders.flatMap(o => o.matrixWorld?.elements ?? []),
+    ...curvedVolumes.flatMap(o => o.worldToLocal?.elements ?? []),
+    occluderEpoch,
+  ].map(khoa).join(",");
   const worldSignature = [
     ...[
       camera.position.x, camera.position.y, camera.position.z,
@@ -1533,25 +1559,37 @@ export function updateCanonicalEdgeVisibility(
       const hidden = (t: number) => tester(sampleWorld(t / count), curveNormal, checkHostBackface);
       const tangencies = curvedSurfaceTangentTurns(sampleWorld, worldCam, activeCurved).map(t => t * count);
       const spans: { t0: number; t1: number; hidden: boolean }[] = [];
-      // Probe the curve itself: chord interiors lie inside curved solids even on their visible side.
-      // Angular probe spacing <= 2π/384; transition bracket refined to < 2π/(96*2^20).
+      let carriedState = hidden(0);
       for (let i = 0; i < count; i++) {
-        let start = i, state = hidden(i);
-        const cuts = [i, i + 0.25, i + 0.5, i + 0.75, i + 1,
-          ...tangencies.filter(t => t > i && t < i + 1)].sort((a, b) => a - b);
-        // Midpoints between analytic tangencies catch a tiny visible interval even if its endpoints are tangencies.
-        const probes = cuts.flatMap((t, j) => j ? [(cuts[j - 1] + t) / 2, t] : [t]);
+        let start = i;
+        let state = carriedState;
+        const cuts = occluders.length === 0
+          ? [i, ...tangencies.filter(t => t > i && t < i + 1), i + 1]
+          : [i, i + 0.5, ...tangencies.filter(t => t > i && t < i + 1), i + 1];
+        if (cuts.length > 2) cuts.sort((a, b) => a - b);
+        const probes: number[] = [cuts[0]!];
+        for (let j = 1; j < cuts.length; j += 1) {
+          const prevC = cuts[j - 1]!;
+          const curC = cuts[j]!;
+          if (curC - prevC > 1e-6) {
+            probes.push((prevC + curC) * 0.5, curC);
+          }
+        }
         for (let j = 1; j < probes.length; j++) {
-          const end = probes[j], next = hidden(end);
+          const end = probes[j]!;
+          const next = hidden(end);
+          carriedState = next;
           if (next === state) continue;
-          let lo = probes[j - 1], hi = end;
-          for (let k = 0; k < 20; k++) {
-            const mid = (lo + hi) / 2;
+          let lo = probes[j - 1]!;
+          let hi = end;
+          for (let k = 0; k < 12; k++) {
+            const mid = (lo + hi) * 0.5;
             if (hidden(mid) === state) lo = mid; else hi = mid;
           }
-          const boundary = (lo + hi) / 2;
+          const boundary = (lo + hi) * 0.5;
           spans.push({ t0: start, t1: boundary, hidden: state });
-          start = boundary; state = next;
+          start = boundary;
+          state = next;
         }
         spans.push({ t0: start, t1: i + 1, hidden: state });
       }
@@ -1977,6 +2015,7 @@ export function buildObject3D(
   const finishBuilt = (built: THREE.Object3D | null, name: string): THREE.Object3D | null => {
     if (!built) return null;
     v(built, name);
+    built.userData.semanticId = o.id;
     built.userData.interactionState = interactionMode;
     if (boiCanh) lamDiu(built, 0.84);
     return built;
@@ -2631,6 +2670,10 @@ export function buildObject3D(
         const mesh = new THREE.Mesh(g, m);
         mesh.renderOrder = 1;
         mesh.userData.voHan = true;
+        mesh.userData.isPlaneCoreMesh = true;
+        mesh.userData.hasExtendedPlaneSheet = coMoRong;
+        mesh.userData.planeOpacityFactor = planeOpacityFactor;
+        mesh.userData.isStandalonePlane = laMatPhangDocLap;
         if (daGiacMoRong && daGiacMoRong.length >= 3) {
           const posMoRong: number[] = [];
           for (const [a, b, c] of chiaTamGiac(daGiacMoRong)) {
@@ -2653,6 +2696,9 @@ export function buildObject3D(
             mienMoRong.name = `plane_sheet:${o.id}`;
             mienMoRong.renderOrder = 1;
             mienMoRong.userData.voHan = true;
+            mienMoRong.userData.isPlaneSheetMesh = true;
+            mienMoRong.userData.planeOpacityFactor = planeOpacityFactor;
+            mienMoRong.userData.isStandalonePlane = laMatPhangDocLap;
             ganVienMatPhang(mienMoRong, daGiacMoRong);
             mesh.add(mienMoRong);
           }
@@ -2779,6 +2825,7 @@ export function buildObject3D(
         ),
       );
       to.name = `${laMienDayHoacNoiTiep ? "polygon_fill" : "section_fill"}:${o.id}`;
+      to.userData.baseCircleRadius = bkTo;
       if (!duongTronDay) to.renderOrder = THU_TU_TO_THIET_DIEN;
       nhomVanh.add(to);
     }
@@ -2801,6 +2848,7 @@ export function buildObject3D(
       new THREE.MeshBasicMaterial({ ...chungVanh, depthFunc: THREE.LessEqualDepth, transparent: true }),
     );
     thay.renderOrder = THU_TU_VE_THIET_DIEN;
+    thay.userData.modulateMeshColor = true;
     const khuat = new THREE.Mesh(
       new THREE.BufferGeometry(),
       new THREE.MeshBasicMaterial({
@@ -2810,6 +2858,7 @@ export function buildObject3D(
       }),
     );
     khuat.renderOrder = THU_TU_VE_THIET_DIEN;
+    khuat.userData.modulateMeshColor = true;
     nhomVanh.add(thay, khuat);
     if (!thamChieu) {
       const proxyRing = new THREE.Line(
@@ -2845,6 +2894,7 @@ export function buildObject3D(
     };
     capNhatHinhHocVanhCong(rimMeta, [], false);
     nhomVanh.userData.curvedRimLoop = rimMeta;
+    nhomVanh.userData.circleStrokeScale = heSoDay;
     nhomVanh.userData.circleSceneSpec = {
       id: o.id,
       center: toVec3(o.center),
@@ -2941,11 +2991,13 @@ export function buildObject3D(
       ...chungVanh, depthFunc: THREE.LessEqualDepth, transparent: true,
     }));
     thay.renderOrder = THU_TU_VE_THIET_DIEN;
+    thay.userData.modulateMeshColor = true;
     const khuat = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({
       ...chungVanh, depthFunc: THREE.GreaterDepth, depthWrite: false,
       transparent: true, opacity: DO_DUC.hiddenRim,
     }));
     khuat.renderOrder = THU_TU_VE_THIET_DIEN;
+    khuat.userData.modulateMeshColor = true;
     nhomVanh.add(thay, khuat);
     const ellipseProxy = new THREE.Line(
       new THREE.BufferGeometry().setFromPoints(ngoai),
@@ -3036,6 +3088,7 @@ export function buildObject3D(
       voTruoc.position.copy(tam);
       voSau.position.copy(tam);
       nhomCong.add(voTruoc, voSau);
+      nhomCong.userData.baseBallRadius = r;
       meshChinh = voTruoc;
     } else if (obliqueCap && dinh) {
       g = buildObliqueCylinderGeometry(tam, dinh, obliqueCap.u1, obliqueCap.u2, r, VONG_CHIA);
@@ -3249,6 +3302,7 @@ export function buildObject3D(
           : "neutral";
       const owner = new THREE.Group();
       owner.name = `edge:${edge.id}`;
+      owner.userData.semanticId = edge.id;
       owner.userData.visualOwnerId = edge.id;
       owner.userData.canonicalEdge = edge;
       owner.userData.highlighted = edgeHighlighted;
@@ -3264,6 +3318,7 @@ export function buildObject3D(
       nhom.add(owner);
     }
     nhom.userData.solidSceneObject = o;
+    nhom.userData.buildEdgeSpans = audit.edge_spans;
     return finishBuilt(nhom, `solid:${o.id}`);
   }
 
@@ -3277,7 +3332,7 @@ export function buildObject3D(
     g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
     g.computeVertexNormals();
     const hitProxy = o.display_role === "hit_proxy" && !noiBat;
-    return finishBuilt(new THREE.Mesh(g, new THREE.MeshBasicMaterial(hitProxy ? {
+    const faceMat = new THREE.MeshBasicMaterial(hitProxy ? {
       colorWrite: false,
       depthWrite: false,
       transparent: true,
@@ -3290,7 +3345,12 @@ export function buildObject3D(
       forceSinglePass: true,
       side: THREE.DoubleSide,
       depthWrite: false,
-    })), `face:${o.id}`);
+    });
+    if (hitProxy) {
+      faceMat.userData.isHitProxyFaceMat = true;
+      faceMat.userData.hitProxyFaceColor = nen(mauKhoi);
+    }
+    return finishBuilt(new THREE.Mesh(g, faceMat), `face:${o.id}`);
   }
 
   if (o.type === "edge" && o.polygon && o.polygon.length === 2) {
@@ -3432,14 +3492,19 @@ export function buildObject3D(
  * vẫn cắt ở dấu `:` ĐẦU TIÊN để một tên lạ không làm mất phần đuôi.
  */
 export function semanticIdOf(name: string | undefined | null): string | null {
-  if (!name) return null;
+  if (!name || /^span:\d+$/.test(name)) return null;
   const i = name.indexOf(":");
-  return i > 0 && i < name.length - 1 ? name.slice(i + 1) : null;
+  if (i <= 0 || i >= name.length - 1) return null;
+  const raw = name.slice(i + 1);
+  const cleaned = raw.replace(/(?:(?::(?:thay|khuat|proxy|ball|cylinder|cone)|:span:\d+|:\d+:\d+))+$/, "");
+  return cleaned || null;
 }
 
 /** Leo lên cha cho tới khi gặp một vật có id ngữ nghĩa. */
 export function pickSemanticId(o: THREE.Object3D | null): string | null {
   for (let x: THREE.Object3D | null = o; x; x = x.parent) {
+    const explicit = x.userData?.semanticId;
+    if (typeof explicit === "string" && explicit.length > 0) return explicit;
     const id = semanticIdOf(x.name);
     if (id) return id;
   }
@@ -3456,7 +3521,8 @@ export function applyHoverFeedback(
     let matches = false;
     for (let p: THREE.Object3D | null = node; p && p !== root; p = p.parent) {
       if (p.userData.interactionState === "selected") return;
-      const id = semanticIdOf(p.name);
+      const explicit = p.userData?.semanticId;
+      const id = typeof explicit === "string" && explicit.length > 0 ? explicit : semanticIdOf(p.name);
       if (id === hoveredId || (id && edgeIds.has(id))) matches = true;
     }
     if (!matches) return;
@@ -3641,6 +3707,13 @@ interface Props {
     reason: string;
     message?: string;
   }) => void;
+  explorationCapabilities?: ReadonlyMap<string, DirectManipulationCapability> | null;
+  explorationDirtyIds?: ReadonlySet<string> | null;
+  explorationTopologySig?: string | null;
+  isExplorationScene?: boolean;
+  onExplorationPreview?: (objectId: string, value: number | Vec3) => void;
+  onExplorationCommit?: (objectId: string, value: number | Vec3) => void;
+  onExplorationCancel?: () => void;
 }
 
 /** §16.7 — cạnh góc vuông của ký hiệu tại chân, theo độ dài đoạn tới chân, có trần (đơn vị cảnh). */
@@ -4869,6 +4942,1340 @@ export function createCanvasPointerTapTracker(dragThresholdPx = 4): CanvasPointe
   };
 }
 
+interface ScenePickPointEntry {
+  id: string;
+  type: string;
+  node: THREE.Object3D;
+}
+
+interface ScenePickCurveEntry {
+  id: string;
+  type: string;
+  node: THREE.Object3D;
+  parentSolidId?: string | null;
+  segments: [PickVec3, PickVec3][];
+}
+
+interface ScenePickIndex {
+  points: ScenePickPointEntry[];
+  curves: ScenePickCurveEntry[];
+  surfaceMeshes: THREE.Mesh[];
+}
+
+function isNodeChainVisible(node: THREE.Object3D, stopRoot: THREE.Object3D): boolean {
+  for (let p: THREE.Object3D | null = node; p; p = p.parent) {
+    if (!p.visible) return false;
+    if (p === stopRoot) break;
+  }
+  return true;
+}
+
+interface MaterialSelectionBaseline {
+  colorHex: number | null;
+  opacity: number;
+  transparent: boolean;
+  colorWrite: boolean;
+  linewidth: number | undefined;
+  selectedOpacity: number | undefined;
+}
+
+function captureSelectionObjectBaselines(rootObj: THREE.Object3D): void {
+  const seenMats = new Set<THREE.Material>();
+  rootObj.traverse((node) => {
+    if (
+      node.userData?.vungBam
+      || node.userData?.chieuSau
+      || node.userData?.chieuSauMatTruoc
+      || node.userData?.fromSpanPool
+    ) {
+      return;
+    }
+    if (node.userData?.dauDinh && !node.userData.baseDauDinh) {
+      node.userData.baseDauDinh = node.userData.dauDinh;
+    }
+    if (node.userData?.visualOwnerId && !node.userData.baseEdgeMeta) {
+      node.userData.baseEdgeMeta = {
+        edgeColor: node.userData.edgeColor as number,
+        highlightColor: node.userData.highlightColor as number,
+        highlighted: node.userData.highlighted === true,
+        interactionState: node.userData.interactionState as "neutral" | "hover" | "selected",
+        khuc: node.userData.khuc as KhucToSang | undefined,
+        lamDiu: node.userData.lamDiu as number | undefined,
+      };
+    }
+    const seg = node.userData?.nonCanonicalSegment as (NonCanonicalSegmentMeta & {
+      baseColor?: number;
+      baseHighlighted?: boolean;
+      baseInteractionState?: "neutral" | "hover" | "selected";
+      baseLamDiu?: number;
+    }) | undefined;
+    if (seg && seg.baseColor === undefined) {
+      seg.baseColor = seg.color;
+      seg.baseHighlighted = seg.highlighted;
+      seg.baseInteractionState = seg.interactionState;
+      seg.baseLamDiu = node.userData.lamDiu as number | undefined;
+    }
+    const loop = node.userData?.nonCanonicalLoop as (NonCanonicalLoopMeta & {
+      baseColor?: number;
+      baseHighlighted?: boolean;
+      baseInteractionState?: "neutral" | "hover" | "selected";
+      baseLamDiu?: number;
+    }) | undefined;
+    if (loop && loop.baseColor === undefined) {
+      loop.baseColor = loop.color;
+      loop.baseHighlighted = loop.highlighted;
+      loop.baseInteractionState = loop.interactionState;
+      loop.baseLamDiu = node.userData.lamDiu as number | undefined;
+    }
+    const rim = node.userData?.curvedRimLoop as (CurvedRimLoopMeta & {
+      baseHighlighted?: boolean;
+      baseInteractionState?: "neutral" | "hover" | "selected";
+      baseLamDiu?: number;
+    }) | undefined;
+    if (rim && rim.baseHighlighted === undefined) {
+      rim.baseHighlighted = rim.highlighted;
+      rim.baseInteractionState = rim.interactionState;
+      rim.baseLamDiu = node.userData.lamDiu as number | undefined;
+    }
+    const renderable = node as THREE.Mesh | THREE.Line;
+    const rawMat = renderable.material as THREE.Material | THREE.Material[] | undefined;
+    if (!rawMat) return;
+    for (const mat of Array.isArray(rawMat) ? rawMat : [rawMat]) {
+      if (seenMats.has(mat)) continue;
+      seenMats.add(mat);
+      if (mat.userData.baseSel) continue;
+      const colored = mat as THREE.MeshBasicMaterial;
+      let selectedOpacity: number | undefined;
+      if (node.userData?.voKhoi && typeof node.userData.baseShellOpacity === "number") {
+        const baseShell = node.userData.baseShellOpacity as number;
+        const targetSelected =
+          baseShell === DO_DUC.inscribedSphereShell
+            ? 0.22
+            : baseShell === DO_DUC.circumscribedSphereShell
+              ? 0.14
+              : DO_DUC.selectedSolid;
+        selectedOpacity = mat.opacity * (baseShell > 0 ? targetSelected / baseShell : 1);
+      } else if (node.userData?.isPlaneCoreMesh) {
+        const pFactor = typeof node.userData.planeOpacityFactor === "number" ? (node.userData.planeOpacityFactor as number) : 1;
+        selectedOpacity = DO_DUC.selectedPlaneCore * pFactor;
+      } else if (node.userData?.isPlaneSheetMesh) {
+        const pFactor = typeof node.userData.planeOpacityFactor === "number" ? (node.userData.planeOpacityFactor as number) : 1;
+        selectedOpacity = DO_DUC.selectedPlane * pFactor;
+      } else if (node.name.startsWith("face:") && mat.colorWrite !== false) {
+        selectedOpacity = DO_DUC.selectedFace;
+      } else if (node.name.startsWith("section_fill:")) {
+        selectedOpacity = DO_DUC.selectedSection;
+      } else if (node.name.startsWith("polygon_fill:")) {
+        selectedOpacity = DO_DUC.selectedBase;
+      }
+      mat.userData.baseSel = {
+        colorHex: colored.color ? colored.color.getHex() : null,
+        opacity: mat.opacity,
+        transparent: mat.transparent,
+        colorWrite: mat.colorWrite !== false,
+        linewidth: (mat as THREE.LineBasicMaterial).linewidth,
+        selectedOpacity,
+      } satisfies MaterialSelectionBaseline;
+    }
+  });
+}
+
+function appendPickIndexEntry(
+  pickIndex: ScenePickIndex,
+  o: SceneObject,
+  obj: THREE.Object3D,
+  bd: { translate: readonly [number, number, number] },
+): void {
+  const [tx, ty, tz] = bd.translate;
+  if (o.type === "point3" && o.xyz) {
+    pickIndex.points.push({ id: o.id, type: "point3", node: obj });
+  } else if (o.type === "segment3") {
+    const pa = o.point_a ?? o.endpoints?.[0];
+    const pb = o.point_b ?? o.endpoints?.[1];
+    if (pa && pb) {
+      const a = toVec3(pa);
+      const b = toVec3(pb);
+      pickIndex.curves.push({
+        id: o.id,
+        type: "segment3",
+        node: obj,
+        segments: [[[a[0] + tx, a[1] + ty, a[2] + tz], [b[0] + tx, b[1] + ty, b[2] + tz]]],
+      });
+    }
+  } else if (o.type === "line3") {
+    const segMeta = obj.userData?.nonCanonicalSegment as NonCanonicalSegmentMeta | undefined;
+    if (segMeta) {
+      pickIndex.curves.push({
+        id: o.id,
+        type: "line3",
+        node: obj,
+        segments: [[[segMeta.a.x + tx, segMeta.a.y + ty, segMeta.a.z + tz], [segMeta.b.x + tx, segMeta.b.y + ty, segMeta.b.z + tz]]],
+      });
+    }
+  } else if (o.type === "solid") {
+    obj.traverse((child) => {
+      const edge = child.userData?.canonicalEdge as ReturnType<typeof canonicalEdgesOf>[number] | undefined;
+      if (!edge || !child.userData?.visualOwnerId) return;
+      pickIndex.curves.push({
+        id: edge.id,
+        type: "edge",
+        node: child,
+        parentSolidId: o.id,
+        segments: [[[edge.a.x + tx, edge.a.y + ty, edge.a.z + tz], [edge.b.x + tx, edge.b.y + ty, edge.b.z + tz]]],
+      });
+    });
+  } else if (o.type === "circle3" || o.type === "ellipse3") {
+    const rim = obj.userData?.curvedRimLoop as CurvedRimLoopMeta | undefined;
+    if (rim && rim.ngoai.length >= 4) {
+      const segs: [PickVec3, PickVec3][] = [];
+      const stride = Math.max(1, Math.floor(rim.ngoai.length / 32));
+      const tmpA = new THREE.Vector3();
+      const tmpB = new THREE.Vector3();
+      for (let i = 0; i < rim.ngoai.length - 1; i += stride) {
+        const nextIdx = Math.min(rim.ngoai.length - 1, i + stride);
+        tmpA.copy(rim.ngoai[i]!).applyQuaternion(obj.quaternion).add(obj.position);
+        tmpB.copy(rim.ngoai[nextIdx]!).applyQuaternion(obj.quaternion).add(obj.position);
+        segs.push([[tmpA.x, tmpA.y, tmpA.z], [tmpB.x, tmpB.y, tmpB.z]]);
+      }
+      if (segs.length > 0) {
+        pickIndex.curves.push({ id: o.id, type: o.type, node: obj, segments: segs });
+      }
+    }
+  }
+  obj.traverse((child) => {
+    const mesh = child as THREE.Mesh;
+    if (
+      mesh.isMesh
+      && mesh.raycast === THREE.Mesh.prototype.raycast
+      && !mesh.userData?.chieuSau
+      && !mesh.userData?.chieuSauMatTruoc
+      && !mesh.userData?.dauDinh
+      && !mesh.userData?.vungBam
+    ) {
+      pickIndex.surfaceMeshes.push(mesh);
+    }
+  });
+}
+
+interface SelectionObjectMeta {
+  id: string;
+  o: SceneObject;
+  renderObject: SceneObject;
+  progressClosed?: boolean;
+  hiddenUnlessSelected: boolean;
+  neutralBaseVisible: boolean;
+  neutralSelectionEmphasis: TangNhanManh | boolean;
+  laKhoiPhuCoincidentHidden?: boolean;
+  yieldedBySolid?: boolean;
+}
+
+function countSceneRenderables(rootObj: THREE.Object3D): number {
+  let n = 0;
+  rootObj.traverse((node) => {
+    if ((node as THREE.Mesh).isMesh || (node as THREE.Line).isLine) {
+      n += 1;
+    }
+  });
+  return n;
+}
+
+interface PatchSceneContext {
+  scene: Scene3D;
+  seDung: SceneObject[];
+  diemNen: Vec3[];
+  coHinhCong: boolean;
+  viTriMatPhangMap: Map<string, THREE.Vector3>;
+  gocMatPhangMap: Map<string, THREE.Vector3[]>;
+}
+
+function patchSceneObjectInPlace(
+  existing: THREE.Object3D,
+  o: SceneObject,
+  renderObject: SceneObject,
+  bd: { translate: [number, number, number] },
+  pickIndex: ScenePickIndex,
+  viTriNhanMap: Map<string, THREE.Vector3>,
+  ctx: PatchSceneContext,
+): boolean {
+  const [tx, ty, tz] = bd.translate;
+
+  if (renderObject.render === "point_marker" && renderObject.xyz) {
+    const [x, y, z] = toVec3(renderObject.xyz);
+    existing.position.set(x + tx, y + ty, z + tz);
+    viTriNhanMap.set(o.id, new THREE.Vector3(x + tx, y + ty, z + tz));
+    return true;
+  }
+
+  if (o.type === "edge" && o.polygon && o.polygon.length === 2) {
+    const line = existing as THREE.Line;
+    const posAttr = line.geometry?.getAttribute?.("position") as THREE.BufferAttribute | undefined;
+    if (!posAttr || posAttr.count !== 2) return false;
+    const p0 = toVec3(o.polygon[0]!);
+    const p1 = toVec3(o.polygon[1]!);
+    posAttr.setXYZ(0, p0[0], p0[1], p0[2]);
+    posAttr.setXYZ(1, p1[0], p1[1], p1[2]);
+    posAttr.needsUpdate = true;
+    line.geometry.computeBoundingSphere();
+    return true;
+  }
+
+  if (o.type === "face" && o.polygon && o.polygon.length >= 3) {
+    const mesh = existing as THREE.Mesh;
+    if (!mesh.isMesh) return false;
+    const pts = o.polygon.map(toVec3);
+    const tris = chiaTamGiac(pts);
+    const posAttr = mesh.geometry?.getAttribute?.("position") as THREE.BufferAttribute | undefined;
+    if (!posAttr || posAttr.count !== tris.length * 3) return false;
+    const arr = posAttr.array as Float32Array;
+    let cursor = 0;
+    for (const [a, b, c] of tris) {
+      for (const idx of [a, b, c]) {
+        const pt = pts[idx]!;
+        arr[cursor++] = pt[0];
+        arr[cursor++] = pt[1];
+        arr[cursor++] = pt[2];
+      }
+    }
+    posAttr.needsUpdate = true;
+    mesh.geometry.computeVertexNormals();
+    mesh.geometry.computeBoundingSphere();
+    mesh.geometry.computeBoundingBox();
+    return true;
+  }
+
+  if (o.type === "line3" && renderObject.render === "line" && o.point && o.direction) {
+    const rawDir = toVec3(o.direction);
+    if (Math.hypot(...rawDir) <= 1e-9) return false;
+    const resolvedSpan = resolveLineDisplaySpan(ctx.scene, o, ctx.seDung, ctx.diemNen);
+    if (resolvedSpan.mode === "no_intersection") return false;
+    const doan = resolvedSpan.endpoints;
+    if (!doan) return false;
+    const a = new THREE.Vector3(...doan[0]);
+    const b = new THREE.Vector3(...doan[1]);
+    let coreA = a;
+    let coreB = b;
+    const extPairs: [THREE.Vector3, THREE.Vector3][] = [];
+    if (resolvedSpan.coreSegment) {
+      let c0 = new THREE.Vector3(...resolvedSpan.coreSegment[0]);
+      let c1 = new THREE.Vector3(...resolvedSpan.coreSegment[1]);
+      const abx = b.x - a.x, aby = b.y - a.y, abz = b.z - a.z;
+      const c01x = c1.x - c0.x, c01y = c1.y - c0.y, c01z = c1.z - c0.z;
+      if (abx * c01x + aby * c01y + abz * c01z < 0) {
+        const tmpC = c0;
+        c0 = c1;
+        c1 = tmpC;
+      }
+      if (Math.hypot(c1.x - c0.x, c1.y - c0.y, c1.z - c0.z) > 1e-4) {
+        coreA = c0;
+        coreB = c1;
+        if (Math.hypot(c0.x - a.x, c0.y - a.y, c0.z - a.z) > 1e-4) extPairs.push([a, c0]);
+        if (Math.hypot(b.x - c1.x, b.y - c1.y, b.z - c1.z) > 1e-4) extPairs.push([c1, b]);
+      }
+    }
+    const extChildren = existing.children.filter((ch) => ch.name.startsWith(`line_ext:${o.id}:`));
+    if (extChildren.length !== extPairs.length) return false;
+    const segMeta = existing.userData?.nonCanonicalSegment as NonCanonicalSegmentMeta | undefined;
+    if (!segMeta) return false;
+    segMeta.a.copy(coreA);
+    segMeta.b.copy(coreB);
+    existing.userData.nonCanonicalSig = "";
+    existing.userData.nonCanonicalSpanSig = "";
+    for (const ch of existing.children) {
+      if (ch.userData?.fromSpanPool || ch.name.startsWith("line_ext:")) continue;
+      const posAttr = (ch as THREE.Line).geometry?.getAttribute?.("position") as THREE.BufferAttribute | undefined;
+      if (posAttr && posAttr.count >= 2) {
+        posAttr.setXYZ(0, coreA.x, coreA.y, coreA.z);
+        posAttr.setXYZ(1, coreB.x, coreB.y, coreB.z);
+        posAttr.needsUpdate = true;
+        (ch as THREE.Line).geometry.computeBoundingSphere();
+      }
+    }
+    for (let i = 0; i < extPairs.length; i += 1) {
+      const extChild = existing.children.find((ch) => ch.name === `line_ext:${o.id}:${i}`);
+      if (!extChild) return false;
+      const extMeta = extChild.userData?.nonCanonicalSegment as NonCanonicalSegmentMeta | undefined;
+      if (!extMeta) return false;
+      const [ea, eb] = extPairs[i]!;
+      extMeta.a.copy(ea);
+      extMeta.b.copy(eb);
+      extChild.userData.nonCanonicalSig = "";
+      extChild.userData.nonCanonicalSpanSig = "";
+      for (const ch of extChild.children) {
+        if (ch.userData?.fromSpanPool) continue;
+        const posAttr = (ch as THREE.Line).geometry?.getAttribute?.("position") as THREE.BufferAttribute | undefined;
+        if (posAttr && posAttr.count >= 2) {
+          posAttr.setXYZ(0, ea.x, ea.y, ea.z);
+          posAttr.setXYZ(1, eb.x, eb.y, eb.z);
+          posAttr.needsUpdate = true;
+          (ch as THREE.Line).geometry.computeBoundingSphere();
+        }
+      }
+    }
+    existing.position.set(tx, ty, tz);
+    const curveEntry = pickIndex.curves.find((c) => c.id === o.id && c.node === existing);
+    if (curveEntry) {
+      curveEntry.segments = [[[coreA.x + tx, coreA.y + ty, coreA.z + tz], [coreB.x + tx, coreB.y + ty, coreB.z + tz]]];
+    }
+    const kh = [o.display_label, o.label, kyHieu(o)]
+      .map((s) => (s ?? "").trim())
+      .find((s) => /^(?:[a-z]|Δ|δ|d'|d₁|d₂|Δ')$/u.test(s));
+    if (kh) {
+      ctx.viTriMatPhangMap.set(
+        o.id,
+        new THREE.Vector3(
+          0.12 * coreA.x + 0.88 * coreB.x + tx,
+          0.12 * coreA.y + 0.88 * coreB.y + ty,
+          0.12 * coreA.z + 0.88 * coreB.z + tz,
+        ),
+      );
+    }
+    return true;
+  }
+
+  if (
+    o.type === "segment3"
+    && !renderObject.altitude_construction
+    && !renderObject.angle_construction
+    && ((renderObject.point_a && renderObject.point_b) || (renderObject.endpoints && renderObject.endpoints.length >= 2))
+  ) {
+    const wantProxy = renderObject.display_role === "hit_proxy";
+    const hasProxy = existing.name.endsWith(":proxy")
+      || Boolean((existing as THREE.Line).isLine && !existing.userData?.nonCanonicalSegment);
+    if (wantProxy !== hasProxy) return false;
+    if (existing.children.some((ch) => ch.name.startsWith("witness_leg:") || ch.name.startsWith("perp_marker_2:"))) {
+      return false;
+    }
+    const ptA = renderObject.point_a ?? renderObject.endpoints![0]!;
+    const ptB = renderObject.point_b ?? renderObject.endpoints![1]!;
+    const pa = toVec3(ptA);
+    const pb = toVec3(ptB);
+    if (hasProxy) {
+      const line = existing as THREE.Line;
+      const posAttr = line.geometry?.getAttribute?.("position") as THREE.BufferAttribute | undefined;
+      if (!posAttr || posAttr.count !== 2) return false;
+      posAttr.setXYZ(0, pa[0], pa[1], pa[2]);
+      posAttr.setXYZ(1, pb[0], pb[1], pb[2]);
+      posAttr.needsUpdate = true;
+      line.geometry.computeBoundingSphere();
+    } else {
+      const segTarget = existing.userData?.nonCanonicalSegment
+        ? existing
+        : existing.children.find((ch) => Boolean(ch.userData?.nonCanonicalSegment));
+      const segMeta = segTarget?.userData?.nonCanonicalSegment as NonCanonicalSegmentMeta | undefined;
+      if (!segTarget || !segMeta) return false;
+      segMeta.a.set(pa[0], pa[1], pa[2]);
+      segMeta.b.set(pb[0], pb[1], pb[2]);
+      segTarget.userData.nonCanonicalSig = "";
+      segTarget.userData.nonCanonicalSpanSig = "";
+      for (const ch of segTarget.children) {
+        if (ch.userData?.fromSpanPool) continue;
+        const posAttr = (ch as THREE.Line).geometry?.getAttribute?.("position") as THREE.BufferAttribute | undefined;
+        if (posAttr && posAttr.count >= 2) {
+          posAttr.setXYZ(0, pa[0], pa[1], pa[2]);
+          posAttr.setXYZ(1, pb[0], pb[1], pb[2]);
+          posAttr.needsUpdate = true;
+          (ch as THREE.Line).geometry.computeBoundingSphere();
+        }
+      }
+      const perpMarker = existing.children.find((ch) => ch.name === `perp_marker:${o.id}`) as THREE.Line | undefined;
+      const chungChi = renderObject.perpendicular_witness ?? renderObject.annotation?.witness;
+      if (perpMarker) {
+        if (
+          !chungChi?.foot
+          || !chungChi.marker?.u
+          || !chungChi.marker?.v
+          || !nhanChungDoanHopLe(chungChi, pa, pb)
+        ) {
+          return false;
+        }
+        const footVec = toVec3(chungChi.foot);
+        const segMid: Vec3 = [(pa[0] + pb[0]) * 0.5, (pa[1] + pb[1]) * 0.5, (pa[2] + pb[2]) * 0.5];
+        const rawU = toVec3(chungChi.marker.u);
+        const rawV0 = toVec3(chungChi.marker.v);
+        const flipV =
+          rawV0[0] * (segMid[0] - footVec[0])
+            + rawV0[1] * (segMid[1] - footVec[1])
+            + rawV0[2] * (segMid[2] - footVec[2])
+          < -1e-9;
+        const rawV: Vec3 = flipV ? [-rawV0[0], -rawV0[1], -rawV0[2]] : rawV0;
+        let uVec: Vec3 = rawU;
+        if (chungChi.marker.u_to) {
+          const uToPt = ctx.seDung.find((c) => c.id === chungChi.marker!.u_to && c.type === "point3" && Boolean(c.xyz));
+          if (uToPt?.xyz) {
+            const pU = toVec3(uToPt.xyz);
+            const diff: Vec3 = [pU[0] - footVec[0], pU[1] - footVec[1], pU[2] - footVec[2]];
+            const dl = Math.hypot(diff[0], diff[1], diff[2]);
+            const vl = Math.hypot(rawV[0], rawV[1], rawV[2]);
+            if (dl > 1e-6 && vl > 1e-6 && Math.abs(diff[0] * rawV[0] + diff[1] * rawV[1] + diff[2] * rawV[2]) <= 1e-4 * dl * vl) {
+              uVec = diff;
+            }
+          }
+        }
+        const du = Math.hypot(uVec[0], uVec[1], uVec[2]);
+        const dv = Math.hypot(rawV[0], rawV[1], rawV[2]);
+        if (!(du > 1e-9) || !(dv > 1e-9)) return false;
+        let uUnit: Vec3 = [uVec[0] / du, uVec[1] / du, uVec[2] / du];
+        const vUnit: Vec3 = [rawV[0] / dv, rawV[1] / dv, rawV[2] / dv];
+        const prevGv = perpMarker.userData?.gocVuongDonVi as GocVuongDonVi | undefined;
+        if (prevGv && uUnit[0] * prevGv.u[0] + uUnit[1] * prevGv.u[1] + uUnit[2] * prevGv.u[2] < 0) {
+          uUnit = [-uUnit[0], -uUnit[1], -uUnit[2]];
+        }
+        const daiDoan = Math.hypot(pa[0] - pb[0], pa[1] - pb[1], pa[2] - pb[2]);
+        const s = Math.min(0.35, Math.max(0.12, 0.22 * daiDoan), PHONG_CACH_SCENE3D.rightAngle.maxLegRatio * daiDoan);
+        const maxWorld = Math.max(s, PHONG_CACH_SCENE3D.rightAngle.maxLegRatio * daiDoan);
+        const mPosAttr = perpMarker.geometry?.getAttribute?.("position") as THREE.BufferAttribute | undefined;
+        if (!mPosAttr || mPosAttr.count !== 3) return false;
+        mPosAttr.setXYZ(0, footVec[0] + s * uUnit[0], footVec[1] + s * uUnit[1], footVec[2] + s * uUnit[2]);
+        mPosAttr.setXYZ(
+          1,
+          footVec[0] + s * (uUnit[0] + vUnit[0]),
+          footVec[1] + s * (uUnit[1] + vUnit[1]),
+          footVec[2] + s * (uUnit[2] + vUnit[2]),
+        );
+        mPosAttr.setXYZ(2, footVec[0] + s * vUnit[0], footVec[1] + s * vUnit[1], footVec[2] + s * vUnit[2]);
+        mPosAttr.needsUpdate = true;
+        perpMarker.geometry.computeBoundingSphere();
+        perpMarker.userData.foot = footVec;
+        perpMarker.userData.corner = [
+          footVec[0] + s * (uUnit[0] + vUnit[0]),
+          footVec[1] + s * (uUnit[1] + vUnit[1]),
+          footVec[2] + s * (uUnit[2] + vUnit[2]),
+        ] as Vec3;
+        perpMarker.userData.scaledAtDepth = undefined;
+        if (prevGv) {
+          prevGv.foot = footVec;
+          prevGv.u = uUnit;
+          prevGv.v = vUnit;
+          prevGv.s0 = s;
+          prevGv.maxWorld = maxWorld;
+        }
+      }
+    }
+    existing.position.set(tx, ty, tz);
+    const curveEntry = pickIndex.curves.find((c) => c.id === o.id && c.node === existing);
+    if (curveEntry) {
+      curveEntry.segments = [[[pa[0] + tx, pa[1] + ty, pa[2] + tz], [pb[0] + tx, pb[1] + ty, pb[2] + tz]]];
+    }
+    return true;
+  }
+
+  if (o.type === "plane3" && renderObject.render === "surface" && renderObject.point && renderObject.normal) {
+    if (
+      existing.getObjectByName(`perp_marker:${o.id}`)
+      || existing.getObjectByName(`plane_corner_arc:${o.id}`)
+    ) {
+      return false;
+    }
+    const diemMp = toVec3(renderObject.point);
+    const phapTuyen = toVec3(renderObject.normal);
+    if (Math.hypot(...phapTuyen) <= 1e-9) return false;
+    const daGiacNghienCuuRaw = computeBoundedStudiedPlanePolygon(ctx.scene, o, ctx.seDung);
+    const neoGonMp = daGiacNghienCuuRaw.length < 3 ? compactPlaneAnchorPoints(ctx.scene, o, ctx.seDung) : [];
+    const daGiacNghienCuu = daGiacNghienCuuRaw.length >= 3 ? daGiacNghienCuuRaw : neoGonMp;
+    const diemMpPool = daGiacNghienCuu.length >= 3
+      ? daGiacNghienCuu
+      : neoGonMp.length >= 3
+        ? neoGonMp
+        : ctx.coHinhCong
+          ? diemHuuHan(ctx.seDung.filter((x) => o.depends.includes(x.id) || (x.type === "section" && x.depends.includes(o.id))))
+          : [
+              ...diemHuuHan(ctx.seDung.filter((x) => o.depends.includes(x.id) || x.type === "solid" || (x.type === "section" && x.depends.includes(o.id)))),
+              ...planeSolidEdgeIntersections(o, ctx.seDung),
+            ];
+    const diemChoVat = diemMpPool.length >= 3 ? diemMpPool : ctx.diemNen;
+    const daGiac = daGiacNghienCuu.length >= 3 ? daGiacNghienCuu : daGiacMatPhang(diemMp, phapTuyen, diemChoVat);
+    const daGiacMoRong = daGiacNghienCuu.length >= 3 ? null : moRongDaGiacMatPhang(diemMp, phapTuyen, diemChoVat, daGiac);
+
+    const updatePolyMesh = (mesh: THREE.Mesh, pts: Vec3[]): boolean => {
+      const coords: number[] = [];
+      for (const [ia, ib, ic] of chiaTamGiac(pts)) {
+        for (const k of [ia, ib, ic]) coords.push(...pts[k]!);
+      }
+      if (coords.length === 0) return false;
+      const posAttr = mesh.geometry?.getAttribute?.("position") as THREE.BufferAttribute | undefined;
+      if (posAttr && posAttr.count * 3 === coords.length) {
+        (posAttr.array as Float32Array).set(coords);
+        posAttr.needsUpdate = true;
+        mesh.geometry.computeVertexNormals();
+        mesh.geometry.computeBoundingSphere();
+        mesh.geometry.computeBoundingBox();
+        return true;
+      }
+      const nextGeo = new THREE.BufferGeometry();
+      nextGeo.setAttribute("position", new THREE.Float32BufferAttribute(coords, 3));
+      nextGeo.computeVertexNormals();
+      nextGeo.computeBoundingSphere();
+      nextGeo.computeBoundingBox();
+      mesh.geometry?.dispose?.();
+      mesh.geometry = nextGeo;
+      return true;
+    };
+
+    const updateBorderLoop = (target: THREE.Mesh, pts: Vec3[]): void => {
+      const ptsVec = pts.map((p) => new THREE.Vector3(p[0], p[1], p[2]));
+      const ring = [...ptsVec, ptsVec[0]!];
+      const borderLine = target.children.find((ch) => ch.name === `plane_border:${o.id}`) as THREE.Line | undefined;
+      if (borderLine) {
+        const bPosAttr = borderLine.geometry?.getAttribute?.("position") as THREE.BufferAttribute | undefined;
+        if (bPosAttr && bPosAttr.count === ring.length) {
+          for (let i = 0; i < ring.length; i += 1) {
+            bPosAttr.setXYZ(i, ring[i]!.x, ring[i]!.y, ring[i]!.z);
+          }
+          bPosAttr.needsUpdate = true;
+          borderLine.geometry.computeBoundingSphere();
+        } else {
+          const nextBorderGeo = new THREE.BufferGeometry().setFromPoints(ring);
+          borderLine.geometry?.dispose?.();
+          borderLine.geometry = nextBorderGeo;
+        }
+      }
+      const loopMeta = target.userData?.nonCanonicalLoop as NonCanonicalLoopMeta | undefined;
+      if (loopMeta) {
+        loopMeta.pts = ptsVec;
+        target.userData.nonCanonicalSig = "";
+        target.userData.nonCanonicalSpanSig = "";
+      }
+    };
+
+    const mesh = existing as THREE.Mesh;
+    if (mesh.isMesh && mesh.userData?.isPlaneCoreMesh) {
+      if (!daGiac || daGiac.length < 3) return false;
+      const sheetChild = mesh.children.find((ch) => ch.userData?.isPlaneSheetMesh) as THREE.Mesh | undefined;
+      const coMoRong = Boolean(daGiacMoRong && daGiacMoRong.length >= 3);
+      if (Boolean(sheetChild) !== coMoRong) return false;
+      if (!updatePolyMesh(mesh, daGiac)) return false;
+      if (sheetChild && daGiacMoRong) {
+        if (!updatePolyMesh(sheetChild, daGiacMoRong)) return false;
+        updateBorderLoop(sheetChild, daGiacMoRong);
+      } else {
+        updateBorderLoop(mesh, daGiac);
+      }
+      mesh.position.set(tx, ty, tz);
+    } else if (mesh.isMesh && mesh.userData?.nonCanonicalLoop && daGiacMoRong && daGiacMoRong.length >= 3) {
+      if (!updatePolyMesh(mesh, daGiacMoRong)) return false;
+      updateBorderLoop(mesh, daGiacMoRong);
+      mesh.position.set(tx, ty, tz);
+    } else if (mesh.isMesh && mesh.geometry instanceof THREE.PlaneGeometry && (!daGiac || daGiac.length < 3) && (!daGiacMoRong || daGiacMoRong.length < 3)) {
+      const khung = khungMatPhang(diemMp, phapTuyen, diemChoVat);
+      const canh = khung ? khung.canh : PLANE_DISPLAY_SIZE;
+      const baseW = (mesh.geometry as THREE.PlaneGeometry).parameters.width || PLANE_DISPLAY_SIZE;
+      const sc = canh / baseW;
+      mesh.scale.set(sc, sc, 1);
+      const n = new THREE.Vector3(...phapTuyen).normalize();
+      mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), n);
+      const [px, py, pz] = khung ? khung.tam : diemMp;
+      mesh.position.set(px + tx, py + ty, pz + tz);
+    } else {
+      return false;
+    }
+
+    if (kyHieu(o) !== null) {
+      let neo: Vec3 | null = null;
+      if (daGiacNghienCuu.length >= 3) {
+        ctx.gocMatPhangMap.set(
+          o.id,
+          daGiacNghienCuu.map((p) => new THREE.Vector3(p[0] + tx, p[1] + ty, p[2] + tz)),
+        );
+        const m = daGiacNghienCuu.length;
+        const tam: Vec3 = [
+          daGiacNghienCuu.reduce((s, p) => s + p[0], 0) / m,
+          daGiacNghienCuu.reduce((s, p) => s + p[1], 0) / m,
+          daGiacNghienCuu.reduce((s, p) => s + p[2], 0) / m,
+        ];
+        const daDat: Vec3[] = [];
+        for (const [k, v] of ctx.viTriMatPhangMap.entries()) {
+          if (k === o.id) continue;
+          daDat.push([v.x - tx, v.y - ty, v.z - tz]);
+        }
+        const tranh: Vec3[] = [...ctx.diemNen, ...daDat];
+        const ungVien: Vec3[] = [];
+        for (let i = 0; i < m; i += 1) {
+          const aPt = daGiacNghienCuu[i]!;
+          const bPt = daGiacNghienCuu[(i + 1) % m]!;
+          ungVien.push([0.86 * aPt[0] + 0.14 * tam[0], 0.86 * aPt[1] + 0.14 * tam[1], 0.86 * aPt[2] + 0.14 * tam[2]]);
+          const mid: Vec3 = [(aPt[0] + bPt[0]) * 0.5, (aPt[1] + bPt[1]) * 0.5, (aPt[2] + bPt[2]) * 0.5];
+          ungVien.push([0.88 * mid[0] + 0.12 * tam[0], 0.88 * mid[1] + 0.12 * tam[1], 0.88 * mid[2] + 0.12 * tam[2]]);
+        }
+        let diemTot = -Infinity;
+        for (const u of ungVien) {
+          const kcMin = tranh.length > 0
+            ? Math.min(...tranh.map((p) => Math.hypot(u[0] - p[0], u[1] - p[1], u[2] - p[2])))
+            : 1;
+          const diemSo = kcMin + 0.06 * (u[2] - tam[2]);
+          if (diemSo > diemTot) {
+            diemTot = diemSo;
+            neo = u;
+          }
+        }
+      } else {
+        ctx.gocMatPhangMap.delete(o.id);
+        neo = diemNeoNhanMatPhang(diemMp, phapTuyen, diemChoVat);
+      }
+      if (neo) {
+        ctx.viTriMatPhangMap.set(o.id, new THREE.Vector3(neo[0] + tx, neo[1] + ty, neo[2] + tz));
+      }
+    }
+    return true;
+  }
+
+  if (renderObject.render === "circle" && renderObject.center && renderObject.normal && renderObject.radius_sq) {
+    const r = Math.sqrt(Math.max(0, toNumber(renderObject.radius_sq)));
+    const rawNormal = toVec3(renderObject.normal);
+    if (!(r > 1e-6) || Math.hypot(...rawNormal) <= 1e-9) return false;
+    const rimMeta = existing.userData?.curvedRimLoop as CurvedRimLoopMeta | undefined;
+    if (!rimMeta || rimMeta.ngoai.length < 4 || rimMeta.midpoints.length < 4) return false;
+    const soDoanVanh = rimMeta.midpoints.length;
+    const heSoDay = (existing.userData.circleStrokeScale as number | undefined) ?? 0.40;
+    const day = beDayNet(ctx.diemNen, r) * heSoDay;
+    const ngoaiR = r;
+    const trongR = Math.max(0, r - day);
+    for (let i = 0; i <= soDoanVanh; i += 1) {
+      const t = (i / soDoanVanh) * Math.PI * 2;
+      const cs = Math.cos(t), sn = Math.sin(t);
+      rimMeta.trong[i]?.set(trongR * cs, trongR * sn, 0);
+      rimMeta.ngoai[i]?.set(ngoaiR * cs, ngoaiR * sn, 0);
+      if (i < soDoanVanh) {
+        const tm = ((i + 0.5) / soDoanVanh) * Math.PI * 2;
+        rimMeta.midpoints[i]?.set(ngoaiR * Math.cos(tm), ngoaiR * Math.sin(tm), 0);
+      }
+    }
+    rimMeta.sample = (turn: number) => {
+      const angle = turn * 2 * Math.PI, cs = Math.cos(angle), sn = Math.sin(angle);
+      return { inner: new THREE.Vector3(trongR * cs, trongR * sn, 0), outer: new THREE.Vector3(ngoaiR * cs, ngoaiR * sn, 0) };
+    };
+    existing.userData.curvedRimSig = "";
+    existing.userData.curvedRimFlagSig = "";
+
+    const fillChild = existing.children.find(
+      (ch) => (ch as THREE.Mesh).isMesh && (ch.name.startsWith("section_fill:") || ch.name.startsWith("polygon_fill:")),
+    ) as THREE.Mesh | undefined;
+    const wantFill = renderObject.fill_visible !== false && (renderObject.surface_role as string | undefined) !== "BOUNDARY_CURVE"
+      && rimMeta.rimRole !== "reference" && rimMeta.rimRole !== "circumscribed";
+    if (wantFill && !fillChild) return false;
+    if (fillChild) {
+      const baseR = fillChild.userData?.baseCircleRadius as number | undefined;
+      if (!baseR || !(baseR > 1e-6)) return false;
+      const sc = ngoaiR / baseR;
+      fillChild.scale.set(sc, sc, 1);
+    }
+
+    const proxyRing = existing.children.find((ch) => ch.name === `circle:${o.id}:proxy`) as THREE.Line | undefined;
+    if (proxyRing) {
+      const pAttr = proxyRing.geometry?.getAttribute?.("position") as THREE.BufferAttribute | undefined;
+      if (!pAttr || pAttr.count !== rimMeta.ngoai.length) return false;
+      for (let i = 0; i < rimMeta.ngoai.length; i += 1) {
+        const pt = rimMeta.ngoai[i]!;
+        pAttr.setXYZ(i, pt.x, pt.y, pt.z);
+      }
+      pAttr.needsUpdate = true;
+      proxyRing.geometry.computeBoundingSphere();
+    }
+
+    const center = toVec3(renderObject.center);
+    const n = new THREE.Vector3(...rawNormal).normalize();
+    existing.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), n);
+    existing.position.set(center[0] + tx, center[1] + ty, center[2] + tz);
+    if (existing.userData.circleSceneSpec) {
+      existing.userData.circleSceneSpec = {
+        ...existing.userData.circleSceneSpec,
+        center,
+        normal: rawNormal,
+        radius: r,
+      };
+    }
+    const curveEntry = pickIndex.curves.find((c) => c.id === o.id && c.node === existing);
+    if (curveEntry) {
+      const segs: [PickVec3, PickVec3][] = [];
+      const stride = Math.max(1, Math.floor(rimMeta.ngoai.length / 32));
+      const tmpA = new THREE.Vector3();
+      const tmpB = new THREE.Vector3();
+      for (let i = 0; i < rimMeta.ngoai.length - 1; i += stride) {
+        const nextIdx = Math.min(rimMeta.ngoai.length - 1, i + stride);
+        tmpA.copy(rimMeta.ngoai[i]!).applyQuaternion(existing.quaternion).add(existing.position);
+        tmpB.copy(rimMeta.ngoai[nextIdx]!).applyQuaternion(existing.quaternion).add(existing.position);
+        segs.push([[tmpA.x, tmpA.y, tmpA.z], [tmpB.x, tmpB.y, tmpB.z]]);
+      }
+      if (segs.length > 0) curveEntry.segments = segs;
+    }
+    return true;
+  }
+
+  if (o.type === "curved_solid" && o.curved_kind === "ball" && o.anchor && o.radius_sq) {
+    const baseR = existing.userData?.baseBallRadius as number | undefined;
+    const r = Math.sqrt(Math.max(0, toNumber(o.radius_sq)));
+    if (!baseR || !(baseR > 1e-6) || !(r > 1e-6)) return false;
+    const tam = toVec3(o.anchor);
+    const sc = r / baseR;
+    for (const ch of existing.children) {
+      const mesh = ch as THREE.Mesh;
+      if (!mesh.isMesh) continue;
+      mesh.position.set(tam[0], tam[1], tam[2]);
+      mesh.scale.set(sc, sc, sc);
+    }
+    const auxFlag = Boolean((renderObject as SceneObject & { _auxiliaryShown?: boolean })._auxiliaryShown);
+    const wantSphereRef = shouldShowSphereReferenceEquator(ctx.scene, o, auxFlag, ctx.seDung);
+    const refPolicy = resolveSphereReferenceGreatCirclePolicy(ctx.scene, o, {
+      auxiliaryShown: auxFlag,
+      visibleObjects: ctx.seDung,
+    });
+    const refChild = existing.children.find((ch) => ch.name === `sphere_reference:${o.id}`);
+    if (Boolean(refChild) !== (wantSphereRef && refPolicy.visible)) return false;
+    if (refChild) {
+      const refR = Math.sqrt(Math.max(0, toNumber(refPolicy.radiusSq)));
+      const refNorm = toVec3(refPolicy.normal);
+      const refCenter = toVec3(refPolicy.center);
+      const refRim = refChild.userData?.curvedRimLoop as CurvedRimLoopMeta | undefined;
+      if (!(refR > 1e-6) || Math.hypot(...refNorm) <= 1e-9 || !refRim || refRim.ngoai.length < 4) return false;
+      const soDoanRef = refRim.midpoints.length;
+      const refScale = refPolicy.strokeScale;
+      const refDay = beDayNet(ctx.diemNen, refR) * refScale;
+      const refTrongR = Math.max(0, refR - refDay);
+      for (let i = 0; i <= soDoanRef; i += 1) {
+        const t = (i / soDoanRef) * Math.PI * 2;
+        const cs = Math.cos(t), sn = Math.sin(t);
+        refRim.trong[i]?.set(refTrongR * cs, refTrongR * sn, 0);
+        refRim.ngoai[i]?.set(refR * cs, refR * sn, 0);
+        if (i < soDoanRef) {
+          const tm = ((i + 0.5) / soDoanRef) * Math.PI * 2;
+          refRim.midpoints[i]?.set(refR * Math.cos(tm), refR * Math.sin(tm), 0);
+        }
+      }
+      refRim.sample = (turn: number) => {
+        const angle = turn * 2 * Math.PI, cs = Math.cos(angle), sn = Math.sin(angle);
+        return { inner: new THREE.Vector3(refTrongR * cs, refTrongR * sn, 0), outer: new THREE.Vector3(refR * cs, refR * sn, 0) };
+      };
+      refChild.userData.curvedRimSig = "";
+      refChild.userData.curvedRimFlagSig = "";
+      refChild.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(...refNorm).normalize());
+      refChild.position.set(refCenter[0], refCenter[1], refCenter[2]);
+    }
+    const meta = (existing.userData?.curvedSolidVolume ?? existing.userData?.curvedSilhouetteVolume) as CurvedSolidVolumeMeta | undefined;
+    if (meta) {
+      meta.anchor.set(tam[0], tam[1], tam[2]);
+      meta.radius = r;
+    }
+    existing.position.set(tx, ty, tz);
+    return true;
+  }
+
+  if (renderObject.render === "polygon" && (renderObject.polygon || renderObject.vertices)) {
+    if (renderObject.display_role === "hit_proxy") return false;
+    const rawPts = (renderObject.polygon ?? renderObject.vertices ?? []).map(toVec3);
+    if (rawPts.length < 3) return false;
+    const fillChild = existing.children.find(
+      (ch) => (ch as THREE.Mesh).isMesh && (ch.name.startsWith("section_fill:") || ch.name.startsWith("polygon_fill:")),
+    ) as THREE.Mesh | undefined;
+    const wantFill = renderObject.closed !== false && renderObject.fill_visible !== false;
+    if (wantFill !== Boolean(fillChild)) return false;
+    const vaiMien = vaiTroMien(o);
+    const wantLoop = !(
+      o.surface_role === "BASE_REGION"
+      && o.occludes_edges === false
+      && (o.boundary_edge_ids?.length ?? 0) > 0
+    );
+    const loopMeta = existing.userData?.nonCanonicalLoop as NonCanonicalLoopMeta | undefined;
+    if (wantLoop !== Boolean(loopMeta)) return false;
+    if (fillChild) {
+      const tris = chiaTamGiac(rawPts);
+      const posAttr = fillChild.geometry?.getAttribute?.("position") as THREE.BufferAttribute | undefined;
+      if (!posAttr || posAttr.count !== tris.length * 3) return false;
+      const arr = posAttr.array as Float32Array;
+      let cursor = 0;
+      for (const [a, b, c] of tris) {
+        for (const idx of [a, b, c]) {
+          const pt = rawPts[idx]!;
+          arr[cursor++] = pt[0];
+          arr[cursor++] = pt[1];
+          arr[cursor++] = pt[2];
+        }
+      }
+      posAttr.needsUpdate = true;
+      fillChild.geometry.computeVertexNormals();
+      fillChild.geometry.computeBoundingSphere();
+      fillChild.geometry.computeBoundingBox();
+    }
+    if (loopMeta) {
+      loopMeta.pts = rawPts.map((p) => new THREE.Vector3(p[0], p[1], p[2]));
+      existing.userData.nonCanonicalSig = "";
+      existing.userData.nonCanonicalSpanSig = "";
+    }
+    if (vaiMien === "base") {
+      existing.userData.semanticLineRole = "solid_edge";
+    }
+    existing.position.set(tx, ty, tz);
+    return true;
+  }
+
+  if (o.render === "mesh" && o.vertices && o.faces && o.type === "solid") {
+    const dinh = o.vertices.map(toVec3);
+    if (dinh.length < 4) return false;
+    const tamKhoi: Vec3 = [
+      dinh.reduce((s, p) => s + p[0], 0) / dinh.length,
+      dinh.reduce((s, p) => s + p[1], 0) / dinh.length,
+      dinh.reduce((s, p) => s + p[2], 0) / dinh.length,
+    ];
+    const nextCoords: number[] = [];
+    for (const f of o.faces) {
+      const mat = f.map((j) => dinh[j]!);
+      for (const [a, b, c] of chiaTamGiac(mat)) {
+        const pA = mat[a]!, pB = mat[b]!, pC = mat[c]!;
+        const ux = pB[0] - pA[0], uy = pB[1] - pA[1], uz = pB[2] - pA[2];
+        const vx = pC[0] - pA[0], vy = pC[1] - pA[1], vz = pC[2] - pA[2];
+        const nx = uy * vz - uz * vy;
+        const ny = uz * vx - ux * vz;
+        const nz = ux * vy - uy * vx;
+        const ox = pA[0] - tamKhoi[0], oy = pA[1] - tamKhoi[1], oz = pA[2] - tamKhoi[2];
+        const tri = nx * ox + ny * oy + nz * oz < 0 ? [a, c, b] : [a, b, c];
+        for (const k of tri) {
+          const pt = mat[k]!;
+          nextCoords.push(pt[0], pt[1], pt[2]);
+        }
+      }
+    }
+    const seenGeos = new Set<THREE.BufferGeometry>();
+    for (const ch of existing.children) {
+      const mesh = ch as THREE.Mesh;
+      if (!mesh.isMesh || !mesh.geometry || seenGeos.has(mesh.geometry)) continue;
+      seenGeos.add(mesh.geometry);
+      const posAttr = mesh.geometry.getAttribute("position") as THREE.BufferAttribute | undefined;
+      if (!posAttr || posAttr.count * 3 !== nextCoords.length) return false;
+      (posAttr.array as Float32Array).set(nextCoords);
+      posAttr.needsUpdate = true;
+      mesh.geometry.computeVertexNormals();
+      mesh.geometry.computeBoundingSphere();
+      mesh.geometry.computeBoundingBox();
+    }
+    if (seenGeos.size === 0) return false;
+    existing.userData.solidSceneObject = o;
+    existing.userData.edgeVisibilitySignature = "";
+    const edgeById = new Map(canonicalEdgesOf(o).map((ce) => [ce.id, ce]));
+    existing.traverse((child) => {
+      const prevEdge = child.userData?.canonicalEdge as ReturnType<typeof canonicalEdgesOf>[number] | undefined;
+      if (!prevEdge) return;
+      const nextEdge = edgeById.get(prevEdge.id);
+      if (!nextEdge) return;
+      child.userData.canonicalEdge = nextEdge;
+      child.userData.spanSignature = "";
+      const curveEntry = pickIndex.curves.find((c) => c.id === nextEdge.id && c.parentSolidId === o.id);
+      if (curveEntry) {
+        curveEntry.segments = [[[nextEdge.a.x + tx, nextEdge.a.y + ty, nextEdge.a.z + tz], [nextEdge.b.x + tx, nextEdge.b.y + ty, nextEdge.b.z + tz]]];
+      }
+    });
+    return true;
+  }
+
+  return false;
+}
+
+interface StructuralBuildContext {
+  hienTai: SceneObject[];
+  seDung: SceneObject[];
+  defaultEdgeColors: Map<string, number>;
+  defaultKhuc: Map<string, KhucToSang>;
+  buocTrungGian: boolean;
+  primaryWitnessFootIds: Set<string>;
+}
+
+function applySelectionStylingInPlace(params: {
+  goc: THREE.Group;
+  scene: Scene3D;
+  buoc: number;
+  tuongTac: InteractionState;
+  tang: Map<string, TangNhanManh> | null;
+  tapChon: Set<string>;
+  hasSelection: boolean;
+  stepHighlightTargets: { newIds: Set<string>; depIds: Set<string> };
+  stepVisualRoles: ReturnType<typeof resolveStepVisualRoles>;
+  anPhu: Set<string>;
+  quyetDinhMatPhang: Map<string, ReturnType<typeof resolvePlaneSectionVisibility>>;
+  shellShown: boolean;
+  shellOpacityPct: number | undefined;
+  planeShown: boolean;
+  planeOpacityPct: number | undefined;
+  sectionShown: boolean;
+  xray: boolean;
+}): void {
+  const {
+    goc, scene, buoc, tuongTac, tang, tapChon, hasSelection, stepHighlightTargets,
+    stepVisualRoles, anPhu, quyetDinhMatPhang, planeShown, planeOpacityPct, xray,
+  } = params;
+  const ctx = goc.userData.structuralContext as StructuralBuildContext | undefined;
+  if (!ctx) return;
+
+  const { hienTai, seDung, defaultEdgeColors, defaultKhuc, buocTrungGian } = ctx;
+  const vatTheoId = new Map(scene.objects.map((x) => [x.id, x]));
+  const tangCua = (id: string) => tang?.get(id);
+  const doManh = (id: string) => ["trung_gian", "du_kien_so", "dich"].indexOf(tangCua(id) ?? "");
+  const mucMau = (id: string) => {
+    const src = vatTheoId.get(id);
+    return src
+      ? classifySceneObjectSemantics(scene, src, buoc, id, null).strokeColor
+      : modulateSemanticColor(MAU.canh, "selected");
+  };
+  const laCanhNguNghiaMacDinh = (id: string) => {
+    const src = vatTheoId.get(id);
+    if (!src || (src.type !== "segment3" && src.type !== "line3")) return false;
+    return (
+      isCertifiedPerpendicularLinearObject(scene, src)
+      || isStudiedSpatialLineOrSegment(scene, src)
+      || isIntersectionLineOrSegment(src, scene)
+      || isPrimarySpatialLine(src, scene)
+    );
+  };
+  const isActiveAuxCarrierOnSolidEdge = (id: string) => {
+    if (hasSelection || !stepHighlightTargets.newIds.has(id)) return false;
+    const src = vatTheoId.get(id);
+    if (!src || src.type !== "line3") return false;
+    const spanMode = resolveLineDisplaySpan(scene, src, seDung).mode;
+    return spanMode === "clamped_segment" || spanMode === "extended_ray";
+  };
+  const { ca: canonicalHighlights, khuc: highlightKhuc } = toSangCanhChuan(
+    [...hienTai].sort((a, b) => doManh(a.id) - doManh(b.id)),
+    (id) => (hasSelection && tapChon.has(id) && tangCua(id) !== "boi_canh") || isActiveAuxCarrierOnSolidEdge(id),
+    (id, edgeId) => {
+      const baseEdgeHex = edgeId ? (defaultEdgeColors.get(edgeId) ?? defaultKhuc.get(edgeId)?.mau) : undefined;
+      if (baseEdgeHex !== undefined) return modulateSemanticColor(baseEdgeHex, "selected");
+      if (laCanhNguNghiaMacDinh(id)) return mucMau(id);
+      return modulateSemanticColor(MAU.canh, "selected");
+    },
+  );
+  const khucToSang = new Map<string, KhucToSang>([...defaultKhuc, ...highlightKhuc]);
+  if (!hasSelection && buocTrungGian) {
+    for (const depId of stepHighlightTargets.depIds) {
+      if (depId.includes("::edge:") && !canonicalHighlights.has(depId)) {
+        const baseEdgeHex = defaultEdgeColors.get(depId) ?? MAU.canh;
+        canonicalHighlights.set(depId, modulateSemanticColor(baseEdgeHex, "selected"));
+      }
+    }
+  }
+
+  for (const ch of [...goc.children]) {
+    if (ch.name.startsWith("plane_face_carrier:")) {
+      goc.remove(ch);
+      disposeScene3DObject(ch);
+    }
+  }
+
+  const daDung: string[] = [];
+  const touchedMats = new Set<THREE.Material>();
+
+  for (const obj of goc.children) {
+    const meta = obj.userData?.selectionObjectMeta as SelectionObjectMeta | undefined;
+    if (!meta) continue;
+    const { id, o, renderObject, hiddenUnlessSelected, neutralBaseVisible, neutralSelectionEmphasis, laKhoiPhuCoincidentHidden } = meta;
+    const roleEntry = stepVisualRoles.get(id);
+    const qMp = o.type === "plane3" ? quyetDinhMatPhang.get(id) : undefined;
+    const isAuxHiddenNow = anPhu.has(id);
+    const isRoleHiddenNow = roleEntry?.visible === false;
+
+    let visibleNow = neutralBaseVisible;
+    if (hiddenUnlessSelected) {
+      visibleNow = hasSelection && tapChon.has(id) && !isAuxHiddenNow && !isRoleHiddenNow && (!qMp || qMp.visible);
+    } else if (o.type === "plane3") {
+      const heSoMp = qMp?.opacityScale ?? 1;
+      visibleNow = neutralBaseVisible && planeShown && planeOpacityPct !== 0 && heSoMp > 0 && !isAuxHiddenNow && !isRoleHiddenNow && (!qMp || qMp.visible);
+    }
+    obj.visible = visibleNow;
+    if (visibleNow) {
+      daDung.push(
+        renderObject.polygon && o.type === "section"
+          ? `${id}#${renderObject.polygon.length}${renderObject.closed ? "c" : ""}${renderObject.fill_visible ? "f" : ""}`
+          : id,
+      );
+    }
+
+    const t = tang?.get(id);
+    const boiCanh = t === "boi_canh";
+    const effEmphasis = tang ? (t ?? false) : neutralSelectionEmphasis;
+    const modState: InteractionVisualState = boiCanh ? "context" : effEmphasis ? "selected" : "neutral";
+    const interactionMode: "neutral" | "selected" = effEmphasis && !boiCanh ? "selected" : "neutral";
+    const causalFade = tang
+      ? (boiCanh ? 0.84 : t ? 1 : HE_SO_LAM_DIU)
+      : (o.type !== "plane3" && o.type !== "solid" && o.type !== "curved_solid" && roleEntry && roleEntry.opacityScale > 0 && roleEntry.opacityScale < 1
+          ? roleEntry.opacityScale
+          : 1);
+
+    const isHighlightedDirect = Boolean(effEmphasis && !boiCanh);
+    const cachedSpans = (obj.userData.edgeVisibilityAudit as EdgeVisibilityAudit | undefined)?.edge_spans
+      ?? (obj.userData.buildEdgeSpans as EdgeVisibilityAudit["edge_spans"] | undefined)
+      ?? [];
+
+    const pctScalePlane = typeof planeOpacityPct === "number" ? planeOpacityPct / 8 : 1;
+    const heSoMp = qMp?.opacityScale ?? 1;
+    const borderScalePlane = (0.45 + 0.55 * pctScalePlane) * heSoMp;
+    const directlySelectedPlane = o.type === "plane3" && tuongTac.selected_id === id;
+
+    obj.userData.interactionState = interactionMode;
+
+    obj.traverse((node) => {
+      if (node.userData?.vungBam || node.userData?.chieuSau || node.userData?.chieuSauMatTruoc || node.userData?.fromSpanPool) {
+        return;
+      }
+
+      if (node.userData?.visualOwnerId) {
+        const edge = node.userData.canonicalEdge as ReturnType<typeof canonicalEdgesOf>[number] | undefined;
+        const baseMeta = node.userData.baseEdgeMeta as {
+          edgeColor: number;
+          highlightColor: number;
+          highlighted: boolean;
+          interactionState: "neutral" | "hover" | "selected";
+          khuc?: KhucToSang;
+          lamDiu?: number;
+        } | undefined;
+        if (!edge || !baseMeta) return;
+        const mauQua = canonicalHighlights.get(edge.id);
+        const edgeHighlighted = isHighlightedDirect || canonicalHighlights.has(edge.id);
+        const kh = khucToSang.get(edge.id);
+        const nextState: "neutral" | "selected" = (canonicalHighlights.has(edge.id) || isHighlightedDirect) ? "selected" : "neutral";
+        const nextHighlightColor = mauQua ?? modulateSemanticColor(baseMeta.edgeColor, nextState);
+        const nextLamDiu = edgeHighlighted ? undefined : (causalFade === 1 ? undefined : causalFade);
+
+        if (node.userData.baseDuplicateHidden) {
+          node.visible = Boolean(edgeHighlighted || kh);
+        }
+        const changed =
+          node.userData.highlighted !== edgeHighlighted
+          || node.userData.highlightColor !== nextHighlightColor
+          || node.userData.interactionState !== nextState
+          || node.userData.lamDiu !== nextLamDiu
+          || node.userData.khuc !== kh;
+        if (changed) {
+          node.userData.highlighted = edgeHighlighted;
+          node.userData.interactionState = nextState;
+          node.userData.highlightColor = nextHighlightColor;
+          node.userData.khuc = kh;
+          if (nextLamDiu === undefined) delete node.userData.lamDiu;
+          else node.userData.lamDiu = nextLamDiu;
+          if (cachedSpans.length > 0) {
+            rebuildCanonicalEdgeOwner(node as THREE.Group, edge, cachedSpans);
+          }
+        }
+        return;
+      }
+
+      if (node.userData?.dauDinh) {
+        node.userData.dauDinh = effEmphasis === "dich" || interactionMode === "selected"
+          ? "chon"
+          : (node.userData.baseDauDinh ?? "thuong");
+      }
+
+      if (
+        node.name === `perp_marker:${id}`
+        || node.name === `perp_marker_2:${id}`
+        || node.name === `perp_plane_ray:${id}`
+        || node.name === `witness_leg:${id}`
+        || Boolean(node.userData?.witness_leg)
+      ) {
+        if (!tang && roleEntry?.showPerpWitnessSymbol === false) {
+          node.userData.retiredByStepPolicy = true;
+          node.visible = false;
+        } else {
+          node.userData.retiredByStepPolicy = false;
+          node.visible = true;
+        }
+      }
+
+      if (node.userData?.interactionState !== undefined) {
+        node.userData.interactionState = interactionMode;
+      }
+
+      const segMeta = node.userData?.nonCanonicalSegment as (NonCanonicalSegmentMeta & {
+        baseColor?: number;
+        baseLamDiu?: number;
+      }) | undefined;
+      if (segMeta && typeof segMeta.baseColor === "number") {
+        const nextColor = modulateSemanticColor(segMeta.baseColor, modState);
+        const nextLamDiu = (segMeta.baseLamDiu ?? 1) * causalFade;
+        if (
+          segMeta.highlighted !== isHighlightedDirect
+          || segMeta.interactionState !== interactionMode
+          || segMeta.color !== nextColor
+          || node.userData.lamDiu !== (nextLamDiu === 1 ? undefined : nextLamDiu)
+        ) {
+          segMeta.highlighted = isHighlightedDirect;
+          segMeta.interactionState = interactionMode;
+          segMeta.color = nextColor;
+          if (nextLamDiu === 1) delete node.userData.lamDiu;
+          else node.userData.lamDiu = nextLamDiu;
+          node.userData.nonCanonicalSig = "";
+        }
+      }
+
+      const loopMeta = node.userData?.nonCanonicalLoop as (NonCanonicalLoopMeta & {
+        baseColor?: number;
+        baseLamDiu?: number;
+      }) | undefined;
+      if (loopMeta && typeof loopMeta.baseColor === "number") {
+        const nextColor = modulateSemanticColor(loopMeta.baseColor, modState);
+        const planeBorderScale = loopMeta.isPlaneBorder ? borderScalePlane : 1;
+        const nextLamDiu = (loopMeta.baseLamDiu ?? 1) * planeBorderScale * causalFade;
+        const nextWidthScale = loopMeta.isPlaneBorder
+          ? (qMp?.lifecycleStage === "attenuated_support" || qMp?.lifecycleStage === "consolidated_section_support" ? 0.76 : 1)
+          : undefined;
+        if (
+          loopMeta.highlighted !== isHighlightedDirect
+          || loopMeta.interactionState !== interactionMode
+          || loopMeta.color !== nextColor
+          || node.userData.lamDiu !== (nextLamDiu === 1 ? undefined : nextLamDiu)
+          || node.userData.planeBorderWidthScale !== nextWidthScale
+        ) {
+          loopMeta.highlighted = isHighlightedDirect;
+          loopMeta.interactionState = interactionMode;
+          loopMeta.color = nextColor;
+          if (nextLamDiu === 1) delete node.userData.lamDiu;
+          else node.userData.lamDiu = nextLamDiu;
+          if (nextWidthScale !== undefined) node.userData.planeBorderWidthScale = nextWidthScale;
+          node.userData.nonCanonicalSig = "";
+        }
+      }
+
+      const rimMeta = node.userData?.curvedRimLoop as (CurvedRimLoopMeta & { baseLamDiu?: number }) | undefined;
+      if (rimMeta) {
+        const nextLamDiu = (rimMeta.baseLamDiu ?? 1) * causalFade;
+        if (
+          rimMeta.highlighted !== isHighlightedDirect
+          || rimMeta.interactionState !== interactionMode
+          || node.userData.lamDiu !== (nextLamDiu === 1 ? undefined : nextLamDiu)
+        ) {
+          rimMeta.highlighted = isHighlightedDirect;
+          rimMeta.interactionState = interactionMode;
+          if (nextLamDiu === 1) delete node.userData.lamDiu;
+          else node.userData.lamDiu = nextLamDiu;
+        }
+      }
+
+      const rawMat = (node as THREE.Mesh | THREE.Line).material as THREE.Material | THREE.Material[] | undefined;
+      if (!rawMat) return;
+      for (const mat of Array.isArray(rawMat) ? rawMat : [rawMat]) {
+        if (touchedMats.has(mat)) continue;
+        touchedMats.add(mat);
+        if (mat.userData?.isHitProxyFaceMat) {
+          if (interactionMode === "selected") {
+            mat.colorWrite = true;
+            mat.transparent = true;
+            mat.opacity = DO_DUC.selectedFace * causalFade;
+            (mat as THREE.MeshBasicMaterial).color?.setHex((mat.userData.hitProxyFaceColor as number | undefined) ?? MAU.mesh);
+          } else {
+            mat.colorWrite = false;
+            mat.opacity = 0;
+          }
+          continue;
+        }
+        const baseSel = mat.userData?.baseSel as MaterialSelectionBaseline | undefined;
+        if (!baseSel || !baseSel.colorWrite) continue;
+        if (laKhoiPhuCoincidentHidden && (node as THREE.Mesh).isMesh && !node.userData?.dauDinh) {
+          mat.colorWrite = isHighlightedDirect;
+          if (!isHighlightedDirect) {
+            mat.opacity = 0;
+            continue;
+          }
+        }
+        const colored = mat as THREE.MeshBasicMaterial;
+        if (colored.color && baseSel.colorHex !== null) {
+          const shouldModColor = !(node as THREE.Mesh).isMesh || Boolean(node.userData?.dauDinh) || Boolean(node.userData?.modulateMeshColor);
+          colored.color.setHex(shouldModColor ? modulateSemanticColor(baseSel.colorHex, modState) : baseSel.colorHex);
+        }
+        if ((mat as THREE.LineBasicMaterial).isLineBasicMaterial || (mat as THREE.LineDashedMaterial).isLineDashedMaterial) {
+          if (typeof baseSel.linewidth === "number") {
+            (mat as THREE.LineBasicMaterial).linewidth = interactionMode === "selected" ? NET.selected : baseSel.linewidth;
+          }
+        }
+        let targetOp = interactionMode === "selected" && baseSel.selectedOpacity !== undefined
+          ? baseSel.selectedOpacity
+          : baseSel.opacity;
+        if (o.type === "plane3") {
+          if (node.userData?.isPlaneCoreMesh || node.userData?.isPlaneSheetMesh) {
+            if (node.userData?.isPlaneCoreMesh && node.userData?.hasExtendedPlaneSheet) {
+              mat.colorWrite = directlySelectedPlane;
+              if (!directlySelectedPlane) {
+                mat.opacity = 0;
+                continue;
+              }
+              const pFactor = typeof node.userData.planeOpacityFactor === "number" ? (node.userData.planeOpacityFactor as number) : 1;
+              targetOp = DO_DUC.selectedPlaneCore * pFactor;
+            }
+            targetOp *= pctScalePlane * heSoMp;
+          } else if (node.name.startsWith("plane_border:") || node.name.startsWith("plane_corner_arc:")) {
+            const minBorderOpacity = borderScalePlane >= 0.2 ? 0.34 : 0.05;
+            targetOp = Math.max(minBorderOpacity, Math.min(0.95, baseSel.opacity * borderScalePlane));
+          }
+        }
+        let extraScale = causalFade;
+        if (
+          !tang
+          && (
+            node.name === `perp_marker:${id}`
+            || node.name === `perp_marker_2:${id}`
+            || node.name === `perp_plane_ray:${id}`
+            || node.name === `witness_leg:${id}`
+            || Boolean(node.userData?.witness_leg)
+          )
+          && typeof roleEntry?.perpWitnessOpacityScale === "number"
+          && roleEntry.perpWitnessOpacityScale > 0
+          && roleEntry.perpWitnessOpacityScale < 1
+        ) {
+          extraScale *= roleEntry.perpWitnessOpacityScale;
+        }
+        const finalOp = Math.max(0.01, Math.min(0.95, targetOp * extraScale));
+        if (targetOp <= 0) {
+          mat.opacity = 0;
+        } else {
+          mat.transparent = baseSel.transparent || finalOp < 1;
+          mat.opacity = finalOp;
+        }
+      }
+    });
+  }
+
+  if (planeShown && planeOpacityPct !== 0) {
+    const faceCarriers = resolveSolidFaceDuplicateCarrierPolygons(scene, buoc, tuongTac.selected_id);
+    for (const fc of faceCarriers) {
+      if (tuongTac.hidden_ids.includes(fc.planeId) || (tuongTac.isolated_ids.length > 0 && !tuongTac.isolated_ids.includes(fc.planeId))) continue;
+      const ptsFc = fc.vertices.map(toVec3);
+      if (ptsFc.length < 3) continue;
+      const posFc: number[] = [];
+      for (const [ia, ib, ic] of chiaTamGiac(ptsFc)) {
+        for (const jk of [ia, ib, ic]) posFc.push(...ptsFc[jk]);
+      }
+      if (posFc.length === 0) continue;
+      const gFc = new THREE.BufferGeometry();
+      gFc.setAttribute("position", new THREE.Float32BufferAttribute(posFc, 3));
+      gFc.computeVertexNormals();
+      const pctScaleFc = typeof planeOpacityPct === "number" ? planeOpacityPct / 8 : 1;
+      const tintHex = fc.rank % 2 === 0 ? MAU.line : 0x4f46e5;
+      const baseOpFc = fc.isSelected ? 0.24 : 0.16;
+      const meshFc = new THREE.Mesh(
+        gFc,
+        new THREE.MeshBasicMaterial({
+          color: tintHex,
+          transparent: true,
+          opacity: Math.max(0.03, Math.min(0.65, baseOpFc * pctScaleFc)),
+          forceSinglePass: true,
+          side: THREE.DoubleSide,
+          depthTest: !xray,
+          depthWrite: false,
+          ...LECH_THIET_DIEN,
+        }),
+      );
+      meshFc.name = `plane_face_carrier:${fc.planeId}`;
+      meshFc.renderOrder = THU_TU_TO_THIET_DIEN - 1;
+      meshFc.raycast = () => {};
+      const bdFc = visualTransformOf(tuongTac, scene, fc.planeId);
+      datViTriTrinhBay(meshFc, bdFc);
+      goc.add(meshFc);
+      if (!daDung.includes(fc.planeId)) daDung.push(fc.planeId);
+    }
+  }
+
+  if (typeof window !== "undefined") {
+    (window as any).__geo3d_rendered_object_ids = daDung;
+    (window as any).__geo3d_auxiliary_hidden_ids = [...anPhu].sort();
+    (window as any).__geo3d_causal_tiers = tang ? Object.fromEntries(tang) : null;
+    (window as any).__geo3d_step_visual_roles = Object.fromEntries(stepVisualRoles);
+    (window as any).__geo3d_selection_style_count = ((window as any).__geo3d_selection_style_count ?? 0) + 1;
+  }
+}
+
 export function Scene3DWorkspace({
   scene, step, interaction, onSelect, fitToken = 0, replayNonce = 0, isPlaying = false, annotationView = DEFAULT_ANNOTATION_VIEW,
   auxiliaryShown = false, gridShown = false, xray = false,
@@ -4882,6 +6289,13 @@ export function Scene3DWorkspace({
   restoreCameraNonce = 0,
   exportHandleRef,
   onLocateFeedback,
+  explorationCapabilities = null,
+  explorationDirtyIds = null,
+  explorationTopologySig = null,
+  isExplorationScene = false,
+  onExplorationPreview,
+  onExplorationCommit,
+  onExplorationCancel,
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const rootRef = useRef<THREE.Group | null>(null);
@@ -4916,6 +6330,61 @@ export function Scene3DWorkspace({
   } | null>(null);
   const onLocateFeedbackRef = useRef(onLocateFeedback);
   onLocateFeedbackRef.current = onLocateFeedback;
+  const explorationCapabilitiesRef = useRef(explorationCapabilities);
+  explorationCapabilitiesRef.current = explorationCapabilities;
+  const explorationDirtyIdsRef = useRef(explorationDirtyIds);
+  explorationDirtyIdsRef.current = explorationDirtyIds;
+  const explorationTopologySigRef = useRef(explorationTopologySig);
+  explorationTopologySigRef.current = explorationTopologySig;
+  const isExplorationSceneRef = useRef(isExplorationScene);
+  isExplorationSceneRef.current = isExplorationScene;
+  const builtObjMapRef = useRef<Map<string, THREE.Object3D>>(new Map());
+  const builtMetaMapRef = useRef<Map<string, SelectionObjectMeta>>(new Map());
+  const lastStructFastKeyRef = useRef<string>("");
+  const overlayDepsRef = useRef<{
+    deps: Set<string>;
+    hasContractRef: boolean;
+    hasParallel: boolean;
+    hasArc: boolean;
+  }>({ deps: new Set(), hasContractRef: false, hasParallel: false, hasArc: false });
+  const perfStatsRef = useRef({
+    fullRebuildCount: 0,
+    incrementalPatchCount: 0,
+    selectiveObjectSwapCount: 0,
+    meshAllocCount: 0,
+    meshDisposeCount: 0,
+  });
+  const publishPerfStats = () => {
+    if (typeof window !== "undefined") {
+      (window as any).__geo3d_perf_stats = { ...perfStatsRef.current };
+      (window as any).__geo3d_reset_perf_stats = () => {
+        perfStatsRef.current = {
+          fullRebuildCount: 0,
+          incrementalPatchCount: 0,
+          selectiveObjectSwapCount: 0,
+          meshAllocCount: 0,
+          meshDisposeCount: 0,
+        };
+        (window as any).__geo3d_perf_stats = { ...perfStatsRef.current };
+      };
+    }
+  };
+  const onExplorationPreviewRef = useRef(onExplorationPreview);
+  onExplorationPreviewRef.current = onExplorationPreview;
+  const onExplorationCommitRef = useRef(onExplorationCommit);
+  onExplorationCommitRef.current = onExplorationCommit;
+  const onExplorationCancelRef = useRef(onExplorationCancel);
+  onExplorationCancelRef.current = onExplorationCancel;
+  const hintSvgRef = useRef<SVGSVGElement | null>(null);
+  const lastPointerTypeRef = useRef<string>("mouse");
+  const hintHiddenByTimerRef = useRef(false);
+  const hintHideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const activeManipObjectIdRef = useRef<string | null>(null);
+  const cancelActiveManipulationRef = useRef<((rollback: boolean) => void) | null>(null);
+  const clearHintOnRestoreRef = useRef<(() => void) | null>(null);
+  const lastPointLabelBoxesRef = useRef<HintLabelBox[]>([]);
+  const lastPlaneLabelBoxesRef = useRef<{ id: string; box: LabelRect }[]>([]);
+  const lastProjectedEdgesRef = useRef<HintEdgeSegment[]>([]);
   const exportHandleRefRef = useRef(exportHandleRef);
   exportHandleRefRef.current = exportHandleRef;
   const locateCameraRef = useRef<((req: { objectId: string; nonce: number }) => void) | null>(null);
@@ -4973,8 +6442,40 @@ export function Scene3DWorkspace({
   const huongNhanRef = useRef(new Map<string, number>());
   //: Độ lệch nhãn ĐANG vẽ so với điểm neo (`lamMuotLechNhan`): nhãn trượt thay vì nhảy; xoá khi đổi cảnh.
   const lechNhanRef = useRef(new Map<string, { dx: number; dy: number }>());
-  useEffect(() => { huongNhanRef.current.clear(); lechNhanRef.current.clear(); }, [scene]);
-  const vaiKhoiTheoId = useMemo(() => vaiTroKhoi(scene), [scene]);
+  const stableIdentityKey = sceneIdentityKey ?? scene;
+  useEffect(() => {
+    huongNhanRef.current.clear();
+    lechNhanRef.current.clear();
+  }, [stableIdentityKey]);
+  const topoMemoCacheRef = useRef<{
+    key: string;
+    qHienThi: THREE.Quaternion;
+    vaiKhoiTheoId: ReturnType<typeof vaiTroKhoi>;
+    pedSteps: ReturnType<typeof pedagogicalStepList>;
+    neutralHiddenAux: Set<string>;
+    neutralStepVisualRoles: ReturnType<typeof resolveStepVisualRoles>;
+    neutralAnPhu: Set<string>;
+    neutralQuyetDinhMatPhang: Map<string, ReturnType<typeof resolvePlaneSectionVisibility>>;
+    ungroundedPts: Set<string>;
+  } | null>(null);
+  const selTopoMemoCacheRef = useRef<{
+    key: string;
+    rawHiddenAux: Set<string>;
+    stepVisualRoles: ReturnType<typeof resolveStepVisualRoles>;
+    anPhu: Set<string>;
+    quyetDinhMatPhang: Map<string, ReturnType<typeof resolvePlaneSectionVisibility>>;
+  } | null>(null);
+  const buocEarly = clampStep(scene, step);
+  const topoStableId = typeof stableIdentityKey === "string" ? stableIdentityKey : "sceneObj";
+  const currentTopoMemoKey = explorationTopologySig
+    ? `${topoStableId}|${explorationTopologySig}|${buocEarly}|${auxiliaryShown ? 1 : 0}`
+    : null;
+  const vaiKhoiTheoId = useMemo(() => {
+    if (currentTopoMemoKey && topoMemoCacheRef.current?.key === currentTopoMemoKey) {
+      return topoMemoCacheRef.current.vaiKhoiTheoId;
+    }
+    return vaiTroKhoi(scene);
+  }, [scene, currentTopoMemoKey]);
   const [webglPhase, setWebglPhase] = useState<WebglLifecyclePhase>("healthy");
   const [webglEpoch, setWebglEpoch] = useState(0);
   const webglRestoreCountRef = useRef(0);
@@ -5036,7 +6537,10 @@ export function Scene3DWorkspace({
     onWebglLifecycleChangeRef.current?.(next);
   }, [webglPhase, webglEpoch]);
   const [hoveredObject, setHoveredObject] = useState<string | null>(null);
+  const hoveredObjectRef = useRef<string | null>(null);
+  hoveredObjectRef.current = hoveredObject;
   const hoverFeedbackRef = useRef<{ id: string | null; edges: ReadonlySet<string> }>({ id: null, edges: new Set() });
+  const armHintTimerRef = useRef<((targetId: string | null) => void) | null>(null);
   const [touchTooltipId, setTouchTooltipId] = useState<string | null>(null);
   // Drag hides the tooltip while hover feedback stays independent of geometry lifetime.
   const [dangKeoCanvas, setDangKeoCanvas] = useState(false);
@@ -5045,24 +6549,41 @@ export function Scene3DWorkspace({
   useEffect(() => {
     setHoveredObject(null);
     setTouchTooltipId(null);
-  }, [scene, step]);
+  }, [stableIdentityKey, step]);
   /* regular-triangular-pyramid-w01 — XOAY HIỂN THỊ: đáy chóp nghiêng (§18.2) về nằm ngang. Đồng nhất thức cho mọi cảnh
      có đáy ngang (mọi họ trước), nên các họ ấy không đổi một điểm ảnh. Áp lên nhóm gốc + nhóm nhân chứng; vị trí THẾ GIỚI
      của nhãn/khung nhìn/lưới đi qua cùng phép quay (`xoay`). Toạ độ cảnh không đổi. */
-  const qHienThi = useMemo(() => quayHienThi(scene.objects), [scene]);
+  const qHienThi = useMemo(() => {
+    if (currentTopoMemoKey && topoMemoCacheRef.current?.key === currentTopoMemoKey) {
+      return topoMemoCacheRef.current.qHienThi;
+    }
+    return quayHienThi(scene.objects);
+  }, [scene, currentTopoMemoKey]);
   const qRef = useRef(qHienThi);
   qRef.current = qHienThi;
   // exact-dimensions: T khung (cột-chính 4×4) của cảnh có `chart_metric` — chỉ cho ảnh chụp camera của bộ đo.
   const tRef = useRef<number[] | null>(null);
   tRef.current = maTranKhung4(scene);
-  const buoc = clampStep(scene, step);
+  const buoc = buocEarly;
   const buocRef = useRef(buoc);
   buocRef.current = buoc;
   const tuongTac = interaction ?? TRANG_THAI_DAU;
+  const structuralInteractionKey = useMemo(
+    () => `${tuongTac.hidden_ids.join(",")}|${tuongTac.isolated_ids.join(",")}|${tuongTac.exploded_groups.join(",")}`,
+    [tuongTac.hidden_ids, tuongTac.isolated_ids, tuongTac.exploded_groups],
+  );
   const tuongTacRef = useRef(tuongTac);
   tuongTacRef.current = tuongTac;
+  const repeatTapStateRef = useRef<RepeatTapCycleState | null>(null);
+  const touchTooltipIdRef = useRef<string | null>(null);
+  touchTooltipIdRef.current = touchTooltipId;
   const hasSelection = Boolean(tuongTac?.selected_id);
-  const pedSteps = useMemo(() => pedagogicalStepList(scene), [scene]);
+  const pedSteps = useMemo(() => {
+    if (currentTopoMemoKey && topoMemoCacheRef.current?.key === currentTopoMemoKey) {
+      return topoMemoCacheRef.current.pedSteps;
+    }
+    return pedagogicalStepList(scene);
+  }, [scene, currentTopoMemoKey]);
   const activePedStep = useMemo(
     () => pedSteps.find((p) => buoc >= p.startAnchor && buoc <= p.anchor),
     [pedSteps, buoc],
@@ -5257,30 +6778,21 @@ export function Scene3DWorkspace({
     }
     return tangNhanManh(scene, tuongTac.selected_id);
   }, [scene, tuongTac.selected_id, relationHighlightIds]);
-  const rawHiddenAux = useMemo(
-    () => auxiliaryHiddenAt(scene, buoc, auxiliaryShown, tuongTac.selected_id ?? null),
-    [scene, buoc, auxiliaryShown, tuongTac.selected_id],
-  );
-  const stepVisualRoles = useMemo(
-    () =>
-      resolveStepVisualRoles(scene, buoc, {
-        auxiliaryShown,
-        selectedId: tuongTac.selected_id,
-      }),
-    [scene, buoc, auxiliaryShown, tuongTac.selected_id],
-  );
-  const anPhu = useMemo(() => {
-    if (rawHiddenAux.size === 0) return rawHiddenAux;
+  const resolveEffectiveHiddenAux = (
+    hiddenSet: Set<string>,
+    roles: ReturnType<typeof resolveStepVisualRoles>,
+  ): Set<string> => {
+    if (hiddenSet.size === 0) return hiddenSet;
     const present = objectsAt(scene, buoc);
     const auxMap = auxiliaryObjects(scene);
     const byObjId = new Map(scene.objects.map((o) => [o.id, o]));
-    const out = new Set(rawHiddenAux);
-    for (const id of rawHiddenAux) {
+    const out = new Set(hiddenSet);
+    for (const id of hiddenSet) {
       const obj = byObjId.get(id);
       if (!obj) continue;
       if (
         (obj.display_group ?? []).includes("sphere_foundation_ref")
-        && (stepVisualRoles.get(id)?.visible ?? false)
+        && (roles.get(id)?.visible ?? false)
       ) {
         out.delete(id);
         continue;
@@ -5288,7 +6800,7 @@ export function Scene3DWorkspace({
       if (
         obj.type === "line3"
         && resolveLineDisplaySpan(scene, obj, present).mode === "extended_ray"
-        && (stepVisualRoles.get(id)?.visible ?? true)
+        && (roles.get(id)?.visible ?? true)
       ) {
         out.delete(id);
         continue;
@@ -5298,7 +6810,7 @@ export function Scene3DWorkspace({
         (obj.type === "segment3" || obj.type === "line3")
         && auxMeta?.loai === "dung"
         && auxMeta.xongTai >= 0
-        && (stepVisualRoles.get(id)?.visible ?? false)
+        && (roles.get(id)?.visible ?? false)
       ) {
         const depEndpoints = [...(obj.endpoint_ids ?? []), ...(obj.depends ?? [])]
           .map((depId) => byObjId.get(depId))
@@ -5310,30 +6822,128 @@ export function Scene3DWorkspace({
       }
     }
     return out;
-  }, [scene, buoc, rawHiddenAux, stepVisualRoles]);
-  const quyetDinhMatPhang = useMemo(
-    () =>
-      new Map(
-        scene.objects
-          .filter((o) => o.type === "plane3")
-          .map((o) => [
-            o.id,
-            resolvePlaneSectionVisibility(
-              scene,
-              o,
-              buoc,
-              auxiliaryShown,
-              tuongTac.selected_id ?? null,
-              activePedStep?.startAnchor,
-            ),
-          ]),
-      ),
-    [scene, buoc, auxiliaryShown, tuongTac.selected_id, activePedStep?.startAnchor],
-  );
-  // W17 · §15.4 / W18 · §16.5: nhãn số đo của bước — gọn mặc định, tập trung theo lựa chọn. Chủ thể
-  // phải đang hiện — ẩn/cô lập theo cùng luật nhãn điểm. "Hiện tất cả" chỉ đổi danh sách này (và nhân
-  // chứng của nó): hình, camera, bước, chuỗi nhân quả, nét đứt không đọc nó.
-  const ungroundedPts = useMemo(() => ungroundedFreePointIdsAt(scene, buoc), [scene, buoc]);
+  };
+  const topoInvariantData = useMemo(() => {
+    if (currentTopoMemoKey && topoMemoCacheRef.current?.key === currentTopoMemoKey) {
+      const cached = topoMemoCacheRef.current;
+      const dirtyPlanes = isExplorationScene && explorationDirtyIds?.size
+        ? scene.objects.filter((o) => o.type === "plane3" && explorationDirtyIds.has(o.id))
+        : [];
+      if (dirtyPlanes.length === 0) return cached;
+      const updatedPlanes = new Map(cached.neutralQuyetDinhMatPhang);
+      for (const o of dirtyPlanes) {
+        updatedPlanes.set(
+          o.id,
+          resolvePlaneSectionVisibility(
+            scene,
+            o,
+            buoc,
+            auxiliaryShown,
+            null,
+            activePedStep?.startAnchor,
+          ),
+        );
+      }
+      const nextEntry = { ...cached, neutralQuyetDinhMatPhang: updatedPlanes };
+      topoMemoCacheRef.current = nextEntry;
+      return nextEntry;
+    }
+    const neutralHiddenAux = auxiliaryHiddenAt(scene, buoc, auxiliaryShown, null);
+    const neutralStepVisualRoles = resolveStepVisualRoles(scene, buoc, {
+      auxiliaryShown,
+      selectedId: null,
+    });
+    const neutralAnPhu = resolveEffectiveHiddenAux(neutralHiddenAux, neutralStepVisualRoles);
+    const neutralQuyetDinhMatPhang = new Map(
+      scene.objects
+        .filter((o) => o.type === "plane3")
+        .map((o) => [
+          o.id,
+          resolvePlaneSectionVisibility(
+            scene,
+            o,
+            buoc,
+            auxiliaryShown,
+            null,
+            activePedStep?.startAnchor,
+          ),
+        ]),
+    );
+    const ungroundedPts = ungroundedFreePointIdsAt(scene, buoc);
+    const entry = {
+      key: currentTopoMemoKey ?? "",
+      qHienThi,
+      vaiKhoiTheoId,
+      pedSteps,
+      neutralHiddenAux,
+      neutralStepVisualRoles,
+      neutralAnPhu,
+      neutralQuyetDinhMatPhang,
+      ungroundedPts,
+    };
+    topoMemoCacheRef.current = currentTopoMemoKey ? entry : null;
+    return entry;
+  }, [scene, buoc, auxiliaryShown, activePedStep?.startAnchor, currentTopoMemoKey, qHienThi, vaiKhoiTheoId, pedSteps, isExplorationScene, explorationDirtyIds]);
+  const { neutralStepVisualRoles, neutralAnPhu, neutralQuyetDinhMatPhang, ungroundedPts } = topoInvariantData;
+
+  const selTopoMemoKey = currentTopoMemoKey ? `${currentTopoMemoKey}|${tuongTac.selected_id ?? ""}` : null;
+  const selInvariantData = useMemo(() => {
+    if (selTopoMemoKey && selTopoMemoCacheRef.current?.key === selTopoMemoKey) {
+      const cached = selTopoMemoCacheRef.current;
+      const dirtyPlanes = isExplorationScene && explorationDirtyIds?.size
+        ? scene.objects.filter((o) => o.type === "plane3" && explorationDirtyIds.has(o.id))
+        : [];
+      if (dirtyPlanes.length === 0) return cached;
+      const updatedPlanes = new Map(cached.quyetDinhMatPhang);
+      for (const o of dirtyPlanes) {
+        updatedPlanes.set(
+          o.id,
+          resolvePlaneSectionVisibility(
+            scene,
+            o,
+            buoc,
+            auxiliaryShown,
+            tuongTac.selected_id ?? null,
+            activePedStep?.startAnchor,
+          ),
+        );
+      }
+      const nextEntry = { ...cached, quyetDinhMatPhang: updatedPlanes };
+      selTopoMemoCacheRef.current = nextEntry;
+      return nextEntry;
+    }
+    const rawHiddenAux = auxiliaryHiddenAt(scene, buoc, auxiliaryShown, tuongTac.selected_id ?? null);
+    const stepVisualRoles = resolveStepVisualRoles(scene, buoc, {
+      auxiliaryShown,
+      selectedId: tuongTac.selected_id,
+    });
+    const anPhu = resolveEffectiveHiddenAux(rawHiddenAux, stepVisualRoles);
+    const quyetDinhMatPhang = new Map(
+      scene.objects
+        .filter((o) => o.type === "plane3")
+        .map((o) => [
+          o.id,
+          resolvePlaneSectionVisibility(
+            scene,
+            o,
+            buoc,
+            auxiliaryShown,
+            tuongTac.selected_id ?? null,
+            activePedStep?.startAnchor,
+          ),
+        ]),
+    );
+    const entry = {
+      key: selTopoMemoKey ?? "",
+      rawHiddenAux,
+      stepVisualRoles,
+      anPhu,
+      quyetDinhMatPhang,
+    };
+    selTopoMemoCacheRef.current = selTopoMemoKey ? entry : null;
+    return entry;
+  }, [scene, buoc, auxiliaryShown, tuongTac.selected_id, activePedStep?.startAnchor, selTopoMemoKey, isExplorationScene, explorationDirtyIds]);
+  const { stepVisualRoles, anPhu, quyetDinhMatPhang } = selInvariantData;
   const tooltipTargetId = (dangKeoCanvas ? null : hoveredObject) ?? touchTooltipId;
   const tooltipInfo = useMemo(
     () => buildVerifiedObjectTooltip(scene, tooltipTargetId, buoc),
@@ -5629,6 +7239,7 @@ export function Scene3DWorkspace({
     const xuLyDoiTrangThaiTab = () => {
       if (typeof document === "undefined") return;
       if (document.visibilityState === "hidden") {
+        cancelActiveManipulationRef.current?.(true);
         if (restoreTimeoutId !== null) {
           clearTimeout(restoreTimeoutId);
           restoreTimeoutId = null;
@@ -5691,6 +7302,7 @@ export function Scene3DWorkspace({
     };
     const xuLyMatNguCanhWebgl = (ev: Event) => {
       ev.preventDefault();
+      cancelActiveManipulationRef.current?.(true);
       contextLostObserved = true;
       song = false;
       if (userAdjustedCamera) {
@@ -5862,76 +7474,861 @@ export function Scene3DWorkspace({
       const clamped = computeClampedCanvasTooltipPosition(relX, relY, tw, th, r.width, r.height, obstacles);
       tip.style.transform = `translate3d(${clamped.x}px,${clamped.y}px,0)`;
     };
-    const xuongTay = (e: PointerEvent) => {
-      if (e.pointerType === "mouse" && e.button !== 0) return;
-      const res = pointerTracker.handleDown(e);
-      if (res.startedMultiTouch) setTouchTooltipId(null);
-      setDangKeoCanvas(true);
-      if (e.pointerType !== "touch") setTouchTooltipId(null);
-      renderer.domElement.style.cursor = "";
+    const reuseRaycaster = new THREE.Raycaster();
+    const reusePointerNdc = new THREE.Vector2();
+    const tmpPickVec = new THREE.Vector3();
+    const tmpPickA = new THREE.Vector3();
+    const tmpPickB = new THREE.Vector3();
+    const invSceneQuat = new THREE.Quaternion();
+    let dragUiHidden = false;
+    const hideTooltipIfTouchActive = () => {
+      if (touchTooltipIdRef.current !== null) {
+        touchTooltipIdRef.current = null;
+        setTouchTooltipId(null);
+      }
     };
-    const vatTaiConTro = (e: PointerEvent, chiThietDien = false) => {
+    const hideHoverDragFlag = (dragging: boolean) => {
+      if (dragUiHidden === dragging) return;
+      dragUiHidden = dragging;
+      setDangKeoCanvas(dragging);
+    };
+    const clearHintAutoHideTimer = () => {
+      if (hintHideTimerRef.current !== null) {
+        clearTimeout(hintHideTimerRef.current);
+        hintHideTimerRef.current = null;
+      }
+    };
+    const armHintAutoHideTimer = (durationMs = HINT_AUTO_HIDE_MS) => {
+      clearHintAutoHideTimer();
+      hintHiddenByTimerRef.current = false;
+      hintHideTimerRef.current = setTimeout(() => {
+        hintHideTimerRef.current = null;
+        hintHiddenByTimerRef.current = true;
+        updateContextualHintOverlay();
+      }, durationMs);
+    };
+    clearHintOnRestoreRef.current = () => {
+      clearHintAutoHideTimer();
+      hintHiddenByTimerRef.current = true;
+      hideTooltipIfTouchActive();
+      setHoveredObject(null);
+      hoveredObjectRef.current = null;
+      const svg = hintSvgRef.current;
+      if (svg) {
+        svg.classList.remove("is-visible");
+        svg.setAttribute("data-hint-mode", "hidden");
+        svg.setAttribute("data-hint-target", "");
+      }
+    };
+    armHintTimerRef.current = (targetId: string | null) => {
+      if (targetId && isEditableCapability(explorationCapabilitiesRef.current?.get(targetId))) {
+        armHintAutoHideTimer(HINT_AUTO_HIDE_MS);
+      } else if (!hoveredObjectRef.current || !isEditableCapability(explorationCapabilitiesRef.current?.get(hoveredObjectRef.current))) {
+        clearHintAutoHideTimer();
+        hintHiddenByTimerRef.current = false;
+      }
+      updateContextualHintOverlay();
+    };
+
+    const getLiveCapabilityState = (
+      curScene: Scene3D,
+      objectId: string,
+      cap: Exclude<DirectManipulationCapability, { mode: "selection_only" }>,
+    ): { anchorScene: Vec3; liveVal: number | Vec3; canMoveNeg?: boolean; canMovePos?: boolean } => {
+      const byId = new Map(curScene.objects.map((o) => [o.id, o]));
+      const obj = byId.get(objectId);
+      if (cap.mode === "slide_on_segment") {
+        const deps = (obj?.depends ?? []).map((id) => byId.get(id)).filter((o) => o?.type === "point3" && o.xyz);
+        const p1 = deps[0]?.xyz ? toVec3(deps[0].xyz) : cap.origin;
+        const p2 = deps[1]?.xyz ? toVec3(deps[1].xyz) : [
+          p1[0] + cap.axisUnit[0] * cap.length,
+          p1[1] + cap.axisUnit[1] * cap.length,
+          p1[2] + cap.axisUnit[2] * cap.length,
+        ] as Vec3;
+        const pt = obj?.xyz ? toVec3(obj.xyz) : p1;
+        const dx = p2[0] - p1[0], dy = p2[1] - p1[1], dz = p2[2] - p1[2];
+        const segLen = Math.hypot(dx, dy, dz) || cap.length || 1;
+        const ux = dx / segLen, uy = dy / segLen, uz = dz / segLen;
+        const t = Math.max(
+          cap.tMin,
+          Math.min(cap.tMax, ((pt[0] - p1[0]) * ux + (pt[1] - p1[1]) * uy + (pt[2] - p1[2]) * uz) / segLen),
+        );
+        return {
+          anchorScene: pt,
+          liveVal: t,
+          canMoveNeg: t > cap.tMin + 0.025,
+          canMovePos: t < cap.tMax - 0.025,
+        };
+      }
+      if (cap.mode === "slide_along_altitude") {
+        const pt = obj?.xyz ? toVec3(obj.xyz) : [
+          cap.foot[0] + cap.axisUnit[0] * cap.initialValue,
+          cap.foot[1] + cap.axisUnit[1] * cap.initialValue,
+          cap.foot[2] + cap.axisUnit[2] * cap.initialValue,
+        ] as Vec3;
+        const h = Math.max(
+          cap.minVal,
+          Math.min(
+            cap.maxVal,
+            (pt[0] - cap.foot[0]) * cap.axisUnit[0]
+              + (pt[1] - cap.foot[1]) * cap.axisUnit[1]
+              + (pt[2] - cap.foot[2]) * cap.axisUnit[2],
+          ),
+        );
+        const tol = Math.max(0.02, (cap.maxVal - cap.minVal) * 0.02);
+        return { anchorScene: pt, liveVal: h, canMoveNeg: h > cap.minVal + tol, canMovePos: h < cap.maxVal - tol };
+      }
+      if (cap.mode === "slide_along_axis") {
+        const pt = obj?.xyz ? toVec3(obj.xyz) : [
+          cap.axisUnit[0] * cap.initialValue,
+          cap.axisUnit[1] * cap.initialValue,
+          cap.axisUnit[2] * cap.initialValue,
+        ] as Vec3;
+        const v = Math.max(
+          cap.minVal,
+          Math.min(cap.maxVal, pt[0] * cap.axisUnit[0] + pt[1] * cap.axisUnit[1] + pt[2] * cap.axisUnit[2]),
+        );
+        const tol = Math.max(0.02, (cap.maxVal - cap.minVal) * 0.02);
+        return { anchorScene: pt, liveVal: v, canMoveNeg: v > cap.minVal + tol, canMovePos: v < cap.maxVal - tol };
+      }
+      if (cap.mode === "scale_solid_dimension" || cap.mode === "slide_prism_height") {
+        const pt = obj?.xyz ? toVec3(obj.xyz) : [
+          cap.anchor[0] + cap.axisUnit[0] * cap.initialValue,
+          cap.anchor[1] + cap.axisUnit[1] * cap.initialValue,
+          cap.anchor[2] + cap.axisUnit[2] * cap.initialValue,
+        ] as Vec3;
+        const d = Math.max(
+          cap.minVal,
+          Math.min(
+            cap.maxVal,
+            (pt[0] - cap.anchor[0]) * cap.axisUnit[0]
+              + (pt[1] - cap.anchor[1]) * cap.axisUnit[1]
+              + (pt[2] - cap.anchor[2]) * cap.axisUnit[2],
+          ),
+        );
+        const tol = Math.max(0.02, (cap.maxVal - cap.minVal) * 0.02);
+        return { anchorScene: pt, liveVal: d, canMoveNeg: d > cap.minVal + tol, canMovePos: d < cap.maxVal - tol };
+      }
+      if (cap.mode === "scale_curved_radius" || cap.mode === "slide_curved_height") {
+        const curved = byId.get(cap.curvedId);
+        const pt = obj?.xyz ? toVec3(obj.xyz) : (
+          cap.mode === "slide_curved_height" && curved?.apex_or_top
+            ? toVec3(curved.apex_or_top)
+            : [
+                cap.anchor[0] + cap.axisUnit[0] * cap.initialValue,
+                cap.anchor[1] + cap.axisUnit[1] * cap.initialValue,
+                cap.anchor[2] + cap.axisUnit[2] * cap.initialValue,
+              ] as Vec3
+        );
+        const val = Math.max(
+          cap.minVal,
+          Math.min(
+            cap.maxVal,
+            (pt[0] - cap.anchor[0]) * cap.axisUnit[0]
+              + (pt[1] - cap.anchor[1]) * cap.axisUnit[1]
+              + (pt[2] - cap.anchor[2]) * cap.axisUnit[2],
+          ),
+        );
+        const tol = Math.max(0.02, (cap.maxVal - cap.minVal) * 0.02);
+        return { anchorScene: pt, liveVal: val, canMoveNeg: val > cap.minVal + tol, canMovePos: val < cap.maxVal - tol };
+      }
+      if (cap.mode === "translate_plane_normal") {
+        if (cap.delegatePointId) {
+          const dPtObj = byId.get(cap.delegatePointId);
+          const dCap = explorationCapabilitiesRef.current?.get(cap.delegatePointId);
+          if (dPtObj && dCap && dCap.mode === "slide_on_segment") {
+            return getLiveCapabilityState(curScene, cap.delegatePointId, dCap);
+          }
+          const pt = dPtObj?.xyz ? toVec3(dPtObj.xyz) : cap.anchor;
+          return { anchorScene: pt, liveVal: cap.initialValue, canMoveNeg: true, canMovePos: true };
+        }
+        const plPt = obj?.point ? toVec3(obj.point) : cap.anchor;
+        const ball = curScene.objects.find((c) => c.type === "curved_solid" && c.curved_kind === "ball" && c.anchor);
+        const ballCenter = ball?.anchor ? toVec3(ball.anchor) : cap.anchor;
+        const offset = Math.max(
+          cap.minVal,
+          Math.min(
+            cap.maxVal,
+            (plPt[0] - ballCenter[0]) * cap.axisUnit[0]
+              + (plPt[1] - ballCenter[1]) * cap.axisUnit[1]
+              + (plPt[2] - ballCenter[2]) * cap.axisUnit[2],
+          ),
+        );
+        const tol = Math.max(0.02, (cap.maxVal - cap.minVal) * 0.02);
+        return {
+          anchorScene: [
+            ballCenter[0] + cap.axisUnit[0] * offset,
+            ballCenter[1] + cap.axisUnit[1] * offset,
+            ballCenter[2] + cap.axisUnit[2] * offset,
+          ],
+          liveVal: offset,
+          canMoveNeg: offset > cap.minVal + tol,
+          canMovePos: offset < cap.maxVal - tol,
+        };
+      }
+      const pt = obj?.xyz ? toVec3(obj.xyz) : cap.initialPoint;
+      return { anchorScene: pt, liveVal: pt };
+    };
+
+    const projectSceneVecToCanvasPx = (ptScene: Vec3, w: number, h: number): [number, number] | null => {
+      tmpPickVec.set(ptScene[0], ptScene[1], ptScene[2]).applyQuaternion(qRef.current).project(cam);
+      if (tmpPickVec.z < -1 || tmpPickVec.z > 1) return null;
+      return projectNdcToCanvasPx(tmpPickVec.x, tmpPickVec.y, w, h);
+    };
+
+    const updateContextualHintOverlay = () => {
+      const svg = hintSvgRef.current;
+      if (!svg) return;
       const r = renderer.domElement.getBoundingClientRect();
-      const diem = new THREE.Vector2(
-        ((e.clientX - r.left) / r.width) * 2 - 1,
-        -((e.clientY - r.top) / r.height) * 2 + 1,
-      );
-      const tia = new THREE.Raycaster();
-      const kc = cam.position.clone().sub(dieuKhien.target).length();
-      tia.params.Line = { threshold: nguongBamCanh(kc) };
-      tia.params.Points = { threshold: nguongBamCanh(kc) };
-      tia.setFromCamera(diem, cam);
-      const trung = tia.intersectObjects(goc.children, true);
-      const ids = trung
-        .filter((h) => !h.object.userData?.chieuSau)
-        .map((h) => pickSemanticId(h.object))
-        .filter((x): x is string => typeof x === "string" && x.length > 0);
-      return chiThietDien ? ids.find((id) => {
-        const object = sceneRef.current.objects.find((o) => o.id === id);
-        return object && vaiTroMien(object) === "section";
-      }) ?? null : chonCuThe(ids, (id) => loaiRef.current.get(id));
-    };
-    const nhacTay = (e: PointerEvent) => {
-      if (e.pointerType === "mouse" && e.button !== 0) return;
-      const res = pointerTracker.handleUp(e);
-      if (res.activeCount === 0) setDangKeoCanvas(false);
-      if (res.dragged) userAdjustedCamera = true;
-      if (!res.shouldSelect || !chonRef.current) {
-        if (res.multiTouch || res.dragged) setTouchTooltipId(null);
+      const w = renderer.domElement.clientWidth || r.width || 1;
+      const h = renderer.domElement.clientHeight || r.height || 1;
+      const activeId = activeManipObjectIdRef.current ?? hoverFeedbackRef.current.id ?? chonHienTai.current;
+      const cap = activeId ? explorationCapabilitiesRef.current?.get(activeId) : undefined;
+      if (!activeId || !isEditableCapability(cap) || hintHiddenByTimerRef.current) {
+        svg.classList.remove("is-visible");
+        svg.setAttribute("data-hint-mode", "hidden");
+        svg.setAttribute("data-hint-target", "");
         return;
       }
-      const picked = vatTaiConTro(e);
+      const live = getLiveCapabilityState(sceneRef.current, activeId, cap);
+      const anchorPx = projectSceneVecToCanvasPx(live.anchorScene, w, h);
+      let axisTipPx: [number, number] | null = null;
+      let uTipPx: [number, number] | null = null;
+      let vTipPx: [number, number] | null = null;
+      if (cap.mode === "drag_on_plane" || cap.mode === "translate_sphere_center") {
+        uTipPx = projectSceneVecToCanvasPx([
+          live.anchorScene[0] + cap.uAxis[0],
+          live.anchorScene[1] + cap.uAxis[1],
+          live.anchorScene[2] + cap.uAxis[2],
+        ], w, h);
+        vTipPx = projectSceneVecToCanvasPx([
+          live.anchorScene[0] + cap.vAxis[0],
+          live.anchorScene[1] + cap.vAxis[1],
+          live.anchorScene[2] + cap.vAxis[2],
+        ], w, h);
+      } else {
+        axisTipPx = projectSceneVecToCanvasPx([
+          live.anchorScene[0] + cap.axisUnit[0],
+          live.anchorScene[1] + cap.axisUnit[1],
+          live.anchorScene[2] + cap.axisUnit[2],
+        ], w, h);
+      }
+      const obstacleRects: HintObstacleRect[] = [];
+      if (containerRef.current && r.width > 0 && r.height > 0) {
+        for (const ob of collectCanvasObstacleRects(containerRef.current, r)) {
+          obstacleRects.push({
+            left: ob.left,
+            top: ob.top,
+            width: Math.max(0, ob.right - ob.left),
+            height: Math.max(0, ob.bottom - ob.top),
+          });
+        }
+      }
+      const combinedLabelBoxes: HintLabelBox[] = [
+        ...lastPointLabelBoxesRef.current,
+        ...lastPlaneLabelBoxesRef.current.map((p) => ({
+          id: p.id,
+          x: p.box.x,
+          y: p.box.y,
+          w: p.box.w,
+          h: p.box.h,
+        })),
+      ];
+      const geom = computeContextualHintGeometry(
+        anchorPx,
+        axisTipPx,
+        uTipPx,
+        vTipPx,
+        cap.mode,
+        lastPointerTypeRef.current,
+        {
+          viewportWidth: w,
+          viewportHeight: h,
+          targetId: activeId,
+          labelBoxes: combinedLabelBoxes,
+          edgeSegments: lastProjectedEdgesRef.current,
+          obstacleRects,
+          canMoveNeg: live.canMoveNeg,
+          canMovePos: live.canMovePos,
+        },
+      );
+      svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+      svg.setAttribute("data-hint-mode", geom.kind);
+      svg.setAttribute("data-hint-target", activeId);
+      const ringEl = svg.querySelector<SVGCircleElement>("[data-hint-ring]");
+      const haloEl = svg.querySelector<SVGPathElement>("[data-hint-halo]");
+      const pathEl = svg.querySelector<SVGPathElement>("[data-hint-paths]");
+      const pathD = geom.paths.join(" ");
+      if (geom.visible && geom.center && ringEl && pathEl) {
+        ringEl.setAttribute("cx", String(Math.round(geom.center[0] * 10) / 10));
+        ringEl.setAttribute("cy", String(Math.round(geom.center[1] * 10) / 10));
+        ringEl.setAttribute("r", String(geom.radiusPx));
+        if (haloEl) haloEl.setAttribute("d", pathD);
+        pathEl.setAttribute("d", pathD);
+        svg.classList.add("is-visible");
+      } else {
+        if (haloEl) haloEl.setAttribute("d", "");
+        svg.classList.remove("is-visible");
+      }
+    };
+
+    const pickSmartAtEvent = (e: PointerEvent, chiThietDien = false): { picked: string | null; rankedIds: string[] } => {
+      const r = renderer.domElement.getBoundingClientRect();
+      const w = r.width || 1;
+      const h = r.height || 1;
+      const px = e.clientX - r.left;
+      const py = e.clientY - r.top;
+      reusePointerNdc.set((px / w) * 2 - 1, -(py / h) * 2 + 1);
+      const radii = computeAdaptivePickRadiiPx(e.pointerType || "mouse", w);
+      const pickIndex = goc.userData.pickIndex as ScenePickIndex | undefined;
+      const hiddenCanon = (goc.userData.hiddenCanonicalEdgeIds as Set<string> | undefined) ?? new Set<string>();
+      const selectedId = chonHienTai.current;
+      const caps = explorationCapabilitiesRef.current;
+      const candidates: SmartPickCandidate[] = [];
+
+      const labelPadPx = (e.pointerType || "").toLowerCase() === "touch" ? 6 : 3;
+      for (const lb of lastPointLabelBoxesRef.current) {
+        if (
+          lb.id
+          && px >= lb.x - labelPadPx && px <= lb.x + lb.w + labelPadPx
+          && py >= lb.y - labelPadPx && py <= lb.y + lb.h + labelPadPx
+        ) {
+          const v = viTriNhan.current.get(lb.id);
+          let zNdc = 0;
+          if (v) {
+            tmpPickVec.copy(v).applyQuaternion(qRef.current).project(cam);
+            if (tmpPickVec.z >= -1 && tmpPickVec.z <= 1) zNdc = tmpPickVec.z;
+          }
+          candidates.push({
+            id: lb.id,
+            type: "point3",
+            screenDistPx: 0,
+            hitRadiusPx: radii.pointPx,
+            depthNdc: zNdc,
+            isManipulable: isEditableCapability(caps?.get(lb.id)),
+          });
+        }
+      }
+      for (const plb of lastPlaneLabelBoxesRef.current) {
+        const b = plb.box;
+        if (
+          px >= b.x - labelPadPx && px <= b.x + b.w + labelPadPx
+          && py >= b.y - labelPadPx && py <= b.y + b.h + labelPadPx
+        ) {
+          const oType = loaiRef.current.get(plb.id) ?? "plane3";
+          candidates.push({
+            id: plb.id,
+            type: oType,
+            screenDistPx: 0,
+            hitRadiusPx: 1,
+            depthNdc: 0,
+            isManipulable: isEditableCapability(caps?.get(plb.id)),
+          });
+        }
+      }
+
+      if (pickIndex) {
+        goc.updateMatrixWorld(true);
+        for (const pt of pickIndex.points) {
+          if (!isNodeChainVisible(pt.node, goc)) continue;
+          pt.node.getWorldPosition(tmpPickVec).project(cam);
+          if (tmpPickVec.z < -1 || tmpPickVec.z > 1) continue;
+          const [sx, sy] = projectNdcToCanvasPx(tmpPickVec.x, tmpPickVec.y, w, h);
+          const distPx = Math.hypot(px - sx, py - sy);
+          if (distPx <= radii.pointPx) {
+            candidates.push({
+              id: pt.id,
+              type: "point3",
+              screenDistPx: distPx,
+              hitRadiusPx: radii.pointPx,
+              depthNdc: tmpPickVec.z,
+              isManipulable: isEditableCapability(caps?.get(pt.id)),
+            });
+          }
+        }
+        for (const cv of pickIndex.curves) {
+          if (!isNodeChainVisible(cv.node, goc)) continue;
+          const hitR = (cv.type === "circle3" || cv.type === "ellipse3") ? radii.circlePx : radii.edgePx;
+          let bestDistSq = hitR * hitR;
+          let bestDepth = 2;
+          for (const [la, lb] of cv.segments) {
+            tmpPickA.set(la[0], la[1], la[2]).applyMatrix4(goc.matrixWorld).project(cam);
+            tmpPickB.set(lb[0], lb[1], lb[2]).applyMatrix4(goc.matrixWorld).project(cam);
+            if ((tmpPickA.z > 1 && tmpPickB.z > 1) || (tmpPickA.z < -1 && tmpPickB.z < -1)) continue;
+            const [ax, ay] = projectNdcToCanvasPx(tmpPickA.x, tmpPickA.y, w, h);
+            const [bx, by] = projectNdcToCanvasPx(tmpPickB.x, tmpPickB.y, w, h);
+            const { distSq, t } = screenDistPointToSegmentSq(px, py, ax, ay, bx, by);
+            if (distSq <= bestDistSq) {
+              const zAtT = tmpPickA.z + (tmpPickB.z - tmpPickA.z) * t;
+              if (zAtT >= -1 && zAtT <= 1) {
+                bestDistSq = distSq;
+                bestDepth = zAtT;
+              }
+            }
+          }
+          if (bestDepth <= 1) {
+            candidates.push({
+              id: cv.id,
+              type: cv.type,
+              screenDistPx: Math.sqrt(bestDistSq),
+              hitRadiusPx: hitR,
+              depthNdc: bestDepth,
+              isHiddenEdge: cv.type === "edge" && hiddenCanon.has(cv.id),
+              isManipulable: isEditableCapability(caps?.get(cv.id)),
+              parentSolidId: cv.parentSolidId ?? null,
+            });
+          }
+        }
+      }
+
+      const kc = Math.hypot(
+        cam.position.x - dieuKhien.target.x,
+        cam.position.y - dieuKhien.target.y,
+        cam.position.z - dieuKhien.target.z,
+      );
+      const maxDistNorm = Math.max(0.5, kc * 2);
+      reuseRaycaster.params.Line = { threshold: nguongBamCanh(kc) };
+      reuseRaycaster.params.Points = { threshold: nguongBamCanh(kc) };
+      reuseRaycaster.setFromCamera(reusePointerNdc, cam);
+      const surfaceTargets = pickIndex
+        ? pickIndex.surfaceMeshes.filter((m) => isNodeChainVisible(m, goc))
+        : goc.children;
+      const trung = reuseRaycaster.intersectObjects(surfaceTargets, !pickIndex);
+      for (const hHit of trung) {
+        if (hHit.object.userData?.chieuSau || hHit.object.userData?.chieuSauMatTruoc) continue;
+        const sid = pickSemanticId(hHit.object);
+        if (!sid) continue;
+        const oType = loaiRef.current.get(sid) ?? "mesh";
+        const depthNdc = Math.max(-1, Math.min(1, (hHit.distance / maxDistNorm) * 2 - 1));
+        candidates.push({
+          id: sid,
+          type: oType,
+          screenDistPx: 0,
+          hitRadiusPx: 1,
+          depthNdc,
+          isManipulable: isEditableCapability(caps?.get(sid)),
+          parentSolidId: parentSolidOf(sid),
+        });
+      }
+
+      const ranked = rankSmartPickCandidates(candidates, { selectedId });
+      const ids = ranked.map((c) => c.id);
+      if (chiThietDien) {
+        const picked = ids.find((id) => {
+          const object = sceneRef.current.objects.find((o) => o.id === id);
+          return object && vaiTroMien(object) === "section";
+        }) ?? null;
+        return { picked, rankedIds: ids };
+      }
+      const picked = chonCuThe(ids, (id) => loaiRef.current.get(id));
+      return { picked, rankedIds: ids };
+    };
+
+    const captureActivePointers = new Set<number>();
+    let manipState: {
+      phase: "idle" | "armed" | "dragging";
+      pointerId: number;
+      pointerType: string;
+      objectId: string;
+      cap: Exclude<DirectManipulationCapability, { mode: "selection_only" }>;
+      startClient: [number, number];
+      anchorScene: Vec3;
+      initialVal: number | Vec3;
+      currentVal: number | Vec3;
+      dragThresholdPx: number;
+      rankedIds: string[];
+      grazing: boolean;
+      lastDispatchedKey: string;
+    } | null = null;
+    let dragPreviewRafId: number | null = null;
+    let pendingDragPreview: { objectId: string; value: number | Vec3 } | null = null;
+    const publishManipState = () => {
+      if (typeof window !== "undefined") {
+        (window as any).__geo3d_orbit_enabled = dieuKhien.enabled;
+        (window as any).__geo3d_manipulation_state = manipState
+          ? { phase: manipState.phase, objectId: manipState.objectId, grazing: manipState.grazing }
+          : { phase: "idle", objectId: null, grazing: false };
+      }
+    };
+    const cancelDragPreviewRaf = () => {
+      pendingDragPreview = null;
+      if (dragPreviewRafId !== null) {
+        window.cancelAnimationFrame(dragPreviewRafId);
+        dragPreviewRafId = null;
+      }
+    };
+    const cancelActiveManipulation = (rollback: boolean) => {
+      cancelDragPreviewRaf();
+      const prev = manipState;
+      if (!prev) {
+        dieuKhien.enabled = true;
+        activeManipObjectIdRef.current = null;
+        publishManipState();
+        return;
+      }
+      manipState = null;
+      activeManipObjectIdRef.current = null;
+      try {
+        if (renderer.domElement.hasPointerCapture?.(prev.pointerId)) {
+          renderer.domElement.releasePointerCapture(prev.pointerId);
+        }
+      } catch {
+        // Ignore capture release errors on detached elements
+      }
+      dieuKhien.enabled = true;
+      hideHoverDragFlag(false);
+      renderer.domElement.style.cursor = "";
+      if (rollback && prev.phase === "dragging") {
+        onExplorationCancelRef.current?.();
+      }
+      armHintAutoHideTimer();
+      updateContextualHintOverlay();
+      publishManipState();
+    };
+    cancelActiveManipulationRef.current = cancelActiveManipulation;
+    publishManipState();
+
+    const completeTapSelection = (e: PointerEvent, rankedIds: string[]) => {
+      if (!chonRef.current) return;
+      const selectedBefore = chonHienTai.current;
+      const selectedCapBefore = selectedBefore ? explorationCapabilitiesRef.current?.get(selectedBefore) : undefined;
+      const cycleRes = resolveRepeatTapCycle(
+        repeatTapStateRef.current,
+        e.clientX,
+        e.clientY,
+        typeof performance !== "undefined" ? performance.now() : Date.now(),
+        rankedIds,
+        14,
+        1800,
+        {
+          minCycleIntervalMs: 260,
+          preserveIdOnFastTap: isEditableCapability(selectedCapBefore) ? selectedBefore : null,
+        },
+      );
+      repeatTapStateRef.current = cycleRes.nextState;
+      const picked = cycleRes.selectedId;
       if (e.pointerType === "touch") {
         setTouchTooltipId(picked);
         if (picked) datViTriTooltip(e.clientX, e.clientY);
       } else {
-        setTouchTooltipId(null);
+        hideTooltipIfTouchActive();
       }
       chonRef.current(picked);
+      armHintTimerRef.current?.(picked);
+    };
+
+    const xuongTayCapture = (e: PointerEvent) => {
+      lastPointerTypeRef.current = e.pointerType || "mouse";
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      captureActivePointers.add(e.pointerId);
+      if (captureActivePointers.size > 1) {
+        if (manipState) cancelActiveManipulation(true);
+        return;
+      }
+      if (manipState) return;
+      const caps = explorationCapabilitiesRef.current;
+      if (!caps || caps.size === 0) return;
+      const { picked, rankedIds } = pickSmartAtEvent(e, false);
+      const cap = picked ? caps.get(picked) : undefined;
+      if (!picked || !isEditableCapability(cap)) return;
+
+      cancelHoverRaf();
+      if (e.pointerType !== "touch") hideTooltipIfTouchActive();
+      const r = renderer.domElement.getBoundingClientRect();
+      const radii = computeAdaptivePickRadiiPx(e.pointerType || "mouse", r.width || 1);
+      const live = getLiveCapabilityState(sceneRef.current, picked, cap);
+      dieuKhien.enabled = false;
+      try {
+        renderer.domElement.setPointerCapture?.(e.pointerId);
+      } catch {
+        // Fallback window listeners handle environments without setPointerCapture
+      }
+      manipState = {
+        phase: "armed",
+        pointerId: e.pointerId,
+        pointerType: e.pointerType || "mouse",
+        objectId: picked,
+        cap,
+        startClient: [e.clientX, e.clientY],
+        anchorScene: live.anchorScene,
+        initialVal: live.liveVal,
+        currentVal: live.liveVal,
+        dragThresholdPx: radii.dragThresholdPx,
+        rankedIds,
+        grazing: false,
+        lastDispatchedKey: "",
+      };
+      activeManipObjectIdRef.current = picked;
+      clearHintAutoHideTimer();
+      hintHiddenByTimerRef.current = false;
+      updateContextualHintOverlay();
+      publishManipState();
+      e.stopImmediatePropagation();
+      e.stopPropagation();
+    };
+
+    const diConTroManip = (e: PointerEvent) => {
+      const m = manipState;
+      if (!m || e.pointerId !== m.pointerId) return;
+      const dxPx = e.clientX - m.startClient[0];
+      const dyPx = e.clientY - m.startClient[1];
+      if (m.phase === "armed") {
+        if (Math.hypot(dxPx, dyPx) <= m.dragThresholdPx) return;
+        m.phase = "dragging";
+        repeatTapStateRef.current = null;
+        hideTooltipIfTouchActive();
+        hoveredObjectRef.current = null;
+        setHoveredObject(null);
+        hideHoverDragFlag(true);
+        if (chonHienTai.current !== m.objectId) {
+          chonRef.current?.(m.objectId);
+        }
+        renderer.domElement.style.cursor = "grabbing";
+        clearHintAutoHideTimer();
+        hintHiddenByTimerRef.current = false;
+        publishManipState();
+      }
+      const r = renderer.domElement.getBoundingClientRect();
+      const w = r.width || 1;
+      const h = r.height || 1;
+      const anchorPx = projectSceneVecToCanvasPx(m.anchorScene, w, h);
+      let nextVal: number | Vec3 | null = null;
+      let grazing = false;
+
+      if (m.cap.mode === "drag_on_plane" || m.cap.mode === "translate_sphere_center") {
+        const px = e.clientX - r.left;
+        const py = e.clientY - r.top;
+        reusePointerNdc.set((px / w) * 2 - 1, -(py / h) * 2 + 1);
+        reuseRaycaster.setFromCamera(reusePointerNdc, cam);
+        invSceneQuat.copy(qRef.current).invert();
+        tmpPickA.copy(reuseRaycaster.ray.origin).applyQuaternion(invSceneQuat);
+        tmpPickB.copy(reuseRaycaster.ray.direction).applyQuaternion(invSceneQuat);
+        const livePlanePt = m.anchorScene;
+        const { ok: hitOk, point: hitPos } = computeDragPlaneIntersection(
+          [tmpPickA.x, tmpPickA.y, tmpPickA.z],
+          [tmpPickB.x, tmpPickB.y, tmpPickB.z],
+          livePlanePt,
+          m.cap.planeNormal,
+        );
+        if (hitOk) {
+          const ox = hitPos[0] - livePlanePt[0];
+          const oy = hitPos[1] - livePlanePt[1];
+          const oz = hitPos[2] - livePlanePt[2];
+          const dist = Math.hypot(ox, oy, oz);
+          const maxStepRadius = m.cap.maxRadius * 1.8;
+          nextVal = dist > maxStepRadius
+            ? [
+                livePlanePt[0] + (ox * maxStepRadius) / dist,
+                livePlanePt[1] + (oy * maxStepRadius) / dist,
+                livePlanePt[2] + (oz * maxStepRadius) / dist,
+              ]
+            : hitPos;
+        } else {
+          grazing = true;
+        }
+      } else {
+        const tipPx = anchorPx
+          ? projectSceneVecToCanvasPx([
+              m.anchorScene[0] + m.cap.axisUnit[0],
+              m.anchorScene[1] + m.cap.axisUnit[1],
+              m.anchorScene[2] + m.cap.axisUnit[2],
+            ], w, h)
+          : null;
+        if (anchorPx && tipPx && typeof m.initialVal === "number") {
+          const res1d = computeConstrainedScreenDelta1D(anchorPx, tipPx, [dxPx, dyPx]);
+          if (res1d.ok) {
+            if (m.cap.mode === "slide_on_segment") {
+              const rawT = m.initialVal + res1d.deltaWorld / Math.max(1e-4, m.cap.length);
+              nextVal = Math.max(m.cap.tMin, Math.min(m.cap.tMax, rawT));
+            } else if (m.cap.mode === "translate_plane_normal" && m.cap.delegatePointId) {
+              const delCap = explorationCapabilitiesRef.current?.get(m.cap.delegatePointId);
+              const delLen = delCap && delCap.mode === "slide_on_segment" ? delCap.length : 4;
+              const rawT = m.initialVal + res1d.deltaWorld / Math.max(1e-4, delLen);
+              nextVal = Math.max(m.cap.minVal, Math.min(m.cap.maxVal, rawT));
+            } else {
+              const rawV = m.initialVal + res1d.deltaWorld;
+              nextVal = Math.max(m.cap.minVal, Math.min(m.cap.maxVal, rawV));
+            }
+          } else {
+            grazing = true;
+          }
+        } else {
+          grazing = true;
+        }
+      }
+
+      if (m.grazing !== grazing) {
+        m.grazing = grazing;
+        publishManipState();
+      }
+      updateContextualHintOverlay();
+      if (nextVal !== null) {
+        m.currentVal = nextVal;
+        const dispatchKey = Array.isArray(nextVal)
+          ? `${nextVal[0].toFixed(4)}|${nextVal[1].toFixed(4)}|${nextVal[2].toFixed(4)}`
+          : nextVal.toFixed(4);
+        if (dispatchKey !== m.lastDispatchedKey) {
+          m.lastDispatchedKey = dispatchKey;
+          pendingDragPreview = { objectId: m.objectId, value: nextVal };
+          if (dragPreviewRafId === null) {
+            dragPreviewRafId = window.requestAnimationFrame(() => {
+              dragPreviewRafId = null;
+              const pending = pendingDragPreview;
+              pendingDragPreview = null;
+              if (pending && manipState?.phase === "dragging") {
+                onExplorationPreviewRef.current?.(pending.objectId, pending.value);
+              }
+            });
+          }
+        }
+      }
+    };
+
+    const nhacTayManip = (e: PointerEvent) => {
+      captureActivePointers.delete(e.pointerId);
+      const m = manipState;
+      if (!m || e.pointerId !== m.pointerId) return;
+      cancelDragPreviewRaf();
+      manipState = null;
+      activeManipObjectIdRef.current = null;
+      try {
+        if (renderer.domElement.hasPointerCapture?.(e.pointerId)) {
+          renderer.domElement.releasePointerCapture(e.pointerId);
+        }
+      } catch {
+        // Ignore capture release errors
+      }
+      dieuKhien.enabled = true;
+      hideHoverDragFlag(false);
+      renderer.domElement.style.cursor = "";
+      publishManipState();
+      if (m.phase === "armed") {
+        completeTapSelection(e, m.rankedIds);
+      } else if (m.phase === "dragging") {
+        onExplorationCommitRef.current?.(m.objectId, m.currentVal);
+        armHintAutoHideTimer(380);
+      }
+      updateContextualHintOverlay();
+      e.stopImmediatePropagation();
+      e.stopPropagation();
+    };
+
+    const huyTayManip = (e: PointerEvent) => {
+      captureActivePointers.delete(e.pointerId);
+      if (manipState && e.pointerId === manipState.pointerId) {
+        cancelActiveManipulation(true);
+      }
+    };
+    const matCaptureManip = (e: PointerEvent) => {
+      if (manipState && e.pointerId === manipState.pointerId) {
+        cancelActiveManipulation(true);
+      }
+    };
+    const blurWindowManip = () => {
+      captureActivePointers.clear();
+      if (manipState) cancelActiveManipulation(true);
+    };
+    const keydownEscManip = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && manipState) {
+        cancelActiveManipulation(true);
+        e.stopImmediatePropagation();
+        e.preventDefault();
+      }
+    };
+
+    const xuongTay = (e: PointerEvent) => {
+      lastPointerTypeRef.current = e.pointerType || "mouse";
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      cancelHoverRaf();
+      const res = pointerTracker.handleDown(e);
+      if (res.startedMultiTouch || e.pointerType !== "touch") hideTooltipIfTouchActive();
+      renderer.domElement.style.cursor = "";
+    };
+    const nhacTay = (e: PointerEvent) => {
+      if (manipState) return;
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      const res = pointerTracker.handleUp(e);
+      if (res.activeCount === 0) hideHoverDragFlag(false);
+      if (res.dragged) userAdjustedCamera = true;
+      if (!res.shouldSelect || !chonRef.current) {
+        if (res.multiTouch || res.dragged) {
+          repeatTapStateRef.current = null;
+          hideTooltipIfTouchActive();
+        }
+        return;
+      }
+      const { rankedIds } = pickSmartAtEvent(e, false);
+      completeTapSelection(e, rankedIds);
+    };
+    let hoverRafId: number | null = null;
+    let pendingHoverEvent: PointerEvent | null = null;
+    const cancelHoverRaf = () => {
+      pendingHoverEvent = null;
+      if (hoverRafId !== null) {
+        window.cancelAnimationFrame(hoverRafId);
+        hoverRafId = null;
+      }
     };
     const huyTay = (e: PointerEvent) => {
+      cancelHoverRaf();
       const res = pointerTracker.handleCancel(e);
-      if (res.activeCount === 0) setDangKeoCanvas(false);
+      if (res.activeCount === 0) hideHoverDragFlag(false);
       setHoveredObject(null);
-      setTouchTooltipId(null);
+      hideTooltipIfTouchActive();
       renderer.domElement.style.cursor = "";
     };
     const roiConTro = () => {
+      cancelHoverRaf();
       pointerTracker.handleLeave();
       setHoveredObject(null);
-      setDangKeoCanvas(false);
-      setTouchTooltipId(null);
+      hideHoverDragFlag(false);
+      hideTooltipIfTouchActive();
       renderer.domElement.style.cursor = "";
     };
     const diConTro = (e: PointerEvent) => {
+      lastPointerTypeRef.current = e.pointerType || "mouse";
+      if (manipState) return;
       const res = pointerTracker.handleMove(e);
-      if (res.exceededDrag) userAdjustedCamera = true;
-      if (!res.isHoverEligible) return;
-      const id = vatTaiConTro(e, false);
-      if (id) datViTriTooltip(e.clientX, e.clientY);
-      setHoveredObject((prev) => (prev === id ? prev : id));
-      renderer.domElement.style.cursor = id ? "pointer" : "";
+      if (res.exceededDrag) {
+        userAdjustedCamera = true;
+        repeatTapStateRef.current = null;
+        hideHoverDragFlag(true);
+      }
+      if (!res.isHoverEligible) {
+        cancelHoverRaf();
+        return;
+      }
+      pendingHoverEvent = e;
+      if (hoverRafId !== null) return;
+      hoverRafId = window.requestAnimationFrame(() => {
+        hoverRafId = null;
+        const ev = pendingHoverEvent;
+        pendingHoverEvent = null;
+        if (!ev || ev.buttons !== 0 || manipState) return;
+        const { picked: id } = pickSmartAtEvent(ev, false);
+        if (id) datViTriTooltip(ev.clientX, ev.clientY);
+        const changed = hoveredObjectRef.current !== id;
+        if (changed) {
+          hoveredObjectRef.current = id;
+          if (id && isEditableCapability(explorationCapabilitiesRef.current?.get(id))) {
+            armHintAutoHideTimer();
+          } else if (!chonHienTai.current || !isEditableCapability(explorationCapabilitiesRef.current?.get(chonHienTai.current))) {
+            clearHintAutoHideTimer();
+            hintHiddenByTimerRef.current = false;
+          }
+        }
+        setHoveredObject((prev) => (prev === id ? prev : id));
+        const capHover = id ? explorationCapabilitiesRef.current?.get(id) : undefined;
+        renderer.domElement.style.cursor = isEditableCapability(capHover) ? "grab" : id ? "pointer" : "";
+      });
     };
+    renderer.domElement.addEventListener("pointerdown", xuongTayCapture, { capture: true });
+    window.addEventListener("pointermove", diConTroManip);
+    window.addEventListener("pointerup", nhacTayManip, { capture: true });
+    window.addEventListener("pointercancel", huyTayManip, { capture: true });
+    renderer.domElement.addEventListener("lostpointercapture", matCaptureManip);
+    window.addEventListener("blur", blurWindowManip);
+    window.addEventListener("keydown", keydownEscManip, { capture: true });
     renderer.domElement.addEventListener("pointerdown", xuongTay);
     renderer.domElement.addEventListener("pointerup", nhacTay);
     renderer.domElement.addEventListener("pointermove", diConTro);
@@ -6333,6 +8730,9 @@ export function Scene3DWorkspace({
           hopMatPhang.push({ id: c.id, box: r, anchor: { x: c.ax, y: c.ay } });
         }
       }
+      lastPointLabelBoxesRef.current = hopDiem;
+      lastPlaneLabelBoxesRef.current = hopMatPhang;
+      lastProjectedEdgesRef.current = canh2d;
       if (typeof window !== "undefined") {
         // Móc ĐO của bộ kiểm trình duyệt (§15.5): hộp nhãn số đo đang hiện + hộp nhãn điểm đang hiện.
         (window as any).__geo3d_annotation_boxes = hopSo;
@@ -6341,7 +8741,83 @@ export function Scene3DWorkspace({
         (window as any).__geo3d_annotation_hidden_edge_ids = hiddenEdgeAnnIds.filter(Boolean);
         (window as any).__geo3d_point_label_boxes = hopDiem;
         (window as any).__geo3d_plane_label_boxes = hopMatPhang;
+        const capsForHook = explorationCapabilitiesRef.current;
+        if (capsForHook && capsForHook.size > 0) {
+          const anchorsOut: Record<string, {
+            mode: string;
+            x: number;
+            y: number;
+            dx: number;
+            dy: number;
+            patchX?: number;
+            patchY?: number;
+          }> = {};
+          const curSc = sceneRef.current;
+          const ttNow = tuongTacRef.current;
+          for (const [eid, c] of capsForHook.entries()) {
+            if (!isEditableCapability(c)) continue;
+            const liveSt = getLiveCapabilityState(curSc, eid, c);
+            const tr = visualTransformOf(ttNow, curSc, eid).translate;
+            const anchorWorld: Vec3 = [
+              liveSt.anchorScene[0] + tr[0],
+              liveSt.anchorScene[1] + tr[1],
+              liveSt.anchorScene[2] + tr[2],
+            ];
+            const dir = (c.mode === "drag_on_plane" || c.mode === "translate_sphere_center") ? c.uAxis : c.axisUnit;
+            const tipWorld: Vec3 = [
+              anchorWorld[0] + dir[0],
+              anchorWorld[1] + dir[1],
+              anchorWorld[2] + dir[2],
+            ];
+            const apx = projectSceneVecToCanvasPx(anchorWorld, w, h);
+            const tpx = projectSceneVecToCanvasPx(tipWorld, w, h);
+            if (!apx) continue;
+            let patchPx: [number, number] | null = null;
+            if (c.mode === "translate_plane_normal" && !c.delegatePointId) {
+              const mpBox = hopMatPhang.find((m) => m.id === eid);
+              if (mpBox) {
+                patchPx = [mpBox.anchor.x, mpBox.anchor.y];
+              }
+              if (!patchPx) {
+                const labelAnchor = viTriMatPhang.current.get(eid);
+                if (labelAnchor) {
+                  patchPx = projectSceneVecToCanvasPx([labelAnchor.x, labelAnchor.y, labelAnchor.z], w, h);
+                }
+              }
+              if (!patchPx) {
+                const corners = gocMatPhangRef.current.get(eid);
+                if (corners && corners.length >= 3) {
+                  const nPts = corners.length;
+                  const cx3 = corners.reduce((s, v) => s + v.x, 0) / nPts;
+                  const cy3 = corners.reduce((s, v) => s + v.y, 0) / nPts;
+                  const cz3 = corners.reduce((s, v) => s + v.z, 0) / nPts;
+                  const p0 = corners[0]!;
+                  patchPx = projectSceneVecToCanvasPx([
+                    p0.x * 0.88 + cx3 * 0.12,
+                    p0.y * 0.88 + cy3 * 0.12,
+                    p0.z * 0.88 + cz3 * 0.12,
+                  ], w, h);
+                }
+              }
+            }
+            anchorsOut[eid] = {
+              mode: c.mode,
+              x: Math.round(apx[0] * 100) / 100,
+              y: Math.round(apx[1] * 100) / 100,
+              dx: tpx ? Math.round((tpx[0] - apx[0]) * 100) / 100 : 0,
+              dy: tpx ? Math.round((tpx[1] - apx[1]) * 100) / 100 : 0,
+              ...(patchPx ? {
+                patchX: Math.round(patchPx[0] * 100) / 100,
+                patchY: Math.round(patchPx[1] * 100) / 100,
+              } : {}),
+            };
+          }
+          (window as any).__geo3d_editable_anchors = anchorsOut;
+        } else {
+          (window as any).__geo3d_editable_anchors = {};
+        }
       }
+      updateContextualHintOverlay();
     };
 
     const currentStepPulse = (): number => {
@@ -7297,6 +9773,9 @@ export function Scene3DWorkspace({
 
     // ── ĐẶT KHUNG NHÌN CHO VỪA HÌNH ────────────────────────────────────
     vuaKhungRef.current = () => {
+      if (isExplorationSceneRef.current && liveCameraStateRef.current) {
+        return;
+      }
       huyTweenCam();
       poseSavedBeforeLocate = false;
       preLocatePoseRef.current = null;
@@ -7852,9 +10331,19 @@ export function Scene3DWorkspace({
         clearTimeout(renderCrashRetryTimer);
         renderCrashRetryTimer = null;
       }
+      armHintTimerRef.current = null;
       if (typeof document !== "undefined") {
         document.removeEventListener("visibilitychange", xuLyDoiTrangThaiTab);
       }
+      cancelActiveManipulation(false);
+      clearHintAutoHideTimer();
+      renderer.domElement.removeEventListener("pointerdown", xuongTayCapture, { capture: true });
+      window.removeEventListener("pointermove", diConTroManip);
+      window.removeEventListener("pointerup", nhacTayManip, { capture: true });
+      window.removeEventListener("pointercancel", huyTayManip, { capture: true });
+      renderer.domElement.removeEventListener("lostpointercapture", matCaptureManip);
+      window.removeEventListener("blur", blurWindowManip);
+      window.removeEventListener("keydown", keydownEscManip, { capture: true });
       renderer.domElement.removeEventListener("wheel", xuLyDoiDieuKhien);
       renderer.domElement.removeEventListener("wheel", onManualCamStart);
       container.removeEventListener("wheel", chuyenWheelVeCanvas);
@@ -7874,6 +10363,7 @@ export function Scene3DWorkspace({
       renderer.domElement.removeEventListener("pointermove", diConTro);
       renderer.domElement.removeEventListener("pointercancel", huyTay);
       renderer.domElement.removeEventListener("pointerleave", roiConTro);
+      cancelHoverRaf();
       window.removeEventListener("resize", xuLyDoiCoKhung);
       roKhung?.disconnect();
       moPanel?.disconnect();
@@ -7894,6 +10384,9 @@ export function Scene3DWorkspace({
       const warmHold = scene3.userData.warmHoldGroup as THREE.Group | undefined;
       if (warmHold) disposeScene3DObject(warmHold);
       for (const group of [goc, nhanChung, luoi, truc, netDay]) disposeScene3DObject(group);
+      builtObjMapRef.current.clear();
+      builtMetaMapRef.current.clear();
+      lastStructFastKeyRef.current = "";
       trucRef.current = null;
       netDayRef.current = null;
       if (renderer.domElement.parentNode === container) {
@@ -7944,6 +10437,8 @@ export function Scene3DWorkspace({
           "__geo3d_axes_visible",
           "__geo3d_rendered_object_ids",
           "__geo3d_geometry_build_count",
+          "__geo3d_perf_stats",
+          "__geo3d_reset_perf_stats",
           "__geo3d_contract_reference_ids",
           "__geo3d_hovered_object_id",
           "__geo3d_hovered_section_id",
@@ -7980,10 +10475,7 @@ export function Scene3DWorkspace({
   useEffect(() => {
     const nhom = nhanChungRef.current;
     if (!nhom) return;
-    for (const con of [...nhom.children]) {
-      nhom.remove(con);
-      disposeScene3DObject(con);
-    }
+    const oldChildren = [...nhom.children];
     // Review I1: cộng đoạn vuông góc PHỤ của điểm hình chiếu đã có mặt ở bước này — cùng cách vẽ, chân do backend phát.
     const diemToanCanh = diemHuuHan(scene.objects);
     // Mặt phẳng "chỉ để đo" (`measurementOnlyPlanes`: mặt của chính khối, ẩn khỏi khung vì đã có trên hình) vẫn là chủ
@@ -8002,73 +10494,81 @@ export function Scene3DWorkspace({
       && scene.objects.some((o) => o.id === id && o.annotation?.kind === "angle");
     const ds = [...tuSoDo, ...tuChieu]
       .filter((w) => !laDapSoAn(w.vai === "hinh_chieu" ? w.id.slice("perpendicular:".length) : w.id));
-    const doanCo = doanDaVe(scene.objects);
-    const diemCoTen = objectsAt(scene, buoc).flatMap((o) => (o.type === "point3" && o.xyz ? [toVec3(o.xyz)] : []));
-    for (const w of ds) {
-      const chuId = w.vai === "hinh_chieu" ? w.id.slice("perpendicular:".length) : w.id;
-      const ptWitness = w.vai === "hinh_chieu"
-        ? scene.objects.find((x) => x.id === chuId)?.perpendicular_witness
-        : undefined;
-      const coveredByVisiblePerpSeg =
-        w.vai === "hinh_chieu"
-        && scene.objects.some((o) => {
-          if (o.type !== "segment3" || !coMatNhan.has(o.id)) return false;
-          const pw = o.perpendicular_witness ?? o.annotation?.witness;
-          if (!pw) return false;
-          const segRefs = o.endpoint_ids ?? o.depends ?? [];
-          const matchesFoot = pw.foot_id === chuId || segRefs.includes(chuId);
-          if (!matchesFoot) return false;
-          if (ptWitness?.from) {
-            const matchesFrom = pw.from === ptWitness.from || segRefs.includes(ptWitness.from);
-            if (!matchesFrom) return false;
-          }
-          if (ptWitness?.on && pw.on && pw.on !== ptWitness.on) {
-            return false;
-          }
-          return true;
-        });
-      if (coveredByVisiblePerpSeg) continue;
-      if (w.vai === "khoang_cach") {
-        const coveredByDistSeg = scene.objects.some((o) => {
-          if (o.type !== "segment3" || !coMatNhan.has(o.id)) return false;
-          const pw = o.perpendicular_witness ?? o.annotation?.witness;
-          if (!pw) return false;
-          const pa = o.point_a ?? o.endpoints?.[0];
-          const pb = o.point_b ?? o.endpoints?.[1];
-          if (!pa || !pb) return false;
-          const va = toVec3(pa), vb = toVec3(pb);
-          const dFromA = Math.hypot(va[0] - w.from[0], va[1] - w.from[1], va[2] - w.from[2]);
-          const dFootB = Math.hypot(vb[0] - w.foot[0], vb[1] - w.foot[1], vb[2] - w.foot[2]);
-          const dFromB = Math.hypot(vb[0] - w.from[0], vb[1] - w.from[1], vb[2] - w.from[2]);
-          const dFootA = Math.hypot(va[0] - w.foot[0], va[1] - w.foot[1], va[2] - w.foot[2]);
-          return (dFromA < 1e-4 && dFootB < 1e-4) || (dFromB < 1e-4 && dFootA < 1e-4);
-        });
-        if (coveredByDistSeg) continue;
-      }
-      const t = tang?.get(chuId);
-      const dangDungDiem = !tang && tapNoiBat.has(chuId) && loaiRef.current.get(chuId) === "point3";
-      const mauGocNhanChung = mauNhanChung(w.vai);
-      const mau = (t && t !== "boi_canh") || dangDungDiem
-        ? modulateSemanticColor(mauGocNhanChung, "selected")
-        : undefined;
-      const diu = Boolean(tang && !t);
-      nhom.add(vatNhanChung(w, diemToanCanh, mau, diu, doanCo, diemCoTen));
-    }
-    if (typeof window !== "undefined") (window as any).__geo3d_witness_ids = ds.map((w) => w.id);
-    // Semantic-to-Scene3D: phép dựng của góc đề hỏi, từ bước kết luận của đại lượng (không lộ con số).
     const coMat = new Set(objectsAt(scene, buoc).map((o) => o.id));
     const dungGoc = angleConstructionsAt(scene, buoc, coMat);
-    for (const g of dungGoc) nhom.add(vatDungGoc(g, diemToanCanh, doanCo));
-    if (typeof window !== "undefined") (window as any).__geo3d_angle_construction_ids = dungGoc.map((g) => g.id);
-    // Đường cao của hình chóp mà thể tích dùng (chân = hình chiếu chính xác; giao tuyến của mặt bên ⟂ đáy): cùng cách vẽ
-    // với đoạn vuông góc của nhân chứng — nét đứt đỉnh → chân, dấu vuông góc, phần kéo dài cạnh đáy khi chân ở ngoài.
     const duongCao = altitudeConstructionsAt(scene, buoc, coMat);
-    for (const h of duongCao) {
-      nhom.add(vatNhanChung({ id: `altitude:${h.id}`, vai: "hinh_chieu", from: h.from, foot: h.foot, u: h.u, v: h.v, uTo: h.uTo },
-        diemToanCanh, undefined, false, doanCo, diemCoTen));
+    const hasWork = ds.length > 0 || dungGoc.length > 0 || duongCao.length > 0;
+    if (hasWork) {
+      const doanCo = doanDaVe(scene.objects);
+      const diemCoTen = objectsAt(scene, buoc).flatMap((o) => (o.type === "point3" && o.xyz ? [toVec3(o.xyz)] : []));
+      for (const w of ds) {
+        const chuId = w.vai === "hinh_chieu" ? w.id.slice("perpendicular:".length) : w.id;
+        const ptWitness = w.vai === "hinh_chieu"
+          ? scene.objects.find((x) => x.id === chuId)?.perpendicular_witness
+          : undefined;
+        const coveredByVisiblePerpSeg =
+          w.vai === "hinh_chieu"
+          && scene.objects.some((o) => {
+            if (o.type !== "segment3" || !coMatNhan.has(o.id)) return false;
+            const pw = o.perpendicular_witness ?? o.annotation?.witness;
+            if (!pw) return false;
+            const segRefs = o.endpoint_ids ?? o.depends ?? [];
+            const matchesFoot = pw.foot_id === chuId || segRefs.includes(chuId);
+            if (!matchesFoot) return false;
+            if (ptWitness?.from) {
+              const matchesFrom = pw.from === ptWitness.from || segRefs.includes(ptWitness.from);
+              if (!matchesFrom) return false;
+            }
+            if (ptWitness?.on && pw.on && pw.on !== ptWitness.on) {
+              return false;
+            }
+            return true;
+          });
+        if (coveredByVisiblePerpSeg) continue;
+        if (w.vai === "khoang_cach") {
+          const coveredByDistSeg = scene.objects.some((o) => {
+            if (o.type !== "segment3" || !coMatNhan.has(o.id)) return false;
+            const pw = o.perpendicular_witness ?? o.annotation?.witness;
+            if (!pw) return false;
+            const pa = o.point_a ?? o.endpoints?.[0];
+            const pb = o.point_b ?? o.endpoints?.[1];
+            if (!pa || !pb) return false;
+            const va = toVec3(pa), vb = toVec3(pb);
+            const dFromA = Math.hypot(va[0] - w.from[0], va[1] - w.from[1], va[2] - w.from[2]);
+            const dFootB = Math.hypot(vb[0] - w.foot[0], vb[1] - w.foot[1], vb[2] - w.foot[2]);
+            const dFromB = Math.hypot(vb[0] - w.from[0], vb[1] - w.from[1], vb[2] - w.from[2]);
+            const dFootA = Math.hypot(va[0] - w.foot[0], va[1] - w.foot[1], va[2] - w.foot[2]);
+            return (dFromA < 1e-4 && dFootB < 1e-4) || (dFromB < 1e-4 && dFootA < 1e-4);
+          });
+          if (coveredByDistSeg) continue;
+        }
+        const t = tang?.get(chuId);
+        const dangDungDiem = !tang && tapNoiBat.has(chuId) && loaiRef.current.get(chuId) === "point3";
+        const mauGocNhanChung = mauNhanChung(w.vai);
+        const mau = (t && t !== "boi_canh") || dangDungDiem
+          ? modulateSemanticColor(mauGocNhanChung, "selected")
+          : undefined;
+        const diu = Boolean(tang && !t);
+        nhom.add(vatNhanChung(w, diemToanCanh, mau, diu, doanCo, diemCoTen));
+      }
+      for (const g of dungGoc) nhom.add(vatDungGoc(g, diemToanCanh, doanCo));
+      for (const h of duongCao) {
+        nhom.add(vatNhanChung({ id: `altitude:${h.id}`, vai: "hinh_chieu", from: h.from, foot: h.foot, u: h.u, v: h.v, uTo: h.uTo },
+          diemToanCanh, undefined, false, doanCo, diemCoTen));
+      }
     }
-    if (typeof window !== "undefined") (window as any).__geo3d_altitude_construction_ids = duongCao.map((h) => h.id);
-    scheduleCommitRender();
+    for (const con of oldChildren) {
+      nhom.remove(con);
+      disposeScene3DObject(con);
+    }
+    if (typeof window !== "undefined") {
+      (window as any).__geo3d_witness_ids = ds.map((w) => w.id);
+      (window as any).__geo3d_angle_construction_ids = dungGoc.map((g) => g.id);
+      (window as any).__geo3d_altitude_construction_ids = duongCao.map((h) => h.id);
+    }
+    if (hasWork || oldChildren.length > 0) {
+      scheduleCommitRender();
+    }
   }, [scene, buoc, nhanSoDo, coMatNhan, tuongTac, tang, tapNoiBat, annotationView.hiddenIds, webglEpoch]);
 
   const heSoDiuLuoi = useMemo(() => {
@@ -8100,18 +10600,26 @@ export function Scene3DWorkspace({
   useEffect(() => {
     const nhom = luoiRef.current;
     if (!nhom) return;
-    for (const con of [...nhom.children]) {
+    if (!gridShown && nhom.children.length === 0) {
+      if (typeof window !== "undefined") {
+        (window as any).__geo3d_grid_visible = false;
+        (window as any).__geo3d_grid_subordinated = heSoDiuLuoi < 1;
+      }
+      return;
+    }
+    const oldChildren = [...nhom.children];
+    // Lưới nằm dưới hình NGƯỜI HỌC THẤY: lấy toạ độ sau phép xoay hiển thị (nhóm lưới không xoay).
+    const diem = gridShown ? diemHuuHan(scene.objects).map((p) => xoay(p, qHienThi)) : [];
+    if (gridShown && diem.length > 0) {
+      nhom.add(dungLuoiNenSuPham(diem, heSoDiuLuoi));
+    }
+    for (const con of oldChildren) {
       nhom.remove(con);
       con.traverse((x) => {
         const l = x as THREE.LineSegments;
         l.geometry?.dispose?.();
         (l.material as THREE.Material | undefined)?.dispose?.();
       });
-    }
-    // Lưới nằm dưới hình NGƯỜI HỌC THẤY: lấy toạ độ sau phép xoay hiển thị (nhóm lưới không xoay).
-    const diem = diemHuuHan(scene.objects).map((p) => xoay(p, qHienThi));
-    if (gridShown && diem.length > 0) {
-      nhom.add(dungLuoiNenSuPham(diem, heSoDiuLuoi));
     }
     if (typeof window !== "undefined") {
       (window as any).__geo3d_grid_visible = nhom.children.length > 0;
@@ -8123,12 +10631,15 @@ export function Scene3DWorkspace({
   useEffect(() => {
     const nhom = trucRef.current;
     if (!nhom) return;
-    for (const con of [...nhom.children]) {
-      nhom.remove(con);
-      disposeScene3DObject(con);
+    if (!axesShown && nhom.children.length === 0) {
+      if (typeof window !== "undefined") {
+        (window as any).__geo3d_axes_visible = false;
+      }
+      return;
     }
-    const diem = diemHuuHan(scene.objects).map((p) => xoay(p, qHienThi));
+    const oldChildren = [...nhom.children];
     if (axesShown) {
+      const diem = diemHuuHan(scene.objects).map((p) => xoay(p, qHienThi));
       const hienTaiTruc = objectsAt(scene, buoc);
       const hasExplicitOriginLabel = hienTaiTruc.some((o) => {
         if (o.type !== "point3" || !o.xyz || kyHieu(o) === null) return false;
@@ -8153,6 +10664,10 @@ export function Scene3DWorkspace({
         }
       }
       nhom.add(dungTrucOxyzSuPham(diem, { hasExplicitOriginLabel, activeSegments }));
+    }
+    for (const con of oldChildren) {
+      nhom.remove(con);
+      disposeScene3DObject(con);
     }
     if (typeof window !== "undefined") {
       (window as any).__geo3d_axes_visible = nhom.children.length > 0;
@@ -8182,10 +10697,11 @@ export function Scene3DWorkspace({
     };
   }, [webglFailed]);
 
-  // Đổi bước ⇒ dựng lại nội dung nhóm gốc. Rẻ vì cảnh nhỏ (≤ vài chục mesh).
+  // Đổi bước / cấu trúc ⇒ dựng lại nội dung nhóm gốc; kéo khám phá cùng topology ⇒ vá tại chỗ (build-before-dispose khi cần đổi từng vật).
   useEffect(() => {
     const goc = rootRef.current;
     if (!goc) return;
+    const structTuongTac = tuongTacRef.current;
     if (lastNetDaySceneKeyRef.current !== sceneIdentityKey && netDayRef.current) {
       disposeScene3DObject(netDayRef.current);
       for (const con of [...netDayRef.current.children]) {
@@ -8194,48 +10710,29 @@ export function Scene3DWorkspace({
       netDayRef.current.userData = {};
       lastNetDaySceneKeyRef.current = sceneIdentityKey;
     }
-    goc.quaternion.copy(qHienThi);
-    nhanChungRef.current?.quaternion.copy(qHienThi);
-    goc.userData.spanPoolsWarmed = false;
-    for (const con of [...goc.children]) {
-      goc.remove(con);
-      disposeScene3DObject(con);
-    }
-    viTriNhan.current.clear();
-    viTriMatPhang.current.clear();
-    gocMatPhangRef.current.clear();
-    const noiBat = tapNoiBat;
-    // MỘT thẩm quyền "vật nào đang có mặt", dùng chung với cây phân rã.
-    //
-    // Bản trước hỏi thẳng `objectsAt` ở đây còn cây hỏi `entitiesPresentAt`.
-    // Hai phép khác nhau: mặt và cạnh KHÔNG có sự kiện timeline riêng, nên
-    // `objectsAt` bỏ chúng ra — cây liệt kê được mặt mà khung nhìn không dựng
-    // mặt nào, và raycast chỉ còn trúng khối. Demo tay bắt đúng chuyện đó.
+    const oldGocChildren = [...goc.children];
+    const stepNoiBat = new Set([...stepHighlightTargets.newIds, ...geometryHighlightedAt(scene, buoc)]);
     const daTonTai = entitiesPresentAt(scene, buoc, objectsAt);
     const hienTai = scene.objects.filter((o) => daTonTai.has(o.id));
     const progressById = new Map(
       (scene.formation?.steps[buoc]?.geometry_progress ?? [])
         .map((progress) => [progress.object_id, progress]),
     );
-    // Cạnh chuẩn tô QUA vật khác (đoạn/đáy trùng cạnh) mang màu tầng của vật ấy;
-    // hai vật cùng trỏ một cạnh thì tầng mạnh hơn thắng. Ngữ cảnh cấu trúc
-    // không tô cạnh nào — nét của nó giữ mực trung tính (w11).
-    const tangCua = (id: string) => tang?.get(id);
     const vatTheoId = new Map(scene.objects.map((x) => [x.id, x]));
-    const mucMau = (id: string) => {
-      const src = vatTheoId.get(id);
-      return src
-        ? classifySceneObjectSemantics(scene, src, buoc, id, null).strokeColor
-        : modulateSemanticColor(MAU.canh, "selected");
-    };
-    const doManh = (id: string) => ["trung_gian", "du_kien_so", "dich"].indexOf(tangCua(id) ?? "");
     const seDung = hienTai.filter(
       (o) =>
-        isVisible(tuongTac, o.id, daTonTai)
+        isVisible(structTuongTac, o.id, daTonTai)
         && veTrenKhung(o)
-        && !anPhu.has(o.id)
+        && !neutralAnPhu.has(o.id)
         && !ungroundedPts.has(o.id)
-        && (stepVisualRoles.get(o.id)?.visible ?? true),
+        && (neutralStepVisualRoles.get(o.id)?.visible ?? true),
+    );
+    const hiddenAuxOrRoleCandidates = hienTai.filter(
+      (o) =>
+        isVisible(structTuongTac, o.id, daTonTai)
+        && veTrenKhung(o)
+        && !ungroundedPts.has(o.id)
+        && (neutralAnPhu.has(o.id) || neutralStepVisualRoles.get(o.id)?.visible === false),
     );
     const laCanhNguNghiaMacDinh = (id: string) => {
       const src = vatTheoId.get(id);
@@ -8263,56 +10760,23 @@ export function Scene3DWorkspace({
         return src ? classifySceneObjectSemantics(scene, src, buoc).strokeColor : MAU.canh;
       },
     );
-    const isActiveAuxCarrierOnSolidEdge = (id: string) => {
-      if (hasSelection || !stepHighlightTargets.newIds.has(id)) return false;
-      const src = vatTheoId.get(id);
-      if (!src || src.type !== "line3") return false;
-      const spanMode = resolveLineDisplaySpan(scene, src, seDung).mode;
-      return spanMode === "clamped_segment" || spanMode === "extended_ray";
-    };
-    const { ca: canonicalHighlights, khuc: highlightKhuc } = toSangCanhChuan(
-      [...hienTai].sort((a, b) => doManh(a.id) - doManh(b.id)),
-      (id) => (hasSelection && tapChon.has(id) && tangCua(id) !== "boi_canh") || isActiveAuxCarrierOnSolidEdge(id),
-      (id, edgeId) => {
-        const baseEdgeHex = edgeId ? (defaultEdgeColors.get(edgeId) ?? defaultKhuc.get(edgeId)?.mau) : undefined;
-        if (baseEdgeHex !== undefined) return modulateSemanticColor(baseEdgeHex, "selected");
-        if (laCanhNguNghiaMacDinh(id)) return mucMau(id);
-        return modulateSemanticColor(MAU.canh, "selected");
-      },
-    );
-    const khucToSang = new Map<string, KhucToSang>([...defaultKhuc, ...highlightKhuc]);
     const buocTrungGian = !isLastGeometryStep(scene, buoc);
-    if (!hasSelection && buocTrungGian) {
-      for (const depId of stepHighlightTargets.depIds) {
-        if (depId.includes("::edge:") && !canonicalHighlights.has(depId)) {
-          const baseEdgeHex = defaultEdgeColors.get(depId) ?? MAU.canh;
-          canonicalHighlights.set(depId, modulateSemanticColor(baseEdgeHex, "selected"));
-        }
-      }
-    }
-    // Quan sát cho bằng chứng playback: vật nào THỰC SỰ được dựng lên khung ở
-    // bước này (thiết diện đang hình thành kèm số cạnh đã hiện).
     const daDung: string[] = [];
-    /* Nền hình học để cắt mặt phẳng vô hạn: lấy từ vật ĐANG HIỆN, không từ cả
-       cảnh. Bước 1 chưa có khối thì miếng mặt phẳng cũng chưa được phình ra
-       ôm một khối chưa xuất hiện — mắt đọc đúng thứ tự dựng. */
     const diemNen = diemHuuHan(seDung);
     const coHinhCong = seDung.some((x) => x.render === "circle" || x.render === "ellipse" || x.render === "curved_solid");
     const idSeDung = new Set(seDung.map((o) => o.id));
-    const khoaDich = (id: string) => visualTransformOf(tuongTac, scene, id).translate.join(",");
+    const khoaDich = (id: string) => visualTransformOf(structTuongTac, scene, id).translate.join(",");
     const nhuong = doanNhuongCanh(seDung, khoaDich);
     const primaryWitnessFootIds = new Set<string>();
-    if (!hasSelection) {
-      for (const cand of seDung) {
-        if (cand.type !== "segment3" && cand.type !== "line3") continue;
-        if (stepVisualRoles.get(cand.id)?.role !== "PRIMARY") continue;
-        if (!(cand.perpendicular_witness || cand.annotation?.witness)) continue;
-        if (classifyCurvedSegmentRole(scene, cand)) continue;
-        for (const depId of [...(cand.depends ?? []), ...(cand.endpoint_ids ?? [])]) {
-          const depObj = vatTheoId.get(depId);
-          if (depObj?.type === "point3" && depObj.origin === "derived") {
-            primaryWitnessFootIds.add(depId);
-          }
+    for (const cand of seDung) {
+      if (cand.type !== "segment3" && cand.type !== "line3") continue;
+      if (neutralStepVisualRoles.get(cand.id)?.role !== "PRIMARY") continue;
+      if (!(cand.perpendicular_witness || cand.annotation?.witness)) continue;
+      if (classifyCurvedSegmentRole(scene, cand)) continue;
+      for (const depId of [...(cand.depends ?? []), ...(cand.endpoint_ids ?? [])]) {
+        const depObj = vatTheoId.get(depId);
+        if (depObj?.type === "point3" && depObj.origin === "derived") {
+          primaryWitnessFootIds.add(depId);
         }
       }
     }
@@ -8330,18 +10794,63 @@ export function Scene3DWorkspace({
         canhThietDienDaDung.push({ a: ptsSec[i], b: ptsSec[(i + 1) % ptsSec.length], dich: dichSec });
       }
     }
-    for (const o of seDung) {
-      const qMp = o.type === "plane3" ? quyetDinhMatPhang.get(o.id) : undefined;
-      if (qMp && !qMp.visible) continue;
-      if (
-        o.type === "polygon3"
-        && isCoordinatePlaneInterceptPolygon(scene, o)
-        && !(hasSelection && tapChon.has(o.id))
-      ) {
+    const hiddenCandidateSet = new Set(hiddenAuxOrRoleCandidates.map((x) => x.id));
+    const buildCandidates = [...seDung, ...hiddenAuxOrRoleCandidates];
+    const topoSig = explorationTopologySigRef.current;
+    const rawDirtyIds = explorationDirtyIdsRef.current;
+    const effectiveDirtyIds = rawDirtyIds ? new Set<string>(rawDirtyIds) : new Set<string>();
+    if (effectiveDirtyIds.size > 0) {
+      for (const o of buildCandidates) {
+        if (o.type !== "plane3") continue;
+        if (seDung.some((x) => (x.depends ?? []).includes(o.id) && effectiveDirtyIds.has(x.id))) {
+          effectiveDirtyIds.add(o.id);
+        }
+      }
+    }
+    const structFastKey = [
+      sceneIdentityKey,
+      buoc,
+      structuralInteractionKey,
+      topoSig ?? "NONE",
+      auxiliaryShown ? 1 : 0,
+      xray ? 1 : 0,
+      shellShown ? 1 : 0,
+      planeShown ? 1 : 0,
+      sectionShown ? 1 : 0,
+      shellOpacityPct ?? 12,
+      planeOpacityPct ?? 8,
+      rightAnglesShown ? 1 : 0,
+      dashedHiddenShown ? 1 : 0,
+      webglEpoch,
+      seDung.map((x) => x.id).join(","),
+      hiddenAuxOrRoleCandidates.map((x) => x.id).join(","),
+      [...nhuong].sort().join(","),
+      [...stepHighlightTargets.newIds].sort().join(","),
+      [...stepHighlightTargets.depIds].sort().join(","),
+    ].join("::");
+    const prevPickIndex = goc.userData.pickIndex as ScenePickIndex | undefined;
+    const multiSolidDirty = dsKhoiId.length > 1 && (
+      dsKhoiId.some((id) => effectiveDirtyIds.has(id))
+      || seDung.some((s) => s.type === "section" && effectiveDirtyIds.has(s.id))
+    );
+    const canIncrementalPatch = Boolean(
+      topoSig
+      && lastStructFastKeyRef.current === structFastKey
+      && effectiveDirtyIds.size > 0
+      && builtObjMapRef.current.size > 0
+      && oldGocChildren.length > 0
+      && prevPickIndex
+      && !multiSolidDirty,
+    );
+
+    const prepareCandidate = (o: SceneObject) => {
+      const qMp = o.type === "plane3" ? neutralQuyetDinhMatPhang.get(o.id) : undefined;
+      let hiddenUnlessSelected = hiddenCandidateSet.has(o.id) || Boolean(qMp && !qMp.visible);
+      if (o.type === "polygon3" && isCoordinatePlaneInterceptPolygon(scene, o)) {
         const polyPts = (o.polygon ?? o.vertices ?? []).map((v) => toVec3(v));
         const coveredByVisiblePlane = polyPts.length >= 3 && seDung.some((pl) => {
           if (pl.type !== "plane3" || !pl.point || !pl.normal) return false;
-          const qPl = quyetDinhMatPhang.get(pl.id);
+          const qPl = neutralQuyetDinhMatPhang.get(pl.id);
           if (qPl && !qPl.visible) return false;
           const p0 = toVec3(pl.point);
           const nRaw = toVec3(pl.normal);
@@ -8353,31 +10862,97 @@ export function Scene3DWorkspace({
             ) <= 1e-3,
           );
         });
-        if (coveredByVisiblePlane) continue;
+        if (coveredByVisiblePlane) hiddenUnlessSelected = true;
       }
       const progress = progressById.get(o.id);
       const progressCha = o.parent ? progressById.get(o.parent) : undefined;
-      if (o.type === "face" && progressCha && (!progressCha.closed || !progressCha.fill_visible)) continue;
-      if (o.type === "edge" && progressCha && !progressCha.visible_edge_ids.includes(o.id)) continue;
+      if (o.type === "face" && progressCha && (!progressCha.closed || !progressCha.fill_visible)) return null;
+      if (o.type === "edge" && progressCha && !progressCha.visible_edge_ids.includes(o.id)) return null;
       if (o.type === "point3" && o.parent && o.id.includes("::vertex:")) {
         if (progressCha && !progressCha.closed && Number(o.id.split(":vertex:")[1]) > progressCha.visible_edge_ids.length) {
-          continue;
+          return null;
         }
-        if ((o.depends ?? []).some((d) => idSeDung.has(d)) && !(hasSelection && tapChon.has(o.id))) continue;
+        if ((o.depends ?? []).some((d) => idSeDung.has(d))) hiddenUnlessSelected = true;
       }
-      let renderObject = (nhuong.has(o.id) && !(hasSelection && tapChon.has(o.id))) ? { ...o, display_role: "hit_proxy" } as SceneObject : o;
+      let renderObject = nhuong.has(o.id) ? { ...o, display_role: "hit_proxy" } as SceneObject : o;
       renderObject = resolveStepPolygonBoundaryOwnership(renderObject, seDung, khoaDich);
       if (o.type === "face" && o.parent && idSeDung.has(o.parent) && khoaDich(o.id) === khoaDich(o.parent)) {
         renderObject = { ...renderObject, display_role: "hit_proxy" };
       }
       if (o.type === "section" && progress && o.polygon) {
         const theoBuoc = vatThietDienTaiBuoc(o, progress);
-        if (!theoBuoc) continue;
+        if (!theoBuoc) return null;
         renderObject = theoBuoc;
       }
-      const sangBuoc = noiBat.has(o.id)
-        || (o.type === "point3" && Boolean(o.parent && noiBat.has(o.parent) && progressCha && !progressCha.closed));
-      const coThietDienDong = o.render === "surface" && tuongTac.selected_id !== o.id && seDung.some((x) =>
+      const sangBuoc = stepNoiBat.has(o.id)
+        || (o.type === "point3" && Boolean(o.parent && stepNoiBat.has(o.parent) && progressCha && !progressCha.closed));
+      const roleEntry = neutralStepVisualRoles.get(o.id);
+      const isSpatialWitnessGoal =
+        (o.type === "segment3" || o.type === "line3")
+        && Boolean(o.perpendicular_witness || o.annotation?.witness)
+        && !classifyCurvedSegmentRole(scene, o);
+      const neutralSelectionEmphasis: TangNhanManh | boolean =
+        (roleEntry?.role === "PRIMARY"
+          && (o.type === "point3"
+            || isSpatialWitnessGoal
+            || (buocTrungGian && (o.type === "segment3" || o.type === "line3"))))
+        || (o.type === "point3" && primaryWitnessFootIds.has(o.id))
+          ? "dich"
+          : false;
+      const laMatBienKhoiCha = Boolean(
+        o.type === "polygon3" && o.parent && (o.display_group ?? []).includes("face") && idSeDung.has(o.parent),
+      );
+      const thuocThietDienCha = Boolean(
+        o.parent && scene.objects.some((p) => p.id === o.parent && (p.type === "section" || vaiTroMien(p) === "section")),
+      );
+      const laDaGiacChanOxyz = o.type === "polygon3" && isCoordinatePlaneInterceptPolygon(scene, o);
+      const laMienThietDienKetQua =
+        o.type === "circle3"
+          ? classifyCircleSemanticRole(scene, o) === "RESULT_SECTION"
+          : vaiTroMien(o) === "section" && !isAuxiliaryExplanatoryPolygon(scene, o) && !laDaGiacChanOxyz;
+      let neutralBaseVisible = true;
+      if (!planeShown && laDaGiacChanOxyz) {
+        neutralBaseVisible = false;
+      }
+      if (
+        !sectionShown
+        && !laMatBienKhoiCha
+        && !laDaGiacChanOxyz
+        && (o.type === "section" || laMienThietDienKetQua || thuocThietDienCha || isIntersectionLineOrSegment(o, scene))
+      ) {
+        neutralBaseVisible = false;
+      }
+      const bd = visualTransformOf(structTuongTac, scene, o.id);
+      return {
+        o,
+        qMp,
+        hiddenUnlessSelected,
+        progressCha,
+        renderObject,
+        sangBuoc,
+        roleEntry,
+        neutralSelectionEmphasis,
+        laMatBienKhoiCha,
+        neutralBaseVisible,
+        bd,
+      };
+    };
+
+    const buildCandidateObject = (prep: NonNullable<ReturnType<typeof prepareCandidate>>) => {
+      const {
+        o,
+        qMp,
+        hiddenUnlessSelected,
+        progressCha,
+        sangBuoc,
+        roleEntry,
+        neutralSelectionEmphasis,
+        laMatBienKhoiCha,
+        neutralBaseVisible,
+        bd,
+      } = prep;
+      let { renderObject } = prep;
+      const coThietDienDong = o.render === "surface" && seDung.some((x) =>
         (x.type === "section" || x.type === "circle3" || x.type === "ellipse3")
         && x.depends.includes(o.id)
         && x.closed !== false && (progressById.get(x.id)?.closed ?? true),
@@ -8402,40 +10977,22 @@ export function Scene3DWorkspace({
         : o.render === "surface" && diemMp.length >= 3
           ? diemMp
           : diemNen;
-      const roleEntry = stepVisualRoles.get(o.id);
-      const isSpatialWitnessGoal =
-        (o.type === "segment3" || o.type === "line3")
-        && Boolean(o.perpendicular_witness || o.annotation?.witness)
-        && !classifyCurvedSegmentRole(scene, o);
-      const selectionEmphasis = tang
-        ? tang.get(o.id) ?? false
-        : (
-            (roleEntry?.role === "PRIMARY"
-              && (o.type === "point3"
-                || isSpatialWitnessGoal
-                || (buocTrungGian && (o.type === "segment3" || o.type === "line3"))))
-            || (o.type === "point3" && primaryWitnessFootIds.has(o.id))
-              ? "dich"
-              : false
-          );
       const auxSurface = isAuxiliaryExplanatoryPolygon(scene, o);
       const sphereRef =
         o.type === "curved_solid" && o.curved_kind === "ball"
           ? shouldShowSphereReferenceEquator(scene, o, auxiliaryShown, seDung)
           : dsKhoiId.length === 1;
       if (o.type === "curved_solid" && o.curved_kind === "ball") {
-        // Cờ UI chỉ cho lần dựng này: gắn vào BẢN SAO, không ghi vào đối tượng Scene3D của envelope (đó là dữ liệu có
-        // thẩm quyền, được băm làm định danh cảnh và được lưu vào lịch sử).
         renderObject = { ...renderObject, _auxiliaryShown: auxiliaryShown } as SceneObject;
       }
       const obj = buildObject3D(
         renderObject,
-        selectionEmphasis,
+        false,
         banKinhBamDiem(KHOANG_CAM_MAC_DINH),
         diemChoVat,
         undefined,
-        canonicalHighlights,
-        khucToSang,
+        defaultEdgeColors,
+        defaultKhuc,
         xray,
         vaiKhoiTheoId.get(o.id) ?? vaiKhoiTheoId.get(o.parent ?? "") ?? "primary",
         coThietDienDong,
@@ -8447,7 +11004,7 @@ export function Scene3DWorkspace({
         daGiacNghienCuu,
         seDung,
       );
-      if (!obj) continue;
+      if (!obj) return null;
       const stepRole: "new" | "dep" | undefined = stepHighlightTargets.newIds.has(o.id)
         ? "new"
         : stepHighlightTargets.depIds.has(o.id)
@@ -8502,12 +11059,15 @@ export function Scene3DWorkspace({
           }
         });
       }
-      // All steps (the circle's own step decides, #31), but only circles the user has not hidden or isolated away and
-      // drawn at the same display translation: otherwise the solid would lose a cap nobody draws.
-      if (o.type === "curved_solid") boVanhDayTrung(obj, o, scene.objects.filter((x) => !tuongTac.hidden_ids.includes(x.id)
-        && (!tuongTac.isolated_ids.length || tuongTac.isolated_ids.includes(x.id)) && khoaDich(x.id) === khoaDich(o.id)));
+      if (o.type === "curved_solid") {
+        boVanhDayTrung(obj, o, scene.objects.filter((x) =>
+          !structTuongTac.hidden_ids.includes(x.id)
+          && (!structTuongTac.isolated_ids.length || structTuongTac.isolated_ids.includes(x.id))
+          && khoaDich(x.id) === khoaDich(o.id)));
+      }
       const chiSoKhoi = dsKhoiId.indexOf(o.id);
       const dichVat = khoaDich(o.id);
+      let laKhoiPhuCoincidentHidden = false;
       if (dsKhoiId.length > 1 && chiSoKhoi >= 0) {
         const laKhoiPhu = chiSoKhoi > 0;
         if (laKhoiPhu) {
@@ -8534,6 +11094,7 @@ export function Scene3DWorkspace({
               return canhKhoiDaDung.some((c) => c.dich === dichVat && diemTrenDoan(vp, c.a, c.b));
             });
             if (namTrongKhoiChinh) {
+              laKhoiPhuCoincidentHidden = true;
               for (const c of [...obj.children]) {
                 if (c.userData?.chieuSau) {
                   obj.remove(c);
@@ -8559,58 +11120,14 @@ export function Scene3DWorkspace({
               (c) => c.dich === dichVat && diemTrenDoan(edge.a, c.a, c.b) && diemTrenDoan(edge.b, c.a, c.b),
             );
             if ((trungCanhChinh || trungCanhThietDien) && !child.userData.highlighted && !child.userData.khuc) {
+              child.userData.baseDuplicateHidden = true;
               child.visible = false;
-            }
-          });
-        }
-      }
-      if (tang && !tang.has(o.id)) {
-        lamDiu(obj);   // ngoài chuỗi nhân quả
-      } else if (
-        !tang
-        && o.type !== "plane3"
-        && o.type !== "solid"
-        && o.type !== "curved_solid"
-        && roleEntry
-        && roleEntry.opacityScale > 0
-        && roleEntry.opacityScale < 1
-      ) {
-        lamDiu(obj, roleEntry.opacityScale);
-      }
-      if (!tang && roleEntry) {
-        if (roleEntry.showPerpWitnessSymbol === false) {
-          obj.traverse((child) => {
-            if (
-              child.name === `perp_marker:${o.id}`
-              || child.name === `perp_marker_2:${o.id}`
-              || child.name === `perp_plane_ray:${o.id}`
-              || child.name === `witness_leg:${o.id}`
-              || Boolean(child.userData?.witness_leg)
-            ) {
-              child.userData.retiredByStepPolicy = true;
-              child.visible = false;
-            }
-          });
-        } else if (
-          typeof roleEntry.perpWitnessOpacityScale === "number"
-          && roleEntry.perpWitnessOpacityScale > 0
-          && roleEntry.perpWitnessOpacityScale < 1
-        ) {
-          obj.traverse((child) => {
-            if (
-              child.name === `perp_marker:${o.id}`
-              || child.name === `perp_marker_2:${o.id}`
-              || child.name === `perp_plane_ray:${o.id}`
-              || child.name === `witness_leg:${o.id}`
-              || Boolean(child.userData?.witness_leg)
-            ) {
-              lamDiu(child, roleEntry.perpWitnessOpacityScale);
             }
           });
         }
       }
       const hostSolidScale =
-        !tang && o.type === "solid" && roleEntry?.reason === "host_solid_section_context"
+        o.type === "solid" && roleEntry?.reason === "host_solid_section_context"
           ? roleEntry.opacityScale
           : 1;
       if (
@@ -8635,63 +11152,29 @@ export function Scene3DWorkspace({
           }
         });
       }
-      if (o.type === "plane3") {
-        const heSoMp = qMp?.opacityScale ?? 1;
-        if (!planeShown || planeOpacityPct === 0 || heSoMp <= 0) {
-          obj.visible = false;
-        } else if (typeof planeOpacityPct === "number" || heSoMp !== 1) {
-          const pctScale = typeof planeOpacityPct === "number" ? planeOpacityPct / 8 : 1;
-          const borderScale = (0.45 + 0.55 * pctScale) * heSoMp;
-          obj.traverse((child) => {
-            if (child.userData?.nonCanonicalLoop?.isPlaneBorder) {
-              child.userData.lamDiu = borderScale;
-              child.userData.planeBorderWidthScale =
-                qMp?.lifecycleStage === "attenuated_support" || qMp?.lifecycleStage === "consolidated_section_support"
-                  ? 0.76
-                  : 1;
-            }
-            const mesh = child as THREE.Mesh;
-            if (mesh.isMesh) {
-              const mat = mesh.material as THREE.MeshBasicMaterial | undefined;
-              if (!mat || mat.colorWrite === false) return;
-              if (typeof mesh.userData.basePlaneOpacity !== "number") {
-                mesh.userData.basePlaneOpacity = mat.opacity;
-              }
-              mat.opacity = Math.max(0.01, Math.min(0.95, (mesh.userData.basePlaneOpacity as number) * pctScale * heSoMp));
-              return;
-            }
-            const line = child as THREE.Line;
-            if (line.isLine && (line.name.startsWith("plane_border:") || line.name.startsWith("plane_corner_arc:"))) {
-              const lMat = line.material as THREE.LineBasicMaterial | undefined;
-              if (lMat && typeof lMat.opacity === "number") {
-                const minBorderOpacity = borderScale >= 0.2 ? 0.34 : 0.05;
-                lMat.opacity = Math.max(minBorderOpacity, Math.min(0.95, lMat.opacity * borderScale));
-              }
-            }
-          });
-        }
-      }
-      const laMatBienKhoiCha = Boolean(
-        o.type === "polygon3" && o.parent && (o.display_group ?? []).includes("face") && idSeDung.has(o.parent),
-      );
-      const thuocThietDienCha = Boolean(
-        o.parent && scene.objects.some((p) => p.id === o.parent && (p.type === "section" || vaiTroMien(p) === "section")),
-      );
-      const laDaGiacChanOxyz = o.type === "polygon3" && isCoordinatePlaneInterceptPolygon(scene, o);
-      const laMienThietDienKetQua =
-        o.type === "circle3"
-          ? classifyCircleSemanticRole(scene, o) === "RESULT_SECTION"
-          : vaiTroMien(o) === "section" && !isAuxiliaryExplanatoryPolygon(scene, o) && !laDaGiacChanOxyz;
-      if (!planeShown && laDaGiacChanOxyz) {
+      if (o.type === "plane3" && (!planeShown || planeOpacityPct === 0 || (qMp?.opacityScale ?? 1) <= 0)) {
         obj.visible = false;
+      } else {
+        obj.visible = neutralBaseVisible && !hiddenUnlessSelected;
       }
       if (
-        !sectionShown
-        && !laMatBienKhoiCha
-        && !laDaGiacChanOxyz
-        && (o.type === "section" || laMienThietDienKetQua || thuocThietDienCha || isIntersectionLineOrSegment(o, scene))
+        (o.type === "plane3" || laMatBienKhoiCha)
+        && ((planeShown && typeof planeOpacityPct === "number") || (qMp && qMp.opacityScale !== 1))
       ) {
-        obj.visible = false;
+        const factor = (typeof planeOpacityPct === "number" ? planeOpacityPct / 8 : 1) * (qMp?.opacityScale ?? 1);
+        obj.traverse((child) => {
+          const mesh = child as THREE.Mesh;
+          if (!mesh.isMesh) return;
+          const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+          for (const rawMat of mats) {
+            const mat = rawMat as THREE.MeshBasicMaterial | undefined;
+            if (!mat || mat.colorWrite === false) continue;
+            if (mesh.userData?.isPlaneCoreMesh || mesh.userData?.isPlaneSheetMesh || mesh.name.startsWith("polygon_fill:")) {
+              mesh.userData.planeOpacityFactor = factor;
+              mat.opacity = Math.max(0.005, Math.min(0.9, mat.opacity * factor));
+            }
+          }
+        });
       }
       if (xray && (o.type === "point3" || o.type === "plane3" || o.type === "section")) {
         obj.traverse((child) => {
@@ -8705,25 +11188,25 @@ export function Scene3DWorkspace({
           }
         });
       }
-      const bd = visualTransformOf(tuongTac, scene, o.id);
       datViTriTrinhBay(obj, bd);
-      goc.add(obj);
-      daDung.push(renderObject.polygon && o.type === "section"
-        ? `${o.id}#${renderObject.polygon.length}${renderObject.closed ? "c" : ""}`
-          + `${renderObject.fill_visible ? "f" : ""}` : o.id);
-      // Chỉ ĐIỂM mang nhãn `.geo3d-label`. Mặt phẳng có ký hiệu (`notation`) do backend phát
-      // được gắn nhãn `.geo3d-nhan-mp` riêng ở diềm mở rộng của tấm mặt phẳng.
+      captureSelectionObjectBaselines(obj);
+      const meta: SelectionObjectMeta = {
+        id: o.id,
+        o,
+        renderObject,
+        progressClosed: progressCha?.closed,
+        hiddenUnlessSelected,
+        neutralBaseVisible,
+        neutralSelectionEmphasis,
+        laKhoiPhuCoincidentHidden,
+      };
+      obj.userData.selectionObjectMeta = meta;
       if (o.type === "point3" && o.xyz) {
         const [x, y, z] = toVec3(o.xyz);
         viTriNhan.current.set(o.id, new THREE.Vector3(
           x + bd.translate[0], y + bd.translate[1], z + bd.translate[2]));
       }
-      const showMpLabel =
-        o.type !== "plane3"
-        || (qMp?.showPlaneLabel ?? true)
-        || auxiliaryShown
-        || tuongTac.selected_id === o.id;
-      if (o.type === "plane3" && o.point && o.normal && kyHieu(o) !== null && showMpLabel) {
+      if (o.type === "plane3" && o.point && o.normal && kyHieu(o) !== null) {
         let neo: Vec3 | null = null;
         if (daGiacNghienCuu.length >= 3) {
           gocMatPhangRef.current.set(
@@ -8769,448 +11252,736 @@ export function Scene3DWorkspace({
             neo[0] + bd.translate[0], neo[1] + bd.translate[1], neo[2] + bd.translate[2]));
         }
       }
-    }
-    for (const lnObj of seDung) {
-      if (lnObj.type !== "line3" || !lnObj.point || !lnObj.direction) continue;
-      const kh = [lnObj.display_label, lnObj.label, kyHieu(lnObj)]
-        .map((s) => (s ?? "").trim())
-        .find((s) => /^(?:[a-z]|Δ|δ|d'|d₁|d₂|Δ')$/u.test(s));
-      if (!kh) continue;
-      const spLn = resolveLineDisplaySpan(scene, lnObj, seDung, diemNen);
-      const segLn = spLn.coreSegment ?? spLn.endpoints;
-      if (!segLn) continue;
-      const [lp0, lp1] = segLn;
-      const bdLn = visualTransformOf(tuongTac, scene, lnObj.id);
-      viTriMatPhang.current.set(
-        lnObj.id,
-        new THREE.Vector3(
-          0.12 * lp0[0] + 0.88 * lp1[0] + bdLn.translate[0],
-          0.12 * lp0[1] + 0.88 * lp1[1] + bdLn.translate[1],
-          0.12 * lp0[2] + 0.88 * lp1[2] + bdLn.translate[2],
-        ),
-      );
-    }
-    if (planeShown && planeOpacityPct !== 0) {
-      const faceCarriers = resolveSolidFaceDuplicateCarrierPolygons(scene, buoc, tuongTac.selected_id);
-      for (const fc of faceCarriers) {
-        if (tuongTac.hidden_ids.includes(fc.planeId) || (tuongTac.isolated_ids.length > 0 && !tuongTac.isolated_ids.includes(fc.planeId))) continue;
-        const ptsFc = fc.vertices.map(toVec3);
-        if (ptsFc.length < 3) continue;
-        const posFc: number[] = [];
-        for (const [ia, ib, ic] of chiaTamGiac(ptsFc)) {
-          for (const jk of [ia, ib, ic]) posFc.push(...ptsFc[jk]);
-        }
-        if (posFc.length === 0) continue;
-        const gFc = new THREE.BufferGeometry();
-        gFc.setAttribute("position", new THREE.Float32BufferAttribute(posFc, 3));
-        gFc.computeVertexNormals();
-        const pctScaleFc = typeof planeOpacityPct === "number" ? planeOpacityPct / 8 : 1;
-        const tintHex = fc.rank % 2 === 0 ? MAU.line : 0x4f46e5;
-        const baseOpFc = fc.isSelected ? 0.24 : 0.16;
-        const meshFc = new THREE.Mesh(
-          gFc,
-          new THREE.MeshBasicMaterial({
-            color: tintHex,
-            transparent: true,
-            opacity: Math.max(0.03, Math.min(0.65, baseOpFc * pctScaleFc)),
-            forceSinglePass: true,
-            side: THREE.DoubleSide,
-            depthTest: !xray,
-            depthWrite: false,
-            ...LECH_THIET_DIEN,
-          }),
-        );
-        meshFc.name = `plane_face_carrier:${fc.planeId}`;
-        meshFc.renderOrder = THU_TU_TO_THIET_DIEN - 1;
-        meshFc.raycast = () => {};
-        const bdFc = visualTransformOf(tuongTac, scene, fc.planeId);
-        datViTriTrinhBay(meshFc, bdFc);
-        goc.add(meshFc);
-        if (!daDung.includes(fc.planeId)) daDung.push(fc.planeId);
-      }
-    }
-    if (sectionShown) {
-      const dkPar = duongKinhCanh(diemNen);
-      const chevronScale = (dkPar > 0 ? dkPar : 4) * 0.019;
-      const canonicalizeParallelDir = (rawDir: Vec3): Vec3 | null => {
-        const dLen = Math.hypot(rawDir[0], rawDir[1], rawDir[2]);
-        if (dLen <= 1e-6) return null;
-        let tx = rawDir[0] / dLen, ty = rawDir[1] / dLen, tz = rawDir[2] / dLen;
-        const flip =
-          Math.abs(tx) > 1e-5
-            ? tx < 0
-            : Math.abs(ty) > 1e-5
-              ? ty < 0
-              : tz < 0;
-        if (flip) {
-          tx = -tx;
-          ty = -ty;
-          tz = -tz;
-        }
-        return [tx, ty, tz];
+      return { obj, meta };
+    };
+    const rebuildOverlaysAndContractRefs = (skipOldOverlayDispose: boolean) => {
+      const oldOverlays = skipOldOverlayDispose
+        ? []
+        : goc.children.filter((c) => c.userData?.isStructuralOverlay === true);
+      let overlayAllocCount = 0;
+      const pushOverlay = (node: THREE.Object3D) => {
+        node.userData.isStructuralOverlay = true;
+        goc.add(node);
+        overlayAllocCount += countSceneRenderables(node);
       };
-      const appendChevronTicks = (
-        outContours: { pts: [THREE.Vector3, THREE.Vector3, THREE.Vector3]; center: Vec3; dirUnit: Vec3; scale: number; isTarget: boolean }[],
-        mid: Vec3,
-        canonDir: Vec3,
-        tickCount: 1 | 2 | 3,
-        isTarget: boolean,
-      ) => {
-        const [tx, ty, tz] = canonDir;
-        const useAltR = Math.abs(-0.58 * ty + 0.81 * tz) > 0.85;
-        const rx = useAltR ? 0.81 : 0, ry = useAltR ? 0 : -0.58, rz = useAltR ? 0.58 : 0.81;
-        let wx = ty * rz - tz * ry;
-        let wy = tz * rx - tx * rz;
-        let wz = tx * ry - ty * rx;
-        const wLen = Math.hypot(wx, wy, wz);
-        if (wLen <= 1e-6) return;
-        wx /= wLen; wy /= wLen; wz /= wLen;
-        const offsets =
-          tickCount === 1
-            ? [0]
-            : tickCount === 2
-              ? [-0.52 * chevronScale, 0.52 * chevronScale]
-              : [-0.82 * chevronScale, 0, 0.82 * chevronScale];
-        for (const off of offsets) {
-          const mcx = mid[0] + off * tx, mcy = mid[1] + off * ty, mcz = mid[2] + off * tz;
-          const tip = new THREE.Vector3(
-            mcx + 0.46 * chevronScale * tx,
-            mcy + 0.46 * chevronScale * ty,
-            mcz + 0.46 * chevronScale * tz,
-          );
-          const w1 = new THREE.Vector3(
-            mcx - 0.46 * chevronScale * tx + 0.64 * chevronScale * wx,
-            mcy - 0.46 * chevronScale * ty + 0.64 * chevronScale * wy,
-            mcz - 0.46 * chevronScale * tz + 0.64 * chevronScale * wz,
-          );
-          const w2 = new THREE.Vector3(
-            mcx - 0.46 * chevronScale * tx - 0.64 * chevronScale * wx,
-            mcy - 0.46 * chevronScale * ty - 0.64 * chevronScale * wy,
-            mcz - 0.46 * chevronScale * tz - 0.64 * chevronScale * wz,
-          );
-          outContours.push({
-            pts: [w1, tip, w2],
-            center: [mcx, mcy, mcz],
-            dirUnit: [tx, ty, tz],
-            scale: chevronScale,
-            isTarget,
+      const nextOverlayDeps = new Set<string>();
+      const addObjAndDepsToOverlay = (id: string) => {
+        if (!id) return;
+        nextOverlayDeps.add(id);
+        const so = vatTheoId.get(id);
+        if (!so) return;
+        if (so.parent) nextOverlayDeps.add(so.parent);
+        for (const dep of [...(so.depends ?? []), ...(so.endpoint_ids ?? [])]) {
+          nextOverlayDeps.add(dep);
+        }
+      };
+      let hasParallelOverlay = false;
+      let hasArcOverlay = false;
+      let hasContractRefOverlay = false;
+      for (const lnObj of seDung) {
+        if (lnObj.type !== "line3" || !lnObj.point || !lnObj.direction) continue;
+        const kh = [lnObj.display_label, lnObj.label, kyHieu(lnObj)]
+          .map((s) => (s ?? "").trim())
+          .find((s) => /^(?:[a-z]|Δ|δ|d'|d₁|d₂|Δ')$/u.test(s));
+        if (!kh) continue;
+        const spLn = resolveLineDisplaySpan(scene, lnObj, seDung, diemNen);
+        const segLn = spLn.coreSegment ?? spLn.endpoints;
+        if (!segLn) continue;
+        const [lp0, lp1] = segLn;
+        const bdLn = visualTransformOf(structTuongTac, scene, lnObj.id);
+        viTriMatPhang.current.set(
+          lnObj.id,
+          new THREE.Vector3(
+            0.12 * lp0[0] + 0.88 * lp1[0] + bdLn.translate[0],
+            0.12 * lp0[1] + 0.88 * lp1[1] + bdLn.translate[1],
+            0.12 * lp0[2] + 0.88 * lp1[2] + bdLn.translate[2],
+          ),
+        );
+      }
+      if (sectionShown) {
+        const dkPar = duongKinhCanh(diemNen);
+        const chevronScale = (dkPar > 0 ? dkPar : 4) * 0.019;
+        const canonicalizeParallelDir = (rawDir: Vec3): Vec3 | null => {
+          const dLen = Math.hypot(rawDir[0], rawDir[1], rawDir[2]);
+          if (dLen <= 1e-6) return null;
+          let tx = rawDir[0] / dLen, ty = rawDir[1] / dLen, tz = rawDir[2] / dLen;
+          const flip =
+            Math.abs(tx) > 1e-5
+              ? tx < 0
+              : Math.abs(ty) > 1e-5
+                ? ty < 0
+                : tz < 0;
+          if (flip) {
+            tx = -tx;
+            ty = -ty;
+            tz = -tz;
+          }
+          return [tx, ty, tz];
+        };
+        const appendChevronTicks = (
+          outContours: { pts: [THREE.Vector3, THREE.Vector3, THREE.Vector3]; center: Vec3; dirUnit: Vec3; scale: number; isTarget: boolean }[],
+          mid: Vec3,
+          canonDir: Vec3,
+          tickCount: 1 | 2 | 3,
+          isTarget: boolean,
+        ) => {
+          const [tx, ty, tz] = canonDir;
+          const useAltR = Math.abs(-0.58 * ty + 0.81 * tz) > 0.85;
+          const rx = useAltR ? 0.81 : 0, ry = useAltR ? 0 : -0.58, rz = useAltR ? 0.58 : 0.81;
+          let wx = ty * rz - tz * ry;
+          let wy = tz * rx - tx * rz;
+          let wz = tx * ry - ty * rx;
+          const wLen = Math.hypot(wx, wy, wz);
+          if (wLen <= 1e-6) return;
+          wx /= wLen; wy /= wLen; wz /= wLen;
+          const offsets =
+            tickCount === 1
+              ? [0]
+              : tickCount === 2
+                ? [-0.52 * chevronScale, 0.52 * chevronScale]
+                : [-0.82 * chevronScale, 0, 0.82 * chevronScale];
+          for (const off of offsets) {
+            const mcx = mid[0] + off * tx, mcy = mid[1] + off * ty, mcz = mid[2] + off * tz;
+            const tip = new THREE.Vector3(
+              mcx + 0.46 * chevronScale * tx,
+              mcy + 0.46 * chevronScale * ty,
+              mcz + 0.46 * chevronScale * tz,
+            );
+            const w1 = new THREE.Vector3(
+              mcx - 0.46 * chevronScale * tx + 0.64 * chevronScale * wx,
+              mcy - 0.46 * chevronScale * ty + 0.64 * chevronScale * wy,
+              mcz - 0.46 * chevronScale * tz + 0.64 * chevronScale * wz,
+            );
+            const w2 = new THREE.Vector3(
+              mcx - 0.46 * chevronScale * tx - 0.64 * chevronScale * wx,
+              mcy - 0.46 * chevronScale * ty - 0.64 * chevronScale * wy,
+              mcz - 0.46 * chevronScale * tz - 0.64 * chevronScale * wz,
+            );
+            outContours.push({
+              pts: [w1, tip, w2],
+              center: [mcx, mcy, mcz],
+              dirUnit: [tx, ty, tz],
+              scale: chevronScale,
+              isTarget,
+            });
+          }
+        };
+        const visibleNamedPts = seDung
+          .filter((x) => x.type === "point3" && Boolean(x.xyz))
+          .map((x) => toVec3(x.xyz!));
+        const minClearanceAt = (cand: Vec3) =>
+          visibleNamedPts.length > 0
+            ? Math.min(...visibleNamedPts.map((pt) => Math.hypot(pt[0] - cand[0], pt[1] - cand[1], pt[2] - cand[2])))
+            : Infinity;
+        const pickClearSegmentPoint = (p0: Vec3, p1: Vec3): Vec3 => {
+          const segLen = Math.hypot(p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]);
+          const minClearReq = Math.max(chevronScale * 5.5, segLen * 0.18);
+          const rawMid: Vec3 = [(p0[0] + p1[0]) * 0.5, (p0[1] + p1[1]) * 0.5, (p0[2] + p1[2]) * 0.5];
+          if (minClearanceAt(rawMid) >= minClearReq) return rawMid;
+          let bestCand = rawMid;
+          let bestClear = minClearanceAt(rawMid);
+          for (const tCand of [0.22, 0.36, 0.64, 0.78]) {
+            const uCand: Vec3 = [
+              (1 - tCand) * p0[0] + tCand * p1[0],
+              (1 - tCand) * p0[1] + tCand * p1[1],
+              (1 - tCand) * p0[2] + tCand * p1[2],
+            ];
+            const cl = minClearanceAt(uCand);
+            if (cl > bestClear) {
+              bestClear = cl;
+              bestCand = uCand;
+            }
+          }
+          return bestCand;
+        };
+        const segKeyFromEndpoints = (p0: Vec3, p1: Vec3): string => {
+          const fmt = (p: Vec3) => `${p[0].toFixed(4)},${p[1].toFixed(4)},${p[2].toFixed(4)}`;
+          const k0 = fmt(p0), k1 = fmt(p1);
+          return k0 < k1 ? `${k0}|${k1}` : `${k1}|${k0}`;
+        };
+        type PendingParallelEntry = {
+          interId: string;
+          canonDir: Vec3;
+          primaryMid: Vec3;
+          primaryKey: string;
+          targets: { mid: Vec3; key: string }[];
+        };
+        const pendingParallels: PendingParallelEntry[] = [];
+        for (const interCand of seDung) {
+          if (!isIntersectionLineOrSegment(interCand, scene)) continue;
+          if (neutralStepVisualRoles.get(interCand.id)?.showParallelWitnessSymbol === false) continue;
+          const semObj = resolveSemanticObjectContract(scene, interCand.id);
+          const parRel = semObj?.verifiedRelations.find((r) => r.kind === "parallel" && r.canDisplaySymbol);
+          if (!parRel || parRel.targetIds.length === 0) continue;
+          let lineMid: Vec3 | null = null;
+          let lineDir: Vec3 | null = null;
+          let lineSegKey = interCand.id;
+          if (interCand.type === "line3" && interCand.point && interCand.direction) {
+            const sp = resolveLineDisplaySpan(scene, interCand, seDung, diemNen);
+            const segPair = sp.coreSegment ?? sp.endpoints;
+            if (segPair) {
+              const [p0, p1] = segPair;
+              lineMid = pickClearSegmentPoint(p0, p1);
+              lineDir = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]];
+              lineSegKey = segKeyFromEndpoints(p0, p1);
+            }
+          } else {
+            const pa = interCand.point_a ?? interCand.endpoints?.[0];
+            const pb = interCand.point_b ?? interCand.endpoints?.[1];
+            if (pa && pb) {
+              const p0 = toVec3(pa);
+              const p1 = toVec3(pb);
+              lineMid = pickClearSegmentPoint(p0, p1);
+              lineDir = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]];
+              lineSegKey = segKeyFromEndpoints(p0, p1);
+            }
+          }
+          if (!lineMid || !lineDir) continue;
+          const canonDir = canonicalizeParallelDir(lineDir);
+          if (!canonDir) continue;
+          const bdInter = visualTransformOf(structTuongTac, scene, interCand.id);
+          const primaryMid: Vec3 = [
+            lineMid[0] + bdInter.translate[0],
+            lineMid[1] + bdInter.translate[1],
+            lineMid[2] + bdInter.translate[2],
+          ];
+          const targets: { mid: Vec3; key: string }[] = [];
+          for (const tid of parRel.targetIds) {
+            if (targets.length >= 2) break;
+            if (tid.includes("::edge:")) {
+              const [solId] = tid.split("::edge:");
+              const solObj = seDung.find((s) => s.id === solId && s.type === "solid");
+              if (!solObj) continue;
+              const ce = canonicalEdgesOf(solObj).find((e) => e.id === tid);
+              if (!ce) continue;
+              const p0: Vec3 = [ce.a.x, ce.a.y, ce.a.z];
+              const p1: Vec3 = [ce.b.x, ce.b.y, ce.b.z];
+              const bdTp = visualTransformOf(structTuongTac, scene, solId);
+              const clearPt = pickClearSegmentPoint(p0, p1);
+              targets.push({
+                mid: [clearPt[0] + bdTp.translate[0], clearPt[1] + bdTp.translate[1], clearPt[2] + bdTp.translate[2]],
+                key: segKeyFromEndpoints(p0, p1),
+              });
+            } else {
+              const tObj = seDung.find((s) => s.id === tid);
+              if (!tObj) continue;
+              const pa = tObj.point_a ?? tObj.endpoints?.[0];
+              const pb = tObj.point_b ?? tObj.endpoints?.[1];
+              if (!pa || !pb) continue;
+              const p0 = toVec3(pa), p1 = toVec3(pb);
+              const bdTp = visualTransformOf(structTuongTac, scene, tid);
+              const clearPt = pickClearSegmentPoint(p0, p1);
+              targets.push({
+                mid: [clearPt[0] + bdTp.translate[0], clearPt[1] + bdTp.translate[1], clearPt[2] + bdTp.translate[2]],
+                key: segKeyFromEndpoints(p0, p1),
+              });
+            }
+          }
+          if (targets.length === 0) continue;
+          hasParallelOverlay = true;
+          addObjAndDepsToOverlay(interCand.id);
+          for (const tid of parRel.targetIds) {
+            addObjAndDepsToOverlay(tid.includes("::edge:") ? tid.split("::edge:")[0]! : tid);
+          }
+          pendingParallels.push({
+            interId: interCand.id,
+            canonDir,
+            primaryMid,
+            primaryKey: lineSegKey,
+            targets,
           });
         }
-      };
-      const visibleNamedPts = seDung
-        .filter((x) => x.type === "point3" && Boolean(x.xyz))
-        .map((x) => toVec3(x.xyz!));
-      const minClearanceAt = (cand: Vec3) =>
-        visibleNamedPts.length > 0
-          ? Math.min(...visibleNamedPts.map((pt) => Math.hypot(pt[0] - cand[0], pt[1] - cand[1], pt[2] - cand[2])))
-          : Infinity;
-      const pickClearSegmentPoint = (p0: Vec3, p1: Vec3): Vec3 => {
-        const segLen = Math.hypot(p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]);
-        const minClearReq = Math.max(chevronScale * 5.5, segLen * 0.18);
-        const rawMid: Vec3 = [(p0[0] + p1[0]) * 0.5, (p0[1] + p1[1]) * 0.5, (p0[2] + p1[2]) * 0.5];
-        if (minClearanceAt(rawMid) >= minClearReq) return rawMid;
-        let bestCand = rawMid;
-        let bestClear = minClearanceAt(rawMid);
-        for (const tCand of [0.22, 0.36, 0.64, 0.78]) {
-          const uCand: Vec3 = [
-            (1 - tCand) * p0[0] + tCand * p1[0],
-            (1 - tCand) * p0[1] + tCand * p1[1],
-            (1 - tCand) * p0[2] + tCand * p1[2],
-          ];
-          const cl = minClearanceAt(uCand);
-          if (cl > bestClear) {
-            bestClear = cl;
-            bestCand = uCand;
+        const dirClasses: { dir: Vec3; stampedKeys: Set<string> }[] = [];
+        const entryClassIndices: number[] = [];
+        for (const entry of pendingParallels) {
+          let foundIdx = -1;
+          for (let ci = 0; ci < dirClasses.length; ci += 1) {
+            const cd = dirClasses[ci]!.dir;
+            const cr = Math.hypot(
+              entry.canonDir[1] * cd[2] - entry.canonDir[2] * cd[1],
+              entry.canonDir[2] * cd[0] - entry.canonDir[0] * cd[2],
+              entry.canonDir[0] * cd[1] - entry.canonDir[1] * cd[0],
+            );
+            if (cr < 1e-4) {
+              foundIdx = ci;
+              break;
+            }
           }
+          if (foundIdx < 0) {
+            foundIdx = dirClasses.length;
+            dirClasses.push({ dir: entry.canonDir, stampedKeys: new Set<string>() });
+          }
+          entryClassIndices.push(foundIdx);
         }
-        return bestCand;
-      };
-      const segKeyFromEndpoints = (p0: Vec3, p1: Vec3): string => {
-        const fmt = (p: Vec3) => `${p[0].toFixed(4)},${p[1].toFixed(4)},${p[2].toFixed(4)}`;
-        const k0 = fmt(p0), k1 = fmt(p1);
-        return k0 < k1 ? `${k0}|${k1}` : `${k1}|${k0}`;
-      };
-      type PendingParallelEntry = {
-        interId: string;
-        canonDir: Vec3;
-        primaryMid: Vec3;
-        primaryKey: string;
-        targets: { mid: Vec3; key: string }[];
-      };
-      const pendingParallels: PendingParallelEntry[] = [];
-      for (const interCand of seDung) {
-        if (!isIntersectionLineOrSegment(interCand, scene)) continue;
-        if (stepVisualRoles.get(interCand.id)?.showParallelWitnessSymbol === false) continue;
-        const semObj = resolveSemanticObjectContract(scene, interCand.id);
-        const parRel = semObj?.verifiedRelations.find((r) => r.kind === "parallel" && r.canDisplaySymbol);
-        if (!parRel || parRel.targetIds.length === 0) continue;
-        let lineMid: Vec3 | null = null;
-        let lineDir: Vec3 | null = null;
-        let lineSegKey = interCand.id;
-        if (interCand.type === "line3" && interCand.point && interCand.direction) {
-          const sp = resolveLineDisplaySpan(scene, interCand, seDung, diemNen);
-          const segPair = sp.coreSegment ?? sp.endpoints;
-          if (segPair) {
-            const [p0, p1] = segPair;
-            lineMid = pickClearSegmentPoint(p0, p1);
-            lineDir = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]];
-            lineSegKey = segKeyFromEndpoints(p0, p1);
+        pendingParallels.forEach((entry, idx) => {
+          const clsIdx = entryClassIndices[idx]!;
+          const cls = dirClasses[clsIdx]!;
+          const tickCount: 1 | 2 | 3 = dirClasses.length === 1 ? 2 : (Math.min(3, clsIdx + 1) as 1 | 2 | 3);
+          const chevronContours: { pts: [THREE.Vector3, THREE.Vector3, THREE.Vector3]; center: Vec3; dirUnit: Vec3; scale: number; isTarget: boolean }[] = [];
+          if (!cls.stampedKeys.has(entry.primaryKey)) {
+            cls.stampedKeys.add(entry.primaryKey);
+            appendChevronTicks(chevronContours, entry.primaryMid, cls.dir, tickCount, false);
           }
-        } else {
-          const pa = interCand.point_a ?? interCand.endpoints?.[0];
-          const pb = interCand.point_b ?? interCand.endpoints?.[1];
-          if (pa && pb) {
-            const p0 = toVec3(pa);
-            const p1 = toVec3(pb);
-            lineMid = pickClearSegmentPoint(p0, p1);
-            lineDir = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]];
-            lineSegKey = segKeyFromEndpoints(p0, p1);
+          for (const tp of entry.targets) {
+            if (cls.stampedKeys.has(tp.key)) continue;
+            cls.stampedKeys.add(tp.key);
+            appendChevronTicks(chevronContours, tp.mid, cls.dir, tickCount, true);
           }
-        }
-        if (!lineMid || !lineDir) continue;
-        const canonDir = canonicalizeParallelDir(lineDir);
-        if (!canonDir) continue;
-        const bdInter = visualTransformOf(tuongTac, scene, interCand.id);
-        const primaryMid: Vec3 = [
-          lineMid[0] + bdInter.translate[0],
-          lineMid[1] + bdInter.translate[1],
-          lineMid[2] + bdInter.translate[2],
-        ];
-        const targets: { mid: Vec3; key: string }[] = [];
-        for (const tid of parRel.targetIds) {
-          if (targets.length >= 2) break;
-          if (tid.includes("::edge:")) {
-            const [solId] = tid.split("::edge:");
-            const solObj = seDung.find((s) => s.id === solId && s.type === "solid");
-            if (!solObj) continue;
-            const ce = canonicalEdgesOf(solObj).find((e) => e.id === tid);
-            if (!ce) continue;
-            const p0: Vec3 = [ce.a.x, ce.a.y, ce.a.z];
-            const p1: Vec3 = [ce.b.x, ce.b.y, ce.b.z];
-            const bdTp = visualTransformOf(tuongTac, scene, solId);
-            const clearPt = pickClearSegmentPoint(p0, p1);
-            targets.push({
-              mid: [clearPt[0] + bdTp.translate[0], clearPt[1] + bdTp.translate[1], clearPt[2] + bdTp.translate[2]],
-              key: segKeyFromEndpoints(p0, p1),
+          if (chevronContours.length > 0) {
+            const parGroup = new THREE.Group();
+            parGroup.name = `parallel_tick:${entry.interId}`;
+            parGroup.userData.voHan = true;
+            chevronContours.forEach((cEntry, cIdx) => {
+              const cLine = new THREE.Line(
+                new THREE.BufferGeometry().setFromPoints(cEntry.pts),
+                new THREE.LineBasicMaterial({
+                  color: cEntry.isTarget ? MAU.sectionOutline : 0x7c2d12,
+                  transparent: true,
+                  opacity: 0.94,
+                  depthTest: false,
+                  depthWrite: false,
+                }),
+              );
+              cLine.name = `parallel_chevron:${entry.interId}:${cIdx}`;
+              cLine.userData.semanticLineRole = "parallel_witness";
+              cLine.userData.parallelChevron = {
+                center: cEntry.center,
+                dirUnit: cEntry.dirUnit,
+                scale: cEntry.scale,
+              };
+              cLine.renderOrder = 10;
+              cLine.raycast = () => {};
+              parGroup.add(cLine);
             });
-          } else {
-            const tObj = seDung.find((s) => s.id === tid);
-            if (!tObj) continue;
-            const pa = tObj.point_a ?? tObj.endpoints?.[0];
-            const pb = tObj.point_b ?? tObj.endpoints?.[1];
-            if (!pa || !pb) continue;
-            const p0 = toVec3(pa), p1 = toVec3(pb);
-            const bdTp = visualTransformOf(tuongTac, scene, tid);
-            const clearPt = pickClearSegmentPoint(p0, p1);
-            targets.push({
-              mid: [clearPt[0] + bdTp.translate[0], clearPt[1] + bdTp.translate[1], clearPt[2] + bdTp.translate[2]],
-              key: segKeyFromEndpoints(p0, p1),
-            });
+            pushOverlay(parGroup);
           }
-        }
-        if (targets.length === 0) continue;
-        pendingParallels.push({
-          interId: interCand.id,
-          canonDir,
-          primaryMid,
-          primaryKey: lineSegKey,
-          targets,
         });
       }
-      const dirClasses: { dir: Vec3; stampedKeys: Set<string> }[] = [];
-      const entryClassIndices: number[] = [];
-      for (const entry of pendingParallels) {
-        let foundIdx = -1;
-        for (let ci = 0; ci < dirClasses.length; ci += 1) {
-          const cd = dirClasses[ci]!.dir;
-          const cr = Math.hypot(
-            entry.canonDir[1] * cd[2] - entry.canonDir[2] * cd[1],
-            entry.canonDir[2] * cd[0] - entry.canonDir[0] * cd[2],
-            entry.canonDir[0] * cd[1] - entry.canonDir[1] * cd[0],
-          );
-          if (cr < 1e-4) {
-            foundIdx = ci;
-            break;
+      {
+        const dkKyHieu = Math.max(duongKinhCanh(diemNen), 2);
+        const sCert = Math.min(0.32, Math.max(0.13, 0.052 * dkKyHieu));
+        const maxWorldCert = Math.max(sCert * 1.35, 0.082 * dkKyHieu);
+        const existingInlinePerps: { foot: Vec3; u: Vec3; v: Vec3 }[] = [];
+        for (const builtNode of builtObjMapRef.current.values()) {
+          builtNode.traverse((node) => {
+            const d = node.userData?.gocVuongDonVi as GocVuongDonVi | undefined;
+            if (d && !node.name.startsWith("perp_marker:cert:")) {
+              existingInlinePerps.push({ foot: d.foot, u: d.u, v: d.v });
+            }
+          });
+        }
+        const certRightMarkers = resolveCertifiedRightAngleMarkers(scene, seDung);
+        for (const m of certRightMarkers) {
+          if (m.footId) addObjAndDepsToOverlay(m.footId);
+          const certSrcId = m.id.split(":")[1];
+          if (certSrcId) addObjAndDepsToOverlay(certSrcId);
+          const alreadyHasInlineAtFoot = existingInlinePerps.some((ex) => {
+            if (Math.hypot(ex.foot[0] - m.foot[0], ex.foot[1] - m.foot[1], ex.foot[2] - m.foot[2]) > 1e-3) {
+              return false;
+            }
+            const shareU =
+              Math.abs(ex.u[0] * m.rayU[0] + ex.u[1] * m.rayU[1] + ex.u[2] * m.rayU[2]) > 0.995
+              || Math.abs(ex.v[0] * m.rayU[0] + ex.v[1] * m.rayU[1] + ex.v[2] * m.rayU[2]) > 0.995;
+            return shareU;
+          });
+          if (alreadyHasInlineAtFoot) continue;
+          const certLine = dauGocVuong(m.foot, m.rayU, m.rayV, sCert, maxWorldCert, m.color);
+          const certMat = certLine.material as THREE.LineBasicMaterial;
+          certMat.depthTest = false;
+          certMat.opacity = 0.92;
+          certLine.renderOrder = 10;
+          certLine.name = `perp_marker:cert:${m.id}`;
+          certLine.userData.perpMarker = true;
+          certLine.userData.voHan = true;
+          certLine.raycast = () => {};
+          if (m.footId) {
+            datViTriTrinhBay(certLine, visualTransformOf(structTuongTac, scene, m.footId));
           }
+          pushOverlay(certLine);
         }
-        if (foundIdx < 0) {
-          foundIdx = dirClasses.length;
-          dirClasses.push({ dir: entry.canonDir, stampedKeys: new Set<string>() });
-        }
-        entryClassIndices.push(foundIdx);
-      }
-      pendingParallels.forEach((entry, idx) => {
-        const clsIdx = entryClassIndices[idx]!;
-        const cls = dirClasses[clsIdx]!;
-        const tickCount: 1 | 2 | 3 = dirClasses.length === 1 ? 2 : (Math.min(3, clsIdx + 1) as 1 | 2 | 3);
-        const chevronContours: { pts: [THREE.Vector3, THREE.Vector3, THREE.Vector3]; center: Vec3; dirUnit: Vec3; scale: number; isTarget: boolean }[] = [];
-        if (!cls.stampedKeys.has(entry.primaryKey)) {
-          cls.stampedKeys.add(entry.primaryKey);
-          appendChevronTicks(chevronContours, entry.primaryMid, cls.dir, tickCount, false);
-        }
-        for (const tp of entry.targets) {
-          if (cls.stampedKeys.has(tp.key)) continue;
-          cls.stampedKeys.add(tp.key);
-          appendChevronTicks(chevronContours, tp.mid, cls.dir, tickCount, true);
-        }
-        if (chevronContours.length > 0) {
-          const parGroup = new THREE.Group();
-          parGroup.name = `parallel_tick:${entry.interId}`;
-          parGroup.userData.voHan = true;
-          chevronContours.forEach((cEntry, cIdx) => {
-            const cLine = new THREE.Line(
-              new THREE.BufferGeometry().setFromPoints(cEntry.pts),
-              new THREE.LineBasicMaterial({
-                color: cEntry.isTarget ? MAU.sectionOutline : 0x7c2d12,
+        if (rightAnglesShown) {
+          const verifiedArcs = resolveVerifiedAngleArcs(scene, seDung);
+          for (const arc of verifiedArcs) {
+            if (arc.arcPoints.length < 3) continue;
+            hasArcOverlay = true;
+            if (arc.vertexId) addObjAndDepsToOverlay(arc.vertexId);
+            for (const part of arc.id.split(":")) {
+              if (vatTheoId.has(part)) addObjAndDepsToOverlay(part);
+            }
+            const arcGroup = new THREE.Group();
+            arcGroup.name = `angle_arc:${arc.id}`;
+            arcGroup.userData.voHan = true;
+            const fanPos: number[] = [];
+            for (let i = 0; i < arc.arcPoints.length - 1; i += 1) {
+              const p0 = arc.arcPoints[i]!;
+              const p1 = arc.arcPoints[i + 1]!;
+              fanPos.push(arc.vertex[0], arc.vertex[1], arc.vertex[2], p0[0], p0[1], p0[2], p1[0], p1[1], p1[2]);
+            }
+            const fanGeo = new THREE.BufferGeometry();
+            fanGeo.setAttribute("position", new THREE.Float32BufferAttribute(fanPos, 3));
+            const fanMesh = new THREE.Mesh(
+              fanGeo,
+              new THREE.MeshBasicMaterial({
+                color: arc.color,
                 transparent: true,
-                opacity: 0.94,
+                opacity: 0.16,
+                forceSinglePass: true,
+                side: THREE.DoubleSide,
+                depthWrite: false,
+                depthTest: false,
+              }),
+            );
+            fanMesh.name = `angle_arc_fill:${arc.id}`;
+            fanMesh.userData.voHan = true;
+            fanMesh.renderOrder = 9;
+            fanMesh.raycast = () => {};
+            arcGroup.add(fanMesh);
+
+            const arcPts3 = arc.arcPoints.map((pt) => new THREE.Vector3(pt[0], pt[1], pt[2]));
+            const arcStroke = new THREE.Line(
+              new THREE.BufferGeometry().setFromPoints(arcPts3),
+              new THREE.LineBasicMaterial({
+                color: arc.color,
+                linewidth: NET.perpendicular,
+                transparent: true,
+                opacity: 0.96,
                 depthTest: false,
                 depthWrite: false,
               }),
             );
-            cLine.name = `parallel_chevron:${entry.interId}:${cIdx}`;
-            cLine.userData.semanticLineRole = "parallel_witness";
-            cLine.userData.parallelChevron = {
-              center: cEntry.center,
-              dirUnit: cEntry.dirUnit,
-              scale: cEntry.scale,
-            };
-            cLine.renderOrder = 10;
-            cLine.raycast = () => {};
-            parGroup.add(cLine);
-          });
-          goc.add(parGroup);
-        }
-      });
-    }
-    {
-      const dkKyHieu = Math.max(duongKinhCanh(diemNen), 2);
-      const sCert = Math.min(0.32, Math.max(0.13, 0.052 * dkKyHieu));
-      const maxWorldCert = Math.max(sCert * 1.35, 0.082 * dkKyHieu);
-      const existingInlinePerps: { foot: Vec3; u: Vec3; v: Vec3 }[] = [];
-      goc.traverse((node) => {
-        const d = node.userData?.gocVuongDonVi as GocVuongDonVi | undefined;
-        if (d && !node.name.startsWith("perp_marker:cert:")) {
-          existingInlinePerps.push({ foot: d.foot, u: d.u, v: d.v });
-        }
-      });
-      const certRightMarkers = resolveCertifiedRightAngleMarkers(scene, seDung);
-      for (const m of certRightMarkers) {
-        const alreadyHasInlineAtFoot = existingInlinePerps.some((ex) => {
-          if (Math.hypot(ex.foot[0] - m.foot[0], ex.foot[1] - m.foot[1], ex.foot[2] - m.foot[2]) > 1e-3) {
-            return false;
-          }
-          const shareU =
-            Math.abs(ex.u[0] * m.rayU[0] + ex.u[1] * m.rayU[1] + ex.u[2] * m.rayU[2]) > 0.995
-            || Math.abs(ex.v[0] * m.rayU[0] + ex.v[1] * m.rayU[1] + ex.v[2] * m.rayU[2]) > 0.995;
-          return shareU;
-        });
-        if (alreadyHasInlineAtFoot) continue;
-        const certLine = dauGocVuong(m.foot, m.rayU, m.rayV, sCert, maxWorldCert, m.color);
-        const certMat = certLine.material as THREE.LineBasicMaterial;
-        certMat.depthTest = false;
-        certMat.opacity = 0.92;
-        certLine.renderOrder = 10;
-        certLine.name = `perp_marker:cert:${m.id}`;
-        certLine.userData.perpMarker = true;
-        certLine.userData.voHan = true;
-        certLine.raycast = () => {};
-        if (m.footId) {
-          datViTriTrinhBay(certLine, visualTransformOf(tuongTac, scene, m.footId));
-        }
-        goc.add(certLine);
-      }
-      if (rightAnglesShown) {
-        const verifiedArcs = resolveVerifiedAngleArcs(scene, seDung);
-        for (const arc of verifiedArcs) {
-          if (arc.arcPoints.length < 3) continue;
-          const arcGroup = new THREE.Group();
-          arcGroup.name = `angle_arc:${arc.id}`;
-          arcGroup.userData.voHan = true;
-          const fanPos: number[] = [];
-          for (let i = 0; i < arc.arcPoints.length - 1; i += 1) {
-            const p0 = arc.arcPoints[i]!;
-            const p1 = arc.arcPoints[i + 1]!;
-            fanPos.push(arc.vertex[0], arc.vertex[1], arc.vertex[2], p0[0], p0[1], p0[2], p1[0], p1[1], p1[2]);
-          }
-          const fanGeo = new THREE.BufferGeometry();
-          fanGeo.setAttribute("position", new THREE.Float32BufferAttribute(fanPos, 3));
-          const fanMesh = new THREE.Mesh(
-            fanGeo,
-            new THREE.MeshBasicMaterial({
-              color: arc.color,
-              transparent: true,
-              opacity: 0.16,
-              forceSinglePass: true,
-              side: THREE.DoubleSide,
-              depthWrite: false,
-              depthTest: false,
-            }),
-          );
-          fanMesh.name = `angle_arc_fill:${arc.id}`;
-          fanMesh.userData.voHan = true;
-          fanMesh.renderOrder = 9;
-          fanMesh.raycast = () => {};
-          arcGroup.add(fanMesh);
+            const midArcPt = arc.arcPoints[Math.floor(arc.arcPoints.length / 2)]!;
+            arcStroke.name = `angle_arc_stroke:${arc.id}`;
+            arcStroke.userData.voHan = true;
+            arcStroke.userData.semanticLineRole = "perpendicular_witness";
+            arcStroke.userData.perpMarker = true;
+            arcStroke.userData.foot = arc.vertex;
+            arcStroke.userData.corner = midArcPt;
+            arcStroke.renderOrder = 10;
+            arcStroke.raycast = () => {};
+            arcGroup.add(arcStroke);
 
-          const arcPts3 = arc.arcPoints.map((pt) => new THREE.Vector3(pt[0], pt[1], pt[2]));
-          const arcStroke = new THREE.Line(
-            new THREE.BufferGeometry().setFromPoints(arcPts3),
-            new THREE.LineBasicMaterial({
-              color: arc.color,
-              linewidth: NET.perpendicular,
-              transparent: true,
-              opacity: 0.96,
-              depthTest: false,
-              depthWrite: false,
-            }),
-          );
-          const midArcPt = arc.arcPoints[Math.floor(arc.arcPoints.length / 2)]!;
-          arcStroke.name = `angle_arc_stroke:${arc.id}`;
-          arcStroke.userData.voHan = true;
-          arcStroke.userData.semanticLineRole = "perpendicular_witness";
-          arcStroke.userData.perpMarker = true;
-          arcStroke.userData.foot = arc.vertex;
-          arcStroke.userData.corner = midArcPt;
-          arcStroke.renderOrder = 10;
-          arcStroke.raycast = () => {};
-          arcGroup.add(arcStroke);
-
-          if (arc.vertexId) {
-            datViTriTrinhBay(arcGroup, visualTransformOf(tuongTac, scene, arc.vertexId));
+            if (arc.vertexId) {
+              datViTriTrinhBay(arcGroup, visualTransformOf(structTuongTac, scene, arc.vertexId));
+            }
+            pushOverlay(arcGroup);
           }
-          goc.add(arcGroup);
+        }
+        if (typeof window !== "undefined") {
+          (window as any).__geo3d_certified_right_angle_ids = certRightMarkers.map((m) => m.id);
         }
       }
+      const nhomThamChieuHopDong = buildContractReferenceGroup(scene, seDung, buoc);
+      if (nhomThamChieuHopDong) {
+        hasContractRefOverlay = true;
+        pushOverlay(nhomThamChieuHopDong);
+      }
+      overlayDepsRef.current = {
+        deps: nextOverlayDeps,
+        hasContractRef: hasContractRefOverlay,
+        hasParallel: hasParallelOverlay,
+        hasArc: hasArcOverlay,
+      };
+      let overlayDisposeCount = 0;
+      for (const oldOv of oldOverlays) {
+        overlayDisposeCount += countSceneRenderables(oldOv);
+        goc.remove(oldOv);
+        disposeScene3DObject(oldOv);
+      }
+      return { nhomThamChieuHopDong, overlayAllocCount, overlayDisposeCount };
+    };
+
+    const syncWindowState = (
+      nhomThamChieuHopDong: THREE.Object3D | null,
+      incrementBuildCount: boolean,
+    ) => {
+      goc.userData.structuralContext = {
+        hienTai,
+        seDung,
+        defaultEdgeColors,
+        defaultKhuc,
+        buocTrungGian,
+        primaryWitnessFootIds,
+      } satisfies StructuralBuildContext;
       if (typeof window !== "undefined") {
-        (window as any).__geo3d_certified_right_angle_ids = certRightMarkers.map((m) => m.id);
+        (window as any).__geo3d_rendered_object_ids = daDung;
+        (window as any).__geo3d_step_goal = resolveStepGoalKind(scene, buoc);
+        (window as any).__geo3d_contract_reference_ids = nhomThamChieuHopDong
+          ? nhomThamChieuHopDong.children.map((c) => c.name)
+          : [];
+        if (incrementBuildCount) {
+          (window as any).__geo3d_geometry_build_count = ((window as any).__geo3d_geometry_build_count ?? 0) + 1;
+        }
+        (window as any).__geo3d_auxiliary_hidden_ids = [...neutralAnPhu].sort();
+        (window as any).__geo3d_causal_tiers = tang ? Object.fromEntries(tang) : null;
+        (window as any).__geo3d_step_visual_roles = Object.fromEntries(neutralStepVisualRoles);
+        (window as any).__geo3d_shell_visible = shellShown;
+        (window as any).__geo3d_plane_visible = planeShown;
+        (window as any).__geo3d_section_visible = sectionShown;
+        (window as any).__geo3d_shell_opacity_pct = shellOpacityPct ?? 12;
+        (window as any).__geo3d_plane_opacity_pct = planeOpacityPct ?? 8;
+        (window as any).__geo3d_right_angles_visible = rightAnglesShown;
+        (window as any).__geo3d_dashed_hidden_visible = dashedHiddenShown;
+        (window as any).__geo3d_xray_active = xray;
+      }
+    };
+
+    if (canIncrementalPatch && prevPickIndex) {
+      goc.quaternion.copy(qHienThi);
+      nhanChungRef.current?.quaternion.copy(qHienThi);
+      let didSelectiveSwap = false;
+      let didOccluderGeomChange = false;
+      for (const o of buildCandidates) {
+        const prep = prepareCandidate(o);
+        if (!prep) continue;
+        const existing = builtObjMapRef.current.get(o.id);
+        const pushVisibleId = (objNode: THREE.Object3D) => {
+          if (objNode.visible) {
+            daDung.push(prep.renderObject.polygon && o.type === "section"
+              ? `${o.id}#${prep.renderObject.polygon.length}${prep.renderObject.closed ? "c" : ""}`
+                + `${prep.renderObject.fill_visible ? "f" : ""}` : o.id);
+          }
+        };
+        if (!effectiveDirtyIds.has(o.id) && existing) {
+          pushVisibleId(existing);
+          continue;
+        }
+        if (
+          existing
+          && patchSceneObjectInPlace(existing, o, prep.renderObject, prep.bd, prevPickIndex, viTriNhan.current, {
+            scene,
+            seDung,
+            diemNen,
+            coHinhCong,
+            viTriMatPhangMap: viTriMatPhang.current,
+            gocMatPhangMap: gocMatPhangRef.current,
+          })
+        ) {
+          if (o.type === "solid" || o.type === "curved_solid") {
+            didOccluderGeomChange = true;
+          }
+          const prevMeta = builtMetaMapRef.current.get(o.id);
+          const nextMeta: SelectionObjectMeta = {
+            id: o.id,
+            o,
+            renderObject: prep.renderObject,
+            progressClosed: prep.progressCha?.closed,
+            hiddenUnlessSelected: prep.hiddenUnlessSelected,
+            neutralBaseVisible: prep.neutralBaseVisible,
+            neutralSelectionEmphasis: prep.neutralSelectionEmphasis,
+            laKhoiPhuCoincidentHidden: prevMeta?.laKhoiPhuCoincidentHidden,
+            yieldedBySolid: prevMeta?.yieldedBySolid,
+          };
+          existing.userData.selectionObjectMeta = nextMeta;
+          builtMetaMapRef.current.set(o.id, nextMeta);
+          existing.visible =
+            (o.type === "plane3" && (!planeShown || planeOpacityPct === 0 || (prep.qMp?.opacityScale ?? 1) <= 0))
+              ? false
+              : (prep.neutralBaseVisible && !prep.hiddenUnlessSelected);
+          pushVisibleId(existing);
+          continue;
+        }
+        const built = buildCandidateObject(prep);
+        if (!built) continue;
+        if (o.type === "solid" || o.type === "curved_solid") {
+          didOccluderGeomChange = true;
+        }
+        goc.add(built.obj);
+        perfStatsRef.current.meshAllocCount += countSceneRenderables(built.obj);
+        if (existing) {
+          prevPickIndex.points = prevPickIndex.points.filter((p) => p.node !== existing);
+          prevPickIndex.curves = prevPickIndex.curves.filter(
+            (c) => c.node !== existing && c.parentSolidId !== o.id,
+          );
+          const oldMeshes = new Set<THREE.Mesh>();
+          existing.traverse((child) => {
+            if ((child as THREE.Mesh).isMesh) oldMeshes.add(child as THREE.Mesh);
+          });
+          if (oldMeshes.size > 0) {
+            prevPickIndex.surfaceMeshes = prevPickIndex.surfaceMeshes.filter((m) => !oldMeshes.has(m));
+          }
+          perfStatsRef.current.meshDisposeCount += countSceneRenderables(existing);
+          goc.remove(existing);
+          disposeScene3DObject(existing);
+        }
+        appendPickIndexEntry(prevPickIndex, o, built.obj, prep.bd);
+        builtObjMapRef.current.set(o.id, built.obj);
+        builtMetaMapRef.current.set(o.id, built.meta);
+        perfStatsRef.current.selectiveObjectSwapCount += 1;
+        didSelectiveSwap = true;
+        pushVisibleId(built.obj);
+      }
+      if (didOccluderGeomChange) {
+        goc.userData.occluderGeomEpoch = ((goc.userData.occluderGeomEpoch as number | undefined) ?? 0) + 1;
+      }
+      if (didSelectiveSwap) {
+        goc.userData.spanPoolsWarmed = false;
+      }
+      const ovInfo = overlayDepsRef.current;
+      let overlayDirty = ovInfo.hasContractRef;
+      if (!overlayDirty) {
+        for (const did of effectiveDirtyIds) {
+          if (ovInfo.deps.has(did)) {
+            overlayDirty = true;
+            break;
+          }
+        }
+      }
+      let patchedCertInPlace = false;
+      if (overlayDirty && !ovInfo.hasContractRef && !ovInfo.hasParallel && !ovInfo.hasArc) {
+        const existingCerts = goc.children.filter(
+          (c) => c.name.startsWith("perp_marker:cert:") && c.userData?.isStructuralOverlay === true,
+        ) as THREE.Line[];
+        const dkKyHieu = Math.max(duongKinhCanh(diemNen), 2);
+        const sCert = Math.min(0.32, Math.max(0.13, 0.052 * dkKyHieu));
+        const maxWorldCert = Math.max(sCert * 1.35, 0.082 * dkKyHieu);
+        const existingInlinePerps: { foot: Vec3; u: Vec3; v: Vec3 }[] = [];
+        for (const builtNode of builtObjMapRef.current.values()) {
+          builtNode.traverse((node) => {
+            const d = node.userData?.gocVuongDonVi as GocVuongDonVi | undefined;
+            if (d && !node.name.startsWith("perp_marker:cert:")) {
+              existingInlinePerps.push({ foot: d.foot, u: d.u, v: d.v });
+            }
+          });
+        }
+        const desiredMarkers = resolveCertifiedRightAngleMarkers(scene, seDung).filter((m) => {
+          const alreadyHasInlineAtFoot = existingInlinePerps.some((ex) => {
+            if (Math.hypot(ex.foot[0] - m.foot[0], ex.foot[1] - m.foot[1], ex.foot[2] - m.foot[2]) > 1e-3) {
+              return false;
+            }
+            return (
+              Math.abs(ex.u[0] * m.rayU[0] + ex.u[1] * m.rayU[1] + ex.u[2] * m.rayU[2]) > 0.995
+              || Math.abs(ex.v[0] * m.rayU[0] + ex.v[1] * m.rayU[1] + ex.v[2] * m.rayU[2]) > 0.995
+            );
+          });
+          return !alreadyHasInlineAtFoot;
+        });
+        const byName = new Map(existingCerts.map((c) => [c.name, c]));
+        if (desiredMarkers.length === existingCerts.length && desiredMarkers.every((m) => byName.has(`perp_marker:cert:${m.id}`))) {
+          let allOk = true;
+          for (const m of desiredMarkers) {
+            const certLine = byName.get(`perp_marker:cert:${m.id}`)!;
+            const posAttr = certLine.geometry?.getAttribute?.("position") as THREE.BufferAttribute | undefined;
+            if (!posAttr || posAttr.count !== 3) {
+              allOk = false;
+              break;
+            }
+            const p = (a: number, b: number): [number, number, number] => [
+              m.foot[0] + sCert * (a * m.rayU[0] + b * m.rayV[0]),
+              m.foot[1] + sCert * (a * m.rayU[1] + b * m.rayV[1]),
+              m.foot[2] + sCert * (a * m.rayU[2] + b * m.rayV[2]),
+            ];
+            const p10 = p(1, 0), p11 = p(1, 1), p01 = p(0, 1);
+            posAttr.setXYZ(0, p10[0], p10[1], p10[2]);
+            posAttr.setXYZ(1, p11[0], p11[1], p11[2]);
+            posAttr.setXYZ(2, p01[0], p01[1], p01[2]);
+            posAttr.needsUpdate = true;
+            certLine.geometry.computeBoundingSphere();
+            certLine.userData.foot = m.foot;
+            certLine.userData.corner = p11;
+            certLine.userData.scaledAtDepth = undefined;
+            certLine.userData.gocVuongDonVi = {
+              foot: m.foot,
+              u: m.rayU,
+              v: m.rayV,
+              s0: sCert,
+              maxWorld: Math.max(sCert, maxWorldCert),
+              cornerOwner: certLine,
+            } satisfies GocVuongDonVi;
+            certLine.position.set(0, 0, 0);
+            if (m.footId) {
+              datViTriTrinhBay(certLine, visualTransformOf(structTuongTac, scene, m.footId));
+            }
+          }
+          if (allOk) {
+            if (typeof window !== "undefined") {
+              (window as any).__geo3d_certified_right_angle_ids = desiredMarkers.map((m) => m.id);
+            }
+            patchedCertInPlace = true;
+          }
+        }
+      }
+      const { nhomThamChieuHopDong, overlayAllocCount, overlayDisposeCount } =
+        !overlayDirty || patchedCertInPlace
+          ? { nhomThamChieuHopDong: null, overlayAllocCount: 0, overlayDisposeCount: 0 }
+          : rebuildOverlaysAndContractRefs(false);
+      perfStatsRef.current.meshAllocCount += overlayAllocCount;
+      perfStatsRef.current.meshDisposeCount += overlayDisposeCount;
+      perfStatsRef.current.incrementalPatchCount += 1;
+      goc.userData.pickIndex = prevPickIndex;
+      syncWindowState(nhomThamChieuHopDong, false);
+      publishPerfStats();
+      scheduleCommitRender();
+      return;
+    }
+
+    goc.quaternion.copy(qHienThi);
+    nhanChungRef.current?.quaternion.copy(qHienThi);
+    goc.userData.spanPoolsWarmed = false;
+    builtObjMapRef.current.clear();
+    builtMetaMapRef.current.clear();
+    viTriNhan.current.clear();
+    viTriMatPhang.current.clear();
+    gocMatPhangRef.current.clear();
+    const pickIndex: ScenePickIndex = { points: [], curves: [], surfaceMeshes: [] };
+    let newAllocCount = 0;
+    for (const o of buildCandidates) {
+      const prep = prepareCandidate(o);
+      if (!prep) continue;
+      const built = buildCandidateObject(prep);
+      if (!built) continue;
+      goc.add(built.obj);
+      newAllocCount += countSceneRenderables(built.obj);
+      builtObjMapRef.current.set(o.id, built.obj);
+      builtMetaMapRef.current.set(o.id, built.meta);
+      appendPickIndexEntry(pickIndex, o, built.obj, prep.bd);
+      if (built.obj.visible) {
+        daDung.push(prep.renderObject.polygon && o.type === "section"
+          ? `${o.id}#${prep.renderObject.polygon.length}${prep.renderObject.closed ? "c" : ""}`
+            + `${prep.renderObject.fill_visible ? "f" : ""}` : o.id);
       }
     }
-    const nhomThamChieuHopDong = buildContractReferenceGroup(scene, seDung, buoc);
-    if (nhomThamChieuHopDong) {
-      goc.add(nhomThamChieuHopDong);
+    const { nhomThamChieuHopDong, overlayAllocCount } = rebuildOverlaysAndContractRefs(true);
+    newAllocCount += overlayAllocCount;
+    let disposedCount = 0;
+    for (const oldChild of oldGocChildren) {
+      disposedCount += countSceneRenderables(oldChild);
+      goc.remove(oldChild);
+      disposeScene3DObject(oldChild);
     }
-    if (typeof window !== "undefined") {
-      (window as any).__geo3d_rendered_object_ids = daDung;
-      (window as any).__geo3d_step_goal = resolveStepGoalKind(scene, buoc);
-      (window as any).__geo3d_contract_reference_ids = nhomThamChieuHopDong
-        ? nhomThamChieuHopDong.children.map((c) => c.name)
-        : [];
-      (window as any).__geo3d_geometry_build_count = ((window as any).__geo3d_geometry_build_count ?? 0) + 1;
-      (window as any).__geo3d_auxiliary_hidden_ids = [...anPhu].sort();
-      (window as any).__geo3d_causal_tiers = tang ? Object.fromEntries(tang) : null;
-      (window as any).__geo3d_step_visual_roles = Object.fromEntries(stepVisualRoles);
-      (window as any).__geo3d_shell_visible = shellShown;
-      (window as any).__geo3d_plane_visible = planeShown;
-      (window as any).__geo3d_section_visible = sectionShown;
-      (window as any).__geo3d_shell_opacity_pct = shellOpacityPct ?? 12;
-      (window as any).__geo3d_plane_opacity_pct = planeOpacityPct ?? 8;
-      (window as any).__geo3d_right_angles_visible = rightAnglesShown;
-      (window as any).__geo3d_dashed_hidden_visible = dashedHiddenShown;
-      (window as any).__geo3d_xray_active = xray;
-    }
+    lastStructFastKeyRef.current = structFastKey;
+    perfStatsRef.current.fullRebuildCount += 1;
+    perfStatsRef.current.meshAllocCount += newAllocCount;
+    perfStatsRef.current.meshDisposeCount += disposedCount;
+    goc.userData.pickIndex = pickIndex;
+    syncWindowState(nhomThamChieuHopDong, true);
+    publishPerfStats();
     scheduleCommitRender();
-  }, [scene, buoc, tuongTac, tapNoiBat, hasSelection, tapChon, stepHighlightTargets, tang, anPhu, ungroundedPts, quyetDinhMatPhang, stepVisualRoles, auxiliaryShown, xray, vaiKhoiTheoId, shellShown, planeShown, sectionShown, shellOpacityPct, planeOpacityPct, rightAnglesShown, dashedHiddenShown, webglEpoch]);
+  }, [scene, buoc, structuralInteractionKey, stepHighlightTargets, neutralAnPhu, ungroundedPts, neutralQuyetDinhMatPhang, neutralStepVisualRoles, auxiliaryShown, xray, vaiKhoiTheoId, shellShown, planeShown, sectionShown, shellOpacityPct, planeOpacityPct, rightAnglesShown, dashedHiddenShown, webglEpoch]);
+
+  useEffect(() => {
+    const goc = rootRef.current;
+    if (!goc) return;
+    applySelectionStylingInPlace({
+      goc,
+      scene,
+      buoc,
+      tuongTac,
+      tang,
+      tapChon,
+      hasSelection,
+      stepHighlightTargets,
+      stepVisualRoles,
+      anPhu,
+      quyetDinhMatPhang,
+      shellShown,
+      shellOpacityPct,
+      planeShown,
+      planeOpacityPct,
+      sectionShown,
+      xray,
+    });
+    scheduleCommitRender();
+  }, [scene, buoc, hasSelection, tapChon, tang, tuongTac, stepHighlightTargets, stepVisualRoles, anPhu, quyetDinhMatPhang, shellShown, shellOpacityPct, planeShown, planeOpacityPct, sectionShown, xray, webglEpoch]);
 
   useEffect(() => {
     const present = entitiesPresentAt(scene, buoc, objectsAt);
@@ -9239,6 +12010,9 @@ export function Scene3DWorkspace({
   useEffect(() => {
     if (prevFitTokenRef.current !== fitToken) {
       prevFitTokenRef.current = fitToken;
+      cancelActiveManipulationRef.current?.(false);
+      repeatTapStateRef.current = null;
+      clearHintOnRestoreRef.current?.();
       pendingRestoredCameraRef.current = null;
       liveCameraStateRef.current = null;
     }
@@ -9331,7 +12105,10 @@ export function Scene3DWorkspace({
         ? [...relationHighlightIds].sort()
         : null;
     }
-  }, [webglFailed, tuongTac?.selected_id, tapNoiBat, tapChon, relationHighlightIds]);
+    if (!activeManipObjectIdRef.current) {
+      armHintTimerRef.current?.(tuongTac?.selected_id ?? hoveredObject ?? null);
+    }
+  }, [webglFailed, tuongTac?.selected_id, hoveredObject, tapNoiBat, tapChon, relationHighlightIds]);
 
   return (
     <div className="geo3d" data-webgl-phase={webglPhase}>
@@ -9346,6 +12123,18 @@ export function Scene3DWorkspace({
             className="geo3d-canvas"
             style={webglPhase === "recovering" ? { visibility: "hidden", pointerEvents: "none" } : undefined}
           >
+          <svg
+            ref={hintSvgRef}
+            className="geo3d-interaction-hint"
+            data-hint-mode="hidden"
+            data-hint-target=""
+            style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" }}
+            aria-hidden="true"
+          >
+            <circle data-hint-ring="" cx="0" cy="0" r="0" />
+            <path data-hint-halo="" d="" />
+            <path data-hint-paths="" d="" />
+          </svg>
           {/* Lớp NHÃN nằm trên canvas và KHÔNG bắt chuột (`pointer-events`
               tắt trong CSS) — nếu bắt, một chữ "B" sẽ nuốt cú bấm vào chính
               điểm B nằm ngay dưới nó. */}

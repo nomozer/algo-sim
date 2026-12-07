@@ -2202,14 +2202,18 @@ export const useAppStore = create<AppState>((set, get) => {
         if (s.view === "home" || s.activeTabId === "tab-draft-new") {
           historyStore.writeDraftText(text);
         }
+        const draftTab =
+          s.activeTabId === "tab-draft-new" || s.view === "home"
+            ? s.workspaceTabs.find((t) => t.id === "tab-draft-new")
+            : undefined;
+        if (!draftTab || draftTab.draftText === text) {
+          return { problemText: text };
+        }
         return {
           problemText: text,
-          workspaceTabs:
-            s.activeTabId === "tab-draft-new" || s.view === "home"
-              ? s.workspaceTabs.map((t) =>
-                  t.id === "tab-draft-new" ? { ...t, draftText: text } : t,
-                )
-              : s.workspaceTabs,
+          workspaceTabs: s.workspaceTabs.map((t) =>
+            t.id === "tab-draft-new" ? { ...t, draftText: text } : t,
+          ),
         };
       }),
     // Hybrid /4 (main 6fc6b309): một lần phân tích MỚI thất bại không được để lại mô phỏng/bài giao/lựa chọn của bài
@@ -2795,7 +2799,15 @@ export const useAppStore = create<AppState>((set, get) => {
           routeFailure: null,
           hasInAppNavigation: hadNav,
           navHistoryMode: "replace",
-          history: nextView === "history" || nextView === "home" ? historyStore.list() : s.history,
+          ...(nextView === "history"
+            ? {
+                history: historyStore.list(),
+                leftRailProblemGroupCollapsed: false,
+                leftRailManualCollapsed: false,
+              }
+            : nextView === "home"
+              ? { history: historyStore.list() }
+              : {}),
           validRouteStack: pushSafeRoute(s.validRouteStack, nextView),
           workspaceNavStack: nav.stack,
           workspaceNavIndex: nav.index,
@@ -3491,7 +3503,15 @@ export const useAppStore = create<AppState>((set, get) => {
           ...(view !== "workspace" ? { loadingSampleId: null, sampleLoadError: null } : {}),
           hasInAppNavigation: view === "not_found" ? s.hasInAppNavigation : true,
           validRouteStack: pushSafeRoute(s.validRouteStack, view),
-          ...(view === "history" || view === "home" ? { history: historyStore.list() } : {}),
+          ...(view === "history"
+            ? {
+                history: historyStore.list(),
+                leftRailProblemGroupCollapsed: false,
+                leftRailManualCollapsed: false,
+              }
+            : view === "home"
+              ? { history: historyStore.list() }
+              : {}),
         };
       });
       persistWorkspaceSessionSnapshot(get());
@@ -4281,9 +4301,15 @@ export const useAppStore = create<AppState>((set, get) => {
           sampleLoadError: null,
           hasInAppNavigation: true,
           validRouteStack: pushSafeRoute(s.validRouteStack, entry.view),
-          ...(entry.view === "history" || entry.view === "home"
-            ? { history: historyStore.list() }
-            : {}),
+          ...(entry.view === "history"
+            ? {
+                history: historyStore.list(),
+                leftRailProblemGroupCollapsed: false,
+                leftRailManualCollapsed: false,
+              }
+            : entry.view === "home"
+              ? { history: historyStore.list() }
+              : {}),
         };
       });
       persistWorkspaceSessionSnapshot(get());
@@ -4358,9 +4384,15 @@ export const useAppStore = create<AppState>((set, get) => {
           sampleLoadError: null,
           hasInAppNavigation: true,
           validRouteStack: pushSafeRoute(s.validRouteStack, entry.view),
-          ...(entry.view === "history" || entry.view === "home"
-            ? { history: historyStore.list() }
-            : {}),
+          ...(entry.view === "history"
+            ? {
+                history: historyStore.list(),
+                leftRailProblemGroupCollapsed: false,
+                leftRailManualCollapsed: false,
+              }
+            : entry.view === "home"
+              ? { history: historyStore.list() }
+              : {}),
         };
       });
       persistWorkspaceSessionSnapshot(get());

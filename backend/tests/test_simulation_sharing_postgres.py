@@ -54,13 +54,15 @@ def _register_and_login_cookies(app, TestSession, *, email: str, name: str) -> d
         reg = client.post("/api/auth/register", json={"email": email, "displayName": name, "password": pw})
         assert reg.status_code in (200, 201), reg.text
         with TestSession() as db:
+            from app.accounts import tokens as account_tokens
+
             user = db.execute(select(User).where(User.email == email)).scalar_one()
             meta = db.execute(select(UserAccountMeta).where(UserAccountMeta.user_id == user.id)).scalar_one_or_none()
             if meta is None:
-                db.add(UserAccountMeta(user_id=user.id, status="active", email_verified=True))
+                db.add(UserAccountMeta(user_id=user.id, status="active"))
             else:
                 meta.status = "active"
-                meta.email_verified = True
+            account_tokens.mark_email_verified(db, user, method="test")
             db.commit()
         login_res = client.post("/api/auth/login", json={"email": email, "password": pw})
         assert login_res.status_code == 200, login_res.text

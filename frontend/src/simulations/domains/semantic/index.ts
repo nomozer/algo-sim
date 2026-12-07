@@ -19,8 +19,7 @@ import {
   type SemanticState,
 } from "./model";
 import { SemanticWorkspace } from "./ui";
-import { hopLeScene3D } from "../geometry/scene3d-model";
-import { veKhongGian } from "../geometry/scene3d-chart";
+import { hopLeScene3D, kiemChartMetricCholesky } from "../geometry/scene3d-validate";
 import { KHOA_HYBRID_VIEW, kiemHybridView } from "../geometry/hybrid-preview-adapter";
 import type { Scene3D } from "../geometry/scene3d-model";
 
@@ -38,7 +37,7 @@ const semanticProgramModule: SimulationModule<SemanticConfig, SemanticState> = {
     if (scene != null) {
       if (!hopLeScene3D(scene)) return { ok: false, error: "Dữ liệu hình không vượt qua kiểm tra an toàn. Hãy phân tích lại đề." };
       try {
-        veKhongGian(scene);
+        kiemChartMetricCholesky(scene);
       } catch {
         return { ok: false, error: "Hệ chưa thể hiển thị an toàn dữ liệu hình này. Hãy phân tích lại đề." };
       }

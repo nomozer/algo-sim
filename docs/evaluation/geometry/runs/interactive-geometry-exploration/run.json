@@ -1,0 +1,130 @@
+{
+  "schema_version": "run-metadata/1",
+  "run_id": "interactive-geometry-exploration",
+  "task_slug": "interactive-geometry-exploration",
+  "campaign": "interactive-geometry-exploration",
+  "phase": "final-interaction-validation-and-closure",
+  "date": "2026-12-07",
+  "base_origin_main": "fe18bab40e1afb2d577e203c98b5f9a421ee5ebe",
+  "prior_checkpoint": {
+    "name": "product-functional-completion-h4-20261206",
+    "manifest": "<storage_root>/evidence/checkpoints/product-functional-completion-h4-20261206/MANIFEST.json",
+    "tracked_patch_sha256": "5A7ACE0A9F3E3828E571E9DB0C797EB043DC93CF608AED44B2DF14C9B4224FD9",
+    "total_files": 66
+  },
+  "phase2_checkpoint": {
+    "name": "interactive-geometry-exploration-phase2-20261207",
+    "path": "<storage_root>/evidence/checkpoints/interactive-geometry-exploration-phase2-20261207",
+    "total_files": 84
+  },
+  "historical_final_rc_checkpoint": {
+    "name": "interactive-geometry-exploration-final-rc-20261207",
+    "manifest": "<storage_root>/evidence/checkpoints/interactive-geometry-exploration-final-rc-20261207/MANIFEST.json",
+    "tracked_patch_sha256": "25d74ac84294262391bd9362ddc9d4bfaaf2f53c37e222d2ddc676de33cfd5da",
+    "total_files": 84
+  },
+  "final_rc_checkpoint": {
+    "name": "interactive-geometry-exploration-final-rc-normalized-20261207",
+    "manifest": "<storage_root>/evidence/checkpoints/interactive-geometry-exploration-final-rc-normalized-20261207/MANIFEST.json",
+    "total_files": 84
+  },
+  "code_commit": "pending-owner-acceptance",
+  "cache_version": "166",
+  "external_ai_calls": 0,
+  "resend_live_calls": 0,
+  "verification": {
+    "frontend_build_final": "PASSED (tsc -b && vite build; dist/assets/index-DTPQ2WsH.js = 498343 B <= 563200 B; load-app-styles-LBDCwBue.css = 399268 B; index-stTgvIIg.css = 67982 B; leaked_tokens = [])",
+    "frontend_vitest_full_final": "PASSED (220/220 files, 2486/2486 tests, 0 failed, 0 skipped, 244.47s)",
+    "docs_governance_audits": "PASSED (code-index-sync.test.ts + backend/scripts/audit_docs_information_architecture.py run after final doc edits)",
+    "exact_kernel_crosscheck_final": "PASSED (19/19 cases across 13 families + 0.1x/100x + disjoint fail-closed; exact_rational_max_error = 0.0; float_quantized_max_error = 0.0; max_drift_across_10_steps = 0.0; restored_matches_base = true)",
+    "generalization_45_scenes": "PASSED (45/45 loaded: 30 real fixtures + 15 synthetic; 38 editable drags PASS, 7 view-only excluded from drag denominator; 175 supported + 18 unsupported fail-closed; 45/45 invariant/dependency/restore; 0 anomalies)",
+    "picking_validation_final": "PASSED (49/49 executed, 0 skipped, hitAccuracyPct = 100%, miss = 0, mispick = 0, falseDrag = 0; selectionLatencyMs median = 21 ms, p95 = 38.2 ms, max = 75 ms; mouse 38/38, emulated touch 9/9, pen CDP 2/2)",
+    "mobile_drag_perf_final_4x_cpu": {
+      "environment": "Chromium headless SwiftShader, 390x844 hasTouch:true, CDP 4x CPU throttle (NOT_TESTED_ON_PHYSICAL_DEVICE)",
+      "phase1_baseline": {
+        "pyramid": { "dragFps": 9.2, "frameMedianMs": 33.4, "frameP95Ms": 333.4, "droppedFrames": 134, "longTaskCount": 220 },
+        "cube": { "dragFps": 5.4, "frameMedianMs": 133.4, "frameP95Ms": 450.0, "droppedFrames": 130, "longTaskCount": 220 }
+      },
+      "final_rc": {
+        "pyramid": { "dragFps": 50.48, "frameMedianMs": 16.7, "frameP95Ms": 33.4, "droppedFrames": 22, "longTaskCount": 8, "longTaskTotalMs": 592, "structuralBuildDelta": 0, "memoryDeltaMB": 0, "geometriesDelta": 0 },
+        "cube": { "dragFps": 41.72, "frameMedianMs": 16.7, "frameP95Ms": 50.0, "droppedFrames": 46, "longTaskCount": 20, "longTaskTotalMs": 2276, "structuralBuildDelta": 5, "memoryDeltaMB": 0, "geometriesDelta": -8 }
+      }
+    },
+    "profile_final": {
+      "hardware_gpu_d3d11": {
+        "renderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x00009A68) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "pyramid": { "dragFps": 60.18, "frameMedianMs": 16.7, "frameP95Ms": 16.7, "droppedFrames": 0, "longTaskCount": 0, "structuralBuildDelta": 0 },
+        "cube": { "dragFps": 58.16, "frameMedianMs": 16.7, "frameP95Ms": 16.8, "droppedFrames": 2, "longTaskCount": 2, "longTaskTotalMs": 178, "structuralBuildDelta": 2 },
+        "sphere": { "dragFps": 59.86, "frameMedianMs": 16.7, "frameP95Ms": 16.8, "droppedFrames": 0, "longTaskCount": 0, "structuralBuildDelta": 0 }
+      },
+      "headless_swiftshader_desktop": {
+        "pyramid": { "dragFps": 59.58, "frameMedianMs": 16.7, "frameP95Ms": 16.8, "droppedFrames": 1, "longTaskCount": 0, "structuralBuildDelta": 0 },
+        "cube": { "dragFps": 58.21, "frameMedianMs": 16.7, "frameP95Ms": 16.8, "droppedFrames": 3, "longTaskCount": 3, "longTaskTotalMs": 198, "structuralBuildDelta": 2 },
+        "sphere": { "dragFps": 57.24, "frameMedianMs": 16.7, "frameP95Ms": 16.8, "droppedFrames": 2, "longTaskCount": 0, "structuralBuildDelta": 0 }
+      }
+    },
+    "final_bench_interactions": {
+      "pyramid-three-point-section": { "shiftPx": 0, "card": false, "tapChangedMedianMs": 58.7, "tapChangedP95Ms": 196.9, "toRaf1MedianMs": 23.7, "hoverMedianMs": 48.95, "rotateMedianMs": 151.25, "zoomMedianMs": 30.9, "longTaskCount": 2, "longTaskTotalMs": 177, "memoryUsedMB": 37.77 },
+      "cube-hexagonal-plane-section": { "shiftPx": 0, "card": false, "tapChangedMedianMs": 65.65, "tapChangedP95Ms": 140.6, "toRaf1MedianMs": 23.0, "hoverMedianMs": 48.3, "rotateMedianMs": 169.05, "zoomMedianMs": 35.1, "longTaskCount": 16, "longTaskTotalMs": 1353, "memoryUsedMB": 45.2 },
+      "oxyz-line-plane-intersection": { "shiftPx": 0, "card": false, "tapChangedMedianMs": 44.5, "tapChangedP95Ms": 72.4, "toRaf1MedianMs": 18.8, "hoverMedianMs": 46.85, "rotateMedianMs": 102.45, "zoomMedianMs": 27.1, "longTaskCount": 0, "longTaskTotalMs": 0, "memoryUsedMB": 29.75 },
+      "sphere-secant-plane-intersection": { "shiftPx": 0, "card": false, "tapChangedMedianMs": 90.1, "tapChangedP95Ms": 173.0, "toRaf1MedianMs": 20.2, "hoverMedianMs": 47.35, "rotateMedianMs": 128.8, "zoomMedianMs": 46.7, "longTaskCount": 20, "longTaskTotalMs": 1445, "memoryUsedMB": 33.47 }
+    },
+    "perf_variance_check_5trials": {
+      "cube_rotate_median_ms": { "median": 163.7, "min": 152.25, "max": 169.05, "iqr": 5.6, "phase2_baseline": 129.5 },
+      "cube_long_task_total_ms": { "median": 1192, "min": 969, "max": 1366, "iqr": 246, "phase2_baseline": 554 },
+      "oxyz_tap_all_visible_median_ms": { "median": 44.5, "min": 42.7, "max": 46.8, "iqr": 0.9, "phase2_baseline": 27.6 },
+      "oxyz_tap_changed_visible_median_ms": { "median": 45.0, "min": 44.2, "max": 47.25, "iqr": 1.6, "phase2_baseline": 28.75 }
+    },
+    "stress_test_72_tx_final": {
+      "totalTransactions": 78,
+      "passed": true,
+      "pageErrorCount": 0,
+      "consoleErrorCount": 0,
+      "undoExactSmallBatchClearedAt": 5,
+      "undoActiveRevertsWithin50Cap": 50,
+      "webglContextLossRecovery": { "supported": true, "capturedCount": 2, "lostDuringOutage": true, "stillLostAfterRestore": false },
+      "postRecoveryDragOk": true,
+      "heapStartEndMB": "23.37 -> 23.37 (netDelta 0)",
+      "geometriesStartEnd": "162 -> 162",
+      "texturesStartEnd": "1 -> 1"
+    },
+    "e2e_final_matrix_3x8": "PASSED (24/24 cells: overflowPx=0, stepsShiftPx=0, escRecovered=true, pointerCancelRecovered=true, hintAutoHid=true, routeSwitchClean=true; multiTouchOrbitOk=true on 8/8 Chromium CDP / playwright_non_cdp_single_pointer_only on Firefox/WebKit; libraryWebglCanvasCount=0; 12/12 sampleRoutes loaded; 1485420 B ige_final_demo.webm)",
+    "phase2_bench_after_preserved": "<storage_root>/evidence/interactive-geometry-exploration/bench_phase2_after.json",
+    "phase2_profile_preserved": "<storage_root>/evidence/interactive-geometry-exploration/profile_phase2_after.json",
+    "phase1_artifacts_preserved": "<storage_root>/evidence/interactive-geometry-exploration/{bench_stage*,bench_drag_perf,e2e_interaction_matrix}.json"
+  },
+  "share_library_snapshot_preservation": {
+    "sceneKhung_immutable": true,
+    "library_bookmark_uses_source_ref_only": true,
+    "share_dialog_receives_base_sceneKhung": true,
+    "non_blocking_ux_note": "Public sample share dialog with temporary drag exploration uses canonical URL/static thumbnail without an explicit inline notice that temporary drag edits are excluded unless cloned."
+  },
+  "evidence_external_dir": "<storage_root>/evidence/interactive-geometry-exploration",
+  "owner_review_urls": [
+    "http://localhost:3000/simulation/pyramid-three-point-section",
+    "http://localhost:3000/simulation/cube-hexagonal-plane-section",
+    "http://localhost:3000/simulation/point-to-inclined-plane-distance",
+    "http://localhost:3000/simulation/dihedral-angle-between-planes",
+    "http://localhost:3000/simulation/skew-lines-common-perpendicular",
+    "http://localhost:3000/simulation/triangular-prism-plane-section",
+    "http://localhost:3000/simulation/sphere-secant-plane-intersection",
+    "http://localhost:3000/simulation/oxyz-line-plane-intersection",
+    "http://localhost:3000/simulation/sphere-tangent-plane-contact",
+    "http://localhost:3000/simulation/cone-parallel-base-section",
+    "http://localhost:3000/simulation/pyramid-circumscribed-sphere",
+    "http://localhost:3000/simulation/cylinder-perpendicular-section"
+  ],
+  "artifacts": {
+    "report": "docs/evaluation/geometry/runs/interactive-geometry-exploration/REPORT.md"
+  },
+  "closure_statuses": [
+    "INTERACTIVE_GEOMETRY_EXPLORATION_READY_FOR_FINAL_RELEASE",
+    "OWNER_VISUAL_AND_INTERACTION_ACCEPTANCE_PENDING",
+    "NOT_TESTED_ON_PHYSICAL_DEVICE",
+    "RESEND_LIVE_UNVERIFIED",
+    "DEFERRED_BY_OWNER — BACKEND_RESEARCH_IN_PROGRESS",
+    "P24 — NOT EXECUTED",
+    "DEPENDENT_ON_FUTURE_SS2_CAPABILITY",
+    "COMMIT_AND_DEPLOY_HELD_FOR_OWNER_ACCEPTANCE"
+  ]
+}

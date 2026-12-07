@@ -73,6 +73,7 @@ from app.accounts import service as accounts_service
 from app.accounts.policy import Role as AccountRole, entitlement_for
 from app.accounts.router import (
     Caller,
+    _load_system_settings,
     _peer_is_trusted_proxy,
     check_analyze_quota_and_maintenance,
     effective_guest_trial_limit,
@@ -1348,11 +1349,16 @@ def _cache_lookup(session, key: str, policy_version: str | None = None) -> Simul
 def health():
     from app.ai.hybrid_offline import build_local_ai_ux_descriptor, local_slm_ready_status
 
+    sys_settings: dict[str, Any] = {}
     try:
         with SessionLocal() as session:
             count = session.query(SimulationCache).count()
             patterns = session.query(SimulationPattern).count()
             reuse = read_metrics(session)
+            try:
+                sys_settings = _load_system_settings(session)
+            except Exception:
+                sys_settings = {}
     except Exception:
         _telemetry_log.warning("health database check failed", exc_info=True)
         return JSONResponse(
@@ -1389,6 +1395,8 @@ def health():
         "localSlmModel": local_stat["localSlmModel"],
         "extractionBackend": local_stat["extractionBackend"],
         "aiAvailable": ai_available,
+        "maintenanceMode": bool(sys_settings.get("maintenanceMode", False)),
+        "allowNewRegistrations": bool(sys_settings.get("allowNewRegistrations", True)),
     }
     if local_stat["localOnlyMode"]:
         ux_body = payload if local_stat["localSlmReady"] else {"reason_code": "MODEL_RUNTIME_UNAVAILABLE"}

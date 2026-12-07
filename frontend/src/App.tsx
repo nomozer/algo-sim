@@ -10,11 +10,13 @@ import { IconLibrary, IconPanel } from "./components/icons";
 import { LandingView } from "./components/LandingView";
 import {
   clearIntendedDestination,
-  executePostAuthRestorationAndPendingSave,
   peekIntendedDestination,
-  restoreSavedDraftIfEmpty,
   saveIntendedDestination,
-} from "./components/landing/landing-geometry-data";
+} from "./state/auth-navigation-context";
+import {
+  executePostAuthRestorationAndPendingSave,
+  restoreSavedDraftIfEmpty,
+} from "./state/post-auth-restoration";
 import {
   computeAdaptiveHeaderState,
   TEN_TRANG,
@@ -27,7 +29,7 @@ import { pageTitle } from "./branding";
 import { AxoScrollbar } from "./components/AxoScrollbar";
 import { recoverCachedCatalogScene3D } from "./data/sample-catalog-meta";
 import { recoverCatalogScene3DAsync } from "./data/sample-loader";
-import { hopLeScene3D } from "./simulations/domains/geometry/scene3d-model";
+import { hopLeScene3D } from "./simulations/domains/geometry/scene3d-validate";
 import type { SimulationEnvelope } from "./simulations/types";
 import { useAppStore } from "./state/store";
 import { useAuthStore } from "./state/auth";
@@ -365,12 +367,16 @@ export default function App() {
     void reconcileAuthSession(true);
     if (typeof window === "undefined") return;
 
+    let lastAuthFocusSyncAt = 0;
     const handleFocusOrVisibility = () => {
       if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
-      void reconcileAuthSession();
+      const now = Date.now();
+      if (now - lastAuthFocusSyncAt >= 15_000) {
+        lastAuthFocusSyncAt = now;
+        void reconcileAuthSession();
+      }
       if (useAuthStore.getState().user !== null) {
-        const now = Date.now();
-        if (now - lastLibraryFocusSyncRef.current >= 10_000) {
+        if (now - lastLibraryFocusSyncRef.current >= 15_000) {
           lastLibraryFocusSyncRef.current = now;
           void usePersonalLibraryStore.getState().fetchSavedLibrary({ silent: true });
         }
@@ -674,7 +680,9 @@ export default function App() {
     prevSessionUserIdRef.current = curUserId;
 
     if (prevUserId === null && user !== null) {
-      void executePostAuthRestorationAndPendingSave(user);
+      void executePostAuthRestorationAndPendingSave(user, {
+        fromSessionBootstrap: true,
+      });
     } else if (prevUserId !== null && user !== null && prevUserId !== user.id) {
       clearIntendedDestination();
       usePersonalLibraryStore.getState().resetLibraryState();
@@ -721,6 +729,13 @@ export default function App() {
     if (liveView !== "login" && liveView !== "register") return;
     void executePostAuthRestorationAndPendingSave(user);
   }, [authResolved, user, view, setView]);
+
+  useEffect(() => {
+    if (view !== "history") return;
+    if (typeof window !== "undefined" && window.innerWidth < 768) {
+      useAppStore.getState().setLeftRailMobileOpen(true);
+    }
+  }, [view]);
 
   // Browser tab: "Axo" on the home page, "<page> | Axo" elsewhere (the 3D workspace is named by its role).
   useEffect(() => {
@@ -897,6 +912,12 @@ export default function App() {
       void LazySimulationWorkspace.preload().catch(() => {});
     }
   }, [view, loadingSampleId]);
+
+  useEffect(() => {
+    if (view === "shared" || initialPreHydrationRoute?.kind === "shared_snapshot") {
+      void LazySharedSimulationView.preload().catch(() => {});
+    }
+  }, [view, initialPreHydrationRoute]);
 
   useEffect(() => {
     if (!inWorkspace || !active) return;

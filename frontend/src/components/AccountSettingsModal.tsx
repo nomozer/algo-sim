@@ -27,16 +27,33 @@ export function AccountSettingsModal() {
   const busy = useAuthStore((s) => s.busy);
   const [verifyNote, setVerifyNote] = useState("");
   const [verifySending, setVerifySending] = useState(false);
+  const [verifyCooldown, setVerifyCooldown] = useState(0);
+
+  useEffect(() => {
+    if (verifyCooldown <= 0) return;
+    const t = window.setTimeout(() => setVerifyCooldown((c) => Math.max(0, c - 1)), 1000);
+    return () => window.clearTimeout(t);
+  }, [verifyCooldown]);
 
   const handleResendVerification = async () => {
-    if (verifySending) return;
+    if (verifySending || verifyCooldown > 0) return;
     setVerifySending(true);
     const res = await resendVerification();
     setVerifySending(false);
-    if (res.status === "queued") setVerifyNote("Đã gửi mã xác minh. Kiểm tra hộp thư và nhấn Nhập mã xác minh.");
-    else if (res.status === "already_verified") setVerifyNote("Email đã được xác minh.");
-    else if (res.status === "unavailable") setVerifyNote("Hệ thống hiện chưa gửi được email. Vui lòng thử lại sau.");
-    else setVerifyNote(res.error ?? "Không gửi được email xác minh.");
+    if (res.status === "queued") {
+      setVerifyCooldown(60);
+      setVerifyNote("Đã gửi mã xác minh. Kiểm tra hộp thư và nhấn Nhập mã xác minh.");
+    } else if (res.status === "already_verified") {
+      setVerifyCooldown(0);
+      setVerifyNote("");
+    } else if (res.status === "throttled") {
+      setVerifyCooldown(res.retryAfterSeconds ?? 60);
+      setVerifyNote(res.error ?? "Bạn vừa yêu cầu gửi thư xác minh. Vui lòng đợi một chút rồi thử lại.");
+    } else if (res.status === "unavailable") {
+      setVerifyNote("Hệ thống hiện chưa gửi được email. Vui lòng thử lại sau.");
+    } else {
+      setVerifyNote(res.error ?? "Không gửi được email xác minh.");
+    }
   };
 
   const [displayName, setDisplayName] = useState("");
@@ -106,6 +123,7 @@ export function AccountSettingsModal() {
       setGradeMenuOpen(false);
       setVerifyNote("");
       setVerifySending(false);
+      setVerifyCooldown(0);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, user?.id]);
@@ -404,10 +422,15 @@ export function AccountSettingsModal() {
                             type="button"
                             className="btn-text-link"
                             id="btn-acc-resend-verification"
-                            disabled={verifySending}
+                            disabled={verifySending || verifyCooldown > 0}
+                            aria-busy={verifySending}
                             onClick={() => void handleResendVerification()}
                           >
-                            {verifySending ? "Đang gửi..." : "Gửi lại email xác minh"}
+                            {verifySending
+                              ? "Đang gửi..."
+                              : verifyCooldown > 0
+                                ? `Gửi lại sau ${verifyCooldown}s`
+                                : "Gửi lại email xác minh"}
                           </button>
                           <span> · </span>
                           <button

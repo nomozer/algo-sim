@@ -1,10 +1,10 @@
 import { canonicalSlugForSampleId } from "../data/sample-catalog-meta";
 import type { HybridPreviewView } from "../simulations/domains/geometry/hybrid-preview-adapter";
 import {
-  hopLeScene3D,
   type RouteDSimulationSummary,
   type Scene3D,
 } from "../simulations/domains/geometry/scene3d-model";
+import { hopLeScene3D } from "../simulations/domains/geometry/scene3d-validate";
 import type { SceneCameraPose } from "../simulations/domains/geometry/scene3d-view";
 
 export const SHARE_SNAPSHOT_SCHEMA_VERSION = "simulation-share-snapshot/1";

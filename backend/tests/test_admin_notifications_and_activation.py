@@ -41,7 +41,7 @@ class Outbox:
     def __call__(self, msg: mailer.OutgoingEmail) -> mailer.SendResult:
         self.messages.append(msg)
         if self.mode == "failed":
-            return mailer.SendResult("failed", reason="SIMULATED_PROVIDER_ERROR")
+            return mailer.SendResult("failed", reason="PROVIDER_HTTP_422")
         return mailer.SendResult("accepted", provider_id=f"fake-{len(self.messages)}")
 
     def of(self, category: str) -> list[mailer.OutgoingEmail]:

@@ -406,25 +406,36 @@ export function LibraryView({
   const trimmedSavedQuery = savedQuery.trim();
   const normalizedSavedQuery = trimmedSavedQuery.toLowerCase();
 
-  const matchesQuery = (entry: SampleCatalogMeta): boolean => {
-    if (!normalizedQuery) return true;
-    const cat = geometryShapeLabel(entry.id);
-    const desc = problemTextForSample(entry.id);
-    const haystack = `${entry.title} ${desc} ${cat}`.toLowerCase();
-    return haystack.includes(normalizedQuery);
-  };
+  const countForCategory = useMemo(() => {
+    const counts = new Map<LibraryCategory, number>();
+    let totalMatches = 0;
+    for (const entry of entries) {
+      if (normalizedQuery) {
+        const cat = geometryShapeLabel(entry.id);
+        const desc = problemTextForSample(entry.id);
+        const haystack = `${entry.title} ${desc} ${cat}`.toLowerCase();
+        if (!haystack.includes(normalizedQuery)) continue;
+      }
+      totalMatches += 1;
+      const cat = geometryShapeLabel(entry.id) as Exclude<LibraryCategory, "all">;
+      counts.set(cat, (counts.get(cat) ?? 0) + 1);
+    }
+    counts.set("all", totalMatches);
+    return (cat: LibraryCategory): number => counts.get(cat) ?? 0;
+  }, [entries, normalizedQuery]);
 
-  const countForCategory = (cat: LibraryCategory): number =>
-    entries.filter((entry) => {
-      const catMatch = cat === "all" || geometryShapeLabel(entry.id) === cat;
-      return catMatch && matchesQuery(entry);
-    }).length;
-
-  const filtered = entries.filter((entry) => {
-    const catMatch =
-      activeCat === "all" || geometryShapeLabel(entry.id) === activeCat;
-    return catMatch && matchesQuery(entry);
-  });
+  const filtered = useMemo(() => {
+    return entries.filter((entry) => {
+      const catMatch =
+        activeCat === "all" || geometryShapeLabel(entry.id) === activeCat;
+      if (!catMatch) return false;
+      if (!normalizedQuery) return true;
+      const cat = geometryShapeLabel(entry.id);
+      const desc = problemTextForSample(entry.id);
+      const haystack = `${entry.title} ${desc} ${cat}`.toLowerCase();
+      return haystack.includes(normalizedQuery);
+    });
+  }, [entries, activeCat, normalizedQuery]);
 
   useEffect(() => {
     if (activeLibTab === "saved" && authUser && savedStatus !== "loading") {
