@@ -398,8 +398,28 @@ export function auxiliaryHiddenAt(scene: Scene3D, step: number, shown: boolean, 
       }
     }
 
+    const fStepGoals = fStep?.active_goal_groups ?? [];
     for (const o of scene.objects) {
-      if (tieuDiem.has(o.id) || activeIds.has(o.id)) continue;
+      const lc = o.visibility_lifecycle;
+      const lcReappear = lc?.reappear_steps ?? [];
+      const lcHideAfter = lc?.hide_after_step;
+      const isSupersededHelper = o.visual_role === "superseded_math_helper" || lcHideAfter === -1;
+      if (isSupersededHelper) {
+        if (!tieuDiem.has(o.id)) {
+          ra.add(o.id);
+        }
+        continue;
+      }
+      if (lcReappear.includes(k)) {
+        ra.delete(o.id);
+        continue;
+      }
+      if (tieuDiem.has(o.id) || activeIds.has(o.id)) {
+        if (lc !== undefined && typeof lcHideAfter === "number" && k <= lcHideAfter) {
+          ra.delete(o.id);
+        }
+        continue;
+      }
       const isHiddenSolidFace = Boolean(
         o.type === "plane3"
         && o.coincides_with_solid_face === true
@@ -408,10 +428,25 @@ export function auxiliaryHiddenAt(scene: Scene3D, step: number, shown: boolean, 
         && !(o.display_group ?? []).includes("target")
         && !(o.formation_roles ?? []).includes("CONSTRUCT_CUTTING_OBJECT"),
       );
-      const lcHideAfter = o.visibility_lifecycle?.hide_after_step;
-      const isLifecycleHidden = typeof lcHideAfter === "number" && k > lcHideAfter;
-      if (isHiddenSolidFace || isLifecycleHidden) {
+      const isLifecycleHidden =
+        typeof lcHideAfter === "number" && lcHideAfter >= 0 && k > lcHideAfter && !lcReappear.includes(k);
+      const objGoals = lc?.goal_group_ids ?? [];
+      const isCrossGoalRetired = Boolean(
+        fStepGoals.length > 0
+        && objGoals.length > 0
+        && (o.origin as string) !== "given"
+        && o.origin !== "free"
+        && (o.visual_role === "construction_helper"
+          || o.visual_role === "cutting_plane"
+          || o.visual_role === "solid_face_plane"
+          || (o.visual_role === "goal_witness" && (o.type === "line3" || o.type === "plane3")))
+        && !objGoals.some((g) => fStepGoals.includes(g))
+        && !lcReappear.includes(k),
+      );
+      if (isHiddenSolidFace || isLifecycleHidden || isCrossGoalRetired) {
         ra.add(o.id);
+      } else if (lc !== undefined && (lcHideAfter === null || lcHideAfter === undefined || k <= lcHideAfter)) {
+        ra.delete(o.id);
       }
     }
 
@@ -419,7 +454,8 @@ export function auxiliaryHiddenAt(scene: Scene3D, step: number, shown: boolean, 
       if (st.step_index <= k) {
         for (const rid of st.retired_ids ?? []) {
           const ro = byId.get(rid);
-          if (ro && ro.type !== "solid" && !tieuDiem.has(rid) && !activeIds.has(rid)) {
+          const roReappear = ro?.visibility_lifecycle?.reappear_steps ?? [];
+          if (ro && ro.type !== "solid" && !tieuDiem.has(rid) && !activeIds.has(rid) && !roReappear.includes(k)) {
             ra.add(rid);
           }
         }

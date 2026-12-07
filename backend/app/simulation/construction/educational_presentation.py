@@ -436,21 +436,21 @@ def _format_base_given_phrase(
         if shape_vi == "hình vuông":
             return (
                 f"Dựng hình vuông {base_sym} cạnh {e_len_a}.",
-                f"Đặt hình vuông đáy {base_sym} cạnh {e_len_a} làm mặt phẳng chuẩn để dựng hình.",
+                "",
             )
         if shape_vi == "hình thoi":
             return (
                 f"Dựng hình thoi {base_sym} cạnh {e_len_a}.",
-                f"Đặt hình thoi đáy {base_sym} cạnh {e_len_a} theo giả thiết làm mặt phẳng gốc.",
+                "",
             )
         if shape_vi == "hình chữ nhật":
             return (
                 f"Dựng hình chữ nhật {base_sym} với {e_sym_a} = {e_len_a}, {e_sym_b} = {e_len_b}.",
-                f"Đặt đáy chữ nhật {base_sym} với hai kích thước {e_sym_a} = {e_len_a} và {e_sym_b} = {e_len_b}.",
+                "",
             )
         return (
             f"Dựng {shape_vi} {base_sym} với {e_sym_a} = {e_len_a}, {e_sym_b} = {e_len_b}.",
-            f"Đặt mặt đáy {base_sym} ({shape_vi}) làm mặt phẳng chuẩn để dựng hình.",
+            "",
         )
     if n == 3:
         sides_sq = [_metric_norm_sq(base_pts[(i + 1) % 3] - base_pts[i], chart) for i in range(3)]
@@ -458,7 +458,7 @@ def _format_base_given_phrase(
             s0 = format_exact_length_sq(sides_sq[0], unit)
             return (
                 f"Dựng tam giác đều {base_sym} cạnh {s0}.",
-                f"Đặt tam giác đều đáy {base_sym} cạnh {s0} làm mặt phẳng gốc.",
+                "",
             )
         if shape_vi in ("tam giác vuông", "tam giác vuông cân"):
             for k in range(3):
@@ -479,7 +479,7 @@ def _format_base_given_phrase(
                             s1, l1, s2, l2 = s2, l2, s1, l1
                     return (
                         f"Dựng tam giác {base_sym} vuông tại {vk}, {s1} = {l1} và {s2} = {l2}.",
-                        f"Đặt tam giác đáy {base_sym} vuông tại {vk} với hai cạnh góc vuông {s1} = {l1}, {s2} = {l2}.",
+                        "",
                     )
         l_parts = [
             f"{_norm_disp(base_vids[i], names)}{_norm_disp(base_vids[(i + 1) % 3], names)} = {format_exact_length_sq(sides_sq[i], unit)}"
@@ -487,11 +487,11 @@ def _format_base_given_phrase(
         ]
         return (
             f"Dựng {shape_vi} {base_sym} ({', '.join(l_parts)}).",
-            f"Đặt {shape_vi} đáy {base_sym} theo kích thước giả thiết để làm mặt phẳng chuẩn.",
+            "",
         )
     return (
-        f"Dựng đáy {base_sym} là {shape_vi} theo giả thiết.",
-        f"Đặt mặt đáy {base_sym} ({shape_vi}) làm mặt phẳng gốc để dựng hình.",
+        f"Dựng đáy {base_sym} là {shape_vi}.",
+        "",
     )
 
 
@@ -774,8 +774,8 @@ def append_missing_source_planes_and_collect_init_steps(
                     focus=[apex_id, foot_id, h_seg_id],
                     action="CREATE",
                     roles=["CONSTRUCT_HEIGHT", "CONSTRUCT_LATERAL_BOUNDARY"],
-                    text=f"Từ {foot_sym} dựng {apex_sym}{foot_sym} vuông góc với ({base_sym}), {apex_sym}{foot_sym} = {h_len}.",
-                    subtitle=f"Đoạn {apex_sym}{foot_sym} vuông góc mặt phẳng đáy ({base_sym}), xác định đỉnh {apex_sym} và chiều cao {h_len}.",
+                    text=f"Từ {foot_sym} dựng {apex_sym}{foot_sym} ⊥ ({base_sym}), {apex_sym}{foot_sym} = {h_len}.",
+                    subtitle="",
                 )
                 rem_base_indices = [k for k in base_idx if k != perp_bi]
 
@@ -826,14 +826,13 @@ def append_missing_source_planes_and_collect_init_steps(
                 if perp_bi is not None
                 else f"Xác định đỉnh {apex_sym}, nối {', '.join(lat_syms)} và hoàn thiện {topo['kind_vi']} {solid_name}."
             )
-            close_sub = f"Khép kín các mặt bên của {topo['kind_vi']} {solid_name} từ đỉnh {apex_sym} xuống đáy {base_sym}."
             _add_step(
                 ids=[*solid_extra_pts, apex_id, *lat_seg_ids, "solid_main", *line_givens, *face_plane_givens],
                 focus=[apex_id, *lat_seg_ids, "solid_main"],
                 action="CREATE",
                 roles=["CONSTRUCT_LATERAL_BOUNDARY", "CLOSE_SOLID"],
                 text=close_text,
-                subtitle=close_sub,
+                subtitle="",
             )
 
         elif topo is not None and topo["kind"] == "prism":
@@ -931,7 +930,7 @@ def append_missing_source_planes_and_collect_init_steps(
                 action="CREATE",
                 roles=["CONSTRUCT_HEIGHT", "CONSTRUCT_LATERAL_BOUNDARY"] if topo["is_right"] else ["CONSTRUCT_LATERAL_BOUNDARY"],
                 text=f"Dựng các cạnh bên {', '.join(lat_syms)} ({dir_note}{lat_dim_note}).",
-                subtitle=f"Từ các đỉnh đáy dựng các cạnh bên bằng {chosen_lat_len or 'nhau'} xác định các đỉnh trên {', '.join(_norm_disp(x, names) for x in top_vids)}.",
+                subtitle="",
             )
 
             top_seg_ids = _ensure_ring(top_idx, "Cạnh đáy trên")
@@ -970,7 +969,7 @@ def append_missing_source_planes_and_collect_init_steps(
                 action="CREATE",
                 roles=["CONSTRUCT_TRANSLATED_FACE", "CLOSE_SOLID"],
                 text=f"Dựng đáy trên {top_sym} song song và bằng đáy dưới {bot_sym}, hoàn thiện {topo['kind_vi']} {bot_sym}.{top_sym}.",
-                subtitle=f"Khép kín đáy trên {top_sym} và các mặt bên tạo thành {topo['kind_vi']} {bot_sym}.{top_sym}.",
+                subtitle="",
             )
 
     # ── Branch 2: Curved Solid Progressive Formation (Cone / Cylinder / Sphere) ──────────────────
@@ -1040,7 +1039,7 @@ def append_missing_source_planes_and_collect_init_steps(
                 if c_kind == "cylinder"
                 else f"Dựng đường tròn đáy tâm {ctr_sym}{r_note}."
             ),
-            subtitle=f"Xác định tâm đáy {ctr_sym} và vẽ đường tròn đáy làm chuẩn cho hình tròn xoay.",
+            subtitle="",
         )
 
         # Axis & Top/Apex step
@@ -1091,15 +1090,11 @@ def append_missing_source_planes_and_collect_init_steps(
             action="CREATE",
             roles=["CONSTRUCT_HEIGHT"] if c_kind == "cone" else ["CONSTRUCT_HEIGHT", "CONSTRUCT_TRANSLATED_FACE"],
             text=(
-                f"Dựng trục {ctr_sym}{top_sym} vuông góc đáy{h_note} và đường tròn đáy trên tâm {top_sym}."
+                f"Dựng trục {ctr_sym}{top_sym} ⊥ đáy{h_note} và đường tròn đáy trên tâm {top_sym}."
                 if c_kind == "cylinder"
-                else f"Dựng {top_sym}{ctr_sym} vuông góc với mặt phẳng đáy{h_note}."
+                else f"Dựng đường cao {top_sym}{ctr_sym} ⊥ đáy{h_note}."
             ),
-            subtitle=(
-                f"Từ {ctr_sym} dựng trục vuông góc xác định đáy trên tâm {top_sym} của hình trụ."
-                if c_kind == "cylinder"
-                else f"Từ tâm đáy {ctr_sym} dựng trục vuông góc xác định đỉnh {top_sym} của hình nón."
-            ),
+            subtitle="",
         )
 
         # Build the complete curved solid shell BEFORE introducing representative surface points or cutting planes
@@ -1114,11 +1109,7 @@ def append_missing_source_planes_and_collect_init_steps(
                 if c_kind == "cylinder"
                 else f"Hoàn thiện hình nón đỉnh {top_sym}, tâm đáy {ctr_sym}."
             ),
-            subtitle=(
-                "Dựng mặt xung quanh nối hai đáy song song để hoàn thiện hình trụ."
-                if c_kind == "cylinder"
-                else f"Dựng mặt xung quanh nối đỉnh {top_sym} xuống đường tròn đáy để hoàn thiện hình nón."
-            ),
+            subtitle="",
         )
 
         # Partition non-axis given points strictly by provenance:
@@ -1164,15 +1155,11 @@ def append_missing_source_planes_and_collect_init_steps(
                 action="CREATE",
                 roles=["CONSTRUCT_LATERAL_BOUNDARY"],
                 text=(
-                    f"Trên đường tròn đáy tâm {ctr_sym}, lấy {pt_verb} {p_syms} theo giả thiết."
+                    f"Trên đường tròn đáy tâm {ctr_sym}, lấy {pt_verb} {p_syms}."
                     if p_syms
                     else f"Xác định đường sinh liên hệ trên {(_SOLID_DISPLAY_NAMES.get(c_kind, 'khối tròn xoay')).lower()}."
                 ),
-                subtitle=(
-                    f"Đánh dấu {pt_verb} thuộc đường tròn đáy làm cơ sở dựng mặt cắt và quan hệ hình học."
-                    if p_syms
-                    else "Đánh dấu đường sinh liên hệ trên bề mặt khối tròn xoay."
-                ),
+                subtitle="",
             )
 
         # Handle cutting planes with incident points (cone parallel cutting plane or cylinder parallel section)
@@ -1223,8 +1210,8 @@ def append_missing_source_planes_and_collect_init_steps(
                                     break
                     gen_descs.append({"id": p_id, "symbol": _norm_disp(p_id, names), "generator_label": gen_label, "ratio_label": ratio_lbl})
 
-                pl_text = f"Dựng mặt phẳng {pl_sym} song song với mặt phẳng đáy của hình nón."
-                pl_sub = f"Mặt phẳng {pl_sym} vuông góc với trục {top_sym}{ctr_sym} và cắt hình nón theo thiết diện song song đáy."
+                pl_text = f"Dựng mặt phẳng {pl_sym} ∥ đáy hình nón."
+                pl_sub = f"{pl_sym} vuông góc trục {top_sym}{ctr_sym}."
                 # Check if any non-GOAL node earlier than op.curved_solid_plane_section uses pl_id or inc_pts
                 first_sec_pos = next((idx for idx, nd in enumerate(proof_graph.nodes) if nd.producing_operation_id == "op.curved_solid_plane_section"), len(proof_graph.nodes))
                 used_earlier = False
@@ -1308,8 +1295,8 @@ def append_missing_source_planes_and_collect_init_steps(
                     focus=[pl_id, *inc_pts],
                     action="CREATE",
                     roles=["CONSTRUCT_CUTTING_OBJECT"],
-                    text=f"Dựng mặt phẳng cắt {pl_sym} song song với trục {ctr_sym}{top_sym}, xác định {loc_clause}.",
-                    subtitle=f"Mặt phẳng {pl_sym} song song với trục {ctr_sym}{top_sym} cắt hai đường tròn đáy tại {loc_clause}.",
+                    text=f"Dựng mặt phẳng cắt {pl_sym} ∥ {ctr_sym}{top_sym}, xác định {loc_clause}.",
+                    subtitle="",
                 )
                 explicit_source_plane_ids.remove(pl_id)
                 continue
@@ -1519,7 +1506,7 @@ def append_missing_source_planes_and_collect_init_steps(
             action="INIT",
             roles=["CONSTRUCT_BASE", "CLOSE_SOLID"],
             text=f"Dựng mặt cầu (S) tâm {c_syms}{r_clause}.",
-            subtitle=f"Xác định mặt cầu tâm {c_syms}{r_clause} từ tâm và bán kính giả thiết.",
+            subtitle="",
         )
 
     # Reveal any remaining GIVEN objects (explicit source planes like (P)/(Q), non-edge lines, segments)
@@ -1536,12 +1523,12 @@ def append_missing_source_planes_and_collect_init_steps(
             text=(
                 f"Chọn mặt phẳng đại diện {pl_sym} qua trục của hình nón."
                 if has_cone
-                else f"Dựng mặt phẳng cắt {pl_sym} theo giả thiết."
+                else f"Dựng mặt phẳng cắt {pl_sym}."
             ),
             subtitle=(
-                f"Vì có vô số mặt phẳng qua trục, chọn một mặt phẳng đại diện {pl_sym} để quan sát."
+                f"Vì có vô số mặt phẳng qua trục, chọn một mặt phẳng đại diện {pl_sym}."
                 if has_cone
-                else f"Đưa mặt phẳng {pl_sym} vào không gian hình học để xét giao với đối tượng đã dựng."
+                else ""
             ),
         )
 
@@ -1561,11 +1548,11 @@ def append_missing_source_planes_and_collect_init_steps(
                 action=act0,
                 roles=["CONSTRUCT_BASE"] if not init_steps else ["CONSTRUCT_LATERAL_BOUNDARY"],
                 text=(
-                    f"Xác định các đối tượng hình học ban đầu ({pt_lbls}) theo giả thiết."
+                    f"Xác định các điểm {pt_lbls} theo giả thiết."
                     if pt_lbls
-                    else "Xác định các đoạn và yếu tố hình học bổ sung từ giả thiết."
+                    else "Xác định các đoạn thẳng bổ sung theo giả thiết."
                 ),
-                subtitle="Đưa các yếu tố còn lại từ giả thiết đề bài vào mô hình dựng.",
+                subtitle="",
             )
         for pl_id in left_planes:
             pl_sym = _norm_disp(pl_id, names)
@@ -1577,15 +1564,11 @@ def append_missing_source_planes_and_collect_init_steps(
                 action=act_p,
                 roles=["CONSTRUCT_LATERAL_BOUNDARY"] if is_poly_face else ["CONSTRUCT_CUTTING_OBJECT"],
                 text=(
-                    f"Xét mặt phẳng {pl_sym} của khối đa diện."
+                    f"Xét mặt phẳng {pl_sym}."
                     if is_poly_face
-                    else f"Dựng mặt phẳng cắt {pl_sym} theo giả thiết."
+                    else f"Dựng mặt phẳng cắt {pl_sym}."
                 ),
-                subtitle=(
-                    f"Sử dụng mặt phẳng {pl_sym} chứa mặt bên của khối cho bước dựng tiếp theo."
-                    if is_poly_face
-                    else f"Đưa mặt phẳng cắt {pl_sym} vào không gian để xác định giao tuyến."
-                ),
+                subtitle="",
             )
 
     if init_steps and init_steps[0]["action"] != "INIT":
@@ -1821,12 +1804,12 @@ def detect_perp_face_altitude_witness(
                             "point_sym": p_s,
                             "target_plane_sym": pl_s,
                             "highlight_vertex_ids": [point_id, anchor_in_ab, other_in_ab, c_id],
-                            "step1_text": f"Xác định mặt phẳng phụ {aux_lbl}: vì {orth_edge_s} ⊥ {perp_pair1} và {orth_edge_s} ⊥ {perp_pair2} nên {orth_edge_s} ⊥ {aux_lbl}.",
-                            "step1_sub": f"Chứng minh {orth_edge_s} vuông góc với hai đường cắt nhau nằm trong mặt phẳng phụ {aux_lbl}.",
-                            "step1_just": f"Theo giả thiết có {orth_edge_s} ⊥ {perp_pair1} và {orth_edge_s} ⊥ {perp_pair2}, mà {perp_pair1} cắt {perp_pair2} trong {aux_lbl}, suy ra {orth_edge_s} ⊥ {aux_lbl}.",
-                            "step2_text": f"Trong {aux_lbl}, kẻ {p_s}{f_s} ⊥ {edge_ab_s} tại {f_s}; vì {p_s}{f_s} ⊂ {aux_lbl} nên {p_s}{f_s} ⊥ {orth_edge_s}, suy ra {p_s}{f_s} ⊥ {pl_s}.",
-                            "step2_sub": f"Hạ {p_s}{f_s} vuông góc với giao tuyến {edge_ab_s} trong mặt phẳng phụ {aux_lbl} để suy ra {p_s}{f_s} ⊥ {pl_s}.",
-                            "step2_just": f"Trong {aux_lbl}, dựng {p_s}{f_s} ⊥ {edge_ab_s} tại {f_s}. Vì {orth_edge_s} ⊥ {aux_lbl} và {p_s}{f_s} ⊂ {aux_lbl} nên {p_s}{f_s} ⊥ {orth_edge_s}. Từ {p_s}{f_s} ⊥ {edge_ab_s} và {p_s}{f_s} ⊥ {orth_edge_s} (cùng nằm trong {pl_s}), suy ra {p_s}{f_s} ⊥ {pl_s}.",
+                            "step1_text": f"Xác định mặt phẳng phụ {aux_lbl}.",
+                            "step1_sub": f"{orth_edge_s} ⊥ {aux_lbl}.",
+                            "step1_just": f"Vì {orth_edge_s} ⊥ {perp_pair1} và {orth_edge_s} ⊥ {perp_pair2} (cùng nằm trong {aux_lbl}), suy ra {orth_edge_s} ⊥ {aux_lbl}.",
+                            "step2_text": f"Trong {aux_lbl}, kẻ {p_s}{f_s} ⊥ {edge_ab_s} tại {f_s}.",
+                            "step2_sub": f"{p_s}{f_s} ⊥ {pl_s} tại {f_s}.",
+                            "step2_just": f"Vì {orth_edge_s} ⊥ {aux_lbl} và {p_s}{f_s} ⊂ {aux_lbl} nên {p_s}{f_s} ⊥ {orth_edge_s}. Kết hợp {p_s}{f_s} ⊥ {edge_ab_s} (cắt {orth_edge_s} trong {pl_s}), suy ra {p_s}{f_s} ⊥ {pl_s}.",
                         }
 
     # Case B: `foot_id` lies strictly inside plane(s_id, b_id, c_id) on segment s_id -> base_foot (3-perp with interior base foot on BC)
@@ -1882,9 +1865,14 @@ def detect_perp_face_altitude_witness(
                 c_s = _norm_disp(c_id, names)
                 f_s = _norm_disp(foot_id, names)
                 pl_s = _norm_disp(plane_id, names)
-                is_mid = (t == Fraction(1, 2))
-                mid_note = f" (trung điểm {b_s}{c_s})" if is_mid else ""
+                is_mid = i_vec + i_vec == b_vec + c_vec
                 aux_lbl = f"({s_s}{p_s}{i_sym})"
+                mid_clause = " là trung điểm" if is_mid else ""
+                step1_title = (
+                    f"Lấy {i_sym} là trung điểm của {b_s}{c_s}, nối {p_s}{i_sym} và {s_s}{i_sym}."
+                    if is_mid
+                    else f"Trong đáy, kẻ {p_s}{i_sym} ⊥ {b_s}{c_s} tại {i_sym}, nối {s_s}{i_sym}."
+                )
                 return {
                     "aux_plane_label": aux_lbl,
                     "aux_plane_ids": [],
@@ -1906,12 +1894,12 @@ def detect_perp_face_altitude_witness(
                         "edge_c": c_id,
                         "is_midpoint": is_mid,
                     },
-                    "step1_text": f"Từ {p_s} kẻ {p_s}{i_sym} ⊥ {b_s}{c_s} tại {i_sym}{mid_note}, nối {s_s}{i_sym}; vì {b_s}{c_s} ⊥ {p_s}{i_sym} và {b_s}{c_s} ⊥ {s_s}{p_s} nên {b_s}{c_s} ⊥ {aux_lbl}.",
-                    "step1_sub": f"Hạ chân đường vuông góc {i_sym} trên cạnh đáy {b_s}{c_s} để lập mặt phẳng phụ {aux_lbl} vuông góc với {b_s}{c_s}.",
-                    "step1_just": f"Trong mặt đáy, dựng {p_s}{i_sym} ⊥ {b_s}{c_s} tại {i_sym}{mid_note}. Vì {s_s}{p_s} vuông góc đáy nên {b_s}{c_s} ⊥ {s_s}{p_s}. Do {b_s}{c_s} vuông góc với hai đường cắt nhau {p_s}{i_sym} và {s_s}{p_s} trong {aux_lbl}, suy ra {b_s}{c_s} ⊥ {aux_lbl}.",
-                    "step2_text": f"Trong {aux_lbl}, kẻ {p_s}{f_s} ⊥ {s_s}{i_sym} tại {f_s}; vì {p_s}{f_s} ⊂ {aux_lbl} nên {p_s}{f_s} ⊥ {b_s}{c_s}, suy ra {p_s}{f_s} ⊥ {pl_s}.",
-                    "step2_sub": f"Hạ {p_s}{f_s} vuông góc với {s_s}{i_sym} trong mặt phẳng phụ {aux_lbl} để chứng minh {p_s}{f_s} ⊥ {pl_s}.",
-                    "step2_just": f"Trong {aux_lbl}, dựng {p_s}{f_s} ⊥ {s_s}{i_sym} tại {f_s}. Vì {b_s}{c_s} ⊥ {aux_lbl} và {p_s}{f_s} ⊂ {aux_lbl} nên {p_s}{f_s} ⊥ {b_s}{c_s}. Từ {p_s}{f_s} ⊥ {s_s}{i_sym} và {p_s}{f_s} ⊥ {b_s}{c_s} (cùng nằm trong {pl_s}), suy ra {p_s}{f_s} ⊥ {pl_s}.",
+                    "step1_text": step1_title,
+                    "step1_sub": f"{b_s}{c_s} ⊥ {aux_lbl}.",
+                    "step1_just": f"Trong đáy, dựng {p_s}{i_sym} ⊥ {b_s}{c_s} tại {i_sym} ({i_sym}{mid_clause} thuộc {b_s}{c_s}). Vì {s_s}{p_s} vuông góc với đáy nên {b_s}{c_s} ⊥ {s_s}{p_s}. Do {b_s}{c_s} vuông góc với {p_s}{i_sym} và {s_s}{p_s} cắt nhau trong {aux_lbl}, suy ra {b_s}{c_s} ⊥ {aux_lbl}.",
+                    "step2_text": f"Trong {aux_lbl}, kẻ {p_s}{f_s} ⊥ {s_s}{i_sym} tại {f_s}.",
+                    "step2_sub": f"{p_s}{f_s} ⊥ {pl_s} tại {f_s}.",
+                    "step2_just": f"Trong {aux_lbl}, dựng {p_s}{f_s} ⊥ {s_s}{i_sym} tại {f_s}. Vì {b_s}{c_s} ⊥ {aux_lbl} và {p_s}{f_s} ⊂ {aux_lbl} nên {p_s}{f_s} ⊥ {b_s}{c_s}. Kết hợp {p_s}{f_s} ⊥ {s_s}{i_sym} trong {pl_s}, suy ra {p_s}{f_s} ⊥ {pl_s}.",
                 }
     return None
 
@@ -1958,9 +1946,9 @@ def detect_cylinder_chord_perp_witness(
                 t_s = _norm_disp(top_id, names) if top_id else "O′"
                 pl_s = _norm_disp(plane_id, names)
                 return {
-                    "text": f"Gọi {f_s} là trung điểm dây cung {a_s}{b_s}: vì {p_s}{f_s} ⊥ {a_s}{b_s} và {p_s}{f_s} ⊥ {p_s}{t_s} nên {p_s}{f_s} ⊥ {pl_s}.",
-                    "subtitle": f"Trong đáy tâm {p_s}, đường từ tâm đến trung điểm {f_s} của dây cung {a_s}{b_s} vuông góc với {a_s}{b_s} và với trục {p_s}{t_s}.",
-                    "justification": f"Vì {p_s}{a_s} = {p_s}{b_s} = R và {f_s} là trung điểm {a_s}{b_s} nên {p_s}{f_s} ⊥ {a_s}{b_s}. Lại có mặt phẳng {pl_s} song song trục {p_s}{t_s}, đường sinh qua {a_s} vuông góc đáy chứa {p_s}{f_s}, suy ra {p_s}{f_s} ⊥ {pl_s}.",
+                    "text": f"Lấy {f_s} là trung điểm dây cung {a_s}{b_s}, nối {p_s}{f_s}.",
+                    "subtitle": f"{p_s}{f_s} ⊥ {pl_s} tại {f_s}.",
+                    "justification": f"Vì {p_s}{a_s} = {p_s}{b_s} = R và {f_s} là trung điểm {a_s}{b_s} nên {p_s}{f_s} ⊥ {a_s}{b_s}. Lại có {pl_s} ∥ {p_s}{t_s} và trục {p_s}{t_s} ⊥ đáy nên {p_s}{f_s} ⊥ {p_s}{t_s}, suy ra {p_s}{f_s} ⊥ {pl_s}.",
                 }
     return None
 
@@ -2021,24 +2009,21 @@ def detect_reused_foot_perp_witness(
                 if is_prism_height:
                     h_sym = _edge_symbol_in_problem_text(getattr(frame, "problem_text", ""), f_s, p_s) or f"{p_s}{f_s}"
                     return {
-                        "text": f"Vì {h_sym} ⊥ {tgt_s} tại {f_s} nên {h_sym} là đường cao của {poly_topo['kind_vi']}.",
-                        "subtitle": f"Cạnh bên {h_sym} vuông góc với đáy {tgt_s} nên chính là đường cao của hình.",
+                        "text": f"Xác định {h_sym} là đường cao của {poly_topo['kind_vi']}.",
+                        "subtitle": f"{h_sym} ⊥ {tgt_s} tại {f_s}.",
                         "justification": f"Theo giả thiết {poly_topo['kind_vi']} có cạnh bên vuông góc mặt đáy nên {h_sym} ⊥ {tgt_s}.",
                     }
                 return {
-                    "text": f"Vì {p_s}{f_s} ⊥ {e1_s} và {p_s}{f_s} ⊥ {e2_s} nên {p_s}{f_s} ⊥ {tgt_s}, suy ra {f_s} là hình chiếu vuông góc của {p_s} lên {tgt_s}.",
-                    "subtitle": f"Từ hai quan hệ vuông góc với {e1_s} và {e2_s} cùng nằm trong {tgt_s}, xác định hình chiếu {f_s}.",
-                    "justification": f"Ta có {p_s}{f_s} ⊥ {e1_s} và {p_s}{f_s} ⊥ {e2_s}; hai đường {e1_s}, {e2_s} cắt nhau (hoặc có phương độc lập) trong {tgt_s}, nên {p_s}{f_s} ⊥ {tgt_s} tại {f_s}.",
+                    "text": f"Xác định {f_s} là hình chiếu vuông góc của {p_s} lên {tgt_s}.",
+                    "subtitle": f"{p_s}{f_s} ⊥ {e1_s} và {p_s}{f_s} ⊥ {e2_s} trong {tgt_s}.",
+                    "justification": f"Ta có {p_s}{f_s} ⊥ {e1_s} và {p_s}{f_s} ⊥ {e2_s}; hai đường {e1_s}, {e2_s} không song song cùng nằm trong {tgt_s}, suy ra {p_s}{f_s} ⊥ {tgt_s} tại {f_s}.",
                 }
 
     if tgt_obj.object_kind == "line3" and isinstance(tgt_obj.exact_value, E.Line3):
         ln_val = tgt_obj.exact_value
-        # Look for point_id lying on an edge through another vertex V in frame such that ln_val ⊥ (foot_id, V) and ln_val ⊥ (point_id's edge)
         ln_dir = ln_val.direction
-        # Find two frame vertices forming an auxiliary plane with foot_id, containing point_id and orthogonal to ln_dir
         f_frame_adj = [k for k, v in sorted(frame.points.items()) if k != foot_id and _metric_dot(ln_dir, v - f_vec, frame.chart_metric) == 0]
         if len(f_frame_adj) >= 2:
-            # Find plane through foot_id & 2 adj vertices containing p_vec!
             for i, u in enumerate(f_frame_adj):
                 for w in f_frame_adj[i + 1 :]:
                     vu, vw = frame.points[u], frame.points[w]
@@ -2047,9 +2032,9 @@ def detect_reused_foot_perp_witness(
                         u_s, w_s = _norm_disp(u, names), _norm_disp(w, names)
                         aux_s = f"({u_s}{f_s}{w_s})"
                         return {
-                            "text": f"Vì {tgt_s} ⊥ {f_s}{u_s} và {tgt_s} ⊥ {u_s}{w_s} nên {tgt_s} ⊥ {aux_s}, suy ra {tgt_s} ⊥ {p_s}{f_s}; do đó {f_s} là hình chiếu vuông góc của {p_s} lên {tgt_s}.",
-                            "subtitle": f"Áp dụng định lý đường thẳng vuông góc với mặt phẳng phụ {aux_s} để xác định hình chiếu {f_s}.",
-                            "justification": f"Theo giả thiết có {tgt_s} ⊥ {f_s}{u_s} và {tgt_s} ⊥ {u_s}{w_s} trong {aux_s}, suy ra {tgt_s} ⊥ {aux_s}. Vì {p_s}{f_s} ⊂ {aux_s} nên {p_s}{f_s} ⊥ {tgt_s} tại {f_s}.",
+                            "text": f"Xác định {f_s} là hình chiếu vuông góc của {p_s} lên {tgt_s}.",
+                            "subtitle": f"{tgt_s} ⊥ {aux_s} nên {p_s}{f_s} ⊥ {tgt_s}.",
+                            "justification": f"Vì {tgt_s} ⊥ {f_s}{u_s} và {tgt_s} ⊥ {u_s}{w_s} trong {aux_s}, suy ra {tgt_s} ⊥ {aux_s}. Do {p_s}{f_s} ⊂ {aux_s} nên {p_s}{f_s} ⊥ {tgt_s} tại {f_s}.",
                         }
     return None
 
@@ -2533,6 +2518,25 @@ def detect_dihedral_linear_angle_witness(
     if _metric_dot(d1, w1_ref - foot_vec, frame.chart_metric) <= 0 or _metric_dot(d2, w2_vec - foot_vec, frame.chart_metric) <= 0:
         return None
 
+    dot_rays = _metric_dot(d1, d2, frame.chart_metric)
+    is_obtuse = dot_rays < 0
+    foot_is_midpoint = False
+    edge_seg_sym = _norm_disp(edge_id, names)
+    for i_e, u_e in enumerate(on_edge):
+        for w_e in on_edge[i_e + 1 :]:
+            vu, vw = pts[u_e], pts[w_e]
+            if vu != vw and vu + vw == foot_vec + foot_vec:
+                foot_is_midpoint = True
+                edge_seg_sym = f"{_norm_disp(u_e, names)}{_norm_disp(w_e, names)}"
+                break
+        if foot_is_midpoint:
+            break
+    edge_u_dir = ed
+    for cand_e in on_edge:
+        if pts[cand_e] != foot_vec:
+            edge_u_dir = pts[cand_e] - foot_vec
+            break
+
     return {
         "plane1_id": p1_id,
         "plane2_id": p2_id,
@@ -2540,19 +2544,130 @@ def detect_dihedral_linear_angle_witness(
         "plane1_sym": _norm_disp(p1_id, names),
         "plane2_sym": _norm_disp(p2_id, names),
         "edge_sym": _norm_disp(edge_id, names),
+        "edge_seg_sym": edge_seg_sym,
         "foot_existing_id": foot_existing_id,
+        "foot_is_midpoint": foot_is_midpoint,
         "foot_vec": foot_vec,
+        "edge_u_dir": edge_u_dir,
         "ray1_tip_id": tip1_id,
         "ray1_tip_vec": tip1_vec,
         "ray1_sym": _norm_disp(tip1_id, names),
         "ray2_tip_id": w2_id,
         "ray2_tip_vec": w2_vec,
         "ray2_sym": _norm_disp(w2_id, names),
+        "dot_rays": dot_rays,
+        "is_obtuse": is_obtuse,
         "edge_dot_1_zero": True,
         "edge_dot_2_zero": True,
         "half_plane_1_pos": True,
         "half_plane_2_pos": True,
     }
+
+
+_VN_STOPWORDS = frozenset({
+    "là", "của", "và", "với", "trên", "trong", "tại", "từ", "đến", "tới", "qua", "cho", "theo",
+    "để", "nhằm", "vì", "do", "nên", "một", "hai", "ba", "các", "những", "đã", "được", "này",
+    "đó", "cùng", "đoạn", "thẳng", "điểm", "mặt", "phẳng", "đường", "hình", "khối", "góc",
+    "dựng", "vẽ", "kẻ", "hạ", "nối", "lấy", "gọi", "xác", "định", "tìm", "đặt", "hoàn", "thiện",
+})
+
+_SUBTITLE_FILLER_RE = re.compile(
+    r"(?:phục\s+vụ\s+(?:các\s+)?(?:bước|phép)\s+dựng\s+tiếp\s+theo|"
+    r"làm\s+mặt\s+phẳng\s+(?:chuẩn|gốc)\s+để\s+dựng\s+hình|"
+    r"làm\s+điểm\s+tựa\s+cho\s+phép\s+dựng|"
+    r"để\s+thực\s+hiện\s+bước\s+tiếp\s+theo|"
+    r"làm\s+yếu\s+tố\s+tựa\s+để\s+thực\s+hiện|"
+    r"để\s+tạo\s+trực\s+tiếp\s+cho\s+bước|"
+    r"làm\s+chuẩn\s+cho\s+hình\s+tròn\s+xoay|"
+    r"tạo\s+thành\s+thiết\s+diện\s+xác\s+định|"
+    r"khép\s+kín\s+các\s+mặt\s+bên\s+của|"
+    r"nối\s+hai\s+điểm\s+thuộc\s+thiết\s+diện\s+cùng\s+nằm\s+trên\s+mặt|"
+    r"đưa\s+các\s+yếu\s+tố\s+còn\s+lại\s+từ\s+giả\s+thiết\s+đề\s+bài\s+vào\s+mô\s+hình|"
+    r"mặt\s+phẳng\s+cắt\s+giao\s+với\s+khối\s+tròn\s+xoay)",
+    re.IGNORECASE | re.UNICODE,
+)
+
+_JUSTIFICATION_THEOREM_RE = re.compile(
+    r"(?:vì|do|suy\s+ra|định\s+lý|tính\s+chất|cách\s+đều|vuông\s+góc|song\s+song|"
+    r"đồng\s+dạng|pitago|pythagore|kề\s+bù|nhị\s+diện|trung\s+trực|giao\s+tuyến|⊥|∥|∠|90°|180°)",
+    re.IGNORECASE | re.UNICODE,
+)
+
+_RELATION_SIGNALS_RE = re.compile(r"(?:⊥|∥|∠|=|∈|⊂|nhị\s+diện|kề\s+bù|đồng\s+dạng|Pitago|Pythagore|trung\s+trực|vuông\s+góc|song\s+song|cách\s+đều)", re.IGNORECASE | re.UNICODE)
+
+
+def _content_tokens_vi(text: str) -> set[str]:
+    cleaned = re.sub(r"[.,;:!?\"'«»()\[\]{}]", " ", text or "")
+    toks = [t.strip() for t in cleaned.split() if t.strip()]
+    out: set[str] = set()
+    for t in toks:
+        tl = t.lower()
+        if tl in _VN_STOPWORDS:
+            continue
+        out.add(tl)
+    return out
+
+
+def are_texts_paraphrase_or_duplicate(a: str | None, b: str | None) -> bool:
+    """Return True if `b` merely restates or paraphrases `a` without adding geometric relations."""
+    sa = " ".join((a or "").split()).strip().rstrip(".")
+    sb = " ".join((b or "").split()).strip().rstrip(".")
+    if not sb:
+        return False
+    if not sa or sa.lower() == sb.lower():
+        return sa.lower() == sb.lower()
+    if sb.lower() in sa.lower():
+        if not _RELATION_SIGNALS_RE.search(sb):
+            return True
+    elif len(sa) >= 16 and sa.lower() in sb.lower():
+        extra_tail = sb[len(sa) :] if sb.lower().startswith(sa.lower()) else sb
+        extra_toks = _content_tokens_vi(extra_tail) - _content_tokens_vi(sa)
+        if not _RELATION_SIGNALS_RE.search(extra_tail) and len(extra_toks) < 4 and ";" not in extra_tail:
+            return True
+    ta = _content_tokens_vi(sa)
+    tb = _content_tokens_vi(sb)
+    if not tb:
+        return True
+    if tb <= ta:
+        return True
+    inter = len(ta & tb)
+    union = len(ta | tb)
+    jacc = inter / union if union else 0.0
+    contain_b = inter / len(tb)
+    new_rels = set(_RELATION_SIGNALS_RE.findall(sb)) - set(_RELATION_SIGNALS_RE.findall(sa))
+    if (jacc >= 0.70 or contain_b >= 0.85) and not new_rels:
+        return True
+    return False
+
+
+def normalize_three_tier_step_copy(
+    title: str | None,
+    subtitle: str | None,
+    justification: str | None,
+) -> tuple[str, str | None, str | None]:
+    """Enforce Generalized 3-Tier Construction Language Policy across Cấp 1 / Cấp 2 / Cấp 3."""
+    t = re.sub(
+        r"\s*(?:làm yếu tố tựa để thực hiện|phục vụ (?:các )?(?:bước|phép) dựng (?:tiếp theo|sau)|để tạo trực tiếp cho bước)[^.]*\.?",
+        ".",
+        " ".join(str(title or "").split()),
+        flags=re.IGNORECASE | re.UNICODE,
+    ).strip()
+    t = re.sub(r"\.\.+", ".", t)
+    sub = " ".join(str(subtitle or "").split()).strip() or None
+    if sub is not None:
+        if _SUBTITLE_FILLER_RE.search(sub) or are_texts_paraphrase_or_duplicate(t, sub):
+            sub = None
+    just = " ".join(str(justification or "").split()).strip() or None
+    if just is not None:
+        if (
+            _SUBTITLE_FILLER_RE.search(just)
+            or are_texts_paraphrase_or_duplicate(t, just)
+            or (sub is not None and are_texts_paraphrase_or_duplicate(sub, just))
+            or len(just) < 16
+            or not _JUSTIFICATION_THEOREM_RE.search(just)
+        ):
+            just = None
+    return t, sub, just
 
 
 _VALIDATOR_BANNED_PHRASES_RE = re.compile(
@@ -2580,9 +2695,9 @@ def validate_student_presentation_output(
     strict: bool = False,
     check_student_leak: bool = True,
 ) -> dict[str, Any]:
-    """Runtime validation of 11 student-presentation invariants (bounded, deterministic, zero LLM calls)."""
+    """Runtime validation of 19 student-presentation invariants (bounded, deterministic, zero LLM calls)."""
     import time
-    from app.simulation.geometry_functions import construction_continuity
+    from app.simulation.geometry_functions import certificates, construction_continuity
 
     t0 = time.perf_counter()
     objs = list(scene3d.get("objects") or ())
@@ -2714,30 +2829,71 @@ def validate_student_presentation_output(
     if not copy_ok:
         _fail("NON_SAMPLE_GRADE_COPY", "sample_grade_three_level_copy", "Step text contains purpose-clause filler, conclusion category, or duplicated subtitle.")
 
-    # 8. no_redundant_trailing_measure_step
+    # 8. no_redundant_trailing_measure_step (generalized DAG scan across ALL steps)
     no_trailing_ok = True
-    if len(steps) >= 2:
-        last_st = steps[-1]
-        prev_st = steps[-2]
-        last_non_qty = [
-            oid for oid in (last_st.get("created_ids") or ())
-            if obj_by_id.get(oid, {}).get("type") != "quantity"
-        ]
-        prev_is_init = (
-            prev_st.get("pedagogical_category") == "given"
-            or (events and len(events) >= 2 and events[-2].get("action") == "INIT")
+    nd_map_val = proof_graph.node_map() if proof_graph is not None else {}
+
+    def _goal_has_non_given_ancestor(g_nd: Any) -> bool:
+        if g_nd is None:
+            return False
+        seen_a: set[str] = set()
+        queue_a: list[str] = [str(d) for d in (getattr(g_nd, "dependency_ids", ()) or ())]
+        for oid_in in (*getattr(g_nd, "input_object_ids", ()), *getattr(g_nd, "object_refs", ())):
+            po_in = proof_graph.objects.get(str(oid_in)) if proof_graph is not None else None
+            if po_in is not None and po_in.supporting_node_id:
+                queue_a.append(str(po_in.supporting_node_id))
+        while queue_a:
+            cn = queue_a.pop(0)
+            if cn in seen_a:
+                continue
+            seen_a.add(cn)
+            nd_a = nd_map_val.get(cn)
+            if cn == g_nd.node_id or nd_a is None or nd_a.node_type in ("GIVEN", "GOAL"):
+                continue
+            return True
+        return False
+
+    seen_readout_ids: set[str] = set()
+    has_prior_non_given_construction = False
+    for s_idx_chk, st in enumerate(steps):
+        st_readouts = [str(r) for r in (st.get("readout_ids") or ()) if str(r)]
+        non_qty_c = [oid for oid in (st.get("created_ids") or ()) if obj_by_id.get(oid, {}).get("type") != "quantity"]
+        is_given_st = (
+            st.get("pedagogical_category") == "given"
+            or (events and s_idx_chk < len(events) and events[s_idx_chk].get("action") == "INIT")
         )
-        if (
-            not last_non_qty
-            and bool(last_st.get("readout_ids"))
-            and last_st.get("semantic_kind") == "FINAL_RESULT"
-            and not prev_is_init
-            and (prev_st.get("presentation_role") == "CONSTRUCTION" or "CLOSE_SECTION" in (prev_st.get("formation_roles") or ()))
-        ):
-            no_trailing_ok = False
+        if not is_given_st and (st.get("presentation_role") == "CONSTRUCTION" or "CLOSE_SECTION" in (st.get("formation_roles") or ())):
+            has_prior_non_given_construction = True
+        if not non_qty_c and st_readouts and st.get("semantic_kind") == "FINAL_RESULT" and s_idx_chk >= 1:
+            if proof_graph is not None:
+                # Duplicate readout from earlier step or goal with non-GIVEN construction ancestor must be folded
+                dup_r = any(r in seen_readout_ids for r in st_readouts)
+                has_supp = False
+                if has_prior_non_given_construction:
+                    for r in st_readouts:
+                        po_r = proof_graph.objects.get(r)
+                        g_nd_r = nd_map_val.get(po_r.supporting_node_id or "") if po_r else None
+                        if g_nd_r is not None and _goal_has_non_given_ancestor(g_nd_r):
+                            has_supp = True
+                            break
+                if dup_r or has_supp:
+                    no_trailing_ok = False
+                    break
+            else:
+                prev_st_c = steps[s_idx_chk - 1]
+                prev_is_init = (
+                    prev_st_c.get("pedagogical_category") == "given"
+                    or (events and s_idx_chk - 1 < len(events) and events[s_idx_chk - 1].get("action") == "INIT")
+                )
+                if not prev_is_init and not prev_st_c.get("readout_ids") and (
+                    prev_st_c.get("presentation_role") == "CONSTRUCTION" or "CLOSE_SECTION" in (prev_st_c.get("formation_roles") or ())
+                ):
+                    no_trailing_ok = False
+                    break
+        seen_readout_ids.update(st_readouts)
     checks["no_redundant_trailing_measure_step"] = no_trailing_ok
     if not no_trailing_ok:
-        _fail("REDUNDANT_TRAILING_MEASURE_STEP", "no_redundant_trailing_measure_step", "Trailing quantity-only step should be folded onto supporting construction step.")
+        _fail("REDUNDANT_TRAILING_MEASURE_STEP", "no_redundant_trailing_measure_step", "Quantity-only observation step has a supporting construction step and must be folded.")
 
     # 9. exact_plane_face_classification
     planes = [o for o in objs if o.get("type") == "plane3"]
@@ -2779,6 +2935,215 @@ def validate_student_presentation_output(
     if not witness_ok:
         _fail("UNVERIFIED_WITNESS_GEOMETRY", "witness_geometric_soundness", "Emitted structural witness failed exact rational verification flags.")
 
+    # 12. no_paraphrase_or_duplicate_subtitle
+    sub_clean_ok = bool(steps)
+    sub_bad_detail = ""
+    for st in steps:
+        lt = str(st.get("learner_text") or "").strip()
+        sub = str(st.get("pedagogical_subtitle") or "").strip()
+        if sub:
+            if _SUBTITLE_FILLER_RE.search(sub) or are_texts_paraphrase_or_duplicate(lt, sub):
+                sub_clean_ok = False
+                sub_bad_detail = f"step={st.get('step_index')} sub={sub!r} vs title={lt!r}"
+                break
+    checks["no_paraphrase_or_duplicate_subtitle"] = sub_clean_ok
+    if not sub_clean_ok:
+        _fail("PARAPHRASE_OR_FILLER_SUBTITLE", "no_paraphrase_or_duplicate_subtitle", sub_bad_detail)
+
+    # 13. selective_valuable_justification
+    just_ok = bool(steps)
+    just_bad_detail = ""
+    for st in steps:
+        lt = str(st.get("learner_text") or "").strip()
+        sub = str(st.get("pedagogical_subtitle") or "").strip()
+        just = str(st.get("justification_text") or "").strip()
+        if not just:
+            continue
+        if (
+            (st.get("pedagogical_category") == "given" and int(st.get("step_index") or 0) == 0)
+            or len(just) < 16
+            or _SUBTITLE_FILLER_RE.search(just)
+            or not _JUSTIFICATION_THEOREM_RE.search(just)
+            or are_texts_paraphrase_or_duplicate(lt, just)
+            or (sub and are_texts_paraphrase_or_duplicate(sub, just))
+        ):
+            just_ok = False
+            just_bad_detail = f"step={st.get('step_index')} just={just!r}"
+            break
+    checks["selective_valuable_justification"] = just_ok
+    if not just_ok:
+        _fail("LOW_VALUE_OR_DUPLICATE_JUSTIFICATION", "selective_valuable_justification", just_bad_detail)
+
+    # 14. step_copy_semantic_alignment
+    align_ok = bool(steps)
+    align_detail = ""
+    proof_prefix_re = re.compile(r"^\s*(?:vì|do)\b", re.IGNORECASE | re.UNICODE)
+    allowed_cats = {"given", "constructed", "auxiliary", "derived"}
+    for st in steps:
+        lt = str(st.get("learner_text") or "").strip()
+        cat = st.get("pedagogical_category")
+        if cat not in allowed_cats:
+            align_ok = False
+            align_detail = f"step={st.get('step_index')} invalid category={cat!r}"
+            break
+        if proof_prefix_re.match(lt) or "quan sát mục tiêu" in lt.lower() or "kết luận mục tiêu" in lt.lower():
+            align_ok = False
+            align_detail = f"step={st.get('step_index')} invalid Cap 1 title={lt!r}"
+            break
+    checks["step_copy_semantic_alignment"] = align_ok
+    if not align_ok:
+        _fail("STEP_COPY_SEMANTIC_MISALIGNMENT", "step_copy_semantic_alignment", align_detail)
+
+    # 15. multi_goal_readout_completeness
+    qty_ids = {str(o.get("id")) for o in objs if o.get("type") == "quantity" and o.get("id")}
+    emitted_readouts = {str(rid) for st in steps for rid in (st.get("readout_ids") or ()) if str(rid)}
+    mg_ok = qty_ids <= emitted_readouts
+    mg_detail = f"missing_readouts={sorted(qty_ids - emitted_readouts)}" if not mg_ok else ""
+    if mg_ok and len(emitted_readouts) >= 2:
+        for st in steps:
+            agg = st.get("active_goal_groups")
+            if not isinstance(agg, list) or len(agg) == 0:
+                mg_ok = False
+                mg_detail = f"step={st.get('step_index')} missing active_goal_groups in multi-goal scene"
+                break
+    checks["multi_goal_readout_completeness"] = mg_ok
+    if not mg_ok:
+        _fail("INCOMPLETE_MULTI_GOAL_READOUT", "multi_goal_readout_completeness", mg_detail)
+
+    # 16. auxiliary_lifecycle_completeness
+    valid_visual_roles = {
+        "primary_solid",
+        "section",
+        "cutting_plane",
+        "solid_face_plane",
+        "construction_helper",
+        "goal_witness",
+        "superseded_math_helper",
+    }
+    superseded_ids_set = {str(o.get("id")) for o in objs if o.get("visual_role") == "superseded_math_helper"}
+    lc_ok = True
+    lc_detail = ""
+    for o in objs:
+        oid = str(o.get("id") or "")
+        vr = o.get("visual_role")
+        vlc = o.get("visibility_lifecycle")
+        if vr not in valid_visual_roles or not isinstance(vlc, dict):
+            lc_ok = False
+            lc_detail = f"object={oid!r} invalid visual_role={vr!r} or missing visibility_lifecycle"
+            break
+        for req_k in ("first_step", "hide_after_step", "active_steps", "reappear_steps", "goal_group_ids", "lifecycle_reason"):
+            if req_k not in vlc:
+                lc_ok = False
+                lc_detail = f"object={oid!r} visibility_lifecycle missing {req_k!r}"
+                break
+        if not lc_ok:
+            break
+        if vr == "superseded_math_helper" and (vlc.get("hide_after_step") != -1 or vlc.get("reappear_steps") != []):
+            lc_ok = False
+            lc_detail = f"superseded helper {oid!r} must have hide_after_step=-1 and reappear_steps=[]"
+            break
+    if lc_ok and superseded_ids_set:
+        for st in steps:
+            bad_focus = superseded_ids_set & (set(st.get("focus_ids") or ()) | set(st.get("highlighted_ids") or ()))
+            if bad_focus:
+                lc_ok = False
+                lc_detail = f"superseded helper in focus/highlighted at step={st.get('step_index')}: {sorted(bad_focus)}"
+                break
+    checks["auxiliary_lifecycle_completeness"] = lc_ok
+    if not lc_ok:
+        _fail("INVALID_AUXILIARY_LIFECYCLE", "auxiliary_lifecycle_completeness", lc_detail)
+
+    # 17. cross_goal_auxiliary_isolation
+    cg_ok = True
+    cg_detail = ""
+    if len(emitted_readouts) >= 2 and steps:
+        last_sidx = max(int(st.get("step_index") or 0) for st in steps)
+        goal_end_by_gid: dict[str, int] = {}
+        for st in steps:
+            sidx = int(st.get("step_index") or 0)
+            if st.get("pedagogical_category") == "given":
+                continue
+            for gid in st.get("active_goal_groups") or ():
+                goal_end_by_gid[str(gid)] = max(goal_end_by_gid.get(str(gid), -1), sidx)
+        if len(goal_end_by_gid) >= 2:
+            for o in objs:
+                if o.get("origin") == "given":
+                    continue
+                vr = o.get("visual_role")
+                if vr not in ("construction_helper", "cutting_plane", "solid_face_plane"):
+                    continue
+                vlc = o.get("visibility_lifecycle") if isinstance(o.get("visibility_lifecycle"), dict) else {}
+                g_ids = [str(g) for g in (vlc.get("goal_group_ids") or ()) if str(g) in goal_end_by_gid]
+                if not g_ids:
+                    continue
+                max_g_end = max(goal_end_by_gid[g] for g in g_ids)
+                if max_g_end < last_sidx:
+                    ha = vlc.get("hide_after_step")
+                    if ha is None or not isinstance(ha, int) or ha > max_g_end:
+                        cg_ok = False
+                        cg_detail = f"object={o.get('id')!r} owned by {g_ids} ends at {max_g_end} (< {last_sidx}) but hide_after_step={ha!r}"
+                        break
+    checks["cross_goal_auxiliary_isolation"] = cg_ok
+    if not cg_ok:
+        _fail("CROSS_GOAL_AUXILIARY_LEAK", "cross_goal_auxiliary_isolation", cg_detail)
+
+    # 18. dihedral_grounded_perp_witness
+    dih_ok = True
+    dih_detail = ""
+    dih_segs = [o for o in objs if o.get("producer") == "dihedral_linear_angle_witness" and o.get("type") == "segment3"]
+    for ds in dih_segs:
+        pw = ds.get("perpendicular_witness")
+        if not isinstance(pw, dict):
+            dih_ok = False
+            dih_detail = f"dihedral segment {ds.get('id')!r} missing perpendicular_witness"
+            break
+        ok_w, code_w = certificates.verify_perpendicular_witness(pw, scene3d, segment_obj=ds)
+        if not ok_w:
+            dih_ok = False
+            dih_detail = f"dihedral segment {ds.get('id')!r} failed verify_perpendicular_witness: {code_w}"
+            break
+    if dih_ok and proof_graph is not None:
+        downstream_const_inputs = {
+            oid_in
+            for other_nd in proof_graph.nodes
+            if other_nd.producing_operation_id != "op.construct_dihedral_linear_angle" and other_nd.node_type == "CONSTRUCTION"
+            for oid_in in other_nd.input_object_ids
+        }
+        has_dih_node = any(n.producing_operation_id == "op.construct_dihedral_linear_angle" for n in proof_graph.nodes)
+        if has_dih_node and any(
+            o.get("producer") == "dihedral_linear_angle_witness" or isinstance(o.get("dihedral_ray_witness"), dict)
+            for o in objs
+        ):
+            for nd in proof_graph.nodes:
+                if nd.producing_operation_id != "op.construct_dihedral_linear_angle":
+                    continue
+                for out_oid in nd.output_objects:
+                    so = obj_by_id.get(out_oid)
+                    if so is not None and so.get("type") in ("plane3", "line3") and out_oid not in downstream_const_inputs:
+                        if so.get("visual_role") != "superseded_math_helper" or (so.get("visibility_lifecycle") or {}).get("hide_after_step") != -1:
+                            dih_ok = False
+                            dih_detail = f"dihedral helper {out_oid!r} not retired as superseded_math_helper"
+                            break
+                if not dih_ok:
+                    break
+    checks["dihedral_grounded_perp_witness"] = dih_ok
+    if not dih_ok:
+        _fail("INVALID_DIHEDRAL_PERP_WITNESS", "dihedral_grounded_perp_witness", dih_detail)
+
+    # 19. sample_and_generated_contract_consistency
+    consistency_ok = (
+        len(events) == len(steps)
+        and all(int(steps[i].get("step_index") or i) == i for i in range(len(steps)))
+        and checks["no_banned_phrases_or_raw_ids"]
+        and checks["no_paraphrase_or_duplicate_subtitle"]
+        and checks["selective_valuable_justification"]
+        and checks["step_copy_semantic_alignment"]
+        and checks["sample_grade_three_level_copy"]
+    )
+    checks["sample_and_generated_contract_consistency"] = consistency_ok
+    if not consistency_ok:
+        _fail("SAMPLE_GENERATED_CONTRACT_MISMATCH", "sample_and_generated_contract_consistency", "Step/event contract consistency or 3-tier copy policy failed.")
+
     elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 3)
     passed = len(issues) == 0
     if strict and not passed:
@@ -2790,4 +3155,64 @@ def validate_student_presentation_output(
         "issue_count": len(issues),
         "issues": issues,
         "overhead_ms": elapsed_ms,
+    }
+
+
+def validate_official_sample_scene_presentation(sample_scene: dict[str, Any]) -> dict[str, Any]:
+    """Validate an official sample scene payload against CPPFV 3-tier language, category, and zero-leak contracts."""
+    events = list(sample_scene.get("events") or ())
+    objs = list(sample_scene.get("objects") or ())
+    checks: dict[str, bool] = {}
+    issues: list[dict[str, str]] = []
+
+    def _sfail(code: str, name: str, detail: str) -> None:
+        checks[name] = False
+        issues.append({"code": code, "check": name, "detail": detail})
+
+    has_events = len(events) >= 1 and len(objs) >= 1
+    checks["non_empty_sample_scene"] = has_events
+    if not has_events:
+        _sfail("EMPTY_SAMPLE_SCENE", "non_empty_sample_scene", "Sample lacks objects or events.")
+
+    raw_id_bad = False
+    banned_bad = False
+    leak_bad = False
+    paraphrase_bad = False
+    proof_prefix_re = re.compile(r"^\s*(?:vì|do)\b", re.IGNORECASE | re.UNICODE)
+    leak_pat = re.compile(r"(?:đáp\s*án|kết\s*quả\s*(?:là|bằng)\s*[-0-9a√/π]+)", re.IGNORECASE | re.UNICODE)
+
+    for ev_i, ev in enumerate(events):
+        lt = str(ev.get("learner_text") or ev.get("explanation") or "").strip()
+        sub = str(ev.get("pedagogical_subtitle") or "").strip()
+        just = str(ev.get("justification_text") or "").strip()
+        if not lt or _VALIDATOR_BANNED_PHRASES_RE.search(lt) or _VALIDATOR_BANNED_PHRASES_RE.search(sub):
+            banned_bad = True
+        if _VALIDATOR_RAW_ID_RE.search(lt) or _VALIDATOR_RAW_ID_RE.search(sub):
+            raw_id_bad = True
+        if leak_pat.search(lt) or leak_pat.search(sub) or leak_pat.search(just):
+            leak_bad = True
+        if sub and (_SUBTITLE_FILLER_RE.search(sub) or are_texts_paraphrase_or_duplicate(lt, sub)):
+            paraphrase_bad = True
+        if proof_prefix_re.match(lt):
+            banned_bad = True
+
+    checks["sample_no_banned_phrases"] = not banned_bad
+    checks["sample_no_raw_ids"] = not raw_id_bad
+    checks["sample_zero_answer_leak"] = not leak_bad
+    checks["sample_no_paraphrase_or_filler_subtitle"] = not paraphrase_bad
+    if banned_bad:
+        _sfail("SAMPLE_BANNED_PHRASE", "sample_no_banned_phrases", "Sample event has empty or banned prose.")
+    if raw_id_bad:
+        _sfail("SAMPLE_RAW_ID", "sample_no_raw_ids", "Sample event exposes raw object ID.")
+    if leak_bad:
+        _sfail("SAMPLE_ANSWER_LEAK", "sample_zero_answer_leak", "Sample event leaks answer value.")
+    if paraphrase_bad:
+        _sfail("SAMPLE_PARAPHRASE_SUBTITLE", "sample_no_paraphrase_or_filler_subtitle", "Sample event has filler or duplicate subtitle.")
+
+    return {
+        "valid": len(issues) == 0,
+        "check_count": len(checks),
+        "checks": checks,
+        "issue_count": len(issues),
+        "issues": issues,
     }

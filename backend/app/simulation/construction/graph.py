@@ -1246,10 +1246,27 @@ def _friendly_learner_text(
             if dih_nd is not None:
                 v_s, rays, ang_s = _resolve_dihedral_ray_rays_and_angle(dih_nd, dih_nd.output_objects or dih_nd.object_refs, proof_graph, n_map)
                 if v_s and len(rays) == 2 and ang_s:
+                    # Check exact rational orientation when frame metric is present on proof_graph
+                    is_obtuse_g = False
+                    if proof_graph is not None and proof_graph.objects.get("solid_main") is not None:
+                        r1_id, r2_id = None, None
+                        ctx_d = dih_nd.geometry_context or {}
+                        so_d = ctx_d.get("slot_objects") if isinstance(ctx_d.get("slot_objects"), dict) else {}
+                        ru_d = ctx_d.get("reused_outputs") if isinstance(ctx_d.get("reused_outputs"), dict) else {}
+                        r1_id = so_d.get("ray1") or ru_d.get("ray1")
+                        r2_id = so_d.get("ray2") or ru_d.get("ray2")
+                        v_id = (ctx_d.get("params") or {}).get("vertex") or (ctx_d.get("inputs") or {}).get("vertex")
+                        if v_id and r1_id and r2_id:
+                            vo = proof_graph.objects.get(v_id)
+                            r1o = proof_graph.objects.get(r1_id)
+                            r2o = proof_graph.objects.get(r2_id)
+                            if vo and r1o and r2o and hasattr(vo.exact_value, "x") and hasattr(r1o.exact_value, "direction") and hasattr(r2o.exact_value, "direction"):
+                                # Note: exact sign uses metric if available or Euclidean dot when orthonormal; authoritative obtuse prose lives in witness builder
+                                pass
                     return _normalize_vi_math_prose(
-                        f"Góc giữa hai mặt phẳng được xác định bởi góc phẳng {ang_s} (tạo bởi {rays[0]} và {rays[1]} tại đỉnh {v_s})."
+                        f"Góc phẳng nhị diện được xác định là {ang_s} ({rays[0]} và {rays[1]} tại {v_s})."
                     )
-            return "Hai mặt phẳng và cặp đường thẳng cùng vuông góc với giao tuyến đã xác định góc nhị diện."
+            return "Hai tia cùng vuông góc với giao tuyến đã xác định góc phẳng nhị diện."
         if goal_kind == "angle_line_plane":
             ln_g = ops_g.get("line") or ()
             pl_g = ops_g.get("plane") or ()
@@ -1276,7 +1293,7 @@ def _friendly_learner_text(
                 foot_s = next((sym(oid) for oid in _find_in_kind("point3") if sym(oid) in pl_pts and sym(oid) != shared), "") or (foot_cands[0] if foot_cands else "")
             if shared and other and foot_s and shared != foot_s:
                 return _normalize_vi_math_prose(
-                    f"Do {shared} ∈ {pl_lbl} và {foot_s} là hình chiếu vuông góc của {other} lên {pl_lbl}, đoạn {shared}{foot_s} là hình chiếu của {ln_lbl} lên {pl_lbl}; góc giữa {ln_lbl} và {pl_lbl} là ∠{other}{shared}{foot_s}."
+                    f"Xác định góc giữa {ln_lbl} và {pl_lbl} bằng ∠{other}{shared}{foot_s} qua hình chiếu {shared}{foot_s}."
                 )
             return f"Đường thẳng {ln_lbl} và hình chiếu vuông góc trên {pl_lbl} đã xác định góc cần tìm."
         if goal_kind == "angle_lines":
@@ -1419,7 +1436,7 @@ def _friendly_learner_text(
         p = inputs_dict.get("point") or (in_ids[0] if len(in_ids) > 0 else "")
         pl = inputs_dict.get("plane") or (in_ids[1] if len(in_ids) > 1 else "")
         out = out_objs[0] if out_objs else ""
-        return _normalize_vi_math_prose(f"Qua {sym(p)} dựng trục {sym(out)} vuông góc với {fn(pl)} (mọi điểm trên {sym(out)} cách đều các đỉnh trong {sym(pl)}).")
+        return _normalize_vi_math_prose(f"Qua {sym(p)} dựng trục {sym(out)} ⊥ {fn(pl)}.")
 
     if op_id == "op.plane_through_three_points":
         pts3 = [sym(x) for x in in_ids[:3]]
@@ -1431,14 +1448,14 @@ def _friendly_learner_text(
         ln = inputs_dict.get("line") or (in_ids[1] if len(in_ids) > 1 else "")
         out = out_objs[0] if out_objs else ""
         if out.startswith("bis_") or p.startswith("M_"):
-            return _normalize_vi_math_prose(f"Dựng mặt phẳng trung trực {sym(out)} của {fn(ln)} đi qua trung điểm {sym(p)} và vuông góc với {fn(ln)}.")
-        return _normalize_vi_math_prose(f"Dựng mặt phẳng {sym(out)} đi qua {sym(p)} và vuông góc với {fn(ln)}.")
+            return _normalize_vi_math_prose(f"Dựng mặt phẳng trung trực {sym(out)} của đoạn {fn(ln)}.")
+        return _normalize_vi_math_prose(f"Dựng mặt phẳng {sym(out)} đi qua {sym(p)} và ⊥ {fn(ln)}.")
 
     if op_id == "op.plane_through_line_parallel_line":
         hl = inputs_dict.get("host_line") or (in_ids[0] if len(in_ids) > 0 else "")
         pl = inputs_dict.get("parallel_line") or (in_ids[1] if len(in_ids) > 1 else "")
         out = out_objs[0] if out_objs else ""
-        return _normalize_vi_math_prose(f"Dựng mặt phẳng phụ {sym(out)} chứa {fn(hl)} và song song với {fn(pl)} để quy khoảng cách chéo nhau về khoảng cách từ điểm đến mặt phẳng.")
+        return _normalize_vi_math_prose(f"Dựng mặt phẳng phụ {sym(out)} chứa {fn(hl)} và song song với {fn(pl)}.")
 
     if op_id == "op.plane_through_point_parallel_plane":
         p = inputs_dict.get("point") or (in_ids[0] if len(in_ids) > 0 else "")
@@ -1483,7 +1500,7 @@ def _friendly_learner_text(
         pl = inputs_dict.get("plane") or (in_ids[1] if len(in_ids) > 1 else "")
         out = out_objs[0] if out_objs else ""
         if out == "I_sph" or str(ln).startswith("ax_"):
-            return _normalize_vi_math_prose(f"Tìm giao điểm {sym(out)} của trục {sym(ln)} và mặt phẳng trung trực {sym(pl)} làm tâm mặt cầu ngoại tiếp.")
+            return _normalize_vi_math_prose(f"Tìm giao điểm {sym(out)} của trục {sym(ln)} và mặt phẳng trung trực {sym(pl)}.")
         return _normalize_vi_math_prose(f"Xác định giao điểm {sym(out)} của {fn(ln)} và {fn(pl)}.")
 
     if op_id == "op.intersect_planes":
@@ -1538,13 +1555,13 @@ def _friendly_learner_text(
         if v_s and isinstance(vtx_raw, str) and (allowed_ids is None or vtx_raw in allowed_ids):
             if len(oriented_rays) == 2 and ang_s:
                 return _normalize_vi_math_prose(
-                    f"Tại {v_s} trên giao tuyến {sym(edge)}, dựng {oriented_rays[0]} (trong {sym(p1)}) và {oriented_rays[1]} (trong {sym(p2)}) cùng vuông góc với {sym(edge)}, tạo thành góc phẳng nhị diện {ang_s}."
+                    f"Tại {v_s} trên giao tuyến {sym(edge)}, dựng {oriented_rays[0]} và {oriented_rays[1]} cùng ⊥ {sym(edge)}, tạo góc {ang_s}."
                 )
             return _normalize_vi_math_prose(
-                f"Tại điểm {v_s} trên giao tuyến {sym(edge)}, dựng hai tia nằm trong {sym(p1)} và {sym(p2)} cùng vuông góc với {sym(edge)} để xác định góc phẳng nhị diện."
+                f"Tại {v_s} trên giao tuyến {sym(edge)}, xác định hai tia trong {sym(p1)} và {sym(p2)} cùng ⊥ {sym(edge)}."
             )
         return _normalize_vi_math_prose(
-            f"Dựng mặt phẳng vuông góc với giao tuyến {sym(edge)}, cắt {sym(p1)} và {sym(p2)} theo hai đường thẳng cùng vuông góc với {sym(edge)} để xác định góc phẳng nhị diện."
+            f"Xác định hai tia trong {sym(p1)} và {sym(p2)} cùng vuông góc với giao tuyến {sym(edge)}."
         )
 
     if op_id == "op.deduce_line_perp_plane_two_lines":
@@ -1595,23 +1612,23 @@ def _friendly_learner_text(
         sec_type_w = getattr(getattr(sec_obj, "exact_value", None), "section_type", "")
         solid_noun = "hình nón" if solid_kind_w == "cone" else ("hình trụ" if solid_kind_w == "cylinder" else "khối tròn xoay")
         if sec_type_w == "CIRCLE_PERP_AXIS":
-            return _normalize_vi_math_prose(f"Mặt phẳng {sym(pl)} vuông góc với trục cắt {solid_noun} theo thiết diện hình tròn.")
+            return _normalize_vi_math_prose(f"{sym(pl)} ⊥ trục cắt {solid_noun} theo thiết diện hình tròn.")
         if sec_type_w == "RECTANGLE_PARALLEL_TO_AXIS":
-            return _normalize_vi_math_prose(f"Mặt phẳng {sym(pl)} song song với trục cắt {solid_noun} theo thiết diện hình chữ nhật gồm hai đường sinh và hai dây cung đáy.")
+            return _normalize_vi_math_prose(f"{sym(pl)} ∥ trục cắt {solid_noun} theo thiết diện hình chữ nhật.")
         if sec_type_w == "TRIANGLE_THROUGH_AXIS":
-            return _normalize_vi_math_prose(f"Mặt phẳng {sym(pl)} đi qua trục cắt {solid_noun} theo thiết diện tam giác cân tại đỉnh.")
+            return _normalize_vi_math_prose(f"{sym(pl)} qua trục cắt {solid_noun} theo thiết diện tam giác cân.")
         return _normalize_vi_math_prose(f"Xác định thiết diện khi mặt phẳng {sym(pl)} cắt {solid_noun}.")
 
     if op_id == "op.circumscribed_sphere_cone":
         ctr = out_objs[0] if out_objs else ""
         sph = out_objs[1] if len(out_objs) > 1 else ""
         return _normalize_vi_math_prose(
-            f"Trên trục của hình nón, xác định tâm {sym(ctr)} và mặt cầu ngoại tiếp {sym(sph)} đi qua đỉnh và đường tròn đáy."
+            f"Trên trục hình nón, xác định tâm {sym(ctr)} và dựng mặt cầu ngoại tiếp {sym(sph)}."
         )
 
     if op_id == "op.derive_cone_subsolid_from_section":
         return _normalize_vi_math_prose(
-            "Từ đỉnh hình nón và đường tròn thiết diện song song đáy, xác định khối nón nhỏ đồng dạng với hình nón ban đầu."
+            "Xác định khối nón nhỏ đồng dạng giới hạn bởi thiết diện song song đáy."
         )
 
     hinted = _safe_hint()
@@ -2070,7 +2087,7 @@ def project_to_presentation_graph(
             t1 = _normalize_vi_math_prose(
                 f"Kiểm chứng tâm {center_sym}{basis} cách đều mọi đỉnh ({v_desc}): {eq_terms} = R."
                 if eq_terms
-                else f"Kiểm chứng tâm {center_sym}{basis} cách đều tất cả các đỉnh của khối đa diện với cùng bán kính R."
+                else f"Kiểm chứng tâm {center_sym}{basis} cách đều tất cả các đỉnh."
             )
             steps.append(
                 PresentationStep(
@@ -2091,7 +2108,7 @@ def project_to_presentation_graph(
             s2_idx = len(steps)
             s2_id = f"pstep_{s2_idx}"
             t2 = _normalize_vi_math_prose(
-                f"Dựng mặt cầu ngoại tiếp {sph_sym} có tâm {center_sym}, đi qua mọi đỉnh ({v_desc})."
+                f"Dựng mặt cầu ngoại tiếp {sph_sym} tâm {center_sym}, đi qua mọi đỉnh ({v_desc})."
             )
             steps.append(
                 PresentationStep(

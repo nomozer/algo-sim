@@ -1,5 +1,13 @@
 # CODE_INDEX.md — Chỉ mục module + BỘ NHỚ KIẾN TRÚC
 
+## SS2 Construction Presentation Policy & Final Validation (2026-12-07)
+
+| Hạng mục / Vai trò | Đường dẫn |
+|---|---|
+| Ngôn ngữ 3 cấp không lặp (`are_texts_paraphrase_or_duplicate`, `normalize_three_tier_step_copy`, chuẩn Cấp 1 bài mẫu, tách Cấp 3 nhị diện/3 đường vuông góc), DAG multi-goal `MEASURE_GOAL` folding, vòng đời `superseded_math_helper`/`cutting_plane`/`solid_face_plane`/circumsphere + `reappear_steps`/`active_goal_groups`, validator 19 bất biến + validator bài mẫu chính thức | `backend/app/simulation/construction/{educational_presentation.py,graph.py,presentation_adapter.py}` |
+| Tiêu thụ `reappear_steps`, `lifecycle_reason`, `active_goal_groups`, cô lập mục tiêu chéo giữ `"given"`/`"free"`, lọc `superseded_math_helper` & paraphrase/filler Cấp 2–3 đồng bộ UI | `frontend/src/simulations/domains/geometry/{scene3d-model.ts,scene3d-auxiliary.ts,scene3d-semantic-policy.ts}` |
+| Bộ kiểm thử trình bày 3 cấp, vòng đời phụ trợ, multi-goal DAG, validator 19 bất biến, đồng bộ test CRPF/GCRPQ & hồ sơ CPPFV (`86` Chromium, `20` ca `INTERNAL_HOLDOUT`) | `backend/tests/{test_cppfv_presentation_policy.py,test_crpf_point_provenance_and_pedagogy.py,test_gcrpq_generalized_reliability.py}`, `frontend/src/simulations/domains/geometry/cppfv-lifecycle-and-language.test.ts`, `docs/evaluation/geometry/runs/construction-presentation-policy-final-validation/` |
+
 ## SS2 Generalized Construction Reliability & Pedagogical Qualification (2026-12-07)
 
 | Hạng mục / Vai trò | Đường dẫn |

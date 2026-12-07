@@ -232,7 +232,9 @@ export interface SceneObject {
     first_step: number;
     hide_after_step: number | null;
     active_steps?: number[];
+    reappear_steps?: number[];
     goal_group_ids?: string[];
+    lifecycle_reason?: string;
   };
   /** Vai trò ngữ nghĩa toán học tường minh (tương thích ngược: vắng mặt sẽ xác định tất định từ dữ liệu hình học đã xác minh). */
   semantic_role?:
@@ -759,6 +761,7 @@ export interface FormationStep {
   reused_ids?: string[];
   highlighted_ids?: string[];
   retired_ids?: string[];
+  active_goal_groups?: string[];
   verification_refs?: string[];
   step_summary?: {
     what?: string;

@@ -1,3 +1,18 @@
+## WAVE_ID = AXO_SS2_CPPFV
+
+- `RUN_ID` = construction-presentation-policy-final-validation
+- `REPORT` = docs/evaluation/geometry/runs/construction-presentation-policy-final-validation/FINAL_MASTER_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/construction-presentation-policy-final-validation
+- `START_BASE` = 7ded6e49400a110c969a763781a678a557bc57a5 (SS2 WT-01 `feat/geometry-model2-development`, GCRPQ baseline)
+- `CODE_COMMIT` = pending-cppfv-ss2-local-commit (`git_diff_app_src_sha256=724a86b4e0d83eab86d8b33243e0f6b7c5136da8949a02fe9c21155654e85053`, locked before internal holdout eval, 0 post-holdout product edits)
+- `CLASSIFICATION` = GENERALIZED_PRESENTATION_POLICY + THREE_TIER_LANGUAGE + DAG_MULTI_GOAL_FOLDING + AUXILIARY_LIFECYCLE + VALIDATOR_19_INVARIANTS + CHROMIUM_86_VISUAL_ACCEPTANCE
+- `PRODUCT_CHANGE` = YES (`AXO_VACL_MODE = "off"`, `CACHE_VERSION = "166"`, `DEFAULT_SEARCH_ENGINE = "optimized"`, `DEFAULT_MODEL2_POLICY_PROFILE = "v5_shipped"`, frozen `Rel98` `efc30dde...` & `operator_contract_hash_v2 = be5d09cbf387319c` intact; 3-tier non-paraphrase language normalization, DAG multi-goal readout folding preserving standalone OBSERVATION, generalized auxiliary visibility lifecycle & dihedral witness suppression, 19-invariant validator)
+- `MODEL_REQUEST_COUNT` = 0 external (0 Gemini calls, `$0.00` spend; exact kernel, Headless Chromium SwiftShader & local ASGI step-editor worker only)
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = FINAL_MASTER_REPORT.md; PRESENTATION_POLICY_QUALIFICATION.json; OWNER_VISUAL_REVIEW_GUIDE.md; COORDINATED_INTEGRATION_HANDOFF.md; SCREENSHOT_MANIFEST.json; run.json; SHA256SUMS.txt; preregistered/{internal_holdout_set,tested_source_identity}.json; tools/{cppfv_common,run_cppfv_eval,render_cppfv_chromium,compose_cppfv_visuals,reproduce_cppfv}.{py,mjs}; visual/*.png (19 PNGs, 6.308 MiB)
+- `LIMITATIONS` = INTERNAL_HOLDOUT_NOT_PASSED (internal_holdout_20: 17/17 positive L4/continuity/provenance/multiplan/19-check-validator/editability & 3/3 negative fail-closed, 16/17 strict automated due to pre-existing validate_projected_student_bundle ctx_only regex false positive on Step 0 INIT given premise MQ=4a matching q1='4a' in CPPFV_IH_09_SKEW_MULTIPLAN with 0 UI/step 1-4 leaks and product frozen post-holdout per section 9.3; not_claimed_as_external_validation=true); REGRESSION_33_PASSED=33/33 (MISSING_GOAL preserved on P10V-6); DIAGNOSTIC_OLD_BLIND=14/14 pos + 2/2 neg (closing BLIND_04/08/09 multi-goal); OFFICIAL_SAMPLES_VALIDATOR=22/22 (legacy snapshots lack coordinate_frame_id & point_provenance); VALIDATOR_19_MEDIAN_MS=1.066 (p95=2.103, max=7.149 across 64 cases); CHROMIUM_WEBGL=86/86 (0 console/page errors, 10/10 behavioral proofs incl. diff_back=0.0 across 4 families, Teacher Step Editor + Student HTTP 403); FRONTEND_GEOMETRY_VITEST=102/102 (1432/1432) + build clean; BACKEND_14_SUITES=106 passed, 2 deselected (@pytest.mark.postgres; test_session2_learnable_policy_and_closure.py:250 pre-existing 7ded6e4940 raw PSG period logged separately); UI_FALLBACK_SUBTITLE_AND_IH17_BADGE_NOTES_LOGGED=true; CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED=true; UI_REDESIGN_DEFERRED_TO_INTEGRATION=true; OWNER_VISUAL_REVIEW_PENDING=true; OWNER_INTEGRATION_APPROVAL_PENDING=true; CANDIDATE_167_CREATED=false; PRODUCTION_DEPLOYMENT_VERIFIED=false; INDEPENDENT_H1_VALIDATED=false
+
 ## WAVE_ID = AXO_SS2_GCRPQ
 
 - `RUN_ID` = generalized-construction-reliability-pedagogical-qualification

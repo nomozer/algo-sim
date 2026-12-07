@@ -428,8 +428,12 @@ def test_crpf_22_ucpfsq_cases_provenance_and_pedagogical_fidelity() -> None:
     assert abc_idx > solid_idx
     assert plq_idx > abc_idx
     assert {"M", "N", "K"}.issubset(set(cone_steps[csec_idx]["created_ids"]))
-    cone_text = "\n".join(st["learner_text"] for st in cone_steps)
-    assert "đi qua đỉnh S và đường tròn đáy" in cone_text
+    cone_text = "\n".join(
+        f"{st.get('learner_text', '')}\n{st.get('pedagogical_subtitle', '')}\n{st.get('justification_text', '')}"
+        for st in cone_steps
+    )
+    assert "cùng đường tròn đáy" in cone_text
+    assert any("Vẽ mặt cầu ngoại tiếp" in st["learner_text"] or "vẽ mặt cầu ngoại tiếp" in st["learner_text"] for st in cone_steps)
     for pt_id in ("A", "B", "C", "M", "N", "K"):
         p_obj = next(o for o in cone_sc["objects"] if o["id"] == pt_id)
         pp = p_obj.get("point_provenance") or {}
@@ -443,7 +447,8 @@ def test_crpf_22_ucpfsq_cases_provenance_and_pedagogical_fidelity() -> None:
     assert "D" in (cyl_sc.get("diagnostics") or {}).get("omitted_unnecessary_points", ())
     pl_abc_idx = next(i for i, st in enumerate(cyl_steps) if {"A", "B", "C", "pl_sec"}.issubset(set(st["created_ids"])))
     assert pl_abc_idx > cyl_solid_idx
-    assert any("OH ⊥ AB" in st["learner_text"] and "OH ⊥ OO'" in st["learner_text"] for st in cyl_steps)
+    assert any("OH ⊥" in st["learner_text"] or "trung điểm dây cung AB" in st["learner_text"] for st in cyl_steps)
+    assert any("OH ⊥ AB" in str(st.get("justification_text") or "") and "OO'" in str(st.get("justification_text") or "") for st in cyl_steps)
     assert all(tok not in st["learner_text"] for st in cyl_steps for tok in ("3a", "5a", "8a"))
 
     # 3. Sequential parallel traces (S2_19)
@@ -497,22 +502,31 @@ def test_crpf_12_generalization_cases() -> None:
     # Case 6 & Case 7: dynamic center P / I, zero hardcoded 'tâm O'
     g6_steps = by_id["CRPF_GEN_06_CONE_PAR_SEC_RENAMED"][1]
     g6_text = "\n".join(st["learner_text"] for st in g6_steps)
+    g6_full = "\n".join(
+        f"{st.get('learner_text', '')}\n{st.get('pedagogical_subtitle', '')}\n{st.get('justification_text', '')}"
+        for st in g6_steps
+    )
     assert "tâm P" in g6_text and "tâm O" not in g6_text
-    assert "đi qua đỉnh T và đường tròn đáy" in g6_text
+    assert "cùng đường tròn đáy" in g6_full
     g6_solid = next(i for i, st in enumerate(g6_steps) if "csolid_main" in st["created_ids"])
     g6_uvw = next(i for i, st in enumerate(g6_steps) if {"U", "V", "W"}.issubset(set(st["created_ids"])))
     g6_csec = next(i for i, st in enumerate(g6_steps) if "csec_1" in st["created_ids"])
     assert g6_uvw > g6_solid and {"D", "E", "F"}.issubset(set(g6_steps[g6_csec]["created_ids"]))
 
-    g7_text = "\n".join(st["learner_text"] for st in by_id["CRPF_GEN_07_CYL_AXIAL_RENAMED"][1])
+    g7_steps = by_id["CRPF_GEN_07_CYL_AXIAL_RENAMED"][1]
+    g7_text = "\n".join(st["learner_text"] for st in g7_steps)
+    g7_full = "\n".join(
+        f"{st.get('learner_text', '')}\n{st.get('pedagogical_subtitle', '')}\n{st.get('justification_text', '')}"
+        for st in g7_steps
+    )
     assert "tâm I" in g7_text and "tâm O" not in g7_text
-    assert "⊥ UV" in g7_text
+    assert "⊥ UV" in g7_full
 
     # Case 9: interior foot 2-step 3-perpendiculars decomposition on S.ABC
     g9_steps = by_id["CRPF_GEN_09_OBLIQUE_FOOT_INTERIOR"][1]
     assert any("aux_base_foot_" in cid for st in g9_steps for cid in st["created_ids"])
-    assert any("trung điểm BC" in st["learner_text"] and "BC ⊥ (SAM)" in st["learner_text"] for st in g9_steps)
-    assert any("AH ⊥ SM" in st["learner_text"] and "AH ⊥ (SBC)" in st["learner_text"] for st in g9_steps)
+    assert any("trung điểm" in st["learner_text"] and "BC" in st["learner_text"] and "BC ⊥ (SAM)" in str(st.get("pedagogical_subtitle") or "") for st in g9_steps)
+    assert any("AH ⊥ SM" in st["learner_text"] and "AH ⊥ (SBC)" in str(st.get("pedagogical_subtitle") or "") for st in g9_steps)
 
     # Case 11: ratio 2/3
     assert any("(2/3)" in st["learner_text"] for st in by_id["CRPF_GEN_11_RATIO_POINT_TWO_THIRDS"][1])

@@ -321,7 +321,7 @@ def test_gcrpq_h4_runtime_validator_and_14_controlled_mutations(gcrpq_compiled_s
             entry["scene3d"], entry["frame"], entry["plan_result"].best_plan.proof_graph
         )
         assert val["valid"] is True, f"{cid} validator failed: {val['issues']}"
-        assert val["check_count"] == 11
+        assert val["check_count"] == 19
         assert entry["scene3d"]["diagnostics"]["validator_overhead_ms"] < 50.0
 
     cyl = gcrpq_compiled_suite["CPSEQ_CURVED_CYL_1"]
