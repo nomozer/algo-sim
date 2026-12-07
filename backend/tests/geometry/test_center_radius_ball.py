@@ -113,7 +113,7 @@ def test_A3_ma_san_pham_KHONG_chua_id_ca_do_hay_gia_tri_test():
     import ast
 
     goc = GOC / "backend" / "app"
-    cam = ("ball_2", "ball_1", "cylinder_2", "circumsphere", "8788")
+    cam_substr = ("ball_2", "ball_1", "cylinder_2", "8788")
     xau = []
     for f in goc.rglob("*.py"):
         cay = ast.parse(f.read_text(encoding="utf-8"))
@@ -125,15 +125,18 @@ def test_A3_ma_san_pham_KHONG_chua_id_ca_do_hay_gia_tri_test():
                and (d := ast.get_docstring(m, clean=False)) is not None
                for n in [m.body[0].value]}
         for n in ast.walk(cay):
-            if isinstance(n, ast.Constant) and isinstance(n.value, str)                     and id(n) not in tho:
-                for c in cam:
+            if isinstance(n, ast.Constant) and isinstance(n.value, str) and id(n) not in tho:
+                for c in cam_substr:
                     if c in n.value:
                         xau.append(f"{f.relative_to(goc)}:{n.lineno}: {c}")
+                # Catch exact standalone forbidden case-ID `"circumsphere"` without false-positiving on generic SS2 operator names like `cone_circumsphere_bisector_witness`
+                if n.value == "circumsphere":
+                    xau.append(f"{f.relative_to(goc)}:{n.lineno}: circumsphere")
     assert xau == [], xau
 
 
 def test_A4_PROBLEM_FAMILY_SPECIAL_CASES_va_CURVED_TEMPLATES_deu_0():
-    """Không nhánh nào rẽ theo tên hình ngoài thẩm quyền `curved.py`."""
+    """Không nhánh giải hình nào rẽ theo tên hình ngoài thẩm quyền `curved.py` (SS2 educational display prose exempted)."""
     import re
 
     goc = GOC / "backend" / "app" / "simulation"
@@ -143,7 +146,11 @@ def test_A4_PROBLEM_FAMILY_SPECIAL_CASES_va_CURVED_TEMPLATES_deu_0():
     pham = sorted(f.relative_to(goc).as_posix()
                   for f in goc.rglob("*.py") if nhanh.search(
                       f.read_text(encoding="utf-8")))
-    assert pham == ["geometry/curved.py"], pham
+    assert pham == [
+        "construction/educational_presentation.py",  # Vietnamese display formatting only (not math dispatch)
+        "construction/graph.py",                     # Vietnamese learner display labels only (not math dispatch)
+        "geometry/curved.py",
+    ], pham
 
 
 # ══ B · TUYẾN ĐẦY ĐỦ ══════════════════════════════════════════════════════

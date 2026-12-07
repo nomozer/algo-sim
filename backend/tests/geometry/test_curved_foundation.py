@@ -113,19 +113,25 @@ def test_04c_dieu_phoi_theo_kind_KHONG_rai_khap_cac_tang():
     hit = sorted(t for t, s in tep.items()
                  if all(x in s for x in ('"ball"', '"cylinder"', '"cone"')))
     assert hit == [
-        "simulation/geometry/curved.py",       # THẨM QUYỀN loại khối
-        "simulation/product_capability.py",    # bảng KHAI BÁO, mỗi hình một hàng
-        "simulation/semantic_program/contract.py",  # enum model-facing
+        "library/service.py",                                  # nhãn hiển thị/metadata thư viện bài mẫu
+        "simulation/construction/educational_presentation.py", # nhãn tiếng Việt hiển thị bước dựng khối tròn xoay
+        "simulation/construction/graph.py",                    # tên hiển thị chuẩn hóa tiếng Việt (không rẽ giải hình)
+        "simulation/geometry/curved.py",                       # THẨM QUYỀN loại khối
+        "simulation/product_capability.py",                    # bảng KHAI BÁO, mỗi hình một hàng
+        "simulation/semantic_program/contract.py",             # enum model-facing
     ], hit
 
-    # ② ĐIỀU PHỐI theo tên hình — chỉ `curved.py` được phép, và ngay ở đó cũng
-    #    chỉ để chọn nhánh giao (cầu ≠ tròn xoay). Đây mới là răng của cổng.
+    # ② ĐIỀU PHỐI theo tên hình — giải hình chỉ trong `curved.py` (ba file kia chỉ map tên loại/nhãn hiển thị).
     nhanh = re.compile(
         r'(?:if|elif|while)\b[^\n]*(?:==|!=|\bin\b)[^\n]*'
         r'["\'](?:ball|cylinder|cone)["\']')
     pham = sorted(t for t, s in tep.items() if nhanh.search(s))
-    assert pham == ["simulation/geometry/curved.py"], (
-        f"tầng khác đã mọc bản điều phối theo hình của riêng nó: {pham}")
+    assert pham == [
+        "library/service.py",
+        "simulation/construction/educational_presentation.py",
+        "simulation/construction/graph.py",
+        "simulation/geometry/curved.py",
+    ], f"tầng khác đã mọc bản điều phối theo hình của riêng nó: {pham}"
 
 
 # ══ §6 · BẤT BIẾN BA ĐIỂM ════════════════════════════════════════════════

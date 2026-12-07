@@ -199,8 +199,16 @@ def test_a_plane_definition_clause_is_closed_grammar_but_never_carries_a_number_
     # one keeps a shape freedom that no target-invariance proof covers
     ("Cho tứ diện ABCD. Gọi M là trung điểm của CD. Côsin của góc giữa hai đường thẳng AC và BM bằng",
      "SHAPE_FREEDOM_UNCERTIFIED"),
+    # Under Simulation-First default `on`, shape-freedom qualitative prompts serve illustrative geometry with zero fabricated scalar answer;
+    # under `AXO_SIMULATION_FIRST_MODE=off`, strict metric-only mode refuses with `SHAPE_FREEDOM_UNCERTIFIED`.
 ])
-def test_specific_root_causes(text, root):
+def test_specific_root_causes(text, root, monkeypatch):
+    if root == "SHAPE_FREEDOM_UNCERTIFIED":
+        out_on, rd_on = _route(text)
+        assert out_on.status == "SERVED"
+        assert (rd_on.get("scene_configuration") or {}).get("kind") == "SIMULATION_FIRST_ILLUSTRATIVE"
+        assert not rd_on.get("answers") and not rd_on.get("answer_exact")
+        monkeypatch.setenv("AXO_SIMULATION_FIRST_MODE", "off")
     out, rd = _route(text)
     assert out.status != "SERVED" and rd["local_diagnostics"]["root_cause"] == root
 

@@ -167,8 +167,17 @@ def test_bug_a2_tetrahedron_and_cube_never_fabricate_side_from_non_edge_metric()
 
 
 def test_p1_minimal_counterfactual_pairs_all_dimensions(monkeypatch):
+    from app.ai.local_geometry_parser import clear_local_geometry_parser_cache
+
     # 1. Missing dimension vs complete dimension
-    missing = _run_text("Cho hình chóp S.ABCD có đáy ABCD là hình vuông, SA ⊥ (ABCD). Tính thể tích khối chóp S.ABCD.", monkeypatch)
+    miss_txt = "Cho hình chóp S.ABCD có đáy ABCD là hình vuông, SA ⊥ (ABCD). Tính thể tích khối chóp S.ABCD."
+    missing_on = _run_text(miss_txt, monkeypatch)
+    assert missing_on.status != "SERVED" or (missing_on.response["route_d"].get("answers") or {}) == {}
+    monkeypatch.setenv("AXO_SIMULATION_FIRST_MODE", "off")
+    clear_local_geometry_parser_cache()
+    missing = _run_text(miss_txt, monkeypatch)
+    monkeypatch.setenv("AXO_SIMULATION_FIRST_MODE", "on")
+    clear_local_geometry_parser_cache()
     complete = _run_text("Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 3, SA ⊥ (ABCD), SA = 4. Tính thể tích khối chóp S.ABCD.", monkeypatch)
     assert missing.status != "SERVED"
     assert complete.status == "SERVED" and complete.response["route_d"]["answers"]["q1"] == "12"

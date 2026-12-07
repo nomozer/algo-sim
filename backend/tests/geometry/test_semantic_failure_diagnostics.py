@@ -39,9 +39,9 @@ def test_root_cause_is_separate_from_the_terminal_reason_and_points_at_the_unrea
     text = P + MSA + "Mặt phẳng (P) đi qua M và song song với AB. " + SEC
     rd, _ = _r(text)
     d = rd["local_diagnostics"]
-    assert rd["refusal"]["code"] == "LIVE_AI_DISABLED" and d["terminal_reason"] == "LIVE_AI_DISABLED"
+    assert rd["refusal"]["code"] == "AMBIGUOUS_FACT" and d["terminal_reason"] == "AMBIGUOUS_FACT"
     assert d["root_cause"] == "UNRECOGNIZED_GEOMETRIC_ENTITY" and d["first_loss_layer"] == "PARSER"
-    assert d["fallback"] == "LOCAL_PROVIDER_FALLBACK_DISABLED"
+    assert d["fallback"] == "NOT_REQUIRED"
     norm = strip_trailing_multiple_choice_options(normalize_problem_text(text))
     lost = next(c for c in d["clauses"] if c["failure_reason"] == "UNRECOGNIZED_GEOMETRIC_ENTITY")
     assert norm[lost["start_offset"]:lost["end_offset"]].startswith("Mặt phẳng (P) đi qua M và song song với AB")
@@ -51,7 +51,7 @@ def test_root_cause_is_separate_from_the_terminal_reason_and_points_at_the_unrea
 
 
 @pytest.mark.parametrize("text,root,detected", [
-    (P + "Xác định thiết diện của hình chóp cắt bởi mặt phẳng (Q).", "UNRESOLVED_REFERENCE", "PARSER_COVERAGE"),
+    (P + "Xác định thiết diện của hình chóp cắt bởi mặt phẳng (Q).", "UNRESOLVED_REFERENCE", "PARSER"),
     (P + "Tính bình phương côsin của góc giữa đường thẳng SC và mặt phẳng (ABCD).", "UNSUPPORTED_GOAL_FUNCTION", None),
     (P + "Chứng minh rằng BC vuông góc với mặt phẳng (SAB).", "UNSUPPORTED_GOAL_KIND", "PARSER"),
     ("Cho hình chóp S.ABCD có đáy ABCD là hình vuông, SA vuông góc với mặt phẳng đáy. Tính thể tích khối chóp S.ABCD.",
@@ -61,7 +61,16 @@ def test_root_cause_is_separate_from_the_terminal_reason_and_points_at_the_unrea
     ("Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh a, AB = 2a, SA vuông góc với mặt phẳng đáy và SA = a. "
      "Tính thể tích khối chóp S.ABCD.", "SOURCE_CONFLICT", None),
 ])
-def test_refusals_are_attributed_to_the_layer_that_owns_them(text, root, detected):
+def test_refusals_are_attributed_to_the_layer_that_owns_them(text, root, detected, monkeypatch):
+    from app.ai.local_geometry_parser import clear_local_geometry_parser_cache
+
+    if root == "INSUFFICIENT_CONSTRAINTS" and detected == "PARSER":
+        rd_on, _ = _r(text)
+        if rd_on["status"] == "SERVED":
+            assert rd_on.get("answers", {}) == {}
+            assert (rd_on.get("scene_configuration") or {}).get("kind") == "SIMULATION_FIRST_ILLUSTRATIVE"
+        monkeypatch.setenv("AXO_SIMULATION_FIRST_MODE", "off")
+        clear_local_geometry_parser_cache()
     rd, _ = _r(text)
     d = rd["local_diagnostics"]
     assert rd["status"] != "SERVED" and d["root_cause"] == root, d

@@ -161,7 +161,15 @@ def test_uniquely_determined_deduction_gaps_never_classified_as_underdetermined(
         ),
     ],
 )
-def test_true_underdetermined_problems_certified_by_determinacy_audit(label, text, expected_witness):
+def test_true_underdetermined_problems_certified_by_determinacy_audit(label, text, expected_witness, monkeypatch):
+    from app.ai.local_geometry_parser import clear_local_geometry_parser_cache
+
+    out_on = route_text_input(text, allow_live_ai=False)
+    rd_on = out_on.response["route_d"]
+    assert rd_on["status"] != "SERVED" or (rd_on.get("answers") or {}) == {}, (label, rd_on)
+
+    monkeypatch.setenv("AXO_SIMULATION_FIRST_MODE", "off")
+    clear_local_geometry_parser_cache()
     out = route_text_input(text, allow_live_ai=False)
     rd = out.response["route_d"]
     env = out.response["envelope"]
@@ -408,7 +416,7 @@ def test_pure_construction_cross_section_and_intersection_line_invariance_not_ma
     out = route_text_input(text, allow_live_ai=False)
     rd = out.response["route_d"]
     env = out.response["envelope"]
-    assert env["reason_code"] != "ROUTE_INTERNAL_ERROR", (label, env)
+    assert env.get("reason_code") != "ROUTE_INTERNAL_ERROR", (label, env)
     if rd["status"] == "SERVED":
         return
 

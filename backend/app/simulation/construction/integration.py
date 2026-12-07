@@ -146,8 +146,12 @@ def _agreement(authority: Any, goals: list[dict[str, Any]], plan_answers: list[d
         elif not all(gf == "construct_point" for gf in goal_fams):
             return {"verdict": UNKNOWN, "reason": "GOAL_SETS_DIFFER", "per_goal": []}
         for pa in plan_answers:
-            if not isinstance(pa, dict) or any(pa.get(f"q{i + 1}") is None for i in range(len(goals))):
+            if not isinstance(pa, dict):
                 return {"verdict": UNKNOWN, "reason": "SIMULATION_FIRST_WITNESS_MISSING", "per_goal": []}
+            for i in range(len(goals)):
+                gv = pa.get(f"q{i + 1}")
+                if gv is None or (isinstance(gv, dict) and gv.get("mode") == "witness_only" and gv.get("witness_verified") is not True):
+                    return {"verdict": UNKNOWN, "reason": "SIMULATION_FIRST_WITNESS_MISSING", "per_goal": []}
         return {
             "verdict": EQUIVALENT,
             "reason": "SIMULATION_FIRST_ILLUSTRATIVE_CONSTRUCTION_VERIFIED",
@@ -236,7 +240,16 @@ def _hook_work(
 
     # The server's own Model 2 mode (a request cannot raise it). Only `trained_policy` changes the search order; the
     # Exact Kernel, L0–L4 and the comparator below decide what is attached, Hybrid stays the answer authority.
-    res = plan_for_advisor_mode(DynamicConstructionPlanner(mode="v2"), resolve_model2_advisor_mode(None), frame=bridge_res.frame, goal_specs=bridge_res.goal_specs, budget=SearchBudget(max_plans=max_plans))
+    # For illustrative or pure construction requests, skip scalar answer evaluation causally inside SS2 planner/verifier.
+    compute_scalar = not (allow_illustrative_construction or scrub_numeric_answers)
+    res = plan_for_advisor_mode(
+        DynamicConstructionPlanner(mode="v2"),
+        resolve_model2_advisor_mode(None),
+        frame=bridge_res.frame,
+        goal_specs=bridge_res.goal_specs,
+        budget=SearchBudget(max_plans=max_plans),
+        compute_scalar_answer=compute_scalar,
+    )
     m2 = res.telemetry.get("model2_policy")
     if res.status != "GOAL_VERIFIED" or res.best_plan is None:
         return {"status": "SKIPPED", "reason_code": res.failure_code or res.status}

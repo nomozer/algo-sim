@@ -102,7 +102,9 @@ def test_a_certificate_is_bound_to_the_goal_it_was_proven_for():
 
 
 def test_the_engine_binds_the_proven_value_to_the_kernel(monkeypatch):
-    """TI-6: a verified certificate whose cos² is not the kernel's answer is refused (fault injection)."""
+    """TI-6: a verified certificate whose cos² is not the kernel's answer never serves a lied answer (and refuses when Simulation-First is off)."""
+    from app.ai.local_geometry_parser import clear_local_geometry_parser_cache
+
     real = ti.prove_angle_goal
 
     def lying(calls, goal):
@@ -113,6 +115,12 @@ def test_the_engine_binds_the_proven_value_to_the_kernel(monkeypatch):
 
     monkeypatch.setattr(ti, "verify_target_invariance_certificate", lambda cert, calls, goal=None: {"verified": True})
     monkeypatch.setattr(ti, "prove_angle_goal", lying)
+    rd_on = _rd(H + "SA = 2AB. " + PLANES)
+    assert rd_on["status"] != "SERVED" or (
+        rd_on.get("answers", {}) == {} and (rd_on.get("scene_configuration") or {}).get("kind") == "SIMULATION_FIRST_ILLUSTRATIVE"
+    )
+    monkeypatch.setenv("AXO_SIMULATION_FIRST_MODE", "off")
+    clear_local_geometry_parser_cache()
     assert _rd(H + "SA = 2AB. " + PLANES)["status"] != "SERVED"
 
 
@@ -207,9 +215,17 @@ def test_generalized_angle_goals_are_proven_and_served(text, coef, last_rule):
     "Cho hình lăng trụ đứng ABC.A'B'C' có đáy là tam giác vuông tại B và AA' = AB. "
     "Tính góc giữa hai mặt phẳng (A'BC) và (ABC).",                    # prism: outside the proof domain
 ])
-def test_varying_or_out_of_domain_goals_get_no_proof_and_are_refused(text):
+def test_varying_or_out_of_domain_goals_get_no_proof_and_are_refused(text, monkeypatch):
+    from app.ai.local_geometry_parser import clear_local_geometry_parser_cache
+
     cert, _calls_, _ask = _proof(text)
     assert cert is None
+    rd_on = _rd(text)
+    assert rd_on["status"] != "SERVED" or (
+        rd_on.get("answers", {}) == {} and (rd_on.get("scene_configuration") or {}).get("kind") == "SIMULATION_FIRST_ILLUSTRATIVE"
+    )
+    monkeypatch.setenv("AXO_SIMULATION_FIRST_MODE", "off")
+    clear_local_geometry_parser_cache()
     assert _rd(text)["status"] != "SERVED"
 
 
@@ -280,9 +296,17 @@ def test_the_scene_binding_is_what_catches_them(monkeypatch):
 
 
 def test_the_proof_search_is_budgeted(monkeypatch):
+    from app.ai.local_geometry_parser import clear_local_geometry_parser_cache
+
     monkeypatch.setattr(ti, "MAX_DERIVED", 2)
     cert, _c, _a = _proof(H + "SA = AB. " + PLANES)
     assert cert["status"] == "PROOF_SEARCH_BUDGET_EXCEEDED"
+    rd_on = _rd(H + "SA = AB. " + PLANES)
+    assert rd_on["status"] != "SERVED" or (
+        rd_on.get("answers", {}) == {} and (rd_on.get("scene_configuration") or {}).get("kind") == "SIMULATION_FIRST_ILLUSTRATIVE"
+    )
+    monkeypatch.setenv("AXO_SIMULATION_FIRST_MODE", "off")
+    clear_local_geometry_parser_cache()
     assert _rd(H + "SA = AB. " + PLANES)["status"] != "SERVED"
 
 
@@ -308,9 +332,17 @@ def test_a_witness_with_one_ray_twice_is_rejected():
     assert _ok(bad, calls, ask) is False
 
 
-def test_a_derived_point_is_outside_the_proof_domain():
+def test_a_derived_point_is_outside_the_proof_domain(monkeypatch):
+    from app.ai.local_geometry_parser import clear_local_geometry_parser_cache
+
     text = H + "SA = AB. Gọi M là trung điểm của BC. Tính góc giữa đường thẳng SM và mặt phẳng (ABC)."
     calls = _calls(text)
     ask = next((c for c in calls if c.fn in ti.GOAL_FUNCTIONS), None)
     assert ask is None or prove_angle_goal(calls, ask) is None
+    rd_on = _rd(text)
+    assert rd_on["status"] != "SERVED" or (
+        rd_on.get("answers", {}) == {} and (rd_on.get("scene_configuration") or {}).get("kind") == "SIMULATION_FIRST_ILLUSTRATIVE"
+    )
+    monkeypatch.setenv("AXO_SIMULATION_FIRST_MODE", "off")
+    clear_local_geometry_parser_cache()
     assert _rd(text)["status"] != "SERVED"

@@ -142,13 +142,24 @@ def test_aud_s01_boundary_face_plane_refused_fail_closed() -> None:
     assert res.status == "REFUSED" and res.code == "LINE_CONTAINED_IN_PLANE", (res.status, res.code, res.reason)
 
 
-def test_missing_and_contradictory_inputs_fail_closed() -> None:
-    # Missing dimension at parser / route boundary
-    p_miss = parse_geometry_problem_locally(
-        "Cho hình chóp S.ABCD có đáy ABCD là hình vuông, SA vuông góc với đáy. Tính thể tích khối chóp S.ABCD."
-    )
+def test_missing_and_contradictory_inputs_fail_closed(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.ai.adaptive_input_router import route_text_input
+    from app.ai.local_geometry_parser import clear_local_geometry_parser_cache
+
+    miss_text = "Cho hình chóp S.ABCD có đáy ABCD là hình vuông, SA vuông góc với đáy. Tính thể tích khối chóp S.ABCD."
+    # Under default Simulation-First ("on"), serves illustrative 3D construction with zero fabricated answers
+    out_on = route_text_input(miss_text, allow_live_ai=False)
+    if out_on.status == "SERVED":
+        assert (out_on.response["route_d"].get("answers") or {}) == {}
+
+    # Missing dimension at parser / route boundary fails closed when Simulation-First is off
+    monkeypatch.setenv("AXO_SIMULATION_FIRST_MODE", "off")
+    clear_local_geometry_parser_cache()
+    p_miss = parse_geometry_problem_locally(miss_text)
     assert p_miss.status != LOCAL_PARSE_COMPLETE
     assert p_miss.reason_code in {"AMBIGUOUS_FACT", "MISSING_DIMENSION"}
+    monkeypatch.setenv("AXO_SIMULATION_FIRST_MODE", "on")
+    clear_local_geometry_parser_cache()
 
     # Dropped source premise in typed-fact-next/2 payload still fails closed at Source Gate / Engine
     p_valid, _ = _solve_local(

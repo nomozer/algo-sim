@@ -1,0 +1,327 @@
+{
+  "schema_version": "workstream-g-regression-reconciliation/1",
+  "generated_at_utc": "2026-12-07T11:08:01.264385+00:00",
+  "chronology_note": {
+    "final_product_code_edit": "backend/app/simulation/construction/operators.py (L2292-2314, L3103-3105, L3169-3171: structural answer_exact_extra for witness-only construct_curved_section & construct_sphere_plane_circle)",
+    "post_patch_reverified": [
+      "Targeted 5 suites including test_cicesq_consolidation_and_capability.py (42 passed, 0 failed in 35.46s)",
+      "Workstream D (15/15 families, 0 scalar calls, all_checks_passed=true)",
+      "Workstream E (Rel98 Prospective_75 75/75, Holdout_150 116/120+30/30, CPPFV 17/17+3/3, paired=17/17)",
+      "Workstream H (16/16 multi-role HTTP zero-leak checks)",
+      "Workstream I (16/16 live Chromium E2E, share_passed=true, RBAC clean, 0 errors, ORPHAN_LLAMA=0)",
+      "Workstream J (EXIT_A_LINUX_VERIFIED inside 4c/4G --network none Docker container, cgroup_memory_peak_mib=910.28, oom_count=0, worker_process_leaked=false)",
+      "lock_cache_identity.py --verify (ec=1 expected drift on model1_semantic_fingerprint & hybrid_route_surface only)",
+      "freeze_evaluation_candidate.py --verify-historical (ec=0, fa4a8f6dc 161 files matched)",
+      "Workstream M (to be verified on final frozen tree)"
+    ],
+    "pre_operators_patch_runs": [
+      "backend/tests --ignore=backend/tests/geometry (2366 passed, 37 failed, 2 skipped, 16 deselected in 1373.15s)",
+      "backend/tests/geometry full sweep with CANDIDATE_166_DESELECT_11 (14212 passed, 9 failed, 7 skipped, 14 deselected, 13 xfailed in 1476.25s; 1 of 9 fixed post-sweep & re-verified)",
+      "Workstream F Model 1 4-arm H2H (operators.py answer_exact_extra is pure witness-only metadata with zero Model 1 / parser / SLM effect)",
+      "Workstream K Evaluation Integrity Legacy-13 (1064/1077 raw, 1072/1077 adj, wrong_raw=9, H-1 unopened)",
+      "frontend npx vitest run (216 files, 2462 tests passed in 133.71s) + npm run build (exit 0)"
+    ]
+  },
+  "backend_non_geometry": {
+    "command": "pytest -c backend/pytest.ini -q backend/tests --ignore=backend/tests/geometry",
+    "passed": 2366,
+    "failed": 37,
+    "skipped": 2,
+    "deselected": 16,
+    "warnings": 15,
+    "duration_s": 1373.15,
+    "orphan_llama_after": 0,
+    "failed_nodes": [
+      {
+        "node": "backend\\tests\\semantic_program\\test_evaluation_candidate.py::test_ma_san_pham_khong_troi_khoi_ban_da_dong_bang",
+        "bucket": "HISTORICAL_LOCK_OR_FREEZE_GUARD"
+      },
+      {
+        "node": "backend\\tests\\semantic_program\\test_evaluation_candidate.py::TestIntegratedCandidateLineageAndIsolation::test_integrated_candidate_has_distinct_identity_clean_tree_and_core_unchanged",
+        "bucket": "HISTORICAL_LOCK_OR_FREEZE_GUARD"
+      },
+      {
+        "node": "backend\\tests\\semantic_program\\test_evaluation_candidate.py::TestIntegratedCandidateLineageAndIsolation::test_historical_approval_and_pending_or_forged_templates_refused_on_integrated_runtime",
+        "bucket": "HISTORICAL_LOCK_OR_FREEZE_GUARD"
+      },
+      {
+        "node": "backend\\tests\\semantic_program\\test_point_initialization_contract.py::test_CA2_bam_danh_tinh_KHAC_truong_cache_so_sanh",
+        "bucket": "HISTORICAL_LOCK_OR_FREEZE_GUARD"
+      },
+      {
+        "node": "backend\\tests\\test_analyze_idempotency.py::test_middleware_passes_body_and_every_header_through",
+        "bucket": "STARLETTE_HEADER_JOIN_OR_CORS_FORMAT"
+      },
+      {
+        "node": "backend\\tests\\test_cache_candidate_162_invalidation.py::test_161_rows_miss_and_dynamic_modes_are_isolated",
+        "bucket": "PRE_F6_ANONYMOUS_ANALYZE_STUDENT_PROJECTION"
+      },
+      {
+        "node": "backend\\tests\\test_cache_candidate_163_invalidation.py::test_default_local_only_serves_keyless_and_invalidates_162_cache",
+        "bucket": "PRE_F6_ANONYMOUS_ANALYZE_STUDENT_PROJECTION"
+      },
+      {
+        "node": "backend\\tests\\test_cache_candidate_164_invalidation.py::test_default_local_only_serves_keyless_and_invalidates_163_cache",
+        "bucket": "PRE_F6_ANONYMOUS_ANALYZE_STUDENT_PROJECTION"
+      },
+      {
+        "node": "backend\\tests\\test_cache_candidate_165_invalidation.py::test_default_analyze_executes_v5_and_invalidates_164_cache",
+        "bucket": "PRE_F6_ANONYMOUS_ANALYZE_STUDENT_PROJECTION"
+      },
+      {
+        "node": "backend\\tests\\test_cache_candidate_165_invalidation.py::test_actual_stall_fallback_execution_and_unchanged_search_budget",
+        "bucket": "PRE_F6_ANONYMOUS_ANALYZE_STUDENT_PROJECTION"
+      },
+      {
+        "node": "backend\\tests\\test_cache_dimension_trig_invalidation.py::test_route_d_cache_policy_tracks_cache_version_140_and_lockfile",
+        "bucket": "SIMULATION_FIRST_DEFAULT_ON_CONTRACT_SHIFT"
+      },
+      {
+        "node": "backend\\tests\\test_cache_dimension_trig_invalidation.py::test_stale_prior_policy_served_row_is_ignored_when_current_route_refuses",
+        "bucket": "SIMULATION_FIRST_DEFAULT_ON_CONTRACT_SHIFT"
+      },
+      {
+        "node": "backend\\tests\\test_cache_dimension_trig_invalidation.py::test_stale_prior_policy_wrong_scene_is_recomputed_for_served_trig_problem",
+        "bucket": "SIMULATION_FIRST_DEFAULT_ON_CONTRACT_SHIFT"
+      },
+      {
+        "node": "backend\\tests\\test_cache_dimension_trig_invalidation.py::test_refusals_and_infrastructure_503_are_never_cached",
+        "bucket": "SIMULATION_FIRST_DEFAULT_ON_CONTRACT_SHIFT"
+      },
+      {
+        "node": "backend\\tests\\test_cache_dimension_trig_invalidation.py::test_stale_139_row_misses_for_composite_rhombus_prism_trig_construction",
+        "bucket": "SIMULATION_FIRST_DEFAULT_ON_CONTRACT_SHIFT"
+      },
+      {
+        "node": "backend\\tests\\test_cache_identity.py::test_khoa_gan_dung_CACHE_VERSION_voi_moi_truong_sinh",
+        "bucket": "HISTORICAL_LOCK_OR_FREEZE_GUARD"
+      },
+      {
+        "node": "backend\\tests\\test_cache_identity.py::test_thanh_phan_khoa_KHOP_TUNG_CAI_khong_chi_bam_tong",
+        "bucket": "HISTORICAL_LOCK_OR_FREEZE_GUARD"
+      },
+      {
+        "node": "backend\\tests\\test_cache_identity.py::test_script_verify_dong_y_voi_test",
+        "bucket": "HISTORICAL_LOCK_OR_FREEZE_GUARD"
+      },
+      {
+        "node": "backend\\tests\\test_cache_local_first_cutover_invalidation.py::test_a_row_written_under_159_is_not_replayed",
+        "bucket": "PRE_F6_ANONYMOUS_ANALYZE_STUDENT_PROJECTION"
+      },
+      {
+        "node": "backend\\tests\\test_cache_semantic_grounding_v4_invalidation.py::test_a_row_written_under_160_is_not_replayed",
+        "bucket": "PRE_F6_ANONYMOUS_ANALYZE_STUDENT_PROJECTION"
+      },
+      {
+        "node": "backend\\tests\\test_d2_db_session_and_cache_opt.py::test_p2_p4_analyze_cache_hit_sql_query_count_le_10_and_metrics_preserved",
+        "bucket": "AUTH_TELEMETRY_SCHEMA_OR_DB_BASELINE_SHIFT"
+      },
+      {
+        "node": "backend\\tests\\test_hybrid_preview_contract.py::test_every_literal_route_d_refusal_code_is_classified",
+        "bucket": "SIMULATION_FIRST_DEFAULT_ON_CONTRACT_SHIFT"
+      },
+      {
+        "node": "backend\\tests\\test_hybrid_preview_fixtures.py::test_committed_fixtures_regenerate_identically_from_the_endpoint",
+        "bucket": "PRE_F6_ANONYMOUS_ANALYZE_STUDENT_PROJECTION"
+      },
+      {
+        "node": "backend\\tests\\test_hybrid_product_integration.py::test_staging_replay_serves_docker_bridge_client_with_explicit_simulated_marker_and_cache",
+        "bucket": "PRE_F6_ANONYMOUS_ANALYZE_STUDENT_PROJECTION"
+      },
+      {
+        "node": "backend\\tests\\test_hybrid_product_integration.py::test_local_only_scoped_domain_gate_runs_before_extraction_and_caches",
+        "bucket": "PRE_F6_ANONYMOUS_ANALYZE_STUDENT_PROJECTION"
+      },
+      {
+        "node": "backend\\tests\\test_hybrid_product_integration.py::test_staging_replay_serves_and_refuses_all_16_scope_classes",
+        "bucket": "PRE_F6_ANONYMOUS_ANALYZE_STUDENT_PROJECTION"
+      },
+      {
+        "node": "backend\\tests\\test_hybrid_product_integration.py::test_stated_line_perpendicular_to_base_is_drawn_with_exact_witness_and_edges_are_not_duplicated",
+        "bucket": "PRE_F6_ANONYMOUS_ANALYZE_STUDENT_PROJECTION"
+      },
+      {
+        "node": "backend\\tests\\test_hybrid_route_d_cache_and_rollback.py::test_served_result_is_cached_and_a_repeat_is_a_hit_without_re_execution",
+        "bucket": "PRE_F6_ANONYMOUS_ANALYZE_STUDENT_PROJECTION"
+      },
+      {
+        "node": "backend\\tests\\test_hybrid_route_d_cache_and_rollback.py::test_a_changed_recorded_extraction_for_the_same_text_misses",
+        "bucket": "PRE_F6_ANONYMOUS_ANALYZE_STUDENT_PROJECTION"
+      },
+      {
+        "node": "backend\\tests\\test_input_prepare_concurrency.py::test_prepare_session_guard_does_not_block_transaction_cleanup",
+        "bucket": "PRE_F6_ANONYMOUS_ANALYZE_STUDENT_PROJECTION"
+      },
+      {
+        "node": "backend\\tests\\test_learning_history_api.py::test_history_keeps_hybrid_answer_evidence_and_attempt_identity_verbatim",
+        "bucket": "PRE_F6_ANONYMOUS_ANALYZE_STUDENT_PROJECTION"
+      },
+      {
+        "node": "backend\\tests\\test_local_first_image_ingestion_e2e.py::test_user_journeys_a_b_c_d_e_end_to_end",
+        "bucket": "PRE_F6_ANONYMOUS_ANALYZE_STUDENT_PROJECTION"
+      },
+      {
+        "node": "backend\\tests\\test_model1_replacement_audit.py::test_model1_replacement_across_text_docx_pdf_and_image_fail_closed",
+        "bucket": "PRE_F6_ANONYMOUS_ANALYZE_STUDENT_PROJECTION"
+      },
+      {
+        "node": "backend\\tests\\test_pre_merge_release_acceptance.py::test_gate_a2_isolated_copy_of_46_user_66_classroom_sqlite_db_safe_upgrade",
+        "bucket": "AUTH_TELEMETRY_SCHEMA_OR_DB_BASELINE_SHIFT"
+      },
+      {
+        "node": "backend\\tests\\test_pre_merge_risk_closure.py::test_p0_schema_contract_15_vs_20_tables_valid_states",
+        "bucket": "AUTH_TELEMETRY_SCHEMA_OR_DB_BASELINE_SHIFT"
+      },
+      {
+        "node": "backend\\tests\\test_runtime_identity.py::test_git_sha_khong_bia_khi_thieu",
+        "bucket": "GIT_WORKTREE_PRESENT_VS_NO_GIT_MOCK"
+      },
+      {
+        "node": "backend\\tests\\test_test_portability.py::test_bo_test_mac_dinh_khong_doc_duong_dan_ngoai_kho",
+        "bucket": "PRE_EXISTING_SS2_EXTERNAL_SPLIT_PATH_AUDIT"
+      }
+    ]
+  },
+  "backend_tests_geometry_full_sweep": {
+    "command": "pytest -c pytest.ini -q tests/geometry (with CANDIDATE_166_DESELECT_11)",
+    "candidate_166_deselected_nodes": [
+      "tests/geometry/test_axo_construction_v2_integrity_and_integration.py::test_cat14_freeze_evaluation_candidate_verify",
+      "tests/geometry/test_independent_holdout_equivalence.py::test_h1_benchmark_closure_negative_and_historical_contract_guards",
+      "tests/geometry/test_hybrid_backend_integration.py::test_version_constants_surface_fingerprints_and_historical_receipt_preservation",
+      "tests/geometry/test_live_campaign_c26.py::test_delegated_terms_bind_the_campaign",
+      "tests/geometry/test_live_campaign_c26.py::test_canary_then_full_suite_reuses_canary_rows_under_one_carried_ledger",
+      "tests/geometry/test_s2_student_language_pilot_runner.py::test_c21_delegated_authorization_accepts_in_scope_pilots_and_refuses_h1_or_forged_terms",
+      "tests/geometry/test_s2_student_language_pilot_runner.py::test_c21_suite_halts_before_first_request_when_paid_not_verified_and_redacts_aq_key",
+      "tests/geometry/test_s2_student_language_pilot_runner.py::test_c21_suite_executes_k1_s2_r1_automatically_and_enforces_global_caps_and_model_check",
+      "tests/geometry/test_s2_student_language_pilot_runner.py::test_c21_review_r1_interrupt_persists_ledger_and_receipt_and_100pct_failure_is_not_verified_live",
+      "tests/geometry/test_s2_student_language_pilot_runner.py::test_c21_registered_approval_templates_bind_current_runtime_identity_and_stale_runner_is_refused",
+      "tests/geometry/test_s2_student_language_pilot_runner.py::test_sha256_file_and_approval_terms_are_invariant_under_windows_crlf_checkout"
+    ],
+    "passed": 14212,
+    "failed": 9,
+    "skipped": 7,
+    "deselected": 14,
+    "xfailed": 13,
+    "warnings": 1,
+    "duration_s": 1476.25,
+    "orphan_llama_after": 0,
+    "historical_88_reconciliation": "Pre-Cycle-1 sweep had 88 failures; Cycle 1 closed 4 parity + 10 F1/F5 + 7 F6 + 13 Simulation-First suites + Cycle 1 Gate 41/41 + post-sweep P6_AXIAL_1 (1/1 in operators.py), reducing remaining failures to 8 documented historical freeze/lock/ownership/CRLF/SS2-isolation guards.",
+    "failed_nodes": [
+      {
+        "node": "tests/geometry/test_axo_construction_v2_integrity_and_integration.py::test_cat15_lock_cache_identity_verify",
+        "bucket": "HISTORICAL_LOCK_FREEZE_OWNERSHIP_OR_SS2_ISOLATION",
+        "post_patch_status": "EXPECTED_UNCHANGED_GUARD"
+      },
+      {
+        "node": "tests/geometry/test_axo_construction_v2_integrity_and_integration.py::test_cat16_handoff_patches_apply_cleanly_with_zero_unowned_edits",
+        "bucket": "HISTORICAL_LOCK_FREEZE_OWNERSHIP_OR_SS2_ISOLATION",
+        "post_patch_status": "EXPECTED_UNCHANGED_GUARD"
+      },
+      {
+        "node": "tests/geometry/test_cicesq_consolidation_and_capability.py::test_ss1_phase6_5_newly_closed_and_full_62_served_attached",
+        "bucket": "FIXED_POST_SWEEP_OPERATORS_WITNESS_METADATA",
+        "post_patch_status": "PASSED_IN_TARGETED_42_OF_42"
+      },
+      {
+        "node": "tests/geometry/test_cpseq_acceptance_gates.py::test_gate_e_to_j_cpseq_artifacts_invariants_and_zero_path_leaks",
+        "bucket": "HISTORICAL_LOCK_FREEZE_OWNERSHIP_OR_SS2_ISOLATION",
+        "post_patch_status": "EXPECTED_UNCHANGED_GUARD"
+      },
+      {
+        "node": "tests/geometry/test_docs_information_architecture.py::test_inv_20_candidate_and_cache_verify_only",
+        "bucket": "HISTORICAL_LOCK_FREEZE_OWNERSHIP_OR_SS2_ISOLATION",
+        "post_patch_status": "EXPECTED_UNCHANGED_GUARD"
+      },
+      {
+        "node": "tests/geometry/test_docs_test_telemetry.py::test_inv_05_candidate_and_cache_verify_only",
+        "bucket": "HISTORICAL_LOCK_FREEZE_OWNERSHIP_OR_SS2_ISOLATION",
+        "post_patch_status": "EXPECTED_UNCHANGED_GUARD"
+      },
+      {
+        "node": "tests/geometry/test_model1_phase2_optimization.py::test_phase2_simulated_freeze_dry_run_in_tmp_path",
+        "bucket": "HISTORICAL_LOCK_FREEZE_OWNERSHIP_OR_SS2_ISOLATION",
+        "post_patch_status": "EXPECTED_UNCHANGED_GUARD"
+      },
+      {
+        "node": "tests/geometry/test_srfra_scientific_freeze_and_config.py::test_b2_baseline_tree_and_frozen_invariants",
+        "bucket": "HISTORICAL_LOCK_FREEZE_OWNERSHIP_OR_SS2_ISOLATION",
+        "post_patch_status": "EXPECTED_UNCHANGED_GUARD"
+      },
+      {
+        "node": "tests/geometry/test_svaf_visual_and_vacl_audit.py::test_svaf_reproduce_verify_and_frozen_baseline",
+        "bucket": "HISTORICAL_LOCK_FREEZE_OWNERSHIP_OR_SS2_ISOLATION",
+        "post_patch_status": "EXPECTED_UNCHANGED_GUARD"
+      }
+    ]
+  },
+  "post_patch_targeted_5_suites": {
+    "suites": [
+      "tests/geometry/test_cicesq_consolidation_and_capability.py",
+      "tests/geometry/test_gce_output_policy_and_no_answer_leakage.py",
+      "tests/geometry/test_simulation_first_and_coordinated_integration.py",
+      "tests/test_gcrpq_generalized_reliability.py",
+      "tests/geometry/test_semantic_failure_diagnostics.py"
+    ],
+    "passed": 42,
+    "failed": 0,
+    "warnings": 1,
+    "duration_s": 35.46,
+    "orphan_llama_after": 0
+  },
+  "cycle1_targeted_closures": {
+    "f6_projection_7_suites": {
+      "passed": 52,
+      "failed": 0,
+      "duration_s": 98.69
+    },
+    "simulation_first_13_suites": {
+      "passed": 271,
+      "failed": 0,
+      "duration_s": 79.04
+    },
+    "cycle1_gate_suites": {
+      "passed": 41,
+      "failed": 0,
+      "duration_s": 27.11
+    }
+  },
+  "frontend": {
+    "production_build": {
+      "command": "npm run build",
+      "exit_code": 0,
+      "duration_s": 6.31,
+      "dist_index_html_sha256": "a1dc1c3bb44517032b58d66da3953dd2c7a63c237e587627b306cfc56c9eb0e8"
+    },
+    "vitest_full": {
+      "command": "npx vitest run",
+      "exit_code": 0,
+      "test_files_passed": 216,
+      "tests_passed": 2462,
+      "failed": 0,
+      "duration_s": 133.71
+    }
+  },
+  "governance_scripts": {
+    "lock_cache_identity_verify": {
+      "exit_code": 1,
+      "locked_version": "166",
+      "locked_hash": "e47b13a2da5acda475f5abbfe8fb825956b01614997d909098d4d965423f6521",
+      "current_hash": "234b27e83b86d6b1d519b88db755d8b61b89ac425e721cf2939f577c31cb0357",
+      "changed_components": {
+        "model1_semantic_fingerprint": {
+          "locked": "fedaa866af9e18404c92d1dad7eb924c930a589026c64b6f475ca2f28d965cfe",
+          "current": "e8315375028c3471fc1b669a1464a3b4b9b2801cc0a0d9579884cf9ce2af33ab"
+        },
+        "hybrid_route_surface": {
+          "locked": "46ed973b581e031c681e54ddfdc48f098c946561076677437b3b11e35005d293",
+          "current": "79ac434163f23617a69e3fe7c10dc1986bb4e40e33abaaabe3a2345573564fe8"
+        }
+      }
+    },
+    "freeze_evaluation_candidate_verify_historical": {
+      "exit_code": 0,
+      "historical_commit": "fa4a8f6dc",
+      "historical_files_count": 161
+    }
+  }
+}

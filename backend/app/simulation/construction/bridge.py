@@ -69,6 +69,10 @@ _BRIDGE_BINDING_RE = re.compile(
     r"(?<![A-Za-z0-9'])((?:[A-Z][0-9]*'*){1,4})\s*=\s*([^\s,.;:!?]+)"
 )
 _BRIDGE_GOAL_CLAUSE_RE = re.compile(r"\b(?:tính|hãy\s+tính|tìm|hãy\s+tìm|xác\s+định|chứng\s+minh|cmr)\b", re.IGNORECASE | re.UNICODE)
+_BRIDGE_DIHEDRAL_BRACKET_RE = re.compile(
+    r"nhị\s+diện\s+\[\s*(?P<pa>[A-Z][0-9]*'*)\s*,\s*(?P<edge>[A-Z][0-9]*'*\s*[A-Z][0-9]*'*)\s*,\s*(?P<pb>[A-Z][0-9]*'*)\s*\]",
+    re.IGNORECASE | re.UNICODE,
+)
 _BRIDGE_GOAL_FAMILIES: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("insphere", re.compile(r"\b(?:mặt\s+cầu\s+nội\s+tiếp|hình\s+cầu\s+nội\s+tiếp)\b", re.IGNORECASE | re.UNICODE)),
     ("circum_sph", re.compile(r"\b(?:mặt\s+cầu\s+ngoại\s+tiếp|hình\s+cầu\s+ngoại\s+tiếp)\b", re.IGNORECASE | re.UNICODE)),
@@ -1205,6 +1209,20 @@ def bridge_verified_facts_to_construction_input(
         length_unit=frame_lu,
         allow_illustrative_construction=allow_illustrative_construction,
     )
+    for g_idx, gs_cur in enumerate(goal_specs):
+        if gs_cur.goal_kind != "dihedral_angle":
+            continue
+        pa_lbl = str(gs_cur.operands.get("point_a") or "")
+        edge_ops = tuple(str(x) for x in (gs_cur.operands.get("edge") or ()))
+        pb_lbl = str(gs_cur.operands.get("point_b") or "")
+        if len(edge_ops) == 2 and _is_certified_non_obtuse_half_plane_dihedral(frame, pa_lbl, (edge_ops[0], edge_ops[1]), pb_lbl):
+            # Exact theorem: on [0°, 90°] (certified by rational Gram determinant N_AB >= 0),
+            # half-plane dihedral [pa, XY, pb] equals undirected angle_plane_plane((paXY), (pbXY)) identically.
+            goal_specs[g_idx] = GoalSpec(
+                "angle_plane_plane",
+                {"plane1": list(gs_cur.operands["plane1"]), "plane2": list(gs_cur.operands["plane2"])},
+                gs_cur.length_unit,
+            )
     return VerifiedBridgeOutcome(
         VERIFIED_INPUT_BRIDGE_VERSION,
         True,
@@ -1265,6 +1283,75 @@ def _split_vertex_str(s: str) -> list[str]:
     return out
 
 
+def _extract_bracketed_dihedral_operands(quotes: Any) -> tuple[str, tuple[str, str], str] | None:
+    """Extract oriented half-plane `[pa, XY, pb]` operands from question quotes when present."""
+    for q in (quotes or ()):
+        if not isinstance(q, str):
+            continue
+        for mb in _BRIDGE_DIHEDRAL_BRACKET_RE.finditer(unicodedata.normalize("NFC", q).replace("′", "'")):
+            pa_lbl = mb.group("pa").strip()
+            edge_pts = _split_vertex_str(re.sub(r"\s+", "", mb.group("edge")))
+            pb_lbl = mb.group("pb").strip()
+            if len(edge_pts) == 2 and len({pa_lbl, *edge_pts}) == 3 and len({pb_lbl, *edge_pts}) == 3:
+                return pa_lbl, (edge_pts[0], edge_pts[1]), pb_lbl
+    return None
+
+
+def _is_certified_non_obtuse_half_plane_dihedral(
+    frame: InitialGeometryFrame,
+    pa_lbl: str,
+    edge: tuple[str, str],
+    pb_lbl: str,
+) -> bool:
+    """Return True iff exact rational Gram determinant proves `[pa, edge, pb]` is non-degenerate and lies in `[0°, 90°]`.
+
+    Obtuse (`N_AB < 0`, `(90°, 180°]`) or pre-BFS unresolved half-plane dihedrals return False so `GoalSpec("dihedral_angle")`
+    is preserved and fails closed with `UNSUPPORTED_OPERATOR` rather than silently coercing `120° -> 60°`.
+    """
+    if frame.error_code is not None:
+        return False
+    pts = dict(frame.points)
+    req_lbls = (pa_lbl, edge[0], edge[1], pb_lbl)
+    if not all(lbl in pts for lbl in req_lbls):
+        from .operators import execute_operator
+
+        objs: dict[str, Any] = {**frame.points, **frame.lines, **frame.segments, **frame.planes}
+        for p_item in frame.pending_constructions:
+            if not all(v in objs for v in p_item.input_refs.values()):
+                continue
+            try:
+                in_objs = {k: objs[v] for k, v in p_item.input_refs.items()}
+                out = execute_operator(p_item.operator_id, in_objs, dict(p_item.params), frame.chart_metric)
+                outs = out.get("outputs") or {}
+                if len(outs) == 1:
+                    val = next(iter(outs.values()))
+                    objs[p_item.output_label] = val
+                    if hasattr(val, "x") and hasattr(val, "y") and hasattr(val, "z"):
+                        pts[p_item.output_label] = val
+            except Exception:
+                break
+    if not all(lbl in pts for lbl in req_lbls):
+        return False
+    from app.simulation.geometry import metric as M
+
+    e_vec = pts[edge[1]] - pts[edge[0]]
+    u_a = pts[pa_lbl] - pts[edge[0]]
+    u_b = pts[pb_lbl] - pts[edge[0]]
+    with M.using(frame.chart_metric):
+        gee = M.dot(e_vec, e_vec)
+        gua = M.dot(u_a, u_a)
+        gub = M.dot(u_b, u_b)
+        gea = M.dot(u_a, e_vec)
+        geb = M.dot(u_b, e_vec)
+        gab = M.dot(u_a, u_b)
+    d_a = gee * gua - gea * gea
+    d_b = gee * gub - geb * geb
+    if gee <= 0 or d_a <= 0 or d_b <= 0:
+        return False
+    n_ab = gee * gab - gea * geb
+    return bool(n_ab >= 0)
+
+
 def _fact_to_goal(
     f: dict[str, Any],
     solid_spec: dict[str, Any],
@@ -1300,6 +1387,24 @@ def _fact_to_goal(
         if len(pa) == 2 and len(pb) == 2:
             return GoalSpec("angle_lines", {"line1": pa[:2], "line2": pb[:2]}, length_unit)
         if len(pa) >= 3 and len(pb) >= 3:
+            dh_ops = _extract_bracketed_dihedral_operands(f.get("quotes") or ())
+            if dh_ops is not None:
+                pa_dh, edge_dh, pb_dh = dh_ops
+                return GoalSpec(
+                    "dihedral_angle",
+                    {
+                        "point_a": pa_dh,
+                        "edge": [edge_dh[0], edge_dh[1]],
+                        "point_b": pb_dh,
+                        "plane1": pa,
+                        "plane2": pb,
+                        "reason": (
+                            f"Half-plane dihedral [{pa_dh}, {edge_dh[0]}{edge_dh[1]}, {pb_dh}] in (90°, 180°] "
+                            "cannot be coerced to [0°, 90°] angle_plane_plane; signed dihedral_angle goal is outside frozen ALL_GOAL_KINDS."
+                        ),
+                    },
+                    length_unit,
+                )
             return GoalSpec("angle_plane_plane", {"plane1": pa, "plane2": pb}, length_unit)
     if qty == "area":
         if f.get("points"):

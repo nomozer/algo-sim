@@ -2280,6 +2280,7 @@ def evaluate_goal_if_witnessed(
     curved_solids_by_id: Any = None,
     curved_sections_by_id: Any = None,
     label_aliases: Any = None,
+    compute_scalar_answer: bool = True,
 ) -> dict[str, Any] | None:
     """Return L3 exact verification dict ONLY when the full geometric witness exists in state; else `None`."""
 
@@ -2287,6 +2288,33 @@ def evaluate_goal_if_witnessed(
     ops = goal.operands
     unit = goal.length_unit
     aliases = label_aliases or {}
+
+    def _witness_only_result(
+        witness_keys: list[str],
+        *,
+        witness_object_ids: list[str] | None = None,
+        extra: dict[str, Any] | None = None,
+        answer_exact_extra: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        ax: dict[str, Any] = {
+            "mode": "witness_only",
+            "witness_verified": True,
+            "goal_kind": gk,
+        }
+        if answer_exact_extra:
+            ax.update(answer_exact_extra)
+        out: dict[str, Any] = {
+            "witness_verified": True,
+            "witness_only": True,
+            "witness_keys": list(witness_keys),
+            "answer": "",
+            "answer_exact": ax,
+        }
+        if witness_object_ids:
+            out["witness_object_ids"] = list(witness_object_ids)
+        if extra:
+            out.update(extra)
+        return out
 
     def _alias(ref: Any) -> Any:
         if not isinstance(ref, str) or not aliases:
@@ -2336,6 +2364,8 @@ def evaluate_goal_if_witnessed(
                 return None
             if p1[1] == p2[1]:
                 pk = canonical_point_key(p1[1])
+                if not compute_scalar_answer:
+                    return _witness_only_result([pk], witness_object_ids=list(dict.fromkeys([p1[0], p2[0]])), extra={"coincident_zero_distance": True})
                 return {
                     "witness_verified": True,
                     "coincident_zero_distance": True,
@@ -2347,6 +2377,8 @@ def evaluate_goal_if_witnessed(
             seg_k = canonical_segment_key(E.Segment3.between(p1[1], p2[1]))
             if not any(canonical_segment_key(seg) == seg_k for seg in segments_by_id.values()):
                 return None
+            if not compute_scalar_answer:
+                return _witness_only_result([seg_k], witness_object_ids=list(dict.fromkeys([p1[0], p2[0]])))
             d2 = MS.distance_sq(p1[1], p2[1])
             ans = format_exact_unit_answer(MS.sqrt_rational(d2), unit=unit, dim=1)
             return {"witness_verified": True, "witness_keys": [seg_k], "answer": ans["text"], "answer_exact": ans}
@@ -2359,6 +2391,8 @@ def evaluate_goal_if_witnessed(
             if p1[1] == p2[1]:
                 if ops.get("allow_zero_length") is True:
                     pk = canonical_point_key(p1[1])
+                    if not compute_scalar_answer:
+                        return _witness_only_result([pk], witness_object_ids=list(dict.fromkeys([p1[0], p2[0]])), extra={"coincident_zero_distance": True})
                     return {
                         "witness_verified": True,
                         "coincident_zero_distance": True,
@@ -2371,6 +2405,8 @@ def evaluate_goal_if_witnessed(
             seg_k = canonical_segment_key(E.Segment3.between(p1[1], p2[1]))
             if not any(canonical_segment_key(seg) == seg_k for seg in segments_by_id.values()):
                 return None
+            if not compute_scalar_answer:
+                return _witness_only_result([seg_k], witness_object_ids=list(dict.fromkeys([p1[0], p2[0]])))
             d2 = MS.distance_sq(p1[1], p2[1])
             ans = format_exact_unit_answer(MS.sqrt_rational(d2), unit=unit, dim=1)
             return {"witness_verified": True, "witness_keys": [seg_k], "answer": ans["text"], "answer_exact": ans}
@@ -2383,19 +2419,24 @@ def evaluate_goal_if_witnessed(
                 pt_k = canonical_point_key(pt)
                 is_const_only = bool(ops.get("construction_only"))
                 ans_txt = f"point:{resolved_id}:{pt_k}" if is_const_only else str(target_id)
+                ax = {
+                    "text": ans_txt,
+                    "kind": "point",
+                    "resolved_object_id": resolved_id,
+                    "xyz": [str(pt.x), str(pt.y), str(pt.z)],
+                    "dim": 0,
+                    "unit": "",
+                }
+                if not compute_scalar_answer:
+                    ax["mode"] = "witness_only"
+                    ax["witness_verified"] = True
                 return {
                     "witness_verified": True,
+                    **({"witness_only": True} if not compute_scalar_answer else {}),
                     "witness_keys": [pt_k],
                     "witness_object_ids": [resolved_id],
-                    "answer": ans_txt,
-                    "answer_exact": {
-                        "text": ans_txt,
-                        "kind": "point",
-                        "resolved_object_id": resolved_id,
-                        "xyz": [str(pt.x), str(pt.y), str(pt.z)],
-                        "dim": 0,
-                        "unit": "",
-                    },
+                    "answer": "" if not compute_scalar_answer else ans_txt,
+                    "answer_exact": ax,
                 }
             return None
 
@@ -2407,6 +2448,8 @@ def evaluate_goal_if_witnessed(
             pk = canonical_point_key(p[1])
             plk = canonical_plane_key(pl)
             if pl.signed_eval(p[1]) == 0:
+                if not compute_scalar_answer:
+                    return _witness_only_result([pk, plk], witness_object_ids=[p[0]])
                 return {
                     "witness_verified": True,
                     "witness_keys": [pk, plk],
@@ -2428,6 +2471,8 @@ def evaluate_goal_if_witnessed(
             witness_keys = [pk, plk, fk]
             if any(canonical_segment_key(s) == seg_k for s in segments_by_id.values()):
                 witness_keys.append(seg_k)
+            if not compute_scalar_answer:
+                return _witness_only_result(witness_keys, witness_object_ids=[foot_id])
             ans = format_exact_unit_answer(MS.sqrt_rational(d2), unit=unit, dim=1)
             return {
                 "witness_verified": True,
@@ -2465,6 +2510,8 @@ def evaluate_goal_if_witnessed(
                 d2 = MS.distance_sq(src_pt, foot_pt)
                 d2_ref = MS.distance_sq_point_plane(src_pt, tgt_pl)
                 if d2 > 0 and d2 == d2_ref:
+                    if not compute_scalar_answer:
+                        return _witness_only_result([pk1, pk2, src_pk, foot_pk], witness_object_ids=[foot_id])
                     ans = format_exact_unit_answer(MS.sqrt_rational(d2), unit=unit, dim=1)
                     return {
                         "witness_verified": True,
@@ -2482,6 +2529,8 @@ def evaluate_goal_if_witnessed(
                 return None
             pk, lnk = canonical_point_key(p[1]), canonical_line_key(ln)
             if MS.distance_sq_point_line(p[1], ln) == 0:
+                if not compute_scalar_answer:
+                    return _witness_only_result([pk, lnk], witness_object_ids=[p[0]])
                 return {
                     "witness_verified": True,
                     "witness_keys": [pk, lnk],
@@ -2499,6 +2548,8 @@ def evaluate_goal_if_witnessed(
                         witness_keys = [pk, lnk, fk]
                         if any(canonical_segment_key(s) == seg_k for s in segments_by_id.values()):
                             witness_keys.append(seg_k)
+                        if not compute_scalar_answer:
+                            return _witness_only_result(witness_keys, witness_object_ids=[foot_id])
                         ans = format_exact_unit_answer(MS.sqrt_rational(d2), unit=unit, dim=1)
                         return {
                             "witness_verified": True,
@@ -2520,6 +2571,8 @@ def evaluate_goal_if_witnessed(
                             witness_keys = [pk, lnk, pl_perp_k, fk]
                             if any(canonical_segment_key(s) == seg_k for s in segments_by_id.values()):
                                 witness_keys.append(seg_k)
+                            if not compute_scalar_answer:
+                                return _witness_only_result(witness_keys, witness_object_ids=[foot_id])
                             ans = format_exact_unit_answer(MS.sqrt_rational(d2), unit=unit, dim=1)
                             return {
                                 "witness_verified": True,
@@ -2545,6 +2598,8 @@ def evaluate_goal_if_witnessed(
                     if pt_id in points_by_id and foot_id in points_by_id:
                         d2 = MS.distance_sq(points_by_id[pt_id], points_by_id[foot_id])
                         if d2 == MS.distance_sq_line_plane(ln, pl):
+                            if not compute_scalar_answer:
+                                return _witness_only_result([lnk, plk, pk, feet[0]], witness_object_ids=[foot_id])
                             ans = format_exact_unit_answer(MS.sqrt_rational(d2), unit=unit, dim=1)
                             return {
                                 "witness_verified": True,
@@ -2590,6 +2645,8 @@ def evaluate_goal_if_witnessed(
                         continue
                     d2 = MS.distance_sq(src_pt, foot_pt)
                     if d2 > 0 and d2 == d2_par:
+                        if not compute_scalar_answer:
+                            return _witness_only_result([k1, k2, src_pk, foot_pk], witness_object_ids=[src_id, foot_id], extra={"line_relation": "parallel_distinct"})
                         ans = format_exact_unit_answer(MS.sqrt_rational(d2), unit=unit, dim=1)
                         return {
                             "witness_verified": True,
@@ -2603,13 +2660,10 @@ def evaluate_goal_if_witnessed(
             d2_ref = MS.distance_sq_skew_lines(l1, l2)
             for rel in relations:
                 if rel[0] == "common_perpendicular_witness" and tuple(sorted((rel[1][0], rel[1][1]))) == pair_sorted:
-                    if ops.get("construction_only"):
-                        ans_txt = f"common_perpendicular:{rel[1][2]}"
-                        return {
-                            "witness_verified": True,
-                            "witness_keys": [k1, k2, rel[1][2]],
-                            "answer": ans_txt,
-                            "answer_exact": {
+                    if ops.get("construction_only") or not compute_scalar_answer:
+                        if ops.get("construction_only"):
+                            ans_txt = f"common_perpendicular:{rel[1][2]}"
+                            ax: dict[str, Any] = {
                                 "text": ans_txt,
                                 "kind": "common_perpendicular",
                                 "line1": list(ops.get("line1") or ()),
@@ -2617,8 +2671,18 @@ def evaluate_goal_if_witnessed(
                                 "segment_key": rel[1][2],
                                 "dim": 0,
                                 "unit": "",
-                            },
-                        }
+                            }
+                            if not compute_scalar_answer:
+                                ax["mode"] = "witness_only"
+                                ax["witness_verified"] = True
+                            return {
+                                "witness_verified": True,
+                                **({"witness_only": True} if not compute_scalar_answer else {}),
+                                "witness_keys": [k1, k2, rel[1][2]],
+                                "answer": "" if not compute_scalar_answer else ans_txt,
+                                "answer_exact": ax,
+                            }
+                        return _witness_only_result([k1, k2, rel[1][2]])
                     ans = format_exact_unit_answer(MS.sqrt_rational(d2_ref), unit=unit, dim=1)
                     return {"witness_verified": True, "witness_keys": [k1, k2, rel[1][2]], "answer": ans["text"], "answer_exact": ans}
             if ops.get("construction_only"):
@@ -2638,6 +2702,8 @@ def evaluate_goal_if_witnessed(
                             if pt_id in points_by_id and foot_id in points_by_id:
                                 d2 = MS.distance_sq(points_by_id[pt_id], points_by_id[foot_id])
                                 if d2 == d2_ref:
+                                    if not compute_scalar_answer:
+                                        return _witness_only_result([k1, k2, plk, rel[1][0], rel[1][2]], witness_object_ids=[pt_id, foot_id])
                                     ans = format_exact_unit_answer(MS.sqrt_rational(d2), unit=unit, dim=1)
                                     return {
                                         "witness_verified": True,
@@ -2662,6 +2728,8 @@ def evaluate_goal_if_witnessed(
                 )
                 if not has_rel:
                     return None
+                if not compute_scalar_answer:
+                    return _witness_only_result([lnk, plk])
                 return {"witness_verified": True, "witness_keys": [lnk, plk], "answer": deg_s, "answer_exact": {"text": deg_s, "dim": 0, "unit": ""}}
             meets = [rel[1][2] for rel in relations if rel[0] == "line_plane_intersection_witness" and rel[1][0] == lnk and rel[1][1] == plk]
             if not meets:
@@ -2687,14 +2755,16 @@ def evaluate_goal_if_witnessed(
                             matched_seg = any(canonical_segment_key(s) == proj_seg_k for s in segments_by_id.values())
                             matched_ln = any(canonical_line_key(l) == proj_ln_k for l in lines_by_id.values())
                             if matched_seg or matched_ln:
-                                cos_sq = MS.cos_sq_line_plane(ln, pl)
-                                ans = _format_angle_answer(cos_sq, mode=ops.get("output_mode", "cos_or_deg"))
                                 wkeys = [lnk, plk, meets[0], src_pk, fk]
                                 if matched_seg:
                                     wkeys.append(proj_seg_k)
                                 if matched_ln:
                                     wkeys.append(proj_ln_k)
                                 w_oids = [oid for oid in (meet_id, src_id, foot_id) if oid]
+                                if not compute_scalar_answer:
+                                    return _witness_only_result(wkeys, witness_object_ids=w_oids)
+                                cos_sq = MS.cos_sq_line_plane(ln, pl)
+                                ans = _format_angle_answer(cos_sq, mode=ops.get("output_mode", "cos_or_deg"))
                                 return {"witness_verified": True, "witness_keys": wkeys, "witness_object_ids": w_oids, "answer": ans, "answer_exact": {"text": ans, "cos_sq": _fmt_frac(cos_sq), "dim": 0, "unit": ""}}
             proj_lns = [
                 rel[1][2]
@@ -2703,6 +2773,8 @@ def evaluate_goal_if_witnessed(
             ]
             if proj_lns:
                 proj_ln_id = (key_to_ids.get(proj_lns[0]) or [None])[0]
+                if not compute_scalar_answer:
+                    return _witness_only_result([lnk, plk, meets[0], proj_lns[0]], witness_object_ids=[oid for oid in (meet_id, proj_ln_id) if oid])
                 cos_sq = MS.cos_sq_line_plane(ln, pl)
                 ans = _format_angle_answer(cos_sq, mode=ops.get("output_mode", "cos_or_deg"))
                 return {
@@ -2736,15 +2808,20 @@ def evaluate_goal_if_witnessed(
                             id_other = (key_to_ids.get(other_k) or [None])[0]
                             if id_other in lines_by_id:
                                 cand_pairs.append((l1, lines_by_id[id_other], [k1, k2, other_k]))
-            cos_sq = MS.cos_sq_between_lines(l1, l2)
+            cos_sq = MS.cos_sq_between_lines(l1, l2) if compute_scalar_answer else None
             for la, lb, wk in cand_pairs:
                 if la.direction.cross(lb.direction).is_zero():
+                    if not compute_scalar_answer:
+                        return _witness_only_result(wk)
                     ans = "0°"
                     return {"witness_verified": True, "witness_keys": wk, "answer": ans, "answer_exact": {"text": ans, "cos_sq": "1", "dim": 0, "unit": ""}}
                 if (lb.point - la.point).dot(la.direction.cross(lb.direction)) == 0:
                     try:
                         ipt = K.intersect_line_line(la, lb)
                         if canonical_point_key(ipt) in key_to_ids:
+                            if not compute_scalar_answer:
+                                return _witness_only_result([*wk, canonical_point_key(ipt)])
+                            assert cos_sq is not None
                             ans = _format_angle_answer(cos_sq, mode=ops.get("output_mode", "cos_or_deg"))
                             return {"witness_verified": True, "witness_keys": [*wk, canonical_point_key(ipt)], "answer": ans, "answer_exact": {"text": ans, "cos_sq": _fmt_frac(cos_sq), "dim": 0, "unit": ""}}
                     except E.GeometryError:
@@ -2757,9 +2834,12 @@ def evaluate_goal_if_witnessed(
             if not p1 or not p2:
                 return None
             pk1, pk2 = canonical_plane_key(p1), canonical_plane_key(p2)
-            cos_sq = MS.cos_sq_between_planes(p1, p2)
+            cos_sq = MS.cos_sq_between_planes(p1, p2) if compute_scalar_answer else None
             for rel in relations:
                 if rel[0] == "dihedral_linear_angle_witness" and tuple(sorted((rel[1][0], rel[1][1]))) == tuple(sorted((pk1, pk2))):
+                    if not compute_scalar_answer:
+                        return _witness_only_result(list(rel[1]))
+                    assert cos_sq is not None
                     ans = _format_angle_answer(cos_sq, mode=ops.get("output_mode", "cos_or_deg"))
                     return {"witness_verified": True, "witness_keys": list(rel[1]), "answer": ans, "answer_exact": {"text": ans, "cos_sq": _fmt_frac(cos_sq), "dim": 0, "unit": ""}}
             edges = [rel[1][2] for rel in relations if rel[0] == "planes_intersection_line" and tuple(sorted((rel[1][0], rel[1][1]))) == tuple(sorted((pk1, pk2)))]
@@ -2774,6 +2854,9 @@ def evaluate_goal_if_witnessed(
                 for src_pk, fk in perp_feet:
                     for plp_k in plane_perps:
                         if ("point_on_plane", (src_pk, plp_k)) in relations and ("point_on_plane", (fk, plp_k)) in relations:
+                            if not compute_scalar_answer:
+                                return _witness_only_result([pk1, pk2, ek, src_pk, fk, plp_k])
+                            assert cos_sq is not None
                             ans = _format_angle_answer(cos_sq, mode=ops.get("output_mode", "cos_or_deg"))
                             return {"witness_verified": True, "witness_keys": [pk1, pk2, ek, src_pk, fk, plp_k], "answer": ans, "answer_exact": {"text": ans, "cos_sq": _fmt_frac(cos_sq), "dim": 0, "unit": ""}}
                 # Additive compositional path: two-face perpendicular plane intersection cut
@@ -2783,6 +2866,9 @@ def evaluate_goal_if_witnessed(
                     r1s = [rel[1][2] for rel in relations if rel[0] == "planes_intersection_line" and tuple(sorted((rel[1][0], rel[1][1]))) == pair1]
                     r2s = [rel[1][2] for rel in relations if rel[0] == "planes_intersection_line" and tuple(sorted((rel[1][0], rel[1][1]))) == pair2]
                     if r1s and r2s:
+                        if not compute_scalar_answer:
+                            return _witness_only_result([pk1, pk2, ek, plp_k, r1s[0], r2s[0]])
+                        assert cos_sq is not None
                         ans = _format_angle_answer(cos_sq, mode=ops.get("output_mode", "cos_or_deg"))
                         return {
                             "witness_verified": True,
@@ -2803,6 +2889,8 @@ def evaluate_goal_if_witnessed(
                 if not any(canonical_segment_key(s) == sk for s in segments_by_id.values()):
                     return None
                 seg_keys.append(sk)
+            if not compute_scalar_answer:
+                return _witness_only_result(seg_keys)
             area_ex = MS.area_polygon(verts)
             ans = format_exact_unit_answer(area_ex, unit=unit, dim=2)
             return {"witness_verified": True, "witness_keys": seg_keys, "answer": ans["text"], "answer_exact": ans}
@@ -2814,9 +2902,12 @@ def evaluate_goal_if_witnessed(
             plk = canonical_plane_key(pl)
             for sid, sec in sections_by_id.items():
                 if all(pl.signed_eval(v) == 0 for v in sec.polygon):
+                    wkeys = [plk, canonical_polygon_key(sec.polygon, "sec")]
+                    if not compute_scalar_answer:
+                        return _witness_only_result(wkeys, witness_object_ids=[sid])
                     area_ex = MS.area_section(sec)
                     ans = format_exact_unit_answer(area_ex, unit=unit, dim=2)
-                    return {"witness_verified": True, "witness_keys": [plk, canonical_polygon_key(sec.polygon, "sec")], "answer": ans["text"], "answer_exact": ans}
+                    return {"witness_verified": True, "witness_keys": wkeys, "answer": ans["text"], "answer_exact": ans}
             return None
 
         if gk == "construct_section":
@@ -2826,12 +2917,27 @@ def evaluate_goal_if_witnessed(
             plk = canonical_plane_key(pl)
             for sid, sec in sections_by_id.items():
                 if len(sec.polygon) >= 3 and all(pl.signed_eval(v) == 0 for v in sec.polygon):
+                    wkeys = [plk, canonical_polygon_key(sec.polygon, "sec")]
+                    if not compute_scalar_answer:
+                        return _witness_only_result(
+                            wkeys,
+                            witness_object_ids=[sid],
+                            extra={
+                                "answer_exact": {
+                                    "mode": "witness_only",
+                                    "witness_verified": True,
+                                    "goal_kind": gk,
+                                    "kind": "section",
+                                    "vertex_count": len(sec.polygon),
+                                }
+                            },
+                        )
                     area_ex = MS.area_section(sec)
                     area_ans = format_exact_unit_answer(area_ex, unit=unit, dim=2)
                     ans_txt = f"section:{len(sec.polygon)}_vertices"
                     return {
                         "witness_verified": True,
-                        "witness_keys": [plk, canonical_polygon_key(sec.polygon, "sec")],
+                        "witness_keys": wkeys,
                         "answer": ans_txt,
                         "answer_exact": {
                             "text": ans_txt,
@@ -2855,11 +2961,16 @@ def evaluate_goal_if_witnessed(
                 if rel[0] == "planes_intersection_line" and tuple(sorted((rel[1][0], rel[1][1]))) == pair_k:
                     ek = rel[1][2]
                     ans_txt = f"intersection_line:{ek}"
+                    ax_il: dict[str, Any] = {"text": ans_txt, "kind": "intersection_line", "line_key": ek}
+                    if not compute_scalar_answer:
+                        ax_il["mode"] = "witness_only"
+                        ax_il["witness_verified"] = True
                     return {
                         "witness_verified": True,
+                        **({"witness_only": True} if not compute_scalar_answer else {}),
                         "witness_keys": [pk1, pk2, ek],
-                        "answer": ans_txt,
-                        "answer_exact": {"text": ans_txt, "kind": "intersection_line", "line_key": ek},
+                        "answer": "" if not compute_scalar_answer else ans_txt,
+                        "answer_exact": ax_il,
                     }
             return None
 
@@ -2884,6 +2995,8 @@ def evaluate_goal_if_witnessed(
                 feet = [rel[1][2] for rel in relations if rel[0] == "perp_point_plane_witness" and rel[1][0] == ak and rel[1][1] == plk]
                 if not feet:
                     return None
+                if not compute_scalar_answer:
+                    return _witness_only_result([ak, plk, feet[0]])
                 signed_sum = Fraction(0)
                 for i in range(1, len(base_v) - 1):
                     signed_sum += MS.det3(base_v[0] - apex[1], base_v[i] - apex[1], base_v[i + 1] - apex[1])
@@ -2904,6 +3017,8 @@ def evaluate_goal_if_witnessed(
                     tk = canonical_point_key(tp[1])
                     feet = [rel[1][2] for rel in relations if rel[0] == "perp_point_plane_witness" and rel[1][0] == tk and rel[1][1] == plk]
                     if feet:
+                        if not compute_scalar_answer:
+                            return _witness_only_result([tk, plk, feet[0]])
                         signed_sum = Fraction(0)
                         for i in range(1, len(base_v) - 1):
                             signed_sum += MS.det3(base_v[i] - base_v[0], base_v[i + 1] - base_v[0], t0 - base_v[0])
@@ -2926,6 +3041,8 @@ def evaluate_goal_if_witnessed(
                     continue
                 if any(MS.distance_sq(sw.center, v) != sw.radius_sq for v in poly_main.vertices):
                     continue
+                if not compute_scalar_answer:
+                    return _witness_only_result([ck, sk], witness_object_ids=[_sid])
                 if gk == "circumscribed_sphere_radius":
                     val_ex = MS.sqrt_rational(sw.radius_sq)
                     ans = format_exact_unit_answer(val_ex, unit=unit, dim=1)
@@ -2949,6 +3066,8 @@ def evaluate_goal_if_witnessed(
                 sk = canonical_sphere_key(sw.center, sw.radius_sq)
                 if ("inscribed_sphere_witness", (ck, sk)) not in relations:
                     continue
+                if not compute_scalar_answer:
+                    return _witness_only_result([ck, sk], witness_object_ids=[_sid])
                 if gk == "inscribed_sphere_radius":
                     val_ex = MS.sqrt_rational(sw.radius_sq)
                     ans = format_exact_unit_answer(val_ex, unit=unit, dim=1)
@@ -2985,6 +3104,9 @@ def evaluate_goal_if_witnessed(
                 if c_id is None:
                     continue
                 cw = circ_map[c_id]
+                if not compute_scalar_answer:
+                    ax_cw = {"kind": "circle3", "circle_key": r_ck} if gk == "construct_sphere_plane_circle" else None
+                    return _witness_only_result([r_sk, r_plk, r_fk, r_ck], witness_object_ids=[c_id], answer_exact_extra=ax_cw)
                 if gk == "sphere_plane_section_radius":
                     val_ex = MS.sqrt_rational(cw.radius_sq)
                     ans = format_exact_unit_answer(val_ex, unit=unit, dim=1)
@@ -3049,6 +3171,9 @@ def evaluate_goal_if_witnessed(
                 sw = csec_map[sec_id]
                 if sw.area_sq is None:
                     continue
+                if not compute_scalar_answer:
+                    ax_csec = {"kind": "curved_section3", "section_type": sw.section_type} if gk == "construct_curved_section" else None
+                    return _witness_only_result([r_plk, r_seck], witness_object_ids=[sec_id], answer_exact_extra=ax_csec)
                 val_root = MS.sqrt_rational(sw.area_sq)
                 val_ex = R.multiply(R.radical(1, 1, 1), val_root) if sw.is_pi_multiple else val_root
                 area_ans = format_exact_unit_answer(val_ex, unit=unit, dim=2)
@@ -3076,6 +3201,8 @@ def evaluate_goal_if_witnessed(
             d2_sq = MS.distance_sq(p2a[1], p2b[1])
             if d2_sq <= 0:
                 return None
+            if not compute_scalar_answer:
+                return _witness_only_result([canonical_point_key(p1a[1]), canonical_point_key(p1b[1]), canonical_point_key(p2a[1]), canonical_point_key(p2b[1])])
             try:
                 val_ex = MS.sqrt_rational(d1_sq / d2_sq)
             except R.RadicalDomainError as exc:
@@ -3099,6 +3226,8 @@ def evaluate_goal_if_witnessed(
             sph_w = sph_map.get(sph_ref) if sph_ref else (sph_map.get("sph_main") or next((w for _sid, w in sorted(sph_map.items()) if w.sphere_kind == "given"), None))
             if cs_w is not None:
                 csk = canonical_curved_solid_key(cs_w.kind, cs_w.anchor, cs_w.apex_or_top, cs_w.radius_sq, height_sq=cs_w.height_sq)
+                if not compute_scalar_answer:
+                    return _witness_only_result([csk])
                 try:
                     cv_solid = _make_cv_solid(cs_w)
                     kc = CV.KHOI_CONG[cs_w.kind]
@@ -3121,6 +3250,8 @@ def evaluate_goal_if_witnessed(
                 if gk == "curved_solid_lateral_area":
                     return None
                 sk = canonical_sphere_key(sph_w.center, sph_w.radius_sq)
+                if not compute_scalar_answer:
+                    return _witness_only_result([sk])
                 try:
                     cv_sph = CV.CurvedSolid(kind=CV.LOAI_TU_NGUON["sphere"], anchor=sph_w.center, apex_or_top=None, radius_sq_khai=sph_w.radius_sq)
                     if gk == "curved_solid_volume":
@@ -3156,6 +3287,8 @@ def evaluate_goal_if_witnessed(
                 sw = csec_map[sec_id]
                 if sw.section_type != "CIRCLE_PERP_AXIS" or sw.radius_sq is None or sw.radius_sq <= 0:
                     continue
+                if not compute_scalar_answer:
+                    return _witness_only_result([r_plk, r_seck], witness_object_ids=[sec_id])
                 ans = format_exact_unit_answer(MS.sqrt_rational(sw.radius_sq), unit=unit, dim=1)
                 return {"witness_verified": True, "witness_keys": [r_plk, r_seck], "answer": ans["text"], "answer_exact": ans}
             return None
@@ -3185,6 +3318,8 @@ def evaluate_goal_if_witnessed(
                 h_p_sq = _curved_solid_height_sq(parent_cs, chart_metric)
                 h_s_sq = _curved_solid_height_sq(sub_cs, chart_metric)
                 sub_over_parent_sq = (sub_cs.radius_sq * sub_cs.radius_sq * h_s_sq) / (parent_cs.radius_sq * parent_cs.radius_sq * h_p_sq)
+                if not compute_scalar_answer:
+                    return _witness_only_result([r_parent_k, r_sec_k, r_sub_k])
                 try:
                     sub_over_parent = MS.sqrt_rational(sub_over_parent_sq)
                     if gk == "curved_volume_ratio":
@@ -3227,6 +3362,8 @@ def evaluate_goal_if_witnessed(
                 sw = next((w for _sid, w in sorted(sph_map.items()) if canonical_sphere_key(w.center, w.radius_sq) == r_sk), None)
                 if sw is None:
                     continue
+                if not compute_scalar_answer:
+                    return _witness_only_result([r_csk, r_ck, r_sk])
                 try:
                     cv_sph = CV.CurvedSolid(kind=CV.LOAI_TU_NGUON["sphere"], anchor=sw.center, apex_or_top=None, radius_sq_khai=sw.radius_sq)
                     if gk == "curved_circumscribed_sphere_radius":

@@ -236,6 +236,10 @@ def test_phase4_c1_to_c5_supported_expansion_and_contract_refusals(
             "Cho hình chóp S.ABC có đáy ABC là tam giác vuông tại B với AB = 3, BC = 4, SA vuông góc với (ABC) và SA = 5. Gọi (I) là mặt cầu có tâm I ngoại tiếp hình chóp S.ABC. Tính bán kính mặt cầu (I).",
             "5√2/2",
         ),
+        (
+            "Cho hình trụ có bán kính đáy R = 4 và chiều cao h = 6. Tính thể tích khối trụ.",
+            "96π",
+        ),
     ]
     for pt, expected_ans in supported_cases:
         clear_local_geometry_parser_cache()
@@ -246,10 +250,6 @@ def test_phase4_c1_to_c5_supported_expansion_and_contract_refusals(
 
     # Waiting-contract fail-closed negatives must cite exact CONTRACT_C* waiting ID
     waiting_negatives = [
-        (
-            "Cho hình trụ có bán kính đáy R = 4 và chiều cao h = 6. Tính thể tích khối trụ.",
-            "CONTRACT_C1_UNNAMED_CURVED_SOLIDS",
-        ),
         (
             "Cho khối nón cụt có bán kính hai đáy lần lượt bằng 2 và 5, chiều cao bằng 4. Tính thể tích khối nón cụt.",
             "CONTRACT_C2_STANDALONE_FRUSTUMS",

@@ -1166,12 +1166,13 @@ def materialize_proof_graph_from_state(
         _walk_operands(gs.operands)
         dep_ids = [did for did in dict.fromkeys(dep_ids) if did]
 
+        is_wo = bool(ge.get("witness_only"))
         extra_objects[qty_id] = ConstructionObject(
             object_id=qty_id,
             object_kind="quantity",
             origin="DERIVED_OBJECT",
-            canonical_geom_key=f"qty({gs.goal_kind}={ge['answer']})",
-            label=f"Kết quả {gs.goal_kind}",
+            canonical_geom_key=f"qty({gs.goal_kind}=witness_only)" if is_wo else f"qty({gs.goal_kind}={ge['answer']})",
+            label=f"Mục tiêu {gs.goal_kind}" if is_wo else f"Kết quả {gs.goal_kind}",
             exact_value=ge["answer_exact"],
             source_fact_refs=(),
             supporting_node_id=goal_nid,
@@ -1183,6 +1184,8 @@ def materialize_proof_graph_from_state(
             "answer": ge["answer"],
             "answer_exact": ge["answer_exact"],
         }
+        if is_wo:
+            g_ctx["witness_only"] = True
         if state.label_aliases:
             g_ctx["label_aliases"] = _json_safe(state.label_aliases)
 
@@ -1215,7 +1218,7 @@ def materialize_proof_graph_from_state(
                     )
                 ),
                 preconditions=(f"verified_witness({gs.goal_kind})",),
-                derived_constraints=(f"answer={ge['answer']}",),
+                derived_constraints=("witness_verified=True",) if is_wo else (f"answer={ge['answer']}",),
                 output_objects=(qty_id,),
                 dependency_ids=tuple(dep_ids),
                 verification_status="VERIFIED",

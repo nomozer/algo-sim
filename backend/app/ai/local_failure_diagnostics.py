@@ -173,6 +173,8 @@ def diagnose_clauses(source_coverage: dict[str, Any]) -> list[dict[str, Any]]:
                     ("UNRESOLVED_REFERENCE" if (unresolved or status == "UNRESOLVED_REFERENCE") else
                      "DEPENDS_ON_UNREAD_CLAUSE" if depends and types[0] in _GOAL_TYPES else
                      _ROOT_OF_TYPE.get(sub_types[0], "INCOMPLETE_FACT_EXTRACTION")))
+        elif depends and types[0] in _GOAL_TYPES:
+            root = "DEPENDS_ON_UNREAD_CLAUSE"
         out.append({"clause_id": f"c{c['index']}", "start_offset": c["start"], "end_offset": c["end"],
                     "parser_classification": c.get("classification"), "semantic_status": status,
                     "clause_type": types[0], "clause_type_cues": types, "role": "GOAL" if types[0] in _GOAL_TYPES else "PREMISE",

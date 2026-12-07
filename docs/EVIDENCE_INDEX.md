@@ -1,3 +1,18 @@
+## WAVE_ID = AXO_GOAL_DRIVEN_CONSTRUCTION_FINAL_QUALIFICATION
+
+- `RUN_ID` = goal-driven-construction-final-qualification
+- `REPORT` = docs/evaluation/geometry/runs/goal-driven-construction-final-qualification/REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/goal-driven-construction-final-qualification
+- `START_BASE` = b9673eabe8bcfa7bb40f2a8276872c0261330876
+- `CODE_COMMIT` = feat/simulation-first-integration (`Goal-Driven witness-only compute_scalar_answer=False` across `operators.py`/`planner.py`/`verifier.py`/`integration.py`, `answer_exact_extra` for `construct_curved_section`/`construct_sphere_plane_circle`, `engine.py` `_skip_scalar_answers` + `ask_section_area` guard + generic coprime tuples, `local_failure_diagnostics.py` `DEPENDS_ON_UNREAD_CLAUSE`, F1–F6 & SimFirst closures; `CACHE_VERSION=166` preserved, `candidate_167_manifest.json` `PROVISIONAL_AWAITING_OWNER_APPROVAL`, `STOP_AT_OWNER_REVIEW`)
+- `CLASSIFICATION` = GOAL_DRIVEN_CONSTRUCTION_VERIFIED + INTEGRATED_QUALIFICATION_CLOSED + EXIT_A_LINUX_VERIFIED + CANDIDATE_167_PROVISIONAL + STOP_AT_OWNER_REVIEW
+- `PRODUCT_CHANGE` = YES (`backend/app/simulation/construction/{operators,state,planner,verifier,integration,presentation_adapter,graph,bridge,educational_presentation}.py`, `backend/app/simulation/geometry_functions/engine.py`, `backend/app/ai/local_failure_diagnostics.py`; `Rel98` artifact/weights & contract hashes `a6dd514b48a50638`/`be5d09cbf387319c` intact; `active_model.json` & `backend/cache_identity.lock.json` `166` untouched)
+- `MODEL_REQUEST_COUNT` = 0 external (`0` live Gemini calls; local offline `llama-server`: 4-arm H2H × 5 suites, 16-case live Chromium E2E, Linux `4c/4G --network none`, `Legacy-13` `1077` cases, `ORPHAN_LLAMA=0`)
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = REPORT.md; run.json; candidate_167_manifest.json; schema-census-extension.json; workstream_a_architecture_audit.json; workstream_d_causal_verification.json; workstream_e_ss2_scientific_preservation.json; workstream_f_model1_h2h.json; workstream_g_regression_reconciliation.json; workstream_h_projection_zero_leakage.json; workstream_i_final_live_e2e.json; workstream_j_docker_linux_qualification.json; workstream_k_evaluation_integrity.json; workstream_m_integrity.json; e2e/screenshots/ (Workstream D `15/15` families `0` scalar calls & L0-L4 & paired M0/Rel98 PASS; Workstream E `Rel98` `Prospective_75 75/75` & `Holdout_150 116/120+30/30` `0` lost plans + `CPPFV 17/17+3/3` + `paired=17/17`; Workstream F 4-arm H2H `0` leaks/`0` wrong_raw & `bounded_fallback_r2_v10` `0/26` recoveries; Workstream H `16/16` role zero-leak PASS; Workstream I `16/16` live Chromium E2E incl. `P13A-PAR-08` `LOCAL_SLM_GROUNDED` + Share + RBAC `0` errors; Workstream J Linux `4c/4G --network none` `EXIT_A_LINUX_VERIFIED` `910.28 MiB` `0` OOM; Workstream K `Legacy-13` `1064/1077 raw` / `1072/1077 adj` `H-1` `NOT_MEASURED`; Workstream G4 `tests/geometry 14212 pass / 8 historical guards` post-`operators.py` `42/42` PASS + non-geom `2366/37` + Vitest `216/216` files `2462` tests PASS + `npm run build` PASS + `historical_freeze ec=0`; Workstream M `all_protected_assets_matched=true`)
+- `LIMITATIONS` = EXIT_B_INTEGRATED_SUBJECT_READY_INDEPENDENT_VALIDATION_PENDING (`STOP_AT_OWNER_REVIEW`: `INDEPENDENT_H1_VALIDATION = NOT_MEASURED`; `PRODUCTION_DEPLOYMENT_VERIFIED = NO`; `CACHE_VERSION` lock held at `166` pending Owner Candidate `167` approval; `Model 1` `0.6B` positive recall remains low outside Local Parser [`0/2` `Live-24`, `1/3` `PostPub-54`, `2/28` `Prospective-75_text`] while fail-closed [`wrong_raw=0`])
+
 ## WAVE_ID = AXO_ADAPTIVE_ILLUSTRATION_DISPLAY
 
 - `RUN_ID` = adaptive-illustration-display

@@ -2975,6 +2975,7 @@ class DynamicConstructionPlanner:
         stop_after_first_plan: bool = False,
         resume_checkpoint: ContinuationCheckpoint | None = None,
         rekey_on_resume: bool = True,
+        compute_scalar_answer: bool = True,
     ) -> DynamicPlannerResult:
         """Search and verify one or more construction plans. Takes NO oracle argument.
 
@@ -3496,6 +3497,7 @@ class DynamicConstructionPlanner:
                         key_to_ids=cur.key_to_ids,
                         chart_metric=frame.chart_metric,
                         label_aliases=cur.label_aliases,
+                        compute_scalar_answer=compute_scalar_answer,
                     )
                 except R.RadicalDomainError as exc:
                     ev = None

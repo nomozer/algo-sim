@@ -798,6 +798,13 @@ def verify_full_proof_and_scene(
                         operands=dict(gn.geometry_context["operands"]),
                         length_unit=str(gn.geometry_context.get("length_unit") or proof_graph.length_unit or "a"),
                     )
+                    is_witness_only = bool(
+                        gn.geometry_context.get("witness_only")
+                        or (
+                            isinstance(gn.geometry_context.get("answer_exact"), dict)
+                            and gn.geometry_context["answer_exact"].get("mode") == "witness_only"
+                        )
+                    )
                     try:
                         re_eval = evaluate_goal_if_witnessed(
                             gs,
@@ -815,13 +822,31 @@ def verify_full_proof_and_scene(
                             key_to_ids=key_to_ids_c,
                             chart_metric=chart_metric,
                             label_aliases=dict(gn.geometry_context.get("label_aliases") or {}),
+                            compute_scalar_answer=not is_witness_only,
                         )
                     except R.RadicalDomainError as exc:
                         l3_ok = False
                         l3_fail_code = "EXACT_DOMAIN_EXCEEDED"
                         l3_detail = f"Goal {gn.node_id!r} independent L3 witness replay exceeded exact radical domain: {exc}"
                         break
-                    if re_eval is None or re_eval.get("answer") != gn.geometry_context.get("answer"):
+                    if is_witness_only:
+                        re_keys = set(re_eval.get("witness_keys") or ()) if isinstance(re_eval, dict) else set()
+                        claimed_ax = gn.geometry_context.get("answer_exact") if isinstance(gn.geometry_context.get("answer_exact"), dict) else {}
+                        re_ax = re_eval.get("answer_exact") if isinstance(re_eval, dict) and isinstance(re_eval.get("answer_exact"), dict) else {}
+                        struct_mismatch = any(
+                            k in claimed_ax and re_ax.get(k) != claimed_ax.get(k)
+                            for k in ("resolved_object_id", "xyz", "vertex_count", "line_key", "segment_key")
+                        )
+                        if (
+                            re_eval is None
+                            or re_eval.get("witness_verified") is not True
+                            or not re_keys
+                            or struct_mismatch
+                        ):
+                            l3_ok = False
+                            l3_detail = f"Goal {gn.node_id!r} independent L3 witness-only replay failed."
+                            break
+                    elif re_eval is None or re_eval.get("answer") != gn.geometry_context.get("answer"):
                         l3_ok = False
                         l3_detail = (
                             f"Goal {gn.node_id!r} independent L3 witness replay failed: "

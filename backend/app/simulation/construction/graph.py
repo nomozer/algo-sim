@@ -426,9 +426,16 @@ _POINT_TOKEN = re.compile(r"[A-Z][0-9]*['′]*")
 _FREE_POINT_LETTERS = "HKIMNEFGOJLPQRTUVXYZW"
 
 
-_GIVEN_PLANE_SYM_RE = re.compile(r"\(([A-Za-z0-9'′αβγΔ]+)\)")
-_SINGLE_PLANE_SYM_RE = re.compile(r"\(([PQRSαβγΔ][0-9'′]*)\)")
-_GIVEN_PLANE_ID_RE = re.compile(r"^pl_([PQRSαβγΔ][0-9'′]*)$")
+_GIVEN_PLANE_SYM_RE = re.compile(r"\(([A-Za-z0-9'′αβγδΔ]+)\)")
+_SINGLE_PLANE_SYM_RE = re.compile(r"\(([PQRSαβγδΔ][0-9'′]*)\)")
+_CONTEXT_PLANE_SYM_RE = re.compile(r"(?:mặt\s+phẳng|mp|cắt[^.]{0,30}bởi)\s*\(([A-Za-zαβγδΔ][0-9'′]*)\)", re.IGNORECASE | re.UNICODE)
+_GIVEN_PLANE_ID_RE = re.compile(r"^pl_([PQRSαβγδΔ][0-9'′]*|alpha|beta|gamma|delta|Alpha|Beta|Gamma|Delta)$")
+_GREEK_PLANE_ID_MAP = {
+    "alpha": "α",
+    "beta": "β",
+    "gamma": "γ",
+    "delta": "δ",
+}
 _POINT_POOL_EXTRA = ("H₁", "K₁", "I₁", "M₁", "N₁", "E₁", "F₁", "G₁", "O₁", "P₁", "Q₁", "R₁")
 _LINE_FREE_POOL = ("d", "d′", "d″", "Δ", "Δ′", "Δ″", "d₁", "d₂", "d₃", "Δ₁")
 _AXIS_INTER_POOL = ("Δ", "Δ′", "Δ″", "d", "d′", "d″", "Δ₁", "d₁", "d₂", "d₃")
@@ -486,6 +493,7 @@ def learner_display_names(
     proof_graph: "ConstructionProofGraph",
     *,
     reserved_points: Iterable[str] = (),
+    problem_text: str = "",
 ) -> dict[str, str]:
     """Causal authority for learner-facing object symbols in topological `birth_rank` order.
 
@@ -531,10 +539,20 @@ def learner_display_names(
                 taken_planes.add(given_sym)
                 named[oid] = given_sym
             elif m_pl_id and oid not in named:
-                given_sym = f"({m_pl_id.group(1)})"
+                tok_raw = m_pl_id.group(1)
+                mapped_tok = _GREEK_PLANE_ID_MAP.get(tok_raw.lower(), tok_raw)
+                given_sym = f"({mapped_tok})"
                 if given_sym not in taken_planes:
                     taken_planes.add(given_sym)
                     named[oid] = given_sym
+
+    # Also extract explicit single-symbol cutting/target plane names mentioned in source problem_text (e.g. `(β)`, `(γ)`)
+    explicit_ctx_planes: list[str] = []
+    if problem_text:
+        for m_ctx in _CONTEXT_PLANE_SYM_RE.finditer(str(problem_text)):
+            cand_ctx = f"({m_ctx.group(1)})"
+            if cand_ctx not in explicit_ctx_planes and cand_ctx not in taken_planes:
+                explicit_ctx_planes.append(cand_ctx)
 
     def _alloc_non_textbook_point(pid: str, sup_op: str | None = None) -> str:
         if sup_op == "op.triangle_centroid" and "G" not in taken_pts and "G" not in used_derived_labels:
@@ -634,7 +652,25 @@ def learner_display_names(
             on_pl = [p for p in prior_pts if val.signed_eval(pts[p]) == 0]
             given_on = [p for p in on_pl if objs[p].origin == "GIVEN_OBJECT"]
             cand_label: str | None = None
-            if sup_op == "op.plane_through_three_points" and sup_node is not None:
+            hint_txt = str((sup_node.scene3d_render_hints or {}).get("learner_text") or "") if sup_node is not None else ""
+            # 1) Honor explicit plane symbol attached to object ID, object label, or generating node hint (e.g. `pl_beta` or `(β)`)
+            m_derived_id = _GIVEN_PLANE_ID_RE.fullmatch(oid)
+            if m_derived_id:
+                tok_d = m_derived_id.group(1)
+                trial_d = f"({_GREEK_PLANE_ID_MAP.get(tok_d.lower(), tok_d)})"
+                if trial_d not in taken_planes and trial_d not in used_derived_labels:
+                    cand_label = trial_d
+            if cand_label is None:
+                for src_txt in (str(o.label or ""), hint_txt):
+                    if not src_txt:
+                        continue
+                    m_ctx = _CONTEXT_PLANE_SYM_RE.search(src_txt) or _SINGLE_PLANE_SYM_RE.search(src_txt)
+                    if m_ctx:
+                        trial_s = f"({m_ctx.group(1)})"
+                        if trial_s not in taken_planes and trial_s not in used_derived_labels:
+                            cand_label = trial_s
+                            break
+            if cand_label is None and sup_op == "op.plane_through_three_points" and sup_node is not None:
                 in_pts = [p for p in sup_node.input_object_ids if p in pts and birth_rank.get(p, 0) <= rank_cur and val.signed_eval(pts[p]) == 0]
                 if len(in_pts) >= 3:
                     trial = f"({''.join(disp(p) for p in in_pts[:3])})"
@@ -647,6 +683,11 @@ def learner_display_names(
                     trial = f"({''.join(disp(p) for p in some)})"
                     if trial not in taken_planes and trial not in used_derived_labels:
                         cand_label = trial
+            if cand_label is None and oid in ("pl_sec", "pl_target") and explicit_ctx_planes:
+                for trial_ctx in explicit_ctx_planes:
+                    if trial_ctx not in taken_planes and trial_ctx not in used_derived_labels:
+                        cand_label = trial_ctx
+                        break
             if cand_label is None:
                 cand_label = next(
                     (c for c in _PLANE_FREE_POOL if c not in taken_planes and c not in used_derived_labels),
@@ -1012,11 +1053,20 @@ def _normalize_vi_math_prose(text: str) -> str:
         (r"\bhình\s+chiếu\s+(?:chân\s+đường\s+vuông\s+góc|hình\s+chiếu)\b", "hình chiếu"),
         (r"\bgiao\s+tuyến\s+giao\s+tuyến\b", "giao tuyến"),
         (r"\btrục\s+trục\s+ngoại\s+tiếp\b", "trục ngoại tiếp"),
+        (r"\bđoạn(?:\s+thẳng)?\s+đường\s+thẳng\b", "đoạn thẳng"),
         (r"\s{2,}", " "),
     )
     for pat, rep in replacements:
         txt = re.sub(pat, rep, txt, flags=re.IGNORECASE | re.UNICODE)
     return txt.strip()
+
+
+def _finalize_step_sentence(text: str) -> str:
+    """Normalize Vietnamese math prose and ensure terminal sentence punctuation."""
+    txt = _normalize_vi_math_prose(text)
+    if txt and txt[-1] not in (".", "?", "!", ":", ";"):
+        txt = f"{txt}."
+    return txt
 
 
 def _substitute_raw_hint(
@@ -1394,12 +1444,12 @@ def _friendly_learner_text(
         if hinted and "tam giác đáy" not in hinted:
             if out_sym and not MACHINE_ID_RE.search(out_sym):
                 if out_sym in hinted:
-                    return hinted
+                    return _finalize_step_sentence(hinted)
                 if hinted.startswith("Xác định tâm đường tròn"):
                     rewritten = hinted.replace("Xác định tâm đường tròn", f"Xác định {out_sym} là tâm đường tròn", 1)
-                    return _normalize_vi_math_prose(rewritten)
-                return _normalize_vi_math_prose(f"Xác định {out_sym}: {hinted}")
-            return hinted
+                    return _finalize_step_sentence(rewritten)
+                return _finalize_step_sentence(f"Xác định {out_sym}: {hinted}")
+            return _finalize_step_sentence(hinted)
         return _normalize_vi_math_prose(f"Xác định {out_sym} là tâm đường tròn ngoại tiếp tam giác {pts3}.")
 
     if op_id == "op.triangle_orthocenter":
@@ -1453,7 +1503,7 @@ def _friendly_learner_text(
         ln = inputs_dict.get("line") or (in_ids[1] if len(in_ids) > 1 else "")
         out = out_objs[0] if out_objs else ""
         if out.startswith("bis_") or p.startswith("M_"):
-            return _normalize_vi_math_prose(f"Dựng mặt phẳng trung trực {sym(out)} của đoạn {fn(ln)}.")
+            return _normalize_vi_math_prose(f"Dựng mặt phẳng trung trực {sym(out)} của đoạn thẳng {sym(ln)}.")
         return _normalize_vi_math_prose(f"Dựng mặt phẳng {sym(out)} đi qua {sym(p)} và ⊥ {fn(ln)}.")
 
     if op_id == "op.plane_through_line_parallel_line":
@@ -2087,7 +2137,7 @@ def project_to_presentation_graph(
 
             s1_idx = len(steps)
             s1_id = f"pstep_{s1_idx}"
-            hi_ids = tuple(x for x in (center_id, solid_id) if x and x in proof_graph.objects)
+            hi_ids = tuple(dict.fromkeys(x for x in (center_id, *v_ids) if x and x in proof_graph.objects))
             basis = f" (nằm trên trục {_obj_sym(axis_id, full_names)} và {_obj_sym(bis_id, full_names)})" if axis_id and bis_id else ""
             t1 = _normalize_vi_math_prose(
                 f"Kiểm chứng tâm {center_sym}{basis} cách đều mọi đỉnh ({v_desc}): {eq_terms} = R."
@@ -2344,7 +2394,9 @@ def project_to_presentation_graph(
         prereq_clean = tuple(d for d in prereq_steps if d != step_id)
         max_rank = max((birth_rank.get(oid, 0) for oid in out_objs), default=10**6)
         allowed_here = {oid for oid, rk in birth_rank.items() if rk <= max_rank} | set(out_objs)
-        learner_text = _friendly_learner_text(node, out_objs, full_names, proof_graph=proof_graph, allowed_ids=allowed_here)
+        learner_text = _finalize_step_sentence(
+            _friendly_learner_text(node, out_objs, full_names, proof_graph=proof_graph, allowed_ids=allowed_here)
+        )
         steps.append(
             PresentationStep(
                 step_id=step_id,

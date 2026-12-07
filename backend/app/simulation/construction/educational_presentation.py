@@ -17,7 +17,7 @@ from app.simulation.geometry import exact as E
 from app.simulation.geometry import metric as M
 from app.simulation.geometry import section as S
 
-from .graph import ConstructionProofGraph
+from .graph import ConstructionNode, ConstructionProofGraph
 from .objects import CurvedSolidWitness, SphereWitness, _fmt_frac, vec3_to_rational_list
 from .state import InitialGeometryFrame
 
@@ -407,6 +407,63 @@ def _pick_source_edge_from_group(
     return f"{s0}{s1}", _edge_len_str(pts[i0], pts[j0], chart, unit)
 
 
+def _extract_verified_source_base_angle(
+    shape_vi: str,
+    base_vids: list[str],
+    base_pts: list[E.Vec3],
+    chart: M.Metric,
+    problem_text: str,
+) -> str | None:
+    """Return verified source interior angle string like `'∠BAD = 120°'` when explicitly stated and Gram-verified."""
+    pt = str(problem_text or "")
+    if not pt or len(base_pts) < 3:
+        return None
+    if shape_vi in ("hình vuông", "hình chữ nhật", "tam giác đều", "tam giác vuông", "tam giác vuông cân"):
+        return None
+    # Match explicit interior angle premise in Vietnamese prose: `góc BAD bằng 120°`, `∠NMQ = 120°`, `góc EUV bằng 120°`
+    ang_re = re.compile(
+        r"(?:góc\s+|∠)\s*([A-Z]{3})\s*(?:=|bằng)\s*(30|45|60|90|120|135|150)\s*°",
+        re.IGNORECASE | re.UNICODE,
+    )
+    n = len(base_vids)
+    # Build lookup by vertex ID -> (prev_id, v_id, next_id, exact cos^2 & dot sign)
+    for m_a in ang_re.finditer(pt):
+        tri = m_a.group(1).upper()
+        deg = int(m_a.group(2))
+        a_l, v_l, b_l = tri[0], tri[1], tri[2]
+        for idx, vid in enumerate(base_vids):
+            if vid.upper() != v_l:
+                continue
+            prev_vid = base_vids[(idx - 1) % n]
+            next_vid = base_vids[(idx + 1) % n]
+            if {a_l, b_l} != {prev_vid.upper(), next_vid.upper()}:
+                continue
+            u = base_pts[(idx - 1) % n] - base_pts[idx]
+            v = base_pts[(idx + 1) % n] - base_pts[idx]
+            dot_uv = _metric_dot(u, v, chart)
+            nu = _metric_norm_sq(u, chart)
+            nv = _metric_norm_sq(v, chart)
+            if nu <= 0 or nv <= 0:
+                continue
+            cos_sq = (dot_uv * dot_uv) / (nu * nv)
+            expected = {
+                30: (Fraction(3, 4), 1),
+                45: (Fraction(1, 2), 1),
+                60: (Fraction(1, 4), 1),
+                90: (Fraction(0, 1), 0),
+                120: (Fraction(1, 4), -1),
+                135: (Fraction(1, 2), -1),
+                150: (Fraction(3, 4), -1),
+            }.get(deg)
+            if expected is None:
+                continue
+            exp_csq, exp_sgn = expected
+            act_sgn = 1 if dot_uv > 0 else (-1 if dot_uv < 0 else 0)
+            if cos_sq == exp_csq and act_sgn == exp_sgn:
+                return f"∠{tri} = {deg}°"
+    return None
+
+
 def _format_base_given_phrase(
     shape_vi: str,
     base_vids: list[str],
@@ -419,7 +476,15 @@ def _format_base_given_phrase(
 ) -> tuple[str, str]:
     """Build concise, source-grounded textbook description for a pyramid/prism base face."""
     base_sym = "".join(_norm_disp(x, names) for x in base_vids)
+    angle_clause = _extract_verified_source_base_angle(shape_vi, base_vids, base_pts, chart, problem_text)
+    ang_suffix = f", {angle_clause}" if angle_clause else ""
     n = len(base_pts)
+    has_prose_pt = bool(problem_text and " " in problem_text.strip())
+    if not has_prose_pt:
+        return (
+            f"Dựng {shape_vi} {base_sym}{ang_suffix}.",
+            "",
+        )
     if n == 4:
         e_sym_a, e_len_a = _pick_source_edge_from_group(
             problem_text, [(0, 1), (2, 3)], base_vids, base_pts, chart, unit, names
@@ -440,7 +505,7 @@ def _format_base_given_phrase(
             )
         if shape_vi == "hình thoi":
             return (
-                f"Dựng hình thoi {base_sym} cạnh {e_len_a}.",
+                f"Dựng hình thoi {base_sym} cạnh {e_len_a}{ang_suffix}.",
                 "",
             )
         if shape_vi == "hình chữ nhật":
@@ -449,7 +514,7 @@ def _format_base_given_phrase(
                 "",
             )
         return (
-            f"Dựng {shape_vi} {base_sym} với {e_sym_a} = {e_len_a}, {e_sym_b} = {e_len_b}.",
+            f"Dựng {shape_vi} {base_sym} với {e_sym_a} = {e_len_a}, {e_sym_b} = {e_len_b}{ang_suffix}.",
             "",
         )
     if n == 3:
@@ -481,12 +546,24 @@ def _format_base_given_phrase(
                         f"Dựng tam giác {base_sym} vuông tại {vk}, {s1} = {l1} và {s2} = {l2}.",
                         "",
                     )
+        # Filter redundant side lengths when source explicitly states two equal edges + interior angle (e.g. `EU = UV = 4dm, ∠EUV = 120°`)
         l_parts = [
             f"{_norm_disp(base_vids[i], names)}{_norm_disp(base_vids[(i + 1) % 3], names)} = {format_exact_length_sq(sides_sq[i], unit)}"
             for i in range(3)
         ]
+        if angle_clause and shape_vi == "tam giác cân":
+            short_parts = [
+                f"{_norm_disp(base_vids[i], names)}{_norm_disp(base_vids[(i + 1) % 3], names)} = {format_exact_length_sq(sides_sq[i], unit)}"
+                for i in range(3)
+                if sides_sq[i] == min(sides_sq)
+            ]
+            if len(short_parts) == 2:
+                return (
+                    f"Dựng tam giác cân {base_sym} ({', '.join(short_parts)}{ang_suffix}).",
+                    "",
+                )
         return (
-            f"Dựng {shape_vi} {base_sym} ({', '.join(l_parts)}).",
+            f"Dựng {shape_vi} {base_sym} ({', '.join(l_parts)}{ang_suffix}).",
             "",
         )
     return (
@@ -922,8 +999,9 @@ def append_missing_source_planes_and_collect_init_steps(
                 lat_syms = [lat_preferred_sym if s[::-1] == lat_preferred_sym else s for s in lat_syms]
             chosen_lat_sym = lat_preferred_sym or (lat_syms[0] if lat_syms else "")
             chosen_lat_len = lat_preferred_len or lat_len0
+            has_prose_pt = bool(problem_text and " " in problem_text.strip())
             dir_note = "vuông góc với mặt đáy" if topo["is_right"] else "song song và bằng nhau"
-            lat_dim_note = f", {chosen_lat_sym} = {chosen_lat_len}" if (chosen_lat_sym and chosen_lat_len) else ""
+            lat_dim_note = f", {chosen_lat_sym} = {chosen_lat_len}" if (has_prose_pt and chosen_lat_sym and chosen_lat_len) else ""
             _add_step(
                 ids=[*top_vids, *lat_seg_ids],
                 focus=[*top_vids, *lat_seg_ids],
@@ -1686,6 +1764,36 @@ def describe_curved_or_solid_goal_observation(
     return None
 
 
+def classify_circle_section_points(
+    points_map: dict[str, E.Vec3],
+    circle_center: E.Vec3,
+    radius_sq: Fraction,
+    chart: M.Metric,
+) -> dict[str, Any]:
+    """Partition cutting-plane points strictly via exact rational distance into center vs boundary vs other."""
+    center_ids: list[str] = []
+    boundary_ids: list[str] = []
+    other_ids: list[str] = []
+    roles: dict[str, str] = {}
+    for pid, pvec in sorted(points_map.items()):
+        dsq = _metric_norm_sq(pvec - circle_center, chart)
+        if dsq == 0:
+            center_ids.append(pid)
+            roles[pid] = "circle_center"
+        elif dsq == radius_sq:
+            boundary_ids.append(pid)
+            roles[pid] = "circle_boundary_point"
+        else:
+            other_ids.append(pid)
+            roles[pid] = "plane_point"
+    return {
+        "center_ids": center_ids,
+        "boundary_ids": boundary_ids,
+        "other_ids": other_ids,
+        "roles": roles,
+    }
+
+
 def detect_perp_face_altitude_witness(
     frame: InitialGeometryFrame,
     proof_graph: ConstructionProofGraph,
@@ -2024,18 +2132,61 @@ def detect_reused_foot_perp_witness(
         ln_dir = ln_val.direction
         f_frame_adj = [k for k, v in sorted(frame.points.items()) if k != foot_id and _metric_dot(ln_dir, v - f_vec, frame.chart_metric) == 0]
         if len(f_frame_adj) >= 2:
-            for i, u in enumerate(f_frame_adj):
-                for w in f_frame_adj[i + 1 :]:
+            # Resolve canonical existing plane object (preferring `day_*` / `mat_*` face planes over fabricating `(BAC)`)
+            all_planes: list[tuple[int, str, E.Plane3]] = []
+            for oid_pl, o_pl in sorted(proof_graph.objects.items()):
+                if o_pl.object_kind == "plane3" and isinstance(o_pl.exact_value, E.Plane3):
+                    prio = 0 if oid_pl.startswith("day_") else (1 if oid_pl.startswith("mat_") else 2)
+                    all_planes.append((prio, oid_pl, o_pl.exact_value))
+            for pl_id_f, pl_val_f in sorted(frame.planes.items()):
+                if isinstance(pl_val_f, E.Plane3) and not any(x[1] == pl_id_f for x in all_planes):
+                    prio = 0 if pl_id_f.startswith("day_") else (1 if pl_id_f.startswith("mat_") else 2)
+                    all_planes.append((prio, pl_id_f, pl_val_f))
+            all_planes.sort(key=lambda item: (item[0], item[1]))
+
+            # Prefer actual solid/base vertices directly adjacent to foot_id on polygon edges
+            edge_adj_set: set[str] = set()
+            if frame.polyhedron is not None:
+                c_to_p = {_coord_key(v): k for k, v in frame.points.items()}
+                v_ids_p = [c_to_p.get(_coord_key(v), "") for v in frame.polyhedron.vertices]
+                for fc in frame.polyhedron.faces:
+                    for fi in range(len(fc)):
+                        va_id = v_ids_p[fc[fi]] if fc[fi] < len(v_ids_p) else ""
+                        vb_id = v_ids_p[fc[(fi + 1) % len(fc)]] if fc[(fi + 1) % len(fc)] < len(v_ids_p) else ""
+                        if va_id == foot_id and vb_id in f_frame_adj:
+                            edge_adj_set.add(vb_id)
+                        elif vb_id == foot_id and va_id in f_frame_adj:
+                            edge_adj_set.add(va_id)
+            ordered_adj = sorted(f_frame_adj, key=lambda x: (0 if x in edge_adj_set else 1, x))
+
+            for i, u in enumerate(ordered_adj):
+                for w in ordered_adj[i + 1 :]:
                     vu, vw = frame.points[u], frame.points[w]
-                    n_uw = (vu - f_vec).cross(vw - f_vec)
-                    if not n_uw.is_zero() and n_uw.dot(p_vec - f_vec) == 0:
-                        u_s, w_s = _norm_disp(u, names), _norm_disp(w, names)
-                        aux_s = f"({u_s}{f_s}{w_s})"
-                        return {
-                            "text": f"Xác định {f_s} là hình chiếu vuông góc của {p_s} lên {tgt_s}.",
-                            "subtitle": f"{tgt_s} ⊥ {aux_s} nên {p_s}{f_s} ⊥ {tgt_s}.",
-                            "justification": f"Vì {tgt_s} ⊥ {f_s}{u_s} và {tgt_s} ⊥ {u_s}{w_s} trong {aux_s}, suy ra {tgt_s} ⊥ {aux_s}. Do {p_s}{f_s} ⊂ {aux_s} nên {p_s}{f_s} ⊥ {tgt_s} tại {f_s}.",
-                        }
+                    d_fu = vu - f_vec
+                    d_fw = vw - f_vec
+                    if d_fu.cross(d_fw).is_zero():
+                        continue
+                    n_uw = d_fu.cross(d_fw)
+                    if n_uw.dot(p_vec - f_vec) != 0:
+                        continue
+                    # Find canonical plane containing f_vec, vu, vw whose normal aligns with n_uw
+                    canon_pl_id = next(
+                        (
+                            pl_id_c
+                            for _pr, pl_id_c, pl_v_c in all_planes
+                            if pl_v_c.signed_eval(f_vec) == 0
+                            and pl_v_c.signed_eval(vu) == 0
+                            and pl_v_c.signed_eval(vw) == 0
+                        ),
+                        None,
+                    )
+                    u_s, w_s = _norm_disp(u, names), _norm_disp(w, names)
+                    aux_s = _norm_disp(canon_pl_id, names) if canon_pl_id else f"({u_s}{f_s}{w_s})"
+                    return {
+                        "text": f"Xác định {f_s} là hình chiếu vuông góc của {p_s} lên {tgt_s}.",
+                        "subtitle": f"{tgt_s} ⊥ {aux_s} nên {p_s}{f_s} ⊥ {tgt_s}.",
+                        "justification": f"Vì {tgt_s} ⊥ {f_s}{u_s} và {tgt_s} ⊥ {f_s}{w_s} cắt nhau trong {aux_s}, suy ra {tgt_s} ⊥ {aux_s}. Do {p_s}{f_s} ⊂ {aux_s} nên {p_s}{f_s} ⊥ {tgt_s} tại {f_s}.",
+                    }
     return None
 
 
@@ -2231,9 +2382,18 @@ def classify_point_necessity(
             all_pt_coords.setdefault(oid, o.exact_value)
 
     solid_vert_coords: set[str] = set()
+    poly_structural_center_coords: set[str] = set()
     if frame.polyhedron is not None:
-        for v in frame.polyhedron.vertices:
+        verts = frame.polyhedron.vertices
+        for v in verts:
             solid_vert_coords.add(canonical_point_key(v))
+        for face in frame.polyhedron.faces:
+            if len(face) >= 3:
+                f_pts = [verts[idx] for idx in face]
+                cx = sum((p.x for p in f_pts), Fraction(0)) / Fraction(len(f_pts))
+                cy = sum((p.y for p in f_pts), Fraction(0)) / Fraction(len(f_pts))
+                cz = sum((p.z for p in f_pts), Fraction(0)) / Fraction(len(f_pts))
+                poly_structural_center_coords.add(canonical_point_key(E.Vec3(cx, cy, cz)))
 
     curved_anchor_coords: set[str] = set()
     for cw in (getattr(frame, "curved_solids", None) or {}).values():
@@ -2321,6 +2481,8 @@ def classify_point_necessity(
             role, necessary = "derived_construction_output", True
         elif ck in solid_vert_coords:
             role, necessary = "solid_vertex", True
+        elif ck in poly_structural_center_coords:
+            role, necessary = "polyhedron_base_center_or_altitude_foot", True
         elif ck in curved_anchor_coords:
             role, necessary = "curved_axis_anchor", True
         elif pid in proof_node_refs or pid in pending_refs:
@@ -2564,6 +2726,176 @@ def detect_dihedral_linear_angle_witness(
     }
 
 
+def build_plane_angle_witness(
+    frame: InitialGeometryFrame,
+    proof_graph: ConstructionProofGraph,
+    goal_node: ConstructionNode,
+    names: dict[str, str],
+) -> dict[str, Any] | None:
+    """Resolve exact two-ray perpendicular witness for `angle_plane_plane` / `dihedral_angle` without `construct_dihedral_linear_angle`."""
+    ctx = goal_node.geometry_context or {}
+    goal_kind = str(ctx.get("goal_kind") or "")
+    if goal_kind not in ("angle_plane_plane", "dihedral_angle"):
+        return None
+    ops = ctx.get("operands") if isinstance(ctx.get("operands"), dict) else {}
+
+    pts: dict[str, E.Vec3] = dict(frame.points)
+    for oid, o in proof_graph.objects.items():
+        if o.object_kind == "point3" and isinstance(o.exact_value, E.Vec3):
+            pts[oid] = o.exact_value
+
+    def _resolve_plane_obj(op_key: str) -> tuple[str, E.Plane3] | None:
+        raw = ops.get(op_key)
+        if isinstance(raw, str) and raw in proof_graph.objects and isinstance(proof_graph.objects[raw].exact_value, E.Plane3):
+            return raw, proof_graph.objects[raw].exact_value
+        if isinstance(raw, (list, tuple)) and len(raw) >= 3:
+            pvecs = [pts.get(str(x)) for x in raw if str(x) in pts]
+            if len(pvecs) >= 3:
+                for oid_p, po in sorted(proof_graph.objects.items()):
+                    if po.object_kind == "plane3" and isinstance(po.exact_value, E.Plane3):
+                        if all(po.exact_value.signed_eval(v) == 0 for v in pvecs[:3]):
+                            return oid_p, po.exact_value
+        return None
+
+    r1 = _resolve_plane_obj("plane1")
+    r2 = _resolve_plane_obj("plane2")
+    if r1 is None or r2 is None:
+        return None
+    p1_id, p1_val = r1
+    p2_id, p2_val = r2
+
+    # Find common intersection line in proof_graph / frame
+    zero_v = E.Vec3(Fraction(0), Fraction(0), Fraction(0))
+    edge_id: str | None = None
+    edge_ln: E.Line3 | None = None
+    for oid_l, lo in sorted(proof_graph.objects.items()):
+        if lo.object_kind == "line3" and isinstance(lo.exact_value, E.Line3):
+            lv = lo.exact_value
+            if (
+                p1_val.signed_eval(lv.point) == 0
+                and p1_val.signed_eval(lv.point + lv.direction) == 0
+                and p2_val.signed_eval(lv.point) == 0
+                and p2_val.signed_eval(lv.point + lv.direction) == 0
+            ):
+                edge_id, edge_ln = oid_l, lv
+                break
+    if edge_id is None or edge_ln is None:
+        return None
+
+    ed = edge_ln.direction
+    if _metric_norm_sq(ed, frame.chart_metric) <= 0:
+        return None
+    on_edge = [pid for pid, pv in sorted(pts.items()) if (pv - edge_ln.point).cross(ed) == zero_v]
+    # Prefer given corner foot on edge that admits perpendicular rays in BOTH planes
+    raw_op1 = [str(x) for x in (ops.get("plane1") or ()) if isinstance(ops.get("plane1"), (list, tuple))]
+    raw_op2 = [str(x) for x in (ops.get("plane2") or ()) if isinstance(ops.get("plane2"), (list, tuple))]
+    shared_op_pts = [x for x in on_edge if x in raw_op1 and x in raw_op2]
+    ordered_feet = [*shared_op_pts, *(x for x in on_edge if x not in shared_op_pts)]
+
+    for foot_id in ordered_feet:
+        f_vec = pts[foot_id]
+        # Candidate points in plane1 not on edge & orthogonal to edge at foot_id
+        c1 = [
+            pid for pid, pv in sorted(pts.items())
+            if pid not in on_edge and p1_val.signed_eval(pv) == 0 and _metric_dot(pv - f_vec, ed, frame.chart_metric) == 0
+        ]
+        c2 = [
+            pid for pid, pv in sorted(pts.items())
+            if pid not in on_edge and p2_val.signed_eval(pv) == 0 and _metric_dot(pv - f_vec, ed, frame.chart_metric) == 0
+        ]
+        if not c1 or not c2:
+            continue
+        c1.sort(key=lambda x: (0 if x in raw_op1 else 1, 0 if x in frame.points else 1, x))
+        c2.sort(key=lambda x: (0 if x in raw_op2 else 1, 0 if x in frame.points else 1, x))
+        t1_id, t2_id = c1[0], c2[0]
+        v1, v2 = pts[t1_id], pts[t2_id]
+        d1, d2 = v1 - f_vec, v2 - f_vec
+        if d1.is_zero() or d2.is_zero() or d1.cross(d2) == zero_v:
+            continue
+        dot_rays = _metric_dot(d1, d2, frame.chart_metric)
+        is_obtuse = dot_rays < 0
+        # Resolve canonical common plane containing foot_id, t1_id, t2_id (e.g. (ABCD) instead of (BAC))
+        base_pl_id = next(
+            (
+                oid_pl for oid_pl, o_pl in sorted(proof_graph.objects.items(), key=lambda kv: (0 if kv[0].startswith("day_") else 1, kv[0]))
+                if o_pl.object_kind == "plane3" and isinstance(o_pl.exact_value, E.Plane3)
+                and o_pl.exact_value.signed_eval(f_vec) == 0
+                and o_pl.exact_value.signed_eval(v1) == 0
+                and o_pl.exact_value.signed_eval(v2) == 0
+            ),
+            None,
+        )
+        edge_u_dir = next((pts[ep] - f_vec for ep in on_edge if pts[ep] != f_vec), ed)
+        f_s = _norm_disp(foot_id, names)
+        t1_s = _norm_disp(t1_id, names)
+        t2_s = _norm_disp(t2_id, names)
+        pl1_s = _norm_disp(p1_id, names)
+        pl2_s = _norm_disp(p2_id, names)
+        edge_s = _norm_disp(edge_id, names)
+        base_pl_s = _norm_disp(base_pl_id, names) if base_pl_id else ""
+        ang_sym = f"∠{t1_s}{f_s}{t2_s}"
+        edge_seg_lbl = next(
+            (
+                f"{f_s}{_norm_disp(ep, names)}"
+                for ep in on_edge if ep != foot_id and _norm_disp(ep, names)
+            ),
+            edge_s,
+        )
+        # Keep edge direction notation matching problem/display label (e.g. `SA`)
+        if f"{edge_s}" in (pl1_s, pl2_s) or len(edge_s) == 2:
+            edge_lbl = edge_s
+        else:
+            edge_lbl = edge_seg_lbl
+
+        if goal_kind == "angle_plane_plane":
+            title = f"Tại {f_s} trên giao tuyến {edge_lbl}, xét hai tia {f_s}{t1_s} ⊂ {pl1_s} và {f_s}{t2_s} ⊂ {pl2_s} cùng vuông góc với {edge_lbl}, tạo góc phẳng nhị diện {ang_sym}."
+            if is_obtuse:
+                in_base = f" trong {base_pl_s}" if base_pl_s else ""
+                sub = f"Vì {ang_sym} tù{in_base} nên góc giữa {pl1_s} và {pl2_s} là góc nhọn kề bù 180° − {ang_sym}."
+                just = (
+                    f"Vì {edge_lbl} ⊥ {base_pl_s or 'đáy'} tại {f_s} nên {f_s}{t1_s} ⊥ {edge_lbl} trong {pl1_s} và {f_s}{t2_s} ⊥ {edge_lbl} trong {pl2_s}. "
+                    f"Góc phẳng nhị diện {ang_sym} là góc tù (> 90°), mà góc giữa hai mặt phẳng thuộc [0°, 90°] nên bằng 180° − {ang_sym}."
+                )
+            else:
+                in_base = f" trong {base_pl_s}" if base_pl_s else ""
+                sub = f"{f_s}{t1_s} ⊥ {edge_lbl} và {f_s}{t2_s} ⊥ {edge_lbl} tại {f_s}{in_base} xác định góc giữa {pl1_s} và {pl2_s}."
+                just = f"Trong {pl1_s} và {pl2_s}, {f_s}{t1_s} ⊥ {edge_lbl} và {f_s}{t2_s} ⊥ {edge_lbl} tại {f_s} tạo góc phẳng nhị diện không tù {ang_sym}, bằng góc giữa hai mặt phẳng."
+        else:
+            edge_brackets = f"[{t1_s}, {edge_lbl}, {t2_s}]"
+            title = f"Tại {f_s} trên cạnh {edge_lbl}, xét hai tia {f_s}{t1_s} ⊂ {pl1_s} và {f_s}{t2_s} ⊂ {pl2_s} cùng vuông góc với {edge_lbl} tạo góc nhị diện {edge_brackets}."
+            if is_obtuse:
+                sub = f"Góc nhị diện {edge_brackets} có số đo bằng chính góc phẳng nhị diện tù {ang_sym}."
+                just = (
+                    f"Vì {f_s}{t1_s} ⊥ {edge_lbl} và {f_s}{t2_s} ⊥ {edge_lbl} tại {f_s}, góc phẳng nhị diện tương ứng là {ang_sym}. "
+                    f"Khác với góc giữa hai mặt phẳng luôn trong [0°, 90°], góc nhị diện {edge_brackets} lấy trực tiếp số đo của góc {ang_sym} (dù {ang_sym} tù)."
+                )
+            else:
+                sub = f"{f_s}{t1_s} ⊥ {edge_lbl} và {f_s}{t2_s} ⊥ {edge_lbl} xác định góc phẳng nhị diện {ang_sym}."
+                just = f"Hai tia {f_s}{t1_s} ⊂ {pl1_s} và {f_s}{t2_s} ⊂ {pl2_s} cùng vuông góc giao tuyến {edge_lbl} tại {f_s} nên góc nhị diện {edge_brackets} bằng {ang_sym}."
+
+        return {
+            "goal_kind": goal_kind,
+            "plane1_id": p1_id,
+            "plane2_id": p2_id,
+            "base_plane_id": base_pl_id,
+            "edge_id": edge_id,
+            "foot_id": foot_id,
+            "foot_vec": f_vec,
+            "edge_u_dir": edge_u_dir,
+            "tip1_id": t1_id,
+            "tip1_vec": v1,
+            "tip2_id": t2_id,
+            "tip2_vec": v2,
+            "dot_rays": dot_rays,
+            "is_obtuse": is_obtuse,
+            "angle_sym": ang_sym,
+            "learner_text": title,
+            "pedagogical_subtitle": sub,
+            "justification_text": just,
+        }
+    return None
+
+
 _VN_STOPWORDS = frozenset({
     "là", "của", "và", "với", "trên", "trong", "tại", "từ", "đến", "tới", "qua", "cho", "theo",
     "để", "nhằm", "vì", "do", "nên", "một", "hai", "ba", "các", "những", "đã", "được", "này",
@@ -2685,6 +3017,415 @@ _VALIDATOR_PURPOSE_FILLER_RE = re.compile(
     r"(?:làm yếu tố tựa để thực hiện|phục vụ phép dựng tiếp theo|để tạo trực tiếp cho bước)",
     re.IGNORECASE | re.UNICODE,
 )
+_CONTINUITY_SEMANTIC_FILLER_RE = re.compile(
+    r"(?:Dựng\s+các\s+yếu\s+tố\s+xuất\s+phát\s+từ\s+giả\s+thiết\s+đã\s+kiểm\s+tra\s+của\s+đề\s+bài|"
+    r"Tiếp\s+tục\s+dựng\s+từ\s+hình\s+đã\s+có\s+ở\s+bước\s+trước|"
+    r"Dựng\s+đối\s+tượng\s+từ\s+các\s+điểm\s+và\s+cạnh\s+đã\s+xác\s+định\s+ở\s+các\s+bước\s+trước|"
+    r"Mặt\s+phẳng\s+được\s+xác\s+định\s+từ\s+các\s+yếu\s+tố\s+hình\s+học\s+đã\s+dựng\s+ở\s+các\s+bước\s+trước|"
+    r"Quan\s+sát\s+các\s+đối\s+tượng\s+hình\s+học\s+đã\s+dựng\s+để\s+suy\s+luận\s+đại\s+lượng\s+mục\s+tiêu|"
+    r"Giữ\s+trong\s+mô\s+hình\s+3D\s+để\s+quan\s+sát|"
+    r"Là\s+kết\s+quả\s+cần\s+tìm\s+ở\s+bước\s+kết\s+luận)",
+    re.IGNORECASE | re.UNICODE,
+)
+_SRC_PLANE_MENTION_RE = re.compile(
+    r"(?:mặt\s+phẳng|mp|cắt[^.]{0,30}bởi)\s*\(([A-Za-zαβγδΔ][0-9'′]*)\)",
+    re.IGNORECASE | re.UNICODE,
+)
+
+
+def _coords_equal_str_or_frac(a: Any, b: Any) -> bool:
+    if not isinstance(a, (list, tuple)) or not isinstance(b, (list, tuple)) or len(a) != 3 or len(b) != 3:
+        return False
+    try:
+        return all(Fraction(str(a[i])) == Fraction(str(b[i])) for i in range(3))
+    except Exception:
+        return False
+
+
+def _audit_spcsc_semantic_contract_checks(
+    scene3d: dict[str, Any],
+    frame: InitialGeometryFrame,
+    proof_graph: ConstructionProofGraph | None,
+) -> dict[str, dict[str, Any]]:
+    """Run Workstream G deep semantic presentation checks inside `validate_student_presentation_output`."""
+    objs = list(scene3d.get("objects") or ())
+    obj_by_id = {str(o.get("id")): o for o in objs if o.get("id")}
+    steps = list((scene3d.get("formation") or {}).get("steps") or ())
+    events = list(scene3d.get("events") or ())
+    sem: dict[str, dict[str, Any]] = {}
+
+    # G1: Semantic Presentation Contract present & aligned
+    spc = scene3d.get("semantic_presentation_contract")
+    spc_ok = isinstance(spc, dict) and spc.get("schema_version") == "semantic-presentation-contract/1"
+    sem["semantic_contract_present_and_aligned"] = {
+        "passed": spc_ok,
+        "detail": "" if spc_ok else "Missing semantic_presentation_contract/1 unified contract.",
+    }
+
+    # G2: Object-role semantic consistency (circle/sphere center vs rim points)
+    role_ok = True
+    role_detail = ""
+    for co in objs:
+        if co.get("type") not in ("circle3", "curved_solid"):
+            continue
+        if co.get("type") == "circle3":
+            ctr = co.get("center")
+        elif co.get("curved_kind") == "ball":
+            ctr = co.get("anchor")
+        else:
+            continue
+        if not ctr:
+            continue
+        center_pts = [
+            o for o in objs
+            if o.get("type") == "point3" and _coords_equal_str_or_frac(o.get("xyz"), ctr)
+        ]
+        for cpt in center_pts:
+            if cpt.get("geometric_role") in ("circle_boundary_point", "sphere_boundary_point"):
+                role_ok = False
+                role_detail = f"Point {cpt.get('id')!r} matches center but has boundary geometric_role."
+                break
+            c_cands = {
+                str(cpt.get("notation") or "").strip(),
+                str(cpt.get("display_label") or "").strip(),
+                str(cpt.get("label") or "").replace("Điểm ", "").strip(),
+                str(cpt.get("id") or "").strip(),
+            } - {""}
+            if not c_cands:
+                continue
+            for st in steps:
+                if co.get("id") not in (st.get("created_ids") or ()) and co.get("id") not in (st.get("focus_ids") or ()):
+                    continue
+                lt = str(st.get("learner_text") or "")
+                m_qua = re.search(r"(?:đường\s+tròn|mặt\s+cầu)[^.]*\bqua\s+([^.]+)", lt, re.IGNORECASE | re.UNICODE)
+                if m_qua:
+                    rim_toks = {
+                        t.strip()
+                        for t in re.split(r"(?:\s*,\s*|\s*;\s*|\s+\bvà\b\s*|\s+)", m_qua.group(1))
+                        if t.strip()
+                    }
+                    bad_hit = c_cands & rim_toks
+                    if bad_hit:
+                        hit_lbl = sorted(bad_hit)[0]
+                        role_ok = False
+                        role_detail = f"Center {hit_lbl!r} falsely listed as circumference/rim point in step {st.get('step_index')}: {lt!r}"
+                        break
+            if not role_ok:
+                break
+        if not role_ok:
+            break
+    sem["object_role_semantic_consistency"] = {"passed": role_ok, "detail": role_detail}
+
+    # G3: Source symbol fidelity (explicit source plane names like (β), (γ), (P), (Q), (R) preserved)
+    sym_ok = True
+    sym_detail = ""
+    pt_txt = str(getattr(frame, "problem_text", "") or "")
+    expected_src_planes = {f"({m.group(1)})" for m in _SRC_PLANE_MENTION_RE.finditer(pt_txt)}
+    if expected_src_planes:
+        scene_plane_labels = {
+            str(o.get("display_label") or o.get("notation") or "")
+            for o in objs
+            if o.get("type") == "plane3"
+        }
+        missing_pls = sorted(expected_src_planes - scene_plane_labels)
+        if missing_pls:
+            sym_ok = False
+            sym_detail = f"Explicit source plane symbol(s) missing from scene planes: {missing_pls} (got {sorted(scene_plane_labels)})"
+    sem["source_symbol_fidelity"] = {"passed": sym_ok, "detail": sym_detail}
+
+    # G4: Angle semantics & two-ray witness completeness (dihedral_angle & angle_plane_plane)
+    ang_ok = True
+    ang_detail = ""
+    if proof_graph is not None:
+        angle_goals = [
+            n for n in proof_graph.nodes
+            if n.node_type == "GOAL" and (n.geometry_context or {}).get("goal_kind") in ("angle_plane_plane", "dihedral_angle")
+        ]
+        for ag in angle_goals:
+            gk = str((ag.geometry_context or {}).get("goal_kind") or "")
+            has_two_ray_step = any(
+                isinstance(st.get("angle_witness_meta"), dict)
+                and bool(st["angle_witness_meta"].get("ray1_id"))
+                and bool(st["angle_witness_meta"].get("ray2_id"))
+                for st in steps
+            ) or any(
+                o.get("producer") == "dihedral_linear_angle_witness"
+                for o in objs
+            ) or (
+                len([o for o in objs if o.get("type") == "segment3" and isinstance(o.get("perpendicular_witness"), dict) and o["perpendicular_witness"].get("relation") == "line_perp_line"]) >= 2
+            )
+            if not has_two_ray_step:
+                ang_ok = False
+                ang_detail = f"Goal {gk} lacks two perpendicular rays witness in scene."
+                break
+            # Check obtuse angle_plane_plane wording distinction + no bogus `(BAC)` alias when `(ABCD)` exists
+            all_text = " ".join(
+                str(st.get(k) or "")
+                for st in steps
+                for k in ("learner_text", "pedagogical_subtitle", "justification_text")
+            )
+            if "(BAC)" in all_text and any(str(o.get("display_label") or "") == "(ABCD)" for o in objs if o.get("type") == "plane3"):
+                ang_ok = False
+                ang_detail = "Fabricated plane alias '(BAC)' used when canonical face plane '(ABCD)' exists."
+                break
+            if gk == "angle_plane_plane":
+                obtuse_meta = next(
+                    (
+                        st["angle_witness_meta"]
+                        for st in steps
+                        if isinstance(st.get("angle_witness_meta"), dict) and st["angle_witness_meta"].get("is_obtuse") is True
+                    ),
+                    None,
+                )
+                has_obtuse_prose = any(
+                    "180° −" in str(st.get(k) or "") or "180° -" in str(st.get(k) or "")
+                    for st in steps
+                    for k in ("learner_text", "pedagogical_subtitle", "justification_text")
+                )
+                if obtuse_meta is not None and not has_obtuse_prose:
+                    ang_ok = False
+                    ang_detail = "Obtuse ray configuration on angle_plane_plane omitted acute supplement explanation."
+                    break
+    sem["angle_semantics_and_witness_completeness"] = {"passed": ang_ok, "detail": ang_detail}
+
+    # G5: Zero semantic filler on student-facing step fields
+    filler_ok = True
+    filler_detail = ""
+    for st in steps:
+        for k in ("learner_text", "pedagogical_subtitle", "justification_text"):
+            v = str(st.get(k) or "")
+            if v and _CONTINUITY_SEMANTIC_FILLER_RE.search(v):
+                filler_ok = False
+                filler_detail = f"Step {st.get('step_index')} field {k} contains continuity filler: {v!r}"
+                break
+        if not filler_ok:
+            break
+    sem["no_semantic_filler_on_steps"] = {"passed": filler_ok, "detail": filler_detail}
+
+    # G6: Lifecycle & retired_ids / retired-label hygiene
+    ret_ok = True
+    ret_detail = ""
+    for oid, o in obj_by_id.items():
+        vlc = o.get("visibility_lifecycle") if isinstance(o.get("visibility_lifecycle"), dict) else {}
+        ha = vlc.get("hide_after_step")
+        reappear = set(int(x) for x in (vlc.get("reappear_steps") or ()))
+        if isinstance(ha, int) and ha >= 0 and ha + 1 < len(steps) and (ha + 1) not in reappear:
+            ret_list = [str(x) for x in (steps[ha + 1].get("retired_ids") or ())]
+            if oid not in ret_list:
+                ret_ok = False
+                ret_detail = f"Object {oid!r} hide_after_step={ha} missing from step[{ha + 1}].retired_ids={ret_list}"
+                break
+        if isinstance(ha, int) and ha >= 0:
+            for st in steps:
+                sidx = int(st.get("step_index") or 0)
+                if sidx > ha and sidx not in reappear:
+                    if oid in (st.get("focus_ids") or ()) or oid in (st.get("highlighted_ids") or ()):
+                        ret_ok = False
+                        ret_detail = f"Retired object {oid!r} (hide_after={ha}) still focused/highlighted at step {sidx}"
+                        break
+        if not ret_ok:
+            break
+    sem["lifecycle_and_retired_label_hygiene"] = {"passed": ret_ok, "detail": ret_detail}
+
+    # G7: Focused step highlight hygiene (no whole-solid over-highlighting on local witness/observation steps)
+    whole_solid_goal_kinds = {
+        "solid_volume",
+        "solid_lateral_area",
+        "solid_total_area",
+        "curved_solid_volume",
+        "curved_solid_lateral_area",
+        "curved_solid_total_area",
+        "frustum_volume",
+    }
+    whole_solid_goal_node_ids = (
+        {
+            str(n.node_id)
+            for n in proof_graph.nodes
+            if n.node_type == "GOAL" and str((n.geometry_context or {}).get("goal_kind") or "") in whole_solid_goal_kinds
+        }
+        if proof_graph is not None
+        else set()
+    )
+    focus_ok = True
+    focus_detail = ""
+    for idx_s, st in enumerate(steps):
+        ev_act = str(events[idx_s].get("action") or "") if idx_s < len(events) else ""
+        if ev_act == "INIT" or st.get("pedagogical_category") == "given":
+            continue
+        created_set = set(st.get("created_ids") or ())
+        if "solid_main" in created_set or "csolid_main" in created_set or any(obj_by_id.get(c, {}).get("type") in ("solid", "curved_solid") for c in created_set):
+            continue
+        is_whole_solid_goal = any(
+            isinstance(vref, str) and vref.startswith("proof_node:") and vref[len("proof_node:"):] in whole_solid_goal_node_ids
+            for vref in (st.get("verification_refs") or ())
+        ) or any(
+            str((obj_by_id.get(rid, {}).get("source") or {}).get("producing_operation_id") or "") in {f"goal.{gk}" for gk in whole_solid_goal_kinds}
+            for rid in (st.get("readout_ids") or ())
+        )
+        if is_whole_solid_goal and (st.get("semantic_kind") == "FINAL_RESULT" or ev_act == "READOUT"):
+            continue
+        hi_and_focus = set(st.get("highlighted_ids") or ()) | set(st.get("focus_ids") or ())
+        for hid in hi_and_focus:
+            ho = obj_by_id.get(hid)
+            if ho and ho.get("type") in ("solid", "curved_solid") and ho.get("visual_role") == "primary_solid":
+                focus_ok = False
+                focus_detail = f"Local non-solid step {idx_s} over-highlights primary solid {hid!r}"
+                break
+        if not focus_ok:
+            break
+    sem["focused_step_highlight_hygiene"] = {"passed": focus_ok, "detail": focus_detail}
+
+    return sem
+
+
+SEVERITY_CRITICAL = "CRITICAL"
+SEVERITY_MAJOR = "MAJOR"
+SEVERITY_MINOR = "MINOR"
+SEVERITY_NONE = "NONE"
+
+PRESENTATION_ISSUE_SEVERITY: dict[str, str] = {
+    # CRITICAL: math/premise/witness error, answer leak, auth/training contamination
+    "UNIT_MISMATCH": SEVERITY_CRITICAL,
+    "STUDENT_ANSWER_LEAK": SEVERITY_CRITICAL,
+    "UNVERIFIED_WITNESS_GEOMETRY": SEVERITY_CRITICAL,
+    "INVALID_DIHEDRAL_PERP_WITNESS": SEVERITY_CRITICAL,
+    "SOURCE_SYMBOL_FIDELITY_ERROR": SEVERITY_CRITICAL,
+    "SAMPLE_ANSWER_LEAK": SEVERITY_CRITICAL,
+    "PROHIBITED_ANSWER_KEY": SEVERITY_CRITICAL,
+    "BUNDLE_CONTRACT_VIOLATION": SEVERITY_CRITICAL,
+    "MULTIPLAN_ANSWER_MISMATCH": SEVERITY_CRITICAL,
+    "MULTIPLAN_L0_L4_FAILURE": SEVERITY_CRITICAL,
+    "AUTH_OR_TRAINING_CONTAMINATION": SEVERITY_CRITICAL,
+    # MAJOR: missing required step/contract, wrong object/relation, misleading lifecycle, duplicate disguised plan
+    "ORPHAN_POINTS_PRESENT": SEVERITY_MAJOR,
+    "INVALID_POINT_PROVENANCE": SEVERITY_MAJOR,
+    "CONTINUITY_OR_MONOTONICITY_ERROR": SEVERITY_MAJOR,
+    "BANNED_PHRASE_OR_RAW_ID": SEVERITY_MAJOR,
+    "EMPTY_VISUAL_DELTA": SEVERITY_MAJOR,
+    "NON_SAMPLE_GRADE_COPY": SEVERITY_MAJOR,
+    "REDUNDANT_TRAILING_MEASURE_STEP": SEVERITY_MAJOR,
+    "MISSING_PLANE_FACE_FLAG": SEVERITY_MAJOR,
+    "PARAPHRASE_OR_FILLER_SUBTITLE": SEVERITY_MAJOR,
+    "LOW_VALUE_OR_DUPLICATE_JUSTIFICATION": SEVERITY_MAJOR,
+    "STEP_COPY_SEMANTIC_MISALIGNMENT": SEVERITY_MAJOR,
+    "INCOMPLETE_MULTI_GOAL_READOUT": SEVERITY_MAJOR,
+    "INVALID_AUXILIARY_LIFECYCLE": SEVERITY_MAJOR,
+    "CROSS_GOAL_AUXILIARY_LEAK": SEVERITY_MAJOR,
+    "SAMPLE_GENERATED_CONTRACT_MISMATCH": SEVERITY_MAJOR,
+    "MISSING_SEMANTIC_CONTRACT": SEVERITY_MAJOR,
+    "SEMANTIC_FILLER_LEAK": SEVERITY_MAJOR,
+    "OBJECT_ROLE_SEMANTIC_MISMATCH": SEVERITY_MAJOR,
+    "ANGLE_WITNESS_OR_ALIAS_ERROR": SEVERITY_MAJOR,
+    "RETIRED_LIFECYCLE_HYGIENE_ERROR": SEVERITY_MAJOR,
+    "OVER_HIGHLIGHT_HYGIENE_ERROR": SEVERITY_MAJOR,
+    "DISGUISED_DUPLICATE_PLAN": SEVERITY_MAJOR,
+    "MULTIPLAN_SWITCH_INVARIANT_ERROR": SEVERITY_MAJOR,
+    "EMPTY_SAMPLE_SCENE": SEVERITY_MAJOR,
+    "SAMPLE_BANNED_PHRASE": SEVERITY_MAJOR,
+    "SAMPLE_RAW_ID": SEVERITY_MAJOR,
+    "SAMPLE_PARAPHRASE_SUBTITLE": SEVERITY_MAJOR,
+    # MINOR: non-blocking phrasing or aesthetic polish advisories (e.g. U ≡ B co-located labels)
+    "COLOCATED_POINT_LABELS": SEVERITY_MINOR,
+    "LONG_STEP_COPY_POLISH": SEVERITY_MINOR,
+}
+
+
+def classify_presentation_issue_severity(code: str) -> str:
+    """Map a quality-gate issue code to its canonical severity (`CRITICAL` / `MAJOR` / `MINOR`)."""
+    return PRESENTATION_ISSUE_SEVERITY.get(str(code or "").strip(), SEVERITY_MAJOR)
+
+
+def _summarize_issue_severities(
+    blocking_issues: list[dict[str, str]],
+    minor_advisories: list[dict[str, str]] | None = None,
+) -> tuple[dict[str, int], str]:
+    counts = {SEVERITY_CRITICAL: 0, SEVERITY_MAJOR: 0, SEVERITY_MINOR: 0}
+    for item in blocking_issues:
+        sev = item.get("severity") or classify_presentation_issue_severity(item.get("code", ""))
+        if sev in counts:
+            counts[sev] += 1
+        else:
+            counts[SEVERITY_MAJOR] += 1
+    for adv in minor_advisories or ():
+        sev = adv.get("severity") or SEVERITY_MINOR
+        if sev in counts:
+            counts[sev] += 1
+    if counts[SEVERITY_CRITICAL] > 0:
+        max_sev = SEVERITY_CRITICAL
+    elif counts[SEVERITY_MAJOR] > 0:
+        max_sev = SEVERITY_MAJOR
+    elif counts[SEVERITY_MINOR] > 0:
+        max_sev = SEVERITY_MINOR
+    else:
+        max_sev = SEVERITY_NONE
+    return counts, max_sev
+
+
+def _detect_minor_presentation_advisories(
+    objs: list[dict[str, Any]],
+    steps: list[dict[str, Any]],
+) -> list[dict[str, str]]:
+    """Detect non-blocking MINOR aesthetic/polish advisories without failing valid mathematical scenes."""
+    advisories: list[dict[str, str]] = []
+    max_step = max((int(st.get("step_index") or i) for i, st in enumerate(steps)), default=0)
+
+    pt_records: list[tuple[tuple[Fraction, Fraction, Fraction], str, set[int]]] = []
+    for o in objs:
+        if o.get("type") != "point3":
+            continue
+        raw_xyz = o.get("xyz") or o.get("position") or o.get("coords")
+        if not isinstance(raw_xyz, (list, tuple)) or len(raw_xyz) != 3:
+            continue
+        lbl = str(o.get("display_label") or o.get("notation") or o.get("label") or "").strip()
+        if not lbl:
+            continue
+        try:
+            coord_key = (Fraction(str(raw_xyz[0])), Fraction(str(raw_xyz[1])), Fraction(str(raw_xyz[2])))
+        except Exception:
+            continue
+        vlc = o.get("visibility_lifecycle") if isinstance(o.get("visibility_lifecycle"), dict) else None
+        if vlc is not None:
+            fs = int(vlc.get("first_step") or 0)
+            ha = vlc.get("hide_after_step")
+            if isinstance(ha, int) and ha < 0:
+                continue
+            end_s = int(ha) if isinstance(ha, int) else max_step
+            reappear = {int(s) for s in (vlc.get("reappear_steps") or ())}
+            vis_steps = set(range(fs, min(end_s, max_step) + 1)) | reappear
+        else:
+            oid = str(o.get("id") or "")
+            vis_steps = {
+                int(st.get("step_index") or idx)
+                for idx, st in enumerate(steps)
+                if oid in (st.get("visible_ids") or ())
+            }
+            if not vis_steps:
+                vis_steps = {0}
+        if vis_steps:
+            pt_records.append((coord_key, lbl, vis_steps))
+
+    by_coord: dict[tuple[Fraction, Fraction, Fraction], list[tuple[str, set[int]]]] = {}
+    for ck, lbl, vsteps in pt_records:
+        by_coord.setdefault(ck, []).append((lbl, vsteps))
+    for ck, entries in sorted(by_coord.items(), key=lambda kv: tuple(float(c) for c in kv[0])):
+        if len({lbl for lbl, _ in entries}) < 2:
+            continue
+        co_visible_labels: set[str] = set()
+        for i in range(len(entries)):
+            for j in range(i + 1, len(entries)):
+                if entries[i][0] != entries[j][0] and (entries[i][1] & entries[j][1]):
+                    co_visible_labels.add(entries[i][0])
+                    co_visible_labels.add(entries[j][0])
+        if len(co_visible_labels) >= 2:
+            joined = " ≡ ".join(sorted(co_visible_labels))
+            advisories.append(
+                {
+                    "code": "COLOCATED_POINT_LABELS",
+                    "severity": SEVERITY_MINOR,
+                    "detail": f"Co-located visible point labels {joined} at ({ck[0]}, {ck[1]}, {ck[2]}).",
+                }
+            )
+    return advisories
 
 
 def validate_student_presentation_output(
@@ -2710,7 +3451,14 @@ def validate_student_presentation_output(
 
     def _fail(code: str, check_name: str, detail: str) -> None:
         checks[check_name] = False
-        issues.append({"code": code, "check": check_name, "detail": detail})
+        issues.append(
+            {
+                "code": code,
+                "check": check_name,
+                "severity": classify_presentation_issue_severity(code),
+                "detail": detail,
+            }
+        )
 
     # 1. unit_fidelity
     eff_unit, _u_diag = resolve_effective_display_length_unit(frame)
@@ -3144,16 +3892,51 @@ def validate_student_presentation_output(
     if not consistency_ok:
         _fail("SAMPLE_GENERATED_CONTRACT_MISMATCH", "sample_and_generated_contract_consistency", "Step/event contract consistency or 3-tier copy policy failed.")
 
+    sem_checks = _audit_spcsc_semantic_contract_checks(scene3d, frame, proof_graph)
+    is_dyn = bool((scene3d.get("diagnostics") or {}).get("dynamic_planner_used"))
+    if is_dyn and not sem_checks["semantic_contract_present_and_aligned"]["passed"]:
+        checks["step_copy_semantic_alignment"] = False
+        _fail("MISSING_SEMANTIC_CONTRACT", "step_copy_semantic_alignment", sem_checks["semantic_contract_present_and_aligned"]["detail"])
+    if not sem_checks["no_semantic_filler_on_steps"]["passed"]:
+        text_clean_ok = False
+        checks["no_banned_phrases_or_raw_ids"] = False
+        _fail("SEMANTIC_FILLER_LEAK", "no_banned_phrases_or_raw_ids", sem_checks["no_semantic_filler_on_steps"]["detail"])
+    if not sem_checks["object_role_semantic_consistency"]["passed"]:
+        checks["witness_geometric_soundness"] = False
+        _fail("OBJECT_ROLE_SEMANTIC_MISMATCH", "witness_geometric_soundness", sem_checks["object_role_semantic_consistency"]["detail"])
+    if not sem_checks["source_symbol_fidelity"]["passed"]:
+        checks["step_copy_semantic_alignment"] = False
+        _fail("SOURCE_SYMBOL_FIDELITY_ERROR", "step_copy_semantic_alignment", sem_checks["source_symbol_fidelity"]["detail"])
+    if not sem_checks["angle_semantics_and_witness_completeness"]["passed"]:
+        checks["step_copy_semantic_alignment"] = False
+        _fail("ANGLE_WITNESS_OR_ALIAS_ERROR", "step_copy_semantic_alignment", sem_checks["angle_semantics_and_witness_completeness"]["detail"])
+    if not sem_checks["lifecycle_and_retired_label_hygiene"]["passed"]:
+        checks["auxiliary_lifecycle_completeness"] = False
+        _fail("RETIRED_LIFECYCLE_HYGIENE_ERROR", "auxiliary_lifecycle_completeness", sem_checks["lifecycle_and_retired_label_hygiene"]["detail"])
+    if not sem_checks["focused_step_highlight_hygiene"]["passed"]:
+        checks["auxiliary_lifecycle_completeness"] = False
+        _fail("OVER_HIGHLIGHT_HYGIENE_ERROR", "auxiliary_lifecycle_completeness", sem_checks["focused_step_highlight_hygiene"]["detail"])
+
+    minor_advisories = _detect_minor_presentation_advisories(objs, steps)
+    severity_counts, max_severity = _summarize_issue_severities(issues, minor_advisories)
     elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 3)
     passed = len(issues) == 0
     if strict and not passed:
         raise ValueError(f"STUDENT_PRESENTATION_VALIDATION_FAILED: {issues[0]['code']} - {issues[0]['detail']}")
     return {
         "valid": passed,
+        "blocking_valid": passed,
         "check_count": len(checks),
         "checks": checks,
+        "semantic_check_count": len(sem_checks),
+        "semantic_checks": {k: bool(v["passed"]) for k, v in sem_checks.items()},
+        "semantic_details": sem_checks,
         "issue_count": len(issues),
         "issues": issues,
+        "advisory_count": len(minor_advisories),
+        "minor_advisories": minor_advisories,
+        "severity_counts": severity_counts,
+        "max_severity": max_severity,
         "overhead_ms": elapsed_ms,
     }
 
@@ -3167,7 +3950,14 @@ def validate_official_sample_scene_presentation(sample_scene: dict[str, Any]) ->
 
     def _sfail(code: str, name: str, detail: str) -> None:
         checks[name] = False
-        issues.append({"code": code, "check": name, "detail": detail})
+        issues.append(
+            {
+                "code": code,
+                "check": name,
+                "severity": classify_presentation_issue_severity(code),
+                "detail": detail,
+            }
+        )
 
     has_events = len(events) >= 1 and len(objs) >= 1
     checks["non_empty_sample_scene"] = has_events
@@ -3209,10 +3999,18 @@ def validate_official_sample_scene_presentation(sample_scene: dict[str, Any]) ->
     if paraphrase_bad:
         _sfail("SAMPLE_PARAPHRASE_SUBTITLE", "sample_no_paraphrase_or_filler_subtitle", "Sample event has filler or duplicate subtitle.")
 
+    sample_steps = list((sample_scene.get("formation") or {}).get("steps") or ())
+    minor_advisories = _detect_minor_presentation_advisories(objs, sample_steps)
+    severity_counts, max_severity = _summarize_issue_severities(issues, minor_advisories)
     return {
         "valid": len(issues) == 0,
+        "blocking_valid": len(issues) == 0,
         "check_count": len(checks),
         "checks": checks,
         "issue_count": len(issues),
         "issues": issues,
+        "advisory_count": len(minor_advisories),
+        "minor_advisories": minor_advisories,
+        "severity_counts": severity_counts,
+        "max_severity": max_severity,
     }

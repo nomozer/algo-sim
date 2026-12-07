@@ -42,7 +42,7 @@ def test_23_operator_contract_compliance_and_decisions() -> None:
     report = verify_operator_contract_compliance()
     assert report["compliant"] is True
     assert report["operator_count"] == 33
-    assert report["registry_33_count"] == 64
+    assert report["registry_33_count"] == 65
     assert report["mapped_direct_count"] == 14
     assert report["missing_registry_ids"] == []
     assert report["invalid_contracts"] == []

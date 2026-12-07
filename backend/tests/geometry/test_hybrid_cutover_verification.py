@@ -206,9 +206,10 @@ def test_default_analyze_route_call_graph_and_retired_legacy_absence(monkeypatch
         session.query(SimulationCache).filter_by(problem_text=text).delete()
         session.commit()
 
+    from app.accounts.policy import Role
     from tests.route_client import sign_in
     with TestClient(M.app) as client:
-        sign_in(client)
+        sign_in(client, role=Role.TEACHER)
         resp = client.post("/api/analyze", json={"input": {"type": "text", "content": text}})
 
     assert resp.status_code == 200
@@ -235,6 +236,12 @@ def test_default_analyze_route_call_graph_and_retired_legacy_absence(monkeypatch
     env = body["envelope"]
     assert env["status"] == "ok"
     assert "210" in json.dumps(body["route_d"], ensure_ascii=False)
+    with TestClient(M.app) as stu_client:
+        sign_in(stu_client, role=Role.STUDENT)
+        stu_resp = stu_client.post("/api/analyze", json={"input": {"type": "text", "content": text}})
+    assert stu_resp.status_code == 200
+    assert not stu_resp.json()["route_d"].get("answers")
+    assert not stu_resp.json()["route_d"].get("answer_exact")
     _validate_scene(env["scene3d"])
     assert check_envelope_transport(env) is None
     assert CC.validate_construction_continuity(env["scene3d"]) == []
@@ -384,9 +391,10 @@ def test_api_analyze_11_scenarios_cache_isolation_and_fail_closed_modes(monkeypa
             session.query(SimulationCache).filter_by(problem_text=ptxt).delete()
         session.commit()
 
+    from app.accounts.policy import Role
     from tests.route_client import sign_in
     with TestClient(M.app) as client:
-        sign_in(client)
+        sign_in(client, role=Role.TEACHER)
         # (1) Valid geometry
         r1 = client.post("/api/analyze", json={"input": {"type": "text", "content": valid_pyr_text}})
         assert r1.status_code == 200 and r1.json()["route_d"]["status"] == "SERVED"

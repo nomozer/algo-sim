@@ -219,7 +219,7 @@ def test_p3_authoritative_operator_inventory_exact_counts() -> None:
     assert len(WITNESS_RELATIONS) == 14
     assert FEATURE_DIM == 86
     assert comp["compliant"] is True
-    assert comp["registry_33_count"] == 64
+    assert comp["registry_33_count"] == 65
     assert "op.triangle_incenter" not in OPERATOR_SPECS
 
     defer_ids = set(

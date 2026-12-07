@@ -223,7 +223,7 @@ def test_c1_c5_internal_research_contracts_and_public_fail_closed() -> None:
         CONTRACT_C5_SOURCE_GATE_PHRASINGS,
     ]
     by_c = {c["contract_id"]: c for c in mat["contracts"]}
-    assert by_c[CONTRACT_C1_UNNAMED_CURVED_SOLIDS]["public_route_status"] == WAITING_SHARED_CONTRACT
+    assert by_c[CONTRACT_C1_UNNAMED_CURVED_SOLIDS]["public_route_status"] == SUPPORTED_UNDER_EXISTING_CONTRACT
     assert by_c[CONTRACT_C2_STANDALONE_FRUSTUMS]["ss2_readiness_status"] == SUPPORTED_UNDER_EXISTING_CONTRACT
 
     # C1 internal anonymous curved solid readiness (cylinder + non-Pythagorean cone)

@@ -199,7 +199,7 @@ def test_khai_bao_ham_gemini_dung_tap_con_openapi():
         # dimension-aware-verified-construction: planner-only, route A provider surface unchanged
         "solid_volume",
         # student-ready-geometry-simulation-input-reliability: planner-only, route A provider surface unchanged
-        "point_reflection"}
+        "point_reflection", "common_perpendicular"}
     txt = json.dumps(decl)
     for cam in ('"$ref"', '"$defs"', '"anyOf"', '"title"', '"additionalProperties"', '"xyz"', '"coord'):
         assert cam not in txt, cam

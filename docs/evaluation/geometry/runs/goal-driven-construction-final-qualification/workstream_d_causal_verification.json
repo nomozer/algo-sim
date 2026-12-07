@@ -1,0 +1,654 @@
+{
+  "schema_version": "workstream-d-causal-verification/1",
+  "generated_at_utc": "2026-12-07T11:02:30.823376+00:00",
+  "elapsed_s": 11.916,
+  "frozen_hashes": {
+    "operator_contract_hash_v1": "a6dd514b48a50638",
+    "operator_contract_hash_v2": "be5d09cbf387319c"
+  },
+  "d1_d2_answer_disabled_and_paired": {
+    "distinct_goal_families_tested": 15,
+    "all_zero_scalar_calls_when_disabled": true,
+    "all_l0_l4_verified_disabled": true,
+    "all_paired_m0_equivalent": true,
+    "all_paired_rel98_equivalent": true,
+    "per_family_results": [
+      {
+        "family": "solid_volume",
+        "goal_kinds": [
+          "solid_volume"
+        ],
+        "disabled_scalar_calls": {
+          "OP._format_angle_answer": 0,
+          "OP.format_exact_unit_answer": 0,
+          "MS.sqrt_rational": 0,
+          "MS.area_polygon": 0,
+          "MS.area_section": 0,
+          "MS.cos_sq_line_plane": 0,
+          "MS.cos_sq_between_lines": 0,
+          "MS.cos_sq_between_planes": 0,
+          "MS.det3": 0,
+          "CV.the_tich": 0,
+          "CV.dien_tich_mat_cong": 0
+        },
+        "disabled_scalar_calls_total": 0,
+        "enabled_scalar_calls_total": 8,
+        "disabled_rel98_scalar_calls_total": 0,
+        "l0_l4_passed_disabled": true,
+        "l0_l4_passed_enabled": true,
+        "plan_count_disabled": 1,
+        "plan_count_enabled": 1,
+        "expanded_m0_disabled": 1,
+        "expanded_m0_enabled": 1,
+        "expanded_rel98_disabled": 1,
+        "expanded_rel98_enabled": 1,
+        "paired_m0_equivalent": true,
+        "paired_rel98_equivalent": true,
+        "engine_skip_scalar_ok": true,
+        "enabled_oracle_answer": "15"
+      },
+      {
+        "family": "polygon_area",
+        "goal_kinds": [
+          "polygon_area"
+        ],
+        "disabled_scalar_calls": {
+          "OP._format_angle_answer": 0,
+          "OP.format_exact_unit_answer": 0,
+          "MS.sqrt_rational": 0,
+          "MS.area_polygon": 0,
+          "MS.area_section": 0,
+          "MS.cos_sq_line_plane": 0,
+          "MS.cos_sq_between_lines": 0,
+          "MS.cos_sq_between_planes": 0,
+          "MS.det3": 0,
+          "CV.the_tich": 0,
+          "CV.dien_tich_mat_cong": 0
+        },
+        "disabled_scalar_calls_total": 0,
+        "enabled_scalar_calls_total": 6,
+        "disabled_rel98_scalar_calls_total": 0,
+        "l0_l4_passed_disabled": true,
+        "l0_l4_passed_enabled": true,
+        "plan_count_disabled": 1,
+        "plan_count_enabled": 1,
+        "expanded_m0_disabled": 1,
+        "expanded_m0_enabled": 1,
+        "expanded_rel98_disabled": 1,
+        "expanded_rel98_enabled": 1,
+        "paired_m0_equivalent": true,
+        "paired_rel98_equivalent": true,
+        "engine_skip_scalar_ok": true,
+        "enabled_oracle_answer": "25/2"
+      },
+      {
+        "family": "distance_point_plane",
+        "goal_kinds": [
+          "distance_point_plane"
+        ],
+        "disabled_scalar_calls": {
+          "OP._format_angle_answer": 0,
+          "OP.format_exact_unit_answer": 0,
+          "MS.sqrt_rational": 0,
+          "MS.area_polygon": 0,
+          "MS.area_section": 0,
+          "MS.cos_sq_line_plane": 0,
+          "MS.cos_sq_between_lines": 0,
+          "MS.cos_sq_between_planes": 0,
+          "MS.det3": 0,
+          "CV.the_tich": 0,
+          "CV.dien_tich_mat_cong": 0
+        },
+        "disabled_scalar_calls_total": 0,
+        "enabled_scalar_calls_total": 20,
+        "disabled_rel98_scalar_calls_total": 0,
+        "l0_l4_passed_disabled": true,
+        "l0_l4_passed_enabled": true,
+        "plan_count_disabled": 2,
+        "plan_count_enabled": 2,
+        "expanded_m0_disabled": 10,
+        "expanded_m0_enabled": 10,
+        "expanded_rel98_disabled": 10,
+        "expanded_rel98_enabled": 10,
+        "paired_m0_equivalent": true,
+        "paired_rel98_equivalent": true,
+        "engine_skip_scalar_ok": true,
+        "enabled_oracle_answer": "6√13/13"
+      },
+      {
+        "family": "distance_point_line",
+        "goal_kinds": [
+          "distance_point_line"
+        ],
+        "disabled_scalar_calls": {
+          "OP._format_angle_answer": 0,
+          "OP.format_exact_unit_answer": 0,
+          "MS.sqrt_rational": 0,
+          "MS.area_polygon": 0,
+          "MS.area_section": 0,
+          "MS.cos_sq_line_plane": 0,
+          "MS.cos_sq_between_lines": 0,
+          "MS.cos_sq_between_planes": 0,
+          "MS.det3": 0,
+          "CV.the_tich": 0,
+          "CV.dien_tich_mat_cong": 0
+        },
+        "disabled_scalar_calls_total": 0,
+        "enabled_scalar_calls_total": 20,
+        "disabled_rel98_scalar_calls_total": 0,
+        "l0_l4_passed_disabled": true,
+        "l0_l4_passed_enabled": true,
+        "plan_count_disabled": 3,
+        "plan_count_enabled": 3,
+        "expanded_m0_disabled": 13,
+        "expanded_m0_enabled": 13,
+        "expanded_rel98_disabled": 13,
+        "expanded_rel98_enabled": 13,
+        "paired_m0_equivalent": true,
+        "paired_rel98_equivalent": true,
+        "engine_skip_scalar_ok": true,
+        "enabled_oracle_answer": "6√34/17"
+      },
+      {
+        "family": "distance_skew_lines",
+        "goal_kinds": [
+          "distance_skew_lines"
+        ],
+        "disabled_scalar_calls": {
+          "OP._format_angle_answer": 0,
+          "OP.format_exact_unit_answer": 0,
+          "MS.sqrt_rational": 0,
+          "MS.area_polygon": 0,
+          "MS.area_section": 0,
+          "MS.cos_sq_line_plane": 0,
+          "MS.cos_sq_between_lines": 0,
+          "MS.cos_sq_between_planes": 0,
+          "MS.det3": 0,
+          "CV.the_tich": 0,
+          "CV.dien_tich_mat_cong": 0
+        },
+        "disabled_scalar_calls_total": 0,
+        "enabled_scalar_calls_total": 20,
+        "disabled_rel98_scalar_calls_total": 0,
+        "l0_l4_passed_disabled": true,
+        "l0_l4_passed_enabled": true,
+        "plan_count_disabled": 3,
+        "plan_count_enabled": 3,
+        "expanded_m0_disabled": 9,
+        "expanded_m0_enabled": 9,
+        "expanded_rel98_disabled": 7,
+        "expanded_rel98_enabled": 7,
+        "paired_m0_equivalent": true,
+        "paired_rel98_equivalent": true,
+        "engine_skip_scalar_ok": true,
+        "enabled_oracle_answer": "6√13/13"
+      },
+      {
+        "family": "angle_line_plane",
+        "goal_kinds": [
+          "angle_line_plane"
+        ],
+        "disabled_scalar_calls": {
+          "OP._format_angle_answer": 0,
+          "OP.format_exact_unit_answer": 0,
+          "MS.sqrt_rational": 0,
+          "MS.area_polygon": 0,
+          "MS.area_section": 0,
+          "MS.cos_sq_line_plane": 0,
+          "MS.cos_sq_between_lines": 0,
+          "MS.cos_sq_between_planes": 0,
+          "MS.det3": 0,
+          "CV.the_tich": 0,
+          "CV.dien_tich_mat_cong": 0
+        },
+        "disabled_scalar_calls_total": 0,
+        "enabled_scalar_calls_total": 4,
+        "disabled_rel98_scalar_calls_total": 0,
+        "l0_l4_passed_disabled": true,
+        "l0_l4_passed_enabled": true,
+        "plan_count_disabled": 1,
+        "plan_count_enabled": 1,
+        "expanded_m0_disabled": 2,
+        "expanded_m0_enabled": 2,
+        "expanded_rel98_disabled": 2,
+        "expanded_rel98_enabled": 2,
+        "paired_m0_equivalent": true,
+        "paired_rel98_equivalent": true,
+        "engine_skip_scalar_ok": true,
+        "enabled_oracle_answer": "cos²=2/5"
+      },
+      {
+        "family": "angle_plane_plane",
+        "goal_kinds": [
+          "angle_plane_plane"
+        ],
+        "disabled_scalar_calls": {
+          "OP._format_angle_answer": 0,
+          "OP.format_exact_unit_answer": 0,
+          "MS.sqrt_rational": 0,
+          "MS.area_polygon": 0,
+          "MS.area_section": 0,
+          "MS.cos_sq_line_plane": 0,
+          "MS.cos_sq_between_lines": 0,
+          "MS.cos_sq_between_planes": 0,
+          "MS.det3": 0,
+          "CV.the_tich": 0,
+          "CV.dien_tich_mat_cong": 0
+        },
+        "disabled_scalar_calls_total": 0,
+        "enabled_scalar_calls_total": 18,
+        "disabled_rel98_scalar_calls_total": 0,
+        "l0_l4_passed_disabled": true,
+        "l0_l4_passed_enabled": true,
+        "plan_count_disabled": 3,
+        "plan_count_enabled": 3,
+        "expanded_m0_disabled": 9,
+        "expanded_m0_enabled": 9,
+        "expanded_rel98_disabled": 8,
+        "expanded_rel98_enabled": 8,
+        "paired_m0_equivalent": true,
+        "paired_rel98_equivalent": true,
+        "engine_skip_scalar_ok": true,
+        "enabled_oracle_answer": "cos²=1/3"
+      },
+      {
+        "family": "angle_lines",
+        "goal_kinds": [
+          "angle_lines"
+        ],
+        "disabled_scalar_calls": {
+          "OP._format_angle_answer": 0,
+          "OP.format_exact_unit_answer": 0,
+          "MS.sqrt_rational": 0,
+          "MS.area_polygon": 0,
+          "MS.area_section": 0,
+          "MS.cos_sq_line_plane": 0,
+          "MS.cos_sq_between_lines": 0,
+          "MS.cos_sq_between_planes": 0,
+          "MS.det3": 0,
+          "CV.the_tich": 0,
+          "CV.dien_tich_mat_cong": 0
+        },
+        "disabled_scalar_calls_total": 0,
+        "enabled_scalar_calls_total": 9,
+        "disabled_rel98_scalar_calls_total": 0,
+        "l0_l4_passed_disabled": true,
+        "l0_l4_passed_enabled": true,
+        "plan_count_disabled": 2,
+        "plan_count_enabled": 2,
+        "expanded_m0_disabled": 3,
+        "expanded_m0_enabled": 3,
+        "expanded_rel98_disabled": 3,
+        "expanded_rel98_enabled": 3,
+        "paired_m0_equivalent": true,
+        "paired_rel98_equivalent": true,
+        "engine_skip_scalar_ok": true,
+        "enabled_oracle_answer": "45°"
+      },
+      {
+        "family": "construct_section",
+        "goal_kinds": [
+          "construct_section"
+        ],
+        "disabled_scalar_calls": {
+          "OP._format_angle_answer": 0,
+          "OP.format_exact_unit_answer": 0,
+          "MS.sqrt_rational": 0,
+          "MS.area_polygon": 0,
+          "MS.area_section": 0,
+          "MS.cos_sq_line_plane": 0,
+          "MS.cos_sq_between_lines": 0,
+          "MS.cos_sq_between_planes": 0,
+          "MS.det3": 0,
+          "CV.the_tich": 0,
+          "CV.dien_tich_mat_cong": 0
+        },
+        "disabled_scalar_calls_total": 0,
+        "enabled_scalar_calls_total": 8,
+        "disabled_rel98_scalar_calls_total": 0,
+        "l0_l4_passed_disabled": true,
+        "l0_l4_passed_enabled": true,
+        "plan_count_disabled": 1,
+        "plan_count_enabled": 1,
+        "expanded_m0_disabled": 4,
+        "expanded_m0_enabled": 4,
+        "expanded_rel98_disabled": 4,
+        "expanded_rel98_enabled": 4,
+        "paired_m0_equivalent": true,
+        "paired_rel98_equivalent": true,
+        "engine_skip_scalar_ok": true,
+        "enabled_oracle_answer": "section:4_vertices"
+      },
+      {
+        "family": "section_area",
+        "goal_kinds": [
+          "section_area"
+        ],
+        "disabled_scalar_calls": {
+          "OP._format_angle_answer": 0,
+          "OP.format_exact_unit_answer": 0,
+          "MS.sqrt_rational": 0,
+          "MS.area_polygon": 0,
+          "MS.area_section": 0,
+          "MS.cos_sq_line_plane": 0,
+          "MS.cos_sq_between_lines": 0,
+          "MS.cos_sq_between_planes": 0,
+          "MS.det3": 0,
+          "CV.the_tich": 0,
+          "CV.dien_tich_mat_cong": 0
+        },
+        "disabled_scalar_calls_total": 0,
+        "enabled_scalar_calls_total": 8,
+        "disabled_rel98_scalar_calls_total": 0,
+        "l0_l4_passed_disabled": true,
+        "l0_l4_passed_enabled": true,
+        "plan_count_disabled": 1,
+        "plan_count_enabled": 1,
+        "expanded_m0_disabled": 4,
+        "expanded_m0_enabled": 4,
+        "expanded_rel98_disabled": 4,
+        "expanded_rel98_enabled": 4,
+        "paired_m0_equivalent": true,
+        "paired_rel98_equivalent": true,
+        "engine_skip_scalar_ok": true,
+        "enabled_oracle_answer": "1"
+      },
+      {
+        "family": "construct_intersection_line",
+        "goal_kinds": [
+          "construct_intersection_line"
+        ],
+        "disabled_scalar_calls": {
+          "OP._format_angle_answer": 0,
+          "OP.format_exact_unit_answer": 0,
+          "MS.sqrt_rational": 0,
+          "MS.area_polygon": 0,
+          "MS.area_section": 0,
+          "MS.cos_sq_line_plane": 0,
+          "MS.cos_sq_between_lines": 0,
+          "MS.cos_sq_between_planes": 0,
+          "MS.det3": 0,
+          "CV.the_tich": 0,
+          "CV.dien_tich_mat_cong": 0
+        },
+        "disabled_scalar_calls_total": 0,
+        "enabled_scalar_calls_total": 0,
+        "disabled_rel98_scalar_calls_total": 0,
+        "l0_l4_passed_disabled": true,
+        "l0_l4_passed_enabled": true,
+        "plan_count_disabled": 1,
+        "plan_count_enabled": 1,
+        "expanded_m0_disabled": 5,
+        "expanded_m0_enabled": 5,
+        "expanded_rel98_disabled": 5,
+        "expanded_rel98_enabled": 5,
+        "paired_m0_equivalent": true,
+        "paired_rel98_equivalent": true,
+        "engine_skip_scalar_ok": true,
+        "enabled_oracle_answer": "intersection_line:ln(p=0,0,1|d=1,1,-2)"
+      },
+      {
+        "family": "circumscribed_sphere_radius",
+        "goal_kinds": [
+          "circumscribed_sphere_radius"
+        ],
+        "disabled_scalar_calls": {
+          "OP._format_angle_answer": 0,
+          "OP.format_exact_unit_answer": 0,
+          "MS.sqrt_rational": 0,
+          "MS.area_polygon": 0,
+          "MS.area_section": 0,
+          "MS.cos_sq_line_plane": 0,
+          "MS.cos_sq_between_lines": 0,
+          "MS.cos_sq_between_planes": 0,
+          "MS.det3": 0,
+          "CV.the_tich": 0,
+          "CV.dien_tich_mat_cong": 0
+        },
+        "disabled_scalar_calls_total": 0,
+        "enabled_scalar_calls_total": 12,
+        "disabled_rel98_scalar_calls_total": 0,
+        "l0_l4_passed_disabled": true,
+        "l0_l4_passed_enabled": true,
+        "plan_count_disabled": 3,
+        "plan_count_enabled": 3,
+        "expanded_m0_disabled": 14,
+        "expanded_m0_enabled": 14,
+        "expanded_rel98_disabled": 14,
+        "expanded_rel98_enabled": 14,
+        "paired_m0_equivalent": true,
+        "paired_rel98_equivalent": true,
+        "engine_skip_scalar_ok": true,
+        "enabled_oracle_answer": "5√2/2"
+      },
+      {
+        "family": "curved_solid_surface_area",
+        "goal_kinds": [
+          "curved_solid_surface_area"
+        ],
+        "disabled_scalar_calls": {
+          "OP._format_angle_answer": 0,
+          "OP.format_exact_unit_answer": 0,
+          "MS.sqrt_rational": 0,
+          "MS.area_polygon": 0,
+          "MS.area_section": 0,
+          "MS.cos_sq_line_plane": 0,
+          "MS.cos_sq_between_lines": 0,
+          "MS.cos_sq_between_planes": 0,
+          "MS.det3": 0,
+          "CV.the_tich": 0,
+          "CV.dien_tich_mat_cong": 0
+        },
+        "disabled_scalar_calls_total": 0,
+        "enabled_scalar_calls_total": 4,
+        "disabled_rel98_scalar_calls_total": 0,
+        "l0_l4_passed_disabled": true,
+        "l0_l4_passed_enabled": true,
+        "plan_count_disabled": 1,
+        "plan_count_enabled": 1,
+        "expanded_m0_disabled": 1,
+        "expanded_m0_enabled": 1,
+        "expanded_rel98_disabled": 1,
+        "expanded_rel98_enabled": 1,
+        "paired_m0_equivalent": true,
+        "paired_rel98_equivalent": true,
+        "engine_skip_scalar_ok": true,
+        "enabled_oracle_answer": "90π"
+      },
+      {
+        "family": "curved_solid_volume",
+        "goal_kinds": [
+          "curved_solid_volume"
+        ],
+        "disabled_scalar_calls": {
+          "OP._format_angle_answer": 0,
+          "OP.format_exact_unit_answer": 0,
+          "MS.sqrt_rational": 0,
+          "MS.area_polygon": 0,
+          "MS.area_section": 0,
+          "MS.cos_sq_line_plane": 0,
+          "MS.cos_sq_between_lines": 0,
+          "MS.cos_sq_between_planes": 0,
+          "MS.det3": 0,
+          "CV.the_tich": 0,
+          "CV.dien_tich_mat_cong": 0
+        },
+        "disabled_scalar_calls_total": 0,
+        "enabled_scalar_calls_total": 4,
+        "disabled_rel98_scalar_calls_total": 0,
+        "l0_l4_passed_disabled": true,
+        "l0_l4_passed_enabled": true,
+        "plan_count_disabled": 1,
+        "plan_count_enabled": 1,
+        "expanded_m0_disabled": 1,
+        "expanded_m0_enabled": 1,
+        "expanded_rel98_disabled": 1,
+        "expanded_rel98_enabled": 1,
+        "paired_m0_equivalent": true,
+        "paired_rel98_equivalent": true,
+        "engine_skip_scalar_ok": true,
+        "enabled_oracle_answer": "96π"
+      },
+      {
+        "family": "multi_goal_volume_and_distance",
+        "goal_kinds": [
+          "solid_volume",
+          "distance_point_plane"
+        ],
+        "disabled_scalar_calls": {
+          "OP._format_angle_answer": 0,
+          "OP.format_exact_unit_answer": 0,
+          "MS.sqrt_rational": 0,
+          "MS.area_polygon": 0,
+          "MS.area_section": 0,
+          "MS.cos_sq_line_plane": 0,
+          "MS.cos_sq_between_lines": 0,
+          "MS.cos_sq_between_planes": 0,
+          "MS.det3": 0,
+          "CV.the_tich": 0,
+          "CV.dien_tich_mat_cong": 0
+        },
+        "disabled_scalar_calls_total": 0,
+        "enabled_scalar_calls_total": 80,
+        "disabled_rel98_scalar_calls_total": 0,
+        "l0_l4_passed_disabled": true,
+        "l0_l4_passed_enabled": true,
+        "plan_count_disabled": 2,
+        "plan_count_enabled": 2,
+        "expanded_m0_disabled": 10,
+        "expanded_m0_enabled": 10,
+        "expanded_rel98_disabled": 10,
+        "expanded_rel98_enabled": 10,
+        "paired_m0_equivalent": true,
+        "paired_rel98_equivalent": true,
+        "engine_skip_scalar_ok": true,
+        "enabled_oracle_answer": "4"
+      }
+    ],
+    "engine_skip_scalar_summary": [
+      {
+        "family": "solid_volume",
+        "status": "SERVED",
+        "answers": {},
+        "ok": true
+      },
+      {
+        "family": "polygon_area",
+        "status": "SERVED",
+        "answers": {},
+        "ok": true
+      },
+      {
+        "family": "distance_point_plane",
+        "status": "SERVED",
+        "answers": {},
+        "ok": true
+      },
+      {
+        "family": "distance_point_line",
+        "status": "SERVED",
+        "answers": {},
+        "ok": true
+      },
+      {
+        "family": "distance_skew_lines",
+        "status": "SERVED",
+        "answers": {},
+        "ok": true
+      },
+      {
+        "family": "angle_line_plane",
+        "status": "SERVED",
+        "answers": {},
+        "ok": true
+      },
+      {
+        "family": "angle_plane_plane",
+        "status": "SERVED",
+        "answers": {},
+        "ok": true
+      },
+      {
+        "family": "angle_lines",
+        "status": "SERVED",
+        "answers": {},
+        "ok": true
+      },
+      {
+        "family": "construct_section",
+        "status": "SERVED",
+        "answers": {},
+        "ok": true
+      },
+      {
+        "family": "section_area",
+        "status": "SERVED",
+        "answers": {},
+        "ok": true
+      },
+      {
+        "family": "construct_intersection_line",
+        "status": "SERVED",
+        "answers": {},
+        "ok": true
+      },
+      {
+        "family": "circumscribed_sphere_radius",
+        "status": "SERVED",
+        "answers": {},
+        "ok": true
+      },
+      {
+        "family": "curved_solid_surface_area",
+        "status": "SERVED",
+        "answers": {
+          "q1": "90π"
+        },
+        "ok": true
+      },
+      {
+        "family": "curved_solid_volume",
+        "status": "SERVED",
+        "answers": {
+          "q1": "96π"
+        },
+        "ok": true
+      },
+      {
+        "family": "multi_goal_volume_and_distance",
+        "status": "SERVED",
+        "answers": {},
+        "ok": true
+      }
+    ]
+  },
+  "d3_illustrative_invariance_and_refusals": {
+    "distinct_coprime_realizations_verified": true,
+    "realizations": [
+      {
+        "label": "illustrative_pyramid_angle",
+        "status": "SERVED",
+        "answers": {},
+        "point_count": 5
+      },
+      {
+        "label": "illustrative_tri_pyramid",
+        "status": "SERVED",
+        "answers": {},
+        "point_count": 4
+      }
+    ],
+    "renaming_and_reordering_invariant": true,
+    "partial_numeric_no_fabrication": true,
+    "strict_legacy_partial_contradictory_degenerate_refused": true,
+    "goal_substitution_sensitive": true
+  },
+  "d4_oracle_integrity_and_projection": {
+    "oracle_served_and_matched": true,
+    "compare_answers_positive_verdict": "EQUIVALENT",
+    "compare_answers_forged_verdict": "NOT_EQUIVALENT",
+    "forged_rejected_fail_closed": true,
+    "student_zero_leak_teacher_preserved": true
+  },
+  "all_checks_passed": true
+}

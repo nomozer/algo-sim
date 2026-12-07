@@ -33,9 +33,12 @@ def _run_kernel(text: str):
     return kr.status, kr.code
 
 
-def test_v12_similarity_policy_serves_1dof_regular_solids_and_refuses_multi_dof() -> None:
+def test_v12_similarity_policy_serves_1dof_regular_solids_and_refuses_multi_dof(monkeypatch: pytest.MonkeyPatch) -> None:
     """§17 integration: 1-DOF similarity-unique SIMULATE_ONLY solids (D02, D03) serve with UNIT_SIMILARITY_REPRESENTATIVE
-    and answers={}, while multi-DOF underdetermined solids (D01, D04, D05) stay explicitly refused."""
+    and answers={}, while multi-DOF underdetermined solids (D01, D04, D05) never leak answers under Simulation-First
+    and stay explicitly refused under strict legacy mode."""
+    from app.ai.local_geometry_parser import clear_local_geometry_parser_cache
+
     for cid, text in (
         ("D02", "Vẽ hình lập phương ABCD.A'B'C'D'."),
         ("D03", "Dựng hình tứ diện đều ABCD."),
@@ -49,6 +52,16 @@ def test_v12_similarity_policy_serves_1dof_regular_solids_and_refuses_multi_dof(
         assert rd.get("answers") == {}, (cid, rd.get("answers"))
         assert rd.get("scene_configuration", {}).get("kind") == "SIMILARITY_SCALE_ILLUSTRATIVE", (cid, rd)
 
+    for cid, text, _expected_code in (
+        ("D01", "Hãy mô phỏng hình chóp S.ABCD có đáy ABCD là hình vuông và SA vuông góc với đáy.", "AMBIGUOUS_FACT"),
+        ("D04", "Mô phỏng hình lăng trụ đứng ABC.A'B'C' có đáy là tam giác đều.", "AMBIGUOUS_FACT"),
+        ("D05", "Cho hình chóp S.ABC có đáy là tam giác vuông tại B và SA vuông góc với (ABC). Hãy vẽ hình.", "MISSING_DIMENSION"),
+    ):
+        out_on = route_text_input(text, allow_live_ai=False)
+        assert out_on.status != "SERVED" or (out_on.response["route_d"].get("answers") or {}) == {}, (cid, out_on.response)
+
+    monkeypatch.setenv("AXO_SIMULATION_FIRST_MODE", "off")
+    clear_local_geometry_parser_cache()
     for cid, text, expected_code in (
         ("D01", "Hãy mô phỏng hình chóp S.ABCD có đáy ABCD là hình vuông và SA vuông góc với đáy.", "AMBIGUOUS_FACT"),
         ("D04", "Mô phỏng hình lăng trụ đứng ABC.A'B'C' có đáy là tam giác đều.", "AMBIGUOUS_FACT"),

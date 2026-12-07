@@ -1,0 +1,132 @@
+{
+  "schema_version": "workstream-h-projection-zero-leakage/1",
+  "generated_at_utc": "2026-12-07T11:03:57.740264+00:00",
+  "checks_total": 16,
+  "checks_passed": 16,
+  "all_zero_leak_checks_passed": true,
+  "checks": [
+    {
+      "surface": "anonymous_analyze_and_runtime",
+      "analyze_status": 401,
+      "runtime_status": 200,
+      "clean": true
+    },
+    {
+      "surface": "dirA_teacher_miss_internal_preserved",
+      "cache_header": "miss",
+      "answers": {
+        "q1": "2a√5/5"
+      },
+      "clean": true
+    },
+    {
+      "label": "dirA_student_hit",
+      "clean": true,
+      "prohibited_keys": [],
+      "oracle_token_hits": [],
+      "fix03_violations": [],
+      "final_result_steps": [],
+      "audience": "student",
+      "cache_header": "hit"
+    },
+    {
+      "label": "dirA_pending_teacher_hit",
+      "clean": true,
+      "prohibited_keys": [],
+      "oracle_token_hits": [],
+      "fix03_violations": [],
+      "final_result_steps": [],
+      "audience": "student",
+      "cache_header": "hit"
+    },
+    {
+      "surface": "dirA_admin_hit_internal_preserved",
+      "cache_header": "hit",
+      "clean": true
+    },
+    {
+      "label": "dirB_student_miss",
+      "clean": true,
+      "prohibited_keys": [],
+      "oracle_token_hits": [],
+      "fix03_violations": [],
+      "final_result_steps": [],
+      "audience": "student",
+      "cache_header": "miss"
+    },
+    {
+      "surface": "dirB_teacher_hit_unpoisoned",
+      "cache_header": "hit",
+      "answers": {
+        "q1": "4"
+      },
+      "clean": true
+    },
+    {
+      "surface": "simulation_first_qualitative_teacher_zero_fabricated",
+      "clean": true
+    },
+    {
+      "label": "simulation_first_qualitative_student",
+      "clean": true,
+      "prohibited_keys": [],
+      "oracle_token_hits": [],
+      "fix03_violations": [],
+      "final_result_steps": [],
+      "audience": "student"
+    },
+    {
+      "surface": "refusal_payload_student",
+      "status": "REFUSED",
+      "clean": true
+    },
+    {
+      "label": "student_history",
+      "clean": true,
+      "prohibited_keys": [],
+      "oracle_token_hits": [],
+      "fix03_violations": [],
+      "final_result_steps": [],
+      "audience": null
+    },
+    {
+      "label": "student_library_open",
+      "clean": true,
+      "prohibited_keys": [],
+      "oracle_token_hits": [],
+      "fix03_violations": [],
+      "final_result_steps": [],
+      "audience": null
+    },
+    {
+      "surface": "teacher_history_and_library_preserved",
+      "clean": true
+    },
+    {
+      "label": "anonymous_public_share_get",
+      "clean": true,
+      "prohibited_keys": [],
+      "oracle_token_hits": [],
+      "fix03_violations": [],
+      "final_result_steps": [],
+      "audience": "student"
+    },
+    {
+      "label": "student_public_share_get",
+      "clean": true,
+      "prohibited_keys": [],
+      "oracle_token_hits": [],
+      "fix03_violations": [],
+      "final_result_steps": [],
+      "audience": "student"
+    },
+    {
+      "surface": "fix03_tampered_leak_detection_guard",
+      "detected": true,
+      "prohibited_keys_found": [
+        "bundle.route_d.answer"
+      ],
+      "clean": true
+    }
+  ]
+}

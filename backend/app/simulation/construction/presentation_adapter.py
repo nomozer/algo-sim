@@ -20,7 +20,9 @@ from .educational_presentation import (
     _metric_norm_sq,
     _norm_disp,
     append_missing_source_planes_and_collect_init_steps,
+    build_plane_angle_witness,
     classify_and_attach_point_provenance,
+    classify_circle_section_points,
     classify_point_necessity,
     describe_curved_or_solid_goal_observation,
     detect_cone_circumsphere_bisector_witness,
@@ -375,8 +377,13 @@ def _scene_object_from_construction_obj(
     elif obj.object_kind == "quantity":
         base["render"] = "readout"
         ex = val if isinstance(val, dict) else {"text": str(val), "coef": str(val), "dim": 0, "unit": ""}
-        base["value"] = str(ex.get("text") or ex.get("coef") or "")
-        base["exact"] = dict(ex)
+        if ex.get("mode") == "witness_only":
+            base["illustrative_only"] = True
+            base["numeric_answer_determined"] = False
+            base["witness_only"] = True
+        else:
+            base["value"] = str(ex.get("text") or ex.get("coef") or "")
+            base["exact"] = dict(ex)
     else:
         base["render"] = "non_visual"
     return base
@@ -793,12 +800,12 @@ def _append_sphere_and_section_radius_witnesses(
 
     # 3. Dihedral linear angle witness (`op.construct_dihedral_linear_angle`): interior foot + two perpendicular half-plane segments
     for nd in proof_graph.nodes:
-        if nd.producing_operation_id != "op.construct_dihedral_linear_angle" or not nd.output_objects:
+        if nd.producing_operation_id != "op.construct_dihedral_linear_angle":
             continue
         dih_wit = detect_dihedral_linear_angle_witness(frame, proof_graph, nd, all_names)
         if dih_wit is None:
             continue
-        target_oid = nd.output_objects[0]
+        target_oid = nd.output_objects[0] if nd.output_objects else nd.node_id
         foot_id = dih_wit.get("foot_existing_id")
         foot_vec = dih_wit["foot_vec"]
         if not foot_id:
@@ -919,6 +926,7 @@ def _append_sphere_and_section_radius_witnesses(
             }
 
         grounded_rays = 0
+        dih_ray_seg_ids: list[str] = []
         for s_tag, ua, ub, va, vb, us, vs in (
             ("r1", foot_id, tip1_id, foot_vec, tip1_vec, m_sym, tip1_sym),
             ("r2", foot_id, tip2_id, foot_vec, tip2_vec, m_sym, tip2_sym),
@@ -933,6 +941,7 @@ def _append_sphere_and_section_radius_witnesses(
                         ex_seg["perpendicular_witness"] = perp_cert
                     elif isinstance(ex_pw, dict) and ex_pw.get("on") != edge_on_id and "second" not in ex_pw:
                         ex_pw["second"] = perp_cert
+                dih_ray_seg_ids.append(str(ex_seg["id"]) if ex_seg is not None else ub)
                 grounded_rays += 1
                 continue
             seg_id = f"seg_dih_{s_tag}_{ua}_{ub}"
@@ -957,7 +966,10 @@ def _append_sphere_and_section_radius_witnesses(
                 existing_seg_pairs.add(pair_k)
                 existing_seg_by_pair[pair_k] = d_obj
                 extra_by_target.setdefault(target_oid, []).append(seg_id)
+                dih_ray_seg_ids.append(seg_id)
                 grounded_rays += 1
+            else:
+                dih_ray_seg_ids.append(seg_id)
 
         if grounded_rays == 2:
             downstream_const_inputs = {
@@ -1002,6 +1014,15 @@ def _append_sphere_and_section_radius_witnesses(
             "learner_text": d_title,
             "pedagogical_subtitle": d_sub,
             "justification_text": d_just,
+            "angle_witness_meta": {
+                "goal_kind": "dihedral_angle",
+                "edge_id": str(dih_wit["edge_id"]),
+                "foot_id": str(foot_id),
+                "ray1_id": dih_ray_seg_ids[0] if len(dih_ray_seg_ids) > 0 else tip1_id,
+                "ray2_id": dih_ray_seg_ids[1] if len(dih_ray_seg_ids) > 1 else tip2_id,
+                "is_obtuse": bool(dih_wit.get("is_obtuse")),
+                "base_plane_id": str(dih_wit["plane2_id"]),
+            },
         }
         dihedral_node_meta[nd.node_id] = d_meta
         if dih_wit.get("foot_existing_id") is None:
@@ -1335,7 +1356,11 @@ def compile_proof_graph_to_scene3d(
             scene_objs.append(_scene_object_from_construction_obj(obj, proof_graph, points_rat_map, frame.chart_metric, _node_map=node_map, _coord_to_pid=coord_to_pid))
             included_ids.add(oid)
 
-    base_names = learner_display_names(proof_graph, reserved_points=tuple(frame.points))
+    base_names = learner_display_names(
+        proof_graph,
+        reserved_points=tuple(frame.points),
+        problem_text=str(getattr(frame, "problem_text", "") or ""),
+    )
     constituents = derive_section_constituents(proof_graph, base_names)
     for sec_info in constituents["by_section"].values():
         for spec in sec_info["point_specs"]:
@@ -1736,32 +1761,92 @@ def compile_proof_graph_to_scene3d(
                     if pid_g in obj_map and pid_g not in seen_created and pid_g not in raw_vis_objs:
                         raw_vis_objs.insert(0, pid_g)
                 pl_sym_s = _norm_disp(pl_in_sec, all_names)
-                p_syms_list = [gitem["symbol"] for gitem in gen_descs]
-                gens_with_ratio = [gitem for gitem in gen_descs if gitem.get("generator_label")]
-                if gens_with_ratio and len(gens_with_ratio) == len(gen_descs):
-                    same_ratio = len({gitem.get("ratio_label") for gitem in gens_with_ratio}) == 1
-                    gen_list_str = ", ".join(gitem["generator_label"] for gitem in gens_with_ratio)
-                    if same_ratio and gens_with_ratio[0].get("ratio_label") == "trung điểm":
+                circ_pg_obj = next(
+                    (
+                        proof_graph.objects.get(oid)
+                        for oid in pstep.object_ids
+                        if oid in proof_graph.objects and proof_graph.objects[oid].object_kind == "curved_section3"
+                    ),
+                    None,
+                )
+                center_descs: list[dict[str, Any]] = []
+                rim_descs: list[dict[str, Any]] = []
+                if (
+                    circ_pg_obj is not None
+                    and isinstance(circ_pg_obj.exact_value, CurvedSectionWitness)
+                    and circ_pg_obj.exact_value.center is not None
+                    and circ_pg_obj.exact_value.radius_sq is not None
+                ):
+                    pt_vecs_sec = {
+                        str(g["id"]): E.Vec3(*points_rat_map[g["id"]])
+                        for g in gen_descs
+                        if g.get("id") in points_rat_map
+                    }
+                    cls_res = classify_circle_section_points(
+                        pt_vecs_sec,
+                        circ_pg_obj.exact_value.center,
+                        circ_pg_obj.exact_value.radius_sq,
+                        frame.chart_metric,
+                    )
+                    ctr_set = set(cls_res["center_ids"])
+                    rim_set = set(cls_res["boundary_ids"])
+                    for pid_cls, r_lbl in cls_res["roles"].items():
+                        if pid_cls in obj_map:
+                            obj_map[pid_cls]["geometric_role"] = r_lbl
+                            if r_lbl == "circle_center":
+                                obj_map[pid_cls]["role"] = f"Tâm {all_names.get(pid_cls, pid_cls)} của đường tròn thiết diện"
+                    if circ_pg_obj.object_id in obj_map:
+                        obj_map[circ_pg_obj.object_id]["center_id"] = cls_res["center_ids"][0] if cls_res["center_ids"] else None
+                        obj_map[circ_pg_obj.object_id]["boundary_point_ids"] = list(cls_res["boundary_ids"])
+                    for gitem in gen_descs:
+                        if gitem["id"] in ctr_set:
+                            center_descs.append(gitem)
+                        else:
+                            rim_descs.append(gitem)
+                else:
+                    rim_descs = list(gen_descs)
+
+                ctr_sym = center_descs[0]["symbol"] if center_descs else ""
+                rim_syms = [gitem["symbol"] for gitem in rim_descs]
+                rim_gens = [gitem for gitem in rim_descs if gitem.get("generator_label")]
+                if rim_gens and len(rim_gens) == len(rim_descs):
+                    same_ratio = len({gitem.get("ratio_label") for gitem in rim_gens}) == 1
+                    gen_list_str = ", ".join(gitem["generator_label"] for gitem in rim_gens)
+                    ctr_clause = f" tâm {ctr_sym}," if ctr_sym else ""
+                    ctr_sub_note = f"{ctr_sym} là giao điểm của {pl_sym_s} với trục, " if ctr_sym else ""
+                    if same_ratio and rim_gens[0].get("ratio_label") == "trung điểm":
                         curved_pt_override_meta = {
-                            "learner_text": f"Mặt phẳng {pl_sym_s} cắt hình nón theo đường tròn thiết diện qua {', '.join(p_syms_list)}.",
-                            "pedagogical_subtitle": f"{', '.join(p_syms_list)} lần lượt là trung điểm các đường sinh {gen_list_str}.",
-                            "justification_text": f"Vì {pl_sym_s} song song với mặt đáy nên {pl_sym_s} cắt mặt xung quanh theo đường tròn có tâm nằm trên trục và cắt các đường sinh {gen_list_str} tương ứng tại {', '.join(p_syms_list)}.",
+                            "learner_text": f"Mặt phẳng {pl_sym_s} cắt hình nón theo đường tròn thiết diện{ctr_clause} đi qua {', '.join(rim_syms)}.",
+                            "pedagogical_subtitle": f"{ctr_sub_note}{', '.join(rim_syms)} là trung điểm các đường sinh {gen_list_str}.",
+                            "justification_text": f"Vì {pl_sym_s} song song với mặt đáy nên {pl_sym_s} cắt mặt xung quanh theo đường tròn có tâm nằm trên trục và cắt các đường sinh {gen_list_str} tương ứng tại {', '.join(rim_syms)}.",
                         }
                     else:
                         curved_pt_override_meta = {
-                            "learner_text": f"Mặt phẳng {pl_sym_s} cắt hình nón theo đường tròn thiết diện qua {', '.join(p_syms_list)}.",
-                            "pedagogical_subtitle": f"{', '.join(p_syms_list)} thuộc các đường sinh {gen_list_str}.",
-                            "justification_text": f"Do {pl_sym_s} song song với mặt phẳng đáy, giao của {pl_sym_s} với hình nón là đường tròn thiết diện đi qua {', '.join(p_syms_list)} trên {gen_list_str}.",
+                            "learner_text": f"Mặt phẳng {pl_sym_s} cắt hình nón theo đường tròn thiết diện{ctr_clause} đi qua {', '.join(rim_syms)}.",
+                            "pedagogical_subtitle": f"{ctr_sub_note}{', '.join(rim_syms)} thuộc các đường sinh {gen_list_str}.",
+                            "justification_text": f"Do {pl_sym_s} song song với mặt phẳng đáy, giao của {pl_sym_s} với hình nón là đường tròn thiết diện đi qua {', '.join(rim_syms)} trên {gen_list_str}.",
                         }
+                elif ctr_sym and rim_syms:
+                    curved_pt_override_meta = {
+                        "learner_text": f"Mặt phẳng {pl_sym_s} cắt hình nón theo đường tròn thiết diện tâm {ctr_sym}, song song đáy, đi qua {', '.join(rim_syms)}.",
+                        "pedagogical_subtitle": f"{ctr_sym} là tâm đường tròn thiết diện trên trục; {', '.join(rim_syms)} nằm trên đường tròn thiết diện.",
+                    }
+                elif ctr_sym:
+                    curved_pt_override_meta = {
+                        "learner_text": f"Mặt phẳng {pl_sym_s} cắt hình nón theo đường tròn thiết diện tâm {ctr_sym} song song đáy.",
+                        "pedagogical_subtitle": f"{ctr_sym} là tâm đường tròn thiết diện nằm trên trục hình nón.",
+                    }
                 else:
+                    p_syms_list = [gitem["symbol"] for gitem in gen_descs]
                     curved_pt_override_meta = {
                         "learner_text": f"Mặt phẳng {pl_sym_s} cắt hình nón theo đường tròn thiết diện song song đáy qua {', '.join(p_syms_list)}.",
                         "pedagogical_subtitle": f"Thiết diện của {pl_sym_s} và hình nón là đường tròn song song mặt đáy đi qua {', '.join(p_syms_list)}.",
                     }
 
-        new_read_objs = [oid for oid in pstep.object_ids if oid in obj_map and obj_map[oid]["type"] == "quantity"]
+        all_read_objs = [oid for oid in pstep.object_ids if oid in obj_map and obj_map[oid]["type"] == "quantity"]
+        new_read_objs = [oid for oid in all_read_objs if not obj_map[oid].get("witness_only")]
         # Generalized DAG multi-goal folding: attach each `MEASURE_GOAL` readout onto its own supporting construction/relation step
-        if pstep.action_type == "MEASURE_GOAL" and not raw_vis_objs and new_read_objs and formation_steps:
+        if pstep.action_type == "MEASURE_GOAL" and not raw_vis_objs and all_read_objs and formation_steps:
             g_chk = node_map.get(pstep.construction_graph_refs[0]) if pstep.construction_graph_refs else None
             gk_chk = str((g_chk.geometry_context or {}).get("goal_kind") or "") if (g_chk is not None and g_chk.node_type == "GOAL") else ""
             supp_dist: dict[str, int] = {}
@@ -1831,8 +1916,173 @@ def compile_proof_graph_to_scene3d(
 
             if best_tgt_idx is not None:
                 tgt_st = formation_steps[best_tgt_idx]
-                for rid in new_read_objs:
+                has_explicit_dih = any(
+                    nd_d.producing_operation_id == "op.construct_dihedral_linear_angle"
+                    for nd_d in proof_graph.nodes
+                )
+                ang_wit = (
+                    build_plane_angle_witness(frame, proof_graph, g_chk, all_names)
+                    if (g_chk is not None and gk_chk in ("angle_plane_plane", "dihedral_angle") and not has_explicit_dih)
+                    else None
+                )
+                if ang_wit is not None and not tgt_st.get("angle_witness_meta"):
+                    # Emit a dedicated two-ray linear-angle witness step without erasing prior theorem/construction steps
+                    f_id = str(ang_wit["foot_id"])
+                    f_vec = ang_wit["foot_vec"]
+                    t1_id = str(ang_wit["tip1_id"])
+                    t1_vec = ang_wit["tip1_vec"]
+                    t2_id = str(ang_wit["tip2_id"])
+                    t2_vec = ang_wit["tip2_vec"]
+                    raw_e_id = str(ang_wit["edge_id"])
+                    ed_vec = ang_wit["edge_u_dir"]
+
+                    edge_on_id = ""
+                    for so in scene_objs:
+                        if so.get("type") == "segment3" and len(so.get("endpoint_ids") or ()) == 2:
+                            e0, e1 = str(so["endpoint_ids"][0]), str(so["endpoint_ids"][1])
+                            if e0 in points_rat_map and e1 in points_rat_map:
+                                v0, v1 = E.Vec3(*points_rat_map[e0]), E.Vec3(*points_rat_map[e1])
+                                if (v0 - f_vec).cross(ed_vec).is_zero() and (v1 - f_vec).cross(ed_vec).is_zero():
+                                    edge_on_id = str(so["id"])
+                                    break
+                    if not edge_on_id and raw_e_id in obj_map:
+                        edge_on_id = raw_e_id
+
+                    seg_by_pair: dict[frozenset[str], dict[str, Any]] = {
+                        frozenset(str(x) for x in (so.get("endpoint_ids") or ())): so
+                        for so in scene_objs
+                        if so.get("type") == "segment3" and len(so.get("endpoint_ids") or ()) == 2
+                    }
+                    prior_vis_ang = set(cumulative_visible)
+                    ray_seg_ids: list[str] = []
+                    created_ray_ids: list[str] = []
+                    for r_tag, tip_id_r, tip_vec_r, pl_r_id in (
+                        ("r1", t1_id, t1_vec, ang_wit["plane1_id"]),
+                        ("r2", t2_id, t2_vec, ang_wit["plane2_id"]),
+                    ):
+                        pair_k = frozenset((f_id, tip_id_r))
+                        ex_so = seg_by_pair.get(pair_k)
+                        v_ray_r = tip_vec_r - f_vec
+                        pw_cert = None
+                        if edge_on_id and _metric_dot(ed_vec, v_ray_r, frame.chart_metric) == 0:
+                            pw_cert = {
+                                "from": tip_id_r,
+                                "foot_id": f_id,
+                                "foot": [str(f_vec.x), str(f_vec.y), str(f_vec.z)],
+                                "on": edge_on_id,
+                                "relation": "line_perp_line",
+                                "marker": {
+                                    "u": [str(ed_vec.x), str(ed_vec.y), str(ed_vec.z)],
+                                    "v": [str(v_ray_r.x), str(v_ray_r.y), str(v_ray_r.z)],
+                                },
+                                "certificate": certificates.CERTIFICATE_SCHEMA,
+                                "status": "PROVEN",
+                                "rule": "dihedral_ray_perp_edge",
+                                "metric_spd": True,
+                                "can_present_as_proven": True,
+                            }
+                        if ex_so is not None:
+                            sid_r = str(ex_so["id"])
+                            if pw_cert is not None and not ex_so.get("perpendicular_witness"):
+                                ex_so["perpendicular_witness"] = pw_cert
+                        else:
+                            sid_r = f"seg_ang_{r_tag}_{f_id}_{tip_id_r}"
+                            if sid_r not in obj_map:
+                                f_s_r = _norm_disp(f_id, all_names)
+                                t_s_r = _norm_disp(tip_id_r, all_names)
+                                all_names[sid_r] = f"{f_s_r}{t_s_r}"
+                                new_so = _add_aux_segment_obj(
+                                    scene_objs, included_ids, seg_id=sid_r, ua=f_id, ub=tip_id_r,
+                                    va=f_vec, vb=tip_vec_r, label=f"Tia {f_s_r}{t_s_r}",
+                                    notation=f"{f_s_r}{t_s_r}", role=f"Tia {f_s_r}{t_s_r} vuông góc giao tuyến trong {_norm_disp(pl_r_id, all_names)}",
+                                    producer="dihedral_linear_angle_witness",
+                                    display_group=["construction", "dihedral_witness"],
+                                    formation_roles=["CONSTRUCT_AUXILIARY_GEOMETRY"],
+                                    proof_node_id=g_chk.node_id, authoritative=False,
+                                )
+                                if pw_cert is not None:
+                                    new_so["perpendicular_witness"] = pw_cert
+                                obj_map[sid_r] = new_so
+                                seen_created.add(sid_r)
+                                created_ray_ids.append(sid_r)
+                                if sid_r not in cumulative_visible:
+                                    cumulative_visible.append(sid_r)
+                        ray_seg_ids.append(sid_r)
+
+                    for rid in all_read_objs:
+                        seen_created.add(rid)
+
+                    a_title, a_sub, a_just = normalize_three_tier_step_copy(
+                        ang_wit["learner_text"],
+                        ang_wit["pedagogical_subtitle"],
+                        ang_wit["justification_text"],
+                    )
+                    focused_ang = list(
+                        dict.fromkeys(
+                            x for x in [f_id, raw_e_id, *ray_seg_ids, t1_id, t2_id]
+                            if x in obj_map and obj_map[x].get("type") not in ("solid", "curved_solid")
+                        )
+                    )
+                    deps_ang = [
+                        x for x in dict.fromkeys([f_id, raw_e_id, t1_id, t2_id, *(r for r in ray_seg_ids if r not in created_ray_ids)])
+                        if x in prior_vis_ang
+                    ]
+                    ang_meta = {
+                        "goal_kind": ang_wit["goal_kind"],
+                        "edge_id": raw_e_id,
+                        "foot_id": f_id,
+                        "ray1_id": ray_seg_ids[0] if len(ray_seg_ids) > 0 else t1_id,
+                        "ray2_id": ray_seg_ids[1] if len(ray_seg_ids) > 1 else t2_id,
+                        "is_obtuse": bool(ang_wit["is_obtuse"]),
+                        "base_plane_id": ang_wit.get("base_plane_id"),
+                    }
+                    pstep_idx += 1
+                    ev_objs_ang = [*created_ray_ids, *new_read_objs] if (created_ray_ids or new_read_objs) else list(focused_ang)
+                    events.append(
+                        {
+                            "step_index": pstep_idx,
+                            "action": "CREATE" if created_ray_ids else "HIGHLIGHT",
+                            "object": ev_objs_ang[0] if ev_objs_ang else None,
+                            "objects": ev_objs_ang,
+                            "depends": list(deps_ang),
+                            "explanation": a_title,
+                            "semantic_kind": "GEOMETRY_CONSTRUCTION",
+                            **({"pedagogical_subtitle": a_sub} if a_sub else {}),
+                            **({"justification_text": a_just} if a_just else {}),
+                            "learner_text": a_title,
+                        }
+                    )
+                    formation_steps.append(
+                        {
+                            "step_index": pstep_idx,
+                            "step_id": f"{pstep.step_id}_linear_angle",
+                            "coordinate_frame_id": construction_continuity.CANONICAL_COORDINATE_FRAME_ID,
+                            "visible_ids": list(cumulative_visible),
+                            "readout_ids": list(new_read_objs),
+                            "focus_ids": list(focused_ang),
+                            "depends_on": list(deps_ang),
+                            "visible_prerequisites": list(deps_ang),
+                            "preconditions": list((pstep.explanation_evidence.get("preconditions") or [])),
+                            "created_ids": [*created_ray_ids, *new_read_objs],
+                            "reused_ids": list(deps_ang),
+                            "highlighted_ids": list(focused_ang),
+                            "retired_ids": [],
+                            "verification_refs": [f"proof_node:{ref}" for ref in pstep.construction_graph_refs],
+                            "semantic_kind": "GEOMETRY_CONSTRUCTION",
+                            "presentation_role": "CONSTRUCTION",
+                            "pedagogical_category": "derived",
+                            "formation_roles": ["CONSTRUCT_AUXILIARY_GEOMETRY"],
+                            "angle_witness_meta": ang_meta,
+                            **({"pedagogical_subtitle": a_sub} if a_sub else {}),
+                            **({"justification_text": a_just} if a_just else {}),
+                            "learner_text": a_title,
+                        }
+                    )
+                    continue
+
+                for rid in all_read_objs:
                     seen_created.add(rid)
+                for rid in new_read_objs:
                     if rid not in tgt_st["readout_ids"]:
                         tgt_st["readout_ids"].append(rid)
                     if rid not in tgt_st["created_ids"]:
@@ -2074,6 +2324,10 @@ def compile_proof_graph_to_scene3d(
                         new_vis_objs.insert(idx_t, ex_id)
                     else:
                         new_vis_objs.append(ex_id)
+        if parent_node is not None:
+            for ex_id in extra_witnesses_by_target.get(parent_node.node_id, ()):
+                if ex_id in obj_map and ex_id not in seen_created and ex_id not in new_vis_objs:
+                    new_vis_objs.append(ex_id)
         for oid in [*new_vis_objs, *new_read_objs]:
             for dep in obj_map[oid].get("depends") or ():
                 if dep in obj_map and dep not in seen_created and dep not in deferred_sec_pt_to_seg and obj_map[dep]["type"] != "quantity":
@@ -2096,11 +2350,14 @@ def compile_proof_graph_to_scene3d(
         step_learner_text = pstep.learner_text
         step_sub: str | None = None
         step_just: str | None = None
+        step_angle_meta: dict[str, Any] | None = None
         if parent_node is not None and parent_node.node_id in dihedral_node_meta and not curved_pt_override_meta:
             dm = dihedral_node_meta[parent_node.node_id]
             step_learner_text = dm.get("learner_text") or step_learner_text
             step_sub = dm.get("pedagogical_subtitle") or step_sub
             step_just = dm.get("justification_text") or step_just
+            if isinstance(dm.get("angle_witness_meta"), dict):
+                step_angle_meta = dict(dm["angle_witness_meta"])
         for oid in new_vis_objs:
             if oid in witness_step_meta and oid not in superseded_dihedral_helpers:
                 wm = witness_step_meta[oid]
@@ -2163,11 +2420,11 @@ def compile_proof_graph_to_scene3d(
         gp_list: list[dict[str, Any]] = []
         f_roles: list[str] = []
 
-        if pstep.action_type == "MEASURE_GOAL" or new_read_objs:
+        if new_read_objs:
             skind = "FINAL_RESULT"
             pres_role = "OBSERVATION"
             ev_act = "READOUT"
-            ev_obj = new_read_objs[0] if new_read_objs else None
+            ev_obj = new_read_objs[0]
             # Enrich GOAL observation wording specifically from scene geometry & source premises
             g_node = node_map.get(pstep.construction_graph_refs[0]) if pstep.construction_graph_refs else None
             if g_node is not None and g_node.node_type == "GOAL":
@@ -2198,9 +2455,15 @@ def compile_proof_graph_to_scene3d(
                 f_roles = ["CLOSE_SECTION"]
             elif any(obj_map.get(x, {}).get("surface_role") == "SECTION_REGION" for x in new_vis_objs):
                 f_roles = ["CONSTRUCT_CUTTING_OBJECT"]
-            # Ensure non-empty highlight/delta on derived relation steps
+            # Ensure non-empty highlight/delta on derived relation steps (without dragging in whole solid)
             if ev_act == "HIGHLIGHT" and not hi_ids:
-                hi_ids = [oid for oid in reused if oid in prior_set][:4] or [oid for oid in cumulative_visible if obj_map[oid].get("type") in ("point3", "segment3", "solid", "curved_solid")][:3]
+                hi_ids = [
+                    oid for oid in reused
+                    if oid in prior_set and obj_map.get(oid, {}).get("type") not in ("solid", "curved_solid")
+                ][:4] or [
+                    oid for oid in cumulative_visible
+                    if obj_map[oid].get("type") in ("point3", "segment3", "section")
+                ][:3]
 
         der_sub, der_just = _derive_step_pedagogical_metadata(
             pstep, parent_node, step_learner_text, obj_map, proof_graph, all_names
@@ -2213,11 +2476,18 @@ def compile_proof_graph_to_scene3d(
         )
 
         non_superseded_vis = [oid for oid in new_vis_objs if oid not in superseded_dihedral_helpers]
-        hi_ids_clean = [eid for eid in hi_ids if eid not in superseded_dihedral_helpers]
+        hi_ids_clean = [
+            eid for eid in hi_ids
+            if eid not in superseded_dihedral_helpers
+            and not (obj_map.get(eid, {}).get("type") in ("solid", "curved_solid") and eid not in new_vis_objs)
+        ]
         if non_superseded_vis:
             focus_ids_clean = list(non_superseded_vis)
         elif new_read_objs or hi_ids_clean:
-            focus_ids_clean = list(new_read_objs or hi_ids_clean)
+            focus_ids_clean = [
+                oid for oid in (new_read_objs or hi_ids_clean)
+                if not (obj_map.get(oid, {}).get("type") in ("solid", "curved_solid") and oid not in new_vis_objs)
+            ]
         else:
             focus_ids_clean = [
                 oid for oid in (reused or cumulative_visible)
@@ -2283,6 +2553,7 @@ def compile_proof_graph_to_scene3d(
                 "pedagogical_category": ped_cat,
                 **({"formation_roles": f_roles} if f_roles else {}),
                 **({"geometry_progress": gp_list} if gp_list else {}),
+                **({"angle_witness_meta": step_angle_meta} if step_angle_meta else {}),
                 **({"pedagogical_subtitle": step_sub} if step_sub else {}),
                 **({"justification_text": step_just} if step_just else {}),
                 "learner_text": step_learner_text,
@@ -2570,6 +2841,16 @@ def compile_proof_graph_to_scene3d(
             elif sph_built_step < last_step_idx and o.get("type") in ("plane3", "line3"):
                 hide_after = sph_built_step
                 lifecycle_reason = "retired_after_circumsphere_built"
+        elif (
+            v_role == "construction_helper"
+            and o.get("origin") != "given"
+            and o.get("type") in ("plane3", "line3")
+            and active_steps
+        ):
+            max_helper_act = max(max(active_steps), obj_max_dep_consumer_step.get(oid, first_step))
+            if max_helper_act < last_step_idx:
+                hide_after = max_helper_act
+                lifecycle_reason = "retired_after_helper_consumed"
 
         # Cross-goal retirement: any derived helper / plane owned strictly by earlier goals ends when its last owning goal ends
         if (
@@ -2633,6 +2914,22 @@ def compile_proof_graph_to_scene3d(
         "formation": {"steps": formation_steps},
         "free_objects": [],
         "unused_auxiliary_ids": [],
+        "semantic_presentation_contract": {
+            "schema_version": "semantic-presentation-contract/1",
+            "authoritative_pedagogy": True,
+            "retired_plane_label_policy": "hide_with_plane",
+            "focus_policy": "step_contract_only",
+            "object_roles": {
+                str(o["id"]): {
+                    "type": o.get("type"),
+                    "origin": o.get("origin"),
+                    "visual_role": o.get("visual_role"),
+                    **({"geometric_role": o["geometric_role"]} if o.get("geometric_role") else {}),
+                }
+                for o in scene_objs
+                if o.get("id") and o.get("type") != "quantity"
+            },
+        },
         "diagnostics": {
             "source_proof_graph_id": proof_graph.graph_id,
             "source_presentation_graph_id": presentation_graph.graph_id,
@@ -2645,8 +2942,13 @@ def compile_proof_graph_to_scene3d(
         "chart_metric": [list(r) for r in frame.chart_metric_strs],
         "length_unit": eff_unit,
     }
+    saved_retired_by_step = {i: list(st.get("retired_ids") or ()) for i, st in enumerate(formation_steps)}
     _apply_learner_names(scene3d, all_names)
     construction_continuity.enrich_construction_continuity(scene3d)
+    # Restore lifecycle `retired_ids` wiped by continuity enrichment (without breaking continuity fields)
+    for i, st in enumerate(formation_steps):
+        if i in saved_retired_by_step:
+            st["retired_ids"] = list(saved_retired_by_step[i])
     # Re-apply learner names AFTER enrich_construction_continuity so step_summary.what/result/inputs never retain raw tokens
     _apply_learner_names(scene3d, all_names)
     classify_and_attach_point_provenance(frame, proof_graph, scene3d, all_names)
@@ -2770,25 +3072,66 @@ def validate_presentation_step_graph(
     }
 
 
+def _compiled_scene_step_distinctness_signature(scene: dict[str, Any]) -> tuple[tuple[str, ...], tuple[tuple[str, tuple[str, ...], tuple[str, ...]], ...]]:
+    """Canonical student-facing step sequence signature for detecting disguised duplicate alternative plans."""
+    by_id = {str(o.get("id")): o for o in (scene.get("objects") or ()) if o.get("id")}
+    steps = list((scene.get("formation") or {}).get("steps") or ())
+    text_sig: list[str] = []
+    full_sig: list[tuple[str, tuple[str, ...], tuple[str, ...]]] = []
+    for st in steps:
+        norm_txt = re.sub(r"\s+", " ", str(st.get("learner_text") or "").strip().lower()).rstrip(".")
+        c_non_qty = tuple(
+            sorted(
+                str(x)
+                for x in (st.get("created_ids") or ())
+                if by_id.get(str(x), {}).get("type") != "quantity"
+            )
+        )
+        f_non_qty = tuple(
+            sorted(
+                str(x)
+                for x in (st.get("focus_ids") or ())
+                if by_id.get(str(x), {}).get("type") != "quantity"
+            )
+        )
+        text_sig.append(norm_txt)
+        full_sig.append((norm_txt, c_non_qty, f_non_qty))
+    return tuple(text_sig), tuple(full_sig)
+
+
 def validate_multiplan_switching(
     frame: InitialGeometryFrame,
     plans: tuple[Any, ...],
     *,
     compiled_scenes: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    """Compile and audit all multi-plan Scene3D switch invariants."""
+    """Compile and audit all multi-plan Scene3D switch invariants (including disguised duplicate plan detection)."""
     if not plans:
-        return {"valid": False, "issues": ["empty plans list"], "plan_bundles": []}
+        return {
+            "valid": False,
+            "issues": ["empty plans list"],
+            "classified_issues": [{"code": "MULTIPLAN_SWITCH_INVARIANT_ERROR", "severity": "MAJOR", "detail": "empty plans list"}],
+            "severity_counts": {"CRITICAL": 0, "MAJOR": 1, "MINOR": 0},
+            "max_severity": "MAJOR",
+            "plan_bundles": [],
+        }
 
     bundles: list[dict[str, Any]] = []
     issues: list[str] = []
+    classified_issues: list[dict[str, str]] = []
     answers: set[str] = set()
     given_sets: list[frozenset[str]] = []
+    scene_step_sigs: list[tuple[tuple[str, ...], tuple[tuple[str, tuple[str, ...], tuple[str, ...]], ...]]] = []
+
+    def _add_mp_issue(code: str, sev: str, msg: str) -> None:
+        issues.append(msg)
+        classified_issues.append({"code": code, "severity": sev, "detail": msg})
 
     for idx, plan in enumerate(plans):
         pres_check = validate_presentation_step_graph(plan.proof_graph, plan.presentation_graph)
         if not pres_check["valid"]:
-            issues.extend(f"plan_{idx + 1}: {x}" for x in pres_check["issues"])
+            for x in pres_check["issues"]:
+                _add_mp_issue("MULTIPLAN_SWITCH_INVARIANT_ERROR", "MAJOR", f"plan_{idx + 1}: {x}")
         if compiled_scenes is not None and idx < len(compiled_scenes):
             scene = compiled_scenes[idx]
         else:
@@ -2797,7 +3140,11 @@ def validate_multiplan_switching(
             plan.proof_graph, frame.chart_metric, scene3d=scene, strict_node_replay=True
         )
         if not rep.passed:
-            issues.append(f"plan_{idx + 1} failed L0-L4 Scene3D verification: {rep.failure_code}")
+            _add_mp_issue(
+                "MULTIPLAN_L0_L4_FAILURE",
+                "CRITICAL",
+                f"plan_{idx + 1} failed L0-L4 Scene3D verification: {rep.failure_code}",
+            )
 
         answers.add(str(plan.answer))
         omitted_orphans = set((scene.get("diagnostics") or {}).get("omitted_unnecessary_points") or ())
@@ -2806,20 +3153,33 @@ def validate_multiplan_switching(
         )
         missing_frame_pts = set(frame.points.keys()) - given_core_ids - omitted_orphans
         if missing_frame_pts:
-            issues.append(f"plan_{idx + 1} dropped given frame points: {sorted(missing_frame_pts)}")
+            _add_mp_issue(
+                "MULTIPLAN_SWITCH_INVARIANT_ERROR",
+                "MAJOR",
+                f"plan_{idx + 1} dropped given frame points: {sorted(missing_frame_pts)}",
+            )
         given_sets.append(given_core_ids)
 
         scene_ids = {o["id"] for o in scene["objects"]}
         for step in scene["formation"]["steps"]:
             for vis in step.get("visible_ids", []):
                 if vis not in scene_ids:
-                    issues.append(f"plan_{idx + 1} step {step['step_id']} references missing object {vis!r}")
+                    _add_mp_issue(
+                        "MULTIPLAN_SWITCH_INVARIANT_ERROR",
+                        "MAJOR",
+                        f"plan_{idx + 1} step {step['step_id']} references missing object {vis!r}",
+                    )
             for hi in step.get("highlighted_ids", []):
                 if hi not in scene_ids:
-                    issues.append(f"plan_{idx + 1} step {step['step_id']} highlights non-existent {hi!r}")
+                    _add_mp_issue(
+                        "MULTIPLAN_SWITCH_INVARIANT_ERROR",
+                        "MAJOR",
+                        f"plan_{idx + 1} step {step['step_id']} highlights non-existent {hi!r}",
+                    )
         if scene.get("chart_metric") != [list(r) for r in frame.chart_metric_strs]:
-            issues.append(f"plan_{idx + 1} altered chart_metric")
+            _add_mp_issue("MULTIPLAN_L0_L4_FAILURE", "CRITICAL", f"plan_{idx + 1} altered chart_metric")
 
+        scene_step_sigs.append(_compiled_scene_step_distinctness_signature(scene))
         bundles.append(
             {
                 "plan_rank": plan.rank,
@@ -2836,12 +3196,40 @@ def validate_multiplan_switching(
         )
 
     if len(answers) != 1:
-        issues.append(f"Alternative plans produced conflicting mathematical answers: {sorted(answers)}")
+        _add_mp_issue(
+            "MULTIPLAN_ANSWER_MISMATCH",
+            "CRITICAL",
+            f"Alternative plans produced conflicting mathematical answers: {sorted(answers)}",
+        )
     if len(set(given_sets)) != 1:
-        issues.append("Given object set changed when switching plans")
+        _add_mp_issue(
+            "MULTIPLAN_SWITCH_INVARIANT_ERROR",
+            "MAJOR",
+            "Given object set changed when switching plans",
+        )
     pg_ids = [b["source_proof_graph_id"] for b in bundles]
     if len(pg_ids) != len(set(pg_ids)):
-        issues.append("Duplicate source_proof_graph_id across alternative plan bundles")
+        _add_mp_issue(
+            "DISGUISED_DUPLICATE_PLAN",
+            "MAJOR",
+            "Duplicate source_proof_graph_id across alternative plan bundles",
+        )
+
+    for i in range(len(scene_step_sigs)):
+        for j in range(i + 1, len(scene_step_sigs)):
+            txt_i, full_i = scene_step_sigs[i]
+            txt_j, full_j = scene_step_sigs[j]
+            if txt_i and (txt_i == txt_j or full_i == full_j):
+                _add_mp_issue(
+                    "DISGUISED_DUPLICATE_PLAN",
+                    "MAJOR",
+                    f"DISGUISED_DUPLICATE_PLAN: plan_{i + 1} and plan_{j + 1} compile to identical student-facing step sequences",
+                )
+
+    sev_counts = {"CRITICAL": 0, "MAJOR": 0, "MINOR": 0}
+    for ci in classified_issues:
+        sev_counts[ci["severity"]] = sev_counts.get(ci["severity"], 0) + 1
+    max_sev = "CRITICAL" if sev_counts["CRITICAL"] > 0 else ("MAJOR" if sev_counts["MAJOR"] > 0 else "NONE")
 
     parity_verified = bool(
         len(answers) == 1
@@ -2853,6 +3241,9 @@ def validate_multiplan_switching(
         "valid": len(issues) == 0,
         "issue_count": len(issues),
         "issues": issues,
+        "classified_issues": classified_issues,
+        "severity_counts": sev_counts,
+        "max_severity": max_sev,
         "plans_count": len(bundles),
         "unique_answer": next(iter(answers)) if len(answers) == 1 else None,
         "answer_parity_verified": parity_verified,
@@ -3210,9 +3601,10 @@ def _infer_plan_method_label(
     seen_labels: set[str],
     *,
     reserved_points: tuple[str, ...] = (),
+    problem_text: str = "",
 ) -> str:
     """Derive a concise, mathematically grounded Vietnamese method label distinguishing alternative plans."""
-    names = learner_display_names(proof_graph, reserved_points=reserved_points)
+    names = learner_display_names(proof_graph, reserved_points=reserved_points, problem_text=problem_text)
     sym = lambda oid: names.get(oid, oid)  # noqa: E731
     ops: list[str] = []
     op_nodes: dict[str, list[Any]] = {}
@@ -3329,7 +3721,42 @@ def _infer_plan_method_label(
     return lbl
 
 
-_BUNDLE_SCENE_CACHE: dict[tuple[str, str, str, str], dict[str, Any]] = {}
+_BUNDLE_SCENE_CACHE: dict[tuple[str, str, str, str], tuple[dict[str, Any], dict[str, Any], float]] = {}
+
+
+def _validate_and_cache_bundle_scene(
+    frame: InitialGeometryFrame,
+    plan: Any,
+    *,
+    metric_sig: str,
+    eff_u: str | None,
+    pt_sig: str,
+) -> tuple[dict[str, Any], dict[str, Any], float]:
+    """Deterministically compile, validate, and cache `(scene3d, val_rep, val_ms)` by proof/presentation hash."""
+    import time
+
+    ckey = (graph_sha256(plan.proof_graph), presentation_sha256(plan.presentation_graph), metric_sig, f"{frame.length_unit}:{eff_u}:{pt_sig}")
+    cached = _BUNDLE_SCENE_CACHE.get(ckey)
+    if isinstance(cached, tuple) and len(cached) == 3:
+        return copy.deepcopy(cached[0]), copy.deepcopy(cached[1]), float(cached[2])
+    sc = compile_proof_graph_to_scene3d(frame, plan.proof_graph, plan.presentation_graph)
+    t_val0 = time.perf_counter()
+    val_rep = validate_student_presentation_output(sc, frame, plan.proof_graph, strict=False)
+    if not val_rep["valid"]:
+        # Bounded 1-step safe prose/diagnostic recovery (never mutates exact geometry or answer values)
+        fatal_codes = {"CONTINUITY_OR_MONOTONICITY_ERROR", "STUDENT_ANSWER_LEAK", "UNVERIFIED_WITNESS_GEOMETRY", "ORPHAN_POINTS_PRESENT"}
+        if not any(iss.get("code") in fatal_codes for iss in val_rep["issues"]):
+            for st in (sc.get("formation") or {}).get("steps") or ():
+                lt = str(st.get("learner_text") or "").strip()
+                sub = str(st.get("pedagogical_subtitle") or "").strip()
+                if sub and sub == lt:
+                    st.pop("pedagogical_subtitle", None)
+            val_rep = validate_student_presentation_output(sc, frame, plan.proof_graph, strict=False)
+    val_ms = round((time.perf_counter() - t_val0) * 1000.0, 3)
+    if len(_BUNDLE_SCENE_CACHE) >= 256:
+        _BUNDLE_SCENE_CACHE.pop(next(iter(_BUNDLE_SCENE_CACHE)))
+    _BUNDLE_SCENE_CACHE[ckey] = (copy.deepcopy(sc), copy.deepcopy(val_rep), val_ms)
+    return sc, val_rep, val_ms
 
 
 def compile_multiplan_scene3d_bundle(
@@ -3337,8 +3764,6 @@ def compile_multiplan_scene3d_bundle(
     plans: tuple[Any, ...],
 ) -> dict[str, Any]:
     """Build multi-plan Scene3D response payload ready for `Scene3DExplorer.tsx` consumption."""
-    import time
-
     plan_payloads = []
     seen_method_labels: set[str] = set()
     base_plan = plans[0] if plans else None
@@ -3347,29 +3772,13 @@ def compile_multiplan_scene3d_bundle(
     pt_sig = str(len(frame.problem_text or ""))
     val_summaries: list[dict[str, Any]] = []
     for idx, p in enumerate(plans):
-        ckey = (graph_sha256(p.proof_graph), presentation_sha256(p.presentation_graph), metric_sig, f"{frame.length_unit}:{eff_u}:{pt_sig}")
-        cached_sc = _BUNDLE_SCENE_CACHE.get(ckey)
-        if cached_sc is not None:
-            sc = copy.deepcopy(cached_sc)
-        else:
-            sc = compile_proof_graph_to_scene3d(frame, p.proof_graph, p.presentation_graph)
-            if len(_BUNDLE_SCENE_CACHE) >= 256:
-                _BUNDLE_SCENE_CACHE.pop(next(iter(_BUNDLE_SCENE_CACHE)))
-            _BUNDLE_SCENE_CACHE[ckey] = copy.deepcopy(sc)
-        t_val0 = time.perf_counter()
-        val_rep = validate_student_presentation_output(sc, frame, p.proof_graph, strict=False)
-        if not val_rep["valid"]:
-            # Bounded 1-step safe prose/diagnostic recovery (never mutates exact geometry or answer values)
-            fatal_codes = {"CONTINUITY_OR_MONOTONICITY_ERROR", "STUDENT_ANSWER_LEAK", "UNVERIFIED_WITNESS_GEOMETRY", "ORPHAN_POINTS_PRESENT"}
-            if not any(iss.get("code") in fatal_codes for iss in val_rep["issues"]):
-                for st in (sc.get("formation") or {}).get("steps") or ():
-                    lt = str(st.get("learner_text") or "").strip()
-                    sub = str(st.get("pedagogical_subtitle") or "").strip()
-                    if sub and sub == lt:
-                        st.pop("pedagogical_subtitle", None)
-                val_rep = validate_student_presentation_output(sc, frame, p.proof_graph, strict=False)
-        val_ms = round((time.perf_counter() - t_val0) * 1000.0, 3)
-        mlabel = _infer_plan_method_label(p.proof_graph, p.rank, seen_method_labels, reserved_points=tuple(frame.points))
+        sc, val_rep, val_ms = _validate_and_cache_bundle_scene(
+            frame, p, metric_sig=metric_sig, eff_u=eff_u, pt_sig=pt_sig
+        )
+        mlabel = _infer_plan_method_label(
+            p.proof_graph, p.rank, seen_method_labels, reserved_points=tuple(frame.points),
+            problem_text=str(getattr(frame, "problem_text", "") or ""),
+        )
         alt_cls = "primary_verified_method" if idx == 0 else classify_alternative_plan_pair(base_plan, p)
         if idx >= 2 and alt_cls != "different_mathematical_method":
             if any(classify_alternative_plan_pair(prev, p) == "symmetric_construction_variant" for prev in plans[1:idx]):
@@ -3419,12 +3828,22 @@ def compile_single_verified_plan_payload(
 ) -> dict[str, Any]:
     """Compile and verify a standalone verified plan payload for internal first-plan readiness (Option D)."""
     pres_check = validate_presentation_step_graph(plan.proof_graph, plan.presentation_graph)
-    sc = compile_proof_graph_to_scene3d(frame, plan.proof_graph, plan.presentation_graph)
-    mlabel = _infer_plan_method_label(plan.proof_graph, plan.rank, set(), reserved_points=tuple(frame.points))
+    metric_sig = repr(frame.chart_metric_strs)
+    eff_u, _ = resolve_effective_display_length_unit(frame)
+    pt_sig = str(len(frame.problem_text or ""))
+    sc, val_rep, val_ms = _validate_and_cache_bundle_scene(
+        frame, plan, metric_sig=metric_sig, eff_u=eff_u, pt_sig=pt_sig
+    )
+    mlabel = _infer_plan_method_label(
+        plan.proof_graph, plan.rank, set(), reserved_points=tuple(frame.points),
+        problem_text=str(getattr(frame, "problem_text", "") or ""),
+    )
     alt_cls = "primary_verified_method" if plan_index == 1 else "alternative_construction_chain"
     diag = sc.setdefault("diagnostics", {})
     diag["method_label"] = mlabel
     diag["alternative_method_classification"] = alt_cls
+    diag["student_presentation_validation"] = val_rep
+    diag["validator_overhead_ms"] = val_ms
     rep = verify_full_proof_and_scene(plan.proof_graph, frame.chart_metric, scene3d=sc, strict_node_replay=True)
     aux_count = len([o for o in plan.proof_graph.objects.values() if o.origin == "AUXILIARY_CONSTRUCTION"])
     auth_steps = len((sc.get("formation") or {}).get("steps") or plan.presentation_graph.steps)
@@ -3493,13 +3912,18 @@ def _expand_equivalent_answer_forms(raw_tok: str) -> tuple[str, ...]:
         core = s[:-1].strip()
         if core:
             forms.append(f"{core} độ")
-    # Radical notation variants: sqrt(k) <-> √k, a/√b <-> a√b/b
-    m_rad_frac = re.fullmatch(r"([0-9]*)/√([0-9]+)", s)
+    # Radical notation variants: sqrt(k) <-> √k, a/√b <-> a√b/b (with optional symbolic scale `a`)
+    m_rad_frac = re.fullmatch(r"([0-9]*a?)/√([0-9]+)", s)
     if m_rad_frac:
-        num = m_rad_frac.group(1) or "1"
+        coeff = m_rad_frac.group(1) or ""
         rad = m_rad_frac.group(2)
-        forms.append(f"{'' if num == '1' else num}√{rad}/{rad}")
-        forms.append(f"sqrt({rad})" if num == "1" else f"{num}/sqrt({rad})")
+        prefix = "" if coeff in ("", "1") else coeff
+        forms.append(f"{prefix}√{rad}/{rad}")
+        if prefix.endswith("a") and len(prefix) > 1:
+            forms.append(f"{prefix[:-1]}√{rad}a/{rad}")
+        elif prefix == "a":
+            forms.append(f"√{rad}a/{rad}")
+        forms.append(f"sqrt({rad})" if not prefix else f"{prefix}/sqrt({rad})")
     m_rat = re.fullmatch(r"(-?[0-9]+)/([0-9]+)", s)
     if m_rat:
         try:
@@ -3517,17 +3941,505 @@ def _expand_equivalent_answer_forms(raw_tok: str) -> tuple[str, ...]:
                 forms.append(dec)
         except Exception:
             pass
-    elif "√" in s:
+    else:
+        m_sym_rat = re.fullmatch(r"(-?[0-9]*)a/([0-9]+)", s)
+        if m_sym_rat:
+            try:
+                num_i = int(m_sym_rat.group(1) or "1")
+                den_i = int(m_sym_rat.group(2))
+                fr = Fraction(num_i, den_i)
+                if fr.denominator == 1:
+                    forms.append("a" if fr.numerator == 1 else f"{fr.numerator}a")
+                else:
+                    coeff_str = "" if fr.numerator == 1 else ("-" if fr.numerator == -1 else str(fr.numerator))
+                    forms.append(f"{coeff_str}a/{fr.denominator}")
+                    tmp = fr.denominator
+                    while tmp % 2 == 0:
+                        tmp //= 2
+                    while tmp % 5 == 0:
+                        tmp //= 5
+                    if tmp == 1:
+                        forms.append(f"{float(fr):g}a")
+            except Exception:
+                pass
+    if "√" in s:
         forms.append(re.sub(r"√([0-9]+)", r"sqrt(\1)", s))
+    # Algebraic commutation & grouping variants: c*a^p*√k/d <-> c*√k*a^p/d <-> (c*a^p*√k)/d <-> (c*√k/d)a^p
+    m_alg_a_rad = re.fullmatch(r"([0-9]*)a(²|³)?√([0-9]+)(?:/([0-9]+))?", s)
+    if m_alg_a_rad:
+        c_p, pw, rad_k, den_k = m_alg_a_rad.group(1) or "", m_alg_a_rad.group(2) or "", m_alg_a_rad.group(3), m_alg_a_rad.group(4)
+        div_s = f"/{den_k}" if den_k else ""
+        forms.append(f"{c_p}√{rad_k}a{pw}{div_s}")
+        if den_k:
+            forms.append(f"({c_p}a{pw}√{rad_k})/{den_k}")
+            forms.append(f"({c_p}√{rad_k}/{den_k})a{pw}")
+    m_alg_rad_a = re.fullmatch(r"([0-9]*)√([0-9]+)a(²|³)?(?:/([0-9]+))?", s)
+    if m_alg_rad_a:
+        c_p, rad_k, pw, den_k = m_alg_rad_a.group(1) or "", m_alg_rad_a.group(2), m_alg_rad_a.group(3) or "", m_alg_rad_a.group(4)
+        div_s = f"/{den_k}" if den_k else ""
+        forms.append(f"{c_p}a{pw}√{rad_k}{div_s}")
+        if den_k:
+            forms.append(f"({c_p}a{pw}√{rad_k})/{den_k}")
+            forms.append(f"({c_p}√{rad_k}/{den_k})a{pw}")
+    m_alg_pi = re.fullmatch(r"([0-9]*)πa(²|³)?(?:/([0-9]+))?", s)
+    if m_alg_pi:
+        c_p, pw, den_k = m_alg_pi.group(1) or "", m_alg_pi.group(2) or "", m_alg_pi.group(3)
+        div_s = f"/{den_k}" if den_k else ""
+        forms.append(f"{c_p}a{pw}π{div_s}")
+        if den_k:
+            num_pi = c_p or "1"
+            forms.append(f"({num_pi}/{den_k})πa{pw}")
     return tuple(dict.fromkeys(f for f in forms if f))
 
 
-def _is_short_or_given_colliding(tok: str, given_blob: str) -> bool:
-    if len(tok) <= 1 and tok.isdigit():
-        return True
-    if bool(given_blob) and tok in given_blob:
+_PREMISE_ROLE_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
+    ("base_edge", re.compile(r"\bcạnh\s+đáy\b", re.IGNORECASE | re.UNICODE)),
+    ("lateral_edge", re.compile(r"\bcạnh\s+bên\b", re.IGNORECASE | re.UNICODE)),
+    ("edge", re.compile(r"\bcạnh\b", re.IGNORECASE | re.UNICODE)),
+    ("base", re.compile(r"\b(?:mặt\s+)?đáy\b", re.IGNORECASE | re.UNICODE)),
+    ("radius", re.compile(r"\bbán\s+kính(?:\s+(?:đáy|mặt\s+cầu|đường\s+tròn))?\b", re.IGNORECASE | re.UNICODE)),
+    ("diameter", re.compile(r"\bđường\s+kính\b", re.IGNORECASE | re.UNICODE)),
+    ("height", re.compile(r"\b(?:chiều\s+cao|độ\s+cao|đường\s+cao)\b", re.IGNORECASE | re.UNICODE)),
+    ("slant", re.compile(r"\bđường\s+sinh\b", re.IGNORECASE | re.UNICODE)),
+    ("distance", re.compile(r"\bkhoảng\s+cách\b", re.IGNORECASE | re.UNICODE)),
+    ("angle", re.compile(r"\b(?:góc|nhị\s+diện)\b", re.IGNORECASE | re.UNICODE)),
+    ("area", re.compile(r"\bdiện\s+tích\b", re.IGNORECASE | re.UNICODE)),
+    ("volume", re.compile(r"\bthể\s+tích\b", re.IGNORECASE | re.UNICODE)),
+    ("ratio", re.compile(r"\b(?:tỉ\s*số|tỷ\s*số)\b", re.IGNORECASE | re.UNICODE)),
+)
+
+_REGULAR_BASE_SHAPE_RE = re.compile(
+    r"\b(?:hình\s+vuông|tam\s+giác\s+đều|hình\s+lập\s+phương|tứ\s+diện\s+đều|lăng\s+trụ\s+đều|chóp\s+tứ\s+giác\s+đều|chóp\s+tam\s+giác\s+đều)\b",
+    re.IGNORECASE | re.UNICODE,
+)
+
+_CONCLUSION_OR_GOAL_PHRASE_RE = re.compile(
+    r"(?:kết\s+quả|đáp\s+(?:số|án)|cần\s+tìm|tính\s+được|suy\s+ra|thu\s+được|mục\s+tiêu|đạt\s+giá\s*trị)",
+    re.IGNORECASE | re.UNICODE,
+)
+
+_GOAL_OBJECT_MARKER_RE = re.compile(
+    r"(?:^kq_|goal|final_result|cần\s+tìm|kết\s+quả|mục\s+tiêu)",
+    re.IGNORECASE | re.UNICODE,
+)
+
+_ANS_CONTEXT_PREFIX_RE = (
+    r"(?:=|≈|bằng|là|đáp\s*số\s*[:=]?\s*|đáp\s*án\s*[:=]?\s*|kết\s*quả\s*[:=]?\s*"
+    r"|giá\s*trị\s*[:=]?\s*|thu\s*được\s*|tính\s*được\s*|đạt(?:\s+giá\s*trị)?\s*"
+    r"|có\s+độ\s+dài\s*(?:là|bằng)?\s*|độ\s+dài\s*(?:là|bằng|:)?\s*"
+    r"|khoảng\s+cách\s*(?:là|bằng|:)?\s*|bán\s+kính\s*(?:là|bằng|:)?\s*"
+    r"|đường\s+kính\s*(?:là|bằng|:)?\s*|chiều\s+cao\s*(?:là|bằng|:)?\s*"
+    r"|đường\s+sinh\s*(?:là|bằng|:)?\s*|diện\s+tích\s*(?:là|bằng|:)?\s*"
+    r"|thể\s+tích\s*(?:là|bằng|:)?\s*|cạnh\s*(?:đáy|bên)?\s*(?:là|bằng|:)\s*"
+    r"|t[ỉỷ]\s*số\s*(?:là|bằng|:)?\s*|:)"
+)
+
+
+def _canon_math_token(tok: str) -> str:
+    return re.sub(r"\s+", "", tok.strip())
+
+
+def _split_semantic_clauses(text: str) -> tuple[str, ...]:
+    """Split prose into clause fragments without splitting inside parenthesized math expressions."""
+    if not isinstance(text, str) or not text.strip():
+        return ()
+    chunks: list[str] = []
+    buf: list[str] = []
+    depth = 0
+    for i, ch in enumerate(text):
+        if ch in "([{":
+            depth += 1
+            buf.append(ch)
+        elif ch in ")]}":
+            depth = max(0, depth - 1)
+            buf.append(ch)
+        elif depth == 0 and ch in ";\n":
+            seg = "".join(buf).strip()
+            if seg:
+                chunks.append(seg)
+            buf.clear()
+        elif depth == 0 and ch == ".":
+            next_is_boundary = (i + 1 >= len(text)) or text[i + 1].isspace()
+            if next_is_boundary:
+                seg = "".join(buf).strip()
+                if seg:
+                    chunks.append(seg)
+                buf.clear()
+            else:
+                buf.append(ch)
+        elif depth == 0 and ch == ",":
+            prev_is_d = i > 0 and text[i - 1].isdigit()
+            next_is_d = i + 1 < len(text) and text[i + 1].isdigit()
+            if prev_is_d and next_is_d:
+                buf.append(ch)
+            else:
+                seg = "".join(buf).strip()
+                if seg:
+                    chunks.append(seg)
+                buf.clear()
+        else:
+            buf.append(ch)
+    tail = "".join(buf).strip()
+    if tail:
+        chunks.append(tail)
+
+    discourse_split_re = re.compile(
+        r"\b(?:suy\s+ra|do\s+đó|từ\s+đó|vì\s+vậy|nên|tính\s+được|suy\s+được)\b",
+        re.IGNORECASE | re.UNICODE,
+    )
+    out: list[str] = []
+    for ch_s in chunks:
+        parts = discourse_split_re.split(ch_s)
+        # Keep the connective attached to the following half when present so derived intent stays visible
+        matches = list(discourse_split_re.finditer(ch_s))
+        if not matches:
+            if ch_s.strip():
+                out.append(ch_s.strip())
+            continue
+        cursor = 0
+        for idx, m in enumerate(matches):
+            before = ch_s[cursor : m.start()].strip()
+            if before:
+                out.append(before)
+            cursor = m.start()
+            if idx + 1 == len(matches):
+                rem = ch_s[cursor:].strip()
+                if rem:
+                    out.append(rem)
+        if not out:
+            out.append(ch_s.strip())
+    return tuple(out)
+
+
+def _extract_clause_subjects_and_roles(clause: str) -> tuple[frozenset[str], frozenset[str], frozenset[str]]:
+    """Extract normalized math entity symbols, geometric noun roles, and implied shape edges from one clause."""
+    roles: set[str] = set()
+    for role_name, pat in _PREMISE_ROLE_PATTERNS:
+        if pat.search(clause):
+            roles.add(role_name)
+    # Hierarchical compatibility: base_edge / lateral_edge / radius are specific kinds of edge / distance measurement
+    if "base_edge" in roles or "lateral_edge" in roles:
+        roles.add("edge")
+    if "base_edge" in roles:
+        roles.add("base")
+
+    symbols: set[str] = set()
+    # Plane / function expressions: (ABCD), d(S,(ABCD)), ∠(SA,(ABCD))
+    for m in re.finditer(r"d\(\s*[^()]+(?:\([^()]+\))?[^()]*\)", clause):
+        symbols.add(_canon_math_token(m.group(0)).lower())
+        roles.add("distance")
+    for m in re.finditer(r"\([A-Zαβγ][A-Za-z0-9'₀-₉()]*\)", clause):
+        symbols.add(_canon_math_token(m.group(0)).lower())
+    # Multi-character uppercase segment/polygon tokens (e.g. SA, AB, SH, ABCD, A'B')
+    for m in re.finditer(r"(?<![0-9A-Za-zÀ-ỹ])[A-Z][A-Z0-9']{1,6}(?![0-9A-Za-zÀ-ỹ])", clause):
+        tok_s = m.group(0)
+        symbols.add(tok_s.lower())
+    # Single-letter explicit mathematical variable bindings (R =, h =, r =, l =, d =, V =, S =)
+    for m in re.finditer(r"(?<![A-Za-zÀ-ỹ0-9_])([RrhlVdS])(?:\s*(?:=|:)|\s+(?:là|bằng)\b)", clause):
+        symbols.add(m.group(1).lower())
+    for m in re.finditer(r"\b(?:bán\s+kính|đường\s+cao|chiều\s+cao|đường\s+sinh|khoảng\s+cách|thể\s+tích|diện\s+tích)\s+([RrhlVdS])\b", clause, re.IGNORECASE | re.UNICODE):
+        symbols.add(m.group(1).lower())
+
+    implied_edges: set[str] = set()
+    if _REGULAR_BASE_SHAPE_RE.search(clause) and ("edge" in roles or "base_edge" in roles):
+        for poly_m in re.finditer(r"(?<![A-Za-zÀ-ỹ])([A-Z]'?(?:\.[A-Z][A-Z0-9']{2,}|[A-Z][A-Z0-9']{2,4}))(?![A-Za-zÀ-ỹ])", clause):
+            poly = poly_m.group(1).split(".")[-1]
+            if 3 <= len(poly) <= 6:
+                verts = re.findall(r"[A-Z]'?", poly)
+                for i in range(len(verts)):
+                    u, v = verts[i], verts[(i + 1) % len(verts)]
+                    implied_edges.add((u + v).lower())
+                    implied_edges.add((v + u).lower())
+
+    return frozenset(symbols), frozenset(roles), frozenset(implied_edges)
+
+
+def _math_token_pattern(tok: str) -> re.Pattern[str]:
+    return re.compile(
+        rf"(?<![0-9A-Za-zÀ-ỹ_./√²³π]){re.escape(tok)}(?![0-9A-Za-zÀ-ỹ_/√²³π°])"
+    )
+
+
+def _extract_verified_source_premises(given_texts: tuple[str, ...]) -> tuple[dict[str, Any], ...]:
+    """Parse explicit named/role-tagged source measurements and verified boundary tokens from problem text."""
+    premises: list[dict[str, Any]] = []
+    # Match numeric/symbolic measurement literals in problem statement (e.g. 6a, 2√3/3, 60°, 4π, 0.5, 6)
+    val_re = re.compile(
+        r"(?<![0-9A-Za-zÀ-ỹ_./√²³π])"
+        r"(?:\d+(?:[.,]\d+)?(?:√\d+)?(?:[π°]?)(?:a(?:²|³|\^\d+)?)?(?:/(?:√\d+|\d+))?"
+        r"|a(?:²|³|\^\d+)?(?:√\d+)?(?:/(?:√\d+|\d+))?"
+        r"|√\d+(?:a(?:²|³)?)?(?:/\d+)?)"
+        r"(?![0-9A-Za-zÀ-ỹ_/√²³π°])"
+    )
+    for gtext in given_texts or ():
+        if not isinstance(gtext, str) or not gtext.strip():
+            continue
+        clauses = _split_semantic_clauses(gtext)
+        # Inherit immediate geometric base/shape context (e.g. "hình chóp S.ABCD có đáy là hình vuông cạnh 6a")
+        for cl_idx, clause in enumerate(clauses):
+            syms, roles, implied_edges = _extract_clause_subjects_and_roles(clause)
+            expanded_syms = set(syms) | set(implied_edges)
+            if not expanded_syms and cl_idx > 0:
+                prev_syms, prev_roles, prev_edges = _extract_clause_subjects_and_roles(clauses[cl_idx - 1])
+                if "edge" in roles and ("base" in prev_roles or prev_edges):
+                    expanded_syms.update(prev_edges)
+                    if "base" in prev_roles:
+                        roles = frozenset(set(roles) | {"base"})
+            # Further split compound "và" inside a clause into assignment segments while keeping sentence shape context
+            sub_parts = re.split(r"\bvà\b", clause, flags=re.IGNORECASE | re.UNICODE)
+            for sp in sub_parts:
+                sp_syms, sp_roles, _ = _extract_clause_subjects_and_roles(sp)
+                eff_syms = sp_syms or expanded_syms
+                eff_roles = sp_roles or roles
+                if "edge" in roles and sp_roles == frozenset({"edge"}) and implied_edges:
+                    eff_syms = frozenset(set(eff_syms) | set(implied_edges))
+                for m in val_re.finditer(sp):
+                    raw_val = m.group(0).strip()
+                    canon_set = frozenset(_canon_math_token(v) for v in _expand_equivalent_answer_forms(raw_val))
+                    premises.append(
+                        {
+                            "raw_val": raw_val,
+                            "canonical_forms": canon_set,
+                            "symbols": frozenset(eff_syms),
+                            "roles": frozenset(eff_roles),
+                            "clause": sp.strip(),
+                        }
+                    )
+    return tuple(premises)
+
+
+_METRIC_ROLES = frozenset({
+    "distance",
+    "height",
+    "radius",
+    "diameter",
+    "slant",
+    "area",
+    "volume",
+    "angle",
+    "ratio",
+})
+
+
+def _isolate_local_value_slice(clause: str, tok: str) -> str:
+    """Narrow compound parenthetical notes or `và` conjunction chains to the local measurement binding of `tok`."""
+    tok_pat = _math_token_pattern(tok)
+    m_tok = tok_pat.search(clause)
+    if not m_tok:
+        return clause
+    pos = m_tok.start()
+    candidate = clause
+    # Find enclosing top-level parentheses if not part of math function `d(...)` or plane `(ABCD)`
+    depth = 0
+    open_idx = -1
+    for i in range(pos):
+        if clause[i] == "(":
+            if depth == 0:
+                open_idx = i
+            depth += 1
+        elif clause[i] == ")":
+            depth = max(0, depth - 1)
+    if depth > 0 and open_idx >= 0:
+        prefix_ch = clause[open_idx - 1] if open_idx > 0 else " "
+        if prefix_ch.isspace():
+            close_idx = clause.find(")", pos)
+            inner = clause[open_idx + 1 : close_idx] if close_idx > pos else clause[open_idx + 1 :]
+            if tok_pat.search(inner):
+                for ip in (p.strip() for p in re.split(r"[,;]+", inner) if p.strip()):
+                    if tok_pat.search(ip):
+                        candidate = ip
+                        break
+    # Narrow compound `"OA = 3 và OB = 3"` conjunctions to the local `và`-segment holding `tok`
+    conj_parts = [p.strip() for p in re.split(r"\bvà\b", candidate, flags=re.IGNORECASE | re.UNICODE) if p.strip()]
+    if len(conj_parts) > 1:
+        for cp in conj_parts:
+            if tok_pat.search(cp):
+                return cp
+    return candidate
+
+
+def _is_verified_given_clause(
+    clause: str,
+    tok: str,
+    source_premises: tuple[dict[str, Any], ...],
+    *,
+    is_final_or_goal_step: bool = False,
+    strict_value_surface: bool = False,
+) -> bool:
+    """Return True iff the occurrence of `tok` in `clause` is a bona fide restatement of a verified given premise."""
+    if strict_value_surface or is_final_or_goal_step:
+        return False
+    local_clause = _isolate_local_value_slice(clause, tok)
+    if _CONCLUSION_OR_GOAL_PHRASE_RE.search(local_clause) or _CONCLUSION_OR_GOAL_PHRASE_RE.search(clause):
+        return False
+    tok_canon = _canon_math_token(tok)
+    matching_premises = [
+        pr for pr in source_premises if tok_canon in (pr.get("canonical_forms") or ())
+    ]
+    if not matching_premises:
+        return False
+
+    cl_syms, cl_roles, _ = _extract_clause_subjects_and_roles(local_clause)
+    # Only enforce metric/role strictness against local measurement phrase when `và` wasn't holding context earlier
+    loc_metric_roles = cl_roles & _METRIC_ROLES
+    for pr in matching_premises:
+        pr_syms: frozenset[str] = pr.get("symbols") or frozenset()
+        pr_roles: frozenset[str] = pr.get("roles") or frozenset()
+        # Reject if clause introduces an explicit measurement symbol (e.g. `SH`, `d(...)`, `h`, `V`) absent from this premise
+        if cl_syms:
+            unresolved_syms = {
+                s for s in cl_syms
+                if s not in pr_syms and not (len(s) >= 3 and s.isalpha() and "'" not in s)
+            }
+            if unresolved_syms:
+                continue
+        exact_sym_match = bool({s for s in cl_syms if not (len(s) >= 3 and s.isalpha() and "'" not in s)} & pr_syms)
+        if exact_sym_match:
+            if loc_metric_roles and (pr_roles & _METRIC_ROLES) and not (loc_metric_roles & pr_roles):
+                continue
+            return True
+        if cl_roles:
+            if not (cl_roles & pr_roles):
+                continue
+        elif not cl_syms and not pr_roles:
+            continue
         return True
     return False
+
+
+def _build_answer_leak_scanner(
+    target_answers: dict[str, Any] | tuple[str, ...] | list[str],
+    given_texts: tuple[str, ...],
+) -> dict[str, Any]:
+    """Compile provenance-aware target answer variants and clause/object leak predicates."""
+    raw_answers = _extract_answer_leak_tokens(target_answers)
+    variants: list[tuple[str, bool]] = []
+    seen_v: set[str] = set()
+    for raw in raw_answers:
+        for var in _expand_equivalent_answer_forms(raw):
+            if var not in seen_v:
+                seen_v.add(var)
+                is_single_digit = len(var) <= 1 and var.isdigit()
+                variants.append((var, is_single_digit))
+
+    source_premises = _extract_verified_source_premises(given_texts)
+    solution_leak_re = re.compile(
+        r"(?:kết\s+luận\s+giá\s+trị\s*:|đáp\s+(?:số|án)\s*(?::|=|là|bằng)"
+        r"|giá\s+trị\s+đại\s+lượng\s+mục\s+tiêu\s*:|vậy\s+giá\s+trị\s+cần\s+tìm\s+là"
+        r"|ta\s+tính\s+được\s+đáp\s+án|kết\s+quả\s*(?::|=|là|bằng)"
+        r"|kết\s+quả\s+tính\s+được|giá\s+trị\s+tìm\s+được)",
+        re.IGNORECASE | re.UNICODE,
+    )
+
+    def scan_text(
+        surface: str,
+        text: Any,
+        *,
+        strict_value_surface: bool = False,
+        is_final_or_goal_step: bool = False,
+        out_issues: list[str],
+    ) -> None:
+        if not isinstance(text, str) or not text:
+            return
+        if solution_leak_re.search(text):
+            out_issues.append(f"{surface} discloses solution phrasing: {text!r}")
+        clauses = _split_semantic_clauses(text) or (text,)
+        for tok, is_single_digit in variants:
+            tok_pat = _math_token_pattern(tok)
+            ctx_pat = re.compile(
+                rf"{_ANS_CONTEXT_PREFIX_RE}\s*{re.escape(tok)}(?![0-9A-Za-zÀ-ỹ_/√²³π°])",
+                re.IGNORECASE | re.UNICODE,
+            )
+            for clause in clauses:
+                if strict_value_surface:
+                    hit = bool(tok_pat.search(clause))
+                elif is_single_digit:
+                    hit = bool(ctx_pat.search(clause))
+                else:
+                    hit = bool(tok_pat.search(clause))
+                if not hit:
+                    continue
+                if _is_verified_given_clause(
+                    clause,
+                    tok,
+                    source_premises,
+                    is_final_or_goal_step=is_final_or_goal_step,
+                    strict_value_surface=strict_value_surface,
+                ):
+                    continue
+                out_issues.append(f"{surface} leaks target answer {tok!r}: {clause!r}")
+                break
+
+    def check_quantity_object_value(
+        obj: dict[str, Any],
+        *,
+        final_obj_ids: set[str],
+        has_given_texts: bool,
+        out_issues: list[str],
+    ) -> None:
+        if obj.get("type") != "quantity":
+            return
+        oid = str(obj.get("id") or "")
+        val = obj.get("value")
+        is_given_origin = obj.get("origin") == "given"
+        if not is_given_origin:
+            if oid not in final_obj_ids:
+                scan_text(
+                    f"scene3d.derived_quantity[{oid}].value",
+                    val,
+                    strict_value_surface=True,
+                    is_final_or_goal_step=True,
+                    out_issues=out_issues,
+                )
+            return
+        # Spoofed `origin="given"` check: a goal/derived quantity object must never masquerade as a given
+        if not isinstance(val, str) or not val.strip():
+            return
+        obj_desc = " ".join(
+            str(obj.get(k) or "") for k in ("label", "display_label", "role", "annotation", "explanation") if obj.get(k)
+        )
+        is_goal_marked = bool(
+            oid in final_obj_ids
+            or _GOAL_OBJECT_MARKER_RE.search(oid)
+            or _GOAL_OBJECT_MARKER_RE.search(obj_desc)
+            or str(obj.get("semantic_kind") or "").upper() in ("FINAL_RESULT", "GOAL")
+        )
+        matched_toks = [tok for tok, _ in variants if _math_token_pattern(tok).search(val)]
+        if not matched_toks:
+            return
+        if is_goal_marked:
+            out_issues.append(f"scene3d.spoofed_given_quantity[{oid}].value leaks goal value {val!r}")
+            return
+        if has_given_texts:
+            obj_syms, obj_roles, _ = _extract_clause_subjects_and_roles(f"{oid} {obj_desc} = {val}")
+            verified_any = False
+            for tok in matched_toks:
+                tok_canon = _canon_math_token(tok)
+                for pr in source_premises:
+                    if tok_canon not in (pr.get("canonical_forms") or ()):
+                        continue
+                    pr_syms = pr.get("symbols") or frozenset()
+                    pr_roles = pr.get("roles") or frozenset()
+                    unresolved = {s for s in obj_syms if s not in pr_syms and not (len(s) >= 3 and s.isalpha() and "'" not in s)}
+                    if unresolved:
+                        continue
+                    if obj_roles and not (obj_roles & pr_roles):
+                        continue
+                    verified_any = True
+                    break
+                if verified_any:
+                    break
+            if not verified_any:
+                out_issues.append(
+                    f"scene3d.spoofed_given_quantity[{oid}].value ({val!r}) is not grounded in given source premises"
+                )
+
+    return {
+        "variants": [v for v, _ in variants],
+        "source_premises": source_premises,
+        "scan_text": scan_text,
+        "check_quantity_object_value": check_quantity_object_value,
+    }
 
 
 def validate_student_facing_no_answer_leakage(
@@ -3539,93 +4451,82 @@ def validate_student_facing_no_answer_leakage(
     method_label: str | None = None,
     given_texts: tuple[str, ...] = (),
 ) -> dict[str, Any]:
-    """Audit student-facing construction artifacts for final-answer or full-solution disclosure (Phase D3-D5).
+    """Audit student-facing construction artifacts for final-answer or full-solution disclosure (Phase D3-D5 / SPCSC H).
 
-    Target-aware defense:
+    Provenance-aware defense:
     - Expands equivalent exact representations (radicals, decimals, pi, degrees).
-    - Catches single-digit integers and premise-colliding tokens in answer-disclosure contexts (`= 6`,
-      `bằng 6`, `đáp số 6`, etc.) WITHOUT stripping or false-positiving on given-premise restatements.
+    - Parses verified source premises `(symbols, roles, values)` from `given_texts` instead of blind substring
+      exemption (`tok in given_blob`) or blanket `INIT`/`STEP[0]`/`origin="given"` exemptions.
     - Audits PresentationStep.learner_text, scene3d.events, scene3d.formation.steps (including step_summary),
-      scene3d.objects metadata, and method_label.
+      scene3d.objects metadata (and spoofed `origin="given"` quantities), and method_label.
     """
     issues: list[str] = []
-    given_blob = " ".join(given_texts or ())
-    raw_answers = _extract_answer_leak_tokens(target_answers)
-    all_variants: list[tuple[str, bool]] = []
-    seen_v: set[str] = set()
-    for raw in raw_answers:
-        for var in _expand_equivalent_answer_forms(raw):
-            if var not in seen_v:
-                seen_v.add(var)
-                all_variants.append((var, _is_short_or_given_colliding(var, given_blob)))
-
-    # Disallowed solution/conclusion narration prefixes on GOAL/construction steps
-    solution_leak_re = re.compile(
-        r"(?:kết\s+luận\s+giá\s+trị\s*:|đáp\s+(?:số|án)\s*(?::|=|là|bằng)|giá\s+trị\s+đại\s+lượng\s+mục\s+tiêu\s*:|vậy\s+giá\s+trị\s+cần\s+tìm\s+là|ta\s+tính\s+được\s+đáp\s+án|kết\s+quả\s*(?::|=|là|bằng))",
-        re.IGNORECASE | re.UNICODE,
-    )
-    ans_context_prefix = r"(?:=|bằng|là|đáp\s*số\s*[:=]?\s*|kết\s*quả\s*[:=]?\s*|giá\s*trị\s*[:=]?\s*)"
-
-    def _scan_text(surface: str, text: Any, *, strict_value_surface: bool = False, is_given_step: bool = False) -> None:
-        if not isinstance(text, str) or not text:
-            return
-        if solution_leak_re.search(text):
-            issues.append(f"{surface} discloses solution phrasing: {text!r}")
-        for tok, ctx_only in all_variants:
-            tok_boundary = rf"(?<![0-9A-Za-zÀ-ỹ_./]){re.escape(tok)}(?![0-9A-Za-zÀ-ỹ_/√²³π°])"
-            if strict_value_surface:
-                hit = bool(re.search(tok_boundary, text) if len(tok) <= 2 or tok.isdigit() else tok in text)
-            elif ctx_only:
-                if is_given_step:
-                    continue
-                # Single-digit or given-colliding values only trigger when explicitly disclosed as a result/equality
-                hit = bool(re.search(rf"{ans_context_prefix}\s*{re.escape(tok)}(?![0-9A-Za-zÀ-ỹ_/√²³π°])", text, re.IGNORECASE | re.UNICODE))
-            elif len(tok) <= 2 and tok.isalnum():
-                hit = bool(re.search(rf"(?<![0-9A-Za-zÀ-ỹ_]){re.escape(tok)}(?![0-9A-Za-zÀ-ỹ_/√²³π])", text))
-            elif len(tok) <= 4 and any(ch.isdigit() for ch in tok) and not any(ch in tok for ch in ("/", "√", "π", "°")):
-                hit = bool(re.search(tok_boundary, text))
-            else:
-                hit = tok in text
-            if hit:
-                issues.append(f"{surface} leaks target answer {tok!r}: {text!r}")
+    has_given_texts = any(isinstance(t, str) and t.strip() for t in (given_texts or ()))
+    scanner = _build_answer_leak_scanner(target_answers, given_texts)
+    scan_text = scanner["scan_text"]
+    check_qty = scanner["check_quantity_object_value"]
 
     final_obj_ids = {
-        str(ev.get("object") or "")
+        str(ev.get("object"))
         for ev in (scene3d.get("events") or ())
         if ev.get("semantic_kind") == "FINAL_RESULT" and ev.get("object")
-    }
-    for fst in (scene3d.get("formation") or {}).get("steps") or ():
-        for rid in (fst.get("readout_ids") or ()):
-            if rid:
-                final_obj_ids.add(str(rid))
-
-    given_step_indices = {
-        fst.get("step_index")
+    } | {
+        str(rid)
         for fst in ((scene3d.get("formation") or {}).get("steps") or ())
-        if isinstance(fst, dict)
-        and isinstance(fst.get("step_index"), int)
-        and (fst.get("semantic_kind") == "INIT" or fst.get("pedagogical_category") == "given")
+        for rid in (fst.get("readout_ids") or ())
+        if rid
     }
 
+    goal_step_indices = {
+        int(ev.get("step_index"))
+        for ev in (scene3d.get("events") or ())
+        if ev.get("semantic_kind") == "FINAL_RESULT" and ev.get("step_index") is not None
+    }
     for st in pres_graph.steps:
-        is_given_ps = getattr(st, "step_kind", None) == "GIVEN" or getattr(st, "action_type", None) == "INIT_GIVEN"
-        _scan_text(f"presentation_step:{st.step_id}.learner_text", st.learner_text, is_given_step=is_given_ps)
+        is_goal_st = (st.step_index in goal_step_indices) or (getattr(st, "action_type", None) == "MEASURE_GOAL")
+        scan_text(
+            f"presentation_step:{st.step_id}.learner_text",
+            st.learner_text,
+            is_final_or_goal_step=is_goal_st,
+            out_issues=issues,
+        )
+
+    def _scan_nested_overlay_strings(prefix: str, node: Any, *, is_goal_ctx: bool, out_list: list[str]) -> None:
+        if isinstance(node, str):
+            scan_text(prefix, node, is_final_or_goal_step=is_goal_ctx, out_issues=out_list)
+        elif isinstance(node, list):
+            for i_ov, item_ov in enumerate(node):
+                _scan_nested_overlay_strings(f"{prefix}[{i_ov}]", item_ov, is_goal_ctx=is_goal_ctx, out_list=out_list)
+        elif isinstance(node, dict):
+            for k_ov, v_ov in node.items():
+                _scan_nested_overlay_strings(f"{prefix}.{k_ov}", v_ov, is_goal_ctx=is_goal_ctx, out_list=out_list)
 
     for ev in scene3d.get("events") or ():
         sidx = ev.get("step_index")
-        is_given_ev = ev.get("semantic_kind") == "INIT" or ev.get("action") == "INIT" or sidx in given_step_indices
-        _scan_text(f"scene3d.event[{sidx}].learner_text", ev.get("learner_text"), is_given_step=is_given_ev)
-        _scan_text(f"scene3d.event[{sidx}].explanation", ev.get("explanation"), is_given_step=is_given_ev)
+        is_goal_ev = ev.get("semantic_kind") == "FINAL_RESULT"
+        scan_text(f"scene3d.event[{sidx}].learner_text", ev.get("learner_text"), is_final_or_goal_step=is_goal_ev, out_issues=issues)
+        scan_text(f"scene3d.event[{sidx}].explanation", ev.get("explanation"), is_final_or_goal_step=is_goal_ev, out_issues=issues)
+        scan_text(f"scene3d.event[{sidx}].pedagogical_subtitle", ev.get("pedagogical_subtitle"), is_final_or_goal_step=is_goal_ev, out_issues=issues)
+        scan_text(f"scene3d.event[{sidx}].justification_text", ev.get("justification_text"), is_final_or_goal_step=is_goal_ev, out_issues=issues)
 
     for fst in (scene3d.get("formation") or {}).get("steps") or ():
         sidx = fst.get("step_index")
-        is_given_fst = fst.get("semantic_kind") == "INIT" or fst.get("pedagogical_category") == "given"
-        _scan_text(f"scene3d.formation.step[{sidx}].learner_text", fst.get("learner_text"), is_given_step=is_given_fst)
+        is_final_step = fst.get("semantic_kind") == "FINAL_RESULT" or any(
+            str(cid) in final_obj_ids for cid in (fst.get("created_ids") or ())
+        )
+        scan_text(f"scene3d.formation.step[{sidx}].learner_text", fst.get("learner_text"), is_final_or_goal_step=is_final_step, out_issues=issues)
+        scan_text(f"scene3d.formation.step[{sidx}].pedagogical_subtitle", fst.get("pedagogical_subtitle"), is_final_or_goal_step=is_final_step, out_issues=issues)
+        scan_text(f"scene3d.formation.step[{sidx}].justification_text", fst.get("justification_text"), is_final_or_goal_step=is_final_step, out_issues=issues)
+        s_contract = fst.get("semantic_contract")
+        if isinstance(s_contract, dict):
+            for sc_k in ("primary_action", "goal_link", "why_needed", "visual_focus"):
+                sc_val = s_contract.get(sc_k)
+                if isinstance(sc_val, str):
+                    scan_text(f"scene3d.formation.step[{sidx}].semantic_contract.{sc_k}", sc_val, is_final_or_goal_step=is_final_step, out_issues=issues)
+        if fst.get("overlays") is not None:
+            _scan_nested_overlay_strings(f"scene3d.formation.step[{sidx}].overlays", fst.get("overlays"), is_goal_ctx=is_final_step, out_list=issues)
         ssum = fst.get("step_summary")
         if isinstance(ssum, dict):
-            is_final_step = fst.get("semantic_kind") == "FINAL_RESULT" or any(
-                cid in final_obj_ids for cid in (fst.get("created_ids") or ())
-            )
             has_unstripped_final = is_final_step and any(
                 str(obj.get("id") or "") in final_obj_ids and "value" in obj
                 for obj in (scene3d.get("objects") or ())
@@ -3634,29 +4535,51 @@ def validate_student_facing_no_answer_leakage(
                 if sk_k == "result" and has_unstripped_final:
                     continue  # continuity-generated readout mirrors wire-compatibility `kq_goal.value` before student projection
                 if isinstance(sk_v, str):
-                    _scan_text(f"scene3d.formation.step[{sidx}].step_summary.{sk_k}", sk_v, is_given_step=is_given_fst)
+                    scan_text(
+                        f"scene3d.formation.step[{sidx}].step_summary.{sk_k}",
+                        sk_v,
+                        is_final_or_goal_step=is_final_step,
+                        out_issues=issues,
+                    )
                 elif isinstance(sk_v, list):
                     for li, lv in enumerate(sk_v):
                         if isinstance(lv, str):
-                            _scan_text(f"scene3d.formation.step[{sidx}].step_summary.{sk_k}[{li}]", lv, is_given_step=is_given_fst)
+                            scan_text(
+                                f"scene3d.formation.step[{sidx}].step_summary.{sk_k}[{li}]",
+                                lv,
+                                is_final_or_goal_step=is_final_step,
+                                out_issues=issues,
+                            )
 
     if method_label:
-        _scan_text("method_label", method_label)
+        scan_text("method_label", method_label, is_final_or_goal_step=True, out_issues=issues)
 
-    # Identify FINAL_RESULT readout object IDs (allowed in legacy wire mode before projection, disallowed as non-FINAL leaks)
     for obj in scene3d.get("objects") or ():
         oid = str(obj.get("id") or "")
         for field_name in ("label", "display_label", "role", "tooltip", "annotation", "explanation"):
-            _scan_text(f"scene3d.object[{oid}].{field_name}", obj.get(field_name))
-        if obj.get("type") == "quantity" and oid not in final_obj_ids and obj.get("origin") != "given":
-            _scan_text(f"scene3d.derived_quantity[{oid}].value", obj.get("value"), strict_value_surface=True)
+            scan_text(f"scene3d.object[{oid}].{field_name}", obj.get(field_name), out_issues=issues)
+        if obj.get("overlays") is not None:
+            _scan_nested_overlay_strings(f"scene3d.object[{oid}].overlays", obj.get("overlays"), is_goal_ctx=False, out_list=issues)
+        check_qty(obj, final_obj_ids=final_obj_ids, has_given_texts=has_given_texts, out_issues=issues)
 
+    for top_ov_k in ("overlays", "annotations", "badges", "semantic_presentation_contract"):
+        if scene3d.get(top_ov_k) is not None:
+            _scan_nested_overlay_strings(f"scene3d.{top_ov_k}", scene3d.get(top_ov_k), is_goal_ctx=True, out_list=issues)
+
+    classified_leak_issues = [
+        {"code": "STUDENT_ANSWER_LEAK", "severity": "CRITICAL", "detail": msg}
+        for msg in issues
+    ]
     return {
         "schema_version": "student-facing-no-answer-audit/2",
         "valid": len(issues) == 0,
         "issue_count": len(issues),
         "issues": issues,
-        "checked_answer_tokens": [v for v, _ in all_variants],
+        "classified_issues": classified_leak_issues,
+        "severity_counts": {"CRITICAL": len(issues), "MAJOR": 0, "MINOR": 0},
+        "max_severity": "CRITICAL" if issues else "NONE",
+        "checked_answer_tokens": scanner["variants"],
+        "verified_source_premises_count": len(scanner["source_premises"]),
     }
 
 
@@ -3776,85 +4699,113 @@ def validate_projected_student_bundle(
 
     _walk(projected_bundle, "bundle")
 
-    # Textual leakage audit across every projected plan
-    given_blob = " ".join(given_texts or ())
-    raw_answers = _extract_answer_leak_tokens(target_answers)
-    variants: list[tuple[str, bool]] = []
-    seen_v: set[str] = set()
-    for raw in raw_answers:
-        for var in _expand_equivalent_answer_forms(raw):
-            if var not in seen_v:
-                seen_v.add(var)
-                variants.append((var, _is_short_or_given_colliding(var, given_blob)))
+    has_given_texts = any(isinstance(t, str) and t.strip() for t in (given_texts or ()))
+    scanner = _build_answer_leak_scanner(target_answers, given_texts)
+    scan_text = scanner["scan_text"]
+    check_qty = scanner["check_quantity_object_value"]
 
-    solution_leak_re = re.compile(
-        r"(?:kết\s+luận\s+giá\s+trị\s*:|đáp\s+(?:số|án)\s*(?::|=|là|bằng)|giá\s+trị\s+đại\s+lượng\s+mục\s+tiêu\s*:|vậy\s+giá\s+trị\s+cần\s+tìm\s+là|ta\s+tính\s+được\s+đáp\s+án|kết\s+quả\s*(?::|=|là|bằng))",
-        re.IGNORECASE | re.UNICODE,
-    )
-    ans_context_prefix = r"(?:=|bằng|là|đáp\s*số\s*[:=]?\s*|kết\s*quả\s*[:=]?\s*|giá\s*trị\s*[:=]?\s*)"
+    def _scan_proj_overlays(prefix: str, node: Any, *, is_goal_ctx: bool) -> None:
+        if isinstance(node, str):
+            scan_text(prefix, node, is_final_or_goal_step=is_goal_ctx, out_issues=leakage_violations)
+        elif isinstance(node, list):
+            for i_ov, item_ov in enumerate(node):
+                _scan_proj_overlays(f"{prefix}[{i_ov}]", item_ov, is_goal_ctx=is_goal_ctx)
+        elif isinstance(node, dict):
+            for k_ov, v_ov in node.items():
+                _scan_proj_overlays(f"{prefix}.{k_ov}", v_ov, is_goal_ctx=is_goal_ctx)
 
-    def _scan(surface: str, text: Any, *, is_given_step: bool = False) -> None:
-        if not isinstance(text, str) or not text:
-            return
-        if solution_leak_re.search(text):
-            leakage_violations.append(f"{surface} discloses solution phrasing: {text!r}")
-        for tok, ctx_only in variants:
-            if is_given_step and (ctx_only or len(tok) <= 4):
-                continue
-            tok_boundary = rf"(?<![0-9A-Za-zÀ-ỹ_./]){re.escape(tok)}(?![0-9A-Za-zÀ-ỹ_/√²³π°])"
-            if ctx_only:
-                hit = bool(re.search(rf"{ans_context_prefix}\s*{re.escape(tok)}(?![0-9A-Za-zÀ-ỹ_/√²³π°])", text, re.IGNORECASE | re.UNICODE))
-            elif len(tok) <= 4:
-                hit = bool(re.search(tok_boundary, text))
-            else:
-                hit = tok in text
-            if hit:
-                leakage_violations.append(f"{surface} leaks {tok!r}: {text!r}")
+    for top_b_ov in ("overlays", "annotations", "badges"):
+        if projected_bundle.get(top_b_ov) is not None:
+            _scan_proj_overlays(f"bundle.{top_b_ov}", projected_bundle.get(top_b_ov), is_goal_ctx=True)
 
     for idx, pl in enumerate(projected_bundle.get("plans") or ()):
-        _scan(f"plan[{idx}].method_label", pl.get("method_label"))
-        _scan(f"plan[{idx}].method_description", pl.get("method_description"))
+        scan_text(f"plan[{idx}].method_label", pl.get("method_label"), is_final_or_goal_step=True, out_issues=leakage_violations)
+        scan_text(f"plan[{idx}].method_description", pl.get("method_description"), is_final_or_goal_step=True, out_issues=leakage_violations)
         psg = pl.get("presentation_step_graph") or {}
-        for st in psg.get("steps") or ():
-            is_given_ps = st.get("step_kind") == "GIVEN" or st.get("action_type") == "INIT_GIVEN"
-            _scan(f"plan[{idx}].psg.{st.get('step_id')}.learner_text", st.get("learner_text"), is_given_step=is_given_ps)
         sc = pl.get("scene3d") or {}
+        final_obj_ids = {
+            str(ev.get("object"))
+            for ev in (sc.get("events") or ())
+            if ev.get("semantic_kind") == "FINAL_RESULT" and ev.get("object")
+        }
+        goal_step_indices = {
+            int(ev.get("step_index"))
+            for ev in (sc.get("events") or ())
+            if ev.get("semantic_kind") == "FINAL_RESULT" and ev.get("step_index") is not None
+        }
+        for st in psg.get("steps") or ():
+            is_goal_st = (st.get("step_index") in goal_step_indices) or (st.get("action_type") == "MEASURE_GOAL")
+            scan_text(
+                f"plan[{idx}].psg.{st.get('step_id')}.learner_text",
+                st.get("learner_text"),
+                is_final_or_goal_step=is_goal_st,
+                out_issues=leakage_violations,
+            )
         if not sc.get("objects") or not sc.get("events"):
             structural_issues.append(f"plan[{idx}] missing Scene3D objects/events")
-        given_step_indices = {
-            fst.get("step_index")
-            for fst in ((sc.get("formation") or {}).get("steps") or ())
-            if isinstance(fst, dict)
-            and isinstance(fst.get("step_index"), int)
-            and (fst.get("semantic_kind") == "INIT" or fst.get("pedagogical_category") == "given")
-        }
         for ev in sc.get("events") or ():
-            sidx = ev.get("step_index")
-            is_given_ev = ev.get("semantic_kind") == "INIT" or ev.get("action") == "INIT" or sidx in given_step_indices
-            _scan(f"plan[{idx}].event[{sidx}].learner_text", ev.get("learner_text"), is_given_step=is_given_ev)
-            _scan(f"plan[{idx}].event[{sidx}].explanation", ev.get("explanation"), is_given_step=is_given_ev)
+            is_goal_ev = ev.get("semantic_kind") == "FINAL_RESULT"
+            scan_text(f"plan[{idx}].event[{ev.get('step_index')}].learner_text", ev.get("learner_text"), is_final_or_goal_step=is_goal_ev, out_issues=leakage_violations)
+            scan_text(f"plan[{idx}].event[{ev.get('step_index')}].explanation", ev.get("explanation"), is_final_or_goal_step=is_goal_ev, out_issues=leakage_violations)
+            scan_text(f"plan[{idx}].event[{ev.get('step_index')}].pedagogical_subtitle", ev.get("pedagogical_subtitle"), is_final_or_goal_step=is_goal_ev, out_issues=leakage_violations)
+            scan_text(f"plan[{idx}].event[{ev.get('step_index')}].justification_text", ev.get("justification_text"), is_final_or_goal_step=is_goal_ev, out_issues=leakage_violations)
         for fst in (sc.get("formation") or {}).get("steps") or ():
             sidx = fst.get("step_index")
-            is_given_fst = fst.get("semantic_kind") == "INIT" or fst.get("pedagogical_category") == "given"
-            _scan(f"plan[{idx}].formation[{sidx}].learner_text", fst.get("learner_text"), is_given_step=is_given_fst)
+            is_goal_fst = fst.get("semantic_kind") == "FINAL_RESULT" or any(
+                str(cid) in final_obj_ids for cid in (fst.get("created_ids") or ())
+            )
+            scan_text(f"plan[{idx}].formation[{sidx}].learner_text", fst.get("learner_text"), is_final_or_goal_step=is_goal_fst, out_issues=leakage_violations)
+            scan_text(f"plan[{idx}].formation[{sidx}].pedagogical_subtitle", fst.get("pedagogical_subtitle"), is_final_or_goal_step=is_goal_fst, out_issues=leakage_violations)
+            scan_text(f"plan[{idx}].formation[{sidx}].justification_text", fst.get("justification_text"), is_final_or_goal_step=is_goal_fst, out_issues=leakage_violations)
+            s_contract = fst.get("semantic_contract")
+            if isinstance(s_contract, dict):
+                for sc_k in ("primary_action", "goal_link", "why_needed", "visual_focus"):
+                    sc_val = s_contract.get(sc_k)
+                    if isinstance(sc_val, str):
+                        scan_text(f"plan[{idx}].formation[{sidx}].semantic_contract.{sc_k}", sc_val, is_final_or_goal_step=is_goal_fst, out_issues=leakage_violations)
+            if fst.get("overlays") is not None:
+                _scan_proj_overlays(f"plan[{idx}].formation[{sidx}].overlays", fst.get("overlays"), is_goal_ctx=is_goal_fst)
             ssum = fst.get("step_summary")
             if isinstance(ssum, dict):
                 for sk_k, sk_v in ssum.items():
                     if isinstance(sk_v, str):
-                        _scan(f"plan[{idx}].formation[{sidx}].step_summary.{sk_k}", sk_v, is_given_step=is_given_fst)
+                        scan_text(f"plan[{idx}].formation[{sidx}].step_summary.{sk_k}", sk_v, is_final_or_goal_step=is_goal_fst, out_issues=leakage_violations)
                     elif isinstance(sk_v, list):
                         for li, lv in enumerate(sk_v):
                             if isinstance(lv, str):
-                                _scan(f"plan[{idx}].formation[{sidx}].step_summary.{sk_k}[{li}]", lv, is_given_step=is_given_fst)
+                                scan_text(f"plan[{idx}].formation[{sidx}].step_summary.{sk_k}[{li}]", lv, is_final_or_goal_step=is_goal_fst, out_issues=leakage_violations)
         for obj in sc.get("objects") or ():
             for fname in ("label", "display_label", "role", "tooltip", "annotation", "explanation"):
-                _scan(f"plan[{idx}].obj[{obj.get('id')}].{fname}", obj.get(fname))
+                scan_text(f"plan[{idx}].obj[{obj.get('id')}].{fname}", obj.get(fname), out_issues=leakage_violations)
+            if obj.get("overlays") is not None:
+                _scan_proj_overlays(f"plan[{idx}].obj[{obj.get('id')}].overlays", obj.get("overlays"), is_goal_ctx=False)
+            check_qty(obj, final_obj_ids=final_obj_ids, has_given_texts=has_given_texts, out_issues=leakage_violations)
+        for top_ov_k in ("overlays", "annotations", "badges", "semantic_presentation_contract"):
+            if sc.get(top_ov_k) is not None:
+                _scan_proj_overlays(f"plan[{idx}].scene3d.{top_ov_k}", sc.get(top_ov_k), is_goal_ctx=True)
 
     valid = not (structural_issues or prohibited_keys_found or leakage_violations)
+    classified_proj_issues = [
+        *(
+            {"code": "BUNDLE_CONTRACT_VIOLATION", "severity": "CRITICAL", "detail": m}
+            for m in structural_issues
+        ),
+        *(
+            {"code": "PROHIBITED_ANSWER_KEY", "severity": "CRITICAL", "detail": m}
+            for m in prohibited_keys_found
+        ),
+        *(
+            {"code": "STUDENT_ANSWER_LEAK", "severity": "CRITICAL", "detail": m}
+            for m in leakage_violations
+        ),
+    ]
     return {
         "schema_version": "projected-student-bundle-audit/1",
         "valid": valid,
         "structural_issues": structural_issues,
         "prohibited_keys_found": prohibited_keys_found,
         "leakage_violations": leakage_violations,
+        "classified_issues": classified_proj_issues,
+        "severity_counts": {"CRITICAL": len(classified_proj_issues), "MAJOR": 0, "MINOR": 0},
+        "max_severity": "CRITICAL" if classified_proj_issues else "NONE",
     }
