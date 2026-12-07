@@ -1,0 +1,99 @@
+{
+  "schema_version": "axo-evaluation-run/1",
+  "run_id": "semantic-presentation-integration-and-qualification",
+  "short_id": "SPIQ",
+  "generated_at_utc": "2026-12-07T13:26:00Z",
+  "workspace_ref": "<worktree_sfi>",
+  "branch": "feat/simulation-first-integration",
+  "base_commit": "c71febe42c91004e897ad127d5cfeb12d16ba6f7",
+  "ss2_reference_branch": "feat/geometry-model2-development",
+  "gaclq_reference_commit": "eb3167909800c0487ab01aae735c22b35e22edf",
+  "stop_state": "INTEGRATED_SEMANTIC_PRESENTATION_QUALIFICATION_REVIEW",
+  "model_request_count_external": 0,
+  "status_flags": [
+    "OWNER_VISUAL_REVIEW_PENDING",
+    "OWNER_INTEGRATION_APPROVAL_PENDING",
+    "CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED",
+    "INDEPENDENT_H1_VALIDATION=NOT_MEASURED",
+    "PRODUCTION_DEPLOYMENT_VERIFIED=NO"
+  ],
+  "locked_protocol": {
+    "specs_sha256": "a903252941c4dbec9ec2bc9fbccf562af9832ae8265ed52d778142d221e2657e",
+    "protocol_sha256": "adda89011defc852d8f4b450568b10de844c46d35c7d189343113696792903af",
+    "semantic_presentation_qualification_sha256": "b24b937330aa72ace0a4bb157ec4290b40df5473df46e84bc728d8e3fa4758c6",
+    "one_shot_24_cases": "24/24",
+    "backend_app_files_mutated_post_lock": false
+  },
+  "post_lock_ts_interface_addendum": {
+    "file": "frontend/src/simulations/domains/geometry/scene3d-model.ts",
+    "reason": "tsc -b reported missing optional FormationStep fields formation_roles? and reappear_ids? referenced at scene3d-model.ts:1088",
+    "pre_edit_sha256": "3e8bd092a85259221ab9ad06f930d5664142fec4343a95e900a8d9e3b1667a86",
+    "post_edit_sha256": "8998cf078bbb1567bf66a6908d5d9ff3f48c3e63a141bd144e0498ee0cacc887",
+    "runtime_js_or_python_changed": false
+  },
+  "metrics_summary": {
+    "historical_diagnostics": {
+      "official_samples": "22/22",
+      "cppfv_20": "20/20",
+      "spcsc_16": "16/16",
+      "gaclq_18": "18/18",
+      "svpr_100_scenes": "100/100"
+    },
+    "locked_1shot_24_cases": {
+      "total": 24,
+      "passed": 24,
+      "failed": 0
+    },
+    "chromium_cr07_states": {
+      "states_passed": "11/11",
+      "png_count": 11,
+      "total_bytes": 2507672,
+      "console_errors": 0,
+      "page_errors": 0,
+      "external_requests_blocked": 0
+    },
+    "frontend_vitest_and_build": {
+      "targeted_including_code_index_sync": "6 files, 39 tests passed",
+      "tsc_b_vite_build": "exit 0"
+    },
+    "vacl_and_rbac": {
+      "default_vacl_mode": "off",
+      "rel98_file_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+      "rel98_weights_sha256": "3417fb2678a680d945e5b121e6b9a0455e6a63832c73aaff55b46b8d2a4b6bca"
+    },
+    "preexisting_external_cache_identity_drift": "3/15 failing in test_cache_identity.py due to external <local_slm_cache>/active_model.json vs locked CACHE_VERSION=166 (0 repo-static drift; untouched)"
+  },
+  "deliverables": [
+    "FINAL_MASTER_REPORT.md",
+    "OWNER_VISUAL_REVIEW_GUIDE.md",
+    "INTEGRATION_SYNC_MATRIX.json",
+    "FEEDBACK_AND_TRAINING_ELIGIBILITY_REPORT.json",
+    "regression_diagnostic_results.json",
+    "SEMANTIC_PRESENTATION_QUALIFICATION.json",
+    "SCREENSHOT_MANIFEST.json",
+    "SHA256SUMS.txt",
+    "run.json",
+    "fixtures/spiq_locked_24_specs.json",
+    "fixtures/spiq_locked_qualification_protocol.json",
+    "fixtures/spcsc_internal_qualification_set.json",
+    "fixtures/gaclq_locked_evaluation_set.json",
+    "tools/gaclq_spec_validator.py",
+    "tools/run_spiq_diagnostics.py",
+    "tools/run_spiq_locked_qualification.py",
+    "tools/_compile_spiq_e2e_envelopes.py",
+    "tools/_compose_spiq_visuals.py",
+    "tools/render_spiq_chromium.mjs",
+    "tools/reproduce_spiq.py",
+    "visual/01_official_sample_normalized_contract.png",
+    "visual/02_step0_and_progressive_build.png",
+    "visual/03_reversibility_and_random_jump_parity.png",
+    "visual/04_an_phu_toggle_and_active_windows.png",
+    "visual/05_multi_interval_reactivation.png",
+    "visual/06_closed_interior_section_polyhedral.png",
+    "visual/07_closed_interior_section_curved.png",
+    "visual/08_circumsphere_scaffolding_retirement.png",
+    "visual/09_student_angle_arcs_and_zero_leak.png",
+    "visual/10_multi_goal_and_multi_plan_switch.png",
+    "visual/11_teacher_step_editor_and_premise_guard.png"
+  ]
+}

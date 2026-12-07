@@ -20,6 +20,8 @@ from .educational_presentation import (
     _metric_norm_sq,
     _norm_disp,
     append_missing_source_planes_and_collect_init_steps,
+    build_line_line_angle_witness,
+    build_line_plane_angle_witness,
     build_plane_angle_witness,
     classify_and_attach_point_provenance,
     classify_circle_section_points,
@@ -387,6 +389,63 @@ def _scene_object_from_construction_obj(
     else:
         base["render"] = "non_visual"
     return base
+
+
+def _semantic_annotation_kind(goal_kind: str) -> str:
+    """Map goal_kind to spoiler-free student annotation kind."""
+    gk = str(goal_kind or "").strip()
+    if gk in ("angle_line_plane", "angle_lines", "angle_line_line", "angle_plane_plane", "dihedral_angle"):
+        return "angle"
+    if gk in ("distance_point_plane", "distance_point_line", "distance_skew_lines", "distance_planes", "distance_line_plane", "segment_length"):
+        return "distance"
+    if "section" in gk or gk == "polygon_area":
+        return "section"
+    if "radius" in gk:
+        return "radius"
+    if "volume" in gk or gk == "frustum_volume":
+        return "volume"
+    if "area" in gk:
+        return "area"
+    return "quantity"
+
+
+def _coalesce_step_windows(step_indices: list[int] | set[int]) -> list[list[int]]:
+    """Collapse sorted step indices into disjoint closed `[start, end]` intervals."""
+    ordered = sorted({int(s) for s in step_indices if int(s) >= 0})
+    if not ordered:
+        return []
+    windows: list[list[int]] = [[ordered[0], ordered[0]]]
+    for s in ordered[1:]:
+        if s == windows[-1][1] + 1:
+            windows[-1][1] = s
+        else:
+            windows.append([s, s])
+    return windows
+
+
+def _point_strictly_outside_polyhedron(poly: S.Polyhedron | None, pt_coords: Any) -> bool:
+    """Return True strictly when exact point coords lie outside the convex hull / half-spaces of `poly`."""
+    if poly is None or not isinstance(pt_coords, (list, tuple)) or len(pt_coords) != 3 or not poly.vertices:
+        return False
+    from fractions import Fraction as _Frac
+
+    try:
+        pv = E.Vec3(*(_Frac(str(x)) for x in pt_coords))
+        cx = sum((v.x for v in poly.vertices), _Frac(0)) / _Frac(len(poly.vertices))
+        cy = sum((v.y for v in poly.vertices), _Frac(0)) / _Frac(len(poly.vertices))
+        cz = sum((v.z for v in poly.vertices), _Frac(0)) / _Frac(len(poly.vertices))
+        cen = E.Vec3(cx, cy, cz)
+        for f in poly.faces:
+            if len(f) < 3:
+                continue
+            pl = E.Plane3.through(poly.vertices[f[0]], poly.vertices[f[1]], poly.vertices[f[2]])
+            sc = pl.signed_eval(cen)
+            sp = pl.signed_eval(pv)
+            if sc != 0 and sp != 0 and ((sc > 0) != (sp > 0)):
+                return True
+    except Exception:
+        return False
+    return False
 
 
 def _find_point_id_by_vec(
@@ -1015,13 +1074,25 @@ def _append_sphere_and_section_radius_witnesses(
             "pedagogical_subtitle": d_sub,
             "justification_text": d_just,
             "angle_witness_meta": {
+                "goal_id": next(
+                    (
+                        n.node_id for n in proof_graph.nodes
+                        if n.node_type == "GOAL" and target_oid in (n.input_object_ids or ())
+                    ),
+                    nd.node_id,
+                ),
                 "goal_kind": "dihedral_angle",
                 "edge_id": str(dih_wit["edge_id"]),
+                "vertex_id": str(foot_id),
+                "apex_id": str(foot_id),
                 "foot_id": str(foot_id),
                 "ray1_id": dih_ray_seg_ids[0] if len(dih_ray_seg_ids) > 0 else tip1_id,
                 "ray2_id": dih_ray_seg_ids[1] if len(dih_ray_seg_ids) > 1 else tip2_id,
+                "tip1_id": str(tip1_id),
+                "tip2_id": str(tip2_id),
                 "is_obtuse": bool(dih_wit.get("is_obtuse")),
                 "base_plane_id": str(dih_wit["plane2_id"]),
+                "arc_expected": True,
             },
         }
         dihedral_node_meta[nd.node_id] = d_meta
@@ -1557,6 +1628,7 @@ def compile_proof_graph_to_scene3d(
     deferred_sec_pt_to_seg: dict[str, dict[str, Any]] = {}
     seg_trace_overrides: dict[str, dict[str, Any]] = {}
     trace_wave_order: dict[str, int] = {}
+    carrier_retire_at_step: dict[str, int] = {}
     for pstep in presentation_graph.steps:
         if pstep.action_type == "INIT_GIVEN":
             continue
@@ -1914,18 +1986,23 @@ def compile_proof_graph_to_scene3d(
                         best_tgt_rank = rk
                         best_tgt_idx = s_idx
 
-            if best_tgt_idx is not None:
-                tgt_st = formation_steps[best_tgt_idx]
-                has_explicit_dih = any(
-                    nd_d.producing_operation_id == "op.construct_dihedral_linear_angle"
-                    for nd_d in proof_graph.nodes
-                )
-                ang_wit = (
-                    build_plane_angle_witness(frame, proof_graph, g_chk, all_names)
-                    if (g_chk is not None and gk_chk in ("angle_plane_plane", "dihedral_angle") and not has_explicit_dih)
-                    else None
-                )
-                if ang_wit is not None and not tgt_st.get("angle_witness_meta"):
+            tgt_st = formation_steps[best_tgt_idx] if best_tgt_idx is not None else None
+            has_explicit_dih = any(
+                nd_d.producing_operation_id == "op.construct_dihedral_linear_angle"
+                for nd_d in proof_graph.nodes
+            )
+            ang_wit = None
+            if g_chk is not None and (tgt_st is None or not tgt_st.get("angle_witness_meta")):
+                if gk_chk in ("angle_plane_plane", "dihedral_angle") and not has_explicit_dih:
+                    ang_wit = build_plane_angle_witness(frame, proof_graph, g_chk, all_names)
+                elif gk_chk == "angle_line_plane":
+                    ang_wit = build_line_plane_angle_witness(frame, proof_graph, g_chk, all_names)
+                elif gk_chk in ("angle_lines", "angle_line_line"):
+                    ang_wit = build_line_line_angle_witness(frame, proof_graph, g_chk, all_names)
+
+            if best_tgt_idx is not None or ang_wit is not None:
+
+                if ang_wit is not None and gk_chk in ("angle_plane_plane", "dihedral_angle"):
                     # Emit a dedicated two-ray linear-angle witness step without erasing prior theorem/construction steps
                     f_id = str(ang_wit["foot_id"])
                     f_vec = ang_wit["foot_vec"]
@@ -2020,7 +2097,7 @@ def compile_proof_graph_to_scene3d(
                     focused_ang = list(
                         dict.fromkeys(
                             x for x in [f_id, raw_e_id, *ray_seg_ids, t1_id, t2_id]
-                            if x in obj_map and obj_map[x].get("type") not in ("solid", "curved_solid")
+                            if x in obj_map and obj_map[x].get("type") not in ("solid", "curved_solid", "quantity")
                         )
                     )
                     deps_ang = [
@@ -2028,21 +2105,28 @@ def compile_proof_graph_to_scene3d(
                         if x in prior_vis_ang
                     ]
                     ang_meta = {
+                        "goal_id": g_chk.node_id,
                         "goal_kind": ang_wit["goal_kind"],
                         "edge_id": raw_e_id,
+                        "vertex_id": f_id,
+                        "apex_id": f_id,
                         "foot_id": f_id,
                         "ray1_id": ray_seg_ids[0] if len(ray_seg_ids) > 0 else t1_id,
                         "ray2_id": ray_seg_ids[1] if len(ray_seg_ids) > 1 else t2_id,
+                        "tip1_id": t1_id,
+                        "tip2_id": t2_id,
                         "is_obtuse": bool(ang_wit["is_obtuse"]),
                         "base_plane_id": ang_wit.get("base_plane_id"),
+                        "arc_expected": True,
                     }
                     pstep_idx += 1
-                    ev_objs_ang = [*created_ray_ids, *new_read_objs] if (created_ray_ids or new_read_objs) else list(focused_ang)
+                    geom_ev_ang = [*created_ray_ids, *focused_ang]
+                    ev_objs_ang = [*geom_ev_ang, *(r for r in new_read_objs if r not in geom_ev_ang)]
                     events.append(
                         {
                             "step_index": pstep_idx,
                             "action": "CREATE" if created_ray_ids else "HIGHLIGHT",
-                            "object": ev_objs_ang[0] if ev_objs_ang else None,
+                            "object": geom_ev_ang[0] if geom_ev_ang else None,
                             "objects": ev_objs_ang,
                             "depends": list(deps_ang),
                             "explanation": a_title,
@@ -2080,19 +2164,277 @@ def compile_proof_graph_to_scene3d(
                     )
                     continue
 
+                if ang_wit is not None and gk_chk in ("angle_line_plane", "angle_lines", "angle_line_line"):
+                    seg_by_pair: dict[frozenset[str], dict[str, Any]] = {
+                        frozenset(str(x) for x in (so.get("endpoint_ids") or ())): so
+                        for so in scene_objs
+                        if so.get("type") == "segment3" and len(so.get("endpoint_ids") or ()) == 2
+                    }
+                    prior_vis_ang = set(cumulative_visible)
+                    created_ray_ids: list[str] = []
+                    v_id = ang_wit.get("vertex_id")
+                    deg_k = ang_wit.get("degenerate_kind")
+                    ang_meta: dict[str, Any] = {
+                        "goal_id": g_chk.node_id,
+                        "goal_kind": gk_chk,
+                        "arc_expected": bool(ang_wit.get("arc_expected", False)),
+                        "is_obtuse": bool(ang_wit.get("is_obtuse", False)),
+                        **({"degenerate_kind": deg_k} if deg_k else {}),
+                    }
+                    focused_cands: list[str] = []
+                    deps_cands: list[str] = []
+                    retire_carriers: list[str] = []
+
+                    if gk_chk == "angle_line_plane":
+                        ang_meta["line_id"] = ang_wit["line_id"]
+                        ang_meta["plane_id"] = ang_wit["plane_id"]
+                        ang_meta["base_plane_id"] = ang_wit["plane_id"]
+                        if deg_k is None and v_id and ang_wit.get("tip1_id") and ang_wit.get("tip2_id"):
+                            e_id = str(ang_wit["tip1_id"])
+                            h_id = str(ang_wit["tip2_id"])
+                            v_vec, e_vec, h_vec = ang_wit["v_vec"], ang_wit["e_vec"], ang_wit["h_vec"]
+                            v_s, e_s, h_s = _norm_disp(v_id, all_names), _norm_disp(e_id, all_names), _norm_disp(h_id, all_names)
+                            pl_id_a = str(ang_wit["plane_id"])
+                            pl_val_a = proof_graph.objects[pl_id_a].exact_value if (pl_id_a in proof_graph.objects and isinstance(proof_graph.objects[pl_id_a].exact_value, E.Plane3)) else frame.planes.get(pl_id_a)
+                            in_pl_ids = [
+                                pid for pid, pval in sorted(points_rat_map.items())
+                                if isinstance(pl_val_a, E.Plane3) and pl_val_a.signed_eval(E.Vec3(*pval)) == 0
+                            ]
+                            ray_ids_alp: list[str] = []
+                            eh_seg_id: str | None = None
+                            for r_tag, ua, ub, va, vb, lbl_r, not_r, role_r, add_pw in (
+                                ("alp_r1", v_id, e_id, v_vec, e_vec, f"Đoạn {v_s}{e_s}", f"{v_s}{e_s}", f"Đoạn thẳng tạo góc {v_s}{e_s}", False),
+                                ("alp_r2", v_id, h_id, v_vec, h_vec, f"Hình chiếu {v_s}{h_s}", f"{v_s}{h_s}", f"Hình chiếu vuông góc {v_s}{h_s} trên {_norm_disp(pl_id_a, all_names)}", False),
+                                ("alp_perp", e_id, h_id, e_vec, h_vec, f"Đường vuông góc {e_s}{h_s}", f"{e_s}{h_s}", f"Đoạn vuông góc {e_s}{h_s} ⊥ {_norm_disp(pl_id_a, all_names)}", True),
+                            ):
+                                pair_k = frozenset((ua, ub))
+                                ex_so = seg_by_pair.get(pair_k)
+                                if ex_so is not None:
+                                    sid_a = str(ex_so["id"])
+                                else:
+                                    sid_a = f"seg_{r_tag}_{ua}_{ub}"
+                                    if sid_a not in obj_map:
+                                        all_names[sid_a] = not_r
+                                        ex_so = _add_aux_segment_obj(
+                                            scene_objs, included_ids, seg_id=sid_a, ua=ua, ub=ub, va=va, vb=vb,
+                                            label=lbl_r, notation=not_r, role=role_r,
+                                            producer="angle_line_plane_witness",
+                                            display_group=["construction", "angle_witness"],
+                                            formation_roles=["CONSTRUCT_AUXILIARY_GEOMETRY"],
+                                            proof_node_id=g_chk.node_id, authoritative=False,
+                                        )
+                                        obj_map[sid_a] = ex_so
+                                        seg_by_pair[pair_k] = ex_so
+                                        seen_created.add(sid_a)
+                                        created_ray_ids.append(sid_a)
+                                        if sid_a not in cumulative_visible:
+                                            cumulative_visible.append(sid_a)
+                                if add_pw and ex_so is not None and not ex_so.get("perpendicular_witness") and len(in_pl_ids) >= 3:
+                                    try:
+                                        cert = certificates.certify_line_plane_perpendicularity(
+                                            from_id=e_id, foot_id=h_id, plane_id=pl_id_a,
+                                            plane_vertex_ids=in_pl_ids[:3], points_by_id=points_rat_map,
+                                            chart_metric=frame.chart_metric, provenance_status="PROVEN",
+                                            rule="angle_line_plane_projection_foot",
+                                        )
+                                        ex_so["perpendicular_witness"] = cert
+                                    except certificates.CertificateError:
+                                        pass
+                                if r_tag == "alp_perp":
+                                    eh_seg_id = sid_a
+                                else:
+                                    ray_ids_alp.append(sid_a)
+                            ang_meta.update({
+                                "vertex_id": v_id,
+                                "apex_id": v_id,
+                                "foot_id": v_id,
+                                "ray1_id": ray_ids_alp[0],
+                                "ray2_id": ray_ids_alp[1],
+                                "tip1_id": e_id,
+                                "tip2_id": h_id,
+                                "perp_foot_id": h_id,
+                                "perp_segment_id": eh_seg_id,
+                            })
+                            focused_cands.extend([v_id, *ray_ids_alp, *(x for x in (eh_seg_id, e_id, h_id) if x)])
+                            deps_cands.extend([v_id, e_id, h_id, *(r for r in (*ray_ids_alp, eh_seg_id) if r and r not in created_ray_ids)])
+                            # Retire infinite target/projection carrier lines once finite witness rays exist
+                            for cid_l in (ang_wit["line_id"], f"ln_proj_{ang_wit['line_id']}"):
+                                if cid_l in obj_map and obj_map[cid_l].get("type") == "line3":
+                                    retire_carriers.append(cid_l)
+                        elif deg_k == "perpendicular_90" and v_id and ang_wit.get("tip1_id"):
+                            e_id = str(ang_wit["tip1_id"])
+                            ang_meta.update({"vertex_id": v_id, "apex_id": v_id, "foot_id": v_id, "perp_foot_id": v_id, "tip1_id": e_id})
+                            pair_k = frozenset((v_id, e_id))
+                            ex_so = seg_by_pair.get(pair_k)
+                            if ex_so is not None:
+                                ang_meta["ray1_id"] = str(ex_so["id"])
+                                focused_cands.extend([v_id, e_id, str(ex_so["id"])])
+                                deps_cands.extend([v_id, e_id, str(ex_so["id"])])
+                            else:
+                                focused_cands.extend([v_id, e_id])
+                                deps_cands.extend([v_id, e_id])
+                    else:
+                        # angle_lines / angle_line_line
+                        ang_meta["line1_id"] = ang_wit["line1_id"]
+                        ang_meta["line2_id"] = ang_wit["line2_id"]
+                        if v_id and ang_wit.get("tip1_id") and ang_wit.get("tip2_id"):
+                            t1_id, t2_id = str(ang_wit["tip1_id"]), str(ang_wit["tip2_id"])
+                            v_vec, t1_vec, t2_vec = ang_wit["v_vec"], ang_wit["t1_vec"], ang_wit["t2_vec"]
+                            v_s, t1_s, t2_s = _norm_disp(v_id, all_names), _norm_disp(t1_id, all_names), _norm_disp(t2_id, all_names)
+                            ray_ids_ll: list[str] = []
+                            for r_tag, tip_id_l, tip_vec_l, tip_s_l in (
+                                ("ll_r1", t1_id, t1_vec, t1_s),
+                                ("ll_r2", t2_id, t2_vec, t2_s),
+                            ):
+                                pair_k = frozenset((v_id, tip_id_l))
+                                ex_so = seg_by_pair.get(pair_k)
+                                if ex_so is not None:
+                                    sid_l = str(ex_so["id"])
+                                else:
+                                    sid_l = f"seg_{r_tag}_{v_id}_{tip_id_l}"
+                                    if sid_l not in obj_map:
+                                        all_names[sid_l] = f"{v_s}{tip_s_l}"
+                                        ex_so = _add_aux_segment_obj(
+                                            scene_objs, included_ids, seg_id=sid_l, ua=v_id, ub=tip_id_l, va=v_vec, vb=tip_vec_l,
+                                            label=f"Tia {v_s}{tip_s_l}", notation=f"{v_s}{tip_s_l}",
+                                            role=f"Tia tạo góc {v_s}{tip_s_l}", producer="angle_lines_witness",
+                                            display_group=["construction", "angle_witness"],
+                                            formation_roles=["CONSTRUCT_AUXILIARY_GEOMETRY"],
+                                            proof_node_id=g_chk.node_id, authoritative=False,
+                                        )
+                                        obj_map[sid_l] = ex_so
+                                        seg_by_pair[pair_k] = ex_so
+                                        seen_created.add(sid_l)
+                                        created_ray_ids.append(sid_l)
+                                        if sid_l not in cumulative_visible:
+                                            cumulative_visible.append(sid_l)
+                                ray_ids_ll.append(sid_l)
+                            ang_meta.update({
+                                "vertex_id": v_id,
+                                "apex_id": v_id,
+                                "foot_id": v_id,
+                                "ray1_id": ray_ids_ll[0],
+                                "ray2_id": ray_ids_ll[1],
+                                "tip1_id": t1_id,
+                                "tip2_id": t2_id,
+                            })
+                            focused_cands.extend([v_id, *ray_ids_ll, t1_id, t2_id])
+                            deps_cands.extend([v_id, t1_id, t2_id, *(r for r in ray_ids_ll if r not in created_ray_ids)])
+                            for cid_l in (ang_wit["line1_id"], ang_wit["line2_id"]):
+                                if cid_l in obj_map and obj_map[cid_l].get("type") == "line3":
+                                    retire_carriers.append(cid_l)
+
+                    for rid in all_read_objs:
+                        seen_created.add(rid)
+                    a_title, a_sub, a_just = normalize_three_tier_step_copy(
+                        ang_wit["learner_text"],
+                        ang_wit["pedagogical_subtitle"],
+                        ang_wit["justification_text"],
+                    )
+                    focused_ang = list(
+                        dict.fromkeys(
+                            x for x in focused_cands
+                            if x in obj_map and obj_map[x].get("type") not in ("solid", "curved_solid", "quantity")
+                        )
+                    )
+                    deps_ang = [x for x in dict.fromkeys(deps_cands) if x in prior_vis_ang]
+                    if created_ray_ids or tgt_st is None:
+                        pstep_idx += 1
+                        for cid_r in retire_carriers:
+                            carrier_retire_at_step[cid_r] = pstep_idx
+                        geom_ev_ang = [*created_ray_ids, *focused_ang]
+                        ev_objs_ang = [*geom_ev_ang, *(r for r in new_read_objs if r not in geom_ev_ang)]
+                        events.append(
+                            {
+                                "step_index": pstep_idx,
+                                "action": "CREATE" if created_ray_ids else "HIGHLIGHT",
+                                "object": geom_ev_ang[0] if geom_ev_ang else None,
+                                "objects": ev_objs_ang,
+                                "depends": list(deps_ang),
+                                "explanation": a_title,
+                                "semantic_kind": "GEOMETRY_CONSTRUCTION",
+                                **({"pedagogical_subtitle": a_sub} if a_sub else {}),
+                                **({"justification_text": a_just} if a_just else {}),
+                                "learner_text": a_title,
+                            }
+                        )
+                        formation_steps.append(
+                            {
+                                "step_index": pstep_idx,
+                                "step_id": f"{pstep.step_id}_angle_witness",
+                                "coordinate_frame_id": construction_continuity.CANONICAL_COORDINATE_FRAME_ID,
+                                "visible_ids": list(cumulative_visible),
+                                "readout_ids": list(new_read_objs),
+                                "focus_ids": list(focused_ang),
+                                "depends_on": list(deps_ang),
+                                "visible_prerequisites": list(deps_ang),
+                                "preconditions": list((pstep.explanation_evidence.get("preconditions") or [])),
+                                "created_ids": [*created_ray_ids, *new_read_objs],
+                                "reused_ids": list(deps_ang),
+                                "highlighted_ids": list(focused_ang),
+                                "retired_ids": [],
+                                "verification_refs": [f"proof_node:{ref}" for ref in pstep.construction_graph_refs],
+                                "semantic_kind": "GEOMETRY_CONSTRUCTION",
+                                "presentation_role": "CONSTRUCTION",
+                                "pedagogical_category": "derived",
+                                "formation_roles": ["CONSTRUCT_AUXILIARY_GEOMETRY"],
+                                "angle_witness_meta": ang_meta,
+                                **({"pedagogical_subtitle": a_sub} if a_sub else {}),
+                                **({"justification_text": a_just} if a_just else {}),
+                                "learner_text": a_title,
+                            }
+                        )
+                    else:
+                        tgt_idx_real = int(tgt_st.get("step_index") or best_tgt_idx)
+                        for cid_r in retire_carriers:
+                            carrier_retire_at_step[cid_r] = tgt_idx_real
+                        tgt_st["angle_witness_meta"] = ang_meta
+                        tgt_st["learner_text"] = a_title
+                        if a_sub:
+                            tgt_st["pedagogical_subtitle"] = a_sub
+                        if a_just:
+                            tgt_st["justification_text"] = a_just
+                        if focused_ang:
+                            tgt_st["focus_ids"] = list(focused_ang)
+                            tgt_st["highlighted_ids"] = list(focused_ang)
+                        for rid in new_read_objs:
+                            if rid not in tgt_st["readout_ids"]:
+                                tgt_st["readout_ids"].append(rid)
+                            if rid not in tgt_st["created_ids"]:
+                                tgt_st["created_ids"].append(rid)
+                        if best_tgt_idx < len(events):
+                            ev_b = events[best_tgt_idx]
+                            ev_b["explanation"] = a_title
+                            ev_b["learner_text"] = a_title
+                            if a_sub:
+                                ev_b["pedagogical_subtitle"] = a_sub
+                            if a_just:
+                                ev_b["justification_text"] = a_just
+                            if focused_ang and (not ev_b.get("object") or obj_map.get(str(ev_b.get("object")), {}).get("type") == "quantity"):
+                                ev_b["object"] = focused_ang[0]
+                            for rid in new_read_objs:
+                                if rid not in ev_b["objects"]:
+                                    ev_b["objects"].append(rid)
+                        for ref in pstep.construction_graph_refs:
+                            pr = f"proof_node:{ref}"
+                            if pr not in tgt_st["verification_refs"]:
+                                tgt_st["verification_refs"].append(pr)
+                    continue
+
                 for rid in all_read_objs:
                     seen_created.add(rid)
-                for rid in new_read_objs:
-                    if rid not in tgt_st["readout_ids"]:
-                        tgt_st["readout_ids"].append(rid)
-                    if rid not in tgt_st["created_ids"]:
-                        tgt_st["created_ids"].append(rid)
-                    if best_tgt_idx < len(events) and rid not in events[best_tgt_idx]["objects"]:
-                        events[best_tgt_idx]["objects"].append(rid)
-                for ref in pstep.construction_graph_refs:
-                    pr = f"proof_node:{ref}"
-                    if pr not in tgt_st["verification_refs"]:
-                        tgt_st["verification_refs"].append(pr)
+                if tgt_st is not None and best_tgt_idx is not None:
+                    for rid in new_read_objs:
+                        if rid not in tgt_st["readout_ids"]:
+                            tgt_st["readout_ids"].append(rid)
+                        if rid not in tgt_st["created_ids"]:
+                            tgt_st["created_ids"].append(rid)
+                        if best_tgt_idx < len(events) and rid not in events[best_tgt_idx]["objects"]:
+                            events[best_tgt_idx]["objects"].append(rid)
+                    for ref in pstep.construction_graph_refs:
+                        pr = f"proof_node:{ref}"
+                        if pr not in tgt_st["verification_refs"]:
+                            tgt_st["verification_refs"].append(pr)
                 continue
 
         # Workstream C2: Decompose direct `op.project_point_to_plane` into 2 verified educational steps when 3-perpendiculars witness applies
@@ -2424,7 +2766,8 @@ def compile_proof_graph_to_scene3d(
             skind = "FINAL_RESULT"
             pres_role = "OBSERVATION"
             ev_act = "READOUT"
-            ev_obj = new_read_objs[0]
+            geom_focus = [oid for oid in (new_vis_objs or hi_ids or []) if oid in obj_map and obj_map[oid].get("type") != "quantity"]
+            ev_obj = geom_focus[0] if geom_focus else new_read_objs[0]
             # Enrich GOAL observation wording specifically from scene geometry & source premises
             g_node = node_map.get(pstep.construction_graph_refs[0]) if pstep.construction_graph_refs else None
             if g_node is not None and g_node.node_type == "GOAL":
@@ -2677,10 +3020,66 @@ def compile_proof_graph_to_scene3d(
         st["active_goal_groups"] = matched_groups
 
     last_step_idx = max((int(st.get("step_index") or 0) for st in formation_steps), default=0)
-    auxiliary_ops = {
+
+    # Identify direct goal witnesses across geometry roles and attach spoiler-free annotation on every quantity readout
+    direct_goal_witness_by_goal: dict[str, set[str]] = {}
+    all_direct_goal_witnesses: set[str] = set()
+    for g_id, g_end, g_nd, rid in goal_entries:
+        wset: set[str] = set()
+        gk_g = str((g_nd.geometry_context or {}).get("goal_kind") or "") if (g_nd is not None and hasattr(g_nd, "geometry_context")) else ""
+        if g_nd is not None:
+            for oid_in in (*getattr(g_nd, "input_object_ids", ()), *getattr(g_nd, "object_refs", ())):
+                so_in = obj_map.get(str(oid_in))
+                if so_in is None:
+                    continue
+                if so_in.get("type") in ("point3", "segment3", "section", "circle3", "ellipse3", "polygon3", "curved_solid", "sphere3"):
+                    wset.add(str(oid_in))
+            # Include direct witness children of goal-owned construction nodes (e.g. seg_circ_radius_*, seg_P_H, H_P, sec_goal_*)
+            for oid_o in goal_owned_objs.get(g_id, ()):
+                so_o = obj_map.get(str(oid_o))
+                if so_o is None:
+                    continue
+                prod_o = str(so_o.get("producer") or "")
+                op_o = str((so_o.get("source") or {}).get("producing_operation_id") or "")
+                if (
+                    prod_o in ("circumscribed_sphere_radius_witness", "op.polyhedron_plane_section", "section.edge_intersection", "section.face_trace")
+                    or isinstance(so_o.get("perpendicular_witness"), dict)
+                    or so_o.get("type") in ("section", "circle3", "ellipse3", "curved_solid", "sphere3")
+                    or op_o in ("op.connect_segment", "op.common_perpendicular_skew_lines")
+                    or (op_o in ("op.project_point_to_plane", "op.project_point_to_line") and so_o.get("type") in ("point3", "segment3"))
+                    or ("radius" in gk_g and so_o.get("type") == "point3" and oid_o in (g_nd.input_object_ids or ()))
+                ):
+                    wset.add(str(oid_o))
+                    for ex_w in extra_witnesses_by_target.get(str(oid_o), ()):
+                        if obj_map.get(str(ex_w), {}).get("producer") == "circumscribed_sphere_radius_witness":
+                            wset.add(str(ex_w))
+        # Inspect angle_witness_meta attached to steps of this goal
+        for st in formation_steps:
+            awm = st.get("angle_witness_meta")
+            if isinstance(awm, dict) and (rid in (st.get("readout_ids") or ()) or g_id in (st.get("active_goal_groups") or ())):
+                for wk in ("vertex_id", "apex_id", "foot_id", "ray1_id", "ray2_id", "tip1_id", "tip2_id", "perp_foot_id", "perp_segment_id", "edge_id"):
+                    wv = awm.get(wk)
+                    if isinstance(wv, str) and wv in obj_map and obj_map[wv].get("type") in ("point3", "segment3"):
+                        wset.add(wv)
+        direct_goal_witness_by_goal[g_id] = wset
+        all_direct_goal_witnesses.update(wset)
+        q_scene_obj = obj_map.get(rid)
+        if q_scene_obj is not None and q_scene_obj.get("type") == "quantity":
+            q_scene_obj["annotation"] = {
+                "role": "result",
+                "goal_kind": gk_g,
+                "kind": _semantic_annotation_kind(gk_g),
+                "subject_ids": sorted(wset),
+            }
+
+    scaffolding_ops = {
         "op.line_perp_plane_through_point",
         "op.plane_through_point_perp_line",
         "op.triangle_circumcenter",
+        "op.project_line_to_plane",
+        "op.line_parallel_through_point",
+    }
+    witness_capable_ops = {
         "op.midpoint_segment",
         "op.project_point_to_line",
         "op.project_point_to_plane",
@@ -2688,8 +3087,8 @@ def compile_proof_graph_to_scene3d(
     auxiliary_producers = {
         "cone_circumsphere_bisector_witness",
         "sphere_plane_radius_witness",
-        "dihedral_linear_angle_witness",
         "perp_face_altitude_witness",
+        "cone_axial_section_witness",
     }
     circumsphere_helper_ops = {
         "op.line_perp_plane_through_point",
@@ -2699,14 +3098,27 @@ def compile_proof_graph_to_scene3d(
         "op.circumscribed_sphere_cone",
     }
 
-    # Precompute object active/created steps and milestone steps (circumsphere & closed sections)
+    # Precompute object created/readout/consumer steps and milestone steps (circumsphere & closed sections)
     obj_first_step: dict[str, int] = {}
+    obj_creation_step: dict[str, int] = {}
     obj_active_steps: dict[str, list[int]] = {}
+    obj_geom_steps: dict[str, set[int]] = {}
     obj_max_dep_consumer_step: dict[str, int] = {}
+    step_map = {int(st.get("step_index") or 0): st for st in formation_steps}
+
     for st in formation_steps:
         sidx = int(st.get("step_index") or 0)
         for vid in st.get("visible_ids") or ():
             obj_first_step.setdefault(str(vid), sidx)
+        for cid_s in st.get("created_ids") or ():
+            cid_s_str = str(cid_s)
+            obj_creation_step.setdefault(cid_s_str, sidx)
+            obj_geom_steps.setdefault(cid_s_str, set()).add(sidx)
+        for rid_s in st.get("readout_ids") or ():
+            rid_str = str(rid_s)
+            obj_first_step.setdefault(rid_str, sidx)
+            obj_creation_step.setdefault(rid_str, sidx)
+            obj_geom_steps.setdefault(rid_str, set()).add(sidx)
         refs = (
             set(st.get("created_ids") or ())
             | set(st.get("depends_on") or ())
@@ -2716,27 +3128,92 @@ def compile_proof_graph_to_scene3d(
         )
         for rid_ref in refs:
             obj_active_steps.setdefault(str(rid_ref), []).append(sidx)
-        for dep_ref in (set(st.get("depends_on") or ()) | set(st.get("created_ids") or ())):
-            obj_max_dep_consumer_step[str(dep_ref)] = sidx
+        for dep_ref in (set(st.get("depends_on") or ()) | set(st.get("created_ids") or ()) | set(st.get("focus_ids") or ())):
+            d_str = str(dep_ref)
+            obj_max_dep_consumer_step[d_str] = max(obj_max_dep_consumer_step.get(d_str, -1), sidx)
+            obj_geom_steps.setdefault(d_str, set()).add(sidx)
 
     circumsphere_steps = [
-        obj_first_step.get(str(o.get("id")), 0)
+        obj_creation_step.get(str(o.get("id")), obj_first_step.get(str(o.get("id")), 0))
         for o in scene_objs
         if o.get("origin") != "given"
         and (o.get("type") == "sphere3" or (o.get("type") == "curved_solid" and o.get("curved_kind") == "ball"))
     ]
     sph_built_step = max(circumsphere_steps) if circumsphere_steps else None
+    circumsphere_center_ids = {
+        str(d)
+        for o in scene_objs
+        if o.get("origin") != "given"
+        and (o.get("type") == "sphere3" or (o.get("type") == "curved_solid" and o.get("curved_kind") == "ball"))
+        for d in (o.get("depends") or ())
+        if obj_map.get(str(d), {}).get("type") == "point3"
+    }
 
-    section_close_steps = [
-        int(st.get("step_index") or 0)
-        for st in formation_steps
-        if "CLOSE_SECTION" in (st.get("formation_roles") or ())
-        or any(
-            (obj_map.get(c, {}).get("type") in ("section", "circle3") or obj_map.get(c, {}).get("surface_role") == "SECTION_REGION")
-            and obj_map.get(c, {}).get("origin") != "given"
-            for c in (st.get("created_ids") or ())
-        )
-    ]
+    section_obj_steps: list[tuple[str, int, dict[str, Any]]] = []
+    for st in formation_steps:
+        sidx = int(st.get("step_index") or 0)
+        for cid_s in st.get("created_ids") or ():
+            c_obj = obj_map.get(str(cid_s))
+            if c_obj is None or c_obj.get("origin") == "given":
+                continue
+            if c_obj.get("type") in ("section", "circle3", "ellipse3") or c_obj.get("surface_role") == "SECTION_REGION":
+                if c_obj.get("producer") != "cone_axial_section_witness":
+                    section_obj_steps.append((str(cid_s), sidx, c_obj))
+
+    def _plane_linked_to_section(plane_oid: str, sec_oid: str, sec_step_idx: int, sec_obj: dict[str, Any]) -> bool:
+        if plane_oid in (sec_obj.get("depends") or ()):
+            return True
+        st_sec = step_map.get(sec_step_idx)
+        if st_sec is not None and plane_oid in (st_sec.get("depends_on") or ()):
+            return True
+        if plane_oid in goal_owned_objs.get(f"sec:{sec_oid}", set()):
+            return True
+        # Walk proof_graph ancestors from section object
+        pg_sec = proof_graph.objects.get(sec_oid)
+        if pg_sec is not None:
+            q_nids = [pg_sec.supporting_node_id] if pg_sec.supporting_node_id else []
+            seen_n: set[str] = set()
+            while q_nids:
+                cn = q_nids.pop(0)
+                if not cn or cn in seen_n:
+                    continue
+                seen_n.add(cn)
+                nd_c = node_map.get(cn)
+                if nd_c is None:
+                    continue
+                if plane_oid in (nd_c.input_object_ids or ()) or plane_oid in (nd_c.object_refs or ()):
+                    return True
+                q_nids.extend(str(d) for d in (getattr(nd_c, "dependency_ids", ()) or ()))
+        return False
+
+    def _plane_has_exterior_witness_at_step(plane_oid: str, max_step_excl_later: int) -> bool:
+        """Counterexample check: keep cutting plane if any active trace/foot point on it lies outside host solid."""
+        if frame.polyhedron is None:
+            return False
+        pl_so = obj_map.get(plane_oid)
+        if pl_so is None:
+            return False
+        for oid_pt, p_so in obj_map.items():
+            if p_so.get("type") != "point3" or not p_so.get("xyz"):
+                continue
+            p_step = obj_creation_step.get(oid_pt, obj_first_step.get(oid_pt, 0))
+            if p_step > max_step_excl_later:
+                continue
+            deps_p = set(p_so.get("depends") or ())
+            if plane_oid in deps_p or str(p_so.get("producer") or "") == "section.edge_intersection":
+                if _point_strictly_outside_polyhedron(frame.polyhedron, p_so.get("xyz")):
+                    return True
+        return False
+
+    derived_goal_requested_planes: set[str] = set()
+    for _g_id, _g_end, g_nd, _rid in goal_entries:
+        if g_nd is None:
+            continue
+        ops_g = (g_nd.geometry_context or {}).get("operands") if hasattr(g_nd, "geometry_context") else {}
+        if isinstance(ops_g, dict):
+            for k_op, v_op in ops_g.items():
+                if "plane" in str(k_op) and isinstance(v_op, str):
+                    derived_goal_requested_planes.add(v_op)
 
     for o in scene_objs:
         oid = str(o.get("id") or "")
@@ -2758,26 +3235,55 @@ def compile_proof_graph_to_scene3d(
             o["coincides_with_solid_face"] = bool(is_face)
 
         active_steps = sorted(set(obj_active_steps.get(oid, [])))
-        first_step = obj_first_step.get(oid, 0)
+        first_step = obj_creation_step.get(oid, obj_first_step.get(oid, 0))
         s_role = o.get("surface_role")
         prod_op = str((o.get("source") or {}).get("producing_operation_id") or "")
         prod_name = str(o.get("producer") or "")
+        is_direct_witness = oid in all_direct_goal_witnesses or oid in circumsphere_center_ids
 
         if oid in superseded_dihedral_helpers:
             v_role = "superseded_math_helper"
         elif o.get("type") in ("solid", "curved_solid") or (o.get("type") == "sphere3" and o.get("origin") == "given"):
             v_role = "primary_solid"
-        elif o.get("type") == "section" or s_role == "SECTION_REGION" or (o.get("type") == "circle3" and o.get("origin") == "derived"):
+        elif prod_name == "circumscribed_sphere_radius_witness":
+            v_role = "goal_witness"
+        elif (o.get("type") == "section" and prod_name != "cone_axial_section_witness") or s_role == "SECTION_REGION" or (o.get("type") in ("circle3", "ellipse3") and o.get("origin") == "derived"):
             v_role = "section"
         elif o.get("type") == "plane3" and (oid in cutting_plane_ids or s_role == "CUTTING_PLANE" or "CONSTRUCT_CUTTING_OBJECT" in (o.get("formation_roles") or ())):
             v_role = "cutting_plane"
         elif o.get("type") == "plane3" and o.get("coincides_with_solid_face") is True:
             v_role = "solid_face_plane"
         elif (
-            "auxiliary" in (o.get("display_group") or ())
-            or o.get("authoritative") is False
-            or prod_name in auxiliary_producers
-            or (o.get("type") in ("plane3", "line3") and prod_op in auxiliary_ops)
+            prod_name in auxiliary_producers
+            or (o.get("type") in ("plane3", "line3") and prod_op in scaffolding_ops)
+            or (
+                o.get("type") in ("plane3", "line3")
+                and prod_op in witness_capable_ops
+                and not is_direct_witness
+            )
+            or (
+                o.get("type") == "plane3"
+                and prod_op in ("op.plane_through_three_points", "op.plane_through_line_and_point")
+                and oid not in derived_goal_requested_planes
+                and not _plane_has_exterior_witness_at_step(oid, last_step_idx)
+            )
+            or (
+                o.get("type") == "segment3"
+                and o.get("authoritative") is False
+                and not is_direct_witness
+                and (
+                    "auxiliary" in (o.get("display_group") or ())
+                    or "sphere_bisector" in (o.get("display_group") or ())
+                    or "axial_section_witness" in (o.get("display_group") or ())
+                    or "sphere_plane_aux" in (o.get("display_group") or ())
+                    or oid.startswith(("seg_bis_", "seg_gen_"))
+                )
+            )
+            or (
+                "auxiliary" in (o.get("display_group") or ())
+                and not is_direct_witness
+            )
+            or (o.get("authoritative") is False and not is_direct_witness and prod_op not in witness_capable_ops)
         ):
             v_role = "construction_helper"
         else:
@@ -2787,9 +3293,16 @@ def compile_proof_graph_to_scene3d(
         # Goal group membership combining DAG ownership & active step ownership
         goal_groups: list[str] = []
         if all_goal_ids:
-            for g_id in all_goal_ids:
-                if oid in goal_owned_objs[g_id]:
-                    goal_groups.append(g_id)
+            if prod_name == "cone_axial_section_witness" and o.get("depends"):
+                dep_pl = next((str(d) for d in (o.get("depends") or ()) if obj_map.get(str(d), {}).get("type") == "plane3"), None)
+                if dep_pl:
+                    for g_id in all_goal_ids:
+                        if dep_pl in goal_owned_objs[g_id]:
+                            goal_groups.append(g_id)
+            if not goal_groups:
+                for g_id in all_goal_ids:
+                    if oid in goal_owned_objs[g_id] or oid in direct_goal_witness_by_goal.get(g_id, ()):
+                        goal_groups.append(g_id)
             if not goal_groups and active_steps:
                 active_set_s = set(active_steps)
                 for st in formation_steps:
@@ -2800,51 +3313,110 @@ def compile_proof_graph_to_scene3d(
             if not goal_groups:
                 goal_groups = [all_goal_ids[0]]
 
+        # Compute completion-aware pedagogical retirement boundary `retire_after`
         hide_after: int | None = None
         lifecycle_reason = "persistent_active"
+        has_exterior_ext = False
+
         if v_role == "superseded_math_helper":
             hide_after = -1
             lifecycle_reason = "superseded_by_finite_witness"
+        elif oid in carrier_retire_at_step:
+            ret_at = carrier_retire_at_step[oid]
+            downstream_used = any(
+                int(st.get("step_index") or 0) > ret_at and st.get("presentation_role") == "CONSTRUCTION" and oid in (st.get("depends_on") or ())
+                and not st.get("angle_witness_meta")
+                for st in formation_steps
+            )
+            if not downstream_used:
+                if ret_at > first_step:
+                    if v_role == "construction_helper" and o.get("origin") != "given":
+                        pre_ret_uses = [
+                            s for s in (*active_steps, obj_max_dep_consumer_step.get(oid, first_step))
+                            if first_step <= s < ret_at
+                        ]
+                        hide_after = max(pre_ret_uses) if pre_ret_uses else (ret_at - 1)
+                    else:
+                        hide_after = ret_at - 1
+                    lifecycle_reason = "superseded_by_finite_angle_rays"
+                else:
+                    v_role = "superseded_math_helper"
+                    o["visual_role"] = v_role
+                    hide_after = -1
+                    lifecycle_reason = "superseded_by_finite_witness"
         elif v_role == "solid_face_plane" and active_steps:
-            max_act = max(active_steps)
-            if max_act < last_step_idx:
-                hide_after = max_act
-                lifecycle_reason = "retired_after_solid_face_reference"
-        elif v_role == "cutting_plane":
-            sec_candidates = [
+            # Find highest step that actually constructs/projects on this face plane (not just goal readout metadata if finite rays exist)
+            geom_face_steps = [
                 int(st.get("step_index") or 0)
                 for st in formation_steps
-                if int(st.get("step_index") or 0) >= first_step
-                and (
-                    "CLOSE_SECTION" in (st.get("formation_roles") or ())
-                    or any(
-                        (obj_map.get(c, {}).get("type") in ("section", "circle3") or obj_map.get(c, {}).get("surface_role") == "SECTION_REGION")
-                        and (oid in (obj_map.get(c, {}).get("depends") or ()) or oid in (st.get("depends_on") or ()) or any(oid in (proof_graph.objects.get(d).supporting_node_id or "") or True for d in (obj_map.get(c, {}).get("depends") or ())))
-                        for c in (st.get("created_ids") or ())
-                    )
+                if (
+                    oid in (st.get("created_ids") or ())
+                    or (oid in (st.get("depends_on") or ()) and not (st.get("angle_witness_meta") and st.get("created_ids")))
+                    or oid in (st.get("focus_ids") or ())
                 )
             ]
-            sec_step = max(sec_candidates) if sec_candidates else (max(section_close_steps) if section_close_steps else None)
-            if sec_step is not None and sec_step < last_step_idx:
-                hide_after = sec_step
-                lifecycle_reason = "retired_after_section_formed"
+            max_act = max(geom_face_steps) if geom_face_steps else max(active_steps)
+            hide_after = max_act
+            lifecycle_reason = "retired_after_solid_face_reference"
+        elif v_role == "cutting_plane":
+            matched_secs = [
+                (sec_id, sec_sidx, sec_obj)
+                for sec_id, sec_sidx, sec_obj in section_obj_steps
+                if sec_sidx >= first_step and _plane_linked_to_section(oid, sec_id, sec_sidx, sec_obj)
+            ]
+            if matched_secs:
+                sec_id_m, sec_step, _sec_obj_m = max(matched_secs, key=lambda x: x[1])
+                has_exterior_ext = _plane_has_exterior_witness_at_step(oid, sec_step)
+                if not has_exterior_ext and first_step < sec_step:
+                    hide_after = sec_step - 1
+                    lifecycle_reason = "retired_after_section_formed"
+                elif not has_exterior_ext and sec_step < last_step_idx:
+                    hide_after = sec_step
+                    lifecycle_reason = "retired_after_section_formed"
+                elif has_exterior_ext and sec_step < last_step_idx and len(all_goal_ids) >= 2:
+                    max_owned_end = max((goal_end_step[g] for g in goal_groups if g in goal_end_step), default=last_step_idx)
+                    if max_owned_end < last_step_idx:
+                        hide_after = max(sec_step, max_owned_end)
+                        lifecycle_reason = "retired_after_goal_group"
         elif (
             v_role == "construction_helper"
             and sph_built_step is not None
-            and (prod_op in circumsphere_helper_ops or "bisector" in prod_name or "sphere" in prod_name)
-            and o.get("type") in ("plane3", "line3", "segment3")
+            and (
+                prod_op in circumsphere_helper_ops
+                or "bisector" in prod_name
+                or "sphere" in prod_name
+                or oid.startswith(("bis_", "ax_circ", "seg_bis_", "seg_gen_", "cone_bis_mid_"))
+                or prod_op in ("op.triangle_circumcenter",)
+            )
+            and oid not in circumsphere_center_ids
+            and o.get("type") in ("plane3", "line3", "segment3", "point3")
         ):
-            max_cons = obj_max_dep_consumer_step.get(oid, first_step)
-            if first_step < sph_built_step and max_cons < sph_built_step:
-                hide_after = max_cons
+            if first_step < sph_built_step:
+                hide_after = sph_built_step - 1
                 lifecycle_reason = "retired_after_circumsphere_built"
-            elif sph_built_step < last_step_idx and o.get("type") in ("plane3", "line3"):
+            elif sph_built_step < last_step_idx and o.get("type") in ("plane3", "line3", "segment3", "point3"):
                 hide_after = sph_built_step
                 lifecycle_reason = "retired_after_circumsphere_built"
         elif (
+            v_role in ("section", "construction_helper")
+            and prod_name == "cone_axial_section_witness"
+        ):
+            dep_pl = next((str(d) for d in (o.get("depends") or ()) if obj_map.get(str(d), {}).get("type") == "plane3"), None)
+            if dep_pl:
+                matched_ax = [
+                    (sec_id, sec_sidx, sec_obj)
+                    for sec_id, sec_sidx, sec_obj in section_obj_steps
+                    if sec_sidx >= first_step and _plane_linked_to_section(dep_pl, sec_id, sec_sidx, sec_obj)
+                ]
+                if matched_ax and o.get("type") == "polygon3":
+                    _sid_ax, sec_step_ax, _so_ax = max(matched_ax, key=lambda x: x[1])
+                    if first_step < sec_step_ax:
+                        hide_after = sec_step_ax - 1
+                        lifecycle_reason = "retired_after_section_formed"
+        elif (
             v_role == "construction_helper"
             and o.get("origin") != "given"
-            and o.get("type") in ("plane3", "line3")
+            and o.get("type") in ("plane3", "line3", "segment3")
             and active_steps
         ):
             max_helper_act = max(max(active_steps), obj_max_dep_consumer_step.get(oid, first_step))
@@ -2852,47 +3424,147 @@ def compile_proof_graph_to_scene3d(
                 hide_after = max_helper_act
                 lifecycle_reason = "retired_after_helper_consumed"
 
-        # Cross-goal retirement: any derived helper / plane owned strictly by earlier goals ends when its last owning goal ends
+        # Cross-goal isolation: objects owned strictly by earlier goals retire when their last owning goal finishes,
+        # while NEVER retiring before an owning goal's conclusion/observation step!
         if (
             len(all_goal_ids) >= 2
             and v_role in ("construction_helper", "cutting_plane", "solid_face_plane")
             and o.get("origin") != "given"
             and goal_groups
         ):
-            max_owned_end = max(goal_end_step[g] for g in goal_groups if g in goal_end_step)
-            if max_owned_end < last_step_idx:
-                if hide_after is None or (hide_after >= 0 and max_owned_end < hide_after):
-                    hide_after = max_owned_end
-                    lifecycle_reason = "retired_after_goal_group"
+            max_owned_end = max((goal_end_step[g] for g in goal_groups if g in goal_end_step), default=last_step_idx)
+            if max_owned_end < last_step_idx and (hide_after is None or (hide_after >= 0 and max_owned_end < hide_after)):
+                hide_after = max_owned_end
+                lifecycle_reason = "retired_after_goal_group"
         elif (
             len(all_goal_ids) >= 2
             and v_role == "goal_witness"
             and o.get("origin") == "derived"
-            and o.get("type") in ("line3", "plane3")
+            and o.get("type") in ("line3", "plane3", "segment3", "point3")
+            and oid not in all_direct_goal_witnesses - set().union(*(direct_goal_witness_by_goal.get(g, set()) for g in goal_groups))
             and goal_groups
         ):
-            max_owned_end = max(goal_end_step[g] for g in goal_groups if g in goal_end_step)
-            if max_owned_end < last_step_idx:
-                hide_after = max_owned_end
-                lifecycle_reason = "retired_after_goal_group"
+            is_shared_multi = len(goal_groups) >= 2 and any(g_end == last_step_idx for g_id_x, g_end, _, _ in goal_entries if g_id_x in goal_groups)
+            if not is_shared_multi and o.get("producer") not in ("section.edge_intersection", "section.face_trace"):
+                max_owned_end = max((goal_end_step[g] for g in goal_groups if g in goal_end_step), default=last_step_idx)
+                if max_owned_end < last_step_idx and (o.get("type") in ("line3", "plane3") or o.get("authoritative") is False or o.get("producer") in ("op.project_point_to_plane", "op.project_point_to_line", "circumscribed_sphere_radius_witness")):
+                    if hide_after is None or (hide_after >= 0 and max_owned_end < hide_after):
+                        hide_after = max_owned_end
+                        lifecycle_reason = "retired_after_goal_group"
 
-        if hide_after is not None and hide_after >= 0 and 0 <= hide_after + 1 < len(formation_steps):
-            ret_list = formation_steps[hide_after + 1].setdefault("retired_ids", [])
-            if oid not in ret_list:
-                ret_list.append(oid)
+        # Normalize `hide_after` when `>= last_step_idx` back to `None` (persists to end)
+        if isinstance(hide_after, int) and hide_after >= last_step_idx:
+            hide_after = None
 
-        reappear_steps = (
-            []
-            if (hide_after is None or hide_after < 0)
-            else sorted(s for s in active_steps if s > hide_after)
+        # Multi-interval `active_windows` computation separating initial window and genuine later re-uses
+        reappear_steps: list[int] = []
+        active_windows: list[list[int]] = []
+        if v_role == "superseded_math_helper" or (isinstance(hide_after, int) and hide_after < 0):
+            active_windows = []
+            reappear_steps = []
+        elif hide_after is not None:
+            # First contiguous active span from first_step through hide_after; a genuine disjoint reactivation must occur at >= hide_after + 2
+            span0_end = max(first_step, hide_after)
+            excluded_reactivation_steps: set[int] = set()
+            if lifecycle_reason == "retired_after_circumsphere_built" and sph_built_step is not None:
+                excluded_reactivation_steps.add(sph_built_step)
+            if lifecycle_reason == "retired_after_section_formed" and not has_exterior_ext:
+                excluded_reactivation_steps.update(sec_s for _, sec_s, _ in section_obj_steps)
+            if v_role == "solid_face_plane":
+                excluded_reactivation_steps.update(
+                    int(st.get("step_index") or 0)
+                    for st in formation_steps
+                    if st.get("angle_witness_meta") and oid not in (st.get("focus_ids") or ())
+                )
+            later_geom_uses = sorted(
+                s for s in obj_geom_steps.get(oid, set())
+                if s >= span0_end + 2 and s not in excluded_reactivation_steps
+            )
+            # Only reactivate on genuine downstream non-passive consumer steps after a >=1-step retired gap
+            if v_role in ("goal_witness", "construction_helper", "solid_face_plane") and later_geom_uses:
+                tail_windows = _coalesce_step_windows(later_geom_uses)
+                active_windows = [[first_step, span0_end], *tail_windows]
+                reappear_steps = [k for w in active_windows[1:] for k in range(w[0], w[1] + 1)]
+                if len(active_windows) >= 2:
+                    lifecycle_reason = "multi_window_reactivated"
+            else:
+                active_windows = [[first_step, span0_end]]
+                reappear_steps = []
+        else:
+            active_windows = [[first_step, last_step_idx]]
+            reappear_steps = []
+
+        # Cross-goal isolation for active_windows: close windows across intervening unrelated goal steps
+        if (
+            len(all_goal_ids) >= 2
+            and o.get("origin") != "given"
+            and v_role in ("construction_helper", "cutting_plane", "solid_face_plane")
+            and goal_groups
+            and active_windows
+        ):
+            raw_win_steps = [k for w in active_windows for k in range(w[0], w[1] + 1)]
+            own_group_set = set(goal_groups)
+            filtered_steps: list[int] = []
+            for k_s in raw_win_steps:
+                if 0 <= k_s < len(formation_steps):
+                    fst_k = formation_steps[k_s]
+                    st_g = set(fst_k.get("active_goal_groups") or ())
+                    direct_refs_k = (
+                        set(fst_k.get("created_ids") or ())
+                        | set(fst_k.get("focus_ids") or ())
+                        | set(fst_k.get("highlighted_ids") or ())
+                        | set(fst_k.get("depends_on") or ())
+                    )
+                    if fst_k.get("pedagogical_category") != "given" and st_g and not (own_group_set & st_g) and oid not in direct_refs_k:
+                        continue
+                filtered_steps.append(k_s)
+            if len(filtered_steps) < len(raw_win_steps):
+                if not filtered_steps:
+                    v_role = "superseded_math_helper"
+                    o["visual_role"] = v_role
+                    hide_after = -1
+                    active_windows = []
+                    reappear_steps = []
+                    lifecycle_reason = "superseded_by_finite_witness"
+                else:
+                    active_windows = _coalesce_step_windows(filtered_steps)
+                    hide_after = active_windows[0][1] if active_windows[0][1] < last_step_idx else None
+                    reappear_steps = [k for w in active_windows[1:] for k in range(w[0], w[1] + 1)]
+                    if len(active_windows) >= 2:
+                        lifecycle_reason = "multi_window_reactivated"
+                    for w_tail in active_windows[1:]:
+                        if 0 <= w_tail[0] < len(formation_steps):
+                            rl = formation_steps[w_tail[0]].setdefault("reappear_ids", [])
+                            if oid not in rl:
+                                rl.append(oid)
+
+        # Populate `retired_ids` at every window boundary `e_m + 1 <= last_step_idx` when inactive at `e_m + 1`
+        if v_role != "superseded_math_helper" and active_windows:
+            active_step_union = {k for w in active_windows for k in range(w[0], w[1] + 1)}
+            for w in active_windows:
+                ret_step_idx = w[1] + 1
+                if 0 <= ret_step_idx <= last_step_idx and ret_step_idx not in active_step_union:
+                    ret_list = formation_steps[ret_step_idx].setdefault("retired_ids", [])
+                    if oid not in ret_list:
+                        ret_list.append(oid)
+
+        ped_role_name = (
+            "superseded_math_helper" if v_role == "superseded_math_helper"
+            else "primary_solid" if v_role == "primary_solid"
+            else "cutting_plane" if v_role == "cutting_plane"
+            else "section_witness" if v_role == "section"
+            else "direct_goal_witness" if is_direct_witness
+            else "scaffolding_helper"
         )
 
         o["visibility_lifecycle"] = {
             "first_step": int(first_step),
             "hide_after_step": hide_after,
             "active_steps": active_steps,
+            "active_windows": active_windows,
             "reappear_steps": reappear_steps,
             "goal_group_ids": goal_groups,
+            "pedagogical_role": ped_role_name,
             "lifecycle_reason": lifecycle_reason,
         }
 
@@ -2916,6 +3588,7 @@ def compile_proof_graph_to_scene3d(
         "unused_auxiliary_ids": [],
         "semantic_presentation_contract": {
             "schema_version": "semantic-presentation-contract/1",
+            "lifecycle_schema": "active-windows/2",
             "authoritative_pedagogy": True,
             "retired_plane_label_policy": "hide_with_plane",
             "focus_policy": "step_contract_only",
@@ -3771,6 +4444,8 @@ def compile_multiplan_scene3d_bundle(
     eff_u, _ = resolve_effective_display_length_unit(frame)
     pt_sig = str(len(frame.problem_text or ""))
     val_summaries: list[dict[str, Any]] = []
+    passing_indices: list[int] = []
+    raw_entries: list[tuple[Any, dict[str, Any], dict[str, Any], float, str, str, int, int]] = []
     for idx, p in enumerate(plans):
         sc, val_rep, val_ms = _validate_and_cache_bundle_scene(
             frame, p, metric_sig=metric_sig, eff_u=eff_u, pt_sig=pt_sig
@@ -3788,15 +4463,36 @@ def compile_multiplan_scene3d_bundle(
         diag["alternative_method_classification"] = alt_cls
         diag["student_presentation_validation"] = val_rep
         diag["validator_overhead_ms"] = val_ms
-        val_summaries.append({"rank": p.rank, "valid": val_rep["valid"], "overhead_ms": val_ms, "issue_count": val_rep["issue_count"]})
+        is_block_ok = bool(val_rep.get("blocking_valid", val_rep.get("valid", True)))
+        val_summaries.append({
+            "rank": p.rank,
+            "valid": val_rep["valid"],
+            "blocking_valid": is_block_ok,
+            "overhead_ms": val_ms,
+            "issue_count": val_rep["issue_count"],
+        })
+        if is_block_ok:
+            passing_indices.append(idx)
         aux_count = len([o for o in p.proof_graph.objects.values() if o.origin == "AUXILIARY_CONSTRUCTION"])
         auth_steps = len((sc.get("formation") or {}).get("steps") or p.presentation_graph.steps)
+        raw_entries.append((p, sc, val_rep, val_ms, mlabel, alt_cls, aux_count, auth_steps))
+
+    # Runtime serving-path enforcement: filter out plans failing blocking_valid if a valid alternative exists;
+    # if ALL candidate plans fail blocking_valid, mark multiplan_validation invalid so caller fails closed.
+    if passing_indices and len(passing_indices) < len(raw_entries):
+        selected_indices = passing_indices
+    else:
+        selected_indices = list(range(len(raw_entries)))
+
+    kept_plans = tuple(raw_entries[i][0] for i in selected_indices)
+    for out_pos, orig_idx in enumerate(selected_indices):
+        p, sc, val_rep, _val_ms, mlabel, alt_cls, aux_count, auth_steps = raw_entries[orig_idx]
         plan_payloads.append(
             {
-                "rank": p.rank,
-                "label": f"Cách {p.rank}",
+                "rank": out_pos + 1 if len(passing_indices) < len(raw_entries) else p.rank,
+                "label": f"Cách {out_pos + 1}" if len(passing_indices) < len(raw_entries) else f"Cách {p.rank}",
                 "method_label": mlabel,
-                "alternative_method_classification": alt_cls,
+                "alternative_method_classification": "primary_verified_method" if out_pos == 0 and selected_indices[0] != 0 else alt_cls,
                 "answer": p.answer,
                 "answers": dict(getattr(p, "answers", {"q1": p.answer})),
                 "auxiliary_count": aux_count,
@@ -3808,12 +4504,22 @@ def compile_multiplan_scene3d_bundle(
         )
     validation = validate_multiplan_switching(
         frame,
-        plans,
+        kept_plans,
         compiled_scenes=[p["scene3d"] for p in plan_payloads],
     )
+    if not passing_indices and raw_entries:
+        first_bad = next(
+            (iss for _p, _sc, vr, *_r in raw_entries for iss in (vr.get("issues") or ()) if iss.get("severity") in ("CRITICAL", "MAJOR")),
+            None,
+        )
+        msg = f"PRESENTATION_BLOCKING_VALIDATION_FAILED: {first_bad.get('code') if first_bad else 'BLOCKING_INVALID'} - {first_bad.get('detail') if first_bad else 'No candidate plan passed blocking validation.'}"
+        validation["valid"] = False
+        validation.setdefault("issues", []).append(msg)
+        validation["issue_count"] = len(validation["issues"])
     return {
         "active_plan_index": 0,
         "plans_count": len(plan_payloads),
+        "filtered_invalid_plan_count": len(raw_entries) - len(selected_indices),
         "plans": plan_payloads,
         "multiplan_validation": validation,
         "student_presentation_validation_summary": val_summaries,

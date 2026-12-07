@@ -1,3 +1,18 @@
+## WAVE_ID = AXO_SEMANTIC_PRESENTATION_INTEGRATION_AND_QUALIFICATION
+
+- `RUN_ID` = semantic-presentation-integration-and-qualification
+- `REPORT` = docs/evaluation/geometry/runs/semantic-presentation-integration-and-qualification/FINAL_MASTER_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/semantic-presentation-integration-and-qualification
+- `START_BASE` = c71febe42c91004e897ad127d5cfeb12d16ba6f7
+- `CODE_COMMIT` = feat/simulation-first-integration (`educational_presentation.py` L1/L5 min-step & plane3 binding, `presentation_adapter.py` all-given angle witness & carrier_retire/cross-goal active_windows sync, `step_editor.py` 7 witness segment recomputations, `scene3d-model.ts` post-lock TS interface-only addendum `FormationStep.formation_roles?/reappear_ids?`; GDCFQ `operators/planner/policy/Rel98/cache_lock` untouched, `AXO_VACL_MODE=off`, `CACHE_VERSION=166`, `INTEGRATED_SEMANTIC_PRESENTATION_QUALIFICATION_REVIEW`)
+- `CLASSIFICATION` = INTEGRATED_SEMANTIC_PRESENTATION_QUALIFICATION_REVIEW + OWNER_VISUAL_REVIEW_PENDING + OWNER_INTEGRATION_APPROVAL_PENDING + CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED + INDEPENDENT_H1_VALIDATION_NOT_MEASURED + PRODUCTION_DEPLOYMENT_VERIFIED_NO
+- `PRODUCT_CHANGE` = YES (`backend/app/simulation/construction/{educational_presentation,presentation_adapter}.py`, `backend/app/simulation/geometry_functions/step_editor.py`, `frontend/src/simulations/domains/geometry/scene3d-model.ts` TS interface addendum, `backend/tests/geometry/test_spiq_semantic_presentation_qualification.py`, `frontend/src/simulations/domains/geometry/spiq-unified-visibility.test.ts`; 5 `backend/app/` locked files byte-identical to protocol lock; `Rel98` `efc30dde...` intact)
+- `MODEL_REQUEST_COUNT` = 0 external (`0` live Gemini calls; local FastAPI/Uvicorn + isolated SQLite + Chromium headless)
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = FINAL_MASTER_REPORT.md; OWNER_VISUAL_REVIEW_GUIDE.md; INTEGRATION_SYNC_MATRIX.json; FEEDBACK_AND_TRAINING_ELIGIBILITY_REPORT.json; regression_diagnostic_results.json; SEMANTIC_PRESENTATION_QUALIFICATION.json; SCREENSHOT_MANIFEST.json; run.json; SHA256SUMS.txt; visual/*.png (Historical diagnostics `22/22` official samples + `20/20` CPPFV + `16/16` SPCSC + `18/18` GACLQ + `100/100` SVPR; locked 1-shot `24/24`; Chromium `11/11` CR-07 states `11` PNG `2,507,672 B <= 20 MiB`, `0` console/page/external errors, `0` orphan processes; Vitest `6/6` `39/39` incl. `code-index-sync.test.ts` + `tsc -b && vite build` `exit 0`; `9` backend pytest suites `78 passed` + VACL `24 passed, 2 deselected` + RBAC `6 passed` + `test_docs_information_architecture.py` `41 passed, 1 deselected` + `freeze_evaluation_candidate.py --verify-historical` + `reproduce_spiq.py --verify --json`)
+- `LIMITATIONS` = OWNER_VISUAL_REVIEW_PENDING; OWNER_INTEGRATION_APPROVAL_PENDING; CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED; INDEPENDENT_H1_VALIDATION = NOT_MEASURED; PRODUCTION_DEPLOYMENT_VERIFIED = NO; post-lock TS interface-only addendum on `scene3d-model.ts` recorded separately (`0` JS/Python runtime change); pre-existing external `<local_slm_cache>/active_model.json` drift on `test_cache_identity.py` (`3/15` vs `CACHE_VERSION=166`, untouched).
+
 ## WAVE_ID = AXO_GOAL_DRIVEN_CONSTRUCTION_FINAL_QUALIFICATION
 
 - `RUN_ID` = goal-driven-construction-final-qualification

@@ -428,6 +428,72 @@ def _classify_refusal(code: str, detail: str, *, student_proposal: StudentPropos
     return "VERIFICATION_INCONCLUSIVE", "KERNEL_VERIFIER"
 
 
+def _is_phrasing_only_edit(
+    before_scene: dict[str, Any],
+    after_scene: dict[str, Any],
+    edit_res: dict[str, Any],
+    *,
+    diff_changed: bool,
+    prev_instr: str = "",
+    edited_instruction: str = "",
+) -> bool:
+    """True when rebuild preserves exact geometry and keeps identical target types and geometric dependency inputs (wording-only)."""
+    if diff_changed:
+        return False
+    if edit_res.get("mode") == "NO_OP_EQUIVALENT":
+        return True
+    if prev_instr and edited_instruction and normalize_vi_text_key(prev_instr) == normalize_vi_text_key(edited_instruction):
+        return True
+    dep_sum = edit_res.get("dependency_summary") or {}
+    edited_tids = list(dep_sum.get("edited_target_ids") or ())
+    if not edited_tids:
+        return False
+    before_objs = {o["id"]: o for o in (before_scene.get("objects") or ()) if o.get("id")}
+    after_objs = {o["id"]: o for o in (after_scene.get("objects") or ()) if o.get("id")}
+
+    def _dep_geom_sig(oid: str, table: dict[str, dict[str, Any]]) -> tuple[Any, ...] | None:
+        o = table.get(oid)
+        if o is None:
+            return None
+        ot = o.get("type")
+        if ot == "point3" and o.get("xyz"):
+            return ("point3", tuple(o["xyz"]))
+        if ot in ("line3", "plane3"):
+            hv = SE._hydrate_object_value(o, {})
+            return (ot, hv)
+        return (ot, oid)
+
+    for tid in edited_tids:
+        bo = before_objs.get(tid)
+        ao = after_objs.get(tid)
+        if bo is None or ao is None or bo.get("type") != ao.get("type"):
+            return False
+        b_deps = list(bo.get("depends") or ())
+        a_deps = list(ao.get("depends") or ())
+        if set(b_deps) == set(a_deps):
+            continue
+        if len(b_deps) != len(a_deps):
+            return False
+        b_sigs = [_dep_geom_sig(d, before_objs) for d in b_deps]
+        a_sigs = [_dep_geom_sig(d, after_objs) for d in a_deps]
+        if any(s is None for s in (*b_sigs, *a_sigs)):
+            return False
+        used_a: set[int] = set()
+        for bs in b_sigs:
+            match_i = next(
+                (
+                    idx for idx, asig in enumerate(a_sigs)
+                    if idx not in used_a and bs[0] == asig[0]
+                    and (bs[1] == asig[1] if bs[0] not in ("line3", "plane3") else (bs[1] is not None and asig[1] is not None and SE._exact_values_equivalent(bs[1], asig[1])))
+                ),
+                None,
+            )
+            if match_i is None:
+                return False
+            used_a.add(match_i)
+    return True
+
+
 def apply_verified_b7b_step_edit(
     ctx: ConstructionEditContext,
     *,
@@ -853,7 +919,21 @@ def apply_verified_b7b_step_edit(
     student_safe = bool(leak_audit.get("valid"))
 
     # Separate exploration (premise/goal mutation) from corrective learning on original problem!
-    diff_changed = bool((edit_res.get("before_after_diff") or {}).get("changed"))
+    equiv_info = edit_res.get("equivalence_info") or {}
+    raw_diff = edit_res.get("before_after_diff") or {}
+    diff_changed = bool(raw_diff.get("changed")) and not (
+        bool(equiv_info.get("primary_equivalent"))
+        and not (equiv_info.get("mutated_downstream_ids") or ())
+        and not (raw_diff.get("changed_objects") or {})
+    )
+    phrasing_only = _is_phrasing_only_edit(
+        before_scene,
+        after_scene,
+        edit_res,
+        diff_changed=diff_changed,
+        prev_instr=prev_instr,
+        edited_instruction=edited_instruction,
+    )
     if not premises_ok or not goal_ok:
         # Mathematically consistent exploratory edit changing source premise/goal -> NEVER label as original correction
         return _finalize(
@@ -898,7 +978,7 @@ def apply_verified_b7b_step_edit(
             proposed_act=proposed_act,
         )
 
-    # Determine correction vs equivalent alternative vs valid non-preferred
+    # Determine correction vs equivalent alternative vs phrasing-only vs valid non-preferred
     if method_cost_comparison == "non_preferred":
         cls = "VERIFIED_VALID_NON_PREFERRED"
         attr = "MODEL2"
@@ -909,9 +989,35 @@ def apply_verified_b7b_step_edit(
         attr = "MODEL2"
         meth_equiv = False
         diag_code = "VERIFIED_CORRECTIVE_EDIT"
+    elif phrasing_only and method_cost_comparison is None:
+        return _finalize(
+            classification="VERIFIED_EQUIVALENT_ALTERNATIVE",
+            attribution="PRESENTATION",
+            premises_ok=True,
+            goal_ok=True,
+            op_ok=True,
+            l0_l4_ok=val_ok,
+            deps_ok=True,
+            downstream_ok=val_ok,
+            method_equiv=True,
+            student_safe=student_safe,
+            diag_code="PHRASING_ONLY_EQUIVALENT",
+            diag_detail=f"Server L0-L4 verified phrasing-only edit ({edit_res.get('mode')}); identical geometric operator and operands excluded from Model 2 preference training.",
+            eligible=False,
+            elig_status="INELIGIBLE",
+            elig_reasons=("phrasing_only_edit_excluded_from_model2_training",),
+            excl_reason="PHRASING_ONLY_NOT_MODEL2_PREFERENCE",
+            diagnostic_storage_eligible=True,
+            negative_validation_eligible=False,
+            preference_training_eligible=False,
+            edit_result=edit_res,
+            rebuilt_scene3d=after_scene,
+            student_bundle=student_bundle,
+            proposed_act=proposed_act,
+        )
     else:
         cls = "VERIFIED_EQUIVALENT_ALTERNATIVE"
-        attr = "MODEL2" if edit_res.get("mode") != "NO_OP_EQUIVALENT" else "PRESENTATION"
+        attr = "PRESENTATION" if phrasing_only else "MODEL2"
         meth_equiv = True
         diag_code = "EQUIVALENT_CONSTRUCTION_METHOD"
 

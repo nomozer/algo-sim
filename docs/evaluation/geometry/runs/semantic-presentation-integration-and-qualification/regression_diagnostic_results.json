@@ -1,0 +1,833 @@
+{
+  "schema_version": "spiq-regression-diagnostics/1",
+  "campaign_id": "semantic-presentation-integration-and-qualification",
+  "evaluation_role": "regression_diagnostic",
+  "generated_at_utc": "2026-12-07T12:45:44.811347+00:00",
+  "workspace_ref": "<worktree_sfi>",
+  "branch": "feat/simulation-first-integration",
+  "all_diagnostics_passed": true,
+  "summary": {
+    "official_samples": "22/22",
+    "cppfv_20": "20/20",
+    "spcsc_16": "16/16",
+    "gaclq_18": "18/18",
+    "svpr_100_scenes": "100/100"
+  },
+  "official_samples": {
+    "total": 22,
+    "passed": 22,
+    "failed": 0,
+    "samples": [
+      {
+        "sample_id": "generic.semantic_program",
+        "valid": true,
+        "blocking_valid": true,
+        "lifecycle_schema": "active-windows/2",
+        "issues": [],
+        "passed": true
+      },
+      {
+        "sample_id": "generic.semantic_program",
+        "valid": true,
+        "blocking_valid": true,
+        "lifecycle_schema": "active-windows/2",
+        "issues": [],
+        "passed": true
+      },
+      {
+        "sample_id": "generic.semantic_program",
+        "valid": true,
+        "blocking_valid": true,
+        "lifecycle_schema": "active-windows/2",
+        "issues": [],
+        "passed": true
+      },
+      {
+        "sample_id": "generic.semantic_program",
+        "valid": true,
+        "blocking_valid": true,
+        "lifecycle_schema": "active-windows/2",
+        "issues": [],
+        "passed": true
+      },
+      {
+        "sample_id": "generic.semantic_program",
+        "valid": true,
+        "blocking_valid": true,
+        "lifecycle_schema": "active-windows/2",
+        "issues": [],
+        "passed": true
+      },
+      {
+        "sample_id": "generic.semantic_program",
+        "valid": true,
+        "blocking_valid": true,
+        "lifecycle_schema": "active-windows/2",
+        "issues": [],
+        "passed": true
+      },
+      {
+        "sample_id": "generic.semantic_program",
+        "valid": true,
+        "blocking_valid": true,
+        "lifecycle_schema": "active-windows/2",
+        "issues": [],
+        "passed": true
+      },
+      {
+        "sample_id": "generic.semantic_program",
+        "valid": true,
+        "blocking_valid": true,
+        "lifecycle_schema": "active-windows/2",
+        "issues": [],
+        "passed": true
+      },
+      {
+        "sample_id": "generic.semantic_program",
+        "valid": true,
+        "blocking_valid": true,
+        "lifecycle_schema": "active-windows/2",
+        "issues": [],
+        "passed": true
+      },
+      {
+        "sample_id": "generic.semantic_program",
+        "valid": true,
+        "blocking_valid": true,
+        "lifecycle_schema": "active-windows/2",
+        "issues": [],
+        "passed": true
+      },
+      {
+        "sample_id": "generic.semantic_program",
+        "valid": true,
+        "blocking_valid": true,
+        "lifecycle_schema": "active-windows/2",
+        "issues": [],
+        "passed": true
+      },
+      {
+        "sample_id": "generic.semantic_program",
+        "valid": true,
+        "blocking_valid": true,
+        "lifecycle_schema": "active-windows/2",
+        "issues": [],
+        "passed": true
+      },
+      {
+        "sample_id": "generic.semantic_program",
+        "valid": true,
+        "blocking_valid": true,
+        "lifecycle_schema": "active-windows/2",
+        "issues": [],
+        "passed": true
+      },
+      {
+        "sample_id": "generic.semantic_program",
+        "valid": true,
+        "blocking_valid": true,
+        "lifecycle_schema": "active-windows/2",
+        "issues": [],
+        "passed": true
+      },
+      {
+        "sample_id": "generic.semantic_program",
+        "valid": true,
+        "blocking_valid": true,
+        "lifecycle_schema": "active-windows/2",
+        "issues": [],
+        "passed": true
+      },
+      {
+        "sample_id": "generic.semantic_program",
+        "valid": true,
+        "blocking_valid": true,
+        "lifecycle_schema": "active-windows/2",
+        "issues": [],
+        "passed": true
+      },
+      {
+        "sample_id": "generic.semantic_program",
+        "valid": true,
+        "blocking_valid": true,
+        "lifecycle_schema": "active-windows/2",
+        "issues": [],
+        "passed": true
+      },
+      {
+        "sample_id": "generic.semantic_program",
+        "valid": true,
+        "blocking_valid": true,
+        "lifecycle_schema": "active-windows/2",
+        "issues": [],
+        "passed": true
+      },
+      {
+        "sample_id": "generic.semantic_program",
+        "valid": true,
+        "blocking_valid": true,
+        "lifecycle_schema": "active-windows/2",
+        "issues": [],
+        "passed": true
+      },
+      {
+        "sample_id": "generic.semantic_program",
+        "valid": true,
+        "blocking_valid": true,
+        "lifecycle_schema": "active-windows/2",
+        "issues": [],
+        "passed": true
+      },
+      {
+        "sample_id": "generic.semantic_program",
+        "valid": true,
+        "blocking_valid": true,
+        "lifecycle_schema": "active-windows/2",
+        "issues": [],
+        "passed": true
+      },
+      {
+        "sample_id": "generic.semantic_program",
+        "valid": true,
+        "blocking_valid": true,
+        "lifecycle_schema": "active-windows/2",
+        "issues": [],
+        "passed": true
+      }
+    ]
+  },
+  "cppfv": {
+    "total": 20,
+    "passed": 20,
+    "failed": 0,
+    "cases": [
+      {
+        "case_id": "CPPFV_IH_01_OBLIQUE_PYR_DPP",
+        "expected": "GOAL_VERIFIED",
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "blocking_valid": true,
+        "issues": [],
+        "advisory_count": 0,
+        "student_zero_leak": true,
+        "angle_witness_preserved_for_student": true,
+        "passed": true
+      },
+      {
+        "case_id": "CPPFV_IH_02_PYR_ALP_RATIO",
+        "expected": "GOAL_VERIFIED",
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "blocking_valid": true,
+        "issues": [],
+        "advisory_count": 0,
+        "student_zero_leak": true,
+        "angle_witness_preserved_for_student": true,
+        "passed": true
+      },
+      {
+        "case_id": "CPPFV_IH_03_PYR_DIHEDRAL_ACUTE",
+        "expected": "GOAL_VERIFIED",
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "blocking_valid": true,
+        "issues": [],
+        "advisory_count": 0,
+        "student_zero_leak": true,
+        "angle_witness_preserved_for_student": true,
+        "passed": true
+      },
+      {
+        "case_id": "CPPFV_IH_04_PYR_CIRCUM_RTRI",
+        "expected": "GOAL_VERIFIED",
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "blocking_valid": true,
+        "issues": [],
+        "advisory_count": 0,
+        "student_zero_leak": true,
+        "angle_witness_preserved_for_student": true,
+        "passed": true
+      },
+      {
+        "case_id": "CPPFV_IH_05_PRISM_DIHEDRAL",
+        "expected": "GOAL_VERIFIED",
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "blocking_valid": true,
+        "issues": [],
+        "advisory_count": 0,
+        "student_zero_leak": true,
+        "angle_witness_preserved_for_student": true,
+        "passed": true
+      },
+      {
+        "case_id": "CPPFV_IH_06_PRISM_OBLIQUE_SEC",
+        "expected": "GOAL_VERIFIED",
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "blocking_valid": true,
+        "issues": [],
+        "advisory_count": 0,
+        "student_zero_leak": true,
+        "angle_witness_preserved_for_student": true,
+        "passed": true
+      },
+      {
+        "case_id": "CPPFV_IH_07_CUBE_PAR_SEC",
+        "expected": "GOAL_VERIFIED",
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "blocking_valid": true,
+        "issues": [],
+        "advisory_count": 0,
+        "student_zero_leak": true,
+        "angle_witness_preserved_for_student": true,
+        "passed": true
+      },
+      {
+        "case_id": "CPPFV_IH_08_PYR_RATIO_SEC",
+        "expected": "GOAL_VERIFIED",
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "blocking_valid": true,
+        "issues": [],
+        "advisory_count": 0,
+        "student_zero_leak": true,
+        "angle_witness_preserved_for_student": true,
+        "passed": true
+      },
+      {
+        "case_id": "CPPFV_IH_09_SKEW_MULTIPLAN",
+        "expected": "GOAL_VERIFIED",
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "blocking_valid": true,
+        "issues": [],
+        "advisory_count": 0,
+        "student_zero_leak": true,
+        "angle_witness_preserved_for_student": true,
+        "passed": true
+      },
+      {
+        "case_id": "CPPFV_IH_10_CONE_MG_CIRCUM_SEC",
+        "expected": "GOAL_VERIFIED",
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "blocking_valid": true,
+        "issues": [],
+        "advisory_count": 0,
+        "student_zero_leak": true,
+        "angle_witness_preserved_for_student": true,
+        "passed": true
+      },
+      {
+        "case_id": "CPPFV_IH_11_CYL_3GOAL",
+        "expected": "GOAL_VERIFIED",
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "blocking_valid": true,
+        "issues": [],
+        "advisory_count": 0,
+        "student_zero_leak": true,
+        "angle_witness_preserved_for_student": true,
+        "passed": true
+      },
+      {
+        "case_id": "CPPFV_IH_12_SPHERE_MG",
+        "expected": "GOAL_VERIFIED",
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "blocking_valid": true,
+        "issues": [],
+        "advisory_count": 0,
+        "student_zero_leak": true,
+        "angle_witness_preserved_for_student": true,
+        "passed": true
+      },
+      {
+        "case_id": "CPPFV_IH_13_PYR_3GOAL_FULL",
+        "expected": "GOAL_VERIFIED",
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "blocking_valid": true,
+        "issues": [],
+        "advisory_count": 0,
+        "student_zero_leak": true,
+        "angle_witness_preserved_for_student": true,
+        "passed": true
+      },
+      {
+        "case_id": "CPPFV_IH_14_CUBOID_3GOAL",
+        "expected": "GOAL_VERIFIED",
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "blocking_valid": true,
+        "issues": [],
+        "advisory_count": 0,
+        "student_zero_leak": true,
+        "angle_witness_preserved_for_student": true,
+        "passed": true
+      },
+      {
+        "case_id": "CPPFV_IH_15_SHARED_AUX_REUSE",
+        "expected": "GOAL_VERIFIED",
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "blocking_valid": true,
+        "issues": [],
+        "advisory_count": 0,
+        "student_zero_leak": true,
+        "angle_witness_preserved_for_student": true,
+        "passed": true
+      },
+      {
+        "case_id": "CPPFV_IH_16_PYR_DIHEDRAL_OBTUSE",
+        "expected": "GOAL_VERIFIED",
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "blocking_valid": true,
+        "issues": [],
+        "advisory_count": 0,
+        "student_zero_leak": true,
+        "angle_witness_preserved_for_student": true,
+        "passed": true
+      },
+      {
+        "case_id": "CPPFV_IH_17_CONE_SIMILAR_MG",
+        "expected": "GOAL_VERIFIED",
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "blocking_valid": true,
+        "issues": [],
+        "advisory_count": 0,
+        "student_zero_leak": true,
+        "angle_witness_preserved_for_student": true,
+        "passed": true
+      },
+      {
+        "case_id": "CPPFV_IH_18_NEG_COLLINEAR",
+        "expected": "FAIL_CLOSED_REFUSED",
+        "status": "DEGENERATE_CONSTRUCTION",
+        "plans_count": 0,
+        "passed": true
+      },
+      {
+        "case_id": "CPPFV_IH_19_NEG_NONCUTTING_SPHERE",
+        "expected": "FAIL_CLOSED_REFUSED",
+        "status": "DEGENERATE_CONSTRUCTION",
+        "plans_count": 0,
+        "passed": true
+      },
+      {
+        "case_id": "CPPFV_IH_20_NEG_UNDERDETERMINED",
+        "expected": "FAIL_CLOSED_REFUSED",
+        "status": "MISSING_PRECONDITION",
+        "plans_count": 0,
+        "passed": true
+      }
+    ]
+  },
+  "spcsc": {
+    "total": 16,
+    "passed": 16,
+    "failed": 0,
+    "cases": [
+      {
+        "case_id": "SPCSC_IQ_01_CONE_PAR_SEC_CM",
+        "expected": "GOAL_VERIFIED",
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "blocking_valid": true,
+        "issues": [],
+        "advisory_count": 0,
+        "student_zero_leak": true,
+        "angle_witness_preserved_for_student": true,
+        "passed": true
+      },
+      {
+        "case_id": "SPCSC_IQ_02_CONE_SEC_GAMMA_A",
+        "expected": "GOAL_VERIFIED",
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "blocking_valid": true,
+        "issues": [],
+        "advisory_count": 0,
+        "student_zero_leak": true,
+        "angle_witness_preserved_for_student": true,
+        "passed": true
+      },
+      {
+        "case_id": "SPCSC_IQ_03_PYR_SEC_GAMMA_SYMBOL",
+        "expected": "GOAL_VERIFIED",
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "blocking_valid": true,
+        "issues": [],
+        "advisory_count": 0,
+        "student_zero_leak": true,
+        "angle_witness_preserved_for_student": true,
+        "passed": true
+      },
+      {
+        "case_id": "SPCSC_IQ_04_PYR_RHOMBUS_ANGLE_PLANES",
+        "expected": "GOAL_VERIFIED",
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "blocking_valid": true,
+        "issues": [],
+        "advisory_count": 0,
+        "student_zero_leak": true,
+        "angle_witness_preserved_for_student": true,
+        "passed": true
+      },
+      {
+        "case_id": "SPCSC_IQ_05_PYR_TRUE_OBTUSE_DIHEDRAL",
+        "expected": "UNSUPPORTED_OPERATOR",
+        "status": "UNSUPPORTED_OPERATOR",
+        "plans_count": 0,
+        "passed": true,
+        "reclassified_by": "GACLQ_dihedral_boundary"
+      },
+      {
+        "case_id": "SPCSC_IQ_06_PRISM_DIHEDRAL_INTERIOR",
+        "expected": "GOAL_VERIFIED",
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "blocking_valid": true,
+        "issues": [],
+        "advisory_count": 0,
+        "student_zero_leak": true,
+        "angle_witness_preserved_for_student": true,
+        "passed": true
+      },
+      {
+        "case_id": "SPCSC_IQ_07_SKEW_PROVENANCE_COLLISION",
+        "expected": "GOAL_VERIFIED",
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "blocking_valid": true,
+        "issues": [],
+        "advisory_count": 0,
+        "student_zero_leak": true,
+        "angle_witness_preserved_for_student": true,
+        "passed": true
+      },
+      {
+        "case_id": "SPCSC_IQ_08_CYL_CHORD_CUT_2GOAL",
+        "expected": "GOAL_VERIFIED",
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "blocking_valid": true,
+        "issues": [],
+        "advisory_count": 0,
+        "student_zero_leak": true,
+        "angle_witness_preserved_for_student": true,
+        "passed": true
+      },
+      {
+        "case_id": "SPCSC_IQ_09_SPHERE_BETA_SEC",
+        "expected": "GOAL_VERIFIED",
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "blocking_valid": true,
+        "issues": [],
+        "advisory_count": 0,
+        "student_zero_leak": true,
+        "angle_witness_preserved_for_student": true,
+        "passed": true
+      },
+      {
+        "case_id": "SPCSC_IQ_10_CONE_CIRCUM_AXIAL",
+        "expected": "GOAL_VERIFIED",
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "blocking_valid": true,
+        "issues": [],
+        "advisory_count": 1,
+        "student_zero_leak": true,
+        "angle_witness_preserved_for_student": true,
+        "passed": true
+      },
+      {
+        "case_id": "SPCSC_IQ_11_PYR_3GOAL_ISOLATION",
+        "expected": "GOAL_VERIFIED",
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "blocking_valid": true,
+        "issues": [],
+        "advisory_count": 0,
+        "student_zero_leak": true,
+        "angle_witness_preserved_for_student": true,
+        "passed": true
+      },
+      {
+        "case_id": "SPCSC_IQ_12_CUBOID_3GOAL_MULTIPLAN",
+        "expected": "GOAL_VERIFIED",
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "blocking_valid": true,
+        "issues": [],
+        "advisory_count": 0,
+        "student_zero_leak": true,
+        "angle_witness_preserved_for_student": true,
+        "passed": true
+      },
+      {
+        "case_id": "SPCSC_IQ_13_PYR_3PERP_DIST_CM",
+        "expected": "GOAL_VERIFIED",
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "blocking_valid": true,
+        "issues": [],
+        "advisory_count": 0,
+        "student_zero_leak": true,
+        "angle_witness_preserved_for_student": true,
+        "passed": true
+      },
+      {
+        "case_id": "SPCSC_IQ_14_PYR_OBLIQUE_SEC_1",
+        "expected": "GOAL_VERIFIED",
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "blocking_valid": true,
+        "issues": [],
+        "advisory_count": 0,
+        "student_zero_leak": true,
+        "angle_witness_preserved_for_student": true,
+        "passed": true
+      },
+      {
+        "case_id": "SPCSC_IQ_15_NEG_MISSING_HEIGHT",
+        "expected": "FAIL_CLOSED_REFUSED",
+        "status": "MISSING_PRECONDITION",
+        "plans_count": 0,
+        "passed": true
+      },
+      {
+        "case_id": "SPCSC_IQ_16_NEG_NONCUTTING_SPHERE",
+        "expected": "FAIL_CLOSED_REFUSED",
+        "status": "DEGENERATE_CONSTRUCTION",
+        "plans_count": 0,
+        "passed": true
+      }
+    ]
+  },
+  "gaclq": {
+    "total": 18,
+    "passed": 18,
+    "failed": 0,
+    "cases": [
+      {
+        "case_id": "GACLQ_LE_01_PYR_RECT_3PERP_DM",
+        "expected": "GOAL_VERIFIED",
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "blocking_valid": true,
+        "issues": [],
+        "advisory_count": 0,
+        "student_zero_leak": true,
+        "angle_witness_preserved_for_student": true,
+        "passed": true
+      },
+      {
+        "case_id": "GACLQ_LE_02_PYR_ISO_INTERIOR_FOOT_CM",
+        "expected": "GOAL_VERIFIED",
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "blocking_valid": true,
+        "issues": [],
+        "advisory_count": 0,
+        "student_zero_leak": true,
+        "angle_witness_preserved_for_student": true,
+        "passed": true
+      },
+      {
+        "case_id": "GACLQ_LE_03_SKEW_COLLISION_TFN2",
+        "expected": "GOAL_VERIFIED",
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "blocking_valid": true,
+        "issues": [],
+        "advisory_count": 0,
+        "student_zero_leak": true,
+        "angle_witness_preserved_for_student": true,
+        "passed": true
+      },
+      {
+        "case_id": "GACLQ_LE_04_PYR_ALP_DIVIDE_RATIO_TFN2",
+        "expected": "GOAL_VERIFIED",
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "blocking_valid": true,
+        "issues": [],
+        "advisory_count": 0,
+        "student_zero_leak": true,
+        "angle_witness_preserved_for_student": true,
+        "passed": true
+      },
+      {
+        "case_id": "GACLQ_LE_05_RHOMBUS_OBTUSE_PLANE_ANGLE_M",
+        "expected": "GOAL_VERIFIED",
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "blocking_valid": true,
+        "issues": [],
+        "advisory_count": 0,
+        "student_zero_leak": true,
+        "angle_witness_preserved_for_student": true,
+        "passed": true
+      },
+      {
+        "case_id": "GACLQ_LE_06_PRISM_EQTRI_DIHEDRAL_A",
+        "expected": "GOAL_VERIFIED",
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "blocking_valid": true,
+        "issues": [],
+        "advisory_count": 0,
+        "student_zero_leak": true,
+        "angle_witness_preserved_for_student": true,
+        "passed": true
+      },
+      {
+        "case_id": "GACLQ_LE_07_PYR_PAR_SEC_BETA_SYMBOL",
+        "expected": "GOAL_VERIFIED",
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "blocking_valid": true,
+        "issues": [],
+        "advisory_count": 0,
+        "student_zero_leak": true,
+        "angle_witness_preserved_for_student": true,
+        "passed": true
+      },
+      {
+        "case_id": "GACLQ_LE_08_PYR_OBLIQUE_MIDPOINT_SECTION",
+        "expected": "GOAL_VERIFIED",
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "blocking_valid": true,
+        "issues": [],
+        "advisory_count": 0,
+        "student_zero_leak": true,
+        "angle_witness_preserved_for_student": true,
+        "passed": true
+      },
+      {
+        "case_id": "GACLQ_LE_09_CUBE_MIDPOINT_SECTION_CM",
+        "expected": "GOAL_VERIFIED",
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "blocking_valid": true,
+        "issues": [],
+        "advisory_count": 0,
+        "student_zero_leak": true,
+        "angle_witness_preserved_for_student": true,
+        "passed": true
+      },
+      {
+        "case_id": "GACLQ_LE_10_TETRA_3GOAL_ISOLATION_M",
+        "expected": "GOAL_VERIFIED",
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "blocking_valid": true,
+        "issues": [],
+        "advisory_count": 0,
+        "student_zero_leak": true,
+        "angle_witness_preserved_for_student": true,
+        "passed": true
+      },
+      {
+        "case_id": "GACLQ_LE_11_CUBOID_3GOAL_MULTIPLAN_A",
+        "expected": "GOAL_VERIFIED",
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "blocking_valid": true,
+        "issues": [],
+        "advisory_count": 0,
+        "student_zero_leak": true,
+        "angle_witness_preserved_for_student": true,
+        "passed": true
+      },
+      {
+        "case_id": "GACLQ_LE_12_CONE_PAR_SEC_3GOAL_A",
+        "expected": "GOAL_VERIFIED",
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "blocking_valid": true,
+        "issues": [],
+        "advisory_count": 0,
+        "student_zero_leak": true,
+        "angle_witness_preserved_for_student": true,
+        "passed": true
+      },
+      {
+        "case_id": "GACLQ_LE_13_CONE_CIRCUM_AND_AXIAL_CM",
+        "expected": "GOAL_VERIFIED",
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "blocking_valid": true,
+        "issues": [],
+        "advisory_count": 1,
+        "student_zero_leak": true,
+        "angle_witness_preserved_for_student": true,
+        "passed": true
+      },
+      {
+        "case_id": "GACLQ_LE_14_CYLINDER_CHORD_SECTION_2GOAL_M",
+        "expected": "GOAL_VERIFIED",
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "blocking_valid": true,
+        "issues": [],
+        "advisory_count": 0,
+        "student_zero_leak": true,
+        "angle_witness_preserved_for_student": true,
+        "passed": true
+      },
+      {
+        "case_id": "GACLQ_LE_15_SPHERE_PLANE_SEC_2GOAL_DM",
+        "expected": "GOAL_VERIFIED",
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "blocking_valid": true,
+        "issues": [],
+        "advisory_count": 0,
+        "student_zero_leak": true,
+        "angle_witness_preserved_for_student": true,
+        "passed": true
+      },
+      {
+        "case_id": "GACLQ_LE_16_NEG_MISSING_HEIGHT_TFN2",
+        "expected": "FAIL_CLOSED_REFUSED",
+        "status": "MISSING_PRECONDITION",
+        "plans_count": 0,
+        "passed": true
+      },
+      {
+        "case_id": "GACLQ_LE_17_NEG_DISJOINT_SPHERE_PLANE",
+        "expected": "FAIL_CLOSED_REFUSED",
+        "status": "DEGENERATE_CONSTRUCTION",
+        "plans_count": 0,
+        "passed": true
+      },
+      {
+        "case_id": "GACLQ_LE_18_BOUNDARY_OUT_OF_SCOPE_DIHEDRAL",
+        "expected": "UNSUPPORTED_OPERATOR",
+        "status": "UNSUPPORTED_OPERATOR",
+        "plans_count": 0,
+        "passed": true
+      }
+    ]
+  },
+  "svpr_100_scenes": {
+    "target_scenes": 100,
+    "attempted_candidates": 100,
+    "unsolved_candidates_skipped": 0,
+    "evaluated": 100,
+    "passed": 100,
+    "failed": 0,
+    "failures": []
+  }
+}

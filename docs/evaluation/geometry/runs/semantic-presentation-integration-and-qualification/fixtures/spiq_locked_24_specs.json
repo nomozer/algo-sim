@@ -1,0 +1,1169 @@
+{
+  "schema_version": "spiq-locked-qualification-specs/1",
+  "campaign_id": "semantic-presentation-integration-and-qualification",
+  "short_id": "SPIQ",
+  "evaluation_scope": "internal_locked_qualification",
+  "disjoint_from": [
+    "22_official_samples",
+    "CPPFV_20",
+    "SPCSC_16",
+    "GACLQ_18",
+    "H1_external_unseen"
+  ],
+  "count": 24,
+  "positive_solvable_count": 20,
+  "negative_fail_closed_count": 3,
+  "unsupported_capability_boundary_count": 1,
+  "cases": [
+    {
+      "case_id": "SPIQ_GQ_01_PYR_RECT_3PERP_DIST",
+      "family_bucket": "pyramid_distance_3perps",
+      "family_cluster_id": "SPIQ_CL01",
+      "title": "Chóp Q.EFGH đáy chữ nhật 5cm×12cm, cao 6cm — khoảng cách 3 đường vuông góc",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "poly_frame_v1",
+      "problem_text": "Cho hình chóp Q.EFGH có đáy EFGH là hình chữ nhật với EF = 5cm, EH = 12cm, QE vuông góc với (EFGH) và QE = 6cm. Tính khoảng cách từ E đến mặt phẳng (QFH).",
+      "poly_config": {
+        "length_unit": "cm",
+        "points": {
+          "E": ["0", "0", "0"],
+          "F": ["5", "0", "0"],
+          "G": ["5", "12", "0"],
+          "H": ["0", "12", "0"],
+          "Q": ["0", "0", "6"]
+        },
+        "poly_vertices": ["Q", "E", "F", "G", "H"],
+        "faces": [
+          ["day_EFGH", ["E", "F", "G", "H"]],
+          ["mat_QEF", ["Q", "E", "F"]],
+          ["mat_QFG", ["Q", "F", "G"]],
+          ["mat_QGH", ["Q", "G", "H"]],
+          ["mat_QHE", ["Q", "H", "E"]]
+        ],
+        "edges": [
+          ["E", "F"], ["F", "G"], ["G", "H"], ["H", "E"],
+          ["Q", "E"], ["Q", "F"], ["Q", "G"], ["Q", "H"]
+        ],
+        "given_relations": [
+          ["perp_lines", [["ln", "ln_E_F"], ["ln", "ln_H_E"]]],
+          ["perp_line_plane", [["ln", "ln_Q_E"], ["pl", "day_EFGH"]]],
+          ["perp_point_plane_witness", [["pt", "Q"], ["pl", "day_EFGH"], ["pt", "E"]]]
+        ],
+        "goals": [
+          {
+            "goal_kind": "distance_point_plane",
+            "operands": {"point": "E", "plane": ["Q", "F", "H"]},
+            "length_unit": "cm"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "SPIQ_GQ_02_PYR_SQ_RATIO_ALP_TFN2",
+      "family_bucket": "pyramid_angle_ratio",
+      "family_cluster_id": "SPIQ_CL02",
+      "title": "Chóp V.PQRS đáy vuông 6a cao 12a — góc đường-mặt từ điểm chia M tỉ số 1/3",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "typed_fact_next_v2",
+      "problem_text": "Cho hình chóp V.PQRS có đáy PQRS là hình vuông cạnh 6a, VP vuông góc với (PQRS) và VP = 12a. Gọi M thuộc cạnh VP sao cho VM = 1/3 VP. Tính góc giữa đường thẳng MR và mặt phẳng (VPQ).",
+      "payload": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình chóp V.PQRS có đáy PQRS là hình vuông cạnh 6a, VP vuông góc với (PQRS) và VP = 12a. Gọi M thuộc cạnh VP sao cho VM = 1/3 VP. Tính góc giữa đường thẳng MR và mặt phẳng (VPQ).",
+        "length_unit": "a",
+        "solids": [
+          {"solid_id": "s1", "solid_type": "pyramid", "notation": "V.PQRS", "quote": "Cho hình chóp V.PQRS"}
+        ],
+        "premises": [
+          {"kind": "regular_polygon", "args": {"vertices": ["P", "Q", "R", "S"], "side": "6a"}, "quote": "đáy PQRS là hình vuông cạnh 6a", "solid_id": "s1"},
+          {"kind": "perpendicular_line_plane", "args": {"line": ["V", "P"], "plane": ["P", "Q", "R", "S"]}, "quote": "VP vuông góc với (PQRS)", "solid_id": "s1"},
+          {"kind": "segment_length", "args": {"segment": ["V", "P"], "value": "12a"}, "quote": "VP = 12a", "solid_id": "s1"},
+          {"kind": "divide_segment", "args": {"point": "M", "segment": ["V", "P"], "ratio": "1/3"}, "quote": "M thuộc cạnh VP sao cho VM = 1/3 VP", "solid_id": "s1"}
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {"goal_id": "sg1", "kind": "construct_object", "target_solid_id": "s1", "quote": "Cho hình chóp V.PQRS"}
+        ],
+        "math_goals": [
+          {"goal_id": "q1", "kind": "measurement", "goal_type": "angle", "target": {"line": ["M", "R"], "plane": ["V", "P", "Q"]}, "solid_id": "s1", "quote": "Tính góc giữa đường thẳng MR và mặt phẳng (VPQ)"}
+        ]
+      }
+    },
+    {
+      "case_id": "SPIQ_GQ_03_PYR_RHOMBUS_ALLGIVEN_ALP",
+      "family_bucket": "all_given_angle_line_plane",
+      "family_cluster_id": "SPIQ_CL03",
+      "title": "Chóp K.ABCD đáy thoi cạnh 4a góc BAD = 60° — góc đường-mặt toàn dữ kiện cho trước",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "poly_frame_v1",
+      "problem_text": "Cho hình chóp K.ABCD có đáy ABCD là hình thoi cạnh 4a, góc BAD bằng 60°, KA vuông góc với (ABCD) và KA = 4a. Tính góc giữa đường thẳng KB và mặt phẳng (ABCD).",
+      "poly_config": {
+        "length_unit": "a",
+        "chart_metric": [
+          ["16", "8", "0"],
+          ["8", "16", "0"],
+          ["0", "0", "16"]
+        ],
+        "points": {
+          "A": ["0", "0", "0"],
+          "B": ["1", "0", "0"],
+          "C": ["1", "1", "0"],
+          "D": ["0", "1", "0"],
+          "K": ["0", "0", "1"]
+        },
+        "poly_vertices": ["K", "A", "B", "C", "D"],
+        "faces": [
+          ["day_ABCD", ["A", "B", "C", "D"]],
+          ["mat_KAB", ["K", "A", "B"]],
+          ["mat_KBC", ["K", "B", "C"]],
+          ["mat_KCD", ["K", "C", "D"]],
+          ["mat_KDA", ["K", "D", "A"]]
+        ],
+        "edges": [
+          ["A", "B"], ["B", "C"], ["C", "D"], ["D", "A"],
+          ["K", "A"], ["K", "B"], ["K", "C"], ["K", "D"]
+        ],
+        "given_relations": [
+          ["perp_line_plane", [["ln", "ln_K_A"], ["pl", "day_ABCD"]]],
+          ["perp_point_plane_witness", [["pt", "K"], ["pl", "day_ABCD"], ["pt", "A"]]]
+        ],
+        "goals": [
+          {
+            "goal_kind": "angle_line_plane",
+            "operands": {"line": ["K", "B"], "plane": ["A", "B", "C", "D"]},
+            "length_unit": "a"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "SPIQ_GQ_04_PYR_ORTHO_90_ALP",
+      "family_bucket": "orthogonal_angle_line_plane",
+      "family_cluster_id": "SPIQ_CL04",
+      "title": "Chóp T.PQRS đường cao vuông góc đáy — góc đường-mặt suy biến 90°",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "poly_frame_v1",
+      "problem_text": "Cho hình chóp T.PQRS có đáy PQRS là hình vuông cạnh 5m, TP vuông góc với (PQRS) và TP = 7m. Tính góc giữa đường thẳng TP và mặt phẳng (PQRS).",
+      "poly_config": {
+        "length_unit": "m",
+        "points": {
+          "P": ["0", "0", "0"],
+          "Q": ["5", "0", "0"],
+          "R": ["5", "5", "0"],
+          "S": ["0", "5", "0"],
+          "T": ["0", "0", "7"]
+        },
+        "poly_vertices": ["T", "P", "Q", "R", "S"],
+        "faces": [
+          ["day_PQRS", ["P", "Q", "R", "S"]],
+          ["mat_TPQ", ["T", "P", "Q"]],
+          ["mat_TQR", ["T", "Q", "R"]],
+          ["mat_TRS", ["T", "R", "S"]],
+          ["mat_TSP", ["T", "S", "P"]]
+        ],
+        "edges": [
+          ["P", "Q"], ["Q", "R"], ["R", "S"], ["S", "P"],
+          ["T", "P"], ["T", "Q"], ["T", "R"], ["T", "S"]
+        ],
+        "given_relations": [
+          ["perp_lines", [["ln", "ln_P_Q"], ["ln", "ln_S_P"]]],
+          ["perp_line_plane", [["ln", "ln_T_P"], ["pl", "day_PQRS"]]],
+          ["perp_point_plane_witness", [["pt", "T"], ["pl", "day_PQRS"], ["pt", "P"]]]
+        ],
+        "goals": [
+          {
+            "goal_kind": "angle_line_plane",
+            "operands": {"line": ["T", "P"], "plane": ["P", "Q", "R", "S"]},
+            "length_unit": "m"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "SPIQ_GQ_05_PRISM_RIGHT_DIHEDRAL",
+      "family_bucket": "prism_dihedral_interior",
+      "family_cluster_id": "SPIQ_CL05",
+      "title": "Lăng trụ đứng DEF.D'E'F' đáy vuông tại E — góc giữa (D'EF) và (DEF)",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "poly_frame_v1",
+      "problem_text": "Cho lăng trụ đứng DEF.D'E'F' có đáy DEF vuông tại E với ED = 3a, EF = 4a và DD' = 6a. Tính góc giữa hai mặt phẳng (D'EF) và (DEF).",
+      "poly_config": {
+        "length_unit": "a",
+        "points": {
+          "E": ["0", "0", "0"],
+          "D": ["3", "0", "0"],
+          "F": ["0", "4", "0"],
+          "E'": ["0", "0", "6"],
+          "D'": ["3", "0", "6"],
+          "F'": ["0", "4", "6"]
+        },
+        "poly_vertices": ["E", "D", "F", "E'", "D'", "F'"],
+        "faces": [
+          ["day_DEF", ["E", "D", "F"]],
+          ["day_D'E'F'", ["E'", "D'", "F'"]],
+          ["mat_EDD'E'", ["E", "D", "D'", "E'"]],
+          ["mat_DFF'D'", ["D", "F", "F'", "D'"]],
+          ["mat_FEE'F'", ["F", "E", "E'", "F'"]]
+        ],
+        "edges": [
+          ["E", "D"], ["D", "F"], ["F", "E"],
+          ["E'", "D'"], ["D'", "F'"], ["F'", "E'"],
+          ["E", "E'"], ["D", "D'"], ["F", "F'"]
+        ],
+        "given_relations": [
+          ["perp_lines", [["ln", "ln_E_D"], ["ln", "ln_E_F"]]],
+          ["perp_line_plane", [["ln", "ln_D_D'"], ["pl", "day_DEF"]]],
+          ["perp_point_plane_witness", [["pt", "D'"], ["pl", "day_DEF"], ["pt", "D"]]]
+        ],
+        "goals": [
+          {
+            "goal_kind": "angle_plane_plane",
+            "operands": {"plane1": ["D'", "E", "F"], "plane2": ["D", "E", "F"]},
+            "length_unit": "a"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "SPIQ_GQ_06_PYR_RHOMBUS_OBTUSE_PLANE_ANGLE",
+      "family_bucket": "obtuse_angle_plane_plane",
+      "family_cluster_id": "SPIQ_CL06",
+      "title": "Chóp M.UVWX đáy thoi góc VUX = 120° — góc giữa (MUV) và (MXU)",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "poly_frame_v1",
+      "problem_text": "Cho hình chóp M.UVWX có đáy UVWX là hình thoi cạnh 8cm, góc VUX bằng 120°, MU vuông góc với (UVWX) và MU = 10cm. Tính góc giữa hai mặt phẳng (MUV) và (MXU).",
+      "poly_config": {
+        "length_unit": "cm",
+        "chart_metric": [
+          ["64", "-32", "0"],
+          ["-32", "64", "0"],
+          ["0", "0", "100"]
+        ],
+        "points": {
+          "U": ["0", "0", "0"],
+          "V": ["1", "0", "0"],
+          "W": ["1", "1", "0"],
+          "X": ["0", "1", "0"],
+          "M": ["0", "0", "1"]
+        },
+        "poly_vertices": ["M", "U", "V", "W", "X"],
+        "faces": [
+          ["day_UVWX", ["U", "V", "W", "X"]],
+          ["mat_MUV", ["M", "U", "V"]],
+          ["mat_MVW", ["M", "V", "W"]],
+          ["mat_MWX", ["M", "W", "X"]],
+          ["mat_MXU", ["M", "X", "U"]]
+        ],
+        "edges": [
+          ["U", "V"], ["V", "W"], ["W", "X"], ["X", "U"],
+          ["M", "U"], ["M", "V"], ["M", "W"], ["M", "X"]
+        ],
+        "given_relations": [
+          ["perp_line_plane", [["ln", "ln_M_U"], ["pl", "day_UVWX"]]],
+          ["perp_point_plane_witness", [["pt", "M"], ["pl", "day_UVWX"], ["pt", "U"]]]
+        ],
+        "goals": [
+          {
+            "goal_kind": "angle_plane_plane",
+            "operands": {"plane1": ["M", "U", "V"], "plane2": ["M", "X", "U"]},
+            "length_unit": "cm"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "SPIQ_GQ_07_TETRA_SKEW_AND_ANGLE_LINES",
+      "family_bucket": "skew_and_angle_lines",
+      "family_cluster_id": "SPIQ_CL07",
+      "title": "Tứ diện S.MNP số đo thuần — khoảng cách chéo nhau và góc hai đường thẳng",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "poly_frame_v1",
+      "problem_text": "Cho tứ diện S.MNP có đáy MNP vuông tại N với MN = 3, NP = 4, SM vuông góc với (MNP) và SM = 5. Tính khoảng cách giữa hai đường thẳng SM và NP, và tính góc giữa hai đường thẳng SN và MN.",
+      "poly_config": {
+        "length_unit": "1",
+        "points": {
+          "M": ["0", "0", "0"],
+          "N": ["3", "0", "0"],
+          "P": ["3", "4", "0"],
+          "S": ["0", "0", "5"]
+        },
+        "poly_vertices": ["S", "M", "N", "P"],
+        "faces": [
+          ["day_MNP", ["M", "N", "P"]],
+          ["mat_SMN", ["S", "M", "N"]],
+          ["mat_SNP", ["S", "N", "P"]],
+          ["mat_SPM", ["S", "P", "M"]]
+        ],
+        "edges": [
+          ["M", "N"], ["N", "P"], ["P", "M"],
+          ["S", "M"], ["S", "N"], ["S", "P"]
+        ],
+        "given_relations": [
+          ["perp_lines", [["ln", "ln_M_N"], ["ln", "ln_N_P"]]],
+          ["perp_line_plane", [["ln", "ln_S_M"], ["pl", "day_MNP"]]],
+          ["perp_point_plane_witness", [["pt", "S"], ["pl", "day_MNP"], ["pt", "M"]]]
+        ],
+        "goals": [
+          {
+            "goal_kind": "distance_skew_lines",
+            "operands": {"line1": ["S", "M"], "line2": ["N", "P"]},
+            "length_unit": "1"
+          },
+          {
+            "goal_kind": "angle_lines",
+            "operands": {"line1": ["S", "N"], "line2": ["M", "N"]},
+            "length_unit": "1"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "SPIQ_GQ_08_CUBE_MIDPOINT_SECTION_RETIRE",
+      "family_bucket": "cube_section",
+      "family_cluster_id": "SPIQ_CL08",
+      "title": "Hình lập phương ABCD.A'B'C'D' cạnh 8m — thiết diện nội tiếp khép kín thu hồi mặt cắt",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "poly_frame_v1",
+      "problem_text": "Cho hình lập phương ABCD.A'B'C'D' có cạnh bằng 8m. Gọi I là trung điểm cạnh AB, J là trung điểm cạnh AD. Dựng thiết diện của hình lập phương cắt bởi mặt phẳng (A'IJ) và tính diện tích thiết diện.",
+      "poly_config": {
+        "length_unit": "m",
+        "points": {
+          "A": ["0", "0", "0"],
+          "B": ["8", "0", "0"],
+          "C": ["8", "8", "0"],
+          "D": ["0", "8", "0"],
+          "A'": ["0", "0", "8"],
+          "B'": ["8", "0", "8"],
+          "C'": ["8", "8", "8"],
+          "D'": ["0", "8", "8"]
+        },
+        "poly_vertices": ["A", "B", "C", "D", "A'", "B'", "C'", "D'"],
+        "faces": [
+          ["day_ABCD", ["A", "B", "C", "D"]],
+          ["day_A'B'C'D'", ["A'", "B'", "C'", "D'"]],
+          ["mat_ABB'A'", ["A", "B", "B'", "A'"]],
+          ["mat_BCC'B'", ["B", "C", "C'", "B'"]],
+          ["mat_CDD'C'", ["C", "D", "D'", "C'"]],
+          ["mat_DAA'D'", ["D", "A", "A'", "D'"]]
+        ],
+        "edges": [
+          ["A", "B"], ["B", "C"], ["C", "D"], ["D", "A"],
+          ["A'", "B'"], ["B'", "C'"], ["C'", "D'"], ["D'", "A'"],
+          ["A", "A'"], ["B", "B'"], ["C", "C'"], ["D", "D'"]
+        ],
+        "given_relations": [
+          ["perp_lines", [["ln", "ln_A_B"], ["ln", "ln_D_A"]]],
+          ["perp_line_plane", [["ln", "ln_A_A'"], ["pl", "day_ABCD"]]]
+        ],
+        "pending_constructions": [
+          {
+            "req_id": "p_i",
+            "operator_id": "op.midpoint_segment",
+            "output_label": "I",
+            "input_refs": {"a": "A", "b": "B"},
+            "params": {},
+            "source_fact_ref": "p4",
+            "description": "Gọi I là trung điểm cạnh AB."
+          },
+          {
+            "req_id": "p_j",
+            "operator_id": "op.midpoint_segment",
+            "output_label": "J",
+            "input_refs": {"a": "A", "b": "D"},
+            "params": {},
+            "source_fact_ref": "p5",
+            "description": "Gọi J là trung điểm cạnh AD."
+          },
+          {
+            "req_id": "p_pl",
+            "operator_id": "op.plane_through_three_points",
+            "output_label": "pl_sec",
+            "input_refs": {"a": "A'", "b": "I", "c": "J"},
+            "params": {},
+            "source_fact_ref": "sec1",
+            "description": "Dựng mặt phẳng (A'IJ) cắt hình lập phương."
+          }
+        ],
+        "goals": [
+          {
+            "goal_kind": "section_area",
+            "operands": {"plane": "pl_sec"},
+            "length_unit": "m"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "SPIQ_GQ_09_PRISM_OBLIQUE_SEC",
+      "family_bucket": "prism_section",
+      "family_cluster_id": "SPIQ_CL09",
+      "title": "Lăng trụ đứng ABC.A'B'C' đáy vuông 5dm×12dm — thiết diện qua B và hai trung điểm M, N",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "poly_frame_v1",
+      "problem_text": "Cho lăng trụ đứng ABC.A'B'C' có đáy ABC vuông tại A với AB = 5dm, AC = 12dm và AA' = 8dm. Gọi M là trung điểm A'B', N là trung điểm A'C'. Tính diện tích thiết diện của lăng trụ cắt bởi mặt phẳng (BMN).",
+      "poly_config": {
+        "length_unit": "dm",
+        "points": {
+          "A": ["0", "0", "0"],
+          "B": ["5", "0", "0"],
+          "C": ["0", "12", "0"],
+          "A'": ["0", "0", "8"],
+          "B'": ["5", "0", "8"],
+          "C'": ["0", "12", "8"]
+        },
+        "poly_vertices": ["A", "B", "C", "A'", "B'", "C'"],
+        "faces": [
+          ["day_ABC", ["A", "B", "C"]],
+          ["day_A'B'C'", ["A'", "B'", "C'"]],
+          ["mat_ABB'A'", ["A", "B", "B'", "A'"]],
+          ["mat_BCC'B'", ["B", "C", "C'", "B'"]],
+          ["mat_CAA'C'", ["C", "A", "A'", "C'"]]
+        ],
+        "edges": [
+          ["A", "B"], ["B", "C"], ["C", "A"],
+          ["A'", "B'"], ["B'", "C'"], ["C'", "A'"],
+          ["A", "A'"], ["B", "B'"], ["C", "C'"]
+        ],
+        "given_relations": [
+          ["perp_lines", [["ln", "ln_A_B"], ["ln", "ln_C_A"]]],
+          ["perp_line_plane", [["ln", "ln_A_A'"], ["pl", "day_ABC"]]]
+        ],
+        "pending_constructions": [
+          {
+            "req_id": "p_m",
+            "operator_id": "op.midpoint_segment",
+            "output_label": "M",
+            "input_refs": {"a": "A'", "b": "B'"},
+            "params": {},
+            "source_fact_ref": "p4",
+            "description": "Gọi M là trung điểm A'B'."
+          },
+          {
+            "req_id": "p_n",
+            "operator_id": "op.midpoint_segment",
+            "output_label": "N",
+            "input_refs": {"a": "A'", "b": "C'"},
+            "params": {},
+            "source_fact_ref": "p5",
+            "description": "Gọi N là trung điểm A'C'."
+          },
+          {
+            "req_id": "p_pl",
+            "operator_id": "op.plane_through_three_points",
+            "output_label": "pl_sec",
+            "input_refs": {"a": "B", "b": "M", "c": "N"},
+            "params": {},
+            "source_fact_ref": "sec1",
+            "description": "Mặt phẳng (BMN) cắt lăng trụ."
+          }
+        ],
+        "goals": [
+          {
+            "goal_kind": "section_area",
+            "operands": {"plane": "pl_sec"},
+            "length_unit": "dm"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "SPIQ_GQ_10_PYR_RATIO_SECTION",
+      "family_bucket": "pyramid_parallel_section_symbol",
+      "family_cluster_id": "SPIQ_CL10",
+      "title": "Chóp P.KLMN đáy vuông 6cm cao 9cm — thiết diện song song đáy qua I tỉ số 1/3",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "poly_frame_v1",
+      "problem_text": "Cho hình chóp P.KLMN có đáy KLMN là hình vuông cạnh 6cm, PK vuông góc với (KLMN) và PK = 9cm. Trên cạnh PK lấy điểm I sao cho PI = 1/3 PK; qua I dựng mặt phẳng (α) song song với (KLMN). Tính diện tích thiết diện cắt chóp bởi (α).",
+      "poly_config": {
+        "length_unit": "cm",
+        "points": {
+          "K": ["0", "0", "0"],
+          "L": ["6", "0", "0"],
+          "M": ["6", "6", "0"],
+          "N": ["0", "6", "0"],
+          "P": ["0", "0", "9"]
+        },
+        "poly_vertices": ["P", "K", "L", "M", "N"],
+        "faces": [
+          ["day_KLMN", ["K", "L", "M", "N"]],
+          ["mat_PKL", ["P", "K", "L"]],
+          ["mat_PLM", ["P", "L", "M"]],
+          ["mat_PMN", ["P", "M", "N"]],
+          ["mat_PNK", ["P", "N", "K"]]
+        ],
+        "edges": [
+          ["K", "L"], ["L", "M"], ["M", "N"], ["N", "K"],
+          ["P", "K"], ["P", "L"], ["P", "M"], ["P", "N"]
+        ],
+        "given_relations": [
+          ["perp_line_plane", [["ln", "ln_P_K"], ["pl", "day_KLMN"]]],
+          ["perp_point_plane_witness", [["pt", "P"], ["pl", "day_KLMN"], ["pt", "K"]]]
+        ],
+        "pending_constructions": [
+          {
+            "req_id": "p_i",
+            "operator_id": "op.divide_segment_ratio",
+            "output_label": "I",
+            "input_refs": {"a": "P", "b": "K"},
+            "params": {"ratio": "1/3"},
+            "source_fact_ref": "p4",
+            "description": "Lấy điểm I thuộc PK sao cho PI = 1/3 PK."
+          },
+          {
+            "req_id": "p_pl",
+            "operator_id": "op.plane_through_point_parallel_plane",
+            "output_label": "pl_sec",
+            "input_refs": {"point": "I", "plane": "day_KLMN"},
+            "params": {},
+            "source_fact_ref": "sec1",
+            "description": "Qua I dựng mặt phẳng (α) song song với (KLMN)."
+          }
+        ],
+        "goals": [
+          {
+            "goal_kind": "section_area",
+            "operands": {"plane": "pl_sec"},
+            "length_unit": "cm"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "SPIQ_GQ_11_PYR_CIRCUMSPHERE_RETIRE",
+      "family_bucket": "circumsphere",
+      "family_cluster_id": "SPIQ_CL11",
+      "title": "Tứ diện V.ABC đáy vuông tại B — mặt cầu ngoại tiếp thu hồi mặt phẳng trung trực",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "poly_frame_v1",
+      "problem_text": "Cho tứ diện V.ABC có đáy ABC vuông tại B với AB = 6a, BC = 8a, VA vuông góc với (ABC) và VA = 10a. Tính bán kính mặt cầu ngoại tiếp tứ diện V.ABC.",
+      "poly_config": {
+        "length_unit": "a",
+        "points": {
+          "A": ["0", "0", "0"],
+          "B": ["6", "0", "0"],
+          "C": ["6", "8", "0"],
+          "V": ["0", "0", "10"]
+        },
+        "poly_vertices": ["V", "A", "B", "C"],
+        "faces": [
+          ["day_ABC", ["A", "B", "C"]],
+          ["mat_VAB", ["V", "A", "B"]],
+          ["mat_VBC", ["V", "B", "C"]],
+          ["mat_VCA", ["V", "C", "A"]]
+        ],
+        "edges": [
+          ["A", "B"], ["B", "C"], ["C", "A"],
+          ["V", "A"], ["V", "B"], ["V", "C"]
+        ],
+        "given_relations": [
+          ["perp_lines", [["ln", "ln_A_B"], ["ln", "ln_B_C"]]],
+          ["perp_line_plane", [["ln", "ln_V_A"], ["pl", "day_ABC"]]],
+          ["perp_point_plane_witness", [["pt", "V"], ["pl", "day_ABC"], ["pt", "A"]]]
+        ],
+        "goals": [
+          {
+            "goal_kind": "circumscribed_sphere_radius",
+            "operands": {"solid": "V.ABC", "base": ["A", "B", "C"]},
+            "length_unit": "a"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "SPIQ_GQ_12_CUBOID_3GOAL_REUSE",
+      "family_bucket": "cuboid_multi_goal_plan",
+      "family_cluster_id": "SPIQ_CL12",
+      "title": "Hình hộp chữ nhật EFGH.E'F'G'H' 4a×6a×5a — đa mục tiêu thể tích, góc và khoảng cách",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "poly_frame_v1",
+      "problem_text": "Cho hình hộp chữ nhật EFGH.E'F'G'H' có EF = 4a, EH = 6a, EE' = 5a. Tính thể tích khối hộp chữ nhật, góc giữa đường thẳng E'G và mặt phẳng (EFGH), và khoảng cách từ E đến mặt phẳng (E'FH).",
+      "poly_config": {
+        "length_unit": "a",
+        "points": {
+          "E": ["0", "0", "0"],
+          "F": ["4", "0", "0"],
+          "G": ["4", "6", "0"],
+          "H": ["0", "6", "0"],
+          "E'": ["0", "0", "5"],
+          "F'": ["4", "0", "5"],
+          "G'": ["4", "6", "5"],
+          "H'": ["0", "6", "5"]
+        },
+        "poly_vertices": ["E", "F", "G", "H", "E'", "F'", "G'", "H'"],
+        "faces": [
+          ["day_EFGH", ["E", "F", "G", "H"]],
+          ["day_E'F'G'H'", ["E'", "F'", "G'", "H'"]],
+          ["mat_EFF'E'", ["E", "F", "F'", "E'"]],
+          ["mat_FGG'F'", ["F", "G", "G'", "F'"]],
+          ["mat_GHH'G'", ["G", "H", "H'", "G'"]],
+          ["mat_HEE'H'", ["H", "E", "E'", "H'"]]
+        ],
+        "edges": [
+          ["E", "F"], ["F", "G"], ["G", "H"], ["H", "E"],
+          ["E'", "F'"], ["F'", "G'"], ["G'", "H'"], ["H'", "E'"],
+          ["E", "E'"], ["F", "F'"], ["G", "G'"], ["H", "H'"]
+        ],
+        "given_relations": [
+          ["perp_line_plane", [["ln", "ln_E_E'"], ["pl", "day_EFGH"]]],
+          ["perp_lines", [["ln", "ln_E_F"], ["ln", "ln_H_E"]]]
+        ],
+        "goals": [
+          {
+            "goal_kind": "solid_volume",
+            "operands": {"base": ["E", "F", "G", "H"], "top_vertices": ["E'", "F'", "G'", "H'"]},
+            "length_unit": "a"
+          },
+          {
+            "goal_kind": "angle_line_plane",
+            "operands": {"line": ["E'", "G"], "plane": ["E", "F", "G", "H"]},
+            "length_unit": "a"
+          },
+          {
+            "goal_kind": "distance_point_plane",
+            "operands": {"point": "E", "plane": ["E'", "F", "H"]},
+            "length_unit": "a"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "SPIQ_GQ_13_PYR_3GOAL_ISOLATION",
+      "family_bucket": "pyramid_3goal_isolation",
+      "family_cluster_id": "SPIQ_CL13",
+      "title": "Chóp H.ABCD đáy vuông cạnh 4dm cao 6dm — 3 mục tiêu thể tích, chéo nhau và góc",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "poly_frame_v1",
+      "problem_text": "Cho hình chóp H.ABCD có đáy ABCD là hình vuông cạnh 4dm, HA vuông góc với (ABCD) và HA = 6dm. Tính thể tích khối chóp H.ABCD, khoảng cách giữa hai đường thẳng HA và BC, và góc giữa đường thẳng HC và mặt phẳng (ABCD).",
+      "poly_config": {
+        "length_unit": "dm",
+        "points": {
+          "A": ["0", "0", "0"],
+          "B": ["4", "0", "0"],
+          "C": ["4", "4", "0"],
+          "D": ["0", "4", "0"],
+          "H": ["0", "0", "6"]
+        },
+        "poly_vertices": ["H", "A", "B", "C", "D"],
+        "faces": [
+          ["day_ABCD", ["A", "B", "C", "D"]],
+          ["mat_HAB", ["H", "A", "B"]],
+          ["mat_HBC", ["H", "B", "C"]],
+          ["mat_HCD", ["H", "C", "D"]],
+          ["mat_HDA", ["H", "D", "A"]]
+        ],
+        "edges": [
+          ["A", "B"], ["B", "C"], ["C", "D"], ["D", "A"],
+          ["H", "A"], ["H", "B"], ["H", "C"], ["H", "D"]
+        ],
+        "given_relations": [
+          ["perp_lines", [["ln", "ln_A_B"], ["ln", "ln_D_A"]]],
+          ["perp_line_plane", [["ln", "ln_H_A"], ["pl", "day_ABCD"]]],
+          ["perp_point_plane_witness", [["pt", "H"], ["pl", "day_ABCD"], ["pt", "A"]]]
+        ],
+        "goals": [
+          {
+            "goal_kind": "solid_volume",
+            "operands": {"apex": "H", "base": ["A", "B", "C", "D"]},
+            "length_unit": "dm"
+          },
+          {
+            "goal_kind": "distance_skew_lines",
+            "operands": {"line1": ["H", "A"], "line2": ["B", "C"]},
+            "length_unit": "dm"
+          },
+          {
+            "goal_kind": "angle_line_plane",
+            "operands": {"line": ["H", "C"], "plane": ["A", "B", "C", "D"]},
+            "length_unit": "dm"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "SPIQ_GQ_14_PYR_MULTIPLAN_DIST",
+      "family_bucket": "multiplan_switching",
+      "family_cluster_id": "SPIQ_CL14",
+      "title": "Tứ diện S.DEF đáy vuông tại D — đa phương án khoảng cách (D, (SEF))",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "poly_frame_v1",
+      "problem_text": "Cho tứ diện S.DEF có đáy DEF vuông tại D với DE = 6cm, DF = 8cm, SD vuông góc với (DEF) và SD = 12cm. Tính khoảng cách từ D đến mặt phẳng (SEF).",
+      "poly_config": {
+        "length_unit": "cm",
+        "points": {
+          "D": ["0", "0", "0"],
+          "E": ["6", "0", "0"],
+          "F": ["0", "8", "0"],
+          "S": ["0", "0", "12"]
+        },
+        "poly_vertices": ["S", "D", "E", "F"],
+        "faces": [
+          ["day_DEF", ["D", "E", "F"]],
+          ["mat_SDE", ["S", "D", "E"]],
+          ["mat_SEF", ["S", "E", "F"]],
+          ["mat_SFD", ["S", "F", "D"]]
+        ],
+        "edges": [
+          ["D", "E"], ["E", "F"], ["F", "D"],
+          ["S", "D"], ["S", "E"], ["S", "F"]
+        ],
+        "given_relations": [
+          ["perp_lines", [["ln", "ln_D_E"], ["ln", "ln_D_F"]]],
+          ["perp_line_plane", [["ln", "ln_S_D"], ["pl", "day_DEF"]]],
+          ["perp_point_plane_witness", [["pt", "S"], ["pl", "day_DEF"], ["pt", "D"]]]
+        ],
+        "goals": [
+          {
+            "goal_kind": "distance_point_plane",
+            "operands": {"point": "D", "plane": ["S", "E", "F"]},
+            "length_unit": "cm"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "SPIQ_GQ_15_CONE_CIRCUM_AND_AXIAL_M",
+      "family_bucket": "curved_cone_circumsphere_axial",
+      "family_cluster_id": "SPIQ_CL15",
+      "title": "Hình nón đỉnh S tâm đáy I (R=5m, h=12m) — mặt cầu ngoại tiếp và thiết diện qua trục",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "curved_frame_v1",
+      "problem_text": "Cho hình nón đỉnh S, đáy tâm I bán kính 5m, chiều cao SI = 12m; lấy điểm K trên đường tròn đáy và mặt phẳng (Q_ax) đi qua trục SI. Tính bán kính mặt cầu ngoại tiếp và diện tích thiết diện qua trục của hình nón.",
+      "curved_config": {
+        "solid_kind": "cone",
+        "length_unit": "m",
+        "center_label": "I",
+        "top_label": "S",
+        "radius": "5",
+        "points": {
+          "S": ["0", "0", "12"],
+          "I": ["0", "0", "0"],
+          "K": ["5", "0", "0"],
+          "L": ["-5", "0", "0"]
+        },
+        "planes": {
+          "pl_base": {"point": ["0", "0", "0"], "normal": ["0", "0", "1"]},
+          "pl_Qax": {"three_points": ["S", "I", "K"]}
+        },
+        "lines": {"ln_SI": ["I", "S"]},
+        "segments": {"seg_SI": ["I", "S"]},
+        "given_relations": [
+          ["perp_line_plane", [["ln", "ln_SI"], ["pl", "pl_base"]]]
+        ],
+        "goals": [
+          {
+            "goal_kind": "curved_circumscribed_sphere_radius",
+            "operands": {"curved_solid": "csolid_main", "solid_ref": "S.I", "center_label": "O"},
+            "length_unit": "m"
+          },
+          {
+            "goal_kind": "curved_section_area",
+            "operands": {"curved_solid": "csolid_main", "plane": "pl_Qax", "section_id": "td_ax", "section_kind": "axial_plane"},
+            "length_unit": "m"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "SPIQ_GQ_16_CONE_PAR_SEC_RATIO_3GOAL",
+      "family_bucket": "curved_cone_parallel_section",
+      "family_cluster_id": "SPIQ_CL16",
+      "title": "Hình nón đỉnh V tâm đáy O (R=10dm, h=15dm) — thiết diện tỉ số 1/5 đa mục tiêu",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "curved_frame_v1",
+      "problem_text": "Cho hình nón đỉnh V, tâm đáy O bán kính 10dm, chiều cao VO = 15dm. Mặt phẳng (β) song song với đáy qua điểm I thuộc trục VO thỏa mãn VI = 1/5 VO cắt hình nón theo đường tròn thiết diện. Tính bán kính thiết diện, diện tích thiết diện và tỉ số thể tích khối nón nhỏ với khối nón đã cho.",
+      "curved_config": {
+        "solid_kind": "cone",
+        "length_unit": "dm",
+        "center_label": "O",
+        "top_label": "V",
+        "radius": "10",
+        "points": {
+          "V": ["0", "0", "15"],
+          "O": ["0", "0", "0"],
+          "I": ["0", "0", "12"],
+          "E": ["2", "0", "12"],
+          "F": ["0", "2", "12"]
+        },
+        "planes": {
+          "pl_base": {"point": ["0", "0", "0"], "normal": ["0", "0", "1"]},
+          "pl_beta": {"three_points": ["I", "E", "F"]}
+        },
+        "lines": {"ln_VO": ["O", "V"]},
+        "segments": {"seg_VO": ["O", "V"]},
+        "given_relations": [
+          ["perp_line_plane", [["ln", "ln_VO"], ["pl", "pl_base"]]],
+          ["parallel_plane_plane", [["pl", "pl_beta"], ["pl", "pl_base"]]]
+        ],
+        "goals": [
+          {
+            "goal_kind": "curved_section_radius",
+            "operands": {"curved_solid": "csolid_main", "plane": "pl_beta", "section_id": "td", "section_kind": "parallel_to_base_at_ratio"},
+            "length_unit": "dm"
+          },
+          {
+            "goal_kind": "curved_section_area",
+            "operands": {"curved_solid": "csolid_main", "plane": "pl_beta", "section_id": "td", "section_kind": "parallel_to_base_at_ratio"},
+            "length_unit": "dm"
+          },
+          {
+            "goal_kind": "curved_volume_ratio",
+            "operands": {"curved_solid": "csolid_main", "plane": "pl_beta", "section_id": "td", "derived_id": "kn", "numerator_role": "sub"},
+            "length_unit": "dm"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "SPIQ_GQ_17_CYL_CHORD_SECTION_2GOAL",
+      "family_bucket": "curved_cylinder_section",
+      "family_cluster_id": "SPIQ_CL17",
+      "title": "Hình trụ trục OO' (R=10cm, h=7cm) — dây cung AB cách tâm 6cm đa mục tiêu",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "curved_frame_v1",
+      "problem_text": "Cho hình trụ có hai đáy tâm O và O', bán kính R = 10cm, chiều cao OO' = 7cm. Lấy dây cung AB trên đáy (O) và dựng mặt phẳng (α) song song với trục OO' qua AB, cách tâm O khoảng 6cm (M là trung điểm AB). Tính khoảng cách từ O đến (α) và diện tích thiết diện cắt bởi (α).",
+      "curved_config": {
+        "solid_kind": "cylinder",
+        "length_unit": "cm",
+        "center_label": "O",
+        "top_label": "Op",
+        "radius": "10",
+        "points": {
+          "O": ["0", "0", "0"],
+          "Op": ["0", "0", "7"],
+          "A": ["6", "-8", "0"],
+          "B": ["6", "8", "0"],
+          "Ap": ["6", "-8", "7"],
+          "Bp": ["6", "8", "7"],
+          "M": ["6", "0", "0"]
+        },
+        "planes": {
+          "pl_base": {"three_points": ["O", "A", "B"]},
+          "pl_alpha": {"three_points": ["A", "B", "Ap"]}
+        },
+        "lines": {"ln_OOp": ["O", "Op"]},
+        "segments": {"seg_OOp": ["O", "Op"]},
+        "given_relations": [
+          ["perp_line_plane", [["ln", "ln_OOp"], ["pl", "pl_base"]]],
+          ["parallel_line_plane", [["ln", "ln_OOp"], ["pl", "pl_alpha"]]]
+        ],
+        "goals": [
+          {
+            "goal_kind": "distance_point_plane",
+            "operands": {"point": "O", "plane": "pl_alpha"},
+            "length_unit": "cm"
+          },
+          {
+            "goal_kind": "curved_section_area",
+            "operands": {"curved_solid": "csolid_main", "plane": "pl_alpha", "section_id": "td", "section_kind": "parallel_to_axis"},
+            "length_unit": "cm"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "SPIQ_GQ_18_SPHERE_SEC_AND_DIST",
+      "family_bucket": "sphere_plane_section",
+      "family_cluster_id": "SPIQ_CL18",
+      "title": "Mặt cầu tâm I (R=13a) cắt bởi (β) cách tâm 5a — khoảng cách & diện tích thiết diện",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "sphere_frame_v1",
+      "problem_text": "Cho mặt cầu (S) tâm I bán kính R = 13a. Mặt phẳng (β) cách tâm I một khoảng bằng 5a cắt mặt cầu theo đường tròn giao tuyến. Tính khoảng cách từ I đến (β) và diện tích đường tròn thiết diện.",
+      "sphere_config": {
+        "length_unit": "a",
+        "center_label": "I",
+        "radius": "13",
+        "points": {"I": ["0", "0", "0"]},
+        "planes": {
+          "pl_base": {"point": ["0", "0", "0"], "normal": ["0", "0", "1"]},
+          "pl_beta": {"point": ["0", "0", "5"], "normal": ["0", "0", "1"]}
+        },
+        "goals": [
+          {
+            "goal_kind": "distance_point_plane",
+            "operands": {"point": "I", "plane": "pl_beta"},
+            "length_unit": "a"
+          },
+          {
+            "goal_kind": "sphere_plane_section_area",
+            "operands": {"sphere": "sph_main", "plane": "pl_beta", "section_id": "td", "section_kind": "at_distance_from_center"},
+            "length_unit": "a"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "SPIQ_GQ_19_PYR_MIDPOINT_DIST_TFN2",
+      "family_bucket": "pyramid_midpoint_distance",
+      "family_cluster_id": "SPIQ_CL19",
+      "title": "Chóp T.ABCD đáy vuông 4a cao 6a — khoảng cách từ trung điểm M cạnh TB đến (TAC)",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "typed_fact_next_v2",
+      "problem_text": "Cho hình chóp T.ABCD có đáy ABCD là hình vuông cạnh 4a, TA vuông góc với (ABCD) và TA = 6a. Gọi M là trung điểm của TB. Tính khoảng cách từ M đến mặt phẳng (TAC).",
+      "payload": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình chóp T.ABCD có đáy ABCD là hình vuông cạnh 4a, TA vuông góc với (ABCD) và TA = 6a. Gọi M là trung điểm của TB. Tính khoảng cách từ M đến mặt phẳng (TAC).",
+        "length_unit": "a",
+        "solids": [
+          {"solid_id": "s1", "solid_type": "pyramid", "notation": "T.ABCD", "quote": "Cho hình chóp T.ABCD"}
+        ],
+        "premises": [
+          {"kind": "regular_polygon", "args": {"vertices": ["A", "B", "C", "D"], "side": "4a"}, "quote": "đáy ABCD là hình vuông cạnh 4a", "solid_id": "s1"},
+          {"kind": "perpendicular_line_plane", "args": {"line": ["T", "A"], "plane": ["A", "B", "C", "D"]}, "quote": "TA vuông góc với (ABCD)", "solid_id": "s1"},
+          {"kind": "segment_length", "args": {"segment": ["T", "A"], "value": "6a"}, "quote": "TA = 6a", "solid_id": "s1"},
+          {"kind": "midpoint", "args": {"point": "M", "segment": ["T", "B"]}, "quote": "M là trung điểm của TB", "solid_id": "s1"}
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {"goal_id": "sg1", "kind": "construct_object", "target_solid_id": "s1", "quote": "Cho hình chóp T.ABCD"}
+        ],
+        "math_goals": [
+          {"goal_id": "q1", "kind": "measurement", "goal_type": "distance", "target": {"point": "M", "plane": ["T", "A", "C"]}, "solid_id": "s1", "quote": "Tính khoảng cách từ M đến mặt phẳng (TAC)"}
+        ]
+      }
+    },
+    {
+      "case_id": "SPIQ_GQ_20_PRISM_SQ_VOLUME_AREA",
+      "family_bucket": "prism_section_and_volume",
+      "family_cluster_id": "SPIQ_CL20",
+      "title": "Lăng trụ đứng đáy vuông MNPQ.M'N'P'Q' cạnh 5cm cao 9cm — thiết diện (MQK) và thể tích",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "poly_frame_v1",
+      "problem_text": "Cho lăng trụ đứng MNPQ.M'N'P'Q' có đáy MNPQ là hình vuông cạnh 5cm và chiều cao MM' = 9cm. Gọi K là trung điểm cạnh NN'. Tính diện tích thiết diện cắt lăng trụ bởi mặt phẳng (MQK) và tính thể tích khối lăng trụ.",
+      "poly_config": {
+        "length_unit": "cm",
+        "points": {
+          "M": ["0", "0", "0"],
+          "N": ["5", "0", "0"],
+          "P": ["5", "5", "0"],
+          "Q": ["0", "5", "0"],
+          "M'": ["0", "0", "9"],
+          "N'": ["5", "0", "9"],
+          "P'": ["5", "5", "9"],
+          "Q'": ["0", "5", "9"]
+        },
+        "poly_vertices": ["M", "N", "P", "Q", "M'", "N'", "P'", "Q'"],
+        "faces": [
+          ["day_MNPQ", ["M", "N", "P", "Q"]],
+          ["day_M'N'P'Q'", ["M'", "N'", "P'", "Q'"]],
+          ["mat_MNN'M'", ["M", "N", "N'", "M'"]],
+          ["mat_NPP'N'", ["N", "P", "P'", "N'"]],
+          ["mat_PQQ'P'", ["P", "Q", "Q'", "P'"]],
+          ["mat_QMM'Q'", ["Q", "M", "M'", "Q'"]]
+        ],
+        "edges": [
+          ["M", "N"], ["N", "P"], ["P", "Q"], ["Q", "M"],
+          ["M'", "N'"], ["N'", "P'"], ["P'", "Q'"], ["Q'", "M'"],
+          ["M", "M'"], ["N", "N'"], ["P", "P'"], ["Q", "Q'"]
+        ],
+        "given_relations": [
+          ["perp_lines", [["ln", "ln_M_N"], ["ln", "ln_Q_M"]]],
+          ["perp_line_plane", [["ln", "ln_M_M'"], ["pl", "day_MNPQ"]]]
+        ],
+        "pending_constructions": [
+          {
+            "req_id": "p_k",
+            "operator_id": "op.midpoint_segment",
+            "output_label": "K",
+            "input_refs": {"a": "N", "b": "N'"},
+            "params": {},
+            "source_fact_ref": "p4",
+            "description": "Gọi K là trung điểm cạnh NN'."
+          },
+          {
+            "req_id": "p_pl",
+            "operator_id": "op.plane_through_three_points",
+            "output_label": "pl_sec",
+            "input_refs": {"a": "M", "b": "Q", "c": "K"},
+            "params": {},
+            "source_fact_ref": "sec1",
+            "description": "Mặt phẳng (MQK) cắt lăng trụ."
+          }
+        ],
+        "goals": [
+          {
+            "goal_kind": "section_area",
+            "operands": {"plane": "pl_sec"},
+            "length_unit": "cm"
+          },
+          {
+            "goal_kind": "solid_volume",
+            "operands": {"base": ["M", "N", "P", "Q"], "top_vertices": ["M'", "N'", "P'", "Q'"]},
+            "length_unit": "cm"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "SPIQ_GQ_21_NEG_MISSING_HEIGHT_TFN2",
+      "family_bucket": "fail_closed_negative",
+      "family_cluster_id": "SPIQ_CL21",
+      "boundary_category": "MISSING_DATA_UNDERDETERMINED",
+      "title": "Biên âm thiếu dữ kiện: chóp K.EFGH đáy vuông 9a thiếu chiều cao KE",
+      "expected_outcome": "FAIL_CLOSED_REFUSED",
+      "spec_kind": "typed_fact_next_v2",
+      "problem_text": "Cho hình chóp K.EFGH có đáy EFGH là hình vuông cạnh 9a và KE vuông góc với (EFGH). Tính thể tích khối chóp K.EFGH.",
+      "payload": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình chóp K.EFGH có đáy EFGH là hình vuông cạnh 9a và KE vuông góc với (EFGH). Tính thể tích khối chóp K.EFGH.",
+        "length_unit": "a",
+        "solids": [
+          {"solid_id": "s1", "solid_type": "pyramid", "notation": "K.EFGH", "quote": "Cho hình chóp K.EFGH"}
+        ],
+        "premises": [
+          {"kind": "regular_polygon", "args": {"vertices": ["E", "F", "G", "H"], "side": "9a"}, "quote": "đáy EFGH là hình vuông cạnh 9a", "solid_id": "s1"},
+          {"kind": "perpendicular_line_plane", "args": {"line": ["K", "E"], "plane": ["E", "F", "G", "H"]}, "quote": "KE vuông góc với (EFGH)", "solid_id": "s1"}
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {"goal_id": "sg1", "kind": "construct_object", "target_solid_id": "s1", "quote": "Cho hình chóp K.EFGH"}
+        ],
+        "math_goals": [
+          {"goal_id": "q1", "kind": "measurement", "goal_type": "volume", "target": {"solid_id": "s1"}, "solid_id": "s1", "quote": "Tính thể tích khối chóp K.EFGH"}
+        ]
+      }
+    },
+    {
+      "case_id": "SPIQ_GQ_22_NEG_COLLINEAR_POINTS",
+      "family_bucket": "fail_closed_negative",
+      "family_cluster_id": "SPIQ_CL22",
+      "boundary_category": "CONTRADICTORY_COLLINEAR_POINTS",
+      "title": "Biên âm mâu thuẫn hình học: mặt phẳng (EMN) đi qua 3 điểm thẳng hàng",
+      "expected_outcome": "FAIL_CLOSED_REFUSED",
+      "spec_kind": "poly_frame_v1",
+      "problem_text": "Cho hình lập phương EFGH.E'F'G'H' cạnh 6dm. Gọi M là trung điểm EF, N là trung điểm EM. Dựng thiết diện của hình lập phương cắt bởi mặt phẳng (EMN).",
+      "poly_config": {
+        "length_unit": "dm",
+        "points": {
+          "E": ["0", "0", "0"],
+          "F": ["6", "0", "0"],
+          "G": ["6", "6", "0"],
+          "H": ["0", "6", "0"],
+          "E'": ["0", "0", "6"],
+          "F'": ["6", "0", "6"],
+          "G'": ["6", "6", "6"],
+          "H'": ["0", "6", "6"]
+        },
+        "poly_vertices": ["E", "F", "G", "H", "E'", "F'", "G'", "H'"],
+        "faces": [
+          ["day_EFGH", ["E", "F", "G", "H"]],
+          ["day_E'F'G'H'", ["E'", "F'", "G'", "H'"]],
+          ["mat_EFF'E'", ["E", "F", "F'", "E'"]],
+          ["mat_FGG'F'", ["F", "G", "G'", "F'"]],
+          ["mat_GHH'G'", ["G", "H", "H'", "G'"]],
+          ["mat_HEE'H'", ["H", "E", "E'", "H'"]]
+        ],
+        "edges": [
+          ["E", "F"], ["F", "G"], ["G", "H"], ["H", "E"],
+          ["E'", "F'"], ["F'", "G'"], ["G'", "H'"], ["H'", "E'"],
+          ["E", "E'"], ["F", "F'"], ["G", "G'"], ["H", "H'"]
+        ],
+        "given_relations": [
+          ["perp_lines", [["ln", "ln_E_F"], ["ln", "ln_H_E"]]],
+          ["perp_line_plane", [["ln", "ln_E_E'"], ["pl", "day_EFGH"]]]
+        ],
+        "pending_constructions": [
+          {
+            "req_id": "p_m",
+            "operator_id": "op.midpoint_segment",
+            "output_label": "M",
+            "input_refs": {"a": "E", "b": "F"},
+            "params": {},
+            "source_fact_ref": "p4",
+            "description": "Gọi M là trung điểm EF."
+          },
+          {
+            "req_id": "p_pl",
+            "operator_id": "op.plane_through_three_points",
+            "output_label": "pl_sec",
+            "input_refs": {"a": "E", "b": "M", "c": "F"},
+            "params": {},
+            "source_fact_ref": "sec1",
+            "description": "Mặt phẳng (EMF) suy biến thẳng hàng."
+          }
+        ],
+        "goals": [
+          {
+            "goal_kind": "section_area",
+            "operands": {"plane": "pl_sec"},
+            "length_unit": "dm"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "SPIQ_GQ_23_NEG_DISJOINT_SPHERE_PLANE",
+      "family_bucket": "fail_closed_negative",
+      "family_cluster_id": "SPIQ_CL23",
+      "boundary_category": "CONTRADICTORY_DISJOINT_GEOMETRY",
+      "title": "Biên âm mâu thuẫn hình học: mặt phẳng (γ) cách tâm M khoảng 12dm > R = 7dm",
+      "expected_outcome": "FAIL_CLOSED_REFUSED",
+      "spec_kind": "sphere_frame_v1",
+      "problem_text": "Cho mặt cầu (S) tâm M bán kính R = 7dm. Mặt phẳng (γ) cách tâm M một khoảng bằng 12dm cắt mặt cầu theo đường tròn. Tính diện tích thiết diện.",
+      "sphere_config": {
+        "length_unit": "dm",
+        "center_label": "M",
+        "radius": "7",
+        "points": {"M": ["0", "0", "0"]},
+        "planes": {
+          "pl_base": {"point": ["0", "0", "0"], "normal": ["0", "0", "1"]},
+          "pl_gamma": {"point": ["0", "0", "12"], "normal": ["0", "0", "1"]}
+        },
+        "goals": [
+          {
+            "goal_kind": "sphere_plane_section_area",
+            "operands": {"sphere": "sph_main", "plane": "pl_gamma", "section_id": "td", "section_kind": "at_distance_from_center"},
+            "length_unit": "dm"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "SPIQ_GQ_24_BOUNDARY_OUT_OF_SCOPE_DIHEDRAL",
+      "family_bucket": "out_of_scope_capability_boundary",
+      "family_cluster_id": "SPIQ_CL24",
+      "boundary_category": "OUT_OF_SCOPE_GOAL_KIND_BOUNDARY",
+      "title": "Biên năng lực ngoài ALL_GOAL_KINDS: góc nhị diện có hướng [E, SK, F] = 120° từ chối tất định",
+      "expected_outcome": "UNSUPPORTED_OPERATOR",
+      "spec_kind": "poly_frame_v1",
+      "problem_text": "Cho hình chóp S.KEF có KE = KF = 5m, góc EKF bằng 120°, SK vuông góc với (KEF) và SK = 8m. Tính số đo góc nhị diện có hướng [E, SK, F].",
+      "poly_config": {
+        "length_unit": "m",
+        "chart_metric": [
+          ["25", "-12.5", "0"],
+          ["-12.5", "25", "0"],
+          ["0", "0", "64"]
+        ],
+        "points": {
+          "K": ["0", "0", "0"],
+          "E": ["1", "0", "0"],
+          "F": ["0", "1", "0"],
+          "S": ["0", "0", "1"]
+        },
+        "poly_vertices": ["S", "K", "E", "F"],
+        "faces": [
+          ["day_KEF", ["K", "E", "F"]],
+          ["mat_SKE", ["S", "K", "E"]],
+          ["mat_SEF", ["S", "E", "F"]],
+          ["mat_SFK", ["S", "F", "K"]]
+        ],
+        "edges": [
+          ["K", "E"], ["E", "F"], ["F", "K"],
+          ["S", "K"], ["S", "E"], ["S", "F"]
+        ],
+        "given_relations": [
+          ["perp_line_plane", [["ln", "ln_S_K"], ["pl", "day_KEF"]]],
+          ["perp_point_plane_witness", [["pt", "S"], ["pl", "day_KEF"], ["pt", "K"]]]
+        ],
+        "goals": [
+          {
+            "goal_kind": "dihedral_angle",
+            "operands": {"plane1": ["S", "K", "E"], "plane2": ["S", "F", "K"], "edge": ["S", "K"]},
+            "length_unit": "m"
+          }
+        ]
+      }
+    }
+  ]
+}

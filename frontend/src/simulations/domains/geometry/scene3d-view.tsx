@@ -113,6 +113,7 @@ import {
   isCertifiedPerpendicularLinearObject,
   isCoordinatePlaneInterceptPolygon,
   isIntersectionLineOrSegment,
+  isObjectActiveAtStepByContract,
   isPolyhedronOppositeTopBasePolygon,
   isStudiedSpatialLineOrSegment,
   resolveCertifiedRightAngleMarkers,
@@ -5290,7 +5291,8 @@ export function Scene3DWorkspace({
       if (!obj) continue;
       if (
         (obj.display_group ?? []).includes("sphere_foundation_ref")
-        && (stepVisualRoles.get(id)?.visible ?? false)
+        && stepVisualRoles.get(id)?.visible === true
+        && isObjectActiveAtStepByContract(scene, obj, buoc) !== false
       ) {
         out.delete(id);
         continue;
@@ -5298,7 +5300,8 @@ export function Scene3DWorkspace({
       if (
         obj.type === "line3"
         && resolveLineDisplaySpan(scene, obj, present).mode === "extended_ray"
-        && (stepVisualRoles.get(id)?.visible ?? true)
+        && stepVisualRoles.get(id)?.visible === true
+        && isObjectActiveAtStepByContract(scene, obj, buoc) !== false
       ) {
         out.delete(id);
         continue;
@@ -5308,7 +5311,8 @@ export function Scene3DWorkspace({
         (obj.type === "segment3" || obj.type === "line3")
         && auxMeta?.loai === "dung"
         && auxMeta.xongTai >= 0
-        && (stepVisualRoles.get(id)?.visible ?? false)
+        && stepVisualRoles.get(id)?.visible === true
+        && isObjectActiveAtStepByContract(scene, obj, buoc) !== false
       ) {
         const depEndpoints = [...(obj.endpoint_ids ?? []), ...(obj.depends ?? [])]
           .map((depId) => byObjId.get(depId))
@@ -9169,7 +9173,7 @@ export function Scene3DWorkspace({
         goc.add(certLine);
       }
       if (rightAnglesShown) {
-        const verifiedArcs = resolveVerifiedAngleArcs(scene, seDung);
+        const verifiedArcs = resolveVerifiedAngleArcs(scene, seDung, { stepIndex: buoc });
         for (const arc of verifiedArcs) {
           if (arc.arcPoints.length < 3) continue;
           const arcGroup = new THREE.Group();
@@ -9365,6 +9369,7 @@ export function Scene3DWorkspace({
     )
       && veTrenKhung(o)
       && !anPhu.has(o.id)
+      && (stepVisualRoles.get(o.id)?.visible ?? true)
       && (quyetDinhMatPhang.get(o.id)?.visible ?? true)
       && (o.type !== "plane3" || (quyetDinhMatPhang.get(o.id)?.showPlaneLabel ?? true) || auxiliaryShown || tuongTac.selected_id === o.id)
       && isVisible(tuongTac, o.id, tapHienId),

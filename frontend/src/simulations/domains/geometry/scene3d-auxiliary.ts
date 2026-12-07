@@ -12,7 +12,15 @@
  * Công tắc «Hình phụ» hiện tất cả; chọn hình phụ — hoặc một vật mà chuỗi phụ thuộc chứa nó — cũng hiện nó.
  */
 import type { Scene3D } from "./scene3d-model";
-import { clampStep, geometryStepOf, geometryTimeline, measurementOnlyPlanes, objectsAt, stepCount } from "./scene3d-model";
+import {
+  clampStep,
+  geometryStepOf,
+  geometryTimeline,
+  isObjectActiveAtStepByContract,
+  measurementOnlyPlanes,
+  objectsAt,
+  stepCount,
+} from "./scene3d-model";
 import { dependencyClosure } from "./interaction-state";
 
 export const VAI_PHU = "CONSTRUCT_AUXILIARY_GEOMETRY";
@@ -393,7 +401,7 @@ export function auxiliaryHiddenAt(scene: Scene3D, step: number, shown: boolean, 
     for (const cid of [...(fStep?.created_ids ?? []), ...(fStep?.readout_ids ?? [])]) {
       activeIds.add(cid);
       const co = byId.get(cid);
-      if (co && co.type !== "solid") {
+      if (co && co.type !== "solid" && co.type !== "curved_solid" && co.type !== "quantity") {
         for (const d of co.depends ?? []) activeIds.add(d);
       }
     }
@@ -401,10 +409,11 @@ export function auxiliaryHiddenAt(scene: Scene3D, step: number, shown: boolean, 
     const fStepGoals = fStep?.active_goal_groups ?? [];
     for (const o of scene.objects) {
       const lc = o.visibility_lifecycle;
+      const contractActive = isObjectActiveAtStepByContract(scene, o, k);
       const lcReappear = lc?.reappear_steps ?? [];
       const lcHideAfter = lc?.hide_after_step;
       const isSupersededHelper = o.visual_role === "superseded_math_helper" || lcHideAfter === -1;
-      if (isSupersededHelper) {
+      if (isSupersededHelper || contractActive === false) {
         if (!tieuDiem.has(o.id)) {
           ra.add(o.id);
         }
@@ -415,7 +424,7 @@ export function auxiliaryHiddenAt(scene: Scene3D, step: number, shown: boolean, 
         continue;
       }
       if (tieuDiem.has(o.id) || activeIds.has(o.id)) {
-        if (lc !== undefined && typeof lcHideAfter === "number" && k <= lcHideAfter) {
+        if (contractActive === true) {
           ra.delete(o.id);
         }
         continue;
@@ -445,7 +454,12 @@ export function auxiliaryHiddenAt(scene: Scene3D, step: number, shown: boolean, 
       );
       if (isHiddenSolidFace || isLifecycleHidden || isCrossGoalRetired) {
         ra.add(o.id);
-      } else if (lc !== undefined && (lcHideAfter === null || lcHideAfter === undefined || k <= lcHideAfter)) {
+      } else if (
+        contractActive === true
+        && Array.isArray(lc?.active_windows)
+        && lc.active_windows.length > 0
+      ) {
+        // Re-activate only inside an explicit active_windows interval (and never re-open retired dung helpers without windows)
         ra.delete(o.id);
       }
     }
@@ -454,8 +468,9 @@ export function auxiliaryHiddenAt(scene: Scene3D, step: number, shown: boolean, 
       if (st.step_index <= k) {
         for (const rid of st.retired_ids ?? []) {
           const ro = byId.get(rid);
-          const roReappear = ro?.visibility_lifecycle?.reappear_steps ?? [];
-          if (ro && ro.type !== "solid" && !tieuDiem.has(rid) && !activeIds.has(rid) && !roReappear.includes(k)) {
+          if (!ro || ro.type === "solid" || tieuDiem.has(rid)) continue;
+          const roContract = isObjectActiveAtStepByContract(scene, ro, k);
+          if (roContract === false || (roContract === null && !activeIds.has(rid) && !(ro.visibility_lifecycle?.reappear_steps ?? []).includes(k))) {
             ra.add(rid);
           }
         }

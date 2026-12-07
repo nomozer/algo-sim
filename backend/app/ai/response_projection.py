@@ -271,6 +271,14 @@ def project_scene3d_for_student(scene3d: dict[str, Any]) -> dict[str, Any]:
     if not isinstance(scene3d, dict):
         return scene3d
     sc, _, _ = _sanitize_student_scene3d_with_index(scene3d)
+    if (
+        isinstance(sc.get("formation"), dict)
+        and isinstance(sc["formation"].get("steps"), list)
+        and sc["formation"]["steps"]
+        and not isinstance(sc.get("semantic_presentation_contract"), dict)
+    ):
+        from app.simulation.construction.educational_presentation import normalize_official_sample_semantic_contract
+        normalize_official_sample_semantic_contract(sc)
     return sc
 
 

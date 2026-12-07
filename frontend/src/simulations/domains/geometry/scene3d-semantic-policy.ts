@@ -41,10 +41,12 @@ import {
   hienBieuThucDaiLuong,
   hybridViewOfScene,
   isDynamicPlannerScene,
+  isObjectActiveAtStepByContract,
   isSceneWorldTransformed,
   isVectorLeakString,
   learnerTextIsSafe,
   measurementOnlyPlanes,
+  normalizeOfficialSampleSemanticContract,
   objectsAt,
   propagateSceneLineage,
   registerExactSceneOrigin,
@@ -65,6 +67,7 @@ import {
   type SceneObject,
   type Vec3,
 } from "./scene3d-model";
+export { isObjectActiveAtStepByContract, normalizeOfficialSampleSemanticContract };
 import { annotationsAt, DEFAULT_ANNOTATION_VIEW } from "./scene3d-annotations";
 import { auxiliaryHiddenAt, auxiliaryObjects, measurementOnlyLines } from "./scene3d-auxiliary";
 import { diemTaiDinhThietDien, entitiesPresentAt, isSubEntity, laDiemPhuDungMatPhang, parentSolidOf, sectionDetails, withSubEntities } from "./scene3d-subentities";
@@ -919,13 +922,34 @@ export function computeStepHighlightTargets(
   const tl = geometryTimeline(scene);
   if (tl.length === 0) return { newIds, depIds };
   const k = clampStep(scene, step);
-  const gIdx = geometryStepOf(scene, k);
-  const gStartIdx = startStep !== undefined ? geometryStepOf(scene, clampStep(scene, startStep)) : gIdx;
-  if (gIdx <= 0 || !tl[gIdx]) return { newIds, depIds };
-
   const byId = new Map(scene.objects.map((o) => [o.id, o]));
   const isVisualTarget = (o: SceneObject | undefined) =>
     Boolean(o && o.render !== "readout" && o.render !== "non_visual");
+  const isDynamicScene = Boolean((scene.diagnostics as Record<string, unknown> | undefined)?.dynamic_planner_used);
+  if (isDynamicScene) {
+    const fSteps = scene.formation?.steps ?? [];
+    const fStep = fSteps.find((s) => s.step_index === k) ?? fSteps[k];
+    const ev = scene.events.find((e) => e.step_index === k) ?? scene.events[k];
+    const evAction = ev?.action as string | undefined;
+    if (fStep && (evAction === "HIGHLIGHT" || evAction === "READOUT" || (fStep.created_ids?.length ?? 0) === 0)) {
+      for (const fid of [...(fStep.created_ids ?? []), ...(fStep.focus_ids ?? []), ...(fStep.highlighted_ids ?? [])]) {
+        const obj = byId.get(fid);
+        if (obj && obj.type !== "solid" && obj.type !== "curved_solid" && isVisualTarget(obj)) {
+          newIds.add(fid);
+        }
+      }
+      for (const did of fStep.depends_on ?? []) {
+        const depObj = byId.get(did);
+        if (depObj && depObj.type !== "solid" && depObj.type !== "curved_solid" && isVisualTarget(depObj) && !newIds.has(did)) {
+          depIds.add(did);
+        }
+      }
+      return { newIds, depIds };
+    }
+  }
+  const gIdx = geometryStepOf(scene, k);
+  const gStartIdx = startStep !== undefined ? geometryStepOf(scene, clampStep(scene, startStep)) : gIdx;
+  if (gIdx <= 0 || !tl[gIdx]) return { newIds, depIds };
 
   // Bước kết luận đại lượng (vd góc nhị diện / góc đường–mặt) tách ở cuối: nhấn mạnh các đối tượng mang góc
   if (startStep !== undefined) {
@@ -2744,11 +2768,58 @@ export function resolvePlaneSectionVisibility(
   const visAtStep = objectsAt(scene, k);
   const visStepIds = new Set(visAtStep.map((o) => o.id));
 
-  // Mặt phẳng khung dựng trung gian (vd mặt phẳng trung trực phục vụ dựng tâm mặt cầu ngoại tiếp)
-  // tự thu gọn sau khi hoàn tất bước dựng đối tượng đích, khôi phục khi bật `Hình phụ` hoặc chọn trực tiếp.
+  // Mặt phẳng khung dựng trung gian hoặc mặt phẳng cắt đã thu hồi (`visibility_lifecycle.hide_after_step` / `retired_ids`)
+  // tự ẩn sau khi hoàn tất bước dựng đối tượng đích, khôi phục khi bật `Hình phụ`, quay lại bước cũ, hoặc chọn trực tiếp.
   if (!directlySelected) {
+    const fSteps = scene.formation?.steps ?? [];
+    const curFStep = fSteps.find((s) => s.step_index === k) ?? fSteps[k];
+    const contractActive = isObjectActiveAtStepByContract(scene, planeObj, k);
+    if (contractActive === false) {
+      return {
+        visible: auxiliaryShown,
+        subRole: "CONSTRUCTION_TOOL_PLANE",
+        opacityScale: auxiliaryShown ? 0.45 : 0,
+        lifecycleStage: "retired_scaffold",
+        showPlaneLabel: auxiliaryShown,
+      };
+    }
+    const curActiveHere = new Set<string>([
+      ...(curFStep?.focus_ids ?? []),
+      ...(curFStep?.highlighted_ids ?? []),
+      ...(curFStep?.created_ids ?? []),
+    ]);
+    const vlc = planeObj.visibility_lifecycle as
+      | { hide_after_step?: number | null; reappear_steps?: number[]; active_windows?: [number, number][] }
+      | undefined;
+    const reappearSet = new Set<number>((vlc?.reappear_steps ?? []).map((x) => Number(x)));
+    const ha = vlc?.hide_after_step;
+    const inActiveWindow =
+      Array.isArray(vlc?.active_windows) && vlc.active_windows.length > 0
+        ? vlc.active_windows.some(([s, e]) => k >= s && k <= e)
+        : false;
+    let retiredByStepList = false;
+    for (const fst of fSteps) {
+      const si = typeof fst.step_index === "number" ? fst.step_index : -1;
+      if (si > k) continue;
+      if ((fst.retired_ids ?? []).includes(planeObj.id)) {
+        retiredByStepList = true;
+      }
+      if (si === k && ((fst.focus_ids ?? []).includes(planeObj.id) || inActiveWindow)) {
+        retiredByStepList = false;
+      }
+    }
+    const pastHideAfter = typeof ha === "number" && k > ha && !reappearSet.has(k) && !inActiveWindow;
+    if ((pastHideAfter || retiredByStepList) && !curActiveHere.has(planeObj.id) && !reappearSet.has(k) && !inActiveWindow) {
+      return {
+        visible: auxiliaryShown,
+        subRole: "CONSTRUCTION_TOOL_PLANE",
+        opacityScale: auxiliaryShown ? 0.45 : 0,
+        lifecycleStage: "retired_scaffold",
+        showPlaneLabel: auxiliaryShown,
+      };
+    }
     const auxEntry = auxiliaryObjects(scene).get(planeObj.id);
-    if (auxEntry?.loai === "dung" && k > auxEntry.xongTai) {
+    if (auxEntry?.loai === "dung" && k > auxEntry.xongTai && contractActive !== true) {
       return {
         visible: auxiliaryShown,
         subRole: "CONSTRUCTION_TOOL_PLANE",
@@ -3646,19 +3717,20 @@ export function resolveStepVisualRoles(
     }
 
     const lc = o.visibility_lifecycle;
+    const contractActive = isObjectActiveAtStepByContract(scene, o, k);
     const lcReappear = lc?.reappear_steps ?? [];
     const isSupersededMathHelper =
       o.visual_role === "superseded_math_helper" || lc?.hide_after_step === -1;
-    if (isSupersededMathHelper && !selectedConnectedAuxIds.has(o.id)) {
+    if ((isSupersededMathHelper || contractActive === false) && o.type !== "plane3" && !selectedConnectedAuxIds.has(o.id) && !auxiliaryShown) {
       result.set(
         o.id,
         enrichEntry(o, {
           objectId: o.id,
-          role: "INACTIVE",
+          role: isSupersededMathHelper ? "INACTIVE" : "SUPPORT",
           presentationTier: "COMPLETED_AUXILIARY",
           visible: false,
           opacityScale: 0,
-          reason: "superseded_math_helper",
+          reason: isSupersededMathHelper ? "superseded_math_helper" : (lc?.lifecycle_reason ?? "retired_auxiliary"),
           showObjectLabel: false,
         }),
       );
@@ -11382,8 +11454,9 @@ export function resolveCertifiedRightAngleMarkers(
  * Tuyệt đối fail-closed khi `hasUncertifiedObjectSource` hoặc thiếu tia hình học xác định góc.
  */
 export function resolveVerifiedAngleArcs(
-  scene: Pick<Scene3D, "objects" | "chart_metric">,
+  scene: Pick<Scene3D, "objects" | "chart_metric" | "formation" | "semantic_presentation_contract">,
   visibleObjects: readonly SceneObject[],
+  options?: { stepIndex?: number },
 ): VerifiedAngleArcSpec[] {
   const exactScene = exactSceneOriginOf(scene);
   const byId = new Map(scene.objects.map((x) => [x.id, x]));
@@ -11457,6 +11530,75 @@ export function resolveVerifiedAngleArcs(
       sourceQuantityId,
     });
   };
+
+  // 0) Ưu tiên hợp đồng nhân chứng góc cấu trúc (`step.angle_witness_meta`), hoàn toàn không phụ thuộc `q.value` hay regex nhãn (hoạt động nguyên vẹn cả ở chế độ Học sinh!)
+  const fSteps = scene.formation?.steps ?? [];
+  const maxStepIdx = options?.stepIndex ?? (fSteps.length > 0 ? fSteps.length - 1 : 0);
+  for (let i = fSteps.length - 1; i >= 0; i -= 1) {
+    const fst = fSteps[i];
+    if (!fst) continue;
+    const sIdx = typeof fst.step_index === "number" ? fst.step_index : i;
+    if (sIdx > maxStepIdx) continue;
+    const meta = fst.angle_witness_meta;
+    if (!meta || meta.arc_expected === false) continue;
+    const vId = meta.vertex_id ?? meta.apex_id ?? meta.foot_id;
+    if (!vId || !visSet.has(vId)) continue;
+    const vPt = byId.get(vId);
+    const exVPt = exactById.get(vId) ?? vPt;
+    if (!vPt || !exVPt?.xyz) continue;
+
+    const resolveEndpointFromRay = (rayId: string | undefined, tipId: string | undefined): [SceneObject, FracVec3] | null => {
+      if (tipId && visSet.has(tipId)) {
+        const tp = byId.get(tipId);
+        const exTp = exactById.get(tipId) ?? tp;
+        if (tp?.xyz && exTp?.xyz && (!rayId || visSet.has(rayId))) {
+          return [tp, parseFracVec3(exTp.xyz)];
+        }
+      }
+      if (rayId && visSet.has(rayId)) {
+        const ro = byId.get(rayId);
+        if (ro && (ro.type === "segment3" || ro.type === "line3")) {
+          const pair = endpointPairOfLinear(ro, byId);
+          if (pair && (pair[0] === vId || pair[1] === vId)) {
+            const otherId = pair[0] === vId ? pair[1] : pair[0];
+            const op = byId.get(otherId);
+            const exOp = exactById.get(otherId) ?? op;
+            if (op?.xyz && exOp?.xyz) {
+              return [op, parseFracVec3(exOp.xyz)];
+            }
+          }
+        }
+      }
+      return null;
+    };
+
+    const r1 = resolveEndpointFromRay(meta.ray1_id, meta.tip1_id);
+    const r2 = resolveEndpointFromRay(meta.ray2_id, meta.tip2_id);
+    if (!r1 || !r2 || r1[0].id === r2[0].id || !r1[0].xyz || !r2[0].xyz) continue;
+    const vEx = parseFracVec3(exVPt.xyz);
+    const d1Ex = vSub(r1[1], vEx);
+    const d2Ex = vSub(r2[1], vEx);
+    if (vIsZero(d1Ex) || vIsZero(d2Ex) || vIsZero(vCross(d1Ex, d2Ex))) continue;
+    if (fIsZero(metricDot(d1Ex, d2Ex, exactScene.chart_metric))) continue;
+
+    const gkMeta = String(meta.goal_kind ?? "");
+    const arcKind: VerifiedAngleArcSpec["kind"] =
+      gkMeta === "angle_line_plane"
+        ? "line_plane"
+        : gkMeta === "angle_lines" || gkMeta === "angle_line_line"
+          ? "line_line"
+          : "dihedral";
+    const acuteOnly = arcKind !== "dihedral" && meta.goal_kind !== "dihedral_angle";
+    emitArc(
+      `arc_meta:${meta.goal_id ?? sIdx}:${vId}`,
+      arcKind,
+      vPt,
+      toVec3(r1[0].xyz),
+      toVec3(r2[0].xyz),
+      meta.goal_id ?? `step_${sIdx}`,
+      acuteOnly,
+    );
+  }
 
   const exactPlaneNormalAndPoint = (plObj: SceneObject): { p0: FracVec3; n: FracVec3 } | null => {
     const ex = exactById.get(plObj.id) ?? plObj;
@@ -17033,7 +17175,7 @@ function expandVerifiedExplanatoryRelations(rawScene: Scene3D): { scene: Scene3D
 }
 
 const _TECH_CONTINUITY_RE =
-  /^(?:source_gate|frame|spd_metric|proof_node|construct|constructed|state_inherited|exact_kernel|perpendicular_witness|section_cut|plane_unique):|bước dựng kế thừa trực tiếp|các đỉnh và yếu tố xác định đối tượng đã có đủ|các đối tượng tham gia phép tính đã xác định chính xác|hệ quy chiếu|chứng chỉ đại số|trạng thái hình học hợp lệ của bước liền trước|suy ra trực tiếp từ các đối tượng và chứng chỉ hình học ở bước trước|mặt phẳng được xác định duy nhất từ các điểm không thẳng hàng và quan hệ hình học đã kiểm tra/iu;
+  /^(?:source_gate|frame|spd_metric|proof_node|construct|constructed|state_inherited|exact_kernel|perpendicular_witness|section_cut|plane_unique):|bước dựng kế thừa|các đỉnh và yếu tố xác định đối tượng đã có đủ|các đối tượng tham gia phép tính đã xác định chính xác|hệ quy chiếu|chứng chỉ đại số|trạng thái hình học hợp lệ của bước liền trước|suy ra trực tiếp từ các đối tượng và chứng chỉ hình học ở bước trước|mặt phẳng được xác định duy nhất từ các điểm không thẳng hàng và quan hệ hình học đã kiểm tra/iu;
 
 function isTechnicalContinuityBoilerplate(text: string | null | undefined): boolean {
   const s = (text ?? "").trim();
@@ -17042,7 +17184,7 @@ function isTechnicalContinuityBoilerplate(text: string | null | undefined): bool
 }
 
 const _CPPFV_SUBTITLE_FILLER_RE =
-  /(?:phục vụ\s+(?:các\s+)?bước dựng tiếp theo|làm mặt phẳng\s+(?:chuẩn|gốc)\s+để dựng hình|làm điểm tựa cho phép dựng|để thực hiện bước tiếp theo|làm yếu tố tựa để thực hiện|để tạo trực tiếp cho bước|làm chuẩn cho hình tròn xoay|tạo thành thiết diện xác định|khép kín các mặt bên của|nối hai điểm thuộc thiết diện cùng nằm trên mặt|đưa các yếu tố còn lại từ giả thiết đề bài vào mô hình|mặt phẳng cắt giao với khối tròn xoay)/iu;
+  /(?:phục vụ\s+(?:các\s+)?bước dựng tiếp theo|làm mặt phẳng\s+(?:chuẩn|gốc)\s+để dựng hình|làm điểm tựa cho phép dựng|để thực hiện bước tiếp theo|làm yếu tố tựa để thực hiện|để tạo trực tiếp cho bước|làm chuẩn cho hình tròn xoay|tạo thành thiết diện xác định|khép kín các mặt bên của|nối hai điểm thuộc thiết diện cùng nằm trên mặt|đưa các yếu tố còn lại từ giả thiết đề bài vào mô hình|mặt phẳng cắt giao với khối tròn xoay|dựng đối tượng từ các điểm và cạnh đã xác định ở các bước trước|mục tiêu kiểm chứng hình học)/iu;
 
 const _CPPFV_JUSTIFICATION_THEOREM_RE =
   /(?:vì|do|suy\s+ra|định\s+lý|tính\s+chất|cách\s+đều|vuông\s+góc|song\s+song|đồng\s+dạng|pitago|pythagore|kề\s+bù|nhị\s+diện|trung\s+trực|giao\s+tuyến|⊥|∥|∠|90°|180°)/iu;
@@ -17237,21 +17379,24 @@ function buildDynamicPresentationPlan(scene: Scene3D, rawScene: Scene3D): Pedago
       title,
       operation: whatText,
     });
+    const isDynamicScene = Boolean((scene.diagnostics as Record<string, unknown> | undefined)?.dynamic_planner_used);
     const pedSub = asText(fst.pedagogical_subtitle) || asText(ev?.pedagogical_subtitle);
     const rawValidity = asText(fst.step_summary?.validity);
     const cleanValidity = isTechnicalContinuityBoilerplate(rawValidity) ? "" : rawValidity;
-    const rawConcise =
-      (pedSub && !isParaphraseOrFillerRationale(title, pedSub) ? pedSub : "")
-      || (cleanValidity && !isParaphraseOrFillerRationale(title, cleanValidity) ? cleanValidity : "");
+    const rawConcise = isDynamicScene
+      ? (pedSub && !isParaphraseOrFillerRationale(title, pedSub) ? pedSub : "")
+      : ((pedSub && !isParaphraseOrFillerRationale(title, pedSub) ? pedSub : "")
+        || (cleanValidity && !isParaphraseOrFillerRationale(title, cleanValidity) ? cleanValidity : ""));
     const conciseRationale = isParaphraseOrFillerRationale(title, rawConcise) ? "" : rawConcise;
     const premise = conciseRationale || title;
 
     const nextUseText = asText(fst.step_summary?.next_use);
     const resultText = asText(fst.step_summary?.result);
-    const candSub =
-      (nextUseText && !isParaphraseOrFillerRationale(title, nextUseText) ? nextUseText : "")
-      || (resultText && !resultText.startsWith("Kết quả =") && !isParaphraseOrFillerRationale(title, resultText) ? resultText : "")
-      || conciseRationale;
+    const candSub = isDynamicScene
+      ? conciseRationale
+      : ((nextUseText && !isParaphraseOrFillerRationale(title, nextUseText) ? nextUseText : "")
+        || (resultText && !resultText.startsWith("Kết quả =") && !isParaphraseOrFillerRationale(title, resultText) ? resultText : "")
+        || conciseRationale);
     const subtitle = isParaphraseOrFillerRationale(title, candSub) ? "" : candSub;
 
     const rawJust = asText(fst.justification_text) || asText(ev?.justification_text);
@@ -21573,8 +21718,10 @@ export function buildStepEntityGroups(
 
   const isRenderableDockEntity = (o: SceneObject | undefined): o is SceneObject => {
     if (!o || !presentIds.has(o.id)) return false;
+    const contractActive = isObjectActiveAtStepByContract(scene, o, k);
     if (
       ungrounded.has(o.id)
+      || (contractActive === false && selectedId !== o.id && !activeFaceCarrierIds.has(o.id))
       || (hiddenAux.has(o.id) && !activeFaceCarrierIds.has(o.id) && !isSphereFoundationVisibleAtStep(o))
       || hiddenAns.has(o.id)
     ) {
@@ -21616,25 +21763,32 @@ export function buildStepEntityGroups(
       : stepCandidateIds.filter((cid) => isRenderableDockEntity(byId.get(cid))),
   );
 
+  const primaryHasSolid = [...primaryIdSet].some((pid) => {
+    const po = byId.get(pid);
+    return po?.type === "solid" || po?.type === "curved_solid";
+  });
+  const isDisallowedSolidContext = (o: SceneObject | undefined) =>
+    Boolean(o && (o.type === "solid" || o.type === "curved_solid") && !primaryHasSolid);
+
   const contextIdSet = new Set<string>(
     (activeStep?.prerequisiteIds ?? []).filter((pid) => {
       const o = byId.get(pid);
-      return !(o && isHiddenPlaneHelperPoint(o));
+      return !(o && (isHiddenPlaneHelperPoint(o) || isDisallowedSolidContext(o)));
     }),
   );
   for (const did of stepHl.depIds) {
     const o = byId.get(did);
-    if (o && isHiddenPlaneHelperPoint(o)) continue;
+    if (o && (isHiddenPlaneHelperPoint(o) || isDisallowedSolidContext(o))) continue;
     if (!primaryIdSet.has(did)) contextIdSet.add(did);
   }
   for (const nid of stepHl.newIds) {
     const o = byId.get(nid);
-    if (o && isHiddenPlaneHelperPoint(o)) continue;
+    if (o && (isHiddenPlaneHelperPoint(o) || isDisallowedSolidContext(o))) continue;
     if (!primaryIdSet.has(nid)) contextIdSet.add(nid);
   }
   for (const tid of activeStep?.targetIds ?? []) {
     const o = byId.get(tid);
-    if (!o || isHiddenPlaneHelperPoint(o)) continue;
+    if (!o || isHiddenPlaneHelperPoint(o) || isDisallowedSolidContext(o)) continue;
     if (!primaryIdSet.has(tid)) contextIdSet.add(tid);
   }
   for (const fcId of activeFaceCarrierIds) {
@@ -21662,10 +21816,12 @@ export function buildStepEntityGroups(
         if (!primaryIdSet.has(vid)) contextIdSet.add(vid);
       }
     }
-    for (const d of pObj.depends ?? []) {
-      const dObj = byId.get(d);
-      if (dObj && isHiddenPlaneHelperPoint(dObj)) continue;
-      if (!primaryIdSet.has(d)) contextIdSet.add(d);
+    if (pObj.type !== "quantity" && pObj.render !== "readout") {
+      for (const d of pObj.depends ?? []) {
+        const dObj = byId.get(d);
+        if (dObj && (isHiddenPlaneHelperPoint(dObj) || isDisallowedSolidContext(dObj))) continue;
+        if (!primaryIdSet.has(d)) contextIdSet.add(d);
+      }
     }
   }
   // Khi bán kính tham chiếu mặt cầu (IX) thuộc nhóm chính/liên quan ở Bước 1, đưa đầu mút tham chiếu (X) vào nhóm liên quan trực tiếp

@@ -524,6 +524,30 @@ export async function submitConstructionStepEdit(params: {
     }
 
     const data = await res.json().catch(() => null);
+    const rawData = data as Record<string, unknown> | null;
+    const rawVal = rawData?.validation_result as Record<string, unknown> | undefined;
+    const isPremiseMutated = Boolean(
+      rawData
+      && (
+        rawData.edit_semantic_class === "PREMISE_MUTATING_EXPLORATORY"
+        || rawData.feedback_status === "EXPLORATORY_PREMISE_MUTATED"
+        || rawVal?.change_classification === "PREMISE_MUTATING_EXPLORATORY"
+        || rawData.error_code === "PREMISE_MUTATED_ISOLATED"
+      ),
+    );
+    if (isPremiseMutated) {
+      const syncedPremiseSeq = syncServerClientSeqWatermark(sessionId, rawData?.latest_client_seq);
+      return {
+        status: "rolled_back",
+        error_code: "PREMISE_MUTATED_ISOLATED",
+        failed_stage: "premise_guard",
+        learner_error:
+          "Chỉnh sửa này làm thay đổi giả thiết bài toán ban đầu nên được cô lập thử nghiệm, không ghi đè mô hình chuẩn và không đưa vào dữ liệu huấn luyện.",
+        draft_preserved: true,
+        local_abort: false,
+        ...(syncedPremiseSeq > 0 ? { latest_client_seq: syncedPremiseSeq } : {}),
+      };
+    }
     if (res.ok && data?.status === "committed" && data?.scene3d) {
       if (!isVerifiedStepEditCommitResponse(data)) {
         return {

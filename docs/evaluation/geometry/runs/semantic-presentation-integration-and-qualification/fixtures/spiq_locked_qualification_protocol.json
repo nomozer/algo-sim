@@ -1,0 +1,22 @@
+{
+  "schema_version": "spiq-locked-qualification-protocol/1",
+  "campaign_id": "semantic-presentation-integration-and-qualification",
+  "evaluation_role": "internal_locked_qualification",
+  "one_shot_rule": "Executed strictly once after Stage H diagnostics pass and product code is frozen.",
+  "locked_at_utc": "2026-12-07T12:49:09.846192+00:00",
+  "specs_rel_path": "docs/evaluation/geometry/runs/semantic-presentation-integration-and-qualification/fixtures/spiq_locked_24_specs.json",
+  "specs_sha256": "a903252941c4dbec9ec2bc9fbccf562af9832ae8265ed52d778142d221e2657e",
+  "tested_source_identity": {
+    "backend/app/ai/response_projection.py": "0f38f00d7935a83ab003f0c587489cd4c2ff030b670382dbe129ed4c3d012201",
+    "backend/app/simulation/construction/educational_presentation.py": "cde0ae75683b7e3647e47c36ee22a23aa6e546ff0bdaaca61c9b04e728657a36",
+    "backend/app/simulation/construction/presentation_adapter.py": "ef35bd8e4cccb000d0544557e6a2376244f7f5f2279837f0b8b4ad46566b89bb",
+    "backend/app/simulation/construction/vacl/edit_bridge.py": "14cf6a09de52102d1060e1ac703ce214d988e1e9153273a26cce52b1c28d6b6b",
+    "backend/app/simulation/geometry_functions/step_editor.py": "97721b615de8e69d8aaeea36d390f5b73b13adb3bf40376d42c5c81b4903ffb4",
+    "frontend/src/data/sample-loader.ts": "e4b011bf459084c586f5b35804481a02b08fd53e566757a35c1f1063f1a20d1a",
+    "frontend/src/simulations/domains/geometry/scene3d-model.ts": "3e8bd092a85259221ab9ad06f930d5664142fec4343a95e900a8d9e3b1667a86",
+    "frontend/src/simulations/domains/geometry/scene3d-auxiliary.ts": "075cd9ddc953d16965e84a94de0ed3b0d76ec5b4886ddb6168ad1b0d7a728e4e",
+    "frontend/src/simulations/domains/geometry/scene3d-semantic-policy.ts": "cb24074f8940d49f3ba74915df0219b1b3b02112deea7526f0bc50b82f437a4c",
+    "frontend/src/simulations/domains/geometry/scene3d-view.tsx": "a15c3c5cc6e258d0eba4a7c0da2564528d6011d212be6cfc3f2026c7ee6546e8",
+    "frontend/src/state/construction-step-edits.ts": "a3a2ef6e299d4c3524900b1ff2b38990018eef9d54ffae7cef1f72c08554ee79"
+  }
+}

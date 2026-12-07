@@ -1,0 +1,77 @@
+{
+  "schema_version": "spiq-feedback-vacl-eligibility-report/1",
+  "campaign_id": "semantic-presentation-integration-and-qualification",
+  "short_id": "SPIQ",
+  "generated_at_utc": "2026-12-07T19:36:00+07:00",
+  "workspace_ref": "<worktree_sfi>",
+  "branch": "feat/simulation-first-integration",
+  "vacl_runtime_policy": {
+    "default_vacl_mode": "off",
+    "resolve_vacl_mode": "off",
+    "authorized_training_roles": ["admin", "teacher"],
+    "direct_edit_roles": ["admin", "teacher"],
+    "student_training_allowed": false,
+    "llm_calls_during_step_edit": 0,
+    "quota_charged_during_step_edit": false
+  },
+  "frozen_model2_state": {
+    "artifact_rel_path": "app/simulation/construction/policy_artifacts/axo-construction-policy-unified-rel98-candidate.json",
+    "file_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+    "weights_sha256": "3417fb2678a680d945e5b121e6b9a0455e6a63832c73aaff55b46b8d2a4b6bca",
+    "mutated": false,
+    "status": "UNCHANGED"
+  },
+  "verified_http_rbac": {
+    "post_steps_edit_student_status": 403,
+    "post_steps_edit_teacher_auth_passed_status": 422,
+    "post_steps_edit_admin_auth_passed_status": 422,
+    "post_feedback_approve_student_status": 403,
+    "post_feedback_promote_to_training_teacher_status": 403,
+    "client_forged_role_or_receipt_rejected": true,
+    "pii_detection_and_redaction_enforced": true
+  },
+  "semantic_presentation_edit_guards": {
+    "phrasing_only_edit_excluded": true,
+    "premise_mutating_exploratory_isolated": true,
+    "exploratory_diag_code": "EXPLORATORY_PREMISE_OR_GOAL_MUTATION",
+    "witness_downstream_recompute_repair": {
+      "module": "backend/app/simulation/geometry_functions/step_editor.py",
+      "function": "_reevaluate_object",
+      "added_witness_producers": [
+        "angle_line_plane_witness",
+        "angle_lines_witness",
+        "dihedral_linear_angle_witness",
+        "circumscribed_sphere_radius_witness",
+        "sphere_plane_radius_witness",
+        "cone_circumsphere_bisector_witness",
+        "perp_face_altitude_witness"
+      ],
+      "verified_case": "P75_60_deep_centroid_ang",
+      "outcome": "Mutating centroid J -> midpoint EF recomputes seg_alp_r1_J_T & kq_goal exact cos_sq, classifies GEOMETRY_MUTATED with eligible=False"
+    }
+  },
+  "executed_verification_suites": [
+    {
+      "suite": "backend/tests/test_gaclq_vacl_and_feedback_qualification.py + backend/tests/geometry/test_vacl_closed_loop_implementation.py + backend/tests/geometry/test_step_editor_integration_closure.py",
+      "result": "24 passed, 2 deselected",
+      "notes": "2 deselected require opt-in live PostgreSQL (@pytest.mark.postgres); all isolated SQLite & Alembic checks passed."
+    },
+    {
+      "suite": "backend/tests/test_model2_access_control.py",
+      "result": "6 passed",
+      "notes": "Teacher/Admin-only RBAC and non-teacher denial verified."
+    }
+  ],
+  "training_eligibility_decision": {
+    "eligible_verified_corrective_feedback_groups_observed_in_production": 0,
+    "proposed_production_min_unique_groups": 25,
+    "proposed_production_min_distinct_families": 4,
+    "retrain_decision": "INSUFFICIENT_ELIGIBLE_FEEDBACK",
+    "continual_learning_status": "CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED",
+    "mandatory_flags": [
+      "CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED",
+      "OWNER_VISUAL_REVIEW_PENDING",
+      "OWNER_INTEGRATION_APPROVAL_PENDING"
+    ]
+  }
+}
