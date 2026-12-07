@@ -612,7 +612,7 @@ def _append_circumscribed_sphere_candidates(
                 "overrides": {"point": "O_base" if "O_base" not in pts else None},
                 "pending_id": None,
                 "origin": "AUXILIARY_CONSTRUCTION",
-                "hint": f"Xác định tâm đường tròn ngoại tiếp {base_noun} {base_str} để làm chân trục ngoại tiếp",
+                "hint": f"Xác định tâm đường tròn ngoại tiếp {base_noun} {base_str} để làm chân trục ngoại tiếp.",
             }
         )
         return
@@ -651,7 +651,7 @@ def _append_circumscribed_sphere_candidates(
                 "overrides": {"line": "ax_circ" if "ax_circ" not in lns else None},
                 "pending_id": None,
                 "origin": "AUXILIARY_CONSTRUCTION",
-                "hint": f"Dựng trục ngoại tiếp đáy qua tâm {o_id} và vuông góc với mặt đáy (mọi điểm trên trục cách đều các đỉnh đáy)",
+                "hint": f"Dựng trục ngoại tiếp đáy qua tâm {o_id} và vuông góc với mặt đáy (mọi điểm trên trục cách đều các đỉnh đáy).",
             }
         )
         return

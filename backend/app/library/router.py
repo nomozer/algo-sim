@@ -179,8 +179,11 @@ def api_save_simulation(
 def api_open_saved_simulation(saved_id: int, caller: Caller = Depends(get_caller)):
     """Open or resolve a saved simulation while re-verifying ownership & share revocation."""
     user = caller.require_user()
+    from app.ai.response_projection import resolve_audience_for_user
+
+    audience = resolve_audience_for_user(caller.db, user)
     try:
-        payload = open_saved_simulation(caller.db, user_id=user.id, saved_id=saved_id)
+        payload = open_saved_simulation(caller.db, user_id=user.id, saved_id=saved_id, audience=audience)
     except LibraryServiceError as exc:
         return _json_response(exc.status_code, {"errorCode": exc.code, "detail": exc.message})
     return _json_response(200, payload)
@@ -266,11 +269,15 @@ def api_get_saved_illustrations_batch(
             },
         )
 
+    from app.ai.response_projection import resolve_audience_for_user
+
+    audience = resolve_audience_for_user(caller.db, user)
     try:
         payload = get_saved_illustration_batch(
             caller.db,
             user_id=user.id,
             saved_ids=raw_ids,
+            audience=audience,
         )
     except LibraryServiceError as exc:
         return _json_response(exc.status_code, {"errorCode": exc.code, "detail": exc.message})

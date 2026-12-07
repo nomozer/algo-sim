@@ -493,7 +493,7 @@ def _append_sphere_and_section_radius_witnesses(
                     if vid != c_pid and vid in points_rat_map:
                         r_pid = vid
                         break
-            if c_pid and r_pid and c_pid != r_pid and frozenset((c_pid, r_pid)) not in existing_seg_pairs:
+            if c_pid and r_pid and c_pid in included_ids and r_pid in included_ids and c_pid != r_pid and frozenset((c_pid, r_pid)) not in existing_seg_pairs:
                 r_vec = E.Vec3(*points_rat_map[r_pid])
                 c_sym = _norm_disp(c_pid, all_names)
                 r_sym = _norm_disp(r_pid, all_names)
@@ -3561,12 +3561,12 @@ def validate_student_facing_no_answer_leakage(
 
     # Disallowed solution/conclusion narration prefixes on GOAL/construction steps
     solution_leak_re = re.compile(
-        r"(?:kết\s+luận\s+giá\s+trị\s*:|đáp\s+(?:số|án)\s*(?::|=|là)|giá\s+trị\s+đại\s+lượng\s+mục\s+tiêu\s*:|vậy\s+giá\s+trị\s+cần\s+tìm\s+là|ta\s+tính\s+được\s+đáp\s+án|kết\s+quả\s*(?::|=|là))",
+        r"(?:kết\s+luận\s+giá\s+trị\s*:|đáp\s+(?:số|án)\s*(?::|=|là|bằng)|giá\s+trị\s+đại\s+lượng\s+mục\s+tiêu\s*:|vậy\s+giá\s+trị\s+cần\s+tìm\s+là|ta\s+tính\s+được\s+đáp\s+án|kết\s+quả\s*(?::|=|là|bằng))",
         re.IGNORECASE | re.UNICODE,
     )
     ans_context_prefix = r"(?:=|bằng|là|đáp\s*số\s*[:=]?\s*|kết\s*quả\s*[:=]?\s*|giá\s*trị\s*[:=]?\s*)"
 
-    def _scan_text(surface: str, text: Any, *, strict_value_surface: bool = False) -> None:
+    def _scan_text(surface: str, text: Any, *, strict_value_surface: bool = False, is_given_step: bool = False) -> None:
         if not isinstance(text, str) or not text:
             return
         if solution_leak_re.search(text):
@@ -3576,6 +3576,8 @@ def validate_student_facing_no_answer_leakage(
             if strict_value_surface:
                 hit = bool(re.search(tok_boundary, text) if len(tok) <= 2 or tok.isdigit() else tok in text)
             elif ctx_only:
+                if is_given_step:
+                    continue
                 # Single-digit or given-colliding values only trigger when explicitly disclosed as a result/equality
                 hit = bool(re.search(rf"{ans_context_prefix}\s*{re.escape(tok)}(?![0-9A-Za-zÀ-ỹ_/√²³π°])", text, re.IGNORECASE | re.UNICODE))
             elif len(tok) <= 2 and tok.isalnum():
@@ -3588,22 +3590,37 @@ def validate_student_facing_no_answer_leakage(
                 issues.append(f"{surface} leaks target answer {tok!r}: {text!r}")
 
     final_obj_ids = {
-        ev.get("object")
+        str(ev.get("object") or "")
         for ev in (scene3d.get("events") or ())
         if ev.get("semantic_kind") == "FINAL_RESULT" and ev.get("object")
     }
+    for fst in (scene3d.get("formation") or {}).get("steps") or ():
+        for rid in (fst.get("readout_ids") or ()):
+            if rid:
+                final_obj_ids.add(str(rid))
+
+    given_step_indices = {
+        fst.get("step_index")
+        for fst in ((scene3d.get("formation") or {}).get("steps") or ())
+        if isinstance(fst, dict)
+        and isinstance(fst.get("step_index"), int)
+        and (fst.get("semantic_kind") == "INIT" or fst.get("pedagogical_category") == "given")
+    }
 
     for st in pres_graph.steps:
-        _scan_text(f"presentation_step:{st.step_id}.learner_text", st.learner_text)
+        is_given_ps = getattr(st, "step_kind", None) == "GIVEN" or getattr(st, "action_type", None) == "INIT_GIVEN"
+        _scan_text(f"presentation_step:{st.step_id}.learner_text", st.learner_text, is_given_step=is_given_ps)
 
     for ev in scene3d.get("events") or ():
         sidx = ev.get("step_index")
-        _scan_text(f"scene3d.event[{sidx}].learner_text", ev.get("learner_text"))
-        _scan_text(f"scene3d.event[{sidx}].explanation", ev.get("explanation"))
+        is_given_ev = ev.get("semantic_kind") == "INIT" or ev.get("action") == "INIT" or sidx in given_step_indices
+        _scan_text(f"scene3d.event[{sidx}].learner_text", ev.get("learner_text"), is_given_step=is_given_ev)
+        _scan_text(f"scene3d.event[{sidx}].explanation", ev.get("explanation"), is_given_step=is_given_ev)
 
     for fst in (scene3d.get("formation") or {}).get("steps") or ():
         sidx = fst.get("step_index")
-        _scan_text(f"scene3d.formation.step[{sidx}].learner_text", fst.get("learner_text"))
+        is_given_fst = fst.get("semantic_kind") == "INIT" or fst.get("pedagogical_category") == "given"
+        _scan_text(f"scene3d.formation.step[{sidx}].learner_text", fst.get("learner_text"), is_given_step=is_given_fst)
         ssum = fst.get("step_summary")
         if isinstance(ssum, dict):
             is_final_step = fst.get("semantic_kind") == "FINAL_RESULT" or any(
@@ -3617,11 +3634,11 @@ def validate_student_facing_no_answer_leakage(
                 if sk_k == "result" and has_unstripped_final:
                     continue  # continuity-generated readout mirrors wire-compatibility `kq_goal.value` before student projection
                 if isinstance(sk_v, str):
-                    _scan_text(f"scene3d.formation.step[{sidx}].step_summary.{sk_k}", sk_v)
+                    _scan_text(f"scene3d.formation.step[{sidx}].step_summary.{sk_k}", sk_v, is_given_step=is_given_fst)
                 elif isinstance(sk_v, list):
                     for li, lv in enumerate(sk_v):
                         if isinstance(lv, str):
-                            _scan_text(f"scene3d.formation.step[{sidx}].step_summary.{sk_k}[{li}]", lv)
+                            _scan_text(f"scene3d.formation.step[{sidx}].step_summary.{sk_k}[{li}]", lv, is_given_step=is_given_fst)
 
     if method_label:
         _scan_text("method_label", method_label)
@@ -3771,17 +3788,19 @@ def validate_projected_student_bundle(
                 variants.append((var, _is_short_or_given_colliding(var, given_blob)))
 
     solution_leak_re = re.compile(
-        r"(?:kết\s+luận\s+giá\s+trị\s*:|đáp\s+(?:số|án)\s*(?::|=|là)|giá\s+trị\s+đại\s+lượng\s+mục\s+tiêu\s*:|vậy\s+giá\s+trị\s+cần\s+tìm\s+là|ta\s+tính\s+được\s+đáp\s+án|kết\s+quả\s*(?::|=|là))",
+        r"(?:kết\s+luận\s+giá\s+trị\s*:|đáp\s+(?:số|án)\s*(?::|=|là|bằng)|giá\s+trị\s+đại\s+lượng\s+mục\s+tiêu\s*:|vậy\s+giá\s+trị\s+cần\s+tìm\s+là|ta\s+tính\s+được\s+đáp\s+án|kết\s+quả\s*(?::|=|là|bằng))",
         re.IGNORECASE | re.UNICODE,
     )
     ans_context_prefix = r"(?:=|bằng|là|đáp\s*số\s*[:=]?\s*|kết\s*quả\s*[:=]?\s*|giá\s*trị\s*[:=]?\s*)"
 
-    def _scan(surface: str, text: Any) -> None:
+    def _scan(surface: str, text: Any, *, is_given_step: bool = False) -> None:
         if not isinstance(text, str) or not text:
             return
         if solution_leak_re.search(text):
             leakage_violations.append(f"{surface} discloses solution phrasing: {text!r}")
         for tok, ctx_only in variants:
+            if is_given_step and (ctx_only or len(tok) <= 4):
+                continue
             tok_boundary = rf"(?<![0-9A-Za-zÀ-ỹ_./]){re.escape(tok)}(?![0-9A-Za-zÀ-ỹ_/√²³π°])"
             if ctx_only:
                 hit = bool(re.search(rf"{ans_context_prefix}\s*{re.escape(tok)}(?![0-9A-Za-zÀ-ỹ_/√²³π°])", text, re.IGNORECASE | re.UNICODE))
@@ -3797,25 +3816,36 @@ def validate_projected_student_bundle(
         _scan(f"plan[{idx}].method_description", pl.get("method_description"))
         psg = pl.get("presentation_step_graph") or {}
         for st in psg.get("steps") or ():
-            _scan(f"plan[{idx}].psg.{st.get('step_id')}.learner_text", st.get("learner_text"))
+            is_given_ps = st.get("step_kind") == "GIVEN" or st.get("action_type") == "INIT_GIVEN"
+            _scan(f"plan[{idx}].psg.{st.get('step_id')}.learner_text", st.get("learner_text"), is_given_step=is_given_ps)
         sc = pl.get("scene3d") or {}
         if not sc.get("objects") or not sc.get("events"):
             structural_issues.append(f"plan[{idx}] missing Scene3D objects/events")
+        given_step_indices = {
+            fst.get("step_index")
+            for fst in ((sc.get("formation") or {}).get("steps") or ())
+            if isinstance(fst, dict)
+            and isinstance(fst.get("step_index"), int)
+            and (fst.get("semantic_kind") == "INIT" or fst.get("pedagogical_category") == "given")
+        }
         for ev in sc.get("events") or ():
-            _scan(f"plan[{idx}].event[{ev.get('step_index')}].learner_text", ev.get("learner_text"))
-            _scan(f"plan[{idx}].event[{ev.get('step_index')}].explanation", ev.get("explanation"))
+            sidx = ev.get("step_index")
+            is_given_ev = ev.get("semantic_kind") == "INIT" or ev.get("action") == "INIT" or sidx in given_step_indices
+            _scan(f"plan[{idx}].event[{sidx}].learner_text", ev.get("learner_text"), is_given_step=is_given_ev)
+            _scan(f"plan[{idx}].event[{sidx}].explanation", ev.get("explanation"), is_given_step=is_given_ev)
         for fst in (sc.get("formation") or {}).get("steps") or ():
             sidx = fst.get("step_index")
-            _scan(f"plan[{idx}].formation[{sidx}].learner_text", fst.get("learner_text"))
+            is_given_fst = fst.get("semantic_kind") == "INIT" or fst.get("pedagogical_category") == "given"
+            _scan(f"plan[{idx}].formation[{sidx}].learner_text", fst.get("learner_text"), is_given_step=is_given_fst)
             ssum = fst.get("step_summary")
             if isinstance(ssum, dict):
                 for sk_k, sk_v in ssum.items():
                     if isinstance(sk_v, str):
-                        _scan(f"plan[{idx}].formation[{sidx}].step_summary.{sk_k}", sk_v)
+                        _scan(f"plan[{idx}].formation[{sidx}].step_summary.{sk_k}", sk_v, is_given_step=is_given_fst)
                     elif isinstance(sk_v, list):
                         for li, lv in enumerate(sk_v):
                             if isinstance(lv, str):
-                                _scan(f"plan[{idx}].formation[{sidx}].step_summary.{sk_k}[{li}]", lv)
+                                _scan(f"plan[{idx}].formation[{sidx}].step_summary.{sk_k}[{li}]", lv, is_given_step=is_given_fst)
         for obj in sc.get("objects") or ():
             for fname in ("label", "display_label", "role", "tooltip", "annotation", "explanation"):
                 _scan(f"plan[{idx}].obj[{obj.get('id')}].{fname}", obj.get(fname))

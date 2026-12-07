@@ -487,6 +487,7 @@ def build_initial_frame(
     typed_fact_next_payload: dict[str, Any] | None = None,
     layout_premises: list[dict[str, Any]] | None = None,
     length_unit: str = "a",
+    allow_illustrative_construction: bool = False,
 ) -> InitialGeometryFrame:
     """Build exact `InitialGeometryFrame` strictly from premise facts via `engine.dung_tu_loi_goi` (zero goal leakage)."""
     pending = tuple(pending_constructions or ())
@@ -535,7 +536,12 @@ def build_initial_frame(
             tf2 = tfnb.bridge_v2(premise_payload)
             kh = planner.lap_ke_hoach(tf2, p_txt)
             plan_dict = {"calls": kh.calls, "goals": [], "negated": []}
-            kq = engine.dung_tu_loi_goi(p_txt, plan_dict, auxiliary=tuple(kh.auxiliary))
+            kq = engine.dung_tu_loi_goi(
+                p_txt,
+                plan_dict,
+                auxiliary=tuple(kh.auxiliary),
+                allow_illustrative_construction=allow_illustrative_construction,
+            )
         except Exception as exc:
             code = getattr(exc, "code", None) or "CONTRADICTORY_CONSTRAINTS"
             mapped = "CONTRADICTORY_CONSTRAINTS" if any(t in str(code) for t in ("INCONSISTENT", "DEGENERATE", "COLLINEAR", "TRUNG", "NON_POSITIVE")) else (
@@ -565,7 +571,12 @@ def build_initial_frame(
         try:
             kh = planner.lap_ke_hoach({"schema": "typed-facts/2", "facts": facts_list}, p_txt)
             plan_dict = {"calls": kh.calls, "goals": [], "negated": []}
-            kq = engine.dung_tu_loi_goi(p_txt, plan_dict, auxiliary=tuple(kh.auxiliary))
+            kq = engine.dung_tu_loi_goi(
+                p_txt,
+                plan_dict,
+                auxiliary=tuple(kh.auxiliary),
+                allow_illustrative_construction=allow_illustrative_construction,
+            )
         except Exception as exc:
             code = getattr(exc, "code", None) or "CONTRADICTORY_CONSTRAINTS"
             return InitialGeometryFrame(

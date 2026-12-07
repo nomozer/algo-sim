@@ -1166,6 +1166,10 @@ def _bridge(p: TypedFactNextPayload, section_fact, version: str, v2: bool) -> di
             pa, pb = ([_ref(x) for x in pl] for pl in g.target_planes)
             facts.append({"id": g.goal_id, "kind": "intersection_line", "role": "question", "quotes": [g.quote],
                           "points_a": pa, "points_b": pb})
+        elif g.kind == "construct_common_perpendicular":
+            la, lb = ([_ref(x) for x in ln] for ln in g.target_lines)
+            facts.append({"id": g.goal_id, "kind": "common_perpendicular", "role": "question", "quotes": [g.quote],
+                          "points_a": la, "points_b": lb})
     sec_area_asked: dict[str, list[str]] = {}
     for g in p.math_goals:
         if g.goal_type == "area" and isinstance(g.target, dict) and "section_id" in g.target:

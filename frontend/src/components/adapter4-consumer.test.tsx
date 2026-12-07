@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { registerAllSimulations } from "../simulations";
 import { useAppStore } from "../state/store";
-import { docPhanHoiHybrid, hybridViewCua, kiemHybridView } from "../simulations/domains/geometry/hybrid-preview-adapter";
+import { docPhanHoiHybrid, hybridViewCua, kiemHybridView, cauCauHinhMinhHoa } from "../simulations/domains/geometry/hybrid-preview-adapter";
 import { phanTichToanHocCuaCanh } from "../simulations/domains/geometry/scene3d-model";
 
 const rows = JSON.parse(readFileSync(resolve(__dirname, "../../../docs/evaluation/geometry/runs/hybrid-disabled-integration/results/adapter4-consumer-after-review/adapter4-frontend-fixtures.json"), "utf8")).fixtures;
@@ -178,5 +178,65 @@ describe("Adapter /4 offline consumer", () => {
     const req = analysis.requestedResults.find((r) => r.id === `kq_${firstKey}`)!;
     expect(req.valueDisplay).toBe("4,7");
     expect(req.exactValueDisplay).toBe(origExact);
+  });
+
+  it("accepts SIMULATION_FIRST_ILLUSTRATIVE response with zero fabricated answers", () => {
+    const constructRow =
+      rows.find((r: any) => Object.keys(r.route_d?.answers ?? {}).length === 0) ?? rows[0];
+    const raw = response(constructRow);
+    const qtyIds = new Set(
+      (raw.envelope.scene3d.objects as any[]).filter((o) => o.type === "quantity").map((o) => o.id),
+    );
+    raw.route_d.answers = {};
+    raw.route_d.answer_exact = {};
+    raw.route_d.scene_configuration = {
+      unique: false,
+      kind: "SIMULATION_FIRST_ILLUSTRATIVE",
+      free_parameter: "h",
+      free_for: ["hình chóp minh họa"],
+    };
+    raw.envelope.scene3d.objects = (raw.envelope.scene3d.objects as any[]).filter((o) => !qtyIds.has(o.id));
+    raw.envelope.scene3d.events = (raw.envelope.scene3d.events as any[]).filter(
+      (e) => e.action !== "MEASURE" && !qtyIds.has(e.object),
+    );
+    if (Array.isArray(raw.envelope.scene3d.formation?.steps)) {
+      raw.envelope.scene3d.formation.steps = raw.envelope.scene3d.formation.steps
+        .filter((s: any) => s.semantic_kind !== "FINAL_RESULT" && !(s.created_ids ?? []).some((id: string) => qtyIds.has(id)))
+        .map((s: any) => ({
+          ...s,
+          visible_ids: (s.visible_ids ?? []).filter((id: string) => !qtyIds.has(id)),
+          focus_ids: (s.focus_ids ?? []).filter((id: string) => !qtyIds.has(id)),
+          readout_ids: (s.readout_ids ?? []).filter((id: string) => !qtyIds.has(id)),
+        }));
+    }
+    const result = docPhanHoiHybrid(raw);
+    expect(result.ok, result.ok ? "" : result.reason).toBe(true);
+    if (!result.ok) return;
+    const view = hybridViewCua(result.envelope)!;
+    expect(view.answers).toEqual([]);
+    expect(view.scene_configuration?.kind).toBe("SIMULATION_FIRST_ILLUSTRATIVE");
+    expect(cauCauHinhMinhHoa(view)).toContain("minh họa hợp lệ");
+    expect(kiemHybridView(view, raw.envelope.scene3d)).toBeNull();
+  });
+
+  it("accepts clean student-construction-bundle/1 payloads and rejects tampered student answers", () => {
+    const clean = response();
+    clean.route_d.audience = "student";
+    clean.route_d.student_projection_version = "student-construction-bundle/1";
+    clean.route_d.answers = {};
+    clean.route_d.answer_exact = {};
+    const okRes = docPhanHoiHybrid(clean);
+    expect(okRes.ok).toBe(true);
+    if (okRes.ok) {
+      const view = hybridViewCua(okRes.envelope)!;
+      expect(view.answers).toEqual([]);
+      expect(view.audience).toBe("student");
+      expect(kiemHybridView(view, clean.envelope.scene3d)).toBeNull();
+    }
+
+    const tampered = response();
+    tampered.route_d.audience = "student";
+    tampered.route_d.student_projection_version = "student-construction-bundle/1";
+    expect(docPhanHoiHybrid(tampered).ok).toBe(false);
   });
 });

@@ -364,6 +364,12 @@ def encode(payload: dict[str, Any]) -> dict[str, Any]:
             if g.target_solid_id:
                 row.append(g.target_solid_id)
             g_rows.append(row)
+        elif gk == "construct_common_perpendicular":
+            tl = getattr(g, "target_lines", None) or ()
+            row = [cid, gk, g.goal_id, _pack_refs(tl[0]), _pack_refs(tl[1])]
+            if g.target_solid_id:
+                row.append(g.target_solid_id)
+            g_rows.append(row)
         elif gk == "highlight_geometry":
             g_rows.append([cid, gk, g.goal_id, _pack_refs(g.target_refs)])
         elif gk == "construct_derived_solid":
@@ -960,6 +966,12 @@ def lower(problem_text: str, raw: str) -> dict[str, Any]:
             if not (2 <= len(tail) <= 3):
                 raise WireV2Error("construct_intersection_line expects 2 planes[, target_solid_id].")
             grec["target_planes"] = [_unpack_refs(tail[0], min_len=3), _unpack_refs(tail[1], min_len=3)]
+            if len(tail) == 3 and str(tail[2]).strip():
+                grec["target_solid_id"] = str(tail[2]).strip()
+        elif gk == "construct_common_perpendicular":
+            if not (2 <= len(tail) <= 3):
+                raise WireV2Error("construct_common_perpendicular expects 2 lines[, target_solid_id].")
+            grec["target_lines"] = [_unpack_refs(tail[0], min_len=2), _unpack_refs(tail[1], min_len=2)]
             if len(tail) == 3 and str(tail[2]).strip():
                 grec["target_solid_id"] = str(tail[2]).strip()
         elif gk == "highlight_geometry":

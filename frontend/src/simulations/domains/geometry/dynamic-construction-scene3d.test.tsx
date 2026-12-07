@@ -97,6 +97,36 @@ describe("AXO SESSION 2 — Dynamic Construction Planner Multi-Plan Scene3D Inte
     expect(filtered[0].rank).toBe(bundle.plans[0].rank);
   });
 
+  it("allows student-projected multi-plan switching without answers and rejects tampered student bundles", () => {
+    const bundle = RAW_FIXTURES.skew_lines;
+    const stripAns = (p: any) => {
+      const { answer: _a, answers: _as, ...rest } = p;
+      return { ...rest, audience: "student" as const, student_projection_version: "student-construction-bundle/1" };
+    };
+    const studentBundle: VerifiedMultiPlanBundle = {
+      ...bundle,
+      audience: "student",
+      student_projection_version: "student-construction-bundle/1",
+      plans: bundle.plans.map(stripAns),
+      multiplan_validation: { valid: true, answer_parity_verified: true },
+    };
+    const valid = extractValidAlternativePlans(studentBundle);
+    expect(valid.length).toBe(bundle.plans.length);
+    expect(validatePlanSwitchInvariant(valid[0], valid[1])).toEqual({ valid: true, reason: null });
+
+    const tamperedAnswer = {
+      ...studentBundle,
+      plans: [{ ...valid[0], answer: "4a" }, ...valid.slice(1)],
+    };
+    expect(extractValidAlternativePlans(tamperedAnswer)).toEqual([]);
+
+    const badParity: VerifiedMultiPlanBundle = {
+      ...studentBundle,
+      multiplan_validation: { valid: false, answer_parity_verified: false },
+    };
+    expect(extractValidAlternativePlans(badParity)).toEqual([]);
+  });
+
   it("preserves single InteractionState authority in Scene3DExplorer and mounts switcher in SimulationWorkspace", () => {
     const explorerSrc = readFileSync(join(__dirname, "Scene3DExplorer.tsx"), "utf-8");
     const cleanExplorer = explorerSrc

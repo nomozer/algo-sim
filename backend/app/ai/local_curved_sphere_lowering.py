@@ -449,7 +449,7 @@ def _parse_curved_stem_spec(stem_quote: str) -> tuple[dict[str, Any], list[str],
     elif stype == _CURVED_KIND_SPHERE and center_pt:
         notation = center_pt
     else:
-        return None  # Unnamed curved solid without notation or named center/axis stays handled by C1 contract analyzer.
+        notation = "()"  # Contract C1: standalone unnamed curved solid uses anonymous placeholder without inventing symbols.
 
     if center_pt and apex_or_top and center_pt == apex_or_top:
         return None
@@ -786,6 +786,16 @@ def _try_lower_standalone_curved_p3(problem_text: str, t0: float) -> LocalParseR
             sq_clean = sq.rstrip(".,;: ") if len(sub_quotes) == 1 and sq == gs else sq
             if sq_clean not in problem_text:
                 sq_clean = sq
+            goal_quote = (
+                gs.rstrip(".,;: ")
+                if len(sub_quotes) > 1
+                and (
+                    not re.search(r"(?:khối|hình|mặt)\s+(?:trụ|nón|cầu)|thiết\s+diện", sq_clean, re.IGNORECASE)
+                    or not re.search(r"\b(?:tính|tìm|xác\s+định)\b", sq_clean, re.IGNORECASE)
+                )
+                and gs.rstrip(".,;: ") in problem_text
+                else sq_clean
+            )
             sq_low = sq_clean.lower()
             gid = f"q{len(math_goals) + 1}"
             if re.search(r"t[ỉỷ]\s+số\s+thể\s+tích", sq_low) and has_subsolid:
@@ -795,7 +805,7 @@ def _try_lower_standalone_curved_p3(problem_text: str, t0: float) -> LocalParseR
                         "kind": "volume_ratio",
                         "numerator_solid_id": "kn",
                         "denominator_solid_id": "s1",
-                        "quote": sq_clean,
+                        "quote": goal_quote,
                     }
                 )
             elif re.search(r"thể\s+tích(?:\s+của)?\s+(?:khối\s+nón\s+cụt|phần\s+còn\s+lại)", sq_low) and has_subsolid:
@@ -805,7 +815,7 @@ def _try_lower_standalone_curved_p3(problem_text: str, t0: float) -> LocalParseR
                         "kind": "residual_volume",
                         "parent_solid_id": "s1",
                         "cut_solid_id": "kn",
-                        "quote": sq_clean,
+                        "quote": goal_quote,
                     }
                 )
             elif "thiết diện" in sq_low and derived_sections:
@@ -820,7 +830,7 @@ def _try_lower_standalone_curved_p3(problem_text: str, t0: float) -> LocalParseR
                         "goal_type": gtype,
                         "target": {"section_id": sec_id},
                         "solid_id": "s1",
-                        "quote": sq_clean,
+                        "quote": goal_quote,
                     }
                 )
             else:
@@ -834,7 +844,7 @@ def _try_lower_standalone_curved_p3(problem_text: str, t0: float) -> LocalParseR
                         "goal_type": gtype,
                         "target": {"solid": "s1"},
                         "solid_id": "s1",
-                        "quote": sq_clean,
+                        "quote": goal_quote,
                     }
                 )
         clause_records.append(_make_clause(len(clause_records), gs.rstrip(".,;: "), CLAUSE_MAPPED_GOAL, problem_text))

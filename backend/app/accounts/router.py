@@ -1391,11 +1391,15 @@ def _iso_utc(dt: datetime) -> str:
     return dt.isoformat()
 
 
-def _history_public(row: LearningHistoryEntry) -> dict:
+def _history_public(row: LearningHistoryEntry, *, audience: str = "student") -> dict:
     try:
         envelope = json.loads(row.envelope_json)
     except Exception:
         envelope = {}
+    if isinstance(envelope, dict):
+        from app.ai.response_projection import project_envelope_for_role
+
+        envelope = project_envelope_for_role(envelope, audience=audience)
     return {
         "id": row.history_key,
         "schemaVersion": 1,
@@ -1446,7 +1450,10 @@ def list_learning_history(caller: Caller = Depends(get_caller)):
         .scalars()
         .all()
     )
-    return {"items": [_history_public(r) for r in rows]}
+    from app.ai.response_projection import resolve_audience_for_user
+
+    audience = resolve_audience_for_user(caller.db, user)
+    return {"items": [_history_public(r, audience=audience) for r in rows]}
 
 
 @router.post("/history")
@@ -1470,6 +1477,9 @@ def upsert_learning_history(
         )
     ).scalar_one_or_none()
 
+    from app.ai.response_projection import resolve_audience_for_user
+
+    audience = resolve_audience_for_user(caller.db, user)
     if existing is not None:
         was_hidden = existing.history_hidden_at is not None
         keep_hidden = bool(body.hidden and was_hidden)
@@ -1497,7 +1507,7 @@ def upsert_learning_history(
         _MAX_HISTORY_PER_USER,
         preserve_hidden_keys={body.id} if body.hidden else None,
     )
-        return {"item": _history_public(existing)}
+        return {"item": _history_public(existing, audience=audience)}
 
     row = LearningHistoryEntry(
         user_id=user.id,
@@ -1526,7 +1536,7 @@ def upsert_learning_history(
         preserve_hidden_keys={body.id} if body.hidden else None,
     )
 
-    return {"item": _history_public(row)}
+    return {"item": _history_public(row, audience=audience)}
 
 
 @router.patch("/history/{history_key}")
@@ -1561,7 +1571,10 @@ def touch_learning_history(
     row.updated_at = now
     row.last_viewed_at = now
     caller.db.flush()
-    return {"item": _history_public(row)}
+    from app.ai.response_projection import resolve_audience_for_user
+
+    audience = resolve_audience_for_user(caller.db, user)
+    return {"item": _history_public(row, audience=audience)}
 
 
 @router.delete("/history/{history_key}")

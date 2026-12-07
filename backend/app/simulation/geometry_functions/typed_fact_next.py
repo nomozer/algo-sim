@@ -189,6 +189,7 @@ KIND_ALLOWED_FIELDS_V2 = {
     'simulation_goal_v2': {
         **KIND_ALLOWED_FIELDS['simulation_goal'],
         'construct_intersection_line': ['goal_id', 'kind', 'quote', 'target_planes', 'target_solid_id'],
+        'construct_common_perpendicular': ['goal_id', 'kind', 'quote', 'target_lines', 'target_solid_id'],
     },
     'math_goal_v2': {
         **KIND_ALLOWED_FIELDS['math_goal'],
@@ -1354,6 +1355,7 @@ def scope_records(p: "TypedFactNextPayload") -> list[tuple[str, str, str | None,
         refs = [x for x in (g.apex_ref, *g.target_refs) if x and x not in ids]
         # S5 S7 S8: the labels of a `/2` intersection goal's two planes are scoped like target_refs.
         refs += [x for pl in (getattr(g, "target_planes", None) or ()) for x in pl if x not in ids]
+        refs += [x for ln in (getattr(g, "target_lines", None) or ()) for x in ln if x not in ids]
         recs.append(("simulation_goal", g.goal_id, scope, refs, False))
     for mg in p.math_goals:
         if mg.kind in ("length_ratio", "area_ratio"):
@@ -1680,9 +1682,12 @@ class SimulationGoalSpecV2(SimulationGoalSpec):
         "highlight_geometry",
         "construction_sequence",
         "construct_intersection_line",
+        "construct_common_perpendicular",
     ]
     target_planes: tuple[tuple[NonEmptyText, NonEmptyText, NonEmptyText],
                          tuple[NonEmptyText, NonEmptyText, NonEmptyText]] | None = None
+    target_lines: tuple[tuple[NonEmptyText, NonEmptyText],
+                        tuple[NonEmptyText, NonEmptyText]] | None = None
 
     @model_validator(mode="after")
     def _validate_intersection_goal(self) -> "SimulationGoalSpecV2":
@@ -1696,6 +1701,16 @@ class SimulationGoalSpecV2(SimulationGoalSpec):
                 raise TypedFactNextValidationError(
                     "INVALID_SIMULATION_GOAL",
                     f"Simulation goal {self.goal_id!r}: two distinct planes of three distinct labels each are required.")
+        if (self.kind == "construct_common_perpendicular") != (self.target_lines is not None):
+            raise TypedFactNextValidationError(
+                "INVALID_SIMULATION_GOAL",
+                f"Simulation goal {self.goal_id!r}: exactly 'construct_common_perpendicular' carries 'target_lines'.")
+        if self.target_lines is not None:
+            lines = [tuple(parse_qualified_ref(x) for x in ln) for ln in self.target_lines]
+            if any(len(set(ln)) != 2 for ln in lines) or set(lines[0]) == set(lines[1]):
+                raise TypedFactNextValidationError(
+                    "INVALID_SIMULATION_GOAL",
+                    f"Simulation goal {self.goal_id!r}: two distinct lines of two distinct labels each are required.")
         return self
 
 

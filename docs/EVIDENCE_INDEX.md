@@ -4869,3 +4869,14 @@ VERIFICATION = verification/preflight-audit.json; verification/product-and-evide
 MODEL_REQUEST_COUNT = 0
 CORRECTS = NONE
 CORRECTED_BY = NONE
+
+
+## WAVE_ID = AXO_COORDINATED_INTEGRATION_SIMULATION_FIRST
+
+REPORT = docs/evaluation/geometry/runs/simulation-first-coordinated-integration/REPORT.md
+ARTIFACT_DIRECTORY = docs/evaluation/geometry/runs/simulation-first-coordinated-integration/
+CLASSIFICATION = EXIT_B_INTEGRATED_SUBJECT_READY_INDEPENDENT_VALIDATION_PENDING; controlled 3-way merge b7559089b (main fe18bab40 + SS1 3471b29f9 + SS2 b5264a06d); F1-F6 + History PATCH race + Step 4B C1-C3 closed; E2 11/11 (pre-Step-4B); Chromium E2E 10/10 + share /s/9qWfwzLPHUCKMaFCdtRB6H6wtNa7vnJr (pre-Step-4B); Win32 K PASS / Linux 4c4G Docker BLOCKED_DOCKER_DAEMON_UNAVAILABLE; Model 1 H2H 3x108 0 diffs (bounded fallback 0/6); Model 2 C4 Prospective_75 75/75 + Holdout_150 116/120+30/30 + CPPFV 17/17+3/3 (CPPFV_IH_09 PASS, post-Step-4B); catc_7 63/63, targeted_18 218/218 (2 skipped), Legacy-13 1064/1077 raw vs 1072/1077 adjudicated, J4 13/13, frontend build + 216 Vitest files / 2462 tests PASS (post-Step-4B); Option-A cache_identity.lock.json preserved at main fe18bab40; H-1 NOT_MEASURED; STOP_AT_OWNER_REVIEW.
+VERIFICATION = workstream_e_source_gate.json; e2e/e2e_live_summary.json; workstream_k_runtime_qualification.json; workstream_i_model1_h2h.json; workstream_c4_model2_and_cppfv17.json; workstream_j_regressions.json; workstream_m_integrity.json; run.json
+MODEL_REQUEST_COUNT = 0
+CORRECTS = NONE
+CORRECTED_BY = NONE

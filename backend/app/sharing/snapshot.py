@@ -425,6 +425,10 @@ def build_and_validate_snapshot_for_user(
     if source_sample_id and _SAFE_ID_RE.fullmatch(source_sample_id.strip()):
         canonical["sourceSampleId"] = source_sample_id.strip()[:80]
 
+    from app.ai.response_projection import project_share_snapshot_for_student
+
+    canonical = project_share_snapshot_for_student(canonical)
+
     snapshot_json = json.dumps(canonical, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
     byte_len = len(snapshot_json.encode("utf-8"))
     if byte_len > MAX_SHARE_SNAPSHOT_BYTES:

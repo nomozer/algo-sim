@@ -2381,12 +2381,21 @@ def evaluate_goal_if_witnessed(
             if isinstance(resolved_id, str) and resolved_id in points_by_id:
                 pt = points_by_id[resolved_id]
                 pt_k = canonical_point_key(pt)
+                is_const_only = bool(ops.get("construction_only"))
+                ans_txt = f"point:{resolved_id}:{pt_k}" if is_const_only else str(target_id)
                 return {
                     "witness_verified": True,
                     "witness_keys": [pt_k],
                     "witness_object_ids": [resolved_id],
-                    "answer": f"{target_id}",
-                    "answer_exact": {"text": str(target_id), "resolved_object_id": resolved_id, "xyz": [str(pt.x), str(pt.y), str(pt.z)], "dim": 0, "unit": ""},
+                    "answer": ans_txt,
+                    "answer_exact": {
+                        "text": ans_txt,
+                        "kind": "point",
+                        "resolved_object_id": resolved_id,
+                        "xyz": [str(pt.x), str(pt.y), str(pt.z)],
+                        "dim": 0,
+                        "unit": "",
+                    },
                 }
             return None
 
@@ -2594,8 +2603,26 @@ def evaluate_goal_if_witnessed(
             d2_ref = MS.distance_sq_skew_lines(l1, l2)
             for rel in relations:
                 if rel[0] == "common_perpendicular_witness" and tuple(sorted((rel[1][0], rel[1][1]))) == pair_sorted:
+                    if ops.get("construction_only"):
+                        ans_txt = f"common_perpendicular:{rel[1][2]}"
+                        return {
+                            "witness_verified": True,
+                            "witness_keys": [k1, k2, rel[1][2]],
+                            "answer": ans_txt,
+                            "answer_exact": {
+                                "text": ans_txt,
+                                "kind": "common_perpendicular",
+                                "line1": list(ops.get("line1") or ()),
+                                "line2": list(ops.get("line2") or ()),
+                                "segment_key": rel[1][2],
+                                "dim": 0,
+                                "unit": "",
+                            },
+                        }
                     ans = format_exact_unit_answer(MS.sqrt_rational(d2_ref), unit=unit, dim=1)
                     return {"witness_verified": True, "witness_keys": [k1, k2, rel[1][2]], "answer": ans["text"], "answer_exact": ans}
+            if ops.get("construction_only"):
+                return None
             for host_k, par_k in ((k1, k2), (k2, k1)):
                 planes_par = [
                     rel[1][1]

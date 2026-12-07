@@ -28,6 +28,7 @@ import copy
 from dataclasses import dataclass, field
 from fractions import Fraction
 from itertools import combinations, islice
+import os
 import time
 from typing import Any
 import unicodedata
@@ -4094,7 +4095,11 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
 
     # 7b-2. Standalone entity highlight / construction request ("Dựng điểm M.", "Vẽ đoạn MN.", "Hiển thị điểm M và N.")
     # Accepted deterministically only when no measurement/conditional/negation cues exist and every target point is already declared.
-    if builder.solids and not mapped_goal and not builder.unresolved:
+    real_unresolved = [
+        u for u in builder.unresolved
+        if not (u.get("kind") == "missing_operand" and u.get("missing_roles") == ["dimension"])
+    ]
+    if builder.solids and not mapped_goal and not real_unresolved:
         m_hl = _HIGHLIGHT_TARGET_RE.match(ctext_norm.strip())
         if m_hl and not _HIGHLIGHT_FORBID_RE.search(ctext_norm):
             refs_clean = list(dict.fromkeys(_split_pts(_HIGHLIGHT_NOISE_RE.sub(" ", m_hl.group("targets")))))
@@ -4242,6 +4247,17 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         builder.simulation_goals.append(
             {"goal_id": f"g_il{len(builder.simulation_goals) + 1}", "kind": "construct_intersection_line",
              "target_planes": [pa, pb], "target_solid_id": builder._primary_solid_id, "quote": q_il})
+        mapped_goal = True
+
+    # 7c-1b (Simulation-First): Common perpendicular segment construction between two skew lines.
+    for m_cp in _RX_CP_GOAL.finditer(ctext_norm):
+        la, lb = _split_pts(m_cp.group("l1")), _split_pts(m_cp.group("l2"))
+        if len(la) != 2 or len(lb) != 2 or len(set(la)) != 2 or len(set(lb)) != 2 or set(la) == set(lb) or not builder._primary_solid_id:
+            continue
+        q_cp = _clean_quote(raw, ca + m_cp.start("full"), ca + m_cp.end("full"))
+        builder.simulation_goals.append(
+            {"goal_id": f"g_cp{len(builder.simulation_goals) + 1}", "kind": "construct_common_perpendicular",
+             "target_lines": [la, lb], "target_solid_id": builder._primary_solid_id, "quote": q_cp})
         mapped_goal = True
 
     # 7c. Construct plane section + derived sub-pyramid ("Dựng thiết diện của hình chóp S.ABC bởi (α) và khối chóp đỉnh S cắt bởi (α)")
@@ -5089,6 +5105,12 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
                     dp.get("kind") in ("orthogonal_projection", "orthogonal_projection_line")
                     for dp in builder.described_points
                 )
+                or any(
+                    sg.get("kind") == "construct_common_perpendicular"
+                    and sg.get("quote")
+                    and sg["quote"] in clause.text
+                    for sg in builder.simulation_goals
+                )
             )
             if not has_perp_item:
                 mapped_fact = False
@@ -5727,8 +5749,17 @@ def _resolve_late_regular_polygon_dimension(builder: "_AstBuilder") -> None:
                     )
                 )
             )
+            simfirst_on = os.environ.get("AXO_SIMULATION_FIRST_MODE", "on").strip().lower() != "off"
+            no_metric_anywhere = (
+                simfirst_on
+                and not has_direct_dim
+                and not has_off_base_metric
+                and not any(p.get("kind") == "regular_pyramid" for p in builder.premises)
+                and (bool(builder.simulation_goals) or bool(builder.math_goals))
+            )
             if (
                 has_direct_dim
+                or no_metric_anywhere
                 or (has_off_base_metric and (has_angle_coupling or has_equal_bridge))
                 or (all_goals_scale_invariant and (has_angle_coupling or has_equal_bridge))
             ):
@@ -5950,6 +5981,12 @@ _RX_S144 = re.compile(rf"(?P<full>(?:Xác\s+định|Dựng|Tìm|Vẽ)\s+thiết\
 _RX_S145 = re.compile(rf"(?P<full>(?:(?:Tìm|Xác\s+định|Dựng|Vẽ)|Gọi\s+(?P<lname>[a-zΔ]|{_PT})\s+là)\s+giao\s+tuyến\s+(?:của\s+)?"
         rf"(?:hai\s+mặt\s+phẳng\s+|mặt\s+phẳng\s+|mp\s*)?\((?P<pa>{_PTS3})\)\s+(?:và|với)\s+(?:mặt\s+phẳng\s+|mp\s*)?"
         rf"\((?P<pb>{_PTS3})\))(?![\w'])", _RE_IU)
+_RX_CP_GOAL = re.compile(
+    rf"(?P<full>(?:Tìm|Xác\s+định|Dựng|Vẽ)\s+(?:đường|đoạn)\s+vuông\s+góc\s+chung\s+(?:của\s+|giữa\s+)?"
+    rf"(?:hai\s+đường\s+thẳng(?:\s+chéo\s+nhau)?\s+)?(?:đường\s+thẳng\s+|đt\s*)?(?P<l1>{_PTS2})\s+(?:và|với)\s+"
+    rf"(?:đường\s+thẳng\s+|đt\s*)?(?P<l2>{_PTS2}))(?![\w'])",
+    _RE_IU,
+)
 _RX_S146 = re.compile(rf"Dựng\s+(?:từng\s+bước\s+hình\s+chóp\s*,\s*|lăng\s+trụ\s*,\s*)?thiết\s+diện(?:\s+của\s+hình\s+(?:chóp|lăng\s+trụ)(?:\s+{_PT}\.{_PTS3_6})?)?(?:\s+(?:cắt\s+)?bởi\s+\((?P<pname>{_PT}|[α-ω]'?)\))?(?:\s*(?:,|\bvà\b)\s*khối\s+chóp\s+(?:(?P<sub_ap>{_PT})\.{_PTS3_6}|đỉnh\s+(?P<ap>{_PT})\s+cắt\s+bởi\s+\((?P<pname2>{_PT}|[α-ω]'?)\)|cắt\s+bởi\s+\((?P<pname3>{_PT}|[α-ω]'?)\)\s+chứa\s+đỉnh\s+(?P<ap2>{_PT})))?", _RE_IU)
 _RX_S147 = re.compile(rf"(?P<full>Tính\s+tỉ\s+số\s+thể\s+tích\s+(?:của\s+hai\s+khối\s+chóp\s+(?P<ap1>{_PT})\.(?P<b1>{_PTS3_6})\s+và\s+(?P<ap2>{_PT})\.(?P<b2>{_PTS3_6})|(?:của|giữa)\s+khối\s+chóp\s+đỉnh\s+(?P<ap3>{_PT})\s+cắt\s+bởi\s+\((?P<pname>{_PT}|[α-ω]'?)\)\s+và\s+(?:khối\s+chóp\s+)?{_PT}\.{_PTS3_6}))", _RE_IU)
 _RX_S148 = re.compile(rf"(?P<full>Tính\s+thể\s+tích\s+phần\s+còn\s+lại\s+của\s+khối\s+chóp\s+{_PT}\.{_PTS3_6}\s+sau\s+khi\s+cắt\s+bỏ\s+khối\s+chóp\s+(?P<ap>{_PT})\.{_PTS3_6})", _RE_IU)
@@ -6022,7 +6059,12 @@ def parse_geometry_problem_locally(problem_text: str, *, use_cache: bool = True)
         return _parse_geometry_problem_locally_uncached(problem_text, t0)
     from app.ai.local_slm_runtime import resolve_p3_expansion_enabled
 
-    cache_ver = LOCAL_GEOMETRY_PARSER_VERSION if resolve_p3_expansion_enabled() else f"{LOCAL_GEOMETRY_PARSER_VERSION}:p3=0"
+    simfirst_suffix = "" if os.environ.get("AXO_SIMULATION_FIRST_MODE", "on").strip().lower() != "off" else ":simfirst=0"
+    cache_ver = (
+        f"{LOCAL_GEOMETRY_PARSER_VERSION}{simfirst_suffix}"
+        if resolve_p3_expansion_enabled()
+        else f"{LOCAL_GEOMETRY_PARSER_VERSION}:p3=0{simfirst_suffix}"
+    )
     cache_key = (cache_ver, problem_text or "")
     cached = _PARSER_CACHE.get(cache_key)
     if cached is not None:

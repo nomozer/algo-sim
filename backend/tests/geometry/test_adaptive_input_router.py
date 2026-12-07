@@ -249,10 +249,11 @@ def test_api_analyze_local_first_mode_serves_scene3d_with_zero_ai_calls(monkeypa
         "Cho hình hộp chữ nhật ABCD.A'B'C'D' có AB = 3, AD = 4 và AA' = 5. "
         "Tính thể tích khối hộp chữ nhật ABCD.A'B'C'D'."
     )
+    from app.accounts.policy import Role
     from tests.route_client import sign_in
 
     with TestClient(M.app) as client:
-        sign_in(client)
+        sign_in(client, role=Role.TEACHER)
         resp = client.post("/api/analyze", json={"input": {"type": "text", "content": text}})
 
     assert resp.status_code == 200

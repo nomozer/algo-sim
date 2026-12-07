@@ -104,6 +104,7 @@ FactKind = Annotated[
         "solid_volume",
         "segment_ratio",
         "point_reflection",
+        "common_perpendicular",
     ],
     WithJsonSchema({"enum": list(FLAT_FACT_KINDS), "type": "string"}),
 ]
@@ -291,6 +292,7 @@ _CAN = {"solid": ("solid", "solid_type"), "polygon_shape": ("points", "shape"), 
         "length": ("value", "measure"), "equal_lengths": ("points_a", "points_b"), "perpendicular": ("points_a", "points_b"),
         "altitude": ("points",), "projection": ("point", "points", "at"), "point_def": ("point", "point_kind", "points"),
         "section": ("solid", "points"), "intersection_line": ("points_a", "points_b"),
+        "common_perpendicular": ("points_a", "points_b"),
         "line_plane_angle": ("points_a", "points_b", "value"), "plane_plane_angle": ("points_a", "points_b", "value"),
         "dihedral_angle": ("point", "points", "at", "value"), "line_line_angle": ("points_a", "points_b", "value"),
         "vertex_angle": ("at", "points", "value"),
@@ -1331,6 +1333,8 @@ def _anh_xa(f: TypedFact, k: KeHoach, ten: dict, deu: dict, khoi_cua, phat) -> d
         return phat(f.id, "section", {"solid": khoi_cua(f.solid, f).ten, "plane": f.points}, q, "section(solid, plane)")
     if f.kind == "intersection_line":
         return phat(f.id, "intersection_line", {"plane1": f.points_a, "plane2": f.points_b}, q, "intersection_line(plane, plane)")
+    if f.kind == "common_perpendicular":
+        return phat(f.id, "common_perpendicular", {"line1": f.points_a, "line2": f.points_b}, q, "common_perpendicular(line, line)")
     if f.kind == "line_plane_angle":
         return phat(
             f.id, "line_plane_angle",

@@ -334,7 +334,11 @@ def build_adapter4_response(result: KetQuaTuyen, problem_text: str) -> dict[str,
             raise PreviewInvalid("RESULT_BINDING_UNVERIFIED")
         objects = {o["id"]: o for o in scene["objects"]}
         asks = {c["id"]: c["fn"] for c in result.calls if c["fn"] in BAC_DAI_LUONG}
-        if set(result.answer_exact) != set(asks):
+        is_sim_first_illus = (route.get("scene_configuration") or {}).get("kind") == "SIMULATION_FIRST_ILLUSTRATIVE"
+        if is_sim_first_illus:
+            if result.answers or result.answer_exact:
+                raise PreviewInvalid("RESULT_BINDING_UNVERIFIED")
+        elif set(result.answer_exact) != set(asks):
             raise PreviewInvalid("RESULT_BINDING_UNVERIFIED")
         for key, answer in result.answer_exact.items():
             dim = answer.get("dim")
@@ -361,8 +365,12 @@ def build_adapter4_response(result: KetQuaTuyen, problem_text: str) -> dict[str,
                 raise PreviewInvalid("RESULT_BINDING_UNVERIFIED")
         # Intermediate quantities are also authoritative; a changed intermediate must not accompany a valid answer.
         for obj in objects.values():
-            if obj["type"] == "quantity" and str(result.exec_result.final_memory[obj["id"]]) != str(obj["value"]):
-                raise PreviewInvalid("RESULT_BINDING_UNVERIFIED")
+            if obj["type"] == "quantity":
+                if is_sim_first_illus and obj.get("origin") != "given":
+                    if obj.get("illustrative_only") is not True or "value" in obj or "exact" in obj:
+                        raise PreviewInvalid("RESULT_BINDING_UNVERIFIED")
+                elif str(result.exec_result.final_memory[obj["id"]]) != str(obj["value"]):
+                    raise PreviewInvalid("RESULT_BINDING_UNVERIFIED")
             if obj["type"] == "point3":
                 point = result.exec_result.final_memory[obj["id"]]
                 if obj["xyz"] != [str(point.x), str(point.y), str(point.z)]:
@@ -938,12 +946,12 @@ def _validate_engine_derived_section(
     # Invariants 8, 9, 10: Nondegeneracy, kernel cross_section agreement, and exact Gram-metric area agreement.
     sec_mem = result.exec_result.final_memory.get(obj["id"])
     if (sec_mem is None or not getattr(sec_mem, "is_closed", False)
-            or list(sec_mem.polygon) != poly_pts):
+            or not same_section_cycle(poly_pts, list(sec_mem.polygon))):
         raise PreviewInvalid("PREVIEW_RESULT_INVALID")
     with using(result.chart_metric):
         p3 = [Vec3(*(Fraction(c) for c in objects[ir_name(p)]["xyz"])) for p in plane_points]
         cs = cross_section(Polyhedron(tuple(Vec3(*p) for p in solid_pts), tuple(faces)), Plane3.through(*p3))
-    if not same_section_cycle(poly_pts, cs.polygon) or list(cs.polygon) != poly_pts:
+    if not same_section_cycle(poly_pts, list(cs.polygon)):
         raise PreviewInvalid("PREVIEW_RESULT_INVALID")
     area_sq = _polygon_area_squared(poly_pts, result.chart_metric)
     if Fraction(cert.get("area_squared")) != area_sq:

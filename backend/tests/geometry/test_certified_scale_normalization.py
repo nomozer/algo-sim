@@ -75,10 +75,42 @@ def test_base_shape_stated_last(length):
     # a tetrahedron that is NOT regular (a regular one is now served: its definition gives the equal edges)
     ("Cho tứ diện ABCD. Gọi M là trung điểm của CD. Tính góc giữa hai đường thẳng AC và BM.", "PO-3_UNIQUE_UP_TO_SCALE"),
 ])
-def test_figures_not_fixed_up_to_scale_or_absolute_goals_are_refused(text, obligation):
-    rd = _rd(text)
-    assert rd["status"] != "SERVED"
-    assert rd["refusal"]["code"] == "MISSING_DIMENSION"
+def test_figures_not_fixed_up_to_scale_or_absolute_goals_are_refused(text, obligation, monkeypatch):
+    # Under legacy mode (`AXO_SIMULATION_FIRST_MODE=off`), non-invariant dimension-free specs stay refused.
+    monkeypatch.setenv("AXO_SIMULATION_FIRST_MODE", "off")
+    rd_off = _rd(text)
+    assert rd_off["status"] != "SERVED"
+    assert rd_off["refusal"]["code"] == "MISSING_DIMENSION"
+
+    # Under Simulation-First (`AXO_SIMULATION_FIRST_MODE=on`), feasible dimension-free specs render an
+    # illustrative 3D configuration WITHOUT fabricating numeric answers, while similarity certification stays False.
+    monkeypatch.setenv("AXO_SIMULATION_FIRST_MODE", "on")
+    from app.ai.local_geometry_parser import parse_geometry_problem_locally
+    from app.simulation.geometry_functions import engine, planner
+    from app.simulation.geometry_functions.typed_fact_next_bridge import bridge_v2
+
+    parsed = parse_geometry_problem_locally(text, use_cache=False)
+    if parsed.status == "LOCAL_PARSE_COMPLETE" and parsed.payload is not None:
+        tf2 = bridge_v2(parsed.payload)
+        kh = planner.lap_ke_hoach(tf2, text)
+        rq = tuple(q for f in tf2.get("facts", ()) for q in (f.get("quotes") or ()) if q)
+        scale_audit: dict = {}
+        if obligation is not None:
+            engine._thu_chuan_hoa_ty_le(
+                text,
+                {"calls": kh.calls, "goals": [], "negated": []},
+                tuple(kh.auxiliary),
+                rq,
+                _audit_sink=scale_audit,
+            )
+            assert scale_audit.get("certified") is False
+    rd_on = _rd(text)
+    assert rd_on["status"] == "SERVED"
+    assert rd_on["answers"] == {}
+    assert rd_on["answer_exact"] == {}
+    assert rd_on["scene_configuration"]["kind"] == "SIMULATION_FIRST_ILLUSTRATIVE"
+    assert rd_on["scene_configuration"]["numeric_answer_determined"] is False
+    assert rd_on["scene_configuration"].get("invariance_certificate") is None
 
 
 def test_a_stated_length_is_never_normalised_away():

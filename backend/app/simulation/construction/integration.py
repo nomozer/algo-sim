@@ -41,14 +41,29 @@ def dynamic_cache_policy_suffix() -> str:
     from .answer_equivalence import COMPARATOR_VERSION
     from .planner import DYNAMIC_PLANNER_V2_VERSION
     from .policy import DEFAULT_SEARCH_ENGINE, SEARCH_ENGINES, operator_contract_hash, trained_policy_cache_identity
+    from app.ai.local_slm_runtime import compute_model1_semantic_fingerprint
 
     engine = (os.getenv("AXO_CONSTRUCTION_SEARCH_ENGINE") or DEFAULT_SEARCH_ENGINE).strip().lower()
     engine = engine if engine in SEARCH_ENGINES else DEFAULT_SEARCH_ENGINE
+    simfirst_mode = (os.getenv("AXO_SIMULATION_FIRST_MODE") or "on").strip().lower()
+    m1_fp = compute_model1_semantic_fingerprint()
     # Every version that shapes the CACHED envelope: a Scene3D change without a new suffix served stale broken scenes
     # (run final-runtime-closure, Tier C browser, rows written before the dihedral-ray fix). Model 2 (`trained_policy`)
     # can change which alternative plans are found: its pin + controller join the identity (`""` when off ⇒ unchanged).
-    parts = (INTEGRATION_ADAPTER_VERSION, VERIFIED_INPUT_BRIDGE_VERSION, DYNAMIC_PLANNER_V2_VERSION, engine, operator_contract_hash(),
-             COMPARATOR_VERSION, SCENE3D_BRIDGE_VERSION, PRESENTATION_STEP_GRAPH_SCHEMA)
+    parts = (
+        INTEGRATION_ADAPTER_VERSION,
+        VERIFIED_INPUT_BRIDGE_VERSION,
+        DYNAMIC_PLANNER_V2_VERSION,
+        engine,
+        operator_contract_hash(),
+        COMPARATOR_VERSION,
+        SCENE3D_BRIDGE_VERSION,
+        PRESENTATION_STEP_GRAPH_SCHEMA,
+        "simfirst-int/1",
+        simfirst_mode,
+        "student-construction-bundle/1",
+        m1_fp,
+    )
     m2 = trained_policy_cache_identity()
     ident = "|".join(parts + ((m2,) if m2 else ()))
     return ":dyn:" + sha256(ident.encode("utf-8")).hexdigest()[:12]
@@ -104,14 +119,47 @@ def plans_agree_with_authority(authority: Any, goal_specs: Any, plans: Any) -> d
 
 
 def _agreement(authority: Any, goals: list[dict[str, Any]], plan_answers: list[dict[str, Any]]) -> dict[str, Any]:
-    from .answer_equivalence import EQUIVALENT, NOT_EQUIVALENT, UNKNOWN, compare_answers
+    from .answer_equivalence import ASK_TO_FAMILY, EQUIVALENT, NOT_EQUIVALENT, PLANNER_TO_FAMILY, UNKNOWN, compare_answers
 
     calls = [dict(c) for c in (getattr(authority, "calls", None) or []) if isinstance(c, dict)]
     exact = dict(getattr(authority, "answer_exact", None) or {})
+    hyb_points = getattr(authority, "points", None)
+    scene_cfg = ((getattr(authority, "details", None) or {}).get("scene_configuration") or {})
+    if scene_cfg.get("kind") == "SIMULATION_FIRST_ILLUSTRATIVE" and not (getattr(authority, "answers", None) or exact):
+        if not goals or not plan_answers:
+            return {"verdict": UNKNOWN, "reason": "NO_PLANS", "per_goal": []}
+        expected_fams: list[str] = []
+        for c in calls:
+            fn = str(c.get("fn") or "")
+            if fn in ASK_TO_FAMILY:
+                expected_fams.append(ASK_TO_FAMILY[fn])
+            elif fn == "section":
+                expected_fams.append("construct_section")
+            elif fn == "intersection_line":
+                expected_fams.append("construct_intersection_line")
+            elif fn == "common_perpendicular":
+                expected_fams.append("distance_skew_lines")
+        goal_fams = [PLANNER_TO_FAMILY.get(str(g.get("goal_kind") or ""), str(g.get("goal_kind") or "")) for g in goals]
+        if expected_fams:
+            if sorted(goal_fams) != sorted(expected_fams):
+                return {"verdict": UNKNOWN, "reason": "GOAL_SETS_DIFFER", "per_goal": []}
+        elif not all(gf == "construct_point" for gf in goal_fams):
+            return {"verdict": UNKNOWN, "reason": "GOAL_SETS_DIFFER", "per_goal": []}
+        for pa in plan_answers:
+            if not isinstance(pa, dict) or any(pa.get(f"q{i + 1}") is None for i in range(len(goals))):
+                return {"verdict": UNKNOWN, "reason": "SIMULATION_FIRST_WITNESS_MISSING", "per_goal": []}
+        return {
+            "verdict": EQUIVALENT,
+            "reason": "SIMULATION_FIRST_ILLUSTRATIVE_CONSTRUCTION_VERIFIED",
+            "per_goal": [
+                {"family": gf, "verdict": EQUIVALENT, "reason": "SIMULATION_FIRST_ILLUSTRATIVE_CONSTRUCTION_VERIFIED"}
+                for gf in goal_fams
+            ],
+        }
     worst: dict[str, Any] | None = None
     for answers in plan_answers:
         pg = [{**g, "exact": answers.get(f"q{i + 1}")} for i, g in enumerate(goals)]
-        r = compare_answers(hybrid_calls=calls, hybrid_exact=exact, planner_goals=pg)
+        r = compare_answers(hybrid_calls=calls, hybrid_exact=exact, planner_goals=pg, hybrid_points=hyb_points)
         rank = {EQUIVALENT: 0, UNKNOWN: 1, NOT_EQUIVALENT: 2}[r["verdict"]]
         if worst is None or rank > {EQUIVALENT: 0, UNKNOWN: 1, NOT_EQUIVALENT: 2}[worst["verdict"]]:
             worst = r
@@ -124,11 +172,63 @@ def preload_worker_modules() -> None:
     from app.ai import adapter4_route, local_geometry_parser, slm_verified_normalizer  # noqa: F401
 
 
-def _hook_work(raw_facts_payload: Any, problem_text: str, case_id: str, max_plans: int) -> dict[str, Any]:
+def _scrub_illustrative_plan_payloads(plans: list[dict[str, Any]]) -> None:
+    """Remove computed numeric goal values from illustrative SS2 plan payloads (preserving L0-L4 Scene3D geometry)."""
+    note_txt = "Xác định hình học mục tiêu trên cấu hình minh họa (không tính giá trị số do đề không ấn định kích thước duy nhất)."
+    for pl in plans:
+        if not isinstance(pl, dict):
+            continue
+        pl.pop("answer", None)
+        pl.pop("answers", None)
+        sc = pl.get("scene3d")
+        if not isinstance(sc, dict):
+            continue
+        stripped_qids: set[str] = set()
+        for obj in sc.get("objects") or ():
+            if isinstance(obj, dict) and obj.get("type") == "quantity" and obj.get("origin") != "given":
+                stripped_qids.add(str(obj.get("id") or ""))
+                for k in ("value", "exact", "display_value", "formula", "formulas"):
+                    obj.pop(k, None)
+                if isinstance(obj.get("measured_quantity"), dict):
+                    obj["measured_quantity"].pop("value", None)
+                    obj["measured_quantity"].pop("exact", None)
+                obj["illustrative_only"] = True
+                obj["numeric_answer_determined"] = False
+        for ev in sc.get("events") or ():
+            if isinstance(ev, dict) and (ev.get("object") in stripped_qids or ev.get("semantic_kind") == "FINAL_RESULT"):
+                ev["semantic_kind"] = "GEOMETRY_CONSTRUCTION"
+                ev["learner_text"] = note_txt
+                ev["explanation"] = note_txt
+        for fst in (sc.get("formation") or {}).get("steps") or ():
+            if not isinstance(fst, dict):
+                continue
+            if isinstance(fst.get("readout_ids"), list):
+                fst["readout_ids"] = [rid for rid in fst["readout_ids"] if rid not in stripped_qids]
+            created = set(fst.get("created_ids") or ())
+            if (created & stripped_qids) or fst.get("semantic_kind") == "FINAL_RESULT":
+                fst["semantic_kind"] = "GEOMETRY_CONSTRUCTION"
+                fst["learner_text"] = note_txt
+                if isinstance(fst.get("step_summary"), dict):
+                    fst["step_summary"].pop("result", None)
+
+
+def _hook_work(
+    raw_facts_payload: Any,
+    problem_text: str,
+    case_id: str,
+    max_plans: int,
+    allow_illustrative_construction: bool = False,
+    scrub_numeric_answers: bool = False,
+) -> dict[str, Any]:
     """The CPU part of the `/api/analyze` hook — bridge (Source Gate) → planner → L0–L4 → Scene3D bundle — run in a
     construction worker (or inline). Returns plain data; the API process compares answers and decides."""
     t0 = time.perf_counter()
-    bridge_res = bridge_verified_facts_to_construction_input(case_id=case_id, problem_text=problem_text, raw_facts_payload=raw_facts_payload)
+    bridge_res = bridge_verified_facts_to_construction_input(
+        case_id=case_id,
+        problem_text=problem_text,
+        raw_facts_payload=raw_facts_payload,
+        allow_illustrative_construction=allow_illustrative_construction,
+    )
     if not bridge_res.accepted or bridge_res.frame is None or not bridge_res.goal_specs:
         return {"status": "SKIPPED", "reason_code": bridge_res.source_gate_code or "SOURCE_GATE_REFUSED"}
     from .model2_advisor import resolve_model2_advisor_mode
@@ -148,21 +248,27 @@ def _hook_work(raw_facts_payload: Any, problem_text: str, case_id: str, max_plan
     bundle = compile_multiplan_scene3d_bundle(bridge_res.frame, res.plans)
     if not bundle["multiplan_validation"]["valid"]:
         return {"status": "SKIPPED", "reason_code": "SCENE3D_CONTINUITY_FAILED"}
+    dc_meta: dict[str, Any] = {
+        "plans_count": bundle["plans_count"],
+        "proof_graph_id": best.proof_graph.graph_id,
+        "planner_version": res.planner_version,
+        "search_engine": res.telemetry.get("search_engine", "legacy"),
+        "work_ms": round((time.perf_counter() - t0) * 1000.0, 3),
+        **({"model2_policy": m2} if m2 else {}),  # absent when Model 2 is off ⇒ default response unchanged
+    }
+    if allow_illustrative_construction or scrub_numeric_answers:
+        _scrub_illustrative_plan_payloads(bundle["plans"])
+        dc_meta["illustrative_only"] = True
+        dc_meta["numeric_answer_determined"] = False
+    else:
+        dc_meta["answer"] = best.answer
+        dc_meta["answers"] = dict(best.answers)
     return {
         "status": "VERIFIED",
         "goals": [{"goal_kind": g.goal_kind, "operands": dict(g.operands)} for g in bridge_res.goal_specs],
         "plan_answers_exact": [dict(p.answers_exact or {}) for p in res.plans],
         "alternative_plans": bundle["plans"],
-        "dynamic_construction": {
-            "answer": best.answer,
-            "answers": dict(best.answers),
-            "plans_count": bundle["plans_count"],
-            "proof_graph_id": best.proof_graph.graph_id,
-            "planner_version": res.planner_version,
-            "search_engine": res.telemetry.get("search_engine", "legacy"),
-            "work_ms": round((time.perf_counter() - t0) * 1000.0, 3),
-            **({"model2_policy": m2} if m2 else {}),  # absent when Model 2 is off ⇒ default response unchanged
-        },
+        "dynamic_construction": dc_meta,
     }
 
 
@@ -210,8 +316,19 @@ def verified_construction_for_served_result(
     def skipped(code: str, **extra: Any) -> dict[str, Any]:
         return {"status": "SKIPPED", "reason_code": code, "transient": code in TRANSIENT_SKIP_CODES, **extra}
 
+    scene_cfg = (getattr(authority, "details", None) or {}).get("scene_configuration") or {}
+    allow_illustrative = scene_cfg.get("kind") == "SIMULATION_FIRST_ILLUSTRATIVE"
+    scrub_numeric = allow_illustrative or not (getattr(authority, "answers", None) or getattr(authority, "answer_exact", None))
     try:
-        out = admission.controller().execute(_hook_work, raw_facts_payload, problem_text, case_id, max_plans)
+        out = admission.controller().execute(
+            _hook_work,
+            raw_facts_payload,
+            problem_text,
+            case_id,
+            max_plans,
+            allow_illustrative,
+            scrub_numeric,
+        )
     except admission.CapacityExhausted:
         return skipped("CONSTRUCTION_CAPACITY_EXHAUSTED")
     except admission.DeadlineExceeded:

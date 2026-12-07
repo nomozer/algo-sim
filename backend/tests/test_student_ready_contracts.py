@@ -142,7 +142,7 @@ def test_refusal_hygiene_zero_machine_token_leaks_across_categories(monkeypatch)
             json={
                 "input": {
                     "type": "text",
-                    "content": "Cho hình chóp S.ABC có đáy ABC là tam giác đều. Tính thể tích khối chóp S.ABC.",
+                    "content": "Cho hình chóp S.ABC có đáy ABC là tam giác đều cạnh a. Tính thể tích khối chóp S.ABC.",
                 }
             },
         )

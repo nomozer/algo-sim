@@ -438,9 +438,15 @@ def test_negative_controls_anti_bypass_and_frozen_contract(monkeypatch: pytest.M
     assert r_wrong.response["route_d"]["status"] == "REFUSED"
     assert r_wrong.response["route_d"]["refusal"]["code"] == "UNGROUNDED_VALUE"
 
-    # 4b. Unnamed standalone curved solid without CURVED_NAME_PATTERN fails closed (never invents symbol)
+    # 4b. Unnamed standalone curved solid (`CONTRACT_C1_UNNAMED_CURVED_SOLIDS`) serves cleanly without inventing symbol
     out_unnamed_curved = AIR.route_text_input("Cho khối cầu có bán kính bằng 5a. Tính thể tích khối cầu đó.", allow_live_ai=False, policy=pol)
-    assert out_unnamed_curved.status == "REFUSED"
+    assert out_unnamed_curved.status == "SERVED"
+    assert out_unnamed_curved.response["route_d"]["answers"] == {"q1": "500πa³/3"}
+    assert out_unnamed_curved.telemetry.total_provider_calls == 0
+
+    # 4c. Multiple unnamed curved solids remain fail-closed (`AMBIGUOUS_REFERENCE`)
+    out_multi_unnamed = AIR.route_text_input("Cho một hình trụ và một hình nón có cùng bán kính bằng 3a và chiều cao 4a. Tính thể tích hình trụ.", allow_live_ai=False, policy=pol)
+    assert out_multi_unnamed.status == "REFUSED"
 
     # 5. Missing dimension on cone -> MISSING_DIMENSION locally (`0` AI calls)
     t_miss = "Cho hình nón (N) có bán kính đáy bằng 3a. Tính thể tích khối nón (N)."

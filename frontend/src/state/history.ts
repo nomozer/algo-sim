@@ -956,33 +956,49 @@ export async function fetchServerHistory(): Promise<HistoryItem[] | null> {
   }
 }
 
+const pendingServerUpserts = new Map<string, Promise<boolean>>();
+
 export async function upsertServerHistory(
   item: HistoryItem,
   opts?: { sampleId?: string | null; stepCount?: number; hidden?: boolean },
 ): Promise<boolean> {
+  const prev = pendingServerUpserts.get(item.id);
+  const task = (async (): Promise<boolean> => {
+    if (prev) {
+      await prev.catch(() => false);
+    }
+    try {
+      const res = await fetch("/api/history", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: item.id,
+          sampleId: opts?.sampleId ?? null,
+          title: item.title,
+          simulationId: item.simulationId,
+          domain: item.domain,
+          envelope: item.envelope,
+          originalInput: item.originalInput,
+          lastCursor: item.lastCursor ?? 0,
+          stepCount: opts?.stepCount ?? 0,
+          visualMode: item.visualMode ?? "3d",
+          ...(opts?.hidden !== undefined ? { hidden: Boolean(opts.hidden) } : {}),
+        }),
+      });
+      return res.ok;
+    } catch {
+      /* mạng lỗi → giữ bản cục bộ */
+      return false;
+    }
+  })();
+  pendingServerUpserts.set(item.id, task);
   try {
-    const res = await fetch("/api/history", {
-      method: "POST",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        id: item.id,
-        sampleId: opts?.sampleId ?? null,
-        title: item.title,
-        simulationId: item.simulationId,
-        domain: item.domain,
-        envelope: item.envelope,
-        originalInput: item.originalInput,
-        lastCursor: item.lastCursor ?? 0,
-        stepCount: opts?.stepCount ?? 0,
-        visualMode: item.visualMode ?? "3d",
-        ...(opts?.hidden !== undefined ? { hidden: Boolean(opts.hidden) } : {}),
-      }),
-    });
-    return res.ok;
-  } catch {
-    /* mạng lỗi → giữ bản cục bộ */
-    return false;
+    return await task;
+  } finally {
+    if (pendingServerUpserts.get(item.id) === task) {
+      pendingServerUpserts.delete(item.id);
+    }
   }
 }
 
@@ -990,6 +1006,11 @@ export async function touchServerHistory(
   id: string,
   patch: { lastCursor?: number; stepCount?: number; visualMode?: VisualMode },
 ): Promise<void> {
+  const pending = pendingServerUpserts.get(id);
+  if (pending) {
+    const ok = await pending;
+    if (!ok) return;
+  }
   try {
     await fetch(`/api/history/${encodeURIComponent(id)}`, {
       method: "PATCH",

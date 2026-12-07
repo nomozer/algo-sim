@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createHistoryStore,
   HISTORY_ITEM_KEY_PREFIX,
@@ -7,6 +7,8 @@ import {
   historyIdOf,
   memoryStorage,
   newAttemptId,
+  touchServerHistory,
+  upsertServerHistory,
   type StorageLike,
 } from "./history";
 import type { SimulationEnvelope } from "../simulations/types";
@@ -243,5 +245,60 @@ describe("hai tab, localStorage thấy nhau TRỄ (bản sao từng renderer)", 
     for (const s of [a, b]) {
       expect(s.list().map((x) => [x.id, x.lastCursor]).sort()).toEqual([[idA, 3], [idB, 2]].sort());
     }
+  });
+});
+
+describe("upsertServerHistory / touchServerHistory serialization", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("defers PATCH /api/history/:id until in-flight POST /api/history resolves OK", async () => {
+    const calls: Array<{ url: string; method: string }> = [];
+    let releasePost!: (ok: boolean) => void;
+    vi.spyOn(globalThis, "fetch").mockImplementation((input, init) => {
+      const url = typeof input === "string" ? input : input.toString();
+      const method = (init?.method ?? "GET").toUpperCase();
+      calls.push({ url, method });
+      if (url === "/api/history" && method === "POST") {
+        return new Promise<Response>((resolve) => {
+          releasePost = (ok) => resolve(new Response("{}", { status: ok ? 200 : 500 }));
+        });
+      }
+      return Promise.resolve(new Response("{}", { status: 200 }));
+    });
+
+    const item = createHistoryStore(memoryStorage()).record(envelope("network.packet_routing", NET_CONFIG), "đề");
+    const up = upsertServerHistory(item, { stepCount: 4 });
+    const touch = touchServerHistory(item.id, { stepCount: 5, lastCursor: 1 });
+    await Promise.resolve();
+    expect(calls).toEqual([{ url: "/api/history", method: "POST" }]);
+
+    releasePost(true);
+    expect(await up).toBe(true);
+    await touch;
+    expect(calls).toEqual([
+      { url: "/api/history", method: "POST" },
+      { url: `/api/history/${encodeURIComponent(item.id)}`, method: "PATCH" },
+    ]);
+  });
+
+  it("skips PATCH /api/history/:id when in-flight POST /api/history fails", async () => {
+    const calls: string[] = [];
+    let releasePost!: () => void;
+    vi.spyOn(globalThis, "fetch").mockImplementation((_input, init) => {
+      calls.push((init?.method ?? "GET").toUpperCase());
+      return new Promise<Response>((resolve) => {
+        releasePost = () => resolve(new Response("{}", { status: 500 }));
+      });
+    });
+
+    const item = createHistoryStore(memoryStorage()).record(envelope("network.packet_routing", NET_CONFIG), "đề");
+    const up = upsertServerHistory(item);
+    const touch = touchServerHistory(item.id, { stepCount: 3 });
+    releasePost();
+    expect(await up).toBe(false);
+    await touch;
+    expect(calls).toEqual(["POST"]);
   });
 });

@@ -1174,6 +1174,11 @@ def _friendly_learner_text(
             ]
 
         # Product Mission & Output Policy: describe exact geometric configuration & witness cleanly — NEVER disclose answers.
+        if goal_kind == "construct_point":
+            tgt = _g_sym(ops_g.get("target_object_id"))
+            return _normalize_vi_math_prose(f"Xác định xong điểm {tgt} thỏa mãn yêu cầu dựng hình.") if tgt else "Hoàn thiện dựng điểm thỏa mãn yêu cầu bài toán."
+        if goal_kind == "distance_skew_lines" and ops_g.get("construction_only"):
+            return "Hoàn thiện đoạn vuông góc chung của hai đường thẳng chéo nhau."
         if goal_kind == "construct_intersection_line":
             return "Xác nhận giao tuyến đã dựng nằm đồng thời trong cả hai mặt phẳng."
         if goal_kind == "construct_section":

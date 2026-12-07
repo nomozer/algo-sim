@@ -528,7 +528,7 @@ class AskAreaRatioArgs(_Args):
 
 #: A curved solid's notation as the source writes it: "O.O'" (two base centres), "S.O" (apex.centre) or "O" (sphere centre).
 #: The ONE grammar of a curved notation the planner can express (the bridge refuses any other as a capability gap).
-CURVED_NAME_PATTERN = r"^(?:\([A-Z][0-9]*'?\)|[A-Z][0-9]*'?(?:\.[A-Z][0-9]*'?)?)$"
+CURVED_NAME_PATTERN = r"^(?:\(\)|\([A-Z][0-9]*'?\)|[A-Z][0-9]*'?(?:\.[A-Z][0-9]*'?)?)$"
 _HOST_SOLID_BODY = r"(?:(?:[A-Z][0-9]*'?)+\.(?:[A-Z][0-9]*'?)+|\([A-Z][0-9]*'?\)|[A-Z][0-9]*'?(?:\.[A-Z][0-9]*'?)?)"
 CIRCUMSCRIBED_NAME_PATTERN = rf"^(?:\(\)|\((?:out|in):{_HOST_SOLID_BODY}\)|\([A-Z][0-9]*'?\)|\((?:[A-Z][0-9]*'?)+\.(?:[A-Z][0-9]*'?)+\)|[A-Z][0-9]*'?)$"
 CurvedName = Annotated[str, BeforeValidator(_nhan), Field(pattern=CURVED_NAME_PATTERN)]
@@ -685,6 +685,11 @@ class SectionArgs(_Args):
 class IntersectionLineArgs(_Args):
     plane1: Poly = Field(..., description="mặt phẳng 1: ba điểm đã có tên")
     plane2: Poly = Field(..., description="mặt phẳng 2: ba điểm đã có tên")
+
+
+class CommonPerpendicularArgs(_Args):
+    line1: Seg = Field(..., description="đường thẳng 1: hai điểm đã có tên")
+    line2: Seg = Field(..., description="đường thẳng 2: hai điểm đã có tên")
 
 
 class UnsupportedArgs(_Args):
@@ -1079,6 +1084,8 @@ REGISTRY: dict[str, FunctionSpec] = {s.name: s for s in (
        (("giao tuyến",),), plane_fields=("plane1", "plane2"),
        planning=PlanningContract((PlanningTerm("Plane", ("A",)), PlanningTerm("Plane", ("B",))),
                                  PlanningTerm("Line", ("L",)), "declared_intersection", "intersect_plane_plane")),
+    _F("common_perpendicular", CommonPerpendicularArgs, "construct",
+       "Dựng ĐOẠN VUÔNG GÓC CHUNG của hai đường thẳng chéo nhau.", (("vuông góc chung",),), provider_offered=False),
     _F("ask_section_area", SectionArgs, "ask", "Đề hỏi diện tích thiết diện của một khối cắt bởi một mặt phẳng.",
        (("diện tích",), ("thiết diện",)), plane_fields=("plane",)),
     _F("ask_volume_ratio", AskVolumeRatioArgs, "ask", "Đề hỏi tỉ số thể tích có hướng giữa hai khối đã dựng.",
@@ -4271,7 +4278,7 @@ def _kiem_nguon_goc(calls: tuple[LoiGoi, ...], text: str, auxiliary: tuple[dict,
             _kiem_the_tich_khoi_dung_nguon(c, de, calls)
         if c.fn == "segment_ratio":
             _kiem_ti_so_doan_dung_nguon(c, de, calls)
-        if c.fn in ("section", "ask_section_area", "intersection_line") and not mat_cat_dung_nguon(c, calls):
+        if c.fn in ("section", "ask_section_area", "intersection_line", "common_perpendicular") and not mat_cat_dung_nguon(c, calls):
             raise TuChoi("SOURCE_OBJECT_MISMATCH", f"{c.id}: mặt phẳng / khối của {c.fn} không phải cái mà {c.quote!r} gọi tên",
                          (c.id,))
         if c.fn == "orthogonal_projection" and (c.args.point != c.args.image or
@@ -4527,18 +4534,15 @@ def _kiem_du_kien_cau_hoi(calls: tuple[LoiGoi, ...], de: str, read_quotes: tuple
                       if (vt := _vi_tri(de, q)) is not None}
     construction_contexts -= solid_contexts - request_contexts
     for c in calls:
-        if c.fn in ("section", "intersection_line"):
+        if c.fn in ("section", "intersection_line", "common_perpendicular"):
             for q in c.quotes:
                 if (vt := _vi_tri(de, q)) is not None:
                     cau = _bien_cau(de, vt[0])
                     s_cau = de[cau[0]:cau[1]]
-                    if (re.search(r"thiết\s+diện|giao\s+tuyến", s_cau, re.IGNORECASE)
+                    if (re.search(r"thiết\s+diện|giao\s+tuyến|vuông\s+góc\s+chung", s_cau, re.IGNORECASE)
                             or _req_verbs(*cau) or _HOI_SAU.search(s_cau)):
                         request_contexts.add(_span_req(vt[0]) if cau in split_map and vt[0] >= split_map[cau][0] else cau)
                     elif cau not in solid_contexts:
-                        # run `compositional-semantics-simulation-goals`: like every other construction, a plane defined in
-                        # the solid's own sentence ("Cho hình chóp …, M là trung điểm SA, mặt phẳng (P) đi qua M …") is
-                        # read by the premise-region reader, which reads every word of that sentence before the request
                         construction_contexts.add(cau)
     # Derived construction clauses already have their own binding gate. Context applies regardless of request wording.
     questions |= construction_contexts | request_contexts
@@ -4605,7 +4609,7 @@ def _kiem_du_kien_cau_hoi(calls: tuple[LoiGoi, ...], de: str, read_quotes: tuple
         phep_dung_spans += [
             vt
             for c in calls
-            if c.fn in ("curved_section", "curved_subsolid", "line_plane_angle", "plane_plane_angle", "dihedral_angle", "line_line_angle", "vertex_angle")
+            if c.fn in ("curved_section", "curved_subsolid", "line_plane_angle", "plane_plane_angle", "dihedral_angle", "line_line_angle", "vertex_angle", "common_perpendicular")
             for q in c.quotes
             if (vt := _vi_tri(de, q)) is not None and start <= vt[0] and vt[1] <= end
         ]
@@ -4618,7 +4622,7 @@ def _kiem_du_kien_cau_hoi(calls: tuple[LoiGoi, ...], de: str, read_quotes: tuple
         for a, b in (*phrases, *phep_dung_spans):
             masked[a - start:b - start] = " " * (b - a)
         assertions = [r.span for r in rb] + [m.span() for m in lengths]
-        object_ends = [b for _a, b in phrases] + [m.end() for pattern in (*_CAT_BOI, _GIAO_TUYEN)
+        object_ends = [b for _a, b in phrases] + [m.end() for pattern in (*_CAT_BOI, _GIAO_TUYEN, _VUONG_GOC_CHUNG)
                                                for m in pattern.finditer(de, start, end)]
         dan = [m for m in _DUNG_GAN.finditer("".join(masked))
                if m.group().lower() not in ("khi", "nếu")
@@ -4739,11 +4743,25 @@ def _kiem_du_kien_cau_hoi(calls: tuple[LoiGoi, ...], de: str, read_quotes: tuple
         for m in _HOI_CHI_DUNG.finditer(de, start, end):
             if {"thiết diện": "section", "giao tuyến": "intersection_line"}[re.sub(r"\s+", " ", m["n"].lower())] in fns:
                 du = du[:m.start() - start] + " " * (m.end() - m.start()) + du[m.end() - start:]
+        hl_ok = False
+        if not phrases and not any(c.spec.kind == "ask" for c in calls):
+            m_hl_du = re.fullmatch(
+                rf"\s*(?:hãy\s+)?(?:dựng|vẽ|nối|kẻ|hiển\s+thị)\s+(?:đoạn(?:\s+thẳng)?|đường(?:\s+thẳng)?|điểm)\s+"
+                rf"(?P<pts>{_P1}(?:\s*(?:,|và)\s*{_P1}|{_P1})*)\s*[.?!]?\s*",
+                du,
+                re.IGNORECASE,
+            )
+            if m_hl_du:
+                pts_hl = {n for _x, _y, phan in _tu_nhan(m_hl_du.group("pts")) for p in phan for n in p}
+                if pts_hl and pts_hl <= dung:
+                    du = ""
+                    hl_ok = True
         co_dung_hop_le = (
-            (start, end) in construction_contexts
+            hl_ok
+            or (start, end) in construction_contexts
             or bool(phep_dung_spans)
             or any(
-                c.fn in ("section", "intersection_line")
+                c.fn in ("section", "intersection_line", "common_perpendicular")
                 and any((vt := _vi_tri(de, q)) is not None and start <= vt[0] and vt[1] <= end for q in c.quotes)
                 for c in calls
             )
@@ -4949,8 +4967,8 @@ def _kiem_vung_tien_de(calls: tuple[LoiGoi, ...], de: str, het: int, read_quotes
             elif re.search(r"[.!?;]\s", de[vt[0]:vt[1]].rstrip()):
                 # a quote spanning sentences covers only what its call's own binding grammar reads in it
                 # ("(MAB) cắt hình chóp … theo một thiết diện. Tính diện tích thiết diện đó.")
-                nhip = ([(m.start(), m.end()) for mau in (*_CAT_BOI, _GIAO_TUYEN, _MAT_TEN_DIEM_RE) for m in mau.finditer(de, *vt)]
-                        if c.fn in ("section", "ask_section_area", "intersection_line")
+                nhip = ([(m.start(), m.end()) for mau in (*_CAT_BOI, _GIAO_TUYEN, _VUONG_GOC_CHUNG, _MAT_TEN_DIEM_RE) for m in mau.finditer(de, *vt)]
+                        if c.fn in ("section", "ask_section_area", "intersection_line", "common_perpendicular")
                         else [(m.start(), m.end()) for m in _DINH_NGHIA_KY_HIEU_DT.finditer(de, *vt)]
                         if c.fn == "ask_area_ratio"
                         else ([(m.start(), m.end()) for m in re.compile(rf"({_DS_DIEM})\s+((?i:lần\s+lượt)\s+)?(?i:là)\s+(?:(?i:các)\s+)?{_CUE_DIEM[c.fn]}\s+(?:(?i:của)\s+)?(?:(?i:các)\s+)?({_DS_NHOM})").finditer(de, *vt)] if c.fn in ("midpoint", "centroid") and not re.search(r"[.!?]\s", de[vt[0]:vt[1]].rstrip()) else []))
@@ -5142,8 +5160,14 @@ def _rang_buoc_cuc_bo_khop(r: Any, c: LoiGoi, de: str) -> bool:
     a, e = c.args, r.entities
     if r.kind == "pyramid" and c.fn in ("pyramid", "regular_pyramid"):
         return ids([a.apex]) == e[:1] and _cung_da_giac(list(ids(a.base)), list(e[1:]))
-    if r.kind in ('prism','right_prism') and c.fn == 'prism':
-        return ids(a.base+a.top) == e and (r.kind == 'prism' or a.right)
+    if r.kind in ('prism', 'right_prism', 'oblique_prism') and c.fn == 'prism':
+        if ids(a.base + a.top) != e:
+            return False
+        if r.kind == 'right_prism':
+            return bool(a.right)
+        if r.kind == 'oblique_prism':
+            return not a.right
+        return True
     if r.kind in ("regular_square_pyramid", "regular_triangular_pyramid", "regular_hexagonal_pyramid") and c.fn == "regular_pyramid":
         return ids([a.apex]) == e[:1] and _cung_da_giac(list(ids(a.base)), list(e[1:]))
     if r.kind == "line_perp_plane" and c.fn == "perpendicular_line_plane":
@@ -5246,6 +5270,12 @@ _GIAO_TUYEN = re.compile(r"giao tuyến\s+(?:của\s+)?" + _MAT_TOAN_HANG + r"\s
 # Văn phạm ĐÓNG: mỗi hàm `ask_*` một vài cụm danh từ, toán hạng là nhóm có tên (điểm, đoạn, mặt, khối). Cụm không khớp ⇒
 # từ chối; không đoán. Nhãn phân biệt hoa thường, phần chữ thì không.
 _P1 = r"(?-i:[A-Z][0-9]*'?)"
+_VUONG_GOC_CHUNG = re.compile(
+    rf"(?:đường|đoạn)\s+vuông\s+góc\s+chung\s+(?:của\s+|giữa\s+)?"
+    rf"(?:hai\s+đường\s+thẳng(?:\s+chéo\s+nhau)?\s+)?(?:đường\s+thẳng\s+|đt\s*)?(?P<l1>{_P1}{_P1})\s+(?:và|với)\s+"
+    rf"(?:đường\s+thẳng\s+|đt\s*)?(?P<l2>{_P1}{_P1})(?![\w'])",
+    re.IGNORECASE,
+)
 
 # Same label, equality and exact-number grammars as the source gate; every segment in a chain needs coverage.
 _DO_DAI_CUC_BO = re.compile(rf"(?<![\w']){_P1}{_P1}(?![\w']){_NOI_BANG.pattern}(?P<number>{_SO.pattern})", re.IGNORECASE)
@@ -5944,19 +5974,25 @@ def _chieu_cao_khoi_khop(m: re.Match, a: Any, k: dict) -> bool:
     return False
 
 
+_CURVED_COORD_LEAD = (
+    r"(?:(?:thể\s+tích|diện\s+tích\s+(?:xung\s+quanh|toàn\s+phần)|bán\s+kính(?:\s+đáy)?)(?:\s*,\s*|\s+và\s+))*"
+)
+_CURVED_COORD_TAIL = (
+    r"(?:(?:\s*,\s*|\s+và\s+)(?:thể\s+tích|diện\s+tích(?:\s+(?:xung\s+quanh|toàn\s+phần))?|bán\s+kính(?:\s+đáy)?))*"
+)
 _CUM_HOI = {
     "ask_curved_volume": [
-        (_cum(rf"thể tích{_KHOI_CONG_CUM}"), lambda m, a, k: _cong_khop(m, a, k)),
-        (_cum(rf"thể tích{_KHOI_CONG_NOI_TIEP_CUM}"), lambda m, a, k: _cong_khop(m, a, k, noi_tiep_rule=True)),
+        (_cum(rf"{_CURVED_COORD_LEAD}thể tích{_CURVED_COORD_TAIL}{_KHOI_CONG_CUM}"), lambda m, a, k: _cong_khop(m, a, k)),
+        (_cum(rf"{_CURVED_COORD_LEAD}thể tích{_CURVED_COORD_TAIL}{_KHOI_CONG_NOI_TIEP_CUM}"), lambda m, a, k: _cong_khop(m, a, k, noi_tiep_rule=True)),
     ],
-    "ask_lateral_area": [(_cum(rf"diện tích\s+xung\s+quanh{_KHOI_CONG_CUM}"), lambda m, a, k: _cong_khop(m, a, k))],
+    "ask_lateral_area": [(_cum(rf"{_CURVED_COORD_LEAD}diện tích\s+xung\s+quanh{_CURVED_COORD_TAIL}{_KHOI_CONG_CUM}"), lambda m, a, k: _cong_khop(m, a, k))],
     "ask_surface_area": [
-        (_cum(rf"diện tích(?:\s+toàn\s+phần)?{_KHOI_CONG_CUM}"), lambda m, a, k: _cong_khop(m, a, k)),
-        (_cum(rf"diện tích(?:\s+toàn\s+phần)?{_KHOI_CONG_NOI_TIEP_CUM}"), lambda m, a, k: _cong_khop(m, a, k, noi_tiep_rule=True)),
+        (_cum(rf"{_CURVED_COORD_LEAD}diện tích(?:\s+toàn\s+phần)?{_CURVED_COORD_TAIL}{_KHOI_CONG_CUM}"), lambda m, a, k: _cong_khop(m, a, k)),
+        (_cum(rf"{_CURVED_COORD_LEAD}diện tích(?:\s+toàn\s+phần)?{_CURVED_COORD_TAIL}{_KHOI_CONG_NOI_TIEP_CUM}"), lambda m, a, k: _cong_khop(m, a, k, noi_tiep_rule=True)),
     ],
     "ask_radius": [
-        (_cum(rf"bán\s+kính(?:\s+đáy)?{_KHOI_CONG_CUM}"), lambda m, a, k: _cong_khop(m, a, k)),
-        (_cum(rf"bán\s+kính(?:\s+đáy)?{_KHOI_CONG_NOI_TIEP_CUM}"), lambda m, a, k: _cong_khop(m, a, k, noi_tiep_rule=True)),
+        (_cum(rf"{_CURVED_COORD_LEAD}bán\s+kính(?:\s+đáy)?{_CURVED_COORD_TAIL}{_KHOI_CONG_CUM}"), lambda m, a, k: _cong_khop(m, a, k)),
+        (_cum(rf"{_CURVED_COORD_LEAD}bán\s+kính(?:\s+đáy)?{_CURVED_COORD_TAIL}{_KHOI_CONG_NOI_TIEP_CUM}"), lambda m, a, k: _cong_khop(m, a, k, noi_tiep_rule=True)),
     ],
     "ask_curved_section_area": [(_cum(r"diện\s+tích\s+(?:của\s+)?(?:thiết\s+diện|(?:hình|đường)\s+tròn\s+giao\s+tuyến)"
                                       r"(?:\s+(?:đó|này))?(?![\w])"),
@@ -6944,6 +6980,11 @@ def _doc_phep_dung_cau_hoi(de: str, start: int, end: int, calls: tuple[LoiGoi, .
             for q in c.quotes:
                 if (vt := _vi_tri(de, q)) is not None and start <= vt[0] and vt[1] <= end:
                     for m in _CUM_DUNG_GIAO_TUYEN.finditer(de, vt[0], vt[1]):
+                        spans.append((m.start(), m.end()))
+        elif c.fn == "common_perpendicular":
+            for q in c.quotes:
+                if (vt := _vi_tri(de, q)) is not None and start <= vt[0] and vt[1] <= end:
+                    for m in _CUM_DUNG_VUONG_GOC_CHUNG.finditer(de, vt[0], vt[1]):
                         spans.append((m.start(), m.end()))
     sec_calls = [c for c in calls if c.fn in ("section", "ask_section_area") and mat_cat_dung_nguon(c, calls)]
     if sec_calls:
@@ -8238,6 +8279,10 @@ _CUM_DUNG_GIAO_TUYEN = re.compile(
     rf"(?:(?:hãy\s+)?(?:tìm|dựng|xác định)\s+|(?:gọi\s+)?[A-Za-z][A-Za-z0-9]*\s+là\s+){_GIAO_TUYEN.pattern}",
     re.IGNORECASE,
 )
+_CUM_DUNG_VUONG_GOC_CHUNG = re.compile(
+    rf"(?:(?:hãy\s+)?(?:tìm|dựng|vẽ|kẻ|xác định)\s+){_VUONG_GOC_CHUNG.pattern}",
+    re.IGNORECASE,
+)
 _CUM_DUNG_MAT_PHU = re.compile(
     rf"(?:(?:hãy\s+)?(?:gọi|cho|dựng|vẽ|kẻ|xét|thiết\s+lập|xác định|tìm)\s+)?(?:{_QUA_SONG_SONG_ANON}|{_DIEM_TRUOC_SONG_SONG_ANON}"
     rf"|{_QUA_HAI_DUONG_ANON}|{_DIEM_TRUOC_HAI_DUONG_ANON}|{_QUA_VUONG_DUONG_ANON}|{_DIEM_TRUOC_VUONG_DUONG_ANON})",
@@ -8326,6 +8371,10 @@ def mat_cat_dung_nguon(c: LoiGoi, calls: tuple[LoiGoi, ...]) -> bool:
         day = next(iter(khoi.values())) if len(khoi) == 1 else None
         dich = {frozenset(c.args.plane1), frozenset(c.args.plane2)}
         return any({_tap_mat(m, 1, day), _tap_mat(m, 4, day)} == dich for q in c.quotes for m in _GIAO_TUYEN.finditer(q))
+    if c.fn == "common_perpendicular":
+        dich_ln = {frozenset(c.args.line1), frozenset(c.args.line2)}
+        return any({frozenset(_nhan_cum(m.group("l1"))), frozenset(_nhan_cum(m.group("l2")))} == dich_ln
+                   for q in c.quotes for m in _VUONG_GOC_CHUNG.finditer(q))
     ky_hieu = {"".join(phan[0]) + "." + "".join(phan[1]) for q in c.quotes for _a, _b, phan in _tu_nhan(chuan_hoa(q))
                if len(phan) == 2}
     if (ky_hieu and c.args.solid not in ky_hieu) or (not ky_hieu and len(khoi) != 1):
@@ -8881,7 +8930,7 @@ _CAU_CONG = tuple((vai, re.compile(mau, re.IGNORECASE)) for vai, mau in (
     ("apex", rf"(?:có\s+)?đỉnh\s+(?-i:(?P<x>{_L}))(?![\w'])"),
     ("rim", rf"(?:điểm\s+)?(?-i:(?P<x>{_L}))\s+(?:thuộc|nằm\s+trên|trên)\s+(?:(?P<day>đường\s+tròn\s+đáy)"
             rf"(?:\s+(?P<tang>dưới|trên))?(?:\s+tâm\s+(?-i:(?P<c>{_L}))|\s+\((?-i:(?P<c2>{_L}))\))?|(?P<cau>mặt\s+cầu))(?![\w'])"),
-    ("radius", rf"(?:có\s+)?(?:bán\s+kính(?:\s+đáy)?(?:\s+(?-i:R))?|(?-i:R))(?:\s+của\s+{_KIEU_TU})?\s*(?:bằng\s+|là\s+|=\s*)"
+    ("radius", rf"(?:có\s+)?(?:bán\s+kính(?:\s+đáy)?(?:\s+(?-i:[Rr]))?|(?-i:[Rr]))(?:\s+của\s+{_KIEU_TU})?\s*(?:bằng\s+|là\s+|=\s*)"
                rf"{_SO_VB}"),
     ("height", rf"(?:có\s+)?(?:chiều\s+cao(?:\s+(?-i:h))?|(?-i:h))(?:\s+của\s+{_KIEU_TU})?\s*(?:bằng\s+|là\s+|=\s*){_SO_VB}"),
     # a dimension written as the segment that realises it (registry /25): "chiều cao SO = 15", "bán kính OB = 9"
@@ -9136,8 +9185,9 @@ def _khoi_cong_dung_nguon(c: LoiGoi, calls: tuple[LoiGoi, ...] = ()) -> str | No
         if (v := getattr(a, f)) is not None and bound[f] != {v}:
             return "SOURCE_OBJECT_MISMATCH"
     written = {g for q in cau for vai, m in q if vai == "kind" and (g := m["n"])}
-    ten = (f"{a.top}.{a.center}" if apex else f"{a.center}.{a.top}") if kc.co_truc else a.center
-    if a.solid != ten and a.solid not in written:
+    ten = ((f"{a.top}.{a.center}" if apex else f"{a.center}.{a.top}") if (a.center and a.top) else None) if kc.co_truc else a.center
+    anonymous_ok = a.solid == "()" and ten is None and not written and a.center is None and a.top is None
+    if not anonymous_ok and a.solid != ten and a.solid not in written:
         return "SOURCE_OBJECT_MISMATCH"
     for f in vals:
         if len(set(vals[f])) > 1:

@@ -407,9 +407,6 @@ def test_crpf_22_ucpfsq_cases_provenance_and_pedagogical_fidelity() -> None:
         pt = str(sp["problem_text"])
         if sp["kind"] == "typed_fact_next_v2":
             br = B.bridge_verified_facts_to_construction_input(case_id=cid, problem_text=pt, raw_facts_payload=sp["payload"])
-            if cid == "P10V-tetrahedron-midpoint_construction-6":
-                assert not br.accepted and str(br.source_gate_code) == "MISSING_GOAL"
-                continue
             assert br.accepted and br.frame is not None, f"{cid} bridge failed"
             fr, gs = br.frame, br.goal_specs
         else:

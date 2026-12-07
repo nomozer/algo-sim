@@ -156,10 +156,24 @@ def test_ecq_progressive_solid_decomposition_planes_sections_and_wording(ecq_fix
     sec_gps = [g for st in ecq_fixtures["sec"]["scene"]["formation"]["steps"] for g in (st.get("geometry_progress") or []) if isinstance(g, dict)]
     assert any(g.get("closed") is False for g in sec_gps) and any(g.get("closed") is True for g in sec_gps)
 
-    # Honest MISSING_GOAL boundary preserved
+    # F1 resolution + honest MISSING_GOAL boundary preserved for truly goal-less construct_object payloads
     mg = ecq_fixtures["missing_goal_case"]
-    br = B.bridge_verified_facts_to_construction_input(case_id=mg["case_id"], problem_text=mg["problem_text"], raw_facts_payload=mg["payload"])
-    assert not br.accepted and br.source_gate_code == "MISSING_GOAL"
+    br_resolved = B.bridge_verified_facts_to_construction_input(case_id=mg["case_id"], problem_text=mg["problem_text"], raw_facts_payload=mg["payload"])
+    assert br_resolved.accepted and any(g.goal_kind == "construct_point" for g in br_resolved.goal_specs)
+    no_goal_payload = {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc với (ABCD) và SA = 2a.",
+        "solids": [{"solid_id": "s1", "solid_type": "pyramid", "notation": "S.ABCD", "quote": "Cho hình chóp S.ABCD"}],
+        "premises": [
+            {"kind": "regular_polygon", "args": {"vertices": ["A", "B", "C", "D"], "side": "2a"}, "quote": "đáy ABCD là hình vuông cạnh 2a", "solid_id": "s1"},
+            {"kind": "perpendicular_line_plane", "args": {"line": ["S", "A"], "plane": ["A", "B", "C", "D"]}, "quote": "SA vuông góc với (ABCD)", "solid_id": "s1"},
+            {"kind": "segment_length", "args": {"segment": ["S", "A"], "value": "2a"}, "quote": "SA = 2a", "solid_id": "s1"},
+        ],
+        "simulation_goals": [{"goal_id": "sg1", "kind": "construct_object", "target_solid_id": "s1", "quote": "Cho hình chóp S.ABCD"}],
+        "math_goals": [],
+    }
+    br_mg = B.bridge_verified_facts_to_construction_input(case_id="neg_solid_only_no_goal", problem_text=no_goal_payload["problem_text"], raw_facts_payload=no_goal_payload)
+    assert not br_mg.accepted and br_mg.source_gate_code == "MISSING_GOAL"
 
 
 def test_ecq_hard_teacher_admin_rbac_and_goal_aware_state_sig(tmp_path: Path, ecq_fixtures: dict[str, Any]):

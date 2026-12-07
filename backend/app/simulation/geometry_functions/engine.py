@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import itertools
 import json
+import os
 import re
 import unicodedata
 from dataclasses import dataclass, field, replace
@@ -5652,6 +5653,17 @@ class _Dung:
                                          f"{c.id}: hai mặt phẳng trùng nhau — giao là cả mặt phẳng, không có một giao tuyến", (c.id,))
                         raise TuChoi("PARALLEL_PLANES", f"{c.id}: hai mặt phẳng song song phân biệt — không có giao tuyến",
                                      (c.id,))
+                for c in self.of("common_perpendicular"):
+                    cur_id = (c.id,)
+                    d1_cp, d2_cp = self._line(c.args.line1), self._line(c.args.line2)
+                    try:
+                        K.common_perpendicular_feet(d1_cp, d2_cp)
+                    except GeometryError:
+                        raise TuChoi(
+                            "SKEW_CLAIM_CONTRADICTED" if any("chéo" in chuan_hoa_vi(q) for q in c.quotes) else "LINES_NOT_SKEW",
+                            f"{c.id}: hai đường thẳng không chéo nhau — không có đoạn vuông góc chung duy nhất",
+                            (c.id,),
+                        ) from None
         except GeometryError as e:
             raise TuChoi(e.code, str(e), cur_id or tuple(c.id for c in self.of("section", "ask_section_area", "intersection_line", "ask_area", "ask_angle_line_plane")))
 
@@ -5938,6 +5950,39 @@ class _Dung:
             self.trace.append(vet[khoa])
         for c in self.of("intersection_line"):
             self._emit_intersection(c,khai,lenh)
+        for c in self.of("common_perpendicular"):
+            with _metric.using(self.metric()):
+                foot1, foot2 = K.common_perpendicular_feet(self._line(c.args.line1), self._line(c.args.line2))
+            ln1_s, ln2_s = "".join(c.args.line1), "".join(c.args.line2)
+            d1_id, d2_id = f"dt1_{ir_name(c.id)}", f"dt2_{ir_name(c.id)}"
+            p1_id, p2_id = f"chan1_dvc_{ir_name(c.id)}", f"chan2_dvc_{ir_name(c.id)}"
+            dvc_id = f"dvc_{ir_name(c.id)}"
+            lenh.append(P.construct_line(d1_id, ir_name(c.args.line1[0]), ir_name(c.args.line1[1]), f"Đường thẳng {ln1_s}"))
+            lenh.append(P.construct_line(d2_id, ir_name(c.args.line2[0]), ir_name(c.args.line2[1]), f"Đường thẳng {ln2_s}"))
+            khai += [P.memory_declaration(d1_id, "line3"), P.memory_declaration(d2_id, "line3")]
+            lenh.append(P.declare_point(p1_id, (foot1.x, foot1.y, foot1.z), f"Chân vuông góc chung trên {ln1_s}"))
+            lenh.append(P.declare_point(p2_id, (foot2.x, foot2.y, foot2.z), f"Chân vuông góc chung trên {ln2_s}"))
+            khai += [
+                P.memory_declaration(p1_id, "point3", provenance="LAYOUT_DERIVED"),
+                P.memory_declaration(p2_id, "point3", provenance="LAYOUT_DERIVED"),
+            ]
+            lenh.append({
+                "kind": "construct_segment",
+                "target_var": dvc_id,
+                "endpoint_a": p1_id,
+                "endpoint_b": p2_id,
+                "label": f"Đoạn vuông góc chung của {ln1_s} và {ln2_s}",
+            })
+            khai.append(P.memory_declaration(dvc_id, "segment3"))
+            self.trace.append({
+                "step": "construct_common_perpendicular",
+                "object": dvc_id,
+                "rule": c.fn,
+                "calls": [c.id],
+                "endpoints": [p1_id, p2_id],
+                "provenance": "DERIVED",
+                "relation_verified": True,
+            })
         return td
 
     def _emit_intersection(self, c, declarations, statements):
@@ -6913,8 +6958,8 @@ def _dung_cong(calls: tuple[LoiGoi, ...], problem_text: str) -> KetQuaTuyen:
     stmts.append({"kind": "construct_curved_solid", "target_var": solid,
                   "curved_kind": kc.kind, "anchor": o,
                   "apex_or_top": top, "rim_point": rim, "radius": rad, "height": hgt,
-                  "label": f"{ten} {a.solid}" + ("" if kc.co_truc or not a.center else f" tâm {a.center}")})
-    trace.append({"step": "construct_solid", "object": a.solid, "rule": kc.kind, "calls": [k.id]})
+                  "label": ten + ("" if a.solid == "()" else f" {a.solid}") + ("" if kc.co_truc or not a.center else f" tâm {a.center}")})
+    trace.append({"step": "construct_solid", "object": a.solid, "rule": kc.kind, "calls": [k.id], "source_named": a.solid != "()"})
     hoi, tra, chinh_xac, muc_tieu, cert = {}, {}, {}, {solid}, {}
     for c in asks:
         q, bac = _HOI_CONG[c.fn]
@@ -8181,6 +8226,8 @@ def _dung_mot_nhanh(
             muc_tieu |= {f"l_tu_{c.id}", f"l_mau_{c.id}", f"doan_tu_{c.id}", f"doan_mau_{c.id}"}
         for c in dung.of("ask_area_ratio"):
             muc_tieu |= {f"dt_tu_{c.id}", f"dt_mau_{c.id}", f"dg_tu_{c.id}", f"dg_mau_{c.id}"}
+        for c in dung.of("common_perpendicular"):
+            muc_tieu.add(f"dvc_{c.id}")
         _gan_dieu_kien_vet(dung.trace, kernel_checked=True, checked_points=frozenset(dung.pts))
         res = KetQuaTuyen("SERVED", answers=tra, trace=dung.trace, program=program, points=dict(dung.pts),
                           metric=G.as_json(), kernel_check=True, spec=spec, exec_result=ket, chart_metric=G,
@@ -8263,10 +8310,182 @@ def _dung_mot_nhanh(
         return KetQuaTuyen("REFUSED", e.code, e.reason, e.calls, trace=vet, details=det_data), anchors, vet
 
 
+def _thu_mo_phong_minh_hoa(
+    problem_text: str,
+    plan: Any,
+    auxiliary: tuple[dict, ...],
+    read_quotes: tuple[str, ...],
+    *,
+    _audit_sink: dict[str, Any] | None = None,
+) -> KetQuaTuyen | None:
+    """Simulation-First illustrative realization when construction is feasible but numeric values are undetermined."""
+    from .determinacy_audit import _collect_open_segment_representatives
+
+    try:
+        calls = doc_ke_hoach(plan)
+    except TuChoi:
+        return None
+    asks = [c for c in calls if c.fn in BAC_DAI_LUONG]
+    co_do_dai = [
+        c.id
+        for c in calls
+        if c.fn not in BAC_DAI_LUONG
+        and c.fn not in _SCALE_FREE_VALUED
+        and bool(_muc_dai_luong_cua_goi((c,)))
+    ]
+    co_cong_so = any(
+        c.fn == "curved_solid" and (c.args.radius is not None or c.args.height is not None)
+        for c in calls
+    ) or any(
+        c.fn == "curved_section" and getattr(c.args, "distance", None) is not None
+        for c in calls
+    )
+    if asks and (co_do_dai or co_cong_so):
+        if _audit_sink is not None:
+            _audit_sink.update(eligible=False, reason="partial_numeric_dimension_missing")
+        return None
+
+    open_reps = _collect_open_segment_representatives(calls, problem_text)
+    sec = open_reps[1:] if open_reps else []
+    trials: list[
+        tuple[
+            str,
+            Fraction | None,
+            Fraction | None,
+            tuple[tuple[frozenset[str], Fraction], ...],
+            tuple[Fraction, int] | None,
+        ]
+    ] = [
+        ("scale=2", Fraction(2), None, (), None),
+        ("scale=2,h2=9", Fraction(2), Fraction(9), (), None),
+    ]
+    if sec:
+        s0 = sec[0]
+        trials.extend([
+            ("scale=3,shape0=4", Fraction(3), None, ((s0, Fraction(4)),), None),
+            ("scale=3,shape0=4,h2=25", Fraction(3), Fraction(25), ((s0, Fraction(4)),), None),
+            ("scale=3,shape0=4,h2=25,tilt=1/3", Fraction(3), Fraction(25), ((s0, Fraction(4)),), (Fraction(1, 3), 0)),
+        ])
+    if len(sec) >= 2:
+        s0, s1 = sec[0], sec[1]
+        trials.extend([
+            ("scale=3,s0=4,s1=5", Fraction(3), None, ((s0, Fraction(4)), (s1, Fraction(5))), None),
+            ("scale=4,s0=5,s1=6,h2=9", Fraction(4), Fraction(9), ((s0, Fraction(5)), (s1, Fraction(6))), None),
+            ("scale=4,s0=5,s1=6,h2=16,tilt=1/3", Fraction(4), Fraction(16), ((s0, Fraction(5)), (s1, Fraction(6))), (Fraction(1, 3), 0)),
+        ])
+    trials.extend([
+        ("scale=3,h2=16,tilt=1/3", Fraction(3), Fraction(16), (), (Fraction(1, 3), 0)),
+        ("h2=9", None, Fraction(9), (), None),
+        ("h2=16,tilt=1/3", None, Fraction(16), (), (Fraction(1, 3), 0)),
+    ])
+
+    chosen: tuple[str, Fraction | None, Fraction | None, tuple[tuple[frozenset[str], Fraction], ...], tuple[Fraction, int] | None, KetQuaTuyen, _Dung] | None = None
+    for label, sc, fh2, su, ft in trials:
+        holder: list[_Dung] = []
+        rk, _anchors, _tr = _dung_mot_nhanh(
+            problem_text,
+            plan,
+            auxiliary,
+            read_quotes,
+            _scale_unit=sc,
+            _free_h2_sample=fh2,
+            _shape_units=su,
+            _free_tilt_sample=ft,
+            _out_dung=holder,
+        )
+        if rk.status == "SERVED" and rk.kernel_check is True and holder:
+            chosen = (label, sc, fh2, su, ft, rk, holder[0])
+            break
+    if chosen is None:
+        if _audit_sink is not None:
+            _audit_sink.update(eligible=True, realized=False, reason="no_valid_illustrative_realization")
+        return None
+
+    label, sc, fh2, su, ft, rk, dung_obj = chosen
+    ill_params: list[dict[str, Any]] = []
+    free_for: list[str] = []
+    if sc is not None and dung_obj._scale_segment is not None:
+        seg_lbl = "".join(sorted(dung_obj._scale_segment))
+        ill_params.append({"kind": "scale_segment", "object": seg_lbl, "value": str(sc)})
+        free_for.append(seg_lbl)
+    for seg_set, val in su:
+        seg_lbl = "".join(sorted(seg_set))
+        ill_params.append({"kind": "shape_segment", "object": seg_lbl, "value": str(val)})
+        if seg_lbl not in free_for:
+            free_for.append(seg_lbl)
+    if fh2 is not None and dung_obj.free_height_for:
+        for obj_name in sorted(dung_obj.free_height_for):
+            ill_params.append({"kind": "height_squared", "object": obj_name, "value": str(fh2)})
+            if obj_name not in free_for:
+                free_for.append(obj_name)
+    if ft is not None:
+        ill_params.append({"kind": "tilt_parameter", "tau": str(ft[0]), "dir_idx": ft[1]})
+        if "tilt" not in free_for:
+            free_for.append("tilt")
+    if not free_for:
+        free_for.append("illustrative_configuration")
+
+    free_for_unique = list(dict.fromkeys(free_for))
+    scene_cfg: dict[str, Any] = {
+        "unique": False,
+        "kind": "SIMULATION_FIRST_ILLUSTRATIVE",
+        "realization_mode": "illustrative_construction_only",
+        "numeric_answer_determined": False,
+        "free_parameter": "illustrative_parameters",
+        "free_for": free_for_unique,
+        "illustrative_parameters": ill_params,
+        "source_length_supplied": bool(co_do_dai or co_cong_so),
+        "scale_origin": "INTERNAL_CONSTRUCTION_CONVENTION",
+        "invariance_certificate": None,
+    }
+    new_details = {**(rk.details or {}), "scene_configuration": scene_cfg}
+    if asks:
+        new_details["source_goal_completion"] = {
+            "schema_version": "source-goal-completion/1",
+            "source_goal_fully_satisfied": False,
+            "numeric_answer_shown": False,
+            "goals": [
+                {
+                    "goal_id": c.id,
+                    "source_request": c.fn,
+                    "function": c.fn,
+                    "simulation_objective": "GEOMETRIC_TARGET_CONSTRUCTED_AND_VERIFIED",
+                    "state": "GOAL_VISUALIZATION_READY",
+                    "numeric_source_goal": "NOT_ANSWERED",
+                }
+                for c in asks
+            ],
+        }
+    new_trace = [
+        *rk.trace,
+        {
+            "step": "realize_simulation_first_illustrative",
+            "rule": label,
+            "object": free_for_unique,
+            "provenance": "INTERNAL_CONSTRUCTION_CONVENTION",
+            "fact_role": "ILLUSTRATIVE_CONSTRUCTION_QUANTITY",
+            "note": (
+                "đề chưa xác định duy nhất kích thước hoặc chỉ yêu cầu dựng hình; cấu hình dưới đây được dựng chính xác "
+                "theo quy ước minh họa nội bộ thỏa mọi giả thiết nguồn, không phải đáp số của đề"
+            ),
+        },
+    ]
+    if _audit_sink is not None:
+        _audit_sink.update(eligible=True, realized=True, rule=label)
+    return replace(
+        rk,
+        answers={},
+        answer_exact={},
+        trace=new_trace,
+        details=new_details,
+    )
+
+
 def dung_tu_loi_goi(problem_text: str, plan: Any, auxiliary: tuple[dict, ...] = (),
                     read_quotes: tuple[str, ...] = (), *,
                     _flip_apices: frozenset[str] = frozenset(),
-                    _exploring_mirrors: bool = False) -> KetQuaTuyen:
+                    _exploring_mirrors: bool = False,
+                    allow_illustrative_construction: bool = False) -> KetQuaTuyen:
     """Dựng + kiểm + thực thi từ lời gọi hàm. Trả `KetQuaTuyen` CHƯA có cảnh (`scene3d=None`) nhưng có `spec` và
     `exec_result` — bày cảnh là việc của tầng trên (`app/ai/function_route.py`), cùng hướng phụ thuộc với
     `ai/pipeline._dung_scene3d`: không module nào trong `app/simulation` nhập `scene3d`/`simulation_state`."""
@@ -8302,6 +8521,13 @@ def dung_tu_loi_goi(problem_text: str, plan: Any, auxiliary: tuple[dict, ...] = 
                 return sc
             if scale_sink:
                 res0.details = {**(res0.details or {}), "similarity_scale_audit": scale_sink}
+            if allow_illustrative_construction:
+                ill_sink: dict[str, Any] = {}
+                ill = _thu_mo_phong_minh_hoa(problem_text, plan, auxiliary, read_quotes, _audit_sink=ill_sink)
+                if ill is not None:
+                    return ill
+                if ill_sink:
+                    res0.details = {**(res0.details or {}), "illustrative_construction_audit": ill_sink}
     if (
         res0.status == "REFUSED"
         and not _exploring_mirrors

@@ -262,6 +262,7 @@ def bridge_verified_facts_to_construction_input(
     point_distance_semantics: bool = False,
     verified_canonical_source: str | None = None,
     provenance_meta: dict[str, Any] | None = None,
+    allow_illustrative_construction: bool = False,
 ) -> VerifiedBridgeOutcome:
     """Translate verified `typed-facts/2` or `typed-fact-next/2` without bypassing `Source Gate`."""
     # `/api/analyze` hands the validated `TypedFactNextPayloadV2` MODEL (tests and the opt-in routes a dict); `bridge_v2`
@@ -930,6 +931,12 @@ def bridge_verified_facts_to_construction_input(
             elif pk == "centroid":
                 pts = list(f.get("points") or ())
                 pending.append(PendingConstruction(f"pend_{seq}", "op.triangle_centroid", lbl, {"a": pts[0], "b": pts[1], "c": pts[2]}, description=str((f.get("quotes") or [""])[0])))
+            elif pk == "circumcenter":
+                pts = list(f.get("points") or ())
+                pending.append(PendingConstruction(f"pend_{seq}", "op.triangle_circumcenter", lbl, {"a": pts[0], "b": pts[1], "c": pts[2]}, description=str((f.get("quotes") or [""])[0])))
+            elif pk == "orthocenter":
+                pts = list(f.get("points") or ())
+                pending.append(PendingConstruction(f"pend_{seq}", "op.triangle_orthocenter", lbl, {"a": pts[0], "b": pts[1], "c": pts[2]}, description=str((f.get("quotes") or [""])[0])))
             elif pk == "divide_segment":
                 pts = list(f.get("points") or ())
                 pending.append(PendingConstruction(f"pend_{seq}", "op.divide_segment_ratio", lbl, {"a": pts[0], "b": pts[1]}, params={"ratio": str(f.get("value") or "1/2")}, description=str((f.get("quotes") or [""])[0])))
@@ -1052,6 +1059,10 @@ def bridge_verified_facts_to_construction_input(
             pa, pb = list(f.get("points_a") or ()), list(f.get("points_b") or ())
             if len(pa) >= 3 and len(pb) >= 3:
                 goal_specs.append(GoalSpec("construct_intersection_line", {"plane1": pa, "plane2": pb}, goal_lu))
+        elif kind == "common_perpendicular" and role == "question":
+            pa, pb = list(f.get("points_a") or ()), list(f.get("points_b") or ())
+            if len(pa) >= 2 and len(pb) >= 2:
+                goal_specs.append(GoalSpec("distance_skew_lines", {"line1": pa[:2], "line2": pb[:2], "construction_only": True}, goal_lu))
 
     if not goal_specs and primary_is_curved and curved_section_info and not ask_calls:
         for sec_id, sinfo in curved_section_info.items():
@@ -1081,6 +1092,75 @@ def bridge_verified_facts_to_construction_input(
                         goal_lu,
                     )
                 )
+
+    if not goal_specs and not ask_calls:
+        # F1 (`BLK-P12-SS2-MIDPOINT-MISSING-GOAL`): map explicit pure-construction point/segment targets from
+        # `highlight_geometry` simulation goals or `role == "question"` point/projection facts to frozen `construct_point`
+        # GoalSpecs. Never invent goals from bare `construct_object` alone (preserves honest `MISSING_GOAL`).
+        pending_point_lbls = {
+            p.output_label
+            for p in pending
+            if p.output_label
+            and p.operator_id
+            not in (
+                "op.line_through_points",
+                "op.plane_through_three_points",
+                "op.plane_through_point_parallel_plane",
+                "op.plane_through_point_perp_line",
+                "op.plane_through_point_parallel_two_lines",
+            )
+        }
+        known_target_pts = solid_verts | pending_point_lbls
+        target_pt_labels: list[str] = []
+        raw_sim_goals = (
+            raw_facts_payload.get("simulation_goals")
+            if isinstance(raw_facts_payload, dict)
+            else getattr(raw_facts_payload, "simulation_goals", None)
+        ) or ()
+        for sg in raw_sim_goals:
+            sg_kind = sg.get("kind") if isinstance(sg, dict) else getattr(sg, "kind", None)
+            if sg_kind != "highlight_geometry":
+                continue
+            refs = (sg.get("target_refs") if isinstance(sg, dict) else getattr(sg, "target_refs", None)) or ()
+            hl_pts = [str(r) for r in refs if isinstance(r, str) and r in known_target_pts]
+            for r in hl_pts:
+                if r not in target_pt_labels:
+                    target_pt_labels.append(r)
+            q_sg = str((sg.get("quote") if isinstance(sg, dict) else getattr(sg, "quote", None)) or "")
+            if len(hl_pts) == 2 and any(tok in q_sg.lower() for tok in ("đoạn", "doan")):
+                seq += 1
+                pending.append(
+                    PendingConstruction(
+                        f"pend_{seq}_seg",
+                        "op.connect_segment",
+                        f"seg_{hl_pts[0]}_{hl_pts[1]}",
+                        {"a": hl_pts[0], "b": hl_pts[1]},
+                        description=q_sg or f"Nối đoạn thẳng {hl_pts[0]}{hl_pts[1]}",
+                    )
+                )
+        for f_q in facts:
+            if not isinstance(f_q, dict) or f_q.get("role") != "question":
+                continue
+            fk = f_q.get("kind")
+            cand_lbl: str | None = None
+            if fk == "point_def":
+                cand_lbl = f_q.get("point")
+            elif fk in ("projection", "point_reflection"):
+                cand_lbl = f_q.get("at")
+            elif fk == "segment_ratio":
+                pa_q = list(f_q.get("points_a") or ())
+                if len(pa_q) == 2:
+                    cand_lbl = pa_q[1]
+            if isinstance(cand_lbl, str) and cand_lbl in known_target_pts and cand_lbl not in target_pt_labels:
+                target_pt_labels.append(cand_lbl)
+        for t_lbl in target_pt_labels:
+            goal_specs.append(
+                GoalSpec(
+                    "construct_point",
+                    {"target_object_id": t_lbl, "construction_only": True},
+                    goal_lu,
+                )
+            )
 
     if not goal_specs:
         return VerifiedBridgeOutcome(VERIFIED_INPUT_BRIDGE_VERSION, False, "REFUSED", "MISSING_GOAL", "No supported question fact found.", None, None, (), tuple(kh.calls))
@@ -1123,6 +1203,7 @@ def bridge_verified_facts_to_construction_input(
         pending_constructions=dedup_pending,
         layout_premises=layout_premises,
         length_unit=frame_lu,
+        allow_illustrative_construction=allow_illustrative_construction,
     )
     return VerifiedBridgeOutcome(
         VERIFIED_INPUT_BRIDGE_VERSION,
