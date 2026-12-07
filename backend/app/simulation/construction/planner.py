@@ -123,6 +123,7 @@ class SearchBudget:
     enable_strategy_aware_prereq_heuristic: bool = False
     enable_fast_target_resolution: bool = False
     enable_fast_strategy_heuristic: bool = False
+    enable_direct_witness_stage_b_cut: bool = False
     disable_heuristic: bool = False
 
     def to_dict(self) -> dict[str, Any]:
@@ -161,11 +162,23 @@ class SearchBudget:
             "enable_strategy_aware_prereq_heuristic",
             "enable_fast_target_resolution",
             "enable_fast_strategy_heuristic",
+            "enable_direct_witness_stage_b_cut",
             "disable_heuristic",
         ):
             if getattr(self, k) != getattr(legacy, k):
                 out[k] = getattr(self, k)
         return out
+
+
+_DIRECT_WITNESS_STAGE_B_CUT_GOALS = frozenset({
+    "solid_volume",
+    "polygon_area",
+    "segment_length",
+    "point_distance",
+    "curved_solid_volume",
+    "curved_solid_lateral_area",
+    "curved_solid_surface_area",
+})
 
 
 def _max_fraction_bits(value: Any, depth: int = 0) -> int:
@@ -3643,6 +3656,20 @@ class DynamicConstructionPlanner:
                             break
                         if len(collected_solutions) >= cfg.max_plans:
                             stop_reason = "MAX_PLANS_REACHED"
+                            break
+                        if (
+                            cfg.enable_direct_witness_stage_b_cut
+                            and len(collected_solutions) == 1
+                            and aux_count == 0
+                            and not init_state.pending
+                            and not cur.pending
+                            and all(g.goal_kind in _DIRECT_WITNESS_STAGE_B_CUT_GOALS for g in goals)
+                            and (
+                                all(g.goal_kind != "solid_volume" for g in goals)
+                                or any(rk in ("perp_point_plane_witness", "perp_line_plane") for rk, _ in init_state.relations)
+                            )
+                        ):
+                            stop_reason = "DIRECT_WITNESS_SUFFICIENT"
                             break
                     else:
                         goal_dupfoot_n += 1

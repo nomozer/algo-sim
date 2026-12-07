@@ -1,0 +1,259 @@
+{
+  "schema_version": "gaclq-screenshot-manifest/1",
+  "generated_at_utc": "2026-12-07T06:49:33.489Z",
+  "campaign": "generalization-assurance-and-continual-learning-qualification",
+  "smoke_total": 100,
+  "smoke_passed": 100,
+  "curated_png_count": 11,
+  "budget_max_pngs": 20,
+  "total_bytes": 4159003,
+  "total_mib": 3.966,
+  "budget_max_mib": 20,
+  "behavioral_checks": {
+    "live_sphere_4beat_animation": {
+      "case_id": "GACLQ_LE_10_TETRA_3GOAL_ISOLATION_M",
+      "sphere_object_id": "sph_out",
+      "sphere_step_idx": 10,
+      "equidistant_step_idx": 5,
+      "beat3_solid_main_excluded": true,
+      "distinct_progress_samples": [
+        0.103,
+        0.378,
+        0.564,
+        0.599,
+        0.632,
+        0.672,
+        0.991,
+        1
+      ],
+      "early_captured": true,
+      "mid_captured": true,
+      "settled_progress": 1,
+      "canvas_diff_early_settled": 0.025232,
+      "passed": true
+    },
+    "plane_badge_lifecycle_and_aux_toggle": {
+      "case_id": "GACLQ_LE_12_CONE_PAR_SEC_3GOAL_A",
+      "s_active": 3,
+      "s_retired": 5,
+      "gamma_visible_active": true,
+      "gamma_hidden_retired": true,
+      "gamma_shown_when_aux_on": true,
+      "gamma_restored_on_back": true,
+      "center_I_not_listed_qua_I": true,
+      "canvas_diff_retire": 0.002623,
+      "canvas_diff_aux_on": 0.000464,
+      "canvas_diff_back": 0,
+      "passed": true
+    },
+    "obtuse_angle_and_explanation_toggle": {
+      "le05_has_120": true,
+      "le05_has_supplement": true,
+      "le05_has_EFGH": true,
+      "le05_solid_main_excluded": true,
+      "explanation_expand_ok": true,
+      "explanation_collapse_ok": true,
+      "le06_no_superseded_helpers": true,
+      "le06_solid_main_excluded": true,
+      "passed": true
+    },
+    "multigoal_multiplan_autoplay_and_reversibility": {
+      "le07_has_beta_text": true,
+      "le07_has_beta_badge": true,
+      "le11_ind_p2": "Cách 2/3",
+      "le11_ind_p1_back": "Cách 1/3",
+      "le11_plan_switch_restore_diff": 0,
+      "le10_autoplay_counter": "Bước 4/12",
+      "le10_backward_scrub_restore_diff": 0,
+      "passed": true
+    },
+    "teacher_step_editor_and_rbac": {
+      "edited_step_index": 5,
+      "wording_only_verified_ok": true,
+      "valid_edit_committed_ok": true,
+      "premise_mutation_isolated_ok": true,
+      "premise_alert_text": "Chỉnh sửa này làm thay đổi giả thiết bài toán ban đầu nên được cô lập thử nghiệm, không ghi đè mô hình chuẩn và không đưa vào dữ liệu huấn luyện.",
+      "invalid_edit_rejected_ok": true,
+      "student_api_forbidden_status": 403,
+      "student_rbac_403_ok": true,
+      "console_error_count": 0,
+      "page_error_count": 0,
+      "passed": true
+    }
+  },
+  "items": [
+    {
+      "file": "visual/01_le10_live_sphere_4beat_progression_sheet.png",
+      "kind": "grid",
+      "width": 1322,
+      "height": 944,
+      "bytes": 353413,
+      "sha256": "a25a41f0aac3ff720cd898024e7433046df0731f81afc4b3f0541477d38216b6",
+      "tag": "live_sphere_4beat",
+      "category": "sphere_animation",
+      "case_ids": [
+        "GACLQ_LE_10_TETRA_3GOAL_ISOLATION_M"
+      ],
+      "note": "Polled live from window.__geo3d_sphere_formation_state without progress override; Beat 3 excludes solid_main"
+    },
+    {
+      "file": "visual/02_le12_cone_gamma_plane_and_badge_lifecycle_sheet.png",
+      "kind": "grid",
+      "width": 1322,
+      "height": 944,
+      "bytes": 353437,
+      "sha256": "a96ea76f07ba048be6786c8273f7d4fc9fc654b33c3872104913573021f5f790",
+      "tag": "le12_gamma_lifecycle",
+      "category": "visibility_lifecycle",
+      "case_ids": [
+        "GACLQ_LE_12_CONE_PAR_SEC_3GOAL_A"
+      ],
+      "note": "(γ) plane quad & .geo3d-nhan-mp hidden together at retired step (aux OFF), shown on Hình phụ ON, restored on scrub back; 'tâm I' clean"
+    },
+    {
+      "file": "visual/03_le05_rhombus_obtuse_and_explanation_hires.png",
+      "kind": "hires",
+      "width": 1280,
+      "height": 800,
+      "bytes": 149125,
+      "sha256": "6a0e7ee9c87a1406fd7f3f88e92bb08925906f38a5c8ce84ffce5d28aa33e0b4",
+      "tag": "le05_obtuse_expanded",
+      "category": "dihedral_obtuse",
+      "case_ids": [
+        "GACLQ_LE_05_RHOMBUS_OBTUSE_PLANE_ANGLE_M"
+      ],
+      "note": "Shows ∠FEH = 120°, acute supplement 180° − obtuse, canonical (EFGH), expanded Xem giải thích, zero solid_main over-highlight"
+    },
+    {
+      "file": "visual/04_angle_and_symbol_fidelity_sheet.png",
+      "kind": "grid",
+      "width": 1322,
+      "height": 944,
+      "bytes": 550190,
+      "sha256": "2736310d6135db9679988b0f2ea96fe3ee7b010abd17cdfc356e514fd397dbab",
+      "tag": "angle_symbol_sheet",
+      "category": "dihedral_and_symbol",
+      "case_ids": [
+        "GACLQ_LE_05_RHOMBUS_OBTUSE_PLANE_ANGLE_M",
+        "GACLQ_LE_06_PRISM_EQTRI_DIHEDRAL_A",
+        "GACLQ_LE_07_PYR_PAR_SEC_BETA_SYMBOL",
+        "goc-nhi-dien-hai-mat-phang"
+      ],
+      "note": "Obtuse rhombus supplement, interior prism dihedral rays (zero α overlap), source (β) badge preserved, official sample parity"
+    },
+    {
+      "file": "visual/05_le11_cuboid_3goal_and_multiplan_switch_sheet.png",
+      "kind": "grid",
+      "width": 1322,
+      "height": 944,
+      "bytes": 384925,
+      "sha256": "93b3424ec347b572caf383c57b0e258c0cccf1e0315a7af5e4348a783dd8f6e4",
+      "tag": "le11_multiplan",
+      "category": "multigoal_multiplan",
+      "case_ids": [
+        "GACLQ_LE_11_CUBOID_3GOAL_MULTIPLAN_A"
+      ],
+      "note": "Intermediate & final goal states plus Cách 1/N <-> Cách 2/N deterministic switching"
+    },
+    {
+      "file": "visual/06_le10_autoplay_pause_and_reversibility_sheet.png",
+      "kind": "grid",
+      "width": 1322,
+      "height": 944,
+      "bytes": 351622,
+      "sha256": "7749d06a793a407d725b71ba8a819f729de94a0582c34518fba7740799392cdd",
+      "tag": "le10_reversibility",
+      "category": "visibility_reversibility",
+      "case_ids": [
+        "GACLQ_LE_10_TETRA_3GOAL_ISOLATION_M"
+      ],
+      "note": "Step 0 init -> intermediate helper -> autoplay/pause -> backward scrub pixel-identical restore"
+    },
+    {
+      "file": "visual/07_skew_collision_zero_leak_and_sample_parity_sheet.png",
+      "kind": "grid",
+      "width": 1322,
+      "height": 944,
+      "bytes": 509159,
+      "sha256": "f7b33c10e7a72ed83399958fbbc7990951a5049a9f3571b494ae28fa89212885",
+      "tag": "zero_leak_and_parity",
+      "category": "answer_leak_and_parity",
+      "case_ids": [
+        "GACLQ_LE_03_SKEW_COLLISION_TFN2",
+        "GACLQ_LE_10_TETRA_3GOAL_ISOLATION_M",
+        "chop-mat-cau-ngoai-tiep",
+        "CPPFV_IH_17_CONE_SIMILAR_MG"
+      ],
+      "note": "LE_03 preserves given IL = 7a while hiding derived d(VJ,KL) = 7a; official vs generated circumsphere parity"
+    },
+    {
+      "file": "visual/08_teacher_step_editor_rbac_sheet.png",
+      "kind": "grid",
+      "width": 1616,
+      "height": 440,
+      "bytes": 149075,
+      "sha256": "f4857c6ab048e0a8c106df2f090ca4d6d9ddedc44b2f397749f652cfa2d6c85f",
+      "tag": "teacher_step_editor",
+      "category": "rbac_step_editor",
+      "case_ids": [
+        "chop-thiet-dien-ba-diem"
+      ],
+      "note": "Wording-only & equivalent 1/2 verified; premise-mutating 1/4 isolated with Vietnamese alert (INELIGIBLE_PREMISE_MUTATED); invalid SZ 422; Student 403"
+    },
+    {
+      "file": "visual/09_gaclq_locked_gallery_01_06_sheet.png",
+      "kind": "grid",
+      "width": 1556,
+      "height": 768,
+      "bytes": 460734,
+      "sha256": "d07eafd2cc9df89f072cb5497394e5929f1ef45d91276a6e9d021b56a1b70459",
+      "tag": "gaclq_gallery_1",
+      "category": "stage_c_qualification",
+      "case_ids": [
+        "GACLQ_LE_01_PYR_RECT_3PERP_DM",
+        "GACLQ_LE_02_PYR_ISO_INTERIOR_FOOT_CM",
+        "GACLQ_LE_03_SKEW_COLLISION_TFN2",
+        "GACLQ_LE_04_PYR_ALP_DIVIDE_RATIO_TFN2",
+        "GACLQ_LE_05_RHOMBUS_OBTUSE_PLANE_ANGLE_M",
+        "GACLQ_LE_06_PRISM_EQTRI_DIHEDRAL_A"
+      ],
+      "note": "Student Chromium final captures for GACLQ Locked Stage-C Positive Cases 01–06"
+    },
+    {
+      "file": "visual/10_gaclq_locked_gallery_07_12_sheet.png",
+      "kind": "grid",
+      "width": 1556,
+      "height": 768,
+      "bytes": 462756,
+      "sha256": "e5d1fcc79b1387879429fef0678a79767538f28ebc38259664c0999e2aaa763d",
+      "tag": "gaclq_gallery_2",
+      "category": "stage_c_qualification",
+      "case_ids": [
+        "GACLQ_LE_07_PYR_PAR_SEC_BETA_SYMBOL",
+        "GACLQ_LE_08_PYR_OBLIQUE_MIDPOINT_SECTION",
+        "GACLQ_LE_09_CUBE_MIDPOINT_SECTION_CM",
+        "GACLQ_LE_10_TETRA_3GOAL_ISOLATION_M",
+        "GACLQ_LE_11_CUBOID_3GOAL_MULTIPLAN_A",
+        "GACLQ_LE_12_CONE_PAR_SEC_3GOAL_A"
+      ],
+      "note": "Student Chromium final captures for GACLQ Locked Stage-C Positive Cases 07–12"
+    },
+    {
+      "file": "visual/11_gaclq_locked_gallery_13_15_and_diag_sheet.png",
+      "kind": "grid",
+      "width": 1242,
+      "height": 894,
+      "bytes": 434567,
+      "sha256": "4ac594c120f4d1af50afa5ce2ceada0b8dacf7fe29d33fbe90ea893b9f955407",
+      "tag": "gaclq_gallery_3",
+      "category": "stage_c_qualification",
+      "case_ids": [
+        "GACLQ_LE_13_CONE_CIRCUM_AND_AXIAL_CM",
+        "GACLQ_LE_14_CYLINDER_CHORD_SECTION_2GOAL_M",
+        "GACLQ_LE_15_SPHERE_PLANE_SEC_2GOAL_DM",
+        "CPPFV_IH_16_PYR_DIHEDRAL_OBTUSE"
+      ],
+      "note": "Completes 15/15 renderable GACLQ Stage-C positive visual coverage (LE_16..18 are preregistered fail-closed/unsupported boundaries)"
+    }
+  ]
+}

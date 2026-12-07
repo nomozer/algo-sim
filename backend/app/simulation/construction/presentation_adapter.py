@@ -3132,6 +3132,22 @@ def compile_proof_graph_to_scene3d(
             d_str = str(dep_ref)
             obj_max_dep_consumer_step[d_str] = max(obj_max_dep_consumer_step.get(d_str, -1), sidx)
             obj_geom_steps.setdefault(d_str, set()).add(sidx)
+        # Mirror construction_continuity transitive object dependencies so helpers/witnesses required by later
+        # created or readout objects are never retired immediately before (or during) their consumer step.
+        has_fin_ang_seg = bool(
+            st.get("angle_witness_meta")
+            and any(obj_map.get(str(c), {}).get("type") == "segment3" for c in (st.get("created_ids") or ()))
+        )
+        if not has_fin_ang_seg:
+            for out_ref in (set(st.get("created_ids") or ()) | set(st.get("readout_ids") or ())):
+                so_out = obj_map.get(str(out_ref))
+                if not so_out:
+                    continue
+                for td_ref in (so_out.get("depends") or ()):
+                    td_str = str(td_ref)
+                    if td_str in obj_first_step or td_str in obj_creation_step:
+                        obj_max_dep_consumer_step[td_str] = max(obj_max_dep_consumer_step.get(td_str, -1), sidx)
+                        obj_geom_steps.setdefault(td_str, set()).add(sidx)
 
     circumsphere_steps = [
         obj_creation_step.get(str(o.get("id")), obj_first_step.get(str(o.get("id")), 0))

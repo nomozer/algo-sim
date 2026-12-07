@@ -1,0 +1,293 @@
+{
+  "schema_version": "cinsl-training-manifest/1",
+  "campaign_id": "construction-intelligence-neuro-symbolic-learning",
+  "pytorch_version": "2.6.0+cu124",
+  "cuda_available": true,
+  "device_used": "cpu_float64_exact_parity",
+  "dataset_sha256": "8e22dc8c557607bf78a9bc492767859e38f0b2967da412c4d440881722790e09",
+  "normalization_source": "train_groups_only",
+  "loss_function": "multi_positive_softplus_margin_ranking_plus_l2",
+  "seeds": [
+    20261201,
+    20261202,
+    20261203
+  ],
+  "shipped_rel98_val_baseline": {
+    "pair_accuracy": 0.95556,
+    "top1_positive_rate": 0.93878,
+    "mrr": 0.96259
+  },
+  "all_training_runs": [
+    {
+      "arch_name": "Linear-98-Retrained",
+      "hidden": 0,
+      "residual": false,
+      "seed": 20261201,
+      "best_epoch": 45,
+      "train_time_s": 14.454,
+      "train_metrics": {
+        "pair_accuracy": 0.9503,
+        "pairs_correct": 478,
+        "pairs_total": 503,
+        "top1_positive_rate": 0.95074,
+        "mrr": 0.96716,
+        "groups_eval": 203
+      },
+      "val_metrics": {
+        "pair_accuracy": 0.96296,
+        "pairs_correct": 130,
+        "pairs_total": 135,
+        "top1_positive_rate": 0.95918,
+        "mrr": 0.97279,
+        "groups_eval": 49
+      },
+      "max_abs_pytorch_vs_stdlib_diff": 9.015010959956271e-14,
+      "artifact_sha256": "fcbd9c331c2f9c9e7dddc4ef51f01b51745fe9531b460d682ca7c2ebbc08618c",
+      "weights_sha256": "cef53b78e011b9451a7245c76535de66e6235ed0f201f8c40982bab3483e2f5d",
+      "checkpoint_logical_path": "<storage_root>/research/SS2/cinsl-working/checkpoints/linear_98_retrained_seed_20261201.json"
+    },
+    {
+      "arch_name": "Linear-98-Retrained",
+      "hidden": 0,
+      "residual": false,
+      "seed": 20261202,
+      "best_epoch": 1,
+      "train_time_s": 13.706,
+      "train_metrics": {
+        "pair_accuracy": 0.93241,
+        "pairs_correct": 469,
+        "pairs_total": 503,
+        "top1_positive_rate": 0.92118,
+        "mrr": 0.95238,
+        "groups_eval": 203
+      },
+      "val_metrics": {
+        "pair_accuracy": 0.95556,
+        "pairs_correct": 129,
+        "pairs_total": 135,
+        "top1_positive_rate": 0.93878,
+        "mrr": 0.96259,
+        "groups_eval": 49
+      },
+      "max_abs_pytorch_vs_stdlib_diff": 5.329070518200751e-15,
+      "artifact_sha256": "41a41c9bdfdc72e076119c34135de4b35d301b5a96e6f7651966370d781d6493",
+      "weights_sha256": "c029909eaed6f0d2580d9be97ce002c439a43edc1c07bb8d6a73fcfad6ad9241",
+      "checkpoint_logical_path": "<storage_root>/research/SS2/cinsl-working/checkpoints/linear_98_retrained_seed_20261202.json"
+    },
+    {
+      "arch_name": "Linear-98-Retrained",
+      "hidden": 0,
+      "residual": false,
+      "seed": 20261203,
+      "best_epoch": 25,
+      "train_time_s": 12.946,
+      "train_metrics": {
+        "pair_accuracy": 0.9503,
+        "pairs_correct": 478,
+        "pairs_total": 503,
+        "top1_positive_rate": 0.95074,
+        "mrr": 0.96716,
+        "groups_eval": 203
+      },
+      "val_metrics": {
+        "pair_accuracy": 0.96296,
+        "pairs_correct": 130,
+        "pairs_total": 135,
+        "top1_positive_rate": 0.95918,
+        "mrr": 0.97279,
+        "groups_eval": 49
+      },
+      "max_abs_pytorch_vs_stdlib_diff": 1.5631940186722204e-13,
+      "artifact_sha256": "22e66c3fdadbfd15b1713afb0eb8909b17188eb2f9b79e37482c2a3fa619fd8c",
+      "weights_sha256": "c63488612cd8fa3d4f3a32016423439d9db86e534fa4b9f293f01094ea7deaba",
+      "checkpoint_logical_path": "<storage_root>/research/SS2/cinsl-working/checkpoints/linear_98_retrained_seed_20261203.json"
+    },
+    {
+      "arch_name": "MLP16-Rel98",
+      "hidden": 16,
+      "residual": false,
+      "seed": 20261201,
+      "best_epoch": 5,
+      "train_time_s": 18.463,
+      "train_metrics": {
+        "pair_accuracy": 0.94831,
+        "pairs_correct": 477,
+        "pairs_total": 503,
+        "top1_positive_rate": 0.94581,
+        "mrr": 0.9647,
+        "groups_eval": 203
+      },
+      "val_metrics": {
+        "pair_accuracy": 0.96296,
+        "pairs_correct": 130,
+        "pairs_total": 135,
+        "top1_positive_rate": 0.95918,
+        "mrr": 0.97279,
+        "groups_eval": 49
+      },
+      "max_abs_pytorch_vs_stdlib_diff": 2.7255975254547593e-14,
+      "artifact_sha256": "155b490021889efebd28ca78de14d30095d88f5c39712a0fcd0dd405772c261f",
+      "weights_sha256": "e99d35c0fa656f9173392fca42660f78f13904679b7a0f4ca47c1bf25ce9a80e",
+      "checkpoint_logical_path": "<storage_root>/research/SS2/cinsl-working/checkpoints/mlp16_rel98_seed_20261201.json"
+    },
+    {
+      "arch_name": "MLP16-Rel98",
+      "hidden": 16,
+      "residual": false,
+      "seed": 20261202,
+      "best_epoch": 5,
+      "train_time_s": 17.677,
+      "train_metrics": {
+        "pair_accuracy": 0.9503,
+        "pairs_correct": 478,
+        "pairs_total": 503,
+        "top1_positive_rate": 0.95074,
+        "mrr": 0.96716,
+        "groups_eval": 203
+      },
+      "val_metrics": {
+        "pair_accuracy": 0.96296,
+        "pairs_correct": 130,
+        "pairs_total": 135,
+        "top1_positive_rate": 0.95918,
+        "mrr": 0.97279,
+        "groups_eval": 49
+      },
+      "max_abs_pytorch_vs_stdlib_diff": 2.3092638912203256e-14,
+      "artifact_sha256": "7078f10006893b0c77117aa0295848052a57bdc477ddd2d8d6bf4d8772df2ff3",
+      "weights_sha256": "42186ef25124e93abc1150fdeb9a4ce94f6cce158c0ca02fcf439a0b66127334",
+      "checkpoint_logical_path": "<storage_root>/research/SS2/cinsl-working/checkpoints/mlp16_rel98_seed_20261202.json"
+    },
+    {
+      "arch_name": "MLP16-Rel98",
+      "hidden": 16,
+      "residual": false,
+      "seed": 20261203,
+      "best_epoch": 5,
+      "train_time_s": 17.077,
+      "train_metrics": {
+        "pair_accuracy": 0.9503,
+        "pairs_correct": 478,
+        "pairs_total": 503,
+        "top1_positive_rate": 0.95074,
+        "mrr": 0.96716,
+        "groups_eval": 203
+      },
+      "val_metrics": {
+        "pair_accuracy": 0.96296,
+        "pairs_correct": 130,
+        "pairs_total": 135,
+        "top1_positive_rate": 0.95918,
+        "mrr": 0.97279,
+        "groups_eval": 49
+      },
+      "max_abs_pytorch_vs_stdlib_diff": 3.6415315207705135e-14,
+      "artifact_sha256": "f2a79eb84baba45bfabd20b0990b8dab24484afbc8a9f5c0e6b9993ee40e0ab6",
+      "weights_sha256": "9612039f3e839ab266ad223c62b0a7f85a28935c8655c69ebf272ee40777881d",
+      "checkpoint_logical_path": "<storage_root>/research/SS2/cinsl-working/checkpoints/mlp16_rel98_seed_20261203.json"
+    },
+    {
+      "arch_name": "ResMLP16-Rel98",
+      "hidden": 16,
+      "residual": true,
+      "seed": 20261201,
+      "best_epoch": 5,
+      "train_time_s": 19.179,
+      "train_metrics": {
+        "pair_accuracy": 0.9503,
+        "pairs_correct": 478,
+        "pairs_total": 503,
+        "top1_positive_rate": 0.95074,
+        "mrr": 0.96716,
+        "groups_eval": 203
+      },
+      "val_metrics": {
+        "pair_accuracy": 0.96296,
+        "pairs_correct": 130,
+        "pairs_total": 135,
+        "top1_positive_rate": 0.95918,
+        "mrr": 0.97279,
+        "groups_eval": 49
+      },
+      "max_abs_pytorch_vs_stdlib_diff": 2.220446049250313e-14,
+      "artifact_sha256": "a55232171bb815fd254f83283f3a210b55831e842609909cdbb6947e6a89311e",
+      "weights_sha256": "2606f51ad0a86a9ed3439344aad511c889fdb38daf8976d9c02bf81f6063b146",
+      "checkpoint_logical_path": "<storage_root>/research/SS2/cinsl-working/checkpoints/resmlp16_rel98_seed_20261201.json"
+    },
+    {
+      "arch_name": "ResMLP16-Rel98",
+      "hidden": 16,
+      "residual": true,
+      "seed": 20261202,
+      "best_epoch": 5,
+      "train_time_s": 19.604,
+      "train_metrics": {
+        "pair_accuracy": 0.9503,
+        "pairs_correct": 478,
+        "pairs_total": 503,
+        "top1_positive_rate": 0.95074,
+        "mrr": 0.96716,
+        "groups_eval": 203
+      },
+      "val_metrics": {
+        "pair_accuracy": 0.96296,
+        "pairs_correct": 130,
+        "pairs_total": 135,
+        "top1_positive_rate": 0.95918,
+        "mrr": 0.97279,
+        "groups_eval": 49
+      },
+      "max_abs_pytorch_vs_stdlib_diff": 2.3092638912203256e-14,
+      "artifact_sha256": "029515abad0ddfc414f68b95c1324b9932cc549c048dc878f6de24cbbff16d9c",
+      "weights_sha256": "720bda47d99d808cdf199d848fb788206a6809f3cb980fe306538e8b498779f7",
+      "checkpoint_logical_path": "<storage_root>/research/SS2/cinsl-working/checkpoints/resmlp16_rel98_seed_20261202.json"
+    },
+    {
+      "arch_name": "ResMLP16-Rel98",
+      "hidden": 16,
+      "residual": true,
+      "seed": 20261203,
+      "best_epoch": 5,
+      "train_time_s": 20.011,
+      "train_metrics": {
+        "pair_accuracy": 0.9503,
+        "pairs_correct": 478,
+        "pairs_total": 503,
+        "top1_positive_rate": 0.95074,
+        "mrr": 0.96716,
+        "groups_eval": 203
+      },
+      "val_metrics": {
+        "pair_accuracy": 0.96296,
+        "pairs_correct": 130,
+        "pairs_total": 135,
+        "top1_positive_rate": 0.95918,
+        "mrr": 0.97279,
+        "groups_eval": 49
+      },
+      "max_abs_pytorch_vs_stdlib_diff": 3.6415315207705135e-14,
+      "artifact_sha256": "47ef8892869f0c74c1df043bb8e3bd6e5b4c5ea78be70ffe73a5648a11aed888",
+      "weights_sha256": "080c88fd85917f55ef5ce321f2fc667f4b7dd642e53a8f698906e52024d5dc37",
+      "checkpoint_logical_path": "<storage_root>/research/SS2/cinsl-working/checkpoints/resmlp16_rel98_seed_20261203.json"
+    }
+  ],
+  "selected_candidate": {
+    "arch_name": "ResMLP16-Rel98",
+    "seed": 20261201,
+    "model_id": "axo-construction-policy-rel98-neural-candidate@cinsl-seed20261201",
+    "param_count": 1699,
+    "artifact_rel_path": "app/simulation/construction/policy_artifacts/axo-construction-policy-rel98-neural-candidate.json",
+    "artifact_sha256": "a55232171bb815fd254f83283f3a210b55831e842609909cdbb6947e6a89311e",
+    "weights_sha256": "2606f51ad0a86a9ed3439344aad511c889fdb38daf8976d9c02bf81f6063b146",
+    "val_metrics": {
+      "pair_accuracy": 0.96296,
+      "pairs_correct": 130,
+      "pairs_total": 135,
+      "top1_positive_rate": 0.95918,
+      "mrr": 0.97279,
+      "groups_eval": 49
+    },
+    "max_abs_pytorch_vs_stdlib_diff": 2.220446049250313e-14,
+    "size_bytes": 59736
+  }
+}

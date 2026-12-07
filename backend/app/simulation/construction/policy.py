@@ -1767,11 +1767,14 @@ def _finite_matrix(m: Any, rows: int, cols: int | None) -> bool:
 
 
 def mlp_forward(arch: dict[str, Any], weights: dict[str, Any], x: list[float]) -> float:
-    """Shared forward pass (runtime + trainer) — linear when hidden == 0, else one tanh hidden layer."""
+    """Shared forward pass (runtime + trainer) — linear when hidden == 0, else one tanh hidden layer (+ optional skip)."""
     if int(arch["hidden"]) == 0:
         return weights["b"] + sum(w * xi for w, xi in zip(weights["w"], x))
     h = [math.tanh(b + sum(w * xi for w, xi in zip(row, x))) for row, b in zip(weights["W1"], weights["b1"])]
-    return weights["b2"] + sum(w * hj for w, hj in zip(weights["w2"], h))
+    out = weights["b2"] + sum(w * hj for w, hj in zip(weights["w2"], h))
+    if arch.get("residual") and "w_skip" in weights:
+        out += sum(ws * xi for ws, xi in zip(weights["w_skip"], x))
+    return out
 
 
 @dataclass
@@ -1815,6 +1818,9 @@ class ConstructionPolicy:
     _b1_s: list[float] = field(init=False, repr=False, default_factory=list)
     _w2: list[float] = field(init=False, repr=False, default_factory=list)
     _b2: float = field(init=False, repr=False, default=0.0)
+    _has_skip: bool = field(init=False, repr=False, default=False)
+    _skip_w: list[float] = field(init=False, repr=False, default_factory=list)
+    _skip_b: float = field(init=False, repr=False, default=0.0)
 
     def __post_init__(self) -> None:
         arch = self.artifact["architecture"]
@@ -1909,6 +1915,14 @@ class ConstructionPolicy:
             ]
             self._w2 = list(w["w2"])
             self._b2 = float(w["b2"])
+            self._has_skip = bool(arch.get("residual") and "w_skip" in w)
+            if self._has_skip:
+                w_sk = w["w_skip"]
+                self._skip_w = [float(ws) * inv_s for ws, inv_s in zip(w_sk, inv_std)]
+                self._skip_b = -sum(float(ws) * m * inv_s for ws, m, inv_s in zip(w_sk, mean, inv_std))
+            else:
+                self._skip_w = []
+                self._skip_b = 0.0
         self._goal_target_cache = {}
         self._state_topo_cache = {}
 
@@ -1944,6 +1958,7 @@ class ConstructionPolicy:
                         raise PolicyLoadError("INCOMPATIBLE_FEATURE_SCHEMA", f"feature dim {lf} not in ({full_d}, {exp_sub})")
                 return out
             w1_s, b1_s, w2, b2 = self._W1_s, self._b1_s, self._w2, self._b2
+            has_skip, skip_w, skip_b = self._has_skip, self._skip_w, self._skip_b
             for f in feats:
                 lf = len(f)
                 if lf == full_d:
@@ -1952,13 +1967,17 @@ class ConstructionPolicy:
                     fv = f
                 else:
                     raise PolicyLoadError("INCOMPATIBLE_FEATURE_SCHEMA", f"feature dim {lf} not in ({full_d}, {exp_sub})")
-                s = b2
+                s = b2 + (skip_b if has_skip else 0.0)
                 for row, bj, w2j in zip(w1_s, b1_s, w2):
                     z = bj
                     for wi, vi in zip(row, fv):
                         if vi:
                             z += wi * vi
                     s += w2j * tanh(z)
+                if has_skip:
+                    for wi, vi in zip(skip_w, fv):
+                        if vi:
+                            s += wi * vi
                 out.append(s)
             return out
 
@@ -1974,16 +1993,21 @@ class ConstructionPolicy:
                 out.append(s)
             return out
         w1_s, b1_s, w2, b2 = self._W1_s, self._b1_s, self._w2, self._b2
+        has_skip, skip_w, skip_b = self._has_skip, self._skip_w, self._skip_b
         for f in feats:
             if len(f) != FEATURE_DIM:
                 raise PolicyLoadError("INCOMPATIBLE_FEATURE_SCHEMA", f"feature dim {len(f)} != {FEATURE_DIM}")
-            s = b2
+            s = b2 + (skip_b if has_skip else 0.0)
             for row, bj, w2j in zip(w1_s, b1_s, w2):
                 z = bj
                 for wi, vi in zip(row, f):
                     if vi:
                         z += wi * vi
                 s += w2j * tanh(z)
+            if has_skip:
+                for wi, vi in zip(skip_w, f):
+                    if vi:
+                        s += wi * vi
             out.append(s)
         return out
 
@@ -2639,6 +2663,8 @@ def validate_policy_artifact(art: dict[str, Any]) -> None:
     elif h > 0:
         ok = ok and _finite_matrix(w.get("W1"), h, d) and _finite_matrix(w.get("b1"), h, None) and _finite_matrix(w.get("w2"), h, None)
         ok = ok and isinstance(w.get("b2"), (int, float)) and math.isfinite(w["b2"])
+        if arch.get("residual"):
+            ok = ok and _finite_matrix(w.get("w_skip"), d, None)
     else:
         ok = False
     if not ok:
@@ -2698,6 +2724,8 @@ MS_V1_MODEL2_POLICY_SHA256 = "e0c2a816fc2bcbbb6a20d38ddd2d30634bcf53dc6c15bdd665
 DOMAIN_AWARE_93D_MODEL2_POLICY_SHA256 = "1c11896dff4ec722280f39a39b80080742073810a4d364d67d1cb60751ff1f9f"
 UNIFIED_REL98_MODEL2_POLICY_PATH = "app/simulation/construction/policy_artifacts/axo-construction-policy-unified-rel98-candidate.json"
 UNIFIED_REL98_MODEL2_POLICY_SHA256 = "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580"
+REL98_NEURAL_CANDIDATE_POLICY_PATH = "app/simulation/construction/policy_artifacts/axo-construction-policy-rel98-neural-candidate.json"
+REL98_NEURAL_CANDIDATE_POLICY_SHA256 = "a55232171bb815fd254f83283f3a210b55831e842609909cdbb6947e6a89311e"
 DEFAULT_MODEL2_POLICY_PROFILE = "v5_shipped"
 
 MODEL2_POLICY_PROFILES: dict[str, dict[str, Any]] = {
@@ -2784,6 +2812,29 @@ MODEL2_POLICY_PROFILES: dict[str, dict[str, Any]] = {
         "share_operator_results": True,
         "restart_on_exhaustion": True,
         "fast_linear_scoring": True,
+        "skip_single_candidate": True,
+        "local_offset_only": True,
+        "calibrated_adaptive_gate": True,
+        "min_candidates": 2,
+        "m0_ambiguity_margin": 1.5,
+        "enforce_trained_domain_guard": False,
+        "mixed_domain_mode": "selective_normalized",
+        "preserve_multigoal_focus_across_plans": True,
+    },
+    "rel98_neural_candidate": {
+        "default_path": REL98_NEURAL_CANDIDATE_POLICY_PATH,
+        "default_sha256": REL98_NEURAL_CANDIDATE_POLICY_SHA256,
+        "requires_explicit_artifact_env": False,
+        "beta": 0.75,
+        "first_plan_only": False,
+        "goal_scoped_first_plan_only": True,
+        "rekey_frontier_on_stop": True,
+        "post_first_plan_max_calls": None,
+        "stall_expansions": 36,
+        "warmup_m0_expansions": 0,
+        "share_operator_results": True,
+        "restart_on_exhaustion": True,
+        "fast_linear_scoring": False,
         "skip_single_candidate": True,
         "local_offset_only": True,
         "calibrated_adaptive_gate": True,
@@ -3185,6 +3236,26 @@ SEARCH_ENGINES: dict[str, dict[str, Any]] = {
         "enable_fast_target_resolution": True,
         "enable_fast_strategy_heuristic": True,
     },
+    "optimized-s2-cinsl-symbolic": {
+        "resource_guard": "structural",
+        "reuse_operator_results": True,
+        "skip_duplicate_plan_verification": True,
+        "prune_redundant_root_actions": True,
+        "enable_action_equivalence_pruning": True,
+        "enable_prerequisite_intelligence": True,
+        "enable_advanced_compositions": True,
+        "enable_dependency_aware_heuristic": True,
+        "enable_strategy_aware_prereq_heuristic": True,
+        "enable_multigoal_prereq_sharing": True,
+        "preserve_multigoal_focus_across_plans": True,
+        "enable_lazy_pending_closure": True,
+        "enable_method_novelty_continuation": True,
+        "enable_certified_early_rejection": True,
+        "enable_fast_target_resolution": True,
+        "enable_fast_strategy_heuristic": True,
+        "enable_direct_witness_stage_b_cut": True,
+        "stage_b_progress_window": 128,
+    },
     "legacy-r1": {"resource_guard": "structural"},  # rollback without operator reuse, still concurrency-safe
     "legacy": {},  # R0 tracemalloc: process-global, BLIND under concurrent searches — single-request debugging only
 }
@@ -3305,6 +3376,7 @@ _ENGINE_RESET = {
     "enable_strategy_aware_prereq_heuristic": False,
     "enable_fast_target_resolution": False,
     "enable_fast_strategy_heuristic": False,
+    "enable_direct_witness_stage_b_cut": False,
     "disable_heuristic": False,
 }
 

@@ -11,8 +11,8 @@ from typing import Any
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 REPO_ROOT = BACKEND_DIR.parent
 RUNS_DIR = REPO_ROOT / "docs" / "evaluation" / "geometry" / "runs"
-GACLQ_TOOLS = RUNS_DIR / "semantic-presentation-integration-and-qualification" / "tools"
-SPCSC_FIXTURES = RUNS_DIR / "semantic-presentation-integration-and-qualification" / "fixtures"
+GACLQ_TOOLS = RUNS_DIR / "generalization-assurance-and-continual-learning-qualification" / "tools"
+SPCSC_DIR = RUNS_DIR / "semantic-presentation-contract-and-ss2-closure"
 CPPFV_DIR = RUNS_DIR / "construction-presentation-policy-final-validation"
 GCRPQ_DIR = RUNS_DIR / "generalized-construction-reliability-pedagogical-qualification"
 
@@ -88,7 +88,7 @@ def test_catches_exact_malformed_spcsc_meta_cone_dicts_preflight() -> None:
 
 def test_flags_spcsc_iq_05_dihedral_angle_out_of_scope_while_accepting_all_other_spcsc_cases() -> None:
     spcsc_pkg = json.loads(
-        (SPCSC_FIXTURES / "spcsc_internal_qualification_set.json").read_text(encoding="utf-8")
+        (SPCSC_DIR / "preregistered" / "spcsc_internal_qualification_set.json").read_text(encoding="utf-8")
     )
     cases = spcsc_pkg["cases"]
     assert len(cases) == 16
@@ -139,7 +139,7 @@ def test_accepts_all_valid_historical_gcrpq_and_cppfv_specs_across_all_4_spec_ki
 
 def test_declared_unsupported_boundary_mode_distinguishes_intentional_boundary_from_positive_mismatch() -> None:
     spcsc_pkg = json.loads(
-        (SPCSC_FIXTURES / "spcsc_internal_qualification_set.json").read_text(encoding="utf-8")
+        (SPCSC_DIR / "preregistered" / "spcsc_internal_qualification_set.json").read_text(encoding="utf-8")
     )
     iq05 = copy.deepcopy(next(c for c in spcsc_pkg["cases"] if c["case_id"] == "SPCSC_IQ_05_PYR_TRUE_OBTUSE_DIHEDRAL"))
 
@@ -168,7 +168,7 @@ def test_declared_unsupported_boundary_mode_distinguishes_intentional_boundary_f
 
 def test_cross_reference_tuple_float_metric_and_transformation_checks_and_4way_attribution() -> None:
     spcsc_pkg = json.loads(
-        (SPCSC_FIXTURES / "spcsc_internal_qualification_set.json").read_text(encoding="utf-8")
+        (SPCSC_DIR / "preregistered" / "spcsc_internal_qualification_set.json").read_text(encoding="utf-8")
     )
     by_id = {c["case_id"]: c for c in spcsc_pkg["cases"]}
 
@@ -237,7 +237,7 @@ def test_cross_reference_tuple_float_metric_and_transformation_checks_and_4way_a
 
 
 def test_gaclq_locked_evaluation_set_and_protocol_preflight_integrity() -> None:
-    gaclq_prereg = RUNS_DIR / "semantic-presentation-integration-and-qualification" / "fixtures"
+    gaclq_prereg = RUNS_DIR / "generalization-assurance-and-continual-learning-qualification" / "preregistered"
     set_path = gaclq_prereg / "gaclq_locked_evaluation_set.json"
     proto_path = gaclq_prereg / "gaclq_evaluation_protocol.json"
     assert set_path.is_file() and proto_path.is_file()

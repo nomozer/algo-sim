@@ -39,7 +39,7 @@ from app.simulation.geometry_functions.typed_fact_next import (  # noqa: E402
     parse_typed_fact_next_v2,
 )
 
-SPCSC_IQ_PATH = REPO_ROOT / "docs" / "evaluation" / "geometry" / "runs" / "semantic-presentation-integration-and-qualification" / "fixtures" / "spcsc_internal_qualification_set.json"
+SPCSC_IQ_PATH = SPCSC_DIR / "preregistered" / "spcsc_internal_qualification_set.json"
 EXPECTED_SPCSC_IQ_SHA256 = "111829488f18f1d9bf9b7c6edfce11a7c579a83f77e26c25f510168b879b3705"
 EXPECTED_REL98_SHA256 = "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580"
 EXPECTED_REL98_WEIGHTS_SHA256 = "3417fb2678a680d945e5b121e6b9a0455e6a63832c73aaff55b46b8d2a4b6bca"

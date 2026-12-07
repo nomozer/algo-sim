@@ -1,0 +1,267 @@
+{
+  "schema_version": "spcsc-screenshot-manifest/1",
+  "generated_at_utc": "2026-12-07T05:05:44.528Z",
+  "campaign": "semantic-presentation-contract-and-ss2-closure",
+  "smoke_total": 85,
+  "smoke_passed": 85,
+  "curated_png_count": 16,
+  "budget_max_pngs": 24,
+  "total_bytes": 5013283,
+  "total_mib": 4.781,
+  "budget_max_mib": 20,
+  "behavioral_checks": {
+    "live_sphere_4beat_animation": {
+      "case_id": "CPPFV_IH_04_PYR_CIRCUM_RTRI",
+      "sphere_object_id": "sph_out",
+      "sphere_step_idx": 8,
+      "equidistant_step_idx": 3,
+      "beat3_highlighted_ids": [
+        "O_base"
+      ],
+      "beat3_solid_main_excluded": true,
+      "distinct_progress_samples": [
+        0.05,
+        0.384,
+        0.604,
+        0.636,
+        0.663,
+        0.952,
+        1
+      ],
+      "sample_count": 8,
+      "early_captured": true,
+      "mid_captured": true,
+      "late_captured": true,
+      "settled_progress": 1,
+      "canvas_diff_early_mid": 0.000307,
+      "canvas_diff_mid_settled": 0.025262,
+      "canvas_diff_early_settled": 0.02498,
+      "passed": true
+    },
+    "ih17_plane_and_badge_lifecycle": {
+      "s_before": 2,
+      "s_active": 3,
+      "s_retired": 5,
+      "plane_labels_active": [
+        "(P)"
+      ],
+      "plane_labels_retired_aux_off": [],
+      "plane_labels_retired_aux_on": [
+        "(P)"
+      ],
+      "plane_labels_restored_back": [
+        "(P)"
+      ],
+      "p_visible_active": true,
+      "p_hidden_retired": true,
+      "p_shown_when_aux_on": true,
+      "p_restored_on_back": true,
+      "canvas_diff_retire": 0.004513,
+      "canvas_diff_aux_on": 0.000714,
+      "canvas_diff_back": 0,
+      "passed": true
+    },
+    "dihedral_and_obtuse_angle_focus": {
+      "ih16_has_120": true,
+      "ih16_has_supplement": true,
+      "ih16_has_ABCD": true,
+      "ih16_no_BAC": true,
+      "ih16_solid_main_excluded": true,
+      "iq04_has_ABCD_or_MNPQ": true,
+      "iq04_solid_main_excluded": true,
+      "iq06_no_superseded_helpers": true,
+      "iq06_solid_main_excluded": true,
+      "iq05_skipped_unrenderable": true,
+      "iq05_skip_reason": "UNSUPPORTED_OPERATOR_IN_FROZEN_PLANNER",
+      "passed": true
+    },
+    "symbol_center_multigoal_reversibility": {
+      "ih08_has_beta_text": true,
+      "ih08_has_beta_label": true,
+      "ih08_no_filler": true,
+      "ih10_has_tam_H": true,
+      "ih10_no_qua_H": true,
+      "ih10_restore_diff": 0,
+      "iq12_ind_p2": "Cách 2/3",
+      "iq12_ind_p1_back": "Cách 1/3",
+      "iq12_plan_switch_restore_diff": 0,
+      "ih13_autoplay_counter": "Bước 11/12",
+      "ih13_restore_diff": 0,
+      "passed": true
+    },
+    "teacher_step_editor_and_rbac": {
+      "edited_step_index": 5,
+      "valid_edit_committed_ok": true,
+      "premise_mutation_isolated_ok": true,
+      "premise_alert_text": "Chỉnh sửa này làm thay đổi giả thiết bài toán ban đầu nên được cô lập thử nghiệm, không ghi đè mô hình chuẩn và không đưa vào dữ liệu huấn luyện.",
+      "invalid_edit_rejected_ok": true,
+      "student_api_forbidden_status": 403,
+      "student_rbac_403_ok": true,
+      "console_error_count": 0,
+      "page_error_count": 0,
+      "passed": true
+    }
+  },
+  "items": [
+    {
+      "file": "visual/01_sphere_live_4beat_progression_sheet.png",
+      "kind": "grid",
+      "width": 1322,
+      "height": 944,
+      "bytes": 334646,
+      "sha256": "f2f40ad4a8cbeae97950bf1f0c103838d23431363946703ca54fc7a76a56bbf1",
+      "tag": "live_sphere_4beat",
+      "note": "Polled live from window.__geo3d_sphere_formation_state without progress override"
+    },
+    {
+      "file": "visual/02_ih17_plane_P_and_badge_lifecycle_sheet.png",
+      "kind": "grid",
+      "width": 1322,
+      "height": 944,
+      "bytes": 357883,
+      "sha256": "ae93ef74626999499e6c5084b9bbfa7073fa76ead8d5f36bceb582ed58edf6d6",
+      "tag": "ih17_lifecycle_badge",
+      "note": "(P) quad & .geo3d-nhan-mp hidden together at retired step (aux OFF), shown on Hình phụ ON, restored on scrub back"
+    },
+    {
+      "file": "visual/03_ih16_obtuse_dihedral_focus_hires.png",
+      "kind": "hires",
+      "width": 1280,
+      "height": 800,
+      "bytes": 156827,
+      "sha256": "48d51ebcdb838b06eb56e0cd7d79beabbe46f20780334bc03d7b34d0fd5536be",
+      "tag": "ih16_obtuse_hires",
+      "note": "Shows ∠BAD = 120°, 180° − ∠BAD, base plane (ABCD), no fabricated (BAC), and zero solid_main over-highlight"
+    },
+    {
+      "file": "visual/04_angle_focus_ih16_iq04_iq06_parity_sheet.png",
+      "kind": "grid",
+      "width": 1322,
+      "height": 944,
+      "bytes": 512657,
+      "sha256": "4a926c7ff2675fa8ac4dde63559d4a66f6340558e0b56161ab04f3965d5e6aaa",
+      "tag": "iq_angle_focus",
+      "note": "Two-ray linear dihedral/plane-angle focus without superseded helpers or solid_main over-highlight (IQ_05 unrenderable UNSUPPORTED_OPERATOR in frozen planner)"
+    },
+    {
+      "file": "visual/05_ih08_source_beta_and_no_filler_hires.png",
+      "kind": "hires",
+      "width": 1280,
+      "height": 800,
+      "bytes": 163607,
+      "sha256": "9005a388dee60e926e1776b5717941e517b4b8aa3ed614ff8ed561672bf0b760",
+      "tag": "ih08_source_symbol",
+      "note": "Source symbol (β) preserved across graph/canvas/badges and zero boilerplate continuity filler"
+    },
+    {
+      "file": "visual/06_ih10_cone_center_and_lifecycle_sheet.png",
+      "kind": "grid",
+      "width": 1322,
+      "height": 944,
+      "bytes": 397947,
+      "sha256": "9163346d80945b545af499efa10ce349560a879dcd6ed61f531f0abcbd71df53",
+      "tag": "ih10_center_lifecycle",
+      "note": "Says 'tâm H' instead of 'cắt tại H/qua H'; circumsphere helpers retired cleanly before section readout"
+    },
+    {
+      "file": "visual/07_pyr_3goal_lifecycle_and_reversibility_sheet.png",
+      "kind": "grid",
+      "width": 1322,
+      "height": 944,
+      "bytes": 406321,
+      "sha256": "6b59b3d550a963d946afbb5e3cae5c6326a7ddbb135b832e9b3190d72856fc56",
+      "tag": "ih13_lifecycle_reversibility",
+      "note": "Pyramid 3-goal: before aux -> active helper -> settled circumsphere retired -> autoplay/pause -> scrub back restored"
+    },
+    {
+      "file": "visual/08_iq12_cuboid_3goal_multiplan_sheet.png",
+      "kind": "grid",
+      "width": 1322,
+      "height": 944,
+      "bytes": 402846,
+      "sha256": "7fa3e6868001c31430fcad0b8df2d608735fbd7e60ba866b474f34cc8075e4e4",
+      "tag": "iq12_multiplan",
+      "note": "Cuboid 3-goal stepping plus Plan 1 <-> Plan 2 deterministic switching"
+    },
+    {
+      "file": "visual/09_skew_provenance_collision_zero_leak_sheet.png",
+      "kind": "grid",
+      "width": 1322,
+      "height": 520,
+      "bytes": 211894,
+      "sha256": "6f04dff7f01c16fcd4d02e97423fd41de94668e05ec0d332f9faee2f4f949a34",
+      "tag": "zero_leak_collision",
+      "note": "Both scenes retain verified given lengths in prose while strictly hiding derived target values"
+    },
+    {
+      "file": "visual/10_teacher_equiv_committed_hires.png",
+      "kind": "hires",
+      "width": 1280,
+      "height": 800,
+      "bytes": 143295,
+      "sha256": "8a38c7f100965b7384f438eb82a6e94fa241bee35a237c4e028cdfd5209a1875",
+      "tag": "teacher_equiv_committed",
+      "note": "Teacher valid equivalent step edit committed via ASGI VACL verifier"
+    },
+    {
+      "file": "visual/11_teacher_premise_mutated_isolated_hires.png",
+      "kind": "hires",
+      "width": 1280,
+      "height": 800,
+      "bytes": 139732,
+      "sha256": "e61a8e8d5a1e485c3bbdac745af158c8fb468f6e71eec4132e78c6e49dd2fc1c",
+      "tag": "teacher_premise_mutated",
+      "note": "Live inline Vietnamese isolation message: 'Chỉnh sửa này làm thay đổi giả thiết bài toán ban đầu nên được cô lập thử nghiệm...'"
+    },
+    {
+      "file": "visual/12_teacher_invalid_rejected_hires.png",
+      "kind": "hires",
+      "width": 1280,
+      "height": 800,
+      "bytes": 137802,
+      "sha256": "8bae7ab8eb949d8544371ca6a243d583383367f1132d4c97bfe52a982794807b",
+      "tag": "teacher_invalid_rejected",
+      "note": "Invalid nonexistent segment SM/SZ = 1/2 rejected inline with HTTP 422"
+    },
+    {
+      "file": "visual/13_sample_vs_generated_circumsphere_parity_sheet.png",
+      "kind": "grid",
+      "width": 1322,
+      "height": 520,
+      "bytes": 281916,
+      "sha256": "30b1fa0ffeb045189f3a81d0036cee2399c617ee3489cbc9a98a1db09874cec7",
+      "tag": "sample_parity_circ",
+      "note": "Settled circumsphere with helpers retired identically across static official sample and generated pyramid"
+    },
+    {
+      "file": "visual/14_spcsc_qual_gallery_01_07_sheet.png",
+      "kind": "grid",
+      "width": 1556,
+      "height": 768,
+      "bytes": 462394,
+      "sha256": "fb781f498d30df49c9cbf3b305ba7239ab7173d63f02eaa808caaf3b437426d6",
+      "tag": "qual_gallery_1",
+      "note": "Student Chromium final captures for renderable Qualification Cases 01–04 & 06–07 (IQ_05 skipped: planner UNSUPPORTED_OPERATOR)"
+    },
+    {
+      "file": "visual/15_spcsc_qual_gallery_08_13_sheet.png",
+      "kind": "grid",
+      "width": 1556,
+      "height": 768,
+      "bytes": 479956,
+      "sha256": "e5ddf1410c5c521bf0977b2d8cf68ee209a0d286d86277fcc7abbfdc3ac41b05",
+      "tag": "qual_gallery_2",
+      "note": "Student Chromium final captures for Qualification Cases 08–13"
+    },
+    {
+      "file": "visual/16_spcsc_qual_gallery_14_and_diag_sheet.png",
+      "kind": "grid",
+      "width": 1242,
+      "height": 894,
+      "bytes": 423560,
+      "sha256": "711c63a94b66bd95824da20fba5f21f579683a53326cc875b63d5a4634f6caba",
+      "tag": "qual_gallery_3",
+      "note": "Completes 13/13 renderable positive qualification visual coverage alongside key CPPFV diagnostic fixes"
+    }
+  ]
+}

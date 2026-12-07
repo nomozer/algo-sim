@@ -40,8 +40,8 @@ GACLQ_FIXTURE = (
     / "evaluation"
     / "geometry"
     / "runs"
-    / "semantic-presentation-integration-and-qualification"
-    / "fixtures"
+    / "generalization-assurance-and-continual-learning-qualification"
+    / "preregistered"
     / "gaclq_locked_evaluation_set.json"
 )
 CPPFV_FIXTURE = (

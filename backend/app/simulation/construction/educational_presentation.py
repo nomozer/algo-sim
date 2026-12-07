@@ -4124,11 +4124,16 @@ def validate_student_presentation_output(
         _fail("STEP_COPY_SEMANTIC_MISALIGNMENT", "step_copy_semantic_alignment", align_detail)
 
     # 15. multi_goal_readout_completeness
-    qty_ids = {str(o.get("id")) for o in objs if o.get("type") == "quantity" and o.get("id")}
+    all_goal_qty_ids = {str(o.get("id")) for o in objs if o.get("type") == "quantity" and o.get("id")}
+    qty_ids = {
+        str(o.get("id"))
+        for o in objs
+        if o.get("type") == "quantity" and o.get("id") and not o.get("witness_only")
+    }
     emitted_readouts = {str(rid) for st in steps for rid in (st.get("readout_ids") or ()) if str(rid)}
     mg_ok = qty_ids <= emitted_readouts
     mg_detail = f"missing_readouts={sorted(qty_ids - emitted_readouts)}" if not mg_ok else ""
-    if mg_ok and len(emitted_readouts) >= 2:
+    if mg_ok and (len(emitted_readouts) >= 2 or len(all_goal_qty_ids) >= 2):
         for st in steps:
             agg = st.get("active_goal_groups")
             if not isinstance(agg, list) or len(agg) == 0:

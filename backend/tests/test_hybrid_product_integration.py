@@ -50,9 +50,12 @@ def isolated_sqlite_db(tmp_path, monkeypatch):
     test_engine.dispose()
 
 
-def _post(text: str, client=DOCKER_BRIDGE_CLIENT):
+def _post(text: str, client=DOCKER_BRIDGE_CLIENT, *, role=None):
+    from app.accounts.policy import Role
     from tests.route_client import route_client
-    return route_client(app, client=client).post("/api/analyze", json={"input": {"type": "text", "content": text}})
+    return route_client(app, role=(role if role is not None else Role.TEACHER), client=client).post(
+        "/api/analyze", json={"input": {"type": "text", "content": text}}
+    )
 
 
 def _gemini_ok_body(payload: dict) -> dict:
@@ -114,7 +117,7 @@ def test_staging_replay_serves_docker_bridge_client_with_explicit_simulated_mark
     monkeypatch.setenv("HYBRID_ROUTE_MODE", "staging-replay")
     first = _post(prism["problem_text"], client=DOCKER_BRIDGE_CLIENT)
     assert first.status_code == 200
-    assert first.headers["cache-control"] == "no-store"
+    assert "no-store" in first.headers["cache-control"]
     assert first.headers["x-algosim-cache"] == "miss"
     body = first.json()
     assert body["schema_version"] == "hybrid-route-d-simulation/4"

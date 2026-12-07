@@ -1,0 +1,3703 @@
+{
+  "schema_version": "gaclq-continual-learning-qualification/1",
+  "campaign_id": "generalization-assurance-and-continual-learning-qualification",
+  "campaign_code": "GACLQ",
+  "stage": "Stage-C",
+  "generated_at_utc": "2026-12-07T06:44:02.280103+00:00",
+  "stage_b_candidate_lock_provenance": {
+    "tested_source_identity_ref": "<RUN_DIR>/preregistered/tested_source_identity.json",
+    "tested_source_identity_sha256": "5eee3650f039a79f1ce053000bc2f72d9ddb27635bf3dccbc11f423a832c851d",
+    "stage_a_vacl_audit_ref": "<GACLQ_WORK>/stage_a/vacl_and_continual_learning_audit.json",
+    "stage_a_vacl_audit_sha256": "7fbeabd2bc7dd803fa11bc5e2c8aeab6d20fb209b47cba6ca809756fd605fa75",
+    "base_commit": "09720a2307698be5920e7f4e20ec5306bee3693e",
+    "head_commit_at_lock": "09720a2307698be5920e7f4e20ec5306bee3693e",
+    "git_diff_app_src_sha256": "62afd73a284bf0a38bf7018164065f349848299924454d7d8d7578bde465b365",
+    "gaclq_locked_evaluation_set_sha256": "10f860e26504c639d057fa43dc6650c20899c012b4bbe9e1575aa17054c3b712",
+    "gaclq_evaluation_protocol_sha256": "b3abb753465317e4f74168709a5668af25f90e4dfed96a83f47f89ce8186a893",
+    "zero_post_lock_code_drift_verified": true,
+    "rel98_artifact_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+    "rel98_weights_sha256": "3417fb2678a680d945e5b121e6b9a0455e6a63832c73aaff55b46b8d2a4b6bca",
+    "operator_contract_hash_v2": "be5d09cbf387319c",
+    "runtime_defaults": {
+      "cache_version": "166",
+      "default_search_engine": "optimized",
+      "default_model2_policy_profile": "v5_shipped",
+      "axo_vacl_mode": "off",
+      "default_vacl_mode": "off",
+      "student_training_allowed": false,
+      "authorized_training_roles": [
+        "admin",
+        "teacher"
+      ]
+    },
+    "training_candidate_status": {
+      "precondition_gate_verdict": "INSUFFICIENT_ELIGIBLE_FEEDBACK",
+      "new_candidate_trained": false,
+      "active_model2": "CPSEQ + Rel98 (frozen)",
+      "continual_learning_effectiveness": "CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED"
+    },
+    "owned_vacl_and_feedback_file_sha256": {
+      "backend/app/simulation/geometry_functions/step_editor.py": "13428c71641b370dc95adc584a269b121be47dafc2eb3f15c386d0ffa57de52a",
+      "backend/app/simulation/construction/vacl/edit_bridge.py": "563ff28e9c6d1f7e6fe5274a3c6e3e184c175181cf4eb69c5a7db5353cf22b2c",
+      "backend/tests/test_gaclq_vacl_and_feedback_qualification.py": "514a45b7176f4778bfc4466fc2b100cd6484bef34ae634c9171f04297a58cc4c"
+    }
+  },
+  "executive_verdict": {
+    "section_11_teacher_admin_feedback_pipeline": "QUALIFIED_AND_VERIFIED",
+    "section_12_continual_learning_precondition_gate": "INSUFFICIENT_ELIGIBLE_FEEDBACK",
+    "section_13_continual_learning_effectiveness": "CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED",
+    "new_model2_candidate_trained_in_gaclq": false,
+    "active_research_model2": "CPSEQ + Rel98 (frozen)",
+    "production_default_policy_profile": "v5_shipped",
+    "production_vacl_mode": "off"
+  },
+  "section_11_teacher_admin_feedback_verification": {
+    "real_bug_discovered_and_remediated": {
+      "bug_id": "GACLQ-VACL-BUG-01",
+      "severity": "HIGH",
+      "status": "REMEDIATED_AND_VERIFIED",
+      "root_cause_locations": [
+        {
+          "file_ref": "<WT01>/backend/app/simulation/geometry_functions/step_editor.py",
+          "lines": "1141-1153, 1548-1586, 1767-1782, 2638-2647",
+          "defect": "_hydrate_object_value only hydrated scalar coef/parse_exact quantities, returning None for angle quantities (exact.cos_sq), intersection-line quantities (exact.line_key), section-construction quantities (exact.area), and point-resolution quantities (exact.xyz). In _compute_geometric_equivalence, `b_q <= set(a_mem.keys())` failed whenever such a goal existed, falsely marking unchanged rebuilds as `GEOMETRY_MUTATED` (`before_after_diff.changed=True`), and causing HTTP `feedback_dataset.classify_edit_semantic_class` to mislabel valid angle/line wording edits as `PREMISE_MUTATING_EXPLORATORY`."
+        },
+        {
+          "file_ref": "<WT01>/backend/app/simulation/construction/vacl/edit_bridge.py",
+          "lines": "856, 907, 912-919",
+          "defect": "Trusted raw `before_after_diff.changed` without verifying structural/geometric change and lacked phrasing-only vs method-equivalent separation. Prior to fix, 7/104 pure wording-only edits on `development_185` (`method_cost_comparison=None`) leaked into `VERIFIED_CORRECTION` (`preference_training_eligible=True`), and `S2_32_righttri34_12_multigoal_dist_dihedral` (`step_4`) emitted 2 98D Model 2 preference pairs from a pure wording-only edit; non-NO_OP phrasing-only rebuilds were also misattributed to `MODEL2` instead of `PRESENTATION`."
+        }
+      ],
+      "surgical_fix_summary": [
+        "Hydrated all 6 Scene3D quantity exact schemas (`coef`, `cos_sq`, `line_key`, `area`, `xyz`, symbolic fallback) and added exact downstream recomputation + sync for `angle_*`, `construct_intersection_line`, and `construct_section` goals in `step_editor.py` (`0` unhydrated non-null quantities across all 424 SS2 pool cases).",
+        "Added `_is_phrasing_only_edit` + defense-in-depth `diff_changed` check in `vacl/edit_bridge.py`: unforced phrasing-only edits (`identical target types and geometric dependency inputs, zero net geometry change`) are classified as `VERIFIED_EQUIVALENT_ALTERNATIVE` with `failure_attribution='PRESENTATION'`, `diagnostic_code='PHRASING_ONLY_EQUIVALENT'`, `eligible=False`, `preference_training_eligible=False`, `exclusion_reason='PHRASING_ONLY_NOT_MODEL2_PREFERENCE'`."
+      ],
+      "post_fix_empirical_verification_dev185": {
+        "total_wording_only_edits_tested": 119,
+        "verified_phrasing_only_count": 77,
+        "preference_leak_count": 0,
+        "http_premise_mutation_false_positive_count": 0,
+        "classification_breakdown": {
+          "VERIFIED_EQUIVALENT_ALTERNATIVE|PRESENTATION|PHRASING_ONLY_EQUIVALENT|pref=False": 77,
+          "UNSUPPORTED_CONTRACT|REGISTRY_CONTRACT|UNSUPPORTED_DOWNSTREAM_RECOMPUTE|pref=False": 21,
+          "VERIFICATION_INCONCLUSIVE|KERNEL_VERIFIER|MISSING_OBJECT_PROVENANCE|pref=False": 17,
+          "VERIFIED_INVALID|KERNEL_VERIFIER|DOWNSTREAM_CIRCUMSCRIBED_SPHERE_BROKEN|pref=False": 1,
+          "GEOMETRY_MUTATED|PRESENTATION|EXPLORATORY_PREMISE_OR_GOAL_MUTATION|pref=False": 3
+        },
+        "s2_32_multigoal_regression_check": {
+          "case_id": "S2_32_righttri34_12_multigoal_dist_dihedral",
+          "step_id": "step_4",
+          "instruction": "Hạ hình chiếu vuông góc H của A lên (SBC)",
+          "classification": "VERIFIED_EQUIVALENT_ALTERNATIVE",
+          "failure_attribution": "PRESENTATION",
+          "diagnostic_code": "PHRASING_ONLY_EQUIVALENT",
+          "eligible": false,
+          "preference_training_eligible": false,
+          "preference_pairs_emitted": 0,
+          "excluded_reason": "PHRASING_ONLY_NOT_MODEL2_PREFERENCE"
+        }
+      }
+    },
+    "end_to_end_chain_verification": {
+      "isolated_test_suite_ref": "<WT01>/backend/tests/test_gaclq_vacl_and_feedback_qualification.py",
+      "all_stages_verified": [
+        "1. Teacher/Admin edit & RBAC trust gate (HTTP cookie session + VACL HMAC TrustedActorContext)",
+        "2. Deterministic zero-LLM Vietnamese step semantic parsing",
+        "3. Source premise & pending-premise preservation check",
+        "4. Exact Kernel (Fraction/Radical/Gram) L0-L4 & continuity verification",
+        "5. Topological downstream dependency & goal quantity re-verification",
+        "6. 5-way semantic feedback classification & failure attribution",
+        "7. Automatic server training eligibility without mandatory manual admin approval",
+        "8. PII field stripping, regex PII blocking & actor pseudonymization",
+        "9. Exact/paraphrase deduplication, reverse-preference conflict quarantine & protected holdout blocking",
+        "10. Isolated candidate snapshot training & preregistered champion-challenger evaluation"
+      ]
+    },
+    "five_minimum_edit_categories_matrix": [
+      {
+        "category_id": "(a)",
+        "category_name": "phrasing_or_wording_only_edit",
+        "representative_cases": [
+          "P75_01_dpp_rect_pyr (scalar distance)",
+          "S2_32_righttri34_12_multigoal_dist_dihedral (multi-goal distance + dihedral cos_sq)",
+          "P75_23_int_mid_sq (intersection_line line_key)",
+          "P75_42_sph_rtri_r (perpendicular bisector plane)"
+        ],
+        "vacl_classification": "VERIFIED_EQUIVALENT_ALTERNATIVE",
+        "failure_attribution": "PRESENTATION",
+        "diagnostic_code": "PHRASING_ONLY_EQUIVALENT",
+        "eligible": false,
+        "preference_training_eligible": false,
+        "preference_pairs_emitted": 0,
+        "http_feedback_semantic_class": "METHOD_EQUIVALENT_VALID",
+        "verified": true
+      },
+      {
+        "category_id": "(b)",
+        "category_name": "method_equivalent_construction_edit",
+        "representative_cases": [
+          "P75_01_dpp_rect_pyr: projecting E onto line KF instead of plane (KFG) (`created_ids=['line_K_F']`, identical exact foot Vec3 & distance)"
+        ],
+        "vacl_classification": "VERIFIED_EQUIVALENT_ALTERNATIVE",
+        "failure_attribution": "MODEL2",
+        "diagnostic_code": "EQUIVALENT_CONSTRUCTION_METHOD",
+        "eligible": true,
+        "preference_training_eligible": false,
+        "preference_pairs_emitted": 0,
+        "manual_admin_approval_required": false,
+        "verified": true
+      },
+      {
+        "category_id": "(c)",
+        "category_name": "alternative_construction_plan_or_corrective_action_proposal",
+        "representative_cases": [
+          "P75_44_sph_sq_vol (unforced `method_cost_comparison=None` auxiliary helper mutation preserving all premises & exact goal -> VERIFIED_CORRECTION)",
+          "P75_46_mg_cuboid (multi-candidate pre-action state recovery + counterfactual search rollout verification -> 98D preference pairs)"
+        ],
+        "vacl_classification": "VERIFIED_CORRECTION",
+        "failure_attribution": "MODEL2",
+        "diagnostic_code": "VERIFIED_CORRECTIVE_EDIT",
+        "eligible": true,
+        "preference_training_eligible": true,
+        "manual_admin_approval_required": false,
+        "verified": true
+      },
+      {
+        "category_id": "(d)",
+        "category_name": "mathematically_invalid_edit",
+        "representative_cases": [
+          "P75_01_dpp_rect_pyr invalid midpoint claim on projection target submitted by BOTH verified Teacher and Admin accounts"
+        ],
+        "vacl_classification": "VERIFIED_INVALID",
+        "failure_attribution": "KERNEL_VERIFIER",
+        "canonical_scene_overwritten": false,
+        "eligible": false,
+        "preference_training_eligible": false,
+        "negative_validation_eligible": true,
+        "eligibility_status": "DIAGNOSTIC_AND_NEGATIVE_VALIDATION_ONLY",
+        "preference_pairs_emitted": 0,
+        "verified": true
+      },
+      {
+        "category_id": "(e)",
+        "category_name": "premise_mutating_exploratory_edit",
+        "representative_cases": [
+          "P75_57_deep_ratio_dpl (`TI/TM=1/4` premise point I mutated to midpoint of TM)",
+          "P75_60_deep_centroid_ang (centroid mutated to midpoint -> downstream angle cos_sq recomputed & flagged in mutated_downstream_ids)"
+        ],
+        "vacl_classification": "GEOMETRY_MUTATED",
+        "diagnostic_code": "EXPLORATORY_PREMISE_OR_GOAL_MUTATION",
+        "http_feedback_semantic_class": "PREMISE_MUTATING_EXPLORATORY",
+        "http_acceptance_status": "EXPLORATORY_PREMISE_MUTATED",
+        "http_dataset_eligibility": "INELIGIBLE_PREMISE_MUTATED",
+        "promotion_blocked_error": "CANNOT_PROMOTE_PREMISE_MUTATING_EDIT",
+        "eligible": false,
+        "preference_training_eligible": false,
+        "preference_pairs_emitted": 0,
+        "verified": true
+      }
+    ],
+    "rbac_privacy_dedup_conflict_and_holdout_controls": {
+      "teacher_admin_rbac_allowed": true,
+      "student_http_status_code": 403,
+      "unauthenticated_http_status_code": 401,
+      "pending_or_suspended_teacher_http_status_code": 403,
+      "student_vacl_rejection_code": "STUDENT_TRAINING_DISABLED",
+      "downstream_dependency_reverification_verified": true,
+      "pii_metadata_stripping_verified": true,
+      "unredacted_pii_payload_blocked_code": "PII_DETECTED",
+      "duplicate_and_paraphrase_suppression_code": "DUPLICATE_FEEDBACK",
+      "conflicting_teacher_edits_quarantine_code": "CONFLICT_QUARANTINED",
+      "uncertain_and_resource_limited_excluded": true,
+      "manual_admin_approval_required_for_clear_auto_verified": false,
+      "protected_holdout_and_eval_ids_blocked_code": "PROTECTED_EVALUATION_EXCLUDED"
+    }
+  },
+  "section_12_continual_learning_precondition_audit": {
+    "available_feedback_corpus_inventory": {
+      "backend_algosim_db": {
+        "exists": true,
+        "step_edit_revisions": 0,
+        "verified_step_feedback": 0
+      },
+      "ss2_curator_databases": [
+        {
+          "sqlite_ref": "<SS2_STORAGE>/ecq-working/cycle2_rbac_editor/rbac_adversarial_curator.sqlite3",
+          "raw_feedback_events": 1,
+          "eligible_preference_samples": 2,
+          "unique_eligible_problem_groups": 1,
+          "distinct_structural_families": 1,
+          "quarantined_records": 2,
+          "actor_roles": [
+            "teacher"
+          ],
+          "source_kinds": [
+            "isolated_vacl_edit"
+          ],
+          "provenance_class": "SYNTHETIC_DEV185_HARNESS_PROBE",
+          "real_human_teacher_admin_records": 0
+        },
+        {
+          "sqlite_ref": "<SS2_STORAGE>/ecq-working/cycle4_calibration/curator.sqlite3",
+          "raw_feedback_events": 17,
+          "eligible_preference_samples": 35,
+          "unique_eligible_problem_groups": 17,
+          "distinct_structural_families": 3,
+          "quarantined_records": 0,
+          "actor_roles": [
+            "admin",
+            "teacher"
+          ],
+          "source_kinds": [
+            "isolated_vacl_edit"
+          ],
+          "provenance_class": "SYNTHETIC_DEV185_HARNESS_PROBE",
+          "real_human_teacher_admin_records": 0
+        },
+        {
+          "sqlite_ref": "<SS2_STORAGE>/ecq-working/cycle4_orch/curator.sqlite3",
+          "raw_feedback_events": 17,
+          "eligible_preference_samples": 35,
+          "unique_eligible_problem_groups": 17,
+          "distinct_structural_families": 3,
+          "quarantined_records": 0,
+          "actor_roles": [
+            "admin",
+            "teacher"
+          ],
+          "source_kinds": [
+            "isolated_vacl_edit"
+          ],
+          "provenance_class": "SYNTHETIC_DEV185_HARNESS_PROBE",
+          "real_human_teacher_admin_records": 0
+        },
+        {
+          "sqlite_ref": "<SS2_STORAGE>/ucp-working/vacl_diag/curator.sqlite3",
+          "raw_feedback_events": 11,
+          "eligible_preference_samples": 23,
+          "unique_eligible_problem_groups": 11,
+          "distinct_structural_families": 3,
+          "quarantined_records": 0,
+          "actor_roles": [
+            "admin",
+            "teacher"
+          ],
+          "source_kinds": [
+            "isolated_vacl_edit"
+          ],
+          "provenance_class": "SYNTHETIC_DEV185_HARNESS_PROBE",
+          "real_human_teacher_admin_records": 0
+        },
+        {
+          "sqlite_ref": "<SS2_STORAGE>/vacl-working/cycle4_closed_loop/l12/curator.sqlite3",
+          "raw_feedback_events": 6,
+          "eligible_preference_samples": 13,
+          "unique_eligible_problem_groups": 6,
+          "distinct_structural_families": 3,
+          "quarantined_records": 0,
+          "actor_roles": [
+            "teacher"
+          ],
+          "source_kinds": [
+            "isolated_vacl_edit"
+          ],
+          "provenance_class": "SYNTHETIC_DEV185_HARNESS_PROBE",
+          "real_human_teacher_admin_records": 0
+        },
+        {
+          "sqlite_ref": "<SS2_STORAGE>/vacl-working/cycle4_closed_loop/l4_crash/curator.sqlite3",
+          "raw_feedback_events": 4,
+          "eligible_preference_samples": 7,
+          "unique_eligible_problem_groups": 4,
+          "distinct_structural_families": 3,
+          "quarantined_records": 0,
+          "actor_roles": [
+            "teacher"
+          ],
+          "source_kinds": [
+            "isolated_vacl_edit"
+          ],
+          "provenance_class": "SYNTHETIC_DEV185_HARNESS_PROBE",
+          "real_human_teacher_admin_records": 0
+        }
+      ],
+      "total_real_human_teacher_admin_records": 0
+    },
+    "proposed_production_scheduler_policy": {
+      "policy_id": "vacl-proposed-production-policy/1",
+      "policy_role": "PROPOSED_PRODUCTION_HYPOTHESIS",
+      "min_unique_groups": 25,
+      "min_distinct_families": 4,
+      "min_novel_groups_since_last_train": 10,
+      "preserve_rel98_replay_balance": true
+    },
+    "six_mandatory_preconditions": [
+      {
+        "precondition_id": "P1",
+        "requirement": "Authentic non-synthetic Teacher/Admin feedback records present (never fabricate synthetic data and call it real Teacher feedback)",
+        "met": false,
+        "observed": "0 real human Teacher/Admin feedback rows in `<WT01>/backend/algosim.db` (`step_edit_revisions=0`, `verified_step_feedback=0`) and 0 real classroom rows across `<SS2_STORAGE>/*.sqlite3` (all 17 ECQCLQ / 11 UCPFSQ / 6 VACL rows are `SYNTHETIC_DEV185_HARNESS_PROBE` generated via `_node_to_vi_edit`)."
+      },
+      {
+        "precondition_id": "P2",
+        "requirement": "Minimum eligible problem-group volume (>=25 unique groups, >=10 novel groups) and structural family diversity (>=4 families)",
+        "met": false,
+        "observed": "0 real eligible groups (`INSUFFICIENT_UNIQUE_GROUPS`); even prior synthetic `development_185` probes peaked at 17 unique groups across 3 families (< 25 groups and < 4 families)."
+      },
+      {
+        "precondition_id": "P3",
+        "requirement": "Strict mechanical disjointness from all protected holdouts and evaluation sets (`Holdout150`, `Fresh56`, `ECQ-32`, `GCRPQ`, `CPPFV`, `SPCSC`, `AMOCL dev_val`, `holdout69`, `H-1`)",
+        "met": true,
+        "observed": "Mechanically enforced by `VACLCuratorStore.is_protected_problem` across case IDs, structural group keys, and normalized text SHA-256 hashes before ingestion."
+      },
+      {
+        "precondition_id": "P4",
+        "requirement": "Server-side exact L0-L4 verification, premise/goal preservation, phrasing-only exclusion, and counterfactual cost-dominance rollout filtering",
+        "met": true,
+        "observed": "Verified end-to-end including GACLQ-VACL-BUG-01 remediation (`0/119` wording-only preference leaks; `77/77` verified phrasing-only edits excluded as `PRESENTATION`)."
+      },
+      {
+        "precondition_id": "P5",
+        "requirement": "Non-saturated weakness signal where baseline Model 2 (`Rel98`) exhibits recoverable search suboptimality",
+        "met": false,
+        "observed": "Frozen `CPSEQ + Rel98` already solves `50/50` Fresh56, `120/120` Holdout150, `28/28` ECQ-32, and `121/131` train_dev; synthetic `development_185` edits re-confirm actions `Rel98` already ranks top-1."
+      },
+      {
+        "precondition_id": "P6",
+        "requirement": "Bit-exact balanced historical replay parity (`306` groups / `788` pairs) and isolated champion-challenger rejection/rollback gate",
+        "met": true,
+        "observed": "`verify_rel98_trainer_parity` reproduces `Rel98` weights with `max_abs_weight_diff = 0.0`; isolated registry + 9 rollback triggers verified."
+      }
+    ],
+    "new_continual_training_decision": "HALTED_BEFORE_TRAINING",
+    "halt_reason_code": "INSUFFICIENT_ELIGIBLE_FEEDBACK",
+    "synthetic_fabrication_performed": false,
+    "protected_holdout_touched_for_training": false
+  },
+  "section_13_five_state_separation_and_comparative_qualification": {
+    "five_distinct_continual_learning_states": {
+      "1_pipeline_operational": {
+        "status": true,
+        "evidence": "All 10 stages (RBAC, HMAC receipts, zero-LLM semantic parse, exact L0-L4 + downstream angle/line/scalar recompute, phrasing-only exclusion, 98D counterfactual preference bridge, SQLite curator dedup/conflict/PII/holdout gates, crash-recoverable single-job orchestrator, balanced replay trainer parity, 9 rollback triggers) pass automated verification."
+      },
+      "2_feedback_data_eligible": {
+        "status": false,
+        "verdict_code": "INSUFFICIENT_ELIGIBLE_FEEDBACK",
+        "evidence": "0 real human Teacher/Admin feedback records exist; historical synthetic `development_185` probes (17 ECQ / 11 UCP / 6 VACL) are both synthetic and below the preregistered 25-group / 4-family production threshold."
+      },
+      "3_weights_changed": {
+        "status": true,
+        "scope": "ISOLATED_CANDIDATES_ONLY_FROZEN_REL98_UNTOUCHED",
+        "evidence": "Isolated candidate training deterministically updates `weights_sha256` away from `Rel98` (`3417fb26...` -> `f081387c...` in VACL L1, `e2b1d688...` in ECQ Cfg1, `8e4e640a...` in ECQ Cfg3, `dca01602...` in UCP ProximalAnchored, and `tr_rcp.weights_sha256 != 3417fb26...` in isolated unit-test sandbox) while frozen `Rel98` file SHA-256 (`efc30dde...`) remains byte-identical."
+      },
+      "4_model_genuinely_improved": {
+        "status": false,
+        "verdict_code": "CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED",
+        "evidence": "Under matched `CPSEQ` engine (`W=128`, `work_units=4096`, strict L0-L3 replay), frozen `CPSEQ + Rel98` achieves 59/61/0 first-plan expansion W/T/L over `M0` on Holdout150 (`-3.442` mean delta), 8/42/0 on Fresh56 (`-0.920`), and 7/21/0 on ECQ-32 (`-1.071`), whereas ALL 4 prior continual-learning challengers achieve `0` solve wins and `0` first-plan expansion wins over `CPSEQ + Rel98` across all 4 cohorts (`0/50` Fresh56, `0/120` Holdout150, `0/28` ECQ-32, `0/50` UCP-BlindDev-54) and tie or regress AMOCL `dev_val` pairwise ranking (`0.8667 -> 0.7333 / 0.8667 / 0.7333 / 0.8000`)."
+      },
+      "5_model_qualified_for_adoption": {
+        "status": false,
+        "evidence": "All challengers fail `L1_meaningful_gain_on_independent_eval` (`promote_eligible=False`). `AXO_VACL_MODE` remains `'off'`, `DEFAULT_MODEL2_POLICY_PROFILE` remains `'v5_shipped'`, and `Rel98` (`efc30dde...`) remains frozen."
+      }
+    },
+    "matched_evaluation_protocol": {
+      "search_engine": "optimized-s2-cpseq-stage-b-progress",
+      "stage_b_progress_window": 128,
+      "work_units": 4096,
+      "max_plans": 3,
+      "max_depth": 8,
+      "max_expanded_states": 250,
+      "max_candidate_operators": 600,
+      "strict_l0_l3_node_replay": true
+    },
+    "amocl_dev_val_pairwise_ranking": {
+      "CPSEQ_Rel98_Frozen": {
+        "groups": 35,
+        "pairs": 90,
+        "top1_acc": 0.8286,
+        "pair_acc": 0.8667,
+        "score_wall_ms": 0.966
+      },
+      "VACL_L1_Challenger": {
+        "groups": 35,
+        "pairs": 90,
+        "top1_acc": 0.6571,
+        "pair_acc": 0.7333,
+        "score_wall_ms": 0.701
+      },
+      "ECQ_Cfg1_FeedbackOnly": {
+        "groups": 35,
+        "pairs": 90,
+        "top1_acc": 0.8286,
+        "pair_acc": 0.8667,
+        "score_wall_ms": 0.468
+      },
+      "ECQ_Cfg3_BalancedReplay": {
+        "groups": 35,
+        "pairs": 90,
+        "top1_acc": 0.6571,
+        "pair_acc": 0.7333,
+        "score_wall_ms": 0.459
+      },
+      "UCP_ProximalAnchored": {
+        "groups": 35,
+        "pairs": 90,
+        "top1_acc": 0.8286,
+        "pair_acc": 0.8,
+        "score_wall_ms": 0.604
+      }
+    },
+    "cohort_summary_metrics": {
+      "Fresh56": {
+        "M0_CPSEQ": {
+          "artifact_ref": "none (zero-policy CPSEQ baseline)",
+          "artifact_sha256": null,
+          "weights_sha256": null,
+          "model_key": "M0_CPSEQ",
+          "total_cases": 56,
+          "positive_cases": 50,
+          "negative_cases": 6,
+          "solved_positive_count": 50,
+          "solve_rate": 1.0,
+          "correct_refusal_count": 6,
+          "correct_refusal_rate": 1.0,
+          "mean_first_plan_expansions": 4.7,
+          "median_first_plan_expansions": 3.0,
+          "mean_total_expansions": 8.34,
+          "median_total_expansions": 6.0,
+          "mean_method_diversity": 1.32,
+          "mean_aux_count": 5.16,
+          "l0_l3_strict_replay_rate": 1.0,
+          "wall_s": 1.112
+        },
+        "CPSEQ_Rel98_Frozen": {
+          "artifact_ref": "<WT01>/backend/app/simulation/construction/policy_artifacts/axo-construction-policy-unified-rel98-candidate.json",
+          "artifact_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+          "weights_sha256": "3417fb2678a680d945e5b121e6b9a0455e6a63832c73aaff55b46b8d2a4b6bca",
+          "model_key": "CPSEQ_Rel98_Frozen",
+          "total_cases": 56,
+          "positive_cases": 50,
+          "negative_cases": 6,
+          "solved_positive_count": 50,
+          "solve_rate": 1.0,
+          "correct_refusal_count": 6,
+          "correct_refusal_rate": 1.0,
+          "mean_first_plan_expansions": 3.78,
+          "median_first_plan_expansions": 3.0,
+          "mean_total_expansions": 7.6,
+          "median_total_expansions": 6.0,
+          "mean_method_diversity": 1.32,
+          "mean_aux_count": 5.16,
+          "l0_l3_strict_replay_rate": 1.0,
+          "wall_s": 1.057
+        },
+        "VACL_L1_Challenger": {
+          "artifact_ref": "<SS2_STORAGE>/vacl-working/cycle4_closed_loop/l12/orchestrator/candidates/vacl_job_73f7d607d0a2_8b037a1da4fa.json",
+          "artifact_sha256": "8b037a1da4fa26108c91a4f1db753a9cc0468218992d875d0827d59bdcabdad8",
+          "weights_sha256": "f081387c0f5caa6a393edc259684aa3ea1e0168329871eeff4630fca7c16d977",
+          "model_key": "VACL_L1_Challenger",
+          "total_cases": 56,
+          "positive_cases": 50,
+          "negative_cases": 6,
+          "solved_positive_count": 50,
+          "solve_rate": 1.0,
+          "correct_refusal_count": 6,
+          "correct_refusal_rate": 1.0,
+          "mean_first_plan_expansions": 3.78,
+          "median_first_plan_expansions": 3.0,
+          "mean_total_expansions": 7.6,
+          "median_total_expansions": 6.0,
+          "mean_method_diversity": 1.32,
+          "mean_aux_count": 5.16,
+          "l0_l3_strict_replay_rate": 1.0,
+          "wall_s": 0.947
+        },
+        "ECQ_Cfg1_FeedbackOnly": {
+          "artifact_ref": "<SS2_STORAGE>/ecq-working/cycle4_orch/orchestrator/candidates/vacl_job_15653f85dc9f_506fe235a73d.json",
+          "artifact_sha256": "506fe235a73df32a5f257abde39269afc5ed435d5b702a2e930da690aa6b08d8",
+          "weights_sha256": "e2b1d68845edfe3aba39b481dfd899f8c0d2e662d19d0edb4cb5d72aa6e409eb",
+          "model_key": "ECQ_Cfg1_FeedbackOnly",
+          "total_cases": 56,
+          "positive_cases": 50,
+          "negative_cases": 6,
+          "solved_positive_count": 50,
+          "solve_rate": 1.0,
+          "correct_refusal_count": 6,
+          "correct_refusal_rate": 1.0,
+          "mean_first_plan_expansions": 3.78,
+          "median_first_plan_expansions": 3.0,
+          "mean_total_expansions": 7.6,
+          "median_total_expansions": 6.0,
+          "mean_method_diversity": 1.32,
+          "mean_aux_count": 5.16,
+          "l0_l3_strict_replay_rate": 1.0,
+          "wall_s": 1.025
+        },
+        "ECQ_Cfg3_BalancedReplay": {
+          "artifact_ref": "<SS2_STORAGE>/ecq-working/cycle4_calibration/candidates/cfg3_balanced_full_replay_conservative/cfg3_balanced_full_replay_conservative_c5fa28a88521.json",
+          "artifact_sha256": "c5fa28a88521efca3356a90a0f93ed1a18996dd049a4fa8acf715b8b02c68917",
+          "weights_sha256": "8e4e640aaafe01ddd40d6a5f5c6ec2b54a51a6ca3510b7d0557177bc7066646e",
+          "model_key": "ECQ_Cfg3_BalancedReplay",
+          "total_cases": 56,
+          "positive_cases": 50,
+          "negative_cases": 6,
+          "solved_positive_count": 50,
+          "solve_rate": 1.0,
+          "correct_refusal_count": 6,
+          "correct_refusal_rate": 1.0,
+          "mean_first_plan_expansions": 3.78,
+          "median_first_plan_expansions": 3.0,
+          "mean_total_expansions": 7.6,
+          "median_total_expansions": 6.0,
+          "mean_method_diversity": 1.32,
+          "mean_aux_count": 5.16,
+          "l0_l3_strict_replay_rate": 1.0,
+          "wall_s": 1.101
+        },
+        "UCP_ProximalAnchored": {
+          "artifact_ref": "<SS2_STORAGE>/ucp-working/vacl_diag/cand_prox/ucp_proximal_anchored_c359ba7f6485.json",
+          "artifact_sha256": "c359ba7f6485d339b99b1518f2ada61437eb414f9baac6aa7b94332448092fb6",
+          "weights_sha256": "dca0160292f7f29b98f0d4a19e0068b8cdb6fe4ac869e7e93403e659089911ee",
+          "model_key": "UCP_ProximalAnchored",
+          "total_cases": 56,
+          "positive_cases": 50,
+          "negative_cases": 6,
+          "solved_positive_count": 50,
+          "solve_rate": 1.0,
+          "correct_refusal_count": 6,
+          "correct_refusal_rate": 1.0,
+          "mean_first_plan_expansions": 3.78,
+          "median_first_plan_expansions": 3.0,
+          "mean_total_expansions": 7.6,
+          "median_total_expansions": 6.0,
+          "mean_method_diversity": 1.32,
+          "mean_aux_count": 5.16,
+          "l0_l3_strict_replay_rate": 1.0,
+          "wall_s": 1.28
+        }
+      },
+      "Holdout150": {
+        "M0_CPSEQ": {
+          "artifact_ref": "none (zero-policy CPSEQ baseline)",
+          "artifact_sha256": null,
+          "weights_sha256": null,
+          "model_key": "M0_CPSEQ",
+          "total_cases": 150,
+          "positive_cases": 120,
+          "negative_cases": 30,
+          "solved_positive_count": 120,
+          "solve_rate": 1.0,
+          "correct_refusal_count": 30,
+          "correct_refusal_rate": 1.0,
+          "mean_first_plan_expansions": 9.083,
+          "median_first_plan_expansions": 6.0,
+          "mean_total_expansions": 14.575,
+          "median_total_expansions": 10.0,
+          "mean_method_diversity": 1.617,
+          "mean_aux_count": 8.317,
+          "l0_l3_strict_replay_rate": 1.0,
+          "wall_s": 5.462
+        },
+        "CPSEQ_Rel98_Frozen": {
+          "artifact_ref": "<WT01>/backend/app/simulation/construction/policy_artifacts/axo-construction-policy-unified-rel98-candidate.json",
+          "artifact_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+          "weights_sha256": "3417fb2678a680d945e5b121e6b9a0455e6a63832c73aaff55b46b8d2a4b6bca",
+          "model_key": "CPSEQ_Rel98_Frozen",
+          "total_cases": 150,
+          "positive_cases": 120,
+          "negative_cases": 30,
+          "solved_positive_count": 120,
+          "solve_rate": 1.0,
+          "correct_refusal_count": 30,
+          "correct_refusal_rate": 1.0,
+          "mean_first_plan_expansions": 5.642,
+          "median_first_plan_expansions": 5.0,
+          "mean_total_expansions": 12.9,
+          "median_total_expansions": 10.0,
+          "mean_method_diversity": 1.617,
+          "mean_aux_count": 8.317,
+          "l0_l3_strict_replay_rate": 1.0,
+          "wall_s": 6.482
+        },
+        "VACL_L1_Challenger": {
+          "artifact_ref": "<SS2_STORAGE>/vacl-working/cycle4_closed_loop/l12/orchestrator/candidates/vacl_job_73f7d607d0a2_8b037a1da4fa.json",
+          "artifact_sha256": "8b037a1da4fa26108c91a4f1db753a9cc0468218992d875d0827d59bdcabdad8",
+          "weights_sha256": "f081387c0f5caa6a393edc259684aa3ea1e0168329871eeff4630fca7c16d977",
+          "model_key": "VACL_L1_Challenger",
+          "total_cases": 150,
+          "positive_cases": 120,
+          "negative_cases": 30,
+          "solved_positive_count": 120,
+          "solve_rate": 1.0,
+          "correct_refusal_count": 30,
+          "correct_refusal_rate": 1.0,
+          "mean_first_plan_expansions": 5.642,
+          "median_first_plan_expansions": 5.0,
+          "mean_total_expansions": 12.7,
+          "median_total_expansions": 10.0,
+          "mean_method_diversity": 1.617,
+          "mean_aux_count": 8.317,
+          "l0_l3_strict_replay_rate": 1.0,
+          "wall_s": 6.607
+        },
+        "ECQ_Cfg1_FeedbackOnly": {
+          "artifact_ref": "<SS2_STORAGE>/ecq-working/cycle4_orch/orchestrator/candidates/vacl_job_15653f85dc9f_506fe235a73d.json",
+          "artifact_sha256": "506fe235a73df32a5f257abde39269afc5ed435d5b702a2e930da690aa6b08d8",
+          "weights_sha256": "e2b1d68845edfe3aba39b481dfd899f8c0d2e662d19d0edb4cb5d72aa6e409eb",
+          "model_key": "ECQ_Cfg1_FeedbackOnly",
+          "total_cases": 150,
+          "positive_cases": 120,
+          "negative_cases": 30,
+          "solved_positive_count": 120,
+          "solve_rate": 1.0,
+          "correct_refusal_count": 30,
+          "correct_refusal_rate": 1.0,
+          "mean_first_plan_expansions": 5.642,
+          "median_first_plan_expansions": 5.0,
+          "mean_total_expansions": 12.833,
+          "median_total_expansions": 10.0,
+          "mean_method_diversity": 1.617,
+          "mean_aux_count": 8.317,
+          "l0_l3_strict_replay_rate": 1.0,
+          "wall_s": 5.657
+        },
+        "ECQ_Cfg3_BalancedReplay": {
+          "artifact_ref": "<SS2_STORAGE>/ecq-working/cycle4_calibration/candidates/cfg3_balanced_full_replay_conservative/cfg3_balanced_full_replay_conservative_c5fa28a88521.json",
+          "artifact_sha256": "c5fa28a88521efca3356a90a0f93ed1a18996dd049a4fa8acf715b8b02c68917",
+          "weights_sha256": "8e4e640aaafe01ddd40d6a5f5c6ec2b54a51a6ca3510b7d0557177bc7066646e",
+          "model_key": "ECQ_Cfg3_BalancedReplay",
+          "total_cases": 150,
+          "positive_cases": 120,
+          "negative_cases": 30,
+          "solved_positive_count": 120,
+          "solve_rate": 1.0,
+          "correct_refusal_count": 30,
+          "correct_refusal_rate": 1.0,
+          "mean_first_plan_expansions": 5.642,
+          "median_first_plan_expansions": 5.0,
+          "mean_total_expansions": 12.833,
+          "median_total_expansions": 10.0,
+          "mean_method_diversity": 1.617,
+          "mean_aux_count": 8.317,
+          "l0_l3_strict_replay_rate": 1.0,
+          "wall_s": 5.151
+        },
+        "UCP_ProximalAnchored": {
+          "artifact_ref": "<SS2_STORAGE>/ucp-working/vacl_diag/cand_prox/ucp_proximal_anchored_c359ba7f6485.json",
+          "artifact_sha256": "c359ba7f6485d339b99b1518f2ada61437eb414f9baac6aa7b94332448092fb6",
+          "weights_sha256": "dca0160292f7f29b98f0d4a19e0068b8cdb6fe4ac869e7e93403e659089911ee",
+          "model_key": "UCP_ProximalAnchored",
+          "total_cases": 150,
+          "positive_cases": 120,
+          "negative_cases": 30,
+          "solved_positive_count": 120,
+          "solve_rate": 1.0,
+          "correct_refusal_count": 30,
+          "correct_refusal_rate": 1.0,
+          "mean_first_plan_expansions": 5.642,
+          "median_first_plan_expansions": 5.0,
+          "mean_total_expansions": 12.9,
+          "median_total_expansions": 10.0,
+          "mean_method_diversity": 1.617,
+          "mean_aux_count": 8.317,
+          "l0_l3_strict_replay_rate": 1.0,
+          "wall_s": 6.007
+        }
+      },
+      "ECQ_Independent_32": {
+        "M0_CPSEQ": {
+          "artifact_ref": "none (zero-policy CPSEQ baseline)",
+          "artifact_sha256": null,
+          "weights_sha256": null,
+          "model_key": "M0_CPSEQ",
+          "total_cases": 32,
+          "positive_cases": 28,
+          "negative_cases": 4,
+          "solved_positive_count": 28,
+          "solve_rate": 1.0,
+          "correct_refusal_count": 4,
+          "correct_refusal_rate": 1.0,
+          "mean_first_plan_expansions": 5.0,
+          "median_first_plan_expansions": 4.0,
+          "mean_total_expansions": 9.607,
+          "median_total_expansions": 6.0,
+          "mean_method_diversity": 1.643,
+          "mean_aux_count": 4.75,
+          "l0_l3_strict_replay_rate": 1.0,
+          "wall_s": 0.963
+        },
+        "CPSEQ_Rel98_Frozen": {
+          "artifact_ref": "<WT01>/backend/app/simulation/construction/policy_artifacts/axo-construction-policy-unified-rel98-candidate.json",
+          "artifact_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+          "weights_sha256": "3417fb2678a680d945e5b121e6b9a0455e6a63832c73aaff55b46b8d2a4b6bca",
+          "model_key": "CPSEQ_Rel98_Frozen",
+          "total_cases": 32,
+          "positive_cases": 28,
+          "negative_cases": 4,
+          "solved_positive_count": 28,
+          "solve_rate": 1.0,
+          "correct_refusal_count": 4,
+          "correct_refusal_rate": 1.0,
+          "mean_first_plan_expansions": 3.929,
+          "median_first_plan_expansions": 4.0,
+          "mean_total_expansions": 9.607,
+          "median_total_expansions": 6.0,
+          "mean_method_diversity": 1.643,
+          "mean_aux_count": 4.75,
+          "l0_l3_strict_replay_rate": 1.0,
+          "wall_s": 0.75
+        },
+        "VACL_L1_Challenger": {
+          "artifact_ref": "<SS2_STORAGE>/vacl-working/cycle4_closed_loop/l12/orchestrator/candidates/vacl_job_73f7d607d0a2_8b037a1da4fa.json",
+          "artifact_sha256": "8b037a1da4fa26108c91a4f1db753a9cc0468218992d875d0827d59bdcabdad8",
+          "weights_sha256": "f081387c0f5caa6a393edc259684aa3ea1e0168329871eeff4630fca7c16d977",
+          "model_key": "VACL_L1_Challenger",
+          "total_cases": 32,
+          "positive_cases": 28,
+          "negative_cases": 4,
+          "solved_positive_count": 28,
+          "solve_rate": 1.0,
+          "correct_refusal_count": 4,
+          "correct_refusal_rate": 1.0,
+          "mean_first_plan_expansions": 3.929,
+          "median_first_plan_expansions": 4.0,
+          "mean_total_expansions": 9.607,
+          "median_total_expansions": 6.0,
+          "mean_method_diversity": 1.643,
+          "mean_aux_count": 4.75,
+          "l0_l3_strict_replay_rate": 1.0,
+          "wall_s": 0.579
+        },
+        "ECQ_Cfg1_FeedbackOnly": {
+          "artifact_ref": "<SS2_STORAGE>/ecq-working/cycle4_orch/orchestrator/candidates/vacl_job_15653f85dc9f_506fe235a73d.json",
+          "artifact_sha256": "506fe235a73df32a5f257abde39269afc5ed435d5b702a2e930da690aa6b08d8",
+          "weights_sha256": "e2b1d68845edfe3aba39b481dfd899f8c0d2e662d19d0edb4cb5d72aa6e409eb",
+          "model_key": "ECQ_Cfg1_FeedbackOnly",
+          "total_cases": 32,
+          "positive_cases": 28,
+          "negative_cases": 4,
+          "solved_positive_count": 28,
+          "solve_rate": 1.0,
+          "correct_refusal_count": 4,
+          "correct_refusal_rate": 1.0,
+          "mean_first_plan_expansions": 3.929,
+          "median_first_plan_expansions": 4.0,
+          "mean_total_expansions": 9.607,
+          "median_total_expansions": 6.0,
+          "mean_method_diversity": 1.643,
+          "mean_aux_count": 4.75,
+          "l0_l3_strict_replay_rate": 1.0,
+          "wall_s": 0.692
+        },
+        "ECQ_Cfg3_BalancedReplay": {
+          "artifact_ref": "<SS2_STORAGE>/ecq-working/cycle4_calibration/candidates/cfg3_balanced_full_replay_conservative/cfg3_balanced_full_replay_conservative_c5fa28a88521.json",
+          "artifact_sha256": "c5fa28a88521efca3356a90a0f93ed1a18996dd049a4fa8acf715b8b02c68917",
+          "weights_sha256": "8e4e640aaafe01ddd40d6a5f5c6ec2b54a51a6ca3510b7d0557177bc7066646e",
+          "model_key": "ECQ_Cfg3_BalancedReplay",
+          "total_cases": 32,
+          "positive_cases": 28,
+          "negative_cases": 4,
+          "solved_positive_count": 28,
+          "solve_rate": 1.0,
+          "correct_refusal_count": 4,
+          "correct_refusal_rate": 1.0,
+          "mean_first_plan_expansions": 3.929,
+          "median_first_plan_expansions": 4.0,
+          "mean_total_expansions": 9.607,
+          "median_total_expansions": 6.0,
+          "mean_method_diversity": 1.643,
+          "mean_aux_count": 4.75,
+          "l0_l3_strict_replay_rate": 1.0,
+          "wall_s": 0.946
+        },
+        "UCP_ProximalAnchored": {
+          "artifact_ref": "<SS2_STORAGE>/ucp-working/vacl_diag/cand_prox/ucp_proximal_anchored_c359ba7f6485.json",
+          "artifact_sha256": "c359ba7f6485d339b99b1518f2ada61437eb414f9baac6aa7b94332448092fb6",
+          "weights_sha256": "dca0160292f7f29b98f0d4a19e0068b8cdb6fe4ac869e7e93403e659089911ee",
+          "model_key": "UCP_ProximalAnchored",
+          "total_cases": 32,
+          "positive_cases": 28,
+          "negative_cases": 4,
+          "solved_positive_count": 28,
+          "solve_rate": 1.0,
+          "correct_refusal_count": 4,
+          "correct_refusal_rate": 1.0,
+          "mean_first_plan_expansions": 3.929,
+          "median_first_plan_expansions": 4.0,
+          "mean_total_expansions": 9.607,
+          "median_total_expansions": 6.0,
+          "mean_method_diversity": 1.643,
+          "mean_aux_count": 4.75,
+          "l0_l3_strict_replay_rate": 1.0,
+          "wall_s": 0.951
+        }
+      },
+      "UCP_BlindDev_54": {
+        "M0_CPSEQ": {
+          "artifact_ref": "none (zero-policy CPSEQ baseline)",
+          "artifact_sha256": null,
+          "weights_sha256": null,
+          "model_key": "M0_CPSEQ",
+          "total_cases": 54,
+          "positive_cases": 54,
+          "negative_cases": 0,
+          "solved_positive_count": 50,
+          "solve_rate": 0.9259,
+          "correct_refusal_count": 0,
+          "correct_refusal_rate": 1.0,
+          "mean_first_plan_expansions": 2.759,
+          "median_first_plan_expansions": 2.0,
+          "mean_total_expansions": 27.389,
+          "median_total_expansions": 8.0,
+          "mean_method_diversity": 1.66,
+          "mean_aux_count": 5.8,
+          "l0_l3_strict_replay_rate": 1.0,
+          "wall_s": 4.14
+        },
+        "CPSEQ_Rel98_Frozen": {
+          "artifact_ref": "<WT01>/backend/app/simulation/construction/policy_artifacts/axo-construction-policy-unified-rel98-candidate.json",
+          "artifact_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+          "weights_sha256": "3417fb2678a680d945e5b121e6b9a0455e6a63832c73aaff55b46b8d2a4b6bca",
+          "model_key": "CPSEQ_Rel98_Frozen",
+          "total_cases": 54,
+          "positive_cases": 54,
+          "negative_cases": 0,
+          "solved_positive_count": 50,
+          "solve_rate": 0.9259,
+          "correct_refusal_count": 0,
+          "correct_refusal_rate": 1.0,
+          "mean_first_plan_expansions": 2.63,
+          "median_first_plan_expansions": 2.0,
+          "mean_total_expansions": 29.611,
+          "median_total_expansions": 8.0,
+          "mean_method_diversity": 1.68,
+          "mean_aux_count": 5.78,
+          "l0_l3_strict_replay_rate": 1.0,
+          "wall_s": 4.832
+        },
+        "VACL_L1_Challenger": {
+          "artifact_ref": "<SS2_STORAGE>/vacl-working/cycle4_closed_loop/l12/orchestrator/candidates/vacl_job_73f7d607d0a2_8b037a1da4fa.json",
+          "artifact_sha256": "8b037a1da4fa26108c91a4f1db753a9cc0468218992d875d0827d59bdcabdad8",
+          "weights_sha256": "f081387c0f5caa6a393edc259684aa3ea1e0168329871eeff4630fca7c16d977",
+          "model_key": "VACL_L1_Challenger",
+          "total_cases": 54,
+          "positive_cases": 54,
+          "negative_cases": 0,
+          "solved_positive_count": 50,
+          "solve_rate": 0.9259,
+          "correct_refusal_count": 0,
+          "correct_refusal_rate": 1.0,
+          "mean_first_plan_expansions": 2.63,
+          "median_first_plan_expansions": 2.0,
+          "mean_total_expansions": 28.537,
+          "median_total_expansions": 8.0,
+          "mean_method_diversity": 1.68,
+          "mean_aux_count": 5.78,
+          "l0_l3_strict_replay_rate": 1.0,
+          "wall_s": 4.355
+        },
+        "ECQ_Cfg1_FeedbackOnly": {
+          "artifact_ref": "<SS2_STORAGE>/ecq-working/cycle4_orch/orchestrator/candidates/vacl_job_15653f85dc9f_506fe235a73d.json",
+          "artifact_sha256": "506fe235a73df32a5f257abde39269afc5ed435d5b702a2e930da690aa6b08d8",
+          "weights_sha256": "e2b1d68845edfe3aba39b481dfd899f8c0d2e662d19d0edb4cb5d72aa6e409eb",
+          "model_key": "ECQ_Cfg1_FeedbackOnly",
+          "total_cases": 54,
+          "positive_cases": 54,
+          "negative_cases": 0,
+          "solved_positive_count": 50,
+          "solve_rate": 0.9259,
+          "correct_refusal_count": 0,
+          "correct_refusal_rate": 1.0,
+          "mean_first_plan_expansions": 2.63,
+          "median_first_plan_expansions": 2.0,
+          "mean_total_expansions": 28.426,
+          "median_total_expansions": 8.0,
+          "mean_method_diversity": 1.68,
+          "mean_aux_count": 5.78,
+          "l0_l3_strict_replay_rate": 1.0,
+          "wall_s": 3.889
+        },
+        "ECQ_Cfg3_BalancedReplay": {
+          "artifact_ref": "<SS2_STORAGE>/ecq-working/cycle4_calibration/candidates/cfg3_balanced_full_replay_conservative/cfg3_balanced_full_replay_conservative_c5fa28a88521.json",
+          "artifact_sha256": "c5fa28a88521efca3356a90a0f93ed1a18996dd049a4fa8acf715b8b02c68917",
+          "weights_sha256": "8e4e640aaafe01ddd40d6a5f5c6ec2b54a51a6ca3510b7d0557177bc7066646e",
+          "model_key": "ECQ_Cfg3_BalancedReplay",
+          "total_cases": 54,
+          "positive_cases": 54,
+          "negative_cases": 0,
+          "solved_positive_count": 50,
+          "solve_rate": 0.9259,
+          "correct_refusal_count": 0,
+          "correct_refusal_rate": 1.0,
+          "mean_first_plan_expansions": 2.63,
+          "median_first_plan_expansions": 2.0,
+          "mean_total_expansions": 29.611,
+          "median_total_expansions": 8.0,
+          "mean_method_diversity": 1.68,
+          "mean_aux_count": 5.78,
+          "l0_l3_strict_replay_rate": 1.0,
+          "wall_s": 4.215
+        },
+        "UCP_ProximalAnchored": {
+          "artifact_ref": "<SS2_STORAGE>/ucp-working/vacl_diag/cand_prox/ucp_proximal_anchored_c359ba7f6485.json",
+          "artifact_sha256": "c359ba7f6485d339b99b1518f2ada61437eb414f9baac6aa7b94332448092fb6",
+          "weights_sha256": "dca0160292f7f29b98f0d4a19e0068b8cdb6fe4ac869e7e93403e659089911ee",
+          "model_key": "UCP_ProximalAnchored",
+          "total_cases": 54,
+          "positive_cases": 54,
+          "negative_cases": 0,
+          "solved_positive_count": 50,
+          "solve_rate": 0.9259,
+          "correct_refusal_count": 0,
+          "correct_refusal_rate": 1.0,
+          "mean_first_plan_expansions": 2.63,
+          "median_first_plan_expansions": 2.0,
+          "mean_total_expansions": 29.611,
+          "median_total_expansions": 8.0,
+          "mean_method_diversity": 1.68,
+          "mean_aux_count": 5.78,
+          "l0_l3_strict_replay_rate": 1.0,
+          "wall_s": 4.014
+        }
+      }
+    },
+    "per_case_win_tie_loss_distributions": {
+      "Fresh56": [
+        {
+          "candidate_a": "CPSEQ_Rel98_Frozen",
+          "reference_b": "M0_CPSEQ",
+          "positive_cases": 50,
+          "negative_cases": 6,
+          "negative_refusal_parity_count": 6,
+          "solve_outcome_wtl": {
+            "wins": 0,
+            "ties_both_solved": 50,
+            "ties_both_unsolved": 0,
+            "losses": 0,
+            "win_case_ids": [],
+            "loss_case_ids": []
+          },
+          "answer_parity_on_mutually_solved": {
+            "mutually_solved": 50,
+            "exact_answer_matches": 50,
+            "mismatches": []
+          },
+          "first_plan_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 8,
+            "ties_equal_expansions": 42,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": -0.92,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [
+              {
+                "case_id": "CPSEQ_R01_OBLANG_05",
+                "a": 5,
+                "b": 6,
+                "delta": -1
+              },
+              {
+                "case_id": "CPSEQ_R02_SKEWPAR_05",
+                "a": 4,
+                "b": 5,
+                "delta": -1
+              },
+              {
+                "case_id": "CPSEQ_R03_MGPRI_03",
+                "a": 9,
+                "b": 23,
+                "delta": -14
+              },
+              {
+                "case_id": "CPSEQ_R03_MGPRI_04",
+                "a": 9,
+                "b": 23,
+                "delta": -14
+              },
+              {
+                "case_id": "CPSEQ_R03_MGPYR_01",
+                "a": 7,
+                "b": 9,
+                "delta": -2
+              },
+              {
+                "case_id": "CPSEQ_R03_MGPYR_02",
+                "a": 7,
+                "b": 9,
+                "delta": -2
+              },
+              {
+                "case_id": "CPSEQ_R05_CIRCPRI_02",
+                "a": 8,
+                "b": 14,
+                "delta": -6
+              },
+              {
+                "case_id": "CPSEQ_R05_CIRCPYR_01",
+                "a": 8,
+                "b": 14,
+                "delta": -6
+              }
+            ],
+            "loss_examples": []
+          },
+          "total_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 5,
+            "ties_equal_expansions": 45,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": -0.74,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [
+              {
+                "case_id": "CPSEQ_R03_MGHEX_05",
+                "a": 9,
+                "b": 10,
+                "delta": -1
+              },
+              {
+                "case_id": "CPSEQ_R03_MGPRI_03",
+                "a": 19,
+                "b": 29,
+                "delta": -10
+              },
+              {
+                "case_id": "CPSEQ_R03_MGPRI_04",
+                "a": 19,
+                "b": 29,
+                "delta": -10
+              },
+              {
+                "case_id": "CPSEQ_R03_MGPYR_01",
+                "a": 14,
+                "b": 22,
+                "delta": -8
+              },
+              {
+                "case_id": "CPSEQ_R03_MGPYR_02",
+                "a": 14,
+                "b": 22,
+                "delta": -8
+              }
+            ],
+            "loss_examples": []
+          }
+        },
+        {
+          "candidate_a": "VACL_L1_Challenger",
+          "reference_b": "CPSEQ_Rel98_Frozen",
+          "positive_cases": 50,
+          "negative_cases": 6,
+          "negative_refusal_parity_count": 6,
+          "solve_outcome_wtl": {
+            "wins": 0,
+            "ties_both_solved": 50,
+            "ties_both_unsolved": 0,
+            "losses": 0,
+            "win_case_ids": [],
+            "loss_case_ids": []
+          },
+          "answer_parity_on_mutually_solved": {
+            "mutually_solved": 50,
+            "exact_answer_matches": 50,
+            "mismatches": []
+          },
+          "first_plan_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 0,
+            "ties_equal_expansions": 50,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": 0.0,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [],
+            "loss_examples": []
+          },
+          "total_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 0,
+            "ties_equal_expansions": 50,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": 0.0,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [],
+            "loss_examples": []
+          }
+        },
+        {
+          "candidate_a": "ECQ_Cfg1_FeedbackOnly",
+          "reference_b": "CPSEQ_Rel98_Frozen",
+          "positive_cases": 50,
+          "negative_cases": 6,
+          "negative_refusal_parity_count": 6,
+          "solve_outcome_wtl": {
+            "wins": 0,
+            "ties_both_solved": 50,
+            "ties_both_unsolved": 0,
+            "losses": 0,
+            "win_case_ids": [],
+            "loss_case_ids": []
+          },
+          "answer_parity_on_mutually_solved": {
+            "mutually_solved": 50,
+            "exact_answer_matches": 50,
+            "mismatches": []
+          },
+          "first_plan_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 0,
+            "ties_equal_expansions": 50,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": 0.0,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [],
+            "loss_examples": []
+          },
+          "total_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 0,
+            "ties_equal_expansions": 50,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": 0.0,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [],
+            "loss_examples": []
+          }
+        },
+        {
+          "candidate_a": "ECQ_Cfg3_BalancedReplay",
+          "reference_b": "CPSEQ_Rel98_Frozen",
+          "positive_cases": 50,
+          "negative_cases": 6,
+          "negative_refusal_parity_count": 6,
+          "solve_outcome_wtl": {
+            "wins": 0,
+            "ties_both_solved": 50,
+            "ties_both_unsolved": 0,
+            "losses": 0,
+            "win_case_ids": [],
+            "loss_case_ids": []
+          },
+          "answer_parity_on_mutually_solved": {
+            "mutually_solved": 50,
+            "exact_answer_matches": 50,
+            "mismatches": []
+          },
+          "first_plan_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 0,
+            "ties_equal_expansions": 50,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": 0.0,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [],
+            "loss_examples": []
+          },
+          "total_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 0,
+            "ties_equal_expansions": 50,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": 0.0,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [],
+            "loss_examples": []
+          }
+        },
+        {
+          "candidate_a": "UCP_ProximalAnchored",
+          "reference_b": "CPSEQ_Rel98_Frozen",
+          "positive_cases": 50,
+          "negative_cases": 6,
+          "negative_refusal_parity_count": 6,
+          "solve_outcome_wtl": {
+            "wins": 0,
+            "ties_both_solved": 50,
+            "ties_both_unsolved": 0,
+            "losses": 0,
+            "win_case_ids": [],
+            "loss_case_ids": []
+          },
+          "answer_parity_on_mutually_solved": {
+            "mutually_solved": 50,
+            "exact_answer_matches": 50,
+            "mismatches": []
+          },
+          "first_plan_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 0,
+            "ties_equal_expansions": 50,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": 0.0,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [],
+            "loss_examples": []
+          },
+          "total_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 0,
+            "ties_equal_expansions": 50,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": 0.0,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [],
+            "loss_examples": []
+          }
+        },
+        {
+          "candidate_a": "VACL_L1_Challenger",
+          "reference_b": "M0_CPSEQ",
+          "positive_cases": 50,
+          "negative_cases": 6,
+          "negative_refusal_parity_count": 6,
+          "solve_outcome_wtl": {
+            "wins": 0,
+            "ties_both_solved": 50,
+            "ties_both_unsolved": 0,
+            "losses": 0,
+            "win_case_ids": [],
+            "loss_case_ids": []
+          },
+          "answer_parity_on_mutually_solved": {
+            "mutually_solved": 50,
+            "exact_answer_matches": 50,
+            "mismatches": []
+          },
+          "first_plan_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 8,
+            "ties_equal_expansions": 42,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": -0.92,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [
+              {
+                "case_id": "CPSEQ_R01_OBLANG_05",
+                "a": 5,
+                "b": 6,
+                "delta": -1
+              },
+              {
+                "case_id": "CPSEQ_R02_SKEWPAR_05",
+                "a": 4,
+                "b": 5,
+                "delta": -1
+              },
+              {
+                "case_id": "CPSEQ_R03_MGPRI_03",
+                "a": 9,
+                "b": 23,
+                "delta": -14
+              },
+              {
+                "case_id": "CPSEQ_R03_MGPRI_04",
+                "a": 9,
+                "b": 23,
+                "delta": -14
+              },
+              {
+                "case_id": "CPSEQ_R03_MGPYR_01",
+                "a": 7,
+                "b": 9,
+                "delta": -2
+              },
+              {
+                "case_id": "CPSEQ_R03_MGPYR_02",
+                "a": 7,
+                "b": 9,
+                "delta": -2
+              },
+              {
+                "case_id": "CPSEQ_R05_CIRCPRI_02",
+                "a": 8,
+                "b": 14,
+                "delta": -6
+              },
+              {
+                "case_id": "CPSEQ_R05_CIRCPYR_01",
+                "a": 8,
+                "b": 14,
+                "delta": -6
+              }
+            ],
+            "loss_examples": []
+          },
+          "total_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 5,
+            "ties_equal_expansions": 45,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": -0.74,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [
+              {
+                "case_id": "CPSEQ_R03_MGHEX_05",
+                "a": 9,
+                "b": 10,
+                "delta": -1
+              },
+              {
+                "case_id": "CPSEQ_R03_MGPRI_03",
+                "a": 19,
+                "b": 29,
+                "delta": -10
+              },
+              {
+                "case_id": "CPSEQ_R03_MGPRI_04",
+                "a": 19,
+                "b": 29,
+                "delta": -10
+              },
+              {
+                "case_id": "CPSEQ_R03_MGPYR_01",
+                "a": 14,
+                "b": 22,
+                "delta": -8
+              },
+              {
+                "case_id": "CPSEQ_R03_MGPYR_02",
+                "a": 14,
+                "b": 22,
+                "delta": -8
+              }
+            ],
+            "loss_examples": []
+          }
+        },
+        {
+          "candidate_a": "ECQ_Cfg1_FeedbackOnly",
+          "reference_b": "M0_CPSEQ",
+          "positive_cases": 50,
+          "negative_cases": 6,
+          "negative_refusal_parity_count": 6,
+          "solve_outcome_wtl": {
+            "wins": 0,
+            "ties_both_solved": 50,
+            "ties_both_unsolved": 0,
+            "losses": 0,
+            "win_case_ids": [],
+            "loss_case_ids": []
+          },
+          "answer_parity_on_mutually_solved": {
+            "mutually_solved": 50,
+            "exact_answer_matches": 50,
+            "mismatches": []
+          },
+          "first_plan_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 8,
+            "ties_equal_expansions": 42,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": -0.92,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [
+              {
+                "case_id": "CPSEQ_R01_OBLANG_05",
+                "a": 5,
+                "b": 6,
+                "delta": -1
+              },
+              {
+                "case_id": "CPSEQ_R02_SKEWPAR_05",
+                "a": 4,
+                "b": 5,
+                "delta": -1
+              },
+              {
+                "case_id": "CPSEQ_R03_MGPRI_03",
+                "a": 9,
+                "b": 23,
+                "delta": -14
+              },
+              {
+                "case_id": "CPSEQ_R03_MGPRI_04",
+                "a": 9,
+                "b": 23,
+                "delta": -14
+              },
+              {
+                "case_id": "CPSEQ_R03_MGPYR_01",
+                "a": 7,
+                "b": 9,
+                "delta": -2
+              },
+              {
+                "case_id": "CPSEQ_R03_MGPYR_02",
+                "a": 7,
+                "b": 9,
+                "delta": -2
+              },
+              {
+                "case_id": "CPSEQ_R05_CIRCPRI_02",
+                "a": 8,
+                "b": 14,
+                "delta": -6
+              },
+              {
+                "case_id": "CPSEQ_R05_CIRCPYR_01",
+                "a": 8,
+                "b": 14,
+                "delta": -6
+              }
+            ],
+            "loss_examples": []
+          },
+          "total_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 5,
+            "ties_equal_expansions": 45,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": -0.74,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [
+              {
+                "case_id": "CPSEQ_R03_MGHEX_05",
+                "a": 9,
+                "b": 10,
+                "delta": -1
+              },
+              {
+                "case_id": "CPSEQ_R03_MGPRI_03",
+                "a": 19,
+                "b": 29,
+                "delta": -10
+              },
+              {
+                "case_id": "CPSEQ_R03_MGPRI_04",
+                "a": 19,
+                "b": 29,
+                "delta": -10
+              },
+              {
+                "case_id": "CPSEQ_R03_MGPYR_01",
+                "a": 14,
+                "b": 22,
+                "delta": -8
+              },
+              {
+                "case_id": "CPSEQ_R03_MGPYR_02",
+                "a": 14,
+                "b": 22,
+                "delta": -8
+              }
+            ],
+            "loss_examples": []
+          }
+        },
+        {
+          "candidate_a": "UCP_ProximalAnchored",
+          "reference_b": "M0_CPSEQ",
+          "positive_cases": 50,
+          "negative_cases": 6,
+          "negative_refusal_parity_count": 6,
+          "solve_outcome_wtl": {
+            "wins": 0,
+            "ties_both_solved": 50,
+            "ties_both_unsolved": 0,
+            "losses": 0,
+            "win_case_ids": [],
+            "loss_case_ids": []
+          },
+          "answer_parity_on_mutually_solved": {
+            "mutually_solved": 50,
+            "exact_answer_matches": 50,
+            "mismatches": []
+          },
+          "first_plan_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 8,
+            "ties_equal_expansions": 42,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": -0.92,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [
+              {
+                "case_id": "CPSEQ_R01_OBLANG_05",
+                "a": 5,
+                "b": 6,
+                "delta": -1
+              },
+              {
+                "case_id": "CPSEQ_R02_SKEWPAR_05",
+                "a": 4,
+                "b": 5,
+                "delta": -1
+              },
+              {
+                "case_id": "CPSEQ_R03_MGPRI_03",
+                "a": 9,
+                "b": 23,
+                "delta": -14
+              },
+              {
+                "case_id": "CPSEQ_R03_MGPRI_04",
+                "a": 9,
+                "b": 23,
+                "delta": -14
+              },
+              {
+                "case_id": "CPSEQ_R03_MGPYR_01",
+                "a": 7,
+                "b": 9,
+                "delta": -2
+              },
+              {
+                "case_id": "CPSEQ_R03_MGPYR_02",
+                "a": 7,
+                "b": 9,
+                "delta": -2
+              },
+              {
+                "case_id": "CPSEQ_R05_CIRCPRI_02",
+                "a": 8,
+                "b": 14,
+                "delta": -6
+              },
+              {
+                "case_id": "CPSEQ_R05_CIRCPYR_01",
+                "a": 8,
+                "b": 14,
+                "delta": -6
+              }
+            ],
+            "loss_examples": []
+          },
+          "total_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 5,
+            "ties_equal_expansions": 45,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": -0.74,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [
+              {
+                "case_id": "CPSEQ_R03_MGHEX_05",
+                "a": 9,
+                "b": 10,
+                "delta": -1
+              },
+              {
+                "case_id": "CPSEQ_R03_MGPRI_03",
+                "a": 19,
+                "b": 29,
+                "delta": -10
+              },
+              {
+                "case_id": "CPSEQ_R03_MGPRI_04",
+                "a": 19,
+                "b": 29,
+                "delta": -10
+              },
+              {
+                "case_id": "CPSEQ_R03_MGPYR_01",
+                "a": 14,
+                "b": 22,
+                "delta": -8
+              },
+              {
+                "case_id": "CPSEQ_R03_MGPYR_02",
+                "a": 14,
+                "b": 22,
+                "delta": -8
+              }
+            ],
+            "loss_examples": []
+          }
+        }
+      ],
+      "Holdout150": [
+        {
+          "candidate_a": "CPSEQ_Rel98_Frozen",
+          "reference_b": "M0_CPSEQ",
+          "positive_cases": 120,
+          "negative_cases": 30,
+          "negative_refusal_parity_count": 30,
+          "solve_outcome_wtl": {
+            "wins": 0,
+            "ties_both_solved": 120,
+            "ties_both_unsolved": 0,
+            "losses": 0,
+            "win_case_ids": [],
+            "loss_case_ids": []
+          },
+          "answer_parity_on_mutually_solved": {
+            "mutually_solved": 120,
+            "exact_answer_matches": 120,
+            "mismatches": []
+          },
+          "first_plan_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 59,
+            "ties_equal_expansions": 61,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": -3.442,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [
+              {
+                "case_id": "FIN_DEEP_ORTH_00",
+                "a": 5,
+                "b": 9,
+                "delta": -4
+              },
+              {
+                "case_id": "FIN_DEEP_ORTH_01",
+                "a": 5,
+                "b": 9,
+                "delta": -4
+              },
+              {
+                "case_id": "FIN_DEEP_ORTH_02",
+                "a": 5,
+                "b": 9,
+                "delta": -4
+              },
+              {
+                "case_id": "FIN_DEEP_ORTH_03",
+                "a": 5,
+                "b": 9,
+                "delta": -4
+              },
+              {
+                "case_id": "FIN_DEEP_ORTH_04",
+                "a": 5,
+                "b": 9,
+                "delta": -4
+              },
+              {
+                "case_id": "FIN_DEEP_ORTH_05",
+                "a": 5,
+                "b": 9,
+                "delta": -4
+              },
+              {
+                "case_id": "FIN_MG_PR_00",
+                "a": 9,
+                "b": 23,
+                "delta": -14
+              },
+              {
+                "case_id": "FIN_MG_PR_01",
+                "a": 9,
+                "b": 23,
+                "delta": -14
+              },
+              {
+                "case_id": "FIN_MG_PR_02",
+                "a": 9,
+                "b": 23,
+                "delta": -14
+              },
+              {
+                "case_id": "FIN_MG_PR_03",
+                "a": 9,
+                "b": 23,
+                "delta": -14
+              },
+              {
+                "case_id": "FIN_MG_PR_04",
+                "a": 9,
+                "b": 23,
+                "delta": -14
+              },
+              {
+                "case_id": "FIN_MG_PR_05",
+                "a": 9,
+                "b": 23,
+                "delta": -14
+              }
+            ],
+            "loss_examples": []
+          },
+          "total_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 20,
+            "ties_equal_expansions": 100,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": -1.675,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [
+              {
+                "case_id": "FIN_MG_PR_00",
+                "a": 19,
+                "b": 29,
+                "delta": -10
+              },
+              {
+                "case_id": "FIN_MG_PR_01",
+                "a": 19,
+                "b": 29,
+                "delta": -10
+              },
+              {
+                "case_id": "FIN_MG_PR_02",
+                "a": 19,
+                "b": 29,
+                "delta": -10
+              },
+              {
+                "case_id": "FIN_MG_PR_03",
+                "a": 20,
+                "b": 29,
+                "delta": -9
+              },
+              {
+                "case_id": "FIN_MG_PR_04",
+                "a": 20,
+                "b": 29,
+                "delta": -9
+              },
+              {
+                "case_id": "FIN_MG_PR_05",
+                "a": 20,
+                "b": 29,
+                "delta": -9
+              },
+              {
+                "case_id": "FIN_MG_PYR_00",
+                "a": 14,
+                "b": 22,
+                "delta": -8
+              },
+              {
+                "case_id": "FIN_MG_PYR_01",
+                "a": 14,
+                "b": 22,
+                "delta": -8
+              },
+              {
+                "case_id": "FIN_MG_PYR_02",
+                "a": 14,
+                "b": 22,
+                "delta": -8
+              },
+              {
+                "case_id": "FIN_MG_PYR_03",
+                "a": 14,
+                "b": 22,
+                "delta": -8
+              },
+              {
+                "case_id": "FIN_MG_PYR_04",
+                "a": 14,
+                "b": 22,
+                "delta": -8
+              },
+              {
+                "case_id": "FIN_MG_PYR_05",
+                "a": 14,
+                "b": 22,
+                "delta": -8
+              }
+            ],
+            "loss_examples": []
+          }
+        },
+        {
+          "candidate_a": "VACL_L1_Challenger",
+          "reference_b": "CPSEQ_Rel98_Frozen",
+          "positive_cases": 120,
+          "negative_cases": 30,
+          "negative_refusal_parity_count": 30,
+          "solve_outcome_wtl": {
+            "wins": 0,
+            "ties_both_solved": 120,
+            "ties_both_unsolved": 0,
+            "losses": 0,
+            "win_case_ids": [],
+            "loss_case_ids": []
+          },
+          "answer_parity_on_mutually_solved": {
+            "mutually_solved": 120,
+            "exact_answer_matches": 120,
+            "mismatches": []
+          },
+          "first_plan_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 0,
+            "ties_equal_expansions": 120,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": 0.0,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [],
+            "loss_examples": []
+          },
+          "total_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 8,
+            "ties_equal_expansions": 112,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": -0.2,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [
+              {
+                "case_id": "FIN_SKHT_RP_00",
+                "a": 16,
+                "b": 19,
+                "delta": -3
+              },
+              {
+                "case_id": "FIN_SKHT_RP_01",
+                "a": 16,
+                "b": 19,
+                "delta": -3
+              },
+              {
+                "case_id": "FIN_SKHT_RP_02",
+                "a": 16,
+                "b": 19,
+                "delta": -3
+              },
+              {
+                "case_id": "FIN_SKHT_RP_03",
+                "a": 16,
+                "b": 19,
+                "delta": -3
+              },
+              {
+                "case_id": "FIN_SKHT_RP_04",
+                "a": 16,
+                "b": 19,
+                "delta": -3
+              },
+              {
+                "case_id": "FIN_SKHT_RP_05",
+                "a": 16,
+                "b": 19,
+                "delta": -3
+              },
+              {
+                "case_id": "FIN_SKHT_RP_06",
+                "a": 16,
+                "b": 19,
+                "delta": -3
+              },
+              {
+                "case_id": "FIN_SKHT_RP_07",
+                "a": 16,
+                "b": 19,
+                "delta": -3
+              }
+            ],
+            "loss_examples": []
+          }
+        },
+        {
+          "candidate_a": "ECQ_Cfg1_FeedbackOnly",
+          "reference_b": "CPSEQ_Rel98_Frozen",
+          "positive_cases": 120,
+          "negative_cases": 30,
+          "negative_refusal_parity_count": 30,
+          "solve_outcome_wtl": {
+            "wins": 0,
+            "ties_both_solved": 120,
+            "ties_both_unsolved": 0,
+            "losses": 0,
+            "win_case_ids": [],
+            "loss_case_ids": []
+          },
+          "answer_parity_on_mutually_solved": {
+            "mutually_solved": 120,
+            "exact_answer_matches": 120,
+            "mismatches": []
+          },
+          "first_plan_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 0,
+            "ties_equal_expansions": 120,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": 0.0,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [],
+            "loss_examples": []
+          },
+          "total_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 8,
+            "ties_equal_expansions": 112,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": -0.067,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [
+              {
+                "case_id": "FIN_SKHT_RP_00",
+                "a": 18,
+                "b": 19,
+                "delta": -1
+              },
+              {
+                "case_id": "FIN_SKHT_RP_01",
+                "a": 18,
+                "b": 19,
+                "delta": -1
+              },
+              {
+                "case_id": "FIN_SKHT_RP_02",
+                "a": 18,
+                "b": 19,
+                "delta": -1
+              },
+              {
+                "case_id": "FIN_SKHT_RP_03",
+                "a": 18,
+                "b": 19,
+                "delta": -1
+              },
+              {
+                "case_id": "FIN_SKHT_RP_04",
+                "a": 18,
+                "b": 19,
+                "delta": -1
+              },
+              {
+                "case_id": "FIN_SKHT_RP_05",
+                "a": 18,
+                "b": 19,
+                "delta": -1
+              },
+              {
+                "case_id": "FIN_SKHT_RP_06",
+                "a": 18,
+                "b": 19,
+                "delta": -1
+              },
+              {
+                "case_id": "FIN_SKHT_RP_07",
+                "a": 18,
+                "b": 19,
+                "delta": -1
+              }
+            ],
+            "loss_examples": []
+          }
+        },
+        {
+          "candidate_a": "ECQ_Cfg3_BalancedReplay",
+          "reference_b": "CPSEQ_Rel98_Frozen",
+          "positive_cases": 120,
+          "negative_cases": 30,
+          "negative_refusal_parity_count": 30,
+          "solve_outcome_wtl": {
+            "wins": 0,
+            "ties_both_solved": 120,
+            "ties_both_unsolved": 0,
+            "losses": 0,
+            "win_case_ids": [],
+            "loss_case_ids": []
+          },
+          "answer_parity_on_mutually_solved": {
+            "mutually_solved": 120,
+            "exact_answer_matches": 120,
+            "mismatches": []
+          },
+          "first_plan_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 0,
+            "ties_equal_expansions": 120,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": 0.0,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [],
+            "loss_examples": []
+          },
+          "total_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 8,
+            "ties_equal_expansions": 112,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": -0.067,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [
+              {
+                "case_id": "FIN_SKHT_RP_00",
+                "a": 18,
+                "b": 19,
+                "delta": -1
+              },
+              {
+                "case_id": "FIN_SKHT_RP_01",
+                "a": 18,
+                "b": 19,
+                "delta": -1
+              },
+              {
+                "case_id": "FIN_SKHT_RP_02",
+                "a": 18,
+                "b": 19,
+                "delta": -1
+              },
+              {
+                "case_id": "FIN_SKHT_RP_03",
+                "a": 18,
+                "b": 19,
+                "delta": -1
+              },
+              {
+                "case_id": "FIN_SKHT_RP_04",
+                "a": 18,
+                "b": 19,
+                "delta": -1
+              },
+              {
+                "case_id": "FIN_SKHT_RP_05",
+                "a": 18,
+                "b": 19,
+                "delta": -1
+              },
+              {
+                "case_id": "FIN_SKHT_RP_06",
+                "a": 18,
+                "b": 19,
+                "delta": -1
+              },
+              {
+                "case_id": "FIN_SKHT_RP_07",
+                "a": 18,
+                "b": 19,
+                "delta": -1
+              }
+            ],
+            "loss_examples": []
+          }
+        },
+        {
+          "candidate_a": "UCP_ProximalAnchored",
+          "reference_b": "CPSEQ_Rel98_Frozen",
+          "positive_cases": 120,
+          "negative_cases": 30,
+          "negative_refusal_parity_count": 30,
+          "solve_outcome_wtl": {
+            "wins": 0,
+            "ties_both_solved": 120,
+            "ties_both_unsolved": 0,
+            "losses": 0,
+            "win_case_ids": [],
+            "loss_case_ids": []
+          },
+          "answer_parity_on_mutually_solved": {
+            "mutually_solved": 120,
+            "exact_answer_matches": 120,
+            "mismatches": []
+          },
+          "first_plan_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 0,
+            "ties_equal_expansions": 120,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": 0.0,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [],
+            "loss_examples": []
+          },
+          "total_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 0,
+            "ties_equal_expansions": 120,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": 0.0,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [],
+            "loss_examples": []
+          }
+        },
+        {
+          "candidate_a": "VACL_L1_Challenger",
+          "reference_b": "M0_CPSEQ",
+          "positive_cases": 120,
+          "negative_cases": 30,
+          "negative_refusal_parity_count": 30,
+          "solve_outcome_wtl": {
+            "wins": 0,
+            "ties_both_solved": 120,
+            "ties_both_unsolved": 0,
+            "losses": 0,
+            "win_case_ids": [],
+            "loss_case_ids": []
+          },
+          "answer_parity_on_mutually_solved": {
+            "mutually_solved": 120,
+            "exact_answer_matches": 120,
+            "mismatches": []
+          },
+          "first_plan_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 59,
+            "ties_equal_expansions": 61,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": -3.442,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [
+              {
+                "case_id": "FIN_DEEP_ORTH_00",
+                "a": 5,
+                "b": 9,
+                "delta": -4
+              },
+              {
+                "case_id": "FIN_DEEP_ORTH_01",
+                "a": 5,
+                "b": 9,
+                "delta": -4
+              },
+              {
+                "case_id": "FIN_DEEP_ORTH_02",
+                "a": 5,
+                "b": 9,
+                "delta": -4
+              },
+              {
+                "case_id": "FIN_DEEP_ORTH_03",
+                "a": 5,
+                "b": 9,
+                "delta": -4
+              },
+              {
+                "case_id": "FIN_DEEP_ORTH_04",
+                "a": 5,
+                "b": 9,
+                "delta": -4
+              },
+              {
+                "case_id": "FIN_DEEP_ORTH_05",
+                "a": 5,
+                "b": 9,
+                "delta": -4
+              },
+              {
+                "case_id": "FIN_MG_PR_00",
+                "a": 9,
+                "b": 23,
+                "delta": -14
+              },
+              {
+                "case_id": "FIN_MG_PR_01",
+                "a": 9,
+                "b": 23,
+                "delta": -14
+              },
+              {
+                "case_id": "FIN_MG_PR_02",
+                "a": 9,
+                "b": 23,
+                "delta": -14
+              },
+              {
+                "case_id": "FIN_MG_PR_03",
+                "a": 9,
+                "b": 23,
+                "delta": -14
+              },
+              {
+                "case_id": "FIN_MG_PR_04",
+                "a": 9,
+                "b": 23,
+                "delta": -14
+              },
+              {
+                "case_id": "FIN_MG_PR_05",
+                "a": 9,
+                "b": 23,
+                "delta": -14
+              }
+            ],
+            "loss_examples": []
+          },
+          "total_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 20,
+            "ties_equal_expansions": 100,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": -1.875,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [
+              {
+                "case_id": "FIN_MG_PR_00",
+                "a": 19,
+                "b": 29,
+                "delta": -10
+              },
+              {
+                "case_id": "FIN_MG_PR_01",
+                "a": 19,
+                "b": 29,
+                "delta": -10
+              },
+              {
+                "case_id": "FIN_MG_PR_02",
+                "a": 19,
+                "b": 29,
+                "delta": -10
+              },
+              {
+                "case_id": "FIN_MG_PR_03",
+                "a": 20,
+                "b": 29,
+                "delta": -9
+              },
+              {
+                "case_id": "FIN_MG_PR_04",
+                "a": 20,
+                "b": 29,
+                "delta": -9
+              },
+              {
+                "case_id": "FIN_MG_PR_05",
+                "a": 20,
+                "b": 29,
+                "delta": -9
+              },
+              {
+                "case_id": "FIN_MG_PYR_00",
+                "a": 14,
+                "b": 22,
+                "delta": -8
+              },
+              {
+                "case_id": "FIN_MG_PYR_01",
+                "a": 14,
+                "b": 22,
+                "delta": -8
+              },
+              {
+                "case_id": "FIN_MG_PYR_02",
+                "a": 14,
+                "b": 22,
+                "delta": -8
+              },
+              {
+                "case_id": "FIN_MG_PYR_03",
+                "a": 14,
+                "b": 22,
+                "delta": -8
+              },
+              {
+                "case_id": "FIN_MG_PYR_04",
+                "a": 14,
+                "b": 22,
+                "delta": -8
+              },
+              {
+                "case_id": "FIN_MG_PYR_05",
+                "a": 14,
+                "b": 22,
+                "delta": -8
+              }
+            ],
+            "loss_examples": []
+          }
+        },
+        {
+          "candidate_a": "ECQ_Cfg1_FeedbackOnly",
+          "reference_b": "M0_CPSEQ",
+          "positive_cases": 120,
+          "negative_cases": 30,
+          "negative_refusal_parity_count": 30,
+          "solve_outcome_wtl": {
+            "wins": 0,
+            "ties_both_solved": 120,
+            "ties_both_unsolved": 0,
+            "losses": 0,
+            "win_case_ids": [],
+            "loss_case_ids": []
+          },
+          "answer_parity_on_mutually_solved": {
+            "mutually_solved": 120,
+            "exact_answer_matches": 120,
+            "mismatches": []
+          },
+          "first_plan_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 59,
+            "ties_equal_expansions": 61,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": -3.442,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [
+              {
+                "case_id": "FIN_DEEP_ORTH_00",
+                "a": 5,
+                "b": 9,
+                "delta": -4
+              },
+              {
+                "case_id": "FIN_DEEP_ORTH_01",
+                "a": 5,
+                "b": 9,
+                "delta": -4
+              },
+              {
+                "case_id": "FIN_DEEP_ORTH_02",
+                "a": 5,
+                "b": 9,
+                "delta": -4
+              },
+              {
+                "case_id": "FIN_DEEP_ORTH_03",
+                "a": 5,
+                "b": 9,
+                "delta": -4
+              },
+              {
+                "case_id": "FIN_DEEP_ORTH_04",
+                "a": 5,
+                "b": 9,
+                "delta": -4
+              },
+              {
+                "case_id": "FIN_DEEP_ORTH_05",
+                "a": 5,
+                "b": 9,
+                "delta": -4
+              },
+              {
+                "case_id": "FIN_MG_PR_00",
+                "a": 9,
+                "b": 23,
+                "delta": -14
+              },
+              {
+                "case_id": "FIN_MG_PR_01",
+                "a": 9,
+                "b": 23,
+                "delta": -14
+              },
+              {
+                "case_id": "FIN_MG_PR_02",
+                "a": 9,
+                "b": 23,
+                "delta": -14
+              },
+              {
+                "case_id": "FIN_MG_PR_03",
+                "a": 9,
+                "b": 23,
+                "delta": -14
+              },
+              {
+                "case_id": "FIN_MG_PR_04",
+                "a": 9,
+                "b": 23,
+                "delta": -14
+              },
+              {
+                "case_id": "FIN_MG_PR_05",
+                "a": 9,
+                "b": 23,
+                "delta": -14
+              }
+            ],
+            "loss_examples": []
+          },
+          "total_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 20,
+            "ties_equal_expansions": 100,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": -1.742,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [
+              {
+                "case_id": "FIN_MG_PR_00",
+                "a": 19,
+                "b": 29,
+                "delta": -10
+              },
+              {
+                "case_id": "FIN_MG_PR_01",
+                "a": 19,
+                "b": 29,
+                "delta": -10
+              },
+              {
+                "case_id": "FIN_MG_PR_02",
+                "a": 19,
+                "b": 29,
+                "delta": -10
+              },
+              {
+                "case_id": "FIN_MG_PR_03",
+                "a": 20,
+                "b": 29,
+                "delta": -9
+              },
+              {
+                "case_id": "FIN_MG_PR_04",
+                "a": 20,
+                "b": 29,
+                "delta": -9
+              },
+              {
+                "case_id": "FIN_MG_PR_05",
+                "a": 20,
+                "b": 29,
+                "delta": -9
+              },
+              {
+                "case_id": "FIN_MG_PYR_00",
+                "a": 14,
+                "b": 22,
+                "delta": -8
+              },
+              {
+                "case_id": "FIN_MG_PYR_01",
+                "a": 14,
+                "b": 22,
+                "delta": -8
+              },
+              {
+                "case_id": "FIN_MG_PYR_02",
+                "a": 14,
+                "b": 22,
+                "delta": -8
+              },
+              {
+                "case_id": "FIN_MG_PYR_03",
+                "a": 14,
+                "b": 22,
+                "delta": -8
+              },
+              {
+                "case_id": "FIN_MG_PYR_04",
+                "a": 14,
+                "b": 22,
+                "delta": -8
+              },
+              {
+                "case_id": "FIN_MG_PYR_05",
+                "a": 14,
+                "b": 22,
+                "delta": -8
+              }
+            ],
+            "loss_examples": []
+          }
+        },
+        {
+          "candidate_a": "UCP_ProximalAnchored",
+          "reference_b": "M0_CPSEQ",
+          "positive_cases": 120,
+          "negative_cases": 30,
+          "negative_refusal_parity_count": 30,
+          "solve_outcome_wtl": {
+            "wins": 0,
+            "ties_both_solved": 120,
+            "ties_both_unsolved": 0,
+            "losses": 0,
+            "win_case_ids": [],
+            "loss_case_ids": []
+          },
+          "answer_parity_on_mutually_solved": {
+            "mutually_solved": 120,
+            "exact_answer_matches": 120,
+            "mismatches": []
+          },
+          "first_plan_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 59,
+            "ties_equal_expansions": 61,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": -3.442,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [
+              {
+                "case_id": "FIN_DEEP_ORTH_00",
+                "a": 5,
+                "b": 9,
+                "delta": -4
+              },
+              {
+                "case_id": "FIN_DEEP_ORTH_01",
+                "a": 5,
+                "b": 9,
+                "delta": -4
+              },
+              {
+                "case_id": "FIN_DEEP_ORTH_02",
+                "a": 5,
+                "b": 9,
+                "delta": -4
+              },
+              {
+                "case_id": "FIN_DEEP_ORTH_03",
+                "a": 5,
+                "b": 9,
+                "delta": -4
+              },
+              {
+                "case_id": "FIN_DEEP_ORTH_04",
+                "a": 5,
+                "b": 9,
+                "delta": -4
+              },
+              {
+                "case_id": "FIN_DEEP_ORTH_05",
+                "a": 5,
+                "b": 9,
+                "delta": -4
+              },
+              {
+                "case_id": "FIN_MG_PR_00",
+                "a": 9,
+                "b": 23,
+                "delta": -14
+              },
+              {
+                "case_id": "FIN_MG_PR_01",
+                "a": 9,
+                "b": 23,
+                "delta": -14
+              },
+              {
+                "case_id": "FIN_MG_PR_02",
+                "a": 9,
+                "b": 23,
+                "delta": -14
+              },
+              {
+                "case_id": "FIN_MG_PR_03",
+                "a": 9,
+                "b": 23,
+                "delta": -14
+              },
+              {
+                "case_id": "FIN_MG_PR_04",
+                "a": 9,
+                "b": 23,
+                "delta": -14
+              },
+              {
+                "case_id": "FIN_MG_PR_05",
+                "a": 9,
+                "b": 23,
+                "delta": -14
+              }
+            ],
+            "loss_examples": []
+          },
+          "total_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 20,
+            "ties_equal_expansions": 100,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": -1.675,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [
+              {
+                "case_id": "FIN_MG_PR_00",
+                "a": 19,
+                "b": 29,
+                "delta": -10
+              },
+              {
+                "case_id": "FIN_MG_PR_01",
+                "a": 19,
+                "b": 29,
+                "delta": -10
+              },
+              {
+                "case_id": "FIN_MG_PR_02",
+                "a": 19,
+                "b": 29,
+                "delta": -10
+              },
+              {
+                "case_id": "FIN_MG_PR_03",
+                "a": 20,
+                "b": 29,
+                "delta": -9
+              },
+              {
+                "case_id": "FIN_MG_PR_04",
+                "a": 20,
+                "b": 29,
+                "delta": -9
+              },
+              {
+                "case_id": "FIN_MG_PR_05",
+                "a": 20,
+                "b": 29,
+                "delta": -9
+              },
+              {
+                "case_id": "FIN_MG_PYR_00",
+                "a": 14,
+                "b": 22,
+                "delta": -8
+              },
+              {
+                "case_id": "FIN_MG_PYR_01",
+                "a": 14,
+                "b": 22,
+                "delta": -8
+              },
+              {
+                "case_id": "FIN_MG_PYR_02",
+                "a": 14,
+                "b": 22,
+                "delta": -8
+              },
+              {
+                "case_id": "FIN_MG_PYR_03",
+                "a": 14,
+                "b": 22,
+                "delta": -8
+              },
+              {
+                "case_id": "FIN_MG_PYR_04",
+                "a": 14,
+                "b": 22,
+                "delta": -8
+              },
+              {
+                "case_id": "FIN_MG_PYR_05",
+                "a": 14,
+                "b": 22,
+                "delta": -8
+              }
+            ],
+            "loss_examples": []
+          }
+        }
+      ],
+      "ECQ_Independent_32": [
+        {
+          "candidate_a": "CPSEQ_Rel98_Frozen",
+          "reference_b": "M0_CPSEQ",
+          "positive_cases": 28,
+          "negative_cases": 4,
+          "negative_refusal_parity_count": 4,
+          "solve_outcome_wtl": {
+            "wins": 0,
+            "ties_both_solved": 28,
+            "ties_both_unsolved": 0,
+            "losses": 0,
+            "win_case_ids": [],
+            "loss_case_ids": []
+          },
+          "answer_parity_on_mutually_solved": {
+            "mutually_solved": 28,
+            "exact_answer_matches": 28,
+            "mismatches": []
+          },
+          "first_plan_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 7,
+            "ties_equal_expansions": 21,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": -1.071,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [
+              {
+                "case_id": "ECQ_IQ_PRI_05",
+                "a": 5,
+                "b": 6,
+                "delta": -1
+              },
+              {
+                "case_id": "ECQ_IQ_PYR_03",
+                "a": 5,
+                "b": 6,
+                "delta": -1
+              },
+              {
+                "case_id": "ECQ_IQ_PYR_04",
+                "a": 4,
+                "b": 5,
+                "delta": -1
+              },
+              {
+                "case_id": "ECQ_IQ_PYR_05",
+                "a": 8,
+                "b": 14,
+                "delta": -6
+              },
+              {
+                "case_id": "ECQ_IQ_SEC_06",
+                "a": 4,
+                "b": 5,
+                "delta": -1
+              },
+              {
+                "case_id": "ECQ_IQ_TRI_04",
+                "a": 13,
+                "b": 32,
+                "delta": -19
+              },
+              {
+                "case_id": "ECQ_IQ_TRI_05",
+                "a": 4,
+                "b": 5,
+                "delta": -1
+              }
+            ],
+            "loss_examples": []
+          },
+          "total_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 0,
+            "ties_equal_expansions": 28,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": 0.0,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [],
+            "loss_examples": []
+          }
+        },
+        {
+          "candidate_a": "VACL_L1_Challenger",
+          "reference_b": "CPSEQ_Rel98_Frozen",
+          "positive_cases": 28,
+          "negative_cases": 4,
+          "negative_refusal_parity_count": 4,
+          "solve_outcome_wtl": {
+            "wins": 0,
+            "ties_both_solved": 28,
+            "ties_both_unsolved": 0,
+            "losses": 0,
+            "win_case_ids": [],
+            "loss_case_ids": []
+          },
+          "answer_parity_on_mutually_solved": {
+            "mutually_solved": 28,
+            "exact_answer_matches": 28,
+            "mismatches": []
+          },
+          "first_plan_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 0,
+            "ties_equal_expansions": 28,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": 0.0,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [],
+            "loss_examples": []
+          },
+          "total_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 0,
+            "ties_equal_expansions": 28,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": 0.0,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [],
+            "loss_examples": []
+          }
+        },
+        {
+          "candidate_a": "ECQ_Cfg1_FeedbackOnly",
+          "reference_b": "CPSEQ_Rel98_Frozen",
+          "positive_cases": 28,
+          "negative_cases": 4,
+          "negative_refusal_parity_count": 4,
+          "solve_outcome_wtl": {
+            "wins": 0,
+            "ties_both_solved": 28,
+            "ties_both_unsolved": 0,
+            "losses": 0,
+            "win_case_ids": [],
+            "loss_case_ids": []
+          },
+          "answer_parity_on_mutually_solved": {
+            "mutually_solved": 28,
+            "exact_answer_matches": 28,
+            "mismatches": []
+          },
+          "first_plan_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 0,
+            "ties_equal_expansions": 28,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": 0.0,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [],
+            "loss_examples": []
+          },
+          "total_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 0,
+            "ties_equal_expansions": 28,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": 0.0,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [],
+            "loss_examples": []
+          }
+        },
+        {
+          "candidate_a": "ECQ_Cfg3_BalancedReplay",
+          "reference_b": "CPSEQ_Rel98_Frozen",
+          "positive_cases": 28,
+          "negative_cases": 4,
+          "negative_refusal_parity_count": 4,
+          "solve_outcome_wtl": {
+            "wins": 0,
+            "ties_both_solved": 28,
+            "ties_both_unsolved": 0,
+            "losses": 0,
+            "win_case_ids": [],
+            "loss_case_ids": []
+          },
+          "answer_parity_on_mutually_solved": {
+            "mutually_solved": 28,
+            "exact_answer_matches": 28,
+            "mismatches": []
+          },
+          "first_plan_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 0,
+            "ties_equal_expansions": 28,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": 0.0,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [],
+            "loss_examples": []
+          },
+          "total_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 0,
+            "ties_equal_expansions": 28,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": 0.0,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [],
+            "loss_examples": []
+          }
+        },
+        {
+          "candidate_a": "UCP_ProximalAnchored",
+          "reference_b": "CPSEQ_Rel98_Frozen",
+          "positive_cases": 28,
+          "negative_cases": 4,
+          "negative_refusal_parity_count": 4,
+          "solve_outcome_wtl": {
+            "wins": 0,
+            "ties_both_solved": 28,
+            "ties_both_unsolved": 0,
+            "losses": 0,
+            "win_case_ids": [],
+            "loss_case_ids": []
+          },
+          "answer_parity_on_mutually_solved": {
+            "mutually_solved": 28,
+            "exact_answer_matches": 28,
+            "mismatches": []
+          },
+          "first_plan_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 0,
+            "ties_equal_expansions": 28,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": 0.0,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [],
+            "loss_examples": []
+          },
+          "total_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 0,
+            "ties_equal_expansions": 28,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": 0.0,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [],
+            "loss_examples": []
+          }
+        },
+        {
+          "candidate_a": "VACL_L1_Challenger",
+          "reference_b": "M0_CPSEQ",
+          "positive_cases": 28,
+          "negative_cases": 4,
+          "negative_refusal_parity_count": 4,
+          "solve_outcome_wtl": {
+            "wins": 0,
+            "ties_both_solved": 28,
+            "ties_both_unsolved": 0,
+            "losses": 0,
+            "win_case_ids": [],
+            "loss_case_ids": []
+          },
+          "answer_parity_on_mutually_solved": {
+            "mutually_solved": 28,
+            "exact_answer_matches": 28,
+            "mismatches": []
+          },
+          "first_plan_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 7,
+            "ties_equal_expansions": 21,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": -1.071,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [
+              {
+                "case_id": "ECQ_IQ_PRI_05",
+                "a": 5,
+                "b": 6,
+                "delta": -1
+              },
+              {
+                "case_id": "ECQ_IQ_PYR_03",
+                "a": 5,
+                "b": 6,
+                "delta": -1
+              },
+              {
+                "case_id": "ECQ_IQ_PYR_04",
+                "a": 4,
+                "b": 5,
+                "delta": -1
+              },
+              {
+                "case_id": "ECQ_IQ_PYR_05",
+                "a": 8,
+                "b": 14,
+                "delta": -6
+              },
+              {
+                "case_id": "ECQ_IQ_SEC_06",
+                "a": 4,
+                "b": 5,
+                "delta": -1
+              },
+              {
+                "case_id": "ECQ_IQ_TRI_04",
+                "a": 13,
+                "b": 32,
+                "delta": -19
+              },
+              {
+                "case_id": "ECQ_IQ_TRI_05",
+                "a": 4,
+                "b": 5,
+                "delta": -1
+              }
+            ],
+            "loss_examples": []
+          },
+          "total_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 0,
+            "ties_equal_expansions": 28,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": 0.0,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [],
+            "loss_examples": []
+          }
+        },
+        {
+          "candidate_a": "ECQ_Cfg1_FeedbackOnly",
+          "reference_b": "M0_CPSEQ",
+          "positive_cases": 28,
+          "negative_cases": 4,
+          "negative_refusal_parity_count": 4,
+          "solve_outcome_wtl": {
+            "wins": 0,
+            "ties_both_solved": 28,
+            "ties_both_unsolved": 0,
+            "losses": 0,
+            "win_case_ids": [],
+            "loss_case_ids": []
+          },
+          "answer_parity_on_mutually_solved": {
+            "mutually_solved": 28,
+            "exact_answer_matches": 28,
+            "mismatches": []
+          },
+          "first_plan_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 7,
+            "ties_equal_expansions": 21,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": -1.071,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [
+              {
+                "case_id": "ECQ_IQ_PRI_05",
+                "a": 5,
+                "b": 6,
+                "delta": -1
+              },
+              {
+                "case_id": "ECQ_IQ_PYR_03",
+                "a": 5,
+                "b": 6,
+                "delta": -1
+              },
+              {
+                "case_id": "ECQ_IQ_PYR_04",
+                "a": 4,
+                "b": 5,
+                "delta": -1
+              },
+              {
+                "case_id": "ECQ_IQ_PYR_05",
+                "a": 8,
+                "b": 14,
+                "delta": -6
+              },
+              {
+                "case_id": "ECQ_IQ_SEC_06",
+                "a": 4,
+                "b": 5,
+                "delta": -1
+              },
+              {
+                "case_id": "ECQ_IQ_TRI_04",
+                "a": 13,
+                "b": 32,
+                "delta": -19
+              },
+              {
+                "case_id": "ECQ_IQ_TRI_05",
+                "a": 4,
+                "b": 5,
+                "delta": -1
+              }
+            ],
+            "loss_examples": []
+          },
+          "total_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 0,
+            "ties_equal_expansions": 28,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": 0.0,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [],
+            "loss_examples": []
+          }
+        },
+        {
+          "candidate_a": "UCP_ProximalAnchored",
+          "reference_b": "M0_CPSEQ",
+          "positive_cases": 28,
+          "negative_cases": 4,
+          "negative_refusal_parity_count": 4,
+          "solve_outcome_wtl": {
+            "wins": 0,
+            "ties_both_solved": 28,
+            "ties_both_unsolved": 0,
+            "losses": 0,
+            "win_case_ids": [],
+            "loss_case_ids": []
+          },
+          "answer_parity_on_mutually_solved": {
+            "mutually_solved": 28,
+            "exact_answer_matches": 28,
+            "mismatches": []
+          },
+          "first_plan_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 7,
+            "ties_equal_expansions": 21,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": -1.071,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [
+              {
+                "case_id": "ECQ_IQ_PRI_05",
+                "a": 5,
+                "b": 6,
+                "delta": -1
+              },
+              {
+                "case_id": "ECQ_IQ_PYR_03",
+                "a": 5,
+                "b": 6,
+                "delta": -1
+              },
+              {
+                "case_id": "ECQ_IQ_PYR_04",
+                "a": 4,
+                "b": 5,
+                "delta": -1
+              },
+              {
+                "case_id": "ECQ_IQ_PYR_05",
+                "a": 8,
+                "b": 14,
+                "delta": -6
+              },
+              {
+                "case_id": "ECQ_IQ_SEC_06",
+                "a": 4,
+                "b": 5,
+                "delta": -1
+              },
+              {
+                "case_id": "ECQ_IQ_TRI_04",
+                "a": 13,
+                "b": 32,
+                "delta": -19
+              },
+              {
+                "case_id": "ECQ_IQ_TRI_05",
+                "a": 4,
+                "b": 5,
+                "delta": -1
+              }
+            ],
+            "loss_examples": []
+          },
+          "total_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 0,
+            "ties_equal_expansions": 28,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": 0.0,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [],
+            "loss_examples": []
+          }
+        }
+      ],
+      "UCP_BlindDev_54": [
+        {
+          "candidate_a": "CPSEQ_Rel98_Frozen",
+          "reference_b": "M0_CPSEQ",
+          "positive_cases": 54,
+          "negative_cases": 0,
+          "negative_refusal_parity_count": 0,
+          "solve_outcome_wtl": {
+            "wins": 0,
+            "ties_both_solved": 50,
+            "ties_both_unsolved": 4,
+            "losses": 0,
+            "win_case_ids": [],
+            "loss_case_ids": []
+          },
+          "answer_parity_on_mutually_solved": {
+            "mutually_solved": 50,
+            "exact_answer_matches": 50,
+            "mismatches": []
+          },
+          "first_plan_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 4,
+            "ties_equal_expansions": 46,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": -0.14,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [
+              {
+                "case_id": "P4_C4_HOSTED_POLY_EXPLICIT_CENTER",
+                "a": 6,
+                "b": 10,
+                "delta": -4
+              },
+              {
+                "case_id": "P75_40_aux_lp_rect",
+                "a": 3,
+                "b": 4,
+                "delta": -1
+              },
+              {
+                "case_id": "P75_50_mg_rect_pyr",
+                "a": 3,
+                "b": 4,
+                "delta": -1
+              },
+              {
+                "case_id": "S2_05_rightsq24_line_plane_AB_SCD",
+                "a": 3,
+                "b": 4,
+                "delta": -1
+              }
+            ],
+            "loss_examples": []
+          },
+          "total_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 2,
+            "ties_equal_expansions": 45,
+            "losses_more_expansions": 3,
+            "mean_delta_a_minus_b": 2.4,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [
+              {
+                "case_id": "P75_48_mg_sq",
+                "a": 15,
+                "b": 22,
+                "delta": -7
+              },
+              {
+                "case_id": "P75_49_mg_regtri_prism",
+                "a": 11,
+                "b": 14,
+                "delta": -3
+              }
+            ],
+            "loss_examples": [
+              {
+                "case_id": "P75_70_m0_regtri_vol",
+                "a": 129,
+                "b": 114,
+                "delta": 15
+              },
+              {
+                "case_id": "S2_25_regtri22_tetra_vol",
+                "a": 129,
+                "b": 114,
+                "delta": 15
+              },
+              {
+                "case_id": "SYNC_H01",
+                "a": 230,
+                "b": 130,
+                "delta": 100
+              }
+            ]
+          }
+        },
+        {
+          "candidate_a": "VACL_L1_Challenger",
+          "reference_b": "CPSEQ_Rel98_Frozen",
+          "positive_cases": 54,
+          "negative_cases": 0,
+          "negative_refusal_parity_count": 0,
+          "solve_outcome_wtl": {
+            "wins": 0,
+            "ties_both_solved": 50,
+            "ties_both_unsolved": 4,
+            "losses": 0,
+            "win_case_ids": [],
+            "loss_case_ids": []
+          },
+          "answer_parity_on_mutually_solved": {
+            "mutually_solved": 50,
+            "exact_answer_matches": 50,
+            "mismatches": []
+          },
+          "first_plan_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 0,
+            "ties_equal_expansions": 50,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": 0.0,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [],
+            "loss_examples": []
+          },
+          "total_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 1,
+            "ties_equal_expansions": 49,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": -1.16,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [
+              {
+                "case_id": "SYNC_H01",
+                "a": 172,
+                "b": 230,
+                "delta": -58
+              }
+            ],
+            "loss_examples": []
+          }
+        },
+        {
+          "candidate_a": "ECQ_Cfg1_FeedbackOnly",
+          "reference_b": "CPSEQ_Rel98_Frozen",
+          "positive_cases": 54,
+          "negative_cases": 0,
+          "negative_refusal_parity_count": 0,
+          "solve_outcome_wtl": {
+            "wins": 0,
+            "ties_both_solved": 50,
+            "ties_both_unsolved": 4,
+            "losses": 0,
+            "win_case_ids": [],
+            "loss_case_ids": []
+          },
+          "answer_parity_on_mutually_solved": {
+            "mutually_solved": 50,
+            "exact_answer_matches": 50,
+            "mismatches": []
+          },
+          "first_plan_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 0,
+            "ties_equal_expansions": 50,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": 0.0,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [],
+            "loss_examples": []
+          },
+          "total_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 1,
+            "ties_equal_expansions": 49,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": -1.28,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [
+              {
+                "case_id": "SYNC_H01",
+                "a": 166,
+                "b": 230,
+                "delta": -64
+              }
+            ],
+            "loss_examples": []
+          }
+        },
+        {
+          "candidate_a": "ECQ_Cfg3_BalancedReplay",
+          "reference_b": "CPSEQ_Rel98_Frozen",
+          "positive_cases": 54,
+          "negative_cases": 0,
+          "negative_refusal_parity_count": 0,
+          "solve_outcome_wtl": {
+            "wins": 0,
+            "ties_both_solved": 50,
+            "ties_both_unsolved": 4,
+            "losses": 0,
+            "win_case_ids": [],
+            "loss_case_ids": []
+          },
+          "answer_parity_on_mutually_solved": {
+            "mutually_solved": 50,
+            "exact_answer_matches": 50,
+            "mismatches": []
+          },
+          "first_plan_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 0,
+            "ties_equal_expansions": 50,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": 0.0,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [],
+            "loss_examples": []
+          },
+          "total_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 0,
+            "ties_equal_expansions": 50,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": 0.0,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [],
+            "loss_examples": []
+          }
+        },
+        {
+          "candidate_a": "UCP_ProximalAnchored",
+          "reference_b": "CPSEQ_Rel98_Frozen",
+          "positive_cases": 54,
+          "negative_cases": 0,
+          "negative_refusal_parity_count": 0,
+          "solve_outcome_wtl": {
+            "wins": 0,
+            "ties_both_solved": 50,
+            "ties_both_unsolved": 4,
+            "losses": 0,
+            "win_case_ids": [],
+            "loss_case_ids": []
+          },
+          "answer_parity_on_mutually_solved": {
+            "mutually_solved": 50,
+            "exact_answer_matches": 50,
+            "mismatches": []
+          },
+          "first_plan_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 0,
+            "ties_equal_expansions": 50,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": 0.0,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [],
+            "loss_examples": []
+          },
+          "total_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 0,
+            "ties_equal_expansions": 50,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": 0.0,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [],
+            "loss_examples": []
+          }
+        },
+        {
+          "candidate_a": "VACL_L1_Challenger",
+          "reference_b": "M0_CPSEQ",
+          "positive_cases": 54,
+          "negative_cases": 0,
+          "negative_refusal_parity_count": 0,
+          "solve_outcome_wtl": {
+            "wins": 0,
+            "ties_both_solved": 50,
+            "ties_both_unsolved": 4,
+            "losses": 0,
+            "win_case_ids": [],
+            "loss_case_ids": []
+          },
+          "answer_parity_on_mutually_solved": {
+            "mutually_solved": 50,
+            "exact_answer_matches": 50,
+            "mismatches": []
+          },
+          "first_plan_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 4,
+            "ties_equal_expansions": 46,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": -0.14,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [
+              {
+                "case_id": "P4_C4_HOSTED_POLY_EXPLICIT_CENTER",
+                "a": 6,
+                "b": 10,
+                "delta": -4
+              },
+              {
+                "case_id": "P75_40_aux_lp_rect",
+                "a": 3,
+                "b": 4,
+                "delta": -1
+              },
+              {
+                "case_id": "P75_50_mg_rect_pyr",
+                "a": 3,
+                "b": 4,
+                "delta": -1
+              },
+              {
+                "case_id": "S2_05_rightsq24_line_plane_AB_SCD",
+                "a": 3,
+                "b": 4,
+                "delta": -1
+              }
+            ],
+            "loss_examples": []
+          },
+          "total_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 2,
+            "ties_equal_expansions": 45,
+            "losses_more_expansions": 3,
+            "mean_delta_a_minus_b": 1.24,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [
+              {
+                "case_id": "P75_48_mg_sq",
+                "a": 15,
+                "b": 22,
+                "delta": -7
+              },
+              {
+                "case_id": "P75_49_mg_regtri_prism",
+                "a": 11,
+                "b": 14,
+                "delta": -3
+              }
+            ],
+            "loss_examples": [
+              {
+                "case_id": "P75_70_m0_regtri_vol",
+                "a": 129,
+                "b": 114,
+                "delta": 15
+              },
+              {
+                "case_id": "S2_25_regtri22_tetra_vol",
+                "a": 129,
+                "b": 114,
+                "delta": 15
+              },
+              {
+                "case_id": "SYNC_H01",
+                "a": 172,
+                "b": 130,
+                "delta": 42
+              }
+            ]
+          }
+        },
+        {
+          "candidate_a": "ECQ_Cfg1_FeedbackOnly",
+          "reference_b": "M0_CPSEQ",
+          "positive_cases": 54,
+          "negative_cases": 0,
+          "negative_refusal_parity_count": 0,
+          "solve_outcome_wtl": {
+            "wins": 0,
+            "ties_both_solved": 50,
+            "ties_both_unsolved": 4,
+            "losses": 0,
+            "win_case_ids": [],
+            "loss_case_ids": []
+          },
+          "answer_parity_on_mutually_solved": {
+            "mutually_solved": 50,
+            "exact_answer_matches": 50,
+            "mismatches": []
+          },
+          "first_plan_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 4,
+            "ties_equal_expansions": 46,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": -0.14,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [
+              {
+                "case_id": "P4_C4_HOSTED_POLY_EXPLICIT_CENTER",
+                "a": 6,
+                "b": 10,
+                "delta": -4
+              },
+              {
+                "case_id": "P75_40_aux_lp_rect",
+                "a": 3,
+                "b": 4,
+                "delta": -1
+              },
+              {
+                "case_id": "P75_50_mg_rect_pyr",
+                "a": 3,
+                "b": 4,
+                "delta": -1
+              },
+              {
+                "case_id": "S2_05_rightsq24_line_plane_AB_SCD",
+                "a": 3,
+                "b": 4,
+                "delta": -1
+              }
+            ],
+            "loss_examples": []
+          },
+          "total_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 2,
+            "ties_equal_expansions": 45,
+            "losses_more_expansions": 3,
+            "mean_delta_a_minus_b": 1.12,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [
+              {
+                "case_id": "P75_48_mg_sq",
+                "a": 15,
+                "b": 22,
+                "delta": -7
+              },
+              {
+                "case_id": "P75_49_mg_regtri_prism",
+                "a": 11,
+                "b": 14,
+                "delta": -3
+              }
+            ],
+            "loss_examples": [
+              {
+                "case_id": "P75_70_m0_regtri_vol",
+                "a": 129,
+                "b": 114,
+                "delta": 15
+              },
+              {
+                "case_id": "S2_25_regtri22_tetra_vol",
+                "a": 129,
+                "b": 114,
+                "delta": 15
+              },
+              {
+                "case_id": "SYNC_H01",
+                "a": 166,
+                "b": 130,
+                "delta": 36
+              }
+            ]
+          }
+        },
+        {
+          "candidate_a": "UCP_ProximalAnchored",
+          "reference_b": "M0_CPSEQ",
+          "positive_cases": 54,
+          "negative_cases": 0,
+          "negative_refusal_parity_count": 0,
+          "solve_outcome_wtl": {
+            "wins": 0,
+            "ties_both_solved": 50,
+            "ties_both_unsolved": 4,
+            "losses": 0,
+            "win_case_ids": [],
+            "loss_case_ids": []
+          },
+          "answer_parity_on_mutually_solved": {
+            "mutually_solved": 50,
+            "exact_answer_matches": 50,
+            "mismatches": []
+          },
+          "first_plan_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 4,
+            "ties_equal_expansions": 46,
+            "losses_more_expansions": 0,
+            "mean_delta_a_minus_b": -0.14,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [
+              {
+                "case_id": "P4_C4_HOSTED_POLY_EXPLICIT_CENTER",
+                "a": 6,
+                "b": 10,
+                "delta": -4
+              },
+              {
+                "case_id": "P75_40_aux_lp_rect",
+                "a": 3,
+                "b": 4,
+                "delta": -1
+              },
+              {
+                "case_id": "P75_50_mg_rect_pyr",
+                "a": 3,
+                "b": 4,
+                "delta": -1
+              },
+              {
+                "case_id": "S2_05_rightsq24_line_plane_AB_SCD",
+                "a": 3,
+                "b": 4,
+                "delta": -1
+              }
+            ],
+            "loss_examples": []
+          },
+          "total_expansions_wtl_on_mutually_solved": {
+            "wins_fewer_expansions": 2,
+            "ties_equal_expansions": 45,
+            "losses_more_expansions": 3,
+            "mean_delta_a_minus_b": 2.4,
+            "median_delta_a_minus_b": 0.0,
+            "win_examples": [
+              {
+                "case_id": "P75_48_mg_sq",
+                "a": 15,
+                "b": 22,
+                "delta": -7
+              },
+              {
+                "case_id": "P75_49_mg_regtri_prism",
+                "a": 11,
+                "b": 14,
+                "delta": -3
+              }
+            ],
+            "loss_examples": [
+              {
+                "case_id": "P75_70_m0_regtri_vol",
+                "a": 129,
+                "b": 114,
+                "delta": 15
+              },
+              {
+                "case_id": "S2_25_regtri22_tetra_vol",
+                "a": 129,
+                "b": 114,
+                "delta": 15
+              },
+              {
+                "case_id": "SYNC_H01",
+                "a": 230,
+                "b": 130,
+                "delta": 100
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "final_scientific_verdict": {
+      "precondition_gate_status": "INSUFFICIENT_ELIGIBLE_FEEDBACK",
+      "effectiveness_status": "CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED",
+      "shipped_and_research_baseline_action": "RETAIN_FROZEN_REL98_AND_V5_SHIPPED_WITH_VACL_OFF"
+    }
+  },
+  "verification_test_receipts": {
+    "python_interpreter_ref": "<SPCSC_VENV>/Scripts/python.exe",
+    "lock_cache_identity_verify": {
+      "command": "python scripts/lock_cache_identity.py --verify",
+      "exit_code": 0,
+      "cache_version": "166"
+    },
+    "pytest_suites": [
+      {
+        "suite_ref": "<WT01>/backend/tests/test_gaclq_vacl_and_feedback_qualification.py",
+        "passed": 4,
+        "failed": 0
+      },
+      {
+        "suite_ref": "<WT01>/backend/tests/geometry/test_vacl_closed_loop_implementation.py",
+        "passed": 11,
+        "failed": 0
+      },
+      {
+        "suite_ref": "<WT01>/backend/tests/geometry/test_ecq_educational_construction_and_vacl.py",
+        "passed": 3,
+        "failed": 0
+      },
+      {
+        "suite_ref": "<WT01>/backend/tests/test_spcsc_semantic_contract.py",
+        "passed": 4,
+        "failed": 0
+      },
+      {
+        "suite_ref": "<WT01>/backend/tests/geometry/test_step_edit*.py (6 suites)",
+        "passed": 69,
+        "failed": 0
+      }
+    ],
+    "stage_a_independent_verifier_cross_worker_pytest": {
+      "receipt_ref": "<GACLQ_WORK>/stage_a/stage_a_verification_receipt.json",
+      "receipt_sha256": "710ee64d2ab27db552dc1d0431019241ea0f4fe0db3f00eecfeded75b9afb5db",
+      "combined_suites_count": 10,
+      "passed": 58,
+      "failed": 0
+    }
+  }
+}

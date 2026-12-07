@@ -1,0 +1,596 @@
+{
+  "schema_version": "cinsl-neuro-symbolic-decision-traces/1",
+  "campaign_id": "construction-intelligence-neuro-symbolic-learning",
+  "zero_drift_verification": {
+    "v5_shipped_max_abs_diff": 2.220446049250313e-15,
+    "rel98_linear_max_abs_diff": 1.4210854715202004e-14,
+    "resmlp16_neural_max_abs_diff": 2.042810365310288e-14,
+    "nan_guard_reason": "NON_FINITE_SCORES",
+    "v5_file_sha256_intact": true,
+    "rel98_file_sha256_intact": true,
+    "DEFAULT_MODEL2_POLICY_PROFILE": "v5_shipped"
+  },
+  "val_state_ranking_disagreements_sample": [
+    {
+      "group_id": "amocl_train_stage_b_26_AGCI_TR_RPR_036",
+      "stage": "stage_b",
+      "goal_kinds": [
+        "angle_plane_plane"
+      ],
+      "rel98_top1": {
+        "idx": 2,
+        "op": "op.project_point_to_line",
+        "is_pos": true,
+        "score": 3.6324
+      },
+      "resmlp16_top1": {
+        "idx": 1,
+        "op": "op.project_point_to_line",
+        "is_pos": true,
+        "score": 4.7626
+      }
+    },
+    {
+      "group_id": "amocl_train_stage_b_36_AGCI_TR_RPR_047",
+      "stage": "stage_b",
+      "goal_kinds": [
+        "angle_plane_plane"
+      ],
+      "rel98_top1": {
+        "idx": 2,
+        "op": "op.project_point_to_line",
+        "is_pos": true,
+        "score": 3.6324
+      },
+      "resmlp16_top1": {
+        "idx": 1,
+        "op": "op.project_point_to_line",
+        "is_pos": true,
+        "score": 4.7626
+      }
+    },
+    {
+      "group_id": "amocl_ms_dev_stage_a_97_ms_dev_MG_F12_cube_012",
+      "stage": "stage_a",
+      "goal_kinds": [
+        "angle_lines",
+        "distance_skew_lines"
+      ],
+      "rel98_top1": {
+        "idx": 4,
+        "op": "op.line_parallel_through_point",
+        "is_pos": true,
+        "score": 5.3695
+      },
+      "resmlp16_top1": {
+        "idx": 0,
+        "op": "op.common_perpendicular_skew_lines",
+        "is_pos": true,
+        "score": 3.1251
+      }
+    },
+    {
+      "group_id": "amocl_ms_dev_stage_a_102_ms_dev_MG_F16_rhombus_prism_right_017",
+      "stage": "stage_a",
+      "goal_kinds": [
+        "angle_lines",
+        "distance_skew_lines"
+      ],
+      "rel98_top1": {
+        "idx": 4,
+        "op": "op.line_parallel_through_point",
+        "is_pos": true,
+        "score": 5.3695
+      },
+      "resmlp16_top1": {
+        "idx": 0,
+        "op": "op.common_perpendicular_skew_lines",
+        "is_pos": true,
+        "score": 3.1251
+      }
+    },
+    {
+      "group_id": "amocl_dev_stage_a_13_AGCI_DEV_HEX_04",
+      "stage": "stage_a",
+      "goal_kinds": [
+        "distance_planes",
+        "section_area"
+      ],
+      "rel98_top1": {
+        "idx": 0,
+        "op": "op.plane_through_three_points",
+        "is_pos": true,
+        "score": -3.7021
+      },
+      "resmlp16_top1": {
+        "idx": 1,
+        "op": "op.plane_through_three_points",
+        "is_pos": true,
+        "score": -0.1719
+      }
+    },
+    {
+      "group_id": "amocl_dev_stage_b_14_AGCI_DEV_RPR_03",
+      "stage": "stage_b",
+      "goal_kinds": [
+        "angle_plane_plane"
+      ],
+      "rel98_top1": {
+        "idx": 2,
+        "op": "op.project_point_to_line",
+        "is_pos": true,
+        "score": 3.6324
+      },
+      "resmlp16_top1": {
+        "idx": 1,
+        "op": "op.project_point_to_line",
+        "is_pos": true,
+        "score": 4.7626
+      }
+    },
+    {
+      "group_id": "cinsl_dev_S2_32_righttri34_12_multigoal_dist_dihedral_d0",
+      "stage": "stage_a",
+      "goal_kinds": [
+        "distance_point_plane",
+        "angle_plane_plane"
+      ],
+      "rel98_top1": {
+        "idx": 2,
+        "op": "op.intersect_planes",
+        "is_pos": false,
+        "score": 4.9898
+      },
+      "resmlp16_top1": {
+        "idx": 0,
+        "op": "op.project_point_to_plane",
+        "is_pos": true,
+        "score": 6.1481
+      }
+    }
+  ],
+  "disjoint_dev_search_trajectory_diffs_sample": [
+    {
+      "case_id": "S2_05_rightsq24_line_plane_AB_SCD",
+      "goal_kinds": [
+        "distance_line_plane"
+      ],
+      "m0": {
+        "fp": 4,
+        "exp": 18,
+        "plans": 3,
+        "ops": [
+          "op.deduce_parallel_line_plane_transfer(line=ln_A_B,plane=mat_SCD,sample_point=A)",
+          "op.project_point_to_plane(plane=mat_SCD,point=A)"
+        ]
+      },
+      "rel98_linear": {
+        "fp": 3,
+        "exp": 18,
+        "plans": 3,
+        "ops": [
+          "op.deduce_parallel_line_plane_transfer(line=ln_A_B,plane=mat_SCD,sample_point=A)",
+          "op.project_point_to_plane(plane=mat_SCD,point=A)"
+        ]
+      },
+      "resmlp16_neural": {
+        "fp": 3,
+        "exp": 18,
+        "plans": 3,
+        "ops": [
+          "op.deduce_parallel_line_plane_transfer(line=ln_A_B,plane=mat_SCD,sample_point=A)",
+          "op.project_point_to_plane(plane=mat_SCD,point=A)"
+        ]
+      },
+      "answers_identical": true
+    },
+    {
+      "case_id": "S2_07_cuboid236_skew_ApB_BpC",
+      "goal_kinds": [
+        "distance_skew_lines"
+      ],
+      "m0": {
+        "fp": 5,
+        "exp": 15,
+        "plans": 3,
+        "ops": [
+          "op.line_through_points(a=A',b=B)",
+          "op.line_through_points(a=B',b=C)",
+          "op.common_perpendicular_skew_lines(line1=dt_target_1,line2=dt_target_2)"
+        ]
+      },
+      "rel98_linear": {
+        "fp": 4,
+        "exp": 15,
+        "plans": 3,
+        "ops": [
+          "op.line_through_points(a=A',b=B)",
+          "op.line_through_points(a=B',b=C)",
+          "op.common_perpendicular_skew_lines(line1=dt_target_1,line2=dt_target_2)"
+        ]
+      },
+      "resmlp16_neural": {
+        "fp": 4,
+        "exp": 15,
+        "plans": 3,
+        "ops": [
+          "op.line_through_points(a=A',b=B)",
+          "op.line_through_points(a=B',b=C)",
+          "op.common_perpendicular_skew_lines(line1=dt_target_1,line2=dt_target_2)"
+        ]
+      },
+      "answers_identical": true
+    },
+    {
+      "case_id": "S2_21_prism_eqtri23_poly_area_ApBC",
+      "goal_kinds": [
+        "polygon_area"
+      ],
+      "m0": {
+        "fp": 4,
+        "exp": 4,
+        "plans": 1,
+        "ops": [
+          "op.connect_segment(a=A',b=B)",
+          "op.connect_segment(a=C,b=A')"
+        ]
+      },
+      "rel98_linear": {
+        "fp": 3,
+        "exp": 3,
+        "plans": 1,
+        "ops": [
+          "op.connect_segment(a=A',b=B)",
+          "op.connect_segment(a=C,b=A')"
+        ]
+      },
+      "resmlp16_neural": {
+        "fp": 3,
+        "exp": 3,
+        "plans": 1,
+        "ops": [
+          "op.connect_segment(a=A',b=B)",
+          "op.connect_segment(a=C,b=A')"
+        ]
+      },
+      "answers_identical": true
+    },
+    {
+      "case_id": "S2_25_regtri22_tetra_vol",
+      "goal_kinds": [
+        "solid_volume"
+      ],
+      "m0": {
+        "fp": 2,
+        "exp": 114,
+        "plans": 3,
+        "ops": [
+          "op.project_point_to_plane(plane=day_ABC,point=S)"
+        ]
+      },
+      "rel98_linear": {
+        "fp": 2,
+        "exp": 129,
+        "plans": 3,
+        "ops": [
+          "op.project_point_to_plane(plane=day_ABC,point=S)"
+        ]
+      },
+      "resmlp16_neural": {
+        "fp": 2,
+        "exp": 129,
+        "plans": 3,
+        "ops": [
+          "op.project_point_to_plane(plane=day_ABC,point=S)"
+        ]
+      },
+      "answers_identical": true
+    },
+    {
+      "case_id": "S2_32_righttri34_12_multigoal_dist_dihedral",
+      "goal_kinds": [
+        "distance_point_plane",
+        "angle_plane_plane"
+      ],
+      "m0": {
+        "fp": 4,
+        "exp": 31,
+        "plans": 3,
+        "ops": [
+          "op.project_point_to_line(line=ln_B_C,point=A)",
+          "op.deduce_line_perp_plane_two_lines(line=ln_B_C,planar_line1=ln_A_B,planar_line2=ln_S_A,plane=mat_SAB)",
+          "op.project_point_to_line(line=ln_S_B,point=A)",
+          "op.deduce_line_perp_plane_two_lines(anchor_on_plane=K_alt_A,line=ln_A_K,planar_line1=ln_B_C,planar_line2=ln_S_B,plane=mat_SBC)",
+          "op.intersect_planes(plane1=mat_SBC,plane2=day_ABC)"
+        ]
+      },
+      "rel98_linear": {
+        "fp": 4,
+        "exp": 15,
+        "plans": 3,
+        "ops": [
+          "op.project_point_to_plane(plane=mat_SBC,point=A)",
+          "op.intersect_planes(plane1=mat_SBC,plane2=day_ABC)",
+          "op.construct_dihedral_linear_angle(edge=ln_B_C,plane1=mat_SBC,plane2=day_ABC,vertex=B)"
+        ]
+      },
+      "resmlp16_neural": {
+        "fp": 4,
+        "exp": 15,
+        "plans": 3,
+        "ops": [
+          "op.project_point_to_plane(plane=mat_SBC,point=A)",
+          "op.intersect_planes(plane1=mat_SBC,plane2=day_ABC)",
+          "op.construct_dihedral_linear_angle(edge=ln_B_C,plane1=mat_SBC,plane2=day_ABC,vertex=B)"
+        ]
+      },
+      "answers_identical": true
+    },
+    {
+      "case_id": "ENT_TETRAHEDRON",
+      "goal_kinds": [
+        "solid_volume"
+      ],
+      "m0": {
+        "fp": 2,
+        "exp": 114,
+        "plans": 3,
+        "ops": [
+          "op.project_point_to_plane(plane=day_BCD,point=A)"
+        ]
+      },
+      "rel98_linear": {
+        "fp": 2,
+        "exp": 129,
+        "plans": 3,
+        "ops": [
+          "op.project_point_to_plane(plane=day_BCD,point=A)"
+        ]
+      },
+      "resmlp16_neural": {
+        "fp": 2,
+        "exp": 129,
+        "plans": 3,
+        "ops": [
+          "op.project_point_to_plane(plane=day_BCD,point=A)"
+        ]
+      },
+      "answers_identical": true
+    },
+    {
+      "case_id": "ENT_HOSTED_CIRCUM_SPHERE",
+      "goal_kinds": [
+        "circumscribed_sphere_radius"
+      ],
+      "m0": {
+        "fp": 10,
+        "exp": 14,
+        "plans": 3,
+        "ops": [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.line_perp_plane_through_point(plane=day_ABC,point=O_base)",
+          "op.midpoint_segment(a=S,b=C)",
+          "op.plane_through_point_perp_line(line=ln_S_C,point=M_S_C)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_S_C,center=M_S_C,edge_a=S,edge_b=C,midpoint=M_S_C,solid=solid_main)"
+        ]
+      },
+      "rel98_linear": {
+        "fp": 6,
+        "exp": 14,
+        "plans": 3,
+        "ops": [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.line_perp_plane_through_point(plane=day_ABC,point=O_base)",
+          "op.midpoint_segment(a=S,b=C)",
+          "op.plane_through_point_perp_line(line=ln_S_C,point=M_S_C)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_S_C,center=M_S_C,edge_a=S,edge_b=C,midpoint=M_S_C,solid=solid_main)"
+        ]
+      },
+      "resmlp16_neural": {
+        "fp": 6,
+        "exp": 14,
+        "plans": 3,
+        "ops": [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.line_perp_plane_through_point(plane=day_ABC,point=O_base)",
+          "op.midpoint_segment(a=S,b=C)",
+          "op.plane_through_point_perp_line(line=ln_S_C,point=M_S_C)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_S_C,center=M_S_C,edge_a=S,edge_b=C,midpoint=M_S_C,solid=solid_main)"
+        ]
+      },
+      "answers_identical": true
+    },
+    {
+      "case_id": "GOAL_DIST_LINE_PLANE",
+      "goal_kinds": [
+        "distance_line_plane"
+      ],
+      "m0": {
+        "fp": 5,
+        "exp": 6,
+        "plans": 2,
+        "ops": [
+          "op.plane_through_three_points(a=A',b=B,c=C)",
+          "op.deduce_parallel_line_plane_transfer(line=ln_B'_C',plane=mp_target,sample_point=B')",
+          "op.project_point_to_plane(plane=mp_target,point=B')"
+        ]
+      },
+      "rel98_linear": {
+        "fp": 4,
+        "exp": 6,
+        "plans": 2,
+        "ops": [
+          "op.plane_through_three_points(a=A',b=B,c=C)",
+          "op.deduce_parallel_line_plane_transfer(line=ln_B'_C',plane=mp_target,sample_point=B')",
+          "op.project_point_to_plane(plane=mp_target,point=B')"
+        ]
+      },
+      "resmlp16_neural": {
+        "fp": 4,
+        "exp": 6,
+        "plans": 2,
+        "ops": [
+          "op.plane_through_three_points(a=A',b=B,c=C)",
+          "op.deduce_parallel_line_plane_transfer(line=ln_B'_C',plane=mp_target,sample_point=B')",
+          "op.project_point_to_plane(plane=mp_target,point=B')"
+        ]
+      },
+      "answers_identical": true
+    },
+    {
+      "case_id": "P4_C4_HOSTED_POLY_EXPLICIT_CENTER",
+      "goal_kinds": [
+        "circumscribed_sphere_radius"
+      ],
+      "m0": {
+        "fp": 10,
+        "exp": 14,
+        "plans": 3,
+        "ops": [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.line_perp_plane_through_point(plane=day_ABC,point=O_base)",
+          "op.midpoint_segment(a=S,b=C)",
+          "op.plane_through_point_perp_line(line=ln_S_C,point=M_S_C)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_S_C,center=M_S_C,edge_a=S,edge_b=C,midpoint=M_S_C,solid=solid_main)"
+        ]
+      },
+      "rel98_linear": {
+        "fp": 6,
+        "exp": 14,
+        "plans": 3,
+        "ops": [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.line_perp_plane_through_point(plane=day_ABC,point=O_base)",
+          "op.midpoint_segment(a=S,b=C)",
+          "op.plane_through_point_perp_line(line=ln_S_C,point=M_S_C)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_S_C,center=M_S_C,edge_a=S,edge_b=C,midpoint=M_S_C,solid=solid_main)"
+        ]
+      },
+      "resmlp16_neural": {
+        "fp": 6,
+        "exp": 14,
+        "plans": 3,
+        "ops": [
+          "op.triangle_circumcenter(a=A,b=B,c=C)",
+          "op.line_perp_plane_through_point(plane=day_ABC,point=O_base)",
+          "op.midpoint_segment(a=S,b=C)",
+          "op.plane_through_point_perp_line(line=ln_S_C,point=M_S_C)",
+          "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_S_C,center=M_S_C,edge_a=S,edge_b=C,midpoint=M_S_C,solid=solid_main)"
+        ]
+      },
+      "answers_identical": true
+    },
+    {
+      "case_id": "dev-ratio-midpoint-area",
+      "goal_kinds": [
+        "polygon_area"
+      ],
+      "m0": {
+        "fp": 6,
+        "exp": 6,
+        "plans": 1,
+        "ops": [
+          "op.divide_segment_ratio(a=S,b=A)",
+          "op.midpoint_segment(a=M,b=C)",
+          "op.connect_segment(a=P3,b=A)",
+          "op.connect_segment(a=B,b=P3)"
+        ]
+      },
+      "rel98_linear": {
+        "fp": 5,
+        "exp": 6,
+        "plans": 1,
+        "ops": [
+          "op.divide_segment_ratio(a=S,b=A)",
+          "op.midpoint_segment(a=M,b=C)",
+          "op.connect_segment(a=P3,b=A)",
+          "op.connect_segment(a=B,b=P3)"
+        ]
+      },
+      "resmlp16_neural": {
+        "fp": 5,
+        "exp": 6,
+        "plans": 1,
+        "ops": [
+          "op.divide_segment_ratio(a=S,b=A)",
+          "op.midpoint_segment(a=M,b=C)",
+          "op.connect_segment(a=B,b=P3)",
+          "op.connect_segment(a=P3,b=A)"
+        ]
+      },
+      "answers_identical": true
+    },
+    {
+      "case_id": "SYNC_H01",
+      "goal_kinds": [
+        "solid_volume",
+        "polygon_area"
+      ],
+      "m0": {
+        "fp": 2,
+        "exp": 130,
+        "plans": 1,
+        "ops": [
+          "op.project_point_to_plane(plane=day_QRT,point=P)"
+        ]
+      },
+      "rel98_linear": {
+        "fp": 2,
+        "exp": 230,
+        "plans": 2,
+        "ops": [
+          "op.project_point_to_plane(plane=day_QRT,point=P)"
+        ]
+      },
+      "resmlp16_neural": {
+        "fp": 2,
+        "exp": 208,
+        "plans": 2,
+        "ops": [
+          "op.project_point_to_plane(plane=day_QRT,point=P)"
+        ]
+      },
+      "answers_identical": true
+    },
+    {
+      "case_id": "P6_DESC_1",
+      "goal_kinds": [
+        "polygon_area"
+      ],
+      "m0": {
+        "fp": 6,
+        "exp": 6,
+        "plans": 1,
+        "ops": [
+          "op.divide_segment_ratio(a=S,b=A)",
+          "op.midpoint_segment(a=M,b=C)",
+          "op.connect_segment(a=P3,b=A)",
+          "op.connect_segment(a=B,b=P3)"
+        ]
+      },
+      "rel98_linear": {
+        "fp": 5,
+        "exp": 6,
+        "plans": 1,
+        "ops": [
+          "op.divide_segment_ratio(a=S,b=A)",
+          "op.midpoint_segment(a=M,b=C)",
+          "op.connect_segment(a=P3,b=A)",
+          "op.connect_segment(a=B,b=P3)"
+        ]
+      },
+      "resmlp16_neural": {
+        "fp": 5,
+        "exp": 6,
+        "plans": 1,
+        "ops": [
+          "op.divide_segment_ratio(a=S,b=A)",
+          "op.midpoint_segment(a=M,b=C)",
+          "op.connect_segment(a=B,b=P3)",
+          "op.connect_segment(a=P3,b=A)"
+        ]
+      },
+      "answers_identical": true
+    }
+  ]
+}

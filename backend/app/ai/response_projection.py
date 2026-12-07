@@ -37,6 +37,8 @@ _EXTRA_STUDENT_STRIP_KEYS: frozenset[str] = frozenset(
         "answer_text",
         "expected_answer",
         "ground_truth_answer",
+        "certified_values",
+        "certified_value",
     }
 )
 _MEASURE_VALUE_KEYS: frozenset[str] = frozenset(
@@ -489,6 +491,11 @@ def _sanitize_route_d_for_student(rd: dict[str, Any]) -> dict[str, Any]:
                     sec.pop(sk, None)
     if "construction_trace" in rd_out:
         rd_out["construction_trace"] = _sanitize_construction_trace_for_student(rd_out["construction_trace"])
+    if isinstance(rd_out.get("relation_certificates"), list):
+        for rcert in rd_out["relation_certificates"]:
+            if isinstance(rcert, dict) and isinstance(rcert.get("RESULT_CERTIFICATE"), dict):
+                for ck in ("certified_values", "certified_value", *_MEASURE_VALUE_KEYS):
+                    rcert["RESULT_CERTIFICATE"].pop(ck, None)
     rd_out = _strip_extra_student_keys_recursive(rd_out)
     rd_out["audience"] = "student"
     rd_out["student_projection_version"] = STUDENT_PROJECTION_VERSION

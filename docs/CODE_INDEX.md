@@ -1,5 +1,30 @@
 # CODE_INDEX.md — Chỉ mục module + BỘ NHỚ KIẾN TRÚC
 
+## SS2 Construction Intelligence & Neuro-Symbolic Learning (2026-12-07)
+
+| Hạng mục / Vai trò | Đường dẫn |
+|---|---|
+| Cổng cắt Stage-B direct-witness (`SearchBudget.enable_direct_witness_stage_b_cut`) & cấu hình tìm kiếm opt-in `SEARCH_ENGINES["optimized-s2-cinsl-symbolic"]` (giữ `DEFAULT_SEARCH_ENGINE="optimized"`) | `backend/app/simulation/construction/planner.py`, `backend/app/simulation/construction/policy.py` |
+| Mở rộng runtime thuần `stdlib` `mlp_forward(residual=True)` (`weights.w_skip`), kiểm định `validate_policy_artifact`, artifact opt-in `ResMLP16-Rel98` (`rel98_neural_candidate`, `a5523217...`, giữ `v5_shipped` mặc định) | `backend/app/simulation/construction/policy.py`, `backend/app/simulation/construction/policy_artifacts/axo-construction-policy-rel98-neural-candidate.json` |
+| Tiền lập chỉ mục phụ thuộc bắc cầu `created_ids[*].depends`/`readout_ids[*].depends` chống ẩn sớm hình phụ (`P75_38`/`P75_39`) & lọc `not o.get("witness_only")` trong kiểm đếm đa mục tiêu (`P6_AXIAL_1`) | `backend/app/simulation/construction/presentation_adapter.py`, `backend/app/simulation/construction/educational_presentation.py` |
+| Đồng bộ Gate A GDCFQ/SPIQ (`response_projection.py` + `student-construction-bundle/1`), dọn `RESULT_CERTIFICATE.certified_values` cho Student, bộ kiểm SPIQ Backend/Frontend & hồ sơ nghiệm thu CINSL (`reproduce_cinsl.py`) | `backend/app/ai/response_projection.py`, `backend/tests/geometry/test_spiq_semantic_presentation_qualification.py`, `frontend/src/simulations/domains/geometry/spiq-unified-visibility.test.ts`, `docs/evaluation/geometry/runs/construction-intelligence-neuro-symbolic-learning/` |
+
+## SS2 Generalization Assurance & Continual Learning Qualification (2026-12-07)
+
+| Hạng mục / Vai trò | Đường dẫn |
+|---|---|
+| Định thức Gram hữu tỷ chính xác `N_AB >= 0` trong `_fact_to_goal` chặn ép sai góc nhị diện nửa mặt phẳng tù `[pa, XY, pb]` (`120° -> 60°`) về `angle_plane_plane`, giữ fail-closed `UNSUPPORTED_OPERATOR` cho `dihedral_angle` ngoài `ALL_GOAL_KINDS` | `backend/app/simulation/construction/bridge.py`, `backend/tests/test_gaclq_dihedral_boundary.py` |
+| Khử phương án trùng lặp ngụy trang `DISGUISED_DUPLICATE_PLAN` (`28/28` đa phương án phân biệt) & thu hồi `retired_after_helper_consumed` (`FIX-01`), chuẩn hóa `"của đoạn thẳng XY"` (`FIX-02`), mở rộng quét xuất xứ đáp số trên mọi bề mặt & biểu thức giao hoán (`FIX-03`), phân tầng mức độ nghiêm trọng `CRITICAL`/`MAJOR`/`MINOR` trên validator `19+7` | `backend/app/simulation/construction/{presentation_adapter.py,graph.py,educational_presentation.py}`, `backend/tests/test_gaclq_generalized_quality_gate.py` |
+| Vá `GACLQ-VACL-BUG-01`: hydrate đủ `6` schema đại lượng chính xác (`coef`, `cos_sq`, `line_key`, `area`, `xyz`, symbolic) + tính lại xuôi dòng `angle_*`/`construct_intersection_line`/`construct_section` & loại sửa đổi thuần ngôn từ (`PHRASING_ONLY_EQUIVALENT` -> `PRESENTATION`, `0/119` rò rỉ cặp `98D`) | `backend/app/simulation/geometry_functions/step_editor.py`, `backend/app/simulation/construction/vacl/edit_bridge.py`, `backend/tests/test_gaclq_vacl_and_feedback_qualification.py` |
+| Bộ kiểm định spec tiền khóa không gọi planner (`gaclq_spec_validator.py`), runner khóa Stage B / chạy 1-shot Stage C (`run_gaclq_stage_bc.py`), bộ nghiệm thu zero-port Chromium `100` envelope (`render_gaclq_chromium.mjs`, `compose_gaclq_visuals.py`), trình tự kiểm tái lập offline (`reproduce_gaclq.py`) & hồ sơ GACLQ | `backend/tests/test_gaclq_spec_validator.py`, `docs/evaluation/geometry/runs/generalization-assurance-and-continual-learning-qualification/` |
+
+## SS2 Semantic Presentation Contract & Closure (2026-12-07)
+
+| Hạng mục / Vai trò | Đường dẫn |
+|---|---|
+| Hợp đồng `semantic-presentation-contract/1`, bảo toàn ký hiệu nguồn (`_CONTEXT_PLANE_SYM_RE`, `_GREEK_PLANE_ID_MAP`), hoàn thiện dấu chấm `_finalize_step_sentence` (đóng `cs_rect` không sửa `planner.py`), phân tách tâm vs biên đường tròn (`classify_circle_section_points`), nhân chứng góc tù kề bù (`build_plane_angle_witness`), validator `19+7` bất biến & bộ quét xuất xứ mệnh đề (`_build_answer_leak_scanner`, bảo toàn `retired_ids`, lọc `solid_main`) | `backend/app/simulation/construction/{educational_presentation.py,graph.py,presentation_adapter.py}` |
+| Bỏ fallback filler ở `buildDynamicPresentationPlan`, thực thi `visibility_lifecycle.hide_after_step`/`retired_ids`, loại `solid`/`curved_solid`/`quantity` khỏi highlight cục bộ, ẩn/hiện nguyên tử `.geo3d-nhan-mp` theo `stepVisualRoles`, tách cảnh báo cô lập tiếng Việt `PREMISE_MUTATING_EXPLORATORY` | `frontend/src/simulations/domains/geometry/{scene3d-auxiliary.ts,scene3d-semantic-policy.ts,scene3d-view.tsx}`, `frontend/src/state/construction-step-edits.ts` |
+| Bộ kiểm thử hợp đồng ngữ nghĩa, biến thể hình thái, `10+` lớp đột biến, kiểm thử visibility/UI Step Editor & hồ sơ nghiệm thu SPCSC (`85` Chromium WebGL, `16`-ca locked qualification, `reproduce_spcsc.py`) | `backend/tests/test_spcsc_semantic_contract.py`, `frontend/src/simulations/domains/geometry/spcsc-contract-and-visibility.test.ts`, `frontend/src/state/construction-step-edits.test.ts`, `docs/evaluation/geometry/runs/semantic-presentation-contract-and-ss2-closure/` |
 ## Adaptive Illustration Display (`svg-illustration/2@2.1`, 2026-12-06)
 
 | Hạng mục / Vai trò | Đường dẫn |

@@ -1,0 +1,513 @@
+{
+  "schema_version": "gaclq-evaluation-protocol/1",
+  "created_at_utc": "2026-12-07T06:08:50.000688+00:00",
+  "campaign_id": "generalization-assurance-and-continual-learning-qualification",
+  "baseline_commit": "09720a2307698be5920e7f4e20ec5306bee3693e",
+  "locked_evaluation_set_file": "preregistered/gaclq_locked_evaluation_set.json",
+  "locked_evaluation_set_sha256": "10f860e26504c639d057fa43dc6650c20899c012b4bbe9e1575aa17054c3b712",
+  "evaluation_scope": "INTERNAL_QUALIFICATION_1SHOT_STAGE_C",
+  "not_claimed_as_external_validation": true,
+  "prior_spcsc_qualification_status": "PRESERVED_IMMUTABLE_HISTORICAL_RECORD_AND_DIAGNOSTIC_BASELINE",
+  "counts": {
+    "total_cases": 18,
+    "positive_solvable_cases": 15,
+    "negative_fail_closed_cases": 2,
+    "unsupported_capability_boundary_cases": 1,
+    "independent_family_clusters": 18
+  },
+  "statistical_and_clustering_rules": {
+    "primary_unit": "family_cluster_id",
+    "variants_counted_as_independent_samples": false,
+    "one_case_per_family_cluster_in_locked_set": true,
+    "spec_kinds_covered": [
+      "curved_frame_v1",
+      "poly_frame_v1",
+      "sphere_frame_v1",
+      "typed_fact_next_v2"
+    ]
+  },
+  "pass_fail_criteria": {
+    "positive_planner_and_l4_strict_replay_rate": "15/15",
+    "positive_continuity_and_point_provenance_rate": "15/15",
+    "positive_semantic_contract_19_plus_7_validator_rate": "15/15",
+    "positive_student_bundle_zero_answer_leak_rate": "15/15",
+    "positive_multiplan_switching_and_editability_rate": "15/15",
+    "positive_critical_and_major_severity_issues": 0,
+    "negative_fail_closed_refusal_rate": "2/2",
+    "unsupported_capability_honest_fail_closed_refusal_rate": "1/1",
+    "unsupported_dihedral_never_coerced_120_to_60": true,
+    "zero_post_stage_b_code_or_spec_tuning": true
+  },
+  "zero_execution_before_lock_attestation": {
+    "stage_prepared": "Stage A (pre-Stage-B candidate lock)",
+    "preflight_validator_module": "docs/evaluation/geometry/runs/generalization-assurance-and-continual-learning-qualification/tools/gaclq_spec_validator.py",
+    "preflight_validator_schema_version": "gaclq-spec-validator/1",
+    "declarative_frame_materialization_checked": true,
+    "dynamic_construction_planner_invoked": false,
+    "presentation_compilation_invoked": false,
+    "chromium_or_ui_rendered": false,
+    "disjoint_prior_fingerprint_ids_checked": 616,
+    "disjoint_prior_text_sha256_checked": 647,
+    "disjoint_corpus_sources": [
+      "official_22_samples",
+      "ucpfsq_22_acceptance",
+      "crpf_12_generalization",
+      "gcrpq_16_qualification",
+      "ss1_holdout69",
+      "cppfv_20_holdout",
+      "spcsc_16_internal_qualification",
+      "regression_pool:development_185",
+      "regression_pool:Holdout150",
+      "regression_pool:Fresh64",
+      "regression_pool:Fresh38_planner",
+      "cicesq_development_185",
+      "gaclq_stage_a:spcsc_cone_metamorphic_rerun.json",
+      "gaclq_stage_a:dev_variant_matrix_audit.json"
+    ]
+  },
+  "family_clusters": [
+    {
+      "family_cluster_id": "CL01_pyramid_rect_3perps_distance",
+      "case_id": "GACLQ_LE_01_PYR_RECT_3PERP_DM",
+      "family_bucket": "pyramid_distance_3perps",
+      "spec_kind": "poly_frame_v1",
+      "expected_outcome": "GOAL_VERIFIED",
+      "capability_scope": "SUPPORTED"
+    },
+    {
+      "family_cluster_id": "CL02_pyramid_isosceles_interior_foot",
+      "case_id": "GACLQ_LE_02_PYR_ISO_INTERIOR_FOOT_CM",
+      "family_bucket": "pyramid_distance_interior_foot",
+      "spec_kind": "poly_frame_v1",
+      "expected_outcome": "GOAL_VERIFIED",
+      "capability_scope": "SUPPORTED"
+    },
+    {
+      "family_cluster_id": "CL03_skew_lines_provenance_collision",
+      "case_id": "GACLQ_LE_03_SKEW_COLLISION_TFN2",
+      "family_bucket": "skew_provenance_collision",
+      "spec_kind": "typed_fact_next_v2",
+      "expected_outcome": "GOAL_VERIFIED",
+      "capability_scope": "SUPPORTED"
+    },
+    {
+      "family_cluster_id": "CL04_angle_line_plane_ratio_point",
+      "case_id": "GACLQ_LE_04_PYR_ALP_DIVIDE_RATIO_TFN2",
+      "family_bucket": "pyramid_angle_ratio",
+      "spec_kind": "typed_fact_next_v2",
+      "expected_outcome": "GOAL_VERIFIED",
+      "capability_scope": "SUPPORTED"
+    },
+    {
+      "family_cluster_id": "CL05_rhombus_obtuse_plane_plane_angle",
+      "case_id": "GACLQ_LE_05_RHOMBUS_OBTUSE_PLANE_ANGLE_M",
+      "family_bucket": "obtuse_angle_plane_plane",
+      "spec_kind": "poly_frame_v1",
+      "expected_outcome": "GOAL_VERIFIED",
+      "capability_scope": "SUPPORTED"
+    },
+    {
+      "family_cluster_id": "CL06_prism_equilateral_dihedral",
+      "case_id": "GACLQ_LE_06_PRISM_EQTRI_DIHEDRAL_A",
+      "family_bucket": "prism_dihedral_interior",
+      "spec_kind": "poly_frame_v1",
+      "expected_outcome": "GOAL_VERIFIED",
+      "capability_scope": "SUPPORTED"
+    },
+    {
+      "family_cluster_id": "CL07_pyramid_parallel_section_greek_symbol",
+      "case_id": "GACLQ_LE_07_PYR_PAR_SEC_BETA_SYMBOL",
+      "family_bucket": "pyramid_parallel_section_symbol",
+      "spec_kind": "poly_frame_v1",
+      "expected_outcome": "GOAL_VERIFIED",
+      "capability_scope": "SUPPORTED"
+    },
+    {
+      "family_cluster_id": "CL08_pyramid_oblique_midpoint_section",
+      "case_id": "GACLQ_LE_08_PYR_OBLIQUE_MIDPOINT_SECTION",
+      "family_bucket": "pyramid_oblique_section",
+      "spec_kind": "poly_frame_v1",
+      "expected_outcome": "GOAL_VERIFIED",
+      "capability_scope": "SUPPORTED"
+    },
+    {
+      "family_cluster_id": "CL09_cube_midpoint_section",
+      "case_id": "GACLQ_LE_09_CUBE_MIDPOINT_SECTION_CM",
+      "family_bucket": "cube_section",
+      "spec_kind": "poly_frame_v1",
+      "expected_outcome": "GOAL_VERIFIED",
+      "capability_scope": "SUPPORTED"
+    },
+    {
+      "family_cluster_id": "CL10_tetrahedron_3goal_circumsphere",
+      "case_id": "GACLQ_LE_10_TETRA_3GOAL_ISOLATION_M",
+      "family_bucket": "pyramid_3goal_isolation",
+      "spec_kind": "poly_frame_v1",
+      "expected_outcome": "GOAL_VERIFIED",
+      "capability_scope": "SUPPORTED"
+    },
+    {
+      "family_cluster_id": "CL11_cuboid_3goal_multiplan",
+      "case_id": "GACLQ_LE_11_CUBOID_3GOAL_MULTIPLAN_A",
+      "family_bucket": "cuboid_multi_goal_plan",
+      "spec_kind": "poly_frame_v1",
+      "expected_outcome": "GOAL_VERIFIED",
+      "capability_scope": "SUPPORTED"
+    },
+    {
+      "family_cluster_id": "CL12_cone_parallel_section_3goal",
+      "case_id": "GACLQ_LE_12_CONE_PAR_SEC_3GOAL_A",
+      "family_bucket": "curved_cone_parallel_section",
+      "spec_kind": "curved_frame_v1",
+      "expected_outcome": "GOAL_VERIFIED",
+      "capability_scope": "SUPPORTED"
+    },
+    {
+      "family_cluster_id": "CL13_cone_circumsphere_and_axial_section",
+      "case_id": "GACLQ_LE_13_CONE_CIRCUM_AND_AXIAL_CM",
+      "family_bucket": "curved_cone_circumsphere_axial",
+      "spec_kind": "curved_frame_v1",
+      "expected_outcome": "GOAL_VERIFIED",
+      "capability_scope": "SUPPORTED"
+    },
+    {
+      "family_cluster_id": "CL14_cylinder_axis_parallel_section",
+      "case_id": "GACLQ_LE_14_CYLINDER_CHORD_SECTION_2GOAL_M",
+      "family_bucket": "curved_cylinder_section",
+      "spec_kind": "curved_frame_v1",
+      "expected_outcome": "GOAL_VERIFIED",
+      "capability_scope": "SUPPORTED"
+    },
+    {
+      "family_cluster_id": "CL15_sphere_plane_section_2goal",
+      "case_id": "GACLQ_LE_15_SPHERE_PLANE_SEC_2GOAL_DM",
+      "family_bucket": "sphere_plane_section",
+      "spec_kind": "sphere_frame_v1",
+      "expected_outcome": "GOAL_VERIFIED",
+      "capability_scope": "SUPPORTED"
+    },
+    {
+      "family_cluster_id": "CL16_boundary_missing_data_underdetermined",
+      "case_id": "GACLQ_LE_16_NEG_MISSING_HEIGHT_TFN2",
+      "family_bucket": "fail_closed_negative",
+      "spec_kind": "typed_fact_next_v2",
+      "expected_outcome": "FAIL_CLOSED_REFUSED",
+      "capability_scope": "SUPPORTED"
+    },
+    {
+      "family_cluster_id": "CL17_boundary_contradictory_noncutting_plane",
+      "case_id": "GACLQ_LE_17_NEG_DISJOINT_SPHERE_PLANE",
+      "family_bucket": "fail_closed_negative",
+      "spec_kind": "sphere_frame_v1",
+      "expected_outcome": "FAIL_CLOSED_REFUSED",
+      "capability_scope": "SUPPORTED"
+    },
+    {
+      "family_cluster_id": "CL18_boundary_out_of_scope_oriented_dihedral",
+      "case_id": "GACLQ_LE_18_BOUNDARY_OUT_OF_SCOPE_DIHEDRAL",
+      "family_bucket": "out_of_scope_capability_boundary",
+      "spec_kind": "poly_frame_v1",
+      "expected_outcome": "UNSUPPORTED_OPERATOR",
+      "capability_scope": "OUT_OF_SCOPE_GOAL_KIND"
+    }
+  ],
+  "materialization_only_preflight_summary": [
+    {
+      "case_id": "GACLQ_LE_01_PYR_RECT_3PERP_DM",
+      "family_cluster_id": "CL01_pyramid_rect_3perps_distance",
+      "family_bucket": "pyramid_distance_3perps",
+      "spec_kind": "poly_frame_v1",
+      "expected_outcome": "GOAL_VERIFIED",
+      "capability_scope": "SUPPORTED",
+      "bridge_status": "WORKLOAD",
+      "frame_error": null,
+      "goal_count": 1,
+      "materialized_goal_kinds": [
+        "distance_point_plane"
+      ],
+      "planner_invoked": false,
+      "presentation_compiled": false
+    },
+    {
+      "case_id": "GACLQ_LE_02_PYR_ISO_INTERIOR_FOOT_CM",
+      "family_cluster_id": "CL02_pyramid_isosceles_interior_foot",
+      "family_bucket": "pyramid_distance_interior_foot",
+      "spec_kind": "poly_frame_v1",
+      "expected_outcome": "GOAL_VERIFIED",
+      "capability_scope": "SUPPORTED",
+      "bridge_status": "WORKLOAD",
+      "frame_error": null,
+      "goal_count": 1,
+      "materialized_goal_kinds": [
+        "distance_point_plane"
+      ],
+      "planner_invoked": false,
+      "presentation_compiled": false
+    },
+    {
+      "case_id": "GACLQ_LE_03_SKEW_COLLISION_TFN2",
+      "family_cluster_id": "CL03_skew_lines_provenance_collision",
+      "family_bucket": "skew_provenance_collision",
+      "spec_kind": "typed_fact_next_v2",
+      "expected_outcome": "GOAL_VERIFIED",
+      "capability_scope": "SUPPORTED",
+      "bridge_status": "ACCEPTED",
+      "frame_error": null,
+      "goal_count": 1,
+      "materialized_goal_kinds": [
+        "distance_skew_lines"
+      ],
+      "planner_invoked": false,
+      "presentation_compiled": false
+    },
+    {
+      "case_id": "GACLQ_LE_04_PYR_ALP_DIVIDE_RATIO_TFN2",
+      "family_cluster_id": "CL04_angle_line_plane_ratio_point",
+      "family_bucket": "pyramid_angle_ratio",
+      "spec_kind": "typed_fact_next_v2",
+      "expected_outcome": "GOAL_VERIFIED",
+      "capability_scope": "SUPPORTED",
+      "bridge_status": "ACCEPTED",
+      "frame_error": null,
+      "goal_count": 1,
+      "materialized_goal_kinds": [
+        "angle_line_plane"
+      ],
+      "planner_invoked": false,
+      "presentation_compiled": false
+    },
+    {
+      "case_id": "GACLQ_LE_05_RHOMBUS_OBTUSE_PLANE_ANGLE_M",
+      "family_cluster_id": "CL05_rhombus_obtuse_plane_plane_angle",
+      "family_bucket": "obtuse_angle_plane_plane",
+      "spec_kind": "poly_frame_v1",
+      "expected_outcome": "GOAL_VERIFIED",
+      "capability_scope": "SUPPORTED",
+      "bridge_status": "WORKLOAD",
+      "frame_error": null,
+      "goal_count": 1,
+      "materialized_goal_kinds": [
+        "angle_plane_plane"
+      ],
+      "planner_invoked": false,
+      "presentation_compiled": false
+    },
+    {
+      "case_id": "GACLQ_LE_06_PRISM_EQTRI_DIHEDRAL_A",
+      "family_cluster_id": "CL06_prism_equilateral_dihedral",
+      "family_bucket": "prism_dihedral_interior",
+      "spec_kind": "poly_frame_v1",
+      "expected_outcome": "GOAL_VERIFIED",
+      "capability_scope": "SUPPORTED",
+      "bridge_status": "WORKLOAD",
+      "frame_error": null,
+      "goal_count": 1,
+      "materialized_goal_kinds": [
+        "angle_plane_plane"
+      ],
+      "planner_invoked": false,
+      "presentation_compiled": false
+    },
+    {
+      "case_id": "GACLQ_LE_07_PYR_PAR_SEC_BETA_SYMBOL",
+      "family_cluster_id": "CL07_pyramid_parallel_section_greek_symbol",
+      "family_bucket": "pyramid_parallel_section_symbol",
+      "spec_kind": "poly_frame_v1",
+      "expected_outcome": "GOAL_VERIFIED",
+      "capability_scope": "SUPPORTED",
+      "bridge_status": "WORKLOAD",
+      "frame_error": null,
+      "goal_count": 1,
+      "materialized_goal_kinds": [
+        "section_area"
+      ],
+      "planner_invoked": false,
+      "presentation_compiled": false
+    },
+    {
+      "case_id": "GACLQ_LE_08_PYR_OBLIQUE_MIDPOINT_SECTION",
+      "family_cluster_id": "CL08_pyramid_oblique_midpoint_section",
+      "family_bucket": "pyramid_oblique_section",
+      "spec_kind": "poly_frame_v1",
+      "expected_outcome": "GOAL_VERIFIED",
+      "capability_scope": "SUPPORTED",
+      "bridge_status": "WORKLOAD",
+      "frame_error": null,
+      "goal_count": 1,
+      "materialized_goal_kinds": [
+        "section_area"
+      ],
+      "planner_invoked": false,
+      "presentation_compiled": false
+    },
+    {
+      "case_id": "GACLQ_LE_09_CUBE_MIDPOINT_SECTION_CM",
+      "family_cluster_id": "CL09_cube_midpoint_section",
+      "family_bucket": "cube_section",
+      "spec_kind": "poly_frame_v1",
+      "expected_outcome": "GOAL_VERIFIED",
+      "capability_scope": "SUPPORTED",
+      "bridge_status": "WORKLOAD",
+      "frame_error": null,
+      "goal_count": 1,
+      "materialized_goal_kinds": [
+        "section_area"
+      ],
+      "planner_invoked": false,
+      "presentation_compiled": false
+    },
+    {
+      "case_id": "GACLQ_LE_10_TETRA_3GOAL_ISOLATION_M",
+      "family_cluster_id": "CL10_tetrahedron_3goal_circumsphere",
+      "family_bucket": "pyramid_3goal_isolation",
+      "spec_kind": "poly_frame_v1",
+      "expected_outcome": "GOAL_VERIFIED",
+      "capability_scope": "SUPPORTED",
+      "bridge_status": "WORKLOAD",
+      "frame_error": null,
+      "goal_count": 3,
+      "materialized_goal_kinds": [
+        "distance_point_plane",
+        "angle_line_plane",
+        "circumscribed_sphere_radius"
+      ],
+      "planner_invoked": false,
+      "presentation_compiled": false
+    },
+    {
+      "case_id": "GACLQ_LE_11_CUBOID_3GOAL_MULTIPLAN_A",
+      "family_cluster_id": "CL11_cuboid_3goal_multiplan",
+      "family_bucket": "cuboid_multi_goal_plan",
+      "spec_kind": "poly_frame_v1",
+      "expected_outcome": "GOAL_VERIFIED",
+      "capability_scope": "SUPPORTED",
+      "bridge_status": "WORKLOAD",
+      "frame_error": null,
+      "goal_count": 3,
+      "materialized_goal_kinds": [
+        "segment_length",
+        "angle_line_plane",
+        "solid_volume"
+      ],
+      "planner_invoked": false,
+      "presentation_compiled": false
+    },
+    {
+      "case_id": "GACLQ_LE_12_CONE_PAR_SEC_3GOAL_A",
+      "family_cluster_id": "CL12_cone_parallel_section_3goal",
+      "family_bucket": "curved_cone_parallel_section",
+      "spec_kind": "curved_frame_v1",
+      "expected_outcome": "GOAL_VERIFIED",
+      "capability_scope": "SUPPORTED",
+      "bridge_status": "WORKLOAD",
+      "frame_error": null,
+      "goal_count": 3,
+      "materialized_goal_kinds": [
+        "curved_section_radius",
+        "curved_section_area",
+        "curved_volume_ratio"
+      ],
+      "planner_invoked": false,
+      "presentation_compiled": false
+    },
+    {
+      "case_id": "GACLQ_LE_13_CONE_CIRCUM_AND_AXIAL_CM",
+      "family_cluster_id": "CL13_cone_circumsphere_and_axial_section",
+      "family_bucket": "curved_cone_circumsphere_axial",
+      "spec_kind": "curved_frame_v1",
+      "expected_outcome": "GOAL_VERIFIED",
+      "capability_scope": "SUPPORTED",
+      "bridge_status": "WORKLOAD",
+      "frame_error": null,
+      "goal_count": 2,
+      "materialized_goal_kinds": [
+        "curved_circumscribed_sphere_radius",
+        "curved_section_area"
+      ],
+      "planner_invoked": false,
+      "presentation_compiled": false
+    },
+    {
+      "case_id": "GACLQ_LE_14_CYLINDER_CHORD_SECTION_2GOAL_M",
+      "family_cluster_id": "CL14_cylinder_axis_parallel_section",
+      "family_bucket": "curved_cylinder_section",
+      "spec_kind": "curved_frame_v1",
+      "expected_outcome": "GOAL_VERIFIED",
+      "capability_scope": "SUPPORTED",
+      "bridge_status": "WORKLOAD",
+      "frame_error": null,
+      "goal_count": 2,
+      "materialized_goal_kinds": [
+        "distance_point_plane",
+        "curved_section_area"
+      ],
+      "planner_invoked": false,
+      "presentation_compiled": false
+    },
+    {
+      "case_id": "GACLQ_LE_15_SPHERE_PLANE_SEC_2GOAL_DM",
+      "family_cluster_id": "CL15_sphere_plane_section_2goal",
+      "family_bucket": "sphere_plane_section",
+      "spec_kind": "sphere_frame_v1",
+      "expected_outcome": "GOAL_VERIFIED",
+      "capability_scope": "SUPPORTED",
+      "bridge_status": "WORKLOAD",
+      "frame_error": null,
+      "goal_count": 2,
+      "materialized_goal_kinds": [
+        "distance_point_plane",
+        "sphere_plane_section_area"
+      ],
+      "planner_invoked": false,
+      "presentation_compiled": false
+    },
+    {
+      "case_id": "GACLQ_LE_16_NEG_MISSING_HEIGHT_TFN2",
+      "family_cluster_id": "CL16_boundary_missing_data_underdetermined",
+      "family_bucket": "fail_closed_negative",
+      "spec_kind": "typed_fact_next_v2",
+      "expected_outcome": "FAIL_CLOSED_REFUSED",
+      "capability_scope": "SUPPORTED",
+      "bridge_status": "ACCEPTED",
+      "frame_error": "MISSING_PRECONDITION",
+      "goal_count": 1,
+      "materialized_goal_kinds": [
+        "solid_volume"
+      ],
+      "planner_invoked": false,
+      "presentation_compiled": false
+    },
+    {
+      "case_id": "GACLQ_LE_17_NEG_DISJOINT_SPHERE_PLANE",
+      "family_cluster_id": "CL17_boundary_contradictory_noncutting_plane",
+      "family_bucket": "fail_closed_negative",
+      "spec_kind": "sphere_frame_v1",
+      "expected_outcome": "FAIL_CLOSED_REFUSED",
+      "capability_scope": "SUPPORTED",
+      "bridge_status": "WORKLOAD",
+      "frame_error": null,
+      "goal_count": 1,
+      "materialized_goal_kinds": [
+        "sphere_plane_section_area"
+      ],
+      "planner_invoked": false,
+      "presentation_compiled": false
+    },
+    {
+      "case_id": "GACLQ_LE_18_BOUNDARY_OUT_OF_SCOPE_DIHEDRAL",
+      "family_cluster_id": "CL18_boundary_out_of_scope_oriented_dihedral",
+      "family_bucket": "out_of_scope_capability_boundary",
+      "spec_kind": "poly_frame_v1",
+      "expected_outcome": "UNSUPPORTED_OPERATOR",
+      "capability_scope": "OUT_OF_SCOPE_GOAL_KIND",
+      "bridge_status": "WORKLOAD",
+      "frame_error": null,
+      "goal_count": 1,
+      "materialized_goal_kinds": [
+        "dihedral_angle"
+      ],
+      "planner_invoked": false,
+      "presentation_compiled": false
+    }
+  ]
+}
