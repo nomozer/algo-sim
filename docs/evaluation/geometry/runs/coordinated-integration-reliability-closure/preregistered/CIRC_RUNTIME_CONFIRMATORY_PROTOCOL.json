@@ -1,0 +1,162 @@
+{
+  "schema": "circ-runtime-confirmatory-protocol/1",
+  "generated_at_utc": "2026-12-05T13:55:49.763819+00:00",
+  "campaign": "coordinated-integration-reliability-closure",
+  "locked_source_commit": "3e84e1cdf55e6c88dcf262e9334fbe98d5ce46a6",
+  "candidate_lock_ref": "manifests/CIRC_CANDIDATE_LOCK.json",
+  "locked_file_sha256": {
+    "backend/app/simulation/construction/planner.py": "c7352a7612e81ca1dbf660fd5d9ba5011e166eeee7392c121994e98503e8ab76",
+    "backend/app/simulation/construction/policy.py": "2002b14a089d4b8bfae87c1157e20f7b4044d46d55447fc6cff463f93f7900ea",
+    "backend/app/simulation/construction/operators.py": "a9a4a8d009e1536d288042db0e761365c11d6f2c75128124bd46ca5280910063",
+    "backend/app/simulation/construction/bridge.py": "05911d27517870a43b9b630598989a4a36f9a8907e5ed8aeaff7c6230579e244",
+    "backend/app/simulation/construction/graph.py": "c9bcc531622da5e4e50d63c0db6e9e60ffb18664fd25ec4ad1baab7327c4c039",
+    "backend/app/simulation/construction/state.py": "b9779e5ebd9432424e10176352c85398088536d45d15a09da0291aace475e7e0",
+    "backend/app/simulation/construction/presentation_adapter.py": "a589c84eeee3a4ff117fa92b1ee074143faad29203907e957eb9707089338d25",
+    "backend/app/simulation/construction/answer_equivalence.py": "d305265e3ffe6c18f966c8c1067500145ad8c73cecde402eb55201a8478631be"
+  },
+  "arms": {
+    "v5_shipped": {
+      "engine": "optimized",
+      "profile": "v5_shipped",
+      "timeout_mode": "wall_clock",
+      "role": "shipped_product_baseline"
+    },
+    "frozen_cicesq_rc": {
+      "engine": "optimized",
+      "profile": "unified_rel98_consolidated",
+      "timeout_mode": "wall_clock",
+      "role": "cicesq_policy_only_reference"
+    },
+    "stage_b_candidate": {
+      "engine": "optimized-s2-deep-prereq-certified",
+      "profile": "unified_rel98_consolidated",
+      "timeout_mode": "wall_clock",
+      "role": "primary_ss2_candidate"
+    },
+    "stage_b_cand_work_units": {
+      "engine": "optimized-s2-deep-prereq-certified",
+      "profile": "unified_rel98_consolidated",
+      "timeout_mode": "work_units",
+      "max_call_work_units": 4096,
+      "role": "operational_deterministic_mode"
+    },
+    "matched_m0_stage_b": {
+      "engine": "optimized-s2-deep-prereq-certified",
+      "profile": null,
+      "timeout_mode": null,
+      "role": "matched_m0_untrained_ablation"
+    }
+  },
+  "arm_names": [
+    "v5_shipped",
+    "frozen_cicesq_rc",
+    "stage_b_candidate",
+    "stage_b_cand_work_units",
+    "matched_m0_stage_b"
+  ],
+  "design": {
+    "workload": "cicesq_dev_185",
+    "warmup": {
+      "scope": "full_pre_measurement_warmup_wl24_and_wl185_all_arms_mp1_mp3",
+      "post_warmup_gc_collect": true,
+      "rationale": "Eliminate Round-0 cold operator/cache initialization bias diagnosed in Cycle 3a."
+    },
+    "rounds": 5,
+    "seed": 20261206,
+    "arm_order_matrix": [
+      [
+        "v5_shipped",
+        "frozen_cicesq_rc",
+        "stage_b_candidate",
+        "stage_b_cand_work_units",
+        "matched_m0_stage_b"
+      ],
+      [
+        "frozen_cicesq_rc",
+        "stage_b_candidate",
+        "stage_b_cand_work_units",
+        "matched_m0_stage_b",
+        "v5_shipped"
+      ],
+      [
+        "stage_b_candidate",
+        "stage_b_cand_work_units",
+        "matched_m0_stage_b",
+        "v5_shipped",
+        "frozen_cicesq_rc"
+      ],
+      [
+        "stage_b_cand_work_units",
+        "matched_m0_stage_b",
+        "v5_shipped",
+        "frozen_cicesq_rc",
+        "stage_b_candidate"
+      ],
+      [
+        "matched_m0_stage_b",
+        "v5_shipped",
+        "frozen_cicesq_rc",
+        "stage_b_candidate",
+        "stage_b_cand_work_units"
+      ]
+    ],
+    "inter_cell_gc_normalization": {
+      "gc_collect_before_every_round_arm_cell": true,
+      "within_cell_gc_enabled": true,
+      "within_cell_gc_threshold": [
+        700,
+        10,
+        10
+      ],
+      "rationale": "Prevent cross-arm survivor GC debt transfer while preserving authentic in-arm GC behavior."
+    },
+    "max_plans_modes": [
+      1,
+      3
+    ],
+    "bootstrap_iterations": 4000,
+    "separated_stage_breakdown": {
+      "workload": "cicesq_wl24_verified_multistage",
+      "stages": [
+        "search_first_plan_ms",
+        "search_total_ms",
+        "proof_graph_ms",
+        "presentation_compile_ms",
+        "scene3d_adapter_ms",
+        "student_projection_ms",
+        "json_serialization_ms"
+      ]
+    }
+  },
+  "environments": {
+    "linux_docker": {
+      "docker_flags": [
+        "--cpus=4",
+        "--memory=4g",
+        "--network=none"
+      ],
+      "required_cgroup_cpus": 4.0,
+      "required_cgroup_memory_gib": 4.0
+    },
+    "windows_host": {
+      "max_pre_run_background_cpu_pct": 15.0,
+      "cpu_sample_seconds": 5
+    }
+  },
+  "acceptance_criteria": {
+    "primary_arm": "stage_b_candidate",
+    "deterministic_arm": "stage_b_cand_work_units",
+    "baseline_arm": "v5_shipped",
+    "required_checks_per_platform": {
+      "mp1_primary_wall_p95_ci95_upper_max": 1.05,
+      "mp1_primary_net_p95_ci95_upper_max": 1.05,
+      "mp3_primary_wall_p95_ci95_upper_max": 1.05,
+      "mp3_primary_net_p95_ci95_upper_max": 1.05,
+      "mp1_work_units_wall_p95_ci95_upper_max": 1.05,
+      "mp1_work_units_net_p95_ci95_upper_max": 1.05,
+      "mp3_work_units_wall_p95_ci95_upper_max": 1.05,
+      "mp3_work_units_net_p95_ci95_upper_max": 1.05
+    }
+  },
+  "single_shot_rule": "Execute ONCE on Linux 4c/4g Docker and ONCE on idle Windows after lock commit; no post-unseal tuning."
+}

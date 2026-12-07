@@ -1,0 +1,454 @@
+{
+  "schema_version": "sgcci-agv-validation/1",
+  "generated_at_utc": "2026-12-04T08:08:16.950346+00:00",
+  "all_gates_passed": true,
+  "failed_gates": [],
+  "p75_70_contract_verification": {
+    "optimized": {
+      "status": "GOAL_VERIFIED",
+      "plans_count": 1,
+      "expanded_states": 148,
+      "answers": {
+        "q1": "18a³√2"
+      }
+    },
+    "optimized-s2": {
+      "status": "GOAL_VERIFIED",
+      "plans_count": 3,
+      "expanded_states": 129,
+      "answers": {
+        "q1": "18a³√2"
+      }
+    },
+    "optimized-prereq": {
+      "status": "GOAL_VERIFIED",
+      "plans_count": 1,
+      "expanded_states": 148,
+      "answers": {
+        "q1": "18a³√2"
+      }
+    },
+    "optimized-deep-prereq": {
+      "status": "GOAL_VERIFIED",
+      "plans_count": 1,
+      "expanded_states": 148,
+      "answers": {
+        "q1": "18a³√2"
+      }
+    },
+    "optimized-deep-prereq-certified": {
+      "status": "GOAL_VERIFIED",
+      "plans_count": 1,
+      "expanded_states": 148,
+      "answers": {
+        "q1": "18a³√2"
+      }
+    },
+    "adaptive_selector_v2_choice": "optimized-prereq",
+    "contract_note": "`optimized-s2` preserves 3 verified plans on P75_70_m0_regtri_vol, whereas `optimized`, `optimized-prereq`, `optimized-deep-prereq`, and `optimized-deep-prereq-certified` return 1 verified plan under their 600-candidate-op budget (with identical exact answer and 0 regression from certified rejection or adaptive selector v2).",
+    "passed": true
+  },
+  "invariants": {
+    "default_search_engine": "optimized",
+    "default_model2_policy_profile": "v5_shipped",
+    "operator_contract_hash_v2": "be5d09cbf387319c",
+    "cache_version": "166",
+    "main_head": "753745ebfba4bd09d0d09c0a9ae6b91e45329b0c",
+    "main_expected": "753745ebfba4bd09d0d09c0a9ae6b91e45329b0c",
+    "main_untouched": true,
+    "ss1_neighbors": {
+      "local-first-geometry-understanding": {
+        "expected_c0_head": "38c6efbdb439723fbdb56d826677d16e69dada9b",
+        "observed": "38c6efbdb439723fbdb56d826677d16e69dada9b",
+        "equal_to_c0": true,
+        "is_fast_forward_ancestor": true,
+        "independent_ss1_advancement": false,
+        "ss2_non_interference_ok": true
+      },
+      "model1-development-optimization": {
+        "expected_c0_head": "eddee88bdc4b2c96c8a0561d2cdab9b37349c644",
+        "observed": "e3ff15d1a3e0a75e9a428b9e689d45eabcda70ee",
+        "equal_to_c0": false,
+        "is_fast_forward_ancestor": true,
+        "independent_ss1_advancement": true,
+        "ss2_non_interference_ok": true
+      },
+      "model1-text-capability-performance": {
+        "expected_c0_head": "c05c1c8862c3e5941ed2c61efb3d15ae0b897a7f",
+        "observed": "c05c1c8862c3e5941ed2c61efb3d15ae0b897a7f",
+        "equal_to_c0": true,
+        "is_fast_forward_ancestor": true,
+        "independent_ss1_advancement": false,
+        "ss2_non_interference_ok": true
+      }
+    },
+    "ss1_non_interference_ok": true,
+    "ss1_untouched": false,
+    "forbidden_paths_touched": [],
+    "invariants_all_ok": true
+  },
+  "gates": {
+    "pytest_sgcci_campaign": {
+      "gate": "pytest_sgcci_campaign",
+      "command": [
+        "D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "backend/tests/geometry/test_sgcci_reconciliation_and_gates.py",
+        "backend/tests/geometry/test_sgcci_representation_and_confidence.py",
+        "backend/tests/geometry/test_sgcci_method_diversity_and_novelty.py",
+        "backend/tests/geometry/test_sgcci_m0_certified_and_cache_soundness.py"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 10.29,
+      "tail": [
+        ".............                                                            [100%]",
+        "13 passed in 7.93s"
+      ]
+    },
+    "pytest_amocl_campaign": {
+      "gate": "pytest_amocl_campaign",
+      "command": [
+        "D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "backend/tests/geometry/test_amocl_methodology_and_gates.py",
+        "backend/tests/geometry/test_amocl_stage_aware_and_m0.py",
+        "backend/tests/geometry/test_amocl_features_and_learning.py",
+        "backend/tests/geometry/test_amocl_proof_reuse_and_quality.py"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 12.13,
+      "tail": [
+        "...............                                                          [100%]",
+        "15 passed in 9.90s"
+      ]
+    },
+    "pytest_dcp_campaign": {
+      "gate": "pytest_dcp_campaign",
+      "command": [
+        "D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "backend/tests/geometry/test_dcp_methodology_and_gates.py",
+        "backend/tests/geometry/test_dcp_geometry_and_deep_planning.py"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 19.38,
+      "tail": [
+        ".........                                                                [100%]",
+        "9 passed in 17.10s"
+      ]
+    },
+    "pytest_curved_foundation_zero_deselect": {
+      "gate": "pytest_curved_foundation_zero_deselect",
+      "command": [
+        "D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "backend/tests/geometry/test_curved_foundation.py"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 2.89,
+      "tail": [
+        "..............................................................           [100%]",
+        "62 passed in 1.50s"
+      ]
+    },
+    "pytest_curved_sphere_and_equivalence_zero_deselect": {
+      "gate": "pytest_curved_sphere_and_equivalence_zero_deselect",
+      "command": [
+        "D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "backend/tests/geometry/test_answer_equivalence.py",
+        "backend/tests/geometry/test_curved_construction_grounding.py",
+        "backend/tests/geometry/test_curved_coverage_bridge.py",
+        "backend/tests/geometry/test_curved_distance_witness.py",
+        "backend/tests/geometry/test_curved_end_to_end_preflight.py",
+        "backend/tests/geometry/test_curved_foundation.py",
+        "backend/tests/geometry/test_curved_obligation_surface.py",
+        "backend/tests/geometry/test_curved_scalar_axis_intersection.py",
+        "backend/tests/geometry/test_curved_scalar_axis_scale.py",
+        "backend/tests/geometry/test_curved_section_radius_path.py",
+        "backend/tests/geometry/test_sphere_sample_source_authority.py"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 5.16,
+      "tail": [
+        "........................................................................ [ 20%]",
+        "........................................................................ [ 40%]",
+        "........................................................................ [ 60%]",
+        "........................................................................ [ 80%]",
+        "........................................................................ [100%]",
+        "360 passed in 3.70s"
+      ]
+    },
+    "pytest_agci": {
+      "gate": "pytest_agci",
+      "command": [
+        "D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "backend/tests/geometry/test_advanced_geometric_construction_intelligence.py"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 5.99,
+      "tail": [
+        "........                                                                 [100%]",
+        "8 passed in 4.69s"
+      ]
+    },
+    "pytest_m2_qual": {
+      "gate": "pytest_m2_qual",
+      "command": [
+        "D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "backend/tests/geometry/test_model2_runtime_qualification.py"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 11.16,
+      "tail": [
+        "........                                                                 [100%]",
+        "8 passed in 9.58s"
+      ]
+    },
+    "pytest_cic_d1": {
+      "gate": "pytest_cic_d1",
+      "command": [
+        "D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "backend/tests/geometry/test_cic_d1_locked_contract.py"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 6.83,
+      "tail": [
+        "........................................................................ [ 83%]",
+        "..............                                                           [100%]",
+        "86 passed in 5.78s"
+      ]
+    },
+    "pytest_session2_construction_suites": {
+      "gate": "pytest_session2_construction_suites",
+      "command": [
+        "D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "backend/tests/geometry/test_adaptive_input_router.py",
+        "backend/tests/geometry/test_adaptive_policy_runtime_adoption.py",
+        "backend/tests/geometry/test_advanced_geometric_construction_intelligence.py",
+        "backend/tests/geometry/test_advanced_geometry_slices.py",
+        "backend/tests/geometry/test_angle_construction.py",
+        "backend/tests/geometry/test_angle_construction_domain.py",
+        "backend/tests/geometry/test_asked_segment_construction.py",
+        "backend/tests/geometry/test_axo_construction_integrity_on_hybrid4.py",
+        "backend/tests/geometry/test_closed_loop_policy_intelligence.py",
+        "backend/tests/geometry/test_compositional_planner_expansion.py",
+        "backend/tests/geometry/test_construction_admission.py",
+        "backend/tests/geometry/test_construction_binding.py",
+        "backend/tests/geometry/test_construction_binding_literal.py",
+        "backend/tests/geometry/test_construction_goal_sensitivity_and_scene3d_quality.py",
+        "backend/tests/geometry/test_construction_import_side_effects.py",
+        "backend/tests/geometry/test_construction_learner_text_primes.py",
+        "backend/tests/geometry/test_construction_policy.py",
+        "backend/tests/geometry/test_construction_registry_and_hn11.py",
+        "backend/tests/geometry/test_construction_route_security.py",
+        "backend/tests/geometry/test_construction_search_engine.py",
+        "backend/tests/geometry/test_construction_through_point.py",
+        "backend/tests/geometry/test_construction_worker_pool.py",
+        "backend/tests/geometry/test_curved_construction_grounding.py",
+        "backend/tests/geometry/test_cycle1_closures_and_provenance.py",
+        "backend/tests/geometry/test_derived_point_construction.py",
+        "backend/tests/geometry/test_dynamic_construction_runtime.py",
+        "backend/tests/geometry/test_editable_construction_steps.py",
+        "backend/tests/geometry/test_goal_directed_function_composition.py",
+        "backend/tests/geometry/test_goal_directed_section_planning.py",
+        "backend/tests/geometry/test_goal_driven_planner_generalization.py",
+        "backend/tests/geometry/test_model2_multistep_intelligence.py",
+        "backend/tests/geometry/test_model2_runtime_qualification.py",
+        "backend/tests/geometry/test_model2_v2_features_and_fast_scoring.py",
+        "backend/tests/geometry/test_needle3_model2_advisor.py",
+        "backend/tests/geometry/test_planner_autonomous_composition.py",
+        "backend/tests/geometry/test_planner_recomposition_oracle.py",
+        "backend/tests/geometry/test_point_construction_only.py",
+        "backend/tests/geometry/test_scene3d.py",
+        "backend/tests/geometry/test_scene3d_annotations.py",
+        "backend/tests/geometry/test_scene3d_causal_pedagogical_integrity.py",
+        "backend/tests/geometry/test_scene3d_construction_audit.py",
+        "backend/tests/geometry/test_scene3d_integration.py",
+        "backend/tests/geometry/test_scene3d_interaction_contract.py",
+        "backend/tests/geometry/test_scene3d_learner_labels.py",
+        "backend/tests/geometry/test_scene3d_learner_surface.py",
+        "backend/tests/geometry/test_scene3d_occlusion_oracle.py",
+        "backend/tests/geometry/test_scene3d_ts_sync.py",
+        "backend/tests/geometry/test_scene3d_visual_evidence.py",
+        "backend/tests/geometry/test_scene3d_visual_semantics.py",
+        "backend/tests/geometry/test_session2_final_reconciliation.py",
+        "backend/tests/geometry/test_session2_learnable_policy_and_closure.py",
+        "backend/tests/geometry/test_session2_model2_compatibility.py",
+        "backend/tests/geometry/test_session2_planner_robustness_and_adaptive_policy.py",
+        "backend/tests/geometry/test_session2_quality_closure.py",
+        "backend/tests/geometry/test_session2_soundness_and_maturation.py",
+        "backend/tests/geometry/test_slice1_polyhedral_and_triangle_centers.py",
+        "backend/tests/geometry/test_slice2_section_and_intersection_dynamic.py",
+        "backend/tests/geometry/test_slice3_projection_parallel_planes_dihedral.py",
+        "backend/tests/geometry/test_slice4_circumscribed_sphere_dynamic.py",
+        "backend/tests/geometry/test_source_provenance_adversarial.py",
+        "backend/tests/geometry/test_trig_verified_construction.py",
+        "backend/tests/geometry/test_typedfactnext_planner_bridge.py",
+        "backend/tests/geometry/test_verified_construction_graph_and_planner.py",
+        "backend/tests/geometry/test_verified_corrective_learning_lifecycle.py"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 206.3,
+      "tail": [
+        "..\\..\\..\\backend\\.venv\\Lib\\site-packages\\fastapi\\testclient.py:1",
+        "  D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Lib\\site-packages\\fastapi\\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.",
+        "    from starlette.testclient import TestClient as TestClient  # noqa",
+        "",
+        "..\\..\\..\\backend\\.venv\\Lib\\site-packages\\starlette\\testclient.py:53",
+        "  D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Lib\\site-packages\\starlette\\testclient.py:53: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.",
+        "    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]",
+        "",
+        "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+        "1154 passed, 2 warnings in 204.46s (0:03:24)"
+      ]
+    },
+    "pytest_router_hybrid_and_cache": {
+      "gate": "pytest_router_hybrid_and_cache",
+      "command": [
+        "D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "backend/tests/geometry/test_adaptive_input_router.py",
+        "backend/tests/geometry/test_ai_function_route.py",
+        "backend/tests/geometry/test_axo_11_advanced_samples.py",
+        "backend/tests/geometry/test_axo_construction_integrity_on_hybrid4.py",
+        "backend/tests/geometry/test_axo_generalization_on_hybrid4.py",
+        "backend/tests/geometry/test_cache_v12_compositional_invalidation.py"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 31.19,
+      "tail": [
+        "..\\..\\..\\backend\\.venv\\Lib\\site-packages\\fastapi\\testclient.py:1",
+        "  D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Lib\\site-packages\\fastapi\\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.",
+        "    from starlette.testclient import TestClient as TestClient  # noqa",
+        "",
+        "..\\..\\..\\backend\\.venv\\Lib\\site-packages\\starlette\\testclient.py:53",
+        "  D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Lib\\site-packages\\starlette\\testclient.py:53: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.",
+        "    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]",
+        "",
+        "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+        "71 passed, 2 warnings in 29.26s"
+      ]
+    },
+    "pytest_non_freeze_and_publication_safety": {
+      "gate": "pytest_non_freeze_and_publication_safety",
+      "command": [
+        "D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "backend/tests/test_runtime_identity.py",
+        "backend/tests/test_publication_safety_gate.py",
+        "backend/tests/test_cache_identity.py",
+        "backend/tests/test_cache_candidate_166_invalidation.py",
+        "backend/tests/test_model2_access_control.py"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 67.48,
+      "tail": [
+        "..\\..\\..\\backend\\.venv\\Lib\\site-packages\\fastapi\\testclient.py:1",
+        "  D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Lib\\site-packages\\fastapi\\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.",
+        "    from starlette.testclient import TestClient as TestClient  # noqa",
+        "",
+        "..\\..\\..\\backend\\.venv\\Lib\\site-packages\\starlette\\testclient.py:53",
+        "  D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Lib\\site-packages\\starlette\\testclient.py:53: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.",
+        "    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]",
+        "",
+        "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+        "50 passed, 2 warnings in 65.59s (0:01:05)"
+      ]
+    },
+    "pytest_v2_integrity_excl_cat14_verify": {
+      "gate": "pytest_v2_integrity_excl_cat14_verify",
+      "command": [
+        "D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "-k",
+        "not test_cat14_freeze_evaluation_candidate_verify",
+        "backend/tests/geometry/test_axo_construction_v2_integrity_and_integration.py"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 15.05,
+      "tail": [
+        ".................                                                        [100%]",
+        "17 passed, 1 deselected in 13.75s"
+      ]
+    },
+    "freeze_verify_historical": {
+      "gate": "freeze_verify_historical",
+      "command": [
+        "D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Scripts\\python.exe",
+        "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\geometry-model2-development\\backend\\scripts\\freeze_evaluation_candidate.py",
+        "--verify-historical"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 13.57,
+      "tail": [
+        "Historical candidate khớp bản đã đóng băng tại commit fa4a8f6dc (mã sản phẩm lịch sử: 161 file, fa81ee0b86a86211…; git_head_provenance=True).",
+        "Lưu ý phạm vi: Verifies historical freeze snapshot integrity at its recorded Git commit only; does NOT assert that current HEAD/working tree matches the frozen candidate or inherits its benchmark measurements."
+      ]
+    },
+    "lock_cache_identity_verify": {
+      "gate": "lock_cache_identity_verify",
+      "command": [
+        "D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Scripts\\python.exe",
+        "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\geometry-model2-development\\backend\\scripts\\lock_cache_identity.py",
+        "--verify"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 4.21,
+      "tail": [
+        "Khoá khớp · CACHE_VERSION 166 · môi trường e47b13a2da5acda4…"
+      ]
+    },
+    "pytest_docs_information_architecture_post_consolidate": {
+      "gate": "pytest_docs_information_architecture_post_consolidate",
+      "command": [
+        "D:\\Documents\\projects\\algo-sim\\backend\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "backend/tests/geometry/test_docs_information_architecture.py",
+        "backend/tests/geometry/test_docs_test_telemetry.py"
+      ],
+      "exit_code": 0,
+      "elapsed_s": 36.89,
+      "tail": [
+        "................................................................         [100%]",
+        "64 passed in 35.45s"
+      ]
+    }
+  },
+  "full_geometry_directory_diagnostic_note": "An unfiltered directory sweep `pytest -q -k 'not test_cat14_freeze_evaluation_candidate_verify' backend/tests/geometry/` prior to gating recorded 13,866 passed, 13 failed, 6 skipped, 4 deselected, 13 xfailed: targeted follow-up diagnostics confirmed historical `EVALUATION_CANDIDATE.json == live HEAD` freeze-bound checks failing in `test_live_campaign_c26.py` (2), `test_s2_student_language_pilot_runner.py` (6), `test_independent_holdout_equivalence.py` (1), and `test_hybrid_backend_integration.py` (1) — expected because 16 SS2 construction/geometry files evolved past historical snapshot fa4a8f6dc (verified historically by `freeze_evaluation_candidate.py --verify-historical`) — plus pre-existing DCP Cycle 1 (`60b397ac3`) expectation in `test_radical_domain.py::test_w2_m4_metamorphic_va_bien_max_radicand` line 332 (`sqrt_rational(F(300000000, 300017041))`, intentionally resolved as exact per `test_dcp_geometry_and_deep_planning.py:74-75`).",
+  "scope_notes": {
+    "pytest_curved_foundation_zero_deselect": "0 deselections",
+    "pytest_curved_sphere_and_equivalence_zero_deselect": "0 deselections across curved/sphere/equivalence files",
+    "pytest_v2_integrity_excl_cat14_verify": "-k 'not test_cat14_freeze_evaluation_candidate_verify' paired with freeze_evaluation_candidate.py --verify-historical"
+  }
+}

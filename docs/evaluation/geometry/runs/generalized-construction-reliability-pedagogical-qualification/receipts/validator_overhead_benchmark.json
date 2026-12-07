@@ -1,0 +1,10 @@
+{
+  "schema_version": "gcrpq-validator-overhead/1",
+  "sample_size": 47,
+  "median_overhead_ms": 0.911,
+  "mean_overhead_ms": 1.083,
+  "p95_overhead_ms": 1.785,
+  "max_overhead_ms": 2.32,
+  "mean_compile_ms": 29.319,
+  "mean_overhead_pct_of_compile": 3.695
+}

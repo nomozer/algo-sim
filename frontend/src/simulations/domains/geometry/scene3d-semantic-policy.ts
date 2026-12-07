@@ -3645,6 +3645,53 @@ export function resolveStepVisualRoles(
       continue;
     }
 
+    const lc = o.visibility_lifecycle;
+    const lcReappear = lc?.reappear_steps ?? [];
+    const isSupersededMathHelper =
+      o.visual_role === "superseded_math_helper" || lc?.hide_after_step === -1;
+    if (isSupersededMathHelper && !selectedConnectedAuxIds.has(o.id)) {
+      result.set(
+        o.id,
+        enrichEntry(o, {
+          objectId: o.id,
+          role: "INACTIVE",
+          presentationTier: "COMPLETED_AUXILIARY",
+          visible: false,
+          opacityScale: 0,
+          reason: "superseded_math_helper",
+          showObjectLabel: false,
+        }),
+      );
+      continue;
+    }
+    const isExplicitLifecycleRetired = Boolean(
+      lc
+      && typeof lc.hide_after_step === "number"
+      && lc.hide_after_step >= 0
+      && k > lc.hide_after_step
+      && !lcReappear.includes(k),
+    );
+    if (
+      hiddenAux.has(o.id)
+      && (isExplicitLifecycleRetired || lc !== undefined)
+      && !auxiliaryShown
+      && !selectedConnectedAuxIds.has(o.id)
+    ) {
+      result.set(
+        o.id,
+        enrichEntry(o, {
+          objectId: o.id,
+          role: "SUPPORT",
+          presentationTier: "COMPLETED_AUXILIARY",
+          visible: false,
+          opacityScale: 0,
+          reason: lc?.lifecycle_reason ?? "retired_auxiliary",
+          showObjectLabel: false,
+        }),
+      );
+      continue;
+    }
+
     if (o.type === "plane3") {
       const pVis = resolvePlaneSectionVisibility(
         scene,
@@ -5300,6 +5347,8 @@ export function cauTrucSuPham(
       }
       if (horizFaces.length >= 2) {
         matCap.push(...horizFaces);
+      } else if (horizFaces.length === 1) {
+        matTrongTam.push(horizFaces[0]![1]);
       }
     }
     if (
@@ -13333,7 +13382,7 @@ const PEDAGOGICAL_CATEGORY_LABELS: Record<PedagogicalEpistemicCategory, string> 
   derived: "Được suy ra",
   constructed: "Được dựng",
   auxiliary: "Hình phụ",
-  conclusion: "Kết luận mục tiêu",
+  conclusion: "Quan sát mục tiêu",
 };
 
 const PEDAGOGICAL_STEP_ROLE_LABELS: Record<PedagogicalStepRole, string> = {
@@ -13938,7 +13987,7 @@ function expandPrimaryCurvedFoundation(baseScene: Scene3D): { scene: Scene3D; di
     const cs = byId.get(rawCs.id);
     if (!cs) continue;
     const evIdx = curScene.events.findIndex(
-      (ev) => ev.action === "CREATE" && (ev.object === cs.id || (ev.objects ?? []).includes(cs.id)),
+      (ev) => (ev.action === "CREATE" || ev.action === "INIT") && (ev.object === cs.id || (ev.objects ?? []).includes(cs.id)),
     );
     if (evIdx < 0) continue;
 
@@ -16983,6 +17032,87 @@ function expandVerifiedExplanatoryRelations(rawScene: Scene3D): { scene: Scene3D
   return { scene: curScene, didExpand };
 }
 
+const _TECH_CONTINUITY_RE =
+  /^(?:source_gate|frame|spd_metric|proof_node|construct|constructed|state_inherited|exact_kernel|perpendicular_witness|section_cut|plane_unique):|bước dựng kế thừa trực tiếp|các đỉnh và yếu tố xác định đối tượng đã có đủ|các đối tượng tham gia phép tính đã xác định chính xác|hệ quy chiếu|chứng chỉ đại số|trạng thái hình học hợp lệ của bước liền trước|suy ra trực tiếp từ các đối tượng và chứng chỉ hình học ở bước trước|mặt phẳng được xác định duy nhất từ các điểm không thẳng hàng và quan hệ hình học đã kiểm tra/iu;
+
+function isTechnicalContinuityBoilerplate(text: string | null | undefined): boolean {
+  const s = (text ?? "").trim();
+  if (!s) return true;
+  return _TECH_CONTINUITY_RE.test(s);
+}
+
+const _CPPFV_SUBTITLE_FILLER_RE =
+  /(?:phục vụ\s+(?:các\s+)?bước dựng tiếp theo|làm mặt phẳng\s+(?:chuẩn|gốc)\s+để dựng hình|làm điểm tựa cho phép dựng|để thực hiện bước tiếp theo|làm yếu tố tựa để thực hiện|để tạo trực tiếp cho bước|làm chuẩn cho hình tròn xoay|tạo thành thiết diện xác định|khép kín các mặt bên của|nối hai điểm thuộc thiết diện cùng nằm trên mặt|đưa các yếu tố còn lại từ giả thiết đề bài vào mô hình|mặt phẳng cắt giao với khối tròn xoay)/iu;
+
+const _CPPFV_JUSTIFICATION_THEOREM_RE =
+  /(?:vì|do|suy\s+ra|định\s+lý|tính\s+chất|cách\s+đều|vuông\s+góc|song\s+song|đồng\s+dạng|pitago|pythagore|kề\s+bù|nhị\s+diện|trung\s+trực|giao\s+tuyến|⊥|∥|∠|90°|180°)/iu;
+
+const _CPPFV_RELATION_SIGNALS_RE =
+  /(?:⊥|∥|∠|=|∈|⊂|nhị\s+diện|kề\s+bù|đồng\s+dạng|Pitago|Pythagore|trung\s+trực|vuông\s+góc|song\s+song|cách\s+đều)/giu;
+
+const _CPPFV_STOPWORDS = new Set([
+  "là", "của", "và", "với", "trên", "trong", "tại", "từ", "đến", "tới", "qua", "cho", "theo",
+  "để", "nhằm", "vì", "do", "nên", "một", "hai", "ba", "các", "những", "đã", "được", "này",
+  "đó", "cùng", "đoạn", "thẳng", "điểm", "mặt", "phẳng", "đường", "hình", "khối", "góc",
+  "dựng", "vẽ", "kẻ", "hạ", "nối", "lấy", "gọi", "xác", "định", "tìm", "đặt", "hoàn", "thiện",
+]);
+
+function _cppfvContentTokens(text: string): Set<string> {
+  const out = new Set<string>();
+  const cleaned = text.replace(/[.,;:!?"'«»()[\]{}]/gu, " ");
+  for (const raw of cleaned.split(/\s+/u)) {
+    const t = raw.trim().toLowerCase();
+    if (t && !_CPPFV_STOPWORDS.has(t)) out.add(t);
+  }
+  return out;
+}
+
+export function isParaphraseOrFillerRationale(title: string | null | undefined, candidate: string | null | undefined): boolean {
+  const sb = (candidate ?? "").replace(/\s+/gu, " ").trim().replace(/\.+$/u, "");
+  if (!sb) return true;
+  if (_CPPFV_SUBTITLE_FILLER_RE.test(sb) || isTechnicalContinuityBoilerplate(sb)) return true;
+  const sa = (title ?? "").replace(/\s+/gu, " ").trim().replace(/\.+$/u, "");
+  if (!sa) return false;
+  if (sa.toLowerCase() === sb.toLowerCase()) return true;
+  if (sa.toLowerCase().includes(sb.toLowerCase())) {
+    if (!new RegExp(_CPPFV_RELATION_SIGNALS_RE.source, "iu").test(sb)) return true;
+  } else if (sb.toLowerCase().includes(sa.toLowerCase())) {
+    const extraTail = sb.toLowerCase().startsWith(sa.toLowerCase()) ? sb.slice(sa.length) : sb;
+    const extraToks = new Set([..._cppfvContentTokens(extraTail)].filter((t) => !_cppfvContentTokens(sa).has(t)));
+    if (!new RegExp(_CPPFV_RELATION_SIGNALS_RE.source, "iu").test(extraTail) && extraToks.size < 4 && !extraTail.includes(";")) {
+      return true;
+    }
+  }
+  const ta = _cppfvContentTokens(sa);
+  const tb = _cppfvContentTokens(sb);
+  if (tb.size === 0) return true;
+  let inter = 0;
+  for (const t of tb) if (ta.has(t)) inter += 1;
+  if (inter === tb.size) return true;
+  const tbNewCount = tb.size - inter;
+  if (tbNewCount >= 3 || (sb.includes(";") && sa.split(";").length < sb.split(";").length)) return false;
+  const jacc = inter / (ta.size + tb.size - inter || 1);
+  const containB = inter / tb.size;
+  const relA = new Set((sa.match(_CPPFV_RELATION_SIGNALS_RE) ?? []).map((x) => x.toLowerCase()));
+  const relB = (sb.match(_CPPFV_RELATION_SIGNALS_RE) ?? []).map((x) => x.toLowerCase());
+  const hasNewRel = relB.some((r) => !relA.has(r));
+  return (jacc >= 0.7 || containB >= 0.85) && !hasNewRel;
+}
+
+export function isSubstantiveJustification(
+  title: string | null | undefined,
+  concise: string | null | undefined,
+  candidate: string | null | undefined,
+): boolean {
+  const s = (candidate ?? "").replace(/\s+/gu, " ").trim();
+  if (!s || s.length < 16) return false;
+  if (_CPPFV_SUBTITLE_FILLER_RE.test(s) || isTechnicalContinuityBoilerplate(s)) return false;
+  if (!_CPPFV_JUSTIFICATION_THEOREM_RE.test(s)) return false;
+  if (isParaphraseOrFillerRationale(title, s)) return false;
+  if (concise && isParaphraseOrFillerRationale(concise, s)) return false;
+  return true;
+}
+
 /**
  * Xây dựng `PedagogicalConstructionPlan` trực tiếp 1:1 từ `scene.formation.steps` do Dynamic Planner / PresentationStepGraph
  * phát hành (`diagnostics.dynamic_planner_used === true`), tuyệt đối không gộp hay phá vỡ cấu trúc bước đã chứng minh.
@@ -17003,6 +17133,7 @@ function buildDynamicPresentationPlan(scene: Scene3D, rawScene: Scene3D): Pedago
     const focused = fst.focus_ids ?? [];
     const highlighted = fst.highlighted_ids ?? [];
     const reused = fst.reused_ids ?? fst.depends_on ?? [];
+    const fRoles = (fst as { formation_roles?: string[] }).formation_roles ?? [];
 
     const targetIds = [
       ...new Set([
@@ -17010,25 +17141,61 @@ function buildDynamicPresentationPlan(scene: Scene3D, rawScene: Scene3D): Pedago
         ...readouts,
         ...(created.length === 0 && readouts.length === 0 ? [...focused, ...highlighted] : []),
       ]),
-    ];
+    ].filter((id) => byId.get(id)?.visual_role !== "superseded_math_helper");
     const prerequisiteIds = [...new Set(reused)];
     const visibleIds = [...new Set([...(fst.visible_ids ?? []), ...readouts])];
 
+    const isCloseSectionStep =
+      fRoles.includes("CLOSE_SECTION")
+      || created.some((id) => byId.get(id)?.type === "section");
+    const isPureGivenStep =
+      idx === 0
+      || ev?.action === "INIT"
+      || (
+        created.length > 0
+        && readouts.length === 0
+        && !isCloseSectionStep
+        && created.every((id) => {
+          const obj = byId.get(id);
+          const orig = obj?.origin as string | undefined;
+          return Boolean(obj && (orig === "given" || orig === "free") && obj.authoritative !== false);
+        })
+      );
+
+    const isConstructionCat =
+      fst.semantic_kind === "GEOMETRY_CONSTRUCTION"
+      || fst.presentation_role === "CONSTRUCTION"
+      || fRoles.includes("CLOSE_SECTION")
+      || created.some((id) => {
+        const obj = byId.get(id);
+        return Boolean(obj && obj.type !== "quantity");
+      });
+
+    const explicitCat = fst.pedagogical_category;
     let epistemicCategory: PedagogicalEpistemicCategory = "constructed";
     let stepRole: PedagogicalStepRole = "construct_geometry";
-    if (idx === 0) {
+    if (explicitCat === "given" || explicitCat === "derived" || explicitCat === "constructed" || explicitCat === "auxiliary") {
+      epistemicCategory = explicitCat;
+      if (epistemicCategory === "given") stepRole = "identify_given";
+      else if (epistemicCategory === "auxiliary") stepRole = "identify_auxiliary";
+      else if (epistemicCategory === "derived") stepRole = "deduce_relation";
+      else stepRole = "construct_geometry";
+    } else if (isPureGivenStep) {
       epistemicCategory = "given";
       stepRole = "identify_given";
-    } else if (fst.semantic_kind === "FINAL_RESULT" || readouts.length > 0 || ev?.semantic_kind === "FINAL_RESULT") {
-      epistemicCategory = "conclusion";
-      stepRole = "conclude_and_calculate";
+    } else if (isCloseSectionStep) {
+      epistemicCategory = "derived";
+      stepRole = "construct_intersection_or_section";
+    } else if ((fst.semantic_kind === "FINAL_RESULT" || readouts.length > 0 || ev?.semantic_kind === "FINAL_RESULT") && !isConstructionCat) {
+      epistemicCategory = "derived";
+      stepRole = "emphasize_result";
     } else if (
       targetIds.some((id) => {
         const obj = byId.get(id);
         return Boolean(
           obj
           && (obj.display_group?.includes("auxiliary")
-            || obj.origin === "derived" && (obj.producer?.includes("project") || obj.producer?.includes("circumcenter") || obj.producer?.includes("perp"))),
+            || (obj.origin === "derived" && (obj.producer?.includes("project") || obj.producer?.includes("circumcenter") || obj.producer?.includes("perp")))),
         );
       })
     ) {
@@ -17037,8 +17204,10 @@ function buildDynamicPresentationPlan(scene: Scene3D, rawScene: Scene3D): Pedago
     } else if (
       targetIds.some((id) => {
         const obj = byId.get(id);
-        return Boolean(obj && (obj.type === "section" || obj.producer?.startsWith("section.") || obj.producer?.includes("intersect")));
+        return Boolean(obj && (obj.type === "section" || obj.surface_role === "SECTION_REGION" || obj.visual_role === "section" || (obj.display_group ?? []).includes("axial_section_witness")));
       })
+      || fRoles.includes("CONSTRUCT_CUTTING_OBJECT")
+      || fRoles.includes("CONSTRUCT_INTERSECTION")
     ) {
       epistemicCategory = "derived";
       stepRole = "construct_intersection_or_section";
@@ -17068,21 +17237,25 @@ function buildDynamicPresentationPlan(scene: Scene3D, rawScene: Scene3D): Pedago
       title,
       operation: whatText,
     });
-    const premise = (
-      asText(fst.step_summary?.validity)
-      || (idx === 0
-        ? "Các đối tượng ban đầu xuất phát từ giả thiết đã kiểm chứng của đề bài."
-        : "Suy ra trực tiếp từ các đối tượng và chứng chỉ hình học ở bước trước.")
-    );
+    const pedSub = asText(fst.pedagogical_subtitle) || asText(ev?.pedagogical_subtitle);
+    const rawValidity = asText(fst.step_summary?.validity);
+    const cleanValidity = isTechnicalContinuityBoilerplate(rawValidity) ? "" : rawValidity;
+    const rawConcise =
+      (pedSub && !isParaphraseOrFillerRationale(title, pedSub) ? pedSub : "")
+      || (cleanValidity && !isParaphraseOrFillerRationale(title, cleanValidity) ? cleanValidity : "");
+    const conciseRationale = isParaphraseOrFillerRationale(title, rawConcise) ? "" : rawConcise;
+    const premise = conciseRationale || title;
+
     const nextUseText = asText(fst.step_summary?.next_use);
     const resultText = asText(fst.step_summary?.result);
-    const subtitle = nextUseText || resultText;
-    const detailedEvidence = [
-      asText(fst.step_summary?.validity),
-      resultText,
-      ...(fst.preconditions ?? []),
-      ...(fst.verification_refs ?? []),
-    ].filter((x): x is string => typeof x === "string" && x.trim().length > 0);
+    const candSub =
+      (nextUseText && !isParaphraseOrFillerRationale(title, nextUseText) ? nextUseText : "")
+      || (resultText && !resultText.startsWith("Kết quả =") && !isParaphraseOrFillerRationale(title, resultText) ? resultText : "")
+      || conciseRationale;
+    const subtitle = isParaphraseOrFillerRationale(title, candSub) ? "" : candSub;
+
+    const rawJust = asText(fst.justification_text) || asText(ev?.justification_text);
+    const detailedEvidence = isSubstantiveJustification(title, conciseRationale, rawJust) ? [rawJust] : [];
 
     const linkedParents = new Set<number>();
     for (const pid of prerequisiteIds) {
@@ -17103,8 +17276,8 @@ function buildDynamicPresentationPlan(scene: Scene3D, rawScene: Scene3D): Pedago
 
     const fallbackNarration: PedagogicalStepNarration = {
       actionTitle: title,
-      conciseRationale: premise,
-      detailedEvidence: detailedEvidence.length > 0 ? detailedEvidence : [title],
+      conciseRationale,
+      detailedEvidence,
     };
 
     const item: PedagogicalStepItem = {
@@ -23834,15 +24007,19 @@ export function buildPedagogicalStepNarration(
       const givenNames = vertexNames.map((_, i) => named(i)).filter(Boolean);
       conciseRationale = `${givenNames.length ? `Ngoài các điểm ${givenNames.join(", ")}, mặt` : "Mặt"} phẳng cắt còn gặp ${cutEdges.length === 1 ? "cạnh" : "các cạnh"} ${cutEdges.map(e => e.edge).join(", ")}. Các giao điểm này cùng các đỉnh đã có tạo thành thiết diện ${topologicalPolygonNoun(secPts.length)}.`;
     }
-    const detailedEvidence = filterDistinctEvidence(actionTitle, conciseRationale, [
-      canonicalSubtitle,
-      ...normalizedJusts,
+    const outPolyConcise = isParaphraseOrFillerRationale(actionTitle, conciseRationale) ? "" : conciseRationale;
+    const filteredPolyJusts = [canonicalSubtitle, ...normalizedJusts].filter((item) => {
+      const s = item.trim();
+      return s.length > 0 && !_CPPFV_SUBTITLE_FILLER_RE.test(s) && !isTechnicalContinuityBoilerplate(s);
+    });
+    const detailedEvidence = filterDistinctEvidence(actionTitle, outPolyConcise, [
+      ...filteredPolyJusts,
       ...certifiedTraces,
     ]);
 
     return {
       actionTitle,
-      conciseRationale,
+      conciseRationale: outPolyConcise,
       detailedEvidence,
     };
   }
@@ -23903,13 +24080,14 @@ export function buildPedagogicalStepNarration(
     }
 
     if (curvedConcise) {
+      const outCurvedConcise = isParaphraseOrFillerRationale(actionTitle, curvedConcise) ? "" : curvedConcise;
       return {
         actionTitle,
-        conciseRationale: curvedConcise,
-        detailedEvidence: filterDistinctEvidence(actionTitle, curvedConcise, [
+        conciseRationale: outCurvedConcise,
+        detailedEvidence: filterDistinctEvidence(actionTitle, outCurvedConcise, [
           canonicalSubtitle,
           ...normalizedJusts,
-        ]),
+        ]).filter((item) => isSubstantiveJustification(actionTitle, outCurvedConcise, item)),
       };
     }
   }
@@ -24152,14 +24330,15 @@ export function buildPedagogicalStepNarration(
     }
   }
 
-  const detailedEvidence = filterDistinctEvidence(actionTitle, conciseRationale, [
+  const finalConciseRationale = isParaphraseOrFillerRationale(actionTitle, conciseRationale) ? "" : conciseRationale;
+  const detailedEvidence = filterDistinctEvidence(actionTitle, finalConciseRationale, [
     ...extraEvidenceCandidates,
     ...normalizedJusts,
-  ]);
+  ]).filter((item) => isSubstantiveJustification(actionTitle, finalConciseRationale, item));
 
   return {
     actionTitle,
-    conciseRationale,
+    conciseRationale: finalConciseRationale,
     detailedEvidence,
   };
 }

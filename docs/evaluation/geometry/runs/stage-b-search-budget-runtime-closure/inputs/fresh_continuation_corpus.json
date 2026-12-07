@@ -1,0 +1,4943 @@
+{
+  "schema_version": "sbrc-fresh-continuation-corpus/1",
+  "generated_at_utc": "2026-12-05T05:18:23.812808+00:00",
+  "zero_planner_calls_during_build": true,
+  "total_cases": 38,
+  "positive_cases": 32,
+  "negative_cases": 6,
+  "continuation_roles": {
+    "curved": 4,
+    "deep_prerequisite": 3,
+    "equivalent_branches": 3,
+    "high_yield": 5,
+    "high_yield_long_gap": 5,
+    "invalid": 6,
+    "large_frontier": 2,
+    "low_yield_single_plan": 4,
+    "multi_goal_continuation_pressure": 3,
+    "multi_goal_large_frontier": 3
+  },
+  "zero_overlap_audit": {
+    "checked_sources": [
+      "historical_13_including_p75_s2_48",
+      "agci_splits",
+      "ad_splits",
+      "dcp_fresh_eval",
+      "ms_splits",
+      "amocl_fresh_eval",
+      "rel98_confirmatory_120",
+      "sgcci_structural_150",
+      "gce_blind_122",
+      "ss1_phase4_probes_95",
+      "ss1_phase6_probes_62",
+      "ss1_p6_full_capability_matrix",
+      "cicesq_fresh64",
+      "cicesq_dev185"
+    ],
+    "overlap_counts": {
+      "case_id": 0,
+      "original_text": 0,
+      "exact_geom_sig": 0,
+      "norm_geom_sig": 0
+    },
+    "all_zero_overlap": true
+  },
+  "cases": [
+    {
+      "problem_id": "SB_F1_REGTRI_VOL_1",
+      "spec_kind": "p75_style",
+      "family": "SBRC_REGTRI_VOLUME",
+      "stratum": "multi_strategy_long_gap",
+      "continuation_role": "high_yield_long_gap",
+      "problem_text": "Cho hình chóp tam giác đều D.ABC có cạnh đáy 6a, cạnh bên 8a.",
+      "solid_spec": {
+        "solid_name": "D.ABC",
+        "solid_type": "pyramid",
+        "regular": true,
+        "apex": "D",
+        "base_vertices": [
+          "A",
+          "B",
+          "C"
+        ],
+        "quote": "Cho hình chóp tam giác đều D.ABC"
+      },
+      "chart_premises": [
+        {
+          "id": "p_b",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "B"
+          ],
+          "value": "6a",
+          "quotes": [
+            "cạnh đáy 6a"
+          ]
+        },
+        {
+          "id": "p_l",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "D",
+            "A"
+          ],
+          "value": "8a",
+          "quotes": [
+            "cạnh bên 8a"
+          ]
+        }
+      ],
+      "pending": [],
+      "goal_specs": [
+        {
+          "goal_kind": "solid_volume",
+          "operands": {
+            "apex": "D",
+            "base": [
+              "A",
+              "B",
+              "C"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "is_positive": true,
+      "expected_negative": false,
+      "mathematical_reference": {
+        "ok": true,
+        "answers": {
+          "0": "6√39"
+        }
+      },
+      "prohibited_target_disclosures": [
+        "6√39"
+      ],
+      "_geom_sig": "fa9f7916e6a9a92b49bf16e0",
+      "_norm_sig": "4f26578eeb553bff2a744b63"
+    },
+    {
+      "problem_id": "SB_F1_REGTRI_VOL_2",
+      "spec_kind": "p75_style",
+      "family": "SBRC_REGTRI_VOLUME",
+      "stratum": "multi_strategy_long_gap",
+      "continuation_role": "high_yield_long_gap",
+      "problem_text": "Cho hình chóp tam giác đều O.UVX có cạnh đáy 10a, cạnh bên 13a.",
+      "solid_spec": {
+        "solid_name": "O.UVX",
+        "solid_type": "pyramid",
+        "regular": true,
+        "apex": "O",
+        "base_vertices": [
+          "U",
+          "V",
+          "X"
+        ],
+        "quote": "Cho hình chóp tam giác đều O.UVX"
+      },
+      "chart_premises": [
+        {
+          "id": "p_b",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "U",
+            "V"
+          ],
+          "value": "10a",
+          "quotes": [
+            "cạnh đáy 10a"
+          ]
+        },
+        {
+          "id": "p_l",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "O",
+            "U"
+          ],
+          "value": "13a",
+          "quotes": [
+            "cạnh bên 13a"
+          ]
+        }
+      ],
+      "pending": [],
+      "goal_specs": [
+        {
+          "goal_kind": "solid_volume",
+          "operands": {
+            "apex": "O",
+            "base": [
+              "U",
+              "V",
+              "X"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "is_positive": true,
+      "expected_negative": false,
+      "mathematical_reference": {
+        "ok": true,
+        "answers": {
+          "0": "25√407/3"
+        }
+      },
+      "prohibited_target_disclosures": [
+        "25√407/3"
+      ],
+      "_geom_sig": "02e4b59fecb42c00cb7147fe",
+      "_norm_sig": "7fcc07312d82c5f6e23eb543"
+    },
+    {
+      "problem_id": "SB_F1_REGTRI_VOL_3",
+      "spec_kind": "p75_style",
+      "family": "SBRC_REGTRI_VOLUME",
+      "stratum": "multi_strategy_long_gap",
+      "continuation_role": "high_yield_long_gap",
+      "problem_text": "Cho hình chóp tam giác đều L.PQR có cạnh đáy 12a, cạnh bên 10a.",
+      "solid_spec": {
+        "solid_name": "L.PQR",
+        "solid_type": "pyramid",
+        "regular": true,
+        "apex": "L",
+        "base_vertices": [
+          "P",
+          "Q",
+          "R"
+        ],
+        "quote": "Cho hình chóp tam giác đều L.PQR"
+      },
+      "chart_premises": [
+        {
+          "id": "p_b",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "P",
+            "Q"
+          ],
+          "value": "12a",
+          "quotes": [
+            "cạnh đáy 12a"
+          ]
+        },
+        {
+          "id": "p_l",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "L",
+            "P"
+          ],
+          "value": "10a",
+          "quotes": [
+            "cạnh bên 10a"
+          ]
+        }
+      ],
+      "pending": [],
+      "goal_specs": [
+        {
+          "goal_kind": "solid_volume",
+          "operands": {
+            "apex": "L",
+            "base": [
+              "P",
+              "Q",
+              "R"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "is_positive": true,
+      "expected_negative": false,
+      "mathematical_reference": {
+        "ok": true,
+        "answers": {
+          "0": "24√39"
+        }
+      },
+      "prohibited_target_disclosures": [
+        "24√39"
+      ],
+      "_geom_sig": "9362f7679f3ca3d04e145849",
+      "_norm_sig": "c2522c120fc5fa927cf26593"
+    },
+    {
+      "problem_id": "SB_F1_REGTRI_VOL_4",
+      "spec_kind": "p75_style",
+      "family": "SBRC_REGTRI_VOLUME",
+      "stratum": "multi_strategy_long_gap",
+      "continuation_role": "high_yield_long_gap",
+      "problem_text": "Cho hình chóp tam giác đều Z.HIJ có cạnh đáy 4a, cạnh bên 7a.",
+      "solid_spec": {
+        "solid_name": "Z.HIJ",
+        "solid_type": "pyramid",
+        "regular": true,
+        "apex": "Z",
+        "base_vertices": [
+          "H",
+          "I",
+          "J"
+        ],
+        "quote": "Cho hình chóp tam giác đều Z.HIJ"
+      },
+      "chart_premises": [
+        {
+          "id": "p_b",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "H",
+            "I"
+          ],
+          "value": "4a",
+          "quotes": [
+            "cạnh đáy 4a"
+          ]
+        },
+        {
+          "id": "p_l",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "Z",
+            "H"
+          ],
+          "value": "7a",
+          "quotes": [
+            "cạnh bên 7a"
+          ]
+        }
+      ],
+      "pending": [],
+      "goal_specs": [
+        {
+          "goal_kind": "solid_volume",
+          "operands": {
+            "apex": "Z",
+            "base": [
+              "H",
+              "I",
+              "J"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "is_positive": true,
+      "expected_negative": false,
+      "mathematical_reference": {
+        "ok": true,
+        "answers": {
+          "0": "4√131/3"
+        }
+      },
+      "prohibited_target_disclosures": [
+        "4√131/3"
+      ],
+      "_geom_sig": "b63dc94c273e0585681c97a6",
+      "_norm_sig": "696e511851c6df94fb7103d5"
+    },
+    {
+      "problem_id": "SB_F1_REGTRI_VOL_5",
+      "spec_kind": "p75_style",
+      "family": "SBRC_REGTRI_VOLUME",
+      "stratum": "multi_strategy_long_gap",
+      "continuation_role": "high_yield_long_gap",
+      "problem_text": "Cho hình chóp tam giác đều Y.MNT có cạnh đáy 9a, cạnh bên 11a.",
+      "solid_spec": {
+        "solid_name": "Y.MNT",
+        "solid_type": "pyramid",
+        "regular": true,
+        "apex": "Y",
+        "base_vertices": [
+          "M",
+          "N",
+          "T"
+        ],
+        "quote": "Cho hình chóp tam giác đều Y.MNT"
+      },
+      "chart_premises": [
+        {
+          "id": "p_b",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "M",
+            "N"
+          ],
+          "value": "9a",
+          "quotes": [
+            "cạnh đáy 9a"
+          ]
+        },
+        {
+          "id": "p_l",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "Y",
+            "M"
+          ],
+          "value": "11a",
+          "quotes": [
+            "cạnh bên 11a"
+          ]
+        }
+      ],
+      "pending": [],
+      "goal_specs": [
+        {
+          "goal_kind": "solid_volume",
+          "operands": {
+            "apex": "Y",
+            "base": [
+              "M",
+              "N",
+              "T"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "is_positive": true,
+      "expected_negative": false,
+      "mathematical_reference": {
+        "ok": true,
+        "answers": {
+          "0": "27√282/4"
+        }
+      },
+      "prohibited_target_disclosures": [
+        "27√282/4"
+      ],
+      "_geom_sig": "fb18b123f9a7629ccd708181",
+      "_norm_sig": "330943e1453dc23c3fc5eb24"
+    },
+    {
+      "problem_id": "SB_F2_CUBOID_VOL_1",
+      "spec_kind": "p75_style",
+      "family": "SBRC_CUBOID_VOLUME",
+      "stratum": "single_plan_low_yield",
+      "continuation_role": "low_yield_single_plan",
+      "problem_text": "Cho hình hộp chữ nhật ABCD.A'B'C'D' có AB = 6a, AD = 7a, AA' = 9a.",
+      "solid_spec": {
+        "solid_name": "ABCD.A'B'C'D'",
+        "solid_type": "prism",
+        "right": true,
+        "base_vertices": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "top_vertices": [
+          "A'",
+          "B'",
+          "C'",
+          "D'"
+        ],
+        "quote": "Cho hình hộp chữ nhật ABCD.A'B'C'D'"
+      },
+      "chart_premises": [
+        {
+          "id": "p_shape",
+          "role": "premise",
+          "kind": "polygon_shape",
+          "shape": "rectangle",
+          "points": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "quotes": [
+            "Cho hình hộp chữ nhật ABCD.A'B'C'D'"
+          ]
+        },
+        {
+          "id": "p_e1",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "B"
+          ],
+          "value": "6a",
+          "quotes": [
+            "AB = 6a"
+          ]
+        },
+        {
+          "id": "p_e2",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "D"
+          ],
+          "value": "7a",
+          "quotes": [
+            "AD = 7a"
+          ]
+        },
+        {
+          "id": "p_h",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "A'"
+          ],
+          "value": "9a",
+          "quotes": [
+            "AA' = 9a"
+          ]
+        }
+      ],
+      "pending": [],
+      "goal_specs": [
+        {
+          "goal_kind": "solid_volume",
+          "operands": {
+            "base": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "top_vertices": [
+              "A'",
+              "B'",
+              "C'",
+              "D'"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "is_positive": true,
+      "expected_negative": false,
+      "mathematical_reference": {
+        "ok": true,
+        "answers": {
+          "0": "378"
+        }
+      },
+      "prohibited_target_disclosures": [
+        "378"
+      ],
+      "_geom_sig": "8f8fdf2c59f2ec1350b977d5",
+      "_norm_sig": "45e04e072888d05791906607"
+    },
+    {
+      "problem_id": "SB_F2_CUBOID_VOL_2",
+      "spec_kind": "p75_style",
+      "family": "SBRC_CUBOID_VOLUME",
+      "stratum": "single_plan_low_yield",
+      "continuation_role": "low_yield_single_plan",
+      "problem_text": "Cho hình hộp chữ nhật EFGH.E'F'G'H' có EF = 5a, EH = 8a, EE' = 11a.",
+      "solid_spec": {
+        "solid_name": "EFGH.E'F'G'H'",
+        "solid_type": "prism",
+        "right": true,
+        "base_vertices": [
+          "E",
+          "F",
+          "G",
+          "H"
+        ],
+        "top_vertices": [
+          "E'",
+          "F'",
+          "G'",
+          "H'"
+        ],
+        "quote": "Cho hình hộp chữ nhật EFGH.E'F'G'H'"
+      },
+      "chart_premises": [
+        {
+          "id": "p_shape",
+          "role": "premise",
+          "kind": "polygon_shape",
+          "shape": "rectangle",
+          "points": [
+            "E",
+            "F",
+            "G",
+            "H"
+          ],
+          "quotes": [
+            "Cho hình hộp chữ nhật EFGH.E'F'G'H'"
+          ]
+        },
+        {
+          "id": "p_e1",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "E",
+            "F"
+          ],
+          "value": "5a",
+          "quotes": [
+            "EF = 5a"
+          ]
+        },
+        {
+          "id": "p_e2",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "E",
+            "H"
+          ],
+          "value": "8a",
+          "quotes": [
+            "EH = 8a"
+          ]
+        },
+        {
+          "id": "p_h",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "E",
+            "E'"
+          ],
+          "value": "11a",
+          "quotes": [
+            "EE' = 11a"
+          ]
+        }
+      ],
+      "pending": [],
+      "goal_specs": [
+        {
+          "goal_kind": "solid_volume",
+          "operands": {
+            "base": [
+              "E",
+              "F",
+              "G",
+              "H"
+            ],
+            "top_vertices": [
+              "E'",
+              "F'",
+              "G'",
+              "H'"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "is_positive": true,
+      "expected_negative": false,
+      "mathematical_reference": {
+        "ok": true,
+        "answers": {
+          "0": "440"
+        }
+      },
+      "prohibited_target_disclosures": [
+        "440"
+      ],
+      "_geom_sig": "5fdb9558c7279f118970825c",
+      "_norm_sig": "06423d5aa6a304d14943a899"
+    },
+    {
+      "problem_id": "SB_F2_CUBOID_VOL_3",
+      "spec_kind": "p75_style",
+      "family": "SBRC_CUBOID_VOLUME",
+      "stratum": "single_plan_low_yield",
+      "continuation_role": "low_yield_single_plan",
+      "problem_text": "Cho hình hộp chữ nhật KLMN.K'L'M'N' có KL = 3a, KN = 10a, KK' = 13a.",
+      "solid_spec": {
+        "solid_name": "KLMN.K'L'M'N'",
+        "solid_type": "prism",
+        "right": true,
+        "base_vertices": [
+          "K",
+          "L",
+          "M",
+          "N"
+        ],
+        "top_vertices": [
+          "K'",
+          "L'",
+          "M'",
+          "N'"
+        ],
+        "quote": "Cho hình hộp chữ nhật KLMN.K'L'M'N'"
+      },
+      "chart_premises": [
+        {
+          "id": "p_shape",
+          "role": "premise",
+          "kind": "polygon_shape",
+          "shape": "rectangle",
+          "points": [
+            "K",
+            "L",
+            "M",
+            "N"
+          ],
+          "quotes": [
+            "Cho hình hộp chữ nhật KLMN.K'L'M'N'"
+          ]
+        },
+        {
+          "id": "p_e1",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "K",
+            "L"
+          ],
+          "value": "3a",
+          "quotes": [
+            "KL = 3a"
+          ]
+        },
+        {
+          "id": "p_e2",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "K",
+            "N"
+          ],
+          "value": "10a",
+          "quotes": [
+            "KN = 10a"
+          ]
+        },
+        {
+          "id": "p_h",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "K",
+            "K'"
+          ],
+          "value": "13a",
+          "quotes": [
+            "KK' = 13a"
+          ]
+        }
+      ],
+      "pending": [],
+      "goal_specs": [
+        {
+          "goal_kind": "solid_volume",
+          "operands": {
+            "base": [
+              "K",
+              "L",
+              "M",
+              "N"
+            ],
+            "top_vertices": [
+              "K'",
+              "L'",
+              "M'",
+              "N'"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "is_positive": true,
+      "expected_negative": false,
+      "mathematical_reference": {
+        "ok": true,
+        "answers": {
+          "0": "390"
+        }
+      },
+      "prohibited_target_disclosures": [
+        "390"
+      ],
+      "_geom_sig": "caabed87ae37a7237c42761a",
+      "_norm_sig": "65758848b0717f2768cc750c"
+    },
+    {
+      "problem_id": "SB_F2_CUBOID_VOL_4",
+      "spec_kind": "p75_style",
+      "family": "SBRC_CUBOID_VOLUME",
+      "stratum": "single_plan_low_yield",
+      "continuation_role": "low_yield_single_plan",
+      "problem_text": "Cho hình hộp chữ nhật PQRS.P'Q'R'S' có PQ = 9a, PS = 9a, PP' = 4a.",
+      "solid_spec": {
+        "solid_name": "PQRS.P'Q'R'S'",
+        "solid_type": "prism",
+        "right": true,
+        "base_vertices": [
+          "P",
+          "Q",
+          "R",
+          "S"
+        ],
+        "top_vertices": [
+          "P'",
+          "Q'",
+          "R'",
+          "S'"
+        ],
+        "quote": "Cho hình hộp chữ nhật PQRS.P'Q'R'S'"
+      },
+      "chart_premises": [
+        {
+          "id": "p_shape",
+          "role": "premise",
+          "kind": "polygon_shape",
+          "shape": "rectangle",
+          "points": [
+            "P",
+            "Q",
+            "R",
+            "S"
+          ],
+          "quotes": [
+            "Cho hình hộp chữ nhật PQRS.P'Q'R'S'"
+          ]
+        },
+        {
+          "id": "p_e1",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "P",
+            "Q"
+          ],
+          "value": "9a",
+          "quotes": [
+            "PQ = 9a"
+          ]
+        },
+        {
+          "id": "p_e2",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "P",
+            "S"
+          ],
+          "value": "9a",
+          "quotes": [
+            "PS = 9a"
+          ]
+        },
+        {
+          "id": "p_h",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "P",
+            "P'"
+          ],
+          "value": "4a",
+          "quotes": [
+            "PP' = 4a"
+          ]
+        }
+      ],
+      "pending": [],
+      "goal_specs": [
+        {
+          "goal_kind": "solid_volume",
+          "operands": {
+            "base": [
+              "P",
+              "Q",
+              "R",
+              "S"
+            ],
+            "top_vertices": [
+              "P'",
+              "Q'",
+              "R'",
+              "S'"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "is_positive": true,
+      "expected_negative": false,
+      "mathematical_reference": {
+        "ok": true,
+        "answers": {
+          "0": "324"
+        }
+      },
+      "prohibited_target_disclosures": [
+        "324"
+      ],
+      "_geom_sig": "2f42afa1368e9b345e65b47c",
+      "_norm_sig": "2b7793f1a8f5544257f87b4d"
+    },
+    {
+      "problem_id": "SB_F3_MG_CUBOID_1",
+      "spec_kind": "p75_style",
+      "family": "SBRC_MULTIGOAL_CUBOID",
+      "stratum": "difficult_multi_goal",
+      "continuation_role": "multi_goal_large_frontier",
+      "problem_text": "Cho hình hộp chữ nhật ABCD.A'B'C'D' có AB = 2a, AD = 5a, AA' = 14a.",
+      "solid_spec": {
+        "solid_name": "ABCD.A'B'C'D'",
+        "solid_type": "prism",
+        "right": true,
+        "base_vertices": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "top_vertices": [
+          "A'",
+          "B'",
+          "C'",
+          "D'"
+        ],
+        "quote": "Cho hình hộp chữ nhật ABCD.A'B'C'D'"
+      },
+      "chart_premises": [
+        {
+          "id": "p_shape",
+          "role": "premise",
+          "kind": "polygon_shape",
+          "shape": "rectangle",
+          "points": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "quotes": [
+            "Cho hình hộp chữ nhật ABCD.A'B'C'D'"
+          ]
+        },
+        {
+          "id": "p_e1",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "B"
+          ],
+          "value": "2a",
+          "quotes": [
+            "AB = 2a"
+          ]
+        },
+        {
+          "id": "p_e2",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "D"
+          ],
+          "value": "5a",
+          "quotes": [
+            "AD = 5a"
+          ]
+        },
+        {
+          "id": "p_h",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "A'"
+          ],
+          "value": "14a",
+          "quotes": [
+            "AA' = 14a"
+          ]
+        }
+      ],
+      "pending": [],
+      "goal_specs": [
+        {
+          "goal_kind": "segment_length",
+          "operands": {
+            "a": "A",
+            "b": "C'"
+          },
+          "length_unit": "a"
+        },
+        {
+          "goal_kind": "solid_volume",
+          "operands": {
+            "base": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "top_vertices": [
+              "A'",
+              "B'",
+              "C'",
+              "D'"
+            ]
+          },
+          "length_unit": "a"
+        },
+        {
+          "goal_kind": "distance_point_plane",
+          "operands": {
+            "point": "A",
+            "plane": [
+              "A'",
+              "B",
+              "D"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "is_positive": true,
+      "expected_negative": false,
+      "mathematical_reference": {
+        "ok": true,
+        "answers": {
+          "0": "15",
+          "1": "140",
+          "2": "35√1446/723"
+        }
+      },
+      "prohibited_target_disclosures": [
+        "15",
+        "140",
+        "35√1446/723"
+      ],
+      "_geom_sig": "5b7cb77daf764dca814c1cbc",
+      "_norm_sig": "eb5255820ff9a1f964733a08"
+    },
+    {
+      "problem_id": "SB_F3_MG_CUBOID_2",
+      "spec_kind": "p75_style",
+      "family": "SBRC_MULTIGOAL_CUBOID",
+      "stratum": "difficult_multi_goal",
+      "continuation_role": "multi_goal_large_frontier",
+      "problem_text": "Cho hình hộp chữ nhật EFGH.E'F'G'H' có EF = 5a, EH = 5a, EE' = 9a.",
+      "solid_spec": {
+        "solid_name": "EFGH.E'F'G'H'",
+        "solid_type": "prism",
+        "right": true,
+        "base_vertices": [
+          "E",
+          "F",
+          "G",
+          "H"
+        ],
+        "top_vertices": [
+          "E'",
+          "F'",
+          "G'",
+          "H'"
+        ],
+        "quote": "Cho hình hộp chữ nhật EFGH.E'F'G'H'"
+      },
+      "chart_premises": [
+        {
+          "id": "p_shape",
+          "role": "premise",
+          "kind": "polygon_shape",
+          "shape": "rectangle",
+          "points": [
+            "E",
+            "F",
+            "G",
+            "H"
+          ],
+          "quotes": [
+            "Cho hình hộp chữ nhật EFGH.E'F'G'H'"
+          ]
+        },
+        {
+          "id": "p_e1",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "E",
+            "F"
+          ],
+          "value": "5a",
+          "quotes": [
+            "EF = 5a"
+          ]
+        },
+        {
+          "id": "p_e2",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "E",
+            "H"
+          ],
+          "value": "5a",
+          "quotes": [
+            "EH = 5a"
+          ]
+        },
+        {
+          "id": "p_h",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "E",
+            "E'"
+          ],
+          "value": "9a",
+          "quotes": [
+            "EE' = 9a"
+          ]
+        }
+      ],
+      "pending": [],
+      "goal_specs": [
+        {
+          "goal_kind": "segment_length",
+          "operands": {
+            "a": "E",
+            "b": "G'"
+          },
+          "length_unit": "a"
+        },
+        {
+          "goal_kind": "solid_volume",
+          "operands": {
+            "base": [
+              "E",
+              "F",
+              "G",
+              "H"
+            ],
+            "top_vertices": [
+              "E'",
+              "F'",
+              "G'",
+              "H'"
+            ]
+          },
+          "length_unit": "a"
+        },
+        {
+          "goal_kind": "distance_point_plane",
+          "operands": {
+            "point": "E",
+            "plane": [
+              "E'",
+              "F",
+              "H"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "is_positive": true,
+      "expected_negative": false,
+      "mathematical_reference": {
+        "ok": true,
+        "answers": {
+          "0": "√131",
+          "1": "225",
+          "2": "45√187/187"
+        }
+      },
+      "prohibited_target_disclosures": [
+        "√131",
+        "225",
+        "45√187/187"
+      ],
+      "_geom_sig": "f75681ec678d05aca44cfb17",
+      "_norm_sig": "ae135f6d7afa23e0e1da27f6"
+    },
+    {
+      "problem_id": "SB_F3_MG_CUBOID_3",
+      "spec_kind": "p75_style",
+      "family": "SBRC_MULTIGOAL_CUBOID",
+      "stratum": "difficult_multi_goal",
+      "continuation_role": "multi_goal_large_frontier",
+      "problem_text": "Cho hình hộp chữ nhật KLMN.K'L'M'N' có KL = 1a, KN = 4a, KK' = 8a.",
+      "solid_spec": {
+        "solid_name": "KLMN.K'L'M'N'",
+        "solid_type": "prism",
+        "right": true,
+        "base_vertices": [
+          "K",
+          "L",
+          "M",
+          "N"
+        ],
+        "top_vertices": [
+          "K'",
+          "L'",
+          "M'",
+          "N'"
+        ],
+        "quote": "Cho hình hộp chữ nhật KLMN.K'L'M'N'"
+      },
+      "chart_premises": [
+        {
+          "id": "p_shape",
+          "role": "premise",
+          "kind": "polygon_shape",
+          "shape": "rectangle",
+          "points": [
+            "K",
+            "L",
+            "M",
+            "N"
+          ],
+          "quotes": [
+            "Cho hình hộp chữ nhật KLMN.K'L'M'N'"
+          ]
+        },
+        {
+          "id": "p_e1",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "K",
+            "L"
+          ],
+          "value": "1a",
+          "quotes": [
+            "KL = 1a"
+          ]
+        },
+        {
+          "id": "p_e2",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "K",
+            "N"
+          ],
+          "value": "4a",
+          "quotes": [
+            "KN = 4a"
+          ]
+        },
+        {
+          "id": "p_h",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "K",
+            "K'"
+          ],
+          "value": "8a",
+          "quotes": [
+            "KK' = 8a"
+          ]
+        }
+      ],
+      "pending": [],
+      "goal_specs": [
+        {
+          "goal_kind": "segment_length",
+          "operands": {
+            "a": "K",
+            "b": "M'"
+          },
+          "length_unit": "a"
+        },
+        {
+          "goal_kind": "solid_volume",
+          "operands": {
+            "base": [
+              "K",
+              "L",
+              "M",
+              "N"
+            ],
+            "top_vertices": [
+              "K'",
+              "L'",
+              "M'",
+              "N'"
+            ]
+          },
+          "length_unit": "a"
+        },
+        {
+          "goal_kind": "distance_point_plane",
+          "operands": {
+            "point": "K",
+            "plane": [
+              "K'",
+              "L",
+              "N"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "is_positive": true,
+      "expected_negative": false,
+      "mathematical_reference": {
+        "ok": true,
+        "answers": {
+          "0": "9",
+          "1": "32",
+          "2": "8√69/69"
+        }
+      },
+      "prohibited_target_disclosures": [
+        "9",
+        "32",
+        "8√69/69"
+      ],
+      "_geom_sig": "c76a83da4ef7809d216c0f8b",
+      "_norm_sig": "6f0cef66534c5bcdb81ee376"
+    },
+    {
+      "problem_id": "SB_F4_MG_RTRI_1",
+      "spec_kind": "p75_style",
+      "family": "SBRC_MULTIGOAL_RTRI_PYR",
+      "stratum": "difficult_multi_goal",
+      "continuation_role": "multi_goal_continuation_pressure",
+      "problem_text": "Cho hình chóp S.ABC có đáy ABC vuông tại B, AB = 5a, BC = 12a, SA vuông góc (ABC), SA = 9a.",
+      "solid_spec": {
+        "solid_name": "S.ABC",
+        "solid_type": "pyramid",
+        "apex": "S",
+        "base_vertices": [
+          "A",
+          "B",
+          "C"
+        ],
+        "quote": "Cho hình chóp S.ABC"
+      },
+      "chart_premises": [
+        {
+          "id": "p_ra",
+          "role": "premise",
+          "kind": "right_angle",
+          "at": "B",
+          "points": [
+            "A",
+            "C"
+          ],
+          "quotes": [
+            "đáy ABC vuông tại B"
+          ]
+        },
+        {
+          "id": "p_e1",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "A",
+            "B"
+          ],
+          "value": "5a",
+          "quotes": [
+            "AB = 5a"
+          ]
+        },
+        {
+          "id": "p_e2",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "B",
+            "C"
+          ],
+          "value": "12a",
+          "quotes": [
+            "BC = 12a"
+          ]
+        },
+        {
+          "id": "p_perp",
+          "role": "premise",
+          "kind": "perpendicular",
+          "points_a": [
+            "S",
+            "A"
+          ],
+          "points_b": [
+            "A",
+            "B",
+            "C"
+          ],
+          "quotes": [
+            "SA vuông góc (ABC)"
+          ]
+        },
+        {
+          "id": "p_h",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "S",
+            "A"
+          ],
+          "value": "9a",
+          "quotes": [
+            "SA = 9a"
+          ]
+        }
+      ],
+      "pending": [],
+      "goal_specs": [
+        {
+          "goal_kind": "distance_point_plane",
+          "operands": {
+            "point": "A",
+            "plane": [
+              "S",
+              "B",
+              "C"
+            ]
+          },
+          "length_unit": "a"
+        },
+        {
+          "goal_kind": "angle_plane_plane",
+          "operands": {
+            "plane1": [
+              "S",
+              "B",
+              "C"
+            ],
+            "plane2": [
+              "A",
+              "B",
+              "C"
+            ]
+          },
+          "length_unit": "a"
+        },
+        {
+          "goal_kind": "circumscribed_sphere_radius",
+          "operands": {
+            "solid": "S.ABC",
+            "base": [
+              "A",
+              "B",
+              "C"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "is_positive": true,
+      "expected_negative": false,
+      "mathematical_reference": {
+        "ok": true,
+        "answers": {
+          "0": "45√106/106",
+          "1": "cos^2=25/106",
+          "2": "R^2=125/2"
+        }
+      },
+      "prohibited_target_disclosures": [
+        "45√106/106",
+        "cos^2=25/106",
+        "R^2=125/2"
+      ],
+      "_geom_sig": "2bf479d921fd94178e6b195b",
+      "_norm_sig": "730a0f12b6f512badecf8de4"
+    },
+    {
+      "problem_id": "SB_F4_MG_RTRI_2",
+      "spec_kind": "p75_style",
+      "family": "SBRC_MULTIGOAL_RTRI_PYR",
+      "stratum": "difficult_multi_goal",
+      "continuation_role": "multi_goal_continuation_pressure",
+      "problem_text": "Cho hình chóp T.MNP có đáy MNP vuông tại N, MN = 8a, NP = 6a, TM vuông góc (MNP), TM = 15a.",
+      "solid_spec": {
+        "solid_name": "T.MNP",
+        "solid_type": "pyramid",
+        "apex": "T",
+        "base_vertices": [
+          "M",
+          "N",
+          "P"
+        ],
+        "quote": "Cho hình chóp T.MNP"
+      },
+      "chart_premises": [
+        {
+          "id": "p_ra",
+          "role": "premise",
+          "kind": "right_angle",
+          "at": "N",
+          "points": [
+            "M",
+            "P"
+          ],
+          "quotes": [
+            "đáy MNP vuông tại N"
+          ]
+        },
+        {
+          "id": "p_e1",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "M",
+            "N"
+          ],
+          "value": "8a",
+          "quotes": [
+            "MN = 8a"
+          ]
+        },
+        {
+          "id": "p_e2",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "N",
+            "P"
+          ],
+          "value": "6a",
+          "quotes": [
+            "NP = 6a"
+          ]
+        },
+        {
+          "id": "p_perp",
+          "role": "premise",
+          "kind": "perpendicular",
+          "points_a": [
+            "T",
+            "M"
+          ],
+          "points_b": [
+            "M",
+            "N",
+            "P"
+          ],
+          "quotes": [
+            "TM vuông góc (MNP)"
+          ]
+        },
+        {
+          "id": "p_h",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "T",
+            "M"
+          ],
+          "value": "15a",
+          "quotes": [
+            "TM = 15a"
+          ]
+        }
+      ],
+      "pending": [],
+      "goal_specs": [
+        {
+          "goal_kind": "distance_point_plane",
+          "operands": {
+            "point": "M",
+            "plane": [
+              "T",
+              "N",
+              "P"
+            ]
+          },
+          "length_unit": "a"
+        },
+        {
+          "goal_kind": "angle_plane_plane",
+          "operands": {
+            "plane1": [
+              "T",
+              "N",
+              "P"
+            ],
+            "plane2": [
+              "M",
+              "N",
+              "P"
+            ]
+          },
+          "length_unit": "a"
+        },
+        {
+          "goal_kind": "circumscribed_sphere_radius",
+          "operands": {
+            "solid": "T.MNP",
+            "base": [
+              "M",
+              "N",
+              "P"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "is_positive": true,
+      "expected_negative": false,
+      "mathematical_reference": {
+        "ok": true,
+        "answers": {
+          "0": "120/17",
+          "1": "cos^2=64/289",
+          "2": "R^2=325/4"
+        }
+      },
+      "prohibited_target_disclosures": [
+        "120/17",
+        "cos^2=64/289",
+        "R^2=325/4"
+      ],
+      "_geom_sig": "36fe4d658001e177d6c46836",
+      "_norm_sig": "f574a9cc7d3cbe520754bc72"
+    },
+    {
+      "problem_id": "SB_F4_MG_RTRI_3",
+      "spec_kind": "p75_style",
+      "family": "SBRC_MULTIGOAL_RTRI_PYR",
+      "stratum": "difficult_multi_goal",
+      "continuation_role": "multi_goal_continuation_pressure",
+      "problem_text": "Cho hình chóp W.DEF có đáy DEF vuông tại E, DE = 7a, EF = 24a, WD vuông góc (DEF), WD = 10a.",
+      "solid_spec": {
+        "solid_name": "W.DEF",
+        "solid_type": "pyramid",
+        "apex": "W",
+        "base_vertices": [
+          "D",
+          "E",
+          "F"
+        ],
+        "quote": "Cho hình chóp W.DEF"
+      },
+      "chart_premises": [
+        {
+          "id": "p_ra",
+          "role": "premise",
+          "kind": "right_angle",
+          "at": "E",
+          "points": [
+            "D",
+            "F"
+          ],
+          "quotes": [
+            "đáy DEF vuông tại E"
+          ]
+        },
+        {
+          "id": "p_e1",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "D",
+            "E"
+          ],
+          "value": "7a",
+          "quotes": [
+            "DE = 7a"
+          ]
+        },
+        {
+          "id": "p_e2",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "E",
+            "F"
+          ],
+          "value": "24a",
+          "quotes": [
+            "EF = 24a"
+          ]
+        },
+        {
+          "id": "p_perp",
+          "role": "premise",
+          "kind": "perpendicular",
+          "points_a": [
+            "W",
+            "D"
+          ],
+          "points_b": [
+            "D",
+            "E",
+            "F"
+          ],
+          "quotes": [
+            "WD vuông góc (DEF)"
+          ]
+        },
+        {
+          "id": "p_h",
+          "role": "premise",
+          "kind": "length",
+          "measure": "segment",
+          "points": [
+            "W",
+            "D"
+          ],
+          "value": "10a",
+          "quotes": [
+            "WD = 10a"
+          ]
+        }
+      ],
+      "pending": [],
+      "goal_specs": [
+        {
+          "goal_kind": "distance_point_plane",
+          "operands": {
+            "point": "D",
+            "plane": [
+              "W",
+              "E",
+              "F"
+            ]
+          },
+          "length_unit": "a"
+        },
+        {
+          "goal_kind": "angle_plane_plane",
+          "operands": {
+            "plane1": [
+              "W",
+              "E",
+              "F"
+            ],
+            "plane2": [
+              "D",
+              "E",
+              "F"
+            ]
+          },
+          "length_unit": "a"
+        },
+        {
+          "goal_kind": "circumscribed_sphere_radius",
+          "operands": {
+            "solid": "W.DEF",
+            "base": [
+              "D",
+              "E",
+              "F"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "is_positive": true,
+      "expected_negative": false,
+      "mathematical_reference": {
+        "ok": true,
+        "answers": {
+          "0": "70√149/149",
+          "1": "cos^2=49/149",
+          "2": "R^2=725/4"
+        }
+      },
+      "prohibited_target_disclosures": [
+        "70√149/149",
+        "cos^2=49/149",
+        "R^2=725/4"
+      ],
+      "_geom_sig": "0dbb42e6d25f5f23a713410f",
+      "_norm_sig": "132420bae802b34664782aaf"
+    },
+    {
+      "problem_id": "SB_F5_DEEP_CENT_1",
+      "spec_kind": "agci_custom",
+      "split": "deep_prerequisite",
+      "family": "SBRC_DEEP",
+      "stratum": "deep_prerequisite",
+      "structural_fingerprint": "SBRC_DEEP|distance_point_plane|pend=2",
+      "expected_negative": false,
+      "goal_specs": [
+        {
+          "goal_kind": "distance_point_plane",
+          "operands": {
+            "point": "G_c",
+            "plane": [
+              "T",
+              "V",
+              "W"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "custom_frame": {
+        "kind": "polyhedron",
+        "solid_spec": {
+          "solid_name": "T.UVW",
+          "solid_type": "pyramid",
+          "apex": "T",
+          "base_vertices": [
+            "U",
+            "V",
+            "W"
+          ]
+        },
+        "coords": {
+          "T": [
+            11,
+            7,
+            71
+          ],
+          "U": [
+            0,
+            0,
+            0
+          ],
+          "V": [
+            37,
+            0,
+            0
+          ],
+          "W": [
+            0,
+            53,
+            0
+          ]
+        },
+        "problem_text": "SB_F5_DEEP_CENT_1",
+        "pending": [
+          {
+            "req_id": "p1",
+            "operator_id": "op.midpoint_segment",
+            "output_label": "M_1",
+            "input_refs": {
+              "a": "T",
+              "b": "U"
+            }
+          },
+          {
+            "req_id": "p2",
+            "operator_id": "op.triangle_centroid",
+            "output_label": "G_c",
+            "input_refs": {
+              "a": "M_1",
+              "b": "V",
+              "c": "W"
+            }
+          }
+        ]
+      },
+      "problem_text": "SB_F5_DEEP_CENT_1",
+      "is_positive": true,
+      "_geom_sig": "59b7c689cce6fb4c43a938b3",
+      "_norm_sig": "f15704345887e3b49cb59306",
+      "_oracle_verified": true,
+      "_oracle_answers": {
+        "0": "139231√23219/4318734"
+      },
+      "verified_typed_facts": {
+        "schema_version": "structured-frame-reference/1",
+        "problem_text": "SB_F5_DEEP_CENT_1",
+        "length_unit": "a",
+        "solid_spec": {
+          "solid_name": "T.UVW",
+          "solid_type": "pyramid",
+          "apex": "T",
+          "base_vertices": [
+            "U",
+            "V",
+            "W"
+          ]
+        },
+        "chart_premises": [],
+        "pending_constructions": [
+          {
+            "req_id": "p1",
+            "operator_id": "op.midpoint_segment",
+            "output_label": "M_1",
+            "input_refs": {
+              "a": "T",
+              "b": "U"
+            }
+          },
+          {
+            "req_id": "p2",
+            "operator_id": "op.triangle_centroid",
+            "output_label": "G_c",
+            "input_refs": {
+              "a": "M_1",
+              "b": "V",
+              "c": "W"
+            }
+          }
+        ],
+        "goal_specs": [
+          {
+            "goal_kind": "distance_point_plane",
+            "operands": {
+              "point": "G_c",
+              "plane": [
+                "T",
+                "V",
+                "W"
+              ]
+            },
+            "length_unit": "a"
+          }
+        ]
+      },
+      "mathematical_reference": {
+        "ok": true,
+        "expected_status": "GOAL_VERIFIED",
+        "answers": {
+          "0": "139231√23219/4318734"
+        }
+      },
+      "expected_geometric_objects": [
+        "T.UVW",
+        "T",
+        "U",
+        "V",
+        "W"
+      ],
+      "required_relations": [
+        "deep prerequisite chain"
+      ],
+      "construction_applicability": "geometric_construction_problem",
+      "expected_visual_elements": [],
+      "necessary_construction_dependencies": [
+        "prerequisite points"
+      ],
+      "allowed_student_facing_information": [
+        "initial_solid_frame",
+        "step_by_step_constructions",
+        "necessary_auxiliary_objects",
+        "geometric_relations_no_answers"
+      ],
+      "prohibited_target_disclosures": [
+        "139231√23219/4318734"
+      ],
+      "supported_status": "SUPPORTED",
+      "continuation_role": "deep_prerequisite"
+    },
+    {
+      "problem_id": "SB_F5_DEEP_MID_2",
+      "spec_kind": "agci_custom",
+      "split": "deep_prerequisite",
+      "family": "SBRC_DEEP",
+      "stratum": "deep_prerequisite",
+      "structural_fingerprint": "SBRC_DEEP|distance_point_plane|pend=1",
+      "expected_negative": false,
+      "goal_specs": [
+        {
+          "goal_kind": "distance_point_plane",
+          "operands": {
+            "point": "M_1",
+            "plane": [
+              "K",
+              "F",
+              "G"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "custom_frame": {
+        "kind": "polyhedron",
+        "solid_spec": {
+          "solid_name": "K.EFGH",
+          "solid_type": "pyramid",
+          "apex": "K",
+          "base_vertices": [
+            "E",
+            "F",
+            "G",
+            "H"
+          ]
+        },
+        "coords": {
+          "K": [
+            0,
+            0,
+            58
+          ],
+          "E": [
+            0,
+            0,
+            0
+          ],
+          "F": [
+            35,
+            0,
+            0
+          ],
+          "G": [
+            35,
+            46,
+            0
+          ],
+          "H": [
+            0,
+            46,
+            0
+          ]
+        },
+        "problem_text": "SB_F5_DEEP_MID_2",
+        "pending": [
+          {
+            "req_id": "p1",
+            "operator_id": "op.midpoint_segment",
+            "output_label": "M_1",
+            "input_refs": {
+              "a": "E",
+              "b": "H"
+            }
+          }
+        ]
+      },
+      "problem_text": "SB_F5_DEEP_MID_2",
+      "is_positive": true,
+      "_geom_sig": "20a5ac2def5181e83981da7f",
+      "_norm_sig": "b5c72d991172edc7c81b6750",
+      "_oracle_verified": true,
+      "_oracle_answers": {
+        "0": "2030√4589/4589"
+      },
+      "verified_typed_facts": {
+        "schema_version": "structured-frame-reference/1",
+        "problem_text": "SB_F5_DEEP_MID_2",
+        "length_unit": "a",
+        "solid_spec": {
+          "solid_name": "K.EFGH",
+          "solid_type": "pyramid",
+          "apex": "K",
+          "base_vertices": [
+            "E",
+            "F",
+            "G",
+            "H"
+          ]
+        },
+        "chart_premises": [],
+        "pending_constructions": [
+          {
+            "req_id": "p1",
+            "operator_id": "op.midpoint_segment",
+            "output_label": "M_1",
+            "input_refs": {
+              "a": "E",
+              "b": "H"
+            }
+          }
+        ],
+        "goal_specs": [
+          {
+            "goal_kind": "distance_point_plane",
+            "operands": {
+              "point": "M_1",
+              "plane": [
+                "K",
+                "F",
+                "G"
+              ]
+            },
+            "length_unit": "a"
+          }
+        ]
+      },
+      "mathematical_reference": {
+        "ok": true,
+        "expected_status": "GOAL_VERIFIED",
+        "answers": {
+          "0": "2030√4589/4589"
+        }
+      },
+      "expected_geometric_objects": [
+        "K.EFGH",
+        "K",
+        "E",
+        "F",
+        "G",
+        "H"
+      ],
+      "required_relations": [
+        "deep prerequisite chain"
+      ],
+      "construction_applicability": "geometric_construction_problem",
+      "expected_visual_elements": [],
+      "necessary_construction_dependencies": [
+        "prerequisite points"
+      ],
+      "allowed_student_facing_information": [
+        "initial_solid_frame",
+        "step_by_step_constructions",
+        "necessary_auxiliary_objects",
+        "geometric_relations_no_answers"
+      ],
+      "prohibited_target_disclosures": [
+        "2030√4589/4589"
+      ],
+      "supported_status": "SUPPORTED",
+      "continuation_role": "deep_prerequisite"
+    },
+    {
+      "problem_id": "SB_F5_DEEP_ORTHO_3",
+      "spec_kind": "agci_custom",
+      "split": "deep_prerequisite",
+      "family": "SBRC_DEEP",
+      "stratum": "deep_prerequisite",
+      "structural_fingerprint": "SBRC_DEEP|distance_point_plane|pend=1",
+      "expected_negative": false,
+      "goal_specs": [
+        {
+          "goal_kind": "distance_point_plane",
+          "operands": {
+            "point": "H_o",
+            "plane": [
+              "T",
+              "V",
+              "W"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "custom_frame": {
+        "kind": "polyhedron",
+        "solid_spec": {
+          "solid_name": "T.UVW",
+          "solid_type": "pyramid",
+          "apex": "T",
+          "base_vertices": [
+            "U",
+            "V",
+            "W"
+          ]
+        },
+        "coords": {
+          "T": [
+            19,
+            31,
+            97
+          ],
+          "U": [
+            0,
+            0,
+            0
+          ],
+          "V": [
+            113,
+            0,
+            0
+          ],
+          "W": [
+            41,
+            89,
+            0
+          ]
+        },
+        "problem_text": "SB_F5_DEEP_ORTHO_3",
+        "pending": [
+          {
+            "req_id": "p1",
+            "operator_id": "op.triangle_orthocenter",
+            "output_label": "H_o",
+            "input_refs": {
+              "a": "U",
+              "b": "V",
+              "c": "W"
+            }
+          }
+        ]
+      },
+      "problem_text": "SB_F5_DEEP_ORTHO_3",
+      "is_positive": true,
+      "_geom_sig": "fa9d9d21ee9be3fc8e8fde5b",
+      "_norm_sig": "13edc35ebbe3284120178972",
+      "_oracle_verified": true,
+      "_oracle_answers": {
+        "0": "34703496√160930901/14322850189"
+      },
+      "verified_typed_facts": {
+        "schema_version": "structured-frame-reference/1",
+        "problem_text": "SB_F5_DEEP_ORTHO_3",
+        "length_unit": "a",
+        "solid_spec": {
+          "solid_name": "T.UVW",
+          "solid_type": "pyramid",
+          "apex": "T",
+          "base_vertices": [
+            "U",
+            "V",
+            "W"
+          ]
+        },
+        "chart_premises": [],
+        "pending_constructions": [
+          {
+            "req_id": "p1",
+            "operator_id": "op.triangle_orthocenter",
+            "output_label": "H_o",
+            "input_refs": {
+              "a": "U",
+              "b": "V",
+              "c": "W"
+            }
+          }
+        ],
+        "goal_specs": [
+          {
+            "goal_kind": "distance_point_plane",
+            "operands": {
+              "point": "H_o",
+              "plane": [
+                "T",
+                "V",
+                "W"
+              ]
+            },
+            "length_unit": "a"
+          }
+        ]
+      },
+      "mathematical_reference": {
+        "ok": true,
+        "expected_status": "GOAL_VERIFIED",
+        "answers": {
+          "0": "34703496√160930901/14322850189"
+        }
+      },
+      "expected_geometric_objects": [
+        "T.UVW",
+        "T",
+        "U",
+        "V",
+        "W"
+      ],
+      "required_relations": [
+        "deep prerequisite chain"
+      ],
+      "construction_applicability": "geometric_construction_problem",
+      "expected_visual_elements": [],
+      "necessary_construction_dependencies": [
+        "prerequisite points"
+      ],
+      "allowed_student_facing_information": [
+        "initial_solid_frame",
+        "step_by_step_constructions",
+        "necessary_auxiliary_objects",
+        "geometric_relations_no_answers"
+      ],
+      "prohibited_target_disclosures": [
+        "34703496√160930901/14322850189"
+      ],
+      "supported_status": "SUPPORTED",
+      "continuation_role": "deep_prerequisite"
+    },
+    {
+      "problem_id": "SB_F6_SKEW_1",
+      "spec_kind": "custom_frame",
+      "split": "equivalent_branches",
+      "family": "SBRC_EQUIV",
+      "stratum": "equivalent_branches",
+      "structural_fingerprint": "SBRC_EQUIV|distance_skew_lines|pend=0",
+      "expected_negative": false,
+      "goal_specs": [
+        {
+          "goal_kind": "distance_skew_lines",
+          "operands": {
+            "line1": [
+              "P'",
+              "Q"
+            ],
+            "line2": [
+              "R",
+              "S"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "custom_frame": {
+        "kind": "polyhedron",
+        "solid_spec": {
+          "solid_name": "PQRS.P'Q'R'S'",
+          "solid_type": "prism",
+          "right": true,
+          "base_vertices": [
+            "P",
+            "Q",
+            "R",
+            "S"
+          ],
+          "top_vertices": [
+            "P'",
+            "Q'",
+            "R'",
+            "S'"
+          ]
+        },
+        "coords": {
+          "P": [
+            0,
+            0,
+            0
+          ],
+          "Q": [
+            22,
+            0,
+            0
+          ],
+          "R": [
+            22,
+            28,
+            0
+          ],
+          "S": [
+            0,
+            28,
+            0
+          ],
+          "P'": [
+            0,
+            0,
+            35
+          ],
+          "Q'": [
+            22,
+            0,
+            35
+          ],
+          "R'": [
+            22,
+            28,
+            35
+          ],
+          "S'": [
+            0,
+            28,
+            35
+          ]
+        },
+        "problem_text": "SB_F6_SKEW_1"
+      },
+      "problem_text": "SB_F6_SKEW_1",
+      "is_positive": true,
+      "_geom_sig": "2abcbc776b3ffb99b6f79daa",
+      "_norm_sig": "8617426780af8e2e214836b2",
+      "_oracle_verified": true,
+      "_oracle_answers": {
+        "0": "28"
+      },
+      "verified_typed_facts": {
+        "schema_version": "structured-frame-reference/1",
+        "problem_text": "SB_F6_SKEW_1",
+        "length_unit": "a",
+        "solid_spec": {
+          "solid_name": "PQRS.P'Q'R'S'",
+          "solid_type": "prism",
+          "right": true,
+          "base_vertices": [
+            "P",
+            "Q",
+            "R",
+            "S"
+          ],
+          "top_vertices": [
+            "P'",
+            "Q'",
+            "R'",
+            "S'"
+          ]
+        },
+        "chart_premises": [],
+        "pending_constructions": [],
+        "goal_specs": [
+          {
+            "goal_kind": "distance_skew_lines",
+            "operands": {
+              "line1": [
+                "P'",
+                "Q"
+              ],
+              "line2": [
+                "R",
+                "S"
+              ]
+            },
+            "length_unit": "a"
+          }
+        ]
+      },
+      "mathematical_reference": {
+        "ok": true,
+        "expected_status": "GOAL_VERIFIED",
+        "answers": {
+          "0": "28"
+        }
+      },
+      "expected_geometric_objects": [
+        "PQRS.P'Q'R'S'",
+        "P",
+        "Q",
+        "R",
+        "S",
+        "P'",
+        "Q'",
+        "R'",
+        "S'"
+      ],
+      "required_relations": [
+        "symmetric alternatives"
+      ],
+      "construction_applicability": "geometric_construction_problem",
+      "expected_visual_elements": [],
+      "necessary_construction_dependencies": [],
+      "allowed_student_facing_information": [
+        "initial_solid_frame",
+        "step_by_step_constructions",
+        "necessary_auxiliary_objects",
+        "geometric_relations_no_answers"
+      ],
+      "prohibited_target_disclosures": [
+        "28"
+      ],
+      "supported_status": "SUPPORTED",
+      "continuation_role": "equivalent_branches"
+    },
+    {
+      "problem_id": "SB_F6_SKEW_2",
+      "spec_kind": "custom_frame",
+      "split": "equivalent_branches",
+      "family": "SBRC_EQUIV",
+      "stratum": "equivalent_branches",
+      "structural_fingerprint": "SBRC_EQUIV|distance_skew_lines|pend=0",
+      "expected_negative": false,
+      "goal_specs": [
+        {
+          "goal_kind": "distance_skew_lines",
+          "operands": {
+            "line1": [
+              "P",
+              "Q'"
+            ],
+            "line2": [
+              "S",
+              "R'"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "custom_frame": {
+        "kind": "polyhedron",
+        "solid_spec": {
+          "solid_name": "PQRS.P'Q'R'S'",
+          "solid_type": "prism",
+          "right": true,
+          "base_vertices": [
+            "P",
+            "Q",
+            "R",
+            "S"
+          ],
+          "top_vertices": [
+            "P'",
+            "Q'",
+            "R'",
+            "S'"
+          ]
+        },
+        "coords": {
+          "P": [
+            0,
+            0,
+            0
+          ],
+          "Q": [
+            33,
+            0,
+            0
+          ],
+          "R": [
+            33,
+            33,
+            0
+          ],
+          "S": [
+            0,
+            33,
+            0
+          ],
+          "P'": [
+            0,
+            0,
+            47
+          ],
+          "Q'": [
+            33,
+            0,
+            47
+          ],
+          "R'": [
+            33,
+            33,
+            47
+          ],
+          "S'": [
+            0,
+            33,
+            47
+          ]
+        },
+        "problem_text": "SB_F6_SKEW_2"
+      },
+      "problem_text": "SB_F6_SKEW_2",
+      "is_positive": true,
+      "_geom_sig": "881b96e376ba1f1ff576ff61",
+      "_norm_sig": "db9700f96529b95386c9a62d",
+      "_oracle_verified": true,
+      "_oracle_answers": {
+        "0": "33"
+      },
+      "verified_typed_facts": {
+        "schema_version": "structured-frame-reference/1",
+        "problem_text": "SB_F6_SKEW_2",
+        "length_unit": "a",
+        "solid_spec": {
+          "solid_name": "PQRS.P'Q'R'S'",
+          "solid_type": "prism",
+          "right": true,
+          "base_vertices": [
+            "P",
+            "Q",
+            "R",
+            "S"
+          ],
+          "top_vertices": [
+            "P'",
+            "Q'",
+            "R'",
+            "S'"
+          ]
+        },
+        "chart_premises": [],
+        "pending_constructions": [],
+        "goal_specs": [
+          {
+            "goal_kind": "distance_skew_lines",
+            "operands": {
+              "line1": [
+                "P",
+                "Q'"
+              ],
+              "line2": [
+                "S",
+                "R'"
+              ]
+            },
+            "length_unit": "a"
+          }
+        ]
+      },
+      "mathematical_reference": {
+        "ok": true,
+        "expected_status": "GOAL_VERIFIED",
+        "answers": {
+          "0": "33"
+        }
+      },
+      "expected_geometric_objects": [
+        "PQRS.P'Q'R'S'",
+        "P",
+        "Q",
+        "R",
+        "S",
+        "P'",
+        "Q'",
+        "R'",
+        "S'"
+      ],
+      "required_relations": [
+        "symmetric alternatives"
+      ],
+      "construction_applicability": "geometric_construction_problem",
+      "expected_visual_elements": [],
+      "necessary_construction_dependencies": [],
+      "allowed_student_facing_information": [
+        "initial_solid_frame",
+        "step_by_step_constructions",
+        "necessary_auxiliary_objects",
+        "geometric_relations_no_answers"
+      ],
+      "prohibited_target_disclosures": [
+        "33"
+      ],
+      "supported_status": "SUPPORTED",
+      "continuation_role": "equivalent_branches"
+    },
+    {
+      "problem_id": "SB_F6_SKEW_3",
+      "spec_kind": "custom_frame",
+      "split": "equivalent_branches",
+      "family": "SBRC_EQUIV",
+      "stratum": "equivalent_branches",
+      "structural_fingerprint": "SBRC_EQUIV|distance_skew_lines|pend=0",
+      "expected_negative": false,
+      "goal_specs": [
+        {
+          "goal_kind": "distance_skew_lines",
+          "operands": {
+            "line1": [
+              "T",
+              "V"
+            ],
+            "line2": [
+              "U",
+              "W"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "custom_frame": {
+        "kind": "polyhedron",
+        "solid_spec": {
+          "solid_name": "T.UVW",
+          "solid_type": "pyramid",
+          "apex": "T",
+          "base_vertices": [
+            "U",
+            "V",
+            "W"
+          ]
+        },
+        "coords": {
+          "T": [
+            0,
+            0,
+            65
+          ],
+          "U": [
+            0,
+            0,
+            0
+          ],
+          "V": [
+            40,
+            0,
+            0
+          ],
+          "W": [
+            0,
+            52,
+            0
+          ]
+        },
+        "problem_text": "SB_F6_SKEW_3"
+      },
+      "problem_text": "SB_F6_SKEW_3",
+      "is_positive": true,
+      "_geom_sig": "20ab5ee8958f4d1ddf22bc7c",
+      "_norm_sig": "7d4dc3ca025726d6770227ed",
+      "_oracle_verified": true,
+      "_oracle_answers": {
+        "0": "520√233/233"
+      },
+      "verified_typed_facts": {
+        "schema_version": "structured-frame-reference/1",
+        "problem_text": "SB_F6_SKEW_3",
+        "length_unit": "a",
+        "solid_spec": {
+          "solid_name": "T.UVW",
+          "solid_type": "pyramid",
+          "apex": "T",
+          "base_vertices": [
+            "U",
+            "V",
+            "W"
+          ]
+        },
+        "chart_premises": [],
+        "pending_constructions": [],
+        "goal_specs": [
+          {
+            "goal_kind": "distance_skew_lines",
+            "operands": {
+              "line1": [
+                "T",
+                "V"
+              ],
+              "line2": [
+                "U",
+                "W"
+              ]
+            },
+            "length_unit": "a"
+          }
+        ]
+      },
+      "mathematical_reference": {
+        "ok": true,
+        "expected_status": "GOAL_VERIFIED",
+        "answers": {
+          "0": "520√233/233"
+        }
+      },
+      "expected_geometric_objects": [
+        "T.UVW",
+        "T",
+        "U",
+        "V",
+        "W"
+      ],
+      "required_relations": [
+        "symmetric alternatives"
+      ],
+      "construction_applicability": "geometric_construction_problem",
+      "expected_visual_elements": [],
+      "necessary_construction_dependencies": [],
+      "allowed_student_facing_information": [
+        "initial_solid_frame",
+        "step_by_step_constructions",
+        "necessary_auxiliary_objects",
+        "geometric_relations_no_answers"
+      ],
+      "prohibited_target_disclosures": [
+        "520√233/233"
+      ],
+      "supported_status": "SUPPORTED",
+      "continuation_role": "equivalent_branches"
+    },
+    {
+      "problem_id": "SB_F7_DIH_PRISM_1",
+      "spec_kind": "custom_frame",
+      "split": "high_yield_continuation",
+      "family": "SBRC_HIGH_YIELD",
+      "stratum": "high_yield_continuation",
+      "structural_fingerprint": "SBRC_HIGH_YIELD|angle_plane_plane|pend=0",
+      "expected_negative": false,
+      "goal_specs": [
+        {
+          "goal_kind": "angle_plane_plane",
+          "operands": {
+            "plane1": [
+              "M'",
+              "N",
+              "P"
+            ],
+            "plane2": [
+              "M",
+              "N",
+              "P"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "custom_frame": {
+        "kind": "polyhedron",
+        "solid_spec": {
+          "solid_name": "MNP.M'N'P'",
+          "solid_type": "prism",
+          "right": true,
+          "base_vertices": [
+            "M",
+            "N",
+            "P"
+          ],
+          "top_vertices": [
+            "M'",
+            "N'",
+            "P'"
+          ]
+        },
+        "coords": {
+          "M": [
+            29,
+            0,
+            0
+          ],
+          "N": [
+            0,
+            0,
+            0
+          ],
+          "P": [
+            0,
+            41,
+            0
+          ],
+          "M'": [
+            29,
+            0,
+            53
+          ],
+          "N'": [
+            0,
+            0,
+            53
+          ],
+          "P'": [
+            0,
+            41,
+            53
+          ]
+        },
+        "problem_text": "SB_F7_DIH_PRISM_1"
+      },
+      "problem_text": "SB_F7_DIH_PRISM_1",
+      "is_positive": true,
+      "_geom_sig": "815a79758f6bf22dcc05018a",
+      "_norm_sig": "e64968afabe560ecad2714a3",
+      "_oracle_verified": true,
+      "_oracle_answers": {
+        "0": "cos^2=841/3650"
+      },
+      "verified_typed_facts": {
+        "schema_version": "structured-frame-reference/1",
+        "problem_text": "SB_F7_DIH_PRISM_1",
+        "length_unit": "a",
+        "solid_spec": {
+          "solid_name": "MNP.M'N'P'",
+          "solid_type": "prism",
+          "right": true,
+          "base_vertices": [
+            "M",
+            "N",
+            "P"
+          ],
+          "top_vertices": [
+            "M'",
+            "N'",
+            "P'"
+          ]
+        },
+        "chart_premises": [],
+        "pending_constructions": [],
+        "goal_specs": [
+          {
+            "goal_kind": "angle_plane_plane",
+            "operands": {
+              "plane1": [
+                "M'",
+                "N",
+                "P"
+              ],
+              "plane2": [
+                "M",
+                "N",
+                "P"
+              ]
+            },
+            "length_unit": "a"
+          }
+        ]
+      },
+      "mathematical_reference": {
+        "ok": true,
+        "expected_status": "GOAL_VERIFIED",
+        "answers": {
+          "0": "cos^2=841/3650"
+        }
+      },
+      "expected_geometric_objects": [
+        "MNP.M'N'P'",
+        "M",
+        "N",
+        "P",
+        "M'",
+        "N'",
+        "P'"
+      ],
+      "required_relations": [
+        "multiple valid strategies"
+      ],
+      "construction_applicability": "geometric_construction_problem",
+      "expected_visual_elements": [],
+      "necessary_construction_dependencies": [],
+      "allowed_student_facing_information": [
+        "initial_solid_frame",
+        "step_by_step_constructions",
+        "necessary_auxiliary_objects",
+        "geometric_relations_no_answers"
+      ],
+      "prohibited_target_disclosures": [
+        "cos^2=841/3650"
+      ],
+      "supported_status": "SUPPORTED",
+      "continuation_role": "high_yield"
+    },
+    {
+      "problem_id": "SB_F7_DIH_BOX_2",
+      "spec_kind": "custom_frame",
+      "split": "high_yield_continuation",
+      "family": "SBRC_HIGH_YIELD",
+      "stratum": "high_yield_continuation",
+      "structural_fingerprint": "SBRC_HIGH_YIELD|angle_plane_plane|pend=0",
+      "expected_negative": false,
+      "goal_specs": [
+        {
+          "goal_kind": "angle_plane_plane",
+          "operands": {
+            "plane1": [
+              "P'",
+              "Q",
+              "S"
+            ],
+            "plane2": [
+              "P",
+              "Q",
+              "S"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "custom_frame": {
+        "kind": "polyhedron",
+        "solid_spec": {
+          "solid_name": "PQRS.P'Q'R'S'",
+          "solid_type": "prism",
+          "right": true,
+          "base_vertices": [
+            "P",
+            "Q",
+            "R",
+            "S"
+          ],
+          "top_vertices": [
+            "P'",
+            "Q'",
+            "R'",
+            "S'"
+          ]
+        },
+        "coords": {
+          "P": [
+            0,
+            0,
+            0
+          ],
+          "Q": [
+            26,
+            0,
+            0
+          ],
+          "R": [
+            26,
+            38,
+            0
+          ],
+          "S": [
+            0,
+            38,
+            0
+          ],
+          "P'": [
+            0,
+            0,
+            44
+          ],
+          "Q'": [
+            26,
+            0,
+            44
+          ],
+          "R'": [
+            26,
+            38,
+            44
+          ],
+          "S'": [
+            0,
+            38,
+            44
+          ]
+        },
+        "problem_text": "SB_F7_DIH_BOX_2"
+      },
+      "problem_text": "SB_F7_DIH_BOX_2",
+      "is_positive": true,
+      "_geom_sig": "2c6ab180ef89b4e141aa2c44",
+      "_norm_sig": "15480c4f0d0ccae2e9ba4a64",
+      "_oracle_verified": true,
+      "_oracle_answers": {
+        "0": "cos^2=61009/317529"
+      },
+      "verified_typed_facts": {
+        "schema_version": "structured-frame-reference/1",
+        "problem_text": "SB_F7_DIH_BOX_2",
+        "length_unit": "a",
+        "solid_spec": {
+          "solid_name": "PQRS.P'Q'R'S'",
+          "solid_type": "prism",
+          "right": true,
+          "base_vertices": [
+            "P",
+            "Q",
+            "R",
+            "S"
+          ],
+          "top_vertices": [
+            "P'",
+            "Q'",
+            "R'",
+            "S'"
+          ]
+        },
+        "chart_premises": [],
+        "pending_constructions": [],
+        "goal_specs": [
+          {
+            "goal_kind": "angle_plane_plane",
+            "operands": {
+              "plane1": [
+                "P'",
+                "Q",
+                "S"
+              ],
+              "plane2": [
+                "P",
+                "Q",
+                "S"
+              ]
+            },
+            "length_unit": "a"
+          }
+        ]
+      },
+      "mathematical_reference": {
+        "ok": true,
+        "expected_status": "GOAL_VERIFIED",
+        "answers": {
+          "0": "cos^2=61009/317529"
+        }
+      },
+      "expected_geometric_objects": [
+        "PQRS.P'Q'R'S'",
+        "P",
+        "Q",
+        "R",
+        "S",
+        "P'",
+        "Q'",
+        "R'",
+        "S'"
+      ],
+      "required_relations": [
+        "multiple valid strategies"
+      ],
+      "construction_applicability": "geometric_construction_problem",
+      "expected_visual_elements": [],
+      "necessary_construction_dependencies": [],
+      "allowed_student_facing_information": [
+        "initial_solid_frame",
+        "step_by_step_constructions",
+        "necessary_auxiliary_objects",
+        "geometric_relations_no_answers"
+      ],
+      "prohibited_target_disclosures": [
+        "cos^2=61009/317529"
+      ],
+      "supported_status": "SUPPORTED",
+      "continuation_role": "high_yield"
+    },
+    {
+      "problem_id": "SB_F7_ANG_PYR_3",
+      "spec_kind": "custom_frame",
+      "split": "high_yield_continuation",
+      "family": "SBRC_HIGH_YIELD",
+      "stratum": "high_yield_continuation",
+      "structural_fingerprint": "SBRC_HIGH_YIELD|angle_line_plane|pend=0",
+      "expected_negative": false,
+      "goal_specs": [
+        {
+          "goal_kind": "angle_line_plane",
+          "operands": {
+            "line": [
+              "K",
+              "G"
+            ],
+            "plane": [
+              "E",
+              "F",
+              "G"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "custom_frame": {
+        "kind": "polyhedron",
+        "solid_spec": {
+          "solid_name": "K.EFGH",
+          "solid_type": "pyramid",
+          "apex": "K",
+          "base_vertices": [
+            "E",
+            "F",
+            "G",
+            "H"
+          ]
+        },
+        "coords": {
+          "K": [
+            0,
+            0,
+            59
+          ],
+          "E": [
+            0,
+            0,
+            0
+          ],
+          "F": [
+            47,
+            0,
+            0
+          ],
+          "G": [
+            47,
+            47,
+            0
+          ],
+          "H": [
+            0,
+            47,
+            0
+          ]
+        },
+        "problem_text": "SB_F7_ANG_PYR_3"
+      },
+      "problem_text": "SB_F7_ANG_PYR_3",
+      "is_positive": true,
+      "_geom_sig": "0d4bdd34c4bf3750b1d1cd34",
+      "_norm_sig": "2fd658973cb1e6fbbb21e81d",
+      "_oracle_verified": true,
+      "_oracle_answers": {
+        "0": "cos^2=4418/7899"
+      },
+      "verified_typed_facts": {
+        "schema_version": "structured-frame-reference/1",
+        "problem_text": "SB_F7_ANG_PYR_3",
+        "length_unit": "a",
+        "solid_spec": {
+          "solid_name": "K.EFGH",
+          "solid_type": "pyramid",
+          "apex": "K",
+          "base_vertices": [
+            "E",
+            "F",
+            "G",
+            "H"
+          ]
+        },
+        "chart_premises": [],
+        "pending_constructions": [],
+        "goal_specs": [
+          {
+            "goal_kind": "angle_line_plane",
+            "operands": {
+              "line": [
+                "K",
+                "G"
+              ],
+              "plane": [
+                "E",
+                "F",
+                "G"
+              ]
+            },
+            "length_unit": "a"
+          }
+        ]
+      },
+      "mathematical_reference": {
+        "ok": true,
+        "expected_status": "GOAL_VERIFIED",
+        "answers": {
+          "0": "cos^2=4418/7899"
+        }
+      },
+      "expected_geometric_objects": [
+        "K.EFGH",
+        "K",
+        "E",
+        "F",
+        "G",
+        "H"
+      ],
+      "required_relations": [
+        "multiple valid strategies"
+      ],
+      "construction_applicability": "geometric_construction_problem",
+      "expected_visual_elements": [],
+      "necessary_construction_dependencies": [],
+      "allowed_student_facing_information": [
+        "initial_solid_frame",
+        "step_by_step_constructions",
+        "necessary_auxiliary_objects",
+        "geometric_relations_no_answers"
+      ],
+      "prohibited_target_disclosures": [
+        "cos^2=4418/7899"
+      ],
+      "supported_status": "SUPPORTED",
+      "continuation_role": "high_yield"
+    },
+    {
+      "problem_id": "SB_F7_DIST_PYR_4",
+      "spec_kind": "custom_frame",
+      "split": "high_yield_continuation",
+      "family": "SBRC_HIGH_YIELD",
+      "stratum": "high_yield_continuation",
+      "structural_fingerprint": "SBRC_HIGH_YIELD|distance_point_plane|pend=0",
+      "expected_negative": false,
+      "goal_specs": [
+        {
+          "goal_kind": "distance_point_plane",
+          "operands": {
+            "point": "E",
+            "plane": [
+              "K",
+              "F",
+              "G"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "custom_frame": {
+        "kind": "polyhedron",
+        "solid_spec": {
+          "solid_name": "K.EFGH",
+          "solid_type": "pyramid",
+          "apex": "K",
+          "base_vertices": [
+            "E",
+            "F",
+            "G",
+            "H"
+          ]
+        },
+        "coords": {
+          "K": [
+            0,
+            0,
+            52
+          ],
+          "E": [
+            0,
+            0,
+            0
+          ],
+          "F": [
+            36,
+            0,
+            0
+          ],
+          "G": [
+            36,
+            45,
+            0
+          ],
+          "H": [
+            0,
+            45,
+            0
+          ]
+        },
+        "problem_text": "SB_F7_DIST_PYR_4"
+      },
+      "problem_text": "SB_F7_DIST_PYR_4",
+      "is_positive": true,
+      "_geom_sig": "7a20a858f288efc2268e257a",
+      "_norm_sig": "60d0ce8882ba93d0d7e1fe18",
+      "_oracle_verified": true,
+      "_oracle_answers": {
+        "0": "234√10/25"
+      },
+      "verified_typed_facts": {
+        "schema_version": "structured-frame-reference/1",
+        "problem_text": "SB_F7_DIST_PYR_4",
+        "length_unit": "a",
+        "solid_spec": {
+          "solid_name": "K.EFGH",
+          "solid_type": "pyramid",
+          "apex": "K",
+          "base_vertices": [
+            "E",
+            "F",
+            "G",
+            "H"
+          ]
+        },
+        "chart_premises": [],
+        "pending_constructions": [],
+        "goal_specs": [
+          {
+            "goal_kind": "distance_point_plane",
+            "operands": {
+              "point": "E",
+              "plane": [
+                "K",
+                "F",
+                "G"
+              ]
+            },
+            "length_unit": "a"
+          }
+        ]
+      },
+      "mathematical_reference": {
+        "ok": true,
+        "expected_status": "GOAL_VERIFIED",
+        "answers": {
+          "0": "234√10/25"
+        }
+      },
+      "expected_geometric_objects": [
+        "K.EFGH",
+        "K",
+        "E",
+        "F",
+        "G",
+        "H"
+      ],
+      "required_relations": [
+        "multiple valid strategies"
+      ],
+      "construction_applicability": "geometric_construction_problem",
+      "expected_visual_elements": [],
+      "necessary_construction_dependencies": [],
+      "allowed_student_facing_information": [
+        "initial_solid_frame",
+        "step_by_step_constructions",
+        "necessary_auxiliary_objects",
+        "geometric_relations_no_answers"
+      ],
+      "prohibited_target_disclosures": [
+        "234√10/25"
+      ],
+      "supported_status": "SUPPORTED",
+      "continuation_role": "high_yield"
+    },
+    {
+      "problem_id": "SB_F7_DIH_TRI_5",
+      "spec_kind": "custom_frame",
+      "split": "high_yield_continuation",
+      "family": "SBRC_HIGH_YIELD",
+      "stratum": "high_yield_continuation",
+      "structural_fingerprint": "SBRC_HIGH_YIELD|angle_plane_plane|pend=0",
+      "expected_negative": false,
+      "goal_specs": [
+        {
+          "goal_kind": "angle_plane_plane",
+          "operands": {
+            "plane1": [
+              "S",
+              "B",
+              "C"
+            ],
+            "plane2": [
+              "A",
+              "B",
+              "C"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "custom_frame": {
+        "kind": "polyhedron",
+        "solid_spec": {
+          "solid_name": "S.ABC",
+          "solid_type": "pyramid",
+          "apex": "S",
+          "base_vertices": [
+            "A",
+            "B",
+            "C"
+          ]
+        },
+        "coords": {
+          "S": [
+            14,
+            14,
+            61
+          ],
+          "A": [
+            0,
+            0,
+            0
+          ],
+          "B": [
+            42,
+            0,
+            0
+          ],
+          "C": [
+            0,
+            42,
+            0
+          ]
+        },
+        "problem_text": "SB_F7_DIH_TRI_5"
+      },
+      "problem_text": "SB_F7_DIH_TRI_5",
+      "is_positive": true,
+      "_geom_sig": "07f7cd59c49fb75a3415ad24",
+      "_norm_sig": "5e46053f440ae1f6bb3b90bc",
+      "_oracle_verified": true,
+      "_oracle_answers": {
+        "0": "cos^2=98/3819"
+      },
+      "verified_typed_facts": {
+        "schema_version": "structured-frame-reference/1",
+        "problem_text": "SB_F7_DIH_TRI_5",
+        "length_unit": "a",
+        "solid_spec": {
+          "solid_name": "S.ABC",
+          "solid_type": "pyramid",
+          "apex": "S",
+          "base_vertices": [
+            "A",
+            "B",
+            "C"
+          ]
+        },
+        "chart_premises": [],
+        "pending_constructions": [],
+        "goal_specs": [
+          {
+            "goal_kind": "angle_plane_plane",
+            "operands": {
+              "plane1": [
+                "S",
+                "B",
+                "C"
+              ],
+              "plane2": [
+                "A",
+                "B",
+                "C"
+              ]
+            },
+            "length_unit": "a"
+          }
+        ]
+      },
+      "mathematical_reference": {
+        "ok": true,
+        "expected_status": "GOAL_VERIFIED",
+        "answers": {
+          "0": "cos^2=98/3819"
+        }
+      },
+      "expected_geometric_objects": [
+        "S.ABC",
+        "S",
+        "A",
+        "B",
+        "C"
+      ],
+      "required_relations": [
+        "multiple valid strategies"
+      ],
+      "construction_applicability": "geometric_construction_problem",
+      "expected_visual_elements": [],
+      "necessary_construction_dependencies": [],
+      "allowed_student_facing_information": [
+        "initial_solid_frame",
+        "step_by_step_constructions",
+        "necessary_auxiliary_objects",
+        "geometric_relations_no_answers"
+      ],
+      "prohibited_target_disclosures": [
+        "cos^2=98/3819"
+      ],
+      "supported_status": "SUPPORTED",
+      "continuation_role": "high_yield"
+    },
+    {
+      "problem_id": "SB_F8_HEX_DIH_1",
+      "spec_kind": "custom_frame",
+      "split": "large_frontier",
+      "family": "AGCI_HEX_PRISM",
+      "stratum": "large_frontier",
+      "structural_fingerprint": "AGCI_HEX_PRISM|angle_plane_plane|pend=0",
+      "expected_negative": false,
+      "goal_specs": [
+        {
+          "goal_kind": "angle_plane_plane",
+          "operands": {
+            "plane1": [
+              "A'",
+              "B",
+              "F"
+            ],
+            "plane2": [
+              "A",
+              "B",
+              "C"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "custom_frame": {
+        "kind": "polyhedron",
+        "solid_spec": {
+          "solid_name": "ABCDEF.A'B'C'D'E'F'",
+          "solid_type": "prism",
+          "right": true,
+          "base_vertices": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "E",
+            "F"
+          ],
+          "top_vertices": [
+            "A'",
+            "B'",
+            "C'",
+            "D'",
+            "E'",
+            "F'"
+          ]
+        },
+        "coords": {
+          "A": [
+            62,
+            0,
+            0
+          ],
+          "B": [
+            31,
+            62,
+            0
+          ],
+          "C": [
+            -31,
+            62,
+            0
+          ],
+          "D": [
+            -62,
+            0,
+            0
+          ],
+          "E": [
+            -31,
+            -62,
+            0
+          ],
+          "F": [
+            31,
+            -62,
+            0
+          ],
+          "A'": [
+            62,
+            0,
+            57
+          ],
+          "B'": [
+            31,
+            62,
+            57
+          ],
+          "C'": [
+            -31,
+            62,
+            57
+          ],
+          "D'": [
+            -62,
+            0,
+            57
+          ],
+          "E'": [
+            -31,
+            -62,
+            57
+          ],
+          "F'": [
+            31,
+            -62,
+            57
+          ]
+        },
+        "problem_text": "SB_F8_HEX_DIH_1"
+      },
+      "problem_text": "SB_F8_HEX_DIH_1",
+      "is_positive": true,
+      "_geom_sig": "68ac4c969214b9a340547c97",
+      "_norm_sig": "b32a888080c6b53a04de786d",
+      "_oracle_verified": true,
+      "_oracle_answers": {
+        "0": "cos^2=961/4210"
+      },
+      "verified_typed_facts": {
+        "schema_version": "structured-frame-reference/1",
+        "problem_text": "SB_F8_HEX_DIH_1",
+        "length_unit": "a",
+        "solid_spec": {
+          "solid_name": "ABCDEF.A'B'C'D'E'F'",
+          "solid_type": "prism",
+          "right": true,
+          "base_vertices": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "E",
+            "F"
+          ],
+          "top_vertices": [
+            "A'",
+            "B'",
+            "C'",
+            "D'",
+            "E'",
+            "F'"
+          ]
+        },
+        "chart_premises": [],
+        "pending_constructions": [],
+        "goal_specs": [
+          {
+            "goal_kind": "angle_plane_plane",
+            "operands": {
+              "plane1": [
+                "A'",
+                "B",
+                "F"
+              ],
+              "plane2": [
+                "A",
+                "B",
+                "C"
+              ]
+            },
+            "length_unit": "a"
+          }
+        ]
+      },
+      "mathematical_reference": {
+        "ok": true,
+        "expected_status": "GOAL_VERIFIED",
+        "answers": {
+          "0": "cos^2=961/4210"
+        }
+      },
+      "expected_geometric_objects": [
+        "ABCDEF.A'B'C'D'E'F'",
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "A'",
+        "B'",
+        "C'",
+        "D'",
+        "E'",
+        "F'"
+      ],
+      "required_relations": [
+        "hexagonal prism"
+      ],
+      "construction_applicability": "geometric_construction_problem",
+      "expected_visual_elements": [],
+      "necessary_construction_dependencies": [],
+      "allowed_student_facing_information": [
+        "initial_solid_frame",
+        "step_by_step_constructions",
+        "necessary_auxiliary_objects",
+        "geometric_relations_no_answers"
+      ],
+      "prohibited_target_disclosures": [
+        "cos^2=961/4210"
+      ],
+      "supported_status": "SUPPORTED",
+      "continuation_role": "large_frontier"
+    },
+    {
+      "problem_id": "SB_F8_HEX_VOL_2",
+      "spec_kind": "custom_frame",
+      "split": "large_frontier",
+      "family": "AGCI_HEX_PRISM",
+      "stratum": "large_frontier",
+      "structural_fingerprint": "AGCI_HEX_PRISM|solid_volume|pend=0",
+      "expected_negative": false,
+      "goal_specs": [
+        {
+          "goal_kind": "solid_volume",
+          "operands": {
+            "base": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F"
+            ],
+            "top_vertices": [
+              "A'",
+              "B'",
+              "C'",
+              "D'",
+              "E'",
+              "F'"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "custom_frame": {
+        "kind": "polyhedron",
+        "solid_spec": {
+          "solid_name": "ABCDEF.A'B'C'D'E'F'",
+          "solid_type": "prism",
+          "right": false,
+          "base_vertices": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "E",
+            "F"
+          ],
+          "top_vertices": [
+            "A'",
+            "B'",
+            "C'",
+            "D'",
+            "E'",
+            "F'"
+          ]
+        },
+        "coords": {
+          "A": [
+            54,
+            0,
+            0
+          ],
+          "B": [
+            27,
+            54,
+            0
+          ],
+          "C": [
+            -27,
+            54,
+            0
+          ],
+          "D": [
+            -54,
+            0,
+            0
+          ],
+          "E": [
+            -27,
+            -54,
+            0
+          ],
+          "F": [
+            27,
+            -54,
+            0
+          ],
+          "A'": [
+            65,
+            5,
+            49
+          ],
+          "B'": [
+            38,
+            59,
+            49
+          ],
+          "C'": [
+            -16,
+            59,
+            49
+          ],
+          "D'": [
+            -43,
+            5,
+            49
+          ],
+          "E'": [
+            -16,
+            -49,
+            49
+          ],
+          "F'": [
+            38,
+            -49,
+            49
+          ]
+        },
+        "problem_text": "SB_F8_HEX_VOL_2"
+      },
+      "problem_text": "SB_F8_HEX_VOL_2",
+      "is_positive": true,
+      "_geom_sig": "0493b8db7feb5889d6feb4ff",
+      "_norm_sig": "ac331cf3bd7aff3ae7efd04e",
+      "_oracle_verified": true,
+      "_oracle_answers": {
+        "0": "428652"
+      },
+      "verified_typed_facts": {
+        "schema_version": "structured-frame-reference/1",
+        "problem_text": "SB_F8_HEX_VOL_2",
+        "length_unit": "a",
+        "solid_spec": {
+          "solid_name": "ABCDEF.A'B'C'D'E'F'",
+          "solid_type": "prism",
+          "right": false,
+          "base_vertices": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "E",
+            "F"
+          ],
+          "top_vertices": [
+            "A'",
+            "B'",
+            "C'",
+            "D'",
+            "E'",
+            "F'"
+          ]
+        },
+        "chart_premises": [],
+        "pending_constructions": [],
+        "goal_specs": [
+          {
+            "goal_kind": "solid_volume",
+            "operands": {
+              "base": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F"
+              ],
+              "top_vertices": [
+                "A'",
+                "B'",
+                "C'",
+                "D'",
+                "E'",
+                "F'"
+              ]
+            },
+            "length_unit": "a"
+          }
+        ]
+      },
+      "mathematical_reference": {
+        "ok": true,
+        "expected_status": "GOAL_VERIFIED",
+        "answers": {
+          "0": "428652"
+        }
+      },
+      "expected_geometric_objects": [
+        "ABCDEF.A'B'C'D'E'F'",
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "A'",
+        "B'",
+        "C'",
+        "D'",
+        "E'",
+        "F'"
+      ],
+      "required_relations": [
+        "hexagonal prism"
+      ],
+      "construction_applicability": "geometric_construction_problem",
+      "expected_visual_elements": [],
+      "necessary_construction_dependencies": [],
+      "allowed_student_facing_information": [
+        "initial_solid_frame",
+        "step_by_step_constructions",
+        "necessary_auxiliary_objects",
+        "geometric_relations_no_answers"
+      ],
+      "prohibited_target_disclosures": [
+        "428652"
+      ],
+      "supported_status": "SUPPORTED",
+      "continuation_role": "large_frontier"
+    },
+    {
+      "problem_id": "SB_F9_CYL_VOL_1",
+      "spec_kind": "typed_fact_next_v2",
+      "split": "curved",
+      "stratum": "curved",
+      "family": "SBRC_CURVED",
+      "problem_text": "Cho hình trụ (Q4) có tâm của hai đáy là I và J, bán kính đáy R = 11a và chiều cao IJ = 23a. Tính thể tích khối trụ (Q4).",
+      "length_unit": "a",
+      "is_positive": true,
+      "expected_negative": false,
+      "expected_bridge_refusal": false,
+      "expected_zero_aux": true,
+      "expected_construct_section_type": null,
+      "_oracle_verified": true,
+      "_oracle_answers": {
+        "q1": "2783πa³"
+      },
+      "_contract_status": "SUPPORTED_UNDER_EXISTING_CONTRACT",
+      "_typed_fact_sig": "1b7ef43858b3d739305590f8",
+      "verified_typed_facts": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình trụ (Q4) có tâm của hai đáy là I và J, bán kính đáy R = 11a và chiều cao IJ = 23a. Tính thể tích khối trụ (Q4).",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "cylinder",
+            "notation": "(Q4)",
+            "quote": "Cho hình trụ (Q4) có tâm của hai đáy là I và J, bán kính đáy R = 11a và chiều cao IJ = 23a.",
+            "center": "I",
+            "apex_or_top": "J",
+            "radius": "11a",
+            "height": "23a"
+          }
+        ],
+        "premises": [],
+        "relations": [],
+        "described_points": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình trụ (Q4) có tâm của hai đáy là I và J, bán kính đáy R = 11a và chiều cao IJ = 23a."
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "volume",
+            "target": {
+              "solid": "s1"
+            },
+            "solid_id": "s1",
+            "quote": "Tính thể tích khối trụ (Q4)."
+          }
+        ]
+      },
+      "mathematical_reference": {
+        "ok": true,
+        "expected_status": "GOAL_VERIFIED",
+        "answers": {
+          "q1": "2783πa³"
+        },
+        "witness_formula": "V=pi*11^2*23=2783pi",
+        "expected_construct_section_type": null
+      },
+      "expected_geometric_objects": [
+        "(Q4)"
+      ],
+      "required_relations": [
+        "R=11a",
+        "h=23a"
+      ],
+      "construction_applicability": "scalar_formula_problem",
+      "expected_visual_elements": [
+        "cylinder"
+      ],
+      "necessary_construction_dependencies": [],
+      "allowed_student_facing_information": [
+        "initial_solid_frame",
+        "step_by_step_constructions",
+        "necessary_auxiliary_objects",
+        "geometric_relations_no_answers"
+      ],
+      "prohibited_target_disclosures": [
+        "2783πa³"
+      ],
+      "supported_status": "SUPPORTED",
+      "continuation_role": "curved"
+    },
+    {
+      "problem_id": "SB_F9_CONE_VOL_2",
+      "spec_kind": "typed_fact_next_v2",
+      "split": "curved",
+      "stratum": "curved",
+      "family": "SBRC_CURVED",
+      "problem_text": "Cho hình nón (K5) đỉnh S, tâm đáy O, bán kính đáy R = 15a và chiều cao SO = 31a. Tính thể tích khối nón (K5).",
+      "length_unit": "a",
+      "is_positive": true,
+      "expected_negative": false,
+      "expected_bridge_refusal": false,
+      "expected_zero_aux": true,
+      "expected_construct_section_type": null,
+      "_oracle_verified": true,
+      "_oracle_answers": {
+        "q1": "2325πa³"
+      },
+      "_contract_status": "SUPPORTED_UNDER_EXISTING_CONTRACT",
+      "_typed_fact_sig": "dca07fe1bbf5a40e4292847f",
+      "verified_typed_facts": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình nón (K5) đỉnh S, tâm đáy O, bán kính đáy R = 15a và chiều cao SO = 31a. Tính thể tích khối nón (K5).",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "cone",
+            "notation": "(K5)",
+            "quote": "Cho hình nón (K5) đỉnh S, tâm đáy O, bán kính đáy R = 15a và chiều cao SO = 31a",
+            "center": "O",
+            "apex_or_top": "S",
+            "radius": "15a",
+            "height": "31a"
+          }
+        ],
+        "premises": [],
+        "relations": [],
+        "described_points": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình nón (K5)"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "volume",
+            "target": {
+              "solid": "s1"
+            },
+            "solid_id": "s1",
+            "quote": "Tính thể tích khối nón (K5)."
+          }
+        ]
+      },
+      "mathematical_reference": {
+        "ok": true,
+        "expected_status": "GOAL_VERIFIED",
+        "answers": {
+          "q1": "2325πa³"
+        },
+        "witness_formula": "V=(1/3)*pi*15^2*31=2325pi",
+        "expected_construct_section_type": null
+      },
+      "expected_geometric_objects": [
+        "(K5)"
+      ],
+      "required_relations": [
+        "R=15a",
+        "h=31a"
+      ],
+      "construction_applicability": "scalar_formula_problem",
+      "expected_visual_elements": [
+        "cone"
+      ],
+      "necessary_construction_dependencies": [],
+      "allowed_student_facing_information": [
+        "initial_solid_frame",
+        "step_by_step_constructions",
+        "necessary_auxiliary_objects",
+        "geometric_relations_no_answers"
+      ],
+      "prohibited_target_disclosures": [
+        "2325πa³"
+      ],
+      "supported_status": "SUPPORTED",
+      "continuation_role": "curved"
+    },
+    {
+      "problem_id": "SB_F9_SPH_AREA_3",
+      "spec_kind": "typed_fact_next_v2",
+      "split": "curved",
+      "stratum": "curved",
+      "family": "SBRC_CURVED",
+      "problem_text": "Cho mặt cầu (C7) tâm I bán kính R = 23a. Tính diện tích mặt cầu (C7).",
+      "length_unit": "a",
+      "is_positive": true,
+      "expected_negative": false,
+      "expected_bridge_refusal": false,
+      "expected_zero_aux": true,
+      "expected_construct_section_type": null,
+      "_oracle_verified": true,
+      "_oracle_answers": {
+        "q1": "2116πa²"
+      },
+      "_contract_status": "SUPPORTED_UNDER_EXISTING_CONTRACT",
+      "_typed_fact_sig": "04d56ade20744c619a517eb2",
+      "verified_typed_facts": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho mặt cầu (C7) tâm I bán kính R = 23a. Tính diện tích mặt cầu (C7).",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "sphere",
+            "notation": "(C7)",
+            "quote": "Cho mặt cầu (C7) tâm I bán kính R = 23a",
+            "center": "I",
+            "radius": "23a"
+          }
+        ],
+        "premises": [],
+        "relations": [],
+        "described_points": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho mặt cầu (C7)"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "area",
+            "target": {
+              "solid": "s1"
+            },
+            "solid_id": "s1",
+            "quote": "Tính diện tích mặt cầu (C7)."
+          }
+        ]
+      },
+      "mathematical_reference": {
+        "ok": true,
+        "expected_status": "GOAL_VERIFIED",
+        "answers": {
+          "q1": "2116πa²"
+        },
+        "witness_formula": "S=4*pi*23^2=2116pi",
+        "expected_construct_section_type": null
+      },
+      "expected_geometric_objects": [
+        "(C7)"
+      ],
+      "required_relations": [
+        "R=23a"
+      ],
+      "construction_applicability": "scalar_formula_problem",
+      "expected_visual_elements": [
+        "sphere"
+      ],
+      "necessary_construction_dependencies": [],
+      "allowed_student_facing_information": [
+        "initial_solid_frame",
+        "step_by_step_constructions",
+        "necessary_auxiliary_objects",
+        "geometric_relations_no_answers"
+      ],
+      "prohibited_target_disclosures": [
+        "2116πa²"
+      ],
+      "supported_status": "SUPPORTED",
+      "continuation_role": "curved"
+    },
+    {
+      "problem_id": "SB_F9_CONE_AXIAL_4",
+      "spec_kind": "typed_fact_next_v2",
+      "split": "curved",
+      "stratum": "curved",
+      "family": "SBRC_CURVED",
+      "problem_text": "Cho hình nón (K6) có bán kính đáy bằng 13a và chiều cao bằng 29a. Mặt phẳng (P) qua trục của hình nón cắt hình nón theo một tam giác.",
+      "length_unit": "a",
+      "is_positive": true,
+      "expected_negative": false,
+      "expected_bridge_refusal": false,
+      "expected_zero_aux": false,
+      "expected_construct_section_type": "ISOSCELES_TRIANGLE_THROUGH_APEX",
+      "_oracle_verified": true,
+      "_oracle_answers": {},
+      "_contract_status": "SUPPORTED_UNDER_EXISTING_CONTRACT",
+      "_typed_fact_sig": "c96fddc9dcf8510a268b0ae9",
+      "verified_typed_facts": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình nón (K6) có bán kính đáy bằng 13a và chiều cao bằng 29a. Mặt phẳng (P) qua trục của hình nón cắt hình nón theo một tam giác.",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "cone",
+            "notation": "(K6)",
+            "quote": "Cho hình nón (K6) có bán kính đáy bằng 13a và chiều cao bằng 29a.",
+            "radius": "13a",
+            "height": "29a"
+          }
+        ],
+        "premises": [],
+        "relations": [],
+        "described_points": [],
+        "derived_sections": [
+          {
+            "section_id": "td",
+            "plane_name": "P",
+            "target_solid_id": "s1",
+            "plane_kind": "axial_section",
+            "section_shape": "polygon",
+            "quote": "Mặt phẳng (P) qua trục của hình nón cắt hình nón theo một tam giác."
+          }
+        ],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình nón (K6) có bán kính đáy bằng 13a và chiều cao bằng 29a."
+          },
+          {
+            "goal_id": "sg2",
+            "kind": "construct_plane_section",
+            "target_section_id": "td",
+            "quote": "Mặt phẳng (P) qua trục của hình nón cắt hình nón theo một tam giác."
+          }
+        ],
+        "math_goals": []
+      },
+      "mathematical_reference": {
+        "ok": true,
+        "expected_status": "GOAL_VERIFIED",
+        "answers": {},
+        "witness_formula": "cone axial -> ISOSCELES_TRIANGLE_THROUGH_APEX",
+        "expected_construct_section_type": "ISOSCELES_TRIANGLE_THROUGH_APEX"
+      },
+      "expected_geometric_objects": [
+        "(K6)",
+        "td"
+      ],
+      "required_relations": [
+        "(P) contains axis"
+      ],
+      "construction_applicability": "geometric_construction_problem",
+      "expected_visual_elements": [
+        "cone",
+        "axial triangle"
+      ],
+      "necessary_construction_dependencies": [
+        "axial plane"
+      ],
+      "allowed_student_facing_information": [
+        "initial_solid_frame",
+        "step_by_step_constructions",
+        "necessary_auxiliary_objects",
+        "geometric_relations_no_answers"
+      ],
+      "prohibited_target_disclosures": [],
+      "supported_status": "SUPPORTED",
+      "continuation_role": "curved"
+    },
+    {
+      "problem_id": "SB_F10_NEG_DEGEN_1",
+      "spec_kind": "agci_custom",
+      "split": "invalid_unsupported",
+      "stratum": "invalid_unsupported",
+      "family": "SBRC_NEG",
+      "expected_negative": true,
+      "goal_specs": [
+        {
+          "goal_kind": "circumscribed_sphere_radius",
+          "operands": {
+            "apex": "S",
+            "base": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "problem_text": "Cho hình chóp suy biến S.ABCD có A, B, D thẳng hàng.",
+      "custom_frame": {
+        "problem_text": "Cho hình chóp suy biến S.ABCD có A, B, D thẳng hàng.",
+        "length_unit": "a",
+        "solid_spec": {
+          "solid_name": "S.ABCD",
+          "solid_type": "pyramid",
+          "apex": "S",
+          "base_vertices": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        },
+        "coords": {
+          "S": [
+            0,
+            0,
+            9
+          ],
+          "A": [
+            0,
+            0,
+            0
+          ],
+          "B": [
+            7,
+            0,
+            0
+          ],
+          "C": [
+            0,
+            7,
+            0
+          ],
+          "D": [
+            3,
+            0,
+            0
+          ]
+        },
+        "chart_premises": [],
+        "relations": [],
+        "pending": [],
+        "spheres": {},
+        "curved_solids": {}
+      },
+      "is_positive": false,
+      "_geom_sig": "01ca2193646df399fe074549",
+      "_norm_sig": "e997b5cf9657e936a29f12cb",
+      "_oracle_verified": true,
+      "_oracle_answers": {},
+      "verified_typed_facts": {
+        "schema_version": "structured-frame-reference/1",
+        "problem_text": "Cho hình chóp suy biến S.ABCD có A, B, D thẳng hàng.",
+        "length_unit": "a",
+        "solid_spec": {
+          "solid_name": "S.ABCD",
+          "solid_type": "pyramid",
+          "apex": "S",
+          "base_vertices": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        },
+        "chart_premises": [],
+        "pending_constructions": [],
+        "goal_specs": [
+          {
+            "goal_kind": "circumscribed_sphere_radius",
+            "operands": {
+              "apex": "S",
+              "base": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ]
+            },
+            "length_unit": "a"
+          }
+        ]
+      },
+      "mathematical_reference": {
+        "ok": false,
+        "expected_status": "REFUSED_OR_FAILED_CLOSED",
+        "oracle_error_code": "NO_CIRCUMSCRIBED_SPHERE",
+        "answers": {}
+      },
+      "expected_geometric_objects": [
+        "S.ABCD",
+        "S",
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "required_relations": [
+        "invalid"
+      ],
+      "construction_applicability": "certified_invalid_refusal",
+      "expected_visual_elements": [],
+      "necessary_construction_dependencies": [],
+      "allowed_student_facing_information": [
+        "initial_solid_frame",
+        "step_by_step_constructions",
+        "necessary_auxiliary_objects",
+        "geometric_relations_no_answers"
+      ],
+      "prohibited_target_disclosures": [],
+      "supported_status": "UNSUPPORTED_INVALID",
+      "continuation_role": "invalid"
+    },
+    {
+      "problem_id": "SB_F10_NEG_NONCYC_2",
+      "spec_kind": "agci_custom",
+      "split": "invalid_unsupported",
+      "stratum": "invalid_unsupported",
+      "family": "SBRC_NEG",
+      "expected_negative": true,
+      "goal_specs": [
+        {
+          "goal_kind": "circumscribed_sphere_radius",
+          "operands": {
+            "apex": "S",
+            "base": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "problem_text": "Cho hình chóp S.ABCD có đáy không nội tiếp đường tròn.",
+      "custom_frame": {
+        "problem_text": "Cho hình chóp S.ABCD có đáy không nội tiếp đường tròn.",
+        "length_unit": "a",
+        "solid_spec": {
+          "solid_name": "S.ABCD",
+          "solid_type": "pyramid",
+          "apex": "S",
+          "base_vertices": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        },
+        "coords": {
+          "S": [
+            0,
+            0,
+            11
+          ],
+          "A": [
+            0,
+            0,
+            0
+          ],
+          "B": [
+            5,
+            0,
+            0
+          ],
+          "C": [
+            5,
+            5,
+            0
+          ],
+          "D": [
+            0,
+            13,
+            0
+          ]
+        },
+        "chart_premises": [],
+        "relations": [],
+        "pending": [],
+        "spheres": {},
+        "curved_solids": {}
+      },
+      "is_positive": false,
+      "_geom_sig": "44fdbf2d89ee1a9f6d960c9f",
+      "_norm_sig": "cb14c9c8ea2eb3e5d6a13c94",
+      "_oracle_verified": true,
+      "_oracle_answers": {},
+      "verified_typed_facts": {
+        "schema_version": "structured-frame-reference/1",
+        "problem_text": "Cho hình chóp S.ABCD có đáy không nội tiếp đường tròn.",
+        "length_unit": "a",
+        "solid_spec": {
+          "solid_name": "S.ABCD",
+          "solid_type": "pyramid",
+          "apex": "S",
+          "base_vertices": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        },
+        "chart_premises": [],
+        "pending_constructions": [],
+        "goal_specs": [
+          {
+            "goal_kind": "circumscribed_sphere_radius",
+            "operands": {
+              "apex": "S",
+              "base": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ]
+            },
+            "length_unit": "a"
+          }
+        ]
+      },
+      "mathematical_reference": {
+        "ok": false,
+        "expected_status": "REFUSED_OR_FAILED_CLOSED",
+        "oracle_error_code": "NO_CIRCUMSCRIBED_SPHERE",
+        "answers": {}
+      },
+      "expected_geometric_objects": [
+        "S.ABCD",
+        "S",
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "required_relations": [
+        "invalid"
+      ],
+      "construction_applicability": "certified_invalid_refusal",
+      "expected_visual_elements": [],
+      "necessary_construction_dependencies": [],
+      "allowed_student_facing_information": [
+        "initial_solid_frame",
+        "step_by_step_constructions",
+        "necessary_auxiliary_objects",
+        "geometric_relations_no_answers"
+      ],
+      "prohibited_target_disclosures": [],
+      "supported_status": "UNSUPPORTED_INVALID",
+      "continuation_role": "invalid"
+    },
+    {
+      "problem_id": "SB_F10_NEG_FLAT_3",
+      "spec_kind": "agci_custom",
+      "split": "invalid_unsupported",
+      "stratum": "invalid_unsupported",
+      "family": "SBRC_NEG",
+      "expected_negative": true,
+      "goal_specs": [
+        {
+          "goal_kind": "inscribed_sphere_radius",
+          "operands": {
+            "apex": "S",
+            "base": [
+              "A",
+              "B",
+              "C"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "problem_text": "Cho tứ diện suy biến S nằm trong mặt (ABC).",
+      "custom_frame": {
+        "problem_text": "Cho tứ diện suy biến S nằm trong mặt (ABC).",
+        "length_unit": "a",
+        "solid_spec": {
+          "solid_name": "S.ABC",
+          "solid_type": "pyramid",
+          "apex": "S",
+          "base_vertices": [
+            "A",
+            "B",
+            "C"
+          ]
+        },
+        "coords": {
+          "S": [
+            2,
+            1,
+            0
+          ],
+          "A": [
+            0,
+            0,
+            0
+          ],
+          "B": [
+            9,
+            0,
+            0
+          ],
+          "C": [
+            0,
+            9,
+            0
+          ]
+        },
+        "chart_premises": [],
+        "relations": [],
+        "pending": [],
+        "spheres": {},
+        "curved_solids": {}
+      },
+      "is_positive": false,
+      "_geom_sig": "3b6c291189bc72e31aa55ca4",
+      "_norm_sig": "15c0b38ece3d997914da3bbf",
+      "_oracle_verified": true,
+      "_oracle_answers": {},
+      "verified_typed_facts": {
+        "schema_version": "structured-frame-reference/1",
+        "problem_text": "Cho tứ diện suy biến S nằm trong mặt (ABC).",
+        "length_unit": "a",
+        "solid_spec": {
+          "solid_name": "S.ABC",
+          "solid_type": "pyramid",
+          "apex": "S",
+          "base_vertices": [
+            "A",
+            "B",
+            "C"
+          ]
+        },
+        "chart_premises": [],
+        "pending_constructions": [],
+        "goal_specs": [
+          {
+            "goal_kind": "inscribed_sphere_radius",
+            "operands": {
+              "apex": "S",
+              "base": [
+                "A",
+                "B",
+                "C"
+              ]
+            },
+            "length_unit": "a"
+          }
+        ]
+      },
+      "mathematical_reference": {
+        "ok": false,
+        "expected_status": "REFUSED_OR_FAILED_CLOSED",
+        "oracle_error_code": "NO_INSCRIBED_SPHERE",
+        "answers": {}
+      },
+      "expected_geometric_objects": [
+        "S.ABC",
+        "S",
+        "A",
+        "B",
+        "C"
+      ],
+      "required_relations": [
+        "invalid"
+      ],
+      "construction_applicability": "certified_invalid_refusal",
+      "expected_visual_elements": [],
+      "necessary_construction_dependencies": [],
+      "allowed_student_facing_information": [
+        "initial_solid_frame",
+        "step_by_step_constructions",
+        "necessary_auxiliary_objects",
+        "geometric_relations_no_answers"
+      ],
+      "prohibited_target_disclosures": [],
+      "supported_status": "UNSUPPORTED_INVALID",
+      "continuation_role": "invalid"
+    },
+    {
+      "problem_id": "SB_F10_NEG_C1_4",
+      "spec_kind": "typed_fact_next_v2",
+      "split": "invalid_unsupported",
+      "stratum": "invalid_unsupported",
+      "family": "SBRC_NEG_C1",
+      "problem_text": "Cho một khối trụ chưa đặt tên có bán kính đáy r = 6 và chiều cao h = 17. Tính thể tích khối trụ.",
+      "length_unit": "1",
+      "is_positive": false,
+      "expected_negative": true,
+      "expected_bridge_refusal": true,
+      "expected_zero_aux": false,
+      "expected_construct_section_type": null,
+      "_oracle_verified": true,
+      "_oracle_answers": {},
+      "_contract_status": "WAITING_SHARED_CONTRACT",
+      "_typed_fact_sig": "64693194aa02a3d3a38b7876",
+      "verified_typed_facts": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho một khối trụ chưa đặt tên có bán kính đáy r = 6 và chiều cao h = 17. Tính thể tích khối trụ.",
+        "length_unit": "1",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "cylinder",
+            "notation": "()",
+            "quote": "Cho một khối trụ chưa đặt tên có bán kính đáy r = 6 và chiều cao h = 17",
+            "radius": "6",
+            "height": "17"
+          }
+        ],
+        "premises": [],
+        "relations": [],
+        "described_points": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho một khối trụ chưa đặt tên"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "volume",
+            "target": {
+              "solid": "s1"
+            },
+            "solid_id": "s1",
+            "quote": "Tính thể tích khối trụ."
+          }
+        ]
+      },
+      "mathematical_reference": {
+        "ok": false,
+        "expected_status": "REFUSED_OR_FAILED_CLOSED",
+        "answers": {},
+        "witness_formula": "C1 refused",
+        "expected_construct_section_type": null
+      },
+      "expected_geometric_objects": [
+        "()"
+      ],
+      "required_relations": [
+        "WAITING_C1"
+      ],
+      "construction_applicability": "contract_refusal_negative",
+      "expected_visual_elements": [],
+      "necessary_construction_dependencies": [],
+      "allowed_student_facing_information": [
+        "initial_solid_frame",
+        "step_by_step_constructions",
+        "necessary_auxiliary_objects",
+        "geometric_relations_no_answers"
+      ],
+      "prohibited_target_disclosures": [],
+      "supported_status": "UNSUPPORTED_WAITING_SHARED_CONTRACT",
+      "continuation_role": "invalid"
+    },
+    {
+      "problem_id": "SB_F10_NEG_C2_5",
+      "spec_kind": "typed_fact_next_v2",
+      "split": "invalid_unsupported",
+      "stratum": "invalid_unsupported",
+      "family": "SBRC_NEG_C2",
+      "problem_text": "Cho hình nón cụt có bán kính hai đáy lần lượt bằng 4 và 11, chiều cao bằng 24. Tính thể tích khối nón cụt.",
+      "length_unit": "1",
+      "is_positive": false,
+      "expected_negative": true,
+      "expected_bridge_refusal": true,
+      "expected_zero_aux": false,
+      "expected_construct_section_type": null,
+      "_oracle_verified": true,
+      "_oracle_answers": {},
+      "_contract_status": "WAITING_SHARED_CONTRACT",
+      "_typed_fact_sig": "ed386099cb76796725f39e1f",
+      "verified_typed_facts": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình nón cụt có bán kính hai đáy lần lượt bằng 4 và 11, chiều cao bằng 24. Tính thể tích khối nón cụt.",
+        "length_unit": "1",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "cone_frustum",
+            "notation": "()",
+            "quote": "Cho hình nón cụt có bán kính hai đáy lần lượt bằng 4 và 11, chiều cao bằng 24"
+          }
+        ],
+        "premises": [],
+        "relations": [],
+        "described_points": [],
+        "derived_sections": [],
+        "simulation_goals": [],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "volume",
+            "target": {
+              "solid": "s1"
+            },
+            "solid_id": "s1",
+            "quote": "Tính thể tích khối nón cụt."
+          }
+        ]
+      },
+      "mathematical_reference": {
+        "ok": false,
+        "expected_status": "REFUSED_OR_FAILED_CLOSED",
+        "answers": {},
+        "witness_formula": "C2 refused",
+        "expected_construct_section_type": null
+      },
+      "expected_geometric_objects": [
+        "()"
+      ],
+      "required_relations": [
+        "WAITING_C2"
+      ],
+      "construction_applicability": "contract_refusal_negative",
+      "expected_visual_elements": [],
+      "necessary_construction_dependencies": [],
+      "allowed_student_facing_information": [
+        "initial_solid_frame",
+        "step_by_step_constructions",
+        "necessary_auxiliary_objects",
+        "geometric_relations_no_answers"
+      ],
+      "prohibited_target_disclosures": [],
+      "supported_status": "UNSUPPORTED_WAITING_SHARED_CONTRACT",
+      "continuation_role": "invalid"
+    },
+    {
+      "problem_id": "SB_F10_NEG_C3_6",
+      "spec_kind": "typed_fact_next_v2",
+      "split": "invalid_unsupported",
+      "stratum": "invalid_unsupported",
+      "family": "SBRC_NEG_C3",
+      "problem_text": "Cho hình nón (K9) đỉnh S, tâm đáy O, bán kính đáy R = 9 và góc ở đỉnh bằng 50°. Tính diện tích xung quanh.",
+      "length_unit": "1",
+      "is_positive": false,
+      "expected_negative": true,
+      "expected_bridge_refusal": true,
+      "expected_zero_aux": false,
+      "expected_construct_section_type": null,
+      "_oracle_verified": true,
+      "_oracle_answers": {},
+      "_contract_status": "WAITING_SHARED_CONTRACT",
+      "_typed_fact_sig": "3ec69bdd7af2c0a88be74872",
+      "verified_typed_facts": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình nón (K9) đỉnh S, tâm đáy O, bán kính đáy R = 9 và góc ở đỉnh bằng 50°. Tính diện tích xung quanh.",
+        "length_unit": "1",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "cone",
+            "notation": "(K9)",
+            "quote": "Cho hình nón (K9) đỉnh S, tâm đáy O, bán kính đáy R = 9",
+            "center": "O",
+            "apex_or_top": "S",
+            "radius": "9"
+          }
+        ],
+        "premises": [],
+        "relations": [],
+        "described_points": [],
+        "derived_sections": [],
+        "simulation_goals": [],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "lateral_area",
+            "target": {
+              "solid": "s1"
+            },
+            "solid_id": "s1",
+            "quote": "Tính diện tích xung quanh."
+          }
+        ]
+      },
+      "mathematical_reference": {
+        "ok": false,
+        "expected_status": "REFUSED_OR_FAILED_CLOSED",
+        "answers": {},
+        "witness_formula": "C3 refused",
+        "expected_construct_section_type": null
+      },
+      "expected_geometric_objects": [
+        "(K9)"
+      ],
+      "required_relations": [
+        "WAITING_C3"
+      ],
+      "construction_applicability": "contract_refusal_negative",
+      "expected_visual_elements": [],
+      "necessary_construction_dependencies": [],
+      "allowed_student_facing_information": [
+        "initial_solid_frame",
+        "step_by_step_constructions",
+        "necessary_auxiliary_objects",
+        "geometric_relations_no_answers"
+      ],
+      "prohibited_target_disclosures": [],
+      "supported_status": "UNSUPPORTED_WAITING_SHARED_CONTRACT",
+      "continuation_role": "invalid"
+    }
+  ],
+  "generated_after_lock_sha256": "5e9d452dabdf16f4e874d7be4c831ef1247147a84045b1babaab6e4b6ed4e9d3"
+}

@@ -1,0 +1,71 @@
+{
+  "schema_version": "cicesq-baseline-and-ownership-receipt/1",
+  "generated_at_utc": "2026-12-04T18:27:44.988625+00:00",
+  "run_id": "construction-intelligence-consolidation-educational-simulation-qualification",
+  "branch": "feat/geometry-model2-development",
+  "ss2_starting_head": "3477da425d6a01d038a573dd5c11d2e74bd34909",
+  "ss2_working_tree_clean_before_cycle0": false,
+  "main_repo": {
+    "head": "753745ebfba4bd09d0d09c0a9ae6b91e45329b0c",
+    "expected": "753745ebfba4bd09d0d09c0a9ae6b91e45329b0c",
+    "untouched": true
+  },
+  "ss1_reference_readonly": {
+    "live_head": "cfd1b19bd41dce3f21cef7b534b0f5889118a2c4",
+    "p6_record_commit": "cfd1b19bd41dce3f21cef7b534b0f5889118a2c4",
+    "p4_gce_baseline_commit": "e3ff15d1a3e0a75e9a428b9e689d45eabcda70ee",
+    "p4_is_ancestor_of_live_head": true,
+    "ss1_dirty_ignored_readonly": true,
+    "ss1_unmodified_by_ss2": true
+  },
+  "runtime_invariants": {
+    "ALLOW_LIVE_AI": "0",
+    "DEFAULT_SEARCH_ENGINE": "optimized",
+    "DEFAULT_MODEL2_POLICY_PROFILE": "v5_shipped",
+    "CACHE_VERSION": "166",
+    "operator_contract_hash_v2": "be5d09cbf387319c",
+    "por_enabled_default_optimized": false,
+    "por_enabled_s2cert": false
+  },
+  "verified_source_inventory": {
+    "v2_operator_count": 33,
+    "v2_goal_count": 30,
+    "research_v3_operator_count": 2,
+    "research_v3_operators": [
+      "op.circumscribed_sphere_cone",
+      "op.derive_cone_subsolid_from_section"
+    ],
+    "research_v3_goal_count": 10,
+    "total_all_operators": 35,
+    "total_all_goals": 40
+  },
+  "ancestry_verified": {
+    "cand166_base": true,
+    "sgcci_8a31f8b37": true,
+    "gce_eval_d1a2a0e57": true,
+    "gce_final_3477da425": true
+  },
+  "docker_environment_probe": {
+    "linux_engine_checked": true,
+    "note": "Docker Linux daemon 29.10.1 checked active with local image axo-backend-c166:base; Phase F9 will execute isolated 4c/4g CPU-first qualification without mutating host containers."
+  },
+  "ownership_boundaries_enforced": {
+    "writable_ss2_paths": [
+      "backend/app/simulation/construction/**",
+      "backend/tests/geometry/test_cicesq_*.py",
+      "docs/evaluation/geometry/runs/construction-intelligence-consolidation-educational-simulation-qualification/**"
+    ],
+    "forbidden_shared_or_external_paths": [
+      "MAIN repository",
+      "SS1 worktree",
+      "backend/app/ai/**",
+      "backend/app/main.py",
+      "backend/app/runtime_identity.py",
+      "backend/cache_identity.lock.json",
+      "backend/app/simulation/geometry_functions/registry.py",
+      "backend/app/simulation/geometry_functions/typed_fact_next.py",
+      "frontend/**",
+      "docs/evaluation/semantic-benchmark/EVALUATION_CANDIDATE.json"
+    ]
+  }
+}

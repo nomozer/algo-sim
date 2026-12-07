@@ -1,0 +1,34 @@
+{
+  "schema_version": "sbrc-protocol-amendment/2",
+  "registered_at_local": "2026-12-05T12:21+07:00",
+  "registered_before": "any completed fresh-qualification arm; attempt 1 aborted inside the FIRST arm (v5_shipped) with an uncaught planner exception, before the frozen RC, candidate or matched-M0 arms ran (no candidate metric observed)",
+  "aborted_attempt_1": {
+    "commit": "5ea4372ee",
+    "arm_reached": "v5_shipped",
+    "exception": "GeometryError MEASURE_UNDEFINED (raised by measure.distance_sq_skew_lines via operators.evaluate_goal_if_witnessed inside planner.plan)",
+    "outputs_written": false
+  },
+  "diagnosis": {
+    "case_id": "SB_F6_SKEW_2",
+    "finding": "corpus authoring error: operands P-Q' and S-R' of the distance_skew_lines goal are PARALLEL in the generated box (Q'-P = R'-S), so the goal is mathematically ill-posed; the AGCI generic line-distance oracle returned 33 (distance between parallel lines), which is not a skew-line distance",
+    "diagnostic_runs": "single-case diagnostic on SB_F6_SKEW_1..3 with v5_shipped and matched M0 only (status only, no metrics retained): SKEW_1 and SKEW_3 GOAL_VERIFIED; SKEW_2 raises GeometryError in every engine",
+    "exposure": "EXPOSURE-SBRC-1: pre-existing M0 robustness defect - an ill-posed distance_skew_lines goal (parallel operands) makes planner.plan raise instead of failing closed with a certified refusal; present in the product default engine (optimized + v5_shipped), the frozen CICESQ RC and the candidate; not introduced by SBRC; NOT silently patched (product code stays byte-identical to the locked source commit); handed off as an open SS2 defect"
+  },
+  "decisions": [
+    "SB_F6_SKEW_2 is excluded from the scored fresh set (corpus bytes unchanged, exclusion is this hash-bound overlay); it is still executed on all 4 arms in a separate exposure probe with exceptions captured and reported",
+    "every scored planner call is wrapped: an uncaught exception becomes status PLANNER_EXCEPTION (never served, never a clean refusal); a candidate exception where the frozen RC has none is a NEW refusal and blocks Gate 1",
+    "candidate configuration, Rel98 artifact, gates (tools/sbrc_acceptance_gates.py), corpus and runtime protocol are unchanged"
+  ],
+  "excluded_from_scoring": [
+    {
+      "case_id": "SB_F6_SKEW_2",
+      "reason": "ill-posed goal (parallel operands for distance_skew_lines); corpus authoring error"
+    }
+  ],
+  "superseded_locked_files_sha256": {
+    "docs/evaluation/geometry/runs/stage-b-search-budget-runtime-closure/tools/run_sbrc_fresh_qualification.py": {
+      "locked_sha256": "3dd9f457ca26f383413d25159076d327f1cacb6ac7f2f31968f8e7cf108ad78f",
+      "amended_sha256": "131fe71a234f87d618255ae31ef77c8d394ccea851b6885075ad0824dc535f1b"
+    }
+  }
+}

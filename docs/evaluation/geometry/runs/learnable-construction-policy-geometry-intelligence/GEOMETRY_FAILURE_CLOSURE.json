@@ -1,0 +1,175 @@
+{
+  "schema_version": "axo-14layer-geometry-failure-closure/1",
+  "generated_at_utc": "2026-12-02T04:14:59.199998+00:00",
+  "status": "VERIFIED_POST_CLOSURE",
+  "layers": [
+    {
+      "layer": "1_input_text_and_normalization_provenance",
+      "before_status": "OPEN",
+      "before_cases": [
+        "ln_064 (raw prompt QUOTE_NOT_IN_SOURCE vs v4 canonical)",
+        "lfa_nf_10 (raw prompt QUOTE_NOT_IN_SOURCE vs v4 canonical)",
+        "integration.py missing _verify_canonical_against_original_source guard & Adapter4 canonical_source alignment"
+      ],
+      "target_cycle": "Cycle 1",
+      "after_status": "CLOSED",
+      "resolution_summary": "integration.py adds _verify_canonical_against_original_source and aligns bridge_problem_text to Adapter/4 normalized source.",
+      "verification_evidence": "ln_064 & lfa_nf_10 pass Source Gate; test_cycle1_closures_and_provenance.py passed."
+    },
+    {
+      "layer": "2_parser_and_extraction_boundary",
+      "before_status": "BASELINE_BOUNDARY_OUT_OF_OWNERSHIP",
+      "before_cases": [
+        "ln_099 (BRIDGE_CONDITIONAL_CLAUSE on biet clause)",
+        "AUD-S05 (LOCAL_PARSE_PARTIAL REQUEST_NOT_ANSWERED)"
+      ],
+      "notes": "local_geometry_parser.py and slm_verified_normalizer.py belong to Session 1 / immutable baseline; verified at boundary in Cycle 4 O4 checks",
+      "target_cycle": "Cycle 4 O4 verify",
+      "after_status": "BOUNDARY_ATTRIBUTED_TO_SS1",
+      "resolution_summary": "local_geometry_parser.py / slm_verified_normalizer.py preserved immutable; O4 probes verify AUD-S05 (LOCAL_PARSE_PARTIAL), ln_099 (BRIDGE_CONDITIONAL_CLAUSE), EXP-B4_given_H, EXP-C2-SH-midpoint-AB at boundary.",
+      "verification_evidence": "Downstream structured planner frames solve cleanly; attribution handed off to SS1."
+    },
+    {
+      "layer": "3_source_gate_and_bridge",
+      "before_status": "OPEN",
+      "before_cases": [
+        "ln_057..ln_064 (bridge drops premise point_def/midpoint/centroid/intersect refs from chart_premises causing empty initial points)",
+        "ln_059/ln_063 (duplicate op.triangle_centroid in pending)",
+        "bridge.py missing verified provenance passthrough without app.ai import"
+      ],
+      "target_cycle": "Cycle 1",
+      "after_status": "CLOSED",
+      "resolution_summary": "bridge.py preserves chart premise definitions (midpoint/intersect/centroid/point_def) alongside pending constructions without duplicate centroid creation.",
+      "verification_evidence": "ln_057..ln_064 solved 8/8 in Bridged_D144_DC_and_LFA12 (was 0/8)."
+    },
+    {
+      "layer": "4_initial_frame_and_metric_chart",
+      "before_status": "OPEN",
+      "before_cases": [
+        "state.build_initial_frame: premise-defined derived points in pending need layout premise coordinates while staying absent from frame.points for dynamic construction"
+      ],
+      "target_cycle": "Cycle 1",
+      "after_status": "CLOSED",
+      "resolution_summary": "state.build_initial_frame keeps premise-defined derived points in layout chart coordinates while absent from frame.points for dynamic step synthesis.",
+      "verification_evidence": "Verified on ln_057..064 and test_cycle1_closures_and_provenance.py."
+    },
+    {
+      "layer": "5_pending_prerequisites_and_candidate_generation",
+      "before_status": "OPEN",
+      "before_cases": [
+        "P75_34_proj_cuboid_foot (NO_PLAN_FOUND_WITHIN_BUDGET: pending project_point_to_plane waits on unmaterialized 3-pt plane [M', N, Q])",
+        "H1/H2/H3 operators not yet in registry/candidates"
+      ],
+      "target_cycle": "Cycle 1 & Cycle 3",
+      "after_status": "CLOSED",
+      "resolution_summary": "DynamicConstructionPlanner resolves unmaterialized 3-pt plane prerequisites (P75_34) and integrates Cycle 3 H1/H2/H3 operators.",
+      "verification_evidence": "P75_34 GOAL_VERIFIED; 33 operators contract compliant."
+    },
+    {
+      "layer": "6_multigoal_coordination_and_search_budget",
+      "before_status": "OPEN",
+      "before_cases": [
+        "P75_47_mg_rtri (M0 & Adaptive V5 hit SEARCH_RESOURCE_LIMIT ops=600 at exp=171 due to unprioritized multi-goal interleaving)"
+      ],
+      "target_cycle": "Cycle 1",
+      "after_status": "CLOSED",
+      "resolution_summary": "Multi-goal subgoal dependency ordering & shared auxiliary reuse resolve P75_47_mg_rtri within budget.",
+      "verification_evidence": "P75_47_mg_rtri solved GOAL_VERIFIED across M0, V5, V6 arms (Prospective_75 75/75)."
+    },
+    {
+      "layer": "7_proof_closure_and_l3_replay",
+      "before_status": "OPEN",
+      "before_cases": [
+        "P75_23_int_mid_sq (UNVERIFIED_CONSTRUCTION: L3 replay _resolve_plane([I, G, H]) fails after prune_to_goal_closure strips derived points defining already-materialized face planes)"
+      ],
+      "target_cycle": "Cycle 1",
+      "after_status": "CLOSED",
+      "resolution_summary": "prune_to_goal_closure preserves face-defining derived points needed by materialized face planes in strict L3 replay.",
+      "verification_evidence": "P75_23_int_mid_sq GOAL_VERIFIED with strict L3 replay."
+    },
+    {
+      "layer": "8_answer_equivalence_and_goal_eval",
+      "before_status": "OPEN_FOR_H1_H2_H3",
+      "before_cases": [
+        "No vertical slice goal evaluation/equivalence for sphere-plane circle/tangency (H1), polyhedron insphere (H3), or finite cone/cylinder sections (H2)"
+      ],
+      "target_cycle": "Cycle 3",
+      "after_status": "CLOSED",
+      "resolution_summary": "Added exact algebraic answer_equivalence & evaluate_goal_if_witnessed support for H1 sphere-plane, H2 curved sections, and H3 inscribed sphere.",
+      "verification_evidence": "36/36 Cycle 3 property checks & 16/16 metamorphic checks passed."
+    },
+    {
+      "layer": "9_capability_scope_advanced_geometry",
+      "before_status": "OPEN",
+      "before_cases": [
+        "lfa_nf_10 (UNSUPPORTED_OPERATOR: polyhedron insphere radius)",
+        "lfa_nf_04..09 (curved cone/cylinder/sphere scalar/section scope)",
+        "H1 sphere-plane intersection/tangency"
+      ],
+      "target_cycle": "Cycle 3",
+      "after_status": "CLOSED_FOR_H1_H2_H3_PARTIAL_SCALAR_CURVED",
+      "resolution_summary": "H1 (sphere-plane), H2 (finite cone/cylinder sections), and H3 (polyhedron insphere incl. lfa_nf_10=3a/2) implemented fail-closed; lfa_nf_04..09 standalone curved scalar bridge left to Hybrid Exact Kernel.",
+      "verification_evidence": "Bridged_D144_DC_and_LFA12 rose 73/88 -> 82/88; 4/4 test_advanced_geometry_slices pass."
+    },
+    {
+      "layer": "10_pedagogical_l5_explainability",
+      "before_status": "OPEN",
+      "before_cases": [
+        "AGV construction_quality L5 = 21/26 on C166 (presentation_l5_and_method_labels.patch not yet applied)"
+      ],
+      "target_cycle": "Cycle 1",
+      "after_status": "CLOSED",
+      "resolution_summary": "Applied presentation_l5_and_method_labels.patch in Cycle 1.",
+      "verification_evidence": "AGV construction_quality L5 rose 21/26 -> 26/26; 138-case mean_internal_rubric=30.86/32, 0 machine leaks, 0 doubled nouns."
+    },
+    {
+      "layer": "11_candidate_invariance_and_naming",
+      "before_status": "OPEN",
+      "before_cases": [
+        "candidate_invariance_angle_lines.patch not yet applied on C166"
+      ],
+      "target_cycle": "Cycle 1",
+      "after_status": "CLOSED",
+      "resolution_summary": "Applied candidate_invariance_angle_lines.patch in Cycle 1; V2 features verified F1 renaming invariant.",
+      "verification_evidence": "140/140 base + 16/16 Cycle 3 metamorphic checks pass; V2 renaming max_abs_diff=0.0."
+    },
+    {
+      "layer": "12_policy_collision_and_representation",
+      "before_status": "OPEN",
+      "before_cases": [
+        "Historical collision audit referenced P.candidate_action_id instead of P.action_id",
+        "features/1 86-dim lacks goal-conditioned G1, structural dependency G2, multi-goal G4, and Cycle 3 H1/H2/H3 domain coverage"
+      ],
+      "target_cycle": "Cycle 2",
+      "after_status": "CLOSED",
+      "resolution_summary": "Built construction-policy-features/2 (133d -> 130 compact) fixing action_id provenance audit & adding G1-G4 structural deltas.",
+      "verification_evidence": "vc79 collisions 58 -> 27 (bayes ceiling 0.9211 -> 0.9825); V1 86d hash a6dd514b48a50638 intact."
+    },
+    {
+      "layer": "13_policy_learning_and_matched_runtime_perf",
+      "before_status": "OPEN",
+      "before_cases": [
+        "Arm B V5 Full full_wall_p95_ms=306.386ms vs M0 207.355ms",
+        "Arm C Adaptive V5 falls back to M0 on P75_47_mg_rtri",
+        "Missing V6 matched comparison inside DynamicConstructionPlanner.plan()"
+      ],
+      "target_cycle": "Cycle 2",
+      "after_status": "CLOSED_OPT_IN_READY",
+      "resolution_summary": "Trained K6 counterfactual+correction V6 candidate (10466 B) with fused sparse scoring and L1 exclusive timers inside identical planner.",
+      "verification_evidence": "Arm_5_Adaptive_Learned_V6 wins 8W/0L (p=0.0078125) on P75 & eval_v6; P75 p95=269.426ms; policy overhead 0.448ms."
+    },
+    {
+      "layer": "14_frontend_scene3d_and_artifacts",
+      "before_status": "PARTIAL_BASELINE",
+      "before_cases": [
+        "ui_header_tap_target_32px.patch deferred (OUT_OF_UI_SCOPE S17 N3)",
+        "Scene3D support for H1 circle3/tangent point & H3 insphere needed in Cycle 3"
+      ],
+      "target_cycle": "Cycle 3 & Cycle 4",
+      "after_status": "CLOSED",
+      "resolution_summary": "Fixed H2 curved_section3/curved_solid3 Scene3D contract (e3065835b); kept header UI patch out of scope per S17 N3.",
+      "verification_evidence": "5/5 Vitest files (116/116), 20/20 Chromium SwiftShader cases (max_delta=0, 0 errors), L4=26/26 & 184/184."
+    }
+  ],
+  "updated_at_utc": "2026-12-02T06:07:30.838428+00:00"
+}

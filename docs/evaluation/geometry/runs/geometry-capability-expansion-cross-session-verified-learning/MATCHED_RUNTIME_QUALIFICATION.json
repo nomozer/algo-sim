@@ -1,0 +1,374 @@
+{
+  "schema_version": "gce-matched-runtime-qualification/1",
+  "generated_at_utc": "2026-12-04T14:15:36.928255+00:00",
+  "rounds": 5,
+  "workload_size_per_round": 24,
+  "memory_instrumentation_check": {
+    "passed": true,
+    "alloc_mib": 16,
+    "delta_working_set_mib": 16.004,
+    "before": {
+      "status": "OK",
+      "working_set_mib": 153.848,
+      "peak_working_set_mib": 157.516,
+      "private_mib": 138.598
+    },
+    "after": {
+      "status": "OK",
+      "working_set_mib": 169.852,
+      "peak_working_set_mib": 169.852,
+      "private_mib": 154.633
+    }
+  },
+  "host_window_overall": {
+    "status": "OK",
+    "window_wall_s": 48.349,
+    "total_cpu_pct": 12.5,
+    "benchmark_process_cpu_pct": 8.28,
+    "estimated_background_cpu_pct": 4.21,
+    "avail_ram_gb_before": 5.584,
+    "avail_ram_gb_after": 5.597
+  },
+  "host_cpu_threshold_pct": 15.0,
+  "host_cpu_qualified": true,
+  "round_host_windows": [
+    {
+      "max_plans": 1,
+      "round": 1,
+      "host_window": {
+        "status": "OK",
+        "window_wall_s": 1.935,
+        "total_cpu_pct": 14.33,
+        "benchmark_process_cpu_pct": 8.35,
+        "estimated_background_cpu_pct": 5.99,
+        "avail_ram_gb_before": 5.584,
+        "avail_ram_gb_after": 5.603
+      }
+    },
+    {
+      "max_plans": 1,
+      "round": 2,
+      "host_window": {
+        "status": "OK",
+        "window_wall_s": 1.843,
+        "total_cpu_pct": 11.31,
+        "benchmark_process_cpu_pct": 8.34,
+        "estimated_background_cpu_pct": 2.97,
+        "avail_ram_gb_before": 5.603,
+        "avail_ram_gb_after": 5.599
+      }
+    },
+    {
+      "max_plans": 1,
+      "round": 3,
+      "host_window": {
+        "status": "OK",
+        "window_wall_s": 1.917,
+        "total_cpu_pct": 15.26,
+        "benchmark_process_cpu_pct": 8.29,
+        "estimated_background_cpu_pct": 6.97,
+        "avail_ram_gb_before": 5.599,
+        "avail_ram_gb_after": 5.6
+      }
+    },
+    {
+      "max_plans": 1,
+      "round": 4,
+      "host_window": {
+        "status": "OK",
+        "window_wall_s": 1.887,
+        "total_cpu_pct": 14.89,
+        "benchmark_process_cpu_pct": 8.21,
+        "estimated_background_cpu_pct": 6.67,
+        "avail_ram_gb_before": 5.6,
+        "avail_ram_gb_after": 5.596
+      }
+    },
+    {
+      "max_plans": 1,
+      "round": 5,
+      "host_window": {
+        "status": "OK",
+        "window_wall_s": 1.829,
+        "total_cpu_pct": 11.19,
+        "benchmark_process_cpu_pct": 8.33,
+        "estimated_background_cpu_pct": 2.86,
+        "avail_ram_gb_before": 5.596,
+        "avail_ram_gb_after": 5.599
+      }
+    },
+    {
+      "max_plans": 3,
+      "round": 1,
+      "host_window": {
+        "status": "OK",
+        "window_wall_s": 7.83,
+        "total_cpu_pct": 12.89,
+        "benchmark_process_cpu_pct": 8.26,
+        "estimated_background_cpu_pct": 4.62,
+        "avail_ram_gb_before": 5.6,
+        "avail_ram_gb_after": 5.612
+      }
+    },
+    {
+      "max_plans": 3,
+      "round": 2,
+      "host_window": {
+        "status": "OK",
+        "window_wall_s": 7.672,
+        "total_cpu_pct": 12.69,
+        "benchmark_process_cpu_pct": 8.28,
+        "estimated_background_cpu_pct": 4.4,
+        "avail_ram_gb_before": 5.612,
+        "avail_ram_gb_after": 5.616
+      }
+    },
+    {
+      "max_plans": 3,
+      "round": 3,
+      "host_window": {
+        "status": "OK",
+        "window_wall_s": 7.709,
+        "total_cpu_pct": 12.77,
+        "benchmark_process_cpu_pct": 8.26,
+        "estimated_background_cpu_pct": 4.51,
+        "avail_ram_gb_before": 5.616,
+        "avail_ram_gb_after": 5.633
+      }
+    },
+    {
+      "max_plans": 3,
+      "round": 4,
+      "host_window": {
+        "status": "OK",
+        "window_wall_s": 7.693,
+        "total_cpu_pct": 11.21,
+        "benchmark_process_cpu_pct": 8.31,
+        "estimated_background_cpu_pct": 2.9,
+        "avail_ram_gb_before": 5.633,
+        "avail_ram_gb_after": 5.608
+      }
+    },
+    {
+      "max_plans": 3,
+      "round": 5,
+      "host_window": {
+        "status": "OK",
+        "window_wall_s": 7.716,
+        "total_cpu_pct": 11.89,
+        "benchmark_process_cpu_pct": 8.27,
+        "estimated_background_cpu_pct": 3.63,
+        "avail_ram_gb_before": 5.608,
+        "avail_ram_gb_after": 5.599
+      }
+    }
+  ],
+  "process_memory_before": {
+    "status": "OK",
+    "working_set_mib": 150.562,
+    "peak_working_set_mib": 169.852,
+    "private_mib": 135.172
+  },
+  "process_memory_after": {
+    "status": "OK",
+    "working_set_mib": 153.734,
+    "peak_working_set_mib": 169.852,
+    "private_mib": 136.938
+  },
+  "matched_runtime_by_max_plans": {
+    "max_plans_1": {
+      "v5_shipped_optimized": {
+        "samples": 120,
+        "search_mean_ms": 8.096,
+        "search_p95_ms": 28.081,
+        "bundle_mean_ms": 13.217,
+        "bundle_p95_ms": 38.609,
+        "existing_bundle_mean_ms": 17.575,
+        "curved_bundle_mean_ms": 4.501,
+        "mean_round_cpu_s": 0.3688,
+        "ratio_vs_v5_shipped_bootstrap_ci95": {
+          "mean_ratio": 1.0,
+          "ci95_low": 1.0,
+          "ci95_high": 1.0
+        }
+      },
+      "M0_deep_prereq_certified": {
+        "samples": 120,
+        "search_mean_ms": 9.565,
+        "search_p95_ms": 37.434,
+        "bundle_mean_ms": 14.392,
+        "bundle_p95_ms": 47.668,
+        "existing_bundle_mean_ms": 19.271,
+        "curved_bundle_mean_ms": 4.633,
+        "mean_round_cpu_s": 0.4,
+        "ratio_vs_v5_shipped_bootstrap_ci95": {
+          "mean_ratio": 1.0889,
+          "ci95_low": 1.0149,
+          "ci95_high": 1.1779
+        }
+      },
+      "Certified_plus_MS_V1": {
+        "samples": 120,
+        "search_mean_ms": 7.94,
+        "search_p95_ms": 23.397,
+        "bundle_mean_ms": 12.716,
+        "bundle_p95_ms": 33.767,
+        "existing_bundle_mean_ms": 16.73,
+        "curved_bundle_mean_ms": 4.686,
+        "mean_round_cpu_s": 0.3594,
+        "ratio_vs_v5_shipped_bootstrap_ci95": {
+          "mean_ratio": 0.9621,
+          "ci95_low": 0.9183,
+          "ci95_high": 1.0138
+        }
+      },
+      "Certified_plus_Rel98": {
+        "samples": 120,
+        "search_mean_ms": 8.037,
+        "search_p95_ms": 24.525,
+        "bundle_mean_ms": 12.986,
+        "bundle_p95_ms": 35.12,
+        "existing_bundle_mean_ms": 17.089,
+        "curved_bundle_mean_ms": 4.779,
+        "mean_round_cpu_s": 0.375,
+        "ratio_vs_v5_shipped_bootstrap_ci95": {
+          "mean_ratio": 0.9825,
+          "ci95_low": 0.9381,
+          "ci95_high": 1.031
+        }
+      },
+      "AdaptiveSelectorV2_Rel98_s2cert": {
+        "samples": 120,
+        "search_mean_ms": 8.053,
+        "search_p95_ms": 23.195,
+        "bundle_mean_ms": 12.915,
+        "bundle_p95_ms": 33.332,
+        "existing_bundle_mean_ms": 16.933,
+        "curved_bundle_mean_ms": 4.878,
+        "mean_round_cpu_s": 0.3719,
+        "ratio_vs_v5_shipped_bootstrap_ci95": {
+          "mean_ratio": 0.9771,
+          "ci95_low": 0.9308,
+          "ci95_high": 1.0282
+        }
+      }
+    },
+    "max_plans_3": {
+      "v5_shipped_optimized": {
+        "samples": 120,
+        "search_mean_ms": 41.426,
+        "search_p95_ms": 195.242,
+        "bundle_mean_ms": 51.315,
+        "bundle_p95_ms": 199.561,
+        "existing_bundle_mean_ms": 74.687,
+        "curved_bundle_mean_ms": 4.571,
+        "mean_round_cpu_s": 1.3406,
+        "ratio_vs_v5_shipped_bootstrap_ci95": {
+          "mean_ratio": 1.0,
+          "ci95_low": 1.0,
+          "ci95_high": 1.0
+        }
+      },
+      "M0_deep_prereq_certified": {
+        "samples": 120,
+        "search_mean_ms": 40.634,
+        "search_p95_ms": 124.432,
+        "bundle_mean_ms": 52.828,
+        "bundle_p95_ms": 160.921,
+        "existing_bundle_mean_ms": 76.986,
+        "curved_bundle_mean_ms": 4.512,
+        "mean_round_cpu_s": 1.4219,
+        "ratio_vs_v5_shipped_bootstrap_ci95": {
+          "mean_ratio": 1.0295,
+          "ci95_low": 0.8627,
+          "ci95_high": 1.221
+        }
+      },
+      "Certified_plus_MS_V1": {
+        "samples": 120,
+        "search_mean_ms": 73.155,
+        "search_p95_ms": 309.601,
+        "bundle_mean_ms": 85.099,
+        "bundle_p95_ms": 329.043,
+        "existing_bundle_mean_ms": 125.278,
+        "curved_bundle_mean_ms": 4.739,
+        "mean_round_cpu_s": 2.1812,
+        "ratio_vs_v5_shipped_bootstrap_ci95": {
+          "mean_ratio": 1.6584,
+          "ci95_low": 1.4087,
+          "ci95_high": 1.8917
+        }
+      },
+      "Certified_plus_Rel98": {
+        "samples": 120,
+        "search_mean_ms": 40.356,
+        "search_p95_ms": 101.659,
+        "bundle_mean_ms": 52.257,
+        "bundle_p95_ms": 114.167,
+        "existing_bundle_mean_ms": 75.873,
+        "curved_bundle_mean_ms": 5.024,
+        "mean_round_cpu_s": 1.4063,
+        "ratio_vs_v5_shipped_bootstrap_ci95": {
+          "mean_ratio": 1.0184,
+          "ci95_low": 0.8027,
+          "ci95_high": 1.2729
+        }
+      },
+      "AdaptiveSelectorV2_Rel98_s2cert": {
+        "samples": 120,
+        "search_mean_ms": 37.213,
+        "search_p95_ms": 97.913,
+        "bundle_mean_ms": 48.805,
+        "bundle_p95_ms": 129.872,
+        "existing_bundle_mean_ms": 70.788,
+        "curved_bundle_mean_ms": 4.838,
+        "mean_round_cpu_s": 1.3219,
+        "ratio_vs_v5_shipped_bootstrap_ci95": {
+          "mean_ratio": 0.9511,
+          "ci95_low": 0.728,
+          "ci95_high": 1.2144
+        }
+      }
+    }
+  },
+  "separate_runtime_gates_m8": {
+    "historical_m4_certified_rel98_mp1": {
+      "mean_ratio": 0.9825,
+      "ci95_low": 0.9381,
+      "ci95_high": 1.031,
+      "qualified_le_1_05": true
+    },
+    "new_candidate_s2cert_rel98_mp1": {
+      "mean_ratio": 0.9771,
+      "ci95_low": 0.9308,
+      "ci95_high": 1.0282,
+      "qualified_le_1_05": true
+    },
+    "new_candidate_s2cert_rel98_mp3_expanded": {
+      "mean_ratio": 0.9511,
+      "ci95_low": 0.728,
+      "ci95_high": 1.2144,
+      "bundle_p95_ratio": 0.6508,
+      "qualified_le_1_05": false
+    }
+  },
+  "cancellation_and_recovery_check": {
+    "tiny_deadline_status": "SEARCH_TIMEOUT",
+    "tiny_deadline_failed_closed": true,
+    "immediate_recovery_status": "GOAL_VERIFIED",
+    "recovered_cleanly": true
+  },
+  "docker_linux_probe": {
+    "docker_daemon_running": false,
+    "verdict": "TARGET_LINUX_PROFILE_NOT_MEASURED",
+    "docker_info_returncode": 1,
+    "docker_info_error": "failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.",
+    "local_images_listed": []
+  },
+  "target_linux_profile_status": "TARGET_LINUX_PROFILE_NOT_MEASURED",
+  "win32_qualification_verdict": "RUNTIME_NON_INFERIORITY_INCONCLUSIVE",
+  "production_defaults_unchanged": {
+    "DEFAULT_SEARCH_ENGINE": "optimized",
+    "DEFAULT_MODEL2_POLICY_PROFILE": "v5_shipped"
+  }
+}

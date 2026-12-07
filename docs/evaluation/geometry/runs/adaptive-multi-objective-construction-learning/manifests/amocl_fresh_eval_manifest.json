@@ -1,0 +1,36 @@
+{
+  "schema_version": "amocl-fresh-eval-manifest/1",
+  "generated_at_utc": "2026-12-04T04:48:28.547755+00:00",
+  "holdout_path": "D:\\tmp\\axo-session2-amocl\\splits\\amocl_fresh_eval.json",
+  "holdout_sha256": "c5fcc50a6039a72f652071a31cba54c27b46bc1305d0b1354db650d46101eff6",
+  "strata_count": 9,
+  "counts": {
+    "multi_goal_shared_prereq": 18,
+    "deep_compositional_aux": 18,
+    "multiplan_distinct_method": 18,
+    "skew_parallel_height_transfer": 16,
+    "section_sphere_dihedral": 18,
+    "degenerate_contradictory_negative": 14,
+    "underdetermined_negative": 12,
+    "scale_label_invariance_control": 16,
+    "mixed_domain_unseen_ops": 16
+  },
+  "total_cases": 146,
+  "positive_total": 120,
+  "negative_total": 26,
+  "zero_overlap_guarantees": {
+    "checked_sources": [
+      "historical_13_including_p75_s2_48",
+      "agci_splits",
+      "ad_splits",
+      "dcp_fresh_eval",
+      "ms_splits"
+    ],
+    "historical_ids_checked": 2302,
+    "historical_exact_sigs_checked": 1971,
+    "historical_norm_sigs_checked": 1274,
+    "zero_id_overlap": true,
+    "zero_exact_sig_overlap": true,
+    "zero_norm_sig_overlap": true
+  }
+}

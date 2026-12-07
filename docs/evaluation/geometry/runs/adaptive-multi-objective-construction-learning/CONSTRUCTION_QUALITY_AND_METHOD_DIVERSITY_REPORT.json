@@ -1,0 +1,91 @@
+{
+  "schema_version": "amocl-construction-quality-and-diversity/1",
+  "generated_at_utc": "2026-12-04T04:25:23.875446+00:00",
+  "agci_all_240_diversity_by_arm": {
+    "M0_deep": {
+      "positive_solved": 183,
+      "plans_valid_total": 410,
+      "plans_lost_vs_m0_deep": 0,
+      "four_counters": {
+        "multiplan_cases": 104,
+        "alternative_plans_total": 200,
+        "different_method_plans": 103,
+        "cases_with_multiple_distinct_methods": 73,
+        "mean_distinct_methods_per_solved_case": 1.503,
+        "alternative_classifications": {
+          "alternative_auxiliary_choice": 39,
+          "alternative_operator_chain": 58,
+          "different_mathematical_method": 103,
+          "primary_verified_method": 183
+        }
+      },
+      "canonical_distinct_sigs_total": 340,
+      "cases_with_multiple_canonical_method_sigs": 87
+    },
+    "Frozen_DCP_V4_full151": {
+      "positive_solved": 183,
+      "plans_valid_total": 410,
+      "plans_lost_vs_m0_deep": 0,
+      "four_counters": {
+        "multiplan_cases": 104,
+        "alternative_plans_total": 200,
+        "different_method_plans": 104,
+        "cases_with_multiple_distinct_methods": 70,
+        "mean_distinct_methods_per_solved_case": 1.486,
+        "alternative_classifications": {
+          "alternative_auxiliary_choice": 39,
+          "alternative_operator_chain": 57,
+          "different_mathematical_method": 104,
+          "primary_verified_method": 183
+        }
+      },
+      "canonical_distinct_sigs_total": 340,
+      "cases_with_multiple_canonical_method_sigs": 87
+    },
+    "Unified_V5_rel98_linear_noguard": {
+      "positive_solved": 183,
+      "plans_valid_total": 410,
+      "plans_lost_vs_m0_deep": 0,
+      "four_counters": {
+        "multiplan_cases": 104,
+        "alternative_plans_total": 200,
+        "different_method_plans": 103,
+        "cases_with_multiple_distinct_methods": 73,
+        "mean_distinct_methods_per_solved_case": 1.503,
+        "alternative_classifications": {
+          "alternative_auxiliary_choice": 39,
+          "alternative_operator_chain": 58,
+          "different_mathematical_method": 103,
+          "primary_verified_method": 183
+        }
+      },
+      "canonical_distinct_sigs_total": 340,
+      "cases_with_multiple_canonical_method_sigs": 87
+    },
+    "StageAware_DCP_V4_then_93d_norekey": {
+      "positive_solved": 183,
+      "plans_valid_total": 410,
+      "plans_lost_vs_m0_deep": 0,
+      "four_counters": {
+        "multiplan_cases": 104,
+        "alternative_plans_total": 200,
+        "different_method_plans": 94,
+        "cases_with_multiple_distinct_methods": 64,
+        "mean_distinct_methods_per_solved_case": 1.454,
+        "alternative_classifications": {
+          "alternative_auxiliary_choice": 37,
+          "alternative_operator_chain": 69,
+          "different_mathematical_method": 94,
+          "primary_verified_method": 183
+        }
+      },
+      "canonical_distinct_sigs_total": 340,
+      "cases_with_multiple_canonical_method_sigs": 87
+    }
+  },
+  "canonical_method_signature_invariance": {
+    "states_checked": 20,
+    "scale_k3_exact_matches": 20,
+    "vertex_rename_exact_matches": 20
+  }
+}

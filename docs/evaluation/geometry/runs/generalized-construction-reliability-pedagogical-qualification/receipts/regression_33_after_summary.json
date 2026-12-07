@@ -1,0 +1,3910 @@
+{
+  "schema_version": "gcrpq-regression-summary/1",
+  "total_specs": 34,
+  "renderable_count": 33,
+  "all_renderable_passed": true,
+  "min_rubric_score": 20,
+  "mean_rubric_score": 20,
+  "cases": [
+    {
+      "case_id": "P75_01_dpp_rect_pyr",
+      "family_bucket": "pyramid",
+      "title": "Chóp đáy chữ nhật — khoảng cách điểm-mặt",
+      "planner_status": "GOAL_VERIFIED",
+      "renderable": true,
+      "hard_math_and_safety_passed": true,
+      "all_checks_passed": true,
+      "plans_count": 2,
+      "step_count": 5,
+      "object_count": 19,
+      "length_unit_effective": "a",
+      "unit_diagnostics": {
+        "frame_length_unit": "a",
+        "inferred_source_unit": "a",
+        "effective_display_unit": "a",
+        "source_unit_mismatch": false
+      },
+      "omitted_unnecessary_points": [],
+      "has_bisector_witness": false,
+      "has_dihedral_ray_witness": false,
+      "has_conclusion_word_or_category": false,
+      "l4_passed": true,
+      "continuity_passed": true,
+      "provenance_passed": true,
+      "multiplan_passed": true,
+      "student_zero_leak": true,
+      "validator_valid": true,
+      "validator_checks": {
+        "unit_fidelity": true,
+        "no_orphan_unexplained_points": true,
+        "point_provenance_and_visibility": true,
+        "step_monotonicity_and_continuity": true,
+        "no_banned_phrases_or_raw_ids": true,
+        "non_empty_visual_delta_per_step": true,
+        "sample_grade_three_level_copy": true,
+        "no_redundant_trailing_measure_step": true,
+        "exact_plane_face_classification": true,
+        "student_zero_answer_leak": true,
+        "witness_geometric_soundness": true
+      },
+      "validator_issues": [],
+      "editable_step_count": 1,
+      "rubric_total_score": 20,
+      "rubric_max_score": 20,
+      "plan_ms": 43.698,
+      "compile_total_ms": 45.67,
+      "validator_overhead_ms": 1.273,
+      "step_preview": [
+        {
+          "step_index": 0,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng hình chữ nhật EFGH với EF = 3a, EH = 5a.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 1,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Từ E dựng KE vuông góc với (EFGH), KE = 4a.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 2,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Nối K với F, G, H hoàn thiện hình chóp K.EFGH.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 3,
+          "pedagogical_category": "derived",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Xác định mặt phẳng phụ (KEF): vì FG ⊥ EF và FG ⊥ KE nên FG ⊥ (KEF).",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 4,
+          "pedagogical_category": "auxiliary",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Trong (KEF), kẻ EI ⊥ KF tại I; vì EI ⊂ (KEF) nên EI ⊥ FG, suy ra EI ⊥ (KFG).",
+          "readout_ids": [
+            "kq_goal"
+          ],
+          "retired_ids": []
+        }
+      ],
+      "source_set": "ucpfsq_22",
+      "before_step_count": 6,
+      "before_points": [
+        "E",
+        "F",
+        "G",
+        "H",
+        "H_E",
+        "K"
+      ]
+    },
+    {
+      "case_id": "CGVIS_REF_S1_TETRA_PARAPHRASE_VOL",
+      "family_bucket": "pyramid",
+      "title": "Tứ diện H.UVW cạnh HU vuông góc đáy — thể tích",
+      "planner_status": "GOAL_VERIFIED",
+      "renderable": true,
+      "hard_math_and_safety_passed": true,
+      "all_checks_passed": true,
+      "plans_count": 1,
+      "step_count": 4,
+      "object_count": 14,
+      "length_unit_effective": "a",
+      "unit_diagnostics": {
+        "frame_length_unit": "a",
+        "inferred_source_unit": "a",
+        "effective_display_unit": "a",
+        "source_unit_mismatch": false
+      },
+      "omitted_unnecessary_points": [],
+      "has_bisector_witness": false,
+      "has_dihedral_ray_witness": false,
+      "has_conclusion_word_or_category": false,
+      "l4_passed": true,
+      "continuity_passed": true,
+      "provenance_passed": true,
+      "multiplan_passed": true,
+      "student_zero_leak": true,
+      "validator_valid": true,
+      "validator_checks": {
+        "unit_fidelity": true,
+        "no_orphan_unexplained_points": true,
+        "point_provenance_and_visibility": true,
+        "step_monotonicity_and_continuity": true,
+        "no_banned_phrases_or_raw_ids": true,
+        "non_empty_visual_delta_per_step": true,
+        "sample_grade_three_level_copy": true,
+        "no_redundant_trailing_measure_step": true,
+        "exact_plane_face_classification": true,
+        "student_zero_answer_leak": true,
+        "witness_geometric_soundness": true
+      },
+      "validator_issues": [],
+      "editable_step_count": 0,
+      "rubric_total_score": 20,
+      "rubric_max_score": 20,
+      "plan_ms": 5.182,
+      "compile_total_ms": 10.088,
+      "validator_overhead_ms": 0.659,
+      "step_preview": [
+        {
+          "step_index": 0,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng tam giác UVW vuông tại U, UV = 9a và UW = 14a.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 1,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Từ U dựng HU vuông góc với (UVW), HU = 15a.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 2,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Nối H với V, W hoàn thiện tứ diện H.UVW.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 3,
+          "pedagogical_category": "derived",
+          "presentation_role": "OBSERVATION",
+          "learner_text": "Khối tứ diện H.UVW có đáy UVW và đường cao hạ từ đỉnh H xác định thể tích.",
+          "readout_ids": [
+            "kq_goal"
+          ],
+          "retired_ids": []
+        }
+      ],
+      "source_set": "ucpfsq_22",
+      "before_step_count": 4,
+      "before_points": [
+        "H",
+        "U",
+        "V",
+        "W"
+      ]
+    },
+    {
+      "case_id": "P75_31_proj_sq_foot",
+      "family_bucket": "pyramid",
+      "title": "Hình chóp K.EFGH đáy vuông — hình chiếu & chân đường cao",
+      "planner_status": "GOAL_VERIFIED",
+      "renderable": true,
+      "hard_math_and_safety_passed": true,
+      "all_checks_passed": true,
+      "plans_count": 1,
+      "step_count": 5,
+      "object_count": 20,
+      "length_unit_effective": "a",
+      "unit_diagnostics": {
+        "frame_length_unit": "a",
+        "inferred_source_unit": "a",
+        "effective_display_unit": "a",
+        "source_unit_mismatch": false
+      },
+      "omitted_unnecessary_points": [],
+      "has_bisector_witness": false,
+      "has_dihedral_ray_witness": false,
+      "has_conclusion_word_or_category": false,
+      "l4_passed": true,
+      "continuity_passed": true,
+      "provenance_passed": true,
+      "multiplan_passed": true,
+      "student_zero_leak": true,
+      "validator_valid": true,
+      "validator_checks": {
+        "unit_fidelity": true,
+        "no_orphan_unexplained_points": true,
+        "point_provenance_and_visibility": true,
+        "step_monotonicity_and_continuity": true,
+        "no_banned_phrases_or_raw_ids": true,
+        "non_empty_visual_delta_per_step": true,
+        "sample_grade_three_level_copy": true,
+        "no_redundant_trailing_measure_step": true,
+        "exact_plane_face_classification": true,
+        "student_zero_answer_leak": true,
+        "witness_geometric_soundness": true
+      },
+      "validator_issues": [],
+      "editable_step_count": 1,
+      "rubric_total_score": 20,
+      "rubric_max_score": 20,
+      "plan_ms": 5.184,
+      "compile_total_ms": 14.502,
+      "validator_overhead_ms": 0.847,
+      "step_preview": [
+        {
+          "step_index": 0,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng hình vuông EFGH cạnh 4a.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 1,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Từ E dựng KE vuông góc với (EFGH), KE = 4a.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 2,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Nối K với F, G, H hoàn thiện hình chóp K.EFGH.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 3,
+          "pedagogical_category": "derived",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Xác định mặt phẳng phụ (KEF): vì FG ⊥ EF và FG ⊥ KE nên FG ⊥ (KEF).",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 4,
+          "pedagogical_category": "constructed",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Trong (KEF), kẻ EJ ⊥ KF tại J; vì EJ ⊂ (KEF) nên EJ ⊥ FG, suy ra EJ ⊥ (KFG).",
+          "readout_ids": [
+            "kq_goal"
+          ],
+          "retired_ids": []
+        }
+      ],
+      "source_set": "ucpfsq_22",
+      "before_step_count": 6,
+      "before_points": [
+        "E",
+        "F",
+        "G",
+        "H",
+        "J",
+        "K"
+      ]
+    },
+    {
+      "case_id": "P75_67_m0_cuboid_vol",
+      "family_bucket": "prism_cuboid",
+      "title": "Hình hộp chữ nhật — thể tích",
+      "planner_status": "GOAL_VERIFIED",
+      "renderable": true,
+      "hard_math_and_safety_passed": true,
+      "all_checks_passed": true,
+      "plans_count": 1,
+      "step_count": 4,
+      "object_count": 26,
+      "length_unit_effective": "a",
+      "unit_diagnostics": {
+        "frame_length_unit": "a",
+        "inferred_source_unit": "a",
+        "effective_display_unit": "a",
+        "source_unit_mismatch": false
+      },
+      "omitted_unnecessary_points": [],
+      "has_bisector_witness": false,
+      "has_dihedral_ray_witness": false,
+      "has_conclusion_word_or_category": false,
+      "l4_passed": true,
+      "continuity_passed": true,
+      "provenance_passed": true,
+      "multiplan_passed": true,
+      "student_zero_leak": true,
+      "validator_valid": true,
+      "validator_checks": {
+        "unit_fidelity": true,
+        "no_orphan_unexplained_points": true,
+        "point_provenance_and_visibility": true,
+        "step_monotonicity_and_continuity": true,
+        "no_banned_phrases_or_raw_ids": true,
+        "non_empty_visual_delta_per_step": true,
+        "sample_grade_three_level_copy": true,
+        "no_redundant_trailing_measure_step": true,
+        "exact_plane_face_classification": true,
+        "student_zero_answer_leak": true,
+        "witness_geometric_soundness": true
+      },
+      "validator_issues": [],
+      "editable_step_count": 0,
+      "rubric_total_score": 20,
+      "rubric_max_score": 20,
+      "plan_ms": 216.153,
+      "compile_total_ms": 14.483,
+      "validator_overhead_ms": 0.772,
+      "step_preview": [
+        {
+          "step_index": 0,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng hình chữ nhật PQRU với PQ = 4a, PU = 5a.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 1,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng các cạnh bên PP', QQ', RR', UU' (vuông góc với mặt đáy, PP' = 7a).",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 2,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng đáy trên P'Q'R'U' song song và bằng đáy dưới PQRU, hoàn thiện hình hộp chữ nhật PQRU.P'Q'R'U'.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 3,
+          "pedagogical_category": "derived",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Vì PP' ⊥ (PQRU) tại P nên PP' là đường cao của hình hộp chữ nhật.",
+          "readout_ids": [
+            "kq_goal"
+          ],
+          "retired_ids": []
+        }
+      ],
+      "source_set": "ucpfsq_22",
+      "before_step_count": 5,
+      "before_points": [
+        "P",
+        "P'",
+        "Q",
+        "Q'",
+        "R",
+        "R'",
+        "U",
+        "U'"
+      ]
+    },
+    {
+      "case_id": "P75_66_m0_cube_diag",
+      "family_bucket": "prism_cuboid",
+      "title": "Hình lập phương — độ dài đường chéo",
+      "planner_status": "GOAL_VERIFIED",
+      "renderable": true,
+      "hard_math_and_safety_passed": true,
+      "all_checks_passed": true,
+      "plans_count": 1,
+      "step_count": 4,
+      "object_count": 25,
+      "length_unit_effective": "a",
+      "unit_diagnostics": {
+        "frame_length_unit": "a",
+        "inferred_source_unit": "a",
+        "effective_display_unit": "a",
+        "source_unit_mismatch": false
+      },
+      "omitted_unnecessary_points": [],
+      "has_bisector_witness": false,
+      "has_dihedral_ray_witness": false,
+      "has_conclusion_word_or_category": false,
+      "l4_passed": true,
+      "continuity_passed": true,
+      "provenance_passed": true,
+      "multiplan_passed": true,
+      "student_zero_leak": true,
+      "validator_valid": true,
+      "validator_checks": {
+        "unit_fidelity": true,
+        "no_orphan_unexplained_points": true,
+        "point_provenance_and_visibility": true,
+        "step_monotonicity_and_continuity": true,
+        "no_banned_phrases_or_raw_ids": true,
+        "non_empty_visual_delta_per_step": true,
+        "sample_grade_three_level_copy": true,
+        "no_redundant_trailing_measure_step": true,
+        "exact_plane_face_classification": true,
+        "student_zero_answer_leak": true,
+        "witness_geometric_soundness": true
+      },
+      "validator_issues": [],
+      "editable_step_count": 1,
+      "rubric_total_score": 20,
+      "rubric_max_score": 20,
+      "plan_ms": 2.854,
+      "compile_total_ms": 12.264,
+      "validator_overhead_ms": 0.816,
+      "step_preview": [
+        {
+          "step_index": 0,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng hình vuông EFGH cạnh 5a.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 1,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng các cạnh bên FF', EE', GG', HH' (vuông góc với mặt đáy, FF' = 5a).",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 2,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng đáy trên E'F'G'H' song song và bằng đáy dưới EFGH, hoàn thiện hình lập phương EFGH.E'F'G'H'.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 3,
+          "pedagogical_category": "constructed",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Nối đoạn thẳng EG'.",
+          "readout_ids": [
+            "kq_goal"
+          ],
+          "retired_ids": []
+        }
+      ],
+      "source_set": "ucpfsq_22",
+      "before_step_count": 5,
+      "before_points": [
+        "E",
+        "E'",
+        "F",
+        "F'",
+        "G",
+        "G'",
+        "H",
+        "H'"
+      ]
+    },
+    {
+      "case_id": "S2_17_prism_eqtri23_dihedral_ApBC_ABC",
+      "family_bucket": "prism_cuboid",
+      "title": "Lăng trụ tam giác đều — góc nhị diện",
+      "planner_status": "GOAL_VERIFIED",
+      "renderable": true,
+      "hard_math_and_safety_passed": true,
+      "all_checks_passed": true,
+      "plans_count": 3,
+      "step_count": 5,
+      "object_count": 28,
+      "length_unit_effective": "a",
+      "unit_diagnostics": {
+        "frame_length_unit": "a",
+        "inferred_source_unit": "a",
+        "effective_display_unit": "a",
+        "source_unit_mismatch": false
+      },
+      "omitted_unnecessary_points": [],
+      "has_bisector_witness": false,
+      "has_dihedral_ray_witness": true,
+      "has_conclusion_word_or_category": false,
+      "l4_passed": true,
+      "continuity_passed": true,
+      "provenance_passed": true,
+      "multiplan_passed": true,
+      "student_zero_leak": true,
+      "validator_valid": true,
+      "validator_checks": {
+        "unit_fidelity": true,
+        "no_orphan_unexplained_points": true,
+        "point_provenance_and_visibility": true,
+        "step_monotonicity_and_continuity": true,
+        "no_banned_phrases_or_raw_ids": true,
+        "non_empty_visual_delta_per_step": true,
+        "sample_grade_three_level_copy": true,
+        "no_redundant_trailing_measure_step": true,
+        "exact_plane_face_classification": true,
+        "student_zero_answer_leak": true,
+        "witness_geometric_soundness": true
+      },
+      "validator_issues": [],
+      "editable_step_count": 2,
+      "rubric_total_score": 20,
+      "rubric_max_score": 20,
+      "plan_ms": 34.951,
+      "compile_total_ms": 56.421,
+      "validator_overhead_ms": 1.998,
+      "step_preview": [
+        {
+          "step_index": 0,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng tam giác đều ABC cạnh 2a.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 1,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng các cạnh bên AA', BB', CC' (vuông góc với mặt đáy, AA' = 3a).",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 2,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng đáy trên A'B'C' song song và bằng đáy dưới ABC, hoàn thiện hình lăng trụ đứng ABC.A'B'C'.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 3,
+          "pedagogical_category": "constructed",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Xác định mặt phẳng (A'BC) đi qua ba điểm không thẳng hàng A', B, C.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 4,
+          "pedagogical_category": "constructed",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Lấy M trên BC; dựng tia MA' ⊥ BC trong (A'BC) và tia MA ⊥ BC trong (ABC) để dựng góc phẳng nhị diện ∠A'MA.",
+          "readout_ids": [
+            "kq_goal"
+          ],
+          "retired_ids": []
+        }
+      ],
+      "source_set": "ucpfsq_22",
+      "before_step_count": 6,
+      "before_points": [
+        "A",
+        "A'",
+        "B",
+        "B'",
+        "C",
+        "C'"
+      ]
+    },
+    {
+      "case_id": "P75_29_sec_cube_construct",
+      "family_bucket": "section",
+      "title": "Hình lập phương — thiết diện 3 điểm",
+      "planner_status": "GOAL_VERIFIED",
+      "renderable": true,
+      "hard_math_and_safety_passed": true,
+      "all_checks_passed": true,
+      "plans_count": 1,
+      "step_count": 8,
+      "object_count": 29,
+      "length_unit_effective": "a",
+      "unit_diagnostics": {
+        "frame_length_unit": "a",
+        "inferred_source_unit": "a",
+        "effective_display_unit": "a",
+        "source_unit_mismatch": false
+      },
+      "omitted_unnecessary_points": [],
+      "has_bisector_witness": false,
+      "has_dihedral_ray_witness": false,
+      "has_conclusion_word_or_category": false,
+      "l4_passed": true,
+      "continuity_passed": true,
+      "provenance_passed": true,
+      "multiplan_passed": true,
+      "student_zero_leak": true,
+      "validator_valid": true,
+      "validator_checks": {
+        "unit_fidelity": true,
+        "no_orphan_unexplained_points": true,
+        "point_provenance_and_visibility": true,
+        "step_monotonicity_and_continuity": true,
+        "no_banned_phrases_or_raw_ids": true,
+        "non_empty_visual_delta_per_step": true,
+        "sample_grade_three_level_copy": true,
+        "no_redundant_trailing_measure_step": true,
+        "exact_plane_face_classification": true,
+        "student_zero_answer_leak": true,
+        "witness_geometric_soundness": true
+      },
+      "validator_issues": [],
+      "editable_step_count": 5,
+      "rubric_total_score": 20,
+      "rubric_max_score": 20,
+      "plan_ms": 5.605,
+      "compile_total_ms": 19.093,
+      "validator_overhead_ms": 1.127,
+      "step_preview": [
+        {
+          "step_index": 0,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng hình vuông MNPQ cạnh 4a.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 1,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng các cạnh bên NN', MM', PP', QQ' (vuông góc với mặt đáy, NN' = 4a).",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 2,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng đáy trên M'N'P'Q' song song và bằng đáy dưới MNPQ, hoàn thiện hình lập phương MNPQ.M'N'P'Q'.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 3,
+          "pedagogical_category": "constructed",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Xác định mặt phẳng (M'NQ) đi qua ba điểm không thẳng hàng M', N, Q.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 4,
+          "pedagogical_category": "derived",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Trên mặt (MNPQ), đoạn giao tuyến trùng với cạnh NQ.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 5,
+          "pedagogical_category": "derived",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Trên mặt (QMM'Q'), đoạn giao tuyến trùng với cạnh QM'.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 6,
+          "pedagogical_category": "derived",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Trên mặt (MNN'M'), đoạn giao tuyến trùng với cạnh M'N.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 7,
+          "pedagogical_category": "derived",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Hoàn thiện thiết diện NQM'.",
+          "readout_ids": [
+            "kq_goal"
+          ],
+          "retired_ids": []
+        }
+      ],
+      "source_set": "ucpfsq_22",
+      "before_step_count": 8,
+      "before_points": [
+        "M",
+        "M'",
+        "N",
+        "N'",
+        "P",
+        "P'",
+        "Q",
+        "Q'"
+      ]
+    },
+    {
+      "case_id": "S2_19_rightsq24_parallel_sec_M",
+      "family_bucket": "section",
+      "title": "Thiết diện song song mặt phẳng",
+      "planner_status": "GOAL_VERIFIED",
+      "renderable": true,
+      "hard_math_and_safety_passed": true,
+      "all_checks_passed": true,
+      "plans_count": 1,
+      "step_count": 10,
+      "object_count": 27,
+      "length_unit_effective": "a",
+      "unit_diagnostics": {
+        "frame_length_unit": "a",
+        "inferred_source_unit": "a",
+        "effective_display_unit": "a",
+        "source_unit_mismatch": false
+      },
+      "omitted_unnecessary_points": [],
+      "has_bisector_witness": false,
+      "has_dihedral_ray_witness": false,
+      "has_conclusion_word_or_category": false,
+      "l4_passed": true,
+      "continuity_passed": true,
+      "provenance_passed": true,
+      "multiplan_passed": true,
+      "student_zero_leak": true,
+      "validator_valid": true,
+      "validator_checks": {
+        "unit_fidelity": true,
+        "no_orphan_unexplained_points": true,
+        "point_provenance_and_visibility": true,
+        "step_monotonicity_and_continuity": true,
+        "no_banned_phrases_or_raw_ids": true,
+        "non_empty_visual_delta_per_step": true,
+        "sample_grade_three_level_copy": true,
+        "no_redundant_trailing_measure_step": true,
+        "exact_plane_face_classification": true,
+        "student_zero_answer_leak": true,
+        "witness_geometric_soundness": true
+      },
+      "validator_issues": [],
+      "editable_step_count": 7,
+      "rubric_total_score": 20,
+      "rubric_max_score": 20,
+      "plan_ms": 9.532,
+      "compile_total_ms": 35.192,
+      "validator_overhead_ms": 1.785,
+      "step_preview": [
+        {
+          "step_index": 0,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng hình vuông ABCD cạnh 2a.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 1,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Từ A dựng SA vuông góc với (ABCD), SA = 4a.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 2,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Nối S với B, C, D hoàn thiện hình chóp S.ABCD.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 3,
+          "pedagogical_category": "constructed",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Lấy M là trung điểm của đoạn SA.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 4,
+          "pedagogical_category": "constructed",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Qua M dựng mặt phẳng (α) song song với đáy (ABCD).",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 5,
+          "pedagogical_category": "derived",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Trong mặt phẳng (SAB), qua M kẻ đường thẳng song song với AB cắt cạnh BS tại H (nối MH).",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 6,
+          "pedagogical_category": "derived",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Trong mặt phẳng (SBC), qua H kẻ đường thẳng song song với BC cắt cạnh CS tại K (nối HK).",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 7,
+          "pedagogical_category": "derived",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Trong mặt phẳng (SCD), qua K kẻ đường thẳng song song với CD cắt cạnh DS tại I (nối KI).",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 8,
+          "pedagogical_category": "derived",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Trên mặt (SDA), nối đoạn giao tuyến IM.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 9,
+          "pedagogical_category": "derived",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Hoàn thiện thiết diện MHKI.",
+          "readout_ids": [
+            "kq_goal"
+          ],
+          "retired_ids": []
+        }
+      ],
+      "source_set": "ucpfsq_22",
+      "before_step_count": 11,
+      "before_points": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "M",
+        "S",
+        "sec_goal_pt_1",
+        "sec_goal_pt_2",
+        "sec_goal_pt_3"
+      ]
+    },
+    {
+      "case_id": "CGVIS_REF_S2_CONSTRAINED_SECTION",
+      "family_bucket": "section",
+      "title": "Thiết diện qua điều kiện song song hai đường",
+      "planner_status": "GOAL_VERIFIED",
+      "renderable": true,
+      "hard_math_and_safety_passed": true,
+      "all_checks_passed": true,
+      "plans_count": 1,
+      "step_count": 10,
+      "object_count": 24,
+      "length_unit_effective": "a",
+      "unit_diagnostics": {
+        "frame_length_unit": "a",
+        "inferred_source_unit": "a",
+        "effective_display_unit": "a",
+        "source_unit_mismatch": false
+      },
+      "omitted_unnecessary_points": [],
+      "has_bisector_witness": false,
+      "has_dihedral_ray_witness": false,
+      "has_conclusion_word_or_category": false,
+      "l4_passed": true,
+      "continuity_passed": true,
+      "provenance_passed": true,
+      "multiplan_passed": true,
+      "student_zero_leak": true,
+      "validator_valid": true,
+      "validator_checks": {
+        "unit_fidelity": true,
+        "no_orphan_unexplained_points": true,
+        "point_provenance_and_visibility": true,
+        "step_monotonicity_and_continuity": true,
+        "no_banned_phrases_or_raw_ids": true,
+        "non_empty_visual_delta_per_step": true,
+        "sample_grade_three_level_copy": true,
+        "no_redundant_trailing_measure_step": true,
+        "exact_plane_face_classification": true,
+        "student_zero_answer_leak": true,
+        "witness_geometric_soundness": true
+      },
+      "validator_issues": [],
+      "editable_step_count": 7,
+      "rubric_total_score": 20,
+      "rubric_max_score": 20,
+      "plan_ms": 6.742,
+      "compile_total_ms": 20.852,
+      "validator_overhead_ms": 1.285,
+      "step_preview": [
+        {
+          "step_index": 0,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng hình vuông JKLP cạnh 6a.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 1,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Từ J dựng DJ vuông góc với (JKLP), DJ = 10a.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 2,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Nối D với K, L, P hoàn thiện hình chóp D.JKLP.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 3,
+          "pedagogical_category": "constructed",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Lấy M là trung điểm của đoạn DL.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 4,
+          "pedagogical_category": "constructed",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Xác định mặt phẳng (JKM) đi qua ba điểm không thẳng hàng J, K, M.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 5,
+          "pedagogical_category": "derived",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Trong mặt phẳng (DLP), qua M kẻ đường thẳng song song với JK cắt cạnh PD tại H (nối MH).",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 6,
+          "pedagogical_category": "derived",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Trên mặt (JKLP), đoạn giao tuyến trùng với cạnh JK.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 7,
+          "pedagogical_category": "derived",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Trên mặt (DKL), nối đoạn giao tuyến KM.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 8,
+          "pedagogical_category": "derived",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Trên mặt (DPJ), nối đoạn giao tuyến HJ.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 9,
+          "pedagogical_category": "derived",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Hoàn thiện thiết diện JKMH.",
+          "readout_ids": [
+            "kq_goal"
+          ],
+          "retired_ids": []
+        }
+      ],
+      "source_set": "ucpfsq_22",
+      "before_step_count": 10,
+      "before_points": [
+        "D",
+        "J",
+        "K",
+        "L",
+        "M",
+        "P",
+        "sec_goal_pt_3"
+      ]
+    },
+    {
+      "case_id": "P75_30_sec_prism_construct",
+      "family_bucket": "section",
+      "title": "Lăng trụ — thiết diện mặt phẳng",
+      "planner_status": "GOAL_VERIFIED",
+      "renderable": true,
+      "hard_math_and_safety_passed": true,
+      "all_checks_passed": true,
+      "plans_count": 1,
+      "step_count": 9,
+      "object_count": 25,
+      "length_unit_effective": "a",
+      "unit_diagnostics": {
+        "frame_length_unit": "a",
+        "inferred_source_unit": "a",
+        "effective_display_unit": "a",
+        "source_unit_mismatch": false
+      },
+      "omitted_unnecessary_points": [],
+      "has_bisector_witness": false,
+      "has_dihedral_ray_witness": false,
+      "has_conclusion_word_or_category": false,
+      "l4_passed": true,
+      "continuity_passed": true,
+      "provenance_passed": true,
+      "multiplan_passed": true,
+      "student_zero_leak": true,
+      "validator_valid": true,
+      "validator_checks": {
+        "unit_fidelity": true,
+        "no_orphan_unexplained_points": true,
+        "point_provenance_and_visibility": true,
+        "step_monotonicity_and_continuity": true,
+        "no_banned_phrases_or_raw_ids": true,
+        "non_empty_visual_delta_per_step": true,
+        "sample_grade_three_level_copy": true,
+        "no_redundant_trailing_measure_step": true,
+        "exact_plane_face_classification": true,
+        "student_zero_answer_leak": true,
+        "witness_geometric_soundness": true
+      },
+      "validator_issues": [],
+      "editable_step_count": 6,
+      "rubric_total_score": 20,
+      "rubric_max_score": 20,
+      "plan_ms": 6.012,
+      "compile_total_ms": 13.056,
+      "validator_overhead_ms": 1.1,
+      "step_preview": [
+        {
+          "step_index": 0,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng tam giác đều EFG cạnh 4a.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 1,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng các cạnh bên EE', FF', GG' (vuông góc với mặt đáy, EE' = 6a).",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 2,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng đáy trên E'F'G' song song và bằng đáy dưới EFG, hoàn thiện hình lăng trụ đứng EFG.E'F'G'.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 3,
+          "pedagogical_category": "constructed",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Lấy I là trung điểm của đoạn EE'.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 4,
+          "pedagogical_category": "constructed",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Xác định mặt phẳng (IFG) đi qua ba điểm không thẳng hàng I, F, G.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 5,
+          "pedagogical_category": "derived",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Trên mặt (EFG), đoạn giao tuyến trùng với cạnh FG.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 6,
+          "pedagogical_category": "derived",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Trên mặt (GEE'G'), nối đoạn giao tuyến GI.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 7,
+          "pedagogical_category": "derived",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Trên mặt (EFF'E'), nối đoạn giao tuyến IF.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 8,
+          "pedagogical_category": "derived",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Hoàn thiện thiết diện FGI.",
+          "readout_ids": [
+            "kq_goal"
+          ],
+          "retired_ids": []
+        }
+      ],
+      "source_set": "ucpfsq_22",
+      "before_step_count": 9,
+      "before_points": [
+        "E",
+        "E'",
+        "F",
+        "F'",
+        "G",
+        "G'",
+        "I"
+      ]
+    },
+    {
+      "case_id": "P75_12_alp_rtri_pyr",
+      "family_bucket": "angle_distance",
+      "title": "Góc giữa đường thẳng và mặt phẳng",
+      "planner_status": "GOAL_VERIFIED",
+      "renderable": true,
+      "hard_math_and_safety_passed": true,
+      "all_checks_passed": true,
+      "plans_count": 2,
+      "step_count": 4,
+      "object_count": 17,
+      "length_unit_effective": "a",
+      "unit_diagnostics": {
+        "frame_length_unit": "a",
+        "inferred_source_unit": "a",
+        "effective_display_unit": "a",
+        "source_unit_mismatch": false
+      },
+      "omitted_unnecessary_points": [],
+      "has_bisector_witness": false,
+      "has_dihedral_ray_witness": false,
+      "has_conclusion_word_or_category": false,
+      "l4_passed": true,
+      "continuity_passed": true,
+      "provenance_passed": true,
+      "multiplan_passed": true,
+      "student_zero_leak": true,
+      "validator_valid": true,
+      "validator_checks": {
+        "unit_fidelity": true,
+        "no_orphan_unexplained_points": true,
+        "point_provenance_and_visibility": true,
+        "step_monotonicity_and_continuity": true,
+        "no_banned_phrases_or_raw_ids": true,
+        "non_empty_visual_delta_per_step": true,
+        "sample_grade_three_level_copy": true,
+        "no_redundant_trailing_measure_step": true,
+        "exact_plane_face_classification": true,
+        "student_zero_answer_leak": true,
+        "witness_geometric_soundness": true
+      },
+      "validator_issues": [],
+      "editable_step_count": 0,
+      "rubric_total_score": 20,
+      "rubric_max_score": 20,
+      "plan_ms": 22.679,
+      "compile_total_ms": 20.952,
+      "validator_overhead_ms": 0.573,
+      "step_preview": [
+        {
+          "step_index": 0,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng tam giác PQR vuông tại Q, PQ = 5a và QR = 6a.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 1,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Từ P dựng KP vuông góc với (PQR), KP = 7a.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 2,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Nối K với Q, R hoàn thiện tứ diện K.PQR.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 3,
+          "pedagogical_category": "derived",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Vì RQ ⊥ QK và RQ ⊥ QP nên RQ ⊥ (KPQ), suy ra Q là hình chiếu vuông góc của R lên (KPQ).",
+          "readout_ids": [
+            "kq_goal"
+          ],
+          "retired_ids": []
+        }
+      ],
+      "source_set": "ucpfsq_22",
+      "before_step_count": 5,
+      "before_points": [
+        "K",
+        "P",
+        "Q",
+        "R"
+      ]
+    },
+    {
+      "case_id": "P75_17_dih_sq_pyr",
+      "family_bucket": "angle_distance",
+      "title": "Góc nhị diện giữa hai mặt phẳng",
+      "planner_status": "GOAL_VERIFIED",
+      "renderable": true,
+      "hard_math_and_safety_passed": true,
+      "all_checks_passed": true,
+      "plans_count": 3,
+      "step_count": 4,
+      "object_count": 22,
+      "length_unit_effective": "a",
+      "unit_diagnostics": {
+        "frame_length_unit": "a",
+        "inferred_source_unit": "a",
+        "effective_display_unit": "a",
+        "source_unit_mismatch": false
+      },
+      "omitted_unnecessary_points": [],
+      "has_bisector_witness": false,
+      "has_dihedral_ray_witness": false,
+      "has_conclusion_word_or_category": false,
+      "l4_passed": true,
+      "continuity_passed": true,
+      "provenance_passed": true,
+      "multiplan_passed": true,
+      "student_zero_leak": true,
+      "validator_valid": true,
+      "validator_checks": {
+        "unit_fidelity": true,
+        "no_orphan_unexplained_points": true,
+        "point_provenance_and_visibility": true,
+        "step_monotonicity_and_continuity": true,
+        "no_banned_phrases_or_raw_ids": true,
+        "non_empty_visual_delta_per_step": true,
+        "sample_grade_three_level_copy": true,
+        "no_redundant_trailing_measure_step": true,
+        "exact_plane_face_classification": true,
+        "student_zero_answer_leak": true,
+        "witness_geometric_soundness": true
+      },
+      "validator_issues": [],
+      "editable_step_count": 0,
+      "rubric_total_score": 20,
+      "rubric_max_score": 20,
+      "plan_ms": 60.194,
+      "compile_total_ms": 61.555,
+      "validator_overhead_ms": 0.847,
+      "step_preview": [
+        {
+          "step_index": 0,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng hình vuông EFGH cạnh 3a.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 1,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Từ E dựng TE vuông góc với (EFGH), TE = 5a.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 2,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Nối T với F, G, H hoàn thiện hình chóp T.EFGH.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 3,
+          "pedagogical_category": "derived",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Tại F trên giao tuyến FG, dựng tia FT (trong (TFG)) và tia FE (trong (EFGH)) cùng vuông góc với FG, tạo thành góc phẳng nhị diện ∠TFE.",
+          "readout_ids": [
+            "kq_goal"
+          ],
+          "retired_ids": []
+        }
+      ],
+      "source_set": "ucpfsq_22",
+      "before_step_count": 5,
+      "before_points": [
+        "E",
+        "F",
+        "G",
+        "H",
+        "T"
+      ]
+    },
+    {
+      "case_id": "P75_07_skew_sq_pyr",
+      "family_bucket": "angle_distance",
+      "title": "Đoạn vuông góc chung hai đường chéo nhau",
+      "planner_status": "GOAL_VERIFIED",
+      "renderable": true,
+      "hard_math_and_safety_passed": true,
+      "all_checks_passed": true,
+      "plans_count": 3,
+      "step_count": 6,
+      "object_count": 21,
+      "length_unit_effective": "a",
+      "unit_diagnostics": {
+        "frame_length_unit": "a",
+        "inferred_source_unit": "a",
+        "effective_display_unit": "a",
+        "source_unit_mismatch": false
+      },
+      "omitted_unnecessary_points": [],
+      "has_bisector_witness": false,
+      "has_dihedral_ray_witness": false,
+      "has_conclusion_word_or_category": false,
+      "l4_passed": true,
+      "continuity_passed": true,
+      "provenance_passed": true,
+      "multiplan_passed": true,
+      "student_zero_leak": true,
+      "validator_valid": true,
+      "validator_checks": {
+        "unit_fidelity": true,
+        "no_orphan_unexplained_points": true,
+        "point_provenance_and_visibility": true,
+        "step_monotonicity_and_continuity": true,
+        "no_banned_phrases_or_raw_ids": true,
+        "non_empty_visual_delta_per_step": true,
+        "sample_grade_three_level_copy": true,
+        "no_redundant_trailing_measure_step": true,
+        "exact_plane_face_classification": true,
+        "student_zero_answer_leak": true,
+        "witness_geometric_soundness": true
+      },
+      "validator_issues": [],
+      "editable_step_count": 3,
+      "rubric_total_score": 20,
+      "rubric_max_score": 20,
+      "plan_ms": 30.191,
+      "compile_total_ms": 52.942,
+      "validator_overhead_ms": 1.577,
+      "step_preview": [
+        {
+          "step_index": 0,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng hình vuông EFGH cạnh 4a.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 1,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Từ E dựng KE vuông góc với (EFGH), KE = 6a.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 2,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Nối K với F, G, H hoàn thiện hình chóp K.EFGH.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 3,
+          "pedagogical_category": "constructed",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng đường thẳng EG đi qua hai điểm phân biệt E và G.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 4,
+          "pedagogical_category": "auxiliary",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Hai đường thẳng KF và EG chéo nhau; xác định hai chân đường vuông góc chung P1 ∈ KF và P2 ∈ EG sao cho P1P2 ⊥ KF và P1P2 ⊥ EG.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 5,
+          "pedagogical_category": "auxiliary",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Nối đoạn vuông góc chung P1P2 (P1P2 ⊥ KF và P1P2 ⊥ EG) biểu diễn khoảng cách giữa KF và EG.",
+          "readout_ids": [
+            "kq_goal"
+          ],
+          "retired_ids": []
+        }
+      ],
+      "source_set": "ucpfsq_22",
+      "before_step_count": 7,
+      "before_points": [
+        "E",
+        "F",
+        "G",
+        "H",
+        "K",
+        "P1_perp",
+        "P2_perp"
+      ]
+    },
+    {
+      "case_id": "P7_D04",
+      "family_bucket": "derived_point",
+      "title": "Điểm mô tả kết hợp (trung điểm + trọng tâm)",
+      "planner_status": "GOAL_VERIFIED",
+      "renderable": true,
+      "hard_math_and_safety_passed": true,
+      "all_checks_passed": true,
+      "plans_count": 1,
+      "step_count": 8,
+      "object_count": 21,
+      "length_unit_effective": "a",
+      "unit_diagnostics": {
+        "frame_length_unit": "a",
+        "inferred_source_unit": "a",
+        "effective_display_unit": "a",
+        "source_unit_mismatch": false
+      },
+      "omitted_unnecessary_points": [],
+      "has_bisector_witness": false,
+      "has_dihedral_ray_witness": false,
+      "has_conclusion_word_or_category": false,
+      "l4_passed": true,
+      "continuity_passed": true,
+      "provenance_passed": true,
+      "multiplan_passed": true,
+      "student_zero_leak": true,
+      "validator_valid": true,
+      "validator_checks": {
+        "unit_fidelity": true,
+        "no_orphan_unexplained_points": true,
+        "point_provenance_and_visibility": true,
+        "step_monotonicity_and_continuity": true,
+        "no_banned_phrases_or_raw_ids": true,
+        "non_empty_visual_delta_per_step": true,
+        "sample_grade_three_level_copy": true,
+        "no_redundant_trailing_measure_step": true,
+        "exact_plane_face_classification": true,
+        "student_zero_answer_leak": true,
+        "witness_geometric_soundness": true
+      },
+      "validator_issues": [],
+      "editable_step_count": 5,
+      "rubric_total_score": 20,
+      "rubric_max_score": 20,
+      "plan_ms": 11.031,
+      "compile_total_ms": 11.608,
+      "validator_overhead_ms": 1.152,
+      "step_preview": [
+        {
+          "step_index": 0,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng hình vuông ABCD cạnh 4a.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 1,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Từ A dựng SA vuông góc với (ABCD), SA = 6a.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 2,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Nối S với B, C, D hoàn thiện hình chóp S.ABCD.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 3,
+          "pedagogical_category": "constructed",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Lấy P2 là trung điểm của đoạn SD.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 4,
+          "pedagogical_category": "constructed",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Xác định trọng tâm P3 của tam giác SAB (giao điểm các đường trung tuyến).",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 5,
+          "pedagogical_category": "constructed",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Nối đoạn thẳng P3C.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 6,
+          "pedagogical_category": "constructed",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Nối đoạn thẳng CP2.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 7,
+          "pedagogical_category": "constructed",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Nối đoạn thẳng P2P3.",
+          "readout_ids": [
+            "kq_goal"
+          ],
+          "retired_ids": []
+        }
+      ],
+      "source_set": "ucpfsq_22",
+      "before_step_count": 9,
+      "before_points": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "P2",
+        "P3",
+        "S"
+      ]
+    },
+    {
+      "case_id": "P75_57_deep_ratio_dpl",
+      "family_bucket": "derived_point",
+      "title": "Điểm chia tỉ số & khoảng cách điểm-đường",
+      "planner_status": "GOAL_VERIFIED",
+      "renderable": true,
+      "hard_math_and_safety_passed": true,
+      "all_checks_passed": true,
+      "plans_count": 3,
+      "step_count": 5,
+      "object_count": 20,
+      "length_unit_effective": "a",
+      "unit_diagnostics": {
+        "frame_length_unit": "a",
+        "inferred_source_unit": "a",
+        "effective_display_unit": "a",
+        "source_unit_mismatch": false
+      },
+      "omitted_unnecessary_points": [],
+      "has_bisector_witness": false,
+      "has_dihedral_ray_witness": false,
+      "has_conclusion_word_or_category": false,
+      "l4_passed": true,
+      "continuity_passed": true,
+      "provenance_passed": true,
+      "multiplan_passed": true,
+      "student_zero_leak": true,
+      "validator_valid": true,
+      "validator_checks": {
+        "unit_fidelity": true,
+        "no_orphan_unexplained_points": true,
+        "point_provenance_and_visibility": true,
+        "step_monotonicity_and_continuity": true,
+        "no_banned_phrases_or_raw_ids": true,
+        "non_empty_visual_delta_per_step": true,
+        "sample_grade_three_level_copy": true,
+        "no_redundant_trailing_measure_step": true,
+        "exact_plane_face_classification": true,
+        "student_zero_answer_leak": true,
+        "witness_geometric_soundness": true
+      },
+      "validator_issues": [],
+      "editable_step_count": 2,
+      "rubric_total_score": 20,
+      "rubric_max_score": 20,
+      "plan_ms": 34.188,
+      "compile_total_ms": 42.794,
+      "validator_overhead_ms": 0.822,
+      "step_preview": [
+        {
+          "step_index": 0,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng hình chữ nhật MNPQ với MN = 4a, MQ = 6a.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 1,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Từ M dựng TM vuông góc với (MNPQ), TM = 8a.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 2,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Nối T với N, P, Q hoàn thiện hình chóp T.MNPQ.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 3,
+          "pedagogical_category": "constructed",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Lấy điểm I trên đoạn TM sao cho TI = (1/4)TM.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 4,
+          "pedagogical_category": "constructed",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Từ I hạ đường vuông góc tới đường thẳng PQ, xác định hình chiếu Q và đoạn vuông góc IQ.",
+          "readout_ids": [
+            "kq_goal"
+          ],
+          "retired_ids": []
+        }
+      ],
+      "source_set": "ucpfsq_22",
+      "before_step_count": 6,
+      "before_points": [
+        "I",
+        "M",
+        "N",
+        "P",
+        "Q",
+        "T"
+      ]
+    },
+    {
+      "case_id": "P75_02_dpp_rtri_pyr",
+      "family_bucket": "multiplan",
+      "title": "Đa phương án dựng hình khác chiến lược",
+      "planner_status": "GOAL_VERIFIED",
+      "renderable": true,
+      "hard_math_and_safety_passed": true,
+      "all_checks_passed": true,
+      "plans_count": 2,
+      "step_count": 5,
+      "object_count": 16,
+      "length_unit_effective": "a",
+      "unit_diagnostics": {
+        "frame_length_unit": "a",
+        "inferred_source_unit": "a",
+        "effective_display_unit": "a",
+        "source_unit_mismatch": false
+      },
+      "omitted_unnecessary_points": [],
+      "has_bisector_witness": false,
+      "has_dihedral_ray_witness": false,
+      "has_conclusion_word_or_category": false,
+      "l4_passed": true,
+      "continuity_passed": true,
+      "provenance_passed": true,
+      "multiplan_passed": true,
+      "student_zero_leak": true,
+      "validator_valid": true,
+      "validator_checks": {
+        "unit_fidelity": true,
+        "no_orphan_unexplained_points": true,
+        "point_provenance_and_visibility": true,
+        "step_monotonicity_and_continuity": true,
+        "no_banned_phrases_or_raw_ids": true,
+        "non_empty_visual_delta_per_step": true,
+        "sample_grade_three_level_copy": true,
+        "no_redundant_trailing_measure_step": true,
+        "exact_plane_face_classification": true,
+        "student_zero_answer_leak": true,
+        "witness_geometric_soundness": true
+      },
+      "validator_issues": [],
+      "editable_step_count": 1,
+      "rubric_total_score": 20,
+      "rubric_max_score": 20,
+      "plan_ms": 23.148,
+      "compile_total_ms": 23.441,
+      "validator_overhead_ms": 0.643,
+      "step_preview": [
+        {
+          "step_index": 0,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng tam giác MNP vuông tại N, MN = 5a và NP = 6a.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 1,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Từ M dựng TM vuông góc với (MNP), TM = 8a.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 2,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Nối T với N, P hoàn thiện tứ diện T.MNP.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 3,
+          "pedagogical_category": "derived",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Xác định mặt phẳng phụ (TMN): vì NP ⊥ MN và NP ⊥ TM nên NP ⊥ (TMN).",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 4,
+          "pedagogical_category": "auxiliary",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Trong (TMN), kẻ MH ⊥ TN tại H; vì MH ⊂ (TMN) nên MH ⊥ NP, suy ra MH ⊥ (TNP).",
+          "readout_ids": [
+            "kq_goal"
+          ],
+          "retired_ids": []
+        }
+      ],
+      "source_set": "ucpfsq_22",
+      "before_step_count": 6,
+      "before_points": [
+        "H_M",
+        "M",
+        "N",
+        "P",
+        "T"
+      ]
+    },
+    {
+      "case_id": "P75_47_mg_rtri",
+      "family_bucket": "multi_goal",
+      "title": "Bài toán đa mục tiêu (khoảng cách + góc + mặt cầu)",
+      "planner_status": "GOAL_VERIFIED",
+      "renderable": true,
+      "hard_math_and_safety_passed": true,
+      "all_checks_passed": true,
+      "plans_count": 1,
+      "step_count": 14,
+      "object_count": 30,
+      "length_unit_effective": "a",
+      "unit_diagnostics": {
+        "frame_length_unit": "a",
+        "inferred_source_unit": "a",
+        "effective_display_unit": "a",
+        "source_unit_mismatch": false
+      },
+      "omitted_unnecessary_points": [],
+      "has_bisector_witness": false,
+      "has_dihedral_ray_witness": false,
+      "has_conclusion_word_or_category": false,
+      "l4_passed": true,
+      "continuity_passed": true,
+      "provenance_passed": true,
+      "multiplan_passed": true,
+      "student_zero_leak": true,
+      "validator_valid": true,
+      "validator_checks": {
+        "unit_fidelity": true,
+        "no_orphan_unexplained_points": true,
+        "point_provenance_and_visibility": true,
+        "step_monotonicity_and_continuity": true,
+        "no_banned_phrases_or_raw_ids": true,
+        "non_empty_visual_delta_per_step": true,
+        "sample_grade_three_level_copy": true,
+        "no_redundant_trailing_measure_step": true,
+        "exact_plane_face_classification": true,
+        "student_zero_answer_leak": true,
+        "witness_geometric_soundness": true
+      },
+      "validator_issues": [],
+      "editable_step_count": 7,
+      "rubric_total_score": 20,
+      "rubric_max_score": 20,
+      "plan_ms": 219.39,
+      "compile_total_ms": 29.352,
+      "validator_overhead_ms": 1.498,
+      "step_preview": [
+        {
+          "step_index": 0,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng tam giác EFG vuông tại F, EF = 3a và FG = 4a.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 1,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Từ E dựng KE vuông góc với (EFG), KE = 12a.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 2,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Nối K với F, G hoàn thiện tứ diện K.EFG.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 3,
+          "pedagogical_category": "derived",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Xác định mặt phẳng phụ (KEF): vì FG ⊥ EF và FG ⊥ KE nên FG ⊥ (KEF).",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 4,
+          "pedagogical_category": "auxiliary",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Trong (KEF), kẻ EH ⊥ KF tại H; vì EH ⊂ (KEF) nên EH ⊥ FG, suy ra EH ⊥ (KFG).",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 5,
+          "pedagogical_category": "auxiliary",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Vì tam giác EFG vuông tại F, tâm đường tròn ngoại tiếp O là trung điểm cạnh huyền EG.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 6,
+          "pedagogical_category": "auxiliary",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Qua O dựng trục Δ vuông góc với đáy (EFG) (mọi điểm trên Δ cách đều các đỉnh trong (EFG)).",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 7,
+          "pedagogical_category": "auxiliary",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Lấy M là trung điểm của đoạn KG.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 8,
+          "pedagogical_category": "auxiliary",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng mặt phẳng trung trực (α) của đường thẳng KG đi qua trung điểm M và vuông góc với đường thẳng KG.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 9,
+          "pedagogical_category": "derived",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Kiểm chứng tâm M (nằm trên trục Δ và (α)) cách đều mọi đỉnh (E, F, G, K): ME = MF = MG = MK = R.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 10,
+          "pedagogical_category": "constructed",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng mặt cầu ngoại tiếp (S) có tâm M, đi qua mọi đỉnh (E, F, G, K).",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 11,
+          "pedagogical_category": "derived",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Tại F trên giao tuyến FG, dựng tia FK (trong (KFG)) và tia FE (trong (EFG)) cùng vuông góc với FG, tạo thành góc phẳng nhị diện ∠KFE.",
+          "readout_ids": [
+            "kq_goal_1"
+          ],
+          "retired_ids": []
+        },
+        {
+          "step_index": 12,
+          "pedagogical_category": "derived",
+          "presentation_role": "OBSERVATION",
+          "learner_text": "Góc giữa hai mặt phẳng được xác định bởi góc phẳng ∠KFE (tạo bởi tia FK và tia FE tại đỉnh F).",
+          "readout_ids": [
+            "kq_goal_2"
+          ],
+          "retired_ids": []
+        },
+        {
+          "step_index": 13,
+          "pedagogical_category": "derived",
+          "presentation_role": "OBSERVATION",
+          "learner_text": "Mặt cầu ngoại tiếp (S) có tâm M, bán kính R = MK đi qua mọi đỉnh của khối đa diện.",
+          "readout_ids": [
+            "kq_goal_3"
+          ],
+          "retired_ids": []
+        }
+      ],
+      "source_set": "ucpfsq_22",
+      "before_step_count": 15,
+      "before_points": [
+        "E",
+        "F",
+        "G",
+        "H_E",
+        "K",
+        "M_K_G",
+        "O_base"
+      ]
+    },
+    {
+      "case_id": "CGVIS_REF_C3_CONE_AXIAL_AND_VOL",
+      "family_bucket": "curved_cone",
+      "title": "Hình nón & mặt phẳng qua trục (Q) — thể tích",
+      "planner_status": "GOAL_VERIFIED",
+      "renderable": true,
+      "hard_math_and_safety_passed": true,
+      "all_checks_passed": true,
+      "plans_count": 1,
+      "step_count": 5,
+      "object_count": 13,
+      "length_unit_effective": "a",
+      "unit_diagnostics": {
+        "frame_length_unit": "a",
+        "inferred_source_unit": "a",
+        "effective_display_unit": "a",
+        "source_unit_mismatch": false
+      },
+      "omitted_unnecessary_points": [],
+      "has_bisector_witness": false,
+      "has_dihedral_ray_witness": false,
+      "has_conclusion_word_or_category": false,
+      "l4_passed": true,
+      "continuity_passed": true,
+      "provenance_passed": true,
+      "multiplan_passed": true,
+      "student_zero_leak": true,
+      "validator_valid": true,
+      "validator_checks": {
+        "unit_fidelity": true,
+        "no_orphan_unexplained_points": true,
+        "point_provenance_and_visibility": true,
+        "step_monotonicity_and_continuity": true,
+        "no_banned_phrases_or_raw_ids": true,
+        "non_empty_visual_delta_per_step": true,
+        "sample_grade_three_level_copy": true,
+        "no_redundant_trailing_measure_step": true,
+        "exact_plane_face_classification": true,
+        "student_zero_answer_leak": true,
+        "witness_geometric_soundness": true
+      },
+      "validator_issues": [],
+      "editable_step_count": 1,
+      "rubric_total_score": 20,
+      "rubric_max_score": 20,
+      "plan_ms": 1.124,
+      "compile_total_ms": 5.295,
+      "validator_overhead_ms": 0.538,
+      "step_preview": [
+        {
+          "step_index": 0,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng đường tròn đáy tâm O, bán kính 5a.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 1,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng SO vuông góc với mặt phẳng đáy, SO = 12a.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 2,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Hoàn thiện hình nón đỉnh S, tâm đáy O.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 3,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Chọn mặt phẳng đại diện (Q) qua trục SO, cắt hình nón theo tam giác cân SAB.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 4,
+          "pedagogical_category": "derived",
+          "presentation_role": "OBSERVATION",
+          "learner_text": "Xác định đường tròn đáy tâm O, đường cao SO của hình nón và thiết diện qua trục trên (Q).",
+          "readout_ids": [
+            "kq_goal"
+          ],
+          "retired_ids": []
+        }
+      ],
+      "source_set": "ucpfsq_22",
+      "before_step_count": 5,
+      "before_points": [
+        "O",
+        "S_ax",
+        "axial_pt_A",
+        "axial_pt_B"
+      ]
+    },
+    {
+      "case_id": "CPSEQ_CURVED_CONE_1",
+      "family_bucket": "curved_cone",
+      "title": "Hình nón cắt song song đáy & khối nón con",
+      "planner_status": "GOAL_VERIFIED",
+      "renderable": true,
+      "hard_math_and_safety_passed": true,
+      "all_checks_passed": true,
+      "plans_count": 1,
+      "step_count": 13,
+      "object_count": 27,
+      "length_unit_effective": "1",
+      "unit_diagnostics": {
+        "frame_length_unit": "a",
+        "inferred_source_unit": "1",
+        "effective_display_unit": "1",
+        "source_unit_mismatch": true
+      },
+      "omitted_unnecessary_points": [],
+      "has_bisector_witness": true,
+      "has_dihedral_ray_witness": false,
+      "has_conclusion_word_or_category": false,
+      "l4_passed": true,
+      "continuity_passed": true,
+      "provenance_passed": true,
+      "multiplan_passed": true,
+      "student_zero_leak": true,
+      "validator_valid": true,
+      "validator_checks": {
+        "unit_fidelity": true,
+        "no_orphan_unexplained_points": true,
+        "point_provenance_and_visibility": true,
+        "step_monotonicity_and_continuity": true,
+        "no_banned_phrases_or_raw_ids": true,
+        "non_empty_visual_delta_per_step": true,
+        "sample_grade_three_level_copy": true,
+        "no_redundant_trailing_measure_step": true,
+        "exact_plane_face_classification": true,
+        "student_zero_answer_leak": true,
+        "witness_geometric_soundness": true
+      },
+      "validator_issues": [],
+      "editable_step_count": 5,
+      "rubric_total_score": 20,
+      "rubric_max_score": 20,
+      "plan_ms": 115.429,
+      "compile_total_ms": 19.549,
+      "validator_overhead_ms": 1.312,
+      "step_preview": [
+        {
+          "step_index": 0,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng đường tròn đáy tâm O, bán kính 3.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 1,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng SO vuông góc với mặt phẳng đáy, SO = 4.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 2,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Hoàn thiện hình nón đỉnh S, tâm đáy O.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 3,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Trên đường tròn đáy tâm O, lấy các điểm đại diện A, B, C theo giả thiết.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 4,
+          "pedagogical_category": "constructed",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Trong (SOA), dựng trung trực IE của SA cắt trục SO tại I, vẽ mặt cầu ngoại tiếp tâm I.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 5,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng mặt phẳng (Q) song song với mặt phẳng đáy của hình nón.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 6,
+          "pedagogical_category": "derived",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Mặt phẳng (Q) cắt hình nón theo đường tròn thiết diện song song đáy đi qua K, M, N (lần lượt là trung điểm các đường sinh SC, SA, SB).",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 7,
+          "pedagogical_category": "constructed",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Từ đỉnh hình nón và đường tròn thiết diện song song đáy, xác định khối nón nhỏ đồng dạng với hình nón ban đầu.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 8,
+          "pedagogical_category": "constructed",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Xác định mặt phẳng (SBC) đi qua ba điểm không thẳng hàng S, B, C.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 9,
+          "pedagogical_category": "auxiliary",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Từ A hạ đường vuông góc lên mặt phẳng (SBC), xác định hình chiếu H và đoạn vuông góc AH.",
+          "readout_ids": [
+            "kq_goal_1"
+          ],
+          "retired_ids": []
+        },
+        {
+          "step_index": 10,
+          "pedagogical_category": "derived",
+          "presentation_role": "OBSERVATION",
+          "learner_text": "Khối nón nhỏ đồng dạng và phần thiết diện song song đáy đã được xác định để đối chiếu tỉ số thể tích.",
+          "readout_ids": [
+            "kq_goal_2"
+          ],
+          "retired_ids": []
+        },
+        {
+          "step_index": 11,
+          "pedagogical_category": "derived",
+          "presentation_role": "OBSERVATION",
+          "learner_text": "Mặt cầu ngoại tiếp (S) có tâm I trên trục và bán kính IS đi qua đỉnh S và đường tròn đáy của hình nón.",
+          "readout_ids": [
+            "kq_goal_3"
+          ],
+          "retired_ids": []
+        },
+        {
+          "step_index": 12,
+          "pedagogical_category": "derived",
+          "presentation_role": "OBSERVATION",
+          "learner_text": "Đoạn vuông góc AH biểu diễn khoảng cách từ điểm A đến mặt phẳng (SBC).",
+          "readout_ids": [
+            "kq_goal_4"
+          ],
+          "retired_ids": []
+        }
+      ],
+      "source_set": "ucpfsq_22",
+      "before_step_count": 14,
+      "before_points": [
+        "A",
+        "B",
+        "C",
+        "H_A",
+        "I",
+        "K",
+        "M",
+        "N",
+        "O",
+        "S"
+      ]
+    },
+    {
+      "case_id": "CPSEQ_CURVED_CYL_1",
+      "family_bucket": "curved_cylinder",
+      "title": "Hình trụ & thiết diện tròn",
+      "planner_status": "GOAL_VERIFIED",
+      "renderable": true,
+      "hard_math_and_safety_passed": true,
+      "all_checks_passed": true,
+      "plans_count": 1,
+      "step_count": 8,
+      "object_count": 16,
+      "length_unit_effective": "1",
+      "unit_diagnostics": {
+        "frame_length_unit": "a",
+        "inferred_source_unit": "1",
+        "effective_display_unit": "1",
+        "source_unit_mismatch": true
+      },
+      "omitted_unnecessary_points": [
+        "D"
+      ],
+      "has_bisector_witness": false,
+      "has_dihedral_ray_witness": false,
+      "has_conclusion_word_or_category": false,
+      "l4_passed": true,
+      "continuity_passed": true,
+      "provenance_passed": true,
+      "multiplan_passed": true,
+      "student_zero_leak": true,
+      "validator_valid": true,
+      "validator_checks": {
+        "unit_fidelity": true,
+        "no_orphan_unexplained_points": true,
+        "point_provenance_and_visibility": true,
+        "step_monotonicity_and_continuity": true,
+        "no_banned_phrases_or_raw_ids": true,
+        "non_empty_visual_delta_per_step": true,
+        "sample_grade_three_level_copy": true,
+        "no_redundant_trailing_measure_step": true,
+        "exact_plane_face_classification": true,
+        "student_zero_answer_leak": true,
+        "witness_geometric_soundness": true
+      },
+      "validator_issues": [],
+      "editable_step_count": 2,
+      "rubric_total_score": 20,
+      "rubric_max_score": 20,
+      "plan_ms": 8.95,
+      "compile_total_ms": 13.585,
+      "validator_overhead_ms": 0.859,
+      "step_preview": [
+        {
+          "step_index": 0,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng đường tròn đáy dưới tâm O, bán kính 5.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 1,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng trục OO' vuông góc đáy, OO' = 8 và đường tròn đáy trên tâm O'.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 2,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Hoàn thiện hình trụ hai đáy tâm O và O'.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 3,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng mặt phẳng cắt (ABC) song song với trục OO', xác định A, B trên đường tròn đáy tâm O và C trên đường tròn đáy tâm O'.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 4,
+          "pedagogical_category": "auxiliary",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Gọi H là trung điểm dây cung AB: vì OH ⊥ AB và OH ⊥ OO' nên OH ⊥ (ABC).",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 5,
+          "pedagogical_category": "derived",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Mặt phẳng (ABC) song song với trục cắt hình trụ theo thiết diện hình chữ nhật gồm hai đường sinh và hai dây cung đáy.",
+          "readout_ids": [
+            "kq_goal_1"
+          ],
+          "retired_ids": []
+        },
+        {
+          "step_index": 6,
+          "pedagogical_category": "derived",
+          "presentation_role": "OBSERVATION",
+          "learner_text": "Xác định bán kính đáy và đường sinh trên hình trụ tâm O, O'.",
+          "readout_ids": [
+            "kq_goal_2"
+          ],
+          "retired_ids": []
+        },
+        {
+          "step_index": 7,
+          "pedagogical_category": "derived",
+          "presentation_role": "OBSERVATION",
+          "learner_text": "Đoạn vuông góc OH biểu diễn khoảng cách từ điểm O đến mặt phẳng (ABC).",
+          "readout_ids": [
+            "kq_goal_3"
+          ],
+          "retired_ids": []
+        }
+      ],
+      "source_set": "ucpfsq_22",
+      "before_step_count": 10,
+      "before_points": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "H_O",
+        "O",
+        "Op"
+      ]
+    },
+    {
+      "case_id": "SEC_SPHERE_AT_DIST",
+      "family_bucket": "curved_sphere",
+      "title": "Mặt cầu & thiết diện đường tròn (C)",
+      "planner_status": "GOAL_VERIFIED",
+      "renderable": true,
+      "hard_math_and_safety_passed": true,
+      "all_checks_passed": true,
+      "plans_count": 1,
+      "step_count": 3,
+      "object_count": 12,
+      "length_unit_effective": "1",
+      "unit_diagnostics": {
+        "frame_length_unit": "1",
+        "inferred_source_unit": "1",
+        "effective_display_unit": "1",
+        "source_unit_mismatch": false
+      },
+      "omitted_unnecessary_points": [],
+      "has_bisector_witness": false,
+      "has_dihedral_ray_witness": false,
+      "has_conclusion_word_or_category": false,
+      "l4_passed": true,
+      "continuity_passed": true,
+      "provenance_passed": true,
+      "multiplan_passed": true,
+      "student_zero_leak": true,
+      "validator_valid": true,
+      "validator_checks": {
+        "unit_fidelity": true,
+        "no_orphan_unexplained_points": true,
+        "point_provenance_and_visibility": true,
+        "step_monotonicity_and_continuity": true,
+        "no_banned_phrases_or_raw_ids": true,
+        "non_empty_visual_delta_per_step": true,
+        "sample_grade_three_level_copy": true,
+        "no_redundant_trailing_measure_step": true,
+        "exact_plane_face_classification": true,
+        "student_zero_answer_leak": true,
+        "witness_geometric_soundness": true
+      },
+      "validator_issues": [],
+      "editable_step_count": 1,
+      "rubric_total_score": 20,
+      "rubric_max_score": 20,
+      "plan_ms": 2.863,
+      "compile_total_ms": 5.65,
+      "validator_overhead_ms": 0.617,
+      "step_preview": [
+        {
+          "step_index": 0,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng mặt cầu (S) tâm O, bán kính R = 5.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 1,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng mặt phẳng cắt (P) theo giả thiết.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 2,
+          "pedagogical_category": "constructed",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Hạ OH vuông góc (P) tại H để dựng đường tròn giao tuyến (C) tâm H và lấy M trên đường tròn để dựng tam giác vuông OHM.",
+          "readout_ids": [
+            "kq_goal"
+          ],
+          "retired_ids": []
+        }
+      ],
+      "source_set": "ucpfsq_22",
+      "before_step_count": 4,
+      "before_points": [
+        "H_sph",
+        "O",
+        "sph_main__ref_pt",
+        "sph_rim_M"
+      ]
+    },
+    {
+      "case_id": "P10V-tetrahedron-midpoint_construction-6",
+      "source_set": "ucpfsq_22",
+      "renderable": false,
+      "bridge_code": "MISSING_GOAL",
+      "expected_boundary": true
+    },
+    {
+      "case_id": "CRPF_GEN_01_RECT_PYR_RENAMED",
+      "family_bucket": "pyramid",
+      "title": "Hình chóp X.UVWT đáy chữ nhật — 3 đường vuông góc",
+      "planner_status": "GOAL_VERIFIED",
+      "renderable": true,
+      "hard_math_and_safety_passed": true,
+      "all_checks_passed": true,
+      "plans_count": 2,
+      "step_count": 5,
+      "object_count": 19,
+      "length_unit_effective": "a",
+      "unit_diagnostics": {
+        "frame_length_unit": "a",
+        "inferred_source_unit": "a",
+        "effective_display_unit": "a",
+        "source_unit_mismatch": false
+      },
+      "omitted_unnecessary_points": [],
+      "has_bisector_witness": false,
+      "has_dihedral_ray_witness": false,
+      "has_conclusion_word_or_category": false,
+      "l4_passed": true,
+      "continuity_passed": true,
+      "provenance_passed": true,
+      "multiplan_passed": true,
+      "student_zero_leak": true,
+      "validator_valid": true,
+      "validator_checks": {
+        "unit_fidelity": true,
+        "no_orphan_unexplained_points": true,
+        "point_provenance_and_visibility": true,
+        "step_monotonicity_and_continuity": true,
+        "no_banned_phrases_or_raw_ids": true,
+        "non_empty_visual_delta_per_step": true,
+        "sample_grade_three_level_copy": true,
+        "no_redundant_trailing_measure_step": true,
+        "exact_plane_face_classification": true,
+        "student_zero_answer_leak": true,
+        "witness_geometric_soundness": true
+      },
+      "validator_issues": [],
+      "editable_step_count": 1,
+      "rubric_total_score": 20,
+      "rubric_max_score": 20,
+      "plan_ms": 26.946,
+      "compile_total_ms": 29.447,
+      "validator_overhead_ms": 0.75,
+      "step_preview": [
+        {
+          "step_index": 0,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng hình chữ nhật UVWT với UV = 3a, UT = 5a.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 1,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Từ U dựng XU vuông góc với (UVWT), XU = 4a.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 2,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Nối X với V, W, T hoàn thiện hình chóp X.UVWT.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 3,
+          "pedagogical_category": "derived",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Xác định mặt phẳng phụ (XUV): vì VW ⊥ UV và VW ⊥ XU nên VW ⊥ (XUV).",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 4,
+          "pedagogical_category": "auxiliary",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Trong (XUV), kẻ UH ⊥ XV tại H; vì UH ⊂ (XUV) nên UH ⊥ VW, suy ra UH ⊥ (XVW).",
+          "readout_ids": [
+            "kq_goal"
+          ],
+          "retired_ids": []
+        }
+      ],
+      "source_set": "crpf_generalization_12",
+      "before_step_count": 6,
+      "before_points": [
+        "H_U",
+        "T",
+        "U",
+        "V",
+        "W",
+        "X"
+      ]
+    },
+    {
+      "case_id": "CRPF_GEN_02_RTRI_PYR_ALP_RENAMED",
+      "family_bucket": "angle_distance",
+      "title": "Hình chóp Q.MNP đáy vuông tại N — góc đường-mặt",
+      "planner_status": "GOAL_VERIFIED",
+      "renderable": true,
+      "hard_math_and_safety_passed": true,
+      "all_checks_passed": true,
+      "plans_count": 2,
+      "step_count": 4,
+      "object_count": 17,
+      "length_unit_effective": "a",
+      "unit_diagnostics": {
+        "frame_length_unit": "a",
+        "inferred_source_unit": "a",
+        "effective_display_unit": "a",
+        "source_unit_mismatch": false
+      },
+      "omitted_unnecessary_points": [],
+      "has_bisector_witness": false,
+      "has_dihedral_ray_witness": false,
+      "has_conclusion_word_or_category": false,
+      "l4_passed": true,
+      "continuity_passed": true,
+      "provenance_passed": true,
+      "multiplan_passed": true,
+      "student_zero_leak": true,
+      "validator_valid": true,
+      "validator_checks": {
+        "unit_fidelity": true,
+        "no_orphan_unexplained_points": true,
+        "point_provenance_and_visibility": true,
+        "step_monotonicity_and_continuity": true,
+        "no_banned_phrases_or_raw_ids": true,
+        "non_empty_visual_delta_per_step": true,
+        "sample_grade_three_level_copy": true,
+        "no_redundant_trailing_measure_step": true,
+        "exact_plane_face_classification": true,
+        "student_zero_answer_leak": true,
+        "witness_geometric_soundness": true
+      },
+      "validator_issues": [],
+      "editable_step_count": 0,
+      "rubric_total_score": 20,
+      "rubric_max_score": 20,
+      "plan_ms": 19.808,
+      "compile_total_ms": 22.057,
+      "validator_overhead_ms": 0.653,
+      "step_preview": [
+        {
+          "step_index": 0,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng tam giác MNP vuông tại N, MN = 5a và NP = 6a.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 1,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Từ M dựng QM vuông góc với (MNP), QM = 7a.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 2,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Nối Q với N, P hoàn thiện tứ diện Q.MNP.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 3,
+          "pedagogical_category": "derived",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Vì PN ⊥ NM và PN ⊥ NQ nên PN ⊥ (QMN), suy ra N là hình chiếu vuông góc của P lên (QMN).",
+          "readout_ids": [
+            "kq_goal"
+          ],
+          "retired_ids": []
+        }
+      ],
+      "source_set": "crpf_generalization_12",
+      "before_step_count": 5,
+      "before_points": [
+        "M",
+        "N",
+        "P",
+        "Q"
+      ]
+    },
+    {
+      "case_id": "CRPF_GEN_03_SQ_PYR_DIH_RENAMED",
+      "family_bucket": "angle_distance",
+      "title": "Hình chóp T.WXYZ đáy vuông — tia nhị diện định hướng",
+      "planner_status": "GOAL_VERIFIED",
+      "renderable": true,
+      "hard_math_and_safety_passed": true,
+      "all_checks_passed": true,
+      "plans_count": 3,
+      "step_count": 4,
+      "object_count": 22,
+      "length_unit_effective": "a",
+      "unit_diagnostics": {
+        "frame_length_unit": "a",
+        "inferred_source_unit": "a",
+        "effective_display_unit": "a",
+        "source_unit_mismatch": false
+      },
+      "omitted_unnecessary_points": [],
+      "has_bisector_witness": false,
+      "has_dihedral_ray_witness": false,
+      "has_conclusion_word_or_category": false,
+      "l4_passed": true,
+      "continuity_passed": true,
+      "provenance_passed": true,
+      "multiplan_passed": true,
+      "student_zero_leak": true,
+      "validator_valid": true,
+      "validator_checks": {
+        "unit_fidelity": true,
+        "no_orphan_unexplained_points": true,
+        "point_provenance_and_visibility": true,
+        "step_monotonicity_and_continuity": true,
+        "no_banned_phrases_or_raw_ids": true,
+        "non_empty_visual_delta_per_step": true,
+        "sample_grade_three_level_copy": true,
+        "no_redundant_trailing_measure_step": true,
+        "exact_plane_face_classification": true,
+        "student_zero_answer_leak": true,
+        "witness_geometric_soundness": true
+      },
+      "validator_issues": [],
+      "editable_step_count": 0,
+      "rubric_total_score": 20,
+      "rubric_max_score": 20,
+      "plan_ms": 35.413,
+      "compile_total_ms": 49.669,
+      "validator_overhead_ms": 0.685,
+      "step_preview": [
+        {
+          "step_index": 0,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng hình vuông WXYZ cạnh 3a.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 1,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Từ W dựng TW vuông góc với (WXYZ), TW = 5a.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 2,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Nối T với X, Y, Z hoàn thiện hình chóp T.WXYZ.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 3,
+          "pedagogical_category": "derived",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Tại X trên giao tuyến XY, dựng tia XT (trong (TXY)) và tia XW (trong (WXYZ)) cùng vuông góc với XY, tạo thành góc phẳng nhị diện ∠TXW.",
+          "readout_ids": [
+            "kq_goal"
+          ],
+          "retired_ids": []
+        }
+      ],
+      "source_set": "crpf_generalization_12",
+      "before_step_count": 5,
+      "before_points": [
+        "T",
+        "W",
+        "X",
+        "Y",
+        "Z"
+      ]
+    },
+    {
+      "case_id": "CRPF_GEN_04_SKEW_PYR_RENAMED",
+      "family_bucket": "angle_distance",
+      "title": "Hình chóp P.JKLM — đoạn vuông góc chung & đa phương án",
+      "planner_status": "GOAL_VERIFIED",
+      "renderable": true,
+      "hard_math_and_safety_passed": true,
+      "all_checks_passed": true,
+      "plans_count": 3,
+      "step_count": 6,
+      "object_count": 21,
+      "length_unit_effective": "a",
+      "unit_diagnostics": {
+        "frame_length_unit": "a",
+        "inferred_source_unit": "a",
+        "effective_display_unit": "a",
+        "source_unit_mismatch": false
+      },
+      "omitted_unnecessary_points": [],
+      "has_bisector_witness": false,
+      "has_dihedral_ray_witness": false,
+      "has_conclusion_word_or_category": false,
+      "l4_passed": true,
+      "continuity_passed": true,
+      "provenance_passed": true,
+      "multiplan_passed": true,
+      "student_zero_leak": true,
+      "validator_valid": true,
+      "validator_checks": {
+        "unit_fidelity": true,
+        "no_orphan_unexplained_points": true,
+        "point_provenance_and_visibility": true,
+        "step_monotonicity_and_continuity": true,
+        "no_banned_phrases_or_raw_ids": true,
+        "non_empty_visual_delta_per_step": true,
+        "sample_grade_three_level_copy": true,
+        "no_redundant_trailing_measure_step": true,
+        "exact_plane_face_classification": true,
+        "student_zero_answer_leak": true,
+        "witness_geometric_soundness": true
+      },
+      "validator_issues": [],
+      "editable_step_count": 3,
+      "rubric_total_score": 20,
+      "rubric_max_score": 20,
+      "plan_ms": 21.931,
+      "compile_total_ms": 41.161,
+      "validator_overhead_ms": 0.786,
+      "step_preview": [
+        {
+          "step_index": 0,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng hình vuông JKLM cạnh 4a.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 1,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Từ J dựng PJ vuông góc với (JKLM), PJ = 6a.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 2,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Nối P với K, L, M hoàn thiện hình chóp P.JKLM.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 3,
+          "pedagogical_category": "constructed",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng đường thẳng JL đi qua hai điểm phân biệt J và L.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 4,
+          "pedagogical_category": "auxiliary",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Hai đường thẳng PK và JL chéo nhau; xác định hai chân đường vuông góc chung P1 ∈ PK và P2 ∈ JL sao cho P1P2 ⊥ PK và P1P2 ⊥ JL.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 5,
+          "pedagogical_category": "auxiliary",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Nối đoạn vuông góc chung P1P2 (P1P2 ⊥ PK và P1P2 ⊥ JL) biểu diễn khoảng cách giữa PK và JL.",
+          "readout_ids": [
+            "kq_goal"
+          ],
+          "retired_ids": []
+        }
+      ],
+      "source_set": "crpf_generalization_12",
+      "before_step_count": 7,
+      "before_points": [
+        "J",
+        "K",
+        "L",
+        "M",
+        "P",
+        "P1_perp",
+        "P2_perp"
+      ]
+    },
+    {
+      "case_id": "CRPF_GEN_05_RTRI_CIRCUM_RENAMED",
+      "family_bucket": "multi_goal",
+      "title": "Hình chóp V.DEF đáy vuông tại E — tâm ngoại tiếp & mặt cầu",
+      "planner_status": "GOAL_VERIFIED",
+      "renderable": true,
+      "hard_math_and_safety_passed": true,
+      "all_checks_passed": true,
+      "plans_count": 1,
+      "step_count": 14,
+      "object_count": 30,
+      "length_unit_effective": "a",
+      "unit_diagnostics": {
+        "frame_length_unit": "a",
+        "inferred_source_unit": "a",
+        "effective_display_unit": "a",
+        "source_unit_mismatch": false
+      },
+      "omitted_unnecessary_points": [],
+      "has_bisector_witness": false,
+      "has_dihedral_ray_witness": false,
+      "has_conclusion_word_or_category": false,
+      "l4_passed": true,
+      "continuity_passed": true,
+      "provenance_passed": true,
+      "multiplan_passed": true,
+      "student_zero_leak": true,
+      "validator_valid": true,
+      "validator_checks": {
+        "unit_fidelity": true,
+        "no_orphan_unexplained_points": true,
+        "point_provenance_and_visibility": true,
+        "step_monotonicity_and_continuity": true,
+        "no_banned_phrases_or_raw_ids": true,
+        "non_empty_visual_delta_per_step": true,
+        "sample_grade_three_level_copy": true,
+        "no_redundant_trailing_measure_step": true,
+        "exact_plane_face_classification": true,
+        "student_zero_answer_leak": true,
+        "witness_geometric_soundness": true
+      },
+      "validator_issues": [],
+      "editable_step_count": 7,
+      "rubric_total_score": 20,
+      "rubric_max_score": 20,
+      "plan_ms": 239.753,
+      "compile_total_ms": 23.469,
+      "validator_overhead_ms": 1.235,
+      "step_preview": [
+        {
+          "step_index": 0,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng tam giác DEF vuông tại E, DE = 3a và EF = 4a.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 1,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Từ D dựng VD vuông góc với (DEF), VD = 12a.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 2,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Nối V với E, F hoàn thiện tứ diện V.DEF.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 3,
+          "pedagogical_category": "derived",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Xác định mặt phẳng phụ (VDE): vì EF ⊥ DE và EF ⊥ VD nên EF ⊥ (VDE).",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 4,
+          "pedagogical_category": "auxiliary",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Trong (VDE), kẻ DH ⊥ VE tại H; vì DH ⊂ (VDE) nên DH ⊥ EF, suy ra DH ⊥ (VEF).",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 5,
+          "pedagogical_category": "auxiliary",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Vì tam giác DEF vuông tại E, tâm đường tròn ngoại tiếp O là trung điểm cạnh huyền DF.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 6,
+          "pedagogical_category": "auxiliary",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Qua O dựng trục Δ vuông góc với đáy (DEF) (mọi điểm trên Δ cách đều các đỉnh trong (DEF)).",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 7,
+          "pedagogical_category": "auxiliary",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Lấy M là trung điểm của đoạn VF.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 8,
+          "pedagogical_category": "auxiliary",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng mặt phẳng trung trực (α) của đường thẳng VF đi qua trung điểm M và vuông góc với đường thẳng VF.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 9,
+          "pedagogical_category": "derived",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Kiểm chứng tâm M (nằm trên trục Δ và (α)) cách đều mọi đỉnh (D, E, F, V): MD = ME = MF = MV = R.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 10,
+          "pedagogical_category": "constructed",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng mặt cầu ngoại tiếp (S) có tâm M, đi qua mọi đỉnh (D, E, F, V).",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 11,
+          "pedagogical_category": "derived",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Tại E trên giao tuyến EF, dựng tia EV (trong (VEF)) và tia ED (trong (DEF)) cùng vuông góc với EF, tạo thành góc phẳng nhị diện ∠VED.",
+          "readout_ids": [
+            "kq_goal_1"
+          ],
+          "retired_ids": []
+        },
+        {
+          "step_index": 12,
+          "pedagogical_category": "derived",
+          "presentation_role": "OBSERVATION",
+          "learner_text": "Góc giữa hai mặt phẳng được xác định bởi góc phẳng ∠VED (tạo bởi tia EV và tia ED tại đỉnh E).",
+          "readout_ids": [
+            "kq_goal_2"
+          ],
+          "retired_ids": []
+        },
+        {
+          "step_index": 13,
+          "pedagogical_category": "derived",
+          "presentation_role": "OBSERVATION",
+          "learner_text": "Mặt cầu ngoại tiếp (S) có tâm M, bán kính R = MV đi qua mọi đỉnh của khối đa diện.",
+          "readout_ids": [
+            "kq_goal_3"
+          ],
+          "retired_ids": []
+        }
+      ],
+      "source_set": "crpf_generalization_12",
+      "before_step_count": 15,
+      "before_points": [
+        "D",
+        "E",
+        "F",
+        "H_D",
+        "M_V_F",
+        "O_base",
+        "V"
+      ]
+    },
+    {
+      "case_id": "CRPF_GEN_06_CONE_PAR_SEC_RENAMED",
+      "family_bucket": "curved_cone",
+      "title": "Hình nón đỉnh T tâm đáy P cắt (R) song song đáy — provenance & tâm P",
+      "planner_status": "GOAL_VERIFIED",
+      "renderable": true,
+      "hard_math_and_safety_passed": true,
+      "all_checks_passed": true,
+      "plans_count": 1,
+      "step_count": 13,
+      "object_count": 27,
+      "length_unit_effective": "1",
+      "unit_diagnostics": {
+        "frame_length_unit": "a",
+        "inferred_source_unit": "1",
+        "effective_display_unit": "1",
+        "source_unit_mismatch": true
+      },
+      "omitted_unnecessary_points": [],
+      "has_bisector_witness": true,
+      "has_dihedral_ray_witness": false,
+      "has_conclusion_word_or_category": false,
+      "l4_passed": true,
+      "continuity_passed": true,
+      "provenance_passed": true,
+      "multiplan_passed": true,
+      "student_zero_leak": true,
+      "validator_valid": true,
+      "validator_checks": {
+        "unit_fidelity": true,
+        "no_orphan_unexplained_points": true,
+        "point_provenance_and_visibility": true,
+        "step_monotonicity_and_continuity": true,
+        "no_banned_phrases_or_raw_ids": true,
+        "non_empty_visual_delta_per_step": true,
+        "sample_grade_three_level_copy": true,
+        "no_redundant_trailing_measure_step": true,
+        "exact_plane_face_classification": true,
+        "student_zero_answer_leak": true,
+        "witness_geometric_soundness": true
+      },
+      "validator_issues": [],
+      "editable_step_count": 5,
+      "rubric_total_score": 20,
+      "rubric_max_score": 20,
+      "plan_ms": 11.502,
+      "compile_total_ms": 14.985,
+      "validator_overhead_ms": 1.213,
+      "step_preview": [
+        {
+          "step_index": 0,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng đường tròn đáy tâm P, bán kính 3.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 1,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng TP vuông góc với mặt phẳng đáy, TP = 4.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 2,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Hoàn thiện hình nón đỉnh T, tâm đáy P.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 3,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Trên đường tròn đáy tâm P, lấy các điểm đại diện U, V, W theo giả thiết.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 4,
+          "pedagogical_category": "constructed",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Trong (TPU), dựng trung trực JM của TU cắt trục TP tại J, vẽ mặt cầu ngoại tiếp tâm J.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 5,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng mặt phẳng (R) song song với mặt phẳng đáy của hình nón.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 6,
+          "pedagogical_category": "derived",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Mặt phẳng (R) cắt hình nón theo đường tròn thiết diện song song đáy đi qua D, E, F (lần lượt là trung điểm các đường sinh TU, TV, TW).",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 7,
+          "pedagogical_category": "constructed",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Từ đỉnh hình nón và đường tròn thiết diện song song đáy, xác định khối nón nhỏ đồng dạng với hình nón ban đầu.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 8,
+          "pedagogical_category": "constructed",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Xác định mặt phẳng (TVW) đi qua ba điểm không thẳng hàng T, V, W.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 9,
+          "pedagogical_category": "auxiliary",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Từ U hạ đường vuông góc lên mặt phẳng (TVW), xác định hình chiếu H và đoạn vuông góc UH.",
+          "readout_ids": [
+            "kq_goal_1"
+          ],
+          "retired_ids": []
+        },
+        {
+          "step_index": 10,
+          "pedagogical_category": "derived",
+          "presentation_role": "OBSERVATION",
+          "learner_text": "Khối nón nhỏ đồng dạng và phần thiết diện song song đáy đã được xác định để đối chiếu tỉ số thể tích.",
+          "readout_ids": [
+            "kq_goal_2"
+          ],
+          "retired_ids": []
+        },
+        {
+          "step_index": 11,
+          "pedagogical_category": "derived",
+          "presentation_role": "OBSERVATION",
+          "learner_text": "Mặt cầu ngoại tiếp (S) có tâm J trên trục và bán kính JT đi qua đỉnh T và đường tròn đáy của hình nón.",
+          "readout_ids": [
+            "kq_goal_3"
+          ],
+          "retired_ids": []
+        },
+        {
+          "step_index": 12,
+          "pedagogical_category": "derived",
+          "presentation_role": "OBSERVATION",
+          "learner_text": "Đoạn vuông góc UH biểu diễn khoảng cách từ điểm U đến mặt phẳng (TVW).",
+          "readout_ids": [
+            "kq_goal_4"
+          ],
+          "retired_ids": []
+        }
+      ],
+      "source_set": "crpf_generalization_12",
+      "before_step_count": 14,
+      "before_points": [
+        "D",
+        "E",
+        "F",
+        "H_U",
+        "J",
+        "P",
+        "T",
+        "U",
+        "V",
+        "W"
+      ]
+    },
+    {
+      "case_id": "CRPF_GEN_07_CYL_AXIAL_RENAMED",
+      "family_bucket": "curved_cylinder",
+      "title": "Hình trụ hai đáy I, I' & mặt cắt song song trục (UVW)",
+      "planner_status": "GOAL_VERIFIED",
+      "renderable": true,
+      "hard_math_and_safety_passed": true,
+      "all_checks_passed": true,
+      "plans_count": 1,
+      "step_count": 8,
+      "object_count": 16,
+      "length_unit_effective": "1",
+      "unit_diagnostics": {
+        "frame_length_unit": "a",
+        "inferred_source_unit": "1",
+        "effective_display_unit": "1",
+        "source_unit_mismatch": true
+      },
+      "omitted_unnecessary_points": [
+        "Z"
+      ],
+      "has_bisector_witness": false,
+      "has_dihedral_ray_witness": false,
+      "has_conclusion_word_or_category": false,
+      "l4_passed": true,
+      "continuity_passed": true,
+      "provenance_passed": true,
+      "multiplan_passed": true,
+      "student_zero_leak": true,
+      "validator_valid": true,
+      "validator_checks": {
+        "unit_fidelity": true,
+        "no_orphan_unexplained_points": true,
+        "point_provenance_and_visibility": true,
+        "step_monotonicity_and_continuity": true,
+        "no_banned_phrases_or_raw_ids": true,
+        "non_empty_visual_delta_per_step": true,
+        "sample_grade_three_level_copy": true,
+        "no_redundant_trailing_measure_step": true,
+        "exact_plane_face_classification": true,
+        "student_zero_answer_leak": true,
+        "witness_geometric_soundness": true
+      },
+      "validator_issues": [],
+      "editable_step_count": 2,
+      "rubric_total_score": 20,
+      "rubric_max_score": 20,
+      "plan_ms": 7.816,
+      "compile_total_ms": 9.517,
+      "validator_overhead_ms": 0.74,
+      "step_preview": [
+        {
+          "step_index": 0,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng đường tròn đáy dưới tâm I, bán kính 5.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 1,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng trục II' vuông góc đáy, II' = 8 và đường tròn đáy trên tâm I'.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 2,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Hoàn thiện hình trụ hai đáy tâm I và I'.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 3,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng mặt phẳng cắt (UVW) song song với trục II', xác định U, V trên đường tròn đáy tâm I và W trên đường tròn đáy tâm I'.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 4,
+          "pedagogical_category": "auxiliary",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Gọi H là trung điểm dây cung UV: vì IH ⊥ UV và IH ⊥ II' nên IH ⊥ (UVW).",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 5,
+          "pedagogical_category": "derived",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Mặt phẳng (UVW) song song với trục cắt hình trụ theo thiết diện hình chữ nhật gồm hai đường sinh và hai dây cung đáy.",
+          "readout_ids": [
+            "kq_goal_1"
+          ],
+          "retired_ids": []
+        },
+        {
+          "step_index": 6,
+          "pedagogical_category": "derived",
+          "presentation_role": "OBSERVATION",
+          "learner_text": "Xác định bán kính đáy và đường sinh trên hình trụ tâm I, I'.",
+          "readout_ids": [
+            "kq_goal_2"
+          ],
+          "retired_ids": []
+        },
+        {
+          "step_index": 7,
+          "pedagogical_category": "derived",
+          "presentation_role": "OBSERVATION",
+          "learner_text": "Đoạn vuông góc IH biểu diễn khoảng cách từ điểm I đến mặt phẳng (UVW).",
+          "readout_ids": [
+            "kq_goal_3"
+          ],
+          "retired_ids": []
+        }
+      ],
+      "source_set": "crpf_generalization_12",
+      "before_step_count": 10,
+      "before_points": [
+        "H_I",
+        "I",
+        "Ip",
+        "U",
+        "V",
+        "W",
+        "Z"
+      ]
+    },
+    {
+      "case_id": "CRPF_GEN_08_PAR_SEC_RENAMED",
+      "family_bucket": "section",
+      "title": "Hình chóp P.QRTU — thiết diện song song đáy tuần tự",
+      "planner_status": "GOAL_VERIFIED",
+      "renderable": true,
+      "hard_math_and_safety_passed": true,
+      "all_checks_passed": true,
+      "plans_count": 1,
+      "step_count": 10,
+      "object_count": 27,
+      "length_unit_effective": "a",
+      "unit_diagnostics": {
+        "frame_length_unit": "a",
+        "inferred_source_unit": "a",
+        "effective_display_unit": "a",
+        "source_unit_mismatch": false
+      },
+      "omitted_unnecessary_points": [],
+      "has_bisector_witness": false,
+      "has_dihedral_ray_witness": false,
+      "has_conclusion_word_or_category": false,
+      "l4_passed": true,
+      "continuity_passed": true,
+      "provenance_passed": true,
+      "multiplan_passed": true,
+      "student_zero_leak": true,
+      "validator_valid": true,
+      "validator_checks": {
+        "unit_fidelity": true,
+        "no_orphan_unexplained_points": true,
+        "point_provenance_and_visibility": true,
+        "step_monotonicity_and_continuity": true,
+        "no_banned_phrases_or_raw_ids": true,
+        "non_empty_visual_delta_per_step": true,
+        "sample_grade_three_level_copy": true,
+        "no_redundant_trailing_measure_step": true,
+        "exact_plane_face_classification": true,
+        "student_zero_answer_leak": true,
+        "witness_geometric_soundness": true
+      },
+      "validator_issues": [],
+      "editable_step_count": 7,
+      "rubric_total_score": 20,
+      "rubric_max_score": 20,
+      "plan_ms": 6.345,
+      "compile_total_ms": 21.645,
+      "validator_overhead_ms": 1.23,
+      "step_preview": [
+        {
+          "step_index": 0,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng hình vuông QRTU cạnh 2a.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 1,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Từ Q dựng PQ vuông góc với (QRTU), PQ = 4a.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 2,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Nối P với R, T, U hoàn thiện hình chóp P.QRTU.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 3,
+          "pedagogical_category": "constructed",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Lấy K là trung điểm của đoạn PQ.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 4,
+          "pedagogical_category": "constructed",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Qua K dựng mặt phẳng (α) song song với đáy (QRTU).",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 5,
+          "pedagogical_category": "derived",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Trong mặt phẳng (PQR), qua K kẻ đường thẳng song song với QR cắt cạnh RP tại H (nối KH).",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 6,
+          "pedagogical_category": "derived",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Trong mặt phẳng (PRT), qua H kẻ đường thẳng song song với RT cắt cạnh TP tại I (nối HI).",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 7,
+          "pedagogical_category": "derived",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Trong mặt phẳng (PTU), qua I kẻ đường thẳng song song với TU cắt cạnh UP tại M (nối IM).",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 8,
+          "pedagogical_category": "derived",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Trên mặt (PUQ), nối đoạn giao tuyến MK.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 9,
+          "pedagogical_category": "derived",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Hoàn thiện thiết diện KHIM.",
+          "readout_ids": [
+            "kq_goal"
+          ],
+          "retired_ids": []
+        }
+      ],
+      "source_set": "crpf_generalization_12",
+      "before_step_count": 11,
+      "before_points": [
+        "K",
+        "P",
+        "Q",
+        "R",
+        "T",
+        "U",
+        "sec_goal_pt_1",
+        "sec_goal_pt_2",
+        "sec_goal_pt_3"
+      ]
+    },
+    {
+      "case_id": "CRPF_GEN_09_OBLIQUE_FOOT_INTERIOR",
+      "family_bucket": "pyramid",
+      "title": "Hình chóp S.ABC đáy cân — chân đường vuông góc nằm trên trung điểm cạnh đáy",
+      "planner_status": "GOAL_VERIFIED",
+      "renderable": true,
+      "hard_math_and_safety_passed": true,
+      "all_checks_passed": true,
+      "plans_count": 3,
+      "step_count": 5,
+      "object_count": 19,
+      "length_unit_effective": "a",
+      "unit_diagnostics": {
+        "frame_length_unit": "a",
+        "inferred_source_unit": "a",
+        "effective_display_unit": "a",
+        "source_unit_mismatch": false
+      },
+      "omitted_unnecessary_points": [],
+      "has_bisector_witness": false,
+      "has_dihedral_ray_witness": false,
+      "has_conclusion_word_or_category": false,
+      "l4_passed": true,
+      "continuity_passed": true,
+      "provenance_passed": true,
+      "multiplan_passed": true,
+      "student_zero_leak": true,
+      "validator_valid": true,
+      "validator_checks": {
+        "unit_fidelity": true,
+        "no_orphan_unexplained_points": true,
+        "point_provenance_and_visibility": true,
+        "step_monotonicity_and_continuity": true,
+        "no_banned_phrases_or_raw_ids": true,
+        "non_empty_visual_delta_per_step": true,
+        "sample_grade_three_level_copy": true,
+        "no_redundant_trailing_measure_step": true,
+        "exact_plane_face_classification": true,
+        "student_zero_answer_leak": true,
+        "witness_geometric_soundness": true
+      },
+      "validator_issues": [],
+      "editable_step_count": 2,
+      "rubric_total_score": 20,
+      "rubric_max_score": 20,
+      "plan_ms": 46.046,
+      "compile_total_ms": 36.809,
+      "validator_overhead_ms": 0.67,
+      "step_preview": [
+        {
+          "step_index": 0,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng tam giác cân ABC (AB = 5a, BC = 6a, CA = 5a).",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 1,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Từ A dựng SA vuông góc với (ABC), SA = 4a.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 2,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Nối S với B, C hoàn thiện tứ diện S.ABC.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 3,
+          "pedagogical_category": "auxiliary",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Từ A kẻ AM ⊥ BC tại M (trung điểm BC), nối SM; vì BC ⊥ AM và BC ⊥ SA nên BC ⊥ (SAM).",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 4,
+          "pedagogical_category": "auxiliary",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Trong (SAM), kẻ AH ⊥ SM tại H; vì AH ⊂ (SAM) nên AH ⊥ BC, suy ra AH ⊥ (SBC).",
+          "readout_ids": [
+            "kq_goal"
+          ],
+          "retired_ids": []
+        }
+      ],
+      "source_set": "crpf_generalization_12",
+      "before_step_count": 6,
+      "before_points": [
+        "A",
+        "B",
+        "C",
+        "H_A",
+        "S",
+        "aux_base_foot_M"
+      ]
+    },
+    {
+      "case_id": "CRPF_GEN_10_PRISM_DIHEDRAL_RENAMED",
+      "family_bucket": "prism_cuboid",
+      "title": "Lăng trụ tam giác đều PQR.P'Q'R' — nhị diện & giữ nguyên cạnh đề",
+      "planner_status": "GOAL_VERIFIED",
+      "renderable": true,
+      "hard_math_and_safety_passed": true,
+      "all_checks_passed": true,
+      "plans_count": 3,
+      "step_count": 5,
+      "object_count": 28,
+      "length_unit_effective": "a",
+      "unit_diagnostics": {
+        "frame_length_unit": "a",
+        "inferred_source_unit": "a",
+        "effective_display_unit": "a",
+        "source_unit_mismatch": false
+      },
+      "omitted_unnecessary_points": [],
+      "has_bisector_witness": false,
+      "has_dihedral_ray_witness": true,
+      "has_conclusion_word_or_category": false,
+      "l4_passed": true,
+      "continuity_passed": true,
+      "provenance_passed": true,
+      "multiplan_passed": true,
+      "student_zero_leak": true,
+      "validator_valid": true,
+      "validator_checks": {
+        "unit_fidelity": true,
+        "no_orphan_unexplained_points": true,
+        "point_provenance_and_visibility": true,
+        "step_monotonicity_and_continuity": true,
+        "no_banned_phrases_or_raw_ids": true,
+        "non_empty_visual_delta_per_step": true,
+        "sample_grade_three_level_copy": true,
+        "no_redundant_trailing_measure_step": true,
+        "exact_plane_face_classification": true,
+        "student_zero_answer_leak": true,
+        "witness_geometric_soundness": true
+      },
+      "validator_issues": [],
+      "editable_step_count": 2,
+      "rubric_total_score": 20,
+      "rubric_max_score": 20,
+      "plan_ms": 44.49,
+      "compile_total_ms": 45.988,
+      "validator_overhead_ms": 0.921,
+      "step_preview": [
+        {
+          "step_index": 0,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng tam giác đều PQR cạnh 2a.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 1,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng các cạnh bên PP', QQ', RR' (vuông góc với mặt đáy, PP' = 3a).",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 2,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng đáy trên P'Q'R' song song và bằng đáy dưới PQR, hoàn thiện hình lăng trụ đứng PQR.P'Q'R'.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 3,
+          "pedagogical_category": "constructed",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Xác định mặt phẳng (P'QR) đi qua ba điểm không thẳng hàng P', Q, R.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 4,
+          "pedagogical_category": "constructed",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Lấy M trên QR; dựng tia MP' ⊥ QR trong (P'QR) và tia MP ⊥ QR trong (PQR) để dựng góc phẳng nhị diện ∠P'MP.",
+          "readout_ids": [
+            "kq_goal"
+          ],
+          "retired_ids": []
+        }
+      ],
+      "source_set": "crpf_generalization_12",
+      "before_step_count": 6,
+      "before_points": [
+        "P",
+        "P'",
+        "Q",
+        "Q'",
+        "R",
+        "R'"
+      ]
+    },
+    {
+      "case_id": "CRPF_GEN_11_RATIO_POINT_TWO_THIRDS",
+      "family_bucket": "derived_point",
+      "title": "Điểm L chia đoạn SA theo tỉ số 2/3 & khoảng cách L đến CD",
+      "planner_status": "GOAL_VERIFIED",
+      "renderable": true,
+      "hard_math_and_safety_passed": true,
+      "all_checks_passed": true,
+      "plans_count": 3,
+      "step_count": 5,
+      "object_count": 20,
+      "length_unit_effective": "a",
+      "unit_diagnostics": {
+        "frame_length_unit": "a",
+        "inferred_source_unit": "a",
+        "effective_display_unit": "a",
+        "source_unit_mismatch": false
+      },
+      "omitted_unnecessary_points": [],
+      "has_bisector_witness": false,
+      "has_dihedral_ray_witness": false,
+      "has_conclusion_word_or_category": false,
+      "l4_passed": true,
+      "continuity_passed": true,
+      "provenance_passed": true,
+      "multiplan_passed": true,
+      "student_zero_leak": true,
+      "validator_valid": true,
+      "validator_checks": {
+        "unit_fidelity": true,
+        "no_orphan_unexplained_points": true,
+        "point_provenance_and_visibility": true,
+        "step_monotonicity_and_continuity": true,
+        "no_banned_phrases_or_raw_ids": true,
+        "non_empty_visual_delta_per_step": true,
+        "sample_grade_three_level_copy": true,
+        "no_redundant_trailing_measure_step": true,
+        "exact_plane_face_classification": true,
+        "student_zero_answer_leak": true,
+        "witness_geometric_soundness": true
+      },
+      "validator_issues": [],
+      "editable_step_count": 2,
+      "rubric_total_score": 20,
+      "rubric_max_score": 20,
+      "plan_ms": 26.514,
+      "compile_total_ms": 29.893,
+      "validator_overhead_ms": 0.827,
+      "step_preview": [
+        {
+          "step_index": 0,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng hình chữ nhật ABCD với AB = 4a, AD = 6a.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 1,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Từ A dựng SA vuông góc với (ABCD), SA = 8a.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 2,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Nối S với B, C, D hoàn thiện hình chóp S.ABCD.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 3,
+          "pedagogical_category": "constructed",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Lấy điểm L trên đoạn SA sao cho SL = (2/3)SA.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 4,
+          "pedagogical_category": "constructed",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Từ L hạ đường vuông góc tới đường thẳng CD, xác định hình chiếu D và đoạn vuông góc LD.",
+          "readout_ids": [
+            "kq_goal"
+          ],
+          "retired_ids": []
+        }
+      ],
+      "source_set": "crpf_generalization_12",
+      "before_step_count": 6,
+      "before_points": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "L",
+        "S"
+      ]
+    },
+    {
+      "case_id": "CRPF_GEN_12_SPHERE_SEC_RENAMED",
+      "family_bucket": "curved_sphere",
+      "title": "Mặt cầu tâm J bán kính 10 cắt (R) cách tâm d = 6",
+      "planner_status": "GOAL_VERIFIED",
+      "renderable": true,
+      "hard_math_and_safety_passed": true,
+      "all_checks_passed": true,
+      "plans_count": 1,
+      "step_count": 3,
+      "object_count": 12,
+      "length_unit_effective": "1",
+      "unit_diagnostics": {
+        "frame_length_unit": "1",
+        "inferred_source_unit": "1",
+        "effective_display_unit": "1",
+        "source_unit_mismatch": false
+      },
+      "omitted_unnecessary_points": [],
+      "has_bisector_witness": false,
+      "has_dihedral_ray_witness": false,
+      "has_conclusion_word_or_category": false,
+      "l4_passed": true,
+      "continuity_passed": true,
+      "provenance_passed": true,
+      "multiplan_passed": true,
+      "student_zero_leak": true,
+      "validator_valid": true,
+      "validator_checks": {
+        "unit_fidelity": true,
+        "no_orphan_unexplained_points": true,
+        "point_provenance_and_visibility": true,
+        "step_monotonicity_and_continuity": true,
+        "no_banned_phrases_or_raw_ids": true,
+        "non_empty_visual_delta_per_step": true,
+        "sample_grade_three_level_copy": true,
+        "no_redundant_trailing_measure_step": true,
+        "exact_plane_face_classification": true,
+        "student_zero_answer_leak": true,
+        "witness_geometric_soundness": true
+      },
+      "validator_issues": [],
+      "editable_step_count": 1,
+      "rubric_total_score": 20,
+      "rubric_max_score": 20,
+      "plan_ms": 3.228,
+      "compile_total_ms": 6.136,
+      "validator_overhead_ms": 0.601,
+      "step_preview": [
+        {
+          "step_index": 0,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng mặt cầu (S) tâm J, bán kính R = 10.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 1,
+          "pedagogical_category": "given",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Dựng mặt phẳng cắt (R) theo giả thiết.",
+          "readout_ids": [],
+          "retired_ids": []
+        },
+        {
+          "step_index": 2,
+          "pedagogical_category": "constructed",
+          "presentation_role": "CONSTRUCTION",
+          "learner_text": "Hạ JH vuông góc (R) tại H để dựng đường tròn giao tuyến (C) tâm H và lấy M trên đường tròn để dựng tam giác vuông JHM.",
+          "readout_ids": [
+            "kq_goal"
+          ],
+          "retired_ids": []
+        }
+      ],
+      "source_set": "crpf_generalization_12",
+      "before_step_count": 4,
+      "before_points": [
+        "H_sph",
+        "J",
+        "sph_main__ref_pt",
+        "sph_rim_M"
+      ]
+    }
+  ]
+}

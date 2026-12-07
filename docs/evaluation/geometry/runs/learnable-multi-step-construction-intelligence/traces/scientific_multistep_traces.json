@@ -1,0 +1,1034 @@
+{
+  "schema_version": "scientific-multistep-traces/1",
+  "generated_at_utc": "2026-12-02T10:36:02.959533+00:00",
+  "epistemic_separation": {
+    "policy_score": "Heuristic priority offset beta*(-log softmax); NEVER mathematical proof.",
+    "counterfactual_evidence": "Bounded continuation comparison under fixed SearchBudget (BEST_FOUND_UNDER_DEFINED_BUDGET).",
+    "exact_proof": "Exact Kernel (Fraction/Gram Metric) + L0-L4 verifier with strict node replay."
+  },
+  "traces_count": 5,
+  "traces": [
+    {
+      "problem_id": "ms_final_eval_F10_rhombus_pyramid_perp_edge_001",
+      "split": "ms_final_eval",
+      "structural_family": "F10_rhombus_pyramid_perp_edge",
+      "stratum": "Policy_sensitive",
+      "goals": [
+        "distance_point_plane"
+      ],
+      "m0_summary": {
+        "status": "GOAL_VERIFIED",
+        "fp_exp": null,
+        "tot_exp": 200,
+        "answer": "a/2"
+      },
+      "adaptive_ms_v1_summary": {
+        "status": "GOAL_VERIFIED",
+        "fp_exp": null,
+        "tot_exp": 200,
+        "policy_calls": 0,
+        "policy_skips": 2,
+        "shared_intermediate_nodes_across_goals": [],
+        "answer": "a/2"
+      },
+      "mathematical_verification_l0_l4": {
+        "passed": true,
+        "levels": {
+          "L0": {
+            "passed": true,
+            "detail": "Graph schema, node types, and DAG invariants valid."
+          },
+          "L1": {
+            "passed": true,
+            "detail": "SPD Gram metric verified (Sylvester criterion) and all node preconditions satisfied."
+          },
+          "L2": {
+            "passed": true,
+            "detail": "Algebraically re-executed and verified 2 construction/derived-relation nodes."
+          },
+          "L3": {
+            "passed": true,
+            "detail": "All GOAL nodes carry verified witness construction and exact rational/radical value."
+          },
+          "L4": {
+            "passed": true,
+            "detail": "Scene3D cumulative construction continuity validated with 0 issues."
+          }
+        },
+        "semantic_note": "L0-L4 exact Kernel verification certifies mathematical validity; learned policy scores are strictly non-authoritative search heuristics."
+      },
+      "step_by_step_trace": [
+        {
+          "step_index": 0,
+          "proof_node_id": "n_step_1_0_midpoint_segment",
+          "state_sig": "ab5f0a7a9ece496962e7a80c",
+          "depth": 0,
+          "unmet_goals": [
+            "distance_point_plane"
+          ],
+          "valid_candidates_count": 1,
+          "top_candidates": [
+            {
+              "idx": 0,
+              "operator_id": "op.midpoint_segment",
+              "origin": "DERIVED_OBJECT",
+              "policy_score": -11.6084,
+              "v3_g5": {
+                "v3_cand_enables_unmet_goal_prereq": 0.0,
+                "v3_seg_gram_right_angle_subtended_frac": 0.0,
+                "v3_seg_midpoint_on_aux_line": 0.0,
+                "v3_shared_unmet_goal_prereq_score": 0.0,
+                "v3_reuses_verified_perp_or_parallel": 1.0,
+                "v3_cand_redundant_with_state": 0.0,
+                "v3_unmet_prereq_gap_norm": 0.0,
+                "v3_cand_multi_goal_bridge": 0.0
+              }
+            }
+          ],
+          "selected_action": {
+            "idx": 0,
+            "operator_id": "op.midpoint_segment",
+            "input_slots": {
+              "a": "V",
+              "b": "P"
+            },
+            "policy_score": -11.6084
+          },
+          "symbolic_transition": {
+            "new_objects": [
+              "M"
+            ],
+            "new_relation_kinds": [
+              "collinear_on_segment"
+            ]
+          },
+          "counterfactual_sibling_evidence": []
+        },
+        {
+          "step_index": 1,
+          "proof_node_id": "n_step_2_0_project_point_to_plane",
+          "state_sig": "1a0a4920ba082d53340cae6c",
+          "depth": 1,
+          "unmet_goals": [
+            "distance_point_plane"
+          ],
+          "valid_candidates_count": 3,
+          "top_candidates": [
+            {
+              "idx": 0,
+              "operator_id": "op.project_point_to_plane",
+              "origin": "DERIVED_OBJECT",
+              "policy_score": -2.3782,
+              "v3_g5": {
+                "v3_cand_enables_unmet_goal_prereq": 0.0,
+                "v3_seg_gram_right_angle_subtended_frac": 0.0,
+                "v3_seg_midpoint_on_aux_line": 0.0,
+                "v3_shared_unmet_goal_prereq_score": 0.0,
+                "v3_reuses_verified_perp_or_parallel": 1.0,
+                "v3_cand_redundant_with_state": 1.0,
+                "v3_unmet_prereq_gap_norm": 0.0,
+                "v3_cand_multi_goal_bridge": 0.0
+              }
+            },
+            {
+              "idx": 1,
+              "operator_id": "op.project_point_to_line",
+              "origin": "AUXILIARY_CONSTRUCTION",
+              "policy_score": -19.2203,
+              "v3_g5": {
+                "v3_cand_enables_unmet_goal_prereq": 0.0,
+                "v3_seg_gram_right_angle_subtended_frac": 0.0,
+                "v3_seg_midpoint_on_aux_line": 0.0,
+                "v3_shared_unmet_goal_prereq_score": 0.0,
+                "v3_reuses_verified_perp_or_parallel": 0.0,
+                "v3_cand_redundant_with_state": 0.0,
+                "v3_unmet_prereq_gap_norm": 0.0,
+                "v3_cand_multi_goal_bridge": 0.0
+              }
+            },
+            {
+              "idx": 2,
+              "operator_id": "op.project_point_to_line",
+              "origin": "AUXILIARY_CONSTRUCTION",
+              "policy_score": -19.2203,
+              "v3_g5": {
+                "v3_cand_enables_unmet_goal_prereq": 0.0,
+                "v3_seg_gram_right_angle_subtended_frac": 0.0,
+                "v3_seg_midpoint_on_aux_line": 0.0,
+                "v3_shared_unmet_goal_prereq_score": 0.0,
+                "v3_reuses_verified_perp_or_parallel": 0.0,
+                "v3_cand_redundant_with_state": 0.0,
+                "v3_unmet_prereq_gap_norm": 0.0,
+                "v3_cand_multi_goal_bridge": 0.0
+              }
+            }
+          ],
+          "selected_action": {
+            "idx": 0,
+            "operator_id": "op.project_point_to_plane",
+            "input_slots": {
+              "point": "M",
+              "plane": "day_PYXQ"
+            },
+            "policy_score": -2.3782
+          },
+          "symbolic_transition": {
+            "new_objects": [
+              "seg_M_P"
+            ],
+            "new_relation_kinds": [
+              "perp_point_plane_witness"
+            ]
+          },
+          "counterfactual_sibling_evidence": []
+        }
+      ]
+    },
+    {
+      "problem_id": "ms_final_eval_F3_regular_tri_prism_000",
+      "split": "ms_final_eval",
+      "structural_family": "F3_regular_tri_prism",
+      "stratum": "Multi_goal_hard",
+      "goals": [
+        "angle_plane_plane",
+        "solid_volume"
+      ],
+      "m0_summary": {
+        "status": "GOAL_VERIFIED",
+        "fp_exp": null,
+        "tot_exp": 34,
+        "answer": "cos²=3/7"
+      },
+      "adaptive_ms_v1_summary": {
+        "status": "GOAL_VERIFIED",
+        "fp_exp": null,
+        "tot_exp": 34,
+        "policy_calls": 1,
+        "policy_skips": 3,
+        "shared_intermediate_nodes_across_goals": [],
+        "answer": "cos²=3/7"
+      },
+      "mathematical_verification_l0_l4": {
+        "passed": true,
+        "levels": {
+          "L0": {
+            "passed": true,
+            "detail": "Graph schema, node types, and DAG invariants valid."
+          },
+          "L1": {
+            "passed": true,
+            "detail": "SPD Gram metric verified (Sylvester criterion) and all node preconditions satisfied."
+          },
+          "L2": {
+            "passed": true,
+            "detail": "Algebraically re-executed and verified 3 construction/derived-relation nodes."
+          },
+          "L3": {
+            "passed": true,
+            "detail": "All GOAL nodes carry verified witness construction and exact rational/radical value."
+          },
+          "L4": {
+            "passed": true,
+            "detail": "Scene3D cumulative construction continuity validated with 0 issues."
+          }
+        },
+        "semantic_note": "L0-L4 exact Kernel verification certifies mathematical validity; learned policy scores are strictly non-authoritative search heuristics."
+      },
+      "step_by_step_trace": [
+        {
+          "step_index": 0,
+          "proof_node_id": "n_step_1_1_project_point_to_plane",
+          "state_sig": "a734fd81324cc1c1e98a6abe",
+          "depth": 0,
+          "unmet_goals": [
+            "angle_plane_plane",
+            "solid_volume"
+          ],
+          "valid_candidates_count": 3,
+          "top_candidates": [
+            {
+              "idx": 1,
+              "operator_id": "op.project_point_to_plane",
+              "origin": "DERIVED_OBJECT",
+              "policy_score": 18.2076,
+              "v3_g5": {
+                "v3_cand_enables_unmet_goal_prereq": 1.0,
+                "v3_seg_gram_right_angle_subtended_frac": 0.0,
+                "v3_seg_midpoint_on_aux_line": 0.0,
+                "v3_shared_unmet_goal_prereq_score": 0.6667,
+                "v3_reuses_verified_perp_or_parallel": 0.0,
+                "v3_cand_redundant_with_state": 0.0,
+                "v3_unmet_prereq_gap_norm": 1.0,
+                "v3_cand_multi_goal_bridge": 1.0
+              }
+            },
+            {
+              "idx": 2,
+              "operator_id": "op.project_point_to_line",
+              "origin": "AUXILIARY_CONSTRUCTION",
+              "policy_score": 7.742,
+              "v3_g5": {
+                "v3_cand_enables_unmet_goal_prereq": 1.0,
+                "v3_seg_gram_right_angle_subtended_frac": 0.0,
+                "v3_seg_midpoint_on_aux_line": 0.0,
+                "v3_shared_unmet_goal_prereq_score": 0.6667,
+                "v3_reuses_verified_perp_or_parallel": 0.0,
+                "v3_cand_redundant_with_state": 0.0,
+                "v3_unmet_prereq_gap_norm": 1.0,
+                "v3_cand_multi_goal_bridge": 1.0
+              }
+            },
+            {
+              "idx": 0,
+              "operator_id": "op.plane_through_three_points",
+              "origin": "DERIVED_OBJECT",
+              "policy_score": 0.5522,
+              "v3_g5": {
+                "v3_cand_enables_unmet_goal_prereq": 0.0,
+                "v3_seg_gram_right_angle_subtended_frac": 0.0,
+                "v3_seg_midpoint_on_aux_line": 0.0,
+                "v3_shared_unmet_goal_prereq_score": 0.6667,
+                "v3_reuses_verified_perp_or_parallel": 0.0,
+                "v3_cand_redundant_with_state": 1.0,
+                "v3_unmet_prereq_gap_norm": 1.0,
+                "v3_cand_multi_goal_bridge": 1.0
+              }
+            }
+          ],
+          "selected_action": {
+            "idx": 1,
+            "operator_id": "op.project_point_to_plane",
+            "input_slots": {
+              "point": "Y'",
+              "plane": "day_YQU"
+            },
+            "policy_score": 18.2076
+          },
+          "symbolic_transition": {
+            "new_objects": [],
+            "new_relation_kinds": [
+              "perp_line_plane",
+              "perp_point_plane_witness"
+            ]
+          },
+          "counterfactual_sibling_evidence": [
+            {
+              "cand_idx": 1,
+              "operator_id": "op.project_point_to_plane",
+              "input_slots": {
+                "point": "Y'",
+                "plane": "day_YQU"
+              },
+              "policy_score": 18.2076,
+              "rollout_solved": true,
+              "rem_ops": 4,
+              "rem_aux_delta": 3,
+              "label_certainty": "BEST_FOUND_UNDER_DEFINED_BUDGET"
+            },
+            {
+              "cand_idx": 2,
+              "operator_id": "op.project_point_to_line",
+              "input_slots": {
+                "point": "Y'",
+                "line": "ln_Q_U"
+              },
+              "policy_score": 7.742,
+              "rollout_solved": false,
+              "rem_ops": null,
+              "rem_aux_delta": null,
+              "label_certainty": "BEST_FOUND_UNDER_DEFINED_BUDGET"
+            },
+            {
+              "cand_idx": 0,
+              "operator_id": "op.plane_through_three_points",
+              "input_slots": {
+                "a": "Y'",
+                "b": "Q",
+                "c": "U"
+              },
+              "policy_score": 0.5522,
+              "rollout_solved": true,
+              "rem_ops": 4,
+              "rem_aux_delta": 3,
+              "label_certainty": "BEST_FOUND_UNDER_DEFINED_BUDGET"
+            }
+          ]
+        },
+        {
+          "step_index": 1,
+          "proof_node_id": "n_step_2_0_plane_through_three_points",
+          "state_sig": "412ff0e8ebfc2856a5da9b77",
+          "depth": 1,
+          "unmet_goals": [
+            "angle_plane_plane"
+          ],
+          "valid_candidates_count": 1,
+          "top_candidates": [
+            {
+              "idx": 0,
+              "operator_id": "op.plane_through_three_points",
+              "origin": "DERIVED_OBJECT",
+              "policy_score": -26.3031,
+              "v3_g5": {
+                "v3_cand_enables_unmet_goal_prereq": 0.0,
+                "v3_seg_gram_right_angle_subtended_frac": 0.0,
+                "v3_seg_midpoint_on_aux_line": 0.0,
+                "v3_shared_unmet_goal_prereq_score": 0.0,
+                "v3_reuses_verified_perp_or_parallel": 1.0,
+                "v3_cand_redundant_with_state": 1.0,
+                "v3_unmet_prereq_gap_norm": 1.0,
+                "v3_cand_multi_goal_bridge": 0.0
+              }
+            }
+          ],
+          "selected_action": {
+            "idx": 0,
+            "operator_id": "op.plane_through_three_points",
+            "input_slots": {
+              "a": "Y'",
+              "b": "Q",
+              "c": "U"
+            },
+            "policy_score": -26.3031
+          },
+          "symbolic_transition": {
+            "new_objects": [
+              "mp_target_1"
+            ],
+            "new_relation_kinds": [
+              "line_in_plane",
+              "point_on_plane"
+            ]
+          },
+          "counterfactual_sibling_evidence": []
+        }
+      ]
+    },
+    {
+      "problem_id": "MS_SH_F25_oblique_rect_prism_00",
+      "split": "ms_structural_holdout",
+      "structural_family": "F25_oblique_rect_prism",
+      "stratum": "Multi_goal_hard",
+      "goals": [
+        "distance_point_plane",
+        "angle_plane_plane"
+      ],
+      "m0_summary": {
+        "status": "GOAL_VERIFIED",
+        "fp_exp": null,
+        "tot_exp": 10,
+        "answer": "10a√66/33"
+      },
+      "adaptive_ms_v1_summary": {
+        "status": "GOAL_VERIFIED",
+        "fp_exp": null,
+        "tot_exp": 14,
+        "policy_calls": 2,
+        "policy_skips": 3,
+        "shared_intermediate_nodes_across_goals": [
+          "n_step_1_0_plane_through_three_points"
+        ],
+        "answer": "10a√66/33"
+      },
+      "mathematical_verification_l0_l4": {
+        "passed": true,
+        "levels": {
+          "L0": {
+            "passed": true,
+            "detail": "Graph schema, node types, and DAG invariants valid."
+          },
+          "L1": {
+            "passed": true,
+            "detail": "SPD Gram metric verified (Sylvester criterion) and all node preconditions satisfied."
+          },
+          "L2": {
+            "passed": true,
+            "detail": "Algebraically re-executed and verified 5 construction/derived-relation nodes."
+          },
+          "L3": {
+            "passed": true,
+            "detail": "All GOAL nodes carry verified witness construction and exact rational/radical value."
+          },
+          "L4": {
+            "passed": true,
+            "detail": "Scene3D cumulative construction continuity validated with 0 issues."
+          }
+        },
+        "semantic_note": "L0-L4 exact Kernel verification certifies mathematical validity; learned policy scores are strictly non-authoritative search heuristics."
+      },
+      "step_by_step_trace": [
+        {
+          "step_index": 0,
+          "proof_node_id": "n_step_1_0_plane_through_three_points",
+          "state_sig": "a9668bda9715fb4fca28dcdc",
+          "depth": 0,
+          "unmet_goals": [
+            "distance_point_plane",
+            "angle_plane_plane"
+          ],
+          "valid_candidates_count": 2,
+          "top_candidates": [
+            {
+              "idx": 0,
+              "operator_id": "op.plane_through_three_points",
+              "origin": "DERIVED_OBJECT",
+              "policy_score": -19.889,
+              "v3_g5": {
+                "v3_cand_enables_unmet_goal_prereq": 0.0,
+                "v3_seg_gram_right_angle_subtended_frac": 0.0,
+                "v3_seg_midpoint_on_aux_line": 0.0,
+                "v3_shared_unmet_goal_prereq_score": 0.6667,
+                "v3_reuses_verified_perp_or_parallel": 0.0,
+                "v3_cand_redundant_with_state": 0.0,
+                "v3_unmet_prereq_gap_norm": 1.0,
+                "v3_cand_multi_goal_bridge": 1.0
+              }
+            },
+            {
+              "idx": 1,
+              "operator_id": "op.plane_through_three_points",
+              "origin": "DERIVED_OBJECT",
+              "policy_score": -24.8039,
+              "v3_g5": {
+                "v3_cand_enables_unmet_goal_prereq": 0.0,
+                "v3_seg_gram_right_angle_subtended_frac": 0.0,
+                "v3_seg_midpoint_on_aux_line": 0.0,
+                "v3_shared_unmet_goal_prereq_score": 0.6667,
+                "v3_reuses_verified_perp_or_parallel": 0.0,
+                "v3_cand_redundant_with_state": 0.0,
+                "v3_unmet_prereq_gap_norm": 1.0,
+                "v3_cand_multi_goal_bridge": 1.0
+              }
+            }
+          ],
+          "selected_action": {
+            "idx": 0,
+            "operator_id": "op.plane_through_three_points",
+            "input_slots": {
+              "a": "A'",
+              "b": "B",
+              "c": "D"
+            },
+            "policy_score": -19.889
+          },
+          "symbolic_transition": {
+            "new_objects": [
+              "mp_target"
+            ],
+            "new_relation_kinds": [
+              "line_in_plane",
+              "point_on_plane"
+            ]
+          },
+          "counterfactual_sibling_evidence": [
+            {
+              "cand_idx": 0,
+              "operator_id": "op.plane_through_three_points",
+              "input_slots": {
+                "a": "A'",
+                "b": "B",
+                "c": "D"
+              },
+              "policy_score": -19.889,
+              "rollout_solved": true,
+              "rem_ops": 5,
+              "rem_aux_delta": 6,
+              "label_certainty": "BEST_FOUND_UNDER_DEFINED_BUDGET"
+            },
+            {
+              "cand_idx": 1,
+              "operator_id": "op.plane_through_three_points",
+              "input_slots": {
+                "a": "A",
+                "b": "B",
+                "c": "C"
+              },
+              "policy_score": -24.8039,
+              "rollout_solved": true,
+              "rem_ops": 5,
+              "rem_aux_delta": 6,
+              "label_certainty": "BEST_FOUND_UNDER_DEFINED_BUDGET"
+            }
+          ]
+        },
+        {
+          "step_index": 1,
+          "proof_node_id": "n_step_2_0_project_point_to_plane",
+          "state_sig": "d533b61de9200c074a83aa25",
+          "depth": 1,
+          "unmet_goals": [
+            "distance_point_plane",
+            "angle_plane_plane"
+          ],
+          "valid_candidates_count": 2,
+          "top_candidates": [
+            {
+              "idx": 0,
+              "operator_id": "op.project_point_to_plane",
+              "origin": "AUXILIARY_CONSTRUCTION",
+              "policy_score": -0.5029,
+              "v3_g5": {
+                "v3_cand_enables_unmet_goal_prereq": 1.0,
+                "v3_seg_gram_right_angle_subtended_frac": 0.0,
+                "v3_seg_midpoint_on_aux_line": 0.0,
+                "v3_shared_unmet_goal_prereq_score": 0.6667,
+                "v3_reuses_verified_perp_or_parallel": 0.0,
+                "v3_cand_redundant_with_state": 0.0,
+                "v3_unmet_prereq_gap_norm": 1.0,
+                "v3_cand_multi_goal_bridge": 1.0
+              }
+            },
+            {
+              "idx": 1,
+              "operator_id": "op.plane_through_three_points",
+              "origin": "DERIVED_OBJECT",
+              "policy_score": -21.1959,
+              "v3_g5": {
+                "v3_cand_enables_unmet_goal_prereq": 0.0,
+                "v3_seg_gram_right_angle_subtended_frac": 0.0,
+                "v3_seg_midpoint_on_aux_line": 0.0,
+                "v3_shared_unmet_goal_prereq_score": 0.6667,
+                "v3_reuses_verified_perp_or_parallel": 0.0,
+                "v3_cand_redundant_with_state": 1.0,
+                "v3_unmet_prereq_gap_norm": 1.0,
+                "v3_cand_multi_goal_bridge": 1.0
+              }
+            }
+          ],
+          "selected_action": {
+            "idx": 0,
+            "operator_id": "op.project_point_to_plane",
+            "input_slots": {
+              "point": "C",
+              "plane": "mp_target"
+            },
+            "policy_score": -0.5029
+          },
+          "symbolic_transition": {
+            "new_objects": [
+              "H_C",
+              "ln_C_H",
+              "seg_C_H"
+            ],
+            "new_relation_kinds": [
+              "perp_line_plane",
+              "perp_point_plane_witness",
+              "point_on_plane"
+            ]
+          },
+          "counterfactual_sibling_evidence": []
+        },
+        {
+          "step_index": 2,
+          "proof_node_id": "n_step_3_0_plane_through_three_points",
+          "state_sig": "b9f454699157caebf66e7dc7",
+          "depth": 2,
+          "unmet_goals": [
+            "angle_plane_plane"
+          ],
+          "valid_candidates_count": 1,
+          "top_candidates": [
+            {
+              "idx": 0,
+              "operator_id": "op.plane_through_three_points",
+              "origin": "DERIVED_OBJECT",
+              "policy_score": -42.4857,
+              "v3_g5": {
+                "v3_cand_enables_unmet_goal_prereq": 0.0,
+                "v3_seg_gram_right_angle_subtended_frac": 0.0,
+                "v3_seg_midpoint_on_aux_line": 0.0,
+                "v3_shared_unmet_goal_prereq_score": 0.0,
+                "v3_reuses_verified_perp_or_parallel": 1.0,
+                "v3_cand_redundant_with_state": 1.0,
+                "v3_unmet_prereq_gap_norm": 1.0,
+                "v3_cand_multi_goal_bridge": 0.0
+              }
+            }
+          ],
+          "selected_action": {
+            "idx": 0,
+            "operator_id": "op.plane_through_three_points",
+            "input_slots": {
+              "a": "A",
+              "b": "B",
+              "c": "C"
+            },
+            "policy_score": -42.4857
+          },
+          "symbolic_transition": {
+            "new_objects": [
+              "mp_target_2"
+            ],
+            "new_relation_kinds": [
+              "line_in_plane",
+              "point_on_plane"
+            ]
+          },
+          "counterfactual_sibling_evidence": []
+        },
+        {
+          "step_index": 3,
+          "proof_node_id": "n_step_4_0_intersect_planes",
+          "state_sig": "af5357cfe19ba98391b2a9c0",
+          "depth": 3,
+          "unmet_goals": [
+            "angle_plane_plane"
+          ],
+          "valid_candidates_count": 1,
+          "top_candidates": [
+            {
+              "idx": 0,
+              "operator_id": "op.intersect_planes",
+              "origin": "DERIVED_OBJECT",
+              "policy_score": -15.0621,
+              "v3_g5": {
+                "v3_cand_enables_unmet_goal_prereq": 1.0,
+                "v3_seg_gram_right_angle_subtended_frac": 0.0,
+                "v3_seg_midpoint_on_aux_line": 0.0,
+                "v3_shared_unmet_goal_prereq_score": 0.0,
+                "v3_reuses_verified_perp_or_parallel": 1.0,
+                "v3_cand_redundant_with_state": 0.0,
+                "v3_unmet_prereq_gap_norm": 1.0,
+                "v3_cand_multi_goal_bridge": 0.0
+              }
+            }
+          ],
+          "selected_action": {
+            "idx": 0,
+            "operator_id": "op.intersect_planes",
+            "input_slots": {
+              "plane1": "mp_target",
+              "plane2": "mp_target_2"
+            },
+            "policy_score": -15.0621
+          },
+          "symbolic_transition": {
+            "new_objects": [
+              "delta_inter"
+            ],
+            "new_relation_kinds": [
+              "line_in_plane",
+              "planes_intersection_line"
+            ]
+          },
+          "counterfactual_sibling_evidence": []
+        },
+        {
+          "step_index": 4,
+          "proof_node_id": "n_step_5_0_construct_dihedral_linear_angle",
+          "state_sig": "01b58dabc670a39291604768",
+          "depth": 4,
+          "unmet_goals": [
+            "angle_plane_plane"
+          ],
+          "valid_candidates_count": 2,
+          "top_candidates": [
+            {
+              "idx": 0,
+              "operator_id": "op.construct_dihedral_linear_angle",
+              "origin": "AUXILIARY_CONSTRUCTION",
+              "policy_score": -14.7364,
+              "v3_g5": {
+                "v3_cand_enables_unmet_goal_prereq": 1.0,
+                "v3_seg_gram_right_angle_subtended_frac": 0.0,
+                "v3_seg_midpoint_on_aux_line": 0.0,
+                "v3_shared_unmet_goal_prereq_score": 0.0,
+                "v3_reuses_verified_perp_or_parallel": 1.0,
+                "v3_cand_redundant_with_state": 0.0,
+                "v3_unmet_prereq_gap_norm": 0.6667,
+                "v3_cand_multi_goal_bridge": 0.0
+              }
+            },
+            {
+              "idx": 1,
+              "operator_id": "op.project_point_to_line",
+              "origin": "AUXILIARY_CONSTRUCTION",
+              "policy_score": -25.8408,
+              "v3_g5": {
+                "v3_cand_enables_unmet_goal_prereq": 1.0,
+                "v3_seg_gram_right_angle_subtended_frac": 0.0,
+                "v3_seg_midpoint_on_aux_line": 0.0,
+                "v3_shared_unmet_goal_prereq_score": 0.0,
+                "v3_reuses_verified_perp_or_parallel": 0.0,
+                "v3_cand_redundant_with_state": 0.0,
+                "v3_unmet_prereq_gap_norm": 0.6667,
+                "v3_cand_multi_goal_bridge": 0.0
+              }
+            }
+          ],
+          "selected_action": {
+            "idx": 0,
+            "operator_id": "op.construct_dihedral_linear_angle",
+            "input_slots": {
+              "plane1": "mp_target",
+              "plane2": "mp_target_2",
+              "edge": "delta_inter"
+            },
+            "policy_score": -14.7364
+          },
+          "symbolic_transition": {
+            "new_objects": [
+              "pl_dihedral",
+              "ray_p1",
+              "ray_p2"
+            ],
+            "new_relation_kinds": [
+              "dihedral_linear_angle_witness"
+            ]
+          },
+          "counterfactual_sibling_evidence": []
+        }
+      ]
+    },
+    {
+      "problem_id": "MS_SH_F26_parallelogram_oblique_00",
+      "split": "ms_structural_holdout",
+      "structural_family": "F26_parallelogram_oblique_prism",
+      "stratum": "Hard",
+      "goals": [
+        "distance_point_plane"
+      ],
+      "m0_summary": {
+        "status": "GOAL_VERIFIED",
+        "fp_exp": null,
+        "tot_exp": 3,
+        "answer": "8a√34/17"
+      },
+      "adaptive_ms_v1_summary": {
+        "status": "GOAL_VERIFIED",
+        "fp_exp": null,
+        "tot_exp": 3,
+        "policy_calls": 0,
+        "policy_skips": 2,
+        "shared_intermediate_nodes_across_goals": [],
+        "answer": "8a√34/17"
+      },
+      "mathematical_verification_l0_l4": {
+        "passed": true,
+        "levels": {
+          "L0": {
+            "passed": true,
+            "detail": "Graph schema, node types, and DAG invariants valid."
+          },
+          "L1": {
+            "passed": true,
+            "detail": "SPD Gram metric verified (Sylvester criterion) and all node preconditions satisfied."
+          },
+          "L2": {
+            "passed": true,
+            "detail": "Algebraically re-executed and verified 2 construction/derived-relation nodes."
+          },
+          "L3": {
+            "passed": true,
+            "detail": "All GOAL nodes carry verified witness construction and exact rational/radical value."
+          },
+          "L4": {
+            "passed": true,
+            "detail": "Scene3D cumulative construction continuity validated with 0 issues."
+          }
+        },
+        "semantic_note": "L0-L4 exact Kernel verification certifies mathematical validity; learned policy scores are strictly non-authoritative search heuristics."
+      },
+      "step_by_step_trace": [
+        {
+          "step_index": 0,
+          "proof_node_id": "n_step_1_0_plane_through_three_points",
+          "state_sig": "a333da40b9b36cff605f621a",
+          "depth": 0,
+          "unmet_goals": [
+            "distance_point_plane"
+          ],
+          "valid_candidates_count": 1,
+          "top_candidates": [
+            {
+              "idx": 0,
+              "operator_id": "op.plane_through_three_points",
+              "origin": "DERIVED_OBJECT",
+              "policy_score": -27.4994,
+              "v3_g5": {
+                "v3_cand_enables_unmet_goal_prereq": 0.0,
+                "v3_seg_gram_right_angle_subtended_frac": 0.0,
+                "v3_seg_midpoint_on_aux_line": 0.0,
+                "v3_shared_unmet_goal_prereq_score": 0.0,
+                "v3_reuses_verified_perp_or_parallel": 0.0,
+                "v3_cand_redundant_with_state": 0.0,
+                "v3_unmet_prereq_gap_norm": 1.0,
+                "v3_cand_multi_goal_bridge": 0.0
+              }
+            }
+          ],
+          "selected_action": {
+            "idx": 0,
+            "operator_id": "op.plane_through_three_points",
+            "input_slots": {
+              "a": "Q'",
+              "b": "R",
+              "c": "T"
+            },
+            "policy_score": -27.4994
+          },
+          "symbolic_transition": {
+            "new_objects": [
+              "mp_target"
+            ],
+            "new_relation_kinds": [
+              "line_in_plane",
+              "point_on_plane"
+            ]
+          },
+          "counterfactual_sibling_evidence": []
+        },
+        {
+          "step_index": 1,
+          "proof_node_id": "n_step_2_0_project_point_to_plane",
+          "state_sig": "c080f790d43fc07db5dc668a",
+          "depth": 1,
+          "unmet_goals": [
+            "distance_point_plane"
+          ],
+          "valid_candidates_count": 1,
+          "top_candidates": [
+            {
+              "idx": 0,
+              "operator_id": "op.project_point_to_plane",
+              "origin": "AUXILIARY_CONSTRUCTION",
+              "policy_score": -8.7274,
+              "v3_g5": {
+                "v3_cand_enables_unmet_goal_prereq": 1.0,
+                "v3_seg_gram_right_angle_subtended_frac": 0.0,
+                "v3_seg_midpoint_on_aux_line": 0.0,
+                "v3_shared_unmet_goal_prereq_score": 0.0,
+                "v3_reuses_verified_perp_or_parallel": 0.0,
+                "v3_cand_redundant_with_state": 0.0,
+                "v3_unmet_prereq_gap_norm": 1.0,
+                "v3_cand_multi_goal_bridge": 0.0
+              }
+            }
+          ],
+          "selected_action": {
+            "idx": 0,
+            "operator_id": "op.project_point_to_plane",
+            "input_slots": {
+              "point": "P",
+              "plane": "mp_target"
+            },
+            "policy_score": -8.7274
+          },
+          "symbolic_transition": {
+            "new_objects": [
+              "H_P",
+              "ln_P_H",
+              "seg_P_H"
+            ],
+            "new_relation_kinds": [
+              "perp_line_plane",
+              "perp_point_plane_witness",
+              "point_on_plane"
+            ]
+          },
+          "counterfactual_sibling_evidence": []
+        }
+      ]
+    },
+    {
+      "problem_id": "MS_SH_H1_oblique_circ_tan",
+      "split": "ms_structural_holdout",
+      "structural_family": "H1_holdout_oblique",
+      "stratum": "Hard",
+      "goals": [
+        "sphere_plane_section_area"
+      ],
+      "m0_summary": {
+        "status": "GOAL_VERIFIED",
+        "fp_exp": null,
+        "tot_exp": 2,
+        "answer": "64πa²"
+      },
+      "adaptive_ms_v1_summary": {
+        "status": "GOAL_VERIFIED",
+        "fp_exp": null,
+        "tot_exp": 2,
+        "policy_calls": 0,
+        "policy_skips": 1,
+        "shared_intermediate_nodes_across_goals": [],
+        "answer": "64πa²"
+      },
+      "mathematical_verification_l0_l4": {
+        "passed": true,
+        "levels": {
+          "L0": {
+            "passed": true,
+            "detail": "Graph schema, node types, and DAG invariants valid."
+          },
+          "L1": {
+            "passed": true,
+            "detail": "SPD Gram metric verified (Sylvester criterion) and all node preconditions satisfied."
+          },
+          "L2": {
+            "passed": true,
+            "detail": "Algebraically re-executed and verified 1 construction/derived-relation nodes."
+          },
+          "L3": {
+            "passed": true,
+            "detail": "All GOAL nodes carry verified witness construction and exact rational/radical value."
+          },
+          "L4": {
+            "passed": true,
+            "detail": "Scene3D cumulative construction continuity validated with 0 issues."
+          }
+        },
+        "semantic_note": "L0-L4 exact Kernel verification certifies mathematical validity; learned policy scores are strictly non-authoritative search heuristics."
+      },
+      "step_by_step_trace": [
+        {
+          "step_index": 0,
+          "proof_node_id": "n_step_1_0_sphere_plane_intersection",
+          "state_sig": "48871566be4a81c18059644d",
+          "depth": 0,
+          "unmet_goals": [
+            "sphere_plane_section_area"
+          ],
+          "valid_candidates_count": 1,
+          "top_candidates": [
+            {
+              "idx": 0,
+              "operator_id": "op.sphere_plane_intersection",
+              "origin": "DERIVED_OBJECT",
+              "policy_score": -19.5521,
+              "v3_g5": {
+                "v3_cand_enables_unmet_goal_prereq": 1.0,
+                "v3_seg_gram_right_angle_subtended_frac": 0.0,
+                "v3_seg_midpoint_on_aux_line": 0.0,
+                "v3_shared_unmet_goal_prereq_score": 0.0,
+                "v3_reuses_verified_perp_or_parallel": 0.0,
+                "v3_cand_redundant_with_state": 0.0,
+                "v3_unmet_prereq_gap_norm": 1.0,
+                "v3_cand_multi_goal_bridge": 0.0
+              }
+            }
+          ],
+          "selected_action": {
+            "idx": 0,
+            "operator_id": "op.sphere_plane_intersection",
+            "input_slots": {
+              "sphere": "sph_0",
+              "plane": "pl_cut"
+            },
+            "policy_score": -19.5521
+          },
+          "symbolic_transition": {
+            "new_objects": [
+              "H_sph",
+              "circ_sec"
+            ],
+            "new_relation_kinds": [
+              "point_on_plane",
+              "sphere_plane_circle_witness"
+            ]
+          },
+          "counterfactual_sibling_evidence": []
+        }
+      ]
+    }
+  ]
+}

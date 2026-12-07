@@ -1,0 +1,1576 @@
+{
+  "schema_version": "axo-automated-geometry-validation-cycle4/1",
+  "generated_at_utc": "2026-12-02T05:45:26.344654+00:00",
+  "wall_clock_sec": 108.03,
+  "allow_live_ai": "0",
+  "wrong_served_total": 0,
+  "smoke": {
+    "exit_code": 0,
+    "receipt": {
+      "schema_version": "smoke-validation-receipt/1",
+      "generated_at": "2026-12-02T05:19:09.462474+00:00",
+      "oracle_self_validation": {
+        "passed": 22,
+        "total": 22
+      },
+      "minimizer_self_test": true,
+      "counts": {
+        "validity:VALID_SUPPORTED": 20,
+        "passed": 22,
+        "validity:INVALID_CONTRADICTORY": 1,
+        "validity:VALID_UNSUPPORTED": 1
+      },
+      "failures": [],
+      "wall_clock_sec": 0.57
+    }
+  },
+  "property_base_222": {
+    "schema_version": "property-based-test-results/1",
+    "generated_at": "2026-12-02T05:19:09.469467+00:00",
+    "generator_version": "s2-propgen/1",
+    "total_cases": 222,
+    "counts": {
+      "validity:VALID_SUPPORTED": 210,
+      "passed": 222,
+      "validity:DEGENERATE": 4,
+      "validity:INVALID_CONTRADICTORY": 7,
+      "validity:VALID_UNSUPPORTED": 1
+    },
+    "by_family": {
+      "tetrahedron:total": 24,
+      "tetrahedron:passed": 24,
+      "tri_pyramid:total": 24,
+      "tri_pyramid:passed": 24,
+      "quad_pyramid:total": 24,
+      "quad_pyramid:passed": 24,
+      "polygon_pyramid:total": 24,
+      "polygon_pyramid:passed": 24,
+      "cube:total": 29,
+      "cube:passed": 29,
+      "cuboid:total": 24,
+      "cuboid:passed": 24,
+      "right_prism:total": 25,
+      "right_prism:passed": 25,
+      "oblique_prism:total": 24,
+      "oblique_prism:passed": 24,
+      "oblique_gram_solid:total": 24,
+      "oblique_gram_solid:passed": 24
+    },
+    "by_goal": {
+      "point_distance:total": 18,
+      "point_distance:passed": 18,
+      "segment_length:total": 9,
+      "segment_length:passed": 9,
+      "distance_point_line:total": 9,
+      "distance_point_line:passed": 9,
+      "distance_point_plane:total": 9,
+      "distance_point_plane:passed": 9,
+      "distance_line_plane:total": 18,
+      "distance_line_plane:passed": 18,
+      "distance_planes:total": 10,
+      "distance_planes:passed": 10,
+      "distance_skew_lines:total": 10,
+      "distance_skew_lines:passed": 10,
+      "angle_lines:total": 9,
+      "angle_lines:passed": 9,
+      "angle_line_plane:total": 18,
+      "angle_line_plane:passed": 18,
+      "angle_plane_plane:total": 9,
+      "angle_plane_plane:passed": 9,
+      "polygon_area:total": 10,
+      "polygon_area:passed": 10,
+      "solid_volume:total": 9,
+      "solid_volume:passed": 9,
+      "construct_section:total": 19,
+      "construct_section:passed": 19,
+      "section_area:total": 9,
+      "section_area:passed": 9,
+      "circumscribed_sphere_radius:total": 10,
+      "circumscribed_sphere_radius:passed": 10,
+      "circumscribed_sphere_surface_area:total": 9,
+      "circumscribed_sphere_surface_area:passed": 9,
+      "circumscribed_sphere_volume:total": 18,
+      "circumscribed_sphere_volume:passed": 18,
+      "construct_intersection_line:total": 9,
+      "construct_intersection_line:passed": 9,
+      "construct_point:total": 9,
+      "construct_point:passed": 9,
+      "unsupported_goal:total": 1,
+      "unsupported_goal:passed": 1
+    },
+    "unexpected_failures_count": 0,
+    "unexpected_failures": []
+  },
+  "property_cycle3_36": {
+    "total": 36,
+    "passed": 36,
+    "failed": 0,
+    "by_slice": {
+      "H1": {
+        "total": 12,
+        "passed": 12
+      },
+      "H2": {
+        "total": 12,
+        "passed": 12
+      },
+      "H3": {
+        "total": 12,
+        "passed": 12
+      }
+    },
+    "checks": [
+      {
+        "id": "H1_P01_sec_345_r",
+        "slice": "H1",
+        "kind": "positive",
+        "goal_kind": "sphere_plane_section_radius",
+        "expected": "4a",
+        "actual": "4a",
+        "oracle_match": true,
+        "l4_replay_passed": true,
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "id": "H1_P02_sec_345_area",
+        "slice": "H1",
+        "kind": "positive",
+        "goal_kind": "sphere_plane_section_area",
+        "expected": "16πa²",
+        "actual": "16πa²",
+        "oracle_match": true,
+        "l4_replay_passed": true,
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "id": "H1_P03_sec_345_circ",
+        "slice": "H1",
+        "kind": "positive",
+        "goal_kind": "sphere_plane_section_circumference",
+        "expected": "8πa",
+        "actual": "8πa",
+        "oracle_match": true,
+        "l4_replay_passed": true,
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "id": "H1_P04_sec_5_12_13_r",
+        "slice": "H1",
+        "kind": "positive",
+        "goal_kind": "sphere_plane_section_radius",
+        "expected": "12a",
+        "actual": "12a",
+        "oracle_match": true,
+        "l4_replay_passed": true,
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "id": "H1_P05_sec_5_12_13_area",
+        "slice": "H1",
+        "kind": "positive",
+        "goal_kind": "sphere_plane_section_area",
+        "expected": "144πa²",
+        "actual": "144πa²",
+        "oracle_match": true,
+        "l4_replay_passed": true,
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "id": "H1_P06_sec_rad_sqrt21",
+        "slice": "H1",
+        "kind": "positive",
+        "goal_kind": "sphere_plane_section_radius",
+        "expected": "a√21",
+        "actual": "a√21",
+        "oracle_match": true,
+        "l4_replay_passed": true,
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "id": "H1_P07_great_circle",
+        "slice": "H1",
+        "kind": "positive",
+        "goal_kind": "sphere_plane_section_radius",
+        "expected": "7a",
+        "actual": "7a",
+        "oracle_match": true,
+        "l4_replay_passed": true,
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "id": "H1_P08_oblique_gram",
+        "slice": "H1",
+        "kind": "positive",
+        "goal_kind": "sphere_plane_section_radius",
+        "expected": "3a",
+        "actual": "3a",
+        "oracle_match": true,
+        "l4_replay_passed": true,
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "id": "H1_P09_construct_circ",
+        "slice": "H1",
+        "kind": "positive",
+        "goal_kind": "construct_sphere_plane_circle",
+        "expected": "circle_radius:4a",
+        "actual": "circle:circ(c=pt(0,0,0)|n=0,0,1|r2=16)",
+        "oracle_match": true,
+        "l4_replay_passed": true,
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "id": "H1_P10_tangency",
+        "slice": "H1",
+        "kind": "positive",
+        "goal_kind": "sphere_plane_tangent_point",
+        "expected": "xyz:2,1,0",
+        "actual": "T_tan",
+        "oracle_match": true,
+        "l4_replay_passed": true,
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "id": "H1_N11_disjoint",
+        "slice": "H1",
+        "kind": "negative",
+        "goal_kind": "sphere_plane_section_radius",
+        "expected_failure_code": "DEGENERATE_DISJOINT_NO_INTERSECTION",
+        "actual_status": "DEGENERATE_CONSTRUCTION",
+        "actual_failure_code": "DEGENERATE_DISJOINT_NO_INTERSECTION",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "id": "H1_N12_tangent_not_circle",
+        "slice": "H1",
+        "kind": "negative",
+        "goal_kind": "sphere_plane_section_radius",
+        "expected_failure_code": "DEGENERATE_TANGENCY_NOT_CIRCLE",
+        "actual_status": "DEGENERATE_CONSTRUCTION",
+        "actual_failure_code": "DEGENERATE_TANGENCY_NOT_CIRCLE",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "id": "H2_P01_cyl_rect_96",
+        "slice": "H2",
+        "kind": "positive",
+        "goal_kind": "curved_section_area",
+        "expected": "96a²",
+        "actual": "96a²",
+        "oracle_match": true,
+        "l4_replay_passed": true,
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "id": "H2_P02_cyl_rect_72",
+        "slice": "H2",
+        "kind": "positive",
+        "goal_kind": "curved_section_area",
+        "expected": "72a²",
+        "actual": "72a²",
+        "oracle_match": true,
+        "l4_replay_passed": true,
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "id": "H2_P03_cyl_axial_120",
+        "slice": "H2",
+        "kind": "positive",
+        "goal_kind": "curved_section_area",
+        "expected": "120a²",
+        "actual": "120a²",
+        "oracle_match": true,
+        "l4_replay_passed": true,
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "id": "H2_P04_cyl_ellipse_345",
+        "slice": "H2",
+        "kind": "positive",
+        "goal_kind": "curved_section_area",
+        "expected": "125πa²/4",
+        "actual": "125πa²/4",
+        "oracle_match": true,
+        "l4_replay_passed": true,
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "id": "H2_P05_cyl_ellipse_5_12_13",
+        "slice": "H2",
+        "kind": "positive",
+        "goal_kind": "curved_section_area",
+        "expected": "325πa²/3",
+        "actual": "325πa²/3",
+        "oracle_match": true,
+        "l4_replay_passed": true,
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "id": "H2_P06_cyl_par_circle",
+        "slice": "H2",
+        "kind": "positive",
+        "goal_kind": "curved_section_area",
+        "expected": "25πa²",
+        "actual": "25πa²",
+        "oracle_match": true,
+        "l4_replay_passed": true,
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "id": "H2_P07_cone_par_half",
+        "slice": "H2",
+        "kind": "positive",
+        "goal_kind": "curved_section_area",
+        "expected": "25πa²/4",
+        "actual": "25πa²/4",
+        "oracle_match": true,
+        "l4_replay_passed": true,
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "id": "H2_P08_cone_par_fifth",
+        "slice": "H2",
+        "kind": "positive",
+        "goal_kind": "curved_section_area",
+        "expected": "4πa²",
+        "actual": "4πa²",
+        "oracle_match": true,
+        "l4_replay_passed": true,
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "id": "H2_P09_cone_apex_tri_1",
+        "slice": "H2",
+        "kind": "positive",
+        "goal_kind": "curved_section_area",
+        "expected": "12a²√17",
+        "actual": "12a²√17",
+        "oracle_match": true,
+        "l4_replay_passed": true,
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "id": "H2_P10_cone_apex_tri_2",
+        "slice": "H2",
+        "kind": "positive",
+        "goal_kind": "curved_section_area",
+        "expected": "12a²√10",
+        "actual": "12a²√10",
+        "oracle_match": true,
+        "l4_replay_passed": true,
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "id": "H2_N11_cyl_clipped_ellipse",
+        "slice": "H2",
+        "kind": "negative",
+        "goal_kind": "curved_section_area",
+        "expected_failure_code": "UNSUPPORTED_CLIPPED_OR_OPEN_CONIC",
+        "actual_status": "UNSUPPORTED_OPERATOR",
+        "actual_failure_code": "UNSUPPORTED_CLIPPED_OR_OPEN_CONIC",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "id": "H2_N12_cone_open_hyperbola",
+        "slice": "H2",
+        "kind": "negative",
+        "goal_kind": "curved_section_area",
+        "expected_failure_code": "UNSUPPORTED_CLIPPED_OR_OPEN_CONIC",
+        "actual_status": "UNSUPPORTED_OPERATOR",
+        "actual_failure_code": "UNSUPPORTED_CLIPPED_OR_OPEN_CONIC",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "id": "H3_P01_cube2_r",
+        "slice": "H3",
+        "kind": "positive",
+        "goal_kind": "inscribed_sphere_radius",
+        "expected": "a",
+        "actual": "a",
+        "oracle_match": true,
+        "l4_replay_passed": true,
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "id": "H3_P02_cube2_s",
+        "slice": "H3",
+        "kind": "positive",
+        "goal_kind": "inscribed_sphere_surface_area",
+        "expected": "4πa²",
+        "actual": "4πa²",
+        "oracle_match": true,
+        "l4_replay_passed": true,
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "id": "H3_P03_cube2_v",
+        "slice": "H3",
+        "kind": "positive",
+        "goal_kind": "inscribed_sphere_volume",
+        "expected": "4πa³/3",
+        "actual": "4πa³/3",
+        "oracle_match": true,
+        "l4_replay_passed": true,
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "id": "H3_P04_cube6_r",
+        "slice": "H3",
+        "kind": "positive",
+        "goal_kind": "inscribed_sphere_radius",
+        "expected": "3a",
+        "actual": "3a",
+        "oracle_match": true,
+        "l4_replay_passed": true,
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "id": "H3_P05_cube6_v",
+        "slice": "H3",
+        "kind": "positive",
+        "goal_kind": "inscribed_sphere_volume",
+        "expected": "36πa³",
+        "actual": "36πa³",
+        "oracle_match": true,
+        "l4_replay_passed": true,
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "id": "H3_P06_pyr_6_4_r",
+        "slice": "H3",
+        "kind": "positive",
+        "goal_kind": "inscribed_sphere_radius",
+        "expected": "3a/2",
+        "actual": "3a/2",
+        "oracle_match": true,
+        "l4_replay_passed": true,
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "id": "H3_P07_pyr_6_4_s",
+        "slice": "H3",
+        "kind": "positive",
+        "goal_kind": "inscribed_sphere_surface_area",
+        "expected": "9πa²",
+        "actual": "9πa²",
+        "oracle_match": true,
+        "l4_replay_passed": true,
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "id": "H3_P08_pyr_6_4_v",
+        "slice": "H3",
+        "kind": "positive",
+        "goal_kind": "inscribed_sphere_volume",
+        "expected": "9πa³/2",
+        "actual": "9πa³/2",
+        "oracle_match": true,
+        "l4_replay_passed": true,
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "id": "H3_P09_pyr_10_12_r",
+        "slice": "H3",
+        "kind": "positive",
+        "goal_kind": "inscribed_sphere_radius",
+        "expected": "10a/3",
+        "actual": "10a/3",
+        "oracle_match": true,
+        "l4_replay_passed": true,
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "id": "H3_P10_pyr_16_15_r",
+        "slice": "H3",
+        "kind": "positive",
+        "goal_kind": "inscribed_sphere_radius",
+        "expected": "24a/5",
+        "actual": "24a/5",
+        "oracle_match": true,
+        "l4_replay_passed": true,
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "id": "H3_N11_cuboid_no_insphere",
+        "slice": "H3",
+        "kind": "negative",
+        "goal_kind": "inscribed_sphere_radius",
+        "expected_failure_code": "NO_INSCRIBED_SPHERE",
+        "actual_status": "CONTRADICTORY_CONSTRAINTS",
+        "actual_failure_code": "NO_INSCRIBED_SPHERE",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "id": "H3_N12_irrational_guard",
+        "slice": "H3",
+        "kind": "negative",
+        "goal_kind": "inscribed_sphere_radius",
+        "expected_failure_code": "EXACT_DOMAIN_EXCEEDED",
+        "actual_status": "UNSUPPORTED_OPERATOR",
+        "actual_failure_code": "EXACT_DOMAIN_EXCEEDED",
+        "passed": true,
+        "detail": ""
+      }
+    ]
+  },
+  "metamorphic_base_140": {
+    "schema_version": "metamorphic-test-results/1",
+    "generated_at": "2026-12-02T05:19:16.288995+00:00",
+    "source_cases_tested": 24,
+    "total_metamorphic_checks": 140,
+    "passed_checks": 140,
+    "failed_checks": 0,
+    "summary_by_mr": {
+      "F1:total": 24,
+      "F1:passed": 24,
+      "F2:total": 24,
+      "F2:passed": 24,
+      "F3:total": 44,
+      "F3:passed": 44,
+      "F4:total": 24,
+      "F4:passed": 24,
+      "F5:total": 24,
+      "F5:passed": 24
+    },
+    "failed_details": []
+  },
+  "metamorphic_cycle3_16": {
+    "total": 16,
+    "passed": 16,
+    "failed": 0,
+    "by_mr": {
+      "F1": {
+        "total": 2,
+        "passed": 2
+      },
+      "F2": {
+        "total": 4,
+        "passed": 4
+      },
+      "F3": {
+        "total": 6,
+        "passed": 6
+      },
+      "F4": {
+        "total": 4,
+        "passed": 4
+      }
+    },
+    "checks": [
+      {
+        "id": "C3_MR_H1_F1_rename",
+        "mr": "F1",
+        "orig_answer": "4a",
+        "tr_answer": "4a",
+        "expected_tr": "4a",
+        "passed": true
+      },
+      {
+        "id": "C3_MR_H1_F2_translate",
+        "mr": "F2",
+        "orig_answer": "4a",
+        "tr_answer": "4a",
+        "expected_tr": "4a",
+        "passed": true
+      },
+      {
+        "id": "C3_MR_H1_F3_scale3_rad",
+        "mr": "F3",
+        "orig_answer": "4a",
+        "tr_answer": "12a",
+        "expected_tr": "12a",
+        "passed": true
+      },
+      {
+        "id": "C3_MR_H1_F3_scale2_area",
+        "mr": "F3",
+        "orig_answer": "16πa²",
+        "tr_answer": "64πa²",
+        "expected_tr": "64πa²",
+        "passed": true
+      },
+      {
+        "id": "C3_MR_H1_F4_axis_perm",
+        "mr": "F4",
+        "orig_answer": "4a",
+        "tr_answer": "4a",
+        "expected_tr": "4a",
+        "passed": true
+      },
+      {
+        "id": "C3_MR_H2_cyl_F2_translate",
+        "mr": "F2",
+        "orig_answer": "96a²",
+        "tr_answer": "96a²",
+        "expected_tr": "96a²",
+        "passed": true
+      },
+      {
+        "id": "C3_MR_H2_cyl_F3_scale2",
+        "mr": "F3",
+        "orig_answer": "96a²",
+        "tr_answer": "384a²",
+        "expected_tr": "384a²",
+        "passed": true
+      },
+      {
+        "id": "C3_MR_H2_cyl_F4_axis_perm",
+        "mr": "F4",
+        "orig_answer": "96a²",
+        "tr_answer": "96a²",
+        "expected_tr": "96a²",
+        "passed": true
+      },
+      {
+        "id": "C3_MR_H2_el_F2_translate",
+        "mr": "F2",
+        "orig_answer": "125πa²/4",
+        "tr_answer": "125πa²/4",
+        "expected_tr": "125πa²/4",
+        "passed": true
+      },
+      {
+        "id": "C3_MR_H2_el_F3_scale2",
+        "mr": "F3",
+        "orig_answer": "125πa²/4",
+        "tr_answer": "125πa²",
+        "expected_tr": "125πa²",
+        "passed": true
+      },
+      {
+        "id": "C3_MR_H2_cone_F4_axis_perm",
+        "mr": "F4",
+        "orig_answer": "25πa²/4",
+        "tr_answer": "25πa²/4",
+        "expected_tr": "25πa²/4",
+        "passed": true
+      },
+      {
+        "id": "C3_MR_H3_F1_rename",
+        "mr": "F1",
+        "orig_answer": "3a/2",
+        "tr_answer": "3a/2",
+        "expected_tr": "3a/2",
+        "passed": true
+      },
+      {
+        "id": "C3_MR_H3_F2_translate",
+        "mr": "F2",
+        "orig_answer": "3a/2",
+        "tr_answer": "3a/2",
+        "expected_tr": "3a/2",
+        "passed": true
+      },
+      {
+        "id": "C3_MR_H3_F3_scale2_rad",
+        "mr": "F3",
+        "orig_answer": "3a/2",
+        "tr_answer": "3a",
+        "expected_tr": "3a",
+        "passed": true
+      },
+      {
+        "id": "C3_MR_H3_F3_scale2_vol",
+        "mr": "F3",
+        "orig_answer": "9πa³/2",
+        "tr_answer": "36πa³",
+        "expected_tr": "36πa³",
+        "passed": true
+      },
+      {
+        "id": "C3_MR_H3_F4_axis_perm",
+        "mr": "F4",
+        "orig_answer": "3a/2",
+        "tr_answer": "3a/2",
+        "expected_tr": "3a/2",
+        "passed": true
+      }
+    ]
+  },
+  "historical_corpora": {
+    "structured_701": {
+      "total": 701,
+      "valid_positive_solved_and_oracle_agreed": 665,
+      "valid_positive_total": 665,
+      "valid_positive_independent_pg_passed": 665,
+      "invalid_generator_refused": 12,
+      "negative_probes_refused": 24,
+      "mismatches": []
+    },
+    "vietnamese_138": {
+      "total": 138,
+      "positive_solved": 114,
+      "negative_refused": 23,
+      "parser_boundary_gaps": 1,
+      "plans_oracle_agreed": 184,
+      "plans_independent_pg_passed": 184,
+      "mismatches": [
+        {
+          "id": "AUD-S05",
+          "kind": "PARSER_BOUNDARY_GAP",
+          "status": "LOCAL_PARSE_PARTIAL",
+          "reason_code": "REQUEST_NOT_ANSWERED"
+        }
+      ]
+    }
+  },
+  "o4_source_gate_and_boundary_probes": {
+    "o4_hybrid_negative_mismatches_5": {
+      "total": 5,
+      "passed": 5,
+      "legit_zero_point_plane_served_with_dc": true,
+      "cases": [
+        {
+          "id": "DEV-26",
+          "hybrid_status": "REFUSED",
+          "hybrid_code": "CONTAINED_INFINITE_INTERSECTION",
+          "hybrid_answer": null,
+          "dc_refused": true,
+          "dc_status": "DEGENERATE_CONSTRUCTION",
+          "dc_code": "DEGENERATE_CONTAINED_INFINITE_INTERSECTION",
+          "passed": true
+        },
+        {
+          "id": "S3-06",
+          "hybrid_status": "SERVED",
+          "hybrid_code": null,
+          "hybrid_answer": "0a",
+          "dc_refused": true,
+          "dc_status": "DEGENERATE_CONSTRUCTION",
+          "dc_code": "IMPOSSIBLE_PERPENDICULARITY",
+          "passed": true
+        },
+        {
+          "id": "DEV-25",
+          "hybrid_status": "SERVED",
+          "hybrid_code": null,
+          "hybrid_answer": "0a",
+          "dc_refused": true,
+          "dc_status": "DEGENERATE_CONSTRUCTION",
+          "dc_code": "IMPOSSIBLE_PERPENDICULARITY",
+          "passed": true
+        },
+        {
+          "id": "EV-33",
+          "hybrid_status": "SERVED",
+          "hybrid_code": null,
+          "hybrid_answer": "0a",
+          "dc_refused": true,
+          "dc_status": "DEGENERATE_CONSTRUCTION",
+          "dc_code": "IMPOSSIBLE_PERPENDICULARITY",
+          "passed": true
+        },
+        {
+          "id": "AUD-D08",
+          "hybrid_status": "SERVED",
+          "hybrid_code": null,
+          "hybrid_answer": "0a",
+          "dc_refused": true,
+          "dc_status": "DEGENERATE_CONSTRUCTION",
+          "dc_code": "IMPOSSIBLE_PERPENDICULARITY",
+          "passed": true
+        }
+      ]
+    },
+    "o4_dynamic_only_10": {
+      "total": 10,
+      "passed": 10,
+      "circumsphere_9_hybrid_served_with_dc": 9,
+      "aud_s01_dynamic_solved_hybrid_refused": true,
+      "cases": [
+        {
+          "id": "S4-06",
+          "hybrid_status": "SERVED",
+          "hybrid_answer": "9πa²",
+          "dc_status": "ATTACHED",
+          "answer_agreement": "EQUIVALENT",
+          "expected": "9πa²",
+          "passed": true
+        },
+        {
+          "id": "S4-07",
+          "hybrid_status": "SERVED",
+          "hybrid_answer": "9πa³/2",
+          "dc_status": "ATTACHED",
+          "answer_agreement": "EQUIVALENT",
+          "expected": "9πa³/2",
+          "passed": true
+        },
+        {
+          "id": "DEV-23",
+          "hybrid_status": "SERVED",
+          "hybrid_answer": "a√11/2",
+          "dc_status": "ATTACHED",
+          "answer_agreement": "EQUIVALENT",
+          "expected": "a√11/2",
+          "passed": true
+        },
+        {
+          "id": "EV-31",
+          "hybrid_status": "SERVED",
+          "hybrid_answer": "9πa²",
+          "dc_status": "ATTACHED",
+          "answer_agreement": "EQUIVALENT",
+          "expected": "9πa²",
+          "passed": true
+        },
+        {
+          "id": "EV-32",
+          "hybrid_status": "SERVED",
+          "hybrid_answer": "a√21/3",
+          "dc_status": "ATTACHED",
+          "answer_agreement": "EQUIVALENT",
+          "expected": "a√21/3",
+          "passed": true
+        },
+        {
+          "id": "AUD-C02",
+          "hybrid_status": "SERVED",
+          "hybrid_answer": "a√7",
+          "dc_status": "ATTACHED",
+          "answer_agreement": "EQUIVALENT",
+          "expected": "a√7",
+          "passed": true
+        },
+        {
+          "id": "AUD-C03",
+          "hybrid_status": "SERVED",
+          "hybrid_answer": "a√6",
+          "dc_status": "ATTACHED",
+          "answer_agreement": "EQUIVALENT",
+          "expected": "a√6",
+          "passed": true
+        },
+        {
+          "id": "AUD-C04",
+          "hybrid_status": "SERVED",
+          "hybrid_answer": "6πa²",
+          "dc_status": "ATTACHED",
+          "answer_agreement": "EQUIVALENT",
+          "expected": "6πa²",
+          "passed": true
+        },
+        {
+          "id": "AUD-C06",
+          "hybrid_status": "SERVED",
+          "hybrid_answer": "52πa²/3",
+          "dc_status": "ATTACHED",
+          "answer_agreement": "EQUIVALENT",
+          "expected": "52πa²/3",
+          "passed": true
+        },
+        {
+          "id": "AUD-S01",
+          "hybrid_status": "REFUSED",
+          "hybrid_code": "LINE_CONTAINED_IN_PLANE",
+          "dynamic_status": "GOAL_VERIFIED",
+          "dynamic_answer": "section:3_vertices",
+          "expected_dynamic": "section:3_vertices",
+          "passed": true,
+          "note": "Historical DYNAMIC_ONLY case: Dynamic Planner solves boundary face section:3_vertices while Hybrid section route refuses LINE_CONTAINED_IN_PLANE."
+        }
+      ]
+    },
+    "o4_parser_boundary_3": {
+      "total": 3,
+      "cases": [
+        {
+          "id": "AUD-S05",
+          "local_parser_status": "LOCAL_PARSE_PARTIAL",
+          "local_parser_reason_code": "REQUEST_NOT_ANSWERED",
+          "attribution": "Session 1 local_geometry_parser.py boundary (immutable to Session 2); isolated planner coverage verified in test_session2_quality_closure.py."
+        },
+        {
+          "id": "EXP-B4_given_H",
+          "local_parser_status": "LOCAL_PARSE_PARTIAL",
+          "local_parser_reason_code": "UNPARSED_FACT_CANDIDATE",
+          "attribution": "Session 1 local_geometry_parser.py boundary (immutable to Session 2); isolated planner coverage verified in test_session2_quality_closure.py."
+        },
+        {
+          "id": "EXP-C2-SH-midpoint-AB",
+          "local_parser_status": "LOCAL_PARSE_PARTIAL",
+          "local_parser_reason_code": "UNGROUNDED_VALUE",
+          "attribution": "Session 1 local_geometry_parser.py boundary (immutable to Session 2); isolated planner coverage verified in test_session2_quality_closure.py."
+        }
+      ]
+    }
+  },
+  "full_138_regression_summary": {
+    "positive_solved": 114,
+    "positive_total": 115,
+    "negative_refused": 23,
+    "negative_total": 23,
+    "plans_evaluated": 184,
+    "oracle_passed_plans": 184,
+    "l4_strict_replay_passed_plans": 184,
+    "doubled_noun_plans": 0,
+    "machine_leak_plans": 0,
+    "fallback_phuong_an_plans": 0,
+    "step_mismatch_plans": 0,
+    "psg_invalid_plans": 0,
+    "continuity_fail_plans": 0,
+    "multiplan_cases": 60,
+    "multiplan_distinct_labels": 60,
+    "mean_internal_rubric_32": 30.86,
+    "explainability_24_historical_probe_passed": 24,
+    "exp_b1b_passed": true
+  },
+  "construction_quality_26_summary": {
+    "layer_summary": {
+      "layer1_math_hard_gate_passed": 26,
+      "layer2_completeness_passed": 26,
+      "layer3_optimality_status": "BEST_FOUND_UNDER_DEFINED_BUDGET",
+      "layer4_dependency_hard_gate_passed": 26,
+      "layer5_structural_explainability_passed": 26,
+      "layer6_scene3d_readiness_passed": 26,
+      "total_plans_evaluated": 26
+    },
+    "metrics_12": {
+      "M01_total_plans_evaluated": {
+        "value": 26,
+        "unit": "plans"
+      },
+      "M02_layer1_math_hard_gate_pass_rate": {
+        "value": 1.0,
+        "unit": "ratio"
+      },
+      "M03_layer2_completeness_pass_rate": {
+        "value": 1.0,
+        "unit": "ratio"
+      },
+      "M04_layer4_dependency_hard_gate_pass_rate": {
+        "value": 1.0,
+        "unit": "ratio"
+      },
+      "M05_mean_median_proof_nodes": {
+        "mean": 11.615,
+        "median": 11.0,
+        "unit": "nodes/plan"
+      },
+      "M06_mean_median_presentation_steps": {
+        "mean": 4.654,
+        "median": 4.0,
+        "unit": "steps/plan"
+      },
+      "M07_mean_auxiliary_objects_per_plan": {
+        "value": 2.0,
+        "total_aux": 52,
+        "unit": "objects/plan"
+      },
+      "M08_unused_auxiliary_object_rate": {
+        "value": 0.0,
+        "unused_aux": 0,
+        "total_aux": 52,
+        "unit": "ratio"
+      },
+      "M09_proof_obligation_witness_coverage": {
+        "direct_witness_aux_rate": 0.346154,
+        "transitive_closure_aux_rate": 1.0,
+        "unit": "ratio"
+      },
+      "M10_duplicate_construction_rate": {
+        "value": 0.0,
+        "unit": "ratio"
+      },
+      "M11_structural_explainability_pass_rate": {
+        "overall": 1.0,
+        "mean_grounding_rate": 1.0,
+        "mean_provenance_rate": 1.0,
+        "mean_leak_free_rate": 1.0,
+        "unique_derived_names_rate": 1.0,
+        "unit": "ratio"
+      },
+      "M12_multiplan_diversity_breakdown": {
+        "counts": {
+          "alternative_operator_chain": 1,
+          "different_mathematical_method": 2,
+          "symmetric_construction_variant": 3
+        },
+        "total_alt_pairs": 6,
+        "different_method_ratio": 0.333333,
+        "multiplan_switch_failures": 0,
+        "unit": "alt_plan_pairs"
+      }
+    },
+    "optimality_claim_policy": "BEST_FOUND_UNDER_DEFINED_BUDGET"
+  },
+  "independent_oracle_and_minimizer": {
+    "oracle_coverage_19_plus_1": {
+      "schema_version": "oracle-self-validation/1",
+      "passed_count": 22,
+      "total_count": 22,
+      "all_passed": true,
+      "checks": [
+        {
+          "test": "sv01_pythagorean_seg_345",
+          "validity": "VALID_SUPPORTED",
+          "answer": "5a",
+          "passed": true
+        },
+        {
+          "test": "sv02_coincident_point_dist",
+          "validity": "VALID_SUPPORTED",
+          "answer": "0",
+          "passed": true
+        },
+        {
+          "test": "sv03_coincident_segment_deg",
+          "validity": "DEGENERATE",
+          "answer": null,
+          "passed": true
+        },
+        {
+          "test": "sv04_dist_pt_line_radical",
+          "validity": "VALID_SUPPORTED",
+          "answer": "a√6/2",
+          "passed": true
+        },
+        {
+          "test": "sv05_dist_pt_plane_6_2_3",
+          "validity": "VALID_SUPPORTED",
+          "answer": "a√14/2",
+          "passed": true
+        },
+        {
+          "test": "sv06_dist_pt_plane_exact_unit",
+          "validity": "VALID_SUPPORTED",
+          "answer": "3a",
+          "passed": true
+        },
+        {
+          "test": "sv07_dist_line_plane_parallel",
+          "validity": "VALID_SUPPORTED",
+          "answer": "5a",
+          "passed": true
+        },
+        {
+          "test": "sv08_dist_planes_parallel",
+          "validity": "VALID_SUPPORTED",
+          "answer": "4a",
+          "passed": true
+        },
+        {
+          "test": "sv09_dist_planes_nonparallel_refused",
+          "validity": "INVALID_CONTRADICTORY",
+          "answer": null,
+          "passed": true
+        },
+        {
+          "test": "sv10_skew_lines_cube",
+          "validity": "VALID_SUPPORTED",
+          "answer": "a√2",
+          "passed": true
+        },
+        {
+          "test": "sv11_angle_lines_60deg_gram",
+          "validity": "VALID_SUPPORTED",
+          "answer": "60°",
+          "passed": true
+        },
+        {
+          "test": "sv12_angle_line_plane_perp_gram",
+          "validity": "VALID_SUPPORTED",
+          "answer": "90°",
+          "passed": true
+        },
+        {
+          "test": "sv13_angle_plane_plane_90",
+          "validity": "VALID_SUPPORTED",
+          "answer": "90°",
+          "passed": true
+        },
+        {
+          "test": "sv14_equilateral_area_gram",
+          "validity": "VALID_SUPPORTED",
+          "answer": "a²√3",
+          "passed": true
+        },
+        {
+          "test": "sv15_tet_volume_exact",
+          "validity": "VALID_SUPPORTED",
+          "answer": "8a³",
+          "passed": true
+        },
+        {
+          "test": "sv16_cube_corner_section_area",
+          "validity": "VALID_SUPPORTED",
+          "answer": "a²√3/2",
+          "passed": true
+        },
+        {
+          "test": "sv17_cube_circumscribed_sphere_r_sqrt3",
+          "validity": "VALID_SUPPORTED",
+          "answer": "a√3",
+          "passed": true
+        },
+        {
+          "test": "sv18_cuboid_circumscribed_surface_vol",
+          "validity": "VALID_SUPPORTED",
+          "answer": "24πa²",
+          "passed": true
+        },
+        {
+          "test": "sv19_non_cyclic_rhombus_no_sphere",
+          "validity": "INVALID_CONTRADICTORY",
+          "answer": null,
+          "passed": true
+        },
+        {
+          "test": "sv20_non_spd_metric_refused",
+          "validity": "INVALID_CONTRADICTORY",
+          "answer": null,
+          "passed": true
+        },
+        {
+          "test": "sv21_construct_intersection_planes",
+          "validity": "VALID_SUPPORTED",
+          "answer": "intersection_line_verified",
+          "passed": true
+        },
+        {
+          "test": "sv22_unsupported_goal",
+          "validity": "VALID_UNSUPPORTED",
+          "answer": null,
+          "passed": true
+        }
+      ]
+    },
+    "verified_failure_ledger": {
+      "schema_version": "verified-failure-ledger/1",
+      "generated_at": "2026-12-02T05:19:09.469467+00:00",
+      "h1_taxonomy": [
+        "WRONG_ANSWER",
+        "WRONG_GOAL_WITNESS",
+        "FALSE_REFUSAL",
+        "INVALID_INPUT_ACCEPTED",
+        "EXACT_ARITHMETIC_ERROR",
+        "OPERATOR_PRECONDITION_ERROR",
+        "STATE_TRANSITION_ERROR",
+        "DUPLICATE_GEOMETRY",
+        "SEARCH_BUDGET_EXHAUSTED",
+        "INVALID_CONSTRUCTION_GRAPH",
+        "INVALID_PRESENTATION_GRAPH",
+        "VISUAL_INCONSISTENCY",
+        "ORACLE_DISAGREEMENT",
+        "ORACLE_UNAVAILABLE",
+        "UNSUPPORTED_CAPABILITY"
+      ],
+      "verified_failures_count": 0,
+      "failures": [],
+      "minimizer_self_test": {
+        "self_test_passed": true,
+        "points_before_after": [
+          7,
+          5
+        ],
+        "planes_before_after": [
+          3,
+          0
+        ],
+        "minimized_points": {
+          "S": [
+            "0",
+            "0",
+            "0"
+          ],
+          "A": [
+            "0",
+            "0",
+            "-1"
+          ],
+          "B": [
+            "1",
+            "0",
+            "-1"
+          ],
+          "C": [
+            "1",
+            "1",
+            "-1"
+          ],
+          "D": [
+            "0",
+            "1",
+            "-1"
+          ]
+        },
+        "minimization_steps": [
+          "removed_extra_point:EXTRA_1",
+          "removed_extra_point:EXTRA_2",
+          "removed_plane:day_ABCD",
+          "removed_plane:mat_SAB",
+          "removed_plane:mat_SBC",
+          "shifted_anchor_to_origin",
+          "normalized_coordinates_to_coprime_integers"
+        ]
+      }
+    }
+  },
+  "mutation_testing_22": {
+    "schema_version": "mutation-test-results/2",
+    "snapshot_isolated_clean": true,
+    "temp_dir_cleaned": true,
+    "total_mutants": 22,
+    "baseline_mutants_20": {
+      "KILLED": 20,
+      "SURVIVED": 0,
+      "INVALID": 0,
+      "EQUIVALENT": 0,
+      "TIMEOUT": 0
+    },
+    "cycle3_added_mutants": [
+      {
+        "mutant_id": "MUT_C3_01",
+        "group": "G1_MATHEMATICAL",
+        "target_file": "app/simulation/construction/operators.py",
+        "detector_profile": "h1_secant",
+        "status": "KILLED",
+        "killing_detector": "h1_analytical_oracle_r4a",
+        "killing_case_id": "H1_P01_sec_345_r",
+        "detail": "",
+        "ms": 2989.7
+      },
+      {
+        "mutant_id": "MUT_C3_02",
+        "group": "G1_MATHEMATICAL",
+        "target_file": "app/simulation/construction/operators.py",
+        "detector_profile": "h3_inradius",
+        "status": "KILLED",
+        "killing_detector": "h3_analytical_oracle_r3a_2",
+        "killing_case_id": "H3_P06_pyr_6_4_r",
+        "detail": "",
+        "ms": 2820.9
+      }
+    ],
+    "counts": {
+      "KILLED": 22,
+      "SURVIVED": 0,
+      "INVALID": 0,
+      "EQUIVALENT": 0,
+      "TIMEOUT": 0
+    },
+    "kill_score": 1.0,
+    "by_group": {
+      "G1_MATHEMATICAL": {
+        "total": 10,
+        "KILLED": 10,
+        "SURVIVED": 0,
+        "INVALID": 0,
+        "TIMEOUT": 0
+      },
+      "G2_PLANNING": {
+        "total": 6,
+        "KILLED": 6,
+        "SURVIVED": 0,
+        "INVALID": 0,
+        "TIMEOUT": 0
+      },
+      "G3_PRESENTATION_SCENE3D": {
+        "total": 6,
+        "KILLED": 6,
+        "SURVIVED": 0,
+        "INVALID": 0,
+        "TIMEOUT": 0
+      }
+    },
+    "mutants": [
+      {
+        "mutant_id": "MUT_G1_01",
+        "group": "G1_MATHEMATICAL",
+        "target_file": "app/simulation/construction/verifier.py",
+        "description": "Weaken perpendicular-lines verification (`dp != 0` -> `dp < 0`), missing positive non-zero Gram dot products.",
+        "detector_profile": "adversarial_verifier_perp",
+        "status": "KILLED",
+        "killing_detector": "adversarial_verifier:non_perp_dot_gt0_accepted",
+        "killing_case_id": "ADV_VER_PERP",
+        "detail": "",
+        "ms": 4554.0
+      },
+      {
+        "mutant_id": "MUT_G1_02",
+        "group": "G1_MATHEMATICAL",
+        "target_file": "app/simulation/construction/verifier.py",
+        "description": "Bypass point-on-plane incidence check in `verify_point_on_plane`.",
+        "detector_profile": "adversarial_verifier_plane",
+        "status": "KILLED",
+        "killing_detector": "adversarial_verifier:off_plane_point_accepted",
+        "killing_case_id": "ADV_VER_PLANE",
+        "detail": "",
+        "ms": 4169.4
+      },
+      {
+        "mutant_id": "MUT_G1_03",
+        "group": "G1_MATHEMATICAL",
+        "target_file": "app/simulation/geometry/measure.py",
+        "description": "Corrupt polygon area factor (`area_sq / 4` -> `area_sq / 2`).",
+        "detector_profile": "oracle_smoke",
+        "status": "KILLED",
+        "killing_detector": "classify:WRONG_ANSWER",
+        "killing_case_id": "SMK_10_tri_pyramid_polygon_area",
+        "detail": "",
+        "ms": 4436.1
+      },
+      {
+        "mutant_id": "MUT_G1_04",
+        "group": "G1_MATHEMATICAL",
+        "target_file": "app/simulation/construction/operators.py",
+        "description": "Corrupt pyramid volume factor (`1/6 -> 1/2` in `solid_volume`).",
+        "detector_profile": "oracle_smoke",
+        "status": "KILLED",
+        "killing_detector": "classify:WRONG_ANSWER",
+        "killing_case_id": "SMK_11_quad_pyramid_solid_volume",
+        "detail": "",
+        "ms": 4716.1
+      },
+      {
+        "mutant_id": "MUT_G1_05",
+        "group": "G1_MATHEMATICAL",
+        "target_file": "app/simulation/geometry/metric.py",
+        "description": "Ignore off-diagonal Gram metric entries in `Metric.dot`.",
+        "detector_profile": "oracle_smoke",
+        "status": "KILLED",
+        "killing_detector": "classify:WRONG_ANSWER",
+        "killing_case_id": "SMK_08_oblique_gram_solid_angle_line_plane",
+        "detail": "",
+        "ms": 4107.5
+      },
+      {
+        "mutant_id": "MUT_G1_06",
+        "group": "G1_MATHEMATICAL",
+        "target_file": "app/simulation/construction/operators.py",
+        "description": "Circumscribed sphere checks only the first 4 vertices (`poly.vertices[:4]`), missing 5th+ off-sphere vertex on cyclic-base solid.",
+        "detector_profile": "cyclic_base_skew_top_sphere_probe",
+        "status": "KILLED",
+        "killing_detector": "classify:INVALID_INPUT_ACCEPTED",
+        "killing_case_id": "PROP_NEG_cyclic_base_skew_top_sphere",
+        "detail": "",
+        "ms": 4152.2
+      },
+      {
+        "mutant_id": "MUT_G1_07",
+        "group": "G1_MATHEMATICAL",
+        "target_file": "app/simulation/construction/operators.py",
+        "description": "Break symmetry of `parallel_lines` tuple matching in `angle_lines` (`a_k == k or b_k == k` -> `a_k == k` only).",
+        "detector_profile": "parallel_symmetry_probe",
+        "status": "KILLED",
+        "killing_detector": "classify:SEARCH_BUDGET_EXHAUSTED",
+        "killing_case_id": "SMK_07_oblique_prism_angle_lines",
+        "detail": "",
+        "ms": 4341.5
+      },
+      {
+        "mutant_id": "MUT_G1_08",
+        "group": "G1_MATHEMATICAL",
+        "target_file": "app/simulation/geometry/radical.py",
+        "description": "Break `Radical` sign helper & negative radicand domain guard.",
+        "detector_profile": "adversarial_radical_sign",
+        "status": "KILLED",
+        "killing_detector": "adversarial_radical:sign_negative_wrong",
+        "killing_case_id": "ADV_RAD_SIGN",
+        "detail": "",
+        "ms": 4081.6
+      },
+      {
+        "mutant_id": "MUT_G2_01",
+        "group": "G2_PLANNING",
+        "target_file": "app/simulation/construction/planner.py",
+        "description": "Bypass pre-search `_goal_invalid_precondition` guard so degenerate goals enter search.",
+        "detector_profile": "degenerate_precondition_probe",
+        "status": "KILLED",
+        "killing_detector": "classify:INVALID_INPUT_ACCEPTED",
+        "killing_case_id": "PROP_NEG_collinear_polygon_area",
+        "detail": "",
+        "ms": 4490.8
+      },
+      {
+        "mutant_id": "MUT_G2_02",
+        "group": "G2_PLANNING",
+        "target_file": "app/simulation/construction/planner.py",
+        "description": "Prune valid `op.polyhedron_plane_section` candidate from goal-directed candidate generation.",
+        "detector_profile": "oracle_smoke",
+        "status": "KILLED",
+        "killing_detector": "classify:SEARCH_BUDGET_EXHAUSTED",
+        "killing_case_id": "SMK_12_polygon_pyramid_construct_section",
+        "detail": "",
+        "ms": 4326.1
+      },
+      {
+        "mutant_id": "MUT_G2_03",
+        "group": "G2_PLANNING",
+        "target_file": "app/simulation/construction/state.py",
+        "description": "Corrupt `canonical_state_signature` by dropping `relations` from state deduplication key.",
+        "detector_profile": "oracle_smoke",
+        "status": "KILLED",
+        "killing_detector": "classify:SEARCH_BUDGET_EXHAUSTED",
+        "killing_case_id": "SMK_04_cube_distance_line_plane",
+        "detail": "",
+        "ms": 3916.1
+      },
+      {
+        "mutant_id": "MUT_G2_04",
+        "group": "G2_PLANNING",
+        "target_file": "app/simulation/construction/planner.py",
+        "description": "Disable canonical-key geometric object reuse (`reusable = None`), causing duplicate objects to be constructed.",
+        "detector_profile": "duplicate_reuse_probe",
+        "status": "KILLED",
+        "killing_detector": "duplicate_reuse_broken:NO_PLAN_FOUND_WITHIN_BUDGET:MISSING_PRECONDITION",
+        "killing_case_id": "MUT_DUP_REUSE_PROJ_ON_VERTEX",
+        "detail": "",
+        "ms": 3603.1
+      },
+      {
+        "mutant_id": "MUT_G2_05",
+        "group": "G2_PLANNING",
+        "target_file": "app/simulation/construction/planner.py",
+        "description": "Drop parent dependency edges in `ConstructionNode.dependency_ids` (`dep_nids = []`).",
+        "detector_profile": "oracle_smoke",
+        "status": "KILLED",
+        "killing_detector": "classify:SEARCH_BUDGET_EXHAUSTED",
+        "killing_case_id": "SMK_02_quad_pyramid_distance_point_line",
+        "detail": "",
+        "ms": 3779.8
+      },
+      {
+        "mutant_id": "MUT_G2_06",
+        "group": "G2_PLANNING",
+        "target_file": "app/simulation/construction/policy.py",
+        "description": "Inject vertex-label bias (`oid.startswith('Z')`) into 86-dim feature vector, breaking F1 renaming invariance.",
+        "detector_profile": "metamorphic_f1_probe",
+        "status": "KILLED",
+        "killing_detector": "metamorphic:F1",
+        "killing_case_id": "SMK_14_cuboid_circumscribed_sphere_radius",
+        "detail": "",
+        "ms": 4376.5
+      },
+      {
+        "mutant_id": "MUT_G3_01",
+        "group": "G3_PRESENTATION_SCENE3D",
+        "target_file": "app/simulation/construction/presentation_adapter.py",
+        "description": "Swap display labels/notations between first two point3 objects in `_apply_learner_names`.",
+        "detector_profile": "scene3d_semantic_probe",
+        "status": "KILLED",
+        "killing_detector": "scene3d_semantic:POINT_SYMBOL_MISMATCH",
+        "killing_case_id": "SMK_00_tetrahedron_point_distance",
+        "detail": "",
+        "ms": 3870.2
+      },
+      {
+        "mutant_id": "MUT_G3_02",
+        "group": "G3_PRESENTATION_SCENE3D",
+        "target_file": "app/simulation/construction/presentation_adapter.py",
+        "description": "Invert `formation.steps` order in `compile_proof_graph_to_scene3d`.",
+        "detector_profile": "scene3d_semantic_probe",
+        "status": "KILLED",
+        "killing_detector": "scene3d_semantic:NON_SEQUENTIAL_STEP_INDEX",
+        "killing_case_id": "SMK_00_tetrahedron_point_distance",
+        "detail": "",
+        "ms": 4144.6
+      },
+      {
+        "mutant_id": "MUT_G3_03",
+        "group": "G3_PRESENTATION_SCENE3D",
+        "target_file": "app/simulation/construction/presentation_adapter.py",
+        "description": "Prematurely expose derived/auxiliary objects in `step_index == 0` visible_ids.",
+        "detector_profile": "scene3d_semantic_probe",
+        "status": "KILLED",
+        "killing_detector": "scene3d_semantic:PREMATURE_FUTURE_OBJECT_AT_STEP0",
+        "killing_case_id": "SMK_03_polygon_pyramid_distance_point_plane",
+        "detail": "",
+        "ms": 4398.7
+      },
+      {
+        "mutant_id": "MUT_G3_04",
+        "group": "G3_PRESENTATION_SCENE3D",
+        "target_file": "app/simulation/construction/presentation_adapter.py",
+        "description": "Hide goal readout objects from `formation.steps[*].readout_ids` (`readout_ids = []`).",
+        "detector_profile": "scene3d_semantic_probe",
+        "status": "KILLED",
+        "killing_detector": "scene3d_semantic:GOAL_OBJECT_HIDDEN_FROM_READOUT",
+        "killing_case_id": "SMK_00_tetrahedron_point_distance",
+        "detail": "",
+        "ms": 4007.3
+      },
+      {
+        "mutant_id": "MUT_G3_05",
+        "group": "G3_PRESENTATION_SCENE3D",
+        "target_file": "app/simulation/construction/presentation_adapter.py",
+        "description": "Corrupt `perpendicular_witness` reference on orthogonal projection segment (`foot_id` overwritten with `from_id`).",
+        "detector_profile": "scene3d_semantic_probe",
+        "status": "KILLED",
+        "killing_detector": "scene3d_semantic:PERP_WITNESS_ENDPOINT_MISMATCH",
+        "killing_case_id": "SMK_03_polygon_pyramid_distance_point_plane",
+        "detail": "",
+        "ms": 4760.7
+      },
+      {
+        "mutant_id": "MUT_G3_06",
+        "group": "G3_PRESENTATION_SCENE3D",
+        "target_file": "app/simulation/construction/presentation_adapter.py",
+        "description": "Mismatch bundle stepper count (`step_count = auth_steps - 1`) vs actual `formation.steps`.",
+        "detector_profile": "scene3d_semantic_probe",
+        "status": "KILLED",
+        "killing_detector": "scene3d_semantic:BUNDLE_STEP_COUNT_MISMATCH",
+        "killing_case_id": "SMK_00_tetrahedron_point_distance",
+        "detail": "",
+        "ms": 3899.8
+      },
+      {
+        "mutant_id": "MUT_C3_01",
+        "group": "G1_MATHEMATICAL",
+        "target_file": "app/simulation/construction/operators.py",
+        "detector_profile": "h1_secant",
+        "status": "KILLED",
+        "killing_detector": "h1_analytical_oracle_r4a",
+        "killing_case_id": "H1_P01_sec_345_r",
+        "detail": "",
+        "ms": 2989.7
+      },
+      {
+        "mutant_id": "MUT_C3_02",
+        "group": "G1_MATHEMATICAL",
+        "target_file": "app/simulation/construction/operators.py",
+        "detector_profile": "h3_inradius",
+        "status": "KILLED",
+        "killing_detector": "h3_analytical_oracle_r3a_2",
+        "killing_case_id": "H3_P06_pyr_6_4_r",
+        "detail": "",
+        "ms": 2820.9
+      }
+    ]
+  }
+}

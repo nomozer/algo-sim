@@ -34,19 +34,34 @@ ASK_TO_FAMILY = {
     "ask_angle_lines": "angle_lines",
     "ask_angle_plane_plane": "angle_plane_plane",
     "ask_length": "length",
+    "ask_length_ratio": "length_ratio",
     "ask_area": "polygon_area",
     "ask_section_area": "section_area",
     "ask_volume": "solid_volume",
     "ask_radius": "circumscribed_sphere_radius",
     "ask_surface_area": "circumscribed_sphere_surface_area",
     "ask_curved_volume": "circumscribed_sphere_volume",
+    "ask_lateral_area": "curved_solid_lateral_area",
+    "ask_curved_section_area": "curved_section_area",
+    "ask_curved_section_radius": "curved_section_radius",
+    "ask_curved_volume_ratio": "curved_volume_ratio",
+    "ask_curved_residual_volume": "curved_residual_volume",
 }
-PLANNER_TO_FAMILY = {"segment_length": "length", "point_distance": "length"}
+PLANNER_TO_FAMILY = {
+    "segment_length": "length",
+    "point_distance": "length",
+    "sphere_plane_section_area": "curved_section_area",
+    "sphere_plane_section_radius": "curved_section_radius",
+}
 #: Goals whose angle is undirected and lies in [0°, 90°] by definition, so cos² is injective on their domain.
 ANGLE_0_90_FAMILIES = frozenset({"angle_lines", "angle_line_plane", "angle_plane_plane"})
 _SPECIAL_DEGREES = {0: Fraction(1), 30: Fraction(3, 4), 45: Fraction(1, 2), 60: Fraction(1, 4), 90: Fraction(0)}
 _LABEL = re.compile(r"^[A-Z][0-9]*'?$")
 _MAX_EXPR_CHARS = 64
+_AXIAL_SECTION_REQUIRED_SUBSTR: dict[str, str] = {
+    "cone": "triangle",
+    "cylinder": "rectangle",
+}
 
 
 def _label(v: Any) -> str | None:
@@ -54,6 +69,12 @@ def _label(v: Any) -> str | None:
         return None
     s = v.strip().replace("′", "'")
     return s if _LABEL.match(s) else None
+
+
+def _prov_sort_key(item: Any) -> Any:
+    if isinstance(item, str):
+        return (0, item)
+    return (1, tuple(_prov_sort_key(x) for x in item))
 
 
 def _canon_operand(v: Any) -> tuple[str, Any]:
@@ -100,13 +121,30 @@ def _build_hybrid_provenance_context(hybrid_calls: list[Any]) -> dict[str, Any]:
     pt_defs: dict[str, tuple[str, dict[str, Any]]] = {}
     translates: dict[str, tuple[str, list[str]]] = {}
     proj_lines: dict[str, tuple[str, list[str]]] = {}
+    curved_solids: dict[str, dict[str, Any]] = {}
+    curved_sections: dict[str, dict[str, Any]] = {}
+    curved_subsolids: dict[str, dict[str, Any]] = {}
 
     for c in hybrid_calls:
         if not isinstance(c, dict):
             continue
         fn = str(c.get("fn") or "")
         args = c.get("args") if isinstance(c.get("args"), dict) else {}
-        if fn == "pyramid":
+        if fn == "curved_solid":
+            s_tok = str(args.get("solid") or c.get("id") or "")
+            if s_tok:
+                curved_solids[s_tok] = dict(args)
+            if c.get("id"):
+                curved_solids[str(c["id"])] = dict(args)
+        elif fn == "curved_section":
+            sec_id = str(args.get("section") or c.get("id") or "")
+            if sec_id:
+                curved_sections[sec_id] = dict(args)
+        elif fn == "curved_subsolid":
+            der_id = str(args.get("derived") or "")
+            if der_id:
+                curved_subsolids[der_id] = dict(args)
+        elif fn == "pyramid":
             ap = _label(args.get("apex"))
             base = [_label(x) for x in (args.get("base") or ()) if _label(x)]
             if ap and len(base) >= 3:
@@ -155,13 +193,20 @@ def _build_hybrid_provenance_context(hybrid_calls: list[Any]) -> dict[str, Any]:
             return ("label", lbl)
         fn_name, d_args = pt_defs[lbl]
         nxt = seen | {lbl}
+        def _ep_prov(x: str) -> Any:
+            if x in all_verts or x not in pt_defs or x in nxt:
+                return x
+            return _pt_prov(x, nxt)
         if fn_name == "midpoint" and isinstance(d_args.get("segment"), (list, tuple)) and len(d_args["segment"]) == 2:
-            return ("midpoint", tuple(sorted(str(x) for x in d_args["segment"])))
+            return ("midpoint", tuple(sorted((_ep_prov(str(x)) for x in d_args["segment"]), key=_prov_sort_key)))
         if fn_name in ("centroid", "orthocenter", "circumcenter") and isinstance(d_args.get("triangle") or d_args.get("points"), (list, tuple)):
             pts_tri = d_args.get("triangle") or d_args.get("points")
-            return (fn_name, tuple(sorted(str(x) for x in pts_tri[:3])))
+            return (fn_name, tuple(sorted((_ep_prov(str(x)) for x in pts_tri[:3]), key=_prov_sort_key)))
+        if fn_name in ("centroid", "orthocenter", "circumcenter") and isinstance(d_args.get("polygon"), (list, tuple)) and len(d_args["polygon"]) == 3:
+            # Hybrid emits `centroid(point, polygon=[3 vertices])`; only a triangle is a planner triangle-centre witness.
+            return (fn_name, tuple(sorted((_ep_prov(str(x)) for x in d_args["polygon"]), key=_prov_sort_key)))
         if fn_name == "divide_segment" and isinstance(d_args.get("segment"), (list, tuple)) and len(d_args["segment"]) == 2:
-            return ("divide_segment", str(d_args["segment"][0]), str(d_args["segment"][1]), str(d_args.get("ratio", "1/2")))
+            return ("divide_segment", _ep_prov(str(d_args["segment"][0])), _ep_prov(str(d_args["segment"][1])), str(d_args.get("ratio", "1/2")))
         if fn_name == "point_reflection" and _label(d_args.get("point")) and _label(d_args.get("center")):
             return ("reflection", _pt_prov(_label(d_args["point"]), nxt), _pt_prov(_label(d_args["center"]), nxt))  # type: ignore[arg-type]
         if fn_name == "orthogonal_projection_line" and _label(d_args.get("point")) and isinstance(d_args.get("line"), (list, tuple)):
@@ -180,6 +225,9 @@ def _build_hybrid_provenance_context(hybrid_calls: list[Any]) -> dict[str, Any]:
         "translates": translates,
         "proj_lines": proj_lines,
         "pt_prov": _pt_prov,
+        "curved_solids": curved_solids,
+        "curved_sections": curved_sections,
+        "curved_subsolids": curved_subsolids,
     }
 
 
@@ -301,7 +349,7 @@ def _identity(family: str, operands: Any, *, hyb_ctx: dict[str, Any] | None = No
         sv = _canon_solid_volume(operands)
         if sv is not None:
             return sv
-    if family.startswith("circumscribed_sphere_"):
+    if family.startswith("circumscribed_sphere_") or family.startswith("inscribed_sphere_"):
         s_raw = operands.get("solid")
         if isinstance(s_raw, str) and s_raw.strip():
             toks = tuple(sorted(re.findall(r"[A-Z][0-9]*'?", s_raw.strip().replace("′", "'"))))
@@ -321,12 +369,87 @@ def _identity(family: str, operands: Any, *, hyb_ctx: dict[str, Any] | None = No
         if pl_c[0] == "plane":
             return (family, (pl_c,))
         return None
+    if family == "polygon_area":
+        prov_raw = operands.get("point_provenances")
+        if isinstance(prov_raw, (list, tuple)) and len(prov_raw) >= 3:
+            provs = tuple(sorted((_norm_prov_item(p) for p in prov_raw), key=_prov_sort_key))
+            if len(set(provs)) == len(provs):
+                return (family, (("polygon_prov", provs),))
+            return None
+        pts_raw = operands.get("polygon") or operands.get("points")
+        if isinstance(pts_raw, (list, tuple)) and len(pts_raw) >= 3:
+            labels = [_label(x) for x in pts_raw]
+            if any(x is None for x in labels) or len(set(labels)) != len(labels):
+                return None
+            if hyb_ctx and callable(hyb_ctx.get("pt_prov")):
+                provs = tuple(sorted((hyb_ctx["pt_prov"](lb) for lb in labels), key=_prov_sort_key))
+                if len(set(provs)) == len(provs):
+                    return (family, (("polygon_prov", provs),))
+                return None
+            return (family, (("polygon", tuple(sorted(labels))),))  # type: ignore[arg-type]
+        return None
     canon = [_canon_operand(v) for v in operands.values()]
     if family == "length":  # Hybrid `segment: [A, B]` vs planner `a: A, b: B`: the identity is the endpoint pair
         ends = [lb for kind, val in canon for lb in ((val,) if kind == "point" else val if kind == "line" else ())]
         if len(ends) != 2 or len(set(ends)) != 2 or any(kind not in ("point", "line") for kind, _ in canon):
             return family, tuple(sorted(canon))
         return family, (("segment", tuple(sorted(ends))),)
+    if family == "length_ratio":
+        s1 = operands.get("numerator_segment") or operands.get("segment1")
+        s2 = operands.get("denominator_segment") or operands.get("segment2")
+        c1, c2 = _canon_operand(s1), _canon_operand(s2)
+        if c1[0] == "line" and c2[0] == "line":
+            return family, (("num", c1[1]), ("den", c2[1]))
+        return None
+    if family in (
+        "curved_solid_volume",
+        "curved_solid_lateral_area",
+        "curved_solid_surface_area",
+        "curved_circumscribed_sphere_radius",
+        "curved_circumscribed_sphere_surface_area",
+        "curved_circumscribed_sphere_volume",
+    ):
+        cs_map = (hyb_ctx or {}).get("curved_solids") or {}
+        s_tok = str(operands.get("solid_ref") or operands.get("solid") or operands.get("curved_solid") or operands.get("sphere") or "").strip()
+        if s_tok in cs_map and cs_map[s_tok].get("solid"):
+            s_tok = str(cs_map[s_tok]["solid"])
+        if not s_tok:
+            return None
+        return (family, (("solid", s_tok),))
+    if family in ("curved_section_area", "curved_section_radius"):
+        csec_map = (hyb_ctx or {}).get("curved_sections") or {}
+        sec_id = str(operands.get("section_id") or operands.get("section") or "").strip()
+        pl_raw = str(operands.get("plane") or "").strip()
+        if sec_id and not pl_raw and sec_id in csec_map:
+            pl_raw = f"pl_{csec_map[sec_id].get('plane') or 'P'}"
+        if sec_id and pl_raw:
+            return (family, (("plane", pl_raw), ("section", sec_id)))
+        if sec_id:
+            return (family, (("section", sec_id),))
+        if pl_raw:
+            return (family, (("plane", pl_raw),))
+        return None
+    if family in ("curved_volume_ratio", "curved_residual_volume"):
+        csub_map = (hyb_ctx or {}).get("curved_subsolids") or {}
+        if "first" in operands and "second" in operands:
+            first_id = str(operands["first"])
+            second_id = str(operands["second"])
+            der_id = first_id if first_id in csub_map else (second_id if second_id in csub_map else "")
+            if not der_id:
+                return None
+            sec_id = str(csub_map[der_id].get("section") or "")
+            if family == "curved_volume_ratio":
+                num_role = "sub" if first_id == der_id else "parent"
+                return (family, (("derived", der_id), ("numerator_role", num_role), ("section", sec_id)))
+            return (family, (("derived", der_id), ("section", sec_id)))
+        der_id = str(operands.get("derived_id") or "")
+        sec_id = str(operands.get("section_id") or "")
+        if not der_id or not sec_id:
+            return None
+        if family == "curved_volume_ratio":
+            num_role = str(operands.get("numerator_role") or "sub")
+            return (family, (("derived", der_id), ("numerator_role", num_role), ("section", sec_id)))
+        return (family, (("derived", der_id), ("section", sec_id)))
     return family, tuple(sorted(canon))
 
 
@@ -398,11 +521,15 @@ def _compare_values(family: str, hybrid: Any, planner: Any) -> tuple[str, str]:
     # so for two unitless values only the coefficient decides. With a symbolic unit, dimension and unit must agree.
     if hu != pu or (hu is not None and hybrid["dim"] != planner["dim"]):
         return UNKNOWN, "DIMENSION_OR_UNIT_MISMATCH"
-    if family in ("circumscribed_sphere_surface_area", "circumscribed_sphere_volume"):
-        hc_raw = str(hybrid.get("coef") or "").strip()
-        pc_raw = str(planner.get("coef") or "").strip()
-        if hc_raw.count("π") != 1 or pc_raw.count("π") != 1:
-            return UNKNOWN, "OUTSIDE_EXACT_MONOMIAL_DOMAIN"
+    hc_raw = str(hybrid.get("coef") or "").strip()
+    pc_raw = str(planner.get("coef") or "").strip()
+    h_pi = hc_raw.count("π")
+    p_pi = pc_raw.count("π")
+    if h_pi > 1 or p_pi > 1:
+        return UNKNOWN, "OUTSIDE_EXACT_MONOMIAL_DOMAIN"
+    if h_pi != p_pi:
+        return NOT_EQUIVALENT, "EXACT_PI_DEGREE_DIFFERENT"
+    if h_pi == 1:
         hc_no_pi = hc_raw.replace("π", "", 1).strip() or "1"
         pc_no_pi = pc_raw.replace("π", "", 1).strip() or "1"
         if hc_no_pi.startswith("/"):
@@ -428,6 +555,7 @@ def compare_answers(*, hybrid_calls: Any, hybrid_exact: Any, planner_goals: Any)
     # a foot IT constructed and verified: that exact pair (same X, two-label line) is the point–line distance goal.
     feet = {}
     sphere_hosts = {}
+    inscribed_hosts = {}
     for c in hybrid_calls:
         a = c.get("args") if isinstance(c, dict) and c.get("fn") == "orthogonal_projection_line" else None
         if isinstance(a, dict) and _label(a.get("image")) and _label(a.get("point")) and _canon_operand(a.get("line"))[0] == "line":
@@ -436,6 +564,8 @@ def compare_answers(*, hybrid_calls: Any, hybrid_exact: Any, planner_goals: Any)
             ca = c["args"]
             if ca.get("solid") and ca.get("circumscribes"):
                 sphere_hosts[str(ca["solid"])] = str(ca["circumscribes"])
+            elif ca.get("solid") and ca.get("inscribed_in"):
+                inscribed_hosts[str(ca["solid"])] = str(ca["inscribed_in"])
     hyb_ctx = _build_hybrid_provenance_context(hybrid_calls)
     hyb: dict[Any, tuple[str, Any]] = {}
     for c in hybrid_calls:
@@ -445,8 +575,23 @@ def compare_answers(*, hybrid_calls: Any, hybrid_exact: Any, planner_goals: Any)
         c_args = c.get("args")
         if fam and fam.startswith("circumscribed_sphere_") and isinstance(c_args, dict):
             sol_tok = c_args.get("solid")
-            host_tok = sphere_hosts.get(str(sol_tok)) if sol_tok is not None else None
-            c_args = {"solid": host_tok} if host_tok else c_args
+            if sol_tok is not None and str(sol_tok) in inscribed_hosts:
+                fam = fam.replace("circumscribed_sphere_", "inscribed_sphere_", 1)
+                c_args = {"solid": inscribed_hosts[str(sol_tok)]}
+            elif sol_tok is not None and str(sol_tok) in sphere_hosts:
+                host_tok = sphere_hosts[str(sol_tok)]
+                if str(host_tok) in hyb_ctx.get("curved_solids", {}):
+                    fam = fam.replace("circumscribed_sphere_", "curved_circumscribed_sphere_", 1)
+                    c_args = {"curved_solid": host_tok, "solid_ref": host_tok}
+                else:
+                    c_args = {"solid": host_tok}
+            elif sol_tok is not None and str(sol_tok) in hyb_ctx.get("curved_solids", {}):
+                if c["fn"] == "ask_surface_area":
+                    fam = "curved_solid_surface_area"
+                    c_args = {"solid_ref": str(sol_tok)}
+                elif c["fn"] == "ask_curved_volume":
+                    fam = "curved_solid_volume"
+                    c_args = {"solid_ref": str(sol_tok)}
         ident = _identity(fam, c_args, hyb_ctx=hyb_ctx) if fam else None
         seg = (c.get("args") or {}).get("segment") if c["fn"] == "ask_length" and isinstance(c.get("args"), dict) else None
         if isinstance(seg, list) and len(seg) == 2:
@@ -462,73 +607,125 @@ def compare_answers(*, hybrid_calls: Any, hybrid_exact: Any, planner_goals: Any)
             return out
         hyb[ident] = (str(c.get("id")), hybrid_exact.get(str(c.get("id"))))
     if not hyb and planner_goals and all(
-        isinstance(g, dict) and g.get("goal_kind") in ("construct_section", "construct_intersection_line")
+        isinstance(g, dict)
+        and g.get("goal_kind") in (
+            "construct_section",
+            "construct_intersection_line",
+            "construct_curved_section",
+            "construct_sphere_plane_circle",
+        )
         for g in planner_goals
     ):
         hyb_secs = [c for c in hybrid_calls if isinstance(c, dict) and c.get("fn") == "section"]
         hyb_ils = [c for c in hybrid_calls if isinstance(c, dict) and c.get("fn") == "intersection_line"]
+        hyb_csecs = [c for c in hybrid_calls if isinstance(c, dict) and c.get("fn") == "curved_section"]
         n_sec_goals = sum(1 for g in planner_goals if g["goal_kind"] == "construct_section")
         n_il_goals = sum(1 for g in planner_goals if g["goal_kind"] == "construct_intersection_line")
-        if len(hyb_secs) != n_sec_goals or len(hyb_ils) != n_il_goals:
+        n_csec_goals = sum(
+            1 for g in planner_goals if g["goal_kind"] in ("construct_curved_section", "construct_sphere_plane_circle")
+        )
+        if len(hyb_secs) != n_sec_goals or len(hyb_ils) != n_il_goals or len(hyb_csecs) != n_csec_goals:
             out["reason"] = "GOAL_SETS_DIFFER"
             return out
         used_secs: set[int] = set()
         used_ils: set[int] = set()
+        used_csecs: set[int] = set()
+        curved_solids = (hyb_ctx or {}).get("curved_solids") or {}
         for g in planner_goals:
             gk = g["goal_kind"]
             ex = g.get("exact")
             ops = g.get("operands") if isinstance(g.get("operands"), dict) else {}
-            if not isinstance(ex, dict) or ex.get("kind") != ("section" if gk == "construct_section" else "intersection_line"):
-                out["reason"] = "SIMULATION_ONLY_WITNESS_MISSING"
-                return out
-            if gk == "construct_section":
-                if int(ex.get("vertex_count") or 0) < 3:
-                    out["reason"] = "SIMULATION_ONLY_SECTION_DEGENERATE"
+            if gk in ("construct_section", "construct_intersection_line"):
+                if not isinstance(ex, dict) or ex.get("kind") != ("section" if gk == "construct_section" else "intersection_line"):
+                    out["reason"] = "SIMULATION_ONLY_WITNESS_MISSING"
                     return out
-                pg_sec_id = _canon_section_identity(
-                    plane_raw=ops.get("plane"),
-                    plane_prov=ops.get("plane_provenance"),
-                    solid_raw=ops.get("solid"),
-                    hyb_ctx=hyb_ctx,
-                )
-                if pg_sec_id is None:
-                    out["reason"] = "SIMULATION_ONLY_SECTION_PROVENANCE_MISSING"
-                    return out
-                idx = next(
-                    (
-                        i for i, hc in enumerate(hyb_secs)
-                        if i not in used_secs
-                        and _canon_section_identity(
-                            plane_raw=(hc.get("args") or {}).get("plane"),
-                            solid_raw=(hc.get("args") or {}).get("solid"),
-                            hyb_ctx=hyb_ctx,
-                        ) == pg_sec_id
-                    ),
-                    None,
-                )
-                if idx is None:
-                    out["reason"] = "GOAL_SETS_DIFFER"
-                    return out
-                used_secs.add(idx)
-                out["per_goal"].append({"hybrid_goal": str(hyb_secs[idx].get("id")), "family": gk, "verdict": EQUIVALENT, "reason": "SIMULATION_ONLY_WITNESS_MATCHED"})
+                if gk == "construct_section":
+                    if int(ex.get("vertex_count") or 0) < 3:
+                        out["reason"] = "SIMULATION_ONLY_SECTION_DEGENERATE"
+                        return out
+                    pg_sec_id = _canon_section_identity(
+                        plane_raw=ops.get("plane"),
+                        plane_prov=ops.get("plane_provenance"),
+                        solid_raw=ops.get("solid"),
+                        hyb_ctx=hyb_ctx,
+                    )
+                    if pg_sec_id is None:
+                        out["reason"] = "SIMULATION_ONLY_SECTION_PROVENANCE_MISSING"
+                        return out
+                    idx = next(
+                        (
+                            i for i, hc in enumerate(hyb_secs)
+                            if i not in used_secs
+                            and _canon_section_identity(
+                                plane_raw=(hc.get("args") or {}).get("plane"),
+                                solid_raw=(hc.get("args") or {}).get("solid"),
+                                hyb_ctx=hyb_ctx,
+                            ) == pg_sec_id
+                        ),
+                        None,
+                    )
+                    if idx is None:
+                        out["reason"] = "GOAL_SETS_DIFFER"
+                        return out
+                    used_secs.add(idx)
+                    out["per_goal"].append({"hybrid_goal": str(hyb_secs[idx].get("id")), "family": gk, "verdict": EQUIVALENT, "reason": "SIMULATION_ONLY_WITNESS_MATCHED"})
+                else:
+                    if not ex.get("line_key"):
+                        out["reason"] = "SIMULATION_ONLY_INTERSECTION_MISSING"
+                        return out
+                    p_pair = tuple(sorted((_canon_operand(ops.get("plane1")), _canon_operand(ops.get("plane2")))))
+                    idx = next(
+                        (
+                            i for i, hc in enumerate(hyb_ils)
+                            if i not in used_ils
+                            and tuple(sorted((_canon_operand((hc.get("args") or {}).get("plane1")), _canon_operand((hc.get("args") or {}).get("plane2"))))) == p_pair
+                        ),
+                        None,
+                    )
+                    if idx is None:
+                        out["reason"] = "GOAL_SETS_DIFFER"
+                        return out
+                    used_ils.add(idx)
+                    out["per_goal"].append({"hybrid_goal": str(hyb_ils[idx].get("id")), "family": gk, "verdict": EQUIVALENT, "reason": "SIMULATION_ONLY_WITNESS_MATCHED"})
             else:
-                if not ex.get("line_key"):
-                    out["reason"] = "SIMULATION_ONLY_INTERSECTION_MISSING"
+                expected_kinds = ("curved_section3",) if gk == "construct_curved_section" else ("circle3", "sphere_plane_circle", "curved_section3")
+                if not isinstance(ex, dict) or ex.get("kind") not in expected_kinds:
+                    out["reason"] = "SIMULATION_ONLY_WITNESS_MISSING"
                     return out
-                p_pair = tuple(sorted((_canon_operand(ops.get("plane1")), _canon_operand(ops.get("plane2")))))
-                idx = next(
-                    (
-                        i for i, hc in enumerate(hyb_ils)
-                        if i not in used_ils
-                        and tuple(sorted((_canon_operand((hc.get("args") or {}).get("plane1")), _canon_operand((hc.get("args") or {}).get("plane2"))))) == p_pair
-                    ),
-                    None,
-                )
+                if gk == "construct_curved_section" and not ex.get("section_type"):
+                    out["reason"] = "SIMULATION_ONLY_WITNESS_MISSING"
+                    return out
+                op_sec = str(ops.get("section_id") or "")
+                op_kind = str(ops.get("section_kind") or "")
+                op_pl = str(ops.get("plane") or "")
+
+                def _csec_matches(hc: dict[str, Any]) -> bool:
+                    hc_args = hc.get("args") or {}
+                    hc_sec = str(hc_args.get("section") or hc.get("id") or "")
+                    hc_kind = str(hc_args.get("kind") or "")
+                    hc_pl_raw = str(hc_args.get("plane") or "")
+                    if op_sec and hc_sec and op_sec != hc_sec:
+                        return False
+                    if op_kind and hc_kind and op_kind != hc_kind:
+                        return False
+                    if hc_pl_raw and op_pl not in (f"pl_{hc_pl_raw}", hc_pl_raw):
+                        return False
+                    if gk == "construct_curved_section" and (op_kind == "axial_section" or hc_kind == "axial_section"):
+                        cs = curved_solids.get(str(hc_args.get("solid") or ""))
+                        if cs is None and len(curved_solids) == 1:
+                            cs = next(iter(curved_solids.values()))
+                        if isinstance(cs, dict):
+                            req_sub = _AXIAL_SECTION_REQUIRED_SUBSTR.get(str(cs.get("kind") or ""))
+                            if req_sub and req_sub not in str(ex.get("section_type") or "").lower():
+                                return False
+                    return True
+
+                idx = next((i for i, hc in enumerate(hyb_csecs) if i not in used_csecs and _csec_matches(hc)), None)
                 if idx is None:
                     out["reason"] = "GOAL_SETS_DIFFER"
                     return out
-                used_ils.add(idx)
-                out["per_goal"].append({"hybrid_goal": str(hyb_ils[idx].get("id")), "family": gk, "verdict": EQUIVALENT, "reason": "SIMULATION_ONLY_WITNESS_MATCHED"})
+                used_csecs.add(idx)
+                out["per_goal"].append({"hybrid_goal": str(hyb_csecs[idx].get("id")), "family": gk, "verdict": EQUIVALENT, "reason": "SIMULATION_ONLY_WITNESS_MATCHED"})
         out["verdict"] = EQUIVALENT
         out["reason"] = "SIMULATION_ONLY_WITNESS_MATCHED"
         return out

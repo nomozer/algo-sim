@@ -1,0 +1,86 @@
+{
+  "schema": "csisv-scientific-claim-and-limitation-matrix/1",
+  "generated_at_utc": "2026-12-06T03:16:30.847449+00:00",
+  "run_id": "construction-strategy-intelligence-scientific-validation",
+  "proven_claims": [
+    {
+      "id": "CLM-1",
+      "claim": "Target-resolved prerequisite verification + multi-step decomposition (`op_s2_strategy_aware`) strictly reduces Stage-A expanded states vs Reconciled M0 (`B2`) without losing solves or breaking B7 (`P75_70_m0_regtri_vol`).",
+      "evidence_ref": "M0_CONSTRUCTION_STRATEGY_INTELLIGENCE_REPORT.json & COMPARATIVE_ALGORITHM_AND_ABLATION_RESULTS.json",
+      "metrics": {
+        "dev185_fp": "4.8596 -> 3.3509",
+        "holdout150_fp": "12.6583 -> 9.0833",
+        "fresh64_fp": "5.0192 -> 4.3077",
+        "fresh38_fp": "25.75 -> 5.4286"
+      }
+    },
+    {
+      "id": "CLM-2",
+      "claim": "Fixing `presentation_adapter._COMMUTATIVE_SLOTS_V2` eliminated all 9 false splits on the 28-pair adjudicated method-equivalence benchmark.",
+      "evidence_ref": "M0_CONSTRUCTION_STRATEGY_INTELLIGENCE_REPORT.json",
+      "metrics": {
+        "pre_fix": "19/28 (0.6786)",
+        "post_fix": "28/28 (1.0)"
+      }
+    },
+    {
+      "id": "CLM-3",
+      "claim": "Frozen Rel98 PolicyGuide remains strictly additive and zero-regression stacked over Strategy-Aware M0 (`B5_StrategyAware_Rel98`), with 0 Stage-A losses on dev-185, Holdout-150, Fresh64, Fresh38, and Fresh48.",
+      "evidence_ref": "MODEL2_LEARNING_CAPABILITY_AND_SELECTION_REPORT.json & COMPARATIVE_ALGORITHM_AND_ABLATION_RESULTS.json",
+      "metrics": {
+        "counterfactual_pairwise_accuracy": 0.9783,
+        "curved_pairwise_accuracy": 1.0,
+        "holdout150_fp": 5.6417,
+        "fresh38_fp": 4.0357
+      }
+    },
+    {
+      "id": "CLM-4",
+      "claim": "Selected candidate achieves 100% solved (`42/42`), 100% independent closed-form analytic parity, 100% uncached L0-L4 strict replay, 100% `student-construction-bundle/1` zero-leak, exact C8 scale/isometric/relabeling invariance, and 100% C9 fail-closed (`0` false positives) on the locked unseen `C1`-`C9` fresh corpus.",
+      "evidence_ref": "FRESH_STRUCTURAL_GENERALIZATION_EVALUATION.json",
+      "metrics": {
+        "positive_total": 42,
+        "positive_solved": 42,
+        "positive_solve_rate": 1.0,
+        "positive_analytic_answer_exact": 42,
+        "negative_total": 6,
+        "negative_refused": 6,
+        "false_served_on_negatives": 0,
+        "fp_mean_expanded": 4.0238,
+        "tot_mean_expanded": 7.381,
+        "tot_mean_cand_ops": 8.6905,
+        "plans_total": 64,
+        "distinct_methods_v2_total": 61,
+        "uncached_l0_l4_replay": "64/64",
+        "student_bundle_v1_clean": "42/42"
+      }
+    },
+    {
+      "id": "CLM-5",
+      "claim": "98D feature representation audit proves 52/98 features are state-constant across mined multi-action candidate sets and exact k=3 uniform scaling produces `0.0` drift.",
+      "evidence_ref": "MODEL2_LEARNING_CAPABILITY_AND_SELECTION_REPORT.json",
+      "metrics": {
+        "active_dims": 46,
+        "constant_dims": 52,
+        "k3_scale_diff": 0.0
+      }
+    }
+  ],
+  "bounded_limitations_and_open_honesty_gates": [
+    {
+      "id": "LIM-1",
+      "status": "RUNTIME_NON_INFERIORITY_INCONCLUSIVE",
+      "detail": "Host Windows CPU load=13.0% (>15% idle ceiling or unavailable) and docker_daemon_available=False (failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.) while SS1 Phase 9 runs undisturbed. Wall-clock non-inferiority cannot be overclaimed; deterministic work/memory metrics are strictly certified."
+    },
+    {
+      "id": "LIM-2",
+      "status": "RELATED_WORK_PRIMARY_SOURCE_VERIFICATION_PENDING",
+      "detail": "Bib/arXiv/DOI identifiers verified via scholarly metadata lookup; full PDF equation-by-equation comparison remains noted for camera-ready submission."
+    },
+    {
+      "id": "LIM-3",
+      "status": "INTEGRATED_SYSTEM_NOT_YET_AUTHORIZED",
+      "detail": "Public contracts (`DEFAULT_SEARCH_ENGINE='optimized'`, `DEFAULT_MODEL2_POLICY_PROFILE='v5_shipped'`, `CACHE_VERSION='166'`, `operator_contract_hash_v2='be5d09cbf387319c'`) unchanged; HTTP disclosure boundary outside SS2 write scope; sealed H-1 untouched; `PRODUCTION_DEPLOYMENT_VERIFIED=NO`."
+    }
+  ]
+}

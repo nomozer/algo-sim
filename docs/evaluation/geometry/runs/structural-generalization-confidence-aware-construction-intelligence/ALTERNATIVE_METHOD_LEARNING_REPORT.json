@@ -1,0 +1,1075 @@
+{
+  "schema_version": "sgcci-alternative-method-learning-report/1",
+  "generated_at_utc": "2026-12-04T06:38:38.700889+00:00",
+  "f3_equivalence_adjudication": {
+    "total_adjudicated_pairs": 32,
+    "ground_truth_counts": {
+      "IDENTICAL_CORE_METHOD": 8,
+      "TRIVIAL_REORDERING": 8,
+      "EQUIVALENT_AUXILIARY_PERMUTATION": 8,
+      "GENUINELY_DISTINCT_METHOD": 8
+    },
+    "v1_false_distinct_on_non_distinct": 23,
+    "v1_false_distinct_rate": 0.9583,
+    "v1_false_identical_on_distinct": 0,
+    "v2_4class_exact_matches": 32,
+    "v2_4class_accuracy": 1.0,
+    "v2_false_distinct_on_non_distinct": 0,
+    "v2_false_distinct_rate": 0.0,
+    "v2_false_identical_on_distinct": 0,
+    "sample_pairs": [
+      {
+        "pair_id": "AGCI_DEV_RPYR_00_ident",
+        "ground_truth": "IDENTICAL_CORE_METHOD",
+        "v1_sig_equal": true,
+        "v1_class": "alternative_auxiliary_choice",
+        "v2_sig_equal": true,
+        "v2_class": "IDENTICAL_CORE_METHOD"
+      },
+      {
+        "pair_id": "AGCI_DEV_RPYR_01_ident",
+        "ground_truth": "IDENTICAL_CORE_METHOD",
+        "v1_sig_equal": true,
+        "v1_class": "alternative_auxiliary_choice",
+        "v2_sig_equal": true,
+        "v2_class": "IDENTICAL_CORE_METHOD"
+      },
+      {
+        "pair_id": "AGCI_DEV_RPYR_02_ident",
+        "ground_truth": "IDENTICAL_CORE_METHOD",
+        "v1_sig_equal": true,
+        "v1_class": "alternative_auxiliary_choice",
+        "v2_sig_equal": true,
+        "v2_class": "IDENTICAL_CORE_METHOD"
+      },
+      {
+        "pair_id": "AGCI_DEV_RPYR_03_ident",
+        "ground_truth": "IDENTICAL_CORE_METHOD",
+        "v1_sig_equal": true,
+        "v1_class": "alternative_auxiliary_choice",
+        "v2_sig_equal": true,
+        "v2_class": "IDENTICAL_CORE_METHOD"
+      },
+      {
+        "pair_id": "AGCI_DEV_RPYR_04_ident",
+        "ground_truth": "IDENTICAL_CORE_METHOD",
+        "v1_sig_equal": true,
+        "v1_class": "alternative_auxiliary_choice",
+        "v2_sig_equal": true,
+        "v2_class": "IDENTICAL_CORE_METHOD"
+      },
+      {
+        "pair_id": "AGCI_DEV_RPYR_05_ident",
+        "ground_truth": "IDENTICAL_CORE_METHOD",
+        "v1_sig_equal": true,
+        "v1_class": "alternative_auxiliary_choice",
+        "v2_sig_equal": true,
+        "v2_class": "IDENTICAL_CORE_METHOD"
+      },
+      {
+        "pair_id": "AGCI_DEV_RPYR_06_ident",
+        "ground_truth": "IDENTICAL_CORE_METHOD",
+        "v1_sig_equal": true,
+        "v1_class": "alternative_auxiliary_choice",
+        "v2_sig_equal": true,
+        "v2_class": "IDENTICAL_CORE_METHOD"
+      },
+      {
+        "pair_id": "AGCI_DEV_RPYR_07_ident",
+        "ground_truth": "IDENTICAL_CORE_METHOD",
+        "v1_sig_equal": true,
+        "v1_class": "alternative_auxiliary_choice",
+        "v2_sig_equal": true,
+        "v2_class": "IDENTICAL_CORE_METHOD"
+      },
+      {
+        "pair_id": "AGCI_DEV_RPYR_01_indep_reorder",
+        "ground_truth": "TRIVIAL_REORDERING",
+        "v1_sig_equal": true,
+        "v1_class": "alternative_auxiliary_choice",
+        "v2_sig_equal": true,
+        "v2_class": "TRIVIAL_REORDERING"
+      },
+      {
+        "pair_id": "AGCI_DEV_RPYR_02_indep_reorder",
+        "ground_truth": "TRIVIAL_REORDERING",
+        "v1_sig_equal": true,
+        "v1_class": "alternative_auxiliary_choice",
+        "v2_sig_equal": true,
+        "v2_class": "TRIVIAL_REORDERING"
+      },
+      {
+        "pair_id": "AGCI_DEV_RPYR_03_indep_reorder",
+        "ground_truth": "TRIVIAL_REORDERING",
+        "v1_sig_equal": true,
+        "v1_class": "alternative_auxiliary_choice",
+        "v2_sig_equal": true,
+        "v2_class": "TRIVIAL_REORDERING"
+      },
+      {
+        "pair_id": "AGCI_DEV_RPYR_04_indep_reorder",
+        "ground_truth": "TRIVIAL_REORDERING",
+        "v1_sig_equal": true,
+        "v1_class": "alternative_auxiliary_choice",
+        "v2_sig_equal": true,
+        "v2_class": "TRIVIAL_REORDERING"
+      },
+      {
+        "pair_id": "AGCI_DEV_RPYR_08_indep_reorder",
+        "ground_truth": "TRIVIAL_REORDERING",
+        "v1_sig_equal": true,
+        "v1_class": "alternative_auxiliary_choice",
+        "v2_sig_equal": true,
+        "v2_class": "TRIVIAL_REORDERING"
+      },
+      {
+        "pair_id": "AGCI_DEV_RPYR_09_indep_reorder",
+        "ground_truth": "TRIVIAL_REORDERING",
+        "v1_sig_equal": true,
+        "v1_class": "alternative_auxiliary_choice",
+        "v2_sig_equal": true,
+        "v2_class": "TRIVIAL_REORDERING"
+      },
+      {
+        "pair_id": "AGCI_DEV_RPR_00_indep_reorder",
+        "ground_truth": "TRIVIAL_REORDERING",
+        "v1_sig_equal": true,
+        "v1_class": "alternative_auxiliary_choice",
+        "v2_sig_equal": true,
+        "v2_class": "TRIVIAL_REORDERING"
+      },
+      {
+        "pair_id": "AGCI_DEV_SHF25_00_indep_reorder",
+        "ground_truth": "TRIVIAL_REORDERING",
+        "v1_sig_equal": true,
+        "v1_class": "alternative_auxiliary_choice",
+        "v2_sig_equal": true,
+        "v2_class": "TRIVIAL_REORDERING"
+      },
+      {
+        "pair_id": "AGCI_DEV_RPYR_07_sym_vert_perm",
+        "ground_truth": "EQUIVALENT_AUXILIARY_PERMUTATION",
+        "v1_sig_equal": true,
+        "v1_class": "alternative_auxiliary_choice",
+        "v2_sig_equal": true,
+        "v2_class": "EQUIVALENT_AUXILIARY_PERMUTATION"
+      },
+      {
+        "pair_id": "DCP_FRESH_DCOMP_01_sym_vert_perm",
+        "ground_truth": "EQUIVALENT_AUXILIARY_PERMUTATION",
+        "v1_sig_equal": true,
+        "v1_class": "alternative_auxiliary_choice",
+        "v2_sig_equal": true,
+        "v2_class": "EQUIVALENT_AUXILIARY_PERMUTATION"
+      },
+      {
+        "pair_id": "DCP_FRESH_DCOMP_03_sym_vert_perm",
+        "ground_truth": "EQUIVALENT_AUXILIARY_PERMUTATION",
+        "v1_sig_equal": true,
+        "v1_class": "alternative_auxiliary_choice",
+        "v2_sig_equal": true,
+        "v2_class": "EQUIVALENT_AUXILIARY_PERMUTATION"
+      },
+      {
+        "pair_id": "DCP_FRESH_DCOMP_05_sym_vert_perm",
+        "ground_truth": "EQUIVALENT_AUXILIARY_PERMUTATION",
+        "v1_sig_equal": true,
+        "v1_class": "alternative_auxiliary_choice",
+        "v2_sig_equal": true,
+        "v2_class": "EQUIVALENT_AUXILIARY_PERMUTATION"
+      },
+      {
+        "pair_id": "DCP_FRESH_DCOMP_07_sym_vert_perm",
+        "ground_truth": "EQUIVALENT_AUXILIARY_PERMUTATION",
+        "v1_sig_equal": true,
+        "v1_class": "alternative_auxiliary_choice",
+        "v2_sig_equal": true,
+        "v2_class": "EQUIVALENT_AUXILIARY_PERMUTATION"
+      },
+      {
+        "pair_id": "DCP_FRESH_DCOMP_09_sym_vert_perm",
+        "ground_truth": "EQUIVALENT_AUXILIARY_PERMUTATION",
+        "v1_sig_equal": true,
+        "v1_class": "alternative_auxiliary_choice",
+        "v2_sig_equal": true,
+        "v2_class": "EQUIVALENT_AUXILIARY_PERMUTATION"
+      },
+      {
+        "pair_id": "DCP_FRESH_DCOMP_11_sym_vert_perm",
+        "ground_truth": "EQUIVALENT_AUXILIARY_PERMUTATION",
+        "v1_sig_equal": true,
+        "v1_class": "alternative_auxiliary_choice",
+        "v2_sig_equal": true,
+        "v2_class": "EQUIVALENT_AUXILIARY_PERMUTATION"
+      },
+      {
+        "pair_id": "DCP_FRESH_LRAD_02_sym_vert_perm",
+        "ground_truth": "EQUIVALENT_AUXILIARY_PERMUTATION",
+        "v1_sig_equal": true,
+        "v1_class": "symmetric_construction_variant",
+        "v2_sig_equal": true,
+        "v2_class": "EQUIVALENT_AUXILIARY_PERMUTATION"
+      }
+    ]
+  },
+  "diversity_by_cohort": {
+    "agci_dev": {
+      "M0_deep_prereq": {
+        "pos_solved": 40,
+        "plan2_plus_cases": 23,
+        "distinct_methods_v1_sum": 59,
+        "distinct_methods_v2_sum": 79,
+        "mean_distinct_methods_v2": 1.975,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 45
+        }
+      },
+      "M0_deep_prereq_novelty": {
+        "pos_solved": 40,
+        "plan2_plus_cases": 23,
+        "distinct_methods_v1_sum": 59,
+        "distinct_methods_v2_sum": 79,
+        "mean_distinct_methods_v2": 1.975,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 45
+        }
+      },
+      "Frozen_MS_V1": {
+        "pos_solved": 40,
+        "plan2_plus_cases": 23,
+        "distinct_methods_v1_sum": 59,
+        "distinct_methods_v2_sum": 85,
+        "mean_distinct_methods_v2": 2.125,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 45
+        }
+      },
+      "Frozen_93d": {
+        "pos_solved": 40,
+        "plan2_plus_cases": 23,
+        "distinct_methods_v1_sum": 59,
+        "distinct_methods_v2_sum": 79,
+        "mean_distinct_methods_v2": 1.975,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 45
+        }
+      },
+      "Frozen_Rel98_noguard": {
+        "pos_solved": 40,
+        "plan2_plus_cases": 23,
+        "distinct_methods_v1_sum": 59,
+        "distinct_methods_v2_sum": 85,
+        "mean_distinct_methods_v2": 2.125,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 45
+        }
+      },
+      "Frozen_Rel98_noguard_novelty": {
+        "pos_solved": 40,
+        "plan2_plus_cases": 23,
+        "distinct_methods_v1_sum": 59,
+        "distinct_methods_v2_sum": 85,
+        "mean_distinct_methods_v2": 2.125,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 45
+        }
+      },
+      "Rel98_DataMatched_Control": {
+        "pos_solved": 40,
+        "plan2_plus_cases": 23,
+        "distinct_methods_v1_sum": 59,
+        "distinct_methods_v2_sum": 85,
+        "mean_distinct_methods_v2": 2.125,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 45
+        }
+      },
+      "SGCCI_V6_CompactRel107_Linear": {
+        "pos_solved": 40,
+        "plan2_plus_cases": 23,
+        "distinct_methods_v1_sum": 59,
+        "distinct_methods_v2_sum": 85,
+        "mean_distinct_methods_v2": 2.125,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 45
+        }
+      },
+      "SGCCI_V6_CompactRel107_Linear_novelty": {
+        "pos_solved": 40,
+        "plan2_plus_cases": 23,
+        "distinct_methods_v1_sum": 59,
+        "distinct_methods_v2_sum": 85,
+        "mean_distinct_methods_v2": 2.125,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 45
+        }
+      },
+      "SGCCI_V6_CompactRel107_MLP16": {
+        "pos_solved": 40,
+        "plan2_plus_cases": 23,
+        "distinct_methods_v1_sum": 57,
+        "distinct_methods_v2_sum": 85,
+        "mean_distinct_methods_v2": 2.125,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 45
+        }
+      },
+      "SGCCI_V6_Diversity_Linear": {
+        "pos_solved": 40,
+        "plan2_plus_cases": 23,
+        "distinct_methods_v1_sum": 59,
+        "distinct_methods_v2_sum": 85,
+        "mean_distinct_methods_v2": 2.125,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 45
+        }
+      },
+      "SGCCI_V6_Diversity_Linear_novelty": {
+        "pos_solved": 40,
+        "plan2_plus_cases": 23,
+        "distinct_methods_v1_sum": 59,
+        "distinct_methods_v2_sum": 85,
+        "mean_distinct_methods_v2": 2.125,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 45
+        }
+      }
+    },
+    "agci_eval_rare_domain": {
+      "M0_deep_prereq": {
+        "pos_solved": 24,
+        "plan2_plus_cases": 5,
+        "distinct_methods_v1_sum": 27,
+        "distinct_methods_v2_sum": 34,
+        "mean_distinct_methods_v2": 1.4167,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 10
+        }
+      },
+      "M0_deep_prereq_novelty": {
+        "pos_solved": 24,
+        "plan2_plus_cases": 5,
+        "distinct_methods_v1_sum": 27,
+        "distinct_methods_v2_sum": 34,
+        "mean_distinct_methods_v2": 1.4167,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 10
+        }
+      },
+      "Frozen_MS_V1": {
+        "pos_solved": 24,
+        "plan2_plus_cases": 5,
+        "distinct_methods_v1_sum": 27,
+        "distinct_methods_v2_sum": 34,
+        "mean_distinct_methods_v2": 1.4167,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 10
+        }
+      },
+      "Frozen_93d": {
+        "pos_solved": 24,
+        "plan2_plus_cases": 5,
+        "distinct_methods_v1_sum": 27,
+        "distinct_methods_v2_sum": 34,
+        "mean_distinct_methods_v2": 1.4167,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 10
+        }
+      },
+      "Frozen_Rel98_noguard": {
+        "pos_solved": 24,
+        "plan2_plus_cases": 5,
+        "distinct_methods_v1_sum": 27,
+        "distinct_methods_v2_sum": 34,
+        "mean_distinct_methods_v2": 1.4167,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 10
+        }
+      },
+      "Frozen_Rel98_noguard_novelty": {
+        "pos_solved": 24,
+        "plan2_plus_cases": 5,
+        "distinct_methods_v1_sum": 27,
+        "distinct_methods_v2_sum": 34,
+        "mean_distinct_methods_v2": 1.4167,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 10
+        }
+      },
+      "Rel98_DataMatched_Control": {
+        "pos_solved": 24,
+        "plan2_plus_cases": 5,
+        "distinct_methods_v1_sum": 27,
+        "distinct_methods_v2_sum": 34,
+        "mean_distinct_methods_v2": 1.4167,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 10
+        }
+      },
+      "SGCCI_V6_CompactRel107_Linear": {
+        "pos_solved": 24,
+        "plan2_plus_cases": 5,
+        "distinct_methods_v1_sum": 27,
+        "distinct_methods_v2_sum": 34,
+        "mean_distinct_methods_v2": 1.4167,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 10
+        }
+      },
+      "SGCCI_V6_CompactRel107_Linear_novelty": {
+        "pos_solved": 24,
+        "plan2_plus_cases": 5,
+        "distinct_methods_v1_sum": 27,
+        "distinct_methods_v2_sum": 34,
+        "mean_distinct_methods_v2": 1.4167,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 10
+        }
+      },
+      "SGCCI_V6_CompactRel107_MLP16": {
+        "pos_solved": 24,
+        "plan2_plus_cases": 5,
+        "distinct_methods_v1_sum": 27,
+        "distinct_methods_v2_sum": 34,
+        "mean_distinct_methods_v2": 1.4167,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 10
+        }
+      },
+      "SGCCI_V6_Diversity_Linear": {
+        "pos_solved": 24,
+        "plan2_plus_cases": 5,
+        "distinct_methods_v1_sum": 27,
+        "distinct_methods_v2_sum": 34,
+        "mean_distinct_methods_v2": 1.4167,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 10
+        }
+      },
+      "SGCCI_V6_Diversity_Linear_novelty": {
+        "pos_solved": 24,
+        "plan2_plus_cases": 5,
+        "distinct_methods_v1_sum": 27,
+        "distinct_methods_v2_sum": 34,
+        "mean_distinct_methods_v2": 1.4167,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 10
+        }
+      }
+    },
+    "agci_eval_compositional_holdout": {
+      "M0_deep_prereq": {
+        "pos_solved": 36,
+        "plan2_plus_cases": 9,
+        "distinct_methods_v1_sum": 41,
+        "distinct_methods_v2_sum": 53,
+        "mean_distinct_methods_v2": 1.4722,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 17
+        }
+      },
+      "M0_deep_prereq_novelty": {
+        "pos_solved": 36,
+        "plan2_plus_cases": 9,
+        "distinct_methods_v1_sum": 41,
+        "distinct_methods_v2_sum": 53,
+        "mean_distinct_methods_v2": 1.4722,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 17
+        }
+      },
+      "Frozen_MS_V1": {
+        "pos_solved": 36,
+        "plan2_plus_cases": 9,
+        "distinct_methods_v1_sum": 41,
+        "distinct_methods_v2_sum": 53,
+        "mean_distinct_methods_v2": 1.4722,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 17
+        }
+      },
+      "Frozen_93d": {
+        "pos_solved": 36,
+        "plan2_plus_cases": 9,
+        "distinct_methods_v1_sum": 41,
+        "distinct_methods_v2_sum": 53,
+        "mean_distinct_methods_v2": 1.4722,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 17
+        }
+      },
+      "Frozen_Rel98_noguard": {
+        "pos_solved": 36,
+        "plan2_plus_cases": 9,
+        "distinct_methods_v1_sum": 41,
+        "distinct_methods_v2_sum": 53,
+        "mean_distinct_methods_v2": 1.4722,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 17
+        }
+      },
+      "Frozen_Rel98_noguard_novelty": {
+        "pos_solved": 36,
+        "plan2_plus_cases": 9,
+        "distinct_methods_v1_sum": 41,
+        "distinct_methods_v2_sum": 53,
+        "mean_distinct_methods_v2": 1.4722,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 17
+        }
+      },
+      "Rel98_DataMatched_Control": {
+        "pos_solved": 36,
+        "plan2_plus_cases": 9,
+        "distinct_methods_v1_sum": 41,
+        "distinct_methods_v2_sum": 53,
+        "mean_distinct_methods_v2": 1.4722,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 17
+        }
+      },
+      "SGCCI_V6_CompactRel107_Linear": {
+        "pos_solved": 36,
+        "plan2_plus_cases": 9,
+        "distinct_methods_v1_sum": 41,
+        "distinct_methods_v2_sum": 53,
+        "mean_distinct_methods_v2": 1.4722,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 17
+        }
+      },
+      "SGCCI_V6_CompactRel107_Linear_novelty": {
+        "pos_solved": 36,
+        "plan2_plus_cases": 9,
+        "distinct_methods_v1_sum": 41,
+        "distinct_methods_v2_sum": 53,
+        "mean_distinct_methods_v2": 1.4722,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 17
+        }
+      },
+      "SGCCI_V6_CompactRel107_MLP16": {
+        "pos_solved": 36,
+        "plan2_plus_cases": 9,
+        "distinct_methods_v1_sum": 40,
+        "distinct_methods_v2_sum": 53,
+        "mean_distinct_methods_v2": 1.4722,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 17
+        }
+      },
+      "SGCCI_V6_Diversity_Linear": {
+        "pos_solved": 36,
+        "plan2_plus_cases": 9,
+        "distinct_methods_v1_sum": 41,
+        "distinct_methods_v2_sum": 53,
+        "mean_distinct_methods_v2": 1.4722,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 17
+        }
+      },
+      "SGCCI_V6_Diversity_Linear_novelty": {
+        "pos_solved": 36,
+        "plan2_plus_cases": 9,
+        "distinct_methods_v1_sum": 41,
+        "distinct_methods_v2_sum": 53,
+        "mean_distinct_methods_v2": 1.4722,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 17
+        }
+      }
+    },
+    "agci_eval_multigoal_holdout": {
+      "M0_deep_prereq": {
+        "pos_solved": 32,
+        "plan2_plus_cases": 26,
+        "distinct_methods_v1_sum": 52,
+        "distinct_methods_v2_sum": 84,
+        "mean_distinct_methods_v2": 2.625,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 52
+        }
+      },
+      "M0_deep_prereq_novelty": {
+        "pos_solved": 32,
+        "plan2_plus_cases": 26,
+        "distinct_methods_v1_sum": 52,
+        "distinct_methods_v2_sum": 84,
+        "mean_distinct_methods_v2": 2.625,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 52
+        }
+      },
+      "Frozen_MS_V1": {
+        "pos_solved": 32,
+        "plan2_plus_cases": 26,
+        "distinct_methods_v1_sum": 48,
+        "distinct_methods_v2_sum": 84,
+        "mean_distinct_methods_v2": 2.625,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 52
+        }
+      },
+      "Frozen_93d": {
+        "pos_solved": 32,
+        "plan2_plus_cases": 26,
+        "distinct_methods_v1_sum": 44,
+        "distinct_methods_v2_sum": 84,
+        "mean_distinct_methods_v2": 2.625,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 52
+        }
+      },
+      "Frozen_Rel98_noguard": {
+        "pos_solved": 32,
+        "plan2_plus_cases": 26,
+        "distinct_methods_v1_sum": 52,
+        "distinct_methods_v2_sum": 84,
+        "mean_distinct_methods_v2": 2.625,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 52
+        }
+      },
+      "Frozen_Rel98_noguard_novelty": {
+        "pos_solved": 32,
+        "plan2_plus_cases": 26,
+        "distinct_methods_v1_sum": 52,
+        "distinct_methods_v2_sum": 84,
+        "mean_distinct_methods_v2": 2.625,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 52
+        }
+      },
+      "Rel98_DataMatched_Control": {
+        "pos_solved": 32,
+        "plan2_plus_cases": 26,
+        "distinct_methods_v1_sum": 52,
+        "distinct_methods_v2_sum": 84,
+        "mean_distinct_methods_v2": 2.625,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 52
+        }
+      },
+      "SGCCI_V6_CompactRel107_Linear": {
+        "pos_solved": 32,
+        "plan2_plus_cases": 26,
+        "distinct_methods_v1_sum": 52,
+        "distinct_methods_v2_sum": 84,
+        "mean_distinct_methods_v2": 2.625,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 52
+        }
+      },
+      "SGCCI_V6_CompactRel107_Linear_novelty": {
+        "pos_solved": 32,
+        "plan2_plus_cases": 26,
+        "distinct_methods_v1_sum": 52,
+        "distinct_methods_v2_sum": 84,
+        "mean_distinct_methods_v2": 2.625,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 52
+        }
+      },
+      "SGCCI_V6_CompactRel107_MLP16": {
+        "pos_solved": 32,
+        "plan2_plus_cases": 26,
+        "distinct_methods_v1_sum": 52,
+        "distinct_methods_v2_sum": 84,
+        "mean_distinct_methods_v2": 2.625,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 52
+        }
+      },
+      "SGCCI_V6_Diversity_Linear": {
+        "pos_solved": 32,
+        "plan2_plus_cases": 26,
+        "distinct_methods_v1_sum": 48,
+        "distinct_methods_v2_sum": 84,
+        "mean_distinct_methods_v2": 2.625,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 52
+        }
+      },
+      "SGCCI_V6_Diversity_Linear_novelty": {
+        "pos_solved": 32,
+        "plan2_plus_cases": 26,
+        "distinct_methods_v1_sum": 48,
+        "distinct_methods_v2_sum": 84,
+        "mean_distinct_methods_v2": 2.625,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 52
+        }
+      }
+    },
+    "dcp_fresh_140": {
+      "M0_deep_prereq": {
+        "pos_solved": 116,
+        "plan2_plus_cases": 42,
+        "distinct_methods_v1_sum": 136,
+        "distinct_methods_v2_sum": 200,
+        "mean_distinct_methods_v2": 1.7241,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 84
+        }
+      },
+      "M0_deep_prereq_novelty": {
+        "pos_solved": 116,
+        "plan2_plus_cases": 42,
+        "distinct_methods_v1_sum": 136,
+        "distinct_methods_v2_sum": 200,
+        "mean_distinct_methods_v2": 1.7241,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 84
+        }
+      },
+      "Frozen_MS_V1": {
+        "pos_solved": 116,
+        "plan2_plus_cases": 42,
+        "distinct_methods_v1_sum": 135,
+        "distinct_methods_v2_sum": 200,
+        "mean_distinct_methods_v2": 1.7241,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 84
+        }
+      },
+      "Frozen_93d": {
+        "pos_solved": 116,
+        "plan2_plus_cases": 42,
+        "distinct_methods_v1_sum": 131,
+        "distinct_methods_v2_sum": 200,
+        "mean_distinct_methods_v2": 1.7241,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 84
+        }
+      },
+      "Frozen_Rel98_noguard": {
+        "pos_solved": 116,
+        "plan2_plus_cases": 42,
+        "distinct_methods_v1_sum": 133,
+        "distinct_methods_v2_sum": 200,
+        "mean_distinct_methods_v2": 1.7241,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 84
+        }
+      },
+      "Frozen_Rel98_noguard_novelty": {
+        "pos_solved": 116,
+        "plan2_plus_cases": 42,
+        "distinct_methods_v1_sum": 133,
+        "distinct_methods_v2_sum": 200,
+        "mean_distinct_methods_v2": 1.7241,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 84
+        }
+      },
+      "Rel98_DataMatched_Control": {
+        "pos_solved": 116,
+        "plan2_plus_cases": 42,
+        "distinct_methods_v1_sum": 136,
+        "distinct_methods_v2_sum": 200,
+        "mean_distinct_methods_v2": 1.7241,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 84
+        }
+      },
+      "SGCCI_V6_CompactRel107_Linear": {
+        "pos_solved": 116,
+        "plan2_plus_cases": 42,
+        "distinct_methods_v1_sum": 136,
+        "distinct_methods_v2_sum": 200,
+        "mean_distinct_methods_v2": 1.7241,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 84
+        }
+      },
+      "SGCCI_V6_CompactRel107_Linear_novelty": {
+        "pos_solved": 116,
+        "plan2_plus_cases": 42,
+        "distinct_methods_v1_sum": 136,
+        "distinct_methods_v2_sum": 200,
+        "mean_distinct_methods_v2": 1.7241,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 84
+        }
+      },
+      "SGCCI_V6_CompactRel107_MLP16": {
+        "pos_solved": 116,
+        "plan2_plus_cases": 42,
+        "distinct_methods_v1_sum": 136,
+        "distinct_methods_v2_sum": 200,
+        "mean_distinct_methods_v2": 1.7241,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 84
+        }
+      },
+      "SGCCI_V6_Diversity_Linear": {
+        "pos_solved": 116,
+        "plan2_plus_cases": 42,
+        "distinct_methods_v1_sum": 135,
+        "distinct_methods_v2_sum": 200,
+        "mean_distinct_methods_v2": 1.7241,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 84
+        }
+      },
+      "SGCCI_V6_Diversity_Linear_novelty": {
+        "pos_solved": 116,
+        "plan2_plus_cases": 42,
+        "distinct_methods_v1_sum": 135,
+        "distinct_methods_v2_sum": 200,
+        "mean_distinct_methods_v2": 1.7241,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 84
+        }
+      }
+    },
+    "ms_dev": {
+      "M0_deep_prereq": {
+        "pos_solved": 123,
+        "plan2_plus_cases": 68,
+        "distinct_methods_v1_sum": 200,
+        "distinct_methods_v2_sum": 247,
+        "mean_distinct_methods_v2": 2.0081,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 126
+        }
+      },
+      "M0_deep_prereq_novelty": {
+        "pos_solved": 123,
+        "plan2_plus_cases": 68,
+        "distinct_methods_v1_sum": 200,
+        "distinct_methods_v2_sum": 247,
+        "mean_distinct_methods_v2": 2.0081,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 126
+        }
+      },
+      "Frozen_MS_V1": {
+        "pos_solved": 123,
+        "plan2_plus_cases": 68,
+        "distinct_methods_v1_sum": 196,
+        "distinct_methods_v2_sum": 247,
+        "mean_distinct_methods_v2": 2.0081,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 126,
+          "EQUIVALENT_AUXILIARY_PERMUTATION": 1
+        }
+      },
+      "Frozen_93d": {
+        "pos_solved": 123,
+        "plan2_plus_cases": 69,
+        "distinct_methods_v1_sum": 200,
+        "distinct_methods_v2_sum": 250,
+        "mean_distinct_methods_v2": 2.0325,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 129
+        }
+      },
+      "Frozen_Rel98_noguard": {
+        "pos_solved": 123,
+        "plan2_plus_cases": 68,
+        "distinct_methods_v1_sum": 199,
+        "distinct_methods_v2_sum": 248,
+        "mean_distinct_methods_v2": 2.0163,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 127
+        }
+      },
+      "Frozen_Rel98_noguard_novelty": {
+        "pos_solved": 123,
+        "plan2_plus_cases": 69,
+        "distinct_methods_v1_sum": 200,
+        "distinct_methods_v2_sum": 250,
+        "mean_distinct_methods_v2": 2.0325,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 129
+        }
+      },
+      "Rel98_DataMatched_Control": {
+        "pos_solved": 123,
+        "plan2_plus_cases": 69,
+        "distinct_methods_v1_sum": 200,
+        "distinct_methods_v2_sum": 250,
+        "mean_distinct_methods_v2": 2.0325,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 129
+        }
+      },
+      "SGCCI_V6_CompactRel107_Linear": {
+        "pos_solved": 123,
+        "plan2_plus_cases": 69,
+        "distinct_methods_v1_sum": 200,
+        "distinct_methods_v2_sum": 250,
+        "mean_distinct_methods_v2": 2.0325,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 129
+        }
+      },
+      "SGCCI_V6_CompactRel107_Linear_novelty": {
+        "pos_solved": 123,
+        "plan2_plus_cases": 69,
+        "distinct_methods_v1_sum": 200,
+        "distinct_methods_v2_sum": 249,
+        "mean_distinct_methods_v2": 2.0244,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 128
+        }
+      },
+      "SGCCI_V6_CompactRel107_MLP16": {
+        "pos_solved": 123,
+        "plan2_plus_cases": 69,
+        "distinct_methods_v1_sum": 190,
+        "distinct_methods_v2_sum": 249,
+        "mean_distinct_methods_v2": 2.0244,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 127,
+          "EQUIVALENT_AUXILIARY_PERMUTATION": 1
+        }
+      },
+      "SGCCI_V6_Diversity_Linear": {
+        "pos_solved": 123,
+        "plan2_plus_cases": 69,
+        "distinct_methods_v1_sum": 200,
+        "distinct_methods_v2_sum": 249,
+        "mean_distinct_methods_v2": 2.0244,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 127,
+          "EQUIVALENT_AUXILIARY_PERMUTATION": 1
+        }
+      },
+      "SGCCI_V6_Diversity_Linear_novelty": {
+        "pos_solved": 123,
+        "plan2_plus_cases": 69,
+        "distinct_methods_v1_sum": 199,
+        "distinct_methods_v2_sum": 249,
+        "mean_distinct_methods_v2": 2.0244,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 127,
+          "EQUIVALENT_AUXILIARY_PERMUTATION": 1
+        }
+      }
+    },
+    "amocl_fresh_eval_146": {
+      "M0_deep_prereq": {
+        "pos_solved": 120,
+        "plan2_plus_cases": 70,
+        "distinct_methods_v1_sum": 190,
+        "distinct_methods_v2_sum": 243,
+        "mean_distinct_methods_v2": 2.025,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 123
+        }
+      },
+      "M0_deep_prereq_novelty": {
+        "pos_solved": 120,
+        "plan2_plus_cases": 70,
+        "distinct_methods_v1_sum": 190,
+        "distinct_methods_v2_sum": 243,
+        "mean_distinct_methods_v2": 2.025,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 123
+        }
+      },
+      "Frozen_MS_V1": {
+        "pos_solved": 120,
+        "plan2_plus_cases": 70,
+        "distinct_methods_v1_sum": 190,
+        "distinct_methods_v2_sum": 243,
+        "mean_distinct_methods_v2": 2.025,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 123
+        }
+      },
+      "Frozen_93d": {
+        "pos_solved": 120,
+        "plan2_plus_cases": 70,
+        "distinct_methods_v1_sum": 179,
+        "distinct_methods_v2_sum": 243,
+        "mean_distinct_methods_v2": 2.025,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 123
+        }
+      },
+      "Frozen_Rel98_noguard": {
+        "pos_solved": 120,
+        "plan2_plus_cases": 70,
+        "distinct_methods_v1_sum": 182,
+        "distinct_methods_v2_sum": 243,
+        "mean_distinct_methods_v2": 2.025,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 123
+        }
+      },
+      "Frozen_Rel98_noguard_novelty": {
+        "pos_solved": 120,
+        "plan2_plus_cases": 70,
+        "distinct_methods_v1_sum": 182,
+        "distinct_methods_v2_sum": 243,
+        "mean_distinct_methods_v2": 2.025,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 123
+        }
+      },
+      "Rel98_DataMatched_Control": {
+        "pos_solved": 120,
+        "plan2_plus_cases": 70,
+        "distinct_methods_v1_sum": 182,
+        "distinct_methods_v2_sum": 243,
+        "mean_distinct_methods_v2": 2.025,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 123
+        }
+      },
+      "SGCCI_V6_CompactRel107_Linear": {
+        "pos_solved": 120,
+        "plan2_plus_cases": 70,
+        "distinct_methods_v1_sum": 186,
+        "distinct_methods_v2_sum": 243,
+        "mean_distinct_methods_v2": 2.025,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 123
+        }
+      },
+      "SGCCI_V6_CompactRel107_Linear_novelty": {
+        "pos_solved": 120,
+        "plan2_plus_cases": 70,
+        "distinct_methods_v1_sum": 182,
+        "distinct_methods_v2_sum": 243,
+        "mean_distinct_methods_v2": 2.025,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 123
+        }
+      },
+      "SGCCI_V6_CompactRel107_MLP16": {
+        "pos_solved": 120,
+        "plan2_plus_cases": 70,
+        "distinct_methods_v1_sum": 168,
+        "distinct_methods_v2_sum": 243,
+        "mean_distinct_methods_v2": 2.025,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 123
+        }
+      },
+      "SGCCI_V6_Diversity_Linear": {
+        "pos_solved": 120,
+        "plan2_plus_cases": 70,
+        "distinct_methods_v1_sum": 186,
+        "distinct_methods_v2_sum": 243,
+        "mean_distinct_methods_v2": 2.025,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 123
+        }
+      },
+      "SGCCI_V6_Diversity_Linear_novelty": {
+        "pos_solved": 120,
+        "plan2_plus_cases": 70,
+        "distinct_methods_v1_sum": 182,
+        "distinct_methods_v2_sum": 243,
+        "mean_distinct_methods_v2": 2.025,
+        "stage_b_v2_equivalence_counts": {
+          "GENUINELY_DISTINCT_METHOD": 123
+        }
+      }
+    }
+  }
+}

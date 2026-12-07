@@ -43,9 +43,19 @@ def _step_validity(
     objects: dict[str, dict[str, Any]],
 ) -> tuple[str, list[str]]:
     refs: list[str] = []
+    sub_txt = _clean_text(step.get("pedagogical_subtitle"))
+    if not sub_txt:
+        for ev in step_events:
+            sub_txt = _clean_text(ev.get("pedagogical_subtitle"))
+            if sub_txt:
+                break
+    if sub_txt:
+        base_ref = "source_gate:verified" if (step_idx == 0 or any(e.get("action") == "INIT" for e in step_events)) else f"frame:{CANONICAL_COORDINATE_FRAME_ID}"
+        return (sub_txt, [base_ref])
+
     if step_idx == 0 or any(e.get("action") == "INIT" for e in step_events):
         return (
-            "Các đỉnh và dữ kiện xuất phát trực tiếp từ giả thiết đã kiểm tra của đề bài trong hệ quy chiếu chuẩn.",
+            "Dựng các yếu tố xuất phát từ giả thiết đã kiểm tra của đề bài.",
             ["source_gate:verified", f"frame:{CANONICAL_COORDINATE_FRAME_ID}"],
         )
 
@@ -75,13 +85,13 @@ def _step_validity(
         if prod.startswith("construct_point.project_onto"):
             refs.append(f"orthogonal_projection:{oid}")
             return (
-                "Điểm gốc và đối tượng nhận hình chiếu đã xác định trong hệ đo Euclid chính xác nên chân đường vuông góc là duy nhất.",
+                "Chân đường vuông góc hạ từ điểm lên đối tượng đã xác định duy nhất.",
                 refs,
             )
         if prod == "construct_point.intersect_line_plane":
             refs.append(f"intersect_line_plane:{oid}")
             return (
-                "Đường thẳng cắt mặt phẳng tại một giao điểm duy nhất xác định từ phương trình đường thẳng và mặt phẳng.",
+                "Đường thẳng cắt mặt phẳng tại một giao điểm duy nhất.",
                 refs,
             )
         if prod in (
@@ -93,31 +103,31 @@ def _step_validity(
             return ("Hai đường thẳng đồng phẳng và không song song nên cắt nhau tại đúng một điểm.", refs)
         if prod == "construct_point.translate" or otype == "vector3":
             refs.append(f"vector_translation:{oid}")
-            return ("Điểm gốc và vectơ dịch chuyển đã xác định trong cùng hệ tọa độ nên ảnh tịnh tiến là duy nhất.", refs)
+            return ("Điểm gốc và vectơ dịch chuyển đã xác định nên ảnh tịnh tiến được xác định duy nhất.", refs)
         if otype == "plane3":
             refs.append(f"plane_unique:{oid}")
-            return ("Mặt phẳng được xác định duy nhất từ các điểm không thẳng hàng và quan hệ hình học đã kiểm tra.", refs)
+            return ("Mặt phẳng được xác định từ các yếu tố hình học đã dựng ở các bước trước.", refs)
         if otype == "section":
             refs.append(f"section_closed:{oid}")
             return ("Mặt phẳng cắt giao với các mặt của khối tạo thành đa giác thiết diện khép kín hợp lệ.", refs)
         if otype == "circle3":
             refs.append(f"curved_section:{oid}")
-            return ("Mặt phẳng cắt khối tròn xoay theo đường tròn giao tuyến có tâm nằm trên mặt phẳng cắt và bán kính dương.", refs)
+            return ("Mặt phẳng cắt khối tròn xoay theo đường tròn giao tuyến có tâm nằm trên mặt phẳng cắt.", refs)
         if otype in ("solid", "curved_solid", "polygon3", "segment3", "line3"):
             refs.append(f"construct:{oid}")
-            return ("Các đỉnh và yếu tố xác định đối tượng đã có đủ từ các bước trước trong cùng hệ quy chiếu.", refs)
+            return ("Dựng đối tượng từ các điểm và cạnh đã xác định ở các bước trước.", refs)
         if otype == "quantity":
             refs.append(f"exact_kernel:{oid}")
-            return ("Các đối tượng tham gia phép tính đã xác định chính xác và giá trị khớp chứng chỉ đại số.", refs)
+            return ("Quan sát các đối tượng hình học đã dựng để suy luận đại lượng mục tiêu.", refs)
 
     sk = str(step.get("semantic_kind") or "")
     if sk in ("MEASUREMENT", "FINAL_RESULT"):
         return (
-            "Đại lượng được tính chính xác từ các đối tượng hình học đã dựng ở các bước trước.",
+            "Quan sát các đối tượng hình học đã dựng để suy luận đại lượng mục tiêu.",
             ["exact_kernel:quantity"],
         )
     return (
-        "Bước dựng kế thừa trực tiếp trạng thái hình học hợp lệ của bước liền trước.",
+        "Tiếp tục dựng từ hình đã có ở bước trước.",
         [f"frame:{CANONICAL_COORDINATE_FRAME_ID}"],
     )
 

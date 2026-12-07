@@ -1,0 +1,14 @@
+{
+  "schema_version": "ucp-cleanup-receipt/1",
+  "generated_at_utc": "2026-12-06T13:58:18.285981+00:00",
+  "run_id": "unified-construction-presentation-final-ss2-qualification",
+  "wt01_frontend_node_modules_junction_removed": true,
+  "main_frontend_node_modules_intact": true,
+  "wt01_vite_cache_cleaned": true,
+  "d_free_after_gib": 33.177,
+  "d_free_above_10gib": true,
+  "ucp_run_dir_total_mib": 7.054,
+  "ucp_run_dir_under_20mib": true,
+  "wt_main_untouched": true,
+  "wt03_untouched": true
+}

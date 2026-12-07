@@ -1,0 +1,1308 @@
+{
+  "schema_version": "crpf-screenshot-manifest/1",
+  "generated_at_utc": "2026-12-06T18:06:27.870602+00:00",
+  "total_rendered_cases": 55,
+  "ucpfsq_rendered_count": 21,
+  "generalization_rendered_count": 12,
+  "official_samples_rendered_count": 22,
+  "all_cases_passed": true,
+  "all_proofs_passed": true,
+  "zero_console_errors": true,
+  "zero_page_errors": true,
+  "contact_sheets": [
+    {
+      "file": "contact_sheets/overview_21_ucpfsq_generated.png",
+      "width": 1218,
+      "height": 1988,
+      "bytes": 1210518,
+      "sha256": "357b0304df532d776541e5ff04ed9bb11908e236d610392bf3f4a8a2931cc49e"
+    },
+    {
+      "file": "contact_sheets/overview_12_generalization.png",
+      "width": 1218,
+      "height": 1160,
+      "bytes": 747088,
+      "sha256": "ea97b0837f0b58da367c6404a4715c20548bc9448381fede96763b28f8034564"
+    },
+    {
+      "file": "contact_sheets/overview_22_official_samples.png",
+      "width": 1340,
+      "height": 1472,
+      "bytes": 770058,
+      "sha256": "71e10b1f46c53587262dac563b90c945b66efd40976a76ae3148514601722c5c"
+    },
+    {
+      "file": "contact_sheets/before_after_provenance_cone_cyl_s219.png",
+      "width": 1590,
+      "height": 1254,
+      "bytes": 642718,
+      "sha256": "fc2b52075c77ad1fbf7b0ac268bb4c049a75eae0c9855cde091148152571b7f7"
+    },
+    {
+      "file": "contact_sheets/proof_sphere_formation_4beats_all3.png",
+      "width": 1590,
+      "height": 955,
+      "bytes": 320361,
+      "sha256": "8ea412ce0c78741b73b491de10b1b42cdb414cc1dfefb94d206ca5299bd88be3"
+    },
+    {
+      "file": "contact_sheets/proof_reasoning_3perp_dihedral_multiplan_editor.png",
+      "width": 1590,
+      "height": 955,
+      "bytes": 545242,
+      "sha256": "31a5653db90679b3134ad2f366a0152aefef94874cc7ec462323d62307fda450"
+    }
+  ],
+  "proof_checks": {
+    "cone_provenance": {
+      "indices": {
+        "solidIdx": 2,
+        "abcIdx": 3,
+        "plqIdx": 5,
+        "csecIdx": 6,
+        "sphIdx": 4
+      },
+      "no_premature_abc_before_released": true,
+      "abc_released_after_cone": true,
+      "no_premature_mnk_before_csec": true,
+      "mnk_released_with_csec": true,
+      "passed": true
+    },
+    "cyl_provenance": {
+      "no_premature_at_s2": true,
+      "d_only_at_s3": true,
+      "abc_at_s4": true,
+      "passed": true
+    },
+    "s219_sequential_traces": {
+      "seq_labels": {
+        "4": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "S",
+          "M"
+        ],
+        "5": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "S",
+          "M",
+          "H"
+        ],
+        "6": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "S",
+          "M",
+          "H",
+          "K"
+        ],
+        "7": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "S",
+          "M",
+          "H",
+          "K",
+          "I"
+        ]
+      },
+      "passed": true
+    },
+    "p75_07_switcher": {
+      "indicator_after_next": "Cách 2/3",
+      "switched_ok": true
+    },
+    "sphere_formation_g2": {
+      "SEC_SPHERE_AT_DIST": {
+        "sphere_step_index": 0,
+        "beats_state": {
+          "b1_p010": {
+            "progress": 0.1,
+            "uRad": 0,
+            "showRefPt": false,
+            "uShell": 0,
+            "ballIds": [
+              "sph_main"
+            ]
+          },
+          "b2_p038": {
+            "progress": 0.38,
+            "uRad": 0.72,
+            "showRefPt": true,
+            "uShell": 0,
+            "ballIds": [
+              "sph_main"
+            ]
+          },
+          "b3_p074": {
+            "progress": 0.74,
+            "uRad": 1,
+            "showRefPt": true,
+            "uShell": 0.651,
+            "ballIds": [
+              "sph_main"
+            ]
+          },
+          "b4_p100": {
+            "progress": 1,
+            "uRad": 1,
+            "showRefPt": true,
+            "uShell": 1,
+            "ballIds": [
+              "sph_main"
+            ]
+          }
+        },
+        "pixel_diffs": {
+          "b1_to_b2": 0.000554,
+          "b2_to_b3": 0.015322,
+          "b3_to_b4": 0.007383
+        },
+        "beat1_visible_labels": [
+          "O"
+        ],
+        "existing_vertex_kept_in_beat1": true,
+        "wall_clock_progresses": [
+          0.076,
+          0.429,
+          0.972,
+          1,
+          1
+        ],
+        "wall_clock_realtime_ok": true,
+        "beats_ok": true,
+        "reversible_hiding": null,
+        "passed": true
+      },
+      "P75_47_mg_rtri": {
+        "sphere_step_index": 10,
+        "beats_state": {
+          "b1_p010": {
+            "progress": 0.1,
+            "uRad": 0,
+            "showRefPt": false,
+            "uShell": 0,
+            "ballIds": [
+              "sph_out"
+            ]
+          },
+          "b2_p038": {
+            "progress": 0.38,
+            "uRad": 0.72,
+            "showRefPt": true,
+            "uShell": 0,
+            "ballIds": [
+              "sph_out"
+            ]
+          },
+          "b3_p074": {
+            "progress": 0.74,
+            "uRad": 1,
+            "showRefPt": true,
+            "uShell": 0.651,
+            "ballIds": [
+              "sph_out"
+            ]
+          },
+          "b4_p100": {
+            "progress": 1,
+            "uRad": 1,
+            "showRefPt": true,
+            "uShell": 1,
+            "ballIds": [
+              "sph_out"
+            ]
+          }
+        },
+        "pixel_diffs": {
+          "b1_to_b2": 0.000608,
+          "b2_to_b3": 0.016386,
+          "b3_to_b4": 0.009882
+        },
+        "beat1_visible_labels": [
+          "E",
+          "F",
+          "G",
+          "K",
+          "H_E",
+          "O_base",
+          "M_K_G"
+        ],
+        "existing_vertex_kept_in_beat1": true,
+        "wall_clock_progresses": [
+          0.076,
+          0.418,
+          0.863,
+          1,
+          1
+        ],
+        "wall_clock_realtime_ok": true,
+        "beats_ok": true,
+        "reversible_hiding": {
+          "diff_forward": 0.0269,
+          "diff_restored": 0,
+          "reversible_ok": true
+        },
+        "passed": true
+      },
+      "CPSEQ_CURVED_CONE_1": {
+        "sphere_step_index": 4,
+        "beats_state": {
+          "b1_p010": {
+            "progress": 0.1,
+            "uRad": 0,
+            "showRefPt": false,
+            "uShell": 0,
+            "ballIds": [
+              "sph_circum"
+            ]
+          },
+          "b2_p038": {
+            "progress": 0.38,
+            "uRad": 0.72,
+            "showRefPt": true,
+            "uShell": 0,
+            "ballIds": [
+              "sph_circum"
+            ]
+          },
+          "b3_p074": {
+            "progress": 0.74,
+            "uRad": 1,
+            "showRefPt": true,
+            "uShell": 0.651,
+            "ballIds": [
+              "sph_circum"
+            ]
+          },
+          "b4_p100": {
+            "progress": 1,
+            "uRad": 1,
+            "showRefPt": true,
+            "uShell": 1,
+            "ballIds": [
+              "sph_circum"
+            ]
+          }
+        },
+        "pixel_diffs": {
+          "b1_to_b2": 0.001154,
+          "b2_to_b3": 0.014777,
+          "b3_to_b4": 0.00888
+        },
+        "beat1_visible_labels": [
+          "A",
+          "B",
+          "C",
+          "O",
+          "S",
+          "I"
+        ],
+        "existing_vertex_kept_in_beat1": true,
+        "wall_clock_progresses": [
+          0.062,
+          0.406,
+          0.847,
+          1,
+          1
+        ],
+        "wall_clock_realtime_ok": true,
+        "beats_ok": true,
+        "reversible_hiding": null,
+        "passed": true
+      }
+    },
+    "sample_reversible_hiding": {
+      "diff_forward": 0.023256,
+      "diff_restored": 0,
+      "reversible_ok": true
+    },
+    "teacher_step_editor_and_rbac": {
+      "edited_step_index": 5,
+      "valid_edit_committed_ok": true,
+      "invalid_edit_rejected_ok": true,
+      "student_api_forbidden_status": 403,
+      "student_rbac_403_ok": true,
+      "console_error_count": 0,
+      "expected_invalid_edit_http_logs": 1,
+      "page_error_count": 0
+    }
+  },
+  "curated_proof_screenshots": [
+    {
+      "tag": "final_P75_01_dpp_rect_pyr",
+      "case_id": "P75_01_dpp_rect_pyr",
+      "step_index": 5,
+      "note": "P75_01 rectangular pyramid final",
+      "file": "screenshots/crpf_01_p75_01_final.png",
+      "sha256": "a450225c5cb98543554714ea1d3c7dde2affdccb4f7df8b493f2f5e6f0310794",
+      "bytes": 117764
+    },
+    {
+      "tag": "final_S2_17_prism_eqtri23_dihedral_ApBC_ABC",
+      "case_id": "S2_17_prism_eqtri23_dihedral_ApBC_ABC",
+      "step_index": 5,
+      "note": "S2_17 prism dihedral",
+      "file": "screenshots/crpf_04_s2_17_final.png",
+      "sha256": "63b293a5f8496690970ae32f0275a413444ef4bafd62297caa7c789e1e27da28",
+      "bytes": 162696
+    },
+    {
+      "tag": "final_P75_12_alp_rtri_pyr",
+      "case_id": "P75_12_alp_rtri_pyr",
+      "step_index": 4,
+      "note": "P75_12 right triangle pyramid line-plane angle",
+      "file": "screenshots/crpf_02_p75_12_final.png",
+      "sha256": "689e3ffb33f1d472d2c187e84f005ee43073235b4eec3bebf7c104b0febc40d8",
+      "bytes": 153095
+    },
+    {
+      "tag": "final_P75_17_dih_sq_pyr",
+      "case_id": "P75_17_dih_sq_pyr",
+      "step_index": 4,
+      "note": "P75_17 square pyramid dihedral angle",
+      "file": "screenshots/crpf_03_p75_17_final.png",
+      "sha256": "c93a42a97c9fa19fe4ea7560f7ed6aee63a27709f3d8507fa9855b84d07913af",
+      "bytes": 152717
+    },
+    {
+      "tag": "final_P75_07_skew_sq_pyr",
+      "case_id": "P75_07_skew_sq_pyr",
+      "step_index": 6,
+      "note": "P75_07 skew lines Plan 1",
+      "file": "screenshots/crpf_05_p75_07_plan1.png",
+      "sha256": "41ed648f182fcb5e4f094c8c5422a65fa1abf8998448dc98668fade274651a29",
+      "bytes": 146980
+    },
+    {
+      "tag": "final_CRPF_GEN_06_CONE_PAR_SEC_RENAMED",
+      "case_id": "CRPF_GEN_06_CONE_PAR_SEC_RENAMED",
+      "step_index": 13,
+      "note": "CRPF_GEN_06 renamed cone center P",
+      "file": "screenshots/crpf_06_gen06_cone_renamed_final.png",
+      "sha256": "7af37907bd2f82726e46fbb658a36bac56242b1443189a1dd5ce4e8b7ddbe511",
+      "bytes": 194818
+    },
+    {
+      "tag": "cone_s0_base",
+      "case_id": "CPSEQ_CURVED_CONE_1",
+      "step_index": 0,
+      "note": "Cone step 0 (cone_s0_base)",
+      "file": "screenshots/proof_cone_s0_base.png",
+      "sha256": "9be1a4a8d55368e825b53dc7b713dbd36196ad61acfa44fb5e646c2cf01db2cf",
+      "bytes": 139907
+    },
+    {
+      "tag": "cone_s2_solid",
+      "case_id": "CPSEQ_CURVED_CONE_1",
+      "step_index": 2,
+      "note": "Cone step 2 (cone_s2_solid)",
+      "file": "screenshots/proof_cone_s2_solid.png",
+      "sha256": "f37934d0d77812ca95e48dd780cca085326e0d3939af509aac4598c4f0f35a9a",
+      "bytes": 146642
+    },
+    {
+      "tag": "cone_s3_abc_after_cone",
+      "case_id": "CPSEQ_CURVED_CONE_1",
+      "step_index": 3,
+      "note": "Cone step 3 (cone_s3_abc_after_cone)",
+      "file": "screenshots/proof_cone_s3_abc_after_cone.png",
+      "sha256": "217c46f1c6a857e98363c435ef0b8d8566356c1b7ad28651c62276d300faeb5f",
+      "bytes": 149104
+    },
+    {
+      "tag": "cone_s4_plq",
+      "case_id": "CPSEQ_CURVED_CONE_1",
+      "step_index": 5,
+      "note": "Cone step 5 (cone_s4_plq)",
+      "file": "screenshots/proof_cone_s4_plq.png",
+      "sha256": "50b96aa7be021698fef43cb95ba676b96dd311e71eafb7fc4a58de0c62308eaa",
+      "bytes": 177048
+    },
+    {
+      "tag": "cone_s5_csec_mnk",
+      "case_id": "CPSEQ_CURVED_CONE_1",
+      "step_index": 6,
+      "note": "Cone step 6 (cone_s5_csec_mnk)",
+      "file": "screenshots/proof_cone_s5_csec_mnk.png",
+      "sha256": "32528fda53b30398d84a4c0ceb0b7ab666b7a1f673066e79273da8c01e1aa734",
+      "bytes": 178649
+    },
+    {
+      "tag": "cone_sph_circum_settled",
+      "case_id": "CPSEQ_CURVED_CONE_1",
+      "step_index": 4,
+      "note": "Cone step 4 (cone_sph_circum_settled)",
+      "file": "screenshots/proof_cone_sph_circum_settled.png",
+      "sha256": "d78c4e145f1c28584e51294a51e4a186f702b79e52ae82ef2f6b65ca272ca9c4",
+      "bytes": 171201
+    },
+    {
+      "tag": "cyl_s2_solid",
+      "case_id": "CPSEQ_CURVED_CYL_1",
+      "step_index": 2,
+      "note": "Cylinder step 2 (cyl_s2_solid)",
+      "file": "screenshots/proof_cyl_s2_solid.png",
+      "sha256": "96182b9dd7d83c5c66b6875610b3038a7c8bb7a42cbd629a769550a0fb6d41cd",
+      "bytes": 143922
+    },
+    {
+      "tag": "cyl_s3_d_after_solid",
+      "case_id": "CPSEQ_CURVED_CYL_1",
+      "step_index": 3,
+      "note": "Cylinder step 3 (cyl_s3_d_after_solid)",
+      "file": "screenshots/proof_cyl_s3_d_after_solid.png",
+      "sha256": "b7e36f215e6e7def23cf53043b3a81a14e63f9768b37f3e2923544fd9e577252",
+      "bytes": 146240
+    },
+    {
+      "tag": "cyl_s4_abc_pl",
+      "case_id": "CPSEQ_CURVED_CYL_1",
+      "step_index": 4,
+      "note": "Cylinder step 4 (cyl_s4_abc_pl)",
+      "file": "screenshots/proof_cyl_s4_abc_pl.png",
+      "sha256": "bb3a68090c088caf3dbcbedc0f7064f3b005fda5a6f5acf5935126b5d1312ef0",
+      "bytes": 161253
+    },
+    {
+      "tag": "cyl_s6_chord_perp_oh",
+      "case_id": "CPSEQ_CURVED_CYL_1",
+      "step_index": 6,
+      "note": "Cylinder step 6 (cyl_s6_chord_perp_oh)",
+      "file": "screenshots/proof_cyl_s6_chord_perp_oh.png",
+      "sha256": "0c044e0137e7f6f27ff74540777ee6bce6704aa65c6455eace2b82146ef20201",
+      "bytes": 153492
+    },
+    {
+      "tag": "s219_s4_pl_alpha",
+      "case_id": "S2_19_rightsq24_parallel_sec_M",
+      "step_index": 4,
+      "note": "S2_19 sequential trace step 4",
+      "file": "screenshots/proof_s219_s4_pl_alpha.png",
+      "sha256": "489e73b55e63f9a98439a7b9477790643dd6ee5c6cc44aa76190263b48dbd875",
+      "bytes": 163012
+    },
+    {
+      "tag": "s219_s5_trace_mh",
+      "case_id": "S2_19_rightsq24_parallel_sec_M",
+      "step_index": 5,
+      "note": "S2_19 sequential trace step 5",
+      "file": "screenshots/proof_s219_s5_trace_mh.png",
+      "sha256": "7958610311ea3a50816c3317dc9c078428baec2d4b535247e26460f242d16154",
+      "bytes": 156847
+    },
+    {
+      "tag": "s219_s6_trace_hk",
+      "case_id": "S2_19_rightsq24_parallel_sec_M",
+      "step_index": 6,
+      "note": "S2_19 sequential trace step 6",
+      "file": "screenshots/proof_s219_s6_trace_hk.png",
+      "sha256": "cbd32f638f026a629e44ba64801455852d68bede84bc32f99917cb7bf1605e18",
+      "bytes": 157943
+    },
+    {
+      "tag": "s219_s7_trace_ki",
+      "case_id": "S2_19_rightsq24_parallel_sec_M",
+      "step_index": 7,
+      "note": "S2_19 sequential trace step 7",
+      "file": "screenshots/proof_s219_s7_trace_ki.png",
+      "sha256": "03841b46b7a391bb49411af00b949f8b716154929a3d341fc031cd7a827730a3",
+      "bytes": 157929
+    },
+    {
+      "tag": "gen09_s3_interior_foot_m",
+      "case_id": "CRPF_GEN_09_OBLIQUE_FOOT_INTERIOR",
+      "step_index": 3,
+      "note": "Interior foot 3-perp step 3",
+      "file": "screenshots/proof_gen09_s3_interior_foot_m.png",
+      "sha256": "84b7820c8f9c07cc43357cdebdf3287866803a113075625dbdfd0ef2d9c7ad29",
+      "bytes": 145888
+    },
+    {
+      "tag": "gen09_s4_ah_perp_sm",
+      "case_id": "CRPF_GEN_09_OBLIQUE_FOOT_INTERIOR",
+      "step_index": 4,
+      "note": "Interior foot 3-perp step 4",
+      "file": "screenshots/proof_gen09_s4_ah_perp_sm.png",
+      "sha256": "6e3328aef128c41faea62560a0772e478236d04c8f2e7cc5e331680442fba5ba",
+      "bytes": 154436
+    },
+    {
+      "tag": "p75_01_s3_3perp_step1",
+      "case_id": "P75_01_dpp_rect_pyr",
+      "step_index": 3,
+      "note": "P75_01 Step 3: auxiliary plane (KEF) 3-perp step 1",
+      "file": "screenshots/proof_p75_01_s3_3perp_step1.png",
+      "sha256": "b4b606e8f290736f778683bca92bcf4ce329c52deeb92d8b54deb93c25afbe70",
+      "bytes": 137115
+    },
+    {
+      "tag": "p75_17_s3_dihedral_rays",
+      "case_id": "P75_17_dih_sq_pyr",
+      "step_index": 3,
+      "note": "P75_17 Step 3: outward dihedral rays tia FT & tia FE",
+      "file": "screenshots/proof_p75_17_s3_dihedral_rays.png",
+      "sha256": "359f643dfe8e081b7b6e304c807e82ff707e14c2e6d814611066fe3e681c34f6",
+      "bytes": 162190
+    },
+    {
+      "tag": "p75_07_plan2_switched",
+      "case_id": "P75_07_skew_sq_pyr",
+      "step_index": 0,
+      "note": "P75_07 switched to Cách 2/3",
+      "file": "screenshots/proof_p75_07_plan2_switched.png",
+      "sha256": "93b4a436039c8b0a3d8c820492936b8d90a1597aca8afd35825edbf84c85c994",
+      "bytes": 138480
+    },
+    {
+      "tag": "cgvis_s2_trace_drawer",
+      "case_id": "CGVIS_REF_S2_CONSTRAINED_SECTION",
+      "step_index": 7,
+      "note": "CGVIS_REF_S2 parallel trace MH with theorem drawer expanded",
+      "file": "screenshots/proof_cgvis_s2_trace_drawer.png",
+      "sha256": "a1d337d74cc20d581304d4bd9fc8849863b2d6e12ec22b67c7cf1147076461a8",
+      "bytes": 154089
+    },
+    {
+      "tag": "sphere_SEC_SPHERE_AT_DIST_wallclock_mid",
+      "case_id": "SEC_SPHERE_AT_DIST",
+      "step_index": 0,
+      "note": "SEC_SPHERE_AT_DIST natural wall-clock mid-formation",
+      "file": "screenshots/sphere_SEC_SPHERE_AT_DIST_wallclock_mid.png",
+      "sha256": "e2dae801f3f74fdfcfaa5279d60d6447e111cb03a2cb2e6348db0d1683342bea",
+      "bytes": 117975
+    },
+    {
+      "tag": "sphere_SEC_SPHERE_AT_DIST_b1_p010",
+      "case_id": "SEC_SPHERE_AT_DIST",
+      "step_index": 0,
+      "note": "SEC_SPHERE_AT_DIST Step 0 beat b1_p010 (p=0.1)",
+      "file": "screenshots/sphere_SEC_SPHERE_AT_DIST_b1_p010.png",
+      "sha256": "65662f47262d222d399dba169e671b1d332910fb47ccbe85eea44a12b1876739",
+      "bytes": 116272
+    },
+    {
+      "tag": "sphere_SEC_SPHERE_AT_DIST_b2_p038",
+      "case_id": "SEC_SPHERE_AT_DIST",
+      "step_index": 0,
+      "note": "SEC_SPHERE_AT_DIST Step 0 beat b2_p038 (p=0.38)",
+      "file": "screenshots/sphere_SEC_SPHERE_AT_DIST_b2_p038.png",
+      "sha256": "95b378878e83c04e4ef1739393a99a658e6c439b64b875c902b87d40eb351ef2",
+      "bytes": 117887
+    },
+    {
+      "tag": "sphere_SEC_SPHERE_AT_DIST_b3_p074",
+      "case_id": "SEC_SPHERE_AT_DIST",
+      "step_index": 0,
+      "note": "SEC_SPHERE_AT_DIST Step 0 beat b3_p074 (p=0.74)",
+      "file": "screenshots/sphere_SEC_SPHERE_AT_DIST_b3_p074.png",
+      "sha256": "a56b9598784f323b5e9f869910480a5fc27b6588ff7f15dd5e3cc47719341f74",
+      "bytes": 145208
+    },
+    {
+      "tag": "sphere_SEC_SPHERE_AT_DIST_b4_p100",
+      "case_id": "SEC_SPHERE_AT_DIST",
+      "step_index": 0,
+      "note": "SEC_SPHERE_AT_DIST Step 0 beat b4_p100 (p=1)",
+      "file": "screenshots/sphere_SEC_SPHERE_AT_DIST_b4_p100.png",
+      "sha256": "611dc14147536856dfd593dc215494c0b0fea1dbaa9751de1bfc460543940e31",
+      "bytes": 151580
+    },
+    {
+      "tag": "sphere_P75_47_mg_rtri_wallclock_mid",
+      "case_id": "P75_47_mg_rtri",
+      "step_index": 10,
+      "note": "P75_47_mg_rtri forward-step natural wall-clock mid-formation",
+      "file": "screenshots/sphere_P75_47_mg_rtri_wallclock_mid.png",
+      "sha256": "0e77c1f9d333fc8bb254803b1c45c2cd1f85cdbce1197b00c2a5d8682bfcca4c",
+      "bytes": 160206
+    },
+    {
+      "tag": "sphere_P75_47_mg_rtri_b1_p010",
+      "case_id": "P75_47_mg_rtri",
+      "step_index": 10,
+      "note": "P75_47_mg_rtri Step 10 beat b1_p010 (p=0.1)",
+      "file": "screenshots/sphere_P75_47_mg_rtri_b1_p010.png",
+      "sha256": "c04628c4c1459d471a7ee7d736cb018a68c58b9e481a799032cade9d0dc710a2",
+      "bytes": 159833
+    },
+    {
+      "tag": "sphere_P75_47_mg_rtri_b2_p038",
+      "case_id": "P75_47_mg_rtri",
+      "step_index": 10,
+      "note": "P75_47_mg_rtri Step 10 beat b2_p038 (p=0.38)",
+      "file": "screenshots/sphere_P75_47_mg_rtri_b2_p038.png",
+      "sha256": "5f0c63d8d51c51619fe0a81231c38ce2a5203f1fd8072ca5da05722d1b028944",
+      "bytes": 159995
+    },
+    {
+      "tag": "sphere_P75_47_mg_rtri_b3_p074",
+      "case_id": "P75_47_mg_rtri",
+      "step_index": 10,
+      "note": "P75_47_mg_rtri Step 10 beat b3_p074 (p=0.74)",
+      "file": "screenshots/sphere_P75_47_mg_rtri_b3_p074.png",
+      "sha256": "d7b06d23c27021d71f85719b1533bf3f3549304366e80af087bff11e2543b5a5",
+      "bytes": 182401
+    },
+    {
+      "tag": "sphere_P75_47_mg_rtri_b4_p100",
+      "case_id": "P75_47_mg_rtri",
+      "step_index": 10,
+      "note": "P75_47_mg_rtri Step 10 beat b4_p100 (p=1)",
+      "file": "screenshots/sphere_P75_47_mg_rtri_b4_p100.png",
+      "sha256": "4f44c0651f9739477b10dba953f2934e155a18280e13399a03d448b5e02c9e54",
+      "bytes": 185875
+    },
+    {
+      "tag": "sphere_CPSEQ_CURVED_CONE_1_wallclock_mid",
+      "case_id": "CPSEQ_CURVED_CONE_1",
+      "step_index": 4,
+      "note": "CPSEQ_CURVED_CONE_1 forward-step natural wall-clock mid-formation",
+      "file": "screenshots/sphere_CPSEQ_CURVED_CONE_1_wallclock_mid.png",
+      "sha256": "0a0d7b95acd2f8d26968f8ea2241effe125f156a6a2eb20ea16685107839ef1c",
+      "bytes": 148404
+    },
+    {
+      "tag": "sphere_CPSEQ_CURVED_CONE_1_b1_p010",
+      "case_id": "CPSEQ_CURVED_CONE_1",
+      "step_index": 4,
+      "note": "CPSEQ_CURVED_CONE_1 Step 4 beat b1_p010 (p=0.1)",
+      "file": "screenshots/sphere_CPSEQ_CURVED_CONE_1_b1_p010.png",
+      "sha256": "719472a23425388cad15e4baf152a44f30919c02dc6f34434c5e905586b147d5",
+      "bytes": 148134
+    },
+    {
+      "tag": "sphere_CPSEQ_CURVED_CONE_1_b2_p038",
+      "case_id": "CPSEQ_CURVED_CONE_1",
+      "step_index": 4,
+      "note": "CPSEQ_CURVED_CONE_1 Step 4 beat b2_p038 (p=0.38)",
+      "file": "screenshots/sphere_CPSEQ_CURVED_CONE_1_b2_p038.png",
+      "sha256": "a4c058494afaebcda2295c334199902bb4477fbacd8294555a9b102e1c225cca",
+      "bytes": 148406
+    },
+    {
+      "tag": "sphere_CPSEQ_CURVED_CONE_1_b3_p074",
+      "case_id": "CPSEQ_CURVED_CONE_1",
+      "step_index": 4,
+      "note": "CPSEQ_CURVED_CONE_1 Step 4 beat b3_p074 (p=0.74)",
+      "file": "screenshots/sphere_CPSEQ_CURVED_CONE_1_b3_p074.png",
+      "sha256": "b920bb00ba6bba8efe7e0f068972f520d49ba2b4a7f0aefb95903d016131c7c4",
+      "bytes": 168456
+    },
+    {
+      "tag": "sphere_CPSEQ_CURVED_CONE_1_b4_p100",
+      "case_id": "CPSEQ_CURVED_CONE_1",
+      "step_index": 4,
+      "note": "CPSEQ_CURVED_CONE_1 Step 4 beat b4_p100 (p=1)",
+      "file": "screenshots/sphere_CPSEQ_CURVED_CONE_1_b4_p100.png",
+      "sha256": "f9092ded358e9bfbcb454688cb1523ab8b595082fc6f148567e55b7201182e10",
+      "bytes": 172061
+    },
+    {
+      "tag": "sample_circ_s14_shown",
+      "case_id": "chop-mat-cau-ngoai-tiep",
+      "step_index": 13,
+      "note": "Sample circumsphere Step 14 auxiliary shown",
+      "file": "screenshots/proof_sample_circ_s14_shown.png",
+      "sha256": "dc398654f8b52c41dbbd2c03f15122a49b9a1fe12365996c4e051cfd9d70dd79",
+      "bytes": 151582
+    },
+    {
+      "tag": "sample_circ_s15_hidden",
+      "case_id": "chop-mat-cau-ngoai-tiep",
+      "step_index": 14,
+      "note": "Sample circumsphere Step 15 settled aux hidden",
+      "file": "screenshots/proof_sample_circ_s15_hidden.png",
+      "sha256": "a0109456a9faccd7b75ac3d7cb92a4ac9ef0401cde1bc85fb64ffcd469d1f28a",
+      "bytes": 162839
+    },
+    {
+      "tag": "sample_circ_s14_restored",
+      "case_id": "chop-mat-cau-ngoai-tiep",
+      "step_index": 13,
+      "note": "Sample circumsphere Step 14 auxiliary restored",
+      "file": "screenshots/proof_sample_circ_s14_restored.png",
+      "sha256": "dc398654f8b52c41dbbd2c03f15122a49b9a1fe12365996c4e051cfd9d70dd79",
+      "bytes": 151582
+    },
+    {
+      "tag": "teacher_editor_valid",
+      "case_id": "chop-thiet-dien-ba-diem",
+      "step_index": 5,
+      "note": "Teacher valid edit committed live",
+      "file": "screenshots/proof_teacher_editor_valid.png",
+      "sha256": "5b5d4e0bba0787dba1cf98f966a9ed458a2437350b692ff77c6ff96d86cf2899",
+      "bytes": 135726
+    },
+    {
+      "tag": "teacher_editor_invalid",
+      "case_id": "chop-thiet-dien-ba-diem",
+      "step_index": 5,
+      "note": "Teacher invalid edit rejected inline",
+      "file": "screenshots/proof_teacher_editor_invalid.png",
+      "sha256": "809b895482bc75f4af1ff6595965e0da84fab02280ee98e0bab61da1a0307d1b",
+      "bytes": 130060
+    }
+  ],
+  "rendered_cases_summary": [
+    {
+      "case_id": "P75_01_dpp_rect_pyr",
+      "source_set": "ucpfsq_21",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 6,
+      "student_pencil_hidden": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "CGVIS_REF_S1_TETRA_PARAPHRASE_VOL",
+      "source_set": "ucpfsq_21",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 4,
+      "student_pencil_hidden": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "P75_31_proj_sq_foot",
+      "source_set": "ucpfsq_21",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 6,
+      "student_pencil_hidden": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "P75_67_m0_cuboid_vol",
+      "source_set": "ucpfsq_21",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 5,
+      "student_pencil_hidden": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "P75_66_m0_cube_diag",
+      "source_set": "ucpfsq_21",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 5,
+      "student_pencil_hidden": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "S2_17_prism_eqtri23_dihedral_ApBC_ABC",
+      "source_set": "ucpfsq_21",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 6,
+      "student_pencil_hidden": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "P75_29_sec_cube_construct",
+      "source_set": "ucpfsq_21",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 8,
+      "student_pencil_hidden": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "S2_19_rightsq24_parallel_sec_M",
+      "source_set": "ucpfsq_21",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 11,
+      "student_pencil_hidden": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "CGVIS_REF_S2_CONSTRAINED_SECTION",
+      "source_set": "ucpfsq_21",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 10,
+      "student_pencil_hidden": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "P75_30_sec_prism_construct",
+      "source_set": "ucpfsq_21",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 9,
+      "student_pencil_hidden": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "P75_12_alp_rtri_pyr",
+      "source_set": "ucpfsq_21",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 5,
+      "student_pencil_hidden": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "P75_17_dih_sq_pyr",
+      "source_set": "ucpfsq_21",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 5,
+      "student_pencil_hidden": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "P75_07_skew_sq_pyr",
+      "source_set": "ucpfsq_21",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 7,
+      "student_pencil_hidden": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "P7_D04",
+      "source_set": "ucpfsq_21",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 9,
+      "student_pencil_hidden": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "P75_57_deep_ratio_dpl",
+      "source_set": "ucpfsq_21",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 6,
+      "student_pencil_hidden": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "P75_02_dpp_rtri_pyr",
+      "source_set": "ucpfsq_21",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 6,
+      "student_pencil_hidden": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "P75_47_mg_rtri",
+      "source_set": "ucpfsq_21",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 15,
+      "student_pencil_hidden": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "CGVIS_REF_C3_CONE_AXIAL_AND_VOL",
+      "source_set": "ucpfsq_21",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 5,
+      "student_pencil_hidden": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "CPSEQ_CURVED_CONE_1",
+      "source_set": "ucpfsq_21",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 14,
+      "student_pencil_hidden": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "CPSEQ_CURVED_CYL_1",
+      "source_set": "ucpfsq_21",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 10,
+      "student_pencil_hidden": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "SEC_SPHERE_AT_DIST",
+      "source_set": "ucpfsq_21",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 4,
+      "student_pencil_hidden": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "CRPF_GEN_01_RECT_PYR_RENAMED",
+      "source_set": "crpf_generalization_12",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 6,
+      "student_pencil_hidden": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "CRPF_GEN_02_RTRI_PYR_ALP_RENAMED",
+      "source_set": "crpf_generalization_12",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 5,
+      "student_pencil_hidden": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "CRPF_GEN_03_SQ_PYR_DIH_RENAMED",
+      "source_set": "crpf_generalization_12",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 5,
+      "student_pencil_hidden": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "CRPF_GEN_04_SKEW_PYR_RENAMED",
+      "source_set": "crpf_generalization_12",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 7,
+      "student_pencil_hidden": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "CRPF_GEN_05_RTRI_CIRCUM_RENAMED",
+      "source_set": "crpf_generalization_12",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 15,
+      "student_pencil_hidden": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "CRPF_GEN_06_CONE_PAR_SEC_RENAMED",
+      "source_set": "crpf_generalization_12",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 14,
+      "student_pencil_hidden": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "CRPF_GEN_07_CYL_AXIAL_RENAMED",
+      "source_set": "crpf_generalization_12",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 10,
+      "student_pencil_hidden": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "CRPF_GEN_08_PAR_SEC_RENAMED",
+      "source_set": "crpf_generalization_12",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 11,
+      "student_pencil_hidden": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "CRPF_GEN_09_OBLIQUE_FOOT_INTERIOR",
+      "source_set": "crpf_generalization_12",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 6,
+      "student_pencil_hidden": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "CRPF_GEN_10_PRISM_DIHEDRAL_RENAMED",
+      "source_set": "crpf_generalization_12",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 6,
+      "student_pencil_hidden": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "CRPF_GEN_11_RATIO_POINT_TWO_THIRDS",
+      "source_set": "crpf_generalization_12",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 6,
+      "student_pencil_hidden": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "CRPF_GEN_12_SPHERE_SEC_RENAMED",
+      "source_set": "crpf_generalization_12",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 4,
+      "student_pencil_hidden": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "thiet-dien-chop",
+      "source_set": "official_sample_22",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 10,
+      "student_pencil_hidden": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "mat-cheo-sac",
+      "source_set": "official_sample_22",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 6,
+      "student_pencil_hidden": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "vuong-goc-chop",
+      "source_set": "official_sample_22",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 5,
+      "student_pencil_hidden": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "mp-vuong-goc-duong",
+      "source_set": "official_sample_22",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 7,
+      "student_pencil_hidden": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "the-tich-chop",
+      "source_set": "official_sample_22",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 4,
+      "student_pencil_hidden": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "cau-the-tich",
+      "source_set": "official_sample_22",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 1,
+      "student_pencil_hidden": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "cau-cat-mat-phang",
+      "source_set": "official_sample_22",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 5,
+      "student_pencil_hidden": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "tru-truc-xien",
+      "source_set": "official_sample_22",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 3,
+      "student_pencil_hidden": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "tru-thiet-dien-tron",
+      "source_set": "official_sample_22",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 6,
+      "student_pencil_hidden": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "non-duong-sinh",
+      "source_set": "official_sample_22",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 4,
+      "student_pencil_hidden": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "non-thiet-dien-truc",
+      "source_set": "official_sample_22",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 5,
+      "student_pencil_hidden": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "chop-thiet-dien-ba-diem",
+      "source_set": "official_sample_22",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 12,
+      "student_pencil_hidden": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "lap-phuong-thiet-dien-bat-ky",
+      "source_set": "official_sample_22",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 12,
+      "student_pencil_hidden": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "khoang-cach-diem-mat-phang-nghieng",
+      "source_set": "official_sample_22",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 7,
+      "student_pencil_hidden": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "goc-nhi-dien-hai-mat-phang",
+      "source_set": "official_sample_22",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 9,
+      "student_pencil_hidden": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "khoang-cach-hai-duong-cheo-nhau",
+      "source_set": "official_sample_22",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 10,
+      "student_pencil_hidden": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "lang-tru-tam-giac-thiet-dien",
+      "source_set": "official_sample_22",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 11,
+      "student_pencil_hidden": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "mat-cau-cat-mat-phang",
+      "source_set": "official_sample_22",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 7,
+      "student_pencil_hidden": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "oxyz-giao-diem-duong-mat",
+      "source_set": "official_sample_22",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 7,
+      "student_pencil_hidden": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "mat-phang-tiep-xuc-mat-cau",
+      "source_set": "official_sample_22",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 6,
+      "student_pencil_hidden": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "hinh-non-cat-song-song-day",
+      "source_set": "official_sample_22",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 12,
+      "student_pencil_hidden": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "chop-mat-cau-ngoai-tiep",
+      "source_set": "official_sample_22",
+      "webgl_ready": true,
+      "canvas_non_blank_final": true,
+      "step_count_dom": 17,
+      "student_pencil_hidden": true,
+      "console_error_count": 0,
+      "page_error_count": 0
+    }
+  ]
+}

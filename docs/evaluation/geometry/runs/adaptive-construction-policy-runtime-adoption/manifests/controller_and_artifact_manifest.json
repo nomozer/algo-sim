@@ -1,0 +1,169 @@
+{
+  "schema_version": "controller-and-artifact-manifest/1",
+  "locked_at_utc": "2026-12-02T17:23:36.400018+00:00",
+  "artifacts": {
+    "V5": {
+      "path": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\geometry-model2-development\\backend\\app\\simulation\\construction\\policy_artifacts\\axo-construction-policy-v5.json",
+      "sha256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+      "expected_sha256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb"
+    },
+    "MS_V1": {
+      "path": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\geometry-model2-development\\backend\\app\\simulation\\construction\\policy_artifacts\\axo-construction-policy-ms-v1-candidate.json",
+      "sha256": "e0c2a816fc2bcbbb6a20d38ddd2d30634bcf53dc6c15bdd665b608426d4db294",
+      "expected_sha256": "e0c2a816fc2bcbbb6a20d38ddd2d30634bcf53dc6c15bdd665b608426d4db294"
+    },
+    "DomainAware_93d": {
+      "path": "D:\\tmp\\axo-session2-closed-loop\\checkpoints\\Arm6_DomainAware_SearchAware.json",
+      "sha256": "1c11896dff4ec722280f39a39b80080742073810a4d364d67d1cb60751ff1f9f",
+      "expected_sha256": "1c11896dff4ec722280f39a39b80080742073810a4d364d67d1cb60751ff1f9f"
+    }
+  },
+  "locked_k2_arms": [
+    {
+      "arm_id": "M0_diagnostic",
+      "artifact": null,
+      "guide_kw": {},
+      "budget_kw": {
+        "preserve_multigoal_focus_across_plans": false
+      }
+    },
+    {
+      "arm_id": "Arm_A_V5_shipped",
+      "artifact": "V5",
+      "guide_kw": {
+        "beta": 0.5,
+        "first_plan_only": true,
+        "stall_expansions": 24,
+        "share_operator_results": true
+      },
+      "budget_kw": {
+        "preserve_multigoal_focus_across_plans": false
+      }
+    },
+    {
+      "arm_id": "Arm_A_V5_optC_ctrl",
+      "artifact": "V5",
+      "guide_kw": {
+        "beta": 0.75,
+        "goal_scoped_first_plan_only": true,
+        "rekey_frontier_on_stop": true,
+        "stall_expansions": 36,
+        "fast_linear_scoring": true,
+        "skip_single_candidate": true,
+        "local_offset_only": true,
+        "calibrated_adaptive_gate": true,
+        "min_candidates": 2,
+        "m0_ambiguity_margin": 1.5,
+        "enforce_trained_domain_guard": true
+      },
+      "budget_kw": {
+        "preserve_multigoal_focus_across_plans": false
+      }
+    },
+    {
+      "arm_id": "Arm_C_MS_V1_scoped_OptionB",
+      "artifact": "MS_V1",
+      "guide_kw": {
+        "beta": 0.75,
+        "goal_scoped_first_plan_only": true,
+        "rekey_frontier_on_stop": true,
+        "stall_expansions": 36,
+        "fast_linear_scoring": true,
+        "skip_single_candidate": true,
+        "local_offset_only": true,
+        "calibrated_adaptive_gate": true,
+        "min_candidates": 2,
+        "m0_ambiguity_margin": 1.5,
+        "enforce_trained_domain_guard": true
+      },
+      "budget_kw": {
+        "preserve_multigoal_focus_across_plans": true
+      }
+    },
+    {
+      "arm_id": "Arm_D_93d_scoped_OptionB_cap8",
+      "artifact": "DomainAware_93d",
+      "guide_kw": {
+        "beta": 0.75,
+        "goal_scoped_first_plan_only": true,
+        "rekey_frontier_on_stop": true,
+        "post_first_plan_max_calls": 8,
+        "stall_expansions": 36,
+        "fast_linear_scoring": true,
+        "skip_single_candidate": true,
+        "local_offset_only": true,
+        "calibrated_adaptive_gate": true,
+        "min_candidates": 2,
+        "m0_ambiguity_margin": 1.5,
+        "enforce_trained_domain_guard": true
+      },
+      "budget_kw": {
+        "preserve_multigoal_focus_across_plans": true
+      }
+    }
+  ],
+  "e5_promotion_readiness_ref": {
+    "artifact_path_resolved": "D:\\tmp\\axo-session2-closed-loop\\checkpoints\\Arm6_DomainAware_SearchAware.json",
+    "artifact_sha256": "1c11896dff4ec722280f39a39b80080742073810a4d364d67d1cb60751ff1f9f",
+    "matches_expected_lock_sha": true,
+    "model_id": "axo-construction-policy-cl",
+    "feature_schema": "construction-policy-features/3",
+    "feature_dim": 93,
+    "weights_len": 93,
+    "feature_dim_matches_weights": true,
+    "trained_ops_count": 16,
+    "trained_goals_count": 15,
+    "trained_ops": [
+      "op.common_perpendicular_skew_lines",
+      "op.connect_segment",
+      "op.construct_dihedral_linear_angle",
+      "op.deduce_line_perp_plane_two_lines",
+      "op.inscribed_sphere_polyhedron",
+      "op.intersect_planes",
+      "op.line_parallel_through_point",
+      "op.line_perp_plane_through_point",
+      "op.line_through_points",
+      "op.midpoint_segment",
+      "op.plane_through_line_parallel_line",
+      "op.plane_through_three_points",
+      "op.polyhedron_plane_section",
+      "op.project_point_to_line",
+      "op.project_point_to_plane",
+      "op.triangle_circumcenter"
+    ],
+    "trained_goals": [
+      "angle_line_plane",
+      "angle_lines",
+      "angle_plane_plane",
+      "circumscribed_sphere_radius",
+      "construct_intersection_line",
+      "construct_section",
+      "distance_planes",
+      "distance_point_line",
+      "distance_point_plane",
+      "distance_skew_lines",
+      "inscribed_sphere_radius",
+      "polygon_area",
+      "section_area",
+      "segment_length",
+      "solid_volume"
+    ],
+    "loader_fail_closed_checks": {
+      "rejects_mismatched_sha256": true,
+      "rejects_truncated_weights": true,
+      "handles_nonlist_trained_ops_without_crash": true,
+      "m0_fallback_succeeds_when_guide_disabled": true
+    },
+    "all_fail_closed_passed": true,
+    "publication_safety": {
+      "weights_are_pure_float_vectors_no_secrets": true,
+      "contains_repo_research_copy_already": false,
+      "note": "Research artifact stored under TMP_CL/archives; production default axo-construction-policy-v5.json NOT modified (Owner approval required before promotion, never renamed V7)."
+    },
+    "packaging_proposal": {
+      "proposed_repo_target_on_owner_approval": "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-ms-93d-candidate.json",
+      "expected_sha256": "1c11896dff4ec722280f39a39b80080742073810a4d364d67d1cb60751ff1f9f",
+      "runtime_wiring_unchanged_until_approval": true
+    }
+  }
+}

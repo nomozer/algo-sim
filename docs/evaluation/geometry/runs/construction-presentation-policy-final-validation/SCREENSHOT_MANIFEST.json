@@ -1,0 +1,279 @@
+{
+  "schema_version": "cppfv-screenshot-manifest/1",
+  "generated_at_utc": "2026-12-07T02:32:38.309Z",
+  "served_dist_rel": "<WT01>/frontend/dist",
+  "zero_ports_opened": true,
+  "smoke_total_cases": 86,
+  "smoke_all_passed": true,
+  "behavioral_checks_passed": true,
+  "visual_png_count": 19,
+  "visual_total_bytes": 6614491,
+  "visual_total_mib": 6.308,
+  "within_budget": true,
+  "screenshots": [
+    {
+      "file": "visual/01_lifecycle_pyramid_3goal_sheet.png",
+      "tag": "lifecycle_pyramid",
+      "category": "lifecycle_reversibility",
+      "case_ids": [
+        "CPPFV_IH_13_PYR_3GOAL_FULL"
+      ],
+      "note": "Pyramid 3-goal: (a) before aux s2, (b) active EH helper s4, (c) circumsphere s10 helpers retired, (d) back s4 restored",
+      "width": 1562,
+      "height": 1094,
+      "bytes": 563062,
+      "sha256": "49858c604763d918fdbfc118b0c07d934dc1dc5e61db42e177d3bf7c8ab6fc12"
+    },
+    {
+      "file": "visual/02_lifecycle_cylinder_cutting_sheet.png",
+      "tag": "lifecycle_cylinder",
+      "category": "lifecycle_reversibility",
+      "case_ids": [
+        "CPPFV_IH_11_CYL_3GOAL"
+      ],
+      "note": "Cylinder 3-goal: (a) closed s2, (b) active (PQR)+HK s4, (c) s6 pl_sec & HK retired, (d) back s4 restored",
+      "width": 1562,
+      "height": 1094,
+      "bytes": 512952,
+      "sha256": "b6ddcd254b679ca8f1f0f5ec3cea2788e2a973d18b447ce51f78f522b992dee7"
+    },
+    {
+      "file": "visual/03_lifecycle_cone_circ_sec_sheet.png",
+      "tag": "lifecycle_cone_circ",
+      "category": "lifecycle_reversibility",
+      "case_ids": [
+        "CPPFV_IH_10_CONE_MG_CIRCUM_SEC"
+      ],
+      "note": "Cone circumsphere + section: before -> active bisector/radius helpers -> retired for q2 section -> restored",
+      "width": 1562,
+      "height": 1094,
+      "bytes": 520614,
+      "sha256": "ce3aa53e664472dba89f57a632f68ac399454619cd7543ec0549cc915e8234e3"
+    },
+    {
+      "file": "visual/04_lifecycle_cone_parallel_sec_sheet.png",
+      "tag": "lifecycle_cone_par",
+      "category": "lifecycle_reversibility",
+      "case_ids": [
+        "CPPFV_IH_17_CONE_SIMILAR_MG"
+      ],
+      "note": "Cone parallel section: before -> (P) active -> (P) retired after section/similar cone -> restored on scrub back",
+      "width": 1562,
+      "height": 1094,
+      "bytes": 460084,
+      "sha256": "6185082c2887f08514e14c1bd57846e53dae0821349bc6e63edcd5dc2e50077c"
+    },
+    {
+      "file": "visual/05_dihedral_s2_17_prism_hires.png",
+      "tag": "dihedral_s2_17",
+      "category": "dihedral_witness",
+      "case_ids": [
+        "S2_17_prism_eqtri23_dihedral_ApBC_ABC"
+      ],
+      "note": "S2_17 Step 4: finite rays MA', MA with M right-angle markers; pl_dihedral/ray_p1/ray_p2 suppressed cleanly",
+      "width": 1280,
+      "height": 800,
+      "bytes": 164910,
+      "sha256": "3ff7998d4ada23924889ed582b1580b17e4d49ab9bab7004b4009a715c56c9b9"
+    },
+    {
+      "file": "visual/06_dihedral_ih05_prism_hires.png",
+      "tag": "dihedral_ih05",
+      "category": "dihedral_witness",
+      "case_ids": [
+        "CPPFV_IH_05_PRISM_DIHEDRAL"
+      ],
+      "note": "CPPFV_IH_05 Step 4: prism dihedral rays HM', HM with H right-angle witness, zero (alpha)/d/d' overlap",
+      "width": 1280,
+      "height": 800,
+      "bytes": 168232,
+      "sha256": "88dad3ee73ba38dd0b06739c6522ed8586ee1373221d0e0229f7aa2c40ea0148"
+    },
+    {
+      "file": "visual/07_dihedral_ih16_obtuse_pyr_hires.png",
+      "tag": "dihedral_ih16",
+      "category": "dihedral_witness",
+      "case_ids": [
+        "CPPFV_IH_16_PYR_DIHEDRAL_OBTUSE"
+      ],
+      "note": "CPPFV_IH_16 Step 4: rhombus pyramid dihedral angle [(SAB),(SDA)]",
+      "width": 1280,
+      "height": 800,
+      "bytes": 170624,
+      "sha256": "75013762989cb59d03e5556c7b076bfbbf18402af595fc51e910c45f536c0e26"
+    },
+    {
+      "file": "visual/08_multigoal_multiplan_cuboid_sheet.png",
+      "tag": "multigoal_multiplan",
+      "category": "multigoal_multiplan",
+      "case_ids": [
+        "CPPFV_IH_14_CUBOID_3GOAL"
+      ],
+      "note": "3-goal cuboid: Goal 1 (MP'), Goal 2 (proj MP), Goal 3 (MM'), and Plan 2 switch indicator Cách 2/3",
+      "width": 1562,
+      "height": 1094,
+      "bytes": 533309,
+      "sha256": "798dc82035505152f060cc9d766ba5e25cd0ab527337d6cd04ad3c6fbb23c8e1"
+    },
+    {
+      "file": "visual/09_3tier_language_collapsed_vs_expanded_sheet.png",
+      "tag": "three_tier_language",
+      "category": "language_policy",
+      "case_ids": [
+        "CPPFV_IH_04_PYR_CIRCUM_RTRI"
+      ],
+      "note": "Left: Step 5 midpoint has no unnecessary 'Xem giải thích'. Right: Step 6 bisector has Cấp 2 + expanded Cấp 3 drawer.",
+      "width": 1562,
+      "height": 575,
+      "bytes": 232431,
+      "sha256": "25a62c4ab3f645513026c2d55af18cedc62e527ed134810514c7cec7d9f4357a"
+    },
+    {
+      "file": "visual/10_3tier_language_ih08_ratio_sec_expanded.png",
+      "tag": "three_tier_ih08",
+      "category": "language_policy",
+      "case_ids": [
+        "CPPFV_IH_08_PYR_RATIO_SEC"
+      ],
+      "note": "CPPFV_IH_08 ratio section with Cấp 3 'Xem giải thích' expanded and clean non-boilerplate copy",
+      "width": 1280,
+      "height": 800,
+      "bytes": 163986,
+      "sha256": "eb550dbe67887b1aa49e86f2db19c3146a0d2d8d41c76c13655a5fe43a7fa1ef"
+    },
+    {
+      "file": "visual/11_sample_vs_generated_dihedral_parity_sheet.png",
+      "tag": "parity_dihedral",
+      "category": "sample_parity",
+      "case_ids": [
+        "goc-nhi-dien-hai-mat-phang",
+        "CPPFV_IH_03_PYR_DIHEDRAL_ACUTE"
+      ],
+      "note": "Visual & UI contract parity between static official dihedral sample and dynamically generated holdout dihedral",
+      "width": 1562,
+      "height": 575,
+      "bytes": 361643,
+      "sha256": "0c8a08eb9ccd29ce92d1a8dc7766ff403a6eb690f0861ced3b1598775d1b91e7"
+    },
+    {
+      "file": "visual/12_sample_vs_generated_circumsphere_parity_sheet.png",
+      "tag": "parity_circumsphere",
+      "category": "sample_parity",
+      "case_ids": [
+        "chop-mat-cau-ngoai-tiep",
+        "CPPFV_IH_04_PYR_CIRCUM_RTRI"
+      ],
+      "note": "Settled circumsphere with auxiliary planes/axes hidden identically across sample and generated scenes",
+      "width": 1562,
+      "height": 575,
+      "bytes": 324483,
+      "sha256": "13b878f84407eb37847bdcaaa0e58a122290ecf2c04b026e9c747d6d8c63441f"
+    },
+    {
+      "file": "visual/13_reversibility_random_jump_autoplay_proof.png",
+      "tag": "reversibility_matrix",
+      "category": "lifecycle_reversibility",
+      "case_ids": [
+        "CPPFV_IH_13_PYR_3GOAL_FULL"
+      ],
+      "note": "Deterministic state after forward stepping, jump to s10, autoplay+pause, and backward scrub to s4",
+      "width": 1562,
+      "height": 1094,
+      "bytes": 533840,
+      "sha256": "04063fdee2878deeccff6608d589692b25e197aee48ec221161d1d1ceeb97b9e"
+    },
+    {
+      "file": "visual/14_teacher_editor_equiv_committed_hires.png",
+      "tag": "teacher_equiv",
+      "category": "rbac_step_editor",
+      "case_ids": [
+        "chop-thiet-dien-ba-diem"
+      ],
+      "note": "Live Teacher Step Editor: equivalent edit SM/SA = 1/2 verified (GEOMETRY_VERIFIED) and committed in UI",
+      "width": 1280,
+      "height": 800,
+      "bytes": 142998,
+      "sha256": "04008ba84bc987109dbd0b74dad5d17437af73407128f57a8d756c858506466b"
+    },
+    {
+      "file": "visual/15_teacher_premise_mutation_isolated_hires.png",
+      "tag": "teacher_premise_mutated",
+      "category": "rbac_step_editor",
+      "case_ids": [
+        "chop-thiet-dien-ba-diem"
+      ],
+      "note": "Live Teacher Step Editor: premise-mutating SM/SA = 1/4 isolated (INELIGIBLE_PREMISE_MUTATED), original premise preserved",
+      "width": 1280,
+      "height": 800,
+      "bytes": 137973,
+      "sha256": "98f836aba5923e6921cb399a5da17f749e6b7596c1082fef100604f206c7f0f9"
+    },
+    {
+      "file": "visual/16_teacher_invalid_rejected_hires.png",
+      "tag": "teacher_invalid",
+      "category": "rbac_step_editor",
+      "case_ids": [
+        "chop-thiet-dien-ba-diem"
+      ],
+      "note": "Live Teacher Step Editor: invalid instruction SZ rejected inline with HTTP 422 alert",
+      "width": 1280,
+      "height": 800,
+      "bytes": 137512,
+      "sha256": "64cf1ea7c8945156f3f035c79cd6ab7af8a940f0809c78a8070be7038245b42c"
+    },
+    {
+      "file": "visual/17_holdout_gallery_part1_sheet.png",
+      "tag": "holdout_gallery_1",
+      "category": "internal_holdout",
+      "case_ids": [
+        "CPPFV_IH_01_OBLIQUE_PYR_DPP",
+        "CPPFV_IH_02_PYR_ALP_RATIO",
+        "CPPFV_IH_03_PYR_DIHEDRAL_ACUTE",
+        "CPPFV_IH_04_PYR_CIRCUM_RTRI",
+        "CPPFV_IH_05_PRISM_DIHEDRAL",
+        "CPPFV_IH_06_PRISM_OBLIQUE_SEC"
+      ],
+      "note": "Final-step Browser captures of Holdout cases 01-06 as Student",
+      "width": 1556,
+      "height": 768,
+      "bytes": 482544,
+      "sha256": "c646087fffe80e453e9684a516db8db8ec7c4ea2ea7619e131a2545af5697413"
+    },
+    {
+      "file": "visual/18_holdout_gallery_part2_sheet.png",
+      "tag": "holdout_gallery_2",
+      "category": "internal_holdout",
+      "case_ids": [
+        "CPPFV_IH_07_CUBE_PAR_SEC",
+        "CPPFV_IH_08_PYR_RATIO_SEC",
+        "CPPFV_IH_09_SKEW_MULTIPLAN",
+        "CPPFV_IH_10_CONE_MG_CIRCUM_SEC",
+        "CPPFV_IH_11_CYL_3GOAL",
+        "CPPFV_IH_12_SPHERE_MG"
+      ],
+      "note": "Final-step Browser captures of Holdout cases 07-12 as Student",
+      "width": 1556,
+      "height": 768,
+      "bytes": 483193,
+      "sha256": "5452c8a5d79db19a8df97163951619b0e32844051b326f7711753f3b0645331b"
+    },
+    {
+      "file": "visual/19_holdout_gallery_part3_sheet.png",
+      "tag": "holdout_gallery_3",
+      "category": "internal_holdout",
+      "case_ids": [
+        "CPPFV_IH_13_PYR_3GOAL_FULL",
+        "CPPFV_IH_14_CUBOID_3GOAL",
+        "CPPFV_IH_15_SHARED_AUX_REUSE",
+        "CPPFV_IH_16_PYR_DIHEDRAL_OBTUSE",
+        "CPPFV_IH_17_CONE_SIMILAR_MG",
+        "S2_17_prism_eqtri23_dihedral_ApBC_ABC"
+      ],
+      "note": "Final-step Browser captures of Holdout cases 13-17 + S2_17 dihedral reference",
+      "width": 1556,
+      "height": 768,
+      "bytes": 520101,
+      "sha256": "d1d7f103e8d8660de057a7f57a71d4ebd9de67034149497bac43434da380442d"
+    }
+  ]
+}

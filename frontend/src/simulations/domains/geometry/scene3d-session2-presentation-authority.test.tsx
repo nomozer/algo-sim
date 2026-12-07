@@ -152,8 +152,9 @@ describe("Session 2 Presentation Authority, Plan Switcher Sync & Mobile Trigger"
     const html = renderToString(
       <ConstructionPlanSwitcher plans={plans} activePlanIndex={0} onSelectPlan={() => {}} compact />,
     );
-    expect(html).toContain("Cách 1 (Mặt phẳng phụ &amp; hình chiếu) · 6 bước · 2 phụ");
-    expect(html).toContain("Cách 2 (Đoạn vuông góc chung trực tiếp) · 4 bước · 1 phụ");
+    expect(html).toContain('data-testid="plan-switcher-indicator"');
+    expect(html).toContain("Cách 1/2");
+    expect(html).toContain('title="Cách 1: Mặt phẳng phụ &amp; hình chiếu"');
     expect(html).not.toContain("99 bước");
   });
 

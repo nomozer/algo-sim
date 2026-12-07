@@ -277,19 +277,57 @@ def radical(he: Fraction | int, can: int, mu: int = 0) -> ExactNumber:
     return Radical(he * k, m, mu)
 
 
+def _extract_square_parts(n: int) -> tuple[int, int]:
+    """Factor integer ``n >= 1`` into ``(root, squarefree)`` with ``n == root**2 * squarefree`` and bounded cofactor."""
+    if n <= 0:
+        raise RadicalDomainError(f"căn thức phải dương, nhận {n}")
+    r0 = math.isqrt(n)
+    if r0 * r0 == n:
+        return r0, 1
+    root = 1
+    sf = 1
+    rem = n
+    while (rem & 3) == 0:
+        rem >>= 2
+        root <<= 1
+    if (rem & 1) == 0:
+        rem >>= 1
+        sf <<= 1
+    r_chk = math.isqrt(rem)
+    if r_chk * r_chk == rem:
+        return root * r_chk, sf
+    d = 3
+    limit = 10_000 if n > MAX_RADICAND else 100_000
+    while d * d <= rem and d <= limit:
+        if rem % d == 0:
+            rem //= d
+            if rem % d == 0:
+                rem //= d
+                root *= d
+            else:
+                sf *= d
+                if sf > MAX_RADICAND:
+                    raise RadicalDomainError(f"căn thức vượt trần {MAX_RADICAND}")
+            r_chk = math.isqrt(rem)
+            if r_chk * r_chk == rem:
+                return root * r_chk, sf
+        else:
+            d += 2
+    if sf * rem > MAX_RADICAND:
+        raise RadicalDomainError(f"căn thức {n} vượt trần {MAX_RADICAND}")
+    return root, sf * rem
+
+
 def sqrt_rational(x: Fraction | int) -> ExactNumber:
-    """`√x` CHÍNH XÁC cho `x ≥ 0` hữu tỉ. Luôn biểu diễn được.
+    """`√x` CHÍNH XÁC cho `x ≥ 0` hữu tỉ.
 
-    ─── VÌ SAO KHÔNG BAO GIỜ THẤT BẠI ──────────────────────────────────────
+    ─── VÌ SAO RÚT BÌNH PHƯƠNG TRƯỚC KHI NHÂN ──────────────────────────────
 
-    `√(p/q) = √(p·q) / q` — nhân tử và mẫu với `q` đưa toàn bộ phần vô tỉ về
-    **một số nguyên**, rồi rút bình phương ra khỏi số nguyên ấy. Mọi số hữu tỉ
-    không âm đều cho kết quả dạng `a·√b`, nên hàm này không có nhánh "không
-    biểu diễn được". Đó chính là lý do `GEOMETRY_IRRATIONAL_RESULT` biến mất
-    khỏi đường khoảng cách.
-
-    Cách làm THẲNG (căn tử, căn mẫu riêng) thì hỏng: `√(3/4)` cần `√3/2`, mà
-    `√3` không rút ra khỏi tử được nếu chỉ nhìn tử một mình.
+    Tách phần chính phương của tử `p` và mẫu `q` độc lập trước khi nhân hai
+    phần phi chính phương (`gcd(p, q) = 1`), giúp các căn hữu tỉ lớn như
+    `√(26513²/210²)` rút ngay thành `26513/210` mà không phình `p·q` vượt
+    `MAX_RADICAND`, đồng thời vẫn giữ nguyên ngưỡng `MAX_RADICAND` cho căn
+    thức phi chính phương thực sự quá lớn.
     """
     x = Fraction(x)
     if x < 0:
@@ -297,7 +335,9 @@ def sqrt_rational(x: Fraction | int) -> ExactNumber:
     if x == 0:
         return Fraction(0)
     p, q = x.numerator, x.denominator
-    return radical(Fraction(1, q), p * q)
+    p_root, p_sf = _extract_square_parts(p)
+    q_root, q_sf = _extract_square_parts(q)
+    return radical(Fraction(p_root, q_root * q_sf), p_sf * q_sf)
 
 
 # ── PHÉP TOÁN (chỉ những phép hình học thật sự cần) ───────────────────────

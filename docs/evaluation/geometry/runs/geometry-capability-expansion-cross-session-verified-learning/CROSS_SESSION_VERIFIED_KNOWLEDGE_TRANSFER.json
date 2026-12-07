@@ -1,0 +1,64 @@
+{
+  "schema_version": "gce-cross-session-transfer/1",
+  "generated_at_utc": "2026-12-04T13:01:02.323406+00:00",
+  "ss1_source_commit": "e3ff15d1a3e0a75e9a428b9e689d45eabcda70ee",
+  "ss1_immutable_archive_method": "git archive e3ff15d1a + git show (zero SS1 writes, zero llama-server calls)",
+  "ss1_artifact_sha256s": {
+    "docs/evaluation/geometry/runs/model1-capability-closure-reliability-coordinated-integration/MODEL1_PHASE4_REPORT.md": "2d732fab971fa84bfeb613b45e0d3a77ad1a8e445ba14d060b42e8227e2465fe",
+    "docs/evaluation/geometry/runs/model1-capability-closure-reliability-coordinated-integration/SS2_COORDINATED_INTEGRATION_HANDOFF.md": "2bf99e906fe2ac48fe362f340a673005e1471f78556c0278f7b881c876571237",
+    "docs/evaluation/geometry/runs/model1-capability-closure-reliability-coordinated-integration/GEOMETRY_SEMANTIC_CAPABILITY_MATRIX.json": "d51cc8eba8274cc45714dc6e17ca43f5590d02b0abf523541573afba62e6f8ef",
+    "docs/evaluation/geometry/runs/model1-capability-closure-reliability-coordinated-integration/SS1_SS2_CROSS_COMPATIBILITY.json": "40a4082edaabadd2a32a8685b65525a64e463c9b4f93503c8fd7af8a98ae22e6",
+    "docs/evaluation/geometry/runs/model1-capability-closure-reliability-coordinated-integration/MODEL1_PHASE4_COMPARISON.json": "13281ff707826c37bd91955c29e3577dcbfab61282439b754c1c4ee44a324e30",
+    "docs/evaluation/geometry/runs/model1-capability-closure-reliability-coordinated-integration/corrective_learning/PHASE4_CORRECTIVE_LEARNING_MANIFEST.json": "f50b52629be991245f2781c4e0f67565e09d4db6412e78c099bd00a50c1f63fa",
+    "docs/evaluation/geometry/runs/model1-capability-closure-reliability-coordinated-integration/corrective_learning/phase4_corrective_experiences.jsonl": "faa645663c08e1a6e22bddd458d6e15cf9192b59047686bd0d64f2b6bd5916df",
+    "docs/evaluation/geometry/runs/model1-capability-closure-reliability-coordinated-integration/inputs/model1_phase4_internal_holdout.json": "b73f883350c833a2a1f7a208ec9de1f177441f45e11ba8cfc4c02b2aa9388133",
+    "docs/evaluation/geometry/runs/model1-capability-closure-reliability-coordinated-integration/inputs/model1_phase4_internal_holdout.lock.json": "a94b6f2bbb58d4c67e7141b8197fa1e70bbeb89610b8b69a8768aa2104fd2459"
+  },
+  "phase_c1_separate_denominators": {
+    "ip3_41": "41/41 kernel exact",
+    "phase3_88": "88/88 routed",
+    "fresh_72": "70/72 raw, 71/72 adjudicated",
+    "phase4_internal_holdout_60": "59/60 (EVALUATION_PROTECTED, SHA256=86be4db4017011f9421f2863514d7844e10d79980ff4fdfed034bc9d8d6897fe)",
+    "capability_matrix_total_62": 62,
+    "capability_matrix_positive_50": 50,
+    "capability_matrix_ss1_kernel_served_46": 46,
+    "capability_matrix_ss2_baseline_kernel_served_45": 45,
+    "ss1_46_vs_ss2_45_delta_case": "CONT_SA_DAY_PARENS_SOURCE_GATE (SS1 Phase 4 CONTRACT_C5 paren phrasing not yet synced into SS2 registry.py)",
+    "capability_matrix_ss2_side_45": 45,
+    "cross_compatibility_27": 27
+  },
+  "dataset_eligibility_c4": {
+    "diagnostic-only": 69,
+    "evaluation-protected": 14,
+    "training-eligible": 12
+  },
+  "protected_holdout_guard": {
+    "model1_phase4_internal_holdout_60_excluded_from_training_and_tuning": true,
+    "ip3_ph3_fresh72_holdout_rows_excluded_from_training_and_tuning": true
+  },
+  "overlap_audit_c5_9_axes": {
+    "ss2_corpora_audited": [
+      "agci_splits",
+      "ms_splits",
+      "rel98_confirmatory_120",
+      "sgcci_final_holdout_150",
+      "dcp_fresh_140",
+      "amocl_fresh_146"
+    ],
+    "total_ss2_items_scanned": 1200,
+    "ss1_imported_records_audited": 95,
+    "overlap_counts_9_axes": {
+      "original_text": 0,
+      "normalized_text": 0,
+      "case_ids": 0,
+      "exact_typed_fact_sigs": 0,
+      "normalized_geometry_sigs": 0,
+      "structural_families": 0,
+      "dependency_structures": 0,
+      "operator_goal_compositions": 0,
+      "state_action_supervision": 0
+    },
+    "matched_examples": [],
+    "audit_note": "Zero text/case_id/TypedFact signature/state-action leakage observed against all locked SS2 corpora."
+  }
+}

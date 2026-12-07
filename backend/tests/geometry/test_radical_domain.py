@@ -328,8 +328,12 @@ def test_w2_m4_metamorphic_va_bien_max_radicand():
             radical(1, bad_can)
     with pytest.raises(RadicalDomainError, match="vượt trần"):
         sqrt_rational(F(1000003, 1000033))
+    # DCP `_extract_square_parts` extracts square factors (300000000 = 3·10000², 300017041 = 17321²)
+    # before checking MAX_RADICAND, so sqrt(300000000/300017041) = 10000√3/17321 reduces to radicand 3 <= MAX_RADICAND.
+    assert sqrt_rational(F(300000000, 300017041)) == radical(F(10000, 17321), 3)
+    # True squarefree numerator*denominator counterexample exceeding MAX_RADICAND = 10**12 (reduced radicand 3*333333333337 = 1000000000011):
     with pytest.raises(RadicalDomainError, match="vượt trần"):
-        sqrt_rational(F(300000000, 300017041))
+        sqrt_rational(F(300000000, 333333333337))
     with pytest.raises(RadicalDomainError, match="vượt trần"):
         multiply(radical(1, 1000003), radical(1, 1000033))
     with pytest.raises(RadicalDomainError, match="vượt trần"):

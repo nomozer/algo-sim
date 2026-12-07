@@ -1,0 +1,19 @@
+{
+  "schema": "circ-run-metadata/1",
+  "run_id": "coordinated-integration-reliability-closure",
+  "campaign_slug": "coordinated-integration-reliability-closure",
+  "session": "Session 2 — Geometry & Model 2 Development",
+  "branch": "feat/geometry-model2-development",
+  "date": "2026-12-05",
+  "generated_at_utc": "2026-12-05T15:31:11.744756+00:00",
+  "locked_source_commit": "3e84e1cdf55e6c88dcf262e9334fbe98d5ce46a6",
+  "report_commit": "1df80c5e09e397a658cdf3289e1e84dbcf082bcc",
+  "stop_state": "SESSION2_COORDINATED_INTEGRATION_AND_RELIABILITY_CLOSURE_REVIEW",
+  "approval_state": "OWNER_INTEGRATION_APPROVAL_PENDING",
+  "technical_closure_gates_a_to_f_pass": true,
+  "mp1_latency_closure_pass": true,
+  "all_gates_a_to_h_pass": false,
+  "regression_passed": 14042,
+  "adversarial_positive_verified": 20,
+  "adversarial_negative_fail_closed": 12
+}

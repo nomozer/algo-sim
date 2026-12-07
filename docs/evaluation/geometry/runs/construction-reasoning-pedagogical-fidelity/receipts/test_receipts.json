@@ -1,0 +1,69 @@
+{
+  "schema_version": "crpf-test-receipts/1",
+  "backend_pytest_9_suites": {
+    "suites": [
+      "tests/test_crpf_point_provenance_and_pedagogy.py",
+      "tests/geometry/test_ecq_educational_construction_and_vacl.py",
+      "tests/geometry/test_session2_learnable_policy_and_closure.py",
+      "tests/geometry/test_cicesq_educational_quality_and_output_policy.py",
+      "tests/geometry/test_verified_construction_graph_and_planner.py",
+      "tests/geometry/test_editable_construction_steps.py",
+      "tests/geometry/test_vacl_closed_loop_implementation.py",
+      "tests/geometry/test_svaf_visual_and_vacl_audit.py",
+      "tests/geometry/test_docs_information_architecture.py"
+    ],
+    "passed": 110,
+    "failed": 0,
+    "status": "PASSED"
+  },
+  "cache_identity_lock": {
+    "command": "python backend/scripts/lock_cache_identity.py --verify",
+    "exit_code": 0,
+    "cache_version": "166",
+    "env_hash": "e47b13a2da5acda4"
+  },
+  "frontend_vitest_targeted_5_files": {
+    "files": [
+      "src/simulations/domains/geometry/axo-ui-ux-and-pedagogical-presentation-audit.test.tsx",
+      "src/simulations/domains/geometry/scene3d-semantic-policy.test.tsx",
+      "src/simulations/domains/geometry/scene3d-hybrid-generalization.test.tsx",
+      "src/simulations/domains/geometry/axo-semantic-construction-hardening.test.tsx",
+      "src/simulations/domains/geometry/axo-pedagogical-presentation-hardening.test.tsx"
+    ],
+    "files_passed": 5,
+    "tests_passed": 77,
+    "tests_failed": 0,
+    "status": "PASSED"
+  },
+  "frontend_vitest_full_folder_audit": {
+    "scope": "src/simulations/domains/geometry/ (101 files before final Beat-2 radius guide edit)",
+    "files_passed": 98,
+    "files_failed": 3,
+    "tests_passed": 1427,
+    "tests_failed": 3,
+    "preexisting_head_failures_outside_crpf_scope": [
+      "axo-pedagogical-presentation-policy.test.tsx (SimulationWorkspace old text expectation predating UCPFSQ)",
+      "scene3d.test.tsx:220 (scene3d-auxiliary.ts comment/method check)",
+      "semantic-dumb-frontend.test.ts:108 (scene3d-semantic-policy.ts producer check)"
+    ]
+  },
+  "frontend_vite_build": {
+    "command": "npm run build",
+    "exit_code": 0,
+    "built_in_s": 7.26,
+    "dist_index_exists": true
+  },
+  "chromium_zero_port_visual_acceptance": {
+    "total_rendered_cases": 55,
+    "ucpfsq_rendered": 21,
+    "generalization_rendered": 12,
+    "official_samples_rendered": 22,
+    "missing_goal_boundary_preserved": 1,
+    "all_cases_passed": true,
+    "all_proofs_passed": true,
+    "zero_console_errors": true,
+    "zero_page_errors": true,
+    "contact_sheets_count": 6,
+    "curated_proof_screenshots_count": 46
+  }
+}

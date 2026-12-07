@@ -1,0 +1,83 @@
+{
+  "schema_version": "sbrc-automated-geometry-and-full-regression-validation/1",
+  "generated_at_utc": "2026-12-05T06:18:57.501103+00:00",
+  "commit_sha": "b289d6b10c459491b332ab55a03c7bbd1378121a",
+  "environment": {
+    "PYTHONDONTWRITEBYTECODE": "cleared",
+    "AXO_DYNAMIC_CONSTRUCTION_MODE": "cleared",
+    "ALLOW_LIVE_AI": "0"
+  },
+  "product_working_tree_clean": true,
+  "historical_freeze": {
+    "passed": 11,
+    "total": 11,
+    "all_passed": true,
+    "exit_code": 0,
+    "duration_s": 178.74,
+    "tail": [
+      "HISTORICAL FREEZE VERIFY | verify_hist=True | all_passed=True"
+    ]
+  },
+  "cache_identity": {
+    "verified": true,
+    "exit_code": 0,
+    "duration_s": 2.96
+  },
+  "targeted_suites": {
+    "suites": [
+      "tests/geometry/test_docs_information_architecture.py",
+      "tests/geometry/test_sbrc_stage_b_controller.py",
+      "tests/geometry/test_sbrc_acceptance_gates_negative.py",
+      "tests/geometry/test_cicesq_educational_quality_and_output_policy.py",
+      "tests/geometry/test_cicesq_consolidation_and_capability.py",
+      "tests/geometry/test_cicesq_runtime_protocol.py",
+      "tests/geometry/test_cicesq_acceptance_gates_negative.py"
+    ],
+    "passed_all": true,
+    "exit_code": 0,
+    "duration_s": 26.8,
+    "passed": 99,
+    "failed": 0,
+    "skipped": 0,
+    "deselected": 0,
+    "xfailed": 0,
+    "xpassed": 0,
+    "errors": 0,
+    "summary_line": "99 passed in 25.83s"
+  },
+  "full_sweep": {
+    "command": "pytest -c pytest.ini -q tests/geometry + exactly the 11 Candidate-166 deselections",
+    "deselected_nodes": [
+      "tests/geometry/test_axo_construction_v2_integrity_and_integration.py::test_cat14_freeze_evaluation_candidate_verify",
+      "tests/geometry/test_independent_holdout_equivalence.py::test_h1_benchmark_closure_negative_and_historical_contract_guards",
+      "tests/geometry/test_hybrid_backend_integration.py::test_version_constants_surface_fingerprints_and_historical_receipt_preservation",
+      "tests/geometry/test_live_campaign_c26.py::test_delegated_terms_bind_the_campaign",
+      "tests/geometry/test_live_campaign_c26.py::test_canary_then_full_suite_reuses_canary_rows_under_one_carried_ledger",
+      "tests/geometry/test_s2_student_language_pilot_runner.py::test_c21_delegated_authorization_accepts_in_scope_pilots_and_refuses_h1_or_forged_terms",
+      "tests/geometry/test_s2_student_language_pilot_runner.py::test_c21_suite_halts_before_first_request_when_paid_not_verified_and_redacts_aq_key",
+      "tests/geometry/test_s2_student_language_pilot_runner.py::test_c21_suite_executes_k1_s2_r1_automatically_and_enforces_global_caps_and_model_check",
+      "tests/geometry/test_s2_student_language_pilot_runner.py::test_c21_review_r1_interrupt_persists_ledger_and_receipt_and_100pct_failure_is_not_verified_live",
+      "tests/geometry/test_s2_student_language_pilot_runner.py::test_c21_registered_approval_templates_bind_current_runtime_identity_and_stale_runner_is_refused",
+      "tests/geometry/test_s2_student_language_pilot_runner.py::test_sha256_file_and_approval_terms_are_invariant_under_windows_crlf_checkout"
+    ],
+    "deselections_exactly_candidate166": true,
+    "exit_code": 0,
+    "duration_s": 1816.19,
+    "passed": 13995,
+    "failed": 0,
+    "skipped": 6,
+    "deselected": 14,
+    "xfailed": 13,
+    "xpassed": 0,
+    "errors": 0,
+    "summary_line": "13995 passed, 6 skipped, 14 deselected, 13 xfailed, 2 warnings in 1811.41s (0:30:11)",
+    "failures": [],
+    "cicesq_baseline_for_reference": {
+      "passed": 13960,
+      "skipped": 6,
+      "deselected": 14,
+      "xfailed": 13
+    }
+  },
+  "verdict": "FULL_DEVELOPMENT_GEOMETRY_REGRESSION_PASS"
+}

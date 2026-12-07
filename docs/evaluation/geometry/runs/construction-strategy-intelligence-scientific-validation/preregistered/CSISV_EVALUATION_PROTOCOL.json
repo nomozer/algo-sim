@@ -1,0 +1,123 @@
+{
+  "schema": "csisv-evaluation-protocol/1",
+  "generated_at_utc": "2026-12-06T02:03:45.479317+00:00",
+  "run_id": "construction-strategy-intelligence-scientific-validation",
+  "seed": 20261206,
+  "research_questions": [
+    "RQ1",
+    "RQ2",
+    "RQ3",
+    "RQ4",
+    "RQ5",
+    "RQ6"
+  ],
+  "budget_envelope": {
+    "max_depth": 8,
+    "max_expanded_states": 250,
+    "max_candidate_operators": 600,
+    "max_wall_clock_ms": 2500.0,
+    "max_plans": 3
+  },
+  "comparative_arms": [
+    {
+      "arm": "B0_V5_Optimized",
+      "engine": "optimized",
+      "profile": "v5_shipped",
+      "timeout_mode": "wall_clock"
+    },
+    {
+      "arm": "B_UCS_Matched",
+      "engine": "optimized-s2-ucs",
+      "profile": null,
+      "timeout_mode": null
+    },
+    {
+      "arm": "B1_Symbolic_S2",
+      "engine": "optimized-s2",
+      "profile": null,
+      "timeout_mode": null
+    },
+    {
+      "arm": "B2_M0_W128",
+      "engine": "optimized-s2-deep-prereq-certified-stage-b-progress",
+      "profile": null,
+      "timeout_mode": null
+    },
+    {
+      "arm": "B3_M0_Rel98_NoW128",
+      "engine": "optimized-s2-deep-prereq-certified",
+      "profile": "unified_rel98_consolidated",
+      "timeout_mode": "work_units",
+      "max_call_work_units": 4096
+    },
+    {
+      "arm": "B4_Reconciled_W128_Rel98",
+      "engine": "optimized-s2-deep-prereq-certified-stage-b-progress",
+      "profile": "unified_rel98_consolidated",
+      "timeout_mode": "work_units",
+      "max_call_work_units": 4096
+    },
+    {
+      "arm": "B5_StrategyAware_M0",
+      "engine": "optimized-s2-strategy-aware-stage-b-progress",
+      "profile": null,
+      "timeout_mode": null
+    },
+    {
+      "arm": "B5_StrategyAware_Rel98",
+      "engine": "optimized-s2-strategy-aware-stage-b-progress",
+      "profile": "unified_rel98_consolidated",
+      "timeout_mode": "work_units",
+      "max_call_work_units": 4096
+    },
+    {
+      "arm": "B5_StrategyAware_Novelty_Rel98",
+      "engine": "optimized-s2-strategy-aware-novelty-stage-b-progress",
+      "profile": "unified_rel98_consolidated",
+      "timeout_mode": "work_units",
+      "max_call_work_units": 4096
+    }
+  ],
+  "endpoints": {
+    "primary_correctness": [
+      "valid_solve_rate",
+      "expected_refusal_rate",
+      "wrong_served_count == 0",
+      "invalid_witness_count == 0",
+      "all_plan_replay_rate == 1.0",
+      "student_zero_leak_rate == 1.0"
+    ],
+    "primary_intelligence": [
+      "first_plan_expanded_states",
+      "total_expanded_states",
+      "candidate_operators_evaluated",
+      "distinct_methods_v2_count"
+    ],
+    "secondary": [
+      "post_first_plan_expanded_states",
+      "method_equivalence_accuracy",
+      "auxiliary_reduction_and_continuity"
+    ]
+  },
+  "statistical_protocol": {
+    "paired_test": "exact_or_tie_corrected_wilcoxon_signed_rank (two-sided)",
+    "effect_size": "cliffs_delta",
+    "multiple_comparison_correction": "holm_bonferroni",
+    "cluster_bootstrap": {
+      "iterations": 4000,
+      "seed": 20261206,
+      "unit": "distinct_structural_cluster"
+    }
+  },
+  "model_selection_rule": {
+    "condition": "Train conditional candidate ONLY if reproducible failure/gap exists; evaluate on development validation split BEFORE touching fresh holdout.",
+    "promote_if": "Strictly improves dev-val search efficiency over Frozen Rel98 with 0 correctness regressions, 0 unexplained harmful ranking losses, 0 forgetting, and bounded inference cost; else retain Frozen Rel98 (`FROZEN_REL98_REMAINS_PREFERRED`)."
+  },
+  "runtime_thresholds": {
+    "representative_p95_ci95_upper_max": 1.05,
+    "critical_cohort_p95_ci95_upper_max": 1.1,
+    "windows_background_cpu_max_pct": 15.0,
+    "non_interference_policy": "Never kill, suspend, or starve concurrent SS1 Phase 9 processes; report RUNTIME_NON_INFERIORITY_INCONCLUSIVE if idle CPU or Docker daemon constraints are unmet."
+  },
+  "fresh_evaluation_lock_rule": "CSISV candidate code, artifact, corpus, and protocol must be SHA-256 locked BEFORE executing single-shot fresh evaluation; zero post-hoc tuning on fresh corpus; zero access to sealed H-1."
+}

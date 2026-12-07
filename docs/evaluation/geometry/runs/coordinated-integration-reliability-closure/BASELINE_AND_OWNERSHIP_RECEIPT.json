@@ -1,0 +1,172 @@
+{
+  "schema": "circ-baseline-and-ownership-receipt/1",
+  "run_id": "coordinated-integration-reliability-closure",
+  "generated_at_utc": "2026-12-05T10:36:00.545769+00:00",
+  "repositories": {
+    "SS2": {
+      "logical_path": ".superpowers/worktrees/geometry-model2-development",
+      "branch": "feat/geometry-model2-development",
+      "campaign_base_commit": "7c92106e84c98a58e3b75e0b01f0630712ea2620",
+      "head_at_receipt": "7c92106e84c98a58e3b75e0b01f0630712ea2620",
+      "base_is_ancestor_of_head": true,
+      "working_tree_clean_at_campaign_start": true,
+      "uncommitted_paths_at_receipt": [
+        "backend/app/simulation/construction/graph.py",
+        "backend/app/simulation/construction/operators.py",
+        "backend/app/simulation/construction/planner.py",
+        "backend/tests/geometry/test_circ_line_relation_domain.py",
+        "docs/evaluation/geometry/runs/coordinated-integration-reliability-closure/"
+      ],
+      "note": "Uncommitted paths at receipt time are CIRC's own in-progress work (Cycle 1 remediation, new tests and this run directory)."
+    },
+    "MAIN": {
+      "logical_path": ".",
+      "branch": "main",
+      "head": "9d8dfa04ad608b0ad521978d36d22eaeb785be88",
+      "expected_head": "9d8dfa04ad608b0ad521978d36d22eaeb785be88",
+      "head_matches_expected": true,
+      "uncommitted_path_count": 63,
+      "uncommitted_paths": [
+        "AGENTS.md",
+        "backend/app/ai/local_slm_runtime.py",
+        "backend/app/simulation/construction/model2_advisor.py",
+        "backend/conftest.py",
+        "backend/tests/conftest_classroom.py",
+        "docs/CODE_INDEX.md",
+        "docs/EVIDENCE_INDEX.md",
+        "docs/evaluation/geometry/runs/admin-ui-polish/alignment_before_and_cls_trace.json",
+        "docs/evaluation/geometry/runs/admin-ui-polish/closure_after_diagnostics.json",
+        "docs/evaluation/geometry/runs/admin-ui-polish/closure_before_diagnostics.json",
+        "docs/evaluation/geometry/runs/admin-ui-polish/ds_after_diagnostics.json",
+        "docs/evaluation/geometry/runs/admin-ui-polish/ds_before_diagnostics.json",
+        "docs/evaluation/geometry/runs/admin-ui-polish/final_closure_playwright_diagnostics.json",
+        "docs/evaluation/geometry/runs/admin-ui-polish/hero_auth_motion/auth_route_transitions_trace.zip",
+        "docs/evaluation/geometry/runs/admin-ui-polish/interaction_metrics_after.json",
+        "docs/evaluation/geometry/runs/admin-ui-polish/interaction_metrics_before.json",
+        "docs/evaluation/geometry/runs/admin-ui-polish/pg_bulk_transaction_receipts.json",
+        "docs/evaluation/geometry/runs/admin-ui-polish/refinement_after_diagnostics.json",
+        "docs/evaluation/geometry/runs/admin-ui-polish/refinement_before_diagnostics.json",
+        "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/after/",
+        "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/after_closure/",
+        "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/after_ds/",
+        "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/after_refinement/",
+        "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/after_round2/",
+        "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/after_stabilization/",
+        "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/before/",
+        "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/before_alignment/",
+        "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/before_closure/",
+        "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/before_ds/",
+        "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/before_refinement/",
+        "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/before_round2/",
+        "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/before_stabilization/",
+        "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/final_closure/",
+        "docs/evaluation/geometry/runs/admin-ui-polish/stabilization_after_metrics.json",
+        "docs/evaluation/geometry/runs/admin-ui-polish/stabilization_before_diagnostics.json",
+        "docs/evaluation/geometry/runs/admin-ui-polish/visual_metrics_after.json",
+        "docs/evaluation/geometry/runs/admin-ui-polish/visual_metrics_before.json",
+        "docs/evaluation/geometry/runs/integrated-product-completion/",
+        "docs/evaluation/geometry/runs/mobile-experience-refinement/",
+        "docs/evaluation/geometry/runs/post-merge-cleanup-closure/",
+        "docs/evaluation/geometry/runs/product-functional-closure/",
+        "docs/evaluation/geometry/runs/simulation-sharing-export/PERSONAL_LIBRARY_POLICY_DECISIONS.md",
+        "docs/evaluation/geometry/runs/simulation-sharing-export/RELEASE_INTEGRATION_AND_FUNCTIONAL_COMPLETION_REPORT.md",
+        "docs/evaluation/geometry/runs/simulation-sharing-export/RELEASE_READINESS.md",
+        "docs/evaluation/geometry/runs/simulation-sharing-export/backlog_status.json",
+        "docs/evaluation/geometry/runs/simulation-sharing-export/run.json",
+        "frontend/src/components/LibraryView.tsx",
+        "frontend/src/components/ShareSimulationDialog.tsx",
+        "frontend/src/components/SimulationWorkspace.tsx",
+        "frontend/src/components/__tests__/simulation-sharing.test.tsx",
+        "frontend/src/components/geometry2d/geometry2d-illustration-system.test.tsx",
+        "frontend/src/simulations/domains/geometry/scene3d-edge-visibility.ts",
+        "frontend/src/simulations/domains/geometry/scene3d-view.tsx",
+        "frontend/src/simulations/domains/geometry/thumbnail/sample-thumbnail-assets.ts",
+        "frontend/src/simulations/domains/geometry/thumbnail/simulation-thumbnail-capture.test.tsx",
+        "frontend/src/simulations/domains/geometry/thumbnail/simulation-thumbnail-capture.ts",
+        "frontend/src/simulations/domains/geometry/thumbnail/thumbnail-cache.ts",
+        "frontend/src/simulations/domains/geometry/thumbnail/use-simulation-thumbnail.ts",
+        "frontend/src/state/__tests__/personal-library.test.tsx",
+        "frontend/src/state/auth-navigation-context.ts",
+        "frontend/src/state/store.ts",
+        "frontend/src/styles/global.css",
+        "frontend/tests/"
+      ],
+      "ownership": "another session's in-progress work; CIRC never uses it as evidence and never modifies, stages or commits it"
+    },
+    "SS1": {
+      "logical_path": ".superpowers/worktrees/model1-development-optimization",
+      "head": "a4bacf65fdb796bd93fd3f159d543453e464d0e0",
+      "expected_record_head": "a4bacf65fdb796bd93fd3f159d543453e464d0e0",
+      "head_matches_expected": true,
+      "uncommitted_path_count": 1,
+      "uncommitted_paths": [
+        "docs/evaluation/geometry/runs/model1-learned-semantics/"
+      ],
+      "uncommitted_policy": "unauthorized in-progress SS1 work; not used as evidence",
+      "phase7_run_json": {
+        "run_id": "model1-compositional-semantics",
+        "integration_status": "OWNER_REVIEW",
+        "selected_development_baseline": "cfd1b19bd41dce3f21cef7b534b0f5889118a2c4",
+        "semantic_candidate_for_owner_review": "7b5e1d3131ebea9d508459bf8a1d7f8f9fb8c53c"
+      },
+      "authorized_identities": {
+        "development_baseline": "cfd1b19bd41dce3f21cef7b534b0f5889118a2c4",
+        "semantic_candidate_pending_owner_review": "7b5e1d3131ebea9d508459bf8a1d7f8f9fb8c53c",
+        "record_commit": "a4bacf65fdb796bd93fd3f159d543453e464d0e0",
+        "owner_accepted_candidate": false
+      }
+    }
+  },
+  "ancestry": {
+    "merge_base_SS2_MAIN": "2864d1fb58693e8dac55649ab5af25cd405be6ff",
+    "merge_base_MAIN_SS1": "2864d1fb58693e8dac55649ab5af25cd405be6ff",
+    "merge_base_SS2_SS1": "2864d1fb58693e8dac55649ab5af25cd405be6ff",
+    "expected_common_merge_base": "2864d1fb58693e8dac55649ab5af25cd405be6ff",
+    "SS2_contains_MAIN_head": false,
+    "MAIN_contains_SS2_base": false,
+    "SS1_dev_baseline_is_ancestor_of_record": true,
+    "SS1_candidate_is_ancestor_of_record": true,
+    "commits_MAIN_since_merge_base": 11,
+    "commits_SS2_since_merge_base": 76,
+    "commits_SS1_record_since_merge_base": 12
+  },
+  "product_invariants_at_receipt": {
+    "DEFAULT_SEARCH_ENGINE": "optimized",
+    "DEFAULT_MODEL2_POLICY_PROFILE": "v5_shipped",
+    "operator_contract_hash_v2": "be5d09cbf387319c",
+    "CACHE_VERSION": "166",
+    "rel98_artifact_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+    "rel98_expected_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+    "ALLOW_LIVE_AI_in_harness": "0",
+    "expected": {
+      "DEFAULT_SEARCH_ENGINE": "optimized",
+      "DEFAULT_MODEL2_POLICY_PROFILE": "v5_shipped",
+      "operator_contract_hash_v2": "be5d09cbf387319c",
+      "CACHE_VERSION": "166"
+    }
+  },
+  "ownership": {
+    "ss2_may_modify": [
+      "backend/app/simulation/construction/**",
+      "backend/tests/geometry/test_circ_*.py",
+      "docs/evaluation/geometry/runs/coordinated-integration-reliability-closure/**",
+      "backend/scripts/verify_circ_archive.py"
+    ],
+    "specification_only": [
+      "backend/app/ai/**",
+      "backend/app/main.py",
+      "frontend/**",
+      "backend/app/simulation/geometry_functions/registry.py",
+      "backend/app/simulation/geometry_functions/typed_fact_next.py",
+      "backend/app/runtime_identity.py",
+      "cache identity lock",
+      "active_model.json"
+    ],
+    "never_touch": [
+      "MAIN working tree",
+      "SS1 worktree",
+      "historical run evidence and archives",
+      "other sessions' processes"
+    ]
+  }
+}

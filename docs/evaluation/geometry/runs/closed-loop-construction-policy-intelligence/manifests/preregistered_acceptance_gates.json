@@ -1,0 +1,49 @@
+{
+  "schema_version": "preregistered-acceptance-gates/2",
+  "locked_before_evaluation": true,
+  "locked_at": "2026-12-02T13:34:52.468220+00:00",
+  "primary_comparator": "Arm_C_Runtime_Adaptive_V5",
+  "frozen_model_artifacts": {
+    "Arm_C_Runtime_Adaptive_V5": {
+      "path": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\geometry-model2-development\\backend\\app\\simulation\\construction\\policy_artifacts\\axo-construction-policy-v5.json",
+      "sha256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+      "dim": 86
+    },
+    "Adaptive_V6": {
+      "path": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\geometry-model2-development\\backend\\app\\simulation\\construction\\policy_artifacts\\axo-construction-policy-v6-candidate.json",
+      "sha256": "28baddba4813624b97af3da409aa3845bb91f97b6dafa5946ec82ebe56e5ecf0",
+      "dim": 130
+    },
+    "Selected_ClosedLoop_MS_V1_Integrated": {
+      "path": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\geometry-model2-development\\backend\\app\\simulation\\construction\\policy_artifacts\\axo-construction-policy-ms-v1-candidate.json",
+      "sha256": "e0c2a816fc2bcbbb6a20d38ddd2d30634bcf53dc6c15bdd665b608426d4db294",
+      "dim": 83
+    },
+    "DomainAware_93d_Integrated": {
+      "path": "D:\\tmp\\axo-session2-closed-loop\\checkpoints\\Arm6_DomainAware_SearchAware.json",
+      "sha256": "1c11896dff4ec722280f39a39b80080742073810a4d364d67d1cb60751ff1f9f",
+      "dim": 93
+    }
+  },
+  "selected_controller_config": {
+    "beta": 0.75,
+    "first_plan_only": false,
+    "stall_expansions": 36,
+    "fast_linear_scoring": true,
+    "skip_single_candidate": true,
+    "local_offset_only": true,
+    "calibrated_adaptive_gate": true,
+    "min_candidates": 2,
+    "m0_ambiguity_margin": 1.5,
+    "enforce_trained_domain_guard": true,
+    "preserve_multigoal_focus_across_plans": true
+  },
+  "thresholds": {
+    "hard_correctness_wrong_served": 0,
+    "first_plan_hard_cohort_expansion_reduction_target_pct": 10.0,
+    "first_plan_metric_definition": "Common-solved percentage reduction in first_plan_expanded_states vs Arm_C_Runtime_Adaptive_V5",
+    "representative_p95_runtime_non_inferiority_max_increase_pct": 5.0,
+    "critical_cohort_p95_runtime_non_inferiority_max_increase_pct": 10.0,
+    "multi_plan_bundle_preservation": "Zero regression in verified solved count or verified plan count on mp=3 vs V5"
+  }
+}

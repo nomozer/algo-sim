@@ -1,0 +1,128 @@
+{
+  "schema": "circ-m0-domain-validation-and-reliability-report/1",
+  "generated_at_utc": "2026-12-05T10:37:15.022276+00:00",
+  "defect": {
+    "id": "EXPOSURE-SBRC-1",
+    "symptom": "uncaught GeometryError(MEASURE_UNDEFINED) escaped DynamicConstructionPlanner.plan for a `distance_skew_lines` goal on a non-skew line pair (SBRC Fresh-38 SB_F6_SKEW_2: parallel lines P-Q' and S-R').",
+    "root_cause": {
+      "file": "backend/app/simulation/construction/operators.py",
+      "function": "evaluate_goal_if_witnessed (goal_kind == 'distance_skew_lines')",
+      "mechanism": "measure.distance_sq_skew_lines(l1, l2) was evaluated unconditionally before any witness check; it correctly raises for non-skew lines, and the planner goal-evaluation loop only catches RadicalDomainError.",
+      "why_reachable": "bridge.py lowers the general TypedFactNext `ask_distance_lines` ('khoảng cách giữa hai đường thẳng') to the planner goal `distance_skew_lines`; the Exact Kernel computes the general distance, so parallel or intersecting pairs reach the planner.",
+      "ownership": "SS2 (construction planner); no shared-contract change required"
+    }
+  },
+  "remediation": {
+    "operators.py": "classify the line pair exactly first (kernel predicates skew_lines / parallel_lines). Skew: unchanged path. Distinct parallel: witness = perpendicular dropped from a point of one line onto the other (`perp_point_line_witness`), checked against measure.distance_sq_parallel_lines; evidence carries line_relation='parallel_distinct'. Intersecting / coincident: not witnessed (returns None). Never raises.",
+    "planner.py::_goal_invalid_precondition": "line operands resolved exactly; zero-length operand -> DEGENERATE_COINCIDENT_POINTS; coincident lines -> DEGENERATE_CONTAINED_INFINITE_INTERSECTION; coplanar intersecting lines -> DEGENERATE_NON_SKEW_LINES (status DEGENERATE_CONSTRUCTION in v2 mode). Existing canonical codes only; same pattern as distance_planes. Also re-checked after pending constructions resolve.",
+    "planner.py::_generate_candidates": "distinct parallel target lines: offer op.project_point_to_line from a point of each line onto the other; skew-only auxiliaries (common perpendicular, parallel plane) are not offered. Skew branch byte-identical in behaviour.",
+    "graph.py": "learner text for the parallel case names parallel lines (skew text unchanged); no answer disclosed.",
+    "not_done": [
+      "no blanket GeometryError catch",
+      "no new failure codes",
+      "no shared registry / TypedFactNext / bridge change",
+      "no Rel98 or policy artifact change"
+    ]
+  },
+  "candidate_source_identity_after_remediation": {
+    "planner.py": "42bcfd02caf2ff2aa7def6ae4e677ff4678524723f0d6aab2a7a5c1e610af8a6",
+    "operators.py": "a9a4a8d009e1536d288042db0e761365c11d6f2c75128124bd46ca5280910063",
+    "graph.py": "c9bcc531622da5e4e50d63c0db6e9e60ffb18664fd25ec4ad1baab7327c4c039"
+  },
+  "evidence": {
+    "line_relation_probe": {
+      "cases": 14,
+      "arms": [
+        "product_m0",
+        "product_v5_shipped",
+        "selected_m0",
+        "selected_rel98"
+      ],
+      "prefix_uncaught": 40,
+      "postfix_uncaught": 0,
+      "postfix_all_pass": true,
+      "files": [
+        "cycle1/line_relation_domain_probe.prefix_base_7c92106e8.json",
+        "cycle1/line_relation_domain_probe.postfix.json"
+      ]
+    },
+    "bounded_robustness_sweep": {
+      "cases": 35,
+      "arms": [
+        "selected_m0",
+        "selected_rel98"
+      ],
+      "prefix_uncaught": 2,
+      "postfix_uncaught": 0,
+      "prefix_uncaught_cases": [
+        "CIRC_RB_PYR_INTERSECT_KE_KG"
+      ],
+      "postfix_status_counts": {
+        "CONTRADICTORY_CONSTRAINTS": 2,
+        "DEGENERATE_CONSTRUCTION": 22,
+        "GOAL_VERIFIED": 38,
+        "NO_PLAN_FOUND_WITHIN_BUDGET": 4,
+        "VERIFICATION_FAILED": 4
+      },
+      "files": [
+        "cycle1/domain_robustness_sweep.prefix_base_7c92106e8.json",
+        "cycle1/domain_robustness_sweep.postfix.json"
+      ]
+    },
+    "behavioural_identity_on_regression_pools": {
+      "total_case_runs": 1696,
+      "differences": 4,
+      "differing_uids": [
+        "Fresh38::SB_F6_SKEW_2"
+      ],
+      "only_exposure_cases_changed": true,
+      "arms": {
+        "selected_rel98_det": {
+          "identical": 423,
+          "cases": 424
+        },
+        "selected_m0": {
+          "identical": 423,
+          "cases": 424
+        },
+        "product_v5_det": {
+          "identical": 423,
+          "cases": 424
+        },
+        "product_m0": {
+          "identical": 423,
+          "cases": 424
+        }
+      },
+      "file": "cycle1/identity/IDENTITY_COMPARISON.json"
+    },
+    "tests": {
+      "file": "backend/tests/geometry/test_circ_line_relation_domain.py",
+      "returncode": 0,
+      "summary": [
+        "29 passed in 2.80s"
+      ]
+    }
+  },
+  "observed_non_defect_limitations": {
+    "description": "Typed, fail-closed outcomes found by the sweep that are capability limits, not reliability defects; left unchanged (bounded scope).",
+    "cases": [
+      {
+        "case_id": "CIRC_RB_ANGLE_LP_PERP",
+        "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+        "failure_code": "NO_PLAN_FOUND_WITHIN_BUDGET"
+      },
+      {
+        "case_id": "CIRC_RB_RATIO_ZERO_DEN",
+        "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+        "failure_code": "NO_PLAN_FOUND_WITHIN_BUDGET"
+      }
+    ]
+  },
+  "verdicts": [
+    "EXPOSURE_SBRC_1_REMEDIATED",
+    "M0_DOMAIN_VALIDATION_RELIABILITY_VERIFIED"
+  ],
+  "sbrc_scoring_changed": false,
+  "note": "SB_F6_SKEW_2 remains excluded from SBRC scoring; its post-fix outcome (GOAL_VERIFIED, 33a) is supplemental CIRC evidence only."
+}

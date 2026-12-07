@@ -1,0 +1,3674 @@
+{
+  "schema_version": "cgvis-verified-geometry-reference-package/1",
+  "generated_at_utc": "2026-12-06T07:43:14.023636+00:00",
+  "run_id": "cross-session-geometry-validation-integration-support",
+  "frozen_ss2_method": "optimized-s2-cpseq-stage-b-progress + unified_rel98_consolidated (work_units=4096)",
+  "ss1_wire_format_checked": "compact_clause_refs_v2 (r2, commit 1d2fed64134657784fe10b980df32b023d7f654a)",
+  "max_record_cap": 40,
+  "total_records": 23,
+  "positive_records_count": 19,
+  "negative_records_count": 4,
+  "all_records_verified": true,
+  "zero_overlap_with_p10_and_historical": true,
+  "records": [
+    {
+      "case_id": "P4_VAR_BOX_3DIM_A",
+      "source_origin": "gce_95_re_audited",
+      "exposure_classification": "MODEL1_TRAINING_ELIGIBLE",
+      "stratum": "gce_audited_cross_session",
+      "gap_target": "gce_reuse:training-eligible",
+      "expected_status": "SERVED",
+      "problem_text": "Cho hình hộp chữ nhật MNPQ.M'N'P'Q' có MN = 2a, MQ = 3a và MM' = 4a. Tính thể tích khối hộp chữ nhật MNPQ.M'N'P'Q'.",
+      "text_sha256": "7415098b9659fcd84dfd39b7a42467b94f876a4f25aee86172b3ce8756aa604c",
+      "canonical_typed_fact_next_v2": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình hộp chữ nhật MNPQ.M'N'P'Q' có MN = 2a, MQ = 3a và MM' = 4a. Tính thể tích khối hộp chữ nhật MNPQ.M'N'P'Q'.",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "prism",
+            "notation": "MNPQ.M'N'P'Q'",
+            "quote": "Cho hình hộp chữ nhật MNPQ.M'N'P'Q'"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "right_prism",
+            "args": {
+              "base": [
+                "M",
+                "N",
+                "P",
+                "Q"
+              ],
+              "top": [
+                "M'",
+                "N'",
+                "P'",
+                "Q'"
+              ]
+            },
+            "quote": "Cho hình hộp chữ nhật MNPQ.M'N'P'Q'",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "rectangle",
+            "args": {
+              "vertices": [
+                "M",
+                "N",
+                "P",
+                "Q"
+              ]
+            },
+            "quote": "Cho hình hộp chữ nhật MNPQ.M'N'P'Q'",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "M",
+                "N"
+              ],
+              "value": "2a"
+            },
+            "quote": "MN = 2a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "M",
+                "Q"
+              ],
+              "value": "3a"
+            },
+            "quote": "MQ = 3a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "M",
+                "M'"
+              ],
+              "value": "4a"
+            },
+            "quote": "MM' = 4a",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình hộp chữ nhật MNPQ.M'N'P'Q'"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "volume",
+            "target": {
+              "solid_id": "s1"
+            },
+            "solid_id": "s1",
+            "quote": "Tính thể tích khối hộp chữ nhật MNPQ.M'N'P'Q'"
+          }
+        ]
+      },
+      "r2_wire": {
+        "v": "r2",
+        "s": [
+          [
+            0,
+            "prism",
+            "s1",
+            "MNPQ.M'N'P'Q'"
+          ]
+        ],
+        "p": [
+          [
+            0,
+            "s1",
+            "right_prism",
+            "MNPQ",
+            "M'N'P'Q'"
+          ],
+          [
+            0,
+            "s1",
+            "rectangle",
+            "MNPQ"
+          ],
+          [
+            0,
+            "s1",
+            "segment_length",
+            "MN",
+            "2a"
+          ],
+          [
+            0,
+            "s1",
+            "segment_length",
+            "MQ",
+            "3a"
+          ],
+          [
+            0,
+            "s1",
+            "segment_length",
+            "MM'",
+            "4a"
+          ]
+        ],
+        "m": [
+          [
+            1,
+            "s1",
+            "volume",
+            "q1",
+            "s1"
+          ]
+        ]
+      },
+      "overlap_audit": {
+        "overlap_p10": false,
+        "overlap_historical_other": false,
+        "clean_zero_overlap": true
+      },
+      "verification": {
+        "r2_roundtrip_passed": true,
+        "kernel_canonical_status": "SERVED",
+        "kernel_canonical_code": null,
+        "kernel_lowered_status": "SERVED",
+        "kernel_lowered_code": null,
+        "bridge_accepted": true,
+        "b7b_status": "GOAL_VERIFIED",
+        "b7b_plans_count": 1,
+        "b7b_expanded_states": 130,
+        "b7b_wall_ms": 351.59,
+        "uncached_l0_l4_passed": true,
+        "student_zero_leak": true
+      },
+      "expected_answers": {
+        "q1": "24a³"
+      }
+    },
+    {
+      "case_id": "P4_VAR_QUESTION_FIRST_BIET",
+      "source_origin": "gce_95_re_audited",
+      "exposure_classification": "MODEL1_TRAINING_ELIGIBLE",
+      "stratum": "gce_audited_cross_session",
+      "gap_target": "gce_reuse:training-eligible",
+      "expected_status": "SERVED",
+      "problem_text": "Tính khoảng cách từ K đến mặt phẳng (LMN) và thể tích khối chóp K.LMN, biết đáy LMN là tam giác vuông tại M, LM = 3a, MN = 4a và KL vuông góc với (LMN), KL = 6a.",
+      "text_sha256": "5b016779435653bd8183da2ee6527fe6ca53d2d8313311014955635bbf4cbd0c",
+      "canonical_typed_fact_next_v2": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Tính khoảng cách từ K đến mặt phẳng (LMN) và thể tích khối chóp K.LMN, biết đáy LMN là tam giác vuông tại M, LM = 3a, MN = 4a và KL vuông góc với (LMN), KL = 6a.",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "pyramid",
+            "notation": "K.LMN",
+            "quote": "khối chóp K.LMN"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "right_angle",
+            "args": {
+              "vertex": "M",
+              "rays": [
+                "L",
+                "N"
+              ]
+            },
+            "quote": "đáy LMN là tam giác vuông tại M",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "perpendicular_line_plane",
+            "args": {
+              "line": [
+                "K",
+                "L"
+              ],
+              "plane": [
+                "L",
+                "M",
+                "N"
+              ]
+            },
+            "quote": "KL vuông góc với (LMN)",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "L",
+                "M"
+              ],
+              "value": "3a"
+            },
+            "quote": "LM = 3a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "M",
+                "N"
+              ],
+              "value": "4a"
+            },
+            "quote": "MN = 4a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "K",
+                "L"
+              ],
+              "value": "6a"
+            },
+            "quote": "KL = 6a",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "khối chóp K.LMN"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "volume",
+            "target": {
+              "solid_id": "s1"
+            },
+            "solid_id": "s1",
+            "quote": "Tính khoảng cách từ K đến mặt phẳng (LMN) và thể tích khối chóp K.LMN, biết đáy LMN là tam giác vuông tại M, LM = 3a, MN = 4a và KL vuông góc với (LMN), KL = 6a"
+          },
+          {
+            "goal_id": "q2",
+            "kind": "measurement",
+            "goal_type": "distance",
+            "target": {
+              "point": "K",
+              "plane": [
+                "L",
+                "M",
+                "N"
+              ]
+            },
+            "solid_id": "s1",
+            "quote": "Tính khoảng cách từ K đến mặt phẳng (LMN)"
+          }
+        ]
+      },
+      "r2_wire": {
+        "v": "r2",
+        "s": [
+          [
+            0,
+            "pyramid",
+            "s1",
+            "K.LMN"
+          ]
+        ],
+        "p": [
+          [
+            0,
+            "s1",
+            "right_angle",
+            "M",
+            "LN"
+          ],
+          [
+            0,
+            "s1",
+            "perpendicular_line_plane",
+            "KL",
+            "LMN"
+          ],
+          [
+            0,
+            "s1",
+            "segment_length",
+            "LM",
+            "3a"
+          ],
+          [
+            0,
+            "s1",
+            "segment_length",
+            "MN",
+            "4a"
+          ],
+          [
+            0,
+            "s1",
+            "segment_length",
+            "KL",
+            "6a"
+          ]
+        ],
+        "m": [
+          [
+            0,
+            "s1",
+            "volume",
+            "q1",
+            "s1"
+          ],
+          [
+            0,
+            "s1",
+            "dist_pt_plane",
+            "q2",
+            "K",
+            "LMN"
+          ]
+        ]
+      },
+      "overlap_audit": {
+        "overlap_p10": false,
+        "overlap_historical_other": false,
+        "clean_zero_overlap": true
+      },
+      "verification": {
+        "r2_roundtrip_passed": true,
+        "kernel_canonical_status": "SERVED",
+        "kernel_canonical_code": null,
+        "kernel_lowered_status": "SERVED",
+        "kernel_lowered_code": null,
+        "bridge_accepted": true,
+        "b7b_status": "GOAL_VERIFIED",
+        "b7b_plans_count": 1,
+        "b7b_expanded_states": 1,
+        "b7b_wall_ms": 8.18,
+        "uncached_l0_l4_passed": true,
+        "student_zero_leak": true
+      },
+      "expected_answers": {
+        "q2": "6a",
+        "q1": "12a³"
+      }
+    },
+    {
+      "case_id": "P4_VAR_PRISM_IMPLICIT_DAY",
+      "source_origin": "gce_95_re_audited",
+      "exposure_classification": "MODEL1_TRAINING_ELIGIBLE",
+      "stratum": "gce_audited_cross_session",
+      "gap_target": "gce_reuse:training-eligible",
+      "expected_status": "SERVED",
+      "problem_text": "Cho lăng trụ đứng UVW.U'V'W' có mặt đáy là tam giác vuông tại V, UV = 2a, VW = 3a và UU' = 4a. Tính thể tích khối lăng trụ UVW.U'V'W'.",
+      "text_sha256": "1ccb229b1311ed35f5fded16457a53078f3057d3fd6bab90600f233c14edcd1f",
+      "canonical_typed_fact_next_v2": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho lăng trụ đứng UVW.U'V'W' có mặt đáy là tam giác vuông tại V, UV = 2a, VW = 3a và UU' = 4a. Tính thể tích khối lăng trụ UVW.U'V'W'.",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "prism",
+            "notation": "UVW.U'V'W'",
+            "quote": "Cho lăng trụ đứng UVW.U'V'W'"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "right_prism",
+            "args": {
+              "base": [
+                "U",
+                "V",
+                "W"
+              ],
+              "top": [
+                "U'",
+                "V'",
+                "W'"
+              ]
+            },
+            "quote": "Cho lăng trụ đứng UVW.U'V'W'",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "right_angle",
+            "args": {
+              "vertex": "V",
+              "rays": [
+                "U",
+                "W"
+              ]
+            },
+            "quote": "UVW.U'V'W' có mặt đáy là tam giác vuông tại V",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "U",
+                "V"
+              ],
+              "value": "2a"
+            },
+            "quote": "UV = 2a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "V",
+                "W"
+              ],
+              "value": "3a"
+            },
+            "quote": "VW = 3a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "U",
+                "U'"
+              ],
+              "value": "4a"
+            },
+            "quote": "UU' = 4a",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho lăng trụ đứng UVW.U'V'W'"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "volume",
+            "target": {
+              "solid_id": "s1"
+            },
+            "solid_id": "s1",
+            "quote": "Tính thể tích khối lăng trụ UVW.U'V'W'"
+          }
+        ]
+      },
+      "r2_wire": {
+        "v": "r2",
+        "s": [
+          [
+            0,
+            "prism",
+            "s1",
+            "UVW.U'V'W'"
+          ]
+        ],
+        "p": [
+          [
+            0,
+            "s1",
+            "right_prism",
+            "UVW",
+            "U'V'W'"
+          ],
+          [
+            0,
+            "s1",
+            "right_angle",
+            "V",
+            "UW"
+          ],
+          [
+            0,
+            "s1",
+            "segment_length",
+            "UV",
+            "2a"
+          ],
+          [
+            0,
+            "s1",
+            "segment_length",
+            "VW",
+            "3a"
+          ],
+          [
+            0,
+            "s1",
+            "segment_length",
+            "UU'",
+            "4a"
+          ]
+        ],
+        "m": [
+          [
+            1,
+            "s1",
+            "volume",
+            "q1",
+            "s1"
+          ]
+        ]
+      },
+      "overlap_audit": {
+        "overlap_p10": false,
+        "overlap_historical_other": false,
+        "clean_zero_overlap": true
+      },
+      "verification": {
+        "r2_roundtrip_passed": true,
+        "kernel_canonical_status": "SERVED",
+        "kernel_canonical_code": null,
+        "kernel_lowered_status": "SERVED",
+        "kernel_lowered_code": null,
+        "bridge_accepted": true,
+        "b7b_status": "GOAL_VERIFIED",
+        "b7b_plans_count": 1,
+        "b7b_expanded_states": 8,
+        "b7b_wall_ms": 18.01,
+        "uncached_l0_l4_passed": true,
+        "student_zero_leak": true
+      },
+      "expected_answers": {
+        "q1": "12a³"
+      }
+    },
+    {
+      "case_id": "P4_SYN_C4_CONE_CIRCUM_SPHERE_CENTER",
+      "source_origin": "gce_95_re_audited",
+      "exposure_classification": "MODEL1_TRAINING_ELIGIBLE",
+      "stratum": "gce_audited_cross_session",
+      "gap_target": "gce_reuse:training-eligible",
+      "expected_status": "SERVED",
+      "problem_text": "Cho hình nón đỉnh S, đáy là đường tròn tâm O, bán kính đáy R = 6 và chiều cao h = 8. Gọi (I) là mặt cầu có tâm I ngoại tiếp hình nón S.O. Tính bán kính mặt cầu (I).",
+      "text_sha256": "d47a6d5298a78b3790f94152aed8dd97eade3bd776dc27c7eff795fce080834b",
+      "canonical_typed_fact_next_v2": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình nón đỉnh S, đáy là đường tròn tâm O, bán kính đáy R = 6 và chiều cao h = 8. Gọi (I) là mặt cầu có tâm I ngoại tiếp hình nón S.O. Tính bán kính mặt cầu (I).",
+        "length_unit": "1",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "cone",
+            "notation": "S.O",
+            "quote": "Cho hình nón đỉnh S, đáy là đường tròn tâm O, bán kính đáy R = 6 và chiều cao h = 8",
+            "center": "O",
+            "apex_or_top": "S",
+            "radius": "6",
+            "height": "8"
+          },
+          {
+            "solid_id": "sph",
+            "solid_type": "sphere",
+            "notation": "(I)",
+            "circumscribes": "s1",
+            "quote": "Gọi (I) là mặt cầu có tâm I ngoại tiếp hình nón S.O",
+            "center": "I"
+          }
+        ],
+        "premises": [],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình nón đỉnh S, đáy là đường tròn tâm O, bán kính đáy R = 6 và chiều cao h = 8"
+          },
+          {
+            "goal_id": "sg2",
+            "kind": "construct_object",
+            "target_solid_id": "sph",
+            "quote": "Gọi (I) là mặt cầu có tâm I ngoại tiếp hình nón S.O"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "radius",
+            "solid_id": "sph",
+            "target": {
+              "solid": "sph"
+            },
+            "quote": "Tính bán kính mặt cầu (I)"
+          }
+        ]
+      },
+      "r2_wire": {
+        "v": "r2",
+        "s": [
+          [
+            0,
+            "cone",
+            "s1",
+            "S.O",
+            "6",
+            "8",
+            "O",
+            "",
+            "",
+            "S"
+          ],
+          [
+            1,
+            "sphere",
+            "sph",
+            "(I)",
+            "",
+            "",
+            "I",
+            "s1"
+          ]
+        ],
+        "m": [
+          [
+            2,
+            "sph",
+            "radius",
+            "q1",
+            "sph"
+          ]
+        ]
+      },
+      "overlap_audit": {
+        "overlap_p10": false,
+        "overlap_historical_other": false,
+        "clean_zero_overlap": true
+      },
+      "verification": {
+        "r2_roundtrip_passed": true,
+        "kernel_canonical_status": "SERVED",
+        "kernel_canonical_code": null,
+        "kernel_lowered_status": "SERVED",
+        "kernel_lowered_code": null,
+        "bridge_accepted": true,
+        "b7b_status": "GOAL_VERIFIED",
+        "b7b_plans_count": 1,
+        "b7b_expanded_states": 2,
+        "b7b_wall_ms": 2.61,
+        "uncached_l0_l4_passed": true,
+        "student_zero_leak": true
+      },
+      "expected_answers": {
+        "q1": "25/4"
+      }
+    },
+    {
+      "case_id": "P4_SYN_C4_HOSTED_POLY_EXPLICIT_CENTER",
+      "source_origin": "gce_95_re_audited",
+      "exposure_classification": "MODEL1_TRAINING_ELIGIBLE",
+      "stratum": "gce_audited_cross_session",
+      "gap_target": "gce_reuse:training-eligible",
+      "expected_status": "SERVED",
+      "problem_text": "Cho hình chóp S.ABC có đáy ABC là tam giác vuông tại B với AB = 6, BC = 8, SA vuông góc với (ABC) và SA = 10. Gọi (I) là mặt cầu có tâm I ngoại tiếp hình chóp S.ABC. Tính bán kính mặt cầu (I).",
+      "text_sha256": "4f27e95d5d22445daf65425dad76d04e41d2f36e925bed23f1475f2a498c7ca0",
+      "canonical_typed_fact_next_v2": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình chóp S.ABC có đáy ABC là tam giác vuông tại B với AB = 6, BC = 8, SA vuông góc với (ABC) và SA = 10. Gọi (I) là mặt cầu có tâm I ngoại tiếp hình chóp S.ABC. Tính bán kính mặt cầu (I).",
+        "length_unit": "1",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "pyramid",
+            "notation": "S.ABC",
+            "quote": "Cho hình chóp S.ABC"
+          },
+          {
+            "solid_id": "sph_1",
+            "solid_type": "sphere",
+            "notation": "(I)",
+            "circumscribes": "s1",
+            "quote": "Gọi (I) là mặt cầu có tâm I ngoại tiếp hình chóp S.ABC",
+            "center": "I"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "right_angle",
+            "args": {
+              "vertex": "B",
+              "rays": [
+                "A",
+                "C"
+              ]
+            },
+            "quote": "S.ABC có đáy ABC là tam giác vuông tại B",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "perpendicular_line_plane",
+            "args": {
+              "line": [
+                "S",
+                "A"
+              ],
+              "plane": [
+                "A",
+                "B",
+                "C"
+              ]
+            },
+            "quote": "SA vuông góc với (ABC)",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "A",
+                "B"
+              ],
+              "value": "6"
+            },
+            "quote": "AB = 6",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "B",
+                "C"
+              ],
+              "value": "8"
+            },
+            "quote": "BC = 8",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "S",
+                "A"
+              ],
+              "value": "10"
+            },
+            "quote": "SA = 10",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình chóp S.ABC"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "radius",
+            "target": {
+              "solid": "(I)"
+            },
+            "solid_id": "sph_1",
+            "quote": "Tính bán kính mặt cầu (I)"
+          }
+        ]
+      },
+      "r2_wire": {
+        "v": "r2",
+        "s": [
+          [
+            0,
+            "pyramid",
+            "s1",
+            "S.ABC"
+          ],
+          [
+            1,
+            "sphere",
+            "sph_1",
+            "(I)",
+            "",
+            "",
+            "I",
+            "s1"
+          ]
+        ],
+        "p": [
+          [
+            0,
+            "s1",
+            "right_angle",
+            "B",
+            "AC"
+          ],
+          [
+            0,
+            "s1",
+            "perpendicular_line_plane",
+            "SA",
+            "ABC"
+          ],
+          [
+            0,
+            "s1",
+            "segment_length",
+            "AB",
+            "6"
+          ],
+          [
+            0,
+            "s1",
+            "segment_length",
+            "BC",
+            "8"
+          ],
+          [
+            0,
+            "s1",
+            "segment_length",
+            "SA",
+            "10"
+          ]
+        ],
+        "m": [
+          [
+            2,
+            "sph_1",
+            "radius",
+            "q1",
+            "(I)"
+          ]
+        ]
+      },
+      "overlap_audit": {
+        "overlap_p10": false,
+        "overlap_historical_other": false,
+        "clean_zero_overlap": true
+      },
+      "verification": {
+        "r2_roundtrip_passed": true,
+        "kernel_canonical_status": "SERVED",
+        "kernel_canonical_code": null,
+        "kernel_lowered_status": "SERVED",
+        "kernel_lowered_code": null,
+        "bridge_accepted": true,
+        "b7b_status": "GOAL_VERIFIED",
+        "b7b_plans_count": 3,
+        "b7b_expanded_states": 14,
+        "b7b_wall_ms": 44.36,
+        "uncached_l0_l4_passed": true,
+        "student_zero_leak": true
+      },
+      "expected_answers": {
+        "q1": "5√2"
+      }
+    },
+    {
+      "case_id": "CGVIS_REF_S1_RIGHT_PRISM_DIST_PT_PLANE",
+      "source_origin": "cgvis_authored_v1",
+      "exposure_classification": "MODEL1_TRAINING_ELIGIBLE",
+      "stratum": "S1_paraphrase_and_premise",
+      "gap_target": "S1_right_prism_missing_premise_prevention",
+      "expected_status": "SERVED",
+      "problem_text": "Trong không gian, xét hình lăng trụ đứng MNP.M'N'P'. Đáy MNP là tam giác vuông tại M. Biết MN = 5a. Biết MP = 12a. Biết MM' = 10a. Tính khoảng cách từ điểm M' đến mặt phẳng (MNP).",
+      "text_sha256": "da98911cf08e8a603b6cacdf82ebe38a8bd18abfdc1dddf1edbb059c21a7a026",
+      "canonical_typed_fact_next_v2": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Trong không gian, xét hình lăng trụ đứng MNP.M'N'P'. Đáy MNP là tam giác vuông tại M. Biết MN = 5a. Biết MP = 12a. Biết MM' = 10a. Tính khoảng cách từ điểm M' đến mặt phẳng (MNP).",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "prism",
+            "notation": "MNP.M'N'P'",
+            "quote": "Trong không gian, xét hình lăng trụ đứng MNP.M'N'P'"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "right_prism",
+            "args": {
+              "base": [
+                "M",
+                "N",
+                "P"
+              ],
+              "top": [
+                "M'",
+                "N'",
+                "P'"
+              ]
+            },
+            "quote": "Trong không gian, xét hình lăng trụ đứng MNP.M'N'P'",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "right_angle",
+            "args": {
+              "vertex": "M",
+              "rays": [
+                "N",
+                "P"
+              ]
+            },
+            "quote": "Đáy MNP là tam giác vuông tại M",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "M",
+                "N"
+              ],
+              "value": "5a"
+            },
+            "quote": "Biết MN = 5a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "M",
+                "P"
+              ],
+              "value": "12a"
+            },
+            "quote": "Biết MP = 12a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "M",
+                "M'"
+              ],
+              "value": "10a"
+            },
+            "quote": "Biết MM' = 10a",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Trong không gian, xét hình lăng trụ đứng MNP.M'N'P'"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "distance",
+            "target": {
+              "point": "M'",
+              "plane": [
+                "M",
+                "N",
+                "P"
+              ]
+            },
+            "solid_id": "s1",
+            "quote": "Tính khoảng cách từ điểm M' đến mặt phẳng (MNP)"
+          }
+        ]
+      },
+      "r2_wire": {
+        "v": "r2",
+        "s": [
+          [
+            0,
+            "prism",
+            "s1",
+            "MNP.M'N'P'"
+          ]
+        ],
+        "p": [
+          [
+            0,
+            "s1",
+            "right_prism",
+            "MNP",
+            "M'N'P'"
+          ],
+          [
+            1,
+            "s1",
+            "right_angle",
+            "M",
+            "NP"
+          ],
+          [
+            2,
+            "s1",
+            "segment_length",
+            "MN",
+            "5a"
+          ],
+          [
+            3,
+            "s1",
+            "segment_length",
+            "MP",
+            "12a"
+          ],
+          [
+            4,
+            "s1",
+            "segment_length",
+            "MM'",
+            "10a"
+          ]
+        ],
+        "m": [
+          [
+            5,
+            "s1",
+            "dist_pt_plane",
+            "q1",
+            "M'",
+            "MNP"
+          ]
+        ]
+      },
+      "overlap_audit": {
+        "overlap_p10": false,
+        "overlap_historical_other": false,
+        "clean_zero_overlap": true
+      },
+      "verification": {
+        "r2_roundtrip_passed": true,
+        "kernel_canonical_status": "SERVED",
+        "kernel_canonical_code": null,
+        "kernel_lowered_status": "SERVED",
+        "kernel_lowered_code": null,
+        "bridge_accepted": true,
+        "b7b_status": "GOAL_VERIFIED",
+        "b7b_plans_count": 1,
+        "b7b_expanded_states": 130,
+        "b7b_wall_ms": 191.65,
+        "uncached_l0_l4_passed": true,
+        "student_zero_leak": true
+      },
+      "expected_answers": {
+        "q1": "10a"
+      }
+    },
+    {
+      "case_id": "CGVIS_REF_S1_TETRA_PARAPHRASE_VOL",
+      "source_origin": "cgvis_authored_v1",
+      "exposure_classification": "MODEL1_TRAINING_ELIGIBLE",
+      "stratum": "S1_paraphrase_and_premise",
+      "gap_target": "S1_verbatim_clause_grounding",
+      "expected_status": "SERVED",
+      "problem_text": "Trong không gian, cho tứ diện H.UVW. Đáy UVW là tam giác vuông tại U. Biết UV = 9a. Biết UW = 14a. Cạnh bên HU vuông góc với mặt phẳng (UVW). Biết HU = 15a. Hãy tìm thể tích tứ diện H.UVW.",
+      "text_sha256": "044bb3942f9b63de2e270ba7afac0b5229b4aa5b52323ab347ccb1d7caeb4fd4",
+      "canonical_typed_fact_next_v2": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Trong không gian, cho tứ diện H.UVW. Đáy UVW là tam giác vuông tại U. Biết UV = 9a. Biết UW = 14a. Cạnh bên HU vuông góc với mặt phẳng (UVW). Biết HU = 15a. Hãy tìm thể tích tứ diện H.UVW.",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "pyramid",
+            "notation": "H.UVW",
+            "quote": "Trong không gian, cho tứ diện H.UVW"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "right_angle",
+            "args": {
+              "vertex": "U",
+              "rays": [
+                "V",
+                "W"
+              ]
+            },
+            "quote": "Đáy UVW là tam giác vuông tại U",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "U",
+                "V"
+              ],
+              "value": "9a"
+            },
+            "quote": "Biết UV = 9a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "U",
+                "W"
+              ],
+              "value": "14a"
+            },
+            "quote": "Biết UW = 14a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "perpendicular_line_plane",
+            "args": {
+              "line": [
+                "H",
+                "U"
+              ],
+              "plane": [
+                "U",
+                "V",
+                "W"
+              ]
+            },
+            "quote": "Cạnh bên HU vuông góc với mặt phẳng (UVW)",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "H",
+                "U"
+              ],
+              "value": "15a"
+            },
+            "quote": "Biết HU = 15a",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Trong không gian, cho tứ diện H.UVW"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "volume",
+            "target": {
+              "solid_id": "s1"
+            },
+            "solid_id": "s1",
+            "quote": "Hãy tìm thể tích tứ diện H.UVW"
+          }
+        ]
+      },
+      "r2_wire": {
+        "v": "r2",
+        "s": [
+          [
+            0,
+            "pyramid",
+            "s1",
+            "H.UVW"
+          ]
+        ],
+        "p": [
+          [
+            1,
+            "s1",
+            "right_angle",
+            "U",
+            "VW"
+          ],
+          [
+            2,
+            "s1",
+            "segment_length",
+            "UV",
+            "9a"
+          ],
+          [
+            3,
+            "s1",
+            "segment_length",
+            "UW",
+            "14a"
+          ],
+          [
+            4,
+            "s1",
+            "perpendicular_line_plane",
+            "HU",
+            "UVW"
+          ],
+          [
+            5,
+            "s1",
+            "segment_length",
+            "HU",
+            "15a"
+          ]
+        ],
+        "m": [
+          [
+            6,
+            "s1",
+            "volume",
+            "q1",
+            "s1"
+          ]
+        ]
+      },
+      "overlap_audit": {
+        "overlap_p10": false,
+        "overlap_historical_other": false,
+        "clean_zero_overlap": true
+      },
+      "verification": {
+        "r2_roundtrip_passed": true,
+        "kernel_canonical_status": "SERVED",
+        "kernel_canonical_code": null,
+        "kernel_lowered_status": "SERVED",
+        "kernel_lowered_code": null,
+        "bridge_accepted": true,
+        "b7b_status": "GOAL_VERIFIED",
+        "b7b_plans_count": 1,
+        "b7b_expanded_states": 1,
+        "b7b_wall_ms": 3.54,
+        "uncached_l0_l4_passed": true,
+        "student_zero_leak": true
+      },
+      "expected_answers": {
+        "q1": "315a³"
+      }
+    },
+    {
+      "case_id": "CGVIS_REF_S1_SQ_PYR_ANG_LP",
+      "source_origin": "cgvis_authored_v1",
+      "exposure_classification": "MODEL1_TRAINING_ELIGIBLE",
+      "stratum": "S1_paraphrase_and_premise",
+      "gap_target": "S1_angle_line_plane_grounding",
+      "expected_status": "SERVED",
+      "problem_text": "Trong không gian, xét hình chóp F.NPQR. Đáy NPQR là hình vuông cạnh 6a. FN vuông góc với (NPQR). Biết FN = 6a. Hãy tìm góc giữa đường thẳng FP và mặt phẳng (NPQR).",
+      "text_sha256": "d7db4ada71c2f50ba0c02c03b20dbd87ee2a56dcf6affe66971acb35d4d7b115",
+      "canonical_typed_fact_next_v2": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Trong không gian, xét hình chóp F.NPQR. Đáy NPQR là hình vuông cạnh 6a. FN vuông góc với (NPQR). Biết FN = 6a. Hãy tìm góc giữa đường thẳng FP và mặt phẳng (NPQR).",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "pyramid",
+            "notation": "F.NPQR",
+            "quote": "Trong không gian, xét hình chóp F.NPQR"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "regular_polygon",
+            "args": {
+              "vertices": [
+                "N",
+                "P",
+                "Q",
+                "R"
+              ],
+              "side": "6a"
+            },
+            "quote": "Đáy NPQR là hình vuông cạnh 6a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "perpendicular_line_plane",
+            "args": {
+              "line": [
+                "F",
+                "N"
+              ],
+              "plane": [
+                "N",
+                "P",
+                "Q",
+                "R"
+              ]
+            },
+            "quote": "FN vuông góc với (NPQR)",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "F",
+                "N"
+              ],
+              "value": "6a"
+            },
+            "quote": "Biết FN = 6a",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Trong không gian, xét hình chóp F.NPQR"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "angle",
+            "target": {
+              "line": [
+                "F",
+                "P"
+              ],
+              "plane": [
+                "N",
+                "P",
+                "Q",
+                "R"
+              ]
+            },
+            "solid_id": "s1",
+            "quote": "Hãy tìm góc giữa đường thẳng FP và mặt phẳng (NPQR)"
+          }
+        ]
+      },
+      "r2_wire": {
+        "v": "r2",
+        "s": [
+          [
+            0,
+            "pyramid",
+            "s1",
+            "F.NPQR"
+          ]
+        ],
+        "p": [
+          [
+            1,
+            "s1",
+            "regular_polygon",
+            "NPQR",
+            "6a"
+          ],
+          [
+            2,
+            "s1",
+            "perpendicular_line_plane",
+            "FN",
+            "NPQR"
+          ],
+          [
+            3,
+            "s1",
+            "segment_length",
+            "FN",
+            "6a"
+          ]
+        ],
+        "m": [
+          [
+            4,
+            "s1",
+            "ang_lp",
+            "q1",
+            "FP",
+            "NPQR"
+          ]
+        ]
+      },
+      "overlap_audit": {
+        "overlap_p10": false,
+        "overlap_historical_other": false,
+        "clean_zero_overlap": true
+      },
+      "verification": {
+        "r2_roundtrip_passed": true,
+        "kernel_canonical_status": "SERVED",
+        "kernel_canonical_code": null,
+        "kernel_lowered_status": "SERVED",
+        "kernel_lowered_code": null,
+        "bridge_accepted": true,
+        "b7b_status": "GOAL_VERIFIED",
+        "b7b_plans_count": 1,
+        "b7b_expanded_states": 1,
+        "b7b_wall_ms": 6.38,
+        "uncached_l0_l4_passed": true,
+        "student_zero_leak": true
+      },
+      "expected_answers": {
+        "q1": "cos²=1/2"
+      }
+    },
+    {
+      "case_id": "CGVIS_REF_S1_CUBOID_VOL",
+      "source_origin": "cgvis_authored_v1",
+      "exposure_classification": "MODEL1_TRAINING_ELIGIBLE",
+      "stratum": "S1_paraphrase_and_premise",
+      "gap_target": "S1_cuboid_explicit_right_prism_rectangle",
+      "expected_status": "SERVED",
+      "problem_text": "Cho trước hình hộp chữ nhật JKLP.J'K'L'P'. Biết JK = 5. Biết JP = 8. Biết JJ' = 11. Hãy tính thể tích hình hộp chữ nhật JKLP.J'K'L'P'.",
+      "text_sha256": "061f0c6656252cd484dfda6337ae1b14a8787907a694ec6fc4b35d4f390b6918",
+      "canonical_typed_fact_next_v2": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho trước hình hộp chữ nhật JKLP.J'K'L'P'. Biết JK = 5. Biết JP = 8. Biết JJ' = 11. Hãy tính thể tích hình hộp chữ nhật JKLP.J'K'L'P'.",
+        "length_unit": "1",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "prism",
+            "notation": "JKLP.J'K'L'P'",
+            "quote": "Cho trước hình hộp chữ nhật JKLP.J'K'L'P'"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "right_prism",
+            "args": {
+              "base": [
+                "J",
+                "K",
+                "L",
+                "P"
+              ],
+              "top": [
+                "J'",
+                "K'",
+                "L'",
+                "P'"
+              ]
+            },
+            "quote": "Cho trước hình hộp chữ nhật JKLP.J'K'L'P'",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "rectangle",
+            "args": {
+              "vertices": [
+                "J",
+                "K",
+                "L",
+                "P"
+              ]
+            },
+            "quote": "Cho trước hình hộp chữ nhật JKLP.J'K'L'P'",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "J",
+                "K"
+              ],
+              "value": "5"
+            },
+            "quote": "Biết JK = 5",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "J",
+                "P"
+              ],
+              "value": "8"
+            },
+            "quote": "Biết JP = 8",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "J",
+                "J'"
+              ],
+              "value": "11"
+            },
+            "quote": "Biết JJ' = 11",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho trước hình hộp chữ nhật JKLP.J'K'L'P'"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "volume",
+            "target": {
+              "solid_id": "s1"
+            },
+            "solid_id": "s1",
+            "quote": "Hãy tính thể tích hình hộp chữ nhật JKLP.J'K'L'P'"
+          }
+        ]
+      },
+      "r2_wire": {
+        "v": "r2",
+        "s": [
+          [
+            0,
+            "prism",
+            "s1",
+            "JKLP.J'K'L'P'"
+          ]
+        ],
+        "p": [
+          [
+            0,
+            "s1",
+            "right_prism",
+            "JKLP",
+            "J'K'L'P'"
+          ],
+          [
+            0,
+            "s1",
+            "rectangle",
+            "JKLP"
+          ],
+          [
+            1,
+            "s1",
+            "segment_length",
+            "JK",
+            "5"
+          ],
+          [
+            2,
+            "s1",
+            "segment_length",
+            "JP",
+            "8"
+          ],
+          [
+            3,
+            "s1",
+            "segment_length",
+            "JJ'",
+            "11"
+          ]
+        ],
+        "m": [
+          [
+            4,
+            "s1",
+            "volume",
+            "q1",
+            "s1"
+          ]
+        ]
+      },
+      "overlap_audit": {
+        "overlap_p10": false,
+        "overlap_historical_other": false,
+        "clean_zero_overlap": true
+      },
+      "verification": {
+        "r2_roundtrip_passed": true,
+        "kernel_canonical_status": "SERVED",
+        "kernel_canonical_code": null,
+        "kernel_lowered_status": "SERVED",
+        "kernel_lowered_code": null,
+        "bridge_accepted": true,
+        "b7b_status": "GOAL_VERIFIED",
+        "b7b_plans_count": 1,
+        "b7b_expanded_states": 130,
+        "b7b_wall_ms": 251.09,
+        "uncached_l0_l4_passed": true,
+        "student_zero_leak": true
+      },
+      "expected_answers": {
+        "q1": "440"
+      }
+    },
+    {
+      "case_id": "CGVIS_REF_S2_DESCRIBED_MID_AREA",
+      "source_origin": "cgvis_authored_v1",
+      "exposure_classification": "MODEL1_TRAINING_ELIGIBLE",
+      "stratum": "S2_compositional",
+      "gap_target": "S2_described_point_midpoint_declaration_and_ref",
+      "expected_status": "SERVED",
+      "problem_text": "Trong không gian, xét hình chóp K.TUVW. Đáy TUVW là hình vuông cạnh 6a. KT vuông góc với (TUVW). Biết KT = 8a. Hãy tìm diện tích tam giác tạo bởi trung điểm của KV, T và W.",
+      "text_sha256": "3b5b3dac4e0c1d9d30b844667c0ccca45e299334a1a77b55176802f89842911b",
+      "canonical_typed_fact_next_v2": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Trong không gian, xét hình chóp K.TUVW. Đáy TUVW là hình vuông cạnh 6a. KT vuông góc với (TUVW). Biết KT = 8a. Hãy tìm diện tích tam giác tạo bởi trung điểm của KV, T và W.",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "pyramid",
+            "notation": "K.TUVW",
+            "quote": "Trong không gian, xét hình chóp K.TUVW"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "regular_polygon",
+            "args": {
+              "vertices": [
+                "T",
+                "U",
+                "V",
+                "W"
+              ],
+              "side": "6a"
+            },
+            "quote": "Đáy TUVW là hình vuông cạnh 6a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "perpendicular_line_plane",
+            "args": {
+              "line": [
+                "K",
+                "T"
+              ],
+              "plane": [
+                "T",
+                "U",
+                "V",
+                "W"
+              ]
+            },
+            "quote": "KT vuông góc với (TUVW)",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "K",
+                "T"
+              ],
+              "value": "8a"
+            },
+            "quote": "Biết KT = 8a",
+            "solid_id": "s1"
+          }
+        ],
+        "described_points": [
+          {
+            "described_id": "m1",
+            "kind": "midpoint",
+            "segment": [
+              "K",
+              "V"
+            ],
+            "quote": "Hãy tìm diện tích tam giác tạo bởi trung điểm của KV, T và W"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Trong không gian, xét hình chóp K.TUVW"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "area",
+            "target": {
+              "polygon": [
+                "@m1",
+                "T",
+                "W"
+              ]
+            },
+            "solid_id": "s1",
+            "quote": "Hãy tìm diện tích tam giác tạo bởi trung điểm của KV, T và W"
+          }
+        ]
+      },
+      "r2_wire": {
+        "v": "r2",
+        "s": [
+          [
+            0,
+            "pyramid",
+            "s1",
+            "K.TUVW"
+          ]
+        ],
+        "p": [
+          [
+            1,
+            "s1",
+            "regular_polygon",
+            "TUVW",
+            "6a"
+          ],
+          [
+            2,
+            "s1",
+            "perpendicular_line_plane",
+            "KT",
+            "TUVW"
+          ],
+          [
+            3,
+            "s1",
+            "segment_length",
+            "KT",
+            "8a"
+          ]
+        ],
+        "d": [
+          [
+            4,
+            "midpoint",
+            "m1",
+            "KV"
+          ]
+        ],
+        "m": [
+          [
+            4,
+            "s1",
+            "area",
+            "q1",
+            [
+              "@m1",
+              "T",
+              "W"
+            ]
+          ]
+        ]
+      },
+      "overlap_audit": {
+        "overlap_p10": false,
+        "overlap_historical_other": false,
+        "clean_zero_overlap": true
+      },
+      "verification": {
+        "r2_roundtrip_passed": true,
+        "kernel_canonical_status": "SERVED",
+        "kernel_canonical_code": null,
+        "kernel_lowered_status": "SERVED",
+        "kernel_lowered_code": null,
+        "bridge_accepted": true,
+        "b7b_status": "GOAL_VERIFIED",
+        "b7b_plans_count": 1,
+        "b7b_expanded_states": 9,
+        "b7b_wall_ms": 12.01,
+        "uncached_l0_l4_passed": true,
+        "student_zero_leak": true
+      },
+      "expected_answers": {
+        "q1": "15a²"
+      }
+    },
+    {
+      "case_id": "CGVIS_REF_S2_DESCRIBED_PROJ_MID_AREA",
+      "source_origin": "cgvis_authored_v1",
+      "exposure_classification": "MODEL1_TRAINING_ELIGIBLE",
+      "stratum": "S2_compositional",
+      "gap_target": "S2_nested_orthogonal_projection_and_midpoint",
+      "expected_status": "SERVED",
+      "problem_text": "Trong không gian, xét hình chóp E.NPQR. Đáy NPQR là hình vuông cạnh 8a. EN vuông góc với (NPQR). Biết EN = 10a. Hãy tìm diện tích tam giác tạo bởi N, hình chiếu vuông góc của trung điểm của EQ lên mặt phẳng (NPQR) và trung điểm của ER.",
+      "text_sha256": "5c3296324504f9f15513d295ccd18784f28fc31614fdf7e41e8842a2ab4c5f67",
+      "canonical_typed_fact_next_v2": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Trong không gian, xét hình chóp E.NPQR. Đáy NPQR là hình vuông cạnh 8a. EN vuông góc với (NPQR). Biết EN = 10a. Hãy tìm diện tích tam giác tạo bởi N, hình chiếu vuông góc của trung điểm của EQ lên mặt phẳng (NPQR) và trung điểm của ER.",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "pyramid",
+            "notation": "E.NPQR",
+            "quote": "Trong không gian, xét hình chóp E.NPQR"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "regular_polygon",
+            "args": {
+              "vertices": [
+                "N",
+                "P",
+                "Q",
+                "R"
+              ],
+              "side": "8a"
+            },
+            "quote": "Đáy NPQR là hình vuông cạnh 8a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "perpendicular_line_plane",
+            "args": {
+              "line": [
+                "E",
+                "N"
+              ],
+              "plane": [
+                "N",
+                "P",
+                "Q",
+                "R"
+              ]
+            },
+            "quote": "EN vuông góc với (NPQR)",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "E",
+                "N"
+              ],
+              "value": "10a"
+            },
+            "quote": "Biết EN = 10a",
+            "solid_id": "s1"
+          }
+        ],
+        "described_points": [
+          {
+            "described_id": "m1",
+            "kind": "midpoint",
+            "segment": [
+              "E",
+              "Q"
+            ],
+            "quote": "trung điểm của EQ"
+          },
+          {
+            "described_id": "h1",
+            "kind": "orthogonal_projection",
+            "point": "@m1",
+            "plane": [
+              "N",
+              "P",
+              "Q",
+              "R"
+            ],
+            "quote": "hình chiếu vuông góc của trung điểm của EQ lên mặt phẳng (NPQR)"
+          },
+          {
+            "described_id": "m2",
+            "kind": "midpoint",
+            "segment": [
+              "E",
+              "R"
+            ],
+            "quote": "trung điểm của ER"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Trong không gian, xét hình chóp E.NPQR"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "area",
+            "target": {
+              "polygon": [
+                "N",
+                "@h1",
+                "@m2"
+              ]
+            },
+            "solid_id": "s1",
+            "quote": "Hãy tìm diện tích tam giác tạo bởi N, hình chiếu vuông góc của trung điểm của EQ lên mặt phẳng (NPQR) và trung điểm của ER"
+          }
+        ]
+      },
+      "r2_wire": {
+        "v": "r2",
+        "s": [
+          [
+            0,
+            "pyramid",
+            "s1",
+            "E.NPQR"
+          ]
+        ],
+        "p": [
+          [
+            1,
+            "s1",
+            "regular_polygon",
+            "NPQR",
+            "8a"
+          ],
+          [
+            2,
+            "s1",
+            "perpendicular_line_plane",
+            "EN",
+            "NPQR"
+          ],
+          [
+            3,
+            "s1",
+            "segment_length",
+            "EN",
+            "10a"
+          ]
+        ],
+        "d": [
+          [
+            4,
+            "midpoint",
+            "m1",
+            "EQ"
+          ],
+          [
+            4,
+            "orthogonal_projection",
+            "h1",
+            "@m1",
+            "NPQR"
+          ],
+          [
+            4,
+            "midpoint",
+            "m2",
+            "ER"
+          ]
+        ],
+        "m": [
+          [
+            4,
+            "s1",
+            "area",
+            "q1",
+            [
+              "N",
+              "@h1",
+              "@m2"
+            ]
+          ]
+        ]
+      },
+      "overlap_audit": {
+        "overlap_p10": false,
+        "overlap_historical_other": false,
+        "clean_zero_overlap": true
+      },
+      "verification": {
+        "r2_roundtrip_passed": true,
+        "kernel_canonical_status": "SERVED",
+        "kernel_canonical_code": null,
+        "kernel_lowered_status": "SERVED",
+        "kernel_lowered_code": null,
+        "bridge_accepted": true,
+        "b7b_status": "GOAL_VERIFIED",
+        "b7b_plans_count": 1,
+        "b7b_expanded_states": 12,
+        "b7b_wall_ms": 20.84,
+        "uncached_l0_l4_passed": true,
+        "student_zero_leak": true
+      },
+      "expected_answers": {
+        "q1": "2a²√66"
+      }
+    },
+    {
+      "case_id": "CGVIS_REF_S2_DOUBLE_MID_AREA",
+      "source_origin": "cgvis_authored_v1",
+      "exposure_classification": "MODEL1_TRAINING_ELIGIBLE",
+      "stratum": "S2_compositional",
+      "gap_target": "S2_double_nested_midpoint",
+      "expected_status": "SERVED",
+      "problem_text": "Cho trước tứ diện G.HJK. Đáy HJK là tam giác vuông tại H. Biết HJ = 7. Biết HK = 9. GH vuông góc với (HJK). Biết GH = 13. Xác định diện tích tam giác tạo bởi trung điểm của đoạn nối trung điểm của GJ với trung điểm của GK, H và K.",
+      "text_sha256": "70469ca3106d5b86fb551c3d87dde76e12e664fe51851eb9d52d1f777d534fa5",
+      "canonical_typed_fact_next_v2": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho trước tứ diện G.HJK. Đáy HJK là tam giác vuông tại H. Biết HJ = 7. Biết HK = 9. GH vuông góc với (HJK). Biết GH = 13. Xác định diện tích tam giác tạo bởi trung điểm của đoạn nối trung điểm của GJ với trung điểm của GK, H và K.",
+        "length_unit": "1",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "pyramid",
+            "notation": "G.HJK",
+            "quote": "Cho trước tứ diện G.HJK"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "right_angle",
+            "args": {
+              "vertex": "H",
+              "rays": [
+                "J",
+                "K"
+              ]
+            },
+            "quote": "Đáy HJK là tam giác vuông tại H",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "H",
+                "J"
+              ],
+              "value": "7"
+            },
+            "quote": "Biết HJ = 7",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "H",
+                "K"
+              ],
+              "value": "9"
+            },
+            "quote": "Biết HK = 9",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "perpendicular_line_plane",
+            "args": {
+              "line": [
+                "G",
+                "H"
+              ],
+              "plane": [
+                "H",
+                "J",
+                "K"
+              ]
+            },
+            "quote": "GH vuông góc với (HJK)",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "G",
+                "H"
+              ],
+              "value": "13"
+            },
+            "quote": "Biết GH = 13",
+            "solid_id": "s1"
+          }
+        ],
+        "described_points": [
+          {
+            "described_id": "m1",
+            "kind": "midpoint",
+            "segment": [
+              "G",
+              "J"
+            ],
+            "quote": "trung điểm của GJ"
+          },
+          {
+            "described_id": "m2",
+            "kind": "midpoint",
+            "segment": [
+              "G",
+              "K"
+            ],
+            "quote": "trung điểm của GK"
+          },
+          {
+            "described_id": "m3",
+            "kind": "midpoint",
+            "segment": [
+              "@m1",
+              "@m2"
+            ],
+            "quote": "trung điểm của đoạn nối trung điểm của GJ với trung điểm của GK"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho trước tứ diện G.HJK"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "area",
+            "target": {
+              "polygon": [
+                "@m3",
+                "H",
+                "K"
+              ]
+            },
+            "solid_id": "s1",
+            "quote": "Xác định diện tích tam giác tạo bởi trung điểm của đoạn nối trung điểm của GJ với trung điểm của GK, H và K"
+          }
+        ]
+      },
+      "r2_wire": {
+        "v": "r2",
+        "s": [
+          [
+            0,
+            "pyramid",
+            "s1",
+            "G.HJK"
+          ]
+        ],
+        "p": [
+          [
+            1,
+            "s1",
+            "right_angle",
+            "H",
+            "JK"
+          ],
+          [
+            2,
+            "s1",
+            "segment_length",
+            "HJ",
+            "7"
+          ],
+          [
+            3,
+            "s1",
+            "segment_length",
+            "HK",
+            "9"
+          ],
+          [
+            4,
+            "s1",
+            "perpendicular_line_plane",
+            "GH",
+            "HJK"
+          ],
+          [
+            5,
+            "s1",
+            "segment_length",
+            "GH",
+            "13"
+          ]
+        ],
+        "d": [
+          [
+            6,
+            "midpoint",
+            "m1",
+            "GJ"
+          ],
+          [
+            6,
+            "midpoint",
+            "m2",
+            "GK"
+          ],
+          [
+            6,
+            "midpoint",
+            "m3",
+            [
+              "@m1",
+              "@m2"
+            ]
+          ]
+        ],
+        "m": [
+          [
+            6,
+            "s1",
+            "area",
+            "q1",
+            [
+              "@m3",
+              "H",
+              "K"
+            ]
+          ]
+        ]
+      },
+      "overlap_audit": {
+        "overlap_p10": false,
+        "overlap_historical_other": false,
+        "clean_zero_overlap": true
+      },
+      "verification": {
+        "r2_roundtrip_passed": true,
+        "kernel_canonical_status": "SERVED",
+        "kernel_canonical_code": null,
+        "kernel_lowered_status": "SERVED",
+        "kernel_lowered_code": null,
+        "bridge_accepted": true,
+        "b7b_status": "GOAL_VERIFIED",
+        "b7b_plans_count": 1,
+        "b7b_expanded_states": 7,
+        "b7b_wall_ms": 31.28,
+        "uncached_l0_l4_passed": true,
+        "student_zero_leak": true
+      },
+      "expected_answers": {
+        "q1": "45√29/8"
+      }
+    },
+    {
+      "case_id": "CGVIS_REF_S2_MULTI_AREA_VOL",
+      "source_origin": "cgvis_authored_v1",
+      "exposure_classification": "MODEL1_TRAINING_ELIGIBLE",
+      "stratum": "S2_compositional",
+      "gap_target": "S2_multigoal_area_plus_volume",
+      "expected_status": "SERVED",
+      "problem_text": "Trong không gian, xét hình hộp chữ nhật UVWX.U'V'W'X'. Biết UV = 5a. Biết UX = 8a. Biết UU' = 12a. Hãy tìm diện tích tam giác tạo bởi trung điểm của U'V, U và W. Hãy tìm thể tích khối hộp chữ nhật UVWX.U'V'W'X'.",
+      "text_sha256": "d0d0452a91bd8b9464515e30dbe70f29532ac0eebe189ff3e30c3d9cfd3dc382",
+      "canonical_typed_fact_next_v2": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Trong không gian, xét hình hộp chữ nhật UVWX.U'V'W'X'. Biết UV = 5a. Biết UX = 8a. Biết UU' = 12a. Hãy tìm diện tích tam giác tạo bởi trung điểm của U'V, U và W. Hãy tìm thể tích khối hộp chữ nhật UVWX.U'V'W'X'.",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "prism",
+            "notation": "UVWX.U'V'W'X'",
+            "quote": "Trong không gian, xét hình hộp chữ nhật UVWX.U'V'W'X'"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "right_prism",
+            "args": {
+              "base": [
+                "U",
+                "V",
+                "W",
+                "X"
+              ],
+              "top": [
+                "U'",
+                "V'",
+                "W'",
+                "X'"
+              ]
+            },
+            "quote": "Trong không gian, xét hình hộp chữ nhật UVWX.U'V'W'X'",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "rectangle",
+            "args": {
+              "vertices": [
+                "U",
+                "V",
+                "W",
+                "X"
+              ]
+            },
+            "quote": "Trong không gian, xét hình hộp chữ nhật UVWX.U'V'W'X'",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "U",
+                "V"
+              ],
+              "value": "5a"
+            },
+            "quote": "Biết UV = 5a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "U",
+                "X"
+              ],
+              "value": "8a"
+            },
+            "quote": "Biết UX = 8a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "U",
+                "U'"
+              ],
+              "value": "12a"
+            },
+            "quote": "Biết UU' = 12a",
+            "solid_id": "s1"
+          }
+        ],
+        "described_points": [
+          {
+            "described_id": "m1",
+            "kind": "midpoint",
+            "segment": [
+              "U'",
+              "V"
+            ],
+            "quote": "Hãy tìm diện tích tam giác tạo bởi trung điểm của U'V, U và W"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Trong không gian, xét hình hộp chữ nhật UVWX.U'V'W'X'"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "area",
+            "target": {
+              "polygon": [
+                "@m1",
+                "U",
+                "W"
+              ]
+            },
+            "solid_id": "s1",
+            "quote": "Hãy tìm diện tích tam giác tạo bởi trung điểm của U'V, U và W"
+          },
+          {
+            "goal_id": "q2",
+            "kind": "measurement",
+            "goal_type": "volume",
+            "target": {
+              "solid_id": "s1"
+            },
+            "solid_id": "s1",
+            "quote": "Hãy tìm thể tích khối hộp chữ nhật UVWX.U'V'W'X'"
+          }
+        ]
+      },
+      "r2_wire": {
+        "v": "r2",
+        "s": [
+          [
+            0,
+            "prism",
+            "s1",
+            "UVWX.U'V'W'X'"
+          ]
+        ],
+        "p": [
+          [
+            0,
+            "s1",
+            "right_prism",
+            "UVWX",
+            "U'V'W'X'"
+          ],
+          [
+            0,
+            "s1",
+            "rectangle",
+            "UVWX"
+          ],
+          [
+            1,
+            "s1",
+            "segment_length",
+            "UV",
+            "5a"
+          ],
+          [
+            2,
+            "s1",
+            "segment_length",
+            "UX",
+            "8a"
+          ],
+          [
+            3,
+            "s1",
+            "segment_length",
+            "UU'",
+            "12a"
+          ]
+        ],
+        "d": [
+          [
+            4,
+            "midpoint",
+            "m1",
+            "U'V"
+          ]
+        ],
+        "m": [
+          [
+            4,
+            "s1",
+            "area",
+            "q1",
+            [
+              "@m1",
+              "U",
+              "W"
+            ]
+          ],
+          [
+            5,
+            "s1",
+            "volume",
+            "q2",
+            "s1"
+          ]
+        ]
+      },
+      "overlap_audit": {
+        "overlap_p10": false,
+        "overlap_historical_other": false,
+        "clean_zero_overlap": true
+      },
+      "verification": {
+        "r2_roundtrip_passed": true,
+        "kernel_canonical_status": "SERVED",
+        "kernel_canonical_code": null,
+        "kernel_lowered_status": "SERVED",
+        "kernel_lowered_code": null,
+        "bridge_accepted": true,
+        "b7b_status": "GOAL_VERIFIED",
+        "b7b_plans_count": 1,
+        "b7b_expanded_states": 135,
+        "b7b_wall_ms": 555.82,
+        "uncached_l0_l4_passed": true,
+        "student_zero_leak": true
+      },
+      "expected_answers": {
+        "q1": "a²√901",
+        "q2": "480a³"
+      }
+    },
+    {
+      "case_id": "CGVIS_REF_S2_CONSTRAINED_SECTION",
+      "source_origin": "cgvis_authored_v1",
+      "exposure_classification": "MODEL1_TRAINING_ELIGIBLE",
+      "stratum": "S2_compositional",
+      "gap_target": "S2_constrained_section_wire_schema",
+      "expected_status": "SERVED",
+      "problem_text": "Trong không gian, xét hình chóp D.JKLP. Đáy JKLP là hình vuông cạnh 6a. DJ vuông góc với (JKLP). Biết DJ = 10a. Gọi M là trung điểm của DL. Dựng thiết diện của hình cắt bởi mặt phẳng (JKM).",
+      "text_sha256": "995dddd21ceed11de7c3b9edf95117bfc5ce3f829be13de4312c396d94b21cc9",
+      "canonical_typed_fact_next_v2": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Trong không gian, xét hình chóp D.JKLP. Đáy JKLP là hình vuông cạnh 6a. DJ vuông góc với (JKLP). Biết DJ = 10a. Gọi M là trung điểm của DL. Dựng thiết diện của hình cắt bởi mặt phẳng (JKM).",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "pyramid",
+            "notation": "D.JKLP",
+            "quote": "Trong không gian, xét hình chóp D.JKLP"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "regular_polygon",
+            "args": {
+              "vertices": [
+                "J",
+                "K",
+                "L",
+                "P"
+              ],
+              "side": "6a"
+            },
+            "quote": "Đáy JKLP là hình vuông cạnh 6a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "perpendicular_line_plane",
+            "args": {
+              "line": [
+                "D",
+                "J"
+              ],
+              "plane": [
+                "J",
+                "K",
+                "L",
+                "P"
+              ]
+            },
+            "quote": "DJ vuông góc với (JKLP)",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "D",
+                "J"
+              ],
+              "value": "10a"
+            },
+            "quote": "Biết DJ = 10a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "midpoint",
+            "args": {
+              "point": "M",
+              "segment": [
+                "D",
+                "L"
+              ]
+            },
+            "quote": "Gọi M là trung điểm của DL",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [
+          {
+            "section_id": "sec",
+            "target_solid_id": "s1",
+            "plane_kind": "constrained",
+            "plane_name": "α",
+            "constraints": [
+              {
+                "kind": "contains_points",
+                "operands": [
+                  "J",
+                  "K",
+                  "M"
+                ]
+              }
+            ],
+            "quote": "Dựng thiết diện của hình cắt bởi mặt phẳng (JKM)"
+          }
+        ],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Trong không gian, xét hình chóp D.JKLP"
+          },
+          {
+            "goal_id": "sg2",
+            "kind": "construct_plane_section",
+            "target_section_id": "sec",
+            "quote": "Dựng thiết diện của hình cắt bởi mặt phẳng (JKM)"
+          }
+        ],
+        "math_goals": []
+      },
+      "r2_wire": {
+        "v": "r2",
+        "s": [
+          [
+            0,
+            "pyramid",
+            "s1",
+            "D.JKLP"
+          ]
+        ],
+        "p": [
+          [
+            1,
+            "s1",
+            "regular_polygon",
+            "JKLP",
+            "6a"
+          ],
+          [
+            2,
+            "s1",
+            "perpendicular_line_plane",
+            "DJ",
+            "JKLP"
+          ],
+          [
+            3,
+            "s1",
+            "segment_length",
+            "DJ",
+            "10a"
+          ],
+          [
+            4,
+            "s1",
+            "midpoint",
+            "M",
+            "DL"
+          ]
+        ],
+        "x": [
+          [
+            5,
+            "s1",
+            "constrained",
+            "sec",
+            "α",
+            [
+              [
+                "contains_points",
+                "JKM"
+              ]
+            ]
+          ]
+        ],
+        "g": [
+          [
+            5,
+            "construct_plane_section",
+            "sg2",
+            "sec"
+          ]
+        ]
+      },
+      "overlap_audit": {
+        "overlap_p10": false,
+        "overlap_historical_other": false,
+        "clean_zero_overlap": true
+      },
+      "verification": {
+        "r2_roundtrip_passed": true,
+        "kernel_canonical_status": "SERVED",
+        "kernel_canonical_code": null,
+        "kernel_lowered_status": "SERVED",
+        "kernel_lowered_code": null,
+        "bridge_accepted": true,
+        "b7b_status": "GOAL_VERIFIED",
+        "b7b_plans_count": 1,
+        "b7b_expanded_states": 4,
+        "b7b_wall_ms": 9.91,
+        "uncached_l0_l4_passed": true,
+        "student_zero_leak": true
+      },
+      "expected_answers": {}
+    },
+    {
+      "case_id": "CGVIS_REF_C3_CONE_AXIAL_AND_VOL",
+      "source_origin": "cgvis_authored_v1",
+      "exposure_classification": "MODEL1_TRAINING_ELIGIBLE",
+      "stratum": "C3_curved_solid",
+      "gap_target": "C3_explicit_plane_axial_section_and_radius_height",
+      "expected_status": "SERVED",
+      "problem_text": "Cho hình nón (G) có bán kính đáy bằng 5a và chiều cao bằng 12a. Mặt phẳng (Q) đi qua trục của hình nón cắt hình nón theo một tam giác. Hãy tìm thể tích của khối nón (G).",
+      "text_sha256": "3dad5adbbe1738b71cf19842d18a3165e8221a433866d0a0200b7539ddfaf44c",
+      "canonical_typed_fact_next_v2": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình nón (G) có bán kính đáy bằng 5a và chiều cao bằng 12a. Mặt phẳng (Q) đi qua trục của hình nón cắt hình nón theo một tam giác. Hãy tìm thể tích của khối nón (G).",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "cone",
+            "notation": "(G)",
+            "radius": "5a",
+            "height": "12a",
+            "quote": "Cho hình nón (G) có bán kính đáy bằng 5a và chiều cao bằng 12a"
+          }
+        ],
+        "premises": [],
+        "relations": [],
+        "derived_sections": [
+          {
+            "section_id": "sec",
+            "target_solid_id": "s1",
+            "plane_kind": "axial_section",
+            "plane_name": "Q",
+            "quote": "Mặt phẳng (Q) đi qua trục của hình nón cắt hình nón theo một tam giác"
+          }
+        ],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình nón (G) có bán kính đáy bằng 5a và chiều cao bằng 12a"
+          },
+          {
+            "goal_id": "sg2",
+            "kind": "construct_plane_section",
+            "target_section_id": "sec",
+            "quote": "Mặt phẳng (Q) đi qua trục của hình nón cắt hình nón theo một tam giác"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "volume",
+            "target": {
+              "solid_id": "s1"
+            },
+            "solid_id": "s1",
+            "quote": "Hãy tìm thể tích của khối nón (G)"
+          }
+        ]
+      },
+      "r2_wire": {
+        "v": "r2",
+        "s": [
+          [
+            0,
+            "cone",
+            "s1",
+            "(G)",
+            "5a",
+            "12a"
+          ]
+        ],
+        "x": [
+          [
+            1,
+            "s1",
+            "axial_section",
+            "sec",
+            "Q"
+          ]
+        ],
+        "g": [
+          [
+            1,
+            "construct_plane_section",
+            "sg2",
+            "sec"
+          ]
+        ],
+        "m": [
+          [
+            2,
+            "s1",
+            "volume",
+            "q1",
+            "s1"
+          ]
+        ]
+      },
+      "overlap_audit": {
+        "overlap_p10": false,
+        "overlap_historical_other": false,
+        "clean_zero_overlap": true
+      },
+      "verification": {
+        "r2_roundtrip_passed": true,
+        "kernel_canonical_status": "SERVED",
+        "kernel_canonical_code": null,
+        "kernel_lowered_status": "SERVED",
+        "kernel_lowered_code": null,
+        "bridge_accepted": true,
+        "b7b_status": "GOAL_VERIFIED",
+        "b7b_plans_count": 1,
+        "b7b_expanded_states": 1,
+        "b7b_wall_ms": 1.8,
+        "uncached_l0_l4_passed": true,
+        "student_zero_leak": true
+      },
+      "expected_answers": {
+        "q1": "100πa³"
+      }
+    },
+    {
+      "case_id": "CGVIS_REF_C3_CYLINDER_AXIAL_VOL_AREA",
+      "source_origin": "cgvis_authored_v1",
+      "exposure_classification": "MODEL1_TRAINING_ELIGIBLE",
+      "stratum": "C3_curved_solid",
+      "gap_target": "C3_cylinder_axial_section_multigoal",
+      "expected_status": "SERVED",
+      "problem_text": "Xét hình trụ (W) có bán kính đáy bằng 6 và chiều cao bằng 10. Mặt phẳng (R) đi qua trục của hình trụ cắt hình trụ theo một hình chữ nhật. Xác định thể tích của khối trụ (W). Xác định diện tích toàn phần của hình trụ (W).",
+      "text_sha256": "898844ae008403e948ca77cbbee279bd466c565dc77efb323ea52c2ad819636f",
+      "canonical_typed_fact_next_v2": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Xét hình trụ (W) có bán kính đáy bằng 6 và chiều cao bằng 10. Mặt phẳng (R) đi qua trục của hình trụ cắt hình trụ theo một hình chữ nhật. Xác định thể tích của khối trụ (W). Xác định diện tích toàn phần của hình trụ (W).",
+        "length_unit": "1",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "cylinder",
+            "notation": "(W)",
+            "radius": "6",
+            "height": "10",
+            "quote": "Xét hình trụ (W) có bán kính đáy bằng 6 và chiều cao bằng 10"
+          }
+        ],
+        "premises": [],
+        "relations": [],
+        "derived_sections": [
+          {
+            "section_id": "sec",
+            "target_solid_id": "s1",
+            "plane_kind": "axial_section",
+            "plane_name": "R",
+            "quote": "Mặt phẳng (R) đi qua trục của hình trụ cắt hình trụ theo một hình chữ nhật"
+          }
+        ],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Xét hình trụ (W) có bán kính đáy bằng 6 và chiều cao bằng 10"
+          },
+          {
+            "goal_id": "sg2",
+            "kind": "construct_plane_section",
+            "target_section_id": "sec",
+            "quote": "Mặt phẳng (R) đi qua trục của hình trụ cắt hình trụ theo một hình chữ nhật"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "volume",
+            "target": {
+              "solid_id": "s1"
+            },
+            "solid_id": "s1",
+            "quote": "Xác định thể tích của khối trụ (W)"
+          },
+          {
+            "goal_id": "q2",
+            "kind": "measurement",
+            "goal_type": "area",
+            "target": {
+              "solid": "s1"
+            },
+            "solid_id": "s1",
+            "quote": "Xác định diện tích toàn phần của hình trụ (W)"
+          }
+        ]
+      },
+      "r2_wire": {
+        "v": "r2",
+        "s": [
+          [
+            0,
+            "cylinder",
+            "s1",
+            "(W)",
+            "6",
+            "10"
+          ]
+        ],
+        "x": [
+          [
+            1,
+            "s1",
+            "axial_section",
+            "sec",
+            "R"
+          ]
+        ],
+        "g": [
+          [
+            1,
+            "construct_plane_section",
+            "sg2",
+            "sec"
+          ]
+        ],
+        "m": [
+          [
+            2,
+            "s1",
+            "volume",
+            "q1",
+            "s1"
+          ],
+          [
+            3,
+            "s1",
+            "area",
+            "q2",
+            "s1"
+          ]
+        ]
+      },
+      "overlap_audit": {
+        "overlap_p10": false,
+        "overlap_historical_other": false,
+        "clean_zero_overlap": true
+      },
+      "verification": {
+        "r2_roundtrip_passed": true,
+        "kernel_canonical_status": "SERVED",
+        "kernel_canonical_code": null,
+        "kernel_lowered_status": "SERVED",
+        "kernel_lowered_code": null,
+        "bridge_accepted": true,
+        "b7b_status": "GOAL_VERIFIED",
+        "b7b_plans_count": 1,
+        "b7b_expanded_states": 1,
+        "b7b_wall_ms": 2.47,
+        "uncached_l0_l4_passed": true,
+        "student_zero_leak": true
+      },
+      "expected_answers": {
+        "q1": "360π",
+        "q2": "192π"
+      }
+    },
+    {
+      "case_id": "CGVIS_REF_C3_CYLINDER_LAT_SURFACE",
+      "source_origin": "cgvis_authored_v1",
+      "exposure_classification": "MODEL1_TRAINING_ELIGIBLE",
+      "stratum": "C3_curved_solid",
+      "gap_target": "C3_cylinder_lateral_and_total_area",
+      "expected_status": "SERVED",
+      "problem_text": "Cho hình trụ (J) có bán kính đáy bằng 4a và chiều cao bằng 9a. Hãy tìm diện tích xung quanh của hình trụ (J). Hãy tìm diện tích toàn phần của hình trụ (J).",
+      "text_sha256": "a806f61dd8d668dec3a2fe7df9513570c972ee2ad7c946895df2dd2fb06a7ce8",
+      "canonical_typed_fact_next_v2": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình trụ (J) có bán kính đáy bằng 4a và chiều cao bằng 9a. Hãy tìm diện tích xung quanh của hình trụ (J). Hãy tìm diện tích toàn phần của hình trụ (J).",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "cylinder",
+            "notation": "(J)",
+            "radius": "4a",
+            "height": "9a",
+            "quote": "Cho hình trụ (J) có bán kính đáy bằng 4a và chiều cao bằng 9a"
+          }
+        ],
+        "premises": [],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình trụ (J) có bán kính đáy bằng 4a và chiều cao bằng 9a"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "lateral_area",
+            "target": {
+              "solid": "s1"
+            },
+            "solid_id": "s1",
+            "quote": "Hãy tìm diện tích xung quanh của hình trụ (J)"
+          },
+          {
+            "goal_id": "q2",
+            "kind": "measurement",
+            "goal_type": "area",
+            "target": {
+              "solid": "s1"
+            },
+            "solid_id": "s1",
+            "quote": "Hãy tìm diện tích toàn phần của hình trụ (J)"
+          }
+        ]
+      },
+      "r2_wire": {
+        "v": "r2",
+        "s": [
+          [
+            0,
+            "cylinder",
+            "s1",
+            "(J)",
+            "4a",
+            "9a"
+          ]
+        ],
+        "m": [
+          [
+            1,
+            "s1",
+            "lateral_area",
+            "q1",
+            "s1"
+          ],
+          [
+            2,
+            "s1",
+            "area",
+            "q2",
+            "s1"
+          ]
+        ]
+      },
+      "overlap_audit": {
+        "overlap_p10": false,
+        "overlap_historical_other": false,
+        "clean_zero_overlap": true
+      },
+      "verification": {
+        "r2_roundtrip_passed": true,
+        "kernel_canonical_status": "SERVED",
+        "kernel_canonical_code": null,
+        "kernel_lowered_status": "SERVED",
+        "kernel_lowered_code": null,
+        "bridge_accepted": true,
+        "b7b_status": "GOAL_VERIFIED",
+        "b7b_plans_count": 1,
+        "b7b_expanded_states": 1,
+        "b7b_wall_ms": 2.39,
+        "uncached_l0_l4_passed": true,
+        "student_zero_leak": true
+      },
+      "expected_answers": {
+        "q1": "72πa²",
+        "q2": "104πa²"
+      }
+    },
+    {
+      "case_id": "CGVIS_REF_C3_CONE_VOL_LAT",
+      "source_origin": "cgvis_authored_v1",
+      "exposure_classification": "MODEL1_TRAINING_ELIGIBLE",
+      "stratum": "C3_curved_solid",
+      "gap_target": "C3_cone_volume_plus_lateral_area",
+      "expected_status": "SERVED",
+      "problem_text": "Xét hình nón (H) có bán kính đáy bằng 8 và chiều cao bằng 15. Hãy tìm thể tích của khối nón (H). Hãy tìm diện tích xung quanh của hình nón (H).",
+      "text_sha256": "536e93ac4acfa06d7efa43d56026dca4a00a82b05353ae147657bb5f8970de7f",
+      "canonical_typed_fact_next_v2": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Xét hình nón (H) có bán kính đáy bằng 8 và chiều cao bằng 15. Hãy tìm thể tích của khối nón (H). Hãy tìm diện tích xung quanh của hình nón (H).",
+        "length_unit": "1",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "cone",
+            "notation": "(H)",
+            "radius": "8",
+            "height": "15",
+            "quote": "Xét hình nón (H) có bán kính đáy bằng 8 và chiều cao bằng 15"
+          }
+        ],
+        "premises": [],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Xét hình nón (H) có bán kính đáy bằng 8 và chiều cao bằng 15"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "volume",
+            "target": {
+              "solid_id": "s1"
+            },
+            "solid_id": "s1",
+            "quote": "Hãy tìm thể tích của khối nón (H)"
+          },
+          {
+            "goal_id": "q2",
+            "kind": "measurement",
+            "goal_type": "lateral_area",
+            "target": {
+              "solid": "s1"
+            },
+            "solid_id": "s1",
+            "quote": "Hãy tìm diện tích xung quanh của hình nón (H)"
+          }
+        ]
+      },
+      "r2_wire": {
+        "v": "r2",
+        "s": [
+          [
+            0,
+            "cone",
+            "s1",
+            "(H)",
+            "8",
+            "15"
+          ]
+        ],
+        "m": [
+          [
+            1,
+            "s1",
+            "volume",
+            "q1",
+            "s1"
+          ],
+          [
+            2,
+            "s1",
+            "lateral_area",
+            "q2",
+            "s1"
+          ]
+        ]
+      },
+      "overlap_audit": {
+        "overlap_p10": false,
+        "overlap_historical_other": false,
+        "clean_zero_overlap": true
+      },
+      "verification": {
+        "r2_roundtrip_passed": true,
+        "kernel_canonical_status": "SERVED",
+        "kernel_canonical_code": null,
+        "kernel_lowered_status": "SERVED",
+        "kernel_lowered_code": null,
+        "bridge_accepted": true,
+        "b7b_status": "GOAL_VERIFIED",
+        "b7b_plans_count": 1,
+        "b7b_expanded_states": 1,
+        "b7b_wall_ms": 2.53,
+        "uncached_l0_l4_passed": true,
+        "student_zero_leak": true
+      },
+      "expected_answers": {
+        "q1": "320π",
+        "q2": "136π"
+      }
+    },
+    {
+      "case_id": "CGVIS_REF_C3_SPHERE_VOL_AREA",
+      "source_origin": "cgvis_authored_v1",
+      "exposure_classification": "MODEL1_TRAINING_ELIGIBLE",
+      "stratum": "C3_curved_solid",
+      "gap_target": "C3_sphere_volume_and_area",
+      "expected_status": "SERVED",
+      "problem_text": "Xét mặt cầu (B) có bán kính bằng 6a. Hãy tính thể tích của khối cầu (B). Hãy tính diện tích của mặt cầu (B).",
+      "text_sha256": "770a5971d439711f4413cbd2473269700ce9acc07c19f74241430376b8a70fcf",
+      "canonical_typed_fact_next_v2": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Xét mặt cầu (B) có bán kính bằng 6a. Hãy tính thể tích của khối cầu (B). Hãy tính diện tích của mặt cầu (B).",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "sphere",
+            "notation": "(B)",
+            "radius": "6a",
+            "quote": "Xét mặt cầu (B) có bán kính bằng 6a"
+          }
+        ],
+        "premises": [],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Xét mặt cầu (B) có bán kính bằng 6a"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "volume",
+            "target": {
+              "solid_id": "s1"
+            },
+            "solid_id": "s1",
+            "quote": "Hãy tính thể tích của khối cầu (B)"
+          },
+          {
+            "goal_id": "q2",
+            "kind": "measurement",
+            "goal_type": "area",
+            "target": {
+              "solid": "s1"
+            },
+            "solid_id": "s1",
+            "quote": "Hãy tính diện tích của mặt cầu (B)"
+          }
+        ]
+      },
+      "r2_wire": {
+        "v": "r2",
+        "s": [
+          [
+            0,
+            "sphere",
+            "s1",
+            "(B)",
+            "6a",
+            ""
+          ]
+        ],
+        "m": [
+          [
+            1,
+            "s1",
+            "volume",
+            "q1",
+            "s1"
+          ],
+          [
+            2,
+            "s1",
+            "area",
+            "q2",
+            "s1"
+          ]
+        ]
+      },
+      "overlap_audit": {
+        "overlap_p10": false,
+        "overlap_historical_other": false,
+        "clean_zero_overlap": true
+      },
+      "verification": {
+        "r2_roundtrip_passed": true,
+        "kernel_canonical_status": "SERVED",
+        "kernel_canonical_code": null,
+        "kernel_lowered_status": "SERVED",
+        "kernel_lowered_code": null,
+        "bridge_accepted": true,
+        "b7b_status": "GOAL_VERIFIED",
+        "b7b_plans_count": 1,
+        "b7b_expanded_states": 1,
+        "b7b_wall_ms": 1.83,
+        "uncached_l0_l4_passed": true,
+        "student_zero_leak": true
+      },
+      "expected_answers": {
+        "q1": "288πa³",
+        "q2": "144πa²"
+      }
+    },
+    {
+      "case_id": "CGVIS_REF_S4_NEG_MISSING_DIM",
+      "source_origin": "cgvis_authored_v1",
+      "exposure_classification": "MODEL1_TRAINING_ELIGIBLE",
+      "stratum": "S4_hard_negative",
+      "gap_target": "S4_structured_missing_dimension_refusal",
+      "expected_status": "REFUSED",
+      "problem_text": "Cho một hình chóp M.NPQR. MN vuông góc với (NPQR). Đáy NPQR là hình vuông cạnh 5a. Hãy tính thể tích hình chóp M.NPQR.",
+      "text_sha256": "b37c72a9dc581aa5d58140daae0c03ed3f49edbf58a6e46a5f7232223fbf8c8a",
+      "canonical_typed_fact_next_v2": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho một hình chóp M.NPQR. MN vuông góc với (NPQR). Đáy NPQR là hình vuông cạnh 5a. Hãy tính thể tích hình chóp M.NPQR.",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "pyramid",
+            "notation": "M.NPQR",
+            "quote": "Cho một hình chóp M.NPQR"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "perpendicular_line_plane",
+            "args": {
+              "line": [
+                "M",
+                "N"
+              ],
+              "plane": [
+                "N",
+                "P",
+                "Q",
+                "R"
+              ]
+            },
+            "quote": "MN vuông góc với (NPQR)",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "regular_polygon",
+            "args": {
+              "vertices": [
+                "N",
+                "P",
+                "Q",
+                "R"
+              ],
+              "side": "5a"
+            },
+            "quote": "Đáy NPQR là hình vuông cạnh 5a",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho một hình chóp M.NPQR"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "volume",
+            "target": {
+              "solid_id": "s1"
+            },
+            "solid_id": "s1",
+            "quote": "Hãy tính thể tích hình chóp M.NPQR"
+          }
+        ]
+      },
+      "r2_wire": {
+        "v": "r2",
+        "s": [
+          [
+            0,
+            "pyramid",
+            "s1",
+            "M.NPQR"
+          ]
+        ],
+        "p": [
+          [
+            1,
+            "s1",
+            "perpendicular_line_plane",
+            "MN",
+            "NPQR"
+          ],
+          [
+            2,
+            "s1",
+            "regular_polygon",
+            "NPQR",
+            "5a"
+          ]
+        ],
+        "m": [
+          [
+            3,
+            "s1",
+            "volume",
+            "q1",
+            "s1"
+          ]
+        ]
+      },
+      "overlap_audit": {
+        "overlap_p10": false,
+        "overlap_historical_other": false,
+        "clean_zero_overlap": true
+      },
+      "verification": {
+        "r2_roundtrip_passed": true,
+        "kernel_canonical_status": "REFUSED",
+        "kernel_canonical_code": "MISSING_DIMENSION",
+        "kernel_lowered_status": "REFUSED",
+        "kernel_lowered_code": "MISSING_DIMENSION",
+        "expected_refusal_code_matched": true,
+        "bridge_not_reached_fail_closed": true,
+        "student_zero_leak": true
+      },
+      "expected_refusal_codes": [
+        "MISSING_DIMENSION",
+        "UNDERDETERMINED_POINT"
+      ]
+    },
+    {
+      "case_id": "CGVIS_REF_S4_NEG_UNDEFINED_PLANE",
+      "source_origin": "cgvis_authored_v1",
+      "exposure_classification": "MODEL1_TRAINING_ELIGIBLE",
+      "stratum": "S4_hard_negative",
+      "gap_target": "S4_structured_missing_operand_emits_clean_r2_u",
+      "expected_status": "REFUSED",
+      "problem_text": "Trong không gian, xét hình chóp H.UVWX có đáy hình vuông cạnh 5a và đường cao bằng 11a. Dựng thiết diện của khối với mặt phẳng (Z).",
+      "text_sha256": "4d2afad73a83e6fe2e96eb2d4ce6b703cf65bb9f7b3d13d9c41150319793ae43",
+      "canonical_typed_fact_next_v2": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Trong không gian, xét hình chóp H.UVWX có đáy hình vuông cạnh 5a và đường cao bằng 11a. Dựng thiết diện của khối với mặt phẳng (Z).",
+        "unresolved": [
+          {
+            "kind": "missing_operand",
+            "unresolved_id": "u1",
+            "quote": "Dựng thiết diện của khối với mặt phẳng (Z)",
+            "subject_ref": "Z",
+            "missing_roles": [
+              "target_line_or_plane"
+            ]
+          }
+        ]
+      },
+      "r2_wire": {
+        "v": "r2",
+        "u": [
+          [
+            1,
+            "missing_operand",
+            "u1",
+            "Z",
+            [
+              "target_line_or_plane"
+            ]
+          ]
+        ]
+      },
+      "overlap_audit": {
+        "overlap_p10": false,
+        "overlap_historical_other": false,
+        "clean_zero_overlap": true
+      },
+      "verification": {
+        "r2_roundtrip_passed": true,
+        "kernel_canonical_status": "REFUSED",
+        "kernel_canonical_code": "AMBIGUOUS_FACT",
+        "kernel_lowered_status": "REFUSED",
+        "kernel_lowered_code": "AMBIGUOUS_FACT",
+        "expected_refusal_code_matched": true,
+        "bridge_not_reached_fail_closed": true,
+        "student_zero_leak": true
+      },
+      "expected_refusal_codes": [
+        "AMBIGUOUS_FACT",
+        "MISSING_OPERAND"
+      ]
+    },
+    {
+      "case_id": "CGVIS_REF_S4_NEG_AMBIGUOUS_MIDPOINT",
+      "source_origin": "cgvis_authored_v1",
+      "exposure_classification": "MODEL1_TRAINING_ELIGIBLE",
+      "stratum": "S4_hard_negative",
+      "gap_target": "S4_structured_ambiguous_midpoint_emits_clean_r2_u",
+      "expected_status": "REFUSED",
+      "problem_text": "Xét khối chóp K.TUV biết đáy hình vuông cạnh 7a; cạnh bên vuông góc đáy. Gọi E là trung điểm, hãy dựng điểm E.",
+      "text_sha256": "1715d2f1aa8c40385c1fc78d1456c14c813c7b62198ab75f0caa6b28f9b52ef2",
+      "canonical_typed_fact_next_v2": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Xét khối chóp K.TUV biết đáy hình vuông cạnh 7a; cạnh bên vuông góc đáy. Gọi E là trung điểm, hãy dựng điểm E.",
+        "unresolved": [
+          {
+            "kind": "ambiguous",
+            "unresolved_id": "u1",
+            "quote": "Gọi E là trung điểm, hãy dựng điểm E",
+            "missing_roles": [
+              "goal_object"
+            ]
+          }
+        ]
+      },
+      "r2_wire": {
+        "v": "r2",
+        "u": [
+          [
+            2,
+            "ambiguous",
+            "u1",
+            "",
+            [
+              "goal_object"
+            ]
+          ]
+        ]
+      },
+      "overlap_audit": {
+        "overlap_p10": false,
+        "overlap_historical_other": false,
+        "clean_zero_overlap": true
+      },
+      "verification": {
+        "r2_roundtrip_passed": true,
+        "kernel_canonical_status": "REFUSED",
+        "kernel_canonical_code": "AMBIGUOUS_FACT",
+        "kernel_lowered_status": "REFUSED",
+        "kernel_lowered_code": "AMBIGUOUS_FACT",
+        "expected_refusal_code_matched": true,
+        "bridge_not_reached_fail_closed": true,
+        "student_zero_leak": true
+      },
+      "expected_refusal_codes": [
+        "AMBIGUOUS_FACT"
+      ]
+    },
+    {
+      "case_id": "CGVIS_REF_S4_NEG_UNSUPPORTED_SURFACE",
+      "source_origin": "cgvis_authored_v1",
+      "exposure_classification": "MODEL1_TRAINING_ELIGIBLE",
+      "stratum": "S4_hard_negative",
+      "gap_target": "S4_structured_unsupported_surface_emits_clean_r2_u",
+      "expected_status": "REFUSED",
+      "problem_text": "Cho một paraboloit tròn xoay (Y) có tham số 7a, hãy tính thể tích của (Y).",
+      "text_sha256": "972690a8088adfb1dfc1e5ec9a2eaf5767c22024b449322e3612dfd6c6178806",
+      "canonical_typed_fact_next_v2": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho một paraboloit tròn xoay (Y) có tham số 7a, hãy tính thể tích của (Y).",
+        "unresolved": [
+          {
+            "kind": "unsupported",
+            "unresolved_id": "u1",
+            "quote": "Cho một paraboloit tròn xoay (Y) có tham số 7a, hãy tính thể tích của (Y)",
+            "missing_roles": [
+              "solid_notation"
+            ]
+          }
+        ]
+      },
+      "r2_wire": {
+        "v": "r2",
+        "u": [
+          [
+            0,
+            "unsupported",
+            "u1",
+            "",
+            [
+              "solid_notation"
+            ]
+          ]
+        ]
+      },
+      "overlap_audit": {
+        "overlap_p10": false,
+        "overlap_historical_other": false,
+        "clean_zero_overlap": true
+      },
+      "verification": {
+        "r2_roundtrip_passed": true,
+        "kernel_canonical_status": "REFUSED",
+        "kernel_canonical_code": "OUT_OF_SCOPE",
+        "kernel_lowered_status": "REFUSED",
+        "kernel_lowered_code": "OUT_OF_SCOPE",
+        "expected_refusal_code_matched": true,
+        "bridge_not_reached_fail_closed": true,
+        "student_zero_leak": true
+      },
+      "expected_refusal_codes": [
+        "UNSUPPORTED_CAPABILITY",
+        "OUT_OF_SCOPE",
+        "CURVED_WORDING_UNSUPPORTED",
+        "FACT_INCOMPLETE",
+        "NO_GOALS",
+        "AMBIGUOUS_FACT"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+# Primary-Source Research-Gap Verification & Literature Corrections (`SRFRA Phase H`)
+- **Verification Date (UTC):** `2026-12-06T06:29:17.058654+00:00`
+- **Subsystem Terminology:** `Learning-Guided Symbolic Construction Planning` (`M0 + Exact Kernel`) guided by `Rel98` (`98-feature linear ranking policy`, `architecture.hidden = 0`) inside Axo's overall *Neuro-Symbolic* architecture (`Model 1` + `M0/Model 2`).
+
+## H1–H2. Primary-Source Corrections vs CPSEQ
+1. **Corrected Wrong URL (`xu09b.html` -> `xu09c.html`):** Verified live that `https://jmlr.org/papers/v10/xu09b.html` is *Robustness and Regularization of Support Vector Machines*, whereas **`https://jmlr.org/papers/v10/xu09c.html`** (`http_status = 200`, title match = `True`) is **Xu, Fern & Yoon (2009), *Learning Linear Ranking Functions for Beam Search with Application to Planning*, JMLR 10:1571–1610**.
+2. **Corrected Open-Access Availability (`Garrett 2016`, `iGeoTutor 2015`):** Verified **Garrett, Kaelbling & Lozano-Pérez (IJCAI 2016)** directly via open preprint **`arXiv:1608.01302`** (`atom_status=200`, title match = `True`, verification = `FULL_TEXT_HTML_VERIFIED`), and verified **Wang & Su (IJCAI 2015, `iGeoTutor`)** via OpenAlex **`W2282070325`** (`status=200`, title=`Automated geometry theorem proving for human-readable proofs`, open PDF=`https://www.ijcai.org/Proceedings/15/Papers/172.pdf`) + DBLP **`conf/ijcai/WangS15a`** (`status=202`, `dblp_title_matched=False`). Direct TLS fetch to `ijcai.org` from this host timed out/reset (`direct_ijcai_pdf_status=-1`), so `full_text_parsed_locally=False` is explicitly disclosed.
+3. **Crossref Metadata for AlphaGeometry (Nature 2024):** DOI `10.1038/s41586-023-06747-5` -> status `200`, `Solving olympiad geometry without human demonstrations` (Nature 2024, title match = `True`). Full PDF behind Nature subscription noted.
+4. **All 9 Core arXiv HTML Manuscripts + `arXiv:1608.01302` Checked with Title-to-ID Verification:**
+   - `AlphaGeometry2` (`arXiv:2502.03544`): title=`Gold-medalist Performance in Solving Olympiad Geometry with AlphaGeometry2`, title_match=`True`, level=`FULL_TEXT_HTML_VERIFIED`
+   - `TongGeometry` (`arXiv:2412.10673`): title=`Proposing and solving olympiad geometry with guided tree search`, title_match=`True`, level=`FULL_TEXT_HTML_VERIFIED`
+   - `Geoint-R1` (`arXiv:2508.03173`): title=`Geoint-R1: Formalizing Multimodal Geometric Reasoning with Dynamic Auxiliary Constructions`, title_match=`True`, level=`FULL_TEXT_HTML_VERIFIED`
+   - `SolidGeo` (`arXiv:2505.21177`): title=`SOLIDGEO: Measuring Multimodal Spatial Math Reasoning in Solid Geometry`, title_match=`True`, level=`FULL_TEXT_HTML_VERIFIED`
+   - `Hilbert-Geo` (`arXiv:2605.16385`): title=`Hilbert-Geo: Solving Solid Geometric Problems by Neural-Symbolic Reasoning`, title_match=`True`, level=`FULL_TEXT_HTML_VERIFIED`
+   - `Omni-Geo` (`arXiv:2610.04280`): title=`Dense Neuro-Symbolic Reasoning in a Unified Geometry State`, title_match=`True`, level=`FULL_TEXT_HTML_VERIFIED`
+   - `NeSyGeo` (`arXiv:2505.17121`): title=`NeSyGeo: A Neuro-Symbolic Framework for Multimodal Geometric Reasoning Data Generation`, title_match=`True`, level=`FULL_TEXT_HTML_VERIFIED`
+   - `AGPT` (`arXiv:1711.07154`): title=`Interactive, Intelligent Tutoring for Auxiliary Constructions in Geometry Proofs`, title_match=`True`, level=`FULL_TEXT_HTML_VERIFIED`
+   - `GeoGebra_Discovery_Context` (`arXiv:2201.07362`): title=`GeoGebra Discovery in Context`, title_match=`True`, level=`FULL_TEXT_HTML_VERIFIED`
+   - `Garrett2016` (`arXiv:1608.01302`): title=`Learning to Rank for Synthesizing Planning Heuristics`, title_match=`True`, level=`FULL_TEXT_HTML_VERIFIED`
+
+## H3–H5. Strongest Counterevidence, Methodological Narrowing & Fair Comparison
+- **Counterevidence Prior Art (Cannot Be Claimed New):**
+  1. *Linear pairwise ranking over structured forward-search states:* Established prior art in **Xu, Fern & Yoon (JMLR 2009)** and **Garrett, Kaelbling & Lozano-Pérez (IJCAI 2016, arXiv:1608.01302)**.
+  2. *3D neuro-symbolic geometric solving with auxiliary constructions & formal verification:* **Geoint-R1 (2025, arXiv:2508.03173)**, **Hilbert-Geo (2026, arXiv:2605.16385)**, and **Omni-Geo (2026, arXiv:2610.04280)** already address 3D solid geometry with auxiliary reasoning and verified formalization (`Lean 4`, `CDL`, `GeoLib`).
+  3. *Step-by-step educational auxiliary-construction tutoring:* **iGeoTutor (IJCAI 2015)** & **AGPT (2017, arXiv:1711.07154)** already pioneered interactive auxiliary discovery without exposing full proofs directly (in 2D, with human pilot `n=78`), while **GeoGebra Discovery (`arXiv:2201.07362`)** embeds symbolic ATP inside interactive educational DGS.
+- **Unfair Cross-Hardware/Task Comparison Prohibition (`H5`):** CPSEQ/SRFRA millisecond runtimes on verified structured SS2 inputs MUST NOT be compared directly against AlphaGeometry2 / TongGeometry / Geoint-R1 / Hilbert-Geo solver wall times, because Olympiad proof complexity, NL/image multimodal parsing, verifier kernels (`Lean 4` vs exact `Fraction`/`Radical`), hardware (multi-GPU vs 1-process CPU), and educational output contracts differ fundamentally.
+- **Refined Contribution (`H3` & `H7` Verdicts):** Within reviewed scope, Axo SS2 narrows its methodological novelty specifically to **integrating target-resolved AND/OR prerequisite planning on an exact rational/Gram 3D kernel with bounded linear ranking (`Rel98`, `hidden=0`), commutative-folded Stage-B multi-strategy equivalence (`W128` + `canonical_method_signature_v2`), and verified uncached `student-construction-bundle/1` answer-free simulation**.
+- **Issued Literature Verdicts:** **`RESEARCH_GAP_SUPPORTED_WITHIN_REVIEWED_SCOPE`** and **`SCIENTIFIC_NOVELTY_PARTIALLY_ESTABLISHED`**.

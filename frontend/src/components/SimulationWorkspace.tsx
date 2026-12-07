@@ -641,13 +641,30 @@ export function AxoWorkspaceV62({
     return cleanTitle || cleanStatement ? `inline:${cleanTitle}|${cleanStatement}` : "";
   }, [readOnlyShared, sharedMeta?.shareId, activeSampleId, activeHistoryId, tieuDe, de]);
 
+  const validPlans = useMemo(
+    () => extractValidAlternativePlans(alternativePlans),
+    [alternativePlans],
+  );
+  const [activePlanIndex, setActivePlanIndex] = useState(0);
+  const pendingPlanStepResetRef = useRef(false);
+  useEffect(() => {
+    setActivePlanIndex(0);
+  }, [propSceneKhung, alternativePlans]);
+
+  const activePlanIdentity =
+    validPlans.length >= 2
+      ? (validPlans[activePlanIndex]?.proof_graph_id || `plan-${activePlanIndex}`)
+      : "";
+
   const activeEditSessionId = useMemo(
-    () =>
-      buildStepEditSessionId(
-        problemSnapshotKey || (tieuDe ?? "").trim() || "workspace-default",
+    () => {
+      const baseKey = problemSnapshotKey || (tieuDe ?? "").trim() || "workspace-default";
+      return buildStepEditSessionId(
+        activePlanIdentity ? `${baseKey}::${activePlanIdentity}` : baseKey,
         authUser?.id != null ? `u${authUser.id}` : "guest",
-      ),
-    [problemSnapshotKey, tieuDe, authUser?.id],
+      );
+    },
+    [problemSnapshotKey, tieuDe, activePlanIdentity, authUser?.id],
   );
 
   const [editedSceneState, setEditedSceneState] = useState<{
@@ -738,15 +755,6 @@ export function AxoWorkspaceV62({
   const hasActiveEditedScene = Boolean(
     !readOnlyShared && editedSceneState && editedSceneState.sessionId === activeEditSessionId,
   );
-  const validPlans = useMemo(
-    () => extractValidAlternativePlans(alternativePlans),
-    [alternativePlans],
-  );
-  const [activePlanIndex, setActivePlanIndex] = useState(0);
-  const pendingPlanStepResetRef = useRef(false);
-  useEffect(() => {
-    setActivePlanIndex(0);
-  }, [propSceneKhung, alternativePlans]);
   const sceneKhung = hasActiveEditedScene
     ? editedSceneState!.scene
     : (validPlans[activePlanIndex]?.scene3d ?? propSceneKhung);
@@ -4442,26 +4450,27 @@ export function AxoWorkspaceV62({
                 <span className="dock-sec-title" id="dock-steps-heading">
                   CÁC BƯỚC DỰNG HÌNH
                 </span>
-                <span className="dock-steps-progress-tag" id="dock-steps-counter">
-                  {`Bước ${buocHinh + 1}/${tong}`}
-                </span>
-              </div>
-              {!hasActiveEditedScene && validPlans.length >= 2 && (
-                <div style={{ padding: "4px 0 8px 0" }}>
-                  <ConstructionPlanSwitcher
-                    plans={validPlans}
-                    activePlanIndex={activePlanIndex}
-                    onSelectPlan={(idx) => {
-                      pendingPlanStepResetRef.current = true;
-                      setActivePlanIndex(idx);
-                      setTt((prevState) => ({ ...prevState, current_step: 0, selected_id: null }));
-                      setDangPhat(false);
-                      setExpandedEvidenceStep(null);
-                    }}
-                    compact
-                  />
+                <div className="dock-sec-head-meta">
+                  {!hasActiveEditedScene && validPlans.length >= 2 && (
+                    <ConstructionPlanSwitcher
+                      plans={validPlans}
+                      activePlanIndex={activePlanIndex}
+                      onSelectPlan={(idx) => {
+                        pendingPlanStepResetRef.current = true;
+                        setActivePlanIndex(idx);
+                        setTt((prevState) => ({ ...prevState, current_step: 0, selected_id: null }));
+                        setDangPhat(false);
+                        setExpandedEvidenceStep(null);
+                        setFitToken((n) => n + 1);
+                      }}
+                      compact
+                    />
+                  )}
+                  <span className="dock-steps-progress-tag" id="dock-steps-counter">
+                    {`Bước ${buocHinh + 1}/${tong}`}
+                  </span>
                 </div>
-              )}
+              </div>
                 <>
                   <ul
                     ref={stepsListRef}
@@ -4705,26 +4714,6 @@ export function AxoWorkspaceV62({
                       );
                     })}
                   </ul>
-                  {presentationPolicy.showDiagnosticNotice && pedPlan.goalCompletion.status !== "reached" && (
-                    <div
-                      className={`dock-goal-summary is-${pedPlan.goalCompletion.status}`}
-                      id="dock-goal-summary"
-                      data-goal-status={pedPlan.goalCompletion.status}
-                      data-goal-kind={pedPlan.goalCompletion.primaryKind}
-                    >
-                      <div className="dock-goal-head">
-                        <span className="dock-goal-title">MỤC TIÊU BÀI TOÁN</span>
-                        <span className={`dock-goal-status-pill is-${pedPlan.goalCompletion.status}`}>
-                          {pedPlan.goalCompletion.status === "missing_goal_output"
-                              ? "Chưa đủ kết quả mục tiêu"
-                              : "Chưa đủ chứng cứ nhất quán"}
-                        </span>
-                      </div>
-                      <div className="dock-goal-detail">
-                        <MathDisplay text={pedPlan.goalCompletion.detail} />
-                      </div>
-                    </div>
-                  )}
                 </>
             </div>
             )}

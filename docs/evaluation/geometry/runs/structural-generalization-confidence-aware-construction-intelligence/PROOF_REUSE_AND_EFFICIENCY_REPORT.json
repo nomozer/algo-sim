@@ -1,0 +1,80 @@
+{
+  "schema_version": "sgcci-proof-reuse-and-efficiency-report/1",
+  "generated_at_utc": "2026-12-04T06:50:21.230420+00:00",
+  "corpus": "AGCI_ALL_240",
+  "max_cache_entries_per_search": 2048,
+  "replay_parity_mismatches": 0,
+  "runs": {
+    "uncached_replay": {
+      "cases": 240,
+      "solved_valid": 206,
+      "neg_refused": 34,
+      "ver_cache_hits": 0,
+      "ver_cache_misses": 0,
+      "cache_hit_rate": 0.0,
+      "process_cpu_s": 13.1719,
+      "search_wall_mean_ms": 29.009,
+      "search_wall_p95_ms": 121.642,
+      "bundle_wall_mean_ms": 53.839,
+      "bundle_wall_p95_ms": 191.61,
+      "timer_sums_ms": {
+        "exact_verify_ms": 2219.69,
+        "graph_compile_ms": 104.68,
+        "independent_replay_ms": 1778.47,
+        "presentation_and_scene3d_ms": 3983.44,
+        "serialization_ms": 165.31,
+        "wall_ms": 6962.09
+      },
+      "memory_before": {
+        "status": "OK",
+        "working_set_mib": 89.789,
+        "peak_working_set_mib": 100.777,
+        "private_mib": 79.078
+      },
+      "memory_after": {
+        "status": "OK",
+        "working_set_mib": 104.398,
+        "peak_working_set_mib": 104.398,
+        "private_mib": 95.328
+      },
+      "delta_working_set_mib": 14.609,
+      "peak_working_set_mib": 104.398
+    },
+    "hardened_bounded_cache_2048": {
+      "cases": 240,
+      "solved_valid": 206,
+      "neg_refused": 34,
+      "ver_cache_hits": 1870,
+      "ver_cache_misses": 1140,
+      "cache_hit_rate": 0.6213,
+      "process_cpu_s": 12.7969,
+      "search_wall_mean_ms": 27.827,
+      "search_wall_p95_ms": 116.862,
+      "bundle_wall_mean_ms": 52.055,
+      "bundle_wall_p95_ms": 167.274,
+      "timer_sums_ms": {
+        "exact_verify_ms": 1853.19,
+        "graph_compile_ms": 100.23,
+        "independent_replay_ms": 1774.94,
+        "presentation_and_scene3d_ms": 3897.09,
+        "serialization_ms": 169.23,
+        "wall_ms": 6678.51
+      },
+      "memory_before": {
+        "status": "OK",
+        "working_set_mib": 104.402,
+        "peak_working_set_mib": 104.402,
+        "private_mib": 95.328
+      },
+      "memory_after": {
+        "status": "OK",
+        "working_set_mib": 105.281,
+        "peak_working_set_mib": 105.281,
+        "private_mib": 95.328
+      },
+      "delta_working_set_mib": 0.879,
+      "peak_working_set_mib": 105.281
+    }
+  },
+  "verdict": "HARDENED_REPLAY_CACHE_PARITY_AND_BOUND_VERIFIED"
+}

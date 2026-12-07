@@ -1,0 +1,2569 @@
+{
+  "schema_version": "cpseq-counterfactual-supervision-receipts/1",
+  "oracle_mode": "PURE_M0_CPSEQ_NO_POLICY_GUIDE",
+  "class_6_counts": {
+    "SHORTENS_TO_GOAL": 32,
+    "NON_GOAL_DISTRACTOR": 47,
+    "DEAD_END_OR_UNSOLVED": 10,
+    "LENGTHENS_SOLVABLE": 4,
+    "NEUTRAL_SOLVABLE": 59
+  },
+  "groups": [
+    {
+      "case_id": "P75_01_dpp_rect_pyr",
+      "domain": "polyhedral_dev",
+      "depth": 0,
+      "min_remaining_steps": 0,
+      "goal_kinds": [
+        "distance_point_plane"
+      ],
+      "n_candidates": 3,
+      "rel98_scores": [
+        1.95142,
+        -19.662191,
+        -10.175697
+      ],
+      "candidates": [
+        {
+          "cand_idx": 0,
+          "op": "op.project_point_to_plane",
+          "solved": true,
+          "status": "IMMEDIATE_GOAL",
+          "steps_via_c": 1,
+          "remaining_steps": 0,
+          "child_exp": 1,
+          "used_in_closure": true,
+          "class_6": "SHORTENS_TO_GOAL"
+        },
+        {
+          "cand_idx": 1,
+          "op": "op.project_point_to_line",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 1,
+          "remaining_steps": 1,
+          "child_exp": 3,
+          "used_in_closure": false,
+          "class_6": "NON_GOAL_DISTRACTOR"
+        },
+        {
+          "cand_idx": 2,
+          "op": "op.triangle_orthocenter",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 1,
+          "remaining_steps": 1,
+          "child_exp": 3,
+          "used_in_closure": false,
+          "class_6": "NON_GOAL_DISTRACTOR"
+        }
+      ]
+    },
+    {
+      "case_id": "P75_02_dpp_rtri_pyr",
+      "domain": "polyhedral_dev",
+      "depth": 0,
+      "min_remaining_steps": 0,
+      "goal_kinds": [
+        "distance_point_plane"
+      ],
+      "n_candidates": 3,
+      "rel98_scores": [
+        1.95142,
+        -19.662191,
+        -6.098989
+      ],
+      "candidates": [
+        {
+          "cand_idx": 0,
+          "op": "op.project_point_to_plane",
+          "solved": true,
+          "status": "IMMEDIATE_GOAL",
+          "steps_via_c": 1,
+          "remaining_steps": 0,
+          "child_exp": 1,
+          "used_in_closure": true,
+          "class_6": "SHORTENS_TO_GOAL"
+        },
+        {
+          "cand_idx": 1,
+          "op": "op.project_point_to_line",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 1,
+          "remaining_steps": 1,
+          "child_exp": 3,
+          "used_in_closure": false,
+          "class_6": "NON_GOAL_DISTRACTOR"
+        },
+        {
+          "cand_idx": 2,
+          "op": "op.triangle_orthocenter",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 1,
+          "remaining_steps": 1,
+          "child_exp": 3,
+          "used_in_closure": false,
+          "class_6": "NON_GOAL_DISTRACTOR"
+        }
+      ]
+    },
+    {
+      "case_id": "P75_04_dpp_regsq",
+      "domain": "polyhedral_dev",
+      "depth": 0,
+      "min_remaining_steps": 0,
+      "goal_kinds": [
+        "distance_point_plane"
+      ],
+      "n_candidates": 6,
+      "rel98_scores": [
+        12.749548,
+        -13.829521,
+        -13.829521,
+        -13.829521,
+        -13.829521,
+        -12.893789
+      ],
+      "candidates": [
+        {
+          "cand_idx": 0,
+          "op": "op.project_point_to_plane",
+          "solved": true,
+          "status": "IMMEDIATE_GOAL",
+          "steps_via_c": 1,
+          "remaining_steps": 0,
+          "child_exp": 1,
+          "used_in_closure": true,
+          "class_6": "SHORTENS_TO_GOAL"
+        },
+        {
+          "cand_idx": 1,
+          "op": "op.project_point_to_line",
+          "solved": false,
+          "status": "SEARCH_RESOURCE_LIMIT",
+          "raw_class": "UNKNOWN_BUDGET_EXHAUSTED",
+          "steps_via_c": null,
+          "child_exp": null,
+          "used_in_closure": false,
+          "class_6": "DEAD_END_OR_UNSOLVED"
+        },
+        {
+          "cand_idx": 2,
+          "op": "op.project_point_to_line",
+          "solved": false,
+          "status": "SEARCH_RESOURCE_LIMIT",
+          "raw_class": "UNKNOWN_BUDGET_EXHAUSTED",
+          "steps_via_c": null,
+          "child_exp": null,
+          "used_in_closure": false,
+          "class_6": "DEAD_END_OR_UNSOLVED"
+        },
+        {
+          "cand_idx": 3,
+          "op": "op.project_point_to_line",
+          "solved": false,
+          "status": "SEARCH_RESOURCE_LIMIT",
+          "raw_class": "UNKNOWN_BUDGET_EXHAUSTED",
+          "steps_via_c": null,
+          "child_exp": null,
+          "used_in_closure": false,
+          "class_6": "DEAD_END_OR_UNSOLVED"
+        },
+        {
+          "cand_idx": 4,
+          "op": "op.project_point_to_line",
+          "solved": false,
+          "status": "SEARCH_RESOURCE_LIMIT",
+          "raw_class": "UNKNOWN_BUDGET_EXHAUSTED",
+          "steps_via_c": null,
+          "child_exp": null,
+          "used_in_closure": false,
+          "class_6": "DEAD_END_OR_UNSOLVED"
+        },
+        {
+          "cand_idx": 5,
+          "op": "op.triangle_orthocenter",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 2,
+          "remaining_steps": 1,
+          "child_exp": 3,
+          "used_in_closure": true,
+          "class_6": "LENGTHENS_SOLVABLE"
+        }
+      ]
+    },
+    {
+      "case_id": "P75_04_dpp_regsq",
+      "domain": "polyhedral_dev",
+      "depth": 1,
+      "min_remaining_steps": 0,
+      "goal_kinds": [
+        "distance_point_plane"
+      ],
+      "n_candidates": 5,
+      "rel98_scores": [
+        13.452321,
+        -13.829521,
+        -13.829521,
+        -13.829521,
+        -13.829521
+      ],
+      "candidates": [
+        {
+          "cand_idx": 0,
+          "op": "op.project_point_to_plane",
+          "solved": true,
+          "status": "IMMEDIATE_GOAL",
+          "steps_via_c": 1,
+          "remaining_steps": 0,
+          "child_exp": 1,
+          "used_in_closure": true,
+          "class_6": "SHORTENS_TO_GOAL"
+        },
+        {
+          "cand_idx": 1,
+          "op": "op.project_point_to_line",
+          "solved": false,
+          "status": "SEARCH_RESOURCE_LIMIT",
+          "raw_class": "UNKNOWN_BUDGET_EXHAUSTED",
+          "steps_via_c": null,
+          "child_exp": null,
+          "used_in_closure": false,
+          "class_6": "DEAD_END_OR_UNSOLVED"
+        },
+        {
+          "cand_idx": 2,
+          "op": "op.project_point_to_line",
+          "solved": false,
+          "status": "SEARCH_RESOURCE_LIMIT",
+          "raw_class": "UNKNOWN_BUDGET_EXHAUSTED",
+          "steps_via_c": null,
+          "child_exp": null,
+          "used_in_closure": false,
+          "class_6": "DEAD_END_OR_UNSOLVED"
+        },
+        {
+          "cand_idx": 3,
+          "op": "op.project_point_to_line",
+          "solved": false,
+          "status": "SEARCH_RESOURCE_LIMIT",
+          "raw_class": "UNKNOWN_BUDGET_EXHAUSTED",
+          "steps_via_c": null,
+          "child_exp": null,
+          "used_in_closure": false,
+          "class_6": "DEAD_END_OR_UNSOLVED"
+        },
+        {
+          "cand_idx": 4,
+          "op": "op.project_point_to_line",
+          "solved": false,
+          "status": "SEARCH_RESOURCE_LIMIT",
+          "raw_class": "UNKNOWN_BUDGET_EXHAUSTED",
+          "steps_via_c": null,
+          "child_exp": null,
+          "used_in_closure": false,
+          "class_6": "DEAD_END_OR_UNSOLVED"
+        }
+      ]
+    },
+    {
+      "case_id": "P75_05_dpp_rhomb",
+      "domain": "polyhedral_dev",
+      "depth": 0,
+      "min_remaining_steps": 0,
+      "goal_kinds": [
+        "distance_point_plane"
+      ],
+      "n_candidates": 3,
+      "rel98_scores": [
+        1.95142,
+        -19.662191,
+        -10.175697
+      ],
+      "candidates": [
+        {
+          "cand_idx": 0,
+          "op": "op.project_point_to_plane",
+          "solved": true,
+          "status": "IMMEDIATE_GOAL",
+          "steps_via_c": 1,
+          "remaining_steps": 0,
+          "child_exp": 1,
+          "used_in_closure": true,
+          "class_6": "SHORTENS_TO_GOAL"
+        },
+        {
+          "cand_idx": 1,
+          "op": "op.project_point_to_line",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 6,
+          "remaining_steps": 5,
+          "child_exp": 13,
+          "used_in_closure": true,
+          "class_6": "LENGTHENS_SOLVABLE"
+        },
+        {
+          "cand_idx": 2,
+          "op": "op.triangle_orthocenter",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 1,
+          "remaining_steps": 1,
+          "child_exp": 3,
+          "used_in_closure": false,
+          "class_6": "NON_GOAL_DISTRACTOR"
+        }
+      ]
+    },
+    {
+      "case_id": "P75_05_dpp_rhomb",
+      "domain": "polyhedral_dev",
+      "depth": 1,
+      "min_remaining_steps": 4,
+      "goal_kinds": [
+        "distance_point_plane"
+      ],
+      "n_candidates": 3,
+      "rel98_scores": [
+        -13.645208,
+        -11.891142,
+        -8.179712
+      ],
+      "candidates": [
+        {
+          "cand_idx": 0,
+          "op": "op.plane_through_three_points",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 5,
+          "remaining_steps": 4,
+          "child_exp": 9,
+          "used_in_closure": true,
+          "class_6": "SHORTENS_TO_GOAL"
+        },
+        {
+          "cand_idx": 1,
+          "op": "op.line_through_points",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 5,
+          "remaining_steps": 4,
+          "child_exp": 9,
+          "used_in_closure": true,
+          "class_6": "SHORTENS_TO_GOAL"
+        },
+        {
+          "cand_idx": 2,
+          "op": "op.triangle_orthocenter",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 5,
+          "remaining_steps": 4,
+          "child_exp": 8,
+          "used_in_closure": false,
+          "class_6": "NON_GOAL_DISTRACTOR"
+        }
+      ]
+    },
+    {
+      "case_id": "P75_05_dpp_rhomb",
+      "domain": "polyhedral_dev",
+      "depth": 2,
+      "min_remaining_steps": 3,
+      "goal_kinds": [
+        "distance_point_plane"
+      ],
+      "n_candidates": 2,
+      "rel98_scores": [
+        -8.731221,
+        -7.514384
+      ],
+      "candidates": [
+        {
+          "cand_idx": 0,
+          "op": "op.line_through_points",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 4,
+          "remaining_steps": 3,
+          "child_exp": 7,
+          "used_in_closure": true,
+          "class_6": "SHORTENS_TO_GOAL"
+        },
+        {
+          "cand_idx": 1,
+          "op": "op.triangle_orthocenter",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 4,
+          "remaining_steps": 3,
+          "child_exp": 6,
+          "used_in_closure": false,
+          "class_6": "NON_GOAL_DISTRACTOR"
+        }
+      ]
+    },
+    {
+      "case_id": "P75_06_skew_cuboid",
+      "domain": "polyhedral_dev",
+      "depth": 0,
+      "min_remaining_steps": 2,
+      "goal_kinds": [
+        "distance_skew_lines"
+      ],
+      "n_candidates": 2,
+      "rel98_scores": [
+        -4.7731,
+        -4.7731
+      ],
+      "candidates": [
+        {
+          "cand_idx": 0,
+          "op": "op.line_through_points",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 3,
+          "remaining_steps": 2,
+          "child_exp": 4,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        },
+        {
+          "cand_idx": 1,
+          "op": "op.line_through_points",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 3,
+          "remaining_steps": 2,
+          "child_exp": 4,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        }
+      ]
+    },
+    {
+      "case_id": "P75_08_skew_rtri_pyr",
+      "domain": "polyhedral_dev",
+      "depth": 0,
+      "min_remaining_steps": 0,
+      "goal_kinds": [
+        "distance_skew_lines"
+      ],
+      "n_candidates": 4,
+      "rel98_scores": [
+        10.397157,
+        -6.44482,
+        -2.492523,
+        3.091182
+      ],
+      "candidates": [
+        {
+          "cand_idx": 0,
+          "op": "op.common_perpendicular_skew_lines",
+          "solved": true,
+          "status": "IMMEDIATE_GOAL",
+          "steps_via_c": 1,
+          "remaining_steps": 0,
+          "child_exp": 1,
+          "used_in_closure": true,
+          "class_6": "SHORTENS_TO_GOAL"
+        },
+        {
+          "cand_idx": 1,
+          "op": "op.plane_through_line_parallel_line",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 1,
+          "remaining_steps": 1,
+          "child_exp": 3,
+          "used_in_closure": false,
+          "class_6": "NON_GOAL_DISTRACTOR"
+        },
+        {
+          "cand_idx": 2,
+          "op": "op.plane_through_line_parallel_line",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 1,
+          "remaining_steps": 1,
+          "child_exp": 3,
+          "used_in_closure": false,
+          "class_6": "NON_GOAL_DISTRACTOR"
+        },
+        {
+          "cand_idx": 3,
+          "op": "op.plane_through_point_parallel_two_lines",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 1,
+          "remaining_steps": 1,
+          "child_exp": 3,
+          "used_in_closure": false,
+          "class_6": "NON_GOAL_DISTRACTOR"
+        }
+      ]
+    },
+    {
+      "case_id": "P75_09_skew_regtri_prism",
+      "domain": "polyhedral_dev",
+      "depth": 0,
+      "min_remaining_steps": 0,
+      "goal_kinds": [
+        "distance_skew_lines"
+      ],
+      "n_candidates": 4,
+      "rel98_scores": [
+        9.917373,
+        -2.972307,
+        -2.972307,
+        2.611398
+      ],
+      "candidates": [
+        {
+          "cand_idx": 0,
+          "op": "op.common_perpendicular_skew_lines",
+          "solved": true,
+          "status": "IMMEDIATE_GOAL",
+          "steps_via_c": 1,
+          "remaining_steps": 0,
+          "child_exp": 1,
+          "used_in_closure": true,
+          "class_6": "SHORTENS_TO_GOAL"
+        },
+        {
+          "cand_idx": 1,
+          "op": "op.plane_through_line_parallel_line",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 1,
+          "remaining_steps": 1,
+          "child_exp": 3,
+          "used_in_closure": false,
+          "class_6": "NON_GOAL_DISTRACTOR"
+        },
+        {
+          "cand_idx": 2,
+          "op": "op.plane_through_line_parallel_line",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 1,
+          "remaining_steps": 1,
+          "child_exp": 3,
+          "used_in_closure": false,
+          "class_6": "NON_GOAL_DISTRACTOR"
+        },
+        {
+          "cand_idx": 3,
+          "op": "op.plane_through_point_parallel_two_lines",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 1,
+          "remaining_steps": 1,
+          "child_exp": 3,
+          "used_in_closure": false,
+          "class_6": "NON_GOAL_DISTRACTOR"
+        }
+      ]
+    },
+    {
+      "case_id": "P75_10_skew_rect_pyr",
+      "domain": "polyhedral_dev",
+      "depth": 0,
+      "min_remaining_steps": 0,
+      "goal_kinds": [
+        "distance_skew_lines"
+      ],
+      "n_candidates": 4,
+      "rel98_scores": [
+        9.917373,
+        -2.972307,
+        -2.972307,
+        2.611398
+      ],
+      "candidates": [
+        {
+          "cand_idx": 0,
+          "op": "op.common_perpendicular_skew_lines",
+          "solved": true,
+          "status": "IMMEDIATE_GOAL",
+          "steps_via_c": 1,
+          "remaining_steps": 0,
+          "child_exp": 1,
+          "used_in_closure": true,
+          "class_6": "SHORTENS_TO_GOAL"
+        },
+        {
+          "cand_idx": 1,
+          "op": "op.plane_through_line_parallel_line",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 1,
+          "remaining_steps": 1,
+          "child_exp": 3,
+          "used_in_closure": false,
+          "class_6": "NON_GOAL_DISTRACTOR"
+        },
+        {
+          "cand_idx": 2,
+          "op": "op.plane_through_line_parallel_line",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 1,
+          "remaining_steps": 1,
+          "child_exp": 3,
+          "used_in_closure": false,
+          "class_6": "NON_GOAL_DISTRACTOR"
+        },
+        {
+          "cand_idx": 3,
+          "op": "op.plane_through_point_parallel_two_lines",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 1,
+          "remaining_steps": 1,
+          "child_exp": 3,
+          "used_in_closure": false,
+          "class_6": "NON_GOAL_DISTRACTOR"
+        }
+      ]
+    },
+    {
+      "case_id": "P75_12_alp_rtri_pyr",
+      "domain": "polyhedral_dev",
+      "depth": 0,
+      "min_remaining_steps": 0,
+      "goal_kinds": [
+        "angle_line_plane"
+      ],
+      "n_candidates": 3,
+      "rel98_scores": [
+        5.815928,
+        6.85126,
+        -15.491947
+      ],
+      "candidates": [
+        {
+          "cand_idx": 0,
+          "op": "op.project_line_to_plane",
+          "solved": true,
+          "status": "IMMEDIATE_GOAL",
+          "steps_via_c": 1,
+          "remaining_steps": 0,
+          "child_exp": 1,
+          "used_in_closure": true,
+          "class_6": "SHORTENS_TO_GOAL"
+        },
+        {
+          "cand_idx": 1,
+          "op": "op.project_point_to_plane",
+          "solved": true,
+          "status": "IMMEDIATE_GOAL",
+          "steps_via_c": 1,
+          "remaining_steps": 0,
+          "child_exp": 1,
+          "used_in_closure": true,
+          "class_6": "SHORTENS_TO_GOAL"
+        },
+        {
+          "cand_idx": 2,
+          "op": "op.project_point_to_line",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 1,
+          "remaining_steps": 1,
+          "child_exp": 3,
+          "used_in_closure": false,
+          "class_6": "NON_GOAL_DISTRACTOR"
+        }
+      ]
+    },
+    {
+      "case_id": "P75_13_alp_sq_pyr",
+      "domain": "polyhedral_dev",
+      "depth": 0,
+      "min_remaining_steps": 0,
+      "goal_kinds": [
+        "angle_line_plane"
+      ],
+      "n_candidates": 2,
+      "rel98_scores": [
+        0.680189,
+        -3.755008
+      ],
+      "candidates": [
+        {
+          "cand_idx": 0,
+          "op": "op.project_line_to_plane",
+          "solved": true,
+          "status": "IMMEDIATE_GOAL",
+          "steps_via_c": 1,
+          "remaining_steps": 0,
+          "child_exp": 1,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        },
+        {
+          "cand_idx": 1,
+          "op": "op.connect_segment",
+          "solved": true,
+          "status": "IMMEDIATE_GOAL",
+          "steps_via_c": 1,
+          "remaining_steps": 0,
+          "child_exp": 1,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        }
+      ]
+    },
+    {
+      "case_id": "P75_15_alp_rtrap",
+      "domain": "polyhedral_dev",
+      "depth": 0,
+      "min_remaining_steps": 0,
+      "goal_kinds": [
+        "angle_line_plane"
+      ],
+      "n_candidates": 2,
+      "rel98_scores": [
+        0.680189,
+        -8.730476
+      ],
+      "candidates": [
+        {
+          "cand_idx": 0,
+          "op": "op.project_line_to_plane",
+          "solved": true,
+          "status": "IMMEDIATE_GOAL",
+          "steps_via_c": 1,
+          "remaining_steps": 0,
+          "child_exp": 1,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        },
+        {
+          "cand_idx": 1,
+          "op": "op.connect_segment",
+          "solved": true,
+          "status": "IMMEDIATE_GOAL",
+          "steps_via_c": 1,
+          "remaining_steps": 0,
+          "child_exp": 1,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        }
+      ]
+    },
+    {
+      "case_id": "P75_21_int_sq_pyr",
+      "domain": "polyhedral_dev",
+      "depth": 0,
+      "min_remaining_steps": 2,
+      "goal_kinds": [
+        "construct_intersection_line"
+      ],
+      "n_candidates": 2,
+      "rel98_scores": [
+        0.72048,
+        1.506565
+      ],
+      "candidates": [
+        {
+          "cand_idx": 0,
+          "op": "op.plane_through_three_points",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 3,
+          "remaining_steps": 2,
+          "child_exp": 4,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        },
+        {
+          "cand_idx": 1,
+          "op": "op.plane_through_three_points",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 3,
+          "remaining_steps": 2,
+          "child_exp": 4,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        }
+      ]
+    },
+    {
+      "case_id": "P75_25_int_rect_pyr",
+      "domain": "polyhedral_dev",
+      "depth": 0,
+      "min_remaining_steps": 2,
+      "goal_kinds": [
+        "construct_intersection_line"
+      ],
+      "n_candidates": 2,
+      "rel98_scores": [
+        0.72048,
+        1.506565
+      ],
+      "candidates": [
+        {
+          "cand_idx": 0,
+          "op": "op.plane_through_three_points",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 3,
+          "remaining_steps": 2,
+          "child_exp": 4,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        },
+        {
+          "cand_idx": 1,
+          "op": "op.plane_through_three_points",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 3,
+          "remaining_steps": 2,
+          "child_exp": 4,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        }
+      ]
+    },
+    {
+      "case_id": "P75_37_aux_lp_sq",
+      "domain": "polyhedral_dev",
+      "depth": 0,
+      "min_remaining_steps": 1,
+      "goal_kinds": [
+        "distance_line_plane"
+      ],
+      "n_candidates": 2,
+      "rel98_scores": [
+        0.425885,
+        1.922249
+      ],
+      "candidates": [
+        {
+          "cand_idx": 0,
+          "op": "op.deduce_parallel_line_plane_transfer",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 2,
+          "remaining_steps": 1,
+          "child_exp": 3,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        },
+        {
+          "cand_idx": 1,
+          "op": "op.deduce_parallel_line_plane_transfer",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 2,
+          "remaining_steps": 1,
+          "child_exp": 3,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        }
+      ]
+    },
+    {
+      "case_id": "P75_37_aux_lp_sq",
+      "domain": "polyhedral_dev",
+      "depth": 1,
+      "min_remaining_steps": 0,
+      "goal_kinds": [
+        "distance_line_plane"
+      ],
+      "n_candidates": 2,
+      "rel98_scores": [
+        7.149529,
+        -17.537265
+      ],
+      "candidates": [
+        {
+          "cand_idx": 0,
+          "op": "op.project_point_to_plane",
+          "solved": true,
+          "status": "IMMEDIATE_GOAL",
+          "steps_via_c": 1,
+          "remaining_steps": 0,
+          "child_exp": 1,
+          "used_in_closure": true,
+          "class_6": "SHORTENS_TO_GOAL"
+        },
+        {
+          "cand_idx": 1,
+          "op": "op.project_point_to_line",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 1,
+          "remaining_steps": 1,
+          "child_exp": 3,
+          "used_in_closure": false,
+          "class_6": "NON_GOAL_DISTRACTOR"
+        }
+      ]
+    },
+    {
+      "case_id": "P75_38_aux_planes_cube",
+      "domain": "polyhedral_dev",
+      "depth": 0,
+      "min_remaining_steps": 2,
+      "goal_kinds": [
+        "distance_planes"
+      ],
+      "n_candidates": 2,
+      "rel98_scores": [
+        -0.715998,
+        -0.715998
+      ],
+      "candidates": [
+        {
+          "cand_idx": 0,
+          "op": "op.plane_through_three_points",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 3,
+          "remaining_steps": 2,
+          "child_exp": 4,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        },
+        {
+          "cand_idx": 1,
+          "op": "op.plane_through_three_points",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 3,
+          "remaining_steps": 2,
+          "child_exp": 4,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        }
+      ]
+    },
+    {
+      "case_id": "P75_39_aux_planes_rect",
+      "domain": "polyhedral_dev",
+      "depth": 0,
+      "min_remaining_steps": 2,
+      "goal_kinds": [
+        "distance_planes"
+      ],
+      "n_candidates": 2,
+      "rel98_scores": [
+        -0.715998,
+        -0.715998
+      ],
+      "candidates": [
+        {
+          "cand_idx": 0,
+          "op": "op.plane_through_three_points",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 3,
+          "remaining_steps": 2,
+          "child_exp": 4,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        },
+        {
+          "cand_idx": 1,
+          "op": "op.plane_through_three_points",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 3,
+          "remaining_steps": 2,
+          "child_exp": 4,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        }
+      ]
+    },
+    {
+      "case_id": "P75_40_aux_lp_rect",
+      "domain": "polyhedral_dev",
+      "depth": 0,
+      "min_remaining_steps": 1,
+      "goal_kinds": [
+        "distance_line_plane"
+      ],
+      "n_candidates": 2,
+      "rel98_scores": [
+        1.402047,
+        1.402047
+      ],
+      "candidates": [
+        {
+          "cand_idx": 0,
+          "op": "op.deduce_parallel_line_plane_transfer",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 2,
+          "remaining_steps": 1,
+          "child_exp": 3,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        },
+        {
+          "cand_idx": 1,
+          "op": "op.deduce_parallel_line_plane_transfer",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 2,
+          "remaining_steps": 1,
+          "child_exp": 3,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        }
+      ]
+    },
+    {
+      "case_id": "P75_40_aux_lp_rect",
+      "domain": "polyhedral_dev",
+      "depth": 1,
+      "min_remaining_steps": 0,
+      "goal_kinds": [
+        "distance_line_plane"
+      ],
+      "n_candidates": 4,
+      "rel98_scores": [
+        10.312773,
+        -12.879276,
+        -12.399491,
+        -12.879276
+      ],
+      "candidates": [
+        {
+          "cand_idx": 0,
+          "op": "op.project_point_to_plane",
+          "solved": true,
+          "status": "IMMEDIATE_GOAL",
+          "steps_via_c": 1,
+          "remaining_steps": 0,
+          "child_exp": 1,
+          "used_in_closure": true,
+          "class_6": "SHORTENS_TO_GOAL"
+        },
+        {
+          "cand_idx": 1,
+          "op": "op.project_point_to_line",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 1,
+          "remaining_steps": 1,
+          "child_exp": 3,
+          "used_in_closure": false,
+          "class_6": "NON_GOAL_DISTRACTOR"
+        },
+        {
+          "cand_idx": 2,
+          "op": "op.project_point_to_line",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 1,
+          "remaining_steps": 1,
+          "child_exp": 3,
+          "used_in_closure": false,
+          "class_6": "NON_GOAL_DISTRACTOR"
+        },
+        {
+          "cand_idx": 3,
+          "op": "op.project_point_to_line",
+          "solved": false,
+          "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+          "raw_class": "DEAD_END_OR_UNSOLVED",
+          "steps_via_c": null,
+          "child_exp": null,
+          "used_in_closure": false,
+          "class_6": "DEAD_END_OR_UNSOLVED"
+        }
+      ]
+    },
+    {
+      "case_id": "P75_46_mg_cuboid",
+      "domain": "polyhedral_dev",
+      "depth": 0,
+      "min_remaining_steps": 3,
+      "goal_kinds": [
+        "segment_length",
+        "solid_volume",
+        "distance_point_plane"
+      ],
+      "n_candidates": 7,
+      "rel98_scores": [
+        11.937477,
+        15.029636,
+        -11.633125,
+        -11.633125,
+        -11.633125,
+        -11.633125,
+        -0.005301
+      ],
+      "candidates": [
+        {
+          "cand_idx": 0,
+          "op": "op.connect_segment",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 4,
+          "remaining_steps": 3,
+          "child_exp": 5,
+          "used_in_closure": true,
+          "class_6": "SHORTENS_TO_GOAL"
+        },
+        {
+          "cand_idx": 1,
+          "op": "op.project_point_to_plane",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 4,
+          "remaining_steps": 3,
+          "child_exp": 5,
+          "used_in_closure": true,
+          "class_6": "SHORTENS_TO_GOAL"
+        },
+        {
+          "cand_idx": 2,
+          "op": "op.project_point_to_line",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 4,
+          "remaining_steps": 3,
+          "child_exp": 7,
+          "used_in_closure": false,
+          "class_6": "NON_GOAL_DISTRACTOR"
+        },
+        {
+          "cand_idx": 3,
+          "op": "op.project_point_to_line",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 4,
+          "remaining_steps": 3,
+          "child_exp": 7,
+          "used_in_closure": false,
+          "class_6": "NON_GOAL_DISTRACTOR"
+        },
+        {
+          "cand_idx": 4,
+          "op": "op.project_point_to_line",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 4,
+          "remaining_steps": 3,
+          "child_exp": 7,
+          "used_in_closure": false,
+          "class_6": "NON_GOAL_DISTRACTOR"
+        },
+        {
+          "cand_idx": 5,
+          "op": "op.project_point_to_line",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 4,
+          "remaining_steps": 3,
+          "child_exp": 7,
+          "used_in_closure": false,
+          "class_6": "NON_GOAL_DISTRACTOR"
+        },
+        {
+          "cand_idx": 6,
+          "op": "op.plane_through_three_points",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 4,
+          "remaining_steps": 3,
+          "child_exp": 9,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        }
+      ]
+    },
+    {
+      "case_id": "P75_46_mg_cuboid",
+      "domain": "polyhedral_dev",
+      "depth": 1,
+      "min_remaining_steps": 2,
+      "goal_kinds": [
+        "solid_volume",
+        "distance_point_plane"
+      ],
+      "n_candidates": 6,
+      "rel98_scores": [
+        15.758981,
+        -10.903781,
+        -10.903781,
+        -10.903781,
+        -10.903781,
+        0.724043
+      ],
+      "candidates": [
+        {
+          "cand_idx": 0,
+          "op": "op.project_point_to_plane",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 3,
+          "remaining_steps": 2,
+          "child_exp": 4,
+          "used_in_closure": true,
+          "class_6": "SHORTENS_TO_GOAL"
+        },
+        {
+          "cand_idx": 1,
+          "op": "op.project_point_to_line",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 3,
+          "remaining_steps": 2,
+          "child_exp": 5,
+          "used_in_closure": false,
+          "class_6": "NON_GOAL_DISTRACTOR"
+        },
+        {
+          "cand_idx": 2,
+          "op": "op.project_point_to_line",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 3,
+          "remaining_steps": 2,
+          "child_exp": 5,
+          "used_in_closure": false,
+          "class_6": "NON_GOAL_DISTRACTOR"
+        },
+        {
+          "cand_idx": 3,
+          "op": "op.project_point_to_line",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 3,
+          "remaining_steps": 2,
+          "child_exp": 5,
+          "used_in_closure": false,
+          "class_6": "NON_GOAL_DISTRACTOR"
+        },
+        {
+          "cand_idx": 4,
+          "op": "op.project_point_to_line",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 3,
+          "remaining_steps": 2,
+          "child_exp": 5,
+          "used_in_closure": false,
+          "class_6": "NON_GOAL_DISTRACTOR"
+        },
+        {
+          "cand_idx": 5,
+          "op": "op.plane_through_three_points",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 3,
+          "remaining_steps": 2,
+          "child_exp": 5,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        }
+      ]
+    },
+    {
+      "case_id": "P75_48_mg_sq",
+      "domain": "polyhedral_dev",
+      "depth": 0,
+      "min_remaining_steps": 2,
+      "goal_kinds": [
+        "distance_skew_lines",
+        "angle_line_plane"
+      ],
+      "n_candidates": 3,
+      "rel98_scores": [
+        1.713557,
+        3.791252,
+        -0.237592
+      ],
+      "candidates": [
+        {
+          "cand_idx": 0,
+          "op": "op.line_through_points",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 3,
+          "remaining_steps": 2,
+          "child_exp": 4,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        },
+        {
+          "cand_idx": 1,
+          "op": "op.project_line_to_plane",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 3,
+          "remaining_steps": 2,
+          "child_exp": 4,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        },
+        {
+          "cand_idx": 2,
+          "op": "op.connect_segment",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 3,
+          "remaining_steps": 2,
+          "child_exp": 4,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        }
+      ]
+    },
+    {
+      "case_id": "P75_48_mg_sq",
+      "domain": "polyhedral_dev",
+      "depth": 1,
+      "min_remaining_steps": 0,
+      "goal_kinds": [
+        "distance_skew_lines",
+        "angle_line_plane"
+      ],
+      "n_candidates": 6,
+      "rel98_scores": [
+        8.959902,
+        -5.127848,
+        -3.929778,
+        6.005424,
+        3.791252,
+        -0.02127
+      ],
+      "candidates": [
+        {
+          "cand_idx": 0,
+          "op": "op.common_perpendicular_skew_lines",
+          "solved": true,
+          "status": "IMMEDIATE_GOAL",
+          "steps_via_c": 1,
+          "remaining_steps": 0,
+          "child_exp": 1,
+          "used_in_closure": true,
+          "class_6": "SHORTENS_TO_GOAL"
+        },
+        {
+          "cand_idx": 1,
+          "op": "op.plane_through_line_parallel_line",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 1,
+          "remaining_steps": 1,
+          "child_exp": 3,
+          "used_in_closure": false,
+          "class_6": "NON_GOAL_DISTRACTOR"
+        },
+        {
+          "cand_idx": 2,
+          "op": "op.plane_through_line_parallel_line",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 1,
+          "remaining_steps": 1,
+          "child_exp": 3,
+          "used_in_closure": false,
+          "class_6": "NON_GOAL_DISTRACTOR"
+        },
+        {
+          "cand_idx": 3,
+          "op": "op.plane_through_point_parallel_two_lines",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 1,
+          "remaining_steps": 1,
+          "child_exp": 3,
+          "used_in_closure": false,
+          "class_6": "NON_GOAL_DISTRACTOR"
+        },
+        {
+          "cand_idx": 4,
+          "op": "op.project_line_to_plane",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 2,
+          "remaining_steps": 1,
+          "child_exp": 3,
+          "used_in_closure": true,
+          "class_6": "LENGTHENS_SOLVABLE"
+        },
+        {
+          "cand_idx": 5,
+          "op": "op.connect_segment",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 2,
+          "remaining_steps": 1,
+          "child_exp": 3,
+          "used_in_closure": true,
+          "class_6": "LENGTHENS_SOLVABLE"
+        }
+      ]
+    },
+    {
+      "case_id": "P75_48_mg_sq",
+      "domain": "polyhedral_dev",
+      "depth": 2,
+      "min_remaining_steps": 0,
+      "goal_kinds": [
+        "distance_skew_lines"
+      ],
+      "n_candidates": 4,
+      "rel98_scores": [
+        7.03437,
+        -7.05338,
+        -5.85531,
+        0.670951
+      ],
+      "candidates": [
+        {
+          "cand_idx": 0,
+          "op": "op.common_perpendicular_skew_lines",
+          "solved": true,
+          "status": "IMMEDIATE_GOAL",
+          "steps_via_c": 1,
+          "remaining_steps": 0,
+          "child_exp": 1,
+          "used_in_closure": true,
+          "class_6": "SHORTENS_TO_GOAL"
+        },
+        {
+          "cand_idx": 1,
+          "op": "op.plane_through_line_parallel_line",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 1,
+          "remaining_steps": 1,
+          "child_exp": 3,
+          "used_in_closure": false,
+          "class_6": "NON_GOAL_DISTRACTOR"
+        },
+        {
+          "cand_idx": 2,
+          "op": "op.plane_through_line_parallel_line",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 1,
+          "remaining_steps": 1,
+          "child_exp": 3,
+          "used_in_closure": false,
+          "class_6": "NON_GOAL_DISTRACTOR"
+        },
+        {
+          "cand_idx": 3,
+          "op": "op.plane_through_point_parallel_two_lines",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 1,
+          "remaining_steps": 1,
+          "child_exp": 3,
+          "used_in_closure": false,
+          "class_6": "NON_GOAL_DISTRACTOR"
+        }
+      ]
+    },
+    {
+      "case_id": "P75_49_mg_regtri_prism",
+      "domain": "polyhedral_dev",
+      "depth": 0,
+      "min_remaining_steps": 2,
+      "goal_kinds": [
+        "solid_volume",
+        "angle_plane_plane"
+      ],
+      "n_candidates": 3,
+      "rel98_scores": [
+        13.675561,
+        -1.740429,
+        0.554575
+      ],
+      "candidates": [
+        {
+          "cand_idx": 0,
+          "op": "op.project_point_to_plane",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 3,
+          "remaining_steps": 2,
+          "child_exp": 5,
+          "used_in_closure": true,
+          "class_6": "SHORTENS_TO_GOAL"
+        },
+        {
+          "cand_idx": 1,
+          "op": "op.project_point_to_line",
+          "solved": false,
+          "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+          "raw_class": "DEAD_END_OR_UNSOLVED",
+          "steps_via_c": null,
+          "child_exp": null,
+          "used_in_closure": false,
+          "class_6": "DEAD_END_OR_UNSOLVED"
+        },
+        {
+          "cand_idx": 2,
+          "op": "op.plane_through_three_points",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 3,
+          "remaining_steps": 2,
+          "child_exp": 5,
+          "used_in_closure": true,
+          "class_6": "SHORTENS_TO_GOAL"
+        }
+      ]
+    },
+    {
+      "case_id": "P75_50_mg_rect_pyr",
+      "domain": "polyhedral_dev",
+      "depth": 0,
+      "min_remaining_steps": 1,
+      "goal_kinds": [
+        "distance_line_plane"
+      ],
+      "n_candidates": 2,
+      "rel98_scores": [
+        0.425885,
+        1.922249
+      ],
+      "candidates": [
+        {
+          "cand_idx": 0,
+          "op": "op.deduce_parallel_line_plane_transfer",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 2,
+          "remaining_steps": 1,
+          "child_exp": 3,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        },
+        {
+          "cand_idx": 1,
+          "op": "op.deduce_parallel_line_plane_transfer",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 2,
+          "remaining_steps": 1,
+          "child_exp": 3,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        }
+      ]
+    },
+    {
+      "case_id": "P75_50_mg_rect_pyr",
+      "domain": "polyhedral_dev",
+      "depth": 1,
+      "min_remaining_steps": 0,
+      "goal_kinds": [
+        "distance_line_plane"
+      ],
+      "n_candidates": 2,
+      "rel98_scores": [
+        7.149529,
+        -17.537265
+      ],
+      "candidates": [
+        {
+          "cand_idx": 0,
+          "op": "op.project_point_to_plane",
+          "solved": true,
+          "status": "IMMEDIATE_GOAL",
+          "steps_via_c": 1,
+          "remaining_steps": 0,
+          "child_exp": 1,
+          "used_in_closure": true,
+          "class_6": "SHORTENS_TO_GOAL"
+        },
+        {
+          "cand_idx": 1,
+          "op": "op.project_point_to_line",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 1,
+          "remaining_steps": 1,
+          "child_exp": 3,
+          "used_in_closure": false,
+          "class_6": "NON_GOAL_DISTRACTOR"
+        }
+      ]
+    },
+    {
+      "case_id": "P75_51_mp_cuboid_skew",
+      "domain": "polyhedral_dev",
+      "depth": 0,
+      "min_remaining_steps": 2,
+      "goal_kinds": [
+        "distance_skew_lines"
+      ],
+      "n_candidates": 2,
+      "rel98_scores": [
+        -4.7731,
+        -4.7731
+      ],
+      "candidates": [
+        {
+          "cand_idx": 0,
+          "op": "op.line_through_points",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 3,
+          "remaining_steps": 2,
+          "child_exp": 4,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        },
+        {
+          "cand_idx": 1,
+          "op": "op.line_through_points",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 3,
+          "remaining_steps": 2,
+          "child_exp": 4,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        }
+      ]
+    },
+    {
+      "case_id": "P75_53_mp_rtri_dpp",
+      "domain": "polyhedral_dev",
+      "depth": 0,
+      "min_remaining_steps": 0,
+      "goal_kinds": [
+        "distance_point_plane"
+      ],
+      "n_candidates": 3,
+      "rel98_scores": [
+        1.95142,
+        -19.662191,
+        -3.364401
+      ],
+      "candidates": [
+        {
+          "cand_idx": 0,
+          "op": "op.project_point_to_plane",
+          "solved": true,
+          "status": "IMMEDIATE_GOAL",
+          "steps_via_c": 1,
+          "remaining_steps": 0,
+          "child_exp": 1,
+          "used_in_closure": true,
+          "class_6": "SHORTENS_TO_GOAL"
+        },
+        {
+          "cand_idx": 1,
+          "op": "op.project_point_to_line",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 1,
+          "remaining_steps": 1,
+          "child_exp": 3,
+          "used_in_closure": false,
+          "class_6": "NON_GOAL_DISTRACTOR"
+        },
+        {
+          "cand_idx": 2,
+          "op": "op.triangle_orthocenter",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 1,
+          "remaining_steps": 1,
+          "child_exp": 3,
+          "used_in_closure": false,
+          "class_6": "NON_GOAL_DISTRACTOR"
+        }
+      ]
+    },
+    {
+      "case_id": "P75_54_mp_regtri_skew",
+      "domain": "polyhedral_dev",
+      "depth": 0,
+      "min_remaining_steps": 0,
+      "goal_kinds": [
+        "distance_skew_lines"
+      ],
+      "n_candidates": 4,
+      "rel98_scores": [
+        9.917373,
+        -2.972307,
+        -2.972307,
+        2.611398
+      ],
+      "candidates": [
+        {
+          "cand_idx": 0,
+          "op": "op.common_perpendicular_skew_lines",
+          "solved": true,
+          "status": "IMMEDIATE_GOAL",
+          "steps_via_c": 1,
+          "remaining_steps": 0,
+          "child_exp": 1,
+          "used_in_closure": true,
+          "class_6": "SHORTENS_TO_GOAL"
+        },
+        {
+          "cand_idx": 1,
+          "op": "op.plane_through_line_parallel_line",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 1,
+          "remaining_steps": 1,
+          "child_exp": 3,
+          "used_in_closure": false,
+          "class_6": "NON_GOAL_DISTRACTOR"
+        },
+        {
+          "cand_idx": 2,
+          "op": "op.plane_through_line_parallel_line",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 1,
+          "remaining_steps": 1,
+          "child_exp": 3,
+          "used_in_closure": false,
+          "class_6": "NON_GOAL_DISTRACTOR"
+        },
+        {
+          "cand_idx": 3,
+          "op": "op.plane_through_point_parallel_two_lines",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 1,
+          "remaining_steps": 1,
+          "child_exp": 3,
+          "used_in_closure": false,
+          "class_6": "NON_GOAL_DISTRACTOR"
+        }
+      ]
+    },
+    {
+      "case_id": "P75_55_mp_regtri_prism_skew",
+      "domain": "polyhedral_dev",
+      "depth": 0,
+      "min_remaining_steps": 0,
+      "goal_kinds": [
+        "distance_skew_lines"
+      ],
+      "n_candidates": 4,
+      "rel98_scores": [
+        9.917373,
+        -2.972307,
+        -2.972307,
+        2.611398
+      ],
+      "candidates": [
+        {
+          "cand_idx": 0,
+          "op": "op.common_perpendicular_skew_lines",
+          "solved": true,
+          "status": "IMMEDIATE_GOAL",
+          "steps_via_c": 1,
+          "remaining_steps": 0,
+          "child_exp": 1,
+          "used_in_closure": true,
+          "class_6": "SHORTENS_TO_GOAL"
+        },
+        {
+          "cand_idx": 1,
+          "op": "op.plane_through_line_parallel_line",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 1,
+          "remaining_steps": 1,
+          "child_exp": 3,
+          "used_in_closure": false,
+          "class_6": "NON_GOAL_DISTRACTOR"
+        },
+        {
+          "cand_idx": 2,
+          "op": "op.plane_through_line_parallel_line",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 1,
+          "remaining_steps": 1,
+          "child_exp": 3,
+          "used_in_closure": false,
+          "class_6": "NON_GOAL_DISTRACTOR"
+        },
+        {
+          "cand_idx": 3,
+          "op": "op.plane_through_point_parallel_two_lines",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 1,
+          "remaining_steps": 1,
+          "child_exp": 3,
+          "used_in_closure": false,
+          "class_6": "NON_GOAL_DISTRACTOR"
+        }
+      ]
+    },
+    {
+      "case_id": "CPSEQ_CURVED_CONE_1",
+      "domain": "curved_multi_action",
+      "depth": 0,
+      "min_remaining_steps": 4,
+      "goal_kinds": [
+        "curved_section_area",
+        "curved_volume_ratio",
+        "curved_circumscribed_sphere_radius",
+        "distance_point_plane"
+      ],
+      "n_candidates": 3,
+      "rel98_scores": [
+        -0.121214,
+        1.167114,
+        -9.563121
+      ],
+      "candidates": [
+        {
+          "cand_idx": 0,
+          "op": "op.curved_solid_plane_section",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 5,
+          "remaining_steps": 4,
+          "child_exp": 6,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        },
+        {
+          "cand_idx": 1,
+          "op": "op.circumscribed_sphere_cone",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 5,
+          "remaining_steps": 4,
+          "child_exp": 6,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        },
+        {
+          "cand_idx": 2,
+          "op": "op.plane_through_three_points",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 5,
+          "remaining_steps": 4,
+          "child_exp": 6,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        }
+      ]
+    },
+    {
+      "case_id": "CPSEQ_CURVED_CONE_1",
+      "domain": "curved_multi_action",
+      "depth": 1,
+      "min_remaining_steps": 3,
+      "goal_kinds": [
+        "curved_volume_ratio",
+        "curved_circumscribed_sphere_radius",
+        "distance_point_plane"
+      ],
+      "n_candidates": 3,
+      "rel98_scores": [
+        -3.571448,
+        2.601434,
+        -9.211317
+      ],
+      "candidates": [
+        {
+          "cand_idx": 0,
+          "op": "op.derive_cone_subsolid_from_section",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 4,
+          "remaining_steps": 3,
+          "child_exp": 5,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        },
+        {
+          "cand_idx": 1,
+          "op": "op.circumscribed_sphere_cone",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 4,
+          "remaining_steps": 3,
+          "child_exp": 5,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        },
+        {
+          "cand_idx": 2,
+          "op": "op.plane_through_three_points",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 4,
+          "remaining_steps": 3,
+          "child_exp": 5,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        }
+      ]
+    },
+    {
+      "case_id": "CPSEQ_CURVED_CONE_1",
+      "domain": "curved_multi_action",
+      "depth": 2,
+      "min_remaining_steps": 2,
+      "goal_kinds": [
+        "curved_circumscribed_sphere_radius",
+        "distance_point_plane"
+      ],
+      "n_candidates": 2,
+      "rel98_scores": [
+        0.717954,
+        -8.804277
+      ],
+      "candidates": [
+        {
+          "cand_idx": 0,
+          "op": "op.circumscribed_sphere_cone",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 3,
+          "remaining_steps": 2,
+          "child_exp": 4,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        },
+        {
+          "cand_idx": 1,
+          "op": "op.plane_through_three_points",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 3,
+          "remaining_steps": 2,
+          "child_exp": 4,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        }
+      ]
+    },
+    {
+      "case_id": "CPSEQ_CURVED_CONE_2",
+      "domain": "curved_multi_action",
+      "depth": 0,
+      "min_remaining_steps": 4,
+      "goal_kinds": [
+        "curved_section_area",
+        "curved_volume_ratio",
+        "curved_circumscribed_sphere_radius",
+        "distance_point_plane"
+      ],
+      "n_candidates": 3,
+      "rel98_scores": [
+        -0.121214,
+        1.167114,
+        -9.563121
+      ],
+      "candidates": [
+        {
+          "cand_idx": 0,
+          "op": "op.curved_solid_plane_section",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 5,
+          "remaining_steps": 4,
+          "child_exp": 6,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        },
+        {
+          "cand_idx": 1,
+          "op": "op.circumscribed_sphere_cone",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 5,
+          "remaining_steps": 4,
+          "child_exp": 6,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        },
+        {
+          "cand_idx": 2,
+          "op": "op.plane_through_three_points",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 5,
+          "remaining_steps": 4,
+          "child_exp": 6,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        }
+      ]
+    },
+    {
+      "case_id": "CPSEQ_CURVED_CONE_2",
+      "domain": "curved_multi_action",
+      "depth": 1,
+      "min_remaining_steps": 3,
+      "goal_kinds": [
+        "curved_volume_ratio",
+        "curved_circumscribed_sphere_radius",
+        "distance_point_plane"
+      ],
+      "n_candidates": 3,
+      "rel98_scores": [
+        -3.571448,
+        2.601434,
+        -9.211317
+      ],
+      "candidates": [
+        {
+          "cand_idx": 0,
+          "op": "op.derive_cone_subsolid_from_section",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 4,
+          "remaining_steps": 3,
+          "child_exp": 5,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        },
+        {
+          "cand_idx": 1,
+          "op": "op.circumscribed_sphere_cone",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 4,
+          "remaining_steps": 3,
+          "child_exp": 5,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        },
+        {
+          "cand_idx": 2,
+          "op": "op.plane_through_three_points",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 4,
+          "remaining_steps": 3,
+          "child_exp": 5,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        }
+      ]
+    },
+    {
+      "case_id": "CPSEQ_CURVED_CONE_2",
+      "domain": "curved_multi_action",
+      "depth": 2,
+      "min_remaining_steps": 2,
+      "goal_kinds": [
+        "curved_circumscribed_sphere_radius",
+        "distance_point_plane"
+      ],
+      "n_candidates": 2,
+      "rel98_scores": [
+        0.717954,
+        -8.804277
+      ],
+      "candidates": [
+        {
+          "cand_idx": 0,
+          "op": "op.circumscribed_sphere_cone",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 3,
+          "remaining_steps": 2,
+          "child_exp": 4,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        },
+        {
+          "cand_idx": 1,
+          "op": "op.plane_through_three_points",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 3,
+          "remaining_steps": 2,
+          "child_exp": 4,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        }
+      ]
+    },
+    {
+      "case_id": "CPSEQ_CURVED_CONE_3",
+      "domain": "curved_multi_action",
+      "depth": 0,
+      "min_remaining_steps": 4,
+      "goal_kinds": [
+        "curved_section_area",
+        "curved_volume_ratio",
+        "curved_circumscribed_sphere_radius",
+        "distance_point_plane"
+      ],
+      "n_candidates": 3,
+      "rel98_scores": [
+        -0.121214,
+        1.167114,
+        -9.563121
+      ],
+      "candidates": [
+        {
+          "cand_idx": 0,
+          "op": "op.curved_solid_plane_section",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 5,
+          "remaining_steps": 4,
+          "child_exp": 6,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        },
+        {
+          "cand_idx": 1,
+          "op": "op.circumscribed_sphere_cone",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 5,
+          "remaining_steps": 4,
+          "child_exp": 6,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        },
+        {
+          "cand_idx": 2,
+          "op": "op.plane_through_three_points",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 5,
+          "remaining_steps": 4,
+          "child_exp": 6,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        }
+      ]
+    },
+    {
+      "case_id": "CPSEQ_CURVED_CONE_3",
+      "domain": "curved_multi_action",
+      "depth": 1,
+      "min_remaining_steps": 3,
+      "goal_kinds": [
+        "curved_volume_ratio",
+        "curved_circumscribed_sphere_radius",
+        "distance_point_plane"
+      ],
+      "n_candidates": 3,
+      "rel98_scores": [
+        -3.571448,
+        2.601434,
+        -9.211317
+      ],
+      "candidates": [
+        {
+          "cand_idx": 0,
+          "op": "op.derive_cone_subsolid_from_section",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 4,
+          "remaining_steps": 3,
+          "child_exp": 5,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        },
+        {
+          "cand_idx": 1,
+          "op": "op.circumscribed_sphere_cone",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 4,
+          "remaining_steps": 3,
+          "child_exp": 5,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        },
+        {
+          "cand_idx": 2,
+          "op": "op.plane_through_three_points",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 4,
+          "remaining_steps": 3,
+          "child_exp": 5,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        }
+      ]
+    },
+    {
+      "case_id": "CPSEQ_CURVED_CONE_3",
+      "domain": "curved_multi_action",
+      "depth": 2,
+      "min_remaining_steps": 2,
+      "goal_kinds": [
+        "curved_circumscribed_sphere_radius",
+        "distance_point_plane"
+      ],
+      "n_candidates": 2,
+      "rel98_scores": [
+        0.717954,
+        -8.804277
+      ],
+      "candidates": [
+        {
+          "cand_idx": 0,
+          "op": "op.circumscribed_sphere_cone",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 3,
+          "remaining_steps": 2,
+          "child_exp": 4,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        },
+        {
+          "cand_idx": 1,
+          "op": "op.plane_through_three_points",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 3,
+          "remaining_steps": 2,
+          "child_exp": 4,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        }
+      ]
+    },
+    {
+      "case_id": "CPSEQ_CURVED_CONE_4",
+      "domain": "curved_multi_action",
+      "depth": 0,
+      "min_remaining_steps": 4,
+      "goal_kinds": [
+        "curved_section_area",
+        "curved_volume_ratio",
+        "curved_circumscribed_sphere_radius",
+        "distance_point_plane"
+      ],
+      "n_candidates": 3,
+      "rel98_scores": [
+        -0.121214,
+        1.167114,
+        -9.563121
+      ],
+      "candidates": [
+        {
+          "cand_idx": 0,
+          "op": "op.curved_solid_plane_section",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 5,
+          "remaining_steps": 4,
+          "child_exp": 6,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        },
+        {
+          "cand_idx": 1,
+          "op": "op.circumscribed_sphere_cone",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 5,
+          "remaining_steps": 4,
+          "child_exp": 6,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        },
+        {
+          "cand_idx": 2,
+          "op": "op.plane_through_three_points",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 5,
+          "remaining_steps": 4,
+          "child_exp": 6,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        }
+      ]
+    },
+    {
+      "case_id": "CPSEQ_CURVED_CONE_4",
+      "domain": "curved_multi_action",
+      "depth": 1,
+      "min_remaining_steps": 3,
+      "goal_kinds": [
+        "curved_volume_ratio",
+        "curved_circumscribed_sphere_radius",
+        "distance_point_plane"
+      ],
+      "n_candidates": 3,
+      "rel98_scores": [
+        -3.571448,
+        2.601434,
+        -9.211317
+      ],
+      "candidates": [
+        {
+          "cand_idx": 0,
+          "op": "op.derive_cone_subsolid_from_section",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 4,
+          "remaining_steps": 3,
+          "child_exp": 5,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        },
+        {
+          "cand_idx": 1,
+          "op": "op.circumscribed_sphere_cone",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 4,
+          "remaining_steps": 3,
+          "child_exp": 5,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        },
+        {
+          "cand_idx": 2,
+          "op": "op.plane_through_three_points",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 4,
+          "remaining_steps": 3,
+          "child_exp": 5,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        }
+      ]
+    },
+    {
+      "case_id": "CPSEQ_CURVED_CONE_4",
+      "domain": "curved_multi_action",
+      "depth": 2,
+      "min_remaining_steps": 2,
+      "goal_kinds": [
+        "curved_circumscribed_sphere_radius",
+        "distance_point_plane"
+      ],
+      "n_candidates": 2,
+      "rel98_scores": [
+        0.717954,
+        -8.804277
+      ],
+      "candidates": [
+        {
+          "cand_idx": 0,
+          "op": "op.circumscribed_sphere_cone",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 3,
+          "remaining_steps": 2,
+          "child_exp": 4,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        },
+        {
+          "cand_idx": 1,
+          "op": "op.plane_through_three_points",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 3,
+          "remaining_steps": 2,
+          "child_exp": 4,
+          "used_in_closure": true,
+          "class_6": "NEUTRAL_SOLVABLE"
+        }
+      ]
+    },
+    {
+      "case_id": "CPSEQ_CURVED_CYL_1",
+      "domain": "curved_multi_action",
+      "depth": 0,
+      "min_remaining_steps": 1,
+      "goal_kinds": [
+        "curved_section_area",
+        "distance_point_plane"
+      ],
+      "n_candidates": 3,
+      "rel98_scores": [
+        1.830332,
+        6.01399,
+        -12.73215
+      ],
+      "candidates": [
+        {
+          "cand_idx": 0,
+          "op": "op.curved_solid_plane_section",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 2,
+          "remaining_steps": 1,
+          "child_exp": 3,
+          "used_in_closure": true,
+          "class_6": "SHORTENS_TO_GOAL"
+        },
+        {
+          "cand_idx": 1,
+          "op": "op.project_point_to_plane",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 2,
+          "remaining_steps": 1,
+          "child_exp": 3,
+          "used_in_closure": true,
+          "class_6": "SHORTENS_TO_GOAL"
+        },
+        {
+          "cand_idx": 2,
+          "op": "op.triangle_orthocenter",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 2,
+          "remaining_steps": 1,
+          "child_exp": 4,
+          "used_in_closure": false,
+          "class_6": "NON_GOAL_DISTRACTOR"
+        }
+      ]
+    },
+    {
+      "case_id": "CPSEQ_CURVED_CYL_1",
+      "domain": "curved_multi_action",
+      "depth": 1,
+      "min_remaining_steps": 0,
+      "goal_kinds": [
+        "distance_point_plane"
+      ],
+      "n_candidates": 2,
+      "rel98_scores": [
+        4.485949,
+        -12.432376
+      ],
+      "candidates": [
+        {
+          "cand_idx": 0,
+          "op": "op.project_point_to_plane",
+          "solved": true,
+          "status": "IMMEDIATE_GOAL",
+          "steps_via_c": 1,
+          "remaining_steps": 0,
+          "child_exp": 1,
+          "used_in_closure": true,
+          "class_6": "SHORTENS_TO_GOAL"
+        },
+        {
+          "cand_idx": 1,
+          "op": "op.triangle_orthocenter",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 1,
+          "remaining_steps": 1,
+          "child_exp": 3,
+          "used_in_closure": false,
+          "class_6": "NON_GOAL_DISTRACTOR"
+        }
+      ]
+    },
+    {
+      "case_id": "CPSEQ_CURVED_CYL_2",
+      "domain": "curved_multi_action",
+      "depth": 0,
+      "min_remaining_steps": 1,
+      "goal_kinds": [
+        "curved_section_area",
+        "distance_point_plane"
+      ],
+      "n_candidates": 3,
+      "rel98_scores": [
+        1.830332,
+        6.01399,
+        -12.73215
+      ],
+      "candidates": [
+        {
+          "cand_idx": 0,
+          "op": "op.curved_solid_plane_section",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 2,
+          "remaining_steps": 1,
+          "child_exp": 3,
+          "used_in_closure": true,
+          "class_6": "SHORTENS_TO_GOAL"
+        },
+        {
+          "cand_idx": 1,
+          "op": "op.project_point_to_plane",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 2,
+          "remaining_steps": 1,
+          "child_exp": 3,
+          "used_in_closure": true,
+          "class_6": "SHORTENS_TO_GOAL"
+        },
+        {
+          "cand_idx": 2,
+          "op": "op.triangle_orthocenter",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 2,
+          "remaining_steps": 1,
+          "child_exp": 4,
+          "used_in_closure": false,
+          "class_6": "NON_GOAL_DISTRACTOR"
+        }
+      ]
+    },
+    {
+      "case_id": "CPSEQ_CURVED_CYL_2",
+      "domain": "curved_multi_action",
+      "depth": 1,
+      "min_remaining_steps": 0,
+      "goal_kinds": [
+        "distance_point_plane"
+      ],
+      "n_candidates": 2,
+      "rel98_scores": [
+        4.485949,
+        -12.432376
+      ],
+      "candidates": [
+        {
+          "cand_idx": 0,
+          "op": "op.project_point_to_plane",
+          "solved": true,
+          "status": "IMMEDIATE_GOAL",
+          "steps_via_c": 1,
+          "remaining_steps": 0,
+          "child_exp": 1,
+          "used_in_closure": true,
+          "class_6": "SHORTENS_TO_GOAL"
+        },
+        {
+          "cand_idx": 1,
+          "op": "op.triangle_orthocenter",
+          "solved": true,
+          "status": "GOAL_VERIFIED",
+          "steps_via_c": 1,
+          "remaining_steps": 1,
+          "child_exp": 3,
+          "used_in_closure": false,
+          "class_6": "NON_GOAL_DISTRACTOR"
+        }
+      ]
+    }
+  ]
+}

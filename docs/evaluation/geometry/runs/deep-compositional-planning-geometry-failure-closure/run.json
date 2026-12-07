@@ -1,0 +1,15 @@
+{
+  "schema_version": "dcp-run-metadata/1",
+  "run_id": "deep-compositional-planning-geometry-failure-closure",
+  "campaign": "Deep Compositional Planning & Geometry Failure Closure",
+  "session": "Session 2 (Geometry & Model 2 Development)",
+  "branch": "feat/geometry-model2-development",
+  "base_commit": "461e1fd4c6d28f81fd63754694b5b602621a4450",
+  "code_freeze_commit": "208b67112b47b87946f44f9cea6044fb90bdc209",
+  "created_at_utc": "2026-12-04T02:33:45.182729+00:00",
+  "status": "SESSION2_DEEP_COMPOSITIONAL_PLANNING_AND_GEOMETRY_FAILURE_CLOSURE_REVIEW",
+  "fresh_corpus_manifest": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\geometry-model2-development\\docs\\evaluation\\geometry\\runs\\deep-compositional-planning-geometry-failure-closure\\manifests\\dcp_fresh_eval_manifest.json",
+  "historical_checkpoints_manifest": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\geometry-model2-development\\docs\\evaluation\\geometry\\runs\\deep-compositional-planning-geometry-failure-closure\\manifests\\historical_checkpoints_manifest.json",
+  "dcp_checkpoints_manifest": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\geometry-model2-development\\docs\\evaluation\\geometry\\runs\\deep-compositional-planning-geometry-failure-closure\\manifests\\dcp_checkpoints_manifest.json",
+  "preregistered_gates_manifest": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\geometry-model2-development\\docs\\evaluation\\geometry\\runs\\deep-compositional-planning-geometry-failure-closure\\manifests\\preregistered_dcp_gates.json"
+}

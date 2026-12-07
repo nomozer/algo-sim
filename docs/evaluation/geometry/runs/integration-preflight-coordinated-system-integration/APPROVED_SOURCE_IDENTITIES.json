@@ -1,0 +1,328 @@
+{
+  "schema": "integration-preflight-approved-source-identities/1",
+  "generated_at_utc": "2026-12-06T01:21:48.426101+00:00",
+  "campaign": "integration-preflight-coordinated-system-integration",
+  "stage_executed": "STAGE_I_READ_ONLY_PREFLIGHT",
+  "stage_ii_authorized": false,
+  "main_baseline": {
+    "worktree": {
+      "worktree_id": "WT-MAIN",
+      "branch": "main",
+      "head": "9d8dfa04ad608b0ad521978d36d22eaeb785be88",
+      "status_exit_code": 0,
+      "dirty_total": 67,
+      "modified_tracked_count": 28,
+      "untracked_count": 39,
+      "modified_tracked_paths": [
+        "AGENTS.md",
+        "backend/app/ai/local_slm_runtime.py",
+        "backend/app/simulation/construction/model2_advisor.py",
+        "backend/conftest.py",
+        "backend/tests/conftest_classroom.py",
+        "docs/CODE_INDEX.md",
+        "docs/EVIDENCE_INDEX.md",
+        "docs/evaluation/geometry/runs/simulation-sharing-export/PERSONAL_LIBRARY_POLICY_DECISIONS.md",
+        "docs/evaluation/geometry/runs/simulation-sharing-export/RELEASE_INTEGRATION_AND_FUNCTIONAL_COMPLETION_REPORT.md",
+        "docs/evaluation/geometry/runs/simulation-sharing-export/RELEASE_READINESS.md",
+        "docs/evaluation/geometry/runs/simulation-sharing-export/backlog_status.json",
+        "docs/evaluation/geometry/runs/simulation-sharing-export/run.json",
+        "frontend/src/components/AuthPageView.tsx",
+        "frontend/src/components/AxoErrorExperience.tsx",
+        "frontend/src/components/LibraryView.tsx",
+        "frontend/src/components/ShareSimulationDialog.tsx",
+        "frontend/src/components/SimulationWorkspace.tsx",
+        "frontend/src/components/__tests__/simulation-sharing.test.tsx",
+        "frontend/src/components/auth-account-recovery.test.tsx",
+        "frontend/src/components/geometry2d/geometry2d-illustration-system.test.tsx",
+        "frontend/src/simulations/domains/geometry/scene3d-edge-visibility.ts",
+        "frontend/src/simulations/domains/geometry/scene3d-view.tsx",
+        "frontend/src/simulations/domains/geometry/thumbnail/sample-thumbnail-assets.ts",
+        "frontend/src/state/__tests__/personal-library.test.tsx",
+        "frontend/src/state/auth-navigation-context.ts",
+        "frontend/src/state/auth.ts",
+        "frontend/src/state/store.ts",
+        "frontend/src/styles/global.css"
+      ],
+      "untracked_paths": [
+        "docs/evaluation/geometry/runs/admin-ui-polish/alignment_before_and_cls_trace.json",
+        "docs/evaluation/geometry/runs/admin-ui-polish/closure_after_diagnostics.json",
+        "docs/evaluation/geometry/runs/admin-ui-polish/closure_before_diagnostics.json",
+        "docs/evaluation/geometry/runs/admin-ui-polish/ds_after_diagnostics.json",
+        "docs/evaluation/geometry/runs/admin-ui-polish/ds_before_diagnostics.json",
+        "docs/evaluation/geometry/runs/admin-ui-polish/final_closure_playwright_diagnostics.json",
+        "docs/evaluation/geometry/runs/admin-ui-polish/hero_auth_motion/auth_route_transitions_trace.zip",
+        "docs/evaluation/geometry/runs/admin-ui-polish/interaction_metrics_after.json",
+        "docs/evaluation/geometry/runs/admin-ui-polish/interaction_metrics_before.json",
+        "docs/evaluation/geometry/runs/admin-ui-polish/pg_bulk_transaction_receipts.json",
+        "docs/evaluation/geometry/runs/admin-ui-polish/refinement_after_diagnostics.json",
+        "docs/evaluation/geometry/runs/admin-ui-polish/refinement_before_diagnostics.json",
+        "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/after/",
+        "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/after_closure/",
+        "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/after_ds/",
+        "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/after_refinement/",
+        "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/after_round2/",
+        "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/after_stabilization/",
+        "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/before/",
+        "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/before_alignment/",
+        "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/before_closure/",
+        "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/before_ds/",
+        "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/before_refinement/",
+        "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/before_round2/",
+        "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/before_stabilization/",
+        "docs/evaluation/geometry/runs/admin-ui-polish/screenshots/final_closure/",
+        "docs/evaluation/geometry/runs/admin-ui-polish/stabilization_after_metrics.json",
+        "docs/evaluation/geometry/runs/admin-ui-polish/stabilization_before_diagnostics.json",
+        "docs/evaluation/geometry/runs/admin-ui-polish/visual_metrics_after.json",
+        "docs/evaluation/geometry/runs/admin-ui-polish/visual_metrics_before.json",
+        "docs/evaluation/geometry/runs/integrated-product-completion/",
+        "docs/evaluation/geometry/runs/mobile-experience-refinement/",
+        "docs/evaluation/geometry/runs/post-merge-cleanup-closure/",
+        "docs/evaluation/geometry/runs/product-functional-closure/",
+        "frontend/src/simulations/domains/geometry/thumbnail/simulation-thumbnail-capture.test.tsx",
+        "frontend/src/simulations/domains/geometry/thumbnail/simulation-thumbnail-capture.ts",
+        "frontend/src/simulations/domains/geometry/thumbnail/thumbnail-cache.ts",
+        "frontend/src/simulations/domains/geometry/thumbnail/use-simulation-thumbnail.ts",
+        "frontend/tests/"
+      ],
+      "in_progress_git_ops": [],
+      "git_status_warnings": [
+        "warning: could not open directory 'backend/.tmp/pytest-05045731f8a046b9ba317bc970ecca11/': Permission denied"
+      ]
+    },
+    "clean_for_direct_integration": false,
+    "latest_acceptance_run": {
+      "run_id": "integrated-product-completion",
+      "verdict": "INTEGRATED_PRODUCT_OWNER_POLICY_GATES_PENDING",
+      "cache_version": "166",
+      "alembic_head_in_working_tree": "a4d7e2b9c5f1",
+      "alembic_live_container_revision": "c7e3a1f9d2b4",
+      "database_cutover_status": "P24 — NOT EXECUTED",
+      "physical_device_verification": "PHYSICAL_DEVICE_VERIFICATION — NOT RUN",
+      "production_backend_status": "DEFERRED_BY_OWNER — BACKEND_RESEARCH_IN_PROGRESS",
+      "landing_redesign_status": "DEFERRED_BY_OWNER"
+    },
+    "shipped_product_defaults_on_head": {
+      "CACHE_VERSION": "166",
+      "DEFAULT_SEARCH_ENGINE": "optimized",
+      "DEFAULT_MODEL2_POLICY_PROFILE": "v5_shipped",
+      "operator_contract_hash_v2": "be5d09cbf387319c",
+      "local_slm_model_default": "qwen3-0.6b-axo-v9-q4_k_m"
+    }
+  },
+  "ss1_model1_state": {
+    "worktree": {
+      "worktree_id": "WT-03",
+      "branch": "feat/model1-development-optimization",
+      "head": "c1151b4d70a81411ca4c7af2d6bf0502d0f1c43f",
+      "status_exit_code": 0,
+      "dirty_total": 1,
+      "modified_tracked_count": 0,
+      "untracked_count": 1,
+      "modified_tracked_paths": [],
+      "untracked_paths": [
+        "docs/evaluation/geometry/runs/model1-semantic-representation/"
+      ],
+      "in_progress_git_ops": [],
+      "git_status_warnings": []
+    },
+    "active_post_phase8_work_observed": "model1-semantic-representation (+1 unqualified commit(s) ahead of Phase 8: live WT-03 HEAD c1151b4d70a8 'Add an opt-in compact geometry reference wire', untracked run dir & active Python processes)",
+    "phase8_latest_committed_verification": {
+      "run_id": "model1-learned-semantics",
+      "branch": "feat/model1-development-optimization",
+      "phase8_qualified_commit": "0f4b4eeeb18ad20642a0a1917f6f898129df9953",
+      "wt03_live_head": "c1151b4d70a81411ca4c7af2d6bf0502d0f1c43f",
+      "wt03_live_head_subject": "Add an opt-in compact geometry reference wire",
+      "unqualified_commits_ahead_of_phase8": 1,
+      "selected_development_baseline": "cfd1b19bd41dce3f21cef7b534b0f5889118a2c4",
+      "semantic_candidate_for_owner_review": "170251f706c3f7c9831a54eeb00ee02ab493977a",
+      "phase7_implementation": "7b5e1d3131ebea9d508459bf8a1d7f8f9fb8c53c",
+      "integration_status": "OWNER_REVIEW",
+      "completion_statuses": {
+        "P7_SEMANTIC_IMPROVEMENTS_PRESERVED": "PASS",
+        "P7_RUNTIME_REGRESSION_ATTRIBUTED": "PARTIAL",
+        "RAW_SLM_FAILURES_ATTRIBUTED": "PARTIAL",
+        "REPRESENTATION_ROUNDTRIP_VERIFIED": "PASS",
+        "LEARNED_SEMANTIC_CAPABILITY_EVALUATED": "PASS",
+        "CAPABILITY_DRIVEN_DATASET_DEVELOPED": "PASS",
+        "DATASET_HOST_DIVERSITY_EVALUATED": "PASS",
+        "TRAINING_ELIGIBILITY_EVALUATED": "PASS",
+        "CONTROLLED_TRAINING_STATUS": "PASS",
+        "MODEL_SELECTION_EVIDENCE_BACKED": "PASS",
+        "SS2_LATEST_VERIFIED_SNAPSHOT_IDENTIFIED": "PASS",
+        "RESEARCH_TO_PRODUCT_CAPABILITIES_EVALUATED": "PASS",
+        "C1_C5_IMPLEMENTATION_STATUS": "PARTIAL",
+        "P7_CONSTRUCTION_GAPS_STATUS": "PASS",
+        "GEOMETRY_CAPABILITY_EXPANSION_STATUS": "PARTIAL",
+        "RUNTIME_OPTIMIZATIONS_IMPLEMENTED": "PARTIAL",
+        "SLOT_QUALIFICATION_COMPLETE": "PARTIAL",
+        "SUSTAINED_LOAD_EVALUATED": "PASS",
+        "LINUX_RESOURCE_QUALIFICATION_STATUS": "PASS",
+        "NEW_INTERNAL_HOLDOUT_EVALUATED": "PASS",
+        "L6_VERIFICATION_STATUS": "NOT_MEASURED",
+        "MANDATORY_REGRESSION_STATUS": "PASS",
+        "CACHE_ISOLATION_STATUS": "PARTIAL",
+        "INCREMENTAL_INTEGRATION_READINESS": "BLOCKED",
+        "MODEL2_OWNERSHIP_PRESERVED": "PASS",
+        "HISTORICAL_BASELINES_PRESERVED": "PASS",
+        "ROLLBACK_AVAILABLE": "PASS",
+        "SESSION1_PHASE8_STATUS": "PARTIAL"
+      },
+      "selection": {
+        "development": "cfd1b19bd41dce3f21cef7b534b0f5889118a2c4",
+        "semantic_candidate_for_owner_review": "170251f706c3f7c9831a54eeb00ee02ab493977a",
+        "preserved_phase7_semantics": "7b5e1d3131ebea9d508459bf8a1d7f8f9fb8c53c",
+        "model_key": "qwen3-0.6b-axo-v10r-q4_k_m",
+        "model_sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844",
+        "runtime": "p4_c_selected / p4 / compact_tuple_v10 / GBNF / same_model_bounded / 1536 / 1 slot",
+        "integrated_release": "OWNER_REVIEW"
+      },
+      "runtime_attribution_status": "PASS",
+      "runtime_slots_completed": true,
+      "verified_ss2_snapshot_by_ss1": {
+        "branch": "feat/geometry-model2-development",
+        "head_sha": "fc9a4bf66211437ebc23011ffb1b673ae6703a6b",
+        "backend_archive_sha256": "5ffac1e8b756a0c1260fadbc16525ac00f9763909329f68675fd9b3b2e287ea2",
+        "read_only_snapshot_method": "git_archive_tempdir_no_worktree_writes",
+        "concurrent_ss2_worktree_dirty": false,
+        "default_search_engine": "optimized",
+        "qualified_engines_requested": [
+          "optimized"
+        ],
+        "advisor_mode": "trained_policy",
+        "trained_policy_cache_identity": "trained_policy|policy-guided-best-first/1|AXO_MODEL2_POLICY_SHA256=bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb|AXO_MODEL2_POLICY_BETA=0.5|AXO_MODEL2_POLICY_FIRST_PLAN_ONLY=1|AXO_MODEL2_POLICY_STALL_EXPANSIONS=24|AXO_MODEL2_POLICY_WARMUP_EXPANSIONS=0|AXO_MODEL2_POLICY_RESTART=1|AXO_MODEL2_POLICY_SHARE_OPERATOR_RESULTS=1",
+        "supported_goal_kinds_count": 30,
+        "operator_contract_v2": "be5d09cbf387319c",
+        "goal_kinds": [
+          "angle_line_plane",
+          "angle_lines",
+          "angle_plane_plane",
+          "circumscribed_sphere_radius",
+          "circumscribed_sphere_surface_area",
+          "circumscribed_sphere_volume",
+          "construct_curved_section",
+          "construct_intersection_line",
+          "construct_point",
+          "construct_section",
+          "construct_sphere_plane_circle",
+          "curved_section_area",
+          "distance_line_plane",
+          "distance_planes",
+          "distance_point_line",
+          "distance_point_plane",
+          "distance_skew_lines",
+          "inscribed_sphere_radius",
+          "inscribed_sphere_surface_area",
+          "inscribed_sphere_volume",
+          "point_distance",
+          "polygon_area",
+          "section_area",
+          "segment_length",
+          "solid_volume",
+          "sphere_plane_section_area",
+          "sphere_plane_section_circumference",
+          "sphere_plane_section_radius",
+          "sphere_plane_tangent_point",
+          "unsupported_goal"
+        ]
+      },
+      "l6_in_ss1_matrix": "NOT_MEASURED",
+      "artifacts_checksum_verified": 18,
+      "artifacts_checksum_total": 18,
+      "artifacts_checksum_bad": [],
+      "model_weights_on_disk": {
+        "qwen3-0.6b-axo-v10r-q4_k_m": {
+          "exists_via_active_store": true,
+          "size_mib": 378.33,
+          "sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844"
+        },
+        "qwen3-0.6b-axo-v9-q4_k_m": {
+          "exists_via_active_store": true,
+          "size_mib": 378.33,
+          "sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35"
+        }
+      }
+    },
+    "storage_manifest_model_records": {
+      "v9_shipped": {
+        "status": "EXACT_RECOVERY",
+        "sha256_prefix": "73f1484b08b97ed2",
+        "source": "D:\\tmp\\axo14-t3-rerun2\\slm-cache\\models"
+      },
+      "v10r_phase8": {
+        "status": "RECONSTRUCTED_UNVERIFIED_IDENTITY",
+        "sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844",
+        "source": "merged_hf/qwen3-0.6b-axo-v10r-fp16 via llama.cpp b12470 Q4_K_M"
+      }
+    },
+    "owner_accepted_candidate": false,
+    "owner_acceptance_blocker": "SS1 Phase 8 (0f4b4eeeb) finished in integration_status=OWNER_REVIEW with SESSION1_PHASE8_STATUS=PARTIAL, INCREMENTAL_INTEGRATION_READINESS=BLOCKED, L6_VERIFICATION_STATUS=NOT_MEASURED, AxoV10-R storage recovery RECONSTRUCTED_UNVERIFIED_IDENTITY, and live WT-03 sits +1 unqualified commit(s) ahead at c1151b4d7."
+  },
+  "ss2_geometry_model2_state": {
+    "worktree": {
+      "worktree_id": "WT-01",
+      "branch": "feat/geometry-model2-development",
+      "head": "fc9a4bf66211437ebc23011ffb1b673ae6703a6b",
+      "status_exit_code": 0,
+      "dirty_total": 1,
+      "modified_tracked_count": 0,
+      "untracked_count": 1,
+      "modified_tracked_paths": [],
+      "untracked_paths": [
+        "docs/evaluation/geometry/runs/integration-preflight-coordinated-system-integration/"
+      ],
+      "in_progress_git_ops": [],
+      "git_status_warnings": []
+    },
+    "circ_handoff_commit": "fc9a4bf66211437ebc23011ffb1b673ae6703a6b",
+    "circ_locked_product_source": "3e84e1cdf55e6c88dcf262e9334fbe98d5ce46a6",
+    "circ_full_regression_commit": "b603aca0ce03fed863636028c8e813dd11eea577",
+    "sbrc_previous_handoff": "7c92106e84c98a58e3b75e0b01f0630712ea2620",
+    "circ_checksum_and_archive": {
+      "sha256sums_entries": 85,
+      "verified": 85,
+      "mismatched": [],
+      "missing": [],
+      "h2_archive_all_checks_passed": true,
+      "h2_archive_head_sha": "fc9a4bf66211437ebc23011ffb1b673ae6703a6b",
+      "h2_archive_entries": 91
+    },
+    "circ_regression_summary": {
+      "historical_freeze": "11/11",
+      "cache_identity_verified": true,
+      "targeted_suites_passed": 146,
+      "full_sweep_passed": 14042,
+      "full_sweep_failed": 0,
+      "full_sweep_skipped": 6,
+      "full_sweep_xfailed": 13,
+      "full_sweep_deselected": 14
+    },
+    "circ_gate_flags": {
+      "SS2_CONSTRUCTION_INTELLIGENCE_CONSOLIDATED": true,
+      "SS2_STANDALONE_RUNTIME_MP1_CLOSED": true,
+      "SS2_STANDALONE_RUNTIME_QUALIFIED": false,
+      "INTEGRATED_SYSTEM_QUALIFIED": false,
+      "INTEGRATED_STUDENT_HTTP_OUTPUT_VERIFIED": false,
+      "PRODUCTION_DEPLOYMENT_VERIFIED": "NO",
+      "INDEPENDENT_H1_VALIDATION": "NOT_MEASURED",
+      "EXTERNAL_PEDAGOGICAL_VALIDATION": "NOT_MEASURED"
+    },
+    "circ_runtime_summary": {
+      "verdict": "STANDALONE_RUNTIME_QUALIFICATION_FAILED",
+      "mp1_closed_linux_and_windows": true,
+      "linux_mp3_primary_p95_ci95": {
+        "ratio": 1.0466,
+        "ci95": [
+          0.7087,
+          1.3771
+        ],
+        "mean_ratio": 0.9936,
+        "limit": 1.05,
+        "pass": false
+      },
+      "windows_mean_background_cpu_pct": 33.94
+    },
+    "circ_manifest_engine_recorded": "optimized-s2-deep-prereq-certified",
+    "identity_reconciled_ref": "SS2_CANDIDATE_IDENTITY_RECONCILIATION.json",
+    "owner_accepted_candidate": false
+  }
+}

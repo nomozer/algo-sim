@@ -1,0 +1,268 @@
+{
+  "schema_version": "baseline-and-ownership-receipt/1",
+  "generated_at": "2026-12-02T08:08:18.945303+00:00",
+  "ss2_worktree": {
+    "path": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\geometry-model2-development",
+    "branch": "feat/geometry-model2-development",
+    "head": "b5b0829dba46b96840d18732992933ca501533df",
+    "status_short_lines": [],
+    "ancestry_checks": {
+      "b5b0829db_ancestor_of_head": true,
+      "12fdd4bea_ancestor_of_head": true,
+      "c166_integrated_2864d1fb_ancestor_of_head": true,
+      "c166_frozen_309657d2_ancestor_of_head": true
+    }
+  },
+  "ss1_worktree": {
+    "path": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\model1-development-optimization",
+    "branch": "feat/model1-development-optimization",
+    "head": "2864d1fb58693e8dac55649ab5af25cd405be6ff",
+    "dirty_count": 6
+  },
+  "main_repo": {
+    "path": "D:\\Documents\\projects\\algo-sim",
+    "branch": "main",
+    "head": "2864d1fb58693e8dac55649ab5af25cd405be6ff",
+    "tracked_dirty_count": 51
+  },
+  "live_inventory_from_source": {
+    "operator_count": 33,
+    "operator_compliance": {
+      "schema_version": "operator-contract-compliance/1",
+      "operator_count": 33,
+      "registry_33_count": 64,
+      "mapped_direct_count": 14,
+      "counts_by_decision": {
+        "DEFER_PROPOSE_REGISTRY_ADDITION": 13,
+        "WRAP_COMPATIBLE_PRIMITIVE": 3,
+        "MAPPED_DIRECT": 14,
+        "WRAP_DEDUCTIVE_THEOREM_CONTRACT": 3
+      },
+      "counts_by_authority": {
+        "DEDUCTIVE_THEOREM_CERTIFICATE": 3,
+        "EXACT_KERNEL_PRIMITIVE": 16,
+        "REGISTRY_33_DIRECT": 14
+      },
+      "missing_registry_ids": [],
+      "invalid_contracts": [],
+      "compliant": true
+    },
+    "goal_kind_enum_count": 30,
+    "implemented_goal_count": 29,
+    "unsupported_guard_present": true,
+    "goal_kinds_enum": [
+      "angle_line_plane",
+      "angle_lines",
+      "angle_plane_plane",
+      "circumscribed_sphere_radius",
+      "circumscribed_sphere_surface_area",
+      "circumscribed_sphere_volume",
+      "construct_curved_section",
+      "construct_intersection_line",
+      "construct_point",
+      "construct_section",
+      "construct_sphere_plane_circle",
+      "curved_section_area",
+      "distance_line_plane",
+      "distance_planes",
+      "distance_point_line",
+      "distance_point_plane",
+      "distance_skew_lines",
+      "inscribed_sphere_radius",
+      "inscribed_sphere_surface_area",
+      "inscribed_sphere_volume",
+      "point_distance",
+      "polygon_area",
+      "section_area",
+      "segment_length",
+      "solid_volume",
+      "sphere_plane_section_area",
+      "sphere_plane_section_circumference",
+      "sphere_plane_section_radius",
+      "sphere_plane_tangent_point",
+      "unsupported_goal"
+    ],
+    "implemented_goals": [
+      "angle_line_plane",
+      "angle_lines",
+      "angle_plane_plane",
+      "circumscribed_sphere_radius",
+      "circumscribed_sphere_surface_area",
+      "circumscribed_sphere_volume",
+      "construct_curved_section",
+      "construct_intersection_line",
+      "construct_point",
+      "construct_section",
+      "construct_sphere_plane_circle",
+      "curved_section_area",
+      "distance_line_plane",
+      "distance_planes",
+      "distance_point_line",
+      "distance_point_plane",
+      "distance_skew_lines",
+      "inscribed_sphere_radius",
+      "inscribed_sphere_surface_area",
+      "inscribed_sphere_volume",
+      "point_distance",
+      "polygon_area",
+      "section_area",
+      "segment_length",
+      "solid_volume",
+      "sphere_plane_section_area",
+      "sphere_plane_section_circumference",
+      "sphere_plane_section_radius",
+      "sphere_plane_tangent_point"
+    ],
+    "new_witness_types": [
+      "circle3",
+      "curved_solid3",
+      "curved_section3"
+    ],
+    "object_kinds_verified": [
+      "circle3",
+      "curved_section3",
+      "curved_solid3",
+      "line3",
+      "plane3",
+      "point3",
+      "polygon3",
+      "quantity",
+      "relation",
+      "section",
+      "segment3",
+      "solid",
+      "sphere3"
+    ],
+    "registry_33_count": 64,
+    "registry_version": "geometry-functions/33",
+    "planner_version": "dynamic-construction-planner/2",
+    "bridge_version": "verified-typed-facts-bridge/1",
+    "integration_version": "dynamic-construction-integration-adapter/1",
+    "scene3d_bridge_version": "construction-scene3d-bridge/3",
+    "verifier_version": "construction-exact-verifier/2",
+    "policy_feature_schema_v1": "construction-policy-features/1",
+    "policy_feature_schema_v2": "construction-policy-features/2",
+    "policy_guide_version": "policy-guided-best-first/1",
+    "cache_identity_lock": {
+      "cache_version": "166",
+      "local_slm_cache_dir": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm"
+    },
+    "operator_contract_hash_v1_v2": {
+      "v1_domain_ops": 29,
+      "v1_domain_goals": 20,
+      "v1_op_contract_hash": "a6dd514b48a50638",
+      "v2_op_contract_hash": "be5d09cbf387319c",
+      "v5_op_contract_hash": "a6dd514b48a50638",
+      "v6_op_contract_hash": "be5d09cbf387319c"
+    }
+  },
+  "immutable_artifacts": {
+    "v5": {
+      "path": "backend\\app\\simulation\\construction\\policy_artifacts\\axo-construction-policy-v5.json",
+      "size_bytes": 35804,
+      "sha256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+      "expected_sha256_match": true,
+      "feature_schema": "construction-policy-features/1",
+      "feature_dim": 86
+    },
+    "v6_candidate": {
+      "path": "backend\\app\\simulation\\construction\\policy_artifacts\\axo-construction-policy-v6-candidate.json",
+      "size_bytes": 10466,
+      "sha256": "28baddba4813624b97af3da409aa3845bb91f97b6dafa5946ec82ebe56e5ecf0",
+      "expected_sha256_match": true,
+      "feature_schema": "construction-policy-features/2",
+      "active_feature_dim": 130,
+      "parameter_count": 131
+    },
+    "axov9_gguf_spec": {
+      "filename": "Qwen3-0.6B-AxoV9-Q4_K_M.gguf",
+      "expected_size_bytes": 396704736,
+      "expected_sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+      "found_on_disk": [
+        {
+          "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\models\\qwen3-0.6b-axo-v9-q4_k_m\\Qwen3-0.6B-AxoV9-Q4_K_M.gguf",
+          "size_bytes": 396704736,
+          "sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+          "expected_sha256_match": true
+        }
+      ]
+    }
+  },
+  "prior_archives": {
+    "session2-automated-geometry-validation": {
+      "exists": true,
+      "file_count": 2,
+      "has_sha256sums": true
+    },
+    "session2-learnable-construction-policy-geometry-intelligence": {
+      "exists": true,
+      "file_count": 24,
+      "has_sha256sums": true
+    },
+    "session2-model2-experience-learning": {
+      "exists": true,
+      "file_count": 1,
+      "has_sha256sums": false
+    },
+    "session2-nextgen-policy-optimization": {
+      "exists": true,
+      "file_count": 2,
+      "has_sha256sums": true
+    },
+    "session2-planner-robustness-adaptive-policy": {
+      "exists": true,
+      "file_count": 1,
+      "has_sha256sums": false
+    }
+  },
+  "safety_posture": {
+    "allow_live_ai": "0",
+    "localhost_ports_opened": 0,
+    "external_llm_calls": 0
+  },
+  "host_contention_snapshot": {
+    "active_python_processes": [
+      {
+        "Id": 4480,
+        "CPU": 0,
+        "WorkingSet64": 4431872
+      },
+      {
+        "Id": 6972,
+        "CPU": 2.65625,
+        "WorkingSet64": 536576
+      },
+      {
+        "Id": 9028,
+        "CPU": 2.78125,
+        "WorkingSet64": 1761280
+      },
+      {
+        "Id": 10076,
+        "CPU": 0.453125,
+        "WorkingSet64": 17047552
+      },
+      {
+        "Id": 12632,
+        "CPU": 0.015625,
+        "WorkingSet64": 892928
+      },
+      {
+        "Id": 14772,
+        "CPU": 0.03125,
+        "WorkingSet64": 532480
+      },
+      {
+        "Id": 15520,
+        "CPU": 5.65625,
+        "WorkingSet64": 10399744
+      },
+      {
+        "Id": 16468,
+        "CPU": 17.6875,
+        "WorkingSet64": 27262976
+      }
+    ],
+    "free_physical_memory_kb": 8208452
+  }
+}

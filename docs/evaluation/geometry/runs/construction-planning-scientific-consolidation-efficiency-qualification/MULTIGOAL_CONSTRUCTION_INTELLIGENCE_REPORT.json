@@ -1,0 +1,480 @@
+{
+  "schema_version": "cpseq-multigoal-intelligence-report/1",
+  "generated_at_utc": "2026-12-06T04:16:16.832450+00:00",
+  "dev_pool_size": 18,
+  "categories_covered": [
+    "contradictory_premises_fail_closed",
+    "disjoint_or_negative_no_gain",
+    "mixed_metric_plus_angle_or_distance",
+    "pending_construction_chains",
+    "shared_altitude_or_projection",
+    "shared_circumsphere_or_axis",
+    "shared_section_or_plane",
+    "three_goal_coupled_bundle",
+    "unsupported_component_fail_closed"
+  ],
+  "all_9_categories_present": true,
+  "c6_attribution_arms_dev_pool": {
+    "MG_A_Base_NoShare_NoFocus": {
+      "positive_cases": 14,
+      "positive_solved": 14,
+      "negative_cases": 4,
+      "negative_refused_fail_closed": 4,
+      "uncached_l0_l4_passed_cases": 14,
+      "student_zero_leak_cases": 14,
+      "shared_intermediate_node_cases": 7,
+      "fp_exp_mean": 7.8571,
+      "tot_exp_mean": 19.0714,
+      "wall_sum_ms": 495.08
+    },
+    "MG_B_FocusOnly": {
+      "positive_cases": 14,
+      "positive_solved": 14,
+      "negative_cases": 4,
+      "negative_refused_fail_closed": 4,
+      "uncached_l0_l4_passed_cases": 14,
+      "student_zero_leak_cases": 14,
+      "shared_intermediate_node_cases": 7,
+      "fp_exp_mean": 7.8571,
+      "tot_exp_mean": 14.8571,
+      "wall_sum_ms": 443.69
+    },
+    "MG_C_Reconciled_ShareFocus": {
+      "positive_cases": 14,
+      "positive_solved": 14,
+      "negative_cases": 4,
+      "negative_refused_fail_closed": 4,
+      "uncached_l0_l4_passed_cases": 14,
+      "student_zero_leak_cases": 14,
+      "shared_intermediate_node_cases": 7,
+      "fp_exp_mean": 8.0,
+      "tot_exp_mean": 15.0,
+      "wall_sum_ms": 456.61
+    },
+    "MG_D_CPSEQ_M0_ShareFocus": {
+      "positive_cases": 14,
+      "positive_solved": 14,
+      "negative_cases": 4,
+      "negative_refused_fail_closed": 4,
+      "uncached_l0_l4_passed_cases": 14,
+      "student_zero_leak_cases": 14,
+      "shared_intermediate_node_cases": 7,
+      "fp_exp_mean": 5.1429,
+      "tot_exp_mean": 15.0,
+      "wall_sum_ms": 377.81
+    },
+    "MG_E_CPSEQ_Rel98_ShareFocus": {
+      "positive_cases": 14,
+      "positive_solved": 14,
+      "negative_cases": 4,
+      "negative_refused_fail_closed": 4,
+      "uncached_l0_l4_passed_cases": 14,
+      "student_zero_leak_cases": 14,
+      "shared_intermediate_node_cases": 7,
+      "fp_exp_mean": 4.2857,
+      "tot_exp_mean": 14.5,
+      "wall_sum_ms": 401.87
+    }
+  },
+  "c2_category_breakdown": {
+    "contradictory_premises_fail_closed": {
+      "cases": 2,
+      "cpseq_m0_solved": 0,
+      "fail_closed_refused": 2,
+      "base_noshare_tot_sum": 0,
+      "cpseq_m0_tot_sum": 0,
+      "shared_nodes_cases": 0,
+      "l0_l4_ok": 0,
+      "zero_leak_ok": 0
+    },
+    "disjoint_or_negative_no_gain": {
+      "cases": 2,
+      "cpseq_m0_solved": 2,
+      "fail_closed_refused": 0,
+      "base_noshare_tot_sum": 7,
+      "cpseq_m0_tot_sum": 7,
+      "shared_nodes_cases": 0,
+      "l0_l4_ok": 2,
+      "zero_leak_ok": 2
+    },
+    "mixed_metric_plus_angle_or_distance": {
+      "cases": 2,
+      "cpseq_m0_solved": 2,
+      "fail_closed_refused": 0,
+      "base_noshare_tot_sum": 19,
+      "cpseq_m0_tot_sum": 19,
+      "shared_nodes_cases": 0,
+      "l0_l4_ok": 2,
+      "zero_leak_ok": 2
+    },
+    "pending_construction_chains": {
+      "cases": 2,
+      "cpseq_m0_solved": 2,
+      "fail_closed_refused": 0,
+      "base_noshare_tot_sum": 17,
+      "cpseq_m0_tot_sum": 18,
+      "shared_nodes_cases": 2,
+      "l0_l4_ok": 2,
+      "zero_leak_ok": 2
+    },
+    "shared_altitude_or_projection": {
+      "cases": 2,
+      "cpseq_m0_solved": 2,
+      "fail_closed_refused": 0,
+      "base_noshare_tot_sum": 163,
+      "cpseq_m0_tot_sum": 104,
+      "shared_nodes_cases": 2,
+      "l0_l4_ok": 2,
+      "zero_leak_ok": 2
+    },
+    "shared_circumsphere_or_axis": {
+      "cases": 2,
+      "cpseq_m0_solved": 2,
+      "fail_closed_refused": 0,
+      "base_noshare_tot_sum": 29,
+      "cpseq_m0_tot_sum": 29,
+      "shared_nodes_cases": 1,
+      "l0_l4_ok": 2,
+      "zero_leak_ok": 2
+    },
+    "shared_section_or_plane": {
+      "cases": 2,
+      "cpseq_m0_solved": 2,
+      "fail_closed_refused": 0,
+      "base_noshare_tot_sum": 6,
+      "cpseq_m0_tot_sum": 6,
+      "shared_nodes_cases": 2,
+      "l0_l4_ok": 2,
+      "zero_leak_ok": 2
+    },
+    "three_goal_coupled_bundle": {
+      "cases": 2,
+      "cpseq_m0_solved": 2,
+      "fail_closed_refused": 0,
+      "base_noshare_tot_sum": 26,
+      "cpseq_m0_tot_sum": 27,
+      "shared_nodes_cases": 0,
+      "l0_l4_ok": 2,
+      "zero_leak_ok": 2
+    },
+    "unsupported_component_fail_closed": {
+      "cases": 2,
+      "cpseq_m0_solved": 0,
+      "fail_closed_refused": 2,
+      "base_noshare_tot_sum": 0,
+      "cpseq_m0_tot_sum": 0,
+      "shared_nodes_cases": 0,
+      "l0_l4_ok": 0,
+      "zero_leak_ok": 0
+    }
+  },
+  "c6_attribution_contrasts_positive_dev": {
+    "focus_only_vs_no_share": {
+      "wins_x_lt_y": 1,
+      "ties": 13,
+      "losses_x_gt_y": 0
+    },
+    "share_plus_focus_vs_focus_only": {
+      "wins_x_lt_y": 0,
+      "ties": 12,
+      "losses_x_gt_y": 2
+    },
+    "cpseq_strategy_vs_reconciled_share_focus": {
+      "wins_x_lt_y": 0,
+      "ties": 14,
+      "losses_x_gt_y": 0
+    },
+    "cpseq_rel98_vs_cpseq_m0": {
+      "wins_x_lt_y": 2,
+      "ties": 12,
+      "losses_x_gt_y": 0
+    }
+  },
+  "c4_goal_ordering_sensitivity": {
+    "cases": 14,
+    "both_solved": 14,
+    "answer_set_invariant_cases": 14,
+    "exact_exp_ties": 13,
+    "per_case": [
+      {
+        "case_id": "CPSEQ_MG_CAT1_PYR_ALT_A",
+        "fwd_solved": true,
+        "rev_solved": true,
+        "answers_set_identical": true,
+        "fwd_tot": 8,
+        "rev_tot": 8
+      },
+      {
+        "case_id": "CPSEQ_MG_CAT1_PYR_ALT_B",
+        "fwd_solved": true,
+        "rev_solved": true,
+        "answers_set_identical": true,
+        "fwd_tot": 96,
+        "rev_tot": 96
+      },
+      {
+        "case_id": "CPSEQ_MG_CAT2_SEC_A",
+        "fwd_solved": true,
+        "rev_solved": true,
+        "answers_set_identical": true,
+        "fwd_tot": 3,
+        "rev_tot": 3
+      },
+      {
+        "case_id": "CPSEQ_MG_CAT2_SEC_B",
+        "fwd_solved": true,
+        "rev_solved": true,
+        "answers_set_identical": true,
+        "fwd_tot": 3,
+        "rev_tot": 3
+      },
+      {
+        "case_id": "CPSEQ_MG_CAT3_CIRCUM_A",
+        "fwd_solved": true,
+        "rev_solved": true,
+        "answers_set_identical": true,
+        "fwd_tot": 15,
+        "rev_tot": 15
+      },
+      {
+        "case_id": "CPSEQ_MG_CAT3_CIRCUM_B",
+        "fwd_solved": true,
+        "rev_solved": true,
+        "answers_set_identical": true,
+        "fwd_tot": 14,
+        "rev_tot": 14
+      },
+      {
+        "case_id": "CPSEQ_MG_CAT4_MIX_A",
+        "fwd_solved": true,
+        "rev_solved": true,
+        "answers_set_identical": true,
+        "fwd_tot": 8,
+        "rev_tot": 8
+      },
+      {
+        "case_id": "CPSEQ_MG_CAT4_MIX_B",
+        "fwd_solved": true,
+        "rev_solved": true,
+        "answers_set_identical": true,
+        "fwd_tot": 11,
+        "rev_tot": 11
+      },
+      {
+        "case_id": "CPSEQ_MG_CAT5_DISJOINT_A",
+        "fwd_solved": true,
+        "rev_solved": true,
+        "answers_set_identical": true,
+        "fwd_tot": 1,
+        "rev_tot": 1
+      },
+      {
+        "case_id": "CPSEQ_MG_CAT5_DISJOINT_B",
+        "fwd_solved": true,
+        "rev_solved": true,
+        "answers_set_identical": true,
+        "fwd_tot": 6,
+        "rev_tot": 6
+      },
+      {
+        "case_id": "CPSEQ_MG_CAT6_PEND_A",
+        "fwd_solved": true,
+        "rev_solved": true,
+        "answers_set_identical": true,
+        "fwd_tot": 7,
+        "rev_tot": 7
+      },
+      {
+        "case_id": "CPSEQ_MG_CAT6_PEND_B",
+        "fwd_solved": true,
+        "rev_solved": true,
+        "answers_set_identical": true,
+        "fwd_tot": 11,
+        "rev_tot": 18
+      },
+      {
+        "case_id": "CPSEQ_MG_CAT9_3GOAL_A",
+        "fwd_solved": true,
+        "rev_solved": true,
+        "answers_set_identical": true,
+        "fwd_tot": 11,
+        "rev_tot": 11
+      },
+      {
+        "case_id": "CPSEQ_MG_CAT9_3GOAL_B",
+        "fwd_solved": true,
+        "rev_solved": true,
+        "answers_set_identical": true,
+        "fwd_tot": 16,
+        "rev_tot": 16
+      }
+    ]
+  },
+  "c5_relabel_and_scale_invariance": {
+    "cases": 14,
+    "both_solved": 14,
+    "exact_exp_invariant_cases": 13,
+    "plans_count_preserved_cases": 14,
+    "per_case": [
+      {
+        "case_id": "CPSEQ_MG_CAT1_PYR_ALT_A",
+        "orig_solved": true,
+        "relabeled_scaled_solved": true,
+        "orig_tot": 8,
+        "inv_tot": 8,
+        "plans_preserved": true
+      },
+      {
+        "case_id": "CPSEQ_MG_CAT1_PYR_ALT_B",
+        "orig_solved": true,
+        "relabeled_scaled_solved": true,
+        "orig_tot": 96,
+        "inv_tot": 98,
+        "plans_preserved": true
+      },
+      {
+        "case_id": "CPSEQ_MG_CAT2_SEC_A",
+        "orig_solved": true,
+        "relabeled_scaled_solved": true,
+        "orig_tot": 3,
+        "inv_tot": 3,
+        "plans_preserved": true
+      },
+      {
+        "case_id": "CPSEQ_MG_CAT2_SEC_B",
+        "orig_solved": true,
+        "relabeled_scaled_solved": true,
+        "orig_tot": 3,
+        "inv_tot": 3,
+        "plans_preserved": true
+      },
+      {
+        "case_id": "CPSEQ_MG_CAT3_CIRCUM_A",
+        "orig_solved": true,
+        "relabeled_scaled_solved": true,
+        "orig_tot": 15,
+        "inv_tot": 15,
+        "plans_preserved": true
+      },
+      {
+        "case_id": "CPSEQ_MG_CAT3_CIRCUM_B",
+        "orig_solved": true,
+        "relabeled_scaled_solved": true,
+        "orig_tot": 14,
+        "inv_tot": 14,
+        "plans_preserved": true
+      },
+      {
+        "case_id": "CPSEQ_MG_CAT4_MIX_A",
+        "orig_solved": true,
+        "relabeled_scaled_solved": true,
+        "orig_tot": 8,
+        "inv_tot": 8,
+        "plans_preserved": true
+      },
+      {
+        "case_id": "CPSEQ_MG_CAT4_MIX_B",
+        "orig_solved": true,
+        "relabeled_scaled_solved": true,
+        "orig_tot": 11,
+        "inv_tot": 11,
+        "plans_preserved": true
+      },
+      {
+        "case_id": "CPSEQ_MG_CAT5_DISJOINT_A",
+        "orig_solved": true,
+        "relabeled_scaled_solved": true,
+        "orig_tot": 1,
+        "inv_tot": 1,
+        "plans_preserved": true
+      },
+      {
+        "case_id": "CPSEQ_MG_CAT5_DISJOINT_B",
+        "orig_solved": true,
+        "relabeled_scaled_solved": true,
+        "orig_tot": 6,
+        "inv_tot": 6,
+        "plans_preserved": true
+      },
+      {
+        "case_id": "CPSEQ_MG_CAT6_PEND_A",
+        "orig_solved": true,
+        "relabeled_scaled_solved": true,
+        "orig_tot": 7,
+        "inv_tot": 7,
+        "plans_preserved": true
+      },
+      {
+        "case_id": "CPSEQ_MG_CAT6_PEND_B",
+        "orig_solved": true,
+        "relabeled_scaled_solved": true,
+        "orig_tot": 11,
+        "inv_tot": 11,
+        "plans_preserved": true
+      },
+      {
+        "case_id": "CPSEQ_MG_CAT9_3GOAL_A",
+        "orig_solved": true,
+        "relabeled_scaled_solved": true,
+        "orig_tot": 11,
+        "inv_tot": 11,
+        "plans_preserved": true
+      },
+      {
+        "case_id": "CPSEQ_MG_CAT9_3GOAL_B",
+        "orig_solved": true,
+        "relabeled_scaled_solved": true,
+        "orig_tot": 16,
+        "inv_tot": 16,
+        "plans_preserved": true
+      }
+    ]
+  },
+  "wl185_multigoal_triangulation": {
+    "MG_A_Base_NoShare_NoFocus": {
+      "cases": 13,
+      "solved": 13,
+      "plans_total": 25,
+      "fp_exp_mean": 17.0769,
+      "tot_exp_mean": 59.0,
+      "uncached_l0_l4_ok": 13,
+      "student_zero_leak_ok": 13
+    },
+    "MG_B_FocusOnly": {
+      "cases": 13,
+      "solved": 13,
+      "plans_total": 25,
+      "fp_exp_mean": 17.0769,
+      "tot_exp_mean": 58.0,
+      "uncached_l0_l4_ok": 13,
+      "student_zero_leak_ok": 13
+    },
+    "MG_C_Reconciled_ShareFocus": {
+      "cases": 13,
+      "solved": 13,
+      "plans_total": 25,
+      "fp_exp_mean": 20.0,
+      "tot_exp_mean": 58.0769,
+      "uncached_l0_l4_ok": 13,
+      "student_zero_leak_ok": 13
+    },
+    "MG_D_CPSEQ_M0_ShareFocus": {
+      "cases": 13,
+      "solved": 13,
+      "plans_total": 25,
+      "fp_exp_mean": 5.1538,
+      "tot_exp_mean": 51.4615,
+      "uncached_l0_l4_ok": 13,
+      "student_zero_leak_ok": 13
+    },
+    "MG_E_CPSEQ_Rel98_ShareFocus": {
+      "cases": 13,
+      "solved": 13,
+      "plans_total": 26,
+      "fp_exp_mean": 4.2308,
+      "tot_exp_mean": 57.5385,
+      "uncached_l0_l4_ok": 13,
+      "student_zero_leak_ok": 13
+    }
+  }
+}

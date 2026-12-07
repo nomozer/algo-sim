@@ -1,0 +1,38 @@
+{
+  "schema_version": "cpseq-fresh-corpus-manifest/1",
+  "generated_at_utc": "2026-12-06T04:41:51.617305+00:00",
+  "corpus_logical_path": "docs/evaluation/geometry/runs/construction-planning-scientific-consolidation-efficiency-qualification/inputs/fresh_cpseq_structural_corpus.json",
+  "corpus_sha256": "a5e2f25b38925fb66446d089907dda641184112346dd6aff5702d9ba25e126a8",
+  "historical_corpora_excluded": 14,
+  "total_cases": 56,
+  "positive_cases": 50,
+  "negative_cases": 6,
+  "regime_sizes": {
+    "R01_oblique_nonorth_polyhedra": 5,
+    "R02_deep_aux_and_pending_chains": 5,
+    "R03_coupled_multigoal_2_and_3": 5,
+    "R04_multistrategy_method_families": 4,
+    "R05_hosted_sphere_and_sections": 5,
+    "R06_curved_derived_solids": 5,
+    "R07_nonorthogonal_metric_charts": 4,
+    "R08_invariance_scale_rot_relabel": 6,
+    "R09_cone_sphere_area_and_dist_cut": 3,
+    "R10_typed_fact_next_v2_polyhedral": 4,
+    "R11_irrelevant_and_coupled_pending_chains": 4,
+    "R12_negative_contradictory_fail_closed": 6
+  },
+  "overlap_11_axes": {
+    "case_id": 0,
+    "original_text": 0,
+    "normalized_text": 0,
+    "exact_geom_sig_hist": 0,
+    "exact_geom_sig_intra_non_r08": 0,
+    "norm_geom_sig_hist": 0,
+    "norm_geom_sig_intra_non_r08": 0,
+    "typed_fact_sig": 0,
+    "ss1_record": 0,
+    "intra_dup_id": 0,
+    "oracle_discrepancy": 0
+  },
+  "planner_calls_during_build": 0
+}

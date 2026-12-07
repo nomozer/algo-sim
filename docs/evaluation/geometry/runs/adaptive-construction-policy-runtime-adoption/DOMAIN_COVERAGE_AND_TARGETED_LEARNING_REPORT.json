@@ -1,0 +1,1166 @@
+{
+  "schema_version": "domain-coverage-and-targeted-learning-report/1",
+  "generated_at_utc": "2026-12-02T16:43:52.527157+00:00",
+  "elapsed_s": 270.22,
+  "f1_inventory_verification": {
+    "total_operators_in_spec": 33,
+    "operator_ids": [
+      "op.circumscribed_sphere_polyhedron",
+      "op.common_perpendicular_skew_lines",
+      "op.connect_segment",
+      "op.construct_dihedral_linear_angle",
+      "op.curved_solid_plane_section",
+      "op.deduce_line_perp_plane_two_lines",
+      "op.deduce_parallel_line_plane_transfer",
+      "op.deduce_planar_perp_from_perp_plane",
+      "op.divide_segment_ratio",
+      "op.inscribed_sphere_polyhedron",
+      "op.intersect_coplanar_lines",
+      "op.intersect_line_plane",
+      "op.intersect_planes",
+      "op.line_parallel_through_point",
+      "op.line_perp_plane_through_point",
+      "op.line_through_points",
+      "op.midpoint_segment",
+      "op.plane_through_line_parallel_line",
+      "op.plane_through_point_parallel_plane",
+      "op.plane_through_point_parallel_two_lines",
+      "op.plane_through_point_perp_line",
+      "op.plane_through_three_points",
+      "op.point_reflection",
+      "op.polyhedron_plane_section",
+      "op.project_line_to_plane",
+      "op.project_point_to_line",
+      "op.project_point_to_plane",
+      "op.sphere_plane_intersection",
+      "op.sphere_plane_tangency",
+      "op.translate_point_by_vector",
+      "op.triangle_centroid",
+      "op.triangle_circumcenter",
+      "op.triangle_orthocenter"
+    ],
+    "total_goal_enums": 30,
+    "implemented_goal_kinds_count": 29,
+    "implemented_goal_kinds": [
+      "angle_line_plane",
+      "angle_lines",
+      "angle_plane_plane",
+      "circumscribed_sphere_radius",
+      "circumscribed_sphere_surface_area",
+      "circumscribed_sphere_volume",
+      "construct_curved_section",
+      "construct_intersection_line",
+      "construct_point",
+      "construct_section",
+      "construct_sphere_plane_circle",
+      "curved_section_area",
+      "distance_line_plane",
+      "distance_planes",
+      "distance_point_line",
+      "distance_point_plane",
+      "distance_skew_lines",
+      "inscribed_sphere_radius",
+      "inscribed_sphere_surface_area",
+      "inscribed_sphere_volume",
+      "point_distance",
+      "polygon_area",
+      "section_area",
+      "segment_length",
+      "solid_volume",
+      "sphere_plane_section_area",
+      "sphere_plane_section_circumference",
+      "sphere_plane_section_radius",
+      "sphere_plane_tangent_point"
+    ],
+    "ms_v1_83d": {
+      "feature_dim": 83,
+      "inferred_trained_ops_count": 13,
+      "inferred_trained_ops": [
+        "op.common_perpendicular_skew_lines",
+        "op.connect_segment",
+        "op.construct_dihedral_linear_angle",
+        "op.deduce_line_perp_plane_two_lines",
+        "op.intersect_planes",
+        "op.line_parallel_through_point",
+        "op.line_perp_plane_through_point",
+        "op.midpoint_segment",
+        "op.plane_through_line_parallel_line",
+        "op.plane_through_three_points",
+        "op.project_point_to_line",
+        "op.project_point_to_plane",
+        "op.triangle_circumcenter"
+      ],
+      "inferred_trained_goals_count": 9,
+      "inferred_trained_goals": [
+        "angle_line_plane",
+        "angle_lines",
+        "angle_plane_plane",
+        "circumscribed_sphere_radius",
+        "distance_point_line",
+        "distance_point_plane",
+        "distance_skew_lines",
+        "segment_length",
+        "solid_volume"
+      ]
+    },
+    "domain_aware_93d": {
+      "feature_dim": 93,
+      "explicit_trained_ops_count": 16,
+      "explicit_trained_ops": [
+        "op.common_perpendicular_skew_lines",
+        "op.connect_segment",
+        "op.construct_dihedral_linear_angle",
+        "op.deduce_line_perp_plane_two_lines",
+        "op.inscribed_sphere_polyhedron",
+        "op.intersect_planes",
+        "op.line_parallel_through_point",
+        "op.line_perp_plane_through_point",
+        "op.line_through_points",
+        "op.midpoint_segment",
+        "op.plane_through_line_parallel_line",
+        "op.plane_through_three_points",
+        "op.polyhedron_plane_section",
+        "op.project_point_to_line",
+        "op.project_point_to_plane",
+        "op.triangle_circumcenter"
+      ],
+      "explicit_trained_goals_count": 15,
+      "explicit_trained_goals": [
+        "angle_line_plane",
+        "angle_lines",
+        "angle_plane_plane",
+        "circumscribed_sphere_radius",
+        "construct_intersection_line",
+        "construct_section",
+        "distance_planes",
+        "distance_point_line",
+        "distance_point_plane",
+        "distance_skew_lines",
+        "inscribed_sphere_radius",
+        "polygon_area",
+        "section_area",
+        "segment_length",
+        "solid_volume"
+      ]
+    }
+  },
+  "f2_domain_guard_9_scenarios": {
+    "matrix": {
+      "1_seen_op_seen_goal": {
+        "permissive_legacy": true,
+        "safe_fallback": true,
+        "selective_normalized": true
+      },
+      "2_unseen_op_seen_goal": {
+        "permissive_legacy": false,
+        "safe_fallback": false,
+        "selective_normalized": false
+      },
+      "3_seen_op_unseen_goal": {
+        "permissive_legacy": false,
+        "safe_fallback": false,
+        "selective_normalized": false
+      },
+      "4_unseen_op_unseen_goal": {
+        "permissive_legacy": false,
+        "safe_fallback": false,
+        "selective_normalized": false
+      },
+      "5_unseen_op_goal_pair": {
+        "permissive_legacy": false,
+        "safe_fallback": false,
+        "selective_normalized": false
+      },
+      "6_mixed_domain_cands": {
+        "permissive_legacy": true,
+        "safe_fallback": false,
+        "selective_normalized": true
+      },
+      "7_multiple_unmet_goals_mixed": {
+        "permissive_legacy": false,
+        "safe_fallback": false,
+        "selective_normalized": false
+      },
+      "8_missing_domain_metadata": {
+        "permissive_legacy": false,
+        "safe_fallback": false,
+        "selective_normalized": false
+      },
+      "9a_invalid_metadata_nonlist_ops": {
+        "permissive_legacy": false,
+        "safe_fallback": false,
+        "selective_normalized": false
+      },
+      "9b_invalid_metadata_empty_ops": {
+        "permissive_legacy": false,
+        "safe_fallback": false,
+        "selective_normalized": false
+      },
+      "9c_invalid_metadata_malformed_pairs": {
+        "permissive_legacy": false,
+        "safe_fallback": false,
+        "selective_normalized": false
+      }
+    },
+    "mixed_synthetic_checks": {
+      "permissive_legacy": {
+        "is_in_trained_domain_on_mixed_seen_goal": true,
+        "offsets": null,
+        "preserves_all_candidates_len": true,
+        "selective_ood_neutral_zero": null,
+        "is_in_trained_domain_on_p0_mixed": true
+      },
+      "safe_fallback": {
+        "is_in_trained_domain_on_mixed_seen_goal": false,
+        "offsets": null,
+        "preserves_all_candidates_len": true,
+        "selective_ood_neutral_zero": null,
+        "is_in_trained_domain_on_p0_mixed": false
+      },
+      "selective_normalized": {
+        "is_in_trained_domain_on_mixed_seen_goal": true,
+        "offsets": null,
+        "preserves_all_candidates_len": true,
+        "selective_ood_neutral_zero": false,
+        "is_in_trained_domain_on_p0_mixed": true
+      }
+    },
+    "assertions": {
+      "seen_op_seen_goal_allowed": true,
+      "unseen_op_seen_goal_blocked": true,
+      "seen_op_unseen_goal_blocked": true,
+      "unseen_op_unseen_goal_blocked": true,
+      "unseen_op_goal_pair_blocked": true,
+      "mixed_domain_safe_fallback_blocks_and_legacy_allows": true,
+      "multigoal_with_unseen_goal_blocked": true,
+      "missing_metadata_fail_closed": true,
+      "invalid_metadata_all_fail_closed": true
+    },
+    "all_f2_assertions_passed": true
+  },
+  "f3_mixed_domain_arbitration_ablation": {
+    "93d_cap8_OptionB": {
+      "permissive_legacy": {
+        "totals": {
+          "solved": 359,
+          "total_plans": 664,
+          "expanded_states_sum": 8401,
+          "wrong_served": 0,
+          "out_of_trained_domain_skips": 237
+        },
+        "by_cohort": {
+          "Prospective_75": {
+            "cases": 75,
+            "positives": 75,
+            "solved_positives": 75,
+            "negatives": 0,
+            "refused_negatives": 0,
+            "wrong_served": 0,
+            "total_plans": 144,
+            "expanded_states_sum": 1784,
+            "first_plan_expanded_states_sum": 296,
+            "candidate_ops_evaluated_sum": 4095,
+            "cand_ops_before_p1_sum": 376,
+            "cand_ops_after_p1_sum": 3719,
+            "policy_calls_sum": 31,
+            "policy_calls_before_p1_sum": 18,
+            "policy_calls_after_p1_sum": 13,
+            "policy_skips_sum": 345,
+            "post_first_plan_search_ms_sum": 4781.55,
+            "verification_ms_sum": 735.63,
+            "wall_ms_sum": 6116.07,
+            "out_of_trained_domain_skips": 74
+          },
+          "Multi_goal_cohort": {
+            "cases": 57,
+            "positives": 57,
+            "solved_positives": 57,
+            "negatives": 0,
+            "refused_negatives": 0,
+            "wrong_served": 0,
+            "total_plans": 119,
+            "expanded_states_sum": 1269,
+            "first_plan_expanded_states_sum": 316,
+            "candidate_ops_evaluated_sum": 2959,
+            "cand_ops_before_p1_sum": 481,
+            "cand_ops_after_p1_sum": 2478,
+            "policy_calls_sum": 128,
+            "policy_calls_before_p1_sum": 72,
+            "policy_calls_after_p1_sum": 56,
+            "policy_skips_sum": 380,
+            "post_first_plan_search_ms_sum": 4094.16,
+            "verification_ms_sum": 823.93,
+            "wall_ms_sum": 5585.32,
+            "out_of_trained_domain_skips": 41
+          },
+          "ms_dev": {
+            "cases": 123,
+            "positives": 123,
+            "solved_positives": 123,
+            "negatives": 0,
+            "refused_negatives": 0,
+            "wrong_served": 0,
+            "total_plans": 215,
+            "expanded_states_sum": 3222,
+            "first_plan_expanded_states_sum": 423,
+            "candidate_ops_evaluated_sum": 8712,
+            "cand_ops_before_p1_sum": 585,
+            "cand_ops_after_p1_sum": 8127,
+            "policy_calls_sum": 118,
+            "policy_calls_before_p1_sum": 46,
+            "policy_calls_after_p1_sum": 72,
+            "policy_skips_sum": 545,
+            "post_first_plan_search_ms_sum": 10716.54,
+            "verification_ms_sum": 1403.33,
+            "wall_ms_sum": 13051.45,
+            "out_of_trained_domain_skips": 81
+          },
+          "ms_final_eval": {
+            "cases": 105,
+            "positives": 105,
+            "solved_positives": 104,
+            "negatives": 0,
+            "refused_negatives": 0,
+            "wrong_served": 0,
+            "total_plans": 186,
+            "expanded_states_sum": 2126,
+            "first_plan_expanded_states_sum": 356,
+            "candidate_ops_evaluated_sum": 5280,
+            "cand_ops_before_p1_sum": 463,
+            "cand_ops_after_p1_sum": 4817,
+            "policy_calls_sum": 66,
+            "policy_calls_before_p1_sum": 28,
+            "policy_calls_after_p1_sum": 38,
+            "policy_skips_sum": 331,
+            "post_first_plan_search_ms_sum": 5950.17,
+            "verification_ms_sum": 916.09,
+            "wall_ms_sum": 7471.1,
+            "out_of_trained_domain_skips": 41
+          }
+        }
+      },
+      "safe_fallback": {
+        "totals": {
+          "solved": 359,
+          "total_plans": 664,
+          "expanded_states_sum": 8401,
+          "wrong_served": 0,
+          "out_of_trained_domain_skips": 238
+        },
+        "by_cohort": {
+          "Prospective_75": {
+            "cases": 75,
+            "positives": 75,
+            "solved_positives": 75,
+            "negatives": 0,
+            "refused_negatives": 0,
+            "wrong_served": 0,
+            "total_plans": 144,
+            "expanded_states_sum": 1784,
+            "first_plan_expanded_states_sum": 296,
+            "candidate_ops_evaluated_sum": 4095,
+            "cand_ops_before_p1_sum": 376,
+            "cand_ops_after_p1_sum": 3719,
+            "policy_calls_sum": 31,
+            "policy_calls_before_p1_sum": 18,
+            "policy_calls_after_p1_sum": 13,
+            "policy_skips_sum": 345,
+            "post_first_plan_search_ms_sum": 4253.03,
+            "verification_ms_sum": 628.33,
+            "wall_ms_sum": 5316.22,
+            "out_of_trained_domain_skips": 74
+          },
+          "Multi_goal_cohort": {
+            "cases": 57,
+            "positives": 57,
+            "solved_positives": 57,
+            "negatives": 0,
+            "refused_negatives": 0,
+            "wrong_served": 0,
+            "total_plans": 119,
+            "expanded_states_sum": 1269,
+            "first_plan_expanded_states_sum": 316,
+            "candidate_ops_evaluated_sum": 2959,
+            "cand_ops_before_p1_sum": 481,
+            "cand_ops_after_p1_sum": 2478,
+            "policy_calls_sum": 130,
+            "policy_calls_before_p1_sum": 72,
+            "policy_calls_after_p1_sum": 58,
+            "policy_skips_sum": 380,
+            "post_first_plan_search_ms_sum": 3531.82,
+            "verification_ms_sum": 731.86,
+            "wall_ms_sum": 4840.56,
+            "out_of_trained_domain_skips": 41
+          },
+          "ms_dev": {
+            "cases": 123,
+            "positives": 123,
+            "solved_positives": 123,
+            "negatives": 0,
+            "refused_negatives": 0,
+            "wrong_served": 0,
+            "total_plans": 215,
+            "expanded_states_sum": 3222,
+            "first_plan_expanded_states_sum": 423,
+            "candidate_ops_evaluated_sum": 8712,
+            "cand_ops_before_p1_sum": 585,
+            "cand_ops_after_p1_sum": 8127,
+            "policy_calls_sum": 118,
+            "policy_calls_before_p1_sum": 46,
+            "policy_calls_after_p1_sum": 72,
+            "policy_skips_sum": 546,
+            "post_first_plan_search_ms_sum": 11925.47,
+            "verification_ms_sum": 1507.04,
+            "wall_ms_sum": 14432.33,
+            "out_of_trained_domain_skips": 82
+          },
+          "ms_final_eval": {
+            "cases": 105,
+            "positives": 105,
+            "solved_positives": 104,
+            "negatives": 0,
+            "refused_negatives": 0,
+            "wrong_served": 0,
+            "total_plans": 186,
+            "expanded_states_sum": 2126,
+            "first_plan_expanded_states_sum": 356,
+            "candidate_ops_evaluated_sum": 5280,
+            "cand_ops_before_p1_sum": 463,
+            "cand_ops_after_p1_sum": 4817,
+            "policy_calls_sum": 66,
+            "policy_calls_before_p1_sum": 28,
+            "policy_calls_after_p1_sum": 38,
+            "policy_skips_sum": 331,
+            "post_first_plan_search_ms_sum": 7504.49,
+            "verification_ms_sum": 1025.75,
+            "wall_ms_sum": 9387.13,
+            "out_of_trained_domain_skips": 41
+          }
+        }
+      },
+      "selective_normalized": {
+        "totals": {
+          "solved": 359,
+          "total_plans": 664,
+          "expanded_states_sum": 8401,
+          "wrong_served": 0,
+          "out_of_trained_domain_skips": 237
+        },
+        "by_cohort": {
+          "Prospective_75": {
+            "cases": 75,
+            "positives": 75,
+            "solved_positives": 75,
+            "negatives": 0,
+            "refused_negatives": 0,
+            "wrong_served": 0,
+            "total_plans": 144,
+            "expanded_states_sum": 1784,
+            "first_plan_expanded_states_sum": 296,
+            "candidate_ops_evaluated_sum": 4095,
+            "cand_ops_before_p1_sum": 376,
+            "cand_ops_after_p1_sum": 3719,
+            "policy_calls_sum": 31,
+            "policy_calls_before_p1_sum": 18,
+            "policy_calls_after_p1_sum": 13,
+            "policy_skips_sum": 345,
+            "post_first_plan_search_ms_sum": 4522.95,
+            "verification_ms_sum": 718.15,
+            "wall_ms_sum": 5648.32,
+            "out_of_trained_domain_skips": 74
+          },
+          "Multi_goal_cohort": {
+            "cases": 57,
+            "positives": 57,
+            "solved_positives": 57,
+            "negatives": 0,
+            "refused_negatives": 0,
+            "wrong_served": 0,
+            "total_plans": 119,
+            "expanded_states_sum": 1269,
+            "first_plan_expanded_states_sum": 316,
+            "candidate_ops_evaluated_sum": 2959,
+            "cand_ops_before_p1_sum": 481,
+            "cand_ops_after_p1_sum": 2478,
+            "policy_calls_sum": 130,
+            "policy_calls_before_p1_sum": 72,
+            "policy_calls_after_p1_sum": 58,
+            "policy_skips_sum": 380,
+            "post_first_plan_search_ms_sum": 3201.95,
+            "verification_ms_sum": 791.72,
+            "wall_ms_sum": 4870.64,
+            "out_of_trained_domain_skips": 41
+          },
+          "ms_dev": {
+            "cases": 123,
+            "positives": 123,
+            "solved_positives": 123,
+            "negatives": 0,
+            "refused_negatives": 0,
+            "wrong_served": 0,
+            "total_plans": 215,
+            "expanded_states_sum": 3222,
+            "first_plan_expanded_states_sum": 423,
+            "candidate_ops_evaluated_sum": 8712,
+            "cand_ops_before_p1_sum": 585,
+            "cand_ops_after_p1_sum": 8127,
+            "policy_calls_sum": 118,
+            "policy_calls_before_p1_sum": 46,
+            "policy_calls_after_p1_sum": 72,
+            "policy_skips_sum": 545,
+            "post_first_plan_search_ms_sum": 11099.36,
+            "verification_ms_sum": 1469.45,
+            "wall_ms_sum": 13500.78,
+            "out_of_trained_domain_skips": 81
+          },
+          "ms_final_eval": {
+            "cases": 105,
+            "positives": 105,
+            "solved_positives": 104,
+            "negatives": 0,
+            "refused_negatives": 0,
+            "wrong_served": 0,
+            "total_plans": 186,
+            "expanded_states_sum": 2126,
+            "first_plan_expanded_states_sum": 356,
+            "candidate_ops_evaluated_sum": 5280,
+            "cand_ops_before_p1_sum": 463,
+            "cand_ops_after_p1_sum": 4817,
+            "policy_calls_sum": 66,
+            "policy_calls_before_p1_sum": 28,
+            "policy_calls_after_p1_sum": 38,
+            "policy_skips_sum": 331,
+            "post_first_plan_search_ms_sum": 7717.71,
+            "verification_ms_sum": 1063.49,
+            "wall_ms_sum": 9687.36,
+            "out_of_trained_domain_skips": 41
+          }
+        }
+      }
+    },
+    "MS_V1_OptionB": {
+      "permissive_legacy": {
+        "totals": {
+          "solved": 359,
+          "total_plans": 666,
+          "expanded_states_sum": 8479,
+          "wrong_served": 0,
+          "out_of_trained_domain_skips": 43
+        },
+        "by_cohort": {
+          "Prospective_75": {
+            "cases": 75,
+            "positives": 75,
+            "solved_positives": 75,
+            "negatives": 0,
+            "refused_negatives": 0,
+            "wrong_served": 0,
+            "total_plans": 144,
+            "expanded_states_sum": 1784,
+            "first_plan_expanded_states_sum": 293,
+            "candidate_ops_evaluated_sum": 4095,
+            "cand_ops_before_p1_sum": 372,
+            "cand_ops_after_p1_sum": 3723,
+            "policy_calls_sum": 42,
+            "policy_calls_before_p1_sum": 20,
+            "policy_calls_after_p1_sum": 22,
+            "policy_skips_sum": 355,
+            "post_first_plan_search_ms_sum": 5479.66,
+            "verification_ms_sum": 806.34,
+            "wall_ms_sum": 6901.67,
+            "out_of_trained_domain_skips": 20
+          },
+          "Multi_goal_cohort": {
+            "cases": 57,
+            "positives": 57,
+            "solved_positives": 57,
+            "negatives": 0,
+            "refused_negatives": 0,
+            "wrong_served": 0,
+            "total_plans": 119,
+            "expanded_states_sum": 1327,
+            "first_plan_expanded_states_sum": 326,
+            "candidate_ops_evaluated_sum": 2890,
+            "cand_ops_before_p1_sum": 498,
+            "cand_ops_after_p1_sum": 2392,
+            "policy_calls_sum": 289,
+            "policy_calls_before_p1_sum": 81,
+            "policy_calls_after_p1_sum": 208,
+            "policy_skips_sum": 520,
+            "post_first_plan_search_ms_sum": 4091.21,
+            "verification_ms_sum": 757.33,
+            "wall_ms_sum": 5478.04,
+            "out_of_trained_domain_skips": 0
+          },
+          "ms_dev": {
+            "cases": 123,
+            "positives": 123,
+            "solved_positives": 123,
+            "negatives": 0,
+            "refused_negatives": 0,
+            "wrong_served": 0,
+            "total_plans": 217,
+            "expanded_states_sum": 3139,
+            "first_plan_expanded_states_sum": 425,
+            "candidate_ops_evaluated_sum": 7431,
+            "cand_ops_before_p1_sum": 587,
+            "cand_ops_after_p1_sum": 6844,
+            "policy_calls_sum": 478,
+            "policy_calls_before_p1_sum": 46,
+            "policy_calls_after_p1_sum": 432,
+            "policy_skips_sum": 742,
+            "post_first_plan_search_ms_sum": 8916.59,
+            "verification_ms_sum": 1364.75,
+            "wall_ms_sum": 11167.44,
+            "out_of_trained_domain_skips": 13
+          },
+          "ms_final_eval": {
+            "cases": 105,
+            "positives": 105,
+            "solved_positives": 104,
+            "negatives": 0,
+            "refused_negatives": 0,
+            "wrong_served": 0,
+            "total_plans": 186,
+            "expanded_states_sum": 2229,
+            "first_plan_expanded_states_sum": 351,
+            "candidate_ops_evaluated_sum": 5280,
+            "cand_ops_before_p1_sum": 451,
+            "cand_ops_after_p1_sum": 4829,
+            "policy_calls_sum": 254,
+            "policy_calls_before_p1_sum": 29,
+            "policy_calls_after_p1_sum": 225,
+            "policy_skips_sum": 472,
+            "post_first_plan_search_ms_sum": 5006.33,
+            "verification_ms_sum": 729.22,
+            "wall_ms_sum": 6266.74,
+            "out_of_trained_domain_skips": 10
+          }
+        }
+      },
+      "safe_fallback": {
+        "totals": {
+          "solved": 359,
+          "total_plans": 661,
+          "expanded_states_sum": 8937,
+          "wrong_served": 0,
+          "out_of_trained_domain_skips": 1655
+        },
+        "by_cohort": {
+          "Prospective_75": {
+            "cases": 75,
+            "positives": 75,
+            "solved_positives": 75,
+            "negatives": 0,
+            "refused_negatives": 0,
+            "wrong_served": 0,
+            "total_plans": 144,
+            "expanded_states_sum": 1785,
+            "first_plan_expanded_states_sum": 303,
+            "candidate_ops_evaluated_sum": 4096,
+            "cand_ops_before_p1_sum": 382,
+            "cand_ops_after_p1_sum": 3714,
+            "policy_calls_sum": 29,
+            "policy_calls_before_p1_sum": 10,
+            "policy_calls_after_p1_sum": 19,
+            "policy_skips_sum": 374,
+            "post_first_plan_search_ms_sum": 4366.4,
+            "verification_ms_sum": 644.72,
+            "wall_ms_sum": 5690.7,
+            "out_of_trained_domain_skips": 146
+          },
+          "Multi_goal_cohort": {
+            "cases": 57,
+            "positives": 57,
+            "solved_positives": 57,
+            "negatives": 0,
+            "refused_negatives": 0,
+            "wrong_served": 0,
+            "total_plans": 117,
+            "expanded_states_sum": 1512,
+            "first_plan_expanded_states_sum": 466,
+            "candidate_ops_evaluated_sum": 3669,
+            "cand_ops_before_p1_sum": 884,
+            "cand_ops_after_p1_sum": 2785,
+            "policy_calls_sum": 162,
+            "policy_calls_before_p1_sum": 40,
+            "policy_calls_after_p1_sum": 122,
+            "policy_skips_sum": 846,
+            "post_first_plan_search_ms_sum": 3648.16,
+            "verification_ms_sum": 601.33,
+            "wall_ms_sum": 4958.74,
+            "out_of_trained_domain_skips": 501
+          },
+          "ms_dev": {
+            "cases": 123,
+            "positives": 123,
+            "solved_positives": 123,
+            "negatives": 0,
+            "refused_negatives": 0,
+            "wrong_served": 0,
+            "total_plans": 216,
+            "expanded_states_sum": 3314,
+            "first_plan_expanded_states_sum": 436,
+            "candidate_ops_evaluated_sum": 8218,
+            "cand_ops_before_p1_sum": 636,
+            "cand_ops_after_p1_sum": 7582,
+            "policy_calls_sum": 223,
+            "policy_calls_before_p1_sum": 37,
+            "policy_calls_after_p1_sum": 186,
+            "policy_skips_sum": 1218,
+            "post_first_plan_search_ms_sum": 9919.34,
+            "verification_ms_sum": 1306.02,
+            "wall_ms_sum": 12381.84,
+            "out_of_trained_domain_skips": 641
+          },
+          "ms_final_eval": {
+            "cases": 105,
+            "positives": 105,
+            "solved_positives": 104,
+            "negatives": 0,
+            "refused_negatives": 0,
+            "wrong_served": 0,
+            "total_plans": 184,
+            "expanded_states_sum": 2326,
+            "first_plan_expanded_states_sum": 358,
+            "candidate_ops_evaluated_sum": 5863,
+            "cand_ops_before_p1_sum": 483,
+            "cand_ops_after_p1_sum": 5380,
+            "policy_calls_sum": 143,
+            "policy_calls_before_p1_sum": 21,
+            "policy_calls_after_p1_sum": 122,
+            "policy_skips_sum": 733,
+            "post_first_plan_search_ms_sum": 7554.67,
+            "verification_ms_sum": 992.73,
+            "wall_ms_sum": 9593.97,
+            "out_of_trained_domain_skips": 367
+          }
+        }
+      },
+      "selective_normalized": {
+        "totals": {
+          "solved": 359,
+          "total_plans": 666,
+          "expanded_states_sum": 8551,
+          "wrong_served": 0,
+          "out_of_trained_domain_skips": 43
+        },
+        "by_cohort": {
+          "Prospective_75": {
+            "cases": 75,
+            "positives": 75,
+            "solved_positives": 75,
+            "negatives": 0,
+            "refused_negatives": 0,
+            "wrong_served": 0,
+            "total_plans": 144,
+            "expanded_states_sum": 1784,
+            "first_plan_expanded_states_sum": 293,
+            "candidate_ops_evaluated_sum": 4095,
+            "cand_ops_before_p1_sum": 372,
+            "cand_ops_after_p1_sum": 3723,
+            "policy_calls_sum": 42,
+            "policy_calls_before_p1_sum": 20,
+            "policy_calls_after_p1_sum": 22,
+            "policy_skips_sum": 355,
+            "post_first_plan_search_ms_sum": 4866.2,
+            "verification_ms_sum": 801.6,
+            "wall_ms_sum": 6199.99,
+            "out_of_trained_domain_skips": 20
+          },
+          "Multi_goal_cohort": {
+            "cases": 57,
+            "positives": 57,
+            "solved_positives": 57,
+            "negatives": 0,
+            "refused_negatives": 0,
+            "wrong_served": 0,
+            "total_plans": 119,
+            "expanded_states_sum": 1360,
+            "first_plan_expanded_states_sum": 326,
+            "candidate_ops_evaluated_sum": 2890,
+            "cand_ops_before_p1_sum": 498,
+            "cand_ops_after_p1_sum": 2392,
+            "policy_calls_sum": 344,
+            "policy_calls_before_p1_sum": 81,
+            "policy_calls_after_p1_sum": 263,
+            "policy_skips_sum": 524,
+            "post_first_plan_search_ms_sum": 4470.62,
+            "verification_ms_sum": 807.5,
+            "wall_ms_sum": 5878.24,
+            "out_of_trained_domain_skips": 0
+          },
+          "ms_dev": {
+            "cases": 123,
+            "positives": 123,
+            "solved_positives": 123,
+            "negatives": 0,
+            "refused_negatives": 0,
+            "wrong_served": 0,
+            "total_plans": 217,
+            "expanded_states_sum": 3154,
+            "first_plan_expanded_states_sum": 425,
+            "candidate_ops_evaluated_sum": 7530,
+            "cand_ops_before_p1_sum": 587,
+            "cand_ops_after_p1_sum": 6943,
+            "policy_calls_sum": 452,
+            "policy_calls_before_p1_sum": 46,
+            "policy_calls_after_p1_sum": 406,
+            "policy_skips_sum": 720,
+            "post_first_plan_search_ms_sum": 10787.18,
+            "verification_ms_sum": 1433.15,
+            "wall_ms_sum": 13038.41,
+            "out_of_trained_domain_skips": 13
+          },
+          "ms_final_eval": {
+            "cases": 105,
+            "positives": 105,
+            "solved_positives": 104,
+            "negatives": 0,
+            "refused_negatives": 0,
+            "wrong_served": 0,
+            "total_plans": 186,
+            "expanded_states_sum": 2253,
+            "first_plan_expanded_states_sum": 351,
+            "candidate_ops_evaluated_sum": 5280,
+            "cand_ops_before_p1_sum": 451,
+            "cand_ops_after_p1_sum": 4829,
+            "policy_calls_sum": 297,
+            "policy_calls_before_p1_sum": 29,
+            "policy_calls_after_p1_sum": 268,
+            "policy_skips_sum": 477,
+            "post_first_plan_search_ms_sum": 7794.01,
+            "verification_ms_sum": 1129.04,
+            "wall_ms_sum": 9968.72,
+            "out_of_trained_domain_skips": 10
+          }
+        }
+      }
+    }
+  },
+  "f3_recommendation": "Use safe_fallback when OOD parity cannot be guaranteed across mixed actions; preserve permissive_legacy as backwards-compatible PolicyGuide default.",
+  "f4_rare_domain_meaningful_alternatives": {
+    "cl_onpolicy_groups_total": 264,
+    "aux_reuse_groups_in_onpolicy": 2,
+    "multigoal_prereq_groups_in_onpolicy": 230,
+    "rare_ops_in_onpolicy_counterfactual": {
+      "op.curved_solid_plane_section": {
+        "states_seen": 0,
+        "multi_choice_states": 0,
+        "single_choice_states": 0,
+        "meaningful_rankable_states": 0
+      },
+      "op.inscribed_sphere_polyhedron": {
+        "states_seen": 2,
+        "multi_choice_states": 2,
+        "single_choice_states": 0,
+        "meaningful_rankable_states": 2
+      },
+      "op.intersect_coplanar_lines": {
+        "states_seen": 0,
+        "multi_choice_states": 0,
+        "single_choice_states": 0,
+        "meaningful_rankable_states": 0
+      },
+      "op.intersect_line_plane": {
+        "states_seen": 0,
+        "multi_choice_states": 0,
+        "single_choice_states": 0,
+        "meaningful_rankable_states": 0
+      },
+      "op.intersect_planes": {
+        "states_seen": 19,
+        "multi_choice_states": 19,
+        "single_choice_states": 0,
+        "meaningful_rankable_states": 19
+      },
+      "op.project_point_to_plane": {
+        "states_seen": 129,
+        "multi_choice_states": 129,
+        "single_choice_states": 0,
+        "meaningful_rankable_states": 115
+      },
+      "op.sphere_plane_intersection": {
+        "states_seen": 0,
+        "multi_choice_states": 0,
+        "single_choice_states": 0,
+        "meaningful_rankable_states": 0
+      },
+      "op.sphere_plane_tangency": {
+        "states_seen": 0,
+        "multi_choice_states": 0,
+        "single_choice_states": 0,
+        "meaningful_rankable_states": 0
+      }
+    },
+    "cl_dev_ext_live_m0_survey": {
+      "CL_DEV_H1": {
+        "cases": 8,
+        "solved": 8,
+        "plans": 8,
+        "decisions_recorded": 8,
+        "multi_choice_decisions": 0,
+        "single_choice_decisions": 8
+      },
+      "CL_DEV_H2": {
+        "cases": 9,
+        "solved": 9,
+        "plans": 9,
+        "decisions_recorded": 9,
+        "multi_choice_decisions": 0,
+        "single_choice_decisions": 9
+      },
+      "CL_DEV_H3": {
+        "cases": 5,
+        "solved": 5,
+        "plans": 5,
+        "decisions_recorded": 12,
+        "multi_choice_decisions": 3,
+        "single_choice_decisions": 9
+      },
+      "CL_DEV_MG_CUBOID": {
+        "cases": 8,
+        "solved": 8,
+        "plans": 16,
+        "decisions_recorded": 88,
+        "multi_choice_decisions": 58,
+        "single_choice_decisions": 30
+      },
+      "CL_DEV_MG_PRISM": {
+        "cases": 4,
+        "solved": 4,
+        "plans": 8,
+        "decisions_recorded": 44,
+        "multi_choice_decisions": 29,
+        "single_choice_decisions": 15
+      },
+      "CL_DEV_MG_PYRAMID": {
+        "cases": 8,
+        "solved": 8,
+        "plans": 16,
+        "decisions_recorded": 84,
+        "multi_choice_decisions": 54,
+        "single_choice_decisions": 30
+      },
+      "CL_DEV_MG_TPYR": {
+        "cases": 4,
+        "solved": 4,
+        "plans": 8,
+        "decisions_recorded": 42,
+        "multi_choice_decisions": 27,
+        "single_choice_decisions": 15
+      }
+    },
+    "cl_dev_ext_hydrated_count": 46,
+    "finding": "Single-choice rare-domain H1/H2/H3 operators (sphere_plane_intersection, sphere_plane_tangency, curved_solid_plane_section, inscribed_sphere_polyhedron) yield forced symbolic transitions rather than >=2 rankable alternatives; no synthetic choices were fabricated."
+  },
+  "f5_s2p_f3_conflict_analysis": {
+    "problem_id": "S2P_F3_regular_tri_prism_04_00",
+    "groups_in_counterfactual_dataset": 3,
+    "depth_0_goal_sig": "angle_line_plane|distance_planes",
+    "project_point_to_plane_candidates": [
+      {
+        "action_id": "act_5feb9e1d5f43",
+        "input_slots": {
+          "point": "B",
+          "plane": "day_Q'R'B'"
+        },
+        "goal_kind": "distance_planes",
+        "outcome_class": "VERIFIED_VALID_SUBOPTIMAL",
+        "label_certainty": "PROVEN_VERIFIED",
+        "math_cost": {
+          "rem_ops": 4,
+          "total_ops": 4,
+          "aux_count": 4,
+          "rem_aux_delta": 4,
+          "goals_completed": 2,
+          "shared_aux_reuse": 0
+        },
+        "search_cost": {
+          "rem_expansions": 8,
+          "rem_cand_evals": 9,
+          "rem_wall_ms": 18.864
+        },
+        "scalar_obj_balanced": 10.9,
+        "scalar_obj_search_aware": 2.945
+      },
+      {
+        "action_id": "act_c306b8628850",
+        "input_slots": {
+          "point": "Q",
+          "plane": "day_Q'R'B'"
+        },
+        "goal_kind": "distance_planes",
+        "outcome_class": "BUDGET_EXHAUSTED_CONTINUATION",
+        "label_certainty": "CENSORED_BOUNDED",
+        "math_cost": {},
+        "search_cost": {
+          "rem_expansions": 10,
+          "rem_cand_evals": 10,
+          "rem_wall_ms": 18.698
+        },
+        "scalar_obj_balanced": null,
+        "scalar_obj_search_aware": null
+      },
+      {
+        "action_id": "act_e72272810e18",
+        "input_slots": {
+          "point": "R",
+          "plane": "day_Q'R'B'"
+        },
+        "goal_kind": "distance_planes",
+        "outcome_class": "VERIFIED_VALID_SUBOPTIMAL",
+        "label_certainty": "PROVEN_VERIFIED",
+        "math_cost": {
+          "rem_ops": 4,
+          "total_ops": 4,
+          "aux_count": 4,
+          "rem_aux_delta": 4,
+          "goals_completed": 2,
+          "shared_aux_reuse": 0
+        },
+        "search_cost": {
+          "rem_expansions": 8,
+          "rem_cand_evals": 9,
+          "rem_wall_ms": 18.521
+        },
+        "scalar_obj_balanced": 10.9,
+        "scalar_obj_search_aware": 2.945
+      },
+      {
+        "action_id": "act_3b569bb0b8b1",
+        "input_slots": {
+          "point": "Q'",
+          "plane": "day_QRB"
+        },
+        "goal_kind": "distance_planes",
+        "outcome_class": "VERIFIED_PREFERRED_ACTION",
+        "label_certainty": "PROVEN_VERIFIED",
+        "math_cost": {
+          "rem_ops": 4,
+          "total_ops": 4,
+          "aux_count": 4,
+          "rem_aux_delta": 4,
+          "goals_completed": 2,
+          "shared_aux_reuse": 0
+        },
+        "search_cost": {
+          "rem_expansions": 7,
+          "rem_cand_evals": 8,
+          "rem_wall_ms": 13.32
+        },
+        "scalar_obj_balanced": 9.8,
+        "scalar_obj_search_aware": 2.8783
+      }
+    ],
+    "feature_vector_diffs_B_vs_Qp": {
+      "diffs_141d_count": 0,
+      "diffs_93d_count": 0,
+      "diffs_83d_count": 0,
+      "math_cost_identical": true
+    },
+    "root_cause_explanation": "Metric symmetry between regular triangular prism parallel bases day_QRB and day_Q'R'B': projecting vertex B -> day_Q'R'B' and projecting vertex Q' -> day_QRB have IDENTICAL mathematical proof cost (rem_ops=4, total_ops=4, aux_count=4, rem_aux_delta=4, goals_completed=2). The counterfactual label divergence (VERIFIED_VALID_SUBOPTIMAL vs VERIFIED_PREFERRED_ACTION) stems strictly from a 1-expansion continuation-budget tie-break difference (rem_expansions 8 vs 7, rem_cand_evals 9 vs 8). Because both actions are mathematically equivalent under regular-prism symmetry, adding breaking features would encode surface slot order rather than geometric preference.",
+    "f3_regular_tri_prism_closed_loop_instances": 12,
+    "f3_closed_loop_summary": {
+      "M0": {
+        "cases": 12,
+        "positives": 12,
+        "solved_positives": 12,
+        "negatives": 0,
+        "refused_negatives": 0,
+        "wrong_served": 0,
+        "total_plans": 26,
+        "expanded_states_sum": 212,
+        "first_plan_expanded_states_sum": 93,
+        "candidate_ops_evaluated_sum": 327,
+        "cand_ops_before_p1_sum": 160,
+        "cand_ops_after_p1_sum": 167,
+        "policy_calls_sum": 0,
+        "policy_calls_before_p1_sum": 0,
+        "policy_calls_after_p1_sum": 0,
+        "policy_skips_sum": 0,
+        "post_first_plan_search_ms_sum": 582.14,
+        "verification_ms_sum": 189.82,
+        "wall_ms_sum": 1282.73
+      },
+      "Arm_A_V5_shipped": {
+        "cases": 12,
+        "positives": 12,
+        "solved_positives": 12,
+        "negatives": 0,
+        "refused_negatives": 0,
+        "wrong_served": 0,
+        "total_plans": 26,
+        "expanded_states_sum": 212,
+        "first_plan_expanded_states_sum": 69,
+        "candidate_ops_evaluated_sum": 339,
+        "cand_ops_before_p1_sum": 120,
+        "cand_ops_after_p1_sum": 219,
+        "policy_calls_sum": 57,
+        "policy_calls_before_p1_sum": 57,
+        "policy_calls_after_p1_sum": 0,
+        "policy_skips_sum": 0,
+        "post_first_plan_search_ms_sum": 582.28,
+        "verification_ms_sum": 212.85,
+        "wall_ms_sum": 1034.75
+      },
+      "Arm_C_MS_V1_scoped_OptionB": {
+        "cases": 12,
+        "positives": 12,
+        "solved_positives": 12,
+        "negatives": 0,
+        "refused_negatives": 0,
+        "wrong_served": 0,
+        "total_plans": 26,
+        "expanded_states_sum": 88,
+        "first_plan_expanded_states_sum": 47,
+        "candidate_ops_evaluated_sum": 103,
+        "cand_ops_before_p1_sum": 58,
+        "cand_ops_after_p1_sum": 45,
+        "policy_calls_sum": 7,
+        "policy_calls_before_p1_sum": 7,
+        "policy_calls_after_p1_sum": 0,
+        "policy_skips_sum": 41,
+        "post_first_plan_search_ms_sum": 264.38,
+        "verification_ms_sum": 164.18,
+        "wall_ms_sum": 509.62
+      },
+      "Arm_D_93d_scoped_OptionB_cap8": {
+        "cases": 12,
+        "positives": 12,
+        "solved_positives": 12,
+        "negatives": 0,
+        "refused_negatives": 0,
+        "wrong_served": 0,
+        "total_plans": 26,
+        "expanded_states_sum": 88,
+        "first_plan_expanded_states_sum": 47,
+        "candidate_ops_evaluated_sum": 103,
+        "cand_ops_before_p1_sum": 58,
+        "cand_ops_after_p1_sum": 45,
+        "policy_calls_sum": 7,
+        "policy_calls_before_p1_sum": 7,
+        "policy_calls_after_p1_sum": 0,
+        "policy_skips_sum": 41,
+        "post_first_plan_search_ms_sum": 320.05,
+        "verification_ms_sum": 195.95,
+        "wall_ms_sum": 600.88
+      }
+    }
+  },
+  "f6_conditional_training_gate": {
+    "criteria_triggered": {
+      "verified_ranking_regression_in_model2": false,
+      "meaningful_non_symmetric_feature_conflict": false,
+      "new_decision_domain_with_meaningful_multi_choice_unlearned": false,
+      "systematic_policy_failure_on_unseen_config": false,
+      "search_objective_mismatch_unsolved_by_controller": false
+    },
+    "any_criterion_triggered": false
+  },
+  "f7_learning_stop_decision": "NO_ADDITIONAL_TRAINING_REQUIRED_FOR_CURRENT_CANDIDATE",
+  "verdict_tokens": [
+    "DOMAIN_GUARD_VERIFIED",
+    "NO_ADDITIONAL_TRAINING_REQUIRED_FOR_CURRENT_CANDIDATE"
+  ]
+}

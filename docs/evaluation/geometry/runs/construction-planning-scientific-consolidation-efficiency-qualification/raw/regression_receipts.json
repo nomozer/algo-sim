@@ -1,0 +1,107 @@
+{
+  "schema_version": "cpseq-regression-receipts/1",
+  "generated_at_utc": "2026-12-06T05:27:24.159457+00:00",
+  "historical_freeze": {
+    "label": "historical_freeze_11",
+    "command": "scripts/run_historical_freeze_verification.py",
+    "rc": 0,
+    "summary_tail": [
+      "HISTORICAL FREEZE VERIFY | verify_hist=True | all_passed=True"
+    ],
+    "output_head": [
+      "HISTORICAL FREEZE VERIFY | verify_hist=True | all_passed=True"
+    ]
+  },
+  "cache_identity": {
+    "label": "cache_identity_166",
+    "command": "scripts/lock_cache_identity.py --verify",
+    "rc": 0,
+    "summary_tail": [
+      "Khoá khớp · CACHE_VERSION 166 · môi trường e47b13a2da5acda4…"
+    ],
+    "output_head": [
+      "Khoá khớp · CACHE_VERSION 166 · môi trường e47b13a2da5acda4…"
+    ]
+  },
+  "targeted_tests": {
+    "label": "targeted_cpseq_csisv_docs_ia",
+    "command": "-m pytest -c pytest.ini -q tests/geometry/test_docs_information_architecture.py tests/geometry/test_cpseq_m0_efficiency.py tests/geometry/test_cpseq_acceptance_gates.py tests/geometry/test_csisv_m0_strategy_and_equivalence.py tests/geometry/test_csisv_acceptance_gates.py",
+    "rc": 0,
+    "summary_tail": [
+      "..........................................................               [100%]",
+      "58 passed in 29.51s"
+    ],
+    "output_head": [
+      "..........................................................               [100%]",
+      "58 passed in 29.51s"
+    ],
+    "parsed_summary": {
+      "passed": 58,
+      "failed": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "xfailed": 0,
+      "xpassed": 0,
+      "errors": 0,
+      "summary_line": "58 passed in 29.51s"
+    }
+  },
+  "full_geometry_sweep": {
+    "label": "full_tests_geometry_candidate166_deselect11",
+    "command": "-m pytest -c pytest.ini -q tests/geometry --deselect tests/geometry/test_axo_construction_v2_integrity_and_integration.py::test_cat14_freeze_evaluation_candidate_verify --deselect tests/geometry/test_independent_holdout_equivalence.py::test_h1_benchmark_closure_negative_and_historical_contract_guards --deselect tests/geometry/test_hybrid_backend_integration.py::test_version_constants_surface_fingerprints_and_historical_receipt_preservation --deselect tests/geometry/test_live_campaign_c26.py::test_delegated_terms_bind_the_campaign --deselect tests/geometry/test_live_campaign_c26.py::test_canary_then_full_suite_reuses_canary_rows_under_one_carried_ledger --deselect tests/geometry/test_s2_student_language_pilot_runner.py::test_c21_delegated_authorization_accepts_in_scope_pilots_and_refuses_h1_or_forged_terms --deselect tests/geometry/test_s2_student_language_pilot_runner.py::test_c21_suite_halts_before_first_request_when_paid_not_verified_and_redacts_aq_key --deselect tests/geometry/test_s2_student_language_pilot_runner.py::test_c21_suite_executes_k1_s2_r1_automatically_and_enforces_global_caps_and_model_check --deselect tests/geometry/test_s2_student_language_pilot_runner.py::test_c21_review_r1_interrupt_persists_ledger_and_receipt_and_100pct_failure_is_not_verified_live --deselect tests/geometry/test_s2_student_language_pilot_runner.py::test_c21_registered_approval_templates_bind_current_runtime_identity_and_stale_runner_is_refused --deselect tests/geometry/test_s2_student_language_pilot_runner.py::test_sha256_file_and_approval_terms_are_invariant_under_windows_crlf_checkout",
+    "rc": 0,
+    "summary_tail": [
+      "..\\..\\..\\..\\backend\\.venv\\Lib\\site-packages\\fastapi\\testclient.py:1",
+      "  <LOCAL_PATH>/projects\\algo-sim\\backend\\.venv\\Lib\\site-packages\\fastapi\\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.",
+      "    from starlette.testclient import TestClient as TestClient  # noqa",
+      "",
+      "..\\..\\..\\..\\backend\\.venv\\Lib\\site-packages\\starlette\\testclient.py:53",
+      "  <LOCAL_PATH>/projects\\algo-sim\\backend\\.venv\\Lib\\site-packages\\starlette\\testclient.py:53: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.",
+      "    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]",
+      "",
+      "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+      "14058 passed, 6 skipped, 14 deselected, 13 xfailed, 2 warnings in 1498.25s (0:24:58)"
+    ],
+    "output_head": [
+      "........................................................................ [  0%]",
+      "........................................................................ [  1%]",
+      "........................................................................ [  1%]",
+      "........................................................................ [  2%]",
+      "........................................................................ [  2%]",
+      "........................................................................ [  3%]",
+      "........................................................................ [  3%]",
+      "........................................................................ [  4%]",
+      "........................................................................ [  4%]",
+      "........................................................................ [  5%]",
+      "........................................................................ [  5%]",
+      "........................................................................ [  6%]",
+      ".............xx......................................................... [  6%]",
+      "........................................................................ [  7%]",
+      "........................................................................ [  7%]"
+    ],
+    "parsed_summary": {
+      "passed": 14058,
+      "failed": 0,
+      "skipped": 6,
+      "deselected": 14,
+      "xfailed": 13,
+      "xpassed": 0,
+      "errors": 0,
+      "summary_line": "14058 passed, 6 skipped, 14 deselected, 13 xfailed, 2 warnings in 1498.25s (0:24:58)"
+    },
+    "deselected_nodes": [
+      "tests/geometry/test_axo_construction_v2_integrity_and_integration.py::test_cat14_freeze_evaluation_candidate_verify",
+      "tests/geometry/test_independent_holdout_equivalence.py::test_h1_benchmark_closure_negative_and_historical_contract_guards",
+      "tests/geometry/test_hybrid_backend_integration.py::test_version_constants_surface_fingerprints_and_historical_receipt_preservation",
+      "tests/geometry/test_live_campaign_c26.py::test_delegated_terms_bind_the_campaign",
+      "tests/geometry/test_live_campaign_c26.py::test_canary_then_full_suite_reuses_canary_rows_under_one_carried_ledger",
+      "tests/geometry/test_s2_student_language_pilot_runner.py::test_c21_delegated_authorization_accepts_in_scope_pilots_and_refuses_h1_or_forged_terms",
+      "tests/geometry/test_s2_student_language_pilot_runner.py::test_c21_suite_halts_before_first_request_when_paid_not_verified_and_redacts_aq_key",
+      "tests/geometry/test_s2_student_language_pilot_runner.py::test_c21_suite_executes_k1_s2_r1_automatically_and_enforces_global_caps_and_model_check",
+      "tests/geometry/test_s2_student_language_pilot_runner.py::test_c21_review_r1_interrupt_persists_ledger_and_receipt_and_100pct_failure_is_not_verified_live",
+      "tests/geometry/test_s2_student_language_pilot_runner.py::test_c21_registered_approval_templates_bind_current_runtime_identity_and_stale_runner_is_refused",
+      "tests/geometry/test_s2_student_language_pilot_runner.py::test_sha256_file_and_approval_terms_are_invariant_under_windows_crlf_checkout"
+    ]
+  },
+  "all_regression_gates_passed": true
+}

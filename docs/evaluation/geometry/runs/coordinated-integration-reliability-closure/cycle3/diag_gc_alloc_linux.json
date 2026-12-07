@@ -1,0 +1,610 @@
+{
+  "schema": "circ-alloc-diag/1",
+  "platform": "linux",
+  "per_arm": {
+    "mp1": {
+      "v5_shipped": {
+        "mean_req_peak_kib": 581.84,
+        "p95_req_peak_kib": 790.37,
+        "max_req_peak_kib": 923.63,
+        "gc_counts_before": [
+          9,
+          0,
+          0
+        ],
+        "gc_counts_after": [
+          0,
+          4,
+          7
+        ],
+        "focus_peak_kib": {
+          "Prospective_75::003::P75_04_dpp_regsq": 246.16,
+          "Prospective_75::007::P75_08_skew_rtri_pyr": 274.79,
+          "Prospective_75::013::P75_14_alp_regtri_prism": 299.72,
+          "Prospective_75::019::P75_20_dih_cuboid": 395.51,
+          "Prospective_75::045::P75_46_mg_cuboid": 531.64,
+          "Prospective_75::046::P75_47_mg_rtri": 727.99
+        },
+        "top_net_allocs": [
+          {
+            "loc": "backend/app/simulation/construction/graph.py:251",
+            "size_diff_kib": 76.39,
+            "count_diff": 594
+          },
+          {
+            "loc": "backend/app/simulation/construction/planner.py:518",
+            "size_diff_kib": 61.5,
+            "count_diff": 1312
+          },
+          {
+            "loc": "<string>:5",
+            "size_diff_kib": 50.39,
+            "count_diff": 807
+          },
+          {
+            "loc": "/usr/local/lib/python3.12/re/_compiler.py:766",
+            "size_diff_kib": 49.79,
+            "count_diff": 38
+          },
+          {
+            "loc": "backend/app/simulation/construction/objects.py:162",
+            "size_diff_kib": 32.23,
+            "count_diff": 366
+          },
+          {
+            "loc": "backend/app/simulation/construction/graph.py:246",
+            "size_diff_kib": 24.25,
+            "count_diff": 388
+          },
+          {
+            "loc": "backend/app/simulation/construction/state.py:1083",
+            "size_diff_kib": 17.17,
+            "count_diff": 314
+          },
+          {
+            "loc": "backend/app/simulation/construction/objects.py:160",
+            "size_diff_kib": 13.45,
+            "count_diff": 153
+          },
+          {
+            "loc": "backend/app/simulation/construction/graph.py:281",
+            "size_diff_kib": 11.86,
+            "count_diff": 130
+          },
+          {
+            "loc": "backend/app/simulation/construction/graph.py:989",
+            "size_diff_kib": 11.0,
+            "count_diff": 19
+          }
+        ]
+      },
+      "frozen_cicesq_rc": {
+        "mean_req_peak_kib": 545.79,
+        "p95_req_peak_kib": 697.16,
+        "max_req_peak_kib": 835.36,
+        "gc_counts_before": [
+          7,
+          0,
+          0
+        ],
+        "gc_counts_after": [
+          0,
+          0,
+          9
+        ],
+        "focus_peak_kib": {
+          "Prospective_75::003::P75_04_dpp_regsq": 225.64,
+          "Prospective_75::007::P75_08_skew_rtri_pyr": 288.31,
+          "Prospective_75::013::P75_14_alp_regtri_prism": 340.16,
+          "Prospective_75::019::P75_20_dih_cuboid": 393.84,
+          "Prospective_75::045::P75_46_mg_cuboid": 526.04,
+          "Prospective_75::046::P75_47_mg_rtri": 835.36
+        },
+        "top_net_allocs": [
+          {
+            "loc": "backend/app/simulation/construction/graph.py:251",
+            "size_diff_kib": 76.41,
+            "count_diff": 595
+          },
+          {
+            "loc": "<string>:5",
+            "size_diff_kib": 42.92,
+            "count_diff": 688
+          },
+          {
+            "loc": "backend/app/simulation/construction/planner.py:518",
+            "size_diff_kib": 37.66,
+            "count_diff": 803
+          },
+          {
+            "loc": "backend/app/simulation/construction/objects.py:162",
+            "size_diff_kib": 33.1,
+            "count_diff": 375
+          },
+          {
+            "loc": "backend/app/simulation/construction/graph.py:246",
+            "size_diff_kib": 22.62,
+            "count_diff": 362
+          },
+          {
+            "loc": "backend/app/simulation/construction/objects.py:160",
+            "size_diff_kib": 13.43,
+            "count_diff": 153
+          },
+          {
+            "loc": "backend/app/simulation/construction/graph.py:281",
+            "size_diff_kib": 13.23,
+            "count_diff": 153
+          },
+          {
+            "loc": "backend/app/simulation/geometry/metric.py:77",
+            "size_diff_kib": 11.0,
+            "count_diff": 176
+          },
+          {
+            "loc": "backend/app/simulation/geometry/metric.py:64",
+            "size_diff_kib": 10.69,
+            "count_diff": 171
+          },
+          {
+            "loc": "backend/app/simulation/construction/state.py:1083",
+            "size_diff_kib": 9.13,
+            "count_diff": 167
+          }
+        ]
+      },
+      "stage_b_candidate": {
+        "mean_req_peak_kib": 537.34,
+        "p95_req_peak_kib": 688.36,
+        "max_req_peak_kib": 823.8,
+        "gc_counts_before": [
+          7,
+          0,
+          0
+        ],
+        "gc_counts_after": [
+          0,
+          0,
+          9
+        ],
+        "focus_peak_kib": {
+          "Prospective_75::003::P75_04_dpp_regsq": 225.79,
+          "Prospective_75::007::P75_08_skew_rtri_pyr": 280.48,
+          "Prospective_75::013::P75_14_alp_regtri_prism": 332.27,
+          "Prospective_75::019::P75_20_dih_cuboid": 385.95,
+          "Prospective_75::045::P75_46_mg_cuboid": 517.86,
+          "Prospective_75::046::P75_47_mg_rtri": 823.8
+        },
+        "top_net_allocs": [
+          {
+            "loc": "backend/app/simulation/construction/graph.py:251",
+            "size_diff_kib": 76.41,
+            "count_diff": 595
+          },
+          {
+            "loc": "<string>:5",
+            "size_diff_kib": 42.92,
+            "count_diff": 688
+          },
+          {
+            "loc": "backend/app/simulation/construction/planner.py:518",
+            "size_diff_kib": 37.66,
+            "count_diff": 803
+          },
+          {
+            "loc": "backend/app/simulation/construction/objects.py:162",
+            "size_diff_kib": 33.18,
+            "count_diff": 376
+          },
+          {
+            "loc": "backend/app/simulation/construction/graph.py:246",
+            "size_diff_kib": 22.62,
+            "count_diff": 362
+          },
+          {
+            "loc": "backend/app/simulation/construction/objects.py:160",
+            "size_diff_kib": 13.28,
+            "count_diff": 151
+          },
+          {
+            "loc": "backend/app/simulation/construction/graph.py:281",
+            "size_diff_kib": 13.23,
+            "count_diff": 153
+          },
+          {
+            "loc": "backend/app/simulation/geometry/metric.py:77",
+            "size_diff_kib": 11.0,
+            "count_diff": 176
+          },
+          {
+            "loc": "backend/app/simulation/geometry/metric.py:64",
+            "size_diff_kib": 10.69,
+            "count_diff": 171
+          },
+          {
+            "loc": "backend/app/simulation/construction/state.py:1083",
+            "size_diff_kib": 9.13,
+            "count_diff": 167
+          }
+        ]
+      },
+      "matched_m0_stage_b": {
+        "mean_req_peak_kib": 1477.64,
+        "p95_req_peak_kib": 1991.12,
+        "max_req_peak_kib": 2028.94,
+        "gc_counts_before": [
+          7,
+          0,
+          0
+        ],
+        "gc_counts_after": [
+          0,
+          1,
+          10
+        ],
+        "focus_peak_kib": {
+          "Prospective_75::003::P75_04_dpp_regsq": 225.54,
+          "Prospective_75::007::P75_08_skew_rtri_pyr": 308.25,
+          "Prospective_75::013::P75_14_alp_regtri_prism": 310.42,
+          "Prospective_75::019::P75_20_dih_cuboid": 390.6,
+          "Prospective_75::045::P75_46_mg_cuboid": 505.07,
+          "Prospective_75::046::P75_47_mg_rtri": 1520.32
+        },
+        "top_net_allocs": [
+          {
+            "loc": "backend/app/simulation/construction/state.py:107",
+            "size_diff_kib": 435.99,
+            "count_diff": 1379
+          },
+          {
+            "loc": "backend/app/simulation/construction/planner.py:517",
+            "size_diff_kib": 181.3,
+            "count_diff": 164
+          },
+          {
+            "loc": "backend/app/simulation/construction/planner.py:518",
+            "size_diff_kib": 143.0,
+            "count_diff": 3050
+          },
+          {
+            "loc": "backend/app/simulation/construction/graph.py:251",
+            "size_diff_kib": 76.2,
+            "count_diff": 592
+          },
+          {
+            "loc": "backend/app/simulation/construction/planner.py:510",
+            "size_diff_kib": 42.7,
+            "count_diff": 446
+          },
+          {
+            "loc": "backend/app/simulation/construction/planner.py:508",
+            "size_diff_kib": 42.35,
+            "count_diff": 435
+          },
+          {
+            "loc": "backend/app/simulation/construction/planner.py:486",
+            "size_diff_kib": 42.34,
+            "count_diff": 443
+          },
+          {
+            "loc": "backend/app/simulation/construction/planner.py:489",
+            "size_diff_kib": 40.7,
+            "count_diff": 429
+          },
+          {
+            "loc": "<string>:5",
+            "size_diff_kib": 39.24,
+            "count_diff": 629
+          },
+          {
+            "loc": "backend/app/simulation/construction/planner.py:493",
+            "size_diff_kib": 36.7,
+            "count_diff": 348
+          }
+        ]
+      }
+    },
+    "mp3": {
+      "v5_shipped": {
+        "mean_req_peak_kib": 5556.34,
+        "p95_req_peak_kib": 11981.36,
+        "max_req_peak_kib": 12982.22,
+        "gc_counts_before": [
+          7,
+          0,
+          0
+        ],
+        "gc_counts_after": [
+          0,
+          7,
+          10
+        ],
+        "focus_peak_kib": {
+          "Prospective_75::003::P75_04_dpp_regsq": 3192.8,
+          "Prospective_75::007::P75_08_skew_rtri_pyr": 687.0,
+          "Prospective_75::013::P75_14_alp_regtri_prism": 4234.41,
+          "Prospective_75::019::P75_20_dih_cuboid": 4316.09,
+          "Prospective_75::045::P75_46_mg_cuboid": 8737.33,
+          "Prospective_75::046::P75_47_mg_rtri": 9164.31
+        },
+        "top_net_allocs": [
+          {
+            "loc": "backend/app/simulation/construction/state.py:107",
+            "size_diff_kib": 3839.55,
+            "count_diff": 10139
+          },
+          {
+            "loc": "backend/app/simulation/construction/planner.py:517",
+            "size_diff_kib": 2720.69,
+            "count_diff": 1296
+          },
+          {
+            "loc": "backend/app/simulation/construction/planner.py:518",
+            "size_diff_kib": 1269.2,
+            "count_diff": 27076
+          },
+          {
+            "loc": "backend/app/simulation/construction/planner.py:516",
+            "size_diff_kib": 240.16,
+            "count_diff": 650
+          },
+          {
+            "loc": "backend/app/simulation/construction/planner.py:486",
+            "size_diff_kib": 219.57,
+            "count_diff": 2310
+          },
+          {
+            "loc": "backend/app/simulation/construction/planner.py:508",
+            "size_diff_kib": 217.85,
+            "count_diff": 2189
+          },
+          {
+            "loc": "backend/app/simulation/construction/planner.py:510",
+            "size_diff_kib": 216.99,
+            "count_diff": 2288
+          },
+          {
+            "loc": "backend/app/simulation/construction/planner.py:493",
+            "size_diff_kib": 196.8,
+            "count_diff": 1866
+          },
+          {
+            "loc": "backend/app/simulation/construction/planner.py:489",
+            "size_diff_kib": 189.34,
+            "count_diff": 2052
+          },
+          {
+            "loc": "backend/app/simulation/construction/planner.py:468",
+            "size_diff_kib": 168.55,
+            "count_diff": 3082
+          }
+        ]
+      },
+      "frozen_cicesq_rc": {
+        "mean_req_peak_kib": 4392.49,
+        "p95_req_peak_kib": 9122.18,
+        "max_req_peak_kib": 10638.46,
+        "gc_counts_before": [
+          7,
+          0,
+          0
+        ],
+        "gc_counts_after": [
+          0,
+          2,
+          6
+        ],
+        "focus_peak_kib": {
+          "Prospective_75::003::P75_04_dpp_regsq": 2058.16,
+          "Prospective_75::007::P75_08_skew_rtri_pyr": 644.46,
+          "Prospective_75::013::P75_14_alp_regtri_prism": 700.06,
+          "Prospective_75::019::P75_20_dih_cuboid": 760.32,
+          "Prospective_75::045::P75_46_mg_cuboid": 3524.59,
+          "Prospective_75::046::P75_47_mg_rtri": 2954.8
+        },
+        "top_net_allocs": [
+          {
+            "loc": "backend/app/simulation/construction/state.py:107",
+            "size_diff_kib": 1199.02,
+            "count_diff": 3368
+          },
+          {
+            "loc": "backend/app/simulation/construction/planner.py:517",
+            "size_diff_kib": 897.56,
+            "count_diff": 432
+          },
+          {
+            "loc": "backend/app/simulation/construction/planner.py:518",
+            "size_diff_kib": 416.98,
+            "count_diff": 8895
+          },
+          {
+            "loc": "backend/app/simulation/construction/planner.py:486",
+            "size_diff_kib": 101.11,
+            "count_diff": 1042
+          },
+          {
+            "loc": "backend/app/simulation/construction/planner.py:510",
+            "size_diff_kib": 100.7,
+            "count_diff": 1038
+          },
+          {
+            "loc": "backend/app/simulation/construction/planner.py:508",
+            "size_diff_kib": 98.84,
+            "count_diff": 973
+          },
+          {
+            "loc": "backend/app/simulation/construction/planner.py:489",
+            "size_diff_kib": 87.8,
+            "count_diff": 928
+          },
+          {
+            "loc": "backend/app/simulation/construction/planner.py:468",
+            "size_diff_kib": 85.1,
+            "count_diff": 1556
+          },
+          {
+            "loc": "backend/app/simulation/construction/planner.py:493",
+            "size_diff_kib": 80.58,
+            "count_diff": 764
+          },
+          {
+            "loc": "backend/app/simulation/construction/planner.py:516",
+            "size_diff_kib": 76.93,
+            "count_diff": 217
+          }
+        ]
+      },
+      "stage_b_candidate": {
+        "mean_req_peak_kib": 3584.93,
+        "p95_req_peak_kib": 7152.43,
+        "max_req_peak_kib": 11116.42,
+        "gc_counts_before": [
+          7,
+          0,
+          0
+        ],
+        "gc_counts_after": [
+          65,
+          5,
+          0
+        ],
+        "focus_peak_kib": {
+          "Prospective_75::003::P75_04_dpp_regsq": 2003.4,
+          "Prospective_75::007::P75_08_skew_rtri_pyr": 639.7,
+          "Prospective_75::013::P75_14_alp_regtri_prism": 695.37,
+          "Prospective_75::019::P75_20_dih_cuboid": 755.5,
+          "Prospective_75::045::P75_46_mg_cuboid": 3699.77,
+          "Prospective_75::046::P75_47_mg_rtri": 3197.64
+        },
+        "top_net_allocs": [
+          {
+            "loc": "backend/app/simulation/construction/state.py:107",
+            "size_diff_kib": 612.23,
+            "count_diff": 1674
+          },
+          {
+            "loc": "backend/app/simulation/construction/planner.py:517",
+            "size_diff_kib": 427.52,
+            "count_diff": 204
+          },
+          {
+            "loc": "backend/app/simulation/construction/planner.py:518",
+            "size_diff_kib": 205.55,
+            "count_diff": 4385
+          },
+          {
+            "loc": "backend/app/simulation/construction/planner.py:508",
+            "size_diff_kib": 45.75,
+            "count_diff": 439
+          },
+          {
+            "loc": "backend/app/simulation/construction/planner.py:510",
+            "size_diff_kib": 44.99,
+            "count_diff": 467
+          },
+          {
+            "loc": "backend/app/simulation/construction/planner.py:486",
+            "size_diff_kib": 44.7,
+            "count_diff": 465
+          },
+          {
+            "loc": "backend/app/simulation/construction/planner.py:516",
+            "size_diff_kib": 39.41,
+            "count_diff": 103
+          },
+          {
+            "loc": "backend/app/simulation/construction/planner.py:493",
+            "size_diff_kib": 37.12,
+            "count_diff": 352
+          },
+          {
+            "loc": "backend/app/simulation/construction/planner.py:489",
+            "size_diff_kib": 35.38,
+            "count_diff": 385
+          },
+          {
+            "loc": "backend/app/simulation/construction/planner.py:523",
+            "size_diff_kib": 26.57,
+            "count_diff": 283
+          }
+        ]
+      },
+      "matched_m0_stage_b": {
+        "mean_req_peak_kib": 3964.83,
+        "p95_req_peak_kib": 6901.89,
+        "max_req_peak_kib": 9766.69,
+        "gc_counts_before": [
+          7,
+          0,
+          0
+        ],
+        "gc_counts_after": [
+          0,
+          4,
+          1
+        ],
+        "focus_peak_kib": {
+          "Prospective_75::003::P75_04_dpp_regsq": 1998.72,
+          "Prospective_75::007::P75_08_skew_rtri_pyr": 607.01,
+          "Prospective_75::013::P75_14_alp_regtri_prism": 659.49,
+          "Prospective_75::019::P75_20_dih_cuboid": 740.81,
+          "Prospective_75::045::P75_46_mg_cuboid": 2751.64,
+          "Prospective_75::046::P75_47_mg_rtri": 3957.93
+        },
+        "top_net_allocs": [
+          {
+            "loc": "backend/app/simulation/construction/state.py:107",
+            "size_diff_kib": 605.78,
+            "count_diff": 1646
+          },
+          {
+            "loc": "backend/app/simulation/construction/planner.py:517",
+            "size_diff_kib": 423.3,
+            "count_diff": 202
+          },
+          {
+            "loc": "backend/app/simulation/construction/planner.py:518",
+            "size_diff_kib": 204.58,
+            "count_diff": 4364
+          },
+          {
+            "loc": "backend/app/simulation/construction/planner.py:510",
+            "size_diff_kib": 44.7,
+            "count_diff": 464
+          },
+          {
+            "loc": "backend/app/simulation/construction/planner.py:486",
+            "size_diff_kib": 44.17,
+            "count_diff": 460
+          },
+          {
+            "loc": "backend/app/simulation/construction/planner.py:508",
+            "size_diff_kib": 43.7,
+            "count_diff": 421
+          },
+          {
+            "loc": "backend/app/simulation/construction/planner.py:516",
+            "size_diff_kib": 39.06,
+            "count_diff": 102
+          },
+          {
+            "loc": "backend/app/simulation/construction/planner.py:493",
+            "size_diff_kib": 37.12,
+            "count_diff": 352
+          },
+          {
+            "loc": "backend/app/simulation/construction/planner.py:489",
+            "size_diff_kib": 34.56,
+            "count_diff": 378
+          },
+          {
+            "loc": "backend/app/simulation/construction/graph.py:246",
+            "size_diff_kib": 32.94,
+            "count_diff": 527
+          }
+        ]
+      }
+    }
+  }
+}

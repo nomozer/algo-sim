@@ -1,0 +1,98 @@
+{
+  "schema_version": "vacl-data-roles-and-preregistered-gates/1",
+  "preregistered_at_utc": "2026-12-06T09:44:21.397106+00:00",
+  "preregistered_before_training": true,
+  "data_roles": {
+    "historical_training_replay": {
+      "source": "<AMOCL_TRAIN_DEV_DATASET>::train_stage_a+train_stage_b+ms_dev_stage_a",
+      "unique_problem_ids": 117,
+      "allowed_for_training": true
+    },
+    "development_tuning": {
+      "source": "<AMOCL_TRAIN_DEV_DATASET>::dev_stage_a+dev_stage_b + development_185 (disjoint slice)",
+      "amocl_dev_ids": 18,
+      "development_185_count": 181,
+      "allowed_for_feedback_seed_generation": true,
+      "allowed_for_scheduler_tuning": true
+    },
+    "regression_control": {
+      "source": "Holdout150 regression subset (non-overlapping fixed slice)",
+      "total_pool_size": 150,
+      "allowed_for_training": false,
+      "allowed_for_replay": false
+    },
+    "independent_promotion_evaluation": {
+      "source": "Fresh56 (CPSEQ fresh structural corpus) + untouched Holdout150 evaluation slice",
+      "fresh56_count": 56,
+      "allowed_for_training": false,
+      "allowed_for_replay": false,
+      "allowed_for_hyperparameter_tuning": false
+    },
+    "protected_sealed_and_excluded": {
+      "h1": {
+        "status": "NEVER_OPENED",
+        "allowed_for_training": false,
+        "allowed_for_dedup_inspection": false
+      },
+      "holdout69": {
+        "source": "SS1 P10 holdout.jsonl + holdout_r2.jsonl (fingerprinted SHA-256 only)",
+        "hashed_case_ids_count": 69,
+        "hashed_text_sha256_count": 138,
+        "allowed_for_training": false,
+        "raw_text_persisted_in_vacl": false
+      },
+      "gce_protected": {
+        "allowed_for_training": false
+      }
+    }
+  },
+  "overlap_checks": {
+    "amocl_train_vs_fresh56": 0,
+    "amocl_train_vs_holdout150": 0,
+    "dev185_vs_holdout150": 0,
+    "holdout69_hashes_loaded": 138
+  },
+  "preregistered_gates": {
+    "hard_gates": {
+      "H1_artifact_integrity": "validate_policy_artifact passes and SHA-256 matches manifest",
+      "H2_feature_schema_integrity": "feature_schema == 'construction-policy-features/5', dim == 98 == V5_RELATIONAL_FEATURE_NAMES, operator_contract == 'be5d09cbf387319c'",
+      "H3_no_unauthorized_data": "0 protected evaluation records, 0 missing training_permission, 0 PII, 0 forged receipts",
+      "H4_zero_correctness_regression": "regression_solve_regressions == 0 and exact_answer_mismatches == 0",
+      "H5_zero_invalid_plan": "l0_l4_valid_rate == 1.0 across all verified outputs",
+      "H6_zero_answer_disclosure": "student_zero_leak_rate == 1.0 (0 prohibited keys or answer tokens)",
+      "H7_no_fallback_masking": "unexplained_fallback_count == 0",
+      "H8_recoverable_previous": "previous_qualified checkpoint checksum verified recoverable before promotion"
+    },
+    "learning_gates": {
+      "L1_meaningful_gain_on_independent_eval": "independent_eval: (solve_delta >= +2 without solve regression) OR (jointly_solved mean_total_exp_delta_pct <= -5.0% and max_total_exp_ratio <= 1.02) OR (independent_heldout_preference_acc_delta >= +0.03 with solve_delta >= 0 and max_total_exp_ratio <= 1.02)",
+      "L2_historical_preservation": "regression_guard solve_delta >= 0 and mean_total_exp_ratio <= 1.05",
+      "L3_family_guard": "max_single_family_solve_drop <= 1",
+      "L4_search_effort": "independent_eval mean_first_plan_exp_ratio <= 1.05 and mean_total_exp_ratio <= 1.05",
+      "L5_runtime_behavior": "valid_finite_runtime (contended host wall-clock marked host_contended and never used to assert production SLA)"
+    }
+  },
+  "scheduler_policies": {
+    "test_policy": {
+      "policy_id": "vacl-test-policy/1",
+      "min_unique_groups": 4,
+      "min_distinct_families": 2,
+      "min_novel_ratio": 0.5,
+      "cooldown_seconds": 5.0,
+      "min_free_disk_gib": 10.0,
+      "shadow_min_sessions": 5,
+      "canary_duration_seconds": 86400.0,
+      "clock_mode": "controlled_clock_test"
+    },
+    "proposed_production_policy_hypothesis": {
+      "policy_id": "vacl-prod-hypothesis/1",
+      "status": "CONFIGURABLE_HYPOTHESIS_NOT_PROVEN_OPTIMAL",
+      "min_unique_groups": 25,
+      "min_distinct_families": 4,
+      "min_novel_ratio": 0.6,
+      "cooldown_seconds": 21600.0,
+      "min_free_disk_gib": 20.0,
+      "shadow_min_sessions": 200,
+      "canary_duration_seconds": 86400.0
+    }
+  }
+}

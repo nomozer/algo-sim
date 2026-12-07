@@ -1,0 +1,80 @@
+{
+  "schema": "axo-run/1",
+  "wave_id": "SESSION2_LEARNABLE_CONSTRUCTION_POLICY_GEOMETRY_INTELLIGENCE",
+  "run_id": "learnable-construction-policy-geometry-intelligence",
+  "date": "2026-12-02",
+  "branch": "feat/geometry-model2-development",
+  "worktree": ".superpowers/worktrees/geometry-model2-development",
+  "baseline_head": "2864d1fb58693e8dac55649ab5af25cd405be6ff",
+  "c166_merge_commit": "c97313f491018e0be294cf0e20cdc3f8523066a0",
+  "code_and_test_head_before_deliverables": "12fdd4bea77b581e47ba0e173431809ad83c3e7a",
+  "allow_live_ai": "0",
+  "external_ai_calls": 0,
+  "report": "FINAL_MASTER_REPORT.md",
+  "status": "SESSION2_DEVELOPMENT_ACCEPTANCE_AND_INTEGRATION_REVIEW",
+  "recommended_policy_candidate": {
+    "path": "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-v6-candidate.json",
+    "sha256": "28baddba4813624b97af3da409aa3845bb91f97b6dafa5946ec82ebe56e5ecf0",
+    "recommended_mode": "Arm_5_Adaptive_Learned_V6",
+    "opt_in_pending_owner_approval": true
+  },
+  "deliverable_count_excluding_run_json": 14,
+  "deliverables": {
+    "AUTOMATED_GEOMETRY_VALIDATION.json": {
+      "bytes": 49360,
+      "sha256": "82745f06632206a8b2fa046964fe611f7615da161326fbbc098b785d5f3f1308"
+    },
+    "BASELINE_AND_OWNERSHIP_RECEIPT.json": {
+      "bytes": 14528,
+      "sha256": "7bc48e541736706d19af76932895b1fd1f26aa435e9eace5a0bc73fb8ea77937"
+    },
+    "CONSTRUCTION_QUALITY_AND_SCENE3D_REPORT.md": {
+      "bytes": 9141,
+      "sha256": "961cf1ba184eb54755aef0a685101f4a8085e9d1fc8f7a0b36c95332c4f6e71c"
+    },
+    "DYNAMIC_CONSTRUCTION_INTELLIGENCE_REPORT.md": {
+      "bytes": 4442,
+      "sha256": "04e74a70e51242d8ab104bf27514d32184b60ac9d280d5a33e7486ba1e363a92"
+    },
+    "FINAL_MASTER_REPORT.md": {
+      "bytes": 33742,
+      "sha256": "2bf27278082261e9807aaea6f99924dc27c04f97600c365641169b649b983689"
+    },
+    "GEOMETRY_CAPABILITY_AND_OPERATOR_CONTRACT.md": {
+      "bytes": 6863,
+      "sha256": "7464815fa68b11ba8ebe97eace81809063acbe3d97c0646f54e88b079e2101b6"
+    },
+    "GEOMETRY_FAILURE_CLOSURE.json": {
+      "bytes": 9928,
+      "sha256": "b6229e514b5cbd0843f754d011f80318f4558267c3c5daaa9e9f6fb8a0ff8ab8"
+    },
+    "MATCHED_POLICY_PERFORMANCE.json": {
+      "bytes": 33671,
+      "sha256": "758f5dd6671dadd0244ec4ae59c8eb667d75bb7cb84acc5c98a2b16b8256854b"
+    },
+    "MODEL2_ADOPTION_DECISION.json": {
+      "bytes": 1458,
+      "sha256": "824aa6bab16eb9c32dbe58ca134a4fc7c1a930f373eb03236a13e8dfc58d0abf"
+    },
+    "MODEL2_ARTIFACT_MANIFEST.json": {
+      "bytes": 1272,
+      "sha256": "18038d3dfbb6e62ebf2ab4b78b1bec262f8805f5a81d49cdaca9a6bef6eaf1d5"
+    },
+    "MODEL2_REPRESENTATION_ABLATION.json": {
+      "bytes": 7071,
+      "sha256": "ed354fb8d52756eb9c97bc8972ee919d02080a78e46ab1d36fdb2dacf07ca228"
+    },
+    "SCIENTIFIC_EVIDENCE_MATRIX.md": {
+      "bytes": 6547,
+      "sha256": "bcb47d25f6b3f62828b2b9afae1c78749abed978d9b48ef5cb62d24956220d4c"
+    },
+    "SESSION2_INTEGRATION_HANDOFF.md": {
+      "bytes": 9821,
+      "sha256": "5a056b6fa1143273a46f410c3361d2e16003faf48bc5e2615d51179708883dc2"
+    },
+    "VERIFIED_EXPERIENCE_AND_LEARNING_RESULTS.json": {
+      "bytes": 12149,
+      "sha256": "ef6d1f77aa0d1bfd7c186705478f43b5ebef019ac11a3c42cf1c5ea87583b6f2"
+    }
+  }
+}

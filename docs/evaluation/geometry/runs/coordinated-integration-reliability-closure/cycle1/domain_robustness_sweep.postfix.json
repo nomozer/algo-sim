@@ -1,0 +1,725 @@
+{
+  "schema": "circ-domain-robustness-sweep/1",
+  "cases": 35,
+  "arms": [
+    "selected_m0",
+    "selected_rel98"
+  ],
+  "rows": [
+    {
+      "case_id": "CIRC_RB_PT_PLANE_INCIDENT",
+      "arm": "selected_m0",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 1,
+      "answers": [
+        "0"
+      ],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_PT_PLANE_INCIDENT",
+      "arm": "selected_rel98",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 1,
+      "answers": [
+        "0"
+      ],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_PT_PLANE_TOP",
+      "arm": "selected_m0",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 1,
+      "answers": [
+        "5a"
+      ],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_PT_PLANE_TOP",
+      "arm": "selected_rel98",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 1,
+      "answers": [
+        "5a"
+      ],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_PT_LINE_INCIDENT",
+      "arm": "selected_m0",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 1,
+      "answers": [
+        "0"
+      ],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_PT_LINE_INCIDENT",
+      "arm": "selected_rel98",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 1,
+      "answers": [
+        "0"
+      ],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_PT_LINE_COLLINEAR_EXT",
+      "arm": "selected_m0",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 1,
+      "answers": [
+        "0"
+      ],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_PT_LINE_COLLINEAR_EXT",
+      "arm": "selected_rel98",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 1,
+      "answers": [
+        "0"
+      ],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_LINE_PLANE_INTERSECTING",
+      "arm": "selected_m0",
+      "status": "VERIFICATION_FAILED",
+      "failure_code": "IMPOSSIBLE_PERPENDICULARITY",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_LINE_PLANE_INTERSECTING",
+      "arm": "selected_rel98",
+      "status": "VERIFICATION_FAILED",
+      "failure_code": "IMPOSSIBLE_PERPENDICULARITY",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_LINE_PLANE_CONTAINED",
+      "arm": "selected_m0",
+      "status": "VERIFICATION_FAILED",
+      "failure_code": "IMPOSSIBLE_PERPENDICULARITY",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_LINE_PLANE_CONTAINED",
+      "arm": "selected_rel98",
+      "status": "VERIFICATION_FAILED",
+      "failure_code": "IMPOSSIBLE_PERPENDICULARITY",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_LINE_PLANE_PARALLEL",
+      "arm": "selected_m0",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 2,
+      "answers": [
+        "5a"
+      ],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_LINE_PLANE_PARALLEL",
+      "arm": "selected_rel98",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 2,
+      "answers": [
+        "5a"
+      ],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_ANGLE_LP_PARALLEL",
+      "arm": "selected_m0",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 1,
+      "answers": [
+        "0°"
+      ],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_ANGLE_LP_PARALLEL",
+      "arm": "selected_rel98",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 1,
+      "answers": [
+        "0°"
+      ],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_ANGLE_LP_CONTAINED",
+      "arm": "selected_m0",
+      "status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "DEGENERATE_POINT_ALREADY_INCIDENT",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_ANGLE_LP_CONTAINED",
+      "arm": "selected_rel98",
+      "status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "DEGENERATE_POINT_ALREADY_INCIDENT",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_ANGLE_LP_PERP",
+      "arm": "selected_m0",
+      "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+      "failure_code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_ANGLE_LP_PERP",
+      "arm": "selected_rel98",
+      "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+      "failure_code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_ANGLE_LINES_PARALLEL",
+      "arm": "selected_m0",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 1,
+      "answers": [
+        "0°"
+      ],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_ANGLE_LINES_PARALLEL",
+      "arm": "selected_rel98",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 1,
+      "answers": [
+        "0°"
+      ],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_ANGLE_LINES_COINCIDENT",
+      "arm": "selected_m0",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 1,
+      "answers": [
+        "0°"
+      ],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_ANGLE_LINES_COINCIDENT",
+      "arm": "selected_rel98",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 1,
+      "answers": [
+        "0°"
+      ],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_ANGLE_LINES_ZERO_OPERAND",
+      "arm": "selected_m0",
+      "status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "DEGENERATE_COINCIDENT_POINTS",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_ANGLE_LINES_ZERO_OPERAND",
+      "arm": "selected_rel98",
+      "status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "DEGENERATE_COINCIDENT_POINTS",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_ANGLE_LINES_PERP_SKEW",
+      "arm": "selected_m0",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 2,
+      "answers": [
+        "90°"
+      ],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_ANGLE_LINES_PERP_SKEW",
+      "arm": "selected_rel98",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 2,
+      "answers": [
+        "90°"
+      ],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_ANGLE_PP_PARALLEL",
+      "arm": "selected_m0",
+      "status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "DEGENERATE_PARALLEL_NO_INTERSECTION",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_ANGLE_PP_PARALLEL",
+      "arm": "selected_rel98",
+      "status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "DEGENERATE_PARALLEL_NO_INTERSECTION",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_ANGLE_PP_COINCIDENT",
+      "arm": "selected_m0",
+      "status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "DEGENERATE_CONTAINED_INFINITE_INTERSECTION",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_ANGLE_PP_COINCIDENT",
+      "arm": "selected_rel98",
+      "status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "DEGENERATE_CONTAINED_INFINITE_INTERSECTION",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_ANGLE_PP_PERP",
+      "arm": "selected_m0",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 3,
+      "answers": [
+        "90°"
+      ],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_ANGLE_PP_PERP",
+      "arm": "selected_rel98",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 3,
+      "answers": [
+        "90°"
+      ],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_ANGLE_PP_COLLINEAR",
+      "arm": "selected_m0",
+      "status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "DEGENERATE_COLLINEAR_POINTS",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_ANGLE_PP_COLLINEAR",
+      "arm": "selected_rel98",
+      "status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "DEGENERATE_COLLINEAR_POINTS",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_DIST_PLANES_INTERSECTING",
+      "arm": "selected_m0",
+      "status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "IMPOSSIBLE_PERPENDICULARITY",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_DIST_PLANES_INTERSECTING",
+      "arm": "selected_rel98",
+      "status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "IMPOSSIBLE_PERPENDICULARITY",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_INTERSECTION_PARALLEL",
+      "arm": "selected_m0",
+      "status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "DEGENERATE_PARALLEL_NO_INTERSECTION",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_INTERSECTION_PARALLEL",
+      "arm": "selected_rel98",
+      "status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "DEGENERATE_PARALLEL_NO_INTERSECTION",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_SECTION_FACE_PLANE",
+      "arm": "selected_m0",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 1,
+      "answers": [
+        "24a²"
+      ],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_SECTION_FACE_PLANE",
+      "arm": "selected_rel98",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 1,
+      "answers": [
+        "24a²"
+      ],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_SECTION_EDGE_TOUCH",
+      "arm": "selected_m0",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 1,
+      "answers": [
+        "section:4_vertices"
+      ],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_SECTION_EDGE_TOUCH",
+      "arm": "selected_rel98",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 1,
+      "answers": [
+        "section:4_vertices"
+      ],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_SECTION_DIAGONAL",
+      "arm": "selected_m0",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 1,
+      "answers": [
+        "10a²√13"
+      ],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_SECTION_DIAGONAL",
+      "arm": "selected_rel98",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 1,
+      "answers": [
+        "10a²√13"
+      ],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_SECTION_COLLINEAR",
+      "arm": "selected_m0",
+      "status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "DEGENERATE_COLLINEAR_POINTS",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_SECTION_COLLINEAR",
+      "arm": "selected_rel98",
+      "status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "DEGENERATE_COLLINEAR_POINTS",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_POLYGON_COLLINEAR",
+      "arm": "selected_m0",
+      "status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "DEGENERATE_COLLINEAR_POINTS",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_POLYGON_COLLINEAR",
+      "arm": "selected_rel98",
+      "status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "DEGENERATE_COLLINEAR_POINTS",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_SEGMENT_ZERO",
+      "arm": "selected_m0",
+      "status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "DEGENERATE_COINCIDENT_POINTS",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_SEGMENT_ZERO",
+      "arm": "selected_rel98",
+      "status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "DEGENERATE_COINCIDENT_POINTS",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_POINT_DISTANCE_ZERO",
+      "arm": "selected_m0",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 1,
+      "answers": [
+        "0"
+      ],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_POINT_DISTANCE_ZERO",
+      "arm": "selected_rel98",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 1,
+      "answers": [
+        "0"
+      ],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_RATIO_ZERO_DEN",
+      "arm": "selected_m0",
+      "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+      "failure_code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_RATIO_ZERO_DEN",
+      "arm": "selected_rel98",
+      "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+      "failure_code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_VOLUME_PRISM",
+      "arm": "selected_m0",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 1,
+      "answers": [
+        "120a³"
+      ],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_VOLUME_PRISM",
+      "arm": "selected_rel98",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 1,
+      "answers": [
+        "120a³"
+      ],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_CIRCUM_OBLIQUE",
+      "arm": "selected_m0",
+      "status": "CONTRADICTORY_CONSTRAINTS",
+      "failure_code": "NO_CIRCUMSCRIBED_SPHERE",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_CIRCUM_OBLIQUE",
+      "arm": "selected_rel98",
+      "status": "CONTRADICTORY_CONSTRAINTS",
+      "failure_code": "NO_CIRCUMSCRIBED_SPHERE",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_PYR_CIRCUM_RECT",
+      "arm": "selected_m0",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 3,
+      "answers": [
+        "19a/5"
+      ],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_PYR_CIRCUM_RECT",
+      "arm": "selected_rel98",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 3,
+      "answers": [
+        "19a/5"
+      ],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_PYR_SECTION_APEX_ONLY",
+      "arm": "selected_m0",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 1,
+      "answers": [
+        "a²√326"
+      ],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_PYR_SECTION_APEX_ONLY",
+      "arm": "selected_rel98",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 1,
+      "answers": [
+        "a²√326"
+      ],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_PYR_PT_PLANE",
+      "arm": "selected_m0",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 1,
+      "answers": [
+        "5a"
+      ],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_PYR_PT_PLANE",
+      "arm": "selected_rel98",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 1,
+      "answers": [
+        "5a"
+      ],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_PYR_SKEW_KE_FG",
+      "arm": "selected_m0",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 3,
+      "answers": [
+        "30a√29/29"
+      ],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_PYR_SKEW_KE_FG",
+      "arm": "selected_rel98",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 3,
+      "answers": [
+        "30a√29/29"
+      ],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_PYR_INTERSECT_KE_KG",
+      "arm": "selected_m0",
+      "status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "DEGENERATE_NON_SKEW_LINES",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_in_planner": false
+    },
+    {
+      "case_id": "CIRC_RB_PYR_INTERSECT_KE_KG",
+      "arm": "selected_rel98",
+      "status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "DEGENERATE_NON_SKEW_LINES",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_in_planner": false
+    }
+  ],
+  "uncaught_in_planner": 0,
+  "status_counts": {
+    "CONTRADICTORY_CONSTRAINTS": 2,
+    "DEGENERATE_CONSTRUCTION": 22,
+    "GOAL_VERIFIED": 38,
+    "NO_PLAN_FOUND_WITHIN_BUDGET": 4,
+    "VERIFICATION_FAILED": 4
+  },
+  "source_label": "postfix"
+}

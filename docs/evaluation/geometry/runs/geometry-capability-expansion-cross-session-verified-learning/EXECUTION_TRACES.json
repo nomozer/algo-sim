@@ -1,0 +1,2353 @@
+{
+  "schema_version": "gce-execution-traces/1",
+  "generated_at_utc": "2026-12-04T17:14:49.178876+00:00",
+  "total_traces": 14,
+  "traces": [
+    {
+      "trace_id": "trace_01_ss1_verified_typed_facts",
+      "trace_number": 1,
+      "category": "ss1_verified_typed_facts",
+      "description": "SS1 Phase 4 (e3ff15d1a) Verified Typed Facts transferred read-only with verbatim Source Gate grounding.",
+      "source_provenance": {
+        "ss1_commit": "e3ff15d1a3e0a75e9a428b9e689d45eabcda70ee",
+        "case_id": "P4_C2_AXIS_POINT_SECTION",
+        "role": "diagnostic-only"
+      },
+      "initial_geometry_state": {
+        "points_count": 2,
+        "lines_count": 1,
+        "planes_count": 1,
+        "curved_solids_count": 1,
+        "spheres_count": 0,
+        "chart_metric_strs": [
+          [
+            "1",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "1"
+          ]
+        ]
+      },
+      "required_goals": [
+        {
+          "goal_kind": "curved_section_area",
+          "operands": {
+            "curved_solid": "csolid_main",
+            "plane": "pl_P",
+            "section_id": "td",
+            "section_kind": "parallel_to_base_at_ratio"
+          },
+          "unit": "1"
+        }
+      ],
+      "prerequisite_graph": {
+        "pending_total": 2,
+        "goal_relevant_pending_ids": [
+          "pend_1_pl",
+          "pend_1_pt"
+        ],
+        "irrelevant_pending_ids": []
+      },
+      "generated_candidates": [
+        {
+          "index": 0,
+          "operator_id": "op.divide_segment_ratio",
+          "goal_kind": "curved_section_area",
+          "origin": "DERIVED_OBJECT",
+          "inputs": {
+            "a": "S",
+            "b": "O"
+          },
+          "policy_score": null
+        }
+      ],
+      "deterministic_and_learned_decisions": {
+        "engine_used": "optimized-s2-deep-prereq-certified",
+        "policy_id": "M0_deterministic",
+        "certified_early_rejection": false,
+        "action_equivalence_pruned": 0,
+        "duplicate_plan_verifications_skipped": 0
+      },
+      "exact_transitions": [
+        {
+          "node_id": "n_step_1_0_divide_segment_ratio",
+          "node_type": "CONSTRUCTION",
+          "op": "op.divide_segment_ratio",
+          "inputs": [
+            "S",
+            "O"
+          ],
+          "outputs": [
+            "M"
+          ],
+          "verification_status": "VERIFIED"
+        },
+        {
+          "node_id": "n_step_2_0_plane_through_point_parallel_plane",
+          "node_type": "CONSTRUCTION",
+          "op": "op.plane_through_point_parallel_plane",
+          "inputs": [
+            "M",
+            "pl_base"
+          ],
+          "outputs": [
+            "pl_P"
+          ],
+          "verification_status": "VERIFIED"
+        },
+        {
+          "node_id": "n_step_3_0_curved_solid_plane_section",
+          "node_type": "CONSTRUCTION",
+          "op": "op.curved_solid_plane_section",
+          "inputs": [
+            "csolid_main",
+            "pl_P"
+          ],
+          "outputs": [
+            "csec_1"
+          ],
+          "verification_status": "VERIFIED"
+        },
+        {
+          "node_id": "n_goal_1",
+          "node_type": "GOAL",
+          "op": "goal.curved_section_area",
+          "inputs": [
+            "pl_P",
+            "csec_1",
+            "csolid_main"
+          ],
+          "outputs": [
+            "kq_goal"
+          ],
+          "verification_status": "VERIFIED"
+        }
+      ],
+      "verification": {
+        "status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "plans_returned": 1,
+        "plans_valid_uncached_l0_l4": 1,
+        "all_valid": true
+      },
+      "construction_output": {
+        "plans": 1,
+        "plan1_method_family": "curved_solid_plane_section",
+        "plan1_method_label": "Mặt phẳng cắt & thiết diện khối tròn xoay",
+        "learner_steps": [
+          "Khởi tạo các đối tượng hình học ban đầu từ giả thiết đã kiểm chứng của đề bài.",
+          "Xác định điểm M chia đoạn SO theo đúng tỉ số của giả thiết.",
+          "Qua M dựng mặt phẳng (β) song song với mặt phẳng (α) để xác định đường tròn hoặc đa giác thiết diện của khối tròn xoay.",
+          "Xác định thiết diện của mặt phẳng (β) cắt khối tròn xoay hữu hạn để xác định đường tròn hoặc đa giác thiết diện của khối tròn xoay.",
+          "Hoàn thiện thiết diện mặt phẳng cắt khối tròn xoay để quan sát và suy luận đại lượng."
+        ],
+        "scene3d_objects_count": 8,
+        "scene3d_events_count": 5,
+        "zero_answer_leakage": true,
+        "stripped_bundle_has_no_answer_fields": true
+      },
+      "search_and_resource_costs": {
+        "expanded_states": 4,
+        "candidate_operators_evaluated": 3,
+        "wall_ms": 3.2
+      }
+    },
+    {
+      "trace_id": "trace_02_named_curved_solid",
+      "trace_number": 2,
+      "category": "named_curved_solid",
+      "description": "Fresh named cone total surface area (12-35-37, aux=0 D3 scalar).",
+      "source_provenance": {
+        "origin": "cohort_b_newly_supported_geometry",
+        "case_id": "B_CONE_TOT_03",
+        "locked_corpus_sha256": "a161b73cb1bc27f4"
+      },
+      "initial_geometry_state": {
+        "points_count": 2,
+        "lines_count": 1,
+        "planes_count": 1,
+        "curved_solids_count": 1,
+        "spheres_count": 0,
+        "chart_metric_strs": [
+          [
+            "1",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "1"
+          ]
+        ]
+      },
+      "required_goals": [
+        {
+          "goal_kind": "curved_solid_surface_area",
+          "operands": {
+            "curved_solid": "csolid_main",
+            "solid_ref": "(N2)"
+          },
+          "unit": "1"
+        }
+      ],
+      "prerequisite_graph": {
+        "pending_total": 0,
+        "goal_relevant_pending_ids": [],
+        "irrelevant_pending_ids": []
+      },
+      "generated_candidates": [],
+      "deterministic_and_learned_decisions": {
+        "engine_used": "optimized-s2-deep-prereq-certified",
+        "policy_id": "M0_deterministic",
+        "certified_early_rejection": false,
+        "action_equivalence_pruned": 0,
+        "duplicate_plan_verifications_skipped": 0
+      },
+      "exact_transitions": [
+        {
+          "node_id": "n_goal_1",
+          "node_type": "GOAL",
+          "op": "goal.curved_solid_surface_area",
+          "inputs": [
+            "csolid_main"
+          ],
+          "outputs": [
+            "kq_goal"
+          ],
+          "verification_status": "VERIFIED"
+        }
+      ],
+      "verification": {
+        "status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "plans_returned": 1,
+        "plans_valid_uncached_l0_l4": 1,
+        "all_valid": true
+      },
+      "construction_output": {
+        "plans": 1,
+        "plan1_method_family": "direct_projection_or_formula",
+        "plan1_method_label": "Suy luận trực tiếp từ giả thiết",
+        "learner_steps": [
+          "Khởi tạo các đối tượng hình học ban đầu từ giả thiết đã kiểm chứng của đề bài.",
+          "Xác nhận kích thước hình học của khối tròn xoay để tính đại lượng mục tiêu."
+        ],
+        "scene3d_objects_count": 4,
+        "scene3d_events_count": 2,
+        "zero_answer_leakage": true,
+        "stripped_bundle_has_no_answer_fields": true
+      },
+      "search_and_resource_costs": {
+        "expanded_states": 1,
+        "candidate_operators_evaluated": 0,
+        "wall_ms": 0.797
+      }
+    },
+    {
+      "trace_id": "trace_03_cone_axis_point_section",
+      "trace_number": 3,
+      "category": "cone_axis_point_section",
+      "description": "Cone axis-point parallel cut SM/SO=3/7.",
+      "source_provenance": {
+        "origin": "cohort_b_newly_supported_geometry",
+        "case_id": "B_CSEC_AXPT_02",
+        "locked_corpus_sha256": "a161b73cb1bc27f4"
+      },
+      "initial_geometry_state": {
+        "points_count": 2,
+        "lines_count": 1,
+        "planes_count": 1,
+        "curved_solids_count": 1,
+        "spheres_count": 0,
+        "chart_metric_strs": [
+          [
+            "1",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "1"
+          ]
+        ]
+      },
+      "required_goals": [
+        {
+          "goal_kind": "curved_section_area",
+          "operands": {
+            "curved_solid": "csolid_main",
+            "plane": "pl_P",
+            "section_id": "td",
+            "section_kind": "parallel_to_base_at_ratio"
+          },
+          "unit": "1"
+        }
+      ],
+      "prerequisite_graph": {
+        "pending_total": 2,
+        "goal_relevant_pending_ids": [
+          "pend_1_pl",
+          "pend_1_pt"
+        ],
+        "irrelevant_pending_ids": []
+      },
+      "generated_candidates": [
+        {
+          "index": 0,
+          "operator_id": "op.divide_segment_ratio",
+          "goal_kind": "curved_section_area",
+          "origin": "DERIVED_OBJECT",
+          "inputs": {
+            "a": "S",
+            "b": "O"
+          },
+          "policy_score": null
+        }
+      ],
+      "deterministic_and_learned_decisions": {
+        "engine_used": "optimized-s2-deep-prereq-certified",
+        "policy_id": "M0_deterministic",
+        "certified_early_rejection": false,
+        "action_equivalence_pruned": 0,
+        "duplicate_plan_verifications_skipped": 0
+      },
+      "exact_transitions": [
+        {
+          "node_id": "n_step_1_0_divide_segment_ratio",
+          "node_type": "CONSTRUCTION",
+          "op": "op.divide_segment_ratio",
+          "inputs": [
+            "S",
+            "O"
+          ],
+          "outputs": [
+            "M"
+          ],
+          "verification_status": "VERIFIED"
+        },
+        {
+          "node_id": "n_step_2_0_plane_through_point_parallel_plane",
+          "node_type": "CONSTRUCTION",
+          "op": "op.plane_through_point_parallel_plane",
+          "inputs": [
+            "M",
+            "pl_base"
+          ],
+          "outputs": [
+            "pl_P"
+          ],
+          "verification_status": "VERIFIED"
+        },
+        {
+          "node_id": "n_step_3_0_curved_solid_plane_section",
+          "node_type": "CONSTRUCTION",
+          "op": "op.curved_solid_plane_section",
+          "inputs": [
+            "csolid_main",
+            "pl_P"
+          ],
+          "outputs": [
+            "csec_1"
+          ],
+          "verification_status": "VERIFIED"
+        },
+        {
+          "node_id": "n_goal_1",
+          "node_type": "GOAL",
+          "op": "goal.curved_section_area",
+          "inputs": [
+            "pl_P",
+            "csec_1",
+            "csolid_main"
+          ],
+          "outputs": [
+            "kq_goal"
+          ],
+          "verification_status": "VERIFIED"
+        }
+      ],
+      "verification": {
+        "status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "plans_returned": 1,
+        "plans_valid_uncached_l0_l4": 1,
+        "all_valid": true
+      },
+      "construction_output": {
+        "plans": 1,
+        "plan1_method_family": "curved_solid_plane_section",
+        "plan1_method_label": "Mặt phẳng cắt & thiết diện khối tròn xoay",
+        "learner_steps": [
+          "Khởi tạo các đối tượng hình học ban đầu từ giả thiết đã kiểm chứng của đề bài.",
+          "Xác định điểm M chia đoạn SO theo đúng tỉ số của giả thiết.",
+          "Qua M dựng mặt phẳng (β) song song với mặt phẳng (α) để xác định đường tròn hoặc đa giác thiết diện của khối tròn xoay.",
+          "Xác định thiết diện của mặt phẳng (β) cắt khối tròn xoay hữu hạn để xác định đường tròn hoặc đa giác thiết diện của khối tròn xoay.",
+          "Hoàn thiện thiết diện mặt phẳng cắt khối tròn xoay để quan sát và suy luận đại lượng."
+        ],
+        "scene3d_objects_count": 8,
+        "scene3d_events_count": 5,
+        "zero_answer_leakage": true,
+        "stripped_bundle_has_no_answer_fields": true
+      },
+      "search_and_resource_costs": {
+        "expanded_states": 4,
+        "candidate_operators_evaluated": 3,
+        "wall_ms": 4.208
+      }
+    },
+    {
+      "trace_id": "trace_04_derived_subsolid_and_residual_volume",
+      "trace_number": 4,
+      "category": "derived_subsolid_and_residual_volume",
+      "description": "Derived cone subsolid + residual frustum volume k=2/5.",
+      "source_provenance": {
+        "origin": "cohort_b_newly_supported_geometry",
+        "case_id": "B_DER_RESV_03",
+        "locked_corpus_sha256": "a161b73cb1bc27f4"
+      },
+      "initial_geometry_state": {
+        "points_count": 2,
+        "lines_count": 1,
+        "planes_count": 1,
+        "curved_solids_count": 1,
+        "spheres_count": 0,
+        "chart_metric_strs": [
+          [
+            "1",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "1"
+          ]
+        ]
+      },
+      "required_goals": [
+        {
+          "goal_kind": "curved_residual_volume",
+          "operands": {
+            "curved_solid": "csolid_main",
+            "plane": "pl_P",
+            "section_id": "td",
+            "derived_id": "kn"
+          },
+          "unit": "1"
+        }
+      ],
+      "prerequisite_graph": {
+        "pending_total": 2,
+        "goal_relevant_pending_ids": [
+          "pend_1_pl",
+          "pend_1_pt"
+        ],
+        "irrelevant_pending_ids": []
+      },
+      "generated_candidates": [
+        {
+          "index": 0,
+          "operator_id": "op.divide_segment_ratio",
+          "goal_kind": "curved_residual_volume",
+          "origin": "DERIVED_OBJECT",
+          "inputs": {
+            "a": "S",
+            "b": "O"
+          },
+          "policy_score": null
+        }
+      ],
+      "deterministic_and_learned_decisions": {
+        "engine_used": "optimized-s2-deep-prereq-certified",
+        "policy_id": "M0_deterministic",
+        "certified_early_rejection": false,
+        "action_equivalence_pruned": 0,
+        "duplicate_plan_verifications_skipped": 0
+      },
+      "exact_transitions": [
+        {
+          "node_id": "n_step_1_0_divide_segment_ratio",
+          "node_type": "CONSTRUCTION",
+          "op": "op.divide_segment_ratio",
+          "inputs": [
+            "S",
+            "O"
+          ],
+          "outputs": [
+            "M"
+          ],
+          "verification_status": "VERIFIED"
+        },
+        {
+          "node_id": "n_step_2_0_plane_through_point_parallel_plane",
+          "node_type": "CONSTRUCTION",
+          "op": "op.plane_through_point_parallel_plane",
+          "inputs": [
+            "M",
+            "pl_base"
+          ],
+          "outputs": [
+            "pl_P"
+          ],
+          "verification_status": "VERIFIED"
+        },
+        {
+          "node_id": "n_step_3_0_curved_solid_plane_section",
+          "node_type": "CONSTRUCTION",
+          "op": "op.curved_solid_plane_section",
+          "inputs": [
+            "csolid_main",
+            "pl_P"
+          ],
+          "outputs": [
+            "csec_1"
+          ],
+          "verification_status": "VERIFIED"
+        },
+        {
+          "node_id": "n_step_4_0_derive_cone_subsolid_from_section",
+          "node_type": "CONSTRUCTION",
+          "op": "op.derive_cone_subsolid_from_section",
+          "inputs": [
+            "csolid_main",
+            "csec_1"
+          ],
+          "outputs": [
+            "kn"
+          ],
+          "verification_status": "VERIFIED"
+        },
+        {
+          "node_id": "n_goal_1",
+          "node_type": "GOAL",
+          "op": "goal.curved_residual_volume",
+          "inputs": [
+            "csolid_main",
+            "csec_1",
+            "kn",
+            "pl_P"
+          ],
+          "outputs": [
+            "kq_goal"
+          ],
+          "verification_status": "VERIFIED"
+        }
+      ],
+      "verification": {
+        "status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "plans_returned": 1,
+        "plans_valid_uncached_l0_l4": 1,
+        "all_valid": true
+      },
+      "construction_output": {
+        "plans": 1,
+        "plan1_method_family": "cone_homothetic_subsolid",
+        "plan1_method_label": "Thiết diện song song đáy & khối nón đồng dạng",
+        "learner_steps": [
+          "Khởi tạo các đối tượng hình học ban đầu từ giả thiết đã kiểm chứng của đề bài.",
+          "Xác định điểm M chia đoạn SO theo đúng tỉ số của giả thiết.",
+          "Qua M dựng mặt phẳng (β) song song với mặt phẳng (α) để dẫn xuất khối nón nhỏ đồng dạng và so sánh thể tích.",
+          "Xác định thiết diện của mặt phẳng (β) cắt khối tròn xoay hữu hạn để dẫn xuất khối nón nhỏ đồng dạng và so sánh thể tích.",
+          "Từ đỉnh hình nón và đường tròn thiết diện song song đáy, xác định khối nón nhỏ đồng dạng kn để dẫn xuất khối nón nhỏ đồng dạng và so sánh thể tích.",
+          "Xác nhận khối nón nhỏ đồng dạng và phần hình học bị cắt để đối chiếu tỉ số và thể tích phần còn lại."
+        ],
+        "scene3d_objects_count": 9,
+        "scene3d_events_count": 6,
+        "zero_answer_leakage": true,
+        "stripped_bundle_has_no_answer_fields": true
+      },
+      "search_and_resource_costs": {
+        "expanded_states": 5,
+        "candidate_operators_evaluated": 4,
+        "wall_ms": 4.594
+      }
+    },
+    {
+      "trace_id": "trace_05_cone_hosted_circumsphere",
+      "trace_number": 5,
+      "category": "cone_hosted_circumsphere",
+      "description": "Cone circumsphere outside-below-base center regime (r=24 > h=7).",
+      "source_provenance": {
+        "origin": "cohort_b_newly_supported_geometry",
+        "case_id": "B_CONESPH_OUT_03",
+        "locked_corpus_sha256": "a161b73cb1bc27f4"
+      },
+      "initial_geometry_state": {
+        "points_count": 2,
+        "lines_count": 1,
+        "planes_count": 1,
+        "curved_solids_count": 1,
+        "spheres_count": 0,
+        "chart_metric_strs": [
+          [
+            "1",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "1"
+          ]
+        ]
+      },
+      "required_goals": [
+        {
+          "goal_kind": "curved_circumscribed_sphere_radius",
+          "operands": {
+            "curved_solid": "csolid_main",
+            "solid_ref": "S.O",
+            "center_label": "I"
+          },
+          "unit": "1"
+        }
+      ],
+      "prerequisite_graph": {
+        "pending_total": 0,
+        "goal_relevant_pending_ids": [],
+        "irrelevant_pending_ids": []
+      },
+      "generated_candidates": [
+        {
+          "index": 0,
+          "operator_id": "op.circumscribed_sphere_cone",
+          "goal_kind": "curved_circumscribed_sphere_radius",
+          "origin": "DERIVED_OBJECT",
+          "inputs": {
+            "curved_solid": "csolid_main"
+          },
+          "policy_score": null
+        }
+      ],
+      "deterministic_and_learned_decisions": {
+        "engine_used": "optimized-s2-deep-prereq-certified",
+        "policy_id": "M0_deterministic",
+        "certified_early_rejection": false,
+        "action_equivalence_pruned": 0,
+        "duplicate_plan_verifications_skipped": 0
+      },
+      "exact_transitions": [
+        {
+          "node_id": "n_step_1_0_circumscribed_sphere_cone",
+          "node_type": "CONSTRUCTION",
+          "op": "op.circumscribed_sphere_cone",
+          "inputs": [
+            "csolid_main"
+          ],
+          "outputs": [
+            "I",
+            "sph_circum"
+          ],
+          "verification_status": "VERIFIED"
+        },
+        {
+          "node_id": "n_goal_1",
+          "node_type": "GOAL",
+          "op": "goal.curved_circumscribed_sphere_radius",
+          "inputs": [
+            "csolid_main",
+            "I",
+            "sph_circum"
+          ],
+          "outputs": [
+            "kq_goal"
+          ],
+          "verification_status": "VERIFIED"
+        }
+      ],
+      "verification": {
+        "status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "plans_returned": 1,
+        "plans_valid_uncached_l0_l4": 1,
+        "all_valid": true
+      },
+      "construction_output": {
+        "plans": 1,
+        "plan1_method_family": "circumscribed_sphere_cone_axis",
+        "plan1_method_label": "Trục hình nón & mặt cầu ngoại tiếp",
+        "learner_steps": [
+          "Khởi tạo các đối tượng hình học ban đầu từ giả thiết đã kiểm chứng của đề bài.",
+          "Trên trục của hình nón, xác định tâm I và mặt cầu ngoại tiếp (S) cách đều đỉnh và đường tròn đáy để xác định mặt cầu ngoại tiếp hình nón.",
+          "Xác nhận tâm và bán kính mặt cầu ngoại tiếp hình nón trên trục đối xứng."
+        ],
+        "scene3d_objects_count": 6,
+        "scene3d_events_count": 3,
+        "zero_answer_leakage": true,
+        "stripped_bundle_has_no_answer_fields": true
+      },
+      "search_and_resource_costs": {
+        "expanded_states": 2,
+        "candidate_operators_evaluated": 1,
+        "wall_ms": 1.58
+      }
+    },
+    {
+      "trace_id": "trace_06_new_prerequisite_composition",
+      "trace_number": 6,
+      "category": "new_prerequisite_composition",
+      "description": "Chained midpoint + centroid + distractor prerequisite synthesis.",
+      "source_provenance": {
+        "origin": "cohort_c_meaningful_new_domain_decisions",
+        "case_id": "C_COMP_CENT_00",
+        "locked_corpus_sha256": "a161b73cb1bc27f4"
+      },
+      "initial_geometry_state": {
+        "points_count": 4,
+        "lines_count": 6,
+        "planes_count": 4,
+        "curved_solids_count": 0,
+        "spheres_count": 0,
+        "chart_metric_strs": [
+          [
+            "1",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "1"
+          ]
+        ]
+      },
+      "required_goals": [
+        {
+          "goal_kind": "distance_point_plane",
+          "operands": {
+            "point": "G_c",
+            "plane": [
+              "T",
+              "V",
+              "W"
+            ]
+          },
+          "unit": "a"
+        },
+        {
+          "goal_kind": "segment_length",
+          "operands": {
+            "a": "M_1",
+            "b": "G_c"
+          },
+          "unit": "a"
+        }
+      ],
+      "prerequisite_graph": {
+        "pending_total": 4,
+        "goal_relevant_pending_ids": [
+          "p1",
+          "p2"
+        ],
+        "irrelevant_pending_ids": [
+          "p_d1",
+          "p_d2"
+        ]
+      },
+      "generated_candidates": [
+        {
+          "index": 0,
+          "operator_id": "op.midpoint_segment",
+          "goal_kind": "distance_point_plane",
+          "origin": "DERIVED_OBJECT",
+          "inputs": {
+            "a": "T",
+            "b": "U"
+          },
+          "policy_score": null
+        }
+      ],
+      "deterministic_and_learned_decisions": {
+        "engine_used": "optimized-s2-deep-prereq-certified",
+        "policy_id": "M0_deterministic",
+        "certified_early_rejection": false,
+        "action_equivalence_pruned": 0,
+        "duplicate_plan_verifications_skipped": 1
+      },
+      "exact_transitions": [
+        {
+          "node_id": "n_step_1_0_midpoint_segment",
+          "node_type": "CONSTRUCTION",
+          "op": "op.midpoint_segment",
+          "inputs": [
+            "T",
+            "U"
+          ],
+          "outputs": [
+            "M_1"
+          ],
+          "verification_status": "VERIFIED"
+        },
+        {
+          "node_id": "n_step_2_0_triangle_centroid",
+          "node_type": "CONSTRUCTION",
+          "op": "op.triangle_centroid",
+          "inputs": [
+            "M_1",
+            "V",
+            "W"
+          ],
+          "outputs": [
+            "G_c"
+          ],
+          "verification_status": "VERIFIED"
+        },
+        {
+          "node_id": "n_step_3_0_project_point_to_plane",
+          "node_type": "CONSTRUCTION",
+          "op": "op.project_point_to_plane",
+          "inputs": [
+            "G_c",
+            "mat_TVW"
+          ],
+          "outputs": [
+            "H_G_c",
+            "seg_G_c_H",
+            "ln_G_c_H"
+          ],
+          "verification_status": "VERIFIED"
+        },
+        {
+          "node_id": "n_step_4_0_connect_segment",
+          "node_type": "CONSTRUCTION",
+          "op": "op.connect_segment",
+          "inputs": [
+            "M_1",
+            "G_c"
+          ],
+          "outputs": [
+            "seg_M_1_G_c"
+          ],
+          "verification_status": "VERIFIED"
+        },
+        {
+          "node_id": "n_goal_1_1",
+          "node_type": "GOAL",
+          "op": "goal.distance_point_plane",
+          "inputs": [
+            "G_c",
+            "mat_TVW",
+            "H_G_c",
+            "seg_G_c_H",
+            "T",
+            "V",
+            "W"
+          ],
+          "outputs": [
+            "kq_goal_1"
+          ],
+          "verification_status": "VERIFIED"
+        },
+        {
+          "node_id": "n_goal_1_2",
+          "node_type": "GOAL",
+          "op": "goal.segment_length",
+          "inputs": [
+            "seg_M_1_G_c",
+            "M_1",
+            "G_c"
+          ],
+          "outputs": [
+            "kq_goal_2"
+          ],
+          "verification_status": "VERIFIED"
+        }
+      ],
+      "verification": {
+        "status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "plans_returned": 1,
+        "plans_valid_uncached_l0_l4": 1,
+        "all_valid": true
+      },
+      "construction_output": {
+        "plans": 1,
+        "plan1_method_family": "direct_projection_or_formula",
+        "plan1_method_label": "Hạ hình chiếu từ G xuống (TVW)",
+        "learner_steps": [
+          "Khởi tạo các đối tượng hình học ban đầu từ giả thiết đã kiểm chứng của đề bài.",
+          "Lấy M là trung điểm của đoạn TU để tính độ dài đoạn thẳng mục tiêu.",
+          "Xác định trọng tâm G của tam giác MVW (giao điểm các đường trung tuyến), làm yếu tố tựa để hạ hình chiếu vuông góc ở bước tiếp theo.",
+          "Từ G hạ đường vuông góc lên mặt phẳng (TVW), xác định hình chiếu H và đoạn vuông góc GH để xác định khoảng cách theo quan hệ vuông góc tới mặt phẳng.",
+          "Nối đoạn thẳng MG để xác định cạnh và độ dài liên quan.",
+          "Hoàn tất đối tượng và đại lượng hình học cần khảo sát theo mục tiêu của đề bài.",
+          "Hoàn tất đối tượng và đại lượng hình học cần khảo sát theo mục tiêu của đề bài."
+        ],
+        "scene3d_objects_count": 14,
+        "scene3d_events_count": 7,
+        "zero_answer_leakage": true,
+        "stripped_bundle_has_no_answer_fields": true
+      },
+      "search_and_resource_costs": {
+        "expanded_states": 8,
+        "candidate_operators_evaluated": 8,
+        "wall_ms": 12.989
+      }
+    },
+    {
+      "trace_id": "trace_07_frozen_rel98_transfer",
+      "trace_number": 7,
+      "category": "frozen_rel98_transfer",
+      "description": "Frozen Unified_V5_rel98_linear transfer guiding multi-goal circumsphere+volume.",
+      "source_provenance": {
+        "origin": "cohort_c_meaningful_new_domain_decisions",
+        "case_id": "C_COMP_HOST_00",
+        "locked_corpus_sha256": "a161b73cb1bc27f4"
+      },
+      "initial_geometry_state": {
+        "points_count": 4,
+        "lines_count": 0,
+        "planes_count": 0,
+        "curved_solids_count": 0,
+        "spheres_count": 0,
+        "chart_metric_strs": [
+          [
+            "1",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "1"
+          ]
+        ]
+      },
+      "required_goals": [
+        {
+          "goal_kind": "circumscribed_sphere_radius",
+          "operands": {
+            "apex": "S",
+            "base": [
+              "A",
+              "B",
+              "C"
+            ]
+          },
+          "unit": "a"
+        },
+        {
+          "goal_kind": "solid_volume",
+          "operands": {
+            "apex": "S",
+            "base": [
+              "A",
+              "B",
+              "C"
+            ]
+          },
+          "unit": "a"
+        }
+      ],
+      "prerequisite_graph": {
+        "pending_total": 0,
+        "goal_relevant_pending_ids": [],
+        "irrelevant_pending_ids": []
+      },
+      "generated_candidates": [
+        {
+          "index": 0,
+          "operator_id": "op.plane_through_three_points",
+          "goal_kind": "circumscribed_sphere_radius",
+          "origin": "DERIVED_OBJECT",
+          "inputs": {
+            "a": "A",
+            "b": "B",
+            "c": "C"
+          },
+          "policy_score": null
+        }
+      ],
+      "deterministic_and_learned_decisions": {
+        "engine_used": "optimized-deep-prereq-certified",
+        "policy_id": "axo-amocl-unified_v5_rel98_linear@c2",
+        "certified_early_rejection": false,
+        "action_equivalence_pruned": 0,
+        "duplicate_plan_verifications_skipped": 0
+      },
+      "exact_transitions": [
+        {
+          "node_id": "n_step_1_0_plane_through_three_points",
+          "node_type": "CONSTRUCTION",
+          "op": "op.plane_through_three_points",
+          "inputs": [
+            "A",
+            "B",
+            "C"
+          ],
+          "outputs": [
+            "mp_base"
+          ],
+          "verification_status": "VERIFIED"
+        },
+        {
+          "node_id": "n_step_2_1_project_point_to_plane",
+          "node_type": "CONSTRUCTION",
+          "op": "op.project_point_to_plane",
+          "inputs": [
+            "S",
+            "mp_base"
+          ],
+          "outputs": [
+            "seg_S_A",
+            "ln_S_A"
+          ],
+          "verification_status": "VERIFIED"
+        },
+        {
+          "node_id": "n_step_3_0_triangle_circumcenter",
+          "node_type": "CONSTRUCTION",
+          "op": "op.triangle_circumcenter",
+          "inputs": [
+            "A",
+            "B",
+            "C"
+          ],
+          "outputs": [
+            "O_base"
+          ],
+          "verification_status": "VERIFIED"
+        },
+        {
+          "node_id": "n_step_4_0_line_perp_plane_through_point",
+          "node_type": "CONSTRUCTION",
+          "op": "op.line_perp_plane_through_point",
+          "inputs": [
+            "O_base",
+            "mp_base"
+          ],
+          "outputs": [
+            "ax_circ"
+          ],
+          "verification_status": "VERIFIED"
+        },
+        {
+          "node_id": "n_step_5_2_line_through_points",
+          "node_type": "CONSTRUCTION",
+          "op": "op.line_through_points",
+          "inputs": [
+            "S",
+            "C"
+          ],
+          "outputs": [
+            "ln_S_C"
+          ],
+          "verification_status": "VERIFIED"
+        },
+        {
+          "node_id": "n_step_6_1_midpoint_segment",
+          "node_type": "CONSTRUCTION",
+          "op": "op.midpoint_segment",
+          "inputs": [
+            "S",
+            "C"
+          ],
+          "outputs": [
+            "M_S_C"
+          ],
+          "verification_status": "VERIFIED"
+        },
+        {
+          "node_id": "n_step_7_0_plane_through_point_perp_line",
+          "node_type": "CONSTRUCTION",
+          "op": "op.plane_through_point_perp_line",
+          "inputs": [
+            "M_S_C",
+            "ln_S_C"
+          ],
+          "outputs": [
+            "bis_S_C"
+          ],
+          "verification_status": "VERIFIED"
+        },
+        {
+          "node_id": "n_step_8_0_circumscribed_sphere_polyhedron",
+          "node_type": "CONSTRUCTION",
+          "op": "op.circumscribed_sphere_polyhedron",
+          "inputs": [
+            "solid_main",
+            "ax_circ",
+            "S",
+            "C",
+            "M_S_C",
+            "bis_S_C",
+            "M_S_C"
+          ],
+          "outputs": [
+            "sph_out"
+          ],
+          "verification_status": "VERIFIED"
+        },
+        {
+          "node_id": "n_goal_1_1",
+          "node_type": "GOAL",
+          "op": "goal.circumscribed_sphere_radius",
+          "inputs": [
+            "M_S_C",
+            "sph_out",
+            "S",
+            "A",
+            "B",
+            "C"
+          ],
+          "outputs": [
+            "kq_goal_1"
+          ],
+          "verification_status": "VERIFIED"
+        },
+        {
+          "node_id": "n_goal_1_2",
+          "node_type": "GOAL",
+          "op": "goal.solid_volume",
+          "inputs": [
+            "S",
+            "mp_base",
+            "A",
+            "B",
+            "C"
+          ],
+          "outputs": [
+            "kq_goal_2"
+          ],
+          "verification_status": "VERIFIED"
+        }
+      ],
+      "verification": {
+        "status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "plans_returned": 2,
+        "plans_valid_uncached_l0_l4": 2,
+        "all_valid": true
+      },
+      "construction_output": {
+        "plans": 2,
+        "plan1_method_family": "circumscribed_sphere_axis_bisector",
+        "plan1_method_label": "Trục đáy & trung trực SC",
+        "learner_steps": [
+          "Khởi tạo các đối tượng hình học ban đầu từ giả thiết đã kiểm chứng của đề bài.",
+          "Xác định mặt phẳng (ABC) đi qua ba điểm không thẳng hàng A, B, C, làm yếu tố tựa để hạ hình chiếu vuông góc ở bước tiếp theo.",
+          "Từ S hạ đường vuông góc lên mặt phẳng (ABC), xác định hình chiếu A và đoạn vuông góc SA để xác định chiều cao và tính thể tích khối đa diện.",
+          "Xác định O là tâm đường tròn ngoại tiếp chứa ABC để làm chân trục ngoại tiếp.",
+          "Qua O dựng trục Δ vuông góc với mặt phẳng (ABC) (mọi điểm trên Δ cách đều các đỉnh trong (ABC)).",
+          "Dựng đường thẳng SC đi qua hai điểm phân biệt S và C để dựng mặt phẳng trung trực tìm tâm mặt cầu ngoại tiếp.",
+          "Lấy M là trung điểm của đoạn SC để dựng mặt phẳng trung trực tìm tâm mặt cầu ngoại tiếp.",
+          "Dựng mặt phẳng trung trực (α) của đường thẳng SC đi qua trung điểm M và vuông góc với đường thẳng SC.",
+          "Kiểm chứng tâm M (nằm trên trục Δ và (α)) cách đều mọi đỉnh (A, B, C, S): MA = MB = MC = MS = R.",
+          "Dựng mặt cầu ngoại tiếp (S) có tâm M, đi qua mọi đỉnh (A, B, C, S).",
+          "Hoàn tất đối tượng và đại lượng hình học cần khảo sát theo mục tiêu của đề bài.",
+          "Hoàn tất đối tượng và đại lượng hình học cần khảo sát theo mục tiêu của đề bài."
+        ],
+        "scene3d_objects_count": 16,
+        "scene3d_events_count": 12,
+        "zero_answer_leakage": true,
+        "stripped_bundle_has_no_answer_fields": true
+      },
+      "search_and_resource_costs": {
+        "expanded_states": 31,
+        "candidate_operators_evaluated": 32,
+        "wall_ms": 41.56
+      }
+    },
+    {
+      "trace_id": "trace_08_learned_guidance_worst_delta",
+      "trace_number": 8,
+      "category": "learned_guidance_worst_delta",
+      "description": "Honest worst Cohort-C Rel98 vs M0 delta (C_COMP_CENT_00, delta=0).",
+      "source_provenance": {
+        "origin": "cohort_c_meaningful_new_domain_decisions",
+        "case_id": "C_COMP_CENT_00",
+        "locked_corpus_sha256": "a161b73cb1bc27f4"
+      },
+      "initial_geometry_state": {
+        "points_count": 4,
+        "lines_count": 6,
+        "planes_count": 4,
+        "curved_solids_count": 0,
+        "spheres_count": 0,
+        "chart_metric_strs": [
+          [
+            "1",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "1"
+          ]
+        ]
+      },
+      "required_goals": [
+        {
+          "goal_kind": "distance_point_plane",
+          "operands": {
+            "point": "G_c",
+            "plane": [
+              "T",
+              "V",
+              "W"
+            ]
+          },
+          "unit": "a"
+        },
+        {
+          "goal_kind": "segment_length",
+          "operands": {
+            "a": "M_1",
+            "b": "G_c"
+          },
+          "unit": "a"
+        }
+      ],
+      "prerequisite_graph": {
+        "pending_total": 4,
+        "goal_relevant_pending_ids": [
+          "p1",
+          "p2"
+        ],
+        "irrelevant_pending_ids": [
+          "p_d1",
+          "p_d2"
+        ]
+      },
+      "generated_candidates": [
+        {
+          "index": 0,
+          "operator_id": "op.midpoint_segment",
+          "goal_kind": "distance_point_plane",
+          "origin": "DERIVED_OBJECT",
+          "inputs": {
+            "a": "T",
+            "b": "U"
+          },
+          "policy_score": null
+        }
+      ],
+      "deterministic_and_learned_decisions": {
+        "engine_used": "optimized-deep-prereq-certified",
+        "policy_id": "axo-amocl-unified_v5_rel98_linear@c2",
+        "certified_early_rejection": false,
+        "action_equivalence_pruned": 0,
+        "duplicate_plan_verifications_skipped": 0
+      },
+      "exact_transitions": [
+        {
+          "node_id": "n_step_1_0_midpoint_segment",
+          "node_type": "CONSTRUCTION",
+          "op": "op.midpoint_segment",
+          "inputs": [
+            "T",
+            "U"
+          ],
+          "outputs": [
+            "M_1"
+          ],
+          "verification_status": "VERIFIED"
+        },
+        {
+          "node_id": "n_step_2_0_triangle_centroid",
+          "node_type": "CONSTRUCTION",
+          "op": "op.triangle_centroid",
+          "inputs": [
+            "M_1",
+            "V",
+            "W"
+          ],
+          "outputs": [
+            "G_c"
+          ],
+          "verification_status": "VERIFIED"
+        },
+        {
+          "node_id": "n_step_3_0_project_point_to_plane",
+          "node_type": "CONSTRUCTION",
+          "op": "op.project_point_to_plane",
+          "inputs": [
+            "G_c",
+            "mat_TVW"
+          ],
+          "outputs": [
+            "H_G_c",
+            "seg_G_c_H",
+            "ln_G_c_H"
+          ],
+          "verification_status": "VERIFIED"
+        },
+        {
+          "node_id": "n_step_4_0_connect_segment",
+          "node_type": "CONSTRUCTION",
+          "op": "op.connect_segment",
+          "inputs": [
+            "M_1",
+            "G_c"
+          ],
+          "outputs": [
+            "seg_M_1_G_c"
+          ],
+          "verification_status": "VERIFIED"
+        },
+        {
+          "node_id": "n_goal_1_1",
+          "node_type": "GOAL",
+          "op": "goal.distance_point_plane",
+          "inputs": [
+            "G_c",
+            "mat_TVW",
+            "H_G_c",
+            "seg_G_c_H",
+            "T",
+            "V",
+            "W"
+          ],
+          "outputs": [
+            "kq_goal_1"
+          ],
+          "verification_status": "VERIFIED"
+        },
+        {
+          "node_id": "n_goal_1_2",
+          "node_type": "GOAL",
+          "op": "goal.segment_length",
+          "inputs": [
+            "seg_M_1_G_c",
+            "M_1",
+            "G_c"
+          ],
+          "outputs": [
+            "kq_goal_2"
+          ],
+          "verification_status": "VERIFIED"
+        }
+      ],
+      "verification": {
+        "status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "plans_returned": 1,
+        "plans_valid_uncached_l0_l4": 1,
+        "all_valid": true
+      },
+      "construction_output": {
+        "plans": 1,
+        "plan1_method_family": "direct_projection_or_formula",
+        "plan1_method_label": "Hạ hình chiếu từ G xuống (TVW)",
+        "learner_steps": [
+          "Khởi tạo các đối tượng hình học ban đầu từ giả thiết đã kiểm chứng của đề bài.",
+          "Lấy M là trung điểm của đoạn TU để tính độ dài đoạn thẳng mục tiêu.",
+          "Xác định trọng tâm G của tam giác MVW (giao điểm các đường trung tuyến), làm yếu tố tựa để hạ hình chiếu vuông góc ở bước tiếp theo.",
+          "Từ G hạ đường vuông góc lên mặt phẳng (TVW), xác định hình chiếu H và đoạn vuông góc GH để xác định khoảng cách theo quan hệ vuông góc tới mặt phẳng.",
+          "Nối đoạn thẳng MG để xác định cạnh và độ dài liên quan.",
+          "Hoàn tất đối tượng và đại lượng hình học cần khảo sát theo mục tiêu của đề bài.",
+          "Hoàn tất đối tượng và đại lượng hình học cần khảo sát theo mục tiêu của đề bài."
+        ],
+        "scene3d_objects_count": 14,
+        "scene3d_events_count": 7,
+        "zero_answer_leakage": true,
+        "stripped_bundle_has_no_answer_fields": true
+      },
+      "search_and_resource_costs": {
+        "expanded_states": 8,
+        "candidate_operators_evaluated": 8,
+        "wall_ms": 16.775
+      }
+    },
+    {
+      "trace_id": "trace_09_certified_early_rejection",
+      "trace_number": 9,
+      "category": "certified_early_rejection",
+      "description": "Depth-0 algebraic impossibility certification on oblique prism lacking circumsphere.",
+      "source_provenance": {
+        "origin": "cohort_e_negative_and_contract_boundaries",
+        "case_id": "E_NEG_NOCIR_01",
+        "locked_corpus_sha256": "a161b73cb1bc27f4"
+      },
+      "initial_geometry_state": {
+        "points_count": 8,
+        "lines_count": 0,
+        "planes_count": 0,
+        "curved_solids_count": 0,
+        "spheres_count": 0,
+        "chart_metric_strs": [
+          [
+            "1",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "1"
+          ]
+        ]
+      },
+      "required_goals": [
+        {
+          "goal_kind": "circumscribed_sphere_radius",
+          "operands": {
+            "base": [
+              "P",
+              "Q",
+              "R",
+              "S"
+            ],
+            "top_vertices": [
+              "P'",
+              "Q'",
+              "R'",
+              "S'"
+            ]
+          },
+          "unit": "a"
+        }
+      ],
+      "prerequisite_graph": {
+        "pending_total": 0,
+        "goal_relevant_pending_ids": [],
+        "irrelevant_pending_ids": []
+      },
+      "generated_candidates": [
+        {
+          "index": 0,
+          "operator_id": "op.plane_through_three_points",
+          "goal_kind": "circumscribed_sphere_radius",
+          "origin": "DERIVED_OBJECT",
+          "inputs": {
+            "a": "P",
+            "b": "Q",
+            "c": "R"
+          },
+          "policy_score": null
+        }
+      ],
+      "deterministic_and_learned_decisions": {
+        "engine_used": "optimized-deep-prereq-certified",
+        "policy_id": "axo-amocl-unified_v5_rel98_linear@c2",
+        "certified_early_rejection": true,
+        "action_equivalence_pruned": 0,
+        "duplicate_plan_verifications_skipped": 0
+      },
+      "exact_transitions": [],
+      "verification": {
+        "status": "CONTRADICTORY_CONSTRAINTS",
+        "failure_code": "NO_CIRCUMSCRIBED_SPHERE",
+        "plans_returned": 0,
+        "plans_valid_uncached_l0_l4": 0,
+        "all_valid": true
+      },
+      "construction_output": {
+        "plans": 0,
+        "zero_answer_leakage": true,
+        "stripped_bundle_valid": true
+      },
+      "search_and_resource_costs": {
+        "expanded_states": 0,
+        "candidate_operators_evaluated": 0,
+        "wall_ms": 0.723
+      }
+    },
+    {
+      "trace_id": "trace_10_alternative_construction_strategy",
+      "trace_number": 10,
+      "category": "alternative_construction_strategy",
+      "description": "Multi-plan genuine alternative theorem-family discovery on Cohort D pyramid.",
+      "source_provenance": {
+        "origin": "cohort_d_method_discovery_opportunities",
+        "case_id": "D_MPM_RPYR_00",
+        "locked_corpus_sha256": "a161b73cb1bc27f4"
+      },
+      "initial_geometry_state": {
+        "points_count": 5,
+        "lines_count": 0,
+        "planes_count": 0,
+        "curved_solids_count": 0,
+        "spheres_count": 0,
+        "chart_metric_strs": [
+          [
+            "1",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "1"
+          ]
+        ]
+      },
+      "required_goals": [
+        {
+          "goal_kind": "distance_skew_lines",
+          "operands": {
+            "line1": [
+              "K",
+              "F"
+            ],
+            "line2": [
+              "E",
+              "G"
+            ]
+          },
+          "unit": "a"
+        }
+      ],
+      "prerequisite_graph": {
+        "pending_total": 0,
+        "goal_relevant_pending_ids": [],
+        "irrelevant_pending_ids": []
+      },
+      "generated_candidates": [
+        {
+          "index": 0,
+          "operator_id": "op.line_through_points",
+          "goal_kind": "distance_skew_lines",
+          "origin": "DERIVED_OBJECT",
+          "inputs": {
+            "a": "K",
+            "b": "F"
+          },
+          "policy_score": -6.7337
+        },
+        {
+          "index": 1,
+          "operator_id": "op.line_through_points",
+          "goal_kind": "distance_skew_lines",
+          "origin": "DERIVED_OBJECT",
+          "inputs": {
+            "a": "E",
+            "b": "G"
+          },
+          "policy_score": -1.7582
+        }
+      ],
+      "deterministic_and_learned_decisions": {
+        "engine_used": "optimized-s2-deep-prereq-certified",
+        "policy_id": "axo-amocl-unified_v5_rel98_linear@c2",
+        "certified_early_rejection": false,
+        "action_equivalence_pruned": 0,
+        "duplicate_plan_verifications_skipped": 0
+      },
+      "exact_transitions": [
+        {
+          "node_id": "n_step_1_1_line_through_points",
+          "node_type": "CONSTRUCTION",
+          "op": "op.line_through_points",
+          "inputs": [
+            "E",
+            "G"
+          ],
+          "outputs": [
+            "dt_target_2"
+          ],
+          "verification_status": "VERIFIED"
+        },
+        {
+          "node_id": "n_step_2_0_line_through_points",
+          "node_type": "CONSTRUCTION",
+          "op": "op.line_through_points",
+          "inputs": [
+            "K",
+            "F"
+          ],
+          "outputs": [
+            "dt_target_1"
+          ],
+          "verification_status": "VERIFIED"
+        },
+        {
+          "node_id": "n_step_3_0_common_perpendicular_skew_lines",
+          "node_type": "CONSTRUCTION",
+          "op": "op.common_perpendicular_skew_lines",
+          "inputs": [
+            "dt_target_1",
+            "dt_target_2"
+          ],
+          "outputs": [
+            "P1_perp",
+            "P2_perp",
+            "seg_common_perp",
+            "ln_common_perp"
+          ],
+          "verification_status": "VERIFIED"
+        },
+        {
+          "node_id": "n_goal_1",
+          "node_type": "GOAL",
+          "op": "goal.distance_skew_lines",
+          "inputs": [
+            "dt_target_1",
+            "dt_target_2",
+            "seg_common_perp",
+            "K",
+            "F",
+            "E",
+            "G"
+          ],
+          "outputs": [
+            "kq_goal"
+          ],
+          "verification_status": "VERIFIED"
+        }
+      ],
+      "verification": {
+        "status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "plans_returned": 3,
+        "plans_valid_uncached_l0_l4": 3,
+        "all_valid": true
+      },
+      "construction_output": {
+        "plans": 3,
+        "plan1_method_family": "skew_common_perpendicular_direct",
+        "plan1_method_label": "Đoạn vuông góc chung trực tiếp",
+        "learner_steps": [
+          "Khởi tạo các đối tượng hình học ban đầu từ giả thiết đã kiểm chứng của đề bài.",
+          "Dựng đường thẳng EG đi qua hai điểm phân biệt E và G để xác định khoảng cách giữa hai đường thẳng chéo nhau.",
+          "Dựng đường thẳng FK đi qua hai điểm phân biệt K và F để xác định khoảng cách giữa hai đường thẳng chéo nhau.",
+          "Xác định hai đường thẳng chéo nhau FK và EG (không đồng phẳng), do đó tồn tại duy nhất đoạn vuông góc chung.",
+          "Dựng hai chân đường vuông góc chung P1 ∈ FK và P2 ∈ EG thỏa điều kiện trực giao.",
+          "Nối đoạn vuông góc chung P1P2 và chứng minh P1P2 ⟂ FK, P1P2 ⟂ EG để xác định khoảng cách chéo nhau.",
+          "Hoàn tất đối tượng và đại lượng hình học cần khảo sát theo mục tiêu của đề bài."
+        ],
+        "scene3d_objects_count": 13,
+        "scene3d_events_count": 7,
+        "zero_answer_leakage": true,
+        "stripped_bundle_has_no_answer_fields": true
+      },
+      "search_and_resource_costs": {
+        "expanded_states": 9,
+        "candidate_operators_evaluated": 14,
+        "wall_ms": 46.453
+      }
+    },
+    {
+      "trace_id": "trace_11_action_equivalence_reduction",
+      "trace_number": 11,
+      "category": "action_equivalence_reduction",
+      "description": "Sound action-equivalence pruning closes P75_70 under 600-op cap with 3 verified plans.",
+      "source_provenance": {
+        "corpus": "Prospective_75",
+        "case_id": "P75_70_m0_regtri_vol"
+      },
+      "initial_geometry_state": {
+        "points_count": 5,
+        "lines_count": 6,
+        "planes_count": 4,
+        "curved_solids_count": 0,
+        "spheres_count": 0,
+        "chart_metric_strs": [
+          [
+            "36",
+            "18",
+            "0"
+          ],
+          [
+            "18",
+            "36",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "24"
+          ]
+        ]
+      },
+      "required_goals": [
+        {
+          "goal_kind": "solid_volume",
+          "operands": {
+            "apex": "W",
+            "base": [
+              "E",
+              "F",
+              "G"
+            ]
+          },
+          "unit": "a"
+        }
+      ],
+      "prerequisite_graph": {
+        "pending_total": 0,
+        "goal_relevant_pending_ids": [],
+        "irrelevant_pending_ids": []
+      },
+      "generated_candidates": [
+        {
+          "index": 0,
+          "operator_id": "op.project_point_to_plane",
+          "goal_kind": "solid_volume",
+          "origin": "DERIVED_OBJECT",
+          "inputs": {
+            "point": "W",
+            "plane": "day_EFG"
+          },
+          "policy_score": null
+        },
+        {
+          "index": 1,
+          "operator_id": "op.project_point_to_line",
+          "goal_kind": "solid_volume",
+          "origin": "AUXILIARY_CONSTRUCTION",
+          "inputs": {
+            "point": "W",
+            "line": "ln_E_F"
+          },
+          "policy_score": null
+        },
+        {
+          "index": 2,
+          "operator_id": "op.project_point_to_line",
+          "goal_kind": "solid_volume",
+          "origin": "AUXILIARY_CONSTRUCTION",
+          "inputs": {
+            "point": "W",
+            "line": "ln_F_G"
+          },
+          "policy_score": null
+        },
+        {
+          "index": 3,
+          "operator_id": "op.project_point_to_line",
+          "goal_kind": "solid_volume",
+          "origin": "AUXILIARY_CONSTRUCTION",
+          "inputs": {
+            "point": "W",
+            "line": "ln_G_E"
+          },
+          "policy_score": null
+        }
+      ],
+      "deterministic_and_learned_decisions": {
+        "engine_used": "optimized-s2-deep-prereq-certified",
+        "policy_id": "M0_deterministic",
+        "certified_early_rejection": false,
+        "action_equivalence_pruned": 20,
+        "duplicate_plan_verifications_skipped": 3
+      },
+      "exact_transitions": [
+        {
+          "node_id": "n_step_1_3_project_point_to_plane",
+          "node_type": "CONSTRUCTION",
+          "op": "op.project_point_to_plane",
+          "inputs": [
+            "W",
+            "day_EFG"
+          ],
+          "outputs": [
+            "seg_W_O",
+            "ln_W_O"
+          ],
+          "verification_status": "VERIFIED"
+        },
+        {
+          "node_id": "n_goal_1",
+          "node_type": "GOAL",
+          "op": "goal.solid_volume",
+          "inputs": [
+            "W",
+            "day_EFG",
+            "O",
+            "E",
+            "F",
+            "G"
+          ],
+          "outputs": [
+            "kq_goal"
+          ],
+          "verification_status": "VERIFIED"
+        }
+      ],
+      "verification": {
+        "status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "plans_returned": 3,
+        "plans_valid_uncached_l0_l4": 3,
+        "all_valid": true
+      },
+      "construction_output": {
+        "plans": 3,
+        "plan1_method_family": "direct_projection_or_formula",
+        "plan1_method_label": "Hạ hình chiếu từ W xuống (EFGO)",
+        "learner_steps": [
+          "Khởi tạo các đối tượng hình học ban đầu từ giả thiết đã kiểm chứng của đề bài.",
+          "Từ W hạ đường vuông góc lên đáy (EFGO), xác định hình chiếu O và đoạn vuông góc WO để xác định chiều cao và tính thể tích khối đa diện.",
+          "Hoàn tất đối tượng và đại lượng hình học cần khảo sát theo mục tiêu của đề bài."
+        ],
+        "scene3d_objects_count": 10,
+        "scene3d_events_count": 3,
+        "zero_answer_leakage": true,
+        "stripped_bundle_has_no_answer_fields": true
+      },
+      "search_and_resource_costs": {
+        "expanded_states": 114,
+        "candidate_operators_evaluated": 309,
+        "wall_ms": 359.853
+      }
+    },
+    {
+      "trace_id": "trace_12_all_plan_exact_verification",
+      "trace_number": 12,
+      "category": "all_plan_exact_verification",
+      "description": "All-plan uncached L0-L4 replay across multi-goal pyramid plans.",
+      "source_provenance": {
+        "origin": "cohort_a_existing_regression",
+        "case_id": "A_REG_RP_00",
+        "locked_corpus_sha256": "a161b73cb1bc27f4"
+      },
+      "initial_geometry_state": {
+        "points_count": 5,
+        "lines_count": 0,
+        "planes_count": 0,
+        "curved_solids_count": 0,
+        "spheres_count": 0,
+        "chart_metric_strs": [
+          [
+            "1",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "1"
+          ]
+        ]
+      },
+      "required_goals": [
+        {
+          "goal_kind": "distance_point_plane",
+          "operands": {
+            "point": "E",
+            "plane": [
+              "K",
+              "F",
+              "G"
+            ]
+          },
+          "unit": "a"
+        },
+        {
+          "goal_kind": "angle_plane_plane",
+          "operands": {
+            "plane1": [
+              "K",
+              "F",
+              "G"
+            ],
+            "plane2": [
+              "E",
+              "F",
+              "G"
+            ]
+          },
+          "unit": "a"
+        },
+        {
+          "goal_kind": "solid_volume",
+          "operands": {
+            "apex": "K",
+            "base": [
+              "E",
+              "F",
+              "G",
+              "H"
+            ]
+          },
+          "unit": "a"
+        }
+      ],
+      "prerequisite_graph": {
+        "pending_total": 0,
+        "goal_relevant_pending_ids": [],
+        "irrelevant_pending_ids": []
+      },
+      "generated_candidates": [
+        {
+          "index": 0,
+          "operator_id": "op.plane_through_three_points",
+          "goal_kind": "distance_point_plane",
+          "origin": "DERIVED_OBJECT",
+          "inputs": {
+            "a": "K",
+            "b": "F",
+            "c": "G"
+          },
+          "policy_score": -0.331
+        },
+        {
+          "index": 1,
+          "operator_id": "op.triangle_orthocenter",
+          "goal_kind": "distance_point_plane",
+          "origin": "AUXILIARY_CONSTRUCTION",
+          "inputs": {
+            "a": "F",
+            "b": "G",
+            "c": "H"
+          },
+          "policy_score": -12.4647
+        },
+        {
+          "index": 2,
+          "operator_id": "op.plane_through_three_points",
+          "goal_kind": "angle_plane_plane",
+          "origin": "DERIVED_OBJECT",
+          "inputs": {
+            "a": "E",
+            "b": "F",
+            "c": "G"
+          },
+          "policy_score": -0.331
+        }
+      ],
+      "deterministic_and_learned_decisions": {
+        "engine_used": "optimized-s2-deep-prereq-certified",
+        "policy_id": "axo-amocl-unified_v5_rel98_linear@c2",
+        "certified_early_rejection": false,
+        "action_equivalence_pruned": 6,
+        "duplicate_plan_verifications_skipped": 0
+      },
+      "exact_transitions": [
+        {
+          "node_id": "n_step_1_1_plane_through_three_points",
+          "node_type": "CONSTRUCTION",
+          "op": "op.plane_through_three_points",
+          "inputs": [
+            "E",
+            "F",
+            "G"
+          ],
+          "outputs": [
+            "mp_target_2"
+          ],
+          "verification_status": "VERIFIED"
+        },
+        {
+          "node_id": "n_step_2_1_project_point_to_plane",
+          "node_type": "CONSTRUCTION",
+          "op": "op.project_point_to_plane",
+          "inputs": [
+            "K",
+            "mp_target_2"
+          ],
+          "outputs": [
+            "seg_K_E",
+            "ln_K_E"
+          ],
+          "verification_status": "VERIFIED"
+        },
+        {
+          "node_id": "n_step_3_0_plane_through_three_points",
+          "node_type": "CONSTRUCTION",
+          "op": "op.plane_through_three_points",
+          "inputs": [
+            "K",
+            "F",
+            "G"
+          ],
+          "outputs": [
+            "mp_target"
+          ],
+          "verification_status": "VERIFIED"
+        },
+        {
+          "node_id": "n_step_4_0_project_point_to_plane",
+          "node_type": "CONSTRUCTION",
+          "op": "op.project_point_to_plane",
+          "inputs": [
+            "E",
+            "mp_target"
+          ],
+          "outputs": [
+            "H_E",
+            "seg_E_H",
+            "ln_E_H"
+          ],
+          "verification_status": "VERIFIED"
+        },
+        {
+          "node_id": "n_step_5_0_intersect_planes",
+          "node_type": "CONSTRUCTION",
+          "op": "op.intersect_planes",
+          "inputs": [
+            "mp_target",
+            "mp_target_2"
+          ],
+          "outputs": [
+            "delta_inter"
+          ],
+          "verification_status": "VERIFIED"
+        },
+        {
+          "node_id": "n_step_6_0_construct_dihedral_linear_angle",
+          "node_type": "CONSTRUCTION",
+          "op": "op.construct_dihedral_linear_angle",
+          "inputs": [
+            "mp_target",
+            "mp_target_2",
+            "delta_inter",
+            "F"
+          ],
+          "outputs": [
+            "ray_p1",
+            "ray_p2",
+            "pl_dihedral"
+          ],
+          "verification_status": "VERIFIED"
+        },
+        {
+          "node_id": "n_goal_1_1",
+          "node_type": "GOAL",
+          "op": "goal.distance_point_plane",
+          "inputs": [
+            "E",
+            "mp_target",
+            "H_E",
+            "seg_E_H",
+            "K",
+            "F",
+            "G"
+          ],
+          "outputs": [
+            "kq_goal_1"
+          ],
+          "verification_status": "VERIFIED"
+        },
+        {
+          "node_id": "n_goal_1_2",
+          "node_type": "GOAL",
+          "op": "goal.angle_plane_plane",
+          "inputs": [
+            "mp_target_2",
+            "mp_target",
+            "ray_p2",
+            "ray_p1",
+            "K",
+            "F",
+            "G",
+            "E"
+          ],
+          "outputs": [
+            "kq_goal_2"
+          ],
+          "verification_status": "VERIFIED"
+        },
+        {
+          "node_id": "n_goal_1_3",
+          "node_type": "GOAL",
+          "op": "goal.solid_volume",
+          "inputs": [
+            "K",
+            "mp_target_2",
+            "E",
+            "F",
+            "G",
+            "H"
+          ],
+          "outputs": [
+            "kq_goal_3"
+          ],
+          "verification_status": "VERIFIED"
+        }
+      ],
+      "verification": {
+        "status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "plans_returned": 3,
+        "plans_valid_uncached_l0_l4": 3,
+        "all_valid": true
+      },
+      "construction_output": {
+        "plans": 3,
+        "plan1_method_family": "dihedral_linear_rays_at_edge",
+        "plan1_method_label": "Góc phẳng nhị diện tại giao tuyến",
+        "learner_steps": [
+          "Khởi tạo các đối tượng hình học ban đầu từ giả thiết đã kiểm chứng của đề bài.",
+          "Xác định mặt phẳng (EFG) đi qua ba điểm không thẳng hàng E, F, G, làm yếu tố tựa để hạ hình chiếu vuông góc ở bước tiếp theo.",
+          "Từ K hạ đường vuông góc lên mặt phẳng (EFG), xác định hình chiếu E và đoạn vuông góc KE để xác định chiều cao và tính thể tích khối đa diện.",
+          "Xác định mặt phẳng (KFG) đi qua ba điểm không thẳng hàng K, F, G, làm yếu tố tựa để hạ hình chiếu vuông góc ở bước tiếp theo.",
+          "Từ E hạ đường vuông góc lên mặt phẳng (KFG), xác định hình chiếu I và đoạn vuông góc EI để xác định khoảng cách theo quan hệ vuông góc tới mặt phẳng.",
+          "Xác định giao tuyến FG của hai mặt phẳng (KFG) và (EFG), làm cơ sở dựng góc phẳng nhị diện tại giao tuyến.",
+          "Tại điểm F thuộc giao tuyến FG, dựng tia FI và mặt phẳng góc nhị diện EF (hai tia cùng vuông góc với FG trong (KFG) và (EFG)) để xác định góc phẳng nhị diện.",
+          "Hoàn tất đối tượng và đại lượng hình học cần khảo sát theo mục tiêu của đề bài.",
+          "Dựng cặp tia xác định góc nhị diện mục tiêu giữa hai mặt phẳng để học sinh tự quan sát và suy luận.",
+          "Hoàn tất đối tượng và đại lượng hình học cần khảo sát theo mục tiêu của đề bài."
+        ],
+        "scene3d_objects_count": 20,
+        "scene3d_events_count": 10,
+        "zero_answer_leakage": true,
+        "stripped_bundle_has_no_answer_fields": true
+      },
+      "search_and_resource_costs": {
+        "expanded_states": 14,
+        "candidate_operators_evaluated": 26,
+        "wall_ms": 71.636
+      }
+    },
+    {
+      "trace_id": "trace_13_shared_contract_refusal",
+      "trace_number": 13,
+      "category": "shared_contract_refusal",
+      "description": "Fail-closed Source Gate CONDITIONAL_CLAUSE (C5) & public unnamed curved refusal (C1) with C1 internal research audit.",
+      "source_provenance": {
+        "case_ids": [
+          "E_C5_COND_NEU_23",
+          "E_C1_UNNAMED_CYL_16"
+        ]
+      },
+      "initial_geometry_state": {
+        "public_route_frame_built": false
+      },
+      "required_goals": [
+        {
+          "goal_kind": "shared_contract_refusal"
+        }
+      ],
+      "prerequisite_graph": {
+        "pending_total": 0
+      },
+      "generated_candidates": [],
+      "deterministic_and_learned_decisions": {
+        "c5_public_refused": true,
+        "c5_code": "CONDITIONAL_CLAUSE",
+        "c1_public_refused": true,
+        "c1_internal_research_audit": {
+          "audited": true,
+          "internal_volume": "490π",
+          "matches_expected": true,
+          "public_refused": true
+        }
+      },
+      "exact_transitions": [],
+      "verification": {
+        "status": "FAIL_CLOSED_REFUSED",
+        "all_valid": true
+      },
+      "construction_output": {
+        "student_facing_leak_count": 0
+      },
+      "search_and_resource_costs": {
+        "expanded_states": 0,
+        "wall_ms": 19.11
+      }
+    },
+    {
+      "trace_id": "trace_14_scene3d_semantic_construction",
+      "trace_number": 14,
+      "category": "scene3d_semantic_construction",
+      "description": "Curved cone section Scene3D build + validate_student_facing_no_answer_leakage + project_student_facing_construction_bundle.",
+      "source_provenance": {
+        "origin": "cohort_b_newly_supported_geometry",
+        "case_id": "B_CSEC_DRAD_05",
+        "locked_corpus_sha256": "a161b73cb1bc27f4"
+      },
+      "initial_geometry_state": {
+        "points_count": 2,
+        "lines_count": 1,
+        "planes_count": 1,
+        "curved_solids_count": 1,
+        "spheres_count": 0,
+        "chart_metric_strs": [
+          [
+            "1",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "1"
+          ]
+        ]
+      },
+      "required_goals": [
+        {
+          "goal_kind": "curved_section_radius",
+          "operands": {
+            "curved_solid": "csolid_main",
+            "plane": "pl_P",
+            "section_id": "td",
+            "section_kind": "parallel_to_base_at_distance"
+          },
+          "unit": "1"
+        }
+      ],
+      "prerequisite_graph": {
+        "pending_total": 2,
+        "goal_relevant_pending_ids": [
+          "pend_1_pl",
+          "pend_1_pt"
+        ],
+        "irrelevant_pending_ids": []
+      },
+      "generated_candidates": [
+        {
+          "index": 0,
+          "operator_id": "op.divide_segment_ratio",
+          "goal_kind": "curved_section_radius",
+          "origin": "DERIVED_OBJECT",
+          "inputs": {
+            "a": "O",
+            "b": "S"
+          },
+          "policy_score": null
+        }
+      ],
+      "deterministic_and_learned_decisions": {
+        "engine_used": "optimized-s2-deep-prereq-certified",
+        "policy_id": "axo-amocl-unified_v5_rel98_linear@c2",
+        "certified_early_rejection": false,
+        "action_equivalence_pruned": 0,
+        "duplicate_plan_verifications_skipped": 0
+      },
+      "exact_transitions": [
+        {
+          "node_id": "n_step_1_0_divide_segment_ratio",
+          "node_type": "CONSTRUCTION",
+          "op": "op.divide_segment_ratio",
+          "inputs": [
+            "O",
+            "S"
+          ],
+          "outputs": [
+            "H"
+          ],
+          "verification_status": "VERIFIED"
+        },
+        {
+          "node_id": "n_step_2_0_plane_through_point_parallel_plane",
+          "node_type": "CONSTRUCTION",
+          "op": "op.plane_through_point_parallel_plane",
+          "inputs": [
+            "H",
+            "pl_base"
+          ],
+          "outputs": [
+            "pl_P"
+          ],
+          "verification_status": "VERIFIED"
+        },
+        {
+          "node_id": "n_step_3_0_curved_solid_plane_section",
+          "node_type": "CONSTRUCTION",
+          "op": "op.curved_solid_plane_section",
+          "inputs": [
+            "csolid_main",
+            "pl_P"
+          ],
+          "outputs": [
+            "csec_1"
+          ],
+          "verification_status": "VERIFIED"
+        },
+        {
+          "node_id": "n_goal_1",
+          "node_type": "GOAL",
+          "op": "goal.curved_section_radius",
+          "inputs": [
+            "pl_P",
+            "csec_1",
+            "csolid_main"
+          ],
+          "outputs": [
+            "kq_goal"
+          ],
+          "verification_status": "VERIFIED"
+        }
+      ],
+      "verification": {
+        "status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "plans_returned": 1,
+        "plans_valid_uncached_l0_l4": 1,
+        "all_valid": true
+      },
+      "construction_output": {
+        "plans": 1,
+        "plan1_method_family": "curved_solid_plane_section",
+        "plan1_method_label": "Mặt phẳng cắt & thiết diện khối tròn xoay",
+        "learner_steps": [
+          "Khởi tạo các đối tượng hình học ban đầu từ giả thiết đã kiểm chứng của đề bài.",
+          "Xác định điểm H chia đoạn OS theo đúng tỉ số của giả thiết.",
+          "Qua H dựng mặt phẳng (β) song song với mặt phẳng (α) để xác định đường tròn hoặc đa giác thiết diện của khối tròn xoay.",
+          "Xác định thiết diện của mặt phẳng (β) cắt khối tròn xoay hữu hạn để xác định đường tròn hoặc đa giác thiết diện của khối tròn xoay.",
+          "Hoàn thiện thiết diện mặt phẳng cắt khối tròn xoay để quan sát và suy luận đại lượng."
+        ],
+        "scene3d_objects_count": 8,
+        "scene3d_events_count": 5,
+        "zero_answer_leakage": true,
+        "stripped_bundle_has_no_answer_fields": true
+      },
+      "search_and_resource_costs": {
+        "expanded_states": 4,
+        "candidate_operators_evaluated": 3,
+        "wall_ms": 5.536
+      }
+    }
+  ]
+}

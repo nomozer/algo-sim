@@ -7,8 +7,10 @@ floating-point proof shortcuts, zero `eval`, and strict degeneracy/causality che
 """
 from __future__ import annotations
 
+import copy
 from dataclasses import dataclass, field
 from fractions import Fraction
+import hashlib
 from typing import Any
 
 from app.simulation.geometry import exact as E
@@ -26,9 +28,15 @@ from .graph import (
 )
 from .objects import (
     ConstructionObject,
+    Circle3Witness,
+    CurvedSectionWitness,
+    CurvedSolidWitness,
     SphereWitness,
     _fmt_frac,
     _json_safe,
+    canonical_circle_key,
+    canonical_curved_section_key,
+    canonical_curved_solid_key,
     canonical_line_key,
     canonical_plane_key,
     canonical_point_key,
@@ -77,6 +85,79 @@ class LevelResult:
             "detail": self.detail,
             "evidence": _json_safe(self.evidence),
         }
+
+
+def _canon_exact_fingerprint(val: Any) -> Any:
+    """Lossless hashable exact-value fingerprint preserving Fraction/ExactNumber/dataclass structure."""
+    if val is None or isinstance(val, (bool, int, str)):
+        return (type(val).__name__, val)
+    if isinstance(val, float):
+        return ("float", repr(val))
+    if isinstance(val, Fraction):
+        return ("Fraction", val.numerator, val.denominator)
+    if isinstance(val, (list, tuple)):
+        return (type(val).__name__, tuple(_canon_exact_fingerprint(x) for x in val))
+    if isinstance(val, dict):
+        return ("dict", tuple(sorted((str(k), _canon_exact_fingerprint(v)) for k, v in val.items())))
+    if isinstance(val, (set, frozenset)):
+        return ("set", tuple(sorted(_canon_exact_fingerprint(x) for x in val)))
+    fields = getattr(val, "__dataclass_fields__", None)
+    if fields:
+        return (
+            type(val).__name__,
+            tuple((f, _canon_exact_fingerprint(getattr(val, f))) for f in sorted(fields)),
+        )
+    return (type(val).__name__, repr(val))
+
+
+def proof_frame_fingerprint(proof_graph: ConstructionProofGraph, chart_metric: M.Metric | None) -> str:
+    """Stable fingerprint of initial frame geometry + Gram metric isolating distinct frames/metrics."""
+    given_objs = tuple(
+        sorted(
+            (oid, obj.object_kind, obj.canonical_geom_key, repr(_canon_exact_fingerprint(obj.exact_value)))
+            for oid, obj in proof_graph.objects.items()
+            if obj.origin == "GIVEN_OBJECT"
+        )
+    )
+    metric_sig = _canon_exact_fingerprint(chart_metric.g if chart_metric is not None else None)
+    payload = repr((metric_sig, given_objs)).encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()
+
+
+@dataclass
+class VerificationReplayCache:
+    """Bounded ephemeral per-search cache for verified L2 node algebraic operator replay ONLY.
+
+    Never shared across requests or frames. Never caches failed nodes, L0/L1 DAG structural checks,
+    L3 goal evaluations, or L4 Scene3D verification. Enforces FIFO eviction at `max_entries` and
+    deep-copy snapshot isolation on put/get.
+    """
+
+    max_entries: int = 2048
+    entries: dict[tuple[Any, ...], dict[str, Any]] = field(default_factory=dict)
+    hits: int = 0
+    misses: int = 0
+    evictions: int = 0
+
+    def clear(self) -> None:
+        self.entries.clear()
+
+    def get(self, key: tuple[Any, ...]) -> dict[str, Any] | None:
+        hit = self.entries.get(key)
+        if hit is not None:
+            self.hits += 1
+            return copy.deepcopy(hit)
+        self.misses += 1
+        return None
+
+    def put(self, key: tuple[Any, ...], re_res: dict[str, Any]) -> None:
+        if self.max_entries <= 0:
+            return
+        if key not in self.entries and len(self.entries) >= self.max_entries:
+            oldest_key = next(iter(self.entries))
+            del self.entries[oldest_key]
+            self.evictions += 1
+        self.entries[key] = copy.deepcopy(re_res)
 
 
 @dataclass(frozen=True)
@@ -322,6 +403,12 @@ def _recompute_canonical_key(obj: ConstructionObject) -> str:
         return canonical_polygon_key(tuple(val), kind="poly")
     if k == "sphere3" and isinstance(val, SphereWitness):
         return canonical_sphere_key(val.center, val.radius_sq)
+    if k == "circle3" and isinstance(val, Circle3Witness):
+        return canonical_circle_key(val.center, val.radius_sq, val.normal)
+    if k == "curved_solid3" and isinstance(val, CurvedSolidWitness):
+        return canonical_curved_solid_key(val.kind, val.anchor, val.apex_or_top, val.radius_sq, height_sq=val.height_sq)
+    if k == "curved_section3" and isinstance(val, CurvedSectionWitness):
+        return canonical_curved_section_key(val)
     return obj.canonical_geom_key
 
 
@@ -384,6 +471,15 @@ def _same_exact_value(a: Any, b: Any) -> bool:
         return canonical_polygon_key(a.polygon, kind="sec") == canonical_polygon_key(b.polygon, kind="sec")
     if isinstance(a, SphereWitness) and isinstance(b, SphereWitness):
         return canonical_sphere_key(a.center, a.radius_sq) == canonical_sphere_key(b.center, b.radius_sq)
+    if isinstance(a, Circle3Witness) and isinstance(b, Circle3Witness):
+        return canonical_circle_key(a.center, a.radius_sq, a.normal) == canonical_circle_key(b.center, b.radius_sq, b.normal)
+    if isinstance(a, CurvedSolidWitness) and isinstance(b, CurvedSolidWitness):
+        return (
+            canonical_curved_solid_key(a.kind, a.anchor, a.apex_or_top, a.radius_sq, height_sq=a.height_sq)
+            == canonical_curved_solid_key(b.kind, b.anchor, b.apex_or_top, b.radius_sq, height_sq=b.height_sq)
+        )
+    if isinstance(a, CurvedSectionWitness) and isinstance(b, CurvedSectionWitness):
+        return canonical_curved_section_key(a) == canonical_curved_section_key(b)
     return a == b
 
 
@@ -393,12 +489,14 @@ def verify_full_proof_and_scene(
     scene3d: dict[str, Any] | None = None,
     *,
     strict_node_replay: bool = True,
+    replay_cache: VerificationReplayCache | None = None,
 ) -> VerificationReport:
     """Execute independent L0–L4 audit over a complete `ConstructionProofGraph` (and optional `Scene3D`)."""
-    from .operators import OPERATOR_SPECS, GoalSpec, evaluate_goal_if_witnessed, execute_operator
+    from .operators import ALL_OPERATOR_SPECS, GoalSpec, evaluate_goal_if_witnessed, execute_operator
 
     ver_id = EXACT_VERIFIER_V2_VERSION if strict_node_replay else EXACT_VERIFIER_VERSION
     levels: dict[str, LevelResult] = {}
+    frame_fp = proof_frame_fingerprint(proof_graph, chart_metric) if replay_cache is not None else ""
 
     # L0: Type & DAG schema validity (+ causality check under strict replay)
     dag_report = validate_construction_graph(proof_graph, require_verified_goal_closure=True, allow_duplicate_geometry=False)
@@ -521,7 +619,7 @@ def verify_full_proof_and_scene(
 
             if node.node_type in ("CONSTRUCTION", "DERIVED_RELATION"):
                 op_id = node.producing_operation_id or ""
-                if op_id not in OPERATOR_SPECS:
+                if op_id not in ALL_OPERATOR_SPECS:
                     levels["L2"] = LevelResult("L2", False, f"Node {nid!r} uses unknown operator {op_id!r}.")
                     return VerificationReport(ver_id, False, levels, failure_code="UNSUPPORTED_OPERATOR", failure_detail=levels["L2"].detail)
                 input_map = node.geometry_context.get("inputs")
@@ -542,11 +640,37 @@ def verify_full_proof_and_scene(
                         return VerificationReport(ver_id, False, levels, failure_code="MISSING_PRECONDITION", failure_detail=levels["L2"].detail)
 
                 params = dict(node.geometry_context.get("params") or {})
-                try:
-                    re_res = execute_operator(op_id, inputs_exact, params, chart_metric)
-                except (VerificationError, E.GeometryError, TypeError, KeyError, AttributeError) as exc:
-                    levels["L2"] = LevelResult("L2", False, f"Node {nid!r} failed algebraic operator replay: {exc}")
-                    return VerificationReport(ver_id, False, levels, failure_code=getattr(exc, "code", "UNVERIFIED_CONSTRUCTION"), failure_detail=levels["L2"].detail)
+                node_cache_key: tuple[Any, ...] | None = None
+                re_res: dict[str, Any] | None = None
+                from_cache = False
+                if replay_cache is not None:
+                    node_cache_key = (
+                        ver_id,
+                        R.MAX_RADICAND,
+                        frame_fp,
+                        op_id,
+                        tuple(
+                            (
+                                slot,
+                                verified_objects[oid].object_kind,
+                                verified_objects[oid].canonical_geom_key,
+                                _canon_exact_fingerprint(verified_objects[oid].exact_value),
+                                verified_objects[oid].origin,
+                                verified_objects[oid].supporting_node_id is not None,
+                            )
+                            for slot, oid in sorted(input_map.items())
+                        ),
+                        _canon_exact_fingerprint(params),
+                        strict_node_replay,
+                    )
+                    re_res = replay_cache.get(node_cache_key)
+                    from_cache = re_res is not None
+                if re_res is None:
+                    try:
+                        re_res = execute_operator(op_id, inputs_exact, params, chart_metric)
+                    except (VerificationError, E.GeometryError, TypeError, KeyError, AttributeError) as exc:
+                        levels["L2"] = LevelResult("L2", False, f"Node {nid!r} failed algebraic operator replay: {exc}")
+                        return VerificationReport(ver_id, False, levels, failure_code=getattr(exc, "code", "UNVERIFIED_CONSTRUCTION"), failure_detail=levels["L2"].detail)
 
                 if _json_safe(node.verification_evidence) != _json_safe(re_res.get("verification_evidence") or {}):
                     levels["L2"] = LevelResult("L2", False, f"Node {nid!r} verification_evidence tampered/mismatches exact operator replay.")
@@ -605,6 +729,8 @@ def verify_full_proof_and_scene(
                     node_rels.append(rel)
                     all_reverified_rels.add(rel)
                 verified_node_rels[nid] = node_rels
+                if not from_cache and replay_cache is not None and node_cache_key is not None:
+                    replay_cache.put(node_cache_key, re_res)
                 rel_checked += 1
 
         given_only = {oid: obj for oid, obj in verified_objects.items() if obj.origin == "GIVEN_OBJECT"}
@@ -661,6 +787,9 @@ def verify_full_proof_and_scene(
                     secs_c = {oid: obj.exact_value for oid, obj in closure_objs.items() if obj.object_kind == "section"}
                     solids_c = {oid: obj.exact_value for oid, obj in closure_objs.items() if obj.object_kind == "solid"}
                     spheres_c = {oid: obj.exact_value for oid, obj in closure_objs.items() if obj.object_kind == "sphere3"}
+                    circles_c = {oid: obj.exact_value for oid, obj in closure_objs.items() if obj.object_kind == "circle3"}
+                    curved_solids_c = {oid: obj.exact_value for oid, obj in closure_objs.items() if obj.object_kind == "curved_solid3"}
+                    curved_secs_c = {oid: obj.exact_value for oid, obj in closure_objs.items() if obj.object_kind == "curved_section3"}
                     key_to_ids_c: dict[str, list[str]] = {}
                     for oid, obj in sorted(closure_objs.items()):
                         key_to_ids_c.setdefault(obj.canonical_geom_key, []).append(oid)
@@ -669,20 +798,29 @@ def verify_full_proof_and_scene(
                         operands=dict(gn.geometry_context["operands"]),
                         length_unit=str(gn.geometry_context.get("length_unit") or proof_graph.length_unit or "a"),
                     )
-                    re_eval = evaluate_goal_if_witnessed(
-                        gs,
-                        points_by_id=pts_c,
-                        lines_by_id=lns_c,
-                        planes_by_id=pls_c,
-                        segments_by_id=segs_c,
-                        sections_by_id=secs_c,
-                        solids_by_id=solids_c,
-                        spheres_by_id=spheres_c,
-                        relations=closure_rels,
-                        key_to_ids=key_to_ids_c,
-                        chart_metric=chart_metric,
-                        label_aliases=dict(gn.geometry_context.get("label_aliases") or {}),
-                    )
+                    try:
+                        re_eval = evaluate_goal_if_witnessed(
+                            gs,
+                            points_by_id=pts_c,
+                            lines_by_id=lns_c,
+                            planes_by_id=pls_c,
+                            segments_by_id=segs_c,
+                            sections_by_id=secs_c,
+                            solids_by_id=solids_c,
+                            spheres_by_id=spheres_c,
+                            circles_by_id=circles_c,
+                            curved_solids_by_id=curved_solids_c,
+                            curved_sections_by_id=curved_secs_c,
+                            relations=closure_rels,
+                            key_to_ids=key_to_ids_c,
+                            chart_metric=chart_metric,
+                            label_aliases=dict(gn.geometry_context.get("label_aliases") or {}),
+                        )
+                    except R.RadicalDomainError as exc:
+                        l3_ok = False
+                        l3_fail_code = "EXACT_DOMAIN_EXCEEDED"
+                        l3_detail = f"Goal {gn.node_id!r} independent L3 witness replay exceeded exact radical domain: {exc}"
+                        break
                     if re_eval is None or re_eval.get("answer") != gn.geometry_context.get("answer"):
                         l3_ok = False
                         l3_detail = (

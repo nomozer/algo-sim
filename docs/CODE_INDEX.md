@@ -67,6 +67,54 @@
 |---|---|
 | Wire & ngữ pháp GBNF opt-in `compact_clause_refs_v2` (`r2`, giảm `2.48x–3.11x` completion tokens so với `r1`, hạ tất định ra `typed-fact-next/2`, hỗ trợ `derived_sections.constrained` C17 và `target_solid_id` giao tuyến, giữ nguyên `AxoV10-R` + `compact_tuple_v10` mặc định) | `backend/app/ai/local_clause_refs_wire.py` · kiểm: `backend/tests/geometry/test_local_clause_refs_wire.py` (`41 passed` cùng `backend/tests/geometry/test_local_semantic_wire.py`) |
 | Bộ công cụ & bằng chứng thực nghiệm SS1 Phase 10 (chẩn đoán Phase 9, Same-83 Causal Ablation, curriculum `half/full`, holdout khóa `69` ca, so sánh `P8-S` vs `P10-Hybrid`, kế thừa `IP3-41` `41/41`, replay SS2 bất biến `fc9a4bf662`, Docker Linux `4 vCPU / 4 GiB` offline, lựa chọn ứng viên `OWNER_REVIEW`) | `docs/evaluation/geometry/runs/model1-semantic-learning-generalization/MODEL1_PHASE10_REPORT.md`, `docs/evaluation/geometry/runs/model1-semantic-learning-generalization/CANDIDATE_SELECTION_DECISION.json`, `docs/evaluation/geometry/runs/model1-semantic-learning-generalization/LINUX_4C4G_QUALIFICATION.json`, `docs/evaluation/geometry/runs/model1-semantic-learning-generalization/SS2_COMPATIBILITY_REPLAY.json`, `docs/evaluation/geometry/runs/model1-semantic-learning-generalization/SHARED_CONTRACT_IMPLEMENTATION_HANDOFF.md`, `docs/evaluation/geometry/runs/model1-semantic-learning-generalization/run.json` |
+## SS2 Construction Presentation Policy & Final Validation (2026-12-07)
+
+| Hạng mục / Vai trò | Đường dẫn |
+|---|---|
+| Ngôn ngữ 3 cấp không lặp (`are_texts_paraphrase_or_duplicate`, `normalize_three_tier_step_copy`, chuẩn Cấp 1 bài mẫu, tách Cấp 3 nhị diện/3 đường vuông góc), DAG multi-goal `MEASURE_GOAL` folding, vòng đời `superseded_math_helper`/`cutting_plane`/`solid_face_plane`/circumsphere + `reappear_steps`/`active_goal_groups`, validator 19 bất biến + validator bài mẫu chính thức | `backend/app/simulation/construction/{educational_presentation.py,graph.py,presentation_adapter.py}` |
+| Tiêu thụ `reappear_steps`, `lifecycle_reason`, `active_goal_groups`, cô lập mục tiêu chéo giữ `"given"`/`"free"`, lọc `superseded_math_helper` & paraphrase/filler Cấp 2–3 đồng bộ UI | `frontend/src/simulations/domains/geometry/{scene3d-model.ts,scene3d-auxiliary.ts,scene3d-semantic-policy.ts}` |
+| Bộ kiểm thử trình bày 3 cấp, vòng đời phụ trợ, multi-goal DAG, validator 19 bất biến, đồng bộ test CRPF/GCRPQ & hồ sơ CPPFV (`86` Chromium, `20` ca `INTERNAL_HOLDOUT`) | `backend/tests/{test_cppfv_presentation_policy.py,test_crpf_point_provenance_and_pedagogy.py,test_gcrpq_generalized_reliability.py}`, `frontend/src/simulations/domains/geometry/cppfv-lifecycle-and-language.test.ts`, `docs/evaluation/geometry/runs/construction-presentation-policy-final-validation/` |
+
+## SS2 Generalized Construction Reliability & Pedagogical Qualification (2026-12-07)
+
+| Hạng mục / Vai trò | Đường dẫn |
+|---|---|
+| Chuẩn hóa đơn vị word-boundary (`_infer_source_length_unit`, `resolve_effective_display_length_unit`), tỉa điểm tính toán dư (`classify_point_necessity`), nhân chứng trung trực ngoại tiếp nón & tia góc nhị diện, kiểm tra thiết diện/mặt song song hữu tỷ, validator 11 bất biến lúc biên dịch (`validate_student_presentation_output`) + metadata `coincides_with_solid_face`, `visual_role`, `visibility_lifecycle`, `retired_ids` | `backend/app/simulation/construction/{bridge.py,educational_presentation.py,graph.py,presentation_adapter.py}` |
+| Phân loại 5 lớp sửa bước giáo viên (`EDIT_SEMANTIC_CLASSES`, `PREMISE_MUTATING_EXPLORATORY`, `INELIGIBLE_PREMISE_MUTATED`), chặn `promote_to_training=True` & export, kiểm tra đủ `pending_premise_map`, fallback replay `"INELIGIBLE"` | `backend/app/simulation/geometry_functions/feedback_dataset.py`, `backend/app/simulation/step_edit_router.py`, `backend/app/simulation/construction/vacl/edit_bridge.py` |
+| Tiêu thụ metadata hữu tỷ `coincides_with_solid_face`/`visibility_lifecycle`/`retired_ids` thay heuristic float `facePlanes`/`isSolidFacePlane`, bỏ `"Kết luận mục tiêu"` & check `producer ===`, dọn `.distanceToSquared(` & assertion cũ | `frontend/src/simulations/domains/geometry/{scene3d-model.ts,scene3d-semantic-policy.ts,scene3d-auxiliary.ts,scene3d-view.tsx,axo-pedagogical-presentation-policy.test.tsx}` |
+| Bộ kiểm thử H1–H5 (gồm `14/14` mutation + DB gate), đồng bộ test CRPF/ECQ/VACL/SVAF/SRFRA & hồ sơ kiểm chứng GCRPQ (`69` ca Chromium, `16` ca blind khóa trước) | `backend/tests/test_gcrpq_generalized_reliability.py`, `backend/tests/test_crpf_point_provenance_and_pedagogy.py`, `backend/tests/geometry/{test_ecq_educational_construction_and_vacl.py,test_srfra_scientific_freeze_and_config.py,test_svaf_visual_and_vacl_audit.py,test_vacl_closed_loop_implementation.py}`, `docs/evaluation/geometry/runs/generalized-construction-reliability-pedagogical-qualification/` |
+
+## SS2 Construction Reasoning & Pedagogical Fidelity (2026-12-07)
+
+| Hạng mục / Vai trò | Đường dẫn |
+|---|---|
+| Xuất xứ điểm (`point_provenance`, `is_free_representative`), bỏ rò rỉ `'3a'` ở mặt cắt song song trục, tra tọa độ hợp nhất `proof_graph` + `frame.points` (`_coord_key`), 3 đường vuông góc Case A+B (`detect_perp_face_altitude_witness`), phân rã vết song song `S2_19`, pha `"skew_check"` + văn phong sư phạm sạch cụm máy | `backend/app/simulation/construction/educational_presentation.py`, `backend/app/simulation/construction/graph.py`, `backend/app/simulation/construction/presentation_adapter.py` |
+| Timeline hình thành mặt cầu 4 nhịp (`Workstream G2`, `prevPresentIds`, Step-0 trigger, transient `sphere_radius_guide` giữ `yieldColinear: true`) & test G2 | `frontend/src/simulations/domains/geometry/scene3d-view.tsx`, `frontend/src/simulations/domains/geometry/axo-ui-ux-and-pedagogical-presentation-audit.test.tsx` |
+| Bộ kiểm thử xuất xứ điểm, 21 UCPFSQ + 12 tổng quát hóa & đối soát hợp đồng `formation.steps` | `backend/tests/test_crpf_point_provenance_and_pedagogy.py`, `backend/tests/geometry/test_session2_learnable_policy_and_closure.py`, `docs/evaluation/geometry/runs/construction-reasoning-pedagogical-fidelity/` |
+
+## SS2 Unified Construction Presentation & Final SS2 Qualification (2026-12-06)
+
+| Hạng mục / Vai trò | Đường dẫn |
+|---|---|
+| Khớp đỉnh đáy chóp đứng thẳng, gộp `CLOSE_SECTION` + `kq_goal`, nhân chứng `OHM`, giao tuyến song song `MH`, bước đơn mặt cầu + `(Q)` hình nón, xóa continuity boilerplate | `backend/app/simulation/construction/educational_presentation.py`, `backend/app/simulation/construction/graph.py`, `backend/app/simulation/construction/presentation_adapter.py`, `backend/app/simulation/geometry_functions/construction_continuity.py` |
+| Tách 3 cờ `diagnostic_storage_eligible` / `negative_validation_eligible` / `preference_training_eligible`, chặn sửa `readout_ids`, tùy chọn `optimizer_mode="proximal_anchored"` trong `trainer.py` | `backend/app/simulation/construction/vacl/{schema.py,edit_bridge.py,curator.py,preference_bridge.py,trainer.py}` |
+| Xóa `#dock-goal-summary`, bộ chuyển cách gọn inline `‹ Cách 1/N ›`, nhận `pedagogical_subtitle`, `Xem giải thích` chọn lọc, hoạt ảnh đơn bước mọi `ball`, ẩn/khôi phục thuận nghịch bằng `toVec3`, góc nhìn mở đáy `sin(20°)` | `frontend/src/components/{ConstructionPlanSwitcher.tsx,SimulationWorkspace.tsx}`, `frontend/src/simulations/domains/geometry/{scene3d-model.ts,scene3d-semantic-policy.ts,scene3d-view.tsx,scene3d-auxiliary.ts,scene3d-camera.ts,Scene3DExplorer.tsx}`, `frontend/src/styles/global.css` |
+| Bộ kiểm thử đối soát CPSEQ, RBAC/presentation, headless Chromium 43 ca + 28 ảnh proof + 5 contact sheet + VACL diagnosis & báo cáo UCPFSQ | `backend/tests/geometry/{test_ecq_educational_construction_and_vacl.py,test_vacl_closed_loop_implementation.py,test_srfra_scientific_freeze_and_config.py,test_svaf_visual_and_vacl_audit.py}`, `docs/evaluation/geometry/runs/unified-construction-presentation-final-ss2-qualification/` |
+
+## SS2 Educational Construction Quality & Continual Learning Qualification (2026-12-06)
+
+| Hạng mục / Vai trò | Đường dẫn |
+|---|---|
+| Phân rã khởi tạo khối tuần tự theo `chart_metric` (chóp, tứ diện, lăng trụ, hộp, lập phương, nón, trụ, cầu), khôi phục mặt phẳng nguồn `(Q)`/`(P)`, tổng hợp mô tả bước `OBSERVATION` sát hình học & chuyển progressive thiết diện đa diện + `learner_display_names` không lộ ID máy | `backend/app/simulation/construction/educational_presentation.py`, `backend/app/simulation/construction/graph.py`, `backend/app/simulation/construction/presentation_adapter.py` |
+| Cứng hóa RBAC `AUTHORIZED_TRAINING_ROLES = {"teacher", "admin"}` (`STUDENT_TRAINING_ALLOWED = False`, `TrustedActorContext` ký HMAC, khóa mọi bước khởi tạo/quan sát Step Editor, phòng thủ sâu `Curator` & `PreferenceBridge`), tách chữ ký theo mục tiêu (`goal_aware_state_signature`) & khôi phục cân bằng replay `Rel98` (`preserve_rel98_replay_balance=True`) | `backend/app/simulation/construction/vacl/{schema.py,edit_bridge.py,curator.py,preference_bridge.py,trainer.py,orchestrator.py}` |
+| Bộ kiểm thử hồi quy chất lượng dựng hình & RBAC/VACL, đồng bộ `test_vacl_closed_loop_implementation.py` & `test_session2_quality_closure.py`, báo cáo Chromium 27 ca / 242 ảnh / 6 bảng so sánh và hiệu chỉnh VACL 8 cấu hình | `backend/tests/geometry/{test_ecq_educational_construction_and_vacl.py,test_vacl_closed_loop_implementation.py,test_session2_quality_closure.py}`, `docs/evaluation/geometry/runs/educational-construction-quality-continual-learning-qualification/` |
+
+## SS2 Verified Autonomous Continual Learning Core (2026-12-06)
+
+| Hạng mục / Vai trò | Đường dẫn |
+|---|---|
+| Gói lõi VACL cô lập (`AXO_VACL_MODE="off"` mặc định): schema & ký HMAC (`schema.py`), cầu nối sửa bước B7b tự kiểm chứng (`edit_bridge.py`), cầu nối cặp ưu tiên `98D` `construction-policy-features/5` (`preference_bridge.py`), SQLite curator chống trùng/xung đột/PII/holdout (`curator.py`), trainer continual tương thích `Rel98` (`trainer.py`), registry cô lập + ghim phiên + cache identity + `9` trigger rollback (`registry.py`), cổng đánh giá champion–challenger (`evaluator.py`), scheduler/worker bền phục hồi crash (`orchestrator.py`) | `backend/app/simulation/construction/vacl/{__init__.py,schema.py,edit_bridge.py,preference_bridge.py,curator.py,trainer.py,registry.py,evaluator.py,orchestrator.py}` |
+| Vá liên thông SS2 (bảo vệ `step_0`, alias nhãn, tính lại `op.*`/`goal.*`, khử lộ nhãn `S_ax`/`Op`/`csec_1`/`pl_P`, export `build_effective_vacl_cache_identity`) & bộ kiểm thử VACL A–E + tài liệu nghiệm thu `verified-autonomous-continual-learning-implementation` | `backend/app/simulation/construction/graph.py`, `backend/app/simulation/geometry_functions/step_editor.py`, `backend/app/simulation/construction/integration.py`, `backend/tests/geometry/test_vacl_closed_loop_implementation.py`, `docs/evaluation/geometry/runs/verified-autonomous-continual-learning-implementation/` |
 
 ## Candidate 166 Freeze, Release Security Closure & Cleanup (2026-12-02)
 

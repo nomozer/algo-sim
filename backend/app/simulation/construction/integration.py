@@ -54,6 +54,41 @@ def dynamic_cache_policy_suffix() -> str:
     return ":dyn:" + sha256(ident.encode("utf-8")).hexdigest()[:12]
 
 
+def build_effective_vacl_cache_identity(
+    *,
+    model1_identity: str,
+    model2_artifact_path: Any = None,
+    model2_policy: Any = None,
+    search_engine: str | None = None,
+    timeout_mode: str = "work_units",
+    work_units: int = 4096,
+    search_budgets: dict[str, Any] | None = None,
+    stage_b_progress_window: int = 128,
+    student_projection_version: str = "student-construction-bundle/1",
+    runtime_flags: dict[str, Any] | None = None,
+) -> str:
+    """Coordinated-integration cache identity helper covering Model 1/2 hashes, work_units, W128 & student projection.
+
+    Does NOT alter `dynamic_cache_policy_suffix()` or `CACHE_VERSION='166'` while `AXO_VACL_MODE='off'`.
+    """
+    from .policy import DEFAULT_SEARCH_ENGINE
+    from .vacl.registry import build_effective_vacl_cache_identity as _build_ident
+
+    ident = _build_ident(
+        model1_identity=model1_identity,
+        model2_artifact_path=model2_artifact_path,
+        model2_policy=model2_policy,
+        search_engine=search_engine or DEFAULT_SEARCH_ENGINE,
+        timeout_mode=timeout_mode,
+        work_units=work_units,
+        search_budgets=search_budgets,
+        stage_b_progress_window=stage_b_progress_window,
+        student_projection_version=student_projection_version,
+        runtime_flags=runtime_flags,
+    )
+    return ident.digest()
+
+
 #: Skips that say nothing about the problem — a retry may attach plans. `/api/analyze` must not cache such a response
 #: (`main._dynamic_construction_deferred`); stable skips (Source Gate, unsupported goal, proven mismatch, no plan within
 #: the deterministic R1 budget) may be cached like any served result.
@@ -424,10 +459,20 @@ def analyze_text_with_dynamic_construction(
             "elapsed_ms": 0.0,
         }
 
+    from app.ai.adaptive_input_router import _verify_canonical_against_original_source
     from app.ai.slm_verified_normalizer import normalize_for_slm_grounding
 
     v3_norm = normalize_for_slm_grounding(clean_text, normalizer_version="v4")
-    parse_text = v3_norm.canonical_text if (not v3_norm.typo_detected and v3_norm.changed) else clean_text
+    orig_safe, orig_reason = _verify_canonical_against_original_source(clean_text, v3_norm)
+    can_use_norm = bool(v3_norm.changed and not v3_norm.typo_detected and orig_safe)
+    parse_text = v3_norm.canonical_text if can_use_norm else clean_text
+    normalizer_provenance = {
+        "normalizer_version": "v4",
+        "changed": bool(v3_norm.changed),
+        "safety_verified": bool(orig_safe),
+        "rejection_reason": orig_reason,
+        "canonical_text": parse_text if can_use_norm else None,
+    }
     parsed = parse_geometry_problem_locally(parse_text)
     raw_facts_payload: dict[str, Any] | None = (
         parsed.payload if parsed.status == "LOCAL_PARSE_COMPLETE" and isinstance(parsed.payload, dict) else None
@@ -480,8 +525,10 @@ def analyze_text_with_dynamic_construction(
 
     bridge_res = bridge_verified_facts_to_construction_input(
         case_id=cid,
-        problem_text=bridge_problem_text,
+        problem_text=clean_text,
         raw_facts_payload=raw_facts_payload,
+        verified_canonical_source=bridge_problem_text if bridge_problem_text != clean_text else None,
+        provenance_meta=normalizer_provenance,
     )
     if not bridge_res.accepted or bridge_res.frame is None or not bridge_res.goal_specs:
         return {
@@ -583,7 +630,7 @@ def analyze_text_with_dynamic_construction(
     if not kq_a4.ai.get("source_sha256"):
         kq_a4.ai["source_sha256"] = sha256(clean_text.encode("utf-8")).hexdigest()
         kq_a4.route_d = deepcopy(adapter4_route._phong_bi(kq_a4))
-    resp_a4 = adapter4_route.build_adapter4_response(kq_a4, clean_text)
+    resp_a4 = adapter4_route.build_adapter4_response(kq_a4, bridge_problem_text)
 
     # Pair with the Adapter /4 envelope only when it shows the SAME answers; otherwise serve the planner's own scene.
     if (isinstance(resp_a4.get("envelope"), dict) and resp_a4["envelope"].get("status") == "ok"
@@ -657,6 +704,7 @@ def analyze_text_with_dynamic_construction(
         "initial_observation": obs.to_dict(),
         "envelope": envelope_out,
         "route_d": route_d_out,
+        "normalizer_provenance": normalizer_provenance,
         "telemetry": res.telemetry,
         "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 3),
     }

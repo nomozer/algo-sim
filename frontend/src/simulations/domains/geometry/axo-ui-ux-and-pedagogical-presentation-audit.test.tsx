@@ -43,6 +43,10 @@ const EXPLORER_SRC = readFileSync(
   new URL("./Scene3DExplorer.tsx", import.meta.url),
   "utf-8",
 );
+const SCENE3D_VIEW_SRC = readFileSync(
+  new URL("./scene3d-view.tsx", import.meta.url),
+  "utf-8",
+);
 
 function sampleRawScene(id: string): Scene3D {
   const found = GEOMETRY_SAMPLES.find((x) => x.id === id);
@@ -887,5 +891,16 @@ describe("AXO — System-Wide UI/UX Hardening & Final Pedagogical Presentation A
       expect(pres!.title.toLowerCase(), `unnamed/${o.id}`).not.toBe(pres!.role.toLowerCase());
       expect(pres!.description, `unnamed/${o.id} desc`).not.toBe(pres!.title);
     }
+  });
+
+  it("Workstream G2 — Sphere single-step 4-beat formation timeline guards pre-existing vertices, triggers on Step-0 & forward step, and hides equator/shell until Beat 3", () => {
+    expect(SCENE3D_VIEW_SRC).toMatch(/if\s*\(prevPresentIds\.has\(pt\.id\)\)\s*continue;/);
+    expect(SCENE3D_VIEW_SRC).toMatch(/\(!replayRequested\s*&&\s*buoc\s*!==\s*0\)\s*\|\|\s*reduced/);
+    expect(SCENE3D_VIEW_SRC).toMatch(/const\s+forwardStep\s*=\s*buoc\s*>\s*prev\.buoc;/);
+    expect(SCENE3D_VIEW_SRC).toMatch(/\(!forwardStep\s*&&\s*!isPlaying\s*&&\s*!replayRequested\)\s*\|\|\s*reduced/);
+    expect(SCENE3D_VIEW_SRC).toMatch(/const\s+showRadiusBeat\s*=\s*formProg\s*>=\s*0\.22;/);
+    expect(SCENE3D_VIEW_SRC).toMatch(/\(formProg\s*-\s*0\.56\)\s*\/\s*0\.44/);
+    expect(SCENE3D_VIEW_SRC).toMatch(/eqRim\.thayMesh\.visible\s*=\s*effectiveScale\s*>\s*0\.01;/);
+    expect(SCENE3D_VIEW_SRC).toMatch(/eqRim\.khuatMesh\.visible\s*=\s*effectiveScale\s*>\s*0\.01;/);
   });
 });

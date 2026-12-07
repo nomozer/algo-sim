@@ -1,0 +1,38 @@
+{
+  "schema_version": "gcrpq-learning-safety-receipt/1",
+  "generated_at_utc": "2026-12-06T19:51:05.391818+00:00",
+  "live_browser_teacher_equivalent_correction": {
+    "problem_id": "chop-thiet-dien-ba-diem",
+    "submitted_instruction": "Lấy điểm M thuộc SA sao cho SM/SA = 1/2",
+    "valid_edit_committed_in_ui": true,
+    "edit_semantic_class": "METHOD_EQUIVALENT_VALID",
+    "premise_preserved": true
+  },
+  "live_browser_teacher_premise_mutation": {
+    "problem_id": "chop-thiet-dien-ba-diem",
+    "original_instruction_role": "M trung điểm SA",
+    "submitted_instruction": "Lấy điểm M thuộc SA sao cho SM/SA = 1/4",
+    "edit_semantic_class": "PREMISE_MUTATING_EXPLORATORY",
+    "feedback_status": "EXPLORATORY_PREMISE_MUTATED",
+    "premise_preserved": false,
+    "dataset_eligibility": "INELIGIBLE_PREMISE_MUTATED",
+    "frontend_ui_preserves_original_premise_alert": "Mô hình dựng lại chưa vượt qua kiểm chứng hình học nên trạng thái hợp lệ trước đó được giữ nguyên.",
+    "sqlite_persisted_row": {
+      "feedback_id": "fb-19743337ad924c7f",
+      "original_step": "Lấy điểm M thuộc SA sao cho SM/SA = 1/2",
+      "corrected_step": "Lấy điểm M thuộc SA sao cho SM/SA = 1/4",
+      "user_acceptance_status": "EXPLORATORY_PREMISE_MUTATED",
+      "dataset_eligibility": "INELIGIBLE_PREMISE_MUTATED",
+      "edit_semantic_class": null,
+      "premise_preserved": null,
+      "equivalence_class": null,
+      "reviewer_note": null
+    },
+    "premise_mutation_isolated_ok": true
+  },
+  "live_browser_invalid_edit_rejected_inline": true,
+  "student_rbac_api_status": 403,
+  "student_rbac_403_ok": true,
+  "backend_h3_sqlite_gate_verified": true,
+  "notes": "Live Playwright Teacher edit committed as exploratory geometry while DB persisted INELIGIBLE_PREMISE_MUTATED; student HTTP POST returned 403."
+}

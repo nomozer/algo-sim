@@ -396,8 +396,7 @@ describe("AXO Mathematical & Pedagogical Reliability Gate", () => {
           />,
         );
         expect(html).not.toContain('id="dock-math-results"');
-        expect(html).toContain('id="dock-goal-summary"');
-        expect(html).toContain("Bản ghi chưa có chứng nhận kết quả mục tiêu.");
+        expect(html).not.toContain('id="dock-goal-summary"');
         expect(html).not.toMatch(/Chưa\s+đủ\s+dữ\s+kiện/iu);
         expect(html).not.toContain("8/3");
       },

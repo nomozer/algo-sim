@@ -1,0 +1,59 @@
+{
+  "schema_version": "cpseq-final-adoption-decision/1",
+  "generated_at_utc": "2026-12-06T05:30:49.138401+00:00",
+  "run_id": "construction-planning-scientific-consolidation-efficiency-qualification",
+  "selected_candidate_arm": "B7b_CPSEQ_Rel98",
+  "selected_m0_engine": "optimized-s2-cpseq-stage-b-progress",
+  "selected_model2_profile": "unified_rel98_consolidated",
+  "selected_model2_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+  "work_units_policy": {
+    "timeout_mode": "work_units",
+    "max_call_work_units": 4096
+  },
+  "production_defaults_preserved": {
+    "DEFAULT_SEARCH_ENGINE": "optimized",
+    "DEFAULT_MODEL2_POLICY_PROFILE": "v5_shipped",
+    "CACHE_VERSION": "166",
+    "operator_contract_hash_v2": "be5d09cbf387319c"
+  },
+  "verdict_codes": [
+    "CSISV_SCIENTIFIC_EVIDENCE_RECONCILED",
+    "W128_EFFECT_INDEPENDENTLY_ATTRIBUTED",
+    "HISTORICAL_CORPUS_SCOPES_RECONCILED",
+    "STRATEGY_AWARE_M0_EFFICIENCY_IMPROVED",
+    "MULTIGOAL_CONSTRUCTION_INTELLIGENCE_IMPROVED",
+    "MODEL2_LONG_HORIZON_GAIN_VERIFIED",
+    "CURVED_DOMAIN_LEARNED_GAIN_NOT_ESTABLISHED",
+    "FROZEN_REL98_REMAINS_PREFERRED",
+    "NO_ADDITIONAL_TRAINING_JUSTIFIED",
+    "INDEPENDENT_METHOD_EQUIVALENCE_VERIFIED",
+    "MEANINGFUL_CONSTRUCTION_STRATEGIES_PRESERVED",
+    "STRUCTURAL_GENERALIZATION_VERIFIED",
+    "SS2_STUDENT_PROJECTION_VERIFIED",
+    "COMPLETE_BUNDLE_EFFICIENCY_IMPROVED",
+    "RUNTIME_NON_INFERIORITY_INCONCLUSIVE",
+    "LINUX_RUNTIME_QUALIFICATION_NOT_MEASURED",
+    "PRIMARY_SOURCE_LITERATURE_VERIFICATION_COMPLETE",
+    "RESEARCH_GAP_SUPPORTED_WITHIN_REVIEWED_SCOPE",
+    "PUBLICATION_EVIDENCE_PACKAGE_READY",
+    "ORIGINAL_INTEGRATION_BASELINE_PRESERVED",
+    "CPSEQ_RESEARCH_CANDIDATE_ADOPTED"
+  ],
+  "runtime_caveat_summary": {
+    "windows_runtime_verdict": "RUNTIME_NON_INFERIORITY_INCONCLUSIVE_ON_CONTENDED_HOST",
+    "linux_runtime_verdict": "LINUX_RUNTIME_QUALIFICATION_NOT_MEASURED",
+    "quiet_host_cpu_le_15pct_all_rounds": false,
+    "mp1_mean_ms": {
+      "b4b_reconciled": 1428.92,
+      "b5b_frozen_csisv": 1385.55,
+      "b7b_cpseq": 1275.42
+    },
+    "mp3_mean_ms": {
+      "b4b_reconciled": 6314.33,
+      "b5b_frozen_csisv": 6479.61,
+      "b7b_cpseq": 5544.66
+    }
+  },
+  "approval_state": "OWNER_INTEGRATION_APPROVAL_PENDING",
+  "stop_state": "SESSION2_CONSTRUCTION_PLANNING_SCIENTIFIC_CONSOLIDATION_AND_EFFICIENCY_QUALIFICATION_REVIEW"
+}

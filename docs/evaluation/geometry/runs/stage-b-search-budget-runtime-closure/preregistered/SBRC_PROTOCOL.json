@@ -1,0 +1,74 @@
+{
+  "schema_version": "sbrc-preregistered-protocol/1",
+  "registered_at_local": "2026-12-05T11:50+07:00",
+  "registered_before": "any Cycle 1 controller evaluation and any fresh-qualification corpus generation",
+  "run_id": "stage-b-search-budget-runtime-closure",
+  "evidence_inputs_used_to_set_thresholds": [
+    "raw/cycle0_stage_b_profile_185_mp3.json (development workload only)",
+    "raw/cycle0_focus_case_deep_dive.json (diagnostic workload only)"
+  ],
+  "workload_roles": {
+    "diagnostic": ["P75_47_mg_rtri", "P75_46_mg_cuboid", "REL_ORTHOCENTER_DESC", "W2-EXP-06B", "P75_67_m0_cuboid_vol", "P75_70_m0_regtri_vol"],
+    "development": "CICESQ powered 185 workload (Prospective_75 + S2_48 + SS1_Phase6_62), built by the unchanged CICESQ harness builder",
+    "regression_historical": ["SGCCI Holdout-150 (exposed; historical role)", "CICESQ Fresh-64 (exposed and re-evaluated after corrections; historical regression/diagnostic only)", "CICESQ E2E 24-case workload"],
+    "fresh_qualification": "New bounded continuation corpus generated AFTER candidate lock by tools/build_sbrc_fresh_continuation_corpus.py under the rules below; never used for tuning"
+  },
+  "fresh_corpus_generation_rules": {
+    "families_required": [
+      "single-plan geometry", "multiple valid construction strategies (incl. long inter-plan gaps)", "difficult multi-goal geometry",
+      "deep prerequisite chains", "large post-first-plan frontier", "equivalent candidate branches", "low-yield continuation",
+      "high-yield continuation", "curved geometry", "invalid and unsupported geometry"
+    ],
+    "must_include_cases_where_premature_stopping_loses_a_useful_plan": true,
+    "zero_overlap_axes": ["case_id", "exact geometric signature", "normalized geometric signature", "structural fingerprint (solid+goals+numeric params)"],
+    "historical_sources_checked": ["Prospective_75", "S2_48", "SS1_Phase6_62", "Holdout_150", "Fresh-64", "CICESQ/GCE/SGCCI/AMOCL/DCP/AGCI corpora reachable via the CICESQ overlap index"],
+    "oracle": "independent exact construction-free oracle (AGCI/BG oracle or exact formula); zero planner calls during corpus build"
+  },
+  "candidate_strategies": {
+    "A_frozen_cicesq_rc": {"engine": "optimized-s2-deep-prereq-certified", "profile": "unified_rel98_consolidated", "stage_b": null},
+    "B_fixed_stage_b_budget": {"stage_b_max_expansions": 128},
+    "C_progress_aware": {"stage_b_progress_window": 128, "rationale": "largest verified inter-plan gap on the development workload is 110 expansions (P75_70 / S2_25 / ENT_TETRAHEDRON); W=128 keeps a ~16% margin"},
+    "D_progress_plus_method_novelty": {"stage_b_progress_window": 128, "enable_method_novelty_continuation": true},
+    "E_progress_plus_rel98_stage_a_only": {"stage_b_progress_window": 128, "guide_override": {"first_plan_only": true}},
+    "F_progress_plus_bounded_stage_b_policy": {"stage_b_progress_window": 128, "guide_override": {"post_first_plan_max_calls": 16}},
+    "G_matched_m0_progress": {"stage_b_progress_window": 128, "guide": null, "role": "learned-contribution control on identical improved M0"}
+  },
+  "max_experimental_budget": {
+    "controller_variants_on_development": 7,
+    "window_sensitivity_points": [96, 128, 160],
+    "fresh_qualification_runs": 1,
+    "windows_measurement_windows": 3,
+    "docker_qualification_runs": "1 (+1 only for an infrastructure failure, logged)"
+  },
+  "candidate_selection_criteria_lexicographic": [
+    "1. Zero unexplained verified-plan loss and zero meaningful-method (canonical_method_signature_v2) loss vs frozen RC on development + historical regression; any loss must be adjudicated and blocks adoption unless shown equivalent/non-meaningful",
+    "2. Stage-A identity: first-plan expanded states and first-plan proof identical to frozen RC on every case (Stage A untouched by design)",
+    "3. Largest reduction of post-first-plan expanded states on the hard continuation cohort (deterministic work units)",
+    "4. Lower complexity (fewer moving parts) on ties"
+  ],
+  "primary_metrics": {
+    "hard_continuation_cohort_definition": "development cases where frozen RC ends Stage B by a global budget (GLOBAL_EXPANSION_BUDGET_EXHAUSTED / GLOBAL_OPERATOR_BUDGET_EXHAUSTED / REQUEST_TIMEOUT) after verified Plan 1",
+    "search_effort": ["first_plan_expanded", "post_first_plan_expanded", "total expanded", "candidate operators before/after Plan 1"],
+    "latency": "planner search wall-clock (CICESQ M4/Docker measurement boundary: P.plan_with_policy_fallback with share_deadline=True)",
+    "excess_latency_effect_metric": "For P75_46_mg_cuboid and P75_47_mg_rtri: excess = mean(candidate) - mean(v5_shipped) in the SAME matched environment and rounds; reduction = 1 - excess(selected)/excess(frozen RC); research target >= 0.50 (not a production SLA)"
+  },
+  "plan_method_preservation_criteria": {
+    "per_case": "verified plan count >= frozen RC AND set of canonical_method_signature_v2 of frozen RC is a subset of the candidate's set; else LOSS requiring adjudication",
+    "p75_70": "must keep 3 verified plans spanning >= 2 distinct theorem families",
+    "no_equivalent_duplicates": "plans must have distinct footprints (planner invariant)"
+  },
+  "statistical_methods": {
+    "rounds": 5,
+    "interleaving": "arm order shuffled per round with seeded RNG",
+    "bootstrap": {"n_boot": 4000, "seed": 20261205, "resampling_unit": "distinct case (structural cluster = case uid)"},
+    "estimands_reported_separately": ["ratio of p95 (+CI)", "ratio of means (+CI)", "mean of per-case ratios (+CI)"],
+    "no_adaptive_round_extension": true
+  },
+  "acceptance_thresholds": {
+    "linux_4c4g_vs_v5_shipped": {"mp1_all_p95_ci_upper": 1.05, "mp3_all_p95_ci_upper": 1.05, "hard_continuation_cohort_mp3_p95_ci_upper": 1.10},
+    "windows_vs_v5_shipped": {"mean_background_cpu_pct_max": 15.0, "mp1_p95_ci_upper": 1.05, "mp3_p95_ci_upper": 1.05, "bounded_retry_windows": 3, "on_failure_verdict": "WINDOWS_IDLE_HOST_QUALIFICATION_PENDING"},
+    "historical_m4_protocol": "Historical candidate + comparator (v5_shipped) + workload + thresholds reported unchanged; NEVER retroactively re-marked by new-candidate results",
+    "first_plan_preservation": "first-plan expanded identical to frozen RC on 100% of cases",
+    "correctness": "0 wrong-served, 0 invalid witness, 0 false acceptance, all-plan uncached L0-L4 replay = 1.0"
+  }
+}

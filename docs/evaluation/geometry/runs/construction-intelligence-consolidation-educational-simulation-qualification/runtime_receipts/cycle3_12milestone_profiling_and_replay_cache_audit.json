@@ -1,0 +1,95 @@
+{
+  "schema_version": "cicesq-cycle3-12milestone-profiling/1",
+  "generated_at_utc": "2026-12-04T19:16:38.054703+00:00",
+  "workload_cases": 24,
+  "rounds_for_milestones": 3,
+  "rounds_for_replay_cache_ab": 5,
+  "milestones_12": {
+    "1_input_bridge_ms": {
+      "samples": 72,
+      "mean_ms": 4.8854,
+      "p95_ms": 20.2088,
+      "total_ms": 351.75
+    },
+    "2_frame_and_prereq_ms": {
+      "samples": 72,
+      "mean_ms": 0.5252,
+      "p95_ms": 1.0202,
+      "total_ms": 37.814
+    },
+    "3_search_total_ms": {
+      "samples": 72,
+      "mean_ms": 40.7488,
+      "p95_ms": 255.2642,
+      "total_ms": 2933.913
+    },
+    "4_operator_eval_in_search_ms": {
+      "samples": 72,
+      "mean_ms": 8.9009,
+      "p95_ms": 73.19,
+      "total_ms": 640.868
+    },
+    "5_proof_graph_build_ms": {
+      "samples": 72,
+      "mean_ms": 0.6761,
+      "p95_ms": 2.032,
+      "total_ms": 48.677
+    },
+    "6_l0_l4_uncached_verify_ms": {
+      "samples": 66,
+      "mean_ms": 4.1344,
+      "p95_ms": 11.3921,
+      "total_ms": 272.869
+    },
+    "7_replay_cache_overhead_ms": {
+      "samples": 66,
+      "mean_ms": 4.483,
+      "p95_ms": 10.7678,
+      "total_ms": 295.881
+    },
+    "8_presentation_projection_ms": {
+      "samples": 66,
+      "mean_ms": 1.3319,
+      "p95_ms": 3.2788,
+      "total_ms": 87.903
+    },
+    "9_scene3d_compile_ms": {
+      "samples": 66,
+      "mean_ms": 11.4509,
+      "p95_ms": 24.613,
+      "total_ms": 755.763
+    },
+    "10_continuity_check_ms": {
+      "samples": 66,
+      "mean_ms": 0.1983,
+      "p95_ms": 0.4489,
+      "total_ms": 13.087
+    },
+    "11_student_bundle_projection_ms": {
+      "samples": 66,
+      "mean_ms": 2.0254,
+      "p95_ms": 4.5269,
+      "total_ms": 133.68
+    },
+    "12_student_leakage_audit_ms": {
+      "samples": 66,
+      "mean_ms": 2.18,
+      "p95_ms": 5.255,
+      "total_ms": 143.881
+    }
+  },
+  "replay_cache_audit": {
+    "hits_5_rounds": 35,
+    "misses_5_rounds": 380,
+    "evictions_5_rounds": 0,
+    "hit_rate": 0.0843,
+    "nocache_e2e_mean_ms": 54.842,
+    "replaycache_e2e_mean_ms": 58.705,
+    "nocache_e2e_p95_ms": 328.608,
+    "replaycache_e2e_p95_ms": 335.177,
+    "e2e_mean_delta_ms": 3.863,
+    "traced_peak_kib_replaycache": 2199,
+    "phase_a5_simplicity_decision": "DROP_FROM_DEFAULT_KEEP_EXPLICIT_OPT_IN",
+    "rationale": "With S2 action-equivalence pruning active (`optimized-s2-deep-prereq-certified`), duplicate L2 node states are already sparse (hit_rate=0.0843, e2e_mean_delta_ms=3.863 ms); deepcopy isolation nearly offsets savings on small/medium workloads, so `reuse_verified_proof_fragments=False` stays clean by default under Phase A5 simplicity while preserving opt-in telemetry."
+  }
+}

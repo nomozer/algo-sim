@@ -1,0 +1,1422 @@
+{
+  "schema_version": "cpseq-fresh-structural-confirmatory-evaluation/1",
+  "generated_at_utc": "2026-12-06T04:42:18.165293+00:00",
+  "lock_receipt": {
+    "schema_version": "cpseq-candidate-lock/1",
+    "locked_at_utc": "2026-12-06T04:41:51.665965+00:00",
+    "locked_code_commit_sha": "28b0d933a92c3d0a899826cdff7d6ab0ae5faf54",
+    "selected_candidate_arm": "B7b_CPSEQ_Rel98",
+    "selected_m0_engine": "optimized-s2-cpseq-stage-b-progress",
+    "selected_model2_verdict": "FROZEN_REL98_REMAINS_PREFERRED",
+    "selected_model2_profile": "unified_rel98_consolidated",
+    "selected_model2_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+    "work_units_policy": {
+      "timeout_mode": "work_units",
+      "max_call_work_units": 4096
+    },
+    "budget_envelope": {
+      "max_depth": 8,
+      "max_expanded_states": 250,
+      "max_candidate_operators": 600,
+      "max_wall_clock_ms": 2500.0
+    },
+    "fresh_corpus_logical_path": "docs/evaluation/geometry/runs/construction-planning-scientific-consolidation-efficiency-qualification/inputs/fresh_cpseq_structural_corpus.json",
+    "fresh_corpus_sha256": "a5e2f25b38925fb66446d089907dda641184112346dd6aff5702d9ba25e126a8",
+    "protocol_sha256": "b0873bcbad259ddd8e0340bb3cfa3c0174d17763c871afd2a31869ec76af5fae"
+  },
+  "regimes_12_counts": {
+    "R01_oblique_nonorth_polyhedra": 5,
+    "R02_deep_aux_and_pending_chains": 5,
+    "R03_coupled_multigoal_2_and_3": 5,
+    "R04_multistrategy_method_families": 4,
+    "R05_hosted_sphere_and_sections": 5,
+    "R06_curved_derived_solids": 5,
+    "R07_nonorthogonal_metric_charts": 4,
+    "R08_invariance_scale_rot_relabel": 6,
+    "R09_cone_sphere_area_and_dist_cut": 3,
+    "R10_typed_fact_next_v2_polyhedral": 4,
+    "R11_irrelevant_and_coupled_pending_chains": 4,
+    "R12_negative_contradictory_fail_closed": 6
+  },
+  "arm_summaries": {
+    "B0_HeuristicDisabled_M0": {
+      "pos_total": 50,
+      "pos_solved": 50,
+      "pos_analytic_exact": 50,
+      "neg_total": 6,
+      "neg_fail_closed_refused": 6,
+      "plans_total": 71,
+      "uncached_l0_l4_passed_plans": 71,
+      "student_leak_clean_cases": 50,
+      "student_proj_valid_cases": 50,
+      "distinct_methods_v2_total": 67,
+      "fp_mean": 6.6,
+      "tot_mean": 8.0,
+      "cand_ops_mean": 9.5,
+      "wall_sum_ms": 646.85
+    },
+    "B1_Shipped_Optimized_M0": {
+      "pos_total": 50,
+      "pos_solved": 50,
+      "pos_analytic_exact": 50,
+      "neg_total": 6,
+      "neg_fail_closed_refused": 6,
+      "plans_total": 71,
+      "uncached_l0_l4_passed_plans": 71,
+      "student_leak_clean_cases": 50,
+      "student_proj_valid_cases": 50,
+      "distinct_methods_v2_total": 68,
+      "fp_mean": 5.34,
+      "tot_mean": 7.56,
+      "cand_ops_mean": 9.22,
+      "wall_sum_ms": 745.5
+    },
+    "B2_Shipped_V5_Guided": {
+      "pos_total": 50,
+      "pos_solved": 50,
+      "pos_analytic_exact": 50,
+      "neg_total": 6,
+      "neg_fail_closed_refused": 6,
+      "plans_total": 71,
+      "uncached_l0_l4_passed_plans": 71,
+      "student_leak_clean_cases": 50,
+      "student_proj_valid_cases": 50,
+      "distinct_methods_v2_total": 68,
+      "fp_mean": 4.66,
+      "tot_mean": 8.16,
+      "cand_ops_mean": 11.82,
+      "wall_sum_ms": 939.62
+    },
+    "B4b_Reconciled_W128_Rel98": {
+      "pos_total": 50,
+      "pos_solved": 50,
+      "pos_analytic_exact": 50,
+      "neg_total": 6,
+      "neg_fail_closed_refused": 6,
+      "plans_total": 76,
+      "uncached_l0_l4_passed_plans": 76,
+      "student_leak_clean_cases": 50,
+      "student_proj_valid_cases": 50,
+      "distinct_methods_v2_total": 73,
+      "fp_mean": 4.62,
+      "tot_mean": 8.18,
+      "cand_ops_mean": 9.72,
+      "wall_sum_ms": 824.4
+    },
+    "B5b_Frozen_CSISV_Rel98": {
+      "pos_total": 50,
+      "pos_solved": 50,
+      "pos_analytic_exact": 50,
+      "neg_total": 6,
+      "neg_fail_closed_refused": 6,
+      "plans_total": 76,
+      "uncached_l0_l4_passed_plans": 76,
+      "student_leak_clean_cases": 50,
+      "student_proj_valid_cases": 50,
+      "distinct_methods_v2_total": 73,
+      "fp_mean": 3.78,
+      "tot_mean": 7.6,
+      "cand_ops_mean": 8.66,
+      "wall_sum_ms": 790.12
+    },
+    "B7_CPSEQ_M0": {
+      "pos_total": 50,
+      "pos_solved": 50,
+      "pos_analytic_exact": 50,
+      "neg_total": 6,
+      "neg_fail_closed_refused": 6,
+      "plans_total": 76,
+      "uncached_l0_l4_passed_plans": 76,
+      "student_leak_clean_cases": 50,
+      "student_proj_valid_cases": 50,
+      "distinct_methods_v2_total": 72,
+      "fp_mean": 4.7,
+      "tot_mean": 8.34,
+      "cand_ops_mean": 9.64,
+      "wall_sum_ms": 723.02
+    },
+    "CPSEQ_SELECTED": {
+      "pos_total": 50,
+      "pos_solved": 50,
+      "pos_analytic_exact": 50,
+      "neg_total": 6,
+      "neg_fail_closed_refused": 6,
+      "plans_total": 76,
+      "uncached_l0_l4_passed_plans": 76,
+      "student_leak_clean_cases": 50,
+      "student_proj_valid_cases": 50,
+      "distinct_methods_v2_total": 73,
+      "fp_mean": 3.78,
+      "tot_mean": 7.6,
+      "cand_ops_mean": 8.66,
+      "wall_sum_ms": 729.87
+    }
+  },
+  "by_regime": {
+    "B0_HeuristicDisabled_M0": {
+      "R01_oblique_nonorth_polyhedra": {
+        "cases": 5,
+        "solved": 5,
+        "analytic_exact": 5,
+        "fp_mean": 4.2,
+        "tot_mean": 4.8
+      },
+      "R02_deep_aux_and_pending_chains": {
+        "cases": 5,
+        "solved": 5,
+        "analytic_exact": 5,
+        "fp_mean": 5.0,
+        "tot_mean": 5.6
+      },
+      "R03_coupled_multigoal_2_and_3": {
+        "cases": 5,
+        "solved": 5,
+        "analytic_exact": 5,
+        "fp_mean": 24.8,
+        "tot_mean": 33.2
+      },
+      "R04_multistrategy_method_families": {
+        "cases": 4,
+        "solved": 4,
+        "analytic_exact": 4,
+        "fp_mean": 3.0,
+        "tot_mean": 3.0
+      },
+      "R05_hosted_sphere_and_sections": {
+        "cases": 5,
+        "solved": 5,
+        "analytic_exact": 5,
+        "fp_mean": 12.8,
+        "tot_mean": 14.0
+      },
+      "R06_curved_derived_solids": {
+        "cases": 5,
+        "solved": 5,
+        "analytic_exact": 5,
+        "fp_mean": 3.6,
+        "tot_mean": 3.6
+      },
+      "R07_nonorthogonal_metric_charts": {
+        "cases": 4,
+        "solved": 4,
+        "analytic_exact": 4,
+        "fp_mean": 3.0,
+        "tot_mean": 3.0
+      },
+      "R08_invariance_scale_rot_relabel": {
+        "cases": 6,
+        "solved": 6,
+        "analytic_exact": 6,
+        "fp_mean": 3.0,
+        "tot_mean": 3.0
+      },
+      "R09_cone_sphere_area_and_dist_cut": {
+        "cases": 3,
+        "solved": 3,
+        "analytic_exact": 3,
+        "fp_mean": 3.333,
+        "tot_mean": 3.333
+      },
+      "R10_typed_fact_next_v2_polyhedral": {
+        "cases": 4,
+        "solved": 4,
+        "analytic_exact": 4,
+        "fp_mean": 1.5,
+        "tot_mean": 1.5
+      },
+      "R11_irrelevant_and_coupled_pending_chains": {
+        "cases": 4,
+        "solved": 4,
+        "analytic_exact": 4,
+        "fp_mean": 5.0,
+        "tot_mean": 9.0
+      },
+      "R12_negative_contradictory_fail_closed": {
+        "cases": 6,
+        "solved": 0,
+        "analytic_exact": 0,
+        "fp_mean": 0.0,
+        "tot_mean": 0.0
+      }
+    },
+    "B1_Shipped_Optimized_M0": {
+      "R01_oblique_nonorth_polyhedra": {
+        "cases": 5,
+        "solved": 5,
+        "analytic_exact": 5,
+        "fp_mean": 4.0,
+        "tot_mean": 4.8
+      },
+      "R02_deep_aux_and_pending_chains": {
+        "cases": 5,
+        "solved": 5,
+        "analytic_exact": 5,
+        "fp_mean": 4.6,
+        "tot_mean": 6.0
+      },
+      "R03_coupled_multigoal_2_and_3": {
+        "cases": 5,
+        "solved": 5,
+        "analytic_exact": 5,
+        "fp_mean": 12.0,
+        "tot_mean": 26.0
+      },
+      "R04_multistrategy_method_families": {
+        "cases": 4,
+        "solved": 4,
+        "analytic_exact": 4,
+        "fp_mean": 3.0,
+        "tot_mean": 3.0
+      },
+      "R05_hosted_sphere_and_sections": {
+        "cases": 5,
+        "solved": 5,
+        "analytic_exact": 5,
+        "fp_mean": 12.8,
+        "tot_mean": 14.0
+      },
+      "R06_curved_derived_solids": {
+        "cases": 5,
+        "solved": 5,
+        "analytic_exact": 5,
+        "fp_mean": 3.6,
+        "tot_mean": 3.6
+      },
+      "R07_nonorthogonal_metric_charts": {
+        "cases": 4,
+        "solved": 4,
+        "analytic_exact": 4,
+        "fp_mean": 3.0,
+        "tot_mean": 3.0
+      },
+      "R08_invariance_scale_rot_relabel": {
+        "cases": 6,
+        "solved": 6,
+        "analytic_exact": 6,
+        "fp_mean": 3.0,
+        "tot_mean": 3.0
+      },
+      "R09_cone_sphere_area_and_dist_cut": {
+        "cases": 3,
+        "solved": 3,
+        "analytic_exact": 3,
+        "fp_mean": 3.333,
+        "tot_mean": 3.333
+      },
+      "R10_typed_fact_next_v2_polyhedral": {
+        "cases": 4,
+        "solved": 4,
+        "analytic_exact": 4,
+        "fp_mean": 1.5,
+        "tot_mean": 1.5
+      },
+      "R11_irrelevant_and_coupled_pending_chains": {
+        "cases": 4,
+        "solved": 4,
+        "analytic_exact": 4,
+        "fp_mean": 6.0,
+        "tot_mean": 12.0
+      },
+      "R12_negative_contradictory_fail_closed": {
+        "cases": 6,
+        "solved": 0,
+        "analytic_exact": 0,
+        "fp_mean": 0.0,
+        "tot_mean": 0.0
+      }
+    },
+    "B2_Shipped_V5_Guided": {
+      "R01_oblique_nonorth_polyhedra": {
+        "cases": 5,
+        "solved": 5,
+        "analytic_exact": 5,
+        "fp_mean": 4.0,
+        "tot_mean": 4.8
+      },
+      "R02_deep_aux_and_pending_chains": {
+        "cases": 5,
+        "solved": 5,
+        "analytic_exact": 5,
+        "fp_mean": 4.6,
+        "tot_mean": 6.0
+      },
+      "R03_coupled_multigoal_2_and_3": {
+        "cases": 5,
+        "solved": 5,
+        "analytic_exact": 5,
+        "fp_mean": 10.4,
+        "tot_mean": 32.0
+      },
+      "R04_multistrategy_method_families": {
+        "cases": 4,
+        "solved": 4,
+        "analytic_exact": 4,
+        "fp_mean": 3.0,
+        "tot_mean": 3.0
+      },
+      "R05_hosted_sphere_and_sections": {
+        "cases": 5,
+        "solved": 5,
+        "analytic_exact": 5,
+        "fp_mean": 7.6,
+        "tot_mean": 14.0
+      },
+      "R06_curved_derived_solids": {
+        "cases": 5,
+        "solved": 5,
+        "analytic_exact": 5,
+        "fp_mean": 3.6,
+        "tot_mean": 3.6
+      },
+      "R07_nonorthogonal_metric_charts": {
+        "cases": 4,
+        "solved": 4,
+        "analytic_exact": 4,
+        "fp_mean": 3.0,
+        "tot_mean": 3.0
+      },
+      "R08_invariance_scale_rot_relabel": {
+        "cases": 6,
+        "solved": 6,
+        "analytic_exact": 6,
+        "fp_mean": 3.0,
+        "tot_mean": 3.0
+      },
+      "R09_cone_sphere_area_and_dist_cut": {
+        "cases": 3,
+        "solved": 3,
+        "analytic_exact": 3,
+        "fp_mean": 3.333,
+        "tot_mean": 3.333
+      },
+      "R10_typed_fact_next_v2_polyhedral": {
+        "cases": 4,
+        "solved": 4,
+        "analytic_exact": 4,
+        "fp_mean": 1.5,
+        "tot_mean": 1.5
+      },
+      "R11_irrelevant_and_coupled_pending_chains": {
+        "cases": 4,
+        "solved": 4,
+        "analytic_exact": 4,
+        "fp_mean": 6.0,
+        "tot_mean": 12.0
+      },
+      "R12_negative_contradictory_fail_closed": {
+        "cases": 6,
+        "solved": 0,
+        "analytic_exact": 0,
+        "fp_mean": 0.0,
+        "tot_mean": 0.0
+      }
+    },
+    "B4b_Reconciled_W128_Rel98": {
+      "R01_oblique_nonorth_polyhedra": {
+        "cases": 5,
+        "solved": 5,
+        "analytic_exact": 5,
+        "fp_mean": 3.8,
+        "tot_mean": 6.4
+      },
+      "R02_deep_aux_and_pending_chains": {
+        "cases": 5,
+        "solved": 5,
+        "analytic_exact": 5,
+        "fp_mean": 4.4,
+        "tot_mean": 6.0
+      },
+      "R03_coupled_multigoal_2_and_3": {
+        "cases": 5,
+        "solved": 5,
+        "analytic_exact": 5,
+        "fp_mean": 16.0,
+        "tot_mean": 20.8
+      },
+      "R04_multistrategy_method_families": {
+        "cases": 4,
+        "solved": 4,
+        "analytic_exact": 4,
+        "fp_mean": 3.0,
+        "tot_mean": 4.5
+      },
+      "R05_hosted_sphere_and_sections": {
+        "cases": 5,
+        "solved": 5,
+        "analytic_exact": 5,
+        "fp_mean": 4.4,
+        "tot_mean": 12.6
+      },
+      "R06_curved_derived_solids": {
+        "cases": 5,
+        "solved": 5,
+        "analytic_exact": 5,
+        "fp_mean": 3.6,
+        "tot_mean": 3.6
+      },
+      "R07_nonorthogonal_metric_charts": {
+        "cases": 4,
+        "solved": 4,
+        "analytic_exact": 4,
+        "fp_mean": 3.0,
+        "tot_mean": 6.0
+      },
+      "R08_invariance_scale_rot_relabel": {
+        "cases": 6,
+        "solved": 6,
+        "analytic_exact": 6,
+        "fp_mean": 3.0,
+        "tot_mean": 6.0
+      },
+      "R09_cone_sphere_area_and_dist_cut": {
+        "cases": 3,
+        "solved": 3,
+        "analytic_exact": 3,
+        "fp_mean": 3.333,
+        "tot_mean": 3.333
+      },
+      "R10_typed_fact_next_v2_polyhedral": {
+        "cases": 4,
+        "solved": 4,
+        "analytic_exact": 4,
+        "fp_mean": 1.5,
+        "tot_mean": 1.5
+      },
+      "R11_irrelevant_and_coupled_pending_chains": {
+        "cases": 4,
+        "solved": 4,
+        "analytic_exact": 4,
+        "fp_mean": 3.0,
+        "tot_mean": 17.0
+      },
+      "R12_negative_contradictory_fail_closed": {
+        "cases": 6,
+        "solved": 0,
+        "analytic_exact": 0,
+        "fp_mean": 0.0,
+        "tot_mean": 0.0
+      }
+    },
+    "B5b_Frozen_CSISV_Rel98": {
+      "R01_oblique_nonorth_polyhedra": {
+        "cases": 5,
+        "solved": 5,
+        "analytic_exact": 5,
+        "fp_mean": 3.8,
+        "tot_mean": 6.4
+      },
+      "R02_deep_aux_and_pending_chains": {
+        "cases": 5,
+        "solved": 5,
+        "analytic_exact": 5,
+        "fp_mean": 4.4,
+        "tot_mean": 6.8
+      },
+      "R03_coupled_multigoal_2_and_3": {
+        "cases": 5,
+        "solved": 5,
+        "analytic_exact": 5,
+        "fp_mean": 7.6,
+        "tot_mean": 15.0
+      },
+      "R04_multistrategy_method_families": {
+        "cases": 4,
+        "solved": 4,
+        "analytic_exact": 4,
+        "fp_mean": 3.0,
+        "tot_mean": 4.5
+      },
+      "R05_hosted_sphere_and_sections": {
+        "cases": 5,
+        "solved": 5,
+        "analytic_exact": 5,
+        "fp_mean": 4.4,
+        "tot_mean": 11.8
+      },
+      "R06_curved_derived_solids": {
+        "cases": 5,
+        "solved": 5,
+        "analytic_exact": 5,
+        "fp_mean": 3.6,
+        "tot_mean": 3.6
+      },
+      "R07_nonorthogonal_metric_charts": {
+        "cases": 4,
+        "solved": 4,
+        "analytic_exact": 4,
+        "fp_mean": 3.0,
+        "tot_mean": 6.0
+      },
+      "R08_invariance_scale_rot_relabel": {
+        "cases": 6,
+        "solved": 6,
+        "analytic_exact": 6,
+        "fp_mean": 3.0,
+        "tot_mean": 6.0
+      },
+      "R09_cone_sphere_area_and_dist_cut": {
+        "cases": 3,
+        "solved": 3,
+        "analytic_exact": 3,
+        "fp_mean": 3.333,
+        "tot_mean": 3.333
+      },
+      "R10_typed_fact_next_v2_polyhedral": {
+        "cases": 4,
+        "solved": 4,
+        "analytic_exact": 4,
+        "fp_mean": 1.5,
+        "tot_mean": 1.5
+      },
+      "R11_irrelevant_and_coupled_pending_chains": {
+        "cases": 4,
+        "solved": 4,
+        "analytic_exact": 4,
+        "fp_mean": 3.0,
+        "tot_mean": 17.0
+      },
+      "R12_negative_contradictory_fail_closed": {
+        "cases": 6,
+        "solved": 0,
+        "analytic_exact": 0,
+        "fp_mean": 0.0,
+        "tot_mean": 0.0
+      }
+    },
+    "B7_CPSEQ_M0": {
+      "R01_oblique_nonorth_polyhedra": {
+        "cases": 5,
+        "solved": 5,
+        "analytic_exact": 5,
+        "fp_mean": 4.0,
+        "tot_mean": 6.4
+      },
+      "R02_deep_aux_and_pending_chains": {
+        "cases": 5,
+        "solved": 5,
+        "analytic_exact": 5,
+        "fp_mean": 4.6,
+        "tot_mean": 6.8
+      },
+      "R03_coupled_multigoal_2_and_3": {
+        "cases": 5,
+        "solved": 5,
+        "analytic_exact": 5,
+        "fp_mean": 14.0,
+        "tot_mean": 22.4
+      },
+      "R04_multistrategy_method_families": {
+        "cases": 4,
+        "solved": 4,
+        "analytic_exact": 4,
+        "fp_mean": 3.0,
+        "tot_mean": 4.5
+      },
+      "R05_hosted_sphere_and_sections": {
+        "cases": 5,
+        "solved": 5,
+        "analytic_exact": 5,
+        "fp_mean": 6.8,
+        "tot_mean": 11.8
+      },
+      "R06_curved_derived_solids": {
+        "cases": 5,
+        "solved": 5,
+        "analytic_exact": 5,
+        "fp_mean": 3.6,
+        "tot_mean": 3.6
+      },
+      "R07_nonorthogonal_metric_charts": {
+        "cases": 4,
+        "solved": 4,
+        "analytic_exact": 4,
+        "fp_mean": 3.0,
+        "tot_mean": 6.0
+      },
+      "R08_invariance_scale_rot_relabel": {
+        "cases": 6,
+        "solved": 6,
+        "analytic_exact": 6,
+        "fp_mean": 3.0,
+        "tot_mean": 6.0
+      },
+      "R09_cone_sphere_area_and_dist_cut": {
+        "cases": 3,
+        "solved": 3,
+        "analytic_exact": 3,
+        "fp_mean": 3.333,
+        "tot_mean": 3.333
+      },
+      "R10_typed_fact_next_v2_polyhedral": {
+        "cases": 4,
+        "solved": 4,
+        "analytic_exact": 4,
+        "fp_mean": 1.5,
+        "tot_mean": 1.5
+      },
+      "R11_irrelevant_and_coupled_pending_chains": {
+        "cases": 4,
+        "solved": 4,
+        "analytic_exact": 4,
+        "fp_mean": 3.0,
+        "tot_mean": 17.0
+      },
+      "R12_negative_contradictory_fail_closed": {
+        "cases": 6,
+        "solved": 0,
+        "analytic_exact": 0,
+        "fp_mean": 0.0,
+        "tot_mean": 0.0
+      }
+    },
+    "CPSEQ_SELECTED": {
+      "R01_oblique_nonorth_polyhedra": {
+        "cases": 5,
+        "solved": 5,
+        "analytic_exact": 5,
+        "fp_mean": 3.8,
+        "tot_mean": 6.4
+      },
+      "R02_deep_aux_and_pending_chains": {
+        "cases": 5,
+        "solved": 5,
+        "analytic_exact": 5,
+        "fp_mean": 4.4,
+        "tot_mean": 6.8
+      },
+      "R03_coupled_multigoal_2_and_3": {
+        "cases": 5,
+        "solved": 5,
+        "analytic_exact": 5,
+        "fp_mean": 7.6,
+        "tot_mean": 15.0
+      },
+      "R04_multistrategy_method_families": {
+        "cases": 4,
+        "solved": 4,
+        "analytic_exact": 4,
+        "fp_mean": 3.0,
+        "tot_mean": 4.5
+      },
+      "R05_hosted_sphere_and_sections": {
+        "cases": 5,
+        "solved": 5,
+        "analytic_exact": 5,
+        "fp_mean": 4.4,
+        "tot_mean": 11.8
+      },
+      "R06_curved_derived_solids": {
+        "cases": 5,
+        "solved": 5,
+        "analytic_exact": 5,
+        "fp_mean": 3.6,
+        "tot_mean": 3.6
+      },
+      "R07_nonorthogonal_metric_charts": {
+        "cases": 4,
+        "solved": 4,
+        "analytic_exact": 4,
+        "fp_mean": 3.0,
+        "tot_mean": 6.0
+      },
+      "R08_invariance_scale_rot_relabel": {
+        "cases": 6,
+        "solved": 6,
+        "analytic_exact": 6,
+        "fp_mean": 3.0,
+        "tot_mean": 6.0
+      },
+      "R09_cone_sphere_area_and_dist_cut": {
+        "cases": 3,
+        "solved": 3,
+        "analytic_exact": 3,
+        "fp_mean": 3.333,
+        "tot_mean": 3.333
+      },
+      "R10_typed_fact_next_v2_polyhedral": {
+        "cases": 4,
+        "solved": 4,
+        "analytic_exact": 4,
+        "fp_mean": 1.5,
+        "tot_mean": 1.5
+      },
+      "R11_irrelevant_and_coupled_pending_chains": {
+        "cases": 4,
+        "solved": 4,
+        "analytic_exact": 4,
+        "fp_mean": 3.0,
+        "tot_mean": 17.0
+      },
+      "R12_negative_contradictory_fail_closed": {
+        "cases": 6,
+        "solved": 0,
+        "analytic_exact": 0,
+        "fp_mean": 0.0,
+        "tot_mean": 0.0
+      }
+    }
+  },
+  "h6_canonical_operator_sequence_invariance": {
+    "compared_arms": [
+      "CPSEQ_SELECTED",
+      "B5b_Frozen_CSISV_Rel98"
+    ],
+    "total_cases": 56,
+    "exact_operator_lineage_and_work_matches": 56,
+    "invariant_100pct": true
+  },
+  "all_arm_verification_and_zero_leak_gate": {
+    "all_7_arms_uncached_l0_l4_clean": true,
+    "all_7_arms_student_zero_leak_clean": true
+  },
+  "paired_statistical_contrasts": [
+    {
+      "contrast": "CPSEQ_SELECTED_vs_B0_HeuristicDisabled",
+      "common_solved_pos": 50,
+      "stage_a_fp": {
+        "wtl": {
+          "wins_x_lt_y": 13,
+          "ties": 37,
+          "losses_x_gt_y": 0
+        },
+        "wilcoxon": {
+          "n_total": 50,
+          "n_nonzero": 13,
+          "wins_x_lt_y": 13,
+          "ties": 37,
+          "losses_x_gt_y": 0,
+          "w_plus": 0,
+          "w_minus": 91.0,
+          "p_value": 0.000244141,
+          "method": "exact_dp"
+        },
+        "cluster_permutation": {
+          "clusters_total": 47,
+          "clusters_nonzero": 13,
+          "mean_cluster_diff": -3.0,
+          "p_value": 0.000244141,
+          "method": "exact_cluster_sign_flip"
+        },
+        "paired_rank_biserial": -1.0,
+        "unpaired_cliffs_delta": -0.0924,
+        "cluster_bootstrap_4000": {
+          "clusters": 47,
+          "samples_per_arm": 50,
+          "cand_p95_ms": 8.0,
+          "base_p95_ms": 33.0,
+          "p95_ratio": 0.2424,
+          "p95_paired_ci_95": [
+            0.1905,
+            0.75
+          ],
+          "cand_mean_ms": 3.78,
+          "base_mean_ms": 6.6,
+          "mean_ratio": 0.5727,
+          "mean_paired_ci_95": [
+            0.453,
+            0.7763
+          ],
+          "paired_per_case_ratio_mean": 0.856,
+          "paired_per_case_ratio_ci_95": [
+            0.7789,
+            0.9239
+          ]
+        },
+        "wilcoxon_p_holm": 0.00146485,
+        "cluster_perm_p_holm": 0.00146485
+      },
+      "total_expanded": {
+        "wtl": {
+          "wins_x_lt_y": 5,
+          "ties": 24,
+          "losses_x_gt_y": 21
+        },
+        "wilcoxon": {
+          "n_total": 50,
+          "n_nonzero": 26,
+          "wins_x_lt_y": 5,
+          "ties": 24,
+          "losses_x_gt_y": 21,
+          "w_plus": 231.0,
+          "w_minus": 120.0,
+          "p_value": 0.154459,
+          "method": "normal_approx_tie_corrected"
+        },
+        "cluster_permutation": {
+          "clusters_total": 47,
+          "clusters_nonzero": 23,
+          "mean_cluster_diff": -0.617,
+          "p_value": 0.612239,
+          "method": "mc_cluster_sign_flip_10000"
+        },
+        "paired_rank_biserial": 0.3162,
+        "unpaired_cliffs_delta": 0.202,
+        "cluster_bootstrap_4000": {
+          "clusters": 47,
+          "samples_per_arm": 50,
+          "cand_p95_ms": 19.0,
+          "base_p95_ms": 44.0,
+          "p95_ratio": 0.4318,
+          "p95_paired_ci_95": [
+            0.3864,
+            1.7
+          ],
+          "cand_mean_ms": 7.6,
+          "base_mean_ms": 8.0,
+          "mean_ratio": 0.95,
+          "mean_paired_ci_95": [
+            0.754,
+            1.2675
+          ],
+          "paired_per_case_ratio_mean": 1.2769,
+          "paired_per_case_ratio_ci_95": [
+            1.1337,
+            1.4281
+          ]
+        },
+        "wilcoxon_p_holm": 0.772295,
+        "cluster_perm_p_holm": 1.0
+      }
+    },
+    {
+      "contrast": "CPSEQ_SELECTED_vs_B1_Shipped_M0",
+      "common_solved_pos": 50,
+      "stage_a_fp": {
+        "wtl": {
+          "wins_x_lt_y": 13,
+          "ties": 37,
+          "losses_x_gt_y": 0
+        },
+        "wilcoxon": {
+          "n_total": 50,
+          "n_nonzero": 13,
+          "wins_x_lt_y": 13,
+          "ties": 37,
+          "losses_x_gt_y": 0,
+          "w_plus": 0,
+          "w_minus": 91.0,
+          "p_value": 0.000244141,
+          "method": "exact_dp"
+        },
+        "cluster_permutation": {
+          "clusters_total": 47,
+          "clusters_nonzero": 13,
+          "mean_cluster_diff": -1.6596,
+          "p_value": 0.000244141,
+          "method": "exact_cluster_sign_flip"
+        },
+        "paired_rank_biserial": -1.0,
+        "unpaired_cliffs_delta": -0.0984,
+        "cluster_bootstrap_4000": {
+          "clusters": 47,
+          "samples_per_arm": 50,
+          "cand_p95_ms": 8.0,
+          "base_p95_ms": 15.0,
+          "p95_ratio": 0.5333,
+          "p95_paired_ci_95": [
+            0.1905,
+            0.75
+          ],
+          "cand_mean_ms": 3.78,
+          "base_mean_ms": 5.34,
+          "mean_ratio": 0.7079,
+          "mean_paired_ci_95": [
+            0.5629,
+            0.8698
+          ],
+          "paired_per_case_ratio_mean": 0.884,
+          "paired_per_case_ratio_ci_95": [
+            0.8201,
+            0.9387
+          ]
+        },
+        "wilcoxon_p_holm": 0.00146485,
+        "cluster_perm_p_holm": 0.00146485
+      },
+      "total_expanded": {
+        "wtl": {
+          "wins_x_lt_y": 5,
+          "ties": 24,
+          "losses_x_gt_y": 21
+        },
+        "wilcoxon": {
+          "n_total": 50,
+          "n_nonzero": 26,
+          "wins_x_lt_y": 5,
+          "ties": 24,
+          "losses_x_gt_y": 21,
+          "w_plus": 231.0,
+          "w_minus": 120.0,
+          "p_value": 0.154459,
+          "method": "normal_approx_tie_corrected"
+        },
+        "cluster_permutation": {
+          "clusters_total": 47,
+          "clusters_nonzero": 23,
+          "mean_cluster_diff": -0.1489,
+          "p_value": 0.865213,
+          "method": "mc_cluster_sign_flip_10000"
+        },
+        "paired_rank_biserial": 0.3162,
+        "unpaired_cliffs_delta": 0.1984,
+        "cluster_bootstrap_4000": {
+          "clusters": 47,
+          "samples_per_arm": 50,
+          "cand_p95_ms": 19.0,
+          "base_p95_ms": 35.0,
+          "p95_ratio": 0.5429,
+          "p95_paired_ci_95": [
+            0.5429,
+            1.4167
+          ],
+          "cand_mean_ms": 7.6,
+          "base_mean_ms": 7.56,
+          "mean_ratio": 1.0053,
+          "mean_paired_ci_95": [
+            0.8532,
+            1.2362
+          ],
+          "paired_per_case_ratio_mean": 1.2404,
+          "paired_per_case_ratio_ci_95": [
+            1.1119,
+            1.3793
+          ]
+        },
+        "wilcoxon_p_holm": 0.772295,
+        "cluster_perm_p_holm": 1.0
+      }
+    },
+    {
+      "contrast": "CPSEQ_SELECTED_vs_B2_Shipped_V5",
+      "common_solved_pos": 50,
+      "stage_a_fp": {
+        "wtl": {
+          "wins_x_lt_y": 13,
+          "ties": 37,
+          "losses_x_gt_y": 0
+        },
+        "wilcoxon": {
+          "n_total": 50,
+          "n_nonzero": 13,
+          "wins_x_lt_y": 13,
+          "ties": 37,
+          "losses_x_gt_y": 0,
+          "w_plus": 0,
+          "w_minus": 91.0,
+          "p_value": 0.000244141,
+          "method": "exact_dp"
+        },
+        "cluster_permutation": {
+          "clusters_total": 47,
+          "clusters_nonzero": 13,
+          "mean_cluster_diff": -0.9362,
+          "p_value": 0.000244141,
+          "method": "exact_cluster_sign_flip"
+        },
+        "paired_rank_biserial": -1.0,
+        "unpaired_cliffs_delta": -0.0968,
+        "cluster_bootstrap_4000": {
+          "clusters": 47,
+          "samples_per_arm": 50,
+          "cand_p95_ms": 8.0,
+          "base_p95_ms": 13.0,
+          "p95_ratio": 0.6154,
+          "p95_paired_ci_95": [
+            0.5,
+            0.7778
+          ],
+          "cand_mean_ms": 3.78,
+          "base_mean_ms": 4.66,
+          "mean_ratio": 0.8112,
+          "mean_paired_ci_95": [
+            0.739,
+            0.8933
+          ],
+          "paired_per_case_ratio_mean": 0.9005,
+          "paired_per_case_ratio_ci_95": [
+            0.8462,
+            0.947
+          ]
+        },
+        "wilcoxon_p_holm": 0.00146485,
+        "cluster_perm_p_holm": 0.00146485
+      },
+      "total_expanded": {
+        "wtl": {
+          "wins_x_lt_y": 5,
+          "ties": 24,
+          "losses_x_gt_y": 21
+        },
+        "wilcoxon": {
+          "n_total": 50,
+          "n_nonzero": 26,
+          "wins_x_lt_y": 5,
+          "ties": 24,
+          "losses_x_gt_y": 21,
+          "w_plus": 231.0,
+          "w_minus": 120.0,
+          "p_value": 0.154459,
+          "method": "normal_approx_tie_corrected"
+        },
+        "cluster_permutation": {
+          "clusters_total": 47,
+          "clusters_nonzero": 23,
+          "mean_cluster_diff": -0.7872,
+          "p_value": 0.476652,
+          "method": "mc_cluster_sign_flip_10000"
+        },
+        "paired_rank_biserial": 0.3162,
+        "unpaired_cliffs_delta": 0.1968,
+        "cluster_bootstrap_4000": {
+          "clusters": 47,
+          "samples_per_arm": 50,
+          "cand_p95_ms": 19.0,
+          "base_p95_ms": 41.0,
+          "p95_ratio": 0.4634,
+          "p95_paired_ci_95": [
+            0.4146,
+            1.4167
+          ],
+          "cand_mean_ms": 7.6,
+          "base_mean_ms": 8.16,
+          "mean_ratio": 0.9314,
+          "mean_paired_ci_95": [
+            0.7583,
+            1.2
+          ],
+          "paired_per_case_ratio_mean": 1.232,
+          "paired_per_case_ratio_ci_95": [
+            1.0993,
+            1.3746
+          ]
+        },
+        "wilcoxon_p_holm": 0.772295,
+        "cluster_perm_p_holm": 1.0
+      }
+    },
+    {
+      "contrast": "CPSEQ_SELECTED_vs_B4b_Reconciled_Rel98",
+      "common_solved_pos": 50,
+      "stage_a_fp": {
+        "wtl": {
+          "wins_x_lt_y": 3,
+          "ties": 47,
+          "losses_x_gt_y": 0
+        },
+        "wilcoxon": {
+          "n_total": 50,
+          "n_nonzero": 3,
+          "wins_x_lt_y": 3,
+          "ties": 47,
+          "losses_x_gt_y": 0,
+          "w_plus": 0,
+          "w_minus": 6.0,
+          "p_value": 0.25,
+          "method": "exact_dp"
+        },
+        "cluster_permutation": {
+          "clusters_total": 47,
+          "clusters_nonzero": 3,
+          "mean_cluster_diff": -0.8936,
+          "p_value": 0.25,
+          "method": "exact_cluster_sign_flip"
+        },
+        "paired_rank_biserial": -1.0,
+        "unpaired_cliffs_delta": -0.0044,
+        "cluster_bootstrap_4000": {
+          "clusters": 47,
+          "samples_per_arm": 50,
+          "cand_p95_ms": 8.0,
+          "base_p95_ms": 8.0,
+          "p95_ratio": 1.0,
+          "p95_paired_ci_95": [
+            0.3103,
+            1.0
+          ],
+          "cand_mean_ms": 3.78,
+          "base_mean_ms": 4.62,
+          "mean_ratio": 0.8182,
+          "mean_paired_ci_95": [
+            0.6634,
+            1.0
+          ],
+          "paired_per_case_ratio_mean": 0.9653,
+          "paired_per_case_ratio_ci_95": [
+            0.916,
+            1.0
+          ]
+        },
+        "wilcoxon_p_holm": 0.5,
+        "cluster_perm_p_holm": 0.5
+      },
+      "total_expanded": {
+        "wtl": {
+          "wins_x_lt_y": 4,
+          "ties": 45,
+          "losses_x_gt_y": 1
+        },
+        "wilcoxon": {
+          "n_total": 50,
+          "n_nonzero": 5,
+          "wins_x_lt_y": 4,
+          "ties": 45,
+          "losses_x_gt_y": 1,
+          "w_plus": 2.5,
+          "w_minus": 12.5,
+          "p_value": 0.25,
+          "method": "exact_dp"
+        },
+        "cluster_permutation": {
+          "clusters_total": 47,
+          "clusters_nonzero": 5,
+          "mean_cluster_diff": -0.617,
+          "p_value": 0.25,
+          "method": "exact_cluster_sign_flip"
+        },
+        "paired_rank_biserial": -0.6667,
+        "unpaired_cliffs_delta": -0.0008,
+        "cluster_bootstrap_4000": {
+          "clusters": 47,
+          "samples_per_arm": 50,
+          "cand_p95_ms": 19.0,
+          "base_p95_ms": 33.0,
+          "p95_ratio": 0.5758,
+          "p95_paired_ci_95": [
+            0.5758,
+            1.0
+          ],
+          "cand_mean_ms": 7.6,
+          "base_mean_ms": 8.18,
+          "mean_ratio": 0.9291,
+          "mean_paired_ci_95": [
+            0.8494,
+            1.0122
+          ],
+          "paired_per_case_ratio_mean": 0.9847,
+          "paired_per_case_ratio_ci_95": [
+            0.9533,
+            1.0121
+          ]
+        },
+        "wilcoxon_p_holm": 0.772295,
+        "cluster_perm_p_holm": 1.0
+      }
+    },
+    {
+      "contrast": "CPSEQ_SELECTED_vs_B7_CPSEQ_M0",
+      "common_solved_pos": 50,
+      "stage_a_fp": {
+        "wtl": {
+          "wins_x_lt_y": 8,
+          "ties": 42,
+          "losses_x_gt_y": 0
+        },
+        "wilcoxon": {
+          "n_total": 50,
+          "n_nonzero": 8,
+          "wins_x_lt_y": 8,
+          "ties": 42,
+          "losses_x_gt_y": 0,
+          "w_plus": 0,
+          "w_minus": 36.0,
+          "p_value": 0.0078125,
+          "method": "exact_dp"
+        },
+        "cluster_permutation": {
+          "clusters_total": 47,
+          "clusters_nonzero": 8,
+          "mean_cluster_diff": -0.9787,
+          "p_value": 0.0078125,
+          "method": "exact_cluster_sign_flip"
+        },
+        "paired_rank_biserial": -1.0,
+        "unpaired_cliffs_delta": -0.0204,
+        "cluster_bootstrap_4000": {
+          "clusters": 47,
+          "samples_per_arm": 50,
+          "cand_p95_ms": 8.0,
+          "base_p95_ms": 14.0,
+          "p95_ratio": 0.5714,
+          "p95_paired_ci_95": [
+            0.3913,
+            1.0
+          ],
+          "cand_mean_ms": 3.78,
+          "base_mean_ms": 4.7,
+          "mean_ratio": 0.8043,
+          "mean_paired_ci_95": [
+            0.6931,
+            0.9421
+          ],
+          "paired_per_case_ratio_mean": 0.9386,
+          "paired_per_case_ratio_ci_95": [
+            0.8894,
+            0.9784
+          ]
+        },
+        "wilcoxon_p_holm": 0.0234375,
+        "cluster_perm_p_holm": 0.0234375
+      },
+      "total_expanded": {
+        "wtl": {
+          "wins_x_lt_y": 5,
+          "ties": 45,
+          "losses_x_gt_y": 0
+        },
+        "wilcoxon": {
+          "n_total": 50,
+          "n_nonzero": 5,
+          "wins_x_lt_y": 5,
+          "ties": 45,
+          "losses_x_gt_y": 0,
+          "w_plus": 0,
+          "w_minus": 15.0,
+          "p_value": 0.0625,
+          "method": "exact_dp"
+        },
+        "cluster_permutation": {
+          "clusters_total": 47,
+          "clusters_nonzero": 5,
+          "mean_cluster_diff": -0.7872,
+          "p_value": 0.0625,
+          "method": "exact_cluster_sign_flip"
+        },
+        "paired_rank_biserial": -1.0,
+        "unpaired_cliffs_delta": -0.0168,
+        "cluster_bootstrap_4000": {
+          "clusters": 47,
+          "samples_per_arm": 50,
+          "cand_p95_ms": 19.0,
+          "base_p95_ms": 29.0,
+          "p95_ratio": 0.6552,
+          "p95_paired_ci_95": [
+            0.6552,
+            1.0
+          ],
+          "cand_mean_ms": 7.6,
+          "base_mean_ms": 8.34,
+          "mean_ratio": 0.9113,
+          "mean_paired_ci_95": [
+            0.8474,
+            0.9768
+          ],
+          "paired_per_case_ratio_mean": 0.9677,
+          "paired_per_case_ratio_ci_95": [
+            0.9376,
+            0.9927
+          ]
+        },
+        "wilcoxon_p_holm": 0.375,
+        "cluster_perm_p_holm": 0.375
+      }
+    },
+    {
+      "contrast": "CPSEQ_SELECTED_vs_B5b_Frozen_CSISV_Rel98",
+      "common_solved_pos": 50,
+      "stage_a_fp": {
+        "wtl": {
+          "wins_x_lt_y": 0,
+          "ties": 50,
+          "losses_x_gt_y": 0
+        },
+        "wilcoxon": {
+          "n_total": 50,
+          "n_nonzero": 0,
+          "wins_x_lt_y": 0,
+          "ties": 50,
+          "losses_x_gt_y": 0,
+          "w_plus": 0.0,
+          "w_minus": 0.0,
+          "p_value": 1.0,
+          "method": "degenerate_all_zero"
+        },
+        "cluster_permutation": {
+          "clusters_total": 47,
+          "clusters_nonzero": 0,
+          "mean_cluster_diff": 0.0,
+          "p_value": 1.0,
+          "method": "degenerate_all_zero"
+        },
+        "paired_rank_biserial": null,
+        "unpaired_cliffs_delta": 0.0,
+        "cluster_bootstrap_4000": {
+          "clusters": 47,
+          "samples_per_arm": 50,
+          "cand_p95_ms": 8.0,
+          "base_p95_ms": 8.0,
+          "p95_ratio": 1.0,
+          "p95_paired_ci_95": [
+            1.0,
+            1.0
+          ],
+          "cand_mean_ms": 3.78,
+          "base_mean_ms": 3.78,
+          "mean_ratio": 1.0,
+          "mean_paired_ci_95": [
+            1.0,
+            1.0
+          ],
+          "paired_per_case_ratio_mean": 1.0,
+          "paired_per_case_ratio_ci_95": [
+            1.0,
+            1.0
+          ]
+        },
+        "wilcoxon_p_holm": 1.0,
+        "cluster_perm_p_holm": 1.0
+      },
+      "total_expanded": {
+        "wtl": {
+          "wins_x_lt_y": 0,
+          "ties": 50,
+          "losses_x_gt_y": 0
+        },
+        "wilcoxon": {
+          "n_total": 50,
+          "n_nonzero": 0,
+          "wins_x_lt_y": 0,
+          "ties": 50,
+          "losses_x_gt_y": 0,
+          "w_plus": 0.0,
+          "w_minus": 0.0,
+          "p_value": 1.0,
+          "method": "degenerate_all_zero"
+        },
+        "cluster_permutation": {
+          "clusters_total": 47,
+          "clusters_nonzero": 0,
+          "mean_cluster_diff": 0.0,
+          "p_value": 1.0,
+          "method": "degenerate_all_zero"
+        },
+        "paired_rank_biserial": null,
+        "unpaired_cliffs_delta": 0.0,
+        "cluster_bootstrap_4000": {
+          "clusters": 47,
+          "samples_per_arm": 50,
+          "cand_p95_ms": 19.0,
+          "base_p95_ms": 19.0,
+          "p95_ratio": 1.0,
+          "p95_paired_ci_95": [
+            1.0,
+            1.0
+          ],
+          "cand_mean_ms": 7.6,
+          "base_mean_ms": 7.6,
+          "mean_ratio": 1.0,
+          "mean_paired_ci_95": [
+            1.0,
+            1.0
+          ],
+          "paired_per_case_ratio_mean": 1.0,
+          "paired_per_case_ratio_ci_95": [
+            1.0,
+            1.0
+          ]
+        },
+        "wilcoxon_p_holm": 1.0,
+        "cluster_perm_p_holm": 1.0
+      }
+    }
+  ]
+}

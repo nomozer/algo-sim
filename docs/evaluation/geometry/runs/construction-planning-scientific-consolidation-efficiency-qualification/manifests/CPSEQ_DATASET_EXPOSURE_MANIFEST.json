@@ -1,0 +1,98 @@
+{
+  "schema_version": "cpseq-dataset-exposure-manifest/1",
+  "generated_at_utc": "2026-12-06T04:41:51.339585+00:00",
+  "total_historical_corpora": 14,
+  "corpora": [
+    {
+      "corpus": "Prospective-75",
+      "count": 75,
+      "role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+      "training_eligible": false
+    },
+    {
+      "corpus": "S2_48",
+      "count": 48,
+      "role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+      "training_eligible": false
+    },
+    {
+      "corpus": "Bridged_D144",
+      "count": 144,
+      "role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+      "training_eligible": false
+    },
+    {
+      "corpus": "AGCI_Splits",
+      "count": 380,
+      "role": "HISTORICAL_DEV_AND_EVAL_SPLITS_EXPOSED",
+      "training_eligible_subset": "agci_train (100) + agci_dev (40)"
+    },
+    {
+      "corpus": "DCP-140",
+      "count": 140,
+      "role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+      "training_eligible": false
+    },
+    {
+      "corpus": "AMOCL-146",
+      "count": 146,
+      "role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+      "training_eligible": false
+    },
+    {
+      "corpus": "Rel98_Confirmatory-120",
+      "count": 120,
+      "role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+      "training_eligible": false
+    },
+    {
+      "corpus": "SGCCI_Structural-150",
+      "count": 150,
+      "role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+      "training_eligible": false
+    },
+    {
+      "corpus": "GCE_Blind-122",
+      "count": 122,
+      "role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+      "training_eligible": false
+    },
+    {
+      "corpus": "CICESQ_Fresh-64",
+      "count": 64,
+      "role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+      "training_eligible": false
+    },
+    {
+      "corpus": "SBRC_Fresh-38",
+      "count": 38,
+      "role": "EXPOSED_HISTORICAL_REGRESSION_37_SCORED_PLUS_1_EXPOSURE_DEFECT",
+      "training_eligible": false
+    },
+    {
+      "corpus": "CIRC_Fresh-32",
+      "count": 32,
+      "role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+      "training_eligible": false
+    },
+    {
+      "corpus": "SS1_Phase4_Verified_95",
+      "count": 95,
+      "eligibility_breakdown": {
+        "diagnostic-only": 69,
+        "evaluation-protected": 14,
+        "training-eligible": 12
+      },
+      "role": "69 diagnostic-only, 14 evaluation-protected (EXCLUDED from training), 12 training-eligible"
+    },
+    {
+      "corpus": "CSISV_Fresh-48",
+      "count": 48,
+      "role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+      "training_eligible": false,
+      "sha256": "e6a66cfa1090cfdc55a6d91895db9bc6ab7bcb5ce1c7b57b183c52f13e70d797",
+      "notes": "Previously built and locked for CSISV Cycle 4; strictly excluded from CPSEQ fresh confirmatory corpus via 11-axis overlap audit."
+    }
+  ],
+  "fresh_cpseq_confirmatory_policy": "Fresh 12-regime CPSEQ confirmatory corpus must score 0 overlap across all 14 indexed corpora and SS1 Phase 4 records on ID, exact/normalized geometry, text, and TypedFact signatures."
+}

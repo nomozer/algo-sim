@@ -1,0 +1,1595 @@
+{
+  "schema_version": "srfra-cpseq-evidence-audit/1",
+  "generated_at_utc": "2026-12-06T06:01:35.633963+00:00",
+  "run_id": "scientific-research-freeze-reproducibility-audit",
+  "a1_artifact_and_git_verification": {
+    "cpseq_sha256sums_total": 41,
+    "cpseq_sha256sums_verified": 41,
+    "cpseq_sha256sums_bad": [],
+    "git_identities_verified": {
+      "wt01_head": "4be8c6ce27c31cb1b8d8611b63bbc19702e2c00f",
+      "wt01_branch": "feat/geometry-model2-development",
+      "wt01_clean_before_srfra": false,
+      "wt_main_head": "9d8dfa04ad608b0ad521978d36d22eaeb785be88",
+      "wt03_head": "72c65fb06f7317b7450b341f55e98937ce29f985"
+    },
+    "ancestry_verified": {
+      "sbrc_baseline": {
+        "commit": "7c92106e84c98a58e3b75e0b01f0630712ea2620",
+        "is_ancestor_of_wt01_head": true
+      },
+      "circ_baseline": {
+        "commit": "fc9a4bf66211437ebc23011ffb1b673ae6703a6b",
+        "is_ancestor_of_wt01_head": true
+      },
+      "original_integration_handoff": {
+        "commit": "864cbe26d239cb1a28383db89bc6359f90284b04",
+        "is_ancestor_of_wt01_head": true
+      },
+      "csisv_baseline": {
+        "commit": "3c1a28633aa6f3895b7c707a665289d012996e15",
+        "is_ancestor_of_wt01_head": true
+      },
+      "cpseq_eval_subject": {
+        "commit": "28b0d933a92c3d0a899826cdff7d6ab0ae5faf54",
+        "is_ancestor_of_wt01_head": true
+      },
+      "cpseq_final_head": {
+        "commit": "4be8c6ce27c31cb1b8d8611b63bbc19702e2c00f",
+        "is_ancestor_of_wt01_head": true
+      }
+    },
+    "all_ancestors_valid": true
+  },
+  "a2_source_subject_integrity": {
+    "cpseq_locked_eval_subject": "28b0d933a92c3d0a899826cdff7d6ab0ae5faf54",
+    "cpseq_final_head": "4be8c6ce27c31cb1b8d8611b63bbc19702e2c00f",
+    "changed_files_between_eval_and_final_count": 22,
+    "changed_files_in_backend_app": [],
+    "backend_app_tree_hashes": {
+      "cpseq_eval_28b0d933": "38432de48f5cc07d807b57775e4b65928a67c39e",
+      "cpseq_final_4be8c6ce": "38432de48f5cc07d807b57775e4b65928a67c39e",
+      "wt01_head": "38432de48f5cc07d807b57775e4b65928a67c39e",
+      "all_identical": true
+    },
+    "classification_of_changes": {
+      "product_runtime_code_changes": 0,
+      "acceptance_test_files": [
+        "backend/tests/geometry/test_cpseq_acceptance_gates.py"
+      ],
+      "cpseq_run_docs_and_tools_count": 21
+    },
+    "cpseq_archive_present": true,
+    "cpseq_archive_sha256": "bf37131f6ae08a107285a678df5a1bd8233423bc4b59c38f05ab8ce9990a1601",
+    "honest_subject_distinction": "Commit 4be8c6ce changed 0 product code files relative to 28b0d933 (identical backend/app git tree); scientifically, 28b0d933 is the exact evaluated source subject and 4be8c6ce adds only Cycle 4-5 artifacts, tools, and tests."
+  },
+  "a3_w128_discrepancy_reconciliation": {
+    "discrepancy_summary": {
+      "cpseq_final_master_report_q2_prose": "7 wins / 164 ties / 0 losses",
+      "cpseq_publication_table1_and_reconciliation_json": "12 wins / 159 ties / 0 losses",
+      "verified_actual_raw_observations": "12 wins / 159 ties / 0 losses (positional n=171; dedup-by-case_id n=167: 12/155/0)",
+      "root_cause": "1) Prose transcription error in CPSEQ FINAL_MASTER_REPORT.md Q2 wrote '7/164/0' instead of actual '12/159/0' shown in Table 1 & CSISV_SCIENTIFIC_EVIDENCE_RECONCILIATION.json. 2) Additionally, historical development_185 contains 4 duplicate case_id rows (185 rows -> 181 unique case_ids; 171 solved rows -> 167 unique solved case_ids; all 4 duplicate rows tie identically under W128 ON/OFF).",
+      "historical_reports_mutated": false
+    },
+    "recomputed_by_pool": {
+      "development_185": {
+        "compared_arms": [
+          "B7b_CPSEQ_Rel98 (W128=ON)",
+          "B7c_CPSEQ_NoW128_Rel98 (W128=OFF)"
+        ],
+        "csisv_parity_verified": true,
+        "common_solved_rows": 171,
+        "common_solved_unique_case_ids": 167,
+        "duplicate_solved_case_ids": [
+          "P75_21_int_sq_pyr",
+          "P75_24_int_regtri",
+          "P75_25_int_rect_pyr",
+          "P75_29_sec_cube_construct"
+        ],
+        "stage_a_fp_wtl": {
+          "wins_x_lt_y": 0,
+          "ties": 171,
+          "losses_x_gt_y": 0
+        },
+        "total_expanded_mean_on": 22.4327,
+        "total_expanded_mean_off": 28.7544,
+        "stage_b_post_fp_mean_on": 19.3158,
+        "stage_b_post_fp_mean_off": 25.6374,
+        "total_expanded_wtl": {
+          "wins_x_lt_y": 12,
+          "ties": 159,
+          "losses_x_gt_y": 0
+        },
+        "stage_b_post_fp_wtl": {
+          "wins_x_lt_y": 12,
+          "ties": 159,
+          "losses_x_gt_y": 0
+        },
+        "dedup_unique_id_wtl": {
+          "wins_x_lt_y": 12,
+          "ties": 155,
+          "losses_x_gt_y": 0
+        },
+        "dedup_unique_id_tot_mean_on": 22.8743,
+        "dedup_unique_id_tot_mean_off": 29.3473,
+        "wilcoxon_signed_rank": {
+          "n_total": 171,
+          "n_nonzero": 12,
+          "wins_x_lt_y": 12,
+          "ties": 159,
+          "losses_x_gt_y": 0,
+          "w_plus": 0,
+          "w_minus": 78.0,
+          "p_value": 0.000488281,
+          "method": "exact_dp"
+        },
+        "paired_rank_biserial": -1.0,
+        "changed_cases": [
+          {
+            "case_id": "P75_04_dpp_regsq",
+            "fp": 2,
+            "tot_w128_on": 132,
+            "tot_w128_off": 207,
+            "post_fp_w128_on": 130,
+            "post_fp_w128_off": 205,
+            "tot_delta": -75
+          },
+          {
+            "case_id": "P75_46_mg_cuboid",
+            "fp": 5,
+            "tot_w128_on": 133,
+            "tot_w128_off": 250,
+            "post_fp_w128_on": 128,
+            "post_fp_w128_off": 245,
+            "tot_delta": -117
+          },
+          {
+            "case_id": "P75_47_mg_rtri",
+            "fp": 9,
+            "tot_w128_on": 137,
+            "tot_w128_off": 250,
+            "post_fp_w128_on": 128,
+            "post_fp_w128_off": 241,
+            "tot_delta": -113
+          },
+          {
+            "case_id": "P75_67_m0_cuboid_vol",
+            "fp": 2,
+            "tot_w128_on": 130,
+            "tot_w128_off": 235,
+            "post_fp_w128_on": 128,
+            "post_fp_w128_off": 233,
+            "tot_delta": -105
+          },
+          {
+            "case_id": "S2_22_cuboid236_prism_volume",
+            "fp": 2,
+            "tot_w128_on": 130,
+            "tot_w128_off": 235,
+            "post_fp_w128_on": 128,
+            "post_fp_w128_off": 233,
+            "tot_delta": -105
+          },
+          {
+            "case_id": "S2_31_cuboid236_multigoal_vol_diag",
+            "fp": 3,
+            "tot_w128_on": 131,
+            "tot_w128_off": 250,
+            "post_fp_w128_on": 128,
+            "post_fp_w128_off": 247,
+            "tot_delta": -119
+          },
+          {
+            "case_id": "ENT_OBLIQUE_PRISM",
+            "fp": 3,
+            "tot_w128_on": 135,
+            "tot_w128_off": 146,
+            "post_fp_w128_on": 132,
+            "post_fp_w128_off": 143,
+            "tot_delta": -11
+          },
+          {
+            "case_id": "ENT_CUBE",
+            "fp": 2,
+            "tot_w128_on": 130,
+            "tot_w128_off": 235,
+            "post_fp_w128_on": 128,
+            "post_fp_w128_off": 233,
+            "tot_delta": -105
+          },
+          {
+            "case_id": "ENT_RECT_BOX",
+            "fp": 2,
+            "tot_w128_on": 130,
+            "tot_w128_off": 235,
+            "post_fp_w128_on": 128,
+            "post_fp_w128_off": 233,
+            "tot_delta": -105
+          },
+          {
+            "case_id": "QTY_FACE_AREA",
+            "fp": 2,
+            "tot_w128_on": 130,
+            "tot_w128_off": 235,
+            "post_fp_w128_on": 128,
+            "post_fp_w128_off": 233,
+            "tot_delta": -105
+          },
+          {
+            "case_id": "SYNC_H01",
+            "fp": 2,
+            "tot_w128_on": 230,
+            "tot_w128_off": 250,
+            "post_fp_w128_on": 228,
+            "post_fp_w128_off": 248,
+            "tot_delta": -20
+          },
+          {
+            "case_id": "SYNC_H03",
+            "fp": 2,
+            "tot_w128_on": 130,
+            "tot_w128_off": 231,
+            "post_fp_w128_on": 128,
+            "post_fp_w128_off": 229,
+            "tot_delta": -101
+          }
+        ]
+      },
+      "Holdout150": {
+        "compared_arms": [
+          "B7b_CPSEQ_Rel98 (W128=ON)",
+          "B7c_CPSEQ_NoW128_Rel98 (W128=OFF)"
+        ],
+        "csisv_parity_verified": true,
+        "common_solved_rows": 120,
+        "common_solved_unique_case_ids": 120,
+        "duplicate_solved_case_ids": [],
+        "stage_a_fp_wtl": {
+          "wins_x_lt_y": 0,
+          "ties": 120,
+          "losses_x_gt_y": 0
+        },
+        "total_expanded_mean_on": 12.9,
+        "total_expanded_mean_off": 12.9,
+        "stage_b_post_fp_mean_on": 7.2583,
+        "stage_b_post_fp_mean_off": 7.2583,
+        "total_expanded_wtl": {
+          "wins_x_lt_y": 0,
+          "ties": 120,
+          "losses_x_gt_y": 0
+        },
+        "stage_b_post_fp_wtl": {
+          "wins_x_lt_y": 0,
+          "ties": 120,
+          "losses_x_gt_y": 0
+        },
+        "dedup_unique_id_wtl": {
+          "wins_x_lt_y": 0,
+          "ties": 120,
+          "losses_x_gt_y": 0
+        },
+        "dedup_unique_id_tot_mean_on": 12.9,
+        "dedup_unique_id_tot_mean_off": 12.9,
+        "wilcoxon_signed_rank": {
+          "n_total": 120,
+          "n_nonzero": 0,
+          "wins_x_lt_y": 0,
+          "ties": 120,
+          "losses_x_gt_y": 0,
+          "w_plus": 0.0,
+          "w_minus": 0.0,
+          "p_value": 1.0,
+          "method": "degenerate_all_zero"
+        },
+        "paired_rank_biserial": null,
+        "changed_cases": []
+      },
+      "Fresh64": {
+        "compared_arms": [
+          "B7b_CPSEQ_Rel98 (W128=ON)",
+          "B7c_CPSEQ_NoW128_Rel98 (W128=OFF)"
+        ],
+        "csisv_parity_verified": true,
+        "common_solved_rows": 52,
+        "common_solved_unique_case_ids": 52,
+        "duplicate_solved_case_ids": [],
+        "stage_a_fp_wtl": {
+          "wins_x_lt_y": 0,
+          "ties": 52,
+          "losses_x_gt_y": 0
+        },
+        "total_expanded_mean_on": 8.2308,
+        "total_expanded_mean_off": 8.2308,
+        "stage_b_post_fp_mean_on": 4.4808,
+        "stage_b_post_fp_mean_off": 4.4808,
+        "total_expanded_wtl": {
+          "wins_x_lt_y": 0,
+          "ties": 52,
+          "losses_x_gt_y": 0
+        },
+        "stage_b_post_fp_wtl": {
+          "wins_x_lt_y": 0,
+          "ties": 52,
+          "losses_x_gt_y": 0
+        },
+        "dedup_unique_id_wtl": {
+          "wins_x_lt_y": 0,
+          "ties": 52,
+          "losses_x_gt_y": 0
+        },
+        "dedup_unique_id_tot_mean_on": 8.2308,
+        "dedup_unique_id_tot_mean_off": 8.2308,
+        "wilcoxon_signed_rank": {
+          "n_total": 52,
+          "n_nonzero": 0,
+          "wins_x_lt_y": 0,
+          "ties": 52,
+          "losses_x_gt_y": 0,
+          "w_plus": 0.0,
+          "w_minus": 0.0,
+          "p_value": 1.0,
+          "method": "degenerate_all_zero"
+        },
+        "paired_rank_biserial": null,
+        "changed_cases": []
+      },
+      "Fresh38_planner": {
+        "compared_arms": [
+          "B7b_CPSEQ_Rel98 (W128=ON)",
+          "B7c_CPSEQ_NoW128_Rel98 (W128=OFF)"
+        ],
+        "csisv_parity_verified": true,
+        "common_solved_rows": 28,
+        "common_solved_unique_case_ids": 28,
+        "duplicate_solved_case_ids": [],
+        "stage_a_fp_wtl": {
+          "wins_x_lt_y": 0,
+          "ties": 28,
+          "losses_x_gt_y": 0
+        },
+        "total_expanded_mean_on": 73.4286,
+        "total_expanded_mean_off": 113.0714,
+        "stage_b_post_fp_mean_on": 69.3929,
+        "stage_b_post_fp_mean_off": 109.0357,
+        "total_expanded_wtl": {
+          "wins_x_lt_y": 10,
+          "ties": 18,
+          "losses_x_gt_y": 0
+        },
+        "stage_b_post_fp_wtl": {
+          "wins_x_lt_y": 10,
+          "ties": 18,
+          "losses_x_gt_y": 0
+        },
+        "dedup_unique_id_wtl": {
+          "wins_x_lt_y": 10,
+          "ties": 18,
+          "losses_x_gt_y": 0
+        },
+        "dedup_unique_id_tot_mean_on": 73.4286,
+        "dedup_unique_id_tot_mean_off": 113.0714,
+        "wilcoxon_signed_rank": {
+          "n_total": 28,
+          "n_nonzero": 10,
+          "wins_x_lt_y": 10,
+          "ties": 18,
+          "losses_x_gt_y": 0,
+          "w_plus": 0,
+          "w_minus": 55.0,
+          "p_value": 0.00195312,
+          "method": "exact_dp"
+        },
+        "paired_rank_biserial": -1.0,
+        "changed_cases": [
+          {
+            "case_id": "SB_F2_CUBOID_VOL_1",
+            "fp": 2,
+            "tot_w128_on": 130,
+            "tot_w128_off": 235,
+            "post_fp_w128_on": 128,
+            "post_fp_w128_off": 233,
+            "tot_delta": -105
+          },
+          {
+            "case_id": "SB_F2_CUBOID_VOL_2",
+            "fp": 2,
+            "tot_w128_on": 130,
+            "tot_w128_off": 235,
+            "post_fp_w128_on": 128,
+            "post_fp_w128_off": 233,
+            "tot_delta": -105
+          },
+          {
+            "case_id": "SB_F2_CUBOID_VOL_3",
+            "fp": 2,
+            "tot_w128_on": 130,
+            "tot_w128_off": 235,
+            "post_fp_w128_on": 128,
+            "post_fp_w128_off": 233,
+            "tot_delta": -105
+          },
+          {
+            "case_id": "SB_F2_CUBOID_VOL_4",
+            "fp": 2,
+            "tot_w128_on": 130,
+            "tot_w128_off": 235,
+            "post_fp_w128_on": 128,
+            "post_fp_w128_off": 233,
+            "tot_delta": -105
+          },
+          {
+            "case_id": "SB_F3_MG_CUBOID_1",
+            "fp": 5,
+            "tot_w128_on": 133,
+            "tot_w128_off": 250,
+            "post_fp_w128_on": 128,
+            "post_fp_w128_off": 245,
+            "tot_delta": -117
+          },
+          {
+            "case_id": "SB_F3_MG_CUBOID_2",
+            "fp": 5,
+            "tot_w128_on": 133,
+            "tot_w128_off": 250,
+            "post_fp_w128_on": 128,
+            "post_fp_w128_off": 245,
+            "tot_delta": -117
+          },
+          {
+            "case_id": "SB_F3_MG_CUBOID_3",
+            "fp": 5,
+            "tot_w128_on": 133,
+            "tot_w128_off": 250,
+            "post_fp_w128_on": 128,
+            "post_fp_w128_off": 245,
+            "tot_delta": -117
+          },
+          {
+            "case_id": "SB_F4_MG_RTRI_1",
+            "fp": 9,
+            "tot_w128_on": 137,
+            "tot_w128_off": 250,
+            "post_fp_w128_on": 128,
+            "post_fp_w128_off": 241,
+            "tot_delta": -113
+          },
+          {
+            "case_id": "SB_F4_MG_RTRI_2",
+            "fp": 9,
+            "tot_w128_on": 137,
+            "tot_w128_off": 250,
+            "post_fp_w128_on": 128,
+            "post_fp_w128_off": 241,
+            "tot_delta": -113
+          },
+          {
+            "case_id": "SB_F4_MG_RTRI_3",
+            "fp": 9,
+            "tot_w128_on": 137,
+            "tot_w128_off": 250,
+            "post_fp_w128_on": 128,
+            "post_fp_w128_off": 241,
+            "tot_delta": -113
+          }
+        ]
+      },
+      "CSISV_Fresh48": {
+        "compared_arms": [
+          "B7b_CPSEQ_Rel98 (W128=ON)",
+          "B7c_CPSEQ_NoW128_Rel98 (W128=OFF)"
+        ],
+        "csisv_parity_verified": true,
+        "common_solved_rows": 42,
+        "common_solved_unique_case_ids": 42,
+        "duplicate_solved_case_ids": [],
+        "stage_a_fp_wtl": {
+          "wins_x_lt_y": 0,
+          "ties": 42,
+          "losses_x_gt_y": 0
+        },
+        "total_expanded_mean_on": 7.381,
+        "total_expanded_mean_off": 7.381,
+        "stage_b_post_fp_mean_on": 3.3571,
+        "stage_b_post_fp_mean_off": 3.3571,
+        "total_expanded_wtl": {
+          "wins_x_lt_y": 0,
+          "ties": 42,
+          "losses_x_gt_y": 0
+        },
+        "stage_b_post_fp_wtl": {
+          "wins_x_lt_y": 0,
+          "ties": 42,
+          "losses_x_gt_y": 0
+        },
+        "dedup_unique_id_wtl": {
+          "wins_x_lt_y": 0,
+          "ties": 42,
+          "losses_x_gt_y": 0
+        },
+        "dedup_unique_id_tot_mean_on": 7.381,
+        "dedup_unique_id_tot_mean_off": 7.381,
+        "wilcoxon_signed_rank": {
+          "n_total": 42,
+          "n_nonzero": 0,
+          "wins_x_lt_y": 0,
+          "ties": 42,
+          "losses_x_gt_y": 0,
+          "w_plus": 0.0,
+          "w_minus": 0.0,
+          "p_value": 1.0,
+          "method": "degenerate_all_zero"
+        },
+        "paired_rank_biserial": null,
+        "changed_cases": []
+      }
+    }
+  },
+  "a4_method_equivalence_discrepancy": {
+    "total_pairs": 37,
+    "evaluation_role_separation": {
+      "pre_fix_historical_eval": "35/37 (0.9459) subtype, 35/37 (0.9459) binary (2 pre-fix false splits)",
+      "post_fix_regression_check": "36/37 (0.9730) subtype, 37/37 (1.0000) binary (0 false splits, 0 false merges)",
+      "caveat": "Since the 37-pair benchmark informed validation of the _COMMUTATIVE_SLOTS_V2 fix, post-fix 36/37 and 37/37 must be labeled post-fix regression under INTERNAL_MATHEMATICAL_ADJUDICATION, NOT external blind accuracy."
+    },
+    "binary_confusion_matrix_post": {
+      "DISTINCT -> DISTINCT": 17,
+      "EQUIVALENT -> EQUIVALENT": 20
+    },
+    "binary_confusion_matrix_pre": {
+      "DISTINCT -> DISTINCT": 17,
+      "EQUIVALENT -> DISTINCT": 1,
+      "EQUIVALENT -> EQUIVALENT": 19
+    },
+    "subtype_confusion_matrix_post": {
+      "EQUIVALENT_AUXILIARY_PERMUTATION -> EQUIVALENT_AUXILIARY_PERMUTATION": 8,
+      "GENUINELY_DISTINCT_METHOD -> GENUINELY_DISTINCT_METHOD": 17,
+      "IDENTICAL_CORE_METHOD -> IDENTICAL_CORE_METHOD": 4,
+      "TRIVIAL_REORDERING -> IDENTICAL_CORE_METHOD": 1,
+      "TRIVIAL_REORDERING -> TRIVIAL_REORDERING": 7
+    },
+    "subtype_confusion_matrix_pre": {
+      "EQUIVALENT_AUXILIARY_PERMUTATION -> EQUIVALENT_AUXILIARY_PERMUTATION": 8,
+      "GENUINELY_DISTINCT_METHOD -> GENUINELY_DISTINCT_METHOD": 17,
+      "IDENTICAL_CORE_METHOD -> IDENTICAL_CORE_METHOD": 4,
+      "TRIVIAL_REORDERING -> GENUINELY_DISTINCT_METHOD": 1,
+      "TRIVIAL_REORDERING -> IDENTICAL_CORE_METHOD": 1,
+      "TRIVIAL_REORDERING -> TRIVIAL_REORDERING": 6
+    },
+    "pre_fix_false_splits": [
+      "CP_EQ_07_comm_twoline_perp_2"
+    ],
+    "pre_fix_false_merges": [],
+    "post_fix_false_splits": [],
+    "post_fix_false_merges": [],
+    "post_fix_subtype_mismatches": [
+      {
+        "pair_id": "CP_EQ_05_comm_centroid_3pts",
+        "category": "commutative_slot_reordering",
+        "gold": "TRIVIAL_REORDERING",
+        "pre_fix_pred": "IDENTICAL_CORE_METHOD",
+        "post_fix_pred": "IDENTICAL_CORE_METHOD",
+        "binary_gold": "EQUIVALENT",
+        "binary_pred": "EQUIVALENT",
+        "rationale": "Cyclic permutation of centroid vertices"
+      }
+    ],
+    "per_pair_audit": [
+      {
+        "pair_id": "CP_EQ_01_id_angle_proj",
+        "category": "identical_core_method",
+        "gold": "IDENTICAL_CORE_METHOD",
+        "pre_fix_pred": "IDENTICAL_CORE_METHOD",
+        "post_fix_pred": "IDENTICAL_CORE_METHOD",
+        "binary_correct_post": true,
+        "subtype_exact_post": true
+      },
+      {
+        "pair_id": "CP_EQ_02_id_circumcenter",
+        "category": "identical_core_method",
+        "gold": "IDENTICAL_CORE_METHOD",
+        "pre_fix_pred": "IDENTICAL_CORE_METHOD",
+        "post_fix_pred": "IDENTICAL_CORE_METHOD",
+        "binary_correct_post": true,
+        "subtype_exact_post": true
+      },
+      {
+        "pair_id": "CP_EQ_03_id_perp_cut",
+        "category": "identical_core_method",
+        "gold": "IDENTICAL_CORE_METHOD",
+        "pre_fix_pred": "IDENTICAL_CORE_METHOD",
+        "post_fix_pred": "IDENTICAL_CORE_METHOD",
+        "binary_correct_post": true,
+        "subtype_exact_post": true
+      },
+      {
+        "pair_id": "CP_EQ_04_id_par_transfer",
+        "category": "identical_core_method",
+        "gold": "IDENTICAL_CORE_METHOD",
+        "pre_fix_pred": "IDENTICAL_CORE_METHOD",
+        "post_fix_pred": "IDENTICAL_CORE_METHOD",
+        "binary_correct_post": true,
+        "subtype_exact_post": true
+      },
+      {
+        "pair_id": "CP_EQ_05_comm_centroid_3pts",
+        "category": "commutative_slot_reordering",
+        "gold": "TRIVIAL_REORDERING",
+        "pre_fix_pred": "IDENTICAL_CORE_METHOD",
+        "post_fix_pred": "IDENTICAL_CORE_METHOD",
+        "binary_correct_post": true,
+        "subtype_exact_post": false
+      },
+      {
+        "pair_id": "CP_EQ_06_comm_perp_bisector_edge",
+        "category": "commutative_slot_reordering",
+        "gold": "TRIVIAL_REORDERING",
+        "pre_fix_pred": "TRIVIAL_REORDERING",
+        "post_fix_pred": "TRIVIAL_REORDERING",
+        "binary_correct_post": true,
+        "subtype_exact_post": true
+      },
+      {
+        "pair_id": "CP_EQ_07_comm_twoline_perp_2",
+        "category": "commutative_slot_reordering",
+        "gold": "TRIVIAL_REORDERING",
+        "pre_fix_pred": "GENUINELY_DISTINCT_METHOD",
+        "post_fix_pred": "TRIVIAL_REORDERING",
+        "binary_correct_post": true,
+        "subtype_exact_post": true
+      },
+      {
+        "pair_id": "CP_EQ_08_comm_skew_cp",
+        "category": "commutative_slot_reordering",
+        "gold": "TRIVIAL_REORDERING",
+        "pre_fix_pred": "TRIVIAL_REORDERING",
+        "post_fix_pred": "TRIVIAL_REORDERING",
+        "binary_correct_post": true,
+        "subtype_exact_post": true
+      },
+      {
+        "pair_id": "CP_EQ_09_indep_seg_proj",
+        "category": "independent_step_permutation",
+        "gold": "TRIVIAL_REORDERING",
+        "pre_fix_pred": "TRIVIAL_REORDERING",
+        "post_fix_pred": "TRIVIAL_REORDERING",
+        "binary_correct_post": true,
+        "subtype_exact_post": true
+      },
+      {
+        "pair_id": "CP_EQ_10_indep_mid_line",
+        "category": "independent_step_permutation",
+        "gold": "TRIVIAL_REORDERING",
+        "pre_fix_pred": "TRIVIAL_REORDERING",
+        "post_fix_pred": "TRIVIAL_REORDERING",
+        "binary_correct_post": true,
+        "subtype_exact_post": true
+      },
+      {
+        "pair_id": "CP_EQ_11_indep_pl3_circum",
+        "category": "independent_step_permutation",
+        "gold": "TRIVIAL_REORDERING",
+        "pre_fix_pred": "TRIVIAL_REORDERING",
+        "post_fix_pred": "TRIVIAL_REORDERING",
+        "binary_correct_post": true,
+        "subtype_exact_post": true
+      },
+      {
+        "pair_id": "CP_EQ_12_indep_orthocenter_sec",
+        "category": "independent_step_permutation",
+        "gold": "TRIVIAL_REORDERING",
+        "pre_fix_pred": "TRIVIAL_REORDERING",
+        "post_fix_pred": "TRIVIAL_REORDERING",
+        "binary_correct_post": true,
+        "subtype_exact_post": true
+      },
+      {
+        "pair_id": "CP_EQ_13_aux_mid_QR_vs_QN",
+        "category": "equivalent_auxiliary_point_role_permutation",
+        "gold": "EQUIVALENT_AUXILIARY_PERMUTATION",
+        "pre_fix_pred": "EQUIVALENT_AUXILIARY_PERMUTATION",
+        "post_fix_pred": "EQUIVALENT_AUXILIARY_PERMUTATION",
+        "binary_correct_post": true,
+        "subtype_exact_post": true
+      },
+      {
+        "pair_id": "CP_EQ_14_aux_proj_f1_R_vs_M",
+        "category": "equivalent_auxiliary_point_role_permutation",
+        "gold": "EQUIVALENT_AUXILIARY_PERMUTATION",
+        "pre_fix_pred": "EQUIVALENT_AUXILIARY_PERMUTATION",
+        "post_fix_pred": "EQUIVALENT_AUXILIARY_PERMUTATION",
+        "binary_correct_post": true,
+        "subtype_exact_post": true
+      },
+      {
+        "pair_id": "CP_EQ_15_aux_line_perp_R_vs_M",
+        "category": "equivalent_auxiliary_point_role_permutation",
+        "gold": "EQUIVALENT_AUXILIARY_PERMUTATION",
+        "pre_fix_pred": "EQUIVALENT_AUXILIARY_PERMUTATION",
+        "post_fix_pred": "EQUIVALENT_AUXILIARY_PERMUTATION",
+        "binary_correct_post": true,
+        "subtype_exact_post": true
+      },
+      {
+        "pair_id": "CP_EQ_16_aux_perp_plane_R_vs_M",
+        "category": "equivalent_auxiliary_point_role_permutation",
+        "gold": "EQUIVALENT_AUXILIARY_PERMUTATION",
+        "pre_fix_pred": "EQUIVALENT_AUXILIARY_PERMUTATION",
+        "post_fix_pred": "EQUIVALENT_AUXILIARY_PERMUTATION",
+        "binary_correct_post": true,
+        "subtype_exact_post": true
+      },
+      {
+        "pair_id": "CP_EQ_17_fam_normalcut_vs_3perp",
+        "category": "genuinely_distinct_theorem_family",
+        "gold": "GENUINELY_DISTINCT_METHOD",
+        "pre_fix_pred": "GENUINELY_DISTINCT_METHOD",
+        "post_fix_pred": "GENUINELY_DISTINCT_METHOD",
+        "binary_correct_post": true,
+        "subtype_exact_post": true
+      },
+      {
+        "pair_id": "CP_EQ_18_fam_circum_vs_orthocenter",
+        "category": "genuinely_distinct_theorem_family",
+        "gold": "GENUINELY_DISTINCT_METHOD",
+        "pre_fix_pred": "GENUINELY_DISTINCT_METHOD",
+        "post_fix_pred": "GENUINELY_DISTINCT_METHOD",
+        "binary_correct_post": true,
+        "subtype_exact_post": true
+      },
+      {
+        "pair_id": "CP_EQ_19_fam_parplane_vs_interline",
+        "category": "genuinely_distinct_theorem_family",
+        "gold": "GENUINELY_DISTINCT_METHOD",
+        "pre_fix_pred": "GENUINELY_DISTINCT_METHOD",
+        "post_fix_pred": "GENUINELY_DISTINCT_METHOD",
+        "binary_correct_post": true,
+        "subtype_exact_post": true
+      },
+      {
+        "pair_id": "CP_EQ_20_fam_dihedral_vs_par_transfer",
+        "category": "genuinely_distinct_theorem_family",
+        "gold": "GENUINELY_DISTINCT_METHOD",
+        "pre_fix_pred": "GENUINELY_DISTINCT_METHOD",
+        "post_fix_pred": "GENUINELY_DISTINCT_METHOD",
+        "binary_correct_post": true,
+        "subtype_exact_post": true
+      },
+      {
+        "pair_id": "CP_EQ_21_fam_two_line_vs_common_perp",
+        "category": "genuinely_distinct_theorem_family",
+        "gold": "GENUINELY_DISTINCT_METHOD",
+        "pre_fix_pred": "GENUINELY_DISTINCT_METHOD",
+        "post_fix_pred": "GENUINELY_DISTINCT_METHOD",
+        "binary_correct_post": true,
+        "subtype_exact_post": true
+      },
+      {
+        "pair_id": "CP_EQ_22_noncomm_par_swap",
+        "category": "genuinely_distinct_noncommutative_slot_swap",
+        "gold": "GENUINELY_DISTINCT_METHOD",
+        "pre_fix_pred": "GENUINELY_DISTINCT_METHOD",
+        "post_fix_pred": "GENUINELY_DISTINCT_METHOD",
+        "binary_correct_post": true,
+        "subtype_exact_post": true
+      },
+      {
+        "pair_id": "CP_EQ_23_noncomm_twoline_line_vs_planar",
+        "category": "genuinely_distinct_noncommutative_slot_swap",
+        "gold": "GENUINELY_DISTINCT_METHOD",
+        "pre_fix_pred": "GENUINELY_DISTINCT_METHOD",
+        "post_fix_pred": "GENUINELY_DISTINCT_METHOD",
+        "binary_correct_post": true,
+        "subtype_exact_post": true
+      },
+      {
+        "pair_id": "CP_EQ_24_noncomm_project_diff_plane",
+        "category": "genuinely_distinct_noncommutative_slot_swap",
+        "gold": "GENUINELY_DISTINCT_METHOD",
+        "pre_fix_pred": "GENUINELY_DISTINCT_METHOD",
+        "post_fix_pred": "GENUINELY_DISTINCT_METHOD",
+        "binary_correct_post": true,
+        "subtype_exact_post": true
+      },
+      {
+        "pair_id": "CP_EQ_25_noncomm_intersect_coplanar_vs_skew",
+        "category": "genuinely_distinct_noncommutative_slot_swap",
+        "gold": "GENUINELY_DISTINCT_METHOD",
+        "pre_fix_pred": "GENUINELY_DISTINCT_METHOD",
+        "post_fix_pred": "GENUINELY_DISTINCT_METHOD",
+        "binary_correct_post": true,
+        "subtype_exact_post": true
+      },
+      {
+        "pair_id": "CP_EQ_26_depth_1_vs_2_intersect",
+        "category": "genuinely_distinct_dag_depth_or_chain",
+        "gold": "GENUINELY_DISTINCT_METHOD",
+        "pre_fix_pred": "GENUINELY_DISTINCT_METHOD",
+        "post_fix_pred": "GENUINELY_DISTINCT_METHOD",
+        "binary_correct_post": true,
+        "subtype_exact_post": true
+      },
+      {
+        "pair_id": "CP_EQ_27_depth_mid_vs_diag_intersect",
+        "category": "genuinely_distinct_dag_depth_or_chain",
+        "gold": "GENUINELY_DISTINCT_METHOD",
+        "pre_fix_pred": "GENUINELY_DISTINCT_METHOD",
+        "post_fix_pred": "GENUINELY_DISTINCT_METHOD",
+        "binary_correct_post": true,
+        "subtype_exact_post": true
+      },
+      {
+        "pair_id": "CP_EQ_28_depth_2_vs_3_dihedral",
+        "category": "genuinely_distinct_dag_depth_or_chain",
+        "gold": "GENUINELY_DISTINCT_METHOD",
+        "pre_fix_pred": "GENUINELY_DISTINCT_METHOD",
+        "post_fix_pred": "GENUINELY_DISTINCT_METHOD",
+        "binary_correct_post": true,
+        "subtype_exact_post": true
+      },
+      {
+        "pair_id": "CP_EQ_29_depth_1_vs_3_perp",
+        "category": "genuinely_distinct_dag_depth_or_chain",
+        "gold": "GENUINELY_DISTINCT_METHOD",
+        "pre_fix_pred": "GENUINELY_DISTINCT_METHOD",
+        "post_fix_pred": "GENUINELY_DISTINCT_METHOD",
+        "binary_correct_post": true,
+        "subtype_exact_post": true
+      },
+      {
+        "pair_id": "CP_EQ_REAL_DIST_1_BASE_RHOMBUS",
+        "category": "real_multiplan_distinct_family",
+        "gold": "GENUINELY_DISTINCT_METHOD",
+        "pre_fix_pred": "GENUINELY_DISTINCT_METHOD",
+        "post_fix_pred": "GENUINELY_DISTINCT_METHOD",
+        "binary_correct_post": true,
+        "subtype_exact_post": true
+      },
+      {
+        "pair_id": "CP_EQ_REAL_DIST_2_ENT_TETRAHEDRON",
+        "category": "real_multiplan_distinct_family",
+        "gold": "GENUINELY_DISTINCT_METHOD",
+        "pre_fix_pred": "GENUINELY_DISTINCT_METHOD",
+        "post_fix_pred": "GENUINELY_DISTINCT_METHOD",
+        "binary_correct_post": true,
+        "subtype_exact_post": true
+      },
+      {
+        "pair_id": "CP_EQ_REAL_DIST_3_GOAL_ANGLE_TRIG_COS",
+        "category": "real_multiplan_distinct_family",
+        "gold": "GENUINELY_DISTINCT_METHOD",
+        "pre_fix_pred": "GENUINELY_DISTINCT_METHOD",
+        "post_fix_pred": "GENUINELY_DISTINCT_METHOD",
+        "binary_correct_post": true,
+        "subtype_exact_post": true
+      },
+      {
+        "pair_id": "CP_EQ_REAL_SAME_1_GOAL_DIST_LINE_PLANE",
+        "category": "real_multiplan_same_family_redundant",
+        "gold": "EQUIVALENT_AUXILIARY_PERMUTATION",
+        "pre_fix_pred": "EQUIVALENT_AUXILIARY_PERMUTATION",
+        "post_fix_pred": "EQUIVALENT_AUXILIARY_PERMUTATION",
+        "binary_correct_post": true,
+        "subtype_exact_post": true
+      },
+      {
+        "pair_id": "CP_EQ_REAL_DIST_4_GOAL_MULTI_3",
+        "category": "real_multiplan_distinct_family",
+        "gold": "GENUINELY_DISTINCT_METHOD",
+        "pre_fix_pred": "GENUINELY_DISTINCT_METHOD",
+        "post_fix_pred": "GENUINELY_DISTINCT_METHOD",
+        "binary_correct_post": true,
+        "subtype_exact_post": true
+      },
+      {
+        "pair_id": "CP_EQ_REAL_SAME_2_P75_36_aux_lp_cuboid",
+        "category": "real_multiplan_same_family_redundant",
+        "gold": "EQUIVALENT_AUXILIARY_PERMUTATION",
+        "pre_fix_pred": "EQUIVALENT_AUXILIARY_PERMUTATION",
+        "post_fix_pred": "EQUIVALENT_AUXILIARY_PERMUTATION",
+        "binary_correct_post": true,
+        "subtype_exact_post": true
+      },
+      {
+        "pair_id": "CP_EQ_REAL_SAME_3_P75_37_aux_lp_sq",
+        "category": "real_multiplan_same_family_redundant",
+        "gold": "EQUIVALENT_AUXILIARY_PERMUTATION",
+        "pre_fix_pred": "EQUIVALENT_AUXILIARY_PERMUTATION",
+        "post_fix_pred": "EQUIVALENT_AUXILIARY_PERMUTATION",
+        "binary_correct_post": true,
+        "subtype_exact_post": true
+      },
+      {
+        "pair_id": "CP_EQ_REAL_SAME_4_P75_38_aux_planes_cube",
+        "category": "real_multiplan_same_family_redundant",
+        "gold": "EQUIVALENT_AUXILIARY_PERMUTATION",
+        "pre_fix_pred": "EQUIVALENT_AUXILIARY_PERMUTATION",
+        "post_fix_pred": "EQUIVALENT_AUXILIARY_PERMUTATION",
+        "binary_correct_post": true,
+        "subtype_exact_post": true
+      }
+    ]
+  },
+  "a5_statistical_claims_correction": {
+    "p_holm_audit": {
+      "cpseq_master_q31_statement": "claimed p_Holm < 1e-6 across Holdout150, Fresh38, and Fresh56",
+      "actual_finding": "p_Holm < 1e-6 holds ONLY for case-level Stage-A Wilcoxon on development_185 (C1=1.02e-13, C3=9.31e-7) and Holdout150 (C1=9.83e-13, C2=5.40e-8, C3=9.06e-12, C4=1.18e-10). It does NOT hold on Fresh38_planner (min p_Holm = 3.24e-4; C2=0.156 non-sig), Fresh56 (min p_Holm = 1.46e-3; vs B4b = 0.5 non-sig), total_expanded (Fresh56 p_Holm >= 0.375), or cluster-level permutation tests on Holdout150 (min p_Holm = 0.03125 across 13 clusters).",
+      "f3_pool_holm_matrix": {
+        "development_185": {
+          "C1_CPSEQ_M0_vs_HeuristicDisabled": {
+            "common_solved": 171,
+            "wilcoxon_p_holm": 1.01557e-13,
+            "cluster_perm_p_holm": 0.00079992,
+            "cliffs_delta_unpaired": -0.2758,
+            "paired_rank_biserial": -1.0,
+            "wilcoxon_p_holm_lt_1e_6": true
+          },
+          "C2_CPSEQ_StrategyAware_M0_vs_Reconciled_M0": {
+            "common_solved": 171,
+            "wilcoxon_p_holm": 1.317e-05,
+            "cluster_perm_p_holm": 0.00079992,
+            "cliffs_delta_unpaired": -0.1114,
+            "paired_rank_biserial": -0.9356,
+            "wilcoxon_p_holm_lt_1e_6": false
+          },
+          "C3_Rel98_on_Reconciled_W128": {
+            "common_solved": 171,
+            "wilcoxon_p_holm": 9.31098e-07,
+            "cluster_perm_p_holm": 0.00079992,
+            "cliffs_delta_unpaired": -0.1167,
+            "paired_rank_biserial": -1.0,
+            "wilcoxon_p_holm_lt_1e_6": true
+          },
+          "C4_Rel98_on_CPSEQ": {
+            "common_solved": 171,
+            "wilcoxon_p_holm": 0.000322674,
+            "cluster_perm_p_holm": 0.00079992,
+            "cliffs_delta_unpaired": -0.0227,
+            "paired_rank_biserial": -1.0,
+            "wilcoxon_p_holm_lt_1e_6": false
+          },
+          "C5_CPSEQ_Rel98_vs_Reconciled_Rel98": {
+            "common_solved": 171,
+            "wilcoxon_p_holm": 0.276856,
+            "cluster_perm_p_holm": 0.270264,
+            "cliffs_delta_unpaired": -0.0223,
+            "paired_rank_biserial": -0.4967,
+            "wilcoxon_p_holm_lt_1e_6": false
+          },
+          "C6_W128_Isolated_with_CPSEQ_Rel98": {
+            "common_solved": 171,
+            "wilcoxon_p_holm": 1.0,
+            "cluster_perm_p_holm": 1.0,
+            "cliffs_delta_unpaired": 0.0,
+            "paired_rank_biserial": null,
+            "wilcoxon_p_holm_lt_1e_6": false
+          },
+          "C7_Novelty_on_StratAware_Rel98": {
+            "common_solved": 171,
+            "wilcoxon_p_holm": 1.0,
+            "cluster_perm_p_holm": 1.0,
+            "cliffs_delta_unpaired": 0.0,
+            "paired_rank_biserial": null,
+            "wilcoxon_p_holm_lt_1e_6": false
+          },
+          "C8_CPSEQ_vs_Frozen_CSISV_Rel98": {
+            "common_solved": 171,
+            "wilcoxon_p_holm": 1.0,
+            "cluster_perm_p_holm": 1.0,
+            "cliffs_delta_unpaired": 0.0,
+            "paired_rank_biserial": null,
+            "wilcoxon_p_holm_lt_1e_6": false
+          }
+        },
+        "Holdout150": {
+          "C1_CPSEQ_M0_vs_HeuristicDisabled": {
+            "common_solved": 120,
+            "wilcoxon_p_holm": 9.83432e-13,
+            "cluster_perm_p_holm": 0.0546875,
+            "cliffs_delta_unpaired": -0.1837,
+            "paired_rank_biserial": -1.0,
+            "wilcoxon_p_holm_lt_1e_6": true
+          },
+          "C2_CPSEQ_StrategyAware_M0_vs_Reconciled_M0": {
+            "common_solved": 120,
+            "wilcoxon_p_holm": 5.40295e-08,
+            "cluster_perm_p_holm": 0.15625,
+            "cliffs_delta_unpaired": -0.0961,
+            "paired_rank_biserial": -1.0,
+            "wilcoxon_p_holm_lt_1e_6": true
+          },
+          "C3_Rel98_on_Reconciled_W128": {
+            "common_solved": 120,
+            "wilcoxon_p_holm": 9.05667e-12,
+            "cluster_perm_p_holm": 0.03125,
+            "cliffs_delta_unpaired": -0.1833,
+            "paired_rank_biserial": -1.0,
+            "wilcoxon_p_holm_lt_1e_6": true
+          },
+          "C4_Rel98_on_CPSEQ": {
+            "common_solved": 120,
+            "wilcoxon_p_holm": 1.17778e-10,
+            "cluster_perm_p_holm": 0.0546875,
+            "cliffs_delta_unpaired": -0.167,
+            "paired_rank_biserial": -1.0,
+            "wilcoxon_p_holm_lt_1e_6": true
+          },
+          "C5_CPSEQ_Rel98_vs_Reconciled_Rel98": {
+            "common_solved": 120,
+            "wilcoxon_p_holm": 0.00204347,
+            "cluster_perm_p_holm": 1.0,
+            "cliffs_delta_unpaired": -0.0486,
+            "paired_rank_biserial": -0.9053,
+            "wilcoxon_p_holm_lt_1e_6": false
+          },
+          "C6_W128_Isolated_with_CPSEQ_Rel98": {
+            "common_solved": 120,
+            "wilcoxon_p_holm": 1.0,
+            "cluster_perm_p_holm": 1.0,
+            "cliffs_delta_unpaired": 0.0,
+            "paired_rank_biserial": null,
+            "wilcoxon_p_holm_lt_1e_6": false
+          },
+          "C7_Novelty_on_StratAware_Rel98": {
+            "common_solved": 120,
+            "wilcoxon_p_holm": 1.0,
+            "cluster_perm_p_holm": 1.0,
+            "cliffs_delta_unpaired": 0.0,
+            "paired_rank_biserial": null,
+            "wilcoxon_p_holm_lt_1e_6": false
+          },
+          "C8_CPSEQ_vs_Frozen_CSISV_Rel98": {
+            "common_solved": 120,
+            "wilcoxon_p_holm": 1.0,
+            "cluster_perm_p_holm": 1.0,
+            "cliffs_delta_unpaired": 0.0,
+            "paired_rank_biserial": null,
+            "wilcoxon_p_holm_lt_1e_6": false
+          }
+        },
+        "Fresh64": {
+          "C1_CPSEQ_M0_vs_HeuristicDisabled": {
+            "common_solved": 52,
+            "wilcoxon_p_holm": 0.00292969,
+            "cluster_perm_p_holm": 0.00292969,
+            "cliffs_delta_unpaired": -0.0762,
+            "paired_rank_biserial": -0.9619,
+            "wilcoxon_p_holm_lt_1e_6": false
+          },
+          "C2_CPSEQ_StrategyAware_M0_vs_Reconciled_M0": {
+            "common_solved": 52,
+            "wilcoxon_p_holm": 0.0195312,
+            "cluster_perm_p_holm": 0.0195312,
+            "cliffs_delta_unpaired": -0.0488,
+            "paired_rank_biserial": -1.0,
+            "wilcoxon_p_holm_lt_1e_6": false
+          },
+          "C3_Rel98_on_Reconciled_W128": {
+            "common_solved": 52,
+            "wilcoxon_p_holm": 0.000488282,
+            "cluster_perm_p_holm": 0.000488282,
+            "cliffs_delta_unpaired": -0.1017,
+            "paired_rank_biserial": -1.0,
+            "wilcoxon_p_holm_lt_1e_6": false
+          },
+          "C4_Rel98_on_CPSEQ": {
+            "common_solved": 52,
+            "wilcoxon_p_holm": 0.00170899,
+            "cluster_perm_p_holm": 0.00170899,
+            "cliffs_delta_unpaired": -0.0732,
+            "paired_rank_biserial": -1.0,
+            "wilcoxon_p_holm_lt_1e_6": false
+          },
+          "C5_CPSEQ_Rel98_vs_Reconciled_Rel98": {
+            "common_solved": 52,
+            "wilcoxon_p_holm": 0.5,
+            "cluster_perm_p_holm": 0.5,
+            "cliffs_delta_unpaired": -0.0237,
+            "paired_rank_biserial": -1.0,
+            "wilcoxon_p_holm_lt_1e_6": false
+          },
+          "C6_W128_Isolated_with_CPSEQ_Rel98": {
+            "common_solved": 52,
+            "wilcoxon_p_holm": 1.0,
+            "cluster_perm_p_holm": 1.0,
+            "cliffs_delta_unpaired": 0.0,
+            "paired_rank_biserial": null,
+            "wilcoxon_p_holm_lt_1e_6": false
+          },
+          "C7_Novelty_on_StratAware_Rel98": {
+            "common_solved": 52,
+            "wilcoxon_p_holm": 1.0,
+            "cluster_perm_p_holm": 1.0,
+            "cliffs_delta_unpaired": 0.0,
+            "paired_rank_biserial": null,
+            "wilcoxon_p_holm_lt_1e_6": false
+          },
+          "C8_CPSEQ_vs_Frozen_CSISV_Rel98": {
+            "common_solved": 52,
+            "wilcoxon_p_holm": 1.0,
+            "cluster_perm_p_holm": 1.0,
+            "cliffs_delta_unpaired": 0.0,
+            "paired_rank_biserial": null,
+            "wilcoxon_p_holm_lt_1e_6": false
+          }
+        },
+        "Fresh38_planner": {
+          "C1_CPSEQ_M0_vs_HeuristicDisabled": {
+            "common_solved": 28,
+            "wilcoxon_p_holm": 0.000323792,
+            "cluster_perm_p_holm": 0.015625,
+            "cliffs_delta_unpaired": -0.5217,
+            "paired_rank_biserial": -1.0,
+            "wilcoxon_p_holm_lt_1e_6": false
+          },
+          "C2_CPSEQ_StrategyAware_M0_vs_Reconciled_M0": {
+            "common_solved": 28,
+            "wilcoxon_p_holm": 0.15625,
+            "cluster_perm_p_holm": 1.0,
+            "cliffs_delta_unpaired": -0.074,
+            "paired_rank_biserial": -1.0,
+            "wilcoxon_p_holm_lt_1e_6": false
+          },
+          "C3_Rel98_on_Reconciled_W128": {
+            "common_solved": 28,
+            "wilcoxon_p_holm": 0.00170899,
+            "cluster_perm_p_holm": 0.0546875,
+            "cliffs_delta_unpaired": -0.1569,
+            "paired_rank_biserial": -1.0,
+            "wilcoxon_p_holm_lt_1e_6": false
+          },
+          "C4_Rel98_on_CPSEQ": {
+            "common_solved": 28,
+            "wilcoxon_p_holm": 0.00292969,
+            "cluster_perm_p_holm": 0.09375,
+            "cliffs_delta_unpaired": -0.1135,
+            "paired_rank_biserial": -1.0,
+            "wilcoxon_p_holm_lt_1e_6": false
+          },
+          "C5_CPSEQ_Rel98_vs_Reconciled_Rel98": {
+            "common_solved": 28,
+            "wilcoxon_p_holm": 0.5,
+            "cluster_perm_p_holm": 1.0,
+            "cliffs_delta_unpaired": -0.0268,
+            "paired_rank_biserial": -1.0,
+            "wilcoxon_p_holm_lt_1e_6": false
+          },
+          "C6_W128_Isolated_with_CPSEQ_Rel98": {
+            "common_solved": 28,
+            "wilcoxon_p_holm": 1.0,
+            "cluster_perm_p_holm": 1.0,
+            "cliffs_delta_unpaired": 0.0,
+            "paired_rank_biserial": null,
+            "wilcoxon_p_holm_lt_1e_6": false
+          },
+          "C7_Novelty_on_StratAware_Rel98": {
+            "common_solved": 28,
+            "wilcoxon_p_holm": 1.0,
+            "cluster_perm_p_holm": 1.0,
+            "cliffs_delta_unpaired": 0.0,
+            "paired_rank_biserial": null,
+            "wilcoxon_p_holm_lt_1e_6": false
+          },
+          "C8_CPSEQ_vs_Frozen_CSISV_Rel98": {
+            "common_solved": 28,
+            "wilcoxon_p_holm": 1.0,
+            "cluster_perm_p_holm": 1.0,
+            "cliffs_delta_unpaired": 0.0,
+            "paired_rank_biserial": null,
+            "wilcoxon_p_holm_lt_1e_6": false
+          }
+        },
+        "CSISV_Fresh48": {
+          "C1_CPSEQ_M0_vs_HeuristicDisabled": {
+            "common_solved": 42,
+            "wilcoxon_p_holm": 0.03125,
+            "cluster_perm_p_holm": 0.125,
+            "cliffs_delta_unpaired": -0.0261,
+            "paired_rank_biserial": -1.0,
+            "wilcoxon_p_holm_lt_1e_6": false
+          },
+          "C2_CPSEQ_StrategyAware_M0_vs_Reconciled_M0": {
+            "common_solved": 42,
+            "wilcoxon_p_holm": 0.078125,
+            "cluster_perm_p_holm": 0.3125,
+            "cliffs_delta_unpaired": -0.0147,
+            "paired_rank_biserial": -1.0,
+            "wilcoxon_p_holm_lt_1e_6": false
+          },
+          "C3_Rel98_on_Reconciled_W128": {
+            "common_solved": 42,
+            "wilcoxon_p_holm": 0.0546875,
+            "cluster_perm_p_holm": 0.21875,
+            "cliffs_delta_unpaired": -0.0312,
+            "paired_rank_biserial": -1.0,
+            "wilcoxon_p_holm_lt_1e_6": false
+          },
+          "C4_Rel98_on_CPSEQ": {
+            "common_solved": 42,
+            "wilcoxon_p_holm": 0.0546875,
+            "cluster_perm_p_holm": 0.21875,
+            "cliffs_delta_unpaired": -0.0278,
+            "paired_rank_biserial": -1.0,
+            "wilcoxon_p_holm_lt_1e_6": false
+          },
+          "C5_CPSEQ_Rel98_vs_Reconciled_Rel98": {
+            "common_solved": 42,
+            "wilcoxon_p_holm": 1.0,
+            "cluster_perm_p_holm": 1.0,
+            "cliffs_delta_unpaired": -0.0062,
+            "paired_rank_biserial": -1.0,
+            "wilcoxon_p_holm_lt_1e_6": false
+          },
+          "C6_W128_Isolated_with_CPSEQ_Rel98": {
+            "common_solved": 42,
+            "wilcoxon_p_holm": 1.0,
+            "cluster_perm_p_holm": 1.0,
+            "cliffs_delta_unpaired": 0.0,
+            "paired_rank_biserial": null,
+            "wilcoxon_p_holm_lt_1e_6": false
+          },
+          "C7_Novelty_on_StratAware_Rel98": {
+            "common_solved": 42,
+            "wilcoxon_p_holm": 1.0,
+            "cluster_perm_p_holm": 1.0,
+            "cliffs_delta_unpaired": 0.0,
+            "paired_rank_biserial": null,
+            "wilcoxon_p_holm_lt_1e_6": false
+          },
+          "C8_CPSEQ_vs_Frozen_CSISV_Rel98": {
+            "common_solved": 42,
+            "wilcoxon_p_holm": 1.0,
+            "cluster_perm_p_holm": 1.0,
+            "cliffs_delta_unpaired": 0.0,
+            "paired_rank_biserial": null,
+            "wilcoxon_p_holm_lt_1e_6": false
+          }
+        }
+      },
+      "fresh56_confirmatory_holm_matrix": {
+        "CPSEQ_SELECTED_vs_B0_HeuristicDisabled": {
+          "common_solved_pos": 50,
+          "stage_a_wtl": {
+            "wins_x_lt_y": 13,
+            "ties": 37,
+            "losses_x_gt_y": 0
+          },
+          "stage_a_wilcoxon_p_holm": 0.00146485,
+          "stage_a_cluster_perm_p_holm": 0.00146485,
+          "stage_a_boot_mean_ratio": 0.5727,
+          "stage_a_boot_ci95": [
+            0.453,
+            0.7763
+          ],
+          "total_exp_wtl": {
+            "wins_x_lt_y": 5,
+            "ties": 24,
+            "losses_x_gt_y": 21
+          },
+          "total_exp_wilcoxon_p_holm": 0.772295,
+          "stage_a_p_holm_lt_1e_6": false
+        },
+        "CPSEQ_SELECTED_vs_B1_Shipped_M0": {
+          "common_solved_pos": 50,
+          "stage_a_wtl": {
+            "wins_x_lt_y": 13,
+            "ties": 37,
+            "losses_x_gt_y": 0
+          },
+          "stage_a_wilcoxon_p_holm": 0.00146485,
+          "stage_a_cluster_perm_p_holm": 0.00146485,
+          "stage_a_boot_mean_ratio": 0.7079,
+          "stage_a_boot_ci95": [
+            0.5629,
+            0.8698
+          ],
+          "total_exp_wtl": {
+            "wins_x_lt_y": 5,
+            "ties": 24,
+            "losses_x_gt_y": 21
+          },
+          "total_exp_wilcoxon_p_holm": 0.772295,
+          "stage_a_p_holm_lt_1e_6": false
+        },
+        "CPSEQ_SELECTED_vs_B2_Shipped_V5": {
+          "common_solved_pos": 50,
+          "stage_a_wtl": {
+            "wins_x_lt_y": 13,
+            "ties": 37,
+            "losses_x_gt_y": 0
+          },
+          "stage_a_wilcoxon_p_holm": 0.00146485,
+          "stage_a_cluster_perm_p_holm": 0.00146485,
+          "stage_a_boot_mean_ratio": 0.8112,
+          "stage_a_boot_ci95": [
+            0.739,
+            0.8933
+          ],
+          "total_exp_wtl": {
+            "wins_x_lt_y": 5,
+            "ties": 24,
+            "losses_x_gt_y": 21
+          },
+          "total_exp_wilcoxon_p_holm": 0.772295,
+          "stage_a_p_holm_lt_1e_6": false
+        },
+        "CPSEQ_SELECTED_vs_B4b_Reconciled_Rel98": {
+          "common_solved_pos": 50,
+          "stage_a_wtl": {
+            "wins_x_lt_y": 3,
+            "ties": 47,
+            "losses_x_gt_y": 0
+          },
+          "stage_a_wilcoxon_p_holm": 0.5,
+          "stage_a_cluster_perm_p_holm": 0.5,
+          "stage_a_boot_mean_ratio": 0.8182,
+          "stage_a_boot_ci95": [
+            0.6634,
+            1.0
+          ],
+          "total_exp_wtl": {
+            "wins_x_lt_y": 4,
+            "ties": 45,
+            "losses_x_gt_y": 1
+          },
+          "total_exp_wilcoxon_p_holm": 0.772295,
+          "stage_a_p_holm_lt_1e_6": false
+        },
+        "CPSEQ_SELECTED_vs_B7_CPSEQ_M0": {
+          "common_solved_pos": 50,
+          "stage_a_wtl": {
+            "wins_x_lt_y": 8,
+            "ties": 42,
+            "losses_x_gt_y": 0
+          },
+          "stage_a_wilcoxon_p_holm": 0.0234375,
+          "stage_a_cluster_perm_p_holm": 0.0234375,
+          "stage_a_boot_mean_ratio": 0.8043,
+          "stage_a_boot_ci95": [
+            0.6931,
+            0.9421
+          ],
+          "total_exp_wtl": {
+            "wins_x_lt_y": 5,
+            "ties": 45,
+            "losses_x_gt_y": 0
+          },
+          "total_exp_wilcoxon_p_holm": 0.375,
+          "stage_a_p_holm_lt_1e_6": false
+        },
+        "CPSEQ_SELECTED_vs_B5b_Frozen_CSISV_Rel98": {
+          "common_solved_pos": 50,
+          "stage_a_wtl": {
+            "wins_x_lt_y": 0,
+            "ties": 50,
+            "losses_x_gt_y": 0
+          },
+          "stage_a_wilcoxon_p_holm": 1.0,
+          "stage_a_cluster_perm_p_holm": 1.0,
+          "stage_a_boot_mean_ratio": 1.0,
+          "stage_a_boot_ci95": [
+            1.0,
+            1.0
+          ],
+          "total_exp_wtl": {
+            "wins_x_lt_y": 0,
+            "ties": 50,
+            "losses_x_gt_y": 0
+          },
+          "total_exp_wilcoxon_p_holm": 1.0,
+          "stage_a_p_holm_lt_1e_6": false
+        }
+      }
+    },
+    "fresh56_key_contrasts": {
+      "matched_cpseq_rel98_vs_m0": {
+        "common_solved_pos": 50,
+        "stage_a_wtl": {
+          "wins_x_lt_y": 8,
+          "ties": 42,
+          "losses_x_gt_y": 0
+        },
+        "stage_a_wilcoxon_p_holm": 0.0234375,
+        "stage_a_cluster_perm_p_holm": 0.0234375,
+        "stage_a_boot_mean_ratio": 0.8043,
+        "stage_a_boot_ci95": [
+          0.6931,
+          0.9421
+        ],
+        "total_exp_wtl": {
+          "wins_x_lt_y": 5,
+          "ties": 45,
+          "losses_x_gt_y": 0
+        },
+        "total_exp_wilcoxon_p_holm": 0.375,
+        "stage_a_p_holm_lt_1e_6": false
+      },
+      "cpseq_selected_vs_b4b_reconciled_rel98": {
+        "common_solved_pos": 50,
+        "stage_a_wtl": {
+          "wins_x_lt_y": 3,
+          "ties": 47,
+          "losses_x_gt_y": 0
+        },
+        "stage_a_wilcoxon_p_holm": 0.5,
+        "stage_a_cluster_perm_p_holm": 0.5,
+        "stage_a_boot_mean_ratio": 0.8182,
+        "stage_a_boot_ci95": [
+          0.6634,
+          1.0
+        ],
+        "total_exp_wtl": {
+          "wins_x_lt_y": 4,
+          "ties": 45,
+          "losses_x_gt_y": 1
+        },
+        "total_exp_wilcoxon_p_holm": 0.772295,
+        "stage_a_p_holm_lt_1e_6": false
+      },
+      "cpseq_selected_vs_b5b_frozen_csisv_rel98": {
+        "common_solved_pos": 50,
+        "stage_a_wtl": {
+          "wins_x_lt_y": 0,
+          "ties": 50,
+          "losses_x_gt_y": 0
+        },
+        "stage_a_wilcoxon_p_holm": 1.0,
+        "stage_a_cluster_perm_p_holm": 1.0,
+        "stage_a_boot_mean_ratio": 1.0,
+        "stage_a_boot_ci95": [
+          1.0,
+          1.0
+        ],
+        "total_exp_wtl": {
+          "wins_x_lt_y": 0,
+          "ties": 50,
+          "losses_x_gt_y": 0
+        },
+        "total_exp_wilcoxon_p_holm": 1.0,
+        "stage_a_p_holm_lt_1e_6": false
+      }
+    },
+    "methodological_distinctions_enforced": [
+      "Separate exposed historical corpora (dev185, Holdout150, Fresh64, Fresh38, Fresh48) from untouched evaluation",
+      "Note Fresh-56 was newly built for CPSEQ confirmatory testing and is now itself a historical confirmatory corpus (do not re-label as future unseen blind test)",
+      "Report all-input solved rates alongside common-solved paired denominators separately",
+      "Keep Cliff's delta (unpaired distribution overlap) distinct from matched-pairs rank-biserial r_rb"
+    ]
+  },
+  "a6_claim_status_audit": [
+    {
+      "id": "SRF-CLM-01",
+      "statement": "O1 ExactTargetKeyCache and O2 CompiledStrategyGoalContext preserve bit-identical strategy-aware heuristic scores and exact search/method parity with B5_Frozen_CSISV while cutting hard59 clean wall time (3973.37 / 2529.96 -> 2429.49 ms).",
+      "source_subject": "28b0d933a92c3d0a899826cdff7d6ab0ae5faf54",
+      "candidate": "B7_CPSEQ_M0 / B7b_CPSEQ_Rel98",
+      "datasets": [
+        "hard59",
+        "dev185",
+        "Holdout150",
+        "Fresh64",
+        "Fresh38_planner",
+        "CSISV_Fresh48",
+        "Fresh56"
+      ],
+      "metric": "max_abs_diff=0.0 across 8,672 checks; 10/10 exact parity; clean wall ms",
+      "status": "SUPPORTED_WITHIN_EVALUATED_SCOPE",
+      "limitation": "Empirical CPU savings on tested pools; O1/O2 are engineering caching/indexing optimizations, not standalone algorithmic discoveries."
+    },
+    {
+      "id": "SRF-CLM-02",
+      "statement": "Stage-B window W128 has zero Stage-A effect and reduces Stage-B expansions strictly on deep continuation subsets (`development_185`: 12W/159T/0L, `28.7544 -> 22.4327`, p=0.000488; `Fresh38`: 10W/18T/0L, `113.0714 -> 73.4286`, p=0.001953).",
+      "source_subject": "28b0d933a92c3d0a899826cdff7d6ab0ae5faf54",
+      "candidate": "B7b_CPSEQ_Rel98 vs B7c_CPSEQ_NoW128_Rel98",
+      "datasets": [
+        "development_185",
+        "Holdout150",
+        "Fresh64",
+        "Fresh38_planner",
+        "CSISV_Fresh48"
+      ],
+      "metric": "total_expanded & post_fp paired Wilcoxon & W/T/L",
+      "status": "SUPPORTED_WITHIN_EVALUATED_SCOPE",
+      "limitation": "Holdout150/Fresh64/CSISV_Fresh48 show 0/N/0 difference because Stage-B plateaus below 128 on smaller problems; bounds search effort rather than proving optimality."
+    },
+    {
+      "id": "SRF-CLM-03",
+      "statement": "Strategy-aware M0 + O1/O2 reduces Stage-A expansions vs heuristic-disabled and Reconciled M0 without losing solves.",
+      "source_subject": "28b0d933a92c3d0a899826cdff7d6ab0ae5faf54",
+      "candidate": "B7_CPSEQ_M0 & B7b_CPSEQ_Rel98",
+      "datasets": [
+        "development_185",
+        "Holdout150",
+        "Fresh64",
+        "Fresh38_planner",
+        "Fresh56"
+      ],
+      "metric": "Stage-A fp paired Wilcoxon + cluster permutation + 4000-rep bootstrap",
+      "status": "SUPPORTED_WITHIN_EVALUATED_SCOPE",
+      "limitation": "Cluster permutation on Holdout150 (13 clusters) is p_Holm=0.03125-0.15625 and Fresh38 vs B4_M0 p_Holm=0.15625; dev185/Holdout150/Fresh64/Fresh38 are exposed historical corpora."
+    },
+    {
+      "id": "SRF-CLM-04",
+      "statement": "Frozen Rel98 (98D linear ranking) improves counterfactual ordering and reduces polyhedral deep-horizon Stage-A expansions on matched M0 (`Holdout150`: 14.2951->7.623, 53W/8T/0L; `dev185`: 9.7143->7.5714, 9W/5T/0L; `Fresh56`: 4.70->3.78, p_Holm=0.0234).",
+      "source_subject": "28b0d933a92c3d0a899826cdff7d6ab0ae5faf54",
+      "candidate": "B7b_CPSEQ_Rel98 vs B7_CPSEQ_M0",
+      "datasets": [
+        "counterfactual_50grp_73pair",
+        "development_185",
+        "Holdout150",
+        "Fresh56"
+      ],
+      "metric": "pairwise accuracy (70/73=0.9589; LH>=2 17/20=0.85) & Stage-A fp W/T/L",
+      "status": "SUPPORTED_WITHIN_EVALUATED_SCOPE",
+      "limitation": "Long-horizon accuracy drops to 10/13 at remaining>=3; 48/98 dims state-constant; ms_dev_stage_a was part of Rel98 unified training pool so dev185 is not independent held-out evidence for Rel98."
+    },
+    {
+      "id": "SRF-CLM-05",
+      "statement": "Rel98 improves E2E search efficiency on multi-action curved solids.",
+      "source_subject": "28b0d933a92c3d0a899826cdff7d6ab0ae5faf54",
+      "candidate": "B7b_CPSEQ_Rel98 vs B7_CPSEQ_M0",
+      "datasets": [
+        "curved_multiaction_10cases"
+      ],
+      "metric": "E2E Stage-A fp on curved cases",
+      "status": "NOT_ESTABLISHED",
+      "limitation": "Counterfactual curved pair accuracy is 6/6, but E2E Stage-A fp equals M0 on all 8 solved curved cases (6v6, 3v3, 3v3) and both hit max_depth=8 on HOSTED_SPH_1/2."
+    },
+    {
+      "id": "SRF-CLM-06",
+      "statement": "Commutative-folded canonical_method_signature_v2 distinguishes identical vs distinct construction methods without false merges/splits on fresh 37-pair suite.",
+      "source_subject": "28b0d933a92c3d0a899826cdff7d6ab0ae5faf54",
+      "candidate": "presentation_adapter canonical_method_signature_v2",
+      "datasets": [
+        "fresh_cpseq_method_equivalence_gold_37"
+      ],
+      "metric": "Binary 37/37 (100%), 4-class subtype 36/37 (97.30%)",
+      "status": "PARTIALLY_SUPPORTED",
+      "limitation": "Internal mathematical adjudication (not external teacher/expert panel), post-fix regression after knowing commutative patterns; 1/37 residual subtype mismatch on CP_EQ_05_comm_centroid_3pts."
+    },
+    {
+      "id": "SRF-CLM-07",
+      "statement": "Standalone SS2 student-construction-bundle/1 prevents answer leakage while preserving uncached L0-L4 verification across tested corpora.",
+      "source_subject": "28b0d933a92c3d0a899826cdff7d6ab0ae5faf54",
+      "candidate": "B7b_CPSEQ_Rel98 + presentation_adapter",
+      "datasets": [
+        "D1_D6_147",
+        "MG_dev18_wl13",
+        "curved_8_solved",
+        "Fresh56"
+      ],
+      "metric": "uncached L0-L4 pass & validate_projected_student_bundle",
+      "status": "SUPPORTED_WITHIN_EVALUATED_SCOPE",
+      "limitation": "Covers standalone SS2 projection layer; integrated SS1+SS2 HTTP route remains guarded under HTTP_STUDENT_ANSWER_DISCLOSURE_RELEASE_BLOCKER."
+    },
+    {
+      "id": "SRF-CLM-08",
+      "statement": "Windows multi-round wall-clock runtime non-inferiority of B7b_CPSEQ_Rel98 on contention-free host.",
+      "source_subject": "28b0d933a92c3d0a899826cdff7d6ab0ae5faf54",
+      "candidate": "B7b_CPSEQ_Rel98",
+      "datasets": [
+        "wl185",
+        "wl24"
+      ],
+      "metric": "p95 CI95 & host CPU <= 15%",
+      "status": "PARTIALLY_SUPPORTED",
+      "limitation": "CPSEQ run encountered 11%-72% background CPU contention (inconclusive); SRFRA Cycle 4 re-evaluates under 4x4 Williams balanced protocol if host CPU <= 15%."
+    },
+    {
+      "id": "SRF-CLM-09",
+      "statement": "Linux 4-vCPU 4-GiB runtime qualification, external classroom pedagogy, integrated H-1, and production deployment.",
+      "source_subject": "N/A",
+      "candidate": "B7b_CPSEQ_Rel98",
+      "datasets": [
+        "Linux 4c4g",
+        "classroom",
+        "H-1"
+      ],
+      "metric": "Not run",
+      "status": "NOT_MEASURED",
+      "limitation": "Docker daemon unavailable; H-1 sealed; external pedagogy out of SS2 standalone scope."
+    }
+  ],
+  "phase_a_verdicts": [
+    "CPSEQ_SCIENTIFIC_EVIDENCE_RECONCILED",
+    "ORIGINAL_INTEGRATION_BASELINE_PRESERVED"
+  ]
+}

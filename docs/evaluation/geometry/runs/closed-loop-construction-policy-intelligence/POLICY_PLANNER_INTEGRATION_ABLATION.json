@@ -1,0 +1,4030 @@
+{
+  "schema_version": "policy-planner-integration-ablation/2",
+  "generated_at": "2026-12-02T12:32:27.183085+00:00",
+  "cohorts": {
+    "ms_dev": {
+      "n_cases": 123,
+      "n_single_goal": 72,
+      "n_multi_goal": 51
+    },
+    "Multi_goal_cohort_57": {
+      "n_cases": 57,
+      "n_single_goal": 0,
+      "n_multi_goal": 57
+    }
+  },
+  "elapsed_s": 529.83,
+  "results": {
+    "ms_dev": {
+      "mp_1": [
+        {
+          "arm_id": "M0_legacy",
+          "axis": "baseline",
+          "pol": "M0",
+          "n_cases": 123,
+          "solved": 121,
+          "total_plans": 121,
+          "expanded_states": 1326,
+          "candidate_ops_evaluated": 3883,
+          "first_plan_expanded_states": 1326,
+          "first_plan_cand_ops_evaluated": 3883,
+          "single_goal_expanded_states": 195,
+          "multi_goal_expanded_states": 1131,
+          "policy_calls": 0,
+          "policy_skipped_calls": 0,
+          "skip_reasons": {},
+          "wall_ms": 3447.09,
+          "vs_M0_legacy": {
+            "wins": 0,
+            "ties": 123,
+            "losses": 0,
+            "net_exp_delta": 0
+          },
+          "vs_V5_legacy": {
+            "wins": 0,
+            "ties": 105,
+            "losses": 18,
+            "net_exp_delta": 444
+          },
+          "vs_MSV1_legacy": {
+            "wins": 0,
+            "ties": 90,
+            "losses": 33,
+            "net_exp_delta": 893
+          }
+        },
+        {
+          "arm_id": "M0_mg_focus",
+          "axis": "baseline",
+          "pol": "M0",
+          "n_cases": 123,
+          "solved": 121,
+          "total_plans": 121,
+          "expanded_states": 1326,
+          "candidate_ops_evaluated": 3883,
+          "first_plan_expanded_states": 1326,
+          "first_plan_cand_ops_evaluated": 3883,
+          "single_goal_expanded_states": 195,
+          "multi_goal_expanded_states": 1131,
+          "policy_calls": 0,
+          "policy_skipped_calls": 0,
+          "skip_reasons": {},
+          "wall_ms": 3680.6,
+          "vs_M0_legacy": {
+            "wins": 0,
+            "ties": 123,
+            "losses": 0,
+            "net_exp_delta": 0
+          },
+          "vs_V5_legacy": {
+            "wins": 0,
+            "ties": 105,
+            "losses": 18,
+            "net_exp_delta": 444
+          },
+          "vs_MSV1_legacy": {
+            "wins": 0,
+            "ties": 90,
+            "losses": 33,
+            "net_exp_delta": 893
+          }
+        },
+        {
+          "arm_id": "M0_opt_prereq_focus",
+          "axis": "baseline",
+          "pol": "M0",
+          "n_cases": 123,
+          "solved": 121,
+          "total_plans": 121,
+          "expanded_states": 1326,
+          "candidate_ops_evaluated": 3883,
+          "first_plan_expanded_states": 1326,
+          "first_plan_cand_ops_evaluated": 3883,
+          "single_goal_expanded_states": 195,
+          "multi_goal_expanded_states": 1131,
+          "policy_calls": 0,
+          "policy_skipped_calls": 0,
+          "skip_reasons": {},
+          "wall_ms": 3358.17,
+          "vs_M0_legacy": {
+            "wins": 0,
+            "ties": 123,
+            "losses": 0,
+            "net_exp_delta": 0
+          },
+          "vs_V5_legacy": {
+            "wins": 0,
+            "ties": 105,
+            "losses": 18,
+            "net_exp_delta": 444
+          },
+          "vs_MSV1_legacy": {
+            "wins": 0,
+            "ties": 90,
+            "losses": 33,
+            "net_exp_delta": 893
+          }
+        },
+        {
+          "arm_id": "MSV1_ung_cumul_nll_b075",
+          "axis": "priority_mode",
+          "pol": "MSV1",
+          "n_cases": 123,
+          "solved": 123,
+          "total_plans": 123,
+          "expanded_states": 410,
+          "candidate_ops_evaluated": 519,
+          "first_plan_expanded_states": 410,
+          "first_plan_cand_ops_evaluated": 519,
+          "single_goal_expanded_states": 172,
+          "multi_goal_expanded_states": 238,
+          "policy_calls": 119,
+          "policy_skipped_calls": 168,
+          "skip_reasons": {
+            "single_candidate": 168
+          },
+          "wall_ms": 1354.69,
+          "vs_M0_legacy": {
+            "wins": 37,
+            "ties": 86,
+            "losses": 0,
+            "net_exp_delta": -916
+          },
+          "vs_V5_legacy": {
+            "wins": 35,
+            "ties": 88,
+            "losses": 0,
+            "net_exp_delta": -472
+          },
+          "vs_MSV1_legacy": {
+            "wins": 4,
+            "ties": 119,
+            "losses": 0,
+            "net_exp_delta": -23
+          }
+        },
+        {
+          "arm_id": "MSV1_ung_local_nll_b075",
+          "axis": "priority_mode",
+          "pol": "MSV1",
+          "n_cases": 123,
+          "solved": 123,
+          "total_plans": 123,
+          "expanded_states": 402,
+          "candidate_ops_evaluated": 495,
+          "first_plan_expanded_states": 402,
+          "first_plan_cand_ops_evaluated": 495,
+          "single_goal_expanded_states": 172,
+          "multi_goal_expanded_states": 230,
+          "policy_calls": 115,
+          "policy_skipped_calls": 164,
+          "skip_reasons": {
+            "single_candidate": 164
+          },
+          "wall_ms": 1284.83,
+          "vs_M0_legacy": {
+            "wins": 37,
+            "ties": 86,
+            "losses": 0,
+            "net_exp_delta": -924
+          },
+          "vs_V5_legacy": {
+            "wins": 35,
+            "ties": 88,
+            "losses": 0,
+            "net_exp_delta": -480
+          },
+          "vs_MSV1_legacy": {
+            "wins": 6,
+            "ties": 117,
+            "losses": 0,
+            "net_exp_delta": -31
+          }
+        },
+        {
+          "arm_id": "MSV1_ung_local_nll_guideall",
+          "axis": "priority_mode",
+          "pol": "MSV1",
+          "n_cases": 123,
+          "solved": 123,
+          "total_plans": 123,
+          "expanded_states": 402,
+          "candidate_ops_evaluated": 495,
+          "first_plan_expanded_states": 402,
+          "first_plan_cand_ops_evaluated": 495,
+          "single_goal_expanded_states": 172,
+          "multi_goal_expanded_states": 230,
+          "policy_calls": 115,
+          "policy_skipped_calls": 164,
+          "skip_reasons": {
+            "single_candidate": 164
+          },
+          "wall_ms": 1252.4,
+          "vs_M0_legacy": {
+            "wins": 37,
+            "ties": 86,
+            "losses": 0,
+            "net_exp_delta": -924
+          },
+          "vs_V5_legacy": {
+            "wins": 35,
+            "ties": 88,
+            "losses": 0,
+            "net_exp_delta": -480
+          },
+          "vs_MSV1_legacy": {
+            "wins": 6,
+            "ties": 117,
+            "losses": 0,
+            "net_exp_delta": -31
+          }
+        },
+        {
+          "arm_id": "MSV1_ung_bounded_T4_b10",
+          "axis": "priority_mode",
+          "pol": "MSV1",
+          "n_cases": 123,
+          "solved": 121,
+          "total_plans": 121,
+          "expanded_states": 1021,
+          "candidate_ops_evaluated": 2355,
+          "first_plan_expanded_states": 1021,
+          "first_plan_cand_ops_evaluated": 2355,
+          "single_goal_expanded_states": 178,
+          "multi_goal_expanded_states": 843,
+          "policy_calls": 292,
+          "policy_skipped_calls": 286,
+          "skip_reasons": {
+            "single_candidate": 286
+          },
+          "wall_ms": 3830.21,
+          "vs_M0_legacy": {
+            "wins": 20,
+            "ties": 103,
+            "losses": 0,
+            "net_exp_delta": -305
+          },
+          "vs_V5_legacy": {
+            "wins": 5,
+            "ties": 107,
+            "losses": 11,
+            "net_exp_delta": 139
+          },
+          "vs_MSV1_legacy": {
+            "wins": 4,
+            "ties": 89,
+            "losses": 30,
+            "net_exp_delta": 588
+          }
+        },
+        {
+          "arm_id": "MSV1_ung_bounded_cumul_T8",
+          "axis": "priority_mode",
+          "pol": "MSV1",
+          "n_cases": 123,
+          "solved": 121,
+          "total_plans": 121,
+          "expanded_states": 922,
+          "candidate_ops_evaluated": 2068,
+          "first_plan_expanded_states": 922,
+          "first_plan_cand_ops_evaluated": 2068,
+          "single_goal_expanded_states": 178,
+          "multi_goal_expanded_states": 744,
+          "policy_calls": 243,
+          "policy_skipped_calls": 236,
+          "skip_reasons": {
+            "single_candidate": 236
+          },
+          "wall_ms": 3602.3,
+          "vs_M0_legacy": {
+            "wins": 20,
+            "ties": 103,
+            "losses": 0,
+            "net_exp_delta": -404
+          },
+          "vs_V5_legacy": {
+            "wins": 5,
+            "ties": 109,
+            "losses": 9,
+            "net_exp_delta": 40
+          },
+          "vs_MSV1_legacy": {
+            "wins": 4,
+            "ties": 87,
+            "losses": 32,
+            "net_exp_delta": 489
+          }
+        },
+        {
+          "arm_id": "MSV1_ung_rank_b10",
+          "axis": "priority_mode",
+          "pol": "MSV1",
+          "n_cases": 123,
+          "solved": 121,
+          "total_plans": 121,
+          "expanded_states": 1290,
+          "candidate_ops_evaluated": 3763,
+          "first_plan_expanded_states": 1290,
+          "first_plan_cand_ops_evaluated": 3763,
+          "single_goal_expanded_states": 187,
+          "multi_goal_expanded_states": 1103,
+          "policy_calls": 408,
+          "policy_skipped_calls": 265,
+          "skip_reasons": {
+            "single_candidate": 265
+          },
+          "wall_ms": 4942.27,
+          "vs_M0_legacy": {
+            "wins": 19,
+            "ties": 103,
+            "losses": 1,
+            "net_exp_delta": -36
+          },
+          "vs_V5_legacy": {
+            "wins": 9,
+            "ties": 99,
+            "losses": 15,
+            "net_exp_delta": 408
+          },
+          "vs_MSV1_legacy": {
+            "wins": 3,
+            "ties": 95,
+            "losses": 25,
+            "net_exp_delta": 857
+          }
+        },
+        {
+          "arm_id": "MSV1_ung_tiebreak_b10",
+          "axis": "priority_mode",
+          "pol": "MSV1",
+          "n_cases": 123,
+          "solved": 121,
+          "total_plans": 121,
+          "expanded_states": 1324,
+          "candidate_ops_evaluated": 3878,
+          "first_plan_expanded_states": 1324,
+          "first_plan_cand_ops_evaluated": 3878,
+          "single_goal_expanded_states": 195,
+          "multi_goal_expanded_states": 1129,
+          "policy_calls": 455,
+          "policy_skipped_calls": 252,
+          "skip_reasons": {
+            "single_candidate": 252
+          },
+          "wall_ms": 4564.28,
+          "vs_M0_legacy": {
+            "wins": 3,
+            "ties": 119,
+            "losses": 1,
+            "net_exp_delta": -2
+          },
+          "vs_V5_legacy": {
+            "wins": 0,
+            "ties": 105,
+            "losses": 18,
+            "net_exp_delta": 442
+          },
+          "vs_MSV1_legacy": {
+            "wins": 0,
+            "ties": 90,
+            "losses": 33,
+            "net_exp_delta": 891
+          }
+        },
+        {
+          "arm_id": "V5_legacy_adaptive",
+          "axis": "weights_x_integration",
+          "pol": "V5",
+          "n_cases": 123,
+          "solved": 121,
+          "total_plans": 121,
+          "expanded_states": 882,
+          "candidate_ops_evaluated": 1954,
+          "first_plan_expanded_states": 882,
+          "first_plan_cand_ops_evaluated": 1954,
+          "single_goal_expanded_states": 178,
+          "multi_goal_expanded_states": 704,
+          "policy_calls": 412,
+          "policy_skipped_calls": 3,
+          "skip_reasons": {
+            "out_of_v1_action_domain": 3
+          },
+          "wall_ms": 3181.88,
+          "vs_M0_legacy": {
+            "wins": 18,
+            "ties": 105,
+            "losses": 0,
+            "net_exp_delta": -444
+          },
+          "vs_V5_legacy": {
+            "wins": 0,
+            "ties": 123,
+            "losses": 0,
+            "net_exp_delta": 0
+          },
+          "vs_MSV1_legacy": {
+            "wins": 4,
+            "ties": 86,
+            "losses": 33,
+            "net_exp_delta": 449
+          }
+        },
+        {
+          "arm_id": "V5_local_cal15_guideall",
+          "axis": "weights_x_integration",
+          "pol": "V5",
+          "n_cases": 123,
+          "solved": 121,
+          "total_plans": 121,
+          "expanded_states": 901,
+          "candidate_ops_evaluated": 2039,
+          "first_plan_expanded_states": 901,
+          "first_plan_cand_ops_evaluated": 2039,
+          "single_goal_expanded_states": 195,
+          "multi_goal_expanded_states": 706,
+          "policy_calls": 119,
+          "policy_skipped_calls": 299,
+          "skip_reasons": {
+            "immediate_1step_goal_solved": 102,
+            "below_min_valid_children": 194,
+            "out_of_v1_action_domain": 3
+          },
+          "wall_ms": 3346.69,
+          "vs_M0_legacy": {
+            "wins": 15,
+            "ties": 108,
+            "losses": 0,
+            "net_exp_delta": -425
+          },
+          "vs_V5_legacy": {
+            "wins": 6,
+            "ties": 104,
+            "losses": 13,
+            "net_exp_delta": 19
+          },
+          "vs_MSV1_legacy": {
+            "wins": 0,
+            "ties": 92,
+            "losses": 31,
+            "net_exp_delta": 468
+          }
+        },
+        {
+          "arm_id": "V6_legacy_adaptive",
+          "axis": "weights_x_integration",
+          "pol": "V6",
+          "n_cases": 123,
+          "solved": 123,
+          "total_plans": 123,
+          "expanded_states": 488,
+          "candidate_ops_evaluated": 685,
+          "first_plan_expanded_states": 488,
+          "first_plan_cand_ops_evaluated": 685,
+          "single_goal_expanded_states": 195,
+          "multi_goal_expanded_states": 293,
+          "policy_calls": 47,
+          "policy_skipped_calls": 306,
+          "skip_reasons": {
+            "immediate_1step_goal_solved": 101,
+            "below_min_valid_children": 205
+          },
+          "wall_ms": 1360.53,
+          "vs_M0_legacy": {
+            "wins": 20,
+            "ties": 103,
+            "losses": 0,
+            "net_exp_delta": -838
+          },
+          "vs_V5_legacy": {
+            "wins": 20,
+            "ties": 99,
+            "losses": 4,
+            "net_exp_delta": -394
+          },
+          "vs_MSV1_legacy": {
+            "wins": 2,
+            "ties": 103,
+            "losses": 18,
+            "net_exp_delta": 55
+          }
+        },
+        {
+          "arm_id": "V6_local_cal15_guideall",
+          "axis": "weights_x_integration",
+          "pol": "V6",
+          "n_cases": 123,
+          "solved": 123,
+          "total_plans": 123,
+          "expanded_states": 479,
+          "candidate_ops_evaluated": 661,
+          "first_plan_expanded_states": 479,
+          "first_plan_cand_ops_evaluated": 661,
+          "single_goal_expanded_states": 195,
+          "multi_goal_expanded_states": 284,
+          "policy_calls": 48,
+          "policy_skipped_calls": 297,
+          "skip_reasons": {
+            "immediate_1step_goal_solved": 94,
+            "below_min_valid_children": 203
+          },
+          "wall_ms": 1384.64,
+          "vs_M0_legacy": {
+            "wins": 27,
+            "ties": 96,
+            "losses": 0,
+            "net_exp_delta": -847
+          },
+          "vs_V5_legacy": {
+            "wins": 27,
+            "ties": 92,
+            "losses": 4,
+            "net_exp_delta": -403
+          },
+          "vs_MSV1_legacy": {
+            "wins": 2,
+            "ties": 112,
+            "losses": 9,
+            "net_exp_delta": 46
+          }
+        },
+        {
+          "arm_id": "MSV1_legacy_adaptive",
+          "axis": "weights_x_integration",
+          "pol": "MSV1",
+          "n_cases": 123,
+          "solved": 123,
+          "total_plans": 123,
+          "expanded_states": 433,
+          "candidate_ops_evaluated": 611,
+          "first_plan_expanded_states": 433,
+          "first_plan_cand_ops_evaluated": 611,
+          "single_goal_expanded_states": 195,
+          "multi_goal_expanded_states": 238,
+          "policy_calls": 50,
+          "policy_skipped_calls": 248,
+          "skip_reasons": {
+            "immediate_1step_goal_solved": 91,
+            "below_min_valid_children": 157
+          },
+          "wall_ms": 1280.43,
+          "vs_M0_legacy": {
+            "wins": 33,
+            "ties": 90,
+            "losses": 0,
+            "net_exp_delta": -893
+          },
+          "vs_V5_legacy": {
+            "wins": 33,
+            "ties": 86,
+            "losses": 4,
+            "net_exp_delta": -449
+          },
+          "vs_MSV1_legacy": {
+            "wins": 0,
+            "ties": 123,
+            "losses": 0,
+            "net_exp_delta": 0
+          }
+        },
+        {
+          "arm_id": "MSV1_local_cal15_focus_fpo",
+          "axis": "weights_x_integration",
+          "pol": "MSV1",
+          "n_cases": 123,
+          "solved": 123,
+          "total_plans": 123,
+          "expanded_states": 425,
+          "candidate_ops_evaluated": 587,
+          "first_plan_expanded_states": 425,
+          "first_plan_cand_ops_evaluated": 587,
+          "single_goal_expanded_states": 195,
+          "multi_goal_expanded_states": 230,
+          "policy_calls": 46,
+          "policy_skipped_calls": 244,
+          "skip_reasons": {
+            "immediate_1step_goal_solved": 91,
+            "below_min_valid_children": 140,
+            "out_of_trained_domain": 13
+          },
+          "wall_ms": 1259.73,
+          "vs_M0_legacy": {
+            "wins": 33,
+            "ties": 90,
+            "losses": 0,
+            "net_exp_delta": -901
+          },
+          "vs_V5_legacy": {
+            "wins": 33,
+            "ties": 86,
+            "losses": 4,
+            "net_exp_delta": -457
+          },
+          "vs_MSV1_legacy": {
+            "wins": 2,
+            "ties": 121,
+            "losses": 0,
+            "net_exp_delta": -8
+          }
+        },
+        {
+          "arm_id": "MSV1_local_ung_focus_guideall",
+          "axis": "weights_x_integration",
+          "pol": "MSV1",
+          "n_cases": 123,
+          "solved": 123,
+          "total_plans": 123,
+          "expanded_states": 402,
+          "candidate_ops_evaluated": 495,
+          "first_plan_expanded_states": 402,
+          "first_plan_cand_ops_evaluated": 495,
+          "single_goal_expanded_states": 172,
+          "multi_goal_expanded_states": 230,
+          "policy_calls": 115,
+          "policy_skipped_calls": 164,
+          "skip_reasons": {
+            "single_candidate": 164
+          },
+          "wall_ms": 1168.64,
+          "vs_M0_legacy": {
+            "wins": 37,
+            "ties": 86,
+            "losses": 0,
+            "net_exp_delta": -924
+          },
+          "vs_V5_legacy": {
+            "wins": 35,
+            "ties": 88,
+            "losses": 0,
+            "net_exp_delta": -480
+          },
+          "vs_MSV1_legacy": {
+            "wins": 6,
+            "ties": 117,
+            "losses": 0,
+            "net_exp_delta": -31
+          }
+        },
+        {
+          "arm_id": "MSV1_local_cal15_focus_guideall",
+          "axis": "weights_x_integration",
+          "pol": "MSV1",
+          "n_cases": 123,
+          "solved": 123,
+          "total_plans": 123,
+          "expanded_states": 425,
+          "candidate_ops_evaluated": 587,
+          "first_plan_expanded_states": 425,
+          "first_plan_cand_ops_evaluated": 587,
+          "single_goal_expanded_states": 195,
+          "multi_goal_expanded_states": 230,
+          "policy_calls": 46,
+          "policy_skipped_calls": 244,
+          "skip_reasons": {
+            "immediate_1step_goal_solved": 91,
+            "below_min_valid_children": 140,
+            "out_of_trained_domain": 13
+          },
+          "wall_ms": 1424.43,
+          "vs_M0_legacy": {
+            "wins": 33,
+            "ties": 90,
+            "losses": 0,
+            "net_exp_delta": -901
+          },
+          "vs_V5_legacy": {
+            "wins": 33,
+            "ties": 86,
+            "losses": 4,
+            "net_exp_delta": -457
+          },
+          "vs_MSV1_legacy": {
+            "wins": 2,
+            "ties": 121,
+            "losses": 0,
+            "net_exp_delta": -8
+          }
+        },
+        {
+          "arm_id": "L3_legacy_adaptive",
+          "axis": "weights_x_integration",
+          "pol": "L3",
+          "n_cases": 123,
+          "solved": 123,
+          "total_plans": 123,
+          "expanded_states": 429,
+          "candidate_ops_evaluated": 591,
+          "first_plan_expanded_states": 429,
+          "first_plan_cand_ops_evaluated": 591,
+          "single_goal_expanded_states": 195,
+          "multi_goal_expanded_states": 234,
+          "policy_calls": 46,
+          "policy_skipped_calls": 248,
+          "skip_reasons": {
+            "immediate_1step_goal_solved": 91,
+            "below_min_valid_children": 157
+          },
+          "wall_ms": 1518.05,
+          "vs_M0_legacy": {
+            "wins": 33,
+            "ties": 90,
+            "losses": 0,
+            "net_exp_delta": -897
+          },
+          "vs_V5_legacy": {
+            "wins": 33,
+            "ties": 86,
+            "losses": 4,
+            "net_exp_delta": -453
+          },
+          "vs_MSV1_legacy": {
+            "wins": 1,
+            "ties": 122,
+            "losses": 0,
+            "net_exp_delta": -4
+          }
+        },
+        {
+          "arm_id": "L3_local_ung_focus_fpo",
+          "axis": "weights_x_integration",
+          "pol": "L3",
+          "n_cases": 123,
+          "solved": 123,
+          "total_plans": 123,
+          "expanded_states": 407,
+          "candidate_ops_evaluated": 500,
+          "first_plan_expanded_states": 407,
+          "first_plan_cand_ops_evaluated": 500,
+          "single_goal_expanded_states": 173,
+          "multi_goal_expanded_states": 234,
+          "policy_calls": 115,
+          "policy_skipped_calls": 169,
+          "skip_reasons": {
+            "single_candidate": 169
+          },
+          "wall_ms": 1184.95,
+          "vs_M0_legacy": {
+            "wins": 37,
+            "ties": 86,
+            "losses": 0,
+            "net_exp_delta": -919
+          },
+          "vs_V5_legacy": {
+            "wins": 35,
+            "ties": 88,
+            "losses": 0,
+            "net_exp_delta": -475
+          },
+          "vs_MSV1_legacy": {
+            "wins": 5,
+            "ties": 118,
+            "losses": 0,
+            "net_exp_delta": -26
+          }
+        },
+        {
+          "arm_id": "L3_local_ung_focus_guideall",
+          "axis": "weights_x_integration",
+          "pol": "L3",
+          "n_cases": 123,
+          "solved": 123,
+          "total_plans": 123,
+          "expanded_states": 407,
+          "candidate_ops_evaluated": 500,
+          "first_plan_expanded_states": 407,
+          "first_plan_cand_ops_evaluated": 500,
+          "single_goal_expanded_states": 173,
+          "multi_goal_expanded_states": 234,
+          "policy_calls": 115,
+          "policy_skipped_calls": 169,
+          "skip_reasons": {
+            "single_candidate": 169
+          },
+          "wall_ms": 1176.8,
+          "vs_M0_legacy": {
+            "wins": 37,
+            "ties": 86,
+            "losses": 0,
+            "net_exp_delta": -919
+          },
+          "vs_V5_legacy": {
+            "wins": 35,
+            "ties": 88,
+            "losses": 0,
+            "net_exp_delta": -475
+          },
+          "vs_MSV1_legacy": {
+            "wins": 5,
+            "ties": 118,
+            "losses": 0,
+            "net_exp_delta": -26
+          }
+        },
+        {
+          "arm_id": "L3_local_cal15_focus_guideall",
+          "axis": "weights_x_integration",
+          "pol": "L3",
+          "n_cases": 123,
+          "solved": 123,
+          "total_plans": 123,
+          "expanded_states": 429,
+          "candidate_ops_evaluated": 591,
+          "first_plan_expanded_states": 429,
+          "first_plan_cand_ops_evaluated": 591,
+          "single_goal_expanded_states": 195,
+          "multi_goal_expanded_states": 234,
+          "policy_calls": 46,
+          "policy_skipped_calls": 248,
+          "skip_reasons": {
+            "immediate_1step_goal_solved": 91,
+            "below_min_valid_children": 144,
+            "out_of_trained_domain": 13
+          },
+          "wall_ms": 1268.2,
+          "vs_M0_legacy": {
+            "wins": 33,
+            "ties": 90,
+            "losses": 0,
+            "net_exp_delta": -897
+          },
+          "vs_V5_legacy": {
+            "wins": 33,
+            "ties": 86,
+            "losses": 4,
+            "net_exp_delta": -453
+          },
+          "vs_MSV1_legacy": {
+            "wins": 1,
+            "ties": 122,
+            "losses": 0,
+            "net_exp_delta": -4
+          }
+        },
+        {
+          "arm_id": "Gate_MSV1_ms_legacy_guideall",
+          "axis": "gate_sweep",
+          "pol": "MSV1",
+          "n_cases": 123,
+          "solved": 123,
+          "total_plans": 123,
+          "expanded_states": 425,
+          "candidate_ops_evaluated": 587,
+          "first_plan_expanded_states": 425,
+          "first_plan_cand_ops_evaluated": 587,
+          "single_goal_expanded_states": 195,
+          "multi_goal_expanded_states": 230,
+          "policy_calls": 46,
+          "policy_skipped_calls": 244,
+          "skip_reasons": {
+            "immediate_1step_goal_solved": 91,
+            "below_min_valid_children": 140,
+            "out_of_trained_domain": 13
+          },
+          "wall_ms": 1462.35,
+          "vs_M0_legacy": {
+            "wins": 33,
+            "ties": 90,
+            "losses": 0,
+            "net_exp_delta": -901
+          },
+          "vs_V5_legacy": {
+            "wins": 33,
+            "ties": 86,
+            "losses": 4,
+            "net_exp_delta": -457
+          },
+          "vs_MSV1_legacy": {
+            "wins": 2,
+            "ties": 121,
+            "losses": 0,
+            "net_exp_delta": -8
+          }
+        },
+        {
+          "arm_id": "Gate_MSV1_cal_m250_guideall",
+          "axis": "gate_sweep",
+          "pol": "MSV1",
+          "n_cases": 123,
+          "solved": 123,
+          "total_plans": 123,
+          "expanded_states": 425,
+          "candidate_ops_evaluated": 587,
+          "first_plan_expanded_states": 425,
+          "first_plan_cand_ops_evaluated": 587,
+          "single_goal_expanded_states": 195,
+          "multi_goal_expanded_states": 230,
+          "policy_calls": 46,
+          "policy_skipped_calls": 244,
+          "skip_reasons": {
+            "immediate_1step_goal_solved": 91,
+            "below_min_valid_children": 140,
+            "out_of_trained_domain": 13
+          },
+          "wall_ms": 1277.65,
+          "vs_M0_legacy": {
+            "wins": 33,
+            "ties": 90,
+            "losses": 0,
+            "net_exp_delta": -901
+          },
+          "vs_V5_legacy": {
+            "wins": 33,
+            "ties": 86,
+            "losses": 4,
+            "net_exp_delta": -457
+          },
+          "vs_MSV1_legacy": {
+            "wins": 2,
+            "ties": 121,
+            "losses": 0,
+            "net_exp_delta": -8
+          }
+        },
+        {
+          "arm_id": "MG_MSV1_guideall_prereq_share",
+          "axis": "multigoal_focus",
+          "pol": "MSV1",
+          "n_cases": 123,
+          "solved": 123,
+          "total_plans": 123,
+          "expanded_states": 425,
+          "candidate_ops_evaluated": 587,
+          "first_plan_expanded_states": 425,
+          "first_plan_cand_ops_evaluated": 587,
+          "single_goal_expanded_states": 195,
+          "multi_goal_expanded_states": 230,
+          "policy_calls": 46,
+          "policy_skipped_calls": 244,
+          "skip_reasons": {
+            "immediate_1step_goal_solved": 91,
+            "below_min_valid_children": 140,
+            "out_of_trained_domain": 13
+          },
+          "wall_ms": 1259.7,
+          "vs_M0_legacy": {
+            "wins": 33,
+            "ties": 90,
+            "losses": 0,
+            "net_exp_delta": -901
+          },
+          "vs_V5_legacy": {
+            "wins": 33,
+            "ties": 86,
+            "losses": 4,
+            "net_exp_delta": -457
+          },
+          "vs_MSV1_legacy": {
+            "wins": 2,
+            "ties": 121,
+            "losses": 0,
+            "net_exp_delta": -8
+          }
+        },
+        {
+          "arm_id": "Selective_MSV1_cal15_runtime",
+          "axis": "selective_routing",
+          "pol": "MSV1",
+          "n_cases": 123,
+          "solved": 123,
+          "total_plans": 123,
+          "expanded_states": 425,
+          "candidate_ops_evaluated": 587,
+          "first_plan_expanded_states": 425,
+          "first_plan_cand_ops_evaluated": 587,
+          "single_goal_expanded_states": 195,
+          "multi_goal_expanded_states": 230,
+          "policy_calls": 46,
+          "policy_skipped_calls": 244,
+          "skip_reasons": {
+            "immediate_1step_goal_solved": 91,
+            "below_min_valid_children": 140,
+            "out_of_trained_domain": 13
+          },
+          "wall_ms": 1300.87,
+          "vs_M0_legacy": {
+            "wins": 33,
+            "ties": 90,
+            "losses": 0,
+            "net_exp_delta": -901
+          },
+          "vs_V5_legacy": {
+            "wins": 33,
+            "ties": 86,
+            "losses": 4,
+            "net_exp_delta": -457
+          },
+          "vs_MSV1_legacy": {
+            "wins": 2,
+            "ties": 121,
+            "losses": 0,
+            "net_exp_delta": -8
+          }
+        }
+      ],
+      "mp_3": [
+        {
+          "arm_id": "M0_legacy",
+          "axis": "baseline",
+          "pol": "M0",
+          "n_cases": 123,
+          "solved": 121,
+          "total_plans": 199,
+          "expanded_states": 4165,
+          "candidate_ops_evaluated": 12666,
+          "first_plan_expanded_states": 1326,
+          "first_plan_cand_ops_evaluated": 3883,
+          "single_goal_expanded_states": 1442,
+          "multi_goal_expanded_states": 2723,
+          "policy_calls": 0,
+          "policy_skipped_calls": 0,
+          "skip_reasons": {},
+          "wall_ms": 9816.47,
+          "vs_M0_legacy": {
+            "wins": 0,
+            "ties": 123,
+            "losses": 0,
+            "net_exp_delta": 0
+          },
+          "vs_V5_legacy": {
+            "wins": 3,
+            "ties": 114,
+            "losses": 6,
+            "net_exp_delta": -13
+          },
+          "vs_MSV1_legacy": {
+            "wins": 5,
+            "ties": 110,
+            "losses": 8,
+            "net_exp_delta": 92
+          }
+        },
+        {
+          "arm_id": "M0_mg_focus",
+          "axis": "baseline",
+          "pol": "M0",
+          "n_cases": 123,
+          "solved": 121,
+          "total_plans": 199,
+          "expanded_states": 4159,
+          "candidate_ops_evaluated": 12439,
+          "first_plan_expanded_states": 1326,
+          "first_plan_cand_ops_evaluated": 3883,
+          "single_goal_expanded_states": 1442,
+          "multi_goal_expanded_states": 2717,
+          "policy_calls": 0,
+          "policy_skipped_calls": 0,
+          "skip_reasons": {},
+          "wall_ms": 9804.55,
+          "vs_M0_legacy": {
+            "wins": 7,
+            "ties": 108,
+            "losses": 8,
+            "net_exp_delta": -6
+          },
+          "vs_V5_legacy": {
+            "wins": 7,
+            "ties": 108,
+            "losses": 8,
+            "net_exp_delta": -19
+          },
+          "vs_MSV1_legacy": {
+            "wins": 9,
+            "ties": 104,
+            "losses": 10,
+            "net_exp_delta": 86
+          }
+        },
+        {
+          "arm_id": "M0_opt_prereq_focus",
+          "axis": "baseline",
+          "pol": "M0",
+          "n_cases": 123,
+          "solved": 121,
+          "total_plans": 199,
+          "expanded_states": 4159,
+          "candidate_ops_evaluated": 12439,
+          "first_plan_expanded_states": 1326,
+          "first_plan_cand_ops_evaluated": 3883,
+          "single_goal_expanded_states": 1442,
+          "multi_goal_expanded_states": 2717,
+          "policy_calls": 0,
+          "policy_skipped_calls": 0,
+          "skip_reasons": {},
+          "wall_ms": 11440.23,
+          "vs_M0_legacy": {
+            "wins": 7,
+            "ties": 108,
+            "losses": 8,
+            "net_exp_delta": -6
+          },
+          "vs_V5_legacy": {
+            "wins": 7,
+            "ties": 108,
+            "losses": 8,
+            "net_exp_delta": -19
+          },
+          "vs_MSV1_legacy": {
+            "wins": 9,
+            "ties": 104,
+            "losses": 10,
+            "net_exp_delta": 86
+          }
+        },
+        {
+          "arm_id": "MSV1_ung_cumul_nll_b075",
+          "axis": "priority_mode",
+          "pol": "MSV1",
+          "n_cases": 123,
+          "solved": 123,
+          "total_plans": 201,
+          "expanded_states": 4073,
+          "candidate_ops_evaluated": 12781,
+          "first_plan_expanded_states": 410,
+          "first_plan_cand_ops_evaluated": 519,
+          "single_goal_expanded_states": 1442,
+          "multi_goal_expanded_states": 2631,
+          "policy_calls": 119,
+          "policy_skipped_calls": 168,
+          "skip_reasons": {
+            "single_candidate": 168
+          },
+          "wall_ms": 9794.36,
+          "vs_M0_legacy": {
+            "wins": 8,
+            "ties": 110,
+            "losses": 5,
+            "net_exp_delta": -92
+          },
+          "vs_V5_legacy": {
+            "wins": 2,
+            "ties": 119,
+            "losses": 2,
+            "net_exp_delta": -105
+          },
+          "vs_MSV1_legacy": {
+            "wins": 0,
+            "ties": 123,
+            "losses": 0,
+            "net_exp_delta": 0
+          }
+        },
+        {
+          "arm_id": "MSV1_ung_local_nll_b075",
+          "axis": "priority_mode",
+          "pol": "MSV1",
+          "n_cases": 123,
+          "solved": 123,
+          "total_plans": 201,
+          "expanded_states": 4072,
+          "candidate_ops_evaluated": 12781,
+          "first_plan_expanded_states": 402,
+          "first_plan_cand_ops_evaluated": 495,
+          "single_goal_expanded_states": 1442,
+          "multi_goal_expanded_states": 2630,
+          "policy_calls": 115,
+          "policy_skipped_calls": 164,
+          "skip_reasons": {
+            "single_candidate": 164
+          },
+          "wall_ms": 8767.88,
+          "vs_M0_legacy": {
+            "wins": 8,
+            "ties": 110,
+            "losses": 5,
+            "net_exp_delta": -93
+          },
+          "vs_V5_legacy": {
+            "wins": 2,
+            "ties": 119,
+            "losses": 2,
+            "net_exp_delta": -106
+          },
+          "vs_MSV1_legacy": {
+            "wins": 1,
+            "ties": 122,
+            "losses": 0,
+            "net_exp_delta": -1
+          }
+        },
+        {
+          "arm_id": "MSV1_ung_local_nll_guideall",
+          "axis": "priority_mode",
+          "pol": "MSV1",
+          "n_cases": 123,
+          "solved": 123,
+          "total_plans": 216,
+          "expanded_states": 3576,
+          "candidate_ops_evaluated": 8129,
+          "first_plan_expanded_states": 402,
+          "first_plan_cand_ops_evaluated": 495,
+          "single_goal_expanded_states": 1801,
+          "multi_goal_expanded_states": 1775,
+          "policy_calls": 1968,
+          "policy_skipped_calls": 405,
+          "skip_reasons": {
+            "single_candidate": 405
+          },
+          "wall_ms": 8210.24,
+          "vs_M0_legacy": {
+            "wins": 27,
+            "ties": 87,
+            "losses": 9,
+            "net_exp_delta": -589
+          },
+          "vs_V5_legacy": {
+            "wins": 27,
+            "ties": 88,
+            "losses": 8,
+            "net_exp_delta": -602
+          },
+          "vs_MSV1_legacy": {
+            "wins": 25,
+            "ties": 88,
+            "losses": 10,
+            "net_exp_delta": -497
+          }
+        },
+        {
+          "arm_id": "MSV1_ung_bounded_T4_b10",
+          "axis": "priority_mode",
+          "pol": "MSV1",
+          "n_cases": 123,
+          "solved": 121,
+          "total_plans": 199,
+          "expanded_states": 4178,
+          "candidate_ops_evaluated": 12733,
+          "first_plan_expanded_states": 1021,
+          "first_plan_cand_ops_evaluated": 2355,
+          "single_goal_expanded_states": 1442,
+          "multi_goal_expanded_states": 2736,
+          "policy_calls": 292,
+          "policy_skipped_calls": 286,
+          "skip_reasons": {
+            "single_candidate": 286
+          },
+          "wall_ms": 9927.14,
+          "vs_M0_legacy": {
+            "wins": 6,
+            "ties": 114,
+            "losses": 3,
+            "net_exp_delta": 13
+          },
+          "vs_V5_legacy": {
+            "wins": 0,
+            "ties": 123,
+            "losses": 0,
+            "net_exp_delta": 0
+          },
+          "vs_MSV1_legacy": {
+            "wins": 2,
+            "ties": 119,
+            "losses": 2,
+            "net_exp_delta": 105
+          }
+        },
+        {
+          "arm_id": "MSV1_ung_bounded_cumul_T8",
+          "axis": "priority_mode",
+          "pol": "MSV1",
+          "n_cases": 123,
+          "solved": 121,
+          "total_plans": 199,
+          "expanded_states": 4178,
+          "candidate_ops_evaluated": 12733,
+          "first_plan_expanded_states": 922,
+          "first_plan_cand_ops_evaluated": 2068,
+          "single_goal_expanded_states": 1442,
+          "multi_goal_expanded_states": 2736,
+          "policy_calls": 243,
+          "policy_skipped_calls": 236,
+          "skip_reasons": {
+            "single_candidate": 236
+          },
+          "wall_ms": 10331.62,
+          "vs_M0_legacy": {
+            "wins": 6,
+            "ties": 114,
+            "losses": 3,
+            "net_exp_delta": 13
+          },
+          "vs_V5_legacy": {
+            "wins": 0,
+            "ties": 123,
+            "losses": 0,
+            "net_exp_delta": 0
+          },
+          "vs_MSV1_legacy": {
+            "wins": 2,
+            "ties": 119,
+            "losses": 2,
+            "net_exp_delta": 105
+          }
+        },
+        {
+          "arm_id": "MSV1_ung_rank_b10",
+          "axis": "priority_mode",
+          "pol": "MSV1",
+          "n_cases": 123,
+          "solved": 121,
+          "total_plans": 199,
+          "expanded_states": 4170,
+          "candidate_ops_evaluated": 12686,
+          "first_plan_expanded_states": 1296,
+          "first_plan_cand_ops_evaluated": 3777,
+          "single_goal_expanded_states": 1442,
+          "multi_goal_expanded_states": 2728,
+          "policy_calls": 399,
+          "policy_skipped_calls": 263,
+          "skip_reasons": {
+            "single_candidate": 263
+          },
+          "wall_ms": 12009.66,
+          "vs_M0_legacy": {
+            "wins": 0,
+            "ties": 121,
+            "losses": 2,
+            "net_exp_delta": 5
+          },
+          "vs_V5_legacy": {
+            "wins": 2,
+            "ties": 115,
+            "losses": 6,
+            "net_exp_delta": -8
+          },
+          "vs_MSV1_legacy": {
+            "wins": 4,
+            "ties": 111,
+            "losses": 8,
+            "net_exp_delta": 97
+          }
+        },
+        {
+          "arm_id": "MSV1_ung_tiebreak_b10",
+          "axis": "priority_mode",
+          "pol": "MSV1",
+          "n_cases": 123,
+          "solved": 121,
+          "total_plans": 199,
+          "expanded_states": 4165,
+          "candidate_ops_evaluated": 12669,
+          "first_plan_expanded_states": 1324,
+          "first_plan_cand_ops_evaluated": 3878,
+          "single_goal_expanded_states": 1441,
+          "multi_goal_expanded_states": 2724,
+          "policy_calls": 442,
+          "policy_skipped_calls": 248,
+          "skip_reasons": {
+            "single_candidate": 248
+          },
+          "wall_ms": 12590.16,
+          "vs_M0_legacy": {
+            "wins": 1,
+            "ties": 121,
+            "losses": 1,
+            "net_exp_delta": 0
+          },
+          "vs_V5_legacy": {
+            "wins": 4,
+            "ties": 113,
+            "losses": 6,
+            "net_exp_delta": -13
+          },
+          "vs_MSV1_legacy": {
+            "wins": 6,
+            "ties": 109,
+            "losses": 8,
+            "net_exp_delta": 92
+          }
+        },
+        {
+          "arm_id": "V5_legacy_adaptive",
+          "axis": "weights_x_integration",
+          "pol": "V5",
+          "n_cases": 123,
+          "solved": 121,
+          "total_plans": 199,
+          "expanded_states": 4178,
+          "candidate_ops_evaluated": 12729,
+          "first_plan_expanded_states": 882,
+          "first_plan_cand_ops_evaluated": 1954,
+          "single_goal_expanded_states": 1442,
+          "multi_goal_expanded_states": 2736,
+          "policy_calls": 412,
+          "policy_skipped_calls": 3,
+          "skip_reasons": {
+            "out_of_v1_action_domain": 3
+          },
+          "wall_ms": 14155.85,
+          "vs_M0_legacy": {
+            "wins": 6,
+            "ties": 114,
+            "losses": 3,
+            "net_exp_delta": 13
+          },
+          "vs_V5_legacy": {
+            "wins": 0,
+            "ties": 123,
+            "losses": 0,
+            "net_exp_delta": 0
+          },
+          "vs_MSV1_legacy": {
+            "wins": 2,
+            "ties": 119,
+            "losses": 2,
+            "net_exp_delta": 105
+          }
+        },
+        {
+          "arm_id": "V5_local_cal15_guideall",
+          "axis": "weights_x_integration",
+          "pol": "V5",
+          "n_cases": 123,
+          "solved": 121,
+          "total_plans": 211,
+          "expanded_states": 3303,
+          "candidate_ops_evaluated": 8642,
+          "first_plan_expanded_states": 901,
+          "first_plan_cand_ops_evaluated": 2039,
+          "single_goal_expanded_states": 1451,
+          "multi_goal_expanded_states": 1852,
+          "policy_calls": 710,
+          "policy_skipped_calls": 1367,
+          "skip_reasons": {
+            "immediate_1step_goal_solved": 749,
+            "below_min_valid_children": 615,
+            "out_of_v1_action_domain": 3
+          },
+          "wall_ms": 11922.07,
+          "vs_M0_legacy": {
+            "wins": 13,
+            "ties": 106,
+            "losses": 4,
+            "net_exp_delta": -862
+          },
+          "vs_V5_legacy": {
+            "wins": 13,
+            "ties": 106,
+            "losses": 4,
+            "net_exp_delta": -875
+          },
+          "vs_MSV1_legacy": {
+            "wins": 15,
+            "ties": 102,
+            "losses": 6,
+            "net_exp_delta": -770
+          }
+        },
+        {
+          "arm_id": "V6_legacy_adaptive",
+          "axis": "weights_x_integration",
+          "pol": "V6",
+          "n_cases": 123,
+          "solved": 123,
+          "total_plans": 201,
+          "expanded_states": 4048,
+          "candidate_ops_evaluated": 12733,
+          "first_plan_expanded_states": 488,
+          "first_plan_cand_ops_evaluated": 685,
+          "single_goal_expanded_states": 1442,
+          "multi_goal_expanded_states": 2606,
+          "policy_calls": 47,
+          "policy_skipped_calls": 306,
+          "skip_reasons": {
+            "immediate_1step_goal_solved": 101,
+            "below_min_valid_children": 205
+          },
+          "wall_ms": 14726.38,
+          "vs_M0_legacy": {
+            "wins": 8,
+            "ties": 112,
+            "losses": 3,
+            "net_exp_delta": -117
+          },
+          "vs_V5_legacy": {
+            "wins": 2,
+            "ties": 121,
+            "losses": 0,
+            "net_exp_delta": -130
+          },
+          "vs_MSV1_legacy": {
+            "wins": 3,
+            "ties": 120,
+            "losses": 0,
+            "net_exp_delta": -25
+          }
+        },
+        {
+          "arm_id": "V6_local_cal15_guideall",
+          "axis": "weights_x_integration",
+          "pol": "V6",
+          "n_cases": 123,
+          "solved": 123,
+          "total_plans": 215,
+          "expanded_states": 3408,
+          "candidate_ops_evaluated": 8536,
+          "first_plan_expanded_states": 479,
+          "first_plan_cand_ops_evaluated": 661,
+          "single_goal_expanded_states": 1408,
+          "multi_goal_expanded_states": 2000,
+          "policy_calls": 640,
+          "policy_skipped_calls": 1601,
+          "skip_reasons": {
+            "immediate_1step_goal_solved": 896,
+            "below_min_valid_children": 705
+          },
+          "wall_ms": 14410.3,
+          "vs_M0_legacy": {
+            "wins": 16,
+            "ties": 101,
+            "losses": 6,
+            "net_exp_delta": -757
+          },
+          "vs_V5_legacy": {
+            "wins": 16,
+            "ties": 101,
+            "losses": 6,
+            "net_exp_delta": -770
+          },
+          "vs_MSV1_legacy": {
+            "wins": 16,
+            "ties": 101,
+            "losses": 6,
+            "net_exp_delta": -665
+          }
+        },
+        {
+          "arm_id": "MSV1_legacy_adaptive",
+          "axis": "weights_x_integration",
+          "pol": "MSV1",
+          "n_cases": 123,
+          "solved": 123,
+          "total_plans": 201,
+          "expanded_states": 4073,
+          "candidate_ops_evaluated": 12781,
+          "first_plan_expanded_states": 433,
+          "first_plan_cand_ops_evaluated": 611,
+          "single_goal_expanded_states": 1442,
+          "multi_goal_expanded_states": 2631,
+          "policy_calls": 50,
+          "policy_skipped_calls": 248,
+          "skip_reasons": {
+            "immediate_1step_goal_solved": 91,
+            "below_min_valid_children": 157
+          },
+          "wall_ms": 13922.19,
+          "vs_M0_legacy": {
+            "wins": 8,
+            "ties": 110,
+            "losses": 5,
+            "net_exp_delta": -92
+          },
+          "vs_V5_legacy": {
+            "wins": 2,
+            "ties": 119,
+            "losses": 2,
+            "net_exp_delta": -105
+          },
+          "vs_MSV1_legacy": {
+            "wins": 0,
+            "ties": 123,
+            "losses": 0,
+            "net_exp_delta": 0
+          }
+        },
+        {
+          "arm_id": "MSV1_local_cal15_focus_fpo",
+          "axis": "weights_x_integration",
+          "pol": "MSV1",
+          "n_cases": 123,
+          "solved": 123,
+          "total_plans": 201,
+          "expanded_states": 4165,
+          "candidate_ops_evaluated": 12439,
+          "first_plan_expanded_states": 425,
+          "first_plan_cand_ops_evaluated": 587,
+          "single_goal_expanded_states": 1442,
+          "multi_goal_expanded_states": 2723,
+          "policy_calls": 46,
+          "policy_skipped_calls": 244,
+          "skip_reasons": {
+            "immediate_1step_goal_solved": 91,
+            "below_min_valid_children": 140,
+            "out_of_trained_domain": 13
+          },
+          "wall_ms": 13737.15,
+          "vs_M0_legacy": {
+            "wins": 7,
+            "ties": 106,
+            "losses": 10,
+            "net_exp_delta": 0
+          },
+          "vs_V5_legacy": {
+            "wins": 7,
+            "ties": 106,
+            "losses": 10,
+            "net_exp_delta": -13
+          },
+          "vs_MSV1_legacy": {
+            "wins": 9,
+            "ties": 104,
+            "losses": 10,
+            "net_exp_delta": 92
+          }
+        },
+        {
+          "arm_id": "MSV1_local_ung_focus_guideall",
+          "axis": "weights_x_integration",
+          "pol": "MSV1",
+          "n_cases": 123,
+          "solved": 123,
+          "total_plans": 216,
+          "expanded_states": 3626,
+          "candidate_ops_evaluated": 8052,
+          "first_plan_expanded_states": 402,
+          "first_plan_cand_ops_evaluated": 495,
+          "single_goal_expanded_states": 1838,
+          "multi_goal_expanded_states": 1788,
+          "policy_calls": 1692,
+          "policy_skipped_calls": 428,
+          "skip_reasons": {
+            "single_candidate": 428
+          },
+          "wall_ms": 12356.41,
+          "vs_M0_legacy": {
+            "wins": 26,
+            "ties": 86,
+            "losses": 11,
+            "net_exp_delta": -539
+          },
+          "vs_V5_legacy": {
+            "wins": 26,
+            "ties": 86,
+            "losses": 11,
+            "net_exp_delta": -552
+          },
+          "vs_MSV1_legacy": {
+            "wins": 26,
+            "ties": 86,
+            "losses": 11,
+            "net_exp_delta": -447
+          }
+        },
+        {
+          "arm_id": "MSV1_local_cal15_focus_guideall",
+          "axis": "weights_x_integration",
+          "pol": "MSV1",
+          "n_cases": 123,
+          "solved": 123,
+          "total_plans": 217,
+          "expanded_states": 3150,
+          "candidate_ops_evaluated": 7411,
+          "first_plan_expanded_states": 425,
+          "first_plan_cand_ops_evaluated": 587,
+          "single_goal_expanded_states": 1451,
+          "multi_goal_expanded_states": 1699,
+          "policy_calls": 621,
+          "policy_skipped_calls": 1434,
+          "skip_reasons": {
+            "immediate_1step_goal_solved": 679,
+            "below_min_valid_children": 742,
+            "out_of_trained_domain": 13
+          },
+          "wall_ms": 9984.18,
+          "vs_M0_legacy": {
+            "wins": 16,
+            "ties": 101,
+            "losses": 6,
+            "net_exp_delta": -1015
+          },
+          "vs_V5_legacy": {
+            "wins": 16,
+            "ties": 101,
+            "losses": 6,
+            "net_exp_delta": -1028
+          },
+          "vs_MSV1_legacy": {
+            "wins": 16,
+            "ties": 101,
+            "losses": 6,
+            "net_exp_delta": -923
+          }
+        },
+        {
+          "arm_id": "L3_legacy_adaptive",
+          "axis": "weights_x_integration",
+          "pol": "L3",
+          "n_cases": 123,
+          "solved": 123,
+          "total_plans": 201,
+          "expanded_states": 4074,
+          "candidate_ops_evaluated": 12781,
+          "first_plan_expanded_states": 429,
+          "first_plan_cand_ops_evaluated": 591,
+          "single_goal_expanded_states": 1442,
+          "multi_goal_expanded_states": 2632,
+          "policy_calls": 46,
+          "policy_skipped_calls": 248,
+          "skip_reasons": {
+            "immediate_1step_goal_solved": 91,
+            "below_min_valid_children": 157
+          },
+          "wall_ms": 13149.45,
+          "vs_M0_legacy": {
+            "wins": 8,
+            "ties": 110,
+            "losses": 5,
+            "net_exp_delta": -91
+          },
+          "vs_V5_legacy": {
+            "wins": 2,
+            "ties": 119,
+            "losses": 2,
+            "net_exp_delta": -104
+          },
+          "vs_MSV1_legacy": {
+            "wins": 0,
+            "ties": 122,
+            "losses": 1,
+            "net_exp_delta": 1
+          }
+        },
+        {
+          "arm_id": "L3_local_ung_focus_fpo",
+          "axis": "weights_x_integration",
+          "pol": "L3",
+          "n_cases": 123,
+          "solved": 123,
+          "total_plans": 201,
+          "expanded_states": 4166,
+          "candidate_ops_evaluated": 12439,
+          "first_plan_expanded_states": 468,
+          "first_plan_cand_ops_evaluated": 780,
+          "single_goal_expanded_states": 1442,
+          "multi_goal_expanded_states": 2724,
+          "policy_calls": 115,
+          "policy_skipped_calls": 169,
+          "skip_reasons": {
+            "single_candidate": 169
+          },
+          "wall_ms": 12200.36,
+          "vs_M0_legacy": {
+            "wins": 7,
+            "ties": 106,
+            "losses": 10,
+            "net_exp_delta": 1
+          },
+          "vs_V5_legacy": {
+            "wins": 7,
+            "ties": 106,
+            "losses": 10,
+            "net_exp_delta": -12
+          },
+          "vs_MSV1_legacy": {
+            "wins": 9,
+            "ties": 104,
+            "losses": 10,
+            "net_exp_delta": 93
+          }
+        },
+        {
+          "arm_id": "L3_local_ung_focus_guideall",
+          "axis": "weights_x_integration",
+          "pol": "L3",
+          "n_cases": 123,
+          "solved": 123,
+          "total_plans": 209,
+          "expanded_states": 4487,
+          "candidate_ops_evaluated": 10207,
+          "first_plan_expanded_states": 407,
+          "first_plan_cand_ops_evaluated": 500,
+          "single_goal_expanded_states": 1757,
+          "multi_goal_expanded_states": 2730,
+          "policy_calls": 2421,
+          "policy_skipped_calls": 703,
+          "skip_reasons": {
+            "single_candidate": 703
+          },
+          "wall_ms": 14339.5,
+          "vs_M0_legacy": {
+            "wins": 22,
+            "ties": 86,
+            "losses": 15,
+            "net_exp_delta": 322
+          },
+          "vs_V5_legacy": {
+            "wins": 22,
+            "ties": 86,
+            "losses": 15,
+            "net_exp_delta": 309
+          },
+          "vs_MSV1_legacy": {
+            "wins": 24,
+            "ties": 84,
+            "losses": 15,
+            "net_exp_delta": 414
+          }
+        },
+        {
+          "arm_id": "L3_local_cal15_focus_guideall",
+          "axis": "weights_x_integration",
+          "pol": "L3",
+          "n_cases": 123,
+          "solved": 123,
+          "total_plans": 216,
+          "expanded_states": 3056,
+          "candidate_ops_evaluated": 7382,
+          "first_plan_expanded_states": 429,
+          "first_plan_cand_ops_evaluated": 591,
+          "single_goal_expanded_states": 1395,
+          "multi_goal_expanded_states": 1661,
+          "policy_calls": 540,
+          "policy_skipped_calls": 1372,
+          "skip_reasons": {
+            "immediate_1step_goal_solved": 686,
+            "below_min_valid_children": 673,
+            "out_of_trained_domain": 13
+          },
+          "wall_ms": 8976.38,
+          "vs_M0_legacy": {
+            "wins": 15,
+            "ties": 102,
+            "losses": 6,
+            "net_exp_delta": -1109
+          },
+          "vs_V5_legacy": {
+            "wins": 15,
+            "ties": 102,
+            "losses": 6,
+            "net_exp_delta": -1122
+          },
+          "vs_MSV1_legacy": {
+            "wins": 17,
+            "ties": 100,
+            "losses": 6,
+            "net_exp_delta": -1017
+          }
+        },
+        {
+          "arm_id": "Gate_MSV1_ms_legacy_guideall",
+          "axis": "gate_sweep",
+          "pol": "MSV1",
+          "n_cases": 123,
+          "solved": 123,
+          "total_plans": 217,
+          "expanded_states": 3164,
+          "candidate_ops_evaluated": 7403,
+          "first_plan_expanded_states": 425,
+          "first_plan_cand_ops_evaluated": 587,
+          "single_goal_expanded_states": 1442,
+          "multi_goal_expanded_states": 1722,
+          "policy_calls": 526,
+          "policy_skipped_calls": 1548,
+          "skip_reasons": {
+            "immediate_1step_goal_solved": 669,
+            "below_min_valid_children": 741,
+            "m0_clear_winner": 125,
+            "out_of_trained_domain": 13
+          },
+          "wall_ms": 8633.39,
+          "vs_M0_legacy": {
+            "wins": 16,
+            "ties": 103,
+            "losses": 4,
+            "net_exp_delta": -1001
+          },
+          "vs_V5_legacy": {
+            "wins": 16,
+            "ties": 103,
+            "losses": 4,
+            "net_exp_delta": -1014
+          },
+          "vs_MSV1_legacy": {
+            "wins": 16,
+            "ties": 103,
+            "losses": 4,
+            "net_exp_delta": -909
+          }
+        },
+        {
+          "arm_id": "Gate_MSV1_cal_m250_guideall",
+          "axis": "gate_sweep",
+          "pol": "MSV1",
+          "n_cases": 123,
+          "solved": 123,
+          "total_plans": 217,
+          "expanded_states": 3163,
+          "candidate_ops_evaluated": 7411,
+          "first_plan_expanded_states": 425,
+          "first_plan_cand_ops_evaluated": 587,
+          "single_goal_expanded_states": 1451,
+          "multi_goal_expanded_states": 1712,
+          "policy_calls": 636,
+          "policy_skipped_calls": 1444,
+          "skip_reasons": {
+            "immediate_1step_goal_solved": 679,
+            "below_min_valid_children": 752,
+            "out_of_trained_domain": 13
+          },
+          "wall_ms": 9202.51,
+          "vs_M0_legacy": {
+            "wins": 16,
+            "ties": 101,
+            "losses": 6,
+            "net_exp_delta": -1002
+          },
+          "vs_V5_legacy": {
+            "wins": 16,
+            "ties": 101,
+            "losses": 6,
+            "net_exp_delta": -1015
+          },
+          "vs_MSV1_legacy": {
+            "wins": 16,
+            "ties": 101,
+            "losses": 6,
+            "net_exp_delta": -910
+          }
+        },
+        {
+          "arm_id": "MG_MSV1_guideall_prereq_share",
+          "axis": "multigoal_focus",
+          "pol": "MSV1",
+          "n_cases": 123,
+          "solved": 123,
+          "total_plans": 217,
+          "expanded_states": 3153,
+          "candidate_ops_evaluated": 7411,
+          "first_plan_expanded_states": 425,
+          "first_plan_cand_ops_evaluated": 587,
+          "single_goal_expanded_states": 1441,
+          "multi_goal_expanded_states": 1712,
+          "policy_calls": 634,
+          "policy_skipped_calls": 1443,
+          "skip_reasons": {
+            "immediate_1step_goal_solved": 679,
+            "below_min_valid_children": 751,
+            "out_of_trained_domain": 13
+          },
+          "wall_ms": 7551.53,
+          "vs_M0_legacy": {
+            "wins": 17,
+            "ties": 101,
+            "losses": 5,
+            "net_exp_delta": -1012
+          },
+          "vs_V5_legacy": {
+            "wins": 17,
+            "ties": 101,
+            "losses": 5,
+            "net_exp_delta": -1025
+          },
+          "vs_MSV1_legacy": {
+            "wins": 17,
+            "ties": 101,
+            "losses": 5,
+            "net_exp_delta": -920
+          }
+        },
+        {
+          "arm_id": "Selective_MSV1_cal15_runtime",
+          "axis": "selective_routing",
+          "pol": "MSV1",
+          "n_cases": 123,
+          "solved": 123,
+          "total_plans": 217,
+          "expanded_states": 3163,
+          "candidate_ops_evaluated": 7411,
+          "first_plan_expanded_states": 425,
+          "first_plan_cand_ops_evaluated": 587,
+          "single_goal_expanded_states": 1451,
+          "multi_goal_expanded_states": 1712,
+          "policy_calls": 636,
+          "policy_skipped_calls": 1444,
+          "skip_reasons": {
+            "immediate_1step_goal_solved": 679,
+            "below_min_valid_children": 752,
+            "out_of_trained_domain": 13
+          },
+          "wall_ms": 6630.75,
+          "vs_M0_legacy": {
+            "wins": 16,
+            "ties": 101,
+            "losses": 6,
+            "net_exp_delta": -1002
+          },
+          "vs_V5_legacy": {
+            "wins": 16,
+            "ties": 101,
+            "losses": 6,
+            "net_exp_delta": -1015
+          },
+          "vs_MSV1_legacy": {
+            "wins": 16,
+            "ties": 101,
+            "losses": 6,
+            "net_exp_delta": -910
+          }
+        }
+      ]
+    },
+    "Multi_goal_cohort_57": {
+      "mp_1": [
+        {
+          "arm_id": "M0_legacy",
+          "axis": "baseline",
+          "pol": "M0",
+          "n_cases": 57,
+          "solved": 56,
+          "total_plans": 56,
+          "expanded_states": 778,
+          "candidate_ops_evaluated": 2057,
+          "first_plan_expanded_states": 778,
+          "first_plan_cand_ops_evaluated": 2057,
+          "single_goal_expanded_states": 0,
+          "multi_goal_expanded_states": 778,
+          "policy_calls": 0,
+          "policy_skipped_calls": 0,
+          "skip_reasons": {},
+          "wall_ms": 1632.8,
+          "vs_M0_legacy": {
+            "wins": 0,
+            "ties": 57,
+            "losses": 0,
+            "net_exp_delta": 0
+          },
+          "vs_V5_legacy": {
+            "wins": 1,
+            "ties": 36,
+            "losses": 20,
+            "net_exp_delta": 204
+          },
+          "vs_MSV1_legacy": {
+            "wins": 1,
+            "ties": 20,
+            "losses": 36,
+            "net_exp_delta": 457
+          }
+        },
+        {
+          "arm_id": "M0_mg_focus",
+          "axis": "baseline",
+          "pol": "M0",
+          "n_cases": 57,
+          "solved": 56,
+          "total_plans": 56,
+          "expanded_states": 778,
+          "candidate_ops_evaluated": 2057,
+          "first_plan_expanded_states": 778,
+          "first_plan_cand_ops_evaluated": 2057,
+          "single_goal_expanded_states": 0,
+          "multi_goal_expanded_states": 778,
+          "policy_calls": 0,
+          "policy_skipped_calls": 0,
+          "skip_reasons": {},
+          "wall_ms": 1769.94,
+          "vs_M0_legacy": {
+            "wins": 0,
+            "ties": 57,
+            "losses": 0,
+            "net_exp_delta": 0
+          },
+          "vs_V5_legacy": {
+            "wins": 1,
+            "ties": 36,
+            "losses": 20,
+            "net_exp_delta": 204
+          },
+          "vs_MSV1_legacy": {
+            "wins": 1,
+            "ties": 20,
+            "losses": 36,
+            "net_exp_delta": 457
+          }
+        },
+        {
+          "arm_id": "M0_opt_prereq_focus",
+          "axis": "baseline",
+          "pol": "M0",
+          "n_cases": 57,
+          "solved": 56,
+          "total_plans": 56,
+          "expanded_states": 778,
+          "candidate_ops_evaluated": 2057,
+          "first_plan_expanded_states": 778,
+          "first_plan_cand_ops_evaluated": 2057,
+          "single_goal_expanded_states": 0,
+          "multi_goal_expanded_states": 778,
+          "policy_calls": 0,
+          "policy_skipped_calls": 0,
+          "skip_reasons": {},
+          "wall_ms": 1836.9,
+          "vs_M0_legacy": {
+            "wins": 0,
+            "ties": 57,
+            "losses": 0,
+            "net_exp_delta": 0
+          },
+          "vs_V5_legacy": {
+            "wins": 1,
+            "ties": 36,
+            "losses": 20,
+            "net_exp_delta": 204
+          },
+          "vs_MSV1_legacy": {
+            "wins": 1,
+            "ties": 20,
+            "losses": 36,
+            "net_exp_delta": 457
+          }
+        },
+        {
+          "arm_id": "MSV1_ung_cumul_nll_b075",
+          "axis": "priority_mode",
+          "pol": "MSV1",
+          "n_cases": 57,
+          "solved": 57,
+          "total_plans": 57,
+          "expanded_states": 311,
+          "candidate_ops_evaluated": 482,
+          "first_plan_expanded_states": 311,
+          "first_plan_cand_ops_evaluated": 482,
+          "single_goal_expanded_states": 0,
+          "multi_goal_expanded_states": 311,
+          "policy_calls": 139,
+          "policy_skipped_calls": 113,
+          "skip_reasons": {
+            "single_candidate": 113
+          },
+          "wall_ms": 856.12,
+          "vs_M0_legacy": {
+            "wins": 36,
+            "ties": 20,
+            "losses": 1,
+            "net_exp_delta": -467
+          },
+          "vs_V5_legacy": {
+            "wins": 33,
+            "ties": 21,
+            "losses": 3,
+            "net_exp_delta": -263
+          },
+          "vs_MSV1_legacy": {
+            "wins": 4,
+            "ties": 53,
+            "losses": 0,
+            "net_exp_delta": -10
+          }
+        },
+        {
+          "arm_id": "MSV1_ung_local_nll_b075",
+          "axis": "priority_mode",
+          "pol": "MSV1",
+          "n_cases": 57,
+          "solved": 57,
+          "total_plans": 57,
+          "expanded_states": 312,
+          "candidate_ops_evaluated": 470,
+          "first_plan_expanded_states": 312,
+          "first_plan_cand_ops_evaluated": 470,
+          "single_goal_expanded_states": 0,
+          "multi_goal_expanded_states": 312,
+          "policy_calls": 133,
+          "policy_skipped_calls": 120,
+          "skip_reasons": {
+            "single_candidate": 120
+          },
+          "wall_ms": 849.79,
+          "vs_M0_legacy": {
+            "wins": 32,
+            "ties": 24,
+            "losses": 1,
+            "net_exp_delta": -466
+          },
+          "vs_V5_legacy": {
+            "wins": 31,
+            "ties": 23,
+            "losses": 3,
+            "net_exp_delta": -262
+          },
+          "vs_MSV1_legacy": {
+            "wins": 5,
+            "ties": 48,
+            "losses": 4,
+            "net_exp_delta": -9
+          }
+        },
+        {
+          "arm_id": "MSV1_ung_local_nll_guideall",
+          "axis": "priority_mode",
+          "pol": "MSV1",
+          "n_cases": 57,
+          "solved": 57,
+          "total_plans": 57,
+          "expanded_states": 312,
+          "candidate_ops_evaluated": 470,
+          "first_plan_expanded_states": 312,
+          "first_plan_cand_ops_evaluated": 470,
+          "single_goal_expanded_states": 0,
+          "multi_goal_expanded_states": 312,
+          "policy_calls": 133,
+          "policy_skipped_calls": 120,
+          "skip_reasons": {
+            "single_candidate": 120
+          },
+          "wall_ms": 980.48,
+          "vs_M0_legacy": {
+            "wins": 32,
+            "ties": 24,
+            "losses": 1,
+            "net_exp_delta": -466
+          },
+          "vs_V5_legacy": {
+            "wins": 31,
+            "ties": 23,
+            "losses": 3,
+            "net_exp_delta": -262
+          },
+          "vs_MSV1_legacy": {
+            "wins": 5,
+            "ties": 48,
+            "losses": 4,
+            "net_exp_delta": -9
+          }
+        },
+        {
+          "arm_id": "MSV1_ung_bounded_T4_b10",
+          "axis": "priority_mode",
+          "pol": "MSV1",
+          "n_cases": 57,
+          "solved": 56,
+          "total_plans": 56,
+          "expanded_states": 702,
+          "candidate_ops_evaluated": 1753,
+          "first_plan_expanded_states": 702,
+          "first_plan_cand_ops_evaluated": 1753,
+          "single_goal_expanded_states": 0,
+          "multi_goal_expanded_states": 702,
+          "policy_calls": 317,
+          "policy_skipped_calls": 159,
+          "skip_reasons": {
+            "single_candidate": 159
+          },
+          "wall_ms": 2547.77,
+          "vs_M0_legacy": {
+            "wins": 17,
+            "ties": 40,
+            "losses": 0,
+            "net_exp_delta": -76
+          },
+          "vs_V5_legacy": {
+            "wins": 8,
+            "ties": 36,
+            "losses": 13,
+            "net_exp_delta": 128
+          },
+          "vs_MSV1_legacy": {
+            "wins": 1,
+            "ties": 27,
+            "losses": 29,
+            "net_exp_delta": 381
+          }
+        },
+        {
+          "arm_id": "MSV1_ung_bounded_cumul_T8",
+          "axis": "priority_mode",
+          "pol": "MSV1",
+          "n_cases": 57,
+          "solved": 57,
+          "total_plans": 57,
+          "expanded_states": 622,
+          "candidate_ops_evaluated": 1187,
+          "first_plan_expanded_states": 622,
+          "first_plan_cand_ops_evaluated": 1187,
+          "single_goal_expanded_states": 0,
+          "multi_goal_expanded_states": 622,
+          "policy_calls": 278,
+          "policy_skipped_calls": 154,
+          "skip_reasons": {
+            "single_candidate": 154
+          },
+          "wall_ms": 1535.88,
+          "vs_M0_legacy": {
+            "wins": 18,
+            "ties": 38,
+            "losses": 1,
+            "net_exp_delta": -156
+          },
+          "vs_V5_legacy": {
+            "wins": 10,
+            "ties": 35,
+            "losses": 12,
+            "net_exp_delta": 48
+          },
+          "vs_MSV1_legacy": {
+            "wins": 1,
+            "ties": 26,
+            "losses": 30,
+            "net_exp_delta": 301
+          }
+        },
+        {
+          "arm_id": "MSV1_ung_rank_b10",
+          "axis": "priority_mode",
+          "pol": "MSV1",
+          "n_cases": 57,
+          "solved": 56,
+          "total_plans": 56,
+          "expanded_states": 742,
+          "candidate_ops_evaluated": 1971,
+          "first_plan_expanded_states": 742,
+          "first_plan_cand_ops_evaluated": 1971,
+          "single_goal_expanded_states": 0,
+          "multi_goal_expanded_states": 742,
+          "policy_calls": 342,
+          "policy_skipped_calls": 155,
+          "skip_reasons": {
+            "single_candidate": 155
+          },
+          "wall_ms": 2323.39,
+          "vs_M0_legacy": {
+            "wins": 21,
+            "ties": 36,
+            "losses": 0,
+            "net_exp_delta": -36
+          },
+          "vs_V5_legacy": {
+            "wins": 10,
+            "ties": 31,
+            "losses": 16,
+            "net_exp_delta": 168
+          },
+          "vs_MSV1_legacy": {
+            "wins": 1,
+            "ties": 30,
+            "losses": 26,
+            "net_exp_delta": 421
+          }
+        },
+        {
+          "arm_id": "MSV1_ung_tiebreak_b10",
+          "axis": "priority_mode",
+          "pol": "MSV1",
+          "n_cases": 57,
+          "solved": 56,
+          "total_plans": 56,
+          "expanded_states": 775,
+          "candidate_ops_evaluated": 2046,
+          "first_plan_expanded_states": 775,
+          "first_plan_cand_ops_evaluated": 2046,
+          "single_goal_expanded_states": 0,
+          "multi_goal_expanded_states": 775,
+          "policy_calls": 368,
+          "policy_skipped_calls": 162,
+          "skip_reasons": {
+            "single_candidate": 162
+          },
+          "wall_ms": 2322.75,
+          "vs_M0_legacy": {
+            "wins": 3,
+            "ties": 54,
+            "losses": 0,
+            "net_exp_delta": -3
+          },
+          "vs_V5_legacy": {
+            "wins": 2,
+            "ties": 35,
+            "losses": 20,
+            "net_exp_delta": 201
+          },
+          "vs_MSV1_legacy": {
+            "wins": 1,
+            "ties": 21,
+            "losses": 35,
+            "net_exp_delta": 454
+          }
+        },
+        {
+          "arm_id": "V5_legacy_adaptive",
+          "axis": "weights_x_integration",
+          "pol": "V5",
+          "n_cases": 57,
+          "solved": 57,
+          "total_plans": 57,
+          "expanded_states": 574,
+          "candidate_ops_evaluated": 1008,
+          "first_plan_expanded_states": 574,
+          "first_plan_cand_ops_evaluated": 1008,
+          "single_goal_expanded_states": 0,
+          "multi_goal_expanded_states": 574,
+          "policy_calls": 344,
+          "policy_skipped_calls": 1,
+          "skip_reasons": {
+            "out_of_v1_action_domain": 1
+          },
+          "wall_ms": 1204.65,
+          "vs_M0_legacy": {
+            "wins": 20,
+            "ties": 36,
+            "losses": 1,
+            "net_exp_delta": -204
+          },
+          "vs_V5_legacy": {
+            "wins": 0,
+            "ties": 57,
+            "losses": 0,
+            "net_exp_delta": 0
+          },
+          "vs_MSV1_legacy": {
+            "wins": 3,
+            "ties": 21,
+            "losses": 33,
+            "net_exp_delta": 253
+          }
+        },
+        {
+          "arm_id": "V5_local_cal15_guideall",
+          "axis": "weights_x_integration",
+          "pol": "V5",
+          "n_cases": 57,
+          "solved": 57,
+          "total_plans": 57,
+          "expanded_states": 578,
+          "candidate_ops_evaluated": 1019,
+          "first_plan_expanded_states": 578,
+          "first_plan_cand_ops_evaluated": 1019,
+          "single_goal_expanded_states": 0,
+          "multi_goal_expanded_states": 578,
+          "policy_calls": 112,
+          "policy_skipped_calls": 196,
+          "skip_reasons": {
+            "below_min_valid_children": 145,
+            "immediate_1step_goal_solved": 50,
+            "out_of_v1_action_domain": 1
+          },
+          "wall_ms": 1184.98,
+          "vs_M0_legacy": {
+            "wins": 17,
+            "ties": 40,
+            "losses": 0,
+            "net_exp_delta": -200
+          },
+          "vs_V5_legacy": {
+            "wins": 7,
+            "ties": 41,
+            "losses": 9,
+            "net_exp_delta": 4
+          },
+          "vs_MSV1_legacy": {
+            "wins": 3,
+            "ties": 24,
+            "losses": 30,
+            "net_exp_delta": 257
+          }
+        },
+        {
+          "arm_id": "V6_legacy_adaptive",
+          "axis": "weights_x_integration",
+          "pol": "V6",
+          "n_cases": 57,
+          "solved": 57,
+          "total_plans": 57,
+          "expanded_states": 400,
+          "candidate_ops_evaluated": 683,
+          "first_plan_expanded_states": 400,
+          "first_plan_cand_ops_evaluated": 683,
+          "single_goal_expanded_states": 0,
+          "multi_goal_expanded_states": 400,
+          "policy_calls": 89,
+          "policy_skipped_calls": 201,
+          "skip_reasons": {
+            "below_min_valid_children": 151,
+            "immediate_1step_goal_solved": 50
+          },
+          "wall_ms": 780.57,
+          "vs_M0_legacy": {
+            "wins": 28,
+            "ties": 29,
+            "losses": 0,
+            "net_exp_delta": -378
+          },
+          "vs_V5_legacy": {
+            "wins": 20,
+            "ties": 32,
+            "losses": 5,
+            "net_exp_delta": -174
+          },
+          "vs_MSV1_legacy": {
+            "wins": 4,
+            "ties": 34,
+            "losses": 19,
+            "net_exp_delta": 79
+          }
+        },
+        {
+          "arm_id": "V6_local_cal15_guideall",
+          "axis": "weights_x_integration",
+          "pol": "V6",
+          "n_cases": 57,
+          "solved": 57,
+          "total_plans": 57,
+          "expanded_states": 426,
+          "candidate_ops_evaluated": 749,
+          "first_plan_expanded_states": 426,
+          "first_plan_cand_ops_evaluated": 749,
+          "single_goal_expanded_states": 0,
+          "multi_goal_expanded_states": 426,
+          "policy_calls": 93,
+          "policy_skipped_calls": 203,
+          "skip_reasons": {
+            "below_min_valid_children": 155,
+            "immediate_1step_goal_solved": 48
+          },
+          "wall_ms": 923.74,
+          "vs_M0_legacy": {
+            "wins": 30,
+            "ties": 27,
+            "losses": 0,
+            "net_exp_delta": -352
+          },
+          "vs_V5_legacy": {
+            "wins": 22,
+            "ties": 30,
+            "losses": 5,
+            "net_exp_delta": -148
+          },
+          "vs_MSV1_legacy": {
+            "wins": 4,
+            "ties": 38,
+            "losses": 15,
+            "net_exp_delta": 105
+          }
+        },
+        {
+          "arm_id": "MSV1_legacy_adaptive",
+          "axis": "weights_x_integration",
+          "pol": "MSV1",
+          "n_cases": 57,
+          "solved": 57,
+          "total_plans": 57,
+          "expanded_states": 321,
+          "candidate_ops_evaluated": 503,
+          "first_plan_expanded_states": 321,
+          "first_plan_cand_ops_evaluated": 503,
+          "single_goal_expanded_states": 0,
+          "multi_goal_expanded_states": 321,
+          "policy_calls": 86,
+          "policy_skipped_calls": 159,
+          "skip_reasons": {
+            "below_min_valid_children": 116,
+            "immediate_1step_goal_solved": 42,
+            "m0_clear_winner": 1
+          },
+          "wall_ms": 776.18,
+          "vs_M0_legacy": {
+            "wins": 36,
+            "ties": 20,
+            "losses": 1,
+            "net_exp_delta": -457
+          },
+          "vs_V5_legacy": {
+            "wins": 33,
+            "ties": 21,
+            "losses": 3,
+            "net_exp_delta": -253
+          },
+          "vs_MSV1_legacy": {
+            "wins": 0,
+            "ties": 57,
+            "losses": 0,
+            "net_exp_delta": 0
+          }
+        },
+        {
+          "arm_id": "MSV1_local_cal15_focus_fpo",
+          "axis": "weights_x_integration",
+          "pol": "MSV1",
+          "n_cases": 57,
+          "solved": 57,
+          "total_plans": 57,
+          "expanded_states": 326,
+          "candidate_ops_evaluated": 498,
+          "first_plan_expanded_states": 326,
+          "first_plan_cand_ops_evaluated": 498,
+          "single_goal_expanded_states": 0,
+          "multi_goal_expanded_states": 326,
+          "policy_calls": 81,
+          "policy_skipped_calls": 164,
+          "skip_reasons": {
+            "below_min_valid_children": 122,
+            "immediate_1step_goal_solved": 42
+          },
+          "wall_ms": 775.05,
+          "vs_M0_legacy": {
+            "wins": 32,
+            "ties": 24,
+            "losses": 1,
+            "net_exp_delta": -452
+          },
+          "vs_V5_legacy": {
+            "wins": 31,
+            "ties": 23,
+            "losses": 3,
+            "net_exp_delta": -248
+          },
+          "vs_MSV1_legacy": {
+            "wins": 2,
+            "ties": 49,
+            "losses": 6,
+            "net_exp_delta": 5
+          }
+        },
+        {
+          "arm_id": "MSV1_local_ung_focus_guideall",
+          "axis": "weights_x_integration",
+          "pol": "MSV1",
+          "n_cases": 57,
+          "solved": 57,
+          "total_plans": 57,
+          "expanded_states": 312,
+          "candidate_ops_evaluated": 470,
+          "first_plan_expanded_states": 312,
+          "first_plan_cand_ops_evaluated": 470,
+          "single_goal_expanded_states": 0,
+          "multi_goal_expanded_states": 312,
+          "policy_calls": 133,
+          "policy_skipped_calls": 120,
+          "skip_reasons": {
+            "single_candidate": 120
+          },
+          "wall_ms": 748.5,
+          "vs_M0_legacy": {
+            "wins": 32,
+            "ties": 24,
+            "losses": 1,
+            "net_exp_delta": -466
+          },
+          "vs_V5_legacy": {
+            "wins": 31,
+            "ties": 23,
+            "losses": 3,
+            "net_exp_delta": -262
+          },
+          "vs_MSV1_legacy": {
+            "wins": 5,
+            "ties": 48,
+            "losses": 4,
+            "net_exp_delta": -9
+          }
+        },
+        {
+          "arm_id": "MSV1_local_cal15_focus_guideall",
+          "axis": "weights_x_integration",
+          "pol": "MSV1",
+          "n_cases": 57,
+          "solved": 57,
+          "total_plans": 57,
+          "expanded_states": 326,
+          "candidate_ops_evaluated": 498,
+          "first_plan_expanded_states": 326,
+          "first_plan_cand_ops_evaluated": 498,
+          "single_goal_expanded_states": 0,
+          "multi_goal_expanded_states": 326,
+          "policy_calls": 81,
+          "policy_skipped_calls": 164,
+          "skip_reasons": {
+            "below_min_valid_children": 122,
+            "immediate_1step_goal_solved": 42
+          },
+          "wall_ms": 721.55,
+          "vs_M0_legacy": {
+            "wins": 32,
+            "ties": 24,
+            "losses": 1,
+            "net_exp_delta": -452
+          },
+          "vs_V5_legacy": {
+            "wins": 31,
+            "ties": 23,
+            "losses": 3,
+            "net_exp_delta": -248
+          },
+          "vs_MSV1_legacy": {
+            "wins": 2,
+            "ties": 49,
+            "losses": 6,
+            "net_exp_delta": 5
+          }
+        },
+        {
+          "arm_id": "L3_legacy_adaptive",
+          "axis": "weights_x_integration",
+          "pol": "L3",
+          "n_cases": 57,
+          "solved": 57,
+          "total_plans": 57,
+          "expanded_states": 383,
+          "candidate_ops_evaluated": 642,
+          "first_plan_expanded_states": 383,
+          "first_plan_cand_ops_evaluated": 642,
+          "single_goal_expanded_states": 0,
+          "multi_goal_expanded_states": 383,
+          "policy_calls": 92,
+          "policy_skipped_calls": 189,
+          "skip_reasons": {
+            "below_min_valid_children": 146,
+            "immediate_1step_goal_solved": 43
+          },
+          "wall_ms": 780.08,
+          "vs_M0_legacy": {
+            "wins": 34,
+            "ties": 23,
+            "losses": 0,
+            "net_exp_delta": -395
+          },
+          "vs_V5_legacy": {
+            "wins": 27,
+            "ties": 25,
+            "losses": 5,
+            "net_exp_delta": -191
+          },
+          "vs_MSV1_legacy": {
+            "wins": 2,
+            "ties": 40,
+            "losses": 15,
+            "net_exp_delta": 62
+          }
+        },
+        {
+          "arm_id": "L3_local_ung_focus_fpo",
+          "axis": "weights_x_integration",
+          "pol": "L3",
+          "n_cases": 57,
+          "solved": 57,
+          "total_plans": 57,
+          "expanded_states": 347,
+          "candidate_ops_evaluated": 568,
+          "first_plan_expanded_states": 347,
+          "first_plan_cand_ops_evaluated": 568,
+          "single_goal_expanded_states": 0,
+          "multi_goal_expanded_states": 347,
+          "policy_calls": 165,
+          "policy_skipped_calls": 125,
+          "skip_reasons": {
+            "single_candidate": 125
+          },
+          "wall_ms": 834.63,
+          "vs_M0_legacy": {
+            "wins": 35,
+            "ties": 22,
+            "losses": 0,
+            "net_exp_delta": -431
+          },
+          "vs_V5_legacy": {
+            "wins": 29,
+            "ties": 24,
+            "losses": 4,
+            "net_exp_delta": -227
+          },
+          "vs_MSV1_legacy": {
+            "wins": 4,
+            "ties": 41,
+            "losses": 12,
+            "net_exp_delta": 26
+          }
+        },
+        {
+          "arm_id": "L3_local_ung_focus_guideall",
+          "axis": "weights_x_integration",
+          "pol": "L3",
+          "n_cases": 57,
+          "solved": 57,
+          "total_plans": 57,
+          "expanded_states": 347,
+          "candidate_ops_evaluated": 568,
+          "first_plan_expanded_states": 347,
+          "first_plan_cand_ops_evaluated": 568,
+          "single_goal_expanded_states": 0,
+          "multi_goal_expanded_states": 347,
+          "policy_calls": 165,
+          "policy_skipped_calls": 125,
+          "skip_reasons": {
+            "single_candidate": 125
+          },
+          "wall_ms": 807.11,
+          "vs_M0_legacy": {
+            "wins": 35,
+            "ties": 22,
+            "losses": 0,
+            "net_exp_delta": -431
+          },
+          "vs_V5_legacy": {
+            "wins": 29,
+            "ties": 24,
+            "losses": 4,
+            "net_exp_delta": -227
+          },
+          "vs_MSV1_legacy": {
+            "wins": 4,
+            "ties": 41,
+            "losses": 12,
+            "net_exp_delta": 26
+          }
+        },
+        {
+          "arm_id": "L3_local_cal15_focus_guideall",
+          "axis": "weights_x_integration",
+          "pol": "L3",
+          "n_cases": 57,
+          "solved": 57,
+          "total_plans": 57,
+          "expanded_states": 401,
+          "candidate_ops_evaluated": 682,
+          "first_plan_expanded_states": 401,
+          "first_plan_cand_ops_evaluated": 682,
+          "single_goal_expanded_states": 0,
+          "multi_goal_expanded_states": 401,
+          "policy_calls": 91,
+          "policy_skipped_calls": 191,
+          "skip_reasons": {
+            "below_min_valid_children": 144,
+            "immediate_1step_goal_solved": 47
+          },
+          "wall_ms": 789.24,
+          "vs_M0_legacy": {
+            "wins": 34,
+            "ties": 23,
+            "losses": 0,
+            "net_exp_delta": -377
+          },
+          "vs_V5_legacy": {
+            "wins": 24,
+            "ties": 27,
+            "losses": 6,
+            "net_exp_delta": -173
+          },
+          "vs_MSV1_legacy": {
+            "wins": 2,
+            "ties": 41,
+            "losses": 14,
+            "net_exp_delta": 80
+          }
+        },
+        {
+          "arm_id": "Gate_MSV1_ms_legacy_guideall",
+          "axis": "gate_sweep",
+          "pol": "MSV1",
+          "n_cases": 57,
+          "solved": 57,
+          "total_plans": 57,
+          "expanded_states": 326,
+          "candidate_ops_evaluated": 498,
+          "first_plan_expanded_states": 326,
+          "first_plan_cand_ops_evaluated": 498,
+          "single_goal_expanded_states": 0,
+          "multi_goal_expanded_states": 326,
+          "policy_calls": 80,
+          "policy_skipped_calls": 165,
+          "skip_reasons": {
+            "below_min_valid_children": 122,
+            "immediate_1step_goal_solved": 42,
+            "m0_clear_winner": 1
+          },
+          "wall_ms": 747.2,
+          "vs_M0_legacy": {
+            "wins": 32,
+            "ties": 24,
+            "losses": 1,
+            "net_exp_delta": -452
+          },
+          "vs_V5_legacy": {
+            "wins": 31,
+            "ties": 23,
+            "losses": 3,
+            "net_exp_delta": -248
+          },
+          "vs_MSV1_legacy": {
+            "wins": 2,
+            "ties": 49,
+            "losses": 6,
+            "net_exp_delta": 5
+          }
+        },
+        {
+          "arm_id": "Gate_MSV1_cal_m250_guideall",
+          "axis": "gate_sweep",
+          "pol": "MSV1",
+          "n_cases": 57,
+          "solved": 57,
+          "total_plans": 57,
+          "expanded_states": 326,
+          "candidate_ops_evaluated": 498,
+          "first_plan_expanded_states": 326,
+          "first_plan_cand_ops_evaluated": 498,
+          "single_goal_expanded_states": 0,
+          "multi_goal_expanded_states": 326,
+          "policy_calls": 81,
+          "policy_skipped_calls": 164,
+          "skip_reasons": {
+            "below_min_valid_children": 122,
+            "immediate_1step_goal_solved": 42
+          },
+          "wall_ms": 812.74,
+          "vs_M0_legacy": {
+            "wins": 32,
+            "ties": 24,
+            "losses": 1,
+            "net_exp_delta": -452
+          },
+          "vs_V5_legacy": {
+            "wins": 31,
+            "ties": 23,
+            "losses": 3,
+            "net_exp_delta": -248
+          },
+          "vs_MSV1_legacy": {
+            "wins": 2,
+            "ties": 49,
+            "losses": 6,
+            "net_exp_delta": 5
+          }
+        },
+        {
+          "arm_id": "MG_MSV1_guideall_prereq_share",
+          "axis": "multigoal_focus",
+          "pol": "MSV1",
+          "n_cases": 57,
+          "solved": 57,
+          "total_plans": 57,
+          "expanded_states": 326,
+          "candidate_ops_evaluated": 498,
+          "first_plan_expanded_states": 326,
+          "first_plan_cand_ops_evaluated": 498,
+          "single_goal_expanded_states": 0,
+          "multi_goal_expanded_states": 326,
+          "policy_calls": 81,
+          "policy_skipped_calls": 164,
+          "skip_reasons": {
+            "below_min_valid_children": 122,
+            "immediate_1step_goal_solved": 42
+          },
+          "wall_ms": 739.01,
+          "vs_M0_legacy": {
+            "wins": 32,
+            "ties": 24,
+            "losses": 1,
+            "net_exp_delta": -452
+          },
+          "vs_V5_legacy": {
+            "wins": 31,
+            "ties": 23,
+            "losses": 3,
+            "net_exp_delta": -248
+          },
+          "vs_MSV1_legacy": {
+            "wins": 2,
+            "ties": 49,
+            "losses": 6,
+            "net_exp_delta": 5
+          }
+        },
+        {
+          "arm_id": "Selective_MSV1_cal15_runtime",
+          "axis": "selective_routing",
+          "pol": "MSV1",
+          "n_cases": 57,
+          "solved": 57,
+          "total_plans": 57,
+          "expanded_states": 326,
+          "candidate_ops_evaluated": 498,
+          "first_plan_expanded_states": 326,
+          "first_plan_cand_ops_evaluated": 498,
+          "single_goal_expanded_states": 0,
+          "multi_goal_expanded_states": 326,
+          "policy_calls": 81,
+          "policy_skipped_calls": 164,
+          "skip_reasons": {
+            "below_min_valid_children": 122,
+            "immediate_1step_goal_solved": 42
+          },
+          "wall_ms": 836.39,
+          "vs_M0_legacy": {
+            "wins": 32,
+            "ties": 24,
+            "losses": 1,
+            "net_exp_delta": -452
+          },
+          "vs_V5_legacy": {
+            "wins": 31,
+            "ties": 23,
+            "losses": 3,
+            "net_exp_delta": -248
+          },
+          "vs_MSV1_legacy": {
+            "wins": 2,
+            "ties": 49,
+            "losses": 6,
+            "net_exp_delta": 5
+          }
+        }
+      ],
+      "mp_3": [
+        {
+          "arm_id": "M0_legacy",
+          "axis": "baseline",
+          "pol": "M0",
+          "n_cases": 57,
+          "solved": 56,
+          "total_plans": 111,
+          "expanded_states": 1703,
+          "candidate_ops_evaluated": 5064,
+          "first_plan_expanded_states": 778,
+          "first_plan_cand_ops_evaluated": 2057,
+          "single_goal_expanded_states": 0,
+          "multi_goal_expanded_states": 1703,
+          "policy_calls": 0,
+          "policy_skipped_calls": 0,
+          "skip_reasons": {},
+          "wall_ms": 3502.88,
+          "vs_M0_legacy": {
+            "wins": 0,
+            "ties": 57,
+            "losses": 0,
+            "net_exp_delta": 0
+          },
+          "vs_V5_legacy": {
+            "wins": 4,
+            "ties": 51,
+            "losses": 2,
+            "net_exp_delta": -15
+          },
+          "vs_MSV1_legacy": {
+            "wins": 12,
+            "ties": 43,
+            "losses": 2,
+            "net_exp_delta": -49
+          }
+        },
+        {
+          "arm_id": "M0_mg_focus",
+          "axis": "baseline",
+          "pol": "M0",
+          "n_cases": 57,
+          "solved": 56,
+          "total_plans": 111,
+          "expanded_states": 1717,
+          "candidate_ops_evaluated": 5031,
+          "first_plan_expanded_states": 778,
+          "first_plan_cand_ops_evaluated": 2057,
+          "single_goal_expanded_states": 0,
+          "multi_goal_expanded_states": 1717,
+          "policy_calls": 0,
+          "policy_skipped_calls": 0,
+          "skip_reasons": {},
+          "wall_ms": 3699.51,
+          "vs_M0_legacy": {
+            "wins": 3,
+            "ties": 50,
+            "losses": 4,
+            "net_exp_delta": 14
+          },
+          "vs_V5_legacy": {
+            "wins": 4,
+            "ties": 49,
+            "losses": 4,
+            "net_exp_delta": -1
+          },
+          "vs_MSV1_legacy": {
+            "wins": 12,
+            "ties": 41,
+            "losses": 4,
+            "net_exp_delta": -35
+          }
+        },
+        {
+          "arm_id": "M0_opt_prereq_focus",
+          "axis": "baseline",
+          "pol": "M0",
+          "n_cases": 57,
+          "solved": 56,
+          "total_plans": 111,
+          "expanded_states": 1717,
+          "candidate_ops_evaluated": 5031,
+          "first_plan_expanded_states": 778,
+          "first_plan_cand_ops_evaluated": 2057,
+          "single_goal_expanded_states": 0,
+          "multi_goal_expanded_states": 1717,
+          "policy_calls": 0,
+          "policy_skipped_calls": 0,
+          "skip_reasons": {},
+          "wall_ms": 3847.12,
+          "vs_M0_legacy": {
+            "wins": 3,
+            "ties": 50,
+            "losses": 4,
+            "net_exp_delta": 14
+          },
+          "vs_V5_legacy": {
+            "wins": 4,
+            "ties": 49,
+            "losses": 4,
+            "net_exp_delta": -1
+          },
+          "vs_MSV1_legacy": {
+            "wins": 12,
+            "ties": 41,
+            "losses": 4,
+            "net_exp_delta": -35
+          }
+        },
+        {
+          "arm_id": "MSV1_ung_cumul_nll_b075",
+          "axis": "priority_mode",
+          "pol": "MSV1",
+          "n_cases": 57,
+          "solved": 57,
+          "total_plans": 111,
+          "expanded_states": 1794,
+          "candidate_ops_evaluated": 5567,
+          "first_plan_expanded_states": 311,
+          "first_plan_cand_ops_evaluated": 482,
+          "single_goal_expanded_states": 0,
+          "multi_goal_expanded_states": 1794,
+          "policy_calls": 139,
+          "policy_skipped_calls": 113,
+          "skip_reasons": {
+            "single_candidate": 113
+          },
+          "wall_ms": 4306.74,
+          "vs_M0_legacy": {
+            "wins": 2,
+            "ties": 42,
+            "losses": 13,
+            "net_exp_delta": 91
+          },
+          "vs_V5_legacy": {
+            "wins": 0,
+            "ties": 45,
+            "losses": 12,
+            "net_exp_delta": 76
+          },
+          "vs_MSV1_legacy": {
+            "wins": 0,
+            "ties": 56,
+            "losses": 1,
+            "net_exp_delta": 42
+          }
+        },
+        {
+          "arm_id": "MSV1_ung_local_nll_b075",
+          "axis": "priority_mode",
+          "pol": "MSV1",
+          "n_cases": 57,
+          "solved": 57,
+          "total_plans": 111,
+          "expanded_states": 1784,
+          "candidate_ops_evaluated": 5567,
+          "first_plan_expanded_states": 312,
+          "first_plan_cand_ops_evaluated": 470,
+          "single_goal_expanded_states": 0,
+          "multi_goal_expanded_states": 1784,
+          "policy_calls": 133,
+          "policy_skipped_calls": 120,
+          "skip_reasons": {
+            "single_candidate": 120
+          },
+          "wall_ms": 4133.38,
+          "vs_M0_legacy": {
+            "wins": 2,
+            "ties": 42,
+            "losses": 13,
+            "net_exp_delta": 81
+          },
+          "vs_V5_legacy": {
+            "wins": 0,
+            "ties": 45,
+            "losses": 12,
+            "net_exp_delta": 66
+          },
+          "vs_MSV1_legacy": {
+            "wins": 0,
+            "ties": 56,
+            "losses": 1,
+            "net_exp_delta": 32
+          }
+        },
+        {
+          "arm_id": "MSV1_ung_local_nll_guideall",
+          "axis": "priority_mode",
+          "pol": "MSV1",
+          "n_cases": 57,
+          "solved": 57,
+          "total_plans": 117,
+          "expanded_states": 1575,
+          "candidate_ops_evaluated": 3786,
+          "first_plan_expanded_states": 312,
+          "first_plan_cand_ops_evaluated": 470,
+          "single_goal_expanded_states": 0,
+          "multi_goal_expanded_states": 1575,
+          "policy_calls": 1052,
+          "policy_skipped_calls": 194,
+          "skip_reasons": {
+            "single_candidate": 194
+          },
+          "wall_ms": 4385.95,
+          "vs_M0_legacy": {
+            "wins": 15,
+            "ties": 30,
+            "losses": 12,
+            "net_exp_delta": -128
+          },
+          "vs_V5_legacy": {
+            "wins": 15,
+            "ties": 30,
+            "losses": 12,
+            "net_exp_delta": -143
+          },
+          "vs_MSV1_legacy": {
+            "wins": 15,
+            "ties": 38,
+            "losses": 4,
+            "net_exp_delta": -177
+          }
+        },
+        {
+          "arm_id": "MSV1_ung_bounded_T4_b10",
+          "axis": "priority_mode",
+          "pol": "MSV1",
+          "n_cases": 57,
+          "solved": 56,
+          "total_plans": 111,
+          "expanded_states": 1709,
+          "candidate_ops_evaluated": 5092,
+          "first_plan_expanded_states": 730,
+          "first_plan_cand_ops_evaluated": 1893,
+          "single_goal_expanded_states": 0,
+          "multi_goal_expanded_states": 1709,
+          "policy_calls": 304,
+          "policy_skipped_calls": 150,
+          "skip_reasons": {
+            "single_candidate": 150
+          },
+          "wall_ms": 4336.29,
+          "vs_M0_legacy": {
+            "wins": 1,
+            "ties": 51,
+            "losses": 5,
+            "net_exp_delta": 6
+          },
+          "vs_V5_legacy": {
+            "wins": 4,
+            "ties": 49,
+            "losses": 4,
+            "net_exp_delta": -9
+          },
+          "vs_MSV1_legacy": {
+            "wins": 9,
+            "ties": 47,
+            "losses": 1,
+            "net_exp_delta": -43
+          }
+        },
+        {
+          "arm_id": "MSV1_ung_bounded_cumul_T8",
+          "axis": "priority_mode",
+          "pol": "MSV1",
+          "n_cases": 57,
+          "solved": 57,
+          "total_plans": 112,
+          "expanded_states": 1712,
+          "candidate_ops_evaluated": 5096,
+          "first_plan_expanded_states": 664,
+          "first_plan_cand_ops_evaluated": 1374,
+          "single_goal_expanded_states": 0,
+          "multi_goal_expanded_states": 1712,
+          "policy_calls": 277,
+          "policy_skipped_calls": 151,
+          "skip_reasons": {
+            "single_candidate": 151
+          },
+          "wall_ms": 3836.86,
+          "vs_M0_legacy": {
+            "wins": 1,
+            "ties": 49,
+            "losses": 7,
+            "net_exp_delta": 9
+          },
+          "vs_V5_legacy": {
+            "wins": 3,
+            "ties": 50,
+            "losses": 4,
+            "net_exp_delta": -6
+          },
+          "vs_MSV1_legacy": {
+            "wins": 8,
+            "ties": 48,
+            "losses": 1,
+            "net_exp_delta": -40
+          }
+        },
+        {
+          "arm_id": "MSV1_ung_rank_b10",
+          "axis": "priority_mode",
+          "pol": "MSV1",
+          "n_cases": 57,
+          "solved": 56,
+          "total_plans": 111,
+          "expanded_states": 1705,
+          "candidate_ops_evaluated": 5076,
+          "first_plan_expanded_states": 742,
+          "first_plan_cand_ops_evaluated": 1971,
+          "single_goal_expanded_states": 0,
+          "multi_goal_expanded_states": 1705,
+          "policy_calls": 342,
+          "policy_skipped_calls": 155,
+          "skip_reasons": {
+            "single_candidate": 155
+          },
+          "wall_ms": 4453.83,
+          "vs_M0_legacy": {
+            "wins": 1,
+            "ties": 53,
+            "losses": 3,
+            "net_exp_delta": 2
+          },
+          "vs_V5_legacy": {
+            "wins": 4,
+            "ties": 49,
+            "losses": 4,
+            "net_exp_delta": -13
+          },
+          "vs_MSV1_legacy": {
+            "wins": 9,
+            "ties": 47,
+            "losses": 1,
+            "net_exp_delta": -47
+          }
+        },
+        {
+          "arm_id": "MSV1_ung_tiebreak_b10",
+          "axis": "priority_mode",
+          "pol": "MSV1",
+          "n_cases": 57,
+          "solved": 56,
+          "total_plans": 111,
+          "expanded_states": 1704,
+          "candidate_ops_evaluated": 5066,
+          "first_plan_expanded_states": 775,
+          "first_plan_cand_ops_evaluated": 2046,
+          "single_goal_expanded_states": 0,
+          "multi_goal_expanded_states": 1704,
+          "policy_calls": 368,
+          "policy_skipped_calls": 162,
+          "skip_reasons": {
+            "single_candidate": 162
+          },
+          "wall_ms": 4617.65,
+          "vs_M0_legacy": {
+            "wins": 0,
+            "ties": 56,
+            "losses": 1,
+            "net_exp_delta": 1
+          },
+          "vs_V5_legacy": {
+            "wins": 4,
+            "ties": 50,
+            "losses": 3,
+            "net_exp_delta": -14
+          },
+          "vs_MSV1_legacy": {
+            "wins": 11,
+            "ties": 44,
+            "losses": 2,
+            "net_exp_delta": -48
+          }
+        },
+        {
+          "arm_id": "V5_legacy_adaptive",
+          "axis": "weights_x_integration",
+          "pol": "V5",
+          "n_cases": 57,
+          "solved": 57,
+          "total_plans": 112,
+          "expanded_states": 1718,
+          "candidate_ops_evaluated": 5113,
+          "first_plan_expanded_states": 574,
+          "first_plan_cand_ops_evaluated": 1008,
+          "single_goal_expanded_states": 0,
+          "multi_goal_expanded_states": 1718,
+          "policy_calls": 344,
+          "policy_skipped_calls": 1,
+          "skip_reasons": {
+            "out_of_v1_action_domain": 1
+          },
+          "wall_ms": 3872.06,
+          "vs_M0_legacy": {
+            "wins": 2,
+            "ties": 51,
+            "losses": 4,
+            "net_exp_delta": 15
+          },
+          "vs_V5_legacy": {
+            "wins": 0,
+            "ties": 57,
+            "losses": 0,
+            "net_exp_delta": 0
+          },
+          "vs_MSV1_legacy": {
+            "wins": 11,
+            "ties": 46,
+            "losses": 0,
+            "net_exp_delta": -34
+          }
+        },
+        {
+          "arm_id": "V5_local_cal15_guideall",
+          "axis": "weights_x_integration",
+          "pol": "V5",
+          "n_cases": 57,
+          "solved": 57,
+          "total_plans": 117,
+          "expanded_states": 1541,
+          "candidate_ops_evaluated": 3989,
+          "first_plan_expanded_states": 578,
+          "first_plan_cand_ops_evaluated": 1019,
+          "single_goal_expanded_states": 0,
+          "multi_goal_expanded_states": 1541,
+          "policy_calls": 481,
+          "policy_skipped_calls": 494,
+          "skip_reasons": {
+            "below_min_valid_children": 321,
+            "immediate_1step_goal_solved": 172,
+            "out_of_v1_action_domain": 1
+          },
+          "wall_ms": 3616.04,
+          "vs_M0_legacy": {
+            "wins": 11,
+            "ties": 43,
+            "losses": 3,
+            "net_exp_delta": -162
+          },
+          "vs_V5_legacy": {
+            "wins": 11,
+            "ties": 43,
+            "losses": 3,
+            "net_exp_delta": -177
+          },
+          "vs_MSV1_legacy": {
+            "wins": 19,
+            "ties": 35,
+            "losses": 3,
+            "net_exp_delta": -211
+          }
+        },
+        {
+          "arm_id": "V6_legacy_adaptive",
+          "axis": "weights_x_integration",
+          "pol": "V6",
+          "n_cases": 57,
+          "solved": 57,
+          "total_plans": 111,
+          "expanded_states": 1849,
+          "candidate_ops_evaluated": 5728,
+          "first_plan_expanded_states": 400,
+          "first_plan_cand_ops_evaluated": 683,
+          "single_goal_expanded_states": 0,
+          "multi_goal_expanded_states": 1849,
+          "policy_calls": 89,
+          "policy_skipped_calls": 201,
+          "skip_reasons": {
+            "below_min_valid_children": 151,
+            "immediate_1step_goal_solved": 50
+          },
+          "wall_ms": 4394.05,
+          "vs_M0_legacy": {
+            "wins": 2,
+            "ties": 47,
+            "losses": 8,
+            "net_exp_delta": 146
+          },
+          "vs_V5_legacy": {
+            "wins": 0,
+            "ties": 52,
+            "losses": 5,
+            "net_exp_delta": 131
+          },
+          "vs_MSV1_legacy": {
+            "wins": 7,
+            "ties": 47,
+            "losses": 3,
+            "net_exp_delta": 97
+          }
+        },
+        {
+          "arm_id": "V6_local_cal15_guideall",
+          "axis": "weights_x_integration",
+          "pol": "V6",
+          "n_cases": 57,
+          "solved": 57,
+          "total_plans": 119,
+          "expanded_states": 1384,
+          "candidate_ops_evaluated": 2982,
+          "first_plan_expanded_states": 426,
+          "first_plan_cand_ops_evaluated": 749,
+          "single_goal_expanded_states": 0,
+          "multi_goal_expanded_states": 1384,
+          "policy_calls": 379,
+          "policy_skipped_calls": 510,
+          "skip_reasons": {
+            "below_min_valid_children": 347,
+            "immediate_1step_goal_solved": 163
+          },
+          "wall_ms": 2774.72,
+          "vs_M0_legacy": {
+            "wins": 13,
+            "ties": 42,
+            "losses": 2,
+            "net_exp_delta": -319
+          },
+          "vs_V5_legacy": {
+            "wins": 13,
+            "ties": 42,
+            "losses": 2,
+            "net_exp_delta": -334
+          },
+          "vs_MSV1_legacy": {
+            "wins": 20,
+            "ties": 35,
+            "losses": 2,
+            "net_exp_delta": -368
+          }
+        },
+        {
+          "arm_id": "MSV1_legacy_adaptive",
+          "axis": "weights_x_integration",
+          "pol": "MSV1",
+          "n_cases": 57,
+          "solved": 57,
+          "total_plans": 112,
+          "expanded_states": 1752,
+          "candidate_ops_evaluated": 5183,
+          "first_plan_expanded_states": 448,
+          "first_plan_cand_ops_evaluated": 686,
+          "single_goal_expanded_states": 0,
+          "multi_goal_expanded_states": 1752,
+          "policy_calls": 80,
+          "policy_skipped_calls": 152,
+          "skip_reasons": {
+            "below_min_valid_children": 109,
+            "immediate_1step_goal_solved": 42,
+            "m0_clear_winner": 1
+          },
+          "wall_ms": 3985.82,
+          "vs_M0_legacy": {
+            "wins": 2,
+            "ties": 43,
+            "losses": 12,
+            "net_exp_delta": 49
+          },
+          "vs_V5_legacy": {
+            "wins": 0,
+            "ties": 46,
+            "losses": 11,
+            "net_exp_delta": 34
+          },
+          "vs_MSV1_legacy": {
+            "wins": 0,
+            "ties": 57,
+            "losses": 0,
+            "net_exp_delta": 0
+          }
+        },
+        {
+          "arm_id": "MSV1_local_cal15_focus_fpo",
+          "axis": "weights_x_integration",
+          "pol": "MSV1",
+          "n_cases": 57,
+          "solved": 57,
+          "total_plans": 112,
+          "expanded_states": 1718,
+          "candidate_ops_evaluated": 5031,
+          "first_plan_expanded_states": 326,
+          "first_plan_cand_ops_evaluated": 498,
+          "single_goal_expanded_states": 0,
+          "multi_goal_expanded_states": 1718,
+          "policy_calls": 81,
+          "policy_skipped_calls": 164,
+          "skip_reasons": {
+            "below_min_valid_children": 122,
+            "immediate_1step_goal_solved": 42
+          },
+          "wall_ms": 4564.61,
+          "vs_M0_legacy": {
+            "wins": 3,
+            "ties": 49,
+            "losses": 5,
+            "net_exp_delta": 15
+          },
+          "vs_V5_legacy": {
+            "wins": 3,
+            "ties": 50,
+            "losses": 4,
+            "net_exp_delta": 0
+          },
+          "vs_MSV1_legacy": {
+            "wins": 11,
+            "ties": 42,
+            "losses": 4,
+            "net_exp_delta": -34
+          }
+        },
+        {
+          "arm_id": "MSV1_local_ung_focus_guideall",
+          "axis": "weights_x_integration",
+          "pol": "MSV1",
+          "n_cases": 57,
+          "solved": 57,
+          "total_plans": 117,
+          "expanded_states": 1439,
+          "candidate_ops_evaluated": 3348,
+          "first_plan_expanded_states": 312,
+          "first_plan_cand_ops_evaluated": 470,
+          "single_goal_expanded_states": 0,
+          "multi_goal_expanded_states": 1439,
+          "policy_calls": 821,
+          "policy_skipped_calls": 235,
+          "skip_reasons": {
+            "single_candidate": 235
+          },
+          "wall_ms": 5964.02,
+          "vs_M0_legacy": {
+            "wins": 16,
+            "ties": 38,
+            "losses": 3,
+            "net_exp_delta": -264
+          },
+          "vs_V5_legacy": {
+            "wins": 16,
+            "ties": 38,
+            "losses": 3,
+            "net_exp_delta": -279
+          },
+          "vs_MSV1_legacy": {
+            "wins": 23,
+            "ties": 31,
+            "losses": 3,
+            "net_exp_delta": -313
+          }
+        },
+        {
+          "arm_id": "MSV1_local_cal15_focus_guideall",
+          "axis": "weights_x_integration",
+          "pol": "MSV1",
+          "n_cases": 57,
+          "solved": 57,
+          "total_plans": 119,
+          "expanded_states": 1375,
+          "candidate_ops_evaluated": 2890,
+          "first_plan_expanded_states": 326,
+          "first_plan_cand_ops_evaluated": 498,
+          "single_goal_expanded_states": 0,
+          "multi_goal_expanded_states": 1375,
+          "policy_calls": 369,
+          "policy_skipped_calls": 529,
+          "skip_reasons": {
+            "below_min_valid_children": 378,
+            "immediate_1step_goal_solved": 151
+          },
+          "wall_ms": 3573.13,
+          "vs_M0_legacy": {
+            "wins": 14,
+            "ties": 41,
+            "losses": 2,
+            "net_exp_delta": -328
+          },
+          "vs_V5_legacy": {
+            "wins": 14,
+            "ties": 41,
+            "losses": 2,
+            "net_exp_delta": -343
+          },
+          "vs_MSV1_legacy": {
+            "wins": 21,
+            "ties": 34,
+            "losses": 2,
+            "net_exp_delta": -377
+          }
+        },
+        {
+          "arm_id": "L3_legacy_adaptive",
+          "axis": "weights_x_integration",
+          "pol": "L3",
+          "n_cases": 57,
+          "solved": 57,
+          "total_plans": 111,
+          "expanded_states": 1769,
+          "candidate_ops_evaluated": 5534,
+          "first_plan_expanded_states": 383,
+          "first_plan_cand_ops_evaluated": 642,
+          "single_goal_expanded_states": 0,
+          "multi_goal_expanded_states": 1769,
+          "policy_calls": 92,
+          "policy_skipped_calls": 189,
+          "skip_reasons": {
+            "below_min_valid_children": 146,
+            "immediate_1step_goal_solved": 43
+          },
+          "wall_ms": 4533.5,
+          "vs_M0_legacy": {
+            "wins": 2,
+            "ties": 44,
+            "losses": 11,
+            "net_exp_delta": 66
+          },
+          "vs_V5_legacy": {
+            "wins": 2,
+            "ties": 47,
+            "losses": 8,
+            "net_exp_delta": 51
+          },
+          "vs_MSV1_legacy": {
+            "wins": 4,
+            "ties": 52,
+            "losses": 1,
+            "net_exp_delta": 17
+          }
+        },
+        {
+          "arm_id": "L3_local_ung_focus_fpo",
+          "axis": "weights_x_integration",
+          "pol": "L3",
+          "n_cases": 57,
+          "solved": 57,
+          "total_plans": 112,
+          "expanded_states": 1718,
+          "candidate_ops_evaluated": 5031,
+          "first_plan_expanded_states": 347,
+          "first_plan_cand_ops_evaluated": 568,
+          "single_goal_expanded_states": 0,
+          "multi_goal_expanded_states": 1718,
+          "policy_calls": 165,
+          "policy_skipped_calls": 125,
+          "skip_reasons": {
+            "single_candidate": 125
+          },
+          "wall_ms": 3807.06,
+          "vs_M0_legacy": {
+            "wins": 3,
+            "ties": 49,
+            "losses": 5,
+            "net_exp_delta": 15
+          },
+          "vs_V5_legacy": {
+            "wins": 3,
+            "ties": 50,
+            "losses": 4,
+            "net_exp_delta": 0
+          },
+          "vs_MSV1_legacy": {
+            "wins": 11,
+            "ties": 42,
+            "losses": 4,
+            "net_exp_delta": -34
+          }
+        },
+        {
+          "arm_id": "L3_local_ung_focus_guideall",
+          "axis": "weights_x_integration",
+          "pol": "L3",
+          "n_cases": 57,
+          "solved": 57,
+          "total_plans": 112,
+          "expanded_states": 1895,
+          "candidate_ops_evaluated": 4773,
+          "first_plan_expanded_states": 347,
+          "first_plan_cand_ops_evaluated": 568,
+          "single_goal_expanded_states": 0,
+          "multi_goal_expanded_states": 1895,
+          "policy_calls": 1201,
+          "policy_skipped_calls": 351,
+          "skip_reasons": {
+            "single_candidate": 351
+          },
+          "wall_ms": 4818.39,
+          "vs_M0_legacy": {
+            "wins": 12,
+            "ties": 38,
+            "losses": 7,
+            "net_exp_delta": 192
+          },
+          "vs_V5_legacy": {
+            "wins": 12,
+            "ties": 38,
+            "losses": 7,
+            "net_exp_delta": 177
+          },
+          "vs_MSV1_legacy": {
+            "wins": 20,
+            "ties": 30,
+            "losses": 7,
+            "net_exp_delta": 143
+          }
+        },
+        {
+          "arm_id": "L3_local_cal15_focus_guideall",
+          "axis": "weights_x_integration",
+          "pol": "L3",
+          "n_cases": 57,
+          "solved": 57,
+          "total_plans": 119,
+          "expanded_states": 1362,
+          "candidate_ops_evaluated": 2913,
+          "first_plan_expanded_states": 401,
+          "first_plan_cand_ops_evaluated": 682,
+          "single_goal_expanded_states": 0,
+          "multi_goal_expanded_states": 1362,
+          "policy_calls": 366,
+          "policy_skipped_calls": 508,
+          "skip_reasons": {
+            "below_min_valid_children": 354,
+            "immediate_1step_goal_solved": 154
+          },
+          "wall_ms": 2881.76,
+          "vs_M0_legacy": {
+            "wins": 13,
+            "ties": 42,
+            "losses": 2,
+            "net_exp_delta": -341
+          },
+          "vs_V5_legacy": {
+            "wins": 13,
+            "ties": 42,
+            "losses": 2,
+            "net_exp_delta": -356
+          },
+          "vs_MSV1_legacy": {
+            "wins": 21,
+            "ties": 34,
+            "losses": 2,
+            "net_exp_delta": -390
+          }
+        },
+        {
+          "arm_id": "Gate_MSV1_ms_legacy_guideall",
+          "axis": "gate_sweep",
+          "pol": "MSV1",
+          "n_cases": 57,
+          "solved": 57,
+          "total_plans": 121,
+          "expanded_states": 1316,
+          "candidate_ops_evaluated": 2643,
+          "first_plan_expanded_states": 326,
+          "first_plan_cand_ops_evaluated": 498,
+          "single_goal_expanded_states": 0,
+          "multi_goal_expanded_states": 1316,
+          "policy_calls": 283,
+          "policy_skipped_calls": 554,
+          "skip_reasons": {
+            "below_min_valid_children": 374,
+            "immediate_1step_goal_solved": 153,
+            "m0_clear_winner": 27
+          },
+          "wall_ms": 2625.18,
+          "vs_M0_legacy": {
+            "wins": 14,
+            "ties": 42,
+            "losses": 1,
+            "net_exp_delta": -387
+          },
+          "vs_V5_legacy": {
+            "wins": 14,
+            "ties": 42,
+            "losses": 1,
+            "net_exp_delta": -402
+          },
+          "vs_MSV1_legacy": {
+            "wins": 21,
+            "ties": 35,
+            "losses": 1,
+            "net_exp_delta": -436
+          }
+        },
+        {
+          "arm_id": "Gate_MSV1_cal_m250_guideall",
+          "axis": "gate_sweep",
+          "pol": "MSV1",
+          "n_cases": 57,
+          "solved": 57,
+          "total_plans": 119,
+          "expanded_states": 1375,
+          "candidate_ops_evaluated": 2890,
+          "first_plan_expanded_states": 326,
+          "first_plan_cand_ops_evaluated": 498,
+          "single_goal_expanded_states": 0,
+          "multi_goal_expanded_states": 1375,
+          "policy_calls": 369,
+          "policy_skipped_calls": 529,
+          "skip_reasons": {
+            "below_min_valid_children": 378,
+            "immediate_1step_goal_solved": 151
+          },
+          "wall_ms": 3032.22,
+          "vs_M0_legacy": {
+            "wins": 14,
+            "ties": 41,
+            "losses": 2,
+            "net_exp_delta": -328
+          },
+          "vs_V5_legacy": {
+            "wins": 14,
+            "ties": 41,
+            "losses": 2,
+            "net_exp_delta": -343
+          },
+          "vs_MSV1_legacy": {
+            "wins": 21,
+            "ties": 34,
+            "losses": 2,
+            "net_exp_delta": -377
+          }
+        },
+        {
+          "arm_id": "MG_MSV1_guideall_prereq_share",
+          "axis": "multigoal_focus",
+          "pol": "MSV1",
+          "n_cases": 57,
+          "solved": 57,
+          "total_plans": 119,
+          "expanded_states": 1375,
+          "candidate_ops_evaluated": 2890,
+          "first_plan_expanded_states": 326,
+          "first_plan_cand_ops_evaluated": 498,
+          "single_goal_expanded_states": 0,
+          "multi_goal_expanded_states": 1375,
+          "policy_calls": 369,
+          "policy_skipped_calls": 529,
+          "skip_reasons": {
+            "below_min_valid_children": 378,
+            "immediate_1step_goal_solved": 151
+          },
+          "wall_ms": 3069.35,
+          "vs_M0_legacy": {
+            "wins": 14,
+            "ties": 41,
+            "losses": 2,
+            "net_exp_delta": -328
+          },
+          "vs_V5_legacy": {
+            "wins": 14,
+            "ties": 41,
+            "losses": 2,
+            "net_exp_delta": -343
+          },
+          "vs_MSV1_legacy": {
+            "wins": 21,
+            "ties": 34,
+            "losses": 2,
+            "net_exp_delta": -377
+          }
+        },
+        {
+          "arm_id": "Selective_MSV1_cal15_runtime",
+          "axis": "selective_routing",
+          "pol": "MSV1",
+          "n_cases": 57,
+          "solved": 57,
+          "total_plans": 119,
+          "expanded_states": 1375,
+          "candidate_ops_evaluated": 2890,
+          "first_plan_expanded_states": 326,
+          "first_plan_cand_ops_evaluated": 498,
+          "single_goal_expanded_states": 0,
+          "multi_goal_expanded_states": 1375,
+          "policy_calls": 369,
+          "policy_skipped_calls": 529,
+          "skip_reasons": {
+            "below_min_valid_children": 378,
+            "immediate_1step_goal_solved": 151
+          },
+          "wall_ms": 3157.74,
+          "vs_M0_legacy": {
+            "wins": 14,
+            "ties": 41,
+            "losses": 2,
+            "net_exp_delta": -328
+          },
+          "vs_V5_legacy": {
+            "wins": 14,
+            "ties": 41,
+            "losses": 2,
+            "net_exp_delta": -343
+          },
+          "vs_MSV1_legacy": {
+            "wins": 21,
+            "ties": 34,
+            "losses": 2,
+            "net_exp_delta": -377
+          }
+        }
+      ]
+    }
+  }
+}

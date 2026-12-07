@@ -67,10 +67,11 @@ describe("AXO SESSION 2 — Dynamic Construction Planner Multi-Plan Scene3D Inte
       <Scene3DExplorer scene={bundle.plans[0].scene3d as Scene3D} alternativePlans={bundle.plans} />,
     );
     expect(htmlMulti).toContain('data-testid="construction-plan-switcher"');
-    expect(htmlMulti).toContain('data-testid="plan-option-0"');
-    expect(htmlMulti).toContain('data-testid="plan-option-1"');
-    expect(htmlMulti).toContain("Cách 1");
-    expect(htmlMulti).toContain("Cách 2");
+    expect(htmlMulti).toContain('data-testid="plan-switcher-indicator"');
+    expect(htmlMulti).toContain('data-testid="plan-switcher-prev"');
+    expect(htmlMulti).toContain('data-testid="plan-switcher-next"');
+    expect(htmlMulti).toContain(`Cách 1/${bundle.plans.length}`);
+    expect(htmlMulti).not.toContain('data-testid="plan-option-0"');
     expect(hasInternalLeakToken(htmlMulti)).toBe(false);
 
     const htmlSingle = renderToString(
@@ -111,6 +112,6 @@ describe("AXO SESSION 2 — Dynamic Construction Planner Multi-Plan Scene3D Inte
     const switcherSrc = readFileSync(join(__dirname, "../../../components/ConstructionPlanSwitcher.tsx"), "utf-8");
     expect(switcherSrc).toContain("ArrowRight");
     expect(switcherSrc).toContain("ArrowLeft");
-    expect(switcherSrc).toContain("aria-pressed={active}");
+    expect(switcherSrc).toContain('data-testid="plan-switcher-indicator"');
   });
 });

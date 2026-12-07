@@ -1,0 +1,302 @@
+{
+  "schema": "integration-preflight-conflict-and-ownership-matrix/1",
+  "generated_at_utc": "2026-12-06T01:21:48.426101+00:00",
+  "heads": {
+    "main": "9d8dfa04ad608b0ad521978d36d22eaeb785be88",
+    "ss1": "c1151b4d70a81411ca4c7af2d6bf0502d0f1c43f",
+    "ss2": "fc9a4bf66211437ebc23011ffb1b673ae6703a6b"
+  },
+  "merge_bases": {
+    "main_ss1": "2864d1fb58693e8dac55649ab5af25cd405be6ff",
+    "main_ss2": "2864d1fb58693e8dac55649ab5af25cd405be6ff",
+    "ss1_ss2": "2864d1fb58693e8dac55649ab5af25cd405be6ff"
+  },
+  "committed_change_counts": {
+    "main_since_mb": 190,
+    "ss1_since_mb": 152,
+    "ss2_since_mb": 530
+  },
+  "committed_textual_overlaps": {
+    "main_intersect_ss1": [
+      "docs/CODE_INDEX.md",
+      "docs/EVIDENCE_INDEX.md"
+    ],
+    "main_intersect_ss2": [],
+    "ss1_intersect_ss2": []
+  },
+  "dirty_collisions": {
+    "main_dirty_count": 67,
+    "main_dirty_intersect_ss1_committed": [
+      "backend/app/ai/local_slm_runtime.py",
+      "docs/CODE_INDEX.md",
+      "docs/EVIDENCE_INDEX.md"
+    ],
+    "main_dirty_intersect_ss2_committed": [],
+    "ss1_dirty_count": 1,
+    "ss1_dirty_paths": [
+      "docs/evaluation/geometry/runs/model1-semantic-representation/"
+    ]
+  },
+  "git_merge_tree_dry_run": {
+    "MAIN+SS1": {
+      "clean": false,
+      "exit_code": 1,
+      "result_tree_sha": "3789e051a518b5fdaacbe04d0f2c209711136bb9",
+      "details": [
+        "docs/EVIDENCE_INDEX.md",
+        "Auto-merging docs/CODE_INDEX.md",
+        "Auto-merging docs/EVIDENCE_INDEX.md",
+        "CONFLICT (content): Merge conflict in docs/EVIDENCE_INDEX.md"
+      ]
+    },
+    "MAIN+SS2": {
+      "clean": true,
+      "exit_code": 0,
+      "result_tree_sha": "29040b066a1f9735d134981cac2afb26bf143029",
+      "details": []
+    },
+    "SS1+SS2": {
+      "clean": true,
+      "exit_code": 0,
+      "result_tree_sha": "59d95f168f8e1c5b8023dbbda88e599b6e2ec73b",
+      "details": []
+    }
+  },
+  "cache_identity_lock_divergence": {
+    "main_and_ss2_hash": "e47b13a2da5acda475f5abbfe8fb825956b01614997d909098d4d965423f6521",
+    "ss1_hash": "e45133b52afc9235eec5b5dc981e2b4a220471ed00cd5a9c154f40c7dc7f307b",
+    "component_diffs": {
+      "model1_semantic_fingerprint": {
+        "main_and_ss2": "fedaa866af9e18404c92d1dad7eb924c930a589026c64b6f475ca2f28d965cfe",
+        "ss1": "517529a9758cceac93ba7e59202eb35a4d33d35bc502ee0cd4c71f4edb8d98db"
+      },
+      "hybrid_route_surface": {
+        "main_and_ss2": "46ed973b581e031c681e54ddfdc48f098c946561076677437b3b11e35005d293",
+        "ss1": "6dacf9de1f2aba85fa0f17a6ab56c22a431d4eb756d183c4f1519940cfd95e11"
+      }
+    }
+  },
+  "critical_paths_a5_matrix": [
+    {
+      "path": "backend/app/ai/local_slm_runtime.py",
+      "blobs": {
+        "MAIN": "d7fb1148228e23c6b0eeaf06ff62507828d008e4",
+        "SS1": "946694e9c9cc3935ab024f3202ae496e67934e98",
+        "SS2": "d7fb1148228e23c6b0eeaf06ff62507828d008e4"
+      },
+      "diverged_across_heads": true,
+      "dirty_in_main": true,
+      "dirty_in_ss1": false
+    },
+    {
+      "path": "backend/app/simulation/construction/model2_advisor.py",
+      "blobs": {
+        "MAIN": "63279e35d3bc2ecab355840dcef88cc3565edecb",
+        "SS1": "63279e35d3bc2ecab355840dcef88cc3565edecb",
+        "SS2": "63279e35d3bc2ecab355840dcef88cc3565edecb"
+      },
+      "diverged_across_heads": false,
+      "dirty_in_main": true,
+      "dirty_in_ss1": false
+    },
+    {
+      "path": "backend/app/runtime_identity.py",
+      "blobs": {
+        "MAIN": "5f1627394ae2126be752f18f451a77bc34fa8f93",
+        "SS1": "6ab4226ec5343d9c337a0febc4b261f5f1215231",
+        "SS2": "5f1627394ae2126be752f18f451a77bc34fa8f93"
+      },
+      "diverged_across_heads": true,
+      "dirty_in_main": false,
+      "dirty_in_ss1": false
+    },
+    {
+      "path": "backend/app/main.py",
+      "blobs": {
+        "MAIN": "9c7311d6939d7f09b737b08705980635345b6169",
+        "SS1": "95f60a7371521b445312866cc36b1c8f19f0d13c",
+        "SS2": "95f60a7371521b445312866cc36b1c8f19f0d13c"
+      },
+      "diverged_across_heads": true,
+      "dirty_in_main": false,
+      "dirty_in_ss1": false
+    },
+    {
+      "path": "backend/app/simulation/geometry_functions/registry.py",
+      "blobs": {
+        "MAIN": "7442c4d281dc4cda415d2b06cf7e1dd498e9f0ae",
+        "SS1": "7442c4d281dc4cda415d2b06cf7e1dd498e9f0ae",
+        "SS2": "7442c4d281dc4cda415d2b06cf7e1dd498e9f0ae"
+      },
+      "diverged_across_heads": false,
+      "dirty_in_main": false,
+      "dirty_in_ss1": false
+    },
+    {
+      "path": "backend/app/simulation/geometry_functions/typed_fact_next.py",
+      "blobs": {
+        "MAIN": "20792f9019fefc7ce83994b024af9e30d0804aa3",
+        "SS1": "20792f9019fefc7ce83994b024af9e30d0804aa3",
+        "SS2": "20792f9019fefc7ce83994b024af9e30d0804aa3"
+      },
+      "diverged_across_heads": false,
+      "dirty_in_main": false,
+      "dirty_in_ss1": false
+    },
+    {
+      "path": "backend/app/simulation/geometry_functions/typed_fact_next_bridge.py",
+      "blobs": {
+        "MAIN": "9ccea462c7c5d94a2640e84f3b93e130b6675bed",
+        "SS1": "9ccea462c7c5d94a2640e84f3b93e130b6675bed",
+        "SS2": "9ccea462c7c5d94a2640e84f3b93e130b6675bed"
+      },
+      "diverged_across_heads": false,
+      "dirty_in_main": false,
+      "dirty_in_ss1": false
+    },
+    {
+      "path": "backend/app/ai/adapter4_route.py",
+      "blobs": {
+        "MAIN": "24975452eebf20e4a5fd954fae2eb7e46decbb29",
+        "SS1": "24975452eebf20e4a5fd954fae2eb7e46decbb29",
+        "SS2": "24975452eebf20e4a5fd954fae2eb7e46decbb29"
+      },
+      "diverged_across_heads": false,
+      "dirty_in_main": false,
+      "dirty_in_ss1": false
+    },
+    {
+      "path": "backend/app/simulation/construction/bridge.py",
+      "blobs": {
+        "MAIN": "d6fdc82d18729358d894e1b1aabe69a66579f895",
+        "SS1": "d6fdc82d18729358d894e1b1aabe69a66579f895",
+        "SS2": "7089344de56c0494697f25ce40273a7d42d58ffa"
+      },
+      "diverged_across_heads": true,
+      "dirty_in_main": false,
+      "dirty_in_ss1": false
+    },
+    {
+      "path": "backend/app/simulation/construction/integration.py",
+      "blobs": {
+        "MAIN": "2808d976f1ebbfbdacd8ff24f43762f2c1e4d4f7",
+        "SS1": "2808d976f1ebbfbdacd8ff24f43762f2c1e4d4f7",
+        "SS2": "4e9b6a65bc30d070343f7269141044e04af5ba0f"
+      },
+      "diverged_across_heads": true,
+      "dirty_in_main": false,
+      "dirty_in_ss1": false
+    },
+    {
+      "path": "backend/cache_identity.lock.json",
+      "blobs": {
+        "MAIN": "a0a76490a227469c8e384fd02ff7e4844fba1e20",
+        "SS1": "2dc5bb0e4e13b49cfecdc62225dc86895d0b4adb",
+        "SS2": "a0a76490a227469c8e384fd02ff7e4844fba1e20"
+      },
+      "diverged_across_heads": true,
+      "dirty_in_main": false,
+      "dirty_in_ss1": false
+    },
+    {
+      "path": "frontend/src/simulations/domains/geometry/construction-plan-bundle.ts",
+      "blobs": {
+        "MAIN": "89480174a5baec6e735b3163b02438f7cdeb2779",
+        "SS1": "89480174a5baec6e735b3163b02438f7cdeb2779",
+        "SS2": "89480174a5baec6e735b3163b02438f7cdeb2779"
+      },
+      "diverged_across_heads": false,
+      "dirty_in_main": false,
+      "dirty_in_ss1": false
+    },
+    {
+      "path": "frontend/src/simulations/domains/geometry/hybrid-preview-adapter.ts",
+      "blobs": {
+        "MAIN": "3ef81ca932eb82e339ffc7879ae639d334bcb810",
+        "SS1": "3ef81ca932eb82e339ffc7879ae639d334bcb810",
+        "SS2": "3ef81ca932eb82e339ffc7879ae639d334bcb810"
+      },
+      "diverged_across_heads": false,
+      "dirty_in_main": false,
+      "dirty_in_ss1": false
+    },
+    {
+      "path": "backend/tests/geometry/test_docs_information_architecture.py",
+      "blobs": {
+        "MAIN": "4f81d2ed77733a339ffa1b738e648ab328b95c2c",
+        "SS1": "4f81d2ed77733a339ffa1b738e648ab328b95c2c",
+        "SS2": "4f81d2ed77733a339ffa1b738e648ab328b95c2c"
+      },
+      "diverged_across_heads": false,
+      "dirty_in_main": false,
+      "dirty_in_ss1": false
+    },
+    {
+      "path": "docs/CODE_INDEX.md",
+      "blobs": {
+        "MAIN": "4a7c5010afd665928ed8c9f041f326328933df5e",
+        "SS1": "3b8325467087ee9b53acf0bbdf9f1fbc4e91a879",
+        "SS2": "af3e5528ccc0f58b16e689087fa9982557a5c5d1"
+      },
+      "diverged_across_heads": true,
+      "dirty_in_main": true,
+      "dirty_in_ss1": false
+    },
+    {
+      "path": "docs/EVIDENCE_INDEX.md",
+      "blobs": {
+        "MAIN": "63a938a0c1dac1eeef90ede3e9f9d37ead5ae612",
+        "SS1": "7627e0791baf079a99fd43245b983fd31870a218",
+        "SS2": "3daa18eb532932e7cf481281aaef6865a5b42f36"
+      },
+      "diverged_across_heads": true,
+      "dirty_in_main": true,
+      "dirty_in_ss1": false
+    },
+    {
+      "path": "AGENTS.md",
+      "blobs": {
+        "MAIN": "154dc338ee6cb9f47dcd5cae4ee3d16c5766ebfc",
+        "SS1": "154dc338ee6cb9f47dcd5cae4ee3d16c5766ebfc",
+        "SS2": "154dc338ee6cb9f47dcd5cae4ee3d16c5766ebfc"
+      },
+      "diverged_across_heads": false,
+      "dirty_in_main": true,
+      "dirty_in_ss1": false
+    }
+  ],
+  "ownership_boundaries_for_stage_ii": {
+    "MAIN_shared_product_backend_and_frontend": [
+      "backend/app/main.py",
+      "backend/app/ai/adapter4_route.py",
+      "backend/app/library/service.py",
+      "backend/app/sharing/snapshot.py",
+      "frontend/src/simulations/domains/geometry/construction-plan-bundle.ts",
+      "frontend/src/simulations/domains/geometry/hybrid-preview-adapter.ts",
+      "frontend/src/components/SimulationWorkspace.tsx"
+    ],
+    "Shared_core_coordinator": [
+      "backend/app/simulation/geometry_functions/registry.py",
+      "backend/app/simulation/geometry_functions/typed_fact_next.py",
+      "backend/app/simulation/geometry_functions/typed_fact_next_bridge.py",
+      "backend/app/runtime_identity.py",
+      "backend/cache_identity.lock.json",
+      "docs/CODE_INDEX.md",
+      "docs/EVIDENCE_INDEX.md"
+    ],
+    "SS1_Model1_subsystem": [
+      "backend/app/ai/local_slm_runtime.py",
+      "backend/app/ai/local_geometry_parser.py",
+      "backend/app/ai/local_slm_extractor.py",
+      "backend/app/ai/local_curved_sphere_lowering.py",
+      "backend/app/ai/slm_verified_normalizer.py",
+      "backend/app/ai/adaptive_input_router.py",
+      "backend/app/ai/local_failure_diagnostics.py"
+    ],
+    "SS2_Geometry_and_Model2_subsystem": [
+      "backend/app/simulation/construction/*.py",
+      "backend/app/simulation/construction/policy_artifacts/*.json",
+      "backend/app/simulation/geometry/*.py"
+    ]
+  }
+}

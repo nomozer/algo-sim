@@ -1,0 +1,30 @@
+{
+  "schema_version": "ss2-maturity-matrix/1",
+  "generated_at_utc": "2026-12-04T04:59:32.954928+00:00",
+  "dimensions": {
+    "exact_arithmetic_and_bounds": {
+      "level": "L5_PRODUCTION_QUALIFIED",
+      "evidence": "_extract_square_parts early cofactor/MAX_RADICAND bounds + O(1) isqrt fast path verified; test_curved_foundation zero deselections; 0.7701ms fast fail on 10^25+7."
+    },
+    "adaptive_m0_and_prereq_planning": {
+      "level": "L4_OPT_IN_QUALIFIED",
+      "evidence": "select_objective_aware_m0_engine closed 0 plans lost across AGCI-240, dcp_fresh_140, Prospective_75, S2_48, and AMOCL-Fresh-146 (243 valid plans, 0 lost vs M0_deep)."
+    },
+    "ephemeral_verified_proof_reuse": {
+      "level": "L4_OPT_IN_QUALIFIED",
+      "evidence": "VerificationReplayCache (strict L2 replay only, 9/9 adversarial tests pass) cut AGCI-240 exact_verify_ms by 1.471x (1870 hits, 0 parity mismatches)."
+    },
+    "model2_multi_objective_policy": {
+      "level": "L4_RESEARCH_CHARACTERIZED_CURRENT_V5_PREFERRED",
+      "evidence": "V5 (161d/98d) 0 leakage across 52 states; offline Stage-B dev pair_acc 0.6552->1.0; ID-free Unified_V5_rel98_noguard improved continuation on dcp_fresh (5.262 vs 8.571) & agci_dev all_pos (11.65 vs 11.75-11.85), while fresh 146-case general transfer hit 12.742 vs M0_deep 16.45. Default v5_shipped preserved."
+    },
+    "runtime_and_container_qualification": {
+      "level": "HOST_AND_LINUX_INCONCLUSIVE_RECORDED",
+      "evidence": "Host bg CPU max 77.96% (RUNTIME_NON_INFERIORITY_INCONCLUSIVE); Docker pipe unavailable (BLOCKED_DOCKER_ENGINE_NOT_RUNNING -> TARGET_LINUX_PROFILE_NOT_MEASURED)."
+    },
+    "verification_and_reproducibility": {
+      "level": "L5_AUDIT_GRADE",
+      "evidence": "AGV all_gates_passed=True; 100% uncached L0-L4 + Scene3D + oracle match across 146 zero-overlap cases."
+    }
+  }
+}

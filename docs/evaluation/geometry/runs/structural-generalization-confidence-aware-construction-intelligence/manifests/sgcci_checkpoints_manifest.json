@@ -1,0 +1,59 @@
+{
+  "schema_version": "sgcci-checkpoints-manifest/1",
+  "generated_at_utc": "2026-12-04T06:28:11.799016+00:00",
+  "training_experience_stats": {
+    "agci_train_stage_a_groups": 40,
+    "agci_train_stage_b_groups": 53,
+    "ms_dev_stage_a_groups": 107,
+    "a_outcomes": {
+      "VERIFIED_PREFERRED_ACTION": 135,
+      "VERIFIED_VALID_SUBOPTIMAL": 46
+    },
+    "b_outcomes": {
+      "VERIFIED_PREFERRED_ACTION": 97,
+      "VERIFIED_VALID_SUBOPTIMAL": 60,
+      "PROVEN_DEAD_END": 35
+    },
+    "a_pairs": {
+      "VERIFIED_COST_DOMINANCE": 55
+    },
+    "b_pairs": {
+      "VERIFIED_COST_DOMINANCE": 102,
+      "SOLVED_VS_PROVEN_DEAD_END": 81
+    }
+  },
+  "checkpoints": {
+    "Rel98_DataMatched_Control": {
+      "path": "D:\\tmp\\axo-session2-sgcci\\checkpoints\\rel98_datamatched_control.json",
+      "sha256": "c197719c26c4bb5cf8887a7b3ced87f566e8becca86e5a86c17cad63abec4c2c",
+      "feature_schema": "construction-policy-features/5",
+      "dim": 98,
+      "hidden": 0,
+      "diversity_boost": 1.0
+    },
+    "SGCCI_V6_CompactRel107_Linear": {
+      "path": "D:\\tmp\\axo-session2-sgcci\\checkpoints\\sgcci_v6_compactrel107_linear.json",
+      "sha256": "f085336ca13e79f4e6cef3fa4e1729d78e9f0869e0cef1c18bbe4e16ba6df70c",
+      "feature_schema": "construction-policy-features/6",
+      "dim": 107,
+      "hidden": 0,
+      "diversity_boost": 1.0
+    },
+    "SGCCI_V6_CompactRel107_MLP16": {
+      "path": "D:\\tmp\\axo-session2-sgcci\\checkpoints\\sgcci_v6_compactrel107_mlp16.json",
+      "sha256": "c645555a51a35c4aa02d700d507785fa6526df5e1299a14d7db737e8b9934ff5",
+      "feature_schema": "construction-policy-features/6",
+      "dim": 107,
+      "hidden": 16,
+      "diversity_boost": 1.0
+    },
+    "SGCCI_V6_Diversity_Linear": {
+      "path": "D:\\tmp\\axo-session2-sgcci\\checkpoints\\sgcci_v6_diversity_linear.json",
+      "sha256": "cf453e840e933d79c52fa0e9f6745929d11b28b9bdbbaec016342c5a2b51616f",
+      "feature_schema": "construction-policy-features/6",
+      "dim": 107,
+      "hidden": 0,
+      "diversity_boost": 2.5
+    }
+  }
+}

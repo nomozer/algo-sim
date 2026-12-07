@@ -1,0 +1,184 @@
+{
+  "schema": "circ-identity-comparison/1",
+  "base_label": "prefix_base_7c92106e8",
+  "new_label": "postfix",
+  "compared_keys": [
+    "status",
+    "failure_code",
+    "plans",
+    "first_plan_expanded",
+    "footprints",
+    "method_sigs",
+    "answers"
+  ],
+  "arms": {
+    "selected_rel98_det": {
+      "cases": 424,
+      "identical": 423,
+      "differences": [
+        {
+          "uid": "Fresh38::SB_F6_SKEW_2",
+          "goal_kinds": [
+            "distance_skew_lines"
+          ],
+          "changed_keys": [
+            "status",
+            "failure_code",
+            "plans",
+            "first_plan_expanded",
+            "footprints",
+            "method_sigs",
+            "answers"
+          ],
+          "base": {
+            "status": "UNCAUGHT_EXCEPTION",
+            "failure_code": "GeometryError",
+            "plans": 0,
+            "exception": "GeometryError: MEASURE_UNDEFINED: hai đường KHÔNG chéo nhau — dùng hàm tương ứng"
+          },
+          "new": {
+            "status": "GOAL_VERIFIED",
+            "failure_code": null,
+            "plans": 2,
+            "answers": [
+              "{\"q1\": \"33a\"}",
+              "{\"q1\": \"33a\"}"
+            ]
+          }
+        }
+      ],
+      "all_differences_are_distance_skew_lines": true,
+      "base_uncaught": 1,
+      "new_uncaught": 0,
+      "base_planner_sha256": "4b3e93172f772561f2112d47976e595e0cefdee2b67fc86a24c2271d1ebdfffc",
+      "new_planner_sha256": "42bcfd02caf2ff2aa7def6ae4e677ff4678524723f0d6aab2a7a5c1e610af8a6"
+    },
+    "selected_m0": {
+      "cases": 424,
+      "identical": 423,
+      "differences": [
+        {
+          "uid": "Fresh38::SB_F6_SKEW_2",
+          "goal_kinds": [
+            "distance_skew_lines"
+          ],
+          "changed_keys": [
+            "status",
+            "failure_code",
+            "plans",
+            "first_plan_expanded",
+            "footprints",
+            "method_sigs",
+            "answers"
+          ],
+          "base": {
+            "status": "UNCAUGHT_EXCEPTION",
+            "failure_code": "GeometryError",
+            "plans": 0,
+            "exception": "GeometryError: MEASURE_UNDEFINED: hai đường KHÔNG chéo nhau — dùng hàm tương ứng"
+          },
+          "new": {
+            "status": "GOAL_VERIFIED",
+            "failure_code": null,
+            "plans": 2,
+            "answers": [
+              "{\"q1\": \"33a\"}",
+              "{\"q1\": \"33a\"}"
+            ]
+          }
+        }
+      ],
+      "all_differences_are_distance_skew_lines": true,
+      "base_uncaught": 1,
+      "new_uncaught": 0,
+      "base_planner_sha256": "4b3e93172f772561f2112d47976e595e0cefdee2b67fc86a24c2271d1ebdfffc",
+      "new_planner_sha256": "42bcfd02caf2ff2aa7def6ae4e677ff4678524723f0d6aab2a7a5c1e610af8a6"
+    },
+    "product_v5_det": {
+      "cases": 424,
+      "identical": 423,
+      "differences": [
+        {
+          "uid": "Fresh38::SB_F6_SKEW_2",
+          "goal_kinds": [
+            "distance_skew_lines"
+          ],
+          "changed_keys": [
+            "status",
+            "failure_code",
+            "plans",
+            "first_plan_expanded",
+            "footprints",
+            "method_sigs",
+            "answers"
+          ],
+          "base": {
+            "status": "UNCAUGHT_EXCEPTION",
+            "failure_code": "GeometryError",
+            "plans": 0,
+            "exception": "GeometryError: MEASURE_UNDEFINED: hai đường KHÔNG chéo nhau — dùng hàm tương ứng"
+          },
+          "new": {
+            "status": "GOAL_VERIFIED",
+            "failure_code": null,
+            "plans": 2,
+            "answers": [
+              "{\"q1\": \"33a\"}",
+              "{\"q1\": \"33a\"}"
+            ]
+          }
+        }
+      ],
+      "all_differences_are_distance_skew_lines": true,
+      "base_uncaught": 1,
+      "new_uncaught": 0,
+      "base_planner_sha256": "4b3e93172f772561f2112d47976e595e0cefdee2b67fc86a24c2271d1ebdfffc",
+      "new_planner_sha256": "42bcfd02caf2ff2aa7def6ae4e677ff4678524723f0d6aab2a7a5c1e610af8a6"
+    },
+    "product_m0": {
+      "cases": 424,
+      "identical": 423,
+      "differences": [
+        {
+          "uid": "Fresh38::SB_F6_SKEW_2",
+          "goal_kinds": [
+            "distance_skew_lines"
+          ],
+          "changed_keys": [
+            "status",
+            "failure_code",
+            "plans",
+            "first_plan_expanded",
+            "footprints",
+            "method_sigs",
+            "answers"
+          ],
+          "base": {
+            "status": "UNCAUGHT_EXCEPTION",
+            "failure_code": "GeometryError",
+            "plans": 0,
+            "exception": "GeometryError: MEASURE_UNDEFINED: hai đường KHÔNG chéo nhau — dùng hàm tương ứng"
+          },
+          "new": {
+            "status": "GOAL_VERIFIED",
+            "failure_code": null,
+            "plans": 2,
+            "answers": [
+              "{\"q1\": \"33a\"}",
+              "{\"q1\": \"33a\"}"
+            ]
+          }
+        }
+      ],
+      "all_differences_are_distance_skew_lines": true,
+      "base_uncaught": 1,
+      "new_uncaught": 0,
+      "base_planner_sha256": "4b3e93172f772561f2112d47976e595e0cefdee2b67fc86a24c2271d1ebdfffc",
+      "new_planner_sha256": "42bcfd02caf2ff2aa7def6ae4e677ff4678524723f0d6aab2a7a5c1e610af8a6"
+    }
+  },
+  "total_case_runs": 1696,
+  "total_differences": 4,
+  "only_exposure_cases_changed": true,
+  "new_uncaught_total": 0
+}

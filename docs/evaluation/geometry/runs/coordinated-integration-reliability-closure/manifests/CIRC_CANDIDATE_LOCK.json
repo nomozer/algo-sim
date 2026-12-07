@@ -1,0 +1,75 @@
+{
+  "schema": "circ-candidate-lock/1",
+  "generated_at_utc": "2026-12-05T13:55:49.763819+00:00",
+  "campaign": "coordinated-integration-reliability-closure",
+  "candidate_id": "ss2-cicesq-unified-rel98-s2cert-v1.0-rc",
+  "locked_source_commit": "3e84e1cdf55e6c88dcf262e9334fbe98d5ce46a6",
+  "preserved_invariants": {
+    "DEFAULT_SEARCH_ENGINE": "optimized",
+    "DEFAULT_MODEL2_POLICY_PROFILE": "v5_shipped",
+    "CACHE_VERSION": "166",
+    "semantic_environment_hash": "e47b13a2da5acda475f5abbfe8fb825956b01614997d909098d4d965423f6521",
+    "operator_contract_hash_v2": "be5d09cbf387319c",
+    "rel98_artifact_path": "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-unified-rel98-candidate.json",
+    "rel98_artifact_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580"
+  },
+  "selected_arms": {
+    "v5_shipped": {
+      "engine": "optimized",
+      "profile": "v5_shipped",
+      "timeout_mode": "wall_clock",
+      "role": "shipped_product_baseline"
+    },
+    "frozen_cicesq_rc": {
+      "engine": "optimized",
+      "profile": "unified_rel98_consolidated",
+      "timeout_mode": "wall_clock",
+      "role": "cicesq_policy_only_reference"
+    },
+    "stage_b_candidate": {
+      "engine": "optimized-s2-deep-prereq-certified",
+      "profile": "unified_rel98_consolidated",
+      "timeout_mode": "wall_clock",
+      "role": "primary_ss2_candidate"
+    },
+    "stage_b_cand_work_units": {
+      "engine": "optimized-s2-deep-prereq-certified",
+      "profile": "unified_rel98_consolidated",
+      "timeout_mode": "work_units",
+      "max_call_work_units": 4096,
+      "role": "operational_deterministic_mode"
+    },
+    "matched_m0_stage_b": {
+      "engine": "optimized-s2-deep-prereq-certified",
+      "profile": null,
+      "timeout_mode": null,
+      "role": "matched_m0_untrained_ablation"
+    }
+  },
+  "locked_file_sha256": {
+    "backend/app/simulation/construction/__init__.py": "0cc0e7b48f61d0a4ea8ca6ff8539769252a3bb0519db5304a9cc11831779d077",
+    "backend/app/simulation/construction/answer_equivalence.py": "d305265e3ffe6c18f966c8c1067500145ad8c73cecde402eb55201a8478631be",
+    "backend/app/simulation/construction/bridge.py": "05911d27517870a43b9b630598989a4a36f9a8907e5ed8aeaff7c6230579e244",
+    "backend/app/simulation/construction/graph.py": "c9bcc531622da5e4e50d63c0db6e9e60ffb18664fd25ec4ad1baab7327c4c039",
+    "backend/app/simulation/construction/integration.py": "d63caa32fd22693d93683d2f5bb4af966dee5facaf0c0ea10357dd7542312791",
+    "backend/app/simulation/construction/objects.py": "3efc8a5cd2950128c8d964c91bde7c9ea5a53ca0977cee3073638c4e47381159",
+    "backend/app/simulation/construction/operators.py": "a9a4a8d009e1536d288042db0e761365c11d6f2c75128124bd46ca5280910063",
+    "backend/app/simulation/construction/planner.py": "c7352a7612e81ca1dbf660fd5d9ba5011e166eeee7392c121994e98503e8ab76",
+    "backend/app/simulation/construction/policy.py": "2002b14a089d4b8bfae87c1157e20f7b4044d46d55447fc6cff463f93f7900ea",
+    "backend/app/simulation/construction/presentation_adapter.py": "a589c84eeee3a4ff117fa92b1ee074143faad29203907e957eb9707089338d25",
+    "backend/app/simulation/construction/research_contracts_c1_c5.py": "2aacba7d58e1cf2cf8c47a3c991985212d127452670d43dd55e3f5448bd7f1fc",
+    "backend/app/simulation/construction/state.py": "b9779e5ebd9432424e10176352c85398088536d45d15a09da0291aace475e7e0",
+    "backend/app/simulation/construction/verifier.py": "8d4a21c8f27b2abf1ccaaeed1fb849b4f42394635640fe96517489b42a648d37",
+    "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-unified-rel98-candidate.json": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+    "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-v5.json": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+    "backend/app/runtime_identity.py": "310bfdb4417d7e3ddab9f7ccfc0625c359220079d5af617d8f5514149cb3a0d5",
+    "backend/cache_identity.lock.json": "d4dc7b4cfc5deeb12eb6ab51643f0ae5f842e659eac794f81196434a2f3460ba"
+  },
+  "circ_source_closures_included": {
+    "cycle1_exposure_sbrc1_line_relation_domain": "COMMITTED_AND_VERIFIED",
+    "cycle2_model2_work_unit_determinism": "COMMITTED_AND_VERIFIED",
+    "cycle3_cow_immutable_search_state": "COMMITTED_AND_VERIFIED",
+    "cycle4_ss1_compatibility_hooks": "COMMITTED_AND_VERIFIED"
+  },
+  "single_shot_freeze_rule": "No edits to product code or policy artifacts are permitted after this lock commit for Cycle 3 confirmatory runtime qualification or Cycle 6 fresh adversarial evaluation."
+}

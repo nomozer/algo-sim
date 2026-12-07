@@ -1,0 +1,259 @@
+{
+  "schema_version": "srfra-literature-verification-receipt/1",
+  "generated_at_utc": "2026-12-06T06:29:17.058654+00:00",
+  "run_id": "scientific-research-freeze-reproducibility-audit",
+  "arxiv_verified_papers_count": 10,
+  "arxiv_checks": {
+    "AlphaGeometry2": {
+      "arxiv_id": "2502.03544",
+      "atom_status": 200,
+      "fetched_title": "Gold-medalist Performance in Solving Olympiad Geometry with AlphaGeometry2",
+      "title_matches_expected": true,
+      "authors": [
+        "Yuri Chervonyi",
+        "Trieu H. Trinh",
+        "Miroslav Olšák",
+        "Xiaomeng Yang",
+        "Hoang Nguyen",
+        "Marcelo Menegali",
+        "Junehyuk Jung",
+        "Junsu Kim",
+        "Vikas Verma",
+        "Quoc V. Le",
+        "Thang Luong"
+      ],
+      "published": "2025-02-05",
+      "html_url": "https://arxiv.org/html/2502.03544",
+      "html_status": 200,
+      "html_chars": 588358,
+      "abs_status": 200,
+      "verification_level": "FULL_TEXT_HTML_VERIFIED"
+    },
+    "TongGeometry": {
+      "arxiv_id": "2412.10673",
+      "atom_status": 200,
+      "fetched_title": "Proposing and solving olympiad geometry with guided tree search",
+      "title_matches_expected": true,
+      "authors": [
+        "Chi Zhang",
+        "Jiajun Song",
+        "Siyu Li",
+        "Yitao Liang",
+        "Yuxi Ma",
+        "Wei Wang",
+        "Yixin Zhu",
+        "Song-Chun Zhu"
+      ],
+      "published": "2024-12-14",
+      "html_url": "https://arxiv.org/html/2412.10673",
+      "html_status": 200,
+      "html_chars": 190891,
+      "abs_status": 200,
+      "verification_level": "FULL_TEXT_HTML_VERIFIED"
+    },
+    "Geoint-R1": {
+      "arxiv_id": "2508.03173",
+      "atom_status": 200,
+      "fetched_title": "Geoint-R1: Formalizing Multimodal Geometric Reasoning with Dynamic Auxiliary Constructions",
+      "title_matches_expected": true,
+      "authors": [
+        "Jingxuan Wei",
+        "Caijun Jia",
+        "Qi Chen",
+        "Honghao He",
+        "Linzhuang Sun",
+        "Conghui He",
+        "Lijun Wu",
+        "Bihui Yu",
+        "Cheng Tan"
+      ],
+      "published": "2025-08-05",
+      "html_url": "https://arxiv.org/html/2508.03173",
+      "html_status": 200,
+      "html_chars": 159264,
+      "abs_status": 200,
+      "verification_level": "FULL_TEXT_HTML_VERIFIED"
+    },
+    "SolidGeo": {
+      "arxiv_id": "2505.21177",
+      "atom_status": 200,
+      "fetched_title": "SOLIDGEO: Measuring Multimodal Spatial Math Reasoning in Solid Geometry",
+      "title_matches_expected": true,
+      "authors": [
+        "Peijie Wang",
+        "Chao Yang",
+        "Zhong-Zhi Li",
+        "Fei Yin",
+        "Dekang Ran",
+        "Mi Tian",
+        "Zhilong Ji",
+        "Jinfeng Bai",
+        "Cheng-Lin Liu"
+      ],
+      "published": "2025-05-27",
+      "html_url": "https://arxiv.org/html/2505.21177",
+      "html_status": 200,
+      "html_chars": 450757,
+      "abs_status": 200,
+      "verification_level": "FULL_TEXT_HTML_VERIFIED"
+    },
+    "Hilbert-Geo": {
+      "arxiv_id": "2605.16385",
+      "atom_status": 200,
+      "fetched_title": "Hilbert-Geo: Solving Solid Geometric Problems by Neural-Symbolic Reasoning",
+      "title_matches_expected": true,
+      "authors": [
+        "Ruoran Xu",
+        "Haoyu Cheng",
+        "Bin Dong",
+        "Qiufeng Wang"
+      ],
+      "published": "2026-05-11",
+      "html_url": "https://arxiv.org/html/2605.16385",
+      "html_status": 200,
+      "html_chars": 431152,
+      "abs_status": 200,
+      "verification_level": "FULL_TEXT_HTML_VERIFIED"
+    },
+    "Omni-Geo": {
+      "arxiv_id": "2610.04280",
+      "atom_status": 200,
+      "fetched_title": "Dense Neuro-Symbolic Reasoning in a Unified Geometry State",
+      "title_matches_expected": true,
+      "authors": [
+        "Ruoran Xu",
+        "Wending Gao",
+        "Haoyu Cheng",
+        "Xiaoqiang Kang",
+        "Qiufeng Wang"
+      ],
+      "published": "2026-10-03",
+      "html_url": "https://arxiv.org/html/2610.04280",
+      "html_status": 200,
+      "html_chars": 394526,
+      "abs_status": 200,
+      "verification_level": "FULL_TEXT_HTML_VERIFIED"
+    },
+    "NeSyGeo": {
+      "arxiv_id": "2505.17121",
+      "atom_status": 200,
+      "fetched_title": "NeSyGeo: A Neuro-Symbolic Framework for Multimodal Geometric Reasoning Data Generation",
+      "title_matches_expected": true,
+      "authors": [
+        "Weiming Wu",
+        "Jin Ye",
+        "Zi-kang Wang",
+        "Zhi Zhou",
+        "Yu-Feng Li",
+        "Lan-Zhe Guo"
+      ],
+      "published": "2025-05-21",
+      "html_url": "https://arxiv.org/html/2505.17121",
+      "html_status": 200,
+      "html_chars": 284687,
+      "abs_status": 200,
+      "verification_level": "FULL_TEXT_HTML_VERIFIED"
+    },
+    "AGPT": {
+      "arxiv_id": "1711.07154",
+      "atom_status": 200,
+      "fetched_title": "Interactive, Intelligent Tutoring for Auxiliary Constructions in Geometry Proofs",
+      "title_matches_expected": true,
+      "authors": [
+        "Ke Wang",
+        "Zhendong Su"
+      ],
+      "published": "2017-11-20",
+      "html_url": "https://arxiv.org/html/1711.07154",
+      "html_status": 200,
+      "html_chars": 599599,
+      "abs_status": 200,
+      "verification_level": "FULL_TEXT_HTML_VERIFIED"
+    },
+    "GeoGebra_Discovery_Context": {
+      "arxiv_id": "2201.07362",
+      "atom_status": 200,
+      "fetched_title": "GeoGebra Discovery in Context",
+      "title_matches_expected": true,
+      "authors": [
+        "Zoltán Kovács",
+        "Tomás Recio",
+        "M. Pilar Vélez"
+      ],
+      "published": "2022-01-03",
+      "html_url": "https://arxiv.org/html/2201.07362",
+      "html_status": 200,
+      "html_chars": 60965,
+      "abs_status": 200,
+      "verification_level": "FULL_TEXT_HTML_VERIFIED"
+    }
+  },
+  "ltr_prior_art_corrections": {
+    "garrett_ijcai2016_arxiv_1608_01302": {
+      "arxiv_id": "1608.01302",
+      "atom_status": 200,
+      "fetched_title": "Learning to Rank for Synthesizing Planning Heuristics",
+      "title_matches_expected": true,
+      "authors": [
+        "Caelan Reed Garrett",
+        "Leslie Pack Kaelbling",
+        "Tomas Lozano-Perez"
+      ],
+      "published": "2016-08-03",
+      "html_url": "https://arxiv.org/html/1608.01302",
+      "html_status": 200,
+      "html_chars": 209989,
+      "abs_status": 200,
+      "verification_level": "FULL_TEXT_HTML_VERIFIED"
+    },
+    "xu_fern_yoon_jmlr2009_xu09c": {
+      "url": "https://jmlr.org/papers/v10/xu09c.html",
+      "http_status": 200,
+      "text_chars": 6216,
+      "extracted_title": "Learning Linear Ranking Functions for Beam Search with Application to Planning",
+      "title_or_body_matches_expected": true
+    },
+    "cpseq_erroneous_url_xu09b_confirmed_wrong_paper": {
+      "url": "https://jmlr.org/papers/v10/xu09b.html",
+      "http_status": 200,
+      "text_chars": 5557,
+      "extracted_title": "Robustness and Regularization of Support Vector Machines",
+      "title_or_body_matches_expected": true
+    },
+    "igeotutor_ijcai2015_open_access": {
+      "openalex_url": "https://api.openalex.org/works/W2282070325",
+      "openalex_status": 200,
+      "openalex_title": "Automated geometry theorem proving for human-readable proofs",
+      "openalex_year": 2015,
+      "openalex_primary_pdf_url": "https://www.ijcai.org/Proceedings/15/Papers/172.pdf",
+      "dblp_url": "https://dblp.org/rec/conf/ijcai/WangS15a.xml",
+      "dblp_status": 202,
+      "dblp_title_matched": false,
+      "direct_ijcai_pdf_url": "https://www.ijcai.org/Proceedings/15/Papers/172.pdf",
+      "direct_ijcai_pdf_status": -1,
+      "direct_ijcai_pdf_note": "URLError: <urlopen error [WinError 10054] An existing connection was forcibly closed by the remote host>",
+      "bibliographic_and_open_url_verified": true,
+      "full_text_parsed_locally": false
+    },
+    "alphageometry_nature2024_crossref": {
+      "doi": "10.1038/s41586-023-06747-5",
+      "crossref_status": 200,
+      "title": "Solving olympiad geometry without human demonstrations",
+      "venue": "Nature",
+      "year": 2024,
+      "title_matches_expected": true
+    }
+  },
+  "corrections_applied_to_cpseq": [
+    "Replaced wrong JMLR URL xu09b.html (Xu, Caramanis & Mannor 2009 SVM paper) with verified open-access landing xu09c.html (Xu, Fern & Yoon 2009, JMLR Vol. 10 (54): 1571-1610).",
+    "Retrieved Garrett, Kaelbling & Lozano-Perez (IJCAI 2016) directly via public arXiv:1608.01302 and verified iGeoTutor (Wang & Su, IJCAI 2015, Paper #172) bibliographic + open-access record via OpenAlex W2282070325 and DBLP conf/ijcai/WangS15a instead of labeling open proceedings as paywalled."
+  ],
+  "terminology_enforced": {
+    "ss2_subsystem": "Learning-Guided Symbolic Construction Planning",
+    "rel98_model": "98-feature linear ranking policy (architecture.hidden = 0, uncalibrated softmax-NLL local offsets)"
+  },
+  "verdicts": [
+    "RESEARCH_GAP_SUPPORTED_WITHIN_REVIEWED_SCOPE",
+    "SCIENTIFIC_NOVELTY_PARTIALLY_ESTABLISHED"
+  ]
+}

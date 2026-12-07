@@ -1,0 +1,58 @@
+{
+  "schema_version": "dcp-final-handoff-decision/1",
+  "generated_at_utc": "2026-12-04T02:33:45.116872+00:00",
+  "stop_state": "SESSION2_DEEP_COMPOSITIONAL_PLANNING_AND_GEOMETRY_FAILURE_CLOSURE_REVIEW",
+  "runtime_defaults_preserved": {
+    "DEFAULT_SEARCH_ENGINE": "optimized",
+    "DEFAULT_MODEL2_POLICY_PROFILE": "v5_shipped",
+    "operator_contract_hash_v2": "be5d09cbf387319c",
+    "CACHE_VERSION": "166"
+  },
+  "qualified_opt_in_engines": [
+    "optimized-prereq",
+    "optimized-s2-prereq",
+    "optimized-deep-prereq",
+    "optimized-s2-deep-prereq"
+  ],
+  "model2_disposition": "NO_REPRODUCIBLE_LEARNING_GAIN (DomainAware_93d remains preferred on frozen checkpoints)",
+  "fresh_eval_headline_mp3": {
+    "M0_optimized": {
+      "pos": "116/116",
+      "neg": "24/24",
+      "valid": 168,
+      "exp": 26.922,
+      "fp_exp": 10.655
+    },
+    "M0_optimized_prereq": {
+      "pos": "116/116",
+      "neg": "24/24",
+      "valid": 188,
+      "exp": 15.345,
+      "fp_exp": 10.802
+    },
+    "M0_optimized_deep_prereq": {
+      "pos": "116/116",
+      "neg": "24/24",
+      "valid": 200,
+      "exp": 15.448,
+      "fp_exp": 10.75
+    },
+    "M0_adaptive_symbolic_selector": {
+      "pos": "116/116",
+      "neg": "24/24",
+      "valid": 188,
+      "exp": 15.009,
+      "fp_exp": 11.733
+    },
+    "Frozen_DomainAware_93d_deep_prereq": {
+      "pos": "116/116",
+      "neg": "24/24",
+      "valid": 200,
+      "exp": 13.078,
+      "fp_exp": 9.086
+    }
+  },
+  "all_agv_gates_passed": true,
+  "failed_gates": [],
+  "recommended_next_action": "Review Cycle 0-4 evidence; keep DEFAULT_SEARCH_ENGINE='optimized' and DEFAULT_MODEL2_POLICY_PROFILE='v5_shipped' until SS1-SS2 coordinated integration window; consider promoting optimized-deep-prereq opt-in behind owner sign-off."
+}

@@ -1,0 +1,122 @@
+{
+  "schema_version": "ecq-cycle0-preflight/1",
+  "generated_at_utc": "2026-12-06T11:10:16.412000+00:00",
+  "baseline_verification": {
+    "checks": {
+      "wt01_head_is_vacl_commit": true,
+      "historical_28b0_app_tree_intact": true,
+      "historical_ae98_app_tree_intact": true,
+      "rel98_sha256_intact": true,
+      "rel98_weights_sha256_intact": true,
+      "operator_contract_hash_v2_intact": true,
+      "cache_version_intact": true,
+      "default_search_engine_intact": true,
+      "default_model2_profile_intact": true,
+      "vacl_mode_off_by_default": true,
+      "storage_manifest_rev7": true,
+      "wt_main_head_recorded": true
+    },
+    "wt01_head": "696838f6c8334678339025c72ecf521fb2453ebc",
+    "wt01_status_clean": false,
+    "wt_main_head": "fe18bab40e1afb2d577e203c98b5f9a421ee5ebe",
+    "wt_main_tracked_mod_lines": 10,
+    "wt3_head": "1d2fed64134657784fe10b980df32b023d7f654a",
+    "wt3_tracked_mod_lines": 5,
+    "rel98_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+    "rel98_weights_sha256": "3417fb2678a680d945e5b121e6b9a0455e6a63832c73aaff55b46b8d2a4b6bca",
+    "storage_manifest_revision": 7
+  },
+  "cleanup_summary": {
+    "schema_version": "ecq-storage-cleanup-receipt/1",
+    "generated_at_utc": "2026-12-06T11:04:45.437444+00:00",
+    "policy_compliance": "<LOCAL_PATH>/axo-storage/storage-manifest.json (rev 7) & STORAGE_POLICY.md v1.1.0",
+    "d_free_before_gib": 10.205,
+    "d_free_after_gib": 33.272,
+    "total_reclaimed_bytes": 24667758996,
+    "total_reclaimed_gib": 22.974,
+    "protected_assets_untouched": [
+      "<LOCAL_PATH>/axo-slm",
+      "<LOCAL_PATH>/axo-session2-amocl",
+      "<LOCAL_PATH>/axo-session2-gce/{eval,splits}",
+      "<LOCAL_PATH>/axo-session2-runtime-qualification/{agv_ext,agv_portable,matched_runtime_qual_raw.json}",
+      "WT-MAIN",
+      "WT-03",
+      ".superpowers/archives",
+      "docs/evaluation/geometry/runs/{CPSEQ,SRFRA,CGVIS,SVAF,VACL}"
+    ],
+    "deleted_items": [
+      {
+        "label": "ss2_cicesq_temp_verify_clone",
+        "path_token": "<SS2_CICESQ_TEMP_VERIFY_CLONE>",
+        "reclaimed_bytes": 10822192419,
+        "reclaimed_mib": 10320.847,
+        "files_removed": 36367,
+        "remaining_files": 0
+      },
+      {
+        "label": "ss2_gce_temp_verify_unpack",
+        "path_token": "<SS2_GCE_TEMP_VERIFY_UNPACK>",
+        "reclaimed_bytes": 10804925724,
+        "reclaimed_mib": 10304.38,
+        "files_removed": 36313,
+        "remaining_files": 0
+      },
+      {
+        "label": "ss2_runtime_qual_temp_verify_unpack",
+        "path_token": "<SS2_RUNTIME_QUAL_TEMP_VERIFY_UNPACK>",
+        "reclaimed_bytes": 3040640853,
+        "reclaimed_mib": 2899.781,
+        "files_removed": 44,
+        "remaining_files": 0
+      },
+      {
+        "label": "wt01_pycache_dirs",
+        "path_token": "<WT01_PYCACHE>",
+        "reclaimed_bytes": 0,
+        "reclaimed_mib": 0.0,
+        "dirs_removed": 0
+      }
+    ],
+    "skipped_items": [
+      {
+        "label": "wt01_root_pytest_cache",
+        "reason": "not_present"
+      },
+      {
+        "label": "wt01_backend_pytest_cache",
+        "reason": "not_present"
+      }
+    ]
+  },
+  "sample_audit_summary": {
+    "schema_version": "ecq-sample-audit/1",
+    "total_samples": 22,
+    "files": {
+      "geometry-samples.json": 11,
+      "advanced-geometry-samples.json": 11
+    },
+    "step_count_min": 4,
+    "step_count_max": 26,
+    "step_count_mean": 13.45,
+    "premature_solid_at_step0_count": 0,
+    "uses_geometry_progress_count": 0,
+    "machine_token_hits_total": 0
+  },
+  "before_baseline_summary": {
+    "schema_version": "ecq-before-baseline/1",
+    "generated_at_utc": "2026-12-06T11:10:05.743390+00:00",
+    "total_cases": 22,
+    "renderable_cases": 21,
+    "mean_rubric_score_20": 12.76,
+    "premature_solid_at_step0_count": 21,
+    "missing_frame_planes_count": 21,
+    "generic_phrase_cases_count": 21,
+    "raw_machine_display_cases_count": 4
+  },
+  "independent_cohort_sha256": "0b351385cee3b0184e89dd43a54fad5f7770ac6e1c3b08943c9aec2690544890",
+  "independent_cohort_counts": {
+    "total": 32,
+    "positive": 28,
+    "negative": 4
+  }
+}

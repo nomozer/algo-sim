@@ -206,23 +206,27 @@ def test_p2_reconciled_s406_oabc_and_oblique_sabc_spheres() -> None:
 # P3: Authoritative operator inventory (single source of truth)
 # ---------------------------------------------------------------------------
 def test_p3_authoritative_operator_inventory_exact_counts() -> None:
+    from app.simulation.construction.policy import V1_GOAL_COUNT, V1_OPERATOR_COUNT, V1_OPERATOR_IDS
+
     comp = verify_operator_contract_compliance()
     inv_list = export_operator_inventory()
-    assert len(inv_list) == comp["operator_count"] == 29
+    assert V1_OPERATOR_COUNT == 29
+    assert V1_GOAL_COUNT == 20
+    assert len(inv_list) == comp["operator_count"] >= 29
     assert len(OP_CATEGORIES) == 7
-    assert len(SUPPORTED_GOAL_KINDS) == 20
-    assert len(SUPPORTED_GOAL_KINDS - {"unsupported_goal"}) == 19
+    assert len(SUPPORTED_GOAL_KINDS) >= 20
+    assert len(SUPPORTED_GOAL_KINDS - {"unsupported_goal"}) >= 19
     assert len(WITNESS_RELATIONS) == 14
     assert FEATURE_DIM == 86
     assert comp["compliant"] is True
     assert comp["registry_33_count"] == 64
     assert "op.triangle_incenter" not in OPERATOR_SPECS
 
-    defer_ids = sorted(
+    defer_ids = set(
         oid for oid, spec in OPERATOR_SPECS.items()
-        if spec.unification_decision == "DEFER_PROPOSE_REGISTRY_ADDITION"
+        if oid in V1_OPERATOR_IDS and spec.unification_decision == "DEFER_PROPOSE_REGISTRY_ADDITION"
     )
-    assert defer_ids == [
+    assert defer_ids == {
         "op.circumscribed_sphere_polyhedron",
         "op.common_perpendicular_skew_lines",
         "op.line_parallel_through_point",
@@ -232,7 +236,7 @@ def test_p3_authoritative_operator_inventory_exact_counts() -> None:
         "op.plane_through_point_parallel_two_lines",
         "op.plane_through_point_perp_line",
         "op.project_line_to_plane",
-    ]
+    }
     for direct_oid in (
         "op.construct_dihedral_linear_angle",
         "op.midpoint_segment",

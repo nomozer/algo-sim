@@ -1,0 +1,829 @@
+{
+  "schema_version": "historical-evidence-reconciliation/1",
+  "generated_at_utc": "2026-12-02T08:15:42.451875+00:00",
+  "prior_run_id": "learnable-construction-policy-geometry-intelligence",
+  "historical_raw_artifacts_untouched": true,
+  "B1_g4_gate_audit": {
+    "historical_gate_reported": {
+      "gate_name": "G4_wall_clock_non_inferiority_within_15pct",
+      "historical_value": true,
+      "exact_formula_in_code": "backend/scripts/run_model2_v6_campaign.py:1380 -> p75_v6a['rounds_full_p95_ms_median'] <= p75_m0['rounds_full_p95_ms_median'] * 1.15",
+      "comparator_used": "Arm_1_Current_M0 (NOT shipped default Arm_2_Current_Adaptive_V5)",
+      "suite_used": "Prospective_75 only (omitting S2_48, Bridged_D144_DC_and_LFA12, and independent_eval_v6)",
+      "statistic_used": "median across 5 rounds of per-round full p95 latency (ms)",
+      "threshold": 1.15
+    },
+    "confounds_identified": [
+      "Comparator mismatch: shipped runtime default is Arm_2_Current_Adaptive_V5 (264.856 ms on P75, 324.486 ms on D144+LFA12, 107.935 ms on Eval-94), not Arm_1_Current_M0.",
+      "Single-suite scope: check evaluated Prospective_75 only, ignoring +28.90% p95 slowdown vs V5 on Bridged_D144_DC_and_LFA12 and +18.03% on independent_eval_v6.",
+      "Profiling & asymmetric proof-verification confounds (run_model2_v6_campaign.py:1018,1036,1276): enable_phase_profiling=True on all rounds, verify_proofs=True on round 0 only, and consecutive max_plans=3 + max_plans=1 calls per item.",
+      "Host runtime variance: identical M0 arms (Arm_1 vs Arm_3) diverged by +19.17% on independent_eval_v6 p95 (118.287 ms vs 140.958 ms)."
+    ],
+    "per_suite_audit": {
+      "Prospective_75": {
+        "denominator_cases": 75,
+        "m0_p95_ms": 294.628,
+        "m0_ctrl_p95_ms": 258.099,
+        "m0_ctrl_vs_m0_pct": -12.4,
+        "adaptive_v5_p95_ms": 264.856,
+        "adaptive_v6_p95_ms": 269.426,
+        "full_v6_p95_ms": 568.08,
+        "adaptive_v6_vs_adaptive_v5_pct": 1.73,
+        "adaptive_v6_vs_m0_pct": -8.55,
+        "passes_15pct_vs_v5": true,
+        "passes_15pct_vs_m0": true,
+        "rounds_v5_p95_all": [
+          258.652,
+          417.695,
+          259.288,
+          264.856,
+          265.865
+        ],
+        "rounds_v6a_p95_all": [
+          446.64,
+          412.679,
+          269.426,
+          236.817,
+          230.357
+        ],
+        "v6a_phase_mean_ms": {
+          "candidate_gen_ms": 11.6414,
+          "canonical_sig_ms": 1.8254,
+          "duplicate_detect_ms": 0.022,
+          "exact_verify_ms": 5.1499,
+          "goal_match_ms": 4.4592,
+          "graph_compile_ms": 0.6488,
+          "operator_exec_ms": 7.3074,
+          "policy_feature_ms": 0.0,
+          "policy_gate_ms": 0.0025,
+          "policy_score_ms": 0.4453
+        },
+        "v5_phase_mean_ms": {
+          "candidate_gen_ms": 12.5484,
+          "canonical_sig_ms": 2.0436,
+          "duplicate_detect_ms": 0.0256,
+          "exact_verify_ms": 5.674,
+          "goal_match_ms": 4.767,
+          "graph_compile_ms": 0.7175,
+          "operator_exec_ms": 8.7596,
+          "policy_feature_ms": 0.6854,
+          "policy_gate_ms": 0.0,
+          "policy_score_ms": 0.4172
+        }
+      },
+      "S2_48": {
+        "denominator_cases": 48,
+        "m0_p95_ms": 312.047,
+        "m0_ctrl_p95_ms": 285.574,
+        "m0_ctrl_vs_m0_pct": -8.48,
+        "adaptive_v5_p95_ms": 270.203,
+        "adaptive_v6_p95_ms": 285.851,
+        "full_v6_p95_ms": 351.663,
+        "adaptive_v6_vs_adaptive_v5_pct": 5.79,
+        "adaptive_v6_vs_m0_pct": -8.39,
+        "passes_15pct_vs_v5": true,
+        "passes_15pct_vs_m0": true,
+        "rounds_v5_p95_all": [
+          264.262,
+          409.144,
+          285.735,
+          270.203,
+          266.053
+        ],
+        "rounds_v6a_p95_all": [
+          518.367,
+          372.482,
+          253.779,
+          285.851,
+          259.898
+        ],
+        "v6a_phase_mean_ms": {
+          "candidate_gen_ms": 12.0215,
+          "canonical_sig_ms": 2.1188,
+          "duplicate_detect_ms": 0.0262,
+          "exact_verify_ms": 3.3545,
+          "goal_match_ms": 6.6128,
+          "graph_compile_ms": 0.9235,
+          "operator_exec_ms": 6.51,
+          "policy_feature_ms": 0.0,
+          "policy_gate_ms": 0.0016,
+          "policy_score_ms": 0.2949
+        },
+        "v5_phase_mean_ms": {
+          "candidate_gen_ms": 12.04,
+          "canonical_sig_ms": 2.1404,
+          "duplicate_detect_ms": 0.0277,
+          "exact_verify_ms": 3.1023,
+          "goal_match_ms": 4.7368,
+          "graph_compile_ms": 0.8318,
+          "operator_exec_ms": 8.231,
+          "policy_feature_ms": 0.2135,
+          "policy_gate_ms": 0.0,
+          "policy_score_ms": 0.178
+        }
+      },
+      "Bridged_D144_DC_and_LFA12": {
+        "denominator_cases": 88,
+        "m0_p95_ms": 303.163,
+        "m0_ctrl_p95_ms": 315.865,
+        "m0_ctrl_vs_m0_pct": 4.19,
+        "adaptive_v5_p95_ms": 324.486,
+        "adaptive_v6_p95_ms": 418.254,
+        "full_v6_p95_ms": 398.428,
+        "adaptive_v6_vs_adaptive_v5_pct": 28.9,
+        "adaptive_v6_vs_m0_pct": 37.96,
+        "passes_15pct_vs_v5": false,
+        "passes_15pct_vs_m0": false,
+        "rounds_v5_p95_all": [
+          417.682,
+          494.179,
+          324.486,
+          303.244,
+          308.895
+        ],
+        "rounds_v6a_p95_all": [
+          456.19,
+          418.254,
+          266.518,
+          420.2,
+          304.329
+        ],
+        "v6a_phase_mean_ms": {
+          "candidate_gen_ms": 26.1563,
+          "canonical_sig_ms": 4.2142,
+          "duplicate_detect_ms": 0.058,
+          "exact_verify_ms": 3.6464,
+          "goal_match_ms": 6.6068,
+          "graph_compile_ms": 1.2731,
+          "operator_exec_ms": 16.3438,
+          "policy_feature_ms": 0.0,
+          "policy_gate_ms": 0.0011,
+          "policy_score_ms": 0.2163
+        },
+        "v5_phase_mean_ms": {
+          "candidate_gen_ms": 28.3189,
+          "canonical_sig_ms": 4.7975,
+          "duplicate_detect_ms": 0.0703,
+          "exact_verify_ms": 4.1404,
+          "goal_match_ms": 9.3632,
+          "graph_compile_ms": 1.494,
+          "operator_exec_ms": 16.5237,
+          "policy_feature_ms": 0.2365,
+          "policy_gate_ms": 0.0,
+          "policy_score_ms": 0.1911
+        }
+      },
+      "independent_eval_v6": {
+        "denominator_cases": 94,
+        "m0_p95_ms": 118.287,
+        "m0_ctrl_p95_ms": 140.958,
+        "m0_ctrl_vs_m0_pct": 19.17,
+        "adaptive_v5_p95_ms": 107.935,
+        "adaptive_v6_p95_ms": 127.392,
+        "full_v6_p95_ms": 128.57,
+        "adaptive_v6_vs_adaptive_v5_pct": 18.03,
+        "adaptive_v6_vs_m0_pct": 7.7,
+        "passes_15pct_vs_v5": false,
+        "passes_15pct_vs_m0": true,
+        "rounds_v5_p95_all": [
+          214.246,
+          174.372,
+          100.662,
+          107.935,
+          99.527
+        ],
+        "rounds_v6a_p95_all": [
+          220.852,
+          160.501,
+          103.579,
+          114.872,
+          127.392
+        ],
+        "v6a_phase_mean_ms": {
+          "candidate_gen_ms": 7.8683,
+          "canonical_sig_ms": 1.2098,
+          "duplicate_detect_ms": 0.0135,
+          "exact_verify_ms": 4.0964,
+          "goal_match_ms": 2.9693,
+          "graph_compile_ms": 0.6087,
+          "operator_exec_ms": 5.0623,
+          "policy_feature_ms": 0.0,
+          "policy_gate_ms": 0.0016,
+          "policy_score_ms": 0.4036
+        },
+        "v5_phase_mean_ms": {
+          "candidate_gen_ms": 7.7746,
+          "canonical_sig_ms": 1.111,
+          "duplicate_detect_ms": 0.0128,
+          "exact_verify_ms": 3.9888,
+          "goal_match_ms": 2.8126,
+          "graph_compile_ms": 0.632,
+          "operator_exec_ms": 4.7593,
+          "policy_feature_ms": 0.2781,
+          "policy_gate_ms": 0.0,
+          "policy_score_ms": 0.1917
+        }
+      }
+    },
+    "corrected_scoped_verdict": "LOCAL_PROSPECTIVE75_VS_M0_ONLY__GLOBAL_RUNTIME_NON_INFERIORITY_VS_V5_NOT_ESTABLISHED",
+    "historical_raw_evidence_modified": false
+  },
+  "B2_g5_gate_audit": {
+    "historical_gate_reported": {
+      "gate_name": "G5_offline_correction_lift_over_imitation",
+      "historical_value": true,
+      "exact_formula_in_code": "backend/scripts/run_model2_v6_campaign.py:1381 -> offline_ranking_eval_v6['K6_Arm_4...']['top1_rate'] >= ...['K6_Arm_2...']['top1_rate']",
+      "ceiling_note": "Both K6_Arm_2 and K6_Arm_4 AND deterministic M0_list_order scored Top-1=1.0, MRR=1.0, NDCG=1.0 on the 48 rankable eval_v6 groups; >= passed at zero margin on a saturated benchmark.",
+      "confounded_variables_between_arm2_and_arm4": [
+        "Training corpus changed (79 imitation groups vs 57 counterfactual groups + 3 duplicated corrective groups)",
+        "cost_aware changed (False -> True)",
+        "exclude_hard_negatives changed (True -> False)",
+        "Optimizer hyperparameters changed (lr 0.05->0.04, epochs 30->32, seed 101->104)",
+        "Data size changed (+3 oversampled groups without data-matched control)"
+      ],
+      "reported_online_fp_exp_eval_v6": {
+        "K6_Arm_1_M0": 3.2021,
+        "K6_Arm_2_Base_Imitation": 2.9894,
+        "K6_Arm_3_Imitation_Plus_Cost": 2.9255,
+        "K6_Arm_4_Full_Counterfactual_And_Correction": 2.9149,
+        "Model_Full_133_Linear": 2.9043,
+        "Model_Compact_MLP16": 2.9681
+      }
+    },
+    "isolated_reproduction_eval_v6": {
+      "dev_v6_counterfactual_groups": 57,
+      "dev_v6_imitation_groups": 79,
+      "corrective_groups_added": 3,
+      "corrective_group_keys": [
+        [
+          "dev_v6_F1_cuboid_005",
+          1
+        ],
+        [
+          "dev_v6_F2_square_prism_003",
+          1
+        ],
+        [
+          "dev_v6_F2_square_prism_004",
+          1
+        ]
+      ],
+      "offline": {
+        "M0_list_order": {
+          "rankable_groups": 48,
+          "top1_rate": 1.0,
+          "top1_shortest_rate": 1.0,
+          "top2_recall": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "invalid_first_rate": 0.0,
+          "mean_pref_neg_margin": 1.2083
+        },
+        "K6_Arm_2_Base_Imitation": {
+          "rankable_groups": 48,
+          "top1_rate": 1.0,
+          "top1_shortest_rate": 1.0,
+          "top2_recall": 1.0,
+          "mrr": 1.0,
+          "ndcg": 0.9833,
+          "invalid_first_rate": 0.0,
+          "mean_pref_neg_margin": 12.71
+        },
+        "K6_Arm_3_Imitation_Plus_Cost": {
+          "rankable_groups": 48,
+          "top1_rate": 1.0,
+          "top1_shortest_rate": 1.0,
+          "top2_recall": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "invalid_first_rate": 0.0,
+          "mean_pref_neg_margin": 11.0527
+        },
+        "Pairwise_Linear_No_Correction_s103": {
+          "rankable_groups": 48,
+          "top1_rate": 1.0,
+          "top1_shortest_rate": 1.0,
+          "top2_recall": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "invalid_first_rate": 0.0,
+          "mean_pref_neg_margin": 11.177
+        },
+        "Pairwise_Linear_No_Correction_MatchedHyperparams": {
+          "rankable_groups": 48,
+          "top1_rate": 1.0,
+          "top1_shortest_rate": 1.0,
+          "top2_recall": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "invalid_first_rate": 0.0,
+          "mean_pref_neg_margin": 10.4018
+        },
+        "K6_Arm_4_Full_Counterfactual_And_Correction": {
+          "rankable_groups": 48,
+          "top1_rate": 1.0,
+          "top1_shortest_rate": 1.0,
+          "top2_recall": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "invalid_first_rate": 0.0,
+          "mean_pref_neg_margin": 10.7716
+        }
+      },
+      "online_first_plan": {
+        "M0": {
+          "solved": 94,
+          "total": 94,
+          "unsolved_or_wrong": 0,
+          "fp_exp_mean": 3.2021,
+          "fp_exp_sum": 301,
+          "fp_exp_diff_vs_m0": 0,
+          "cases_differing_vs_matched_no_corr": null
+        },
+        "K6_Arm_2_Base_Imitation": {
+          "solved": 94,
+          "total": 94,
+          "unsolved_or_wrong": 0,
+          "fp_exp_mean": 2.9894,
+          "fp_exp_sum": 281,
+          "fp_exp_diff_vs_m0": -20,
+          "cases_differing_vs_matched_no_corr": null
+        },
+        "K6_Arm_3_Imitation_Plus_Cost": {
+          "solved": 94,
+          "total": 94,
+          "unsolved_or_wrong": 0,
+          "fp_exp_mean": 2.9255,
+          "fp_exp_sum": 275,
+          "fp_exp_diff_vs_m0": -26,
+          "cases_differing_vs_matched_no_corr": null
+        },
+        "Pairwise_Linear_No_Correction_s103": {
+          "solved": 94,
+          "total": 94,
+          "unsolved_or_wrong": 0,
+          "fp_exp_mean": 2.9255,
+          "fp_exp_sum": 275,
+          "fp_exp_diff_vs_m0": -26,
+          "cases_differing_vs_matched_no_corr": null
+        },
+        "Pairwise_Linear_No_Correction_MatchedHyperparams": {
+          "solved": 94,
+          "total": 94,
+          "unsolved_or_wrong": 0,
+          "fp_exp_mean": 2.9043,
+          "fp_exp_sum": 273,
+          "fp_exp_diff_vs_m0": -28,
+          "cases_differing_vs_matched_no_corr": null
+        },
+        "K6_Arm_4_Full_Counterfactual_And_Correction": {
+          "solved": 94,
+          "total": 94,
+          "unsolved_or_wrong": 0,
+          "fp_exp_mean": 2.9149,
+          "fp_exp_sum": 274,
+          "fp_exp_diff_vs_m0": -27,
+          "cases_differing_vs_matched_no_corr": null
+        }
+      },
+      "isolated_3_corrective_groups_delta_fp_exp": {
+        "no_corr_matched_fp_exp_sum": 273,
+        "with_corr_fp_exp_sum": 274,
+        "delta_expansions": 1,
+        "differing_cases": {
+          "eval_v6_F3_regular_tri_prism_001": {
+            "no_corr_fp_exp": 10,
+            "with_corr_fp_exp": 11
+          }
+        }
+      }
+    },
+    "corrected_classification": "CORRECTION_EFFECT_NOT_ISOLATED"
+  },
+  "B3_vc79_reconciliation": {
+    "historical_report_claim": {
+      "total_vc79_rows": 79,
+      "replayed_exact_groups": 57,
+      "v1_86d_parity_ok": 146,
+      "v1_86d_parity_mismatch": 35,
+      "v1_86d_collisions": {
+        "dim": 86,
+        "rankable_groups": 57,
+        "within_state_exact_collision_pairs": 58,
+        "within_state_outcome_conflict_pairs": 13,
+        "within_state_colliding_groups": 13,
+        "within_state_outcome_conflict_groups": 7,
+        "bayes_optimal_top1_ceiling": 0.9211,
+        "deterministic_first_top1": 0.2632
+      },
+      "v2_base_104d_collisions": {
+        "dim": 104,
+        "rankable_groups": 57,
+        "within_state_exact_collision_pairs": 58,
+        "within_state_outcome_conflict_pairs": 13,
+        "within_state_colliding_groups": 13,
+        "within_state_outcome_conflict_groups": 7,
+        "bayes_optimal_top1_ceiling": 0.9211,
+        "deterministic_first_top1": 0.2632
+      },
+      "v2_full_133d_collisions": {
+        "dim": 133,
+        "rankable_groups": 57,
+        "within_state_exact_collision_pairs": 27,
+        "within_state_outcome_conflict_pairs": 2,
+        "within_state_colliding_groups": 10,
+        "within_state_outcome_conflict_groups": 2,
+        "bayes_optimal_top1_ceiling": 0.9825,
+        "deterministic_first_top1": 0.2632
+      }
+    },
+    "vc79_denominator_accounting": {
+      "total_original_vc79_groups": 79,
+      "replayed_groups": 57,
+      "unreplayable_groups_total": 22,
+      "unreplayable_classification": "PROVENANCE_INSUFFICIENT_FOR_EXACT_REPLAY_AND_PLANNER_STATE_DRIFT",
+      "unreplayable_reasons": {
+        "candidate_action_set_changed": 6,
+        "state_sig_not_reached_under_s2_planner": 12,
+        "custom_spec_missing_from_replay_loader": 4
+      },
+      "unreplayable_examples": {
+        "candidate_action_set_changed": [
+          {
+            "problem_id": "S2P_F1_cuboid_05_00",
+            "depth": 0
+          },
+          {
+            "problem_id": "S2P_F3_regular_tri_prism_06_00",
+            "depth": 3
+          },
+          {
+            "problem_id": "S2P_F6_right_tri_pyramid_perp_edge_01_00",
+            "depth": 1
+          },
+          {
+            "problem_id": "S2P_F14_regular_hex_prism_05_02",
+            "depth": 2
+          },
+          {
+            "problem_id": "S2P_F18_right_trapezoid_prism_right_03_00",
+            "depth": 0
+          },
+          {
+            "problem_id": "S2P_F21_square_pyramid_perp_second_vertex_01_01",
+            "depth": 0
+          }
+        ],
+        "state_sig_not_reached_under_s2_planner": [
+          {
+            "problem_id": "S2P_F2_square_prism_02_01",
+            "depth": 3,
+            "state_sig": "9bbf2c073e54dcc0415e5656"
+          },
+          {
+            "problem_id": "S2P_F3_regular_tri_prism_06_00",
+            "depth": 4,
+            "state_sig": "1082ee47bc8001bb0eff739d"
+          },
+          {
+            "problem_id": "S2P_F3_regular_tri_prism_06_00",
+            "depth": 4,
+            "state_sig": "51031d0693117db4d42a5575"
+          },
+          {
+            "problem_id": "S2P_F6_right_tri_pyramid_perp_edge_01_00",
+            "depth": 2,
+            "state_sig": "0fbe0e5f098fabc345d13a74"
+          },
+          {
+            "problem_id": "S2P_F11_right_tri_prism_04_00",
+            "depth": 1,
+            "state_sig": "225b64813017611d21dba472"
+          },
+          {
+            "problem_id": "S2P_F11_right_tri_prism_04_00",
+            "depth": 2,
+            "state_sig": "6c30df9c18a2c4eed611859a"
+          }
+        ],
+        "custom_spec_missing_from_replay_loader": [
+          {
+            "problem_id": "S2P_F24_oblique_triangular_prism_01_00",
+            "depth": 0
+          },
+          {
+            "problem_id": "S2P_F24_oblique_triangular_prism_02_00",
+            "depth": 1
+          },
+          {
+            "problem_id": "S2P_F24_oblique_triangular_prism_02_00",
+            "depth": 4
+          },
+          {
+            "problem_id": "S2P_F24_oblique_triangular_prism_03_00",
+            "depth": 0
+          }
+        ]
+      }
+    },
+    "v1_86d_feature_parity_reconciliation": {
+      "total_replayed_candidate_vectors_clean_57_groups": 176,
+      "exact_match_vectors_clean": 144,
+      "mismatch_vectors_clean": 32,
+      "historical_partial_row_leak_count": {
+        "ok": 146,
+        "mismatch": 35,
+        "total": 181,
+        "explanation": "run_model2_v6_campaign.py:885 accumulated partial candidates from 6 rejected candidate_action_set_changed rows before `ok_row = False; break` (+5 partial vectors: 2 exact, 3 mismatch)."
+      },
+      "mismatched_dimension_counts": {
+        "inputs_from_last_step": 2,
+        "state_heuristic": 30
+      },
+      "mismatched_dimension_combos": {
+        "inputs_from_last_step": 2,
+        "state_heuristic": 30
+      },
+      "root_cause": "Across the 57 complete replayed groups (176 candidate vectors), 144 match bit-for-bit and 32 mismatch solely in `state_heuristic` (30) or `inputs_from_last_step` (2); including the 5 leaked partial-row checks from `run_model2_v6_campaign.py:885` yields 146/35 (181).",
+      "sample_mismatches": [
+        {
+          "problem_id": "S2P_F6_right_tri_pyramid_perp_edge_01_00",
+          "depth": 3,
+          "operator_id": "op.project_point_to_plane",
+          "diffs": [
+            {
+              "feature": "inputs_from_last_step",
+              "historical": 0.0,
+              "re_extracted": 0.25
+            }
+          ]
+        },
+        {
+          "problem_id": "S2P_F6_right_tri_pyramid_perp_edge_01_00",
+          "depth": 3,
+          "operator_id": "op.project_point_to_plane",
+          "diffs": [
+            {
+              "feature": "inputs_from_last_step",
+              "historical": 0.0,
+              "re_extracted": 0.25
+            }
+          ]
+        },
+        {
+          "problem_id": "S2P_F6_right_tri_pyramid_perp_edge_01_03",
+          "depth": 2,
+          "operator_id": "op.midpoint_segment",
+          "diffs": [
+            {
+              "feature": "state_heuristic",
+              "historical": 0.6,
+              "re_extracted": 0.7
+            }
+          ]
+        },
+        {
+          "problem_id": "S2P_F6_right_tri_pyramid_perp_edge_01_03",
+          "depth": 2,
+          "operator_id": "op.midpoint_segment",
+          "diffs": [
+            {
+              "feature": "state_heuristic",
+              "historical": 0.6,
+              "re_extracted": 0.7
+            }
+          ]
+        },
+        {
+          "problem_id": "S2P_F6_right_tri_pyramid_perp_edge_01_03",
+          "depth": 2,
+          "operator_id": "op.midpoint_segment",
+          "diffs": [
+            {
+              "feature": "state_heuristic",
+              "historical": 0.6,
+              "re_extracted": 0.7
+            }
+          ]
+        },
+        {
+          "problem_id": "S2P_F6_right_tri_pyramid_perp_edge_06_00",
+          "depth": 2,
+          "operator_id": "op.midpoint_segment",
+          "diffs": [
+            {
+              "feature": "state_heuristic",
+              "historical": 0.6,
+              "re_extracted": 0.7
+            }
+          ]
+        },
+        {
+          "problem_id": "S2P_F6_right_tri_pyramid_perp_edge_06_00",
+          "depth": 2,
+          "operator_id": "op.midpoint_segment",
+          "diffs": [
+            {
+              "feature": "state_heuristic",
+              "historical": 0.6,
+              "re_extracted": 0.7
+            }
+          ]
+        },
+        {
+          "problem_id": "S2P_F6_right_tri_pyramid_perp_edge_06_00",
+          "depth": 2,
+          "operator_id": "op.midpoint_segment",
+          "diffs": [
+            {
+              "feature": "state_heuristic",
+              "historical": 0.6,
+              "re_extracted": 0.7
+            }
+          ]
+        }
+      ]
+    },
+    "representation_comparison_on_identical_57_replayed_groups": {
+      "v1_86d": {
+        "dim": 86,
+        "rankable_groups": 57,
+        "within_state_exact_collision_pairs": 58,
+        "within_state_outcome_conflict_pairs": 13,
+        "within_state_colliding_groups": 13,
+        "within_state_outcome_conflict_groups": 7,
+        "bayes_optimal_top1_ceiling": 0.9211,
+        "deterministic_first_top1": 0.2632
+      },
+      "v2_base_104d": {
+        "dim": 104,
+        "rankable_groups": 57,
+        "within_state_exact_collision_pairs": 58,
+        "within_state_outcome_conflict_pairs": 13,
+        "within_state_colliding_groups": 13,
+        "within_state_outcome_conflict_groups": 7,
+        "bayes_optimal_top1_ceiling": 0.9211,
+        "deterministic_first_top1": 0.2632
+      },
+      "v2_compact_130d": {
+        "dim": 130,
+        "rankable_groups": 57,
+        "within_state_exact_collision_pairs": 27,
+        "within_state_outcome_conflict_pairs": 2,
+        "within_state_colliding_groups": 10,
+        "within_state_outcome_conflict_groups": 2,
+        "bayes_optimal_top1_ceiling": 0.9825,
+        "deterministic_first_top1": 0.2632
+      },
+      "v2_full_133d": {
+        "dim": 133,
+        "rankable_groups": 57,
+        "within_state_exact_collision_pairs": 27,
+        "within_state_outcome_conflict_pairs": 2,
+        "within_state_colliding_groups": 10,
+        "within_state_outcome_conflict_groups": 2,
+        "bayes_optimal_top1_ceiling": 0.9825,
+        "deterministic_first_top1": 0.2632
+      }
+    },
+    "remaining_2_conflict_pairs_dissection": [
+      {
+        "problem_id": "S2P_F6_right_tri_pyramid_perp_edge_01_03",
+        "depth": 2,
+        "state_sig": "521f151edc60d96a474939b7",
+        "goal_specs": [
+          {
+            "goal_kind": "circumscribed_sphere_radius",
+            "operands": {
+              "apex": "W",
+              "base": [
+                "Q",
+                "J",
+                "Z"
+              ]
+            },
+            "length_unit": "a"
+          }
+        ],
+        "roles": {
+          "Q": "base0",
+          "J": "base1",
+          "Z": "base2",
+          "W": "apex"
+        },
+        "cand_a": {
+          "action_id": "act_92eacc46ddbb",
+          "operator_id": "op.midpoint_segment",
+          "label": "VALID_LOWER_VALUE"
+        },
+        "cand_b": {
+          "action_id": "act_288ef9ba6aa6",
+          "operator_id": "op.midpoint_segment",
+          "label": "PREFERRED_VERIFIED"
+        },
+        "identical_in_compact_130d": true,
+        "geometric_cause": "Both actions invoke `op.midpoint_segment` with identical V2 relation degrees, but metric right-angle incidence differs (`subtends_right_angle_at_vertices` in Gram `M.dot`): only `cand_b` is the circumsphere diameter subtending 90° at ALL remaining base vertices in `chart_metric`, and its midpoint already lies directly on `ax_circ` (`cost_to_go = 2` vs `3`).",
+        "all_candidate_ops_at_state": [
+          {
+            "action_id": "act_92eacc46ddbb",
+            "operator_id": "op.midpoint_segment",
+            "inputs": {
+              "a": "W",
+              "b": "J"
+            },
+            "subtends_right_angle_at_vertices": [
+              "O_base",
+              "Q"
+            ],
+            "midpoint_lies_on_ax_circ": false
+          },
+          {
+            "action_id": "act_288ef9ba6aa6",
+            "operator_id": "op.midpoint_segment",
+            "inputs": {
+              "a": "W",
+              "b": "Z"
+            },
+            "subtends_right_angle_at_vertices": [
+              "J",
+              "Q"
+            ],
+            "midpoint_lies_on_ax_circ": true
+          }
+        ]
+      },
+      {
+        "problem_id": "S2P_F6_right_tri_pyramid_perp_edge_06_00",
+        "depth": 2,
+        "state_sig": "521f151edc60d96a474939b7",
+        "goal_specs": [
+          {
+            "goal_kind": "circumscribed_sphere_radius",
+            "operands": {
+              "apex": "V",
+              "base": [
+                "X",
+                "F",
+                "R"
+              ]
+            },
+            "length_unit": "a"
+          },
+          {
+            "goal_kind": "segment_length",
+            "operands": {
+              "a": "F",
+              "b": "V"
+            },
+            "length_unit": "a"
+          }
+        ],
+        "roles": {
+          "X": "base0",
+          "F": "base1",
+          "R": "base2",
+          "V": "apex"
+        },
+        "cand_a": {
+          "action_id": "act_18cecf654562",
+          "operator_id": "op.midpoint_segment",
+          "label": "VALID_LOWER_VALUE"
+        },
+        "cand_b": {
+          "action_id": "act_dc7d1d45f2ab",
+          "operator_id": "op.midpoint_segment",
+          "label": "PREFERRED_VERIFIED"
+        },
+        "identical_in_compact_130d": true,
+        "geometric_cause": "Both actions invoke `op.midpoint_segment` with identical V2 relation degrees, but metric right-angle incidence differs (`subtends_right_angle_at_vertices` in Gram `M.dot`): only `cand_b` is the circumsphere diameter subtending 90° at ALL remaining base vertices in `chart_metric`, and its midpoint already lies directly on `ax_circ` (`cost_to_go = 2` vs `3`).",
+        "all_candidate_ops_at_state": [
+          {
+            "action_id": "act_18cecf654562",
+            "operator_id": "op.midpoint_segment",
+            "inputs": {
+              "a": "V",
+              "b": "F"
+            },
+            "subtends_right_angle_at_vertices": [
+              "X"
+            ],
+            "midpoint_lies_on_ax_circ": false
+          },
+          {
+            "action_id": "act_dc7d1d45f2ab",
+            "operator_id": "op.midpoint_segment",
+            "inputs": {
+              "a": "V",
+              "b": "R"
+            },
+            "subtends_right_angle_at_vertices": [
+              "F",
+              "X"
+            ],
+            "midpoint_lies_on_ax_circ": true
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "schema_version": "ecq-preregistered-learning-protocol/1",
+  "generated_at_utc": "2026-12-06T11:10:16.402559+00:00",
+  "data_roles": {
+    "historical_replay": "AMOCL train_stage_a (40) + ms_dev_stage_a (107) + train_stage_b * 3 (159) = 306 groups / 788 pairs",
+    "verified_feedback_train": "Teacher-role verified Step Editor interactions exclusively on eligible non-eval development geometries (explicitly labeled SYNTHETIC_TEACHER_ROLE_FEEDBACK)",
+    "development_calibration_val": "AMOCL dev_stage_a (18) + AMOCL dev_stage_b (17) — calibration & dev validation ONLY (not untouched blind)",
+    "historical_regression_suite": "Holdout150 (150) + Fresh64 (58) — regression gate ONLY (not untouched blind)",
+    "independent_qualification_cohort": "Brand-new 32-case cohort (sha256=0b351385cee3b0184e89dd43a54fad5f7770ac6e1c3b08943c9aec2690544890) — sealed BEFORE training, NEVER used for tuning",
+    "sealed_excluded": [
+      "H-1 (never opened)",
+      "holdout69 (excluded by SHA-256 only)"
+    ]
+  },
+  "bounded_candidate_configs": [
+    {
+      "config_id": "cfg0_frozen_rel98",
+      "kind": "baseline",
+      "note": "Frozen Rel98 reference (no updates)"
+    },
+    {
+      "config_id": "cfg1_fb_only_no_replay",
+      "lr": 0.012,
+      "epochs": 10,
+      "l2": 0.001,
+      "anchor_lambda": 0.02,
+      "feedback_upweight": 2.0,
+      "max_replay_groups": 0,
+      "preserve_rel98_replay_balance": true
+    },
+    {
+      "config_id": "cfg2_balanced_full_replay_old_lr",
+      "lr": 0.012,
+      "epochs": 10,
+      "l2": 0.001,
+      "anchor_lambda": 0.02,
+      "feedback_upweight": 2.0,
+      "max_replay_groups": null,
+      "preserve_rel98_replay_balance": true
+    },
+    {
+      "config_id": "cfg3_balanced_full_replay_conservative",
+      "lr": 0.004,
+      "epochs": 6,
+      "l2": 0.001,
+      "anchor_lambda": 0.15,
+      "feedback_upweight": 1.0,
+      "max_replay_groups": null,
+      "preserve_rel98_replay_balance": true
+    },
+    {
+      "config_id": "cfg4_balanced_full_replay_anchor_mid",
+      "lr": 0.006,
+      "epochs": 8,
+      "l2": 0.001,
+      "anchor_lambda": 0.1,
+      "feedback_upweight": 1.25,
+      "max_replay_groups": null,
+      "preserve_rel98_replay_balance": true
+    },
+    {
+      "config_id": "cfg5_balanced_full_replay_anchor_light",
+      "lr": 0.008,
+      "epochs": 10,
+      "l2": 0.001,
+      "anchor_lambda": 0.05,
+      "feedback_upweight": 1.5,
+      "max_replay_groups": null,
+      "preserve_rel98_replay_balance": true
+    },
+    {
+      "config_id": "cfg6_balanced_full_replay_strong_anchor",
+      "lr": 0.003,
+      "epochs": 5,
+      "l2": 0.001,
+      "anchor_lambda": 0.3,
+      "feedback_upweight": 0.75,
+      "max_replay_groups": null,
+      "preserve_rel98_replay_balance": true
+    },
+    {
+      "config_id": "cfg7_balanced_full_replay_high_fb",
+      "lr": 0.005,
+      "epochs": 8,
+      "l2": 0.001,
+      "anchor_lambda": 0.08,
+      "feedback_upweight": 2.5,
+      "max_replay_groups": null,
+      "preserve_rel98_replay_balance": true
+    }
+  ],
+  "selection_rule": "Select best non-baseline config strictly using historical_regression_suite (zero solve/verify/soundness regression) + development_calibration_val pairwise/search objective BEFORE opening independent_qualification_cohort results for final promotion.",
+  "promotion_gates": {
+    "zero_answer_or_l0_l4_regression": true,
+    "zero_regression_holdout150_and_fresh_solve_count": true,
+    "zero_regression_independent_cohort_solve_count": true,
+    "min_amocl_dev_pair_acc_delta_vs_rel98": 0.0,
+    "max_regression_expansion_ratio": 1.05,
+    "min_independent_joint_improvement_or_nonregression": "Must achieve >= Rel98 solve count, <= 1.05x expansion ratio, and >= +0.02 pair_acc on AMOCL dev OR >= 5.0% fewer mean expansions on independent cohort with 0 family drop."
+  }
+}

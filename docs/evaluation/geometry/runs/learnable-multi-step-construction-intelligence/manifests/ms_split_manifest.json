@@ -1,0 +1,106 @@
+{
+  "schema_version": "ms-split-manifest/1",
+  "generated_at_utc": "2026-12-02T08:34:59.304764+00:00",
+  "seed": 20261210,
+  "frozen_untouched_before_selection": true,
+  "exposed_regression_and_diagnostic_corpora": [
+    "Prospective_75",
+    "S2_48",
+    "Bridged_D144_DC_and_LFA12",
+    "Vi-138",
+    "dev_v6",
+    "eval_v6",
+    "VC79",
+    "structured_701"
+  ],
+  "disjointness_checks": {
+    "id_overlap_dev_eval": 0,
+    "id_overlap_dev_holdout": 0,
+    "id_overlap_eval_holdout": 0,
+    "family_overlap_dev_eval": 0,
+    "family_overlap_dev_holdout": 0,
+    "family_overlap_eval_holdout": 0,
+    "geom_sig_overlap_dev_eval": 0,
+    "geom_sig_overlap_dev_holdout": 0,
+    "structural_fingerprint_overlap_dev_eval": 0,
+    "structural_fingerprint_overlap_dev_holdout": 0,
+    "geom_sig_overlap_eval_vs_v6_exposed": 3
+  },
+  "splits": {
+    "ms_dev": {
+      "problem_count": 123,
+      "families": [
+        "F11_right_tri_prism",
+        "F12_cube",
+        "F15_rect_pyramid_perp_second_vertex",
+        "F16_rhombus_prism_right",
+        "F1_cuboid",
+        "F2_square_prism",
+        "F4_square_pyramid_perp_edge",
+        "F5_rect_pyramid_perp_edge",
+        "F6_right_tri_pyramid_perp_edge",
+        "F8_regular_square_pyramid",
+        "H1_ms_dev",
+        "H3_ms_dev"
+      ],
+      "strata_counts": {
+        "Easy": 23,
+        "Multi_goal_hard": 51,
+        "Policy_sensitive": 7,
+        "Hard": 20,
+        "Medium": 21,
+        "Ambiguous_decision_state": 1
+      },
+      "multi_goal_count": 51,
+      "split_sha256": "9aa2769f09f1c074175f5c1be001b93f4bc7244eb57c54e12b9b8888102e1111"
+    },
+    "ms_final_eval": {
+      "problem_count": 105,
+      "families": [
+        "F10_rhombus_pyramid_perp_edge",
+        "F13_regular_hex_pyramid",
+        "F14_regular_hex_prism",
+        "F17_right_trapezoid_pyramid_perp_edge",
+        "F18_right_trapezoid_prism_right",
+        "F19_rhombus_pyramid_perp_second_vertex",
+        "F20_right_trapezoid_pyramid_perp_second_vertex",
+        "F21_square_pyramid_perp_second_vertex",
+        "F3_regular_tri_prism",
+        "F7_equilateral_pyramid_perp_edge",
+        "F9_regular_tri_pyramid",
+        "H1_ms_eval",
+        "H2_ms_eval"
+      ],
+      "strata_counts": {
+        "Multi_goal_hard": 38,
+        "Hard": 25,
+        "Medium": 16,
+        "Easy": 19,
+        "Policy_sensitive": 6,
+        "Ambiguous_decision_state": 1
+      },
+      "multi_goal_count": 38,
+      "split_sha256": "d0d044fd055df23083400260545403d98cee8ae07a3e582a8f40bdeaf56b4203"
+    },
+    "ms_structural_holdout": {
+      "problem_count": 36,
+      "families": [
+        "F25_oblique_rect_prism",
+        "F26_parallelogram_oblique_prism",
+        "F27_centroid_height_tri_pyramid",
+        "H1_holdout_oblique",
+        "H2_holdout",
+        "H3_holdout"
+      ],
+      "strata_counts": {
+        "Multi_goal_hard": 11,
+        "Hard": 15,
+        "Policy_sensitive": 8,
+        "Medium": 2
+      },
+      "multi_goal_count": 19,
+      "split_sha256": "4bdf5367796220896d590d919ec54938b972c9685fd64364a4ea92325550413a"
+    }
+  },
+  "frozen_splits_file": "D:\\tmp\\axo-session2-ms-intel\\splits\\ms_splits.json"
+}

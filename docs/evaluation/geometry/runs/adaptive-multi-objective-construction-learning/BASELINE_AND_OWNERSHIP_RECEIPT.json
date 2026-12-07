@@ -1,0 +1,96 @@
+{
+  "schema_version": "amocl-baseline-ownership-receipt/1",
+  "generated_at_utc": "2026-12-04T03:06:24.333327+00:00",
+  "run_id": "adaptive-multi-objective-construction-learning",
+  "worktree": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\geometry-model2-development",
+  "branch": "feat/geometry-model2-development",
+  "head_commit": "4d589ed55d184233fbf424e312d1e439b1a27cfe",
+  "working_tree_clean_before_cycle0": false,
+  "ancestry_verified": {
+    "2864d1fb_cand166": true,
+    "548b851cc_qual_handoff": true,
+    "461e1fd4c_agci_handoff": true,
+    "208b67112_dcp_freeze": true,
+    "4d589ed55_dcp_handoff": true
+  },
+  "main_repo": {
+    "head": "753745ebfba4bd09d0d09c0a9ae6b91e45329b0c",
+    "expected": "753745ebfba4bd09d0d09c0a9ae6b91e45329b0c",
+    "untouched": true,
+    "dirty_lines": 102
+  },
+  "ss1_worktrees_live_read_only": {
+    "local-first-geometry-understanding": {
+      "path": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\local-first-geometry-understanding",
+      "head": "38c6efbdb439723fbdb56d826677d16e69dada9b",
+      "dirty_count": 0,
+      "read_only_observed": true
+    },
+    "model1-development-optimization": {
+      "path": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\model1-development-optimization",
+      "head": "eddee88bdc4b2c96c8a0561d2cdab9b37349c644",
+      "dirty_count": 13,
+      "read_only_observed": true
+    },
+    "model1-text-capability-performance": {
+      "path": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\model1-text-capability-performance",
+      "head": "c05c1c8862c3e5941ed2c61efb3d15ae0b897a7f",
+      "dirty_count": 0,
+      "read_only_observed": true
+    }
+  },
+  "runtime_invariants": {
+    "DEFAULT_SEARCH_ENGINE": "optimized",
+    "DEFAULT_MODEL2_POLICY_PROFILE": "v5_shipped",
+    "operator_contract_hash_v2": "be5d09cbf387319c",
+    "CACHE_VERSION": "166",
+    "search_engines": [
+      "optimized",
+      "optimized-o1",
+      "optimized-s2",
+      "optimized-prereq",
+      "optimized-s2-prereq",
+      "optimized-deep-prereq",
+      "optimized-s2-deep-prereq",
+      "legacy-r1",
+      "legacy"
+    ],
+    "policy_profiles": [
+      "v5_shipped",
+      "ms_v1_scoped",
+      "domain_aware_93d_scoped_cap8"
+    ]
+  },
+  "geometry_inventory_from_source": {
+    "operator_specs_count": 33,
+    "goal_enum_count": 30,
+    "implemented_goal_kinds_count": 29,
+    "unimplemented_goal_kinds": [
+      "unsupported_goal"
+    ],
+    "shared_registry_version": "geometry-functions/33"
+  },
+  "dcp_archive_verification": {
+    "archive_dir": "D:\\Documents\\projects\\algo-sim\\.superpowers\\archives\\session2-deep-compositional-planning-geometry-failure-closure",
+    "zip_sha256": "5d6e6011171d4f71b098795b4d27b7ffad68cdb394353f446ddd1d45d642b4ba",
+    "zip_sha256_expected": "5d6e6011171d4f71b098795b4d27b7ffad68cdb394353f446ddd1d45d642b4ba",
+    "bundle_sha256": "7ecd4e77d2cf40bf96274aa73b2767366680b9a21be6d6390b8fef931cc038af",
+    "bundle_sha256_expected": "7ecd4e77d2cf40bf96274aa73b2767366680b9a21be6d6390b8fef931cc038af",
+    "bundle_verify_exit_code": 0,
+    "zip_sha256sums_verified": "20/20",
+    "historical_checkpoints_verified": 10,
+    "dcp_checkpoints_verified": 4
+  },
+  "environment": {
+    "platform": "Windows-11-10.0.26100-SP0",
+    "logical_cpus": 12,
+    "host_snapshot": {
+      "cpu_load_pct": 23,
+      "total_ram_gb": 15.784,
+      "free_ram_gb": 2.875
+    },
+    "docker_cli": "C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.EXE",
+    "docker_daemon_ready": true,
+    "linux_target_profile_status": "TARGET_LINUX_PROFILE_READY"
+  }
+}

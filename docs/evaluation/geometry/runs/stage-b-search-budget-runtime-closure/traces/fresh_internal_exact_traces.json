@@ -1,0 +1,4095 @@
+{
+  "schema_version": "sbrc-fresh-internal-exact-traces/1",
+  "audience": "internal_verification_only",
+  "generated_at_utc": "2026-12-05T05:21:32.080062+00:00",
+  "arms": {
+    "frozen_cicesq_rc": [
+      {
+        "problem_id": "SB_F1_REGTRI_VOL_1",
+        "stratum": "multi_strategy_long_gap",
+        "family": "SBRC_REGTRI_VOLUME",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "6a³√39"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "6a³√39",
+                "coef": "6√39",
+                "dim": 3,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "direct_projection_or_formula|aux=0|roles=be0ecdbe|dag=d29cfc5327186f52|goals=solid_volume",
+            "proof_nodes_count": 9,
+            "proof_node_ops": [
+              "op.project_point_to_plane"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.solid_volume",
+                "answer": "6a³√39"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          },
+          {
+            "plan_rank": 2,
+            "answers": {
+              "q1": "6a³√39"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "6a³√39",
+                "coef": "6√39",
+                "dim": 3,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "two_intersecting_lines_perp_plane|aux=7|roles=505dc4d8|dag=702dbd7b4881a5aa|goals=solid_volume",
+            "proof_nodes_count": 16,
+            "proof_node_ops": [
+              "op.project_point_to_line",
+              "op.line_through_points",
+              "op.plane_through_three_points",
+              "op.project_point_to_line"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.solid_volume",
+                "answer": "6a³√39"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          },
+          {
+            "plan_rank": 3,
+            "answers": {
+              "q1": "6a³√39"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "6a³√39",
+                "coef": "6√39",
+                "dim": 3,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "two_intersecting_lines_perp_plane|aux=7|roles=505dc4d8|dag=702dbd7b4881a5aa|goals=solid_volume",
+            "proof_nodes_count": 16,
+            "proof_node_ops": [
+              "op.project_point_to_line",
+              "op.line_through_points",
+              "op.plane_through_three_points",
+              "op.project_point_to_line"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.solid_volume",
+                "answer": "6a³√39"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F1_REGTRI_VOL_2",
+        "stratum": "multi_strategy_long_gap",
+        "family": "SBRC_REGTRI_VOLUME",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "25a³√407/3"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "25a³√407/3",
+                "coef": "25√407/3",
+                "dim": 3,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "direct_projection_or_formula|aux=0|roles=be0ecdbe|dag=d29cfc5327186f52|goals=solid_volume",
+            "proof_nodes_count": 9,
+            "proof_node_ops": [
+              "op.project_point_to_plane"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.solid_volume",
+                "answer": "25a³√407/3"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          },
+          {
+            "plan_rank": 2,
+            "answers": {
+              "q1": "25a³√407/3"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "25a³√407/3",
+                "coef": "25√407/3",
+                "dim": 3,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "two_intersecting_lines_perp_plane|aux=7|roles=b80f7c43|dag=f2d5889f2d4d7ddd|goals=solid_volume",
+            "proof_nodes_count": 16,
+            "proof_node_ops": [
+              "op.project_point_to_line",
+              "op.line_through_points",
+              "op.plane_through_three_points",
+              "op.project_point_to_line"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.solid_volume",
+                "answer": "25a³√407/3"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          },
+          {
+            "plan_rank": 3,
+            "answers": {
+              "q1": "25a³√407/3"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "25a³√407/3",
+                "coef": "25√407/3",
+                "dim": 3,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "two_intersecting_lines_perp_plane|aux=7|roles=b80f7c43|dag=f2d5889f2d4d7ddd|goals=solid_volume",
+            "proof_nodes_count": 16,
+            "proof_node_ops": [
+              "op.project_point_to_line",
+              "op.line_through_points",
+              "op.plane_through_three_points",
+              "op.project_point_to_line"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.solid_volume",
+                "answer": "25a³√407/3"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F1_REGTRI_VOL_3",
+        "stratum": "multi_strategy_long_gap",
+        "family": "SBRC_REGTRI_VOLUME",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "24a³√39"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "24a³√39",
+                "coef": "24√39",
+                "dim": 3,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "direct_projection_or_formula|aux=0|roles=be0ecdbe|dag=d29cfc5327186f52|goals=solid_volume",
+            "proof_nodes_count": 9,
+            "proof_node_ops": [
+              "op.project_point_to_plane"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.solid_volume",
+                "answer": "24a³√39"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          },
+          {
+            "plan_rank": 2,
+            "answers": {
+              "q1": "24a³√39"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "24a³√39",
+                "coef": "24√39",
+                "dim": 3,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "two_intersecting_lines_perp_plane|aux=7|roles=b80f7c43|dag=f2d5889f2d4d7ddd|goals=solid_volume",
+            "proof_nodes_count": 16,
+            "proof_node_ops": [
+              "op.project_point_to_line",
+              "op.line_through_points",
+              "op.plane_through_three_points",
+              "op.project_point_to_line"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.solid_volume",
+                "answer": "24a³√39"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          },
+          {
+            "plan_rank": 3,
+            "answers": {
+              "q1": "24a³√39"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "24a³√39",
+                "coef": "24√39",
+                "dim": 3,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "two_intersecting_lines_perp_plane|aux=7|roles=b80f7c43|dag=f2d5889f2d4d7ddd|goals=solid_volume",
+            "proof_nodes_count": 16,
+            "proof_node_ops": [
+              "op.project_point_to_line",
+              "op.line_through_points",
+              "op.plane_through_three_points",
+              "op.project_point_to_line"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.solid_volume",
+                "answer": "24a³√39"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F1_REGTRI_VOL_4",
+        "stratum": "multi_strategy_long_gap",
+        "family": "SBRC_REGTRI_VOLUME",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "4a³√131/3"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "4a³√131/3",
+                "coef": "4√131/3",
+                "dim": 3,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "direct_projection_or_formula|aux=0|roles=be0ecdbe|dag=d29cfc5327186f52|goals=solid_volume",
+            "proof_nodes_count": 9,
+            "proof_node_ops": [
+              "op.project_point_to_plane"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.solid_volume",
+                "answer": "4a³√131/3"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          },
+          {
+            "plan_rank": 2,
+            "answers": {
+              "q1": "4a³√131/3"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "4a³√131/3",
+                "coef": "4√131/3",
+                "dim": 3,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "two_intersecting_lines_perp_plane|aux=7|roles=505dc4d8|dag=702dbd7b4881a5aa|goals=solid_volume",
+            "proof_nodes_count": 16,
+            "proof_node_ops": [
+              "op.project_point_to_line",
+              "op.line_through_points",
+              "op.plane_through_three_points",
+              "op.project_point_to_line"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.solid_volume",
+                "answer": "4a³√131/3"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          },
+          {
+            "plan_rank": 3,
+            "answers": {
+              "q1": "4a³√131/3"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "4a³√131/3",
+                "coef": "4√131/3",
+                "dim": 3,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "two_intersecting_lines_perp_plane|aux=7|roles=505dc4d8|dag=702dbd7b4881a5aa|goals=solid_volume",
+            "proof_nodes_count": 16,
+            "proof_node_ops": [
+              "op.project_point_to_line",
+              "op.line_through_points",
+              "op.plane_through_three_points",
+              "op.project_point_to_line"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.solid_volume",
+                "answer": "4a³√131/3"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F1_REGTRI_VOL_5",
+        "stratum": "multi_strategy_long_gap",
+        "family": "SBRC_REGTRI_VOLUME",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "27a³√282/4"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "27a³√282/4",
+                "coef": "27√282/4",
+                "dim": 3,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "direct_projection_or_formula|aux=0|roles=be0ecdbe|dag=d29cfc5327186f52|goals=solid_volume",
+            "proof_nodes_count": 9,
+            "proof_node_ops": [
+              "op.project_point_to_plane"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.solid_volume",
+                "answer": "27a³√282/4"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          },
+          {
+            "plan_rank": 2,
+            "answers": {
+              "q1": "27a³√282/4"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "27a³√282/4",
+                "coef": "27√282/4",
+                "dim": 3,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "two_intersecting_lines_perp_plane|aux=7|roles=505dc4d8|dag=702dbd7b4881a5aa|goals=solid_volume",
+            "proof_nodes_count": 16,
+            "proof_node_ops": [
+              "op.project_point_to_line",
+              "op.line_through_points",
+              "op.plane_through_three_points",
+              "op.project_point_to_line"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.solid_volume",
+                "answer": "27a³√282/4"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          },
+          {
+            "plan_rank": 3,
+            "answers": {
+              "q1": "27a³√282/4"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "27a³√282/4",
+                "coef": "27√282/4",
+                "dim": 3,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "two_intersecting_lines_perp_plane|aux=7|roles=b80f7c43|dag=f2d5889f2d4d7ddd|goals=solid_volume",
+            "proof_nodes_count": 16,
+            "proof_node_ops": [
+              "op.project_point_to_line",
+              "op.line_through_points",
+              "op.plane_through_three_points",
+              "op.project_point_to_line"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.solid_volume",
+                "answer": "27a³√282/4"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F2_CUBOID_VOL_1",
+        "stratum": "single_plan_low_yield",
+        "family": "SBRC_CUBOID_VOLUME",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "378a³"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "378a³",
+                "coef": "378",
+                "dim": 3,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "direct_projection_or_formula|aux=0|roles=9386a358|dag=b0b70f638a50a009|goals=solid_volume",
+            "proof_nodes_count": 14,
+            "proof_node_ops": [],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.solid_volume",
+                "answer": "378a³"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F2_CUBOID_VOL_2",
+        "stratum": "single_plan_low_yield",
+        "family": "SBRC_CUBOID_VOLUME",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "440a³"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "440a³",
+                "coef": "440",
+                "dim": 3,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "direct_projection_or_formula|aux=0|roles=9386a358|dag=b0b70f638a50a009|goals=solid_volume",
+            "proof_nodes_count": 14,
+            "proof_node_ops": [],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.solid_volume",
+                "answer": "440a³"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F2_CUBOID_VOL_3",
+        "stratum": "single_plan_low_yield",
+        "family": "SBRC_CUBOID_VOLUME",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "390a³"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "390a³",
+                "coef": "390",
+                "dim": 3,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "direct_projection_or_formula|aux=0|roles=9386a358|dag=b0b70f638a50a009|goals=solid_volume",
+            "proof_nodes_count": 14,
+            "proof_node_ops": [],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.solid_volume",
+                "answer": "390a³"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F2_CUBOID_VOL_4",
+        "stratum": "single_plan_low_yield",
+        "family": "SBRC_CUBOID_VOLUME",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "324a³"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "324a³",
+                "coef": "324",
+                "dim": 3,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "direct_projection_or_formula|aux=0|roles=9386a358|dag=b0b70f638a50a009|goals=solid_volume",
+            "proof_nodes_count": 14,
+            "proof_node_ops": [],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.solid_volume",
+                "answer": "324a³"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F3_MG_CUBOID_1",
+        "stratum": "difficult_multi_goal",
+        "family": "SBRC_MULTIGOAL_CUBOID",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "15a",
+              "q2": "140a³",
+              "q3": "35a√1446/723"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "15a",
+                "coef": "15",
+                "dim": 1,
+                "unit": "a"
+              },
+              "q2": {
+                "text": "140a³",
+                "coef": "140",
+                "dim": 3,
+                "unit": "a"
+              },
+              "q3": {
+                "text": "35a√1446/723",
+                "coef": "35√1446/723",
+                "dim": 1,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "direct_projection_or_formula|aux=3|roles=ab85de5d|dag=b24d7ba63088be34|goals=distance_point_plane,segment_length,solid_volume",
+            "proof_nodes_count": 19,
+            "proof_node_ops": [
+              "op.connect_segment",
+              "op.plane_through_three_points",
+              "op.project_point_to_plane"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.segment_length",
+                "answer": "15a"
+              },
+              {
+                "operation_id": "goal.solid_volume",
+                "answer": "140a³"
+              },
+              {
+                "operation_id": "goal.distance_point_plane",
+                "answer": "35a√1446/723"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F3_MG_CUBOID_2",
+        "stratum": "difficult_multi_goal",
+        "family": "SBRC_MULTIGOAL_CUBOID",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "a√131",
+              "q2": "225a³",
+              "q3": "45a√187/187"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "a√131",
+                "coef": "√131",
+                "dim": 1,
+                "unit": "a"
+              },
+              "q2": {
+                "text": "225a³",
+                "coef": "225",
+                "dim": 3,
+                "unit": "a"
+              },
+              "q3": {
+                "text": "45a√187/187",
+                "coef": "45√187/187",
+                "dim": 1,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "direct_projection_or_formula|aux=3|roles=ab85de5d|dag=b24d7ba63088be34|goals=distance_point_plane,segment_length,solid_volume",
+            "proof_nodes_count": 19,
+            "proof_node_ops": [
+              "op.connect_segment",
+              "op.plane_through_three_points",
+              "op.project_point_to_plane"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.segment_length",
+                "answer": "a√131"
+              },
+              {
+                "operation_id": "goal.solid_volume",
+                "answer": "225a³"
+              },
+              {
+                "operation_id": "goal.distance_point_plane",
+                "answer": "45a√187/187"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F3_MG_CUBOID_3",
+        "stratum": "difficult_multi_goal",
+        "family": "SBRC_MULTIGOAL_CUBOID",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "9a",
+              "q2": "32a³",
+              "q3": "8a√69/69"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "9a",
+                "coef": "9",
+                "dim": 1,
+                "unit": "a"
+              },
+              "q2": {
+                "text": "32a³",
+                "coef": "32",
+                "dim": 3,
+                "unit": "a"
+              },
+              "q3": {
+                "text": "8a√69/69",
+                "coef": "8√69/69",
+                "dim": 1,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "direct_projection_or_formula|aux=3|roles=ab85de5d|dag=b24d7ba63088be34|goals=distance_point_plane,segment_length,solid_volume",
+            "proof_nodes_count": 19,
+            "proof_node_ops": [
+              "op.connect_segment",
+              "op.plane_through_three_points",
+              "op.project_point_to_plane"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.segment_length",
+                "answer": "9a"
+              },
+              {
+                "operation_id": "goal.solid_volume",
+                "answer": "32a³"
+              },
+              {
+                "operation_id": "goal.distance_point_plane",
+                "answer": "8a√69/69"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F4_MG_RTRI_1",
+        "stratum": "difficult_multi_goal",
+        "family": "SBRC_MULTIGOAL_RTRI_PYR",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "45a√106/106",
+              "q2": "cos²=25/106",
+              "q3": "5a√10/2"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "45a√106/106",
+                "coef": "45√106/106",
+                "dim": 1,
+                "unit": "a"
+              },
+              "q2": {
+                "text": "cos²=25/106",
+                "cos_sq": "25/106",
+                "dim": 0,
+                "unit": ""
+              },
+              "q3": {
+                "text": "5a√10/2",
+                "coef": "5√10/2",
+                "dim": 1,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "dihedral_linear_rays_at_edge|aux=7|roles=3e15bd23|dag=1b09cd09eb64cd59|goals=angle_plane_plane,circumscribed_sphere_radius,distance_point_plane",
+            "proof_nodes_count": 22,
+            "proof_node_ops": [
+              "op.project_point_to_plane",
+              "op.triangle_circumcenter",
+              "op.line_perp_plane_through_point",
+              "op.midpoint_segment",
+              "op.plane_through_point_perp_line",
+              "op.circumscribed_sphere_polyhedron"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.distance_point_plane",
+                "answer": "45a√106/106"
+              },
+              {
+                "operation_id": "goal.angle_plane_plane",
+                "answer": "cos²=25/106"
+              },
+              {
+                "operation_id": "goal.circumscribed_sphere_radius",
+                "answer": "5a√10/2"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F4_MG_RTRI_2",
+        "stratum": "difficult_multi_goal",
+        "family": "SBRC_MULTIGOAL_RTRI_PYR",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "120a/17",
+              "q2": "cos²=64/289",
+              "q3": "5a√13/2"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "120a/17",
+                "coef": "120/17",
+                "dim": 1,
+                "unit": "a"
+              },
+              "q2": {
+                "text": "cos²=64/289",
+                "cos_sq": "64/289",
+                "dim": 0,
+                "unit": ""
+              },
+              "q3": {
+                "text": "5a√13/2",
+                "coef": "5√13/2",
+                "dim": 1,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "dihedral_linear_rays_at_edge|aux=7|roles=3e15bd23|dag=1b09cd09eb64cd59|goals=angle_plane_plane,circumscribed_sphere_radius,distance_point_plane",
+            "proof_nodes_count": 22,
+            "proof_node_ops": [
+              "op.project_point_to_plane",
+              "op.triangle_circumcenter",
+              "op.line_perp_plane_through_point",
+              "op.midpoint_segment",
+              "op.plane_through_point_perp_line",
+              "op.circumscribed_sphere_polyhedron"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.distance_point_plane",
+                "answer": "120a/17"
+              },
+              {
+                "operation_id": "goal.angle_plane_plane",
+                "answer": "cos²=64/289"
+              },
+              {
+                "operation_id": "goal.circumscribed_sphere_radius",
+                "answer": "5a√13/2"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F4_MG_RTRI_3",
+        "stratum": "difficult_multi_goal",
+        "family": "SBRC_MULTIGOAL_RTRI_PYR",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "70a√149/149",
+              "q2": "cos²=49/149",
+              "q3": "5a√29/2"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "70a√149/149",
+                "coef": "70√149/149",
+                "dim": 1,
+                "unit": "a"
+              },
+              "q2": {
+                "text": "cos²=49/149",
+                "cos_sq": "49/149",
+                "dim": 0,
+                "unit": ""
+              },
+              "q3": {
+                "text": "5a√29/2",
+                "coef": "5√29/2",
+                "dim": 1,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "dihedral_linear_rays_at_edge|aux=7|roles=3e15bd23|dag=1b09cd09eb64cd59|goals=angle_plane_plane,circumscribed_sphere_radius,distance_point_plane",
+            "proof_nodes_count": 22,
+            "proof_node_ops": [
+              "op.project_point_to_plane",
+              "op.triangle_circumcenter",
+              "op.line_perp_plane_through_point",
+              "op.midpoint_segment",
+              "op.plane_through_point_perp_line",
+              "op.circumscribed_sphere_polyhedron"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.distance_point_plane",
+                "answer": "70a√149/149"
+              },
+              {
+                "operation_id": "goal.angle_plane_plane",
+                "answer": "cos²=49/149"
+              },
+              {
+                "operation_id": "goal.circumscribed_sphere_radius",
+                "answer": "5a√29/2"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F5_DEEP_CENT_1",
+        "stratum": "deep_prerequisite",
+        "family": "SBRC_DEEP",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "139231a√23219/4318734"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "139231a√23219/4318734",
+                "coef": "139231√23219/4318734",
+                "dim": 1,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "direct_projection_or_formula|aux=3|roles=9befdf42|dag=9de8585e3174b187|goals=distance_point_plane",
+            "proof_nodes_count": 10,
+            "proof_node_ops": [
+              "op.midpoint_segment",
+              "op.triangle_centroid",
+              "op.project_point_to_plane"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.distance_point_plane",
+                "answer": "139231a√23219/4318734"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F5_DEEP_MID_2",
+        "stratum": "deep_prerequisite",
+        "family": "SBRC_DEEP",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "2030a√4589/4589"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "2030a√4589/4589",
+                "coef": "2030√4589/4589",
+                "dim": 1,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "direct_projection_or_formula|aux=3|roles=efc03a1c|dag=3a60867917912105|goals=distance_point_plane",
+            "proof_nodes_count": 10,
+            "proof_node_ops": [
+              "op.midpoint_segment",
+              "op.project_point_to_plane"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.distance_point_plane",
+                "answer": "2030a√4589/4589"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F5_DEEP_ORTHO_3",
+        "stratum": "deep_prerequisite",
+        "family": "SBRC_DEEP",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "34703496a√160930901/14322850189"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "34703496a√160930901/14322850189",
+                "coef": "34703496√160930901/14322850189",
+                "dim": 1,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "triangle_orthocenter_altitude|aux=3|roles=9befdf42|dag=a94824ec3804c5a6|goals=distance_point_plane",
+            "proof_nodes_count": 9,
+            "proof_node_ops": [
+              "op.triangle_orthocenter",
+              "op.project_point_to_plane"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.distance_point_plane",
+                "answer": "34703496a√160930901/14322850189"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F6_SKEW_1",
+        "stratum": "equivalent_branches",
+        "family": "SBRC_EQUIV",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "28a"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "28a",
+                "coef": "28",
+                "dim": 1,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "skew_common_perpendicular_direct|aux=2|roles=03ccbc66|dag=6a44edb11db62e32|goals=distance_skew_lines",
+            "proof_nodes_count": 8,
+            "proof_node_ops": [
+              "op.line_through_points",
+              "op.line_through_points",
+              "op.common_perpendicular_skew_lines"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.distance_skew_lines",
+                "answer": "28a"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          },
+          {
+            "plan_rank": 2,
+            "answers": {
+              "q1": "28a"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "28a",
+                "coef": "28",
+                "dim": 1,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "parallel_two_lines_plane_section|aux=3|roles=908c29a2|dag=6dcfb7bac65d3d28|goals=distance_skew_lines",
+            "proof_nodes_count": 10,
+            "proof_node_ops": [
+              "op.line_through_points",
+              "op.line_through_points",
+              "op.plane_through_point_parallel_two_lines",
+              "op.project_point_to_plane"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.distance_skew_lines",
+                "answer": "28a"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          },
+          {
+            "plan_rank": 3,
+            "answers": {
+              "q1": "28a"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "28a",
+                "coef": "28",
+                "dim": 1,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "skew_parallel_plane_transfer|aux=3|roles=908c29a2|dag=fcd68a40d08a8081|goals=distance_skew_lines",
+            "proof_nodes_count": 10,
+            "proof_node_ops": [
+              "op.line_through_points",
+              "op.line_through_points",
+              "op.plane_through_line_parallel_line",
+              "op.project_point_to_plane"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.distance_skew_lines",
+                "answer": "28a"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F6_SKEW_3",
+        "stratum": "equivalent_branches",
+        "family": "SBRC_EQUIV",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "520a√233/233"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "520a√233/233",
+                "coef": "520√233/233",
+                "dim": 1,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "skew_common_perpendicular_direct|aux=3|roles=03ccbc66|dag=a501862bc8421d38|goals=distance_skew_lines",
+            "proof_nodes_count": 8,
+            "proof_node_ops": [
+              "op.line_through_points",
+              "op.line_through_points",
+              "op.common_perpendicular_skew_lines"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.distance_skew_lines",
+                "answer": "520a√233/233"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          },
+          {
+            "plan_rank": 2,
+            "answers": {
+              "q1": "520a√233/233"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "520a√233/233",
+                "coef": "520√233/233",
+                "dim": 1,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "parallel_two_lines_plane_section|aux=4|roles=03ccbc66|dag=ba80c40fb45054ef|goals=distance_skew_lines",
+            "proof_nodes_count": 9,
+            "proof_node_ops": [
+              "op.line_through_points",
+              "op.line_through_points",
+              "op.plane_through_point_parallel_two_lines",
+              "op.project_point_to_plane"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.distance_skew_lines",
+                "answer": "520a√233/233"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          },
+          {
+            "plan_rank": 3,
+            "answers": {
+              "q1": "520a√233/233"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "520a√233/233",
+                "coef": "520√233/233",
+                "dim": 1,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "skew_parallel_plane_transfer|aux=4|roles=03ccbc66|dag=84fcb49df9982bb1|goals=distance_skew_lines",
+            "proof_nodes_count": 9,
+            "proof_node_ops": [
+              "op.line_through_points",
+              "op.line_through_points",
+              "op.plane_through_line_parallel_line",
+              "op.project_point_to_plane"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.distance_skew_lines",
+                "answer": "520a√233/233"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F7_DIH_PRISM_1",
+        "stratum": "high_yield_continuation",
+        "family": "SBRC_HIGH_YIELD",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "cos²=841/3650"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "cos²=841/3650",
+                "cos_sq": "841/3650",
+                "dim": 0,
+                "unit": ""
+              }
+            },
+            "method_signature_v2": "dihedral_linear_rays_at_edge|aux=3|roles=03ccbc66|dag=c1214b0a9e4d9590|goals=angle_plane_plane",
+            "proof_nodes_count": 9,
+            "proof_node_ops": [
+              "op.plane_through_three_points",
+              "op.plane_through_three_points",
+              "op.intersect_planes",
+              "op.construct_dihedral_linear_angle"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.angle_plane_plane",
+                "answer": "cos²=841/3650"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          },
+          {
+            "plan_rank": 2,
+            "answers": {
+              "q1": "cos²=841/3650"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "cos²=841/3650",
+                "cos_sq": "841/3650",
+                "dim": 0,
+                "unit": ""
+              }
+            },
+            "method_signature_v2": "dihedral_altitude_and_linear_rays|aux=4|roles=03ccbc66|dag=f4a3a5c291af01af|goals=angle_plane_plane",
+            "proof_nodes_count": 10,
+            "proof_node_ops": [
+              "op.plane_through_three_points",
+              "op.plane_through_three_points",
+              "op.intersect_planes",
+              "op.project_point_to_line",
+              "op.construct_dihedral_linear_angle"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.angle_plane_plane",
+                "answer": "cos²=841/3650"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          },
+          {
+            "plan_rank": 3,
+            "answers": {
+              "q1": "cos²=841/3650"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "cos²=841/3650",
+                "cos_sq": "841/3650",
+                "dim": 0,
+                "unit": ""
+              }
+            },
+            "method_signature_v2": "dihedral_linear_rays_at_edge|aux=3|roles=03ccbc66|dag=2140474a9155a2a6|goals=angle_plane_plane",
+            "proof_nodes_count": 10,
+            "proof_node_ops": [
+              "op.plane_through_three_points",
+              "op.plane_through_three_points",
+              "op.intersect_planes",
+              "op.plane_through_point_perp_line",
+              "op.construct_dihedral_linear_angle"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.angle_plane_plane",
+                "answer": "cos²=841/3650"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F7_DIH_BOX_2",
+        "stratum": "high_yield_continuation",
+        "family": "SBRC_HIGH_YIELD",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "cos²=61009/317529"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "cos²=61009/317529",
+                "cos_sq": "61009/317529",
+                "dim": 0,
+                "unit": ""
+              }
+            },
+            "method_signature_v2": "dihedral_linear_rays_at_edge|aux=3|roles=aaa2baa1|dag=090b18f7f428f6fe|goals=angle_plane_plane",
+            "proof_nodes_count": 9,
+            "proof_node_ops": [
+              "op.plane_through_three_points",
+              "op.plane_through_three_points",
+              "op.intersect_planes",
+              "op.construct_dihedral_linear_angle"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.angle_plane_plane",
+                "answer": "cos²=61009/317529"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          },
+          {
+            "plan_rank": 2,
+            "answers": {
+              "q1": "cos²=61009/317529"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "cos²=61009/317529",
+                "cos_sq": "61009/317529",
+                "dim": 0,
+                "unit": ""
+              }
+            },
+            "method_signature_v2": "dihedral_altitude_and_linear_rays|aux=5|roles=aaa2baa1|dag=38e17f569775e86f|goals=angle_plane_plane",
+            "proof_nodes_count": 10,
+            "proof_node_ops": [
+              "op.plane_through_three_points",
+              "op.plane_through_three_points",
+              "op.intersect_planes",
+              "op.project_point_to_line",
+              "op.construct_dihedral_linear_angle"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.angle_plane_plane",
+                "answer": "cos²=61009/317529"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          },
+          {
+            "plan_rank": 3,
+            "answers": {
+              "q1": "cos²=61009/317529"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "cos²=61009/317529",
+                "cos_sq": "61009/317529",
+                "dim": 0,
+                "unit": ""
+              }
+            },
+            "method_signature_v2": "dihedral_linear_rays_at_edge|aux=3|roles=aaa2baa1|dag=da2e9f7d671198ce|goals=angle_plane_plane",
+            "proof_nodes_count": 10,
+            "proof_node_ops": [
+              "op.plane_through_three_points",
+              "op.plane_through_three_points",
+              "op.intersect_planes",
+              "op.plane_through_point_perp_line",
+              "op.construct_dihedral_linear_angle"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.angle_plane_plane",
+                "answer": "cos²=61009/317529"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F7_ANG_PYR_3",
+        "stratum": "high_yield_continuation",
+        "family": "SBRC_HIGH_YIELD",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "cos²=4418/7899"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "cos²=4418/7899",
+                "cos_sq": "4418/7899",
+                "dim": 0,
+                "unit": ""
+              }
+            },
+            "method_signature_v2": "orthogonal_line_projection|aux=1|roles=1a8ee48f|dag=95f357444abcc892|goals=angle_line_plane",
+            "proof_nodes_count": 8,
+            "proof_node_ops": [
+              "op.line_through_points",
+              "op.plane_through_three_points",
+              "op.project_line_to_plane"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.angle_line_plane",
+                "answer": "cos²=4418/7899"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          },
+          {
+            "plan_rank": 2,
+            "answers": {
+              "q1": "cos²=4418/7899"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "cos²=4418/7899",
+                "cos_sq": "4418/7899",
+                "dim": 0,
+                "unit": ""
+              }
+            },
+            "method_signature_v2": "direct_projection_or_formula|aux=1|roles=03ccbc66|dag=9426df6b647a8a27|goals=angle_line_plane",
+            "proof_nodes_count": 9,
+            "proof_node_ops": [
+              "op.line_through_points",
+              "op.plane_through_three_points",
+              "op.project_point_to_plane",
+              "op.connect_segment"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.angle_line_plane",
+                "answer": "cos²=4418/7899"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          },
+          {
+            "plan_rank": 3,
+            "answers": {
+              "q1": "cos²=4418/7899"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "cos²=4418/7899",
+                "cos_sq": "4418/7899",
+                "dim": 0,
+                "unit": ""
+              }
+            },
+            "method_signature_v2": "orthogonal_line_projection|aux=1|roles=1a8ee48f|dag=3dd125b81921da8e|goals=angle_line_plane",
+            "proof_nodes_count": 9,
+            "proof_node_ops": [
+              "op.line_through_points",
+              "op.plane_through_three_points",
+              "op.project_point_to_plane",
+              "op.project_line_to_plane"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.angle_line_plane",
+                "answer": "cos²=4418/7899"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F7_DIST_PYR_4",
+        "stratum": "high_yield_continuation",
+        "family": "SBRC_HIGH_YIELD",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "234a√10/25"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "234a√10/25",
+                "coef": "234√10/25",
+                "dim": 1,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "direct_projection_or_formula|aux=3|roles=89eeaab0|dag=9834c1181d0eb8ea|goals=distance_point_plane",
+            "proof_nodes_count": 7,
+            "proof_node_ops": [
+              "op.plane_through_three_points",
+              "op.project_point_to_plane"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.distance_point_plane",
+                "answer": "234a√10/25"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F7_DIH_TRI_5",
+        "stratum": "high_yield_continuation",
+        "family": "SBRC_HIGH_YIELD",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "cos²=98/3819"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "cos²=98/3819",
+                "cos_sq": "98/3819",
+                "dim": 0,
+                "unit": ""
+              }
+            },
+            "method_signature_v2": "dihedral_linear_rays_at_edge|aux=3|roles=aaa2baa1|dag=090b18f7f428f6fe|goals=angle_plane_plane",
+            "proof_nodes_count": 9,
+            "proof_node_ops": [
+              "op.plane_through_three_points",
+              "op.plane_through_three_points",
+              "op.intersect_planes",
+              "op.construct_dihedral_linear_angle"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.angle_plane_plane",
+                "answer": "cos²=98/3819"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          },
+          {
+            "plan_rank": 2,
+            "answers": {
+              "q1": "cos²=98/3819"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "cos²=98/3819",
+                "cos_sq": "98/3819",
+                "dim": 0,
+                "unit": ""
+              }
+            },
+            "method_signature_v2": "dihedral_altitude_and_linear_rays|aux=5|roles=aaa2baa1|dag=38e17f569775e86f|goals=angle_plane_plane",
+            "proof_nodes_count": 10,
+            "proof_node_ops": [
+              "op.plane_through_three_points",
+              "op.plane_through_three_points",
+              "op.intersect_planes",
+              "op.project_point_to_line",
+              "op.construct_dihedral_linear_angle"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.angle_plane_plane",
+                "answer": "cos²=98/3819"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          },
+          {
+            "plan_rank": 3,
+            "answers": {
+              "q1": "cos²=98/3819"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "cos²=98/3819",
+                "cos_sq": "98/3819",
+                "dim": 0,
+                "unit": ""
+              }
+            },
+            "method_signature_v2": "dihedral_linear_rays_at_edge|aux=3|roles=aaa2baa1|dag=da2e9f7d671198ce|goals=angle_plane_plane",
+            "proof_nodes_count": 10,
+            "proof_node_ops": [
+              "op.plane_through_three_points",
+              "op.plane_through_three_points",
+              "op.intersect_planes",
+              "op.plane_through_point_perp_line",
+              "op.construct_dihedral_linear_angle"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.angle_plane_plane",
+                "answer": "cos²=98/3819"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F8_HEX_DIH_1",
+        "stratum": "large_frontier",
+        "family": "AGCI_HEX_PRISM",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "cos²=961/4210"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "cos²=961/4210",
+                "cos_sq": "961/4210",
+                "dim": 0,
+                "unit": ""
+              }
+            },
+            "method_signature_v2": "dihedral_linear_rays_at_edge|aux=3|roles=bec2ebe3|dag=f7defdbcd9ae7f36|goals=angle_plane_plane",
+            "proof_nodes_count": 10,
+            "proof_node_ops": [
+              "op.plane_through_three_points",
+              "op.plane_through_three_points",
+              "op.intersect_planes",
+              "op.construct_dihedral_linear_angle"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.angle_plane_plane",
+                "answer": "cos²=961/4210"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          },
+          {
+            "plan_rank": 2,
+            "answers": {
+              "q1": "cos²=961/4210"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "cos²=961/4210",
+                "cos_sq": "961/4210",
+                "dim": 0,
+                "unit": ""
+              }
+            },
+            "method_signature_v2": "dihedral_altitude_and_linear_rays|aux=5|roles=78da4472|dag=e44fd91af6add864|goals=angle_plane_plane",
+            "proof_nodes_count": 11,
+            "proof_node_ops": [
+              "op.plane_through_three_points",
+              "op.plane_through_three_points",
+              "op.intersect_planes",
+              "op.project_point_to_line",
+              "op.construct_dihedral_linear_angle"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.angle_plane_plane",
+                "answer": "cos²=961/4210"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          },
+          {
+            "plan_rank": 3,
+            "answers": {
+              "q1": "cos²=961/4210"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "cos²=961/4210",
+                "cos_sq": "961/4210",
+                "dim": 0,
+                "unit": ""
+              }
+            },
+            "method_signature_v2": "dihedral_linear_rays_at_edge|aux=3|roles=78da4472|dag=5a8c71253b680dff|goals=angle_plane_plane",
+            "proof_nodes_count": 11,
+            "proof_node_ops": [
+              "op.plane_through_three_points",
+              "op.plane_through_three_points",
+              "op.intersect_planes",
+              "op.plane_through_point_perp_line",
+              "op.construct_dihedral_linear_angle"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.angle_plane_plane",
+                "answer": "cos²=961/4210"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F8_HEX_VOL_2",
+        "stratum": "large_frontier",
+        "family": "AGCI_HEX_PRISM",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "428652a³"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "428652a³",
+                "coef": "428652",
+                "dim": 3,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "direct_projection_or_formula|aux=3|roles=347dbe6f|dag=1c7d8a031fb11099|goals=solid_volume",
+            "proof_nodes_count": 15,
+            "proof_node_ops": [
+              "op.plane_through_three_points",
+              "op.project_point_to_plane"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.solid_volume",
+                "answer": "428652a³"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F9_CYL_VOL_1",
+        "stratum": "curved",
+        "family": "SBRC_CURVED",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "2783πa³"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "2783πa³",
+                "coef": "2783π",
+                "dim": 3,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "direct_projection_or_formula|aux=0|roles=4b206b21|dag=e93f0a53c6ddf90b|goals=curved_solid_volume",
+            "proof_nodes_count": 2,
+            "proof_node_ops": [],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.curved_solid_volume",
+                "answer": "2783πa³"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F9_CONE_VOL_2",
+        "stratum": "curved",
+        "family": "SBRC_CURVED",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "2325πa³"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "2325πa³",
+                "coef": "2325π",
+                "dim": 3,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "direct_projection_or_formula|aux=0|roles=4b206b21|dag=e93f0a53c6ddf90b|goals=curved_solid_volume",
+            "proof_nodes_count": 2,
+            "proof_node_ops": [],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.curved_solid_volume",
+                "answer": "2325πa³"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F9_SPH_AREA_3",
+        "stratum": "curved",
+        "family": "SBRC_CURVED",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "2116πa²"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "2116πa²",
+                "coef": "2116π",
+                "dim": 2,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "direct_projection_or_formula|aux=0|roles=4b206b21|dag=e93f0a53c6ddf90b|goals=curved_solid_surface_area",
+            "proof_nodes_count": 2,
+            "proof_node_ops": [],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.curved_solid_surface_area",
+                "answer": "2116πa²"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F9_CONE_AXIAL_4",
+        "stratum": "curved",
+        "family": "SBRC_CURVED",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "curved_section:ISOSCELES_TRIANGLE_THROUGH_APEX"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "curved_section:ISOSCELES_TRIANGLE_THROUGH_APEX",
+                "kind": "curved_section3",
+                "section_type": "ISOSCELES_TRIANGLE_THROUGH_APEX",
+                "area": {
+                  "text": "377a²",
+                  "coef": "377",
+                  "dim": 2,
+                  "unit": "a"
+                }
+              }
+            },
+            "method_signature_v2": "curved_solid_plane_section|aux=0|roles=f5fe6ca9|dag=cb733d32ba9e4375|goals=construct_curved_section",
+            "proof_nodes_count": 4,
+            "proof_node_ops": [
+              "op.curved_solid_plane_section"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.construct_curved_section",
+                "answer": "curved_section:ISOSCELES_TRIANGLE_THROUGH_APEX"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F10_NEG_DEGEN_1",
+        "stratum": "invalid_unsupported",
+        "family": "SBRC_NEG",
+        "expected_positive": false,
+        "status": "CONTRADICTORY_CONSTRAINTS",
+        "failure_code": "NO_CIRCUMSCRIBED_SPHERE",
+        "expanded_states": 0,
+        "certified_early_rejections": 0
+      },
+      {
+        "problem_id": "SB_F10_NEG_NONCYC_2",
+        "stratum": "invalid_unsupported",
+        "family": "SBRC_NEG",
+        "expected_positive": false,
+        "status": "CONTRADICTORY_CONSTRAINTS",
+        "failure_code": "NO_CIRCUMSCRIBED_SPHERE",
+        "expanded_states": 0,
+        "certified_early_rejections": 0
+      },
+      {
+        "problem_id": "SB_F10_NEG_FLAT_3",
+        "stratum": "invalid_unsupported",
+        "family": "SBRC_NEG",
+        "expected_positive": false,
+        "status": "DEGENERATE_CONSTRUCTION",
+        "failure_code": "DEGENERATE_SOLID",
+        "expanded_states": 0,
+        "certified_early_rejections": 0
+      },
+      {
+        "problem_id": "SB_F10_NEG_C1_4",
+        "stratum": "invalid_unsupported",
+        "expected_positive": false,
+        "status": "BRIDGE_REFUSED",
+        "failure_code": "BRIDGE_UNSUPPORTED_CURVED",
+        "c1_c5_public_refused": true
+      },
+      {
+        "problem_id": "SB_F10_NEG_C2_5",
+        "stratum": "invalid_unsupported",
+        "expected_positive": false,
+        "status": "BRIDGE_REFUSED",
+        "failure_code": "EMPTY_SIMULATION_GOALS",
+        "c1_c5_public_refused": true
+      },
+      {
+        "problem_id": "SB_F10_NEG_C3_6",
+        "stratum": "invalid_unsupported",
+        "expected_positive": false,
+        "status": "BRIDGE_REFUSED",
+        "failure_code": "EMPTY_SIMULATION_GOALS",
+        "c1_c5_public_refused": true
+      }
+    ],
+    "stage_b_candidate": [
+      {
+        "problem_id": "SB_F1_REGTRI_VOL_1",
+        "stratum": "multi_strategy_long_gap",
+        "family": "SBRC_REGTRI_VOLUME",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "6a³√39"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "6a³√39",
+                "coef": "6√39",
+                "dim": 3,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "direct_projection_or_formula|aux=0|roles=be0ecdbe|dag=d29cfc5327186f52|goals=solid_volume",
+            "proof_nodes_count": 9,
+            "proof_node_ops": [
+              "op.project_point_to_plane"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.solid_volume",
+                "answer": "6a³√39"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          },
+          {
+            "plan_rank": 2,
+            "answers": {
+              "q1": "6a³√39"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "6a³√39",
+                "coef": "6√39",
+                "dim": 3,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "two_intersecting_lines_perp_plane|aux=7|roles=505dc4d8|dag=702dbd7b4881a5aa|goals=solid_volume",
+            "proof_nodes_count": 16,
+            "proof_node_ops": [
+              "op.project_point_to_line",
+              "op.line_through_points",
+              "op.plane_through_three_points",
+              "op.project_point_to_line"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.solid_volume",
+                "answer": "6a³√39"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          },
+          {
+            "plan_rank": 3,
+            "answers": {
+              "q1": "6a³√39"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "6a³√39",
+                "coef": "6√39",
+                "dim": 3,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "two_intersecting_lines_perp_plane|aux=7|roles=505dc4d8|dag=702dbd7b4881a5aa|goals=solid_volume",
+            "proof_nodes_count": 16,
+            "proof_node_ops": [
+              "op.project_point_to_line",
+              "op.line_through_points",
+              "op.plane_through_three_points",
+              "op.project_point_to_line"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.solid_volume",
+                "answer": "6a³√39"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F1_REGTRI_VOL_2",
+        "stratum": "multi_strategy_long_gap",
+        "family": "SBRC_REGTRI_VOLUME",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "25a³√407/3"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "25a³√407/3",
+                "coef": "25√407/3",
+                "dim": 3,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "direct_projection_or_formula|aux=0|roles=be0ecdbe|dag=d29cfc5327186f52|goals=solid_volume",
+            "proof_nodes_count": 9,
+            "proof_node_ops": [
+              "op.project_point_to_plane"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.solid_volume",
+                "answer": "25a³√407/3"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          },
+          {
+            "plan_rank": 2,
+            "answers": {
+              "q1": "25a³√407/3"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "25a³√407/3",
+                "coef": "25√407/3",
+                "dim": 3,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "two_intersecting_lines_perp_plane|aux=7|roles=b80f7c43|dag=f2d5889f2d4d7ddd|goals=solid_volume",
+            "proof_nodes_count": 16,
+            "proof_node_ops": [
+              "op.project_point_to_line",
+              "op.line_through_points",
+              "op.plane_through_three_points",
+              "op.project_point_to_line"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.solid_volume",
+                "answer": "25a³√407/3"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          },
+          {
+            "plan_rank": 3,
+            "answers": {
+              "q1": "25a³√407/3"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "25a³√407/3",
+                "coef": "25√407/3",
+                "dim": 3,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "two_intersecting_lines_perp_plane|aux=7|roles=b80f7c43|dag=f2d5889f2d4d7ddd|goals=solid_volume",
+            "proof_nodes_count": 16,
+            "proof_node_ops": [
+              "op.project_point_to_line",
+              "op.line_through_points",
+              "op.plane_through_three_points",
+              "op.project_point_to_line"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.solid_volume",
+                "answer": "25a³√407/3"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F1_REGTRI_VOL_3",
+        "stratum": "multi_strategy_long_gap",
+        "family": "SBRC_REGTRI_VOLUME",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "24a³√39"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "24a³√39",
+                "coef": "24√39",
+                "dim": 3,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "direct_projection_or_formula|aux=0|roles=be0ecdbe|dag=d29cfc5327186f52|goals=solid_volume",
+            "proof_nodes_count": 9,
+            "proof_node_ops": [
+              "op.project_point_to_plane"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.solid_volume",
+                "answer": "24a³√39"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          },
+          {
+            "plan_rank": 2,
+            "answers": {
+              "q1": "24a³√39"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "24a³√39",
+                "coef": "24√39",
+                "dim": 3,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "two_intersecting_lines_perp_plane|aux=7|roles=b80f7c43|dag=f2d5889f2d4d7ddd|goals=solid_volume",
+            "proof_nodes_count": 16,
+            "proof_node_ops": [
+              "op.project_point_to_line",
+              "op.line_through_points",
+              "op.plane_through_three_points",
+              "op.project_point_to_line"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.solid_volume",
+                "answer": "24a³√39"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          },
+          {
+            "plan_rank": 3,
+            "answers": {
+              "q1": "24a³√39"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "24a³√39",
+                "coef": "24√39",
+                "dim": 3,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "two_intersecting_lines_perp_plane|aux=7|roles=b80f7c43|dag=f2d5889f2d4d7ddd|goals=solid_volume",
+            "proof_nodes_count": 16,
+            "proof_node_ops": [
+              "op.project_point_to_line",
+              "op.line_through_points",
+              "op.plane_through_three_points",
+              "op.project_point_to_line"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.solid_volume",
+                "answer": "24a³√39"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F1_REGTRI_VOL_4",
+        "stratum": "multi_strategy_long_gap",
+        "family": "SBRC_REGTRI_VOLUME",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "4a³√131/3"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "4a³√131/3",
+                "coef": "4√131/3",
+                "dim": 3,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "direct_projection_or_formula|aux=0|roles=be0ecdbe|dag=d29cfc5327186f52|goals=solid_volume",
+            "proof_nodes_count": 9,
+            "proof_node_ops": [
+              "op.project_point_to_plane"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.solid_volume",
+                "answer": "4a³√131/3"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          },
+          {
+            "plan_rank": 2,
+            "answers": {
+              "q1": "4a³√131/3"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "4a³√131/3",
+                "coef": "4√131/3",
+                "dim": 3,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "two_intersecting_lines_perp_plane|aux=7|roles=505dc4d8|dag=702dbd7b4881a5aa|goals=solid_volume",
+            "proof_nodes_count": 16,
+            "proof_node_ops": [
+              "op.project_point_to_line",
+              "op.line_through_points",
+              "op.plane_through_three_points",
+              "op.project_point_to_line"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.solid_volume",
+                "answer": "4a³√131/3"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          },
+          {
+            "plan_rank": 3,
+            "answers": {
+              "q1": "4a³√131/3"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "4a³√131/3",
+                "coef": "4√131/3",
+                "dim": 3,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "two_intersecting_lines_perp_plane|aux=7|roles=505dc4d8|dag=702dbd7b4881a5aa|goals=solid_volume",
+            "proof_nodes_count": 16,
+            "proof_node_ops": [
+              "op.project_point_to_line",
+              "op.line_through_points",
+              "op.plane_through_three_points",
+              "op.project_point_to_line"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.solid_volume",
+                "answer": "4a³√131/3"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F1_REGTRI_VOL_5",
+        "stratum": "multi_strategy_long_gap",
+        "family": "SBRC_REGTRI_VOLUME",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "27a³√282/4"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "27a³√282/4",
+                "coef": "27√282/4",
+                "dim": 3,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "direct_projection_or_formula|aux=0|roles=be0ecdbe|dag=d29cfc5327186f52|goals=solid_volume",
+            "proof_nodes_count": 9,
+            "proof_node_ops": [
+              "op.project_point_to_plane"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.solid_volume",
+                "answer": "27a³√282/4"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          },
+          {
+            "plan_rank": 2,
+            "answers": {
+              "q1": "27a³√282/4"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "27a³√282/4",
+                "coef": "27√282/4",
+                "dim": 3,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "two_intersecting_lines_perp_plane|aux=7|roles=505dc4d8|dag=702dbd7b4881a5aa|goals=solid_volume",
+            "proof_nodes_count": 16,
+            "proof_node_ops": [
+              "op.project_point_to_line",
+              "op.line_through_points",
+              "op.plane_through_three_points",
+              "op.project_point_to_line"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.solid_volume",
+                "answer": "27a³√282/4"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          },
+          {
+            "plan_rank": 3,
+            "answers": {
+              "q1": "27a³√282/4"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "27a³√282/4",
+                "coef": "27√282/4",
+                "dim": 3,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "two_intersecting_lines_perp_plane|aux=7|roles=b80f7c43|dag=f2d5889f2d4d7ddd|goals=solid_volume",
+            "proof_nodes_count": 16,
+            "proof_node_ops": [
+              "op.project_point_to_line",
+              "op.line_through_points",
+              "op.plane_through_three_points",
+              "op.project_point_to_line"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.solid_volume",
+                "answer": "27a³√282/4"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F2_CUBOID_VOL_1",
+        "stratum": "single_plan_low_yield",
+        "family": "SBRC_CUBOID_VOLUME",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "378a³"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "378a³",
+                "coef": "378",
+                "dim": 3,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "direct_projection_or_formula|aux=0|roles=9386a358|dag=b0b70f638a50a009|goals=solid_volume",
+            "proof_nodes_count": 14,
+            "proof_node_ops": [],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.solid_volume",
+                "answer": "378a³"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F2_CUBOID_VOL_2",
+        "stratum": "single_plan_low_yield",
+        "family": "SBRC_CUBOID_VOLUME",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "440a³"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "440a³",
+                "coef": "440",
+                "dim": 3,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "direct_projection_or_formula|aux=0|roles=9386a358|dag=b0b70f638a50a009|goals=solid_volume",
+            "proof_nodes_count": 14,
+            "proof_node_ops": [],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.solid_volume",
+                "answer": "440a³"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F2_CUBOID_VOL_3",
+        "stratum": "single_plan_low_yield",
+        "family": "SBRC_CUBOID_VOLUME",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "390a³"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "390a³",
+                "coef": "390",
+                "dim": 3,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "direct_projection_or_formula|aux=0|roles=9386a358|dag=b0b70f638a50a009|goals=solid_volume",
+            "proof_nodes_count": 14,
+            "proof_node_ops": [],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.solid_volume",
+                "answer": "390a³"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F2_CUBOID_VOL_4",
+        "stratum": "single_plan_low_yield",
+        "family": "SBRC_CUBOID_VOLUME",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "324a³"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "324a³",
+                "coef": "324",
+                "dim": 3,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "direct_projection_or_formula|aux=0|roles=9386a358|dag=b0b70f638a50a009|goals=solid_volume",
+            "proof_nodes_count": 14,
+            "proof_node_ops": [],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.solid_volume",
+                "answer": "324a³"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F3_MG_CUBOID_1",
+        "stratum": "difficult_multi_goal",
+        "family": "SBRC_MULTIGOAL_CUBOID",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "15a",
+              "q2": "140a³",
+              "q3": "35a√1446/723"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "15a",
+                "coef": "15",
+                "dim": 1,
+                "unit": "a"
+              },
+              "q2": {
+                "text": "140a³",
+                "coef": "140",
+                "dim": 3,
+                "unit": "a"
+              },
+              "q3": {
+                "text": "35a√1446/723",
+                "coef": "35√1446/723",
+                "dim": 1,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "direct_projection_or_formula|aux=3|roles=ab85de5d|dag=b24d7ba63088be34|goals=distance_point_plane,segment_length,solid_volume",
+            "proof_nodes_count": 19,
+            "proof_node_ops": [
+              "op.connect_segment",
+              "op.plane_through_three_points",
+              "op.project_point_to_plane"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.segment_length",
+                "answer": "15a"
+              },
+              {
+                "operation_id": "goal.solid_volume",
+                "answer": "140a³"
+              },
+              {
+                "operation_id": "goal.distance_point_plane",
+                "answer": "35a√1446/723"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F3_MG_CUBOID_2",
+        "stratum": "difficult_multi_goal",
+        "family": "SBRC_MULTIGOAL_CUBOID",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "a√131",
+              "q2": "225a³",
+              "q3": "45a√187/187"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "a√131",
+                "coef": "√131",
+                "dim": 1,
+                "unit": "a"
+              },
+              "q2": {
+                "text": "225a³",
+                "coef": "225",
+                "dim": 3,
+                "unit": "a"
+              },
+              "q3": {
+                "text": "45a√187/187",
+                "coef": "45√187/187",
+                "dim": 1,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "direct_projection_or_formula|aux=3|roles=ab85de5d|dag=b24d7ba63088be34|goals=distance_point_plane,segment_length,solid_volume",
+            "proof_nodes_count": 19,
+            "proof_node_ops": [
+              "op.connect_segment",
+              "op.plane_through_three_points",
+              "op.project_point_to_plane"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.segment_length",
+                "answer": "a√131"
+              },
+              {
+                "operation_id": "goal.solid_volume",
+                "answer": "225a³"
+              },
+              {
+                "operation_id": "goal.distance_point_plane",
+                "answer": "45a√187/187"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F3_MG_CUBOID_3",
+        "stratum": "difficult_multi_goal",
+        "family": "SBRC_MULTIGOAL_CUBOID",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "9a",
+              "q2": "32a³",
+              "q3": "8a√69/69"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "9a",
+                "coef": "9",
+                "dim": 1,
+                "unit": "a"
+              },
+              "q2": {
+                "text": "32a³",
+                "coef": "32",
+                "dim": 3,
+                "unit": "a"
+              },
+              "q3": {
+                "text": "8a√69/69",
+                "coef": "8√69/69",
+                "dim": 1,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "direct_projection_or_formula|aux=3|roles=ab85de5d|dag=b24d7ba63088be34|goals=distance_point_plane,segment_length,solid_volume",
+            "proof_nodes_count": 19,
+            "proof_node_ops": [
+              "op.connect_segment",
+              "op.plane_through_three_points",
+              "op.project_point_to_plane"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.segment_length",
+                "answer": "9a"
+              },
+              {
+                "operation_id": "goal.solid_volume",
+                "answer": "32a³"
+              },
+              {
+                "operation_id": "goal.distance_point_plane",
+                "answer": "8a√69/69"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F4_MG_RTRI_1",
+        "stratum": "difficult_multi_goal",
+        "family": "SBRC_MULTIGOAL_RTRI_PYR",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "45a√106/106",
+              "q2": "cos²=25/106",
+              "q3": "5a√10/2"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "45a√106/106",
+                "coef": "45√106/106",
+                "dim": 1,
+                "unit": "a"
+              },
+              "q2": {
+                "text": "cos²=25/106",
+                "cos_sq": "25/106",
+                "dim": 0,
+                "unit": ""
+              },
+              "q3": {
+                "text": "5a√10/2",
+                "coef": "5√10/2",
+                "dim": 1,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "dihedral_linear_rays_at_edge|aux=7|roles=3e15bd23|dag=1b09cd09eb64cd59|goals=angle_plane_plane,circumscribed_sphere_radius,distance_point_plane",
+            "proof_nodes_count": 22,
+            "proof_node_ops": [
+              "op.project_point_to_plane",
+              "op.triangle_circumcenter",
+              "op.line_perp_plane_through_point",
+              "op.midpoint_segment",
+              "op.plane_through_point_perp_line",
+              "op.circumscribed_sphere_polyhedron"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.distance_point_plane",
+                "answer": "45a√106/106"
+              },
+              {
+                "operation_id": "goal.angle_plane_plane",
+                "answer": "cos²=25/106"
+              },
+              {
+                "operation_id": "goal.circumscribed_sphere_radius",
+                "answer": "5a√10/2"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F4_MG_RTRI_2",
+        "stratum": "difficult_multi_goal",
+        "family": "SBRC_MULTIGOAL_RTRI_PYR",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "120a/17",
+              "q2": "cos²=64/289",
+              "q3": "5a√13/2"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "120a/17",
+                "coef": "120/17",
+                "dim": 1,
+                "unit": "a"
+              },
+              "q2": {
+                "text": "cos²=64/289",
+                "cos_sq": "64/289",
+                "dim": 0,
+                "unit": ""
+              },
+              "q3": {
+                "text": "5a√13/2",
+                "coef": "5√13/2",
+                "dim": 1,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "dihedral_linear_rays_at_edge|aux=7|roles=3e15bd23|dag=1b09cd09eb64cd59|goals=angle_plane_plane,circumscribed_sphere_radius,distance_point_plane",
+            "proof_nodes_count": 22,
+            "proof_node_ops": [
+              "op.project_point_to_plane",
+              "op.triangle_circumcenter",
+              "op.line_perp_plane_through_point",
+              "op.midpoint_segment",
+              "op.plane_through_point_perp_line",
+              "op.circumscribed_sphere_polyhedron"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.distance_point_plane",
+                "answer": "120a/17"
+              },
+              {
+                "operation_id": "goal.angle_plane_plane",
+                "answer": "cos²=64/289"
+              },
+              {
+                "operation_id": "goal.circumscribed_sphere_radius",
+                "answer": "5a√13/2"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F4_MG_RTRI_3",
+        "stratum": "difficult_multi_goal",
+        "family": "SBRC_MULTIGOAL_RTRI_PYR",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "70a√149/149",
+              "q2": "cos²=49/149",
+              "q3": "5a√29/2"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "70a√149/149",
+                "coef": "70√149/149",
+                "dim": 1,
+                "unit": "a"
+              },
+              "q2": {
+                "text": "cos²=49/149",
+                "cos_sq": "49/149",
+                "dim": 0,
+                "unit": ""
+              },
+              "q3": {
+                "text": "5a√29/2",
+                "coef": "5√29/2",
+                "dim": 1,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "dihedral_linear_rays_at_edge|aux=7|roles=3e15bd23|dag=1b09cd09eb64cd59|goals=angle_plane_plane,circumscribed_sphere_radius,distance_point_plane",
+            "proof_nodes_count": 22,
+            "proof_node_ops": [
+              "op.project_point_to_plane",
+              "op.triangle_circumcenter",
+              "op.line_perp_plane_through_point",
+              "op.midpoint_segment",
+              "op.plane_through_point_perp_line",
+              "op.circumscribed_sphere_polyhedron"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.distance_point_plane",
+                "answer": "70a√149/149"
+              },
+              {
+                "operation_id": "goal.angle_plane_plane",
+                "answer": "cos²=49/149"
+              },
+              {
+                "operation_id": "goal.circumscribed_sphere_radius",
+                "answer": "5a√29/2"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F5_DEEP_CENT_1",
+        "stratum": "deep_prerequisite",
+        "family": "SBRC_DEEP",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "139231a√23219/4318734"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "139231a√23219/4318734",
+                "coef": "139231√23219/4318734",
+                "dim": 1,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "direct_projection_or_formula|aux=3|roles=9befdf42|dag=9de8585e3174b187|goals=distance_point_plane",
+            "proof_nodes_count": 10,
+            "proof_node_ops": [
+              "op.midpoint_segment",
+              "op.triangle_centroid",
+              "op.project_point_to_plane"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.distance_point_plane",
+                "answer": "139231a√23219/4318734"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F5_DEEP_MID_2",
+        "stratum": "deep_prerequisite",
+        "family": "SBRC_DEEP",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "2030a√4589/4589"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "2030a√4589/4589",
+                "coef": "2030√4589/4589",
+                "dim": 1,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "direct_projection_or_formula|aux=3|roles=efc03a1c|dag=3a60867917912105|goals=distance_point_plane",
+            "proof_nodes_count": 10,
+            "proof_node_ops": [
+              "op.midpoint_segment",
+              "op.project_point_to_plane"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.distance_point_plane",
+                "answer": "2030a√4589/4589"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F5_DEEP_ORTHO_3",
+        "stratum": "deep_prerequisite",
+        "family": "SBRC_DEEP",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "34703496a√160930901/14322850189"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "34703496a√160930901/14322850189",
+                "coef": "34703496√160930901/14322850189",
+                "dim": 1,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "triangle_orthocenter_altitude|aux=3|roles=9befdf42|dag=a94824ec3804c5a6|goals=distance_point_plane",
+            "proof_nodes_count": 9,
+            "proof_node_ops": [
+              "op.triangle_orthocenter",
+              "op.project_point_to_plane"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.distance_point_plane",
+                "answer": "34703496a√160930901/14322850189"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F6_SKEW_1",
+        "stratum": "equivalent_branches",
+        "family": "SBRC_EQUIV",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "28a"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "28a",
+                "coef": "28",
+                "dim": 1,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "skew_common_perpendicular_direct|aux=2|roles=03ccbc66|dag=6a44edb11db62e32|goals=distance_skew_lines",
+            "proof_nodes_count": 8,
+            "proof_node_ops": [
+              "op.line_through_points",
+              "op.line_through_points",
+              "op.common_perpendicular_skew_lines"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.distance_skew_lines",
+                "answer": "28a"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          },
+          {
+            "plan_rank": 2,
+            "answers": {
+              "q1": "28a"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "28a",
+                "coef": "28",
+                "dim": 1,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "parallel_two_lines_plane_section|aux=3|roles=908c29a2|dag=6dcfb7bac65d3d28|goals=distance_skew_lines",
+            "proof_nodes_count": 10,
+            "proof_node_ops": [
+              "op.line_through_points",
+              "op.line_through_points",
+              "op.plane_through_point_parallel_two_lines",
+              "op.project_point_to_plane"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.distance_skew_lines",
+                "answer": "28a"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          },
+          {
+            "plan_rank": 3,
+            "answers": {
+              "q1": "28a"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "28a",
+                "coef": "28",
+                "dim": 1,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "skew_parallel_plane_transfer|aux=3|roles=908c29a2|dag=fcd68a40d08a8081|goals=distance_skew_lines",
+            "proof_nodes_count": 10,
+            "proof_node_ops": [
+              "op.line_through_points",
+              "op.line_through_points",
+              "op.plane_through_line_parallel_line",
+              "op.project_point_to_plane"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.distance_skew_lines",
+                "answer": "28a"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F6_SKEW_3",
+        "stratum": "equivalent_branches",
+        "family": "SBRC_EQUIV",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "520a√233/233"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "520a√233/233",
+                "coef": "520√233/233",
+                "dim": 1,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "skew_common_perpendicular_direct|aux=3|roles=03ccbc66|dag=a501862bc8421d38|goals=distance_skew_lines",
+            "proof_nodes_count": 8,
+            "proof_node_ops": [
+              "op.line_through_points",
+              "op.line_through_points",
+              "op.common_perpendicular_skew_lines"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.distance_skew_lines",
+                "answer": "520a√233/233"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          },
+          {
+            "plan_rank": 2,
+            "answers": {
+              "q1": "520a√233/233"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "520a√233/233",
+                "coef": "520√233/233",
+                "dim": 1,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "parallel_two_lines_plane_section|aux=4|roles=03ccbc66|dag=ba80c40fb45054ef|goals=distance_skew_lines",
+            "proof_nodes_count": 9,
+            "proof_node_ops": [
+              "op.line_through_points",
+              "op.line_through_points",
+              "op.plane_through_point_parallel_two_lines",
+              "op.project_point_to_plane"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.distance_skew_lines",
+                "answer": "520a√233/233"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          },
+          {
+            "plan_rank": 3,
+            "answers": {
+              "q1": "520a√233/233"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "520a√233/233",
+                "coef": "520√233/233",
+                "dim": 1,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "skew_parallel_plane_transfer|aux=4|roles=03ccbc66|dag=84fcb49df9982bb1|goals=distance_skew_lines",
+            "proof_nodes_count": 9,
+            "proof_node_ops": [
+              "op.line_through_points",
+              "op.line_through_points",
+              "op.plane_through_line_parallel_line",
+              "op.project_point_to_plane"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.distance_skew_lines",
+                "answer": "520a√233/233"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F7_DIH_PRISM_1",
+        "stratum": "high_yield_continuation",
+        "family": "SBRC_HIGH_YIELD",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "cos²=841/3650"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "cos²=841/3650",
+                "cos_sq": "841/3650",
+                "dim": 0,
+                "unit": ""
+              }
+            },
+            "method_signature_v2": "dihedral_linear_rays_at_edge|aux=3|roles=03ccbc66|dag=c1214b0a9e4d9590|goals=angle_plane_plane",
+            "proof_nodes_count": 9,
+            "proof_node_ops": [
+              "op.plane_through_three_points",
+              "op.plane_through_three_points",
+              "op.intersect_planes",
+              "op.construct_dihedral_linear_angle"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.angle_plane_plane",
+                "answer": "cos²=841/3650"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          },
+          {
+            "plan_rank": 2,
+            "answers": {
+              "q1": "cos²=841/3650"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "cos²=841/3650",
+                "cos_sq": "841/3650",
+                "dim": 0,
+                "unit": ""
+              }
+            },
+            "method_signature_v2": "dihedral_altitude_and_linear_rays|aux=4|roles=03ccbc66|dag=f4a3a5c291af01af|goals=angle_plane_plane",
+            "proof_nodes_count": 10,
+            "proof_node_ops": [
+              "op.plane_through_three_points",
+              "op.plane_through_three_points",
+              "op.intersect_planes",
+              "op.project_point_to_line",
+              "op.construct_dihedral_linear_angle"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.angle_plane_plane",
+                "answer": "cos²=841/3650"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          },
+          {
+            "plan_rank": 3,
+            "answers": {
+              "q1": "cos²=841/3650"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "cos²=841/3650",
+                "cos_sq": "841/3650",
+                "dim": 0,
+                "unit": ""
+              }
+            },
+            "method_signature_v2": "dihedral_linear_rays_at_edge|aux=3|roles=03ccbc66|dag=2140474a9155a2a6|goals=angle_plane_plane",
+            "proof_nodes_count": 10,
+            "proof_node_ops": [
+              "op.plane_through_three_points",
+              "op.plane_through_three_points",
+              "op.intersect_planes",
+              "op.plane_through_point_perp_line",
+              "op.construct_dihedral_linear_angle"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.angle_plane_plane",
+                "answer": "cos²=841/3650"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F7_DIH_BOX_2",
+        "stratum": "high_yield_continuation",
+        "family": "SBRC_HIGH_YIELD",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "cos²=61009/317529"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "cos²=61009/317529",
+                "cos_sq": "61009/317529",
+                "dim": 0,
+                "unit": ""
+              }
+            },
+            "method_signature_v2": "dihedral_linear_rays_at_edge|aux=3|roles=aaa2baa1|dag=090b18f7f428f6fe|goals=angle_plane_plane",
+            "proof_nodes_count": 9,
+            "proof_node_ops": [
+              "op.plane_through_three_points",
+              "op.plane_through_three_points",
+              "op.intersect_planes",
+              "op.construct_dihedral_linear_angle"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.angle_plane_plane",
+                "answer": "cos²=61009/317529"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          },
+          {
+            "plan_rank": 2,
+            "answers": {
+              "q1": "cos²=61009/317529"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "cos²=61009/317529",
+                "cos_sq": "61009/317529",
+                "dim": 0,
+                "unit": ""
+              }
+            },
+            "method_signature_v2": "dihedral_altitude_and_linear_rays|aux=5|roles=aaa2baa1|dag=38e17f569775e86f|goals=angle_plane_plane",
+            "proof_nodes_count": 10,
+            "proof_node_ops": [
+              "op.plane_through_three_points",
+              "op.plane_through_three_points",
+              "op.intersect_planes",
+              "op.project_point_to_line",
+              "op.construct_dihedral_linear_angle"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.angle_plane_plane",
+                "answer": "cos²=61009/317529"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          },
+          {
+            "plan_rank": 3,
+            "answers": {
+              "q1": "cos²=61009/317529"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "cos²=61009/317529",
+                "cos_sq": "61009/317529",
+                "dim": 0,
+                "unit": ""
+              }
+            },
+            "method_signature_v2": "dihedral_linear_rays_at_edge|aux=3|roles=aaa2baa1|dag=da2e9f7d671198ce|goals=angle_plane_plane",
+            "proof_nodes_count": 10,
+            "proof_node_ops": [
+              "op.plane_through_three_points",
+              "op.plane_through_three_points",
+              "op.intersect_planes",
+              "op.plane_through_point_perp_line",
+              "op.construct_dihedral_linear_angle"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.angle_plane_plane",
+                "answer": "cos²=61009/317529"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F7_ANG_PYR_3",
+        "stratum": "high_yield_continuation",
+        "family": "SBRC_HIGH_YIELD",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "cos²=4418/7899"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "cos²=4418/7899",
+                "cos_sq": "4418/7899",
+                "dim": 0,
+                "unit": ""
+              }
+            },
+            "method_signature_v2": "orthogonal_line_projection|aux=1|roles=1a8ee48f|dag=95f357444abcc892|goals=angle_line_plane",
+            "proof_nodes_count": 8,
+            "proof_node_ops": [
+              "op.line_through_points",
+              "op.plane_through_three_points",
+              "op.project_line_to_plane"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.angle_line_plane",
+                "answer": "cos²=4418/7899"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          },
+          {
+            "plan_rank": 2,
+            "answers": {
+              "q1": "cos²=4418/7899"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "cos²=4418/7899",
+                "cos_sq": "4418/7899",
+                "dim": 0,
+                "unit": ""
+              }
+            },
+            "method_signature_v2": "direct_projection_or_formula|aux=1|roles=03ccbc66|dag=9426df6b647a8a27|goals=angle_line_plane",
+            "proof_nodes_count": 9,
+            "proof_node_ops": [
+              "op.line_through_points",
+              "op.plane_through_three_points",
+              "op.project_point_to_plane",
+              "op.connect_segment"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.angle_line_plane",
+                "answer": "cos²=4418/7899"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          },
+          {
+            "plan_rank": 3,
+            "answers": {
+              "q1": "cos²=4418/7899"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "cos²=4418/7899",
+                "cos_sq": "4418/7899",
+                "dim": 0,
+                "unit": ""
+              }
+            },
+            "method_signature_v2": "orthogonal_line_projection|aux=1|roles=1a8ee48f|dag=3dd125b81921da8e|goals=angle_line_plane",
+            "proof_nodes_count": 9,
+            "proof_node_ops": [
+              "op.line_through_points",
+              "op.plane_through_three_points",
+              "op.project_point_to_plane",
+              "op.project_line_to_plane"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.angle_line_plane",
+                "answer": "cos²=4418/7899"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F7_DIST_PYR_4",
+        "stratum": "high_yield_continuation",
+        "family": "SBRC_HIGH_YIELD",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "234a√10/25"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "234a√10/25",
+                "coef": "234√10/25",
+                "dim": 1,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "direct_projection_or_formula|aux=3|roles=89eeaab0|dag=9834c1181d0eb8ea|goals=distance_point_plane",
+            "proof_nodes_count": 7,
+            "proof_node_ops": [
+              "op.plane_through_three_points",
+              "op.project_point_to_plane"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.distance_point_plane",
+                "answer": "234a√10/25"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F7_DIH_TRI_5",
+        "stratum": "high_yield_continuation",
+        "family": "SBRC_HIGH_YIELD",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "cos²=98/3819"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "cos²=98/3819",
+                "cos_sq": "98/3819",
+                "dim": 0,
+                "unit": ""
+              }
+            },
+            "method_signature_v2": "dihedral_linear_rays_at_edge|aux=3|roles=aaa2baa1|dag=090b18f7f428f6fe|goals=angle_plane_plane",
+            "proof_nodes_count": 9,
+            "proof_node_ops": [
+              "op.plane_through_three_points",
+              "op.plane_through_three_points",
+              "op.intersect_planes",
+              "op.construct_dihedral_linear_angle"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.angle_plane_plane",
+                "answer": "cos²=98/3819"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          },
+          {
+            "plan_rank": 2,
+            "answers": {
+              "q1": "cos²=98/3819"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "cos²=98/3819",
+                "cos_sq": "98/3819",
+                "dim": 0,
+                "unit": ""
+              }
+            },
+            "method_signature_v2": "dihedral_altitude_and_linear_rays|aux=5|roles=aaa2baa1|dag=38e17f569775e86f|goals=angle_plane_plane",
+            "proof_nodes_count": 10,
+            "proof_node_ops": [
+              "op.plane_through_three_points",
+              "op.plane_through_three_points",
+              "op.intersect_planes",
+              "op.project_point_to_line",
+              "op.construct_dihedral_linear_angle"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.angle_plane_plane",
+                "answer": "cos²=98/3819"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          },
+          {
+            "plan_rank": 3,
+            "answers": {
+              "q1": "cos²=98/3819"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "cos²=98/3819",
+                "cos_sq": "98/3819",
+                "dim": 0,
+                "unit": ""
+              }
+            },
+            "method_signature_v2": "dihedral_linear_rays_at_edge|aux=3|roles=aaa2baa1|dag=da2e9f7d671198ce|goals=angle_plane_plane",
+            "proof_nodes_count": 10,
+            "proof_node_ops": [
+              "op.plane_through_three_points",
+              "op.plane_through_three_points",
+              "op.intersect_planes",
+              "op.plane_through_point_perp_line",
+              "op.construct_dihedral_linear_angle"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.angle_plane_plane",
+                "answer": "cos²=98/3819"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F8_HEX_DIH_1",
+        "stratum": "large_frontier",
+        "family": "AGCI_HEX_PRISM",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "cos²=961/4210"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "cos²=961/4210",
+                "cos_sq": "961/4210",
+                "dim": 0,
+                "unit": ""
+              }
+            },
+            "method_signature_v2": "dihedral_linear_rays_at_edge|aux=3|roles=bec2ebe3|dag=f7defdbcd9ae7f36|goals=angle_plane_plane",
+            "proof_nodes_count": 10,
+            "proof_node_ops": [
+              "op.plane_through_three_points",
+              "op.plane_through_three_points",
+              "op.intersect_planes",
+              "op.construct_dihedral_linear_angle"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.angle_plane_plane",
+                "answer": "cos²=961/4210"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          },
+          {
+            "plan_rank": 2,
+            "answers": {
+              "q1": "cos²=961/4210"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "cos²=961/4210",
+                "cos_sq": "961/4210",
+                "dim": 0,
+                "unit": ""
+              }
+            },
+            "method_signature_v2": "dihedral_altitude_and_linear_rays|aux=5|roles=78da4472|dag=e44fd91af6add864|goals=angle_plane_plane",
+            "proof_nodes_count": 11,
+            "proof_node_ops": [
+              "op.plane_through_three_points",
+              "op.plane_through_three_points",
+              "op.intersect_planes",
+              "op.project_point_to_line",
+              "op.construct_dihedral_linear_angle"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.angle_plane_plane",
+                "answer": "cos²=961/4210"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          },
+          {
+            "plan_rank": 3,
+            "answers": {
+              "q1": "cos²=961/4210"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "cos²=961/4210",
+                "cos_sq": "961/4210",
+                "dim": 0,
+                "unit": ""
+              }
+            },
+            "method_signature_v2": "dihedral_linear_rays_at_edge|aux=3|roles=78da4472|dag=5a8c71253b680dff|goals=angle_plane_plane",
+            "proof_nodes_count": 11,
+            "proof_node_ops": [
+              "op.plane_through_three_points",
+              "op.plane_through_three_points",
+              "op.intersect_planes",
+              "op.plane_through_point_perp_line",
+              "op.construct_dihedral_linear_angle"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.angle_plane_plane",
+                "answer": "cos²=961/4210"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F8_HEX_VOL_2",
+        "stratum": "large_frontier",
+        "family": "AGCI_HEX_PRISM",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "428652a³"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "428652a³",
+                "coef": "428652",
+                "dim": 3,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "direct_projection_or_formula|aux=3|roles=347dbe6f|dag=1c7d8a031fb11099|goals=solid_volume",
+            "proof_nodes_count": 15,
+            "proof_node_ops": [
+              "op.plane_through_three_points",
+              "op.project_point_to_plane"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.solid_volume",
+                "answer": "428652a³"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F9_CYL_VOL_1",
+        "stratum": "curved",
+        "family": "SBRC_CURVED",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "2783πa³"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "2783πa³",
+                "coef": "2783π",
+                "dim": 3,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "direct_projection_or_formula|aux=0|roles=4b206b21|dag=e93f0a53c6ddf90b|goals=curved_solid_volume",
+            "proof_nodes_count": 2,
+            "proof_node_ops": [],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.curved_solid_volume",
+                "answer": "2783πa³"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F9_CONE_VOL_2",
+        "stratum": "curved",
+        "family": "SBRC_CURVED",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "2325πa³"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "2325πa³",
+                "coef": "2325π",
+                "dim": 3,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "direct_projection_or_formula|aux=0|roles=4b206b21|dag=e93f0a53c6ddf90b|goals=curved_solid_volume",
+            "proof_nodes_count": 2,
+            "proof_node_ops": [],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.curved_solid_volume",
+                "answer": "2325πa³"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F9_SPH_AREA_3",
+        "stratum": "curved",
+        "family": "SBRC_CURVED",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "2116πa²"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "2116πa²",
+                "coef": "2116π",
+                "dim": 2,
+                "unit": "a"
+              }
+            },
+            "method_signature_v2": "direct_projection_or_formula|aux=0|roles=4b206b21|dag=e93f0a53c6ddf90b|goals=curved_solid_surface_area",
+            "proof_nodes_count": 2,
+            "proof_node_ops": [],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.curved_solid_surface_area",
+                "answer": "2116πa²"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F9_CONE_AXIAL_4",
+        "stratum": "curved",
+        "family": "SBRC_CURVED",
+        "expected_positive": true,
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answers": {
+              "q1": "curved_section:ISOSCELES_TRIANGLE_THROUGH_APEX"
+            },
+            "answers_exact": {
+              "q1": {
+                "text": "curved_section:ISOSCELES_TRIANGLE_THROUGH_APEX",
+                "kind": "curved_section3",
+                "section_type": "ISOSCELES_TRIANGLE_THROUGH_APEX",
+                "area": {
+                  "text": "377a²",
+                  "coef": "377",
+                  "dim": 2,
+                  "unit": "a"
+                }
+              }
+            },
+            "method_signature_v2": "curved_solid_plane_section|aux=0|roles=f5fe6ca9|dag=cb733d32ba9e4375|goals=construct_curved_section",
+            "proof_nodes_count": 4,
+            "proof_node_ops": [
+              "op.curved_solid_plane_section"
+            ],
+            "goal_nodes": [
+              {
+                "operation_id": "goal.construct_curved_section",
+                "answer": "curved_section:ISOSCELES_TRIANGLE_THROUGH_APEX"
+              }
+            ],
+            "uncached_l0_l4_valid": true
+          }
+        ]
+      },
+      {
+        "problem_id": "SB_F10_NEG_DEGEN_1",
+        "stratum": "invalid_unsupported",
+        "family": "SBRC_NEG",
+        "expected_positive": false,
+        "status": "CONTRADICTORY_CONSTRAINTS",
+        "failure_code": "NO_CIRCUMSCRIBED_SPHERE",
+        "expanded_states": 0,
+        "certified_early_rejections": 0
+      },
+      {
+        "problem_id": "SB_F10_NEG_NONCYC_2",
+        "stratum": "invalid_unsupported",
+        "family": "SBRC_NEG",
+        "expected_positive": false,
+        "status": "CONTRADICTORY_CONSTRAINTS",
+        "failure_code": "NO_CIRCUMSCRIBED_SPHERE",
+        "expanded_states": 0,
+        "certified_early_rejections": 0
+      },
+      {
+        "problem_id": "SB_F10_NEG_FLAT_3",
+        "stratum": "invalid_unsupported",
+        "family": "SBRC_NEG",
+        "expected_positive": false,
+        "status": "DEGENERATE_CONSTRUCTION",
+        "failure_code": "DEGENERATE_SOLID",
+        "expanded_states": 0,
+        "certified_early_rejections": 0
+      },
+      {
+        "problem_id": "SB_F10_NEG_C1_4",
+        "stratum": "invalid_unsupported",
+        "expected_positive": false,
+        "status": "BRIDGE_REFUSED",
+        "failure_code": "BRIDGE_UNSUPPORTED_CURVED",
+        "c1_c5_public_refused": true
+      },
+      {
+        "problem_id": "SB_F10_NEG_C2_5",
+        "stratum": "invalid_unsupported",
+        "expected_positive": false,
+        "status": "BRIDGE_REFUSED",
+        "failure_code": "EMPTY_SIMULATION_GOALS",
+        "c1_c5_public_refused": true
+      },
+      {
+        "problem_id": "SB_F10_NEG_C3_6",
+        "stratum": "invalid_unsupported",
+        "expected_positive": false,
+        "status": "BRIDGE_REFUSED",
+        "failure_code": "EMPTY_SIMULATION_GOALS",
+        "c1_c5_public_refused": true
+      }
+    ]
+  }
+}

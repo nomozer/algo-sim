@@ -1,0 +1,27 @@
+{
+  "schema_version": "amocl-controller-manifest/1",
+  "generated_at_utc": "2026-12-04T04:29:25.994957+00:00",
+  "adaptive_m0_selector": {
+    "function": "app.simulation.construction.policy.select_objective_aware_m0_engine",
+    "default_engine": "optimized",
+    "opt_in_profiles_used": [
+      "optimized-prereq",
+      "optimized-deep-prereq"
+    ]
+  },
+  "stage_aware_policy_guide": {
+    "fields": [
+      "stage_b_mode",
+      "stage_b_guide",
+      "stage_b_rekey_frontier"
+    ],
+    "recommended_rekey_setting": false,
+    "v5_stage_context_schema": "construction-policy-features/5"
+  },
+  "ephemeral_verification_reuse": {
+    "budget_flag": "reuse_verified_proof_fragments",
+    "default_enabled": false,
+    "cache_class": "app.simulation.construction.verifier.VerificationReplayCache",
+    "scope": "single_search_frame_isolated_l2_operator_replay_only"
+  }
+}

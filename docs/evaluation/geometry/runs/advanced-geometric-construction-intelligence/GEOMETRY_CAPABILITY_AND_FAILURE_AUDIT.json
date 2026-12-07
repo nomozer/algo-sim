@@ -1,0 +1,1040 @@
+{
+  "schema_version": "agci-capability-failure-audit/1",
+  "generated_at_utc": "2026-12-03T17:35:33.364696+00:00",
+  "held_out_eval_untouched": true,
+  "capability_matrix_7layer": {
+    "operator_count": 33,
+    "goal_kind_count": 30,
+    "operators_7layer": {
+      "op.midpoint_segment": {
+        "L1_spec_and_exec": true,
+        "L2_candidate_gen_emitted": true,
+        "L3_witness_eval_ref": false,
+        "L4_verifier_replay": false,
+        "L5_policy_v2_v3_idx": true,
+        "L6_scene3d_adapter": true,
+        "L7_bridge_pending_ref": true
+      },
+      "op.divide_segment_ratio": {
+        "L1_spec_and_exec": true,
+        "L2_candidate_gen_emitted": false,
+        "L3_witness_eval_ref": false,
+        "L4_verifier_replay": false,
+        "L5_policy_v2_v3_idx": true,
+        "L6_scene3d_adapter": true,
+        "L7_bridge_pending_ref": true
+      },
+      "op.triangle_centroid": {
+        "L1_spec_and_exec": true,
+        "L2_candidate_gen_emitted": false,
+        "L3_witness_eval_ref": false,
+        "L4_verifier_replay": false,
+        "L5_policy_v2_v3_idx": true,
+        "L6_scene3d_adapter": true,
+        "L7_bridge_pending_ref": true
+      },
+      "op.triangle_circumcenter": {
+        "L1_spec_and_exec": true,
+        "L2_candidate_gen_emitted": true,
+        "L3_witness_eval_ref": false,
+        "L4_verifier_replay": false,
+        "L5_policy_v2_v3_idx": true,
+        "L6_scene3d_adapter": true,
+        "L7_bridge_pending_ref": true
+      },
+      "op.triangle_orthocenter": {
+        "L1_spec_and_exec": true,
+        "L2_candidate_gen_emitted": false,
+        "L3_witness_eval_ref": false,
+        "L4_verifier_replay": false,
+        "L5_policy_v2_v3_idx": true,
+        "L6_scene3d_adapter": true,
+        "L7_bridge_pending_ref": true
+      },
+      "op.point_reflection": {
+        "L1_spec_and_exec": true,
+        "L2_candidate_gen_emitted": false,
+        "L3_witness_eval_ref": false,
+        "L4_verifier_replay": false,
+        "L5_policy_v2_v3_idx": true,
+        "L6_scene3d_adapter": true,
+        "L7_bridge_pending_ref": true
+      },
+      "op.translate_point_by_vector": {
+        "L1_spec_and_exec": true,
+        "L2_candidate_gen_emitted": false,
+        "L3_witness_eval_ref": false,
+        "L4_verifier_replay": false,
+        "L5_policy_v2_v3_idx": true,
+        "L6_scene3d_adapter": true,
+        "L7_bridge_pending_ref": false
+      },
+      "op.connect_segment": {
+        "L1_spec_and_exec": true,
+        "L2_candidate_gen_emitted": true,
+        "L3_witness_eval_ref": false,
+        "L4_verifier_replay": false,
+        "L5_policy_v2_v3_idx": true,
+        "L6_scene3d_adapter": true,
+        "L7_bridge_pending_ref": false
+      },
+      "op.line_through_points": {
+        "L1_spec_and_exec": true,
+        "L2_candidate_gen_emitted": true,
+        "L3_witness_eval_ref": false,
+        "L4_verifier_replay": false,
+        "L5_policy_v2_v3_idx": true,
+        "L6_scene3d_adapter": true,
+        "L7_bridge_pending_ref": true
+      },
+      "op.line_parallel_through_point": {
+        "L1_spec_and_exec": true,
+        "L2_candidate_gen_emitted": true,
+        "L3_witness_eval_ref": false,
+        "L4_verifier_replay": false,
+        "L5_policy_v2_v3_idx": true,
+        "L6_scene3d_adapter": true,
+        "L7_bridge_pending_ref": false
+      },
+      "op.plane_through_three_points": {
+        "L1_spec_and_exec": true,
+        "L2_candidate_gen_emitted": true,
+        "L3_witness_eval_ref": false,
+        "L4_verifier_replay": false,
+        "L5_policy_v2_v3_idx": true,
+        "L6_scene3d_adapter": true,
+        "L7_bridge_pending_ref": true
+      },
+      "op.plane_through_point_parallel_plane": {
+        "L1_spec_and_exec": true,
+        "L2_candidate_gen_emitted": false,
+        "L3_witness_eval_ref": false,
+        "L4_verifier_replay": false,
+        "L5_policy_v2_v3_idx": true,
+        "L6_scene3d_adapter": true,
+        "L7_bridge_pending_ref": true
+      },
+      "op.plane_through_point_parallel_two_lines": {
+        "L1_spec_and_exec": true,
+        "L2_candidate_gen_emitted": false,
+        "L3_witness_eval_ref": false,
+        "L4_verifier_replay": false,
+        "L5_policy_v2_v3_idx": true,
+        "L6_scene3d_adapter": true,
+        "L7_bridge_pending_ref": true
+      },
+      "op.plane_through_line_parallel_line": {
+        "L1_spec_and_exec": true,
+        "L2_candidate_gen_emitted": true,
+        "L3_witness_eval_ref": false,
+        "L4_verifier_replay": false,
+        "L5_policy_v2_v3_idx": true,
+        "L6_scene3d_adapter": true,
+        "L7_bridge_pending_ref": false
+      },
+      "op.plane_through_point_perp_line": {
+        "L1_spec_and_exec": true,
+        "L2_candidate_gen_emitted": true,
+        "L3_witness_eval_ref": false,
+        "L4_verifier_replay": false,
+        "L5_policy_v2_v3_idx": true,
+        "L6_scene3d_adapter": true,
+        "L7_bridge_pending_ref": true
+      },
+      "op.project_point_to_line": {
+        "L1_spec_and_exec": true,
+        "L2_candidate_gen_emitted": true,
+        "L3_witness_eval_ref": false,
+        "L4_verifier_replay": false,
+        "L5_policy_v2_v3_idx": true,
+        "L6_scene3d_adapter": true,
+        "L7_bridge_pending_ref": true
+      },
+      "op.project_point_to_plane": {
+        "L1_spec_and_exec": true,
+        "L2_candidate_gen_emitted": true,
+        "L3_witness_eval_ref": false,
+        "L4_verifier_replay": false,
+        "L5_policy_v2_v3_idx": true,
+        "L6_scene3d_adapter": true,
+        "L7_bridge_pending_ref": true
+      },
+      "op.project_line_to_plane": {
+        "L1_spec_and_exec": true,
+        "L2_candidate_gen_emitted": false,
+        "L3_witness_eval_ref": false,
+        "L4_verifier_replay": false,
+        "L5_policy_v2_v3_idx": true,
+        "L6_scene3d_adapter": true,
+        "L7_bridge_pending_ref": false
+      },
+      "op.line_perp_plane_through_point": {
+        "L1_spec_and_exec": true,
+        "L2_candidate_gen_emitted": true,
+        "L3_witness_eval_ref": false,
+        "L4_verifier_replay": false,
+        "L5_policy_v2_v3_idx": true,
+        "L6_scene3d_adapter": true,
+        "L7_bridge_pending_ref": false
+      },
+      "op.circumscribed_sphere_polyhedron": {
+        "L1_spec_and_exec": true,
+        "L2_candidate_gen_emitted": true,
+        "L3_witness_eval_ref": false,
+        "L4_verifier_replay": false,
+        "L5_policy_v2_v3_idx": true,
+        "L6_scene3d_adapter": true,
+        "L7_bridge_pending_ref": false
+      },
+      "op.common_perpendicular_skew_lines": {
+        "L1_spec_and_exec": true,
+        "L2_candidate_gen_emitted": true,
+        "L3_witness_eval_ref": false,
+        "L4_verifier_replay": false,
+        "L5_policy_v2_v3_idx": true,
+        "L6_scene3d_adapter": true,
+        "L7_bridge_pending_ref": false
+      },
+      "op.intersect_coplanar_lines": {
+        "L1_spec_and_exec": true,
+        "L2_candidate_gen_emitted": true,
+        "L3_witness_eval_ref": false,
+        "L4_verifier_replay": false,
+        "L5_policy_v2_v3_idx": true,
+        "L6_scene3d_adapter": true,
+        "L7_bridge_pending_ref": true
+      },
+      "op.intersect_line_plane": {
+        "L1_spec_and_exec": true,
+        "L2_candidate_gen_emitted": true,
+        "L3_witness_eval_ref": false,
+        "L4_verifier_replay": false,
+        "L5_policy_v2_v3_idx": true,
+        "L6_scene3d_adapter": true,
+        "L7_bridge_pending_ref": true
+      },
+      "op.intersect_planes": {
+        "L1_spec_and_exec": true,
+        "L2_candidate_gen_emitted": true,
+        "L3_witness_eval_ref": false,
+        "L4_verifier_replay": false,
+        "L5_policy_v2_v3_idx": true,
+        "L6_scene3d_adapter": true,
+        "L7_bridge_pending_ref": false
+      },
+      "op.polyhedron_plane_section": {
+        "L1_spec_and_exec": true,
+        "L2_candidate_gen_emitted": true,
+        "L3_witness_eval_ref": false,
+        "L4_verifier_replay": false,
+        "L5_policy_v2_v3_idx": true,
+        "L6_scene3d_adapter": true,
+        "L7_bridge_pending_ref": false
+      },
+      "op.deduce_line_perp_plane_two_lines": {
+        "L1_spec_and_exec": true,
+        "L2_candidate_gen_emitted": true,
+        "L3_witness_eval_ref": false,
+        "L4_verifier_replay": false,
+        "L5_policy_v2_v3_idx": true,
+        "L6_scene3d_adapter": true,
+        "L7_bridge_pending_ref": false
+      },
+      "op.construct_dihedral_linear_angle": {
+        "L1_spec_and_exec": true,
+        "L2_candidate_gen_emitted": true,
+        "L3_witness_eval_ref": false,
+        "L4_verifier_replay": false,
+        "L5_policy_v2_v3_idx": true,
+        "L6_scene3d_adapter": true,
+        "L7_bridge_pending_ref": false
+      },
+      "op.deduce_parallel_line_plane_transfer": {
+        "L1_spec_and_exec": true,
+        "L2_candidate_gen_emitted": true,
+        "L3_witness_eval_ref": false,
+        "L4_verifier_replay": false,
+        "L5_policy_v2_v3_idx": true,
+        "L6_scene3d_adapter": true,
+        "L7_bridge_pending_ref": false
+      },
+      "op.deduce_planar_perp_from_perp_plane": {
+        "L1_spec_and_exec": true,
+        "L2_candidate_gen_emitted": true,
+        "L3_witness_eval_ref": false,
+        "L4_verifier_replay": false,
+        "L5_policy_v2_v3_idx": true,
+        "L6_scene3d_adapter": true,
+        "L7_bridge_pending_ref": false
+      },
+      "op.inscribed_sphere_polyhedron": {
+        "L1_spec_and_exec": true,
+        "L2_candidate_gen_emitted": true,
+        "L3_witness_eval_ref": false,
+        "L4_verifier_replay": false,
+        "L5_policy_v2_v3_idx": true,
+        "L6_scene3d_adapter": true,
+        "L7_bridge_pending_ref": false
+      },
+      "op.sphere_plane_intersection": {
+        "L1_spec_and_exec": true,
+        "L2_candidate_gen_emitted": true,
+        "L3_witness_eval_ref": false,
+        "L4_verifier_replay": false,
+        "L5_policy_v2_v3_idx": true,
+        "L6_scene3d_adapter": true,
+        "L7_bridge_pending_ref": false
+      },
+      "op.sphere_plane_tangency": {
+        "L1_spec_and_exec": true,
+        "L2_candidate_gen_emitted": true,
+        "L3_witness_eval_ref": false,
+        "L4_verifier_replay": false,
+        "L5_policy_v2_v3_idx": true,
+        "L6_scene3d_adapter": true,
+        "L7_bridge_pending_ref": false
+      },
+      "op.curved_solid_plane_section": {
+        "L1_spec_and_exec": true,
+        "L2_candidate_gen_emitted": true,
+        "L3_witness_eval_ref": false,
+        "L4_verifier_replay": false,
+        "L5_policy_v2_v3_idx": true,
+        "L6_scene3d_adapter": true,
+        "L7_bridge_pending_ref": false
+      }
+    },
+    "unemitted_operators_in_candidate_gen": [
+      "op.divide_segment_ratio",
+      "op.triangle_centroid",
+      "op.triangle_orthocenter",
+      "op.point_reflection",
+      "op.translate_point_by_vector",
+      "op.plane_through_point_parallel_plane",
+      "op.plane_through_point_parallel_two_lines",
+      "op.project_line_to_plane"
+    ],
+    "zero_heuristic_implemented_goals": [],
+    "goals_7layer": {
+      "angle_line_plane": {
+        "L1_supported_enum": true,
+        "L2_candidate_gen_branch": true,
+        "L3_witness_eval_impl": true,
+        "L4_heuristic_nonzero": true,
+        "L5_policy_goal_idx": true,
+        "L6_scene3d_method_family": true,
+        "L7_bridge_goal_map": true
+      },
+      "angle_lines": {
+        "L1_supported_enum": true,
+        "L2_candidate_gen_branch": true,
+        "L3_witness_eval_impl": true,
+        "L4_heuristic_nonzero": true,
+        "L5_policy_goal_idx": true,
+        "L6_scene3d_method_family": true,
+        "L7_bridge_goal_map": true
+      },
+      "angle_plane_plane": {
+        "L1_supported_enum": true,
+        "L2_candidate_gen_branch": true,
+        "L3_witness_eval_impl": true,
+        "L4_heuristic_nonzero": true,
+        "L5_policy_goal_idx": true,
+        "L6_scene3d_method_family": true,
+        "L7_bridge_goal_map": true
+      },
+      "circumscribed_sphere_radius": {
+        "L1_supported_enum": true,
+        "L2_candidate_gen_branch": true,
+        "L3_witness_eval_impl": true,
+        "L4_heuristic_nonzero": true,
+        "L5_policy_goal_idx": true,
+        "L6_scene3d_method_family": true,
+        "L7_bridge_goal_map": true
+      },
+      "circumscribed_sphere_surface_area": {
+        "L1_supported_enum": true,
+        "L2_candidate_gen_branch": true,
+        "L3_witness_eval_impl": true,
+        "L4_heuristic_nonzero": true,
+        "L5_policy_goal_idx": true,
+        "L6_scene3d_method_family": true,
+        "L7_bridge_goal_map": true
+      },
+      "circumscribed_sphere_volume": {
+        "L1_supported_enum": true,
+        "L2_candidate_gen_branch": true,
+        "L3_witness_eval_impl": true,
+        "L4_heuristic_nonzero": true,
+        "L5_policy_goal_idx": true,
+        "L6_scene3d_method_family": true,
+        "L7_bridge_goal_map": true
+      },
+      "construct_curved_section": {
+        "L1_supported_enum": true,
+        "L2_candidate_gen_branch": true,
+        "L3_witness_eval_impl": true,
+        "L4_heuristic_nonzero": true,
+        "L5_policy_goal_idx": true,
+        "L6_scene3d_method_family": true,
+        "L7_bridge_goal_map": false
+      },
+      "construct_intersection_line": {
+        "L1_supported_enum": true,
+        "L2_candidate_gen_branch": true,
+        "L3_witness_eval_impl": true,
+        "L4_heuristic_nonzero": true,
+        "L5_policy_goal_idx": true,
+        "L6_scene3d_method_family": true,
+        "L7_bridge_goal_map": true
+      },
+      "construct_point": {
+        "L1_supported_enum": true,
+        "L2_candidate_gen_branch": false,
+        "L3_witness_eval_impl": true,
+        "L4_heuristic_nonzero": true,
+        "L5_policy_goal_idx": true,
+        "L6_scene3d_method_family": true,
+        "L7_bridge_goal_map": false
+      },
+      "construct_section": {
+        "L1_supported_enum": true,
+        "L2_candidate_gen_branch": true,
+        "L3_witness_eval_impl": true,
+        "L4_heuristic_nonzero": true,
+        "L5_policy_goal_idx": true,
+        "L6_scene3d_method_family": true,
+        "L7_bridge_goal_map": true
+      },
+      "construct_sphere_plane_circle": {
+        "L1_supported_enum": true,
+        "L2_candidate_gen_branch": true,
+        "L3_witness_eval_impl": true,
+        "L4_heuristic_nonzero": true,
+        "L5_policy_goal_idx": true,
+        "L6_scene3d_method_family": true,
+        "L7_bridge_goal_map": false
+      },
+      "curved_section_area": {
+        "L1_supported_enum": true,
+        "L2_candidate_gen_branch": true,
+        "L3_witness_eval_impl": true,
+        "L4_heuristic_nonzero": true,
+        "L5_policy_goal_idx": true,
+        "L6_scene3d_method_family": true,
+        "L7_bridge_goal_map": false
+      },
+      "distance_line_plane": {
+        "L1_supported_enum": true,
+        "L2_candidate_gen_branch": true,
+        "L3_witness_eval_impl": true,
+        "L4_heuristic_nonzero": true,
+        "L5_policy_goal_idx": true,
+        "L6_scene3d_method_family": true,
+        "L7_bridge_goal_map": true
+      },
+      "distance_planes": {
+        "L1_supported_enum": true,
+        "L2_candidate_gen_branch": true,
+        "L3_witness_eval_impl": true,
+        "L4_heuristic_nonzero": true,
+        "L5_policy_goal_idx": true,
+        "L6_scene3d_method_family": true,
+        "L7_bridge_goal_map": true
+      },
+      "distance_point_line": {
+        "L1_supported_enum": true,
+        "L2_candidate_gen_branch": true,
+        "L3_witness_eval_impl": true,
+        "L4_heuristic_nonzero": true,
+        "L5_policy_goal_idx": true,
+        "L6_scene3d_method_family": true,
+        "L7_bridge_goal_map": true
+      },
+      "distance_point_plane": {
+        "L1_supported_enum": true,
+        "L2_candidate_gen_branch": true,
+        "L3_witness_eval_impl": true,
+        "L4_heuristic_nonzero": true,
+        "L5_policy_goal_idx": true,
+        "L6_scene3d_method_family": true,
+        "L7_bridge_goal_map": true
+      },
+      "distance_skew_lines": {
+        "L1_supported_enum": true,
+        "L2_candidate_gen_branch": true,
+        "L3_witness_eval_impl": true,
+        "L4_heuristic_nonzero": true,
+        "L5_policy_goal_idx": true,
+        "L6_scene3d_method_family": true,
+        "L7_bridge_goal_map": true
+      },
+      "inscribed_sphere_radius": {
+        "L1_supported_enum": true,
+        "L2_candidate_gen_branch": true,
+        "L3_witness_eval_impl": true,
+        "L4_heuristic_nonzero": true,
+        "L5_policy_goal_idx": true,
+        "L6_scene3d_method_family": true,
+        "L7_bridge_goal_map": true
+      },
+      "inscribed_sphere_surface_area": {
+        "L1_supported_enum": true,
+        "L2_candidate_gen_branch": true,
+        "L3_witness_eval_impl": true,
+        "L4_heuristic_nonzero": true,
+        "L5_policy_goal_idx": true,
+        "L6_scene3d_method_family": true,
+        "L7_bridge_goal_map": true
+      },
+      "inscribed_sphere_volume": {
+        "L1_supported_enum": true,
+        "L2_candidate_gen_branch": true,
+        "L3_witness_eval_impl": true,
+        "L4_heuristic_nonzero": true,
+        "L5_policy_goal_idx": true,
+        "L6_scene3d_method_family": true,
+        "L7_bridge_goal_map": true
+      },
+      "point_distance": {
+        "L1_supported_enum": true,
+        "L2_candidate_gen_branch": true,
+        "L3_witness_eval_impl": true,
+        "L4_heuristic_nonzero": true,
+        "L5_policy_goal_idx": true,
+        "L6_scene3d_method_family": true,
+        "L7_bridge_goal_map": true
+      },
+      "polygon_area": {
+        "L1_supported_enum": true,
+        "L2_candidate_gen_branch": true,
+        "L3_witness_eval_impl": true,
+        "L4_heuristic_nonzero": true,
+        "L5_policy_goal_idx": true,
+        "L6_scene3d_method_family": true,
+        "L7_bridge_goal_map": true
+      },
+      "section_area": {
+        "L1_supported_enum": true,
+        "L2_candidate_gen_branch": true,
+        "L3_witness_eval_impl": true,
+        "L4_heuristic_nonzero": true,
+        "L5_policy_goal_idx": true,
+        "L6_scene3d_method_family": true,
+        "L7_bridge_goal_map": true
+      },
+      "segment_length": {
+        "L1_supported_enum": true,
+        "L2_candidate_gen_branch": true,
+        "L3_witness_eval_impl": true,
+        "L4_heuristic_nonzero": true,
+        "L5_policy_goal_idx": true,
+        "L6_scene3d_method_family": true,
+        "L7_bridge_goal_map": true
+      },
+      "solid_volume": {
+        "L1_supported_enum": true,
+        "L2_candidate_gen_branch": true,
+        "L3_witness_eval_impl": true,
+        "L4_heuristic_nonzero": true,
+        "L5_policy_goal_idx": true,
+        "L6_scene3d_method_family": true,
+        "L7_bridge_goal_map": true
+      },
+      "sphere_plane_section_area": {
+        "L1_supported_enum": true,
+        "L2_candidate_gen_branch": true,
+        "L3_witness_eval_impl": true,
+        "L4_heuristic_nonzero": true,
+        "L5_policy_goal_idx": true,
+        "L6_scene3d_method_family": true,
+        "L7_bridge_goal_map": false
+      },
+      "sphere_plane_section_circumference": {
+        "L1_supported_enum": true,
+        "L2_candidate_gen_branch": true,
+        "L3_witness_eval_impl": true,
+        "L4_heuristic_nonzero": true,
+        "L5_policy_goal_idx": true,
+        "L6_scene3d_method_family": true,
+        "L7_bridge_goal_map": false
+      },
+      "sphere_plane_section_radius": {
+        "L1_supported_enum": true,
+        "L2_candidate_gen_branch": true,
+        "L3_witness_eval_impl": true,
+        "L4_heuristic_nonzero": true,
+        "L5_policy_goal_idx": true,
+        "L6_scene3d_method_family": true,
+        "L7_bridge_goal_map": false
+      },
+      "sphere_plane_tangent_point": {
+        "L1_supported_enum": true,
+        "L2_candidate_gen_branch": true,
+        "L3_witness_eval_impl": true,
+        "L4_heuristic_nonzero": true,
+        "L5_policy_goal_idx": true,
+        "L6_scene3d_method_family": true,
+        "L7_bridge_goal_map": false
+      },
+      "unsupported_goal": {
+        "L1_supported_enum": true,
+        "L2_candidate_gen_branch": false,
+        "L3_witness_eval_impl": false,
+        "L4_heuristic_nonzero": false,
+        "L5_policy_goal_idx": true,
+        "L6_scene3d_method_family": true,
+        "L7_bridge_goal_map": true
+      }
+    },
+    "local_nl_curriculum_probe": {
+      "tested": 8,
+      "local_parse_complete_count": 4,
+      "bridge_accepted_count": 4,
+      "epistemic_note": "NATURAL_LANGUAGE_CAPABILITY_PENDING where local parser yields partial/fallback; planner gains below apply to STRUCTURED_GEOMETRY_VERIFIED inputs.",
+      "cases": [
+        {
+          "id": "VI_NL_01",
+          "local_parse_status": "LOCAL_PARSE_COMPLETE",
+          "bridge_ok": true,
+          "detail": "BRIDGED_OK"
+        },
+        {
+          "id": "VI_NL_02",
+          "local_parse_status": "LOCAL_PARSE_COMPLETE",
+          "bridge_ok": true,
+          "detail": "BRIDGED_OK"
+        },
+        {
+          "id": "VI_NL_03",
+          "local_parse_status": "LOCAL_PARSE_PARTIAL",
+          "bridge_ok": false,
+          "detail": "LOCAL_PARSE_PARTIAL"
+        },
+        {
+          "id": "VI_NL_04",
+          "local_parse_status": "LOCAL_PARSE_COMPLETE",
+          "bridge_ok": true,
+          "detail": "BRIDGED_OK"
+        },
+        {
+          "id": "VI_NL_05",
+          "local_parse_status": "LOCAL_PARSE_COMPLETE",
+          "bridge_ok": true,
+          "detail": "BRIDGED_OK"
+        },
+        {
+          "id": "VI_NL_06",
+          "local_parse_status": "LOCAL_PARSE_PARTIAL",
+          "bridge_ok": false,
+          "detail": "LOCAL_PARSE_PARTIAL"
+        },
+        {
+          "id": "VI_NL_07",
+          "local_parse_status": "LOCAL_PARSE_PARTIAL",
+          "bridge_ok": false,
+          "detail": "LOCAL_PARSE_PARTIAL"
+        },
+        {
+          "id": "VI_NL_08",
+          "local_parse_status": "LOCAL_PARSE_UNSUPPORTED",
+          "bridge_ok": false,
+          "detail": "LOCAL_PARSE_UNSUPPORTED"
+        }
+      ]
+    }
+  },
+  "failure_taxonomy_16": [
+    {
+      "cat_id": "CAT_01_WITNESS_PROVENANCE_GAP",
+      "example": "MS_SH_F25_oblique_rect_prism_08",
+      "root_cause": "operators.py:2508 angle_line_plane wkeys omits src_pk when projection foot coincides with GIVEN vertex -> prune_to_goal_closure strips project_point_to_plane -> L3 strict replay fails"
+    },
+    {
+      "cat_id": "CAT_02_HEX_MULTIGOAL_BUDGET_EXHAUSTION",
+      "example": "ms_final_eval_MG_F14_regular_hex_prism_001",
+      "root_cause": "M0 cand=600 exhausted at exp=73 due to redundant lateral enumerations & zero multi-goal shared prerequisite prioritization"
+    },
+    {
+      "cat_id": "CAT_03_UNEMITTED_OPERATORS",
+      "count": 8,
+      "items": [
+        "op.divide_segment_ratio",
+        "op.triangle_centroid",
+        "op.triangle_orthocenter",
+        "op.point_reflection",
+        "op.translate_point_by_vector",
+        "op.plane_through_point_parallel_plane",
+        "op.plane_through_point_parallel_two_lines",
+        "op.project_line_to_plane"
+      ]
+    },
+    {
+      "cat_id": "CAT_04_CIRCUMSPHERE_CHAIN_GAP",
+      "root_cause": "planner.py:1670 handles inscribed sphere prerequisite for sphere_plane_* but omits circumscribed_sphere"
+    },
+    {
+      "cat_id": "CAT_05_DPL_PERP_PLANE_CUT_COMPOSITION",
+      "root_cause": "Missing compositional distance_point_line via plane_through_point_perp_line + intersect_line_plane"
+    },
+    {
+      "cat_id": "CAT_06_DIHEDRAL_PREMATURE_BREAK_AND_TWO_FACE_CUT",
+      "root_cause": "planner.py:1636 breaks after first plane1 anchor vertex and lacks clean two-face perp-plane dihedral composition"
+    },
+    {
+      "cat_id": "CAT_07_ZERO_HEURISTIC_GOAL_KINDS",
+      "count": 0,
+      "items": []
+    },
+    {
+      "cat_id": "CAT_08_NON_RECURSIVE_PENDING_PREREQ",
+      "root_cause": "planner.py:461,554 pending_prereqs stops on 1st match & only resolves single-level plane3/line3 refs"
+    },
+    {
+      "cat_id": "CAT_09_HOT_LOOP_DEFENSIVE_COPIES",
+      "root_cause": "planner.py:2547-2564 copies set(cur.relations) & dict(cur.key_to_ids) on every state pop"
+    },
+    {
+      "cat_id": "CAT_10_S2P_F3_FEATURE_SYMMETRY_TIE",
+      "root_cause": "Equal-score symmetric candidates in 133d/141d tie-break by candidate insertion order"
+    },
+    {
+      "cat_id": "CAT_11_EXPERIENCE_DOMAIN_SKEW",
+      "root_cause": "Historical V5/MS-V1 training trajectories lack compositional/circumscribed/parallel-plane/deep 9+ chains"
+    },
+    {
+      "cat_id": "CAT_12_PREMATURE_CLIPPED_CONIC_REFUSAL",
+      "root_cause": "Elliptic/hyperbolic sections on cone/cylinder correctly refused (`UNSUPPORTED_CLIPPED_OR_OPEN_CONIC`, e.g. MSEVAL_H2_CONE_EL)"
+    },
+    {
+      "cat_id": "CAT_13_RADICAL_DOMAIN_OVERFLOW_ON_DEEP_PROJECTION",
+      "root_cause": "Large non-axis oblique normals + chained segment projections square coordinates past MAX_RADICAL_VALUE=10^12"
+    },
+    {
+      "cat_id": "CAT_14_PROOF_GRAPH_REDUNDANCY",
+      "root_cause": "Multi-step explorations benefit from dependency-preserving unused-branch/duplicate simplification + explainability tags"
+    },
+    {
+      "cat_id": "CAT_15_H2_CHORD_RENDER_APPROXIMATION_ABSENCE",
+      "root_cause": "H2_CONE_APEX_IRR_CHORD carries exact_radical_witness & render='non_visual' without optional additive render approximation"
+    },
+    {
+      "cat_id": "CAT_16_LOCAL_NL_PARSE_FALLBACK_BOUND",
+      "root_cause": "Deterministic local Vietnamese parser covers strict grammar subsets; complex NL prompts require Gemini/SLM extraction"
+    }
+  ],
+  "baseline_m0_profiles_non_heldout": {
+    "Prospective_75": {
+      "cohort": "Prospective_75",
+      "total_items": 75,
+      "positive_total": 75,
+      "positive_solved": 75,
+      "negative_total": 0,
+      "negative_refused": 0,
+      "false_served_ids": [],
+      "status_counts": {
+        "GOAL_VERIFIED": 75
+      },
+      "mean_expanded_solved": 21.03,
+      "phase_ms_totals": {},
+      "outer_wall_ms": 3455.6,
+      "unsolved_cases": []
+    },
+    "S2_48": {
+      "cohort": "S2_48",
+      "total_items": 48,
+      "positive_total": 34,
+      "positive_solved": 34,
+      "negative_total": 14,
+      "negative_refused": 14,
+      "false_served_ids": [],
+      "status_counts": {
+        "GOAL_VERIFIED": 34,
+        "MISSING_PRECONDITION": 6,
+        "DEGENERATE_CONSTRUCTION": 4,
+        "CONTRADICTORY_CONSTRAINTS": 3,
+        "UNSUPPORTED_OPERATOR": 1
+      },
+      "mean_expanded_solved": 26.38,
+      "phase_ms_totals": {},
+      "outer_wall_ms": 2244.68,
+      "unsolved_cases": []
+    },
+    "ms_final_eval": {
+      "cohort": "ms_final_eval",
+      "total_items": 105,
+      "positive_total": 105,
+      "positive_solved": 103,
+      "negative_total": 0,
+      "negative_refused": 0,
+      "false_served_ids": [],
+      "status_counts": {
+        "GOAL_VERIFIED": 103,
+        "SEARCH_RESOURCE_LIMIT": 1,
+        "UNSUPPORTED_OPERATOR": 1
+      },
+      "mean_expanded_solved": 23.16,
+      "phase_ms_totals": {},
+      "outer_wall_ms": 6674.56,
+      "unsolved_cases": [
+        {
+          "case_id": "ms_final_eval_MG_F14_regular_hex_prism_001",
+          "status": "SEARCH_RESOURCE_LIMIT",
+          "failure_code": "SEARCH_RESOURCE_LIMIT",
+          "detail": "Exceeded expansion/operator budget (expanded=73, ops=600).",
+          "expanded": 73,
+          "candidates": null
+        },
+        {
+          "case_id": "MSEVAL_H2_CONE_EL",
+          "status": "UNSUPPORTED_OPERATOR",
+          "failure_code": "UNSUPPORTED_CLIPPED_OR_OPEN_CONIC",
+          "detail": "CURVED_ELLIPSE_CROSSES_CAP: hình nón: elip BỊ ĐÁY CẮT — giao tuyến khi ấy không còn là một elip đầy đủ mà là cung elip ghép cung tròn, thứ phiên bản này không biểu diễn được. (K − q·ν²) = 208/75, cần ≥ 0 và bình phương ≥ 4096/225.",
+          "expanded": 1,
+          "candidates": null
+        }
+      ]
+    },
+    "ms_structural_holdout": {
+      "cohort": "ms_structural_holdout",
+      "total_items": 36,
+      "positive_total": 36,
+      "positive_solved": 35,
+      "negative_total": 0,
+      "negative_refused": 0,
+      "false_served_ids": [],
+      "status_counts": {
+        "GOAL_VERIFIED": 35,
+        "NO_PLAN_FOUND_WITHIN_BUDGET": 1
+      },
+      "mean_expanded_solved": 16.0,
+      "phase_ms_totals": {},
+      "outer_wall_ms": 950.46,
+      "unsolved_cases": [
+        {
+          "case_id": "MS_SH_F25_oblique_rect_prism_08",
+          "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+          "failure_code": "UNVERIFIED_CONSTRUCTION",
+          "detail": "Goal 'n_goal_1' independent L3 witness replay failed: re_eval=None vs claimed='cos²=34/59'.",
+          "expanded": 6,
+          "candidates": null
+        }
+      ]
+    },
+    "ad_fresh_representative": {
+      "cohort": "ad_fresh_representative",
+      "total_items": 100,
+      "positive_total": 90,
+      "positive_solved": 90,
+      "negative_total": 10,
+      "negative_refused": 10,
+      "false_served_ids": [],
+      "status_counts": {
+        "GOAL_VERIFIED": 90,
+        "DEGENERATE_CONSTRUCTION": 5,
+        "CONTRADICTORY_CONSTRAINTS": 2,
+        "UNSUPPORTED_OPERATOR": 3
+      },
+      "mean_expanded_solved": 13.19,
+      "phase_ms_totals": {},
+      "outer_wall_ms": 2327.0,
+      "unsolved_cases": []
+    },
+    "ad_fresh_hard": {
+      "cohort": "ad_fresh_hard",
+      "total_items": 42,
+      "positive_total": 42,
+      "positive_solved": 42,
+      "negative_total": 0,
+      "negative_refused": 0,
+      "false_served_ids": [],
+      "status_counts": {
+        "GOAL_VERIFIED": 42
+      },
+      "mean_expanded_solved": 36.14,
+      "phase_ms_totals": {},
+      "outer_wall_ms": 2552.99,
+      "unsolved_cases": []
+    },
+    "agci_train": {
+      "cohort": "agci_train",
+      "total_items": 100,
+      "positive_total": 100,
+      "positive_solved": 91,
+      "negative_total": 0,
+      "negative_refused": 0,
+      "false_served_ids": [],
+      "status_counts": {
+        "GOAL_VERIFIED": 91,
+        "NO_PLAN_FOUND_WITHIN_BUDGET": 9
+      },
+      "mean_expanded_solved": 13.55,
+      "phase_ms_totals": {},
+      "outer_wall_ms": 3690.23,
+      "unsolved_cases": [
+        {
+          "case_id": "AGCI_TR_RPR_049",
+          "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+          "failure_code": "UNVERIFIED_CONSTRUCTION",
+          "detail": "Goal 'n_goal_1' independent L3 witness replay failed: re_eval=None vs claimed='cos²=5041/8762'.",
+          "expanded": 6,
+          "candidates": null
+        },
+        {
+          "case_id": "AGCI_TR_CSPH_00",
+          "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+          "failure_code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+          "detail": "Exhausted search frontier without finding a verified witness plan.",
+          "expanded": 2,
+          "candidates": null
+        },
+        {
+          "case_id": "AGCI_TR_CSPH_01",
+          "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+          "failure_code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+          "detail": "Exhausted search frontier without finding a verified witness plan.",
+          "expanded": 2,
+          "candidates": null
+        },
+        {
+          "case_id": "AGCI_TR_CSPH_02",
+          "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+          "failure_code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+          "detail": "Exhausted search frontier without finding a verified witness plan.",
+          "expanded": 2,
+          "candidates": null
+        },
+        {
+          "case_id": "AGCI_TR_CSPH_03",
+          "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+          "failure_code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+          "detail": "Exhausted search frontier without finding a verified witness plan.",
+          "expanded": 2,
+          "candidates": null
+        },
+        {
+          "case_id": "AGCI_TR_CSPH_04",
+          "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+          "failure_code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+          "detail": "Exhausted search frontier without finding a verified witness plan.",
+          "expanded": 2,
+          "candidates": null
+        },
+        {
+          "case_id": "AGCI_TR_CSPH_05",
+          "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+          "failure_code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+          "detail": "Exhausted search frontier without finding a verified witness plan.",
+          "expanded": 2,
+          "candidates": null
+        },
+        {
+          "case_id": "AGCI_TR_CSPH_06",
+          "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+          "failure_code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+          "detail": "Exhausted search frontier without finding a verified witness plan.",
+          "expanded": 2,
+          "candidates": null
+        },
+        {
+          "case_id": "AGCI_TR_CSPH_07",
+          "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+          "failure_code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+          "detail": "Exhausted search frontier without finding a verified witness plan.",
+          "expanded": 2,
+          "candidates": null
+        }
+      ]
+    },
+    "agci_dev": {
+      "cohort": "agci_dev",
+      "total_items": 40,
+      "positive_total": 40,
+      "positive_solved": 31,
+      "negative_total": 0,
+      "negative_refused": 0,
+      "false_served_ids": [],
+      "status_counts": {
+        "GOAL_VERIFIED": 31,
+        "NO_PLAN_FOUND_WITHIN_BUDGET": 9
+      },
+      "mean_expanded_solved": 8.87,
+      "phase_ms_totals": {},
+      "outer_wall_ms": 1013.82,
+      "unsolved_cases": [
+        {
+          "case_id": "AGCI_DEV_SHF25_00",
+          "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+          "failure_code": "UNVERIFIED_CONSTRUCTION",
+          "detail": "Goal 'n_goal_1' independent L3 witness replay failed: re_eval=None vs claimed='cos²=5041/9266'.",
+          "expanded": 6,
+          "candidates": null
+        },
+        {
+          "case_id": "AGCI_DEV_SHF25_01",
+          "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+          "failure_code": "UNVERIFIED_CONSTRUCTION",
+          "detail": "Goal 'n_goal_1' independent L3 witness replay failed: re_eval=None vs claimed='cos²=5625/10114'.",
+          "expanded": 6,
+          "candidates": null
+        },
+        {
+          "case_id": "AGCI_DEV_SHF25_02",
+          "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+          "failure_code": "UNVERIFIED_CONSTRUCTION",
+          "detail": "Goal 'n_goal_1' independent L3 witness replay failed: re_eval=None vs claimed='cos²=5929/11258'.",
+          "expanded": 6,
+          "candidates": null
+        },
+        {
+          "case_id": "AGCI_DEV_SHF25_03",
+          "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+          "failure_code": "UNVERIFIED_CONSTRUCTION",
+          "detail": "Goal 'n_goal_1' independent L3 witness replay failed: re_eval=None vs claimed='cos²=6889/12818'.",
+          "expanded": 6,
+          "candidates": null
+        },
+        {
+          "case_id": "AGCI_DEV_SHF25_04",
+          "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+          "failure_code": "UNVERIFIED_CONSTRUCTION",
+          "detail": "Goal 'n_goal_1' independent L3 witness replay failed: re_eval=None vs claimed='cos²=8649/14890'.",
+          "expanded": 6,
+          "candidates": null
+        },
+        {
+          "case_id": "AGCI_DEV_CSPH_00",
+          "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+          "failure_code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+          "detail": "Exhausted search frontier without finding a verified witness plan.",
+          "expanded": 2,
+          "candidates": null
+        },
+        {
+          "case_id": "AGCI_DEV_CSPH_01",
+          "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+          "failure_code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+          "detail": "Exhausted search frontier without finding a verified witness plan.",
+          "expanded": 2,
+          "candidates": null
+        },
+        {
+          "case_id": "AGCI_DEV_CSPH_02",
+          "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+          "failure_code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+          "detail": "Exhausted search frontier without finding a verified witness plan.",
+          "expanded": 2,
+          "candidates": null
+        },
+        {
+          "case_id": "AGCI_DEV_CSPH_03",
+          "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+          "failure_code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+          "detail": "Exhausted search frontier without finding a verified witness plan.",
+          "expanded": 2,
+          "candidates": null
+        }
+      ]
+    }
+  }
+}

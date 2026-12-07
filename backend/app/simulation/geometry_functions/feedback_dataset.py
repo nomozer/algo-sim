@@ -37,14 +37,23 @@ MODEL_STATUS = "MODEL_NOT_TRAINED"
 FEEDBACK_ACCEPTANCE_STATES: tuple[str, ...] = (
     "PENDING_VERIFICATION",
     "GEOMETRY_VERIFIED",
+    "EXPLORATORY_PREMISE_MUTATED",
     "USER_APPROVED",
     "REJECTED",
     "TRAINING_ELIGIBLE",
 )
 DATASET_ELIGIBILITY_STATES: tuple[str, ...] = (
     "INELIGIBLE",
+    "INELIGIBLE_PREMISE_MUTATED",
     "ELIGIBLE",
     "CONFLICT_QUARANTINED",
+)
+EDIT_SEMANTIC_CLASSES: tuple[str, ...] = (
+    "METHOD_EQUIVALENT_VALID",
+    "REDUNDANT_OR_NON_MINIMAL_VALID",
+    "GEOMETRICALLY_INVALID_REFUSED",
+    "PREMISE_MUTATING_EXPLORATORY",
+    "STUDENT_OR_UNAUTHORIZED_DENIED",
 )
 
 
@@ -112,6 +121,40 @@ def _is_verified_validation_and_execution(
     )
 
 
+def classify_edit_semantic_class(
+    *,
+    validation_result: dict[str, Any] | None,
+    execution_result: dict[str, Any] | None,
+    equivalence_info: dict[str, Any] | None = None,
+    explicit_class: str | None = None,
+) -> tuple[str, str, str]:
+    """Classify an attempted edit into (edit_semantic_class, acceptance_status, dataset_eligibility)."""
+    passed = _is_verified_validation_and_execution(validation_result, execution_result)
+    if not passed:
+        cls = explicit_class if explicit_class in EDIT_SEMANTIC_CLASSES else "GEOMETRICALLY_INVALID_REFUSED"
+        return cls, "REJECTED", "INELIGIBLE"
+    exe = execution_result if isinstance(execution_result, dict) else {}
+    val = validation_result if isinstance(validation_result, dict) else {}
+    eq = (
+        equivalence_info
+        if isinstance(equivalence_info, dict)
+        else (exe.get("equivalence_info") if isinstance(exe.get("equivalence_info"), dict) else {})
+    )
+    cls_hint = str(eq.get("change_classification") or val.get("change_classification") or "")
+    is_equiv = eq.get("geometrically_equivalent")
+    if is_equiv is False or cls_hint == "GEOMETRY_MUTATED":
+        return (
+            "PREMISE_MUTATING_EXPLORATORY",
+            "EXPLORATORY_PREMISE_MUTATED",
+            "INELIGIBLE_PREMISE_MUTATED",
+        )
+    if explicit_class in EDIT_SEMANTIC_CLASSES:
+        return explicit_class, "GEOMETRY_VERIFIED", "INELIGIBLE"
+    if val.get("non_minimal") or exe.get("non_minimal"):
+        return "REDUNDANT_OR_NON_MINIMAL_VALID", "GEOMETRY_VERIFIED", "INELIGIBLE"
+    return "METHOD_EQUIVALENT_VALID", "GEOMETRY_VERIFIED", "INELIGIBLE"
+
+
 def record_step_feedback_attempt(
     db: Session,
     *,
@@ -128,10 +171,20 @@ def record_step_feedback_attempt(
     registry_operations: list[str],
     validation_result: dict[str, Any],
     execution_result: dict[str, Any],
+    equivalence_info: dict[str, Any] | None = None,
+    edit_semantic_class: str | None = None,
 ) -> VerifiedStepFeedbackRecord:
-    """Persist structured feedback with initial GEOMETRY_VERIFIED or REJECTED status."""
-    passed = _is_verified_validation_and_execution(validation_result, execution_result)
-    acceptance = "GEOMETRY_VERIFIED" if passed else "REJECTED"
+    """Persist structured feedback with strict premise-mutation isolation."""
+    exe_payload = dict(execution_result or {})
+    if equivalence_info is not None and "equivalence_info" not in exe_payload:
+        exe_payload["equivalence_info"] = equivalence_info
+    sem_cls, acceptance, eligibility = classify_edit_semantic_class(
+        validation_result=validation_result,
+        execution_result=exe_payload,
+        equivalence_info=equivalence_info,
+        explicit_class=edit_semantic_class,
+    )
+    exe_payload["edit_semantic_class"] = sem_cls
     row = VerifiedStepFeedbackRecord(
         feedback_id=f"fb-{uuid.uuid4().hex[:16]}",
         revision_id=revision_id,
@@ -146,9 +199,9 @@ def record_step_feedback_attempt(
         dependency_context_json=json.dumps(dependency_context, ensure_ascii=False, sort_keys=True),
         registry_operations_json=json.dumps(list(registry_operations), ensure_ascii=False),
         validation_result_json=json.dumps(validation_result, ensure_ascii=False, sort_keys=True),
-        execution_result_json=json.dumps(execution_result, ensure_ascii=False, sort_keys=True),
+        execution_result_json=json.dumps(exe_payload, ensure_ascii=False, sort_keys=True),
         user_acceptance_status=acceptance,
-        dataset_eligibility="INELIGIBLE",
+        dataset_eligibility=eligibility,
         schema_version=STEP_FEEDBACK_SCHEMA_VERSION,
         created_at=_now(),
         updated_at=_now(),
@@ -183,13 +236,32 @@ def approve_step_feedback(
     val = json.loads(row.validation_result_json or "{}")
     exe = json.loads(row.execution_result_json or "{}")
     geom_ok = _is_verified_validation_and_execution(val, exe)
+    eq = exe.get("equivalence_info") if isinstance(exe.get("equivalence_info"), dict) else {}
+    premise_mutated = (
+        row.user_acceptance_status == "EXPLORATORY_PREMISE_MUTATED"
+        or row.dataset_eligibility == "INELIGIBLE_PREMISE_MUTATED"
+        or exe.get("edit_semantic_class") == "PREMISE_MUTATING_EXPLORATORY"
+        or eq.get("geometrically_equivalent") is False
+        or str(eq.get("change_classification") or val.get("change_classification") or "") == "GEOMETRY_MUTATED"
+    )
 
     if approved and not geom_ok:
         raise ValueError(
             "CANNOT_APPROVE_FAILED_GEOMETRY: Không thể duyệt bản sửa bước chưa vượt qua kiểm chứng hình học."
         )
 
-    if not approved:
+    if premise_mutated:
+        if approved and promote_to_training:
+            raise ValueError(
+                "CANNOT_PROMOTE_PREMISE_MUTATING_EDIT: Bản sửa đổi làm thay đổi giả thiết chỉ dùng khám phá và không bao giờ được đưa vào tập huấn luyện."
+            )
+        if not approved:
+            row.user_acceptance_status = "REJECTED"
+            row.dataset_eligibility = "INELIGIBLE_PREMISE_MUTATED"
+        else:
+            row.user_acceptance_status = "EXPLORATORY_PREMISE_MUTATED"
+            row.dataset_eligibility = "INELIGIBLE_PREMISE_MUTATED"
+    elif not approved:
         row.user_acceptance_status = "REJECTED"
         row.dataset_eligibility = "INELIGIBLE"
     elif promote_to_training:
@@ -230,11 +302,24 @@ def export_step_feedback_dataset(db: Session) -> dict[str, Any]:
         select(VerifiedStepFeedbackRecord).order_by(VerifiedStepFeedbackRecord.id.asc())
     ).scalars().all()
 
+    def _is_premise_mutated_row(r: VerifiedStepFeedbackRecord) -> bool:
+        if r.dataset_eligibility == "INELIGIBLE_PREMISE_MUTATED" or r.user_acceptance_status == "EXPLORATORY_PREMISE_MUTATED":
+            return True
+        exe_d = json.loads(r.execution_result_json or "{}")
+        val_d = json.loads(r.validation_result_json or "{}")
+        eq_d = exe_d.get("equivalence_info") if isinstance(exe_d.get("equivalence_info"), dict) else {}
+        return (
+            exe_d.get("edit_semantic_class") == "PREMISE_MUTATING_EXPLORATORY"
+            or eq_d.get("geometrically_equivalent") is False
+            or str(eq_d.get("change_classification") or val_d.get("change_classification") or "") == "GEOMETRY_MUTATED"
+        )
+
     eligible_rows = [
         r
         for r in rows
         if r.user_acceptance_status == "TRAINING_ELIGIBLE"
         and r.dataset_eligibility == "ELIGIBLE"
+        and not _is_premise_mutated_row(r)
     ]
 
     # Contradiction detection: same (problem_group_key, corrected_step_norm) producing different intent signatures

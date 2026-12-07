@@ -205,6 +205,95 @@
 - `CORRECTED_BY` = AXO_SESSION1_MODEL1_CAPABILITY_SYNC
 - `VERIFICATION` = MODEL1_PHASE4_EXPERIMENT_RESULTS.json; GEOMETRY_SEMANTIC_CAPABILITY_MATRIX.json; run.json
 - `LIMITATIONS` = Phase 5 records the correct positive-probe denominator and adjudicates the four historical construction-only EMPTY_ANSWERS flags.
+## WAVE_ID = AXO_SS2_CPPFV
+
+- `RUN_ID` = construction-presentation-policy-final-validation
+- `REPORT` = docs/evaluation/geometry/runs/construction-presentation-policy-final-validation/FINAL_MASTER_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/construction-presentation-policy-final-validation
+- `START_BASE` = 7ded6e49400a110c969a763781a678a557bc57a5 (SS2 WT-01 `feat/geometry-model2-development`, GCRPQ baseline)
+- `CODE_COMMIT` = pending-cppfv-ss2-local-commit (`git_diff_app_src_sha256=724a86b4e0d83eab86d8b33243e0f6b7c5136da8949a02fe9c21155654e85053`, locked before internal holdout eval, 0 post-holdout product edits)
+- `CLASSIFICATION` = GENERALIZED_PRESENTATION_POLICY + THREE_TIER_LANGUAGE + DAG_MULTI_GOAL_FOLDING + AUXILIARY_LIFECYCLE + VALIDATOR_19_INVARIANTS + CHROMIUM_86_VISUAL_ACCEPTANCE
+- `PRODUCT_CHANGE` = YES (`AXO_VACL_MODE = "off"`, `CACHE_VERSION = "166"`, `DEFAULT_SEARCH_ENGINE = "optimized"`, `DEFAULT_MODEL2_POLICY_PROFILE = "v5_shipped"`, frozen `Rel98` `efc30dde...` & `operator_contract_hash_v2 = be5d09cbf387319c` intact; 3-tier non-paraphrase language normalization, DAG multi-goal readout folding preserving standalone OBSERVATION, generalized auxiliary visibility lifecycle & dihedral witness suppression, 19-invariant validator)
+- `MODEL_REQUEST_COUNT` = 0 external (0 Gemini calls, `$0.00` spend; exact kernel, Headless Chromium SwiftShader & local ASGI step-editor worker only)
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = FINAL_MASTER_REPORT.md; PRESENTATION_POLICY_QUALIFICATION.json; OWNER_VISUAL_REVIEW_GUIDE.md; COORDINATED_INTEGRATION_HANDOFF.md; SCREENSHOT_MANIFEST.json; run.json; SHA256SUMS.txt; preregistered/{internal_holdout_set,tested_source_identity}.json; tools/{cppfv_common,run_cppfv_eval,render_cppfv_chromium,compose_cppfv_visuals,reproduce_cppfv}.{py,mjs}; visual/*.png (19 PNGs, 6.308 MiB)
+- `LIMITATIONS` = INTERNAL_HOLDOUT_NOT_PASSED (internal_holdout_20: 17/17 positive L4/continuity/provenance/multiplan/19-check-validator/editability & 3/3 negative fail-closed, 16/17 strict automated due to pre-existing validate_projected_student_bundle ctx_only regex false positive on Step 0 INIT given premise MQ=4a matching q1='4a' in CPPFV_IH_09_SKEW_MULTIPLAN with 0 UI/step 1-4 leaks and product frozen post-holdout per section 9.3; not_claimed_as_external_validation=true); REGRESSION_33_PASSED=33/33 (MISSING_GOAL preserved on P10V-6); DIAGNOSTIC_OLD_BLIND=14/14 pos + 2/2 neg (closing BLIND_04/08/09 multi-goal); OFFICIAL_SAMPLES_VALIDATOR=22/22 (legacy snapshots lack coordinate_frame_id & point_provenance); VALIDATOR_19_MEDIAN_MS=1.066 (p95=2.103, max=7.149 across 64 cases); CHROMIUM_WEBGL=86/86 (0 console/page errors, 10/10 behavioral proofs incl. diff_back=0.0 across 4 families, Teacher Step Editor + Student HTTP 403); FRONTEND_GEOMETRY_VITEST=102/102 (1432/1432) + build clean; BACKEND_14_SUITES=106 passed, 2 deselected (@pytest.mark.postgres; test_session2_learnable_policy_and_closure.py:250 pre-existing 7ded6e4940 raw PSG period logged separately); UI_FALLBACK_SUBTITLE_AND_IH17_BADGE_NOTES_LOGGED=true; CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED=true; UI_REDESIGN_DEFERRED_TO_INTEGRATION=true; OWNER_VISUAL_REVIEW_PENDING=true; OWNER_INTEGRATION_APPROVAL_PENDING=true; CANDIDATE_167_CREATED=false; PRODUCTION_DEPLOYMENT_VERIFIED=false; INDEPENDENT_H1_VALIDATED=false
+
+## WAVE_ID = AXO_SS2_GCRPQ
+
+- `RUN_ID` = generalized-construction-reliability-pedagogical-qualification
+- `REPORT` = docs/evaluation/geometry/runs/generalized-construction-reliability-pedagogical-qualification/FINAL_MASTER_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/generalized-construction-reliability-pedagogical-qualification
+- `START_BASE` = 96f940810841467df06950a2bed25a6c2897d6b6 (SS2 WT-01 `feat/geometry-model2-development`, CRPF baseline)
+- `CODE_COMMIT` = pending-gcrpq-ss2-local-commit (`git_diff_app_src_sha256=4dfbc6fcf0da787e8e147b657bd1cda6e811220a2e15d450ba69a8155a5af9d1`, locked before blind eval, 0 post-blind code edits)
+- `CLASSIFICATION` = GENERALIZED_ROOT_CAUSE_FIXES + RUNTIME_VALIDATOR_11_INVARIANTS + BLIND_16_QUALIFICATION + CHROMIUM_69_VISUAL_ACCEPTANCE + TEACHER_PREMISE_ISOLATION
+- `PRODUCT_CHANGE` = YES (`AXO_VACL_MODE = "off"`, `CACHE_VERSION = "166"`, `DEFAULT_SEARCH_ENGINE = "optimized"`, `DEFAULT_MODEL2_POLICY_PROFILE = "v5_shipped"`, frozen `Rel98` `efc30dde...` intact; word-boundary unit inference, orphan computation-point exclusion, cone/dihedral exact witnesses, 3-level copy dedup, exact rational solid-face/lifecycle flags, 11-invariant validator, 5-way feedback DB isolation)
+- `MODEL_REQUEST_COUNT` = 0 external (0 Gemini calls, `$0.00` spend; exact kernel, Headless Chromium SwiftShader & local ASGI step-editor worker only)
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = FINAL_MASTER_REPORT.md; GENERALIZED_CAPABILITY_AND_ROOT_CAUSE_MATRIX.json; CONSTRUCTION_SEMANTIC_AND_VISIBILITY_QUALIFICATION.json; GENERALIZATION_AND_VALIDATOR_QUALIFICATION_REPORT.json; OWNER_VISUAL_REVIEW_GUIDE.md; COORDINATED_INTEGRATION_HANDOFF.md; SCREENSHOT_MANIFEST.json; SHA256SUMS.txt; run.json; receipts/{cycle0_preflight_receipt,tested_source_identity,regression_33_after_summary,blind_16_qualification_results,official_22_samples_audit,validator_overhead_benchmark,learning_safety_receipt,test_execution_receipt,cleanup_receipt}.json; tools/reproduce_gcrpq.py
+- `LIMITATIONS` = INDEPENDENT_QUALIFICATION_NOT_PASSED (blind_strict=13/16: 11/14 positive + 2/2 negative DEGENERATE_CONSTRUCTION; blind_hard_math_and_safety=16/16 with 14/14 GOAL_VERIFIED 20.0/20 rubric; 3/14 multi-goal cases BLIND_04/08/09 failed validator check #8 REDUNDANT_TRAILING_MEASURE_STEP on 2nd goal OBSERVATION step without post-blind tuning); REGRESSION_PASSED=33/33 (MISSING_GOAL preserved on P10V-6); OFFICIAL_SAMPLES_AUDITED=22/22 (0 'Kết luận mục tiêu'); MUTATION_DETECTION=14/14; VALIDATOR_MEDIAN_OVERHEAD_MS=0.911 (mean=1.083ms, 3.695% of compile); CHROMIUM_WEBGL=69/69 (0 console/page errors, diff_restored=0.0, Teacher live edit + DB INELIGIBLE_PREMISE_MUTATED + Student HTTP 403); FRONTEND_GEOMETRY_VITEST=101/101 (1430/1430) + build clean; BACKEND_10_SUITES=83 passed, 2 deselected (@pytest.mark.postgres); CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED=true; UI_REDESIGN_DEFERRED_TO_INTEGRATION=true; OWNER_VISUAL_REVIEW_PENDING=true; OWNER_INTEGRATION_APPROVAL_PENDING=true; CANDIDATE_167_CREATED=false; PRODUCTION_DEPLOYMENT_VERIFIED=false; INDEPENDENT_H1_VALIDATED=false
+
+## WAVE_ID = AXO_SS2_CRPF
+
+- `RUN_ID` = construction-reasoning-pedagogical-fidelity
+- `REPORT` = docs/evaluation/geometry/runs/construction-reasoning-pedagogical-fidelity/FINAL_MASTER_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/construction-reasoning-pedagogical-fidelity
+- `START_BASE` = 9a7c73c5e11d100fd9c48d951cfd7ba3a0f86099 (SS2 WT-01 `feat/geometry-model2-development`, UCPFSQ baseline)
+- `CODE_COMMIT` = pending-crpf-ss2-local-commit (`backend/app/simulation/construction/{educational_presentation,graph,presentation_adapter}.py`, `frontend/src/simulations/domains/geometry/{scene3d-view.tsx,axo-ui-ux-and-pedagogical-presentation-audit.test.tsx}`, `backend/tests/{test_crpf_point_provenance_and_pedagogy.py,geometry/test_session2_learnable_policy_and_closure.py}`)
+- `CLASSIFICATION` = POINT_PROVENANCE + CONSTRUCTION_REASONING_PEDAGOGY + D4_SOURCE_FIDELITY + WORKSTREAM_G2_SPHERE_TIMELINE + CHROMIUM_55_GENERALIZATION
+- `PRODUCT_CHANGE` = YES (`AXO_VACL_MODE = "off"`, `CACHE_VERSION = "166"`, `DEFAULT_SEARCH_ENGINE = "optimized"`, `DEFAULT_MODEL2_POLICY_PROFILE = "v5_shipped"`, frozen `Rel98` `efc30dde...` intact; unified proof/frame coordinate lookup, point_provenance & interior base-edge 3-perp witness, skew_check phase wording, D4 label preservation, Workstream G2 4-beat sphere timeline + transient radius guide)
+- `MODEL_REQUEST_COUNT` = 0 external (0 Gemini calls, `$0.00` spend; exact kernel, Headless Chromium SwiftShader & local ASGI step-editor worker only)
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = FINAL_MASTER_REPORT.md; POINT_PROVENANCE_AND_CONSTRUCTION_REASONING_REPORT.json; PEDAGOGICAL_STEP_QUALITY_AND_GENERALIZATION_REPORT.json; OWNER_VISUAL_REVIEW_GUIDE.md; COORDINATED_INTEGRATION_HANDOFF.md; SCREENSHOT_MANIFEST.json; SHA256SUMS.txt; run.json; receipts/cycle0_preflight_receipt.json; receipts/source_change_manifest.json; receipts/test_receipts.json; receipts/cleanup_receipt.json; tools/reproduce_crpf.py
+- `LIMITATIONS` = GENERATED_AND_GENERALIZATION_RUBRIC=33/33 (21 UCPFSQ + 12 generalization, 20.0/20, L4 strict_node_replay=True, 0 boilerplate/ID leaks/answer leaks); OFFICIAL_SAMPLES_AUDITED=22/22 (0 boilerplate); CHROMIUM_WEBGL=55/55 (0 console/page errors, 46 curated proofs + 6 contact sheets visually verified, wall-clock sphere 4-beat telemetry & Student HTTP 403 RBAC + Teacher live step editing verified); MISSING_GOAL_BOUNDARY_PRESERVED=true; CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED=true; UI_REDESIGN_DEFERRED_TO_INTEGRATION=true; OWNER_VISUAL_REVIEW_PENDING=true; OWNER_INTEGRATION_APPROVAL_PENDING=true; CANDIDATE_167_CREATED=false; PRODUCTION_DEPLOYMENT_VERIFIED=false; INDEPENDENT_H1_VALIDATED=false
+
+## WAVE_ID = AXO_SS2_UCPFSQ
+
+- `RUN_ID` = unified-construction-presentation-final-ss2-qualification
+- `REPORT` = docs/evaluation/geometry/runs/unified-construction-presentation-final-ss2-qualification/FINAL_MASTER_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/unified-construction-presentation-final-ss2-qualification
+- `START_BASE` = c1183d7f1702e94335301cfefe5799164103ae9c (SS2 WT-01 `feat/geometry-model2-development`, CPSEQ ancestor `28b0d933a92c3d0a899826cdff7d6ab0ae5faf54`)
+- `CODE_COMMIT` = pending-ucp-ss2-local-commit (`educational_presentation.py`, `graph.py`, `presentation_adapter.py`, `construction_continuity.py`, `vacl/{schema,edit_bridge,curator,preference_bridge,trainer}.py`, `frontend/src/components/{ConstructionPlanSwitcher,SimulationWorkspace}.tsx`, `frontend/src/simulations/domains/geometry/{scene3d-model,scene3d-semantic-policy,scene3d-view,scene3d-auxiliary,scene3d-camera,Scene3DExplorer}`, `frontend/src/styles/global.css`)
+- `CLASSIFICATION` = UNIFIED_EDUCATIONAL_PRESENTATION + CHROMIUM_43_VISUAL_QUALIFICATION + INLINE_SWITCHER_AND_CLEAN_UI + VACL_DIAGNOSIS_AND_ELIGIBILITY_CLARIFICATION + HISTORICAL_FREEZE_RECONCILIATION
+- `PRODUCT_CHANGE` = YES (`AXO_VACL_MODE = "off"`, `CACHE_VERSION = "166"`, `DEFAULT_SEARCH_ENGINE = "optimized"`, `DEFAULT_MODEL2_POLICY_PROFILE = "v5_shipped"`, frozen `Rel98` `efc30dde...` intact; upright pyramids, single-step sphere, reversible circumsphere auxiliary hiding, selective `Xem giải thích`, compact inline `Cách 1/N`, removed `#dock-goal-summary`, VACL eligibility split & optional `proximal_anchored` trainer)
+- `MODEL_REQUEST_COUNT` = 0 external (0 Gemini calls, `$0.00` spend; exact kernel, Headless Chromium SwiftShader & local 98D linear Rel98 diagnosis only)
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = FINAL_MASTER_REPORT.md; UNIFIED_PRESENTATION_AND_VISIBILITY_REPORT.json; SAMPLE_AND_GENERATED_VISUAL_QUALIFICATION_REPORT.json; STEP_CONTENT_EDITOR_AND_RBAC_REPORT.json; VACL_FINAL_QUALIFICATION_REPORT.json; OWNER_VISUAL_REVIEW_GUIDE.md; COORDINATED_INTEGRATION_HANDOFF.md; run.json; SCREENSHOT_MANIFEST.json; SHA256SUMS.txt; receipts/cycle0_preflight_receipt.json; receipts/historical_baseline_reconciliation.json; receipts/cleanup_receipt.json
+- `LIMITATIONS` = GENERATED_RUBRIC_MEAN=20.0/20 (21/21, L0-L4 strict_node_replay=True, 0 boilerplate/ID leaks); OFFICIAL_SAMPLES_AUDITED=22/22 (0 boilerplate); CHROMIUM_WEBGL=43/43 (0 console/page errors Student, 0 #dock-goal-summary, 0 student pencils, desktop/mobile switcher + reversible hiding + Teacher Step Editor live verified); MISSING_GOAL_BOUNDARY_PRESERVED=true; CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED (Adam zero-moment reset L2=1.5813 diagnosed vs proximal_anchored L2=0.0179 with 0/208 solve regressions and 0 answer mismatches, development_185 already saturated under Rel98 50/54 vs 50/54 blind_solved_delta=0 so Rel98 retained untouched); OWNER_VISUAL_REVIEW_PENDING=true; OWNER_INTEGRATION_APPROVAL_PENDING=true; HTTP_STUDENT_ANSWER_DISCLOSURE_RELEASE_BLOCKER_CLOSED=false; PRODUCTION_DEPLOYMENT_VERIFIED=false; INDEPENDENT_H1_VALIDATED=false
+
+## WAVE_ID = AXO_SS2_ECQCLQ
+
+- `RUN_ID` = educational-construction-quality-continual-learning-qualification
+- `REPORT` = docs/evaluation/geometry/runs/educational-construction-quality-continual-learning-qualification/FINAL_MASTER_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/educational-construction-quality-continual-learning-qualification
+- `START_BASE` = 696838f6c8334678339025c72ecf521fb2453ebc (SS2 WT-01 `feat/geometry-model2-development` post-VACL baseline)
+- `CODE_COMMIT` = pending-ecq-ss2-local-commit (`educational_presentation.py`, `graph.py`, `presentation_adapter.py`, `vacl/{schema,edit_bridge,curator,preference_bridge,trainer,orchestrator}.py`, `test_ecq_educational_construction_and_vacl.py`, `test_vacl_closed_loop_implementation.py`, `test_session2_quality_closure.py`)
+- `CLASSIFICATION` = EDUCATIONAL_PROGRESSIVE_CONSTRUCTION + CHROMIUM_VISUAL_ACCEPTANCE_27 + TEACHER_ADMIN_RBAC_HARDENING + VACL_SIGNAL_REPLAY_FIX_AND_PREREGISTERED_CALIBRATION
+- `PRODUCT_CHANGE` = YES (`AXO_VACL_MODE = "off"`, `CACHE_VERSION = "166"`, `DEFAULT_SEARCH_ENGINE = "optimized"`, `DEFAULT_MODEL2_POLICY_PROFILE = "v5_shipped"`, frozen `Rel98` `efc30dde...` intact; additive `educational_presentation.py` + `CONSTRUCT_BASE`/`HEIGHT`/`LATERAL_BOUNDARY`/`TRANSLATED_FACE`/`CLOSE_SOLID` progression + section `geometry_progress` + `AUTHORIZED_TRAINING_ROLES={'teacher','admin'}` + `goal_aware_state_signature` + `preserve_rel98_replay_balance=True`)
+- `MODEL_REQUEST_COUNT` = 0 external (0 Gemini calls, `$0.00` spend; exact kernel, Headless Chromium SwiftShader & local 98D linear Rel98 calibration only)
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = FINAL_MASTER_REPORT.md; EDUCATIONAL_CONSTRUCTION_QUALITY_REPORT.json; SAMPLE_REFERENCE_AND_PRESENTATION_CONTRACT.md; STEP_EDITOR_AND_RBAC_QUALIFICATION_REPORT.json; VACL_LEARNING_EFFECTIVENESS_REPORT.json; OWNER_VISUAL_REVIEW_GUIDE.md; COORDINATED_INTEGRATION_HANDOFF.md; SCREENSHOT_MANIFEST.json; SHA256SUMS.txt; run.json; reproduce_ecq.py; preregistered/independent_qualification_cohort.json; preregistered/learning_calibration_protocol.json; receipts/cleanup_receipt.json; receipts/cycle0_preflight_receipt.json
+- `LIMITATIONS` = EDUCATIONAL_RUBRIC_MEAN=20.0/20 (21/21, 0 premature solid step 0, 27/27 Chromium WebGL healthy, 242 PNG + 6 contact sheets); TEACHER_ADMIN_RBAC_BLOCKED=15/15; MISSING_GOAL_BOUNDARY_PRESERVED=true (P10V-tetrahedron-midpoint_construction-6); SYNTHETIC_TEACHER_ROLE_FEEDBACK_ONLY (17 dev185 cases, 3 ops, 3 families); REGRESSION_ELIMINATED_PROMOTION_GATE_NOT_MET_REL98_RETAINED (cfg1_fb_only_no_replay 0 regressions on 208 cases [9.601->9.572 exp], AMOCL dev 0.8667->0.8667, sealed 32-case cohort 28/28+4/4 saturated by Rel98 so L1_meaningful_gain_on_independent_eval=false); HTTP_STUDENT_ANSWER_DISCLOSURE_RELEASE_BLOCKER_CLOSED=false; PRODUCTION_DEPLOYMENT_VERIFIED=false; INDEPENDENT_H1_VALIDATED=false
+
+## WAVE_ID = AXO_SS2_VACL_IMPLEMENTATION
+
+- `RUN_ID` = verified-autonomous-continual-learning-implementation
+- `REPORT` = docs/evaluation/geometry/runs/verified-autonomous-continual-learning-implementation/FINAL_MASTER_REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/verified-autonomous-continual-learning-implementation
+- `START_BASE` = ae98268faf6ea750a0aa178f27be3f716a22816f (SS2 WT-01 `feat/geometry-model2-development`, frozen `backend/app` tree `38432de48f5cc07d807b57775e4b65928a67c39e`)
+- `CODE_COMMIT` = pending-vacl-ss2-local-commit (`backend/app/simulation/construction/vacl/*` + scoped edits in `graph.py`, `step_editor.py`, `integration.py` + `test_vacl_closed_loop_implementation.py`)
+- `CLASSIFICATION` = SS2_VACL_CLOSED_LOOP_CORE + B7B_EDITOR_INTEROP + 98D_PREFERENCE_BRIDGE + DURABLE_ORCHESTRATOR + ISOLATED_REGISTRY_ROLLBACK + SVAF_VISUAL_LABEL_FIXES
+- `PRODUCT_CHANGE` = YES (`AXO_VACL_MODE = "off"` default, `CACHE_VERSION = "166"` unchanged, `DEFAULT_SEARCH_ENGINE = "optimized"` & `DEFAULT_MODEL2_POLICY_PROFILE = "v5_shipped"` preserved, frozen `Rel98` `efc30dde...` intact; additive `vacl/` package + B7b step_0/alias/recompute interop + 4 learner display label fixes)
+- `MODEL_REQUEST_COUNT` = 0 external (0 Gemini calls, `$0.00` spend; pure exact kernel & local 98D linear Rel98 training/replay only)
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = FINAL_MASTER_REPORT.md; VACL_IMPLEMENTATION_MANIFEST.json; CONSTRUCTION_EDITOR_AND_VERIFIED_FEEDBACK_REPORT.json; MODEL2_PREFERENCE_DATA_AND_TRAINING_PROVENANCE.json; AUTONOMOUS_TRAINING_AND_MODEL_LIFECYCLE_REPORT.json; CLOSED_LOOP_LEARNING_QUALIFICATION_REPORT.json; VACL_COORDINATED_INTEGRATION_HANDOFF.md; run.json; SHA256SUMS.txt; preregistered/data_roles_and_gates.json; preregistered/implementation_allowlist.json; raw/cycle0_preflight_receipt.json; raw/cycle2_17_scenarios_receipt.json; raw/trainer_parity_receipt.json; raw/cycle4_closed_loop_receipt.json; raw/visual_label_verification.json; raw/vacl_pytest_receipt.json
+- `LIMITATIONS` = CLOSED_LOOP_LEARNING_MECHANISM_VERIFIED=true; CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED (honest L2 eval on Fresh56/Holdout150/35 AMOCL dev groups rejected non-improving candidate via L1_meaningful_gain_on_independent_eval=false while H1..H8 passed); PRODUCTION_AUTONOMOUS_LEARNING_QUALIFIED=false; INTEGRATED_SYSTEM_QUALIFIED=false; HTTP_STUDENT_ANSWER_DISCLOSURE_RELEASE_BLOCKER_CLOSED=false; INDEPENDENT_H1_VALIDATED=false; host_contended=true (SS1 train_phase11.py active concurrently)
 
 ## WAVE_ID = AXO_CANDIDATE_166_FREEZE_FINAL_RELEASE_GATE
 

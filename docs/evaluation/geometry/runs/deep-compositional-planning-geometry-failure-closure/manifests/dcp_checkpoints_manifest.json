@@ -1,0 +1,50 @@
+{
+  "schema_version": "dcp-checkpoints-manifest/1",
+  "generated_at_utc": "2026-12-04T02:00:40.720193+00:00",
+  "checkpoints": {
+    "DCP_V4_rel88_linear_pair": {
+      "status": "VERIFIED",
+      "path": "D:\\tmp\\axo-session2-deep-compositional\\checkpoints\\dcp_v4_rel88_linear_pair.json",
+      "model_id": "axo-dcp-dcp_v4_rel88_linear_pair",
+      "feature_schema": "construction-policy-features/4",
+      "feature_dim": 88,
+      "weights_sha256": "7c3e276ff8e1fee24a5eeee3b9cfca3ef9553392d18ee2a7c87eb58769caafd1",
+      "file_sha256": "1af773e9e157f92430fe103c56a99dc1e40fec302ee3992e51437fd1b4096776",
+      "operator_contract": "be5d09cbf387319c",
+      "hidden": 0
+    },
+    "DCP_V4_full151_linear_pair": {
+      "status": "VERIFIED",
+      "path": "D:\\tmp\\axo-session2-deep-compositional\\checkpoints\\dcp_v4_full151_linear_pair.json",
+      "model_id": "axo-dcp-dcp_v4_full151_linear_pair",
+      "feature_schema": "construction-policy-features/4",
+      "feature_dim": 151,
+      "weights_sha256": "bf670f9462a0d94c82c11a5843f9d9e4f8be6318d675817d4d0b78219ca5b463",
+      "file_sha256": "43e140d677d3c11dd4a50ba1bc3da649d1581dac3b3b1609cb3092d9a1480a79",
+      "operator_contract": "be5d09cbf387319c",
+      "hidden": 0
+    },
+    "DCP_V4_full151_linear_composite": {
+      "status": "VERIFIED",
+      "path": "D:\\tmp\\axo-session2-deep-compositional\\checkpoints\\dcp_v4_full151_linear_composite.json",
+      "model_id": "axo-dcp-dcp_v4_full151_linear_composite",
+      "feature_schema": "construction-policy-features/4",
+      "feature_dim": 151,
+      "weights_sha256": "f4fcb72c088850e6a2536c1d7941f53095b29c5f50a80a423877dc68714fbf82",
+      "file_sha256": "7d1b32f58f12f0424edecb76a92b0672b816db80b792e04dd353193cafc6bc43",
+      "operator_contract": "be5d09cbf387319c",
+      "hidden": 0
+    },
+    "DCP_V4_full151_mlp16_pair": {
+      "status": "VERIFIED",
+      "path": "D:\\tmp\\axo-session2-deep-compositional\\checkpoints\\dcp_v4_full151_mlp16_pair.json",
+      "model_id": "axo-dcp-dcp_v4_full151_mlp16_pair",
+      "feature_schema": "construction-policy-features/4",
+      "feature_dim": 151,
+      "weights_sha256": "2d43f6ccfcd0aee6db3758f2dd387539cf6f2719795efec5109cac5d56d8b94c",
+      "file_sha256": "3e8335c276c5223550481a3cc555ea274809ce0674e1f0330286827ed80b7994",
+      "operator_contract": "be5d09cbf387319c",
+      "hidden": 16
+    }
+  }
+}

@@ -1,0 +1,472 @@
+{
+  "schema": "circ-model2-operational-determinism-report/1",
+  "generated_at_utc": "2026-12-05T10:48:12.837833+00:00",
+  "question": "Does PolicyGuide POLICY_TIMEOUT (wall-clock max_call_ms=50) make search outcomes depend on timing, and can an opt-in deterministic limit remove that without strategy loss?",
+  "instrumentation": "tool-side class-level wrappers on PolicyGuide.offsets_for_candidates / offsets: wall (perf_counter), CPU (process_time), candidates, state objects, feature/inference ms, gc.callbacks events overlapping each call",
+  "workload": {
+    "pools": [
+      "development_185",
+      "Holdout150",
+      "Fresh64",
+      "Fresh38_planner"
+    ],
+    "cases_per_pass": 420,
+    "engine": "optimized-s2-deep-prereq-certified-stage-b-progress",
+    "profile": "unified_rel98_consolidated"
+  },
+  "deterministic_reference": "obs_seq__det (max_call_ms=60000, same Rel98 + engine)",
+  "passes": {
+    "exp_load4_p1__work": {
+      "mode": "work",
+      "guide_overrides": {
+        "timeout_mode": "work_units",
+        "max_call_ms": 60000.0
+      },
+      "gc_config": {
+        "thresholds": [
+          700,
+          10,
+          10
+        ],
+        "enabled": true
+      },
+      "policy_calls": 1024,
+      "max_call_wall_ms": 3.1715,
+      "median_call_wall_ms": 0.7901,
+      "policy_timeouts": 0,
+      "timeout_calls": [],
+      "cases_with_policy_timeout": [],
+      "cases": 420,
+      "identical_to_deterministic_reference": 420,
+      "divergent_uids": [],
+      "method_loss_uids": [],
+      "plan_loss_uids": []
+    },
+    "exp_load4_p2__work": {
+      "mode": "work",
+      "guide_overrides": {
+        "timeout_mode": "work_units",
+        "max_call_ms": 60000.0
+      },
+      "gc_config": {
+        "thresholds": [
+          700,
+          10,
+          10
+        ],
+        "enabled": true
+      },
+      "policy_calls": 1024,
+      "max_call_wall_ms": 2.0832,
+      "median_call_wall_ms": 0.78335,
+      "policy_timeouts": 0,
+      "timeout_calls": [],
+      "cases_with_policy_timeout": [],
+      "cases": 420,
+      "identical_to_deterministic_reference": 420,
+      "divergent_uids": [],
+      "method_loss_uids": [],
+      "plan_loss_uids": []
+    },
+    "exp_load4_p3__work": {
+      "mode": "work",
+      "guide_overrides": {
+        "timeout_mode": "work_units",
+        "max_call_ms": 60000.0
+      },
+      "gc_config": {
+        "thresholds": [
+          700,
+          10,
+          10
+        ],
+        "enabled": true
+      },
+      "policy_calls": 1024,
+      "max_call_wall_ms": 3.046,
+      "median_call_wall_ms": 0.79375,
+      "policy_timeouts": 0,
+      "timeout_calls": [],
+      "cases_with_policy_timeout": [],
+      "cases": 420,
+      "identical_to_deterministic_reference": 420,
+      "divergent_uids": [],
+      "method_loss_uids": [],
+      "plan_loss_uids": []
+    },
+    "exp_load4_p4__work": {
+      "mode": "work",
+      "guide_overrides": {
+        "timeout_mode": "work_units",
+        "max_call_ms": 60000.0
+      },
+      "gc_config": {
+        "thresholds": [
+          700,
+          10,
+          10
+        ],
+        "enabled": true
+      },
+      "policy_calls": 1024,
+      "max_call_wall_ms": 4.112,
+      "median_call_wall_ms": 0.77895,
+      "policy_timeouts": 0,
+      "timeout_calls": [],
+      "cases_with_policy_timeout": [],
+      "cases": 420,
+      "identical_to_deterministic_reference": 420,
+      "divergent_uids": [],
+      "method_loss_uids": [],
+      "plan_loss_uids": []
+    },
+    "exp_seq_r1__wall_work": {
+      "mode": "wall_work",
+      "guide_overrides": {
+        "timeout_mode": "wall_and_work_units"
+      },
+      "gc_config": {
+        "thresholds": [
+          700,
+          10,
+          10
+        ],
+        "enabled": true
+      },
+      "policy_calls": 1024,
+      "max_call_wall_ms": 5.0497,
+      "median_call_wall_ms": 0.7151000000000001,
+      "policy_timeouts": 0,
+      "timeout_calls": [],
+      "cases_with_policy_timeout": [],
+      "cases": 420,
+      "identical_to_deterministic_reference": 420,
+      "divergent_uids": [],
+      "method_loss_uids": [],
+      "plan_loss_uids": []
+    },
+    "exp_seq_r1__work": {
+      "mode": "work",
+      "guide_overrides": {
+        "timeout_mode": "work_units",
+        "max_call_ms": 60000.0
+      },
+      "gc_config": {
+        "thresholds": [
+          700,
+          10,
+          10
+        ],
+        "enabled": true
+      },
+      "policy_calls": 1024,
+      "max_call_wall_ms": 5.7768,
+      "median_call_wall_ms": 0.7,
+      "policy_timeouts": 0,
+      "timeout_calls": [],
+      "cases_with_policy_timeout": [],
+      "cases": 420,
+      "identical_to_deterministic_reference": 420,
+      "divergent_uids": [],
+      "method_loss_uids": [],
+      "plan_loss_uids": []
+    },
+    "exp_seq_r2__work": {
+      "mode": "work",
+      "guide_overrides": {
+        "timeout_mode": "work_units",
+        "max_call_ms": 60000.0
+      },
+      "gc_config": {
+        "thresholds": [
+          700,
+          10,
+          10
+        ],
+        "enabled": true
+      },
+      "policy_calls": 1024,
+      "max_call_wall_ms": 1.9068,
+      "median_call_wall_ms": 0.7384,
+      "policy_timeouts": 0,
+      "timeout_calls": [],
+      "cases_with_policy_timeout": [],
+      "cases": 420,
+      "identical_to_deterministic_reference": 420,
+      "divergent_uids": [],
+      "method_loss_uids": [],
+      "plan_loss_uids": []
+    },
+    "obs_load4_p1__wall50": {
+      "mode": "wall50",
+      "guide_overrides": {},
+      "gc_config": {
+        "thresholds": [
+          700,
+          10,
+          10
+        ],
+        "enabled": true
+      },
+      "policy_calls": 1024,
+      "max_call_wall_ms": 4.8823,
+      "median_call_wall_ms": 0.7968,
+      "policy_timeouts": 0,
+      "timeout_calls": [],
+      "cases_with_policy_timeout": [],
+      "cases": 420,
+      "identical_to_deterministic_reference": 420,
+      "divergent_uids": [],
+      "method_loss_uids": [],
+      "plan_loss_uids": []
+    },
+    "obs_load4_p2__wall50": {
+      "mode": "wall50",
+      "guide_overrides": {},
+      "gc_config": {
+        "thresholds": [
+          700,
+          10,
+          10
+        ],
+        "enabled": true
+      },
+      "policy_calls": 1024,
+      "max_call_wall_ms": 16.3085,
+      "median_call_wall_ms": 0.8209,
+      "policy_timeouts": 0,
+      "timeout_calls": [],
+      "cases_with_policy_timeout": [],
+      "cases": 420,
+      "identical_to_deterministic_reference": 420,
+      "divergent_uids": [],
+      "method_loss_uids": [],
+      "plan_loss_uids": []
+    },
+    "obs_load4_p3__wall50": {
+      "mode": "wall50",
+      "guide_overrides": {},
+      "gc_config": {
+        "thresholds": [
+          700,
+          10,
+          10
+        ],
+        "enabled": true
+      },
+      "policy_calls": 1024,
+      "max_call_wall_ms": 3.5644,
+      "median_call_wall_ms": 0.811,
+      "policy_timeouts": 0,
+      "timeout_calls": [],
+      "cases_with_policy_timeout": [],
+      "cases": 420,
+      "identical_to_deterministic_reference": 420,
+      "divergent_uids": [],
+      "method_loss_uids": [],
+      "plan_loss_uids": []
+    },
+    "obs_load4_p4__wall50": {
+      "mode": "wall50",
+      "guide_overrides": {},
+      "gc_config": {
+        "thresholds": [
+          700,
+          10,
+          10
+        ],
+        "enabled": true
+      },
+      "policy_calls": 1024,
+      "max_call_wall_ms": 3.0845,
+      "median_call_wall_ms": 0.79925,
+      "policy_timeouts": 0,
+      "timeout_calls": [],
+      "cases_with_policy_timeout": [],
+      "cases": 420,
+      "identical_to_deterministic_reference": 420,
+      "divergent_uids": [],
+      "method_loss_uids": [],
+      "plan_loss_uids": []
+    },
+    "obs_seq_post_policy_edit__det": {
+      "mode": "det",
+      "guide_overrides": {
+        "max_call_ms": 60000.0
+      },
+      "gc_config": {
+        "thresholds": [
+          700,
+          10,
+          10
+        ],
+        "enabled": true
+      },
+      "policy_calls": 1024,
+      "max_call_wall_ms": 1.5592,
+      "median_call_wall_ms": 0.71515,
+      "policy_timeouts": 0,
+      "timeout_calls": [],
+      "cases_with_policy_timeout": [],
+      "cases": 420,
+      "identical_to_deterministic_reference": 420,
+      "divergent_uids": [],
+      "method_loss_uids": [],
+      "plan_loss_uids": []
+    },
+    "obs_seq_r1__wall50": {
+      "mode": "wall50",
+      "guide_overrides": {},
+      "gc_config": {
+        "thresholds": [
+          700,
+          10,
+          10
+        ],
+        "enabled": true
+      },
+      "policy_calls": 997,
+      "max_call_wall_ms": 59.7266,
+      "median_call_wall_ms": 0.723,
+      "policy_timeouts": 1,
+      "timeout_calls": [
+        {
+          "uid": "dev185::S2_31_cuboid236_multigoal_vol_diag",
+          "fn": "offsets_for_candidates",
+          "n_cands": 3,
+          "n_objs": 41,
+          "wall_ms": 59.7266,
+          "cpu_ms": 62.5,
+          "feature_ms": 0.0,
+          "infer_ms": 119.3948,
+          "gc_n": 1,
+          "gc_ms": 58.8677,
+          "gc_max_gen": 2,
+          "timed_out": true,
+          "returned": false
+        }
+      ],
+      "cases_with_policy_timeout": [
+        "dev185::S2_31_cuboid236_multigoal_vol_diag"
+      ],
+      "cases": 420,
+      "identical_to_deterministic_reference": 420,
+      "divergent_uids": [],
+      "method_loss_uids": [],
+      "plan_loss_uids": []
+    },
+    "obs_seq_r2__wall50": {
+      "mode": "wall50",
+      "guide_overrides": {},
+      "gc_config": {
+        "thresholds": [
+          700,
+          10,
+          10
+        ],
+        "enabled": true
+      },
+      "policy_calls": 1024,
+      "max_call_wall_ms": 1.9672,
+      "median_call_wall_ms": 0.7155,
+      "policy_timeouts": 0,
+      "timeout_calls": [],
+      "cases_with_policy_timeout": [],
+      "cases": 420,
+      "identical_to_deterministic_reference": 420,
+      "divergent_uids": [],
+      "method_loss_uids": [],
+      "plan_loss_uids": []
+    },
+    "obs_seq_r3__wall50": {
+      "mode": "wall50",
+      "guide_overrides": {},
+      "gc_config": {
+        "thresholds": [
+          700,
+          10,
+          10
+        ],
+        "enabled": true
+      },
+      "policy_calls": 1024,
+      "max_call_wall_ms": 6.6356,
+      "median_call_wall_ms": 0.7157,
+      "policy_timeouts": 0,
+      "timeout_calls": [],
+      "cases_with_policy_timeout": [],
+      "cases": 420,
+      "identical_to_deterministic_reference": 420,
+      "divergent_uids": [],
+      "method_loss_uids": [],
+      "plan_loss_uids": []
+    }
+  },
+  "findings": {
+    "wall_clock_passes": 7,
+    "wall_clock_case_runs": 2940,
+    "wall_clock_policy_timeouts": 1,
+    "wall_clock_divergent_uids_vs_reference": [],
+    "timeout_root_cause": {
+      "timeouts_with_gc_inside_call": 1,
+      "timeouts_explained_by_gc_pause": 1,
+      "detail": [
+        {
+          "uid": "dev185::S2_31_cuboid236_multigoal_vol_diag",
+          "wall_ms": 59.7266,
+          "cpu_ms": 62.5,
+          "gc_n": 1,
+          "gc_ms": 58.8677,
+          "gc_max_gen": 2,
+          "n_cands": 3,
+          "n_objs": 41
+        }
+      ],
+      "interpretation": "Policy calls take ~1-2 ms (max 16 ms under 4-way load); the observed POLICY_TIMEOUT was a generation-2 GC collection inside the call. CPU-time limits would not help (GC time is process CPU time)."
+    },
+    "work_units_passes": 6,
+    "work_units_policy_timeouts": 0,
+    "work_units_identical_to_reference_all_passes": true,
+    "work_units_under_4way_load_identical": true,
+    "wall_and_work_passes_identical": true,
+    "policy_edit_preserves_deterministic_reference": true,
+    "max_observed_work_units_dev185": 246,
+    "chosen_max_call_work_units": 4096,
+    "work_unit_calibration": "dev-185 only: max observed 246 units (~2 ms); 4096 units ~ 16x headroom, below the work a 50 ms call would represent at the observed ~1 ms/120 units",
+    "stage_a_benefit": {
+      "common_solved_cases": 367,
+      "mean_first_plan_expanded_rel98_det": 4.8338,
+      "mean_first_plan_expanded_rel98_work_units": 4.8338,
+      "mean_first_plan_expanded_matched_m0": 9.0354,
+      "preserved": true
+    }
+  },
+  "guide_level_fault_fallbacks_under_work_units": {
+    "tests": "backend/tests/geometry/test_circ_policy_call_budget.py",
+    "returncode": 0,
+    "summary": [
+      "6 passed in 2.06s"
+    ],
+    "covered": [
+      "NON_FINITE_SCORES (fault 7)",
+      "per-state skip (fault 8)",
+      "FULL_REQUEST_M0_FALLBACK (fault 9)",
+      "work-unit budget exceeded",
+      "invalid timeout_mode",
+      "wall ceiling in wall_and_work_units"
+    ],
+    "artifact_load_faults_1_6": "independent of timeout_mode (guide never constructed); unchanged CICESQ test still applies"
+  },
+  "product_default": {
+    "timeout_mode": "wall_clock (unchanged)",
+    "max_call_ms": 50.0,
+    "telemetry_shape_unchanged": true,
+    "rel98_bytes_unchanged": true
+  },
+  "integration_note": "timeout_mode is a PolicyGuide field; enabling it in the served path requires a profile key read by effective_trained_policy_config()/policy_guide_from_env() — specified in COORDINATED_INTEGRATION_EXECUTION_PLAN.md, not changed here.",
+  "verdicts": [
+    "MODEL2_OPERATIONAL_DETERMINISM_IMPROVED",
+    "FROZEN_REL98_PRESERVED",
+    "NO_ADDITIONAL_TRAINING_REQUIRED"
+  ]
+}

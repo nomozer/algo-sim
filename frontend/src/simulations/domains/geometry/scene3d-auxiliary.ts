@@ -157,6 +157,11 @@ export function auxiliaryObjects(scene: Scene3D): Map<string, HinhPhu> {
     const stack = [...first];
     const sphereLeaves: string[] = [];
     let sawCenterPoint = false;
+    const startObj = scene.objects.find((x) => x.id === startId);
+    const isAuxTagged = Boolean(
+      startObj
+      && ((startObj.display_group ?? []).includes("auxiliary") || (startObj.formation_roles ?? []).includes(VAI_PHU)),
+    );
     while (stack.length > 0) {
       const cur = stack.pop()!;
       if (visited.has(cur.id)) continue;
@@ -182,7 +187,7 @@ export function auxiliaryObjects(scene: Scene3D): Map<string, HinhPhu> {
       if (next.length === 0) return null;
       stack.push(...next);
     }
-    return sphereLeaves.length > 0 && sawCenterPoint ? sphereLeaves : null;
+    return sphereLeaves.length > 0 && (sawCenterPoint || isAuxTagged) ? sphereLeaves : null;
   };
   for (const o of scene.objects) {
     const vai = o.formation_roles ?? [];
@@ -364,6 +369,98 @@ export function auxiliaryHiddenAt(scene: Scene3D, step: number, shown: boolean, 
   const ra = new Set<string>();
   for (const [id, h] of phu) {
     if (!tieuDiem.has(id) && k > h.xongTai) ra.add(id);
+  }
+  const isDynScene = Boolean(
+    scene.diagnostics
+    && !Array.isArray(scene.diagnostics)
+    && (scene.diagnostics as { dynamic_planner_used?: boolean }).dynamic_planner_used,
+  );
+  if (k >= 0 && (isDynScene || scene.objects.some((o) => o.coincides_with_solid_face !== undefined || o.visibility_lifecycle !== undefined))) {
+    const byId = new Map(scene.objects.map((o) => [o.id, o]));
+    const stepsList = scene.formation?.steps ?? [];
+    const fStep = stepsList.find((s) => s.step_index === k) ?? stepsList[k];
+    const ev = scene.events.find((e) => e.step_index === k) ?? scene.events[k];
+    const activeIds = new Set<string>();
+    for (const hid of fStep?.highlighted_ids ?? []) activeIds.add(hid);
+    for (const dpid of fStep?.depends_on ?? []) activeIds.add(dpid);
+    for (const fid of fStep?.focus_ids ?? []) activeIds.add(fid);
+    const evActStr = ev?.action as string | undefined;
+    if (evActStr === "HIGHLIGHT" || evActStr === "READOUT") {
+      if (ev.object) activeIds.add(ev.object);
+      for (const oid of ev.objects ?? []) activeIds.add(oid);
+    }
+    for (const dep of ev?.depends ?? []) activeIds.add(dep);
+    for (const cid of [...(fStep?.created_ids ?? []), ...(fStep?.readout_ids ?? [])]) {
+      activeIds.add(cid);
+      const co = byId.get(cid);
+      if (co && co.type !== "solid") {
+        for (const d of co.depends ?? []) activeIds.add(d);
+      }
+    }
+
+    const fStepGoals = fStep?.active_goal_groups ?? [];
+    for (const o of scene.objects) {
+      const lc = o.visibility_lifecycle;
+      const lcReappear = lc?.reappear_steps ?? [];
+      const lcHideAfter = lc?.hide_after_step;
+      const isSupersededHelper = o.visual_role === "superseded_math_helper" || lcHideAfter === -1;
+      if (isSupersededHelper) {
+        if (!tieuDiem.has(o.id)) {
+          ra.add(o.id);
+        }
+        continue;
+      }
+      if (lcReappear.includes(k)) {
+        ra.delete(o.id);
+        continue;
+      }
+      if (tieuDiem.has(o.id) || activeIds.has(o.id)) {
+        if (lc !== undefined && typeof lcHideAfter === "number" && k <= lcHideAfter) {
+          ra.delete(o.id);
+        }
+        continue;
+      }
+      const isHiddenSolidFace = Boolean(
+        o.type === "plane3"
+        && o.coincides_with_solid_face === true
+        && o.surface_role !== "CUTTING_PLANE"
+        && o.surface_role !== "SECTION_REGION"
+        && !(o.display_group ?? []).includes("target")
+        && !(o.formation_roles ?? []).includes("CONSTRUCT_CUTTING_OBJECT"),
+      );
+      const isLifecycleHidden =
+        typeof lcHideAfter === "number" && lcHideAfter >= 0 && k > lcHideAfter && !lcReappear.includes(k);
+      const objGoals = lc?.goal_group_ids ?? [];
+      const isCrossGoalRetired = Boolean(
+        fStepGoals.length > 0
+        && objGoals.length > 0
+        && (o.origin as string) !== "given"
+        && o.origin !== "free"
+        && (o.visual_role === "construction_helper"
+          || o.visual_role === "cutting_plane"
+          || o.visual_role === "solid_face_plane"
+          || (o.visual_role === "goal_witness" && (o.type === "line3" || o.type === "plane3")))
+        && !objGoals.some((g) => fStepGoals.includes(g))
+        && !lcReappear.includes(k),
+      );
+      if (isHiddenSolidFace || isLifecycleHidden || isCrossGoalRetired) {
+        ra.add(o.id);
+      } else if (lc !== undefined && (lcHideAfter === null || lcHideAfter === undefined || k <= lcHideAfter)) {
+        ra.delete(o.id);
+      }
+    }
+
+    for (const st of stepsList) {
+      if (st.step_index <= k) {
+        for (const rid of st.retired_ids ?? []) {
+          const ro = byId.get(rid);
+          const roReappear = ro?.visibility_lifecycle?.reappear_steps ?? [];
+          if (ro && ro.type !== "solid" && !tieuDiem.has(rid) && !activeIds.has(rid) && !roReappear.includes(k)) {
+            ra.add(rid);
+          }
+        }
+      }
+    }
   }
   return ra;
 }

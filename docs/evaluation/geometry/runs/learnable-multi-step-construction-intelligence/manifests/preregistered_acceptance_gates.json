@@ -1,0 +1,48 @@
+{
+  "schema_version": "preregistered-acceptance-gates/1",
+  "locked_before_final_eval_execution": true,
+  "locked_at_utc": "2026-12-02T09:30:00Z",
+  "primary_runtime_comparator": "Arm_C_Runtime_Adaptive_V5",
+  "research_comparators": [
+    "M0_Baseline",
+    "Adaptive_V5",
+    "Adaptive_V6",
+    "MS_V1_Ungated",
+    "Adaptive_MS_V1",
+    "Deterministic_Multigoal_Control",
+    "System_Adaptive_MS_V1"
+  ],
+  "frozen_eval_splits": {
+    "ms_final_eval": {
+      "n": 105,
+      "manifest": "docs/evaluation/geometry/runs/learnable-multi-step-construction-intelligence/manifests/ms_split_manifest.json",
+      "split_sha256": "d0d044fd055df23083400260545403d98cee8ae07a3e582a8f40bdeaf56b4203"
+    },
+    "ms_structural_holdout": {
+      "n": 36,
+      "unseen_families": ["F25_oblique_rect_prism", "F26_parallelogram_oblique_prism", "F27_centroid_height_tri_pyramid", "H1_sphere_holdout", "H2_curved_holdout", "H3_insphere_holdout"],
+      "split_sha256": "4bdf5367796220896d590d919ec54938b972c9685fd64364a4ea92325550413a"
+    }
+  },
+  "hard_correctness_gates_m1": {
+    "max_wrong_served": 0,
+    "max_unverified_served": 0,
+    "max_new_false_refusals": 0,
+    "min_l0_l4_pass_rate_on_served": 1.0,
+    "preserve_multi_plan_capability": true,
+    "zero_future_leakage_in_runtime_features": true,
+    "preserve_safe_fallback": true,
+    "preserve_model1_and_shared_contracts": true
+  },
+  "runtime_non_inferiority_and_efficiency_gates_m4": {
+    "representative_cohort_ms_final_eval_max_full_p95_regression_pct_vs_v5": 5.0,
+    "critical_cohorts_max_full_p95_regression_pct_vs_v5": 10.0,
+    "critical_cohorts": ["Prospective_75", "S2_48", "Bridged_D144_DC_and_LFA12"],
+    "hard_decision_target_fp_exp_reduction_pct": 10.0,
+    "policy_decision_rule": "Do not adjust thresholds post-hoc; classify honestly per Phase M5 valid outcomes."
+  },
+  "selected_candidate_checkpoint": {
+    "path": "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-ms-v1-candidate.json",
+    "sha256": "e0c2a816fc2bcbbb89fc0c13e2c4419d2051822aae3f037d8265ef1324bc2f"
+  }
+}

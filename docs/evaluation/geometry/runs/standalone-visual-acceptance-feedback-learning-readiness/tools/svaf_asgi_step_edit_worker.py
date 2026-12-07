@@ -1,0 +1,94 @@
+# -*- coding: utf-8 -*-
+"""Zero-port stdin/stdout ASGI worker bridging Playwright Teacher Step Editor requests to real FastAPI app + temp SQLite."""
+from __future__ import annotations
+
+import asyncio
+import json
+from pathlib import Path
+import sys
+import tempfile
+from typing import Any
+
+import httpx
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+
+TOOLS_DIR = Path(__file__).resolve().parent
+if str(TOOLS_DIR) not in sys.path:
+    sys.path.insert(0, str(TOOLS_DIR))
+
+import svaf_common as S  # noqa: E402
+from app.main import app  # noqa: E402
+from app.persistence import db as db_mod  # noqa: E402
+from app.persistence.step_edit_models import ensure_step_edit_tables  # noqa: E402
+from app.simulation import step_edit_router  # noqa: E402
+
+sys.path.insert(0, str(S.REPO_ROOT / "backend" / "tests"))
+from step_edit_auth_helper import step_editor_auth_headers  # noqa: E402
+
+
+def main() -> int:
+    with tempfile.TemporaryDirectory(prefix="svaf-ui-step-worker-", ignore_cleanup_errors=True) as td:
+        db_file = Path(td) / "svaf_ui_step_edit.sqlite"
+        engine = create_engine(f"sqlite:///{db_file.as_posix()}", connect_args={"check_same_thread": False})
+        TestSession = sessionmaker(bind=engine, autoflush=False, autocommit=False)
+        db_mod.engine = engine
+        db_mod.SessionLocal = TestSession
+        step_edit_router.SessionLocal = TestSession
+        ensure_step_edit_tables(engine)
+
+        with step_edit_router._SESSION_LOCKS_GUARD:
+            step_edit_router._SESSION_LOCKS.clear()
+            step_edit_router._CANCELLED_REQUESTS.clear()
+            step_edit_router._LATEST_CLIENT_SEQ.clear()
+            step_edit_router._LAST_COMMIT_SNAPSHOT.clear()
+
+        teacher_hdrs = step_editor_auth_headers(TestSession, role="teacher", tag="svaf-ui-teacher")
+
+        async def _serve_loop() -> None:
+            transport = httpx.ASGITransport(app=app)
+            async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as ac:
+                print(json.dumps({"ready": True}), flush=True)
+                for line in sys.stdin:
+                    line = line.strip()
+                    if not line:
+                        continue
+                    req = json.loads(line)
+                    if req.get("cmd") == "quit":
+                        print(json.dumps({"ok": True, "quit": True}), flush=True)
+                        break
+                    method = str(req.get("method", "GET")).upper()
+                    url_path = str(req.get("path", "/"))
+                    body = req.get("body")
+                    headers = dict(teacher_hdrs)
+                    for k, v in (req.get("headers") or {}).items():
+                        if k.lower() in ("x-axo-client-session", "content-type"):
+                            headers[k] = str(v)
+                    if method == "POST":
+                        resp = await ac.post(url_path, headers=headers, json=body)
+                    elif method == "GET":
+                        resp = await ac.get(url_path, headers=headers)
+                    else:
+                        resp = await ac.request(method, url_path, headers=headers, json=body)
+                    print(
+                        json.dumps(
+                            {
+                                "id": req.get("id"),
+                                "status": resp.status_code,
+                                "content_type": resp.headers.get("content-type", "application/json"),
+                                "body_text": resp.text,
+                            },
+                            ensure_ascii=False,
+                        ),
+                        flush=True,
+                    )
+
+        try:
+            asyncio.run(_serve_loop())
+        finally:
+            engine.dispose()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

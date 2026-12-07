@@ -1,0 +1,142 @@
+{
+  "schema": "csisv-structural-data-provenance-and-split-audit/1",
+  "generated_at_utc": "2026-12-06T02:28:32.163114+00:00",
+  "run_id": "construction-strategy-intelligence-scientific-validation",
+  "historical_corpora_13": [
+    {
+      "corpus": "Prospective-75",
+      "count": 75,
+      "role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+      "training_eligible": false
+    },
+    {
+      "corpus": "S2_48",
+      "count": 48,
+      "role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+      "training_eligible": false
+    },
+    {
+      "corpus": "Bridged_D144",
+      "count": 144,
+      "role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+      "training_eligible": false
+    },
+    {
+      "corpus": "AGCI_Splits",
+      "count": 380,
+      "role": "HISTORICAL_DEV_AND_EVAL_SPLITS_EXPOSED",
+      "training_eligible_subset": "agci_train (100) + agci_dev (40)"
+    },
+    {
+      "corpus": "DCP-140",
+      "count": 140,
+      "role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+      "training_eligible": false
+    },
+    {
+      "corpus": "AMOCL-146",
+      "count": 146,
+      "role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+      "training_eligible": false
+    },
+    {
+      "corpus": "Rel98_Confirmatory-120",
+      "count": 120,
+      "role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+      "training_eligible": false
+    },
+    {
+      "corpus": "SGCCI_Structural-150",
+      "count": 150,
+      "role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+      "training_eligible": false
+    },
+    {
+      "corpus": "GCE_Blind-122",
+      "count": 122,
+      "role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+      "training_eligible": false
+    },
+    {
+      "corpus": "CICESQ_Fresh-64",
+      "count": 64,
+      "role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+      "training_eligible": false
+    },
+    {
+      "corpus": "SBRC_Fresh-38",
+      "count": 38,
+      "role": "EXPOSED_HISTORICAL_REGRESSION_37_SCORED_PLUS_1_EXPOSURE_DEFECT",
+      "training_eligible": false
+    },
+    {
+      "corpus": "CIRC_Fresh-32",
+      "count": 32,
+      "role": "EXPOSED_HISTORICAL_REGRESSION_ONLY",
+      "training_eligible": false
+    },
+    {
+      "corpus": "SS1_Phase4_Verified_95",
+      "count": 95,
+      "eligibility_breakdown": {
+        "diagnostic-only": 69,
+        "evaluation-protected": 14,
+        "training-eligible": 12
+      },
+      "role": "69 diagnostic-only, 14 evaluation-protected (EXCLUDED from training), 12 training-eligible"
+    }
+  ],
+  "overlap_index_counts": {
+    "sources_absorbed": [
+      "historical_13_including_p75_s2_48",
+      "agci_splits",
+      "ad_splits",
+      "dcp_fresh_eval",
+      "ms_splits",
+      "amocl_fresh_eval",
+      "rel98_confirmatory_eval",
+      "sgcci_final_structural_holdout",
+      "gce_fresh_cross_domain_corpus",
+      "cicesq_fresh_64",
+      "sbrc_fresh_38",
+      "circ_fresh_32",
+      "ss1_phase4_95"
+    ],
+    "unique_case_ids": 3069,
+    "unique_exact_geom_sigs": 2572,
+    "unique_norm_geom_sigs": 1874,
+    "unique_ss1_texts": 86,
+    "unique_ss1_typed_fact_sigs": 69
+  },
+  "historical_training_provenance": {
+    "amocl_train_dev_v5": {
+      "present": true,
+      "sha256": "ac3fa18313de85f23e3a2b1c800d28bf9c553342b3ab37ba3ef7ebb32df56fe5",
+      "summary": {
+        "len_train_stage_a": 40,
+        "len_train_stage_b": 53,
+        "len_ms_dev_stage_a": 107,
+        "len_dev_stage_a": 18,
+        "len_dev_stage_b": 17
+      }
+    },
+    "agci_train_dev_v4": {
+      "present": true,
+      "sha256": "0e6b12d95bffbbe339d88695401d102cfcff0f9551143921e62db2621850cc7a",
+      "summary": {
+        "len_train_groups": 87,
+        "len_dev_groups": 33
+      }
+    },
+    "sgcci_train_v6": {
+      "present": true,
+      "sha256": "5e2a506393ec25920aef7a671789d052289149bf925d0504e19366b655bd6bd7",
+      "summary": {
+        "len_train_stage_a": 40,
+        "len_train_stage_b": 53,
+        "len_ms_dev_stage_a": 107
+      }
+    }
+  },
+  "strict_eligibility_policy": "Diagnostic-only and evaluation-protected records are NEVER promoted to training data; fresh CSISV evaluation corpus is strictly zero-overlap against all indexed IDs, texts, TypedFact signatures, and exact/normalized geometry structures."
+}

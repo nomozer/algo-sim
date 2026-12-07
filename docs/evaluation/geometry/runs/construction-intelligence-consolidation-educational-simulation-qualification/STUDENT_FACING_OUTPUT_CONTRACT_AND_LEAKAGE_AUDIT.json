@@ -1,0 +1,24 @@
+{
+  "schema_version": "cicesq-student-output-contract-leakage-audit/1",
+  "generated_at_utc": "2026-12-04T18:38:38.552218+00:00",
+  "student_projection_contract_version": "student-construction-bundle/1",
+  "ss2_scope_results": {
+    "quality_pool_cases": 147,
+    "quality_pool_plans_checked": 251,
+    "student_leak_clean_plans": 251,
+    "student_proj_clean_plans": 251,
+    "scalar_only_fake_aux_count": 0
+  },
+  "hardened_defenses": [
+    "validate_student_facing_no_answer_leakage v2 with equivalent-form expansion (radicals, fractions/decimals, pi, degrees)",
+    "Contextual single-digit integer & given-colliding answer detection without false positives on given premises or angle substrings",
+    "Automatic detection & projection sanitization of continuity-generated `step_summary.result` ('Kết quả = ...')",
+    "Server-verified `multiplan_validation.answer_parity_verified` computed directly from multi-plan exact agreement and L0-L4 verification",
+    "Recursive strip + `validate_projected_student_bundle` enforcement across all nested dicts, Scene3D objects, events, and formation steps"
+  ],
+  "separate_gates_enforced": {
+    "SS2_STUDENT_PROJECTION_VERIFIED": true,
+    "INTEGRATED_STUDENT_HTTP_OUTPUT_VERIFIED": false,
+    "HTTP_STUDENT_ANSWER_DISCLOSURE_RELEASE_BLOCKER": "OPEN (outside SS2 write boundary: adapter4_route.py, main.py, construction-plan-bundle.ts)"
+  }
+}

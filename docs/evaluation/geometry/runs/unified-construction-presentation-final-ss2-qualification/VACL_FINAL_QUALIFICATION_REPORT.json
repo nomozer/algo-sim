@@ -1,0 +1,78 @@
+{
+  "schema_version": "ucp-vacl-final-qualification/1",
+  "generated_at_utc": "2026-12-06T14:01:12.795965+00:00",
+  "frozen_rel98_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+  "frozen_rel98_sha256_verified": true,
+  "trainer_parity_verification": {
+    "parity_verified": true,
+    "orig_weights_sha256": "3417fb2678a680d945e5b121e6b9a0455e6a63832c73aaff55b46b8d2a4b6bca",
+    "repro_weights_sha256": "3417fb2678a680d945e5b121e6b9a0455e6a63832c73aaff55b46b8d2a4b6bca",
+    "weights_sha256_exact_match": true,
+    "max_abs_weight_diff": 0.0,
+    "max_abs_mean_diff": 0.0,
+    "max_abs_std_diff": 0.0,
+    "pool_groups_passed": 306,
+    "pairs_trained": 788
+  },
+  "cohort_isolation": {
+    "eligible_non_protected_dev185": 185,
+    "train_dev_count": 131,
+    "blind_dev_count": 54,
+    "hist_regression_count": 208,
+    "dev_val_pair_count": 35,
+    "h1_untouched": true,
+    "fresh_and_holdout_excluded_from_training": true
+  },
+  "rel98_saturation_audit": {
+    "train_dev_total": 131,
+    "train_dev_unsolved_under_rel98": 10,
+    "train_dev_solved_rate": 0.9237,
+    "blind_dev_solved": "50/54",
+    "blind_dev_mean_expansions": 29.611,
+    "hist_reg_solved": "172/208",
+    "hist_reg_mean_expansions": 9.601
+  },
+  "root_cause_comparison": {
+    "frozen_rel98": {
+      "dev_val_pair_acc": 0.8667,
+      "dev_val_top1_acc": 0.8286
+    },
+    "adam_zero_moment_reset": {
+      "dev_val_pair_acc": 0.7333,
+      "dev_val_top1_acc": 0.6571,
+      "weight_l2_diff": 1.58127279,
+      "root_cause_note": "Adam initialized (mw, vw) = (0, 0) from w_parent, producing first-step unit-sign jumps (+/-lr) on all 98 coordinates across full replay and erasing Rel98 calibration scale."
+    },
+    "proximal_anchored_sgd": {
+      "dev_val_pair_acc": 0.8,
+      "dev_val_top1_acc": 0.8286,
+      "weight_l2_diff": 0.01793389,
+      "blind_dev_solved": "50/54",
+      "blind_dev_mean_expansions": 29.611,
+      "blind_dev_exp_ratio_vs_rel98": 1.0,
+      "hist_reg_solved": "172/208",
+      "hist_reg_exp_ratio_vs_rel98": 1.0,
+      "hist_reg_solve_regressions": 0,
+      "hist_reg_answer_mismatches": 0
+    }
+  },
+  "eligibility_clarification_verified": {
+    "teacher_verified_invalid_captured_neg_fixtures": 1,
+    "verified_invalid_eligible_flag": false,
+    "verified_invalid_preference_training_eligible": false,
+    "verified_invalid_negative_validation_eligible": true,
+    "verified_invalid_diagnostic_storage_eligible": true
+  },
+  "gates": {
+    "zero_regression_on_historical": true,
+    "no_dev_val_forgetting": false,
+    "genuine_blind_improvement": false,
+    "blind_solved_delta": 0
+  },
+  "verdict": "CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED",
+  "production_policy_unchanged": "v5_shipped",
+  "vacl_mode_default": "off",
+  "h1_untouched": true,
+  "holdout69_raw_untouched": true,
+  "candidate_167_created": false
+}

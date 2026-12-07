@@ -1,0 +1,214 @@
+{
+  "schema_version": "cppfv-holdout-manifest/1",
+  "created_at_utc": "2026-12-07T01:29:25.945881+00:00",
+  "baseline_commit": "7ded6e49400a110c969a763781a678a557bc57a5",
+  "evaluation_scope": "INTERNAL_HOLDOUT",
+  "honesty_disclosure": "Prepared in-campaign before code edits; verified disjoint from holdout69 & GCRPQ blind; reported strictly as internal holdout.",
+  "internal_holdout_file": "preregistered/internal_holdout_set.json",
+  "internal_holdout_sha256": "90b41bbb060037c00b69b463699fd8425765a87018a11bd850c1e0d2fbf74b2e",
+  "case_count": 20,
+  "positive_expected_count": 17,
+  "negative_expected_count": 3,
+  "materialization_only_summary": [
+    {
+      "case_id": "CPPFV_IH_01_OBLIQUE_PYR_DPP",
+      "family_bucket": "pyramid_distance_3perps",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "poly_frame_v1",
+      "bridge_status": "WORKLOAD",
+      "bridge_code": "OK",
+      "frame_error": null,
+      "goal_count": 1
+    },
+    {
+      "case_id": "CPPFV_IH_02_PYR_ALP_RATIO",
+      "family_bucket": "pyramid_angle_ratio",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "typed_fact_next_v2",
+      "bridge_status": "ACCEPTED",
+      "bridge_code": "None",
+      "frame_error": null,
+      "goal_count": 1
+    },
+    {
+      "case_id": "CPPFV_IH_03_PYR_DIHEDRAL_ACUTE",
+      "family_bucket": "pyramid_dihedral",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "poly_frame_v1",
+      "bridge_status": "WORKLOAD",
+      "bridge_code": "OK",
+      "frame_error": null,
+      "goal_count": 1
+    },
+    {
+      "case_id": "CPPFV_IH_04_PYR_CIRCUM_RTRI",
+      "family_bucket": "circumsphere",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "poly_frame_v1",
+      "bridge_status": "WORKLOAD",
+      "bridge_code": "OK",
+      "frame_error": null,
+      "goal_count": 1
+    },
+    {
+      "case_id": "CPPFV_IH_05_PRISM_DIHEDRAL",
+      "family_bucket": "prism_dihedral",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "poly_frame_v1",
+      "bridge_status": "WORKLOAD",
+      "bridge_code": "OK",
+      "frame_error": null,
+      "goal_count": 1
+    },
+    {
+      "case_id": "CPPFV_IH_06_PRISM_OBLIQUE_SEC",
+      "family_bucket": "prism_section",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "poly_frame_v1",
+      "bridge_status": "WORKLOAD",
+      "bridge_code": "OK",
+      "frame_error": null,
+      "goal_count": 1
+    },
+    {
+      "case_id": "CPPFV_IH_07_CUBE_PAR_SEC",
+      "family_bucket": "cube_section",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "poly_frame_v1",
+      "bridge_status": "WORKLOAD",
+      "bridge_code": "OK",
+      "frame_error": null,
+      "goal_count": 1
+    },
+    {
+      "case_id": "CPPFV_IH_08_PYR_RATIO_SEC",
+      "family_bucket": "pyramid_section",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "poly_frame_v1",
+      "bridge_status": "WORKLOAD",
+      "bridge_code": "OK",
+      "frame_error": null,
+      "goal_count": 1
+    },
+    {
+      "case_id": "CPPFV_IH_09_SKEW_MULTIPLAN",
+      "family_bucket": "skew_multiplan",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "typed_fact_next_v2",
+      "bridge_status": "ACCEPTED",
+      "bridge_code": "None",
+      "frame_error": null,
+      "goal_count": 1
+    },
+    {
+      "case_id": "CPPFV_IH_10_CONE_MG_CIRCUM_SEC",
+      "family_bucket": "curved_cone_mg",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "curved_frame_v1",
+      "bridge_status": "WORKLOAD",
+      "bridge_code": "OK",
+      "frame_error": null,
+      "goal_count": 2
+    },
+    {
+      "case_id": "CPPFV_IH_11_CYL_3GOAL",
+      "family_bucket": "curved_cylinder_3goal",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "curved_frame_v1",
+      "bridge_status": "WORKLOAD",
+      "bridge_code": "OK",
+      "frame_error": null,
+      "goal_count": 3
+    },
+    {
+      "case_id": "CPPFV_IH_12_SPHERE_MG",
+      "family_bucket": "curved_sphere_mg",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "sphere_frame_v1",
+      "bridge_status": "WORKLOAD",
+      "bridge_code": "OK",
+      "frame_error": null,
+      "goal_count": 2
+    },
+    {
+      "case_id": "CPPFV_IH_13_PYR_3GOAL_FULL",
+      "family_bucket": "multi_goal_3",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "poly_frame_v1",
+      "bridge_status": "WORKLOAD",
+      "bridge_code": "OK",
+      "frame_error": null,
+      "goal_count": 3
+    },
+    {
+      "case_id": "CPPFV_IH_14_CUBOID_3GOAL",
+      "family_bucket": "cuboid_3goal",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "poly_frame_v1",
+      "bridge_status": "WORKLOAD",
+      "bridge_code": "OK",
+      "frame_error": null,
+      "goal_count": 3
+    },
+    {
+      "case_id": "CPPFV_IH_15_SHARED_AUX_REUSE",
+      "family_bucket": "auxiliary_reuse",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "poly_frame_v1",
+      "bridge_status": "WORKLOAD",
+      "bridge_code": "OK",
+      "frame_error": null,
+      "goal_count": 2
+    },
+    {
+      "case_id": "CPPFV_IH_16_PYR_DIHEDRAL_OBTUSE",
+      "family_bucket": "obtuse_dihedral",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "poly_frame_v1",
+      "bridge_status": "WORKLOAD",
+      "bridge_code": "OK",
+      "frame_error": null,
+      "goal_count": 1
+    },
+    {
+      "case_id": "CPPFV_IH_17_CONE_SIMILAR_MG",
+      "family_bucket": "curved_cone_similar",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "curved_frame_v1",
+      "bridge_status": "WORKLOAD",
+      "bridge_code": "OK",
+      "frame_error": null,
+      "goal_count": 3
+    },
+    {
+      "case_id": "CPPFV_IH_18_NEG_COLLINEAR",
+      "family_bucket": "fail_closed_negative",
+      "expected_outcome": "FAIL_CLOSED_REFUSED",
+      "spec_kind": "poly_frame_v1",
+      "bridge_status": "WORKLOAD",
+      "bridge_code": "OK",
+      "frame_error": null,
+      "goal_count": 1
+    },
+    {
+      "case_id": "CPPFV_IH_19_NEG_NONCUTTING_SPHERE",
+      "family_bucket": "fail_closed_negative",
+      "expected_outcome": "FAIL_CLOSED_REFUSED",
+      "spec_kind": "sphere_frame_v1",
+      "bridge_status": "WORKLOAD",
+      "bridge_code": "OK",
+      "frame_error": null,
+      "goal_count": 1
+    },
+    {
+      "case_id": "CPPFV_IH_20_NEG_UNDERDETERMINED",
+      "family_bucket": "fail_closed_negative",
+      "expected_outcome": "FAIL_CLOSED_REFUSED",
+      "spec_kind": "typed_fact_next_v2",
+      "bridge_status": "ACCEPTED",
+      "bridge_code": "None",
+      "frame_error": "MISSING_PRECONDITION",
+      "goal_count": 1
+    }
+  ]
+}

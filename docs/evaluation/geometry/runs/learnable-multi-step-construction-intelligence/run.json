@@ -1,0 +1,101 @@
+{
+  "schema": "axo-run/1",
+  "wave_id": "SESSION2_LEARNABLE_MULTI_STEP_CONSTRUCTION_INTELLIGENCE",
+  "run_id": "learnable-multi-step-construction-intelligence",
+  "date": "2026-12-02",
+  "branch": "feat/geometry-model2-development",
+  "worktree": ".superpowers/worktrees/geometry-model2-development",
+  "baseline_head": "b5b0829dba46b96840d18732992933ca501533df",
+  "c166_base_head": "2864d1fb58693e8dac55649ab5af25cd405be6ff",
+  "code_and_test_head_before_deliverables": "c20bd9d4c3adfad2c5286505e80c8f0733ef9aec",
+  "allow_live_ai": "0",
+  "external_ai_calls": 0,
+  "report": "FINAL_MASTER_REPORT.md",
+  "status": "SESSION2_MULTI_STEP_INTELLIGENCE_ACCEPTANCE_AND_INTEGRATION_REVIEW",
+  "default_runtime_recommendation": "KEEP_ARM_C_RUNTIME_ADAPTIVE_V5_AS_SHIPPED_DEFAULT",
+  "opt_in_research_candidate": {
+    "path": "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-ms-v1-candidate.json",
+    "model_id": "axo-construction-policy-ms@1-candidate",
+    "feature_schema": "construction-policy-features/3",
+    "feature_dim": 83,
+    "bytes": 9862,
+    "sha256": "e0c2a816fc2bcbbb6a20d38ddd2d30634bcf53dc6c15bdd665b608426d4db294",
+    "recommended_mode": "Adaptive_MS_V1",
+    "auto_activated": false
+  },
+  "preserved_shipped_artifacts": {
+    "v5_default_sha256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+    "v6_candidate_sha256": "28baddba4813624b97af3da409aa3845bb91f97b6dafa5946ec82ebe56e5ecf0"
+  },
+  "deliverable_count_excluding_run_json_and_sums": 17,
+  "deliverables": {
+    "AUTOMATED_GEOMETRY_VALIDATION.json": {
+      "bytes": 60022,
+      "sha256": "6df026422e59830ed4f0d5224e8a44524b9fa0c9aa5ec73ae53921182ea260f5"
+    },
+    "BASELINE_AND_OWNERSHIP_RECEIPT.json": {
+      "bytes": 8395,
+      "sha256": "2c897ddc15d6268271a55e5b24686061878989d3712c0f77b1aeab2f73c7ceda"
+    },
+    "FINAL_MASTER_REPORT.md": {
+      "bytes": 34287,
+      "sha256": "064815a61b521bbc9d9ccb942d35176b63ce6984a407525bae99c12a5f38ef74"
+    },
+    "GEOMETRY_MATURATION_AND_QUALITY_REPORT.md": {
+      "bytes": 15131,
+      "sha256": "a3db2bccda8c82d361dfd053b4655b4230587d01a1d4fc1693d6c808a27c1445"
+    },
+    "HARD_DECISION_AND_COUNTERFACTUAL_DATASET_REPORT.json": {
+      "bytes": 3912,
+      "sha256": "e3b98c869d3ea6e10a6e79a6fb142725a8664701014c6fde0ee720bdc85cbe56"
+    },
+    "HISTORICAL_EVIDENCE_RECONCILIATION.json": {
+      "bytes": 28453,
+      "sha256": "ed27f451ffa5903783a153c779df6e06f66634d54f4d237f848029198a5de6f8"
+    },
+    "manifests/ms_split_manifest.json": {
+      "bytes": 3261,
+      "sha256": "6e2206eaae25593b32a76f3fdb9661be1e17444030f21d3f24aee85d2741b4cc"
+    },
+    "manifests/ms_v1_feature_manifest.json": {
+      "bytes": 39900,
+      "sha256": "fd42728ef6d25730dde81a4f786c430f203732fe22b9333d22cd0aa98b1860c6"
+    },
+    "manifests/preregistered_acceptance_gates.json": {
+      "bytes": 2078,
+      "sha256": "22a9e74ea02dc4dfdef0b99459b23d359d61093e2c2053a585cbc79086426356"
+    },
+    "MATCHED_POLICY_PERFORMANCE.json": {
+      "bytes": 207768,
+      "sha256": "2192c8b484c2038b3d09126bbe221ff8513cfe2f9fa3f4f11a2e3af39adf4d7b"
+    },
+    "MODEL2_ADOPTION_DECISION.json": {
+      "bytes": 1901,
+      "sha256": "069b40363a06f337e193e5b29a389a167627e7a8e39aab91f7b48a0fb42e47dc"
+    },
+    "MODEL2_REPRESENTATION_AND_VALUE_ABLATION.json": {
+      "bytes": 29779,
+      "sha256": "7910edf03c0acd32cecdee84938c59a2f145bdfc49206c5421ed0e49f9a44aae"
+    },
+    "MULTI_STEP_CONSTRUCTION_METHOD.md": {
+      "bytes": 10258,
+      "sha256": "d0cc59d3b681e69f84039086db439fd820d2e23eaa2aeb7be4f46936506a0aaa"
+    },
+    "receipts/v5_v6_latency_reproduction.json": {
+      "bytes": 23620,
+      "sha256": "0672f400e13c49157a30476938d69cb2e6bcfa1adab060b14eae73954521a1dc"
+    },
+    "SESSION2_INTEGRATION_HANDOFF.md": {
+      "bytes": 10068,
+      "sha256": "572cc1aeadce14c1bb30534eaf6051acf92ad216139882a4df9a773816c3adbd"
+    },
+    "traces/scientific_multistep_traces.json": {
+      "bytes": 36562,
+      "sha256": "44f63ea34646f6d71059765033a0c0d34e56a15a92d77d0a90c13b1e4a66f2fa"
+    },
+    "VERIFIED_LEARNING_AND_CORRECTION_RESULTS.json": {
+      "bytes": 11631,
+      "sha256": "5213b882ef7e69e4e6261fa8b309494b7ea0b8cab016219145ad737148544a63"
+    }
+  }
+}

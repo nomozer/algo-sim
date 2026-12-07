@@ -1,0 +1,855 @@
+{
+  "schema": "circ-line-relation-domain-probe/1",
+  "cases": 14,
+  "arms": [
+    "product_m0",
+    "product_v5_shipped",
+    "selected_m0",
+    "selected_rel98"
+  ],
+  "rows": [
+    {
+      "case_id": "CIRC_LR_ORIG_PARALLEL_PQp_SRp",
+      "arm": "product_m0",
+      "engine": "optimized",
+      "profile": "M0",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 2,
+      "answers": [
+        "33a"
+      ],
+      "uncaught_exception": null,
+      "expect_status": "GOAL_VERIFIED",
+      "expect": "33",
+      "pass": true
+    },
+    {
+      "case_id": "CIRC_LR_ORIG_PARALLEL_PQp_SRp",
+      "arm": "product_v5_shipped",
+      "engine": "optimized",
+      "profile": "v5_shipped",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 2,
+      "answers": [
+        "33a"
+      ],
+      "uncaught_exception": null,
+      "expect_status": "GOAL_VERIFIED",
+      "expect": "33",
+      "pass": true
+    },
+    {
+      "case_id": "CIRC_LR_ORIG_PARALLEL_PQp_SRp",
+      "arm": "selected_m0",
+      "engine": "optimized-s2-deep-prereq-certified-stage-b-progress",
+      "profile": "M0",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 2,
+      "answers": [
+        "33a"
+      ],
+      "uncaught_exception": null,
+      "expect_status": "GOAL_VERIFIED",
+      "expect": "33",
+      "pass": true
+    },
+    {
+      "case_id": "CIRC_LR_ORIG_PARALLEL_PQp_SRp",
+      "arm": "selected_rel98",
+      "engine": "optimized-s2-deep-prereq-certified-stage-b-progress",
+      "profile": "unified_rel98_consolidated",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 2,
+      "answers": [
+        "33a"
+      ],
+      "uncaught_exception": null,
+      "expect_status": "GOAL_VERIFIED",
+      "expect": "33",
+      "pass": true
+    },
+    {
+      "case_id": "CIRC_LR_SKEW_PQ_SSp",
+      "arm": "product_m0",
+      "engine": "optimized",
+      "profile": "M0",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 3,
+      "answers": [
+        "33a"
+      ],
+      "uncaught_exception": null,
+      "expect_status": "GOAL_VERIFIED",
+      "expect": "33",
+      "pass": true
+    },
+    {
+      "case_id": "CIRC_LR_SKEW_PQ_SSp",
+      "arm": "product_v5_shipped",
+      "engine": "optimized",
+      "profile": "v5_shipped",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 3,
+      "answers": [
+        "33a"
+      ],
+      "uncaught_exception": null,
+      "expect_status": "GOAL_VERIFIED",
+      "expect": "33",
+      "pass": true
+    },
+    {
+      "case_id": "CIRC_LR_SKEW_PQ_SSp",
+      "arm": "selected_m0",
+      "engine": "optimized-s2-deep-prereq-certified-stage-b-progress",
+      "profile": "M0",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 3,
+      "answers": [
+        "33a"
+      ],
+      "uncaught_exception": null,
+      "expect_status": "GOAL_VERIFIED",
+      "expect": "33",
+      "pass": true
+    },
+    {
+      "case_id": "CIRC_LR_SKEW_PQ_SSp",
+      "arm": "selected_rel98",
+      "engine": "optimized-s2-deep-prereq-certified-stage-b-progress",
+      "profile": "unified_rel98_consolidated",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 3,
+      "answers": [
+        "33a"
+      ],
+      "uncaught_exception": null,
+      "expect_status": "GOAL_VERIFIED",
+      "expect": "33",
+      "pass": true
+    },
+    {
+      "case_id": "CIRC_LR_PARALLEL_PQ_SpRp",
+      "arm": "product_m0",
+      "engine": "optimized",
+      "profile": "M0",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 2,
+      "answers": [
+        "a√106"
+      ],
+      "uncaught_exception": null,
+      "expect_status": "GOAL_VERIFIED",
+      "expect": null,
+      "pass": true
+    },
+    {
+      "case_id": "CIRC_LR_PARALLEL_PQ_SpRp",
+      "arm": "product_v5_shipped",
+      "engine": "optimized",
+      "profile": "v5_shipped",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 2,
+      "answers": [
+        "a√106"
+      ],
+      "uncaught_exception": null,
+      "expect_status": "GOAL_VERIFIED",
+      "expect": null,
+      "pass": true
+    },
+    {
+      "case_id": "CIRC_LR_PARALLEL_PQ_SpRp",
+      "arm": "selected_m0",
+      "engine": "optimized-s2-deep-prereq-certified-stage-b-progress",
+      "profile": "M0",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 2,
+      "answers": [
+        "a√106"
+      ],
+      "uncaught_exception": null,
+      "expect_status": "GOAL_VERIFIED",
+      "expect": null,
+      "pass": true
+    },
+    {
+      "case_id": "CIRC_LR_PARALLEL_PQ_SpRp",
+      "arm": "selected_rel98",
+      "engine": "optimized-s2-deep-prereq-certified-stage-b-progress",
+      "profile": "unified_rel98_consolidated",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 2,
+      "answers": [
+        "a√106"
+      ],
+      "uncaught_exception": null,
+      "expect_status": "GOAL_VERIFIED",
+      "expect": null,
+      "pass": true
+    },
+    {
+      "case_id": "CIRC_LR_PARALLEL_OBLIQUE",
+      "arm": "product_m0",
+      "engine": "optimized",
+      "profile": "M0",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 2,
+      "answers": [
+        "2a√2445/15"
+      ],
+      "uncaught_exception": null,
+      "expect_status": "GOAL_VERIFIED",
+      "expect": null,
+      "pass": true
+    },
+    {
+      "case_id": "CIRC_LR_PARALLEL_OBLIQUE",
+      "arm": "product_v5_shipped",
+      "engine": "optimized",
+      "profile": "v5_shipped",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 2,
+      "answers": [
+        "2a√2445/15"
+      ],
+      "uncaught_exception": null,
+      "expect_status": "GOAL_VERIFIED",
+      "expect": null,
+      "pass": true
+    },
+    {
+      "case_id": "CIRC_LR_PARALLEL_OBLIQUE",
+      "arm": "selected_m0",
+      "engine": "optimized-s2-deep-prereq-certified-stage-b-progress",
+      "profile": "M0",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 2,
+      "answers": [
+        "2a√2445/15"
+      ],
+      "uncaught_exception": null,
+      "expect_status": "GOAL_VERIFIED",
+      "expect": null,
+      "pass": true
+    },
+    {
+      "case_id": "CIRC_LR_PARALLEL_OBLIQUE",
+      "arm": "selected_rel98",
+      "engine": "optimized-s2-deep-prereq-certified-stage-b-progress",
+      "profile": "unified_rel98_consolidated",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 2,
+      "answers": [
+        "2a√2445/15"
+      ],
+      "uncaught_exception": null,
+      "expect_status": "GOAL_VERIFIED",
+      "expect": null,
+      "pass": true
+    },
+    {
+      "case_id": "CIRC_LR_INTERSECT_VERTEX",
+      "arm": "product_m0",
+      "engine": "optimized",
+      "profile": "M0",
+      "status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "DEGENERATE_NON_SKEW_LINES",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_exception": null,
+      "expect_status": "REFUSED",
+      "expect": "DEGENERATE_NON_SKEW_LINES",
+      "pass": true
+    },
+    {
+      "case_id": "CIRC_LR_INTERSECT_VERTEX",
+      "arm": "product_v5_shipped",
+      "engine": "optimized",
+      "profile": "v5_shipped",
+      "status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "DEGENERATE_NON_SKEW_LINES",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_exception": null,
+      "expect_status": "REFUSED",
+      "expect": "DEGENERATE_NON_SKEW_LINES",
+      "pass": true
+    },
+    {
+      "case_id": "CIRC_LR_INTERSECT_VERTEX",
+      "arm": "selected_m0",
+      "engine": "optimized-s2-deep-prereq-certified-stage-b-progress",
+      "profile": "M0",
+      "status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "DEGENERATE_NON_SKEW_LINES",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_exception": null,
+      "expect_status": "REFUSED",
+      "expect": "DEGENERATE_NON_SKEW_LINES",
+      "pass": true
+    },
+    {
+      "case_id": "CIRC_LR_INTERSECT_VERTEX",
+      "arm": "selected_rel98",
+      "engine": "optimized-s2-deep-prereq-certified-stage-b-progress",
+      "profile": "unified_rel98_consolidated",
+      "status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "DEGENERATE_NON_SKEW_LINES",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_exception": null,
+      "expect_status": "REFUSED",
+      "expect": "DEGENERATE_NON_SKEW_LINES",
+      "pass": true
+    },
+    {
+      "case_id": "CIRC_LR_INTERSECT_DIAGONALS",
+      "arm": "product_m0",
+      "engine": "optimized",
+      "profile": "M0",
+      "status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "DEGENERATE_NON_SKEW_LINES",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_exception": null,
+      "expect_status": "REFUSED",
+      "expect": "DEGENERATE_NON_SKEW_LINES",
+      "pass": true
+    },
+    {
+      "case_id": "CIRC_LR_INTERSECT_DIAGONALS",
+      "arm": "product_v5_shipped",
+      "engine": "optimized",
+      "profile": "v5_shipped",
+      "status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "DEGENERATE_NON_SKEW_LINES",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_exception": null,
+      "expect_status": "REFUSED",
+      "expect": "DEGENERATE_NON_SKEW_LINES",
+      "pass": true
+    },
+    {
+      "case_id": "CIRC_LR_INTERSECT_DIAGONALS",
+      "arm": "selected_m0",
+      "engine": "optimized-s2-deep-prereq-certified-stage-b-progress",
+      "profile": "M0",
+      "status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "DEGENERATE_NON_SKEW_LINES",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_exception": null,
+      "expect_status": "REFUSED",
+      "expect": "DEGENERATE_NON_SKEW_LINES",
+      "pass": true
+    },
+    {
+      "case_id": "CIRC_LR_INTERSECT_DIAGONALS",
+      "arm": "selected_rel98",
+      "engine": "optimized-s2-deep-prereq-certified-stage-b-progress",
+      "profile": "unified_rel98_consolidated",
+      "status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "DEGENERATE_NON_SKEW_LINES",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_exception": null,
+      "expect_status": "REFUSED",
+      "expect": "DEGENERATE_NON_SKEW_LINES",
+      "pass": true
+    },
+    {
+      "case_id": "CIRC_LR_COINCIDENT",
+      "arm": "product_m0",
+      "engine": "optimized",
+      "profile": "M0",
+      "status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "DEGENERATE_CONTAINED_INFINITE_INTERSECTION",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_exception": null,
+      "expect_status": "REFUSED",
+      "expect": "DEGENERATE_CONTAINED_INFINITE_INTERSECTION",
+      "pass": true
+    },
+    {
+      "case_id": "CIRC_LR_COINCIDENT",
+      "arm": "product_v5_shipped",
+      "engine": "optimized",
+      "profile": "v5_shipped",
+      "status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "DEGENERATE_CONTAINED_INFINITE_INTERSECTION",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_exception": null,
+      "expect_status": "REFUSED",
+      "expect": "DEGENERATE_CONTAINED_INFINITE_INTERSECTION",
+      "pass": true
+    },
+    {
+      "case_id": "CIRC_LR_COINCIDENT",
+      "arm": "selected_m0",
+      "engine": "optimized-s2-deep-prereq-certified-stage-b-progress",
+      "profile": "M0",
+      "status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "DEGENERATE_CONTAINED_INFINITE_INTERSECTION",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_exception": null,
+      "expect_status": "REFUSED",
+      "expect": "DEGENERATE_CONTAINED_INFINITE_INTERSECTION",
+      "pass": true
+    },
+    {
+      "case_id": "CIRC_LR_COINCIDENT",
+      "arm": "selected_rel98",
+      "engine": "optimized-s2-deep-prereq-certified-stage-b-progress",
+      "profile": "unified_rel98_consolidated",
+      "status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "DEGENERATE_CONTAINED_INFINITE_INTERSECTION",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_exception": null,
+      "expect_status": "REFUSED",
+      "expect": "DEGENERATE_CONTAINED_INFINITE_INTERSECTION",
+      "pass": true
+    },
+    {
+      "case_id": "CIRC_LR_DEGENERATE_OPERAND",
+      "arm": "product_m0",
+      "engine": "optimized",
+      "profile": "M0",
+      "status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "DEGENERATE_COINCIDENT_POINTS",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_exception": null,
+      "expect_status": "REFUSED",
+      "expect": "DEGENERATE_COINCIDENT_POINTS",
+      "pass": true
+    },
+    {
+      "case_id": "CIRC_LR_DEGENERATE_OPERAND",
+      "arm": "product_v5_shipped",
+      "engine": "optimized",
+      "profile": "v5_shipped",
+      "status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "DEGENERATE_COINCIDENT_POINTS",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_exception": null,
+      "expect_status": "REFUSED",
+      "expect": "DEGENERATE_COINCIDENT_POINTS",
+      "pass": true
+    },
+    {
+      "case_id": "CIRC_LR_DEGENERATE_OPERAND",
+      "arm": "selected_m0",
+      "engine": "optimized-s2-deep-prereq-certified-stage-b-progress",
+      "profile": "M0",
+      "status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "DEGENERATE_COINCIDENT_POINTS",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_exception": null,
+      "expect_status": "REFUSED",
+      "expect": "DEGENERATE_COINCIDENT_POINTS",
+      "pass": true
+    },
+    {
+      "case_id": "CIRC_LR_DEGENERATE_OPERAND",
+      "arm": "selected_rel98",
+      "engine": "optimized-s2-deep-prereq-certified-stage-b-progress",
+      "profile": "unified_rel98_consolidated",
+      "status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "DEGENERATE_COINCIDENT_POINTS",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_exception": null,
+      "expect_status": "REFUSED",
+      "expect": "DEGENERATE_COINCIDENT_POINTS",
+      "pass": true
+    },
+    {
+      "case_id": "CIRC_LR_MISSING_OPERAND",
+      "arm": "product_m0",
+      "engine": "optimized",
+      "profile": "M0",
+      "status": "MISSING_PRECONDITION",
+      "failure_code": "MISSING_PRECONDITION",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_exception": null,
+      "expect_status": "REFUSED",
+      "expect": null,
+      "pass": true
+    },
+    {
+      "case_id": "CIRC_LR_MISSING_OPERAND",
+      "arm": "product_v5_shipped",
+      "engine": "optimized",
+      "profile": "v5_shipped",
+      "status": "MISSING_PRECONDITION",
+      "failure_code": "MISSING_PRECONDITION",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_exception": null,
+      "expect_status": "REFUSED",
+      "expect": null,
+      "pass": true
+    },
+    {
+      "case_id": "CIRC_LR_MISSING_OPERAND",
+      "arm": "selected_m0",
+      "engine": "optimized-s2-deep-prereq-certified-stage-b-progress",
+      "profile": "M0",
+      "status": "MISSING_PRECONDITION",
+      "failure_code": "MISSING_PRECONDITION",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_exception": null,
+      "expect_status": "REFUSED",
+      "expect": null,
+      "pass": true
+    },
+    {
+      "case_id": "CIRC_LR_MISSING_OPERAND",
+      "arm": "selected_rel98",
+      "engine": "optimized-s2-deep-prereq-certified-stage-b-progress",
+      "profile": "unified_rel98_consolidated",
+      "status": "MISSING_PRECONDITION",
+      "failure_code": "MISSING_PRECONDITION",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_exception": null,
+      "expect_status": "REFUSED",
+      "expect": null,
+      "pass": true
+    },
+    {
+      "case_id": "CIRC_LR_NEAR_PARALLEL_SKEW",
+      "arm": "product_m0",
+      "engine": "optimized",
+      "profile": "M0",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 3,
+      "answers": [
+        "1000a"
+      ],
+      "uncaught_exception": null,
+      "expect_status": "GOAL_VERIFIED",
+      "expect": "1000",
+      "pass": true
+    },
+    {
+      "case_id": "CIRC_LR_NEAR_PARALLEL_SKEW",
+      "arm": "product_v5_shipped",
+      "engine": "optimized",
+      "profile": "v5_shipped",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 3,
+      "answers": [
+        "1000a"
+      ],
+      "uncaught_exception": null,
+      "expect_status": "GOAL_VERIFIED",
+      "expect": "1000",
+      "pass": true
+    },
+    {
+      "case_id": "CIRC_LR_NEAR_PARALLEL_SKEW",
+      "arm": "selected_m0",
+      "engine": "optimized-s2-deep-prereq-certified-stage-b-progress",
+      "profile": "M0",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 3,
+      "answers": [
+        "1000a"
+      ],
+      "uncaught_exception": null,
+      "expect_status": "GOAL_VERIFIED",
+      "expect": "1000",
+      "pass": true
+    },
+    {
+      "case_id": "CIRC_LR_NEAR_PARALLEL_SKEW",
+      "arm": "selected_rel98",
+      "engine": "optimized-s2-deep-prereq-certified-stage-b-progress",
+      "profile": "unified_rel98_consolidated",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 3,
+      "answers": [
+        "1000a"
+      ],
+      "uncaught_exception": null,
+      "expect_status": "GOAL_VERIFIED",
+      "expect": "1000",
+      "pass": true
+    },
+    {
+      "case_id": "CIRC_LR_PENDING_PARALLEL_MN_PS",
+      "arm": "product_m0",
+      "engine": "optimized",
+      "profile": "M0",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 1,
+      "answers": [
+        "4a"
+      ],
+      "uncaught_exception": null,
+      "expect_status": "GOAL_VERIFIED",
+      "expect": "4",
+      "pass": true
+    },
+    {
+      "case_id": "CIRC_LR_PENDING_PARALLEL_MN_PS",
+      "arm": "product_v5_shipped",
+      "engine": "optimized",
+      "profile": "v5_shipped",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 1,
+      "answers": [
+        "4a"
+      ],
+      "uncaught_exception": null,
+      "expect_status": "GOAL_VERIFIED",
+      "expect": "4",
+      "pass": true
+    },
+    {
+      "case_id": "CIRC_LR_PENDING_PARALLEL_MN_PS",
+      "arm": "selected_m0",
+      "engine": "optimized-s2-deep-prereq-certified-stage-b-progress",
+      "profile": "M0",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 1,
+      "answers": [
+        "4a"
+      ],
+      "uncaught_exception": null,
+      "expect_status": "GOAL_VERIFIED",
+      "expect": "4",
+      "pass": true
+    },
+    {
+      "case_id": "CIRC_LR_PENDING_PARALLEL_MN_PS",
+      "arm": "selected_rel98",
+      "engine": "optimized-s2-deep-prereq-certified-stage-b-progress",
+      "profile": "unified_rel98_consolidated",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 1,
+      "answers": [
+        "4a"
+      ],
+      "uncaught_exception": null,
+      "expect_status": "GOAL_VERIFIED",
+      "expect": "4",
+      "pass": true
+    },
+    {
+      "case_id": "CIRC_LR_PENDING_INTERSECT_MN_QS",
+      "arm": "product_m0",
+      "engine": "optimized",
+      "profile": "M0",
+      "status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "DEGENERATE_NON_SKEW_LINES",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_exception": null,
+      "expect_status": "REFUSED",
+      "expect": "DEGENERATE_NON_SKEW_LINES",
+      "pass": true
+    },
+    {
+      "case_id": "CIRC_LR_PENDING_INTERSECT_MN_QS",
+      "arm": "product_v5_shipped",
+      "engine": "optimized",
+      "profile": "v5_shipped",
+      "status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "DEGENERATE_NON_SKEW_LINES",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_exception": null,
+      "expect_status": "REFUSED",
+      "expect": "DEGENERATE_NON_SKEW_LINES",
+      "pass": true
+    },
+    {
+      "case_id": "CIRC_LR_PENDING_INTERSECT_MN_QS",
+      "arm": "selected_m0",
+      "engine": "optimized-s2-deep-prereq-certified-stage-b-progress",
+      "profile": "M0",
+      "status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "DEGENERATE_NON_SKEW_LINES",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_exception": null,
+      "expect_status": "REFUSED",
+      "expect": "DEGENERATE_NON_SKEW_LINES",
+      "pass": true
+    },
+    {
+      "case_id": "CIRC_LR_PENDING_INTERSECT_MN_QS",
+      "arm": "selected_rel98",
+      "engine": "optimized-s2-deep-prereq-certified-stage-b-progress",
+      "profile": "unified_rel98_consolidated",
+      "status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "DEGENERATE_NON_SKEW_LINES",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_exception": null,
+      "expect_status": "REFUSED",
+      "expect": "DEGENERATE_NON_SKEW_LINES",
+      "pass": true
+    },
+    {
+      "case_id": "CIRC_LR_MULTI_ONE_INVALID",
+      "arm": "product_m0",
+      "engine": "optimized",
+      "profile": "M0",
+      "status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "DEGENERATE_NON_SKEW_LINES",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_exception": null,
+      "expect_status": "REFUSED",
+      "expect": "DEGENERATE_NON_SKEW_LINES",
+      "pass": true
+    },
+    {
+      "case_id": "CIRC_LR_MULTI_ONE_INVALID",
+      "arm": "product_v5_shipped",
+      "engine": "optimized",
+      "profile": "v5_shipped",
+      "status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "DEGENERATE_NON_SKEW_LINES",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_exception": null,
+      "expect_status": "REFUSED",
+      "expect": "DEGENERATE_NON_SKEW_LINES",
+      "pass": true
+    },
+    {
+      "case_id": "CIRC_LR_MULTI_ONE_INVALID",
+      "arm": "selected_m0",
+      "engine": "optimized-s2-deep-prereq-certified-stage-b-progress",
+      "profile": "M0",
+      "status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "DEGENERATE_NON_SKEW_LINES",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_exception": null,
+      "expect_status": "REFUSED",
+      "expect": "DEGENERATE_NON_SKEW_LINES",
+      "pass": true
+    },
+    {
+      "case_id": "CIRC_LR_MULTI_ONE_INVALID",
+      "arm": "selected_rel98",
+      "engine": "optimized-s2-deep-prereq-certified-stage-b-progress",
+      "profile": "unified_rel98_consolidated",
+      "status": "DEGENERATE_CONSTRUCTION",
+      "failure_code": "DEGENERATE_NON_SKEW_LINES",
+      "plan_count": 0,
+      "answers": [],
+      "uncaught_exception": null,
+      "expect_status": "REFUSED",
+      "expect": "DEGENERATE_NON_SKEW_LINES",
+      "pass": true
+    },
+    {
+      "case_id": "CIRC_LR_MULTI_PARALLEL_AND_SKEW",
+      "arm": "product_m0",
+      "engine": "optimized",
+      "profile": "M0",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 3,
+      "answers": [
+        "a√41"
+      ],
+      "uncaught_exception": null,
+      "expect_status": "GOAL_VERIFIED",
+      "expect": null,
+      "pass": true
+    },
+    {
+      "case_id": "CIRC_LR_MULTI_PARALLEL_AND_SKEW",
+      "arm": "product_v5_shipped",
+      "engine": "optimized",
+      "profile": "v5_shipped",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 3,
+      "answers": [
+        "a√41"
+      ],
+      "uncaught_exception": null,
+      "expect_status": "GOAL_VERIFIED",
+      "expect": null,
+      "pass": true
+    },
+    {
+      "case_id": "CIRC_LR_MULTI_PARALLEL_AND_SKEW",
+      "arm": "selected_m0",
+      "engine": "optimized-s2-deep-prereq-certified-stage-b-progress",
+      "profile": "M0",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 3,
+      "answers": [
+        "a√41"
+      ],
+      "uncaught_exception": null,
+      "expect_status": "GOAL_VERIFIED",
+      "expect": null,
+      "pass": true
+    },
+    {
+      "case_id": "CIRC_LR_MULTI_PARALLEL_AND_SKEW",
+      "arm": "selected_rel98",
+      "engine": "optimized-s2-deep-prereq-certified-stage-b-progress",
+      "profile": "unified_rel98_consolidated",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plan_count": 3,
+      "answers": [
+        "a√41"
+      ],
+      "uncaught_exception": null,
+      "expect_status": "GOAL_VERIFIED",
+      "expect": null,
+      "pass": true
+    }
+  ],
+  "all_pass": true,
+  "uncaught_exceptions": 0,
+  "source_label": "postfix"
+}

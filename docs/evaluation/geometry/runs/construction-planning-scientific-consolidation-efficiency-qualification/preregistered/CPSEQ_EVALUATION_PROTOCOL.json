@@ -1,0 +1,116 @@
+{
+  "schema": "cpseq-evaluation-protocol/1",
+  "generated_at_utc": "2026-12-06T03:49:02.971047+00:00",
+  "run_id": "construction-planning-scientific-consolidation-efficiency-qualification",
+  "seed": 20261207,
+  "preregistered_before": "Cycle 1 optimization benchmarks, Cycle 3 comparative run, Cycle 4 locked confirmatory corpus, and Cycle 4 multi-round runtime qualification",
+  "budget_envelope": {
+    "max_depth": 8,
+    "max_expanded_states": 250,
+    "max_candidate_operators": 600,
+    "max_wall_clock_ms": 2500.0,
+    "work_units_policy": {
+      "timeout_mode": "work_units",
+      "max_call_work_units": 4096
+    }
+  },
+  "primary_endpoints": [
+    "valid_construction_success_and_analytic_parity",
+    "mean_first_plan_expansions_on_matched_valid_cohort",
+    "complete_search_effort_total_expansions_and_cand_ops",
+    "meaningful_construction_strategy_preservation_v2",
+    "complete_simulation_bundle_latency_ms"
+  ],
+  "secondary_endpoints": [
+    "heuristic_and_target_resolution_cpu_time",
+    "policy_invocations_and_gate_skips",
+    "peak_tracemalloc_kib_and_process_peak_rss_kib",
+    "gc_pause_ms_and_throughput",
+    "refusal_accuracy_and_zero_false_served",
+    "method_equivalence_false_merges_and_false_splits",
+    "student_bundle_v1_zero_answer_leakage"
+  ],
+  "comparators": [
+    {
+      "id": "B0_Shipped_V5",
+      "engine": "optimized",
+      "profile": "v5_shipped"
+    },
+    {
+      "id": "B1_HeuristicDisabled_Bounded",
+      "engine": "optimized-s2-ucs",
+      "profile": null
+    },
+    {
+      "id": "B2_Reconciled_M0_W128",
+      "engine": "optimized-s2-deep-prereq-certified-stage-b-progress",
+      "profile": null
+    },
+    {
+      "id": "B3_Reconciled_W128_Rel98",
+      "engine": "optimized-s2-deep-prereq-certified-stage-b-progress",
+      "profile": "unified_rel98_consolidated"
+    },
+    {
+      "id": "B4_CSISV_StrategyAware_M0",
+      "engine": "optimized-s2-strategy-aware-stage-b-progress",
+      "profile": null
+    },
+    {
+      "id": "B5_Frozen_CSISV",
+      "engine": "optimized-s2-strategy-aware-stage-b-progress",
+      "profile": "unified_rel98_consolidated"
+    },
+    {
+      "id": "B5_NoW128_StratAware_Rel98",
+      "engine": "optimized-s2-strategy-aware",
+      "profile": "unified_rel98_consolidated"
+    },
+    {
+      "id": "B6_CPSEQ_Candidate",
+      "engine": "optimized-s2-cpseq-stage-b-progress",
+      "profile": "unified_rel98_consolidated"
+    },
+    {
+      "id": "B7_CPSEQ_Matched_M0",
+      "engine": "optimized-s2-cpseq-stage-b-progress",
+      "profile": null
+    },
+    {
+      "id": "B6_NoW128_CPSEQ_Rel98",
+      "engine": "optimized-s2-cpseq",
+      "profile": "unified_rel98_consolidated"
+    }
+  ],
+  "statistical_design": {
+    "pairing": "matched_within_case_and_structural_cluster",
+    "cluster_unit": "unique_structural_geometry_group (collapsing scale/SO3/relabeling twins)",
+    "paired_significance_tests": [
+      "exact_or_mc_cluster_sign_flip_permutation",
+      "exact_or_tie_corrected_wilcoxon_signed_rank"
+    ],
+    "multiple_comparison_adjustment": "holm_bonferroni",
+    "effect_sizes": [
+      "paired_rank_biserial_correlation",
+      "unpaired_cliffs_delta (distinctly labeled)"
+    ],
+    "confidence_intervals": "cluster_bootstrap_4000_seed_20261207"
+  },
+  "runtime_qualification_protocol": {
+    "max_plans_modes": [
+      1,
+      3
+    ],
+    "minimum_balanced_latin_square_rounds": 5,
+    "cohorts": [
+      "representative_wl185",
+      "critical_hard_wl185_fp_ge6_or_tot_ge20",
+      "stage_breakdown_wl24"
+    ],
+    "windows_idle_cpu_ceiling_pct_per_round": 15.0,
+    "representative_p95_ci95_upper_max": 1.05,
+    "critical_p95_ci95_upper_max": 1.1,
+    "linux_4c4g_rule": "Measure via read-only docker only if daemon active without disturbing SS1; else LINUX_RUNTIME_QUALIFICATION_NOT_MEASURED."
+  },
+  "candidate_adoption_rule": "Adopt CPSEQ candidate ONLY if mathematical correctness, coverage, and meaningful method diversity are preserved AND computational efficiency / bundle latency demonstrably improve without harmful memory or regression trade-offs; otherwise retain Frozen CSISV or Reconciled W128 honestly."
+}

@@ -1,0 +1,278 @@
+{
+  "schema": "circ-final-standalone-runtime-qualification/1",
+  "generated_at_utc": "2026-12-05T14:16:18.772989+00:00",
+  "campaign": "coordinated-integration-reliability-closure",
+  "locked_source_commit": "3e84e1cdf55e6c88dcf262e9334fbe98d5ce46a6",
+  "protocol_ref": "preregistered/CIRC_RUNTIME_CONFIRMATORY_PROTOCOL.json",
+  "candidate_lock_ref": "manifests/CIRC_CANDIDATE_LOCK.json",
+  "inputs": {
+    "linux_4c4g_ref": "cycle3/confirmatory_linux_4c4g.json",
+    "linux_4c4g_sha256": "9bc1438caf8d986b0c4482c86bec4cbf8087575490ba57ab5faee71e26a52138",
+    "windows_ref": "cycle3/confirmatory_windows.json",
+    "windows_sha256": "845e39b0866ff758220fab0d73c747924b9ceea69fd2c64bb31a787ca3f2d7b8"
+  },
+  "environment_validity": {
+    "linux_4c4g_valid": true,
+    "windows_idle_cpu_valid": false,
+    "windows_mean_background_cpu_pct": 33.94
+  },
+  "platform_qualification": {
+    "linux_4c4g": {
+      "platform_pass": false,
+      "checks": {
+        "mp1_primary_wall_p95_ci95_upper": {
+          "ratio": 0.8487,
+          "ci95": [
+            0.7753,
+            1.0214
+          ],
+          "mean_ratio": 0.9884,
+          "limit": 1.05,
+          "pass": true
+        },
+        "mp1_primary_net_p95_ci95_upper": {
+          "ratio": 0.8437,
+          "ci95": [
+            0.7651,
+            1.0134
+          ],
+          "mean_ratio": 0.9838,
+          "limit": 1.05,
+          "pass": true
+        },
+        "mp1_work_units_wall_p95_ci95_upper": {
+          "ratio": 0.8861,
+          "ci95": [
+            0.7929,
+            1.0435
+          ],
+          "mean_ratio": 0.9982,
+          "limit": 1.05,
+          "pass": true
+        },
+        "mp1_work_units_net_p95_ci95_upper": {
+          "ratio": 0.8729,
+          "ci95": [
+            0.7866,
+            1.038
+          ],
+          "mean_ratio": 0.9938,
+          "limit": 1.05,
+          "pass": true
+        },
+        "mp3_primary_wall_p95_ci95_upper": {
+          "ratio": 1.0466,
+          "ci95": [
+            0.7087,
+            1.3771
+          ],
+          "mean_ratio": 0.9936,
+          "limit": 1.05,
+          "pass": false
+        },
+        "mp3_primary_net_p95_ci95_upper": {
+          "ratio": 1.0643,
+          "ci95": [
+            0.6737,
+            1.4409
+          ],
+          "mean_ratio": 0.9842,
+          "limit": 1.05,
+          "pass": false
+        },
+        "mp3_work_units_wall_p95_ci95_upper": {
+          "ratio": 1.0399,
+          "ci95": [
+            0.6972,
+            1.3437
+          ],
+          "mean_ratio": 0.9445,
+          "limit": 1.05,
+          "pass": false
+        },
+        "mp3_work_units_net_p95_ci95_upper": {
+          "ratio": 1.0558,
+          "ci95": [
+            0.6901,
+            1.3886
+          ],
+          "mean_ratio": 0.9365,
+          "limit": 1.05,
+          "pass": false
+        }
+      },
+      "separated_stage_summary": {
+        "search_first_plan_ms": {
+          "mean_ms": 5.1503,
+          "p50_ms": 5.6615,
+          "p95_ms": 8.717
+        },
+        "search_post_first_plan_ms": {
+          "mean_ms": 36.2524,
+          "p50_ms": 0.507,
+          "p95_ms": 298.301
+        },
+        "search_total_ms": {
+          "mean_ms": 41.5763,
+          "p50_ms": 6.5835,
+          "p95_ms": 307.6616
+        },
+        "proof_graph_ms": {
+          "mean_ms": 0.5592,
+          "p50_ms": 0.168,
+          "p95_ms": 1.541
+        },
+        "scene3d_adapter_ms": {
+          "mean_ms": 11.4218,
+          "p50_ms": 5.6844,
+          "p95_ms": 19.7435
+        },
+        "student_projection_ms": {
+          "mean_ms": 1.4763,
+          "p50_ms": 1.0453,
+          "p95_ms": 3.1836
+        },
+        "json_serialization_ms": {
+          "mean_ms": 0.3508,
+          "p50_ms": 0.2712,
+          "p95_ms": 0.7932
+        },
+        "end_to_end_ms": {
+          "mean_ms": 54.8253,
+          "p50_ms": 15.0051,
+          "p95_ms": 359.0953
+        }
+      }
+    },
+    "windows": {
+      "platform_pass": false,
+      "checks": {
+        "mp1_primary_wall_p95_ci95_upper": {
+          "ratio": 0.8203,
+          "ci95": [
+            0.6991,
+            1.018
+          ],
+          "mean_ratio": 0.9556,
+          "limit": 1.05,
+          "pass": true
+        },
+        "mp1_primary_net_p95_ci95_upper": {
+          "ratio": 0.8089,
+          "ci95": [
+            0.6927,
+            1.0114
+          ],
+          "mean_ratio": 0.9519,
+          "limit": 1.05,
+          "pass": true
+        },
+        "mp1_work_units_wall_p95_ci95_upper": {
+          "ratio": 0.804,
+          "ci95": [
+            0.693,
+            1.0119
+          ],
+          "mean_ratio": 0.9644,
+          "limit": 1.05,
+          "pass": true
+        },
+        "mp1_work_units_net_p95_ci95_upper": {
+          "ratio": 0.7971,
+          "ci95": [
+            0.6899,
+            1.0071
+          ],
+          "mean_ratio": 0.961,
+          "limit": 1.05,
+          "pass": true
+        },
+        "mp3_primary_wall_p95_ci95_upper": {
+          "ratio": 1.0345,
+          "ci95": [
+            0.6929,
+            1.3783
+          ],
+          "mean_ratio": 0.9375,
+          "limit": 1.05,
+          "pass": false
+        },
+        "mp3_primary_net_p95_ci95_upper": {
+          "ratio": 1.0396,
+          "ci95": [
+            0.6745,
+            1.4364
+          ],
+          "mean_ratio": 0.9303,
+          "limit": 1.05,
+          "pass": false
+        },
+        "mp3_work_units_wall_p95_ci95_upper": {
+          "ratio": 1.001,
+          "ci95": [
+            0.6944,
+            1.3512
+          ],
+          "mean_ratio": 0.9193,
+          "limit": 1.05,
+          "pass": false
+        },
+        "mp3_work_units_net_p95_ci95_upper": {
+          "ratio": 1.0057,
+          "ci95": [
+            0.6826,
+            1.3916
+          ],
+          "mean_ratio": 0.912,
+          "limit": 1.05,
+          "pass": false
+        }
+      },
+      "separated_stage_summary": {
+        "search_first_plan_ms": {
+          "mean_ms": 5.745,
+          "p50_ms": 5.936,
+          "p95_ms": 10.627
+        },
+        "search_post_first_plan_ms": {
+          "mean_ms": 36.7102,
+          "p50_ms": 0.5765,
+          "p95_ms": 252.017
+        },
+        "search_total_ms": {
+          "mean_ms": 42.6214,
+          "p50_ms": 7.6798,
+          "p95_ms": 261.6475
+        },
+        "proof_graph_ms": {
+          "mean_ms": 0.6018,
+          "p50_ms": 0.2535,
+          "p95_ms": 1.896
+        },
+        "scene3d_adapter_ms": {
+          "mean_ms": 11.5046,
+          "p50_ms": 5.8095,
+          "p95_ms": 19.6025
+        },
+        "student_projection_ms": {
+          "mean_ms": 1.8077,
+          "p50_ms": 0.9506,
+          "p95_ms": 3.8966
+        },
+        "json_serialization_ms": {
+          "mean_ms": 0.427,
+          "p50_ms": 0.2513,
+          "p95_ms": 1.1426
+        },
+        "end_to_end_ms": {
+          "mean_ms": 56.3607,
+          "p50_ms": 14.1039,
+          "p95_ms": 336.4319
+        }
+      }
+    }
+  },
+  "verdict": "STANDALONE_RUNTIME_QUALIFICATION_FAILED",
+  "all_gates_pass": false,
+  "sbrc_historical_gate8_note": "Prior SBRC Gate 8 FAIL under cold un-warmed Round-0 + biased SEED+1 arm ordering remains untouched and preserved in SBRC history."
+}

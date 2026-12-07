@@ -1,0 +1,373 @@
+{
+  "schema_version": "axo-baseline-ownership-receipt/1",
+  "generated_at_utc": "2026-12-02T04:14:59.199998+00:00",
+  "worktree": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\geometry-model2-development",
+  "branch": "feat/geometry-model2-development",
+  "base_commit_sha": "2864d1fb58693e8dac55649ab5af25cd405be6ff",
+  "c166_merge_commit_sha": "c97313f491018e0be294cf0e20cdc3f8523066a0",
+  "ownership": {
+    "session": "Session 2 - Geometry & Model 2 Development",
+    "owned_paths": [
+      "backend/app/simulation/construction/**",
+      "backend/app/ai/integration.py (Session 2 bridge invocation provenance alignment)",
+      "backend/scripts/evaluate_phase_f_model2_adoption.py / construction_policy_pipeline.py",
+      "backend/tests/geometry/**"
+    ],
+    "immutable_out_of_scope_paths": [
+      "D:/Documents/projects/algo-sim (MAIN untouched)",
+      "model1-development-optimization (SS1 untouched)",
+      "Qwen3-0.6B-AxoV9-Q4_K_M.gguf",
+      "backend/app/ai/local_geometry_parser.py",
+      "backend/app/ai/slm_verified_normalizer.py",
+      "backend/app/simulation/geometry_functions/registry.py",
+      "backend/app/ai/cache_identity.lock.json",
+      "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-v5.json"
+    ]
+  },
+  "runtime_contracts": {
+    "typed_fact_next": "typed-fact-next/2",
+    "planner": "geometry-fact-planner/26",
+    "registry": "geometry-functions/33",
+    "registry_entries": 64,
+    "engine": "geometry-function-engine/24",
+    "adapter4": "hybrid-simulation-adapter/4",
+    "construction_planner": "dynamic-construction-planner/2",
+    "bridge": "verified-typed-facts-bridge/1",
+    "scene3d_bridge": "construction-scene3d-bridge/3",
+    "presentation_graph": "presentation-step-graph/1",
+    "comparator": "exact-answer-equivalence/4",
+    "operator_contract_hash": "a6dd514b48a50638"
+  },
+  "v5_policy_pin": {
+    "path": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\geometry-model2-development\\backend\\app\\simulation\\construction\\policy_artifacts\\axo-construction-policy-v5.json",
+    "size": 35804,
+    "sha256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+    "matches": true
+  },
+  "axov9_pin": {
+    "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\models\\qwen3-0.6b-axo-v9-q4_k_m\\Qwen3-0.6B-AxoV9-Q4_K_M.gguf",
+    "size": 396704736,
+    "sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+    "matches": true
+  },
+  "historical_archives_verified": {
+    "session2-model2-experience-learning": {
+      "dir": "D:\\Documents\\projects\\algo-sim\\.superpowers\\archives\\session2-model2-experience-learning",
+      "exists": true,
+      "files": [
+        {
+          "name": "session2_model2_experience_learning_bundle.zip",
+          "size_bytes": 238069,
+          "sha256": "c98958e16c924caa75b152139e8d22874623b1aa49f7add07b3caed9c6da90b5",
+          "expected_sha256": null,
+          "checksum_match": "NO_SHA256SUMS_FILE"
+        }
+      ]
+    },
+    "session2-planner-robustness-adaptive-policy": {
+      "dir": "D:\\Documents\\projects\\algo-sim\\.superpowers\\archives\\session2-planner-robustness-adaptive-policy",
+      "exists": true,
+      "files": [
+        {
+          "name": "session2_planner_robustness_adaptive_policy_bundle.zip",
+          "size_bytes": 1473166,
+          "sha256": "ed66e06261409d3d3664cae59da2eafcdd2d85b476d9d2c5122e8632aece39d8",
+          "expected_sha256": null,
+          "checksum_match": "NO_SHA256SUMS_FILE"
+        }
+      ]
+    },
+    "session2-automated-geometry-validation": {
+      "dir": "D:\\Documents\\projects\\algo-sim\\.superpowers\\archives\\session2-automated-geometry-validation",
+      "exists": true,
+      "files": [
+        {
+          "name": "session2_automated_geometry_validation_bundle.zip",
+          "size_bytes": 6996648,
+          "sha256": "863c0934a647e1dc4f3e640a31af5cfa972fba85437078eccd69f8e75e19ba98",
+          "expected_sha256": "863c0934a647e1dc4f3e640a31af5cfa972fba85437078eccd69f8e75e19ba98",
+          "checksum_match": true
+        }
+      ]
+    },
+    "session2-nextgen-policy-optimization": {
+      "dir": "D:\\Documents\\projects\\algo-sim\\.superpowers\\archives\\session2-nextgen-policy-optimization",
+      "exists": true,
+      "files": [
+        {
+          "name": "session2_nextgen_policy_optimization_bundle.zip",
+          "size_bytes": 12789698,
+          "sha256": "b55718115ed47f4a892fda40620f2bc3c409aaa6a6582a4d65dca74c7a12b0b3",
+          "expected_sha256": "b55718115ed47f4a892fda40620f2bc3c409aaa6a6582a4d65dca74c7a12b0b3",
+          "checksum_match": true
+        }
+      ]
+    }
+  },
+  "historical_patches_audited": {
+    "candidate_invariance_angle_lines.patch": {
+      "status": "APPLIED_CYCLE_1",
+      "commit": "92d17869fb2c21016250d3cdc0c1511e7778b733"
+    },
+    "presentation_l5_and_method_labels.patch": {
+      "status": "APPLIED_CYCLE_1",
+      "commit": "92d17869fb2c21016250d3cdc0c1511e7778b733"
+    },
+    "ui_header_tap_target_32px.patch": {
+      "status": "DEFERRED_OUT_OF_UI_SCOPE_S17_N3",
+      "reason": "Mobile 390x844 already renders 32x32 on C166; UI styling untouched."
+    },
+    "preflight_check": {
+      "candidate_invariance_angle_lines.patch": {
+        "apply_clean": true,
+        "already_applied": false
+      },
+      "presentation_l5_and_method_labels.patch": {
+        "apply_clean": true,
+        "already_applied": false
+      },
+      "ui_header_tap_target_32px.patch": {
+        "apply_clean": true,
+        "already_applied": false
+      }
+    }
+  },
+  "baseline_measurements_c166": {
+    "prospective_75": {
+      "Arm_A_M0": {
+        "positive_solved": 72,
+        "positive_total": 75,
+        "wrong_served": 0,
+        "first_plan_exp_mean": 6.375,
+        "full_wall_p95_ms": 207.355,
+        "lost_vs_m0": [],
+        "gained_vs_m0": []
+      },
+      "Arm_B_V5_Full": {
+        "positive_solved": 73,
+        "positive_total": 75,
+        "wrong_served": 0,
+        "first_plan_exp_mean": 5.685,
+        "full_wall_p95_ms": 306.386,
+        "lost_vs_m0": [],
+        "gained_vs_m0": [
+          "P75_47_mg_rtri"
+        ]
+      },
+      "Arm_C_Runtime_Adaptive_V5": {
+        "positive_solved": 72,
+        "positive_total": 75,
+        "wrong_served": 0,
+        "first_plan_exp_mean": 4.292,
+        "full_wall_p95_ms": 208.845,
+        "lost_vs_m0": [],
+        "gained_vs_m0": []
+      }
+    },
+    "s2_48": {
+      "Arm_A_M0": {
+        "positive_solved": 34,
+        "negative_safe_refusal": 14,
+        "wrong_served": 0,
+        "first_plan_exp_mean": 3.794
+      },
+      "Arm_B_V5_Full": {
+        "positive_solved": 34,
+        "negative_safe_refusal": 14,
+        "wrong_served": 0,
+        "first_plan_exp_mean": 2.941
+      },
+      "Arm_C_Runtime_Adaptive_V5": {
+        "positive_solved": 34,
+        "negative_safe_refusal": 14,
+        "wrong_served": 0,
+        "first_plan_exp_mean": 2.941
+      }
+    },
+    "bridged_d144_dc_and_lfa12": {
+      "skipped_before_planner": 1,
+      "skipped_cases": [
+        "ln_099"
+      ],
+      "arms": {
+        "Arm_A_M0": {
+          "positive_solved": 73,
+          "positive_total": 88,
+          "wrong_served": 0
+        },
+        "Arm_B_V5_Full": {
+          "positive_solved": 73,
+          "positive_total": 88,
+          "wrong_served": 0
+        },
+        "Arm_C_Runtime_Adaptive_V5": {
+          "positive_solved": 73,
+          "positive_total": 88,
+          "wrong_served": 0
+        }
+      }
+    },
+    "agv_baseline": {
+      "smoke": {
+        "schema_version": "smoke-validation-receipt/1",
+        "generated_at": "2026-12-02T04:06:23.719772+00:00",
+        "oracle_self_validation": {
+          "passed": 22,
+          "total": 22
+        },
+        "minimizer_self_test": true,
+        "counts": {
+          "validity:VALID_SUPPORTED": 20,
+          "passed": 22,
+          "validity:INVALID_CONTRADICTORY": 1,
+          "validity:VALID_UNSUPPORTED": 1
+        },
+        "failures": [],
+        "wall_clock_sec": 0.81
+      },
+      "property": {
+        "counts": {
+          "validity:VALID_SUPPORTED": 210,
+          "passed": 222,
+          "validity:DEGENERATE": 4,
+          "validity:INVALID_CONTRADICTORY": 7,
+          "validity:VALID_UNSUPPORTED": 1
+        },
+        "unexpected_failures_count": 0
+      },
+      "metamorphic": {
+        "passed": 140,
+        "total": 140,
+        "failed": 0
+      },
+      "construction_quality": {
+        "total_cases": 26,
+        "evaluated_plans": 26,
+        "passed_plans": 26,
+        "l5_explainability_passed": 21,
+        "mean_quality_score": null
+      },
+      "scene3d": {
+        "total_evaluated_plans": 26,
+        "passed_plans": 26,
+        "failed_plans": 0
+      },
+      "structured_701": {
+        "total": 701,
+        "valid_positive_solved_and_oracle_agreed": 665,
+        "valid_positive_total": 665,
+        "valid_positive_independent_pg_passed": 665,
+        "invalid_generator_refused": 12,
+        "negative_probes_refused": 24,
+        "mismatches": []
+      },
+      "vietnamese_138": {
+        "total": 138,
+        "positive_solved": 114,
+        "negative_refused": 23,
+        "parser_boundary_gaps": 1,
+        "plans_oracle_agreed": 184,
+        "plans_independent_pg_passed": 184,
+        "mismatches": [
+          {
+            "id": "AUD-S05",
+            "kind": "PARSER_BOUNDARY_GAP",
+            "status": "LOCAL_PARSE_PARTIAL",
+            "reason_code": "REQUEST_NOT_ANSWERED"
+          }
+        ]
+      }
+    }
+  },
+  "updated_at_utc": "2026-12-02T06:25:30Z",
+  "post_campaign_ownership_verification": {
+    "ss2_head_before_deliverables_commit": "12fdd4bea77b581e47ba0e173431809ad83c3e7a",
+    "ss2_commits_since_base": [
+      {
+        "sha": "92d17869fb2c21016250d3cdc0c1511e7778b733",
+        "date": "2026-12-02 11:32:52 +0700",
+        "subject": "feat(construction): Cycle 1 closures for provenance, projections, P75, multi-goal and L5 labels"
+      },
+      {
+        "sha": "3ce8c0770e6e9702f28d2887bf337b9eccd055aa",
+        "date": "2026-12-02 11:58:13 +0700",
+        "subject": "feat(construction): add Cycle 3 advanced geometry vertical slices (H1 sphere-plane, H2 finite curved sections, H3 polyhedron insphere, V1 policy domain pin)"
+      },
+      {
+        "sha": "48fe61f87e34a02da86c9b21713bb42bce31d079",
+        "date": "2026-12-02 12:17:45 +0700",
+        "subject": "feat(model2): add construction-policy-features/2, L1-L4 fused sparse scoring, K6 counterfactual V6 candidate & 5-round benchmark"
+      },
+      {
+        "sha": "e3065835bbafb323394946bac88e942c65bd39b0",
+        "date": "2026-12-02 12:41:30 +0700",
+        "subject": "fix(construction): align curved_section3 and curved_solid3 Scene3D contract with L4 continuity and RENDER_KINDS"
+      },
+      {
+        "sha": "12fdd4bea77b581e47ba0e173431809ad83c3e7a",
+        "date": "2026-12-02 13:23:03 +0700",
+        "subject": "test(construction): align operator_count (33) and deferred registry count (13) in hn11 contract test"
+      }
+    ],
+    "changed_code_and_test_files": [
+      "backend/app/simulation/construction/answer_equivalence.py",
+      "backend/app/simulation/construction/bridge.py",
+      "backend/app/simulation/construction/graph.py",
+      "backend/app/simulation/construction/integration.py",
+      "backend/app/simulation/construction/objects.py",
+      "backend/app/simulation/construction/operators.py",
+      "backend/app/simulation/construction/planner.py",
+      "backend/app/simulation/construction/policy.py",
+      "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-v6-candidate.json",
+      "backend/app/simulation/construction/presentation_adapter.py",
+      "backend/app/simulation/construction/state.py",
+      "backend/app/simulation/construction/verifier.py",
+      "backend/scripts/evaluate_phase_f_model2_adoption.py",
+      "backend/scripts/run_model2_v6_campaign.py",
+      "backend/tests/geometry/test_advanced_geometry_slices.py",
+      "backend/tests/geometry/test_construction_registry_and_hn11.py",
+      "backend/tests/geometry/test_cycle1_closures_and_provenance.py",
+      "backend/tests/geometry/test_model2_v2_features_and_fast_scoring.py",
+      "backend/tests/geometry/test_session2_final_reconciliation.py",
+      "backend/tests/geometry/test_session2_learnable_policy_and_closure.py",
+      "backend/tests/geometry/test_session2_soundness_and_maturation.py"
+    ],
+    "out_of_ownership_files_touched": 0,
+    "frontend_diff_empty": true,
+    "main_worktree_dirty_count_preserved": 113,
+    "main_head": "2864d1fb58693e8dac55649ab5af25cd405be6ff",
+    "ss1_worktree_dirty_count": 5,
+    "ss1_head": "2864d1fb58693e8dac55649ab5af25cd405be6ff",
+    "external_worktrees_note": "MAIN (dirty=113) and parallel Session 1 worktree SS1 (dirty=5) remain untouched by Session 2.",
+    "cache_version_preserved": "166",
+    "v5_policy_pin_intact": {
+      "sha256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+      "matches": true
+    },
+    "v6_candidate_artifact": {
+      "path": "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-v6-candidate.json",
+      "size_bytes": 10466,
+      "sha256": "28baddba4813624b97af3da409aa3845bb91f97b6dafa5946ec82ebe56e5ecf0"
+    },
+    "axov9_gguf_intact": {
+      "sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+      "matches": true
+    },
+    "post_fix_pytest_verification": {
+      "session2_suites_count": 32,
+      "session2_passed": 454,
+      "session2_failed": 0,
+      "router_hybrid_cache_suites_count": 6,
+      "router_hybrid_cache_passed": 71,
+      "router_hybrid_cache_failed": 0,
+      "v2_integrity_non_freeze_passed": 17,
+      "v2_integrity_non_freeze_failed": 0,
+      "expected_freeze_drift_probe": {
+        "test": "test_axo_construction_v2_integrity_and_integration.py::test_cat14_freeze_evaluation_candidate_verify",
+        "frozen_c166_hash": "fa81ee0b86a86211 (161 files)",
+        "current_dev_hash": "dc30f26002a55732 (162 files)",
+        "status": "EXPECTED_PRE_INTEGRATION_DRIFT_FREEZE_UNMODIFIED"
+      }
+    }
+  }
+}

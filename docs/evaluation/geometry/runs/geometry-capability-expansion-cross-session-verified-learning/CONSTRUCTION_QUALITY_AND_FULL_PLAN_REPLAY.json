@@ -1,0 +1,28 @@
+{
+  "schema_version": "gce-construction-quality-and-replay/1",
+  "generated_at_utc": "2026-12-04T14:14:47.988715+00:00",
+  "cases_evaluated": 147,
+  "total_plans_replayed_uncached_l0_l4": 251,
+  "total_plans_passed_uncached_l0_l4": 251,
+  "all_plan_replay_pass_rate": 1.0,
+  "zero_answer_leakage_checked": 251,
+  "zero_answer_leakage_clean": 251,
+  "verification_replay_cache_hardening": {
+    "max_entries_per_search": 2048,
+    "snapshot_isolation": "copy.deepcopy",
+    "node_key_includes_object_kind": true,
+    "cache_hits_total": 65,
+    "cache_misses_total": 587,
+    "replay_parity_mismatches": 0
+  },
+  "explicit_semantics_accounting": {
+    "given_objects_total": 1939,
+    "derived_objects_total": 552,
+    "constructed_auxiliary_objects_total": 514,
+    "unused_constructed_auxiliaries_total": 164,
+    "essential_proof_operations_total": 652,
+    "render_events_total": 1255
+  },
+  "external_pedagogical_validation": "NOT_MEASURED",
+  "verdict": "FULL_PLAN_REPLAY_AND_QUALITY_VERIFIED"
+}

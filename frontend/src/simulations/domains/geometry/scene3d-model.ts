@@ -223,6 +223,19 @@ export interface SceneObject {
   /** Lớp hình của khối (backend `formation.lop_khoi`): `PYRAMID_LIKE` · `PRISM_LIKE` · `SECTION`. */
   shape_class?: string;
   surface_role?: SurfaceRole;
+  /** Backend exact-rational flag indicating plane3 coincides with an existing polyhedron face. */
+  coincides_with_solid_face?: boolean;
+  /** Backend-computed presentation role for clean rendering lifecycle. */
+  visual_role?: string;
+  /** Backend-computed step lifecycle visibility hints (reversible across step navigation). */
+  visibility_lifecycle?: {
+    first_step: number;
+    hide_after_step: number | null;
+    active_steps?: number[];
+    reappear_steps?: number[];
+    goal_group_ids?: string[];
+    lifecycle_reason?: string;
+  };
   /** Vai trò ngữ nghĩa toán học tường minh (tương thích ngược: vắng mặt sẽ xác định tất định từ dữ liệu hình học đã xác minh). */
   semantic_role?:
     | "SOLID_SHELL"
@@ -712,11 +725,14 @@ export interface SceneEvent {
   depends: string[];
   explanation: string;
   learner_text?: string;
+  pedagogical_subtitle?: string | null;
   /** W4 · Vì sao của bước, chỉ khi backend KIỂM CHÍNH XÁC được quan hệ nó nêu (`details.justification`). */
   justification_text?: string | null;
   display_label?: string;
   details?: Record<string, unknown>;
   semantic_kind?: FormationSemanticKind;
+  presentation_role?: string;
+  pedagogical_category?: "given" | "derived" | "constructed" | "auxiliary";
   visible_prerequisites?: string[];
   construction_lineage?: ConstructionLineage;
   measured_quantity?: MeasuredQuantity;
@@ -745,6 +761,7 @@ export interface FormationStep {
   reused_ids?: string[];
   highlighted_ids?: string[];
   retired_ids?: string[];
+  active_goal_groups?: string[];
   verification_refs?: string[];
   step_summary?: {
     what?: string;
@@ -754,9 +771,12 @@ export interface FormationStep {
     next_use?: string | string[];
   };
   learner_text: string;
+  pedagogical_subtitle?: string | null;
   justification_text?: string | null;
   details?: Record<string, unknown>;
   semantic_kind?: FormationSemanticKind;
+  presentation_role?: string;
+  pedagogical_category?: "given" | "derived" | "constructed" | "auxiliary";
   geometry_progress?: GeometryProgress[];
   visible_prerequisites?: string[];
   construction_lineage?: ConstructionLineage;

@@ -1,0 +1,180 @@
+{
+  "schema_version": "svaf-screenshot-manifest/1",
+  "generated_at_utc": "2026-12-06T09:01:49.154130+00:00",
+  "total_screenshots": 21,
+  "max_allowed_screenshots": 24,
+  "cycle1_count": 17,
+  "cycle2_count": 4,
+  "total_bytes": 2622193,
+  "total_mib": 2.501,
+  "entries": [
+    {
+      "file": "screenshots/svaf_01_P75_67_m0_cuboid_vol.png",
+      "cycle": "cycle1",
+      "case_id": "P75_67_m0_cuboid_vol",
+      "role": "student_visual_acceptance",
+      "bytes": 108718,
+      "sha256": "c50b225f683356458df9a55b03ef5e4d01b486efe6b8e673639af5d0bc5133de"
+    },
+    {
+      "file": "screenshots/svaf_02_CGVIS_REF_S1_TETRA_PARAPHRASE_VOL.png",
+      "cycle": "cycle1",
+      "case_id": "CGVIS_REF_S1_TETRA_PARAPHRASE_VOL",
+      "role": "student_visual_acceptance",
+      "bytes": 105593,
+      "sha256": "e9de045949b506e4572a80b05eba8aadc9020852f6a36c851a12165f9070d9e6"
+    },
+    {
+      "file": "screenshots/svaf_03_P75_31_proj_sq_foot.png",
+      "cycle": "cycle1",
+      "case_id": "P75_31_proj_sq_foot",
+      "role": "student_visual_acceptance",
+      "bytes": 118564,
+      "sha256": "16cd4aadb4f0fc0d42efd2a6be8d4a498b92b8b59de59737a09f7f776085d2bd"
+    },
+    {
+      "file": "screenshots/svaf_04_P75_01_dpp_rect_pyr.png",
+      "cycle": "cycle1",
+      "case_id": "P75_01_dpp_rect_pyr",
+      "role": "student_visual_acceptance",
+      "bytes": 126610,
+      "sha256": "0bf1f92cffa4a67d0a19c3a0f98121cb9a59b400d8705981296689daa83c5d66"
+    },
+    {
+      "file": "screenshots/svaf_05_P75_12_alp_rtri_pyr.png",
+      "cycle": "cycle1",
+      "case_id": "P75_12_alp_rtri_pyr",
+      "role": "student_visual_acceptance",
+      "bytes": 122804,
+      "sha256": "6930248218519bae05966b55c0e31203e4e71fe39217afbfd8936744dceafbb7"
+    },
+    {
+      "file": "screenshots/svaf_06_P75_17_dih_sq_pyr.png",
+      "cycle": "cycle1",
+      "case_id": "P75_17_dih_sq_pyr",
+      "role": "student_visual_acceptance",
+      "bytes": 137726,
+      "sha256": "860e69f328a8cf5882335da71dc5649dde8e5272f19878f56ceb1374961c1b72"
+    },
+    {
+      "file": "screenshots/svaf_07_P75_07_skew_sq_pyr.png",
+      "cycle": "cycle1",
+      "case_id": "P75_07_skew_sq_pyr",
+      "role": "student_visual_acceptance",
+      "bytes": 123794,
+      "sha256": "bb05e9e420c6f8d174c45a0696afc26a3563eb7c8ccbcd2957c6c9a59efa7568"
+    },
+    {
+      "file": "screenshots/svaf_08_P7_D04.png",
+      "cycle": "cycle1",
+      "case_id": "P7_D04",
+      "role": "student_visual_acceptance",
+      "bytes": 121456,
+      "sha256": "630317131bfa84eebb6cef3f23036dab1afc68520f4942a0c37e65d0fc4301e5"
+    },
+    {
+      "file": "screenshots/svaf_09_P75_57_deep_ratio_dpl.png",
+      "cycle": "cycle1",
+      "case_id": "P75_57_deep_ratio_dpl",
+      "role": "student_visual_acceptance",
+      "bytes": 123534,
+      "sha256": "74de632cff4d2136c90fba349121c61b5a9e35bdc868629c4a7f813fe858ac4d"
+    },
+    {
+      "file": "screenshots/svaf_10_P75_29_sec_cube_construct.png",
+      "cycle": "cycle1",
+      "case_id": "P75_29_sec_cube_construct",
+      "role": "student_visual_acceptance",
+      "bytes": 152741,
+      "sha256": "315f114b671a700c7e897093b7c9f1f5162702061914a3208057694c52297a5a"
+    },
+    {
+      "file": "screenshots/svaf_11_P75_02_dpp_rtri_pyr.png",
+      "cycle": "cycle1",
+      "case_id": "P75_02_dpp_rtri_pyr",
+      "role": "student_visual_acceptance",
+      "bytes": 119897,
+      "sha256": "915c800bc57e5568a8120b8e2d05cbf6c597503c2880de3591e47324967d74d5"
+    },
+    {
+      "file": "screenshots/svaf_12_P75_47_mg_rtri.png",
+      "cycle": "cycle1",
+      "case_id": "P75_47_mg_rtri",
+      "role": "student_visual_acceptance",
+      "bytes": 191275,
+      "sha256": "8337b9dbcd5b52045f78339b7e5b041cbde8a502258d4855610afaf90b4ea62f"
+    },
+    {
+      "file": "screenshots/svaf_13_CGVIS_REF_C3_CONE_AXIAL_AND_VOL.png",
+      "cycle": "cycle1",
+      "case_id": "CGVIS_REF_C3_CONE_AXIAL_AND_VOL",
+      "role": "student_visual_acceptance",
+      "bytes": 96245,
+      "sha256": "d35db983e0b0e012b56128b82025e4bbe6ebcb40b56b4531acc4bc63c6cf76c7"
+    },
+    {
+      "file": "screenshots/svaf_14_CPSEQ_CURVED_CYL_1.png",
+      "cycle": "cycle1",
+      "case_id": "CPSEQ_CURVED_CYL_1",
+      "role": "student_visual_acceptance",
+      "bytes": 146773,
+      "sha256": "202b9c45822a5a0745e0f5739173c4a0088b0ac0569115974da78ba0679b081a"
+    },
+    {
+      "file": "screenshots/svaf_15_SEC_SPHERE_AT_DIST.png",
+      "cycle": "cycle1",
+      "case_id": "SEC_SPHERE_AT_DIST",
+      "role": "student_visual_acceptance",
+      "bytes": 148323,
+      "sha256": "e0489f25ec12e1c0993d128810784ca4fd5ac12b8c3f4c7dd94e12c370805b71"
+    },
+    {
+      "file": "screenshots/svaf_16_P75_41_sph_cuboid_r.png",
+      "cycle": "cycle1",
+      "case_id": "P75_41_sph_cuboid_r",
+      "role": "student_visual_acceptance",
+      "bytes": 122121,
+      "sha256": "513a8e27e97b1c473b6de17af51848088961ad5a1cb24df6f53cb014ee5eab97"
+    },
+    {
+      "file": "screenshots/svaf_17_CPSEQ_HOSTED_SPH_1.png",
+      "cycle": "cycle1",
+      "case_id": "CPSEQ_HOSTED_SPH_1",
+      "role": "student_visual_acceptance",
+      "bytes": 124136,
+      "sha256": "27c8b27674e724902d94d08167beef872209770cb3267fa60414835b3e621688"
+    },
+    {
+      "file": "screenshots/svaf_c2_01_teacher_step_editor_ready.png",
+      "cycle": "cycle2",
+      "case_id": "STEP_EDIT_INITIAL",
+      "role": "teacher_step_editor_acceptance",
+      "bytes": 116720,
+      "sha256": "7359a36e64f6b6190d5ee12ac376faf2f3f477e1fd1a7e0f4cc2abff74b63a55"
+    },
+    {
+      "file": "screenshots/svaf_c2_02_valid_edit_committed.png",
+      "cycle": "cycle2",
+      "case_id": "STEP_EDIT_VALID",
+      "role": "teacher_step_editor_acceptance",
+      "bytes": 106655,
+      "sha256": "d1113554ac047511d42c7ed4123e49c8428201eba8595cb62603ca259a266035"
+    },
+    {
+      "file": "screenshots/svaf_c2_03_invalid_edit_rejected.png",
+      "cycle": "cycle2",
+      "case_id": "STEP_EDIT_INVALID",
+      "role": "teacher_step_editor_acceptance",
+      "bytes": 102256,
+      "sha256": "3745c98ae25af9fad3eefbb6f024fcf2b861de332609820582e87423e5287d1e"
+    },
+    {
+      "file": "screenshots/svaf_c2_04_reload_persistence_recovered.png",
+      "cycle": "cycle2",
+      "case_id": "STEP_EDIT_RELOAD",
+      "role": "teacher_step_editor_acceptance",
+      "bytes": 106252,
+      "sha256": "0cae91d12a3a8eef42d4fefd1d1373f834857c62d38080af1bab8da5a60b1ad2"
+    }
+  ]
+}

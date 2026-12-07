@@ -1,0 +1,35 @@
+{
+  "schema": "circ-archive-clean-room-receipt/1",
+  "generated_at_utc": "2026-12-05T15:31:01.223944+00:00",
+  "head_sha": "1df80c5e09e397a658cdf3289e1e84dbcf082bcc",
+  "allow_dirty": false,
+  "deliverables_missing": [],
+  "checksum_counts": {
+    "archive_entries": 90,
+    "run_dir_entries": 85,
+    "unzip_entries": 85,
+    "cloned_run_dir_entries": 85
+  },
+  "mismatches": {
+    "archive_missing": [],
+    "archive_mismatched": [],
+    "run_dir_missing": [],
+    "run_dir_mismatched": [],
+    "unzip_missing": [],
+    "unzip_mismatched": [],
+    "cloned_run_missing": [],
+    "cloned_run_mismatched": [],
+    "cloned_run_crlf_only_count": 28,
+    "path_leaks": []
+  },
+  "clean_room_checks": {
+    "lock_cache_identity_exit_code": 0,
+    "clean_room_pytest_exit_code": 0,
+    "clean_room_pytest_tail": [
+      "........................................................................ [ 80%]",
+      ".................                                                        [100%]",
+      "89 passed in 19.30s"
+    ]
+  },
+  "all_checks_passed": true
+}

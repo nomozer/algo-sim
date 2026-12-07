@@ -1,0 +1,25 @@
+{
+  "schema_version": "agci-preregistered-gates/1",
+  "locked_at_utc": "2026-12-03T17:35:33.379541+00:00",
+  "regression_invariants": {
+    "operator_contract_hash_v2": "be5d09cbf387319c",
+    "prospective_75_mp3_min_plans": 142,
+    "prospective_75_v5_parity_plans": 144,
+    "s2_48_positive_min": 34,
+    "s2_48_negative_refused": 14,
+    "wrong_served_max": 0,
+    "lock_cache_identity_verify": true
+  },
+  "cycle1_symbolic_gates": {
+    "ms_sh_f25_strict_replay": "GOAL_VERIFIED",
+    "ms_final_eval_mg_f14_under_prereq": "GOAL_VERIFIED",
+    "prereq_compositional_gain_min_pct": 10.0,
+    "optimized_s2_soundness_audit": "J1-J3 PASS",
+    "verification_k1_to_k6": "PASS"
+  },
+  "cycle2_o4_g8_learning_promotion_gate": {
+    "rule": "Must strictly beat BOTH Improved M0 (optimized-prereq/optimized-s2-prereq) AND Frozen MS-V1 on agci_dev with 0 wrong served, 0 plan regression vs baseline M0/V5 on Prospective_75, S2_48, ad_fresh_representative, ad_fresh_hard; else honestly report NO_REPRODUCIBLE_LEARNING_GAIN.",
+    "f5_invariance_required": true,
+    "pre_execution_leak_count": 0
+  }
+}
