@@ -63,7 +63,39 @@ def test_p3_runtime_profile_and_cache_isolation(monkeypatch: pytest.MonkeyPatch)
     assert comp_on["__effective_semantic_config__"] != comp_off["__effective_semantic_config__"]
 
 
-def test_v10r_experimental_opt_in_preserves_axov9_default_and_axov10(monkeypatch: pytest.MonkeyPatch) -> None:
+def _write_temp_v10_v10r_specs(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """Create temporary experimental model_spec.json stubs inside pytest tmp_path without touching host cache."""
+    monkeypatch.setenv("LOCAL_SLM_CACHE_DIR", str(tmp_path))
+    for mkey, fname, sha in (
+        (LSR.V10_EXPERIMENTAL_MODEL_KEY, "Qwen3-0.6B-AxoV10-Q4_K_M.gguf", "4a5544812a01d6317fc585acf2a8e4f1c60cebe9477ec6bc0e5ccaa987e9fb23"),
+        (LSR.V10R_EXPERIMENTAL_MODEL_KEY, "Qwen3-0.6B-AxoV10R-Q4_K_M.gguf", "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844"),
+    ):
+        mdir = tmp_path / "models" / mkey
+        mdir.mkdir(parents=True, exist_ok=True)
+        (mdir / "model_spec.json").write_text(
+            json.dumps({
+                "model_key": mkey,
+                "role": "experimental",
+                "repo_id": f"local/{mkey}",
+                "revision": "test-temp",
+                "filename": fname,
+                "size_bytes": 400000000,
+                "sha256": sha,
+                "license": "Apache-2.0",
+                "family": "qwen3",
+                "param_count_b": 0.6,
+                "quantization": "Q4_K_M",
+                "supports_thinking": True,
+            }),
+            encoding="utf-8",
+        )
+
+
+def test_v10r_experimental_opt_in_preserves_axov9_default_and_axov10(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    _write_temp_v10_v10r_specs(monkeypatch, tmp_path)
     monkeypatch.delenv("LOCAL_SLM_MODEL", raising=False)
     # Default/v9-active keeps AxoV9 as active primary and preserves AxoV10 opt-in
     default_spec = LSR.resolve_local_slm_model_spec(None)
@@ -78,9 +110,8 @@ def test_v10r_experimental_opt_in_preserves_axov9_default_and_axov10(monkeypatch
 
     assert LSR.resolve_local_slm_wire_format(model_key="v10r") == "compact_tuple_v10"
     assert LSR.resolve_local_slm_wire_format(model_key=LSR.V10R_EXPERIMENTAL_MODEL_KEY) == "compact_tuple_v10"
-    if (LSR.resolve_local_slm_cache_dir() / "models" / LSR.V10R_EXPERIMENTAL_MODEL_KEY / "model_spec.json").is_file():
-        v10r_spec = LSR.resolve_local_slm_model_spec("v10r")
-        assert v10r_spec.model_key == LSR.V10R_EXPERIMENTAL_MODEL_KEY
+    v10r_spec = LSR.resolve_local_slm_model_spec("v10r")
+    assert v10r_spec.model_key == LSR.V10R_EXPERIMENTAL_MODEL_KEY
 
 
 def test_http400_context_overflow_detection_and_adaptive_ctx_escalation(monkeypatch: pytest.MonkeyPatch) -> None:

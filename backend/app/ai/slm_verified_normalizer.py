@@ -246,6 +246,9 @@ REWRITE_RULE_CATALOG: dict[str, dict[str, Any]] = {
     "VN20_EXISTENTIAL_OPENER": {"classification": "SAFE_EQUIVALENT", "allowed_fact_kinds": ["solid_declaration"], "forbidden_fact_kinds": ["conditional_hypothesis"]},
     "VN20_KHI_DO_ASK": {"classification": "SAFE_EQUIVALENT", "allowed_fact_kinds": ["goal_connector"], "forbidden_fact_kinds": ["conditional_hypothesis"]},
     "VN20_SECTION_KHI_CAT": {"classification": "SAFE_EQUIVALENT", "allowed_fact_kinds": ["section"], "forbidden_fact_kinds": ["conditional"]},
+    "VN21_BASE_SIDE_BEFORE_CENTER": {"classification": "SAFE_EQUIVALENT", "allowed_fact_kinds": ["base_polygon", "polygon_center"], "forbidden_fact_kinds": ["trapezoid", "circle", "sphere", "conditional", "negated"]},
+    "VN21_ISOSCELES_APEX_ANGLE": {"classification": "SAFE_EQUIVALENT", "allowed_fact_kinds": ["vertex_angle"], "forbidden_fact_kinds": ["conditional", "negated"]},
+    "VN21_DIST_XUONG_TO_DEN": {"classification": "SAFE_EQUIVALENT", "allowed_fact_kinds": ["distance_goal"], "forbidden_fact_kinds": ["conditional", "negated"]},
 }
 
 
@@ -998,9 +1001,9 @@ def _apply_v3_pre_closure(
         cur, norm0=norm0, pos_map=pos_map,
         rule_id="VN02_COLLOQUIAL_OPENER",
         pattern=re.compile(
-            r"^\s*(?:Trong\s+không\s+gian(?!\s+(?:tọa\s+độ|Oxyz))\s*,\s*"
+            r"^\s*(?:Trong\s+không\s+gian(?!\s+(?:tọa\s+độ|Oxyz))\s*(?:,\s*|\s+(?=(?:cho|xét)\b))"
             r"|(?:Mình|Em|Tôi|Tớ)\s+có\s+bài(?:\s+(?:toán|tập|này))?\s*[:,-]\s*"
-            r"|(?:Thầy|Cô)\s+cho\s+bài(?:\s+này)?\s*[:,-]\s*"
+            r"|(?:Thầy|Cô)\s+(?:cho|giao)\s+bài(?:\s+này)?\s*[:,-]\s*"
             r"|(?:Bạn|Anh|Chị|Thầy|Cô|Axo|Mọi\s+người)\s+ơi(?:\s*[,:!-])?\s*"
             r"|(?:Ai|Bạn\s+nào|Mọi\s+người)\s+(?:giải|giúp)[^:.?!]{0,30}:\s*"
             r"|Bài\s+này[^:.?!]{0,30}:\s*"
@@ -1057,7 +1060,7 @@ def _apply_v3_pre_closure(
         cur, norm0=norm0, pos_map=pos_map,
         rule_id="VN06_COLLOQUIAL_PARTICLE_TAIL",
         pattern=re.compile(
-            r"(?:\s+(?:giúp\s+(?:mình|em|tôi|tớ)(?:\s+với)?|vậy\s+ạ|nhỉ|nha|nhé|ạ|vậy))+(?=\s*(?:[,.;?!]|$))"
+            r"(?:\s+(?:giúp\s+(?:mình|em|tôi|tớ|thầy|cô|bạn|con)(?:\s+với)?|vậy\s+ạ|nhỉ|nha|nhé|ạ|vậy))+(?=\s*(?:[,.;?!]|$))"
             if use_v4
             else r"(?:\s+(?:giúp\s+(?:mình|em|tôi|tớ)(?:\s+với)?|vậy\s+ạ|nha|nhé|ạ|vậy))+(?=\s*(?:[,.;?!]|$))",
             re.IGNORECASE | re.UNICODE,
@@ -1555,19 +1558,52 @@ def _apply_v3_pre_closure(
             tail = f" {tail[0].upper()}{tail[1:]}" if tail else ""
         return f"Gọi {img_p} là hình chiếu vuông góc của {src_p} lên {tgt}.{tail}"
 
-    cur, pos_map = _apply_safe_sub(
-        cur, norm0=norm0, pos_map=pos_map,
-        rule_id="VN08_DUNG_HINH_CHIEU",
-        pattern=re.compile(
-            r"\b(?:Hãy\s+)?(?:dựng|kẻ|hạ)\s+hình\s+chiếu\s+vuông\s+góc\s+của\s+(?:điểm\s+)?([A-Z][0-9']*'?)\s+(?:lên|trên|xuống)\s+(đường\s+thẳng\s+[A-Z0-9']{2,4}|mặt\s+phẳng\s*\([A-Z0-9']{3,6}\))\s*,\s*gọi\s+(?:điểm\s+đó\s+)?là\s+([A-Z][0-9']*'?)(?:\s*,\s*(?:rồi|sau\s+đó)|\s+(?:rồi|sau\s+đó))?\s*(.*?)$",
-            re.IGNORECASE | re.UNICODE,
-        ),
-        repl=_repl_dung_hinh_chieu,
-        steps=steps,
-        skip_if_cond_or_neg=True,
-        scope="AUXILIARY_POINT",
-        evidence="imperative_projection_to_canonical_goi",
-    )
+        cur, pos_map = _apply_safe_sub(
+            cur, norm0=norm0, pos_map=pos_map,
+            rule_id="VN08_DUNG_HINH_CHIEU",
+            pattern=re.compile(
+                r"\b(?:Hãy\s+)?(?:dựng|kẻ|hạ)\s+hình\s+chiếu\s+vuông\s+góc\s+của\s+(?:điểm\s+)?([A-Z][0-9']*'?)\s+(?:lên|trên|xuống)\s+(đường\s+thẳng\s+[A-Z0-9']{2,4}|mặt\s+phẳng\s*\([A-Z0-9']{3,6}\))\s*,\s*gọi\s+(?:điểm\s+đó\s+)?là\s+([A-Z][0-9']*'?)(?:\s*,\s*(?:rồi|sau\s+đó)|\s+(?:rồi|sau\s+đó))?\s*(.*?)$",
+                re.IGNORECASE | re.UNICODE,
+            ),
+            repl=_repl_dung_hinh_chieu,
+            steps=steps,
+            skip_if_cond_or_neg=True,
+            scope="AUXILIARY_POINT",
+            evidence="imperative_projection_to_canonical_goi",
+        )
+    if use_v4:
+        # Resolve "tam giác ABC cân tại A ... góc ở đỉnh [tại A] bằng X°" BEFORE comma-goal splitters separate clauses
+        def _repl_iso_apex_angle(m: re.Match[str]) -> str:
+            verts = m.group("verts")
+            apex = m.group("apex")
+            apex2 = m.group("apex2")
+            mid = m.group("mid")
+            ang = m.group("ang")
+            pts = re.findall(r"[A-Z][0-9]*'*", verts)
+            if len(pts) != 3 or len(set(pts)) != 3 or apex not in pts:
+                return m.group(0)
+            if apex2 and apex2 != apex:
+                return m.group(0)
+            if re.search(r"tam\s+giác", mid, re.IGNORECASE | re.UNICODE):
+                return m.group(0)
+            others = [p for p in pts if p != apex]
+            return f"tam giác {verts} cân tại {apex}{mid}góc {others[0]}{apex}{others[1]} bằng {ang}"
+
+        cur, pos_map = _apply_safe_sub(
+            cur, norm0=norm0, pos_map=pos_map,
+            rule_id="VN21_ISOSCELES_APEX_ANGLE",
+            pattern=re.compile(
+                r"tam\s+giác\s+(?P<verts>(?:[A-Z][0-9]*'*){3})\s+cân\s+tại\s+(?P<apex>[A-Z][0-9]*'*)"
+                r"(?P<mid>[^.!?]*?)"
+                r"\bgóc\s+ở\s+đỉnh(?:\s+tại\s+(?P<apex2>[A-Z][0-9]*'*))?\s*(?:bằng|=)\s*(?P<ang>\d+(?:[.,]\d+)?\s*(?:°|độ))",
+                re.IGNORECASE | re.UNICODE,
+            ),
+            repl=_repl_iso_apex_angle,
+            steps=steps,
+            skip_if_cond_or_neg=True,
+            scope="VERTEX_ANGLE",
+            evidence="isosceles_named_apex_angle_to_three_point_angle",
+        )
     return cur, pos_map
 
 
@@ -2802,13 +2838,13 @@ def _apply_v4_p13_surface_closure(
             scope="GOAL_MARKER",
             evidence="existential_followed_by_khi_do_goal_verb",
         )
-    # Benign similarity/scale meta-note ("Không cần cho/biết độ dài cạnh, hãy xác định...")
+    # Benign similarity/scale meta-note ("Không cần cho/biết/cung cấp độ dài cạnh/kích thước cạnh, hãy xác định...")
     cur, pos_map = _apply_safe_sub(
         cur, norm0=norm0, pos_map=pos_map,
         rule_id="VN20_META_NO_NUMERIC_LENGTH",
         pattern=re.compile(
-            r"(?:(?<=^)|(?<=[.!?]\s))(?:Không|Chưa)\s+cần\s+(?:cho|biết)(?:\s+thêm)?\s+"
-            r"(?:độ\s+dài(?:\s+(?:các\s+)?cạnh)?|kích\s+thước(?:\s+(?:cạnh|hình))?)\s*(?:,\s*|\.\s+)"
+            r"(?:(?<=^)|(?<=[.!?]\s))(?:Không|Chưa)\s+cần\s+(?:cho|biết|cung\s+cấp|nêu|ghi)(?:\s+thêm)?\s+"
+            r"(?:độ\s+dài(?:\s+(?:các\s+)?cạnh)?|kích\s+thước(?:\s+(?:các\s+)?cạnh|\s+hình)?)\s*(?:,\s*|\.\s+)"
             r"(?=(?:hãy\s+)?(?:tính|tìm|xác\s+định|dựng|vẽ)\b)",
             re.IGNORECASE | re.UNICODE,
         ),
@@ -2862,19 +2898,60 @@ def _apply_v4_p13_surface_closure(
         scope="LOCAL_CLAUSE",
         evidence="on_segment_and_equidistant_implies_midpoint",
     )
-    # Avoid spurious conditional marker "khi" inside "thiết diện khi cắt khối bởi mặt phẳng (...)"
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="VN20_MIDPOINT_BETWEEN_EQUIDISTANT",
+        pattern=re.compile(
+            rf"\b(?:[Gg]ọi\s+)?(?P<m>{pt})\s+là\s+điểm\s+(?:nằm\s+trên|thuộc)\s+đoạn(?:\s+thẳng)?\s+(?P<a>{pt})(?P<b>{pt})\s+"
+            rf"(?:nằm\s+giữa\s+(?P<b1>{pt})\s+và\s+(?P<b2>{pt})\s+)?sao\s+cho\s+(?P<e1>{seg})\s*=\s*(?P<e2>{seg})(?![\w'])",
+            re.UNICODE,
+        ),
+        repl=_mid_equiv_repl,
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="LOCAL_CLAUSE",
+        evidence="point_on_segment_and_equidistant_implies_midpoint",
+    )
+    # Avoid spurious conditional marker "khi" inside "thiết diện [của khối ...] khi cắt [khối] bởi mặt phẳng (...)"
     cur, pos_map = _apply_safe_sub(
         cur, norm0=norm0, pos_map=pos_map,
         rule_id="VN20_SECTION_KHI_CAT",
         pattern=re.compile(
-            r"(thiết\s+diện)\s+khi\s+cắt\s+(?:hình|khối)(?:\s+(?:lập\s+phương|chóp|lăng\s+trụ|hộp|nón|trụ))?\s+(?=bởi\s+(?:mặt\s+phẳng|mp)\b)",
+            r"(thiết\s+diện|mặt\s+cắt)((?:\s+của\s+(?:hình|khối)[^,.;?!]{0,36})?)\s+khi\s+cắt(?:\s+(?:hình|khối)(?:\s+đó)?)?\s+(?=bởi\s+(?:mặt\s+phẳng|mp)\b)",
             re.IGNORECASE | re.UNICODE,
         ),
-        repl=r"\1 cắt ",
+        repl=r"\1\2 cắt ",
         steps=steps,
         skip_if_cond_or_neg=True,
         scope="GOAL_MARKER",
         evidence="strip_redundant_khi_in_section_cut_phrase",
+    )
+    # Separate "đáy <poly> là <central_poly> [có] cạnh [bằng] <side>, tâm <P>" into two clauses ONLY for centrally symmetric polygons
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="VN21_BASE_SIDE_BEFORE_CENTER",
+        pattern=re.compile(
+            rf"(?P<head>đáy\s+(?P<v>(?:{pt}){{3,6}})\s+là\s+(?P<shape>hình\s+vuông|hình\s+chữ\s+nhật|hình\s+thoi|hình\s+bình\s+hành|tam\s+giác\s+đều)\s+(?:có\s+)?cạnh\s+(?:bằng\s+)?(?P<side>[^\s,.;!?()]+))\s*,\s*(?:có\s+)?tâm\s+(?:là\s+)?(?P<ctr>{pt})(?![\w'])",
+            re.UNICODE,
+        ),
+        repl=lambda m: f"{m.group('head')}. Gọi {m.group('ctr')} là tâm của {m.group('shape')} {m.group('v')}",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="BASE_POLYGON",
+        evidence="split_base_side_and_centrally_symmetric_polygon_center",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="VN21_DIST_XUONG_TO_DEN",
+        pattern=re.compile(
+            rf"(khoảng\s+cách\s+(?:từ\s+)?(?:(?:điểm|đỉnh)\s+)?{pt}\s+)xuống(\s+(?:(?:mặt\s+phẳng|mp|đường\s+thẳng|cạnh)\s+)?\(?[A-Z])",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl=r"\1đến\2",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="GOAL_MARKER",
+        evidence="distance_point_plane_xuong_synonym_of_den",
     )
     # "hộp chữ nhật ABCD.A'B'C'D'" without "hình/khối" (the parser declares only "hình|khối hộp chữ nhật").
     cur, pos_map = _apply_safe_sub(

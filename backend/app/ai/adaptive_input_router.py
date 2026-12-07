@@ -1834,7 +1834,6 @@ _BOUNDED_WIRE_FALLBACK_CODES: frozenset[str] = frozenset({
     "AMBIGUOUS_VALUE_QUOTE",
     "SOURCE_PREMISE_UNREAD",
     "SOURCE_OBJECT_MISMATCH",
-    "MISSING_DIMENSION",
     "UNGROUNDED_VALUE",
 })
 
@@ -2353,6 +2352,7 @@ def route_text_input_local_slm(
                 "extraction_mode": "LOCAL_SLM_GROUNDING_REJECTED",
                 "local_parser_version": LOCAL_GEOMETRY_PARSER_VERSION,
                 "adaptive_router_version": ADAPTIVE_INPUT_ROUTER_VERSION,
+                "slm_inference_calls": 1,
                 "adaptive_telemetry": tel_ref.to_dict(),
                 "slm_grounding_envelope": slm_res.grounding_envelope,
                 "refusal": slm_refusal,
@@ -2378,6 +2378,7 @@ def route_text_input_local_slm(
         )
         if bounded_fallback_enabled and fail_code in _BOUNDED_WIRE_FALLBACK_CODES and (deadline_at - time.perf_counter()) > 0.5:
             alt_wire = "compact_tuple_v10" if eff_wire_fmt == "compact_clause_refs_v2" else "compact_clause_refs_v2"
+            t_fb0 = time.perf_counter()
             alt_out = route_text_input_local_slm(
                 problem_text,
                 model_key=model_key,
@@ -2400,10 +2401,24 @@ def route_text_input_local_slm(
                 policy=policy,
                 timeout_seconds=max(0.2, deadline_at - time.perf_counter()),
             )
+            fb_ms = round((time.perf_counter() - t_fb0) * 1000.0, 2)
+            total_elapsed_ms = (time.perf_counter() - t0) * 1000.0 + previous_vision_ms
             if isinstance(alt_out.response, dict) and isinstance(alt_out.response.get("route_d"), dict):
-                alt_out.response["route_d"].setdefault("adaptive_telemetry", {})
-                alt_out.response["route_d"]["wire_fallback_attempted"] = f"{eff_wire_fmt}->{alt_wire}"
-                alt_out.response["route_d"]["wire_fallback_trigger"] = fail_code
+                alt_rd = alt_out.response["route_d"]
+                alt_tel = dict(alt_rd.get("adaptive_telemetry") or {})
+                alt_tel["total_ms"] = total_elapsed_ms
+                alt_rd["adaptive_telemetry"] = alt_tel
+                alt_rd["wire_fallback_attempted"] = f"{eff_wire_fmt}->{alt_wire}"
+                alt_rd["wire_fallback_trigger"] = fail_code
+                alt_rd["wire_fallback_recovered"] = bool(alt_out.status == "SERVED")
+                alt_rd["wire_fallback_ms"] = fb_ms
+                alt_rd["slm_inference_calls"] = 2
+            if isinstance(alt_out.receipt, dict):
+                alt_out.receipt["wire_fallback_attempted"] = f"{eff_wire_fmt}->{alt_wire}"
+                alt_out.receipt["wire_fallback_trigger"] = fail_code
+                alt_out.receipt["wire_fallback_recovered"] = bool(alt_out.status == "SERVED")
+                alt_out.receipt["wire_fallback_ms"] = fb_ms
+                alt_out.receipt["slm_inference_calls"] = 2
             return alt_out
         return out_primary
 
@@ -2461,6 +2476,7 @@ def route_text_input_local_slm(
     route_d["extraction_mode"] = "LOCAL_SLM_GROUNDED"
     route_d["local_parser_version"] = LOCAL_GEOMETRY_PARSER_VERSION
     route_d["adaptive_router_version"] = ADAPTIVE_INPUT_ROUTER_VERSION
+    route_d["slm_inference_calls"] = 1
     route_d["adaptive_telemetry"] = tel_ok.to_dict()
     route_d["slm_grounding_envelope"] = slm_res.grounding_envelope
     if det_slm is not None:
@@ -2487,6 +2503,7 @@ def route_text_input_local_slm(
         ref_code_hyb = str(((route_d.get("refusal") or {}).get("reason_code") or (route_d.get("refusal") or {}).get("code") or ""))
         if ref_code_hyb in _BOUNDED_WIRE_FALLBACK_CODES:
             alt_wire = "compact_tuple_v10" if eff_wire_fmt == "compact_clause_refs_v2" else "compact_clause_refs_v2"
+            t_fb0 = time.perf_counter()
             alt_out = route_text_input_local_slm(
                 problem_text,
                 model_key=model_key,
@@ -2509,9 +2526,40 @@ def route_text_input_local_slm(
                 policy=policy,
                 timeout_seconds=max(0.2, deadline_at - time.perf_counter()),
             )
-            if isinstance(alt_out.response, dict) and isinstance(alt_out.response.get("route_d"), dict):
-                alt_out.response["route_d"]["wire_fallback_attempted"] = f"{eff_wire_fmt}->{alt_wire}"
-                alt_out.response["route_d"]["wire_fallback_trigger"] = ref_code_hyb
+            fb_ms = round((time.perf_counter() - t_fb0) * 1000.0, 2)
+            total_elapsed_ms = (time.perf_counter() - t0) * 1000.0 + previous_vision_ms
+            fb_tag = f"{eff_wire_fmt}->{alt_wire}"
             if alt_out.status == "SERVED":
+                if isinstance(alt_out.response, dict) and isinstance(alt_out.response.get("route_d"), dict):
+                    alt_rd = alt_out.response["route_d"]
+                    alt_tel = dict(alt_rd.get("adaptive_telemetry") or {})
+                    alt_tel["total_ms"] = total_elapsed_ms
+                    alt_rd["adaptive_telemetry"] = alt_tel
+                    alt_rd["wire_fallback_attempted"] = fb_tag
+                    alt_rd["wire_fallback_trigger"] = ref_code_hyb
+                    alt_rd["wire_fallback_recovered"] = True
+                    alt_rd["wire_fallback_ms"] = fb_ms
+                    alt_rd["slm_inference_calls"] = 2
+                if isinstance(alt_out.receipt, dict):
+                    alt_out.receipt["wire_fallback_attempted"] = fb_tag
+                    alt_out.receipt["wire_fallback_trigger"] = ref_code_hyb
+                    alt_out.receipt["wire_fallback_recovered"] = True
+                    alt_out.receipt["wire_fallback_ms"] = fb_ms
+                    alt_out.receipt["slm_inference_calls"] = 2
                 return alt_out
+            tel_fail = dict(route_d.get("adaptive_telemetry") or {})
+            tel_fail["total_ms"] = total_elapsed_ms
+            route_d["adaptive_telemetry"] = tel_fail
+            route_d["wire_fallback_attempted"] = fb_tag
+            route_d["wire_fallback_trigger"] = ref_code_hyb
+            route_d["wire_fallback_recovered"] = False
+            route_d["wire_fallback_ms"] = fb_ms
+            route_d["slm_inference_calls"] = 2
+            resp_ok["route_d"] = route_d
+            rec_ok["adaptive_telemetry"] = tel_fail
+            rec_ok["wire_fallback_attempted"] = fb_tag
+            rec_ok["wire_fallback_trigger"] = ref_code_hyb
+            rec_ok["wire_fallback_recovered"] = False
+            rec_ok["wire_fallback_ms"] = fb_ms
+            rec_ok["slm_inference_calls"] = 2
     return out_final

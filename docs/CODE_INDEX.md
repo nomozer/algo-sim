@@ -1,5 +1,11 @@
 # CODE_INDEX.md — Chỉ mục module + BỘ NHỚ KIẾN TRÚC
 
+## SS1 Final Stabilization & Integration Handoff (2026-12-07)
+
+| Hạng mục / Vai trò | Đường dẫn |
+|---|---|
+| Ổn định hóa SS1 & bàn giao tích hợp (`slm_verified_normalizer.py` `VN02`/`VN06`/`VN20`/`VN21`; `compositional_clause_analysis.py` `META_NO_CALC_RE`; `local_geometry_parser.py` `_RX_S142`/`_RX_S167`; `local_clause_refs_wire.py` chặn trùng `solid_id`/`section_id`, siết `m-area`, siết `qty_tokens` giảm hallucination `13->7`; `adaptive_input_router.py` bỏ retry `MISSING_DIMENSION` & thêm telemetry `slm_inference_calls`/`wire_fallback_*`; cô lập host cache 4 test Phase 3/4; `EXIT_B` + `EXIT_C` `STOP_AT_OWNER_REVIEW`) | `backend/app/ai/{slm_verified_normalizer,compositional_clause_analysis,local_geometry_parser,local_clause_refs_wire,adaptive_input_router}.py`, `backend/tests/geometry/{test_model1_semantic_unit_and_metamorphic,test_model1_phase3_optimization,test_model1_phase4_optimization}.py`, `docs/evaluation/geometry/runs/model1-final-stabilization-handoff/{REPORT.md,CANDIDATE_SELECTION_DECISION.json,INTEGRATED_READINESS_AND_BLOCKERS.json,ACCEPTANCE_RECONCILIATION_AND_ERRATA.json,STABILIZATION_VERIFICATION_AND_GRAMMAR_AUDIT.json,LIVE_CYCLE2_STABILIZATION_24_E2E.json,LIVE_CYCLE2_POSTPUB_54_H2H_E2E.json,SUPPORTED_CAPABILITY_MATRIX.json,EXPOSURE_REGISTRY.json,SHARED_CONTRACT_AND_INTEGRATION_HANDOFF.md,STORAGE_LIFECYCLE_AUDIT.json,run.json}` |
+
 ## Model 1 Phase 12 — Live Semantic Validation & Simulation Integration (2026-12-06)
 
 | Hạng mục / Vai trò | Đường dẫn |

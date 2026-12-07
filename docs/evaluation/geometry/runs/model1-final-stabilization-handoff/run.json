@@ -1,0 +1,99 @@
+{
+  "schema": "axo-evaluation-run/1",
+  "wave_id": "AXO_SESSION1_MODEL1_FINAL_STABILIZATION_HANDOFF",
+  "run_id": "model1-final-stabilization-handoff",
+  "client_date": "2026-12-07",
+  "start_commit": "4b01d10a128e84d4e82a4e14369783c6d48ab443",
+  "storage_registry_revision": 7,
+  "storage_relative": "research/SS1/final-stabilization-handoff-20261207",
+  "external_ai_calls": 0,
+  "external_ai_budget": 0,
+  "integrated_state": "OWNER_REVIEW",
+  "selection": {
+    "schema": "ss1-stabilization-candidate-decision/1",
+    "exit_classification": [
+      "EXIT_B_STABLE_DEVELOPMENT_CANDIDATE_QUALIFICATION_PENDING",
+      "EXIT_C_INTEGRATION_BLOCKED"
+    ],
+    "exit_a_stabilized_claimed": false,
+    "selected_ss1_development_subject": {
+      "arm_name": "Arm_H_Stabilized_P11Q5_F3_bounded_fallback_r2_v10",
+      "model_key": "p11-r2-mixed-q5_k_m",
+      "model_sha256": "c8fdc5b7c70d67228af939cfd9545ff439efcd7dc058b798d256e10b73bd4583",
+      "wire_format": "bounded_fallback_r2_v10",
+      "recovery_mode": "same_model_bounded",
+      "runtime_profile": "p4",
+      "stabilization_deltas": [
+        "VN02_COLLOQUIAL_OPENER + VN06_COLLOQUIAL_PARTICLE_TAIL (comma-less/classroom openers without over-stripping)",
+        "VN20_META_NO_NUMERIC_LENGTH + VN20_MIDPOINT_BETWEEN_EQUIDISTANT + VN20_SECTION_KHI_CAT",
+        "VN21_BASE_SIDE_BEFORE_CENTER + VN21_ISOSCELES_APEX_ANGLE + VN21_DIST_XUONG_TO_DEN",
+        "local_clause_refs_wire.py: duplicate solid_id/section_id WireV2Error + m-area polyhedron guard + tightened qty_tokens (no wildcard 1/2/30/45/60/90 dump on vuong/goc/deu/lap phuong)",
+        "adaptive_input_router.py: MISSING_DIMENSION removed from _BOUNDED_WIRE_FALLBACK_CODES + exact slm_inference_calls/wire_fallback_recovered/wire_fallback_ms telemetry"
+      ]
+    },
+    "preserved_comparators": {
+      "incumbent_hybrid_comparator": {
+        "arm_name": "Arm_D_Incumbent_AxoV10R_P8S",
+        "model_key": "qwen3-0.6b-axo-v10r-q4_k_m",
+        "model_sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844",
+        "wire_format": "compact_tuple_v10",
+        "role": "Fast v10 baseline comparator (41/41 on isolated IP3-41; identical 39/42 on PostPub-54 & 15/20 on Live-24 thanks to shared stabilized deterministic layer; lower p95)"
+      },
+      "shared_active_production_pointer": {
+        "file": "C:/tmp/axo-slm/active_model.json",
+        "model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+        "untouched": true
+      }
+    },
+    "comparative_evidence": {
+      "ip3_41_isolated": {
+        "arm_h_p11_r2": "29/41 served, entity_correct_fixed=36/41, hal_atoms=7 (down from 13)",
+        "axov10r_v10": "41/41 served, entity_correct_fixed=41/41, hal_atoms=0"
+      },
+      "phase12_live_24_e2e": "15/20 pos served (up from 13/20 in Phase 13), 4/4 safe refused, wrong=0, slm_pos=0/3, webgl=15/15",
+      "phase13_postpub_54_e2e_exposed": {
+        "arm_h_stabilized": "39/42 pos (up from 32/42 in Phase 13), 12/12 safe, wrong=0, slm_pos=1/4, fb_recovered=0/5, p95=5742.44ms",
+        "arm_d_incumbent": "39/42 pos, 12/12 safe, wrong=0, slm_pos=1/4, p95=2651.51ms"
+      },
+      "pert_abc_18": "15/15 + 3/3 (100%)",
+      "primitives_comp_12": "8/9 + 3/3 (COMP-02 live SERVED)",
+      "legacy_13_suites": "1072/1077 (0.9954), wrong_served=1 (1 pre-existing in Fresh-72, adj_wrong=0, 0 new regressions)",
+      "linux_4c4g": "PASSED (checks=7/7, peak_mib=255.03, network=none)"
+    },
+    "decision_2_production_and_main_promotion": {
+      "verdict": "DEFERRED_BLOCKED_ON_INTEGRATED_BLOCKERS_AND_UNEXPOSED_HOLDOUT",
+      "merge_to_main_approved": false,
+      "active_model_json_modified": false,
+      "production_ready": false,
+      "next_gate": "STOP_AT_OWNER_REVIEW"
+    },
+    "recommendation_on_further_model1_training": "DO NOT open a new Model 1 training phase right now. Almost all recoverable SS1 phrasing bugs were resolved deterministically via normalizer/parser/grammar hardening without touching weights (PostPub-54 rose from 32/42 to 39/42, only 4 positive cases reached SLM and only 1/4 succeeded), while genuine multi-surface failures remaining are either SS2/Registry/Adapter4/Main blockers (F1-F6) or hard SLM compositional gaps that require integrated SS2 fixes and a fresh, unexposed held-out evaluation protocol first."
+  },
+  "artifacts_sha256": {
+    "ACCEPTANCE_RECONCILIATION_AND_ERRATA.json": "69574ddc4ab36476a01e05f257718c88db55e5348777bbe341b6bd6b3b28eb1a",
+    "CANDIDATE_SELECTION_DECISION.json": "6d6c41c030a4554e183c8edcac1f34a6ed1a5887ebec46757606031c5472f3e8",
+    "EXPOSURE_REGISTRY.json": "8fbf2b2dde1c943c7efbdc47e5eb9a0dda4f6887e44f250fbdf998b139184f6c",
+    "INTEGRATED_READINESS_AND_BLOCKERS.json": "74b7f93e82f9627c0043c1f0ff2420026d23c73c8c13ea1cbd2a310e4758018e",
+    "LIVE_CYCLE2_POSTPUB_54_H2H_E2E.json": "a8d1991f70cbcdbdcba897ffd77361a19314f882ce553b6c9fc4fca33fbef3fc",
+    "LIVE_CYCLE2_STABILIZATION_24_E2E.json": "d4a3c67424b2115fb862a53233fd8973c896001210c174b69c651f093e050192",
+    "REPORT.md": "5a3dca7128b77203e3a74c4ced36661d196b39bd29299f99a9698222b74ecdbf",
+    "screenshots/arm_h_54/01_P13A-PAR-01_SERVED.png": "62f036147282af88d2ac321896c539aee8d324b49c67b3098c7f0e0fde227192",
+    "screenshots/arm_h_54/02_P13A-PAR-08_SERVED.png": "a9c1aa7f7cff0f10163419b65515c516b378b5a68628f4e10a29f4b4efa5022b",
+    "screenshots/arm_h_54/03_P13A-NEG-01_REFUSED.png": "c663458d394e92ab4d3ce4b0bac81eed9bfcf034bd85db52d48b2567a2f7ad6b",
+    "screenshots/arm_h_54/04_P13A-NEG-02_REFUSED.png": "afe2a317a683462fcf1ccbe8551682893fbcd798b3a3bfb180273b0a5eb3cb25",
+    "screenshots/incumbent_54/01_P13A-PAR-01_SERVED.png": "62f036147282af88d2ac321896c539aee8d324b49c67b3098c7f0e0fde227192",
+    "screenshots/incumbent_54/02_P13A-PAR-08_SERVED.png": "726f095f61a6cc0d140fc1e39a3ae975917849c3def40607a549a22248a1da5b",
+    "screenshots/incumbent_54/03_P13A-NEG-01_REFUSED.png": "c663458d394e92ab4d3ce4b0bac81eed9bfcf034bd85db52d48b2567a2f7ad6b",
+    "screenshots/incumbent_54/04_P13A-NEG-02_REFUSED.png": "afe2a317a683462fcf1ccbe8551682893fbcd798b3a3bfb180273b0a5eb3cb25",
+    "screenshots/live_24/01_P12L-PAR-01_SERVED.png": "bc0e8a83c07543f831686c1e66f975c0e897821c06dfa346e58842d7ac5ce790",
+    "screenshots/live_24/02_P12L-SLM-05_SERVED.png": "82f31eec444e38adf25fb90135a9feb1a738df093005cf8c616bf734772fad11",
+    "screenshots/live_24/03_P12L-CON-01_SERVED.png": "e11393975f814cd2bc19e690278629c2c62fd8002762a7dffb660635f2baf4fe",
+    "screenshots/live_24/04_P12L-NEG-01_missing_height_REFUSED.png": "a05b640c2fc9f0ab7104e467f357a3402359641701f19fd155abd064559fb093",
+    "SHARED_CONTRACT_AND_INTEGRATION_HANDOFF.md": "37346eeea9d29a1ec75799cf1c05af4c04657d5dac25cc88193a6c51711fa15e",
+    "STABILIZATION_VERIFICATION_AND_GRAMMAR_AUDIT.json": "30adf5159d2e06f2dea13dfad99b5f1afbd16909eb5e403b560c91dfe74ced3c",
+    "STORAGE_LIFECYCLE_AUDIT.json": "1afbe0a4333dc78cbd5a0795481954afc38707a525707e8a190c9e469de82442",
+    "SUPPORTED_CAPABILITY_MATRIX.json": "7329f582236b854d20df9166d9ef752e8828e02c07e6c5c34c788ccd685c7cd4",
+    "tools/run_live_regression_e2e.mjs": "e0ea5876ae3e71804b5767874219beb3ee592eca5292119bfaf8316a12737a2c",
+    "tools/run_stabilization_audit.py": "9e38237da93976f681f40c8e21fffa3b60e4c0ac93c75577d05562d63ddd0a1b"
+  }
+}

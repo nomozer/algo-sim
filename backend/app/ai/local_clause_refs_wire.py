@@ -568,14 +568,18 @@ def lower(problem_text: str, raw: str) -> dict[str, Any]:
 
     out: dict[str, Any] = {"schema_version": facts.TYPED_FACT_NEXT_V2_SCHEMA_VERSION, "problem_text": problem_text}
 
-    # Solids
+    # Solids (fail-closed if distinct solids attempt to reuse the same solid_id)
     solids_out: list[dict[str, Any]] = []
+    seen_sids: set[str] = set()
     explicit_construct_sids: set[str] = set()
     for row in doc.get("s") or []:
         if not isinstance(row, list) or len(row) < 4:
             raise WireV2Error("Invalid solid row.")
         quote = clause_at(row[0])
         stype, sid, notation = str(row[1]), str(row[2]), str(row[3]).replace("′", "'")
+        if sid in seen_sids:
+            raise WireV2Error(f"Duplicate solid_id {sid!r}: distinct solids must not share an ID.")
+        seen_sids.add(sid)
         if stype == "sphere" and "cầu" not in quote.lower() and notation and notation not in quote:
             sph_matches = [
                 c
@@ -826,7 +830,7 @@ def lower(problem_text: str, raw: str) -> dict[str, Any]:
     if raw_d_items:
         out["described_points"] = [ordered_d_map[did] for _, _, did, _, _ in raw_d_items]
 
-    # Derived sections (de-duplicate IDs safely)
+    # Derived sections (fail-closed on duplicate section_id — never silently alias or merge)
     x_out: list[dict[str, Any]] = []
     seen_x_ids: set[str] = set()
     for row in doc.get("x") or []:
@@ -834,12 +838,10 @@ def lower(problem_text: str, raw: str) -> dict[str, Any]:
             raise WireV2Error("Invalid derived section row.")
         quote = clause_at(row[0])
         sid, pk, xid_raw, pname = str(row[1]), str(row[2]), str(row[3]), str(row[4]).replace("′", "'").strip()
+        if xid_raw in seen_x_ids:
+            raise WireV2Error(f"Duplicate section_id {xid_raw!r}: distinct sections must not share an ID.")
+        seen_x_ids.add(xid_raw)
         xid = xid_raw
-        suf = 2
-        while xid in seen_x_ids:
-            xid = f"{xid_raw}_{suf}"
-            suf += 1
-        seen_x_ids.add(xid)
         xrec: dict[str, Any] = {"section_id": xid, "target_solid_id": sid, "plane_kind": pk, "quote": quote}
         if pname:
             xrec["plane_name"] = pname
@@ -1038,6 +1040,14 @@ def lower(problem_text: str, raw: str) -> dict[str, Any]:
                 target = {"section_id": raw_t[4:]}
             elif isinstance(raw_t, str) and raw_t in section_ids:
                 target = {"section_id": raw_t}
+            elif (
+                gtag == "area"
+                and isinstance(raw_t, str)
+                and raw_t in solid_ids
+                and len(section_ids) == 1
+                and any(w in quote.lower() for w in ("thiết diện", "mặt cắt"))
+            ):
+                target = {"section_id": next(iter(section_ids))}
             elif isinstance(raw_t, str) and raw_t in solid_ids:
                 target = {"solid": raw_t}
             elif gtag == "area":
@@ -1350,9 +1360,15 @@ def build_grammar_for_source(problem_text: str) -> str:
         or len(curved_kinds) >= 2
         or any(w in low for w in ("ngoại tiếp", "nội tiếp", "tiếp xúc", "tỉ số thể tích", "tỷ số thể tích", "phần còn lại", "thể tích phần"))
     )
-    is_multi_section = any(
-        w in low
-        for w in ("hai thiết diện", "2 thiết diện", "thiết diện thứ hai", "hai mặt cắt", "hai mặt phẳng cắt")
+    # Dynamic r2 GBNF allocates up to 2 solids (s1..s2) and up to 2 derived sections (sec1..sec2).
+    section_mentions = len(re.findall(r"(?:thiết\s+diện|mặt\s+cắt)", low))
+    distinct_plane_tokens = set(re.findall(r"\(([A-Zα-ω][A-Z0-9'α-ω]*)\)", norm_src))
+    is_multi_section = (
+        any(
+            w in low
+            for w in ("hai thiết diện", "2 thiết diện", "thiết diện thứ hai", "hai mặt cắt", "hai mặt phẳng cắt")
+        )
+        or (section_mentions >= 2 and len(distinct_plane_tokens) >= 2)
     )
 
     qty_tokens: list[str] = []
@@ -1371,11 +1387,15 @@ def build_grammar_for_source(problem_text: str) -> str:
         qdn = qd.replace(",", ".")
         if qdn not in qty_tokens:
             qty_tokens.append(qdn)
+    _has_ratio_cue = any(w in low for w in ("nửa", "gấp đôi", "hai lần", "ba lần", "chia", "tỉ số", "tỷ số"))
+    _has_unit_cue = ("đơn vị" in low) or ("lập phương" in low and not qty_tokens)
     for base_q in ("1", "2", "3", "4", "1/2", "1/3", "2/3", "3/2", "a", "2a", "30", "45", "60", "90"):
-        if base_q not in qty_tokens and (
-            base_q in norm_src
-            or any(w in low for w in ("nửa", "gấp đôi", "hai lần", "ba lần", "chia", "tỉ số", "tỷ số", "vuông", "đều", "lập phương", "góc"))
-        ):
+        if base_q in qty_tokens:
+            continue
+        _literal_hit = bool(re.search(rf"(?<![0-9A-Za-zÀ-ỹ]){re.escape(base_q)}(?![0-9A-Za-zÀ-ỹ])", norm_src))
+        _ratio_hit = _has_ratio_cue and base_q in ("1", "2", "3", "4", "1/2", "1/3", "2/3", "3/2", "a")
+        _unit_hit = _has_unit_cue and base_q in ("1", "a")
+        if _literal_hit or _ratio_hit or _unit_hit:
             qty_tokens.append(base_q)
     if not qty_tokens:
         qty_tokens = ["a", "1", "2"]
@@ -1466,6 +1486,12 @@ def build_grammar_for_source(problem_text: str) -> str:
     has_plane_in_src = any(w in low for w in ("mặt", "đáy", "("))
     m_lp_branch = " | m-lp" if has_plane_in_src else ""
     m_pp_branch = " | m-pp" if has_plane_in_src else ""
+    if not curved_kinds and has_section_cue:
+        m_area_tgt_expr = "(sec-tgt | poly-ref)"
+    elif not curved_kinds:
+        m_area_tgt_expr = "poly-ref"
+    else:
+        m_area_tgt_expr = "(sec-tgt | sid | poly-ref)"
 
     s_tails: list[str] = []
     if poly_kinds:
@@ -1570,7 +1596,7 @@ g-der-tail ::= "\\"construct_derived_solid\\"" comma id-tok comma (id-tok | sid)
 
 row-m ::= "[" cid comma (m-ratio-sid | m-ratio-seg | m-ratio-poly | sid comma (m-vol | m-area | m-lat-rad | m-len | m-pt-plane | m-pt-line | m-ll{m_lp_branch}{m_pp_branch})) "]"
 m-vol ::= "\\"volume\\"" comma id-tok comma {m_vol_tgt}
-m-area ::= "\\"area\\"" comma id-tok comma (sec-tgt | sid | poly-ref)
+m-area ::= "\\"area\\"" comma id-tok comma {m_area_tgt_expr}
 m-lat-rad ::= ("\\"lateral_area\\"" | "\\"radius\\"") comma id-tok comma (sec-tgt | sid | tok)
 m-len ::= "\\"len\\"" comma id-tok comma seg-ref
 m-pt-plane ::= "\\"dist_pt_plane\\"" comma id-tok comma ptref comma plane-ref

@@ -55,9 +55,35 @@ def _fake_infer_result(
     )
 
 
+def _write_temp_v10r_spec(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """Write test-scoped V10R model_spec.json under tmp_path without modifying host C:\\tmp\\axo-slm."""
+    monkeypatch.setenv("LOCAL_SLM_CACHE_DIR", str(tmp_path))
+    mdir = tmp_path / "models" / LSR.V10R_EXPERIMENTAL_MODEL_KEY
+    mdir.mkdir(parents=True, exist_ok=True)
+    (mdir / "model_spec.json").write_text(
+        json.dumps({
+            "model_key": LSR.V10R_EXPERIMENTAL_MODEL_KEY,
+            "role": "experimental",
+            "repo_id": f"local/{LSR.V10R_EXPERIMENTAL_MODEL_KEY}",
+            "revision": "test-temp",
+            "filename": "Qwen3-0.6B-AxoV10R-Q4_K_M.gguf",
+            "size_bytes": 400000000,
+            "sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844",
+            "license": "Apache-2.0",
+            "family": "qwen3",
+            "param_count_b": 0.6,
+            "quantization": "Q4_K_M",
+            "supports_thinking": True,
+        }),
+        encoding="utf-8",
+    )
+
+
 def test_phase4_isolated_ss1_dev_baseline_config_and_pointer_preservation(
     monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
 ) -> None:
+    _write_temp_v10r_spec(monkeypatch, tmp_path)
     for var in (
         "LOCAL_SLM_SS1_DEV_BASELINE",
         "LOCAL_SLM_DEV_CONFIG",
@@ -94,7 +120,9 @@ def test_phase4_isolated_ss1_dev_baseline_config_and_pointer_preservation(
 
 def test_phase4_p4_runtime_budget_threads_and_cache_isolation(
     monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
 ) -> None:
+    _write_temp_v10r_spec(monkeypatch, tmp_path)
     monkeypatch.delenv("LOCAL_SLM_CTX_SIZE", raising=False)
     monkeypatch.delenv("LOCAL_SLM_THREADS", raising=False)
     monkeypatch.delenv("LOCAL_SLM_SS1_DEV_BASELINE", raising=False)
@@ -247,7 +275,11 @@ def test_phase4_c1_to_c5_supported_expansion_and_contract_refusals(
             assert expected_contract == waiting_cid
 
 
-def test_phase4_bounded_recovery_and_adaptive_ladders(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_phase4_bounded_recovery_and_adaptive_ladders(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    _write_temp_v10r_spec(monkeypatch, tmp_path)
     monkeypatch.setenv("LOCAL_SLM_P2_CLOSURE", "1")
     monkeypatch.setenv("LOCAL_SLM_P3_EXPANSION", "1")
     monkeypatch.setenv("LOCAL_SLM_RUNTIME_PROFILE", "p4")

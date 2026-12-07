@@ -1,0 +1,64 @@
+{
+  "schema": "ss1-integrated-readiness-and-blockers/1",
+  "exit_state": {
+    "Exit_A_SS1_Stabilized": "NOT_CLAIMED (Phase 13 reconciled to PARTIAL_DEVELOPMENT_ONLY; Exit B + Exit C applies now)",
+    "Exit_B_Stable_Development_Candidate_Qualification_Pending": "ACTIVE — Arm H stabilized for development/integration testing with known SLM-dependent limitations and no remaining unexposed SS1 blind holdout",
+    "Exit_C_Integration_Blocked": "ACTIVE — Downstream F1-F6 blockers remain OPEN across SS2/Registry/Adapter4/Main",
+    "Exit_D_SS1_Correction_Incomplete_Mitigation": "DOCUMENTED — SLM positive subset (0/3 Live-24, 1/4 PostPub-54, 29/41 IP3-41 r2) documented honestly alongside AxoV10-R comparator"
+  },
+  "blocker_register": [
+    {
+      "blocker_id": "HTTP_STUDENT_ANSWER_DISCLOSURE_RELEASE_BLOCKER",
+      "code": "F6",
+      "severity": "CRITICAL_RELEASE_BLOCKER",
+      "owner": "Integrated_Main_API_Plus_SS2_Presentation",
+      "status": "OPEN",
+      "ss2_7ded6e494_checked": true,
+      "evidence": "Live E2E HTTP disclosure still present: 13/24 on Phase12_Live_24 and 31/54 on Phase13_PostPub_54."
+    },
+    {
+      "blocker_id": "BLK-P12-SS2-MIDPOINT-MISSING-GOAL",
+      "code": "F1",
+      "severity": "HIGH_SIMULATION_GAP",
+      "owner": "SS2_Construction_Bridge",
+      "status": "OPEN",
+      "ss2_7ded6e494_checked": true,
+      "evidence": "Still listed open in SS2 commit 7ded6e494 COORDINATED_INTEGRATION_HANDOFF.md §20 (highlight_geometry / MISSING_GOAL when simulation-only midpoint target has no math scalar goal)."
+    },
+    {
+      "blocker_id": "BLK-P13-REGISTRY-OBLIQUE-PRISM-MATCH",
+      "code": "F2",
+      "severity": "HIGH_KERNEL_CAPABILITY",
+      "owner": "SS2_Registry",
+      "status": "OPEN",
+      "ss2_7ded6e494_checked": false,
+      "evidence": "P12L-SLM-10 fails with QUESTION_LOCAL_GIVEN_UNVERIFIED because registry._rang_buoc_cuc_bo_khop lacks oblique_prism branch; simulation/ untouched in SS1."
+    },
+    {
+      "blocker_id": "BLK-P12-ADAPTER4-PRIME-SECTION-LABEL",
+      "code": "F3",
+      "severity": "HIGH_KERNEL_ADAPTER",
+      "owner": "SS2_Integrated_Adapter4",
+      "status": "OPEN",
+      "ss2_7ded6e494_checked": false,
+      "evidence": "P12L-REC-02 parses and plans cleanly, then adapter4_route.py returns PREVIEW_RESULT_INVALID."
+    },
+    {
+      "blocker_id": "CONTRACT_C1_UNNAMED_CURVED_SOLIDS",
+      "code": "F5",
+      "severity": "MEDIUM_BRIDGE_CONTRACT",
+      "owner": "SS2_TypedFactNext_Bridge",
+      "status": "OPEN",
+      "ss2_7ded6e494_checked": true,
+      "evidence": "P12L-SLM-07 fails BRIDGE_UNSUPPORTED_CURVED; P13A-CRV-03/04 fail curved wording/naming bridge."
+    },
+    {
+      "blocker_id": "CON04_MATHEMATICALLY_IMPOSSIBLE_PLANE",
+      "code": "E2",
+      "severity": "NONE_MANDATORY_REFUSAL",
+      "owner": "MATH_PROOF_CLOSED",
+      "status": "PROVEN_IMPOSSIBLE",
+      "evidence": "Exact Fraction proof: SD·PQ = 8 a^2 != 0; PLANE_NOT_UNIQUE refusal is mathematically required."
+    }
+  ]
+}

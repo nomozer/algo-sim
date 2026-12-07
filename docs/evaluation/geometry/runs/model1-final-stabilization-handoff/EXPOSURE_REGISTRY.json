@@ -1,0 +1,57 @@
+{
+  "schema": "ss1-exposure-registry/1",
+  "corpora": [
+    {
+      "dataset_id": "Phase12_Live_24",
+      "path": "docs/evaluation/geometry/runs/model1-live-semantic-simulation-integration/inputs/phase12-live-acceptance.lock.json",
+      "count": 24,
+      "exposure_status": "EXPOSED_PRODUCT_REGRESSION_SUITE",
+      "used_for": "Regression gating (Phase 12 baseline 9/20 -> Phase 13 13/20 -> Stabilized 15/20, 4/4 safe, 0 wrong_served)"
+    },
+    {
+      "dataset_id": "Phase13_PostPub_54",
+      "path": "docs/evaluation/geometry/runs/model1-semantic-robustness-simulation-correction/inputs/phase13-independent-acceptance.lock.json",
+      "count": 54,
+      "exposure_status": "EXPOSED_POST_PUBLICATION_REGRESSION_ONLY",
+      "used_for": "Before/after regression comparison after Phase 13 publication and targeted failure analysis (NOT an unexposed blind holdout)."
+    },
+    {
+      "dataset_id": "IP3-41",
+      "path": "docs/evaluation/geometry/runs/production-runtime-default-cutover/inputs/ip3_gold_typed_facts_41.json",
+      "count": 41,
+      "exposure_status": "EXPOSED_SEMANTIC_DIAGNOSTIC_SUITE"
+    },
+    {
+      "dataset_id": "PERT-ABC",
+      "count": 18,
+      "exposure_status": "DEVELOPMENT_PERTURBATION_SUITE"
+    },
+    {
+      "dataset_id": "Primitives_Compositional_12",
+      "count": 12,
+      "exposure_status": "DEVELOPMENT_DIAGNOSTIC_SUITE"
+    },
+    {
+      "dataset_id": "Legacy_13_Suites",
+      "count": 1077,
+      "exposure_status": "EXPOSED_REGRESSION_QUALIFICATION"
+    },
+    {
+      "dataset_id": "Prospective-75_text",
+      "count": 54,
+      "exposure_status": "EXPOSED_PROSPECTIVE_SUBSET_REPORTED_SEPARATELY"
+    },
+    {
+      "dataset_id": "J4_Without_Numerics",
+      "count": 13,
+      "exposure_status": "DEVELOPMENT_SIMULATION_FIRST_SUITE"
+    },
+    {
+      "dataset_id": "Protected_H1",
+      "count": null,
+      "exposure_status": "NOT_MEASURED_NEVER_ACCESSED"
+    }
+  ],
+  "synthetic_new_blind_holdout_created": false,
+  "notes": "Zero new synthetic holdouts created and zero weight training performed in this stabilization campaign."
+}

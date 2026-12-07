@@ -1,0 +1,60 @@
+{
+  "schema": "ss1-stabilization-candidate-decision/1",
+  "exit_classification": [
+    "EXIT_B_STABLE_DEVELOPMENT_CANDIDATE_QUALIFICATION_PENDING",
+    "EXIT_C_INTEGRATION_BLOCKED"
+  ],
+  "exit_a_stabilized_claimed": false,
+  "selected_ss1_development_subject": {
+    "arm_name": "Arm_H_Stabilized_P11Q5_F3_bounded_fallback_r2_v10",
+    "model_key": "p11-r2-mixed-q5_k_m",
+    "model_sha256": "c8fdc5b7c70d67228af939cfd9545ff439efcd7dc058b798d256e10b73bd4583",
+    "wire_format": "bounded_fallback_r2_v10",
+    "recovery_mode": "same_model_bounded",
+    "runtime_profile": "p4",
+    "stabilization_deltas": [
+      "VN02_COLLOQUIAL_OPENER + VN06_COLLOQUIAL_PARTICLE_TAIL (comma-less/classroom openers without over-stripping)",
+      "VN20_META_NO_NUMERIC_LENGTH + VN20_MIDPOINT_BETWEEN_EQUIDISTANT + VN20_SECTION_KHI_CAT",
+      "VN21_BASE_SIDE_BEFORE_CENTER + VN21_ISOSCELES_APEX_ANGLE + VN21_DIST_XUONG_TO_DEN",
+      "local_clause_refs_wire.py: duplicate solid_id/section_id WireV2Error + m-area polyhedron guard + tightened qty_tokens (no wildcard 1/2/30/45/60/90 dump on vuong/goc/deu/lap phuong)",
+      "adaptive_input_router.py: MISSING_DIMENSION removed from _BOUNDED_WIRE_FALLBACK_CODES + exact slm_inference_calls/wire_fallback_recovered/wire_fallback_ms telemetry"
+    ]
+  },
+  "preserved_comparators": {
+    "incumbent_hybrid_comparator": {
+      "arm_name": "Arm_D_Incumbent_AxoV10R_P8S",
+      "model_key": "qwen3-0.6b-axo-v10r-q4_k_m",
+      "model_sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844",
+      "wire_format": "compact_tuple_v10",
+      "role": "Fast v10 baseline comparator (41/41 on isolated IP3-41; identical 39/42 on PostPub-54 & 15/20 on Live-24 thanks to shared stabilized deterministic layer; lower p95)"
+    },
+    "shared_active_production_pointer": {
+      "file": "C:/tmp/axo-slm/active_model.json",
+      "model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+      "untouched": true
+    }
+  },
+  "comparative_evidence": {
+    "ip3_41_isolated": {
+      "arm_h_p11_r2": "29/41 served, entity_correct_fixed=36/41, hal_atoms=7 (down from 13)",
+      "axov10r_v10": "41/41 served, entity_correct_fixed=41/41, hal_atoms=0"
+    },
+    "phase12_live_24_e2e": "15/20 pos served (up from 13/20 in Phase 13), 4/4 safe refused, wrong=0, slm_pos=0/3, webgl=15/15",
+    "phase13_postpub_54_e2e_exposed": {
+      "arm_h_stabilized": "39/42 pos (up from 32/42 in Phase 13), 12/12 safe, wrong=0, slm_pos=1/4, fb_recovered=0/5, p95=5742.44ms",
+      "arm_d_incumbent": "39/42 pos, 12/12 safe, wrong=0, slm_pos=1/4, p95=2651.51ms"
+    },
+    "pert_abc_18": "15/15 + 3/3 (100%)",
+    "primitives_comp_12": "8/9 + 3/3 (COMP-02 live SERVED)",
+    "legacy_13_suites": "1072/1077 (0.9954), wrong_served=1 (1 pre-existing in Fresh-72, adj_wrong=0, 0 new regressions)",
+    "linux_4c4g": "PASSED (checks=7/7, peak_mib=255.03, network=none)"
+  },
+  "decision_2_production_and_main_promotion": {
+    "verdict": "DEFERRED_BLOCKED_ON_INTEGRATED_BLOCKERS_AND_UNEXPOSED_HOLDOUT",
+    "merge_to_main_approved": false,
+    "active_model_json_modified": false,
+    "production_ready": false,
+    "next_gate": "STOP_AT_OWNER_REVIEW"
+  },
+  "recommendation_on_further_model1_training": "DO NOT open a new Model 1 training phase right now. Almost all recoverable SS1 phrasing bugs were resolved deterministically via normalizer/parser/grammar hardening without touching weights (PostPub-54 rose from 32/42 to 39/42, only 4 positive cases reached SLM and only 1/4 succeeded), while genuine multi-surface failures remaining are either SS2/Registry/Adapter4/Main blockers (F1-F6) or hard SLM compositional gaps that require integrated SS2 fixes and a fresh, unexposed held-out evaluation protocol first."
+}

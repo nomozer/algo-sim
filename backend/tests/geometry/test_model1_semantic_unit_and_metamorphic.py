@@ -4,11 +4,14 @@ from __future__ import annotations
 
 import json
 
+import pytest
+
 from app.ai import adaptive_input_router as AIR
 from app.ai import compositional_clause_analysis as CCA
 from app.ai import hybrid_offline as HO
 from app.ai import local_clause_refs_wire as W2
 from app.ai import local_slm_extractor as LSE
+from app.ai import local_slm_runtime as LSR
 from app.ai.slm_verified_normalizer import normalize_for_slm_grounding
 
 
@@ -156,3 +159,220 @@ def test_f2_capability_dual_wire_routing_uses_surface_cues_only():
     assert AIR.select_capability_aware_wire_format("Cho hình lăng trụ đứng UVW.U'V'W' cạnh UU'=4a. Tính diện tích thiết diện cắt bởi (U'VW).") == "compact_clause_refs_v2"
     assert AIR.select_capability_aware_wire_format("Xét hình nón đỉnh I, chiều cao 8a, bán kính 6a. Tính thể tích khối nón.") == "compact_clause_refs_v2"
     assert AIR.select_capability_aware_wire_format("Cho hình chóp S.ABCD và mặt cầu (O) ngoại tiếp S.ABCD. Tính bán kính mặt cầu.") == "compact_clause_refs_v2"
+
+
+def test_stabilization_openers_and_classroom_guards():
+    # Spatial framing without comma + teacher/student request closers preserve math & strip Oxyz only never
+    spatial = "Trong không gian cho khối lăng trụ đứng UVW.U'V'W' có đáy UVW là tam giác đều cạnh 2a và cạnh bên UU' = 3a. Gọi R là trung điểm của V'W'. Tính khoảng cách giữa hai đường thẳng UU' và VR và tính góc giữa UR với mặt phẳng (UVW)."
+    cls_req = "Thầy giao bài: tứ diện K.LMN có ba cạnh KL, KM, KN đôi một vuông góc với nhau, KL = 4, KM = 6, KN = 9. Tính thể tích khối tứ diện K.LMN giúp thầy nhé."
+    assert _serve_local(spatial) == "SERVED"
+    assert _serve_local(cls_req) == "SERVED"
+
+    # Negative guards: Oxyz and genuine conditionals remain untouched
+    oxyz = "Trong không gian tọa độ Oxyz cho hình chóp S.ABCD có S(0,0,1). Tính thể tích."
+    n_ox = normalize_for_slm_grounding(oxyz, normalizer_version="v4")
+    assert "Oxyz" in n_ox.canonical_text
+    assert _serve_local(oxyz) != "SERVED"
+
+
+def test_stabilization_base_center_isosceles_apex_and_distance_xuong():
+    # Center-after-side minimal pair vs trapezoid negative guard
+    sq_center = "Cho hình chóp P.UVWX có đáy UVWX là hình vuông cạnh 4a, tâm O và PO vuông góc với (UVWX), biết PO = 2a√7. Tính thể tích khối chóp P.UVWX."
+    n_sq = normalize_for_slm_grounding(sq_center, normalizer_version="v4")
+    assert "VN21_BASE_SIDE_BEFORE_CENTER" in [s.rule_id for s in n_sq.steps]
+    assert _serve_local(sq_center) == "SERVED"
+
+    trap_center = "Cho hình chóp S.ABCD có đáy ABCD là hình thang cạnh 4a, tâm O và SO vuông góc (ABCD), SO = 5a. Tính thể tích."
+    n_tr = normalize_for_slm_grounding(trap_center, normalizer_version="v4")
+    assert "VN21_BASE_SIDE_BEFORE_CENTER" not in [s.rule_id for s in n_tr.steps]
+
+    # Isosceles apex angle vs mismatched vertex guard & conditional guard
+    iso_ok = "Cho hình lăng trụ đứng GHI.G'H'I' có tam giác GHI cân tại G với GH = GI = 5a, góc ở đỉnh tại G bằng 120° và GG' = 6a. Tính thể tích khối lăng trụ GHI.G'H'I'."
+    n_iso = normalize_for_slm_grounding(iso_ok, normalizer_version="v4")
+    assert "VN21_ISOSCELES_APEX_ANGLE" in [s.rule_id for s in n_iso.steps]
+    assert _serve_local(iso_ok) == "SERVED"
+
+    iso_mismatch = "Cho lăng trụ đứng UVW.U'V'W' có tam giác UVW cân tại U với UV = UW = 5a, góc ở đỉnh tại V bằng 120°, UU' = 4a. Tính thể tích."
+    n_mm = normalize_for_slm_grounding(iso_mismatch, normalizer_version="v4")
+    assert "VN21_ISOSCELES_APEX_ANGLE" not in [s.rule_id for s in n_mm.steps]
+
+    # Distance "xuống mặt phẳng" minimal pair
+    dist_xuong = "Cho tứ diện V.BCD có đáy BCD là tam giác vuông ở B, BC = 6a, BD = 8a, VB vuông góc với (BCD) và VB = 6a. Gọi F là hình chiếu vuông góc của B lên VC. Hãy xác định khoảng cách từ điểm F xuống mặt phẳng (BCD)."
+    n_dx = normalize_for_slm_grounding(dist_xuong, normalizer_version="v4")
+    assert "VN21_DIST_XUONG_TO_DEN" in [s.rule_id for s in n_dx.steps]
+    assert _serve_local(dist_xuong) == "SERVED"
+
+    # Second syntactic form of point-on-segment equidistant midpoint
+    mid_pt = "Xét khối chóp Q.KLMN với đáy KLMN là hình vuông cạnh 4a, đường thẳng QK vuông góc với (KLMN) và độ dài QK = 4a. Gọi I là điểm nằm trên đoạn thẳng QN sao cho IQ = IN. Tính khoảng cách từ điểm I tới mặt phẳng (QLM)."
+    assert _serve_local(mid_pt) == "SERVED"
+
+
+def test_stabilization_section_area_and_no_numeric_meta():
+    sec_prism = "Cho khối lăng trụ đứng UVW.U'V'W' có tam giác UVW cân tại U với UV = UW = 5a, góc ở đỉnh tại U bằng 120°, và cạnh bên UU' = 4a. Tính thể tích khối lăng trụ và diện tích thiết diện khi cắt khối bởi mặt phẳng (U'VW)."
+    sec_con = "Xét khối chóp I.EFGH có đáy EFGH là hình vuông cạnh 6a, IE vuông góc với (EFGH) và IE = 8a. Gọi M là trung điểm của cạnh IG. Dựng thiết diện của khối chóp khi cắt bởi mặt phẳng đi qua E, F và M."
+    meta_cung_cap = "Xét khối lập phương HIKL.H'I'K'L'. Không cần cung cấp kích thước cạnh, hãy tính góc giữa hai đường thẳng HK' và IL'."
+    meta_only_no_goal = "Cho khối lập phương ABCD.A'B'C'D'. Không cần cung cấp kích thước cạnh."
+
+    assert _serve_local(sec_prism) == "SERVED"
+    assert _serve_local(sec_con) == "SERVED"
+    assert _serve_local(meta_cung_cap) == "SERVED"
+    assert _serve_local(meta_only_no_goal) != "SERVED"
+    assert CCA.META_NO_CALC_RE.fullmatch("Không cần cung cấp kích thước cạnh.")
+
+
+def test_stabilization_c1_grammar_and_duplicate_id_guards():
+    # Distinct solids or distinct sections must NEVER reuse s1 / sec1 silently
+    with pytest.raises(W2.WireV2Error):
+        W2.lower(
+            "Cho hình chóp S.ABC và hình lập phương ABCD.A'B'C'D'. Tính thể tích.",
+            '{"v":"r2","s":[[0,"pyramid","s1","S.ABC"],[0,"prism","s1","ABCD.A\'B\'C\'D\'"]]}',
+        )
+    with pytest.raises(W2.WireV2Error):
+        W2.lower(
+            "Cho hình chóp S.ABCD có thiết diện cắt bởi (P) và thiết diện cắt bởi (Q).",
+            '{"v":"r2","s":[[0,"pyramid","s1","S.ABCD"]],"x":[[0,"s1","constrained","sec1","P",[["contains_points",["A","B","C"]]]],[0,"s1","constrained","sec1","Q",[["contains_points",["A","C","D"]]]]]}',
+        )
+
+    # Multi-section cue activates sec1 | sec2 even without literal "hai thiết diện"
+    g_ms = W2.build_grammar_for_source("Cho hình chóp S.ABCD. Dựng thiết diện cắt bởi (MNP) và thiết diện thứ nhất hay thiết diện bởi (EGF).")
+    assert '"\\"sec1\\"" | "\\"sec2\\""' in g_ms
+
+    # Polyhedron with section cue disallows bare sid in m-area and lowers unique section area
+    g_poly = W2.build_grammar_for_source("Cho lăng trụ UVW.U'V'W' có UV=4a, UU'=6a. Tính diện tích thiết diện cắt bởi (U'VW).")
+    assert "m-area ::= \"\\\"area\\\"\" comma id-tok comma (sec-tgt | poly-ref)" in g_poly
+    low_area = W2.lower(
+        "Cho lăng trụ đứng UVW.U'V'W' có đáy UVW là tam giác đều cạnh 4a và UU' = 6a. Tính diện tích thiết diện khi cắt bởi mặt phẳng (U'VW).",
+        '{"v":"r2","s":[[0,"prism","s1","UVW.U\'V\'W\'"]],"p":[[0,"s1","right_prism","UVW","U\'V\'W\'"],[0,"s1","regular_polygon","UVW","4a"],[0,"s1","segment_length","UU\'","6a"]],"x":[[1,"s1","constrained","sec1","",[["contains_points",["U\'","V","W"]]]]],"m":[[1,"s1","area","q1","s1"]]}',
+    )
+    assert low_area["math_goals"][0]["target"] == {"section_id": "sec1"}
+
+
+def test_stabilization_d1_bounded_fallback_telemetry_and_missing_dim_no_retry(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setenv("ALLOW_LIVE_AI", "0")
+    pol = HO.hybrid_offline_policy({"HYBRID_ROUTE_D_PREVIEW": "1"})
+
+    calls: list[str] = []
+
+    def _stub_missing_dim_extract(text: str, **kwargs):
+        wf = str(kwargs.get("wire_format") or "unknown")
+        calls.append(wf)
+        return LSE.LocalSlmExtractionResult(
+            ok=False,
+            strategy="compact_clause",
+            model_key=LSR.DEFAULT_LOCAL_SLM_MODEL_KEY,
+            model_sha256="stub-sha",
+            norm_text=text,
+            wire_payload=None,
+            canonical_payload=None,
+            reason_code="MISSING_DIMENSION",
+            reason_detail="stub missing dimension",
+            failure_taxonomy="missing_dimension",
+            grounding_envelope={"unresolved": [{"kind": "missing_operand", "excerpt": "chưa rõ độ dài cạnh", "reason": "dimension"}]},
+            inference=LSR.LocalSlmInferenceResult(
+                raw_content="{}",
+                parsed_json={},
+                model_key=LSR.DEFAULT_LOCAL_SLM_MODEL_KEY,
+                model_sha256="stub-sha",
+                runtime_version="test",
+                server_load_time_ms=0.0,
+                inference_time_ms=10.0,
+                prompt_tokens=60,
+                completion_tokens=40,
+                thinking_stripped=False,
+                server_restarted=False,
+                python_rss_mib=None,
+                server_rss_mib=None,
+                combined_rss_mib=None,
+                server_peak_rss_mib=None,
+                threads=4,
+                ctx_size=1536,
+            ),
+        )
+
+    class _StubStatusRuntime:
+        def status(self) -> dict[str, object]:
+            return {"active_ctx_size": 1536}
+
+    # 1. MISSING_DIMENSION must NOT trigger bounded wire fallback (single SLM inference only)
+    missing_prompt = (
+        "Xét khối chóp S.ABCD nhận mặt đáy ABCD làm hình vuông đều chưa rõ độ dài cạnh, "
+        "SA vuông góc với (ABCD) cùng mặt cầu ngoại tiếp. Tính thể tích?"
+    )
+    calls.clear()
+    with monkeypatch.context() as mp:
+        mp.setattr(LSE, "run_local_slm_extraction", _stub_missing_dim_extract)
+        out_md = AIR.route_text_input_local_slm(
+            missing_prompt,
+            wire_format="bounded_fallback_r2_v10",
+            runtime=_StubStatusRuntime(),
+            use_cache=False,
+            policy=pol,
+        )
+    assert out_md.status == "REFUSED"
+    assert len(calls) == 1
+    assert out_md.response["route_d"]["refusal"]["reason_code"] == "MISSING_DIMENSION"
+    assert out_md.response["route_d"]["slm_inference_calls"] == 1
+    assert "wire_fallback_attempted" not in out_md.response["route_d"]
+
+    # 2. Failed bounded fallback still records transparent telemetry (recovered=False, slm_inference_calls=2)
+    class _AlwaysMismatchRuntime:
+        def status(self) -> dict[str, object]:
+            return {"active_ctx_size": 1536}
+
+        def chat_completion_json(self, **kwargs):
+            wf = kwargs.get("grammar") or ""
+            calls.append("r2" if wf else "v10")
+            bad_raw = "{not valid json" if wf else '{"s":[0,"pyr","S.ABCD",0],"r":[],"g":[]}'
+            return LSR.LocalSlmInferenceResult(
+                raw_content=bad_raw,
+                parsed_json=None if wf else json.loads(bad_raw),
+                model_key=LSR.DEFAULT_LOCAL_SLM_MODEL_KEY,
+                model_sha256="stub-sha",
+                runtime_version="test",
+                server_load_time_ms=0.0,
+                inference_time_ms=8.0,
+                prompt_tokens=60,
+                completion_tokens=12,
+                thinking_stripped=False,
+                server_restarted=False,
+                python_rss_mib=None,
+                server_rss_mib=None,
+                combined_rss_mib=None,
+                server_peak_rss_mib=None,
+                threads=4,
+                ctx_size=1536,
+            )
+
+    calls.clear()
+    out_fb = AIR.route_text_input_local_slm(
+        "Xét chóp lạ M.NPQR và mặt cầu ngoại tiếp có tỷ lệ góc đặc biệt chưa mẫu nào khớp. Hãy tìm bán kính?",
+        wire_format="bounded_fallback_r2_v10",
+        runtime=_AlwaysMismatchRuntime(),
+        use_cache=False,
+        policy=pol,
+    )
+    rd_fb = out_fb.response["route_d"]
+    assert rd_fb["wire_fallback_attempted"] == "compact_clause_refs_v2->compact_tuple_v10"
+    assert rd_fb["wire_fallback_recovered"] is False
+    assert rd_fb["slm_inference_calls"] == 2
+    assert isinstance(rd_fb.get("wire_fallback_ms"), float)
+
+
+def test_stabilization_c2_qty_tokens_tightened_against_spurious_constants():
+    # "vuông góc" / "đều" / "lập phương" must NOT dump arbitrary "60", "1", "2", "30" into GBNF qty rule
+    g_pyr = W2.build_grammar_for_source(
+        "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 4a, SA vuông góc với (ABCD) và SA = 6a. Tính thể tích?"
+    )
+    qty_line = next(ln for ln in g_pyr.splitlines() if ln.startswith("qty ::= "))
+    assert '"\\"4a\\""' in qty_line
+    assert '"\\"6a\\""' in qty_line
+    for spurious in ('"\\"60\\""', '"\\"30\\""', '"\\"45\\""', '"\\"90\\""', '"\\"1\\""', '"\\"2\\""'):
+        assert spurious not in qty_line
+
+    # Explicit degree / ratio literals MUST still remain available when mentioned in source
+    g_ang = W2.build_grammar_for_source(
+        "Cho hình chóp S.ABC có đáy ABC là tam giác đều cạnh 2a, góc giữa SB và (ABC) bằng 60°, tỉ số k = 1/2."
+    )
+    qty_ang = next(ln for ln in g_ang.splitlines() if ln.startswith("qty ::= "))
+    assert '"\\"60\\""' in qty_ang
+    assert '"\\"1/2\\""' in qty_ang

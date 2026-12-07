@@ -1,3 +1,18 @@
+## WAVE_ID = AXO_SESSION1_MODEL1_FINAL_STABILIZATION_HANDOFF
+
+- `RUN_ID` = model1-final-stabilization-handoff
+- `REPORT` = docs/evaluation/geometry/runs/model1-final-stabilization-handoff/REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/model1-final-stabilization-handoff
+- `START_BASE` = 4b01d10a128e84d4e82a4e14369783c6d48ab443
+- `CODE_COMMIT` = feat/model1-development-optimization (SS1 Final Stabilization: VN02/VN06 classroom openers & particle tails, VN20/VN21 nonum/midpoint-on-segment/khi-cat/base-center/isosceles-apex/xuong-dist, local_clause_refs_wire.py C1 duplicate-id & m-area guards + tightened C2 qty_tokens cutting IP3-41 raw hallucinations 13->7 and lifting r2 28->29, D1 MISSING_DIMENSION no-retry + slm_inference_calls telemetry; Exit B + Exit C STOP_AT_OWNER_REVIEW)
+- `CLASSIFICATION` = SS1_STABILIZATION + INTEGRATION_HANDOFF + STOP_AT_OWNER_REVIEW
+- `PRODUCT_CHANGE` = YES (slm_verified_normalizer.py, compositional_clause_analysis.py, local_geometry_parser.py, local_clause_refs_wire.py, adaptive_input_router.py; default AxoV9/active_model.json, simulation/**, main.py, adapter4_route.py untouched)
+- `MODEL_REQUEST_COUNT` = 0 external, offline paired audit & C2/C3/J4/legacy-1077, real Chromium E2E (Phase12_Live_24 15/20+4/4, COMP-02 SERVED, EXPOSED_POST_PUBLICATION Phase13_PostPub_54 H2H Arm H 39/42+12/12 vs AxoV10-R 39/42+12/12, 0 wrong_served), Docker Linux 4c4g PASSED 7/7 (255.03 MiB)
+- `CORRECTS` = AXO_SESSION1_MODEL1_SEMANTIC_ROBUSTNESS_SIMULATION_CORRECTION (Exit A lock-vs-target reconciliation -> PARTIAL_DEVELOPMENT_ONLY; step2 entity_correct=0/41 scorer erratum -> 36/41; Ind-54 marked EXPOSED_POST_PUBLICATION_REGRESSION_ONLY; 10 SS1-owned phrasing/wire issues closed)
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = ACCEPTANCE_RECONCILIATION_AND_ERRATA.json; STABILIZATION_VERIFICATION_AND_GRAMMAR_AUDIT.json; LIVE_CYCLE2_STABILIZATION_24_E2E.json; LIVE_CYCLE2_POSTPUB_54_H2H_E2E.json; CANDIDATE_SELECTION_DECISION.json; INTEGRATED_READINESS_AND_BLOCKERS.json; SUPPORTED_CAPABILITY_MATRIX.json; EXPOSURE_REGISTRY.json; SHARED_CONTRACT_AND_INTEGRATION_HANDOFF.md; STORAGE_LIFECYCLE_AUDIT.json; REPORT.md; run.json
+- `LIMITATIONS` = EXIT_B_DEVELOPMENT_CANDIDATE_QUALIFICATION_PENDING + EXIT_C_INTEGRATION_BLOCKED (`STOP_AT_OWNER_REVIEW`: SLM positive subset remains weak (`0/3` Live-24, `1/4` PostPub-54), no unexposed SS1 holdout remains (`Ind-54` `EXPOSED_POST_PUBLICATION_REGRESSION_ONLY`, `H-1` `NOT_MEASURED`), downstream F1–F6 blockers remain `OPEN`)
+
 ## WAVE_ID = AXO_SESSION1_MODEL1_SEMANTIC_ROBUSTNESS_SIMULATION_CORRECTION
 
 - `RUN_ID` = model1-semantic-robustness-simulation-correction
@@ -9,7 +24,7 @@
 - `PRODUCT_CHANGE` = YES (local_clause_refs_wire.py, local_slm_extractor.py, slm_verified_normalizer.py, compositional_clause_analysis.py, adaptive_input_router.py, local_slm_runtime.py, hybrid_offline.py, runtime_identity.py; default AxoV9/AxoV10-R, active_model.json, simulation/**, main.py untouched)
 - `MODEL_REQUEST_COUNT` = 0 external, offline paired 8-arm diagnosis, 5-workload F1-F4 comparison, live Chromium E2E (24-case Cycle 1 + 54-case 0-overlap head-to-head Arm H vs Arm D), 13 legacy suites (1077 cases) + Prospective-75_text + PERT-ABC, dual+1 SS2 replay (fc9a4bf662, 9a7c73c5e, 96f940810), Docker Linux 4c/4G offline
 - `CORRECTS` = NONE
-- `CORRECTED_BY` = NONE
+- `CORRECTED_BY` = AXO_SESSION1_MODEL1_FINAL_STABILIZATION_HANDOFF (reconciles Exit A to PARTIAL_DEVELOPMENT_ONLY, fixes entity_correct=0/41 scorer erratum -> 36/41, tags Ind-54 EXPOSED_POST_PUBLICATION_REGRESSION_ONLY, and closes 10 SS1-owned phrasing/wire issues)
 - `VERIFICATION` = PHASE12_DISCREPANCY_AND_FAILURE_TAXONOMY.json; STORAGE_LIFECYCLE_AUDIT.json; SEMANTIC_CAPABILITY_INVENTORY.json; PAIRED_WIRE_AND_MODEL_DIAGNOSIS.json; NEURO_SYMBOLIC_ARCHITECTURE_AUDIT.json; ADAPTIVE_WIRE_STRATEGY_EVALUATION.json; LIVE_CYCLE1_DEVELOPMENT_REGRESSION.json; TARGETED_LEARNING_DECISION.json; SIMULATION_FEASIBILITY_WITHOUT_NUMERICS.json; SIMULATION_FIRST_SEMANTIC_CONTRACT.json; SS2_COMPATIBILITY_REPLAY.json; STUDENT_ANSWER_DISCLOSURE_AUDIT.json; PERMANENT_EVALUATION_FRAMEWORK.json; EXPOSURE_REGISTRY.json; LIVE_INDEPENDENT_ACCEPTANCE_E2E.json; LIVE_PRODUCT_REGRESSION_E2E.json; LEGACY_AND_REGRESSION_QUALIFICATION.json; LINUX_4C4G_QUALIFICATION.json; SUPPORTED_CAPABILITY_MATRIX.json; CANDIDATE_SELECTION_DECISION.json; INTEGRATED_READINESS_AND_BLOCKERS.json; SHARED_CONTRACT_AND_INTEGRATION_HANDOFF.md; MODEL1_PHASE13_REPORT.md; run.json
 - `LIMITATIONS` = ACCEPTED_AS_SS1_DEVELOPMENT_CANDIDATE (`Arm_H_P11Q5_F3_bounded_fallback_r2_v10`) & DEFERRED_FOR_PRODUCTION_MAIN (`STOP_AT_OWNER_REVIEW`: `HTTP_STUDENT_ANSWER_DISCLOSURE_RELEASE_BLOCKER`, `BLK-P12-SS2-MIDPOINT-MISSING-GOAL`, `BLK-P12-ADAPTER4-PRIME-SECTION-LABEL`, `BLK-P13-REGISTRY-OBLIQUE-PRISM-MATCH`, `CONTRACT_C1_UNNAMED_CURVED_SOLIDS` remain open; `INDEPENDENT_H1_VALIDATION = NOT_MEASURED`; `PRODUCTION_DEPLOYMENT_VERIFIED = NO`)
 
