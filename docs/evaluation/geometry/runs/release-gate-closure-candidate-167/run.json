@@ -1,0 +1,40 @@
+{
+  "schema": "axo-release-gate-closure-candidate-167-run/1",
+  "run_id": "release-gate-closure-candidate-167",
+  "wave_id": "AXO_RELEASE_GATE_CLOSURE_CANDIDATE_167",
+  "date_local": "2026-12-09",
+  "worktree": "WT-SFI",
+  "branch": "feat/simulation-first-integration",
+  "start_baseline_commit": "8aebb7553ef7b03e83af5ffc7d291baa1f263d9b",
+  "final_product_commit": "6686bf69c401adb44f23ec095872d20d897b2bd6",
+  "final_frozen_candidate_commit": "27c6bfad7ff474237c5a882a885b6194b8b370d6",
+  "cache_version": "167",
+  "measured_system_file_count": 185,
+  "measured_system_tree_hash": "9521f544490d8454961adcd2dfcd4310ee34d470231e2d55373bb2b008419b19",
+  "operator_contract_hash": "a6dd514b48a50638",
+  "operator_contract_hash_v2": "be5d09cbf387319c",
+  "status": "RELEASE_GATE_CLOSURE_OWNER_REVIEW",
+  "owner_approval": "PENDING_OWNER_DECISION",
+  "external_ai_call_budget": 0,
+  "external_evidence_dir": "<storage_root>/evidence/release-gate-closure-candidate-167",
+  "external_sha256sums_file": "<storage_root>/evidence/release-gate-closure-candidate-167/SHA256SUMS.txt",
+  "external_sha256sums_sha256": "dc6dcd8a075d1f7680743bfd4a65a74f2ed9998af7c8a9934a90cb7fe21bb16e",
+  "artifacts": {
+    "report": "docs/evaluation/geometry/runs/release-gate-closure-candidate-167/REPORT.md",
+    "manifest": "docs/evaluation/geometry/runs/release-gate-closure-candidate-167/candidate_167_manifest.json",
+    "receipts": "docs/evaluation/geometry/runs/release-gate-closure-candidate-167/qualification_receipts.json",
+    "frozen_candidate": "docs/evaluation/semantic-benchmark/EVALUATION_CANDIDATE.json",
+    "cache_lock": "backend/cache_identity.lock.json",
+    "prior_candidate_166_archive": "docs/evaluation/geometry/runs/release-gate-closure-candidate-167/archive/prior-EVALUATION_CANDIDATE-166.json",
+    "pending_refresh_v1": "docs/evaluation/geometry/runs/release-gate-closure-candidate-167/candidate_167_refresh/pending_template_refresh.json",
+    "pending_refresh_v2": "docs/evaluation/geometry/runs/release-gate-closure-candidate-167/candidate_167_refresh_v2/pending_template_refresh.json",
+    "preview_fixtures_v167": "docs/evaluation/geometry/runs/release-gate-closure-candidate-167/fixtures-hybrid-preview-v167/manifest.json"
+  },
+  "honest_non_claims": {
+    "production_deployment_verified": "NO",
+    "independent_h1_validation": "NOT_MEASURED",
+    "legacy_fully_retired": "NO",
+    "continual_learning_effectiveness": "NOT_ESTABLISHED",
+    "product_security_handoff": "NOT_YET_HANDED_OFF_UNCOMMITTED_WIP"
+  }
+}

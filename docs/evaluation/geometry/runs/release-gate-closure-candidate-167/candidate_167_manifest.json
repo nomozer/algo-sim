@@ -1,0 +1,80 @@
+{
+  "schema": "candidate-167-frozen-manifest-summary/1",
+  "status": "FROZEN_CANDIDATE_167_QUALIFIED_AWAITING_OWNER_REVIEW",
+  "wave_id": "AXO_RELEASE_GATE_CLOSURE_CANDIDATE_167",
+  "branch": "feat/simulation-first-integration",
+  "worktree": "WT-SFI",
+  "frozen_manifest_path": "docs/evaluation/semantic-benchmark/EVALUATION_CANDIDATE.json",
+  "frozen_manifest_commit": "27c6bfad7ff474237c5a882a885b6194b8b370d6",
+  "frozen_manifest_sha256": "13a3dc81560f22fa5dcea4ee6e34dbf9fa795654696e472c39851805e48e2131",
+  "recorded_product_commit": "6686bf69c401adb44f23ec095872d20d897b2bd6",
+  "cay_lam_viec_sach": true,
+  "cache_version": "167",
+  "cache_lock_path": "backend/cache_identity.lock.json",
+  "cache_lock_sha256": "a065ea89fa17e3563d7f9f0fa03c7f2b1f68311f40892577dd93ce1309b0b338",
+  "semantic_environment_hash": "e6a9e363fbbe4dba3bebc1d28d447ea73abf8fd13dab4c32d0521f13267c16c9",
+  "components": {
+    "prompts": "cb272862541ae2dcdeb4ede7535c4b36f14e6abc739321ff32ae60fea592a385",
+    "grammar_card": "fb2b54383009021f1e176f027de9f9583d1168d53af8b0f8da79043276d6d748",
+    "synthesis_schema": "7c7b180dd48ce2655a04ea879bf098a85e807bb0f625b6a0052fecd2641962f4",
+    "analyze_schema": "db5766412e45d974b5966ab7cef3d7d630f94595d8890ad776e3d9d7e1f74f9e",
+    "capability": "f1518bb80fe7434208427019ec20c8d8991d886ac5cd3c3ff54732633e2b5f50",
+    "typed_fact_next_surface": "958f0a2f68a412a4bb1cb5c9c190d295c23ec04e6594d479f84fbb36bb72adc2",
+    "model1_semantic_fingerprint": "e8315375028c3471fc1b669a1464a3b4b9b2801cc0a0d9579884cf9ce2af33ab",
+    "dynamic_construction_surface": "7fbf5948dfe0d1476a8d49654039aa615e654c1587f30bbe26fbc9fd63fe4715",
+    "presentation_surface": "63fed00cdd99e27ddaaf5c3699f11512834817c8cb24070ef1848b4b1ae9d5b3",
+    "role_projection_surface": "1b5efeee7c26cefcd7e34c3c9b6bc37b5514fa12851b589375720e98c0bc47c3",
+    "hybrid_route_surface": "193ba71924053ed3f37092e7c99b8e2e2cffbbbd4d1af16b20756ef293df5015"
+  },
+  "measured_system": {
+    "paths": [
+      "backend/app",
+      "frontend/src/simulations/domains/semantic",
+      "frontend/src/simulations/domains/semantic/semantic_program.schema.json"
+    ],
+    "so_file": 185,
+    "tree_hash": "9521f544490d8454961adcd2dfcd4310ee34d470231e2d55373bb2b008419b19"
+  },
+  "contracts_preserved": {
+    "operator_contract_hash": "a6dd514b48a50638",
+    "operator_contract_hash_v2": "be5d09cbf387319c",
+    "scene3d_bridge_version": "construction-scene3d-bridge/4",
+    "presentation_validator_version": "presentation-step-validator/1",
+    "student_projection_version": "student-role-projection/2"
+  },
+  "historical_candidate_166_archive": {
+    "archive_path": "docs/evaluation/geometry/runs/release-gate-closure-candidate-167/archive/prior-EVALUATION_CANDIDATE-166.json",
+    "recorded_commit": "fa4a8f6dc149917108472c3a13026ebc69abe935",
+    "cache_version": "166",
+    "so_file": 161,
+    "tree_hash": "fa81ee0b86a862116ab20b20b504431e2d14f71122106ce3cd704c2299c43b6a",
+    "manifest_sha256": "de84f4f9df7bbe12765b9708bda52a402da0745c8bc114049a40f49e17d522d6",
+    "verify_historical_verdict": "PASS"
+  },
+  "c21_pending_template_refreshes": {
+    "v1_refresh": {
+      "receipt": "docs/evaluation/geometry/runs/release-gate-closure-candidate-167/candidate_167_refresh/pending_template_refresh.json",
+      "commit_context": "dcde7207e05226a5a8e06d18582ed411d7f3ea9a",
+      "measured_system": "c588e38cf60de2e2967045383753b7d730e331b5cdc3dbb904ca63cc60ac29d6",
+      "templates_owner_decision": "PENDING_OWNER_DECISION",
+      "paid_project_confirmed": false
+    },
+    "v2_refresh": {
+      "receipt": "docs/evaluation/geometry/runs/release-gate-closure-candidate-167/candidate_167_refresh_v2/pending_template_refresh.json",
+      "commit_context": "6686bf69c401adb44f23ec095872d20d897b2bd6",
+      "measured_system": "9521f544490d8454961adcd2dfcd4310ee34d470231e2d55373bb2b008419b19",
+      "templates_owner_decision": "PENDING_OWNER_DECISION",
+      "paid_project_confirmed": false
+    }
+  },
+  "preview_fixtures_v167": {
+    "manifest": "docs/evaluation/geometry/runs/release-gate-closure-candidate-167/fixtures-hybrid-preview-v167/manifest.json",
+    "counts": {
+      "served": 12,
+      "refusal": 25,
+      "gate": 4,
+      "total": 41
+    },
+    "verified_by": "backend/tests/test_hybrid_preview_fixtures.py"
+  }
+}

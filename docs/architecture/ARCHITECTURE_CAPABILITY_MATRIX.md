@@ -1,5 +1,9 @@
 # ARCHITECTURE CAPABILITY MATRIX
 
+## Candidate 167 Freeze (2026-12-09)
+
+Ma trận hỗ trợ theo họ mục tiêu, đường đi P11 → Source Gate → M0/Rel98 → Witness-Only → Scene3D (`construction-scene3d-bridge/4`), khử trùng phương án đồng cấu và 5 cổng kiểm định đã đóng trên commit đóng băng Candidate `167` (`27c6bfad7ff474237c5a882a885b6194b8b370d6`, `CACHE_VERSION = "167"`) được ghi trong [báo cáo đóng cổng Candidate 167](../evaluation/geometry/runs/release-gate-closure-candidate-167/REPORT.md).
+
 ## Subject tích hợp 2026-12-08
 
 Ma trận hỗ trợ theo họ mục tiêu, đường đi P11 → Source Gate → M0/Rel98 → Witness-Only → Scene3D và giới hạn đo trên subject tích hợp (`a4051043f` + review fix `d9dd37900`) nằm trong [kiểm chuẩn tích hợp cuối](../evaluation/geometry/runs/final-integration-release-qualification/REPORT.md#độ-phủ-và-chất-lượng). Phần bên dưới giữ kết quả kiểm kê của mốc rectangular-pyramid.

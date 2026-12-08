@@ -1,5 +1,13 @@
 # CODE_INDEX.md — Chỉ mục module + BỘ NHỚ KIẾN TRÚC
 
+## Candidate 167 Release Gate Closure (2026-12-09)
+
+| Vai trò | Nguồn |
+|---|---|
+| Đóng băng Candidate `167` (`CACHE_VERSION = "167"`, `185` file `9521f544490d8454…`, khóa `backend/cache_identity.lock.json` `e6a9e363…`), lưu trữ `C166` (`prior-EVALUATION_CANDIDATE-166.json`), làm mới metadata C21, 41 fixture xem trước v167 & kiểm định invalidation C167 (`test_cache_candidate_167_invalidation.py`) | `docs/evaluation/semantic-benchmark/EVALUATION_CANDIDATE.json`, `backend/cache_identity.lock.json`, `backend/app/main.py`, `backend/tests/test_cache_candidate_167_invalidation.py`, `docs/evaluation/geometry/runs/release-gate-closure-candidate-167/REPORT.md` |
+| Chuẩn hoá trình bày `construction-scene3d-bridge/4` (gỡ chữ số góc tĩnh khỏi phụ đề đáy, rút gọn lời chứng minh), khử trùng phương án đồng cấu (`deduplicate_isomorphic=True`, `_canonical_student_method_witness_key`) & đóng nhân chứng góc `DCP` (`angle_witness_meta`) | `backend/app/simulation/construction/__init__.py`, `backend/app/simulation/construction/educational_presentation.py`, `backend/app/simulation/construction/graph.py`, `backend/app/simulation/construction/integration.py`, `backend/app/simulation/construction/presentation_adapter.py`, `backend/app/simulation/construction/router.py` |
+| Tối ưu `D2` SQL cache-hit qua `UsageReservation.audience`, phân loại fail-closed `LINES_NOT_SKEW`, băm `presentation_surface` & `role_projection_surface` trong `semantic_environment_fingerprint`, sửa vòng đời chia sẻ/lịch sử & gia cố `full-gate.mjs` | `backend/app/accounts/router.py`, `backend/app/main.py`, `backend/app/ai/hybrid_preview.py`, `backend/app/runtime_identity.py`, `frontend/src/simulations/domains/geometry/scene3d-model.ts`, `frontend/src/state/history.ts`, `frontend/scripts/full-gate.mjs` |
+
 ## Final Integration & Release Qualification (2026-12-08)
 
 | Vai trò | Nguồn |

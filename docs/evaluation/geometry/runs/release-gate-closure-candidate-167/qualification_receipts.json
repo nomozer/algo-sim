@@ -1,0 +1,207 @@
+{
+  "schema": "axo-release-gate-closure-receipts/1",
+  "wave_id": "AXO_RELEASE_GATE_CLOSURE_CANDIDATE_167",
+  "verified_on_commit": "27c6bfad7ff474237c5a882a885b6194b8b370d6",
+  "recorded_product_commit": "6686bf69c401adb44f23ec095872d20d897b2bd6",
+  "cache_version": "167",
+  "measured_system_tree_hash": "9521f544490d8454961adcd2dfcd4310ee34d470231e2d55373bb2b008419b19",
+  "evidence_root": "<storage_root>/evidence/release-gate-closure-candidate-167",
+  "sha256sums_manifest": "<storage_root>/evidence/release-gate-closure-candidate-167/SHA256SUMS.txt",
+  "sha256sums_sha256": "dc6dcd8a075d1f7680743bfd4a65a74f2ed9998af7c8a9934a90cb7fe21bb16e",
+  "sha256sums_file_count": 22,
+  "seal_and_guard_verification": {
+    "freeze_verify_exit_code": 0,
+    "cache_lock_verify_exit_code": 0,
+    "guard_suites_command": "pytest tests/test_cache_identity.py tests/semantic_program/test_evaluation_candidate.py tests/geometry/test_docs_information_architecture.py tests/geometry/test_s2_student_language_pilot_runner.py tests/geometry/test_live_campaign_c26.py -q",
+    "guard_suites_passed": 212,
+    "guard_suites_failed": 0,
+    "guard_suites_elapsed_s": 162.72
+  },
+  "gate_l6_closed_loop_geometry_quality": {
+    "status": "PASS",
+    "pytest_command": "pytest tests/geometry/test_closed_loop_policy_intelligence.py -q",
+    "pytest_passed": 14,
+    "pytest_elapsed_s": 3.0,
+    "operator_contract_hash": "a6dd514b48a50638",
+    "operator_contract_hash_v2": "be5d09cbf387319c",
+    "j1_preservation": "8/8",
+    "j2_exact_radical_witness": {
+      "passed": true,
+      "answer": "2a²√34",
+      "vertices": [],
+      "l4_strict_replay_passed": true,
+      "render_only_tolerance_ok": true
+    },
+    "j3_curved_scalar_classified": "8/8",
+    "j4_source_provenance_alignment": {
+      "historical_30_rejected": "30/30",
+      "new_6_rejected": "6/6",
+      "benign_v4_accepted": "2/2"
+    },
+    "j5_j6_211_plan_quality": {
+      "total_plans": 211,
+      "l1_passed": 211,
+      "l2_passed": 211,
+      "l4_passed": 211,
+      "l6_scene3d_passed": 211,
+      "unused_aux_total": 0,
+      "duplicate_constructions_total": 0,
+      "machine_id_leak_steps": 0,
+      "step0_premature_visibility_leaks": 0,
+      "empty_step_text": 0,
+      "multiplan_switch_failures": 0
+    },
+    "i8_cache_isolation": true,
+    "k2_k4_text_origin_solved": "20/20 (41 plans)",
+    "evidence_files": [
+      "<storage_root>/evidence/release-gate-closure-candidate-167/l6_closed_loop_pytest_c167.log",
+      "<storage_root>/evidence/release-gate-closure-candidate-167/l6_closed_loop_c167.log",
+      "<storage_root>/evidence/release-gate-closure-candidate-167/l6_closed_loop/GEOMETRY_AND_CONSTRUCTION_QUALITY_REPORT.md",
+      "<storage_root>/evidence/release-gate-closure-candidate-167/l6_closed_loop/receipts/geometry_quality_and_product_path_receipt.json"
+    ]
+  },
+  "gate_linux_4c4g_p11_workload": {
+    "status": "LINUX_4C4G_P11_PASS",
+    "container_spec": "--cpus=4 --memory=4g --memory-swap=4g --network=none",
+    "health_git_sha": "27c6bfad7ff474237c5a882a885b6194b8b370d6",
+    "backend_app_tree_sha256": "22a4d9ca037b5cb91bf3b67860f1d226f948c5a7e9fa7beec99474e3d42e07db",
+    "cache_version": "167",
+    "local_slm_model": "p11-r2-mixed-q5_k_m",
+    "local_slm_model_sha256": "c8fdc5b7c70d67228af939cfd9545ff439efcd7dc058b798d256e10b73bd4583",
+    "local_slm_wire_format": "capability_dual_v10_r2",
+    "local_slm_runtime_profile": "p4",
+    "teacher_probes_passed": "7/7",
+    "p13a_par_08": {
+      "status": "SERVED",
+      "answer_q1": "cos²=3/4",
+      "extraction_mode": "LOCAL_SLM_GROUNDED",
+      "slm_inference_calls": 1,
+      "typed_fact_ai_ms": 4301.62,
+      "elapsed_ms": 9282.42
+    },
+    "l_pyr_dist_dedup": {
+      "status": "SERVED",
+      "answer_q1": "a√2/2",
+      "plans_count": 1,
+      "deduplicated_isomorphic_count": 1
+    },
+    "l_skew_dist_multi": {
+      "status": "SERVED",
+      "answer_q1": "a",
+      "plans_count": 3
+    },
+    "parallel_student_probes_passed": "3/3 (zero leak)",
+    "remaining_child_procs": [],
+    "cgroup_memory_peak_mib": 1158.02,
+    "cgroup_oom": 0,
+    "cgroup_oom_kill": 0,
+    "wall_s": 22.99,
+    "evidence_files": [
+      "<storage_root>/evidence/release-gate-closure-candidate-167/docker_build_c167.log",
+      "<storage_root>/evidence/release-gate-closure-candidate-167/docker_linux_4c4g_p11_c167.log",
+      "<storage_root>/evidence/release-gate-closure-candidate-167/docker_linux_4c4g_p11_c167.json"
+    ]
+  },
+  "gate_postgres_16": {
+    "status": "PASS",
+    "command": "pytest -m postgres -v",
+    "passed": 21,
+    "failed": 0,
+    "deselected": 16744,
+    "elapsed_s": 231.01,
+    "remaining_postgres_procs": 0,
+    "evidence_file": "<storage_root>/evidence/release-gate-closure-candidate-167/pg16_final_c167.log"
+  },
+  "gate_live_chromium_e2e": {
+    "status": "BROWSER_E2E_ALL_PASS",
+    "health_cache_version": "167",
+    "route_mode": "local-only-scoped",
+    "flow_official_sample_steps": 12,
+    "flow_pyramid_dist_dedup": {
+      "plans_count": 1,
+      "raw_plans_count": 2,
+      "deduplicated_isomorphic_count": 1,
+      "step_count": 5
+    },
+    "flow_skew_method_switching_plans": 3,
+    "flow_docx_upload": {
+      "prep_status": "ready",
+      "vlm_calls": 0,
+      "analyze_status": "SERVED"
+    },
+    "flow_pdf_upload": {
+      "prep_status": "ready",
+      "vlm_calls": 0,
+      "analyze_status": "SERVED"
+    },
+    "flow_png_upload": {
+      "http_status": 503,
+      "reason_code": "LOCAL_ONLY_CLOUD_VISION_DISABLED"
+    },
+    "flow_history_library_sharing": {
+      "history_items": 6,
+      "share_objects": 17,
+      "share_events": 4,
+      "share_dom_labels": 5,
+      "share_dom_steps": 4
+    },
+    "flow_teacher_rbac_and_step_editor": {
+      "answers": {
+        "q1": "a√2"
+      },
+      "step_editor_opened": true
+    },
+    "page_errors": 0,
+    "console_errors_note": [],
+    "screenshots_count": 9,
+    "evidence_files": [
+      "<storage_root>/evidence/release-gate-closure-candidate-167/browser_e2e_final_c167.json",
+      "<storage_root>/evidence/release-gate-closure-candidate-167/browser_e2e_final_c167.log",
+      "<storage_root>/evidence/release-gate-closure-candidate-167/screenshots/01_official_sample_step_card.png",
+      "<storage_root>/evidence/release-gate-closure-candidate-167/screenshots/09_teacher_answers_and_step_editor.png"
+    ]
+  },
+  "gate_authoritative_full_t3": {
+    "status": "FULL_PRODUCT_GATE_PASS",
+    "command": "node frontend/scripts/full-gate.mjs",
+    "total_wall_s": 2929.0,
+    "subgates": {
+      "pytest_backend": {
+        "status": "PASS",
+        "passed": 16707,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 11,
+        "deselected": 34,
+        "xfailed": 13,
+        "pytest_duration_s": 2759.96,
+        "gate_wall_s": 2766.3
+      },
+      "vitest_frontend": {
+        "status": "PASS",
+        "files_passed": 224,
+        "tests_passed": 2504,
+        "vitest_duration_s": 150.99,
+        "gate_wall_s": 153.6
+      },
+      "typecheck_and_build": {
+        "status": "PASS",
+        "vite_built_s": 5.04,
+        "gate_wall_s": 6.3
+      },
+      "thesis_demo_replay": {
+        "status": "PASS",
+        "demo_replay_pass": "5/5",
+        "reduced_chain_cases": "1/1",
+        "gate_wall_s": 0.6
+      },
+      "demo_crash_surface": {
+        "status": "PASS",
+        "boundary_expected": "6/6",
+        "unhandled_500": 0,
+        "gate_wall_s": 0.4
+      }
+    },
+    "evidence_file": "<storage_root>/evidence/release-gate-closure-candidate-167/full_gate_c167.log"
+  }
+}

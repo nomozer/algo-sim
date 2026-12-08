@@ -1,3 +1,18 @@
+## WAVE_ID = AXO_RELEASE_GATE_CLOSURE_CANDIDATE_167
+
+- `RUN_ID` = release-gate-closure-candidate-167
+- `REPORT` = docs/evaluation/geometry/runs/release-gate-closure-candidate-167/REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/release-gate-closure-candidate-167
+- `START_BASE` = 8aebb7553ef7b03e83af5ffc7d291baa1f263d9b
+- `CODE_COMMIT` = 27c6bfad7ff474237c5a882a885b6194b8b370d6 (product `6686bf69c401adb44f23ec095872d20d897b2bd6`; formal freeze `EVALUATION_CANDIDATE.json` `185` files `9521f544490d8454961adcd2dfcd4310ee34d470231e2d55373bb2b008419b19`, `CACHE_VERSION = "167"`, `backend/cache_identity.lock.json` `e6a9e363...`, `WT-SFI` `feat/simulation-first-integration`)
+- `CLASSIFICATION` = RELEASE_GATE_CLOSURE_OWNER_REVIEW · FORMAL_CANDIDATE_167_FROZEN · FULL_PRODUCT_GATE_PASS · L6_211_PASS · LINUX_4C4G_P11_PASS · POSTGRESQL_16_PASS · CHROMIUM_E2E_PASS · INDEPENDENT_H1_VALIDATION_NOT_MEASURED · PRODUCTION_DEPLOYMENT_VERIFIED_NO
+- `PRODUCT_CHANGE` = YES (`SCENE3D_BRIDGE_VERSION = construction-scene3d-bridge/4`, base-subtitle numeric angle literals removed in `educational_presentation.py`, canonical isomorphic method dedup in `presentation_adapter.py`/`router.py`/`integration.py`, `UsageReservation.audience` D2 SQL optimization in `accounts/router.py`/`main.py`, DCP line-plane angle witness closure, `LINES_NOT_SKEW` classification in `hybrid_preview.py`, `presentation_surface` & `role_projection_surface` in `runtime_identity.py`, sharing/history lifecycle fixes in `scene3d-model.ts`/`history.ts`, `full-gate.mjs` hardening, `CACHE_VERSION = "167"`, `Rel98`/`V5`/`operator_contract_hash = a6dd514b48a50638`/`operator_contract_hash_v2 = be5d09cbf387319c` preserved)
+- `MODEL_REQUEST_COUNT` = 0 external (`0` live Gemini calls; local P11 Q5 `llama.cpp b12470` in Docker Linux `4c/4G --network none`)
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = REPORT.md; run.json; candidate_167_manifest.json; qualification_receipts.json; archive/prior-EVALUATION_CANDIDATE-166.json; candidate_167_refresh/pending_template_refresh.json; candidate_167_refresh_v2/pending_template_refresh.json; fixtures-hybrid-preview-v167/manifest.json; `<storage_root>/evidence/release-gate-closure-candidate-167/SHA256SUMS.txt` (`22/22` files, `dc6dcd8a075d1f7680743bfd4a65a74f2ed9998af7c8a9934a90cb7fe21bb16e`: `freeze --verify` exit `0`, `lock_cache_identity --verify` exit `0`, guard suites `212/212`, L6 `14/14` + `211/211` `0` unused aux/leaks, Docker Linux `4c/4G --network none` `LINUX_4C4G_P11_PASS` `1158.02 MiB` `oom=0` `7/7 + 3/3`, PG16 `21/21` `PG_PROCS=0`, Chromium E2E `BROWSER_E2E_ALL_PASS` `9` PNGs `0` page errors, Full T3 `FULL_PRODUCT_GATE_PASS` `16,707` pytest + `2,504` vitest + build `5.04s` + demo `5/5+1/1+6/6` in `2929.0s`)
+- `LIMITATIONS` = PRODUCTION_DEPLOYMENT_VERIFIED = NO; INDEPENDENT_H1_VALIDATION = NOT_MEASURED; LEGACY_FULLY_RETIRED = NO; CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED (3 C21 templates remain PENDING_OWNER_DECISION / paid_project_confirmed=false; AXO_VACL_MODE=off); PRODUCT_SECURITY_HANDOFF = NOT_YET_HANDED_OFF_UNCOMMITTED_WIP (WT-SS1 untouched); ZERO_APPROVED_BY_USER
+
 ## WAVE_ID = AXO_FINAL_INTEGRATION_RELEASE_QUALIFICATION
 
 - `RUN_ID` = final-integration-release-qualification
