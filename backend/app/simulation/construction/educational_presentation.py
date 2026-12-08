@@ -1812,6 +1812,22 @@ def describe_curved_or_solid_goal_observation(
         rad_s = f"{ctr_s}{disp(rim_pid)}" if rim_pid else (names.get(f"seg_circ_radius_{sph_oid}") or f"{ctr_s}R")
         return f"Mặt cầu ngoại tiếp {sph_s} có tâm {ctr_s}, bán kính R = {rad_s} đi qua mọi đỉnh của khối đa diện."
 
+    if goal_kind in ("curved_solid_volume", "curved_solid_surface_area", "curved_solid_lateral_area") and cs_obj is None:
+        sph_target = next(
+            (
+                o for _oid, o in sorted(proof_graph.objects.items())
+                if o.object_kind == "sphere3" and isinstance(o.exact_value, SphereWitness)
+            ),
+            None,
+        )
+        if sph_target is not None:
+            ctr_id = _find_pt_by_vec(sph_target.exact_value.center)
+            ctr_s = disp(ctr_id) if ctr_id else "O"
+            sph_s = disp(sph_target.object_id) or "(S)"
+            if goal_kind == "curved_solid_volume":
+                return f"Mặt cầu {sph_s} tâm {ctr_s} và bán kính mặt cầu đã xác định thể tích khối cầu."
+            return f"Mặt cầu {sph_s} tâm {ctr_s} và bán kính mặt cầu đã xác định diện tích mặt cầu."
+
     if cs_obj is not None and isinstance(cs_obj.exact_value, CurvedSolidWitness):
         ck = cs_obj.exact_value.kind
         kind_vi = _SOLID_DISPLAY_NAMES.get(ck, "khối tròn xoay").lower()

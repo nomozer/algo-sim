@@ -122,10 +122,10 @@ def test_c1_skew_cube_three_step_common_perpendicular_decomposition() -> None:
     assert "chéo nhau đường thẳng" not in t1
     assert "AA'" in t1 and "BD" in t1
 
-    # On AA' vs BD, foot on AA' coincides with given vertex A -> reused, not created anew!
+    # On AA' vs BD, foot on AA' coincides with given vertex A -> reused with natural textbook wording!
     t2 = step_by_phase["common_perp_feet"].learner_text
-    assert "tái sử dụng" in t2
-    assert "A" in t2
+    assert "tái sử dụng" not in t2
+    assert "từ điểm A" in t2
     assert "A" not in step_by_phase["common_perp_feet"].object_ids
     assert len(step_by_phase["common_perp_segment"].object_ids) >= 1
 

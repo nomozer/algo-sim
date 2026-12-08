@@ -12,6 +12,7 @@ import {
   type StorageLike,
 } from "./history";
 import type { SimulationEnvelope } from "../simulations/types";
+import { normalizeCylinderEnvelopeTitle } from "../simulations/domains/geometry/scene3d-validate";
 
 /**
  * M9-UX1 — LỊCH SỬ HỌC CỤC BỘ (localStorage), tách khỏi runtime state.
@@ -302,3 +303,47 @@ describe("upsertServerHistory / touchServerHistory serialization", () => {
     expect(calls).toEqual(["POST"]);
   });
 });
+
+describe("normalizeCylinderEnvelopeTitle readable geometry titles (Defect #5)", () => {
+  it("replaces generic source-call title with concise Vietnamese problem title and falls back safely", () => {
+    const generic = "Dựng hình từ lời gọi hàm có nguồn";
+    const tPyrDist = normalizeCylinderEnvelopeTitle(
+      generic,
+      null,
+      "Cho hình chóp S.ABC có SA vuông góc với mặt phẳng đáy (ABC), SA = 3, AB = 4, BC = 5. Tính khoảng cách từ A đến mặt phẳng (SBC).",
+    );
+    expect(tPyrDist).not.toBe(generic);
+    expect(tPyrDist).toContain("S.ABC");
+    expect(tPyrDist.toLowerCase()).toContain("khoảng cách");
+    expect(tPyrDist.length).toBeLessThanOrEqual(68);
+
+    const tSkew = normalizeCylinderEnvelopeTitle(
+      generic,
+      null,
+      "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2, SA = 2. Tính khoảng cách giữa hai đường thẳng chéo nhau SA và BD.",
+    );
+    expect(tSkew).not.toBe(generic);
+    expect(tSkew).toContain("S.ABCD");
+    expect(tSkew.length).toBeLessThanOrEqual(68);
+
+    const tSphere = normalizeCylinderEnvelopeTitle(
+      generic,
+      null,
+      "Cho hình cầu có bán kính R = 3. Tính thể tích khối cầu đó.",
+    );
+    expect(tSphere).not.toBe(generic);
+    expect(tSphere.toLowerCase()).toContain("hình cầu");
+
+    const tNoStmt = normalizeCylinderEnvelopeTitle(generic, null, null);
+    expect(tNoStmt).toBe("Mô phỏng hình học 3D");
+
+    const store = createHistoryStore(memoryStorage());
+    const rec = store.record(
+      envelope("generic.semantic_program", {}, generic),
+      "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2. Tính thể tích khối chóp S.ABCD.",
+    );
+    expect(rec.title).not.toBe(generic);
+    expect(rec.envelope.title).toBe(rec.title);
+  });
+});
+

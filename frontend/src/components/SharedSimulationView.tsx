@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { normalizeCylinderEnvelopeTitle } from "../simulations/domains/geometry/scene3d-validate";
 import { useAppStore } from "../state/store";
 import { AxoErrorExperience } from "./AxoErrorExperience";
 import { AxoWorkspaceV62 } from "./SimulationWorkspace";
@@ -104,7 +105,11 @@ export function SharedSimulationView() {
       scene={snap.scene3d}
       de={snap.problemStatement}
       deSource={snap.problemStatement.trim() ? "learner" : "missing"}
-      tieuDe={snap.title || record.title}
+      tieuDe={normalizeCylinderEnvelopeTitle(
+        snap.title || record.title,
+        snap.scene3d,
+        snap.problemStatement,
+      )}
       hybrid={snap.hybridView ?? null}
       routeDSimulation={snap.routeDSimulation ?? null}
       initialPedagogicalStepIndex={initialPedStepIdx}

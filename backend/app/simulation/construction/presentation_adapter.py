@@ -127,6 +127,44 @@ def _scene_object_from_construction_obj(
     is_given = obj.origin == "GIVEN_OBJECT"
     deps = list(node.input_object_ids) if node is not None else []
     producer = None if is_given else (node.producing_operation_id if node else "dynamic_planner")
+    goal_target_witness_ids = {
+        str(oid)
+        for gn in proof_graph.nodes
+        if gn.node_type == "GOAL"
+        and str((gn.geometry_context or {}).get("goal_kind") or "") in (
+            "distance_point_plane",
+            "distance_point_line",
+            "distance_skew_lines",
+            "distance_line_plane",
+            "distance_planes",
+        )
+        for oid in (*getattr(gn, "input_object_ids", ()), *getattr(gn, "object_refs", ()))
+    }
+    has_skew_dist_goal = any(
+        gn.node_type == "GOAL"
+        and str((gn.geometry_context or {}).get("goal_kind") or "") == "distance_skew_lines"
+        for gn in proof_graph.nodes
+    )
+    is_target_distance_witness = (
+        not is_given
+        and obj.object_kind == "segment3"
+        and (
+            (
+                producer in ("op.project_point_to_plane", "op.project_point_to_line", "op.common_perpendicular_skew_lines")
+                and obj.object_id in goal_target_witness_ids
+            )
+            or (producer == "op.common_perpendicular_skew_lines" and has_skew_dist_goal)
+        )
+    )
+    display_group = (
+        ["given"]
+        if is_given
+        else (
+            ["construction", "target", "distance_witness"]
+            if is_target_distance_witness
+            else (["auxiliary"] if obj.origin == "AUXILIARY_CONSTRUCTION" else ["construction"])
+        )
+    )
     base: dict[str, Any] = {
         "id": obj.object_id,
         "label": obj.label,
@@ -139,7 +177,7 @@ def _scene_object_from_construction_obj(
         "producer": producer,
         "depends": [d for d in deps if d in proof_graph.objects and d != obj.object_id],
         "dependency_edges": [{"source_id": d, "relation": "construction"} for d in deps if d in proof_graph.objects and d != obj.object_id],
-        "display_group": ["given"] if is_given else (["auxiliary"] if obj.origin == "AUXILIARY_CONSTRUCTION" else ["construction"]),
+        "display_group": display_group,
         **({"formation_roles": ["CONSTRUCT_AUXILIARY_GEOMETRY"]} if (not is_given and obj.origin == "AUXILIARY_CONSTRUCTION" and obj.object_kind in ("plane3", "line3")) else {}),
         "visual_transform": {"translate": [0, 0, 0], "scale": 1},
         "source": {
@@ -1254,6 +1292,15 @@ def _derive_step_pedagogical_metadata(
 
     if pstep.action_type == "MEASURE_GOAL" or (parent_node is not None and parent_node.node_type == "GOAL"):
         gk = str((getattr(parent_node, "geometry_context", None) or {}).get("goal_kind") or "")
+        is_pure_sphere_goal = bool(
+            proof_graph
+            and any(o.object_kind == "sphere3" for o in proof_graph.objects.values())
+            and not any(o.object_kind == "curved_solid3" for o in proof_graph.objects.values())
+        )
+        if is_pure_sphere_goal and gk in ("curved_solid_volume", "curved_solid_surface_area", "curved_solid_lateral_area"):
+            if gk == "curved_solid_volume":
+                return "Thể tích khối cầu được xác định từ tâm và bán kính của mặt cầu.", None
+            return "Diện tích mặt cầu được xác định hoàn toàn bởi bán kính mặt cầu.", None
         sub_by_goal = {
             "distance_point_plane": "Dùng đoạn vuông góc vừa dựng để xác định khoảng cách từ điểm tới mặt phẳng.",
             "distance_point_line": "Dùng đoạn vuông góc hạ tới đường thẳng để xác định khoảng cách.",
@@ -1278,11 +1325,11 @@ def _derive_step_pedagogical_metadata(
         if comp_phase == "common_perp_feet":
             return (
                 "Đoạn vuông góc chung vừa cắt vừa vuông góc cả hai đường thẳng chéo nhau.",
-                "Hệ kiểm chứng tồn tại duy nhất hai điểm trên hai đường thẳng chéo nhau sao cho đoạn nối chúng vuông góc với cả hai đường thẳng.",
+                "Hai đường thẳng chéo nhau luôn có duy nhất một đường vuông góc chung cắt và vuông góc với cả hai đường thẳng; hai giao điểm là hai chân đường vuông góc chung.",
             )
         return (
-            "Đoạn vuông góc chung biểu diễn khoảng cách giữa hai đường thẳng chéo nhau.",
-            None,
+            "Khoảng cách giữa hai đường thẳng chéo nhau bằng độ dài đoạn vuông góc chung nối hai chân vuông góc.",
+            "Đoạn nối hai chân đường vuông góc chung vuông góc với cả hai đường thẳng chéo nhau nên là đoạn ngắn nhất nối hai đường thẳng đó.",
         )
     if op_id == "op.derive_cone_subsolid_from_section":
         return "Mặt phẳng song song đáy tách ra hình nón nhỏ đồng dạng với hình nón ban đầu.", None

@@ -866,6 +866,7 @@ def resolve_analysis_replay_access(
         return resolve_audience_for_role(
             user.role if user is not None else None,
             account_status=meta.status if meta is not None else "active",
+            must_change_password=bool(user.must_change_password) if user is not None else False,
         )
 
 

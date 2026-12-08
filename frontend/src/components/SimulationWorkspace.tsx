@@ -5308,13 +5308,14 @@ export function SimulationWorkspace() {
     const normalizedWorkspaceTitle = normalizeCylinderEnvelopeTitle(
       active.envelope.title ?? historyItem?.title,
       canh3d,
+      resolvedProblemStatement || active.envelope.problem_statement || historyItem?.originalInput,
     );
     return (
       <AxoWorkspaceV62
         scene={canh3d}
         de={resolvedProblemStatement}
         deSource={statement.source}
-        tieuDe={active.envelope.title ? normalizeCylinderEnvelopeTitle(active.envelope.title, canh3d) : (normalizedWorkspaceTitle || null)}
+        tieuDe={normalizedWorkspaceTitle || null}
         quayLai={{ nhan: TEN_TRANG[returnTargetView] ?? "Trang chủ", onClick: handleReturnFromWorkspace }}
         onFocus={(selectedId, action) => setSemanticFocus({ selectedId, action })}
         hybrid={hybridViewCua(active.envelope)}
@@ -5338,7 +5339,12 @@ export function SimulationWorkspace() {
      hiển thị thông báo trung thực trong khung Workspace V6.2 để học sinh dựng
      lại bài toán hoặc mở Thư viện 3D. */
   if (active.envelope.domain === "geometry") {
-    const titleText = active.envelope.title?.trim() || "Mô phỏng hình học không gian";
+    const titleText =
+      normalizeCylinderEnvelopeTitle(
+        active.envelope.title,
+        null,
+        resolvedProblemStatement || active.envelope.problem_statement,
+      ).trim() || "Mô phỏng hình học không gian";
     return (
       <AxoWorkspaceV62
         scene={EMPTY_SAFE_SCENE}

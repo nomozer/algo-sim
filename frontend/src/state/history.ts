@@ -196,7 +196,10 @@ export function submissionIdOf(env: SimulationEnvelope, statement: string): stri
 }
 
 /** Chỉ giữ đúng các trường của hợp đồng envelope — lọc mọi thứ thừa/rò rỉ. */
-export function sanitizeEnvelope(env: SimulationEnvelope): SimulationEnvelope {
+export function sanitizeEnvelope(
+  env: SimulationEnvelope,
+  problemStatement?: string | null,
+): SimulationEnvelope {
   const raw = env as SimulationEnvelope & {
     scene3d?: unknown;
     alternative_plans?: unknown;
@@ -204,7 +207,11 @@ export function sanitizeEnvelope(env: SimulationEnvelope): SimulationEnvelope {
     dynamic_construction?: unknown;
   };
   const safeScene = hopLeScene3D(raw.scene3d) ? raw.scene3d : null;
-  const safeTitle = normalizeCylinderEnvelopeTitle(env.title, safeScene);
+  const resolvedStmt =
+    (typeof env.problem_statement === "string" && env.problem_statement.trim()
+      ? env.problem_statement
+      : null) ?? normalizeStatement(problemStatement);
+  const safeTitle = normalizeCylinderEnvelopeTitle(env.title, safeScene, resolvedStmt);
   const base: SimulationEnvelope & { scene3d?: unknown } = {
     status: "ok",
     simulation_id: env.simulation_id,
@@ -542,12 +549,13 @@ export function createHistoryStore(storage: StorageLike | null): HistoryStore {
       const rawScene = (it.envelope as SimulationEnvelope & { scene3d?: unknown }).scene3d;
       const safeScene = hopLeScene3D(rawScene) ? rawScene : null;
       const hasCustomTitle = typeof it.customTitle === "string" && it.customTitle.trim().length > 0;
+      const itemStmt = it.originalInput ?? it.envelope.problem_statement ?? null;
       const normTitle = hasCustomTitle
         ? it.customTitle!.trim()
-        : normalizeCylinderEnvelopeTitle(it.title, safeScene);
+        : normalizeCylinderEnvelopeTitle(it.title, safeScene, itemStmt);
       const normEnvTitle = hasCustomTitle
         ? it.customTitle!.trim()
-        : normalizeCylinderEnvelopeTitle(it.envelope.title, safeScene);
+        : normalizeCylinderEnvelopeTitle(it.envelope.title, safeScene, itemStmt);
       return normTitle !== it.title || normEnvTitle !== it.envelope.title
         ? { ...it, title: normTitle, envelope: { ...it.envelope, title: normEnvTitle } }
         : it;
@@ -663,7 +671,7 @@ export function createHistoryStore(storage: StorageLike | null): HistoryStore {
 
     record(env, originalInput, recordId) {
       const input = normalizeStatement(originalInput);
-      const cleanEnv = sanitizeEnvelope(env);
+      const cleanEnv = sanitizeEnvelope(env, input);
       const id = recordId ?? (input ? submissionIdOf(cleanEnv, input) : historyIdOf(env));
       const items = read();
       const metaMap = readMetaMap();

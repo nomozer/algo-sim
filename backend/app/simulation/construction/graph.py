@@ -1366,6 +1366,15 @@ def _friendly_learner_text(
         if goal_kind.startswith(("circumscribed_sphere_", "inscribed_sphere_", "sphere_plane_")):
             return "Tâm, bán kính và mặt cầu đã được dựng đầy đủ trên mô hình."
         if goal_kind in ("curved_solid_volume", "curved_solid_lateral_area", "curved_solid_surface_area"):
+            has_sphere = bool(
+                proof_graph
+                and any(o.object_kind == "sphere3" for o in proof_graph.objects.values())
+                and not any(o.object_kind == "curved_solid3" for o in proof_graph.objects.values())
+            )
+            if has_sphere:
+                if goal_kind == "curved_solid_volume":
+                    return "Tâm và bán kính của mặt cầu đã được xác định để tính thể tích khối cầu."
+                return "Tâm và bán kính của mặt cầu đã được xác định để tính diện tích mặt cầu."
             return "Các kích thước đáy, chiều cao và đường sinh của khối tròn xoay đã được xác định."
         if goal_kind in ("curved_section_radius", "curved_section_area", "construct_curved_section"):
             return "Thiết diện cắt khối tròn xoay bởi mặt phẳng đã được xác định."
@@ -2258,7 +2267,7 @@ def project_to_presentation_graph(
                     r_sym, r_ln = (f1_sym, l1_sym) if f1_reused else (f2_sym, l2_sym)
                     n_sym, n_ln = (f2_sym, l2_sym) if f1_reused else (f1_sym, l1_sym)
                     t2 = _normalize_vi_math_prose(
-                        f"Hai đường thẳng {l1_sym} và {l2_sym} chéo nhau; tái sử dụng {r_sym} ∈ {r_ln} và xác định {n_sym} ∈ {n_ln} làm hai chân đường vuông góc chung."
+                        f"Hai đường thẳng {l1_sym} và {l2_sym} chéo nhau; từ điểm {r_sym} ∈ {r_ln}, xác định chân vuông góc chung {n_sym} ∈ {n_ln} sao cho {seg_sym} ⊥ {l1_sym} và {seg_sym} ⊥ {l2_sym}."
                     )
                 else:
                     t2 = _normalize_vi_math_prose(

@@ -614,6 +614,7 @@ def test_perpendicular_bisector_prose_and_epistemic_badge_fidelity_with_variant(
     """Verify 3-tier epistemic badges (`given`/`constructed`/`derived`/`auxiliary`), non-forced final steps, and clean bisector prose across variants."""
     planner, bd, gf = _make_planner()
 
+    all_cats: set[str] = set()
     final_cats: set[str] = set()
     allowed = {"given", "constructed", "derived", "auxiliary"}
     for key, pkg in compiled_fixtures.items():
@@ -621,13 +622,15 @@ def test_perpendicular_bisector_prose_and_epistemic_badge_fidelity_with_variant(
         for st in steps:
             cat = st.get("pedagogical_category")
             assert cat in allowed, f"{key} emitted disallowed category {cat!r}"
+            all_cats.add(str(cat))
             for fld in ("learner_text", "pedagogical_subtitle", "justification_text"):
                 assert "kết luận mục tiêu" not in str(st.get(fld) or "").lower()
         final_cats.add(str(steps[-1]["pedagogical_category"]))
 
-    # Final steps across families reflect true step nature (`constructed`, `auxiliary`, `derived`) — never forced to `derived`
+    # True intermediate scaffolding (e.g. mg3) preserves `auxiliary`, while primary goal final steps reflect `constructed` / `derived`
+    assert all_cats == allowed
     assert "constructed" in final_cats
-    assert "auxiliary" in final_cats
+    assert "auxiliary" not in final_cats
     assert "derived" in final_cats
 
     for pid, apex, tri, leg in (

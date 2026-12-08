@@ -1871,25 +1871,26 @@ async def analyze(body: AnalyzeBody, request: Request, algosim_session: str | No
         return result
 
     from starlette.concurrency import run_in_threadpool
-    from app.ai.response_projection import project_api_response_for_role, resolve_audience_for_session
+    from app.ai.response_projection import project_api_response_for_role
 
-    # Idempotency stores the canonical result. Resolve permissions for both fresh responses and replays.
-    if result.headers.get("Idempotent-Replayed") == "true":
+    bg_meta = _analyze_bg_meta.get()
+    cached_aud = bg_meta.get("audience") if bg_meta else None
+    is_replay = result.headers.get("Idempotent-Replayed") == "true"
+    is_fast_cache_hit = (not is_replay) and (result.headers.get("X-Algosim-Cache") == "hit")
+
+    # Idempotency stores the canonical result. Re-verify current access/role on replays and
+    # non-hit responses (e.g., slow cache-MISS runs); keep fast cache-hit SQL overhead bounded.
+    if is_fast_cache_hit and cached_aud in ("student", "internal"):
+        audience = cached_aud
+    else:
         try:
-            audience = await run_in_threadpool(resolve_analysis_replay_access, algosim_session)
+            audience_or_denial = await run_in_threadpool(resolve_analysis_replay_access, algosim_session)
         except Exception:
             _telemetry_log.exception("analysis replay access check failed")
             return _hybrid_infra_error("USAGE_LEDGER_UNAVAILABLE")
-        if isinstance(audience, tuple):
-            return _analysis_access_response(audience, request=request)
-    else:
-        bg_meta = _analyze_bg_meta.get()
-        cached_aud = bg_meta.get("audience") if bg_meta else None
-        audience = (
-            cached_aud
-            if cached_aud in ("student", "internal")
-            else await run_in_threadpool(resolve_audience_for_session, algosim_session, session_factory=SessionLocal)
-        )
+        if isinstance(audience_or_denial, tuple):
+            return _analysis_access_response(audience_or_denial, request=request)
+        audience = "student" if cached_aud == "student" else audience_or_denial
     if audience == "internal":
         return result
     payload = project_api_response_for_role(json.loads(result.body), audience=audience)

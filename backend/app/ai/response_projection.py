@@ -140,11 +140,46 @@ def _strip_extra_student_keys_recursive(node: Any) -> Any:
     return cleaned
 
 
+_QUALITATIVE_DISALLOWED_PHRASE_RE = re.compile(
+    r"(?:kết\s+quả|đáp\s+số|đáp\s+án|giá\s+trị\s+là)",
+    re.IGNORECASE,
+)
+_QUALITATIVE_PREFIX_QUERY_RE = re.compile(r"^\s*tính\s+[^:]{1,40}:", re.IGNORECASE)
+_QUALITATIVE_BANG_VALUE_RE = re.compile(r"\bbằng\s+(?:[\d√π(\-\+]|(?:a|r|h|x)\b)", re.IGNORECASE)
+_QUALITATIVE_FORMULA_TOKEN_RE = re.compile(r"(?:[=√^*{}]|\bsqrt\b|\bfrac\b|\brad\b|\bpi\b|π|°|\d+\s*/\s*\d+|\d+[.,]\d+)", re.IGNORECASE)
+_QUALITATIVE_STANDALONE_DIGIT_RE = re.compile(r"(?<![A-Za-zÀ-ỹ_])\d+(?!D\b)")
+
+
 def _safe_measure_copy(display_label: str | None) -> str:
     label = str(display_label or "").strip()
     if label:
         return f"Quan sát {label} trên mô hình 3D."
     return "Quan sát đối tượng mục tiêu trên mô hình 3D."
+
+
+def _safe_qualitative_measure_copy(
+    raw_text: str | None,
+    display_label: str | None,
+    removed_texts: list[str] | tuple[str, ...],
+) -> str:
+    """Keep verified answer-free qualitative measure descriptions; fail closed on any answer token."""
+    cand = " ".join(str(raw_text or "").strip().split())
+    if len(cand) < 12:
+        return _safe_measure_copy(display_label)
+    if (
+        _QUALITATIVE_DISALLOWED_PHRASE_RE.search(cand)
+        or _QUALITATIVE_PREFIX_QUERY_RE.search(cand)
+        or _QUALITATIVE_BANG_VALUE_RE.search(cand)
+        or _QUALITATIVE_FORMULA_TOKEN_RE.search(cand)
+        or _QUALITATIVE_STANDALONE_DIGIT_RE.search(cand)
+    ):
+        return _safe_measure_copy(display_label)
+    cand_norm = cand.casefold()
+    for rt in removed_texts:
+        rt_norm = " ".join(str(rt or "").strip().split())
+        if len(rt_norm) >= 2 and rt_norm.casefold() in cand_norm:
+            return _safe_measure_copy(display_label)
+    return cand
 
 
 def _sanitize_student_scene3d_with_index(scene3d: dict[str, Any]) -> tuple[dict[str, Any], dict[int, str], list[str]]:
@@ -210,10 +245,11 @@ def _sanitize_student_scene3d_with_index(scene3d: dict[str, Any]) -> tuple[dict[
                     mq.pop(mk, None)
             for mk in _MEASURE_VALUE_KEYS:
                 ev.pop(mk, None)
-            safe_txt = _safe_measure_copy(ev.get("display_label"))
+            raw_ev_text = ev.get("learner_text") or ev.get("explanation")
+            safe_txt = _safe_qualitative_measure_copy(raw_ev_text, ev.get("display_label"), removed_texts)
             for tk in ("learner_text", "explanation"):
                 old_t = ev.get(tk)
-                if isinstance(old_t, str) and old_t.strip():
+                if isinstance(old_t, str) and old_t.strip() and old_t.strip() != safe_txt:
                     removed_texts.append(old_t.strip())
                 if tk in ev:
                     ev[tk] = safe_txt
@@ -221,6 +257,11 @@ def _sanitize_student_scene3d_with_index(scene3d: dict[str, Any]) -> tuple[dict[
             if isinstance(s_idx, int) and not isinstance(s_idx, bool):
                 sanitized_step_copy[s_idx] = safe_txt
 
+    non_meas_by_id = {
+        str(o.get("id")): o
+        for o in (objects if isinstance(objects, list) else ())
+        if isinstance(o, dict) and o.get("id") and str(o.get("id")) not in stripped_ids
+    }
     formation = sc.get("formation")
     if isinstance(formation, dict) and isinstance(formation.get("steps"), list):
         for st in formation["steps"]:
@@ -239,9 +280,32 @@ def _sanitize_student_scene3d_with_index(scene3d: dict[str, Any]) -> tuple[dict[
             if is_target_step:
                 if sem_kind == "FINAL_RESULT":
                     st["semantic_kind"] = "GEOMETRY_CONSTRUCTION"
-                safe_txt = sanitized_step_copy.get(s_idx) or _safe_measure_copy(None)
-                if isinstance(st.get("learner_text"), str) and st["learner_text"].strip():
-                    removed_texts.append(st["learner_text"].strip())
+                if isinstance(st.get("focus_ids"), list) and focus_hit:
+                    clean_focus = [fid for fid in st["focus_ids"] if fid not in stripped_ids]
+                    if not clean_focus:
+                        vis_cands = [
+                            str(vid) for vid in (st.get("visible_ids") or ())
+                            if isinstance(vid, str) and vid in non_meas_by_id
+                        ]
+                        clean_focus = [
+                            vid for vid in vis_cands
+                            if non_meas_by_id[vid].get("type") in ("section", "solid", "curved_solid", "sphere3")
+                            or "target" in (non_meas_by_id[vid].get("display_group") or ())
+                            or "distance_witness" in (non_meas_by_id[vid].get("display_group") or ())
+                        ][:4]
+                    st["focus_ids"] = clean_focus
+                safe_txt = _safe_qualitative_measure_copy(
+                    st.get("learner_text"),
+                    None,
+                    removed_texts,
+                )
+                if not st.get("learner_text") or safe_txt.startswith("Quan sát đối tượng mục tiêu"):
+                    cand_ev = sanitized_step_copy.get(s_idx)
+                    if cand_ev:
+                        safe_txt = cand_ev
+                old_st = st.get("learner_text")
+                if isinstance(old_st, str) and old_st.strip() and old_st.strip() != safe_txt:
+                    removed_texts.append(old_st.strip())
                 st["learner_text"] = safe_txt
                 summary = st.get("step_summary")
                 if isinstance(summary, dict):

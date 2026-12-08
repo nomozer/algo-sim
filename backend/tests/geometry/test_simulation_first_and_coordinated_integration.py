@@ -508,3 +508,77 @@ def test_cppfv_ih_09_step0_given_collision_and_negative_leak_controls() -> None:
     bad_step0_sol = copy.deepcopy(projected)
     bad_step0_sol["plans"][0]["scene3d"]["events"][0]["learner_text"] = "Dựng hình chữ nhật MNPQ, đáp số: 4a."
     assert PA.validate_projected_student_bundle(bad_step0_sol, target_answers=ans_toks, given_texts=(pt,))["valid"] is False
+
+
+def test_final_readiness_defects_2_3_4_presentation_and_projection(monkeypatch) -> None:
+    """Verify Defects #2 (qualitative student measure copy), #3 (sphere & skew copy), #4 (target distance witness badge)."""
+    import asyncio
+    import app.main as M
+    from app.ai.response_projection import _safe_qualitative_measure_copy, project_api_response_for_role
+
+    # 1. Fail-closed unit guard on _safe_qualitative_measure_copy: keeps clean qualitative titles, strips answers
+    clean_vol = "Khối hình chóp S.ABCD có đáy ABCD và đường cao hạ từ đỉnh S xác định thể tích."
+    assert _safe_qualitative_measure_copy(clean_vol, None, []) == clean_vol
+    assert _safe_qualitative_measure_copy("Thể tích bằng 16/3.", None, []) == "Quan sát đối tượng mục tiêu trên mô hình 3D."
+    assert _safe_qualitative_measure_copy("Tính V: 4πR^3/3", None, []) == "Quan sát đối tượng mục tiêu trên mô hình 3D."
+    assert _safe_qualitative_measure_copy("Kết quả là a√2.", None, []) == "Quan sát đối tượng mục tiêu trên mô hình 3D."
+
+    monkeypatch.setenv("HYBRID_ROUTE_MODE", "local-only-scoped")
+    monkeypatch.setenv("ALLOW_LIVE_AI", "0")
+    monkeypatch.setenv("AXO_CONSTRUCTION_EXECUTION", "inline")
+    monkeypatch.setattr(M, "_cache_lookup", lambda *a, **k: None)
+    monkeypatch.setattr(M, "_store_route_d", lambda *a, **k: None)
+
+    async def _run_cases():
+        out = {}
+        cases = {
+            "pyr_dist": "Cho hình chóp S.ABC có SA vuông góc với mặt phẳng đáy (ABC), tam giác ABC vuông tại B, SA = 3, AB = 4, BC = 5. Tính khoảng cách từ A đến mặt phẳng (SBC).",
+            "skew_dist": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2, SA vuông góc với đáy và SA = 2. Tính khoảng cách giữa hai đường thẳng chéo nhau SA và BD.",
+            "pyr_vol": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2, SA vuông góc với mặt phẳng đáy và SA = 4. Tính thể tích khối chóp S.ABCD.",
+            "sphere_vol": "Cho hình cầu có bán kính R = 3. Tính thể tích khối cầu đó.",
+        }
+        for k, txt in cases.items():
+            raw = await M._analyze_hybrid_route(txt, "local-only-scoped", None, None)
+            out[k] = project_api_response_for_role(json.loads(raw.body), audience="student")
+        return out
+
+    results = asyncio.run(_run_cases())
+
+    # Defect #2: PYR_VOL preserves meaningful qualitative title (not generic filler) & drops dangling kq_goal focus
+    pyr_vol_steps = results["pyr_vol"]["envelope"]["alternative_plans"][0]["scene3d"]["formation"]["steps"]
+    assert "Khối hình chóp S.ABCD" in pyr_vol_steps[-1]["learner_text"]
+    assert "Quan sát đối tượng mục tiêu" not in pyr_vol_steps[-1]["learner_text"]
+    assert "kq_goal" not in pyr_vol_steps[-1].get("focus_ids", [])
+
+    # Defect #3 (Sphere): NO cone/cylinder words ("đáy", "chiều cao", "đường sinh") anywhere in sphere steps
+    sph_sc = results["sphere_vol"]["envelope"]["alternative_plans"][0]["scene3d"]
+    sph_text = " ".join(
+        f"{st.get('learner_text') or ''} {st.get('pedagogical_subtitle') or ''}"
+        for st in sph_sc["formation"]["steps"]
+    ).lower()
+    for bad in ("bán kính đáy", "chiều cao", "đường sinh", "đáy,"):
+        assert bad not in sph_text, f"Found non-sphere copy {bad!r} in {sph_text!r}"
+    assert "mặt cầu" in sph_text
+
+    # Defect #3 (Skew lines): NO "tái sử dụng", NO "Hệ kiểm chứng", non-empty segment justification
+    skew_sc = results["skew_dist"]["envelope"]["alternative_plans"][0]["scene3d"]
+    skew_steps = skew_sc["formation"]["steps"]
+    skew_all = " ".join(
+        f"{st.get('learner_text') or ''} {st.get('pedagogical_subtitle') or ''} {st.get('justification_text') or ''}"
+        for st in skew_steps
+    )
+    assert "tái sử dụng" not in skew_all
+    assert "Hệ kiểm chứng" not in skew_all
+    assert skew_steps[-1].get("justification_text")
+    assert skew_steps[-1]["pedagogical_category"] == "constructed"
+
+    # Defect #4: Target distance witness segments have target + distance_witness & constructed category (never Hình phụ)
+    pyr_dist_sc = results["pyr_dist"]["envelope"]["alternative_plans"][0]["scene3d"]
+    assert pyr_dist_sc["formation"]["steps"][-1]["pedagogical_category"] == "constructed"
+    ah_obj = next(o for o in pyr_dist_sc["objects"] if o["id"] == "seg_A_H")
+    assert "auxiliary" not in (ah_obj.get("display_group") or [])
+    assert "distance_witness" in (ah_obj.get("display_group") or [])
+    perp_obj = next(o for o in skew_sc["objects"] if o["id"] == "seg_common_perp")
+    assert "auxiliary" not in (perp_obj.get("display_group") or [])
+    assert "distance_witness" in (perp_obj.get("display_group") or [])
+
