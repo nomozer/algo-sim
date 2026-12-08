@@ -25,7 +25,6 @@ import {
 } from "../data/sample-loader";
 import type { AxoClientError, ClientFailureContract } from "../llm/client";
 import { getSimulation } from "../simulations/registry";
-import { normalizeCylinderEnvelopeTitle } from "../simulations/domains/geometry/scene3d-validate";
 import { useAuthStore } from "./auth";
 import {
   clearIntendedDestination,
@@ -48,6 +47,7 @@ import {
   historyIdOf,
   historyStore,
   INTERRUPTED_BY_RELOAD_REASON,
+  normalizeCylinderEnvelopeTitle,
   normalizeStatement,
   PROBLEM_DRAFT_STORAGE_KEY,
   PROBLEM_PROCESSING_RECORDS_KEY,

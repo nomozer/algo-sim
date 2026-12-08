@@ -5315,7 +5315,7 @@ export function SimulationWorkspace() {
         scene={canh3d}
         de={resolvedProblemStatement}
         deSource={statement.source}
-        tieuDe={normalizedWorkspaceTitle || null}
+        tieuDe={active.envelope.title ? normalizeCylinderEnvelopeTitle(active.envelope.title, canh3d, resolvedProblemStatement || active.envelope.problem_statement || historyItem?.originalInput) : (normalizedWorkspaceTitle || null)}
         quayLai={{ nhan: TEN_TRANG[returnTargetView] ?? "Trang chủ", onClick: handleReturnFromWorkspace }}
         onFocus={(selectedId, action) => setSemanticFocus({ selectedId, action })}
         hybrid={hybridViewCua(active.envelope)}

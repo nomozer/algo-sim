@@ -1,5 +1,6 @@
 import type { SimulationEnvelope, VisualMode } from "../simulations/types";
 import { hopLeScene3D, normalizeCylinderEnvelopeTitle } from "../simulations/domains/geometry/scene3d-validate";
+export { normalizeCylinderEnvelopeTitle };
 import { hybridViewCua, kiemHybridView, KHOA_HYBRID_VIEW } from "../simulations/domains/geometry/hybrid-preview-adapter";
 
 /**
