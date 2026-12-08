@@ -143,11 +143,37 @@ def test_phase2_cache_semantic_isolation(monkeypatch: pytest.MonkeyPatch, tmp_pa
     assert len(calls) == 2  # P2-C MUST NOT hit B3 cached entry
 
 
-def test_phase2_simulated_freeze_dry_run_in_tmp_path(tmp_path: Path) -> None:
+def test_phase2_simulated_freeze_dry_run_in_tmp_path(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
     """Simulated freeze writes to tmp_path without mutating preserved EVALUATION_CANDIDATE.json."""
     before_bytes = HISTORICAL_C166_PATH.read_bytes()
     hist = verify_historical_candidate(HISTORICAL_C166_PATH)
     assert hist["verdict"] == "PASS"
+
+    monkeypatch.setenv("LOCAL_SLM_CACHE_DIR", str(tmp_path))
+    v10r_dir = tmp_path / "models" / LSR.V10R_EXPERIMENTAL_MODEL_KEY
+    v10r_dir.mkdir(parents=True, exist_ok=True)
+    (v10r_dir / "model_spec.json").write_text(
+        json.dumps(
+            {
+                "model_key": LSR.V10R_EXPERIMENTAL_MODEL_KEY,
+                "role": "experimental",
+                "repo_id": f"local/{LSR.V10R_EXPERIMENTAL_MODEL_KEY}",
+                "revision": "test-temp",
+                "filename": "Qwen3-0.6B-AxoV10R-Q4_K_M.gguf",
+                "size_bytes": 396704704,
+                "sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844",
+                "license": "Apache-2.0",
+                "family": "qwen3",
+                "param_count_b": 0.6,
+                "quantization": "Q4_K_M",
+                "supports_thinking": True,
+            }
+        ),
+        encoding="utf-8",
+    )
 
     dry_snap = build_candidate_snapshot()
     dry_exp = build_experimental_identity()
