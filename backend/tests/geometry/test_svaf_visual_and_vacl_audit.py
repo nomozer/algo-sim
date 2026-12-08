@@ -61,8 +61,8 @@ def test_svaf_reproduce_verify_and_frozen_baseline() -> None:
             recorded[name] = digest
     for issue in res["errors"]:
         kind, _, name = issue.partition(":")
-        if kind == "BACKEND_APP_TREE_DRIFT":
-            continue  # Verify the historical tree at its own commit below.
+        if kind in ("BACKEND_APP_TREE_DRIFT", "CACHE_VERSION_DRIFT"):
+            continue  # Verify historical SS2 tree and cache lock at their own commit below.
         assert kind == "SHA256_MISMATCH", issue
         path = SVAF_DIR / name
         git_bytes = subprocess.check_output(
@@ -89,8 +89,14 @@ def test_svaf_reproduce_verify_and_frozen_baseline() -> None:
         and not any(p.replace("\\", "/").startswith(pref) for pref in POST_CPSEQ_SS2_ALLOWED_PREFIXES)
     ]
     assert not disallowed, f"Disallowed backend/app drift beyond SS2 presentation/VACL allowlist: {disallowed}"
+    hist_lock = json.loads(
+        subprocess.check_output(
+            ["git", "-C", str(ROOT), "show", f"{SS2_PRESENTATION_HANDOFF}:backend/cache_identity.lock.json"],
+        ).decode("utf-8")
+    )
+    assert str(hist_lock["cache_version"]) == "166"
     assert res["rel98_sha256"] == "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580"
-    assert res["cache_version"] == "166"
+    assert res["cache_version"] == "167"
     assert res["qas_verified"] == 32
     assert res["holdout_leaks"] == 0
 

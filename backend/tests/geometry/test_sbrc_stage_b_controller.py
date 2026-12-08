@@ -74,7 +74,7 @@ def _run(cid: str, engine: str, guide=None, **kw):
 def test_product_defaults_and_frozen_engine_unchanged() -> None:
     assert P.DEFAULT_SEARCH_ENGINE == "optimized"
     assert P.DEFAULT_MODEL2_POLICY_PROFILE == "v5_shipped"
-    assert str(CACHE_VERSION) == "166"
+    assert str(CACHE_VERSION) == "167"
     assert P.operator_contract_hash_v2() == "be5d09cbf387319c"
     assert SearchBudget().stage_b_max_expansions is None and SearchBudget().stage_b_progress_window is None
     assert "stage_b_progress_window" not in P.SEARCH_ENGINES[FROZEN] and "stage_b_max_expansions" not in P.SEARCH_ENGINES[FROZEN]

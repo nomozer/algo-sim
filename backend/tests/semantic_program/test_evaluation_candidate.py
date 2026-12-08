@@ -751,6 +751,40 @@ class TestIntegratedCandidateLineageAndIsolation:
         "backend/app/simulation/construction/policy.py",
         "backend/app/simulation/construction/presentation_adapter.py",
     ]
+    RELEASE_GATE_CLOSURE_C167_CORE_CHANGES = [
+        "backend/app/ai/adapter4_route.py",
+        "backend/app/ai/function_route.py",
+        "backend/app/ai/hybrid_preview.py",
+        "backend/app/ai/local_clause_refs_wire.py",
+        "backend/app/ai/local_failure_diagnostics.py",
+        "backend/app/ai/local_semantic_wire.py",
+        "backend/app/ai/response_projection.py",
+        "backend/app/simulation/construction/educational_presentation.py",
+        "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-ms-v1-candidate.json",
+        "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-rel98-neural-candidate.json",
+        "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-unified-rel98-candidate.json",
+        "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-v6-candidate.json",
+        "backend/app/simulation/construction/prerequisites.py",
+        "backend/app/simulation/construction/research_contracts_c1_c5.py",
+        "backend/app/simulation/construction/router.py",
+        "backend/app/simulation/construction/vacl/__init__.py",
+        "backend/app/simulation/construction/vacl/curator.py",
+        "backend/app/simulation/construction/vacl/edit_bridge.py",
+        "backend/app/simulation/construction/vacl/evaluator.py",
+        "backend/app/simulation/construction/vacl/orchestrator.py",
+        "backend/app/simulation/construction/vacl/preference_bridge.py",
+        "backend/app/simulation/construction/vacl/registry.py",
+        "backend/app/simulation/construction/vacl/schema.py",
+        "backend/app/simulation/construction/vacl/trainer.py",
+        "backend/app/simulation/geometry/radical.py",
+        "backend/app/simulation/geometry_functions/construction_continuity.py",
+        "backend/app/simulation/geometry_functions/feedback_dataset.py",
+        "backend/app/simulation/geometry_functions/planner.py",
+        "backend/app/simulation/geometry_functions/step_editor.py",
+        "backend/app/simulation/geometry_functions/typed_fact_next.py",
+        "backend/app/simulation/geometry_functions/typed_fact_next_bridge.py",
+        "frontend/src/simulations/domains/semantic/index.ts",
+    ]
     RUN_LOGS = (
         ROOT
         / "docs"
@@ -769,6 +803,16 @@ class TestIntegratedCandidateLineageAndIsolation:
         / "candidate-166-freeze-final-release-gate"
         / "archive"
         / "prior-EVALUATION_CANDIDATE-165.json"
+    )
+    C166_ARCHIVE = (
+        ROOT
+        / "docs"
+        / "evaluation"
+        / "geometry"
+        / "runs"
+        / "release-gate-closure-candidate-167"
+        / "archive"
+        / "prior-EVALUATION_CANDIDATE-166.json"
     )
 
     def test_preserved_historical_4978ac01f_archive_is_byte_identical_and_verifies(self, tmp_path):
@@ -812,12 +856,13 @@ class TestIntegratedCandidateLineageAndIsolation:
         # 164 = coordinated-geometry-integration-learnable-policy (Session 1+2 merge, Phase D soundness, Model 2 V5 pin);
         # 165 = local-native-finalization-learned-policy-adoption (Gemini removed, Step 21 Arm_C_Runtime_Adaptive_V5 default);
         # 166 = candidate-166-freeze-final-release-gate (integrated C165 + main d5db916eb, worker isolation & sharing/observability).
-        assert manifest["cache_version"] == CACHE_VERSION == "166"
+        # 167 = release-gate-closure-candidate-167 (SS1 P11 wire r2, SS2 CINSL/SPIQ/GDCFQ presentation + method dedup, D2 SQL & sharing fixes).
+        assert manifest["cache_version"] == CACHE_VERSION == "167"
 
         pre_main = json.loads(self.INTEGRATED_PRE_MAIN_ARCHIVE.read_text(encoding="utf-8"))
         assert pre_main["cache_version"] == "159" and pre_main["commit_ngan"] == "82f065dcd"
         diff = fz.diff_measured_system_vs_commit(pre_main["commit"])
-        # Preserve Candidate 165's core changes plus main's audited RBAC & Phase D.2 runtime optimizations until Owner freezes the integrated candidate:
+        # Preserve integrated SS1 + SS2 + release-gate closure core changes through Candidate 167:
         expected_core = (
             set(self.LOCAL_FIRST_CORE_CHANGES)
             | set(self.SEMANTIC_GROUNDING_CORE_CHANGES)
@@ -825,6 +870,7 @@ class TestIntegratedCandidateLineageAndIsolation:
             | set(self.LOCAL_NATIVE_DEFAULT_ADOPTION_CORE_CHANGES)
             | set(self.COORDINATED_INTEGRATION_CORE_CHANGES)
             | set(self.LOCAL_NATIVE_FINALIZATION_CORE_CHANGES)
+            | set(self.RELEASE_GATE_CLOSURE_C167_CORE_CHANGES)
             | {"backend/app/simulation/step_edit_router.py"}
         )
         assert set(diff["core_evaluation_changed"]) == expected_core
@@ -842,6 +888,16 @@ class TestIntegratedCandidateLineageAndIsolation:
             == "f8423d2a749ff48c671012ad7c38fefef973635c72d879f134032c5dd23cc31c"
         )
         assert c165_res["provenance_matches_head"] is True
+
+        c166_res = fz.verify_historical_candidate(self.C166_ARCHIVE, check_git_provenance=True)
+        assert c166_res["verdict"] == "PASS", c166_res
+        assert c166_res["recorded_commit"] == "fa4a8f6dc149917108472c3a13026ebc69abe935"
+        assert c166_res["actual_historical_so_file"] == 161
+        assert (
+            c166_res["actual_historical_tree_hash"]
+            == "fa81ee0b86a862116ab20b20b504431e2d14f71122106ce3cd704c2299c43b6a"
+        )
+        assert c166_res["provenance_matches_head"] is True
 
     def test_historical_approval_and_pending_or_forged_templates_refused_on_integrated_runtime(self, monkeypatch):
         from scripts import run_s2_student_language_pilot as R
@@ -892,7 +948,7 @@ class TestIntegratedCandidateLineageAndIsolation:
         spec.loader.exec_module(lock_mod)
 
         real_lock = json.loads(lock_mod.KHOA.read_text(encoding="utf-8"))
-        assert real_lock["cache_version"] == CACHE_VERSION == "166"  # 158 pre-merge, 159 integrated, 160 local-first, 161 grounding v4, 162 Stage 2 DC cutover, 163 local-native, 164 coordinated integration + V5 pin, 165 Gemini removal + Adaptive V5 default, 166 integrated release freeze
+        assert real_lock["cache_version"] == CACHE_VERSION == "167"  # 158 pre-merge, 159 integrated, 160 local-first, 161 grounding v4, 162 Stage 2 DC cutover, 163 local-native, 164 coordinated integration + V5 pin, 165 Gemini removal + Adaptive V5 default, 166 integrated release freeze, 167 release gate closure
         tampered = tmp_path / "tampered.lock.json"
         tampered.write_text(
             json.dumps({**real_lock, "semantic_environment_hash": "f" * 64}),

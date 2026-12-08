@@ -219,7 +219,7 @@ def test_agci_targets_closed_and_contract_defaults_preserved() -> None:
     assert P.DEFAULT_SEARCH_ENGINE == "optimized"
     assert P.DEFAULT_MODEL2_POLICY_PROFILE == "v5_shipped"
     assert P.operator_contract_hash_v2() == "be5d09cbf387319c"
-    assert str(CACHE_VERSION) == "166"
+    assert str(CACHE_VERSION) == "167"
 
     root = os.environ.get("AXO_SESSION2_TMP_ROOT", "").strip()
     agci_splits_path = (Path(root) / "axo-session2-advanced-construction" / "splits" / "agci_splits.json") if root else None

@@ -1173,7 +1173,12 @@ async def _analyze_operational_telemetry_middleware(request: Request, call_next)
 #       `main` `d5db916eb` (auth/OTP, sharing, PNG/PDF export, Admin UI, observability, Alembic `e1b4c9d7a2f8` 24 tables),
 #       pure-stdlib worker cache path isolation, and `model1_semantic_fingerprint`/`hybrid_route_surface` lock update;
 #       rows `165:route-d*` MISS (`tests/test_cache_candidate_166_invalidation.py`).
-CACHE_VERSION = "166"
+# 167 — 2026-12-08 (release-gate-closure-candidate-167, Candidate 167): release gate closure unifying SS1 P11 wire r2,
+#       SS2 CINSL/SPIQ/GDCFQ pedagogical step formatting & canonical method deduplication, D2 SQL query optimization,
+#       DCP line-plane angle witness closure, `SCENE3D_BRIDGE_VERSION = "construction-scene3d-bridge/4"`, hardened
+#       `semantic_environment_fingerprint`, sharing/history envelope lifecycle fixes, and `fixtures-hybrid-preview-v167`;
+#       rows `166:route-d*` MISS (`tests/test_cache_candidate_167_invalidation.py`).
+CACHE_VERSION = "167"
 
 #: Chế độ định tuyến Hybrid `/4` do máy chủ sở hữu (`local-native`, `0` gọi AI ngoài):
 #: - `local-only-scoped` (mặc định sản phẩm): local parser / lowering / normalizer v4 / `AxoV9`.

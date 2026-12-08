@@ -62,8 +62,8 @@ def _eval_http_audit(envelope: dict, target_answers: tuple[str, ...], given_text
 
 def test_cgvis_frozen_ss2_baseline_invariants() -> None:
     lock = json.loads((BACKEND / "cache_identity.lock.json").read_text(encoding="utf-8"))
-    assert str(lock["cache_version"]) == "166"
-    assert M.CACHE_VERSION == "166"
+    assert str(lock["cache_version"]) == "167"
+    assert M.CACHE_VERSION == "167"
     assert P.DEFAULT_SEARCH_ENGINE == "optimized"
     assert P.DEFAULT_MODEL2_POLICY_PROFILE == "v5_shipped"
     assert P.SEARCH_ENGINES[CPSEQ_ENGINE]["stage_b_progress_window"] == 128
@@ -94,7 +94,7 @@ def test_cgvis_g1_rel98_effective_config_and_7_drift_detectors(monkeypatch: pyte
     # Live runtime_identity stability
     rt1 = RI.runtime_identity()
     rt2 = RI.runtime_identity()
-    assert rt1["cache_version"] == "166"
+    assert rt1["cache_version"] == "167"
     assert rt1["stable_capability_hash"] == rt2["stable_capability_hash"]
 
 
@@ -138,17 +138,17 @@ def test_cgvis_g3_cache_isolation_contracts(monkeypatch: pytest.MonkeyPatch) -> 
 
     monkeypatch.setenv("AXO_DYNAMIC_CONSTRUCTION_MODE", "off")
     pol_off = M._effective_route_d_cache_policy()
-    assert pol_off == "166:route-d"
+    assert pol_off == "167:route-d"
     assert INT.dynamic_cache_policy_suffix() == ""
 
     monkeypatch.setenv("AXO_DYNAMIC_CONSTRUCTION_MODE", "shadow")
-    assert M._effective_route_d_cache_policy() == "166:route-d"
+    assert M._effective_route_d_cache_policy() == "167:route-d"
 
     monkeypatch.setenv("AXO_DYNAMIC_CONSTRUCTION_MODE", "experimental")
     monkeypatch.setenv("AXO_CONSTRUCTION_SEARCH_ENGINE", CPSEQ_ENGINE)
     monkeypatch.setenv("AXO_MODEL2_POLICY_PROFILE", REL98_PROFILE)
     pol_rel98 = M._effective_route_d_cache_policy()
-    assert pol_rel98.startswith("166:route-d:dyn:") and pol_rel98 != pol_off
+    assert pol_rel98.startswith("167:route-d:dyn:") and pol_rel98 != pol_off
 
     monkeypatch.setenv("AXO_CONSTRUCTION_SEARCH_ENGINE", "optimized")
     assert M._effective_route_d_cache_policy() != pol_rel98

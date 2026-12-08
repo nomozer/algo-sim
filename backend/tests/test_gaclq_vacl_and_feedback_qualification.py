@@ -726,7 +726,7 @@ def test_gaclq_s12_s13_precondition_gate_five_states_and_frozen_invariants(
     # Frozen production & research baseline invariants preserved
     assert DEFAULT_VACL_MODE == "off"
     assert resolve_vacl_mode(None) == "off"
-    assert app_main.CACHE_VERSION == "166"
+    assert app_main.CACHE_VERSION == "167"
     assert P.DEFAULT_SEARCH_ENGINE == "optimized"
     assert P.DEFAULT_MODEL2_POLICY_PROFILE == "v5_shipped"
     assert P.operator_contract_hash_v2() == "be5d09cbf387319c"

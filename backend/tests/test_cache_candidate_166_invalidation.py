@@ -64,7 +64,6 @@ def test_c166_zero_manual_env_source_defaults_and_zero_gemini_modules(monkeypatc
     monkeypatch.chdir(tmp_path)
 
     assert_cache_policy_at_least(166)
-    assert M.CACHE_VERSION == "166"
     assert M.hybrid_route_mode() == "local-only-scoped"
     assert resolve_dynamic_construction_mode() == "experimental"
     assert DEFAULT_SEARCH_ENGINE == "optimized"

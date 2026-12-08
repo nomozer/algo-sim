@@ -17,6 +17,7 @@ from app.simulation.geometry import exact as E, metric as M, section as SEC
 FROZEN_REL98_SHA256 = "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580"
 CPSEQ_EVAL_COMMIT = "28b0d933a92c3d0a899826cdff7d6ab0ae5faf54"
 FROZEN_CPSEQ_APP_TREE = "38432de48f5cc07d807b57775e4b65928a67c39e"
+SS2_PRESENTATION_HANDOFF = "b5264a06d2025daea6de729a692cb099381152b2"
 CPSEQ_ENGINE = "optimized-s2-cpseq-stage-b-progress"
 
 POST_CPSEQ_SS2_ALLOWED_PREFIXES = (
@@ -93,21 +94,23 @@ def test_b2_baseline_tree_and_frozen_invariants() -> None:
     assert P.DEFAULT_MODEL2_POLICY_PROFILE == "v5_shipped"
     assert P.operator_contract_hash_v2() == "be5d09cbf387319c"
     lock = json.loads((root / "backend/cache_identity.lock.json").read_text(encoding="utf-8"))
-    assert str(lock["cache_version"]) == "166"
+    assert str(lock["cache_version"]) == "167"
 
     rel98_p = root / "backend" / P.UNIFIED_REL98_MODEL2_POLICY_PATH
     assert hashlib.sha256(rel98_p.read_bytes()).hexdigest() == FROZEN_REL98_SHA256
 
-    anc = subprocess.run(["git", "-C", str(root), "merge-base", "--is-ancestor", CPSEQ_EVAL_COMMIT, "HEAD"], capture_output=True)
-    assert anc.returncode == 0, f"{CPSEQ_EVAL_COMMIT} must remain an ancestor of HEAD"
+    for commit in (CPSEQ_EVAL_COMMIT, SS2_PRESENTATION_HANDOFF):
+        anc = subprocess.run(["git", "-C", str(root), "merge-base", "--is-ancestor", commit, "HEAD"], capture_output=True)
+        assert anc.returncode == 0, f"{commit} must remain an ancestor of HEAD"
     t_eval = subprocess.run(["git", "-C", str(root), "rev-parse", f"{CPSEQ_EVAL_COMMIT}:backend/app"], capture_output=True, text=True, check=True).stdout.strip()
     assert t_eval == FROZEN_CPSEQ_APP_TREE, f"CPSEQ commit backend/app tree changed unexpectedly: {t_eval}"
+    # The allowlist governs the SS2 presentation handoff preceding integration into feat/simulation-first-integration.
     changed_since = sorted({
         ln.strip()
-        for ln in (
-            subprocess.run(["git", "-C", str(root), "diff", "--name-only", CPSEQ_EVAL_COMMIT, "HEAD", "--", "backend/app"], capture_output=True, text=True, check=True).stdout.splitlines()
-            + subprocess.run(["git", "-C", str(root), "diff", "--name-only", "HEAD", "--", "backend/app"], capture_output=True, text=True, check=True).stdout.splitlines()
-        )
+        for ln in subprocess.run(
+            ["git", "-C", str(root), "diff", "--name-only", CPSEQ_EVAL_COMMIT, SS2_PRESENTATION_HANDOFF, "--", "backend/app"],
+            capture_output=True, text=True, check=True,
+        ).stdout.splitlines()
         if ln.strip()
     })
     disallowed = [p for p in changed_since if not _is_allowed_post_cpseq_backend_app_change(p)]

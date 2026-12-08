@@ -460,7 +460,7 @@ def test_gcrpq_h5_frozen_research_and_config_preservation() -> None:
     rel98_bytes = rel98_path.read_bytes()
     assert hashlib.sha256(rel98_bytes).hexdigest() == FROZEN_REL98_SHA256
     assert str(json.loads(rel98_bytes.decode("utf-8")).get("weights_sha256")) == FROZEN_REL98_WEIGHTS_SHA256
-    assert str(app_main.CACHE_VERSION) == "166"
+    assert str(app_main.CACHE_VERSION) == "167"
     assert P.DEFAULT_SEARCH_ENGINE == "optimized"
     assert P.DEFAULT_MODEL2_POLICY_PROFILE == "v5_shipped"
     assert DEFAULT_VACL_MODE == "off"

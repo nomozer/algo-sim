@@ -55,7 +55,7 @@ def test_gate_a_public_contracts_and_frozen_model2_invariants() -> None:
     assert P.DEFAULT_MODEL2_POLICY_PROFILE == "v5_shipped"
     assert P.operator_contract_hash_v2() == "be5d09cbf387319c"
     lock_doc = json.loads((_repo_root() / "backend/cache_identity.lock.json").read_text(encoding="utf-8"))
-    assert str(lock_doc["cache_version"]) == "166"
+    assert str(lock_doc["cache_version"]) == "167"
     rel98_path = _repo_root() / "backend" / P.UNIFIED_REL98_MODEL2_POLICY_PATH
     assert rel98_path.is_file()
     digest = hashlib.sha256(rel98_path.read_bytes()).hexdigest()
