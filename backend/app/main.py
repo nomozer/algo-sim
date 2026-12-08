@@ -72,6 +72,7 @@ from app.runtime_identity import runtime_identity
 from app.accounts import service as accounts_service
 from app.accounts.policy import Role as AccountRole, entitlement_for
 from app.accounts.router import (
+    AnalysisAccessDenial,
     Caller,
     _load_system_settings,
     _peer_is_trusted_proxy,
@@ -83,6 +84,7 @@ from app.accounts.router import (
     issue_guest_session,
     record_analyze_telemetry,
     reserve_analysis_usage,
+    resolve_analysis_replay_access,
     set_session_cookie,
     router as accounts_router,
 )
@@ -1867,7 +1869,16 @@ async def analyze(body: AnalyzeBody, request: Request, algosim_session: str | No
     from app.ai.response_projection import project_api_response_for_role, resolve_audience_for_session
 
     # Idempotency stores the canonical result. Resolve permissions for both fresh responses and replays.
-    audience = await run_in_threadpool(resolve_audience_for_session, algosim_session, session_factory=SessionLocal)
+    if result.headers.get("Idempotent-Replayed") == "true":
+        try:
+            audience = await run_in_threadpool(resolve_analysis_replay_access, algosim_session)
+        except Exception:
+            _telemetry_log.exception("analysis replay access check failed")
+            return _hybrid_infra_error("USAGE_LEDGER_UNAVAILABLE")
+        if isinstance(audience, tuple):
+            return _analysis_access_response(audience, request=request)
+    else:
+        audience = await run_in_threadpool(resolve_audience_for_session, algosim_session, session_factory=SessionLocal)
     if audience == "internal":
         return result
     payload = project_api_response_for_role(json.loads(result.body), audience=audience)
@@ -1888,6 +1899,16 @@ def _served(resp: Any) -> bool:
         return False
 
 
+def _analysis_access_response(denial: AnalysisAccessDenial, *, request: Request | None) -> JSONResponse:
+    headers = {"Cache-Control": "no-store"}
+    if denial[1].get("reason_code") == "PASSWORD_CHANGE_REQUIRED":
+        headers["X-Axo-Error-Code"] = "PASSWORD_CHANGE_REQUIRED"
+    response = JSONResponse(status_code=denial[0], content=denial[1], headers=headers)
+    if len(denial) == 3:
+        set_session_cookie(response, denial[2], request=request)
+    return response
+
+
 async def _analyze_counted(
     body: AnalyzeBody,
     algosim_session: str | None,
@@ -1906,13 +1927,7 @@ async def _analyze_counted(
         _telemetry_log.exception("usage ledger reservation failed; the analysis was not run")
         return _hybrid_infra_error("USAGE_LEDGER_UNAVAILABLE")
     if isinstance(res, tuple):
-        resp_headers = {"Cache-Control": "no-store"}
-        if isinstance(res[1], dict) and res[1].get("reason_code") == "PASSWORD_CHANGE_REQUIRED":
-            resp_headers["X-Axo-Error-Code"] = "PASSWORD_CHANGE_REQUIRED"
-        refused = JSONResponse(status_code=res[0], content=res[1], headers=resp_headers)
-        if len(res) == 3:                     # session_required: the issued guest session rides on this refusal
-            set_session_cookie(refused, res[2], request=request)
-        return refused
+        return _analysis_access_response(res, request=request)
     bg_meta = _analyze_bg_meta.get()
     if bg_meta is not None:
         bg_meta["user_id"] = res.user_id

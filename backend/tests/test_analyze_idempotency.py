@@ -87,7 +87,7 @@ def test_analysis_replay_uses_the_current_answer_permission(api, pipeline):  # n
     from app import main as main_mod
     from app.accounts import service
     from app.accounts.policy import Role
-    from app.persistence.classroom_models import User
+    from app.persistence.classroom_models import User, UserAccountMeta
     from tests.conftest_classroom import TEST_PASSWORD
 
     with main_mod.SessionLocal() as db:
@@ -120,6 +120,19 @@ def test_analysis_replay_uses_the_current_answer_permission(api, pipeline):  # n
     restored = _post(api, K1)
     assert restored.status_code == 200 and restored.headers["idempotent-replayed"] == "true"
     assert restored.json()["route_d"]["answers"] == {"q1": "17"}
+
+    with main_mod.SessionLocal() as db:
+        db.get(UserAccountMeta, user_id).status = "suspended"
+        db.commit()
+    suspended = _post(api, K1)
+    assert suspended.status_code == 403 and suspended.json()["reason_code"] == "account_suspended"
+
+    with main_mod.SessionLocal() as db:
+        service.end_session(db, token)
+        db.commit()
+    signed_out = _post(api, K1)
+    assert signed_out.status_code == 401 and signed_out.json()["reason_code"] == "session_required"
+    assert service.SESSION_COOKIE in signed_out.cookies
     assert pipeline["calls"] == 1
 
 

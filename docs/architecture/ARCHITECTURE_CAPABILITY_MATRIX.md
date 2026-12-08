@@ -1,5 +1,9 @@
 # ARCHITECTURE CAPABILITY MATRIX
 
+## Subject tích hợp 2026-12-08
+
+Ma trận hỗ trợ theo họ mục tiêu, đường đi P11 → Source Gate → M0/Rel98 → Witness-Only → Scene3D và giới hạn đo trên subject tích hợp (`a4051043f` + review fix `d9dd37900`) nằm trong [kiểm chuẩn tích hợp cuối](../evaluation/geometry/runs/final-integration-release-qualification/REPORT.md#độ-phủ-và-chất-lượng). Phần bên dưới giữ kết quả kiểm kê của mốc rectangular-pyramid.
+
 > **Kiểm kê năng lực kiến trúc toàn diện hậu merge `rectangular-pyramid`**  
 > *Thời điểm kiểm kê:* 2026-09-25T16:25:00+07:00  
 > *Quy tắc:* Khai thác trực tiếp từ mã nguồn thực tế, không suy luận từ báo cáo cũ, ngôn ngữ bằng chứng có giới hạn.

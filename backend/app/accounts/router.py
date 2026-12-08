@@ -815,9 +815,62 @@ def _refund_counter(db, r: UsageReservation) -> None:
              .values(used_today=UserAccountMeta.used_today - 1))
 
 
+def _analysis_access_denial(
+    auth: AuthSession | None, user: User | None, meta: UserAccountMeta | None, settings: dict[str, Any],
+) -> tuple[int, dict[str, Any]] | None:
+    if user is not None and meta is not None and meta.status == "suspended":
+        return (403, {
+            "error": "Tài khoản này đang bị tạm khóa bởi Quản trị viên.",
+            "reason_code": "account_suspended",
+        })
+    if user is not None and meta is not None and meta.status == "pending_activation":
+        return (403, {
+            "error": "Tài khoản đang chờ kích hoạt. Vui lòng hoàn tất kích hoạt qua liên kết trong email.",
+            "reason_code": "account_pending_activation",
+        })
+    if user is not None and user.must_change_password:
+        return (403, {
+            "error": "Bạn cần đổi mật khẩu tạm thời trước khi tiếp tục sử dụng hệ thống.",
+            "detail": "Bạn cần đổi mật khẩu tạm thời trước khi tiếp tục sử dụng hệ thống.",
+            "reason_code": "PASSWORD_CHANGE_REQUIRED",
+            "errorCode": "PASSWORD_CHANGE_REQUIRED",
+        })
+    if settings.get("maintenanceMode") and (user is None or user.role != "admin"):
+        return (503, {
+            "error": "Hệ thống đang trong chế độ bảo trì. Vui lòng thử lại sau.",
+            "reason_code": "maintenance_mode",
+        })
+    return SESSION_REQUIRED if auth is None else None
+
+
+AnalysisAccessDenial = tuple[int, dict[str, Any]] | tuple[int, dict[str, Any], str]
+
+
+def resolve_analysis_replay_access(
+    algosim_session: str | None,
+) -> Literal["student", "internal"] | AnalysisAccessDenial:
+    """Check access for a completed attempt without reserving any usage."""
+    from app.ai.response_projection import resolve_audience_for_role
+
+    with SessionLocal() as db:
+        settings = _load_system_settings(db)
+        auth, user, meta = service.load_session_identity(db, algosim_session)
+        denial = _analysis_access_denial(auth, user, meta, settings)
+        if denial is SESSION_REQUIRED:
+            token = issue_guest_session(db)
+            db.commit()
+            return (*denial, token)
+        if denial is not None:
+            return denial
+        return resolve_audience_for_role(
+            user.role if user is not None else None,
+            account_status=meta.status if meta is not None else "active",
+        )
+
+
 def reserve_analysis_usage(
     algosim_session: str | None, attempt_key: str | None
-) -> UsageReservation | tuple[int, dict[str, Any]]:
+) -> UsageReservation | AnalysisAccessDenial:
     """Gate + reservation of one analysis attempt, BEFORE any provider work, in one transaction.
 
     Suspension/maintenance answer as before. Then the attempt's ledger row (unique `(scope, attempt_key)`) and the
@@ -830,73 +883,15 @@ def reserve_analysis_usage(
     with SessionLocal() as db:
         _ensure_admin_tables(db)
         settings = _load_system_settings(db)
-        auth = None
-        user = None
-        meta_row = None
-        if algosim_session:
-            joined = db.execute(
-                select(AuthSession, User, UserAccountMeta)
-                .outerjoin(User, User.id == AuthSession.user_id)
-                .outerjoin(UserAccountMeta, UserAccountMeta.user_id == User.id)
-                .where(AuthSession.token == algosim_session)
-            ).first()
-            if joined is not None:
-                auth = service.validate_and_touch_session(db, joined[0], touch=True)
-                if auth is not None:
-                    user = joined[1]
-                    meta_row = joined[2]
-        if auth is None:
-            if settings.get("maintenanceMode"):
-                db.commit()
-                return (
-                    503,
-                    {
-                        "error": "Hệ thống đang trong chế độ bảo trì. Vui lòng thử lại sau.",
-                        "reason_code": "maintenance_mode",
-                    },
-                )
+        auth, user, meta_row = service.load_session_identity(db, algosim_session, touch=True)
+        denial = _analysis_access_denial(auth, user, meta_row, settings)
+        if denial is SESSION_REQUIRED:
             token = issue_guest_session(db)
             db.commit()
-            return (*SESSION_REQUIRED, token)
-        if user is not None and meta_row is not None:
-            if meta_row.status == "suspended":
-                db.commit()
-                return (
-                    403,
-                    {
-                        "error": "Tài khoản này đang bị tạm khóa bởi Quản trị viên.",
-                        "reason_code": "account_suspended",
-                    },
-                )
-            if meta_row.status == "pending_activation":
-                db.commit()
-                return (
-                    403,
-                    {
-                        "error": "Tài khoản đang chờ kích hoạt. Vui lòng hoàn tất kích hoạt qua liên kết trong email.",
-                        "reason_code": "account_pending_activation",
-                    },
-                )
-        if user is not None and bool(getattr(user, "must_change_password", False)):
+            return (*denial, token)
+        if denial is not None:
             db.commit()
-            return (
-                403,
-                {
-                    "error": "Bạn cần đổi mật khẩu tạm thời trước khi tiếp tục sử dụng hệ thống.",
-                    "detail": "Bạn cần đổi mật khẩu tạm thời trước khi tiếp tục sử dụng hệ thống.",
-                    "reason_code": "PASSWORD_CHANGE_REQUIRED",
-                    "errorCode": "PASSWORD_CHANGE_REQUIRED",
-                },
-            )
-        if settings.get("maintenanceMode") and (user is None or user.role != "admin"):
-            db.commit()
-            return (
-                503,
-                {
-                    "error": "Hệ thống đang trong chế độ bảo trì. Vui lòng thử lại sau.",
-                    "reason_code": "maintenance_mode",
-                },
-            )
+            return denial
 
         resolved_uid = user.id if user is not None else None
         resolved_role = user.role if user is not None else "guest"

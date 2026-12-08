@@ -1,5 +1,14 @@
 # CODE_INDEX.md — Chỉ mục module + BỘ NHỚ KIẾN TRÚC
 
+## Final Integration & Release Qualification (2026-12-08)
+
+| Vai trò | Nguồn |
+|---|---|
+| Chiếu quyền của người gọi tại thời điểm phát response (gồm kiểm lại trạng thái `suspended`, `pending_activation`, `must_change_password`, `maintenanceMode`, phiên hết hạn khi replay qua `resolve_analysis_replay_access` & `load_session_identity`). Cache theo lượt gửi giữ kết quả chuẩn và giữ các header lặp khi replay. | `backend/app/main.py`, `backend/app/idempotency.py`, `backend/app/ai/response_projection.py`, `backend/app/accounts/router.py`, `backend/app/accounts/service.py` |
+| H6 đối chiếu bộ ba kích thước fixture hộp chữ nhật với metric và các cạnh/vai trò đã xác định (`bound_edges`) trước khi gọi cùng bộ quét đáp số (`_build_answer_leak_scanner`). | `backend/app/simulation/construction/vacl/evaluator.py`, `backend/app/simulation/construction/presentation_adapter.py` |
+| Chuẩn hóa Scene3D tải cùng payload mẫu theo nhu cầu. | `frontend/src/data/sample-loader.ts` |
+| Chốt phép kiểm SVAF và CPSEQ về đúng commit xuất bản/bàn giao SS2. Kiểm checksum văn bản qua blob đã chốt khi Windows chuyển CRLF (`d9dd37900`). | `backend/tests/geometry/test_svaf_visual_and_vacl_audit.py`, `backend/tests/geometry/test_cpseq_acceptance_gates.py` |
+
 ## SS2 Construction Intelligence & Neuro-Symbolic Learning (2026-12-07)
 
 | Hạng mục / Vai trò | Đường dẫn |

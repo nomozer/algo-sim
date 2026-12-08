@@ -49,8 +49,13 @@ def _read_json(rel: str) -> dict:
 
 def test_svaf_reproduce_verify_and_frozen_baseline() -> None:
     res = RS.verify()
+    manifest = SVAF_DIR / "SHA256SUMS.txt"
+    historical_manifest = subprocess.check_output(
+        ["git", "-C", str(ROOT), "show", f"{SS2_PRESENTATION_HANDOFF}:{manifest.relative_to(ROOT).as_posix()}"],
+    )
+    assert manifest.read_bytes().replace(b"\r\n", b"\n") == historical_manifest
     recorded = {}
-    for line in (SVAF_DIR / "SHA256SUMS.txt").read_text(encoding="utf-8").splitlines():
+    for line in historical_manifest.decode("utf-8").splitlines():
         if line.strip():
             digest, name = line.split("  ", 1)
             recorded[name] = digest

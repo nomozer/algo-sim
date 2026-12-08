@@ -104,7 +104,6 @@ def resolve_audience_for_session(
         return "student"
     try:
         from app.accounts import service as accounts_service
-        from app.persistence.classroom_models import User
         if session_factory is None:
             from app.accounts import router as accounts_router
             session_factory = accounts_router.SessionLocal
@@ -113,11 +112,14 @@ def resolve_audience_for_session(
 
     db = session_factory()
     try:
-        auth = accounts_service.load_session(db, session_token, touch=False)
-        if not auth or not auth.user_id:
+        _, user, meta = accounts_service.load_session_identity(db, session_token)
+        if user is None:
             return "student"
-        user = db.get(User, auth.user_id)
-        return resolve_audience_for_user(db, user)
+        return resolve_audience_for_role(
+            user.role,
+            account_status=meta.status if meta is not None else "active",
+            must_change_password=user.must_change_password,
+        )
     except Exception:
         return "student"
     finally:

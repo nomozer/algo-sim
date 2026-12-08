@@ -83,20 +83,22 @@ def test_h6_checks_compact_fixture_dimensions_against_their_exact_edge_bindings(
     item = hydrate_agci_spec(spec)
     frame = item["frame"]
     premises = _verified_compact_box_premises(item, frame)
-    assert "Hình chữ nhật PQRS có cạnh QR = 11a." in premises
-    assert "Cạnh bên có cạnh QQ' = 13a." in premises
+    assert ("QR", "base_edge", "11a") in premises
+    assert ("QQ'", "lateral_edge", "13a") in premises
     assert not _verified_compact_box_premises(
         item, _dc_replace(frame, problem_text=frame.problem_text.replace("7a, 11a", "11a, 7a"))
     )
 
-    scan = _build_answer_leak_scanner(("11a", "13a"), (frame.problem_text, *premises))["scan_text"]
+    scan = _build_answer_leak_scanner(("11a", "13a"), (frame.problem_text,), bound_edges=premises)["scan_text"]
     violations: list[str] = []
     scan("base", "Dựng hình chữ nhật PQRS với QR = 11a.", out_issues=violations)
     scan("height", "Dựng cạnh bên (vuông góc với đáy, QQ' = 13a).", out_issues=violations)
     assert not violations
     scan("other edge", "PQ = 11a.", out_issues=violations)
     scan("goal", "QR = 11a.", is_final_or_goal_step=True, out_issues=violations)
-    assert len(violations) == 2
+    scan("unlabelled edge", "Dựng cạnh đáy bằng 13a.", out_issues=violations)
+    scan("wrong role", "Dựng cạnh đáy QQ' = 13a.", out_issues=violations)
+    assert len(violations) == 4
 
 
 def _editable_step_ids(ctx: Any) -> list[str]:

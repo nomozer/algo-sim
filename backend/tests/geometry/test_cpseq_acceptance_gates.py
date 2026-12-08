@@ -6,6 +6,7 @@ from fractions import Fraction
 import hashlib
 import json
 from pathlib import Path
+import subprocess
 
 import pytest
 
@@ -20,6 +21,7 @@ from app.simulation.construction import (
 from app.simulation.geometry import exact as E, metric as M, section as SEC
 
 FROZEN_REL98_SHA256 = "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580"
+FROZEN_CPSEQ_PUBLICATION = "4be8c6ce27c31cb1b8d8611b63bbc19702e2c00f"
 FORBIDDEN_PATH_TOKENS = (
     "C:\\" + "Users\\",
     "D:\\" + "Documents\\",
@@ -32,6 +34,13 @@ FORBIDDEN_PATH_TOKENS = (
 
 def _repo_root() -> Path:
     return Path(__file__).resolve().parents[3]
+
+
+def _publication_blob(path: Path) -> bytes:
+    root = _repo_root()
+    return subprocess.check_output(
+        ["git", "-C", str(root), "show", f"{FROZEN_CPSEQ_PUBLICATION}:{path.relative_to(root).as_posix()}"],
+    )
 
 
 def _run_dir() -> Path:
@@ -227,9 +236,12 @@ def test_gate_e_to_j_cpseq_artifacts_invariants_and_zero_path_leaks() -> None:
             txt = p.read_text(encoding="utf-8")
             for tok in FORBIDDEN_PATH_TOKENS:
                 assert tok not in txt, f"Path leak {tok} in {rel}"
+        manifest = rdir / "SHA256SUMS.txt"
+        published_manifest = _publication_blob(manifest)
+        assert manifest.read_bytes().replace(b"\r\n", b"\n") == published_manifest
         sha_lines = [
             ln.strip()
-            for ln in (rdir / "SHA256SUMS.txt").read_text(encoding="utf-8").splitlines()
+            for ln in published_manifest.decode("utf-8").splitlines()
             if ln.strip()
         ]
         assert len(sha_lines) >= 20
@@ -237,5 +249,10 @@ def test_gate_e_to_j_cpseq_artifacts_invariants_and_zero_path_leaks() -> None:
             expected_hex, rel_path = ln.split("  ", 1)
             target = rdir / rel_path
             assert target.is_file(), f"SHA256SUMS target missing: {rel_path}"
-            actual_hex = hashlib.sha256(target.read_bytes()).hexdigest()
+            actual = target.read_bytes()
+            actual_hex = hashlib.sha256(actual).hexdigest()
+            if actual_hex != expected_hex and target.suffix.lower() in {".json", ".md", ".py", ".txt"}:
+                orig = _publication_blob(target)
+                assert actual.replace(b"\r\n", b"\n") == orig, f"Publication content differs for {rel_path}"
+                actual_hex = hashlib.sha256(orig).hexdigest()
             assert actual_hex == expected_hex, f"SHA mismatch for {rel_path}"

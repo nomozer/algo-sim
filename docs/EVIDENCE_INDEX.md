@@ -1,4 +1,16 @@
+## WAVE_ID = AXO_FINAL_INTEGRATION_RELEASE_QUALIFICATION
+
+- `RUN_ID` = final-integration-release-qualification
+- `REPORT` = docs/evaluation/geometry/runs/final-integration-release-qualification/REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/final-integration-release-qualification
+- `START_BASE` = 16cc487159edf2a220b135152aca587be1e96327
+- `CODE_COMMIT` = a4051043f0612e70edc63171f80f6d87e83979da (kèm review fix uncommitted `d9dd379004657663c4b0ce6ed391eef2e0f9dbc2` đồng bộ trong working tree `WT-SFI`)
+- `CLASSIFICATION` = FINAL_INTEGRATION_RELEASE_QUALIFICATION_OWNER_REVIEW · PROVISIONAL_CANDIDATE_167 · FULL_PRODUCT_GATE_FAIL_PRE_FREEZE · INDEPENDENT_H1_VALIDATION_NOT_MEASURED
+- `CORRECTS` = AXO_SS2_CINSL · caption và thứ tự chụp P1/P2 · chấm H6 trên fixture compact
+
 ## WAVE_ID = AXO_SS2_CINSL
+
+- `CORRECTED_BY` = AXO_FINAL_INTEGRATION_RELEASE_QUALIFICATION ([chi tiết](evaluation/geometry/runs/final-integration-release-qualification/REPORT.md))
 
 - `RUN_ID` = construction-intelligence-neuro-symbolic-learning
 - `REPORT` = docs/evaluation/geometry/runs/construction-intelligence-neuro-symbolic-learning/FINAL_MASTER_REPORT.md

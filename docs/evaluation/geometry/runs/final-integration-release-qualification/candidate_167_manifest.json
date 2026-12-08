@@ -1,0 +1,102 @@
+{
+  "schema": "candidate-167-provisional-manifest/1",
+  "status": "PROVISIONAL_RELEASE_GATES_PENDING",
+  "source_commit": "d9dd379004657663c4b0ce6ed391eef2e0f9dbc2",
+  "backend_git_tree": "dfe475a8485e2f84e47e20cc5a6df941f15b7569",
+  "backend_app_sha256": "324f8781cffd1e480ef40dd3e346887f1535af2ce7b1466d00cc07b12b20a5a3",
+  "frontend_git_tree": "8454c9f2068ac682280014bb127a142f6d94f901",
+  "frontend_build": {
+    "index_sha256": "a52099563e2632090246e7bb562e6210690330e4a84a897406041bb939423322",
+    "build_tree_sha256": "792b088598de574cec6b3a1b448d3d398e21f3c6aa20e0306b7e60e7fecf7f8a",
+    "hash_method": "sha256 of sorted JSON mapping of relative path to SHA256",
+    "file_count": 51
+  },
+  "runtime": {
+    "route": "local-only-scoped",
+    "model1": {
+      "key": "p11-r2-mixed-q5_k_m",
+      "artifact_sha256": "c8fdc5b7c70d67228af939cfd9545ff439efcd7dc058b798d256e10b73bd4583",
+      "file_verified_sha256": "c8fdc5b7c70d67228af939cfd9545ff439efcd7dc058b798d256e10b73bd4583",
+      "runtime_profile": "p4",
+      "wire": "capability_dual_v10_r2",
+      "recovery": "same_model_bounded",
+      "semantic_fingerprint": "d0cf64bbd92cd9df6650f16038526408094b580bc02404a2966954673e763459",
+      "grammar_mode": "gbnf",
+      "context_source": "p4_profile_default",
+      "effective_default_ctx_size": 1536,
+      "model_override_sha256": "c8fdc5b7c70d67228af939cfd9545ff439efcd7dc058b798d256e10b73bd4583"
+    },
+    "search_engine": "optimized-s2-cinsl-symbolic",
+    "learned_policy": "unified_rel98_consolidated",
+    "advisor_mode": "trained_policy",
+    "vacl_mode": "off",
+    "simulation_first_mode": "on",
+    "operator_contract_v1": "a6dd514b48a50638",
+    "operator_contract_v2": "be5d09cbf387319c"
+  },
+  "model2_artifacts": {
+    "unified_rel98_consolidated": {
+      "artifact_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+      "weights_sha256": "3417fb2678a680d945e5b121e6b9a0455e6a63832c73aaff55b46b8d2a4b6bca",
+      "feature_schema": "construction-policy-features/5"
+    },
+    "v5_shipped": {
+      "artifact_sha256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+      "weights_sha256": "cbea582ad711c742fc0fa56333d1e406043749f08a1e493ed340885a74a43f04",
+      "feature_schema": "construction-policy-features/1"
+    },
+    "rel98_neural_candidate": {
+      "artifact_sha256": "a55232171bb815fd254f83283f3a210b55831e842609909cdbb6947e6a89311e",
+      "weights_sha256": "2606f51ad0a86a9ed3439344aad511c889fdb38daf8976d9c02bf81f6063b146",
+      "feature_schema": "construction-policy-features/5"
+    }
+  },
+  "shared_active_model_pointer": {
+    "key": "qwen3-0.6b-axo-v9-q4_k_m",
+    "sha256": "acbec944512b6fcdc589f844876bb7f1802d472d1b43702c9e6af99232db211d"
+  },
+  "historical_candidate_166": {
+    "verdict": "PASS",
+    "recorded_commit": "fa4a8f6dc149917108472c3a13026ebc69abe935",
+    "manifest_sha256": "de84f4f9df7bbe12765b9708bda52a402da0745c8bc114049a40f49e17d522d6",
+    "historical_cache_lock_sha256": "d4dc7b4cfc5deeb12eb6ab51643f0ae5f842e659eac794f81196434a2f3460ba"
+  },
+  "cache_lock": "candidate_167_cache_lock.provisional.json",
+  "formal_candidate_created": false,
+  "independent_h1_validation": "NOT_MEASURED",
+  "qualification_receipts": "qualification_receipts.json",
+  "exposed_dataset_identities": {
+    "PERT-ABC": {
+      "case_count": 18,
+      "case_ids_sha256": "b74edc7610497a1982efc28adbdd471e7a98dfe68718c89377bcc0bf61c776dd"
+    },
+    "Phase12_Live_24": {
+      "case_count": 24,
+      "case_ids_sha256": "5d7047ca7a01ba70995bf3aadf8ad9971395081808bfb31c4b98c00bb4aa5387"
+    },
+    "Phase13_PostPub_54": {
+      "case_count": 54,
+      "case_ids_sha256": "a71899852d76c92e8b1883fcabf2e2097cc569d2fe1a6d3ce3383a25b6648566"
+    },
+    "Primitives_Compositional_12": {
+      "case_count": 12,
+      "case_ids_sha256": "d6bf05268dee58fe66fa4b5b70c177cc714febb362b54adf8b6a2d50fabaa347"
+    },
+    "Prospective-75_text": {
+      "case_count": 54,
+      "case_ids_sha256": "abea2afa0a876dd42a6775d25883c8eedcd9f5ccda54a485975d8190533cf8a0"
+    }
+  },
+  "historical_reference_datasets": {
+    "phase12_lock_sha256": "6ad7a584e0c2679cec1257fe62e4edba831120d139654c15e76970c21b45d095",
+    "phase13_lock_sha256": "a74fdd9d5975b2ad23624df176763054a9be7c82e064a69b538a50ad83f9f236",
+    "cinsl_dataset_manifest_sha256": "c890b9faf5b5cf4d388c7cffbd9f6b4d87a6e6a9ab14c7e674728fb0eb9d9fe7"
+  },
+  "cache_transition": {
+    "current_official_version": "166",
+    "proposed_version": "167",
+    "isolated_qualification_databases": true,
+    "formal_lock_update_requires_owner": true
+  },
+  "previous_qualification_source_commit": "a4051043f0612e70edc63171f80f6d87e83979da"
+}

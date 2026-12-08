@@ -4941,6 +4941,12 @@ _METRIC_ROLES = frozenset({
     "angle",
     "ratio",
 })
+_BOUND_EDGE_ROLES = _METRIC_ROLES | {"base_edge", "lateral_edge"}
+
+
+def _matches_bound_edge(symbols: set[str], roles: frozenset[str], premise: dict[str, Any]) -> bool:
+    specific_roles = roles & _BOUND_EDGE_ROLES
+    return bool(symbols) and symbols == premise["symbols"] and specific_roles <= premise["roles"]
 
 
 def _isolate_local_value_slice(clause: str, tok: str) -> str:
@@ -5004,9 +5010,14 @@ def _is_verified_given_clause(
     cl_syms, cl_roles, _ = _extract_clause_subjects_and_roles(local_clause)
     # Only enforce metric/role strictness against local measurement phrase when `và` wasn't holding context earlier
     loc_metric_roles = cl_roles & _METRIC_ROLES
+    measurement_syms = {s for s in cl_syms if not (len(s) >= 3 and s.isalpha() and "'" not in s)}
     for pr in matching_premises:
         pr_syms: frozenset[str] = pr.get("symbols") or frozenset()
         pr_roles: frozenset[str] = pr.get("roles") or frozenset()
+        if pr.get("bound_edge"):
+            if _matches_bound_edge(measurement_syms, cl_roles, pr):
+                return True
+            continue
         # Reject if clause introduces an explicit measurement symbol (e.g. `SH`, `d(...)`, `h`, `V`) absent from this premise
         if cl_syms:
             unresolved_syms = {
@@ -5015,7 +5026,7 @@ def _is_verified_given_clause(
             }
             if unresolved_syms:
                 continue
-        exact_sym_match = bool({s for s in cl_syms if not (len(s) >= 3 and s.isalpha() and "'" not in s)} & pr_syms)
+        exact_sym_match = bool(measurement_syms & pr_syms)
         if exact_sym_match:
             if loc_metric_roles and (pr_roles & _METRIC_ROLES) and not (loc_metric_roles & pr_roles):
                 continue
@@ -5032,6 +5043,8 @@ def _is_verified_given_clause(
 def _build_answer_leak_scanner(
     target_answers: dict[str, Any] | tuple[str, ...] | list[str],
     given_texts: tuple[str, ...],
+    *,
+    bound_edges: tuple[tuple[str, str, str], ...] = (),
 ) -> dict[str, Any]:
     """Compile provenance-aware target answer variants and clause/object leak predicates."""
     raw_answers = _extract_answer_leak_tokens(target_answers)
@@ -5044,7 +5057,15 @@ def _build_answer_leak_scanner(
                 is_single_digit = len(var) <= 1 and var.isdigit()
                 variants.append((var, is_single_digit))
 
-    source_premises = _extract_verified_source_premises(given_texts)
+    source_premises = _extract_verified_source_premises(given_texts) + tuple(
+        {
+            "canonical_forms": frozenset(_canon_math_token(v) for v in _expand_equivalent_answer_forms(value)),
+            "symbols": frozenset({edge.lower()}),
+            "roles": frozenset({role, "edge"}),
+            "bound_edge": True,
+        }
+        for edge, role, value in bound_edges
+    )
     solution_leak_re = re.compile(
         r"(?:kết\s+luận\s+giá\s+trị\s*:|đáp\s+(?:số|án)\s*(?::|=|là|bằng)"
         r"|giá\s+trị\s+đại\s+lượng\s+mục\s+tiêu\s*:|vậy\s+giá\s+trị\s+cần\s+tìm\s+là"
@@ -5142,7 +5163,13 @@ def _build_answer_leak_scanner(
                         continue
                     pr_syms = pr.get("symbols") or frozenset()
                     pr_roles = pr.get("roles") or frozenset()
-                    unresolved = {s for s in obj_syms if s not in pr_syms and not (len(s) >= 3 and s.isalpha() and "'" not in s)}
+                    measurement_syms = {s for s in obj_syms if not (len(s) >= 3 and s.isalpha() and "'" not in s)}
+                    if pr.get("bound_edge"):
+                        if _matches_bound_edge(measurement_syms, obj_roles, pr):
+                            verified_any = True
+                            break
+                        continue
+                    unresolved = measurement_syms - pr_syms
                     if unresolved:
                         continue
                     if obj_roles and not (obj_roles & pr_roles):
@@ -5386,6 +5413,7 @@ def validate_projected_student_bundle(
     *,
     target_answers: dict[str, Any] | tuple[str, ...] | list[str] = (),
     given_texts: tuple[str, ...] = (),
+    bound_edges: tuple[tuple[str, str, str], ...] = (),
 ) -> dict[str, Any]:
     """Validate an already-projected `student-construction-bundle/1` against contract & zero-leakage rules."""
     structural_issues: list[str] = []
@@ -5422,7 +5450,7 @@ def validate_projected_student_bundle(
     _walk(projected_bundle, "bundle")
 
     has_given_texts = any(isinstance(t, str) and t.strip() for t in (given_texts or ()))
-    scanner = _build_answer_leak_scanner(target_answers, given_texts)
+    scanner = _build_answer_leak_scanner(target_answers, given_texts, bound_edges=bound_edges)
     scan_text = scanner["scan_text"]
     check_qty = scanner["check_quantity_object_value"]
 

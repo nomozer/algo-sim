@@ -146,6 +146,10 @@ chính image (không `curl`): `docker compose ps` phân biệt được *đang c
 
 ## Cơ sở dữ liệu & migration
 
+### Runtime kiểm thử Candidate 167
+
+Trên database/cache cô lập của nhánh tích hợp (`a4051043f` kèm bản vá review `d9dd37900` trong working tree `WT-SFI`), dùng `HYBRID_ROUTE_MODE=local-only-scoped`, P11 Q5 `p4` với `LOCAL_SLM_WIRE_FORMAT=capability_dual_v10_r2`, `AXO_CONSTRUCTION_SEARCH_ENGINE=optimized-s2-cinsl-symbolic`, `AXO_MODEL2_POLICY_PROFILE=unified_rel98_consolidated`, `AXO_MODEL2_ADVISOR_MODE=trained_policy` và `AXO_VACL_MODE=off`. Tên model và hash artifact, kiểm chứng request thật và rollback nằm trong [hồ sơ Candidate 167 provisional](evaluation/geometry/runs/final-integration-release-qualification/REPORT.md).
+
 **PostgreSQL 16** chạy trong Docker (service `db`, dữ liệu bền trong volume
 `pgdata`). Bảng: `simulation_cache` (cache envelope đã validate),
 `simulation_patterns`, `reuse_metrics` — toàn dữ liệu server tự sinh, tái tạo

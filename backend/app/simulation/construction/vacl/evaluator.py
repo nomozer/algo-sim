@@ -86,7 +86,9 @@ def _answer_str(best_plan: Any) -> str:
     return "|".join(parts)
 
 
-def _verified_compact_box_premises(item: dict[str, Any], frame: InitialGeometryFrame) -> tuple[str, ...]:
+def _verified_compact_box_premises(
+    item: dict[str, Any], frame: InitialGeometryFrame,
+) -> tuple[tuple[str, str, str], ...]:
     """Resolve labelled dimension tuples in the historical synthetic fixture format."""
     spec = item.get("spec") or {}
     if spec.get("spec_kind") not in {"agci_custom", "custom_frame"}:
@@ -113,12 +115,12 @@ def _verified_compact_box_premises(item: dict[str, Any], frame: InitialGeometryF
         tuple(zip(base, top)),
     )
     premises = []
-    scopes = (f"Hình chữ nhật {''.join(base)}",) * 2 + ("Cạnh bên",)
-    for edges, value, scope in zip(axis_edges, match.groups(), scopes):
+    roles = ("base_edge", "base_edge", "lateral_edge")
+    for edges, value, role in zip(axis_edges, match.groups(), roles):
         for u, v in edges:
             if _edge_len_str(frame.points[u], frame.points[v], frame.chart_metric, frame.length_unit) != value:
                 return ()
-            premises.extend((f"{scope} có cạnh {u}{v} = {value}.", f"{scope} có cạnh {v}{u} = {value}."))
+            premises.extend(((f"{u}{v}", role, value), (f"{v}{u}", role, value)))
     return tuple(premises)
 
 
@@ -219,7 +221,8 @@ def run_policy_on_cohort(
             la = validate_projected_student_bundle(
                 stud,
                 target_answers=target_ans,
-                given_texts=(fr.problem_text, *_verified_compact_box_premises(it, fr)),
+                given_texts=(fr.problem_text,),
+                bound_edges=_verified_compact_box_premises(it, fr),
             )
             zero_leak_tot += 1
             if la.get("valid"):
