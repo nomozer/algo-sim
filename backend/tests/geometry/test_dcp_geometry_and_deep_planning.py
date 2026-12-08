@@ -17,7 +17,6 @@ import pytest
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 SCRIPTS_DIR = BACKEND_DIR / "scripts"
-AGCI_SPLITS_PATH = Path(r"D:\tmp\axo-session2-advanced-construction\splits\agci_splits.json")
 for _p in (str(BACKEND_DIR), str(SCRIPTS_DIR)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
@@ -222,11 +221,13 @@ def test_agci_targets_closed_and_contract_defaults_preserved() -> None:
     assert P.operator_contract_hash_v2() == "be5d09cbf387319c"
     assert str(CACHE_VERSION) == "166"
 
-    if not AGCI_SPLITS_PATH.exists():
+    root = os.environ.get("AXO_SESSION2_TMP_ROOT", "").strip()
+    agci_splits_path = (Path(root) / "axo-session2-advanced-construction" / "splits" / "agci_splits.json") if root else None
+    if agci_splits_path is None or not agci_splits_path.is_file():
         return
     import build_agci_benchmark_corpus as BG
 
-    splits = json.loads(AGCI_SPLITS_PATH.read_text(encoding="utf-8"))
+    splits = json.loads(agci_splits_path.read_text(encoding="utf-8"))
     targets = [
         sp
         for sname, arr in splits.items()

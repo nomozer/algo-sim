@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import json
+import os
 from pathlib import Path
 import sys
 from typing import Any
@@ -29,7 +30,14 @@ from app.simulation.construction.planner import (
 )
 from app.simulation.construction.state import make_initial_search_state
 
-AGCI_SPLITS_PATH = Path(r"D:\tmp\axo-session2-advanced-construction\splits\agci_splits.json")
+def _load_agci_splits() -> dict[str, Any]:
+    root = os.environ.get("AXO_SESSION2_TMP_ROOT", "").strip()
+    if not root:
+        pytest.skip("Set AXO_SESSION2_TMP_ROOT to run external SS2 AGCI splits tests")
+    path = Path(root) / "axo-session2-advanced-construction" / "splits" / "agci_splits.json"
+    if not path.is_file():
+        pytest.skip(f"External AGCI splits file not found: {path}")
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def _make_probe_v5_artifact(*, cols: list[int], hidden: int = 0, tag: str = "probe") -> dict[str, Any]:
@@ -101,8 +109,9 @@ def test_v5_manifest_dimensions_and_artifact_validation() -> None:
         P.validate_policy_artifact(bad_sha)
 
 
+@pytest.mark.external_evidence
 def test_v5_fast_linear_and_mlp_parity_stage_a_and_stage_b() -> None:
-    splits = json.loads(AGCI_SPLITS_PATH.read_text(encoding="utf-8"))
+    splits = _load_agci_splits()
     stage_contexts = [
         {
             "solutions_found": 0,
@@ -168,8 +177,9 @@ def test_v5_fast_linear_and_mlp_parity_stage_a_and_stage_b() -> None:
     assert tested >= 4
 
 
+@pytest.mark.external_evidence
 def test_v5_invariances_stage_a_and_stage_b() -> None:
-    splits = json.loads(AGCI_SPLITS_PATH.read_text(encoding="utf-8"))
+    splits = _load_agci_splits()
     stage_contexts = [
         None,
         {
@@ -223,8 +233,9 @@ def test_v5_invariances_stage_a_and_stage_b() -> None:
     assert checked >= 3
 
 
+@pytest.mark.external_evidence
 def test_planner_passes_v5_stage_ctx_in_stage_a_and_stage_b() -> None:
-    splits = json.loads(AGCI_SPLITS_PATH.read_text(encoding="utf-8"))
+    splits = _load_agci_splits()
     planner = DynamicConstructionPlanner(mode="v2")
     budget = SearchBudget(
         max_plans=3,

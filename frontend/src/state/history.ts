@@ -197,7 +197,12 @@ export function submissionIdOf(env: SimulationEnvelope, statement: string): stri
 
 /** Chỉ giữ đúng các trường của hợp đồng envelope — lọc mọi thứ thừa/rò rỉ. */
 export function sanitizeEnvelope(env: SimulationEnvelope): SimulationEnvelope {
-  const raw = env as SimulationEnvelope & { scene3d?: unknown };
+  const raw = env as SimulationEnvelope & {
+    scene3d?: unknown;
+    alternative_plans?: unknown;
+    route_d_simulation?: unknown;
+    dynamic_construction?: unknown;
+  };
   const safeScene = hopLeScene3D(raw.scene3d) ? raw.scene3d : null;
   const safeTitle = normalizeCylinderEnvelopeTitle(env.title, safeScene);
   const base: SimulationEnvelope & { scene3d?: unknown } = {
@@ -216,6 +221,21 @@ export function sanitizeEnvelope(env: SimulationEnvelope): SimulationEnvelope {
   }
   if (raw.scene3d !== undefined && raw.scene3d !== null) {
     base.scene3d = raw.scene3d;
+  }
+  if (Array.isArray(raw.alternative_plans)) {
+    const validPlans = raw.alternative_plans.filter(
+      (plan): plan is Record<string, unknown> =>
+        Boolean(plan && typeof plan === "object" && hopLeScene3D((plan as { scene3d?: unknown }).scene3d)),
+    );
+    if (validPlans.length > 0) {
+      Object.assign(base, { alternative_plans: validPlans });
+    }
+  }
+  if (raw.route_d_simulation && typeof raw.route_d_simulation === "object" && !Array.isArray(raw.route_d_simulation)) {
+    Object.assign(base, { route_d_simulation: raw.route_d_simulation });
+  }
+  if (raw.dynamic_construction && typeof raw.dynamic_construction === "object" && !Array.isArray(raw.dynamic_construction)) {
+    Object.assign(base, { dynamic_construction: raw.dynamic_construction });
   }
   // Source evidence belongs to this scene and attempt; losing it changes goal classification after reopening.
   const hybrid = hybridViewCua(env);

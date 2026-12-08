@@ -353,4 +353,29 @@ describe("SPIQ Unified Frontend Visibility & Student Angle Witness", () => {
       }
     }
   });
+
+  it("keeps persistent objects visible when step-split expands formation.steps beyond final active_window", () => {
+    const base = buildMultiIntervalReversibleScene();
+    const expanded: Scene3D = {
+      ...base,
+      formation: {
+        steps: [
+          ...(base.formation?.steps ?? []),
+          {
+            step_index: 5,
+            visible_ids: ["A", "B", "C", "H", "sec_closed"],
+            focus_ids: ["sec_closed"],
+            readout_ids: [],
+            retired_ids: [],
+            learner_text: "Bước 6: Quan sát thiết diện.",
+          },
+        ],
+      },
+    };
+    const byId = new Map(expanded.objects.map((o) => [o.id, o]));
+    // A has hide_after_step: null, active_windows: [[0, 4]] -> persists to step 5
+    expect(isObjectActiveAtStepByContract(expanded, byId.get("A") as SceneObject, 5)).toBe(true);
+    // pl_aux has hide_after_step: 2, active_windows: [[1, 2]] -> remains retired at step 5
+    expect(isObjectActiveAtStepByContract(expanded, byId.get("pl_aux") as SceneObject, 5)).toBe(false);
+  });
 });

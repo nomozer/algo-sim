@@ -191,6 +191,17 @@ describe("Axo V2.7 Phase B — Header Logo, Homepage, Library & History (P3–P8
     expect(state.view).toBe("workspace");
     const activeEnv = state.active?.envelope as { scene3d?: unknown } | undefined;
     expect(activeEnv?.scene3d).toBeDefined();
+
+    // Preserves verified alternative_plans & route_d_simulation so history reopen & Sharing match the active Scene3D.
+    const withAlts = {
+      ...sample.envelope,
+      alternative_plans: [{ plan_index: 0, scene3d: sampleEnv.scene3d }],
+      route_d_simulation: { status: "SERVED" },
+    } as typeof sample.envelope;
+    const recAlts = historyStore.record(withAlts, "Test statement", "a" + "b".repeat(32));
+    const recAltsEnv = recAlts.envelope as { alternative_plans?: unknown[]; route_d_simulation?: { status?: string } };
+    expect(recAltsEnv.alternative_plans?.length).toBe(1);
+    expect(recAltsEnv.route_d_simulation?.status).toBe("SERVED");
   });
 
   it("P5: Trang Thư viện (#view-library) hiển thị đúng 11 bài mẫu, bộ đếm riêng gọn gàng, ô tìm kiếm, lọc theo từ khóa và menu danh mục", () => {

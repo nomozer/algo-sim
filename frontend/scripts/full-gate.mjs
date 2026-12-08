@@ -12,7 +12,8 @@
  * Cổng nào đỏ thì KHÔNG có nhãn. Không có "đạt một phần".
  */
 import { spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, rmdirSync, unlinkSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -79,10 +80,28 @@ export function resolvePython({ repo, explicit, env = process.env, required = RE
     "không ứng viên nào dùng được; truyền --python <đường dẫn> hoặc ALGO_SIM_PYTHON", tried);
 }
 
+function linkSafeRemoveTempDir(dirPath) {
+  if (!existsSync(dirPath)) return;
+  const st = lstatSync(dirPath);
+  if (st.isSymbolicLink()) {
+    unlinkSync(dirPath);
+    return;
+  }
+  for (const name of readdirSync(dirPath)) {
+    const child = join(dirPath, name);
+    const cst = lstatSync(child);
+    if (cst.isSymbolicLink() || !cst.isDirectory()) unlinkSync(child);
+    else linkSafeRemoveTempDir(child);
+  }
+  rmdirSync(dirPath);
+}
+
 export function runGate(g) {
+  const childEnv = { ...process.env, PYTHONIOENCODING: "utf-8", ALGO_SIM_PYTHON: python };
+  delete childEnv.PYTEST_ADDOPTS;
   const r = spawnSync(g.cmd[0], g.cmd[1], {
     cwd: g.cwd, stdio: "inherit", shell: Boolean(g.shell),
-    env: { ...process.env, PYTHONIOENCODING: "utf-8", ALGO_SIM_PYTHON: python },
+    env: childEnv,
   });
   return { ok: r.status === 0, status: r.status, error: r.error?.code ?? null };
 }
@@ -131,15 +150,29 @@ const GATES = [
 
 if (IS_MAIN) {
   console.log("T3 FULL PRODUCT GATE\n");
+  const baseParent = process.env.AXO_PYTEST_BASETEMP?.trim() || tmpdir();
+  mkdirSync(baseParent, { recursive: true });
+  const pytestBaseTemp = mkdtempSync(join(baseParent, "axo-t3-pytest-"));
   const results = [];
   const t0 = Date.now();
-  for (const g of GATES) {
-    const start = Date.now();
-    const r = runGate(g);
-    const secs = ((Date.now() - start) / 1000).toFixed(1);
-    results.push({ name: g.name, protects: g.protects, ...r, secs });
-    console.log(`\n  ${r.ok ? "✔" : "✘"} ${g.name} — ${secs}s`
-      + (r.ok ? "" : `  (exit ${r.status}${r.error ? `, ${r.error}` : ""})`));
+  try {
+    for (const g of GATES) {
+      const start = Date.now();
+      const gateToRun = g.cmd[0] === python && Array.isArray(g.cmd[1]) && g.cmd[1].includes("pytest")
+        ? { ...g, cmd: [g.cmd[0], [...g.cmd[1], "--basetemp", pytestBaseTemp]] }
+        : g;
+      const r = runGate(gateToRun);
+      const secs = ((Date.now() - start) / 1000).toFixed(1);
+      results.push({ name: g.name, protects: g.protects, ...r, secs });
+      console.log(`\n  ${r.ok ? "✔" : "✘"} ${g.name} — ${secs}s`
+        + (r.ok ? "" : `  (exit ${r.status}${r.error ? `, ${r.error}` : ""})`));
+    }
+  } finally {
+    try {
+      linkSafeRemoveTempDir(pytestBaseTemp);
+    } catch {
+      // ignore non-critical temp cleanup races on Windows file handles
+    }
   }
 
   console.log("\n── TỔNG KẾT ──");

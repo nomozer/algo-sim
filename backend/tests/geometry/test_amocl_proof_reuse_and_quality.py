@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import replace
 from fractions import Fraction
 import json
+import os
 from pathlib import Path
 import sys
 import time
@@ -37,11 +38,18 @@ from app.simulation.geometry import exact as E
 from app.simulation.geometry import metric as M
 from app.simulation.geometry import radical as R
 
-AGCI_SPLITS_PATH = Path(r"D:\tmp\axo-session2-advanced-construction\splits\agci_splits.json")
+def _load_agci_splits() -> dict[str, Any]:
+    root = os.environ.get("AXO_SESSION2_TMP_ROOT", "").strip()
+    if not root:
+        pytest.skip("Set AXO_SESSION2_TMP_ROOT to run external SS2 AGCI splits tests")
+    path = Path(root) / "axo-session2-advanced-construction" / "splits" / "agci_splits.json"
+    if not path.is_file():
+        pytest.skip(f"External AGCI splits file not found: {path}")
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def _load_sample_multiplan_case() -> tuple[dict[str, Any], dict[str, Any], Any]:
-    splits = json.loads(AGCI_SPLITS_PATH.read_text(encoding="utf-8"))
+    splits = _load_agci_splits()
     planner = DynamicConstructionPlanner(mode="v2")
     budget = SearchBudget(
         max_plans=3,
@@ -68,6 +76,7 @@ def _get_first_construction_idx(pg: Any) -> int:
     raise AssertionError("No construction node in ProofGraph")
 
 
+@pytest.mark.external_evidence
 def test_adversarial_verification_replay_cache_9_cases() -> None:
     _, it, res = _load_sample_multiplan_case()
     fr, gs = it["frame"], it["goal_specs"]
@@ -159,7 +168,7 @@ def test_adversarial_verification_replay_cache_9_cases() -> None:
 
     # (8) Cross-request / cross-frame isolation (no global cache + different frames never share keys)
     # (8) Cross-request / cross-frame isolation (no global cache + distinct frame misses even if cache shared)
-    splits = json.loads(AGCI_SPLITS_PATH.read_text(encoding="utf-8"))
+    splits = _load_agci_splits()
     pl_iso = DynamicConstructionPlanner(mode="v2")
     b_iso = SearchBudget(max_plans=1, max_depth=8, max_expanded_states=250, max_candidate_operators=600, max_wall_clock_ms=2000.0, **P.SEARCH_ENGINES["optimized-deep-prereq"])
     sp2 = next(s for s in splits["agci_dev"] if s["problem_id"] != it["case_id"] and s.get("is_positive", True))
@@ -190,8 +199,9 @@ def test_adversarial_verification_replay_cache_9_cases() -> None:
     assert not rep_l4.passed
 
 
+@pytest.mark.external_evidence
 def test_planner_reuse_verified_proof_fragments_100pct_parity() -> None:
-    splits = json.loads(AGCI_SPLITS_PATH.read_text(encoding="utf-8"))
+    splits = _load_agci_splits()
     planner = DynamicConstructionPlanner(mode="v2")
     b_off = SearchBudget(max_plans=3, max_depth=8, max_expanded_states=250, max_candidate_operators=600, max_wall_clock_ms=2000.0, **P.SEARCH_ENGINES["optimized-deep-prereq"], reuse_verified_proof_fragments=False)
     b_on = SearchBudget(max_plans=3, max_depth=8, max_expanded_states=250, max_candidate_operators=600, max_wall_clock_ms=2000.0, **P.SEARCH_ENGINES["optimized-deep-prereq"], reuse_verified_proof_fragments=True)
@@ -238,8 +248,9 @@ def test_radical_extract_square_parts_bounds_and_fast_paths() -> None:
     assert elapsed_ms < 250.0
 
 
+@pytest.mark.external_evidence
 def test_canonical_method_signature_invariance_and_diversity_discrimination() -> None:
-    splits = json.loads(AGCI_SPLITS_PATH.read_text(encoding="utf-8"))
+    splits = _load_agci_splits()
     planner = DynamicConstructionPlanner(mode="v2")
     budget = SearchBudget(max_plans=3, max_depth=8, max_expanded_states=250, max_candidate_operators=600, max_wall_clock_ms=2000.0, **P.SEARCH_ENGINES["optimized-deep-prereq"])
 

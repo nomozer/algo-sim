@@ -118,8 +118,19 @@ def test_prerequisites_dag_cycles_and_subadditive_heuristic() -> None:
     assert all(0.0 <= float(x) <= 1.0 for x in f_g6)
 
 
+def _ms_splits_path() -> Path:
+    root = os.environ.get("AXO_SESSION2_TMP_ROOT", "").strip()
+    if not root:
+        pytest.skip("Set AXO_SESSION2_TMP_ROOT to run external SS2 MS splits tests")
+    path = Path(root) / "axo-session2-ms-intel" / "splits" / "ms_splits.json"
+    if not path.is_file():
+        pytest.skip(f"External MS splits file not found: {path}")
+    return path
+
+
+@pytest.mark.external_evidence
 def test_ms_sh_f25_strict_replay_fixed() -> None:
-    ms_splits = json.loads(Path(r"D:\tmp\axo-session2-ms-intel\splits\ms_splits.json").read_text(encoding="utf-8"))
+    ms_splits = json.loads(_ms_splits_path().read_text(encoding="utf-8"))
     import run_model2_multistep_eval as EV
     sh_cases = {c["case_id"]: c for c in EV._hydrate_ms(ms_splits["ms_structural_holdout"])}
     assert "MS_SH_F25_oblique_rect_prism_08" in sh_cases
@@ -140,8 +151,9 @@ def test_ms_sh_f25_strict_replay_fixed() -> None:
     assert rep.passed
 
 
+@pytest.mark.external_evidence
 def test_mg_f14_hex_prism_solved_under_prereq() -> None:
-    ms_splits = json.loads(Path(r"D:\tmp\axo-session2-ms-intel\splits\ms_splits.json").read_text(encoding="utf-8"))
+    ms_splits = json.loads(_ms_splits_path().read_text(encoding="utf-8"))
     import run_model2_multistep_eval as EV
     fe_cases = {c["case_id"]: c for c in EV._hydrate_ms(ms_splits["ms_final_eval"])}
     assert "ms_final_eval_MG_F14_regular_hex_prism_001" in fe_cases
@@ -321,6 +333,8 @@ def test_policy_v4_schema_fast_parity_and_f5_invariances() -> None:
             "operator_contract": P.operator_contract_hash_v2(),
             "architecture": {"hidden": 0},
             "normalization": {"mean": [0.1] * d, "std": [1.5] * d},
+            "trained_ops": sorted({str(c["operator_id"]) for c in cands0}),
+            "trained_goals": ["distance_point_plane"],
             "weights": {"b": 0.25, "w": w},
         }
         art["weights_sha256"] = P.weights_payload_sha256(art)

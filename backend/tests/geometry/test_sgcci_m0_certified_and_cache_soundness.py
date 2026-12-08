@@ -5,8 +5,11 @@ from __future__ import annotations
 import copy
 from dataclasses import replace
 import json
+import os
 from pathlib import Path
 import sys
+
+import pytest
 
 ROOT = Path(__file__).resolve().parents[3]
 SCRIPTS_DIR = ROOT / "backend/scripts"
@@ -20,11 +23,14 @@ from app.simulation.construction.planner import DynamicConstructionPlanner, Sear
 from app.simulation.construction.verifier import VerificationReplayCache, verify_full_proof_and_scene  # noqa: E402
 from app.simulation.geometry import radical as R  # noqa: E402
 
-AMOCL_FRESH_PATH = Path(r"D:\tmp\axo-session2-amocl\splits\amocl_fresh_eval.json")
-
-
 def _find_amocl_spec(case_id: str) -> dict:
-    doc = json.loads(AMOCL_FRESH_PATH.read_text(encoding="utf-8"))
+    root = os.environ.get("AXO_SESSION2_TMP_ROOT", "").strip()
+    if not root:
+        pytest.skip("Set AXO_SESSION2_TMP_ROOT to run external SS2 AMOCL split tests")
+    path = Path(root) / "axo-session2-amocl" / "splits" / "amocl_fresh_eval.json"
+    if not path.is_file():
+        pytest.skip(f"External AMOCL split not found: {path}")
+    doc = json.loads(path.read_text(encoding="utf-8"))
     for arr in doc["strata"].values():
         for sp in arr:
             if sp.get("problem_id") == case_id:
@@ -32,6 +38,7 @@ def _find_amocl_spec(case_id: str) -> dict:
     raise KeyError(case_id)
 
 
+@pytest.mark.external_evidence
 def test_certified_early_rejection_depth0_speedup_and_selector_v2():
     assert P.DEFAULT_SEARCH_ENGINE == "optimized"
     planner = DynamicConstructionPlanner(mode="v2")

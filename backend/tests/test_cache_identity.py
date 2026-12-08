@@ -196,6 +196,36 @@ def test_TIEM_hop_dong_model_facing_doi_thi_van_tay_doi(monkeypatch):
     assert semantic_environment_hash() != truoc
 
 
+def test_TIEM_presentation_va_role_projection_doi_thi_van_tay_doi(monkeypatch):
+    """Đổi phiên bản bridge trình bày, chính sách trình bày bước dựng, hay bộ lọc vai trò F6 đều đổi vân tay."""
+    import app.runtime_identity as RI
+    import app.simulation.construction as C
+
+    base = semantic_environment_fingerprint()
+    base_hash = semantic_environment_hash()
+
+    monkeypatch.setattr(C, "SCENE3D_BRIDGE_VERSION", "construction-scene3d-bridge/999-tiem")
+    fp_bridge = semantic_environment_fingerprint()
+    assert fp_bridge["dynamic_construction_surface"] != base["dynamic_construction_surface"]
+    assert fp_bridge["presentation_surface"] != base["presentation_surface"]
+    assert semantic_environment_hash() != base_hash
+    monkeypatch.undo()
+
+    monkeypatch.setattr(C, "PRESENTATION_VALIDATOR_VERSION", "presentation-step-validator/999-tiem")
+    assert semantic_environment_fingerprint()["presentation_surface"] != base["presentation_surface"]
+    assert semantic_environment_hash() != base_hash
+    monkeypatch.undo()
+
+    monkeypatch.setattr(RI, "_presentation_surface_hash", lambda: "a" * 64)
+    assert semantic_environment_fingerprint()["presentation_surface"] != base["presentation_surface"]
+    assert semantic_environment_hash() != base_hash
+    monkeypatch.undo()
+
+    monkeypatch.setattr(RI, "_role_projection_surface_hash", lambda: "b" * 64)
+    assert semantic_environment_fingerprint()["role_projection_surface"] != base["role_projection_surface"]
+    assert semantic_environment_hash() != base_hash
+
+
 def test_TIEM_chi_bump_VERSION_ma_khong_lam_moi_khoa_thi_DO(monkeypatch):
     """Chiều ngược lại. Khoá không được thành ảnh chụp cũ mà test vẫn xanh:
     bump version rồi quên chạy script ⇒ cặp lệch ⇒ đỏ."""

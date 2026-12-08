@@ -127,7 +127,8 @@ def test_c166_invalidates_stale_165_cache_and_serves_verified_adaptive_v5(monkey
             env = body["envelope"]
             dc = env["dynamic_construction"]
             assert dc["answer_agreement"] == "EQUIVALENT"
-            assert dc["plans_count"] >= 2 and len(env["alternative_plans"]) >= 2
+            assert dc["plans_count"] == 1 and len(env["alternative_plans"]) == 1
+            assert dc.get("deduplicated_isomorphic_count", 0) >= 1 and dc.get("raw_plans_count", 0) >= 2
             m2 = dc["model2_policy"]
             assert m2["mode"] == "trained_policy"
             assert m2["loaded"] is True

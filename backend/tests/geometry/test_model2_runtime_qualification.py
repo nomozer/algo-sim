@@ -334,7 +334,7 @@ def test_06_p75_70_and_p75_46_contract_preservation(monkeypatch: pytest.MonkeyPa
     _clear_profile_env(monkeypatch)
     monkeypatch.setenv("AXO_CONSTRUCTION_SEARCH_ENGINE", "optimized-s2")
     monkeypatch.setenv("AXO_MODEL2_POLICY_PROFILE", "ms_v1_scoped")
-    monkeypatch.setenv("AXO_MODEL2_POLICY_PATH", str(Path("D:/nonexistent_bad_path.json")))
+    monkeypatch.setenv("AXO_MODEL2_POLICY_PATH", str(BACKEND_DIR / "__nonexistent_bad_path__.json"))
     r_fb = P.plan_for_advisor_mode(planner, "trained_policy", frame=it_46["frame"], goal_specs=it_46["goal_specs"], budget=SearchBudget(max_plans=3))
     assert r_fb.telemetry["expanded_states"] == r_m0_base.telemetry["expanded_states"]
 

@@ -440,7 +440,9 @@ def test_model2_security_gates_and_fastapi_endpoints(monkeypatch):
     body = resp.json()
     assert body["status"] == "SERVED"
     assert body["answer"] == "2a√5/5"
-    assert body["multiplan_bundle"]["plans_count"] >= 2
+    assert body["multiplan_bundle"]["plans_count"] == 1
+    assert body["multiplan_bundle"].get("deduplicated_isomorphic_count", 0) >= 1
+    assert body["multiplan_bundle"].get("raw_plans_count", 0) >= 2
 
     # Valid step select via endpoint
     sel_ok = client.post("/api/simulation/construction/step/select", json={
@@ -498,9 +500,25 @@ def test_analyze_text_dynamic_construction_endpoint(monkeypatch):
     ok_body = ok_resp.json()
     assert ok_body["status"] == "SERVED"
     assert ok_body["answer"] == "2a√5/5"
-    assert ok_body["multiplan_bundle"]["plans_count"] >= 2
+    assert ok_body["multiplan_bundle"]["plans_count"] == 1
+    assert ok_body["multiplan_bundle"].get("deduplicated_isomorphic_count", 0) >= 1
+    assert ok_body["multiplan_bundle"].get("raw_plans_count", 0) >= 2
     assert ok_body["envelope"]["simulation_id"] == "generic.semantic_program"
-    assert len(ok_body["envelope"]["alternative_plans"]) >= 2
+    assert len(ok_body["envelope"]["alternative_plans"]) == 1
+
+    # 1b. Genuinely distinct multi-method problem (skew distance) keeps >= 2 distinct serving methods
+    skew_resp = client.post("/api/simulation/construction/analyze-text", json={
+        "problem_text": (
+            "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh a, "
+            "SA vuông góc với đáy và SA = a. Tính khoảng cách giữa hai đường thẳng SA và BC."
+        ),
+        "max_plans": 3,
+    })
+    assert skew_resp.status_code == 200
+    skew_body = skew_resp.json()
+    assert skew_body["status"] == "SERVED"
+    assert skew_body["multiplan_bundle"]["plans_count"] >= 2
+    assert len(skew_body["envelope"]["alternative_plans"]) >= 2
 
     # 2. Missing dimension -> 422 fail-closed REFUSED
     miss_resp = client.post("/api/simulation/construction/analyze-text", json={

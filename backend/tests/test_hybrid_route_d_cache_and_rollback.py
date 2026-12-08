@@ -25,9 +25,9 @@ LOOPBACK = ("127.0.0.1", 50124)
 LLM_ONLY_SENTINEL = {"status": "ok", "simulation_id": "llm-only-sentinel", "marker": "LLM_ONLY"}
 
 
-def _post(text, client=LOOPBACK):
+def _post(text, client=LOOPBACK, role=None):
     from tests.route_client import route_client
-    return route_client(app, client=client).post("/api/analyze", json={"input": {"type": "text", "content": text}})
+    return route_client(app, role=role, client=client).post("/api/analyze", json={"input": {"type": "text", "content": text}})
 
 
 def _write(path, *payloads):
@@ -75,7 +75,9 @@ def test_served_result_is_cached_and_a_repeat_is_a_hit_without_re_execution(env,
     assert first.status_code == second.status_code == 200
     assert first.headers["x-algosim-cache"] == "miss" and second.headers["x-algosim-cache"] == "hit"
     assert second.json() == first.json() and first.json()["route_d"]["status"] == "SERVED"
-    assert second.headers["cache-control"] == "no-store"                 # server cache only, never HTTP caches
+    cc = second.headers["cache-control"].lower()
+    assert "no-store" in cc and "private" in cc                         # server cache only, never shared HTTP caches
+    assert "cookie" in (second.headers.get("vary") or "").lower()
     assert len(runs) == 1
 
 
@@ -93,15 +95,24 @@ def test_route_d_rows_never_reuse_the_llm_only_key_or_policy(env):
 
 
 def test_a_changed_recorded_extraction_for_the_same_text_misses(env, monkeypatch):
+    from app.accounts.policy import Role
+
     raw, path = env
     runs = _count_route_runs(monkeypatch)
-    _post(raw["problem_text"])
+    _post(raw["problem_text"], role=Role.TEACHER)
     changed = deepcopy(raw)
     changed["math_goals"][0]["goal_id"] = "q2"                            # same source, different recorded extraction
     _write(path, changed)
-    r = _post(raw["problem_text"])
+    r = _post(raw["problem_text"], role=Role.TEACHER)
     assert r.headers["x-algosim-cache"] == "miss" and len(runs) == 2
     assert "q2" in r.json()["route_d"]["answer_exact"]
+
+    # Student hitting the same warm cache receives F6 projection with zero answer leakage.
+    rs = _post(raw["problem_text"], role=Role.STUDENT)
+    assert rs.status_code == 200 and rs.headers["x-algosim-cache"] == "hit" and len(runs) == 2
+    sb = rs.json()
+    assert sb["audience"] == "student"
+    assert "answer_exact" not in sb["route_d"] and "answers" not in sb["route_d"]
 
 
 def test_a_changed_route_surface_misses(env, monkeypatch):

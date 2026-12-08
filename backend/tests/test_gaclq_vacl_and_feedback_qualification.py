@@ -676,7 +676,7 @@ def test_gaclq_s12_s13_precondition_gate_five_states_and_frozen_invariants(
         parent_artifact_path=REL98_PATH,
         policy=PROPOSED_PRODUCTION_POLICY,
     )
-    readiness_prod = prod_orch.check_trigger_readiness()
+    readiness_prod = prod_orch.check_trigger_readiness(disk_override_gib=50.0)
     assert readiness_prod["should_trigger"] is False
     assert readiness_prod["reason"] == "INSUFFICIENT_UNIQUE_GROUPS"
     tick_prod = prod_orch.run_tick(independent_items=[], regression_items=[])

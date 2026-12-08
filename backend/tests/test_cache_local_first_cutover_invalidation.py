@@ -33,9 +33,10 @@ def client(monkeypatch):
     monkeypatch.delenv("HYBRID_ROUTE_MODE", raising=False)
     monkeypatch.setenv("ALLOW_LIVE_AI", "0")
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    from app.accounts.policy import Role
     from tests.route_client import sign_in
     with TestClient(M.app) as c:
-        sign_in(c)
+        sign_in(c, role=Role.TEACHER)
         yield c
 
 
@@ -67,6 +68,16 @@ def test_a_row_written_under_159_is_not_replayed(client):
         assert _answers(client) == (200, {"q1": "27"})                         # the old row is a MISS
         _put(key, marked, M.ROUTE_D_CACHE_POLICY)                              # control: same key, current policy
         assert _answers(client) == (200, {"q1": MARKER})
+
+        # Student receives projected output without numeric answers even on a cached entry.
+        from app.accounts.policy import Role
+        from tests.route_client import route_client
+        with route_client(M.app, role=Role.STUDENT) as stu_client:
+            rs = stu_client.post("/api/analyze", json={"input": {"type": "text", "content": TEXT}})
+            assert rs.status_code == 200
+            sb = rs.json()
+            assert sb["audience"] == "student" and sb["route_d"]["status"] == "SERVED"
+            assert "answers" not in sb["route_d"]
     finally:
         with SessionLocal() as s:
             s.query(SimulationCache).filter_by(key=key).delete()

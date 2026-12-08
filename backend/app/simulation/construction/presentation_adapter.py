@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Scene3D compatibility adapter (`construction-scene3d-bridge/3`) and presentation step auditor."""
+"""Scene3D compatibility adapter (`construction-scene3d-bridge/4`) and presentation step auditor."""
 from __future__ import annotations
 
 import copy
@@ -1236,11 +1236,21 @@ def _derive_step_pedagogical_metadata(
     proof_graph: ConstructionProofGraph,
     all_names: dict[str, str],
 ) -> tuple[str | None, str | None]:
-    """Return `(pedagogical_subtitle, justification_text)` selectively for theorem-bearing steps only."""
+    """Return `(pedagogical_subtitle, justification_text)` grounded in geometric roles and theorems."""
     ev = pstep.explanation_evidence or {}
     comp_phase = ev.get("composite_phase")
     op_id = getattr(parent_node, "producing_operation_id", "") if parent_node is not None else ""
     in_ids = list(getattr(parent_node, "input_object_ids", ()) or ()) if parent_node is not None else []
+    out_ids = list(getattr(parent_node, "object_refs", ()) or ()) if parent_node is not None else []
+    in_ctx = ((getattr(parent_node, "geometry_context", None) or {}).get("inputs") or {}) if parent_node is not None else {}
+
+    def _sym(oid: str) -> str:
+        if not oid:
+            return ""
+        val = str(_norm_disp(oid, all_names) or "").strip()
+        if not val or any(tok in val for tok in ("_auto", "obj_", "n_step")):
+            return ""
+        return val
 
     if pstep.action_type == "MEASURE_GOAL" or (parent_node is not None and parent_node.node_type == "GOAL"):
         gk = str((getattr(parent_node, "geometry_context", None) or {}).get("goal_kind") or "")
@@ -1286,6 +1296,16 @@ def _derive_step_pedagogical_metadata(
             "Đoạn vuông góc hạ tới mặt phẳng xác định hình chiếu và khoảng cách.",
             "Đường thẳng đi qua điểm và vuông góc mặt phẳng cho trước xác định duy nhất hình chiếu vuông góc; mọi đường nằm trong mặt phẳng và đi qua hình chiếu đều vuông góc với đoạn hạ này.",
         )
+    if op_id == "op.project_point_to_line":
+        return (
+            "Đoạn vuông góc hạ tới đường thẳng xác định chân hình chiếu và khoảng cách ngắn nhất.",
+            "Vì trong mặt phẳng chứa điểm và đường thẳng đã cho luôn tồn tại duy nhất một đường vuông góc kẻ từ điểm đó nên đoạn hạ là khoảng cách ngắn nhất.",
+        )
+    if op_id == "op.project_line_to_plane":
+        return (
+            "Góc giữa đường thẳng và mặt phẳng được quy về góc nhọn với hình chiếu vuông góc này.",
+            "Vì hình chiếu của đường thẳng lên mặt phẳng đi qua giao điểm chung và hình chiếu của một điểm trên đường thẳng nên góc cần tìm nằm giữa đường thẳng và hình chiếu.",
+        )
     if op_id == "op.construct_dihedral_linear_angle":
         return (
             "Hai tia trong hai mặt phẳng cùng vuông góc giao tuyến tại một điểm lập thành góc phẳng nhị diện.",
@@ -1308,13 +1328,59 @@ def _derive_step_pedagogical_metadata(
                 "Vì điểm nằm trên trục đáy nên cách đều các đỉnh đáy, đồng thời nằm trên mặt phẳng trung trực cạnh bên nên cách đều đỉnh chóp và đỉnh đáy còn lại.",
             )
         return (
-            "Mặt cầu tâm I đi qua mọi đỉnh là mặt cầu ngoại tiếp.",
-            "Khoảng cách không đổi từ tâm tới từng đỉnh chính là bán kính mặt cầu ngoại tiếp.",
+            "Mọi đỉnh của khối đa diện đều cách đều tâm mặt cầu một khoảng bằng đúng bán kính.",
+            "Vì tâm cách đều mọi đỉnh nên toàn bộ các đỉnh của khối đa diện cùng nằm trên mặt cầu ngoại tiếp đó.",
+        )
+    if op_id == "op.inscribed_sphere_polyhedron":
+        return (
+            "Tâm mặt cầu nội tiếp nằm bên trong khối đa diện và cách đều tất cả các mặt.",
+            "Vì mặt cầu nội tiếp tiếp xúc bên trong với mọi mặt của khối đa diện nên khoảng cách từ tâm tới từng mặt bằng nhau và bằng bán kính mặt cầu.",
         )
     if op_id == "op.plane_through_point_parallel_plane":
         return (
             "Mặt phẳng song song đáy cắt các mặt bên theo giao tuyến song song cạnh đáy.",
             "Hai mặt phẳng song song bị cắt bởi một mặt phẳng thứ ba tạo thành các giao tuyến đôi một song song.",
+        )
+    if op_id == "op.plane_through_line_parallel_line":
+        return (
+            "Mặt phẳng phụ song song giúp chuyển khoảng cách hai đường chéo nhau về khoảng cách từ điểm tới mặt.",
+            "Vì mặt phẳng phụ chứa đường thẳng thứ nhất và song song với đường thẳng thứ hai nên khoảng cách giữa hai đường chéo nhau bằng khoảng cách từ một điểm thuộc đường này đến mặt phẳng đó.",
+        )
+    if op_id == "op.plane_through_point_parallel_two_lines":
+        return (
+            "Mặt phẳng chứa đồng thời hai phương đường thẳng tạo cơ sở xét góc và giao tuyến song song.",
+            "Do mặt phẳng song song với cả hai phương đường thẳng nên các giao tuyến cắt mặt phẳng này đều bảo toàn quan hệ song song tương ứng.",
+        )
+    if op_id == "op.line_parallel_through_point":
+        return (
+            "Đường thẳng phụ bảo toàn phương song song để quy góc hoặc dựng hình đồng phẳng.",
+            "Vì hai đường thẳng song song có cùng phương trong không gian nên phép kẻ qua điểm bảo toàn góc giữa các đường thẳng liên hệ.",
+        )
+    if op_id == "op.deduce_line_perp_plane_two_lines":
+        ln_s = _sym(in_ctx.get("line") or (in_ids[0] if len(in_ids) > 0 else ""))
+        l1_s = _sym(in_ctx.get("planar_line1") or (in_ids[1] if len(in_ids) > 1 else ""))
+        l2_s = _sym(in_ctx.get("planar_line2") or (in_ids[2] if len(in_ids) > 2 else ""))
+        pl_s = _sym(in_ctx.get("plane") or (in_ids[3] if len(in_ids) > 3 else ""))
+        pair_desc = f"hai đường thẳng cắt nhau {l1_s} và {l2_s}" if (l1_s and l2_s) else "hai đường thẳng cắt nhau"
+        return (
+            f"{ln_s or 'Đường thẳng'} vuông góc với {pair_desc} cùng nằm trong {pl_s or 'mặt phẳng'}.",
+            "Theo định lý đường thẳng vuông góc với mặt phẳng, nếu một đường thẳng vuông góc với hai đường thẳng cắt nhau cùng thuộc một mặt phẳng thì vuông góc với toàn bộ mặt phẳng đó.",
+        )
+    if op_id == "op.deduce_planar_perp_from_perp_plane":
+        pl_ln_s = _sym(in_ctx.get("perp_line") or (in_ids[0] if len(in_ids) > 0 else ""))
+        in_pl_s = _sym(in_ctx.get("line_in_plane") or (in_ids[1] if len(in_ids) > 1 else ""))
+        hp_s = _sym(in_ctx.get("host_plane") or (in_ids[2] if len(in_ids) > 2 else ""))
+        return (
+            f"{in_pl_s or 'Đường thẳng'} nằm trong mặt phẳng {hp_s} nhận {pl_ln_s or 'đường thẳng đã cho'} làm đường vuông góc.",
+            f"Do {pl_ln_s or 'đường thẳng'} vuông góc với toàn bộ mặt phẳng {hp_s} nên nó vuông góc với mọi đường thẳng nằm trong {hp_s or 'mặt phẳng đó'} (định lý ba đường vuông góc).",
+        )
+    if op_id == "op.deduce_parallel_line_plane_transfer":
+        ln_s = _sym(in_ctx.get("line") or (in_ids[0] if len(in_ids) > 0 else ""))
+        pl_s = _sym(in_ctx.get("plane") or (in_ids[1] if len(in_ids) > 1 else ""))
+        pt_s = _sym(in_ctx.get("point") or (in_ids[2] if len(in_ids) > 2 else ""))
+        return (
+            f"Chuyển khoảng cách từ đường thẳng {ln_s} về khoảng cách từ điểm {pt_s} tới mặt phẳng {pl_s}.".strip(),
+            f"Vì {ln_s or 'đường thẳng'} song song với mặt phẳng {pl_s} nên mọi điểm thuộc {ln_s or 'nó'} đều có khoảng cách tới {pl_s or 'mặt phẳng'} bằng nhau.",
         )
     if op_id == "op.polyhedron_plane_section":
         if comp_phase == "edge_intersections" and len(in_ids) >= 2:
@@ -1325,6 +1391,81 @@ def _derive_step_pedagogical_metadata(
                     "Giao tuyến trên từng mặt bên song song với cạnh đáy tương ứng.",
                     "Do mặt phẳng cắt song song với đáy nên trên từng mặt bên, giao tuyến đi qua giao điểm đã biết và song song với cạnh đáy tương ứng.",
                 )
+        return (
+            "Xác định giao điểm trên các cạnh liên quan rồi nối đoạn nằm cùng một mặt để khép kín đa giác thiết diện.",
+            "Vì thiết diện là giao của mặt phẳng cắt với khối đa diện nên mỗi cạnh thiết diện là đoạn giao tuyến nằm trong một mặt của khối.",
+        )
+    if op_id == "op.curved_solid_plane_section":
+        return (
+            "Thiết diện là phần giao của mặt phẳng cắt với mặt xung quanh và các đáy khối tròn xoay.",
+            "Tùy vị trí tương đối giữa mặt phẳng cắt và trục khối tròn xoay, giao tuyến thu được có tính chất đối xứng dạng tam giác cân, hình chữ nhật hoặc hình tròn.",
+        )
+    if op_id == "op.midpoint_segment":
+        m_s = _sym(out_ids[0] if out_ids else "")
+        return (
+            f"{m_s or 'Trung điểm'} chia đôi đoạn thẳng thành hai đoạn có độ dài bằng nhau.",
+            f"Theo tính chất trung điểm, {m_s or 'điểm chia'} nằm giữa đoạn thẳng và cách đều hai đầu mút.",
+        )
+    if op_id == "op.divide_segment_ratio":
+        return (
+            "Điểm chia theo tỉ số xác định giúp áp dụng định lý Thales và tính tỉ lệ đoạn thẳng.",
+            "Vì điểm chia nằm trên đoạn thẳng theo đúng tỉ số của giả thiết nên tỉ số độ dài các đoạn thành phần được bảo toàn.",
+        )
+    if op_id == "op.line_through_points":
+        return (
+            "Xác định giá đường thẳng đi qua cặp điểm đã biết để xét giao điểm và góc trong không gian.",
+            "Vì qua hai điểm phân biệt luôn tồn tại duy nhất một đường thẳng nên phương và giá của đoạn nối được xác định.",
+        )
+    if op_id == "op.connect_segment":
+        return (
+            "Nối hai điểm đã xác định để tạo cạnh cho tam giác vuông hoặc đa giác thiết diện.",
+            None,
+        )
+    if op_id == "op.plane_through_three_points":
+        return (
+            "Ba điểm không thẳng hàng tạo thành mặt phẳng duy nhất chứa các cạnh nối đôi một của chúng.",
+            "Vì qua ba điểm không thẳng hàng có duy nhất một mặt phẳng nên các đường thẳng nối cặp điểm đều nằm trọn trong mặt phẳng đó.",
+        )
+    if op_id == "op.intersect_line_plane":
+        return (
+            "Tìm điểm chung duy nhất của đường thẳng cắt với mặt phẳng chứa các yếu tố liên hệ.",
+            "Vì đường thẳng không song song và không nằm trong mặt phẳng cắt nên chúng cắt nhau tại duy nhất một giao điểm.",
+        )
+    if op_id == "op.intersect_coplanar_lines":
+        return (
+            "Hai đường cùng nằm trong một mặt phẳng và không song song cắt nhau tại điểm chung duy nhất.",
+            "Do hai đường thẳng đồng phẳng và không song song nhau nên chúng giao nhau tại một điểm chung duy nhất.",
+        )
+    if op_id == "op.intersect_planes":
+        return (
+            "Đường thẳng giao tuyến chứa mọi điểm chung của hai mặt phẳng phân biệt cắt nhau.",
+            "Theo tính chất giao tuyến, nếu hai mặt phẳng phân biệt có một điểm chung thì chúng cắt nhau theo một đường thẳng duy nhất chứa mọi điểm chung đó.",
+        )
+    if op_id == "op.triangle_centroid":
+        return (
+            "Trọng tâm nằm tại giao điểm các đường trung tuyến và chia mỗi trung tuyến theo tỉ số 2 : 1.",
+            "Theo tính chất trọng tâm tam giác, ba đường trung tuyến đồng quy tại một điểm cách mỗi đỉnh bằng 2/3 độ dài đường trung tuyến tương ứng.",
+        )
+    if op_id == "op.triangle_circumcenter":
+        return (
+            "Tâm đường tròn ngoại tiếp nằm tại giao điểm các đường trung trực và cách đều ba đỉnh.",
+            "Vì mỗi điểm thuộc đường trung trực đều cách đều hai đầu mút đoạn thẳng nên giao điểm ba đường trung trực cách đều ba đỉnh tam giác.",
+        )
+    if op_id == "op.triangle_orthocenter":
+        return (
+            "Trực tâm là giao điểm đồng quy của ba đường cao kẻ từ các đỉnh của tam giác.",
+            "Vì mỗi đường cao đi qua đỉnh và vuông góc cạnh đối diện nên ba đường cao cắt nhau tại trực tâm tạo các cặp đoạn thẳng vuông góc.",
+        )
+    if op_id == "op.point_reflection":
+        return (
+            "Tâm đối xứng là trung điểm của đoạn thẳng nối điểm ban đầu với điểm ảnh đối xứng.",
+            "Theo tính chất phép đối xứng tâm, tâm đối xứng chia đôi đoạn nối và bảo toàn quan hệ song song cùng độ dài các đoạn thẳng tương ứng.",
+        )
+    if op_id == "op.translate_point_by_vector":
+        return (
+            "Phép tịnh tiến xác định ảnh sao cho đoạn nối hai điểm cùng phương, cùng hướng và bằng vectơ đã cho.",
+            "Vì phép tịnh tiến bảo toàn độ dài và phương nên cặp điểm cùng vectơ tịnh tiến tạo thành hình bình hành có cạnh đối song song bằng nhau.",
+        )
     return None, None
 
 
@@ -1752,14 +1893,15 @@ def compile_proof_graph_to_scene3d(
                         if both_solid_vertices:
                             sub_txt = f"Trên mặt {f_lbl}, đoạn giao tuyến trùng với cạnh {s_lbl}."
                             sub_sub = f"Hai đỉnh {s_lbl} của khối đều nằm trên mặt phẳng cắt."
+                            sub_just = f"Vì hai đỉnh {s_lbl} thuộc mặt {f_lbl} đều nằm trên mặt phẳng cắt nên giao tuyến trên {f_lbl} chính là cạnh {s_lbl}."
                         else:
                             sub_txt = f"Trên mặt {f_lbl}, nối đoạn giao tuyến {s_lbl}."
-                            sub_sub = ""
-                        sub_just = ""
+                            sub_sub = f"Hai đầu mút của đoạn {s_lbl} cùng thuộc mặt phẳng cắt và mặt {f_lbl}."
+                            sub_just = f"Vì hai đầu mút đoạn {s_lbl} đều là điểm chung của mặt phẳng cắt và mặt {f_lbl} nên đoạn nối chính là giao tuyến trên {f_lbl}."
                     else:
                         sub_txt = f"Nối đoạn giao tuyến {s_lbl} của thiết diện." if s_lbl else pstep.learner_text
-                        sub_sub = ""
-                        sub_just = ""
+                        sub_sub = "Hai điểm chung xác định một cạnh thiết diện nằm trên giao tuyến hai mặt phẳng."
+                        sub_just = "Theo tính chất giao tuyến, đoạn thẳng nối hai điểm chung cùng thuộc hai mặt phẳng nằm trọn trên giao tuyến của chúng."
                     sub_txt, sub_sub_norm, sub_just_norm = normalize_three_tier_step_copy(sub_txt, sub_sub, sub_just)
                     sub_sub = sub_sub_norm or ""
                     sub_just = sub_just_norm or ""
@@ -2193,8 +2335,49 @@ def compile_proof_graph_to_scene3d(
                             e_id = str(ang_wit["tip1_id"])
                             h_id = str(ang_wit["tip2_id"])
                             v_vec, e_vec, h_vec = ang_wit["v_vec"], ang_wit["e_vec"], ang_wit["h_vec"]
-                            v_s, e_s, h_s = _norm_disp(v_id, all_names), _norm_disp(e_id, all_names), _norm_disp(h_id, all_names)
                             pl_id_a = str(ang_wit["plane_id"])
+                            if ang_wit.get("derived_foot_needed") and h_id not in obj_map:
+                                h_lbl_new = str(ang_wit.get("derived_foot_label") or "H")
+                                sup_proj_id = str(ang_wit.get("supporting_proj_line_id") or "")
+                                sup_node_id = str(ang_wit.get("supporting_projection_node_id") or g_chk.node_id)
+                                h_deps = [d for d in (e_id, sup_proj_id, pl_id_a) if d and d in obj_map]
+                                all_names[h_id] = h_lbl_new
+                                points_rat_map[h_id] = [h_vec.x, h_vec.y, h_vec.z]
+                                coord_to_pid[tuple(vec3_to_rational_list(h_vec))] = h_id
+                                h_pt_obj = {
+                                    "id": h_id,
+                                    "label": f"Điểm {h_lbl_new}",
+                                    "notation": h_lbl_new,
+                                    "reference": h_id,
+                                    "role": f"Hình chiếu vuông góc của {_norm_disp(e_id, all_names)} lên {_norm_disp(pl_id_a, all_names)}",
+                                    "display_label": h_lbl_new,
+                                    "type": "point3",
+                                    "render": "point_marker",
+                                    "origin": "derived",
+                                    "authoritative": False,
+                                    "producer": "angle_line_plane_projection_foot",
+                                    "depends": h_deps,
+                                    "dependency_edges": [{"source_id": d, "relation": "construction"} for d in h_deps],
+                                    "display_group": ["construction", "angle_witness"],
+                                    "formation_roles": ["CONSTRUCT_AUXILIARY_GEOMETRY"],
+                                    "visual_transform": {"translate": [0, 0, 0], "scale": 1},
+                                    "source": {
+                                        "provenance": "PRESENTATION_ANGLE_FOOT",
+                                        "proof_node_id": sup_node_id,
+                                        "producing_operation_id": "op.project_line_to_plane",
+                                    },
+                                    "computational_depends": h_deps,
+                                    "visible_prerequisites": h_deps,
+                                    "xyz": vec3_to_rational_list(h_vec),
+                                }
+                                scene_objs.append(h_pt_obj)
+                                included_ids.add(h_id)
+                                obj_map[h_id] = h_pt_obj
+                                seen_created.add(h_id)
+                                created_ray_ids.append(h_id)
+                                if h_id not in cumulative_visible:
+                                    cumulative_visible.append(h_id)
+                            v_s, e_s, h_s = _norm_disp(v_id, all_names), _norm_disp(e_id, all_names), _norm_disp(h_id, all_names)
                             pl_val_a = proof_graph.objects[pl_id_a].exact_value if (pl_id_a in proof_graph.objects and isinstance(proof_graph.objects[pl_id_a].exact_value, E.Plane3)) else frame.planes.get(pl_id_a)
                             in_pl_ids = [
                                 pid for pid, pval in sorted(points_rat_map.items())
@@ -4359,13 +4542,13 @@ def _infer_plan_method_label(
             ctx_aux = (dnodes[0].geometry_context or {}).get("inputs") or {}
             aux_pl = ctx_aux.get("plane") or (dnodes[0].input_object_ids[3] if len(dnodes[0].input_object_ids) > 3 else "")
             if ln and pl and aux_pl:
-                base_lbl = f"Chứng minh {sym(ln)} ⟂ {sym(pl)} qua mp phụ {sym(aux_pl)}"
+                base_lbl = f"Chứng minh {sym(ln)} ⊥ {sym(pl)} qua mp phụ {sym(aux_pl)}"
             elif ln and pl and l1 and l2:
-                base_lbl = f"Chứng minh {sym(ln)} ⟂ {sym(pl)} qua {sym(l1)}, {sym(l2)}"
+                base_lbl = f"Chứng minh {sym(ln)} ⊥ {sym(pl)} qua {sym(l1)}, {sym(l2)}"
             else:
                 base_lbl = "Chứng minh vuông góc bằng hai đường cắt nhau"
         elif ln and pl and l1 and l2:
-            base_lbl = f"Chứng minh {sym(ln)} ⟂ {sym(pl)} qua {sym(l1)}, {sym(l2)}"
+            base_lbl = f"Chứng minh {sym(ln)} ⊥ {sym(pl)} qua {sym(l1)}, {sym(l2)}"
         else:
             base_lbl = "Chứng minh vuông góc bằng hai đường cắt nhau"
     elif "op.project_point_to_plane" in ops and "op.project_point_to_line" in ops:
@@ -4448,9 +4631,131 @@ def _validate_and_cache_bundle_scene(
     return sc, val_rep, val_ms
 
 
+def _canon_plane_equation(plane_val: Any) -> tuple[str, ...] | None:
+    """Return sign- and scale-canonical `(nx, ny, nz, d)` rational tuple for `n·X + d = 0`."""
+    pt = getattr(plane_val, "point", None)
+    norm = getattr(plane_val, "normal", None)
+    if pt is None or norm is None:
+        return None
+    try:
+        from fractions import Fraction
+
+        nx, ny, nz = Fraction(norm.x), Fraction(norm.y), Fraction(norm.z)
+        px, py, pz = Fraction(pt.x), Fraction(pt.y), Fraction(pt.z)
+    except Exception:
+        return None
+    d = -(nx * px + ny * py + nz * pz)
+    lead = next((c for c in (nx, ny, nz) if c != 0), None)
+    if lead is None:
+        return None
+    return tuple(str(c / lead) for c in (nx, ny, nz, d))
+
+
+def _canonical_student_method_witness_key(
+    plan: Any,
+    scene3d: dict[str, Any],
+    proof_graph: ConstructionProofGraph,
+) -> tuple[Any, ...]:
+    """Canonical geometric witness signature collapsing isomorphic H/K twins while preserving distinct methods."""
+    goal_kinds = tuple(
+        sorted(
+            str((n.geometry_context or {}).get("goal_kind") or "")
+            for n in proof_graph.nodes
+            if n.node_type == "GOAL"
+        )
+    )
+    sc_objs = list(scene3d.get("objects") or ())
+    sc_by_id = {str(o.get("id") or ""): o for o in sc_objs if o.get("id")}
+    derived_pts = tuple(
+        sorted(
+            {
+                tuple(str(c) for c in (o.get("xyz") or ()))
+                for o in sc_objs
+                if o.get("type") == "point3" and o.get("origin") != "given" and o.get("xyz")
+            }
+        )
+    )
+    node_map = proof_graph.node_map()
+    _AUX_PLANE_OPS = {
+        "op.plane_through_line_parallel_line",
+        "op.plane_through_point_parallel_two_lines",
+        "op.plane_through_point_parallel_plane",
+        "op.plane_through_point_perp_line",
+        "op.polyhedron_plane_section",
+        "op.curved_solid_plane_section",
+    }
+    aux_planes_set: set[tuple[str, ...]] = set()
+    for pobj in proof_graph.objects.values():
+        if pobj.object_kind != "plane3":
+            continue
+        sup = node_map.get(pobj.supporting_node_id or "")
+        if sup is None or sup.producing_operation_id not in _AUX_PLANE_OPS:
+            continue
+        eq = _canon_plane_equation(pobj.exact_value)
+        if eq is not None:
+            aux_planes_set.add(eq)
+
+    ops_in_pg = {
+        n.producing_operation_id
+        for n in proof_graph.nodes
+        if n.producing_operation_id
+    }
+    strategy_tags: list[str] = []
+    if "op.common_perpendicular_skew_lines" in ops_in_pg:
+        strategy_tags.append("common_perp")
+    if ops_in_pg & {"op.plane_through_line_parallel_line", "op.plane_through_point_parallel_two_lines"}:
+        strategy_tags.append("skew_parallel_plane")
+    if "op.deduce_parallel_line_plane_transfer" in ops_in_pg:
+        strategy_tags.append("parallel_line_transfer")
+    if "op.line_parallel_through_point" in ops_in_pg:
+        strategy_tags.append("parallel_line_shift")
+    if ops_in_pg & {"op.circumscribed_sphere_polyhedron", "op.circumscribed_sphere_cone"}:
+        strategy_tags.append("circumscribed_sphere")
+    if "op.inscribed_sphere_polyhedron" in ops_in_pg:
+        strategy_tags.append("inscribed_sphere")
+    if "op.polyhedron_plane_section" in ops_in_pg:
+        strategy_tags.append("section_polyhedron")
+    if "op.curved_solid_plane_section" in ops_in_pg:
+        strategy_tags.append("section_curved")
+
+    angle_witnesses: list[tuple[Any, ...]] = []
+    for o in sc_objs:
+        if o.get("type") != "quantity":
+            continue
+        ann = o.get("annotation") or {}
+        gk = str(ann.get("goal_kind") or "")
+        if not gk.startswith("angle_"):
+            continue
+        pt_coords: set[tuple[str, ...]] = set()
+        for sid in (ann.get("subject_ids") or ()):
+            so = sc_by_id.get(str(sid))
+            if so is None:
+                continue
+            if so.get("type") == "point3" and so.get("xyz"):
+                pt_coords.add(tuple(str(c) for c in so["xyz"]))
+            elif so.get("type") == "segment3":
+                eps = so.get("endpoint_ids") or ()
+                for ep in eps:
+                    eo = sc_by_id.get(str(ep))
+                    if eo and eo.get("xyz"):
+                        pt_coords.add(tuple(str(c) for c in eo["xyz"]))
+        angle_witnesses.append((gk, tuple(sorted(pt_coords)), str(o.get("value") or "")))
+
+    return (
+        goal_kinds,
+        derived_pts,
+        tuple(sorted(aux_planes_set)),
+        tuple(sorted(strategy_tags)),
+        tuple(sorted(angle_witnesses)),
+        str(getattr(plan, "answer", "") or ""),
+    )
+
+
 def compile_multiplan_scene3d_bundle(
     frame: InitialGeometryFrame,
     plans: tuple[Any, ...],
+    *,
+    deduplicate_isomorphic: bool = False,
 ) -> dict[str, Any]:
     """Build multi-plan Scene3D response payload ready for `Scene3DExplorer.tsx` consumption."""
     plan_payloads = []
@@ -4500,15 +4805,31 @@ def compile_multiplan_scene3d_bundle(
     else:
         selected_indices = list(range(len(raw_entries)))
 
+    invalid_filtered_count = len(raw_entries) - len(selected_indices)
+    dedup_dropped = 0
+    if deduplicate_isomorphic and len(selected_indices) > 1:
+        seen_witness_keys: set[tuple[Any, ...]] = set()
+        deduped_indices: list[int] = []
+        for idx in selected_indices:
+            p, sc, *_ = raw_entries[idx]
+            wkey = _canonical_student_method_witness_key(p, sc, p.proof_graph)
+            if wkey in seen_witness_keys:
+                dedup_dropped += 1
+                continue
+            seen_witness_keys.add(wkey)
+            deduped_indices.append(idx)
+        selected_indices = deduped_indices
+
+    reindexed = (invalid_filtered_count > 0) or (dedup_dropped > 0)
     kept_plans = tuple(raw_entries[i][0] for i in selected_indices)
     for out_pos, orig_idx in enumerate(selected_indices):
         p, sc, val_rep, _val_ms, mlabel, alt_cls, aux_count, auth_steps = raw_entries[orig_idx]
         plan_payloads.append(
             {
-                "rank": out_pos + 1 if len(passing_indices) < len(raw_entries) else p.rank,
-                "label": f"Cách {out_pos + 1}" if len(passing_indices) < len(raw_entries) else f"Cách {p.rank}",
+                "rank": out_pos + 1 if reindexed else p.rank,
+                "label": f"Cách {out_pos + 1}" if reindexed else f"Cách {p.rank}",
                 "method_label": mlabel,
-                "alternative_method_classification": "primary_verified_method" if out_pos == 0 and selected_indices[0] != 0 else alt_cls,
+                "alternative_method_classification": "primary_verified_method" if out_pos == 0 else alt_cls,
                 "answer": p.answer,
                 "answers": dict(getattr(p, "answers", {"q1": p.answer})),
                 "auxiliary_count": aux_count,
@@ -4535,7 +4856,9 @@ def compile_multiplan_scene3d_bundle(
     return {
         "active_plan_index": 0,
         "plans_count": len(plan_payloads),
-        "filtered_invalid_plan_count": len(raw_entries) - len(selected_indices),
+        "raw_plans_count": len(raw_entries),
+        "deduplicated_isomorphic_count": dedup_dropped,
+        "filtered_invalid_plan_count": invalid_filtered_count,
         "plans": plan_payloads,
         "multiplan_validation": validation,
         "student_presentation_validation_summary": val_summaries,

@@ -903,9 +903,27 @@ export function isObjectActiveAtStepByContract(
   }
   if (Array.isArray(lc.active_windows)) {
     if (lc.active_windows.length === 0) return false;
-    return lc.active_windows.some(
-      (win) => Array.isArray(win) && win.length >= 2 && stepIndex >= Number(win[0]) && stepIndex <= Number(win[1]),
-    );
+    if (
+      lc.active_windows.some(
+        (win) => Array.isArray(win) && win.length >= 2 && stepIndex >= Number(win[0]) && stepIndex <= Number(win[1]),
+      )
+    ) {
+      return true;
+    }
+    // Persistent objects stay active when frontend step-split expands formation.steps beyond the initial last window.
+    if (lc.hide_after_step == null) {
+      const lastWin = lc.active_windows[lc.active_windows.length - 1];
+      const maxWinEnd = Array.isArray(lastWin) && lastWin.length >= 2 ? Number(lastWin[1]) : -1;
+      if (stepIndex > maxWinEnd) {
+        const fSteps = scene.formation?.steps ?? [];
+        const retiredLater = fSteps.some((st) => {
+          const sIdx = typeof st.step_index === "number" ? st.step_index : -1;
+          return sIdx > maxWinEnd && sIdx <= stepIndex && (st.retired_ids ?? []).includes(obj.id);
+        });
+        return !retiredLater;
+      }
+    }
+    return false;
   }
   const reappear = new Set<number>((lc.reappear_steps ?? []).map((x) => Number(x)));
   if (reappear.has(stepIndex)) return true;

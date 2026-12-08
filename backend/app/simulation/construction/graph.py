@@ -1624,19 +1624,21 @@ def _friendly_learner_text(
         l1 = inputs_dict.get("planar_line1") or (in_ids[1] if len(in_ids) > 1 else "")
         l2 = inputs_dict.get("planar_line2") or (in_ids[2] if len(in_ids) > 2 else "")
         pl = inputs_dict.get("plane") or (in_ids[3] if len(in_ids) > 3 else "")
-        return _normalize_vi_math_prose(f"Chứng minh {sym(ln)} ⟂ {sym(pl)} vì {sym(ln)} vuông góc với hai đường cắt nhau {sym(l1)} và {sym(l2)} cùng nằm trong {sym(pl)}.")
+        return _normalize_vi_math_prose(f"Chứng minh {sym(ln)} ⊥ {sym(pl)} qua {sym(l1)} và {sym(l2)}.")
 
     if op_id == "op.deduce_parallel_line_plane_transfer":
         ln = inputs_dict.get("line") or (in_ids[0] if len(in_ids) > 0 else "")
         pl = inputs_dict.get("plane") or (in_ids[1] if len(in_ids) > 1 else "")
         pt = inputs_dict.get("point") or (in_ids[2] if len(in_ids) > 2 else "")
-        return _normalize_vi_math_prose(f"Chứng minh {sym(ln)} ∥ {sym(pl)} để chuyển khoảng cách từ đường thẳng về khoảng cách từ điểm {sym(pt)} xuống {sym(pl)}.")
+        return _normalize_vi_math_prose(f"Chứng minh {sym(ln)} ∥ {sym(pl)} (điểm quy đổi {sym(pt)}).")
 
     if op_id == "op.deduce_planar_perp_from_perp_plane":
         pl_ln = inputs_dict.get("perp_line") or (in_ids[0] if len(in_ids) > 0 else "")
         in_pl = inputs_dict.get("line_in_plane") or (in_ids[1] if len(in_ids) > 1 else "")
         hp = inputs_dict.get("host_plane") or (in_ids[2] if len(in_ids) > 2 else "")
-        return _normalize_vi_math_prose(f"Suy ra {sym(in_pl)} ⟂ {sym(pl_ln)} do {sym(pl_ln)} vuông góc với toàn bộ mặt phẳng {sym(hp)} (định lý ba đường vuông góc).")
+        if hp:
+            return _normalize_vi_math_prose(f"Suy ra {sym(in_pl)} ⊥ {sym(pl_ln)}.")
+        return _normalize_vi_math_prose(f"Suy ra {sym(in_pl)} ⊥ {sym(pl_ln)}.")
 
     if op_id == "op.polyhedron_plane_section":
         pl = inputs_dict.get("plane") or (in_ids[1] if len(in_ids) > 1 else "")

@@ -116,8 +116,11 @@ def resolve_effective_display_length_unit(frame: InitialGeometryFrame) -> tuple[
     }
 
 
+_PHYSICAL_LENGTH_UNITS = frozenset({"cm", "dm", "mm", "m", "km"})
+
+
 def format_exact_length_sq(norm_sq: Fraction, raw_unit: str | None = "a") -> str:
-    """Format exact sqrt(norm_sq) in textbook Vietnamese style (e.g. '6a', 'a√2', '5'), zero float drift."""
+    """Format exact sqrt(norm_sq) in textbook Vietnamese style (e.g. 'a', 'a/2', '3a/2', '1cm', 'a√2', '5'), zero float drift."""
     if norm_sq <= 0:
         return "0"
     unit = _clean_unit(raw_unit)
@@ -134,9 +137,12 @@ def format_exact_length_sq(norm_sq: Fraction, raw_unit: str | None = "a") -> str
     g = math.gcd(k, d)
     num_c, den_c, rad = k // g, d // g, tmp
     if rad == 1:
-        if den_c == 1:
-            return f"{num_c}{unit}" if unit else str(num_c)
-        return f"{num_c}/{den_c}{unit}" if unit else f"{num_c}/{den_c}"
+        if not unit:
+            return str(num_c) if den_c == 1 else f"{num_c}/{den_c}"
+        if unit.lower() in _PHYSICAL_LENGTH_UNITS:
+            return f"{num_c}{unit}" if den_c == 1 else f"{num_c}/{den_c}{unit}"
+        coef = "" if num_c == 1 else str(num_c)
+        return f"{coef}{unit}" if den_c == 1 else f"{coef}{unit}/{den_c}"
     coef = "" if num_c == 1 else str(num_c)
     mid = f"{coef}{unit}√{rad}" if unit else f"{coef}√{rad}"
     return mid if den_c == 1 else f"{mid}/{den_c}"
@@ -484,7 +490,7 @@ def _format_base_given_phrase(
     if not has_prose_pt:
         return (
             f"Dựng {shape_vi} {base_sym}{ang_suffix}.",
-            "",
+            f"Đa giác {base_sym} xác định mặt phẳng đáy ban đầu cùng các đỉnh và cạnh cơ bản.",
         )
     if n == 4:
         e_sym_a, e_len_a = _pick_source_edge_from_group(
@@ -502,21 +508,27 @@ def _format_base_given_phrase(
         if shape_vi == "hình vuông":
             return (
                 f"Dựng hình vuông {base_sym} cạnh {e_len_a}.",
-                "",
+                "Đáy có bốn cạnh bằng nhau, hai đường chéo vuông góc nhau và bốn góc trong bằng 90°.",
             )
         if shape_vi == "hình thoi":
             return (
                 f"Dựng hình thoi {base_sym} cạnh {e_len_a}{ang_suffix}.",
-                "",
+                "Tứ giác có bốn cạnh bằng nhau, hai đường chéo cắt nhau tại trung điểm và vuông góc với nhau.",
             )
         if shape_vi == "hình chữ nhật":
             return (
                 f"Dựng hình chữ nhật {base_sym} với {e_sym_a} = {e_len_a}, {e_sym_b} = {e_len_b}.",
-                "",
+                "Tứ giác có bốn góc vuông 90° và các cặp cạnh đối song song bằng nhau.",
             )
+        if "bình hành" in shape_vi:
+            sub_4 = "Các cặp cạnh đối song song bằng nhau và hai đường chéo cắt nhau tại trung điểm mỗi đường."
+        elif "thang" in shape_vi:
+            sub_4 = "Tứ giác đáy có một cặp cạnh đối song song xác định mặt phẳng đáy của khối."
+        else:
+            sub_4 = f"Bốn đỉnh đồng phẳng tạo thành đa giác đáy {base_sym}."
         return (
             f"Dựng {shape_vi} {base_sym} với {e_sym_a} = {e_len_a}, {e_sym_b} = {e_len_b}{ang_suffix}.",
-            "",
+            sub_4,
         )
     if n == 3:
         sides_sq = [_metric_norm_sq(base_pts[(i + 1) % 3] - base_pts[i], chart) for i in range(3)]
@@ -524,7 +536,7 @@ def _format_base_given_phrase(
             s0 = format_exact_length_sq(sides_sq[0], unit)
             return (
                 f"Dựng tam giác đều {base_sym} cạnh {s0}.",
-                "",
+                "Ba cạnh của tam giác đáy bằng nhau và ba góc trong đều bằng 60°.",
             )
         if shape_vi in ("tam giác vuông", "tam giác vuông cân"):
             for k in range(3):
@@ -543,9 +555,14 @@ def _format_base_given_phrase(
                         pos2 = problem_text.find(s2)
                         if pos1 >= 0 and pos2 >= 0 and pos2 < pos1:
                             s1, l1, s2, l2 = s2, l2, s1, l1
+                    sub_rt = (
+                        f"Hai cạnh {s1} và {s2} vuông góc tại {vk} (90°) và bằng nhau nên hai góc nhọn bằng 45°."
+                        if shape_vi == "tam giác vuông cân"
+                        else f"Hai cạnh góc vuông {s1} và {s2} vuông góc nhau tại {vk} tạo góc 90°."
+                    )
                     return (
                         f"Dựng tam giác {base_sym} vuông tại {vk}, {s1} = {l1} và {s2} = {l2}.",
-                        "",
+                        sub_rt,
                     )
         # Filter redundant side lengths when source explicitly states two equal edges + interior angle (e.g. `EU = UV = 4dm, ∠EUV = 120°`)
         l_parts = [
@@ -561,11 +578,16 @@ def _format_base_given_phrase(
             if len(short_parts) == 2:
                 return (
                     f"Dựng tam giác cân {base_sym} ({', '.join(short_parts)}{ang_suffix}).",
-                    "",
+                    "Hai cạnh bên của tam giác cân bằng nhau và hai góc ở đáy bằng nhau.",
                 )
+        sub_tri = (
+            "Hai cạnh bên bằng nhau và hai góc kề đáy đối xứng bằng nhau."
+            if shape_vi == "tam giác cân"
+            else "Ba đỉnh không thẳng hàng nối với nhau tạo thành tam giác nằm trên mặt phẳng đáy."
+        )
         return (
             f"Dựng {shape_vi} {base_sym} ({', '.join(l_parts)}{ang_suffix}).",
-            "",
+            sub_tri,
         )
     return (
         f"Dựng đáy {base_sym} là {shape_vi}.",
@@ -853,7 +875,8 @@ def append_missing_source_planes_and_collect_init_steps(
                     action="CREATE",
                     roles=["CONSTRUCT_HEIGHT", "CONSTRUCT_LATERAL_BOUNDARY"],
                     text=f"Từ {foot_sym} dựng {apex_sym}{foot_sym} ⊥ ({base_sym}), {apex_sym}{foot_sym} = {h_len}.",
-                    subtitle="",
+                    subtitle=f"{apex_sym}{foot_sym} là chiều cao khối chóp xác định vị trí đỉnh {apex_sym} theo phương thẳng đứng trên đáy.",
+                    explanation=f"Vì {apex_sym}{foot_sym} ⊥ ({base_sym}) tại hình chiếu {foot_sym} nên {apex_sym}{foot_sym} vuông góc với mọi đường thẳng nằm trong ({base_sym}).",
                 )
                 rem_base_indices = [k for k in base_idx if k != perp_bi]
 
@@ -910,7 +933,7 @@ def append_missing_source_planes_and_collect_init_steps(
                 action="CREATE",
                 roles=["CONSTRUCT_LATERAL_BOUNDARY", "CLOSE_SOLID"],
                 text=close_text,
-                subtitle="",
+                subtitle=f"Các cạnh bên chung đỉnh {apex_sym} tạo thành các mặt tam giác bao quanh đáy ({base_sym}).",
             )
 
         elif topo is not None and topo["kind"] == "prism":
@@ -1009,7 +1032,16 @@ def append_missing_source_planes_and_collect_init_steps(
                 action="CREATE",
                 roles=["CONSTRUCT_HEIGHT", "CONSTRUCT_LATERAL_BOUNDARY"] if topo["is_right"] else ["CONSTRUCT_LATERAL_BOUNDARY"],
                 text=f"Dựng các cạnh bên {', '.join(lat_syms)} ({dir_note}{lat_dim_note}).",
-                subtitle="",
+                subtitle=(
+                    "Trong hình lăng trụ đứng, các cạnh bên bằng nhau và vuông góc hai đáy nên mỗi mặt bên là hình chữ nhật."
+                    if topo["is_right"]
+                    else "Mỗi cạnh bên nối một đỉnh đáy dưới với đỉnh tương ứng ở đáy trên, các mặt bên đều là hình bình hành."
+                ),
+                explanation=(
+                    "Theo tính chất lăng trụ đứng, các cạnh bên song song, bằng nhau và ⊥ mặt phẳng đáy."
+                    if topo["is_right"]
+                    else "Theo tính chất hình lăng trụ, các cạnh bên đôi một song song và có độ dài bằng nhau."
+                ),
             )
 
             top_seg_ids = _ensure_ring(top_idx, "Cạnh đáy trên")
@@ -1048,7 +1080,8 @@ def append_missing_source_planes_and_collect_init_steps(
                 action="CREATE",
                 roles=["CONSTRUCT_TRANSLATED_FACE", "CLOSE_SOLID"],
                 text=f"Dựng đáy trên {top_sym} song song và bằng đáy dưới {bot_sym}, hoàn thiện {topo['kind_vi']} {bot_sym}.{top_sym}.",
-                subtitle="",
+                subtitle=f"Mỗi đỉnh của {top_sym} là ảnh tịnh tiến của đỉnh đáy {bot_sym} qua các cạnh bên tương ứng.",
+                explanation=f"Do hai đáy {top_sym} và {bot_sym} song song và bằng nhau nên mọi cặp cạnh tương ứng trên hai đáy đều song song và bằng nhau.",
             )
 
     # ── Branch 2: Curved Solid Progressive Formation (Cone / Cylinder / Sphere) ──────────────────
@@ -1118,7 +1151,8 @@ def append_missing_source_planes_and_collect_init_steps(
                 if c_kind == "cylinder"
                 else f"Dựng đường tròn đáy tâm {ctr_sym}{r_note}."
             ),
-            subtitle="",
+            subtitle=f"Quỹ tích các điểm nằm trong mặt phẳng đáy cách tâm {ctr_sym} một khoảng không đổi bằng bán kính.",
+            explanation=f"Mọi điểm nằm trên vành tròn đáy đều có khoảng cách tới tâm {ctr_sym} bằng đúng bán kính đáy.",
         )
 
         # Axis & Top/Apex step
@@ -1173,7 +1207,14 @@ def append_missing_source_planes_and_collect_init_steps(
                 if c_kind == "cylinder"
                 else f"Dựng đường cao {top_sym}{ctr_sym} ⊥ đáy{h_note}."
             ),
-            subtitle="",
+            subtitle=(
+                f"Trục {ctr_sym}{top_sym} vuông góc hai đáy song song nối tâm {ctr_sym} và {top_sym}."
+                if c_kind == "cylinder"
+                else f"Đoạn thẳng nối đỉnh {top_sym} và tâm đáy {ctr_sym} là trục đối xứng của hình nón."
+            ),
+            explanation=(
+                f"Vì {ctr_sym}{top_sym} ⊥ mặt đáy tại tâm {ctr_sym} nên mọi mặt phẳng chứa trục đều vuông góc với mặt đáy."
+            ),
         )
 
         # Build the complete curved solid shell BEFORE introducing representative surface points or cutting planes
@@ -1188,7 +1229,11 @@ def append_missing_source_planes_and_collect_init_steps(
                 if c_kind == "cylinder"
                 else f"Hoàn thiện hình nón đỉnh {top_sym}, tâm đáy {ctr_sym}."
             ),
-            subtitle="",
+            subtitle=(
+                "Các đường sinh mặt xung quanh luôn song song trục và có độ dài bằng chiều cao hình trụ."
+                if c_kind == "cylinder"
+                else f"Các đường sinh nối đỉnh {top_sym} với đường tròn đáy có độ dài bằng nhau tạo thành mặt xung quanh."
+            ),
         )
 
         # Partition non-axis given points strictly by provenance:
@@ -1238,7 +1283,11 @@ def append_missing_source_planes_and_collect_init_steps(
                     if p_syms
                     else f"Xác định đường sinh liên hệ trên {(_SOLID_DISPLAY_NAMES.get(c_kind, 'khối tròn xoay')).lower()}."
                 ),
-                subtitle="",
+                subtitle=(
+                    f"Các điểm thuộc vành tròn đáy có khoảng cách tới {ctr_sym} bằng bán kính đáy."
+                    if p_syms
+                    else "Đường sinh nằm trên mặt xung quanh giúp xác định thiết diện hoặc góc nghiêng theo giả thiết."
+                ),
             )
 
         # Handle cutting planes with incident points (cone parallel cutting plane or cylinder parallel section)
@@ -1375,7 +1424,8 @@ def append_missing_source_planes_and_collect_init_steps(
                     action="CREATE",
                     roles=["CONSTRUCT_CUTTING_OBJECT"],
                     text=f"Dựng mặt phẳng cắt {pl_sym} ∥ {ctr_sym}{top_sym}, xác định {loc_clause}.",
-                    subtitle="",
+                    subtitle="Mặt phẳng song song với trục cắt mặt trụ theo thiết diện hình chữ nhật có hai cạnh là đường sinh.",
+                    explanation=f"Vì {pl_sym} ∥ trục {ctr_sym}{top_sym} nên {pl_sym} cắt hai đáy theo hai dây cung bằng nhau và cắt mặt xung quanh theo hai đường sinh song song trục.",
                 )
                 explicit_source_plane_ids.remove(pl_id)
                 continue
@@ -1620,7 +1670,8 @@ def append_missing_source_planes_and_collect_init_steps(
             action="INIT",
             roles=["CONSTRUCT_BASE", "CLOSE_SOLID"],
             text=f"Dựng mặt cầu (S) tâm {c_syms}{r_clause}.",
-            subtitle="",
+            subtitle=f"Tập hợp mọi điểm trong không gian có khoảng cách tới {c_syms} bằng đúng bán kính mặt cầu.",
+            explanation=f"Theo định nghĩa mặt cầu, mọi điểm thuộc (S) đều cách tâm {c_syms} một khoảng không đổi bằng bán kính.",
         )
 
     # Reveal any remaining GIVEN objects (explicit source planes like (P)/(Q), non-edge lines, segments)
@@ -1642,7 +1693,7 @@ def append_missing_source_planes_and_collect_init_steps(
             subtitle=(
                 f"Vì có vô số mặt phẳng qua trục, chọn một mặt phẳng đại diện {pl_sym}."
                 if has_cone
-                else ""
+                else f"Mặt phẳng {pl_sym} chứa các yếu tố cắt theo giả thiết để xác định giao tuyến."
             ),
         )
 
@@ -1666,7 +1717,7 @@ def append_missing_source_planes_and_collect_init_steps(
                     if pt_lbls
                     else "Xác định các đoạn thẳng bổ sung theo giả thiết."
                 ),
-                subtitle="",
+                subtitle="Bổ sung các yếu tố hình học liên quan trực tiếp đến giả thiết bài toán.",
             )
         for pl_id in left_planes:
             pl_sym = _norm_disp(pl_id, names)
@@ -1682,7 +1733,7 @@ def append_missing_source_planes_and_collect_init_steps(
                     if is_poly_face
                     else f"Dựng mặt phẳng cắt {pl_sym}."
                 ),
-                subtitle="",
+                subtitle=f"Sử dụng mặt phẳng {pl_sym} để xét quan hệ vuông góc, song song hoặc giao tuyến.",
             )
 
     if init_steps and init_steps[0]["action"] != "INIT":
@@ -3090,6 +3141,90 @@ def build_line_plane_angle_witness(
                     if best_pair is None or rk < best_pair[0]:
                         best_pair = (rk, e_id, h_id)
     if best_pair is None:
+        # Derive exact orthogonal projection foot H of elevated E onto plane when op.project_line_to_plane
+        # emitted only a verified line3 without a materialized point3 foot (fail closed via exact Kernel).
+        from app.simulation.geometry import kernel as K
+
+        def _line_matches(a: E.Line3, b: E.Line3) -> bool:
+            return (a.point - b.point).cross(a.direction) == zero_v and a.direction.cross(b.direction) == zero_v
+
+        def _plane_matches(a: E.Plane3, b: E.Plane3) -> bool:
+            return a.signed_eval(b.point) == 0 and a.normal.cross(b.normal) == zero_v
+
+        for proj_node in proof_graph.nodes:
+            if proj_node.verification_status != "VERIFIED" or proj_node.producing_operation_id != "op.project_line_to_plane":
+                continue
+            p_ctx = (proj_node.geometry_context or {}).get("inputs") or {}
+            p_in_ids = list(proj_node.input_object_ids or ())
+            in_ln_id = p_ctx.get("line") or (p_in_ids[0] if len(p_in_ids) > 0 else "")
+            in_pl_id = p_ctx.get("plane") or (p_in_ids[1] if len(p_in_ids) > 1 else "")
+            _, in_ln_val = _resolve_line_from_operand(in_ln_id, pts, proof_graph, frame)
+            _, in_pl_val = _resolve_plane_from_operand(in_pl_id, pts, proof_graph, frame)
+            if in_ln_val is None or in_pl_val is None:
+                continue
+            if not (_line_matches(in_ln_val, line_val) and _plane_matches(in_pl_val, plane_val)):
+                continue
+            proj_out_id = next(
+                (r for r in (proj_node.object_refs or ()) if r in proof_graph.objects and proof_graph.objects[r].object_kind == "line3"),
+                "",
+            )
+            proj_obj = proof_graph.objects.get(proj_out_id) if proj_out_id else None
+            proj_ln = proj_obj.exact_value if proj_obj is not None else None
+            if not isinstance(proj_ln, E.Line3):
+                continue
+            for cand_e_id in elevated_cands:
+                cand_e_vec = pts[cand_e_id]
+                with M.using(frame.chart_metric):
+                    cand_h_vec = K.project_point_onto_plane(cand_e_vec, plane_val)
+                    if (
+                        plane_val.signed_eval(cand_h_vec) != 0
+                        or (cand_h_vec - v_vec).is_zero()
+                        or (cand_e_vec - cand_h_vec).is_zero()
+                        or (cand_h_vec - proj_ln.point).cross(proj_ln.direction) != zero_v
+                        or M.plane_covector(cand_e_vec - cand_h_vec).cross(plane_val.normal) != zero_v
+                    ):
+                        continue
+                used_syms = (
+                    {str(v).strip() for v in names.values() if v}
+                    | set(frame.points.keys())
+                    | set(pts.keys())
+                )
+                h_sym = next((c for c in ("H", "H'", "H1", "H2", "H3", "K1", "K2") if c not in used_syms), "H9")
+                h_id_base = f"H_proj_{cand_e_id}"
+                h_id = h_id_base
+                idx_s = 1
+                while h_id in pts:
+                    h_id = f"{h_id_base}_{idx_s}"
+                    idx_s += 1
+                e_sym = _norm_disp(cand_e_id, names)
+                ang_sym = f"∠{e_sym}{v_sym}{h_sym}"
+                return {
+                    "goal_kind": "angle_line_plane",
+                    "degenerate_kind": None,
+                    "arc_expected": True,
+                    "line_id": line_id,
+                    "plane_id": plane_id,
+                    "vertex_id": v_id,
+                    "apex_id": v_id,
+                    "foot_id": v_id,
+                    "perp_foot_id": h_id,
+                    "tip1_id": cand_e_id,
+                    "tip2_id": h_id,
+                    "v_vec": v_vec,
+                    "e_vec": cand_e_vec,
+                    "h_vec": cand_h_vec,
+                    "is_obtuse": False,
+                    "angle_sym": ang_sym,
+                    "derived_foot_needed": True,
+                    "derived_foot_id": h_id,
+                    "derived_foot_label": h_sym,
+                    "derived_foot_vec": cand_h_vec,
+                    "supporting_projection_node_id": proj_node.node_id,
+                    "supporting_proj_line_id": proj_out_id,
+                    "learner_text": f"Xác định góc giữa {line_lbl} và {plane_lbl} là góc {ang_sym}.",
+                    "pedagogical_subtitle": f"{v_sym}{h_sym} là hình chiếu vuông góc của {v_sym}{e_sym} lên {plane_lbl} (vì {e_sym}{h_sym} ⊥ {plane_lbl} tại {h_sym}).",
+                    "justification_text": f"Vì {v_sym} = {line_lbl} ∩ {plane_lbl} và {e_sym}{h_sym} ⊥ {plane_lbl} tại {h_sym} nên {v_sym}{h_sym} là hình chiếu của {v_sym}{e_sym} trên {plane_lbl}; suy ra góc ({line_lbl}, {plane_lbl}) = {ang_sym}.",
+                }
         return None
     _, e_id, h_id = best_pair
     e_vec = pts[e_id]

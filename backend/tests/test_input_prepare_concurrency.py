@@ -14,7 +14,7 @@ def test_prepare_session_guard_does_not_block_transaction_cleanup(tmp_path, monk
     locker.commit()
     locker.execute("BEGIN EXCLUSIVE")
 
-    def guard(_token):
+    def guard(_token, _request=None):
         with sqlite3.connect(path, timeout=0.3) as connection:
             connection.execute("INSERT INTO sessions VALUES (1)")
         return JSONResponse(status_code=401, content={"reason_code": "session_required"})
@@ -27,7 +27,7 @@ def test_prepare_session_guard_does_not_block_transaction_cleanup(tmp_path, monk
             locker.commit()
 
         response, _ = await asyncio.gather(
-            main.input_prepare(main.InputPrepareBody(content="unused"), None),
+            main.input_prepare(main.InputPrepareBody(content="unused"), None, None),
             release_other_response_transaction(),
         )
         return response

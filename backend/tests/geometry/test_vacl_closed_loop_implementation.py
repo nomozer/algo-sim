@@ -545,9 +545,9 @@ def test_c2_and_c3_continual_trainer_and_orchestrator_crash_recovery(tmp_path: P
 
     assert orch1.check_trigger_readiness(disk_override_gib=4.0)["should_trigger"] is False
     orch1.pause()
-    assert orch1.check_trigger_readiness()["reason"] == "SCHEDULER_PAUSED"
+    assert orch1.check_trigger_readiness(disk_override_gib=50.0)["reason"] == "SCHEDULER_PAUSED"
     orch1.resume()
-    assert orch1.check_trigger_readiness()["should_trigger"] is True
+    assert orch1.check_trigger_readiness(disk_override_gib=50.0)["should_trigger"] is True
 
     c_pre = orch1.run_tick(independent_items=[], regression_items=[], simulated_crash_stage="before_training")
     assert c_pre["simulated_crash"] == "before_training"

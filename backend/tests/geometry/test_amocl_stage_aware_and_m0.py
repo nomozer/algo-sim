@@ -5,9 +5,12 @@ from __future__ import annotations
 from dataclasses import replace
 from fractions import Fraction
 import json
+import os
 from pathlib import Path
 import sys
 from typing import Any
+
+import pytest
 
 ROOT = Path(__file__).resolve().parents[3]
 BACKEND = ROOT / "backend"
@@ -26,8 +29,17 @@ from app.simulation.construction.operators import GoalSpec
 from app.simulation.geometry import exact as E
 from app.simulation.geometry import metric as M
 
-AGCI_SPLITS_PATH = Path(r"D:\tmp\axo-session2-advanced-construction\splits\agci_splits.json")
 HIST_MANIFEST_PATH = ROOT / "docs/evaluation/geometry/runs/deep-compositional-planning-geometry-failure-closure/manifests/historical_checkpoints_manifest.json"
+
+
+def _load_external_split(subdir: str, filename: str) -> dict[str, Any]:
+    root = os.environ.get("AXO_SESSION2_TMP_ROOT", "").strip()
+    if not root:
+        pytest.skip("Set AXO_SESSION2_TMP_ROOT to run external SS2 split tests")
+    path = Path(root) / subdir / "splits" / filename
+    if not path.is_file():
+        pytest.skip(f"External SS2 split not found: {path}")
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def _budget_deep(max_plans: int = 3) -> SearchBudget:
@@ -42,7 +54,7 @@ def _budget_deep(max_plans: int = 3) -> SearchBudget:
 
 
 def _find_multiplan_dev_item(planner: DynamicConstructionPlanner) -> tuple[dict[str, Any], Any]:
-    splits = json.loads(AGCI_SPLITS_PATH.read_text(encoding="utf-8"))
+    splits = _load_external_split("axo-session2-advanced-construction", "agci_splits.json")
     budget = _budget_deep(3)
     for sp in splits["agci_dev"]:
         it = BG.hydrate_agci_spec(sp)
@@ -52,6 +64,7 @@ def _find_multiplan_dev_item(planner: DynamicConstructionPlanner) -> tuple[dict[
     raise AssertionError("No multi-plan item found in agci_dev")
 
 
+@pytest.mark.external_evidence
 def test_continuation_checkpoint_and_m0_equivalence() -> None:
     planner = DynamicConstructionPlanner(mode="v2")
     budget = _budget_deep(3)
@@ -101,9 +114,9 @@ def test_stage_b_switch_rekeys_and_never_sums_cross_schema_scores() -> None:
     assert sa_guide.calls == sa_guide.stage_a_calls + sa_guide.stage_b_calls
 
 
+@pytest.mark.external_evidence
 def test_objective_aware_m0_selector_zero_plan_loss_on_dcp_fresh_dcomp() -> None:
-    fresh_path = Path(r"D:\tmp\axo-session2-deep-compositional\splits\dcp_fresh_eval.json")
-    fresh = json.loads(fresh_path.read_text(encoding="utf-8"))
+    fresh = _load_external_split("axo-session2-deep-compositional", "dcp_fresh_eval.json")
     planner = DynamicConstructionPlanner(mode="v2")
     for sp in fresh["strata"]["dcp_fresh_deep_prereq"]:
         if not sp["problem_id"].startswith("DCP_FRESH_DCOMP_"):
@@ -115,8 +128,9 @@ def test_objective_aware_m0_selector_zero_plan_loss_on_dcp_fresh_dcomp() -> None
         assert r_sel.status == "GOAL_VERIFIED" and len(r_sel.plans) >= 1
 
 
+@pytest.mark.external_evidence
 def test_deferred_pending_contradiction_distinguished_from_budget_exhaustion() -> None:
-    splits = json.loads(AGCI_SPLITS_PATH.read_text(encoding="utf-8"))
+    splits = _load_external_split("axo-session2-advanced-construction", "agci_splits.json")
     base_it = BG.hydrate_agci_spec(splits["agci_dev"][0])
     pts_keys = sorted(base_it["frame"].points.keys())
     a, b = pts_keys[0], pts_keys[1]

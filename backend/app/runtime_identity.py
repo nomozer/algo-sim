@@ -184,6 +184,41 @@ def skill_fingerprint() -> dict:
     }
 
 
+def _presentation_surface_hash() -> str:
+    """Content-only hash of student presentation copy, canonical method dedup, and bridge versions."""
+    from pathlib import Path
+    import app.simulation.construction as construction_mod
+    from app.simulation.construction import (
+        educational_presentation as ep,
+        graph as cg,
+        integration as ci,
+        presentation_adapter as pa,
+    )
+
+    payload = {
+        "scene3d_bridge_version": construction_mod.SCENE3D_BRIDGE_VERSION,
+        "presentation_validator_version": construction_mod.PRESENTATION_VALIDATOR_VERSION,
+        "educational_presentation": _bam(Path(ep.__file__).read_text(encoding="utf-8")),
+        "presentation_adapter": _bam(Path(pa.__file__).read_text(encoding="utf-8")),
+        "construction_graph": _bam(Path(cg.__file__).read_text(encoding="utf-8")),
+        "construction_integration": _bam(Path(ci.__file__).read_text(encoding="utf-8")),
+    }
+    return _bam(json.dumps(payload, ensure_ascii=False, sort_keys=True))
+
+
+def _role_projection_surface_hash() -> str:
+    """Content-only hash of server-side F6 role projection policy & sanitizers."""
+    from pathlib import Path
+    import app.ai.response_projection as rp
+
+    payload = {
+        "student_projection_version": rp.STUDENT_PROJECTION_VERSION,
+        "answer_disclosure_policy_student": rp.ANSWER_DISCLOSURE_POLICY_STUDENT,
+        "response_projection": _bam(Path(rp.__file__).read_text(encoding="utf-8")),
+    }
+    return _bam(json.dumps(payload, ensure_ascii=False, sort_keys=True))
+
+
 def semantic_environment_fingerprint() -> dict:
     """MÔI TRƯỜNG SINH NGỮ NGHĨA — mọi đầu vào TĨNH quyết định nghĩa của một
     envelope, gom thành một vân tay.
@@ -257,6 +292,7 @@ def semantic_environment_fingerprint() -> dict:
 
     dyn_surface: dict[str, str] = {"mode": "off", "advisor_mode": "off", "integration_version": "none"}
     try:
+        import app.simulation.construction as construction_mod
         from app.simulation.construction.integration import (
             INTEGRATION_ADAPTER_VERSION,
             resolve_dynamic_construction_mode,
@@ -281,6 +317,8 @@ def semantic_environment_fingerprint() -> dict:
             "trained_policy_identity": trained_policy_cache_identity() if eff_dyn_mode != "off" else "",
             "integration_version": INTEGRATION_ADAPTER_VERSION,
             "operator_contract_hash": operator_contract_hash(),
+            "scene3d_bridge_version": construction_mod.SCENE3D_BRIDGE_VERSION,
+            "presentation_validator_version": construction_mod.PRESENTATION_VALIDATOR_VERSION,
         }
     except ImportError:
         pass
@@ -310,6 +348,8 @@ def semantic_environment_fingerprint() -> dict:
         "typed_fact_next_surface": typed_fact_next_surface_fingerprint(),
         "model1_semantic_fingerprint": m1_semantic_fp,
         "dynamic_construction_surface": _bam_json(dyn_surface),
+        "presentation_surface": _presentation_surface_hash(),
+        "role_projection_surface": _role_projection_surface_hash(),
         "hybrid_route_surface": _bam_json(hybrid_surface),
     }
 
@@ -328,20 +368,21 @@ def _resolve_subject_code_identity() -> dict[str, Any]:
     backend_dir = Path(__file__).resolve().parents[1]
     repo_root = backend_dir.parent
     git_sha = str(os.getenv("ALGOSIM_GIT_SHA") or "").strip()
+    local_git_sha = ""
     git_tree = str(os.getenv("ALGOSIM_BACKEND_TREE_SHA") or "").strip()
     build_ts = str(os.getenv("ALGOSIM_BUILD_TIME") or "").strip()
     frontend_hash = str(os.getenv("ALGOSIM_FRONTEND_BUILD_SHA") or "").strip()
 
-    if (not git_sha or git_sha.lower() == "unknown") and (repo_root / ".git").exists():
+    if (repo_root / ".git").exists():
         try:
-            git_sha = subprocess.check_output(
+            local_git_sha = subprocess.check_output(
                 ["git", "-C", str(repo_root), "rev-parse", "HEAD"],
                 text=True,
                 stderr=subprocess.DEVNULL,
                 timeout=1.5,
             ).strip()
         except Exception:
-            git_sha = ""
+            local_git_sha = ""
     if (not git_tree or git_tree.lower() == "unknown") and (repo_root / ".git").exists():
         try:
             git_tree = subprocess.check_output(
@@ -389,7 +430,8 @@ def _resolve_subject_code_identity() -> dict[str, Any]:
             frontend_hash = "not_built"
 
     return {
-        "git_sha": git_sha or f"worktree:{app_tree_sha[:12]}",
+        "git_sha": git_sha if (git_sha and git_sha.lower() != "unknown") else "unknown",
+        "source_git_sha": local_git_sha or f"worktree:{app_tree_sha[:12]}",
         "backend_git_tree_sha": git_tree or "no_git_tree",
         "backend_app_tree_sha256": app_tree_sha,
         "frontend_build_identity": frontend_hash,

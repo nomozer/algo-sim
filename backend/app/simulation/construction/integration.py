@@ -258,11 +258,13 @@ def _hook_work(
     rep = verify_full_proof_and_scene(best.proof_graph, bridge_res.frame.chart_metric, scene3d=scene3d, strict_node_replay=True)
     if not rep.passed:
         return {"status": "SKIPPED", "reason_code": rep.failure_code or "VERIFICATION_FAILED"}
-    bundle = compile_multiplan_scene3d_bundle(bridge_res.frame, res.plans)
+    bundle = compile_multiplan_scene3d_bundle(bridge_res.frame, res.plans, deduplicate_isomorphic=True)
     if not bundle["multiplan_validation"]["valid"]:
         return {"status": "SKIPPED", "reason_code": "SCENE3D_CONTINUITY_FAILED"}
     dc_meta: dict[str, Any] = {
         "plans_count": bundle["plans_count"],
+        "raw_plans_count": bundle.get("raw_plans_count", len(res.plans)),
+        "deduplicated_isomorphic_count": bundle.get("deduplicated_isomorphic_count", 0),
         "proof_graph_id": best.proof_graph.graph_id,
         "planner_version": res.planner_version,
         "search_engine": res.telemetry.get("search_engine", "legacy"),
@@ -733,7 +735,7 @@ def analyze_text_with_dynamic_construction(
             "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 3),
         }
 
-    bundle = compile_multiplan_scene3d_bundle(bridge_res.frame, res.plans)
+    bundle = compile_multiplan_scene3d_bundle(bridge_res.frame, res.plans, deduplicate_isomorphic=True)
     if not bundle["multiplan_validation"]["valid"]:
         return {
             "schema_version": "dynamic-construction-analyze-text/1",
@@ -771,6 +773,8 @@ def analyze_text_with_dynamic_construction(
             "answer": best.answer,
             "answers": dict(best.answers),
             "plans_count": bundle["plans_count"],
+            "raw_plans_count": bundle.get("raw_plans_count", len(res.plans)),
+            "deduplicated_isomorphic_count": bundle.get("deduplicated_isomorphic_count", 0),
             "proof_graph_id": best.proof_graph.graph_id,
         }
         schema_ver = resp_a4.get("schema_version") or "hybrid-route-d-simulation/4"
@@ -815,6 +819,8 @@ def analyze_text_with_dynamic_construction(
                 "answer": best.answer,
                 "answers": dict(best.answers),
                 "plans_count": bundle["plans_count"],
+                "raw_plans_count": bundle.get("raw_plans_count", len(res.plans)),
+                "deduplicated_isomorphic_count": bundle.get("deduplicated_isomorphic_count", 0),
                 "proof_graph_id": best.proof_graph.graph_id,
             },
         }

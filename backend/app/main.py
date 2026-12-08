@@ -1878,7 +1878,13 @@ async def analyze(body: AnalyzeBody, request: Request, algosim_session: str | No
         if isinstance(audience, tuple):
             return _analysis_access_response(audience, request=request)
     else:
-        audience = await run_in_threadpool(resolve_audience_for_session, algosim_session, session_factory=SessionLocal)
+        bg_meta = _analyze_bg_meta.get()
+        cached_aud = bg_meta.get("audience") if bg_meta else None
+        audience = (
+            cached_aud
+            if cached_aud in ("student", "internal")
+            else await run_in_threadpool(resolve_audience_for_session, algosim_session, session_factory=SessionLocal)
+        )
     if audience == "internal":
         return result
     payload = project_api_response_for_role(json.loads(result.body), audience=audience)
@@ -1932,6 +1938,7 @@ async def _analyze_counted(
     if bg_meta is not None:
         bg_meta["user_id"] = res.user_id
         bg_meta["role"] = res.role
+        bg_meta["audience"] = res.audience
     served = False
     try:
         resp = await _analyze_once(body, algosim_session)

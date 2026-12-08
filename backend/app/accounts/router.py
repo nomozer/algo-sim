@@ -780,6 +780,7 @@ class UsageReservation:
     usage_date: str = ""
     user_id: int | None = None
     role: str = "guest"
+    audience: str = "student"
 
 
 def _upd(db, stmt):
@@ -915,6 +916,13 @@ def reserve_analysis_usage(
             refused = (402, {"error": "Em đã dùng hết lượt mô phỏng thử. Đăng nhập để tiếp tục thực hành.",
                              "reason_code": "guest_trial_exhausted"})
 
+        from app.ai.response_projection import resolve_audience_for_role
+
+        resolved_audience = resolve_audience_for_role(
+            resolved_role,
+            account_status=(getattr(meta_row, "status", None) if meta_row is not None else "active"),
+            must_change_password=bool(getattr(user, "must_change_password", False)) if user is not None else False,
+        )
         scope = f"{subject}:{subject_id}"
         has_client_key = bool(attempt_key)
         key = attempt_key or f"unkeyed-{uuid.uuid4().hex}"
@@ -927,8 +935,10 @@ def reserve_analysis_usage(
                 else None
             )
             if row is not None and row.state in ("reserved", "charged"):
+                row_id = int(row.id)
+                row_date = str(row.usage_date)
                 db.commit()
-                return UsageReservation(row.id, subject, subject_id, row.usage_date, resolved_uid, resolved_role)
+                return UsageReservation(row_id, subject, subject_id, row_date, resolved_uid, resolved_role, resolved_audience)
             if not _reserve_counter(db, subject, subject_id, limit, today, now):
                 db.rollback()
                 return refused
@@ -944,8 +954,9 @@ def reserve_analysis_usage(
                     db.rollback()
                     has_client_key = True
                     continue
+                row_id = int(row.id)
                 db.commit()
-                return UsageReservation(row.id, subject, subject_id, today, resolved_uid, resolved_role)
+                return UsageReservation(row_id, subject, subject_id, today, resolved_uid, resolved_role, resolved_audience)
             except IntegrityError:
                 db.rollback()         # a concurrent request of the SAME attempt won: reuse its reservation
                 has_client_key = True
