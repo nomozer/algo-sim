@@ -508,7 +508,7 @@ def _format_base_given_phrase(
         if shape_vi == "hình vuông":
             return (
                 f"Dựng hình vuông {base_sym} cạnh {e_len_a}.",
-                "Đáy có bốn cạnh bằng nhau, hai đường chéo vuông góc nhau và bốn góc trong bằng 90°.",
+                "Đáy có bốn cạnh bằng nhau, hai đường chéo vuông góc nhau và bốn góc trong đều là góc vuông.",
             )
         if shape_vi == "hình thoi":
             return (
@@ -518,7 +518,7 @@ def _format_base_given_phrase(
         if shape_vi == "hình chữ nhật":
             return (
                 f"Dựng hình chữ nhật {base_sym} với {e_sym_a} = {e_len_a}, {e_sym_b} = {e_len_b}.",
-                "Tứ giác có bốn góc vuông 90° và các cặp cạnh đối song song bằng nhau.",
+                "Tứ giác có bốn góc vuông và các cặp cạnh đối song song bằng nhau.",
             )
         if "bình hành" in shape_vi:
             sub_4 = "Các cặp cạnh đối song song bằng nhau và hai đường chéo cắt nhau tại trung điểm mỗi đường."
@@ -536,7 +536,7 @@ def _format_base_given_phrase(
             s0 = format_exact_length_sq(sides_sq[0], unit)
             return (
                 f"Dựng tam giác đều {base_sym} cạnh {s0}.",
-                "Ba cạnh của tam giác đáy bằng nhau và ba góc trong đều bằng 60°.",
+                "Ba cạnh của tam giác đáy bằng nhau và ba góc trong bằng nhau.",
             )
         if shape_vi in ("tam giác vuông", "tam giác vuông cân"):
             for k in range(3):
@@ -556,9 +556,9 @@ def _format_base_given_phrase(
                         if pos1 >= 0 and pos2 >= 0 and pos2 < pos1:
                             s1, l1, s2, l2 = s2, l2, s1, l1
                     sub_rt = (
-                        f"Hai cạnh {s1} và {s2} vuông góc tại {vk} (90°) và bằng nhau nên hai góc nhọn bằng 45°."
+                        f"Hai cạnh {s1} và {s2} bằng nhau và vuông góc với nhau tại {vk}."
                         if shape_vi == "tam giác vuông cân"
-                        else f"Hai cạnh góc vuông {s1} và {s2} vuông góc nhau tại {vk} tạo góc 90°."
+                        else f"Hai cạnh góc vuông {s1} và {s2} vuông góc với nhau tại {vk}."
                     )
                     return (
                         f"Dựng tam giác {base_sym} vuông tại {vk}, {s1} = {l1} và {s2} = {l2}.",
