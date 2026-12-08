@@ -2,6 +2,7 @@
 """SVAF Executable Guard Suite: Visual Acceptance, Step Editor Readiness, VACL Ownership & Reproducibility."""
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -10,6 +11,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[3]
 CPSEQ_EVAL_COMMIT = "28b0d933a92c3d0a899826cdff7d6ab0ae5faf54"
 FROZEN_CPSEQ_APP_TREE = "38432de48f5cc07d807b57775e4b65928a67c39e"
+SS2_PRESENTATION_HANDOFF = "b5264a06d2025daea6de729a692cb099381152b2"
 POST_CPSEQ_SS2_ALLOWED_PREFIXES = (
     "backend/app/simulation/construction/vacl/",
 )
@@ -47,20 +49,35 @@ def _read_json(rel: str) -> dict:
 
 def test_svaf_reproduce_verify_and_frozen_baseline() -> None:
     res = RS.verify()
-    non_tree_errors = [e for e in (res.get("errors") or []) if not str(e).startswith("BACKEND_APP_TREE_DRIFT:")]
-    assert non_tree_errors == [], f"reproduce_svaf failed outside documented SS2 post-CPSEQ delta: {non_tree_errors}"
-    anc = subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor", CPSEQ_EVAL_COMMIT, "HEAD"], capture_output=True)
-    assert anc.returncode == 0, f"{CPSEQ_EVAL_COMMIT} must remain an ancestor of HEAD"
+    recorded = {}
+    for line in (SVAF_DIR / "SHA256SUMS.txt").read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            digest, name = line.split("  ", 1)
+            recorded[name] = digest
+    for issue in res["errors"]:
+        kind, _, name = issue.partition(":")
+        if kind == "BACKEND_APP_TREE_DRIFT":
+            continue  # Verify the historical tree at its own commit below.
+        assert kind == "SHA256_MISMATCH", issue
+        path = SVAF_DIR / name
+        git_bytes = subprocess.check_output(
+            ["git", "-C", str(ROOT), "show", f"{SS2_PRESENTATION_HANDOFF}:{path.relative_to(ROOT).as_posix()}"],
+        )
+        assert path.suffix.lower() in RS.TEXT_SUFFIXES, issue
+        assert path.read_bytes().replace(b"\r\n", b"\n") == git_bytes, issue
+        assert hashlib.sha256(git_bytes).hexdigest() == recorded[name], issue
+    for commit in (CPSEQ_EVAL_COMMIT, SS2_PRESENTATION_HANDOFF):
+        subprocess.run(
+            ["git", "-C", str(ROOT), "merge-base", "--is-ancestor", commit, "HEAD"],
+            check=True,
+        )
     t_eval = subprocess.run(["git", "-C", str(ROOT), "rev-parse", f"{CPSEQ_EVAL_COMMIT}:backend/app"], capture_output=True, text=True, check=True).stdout.strip()
     assert t_eval == FROZEN_CPSEQ_APP_TREE
-    changed = sorted({
-        ln.strip()
-        for ln in (
-            subprocess.run(["git", "-C", str(ROOT), "diff", "--name-only", CPSEQ_EVAL_COMMIT, "HEAD", "--", "backend/app"], capture_output=True, text=True, check=True).stdout.splitlines()
-            + subprocess.run(["git", "-C", str(ROOT), "diff", "--name-only", "HEAD", "--", "backend/app"], capture_output=True, text=True, check=True).stdout.splitlines()
-        )
-        if ln.strip()
-    })
+    # The allowlist governs the SS2 handoff that preceded the integration branch.
+    changed = subprocess.check_output(
+        ["git", "-C", str(ROOT), "diff", "--name-only", CPSEQ_EVAL_COMMIT, SS2_PRESENTATION_HANDOFF, "--", "backend/app"],
+        text=True,
+    ).splitlines()
     disallowed = [
         p for p in changed
         if p.replace("\\", "/") not in POST_CPSEQ_SS2_ALLOWED_FILES

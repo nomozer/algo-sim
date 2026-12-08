@@ -7,11 +7,13 @@ from datetime import datetime, timezone
 import hashlib
 import json
 from pathlib import Path
+import re
 import time
 from typing import Any
 import uuid
 
 from .. import policy as P
+from ..educational_presentation import _edge_len_str
 from ..planner import DynamicConstructionPlanner, SearchBudget, _compute_heuristic
 from ..presentation_adapter import (
     compile_multiplan_scene3d_bundle,
@@ -82,6 +84,42 @@ def _answer_str(best_plan: Any) -> str:
         v = ans[k]
         parts.append(str(v.get("text") if isinstance(v, dict) else v))
     return "|".join(parts)
+
+
+def _verified_compact_box_premises(item: dict[str, Any], frame: InitialGeometryFrame) -> tuple[str, ...]:
+    """Resolve labelled dimension tuples in the historical synthetic fixture format."""
+    spec = item.get("spec") or {}
+    if spec.get("spec_kind") not in {"agci_custom", "custom_frame"}:
+        return ()
+    solid = (spec.get("custom_frame") or {}).get("solid_spec") or {}
+    base, top = solid.get("base_vertices") or (), solid.get("top_vertices") or ()
+    name = solid.get("solid_name")
+    if solid.get("solid_type") != "prism" or solid.get("right") is not True or not name:
+        return ()
+    if len(base) != 4 or len(top) != 4 or not all(v in frame.points for v in (*base, *top)):
+        return ()
+    match = re.match(
+        rf"\s*hình\s+hộp\s+chữ\s+nhật\s+{re.escape(name)}\s*\(\s*([^\s,()]+)\s*,"
+        r"\s*([^\s,()]+)\s*,\s*([^\s,()]+)\s*\)",
+        frame.problem_text,
+        re.IGNORECASE,
+    )
+    if not match:
+        return ()
+
+    axis_edges = (
+        ((base[0], base[1]), (base[2], base[3]), (top[0], top[1]), (top[2], top[3])),
+        ((base[1], base[2]), (base[3], base[0]), (top[1], top[2]), (top[3], top[0])),
+        tuple(zip(base, top)),
+    )
+    premises = []
+    scopes = (f"Hình chữ nhật {''.join(base)}",) * 2 + ("Cạnh bên",)
+    for edges, value, scope in zip(axis_edges, match.groups(), scopes):
+        for u, v in edges:
+            if _edge_len_str(frame.points[u], frame.points[v], frame.chart_metric, frame.length_unit) != value:
+                return ()
+            premises.extend((f"{scope} có cạnh {u}{v} = {value}.", f"{scope} có cạnh {v}{u} = {value}."))
+    return tuple(premises)
 
 
 def run_policy_on_cohort(
@@ -181,7 +219,7 @@ def run_policy_on_cohort(
             la = validate_projected_student_bundle(
                 stud,
                 target_answers=target_ans,
-                given_texts=(fr.problem_text,),
+                given_texts=(fr.problem_text, *_verified_compact_box_premises(it, fr)),
             )
             zero_leak_tot += 1
             if la.get("valid"):

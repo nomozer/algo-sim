@@ -1846,15 +1846,6 @@ async def _analyze_hybrid_route(
             **out_response,
             "local_ai_ux": build_local_ai_ux_descriptor(status_code=200, body=out_response, local_only=True),
         }
-    if isinstance(out_response, dict):
-        from starlette.concurrency import run_in_threadpool as _rtp
-        from app.ai.response_projection import (
-            project_api_response_for_role as _project_api_response_for_role,
-            resolve_audience_for_session as _resolve_audience_for_session,
-        )
-
-        audience = await _rtp(_resolve_audience_for_session, algosim_session, session_factory=SessionLocal)
-        out_response = _project_api_response_for_role(out_response, audience=audience)
     return JSONResponse(
         content=out_response,
         headers={"Cache-Control": "no-store, private", "Vary": "Cookie", "X-Algosim-Cache": state},
@@ -1863,12 +1854,29 @@ async def _analyze_hybrid_route(
 
 @app.post("/api/analyze")
 async def analyze(body: AnalyzeBody, request: Request, algosim_session: str | None = Cookie(default=None)):
-    """Điểm vào sản phẩm chính thức: đề bài tiếng Việt -> Hybrid `/4` (`Scene3D` + dựng hình từng bước + lời giải + đáp số chính xác).
-    Cổng lượt dùng thử đứng trước mọi khâu xử lý khác — sau cổng idempotency (`app/idempotency.py`): một lượt đã
-    phục vụ được phát lại nguyên văn, không tiêu lượt lần hai."""
+    """Phục vụ một lượt Hybrid `/4` và áp dụng quyền hiện hành cho từng response."""
     key = request.headers.get(idempotency.HEADER)
-    return await idempotency.run_once(key, algosim_session, body.model_dump_json(),
-                                      lambda: _analyze_counted(body, algosim_session, key, request=request))
+    result = await idempotency.run_once(
+        key, algosim_session, body.model_dump_json(),
+        lambda: _analyze_counted(body, algosim_session, key, request=request),
+    )
+    if result.status_code != 200:
+        return result
+
+    from starlette.concurrency import run_in_threadpool
+    from app.ai.response_projection import project_api_response_for_role, resolve_audience_for_session
+
+    # Idempotency stores the canonical result. Resolve permissions for both fresh responses and replays.
+    audience = await run_in_threadpool(resolve_audience_for_session, algosim_session, session_factory=SessionLocal)
+    if audience == "internal":
+        return result
+    payload = project_api_response_for_role(json.loads(result.body), audience=audience)
+    projected = JSONResponse(content=payload, background=result.background)
+    content_length = projected.headers["content-length"].encode("ascii")
+    projected.raw_headers = [
+        (name, value) for name, value in result.raw_headers if name != b"content-length"
+    ] + [(b"content-length", content_length)]
+    return projected
 
 
 def _served(resp: Any) -> bool:

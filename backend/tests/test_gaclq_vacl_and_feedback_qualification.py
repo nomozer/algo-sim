@@ -45,6 +45,7 @@ from app.simulation.construction.vacl.edit_bridge import (  # noqa: E402
 )
 from app.simulation.construction.vacl.evaluator import (  # noqa: E402
     PreregisteredEvaluationPolicy,
+    _verified_compact_box_premises,
     evaluate_champion_vs_challenger,
 )
 from app.simulation.construction.vacl.orchestrator import (  # noqa: E402
@@ -69,6 +70,33 @@ from app.simulation.geometry_functions import feedback_dataset as FD, step_edito
 REL98_PATH = BACKEND_DIR / P.UNIFIED_REL98_MODEL2_POLICY_PATH
 FROZEN_REL98_FILE_SHA256 = "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580"
 FROZEN_REL98_WEIGHTS_SHA256 = "3417fb2678a680d945e5b121e6b9a0455e6a63832c73aaff55b46b8d2a4b6bca"
+
+
+def test_h6_checks_compact_fixture_dimensions_against_their_exact_edge_bindings() -> None:
+    from build_agci_benchmark_corpus import _rect_prism, hydrate_agci_spec
+    from app.simulation.construction.presentation_adapter import _build_answer_leak_scanner
+
+    spec = _rect_prism(
+        "test-box", "test", 7, 11, 13, 0, 0, [], "test",
+        problem_text_vi="Hình hộp chữ nhật PQRS.P'Q'R'S' (7a, 11a, 13a); tính khoảng cách hai đáy.",
+    )
+    item = hydrate_agci_spec(spec)
+    frame = item["frame"]
+    premises = _verified_compact_box_premises(item, frame)
+    assert "Hình chữ nhật PQRS có cạnh QR = 11a." in premises
+    assert "Cạnh bên có cạnh QQ' = 13a." in premises
+    assert not _verified_compact_box_premises(
+        item, _dc_replace(frame, problem_text=frame.problem_text.replace("7a, 11a", "11a, 7a"))
+    )
+
+    scan = _build_answer_leak_scanner(("11a", "13a"), (frame.problem_text, *premises))["scan_text"]
+    violations: list[str] = []
+    scan("base", "Dựng hình chữ nhật PQRS với QR = 11a.", out_issues=violations)
+    scan("height", "Dựng cạnh bên (vuông góc với đáy, QQ' = 13a).", out_issues=violations)
+    assert not violations
+    scan("other edge", "PQ = 11a.", out_issues=violations)
+    scan("goal", "QR = 11a.", is_final_or_goal_step=True, out_issues=violations)
+    assert len(violations) == 2
 
 
 def _editable_step_ids(ctx: Any) -> list[str]:

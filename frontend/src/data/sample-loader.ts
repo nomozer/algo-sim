@@ -5,7 +5,7 @@
  * Chỉ tải khi người dùng mở một bài mẫu hoặc khôi phục `scene3d` thiếu từ lịch sử.
  * Tuyệt đối không nằm trong dependency graph khởi động của Landing hay App Shell.
  */
-import { normalizeOfficialSampleSemanticContract, type Scene3D } from "../simulations/domains/geometry/scene3d-model";
+import type { Scene3D } from "../simulations/domains/geometry/scene3d-model";
 import {
   attachProblemContextToScene,
   normalizeCylinderEnvelopeTitle,
@@ -35,10 +35,11 @@ interface RawSampleFile {
   samples: RawGeometrySample[];
 }
 
-function hydrateRawSamples(
+async function hydrateRawSamples(
   samples: readonly RawGeometrySample[],
   visibility: "public" | "internal_fixture",
-): Map<string, CachedSampleRecord> {
+): Promise<Map<string, CachedSampleRecord>> {
+  const { normalizeOfficialSampleSemanticContract } = await import("../simulations/domains/geometry/scene3d-model");
   const out = new Map<string, CachedSampleRecord>();
   const records: CachedSampleRecord[] = [];
   for (const s of samples) {
