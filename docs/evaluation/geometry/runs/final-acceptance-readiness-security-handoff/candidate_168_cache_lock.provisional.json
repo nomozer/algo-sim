@@ -1,0 +1,25 @@
+{
+  "provisional_status": "PROVISIONAL_AWAITING_SECURITY_HANDOFF_AND_OWNER_FREEZE",
+  "proposed_cache_version": "168",
+  "current_code_cache_version": "167",
+  "active_frozen_cache_lock_version": "167",
+  "active_frozen_semantic_environment_hash": "e6a9e363fbbe4dba3bebc1d28d447ea73abf8fd13dab4c32d0521f13267c16c9",
+  "semantic_environment_hash": "17372dacc127d66bac2b53d0ed38e36f62e071253514e204c13c66405eb2ae16",
+  "changed_components_vs_c167": [
+    "presentation_surface",
+    "role_projection_surface"
+  ],
+  "components": {
+    "prompts": "cb272862541ae2dcdeb4ede7535c4b36f14e6abc739321ff32ae60fea592a385",
+    "grammar_card": "fb2b54383009021f1e176f027de9f9583d1168d53af8b0f8da79043276d6d748",
+    "synthesis_schema": "7c7b180dd48ce2655a04ea879bf098a85e807bb0f625b6a0052fecd2641962f4",
+    "analyze_schema": "db5766412e45d974b5966ab7cef3d7d630f94595d8890ad776e3d9d7e1f74f9e",
+    "capability": "f1518bb80fe7434208427019ec20c8d8991d886ac5cd3c3ff54732633e2b5f50",
+    "typed_fact_next_surface": "958f0a2f68a412a4bb1cb5c9c190d295c23ec04e6594d479f84fbb36bb72adc2",
+    "model1_semantic_fingerprint": "e8315375028c3471fc1b669a1464a3b4b9b2801cc0a0d9579884cf9ce2af33ab",
+    "dynamic_construction_surface": "7fbf5948dfe0d1476a8d49654039aa615e654c1587f30bbe26fbc9fd63fe4715",
+    "presentation_surface": "ec3f335232c9b0c1da9b0f471a996ebb11034d13b375b52fd4a98f07764801b7",
+    "role_projection_surface": "362287e4a8a74b7d63d8cf3e872f67c3751ee5c69270d7ede474bdf359630b3c",
+    "hybrid_route_surface": "193ba71924053ed3f37092e7c99b8e2e2cffbbbd4d1af16b20756ef293df5015"
+  }
+}

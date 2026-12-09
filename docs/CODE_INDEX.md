@@ -1,5 +1,13 @@
 # CODE_INDEX.md — Chỉ mục module + BỘ NHỚ KIẾN TRÚC
 
+## Final Acceptance Readiness & Security Handoff (2026-12-09)
+
+| Vai trò | Nguồn |
+|---|---|
+| Khoá lỗ hổng `must_change_password` trên replay cache `D2` (`resolve_analysis_replay_access`), chặn rò rỉ đáp số và chuẩn hoá mô tả định tính học sinh (`_safe_qualitative_measure_copy`, `focus_ids`), giữ nhãn `"Được dựng"`/`"Được suy ra"` nhân chứng khoảng cách (`9f9c95593`) | `backend/app/accounts/router.py`, `backend/app/main.py`, `backend/app/ai/response_projection.py`, `backend/app/simulation/construction/educational_presentation.py`, `backend/app/simulation/construction/graph.py`, `backend/app/simulation/construction/presentation_adapter.py` |
+| Chuẩn hoá tiêu đề đọc được ở workspace & chia sẻ `/s/<id>`, tách `store.ts` khỏi import miền hình học trực tiếp qua `history.ts` (`9f9c95593`, `5a1797f31`) | `frontend/src/components/SimulationWorkspace.tsx`, `frontend/src/components/SharedSimulationView.tsx`, `frontend/src/state/history.ts`, `frontend/src/state/store.ts`, `frontend/src/simulations/domains/geometry/scene3d-validate.ts`, `frontend/src/state/history.test.ts` |
+| Hồ sơ dự kiến `C168` (`5a1797f31`, giữ nguyên `C167` `EVALUATION_CANDIDATE.json`), yêu cầu bàn giao Product Security & checklist `H-1`/Production (`Exit B`) | `docs/evaluation/geometry/runs/final-acceptance-readiness-security-handoff/REPORT.md`, `PRODUCT_SECURITY_HANDOFF_REQUEST.md`, `H1_READINESS_CHECKLIST.md`, `PRODUCTION_READINESS_CHECKLIST.md`, `candidate_168_provisional_manifest.json` |
+
 ## Candidate 167 Release Gate Closure (2026-12-09)
 
 | Vai trò | Nguồn |

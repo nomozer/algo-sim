@@ -1,0 +1,21 @@
+{
+  "wave_id": "AXO_FINAL_ACCEPTANCE_READINESS_SECURITY_HANDOFF",
+  "run_id": "final-acceptance-readiness-security-handoff",
+  "branch": "feat/simulation-first-integration",
+  "worktree": "WT-SFI",
+  "baseline_commit": "9ea2a836b41cfd328ceb9d5ef4d343db77a6d6b6",
+  "frozen_candidate_commit": "27c6bfad7ff474237c5a882a885b6194b8b370d6",
+  "provisional_candidate_commit": "5a1797f314ad3fa9139d91440e79117134b30c27",
+  "cache_version": "167",
+  "status": "FINAL_ACCEPTANCE_READINESS_OWNER_REVIEW",
+  "exit_classification": "Exit B — TECHNICALLY_QUALIFIED_DEPENDENCY_PENDING",
+  "owner_approval": "PENDING_OWNER_DECISION",
+  "product_security_handoff": "NOT_YET_HANDED_OFF_UNCOMMITTED_WIP",
+  "independent_h1_validation": "NOT_MEASURED",
+  "production_deployment_verified": "NO",
+  "legacy_fully_retired": "NO",
+  "continual_learning_effectiveness": "NOT_ESTABLISHED",
+  "evidence_root": "<storage_root>/evidence/final-acceptance-readiness-security-handoff",
+  "sha256sums_sha256": "36bbaaa67518b28759da91c751e9e912b08a06c392bc1050ae5f2663f4aed612",
+  "created_at": "2026-12-09T03:10:00+07:00"
+}

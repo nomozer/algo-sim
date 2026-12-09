@@ -1,3 +1,18 @@
+## WAVE_ID = AXO_FINAL_ACCEPTANCE_READINESS_SECURITY_HANDOFF
+
+- `RUN_ID` = final-acceptance-readiness-security-handoff
+- `REPORT` = docs/evaluation/geometry/runs/final-acceptance-readiness-security-handoff/REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/final-acceptance-readiness-security-handoff
+- `START_BASE` = 9ea2a836b41cfd328ceb9d5ef4d343db77a6d6b6
+- `CODE_COMMIT` = 5a1797f314ad3fa9139d91440e79117134b30c27 (kèm 9f9c95593df2ba5de0cfc3d166b44cb3fee8d2a6; frozen C167 `27c6bfad7` / product `6686bf69c` preserved intact; provisional C168 `tree_hash = fecfdfd5ddd605d4e495336c9be54ce09c8c7d5f5869e6a3844cb07fed44de0d`, `CACHE_VERSION = "167"`, `WT-SFI` `feat/simulation-first-integration`)
+- `CLASSIFICATION` = FINAL_ACCEPTANCE_READINESS_OWNER_REVIEW · EXIT_B_TECHNICALLY_QUALIFIED_DEPENDENCY_PENDING · FROZEN_C167_PRESERVED · PROVISIONAL_C168_PREPARED · L6_211_PASS · PG16_21_PASS · VITEST_2505_PASS · CHROMIUM_E2E_PASS · LINUX_4C4G_P11_PASS
+- `PRODUCT_CHANGE` = YES (`accounts/router.py` `must_change_password` on `D2` replay, `main.py`, `response_projection.py` `_safe_qualitative_measure_copy` & sphere wording & `focus_ids`, `educational_presentation.py`, `presentation_adapter.py`, `graph.py`, `SimulationWorkspace.tsx`, `SharedSimulationView.tsx`, `history.ts`, `store.ts`, `scene3d-validate.ts`)
+- `MODEL_REQUEST_COUNT` = 0 external (`0` live Gemini calls; local P11 Q5 `p11-r2-mixed-q5_k_m` in Docker Linux `4c/4G --network none`)
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = REPORT.md; run.json; impact_and_receipts.json; PRODUCT_SECURITY_HANDOFF_REQUEST.md; H1_READINESS_CHECKLIST.md; PRODUCTION_READINESS_CHECKLIST.md; candidate_168_provisional_manifest.json; candidate_168_cache_lock.provisional.json; `<storage_root>/evidence/final-acceptance-readiness-security-handoff/SHA256SUMS.txt` (`23/23` files, `36bbaaa67518b28759da91c751e9e912b08a06c392bc1050ae5f2663f4aed612`: `freeze --verify` `C167`/`C166` PASS; `22/22` `C167` `SHA256SUMS.txt` intact; D2/Auth `60/60`; Presentation/Editor/Upload/Share `111 passed, 2 skipped, 2 deselected`; Vitest `224/224` files / `2,505/2,505` tests + `tsc -b` + `vite build` `5.34s`; L6 `14/14` + `211/211`; PG16 `21/21` `PG_PROCS=0`; Chromium `BROWSER_E2E_ALL_PASS` `7` PNGs; Docker Linux `4c/4G --network none` `LINUX_4C4G_P11_PASS` `1105.77 MiB` `oom=0` `7/7 + 3/3` `remaining_child_procs=[]`; `test_docs_information_architecture.py` `41 passed, 1 failed` expected pre-C168 `test_inv_20` cache-lock drift on `presentation_surface`/`role_projection_surface`; Full T3 `16,707` pytest inherited from `C167` pending final rerun at `C168` freeze)
+- `LIMITATIONS` = PRODUCT_SECURITY_HANDOFF = NOT_YET_HANDED_OFF_UNCOMMITTED_WIP (`feat/product-security-hardening == main` `126af3a2...`); INDEPENDENT_H1_VALIDATION = NOT_MEASURED; PRODUCTION_DEPLOYMENT_VERIFIED = NO; LEGACY_FULLY_RETIRED = NO; CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED (`AXO_VACL_MODE = "off"`, `Rel98` learned linear ranking policy)
+
 ## WAVE_ID = AXO_RELEASE_GATE_CLOSURE_CANDIDATE_167
 
 - `RUN_ID` = release-gate-closure-candidate-167

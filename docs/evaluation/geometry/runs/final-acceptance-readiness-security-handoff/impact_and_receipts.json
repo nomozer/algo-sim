@@ -1,0 +1,241 @@
+{
+  "schema": "axo-final-acceptance-readiness-receipts/1",
+  "wave_id": "AXO_FINAL_ACCEPTANCE_READINESS_SECURITY_HANDOFF",
+  "run_id": "final-acceptance-readiness-security-handoff",
+  "branch": "feat/simulation-first-integration",
+  "baseline_commit": "9ea2a836b41cfd328ceb9d5ef4d343db77a6d6b6",
+  "frozen_candidate_167": {
+    "commit": "27c6bfad7ff474237c5a882a885b6194b8b370d6",
+    "product_commit": "6686bf69c401adb44f23ec095872d20d897b2bd6",
+    "cache_version": "167",
+    "manifest_sha256": "13a3dc81560f22fa5dcea4ee6e34dbf9fa795654696e472c39851805e48e2131",
+    "measured_tree_hash": "9521f544490d8454961adcd2dfcd4310ee34d470231e2d55373bb2b008419b19",
+    "so_file": 185,
+    "semantic_environment_hash": "e6a9e363fbbe4dba3bebc1d28d447ea73abf8fd13dab4c32d0521f13267c16c9",
+    "historical_verify_verdict": "PASS",
+    "preserved_untouched": true,
+    "c166_archive_verify_verdict": "PASS",
+    "c167_evidence_sha256sums": {
+      "manifest": "<storage_root>/evidence/release-gate-closure-candidate-167/SHA256SUMS.txt",
+      "file_count": 22,
+      "verified": "22/22",
+      "sha256": "dc6dcd8a075d1f7680743bfd4a65a74f2ed9998af7c8a9934a90cb7fe21bb16e"
+    }
+  },
+  "provisional_candidate_168": {
+    "status": "PROVISIONAL_AWAITING_SECURITY_HANDOFF_AND_OWNER_FREEZE",
+    "backend_fix_commit": "9f9c95593df2ba5de0cfc3d166b44cb3fee8d2a6",
+    "head_product_commit": "5a1797f314ad3fa9139d91440e79117134b30c27",
+    "cache_version_code": "167",
+    "provisional_target_cache_version": "168",
+    "measured_tree_hash": "fecfdfd5ddd605d4e495336c9be54ce09c8c7d5f5869e6a3844cb07fed44de0d",
+    "so_file": 185,
+    "semantic_environment_hash": "17372dacc127d66bac2b53d0ed38e36f62e071253514e204c13c66405eb2ae16",
+    "changed_components_vs_c167": [
+      "presentation_surface",
+      "role_projection_surface"
+    ]
+  },
+  "product_security_handoff": {
+    "status": "NOT_YET_HANDED_OFF_UNCOMMITTED_WIP",
+    "branch": "feat/product-security-hardening",
+    "head_commit": "126af3a21063ce30faea4d6ecb0ccee453680d07",
+    "main_commit": "126af3a21063ce30faea4d6ecb0ccee453680d07",
+    "matches_main": true
+  },
+  "defects_fixed_in_9f9c95593_and_5a1797f31": [
+    {
+      "id": "DEFECT-01",
+      "area": "Security / D2 SQL Cache-Hit Replay",
+      "root_cause": "resolve_analysis_replay_access omitted user.must_change_password when projecting audience on cache replay",
+      "fix": "Pass must_change_password=bool(user.must_change_password) in backend/app/accounts/router.py + backend/app/main.py"
+    },
+    {
+      "id": "DEFECT-02",
+      "area": "Student Qualitative Wording & Sphere Copying",
+      "root_cause": "Student target step fell back to generic message or retained formula/number tokens / mismatched focus_ids instead of clean qualitative descriptions",
+      "fix": "_safe_qualitative_measure_copy with fail-closed token regexes, non-measure focus_ids preservation, and accurate sphere wording in response_projection.py & educational_presentation.py"
+    },
+    {
+      "id": "DEFECT-03",
+      "area": "Distance Witness Final Step Badge",
+      "root_cause": "Direct constructed distance foot/segment vs inferred multiplan witness category alignment",
+      "fix": "Preserved constructed badge on direct distance witness and derived category on inferred alternative plans in presentation_adapter.py & graph.py"
+    },
+    {
+      "id": "DEFECT-04",
+      "area": "Readable Workspace & Shared Simulation Titles",
+      "root_cause": "Envelope/workspace/shared views showed raw question text or exposed internal domain helpers across history/store boundaries",
+      "fix": "Frontend title normalization and shared view rendering in SimulationWorkspace.tsx, SharedSimulationView.tsx, history.ts, store.ts, scene3d-validate.ts"
+    },
+    {
+      "id": "DEFECT-05",
+      "area": "Frontend Domain-Blind Store Boundary",
+      "root_cause": "store.ts imported geometry-specific normalizeCylinderEnvelopeTitle directly from simulations/domains/geometry/",
+      "fix": "Re-export normalizeCylinderEnvelopeTitle via state/history.ts so store.ts remains domain-blind while keeping SimulationWorkspace tieuDe normalization (5a1797f31)"
+    }
+  ],
+  "fresh_verifications": {
+    "targeted_d2_auth_projection": {
+      "subject": "9f9c95593df2ba5de0cfc3d166b44cb3fee8d2a6",
+      "passed": 60,
+      "failed": 0,
+      "elapsed_s": 108.87
+    },
+    "targeted_presentation_editor_upload_sharing": {
+      "subject": "9f9c95593df2ba5de0cfc3d166b44cb3fee8d2a6",
+      "suites": 13,
+      "passed": 111,
+      "skipped": 2,
+      "deselected": 2,
+      "failed": 0,
+      "elapsed_s": 130.49
+    },
+    "frontend_vitest_tsc_vite_build": {
+      "subject": "5a1797f314ad3fa9139d91440e79117134b30c27",
+      "test_files_passed": 224,
+      "tests_passed": 2505,
+      "tsc_errors": 0,
+      "vite_build_s": 5.34,
+      "dist_index_sha256": "f3ac5845cca89482bbc284fd35da989c667bb736f3df1734c38c7d53efbd8e13",
+      "evidence": [
+        "<storage_root>/evidence/final-acceptance-readiness-security-handoff/vitest_5a1797f31.log",
+        "<storage_root>/evidence/final-acceptance-readiness-security-handoff/build_5a1797f31.log"
+      ]
+    },
+    "postgresql_16_live": {
+      "subject": "9f9c95593df2ba5de0cfc3d166b44cb3fee8d2a6 (backend byte-identical to 5a1797f31)",
+      "passed": 21,
+      "deselected": 16746,
+      "failed": 0,
+      "elapsed_s": 305.72,
+      "remaining_pg_procs": 0,
+      "evidence": "<storage_root>/evidence/final-acceptance-readiness-security-handoff/pg16_9f9c95593.log"
+    },
+    "gate_l6_closed_loop": {
+      "subject": "9f9c95593df2ba5de0cfc3d166b44cb3fee8d2a6 (backend byte-identical to 5a1797f31)",
+      "pytest_passed": 14,
+      "pytest_elapsed_s": 3.17,
+      "harness_elapsed_s": 63.96,
+      "j1_preservation": "8/8",
+      "j2_exact_radical_witness": "2a²√34 (vertices=[], err=1.735e-18, l4=true)",
+      "j3_curved_scalar": "8/8 (lfa_nf_04..09 direct + lfa_nf_10..11 sphere)",
+      "j4_source_provenance": {
+        "historical_30_rejected": "30/30",
+        "new_6_rejected": "6/6",
+        "benign_2_accepted": "2/2"
+      },
+      "total_plans": 211,
+      "l1_passed": 211,
+      "l2_passed": 211,
+      "l4_passed": 211,
+      "l6_scene3d_passed": 211,
+      "unused_aux_total": 0,
+      "duplicate_constructions_total": 0,
+      "machine_id_leak_steps": 0,
+      "step0_premature_visibility_leaks": 0,
+      "empty_step_text": 0,
+      "multiplan_diversity": {
+        "different_mathematical_method": 36,
+        "alternative_auxiliary_choice": 8,
+        "alternative_operator_chain": 14,
+        "symmetric_construction_variant": 19,
+        "multiplan_switch_failures": 0
+      },
+      "i8_cache_isolation": true,
+      "k1_k4_solved": "20/20 (41 plans)",
+      "evidence": [
+        "<storage_root>/evidence/final-acceptance-readiness-security-handoff/l6_closed_loop_pytest.log",
+        "<storage_root>/evidence/final-acceptance-readiness-security-handoff/l6_closed_loop.log",
+        "<storage_root>/evidence/final-acceptance-readiness-security-handoff/l6_closed_loop/GEOMETRY_AND_CONSTRUCTION_QUALITY_REPORT.md",
+        "<storage_root>/evidence/final-acceptance-readiness-security-handoff/l6_closed_loop/receipts/geometry_quality_and_product_path_receipt.json"
+      ]
+    },
+    "live_chromium_e2e": {
+      "subject": "5a1797f314ad3fa9139d91440e79117134b30c27",
+      "status": "BROWSER_E2E_ALL_PASS",
+      "page_errors": 0,
+      "console_errors": 0,
+      "external_requests": 0,
+      "lingering_procs": 0,
+      "screenshots_verified": 7,
+      "minor_observations": [
+        "Flow 3 student workspace title shows 'Hình chóp S.ABCD — Thể tích khối chóp S' (period splitter truncates trailing '.ABCD')"
+      ],
+      "evidence": [
+        "<storage_root>/evidence/final-acceptance-readiness-security-handoff/browser_e2e_5a1797f31.json",
+        "<storage_root>/evidence/final-acceptance-readiness-security-handoff/browser_e2e_5a1797f31.log",
+        "<storage_root>/evidence/final-acceptance-readiness-security-handoff/uvicorn_e2e_5a1797f31.log"
+      ]
+    },
+    "docker_linux_4c4g_p11": {
+      "subject": "5a1797f314ad3fa9139d91440e79117134b30c27",
+      "status": "LINUX_4C4G_P11_PASS",
+      "container_spec": "--cpus=4 --memory=4g --memory-swap=4g --network=none",
+      "teacher_probes_passed": "7/7",
+      "p13a_par_08": {
+        "status": "SERVED",
+        "answer_q1": "cos²=3/4",
+        "chosen_route": "LOCAL_SLM_FALLBACK",
+        "extraction_mode": "LOCAL_SLM_GROUNDED",
+        "slm_inference_calls": 1,
+        "typed_fact_ai_ms": 3926.38,
+        "elapsed_ms": 8929.68
+      },
+      "parallel_student_probes": "3/3",
+      "remaining_child_procs": [],
+      "cgroup_peak_mib": 1105.77,
+      "oom": 0,
+      "oom_kill": 0,
+      "wall_s": 21.24,
+      "evidence": [
+        "<storage_root>/evidence/final-acceptance-readiness-security-handoff/docker_linux_4c4g_p11_5a1797f31.json",
+        "<storage_root>/evidence/final-acceptance-readiness-security-handoff/docker_linux_4c4g_p11_5a1797f31.log",
+        "<storage_root>/evidence/final-acceptance-readiness-security-handoff/docker_build_5a1797f31.log",
+        "<storage_root>/evidence/final-acceptance-readiness-security-handoff/docker_desktop_lifecycle.log"
+      ]
+    },
+    "docs_information_architecture": {
+      "subject": "5a1797f314ad3fa9139d91440e79117134b30c27 + docs",
+      "passed": 41,
+      "failed": 1,
+      "total": 42,
+      "failing_test": "test_inv_20_candidate_and_cache_verify_only",
+      "reason": "EVALUATION_CANDIDATE.json historical freeze verify passed, while lock_cache_identity.py --verify detected expected pre-C168 drift on presentation_surface (63fed00cdd99e27d... -> ec3f335232c9b0c1...) and role_projection_surface (1b5efeee7c26cefc... -> 362287e4a8a74b7d...) because backend/cache_identity.lock.json and CACHE_VERSION='167' are intentionally held frozen pending Product Security handoff and Owner C168 approval."
+    }
+  },
+  "inherited_c167_receipts_pending_final_rerun": {
+    "subject": "27c6bfad7ff474237c5a882a885b6194b8b370d6",
+    "full_t3_gate": {
+      "status": "FULL_PRODUCT_GATE_PASS",
+      "elapsed_s": 2929.0,
+      "pytest_passed": 16707,
+      "pytest_skipped": 11,
+      "pytest_deselected": 34,
+      "pytest_deselected_breakdown": "21 @pytest.mark.postgres (verified live PG16 21/21) + 13 @pytest.mark.external_evidence",
+      "pytest_xfailed": 13,
+      "pytest_failed": 0,
+      "vitest_files": 224,
+      "vitest_tests": 2504,
+      "demo_replay": "5/5 + 1/1",
+      "demo_crash_surface": "6/6 (0 unhandled 500)",
+      "note": "Authoritative 16,707 backend pytest run predates 9f9c95593/5a1797f31; targeted backend D2+presentation suites (60+111 passed) and full frontend Vitest (2,505/2,505) ran after the fixes. Full T3 rerun required upon final C168 freeze after Product Security integration."
+    }
+  },
+  "evidence_bundle": {
+    "root": "<storage_root>/evidence/final-acceptance-readiness-security-handoff",
+    "sha256sums_file": "<storage_root>/evidence/final-acceptance-readiness-security-handoff/SHA256SUMS.txt",
+    "file_count": 23,
+    "verified": "23/23",
+    "sha256sums_sha256": "36bbaaa67518b28759da91c751e9e912b08a06c392bc1050ae5f2663f4aed612"
+  },
+  "honest_boundaries": {
+    "rel98_architecture": "learned linear ranking policy (ResMLP16-Rel98 did not beat Rel98)",
+    "CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED": true,
+    "AXO_VACL_MODE": "off",
+    "LEGACY_FULLY_RETIRED": "NO",
+    "INDEPENDENT_H1_VALIDATION": "NOT_MEASURED",
+    "PRODUCTION_DEPLOYMENT_VERIFIED": "NO",
+    "PRODUCT_SECURITY_HANDOFF": "NOT_YET_HANDED_OFF_UNCOMMITTED_WIP"
+  }
+}
