@@ -1,6 +1,8 @@
-import { useEffect, useState } from "react";
+import { BRAND_NAME } from "../branding";
+import { useEffect, useRef, useState } from "react";
 import { useAuthStore, type Role } from "../state/auth";
 import { useAppStore } from "../state/store";
+import { useDialogFocusTrap } from "../utils/use-dialog-focus-trap";
 
 /* ── AuthGate Modal (Guest Trial Limit & Must-Change-Password Guard) ────── */
 
@@ -18,11 +20,27 @@ export function AuthGate() {
   const [password, setPassword] = useState("");
   const [role, setRole] = useState<Role>("student");
   const [teacherCode, setTeacherCode] = useState("");
+  const mountedRef = useRef(true);
+  const submitBusyRef = useRef(false);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     setPassword("");
     setTeacherCode("");
   }, [mode]);
+
+  useDialogFocusTrap({
+    open: Boolean(mode),
+    containerRef: dialogRef,
+    closeOnEscape: false,
+  });
 
   useEffect(() => {
     if (!mode) return;
@@ -40,53 +58,61 @@ export function AuthGate() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (busy) return;
-    if (isRegister) {
-      const ok = await register({
-        email,
-        displayName: name,
-        password,
-        role: role === "admin" ? "student" : role,
-        teacherCode: role === "teacher" ? teacherCode : undefined,
-      });
-      const authState = useAuthStore.getState();
-      const curUser = authState.user;
-      const verStatus = authState.lastVerificationStatus;
-      if (
-        ok &&
-        curUser &&
-        curUser.role !== "admin" &&
-        !curUser.emailVerified &&
-        (verStatus === "queued" || verStatus === "pending")
-      ) {
-        useAppStore.getState().setView("verify");
+    if (busy || submitBusyRef.current || useAuthStore.getState().busy) return;
+    submitBusyRef.current = true;
+    try {
+      if (isRegister) {
+        const ok = await register({
+          email,
+          displayName: name,
+          password,
+          role: role === "admin" ? "student" : role,
+          teacherCode: role === "teacher" ? teacherCode : undefined,
+        });
+        if (!mountedRef.current) return;
+        const authState = useAuthStore.getState();
+        const curUser = authState.user;
+        const verStatus = authState.lastVerificationStatus;
+        if (
+          ok &&
+          curUser &&
+          curUser.role !== "admin" &&
+          !curUser.emailVerified &&
+          (verStatus === "queued" || verStatus === "pending")
+        ) {
+          useAppStore.getState().setView("verify");
+        }
+      } else {
+        const ok = await login(email, password);
+        if (!mountedRef.current) return;
+        const authState = useAuthStore.getState();
+        const curUser = authState.user;
+        if (!ok || !curUser) return;
+        if (curUser.mustChangePassword) {
+          useAppStore.getState().setView("reset");
+          return;
+        }
+        const verStatus = authState.lastVerificationStatus;
+        if (
+          curUser.role !== "admin" &&
+          !curUser.emailVerified &&
+          (verStatus === "queued" || verStatus === "pending")
+        ) {
+          useAppStore.getState().setView("verify");
+          return;
+        }
+        if (curUser.role === "admin") {
+          useAppStore.getState().setView("admin");
+        }
       }
-    } else {
-      const ok = await login(email, password);
-      const authState = useAuthStore.getState();
-      const curUser = authState.user;
-      if (!ok || !curUser) return;
-      if (curUser.mustChangePassword) {
-        useAppStore.getState().setView("reset");
-        return;
-      }
-      const verStatus = authState.lastVerificationStatus;
-      if (
-        curUser.role !== "admin" &&
-        !curUser.emailVerified &&
-        (verStatus === "queued" || verStatus === "pending")
-      ) {
-        useAppStore.getState().setView("verify");
-        return;
-      }
-      if (curUser.role === "admin") {
-        useAppStore.getState().setView("admin");
-      }
+    } finally {
+      submitBusyRef.current = false;
     }
   };
 
   return (
     <div
+      ref={dialogRef}
       className="auth-overlay"
       role="dialog"
       aria-modal="true"
@@ -148,7 +174,7 @@ export function AuthGate() {
 
           {isRegister && (
             <fieldset className="auth-roles">
-              <legend>Em/thầy cô dùng Axo với vai trò</legend>
+              <legend>{`Em/thầy cô dùng ${BRAND_NAME} với vai trò`}</legend>
               <label className="auth-role">
                 <input
                   type="radio"

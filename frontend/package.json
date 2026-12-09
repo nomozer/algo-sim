@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "og:generate": "node scripts/generate-og-image.mjs",
+    "og:check": "node scripts/generate-og-image.mjs --check",
     "preview": "vite preview",
     "test": "vitest run",
     "audit:layout": "node scripts/audit-layout.mjs",

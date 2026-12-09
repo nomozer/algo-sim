@@ -256,7 +256,7 @@ cần cho một lần kiểm thủ công thì **đừng commit** trừ khi nó t
 ## Triển khai Backend & PostgreSQL trên VPS riêng (Production Runbook)
 
 > **Trạng thái hiện tại:** `BACKEND_DEPLOYMENT_PENDING` (chỉ áp dụng khi Owner triển khai VPS Ubuntu/Linux và cấu hình DNS/TLS thật; không tự tạo VPS hay sửa DNS tự động).  
-> **Integrated Backend Release / Code Candidate SHA:** `473cb68ded13d35f413032e9c45aea36960928ea` (đã bao gồm C5 Auth/Cookie/CORS/DB hardening + xác thực Reverse Proxy peer & CSRF middleware; `CACHE_VERSION = "158"`, `EVALUATION_CANDIDATE.json` đăng ký tại `ebe257fbf`).
+> **Integrated Backend Release / Code Candidate:** hỗ trợ hardening Auth/Cookie/CORS/DB (bao gồm fail-closed PostgreSQL `DATABASE_URL` và HTTPS non-loopback `ALGOSIM_PUBLIC_APP_URL` khi `ALGOSIM_ENV=production`) + xác thực Reverse Proxy peer & CSRF middleware. (`CACHE_VERSION` hiện hành đọc từ runtime `app/main.py`.)
 
 1. **Yêu cầu Linux runtime:** Ubuntu 22.04 LTS hoặc 24.04 LTS (`x86_64`), Python 3.12 (nếu chạy ngoài Docker) và bộ thư viện hệ thống chuẩn cho PyMuPDF/Pillow trong image `python:3.12-slim`. Lưu ý kỹ thuật: gói `llama-server.exe` nghiên cứu hiện là bản Windows-only; nếu bật Local SLM trên VPS Linux, phải biên dịch hoặc cung cấp `llama-server` Linux (`x86_64`) riêng.
 2. **Yêu cầu Docker & Docker Compose:** Docker Engine >= 24 và Docker Compose v2 plugin (`docker compose version`); không dùng `docker-compose` v1.
@@ -267,11 +267,11 @@ cần cho một lần kiểm thủ công thì **đừng commit** trừ khi nó t
      --build-arg GIT_SHA=473cb68ded13d35f413032e9c45aea36960928ea \
      --build-arg BUILD_TIME=$(date -u +%Y-%m-%dT%H:%M:%SZ) ./backend
    ```
-   Giữ `HYBRID_ROUTE_MODE=live` làm mặc định trừ khi Owner có quyết định khác. Lưu ý CVE build-time tool `pip 25.0.1` trong image gốc `python:3.12-slim` không được nạp lúc runtime (0 CVE trên cả 34 runtime packages), khuyến nghị quét OS image (`trivy`/`docker scout`) trong pipeline CI/VPS khi triển khai.
+   Giữ `HYBRID_ROUTE_MODE=local-only-scoped` làm mặc định trong runtime nội địa (`gemini.py` & `GEMINI_API_KEY` đã ngừng sử dụng ở runtime từ Candidate 165; `HYBRID_ROUTE_MODE=live` trả `503 INVALID_HYBRID_ROUTE_MODE`). Lưu ý CVE build-time tool `pip 25.0.1` trong image gốc `python:3.12-slim` không được nạp lúc runtime (0 CVE trên cả 34 runtime packages), khuyến nghị quét OS image (`trivy`/`docker scout`) trong pipeline CI/VPS khi triển khai.
 5. **Thiết lập PostgreSQL 16 nội bộ:** dùng service `db` (`postgres:16-alpine`) chỉ kết nối trên bridge network nội bộ Compose hoặc bind `127.0.0.1`; **tuyệt đối không** publish port `5432` ra Internet (`0.0.0.0:5432` bị cấm). Đặt mật khẩu mạnh trong tệp env bảo mật trên VPS (không dùng mật khẩu dev mặc định). Chuỗi `postgres://` / `postgresql://` được chuẩn hoá tự động sang `postgresql+psycopg2://` tại `backend/app/persistence/db.py`; khuyến nghị gắn `?connect_timeout=3` vào `DATABASE_URL` để `/api/health` trả `503` nhanh khi DB gián đoạn thay vì chờ timeout TCP mặc định (~8s).
 6. **Persistent Volumes:** gắn volume bền `pgdata:/var/lib/postgresql/data` và thư mục backup ngoài container (`/var/backups/algosim`, quyền sở hữu hạn chế).
-7. **Cung cấp Model Artifact (GGUF, nếu bật route local):** lưu tệp `.gguf` trên đĩa host/volume chỉ-đọc ở thư mục ngoài kho Git, xác minh checksum SHA-256 trước khi gắn biến môi trường model path; mặc định `live` sử dụng `GEMINI_API_KEY`.
-8. **Biến môi trường production:** khởi tạo `/etc/algosim/backend.env` (hoặc tệp `.env` phân quyền `0600`) tham chiếu từ [`backend/.env.example`](../backend/.env.example) (`GEMINI_API_KEY`, `DATABASE_URL=postgresql+psycopg2://...`, `CORS_ALLOW_ORIGINS=https://hoclieu.tech,https://www.hoclieu.tech`, `COOKIE_SECURE=1`, `COOKIE_SAMESITE=lax`, `TRUST_PROXY_HEADERS=1`, `ALGOSIM_PUBLIC_APP_URL=https://hoclieu.tech`, SMTP nếu dùng khôi phục mật khẩu). Không commit tệp env thật vào Git.
+7. **Cung cấp Model Artifact (GGUF, nếu bật route `local-slm` / Model 2):** lưu tệp `.gguf` trên đĩa host/volume chỉ-đọc ở thư mục ngoài kho Git, xác minh checksum SHA-256 trước khi gắn biến môi trường model path (`LOCAL_SLM_MODEL_PATH`, `AXO_MODEL2_POLICY_*`).
+8. **Biến môi trường production:** khởi tạo `/etc/algosim/backend.env` (hoặc tệp `.env` phân quyền `0600`) tham chiếu từ [`backend/.env.example`](../backend/.env.example) (`ALGOSIM_ENV=production`, `DATABASE_URL=postgresql+psycopg2://...` bắt buộc, `ALGOSIM_PUBLIC_APP_URL=https://hoclieu.tech` HTTPS non-loopback bắt buộc, `ALGOSIM_OTP_SECRET`, `EMAIL_ENABLED=true`, `RESEND_API_KEY`, `EMAIL_FROM` đã xác thực DNS Resend, `TRUST_PROXY_HEADERS=1`, và `CORS_ALLOW_ORIGINS` nếu có nhiều origin như apex + `www`). Không commit tệp env thật vào Git.
 9. **Quy trình Migration (Alembic):** trước khi `up -d` trên DB có sẵn dữ liệu, sao lưu `pg_dump -Fc`. Container tự chạy `python alembic/migration_preflight.py --startup && alembic upgrade head` (`ALGOSIM_STARTUP_MODE=1` chặn `DROP TABLE`/`DROP COLUMN`/`TRUNCATE`/`DELETE FROM` và chặn `UNSTAMPED_EXISTING_DATABASE`). Không tự chạy `alembic stamp` trên DB chưa kiểm tra.
 10. **Quyền Non-root trong Container:** [`backend/Dockerfile`](../backend/Dockerfile) tạo và chuyển sang user `app`, đặt `ENV HOME=/tmp` (thư mục `/tmp` cho phép ghi file tạm bởi Python/Pillow/PyMuPDF), mount `./backend/scripts:/app/scripts:ro` khi dùng Compose; không dùng container `privileged`.
 11. **Reverse Proxy (Nginx) & Ranh giới tin cậy `UVICORN_FORWARDED_ALLOW_IPS`:**
@@ -324,7 +324,7 @@ cần cho một lần kiểm thủ công thì **đừng commit** trừ khi nó t
 - Thiếu cấu hình ⇒ không khả dụng một cách trung thực: `GET /api/auth/recovery-status` trả `false`, đăng ký vẫn thành công (`verification.status = "unavailable"`), không giả vờ đã gửi.
 - Hợp đồng chẩn đoán mail & dự phòng dung lượng: `emailReadiness` giữ nguyên hợp đồng `5` khóa (`provider`, `enabled`, `senderDomain`, `available`, `issues`), đồng thời `/api/admin/overview` và `scripts/email_smoke_test.py --check` bổ sung `emailDiagnostics` (`warnings`, `publicAppUrl`, `publicAppUrlConfigured`, `otpSecretConfigured`, `resendApiKeyPresent`); gửi mail qua Resend đặt chỗ quota nguyên tử trước (`_reserve_volume_slot`) và chỉ hoàn tác slot + thu hồi token (`is_definite_non_delivery`) khi nhà cung cấp chắc chắn từ chối trước khi phát (`EMAIL_NOT_CONFIGURED`, `EMAIL_VOLUME_LIMIT`, `PROVIDER_RATE_LIMITED`, `PROVIDER_HTTP_400/401/403/404/422`). Các lỗi mơ hồ trên đường truyền (`PROVIDER_TIMEOUT`, `PROVIDER_NETWORK_ERROR`, `TRANSPORT_EXCEPTION`, `PROVIDER_HTTP_5xx`) **giữ nguyên** slot quota và giữ token hiệu lực để tránh phát vượt trần hoặc vô hiệu hóa liên kết đã đi trên đường truyền.
 - Kiểm tra: `python scripts/email_smoke_test.py --check` (`available: false` trả exit code `1` đúng hợp đồng khi `EMAIL_ENABLED=false`) · gửi một thư thử (chủ động, chỉ khi có phê duyệt Owner + recipient + cap): `--send --to <địa chỉ>` · trạng thái giao: `--status <email-id>`. Kết quả `accepted` nghĩa là Resend đã nhận yêu cầu (`deliveryVerified: false`), không phải người nhận đã nhận thư. Với API key chỉ có quyền `Sending access` (tối thiểu đặc quyền), `--status` trả trạng thái `unsupported_by_key_scope` (`SENDING_ACCESS_KEY_ONLY`, exit `0`) và hướng dẫn kiểm tra `Delivered`/`Bounced` trên Resend Dashboard (không nâng khóa lên `Full access`).
-- Giới hạn & lưu ý đa worker: khoảng chờ 60 giây giữa hai thư cùng mục đích cho một tài khoản (lưu trong CSDL); `EMAIL_MAX_PER_RECIPIENT_PER_HOUR=5` (`1..50`), `EMAIL_MAX_PER_HOUR=200` (`1..10000`), và trần trượt 24 giờ toàn cục `EMAIL_MAX_PER_DAY=100` (`1..100000`, `_DAY_WINDOW_S=86400.0`); giới hạn tốc độ endpoint xác thực dùng `AUTH_RATE_LIMIT_*`. **Giới hạn kiến trúc:** `_RECIPIENT_SENDS`, `_GLOBAL_SENDS` và `_GLOBAL_DAILY_SENDS` giữ bằng `_VOLUME_LOCK` trong RAM tiến trình — chính xác với cấu hình **1 worker Uvicorn**; khi mở rộng đa worker bắt buộc đồng bộ quota qua PostgreSQL hoặc Redis.
+- **Giới hạn & lưu ý đa worker:** khoảng chờ 60 giây giữa hai thư cùng mục đích cho một tài khoản (lưu trong CSDL); `EMAIL_MAX_PER_RECIPIENT_PER_HOUR=5` (`1..50`), `EMAIL_MAX_PER_HOUR=100` (`1..10000`), và trần trượt 24 giờ toàn cục `EMAIL_MAX_PER_DAY=100` (`1..100000`, `_DAY_WINDOW_S=86400.0`); giới hạn tốc độ endpoint xác thực dùng `AUTH_RATE_LIMIT_*`. **Giới hạn kiến trúc:** `_RECIPIENT_SENDS`, `_GLOBAL_SENDS` và `_GLOBAL_DAILY_SENDS` giữ bằng `_VOLUME_LOCK` trong RAM tiến trình — chính xác với cấu hình **1 worker Uvicorn**; khi mở rộng đa worker bắt buộc đồng bộ quota qua PostgreSQL hoặc Redis.
 
 ### Giám sát CSDL, Hạ tầng & Cấu hình Admin
 
@@ -354,7 +354,7 @@ cần cho một lần kiểm thủ công thì **đừng commit** trừ khi nó t
   docker compose stop backend
 
   # 2. Sao chép bản sao lưu vào container db và xác minh nguyên vẹn SHA-256
-  $backup = "C:\Users\Bunny\algosim_backups\algosim_backup_20261128_082150.dump"
+  $backup = "<backup_dir>\algosim_backup_YYYYMMDD_HHMMSS.dump"
   $hostHash = (Get-FileHash $backup -Algorithm SHA256).Hash.ToLower()
   docker compose cp $backup db:/tmp/algosim_restore.dump
   docker compose exec -T db sha256sum /tmp/algosim_restore.dump
@@ -368,3 +368,44 @@ cần cho một lần kiểm thủ công thì **đừng commit** trừ khi nó t
   # 4. Xóa tệp tạm trong container
   docker compose exec -T db rm -f /tmp/algosim_restore.dump
   ```
+
+## Danh mục biến môi trường nâng cao, nghiên cứu & quy trình đổi thương hiệu / tên miền
+
+[`backend/.env.example`](../backend/.env.example) và [`frontend/.env.example`](../frontend/.env.example) chỉ giữ nhóm biến triển khai cốt lõi; các mặc định ổn định, tùy chọn vận hành nâng cao và cấu hình nghiên cứu vẫn giữ đầy đủ cơ chế override runtime tại code và [`docker-compose.yml`](../docker-compose.yml):
+
+### 1. Biến vận hành, bảo mật, tuning & SMTP tương thích ngược (Backend)
+
+| Nhóm | Biến & mặc định / hành vi |
+|---|---|
+| **Môi trường & fail-closed** | `ALGOSIM_ENV` (`development`; đặt `production`/`prod` để tắt `/docs`, khóa `/api/diagnostics/runtime`, bắt buộc `DATABASE_URL` PostgreSQL non-SQLite, bắt buộc `ALGOSIM_PUBLIC_APP_URL` dùng `https://` non-loopback và chặn CORS wildcard `*`), `ENABLE_API_DOCS` (`0`), `EXPOSE_RUNTIME_DIAGNOSTICS` (`0`), `ALGOSIM_DIAGNOSTICS_TOKEN`, `ALGOSIM_OTP_SECRET` (fallback `APP_SESSION_SECRET`). |
+| **CSDL & Pool (PostgreSQL)** | `DATABASE_URL`, `DB_POOL_RECYCLE` (`1800`), `DB_POOL_SIZE` (`10`), `DB_MAX_OVERFLOW` (`20`), `ALGOSIM_DISABLE_DOTENV` (`1` để bỏ qua `.env` trong CLI/test). |
+| **Rate limit, OTP & Thư viện** | `AUTH_RATE_LIMIT_MAX_ATTEMPTS` (`15`), `AUTH_RATE_LIMIT_WINDOW_SECONDS` (`60`), `AUTH_RATE_LIMIT_IP_MAX_ATTEMPTS` (`240`), `AUTH_REGISTER_IP_MAX_ATTEMPTS`, `AUTH_RECOVERY_IP_MAX_ATTEMPTS`, `EMAIL_VERIFICATION_TOKEN_TTL_MINUTES` (`1440`), `PASSWORD_RESET_TOKEN_TTL_MINUTES` (`15`), `ACCOUNT_ACTIVATION_TOKEN_TTL_MINUTES`, `PASSWORD_RESET_OTP_TTL_MINUTES`, `PASSWORD_RESET_GRANT_TTL_MINUTES`, `EMAIL_VERIFICATION_OTP_TTL_MINUTES`, `OTP_MAX_ATTEMPTS`, `OTP_MAX_WINDOW_ATTEMPTS`, `PERSONAL_LIBRARY_MAX_ITEMS`. |
+| **Email (Resend & SMTP cũ)** | `EMAIL_PROVIDER` (`resend`, tự suy `smtp` nếu có `ALGOSIM_SMTP_HOST`), `EMAIL_FROM` (độc lập với domain web, bắt buộc hợp lệ khi bật mail), `EMAIL_MAX_PER_RECIPIENT_PER_HOUR` (`5`), `EMAIL_MAX_PER_HOUR` (`100`), `EMAIL_MAX_PER_DAY` (`100`), `EMAIL_PUBLIC_MAX_PER_HOUR`, `EMAIL_PUBLIC_MAX_PER_DAY`, và nhóm SMTP tương thích ngược: `ALGOSIM_SMTP_HOST`, `ALGOSIM_SMTP_PORT` (`587`), `ALGOSIM_SMTP_USER`, `ALGOSIM_SMTP_PASSWORD`, `ALGOSIM_SMTP_FROM`, `ALGOSIM_SMTP_STARTTLS` (`1`), `ALGOSIM_SMTP_SSL` (`0`). |
+| **Tải lên, OCR & Worker** | `ALGOSIM_INGESTION_MAX_CONCURRENCY`, `INGESTION_ADMISSION_TIMEOUT_S`, `INGESTION_EXECUTION_TIMEOUT_S`, `LOCAL_OCR_PYTHON`, `LOCAL_OCR_TESSDATA`, `LOCAL_OCR_TIMEOUT_S`, `WEB_CONCURRENCY`, `UVICORN_WORKERS`, `GUNICORN_CMD_ARGS` (giới hạn 1 worker vì quota mail và rate-limit giữ trong RAM). |
+| **Thương hiệu hiển thị tùy chọn** | `APP_BRAND_NAME` (mặc định `Axo` qua `backend/app/branding.py`), `APP_BRAND_SLUG` (mặc định `axo`, dùng cho `User-Agent`, `admin@<slug>.edu.vn` và tên tệp xuất CSV). Không đụng tên kỹ thuật tương thích (`algosim_session`, `ALGOSIM_*`, `X-Axo-Client-Session`, bảng CSDL). |
+
+### 2. Cấu hình nghiên cứu (bảo toàn 100% — xem thêm `docker-compose.yml`)
+
+- **Tuyến & model nội địa (`local-native` / Candidate 165):** `HYBRID_ROUTE_MODE` (`local-only-scoped`), `HYBRID_REPLAY_CORPUS`, `HYBRID_ROUTE_D_PREVIEW`, `HYBRID_ROUTE_D_PREVIEW_TOKEN`, `ALLOW_LIVE_AI` (`0`), `LOCAL_SLM_MODEL` (`v9-active`), `LOCAL_SLM_*`, `SEMANTIC_TELEMETRY` (`0`), `AXO_PIPELINE_PROFILE`.
+- **Dynamic Construction & Model 2 Policy (đồng bộ với `docker-compose.yml`):**
+  - `AXO_DYNAMIC_CONSTRUCTION_MODE` (`experimental`)
+  - `AXO_CONSTRUCTION_SEARCH_ENGINE` (`optimized`)
+  - `AXO_CONSTRUCTION_EXECUTION` (`process`)
+  - `AXO_MODEL2_ADVISOR_MODE` (`trained_policy`)
+  - `AXO_MODEL2_POLICY_PATH` (`app/simulation/construction/policy_artifacts/axo-construction-policy-v5.json`)
+  - `AXO_MODEL2_POLICY_SHA256` (`bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb`)
+  - `AXO_MODEL2_POLICY_FIRST_PLAN_ONLY` (`1`)
+  - `AXO_MODEL2_POLICY_STALL_EXPANSIONS` (`24`)
+  - `AXO_MODEL2_POLICY_SHARE_OPERATOR_RESULTS` (`1`)
+  - `AXO_CONSTRUCTION_ROUTES` (`off`)
+  - Cùng `AXO_CONSTRUCTION_DEADLINE_MS`, `AXO_CONSTRUCTION_MAX_ACTIVE_SEARCHES`, `AXO_MODEL2_POLICY_BETA`, `AXO_MODEL2_POLICY_WARMUP_EXPANSIONS`, `AXO_MODEL2_POLICY_RESTART`, `AXO_NEEDLE3_*`.
+
+### 3. Quy trình đổi tên miền & thương hiệu hiển thị
+
+1. **Đổi tên miền (`VITE_PUBLIC_SITE_URL` + `ALGOSIM_PUBLIC_APP_URL`):**
+   - Đặt `VITE_PUBLIC_SITE_URL=https://<ten-mien-moi>` trong `frontend/.env.production` (hoặc biến môi trường Vercel) và chạy `npm --prefix frontend run og:generate` để tái tạo `frontend/public/og-image.png` cùng khóa đồng bộ `frontend/scripts/og-image.lock.json` với tên miền mới ở góc dưới trái, rồi chạy `npm --prefix frontend run build` (`vite.config.ts` / `npm --prefix frontend run og:check` kiểm tra khớp `og-image.png` trước khi đóng gói và từ chối fail-closed nếu ảnh lệch tên miền/thương hiệu/logo hoặc URL dùng `http://`, `localhost`, host preview). *(Giới hạn có chủ đích: tái tạo `og-image.png` thực hiện qua lệnh nhẹ `og:generate` trước build bằng `playwright` sẵn có thay vì nhúng headless browser vào mỗi lần `vite build`.)*
+   - Trên backend đặt `ALGOSIM_PUBLIC_APP_URL=https://<ten-mien-moi>` (và `CORS_ALLOW_ORIGINS` chỉ khi cần nhiều origin web), giữ `EMAIL_FROM` theo tên miền đã xác thực DNS trên Resend.
+   - Ngoài mã nguồn cần cập nhật DNS (`A`/`CNAME`), Vercel Custom Domains + TLS, Nginx `server_name` + TLS, và kiểm tra `vercel.json` `connect-src` / `COOKIE_SAMESITE` nếu tách origin API.
+2. **Đổi thương hiệu hiển thị (`frontend/src/brand.json` + `APP_BRAND_NAME`/`APP_BRAND_SLUG`):**
+   - Cập nhật `frontend/src/brand.json` (tên, `slug`, tagline, mô tả SEO, màu nhấn, đường dẫn logo SVG), thay asset biểu tượng (`public/favicon.svg`, `favicon-*.png`), chạy lại `npm --prefix frontend run og:generate && npm --prefix frontend run build`.
+   - Trên backend đặt `APP_BRAND_NAME` và `APP_BRAND_SLUG` (hoặc cập nhật `DEFAULT_BRAND_NAME` / `DEFAULT_BRAND_SLUG` trong `backend/app/branding.py`). Các định danh kỹ thuật và khóa lưu trữ (`algosim_session`, `algosim.*`, `ALGOSIM_*`, `X-Axo-*`, `.axo-*`) được giữ nguyên để không làm hỏng phiên/lịch sử/hợp đồng hiện có.

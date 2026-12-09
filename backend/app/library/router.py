@@ -11,7 +11,13 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
 
-from app.accounts.router import Caller, _client_ip, _consume_auth_rate_limit, get_caller
+from app.accounts.router import (
+    Caller,
+    _client_ip,
+    _consume_auth_rate_limit,
+    enforce_not_in_maintenance,
+    get_caller,
+)
 
 from .service import (
     MAX_ILLUSTRATION_BATCH_IDS,
@@ -126,6 +132,7 @@ def api_save_simulation(
 ):
     """Save a public sample, owned history simulation, or active shared simulation into Personal Library."""
     user = caller.require_user()
+    enforce_not_in_maintenance(caller.db, user)
     _consume_auth_rate_limit("library_mutate", request, f"u:{user.id}")
 
     if len(raw_bytes) > 16_384:
@@ -195,6 +202,7 @@ def api_delete_saved_by_source(
 ):
     """Unsave a simulation identified by `(sourceKind, sourceRef)`."""
     user = caller.require_user()
+    enforce_not_in_maintenance(caller.db, user)
     _consume_auth_rate_limit("library_mutate", request, f"u:{user.id}")
     try:
         payload = delete_saved_simulation_by_source(
@@ -214,6 +222,7 @@ def api_delete_saved_simulation(
 ):
     """Unsave a saved simulation by its ID."""
     user = caller.require_user()
+    enforce_not_in_maintenance(caller.db, user)
     _consume_auth_rate_limit("library_mutate", request, f"u:{user.id}")
     try:
         payload = delete_saved_simulation(caller.db, user_id=user.id, saved_id=saved_id)

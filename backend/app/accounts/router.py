@@ -22,6 +22,7 @@ import io
 import ipaddress
 import json
 import os
+import re
 import secrets
 import threading
 import time
@@ -39,6 +40,7 @@ from dataclasses import dataclass
 from sqlalchemy import case, delete, func, inspect as sa_inspect, literal, select, text, update
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
+from ..branding import brand_export_filename
 from ..persistence.classroom_models import (
     AdminAnalysisTelemetry,
     AdminAuditLogEntry,
@@ -53,7 +55,8 @@ from ..persistence.classroom_models import (
     UserAccountMeta,
 )
 from ..persistence.db import Base, SessionLocal, SimulationCache, _now, db_dialect, sqlite_owns_schema
-from .passwords import WeakPasswordError, check_password_policy
+from .passwords import MAX_PASSWORD_LENGTH, WeakPasswordError, check_password_policy, verify_password
+from .. import idempotency
 from . import email_templates, mailer, policy, tokens
 from .policy import (
     Role,
@@ -154,7 +157,7 @@ def _cookie_settings(request: Request | None = None, *, secure: bool | None = No
         elif raw_secure in ("0", "false", "no"):
             is_secure = False
         else:
-            pub = os.getenv("ALGOSIM_PUBLIC_APP_URL", "").strip().lower()
+            pub = mailer.public_app_url() or ""
             proto = request.headers.get("x-forwarded-proto", "").split(",", 1)[0].strip().lower() if _peer_is_trusted_proxy(request) else ""
             req_https = request is not None and (
                 request.url.scheme == "https"
@@ -191,6 +194,15 @@ def _auth_ip_max_attempts(max_attempts: int) -> int:
     return max(max_attempts * 4, ip_max)
 
 
+def _scoped_ip_max_attempts(env_name: str, default: int, max_attempts: int, base_ip_max: int) -> int:
+    raw = os.getenv(env_name, "").strip()
+    try:
+        cap = max(1, int(raw)) if raw else default
+    except ValueError:
+        cap = default
+    return min(base_ip_max, max(max_attempts, cap))
+
+
 def _consume_auth_rate_limit(action: str, request: Request | None, identifier: str = "") -> None:
     max_attempts, window_s = _auth_rate_config()
     if max_attempts <= 0:
@@ -199,9 +211,16 @@ def _consume_auth_rate_limit(action: str, request: Request | None, identifier: s
     ident_hash = hashlib.sha256(identifier.strip().lower().encode("utf-8")).hexdigest()[:16] if identifier else "_"
     now = time.monotonic()
     cutoff = now - window_s
+    base_ip_max = _auth_ip_max_attempts(max_attempts)
+    if action == "register":
+        ip_limit = _scoped_ip_max_attempts("AUTH_REGISTER_IP_MAX_ATTEMPTS", 40, max_attempts, base_ip_max)
+    elif action == "forgot_password":
+        ip_limit = _scoped_ip_max_attempts("AUTH_RECOVERY_IP_MAX_ATTEMPTS", 20, max_attempts, base_ip_max)
+    else:
+        ip_limit = base_ip_max
     keys_and_limits = [
         ((action, ip, ident_hash), max_attempts),
-        ((f"{action}:ip", ip, "*"), _auth_ip_max_attempts(max_attempts)),
+        ((f"{action}:ip", ip, "*"), ip_limit),
     ]
     with _AUTH_RATE_LOCK:
         if len(_AUTH_RATE_BUCKETS) >= _AUTH_RATE_MAX_BUCKETS:
@@ -338,6 +357,22 @@ def _load_system_settings(db) -> dict[str, Any]:
     return out
 
 
+def enforce_not_in_maintenance(
+    db,
+    user: User | None = None,
+    *,
+    settings: dict[str, Any] | None = None,
+) -> None:
+    """Fail-closed khi hệ thống đang trong chế độ bảo trì (Admin được miễn trừ — F-09)."""
+    eff = settings if settings is not None else _load_system_settings(db)
+    if bool(eff.get("maintenanceMode")) and (user is None or getattr(user, "role", None) != "admin"):
+        raise HTTPException(
+            503,
+            "Hệ thống đang trong chế độ bảo trì. Vui lòng thử lại sau.",
+            headers={"Cache-Control": "no-store", "Retry-After": "60", "X-Axo-Error-Code": "MAINTENANCE_MODE"},
+        )
+
+
 def _save_system_settings(db, payload: dict[str, Any]) -> dict[str, Any]:
     _ensure_admin_tables(db)
     merged = dict(_DEFAULT_SYSTEM_SETTINGS)
@@ -382,8 +417,8 @@ def _record_audit_log(
     _ensure_admin_tables(db)
     now_dt = datetime.now(timezone.utc)
     now_str = now_dt.strftime("%d/%m/%Y · %H:%M")
-    existing_count = len(
-        db.execute(select(AdminAuditLogEntry.id)).scalars().all()
+    existing_count = int(
+        db.execute(select(func.count(AdminAuditLogEntry.id))).scalar_one() or 0
     )
     seq = existing_count + 1
     audit_key = f"audit-{seq}-{int(now_dt.timestamp())}"
@@ -403,6 +438,8 @@ def _record_audit_log(
     db.flush()
     payload = _audit_row_to_dict(entry)
     _ADMIN_AUDIT_LOGS.insert(0, payload)
+    if len(_ADMIN_AUDIT_LOGS) > 200:
+        del _ADMIN_AUDIT_LOGS[200:]
     return payload
 
 
@@ -493,9 +530,10 @@ def get_caller(algosim_session: str | None = Cookie(default=None)):
 
 
 def _revoke_user_sessions(db, user_id: int) -> None:
-    """Thu hồi ngay mọi phiên đăng nhập đang mở của tài khoản."""
+    """Thu hồi ngay mọi phiên đăng nhập đang mở của tài khoản (kèm cache idempotency)."""
     db.execute(delete(AuthSession).where(AuthSession.user_id == user_id))
     db.flush()
+    idempotency.invalidate_user(user_id)
 
 
 def _ensure_session(
@@ -619,9 +657,13 @@ def _user_public(
     settings: dict[str, Any] | None = None,
     meta_row: Any = _UNSET,
     email_verified: Any = _UNSET,
+    include_admin_fields: bool = False,
 ) -> dict:
-    """Hình chiếu CÔNG KHAI của tài khoản. `password_hash` không có mặt ở đây,
-    và `test_auth_api.py` khoá điều đó bằng cách quét toàn bộ response."""
+    """Hình chiếu CÔNG KHAI của tài khoản.
+
+    Mặc định fail-closed (`include_admin_fields=False`) không phát hành ghi chú nội bộ và
+    tham số điều hành riêng của Admin cho endpoint tự phục vụ (F-04).
+    """
     resolved_settings = settings if settings is not None else _load_system_settings(db)
     resolved_meta = (
         meta_row
@@ -657,12 +699,7 @@ def _user_public(
         invite_status = raw_invite_status or "not_sent"
     else:
         invite_status = raw_invite_status
-    invite_sent_at = (
-        resolved_meta.activation_invite_sent_at.isoformat()
-        if (resolved_meta is not None and resolved_meta.activation_invite_sent_at is not None)
-        else None
-    )
-    return {
+    data: dict[str, Any] = {
         "id": user.id,
         "email": user.email,
         "username": service.configured_admin_username() if user.role == "admin" else None,
@@ -678,26 +715,37 @@ def _user_public(
             if (resolved_meta is not None and resolved_meta.subject)
             else "Toán Hình học không gian"
         ),
-        "adminNote": resolved_meta.admin_note if resolved_meta is not None else "",
         "status": resolved_status,
         "usedToday": used_today,
         "dailyLimit": daily_limit,
-        "customDailyLimit": resolved_meta.custom_daily_limit if resolved_meta is not None else None,
-        "hasCustomDailyLimit": bool(
-            resolved_meta is not None
-            and isinstance(resolved_meta.custom_daily_limit, int)
-            and resolved_meta.custom_daily_limit > 0
-        ),
-        "tokenCap": resolved_meta.token_cap if resolved_meta is not None else None,
         "bonusQuotaToday": bonus_today,
-        "passwordResetRequestedAt": (
-            resolved_meta.password_reset_requested_at if resolved_meta is not None else None
-        ),
         "activationInviteStatus": invite_status,
-        "activationInviteSentAt": invite_sent_at,
         "emailVerified": is_verified,
         "createdAt": user.created_at.isoformat() if user.created_at else None,
     }
+    if include_admin_fields:
+        invite_sent_at = (
+            resolved_meta.activation_invite_sent_at.isoformat()
+            if (resolved_meta is not None and resolved_meta.activation_invite_sent_at is not None)
+            else None
+        )
+        data.update(
+            {
+                "adminNote": resolved_meta.admin_note if resolved_meta is not None else "",
+                "customDailyLimit": resolved_meta.custom_daily_limit if resolved_meta is not None else None,
+                "hasCustomDailyLimit": bool(
+                    resolved_meta is not None
+                    and isinstance(resolved_meta.custom_daily_limit, int)
+                    and resolved_meta.custom_daily_limit > 0
+                ),
+                "tokenCap": resolved_meta.token_cap if resolved_meta is not None else None,
+                "passwordResetRequestedAt": (
+                    resolved_meta.password_reset_requested_at if resolved_meta is not None else None
+                ),
+                "activationInviteSentAt": invite_sent_at,
+            }
+        )
+    return data
 
 
 def check_analyze_quota_and_maintenance(
@@ -780,6 +828,119 @@ class UsageReservation:
     usage_date: str = ""
     user_id: int | None = None
     role: str = "guest"
+
+
+@dataclass(frozen=True)
+class AnalyzeSessionIdentity:
+    """Danh tính phiên đã xác thực trước cổng idempotency (F-12, không trừ quota)."""
+
+    session_id: int
+    session_token: str
+    user_id: int | None
+    role: str
+
+    @property
+    def scope_key(self) -> str:
+        return f"s:{self.session_id}:t:{self.session_token}:u:{self.user_id or 0}:r:{self.role}"
+
+
+@dataclass(frozen=True)
+class AnalyzeSessionRefusal:
+    status_code: int
+    payload: dict[str, Any]
+    guest_token: str | None = None
+    headers: tuple[tuple[str, str], ...] = ()
+
+
+def verify_analyze_session_access(
+    algosim_session: str | None,
+) -> AnalyzeSessionIdentity | AnalyzeSessionRefusal:
+    """Xác thực hiệu lực phiên, khóa tài khoản, đổi mật khẩu bắt buộc và bảo trì TRƯỚC idempotency cache (F-12).
+
+    KHÔNG kiểm tra hạn mức lượt dùng/lượt thử để các retry hợp lệ với cùng `Idempotency-Key`
+    vẫn nhận kết quả đã lưu ngay cả khi lượt cuối vừa được dùng ở lần gửi gốc.
+    """
+    with SessionLocal() as db:
+        _ensure_admin_tables(db)
+        settings = _load_system_settings(db)
+        auth = None
+        user = None
+        meta_row = None
+        if algosim_session:
+            joined = db.execute(
+                select(AuthSession, User, UserAccountMeta)
+                .outerjoin(User, User.id == AuthSession.user_id)
+                .outerjoin(UserAccountMeta, UserAccountMeta.user_id == User.id)
+                .where(AuthSession.token == algosim_session)
+            ).first()
+            if joined is not None:
+                auth = service.validate_and_touch_session(db, joined[0], touch=False)
+                if auth is not None:
+                    user = joined[1]
+                    meta_row = joined[2]
+        if auth is None:
+            if settings.get("maintenanceMode"):
+                db.commit()
+                return AnalyzeSessionRefusal(
+                    503,
+                    {
+                        "error": "Hệ thống đang trong chế độ bảo trì. Vui lòng thử lại sau.",
+                        "reason_code": "maintenance_mode",
+                    },
+                    headers=(("Cache-Control", "no-store"), ("Retry-After", "60")),
+                )
+            token = issue_guest_session(db)
+            db.commit()
+            return AnalyzeSessionRefusal(SESSION_REQUIRED[0], dict(SESSION_REQUIRED[1]), guest_token=token)
+        if user is not None and meta_row is not None:
+            if meta_row.status == "suspended":
+                db.commit()
+                return AnalyzeSessionRefusal(
+                    403,
+                    {
+                        "error": "Tài khoản này đang bị tạm khóa bởi Quản trị viên.",
+                        "reason_code": "account_suspended",
+                    },
+                )
+            if meta_row.status == "pending_activation":
+                db.commit()
+                return AnalyzeSessionRefusal(
+                    403,
+                    {
+                        "error": "Tài khoản đang chờ kích hoạt. Vui lòng hoàn tất kích hoạt qua liên kết trong email.",
+                        "reason_code": "account_pending_activation",
+                    },
+                )
+        if user is not None and bool(getattr(user, "must_change_password", False)):
+            db.commit()
+            return AnalyzeSessionRefusal(
+                403,
+                {
+                    "error": "Bạn cần đổi mật khẩu tạm thời trước khi tiếp tục sử dụng hệ thống.",
+                    "detail": "Bạn cần đổi mật khẩu tạm thời trước khi tiếp tục sử dụng hệ thống.",
+                    "reason_code": "PASSWORD_CHANGE_REQUIRED",
+                    "errorCode": "PASSWORD_CHANGE_REQUIRED",
+                },
+                headers=(("X-Axo-Error-Code", "PASSWORD_CHANGE_REQUIRED"),),
+            )
+        if settings.get("maintenanceMode") and (user is None or user.role != "admin"):
+            db.commit()
+            return AnalyzeSessionRefusal(
+                503,
+                {
+                    "error": "Hệ thống đang trong chế độ bảo trì. Vui lòng thử lại sau.",
+                    "reason_code": "maintenance_mode",
+                },
+                headers=(("Cache-Control", "no-store"), ("Retry-After", "60")),
+            )
+        ident = AnalyzeSessionIdentity(
+            session_id=int(auth.id),
+            session_token=str(auth.token),
+            user_id=int(user.id) if user is not None else None,
+            role=str(user.role) if user is not None else "guest",
+        )
+        db.commit()
+        return ident
 
 
 def _upd(db, stmt):
@@ -1252,7 +1413,6 @@ def login(
     if user is None:
         # MỘT câu cho mọi ca (email lạ / tên đăng nhập lạ / sai mật khẩu) — không cho dò tài khoản.
         raise HTTPException(401, "Email, tên đăng nhập hoặc mật khẩu không đúng.")
-    _clear_auth_rate_limit("login", request, login_identifier)
     meta_row = _get_user_meta_row(caller.db, user.id)
     if meta_row is not None and meta_row.status == "suspended":
         raise HTTPException(403, "Tài khoản này đang bị tạm khóa bởi Quản trị viên.")
@@ -1267,6 +1427,7 @@ def login(
             503,
             "Hệ thống đang trong chế độ bảo trì. Vui lòng quay lại sau.",
         )
+    _clear_auth_rate_limit("login", request, login_identifier)
     email_available = mailer.email_available()
     if user.role == "admin":
         is_verified = True
@@ -1338,7 +1499,13 @@ def login(
 
 @router.post("/auth/logout")
 def logout(request: Request, response: Response, caller: Caller = Depends(get_caller)):
-    service.end_session(caller.db, caller.auth.token if caller.auth else None)
+    tok = caller.auth.token if caller.auth else None
+    uid = caller.user.id if caller.user else None
+    service.end_session(caller.db, tok)
+    if uid is not None:
+        idempotency.invalidate_user(uid)
+    if tok:
+        idempotency.invalidate_scope(tok)
     kw = _cookie_settings(request)
     response.delete_cookie(
         service.SESSION_COOKIE,
@@ -1354,26 +1521,38 @@ def logout(request: Request, response: Response, caller: Caller = Depends(get_ca
 def change_password(
     body: PasswordBody,
     request: Request,
+    response: Response,
     background_tasks: BackgroundTasks,
     caller: Caller = Depends(get_caller),
 ):
     user = caller.require_user(allow_must_change_password=True)
+    enforce_not_in_maintenance(caller.db, user)
     _consume_auth_rate_limit("change_password", request, user.email)
     if service.authenticate(caller.db, email=user.email, password=body.currentPassword) is None:
         raise HTTPException(400, "Mật khẩu hiện tại không đúng.")
     _clear_auth_rate_limit("change_password", request, user.email)
     try:
-        service.set_password(caller.db, user, body.newPassword)
+        check_password_policy(body.newPassword)
     except WeakPasswordError as exc:
         raise HTTPException(400, str(exc)) from exc
-    # Giữ phiên hiện tại, đăng xuất mọi phiên khác và vô hiệu liên kết đặt lại mật khẩu đang chờ.
+    if verify_password(body.newPassword, user.password_hash):
+        raise HTTPException(400, "Mật khẩu mới phải khác mật khẩu hiện tại.")
+    service.set_password(caller.db, user, body.newPassword)
+    # Xoay vòng phiên hiện tại, đăng xuất mọi phiên khác và vô hiệu liên kết đặt lại mật khẩu đang chờ (F-14).
     keep_id = caller.auth.id if caller.auth is not None else None
     stmt = delete(AuthSession).where(AuthSession.user_id == user.id)
     if keep_id is not None:
         stmt = stmt.where(AuthSession.id != keep_id)
     caller.db.execute(stmt)
+    if caller.auth is not None:
+        new_token = service.rotate_session_token(caller.db, caller.auth)
+        set_session_cookie(response, new_token, request=request)
+    idempotency.invalidate_user(user.id)
     _ensure_admin_tables(caller.db)
     tokens.revoke_password_reset_artifacts(caller.db, user.id)
+    meta_row = _get_user_meta_row(caller.db, user.id)
+    if meta_row is not None:
+        meta_row.password_reset_requested_at = None
     caller.db.flush()
     _security_log.info("password_changed user_id=%s", user.id)
     _queue_password_changed_email(user, background_tasks)
@@ -1383,6 +1562,18 @@ def change_password(
 # ── LỊCH SỬ TỰ HỌC (USER-SCOPED LEARNING HISTORY) ───────────────────────────
 
 _MAX_HISTORY_PER_USER = 30
+_MAX_HISTORY_ENVELOPE_BYTES = 1_500_000
+_MAX_HISTORY_JSON_DEPTH = 24
+
+
+def _json_depth_ok(value: Any, max_depth: int, depth: int = 0) -> bool:
+    if depth > max_depth:
+        return False
+    if isinstance(value, dict):
+        return all(_json_depth_ok(v, max_depth, depth + 1) for v in value.values())
+    if isinstance(value, list):
+        return all(_json_depth_ok(v, max_depth, depth + 1) for v in value)
+    return True
 
 
 class UpsertHistoryBody(BaseModel):
@@ -1392,11 +1583,24 @@ class UpsertHistoryBody(BaseModel):
     simulationId: str = Field(min_length=1, max_length=80)
     domain: str = Field(default="geometry", max_length=40)
     envelope: dict
-    originalInput: str | None = None
+    originalInput: str | None = Field(default=None, max_length=20000)
     lastCursor: int = Field(default=0, ge=0)
     stepCount: int = Field(default=0, ge=0)
     visualMode: str = Field(default="3d", max_length=8)
     hidden: bool = False
+
+    @field_validator("envelope")
+    @classmethod
+    def _validate_envelope_bounds(cls, v: dict) -> dict:
+        if not _json_depth_ok(v, _MAX_HISTORY_JSON_DEPTH):
+            raise ValueError("Dữ liệu envelope vượt quá độ sâu cho phép.")
+        try:
+            encoded = json.dumps(v, ensure_ascii=False, separators=(",", ":"))
+        except (TypeError, ValueError) as exc:
+            raise ValueError("Dữ liệu envelope không thể tuần tự hóa JSON.") from exc
+        if len(encoded.encode("utf-8")) > _MAX_HISTORY_ENVELOPE_BYTES:
+            raise ValueError("Dữ liệu envelope vượt quá giới hạn kích thước cho phép.")
+        return v
 
 
 class TouchHistoryBody(BaseModel):
@@ -1477,6 +1681,7 @@ def upsert_learning_history(
     from app.library.service import lock_user_for_library_mutation, prune_unreferenced_history_lru
 
     user = caller.require_user()
+    enforce_not_in_maintenance(caller.db, user)
     if not lock_user_for_library_mutation(caller.db, user.id):
         raise HTTPException(401, "Tài khoản hoặc phiên đăng nhập không còn hợp lệ.")
     now = _view_time(caller.db, user.id)
@@ -1559,6 +1764,7 @@ def touch_learning_history(
     from app.library.service import lock_user_for_library_mutation
 
     user = caller.require_user()
+    enforce_not_in_maintenance(caller.db, user)
     if not lock_user_for_library_mutation(caller.db, user.id):
         raise HTTPException(401, "Tài khoản hoặc phiên đăng nhập không còn hợp lệ.")
     row = caller.db.execute(
@@ -1596,6 +1802,7 @@ def delete_learning_history_item(
     from app.persistence.library_models import SavedSimulation
 
     user = caller.require_user()
+    enforce_not_in_maintenance(caller.db, user)
     if not lock_user_for_library_mutation(caller.db, user.id):
         raise HTTPException(401, "Tài khoản hoặc phiên đăng nhập không còn hợp lệ.")
     row = caller.db.execute(
@@ -1638,6 +1845,7 @@ def clear_learning_history(caller: Caller = Depends(get_caller)):
     from app.persistence.library_models import SavedSimulation
 
     user = caller.require_user()
+    enforce_not_in_maintenance(caller.db, user)
     if not lock_user_for_library_mutation(caller.db, user.id):
         raise HTTPException(401, "Tài khoản hoặc phiên đăng nhập không còn hợp lệ.")
     rows = (
@@ -1749,7 +1957,7 @@ MAX_ADMIN_BULK_BATCH = 50
 
 class AdminBulkUsersBody(BaseModel):
     action: Literal["lock", "unlock", "delete", "set_quota"]
-    userIds: list[int]
+    userIds: list[int] = Field(max_length=500)
     dailyLimit: int | None = Field(default=None, ge=1, le=500)
     resetToDefault: bool = False
 
@@ -1984,9 +2192,12 @@ def _queue_password_changed_email(user: User, background_tasks: BackgroundTasks)
     background_tasks.add_task(mailer.send_email, email_templates.password_changed_email(to=user.email, login_url=login_url))
 
 
+_CSV_FORMULA_RE = re.compile(r"^(?:[\s]*[=+\-@]|[\t\r\n])")
+
+
 def _csv_safe_cell(value: Any) -> str:
     text = "" if value is None else str(value)
-    if text and text[0] in ("=", "+", "-", "@", "\t", "\r"):
+    if text and _CSV_FORMULA_RE.match(text):
         return "'" + text
     return text
 
@@ -1999,6 +2210,7 @@ def update_profile(
     caller: Caller = Depends(get_caller),
 ):
     user = caller.require_user()
+    enforce_not_in_maintenance(caller.db, user)
     clean_name = body.displayName.strip()
     if not clean_name:
         raise HTTPException(400, "Tên hiển thị không được để trống.")
@@ -2035,6 +2247,7 @@ def forgot_password(
     background_tasks: BackgroundTasks,
     caller: Caller = Depends(get_caller),
 ):
+    enforce_not_in_maintenance(caller.db, caller.user)
     clean_email = service.normalize_email(body.email)
     _consume_auth_rate_limit("forgot_password", request, clean_email)
     if not clean_email or "@" not in clean_email or len(clean_email) > 254:
@@ -2112,6 +2325,7 @@ def verify_recovery_code(
     caller: Caller = Depends(get_caller),
 ):
     """Xác minh mã khôi phục 6 chữ số theo email và cấp `resetToken` ngắn hạn (KHÔNG tạo phiên đăng nhập)."""
+    enforce_not_in_maintenance(caller.db, caller.user)
     clean_email = service.normalize_email(body.email)
     _consume_auth_rate_limit("verify_recovery_code", request, clean_email)
     clean_code = (body.code or "").strip()
@@ -2174,9 +2388,11 @@ def verify_recovery_code(
 def reset_password(
     body: ResetPasswordBody,
     request: Request,
+    response: Response,
     background_tasks: BackgroundTasks,
     caller: Caller = Depends(get_caller),
 ):
+    enforce_not_in_maintenance(caller.db, caller.user)
     _consume_auth_rate_limit("reset_password", request)
     raw_token = (body.token or "").strip()
 
@@ -2229,15 +2445,22 @@ def reset_password(
 
     if caller.user is not None and caller.user.must_change_password:
         try:
-            service.set_password(caller.db, caller.user, body.newPassword)
+            check_password_policy(body.newPassword)
         except WeakPasswordError as exc:
             raise HTTPException(400, str(exc)) from exc
+        if verify_password(body.newPassword, caller.user.password_hash):
+            raise HTTPException(400, "Mật khẩu mới phải khác mật khẩu hiện tại.")
+        service.set_password(caller.db, caller.user, body.newPassword)
         caller.user.must_change_password = False
         keep_id = caller.auth.id if caller.auth is not None else None
         stmt = delete(AuthSession).where(AuthSession.user_id == caller.user.id)
         if keep_id is not None:
             stmt = stmt.where(AuthSession.id != keep_id)
         caller.db.execute(stmt)
+        if caller.auth is not None:
+            new_token = service.rotate_session_token(caller.db, caller.auth)
+            set_session_cookie(response, new_token, request=request)
+        idempotency.invalidate_user(caller.user.id)
         _ensure_admin_tables(caller.db)
         tokens.revoke_password_reset_artifacts(caller.db, caller.user.id)
         meta_row = _get_user_meta_row(caller.db, caller.user.id)
@@ -2279,6 +2502,7 @@ def activate_account(
     Chỉ nhận POST để trình quét liên kết (GET) không thể vô tình tiêu thụ token.
     Kiểm chính sách mật khẩu TRƯỚC khi tiêu thụ token để mật khẩu yếu không làm cháy liên kết hợp lệ.
     """
+    enforce_not_in_maintenance(caller.db, caller.user)
     _consume_auth_rate_limit(
         "activate_account",
         request,
@@ -2334,11 +2558,11 @@ class AdminNotificationActionBody(BaseModel):
 
 
 class AdminNotificationMarkAllBody(BaseModel):
-    eventKeys: list[str] | None = None
+    eventKeys: list[str] | None = Field(default=None, max_length=500)
 
 
 class AdminBulkActivationBody(BaseModel):
-    userIds: list[int]
+    userIds: list[int] = Field(max_length=500)
 
 
 def _teacher_request_event_key(user_id: int, meta_row: UserAccountMeta | None) -> str:
@@ -2496,43 +2720,48 @@ def _upsert_admin_notification_state(
 
 
 def _send_activation_invite_for_user(db, target: User, meta_row: UserAccountMeta) -> dict[str, Any]:
-    wait_s = _email_cooldown_remaining(db, target.id, tokens.PURPOSE_ACCOUNT_ACTIVATION)
-    if wait_s > 0:
-        return {"status": "throttled", "retryAfterSeconds": wait_s, "reason": "COOLDOWN_ACTIVE"}
-    link_probe = _app_link("/activate", token="probe")
-    if not mailer.email_available() or link_probe is None:
-        return {"status": "unavailable", "reason": "EMAIL_UNAVAILABLE"}
-    raw = tokens.issue_token(db, user=target, purpose=tokens.PURPOSE_ACCOUNT_ACTIVATION)
-    link = _app_link("/activate", token=raw)
-    if link is None:
-        tokens.revoke_user_tokens(db, target.id, purpose=tokens.PURPOSE_ACCOUNT_ACTIVATION)
-        db.flush()
-        return {"status": "unavailable", "reason": "PUBLIC_APP_URL_INVALID"}
-    ttl_hours = max(1, int(tokens.token_ttl(tokens.PURPOSE_ACCOUNT_ACTIVATION).total_seconds() // 3600))
-    res = mailer.send_email(
-        email_templates.account_activation_email(
-            to=target.email,
-            display_name=target.display_name,
-            link=link,
-            ttl_hours=ttl_hours,
+    uid = int(target.id)
+    with _user_recovery_lock(db, uid):
+        locked_target = db.get(User, uid) or target
+        locked_meta = _ensure_user_meta_row(db, uid)
+        wait_s = _email_cooldown_remaining(db, uid, tokens.PURPOSE_ACCOUNT_ACTIVATION)
+        if wait_s > 0:
+            return {"status": "throttled", "retryAfterSeconds": wait_s, "reason": "COOLDOWN_ACTIVE"}
+        link_probe = _app_link("/activate", token="probe")
+        if not mailer.email_available() or link_probe is None:
+            return {"status": "unavailable", "reason": "EMAIL_UNAVAILABLE"}
+        raw = tokens.issue_token(db, user=locked_target, purpose=tokens.PURPOSE_ACCOUNT_ACTIVATION)
+        link = _app_link("/activate", token=raw)
+        if link is None:
+            tokens.revoke_user_tokens(db, uid, purpose=tokens.PURPOSE_ACCOUNT_ACTIVATION)
+            db.flush()
+            return {"status": "unavailable", "reason": "PUBLIC_APP_URL_INVALID"}
+        ttl_hours = max(1, int(tokens.token_ttl(tokens.PURPOSE_ACCOUNT_ACTIVATION).total_seconds() // 3600))
+        res = mailer.send_email(
+            email_templates.account_activation_email(
+                to=locked_target.email,
+                display_name=locked_target.display_name,
+                link=link,
+                ttl_hours=ttl_hours,
+            )
         )
-    )
-    if res.status == "accepted":
-        meta_row.activation_invite_status = "accepted"
-        meta_row.activation_invite_sent_at = tokens.utcnow()
+        if res.status == "accepted":
+            locked_meta.activation_invite_status = "accepted"
+            locked_meta.activation_invite_sent_at = tokens.utcnow()
+            db.flush()
+            return {"status": "accepted", "providerId": res.provider_id, "reason": None}
+        if mailer.is_definite_non_delivery(res):
+            tokens.revoke_user_tokens(db, uid, purpose=tokens.PURPOSE_ACCOUNT_ACTIVATION)
+        if res.status == "failed":
+            locked_meta.activation_invite_status = "failed"
         db.flush()
-        return {"status": "accepted", "providerId": res.provider_id, "reason": None}
-    if mailer.is_definite_non_delivery(res):
-        tokens.revoke_user_tokens(db, target.id, purpose=tokens.PURPOSE_ACCOUNT_ACTIVATION)
-    if res.status == "failed":
-        meta_row.activation_invite_status = "failed"
-    db.flush()
-    return {"status": res.status, "providerId": None, "reason": res.reason}
+        return {"status": res.status, "providerId": None, "reason": res.reason}
 
 
 @router.post("/auth/verify-email")
 def verify_email(body: VerifyEmailBody, request: Request, caller: Caller = Depends(get_caller)):
     """Xác minh email bằng token liên kết hoặc mã OTP 6 chữ số trong thư. Chỉ nhận POST."""
+    enforce_not_in_maintenance(caller.db, caller.user)
     _ensure_admin_tables(caller.db)
     raw_token = (body.token or "").strip()
     if raw_token:
@@ -2661,6 +2890,7 @@ def resend_verification_email(
     request: Request, background_tasks: BackgroundTasks, caller: Caller = Depends(get_caller)
 ):
     user = caller.require_user()
+    enforce_not_in_maintenance(caller.db, user)
     _consume_auth_rate_limit("verify_email_resend", request, user.email)
     _ensure_admin_tables(caller.db)
     if user.role == "admin":
@@ -2820,6 +3050,7 @@ def admin_overview(caller: Caller = Depends(get_caller)):
             settings=settings,
             meta_row=meta_by_uid.get(u.id),
             email_verified=(verified_by_uid.get(u.id) == u.email),
+            include_admin_fields=True,
         )
         for u in users
     ]
@@ -3240,7 +3471,7 @@ def admin_create_user(body: AdminCreateUserBody, caller: Caller = Depends(get_ca
         detail=f"Khởi tạo tài khoản vai trò {u.role} ({u.display_name}).",
         severity="info",
     )
-    return {"user": _user_public(u, caller.db)}
+    return {"user": _user_public(u, caller.db, include_admin_fields=True)}
 
 
 @router.patch("/admin/users/{user_id}")
@@ -3271,6 +3502,7 @@ def admin_update_user(
         u.role = body.role
         role_changed = True
         changes.append(f"vai trò {old_role} → {body.role}")
+        idempotency.invalidate_user(u.id)
     meta_row = _ensure_user_meta_row(caller.db, u.id)
 
     resolved_status = body.status
@@ -3329,6 +3561,7 @@ def admin_update_user(
         u.must_change_password = bool(body.mustChangePassword)
         if body.mustChangePassword:
             meta_row.password_reset_requested_at = datetime.now(timezone.utc).strftime("%d/%m/%Y · %H:%M")
+            _revoke_user_sessions(caller.db, u.id)
             changes.append("yêu cầu đổi mật khẩu")
 
     if body.school is not None:
@@ -3376,7 +3609,7 @@ def admin_update_user(
             detail="Cập nhật: " + ", ".join(changes) + ".",
             severity="warning" if resolved_status == "suspended" else "info",
         )
-    return {"user": _user_public(u, caller.db)}
+    return {"user": _user_public(u, caller.db, include_admin_fields=True)}
 
 
 def _delete_user_records(db, u: User) -> tuple[str, str]:
@@ -3388,6 +3621,7 @@ def _delete_user_records(db, u: User) -> tuple[str, str]:
         VerifiedStepFeedbackRecord,
     )
     from app.sharing.service import delete_shares_for_user
+    from app.simulation import step_edit_router
 
     target_email = u.email
     target_name = u.display_name
@@ -3423,6 +3657,12 @@ def _delete_user_records(db, u: User) -> tuple[str, str]:
         db.execute(
             delete(AnalysisUsageLedger).where(AnalysisUsageLedger.scope == user_scope)
         )
+    if inspector.has_table(AdminAnalysisTelemetry.__tablename__):
+        db.execute(
+            update(AdminAnalysisTelemetry)
+            .where(AdminAnalysisTelemetry.user_id == uid)
+            .values(user_id=None)
+        )
     db.execute(
         delete(AdminNotificationState).where(
             (AdminNotificationState.admin_user_id == uid)
@@ -3431,6 +3671,7 @@ def _delete_user_records(db, u: User) -> tuple[str, str]:
     )
     db.execute(delete(UserAccountMeta).where(UserAccountMeta.user_id == uid))
     db.execute(delete(LearningHistoryEntry).where(LearningHistoryEntry.user_id == uid))
+    step_edit_router.purge_owner_in_memory_state(user_scope)
     db.delete(u)
     return target_email, target_name
 
@@ -3708,16 +3949,24 @@ def admin_bulk_send_activation(
 
     accepted_count = 0
     failed_count = 0
-    throttled_count = 0
+    cooldown_count = 0
+    volume_limited_count = 0
     unavailable_count = 0
     results: list[dict[str, Any]] = []
+    # Commit snapshot trước vòng lặp để khóa từng tài khoản không rollback thay đổi chưa lưu.
+    caller.db.commit()
     for u, m in eligible:
         out = _send_activation_invite_for_user(caller.db, u, m)
+        caller.db.commit()
         st = out["status"]
+        reason = out.get("reason")
         if st == "accepted":
             accepted_count += 1
         elif st == "throttled":
-            throttled_count += 1
+            if reason == "EMAIL_VOLUME_LIMIT":
+                volume_limited_count += 1
+            else:
+                cooldown_count += 1
         elif st == "unavailable":
             unavailable_count += 1
         else:
@@ -3727,15 +3976,18 @@ def admin_bulk_send_activation(
                 "userId": u.id,
                 "email": u.email,
                 "status": st,
-                "reason": out.get("reason"),
+                "reason": reason,
             }
         )
 
+    throttled_count = cooldown_count + volume_limited_count
     parts = [f"nhà cung cấp email đã chấp nhận gửi {accepted_count}/{len(eligible)}"]
     if failed_count > 0:
         parts.append(f"gửi thất bại {failed_count}")
-    if throttled_count > 0:
-        parts.append(f"đang chờ cooldown {throttled_count}")
+    if cooldown_count > 0:
+        parts.append(f"đang chờ cooldown {cooldown_count}")
+    if volume_limited_count > 0:
+        parts.append(f"chạm giới hạn lưu lượng email {volume_limited_count}")
     if unavailable_count > 0:
         parts.append(f"kênh email không khả dụng {unavailable_count}")
     if skipped_ids:
@@ -3747,15 +3999,16 @@ def admin_bulk_send_activation(
         action="Gửi lời mời kích hoạt hàng loạt",
         target=f"{len(eligible)} tài khoản",
         detail=summary_msg,
-        severity="warning" if (failed_count > 0 or unavailable_count > 0) else "info",
+        severity="warning" if (failed_count > 0 or unavailable_count > 0 or volume_limited_count > 0) else "info",
     )
     return {
-        "ok": accepted_count > 0 and failed_count == 0 and unavailable_count == 0,
+        "ok": accepted_count > 0 and failed_count == 0 and unavailable_count == 0 and volume_limited_count == 0,
         "requestedCount": len(unique_ids),
         "eligibleCount": len(eligible),
         "acceptedCount": accepted_count,
         "failedCount": failed_count,
         "throttledCount": throttled_count,
+        "volumeLimitedCount": volume_limited_count,
         "unavailableCount": unavailable_count,
         "skippedCount": len(skipped_ids),
         "skippedIds": skipped_ids,
@@ -3785,6 +4038,7 @@ def admin_send_user_activation(user_id: int, caller: Caller = Depends(get_caller
             "Kênh gửi email hiện chưa được bật hoặc chưa cấu hình hợp lệ trên máy chủ.",
         )
 
+    caller.db.commit()
     out = _send_activation_invite_for_user(caller.db, target, meta_row)
     st = out["status"]
     if st == "accepted":
@@ -3800,10 +4054,16 @@ def admin_send_user_activation(user_id: int, caller: Caller = Depends(get_caller
             "ok": True,
             "status": "accepted",
             "userId": target.id,
-            "user": _user_public(target, caller.db),
+            "user": _user_public(target, caller.db, include_admin_fields=True),
             "message": f"Nhà cung cấp email đã chấp nhận gửi lời mời kích hoạt tới {target.email}.",
         }
     if st == "throttled":
+        if out.get("reason") == "EMAIL_VOLUME_LIMIT":
+            raise HTTPException(
+                429,
+                "Hệ thống tạm chạm giới hạn lưu lượng gửi email. Vui lòng thử lại sau.",
+                headers={"Retry-After": "300"},
+            )
         wait_s = int(out.get("retryAfterSeconds") or 60)
         raise HTTPException(
             429,
@@ -4034,7 +4294,7 @@ def admin_export_users_csv(
         ]
     )
     for u in users:
-        pub = _user_public(u, caller.db)
+        pub = _user_public(u, caller.db, include_admin_fields=True)
         org = (pub.get("school") or pub.get("workplace") or "").strip()
         writer.writerow(
             [
@@ -4066,7 +4326,9 @@ def admin_export_users_csv(
     )
     date_tag = datetime.now(timezone.utc).strftime("%Y%m%d")
     csv_bytes = buf.getvalue().encode("utf-8-sig")
-    file_prefix = "axo-tai-khoan-da-chon" if selected_ids is not None else "axo-danh-sach-tai-khoan"
+    file_prefix = brand_export_filename(
+        "tai-khoan-da-chon" if selected_ids is not None else "danh-sach-tai-khoan"
+    )
     return Response(
         content=csv_bytes,
         media_type="text/csv; charset=utf-8",
@@ -4118,11 +4380,12 @@ def admin_export_audit_logs_csv(caller: Caller = Depends(get_caller)):
 
     date_tag = datetime.now(timezone.utc).strftime("%Y%m%d")
     csv_bytes = buf.getvalue().encode("utf-8-sig")
+    audit_csv_name = brand_export_filename(f"nhat-ky-quan-tri-{date_tag}.csv")
     return Response(
         content=csv_bytes,
         media_type="text/csv; charset=utf-8",
         headers={
-            "Content-Disposition": f'attachment; filename="axo-nhat-ky-quan-tri-{date_tag}.csv"',
+            "Content-Disposition": f'attachment; filename="{audit_csv_name}"',
             "Cache-Control": "no-store",
         },
     )

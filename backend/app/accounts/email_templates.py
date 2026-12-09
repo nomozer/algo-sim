@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from html import escape
 
+from ..branding import brand_name
 from .mailer import OutgoingEmail
 
 _PRIMARY = "#0075de"
@@ -68,6 +69,7 @@ def _layout(
             "Nếu nút không hoạt động, sao chép liên kết sau vào trình duyệt:<br>"
             f'<span style="word-break:break-all;color:{_PRIMARY};">{escape(url)}</span></p>'
         )
+    brand = brand_name()
     return (
         '<!doctype html><html lang="vi"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
@@ -79,7 +81,7 @@ def _layout(
         '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" '
         'style="max-width:520px;background:#ffffff;border:1px solid #e6e6e6;border-radius:12px;">'
         '<tr><td style="padding:28px 28px 8px;font-family:Inter,Segoe UI,Roboto,Helvetica,Arial,sans-serif;">'
-        f'<p style="margin:0 0 18px;font-size:18px;font-weight:700;color:{_INK};">Axo</p>'
+        f'<p style="margin:0 0 18px;font-size:18px;font-weight:700;color:{_INK};">{escape(brand)}</p>'
         f'<h1 style="margin:0 0 16px;font-size:20px;line-height:1.35;font-weight:700;color:{_INK};">{escape(heading)}</h1>'
         f"{body}{otp_block}{cta}"
         "</td></tr>"
@@ -98,13 +100,14 @@ def verification_email(
     otp_code: str | None = None,
     otp_ttl_minutes: int | None = None,
 ) -> OutgoingEmail:
+    brand = brand_name()
     ttl = _ttl_label(ttl_minutes)
     otp_ttl = _ttl_label(otp_ttl_minutes if otp_ttl_minutes is not None else min(ttl_minutes, 15))
     greeting = f"Chào {display_name.strip()}," if display_name.strip() else "Chào bạn,"
     if otp_code:
         paragraphs = [
             greeting,
-            "Vui lòng nhập mã xác minh 6 chữ số bên dưới vào màn hình Xác minh email trên Axo, hoặc mở nút/liên kết dự phòng để hoàn tất xác minh địa chỉ email.",
+            f"Vui lòng nhập mã xác minh 6 chữ số bên dưới vào màn hình Xác minh email trên {brand}, hoặc mở nút/liên kết dự phòng để hoàn tất xác minh địa chỉ email.",
             f"Mã xác minh có hiệu lực trong {otp_ttl} (chỉ dùng một lần). Liên kết dự phòng có hiệu lực trong {ttl}.",
         ]
         otp_hint = f"Hết hạn sau {otp_ttl}. Không chia sẻ mã này với bất kỳ ai."
@@ -117,8 +120,8 @@ def verification_email(
         ]
         otp_hint = None
         text_parts = [*paragraphs]
-    footer = "Nếu bạn không tạo tài khoản, hãy bỏ qua thư này. Đội ngũ Axo sẽ không bao giờ yêu cầu bạn cung cấp mật khẩu hay mã xác minh qua tin nhắn hoặc điện thoại."
-    subject = "Xác minh địa chỉ email tài khoản Axo"
+    footer = f"Nếu bạn không tạo tài khoản, hãy bỏ qua thư này. Đội ngũ {brand} sẽ không bao giờ yêu cầu bạn cung cấp mật khẩu hay mã xác minh qua tin nhắn hoặc điện thoại."
+    subject = f"Xác minh địa chỉ email tài khoản {brand}"
     text = "\n\n".join([*text_parts, f"Xác minh email: {link}", footer])
     return OutgoingEmail(
         to=to,
@@ -145,11 +148,12 @@ def password_reset_email(
     otp_code: str | None = None,
     otp_ttl_minutes: int | None = None,
 ) -> OutgoingEmail:
+    brand = brand_name()
     ttl = _ttl_label(ttl_minutes)
     otp_ttl = _ttl_label(otp_ttl_minutes if otp_ttl_minutes is not None else ttl_minutes)
     if otp_code:
         paragraphs = [
-            "Chúng tôi nhận được yêu cầu đặt lại mật khẩu cho tài khoản Axo gắn với địa chỉ email này.",
+            f"Chúng tôi nhận được yêu cầu đặt lại mật khẩu cho tài khoản {brand} gắn với địa chỉ email này.",
             f"Nhập mã khôi phục gồm 6 chữ số bên dưới để tiếp tục đặt mật khẩu mới (hoặc mở liên kết dự phòng nếu cần). Mã khôi phục có hiệu lực trong {otp_ttl}, liên kết dự phòng có hiệu lực trong {ttl} (chỉ dùng một lần).",
             "Sau khi đặt lại mật khẩu thành công, toàn bộ phiên đăng nhập cũ sẽ tự động bị đăng xuất.",
         ]
@@ -163,7 +167,7 @@ def password_reset_email(
         otp_hint = None
         text_parts = [*paragraphs]
     footer = "Nếu bạn không yêu cầu đặt lại mật khẩu, hãy bỏ qua thư này; mật khẩu hiện tại vẫn an toàn và không chia sẻ mã khôi phục với bất kỳ ai."
-    subject = "Đặt lại mật khẩu tài khoản Axo"
+    subject = f"Đặt lại mật khẩu tài khoản {brand}"
     text = "\n\n".join([*text_parts, f"Đặt lại mật khẩu: {link}", footer])
     return OutgoingEmail(
         to=to,
@@ -183,16 +187,17 @@ def password_reset_email(
 
 
 def account_activation_email(*, to: str, display_name: str, link: str, ttl_hours: int) -> OutgoingEmail:
+    brand = brand_name()
     ttl = _ttl_label(max(60, int(ttl_hours) * 60))
     greeting = f"Chào {display_name.strip()}," if display_name.strip() else "Chào bạn,"
     paragraphs = [
         greeting,
-        "Quản trị viên hệ thống đã khởi tạo tài khoản Axo gắn với địa chỉ email này.",
+        f"Quản trị viên hệ thống đã khởi tạo tài khoản {brand} gắn với địa chỉ email này.",
         "Vui lòng mở liên kết bên dưới để xác minh quyền sở hữu email và thiết lập mật khẩu đăng nhập lần đầu.",
         f"Liên kết có hiệu lực trong {ttl} và chỉ dùng được một lần. Thư không chứa mật khẩu tạm thời.",
     ]
     footer = "Nếu bạn không mong đợi tài khoản này, hãy bỏ qua thư; tài khoản sẽ không được kích hoạt."
-    subject = "Kích hoạt tài khoản Axo của bạn"
+    subject = f"Kích hoạt tài khoản {brand} của bạn"
     text = "\n\n".join([*paragraphs, f"Kích hoạt tài khoản: {link}", footer])
     return OutgoingEmail(
         to=to,
@@ -209,6 +214,7 @@ def account_activation_email(*, to: str, display_name: str, link: str, ttl_hours
 
 
 def password_changed_email(*, to: str, login_url: str) -> OutgoingEmail:
+    brand = brand_name()
     paragraphs = [
         "Mật khẩu tài khoản gắn với địa chỉ email này vừa được thay đổi thành công.",
         "Nếu chính bạn thực hiện, bạn không cần làm gì thêm.",
@@ -216,7 +222,7 @@ def password_changed_email(*, to: str, login_url: str) -> OutgoingEmail:
         "hoặc liên hệ giáo viên/quản trị viên để được hỗ trợ.",
     ]
     footer = "Đây là thư thông báo bảo mật tự động. Thư không chứa mật khẩu của bạn."
-    subject = "Mật khẩu tài khoản Axo đã được thay đổi"
+    subject = f"Mật khẩu tài khoản {brand} đã được thay đổi"
     text = "\n\n".join([*paragraphs, f"Đăng nhập: {login_url}", footer])
     return OutgoingEmail(
         to=to,

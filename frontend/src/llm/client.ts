@@ -39,17 +39,34 @@ const NON_RETRYABLE_REASONS = new Set([
 ]);
 
 const CONNECT_HELP =
-  "Không kết nối được máy chủ phân tích. Mở cửa sổ lệnh trong thư mục algo-sim và chạy: docker compose up -d --build";
+  "Không kết nối được máy chủ phân tích. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau ít phút.";
 
 export type ClientFailureCode =
   | "NETWORK_UNREACHABLE"
+  | "OFFLINE"
+  | "TIMEOUT"
   | "SERVICE_UNAVAILABLE"
+  | "AUTH_REQUIRED"
+  | "ACCOUNT_RESTRICTED"
+  | "TRIAL_EXHAUSTED"
   | "QUOTA_EXCEEDED"
   | "MAINTENANCE_MODE"
   | "ACCOUNT_LOCKED"
   | "INVALID_INPUT"
   | "NOT_FOUND"
   | "HTTP_ERROR";
+
+let authPresenceChecker: (() => boolean) | null = null;
+
+export function registerAuthPresenceChecker(fn: (() => boolean) | null): void {
+  authPresenceChecker = fn;
+}
+
+const ACTION_ENDPOINTS_REQUIRING_BACKEND = new Set([
+  "/api/analyze",
+  "/api/input/prepare",
+  "/api/image/extract",
+]);
 
 export interface LocalUnderstandingSummary {
   readonly rootCause?: string;
@@ -122,15 +139,58 @@ export interface AnalyzeRetryPolicy {
 function classifyHttpFailureCode(
   status: number,
   rec: Record<string, unknown> | null,
+  url?: string,
 ): ClientFailureCode {
   const rawCode = String(rec?.code ?? rec?.error_code ?? rec?.reason_code ?? "").toUpperCase();
-  if (status === 404 || rawCode === "NOT_FOUND") return "NOT_FOUND";
+  if (status === 402 || rawCode === "GUEST_TRIAL_EXHAUSTED") return "TRIAL_EXHAUSTED";
+  if (
+    status === 401 ||
+    rawCode === "SESSION_REQUIRED" ||
+    rawCode === "UNAUTHORIZED" ||
+    rawCode === "AUTH_REQUIRED"
+  ) {
+    return "AUTH_REQUIRED";
+  }
+  if (
+    status === 403 ||
+    rawCode === "ACCOUNT_SUSPENDED" ||
+    rawCode === "ACCOUNT_PENDING_ACTIVATION" ||
+    rawCode === "PASSWORD_CHANGE_REQUIRED" ||
+    rawCode === "FORBIDDEN"
+  ) {
+    return "ACCOUNT_RESTRICTED";
+  }
   if (rawCode === "MAINTENANCE_MODE") return "MAINTENANCE_MODE";
   if (status === 429 || rawCode === "QUOTA_EXCEEDED" || rawCode === "RATE_LIMITED") {
     return "QUOTA_EXCEEDED";
   }
   if (status === 423 || rawCode === "ACCOUNT_LOCKED") return "ACCOUNT_LOCKED";
-  if (status === 503 || rawCode === "SERVICE_UNAVAILABLE" || rawCode === "MISSING_API_KEY") {
+  if (rawCode === "LOCAL_SLM_TIMEOUT") return "HTTP_ERROR";
+  if (
+    status === 504 ||
+    status === 408 ||
+    rawCode === "HYBRID_DEADLINE_EXCEEDED" ||
+    rawCode === "INGESTION_TIMEOUT" ||
+    rawCode === "TIMEOUT"
+  ) {
+    return "TIMEOUT";
+  }
+  if (
+    status === 404 &&
+    url &&
+    ACTION_ENDPOINTS_REQUIRING_BACKEND.has(url) &&
+    rawCode !== "NOT_FOUND"
+  ) {
+    return "SERVICE_UNAVAILABLE";
+  }
+  if (status === 404 || rawCode === "NOT_FOUND") return "NOT_FOUND";
+  if (
+    status === 502 ||
+    status === 503 ||
+    rawCode === "SERVICE_UNAVAILABLE" ||
+    rawCode === "MISSING_API_KEY" ||
+    rawCode === "INGESTION_BUSY"
+  ) {
     return "SERVICE_UNAVAILABLE";
   }
   if (status === 400 || status === 422 || rawCode === "INVALID_INPUT") {
@@ -159,6 +219,15 @@ async function postJson<T>(
     // Huỷ CHỦ ĐỘNG (người học thay/xoá ảnh) không phải lỗi kết nối — ném nguyên
     // để nơi gọi nhận ra và im lặng, thay vì hiện lời nhắc bật máy chủ.
     if ((err as { name?: string } | null)?.name === "AbortError") throw err;
+    const isOffline = typeof navigator !== "undefined" && navigator.onLine === false;
+    if (isOffline) {
+      throw new AxoClientError({
+        kind: "network",
+        code: "OFFLINE",
+        message: "Thiết bị đang ngoại tuyến. Vui lòng kiểm tra kết nối mạng rồi thử lại.",
+        transient: false,
+      });
+    }
     throw new AxoClientError({
       kind: "network",
       code: "NETWORK_UNREACHABLE",
@@ -176,14 +245,23 @@ async function postJson<T>(
 
   if (!res.ok) {
     const rec = body && typeof body === "object" ? (body as Record<string, unknown>) : null;
-    // No valid session: the server ran nothing and set a fresh guest session cookie on this refusal. Send the same
-    // request (same attempt ID) exactly once more; a second refusal is the answer.
-    if (res.status === 401 && rec?.reason_code === "session_required" && !sessionRetried && !signal?.aborted) {
+    // No valid session: ONLY retry once as guest if the client does not currently hold an authenticated user.
+    const isAuthenticatedClient = authPresenceChecker?.() ?? false;
+    if (
+      res.status === 401 &&
+      rec?.reason_code === "session_required" &&
+      !isAuthenticatedClient &&
+      !sessionRetried &&
+      !signal?.aborted
+    ) {
       return postJson<T>(url, payload, signal, extraHeaders, true);
     }
+    const code = classifyHttpFailureCode(res.status, rec, url);
+    const isBackendEndpointMissing = res.status === 404 && code === "SERVICE_UNAVAILABLE";
     const rawMsg = rec?.error ?? rec?.detail;
-    const msg =
-      typeof rawMsg === "string" && rawMsg.trim().length > 0
+    const msg = isBackendEndpointMissing
+      ? "Tạm thời chưa thể dựng hình. Vui lòng thử lại sau."
+      : typeof rawMsg === "string" && rawMsg.trim().length > 0
         ? rawMsg
         : `Máy chủ trả lỗi HTTP ${res.status}.`;
     const luRaw =
@@ -201,16 +279,20 @@ async function postJson<T>(
             typeof luRaw.failure_dimension === "string" ? luRaw.failure_dimension : undefined,
         }
       : undefined;
-    const reason = typeof rec?.reason_code === "string" ? rec.reason_code : "";
+    const reason = isBackendEndpointMissing
+      ? "BACKEND_ENDPOINT_UNAVAILABLE"
+      : typeof rec?.reason_code === "string"
+        ? rec.reason_code
+        : "";
     throw new AxoClientError({
       kind: "http",
-      code: classifyHttpFailureCode(res.status, rec),
+      code,
       status: res.status,
       message: msg,
       // /11: a failure the server already classified as a local-runtime timeout / busy / invalid answer is not
       // retried (each retry re-ran a 45 s inference: ~135 s of loading in /10); bare gateway 502/504 still are.
       transient: (res.status === 502 || res.status === 504) && !NON_RETRYABLE_REASONS.has(reason),
-      reasonCode: typeof rec?.reason_code === "string" ? rec.reason_code : undefined,
+      reasonCode: reason || undefined,
       // the server says which part of the problem the local route did not read (only when it ran on the problem)
       learnerDetail: rec?.local_understanding && typeof rawMsg === "string" ? rawMsg : undefined,
       localUnderstanding,

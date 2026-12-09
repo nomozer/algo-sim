@@ -17,10 +17,12 @@ from __future__ import annotations
 
 import re
 
+from .branding import brand_name
+
 # Thông điệp ĐÓNG — chọn theo failure_category/error_code CÓ CẤU TRÚC,
 # tuyệt đối không string-match message kỹ thuật.
 _MSG_CAPABILITY_GAP = (
-    "Bài này cần một phép dựng hoặc quan hệ mà AlgoSim chưa mô phỏng chính xác "
+    "Bài này cần một phép dựng hoặc quan hệ mà {brand} chưa mô phỏng chính xác "
     "được, nên hệ thống từ chối trung thực thay vì dựng một mô phỏng gần đúng. "
     "Bạn có thể thử một bài hình học không gian thuộc các dạng đang hỗ trợ: "
     "giao tuyến, thiết diện, quan hệ song song – vuông góc, góc, khoảng cách "
@@ -47,9 +49,9 @@ _MSG_INCOMPLETE = (
 # (Lịch sử, bài giáo viên đã giao), nên tuyên bố "chỉ hình học" sẽ là nói dối
 # theo hướng ngược lại.
 _MSG_OUT_OF_SCOPE = (
-    "Bài này thuộc môn học khác, không nằm trong phần AlgoSim mô phỏng. Hệ "
+    "Bài này thuộc môn học khác, không nằm trong phần {brand} mô phỏng. Hệ "
     "thống nói thẳng thay vì dựng một hình vẽ trông giống mô phỏng nhưng không "
-    "dựa trên cơ chế nào. AlgoSim tập trung vào hình học không gian — bạn thử "
+    "dựa trên cơ chế nào. {brand} tập trung vào hình học không gian — bạn thử "
     "một bài về giao tuyến, thiết diện, quan hệ song song – vuông góc, khoảng "
     "cách hoặc thể tích nhé."
 )
@@ -73,7 +75,7 @@ _MSG_PIPELINE_FAILED = (
 #: W17 §15.3: lời CHUNG cho nguyên nhân chưa rõ (`UNKNOWN`) — không có căn cứ nào nói đề sai, nên
 #: không bảo học sinh viết lại đề (bản trước khuyên "diễn đạt lại đề gọn hơn" cho mọi lỗi sinh).
 _MSG_GEOMETRY_GENERATION_FAILED = (
-    "AlgoSim đã nhận ra đây là bài hình học không gian và đã thử dựng chương "
+    "{brand} đã nhận ra đây là bài hình học không gian và đã thử dựng chương "
     "trình mô phỏng, nhưng chương trình sinh ra chưa qua được khâu kiểm chứng. "
     "Hệ thống không hiển thị hình chưa được kiểm — thà không có mô phỏng còn hơn "
     "một hình sai mà em tin theo. Em có thể gửi lại để hệ dựng lại; nếu vẫn "
@@ -92,7 +94,7 @@ _MSG_GEOMETRY_GENERATION_FAILED = (
 #: tại trong hệ, không phải một câu văn chưa rõ. Đo được ở `n2` của lượt đánh
 #: giá cuối, và cùng lớp lỗi với `out_of_scope` vs `not_simulation_suitable`.
 _MSG_REQUESTED_OPERATION_UNCOVERED = (
-    "Yêu cầu của đề này nằm ngoài các phép dựng mà AlgoSim đang có, nên hệ "
+    "Yêu cầu của đề này nằm ngoài các phép dựng mà {brand} đang có, nên hệ "
     "thống nói thẳng thay vì dựng một hình gần đúng rồi để em tin theo. Hệ "
     "dựng và kiểm chứng được thiết diện, giao tuyến, khoảng cách, góc và thể "
     "tích trên khối đa diện, hình cầu, hình trụ, hình nón — em thử một bài "
@@ -111,7 +113,7 @@ _MSG_THEO_MA: dict[str, str] = {
 #: gọn hơn sẽ ăn thua là hứa sai; nói đúng thứ đang thiếu thì học sinh sửa được.
 _MSG_NGUON_THIEU = (
     "Để dựng hình, chương trình cần {doan} nhưng đề bài không ghi số liệu này. "
-    "AlgoSim không tự thêm dữ kiện thay em, nên không dựng hình cho đề này. Em "
+    "{brand} không tự thêm dữ kiện thay em, nên không dựng hình cho đề này. Em "
     "kiểm tra lại đề đã ghi đủ các số liệu cần thiết chưa rồi gửi lại nhé."
 )
 #: W17 §15.3 (đính chính Task 1): đề là thẩm quyền — số liệu HỆ dùng lệch câu chữ của đề là lỗi
@@ -119,13 +121,13 @@ _MSG_NGUON_THIEU = (
 _DUOI_LOI_HE = " Đây là lỗi dựng hình của hệ, đề không cần sửa — em có thể gửi lại để hệ dựng lại."
 _MSG_NGUON_MAU_THUAN = (
     "Số liệu hệ dùng để dựng hình ({doan}) không khớp với chính câu chữ của đề — "
-    "khác giá trị, khác đoạn thẳng hoặc khác đơn vị. AlgoSim dừng lại thay vì "
+    "khác giá trị, khác đoạn thẳng hoặc khác đơn vị. {brand} dừng lại thay vì "
     "dựng một hình có thể sai." + _DUOI_LOI_HE
 )
 #: W17 §15.2: giá trị chỉ có trong yêu cầu chứng minh — đề nêu nó như điều phải chứng minh.
 _MSG_CHI_TRONG_MUC_TIEU = (
     "Đề bài chỉ nêu {doan} trong yêu cầu chứng minh, chứ không cho nó như một dữ kiện. "
-    "AlgoSim không dùng điều cần chứng minh làm dữ kiện, nên không dựng hình cho đề này. "
+    "{brand} không dùng điều cần chứng minh làm dữ kiện, nên không dựng hình cho đề này. "
     "Nếu đó là dữ kiện, em ghi nó vào phần giả thiết của đề rồi gửi lại nhé."
 )
 #: W17 §15.3: cùng một mã, hai nguyên nhân — đề GHI giá trị gây lỗi (SOURCE), hay hệ tự đặt nó
@@ -134,33 +136,33 @@ _MSG_THEO_NGUYEN_NHAN: dict[str, dict[str, str]] = {
     "NON_POSITIVE_LENGTH": {
         "SOURCE": ("Đề bài cho {doan} bằng 0 hoặc âm, nên hình suy biến: không có khối nào như vậy để "
                    "dựng hay tính. Em kiểm tra lại số liệu này trong đề rồi gửi lại nhé."),
-        "CONSTRUCTION": ("Khâu dựng hình của AlgoSim đã dùng {doan} không dương, trong khi đề bài không "
+        "CONSTRUCTION": ("Khâu dựng hình của {brand} đã dùng {doan} không dương, trong khi đề bài không "
                          "cho số liệu như vậy." + _DUOI_LOI_HE),
     },
     "PLANE_DOES_NOT_CUT": {
         "SOURCE": ("Mặt phẳng{mp} mà đề bài cho không cắt khối, nên không có thiết diện để dựng hay "
                    "tính. Em kiểm tra lại phương trình của mặt phẳng này trong đề rồi gửi lại nhé."),
-        "CONSTRUCTION": ("Mặt phẳng mà khâu dựng hình của AlgoSim dùng để cắt không cắt khối, nên không có "
+        "CONSTRUCTION": ("Mặt phẳng mà khâu dựng hình của {brand} dùng để cắt không cắt khối, nên không có "
                          "thiết diện — trong khi đề bài không cho mặt phẳng ấy." + _DUOI_LOI_HE),
     },
 }
 #: W14 5a — hợp đồng tới route mà không mang đề. Tuyến sản phẩm luôn gửi đề, nên lời
 #: này lẽ ra không tới học sinh; nếu tới, nó nói đúng điều đã xảy ra, không đổ cho đề.
 _MSG_THIEU_DE = (
-    "AlgoSim không nhận được nội dung đề bài đi kèm, nên không đối chiếu được dữ kiện "
+    "{brand} không nhận được nội dung đề bài đi kèm, nên không đối chiếu được dữ kiện "
     "với đề và không dựng hình. Em gửi lại đề bài nhé."
 )
 #: W15 — đáp số phụ thuộc một kích thước đề không cho (chứng chỉ giả định tìm được một
 #: hình khác cũng khớp mọi điều đề nói mà đáp số đổi). Nói đúng số liệu đang thiếu.
 _MSG_GIA_DINH_QUYET_DINH = (
     "Đề bài chưa cho {doan}, mà đáp số lại phụ thuộc vào số liệu này: hình vẫn khớp mọi "
-    "điều đề nói khi số liệu ấy đổi, còn đáp số thì đổi theo. AlgoSim không tự chọn một "
+    "điều đề nói khi số liệu ấy đổi, còn đáp số thì đổi theo. {brand} không tự chọn một "
     "giá trị thay em, nên không đưa ra đáp số cho đề này. Em kiểm tra lại đề xem có thiếu "
     "số liệu đó không rồi gửi lại nhé."
 )
 #: W15 — chưa chứng minh được đáp số chỉ phụ thuộc dữ kiện đề cho.
 _MSG_GIA_DINH_CHUA_CHUNG_MINH = (
-    "AlgoSim chưa chứng minh được đáp số chỉ phụ thuộc vào các dữ kiện đề bài cho: có thể "
+    "{brand} chưa chứng minh được đáp số chỉ phụ thuộc vào các dữ kiện đề bài cho: có thể "
     "hình dựng đã tự chọn một số liệu đề không nêu, hoặc đề nêu quan hệ theo cách hệ chưa "
     "đọc được. Hệ dừng lại thay vì đưa ra một đáp số chưa kiểm chứng. Em thử ghi rõ các "
     "quan hệ trong đề (ví dụ \"SA vuông góc với đáy\", \"đáy ABCD là hình chữ nhật\") và đủ "
@@ -170,7 +172,7 @@ _MSG_GIA_DINH_CHUA_CHUNG_MINH = (
 _MSG_DE_MAU_THUAN_TOA_DO = (
     "Đề bài mô tả hình (góc vuông, hình chữ nhật, đường vuông góc…) không khớp với chính toạ độ đề cho, nên không có "
     "hình nào thoả cả hai. "
-    "AlgoSim dừng lại thay vì chọn một nửa dữ kiện. Em kiểm tra lại mô tả hoặc toạ độ trong đề rồi gửi lại nhé."
+    "{brand} dừng lại thay vì chọn một nửa dữ kiện. Em kiểm tra lại mô tả hoặc toạ độ trong đề rồi gửi lại nhé."
 )
 _MSG_THEO_MA_CHI_TIET: dict[str, str] = {
     "SOURCE_SHAPE_CONTRADICTS_COORDINATES": _MSG_DE_MAU_THUAN_TOA_DO,
@@ -187,7 +189,7 @@ _MSG_THEO_MA_CHI_TIET: dict[str, str] = {
 #: W17 §15.1 — đề đủ và đúng, phép dựng thiết diện của hệ dùng thực thể khác thực thể đề nêu.
 #: Nguyên nhân CONSTRUCTION: không bảo học sinh sửa đề.
 _DUOI_LECH_PHEP_DUNG = (
-    " AlgoSim dừng lại thay vì đưa ra một đáp số tính trên một hình khác với hình đề nói." + _DUOI_LOI_HE
+    " {brand} dừng lại thay vì đưa ra một đáp số tính trên một hình khác với hình đề nói." + _DUOI_LOI_HE
 )
 
 
@@ -209,13 +211,14 @@ def _msg_lech_phep_dung(envelope: dict) -> str:
     `z = 3`, hoặc khối `S.ABCD`."""
     ten = [f"khối {s}" if "." in s and "=" not in s else f"mặt phẳng {s}"
            for s in envelope.get("reason_subjects") or [] if _muc_hoc_sinh_sach(s)]
+    brand = brand_name()
     if len(ten) >= 2 and ten[0].split()[0] == ten[1].split()[0]:
-        cau = f"Đề bài nêu {ten[0]}, nhưng phép dựng thiết diện của AlgoSim lại dùng {ten[1]}."
+        cau = f"Đề bài nêu {ten[0]}, nhưng phép dựng thiết diện của {brand} lại dùng {ten[1]}."
     elif ten:
-        cau = f"Phép dựng thiết diện của AlgoSim không dùng đúng {ten[0]} mà đề bài nêu."
+        cau = f"Phép dựng thiết diện của {brand} không dùng đúng {ten[0]} mà đề bài nêu."
     else:
-        cau = "Phép dựng thiết diện của AlgoSim không khớp với câu cắt trong đề bài."
-    return cau + _DUOI_LECH_PHEP_DUNG
+        cau = f"Phép dựng thiết diện của {brand} không khớp với câu cắt trong đề bài."
+    return cau + _DUOI_LECH_PHEP_DUNG.replace("{brand}", brand)
 
 
 def _msg_lech_phep_dung_diem(envelope: dict) -> str:
@@ -223,21 +226,22 @@ def _msg_lech_phep_dung_diem(envelope: dict) -> str:
     ký hiệu học sinh (`M là trung điểm của SA`). Nguyên nhân CONSTRUCTION: không bảo sửa đề."""
     s = [x for x in envelope.get("reason_subjects") or [] if isinstance(x, str)]
     cap = [(a, b) for a, b in zip(s[0::2], s[1::2]) if _muc_hoc_sinh_sach(a) and _muc_hoc_sinh_sach(b)]
+    brand = brand_name()
     if cap:
         def noi(xs):
             return " và ".join(f"\"{x}\"" for x in dict.fromkeys(xs))
-        cau = (f"Đề bài nêu {noi(a for a, _ in cap)}, nhưng phép dựng của AlgoSim lại dựng "
+        cau = (f"Đề bài nêu {noi(a for a, _ in cap)}, nhưng phép dựng của {brand} lại dựng "
                f"{noi(b for _, b in cap)}.")
     else:
-        cau = "Phép dựng điểm của AlgoSim không khớp với câu của đề bài."
-    return cau + _DUOI_LECH_PHEP_DUNG
+        cau = f"Phép dựng điểm của {brand} không khớp với câu của đề bài."
+    return cau + _DUOI_LECH_PHEP_DUNG.replace("{brand}", brand)
 
 
 #: W18 §16.4 — CHƯA ĐỐI CHIẾU được, không phải đề sai: nói đúng giới hạn của hệ.
 _MSG_CHUA_DOI_CHIEU = (
-    "AlgoSim chưa đối chiếu được cách dựng {diem} với câu của đề bài: hệ mới đọc được một số cách "
+    "{brand} chưa đối chiếu được cách dựng {diem} với câu của đề bài: hệ mới đọc được một số cách "
     "viết như \"Gọi M là trung điểm của SA\" hay \"Gọi H là hình chiếu của S lên (ABCD)\". Đây là "
-    "giới hạn của hệ, không phải lỗi của đề. AlgoSim dừng lại thay vì đưa ra một đáp số chưa kiểm "
+    "giới hạn của hệ, không phải lỗi của đề. {brand} dừng lại thay vì đưa ra một đáp số chưa kiểm "
     "chứng; nếu muốn, em có thể viết câu ấy theo một trong các cách trên rồi gửi lại."
 )
 
@@ -257,7 +261,10 @@ def _msg_toa_do_thay_dung(envelope: dict) -> str:
 
 def _msg_chua_doi_chieu(envelope: dict) -> str:
     ten = [x for x in envelope.get("reason_subjects") or [] if _muc_hoc_sinh_sach(x)]
-    return _MSG_CHUA_DOI_CHIEU.format(diem=("điểm " + ", ".join(ten)) if ten else "một điểm trong hình")
+    return _MSG_CHUA_DOI_CHIEU.format(
+        brand=brand_name(),
+        diem=("điểm " + ", ".join(ten)) if ten else "một điểm trong hình",
+    )
 
 
 _KY_HIEU_DIEM = re.compile(r"[A-Z]\d*′?")
@@ -288,25 +295,26 @@ def learner_reason(envelope: dict) -> str:
         return _msg_chua_doi_chieu(envelope)
     if ma == "CONSTRUCTION_REPLACED_BY_COORDINATES":
         return _msg_toa_do_thay_dung(envelope)
+    brand = brand_name()
     theo_nn = _MSG_THEO_NGUYEN_NHAN.get(ma, {}).get(envelope.get("refusal_cause") or "")
     if theo_nn is not None:
         mp = ", ".join(s for s in envelope.get("reason_subjects") or [] if _muc_hoc_sinh_sach(s))
-        return theo_nn.format(doan=_doan_hoc_sinh(envelope), mp=f" {mp}" if mp else "")
+        return theo_nn.format(brand=brand, doan=_doan_hoc_sinh(envelope), mp=f" {mp}" if mp else "")
     chi_tiet = _MSG_THEO_MA_CHI_TIET.get(ma)
     if chi_tiet is not None:
-        return chi_tiet.format(doan=_doan_hoc_sinh(envelope))
+        return chi_tiet.format(brand=brand, doan=_doan_hoc_sinh(envelope))
     theo_ma = _MSG_THEO_MA.get(envelope.get("error_code") or "")
     if theo_ma is not None:
-        return theo_ma
+        return theo_ma.replace("{brand}", brand)
     if envelope.get("failure_category") == "capability_gap":
-        return _MSG_CAPABILITY_GAP
+        return _MSG_CAPABILITY_GAP.replace("{brand}", brand)
     if envelope.get("failure_category") == "geometry_generation_failed":
         # KHÔNG dùng `_MSG_OUT_OF_SCOPE` ở đây, và đó là toàn bộ lý do nhánh này
         # tồn tại: nói "bài thuộc môn khác" cho một đề hình học mà hệ VỪA bỏ hai
         # phút để dựng là đổ lỗi cho đề bài cái sai của hệ.
-        return _MSG_GEOMETRY_GENERATION_FAILED
+        return _MSG_GEOMETRY_GENERATION_FAILED.replace("{brand}", brand)
     if envelope.get("failure_category") == "out_of_scope":
-        return _MSG_OUT_OF_SCOPE
+        return _MSG_OUT_OF_SCOPE.replace("{brand}", brand)
     if envelope.get("failure_category") == "not_simulation_suitable":
         return _MSG_NOT_SIMULATION_SUITABLE
     if envelope.get("failure_category") == "insufficient_specification":

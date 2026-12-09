@@ -171,6 +171,7 @@ describe("Geometry Toolbar Interactions & X-Ray Rendering (AXO V9.4.20)", () => 
         define: {
           "process.env.NODE_ENV": '"development"',
           "import.meta.hot": "undefined",
+          "__AXO_DEV_DIAGNOSTICS__": "true",
         },
       });
 

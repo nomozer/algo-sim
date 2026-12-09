@@ -16,8 +16,13 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 
+from ..branding import (
+    brand_admin_display_name,
+    brand_default_admin_email,
+    brand_system_label,
+)
 from ..persistence.classroom_models import AuthSession, User, UserAccountMeta
-from .passwords import MAX_PASSWORD_LENGTH, hash_password, verify_password
+from .passwords import MAX_PASSWORD_LENGTH, dummy_verify_password, hash_password, verify_password
 from .policy import Role
 
 _USERNAME_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$")
@@ -45,11 +50,24 @@ def _aware(dt: datetime) -> datetime:
 
 def new_session(session, *, user_id: int | None = None) -> AuthSession:
     """Mở phiên mới. Token 32 byte ngẫu nhiên mật mã, không đoán được."""
+    now = _now()
+    # Dọn cơ hội phiên đã hết hạn (giới hạn batch nhỏ để không khóa bảng lâu — F-17).
+    expired_ids = (
+        session.execute(
+            select(AuthSession.id)
+            .where(AuthSession.expires_at <= now)
+            .limit(64)
+        )
+        .scalars()
+        .all()
+    )
+    if expired_ids:
+        session.execute(delete(AuthSession).where(AuthSession.id.in_(expired_ids)))
     row = AuthSession(
         token=secrets.token_urlsafe(32)[:64],
         user_id=user_id,
         guest_trials_used=0,
-        expires_at=_now() + SESSION_TTL,
+        expires_at=now + SESSION_TTL,
     )
     session.add(row)
     session.flush()
@@ -92,6 +110,17 @@ def attach_user(session, auth: AuthSession, user: User) -> None:
     auth.expires_at = _now() + SESSION_TTL
     auth.last_seen_at = _now()
     session.flush()
+
+
+def rotate_session_token(session, auth: AuthSession) -> str:
+    """Xoay vòng token cho phiên đang đăng nhập (chống tái sử dụng cookie cũ khi đổi mật khẩu — F-14)."""
+    new_token = secrets.token_urlsafe(32)[:64]
+    auth.token = new_token
+    now = _now()
+    auth.expires_at = now + SESSION_TTL
+    auth.last_seen_at = now
+    session.flush()
+    return new_token
 
 
 def end_session(session, token: str | None) -> None:
@@ -216,7 +245,7 @@ def authenticate(
     """
     raw = identifier if identifier is not None else (email or "")
     ident = normalize_email(raw)
-    if not ident:
+    if not ident or not isinstance(password, str) or len(password) > MAX_PASSWORD_LENGTH:
         return None
 
     user: User | None
@@ -232,8 +261,7 @@ def authenticate(
             user = None
 
     if user is None:
-        return None
-    if not isinstance(password, str) or len(password) > MAX_PASSWORD_LENGTH:
+        dummy_verify_password(password)
         return None
     if not verify_password(password, user.password_hash):
         return None
@@ -303,7 +331,7 @@ def upsert_or_rotate_admin_credentials(
             "Truyền --create-if-missing nếu bạn chủ động muốn khởi tạo một tài khoản Admin mới."
         )
 
-    final_email = target_email or configured_admin_email() or "admin@axo.edu.vn"
+    final_email = target_email or configured_admin_email() or brand_default_admin_email()
     clash = session.execute(
         select(User).where(User.email == final_email)
     ).scalar_one_or_none()
@@ -316,7 +344,7 @@ def upsert_or_rotate_admin_credentials(
     user = create_user(
         session,
         email=final_email,
-        display_name=(display_name or "Quản trị viên Axo").strip()[:120],
+        display_name=(display_name or brand_admin_display_name()).strip()[:120],
         password=password,
         role=Role.TEACHER,
         must_change_password=False,
@@ -327,12 +355,13 @@ def upsert_or_rotate_admin_credentials(
         select(UserAccountMeta).where(UserAccountMeta.user_id == user.id)
     ).scalar_one_or_none()
     if meta is None:
+        system_label = brand_system_label()
         session.add(
             UserAccountMeta(
                 user_id=user.id,
                 status="active",
-                school="Hệ thống Axo",
-                workplace="Hệ thống Axo",
+                school=system_label,
+                workplace=system_label,
                 subject="Quản trị hệ thống",
             )
         )

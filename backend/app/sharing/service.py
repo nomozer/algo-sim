@@ -198,6 +198,7 @@ def revoke_share(db: Session, *, owner_user_id: int, share_id: str) -> tuple[str
     if row.access_state == "public_link" and row.revoked_at is None:
         row.access_state = "revoked"
         row.revoked_at = _now()
+        row.snapshot_json = "{}"
         db.flush()
         scrub_saved_references_for_revoked_shares(db, [row.share_id])
 
@@ -452,6 +453,7 @@ def revoke_shares_for_source(db: Session, owner_user_id: int, source_history_key
     for r in rows:
         r.access_state = "revoked"
         r.revoked_at = now
+        r.snapshot_json = "{}"
     db.flush()
     scrub_saved_references_for_revoked_shares(db, [r.share_id for r in rows])
     return len(rows)
@@ -478,6 +480,7 @@ def revoke_history_shares_for_user(db: Session, owner_user_id: int) -> int:
     for r in rows:
         r.access_state = "revoked"
         r.revoked_at = now
+        r.snapshot_json = "{}"
     db.flush()
     scrub_saved_references_for_revoked_shares(db, [r.share_id for r in rows])
     return len(rows)

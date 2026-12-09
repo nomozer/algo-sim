@@ -11,6 +11,8 @@
  * góc bo tròn; màu lấy `currentColor` nên tự ăn theo màu chữ của nút chứa nó.
  */
 
+import { BRAND_NAME } from "../branding";
+
 type IconProps = { size?: number; className?: string; strokeWidth?: number };
 
 function Svg({ size = 16, className, strokeWidth = 2.4, children }: IconProps & { children: React.ReactNode }) {
@@ -59,7 +61,7 @@ export const IconAxoLogo = ({ size = 22, className }: IconProps) => (
 );
 
 export const IconAxoSidebarLogo = () => (
-  <svg viewBox="0 0 547 547" role="img" aria-label="Axo logo">
+  <svg viewBox="0 0 547 547" role="img" aria-label={`${BRAND_NAME} logo`}>
     <AxoMarkGeometry />
   </svg>
 );

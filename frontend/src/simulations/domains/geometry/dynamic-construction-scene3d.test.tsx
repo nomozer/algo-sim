@@ -111,6 +111,10 @@ describe("AXO SESSION 2 — Dynamic Construction Planner Multi-Plan Scene3D Inte
     const switcherSrc = readFileSync(join(__dirname, "../../../components/ConstructionPlanSwitcher.tsx"), "utf-8");
     expect(switcherSrc).toContain("ArrowRight");
     expect(switcherSrc).toContain("ArrowLeft");
-    expect(switcherSrc).toContain("aria-pressed={active}");
+    expect(switcherSrc).toContain("Home");
+    expect(switcherSrc).toContain("End");
+    expect(switcherSrc).toContain('role="tablist"');
+    expect(switcherSrc).toContain('role="tab"');
+    expect(switcherSrc).toContain("aria-selected={active}");
   });
 });

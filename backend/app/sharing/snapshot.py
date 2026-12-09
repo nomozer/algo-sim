@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session
 
 from app.persistence.classroom_models import LearningHistoryEntry
 from app.persistence.step_edit_models import StepEditSessionRecord
+from app.simulation.semantic_program.scene3d import RENDER_HINT
 
 SHARE_SNAPSHOT_SCHEMA_VERSION = "simulation-share-snapshot/1"
 SUPPORTED_SHARE_SCHEMA_VERSIONS: frozenset[str] = frozenset(
@@ -26,12 +27,32 @@ SUPPORTED_SHARE_SCHEMA_VERSIONS: frozenset[str] = frozenset(
 
 MAX_SHARE_SNAPSHOT_BYTES = 1_500_000
 MAX_JSON_DEPTH = 18
+MAX_JSON_NODES = 50_000
 MAX_SCENE_OBJECTS = 600
 MAX_SCENE_EVENTS = 400
+MAX_OBJECT_ID_LEN = 128
 MAX_TITLE_LEN = 240
 MAX_STATEMENT_LEN = 20_000
 MAX_STEP_OVERRIDES = 80
 MAX_OVERRIDE_TEXT_LEN = 600
+_ALLOWED_SCENE3D_TYPES: frozenset[str] = frozenset(RENDER_HINT.keys()) | frozenset(
+    {
+        "point",
+        "segment",
+        "line",
+        "ray",
+        "plane",
+        "polygon",
+        "circle",
+        "ellipse",
+        "ball",
+        "sphere",
+        "cone",
+        "cylinder",
+        "arc",
+        "angle",
+    }
+)
 
 _SOURCE_KEY_RE = re.compile(r"^[A-Za-z0-9:_-]{1,128}$")
 _SAFE_ID_RE = re.compile(r"^[A-Za-z0-9:._-]{1,120}$")
@@ -45,6 +66,12 @@ _STRIPPED_PRIVATE_KEYS: frozenset[str] = frozenset(
         "debugInfo",
         "trace",
         "traces",
+        "adaptive_telemetry",
+        "adaptiveTelemetry",
+        "wire_diagnostics",
+        "wireDiagnostics",
+        "local_diagnostics",
+        "localDiagnostics",
         "raw_prompt",
         "rawPrompt",
         "system_prompt",
@@ -69,8 +96,12 @@ _STRIPPED_PRIVATE_KEYS: frozenset[str] = frozenset(
         "api_key",
         "apiKey",
         "authorization",
+        "__proto__",
+        "constructor",
+        "prototype",
     }
 )
+_STRIPPED_PRIVATE_KEYS_LOWER: frozenset[str] = frozenset(k.lower() for k in _STRIPPED_PRIVATE_KEYS)
 
 
 class SnapshotValidationError(ValueError):
@@ -99,7 +130,17 @@ def normalize_source_key(raw: str | None, *, fallback_history_key: str | None = 
     return candidate
 
 
-def _scrub_and_validate_json_value(value: Any, *, depth: int = 0) -> Any:
+def _scrub_and_validate_json_value(
+    value: Any, *, depth: int = 0, _budget: list[int] | None = None
+) -> Any:
+    budget = _budget if _budget is not None else [MAX_JSON_NODES]
+    budget[0] -= 1
+    if budget[0] < 0:
+        raise SnapshotValidationError(
+            "SNAPSHOT_NODE_LIMIT_EXCEEDED",
+            "Dữ liệu mô phỏng vượt quá số lượng phần tử cho phép.",
+            status_code=422,
+        )
     if depth > MAX_JSON_DEPTH:
         raise SnapshotValidationError(
             "SNAPSHOT_DEPTH_EXCEEDED",
@@ -122,15 +163,15 @@ def _scrub_and_validate_json_value(value: Any, *, depth: int = 0) -> Any:
             )
         return value
     if isinstance(value, list):
-        return [_scrub_and_validate_json_value(item, depth=depth + 1) for item in value]
+        return [_scrub_and_validate_json_value(item, depth=depth + 1, _budget=budget) for item in value]
     if isinstance(value, dict):
         cleaned: dict[str, Any] = {}
         for k, v in value.items():
             if not isinstance(k, str):
                 continue
-            if k in _STRIPPED_PRIVATE_KEYS:
+            if k in _STRIPPED_PRIVATE_KEYS or k.lower() in _STRIPPED_PRIVATE_KEYS_LOWER:
                 continue
-            cleaned[k] = _scrub_and_validate_json_value(v, depth=depth + 1)
+            cleaned[k] = _scrub_and_validate_json_value(v, depth=depth + 1, _budget=budget)
         return cleaned
     raise SnapshotValidationError(
         "UNSUPPORTED_VALUE_TYPE",
@@ -168,10 +209,16 @@ def _validate_scene3d(scene_raw: Any) -> dict[str, Any]:
             )
         obj_id = obj.get("id")
         obj_type = obj.get("type")
-        if not isinstance(obj_id, str) or not obj_id.strip() or not isinstance(obj_type, str) or not obj_type.strip():
+        if (
+            not isinstance(obj_id, str)
+            or not obj_id.strip()
+            or len(obj_id.strip()) > MAX_OBJECT_ID_LEN
+            or not isinstance(obj_type, str)
+            or obj_type.strip() not in _ALLOWED_SCENE3D_TYPES
+        ):
             raise SnapshotValidationError(
                 "INVALID_SCENE_OBJECT",
-                f"Đối tượng hình học #{idx} thiếu định danh hoặc kiểu.",
+                f"Đối tượng hình học #{idx} thiếu định danh hoặc có kiểu không hợp lệ.",
                 status_code=422,
             )
     events = scene_raw.get("events")
@@ -187,7 +234,20 @@ def _validate_scene3d(scene_raw: Any) -> dict[str, Any]:
             "Số lượng bước dựng hình vượt quá giới hạn chia sẻ.",
             status_code=422,
         )
+    for idx, ev in enumerate(events):
+        if not isinstance(ev, dict):
+            raise SnapshotValidationError(
+                "INVALID_SCENE_EVENTS",
+                f"Bước dựng hình #{idx} không hợp lệ.",
+                status_code=422,
+            )
     cleaned_scene = _scrub_and_validate_json_value(scene_raw)
+    for cleaned_obj in cleaned_scene.get("objects") or []:
+        if isinstance(cleaned_obj, dict):
+            if isinstance(cleaned_obj.get("id"), str):
+                cleaned_obj["id"] = cleaned_obj["id"].strip()
+            if isinstance(cleaned_obj.get("type"), str):
+                cleaned_obj["type"] = cleaned_obj["type"].strip()
     if "free_objects" not in cleaned_scene or not isinstance(cleaned_scene["free_objects"], list):
         cleaned_scene["free_objects"] = []
     return cleaned_scene
@@ -273,13 +333,29 @@ def build_and_validate_snapshot_for_user(
 
     # Server-verified Model 2 committed step edits (only if owned by caller & role-authorized)
     edit_row: StepEditSessionRecord | None = None
-    if can_edit_steps and edit_session_id and edit_session_id.strip():
-        edit_row = db.execute(
-            select(StepEditSessionRecord).where(
-                StepEditSessionRecord.owner_scope == f"user:{user_id}",
-                StepEditSessionRecord.session_id == edit_session_id.strip(),
+    if edit_session_id and edit_session_id.strip():
+        clean_edit_sid = edit_session_id.strip()[:128]
+        if can_edit_steps:
+            matching_rows = (
+                db.execute(
+                    select(StepEditSessionRecord).where(
+                        StepEditSessionRecord.session_id == clean_edit_sid,
+                    )
+                )
+                .scalars()
+                .all()
             )
-        ).scalar_one_or_none()
+            owned_scope = f"user:{user_id}"
+            for candidate in matching_rows:
+                if candidate.owner_scope == owned_scope:
+                    edit_row = candidate
+                    break
+            if edit_row is None and matching_rows:
+                raise SnapshotValidationError(
+                    "OWNER_SPOOFING_REJECTED",
+                    "Không được phép gắn phiên chỉnh sửa của tài khoản khác vào liên kết chia sẻ.",
+                    status_code=403,
+                )
 
     client_data = client_snapshot if isinstance(client_snapshot, dict) else {}
     req_schema = client_data.get("schemaVersion")
@@ -303,9 +379,10 @@ def build_and_validate_snapshot_for_user(
         alt_plans = base_env.get("alternative_plans")
         client_scene = client_data.get("scene3d")
         if isinstance(alt_plans, list) and isinstance(client_scene, dict) and client_scene.get("objects"):
+            safe_client_scene = _scrub_and_validate_json_value(client_scene)
             try:
                 client_canonical = json.dumps(
-                    client_scene, ensure_ascii=False, separators=(",", ":"), sort_keys=True
+                    safe_client_scene, ensure_ascii=False, separators=(",", ":"), sort_keys=True
                 )
             except (TypeError, ValueError):
                 client_canonical = ""
@@ -422,8 +499,18 @@ def build_and_validate_snapshot_for_user(
         canonical["stepOverrides"] = step_overrides
     if presentation:
         canonical["presentation"] = presentation
-    if source_sample_id and _SAFE_ID_RE.fullmatch(source_sample_id.strip()):
-        canonical["sourceSampleId"] = source_sample_id.strip()[:80]
+    if source_sample_id and source_sample_id.strip():
+        from app.library.catalog import resolve_public_sample
+
+        clean_sample_ref = source_sample_id.strip()[:80]
+        sample_meta = resolve_public_sample(clean_sample_ref)
+        if sample_meta is None:
+            raise SnapshotValidationError(
+                "INVALID_SOURCE_SAMPLE",
+                "Định danh bài mẫu tham chiếu không thuộc danh mục công khai.",
+                status_code=422,
+            )
+        canonical["sourceSampleId"] = sample_meta.id
 
     snapshot_json = json.dumps(canonical, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
     byte_len = len(snapshot_json.encode("utf-8"))

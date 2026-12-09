@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { resetHealthCache } from "../llm/client";
+import { registerAuthPresenceChecker, resetHealthCache } from "../llm/client";
 
 /**
  * M18 — DANH TÍNH VÀ QUYỀN, ĐỌC TỪ MÁY CHỦ.
@@ -179,6 +179,50 @@ const OPTS: RequestInit = {
   headers: { "Content-Type": "application/json" },
 };
 
+const AUTH_TIMEOUT_MS = 15_000;
+let authBusySeq = 0;
+let activeLogoutPromise: Promise<boolean> | null = null;
+
+async function fetchWithTimeout(
+  url: string,
+  init: RequestInit,
+  timeoutMs = AUTH_TIMEOUT_MS,
+): Promise<Response | null> {
+  const extSignal = init.signal;
+  if (extSignal?.aborted) return null;
+  const controller = new AbortController();
+  const onAbort = () => controller.abort();
+  if (extSignal) {
+    extSignal.addEventListener("abort", onAbort, { once: true });
+  }
+  const timer = globalThis.setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } catch {
+    return null;
+  } finally {
+    globalThis.clearTimeout(timer);
+    extSignal?.removeEventListener("abort", onAbort);
+  }
+}
+
+async function safeReadJsonObject(res: Response): Promise<Record<string, unknown> | null> {
+  const ct =
+    typeof res.headers?.get === "function"
+      ? (res.headers.get("content-type") ?? "").toLowerCase()
+      : "";
+  if (ct.includes("text/html")) return null;
+  try {
+    const parsed: unknown = await res.json();
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      return parsed as Record<string, unknown>;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
   entitlement: UNKNOWN,
@@ -190,13 +234,44 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   refresh: async () => {
     try {
-      const res = await fetch("/api/auth/me", { ...OPTS, method: "GET" });
-      if (!res.ok) throw new Error("me failed");
-      const body = await res.json();
+      const res = await fetchWithTimeout("/api/auth/me", { ...OPTS, method: "GET" });
+      if (!res) {
+        set({ resolved: true });
+        return;
+      }
+      if (res.status === 401 || res.status === 403) {
+        resetHealthCache();
+        set({
+          user: null,
+          entitlement: UNKNOWN,
+          resolved: true,
+          authGate: null,
+          lastVerificationStatus: null,
+        });
+        return;
+      }
+      if (!res.ok) {
+        set({ resolved: true });
+        return;
+      }
+      const body = await safeReadJsonObject(res);
+      if (!body) {
+        set({ resolved: true });
+        return;
+      }
+      const nextUser =
+        body.user && typeof body.user === "object" && !Array.isArray(body.user)
+          ? (body.user as AuthUser)
+          : null;
+      const nextEntitlement =
+        body.entitlement && typeof body.entitlement === "object" && !Array.isArray(body.entitlement)
+          ? (body.entitlement as Entitlement)
+          : UNKNOWN;
       set({
-        user: body.user ?? null,
-        entitlement: body.entitlement ?? UNKNOWN,
+        user: nextUser,
+        entitlement: nextEntitlement,
         resolved: true,
+        ...(nextUser === null ? { lastVerificationStatus: null } : {}),
       });
     } catch {
       /* Máy chủ không trả lời: giữ nguyên thứ đang biết và đánh dấu đã hỏi.
@@ -206,116 +281,203 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   login: async (identifier, password) => {
+    const seq = ++authBusySeq;
     set({ busy: true, error: null });
-    const res = await fetch("/api/auth/login", {
-      ...OPTS,
-      method: "POST",
-      body: JSON.stringify({ email: identifier, identifier, password }),
-    }).catch(() => null);
-    if (!res || !res.ok) {
-      set({
-        busy: false,
-        error: res ? await errorOf(res) : "Không kết nối được máy chủ.",
+    try {
+      const res = await fetchWithTimeout("/api/auth/login", {
+        ...OPTS,
+        method: "POST",
+        body: JSON.stringify({ email: identifier, identifier, password }),
       });
-      return false;
+      if (!res || !res.ok) {
+        if (seq === authBusySeq) {
+          set({
+            busy: false,
+            error: res ? await errorOf(res) : "Không kết nối được máy chủ.",
+          });
+        }
+        return false;
+      }
+      const body = await safeReadJsonObject(res);
+      if (!body || !body.user || typeof body.user !== "object" || Array.isArray(body.user)) {
+        if (seq === authBusySeq) {
+          set({ busy: false, error: "Phản hồi máy chủ không hợp lệ." });
+        }
+        return false;
+      }
+      const verStatus = (body as { verification?: { status?: unknown } }).verification?.status;
+      resetHealthCache();
+      set({
+        user: body.user as AuthUser,
+        entitlement:
+          body.entitlement && typeof body.entitlement === "object" && !Array.isArray(body.entitlement)
+            ? (body.entitlement as Entitlement)
+            : UNKNOWN,
+        busy: false,
+        authGate: null,
+        resolved: true,
+        lastVerificationStatus:
+          typeof verStatus === "string" ? (verStatus as VerificationStatus) : null,
+      });
+      return true;
+    } finally {
+      if (seq === authBusySeq && get().busy) {
+        set({ busy: false });
+      }
     }
-    const body = await res.json();
-    const verStatus = body?.verification?.status;
-    resetHealthCache();
-    set({
-      user: body.user,
-      entitlement: body.entitlement,
-      busy: false,
-      authGate: null,
-      resolved: true,
-      lastVerificationStatus:
-        typeof verStatus === "string" ? (verStatus as VerificationStatus) : null,
-    });
-    return true;
   },
 
   register: async (input) => {
+    const seq = ++authBusySeq;
     set({ busy: true, error: null });
-    const res = await fetch("/api/auth/register", {
-      ...OPTS,
-      method: "POST",
-      body: JSON.stringify(input),
-    }).catch(() => null);
-    if (!res || !res.ok) {
-      set({
-        busy: false,
-        error: res ? await errorOf(res) : "Không kết nối được máy chủ.",
+    try {
+      const res = await fetchWithTimeout("/api/auth/register", {
+        ...OPTS,
+        method: "POST",
+        body: JSON.stringify(input),
       });
-      return false;
+      if (!res || !res.ok) {
+        if (seq === authBusySeq) {
+          set({
+            busy: false,
+            error: res ? await errorOf(res) : "Không kết nối được máy chủ.",
+          });
+        }
+        return false;
+      }
+      const body = await safeReadJsonObject(res);
+      if (!body) {
+        if (seq === authBusySeq) {
+          set({ busy: false, error: "Phản hồi máy chủ không hợp lệ." });
+        }
+        return false;
+      }
+      const status = (body as { verification?: { status?: unknown } }).verification?.status;
+      const nextUser =
+        body.user && typeof body.user === "object" && !Array.isArray(body.user)
+          ? (body.user as AuthUser)
+          : null;
+      resetHealthCache();
+      set({
+        user: nextUser,
+        entitlement:
+          body.entitlement && typeof body.entitlement === "object" && !Array.isArray(body.entitlement)
+            ? (body.entitlement as Entitlement)
+            : UNKNOWN,
+        busy: false,
+        authGate: null,
+        resolved: true,
+        lastVerificationStatus: typeof status === "string" ? (status as VerificationStatus) : null,
+      });
+      return true;
+    } finally {
+      if (seq === authBusySeq && get().busy) {
+        set({ busy: false });
+      }
     }
-    const body = await res.json();
-    const status = body?.verification?.status;
-    resetHealthCache();
-    set({
-      user: body.user,
-      entitlement: body.entitlement,
-      busy: false,
-      authGate: null,
-      resolved: true,
-      lastVerificationStatus: typeof status === "string" ? (status as VerificationStatus) : null,
-    });
-    return true;
   },
 
   logout: async () => {
-    const res = await fetch("/api/auth/logout", { ...OPTS, method: "POST" }).catch(() => null);
-    if (!res || (!res.ok && res.status !== 401)) {
-      await get().refresh();
-      return get().user === null;
-    }
-    resetHealthCache();
-    set({ user: null, entitlement: UNKNOWN, authGate: null, lastVerificationStatus: null });
-    await get().refresh();
-    return get().user === null;
+    if (activeLogoutPromise) return activeLogoutPromise;
+    activeLogoutPromise = (async () => {
+      try {
+        const res = await fetchWithTimeout("/api/auth/logout", { ...OPTS, method: "POST" });
+        if (!res || (!res.ok && res.status !== 401)) {
+          await get().refresh();
+          return get().user === null;
+        }
+        resetHealthCache();
+        set({ user: null, entitlement: UNKNOWN, authGate: null, lastVerificationStatus: null });
+        await get().refresh();
+        return get().user === null;
+      } finally {
+        activeLogoutPromise = null;
+      }
+    })();
+    return activeLogoutPromise;
   },
 
   updateProfile: async (input) => {
+    const seq = ++authBusySeq;
     set({ busy: true, error: null });
     const payload = typeof input === "string" ? { displayName: input } : input;
-    const res = await fetch("/api/auth/profile", {
-      ...OPTS,
-      method: "PATCH",
-      body: JSON.stringify(payload),
-    }).catch(() => null);
-    if (!res || !res.ok) {
-      const err = res ? await errorOf(res) : "Không kết nối được máy chủ.";
-      set({ busy: false, error: err });
-      return { ok: false, error: err };
+    try {
+      const res = await fetchWithTimeout("/api/auth/profile", {
+        ...OPTS,
+        method: "PATCH",
+        body: JSON.stringify(payload),
+      });
+      if (!res || !res.ok) {
+        const err = res ? await errorOf(res) : "Không kết nối được máy chủ.";
+        if (seq === authBusySeq) {
+          set({ busy: false, error: err });
+        }
+        return { ok: false, error: err };
+      }
+      const body = await safeReadJsonObject(res);
+      if (!body) {
+        const err = "Phản hồi máy chủ không hợp lệ.";
+        if (seq === authBusySeq) {
+          set({ busy: false, error: err });
+        }
+        return { ok: false, error: err };
+      }
+      set({
+        user:
+          body.user && typeof body.user === "object" && !Array.isArray(body.user)
+            ? (body.user as AuthUser)
+            : get().user,
+        entitlement:
+          body.entitlement && typeof body.entitlement === "object" && !Array.isArray(body.entitlement)
+            ? (body.entitlement as Entitlement)
+            : get().entitlement,
+        busy: false,
+        error: null,
+      });
+      return { ok: true };
+    } finally {
+      if (seq === authBusySeq && get().busy) {
+        set({ busy: false });
+      }
     }
-    const body = await res.json();
-    set({
-      user: body.user ?? get().user,
-      entitlement: body.entitlement ?? get().entitlement,
-      busy: false,
-      error: null,
-    });
-    return { ok: true };
   },
 
   changePassword: async (currentPassword, newPassword) => {
+    const seq = ++authBusySeq;
     set({ busy: true, error: null });
-    const res = await fetch("/api/auth/password", {
-      ...OPTS,
-      method: "POST",
-      body: JSON.stringify({ currentPassword, newPassword }),
-    }).catch(() => null);
-    if (!res || !res.ok) {
-      const err = res ? await errorOf(res) : "Không kết nối được máy chủ.";
-      set({ busy: false, error: err });
-      return { ok: false, error: err };
+    try {
+      const res = await fetchWithTimeout("/api/auth/password", {
+        ...OPTS,
+        method: "POST",
+        body: JSON.stringify({ currentPassword, newPassword }),
+      });
+      if (!res || !res.ok) {
+        const err = res ? await errorOf(res) : "Không kết nối được máy chủ.";
+        if (seq === authBusySeq) {
+          set({ busy: false, error: err });
+        }
+        return { ok: false, error: err };
+      }
+      const body = await safeReadJsonObject(res);
+      if (!body) {
+        const err = "Phản hồi máy chủ không hợp lệ.";
+        if (seq === authBusySeq) {
+          set({ busy: false, error: err });
+        }
+        return { ok: false, error: err };
+      }
+      const curUser = get().user;
+      set({
+        user: curUser ? { ...curUser, mustChangePassword: false } : null,
+        busy: false,
+        error: null,
+      });
+      return { ok: true };
+    } finally {
+      if (seq === authBusySeq && get().busy) {
+        set({ busy: false });
+      }
     }
-    const curUser = get().user;
-    set({
-      user: curUser ? { ...curUser, mustChangePassword: false } : null,
-      busy: false,
-      error: null,
-    });
-    return { ok: true };
   },
 
   requestPasswordReset: async (email, options) => {
@@ -493,60 +655,100 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   verifyEmail: async (input) => {
+    const seq = ++authBusySeq;
     set({ busy: true, error: null });
     const payload = typeof input === "string" ? { token: input } : input;
-    const res = await fetch("/api/auth/verify-email", {
-      ...OPTS,
-      method: "POST",
-      body: JSON.stringify(payload),
-    }).catch(() => null);
-    if (!res) {
-      const err = "Không kết nối được máy chủ.";
-      set({ busy: false, error: err });
-      return { ok: false, error: err };
+    try {
+      const res = await fetchWithTimeout("/api/auth/verify-email", {
+        ...OPTS,
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+      if (!res) {
+        const err = "Không kết nối được máy chủ.";
+        if (seq === authBusySeq) {
+          set({ busy: false, error: err });
+        }
+        return { ok: false, error: err };
+      }
+      if (res.status === 429) {
+        const retryRaw = Number.parseInt(res.headers.get("Retry-After") || "", 10);
+        const err = await errorOf(res);
+        if (seq === authBusySeq) {
+          set({ busy: false, error: err });
+        }
+        return {
+          ok: false,
+          rateLimited: true,
+          retryAfterSeconds: Number.isFinite(retryRaw) && retryRaw > 0 ? retryRaw : undefined,
+          error: err,
+        };
+      }
+      if (!res.ok) {
+        const err = await errorOf(res);
+        if (seq === authBusySeq) {
+          set({ busy: false, error: err });
+        }
+        return { ok: false, error: err };
+      }
+      const body = await safeReadJsonObject(res);
+      if (!body) {
+        const err = "Phản hồi máy chủ không hợp lệ.";
+        if (seq === authBusySeq) {
+          set({ busy: false, error: err });
+        }
+        return { ok: false, error: err };
+      }
+      const curUser = get().user;
+      set({ busy: false, error: null, user: curUser ? { ...curUser, emailVerified: true } : curUser });
+      // Phiên đang mở có thể là của tài khoản khác: hỏi lại máy chủ thay vì đoán.
+      void get().refresh();
+      return { ok: true };
+    } finally {
+      if (seq === authBusySeq && get().busy) {
+        set({ busy: false });
+      }
     }
-    if (res.status === 429) {
-      const retryRaw = Number.parseInt(res.headers.get("Retry-After") || "", 10);
-      const err = await errorOf(res);
-      set({ busy: false, error: err });
-      return {
-        ok: false,
-        rateLimited: true,
-        retryAfterSeconds: Number.isFinite(retryRaw) && retryRaw > 0 ? retryRaw : undefined,
-        error: err,
-      };
-    }
-    if (!res.ok) {
-      const err = await errorOf(res);
-      set({ busy: false, error: err });
-      return { ok: false, error: err };
-    }
-    const curUser = get().user;
-    set({ busy: false, error: null, user: curUser ? { ...curUser, emailVerified: true } : curUser });
-    // Phiên đang mở có thể là của tài khoản khác: hỏi lại máy chủ thay vì đoán.
-    void get().refresh();
-    return { ok: true };
   },
 
   activateAccount: async (token, newPassword) => {
+    const seq = ++authBusySeq;
     set({ busy: true, error: null });
-    const res = await fetch("/api/auth/activate", {
-      ...OPTS,
-      method: "POST",
-      body: JSON.stringify({ token, newPassword }),
-    }).catch(() => null);
-    if (!res || !res.ok) {
-      const err = res ? await errorOf(res) : "Không kết nối được máy chủ.";
-      set({ busy: false, error: err });
-      return { ok: false, error: err };
+    try {
+      const res = await fetchWithTimeout("/api/auth/activate", {
+        ...OPTS,
+        method: "POST",
+        body: JSON.stringify({ token, newPassword }),
+      });
+      if (!res || !res.ok) {
+        const err = res ? await errorOf(res) : "Không kết nối được máy chủ.";
+        if (seq === authBusySeq) {
+          set({ busy: false, error: err });
+        }
+        return { ok: false, error: err };
+      }
+      const body = await safeReadJsonObject(res);
+      if (!body) {
+        const err = "Phản hồi máy chủ không hợp lệ.";
+        if (seq === authBusySeq) {
+          set({ busy: false, error: err });
+        }
+        return { ok: false, error: err };
+      }
+      set({ busy: false, error: null });
+      return { ok: true, activated: Boolean(body.activated ?? true) };
+    } finally {
+      if (seq === authBusySeq && get().busy) {
+        set({ busy: false });
+      }
     }
-    const body = await res.json().catch(() => ({}));
-    set({ busy: false, error: null });
-    return { ok: true, activated: Boolean(body?.activated ?? true) };
   },
 
   resendVerification: async () => {
-    const res = await fetch("/api/auth/verify-email/resend", { ...OPTS, method: "POST" }).catch(() => null);
+    const res = await fetchWithTimeout("/api/auth/verify-email/resend", {
+      ...OPTS,
+      method: "POST",
+    });
     if (!res) return { ok: false, error: "Không kết nối được máy chủ." };
     if (res.status === 429) {
       const retryRaw = Number.parseInt(res.headers.get("Retry-After") || "", 10);
@@ -558,21 +760,24 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       };
     }
     if (!res.ok) return { ok: false, error: await errorOf(res) };
-    const body = await res.json().catch(() => ({}));
-    const status = typeof body?.status === "string" ? (body.status as VerificationStatus) : undefined;
+    const body = await safeReadJsonObject(res);
+    if (!body) return { ok: false, error: "Phản hồi máy chủ không hợp lệ." };
+    const status = typeof body.status === "string" ? (body.status as VerificationStatus) : undefined;
     if (status === "already_verified") {
       set((s) => ({
         user: s.user ? { ...s.user, emailVerified: true } : s.user,
         lastVerificationStatus: "verified",
       }));
     }
-    return { ok: Boolean(body?.ok), status };
+    return { ok: Boolean(body.ok), status };
   },
 
   openAuthGate: (mode) => set({ authGate: mode, error: null }),
   closeAuthGate: () => set({ authGate: null, error: null }),
   clearError: () => set({ error: null }),
 }));
+
+registerAuthPresenceChecker(() => useAuthStore.getState().user !== null);
 
 /** Đang đăng nhập hay không — dùng ở chỗ chỉ cần một boolean. */
 export const isAuthenticated = (s: AuthState): boolean => s.user !== null;

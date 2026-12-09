@@ -59,6 +59,7 @@ from app.observability.pipeline_profiler import (
     record_stage,
 )
 from app.observability.single_flight import SingleFlightGroup
+from app.ingestion.admission import IngestionBusyError, run_bounded_ingestion, shutdown_ingestion_executor
 from app.ingestion.input import IngestError, ingest_to_text
 from app.ingestion.image import ImageRejected, decode_image_base64, normalize_image
 from app.ingestion.image_extraction import (
@@ -72,6 +73,8 @@ from app.runtime_identity import runtime_identity
 from app.accounts import service as accounts_service
 from app.accounts.policy import Role as AccountRole, entitlement_for
 from app.accounts.router import (
+    AnalyzeSessionIdentity,
+    AnalyzeSessionRefusal,
     Caller,
     _load_system_settings,
     _peer_is_trusted_proxy,
@@ -84,31 +87,71 @@ from app.accounts.router import (
     record_analyze_telemetry,
     reserve_analysis_usage,
     set_session_cookie,
+    verify_analyze_session_access,
     router as accounts_router,
+    mailer as accounts_mailer,
 )
 from app.ai.telemetry import begin_request_usage
 from app.persistence.classroom_models import User as AccountUser
 
-_DEFAULT_CORS_ORIGINS = [
+_LOCAL_DEV_CORS_ORIGINS = [
     "http://localhost:3000",
     "http://127.0.0.1:3000",
     "http://localhost:4173",
     "http://127.0.0.1:4173",
+]
+
+_DEFAULT_CORS_ORIGINS = [
+    *_LOCAL_DEV_CORS_ORIGINS,
     "https://hoclieu.tech",
     "https://www.hoclieu.tech",
 ]
 
 
+def _is_production_env() -> bool:
+    return os.getenv("ALGOSIM_ENV", "").strip().lower() in ("production", "prod")
+
+
 def _resolve_cors_settings() -> tuple[list[str], bool]:
+    is_prod = _is_production_env()
     raw = os.getenv("CORS_ALLOW_ORIGINS", "").strip()
-    if not raw:
-        return list(_DEFAULT_CORS_ORIGINS), True
-    origins = [part.strip().rstrip("/") for part in raw.split(",") if part.strip()]
-    if not origins:
-        return list(_DEFAULT_CORS_ORIGINS), True
-    if "*" in origins:
-        return ["*"], False
-    return origins, True
+    if raw:
+        parts = [part.strip() for part in raw.split(",") if part.strip()]
+        if not parts:
+            return ([], True) if is_prod else (list(_DEFAULT_CORS_ORIGINS), True)
+        if "*" in parts:
+            return ([], True) if is_prod else (["*"], False)
+        origins: list[str] = []
+        for part in parts:
+            norm = accounts_mailer.normalize_public_origin(
+                part,
+                require_https=is_prod,
+                disallow_loopback=is_prod,
+            )
+            if norm and norm not in origins:
+                origins.append(norm)
+        return origins, True
+
+    raw_public = accounts_mailer._env("ALGOSIM_PUBLIC_APP_URL")
+    if raw_public:
+        norm_public = accounts_mailer.normalize_public_origin(
+            raw_public,
+            require_https=is_prod,
+            disallow_loopback=is_prod,
+        )
+        if norm_public is None:
+            return [], True
+        if is_prod:
+            return [norm_public], True
+        is_local_dev = norm_public.startswith(("http://localhost", "https://localhost", "http://127.0.0.1", "https://127.0.0.1"))
+        origins = list(_DEFAULT_CORS_ORIGINS if is_local_dev else _LOCAL_DEV_CORS_ORIGINS)
+        if norm_public not in origins:
+            origins.append(norm_public)
+        return origins, True
+
+    if is_prod:
+        return [], True
+    return list(_DEFAULT_CORS_ORIGINS), True
 
 
 _CORS_ORIGINS, _CORS_ALLOW_CREDENTIALS = _resolve_cors_settings()
@@ -130,8 +173,11 @@ async def _lifespan(_app: FastAPI):
         # Model 1 (llama-server child): here, not only in `atexit` — uvicorn re-raises SIGTERM/SIGINT after a graceful
         # shutdown, the process dies by signal and atexit never runs, which orphaned llama-server on every stop.
         from app.ai.local_slm_runtime import shutdown_global_local_slm_runtimes
+        from app.ingestion.local_ocr import shutdown_local_ocr
 
         await run_in_threadpool(shutdown_global_local_slm_runtimes)
+        await run_in_threadpool(shutdown_local_ocr)
+        await run_in_threadpool(shutdown_ingestion_executor)
 
 
 app = FastAPI(title="AlgoSim backend", version="0.3.0", lifespan=_lifespan)
@@ -263,6 +309,123 @@ async def _analyze_operational_telemetry_middleware(request: Request, call_next)
     if server_timing is not None:
         out.headers["Server-Timing"] = server_timing
     return out
+
+
+class _PayloadTooLargeSignal(BaseException):
+    """Tín hiệu nội bộ cắt ngay stream vượt trần byte trước khi cấp phát RAM hoặc parse JSON (F-07)."""
+
+
+def _api_docs_enabled() -> bool:
+    flag = os.getenv("ENABLE_API_DOCS", "").strip().lower()
+    if flag in ("0", "false", "no", "off"):
+        return False
+    if flag in ("1", "true", "yes", "on"):
+        return True
+    return not _is_production_env()
+
+
+def _body_limit_for_path(path: str) -> int:
+    if path == "/api/input/prepare":
+        return 36 * 1024 * 1024
+    if path in ("/api/analyze", "/api/image/extract"):
+        return 15 * 1024 * 1024
+    if path == "/api/shares":
+        return 1_500_000 + 32_768
+    if path == "/api/history" or path.startswith("/api/simulation/steps/"):
+        return 2 * 1024 * 1024
+    if path.startswith("/api/library/saved") or path.startswith("/api/simulation/construction/"):
+        return 64 * 1024
+    return 512 * 1024
+
+
+class _StreamingBodyLimitAndDocsGateMiddleware:
+    """Pure ASGI streaming HTTP body-size cap (chống chunked/spoofed Content-Length) + gate OpenAPI prod (F-07, F-11)."""
+
+    def __init__(self, asgi_app) -> None:
+        self.asgi_app = asgi_app
+
+    @staticmethod
+    async def _send_json(send, status_code: int, payload: dict[str, Any]) -> None:
+        body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        headers = [
+            (b"content-type", b"application/json; charset=utf-8"),
+            (b"content-length", str(len(body)).encode("ascii")),
+            (b"cache-control", b"no-store"),
+            (b"x-content-type-options", b"nosniff"),
+        ]
+        await send({"type": "http.response.start", "status": status_code, "headers": headers})
+        await send({"type": "http.response.body", "body": body})
+
+    async def __call__(self, scope, receive, send) -> None:
+        if scope.get("type") != "http":
+            await self.asgi_app(scope, receive, send)
+            return
+
+        path = scope.get("path") or ""
+        if path in ("/docs", "/docs/oauth2-redirect", "/redoc", "/openapi.json") and not _api_docs_enabled():
+            await self._send_json(send, 404, {"detail": "Not Found"})
+            return
+
+        method = (scope.get("method") or "GET").upper()
+        if method not in ("POST", "PUT", "PATCH"):
+            await self.asgi_app(scope, receive, send)
+            return
+
+        limit_bytes = _body_limit_for_path(path)
+        for k, v in scope.get("headers") or ():
+            if k.lower() == b"content-length":
+                raw_cl = v.decode("latin-1").strip()
+                if not raw_cl.isdigit() or int(raw_cl) > limit_bytes:
+                    await self._send_json(
+                        send,
+                        413,
+                        {
+                            "error": "Kích thước yêu cầu vượt quá giới hạn cho phép.",
+                            "detail": "Kích thước yêu cầu vượt quá giới hạn cho phép.",
+                            "reason_code": "PAYLOAD_TOO_LARGE",
+                        },
+                    )
+                    return
+
+        seen = 0
+        limit_exceeded = False
+        response_started = False
+
+        async def limited_receive():
+            nonlocal seen, limit_exceeded
+            msg = await receive()
+            if msg.get("type") == "http.request":
+                chunk = msg.get("body") or b""
+                seen += len(chunk)
+                if seen > limit_bytes:
+                    limit_exceeded = True
+                    raise _PayloadTooLargeSignal()
+            return msg
+
+        async def tracked_send(msg) -> None:
+            nonlocal response_started
+            if msg.get("type") == "http.response.start":
+                response_started = True
+            await send(msg)
+
+        try:
+            await self.asgi_app(scope, limited_receive, tracked_send)
+        except BaseException:
+            if limit_exceeded and not response_started:
+                await self._send_json(
+                    send,
+                    413,
+                    {
+                        "error": "Kích thước yêu cầu vượt quá giới hạn cho phép.",
+                        "detail": "Kích thước yêu cầu vượt quá giới hạn cho phép.",
+                        "reason_code": "PAYLOAD_TOO_LARGE",
+                    },
+                )
+                return
+            raise
+
+
+app.add_middleware(_StreamingBodyLimitAndDocsGateMiddleware)
 
 # Local-native runtime (`0` external AI keys required).
 
@@ -1259,8 +1422,8 @@ class InputPayload(BaseModel):
 
     type: Literal["text", "document", "code", "image"]
     content: str
-    filename: str | None = None
-    mime_type: str | None = None
+    filename: str | None = Field(default=None, max_length=255)
+    mime_type: str | None = Field(default=None, max_length=128)
     source_provenance: InputSourceProvenance | None = None
 
 
@@ -1281,8 +1444,8 @@ class ImageExtractBody(BaseModel):
     """
 
     content: str
-    mime_type: str | None = None
-    filename: str | None = None
+    mime_type: str | None = Field(default=None, max_length=128)
+    filename: str | None = Field(default=None, max_length=255)
     rotation: Literal[0, 90, 180, 270] = 0
 
 
@@ -1294,8 +1457,8 @@ class InputPrepareAttachment(BaseModel):
     order_index: int = Field(default=0, ge=0, le=50)
     source_type: Literal["camera", "upload", "image", "pdf", "docx", "document", "paste"] = "upload"
     content: str
-    mime_type: str | None = None
-    filename: str | None = None
+    mime_type: str | None = Field(default=None, max_length=128)
+    filename: str | None = Field(default=None, max_length=255)
 
 
 class InputPrepareBody(BaseModel):
@@ -1304,9 +1467,9 @@ class InputPrepareBody(BaseModel):
     model_config = ConfigDict(extra="forbid")
     request_id: str | None = Field(default=None, max_length=120)
     content: str | None = None
-    mime_type: str | None = None
-    filename: str | None = None
-    attachments: list[InputPrepareAttachment] | None = Field(default=None)
+    mime_type: str | None = Field(default=None, max_length=128)
+    filename: str | None = Field(default=None, max_length=255)
+    attachments: list[InputPrepareAttachment] | None = Field(default=None, max_length=32)
     user_text: str | None = Field(default=None, max_length=8000)
     selected_candidate_id: str | None = Field(default=None, max_length=120)
 
@@ -1368,7 +1531,6 @@ def health():
                 "ok": False,
                 "dbConnected": False,
                 "db": db_dialect(),
-                "runtime": runtime_identity(),
             },
         )
     route_mode = hybrid_route_mode()
@@ -1387,8 +1549,6 @@ def health():
         "patterns": patterns,
         "reuse": reuse,
         "db": db_dialect(),
-        # M17-RC1 §A — danh tính runtime để phát hiện container chạy code cũ.
-        "runtime": runtime_identity(),
         "routeMode": route_mode,
         "localOnlyMode": local_stat["localOnlyMode"],
         "localSlmReady": local_stat["localSlmReady"],
@@ -1408,19 +1568,54 @@ def health():
     return payload
 
 
-@app.get("/api/diagnostics/runtime")
-def diagnostics_runtime():
-    """M17-RC1 §A — danh tính runtime máy-đọc (nguồn cho `runtime-doctor`).
-    Tách khỏi /api/health để công cụ chẩn đoán không phụ thuộc DB."""
-    return runtime_identity()
-
-
 _DIAGNOSTICS_NO_STORE_HEADERS = {
     "Cache-Control": "no-store, no-cache, must-revalidate",
     "Pragma": "no-cache",
     "X-Robots-Tag": "noindex, nofollow",
     "X-Content-Type-Options": "nosniff",
 }
+
+
+def _runtime_diagnostics_authorized(request: Request) -> bool:
+    flag = os.getenv("EXPOSE_RUNTIME_DIAGNOSTICS", "").strip().lower()
+    restricted = flag in ("0", "false", "no", "off") or (
+        flag not in ("1", "true", "yes", "on") and _is_production_env()
+    )
+    if not restricted:
+        return True
+    token = (os.getenv("ALGOSIM_DIAGNOSTICS_TOKEN") or "").strip()
+    supplied = (request.headers.get("x-algosim-diagnostics-token") or "").strip()
+    if token and len(token) >= 16 and supplied and hmac.compare_digest(supplied, token):
+        return True
+    cookie = request.cookies.get(accounts_service.SESSION_COOKIE)
+    if cookie:
+        try:
+            with SessionLocal() as db:
+                auth = accounts_service.load_session(db, cookie, touch=False)
+                if auth is not None and auth.user_id is not None:
+                    u = db.get(AccountUser, auth.user_id)
+                    if u is not None and u.role == "admin" and not bool(getattr(u, "must_change_password", False)):
+                        return True
+        except Exception:
+            return False
+    return False
+
+
+@app.get("/api/diagnostics/runtime")
+def diagnostics_runtime(request: Request):
+    """M17-RC1 §A — danh tính runtime máy-đọc (nguồn cho `runtime-doctor`).
+    Tách khỏi /api/health để công cụ chẩn đoán không phụ thuộc DB; bật gate theo môi trường production (F-11)."""
+    if not _runtime_diagnostics_authorized(request):
+        return JSONResponse(
+            status_code=403,
+            content={"detail": "Runtime diagnostics bị hạn chế hoặc yêu cầu quyền Quản trị viên."},
+            headers=_DIAGNOSTICS_NO_STORE_HEADERS,
+        )
+    return JSONResponse(
+        status_code=200,
+        content=runtime_identity(),
+        headers=_DIAGNOSTICS_NO_STORE_HEADERS,
+    )
 
 
 @app.get("/api/diagnostics/semantic")
@@ -1469,6 +1664,14 @@ def _cong_luot_thu(algosim_session: str | None, request: Request | None = None) 
     with SessionLocal() as session:
         auth = accounts_service.load_session(session, algosim_session)
         if auth is None:                      # no provider call without a server-issued session
+            maint_gate = check_analyze_quota_and_maintenance(session, None, enforce_quota=False)
+            if maint_gate is not None:
+                session.commit()
+                return JSONResponse(
+                    status_code=maint_gate[0],
+                    content=maint_gate[1],
+                    headers={"Cache-Control": "no-store"},
+                )
             token = issue_guest_session(session)
             session.commit()
             refused = JSONResponse(status_code=SESSION_REQUIRED[0], content=SESSION_REQUIRED[1],
@@ -1849,14 +2052,90 @@ async def _analyze_hybrid_route(
     return JSONResponse(content=out_response, headers={"Cache-Control": "no-store", "X-Algosim-Cache": state})
 
 
+def _analyze_refusal_response(
+    status_code: int,
+    payload: dict[str, Any],
+    *,
+    guest_token: str | None = None,
+    extra_headers: tuple[tuple[str, str], ...] = (),
+    request: Request | None = None,
+) -> JSONResponse:
+    resp_headers = {"Cache-Control": "no-store", **dict(extra_headers)}
+    if isinstance(payload, dict) and payload.get("reason_code") == "PASSWORD_CHANGE_REQUIRED":
+        resp_headers["X-Axo-Error-Code"] = "PASSWORD_CHANGE_REQUIRED"
+    refused = JSONResponse(status_code=status_code, content=payload, headers=resp_headers)
+    if guest_token:
+        set_session_cookie(refused, guest_token, request=request)
+    return refused
+
+
+def _ingestion_busy_response(reason_code: str = IngestionBusyError.code) -> JSONResponse:
+    return JSONResponse(
+        status_code=503,
+        headers={"Cache-Control": "no-store", "Retry-After": "5"},
+        content={
+            "error": (
+                "Quá thời gian xử lý tệp. Vui lòng thử lại sau."
+                if reason_code == "INGESTION_TIMEOUT"
+                else "Hệ thống đang xử lý nhiều tệp cùng lúc. Em thử lại sau vài giây nhé."
+            ),
+            "reason_code": reason_code,
+        },
+    )
+
+
 @app.post("/api/analyze")
 async def analyze(body: AnalyzeBody, request: Request, algosim_session: str | None = Cookie(default=None)):
     """Điểm vào sản phẩm chính thức: đề bài tiếng Việt -> Hybrid `/4` (`Scene3D` + dựng hình từng bước + lời giải + đáp số chính xác).
-    Cổng lượt dùng thử đứng trước mọi khâu xử lý khác — sau cổng idempotency (`app/idempotency.py`): một lượt đã
-    phục vụ được phát lại nguyên văn, không tiêu lượt lần hai."""
+    Cổng xác thực/phiên đứng TRƯỚC idempotency cache (F-12); cổng lượt dùng thử đứng trước pipeline: một lượt đã
+    phục vụ còn phiên hợp lệ được phát lại nguyên văn, không tiêu lượt lần hai."""
+    from starlette.concurrency import run_in_threadpool
+
     key = request.headers.get(idempotency.HEADER)
-    return await idempotency.run_once(key, algosim_session, body.model_dump_json(),
-                                      lambda: _analyze_counted(body, algosim_session, key, request=request))
+    if key is None:
+        return await _analyze_counted(body, algosim_session, None, request=request)
+    if not idempotency.KEY_RE.fullmatch(key):
+        return JSONResponse(
+            status_code=400,
+            content={"error": "Mã lượt gửi không hợp lệ.", "reason_code": "IDEMPOTENCY_KEY_INVALID"},
+            headers={"Cache-Control": "no-store"},
+        )
+    try:
+        access = await run_in_threadpool(verify_analyze_session_access, algosim_session)
+    except Exception:
+        _telemetry_log.exception("session verification before idempotency failed; the analysis was not run")
+        return _hybrid_infra_error("USAGE_LEDGER_UNAVAILABLE")
+    if isinstance(access, AnalyzeSessionRefusal):
+        return _analyze_refusal_response(
+            access.status_code,
+            access.payload,
+            guest_token=access.guest_token,
+            extra_headers=access.headers,
+            request=request,
+        )
+
+    async def _reverify_before_replay() -> JSONResponse | None:
+        latest = await run_in_threadpool(verify_analyze_session_access, algosim_session)
+        if isinstance(latest, AnalyzeSessionRefusal):
+            return _analyze_refusal_response(
+                latest.status_code,
+                latest.payload,
+                guest_token=latest.guest_token,
+                extra_headers=latest.headers,
+                request=request,
+            )
+        if latest.scope_key != access.scope_key:
+            return _analyze_refusal_response(SESSION_REQUIRED[0], dict(SESSION_REQUIRED[1]), request=request)
+        return None
+
+    return await idempotency.run_once(
+        key,
+        access.scope_key,
+        body.model_dump_json(),
+        lambda: _analyze_counted(body, algosim_session, key, request=request),
+        user_id=access.user_id,
+        verify_before_replay=_reverify_before_replay,
+    )
 
 
 def _served(resp: Any) -> bool:
@@ -1886,13 +2165,12 @@ async def _analyze_counted(
         _telemetry_log.exception("usage ledger reservation failed; the analysis was not run")
         return _hybrid_infra_error("USAGE_LEDGER_UNAVAILABLE")
     if isinstance(res, tuple):
-        resp_headers = {"Cache-Control": "no-store"}
-        if isinstance(res[1], dict) and res[1].get("reason_code") == "PASSWORD_CHANGE_REQUIRED":
-            resp_headers["X-Axo-Error-Code"] = "PASSWORD_CHANGE_REQUIRED"
-        refused = JSONResponse(status_code=res[0], content=res[1], headers=resp_headers)
-        if len(res) == 3:                     # session_required: the issued guest session rides on this refusal
-            set_session_cookie(refused, res[2], request=request)
-        return refused
+        return _analyze_refusal_response(
+            res[0],
+            res[1],
+            guest_token=res[2] if len(res) == 3 else None,
+            request=request,
+        )
     bg_meta = _analyze_bg_meta.get()
     if bg_meta is not None:
         bg_meta["user_id"] = res.user_id
@@ -1935,6 +2213,8 @@ async def _analyze_once(body: AnalyzeBody, algosim_session: str | None):
                 body.input.mime_type,
                 api_key,
             )
+    except IngestionBusyError as err:
+        return _ingestion_busy_response(err.code)
     except IngestError as err:
         return JSONResponse(status_code=400, content={"error": str(err)})
 
@@ -1965,11 +2245,17 @@ async def image_extract(
     body: ImageExtractBody, request: Request, algosim_session: str | None = Cookie(default=None)
 ):
     """TẦNG A: xác thực ảnh và từ chối an toàn ở chế độ local-native (không gọi dịch vụ đọc ảnh đám mây)."""
-    chan = _cong_luot_thu(algosim_session, request=request)
+    from starlette.concurrency import run_in_threadpool
+
+    chan = await run_in_threadpool(_cong_luot_thu, algosim_session, request)
     if chan is not None:
         return chan
     try:
-        normalize_image(decode_image_base64(body.content), body.mime_type, body.rotation)
+        await run_bounded_ingestion(
+            lambda: normalize_image(decode_image_base64(body.content), body.mime_type, body.rotation)
+        )
+    except IngestionBusyError as err:
+        return _ingestion_busy_response(err.code)
     except ImageRejected as err:
         return JSONResponse(status_code=400, content={"error": str(err), "reason_code": err.code})
 
@@ -2015,6 +2301,8 @@ async def input_prepare(
             cache_version=CACHE_VERSION,
             local_only=local_only,
         )
+    except IngestionBusyError as err:
+        return _ingestion_busy_response(err.code)
     except InputPrepareRejected as err:
         err_payload: dict[str, Any] = {"error": str(err), "reason_code": err.code}
         if body.request_id is not None:

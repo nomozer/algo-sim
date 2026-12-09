@@ -1,6 +1,18 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { chiaTamGiac } from "./polygon-triangulate";
 import * as THREE from "three";
+
+declare const __AXO_DEV_DIAGNOSTICS__: boolean | undefined;
+const DEV_DIAGNOSTICS_ENABLED: boolean =
+  typeof __AXO_DEV_DIAGNOSTICS__ === "boolean"
+    ? __AXO_DEV_DIAGNOSTICS__
+    : (() => {
+        try {
+          return import.meta.env?.DEV === true || import.meta.env?.VITE_ENABLE_TEST_HOOKS === "1";
+        } catch {
+          return false;
+        }
+      })();
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import {
   LINE_DISPLAY_HALF_LENGTH,
@@ -195,7 +207,7 @@ const _poolStats = {
 };
 
 function publishPoolStats(): void {
-  if (typeof window !== "undefined") {
+  if (DEV_DIAGNOSTICS_ENABLED && typeof window !== "undefined") {
     (window as any).__geo3d_pool_stats = { ..._poolStats };
   }
 }
@@ -6267,7 +6279,7 @@ function applySelectionStylingInPlace(params: {
     }
   }
 
-  if (typeof window !== "undefined") {
+  if (DEV_DIAGNOSTICS_ENABLED && typeof window !== "undefined") {
     (window as any).__geo3d_rendered_object_ids = daDung;
     (window as any).__geo3d_auxiliary_hidden_ids = [...anPhu].sort();
     (window as any).__geo3d_causal_tiers = tang ? Object.fromEntries(tang) : null;
@@ -6355,7 +6367,7 @@ export function Scene3DWorkspace({
     meshDisposeCount: 0,
   });
   const publishPerfStats = () => {
-    if (typeof window !== "undefined") {
+    if (DEV_DIAGNOSTICS_ENABLED && typeof window !== "undefined") {
       (window as any).__geo3d_perf_stats = { ...perfStatsRef.current };
       (window as any).__geo3d_reset_perf_stats = () => {
         perfStatsRef.current = {
@@ -7184,7 +7196,7 @@ export function Scene3DWorkspace({
       poseSavedBeforeLocate = false;
       preLocatePoseRef.current = null;
       if (hadTween || hadSaved) {
-        if (typeof window !== "undefined") {
+        if (DEV_DIAGNOSTICS_ENABLED && typeof window !== "undefined") {
           const prevLoc = ((window as any).__geo3d_locate_state ?? {}) as Record<string, unknown>;
           (window as any).__geo3d_locate_state = {
             ...prevLoc,
@@ -7943,7 +7955,7 @@ export function Scene3DWorkspace({
     let dragPreviewRafId: number | null = null;
     let pendingDragPreview: { objectId: string; value: number | Vec3 } | null = null;
     const publishManipState = () => {
-      if (typeof window !== "undefined") {
+      if (DEV_DIAGNOSTICS_ENABLED && typeof window !== "undefined") {
         (window as any).__geo3d_orbit_enabled = dieuKhien.enabled;
         (window as any).__geo3d_manipulation_state = manipState
           ? { phase: manipState.phase, objectId: manipState.objectId, grazing: manipState.grazing }
@@ -8733,7 +8745,7 @@ export function Scene3DWorkspace({
       lastPointLabelBoxesRef.current = hopDiem;
       lastPlaneLabelBoxesRef.current = hopMatPhang;
       lastProjectedEdgesRef.current = canh2d;
-      if (typeof window !== "undefined") {
+      if (DEV_DIAGNOSTICS_ENABLED && typeof window !== "undefined") {
         // Móc ĐO của bộ kiểm trình duyệt (§15.5): hộp nhãn số đo đang hiện + hộp nhãn điểm đang hiện.
         (window as any).__geo3d_annotation_boxes = hopSo;
         // W2 · A: nhãn hợp lệ ở bước này mà không đặt được vì thiếu chỗ.
@@ -9027,7 +9039,7 @@ export function Scene3DWorkspace({
         };
       });
 
-      if (typeof window !== "undefined") {
+      if (DEV_DIAGNOSTICS_ENABLED && typeof window !== "undefined") {
         (window as any).__geo3d_sphere_formation_state = {
           progress: Number(formProg.toFixed(3)),
           uRad: Number((showRadiusBeat ? uRadFade : 0).toFixed(3)),
@@ -9079,7 +9091,7 @@ export function Scene3DWorkspace({
             cameraTween = null;
             dieuKhien.saveState();
             dieuKhien.reset();
-            if (typeof window !== "undefined") {
+            if (DEV_DIAGNOSTICS_ENABLED && typeof window !== "undefined") {
               const prevLoc = ((window as any).__geo3d_locate_state ?? {}) as Record<string, unknown>;
               (window as any).__geo3d_locate_state = {
                 ...prevLoc,
@@ -9118,7 +9130,7 @@ export function Scene3DWorkspace({
         `${renderer.domElement.clientWidth}x${renderer.domElement.clientHeight}`
           + `@${renderer.getPixelRatio()}`,
       );
-      if (typeof window !== "undefined") {
+      if (DEV_DIAGNOSTICS_ENABLED && typeof window !== "undefined") {
         (window as any).__geo3d_step_highlight_state = {
           step: stepEntranceRef.current.step,
           newIds: stepEntranceRef.current.newIds,
@@ -9202,7 +9214,7 @@ export function Scene3DWorkspace({
       capNhatDauSongSong(goc, cam);
       const undoHover = applyHoverFeedback(goc, hoverFeedbackRef.current.id, hoverFeedbackRef.current.edges);
       const fatSummary = dongBoNetDayManHinh([goc, nhanChung, truc], netDay, wCss, hCss, dashedHiddenShownRef.current, stepPulse, tinhZoomDashScale(), xrayRef.current);
-      if (typeof window !== "undefined") {
+      if (DEV_DIAGNOSTICS_ENABLED && typeof window !== "undefined") {
         (window as any).__geo3d_fat_line_summary = {
           totalLines: fatSummary.totalLines,
           maxSectionBorderWidth: fatSummary.maxSectionBorderWidth,
@@ -9214,7 +9226,7 @@ export function Scene3DWorkspace({
       for (const l of anTam) l.visible = false;
       try {
         renderer.render(scene3, cam);
-        if (typeof window !== "undefined") {
+        if (DEV_DIAGNOSTICS_ENABLED && typeof window !== "undefined") {
           let meshCount = 0;
           let lineCount = 0;
           scene3.traverse((node) => {
@@ -9279,7 +9291,7 @@ export function Scene3DWorkspace({
       for (const l of anTam) l.visible = true;
       if (warmGroup) scene3.remove(warmGroup);
       chieuNhan();
-      if (typeof window !== "undefined") {
+      if (DEV_DIAGNOSTICS_ENABLED && typeof window !== "undefined") {
         (window as any).__geo3d_render_frame_seq =
           ((window as any).__geo3d_render_frame_seq ?? 0) + 1;
         (window as any).__geo3d_render_settled = !isAnimationActive(controlsMoved);
@@ -9588,28 +9600,30 @@ export function Scene3DWorkspace({
     if (exportHandleRefRef.current) {
       exportHandleRefRef.current.current = captureHandle;
     }
-    (window as any).__geo3d_set_sphere_formation_progress = (p: number | null) => {
-      sphereFormationRef.current.overrideProgress =
-        typeof p === "number" && Number.isFinite(p) ? Math.max(0, Math.min(1, p)) : null;
-      veRef.current?.();
-      chieuNhan();
-    };
-    // Móc ĐO của cổng ảnh `SECTION_FILL_DISTINGUISHABLE` — chỉ harness gọi, người học không
-    // thấy (mặc định bật). Tắt/bật phần tô rồi vẽ lại ĐÚNG khung hình này; trả tên các vật
-    // đã chạm — rỗng thì không có gì để đo, cổng phải tự đỏ.
-    (window as any).__geo3d_set_section_fill_visible = (on: boolean) => {
-      const ten = datHienToThietDien(goc, on);
-      const wCss = renderer.domElement.clientWidth || 1;
-      const hCss = renderer.domElement.clientHeight || 1;
-      datCoGocVuong([goc, nhanChung], cam, hCss, dieuKhien.target, rightAnglesShownRef.current);
-      capNhatDauSongSong(goc, cam);
-      const fatSummary = dongBoNetDayManHinh([goc, nhanChung, truc], netDay, wCss, hCss, dashedHiddenShownRef.current, 0, tinhZoomDashScale(), xrayRef.current);
-      const anTam = [...fatSummary.sourceLines, ...fatSummary.sourceRimObjects];
-      for (const l of anTam) l.visible = false;
-      renderer.render(scene3, cam);
-      for (const l of anTam) l.visible = true;
-      return ten;
-    };
+    if (DEV_DIAGNOSTICS_ENABLED && typeof window !== "undefined") {
+      (window as any).__geo3d_set_sphere_formation_progress = (p: number | null) => {
+        sphereFormationRef.current.overrideProgress =
+          typeof p === "number" && Number.isFinite(p) ? Math.max(0, Math.min(1, p)) : null;
+        veRef.current?.();
+        chieuNhan();
+      };
+      // Móc ĐO của cổng ảnh `SECTION_FILL_DISTINGUISHABLE` — chỉ harness gọi, người học không
+      // thấy (mặc định bật). Tắt/bật phần tô rồi vẽ lại ĐÚNG khung hình này; trả tên các vật
+      // đã chạm — rỗng thì không có gì để đo, cổng phải tự đỏ.
+      (window as any).__geo3d_set_section_fill_visible = (on: boolean) => {
+        const ten = datHienToThietDien(goc, on);
+        const wCss = renderer.domElement.clientWidth || 1;
+        const hCss = renderer.domElement.clientHeight || 1;
+        datCoGocVuong([goc, nhanChung], cam, hCss, dieuKhien.target, rightAnglesShownRef.current);
+        capNhatDauSongSong(goc, cam);
+        const fatSummary = dongBoNetDayManHinh([goc, nhanChung, truc], netDay, wCss, hCss, dashedHiddenShownRef.current, 0, tinhZoomDashScale(), xrayRef.current);
+        const anTam = [...fatSummary.sourceLines, ...fatSummary.sourceRimObjects];
+        for (const l of anTam) l.visible = false;
+        renderer.render(scene3, cam);
+        for (const l of anTam) l.visible = true;
+        return ten;
+      };
+    }
 
     const tinhTuyChonKhung = (diem: Vec3[], huong: [number, number, number], w: number, _h: number) => {
       const tiLeCR = tiLeHinhChieu(diem, huong) ?? 1;
@@ -9779,7 +9793,7 @@ export function Scene3DWorkspace({
       huyTweenCam();
       poseSavedBeforeLocate = false;
       preLocatePoseRef.current = null;
-      if (typeof window !== "undefined" && (window as any).__geo3d_locate_state) {
+      if (DEV_DIAGNOSTICS_ENABLED && typeof window !== "undefined" && (window as any).__geo3d_locate_state) {
         (window as any).__geo3d_locate_state = {
           ...((window as any).__geo3d_locate_state as Record<string, unknown>),
           animating: false,
@@ -9845,7 +9859,7 @@ export function Scene3DWorkspace({
           target: [dieuKhien.target.x, dieuKhien.target.y, dieuKhien.target.z],
           offset: [lechOngKinhNgang, lechOngKinhDoc],
         };
-        if (typeof window !== "undefined") {
+        if (DEV_DIAGNOSTICS_ENABLED && typeof window !== "undefined") {
           (window as Window & { __geo3d_last_rebuild_update_ms?: number }).__geo3d_last_rebuild_update_ms =
             performance.now();
         }
@@ -10161,7 +10175,7 @@ export function Scene3DWorkspace({
             dangDatKhungTuDong = false;
           }
           baoCaoCameraPose();
-          if (typeof window !== "undefined") {
+          if (DEV_DIAGNOSTICS_ENABLED && typeof window !== "undefined") {
             (window as any).__geo3d_locate_state = {
               ...baseDiag,
               status: "completed",
@@ -10183,7 +10197,7 @@ export function Scene3DWorkspace({
             toOffset: [0, 0],
             kind: "locate",
           };
-          if (typeof window !== "undefined") {
+          if (DEV_DIAGNOSTICS_ENABLED && typeof window !== "undefined") {
             (window as any).__geo3d_locate_state = {
               ...baseDiag,
               status: "animating",
@@ -10201,7 +10215,7 @@ export function Scene3DWorkspace({
           message: res.message,
         });
       } else {
-        if (typeof window !== "undefined") {
+        if (DEV_DIAGNOSTICS_ENABLED && typeof window !== "undefined") {
           (window as any).__geo3d_locate_state = {
             nonce,
             objectId,
@@ -10265,7 +10279,7 @@ export function Scene3DWorkspace({
           dangDatKhungTuDong = false;
         }
         baoCaoCameraPose();
-        if (typeof window !== "undefined") {
+        if (DEV_DIAGNOSTICS_ENABLED && typeof window !== "undefined") {
           (window as any).__geo3d_locate_state = {
             nonce,
             status: "restored",
@@ -10290,7 +10304,7 @@ export function Scene3DWorkspace({
           toOffset,
           kind: "restore",
         };
-        if (typeof window !== "undefined") {
+        if (DEV_DIAGNOSTICS_ENABLED && typeof window !== "undefined") {
           (window as any).__geo3d_locate_state = {
             nonce,
             status: "restoring",
@@ -10404,7 +10418,7 @@ export function Scene3DWorkspace({
       if (exportHandleRefRef.current && exportHandleRefRef.current.current === captureHandle) {
         exportHandleRefRef.current.current = null;
       }
-      if (typeof window !== "undefined") {
+      if (DEV_DIAGNOSTICS_ENABLED && typeof window !== "undefined") {
         for (const k of [
           "__geo3d_set_section_fill_visible",
           "__geo3d_set_sphere_formation_progress",
@@ -10561,7 +10575,7 @@ export function Scene3DWorkspace({
       nhom.remove(con);
       disposeScene3DObject(con);
     }
-    if (typeof window !== "undefined") {
+    if (DEV_DIAGNOSTICS_ENABLED && typeof window !== "undefined") {
       (window as any).__geo3d_witness_ids = ds.map((w) => w.id);
       (window as any).__geo3d_angle_construction_ids = dungGoc.map((g) => g.id);
       (window as any).__geo3d_altitude_construction_ids = duongCao.map((h) => h.id);
@@ -10601,7 +10615,7 @@ export function Scene3DWorkspace({
     const nhom = luoiRef.current;
     if (!nhom) return;
     if (!gridShown && nhom.children.length === 0) {
-      if (typeof window !== "undefined") {
+      if (DEV_DIAGNOSTICS_ENABLED && typeof window !== "undefined") {
         (window as any).__geo3d_grid_visible = false;
         (window as any).__geo3d_grid_subordinated = heSoDiuLuoi < 1;
       }
@@ -10621,7 +10635,7 @@ export function Scene3DWorkspace({
         (l.material as THREE.Material | undefined)?.dispose?.();
       });
     }
-    if (typeof window !== "undefined") {
+    if (DEV_DIAGNOSTICS_ENABLED && typeof window !== "undefined") {
       (window as any).__geo3d_grid_visible = nhom.children.length > 0;
       (window as any).__geo3d_grid_subordinated = heSoDiuLuoi < 1;
     }
@@ -10632,7 +10646,7 @@ export function Scene3DWorkspace({
     const nhom = trucRef.current;
     if (!nhom) return;
     if (!axesShown && nhom.children.length === 0) {
-      if (typeof window !== "undefined") {
+      if (DEV_DIAGNOSTICS_ENABLED && typeof window !== "undefined") {
         (window as any).__geo3d_axes_visible = false;
       }
       return;
@@ -10669,7 +10683,7 @@ export function Scene3DWorkspace({
       nhom.remove(con);
       disposeScene3DObject(con);
     }
-    if (typeof window !== "undefined") {
+    if (DEV_DIAGNOSTICS_ENABLED && typeof window !== "undefined") {
       (window as any).__geo3d_axes_visible = nhom.children.length > 0;
     }
     scheduleCommitRender();
@@ -11666,7 +11680,7 @@ export function Scene3DWorkspace({
             pushOverlay(arcGroup);
           }
         }
-        if (typeof window !== "undefined") {
+        if (DEV_DIAGNOSTICS_ENABLED && typeof window !== "undefined") {
           (window as any).__geo3d_certified_right_angle_ids = certRightMarkers.map((m) => m.id);
         }
       }
@@ -11702,7 +11716,7 @@ export function Scene3DWorkspace({
         buocTrungGian,
         primaryWitnessFootIds,
       } satisfies StructuralBuildContext;
-      if (typeof window !== "undefined") {
+      if (DEV_DIAGNOSTICS_ENABLED && typeof window !== "undefined") {
         (window as any).__geo3d_rendered_object_ids = daDung;
         (window as any).__geo3d_step_goal = resolveStepGoalKind(scene, buoc);
         (window as any).__geo3d_contract_reference_ids = nhomThamChieuHopDong
@@ -11893,7 +11907,7 @@ export function Scene3DWorkspace({
             }
           }
           if (allOk) {
-            if (typeof window !== "undefined") {
+            if (DEV_DIAGNOSTICS_ENABLED && typeof window !== "undefined") {
               (window as any).__geo3d_certified_right_angle_ids = desiredMarkers.map((m) => m.id);
             }
             patchedCertInPlace = true;
@@ -11987,7 +12001,7 @@ export function Scene3DWorkspace({
     const present = entitiesPresentAt(scene, buoc, objectsAt);
     const { ca } = toSangCanhChuan(scene.objects.filter(o => present.has(o.id)), id => id === hoveredObject, () => 0);
     hoverFeedbackRef.current = { id: hoveredObject, edges: new Set(ca.keys()) };
-    if (typeof window !== "undefined") {
+    if (DEV_DIAGNOSTICS_ENABLED && typeof window !== "undefined") {
       (window as any).__geo3d_hovered_object_id = hoveredObject;
       (window as any).__geo3d_hovered_section_id = hoveredObject
         && scene.objects.some(o => o.id === hoveredObject && (o.type === "section" || vaiTroMien(o) === "section")) ? hoveredObject : null;
@@ -12097,7 +12111,7 @@ export function Scene3DWorkspace({
   );
 
   useEffect(() => {
-    if (!webglFailed && !webglTerminalLatchedRef.current && typeof window !== "undefined") {
+    if (DEV_DIAGNOSTICS_ENABLED && !webglFailed && !webglTerminalLatchedRef.current && typeof window !== "undefined") {
       (window as any).__geo3d_selected_id = tuongTac?.selected_id || null;
       (window as any).__geo3d_highlighted_ids = [...tapNoiBat].sort();
       (window as any).__geo3d_selection_highlight_ids = [...tapChon].sort();
@@ -12121,6 +12135,8 @@ export function Scene3DWorkspace({
           <div
             ref={containerRef}
             className="geo3d-canvas"
+            role="region"
+            aria-label="Khung mô hình hình học không gian 3D"
             style={webglPhase === "recovering" ? { visibility: "hidden", pointerEvents: "none" } : undefined}
           >
           <svg

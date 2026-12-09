@@ -408,3 +408,240 @@ class TestCsrfAndProxyTrustDefense:
         assert "idempotency-key" in allowed
         assert "x-axo-client-session" in allowed
 
+
+class TestDomainPortabilityAndFailClosedConfig:
+    def test_production_alternate_domain_portability_emails_cors_cookies_and_host_immunity(self, api, monkeypatch):
+        from app.accounts import mailer
+
+        sent_emails: list[mailer.OutgoingEmail] = []
+        mailer.set_email_transport(lambda msg: (sent_emails.append(msg), mailer.SendResult("accepted", provider_id="mock-1"))[1])
+        try:
+            monkeypatch.setenv("ALGOSIM_ENV", "production")
+            monkeypatch.setenv("ALGOSIM_PUBLIC_APP_URL", "https://axo.example/")
+            monkeypatch.setenv("EMAIL_FROM", "Axo <noreply@mail.sender.test>")
+            monkeypatch.delenv("CORS_ALLOW_ORIGINS", raising=False)
+            monkeypatch.delenv("COOKIE_SECURE", raising=False)
+
+            assert mailer.public_app_url() == "https://axo.example"
+            state = mailer.readiness()
+            assert state["available"] is True
+            assert state["publicAppUrl"] == "https://axo.example"
+            assert state["senderDomain"] == "mail.sender.test"
+
+            origins, allow_creds = main_mod._resolve_cors_settings()
+            assert origins == ["https://axo.example"]
+            assert allow_creds is True
+            assert "hoclieu.tech" not in origins
+            assert "http://localhost:3000" not in origins
+
+            c = new_client(api)
+            c.headers.update({"Host": "evil.example", "X-Forwarded-Host": "evil.example"})
+            r_reg = c.post(
+                "/api/auth/register",
+                json={"email": "portability@example.test", "displayName": "Portability", "password": TEST_PASSWORD},
+            )
+            assert r_reg.status_code == 200
+            set_cookie_hdr = "; ".join(r_reg.headers.get_list("set-cookie")).lower()
+            assert "secure" in set_cookie_hdr
+
+            r_forgot = c.post("/api/auth/forgot-password", json={"email": "portability@example.test"})
+            assert r_forgot.status_code == 200
+
+            assert len(sent_emails) >= 2
+            verify_msg = next(m for m in sent_emails if m.category == "verify_email")
+            reset_msg = next(m for m in sent_emails if m.category == "password_reset")
+            for msg in (verify_msg, reset_msg):
+                assert "https://axo.example/" in msg.html
+                assert "https://axo.example/" in msg.text
+                assert "hoclieu.tech" not in msg.html and "hoclieu.tech" not in msg.text
+                assert "evil.example" not in msg.html and "evil.example" not in msg.text
+            assert "/verify-email?token=" in verify_msg.html
+            assert "/reset?reset_token=" in reset_msg.html
+
+            # Dynamic CSRF guard accepts configured https://axo.example and blocks stale hoclieu.tech & evil.example
+            c_csrf = new_client(api)
+            assert register(c_csrf, email="csrf.alt@example.test", name="CSRF Alt").status_code == 200
+            assert c_csrf.post("/api/auth/logout", headers={"Origin": "https://hoclieu.tech"}).status_code == 403
+            assert c_csrf.post("/api/auth/logout", headers={"Origin": "https://evil.example"}).status_code == 403
+            assert c_csrf.post("/api/auth/logout", headers={"Origin": "https://axo.example"}).status_code == 200
+        finally:
+            mailer.set_email_transport(None)
+
+    @pytest.mark.parametrize(
+        "raw_url, expected_issue",
+        [
+            (None, "PUBLIC_APP_URL_MISSING"),
+            ("", "PUBLIC_APP_URL_MISSING"),
+            ("not-a-url", "PUBLIC_APP_URL_INVALID"),
+            ("https://axo.example/subpath", "PUBLIC_APP_URL_INVALID"),
+            ("https://axo.example//", "PUBLIC_APP_URL_INVALID"),
+            ("https://user:pass@axo.example", "PUBLIC_APP_URL_INVALID"),
+            ("javascript:alert(1)", "PUBLIC_APP_URL_INVALID"),
+            ("https://axo..example", "PUBLIC_APP_URL_INVALID"),
+        ],
+    )
+    def test_production_missing_or_invalid_public_app_url_fails_closed(self, monkeypatch, raw_url, expected_issue):
+        from app.accounts import mailer
+
+        monkeypatch.setenv("ALGOSIM_ENV", "production")
+        monkeypatch.setenv("EMAIL_ENABLED", "true")
+        monkeypatch.setenv("RESEND_API_KEY", "re_dummy_key")
+        monkeypatch.setenv("EMAIL_FROM", "Axo <noreply@mail.sender.test>")
+        monkeypatch.delenv("CORS_ALLOW_ORIGINS", raising=False)
+        if raw_url is None:
+            monkeypatch.delenv("ALGOSIM_PUBLIC_APP_URL", raising=False)
+        else:
+            monkeypatch.setenv("ALGOSIM_PUBLIC_APP_URL", raw_url)
+
+        assert mailer.public_app_url() is None
+        state = mailer.readiness()
+        assert state["available"] is False
+        assert expected_issue in state["issues"]
+        origins, allow_creds = main_mod._resolve_cors_settings()
+        assert origins == []
+        assert allow_creds is True
+
+        # Even with mocked email transport, fail-closed missing/invalid public URL marks readiness unavailable
+        mailer.set_email_transport(lambda _msg: mailer.SendResult("accepted", provider_id="mock-1"))
+        try:
+            test_state = mailer.readiness()
+            assert test_state["available"] is False
+            assert expected_issue in test_state["issues"]
+        finally:
+            mailer.set_email_transport(None)
+
+    def test_explicit_cors_allow_origins_precedence_and_fail_closed_invalid_list(self, monkeypatch):
+        monkeypatch.setenv("ALGOSIM_ENV", "production")
+        monkeypatch.setenv("ALGOSIM_PUBLIC_APP_URL", "https://axo.example")
+        monkeypatch.setenv("CORS_ALLOW_ORIGINS", "https://app.axo.example/, https://admin.axo.example")
+        assert main_mod._resolve_cors_settings() == (
+            ["https://app.axo.example", "https://admin.axo.example"],
+            True,
+        )
+
+        monkeypatch.setenv("CORS_ALLOW_ORIGINS", "not-a-url, https://axo.example/bad-path")
+        assert main_mod._resolve_cors_settings() == ([], True)
+
+    @pytest.mark.parametrize(
+        "bad_prod_url",
+        [
+            "http://hoclieu.tech",
+            "http://axo.example",
+            "http://localhost:3000",
+            "https://localhost:3000",
+            "https://127.0.0.1:3000",
+            "https://[::1]:3000",
+            "https://staging.local",
+        ],
+    )
+    def test_production_rejects_http_and_loopback_public_origins_fail_closed(self, monkeypatch, bad_prod_url):
+        from app.accounts import mailer
+
+        monkeypatch.setenv("ALGOSIM_ENV", "production")
+        monkeypatch.setenv("EMAIL_ENABLED", "true")
+        monkeypatch.setenv("RESEND_API_KEY", "re_dummy_key")
+        monkeypatch.setenv("EMAIL_FROM", "Axo <noreply@mail.sender.test>")
+        monkeypatch.delenv("CORS_ALLOW_ORIGINS", raising=False)
+        monkeypatch.setenv("ALGOSIM_PUBLIC_APP_URL", bad_prod_url)
+
+        assert mailer.public_app_url() is None
+        state = mailer.readiness()
+        assert state["available"] is False
+        assert "PUBLIC_APP_URL_INVALID" in state["issues"]
+        assert main_mod._resolve_cors_settings() == ([], True)
+
+        monkeypatch.setenv("ALGOSIM_PUBLIC_APP_URL", "https://axo.example")
+        monkeypatch.setenv("CORS_ALLOW_ORIGINS", "*")
+        assert main_mod._resolve_cors_settings() == ([], True)
+        monkeypatch.setenv("CORS_ALLOW_ORIGINS", f"{bad_prod_url}, https://axo.example")
+        assert main_mod._resolve_cors_settings() == (["https://axo.example"], True)
+
+    def test_production_database_url_fails_closed_against_missing_or_sqlite(self):
+        from app.persistence import db
+
+        with pytest.raises(RuntimeError):
+            db.resolve_database_url(None, is_production=True)
+        with pytest.raises(RuntimeError):
+            db.resolve_database_url("   ", is_production=True)
+        with pytest.raises(RuntimeError):
+            db.resolve_database_url("sqlite:///C:/tmp/prod.db", is_production=True)
+
+        assert (
+            db.resolve_database_url("postgres://user:pw@db:5432/algosim", is_production=True)
+            == "postgresql+psycopg2://user:pw@db:5432/algosim"
+        )
+        assert db.resolve_database_url(None, is_production=False).startswith("sqlite:///")
+
+    def test_env_example_templates_and_monorepo_brand_parity(self):
+        import json
+        from app import branding
+
+        repo_root = Path(__file__).resolve().parents[2]
+        be_env = (repo_root / "backend" / ".env.example").read_text(encoding="utf-8")
+        assert "ALGOSIM_ENV=development" in be_env
+        assert "ALGOSIM_PUBLIC_APP_URL=http://localhost:3000" in be_env
+        assert "\nEMAIL_FROM=\n" in be_env
+        assert "hoclieu.tech" not in be_env
+        assert "GEMINI_API_KEY" not in be_env
+
+        fe_brand = json.loads((repo_root / "frontend" / "src" / "brand.json").read_text(encoding="utf-8"))
+        assert fe_brand["name"] == branding.DEFAULT_BRAND_NAME
+        assert fe_brand["slug"] == branding.DEFAULT_BRAND_SLUG
+
+    def test_backend_brand_portability_preserves_compatibility_contracts(self, monkeypatch):
+        from app import branding, learner_messages
+        from app.accounts import email_templates, service
+
+        monkeypatch.setenv("APP_BRAND_NAME", "GeoLab")
+        monkeypatch.setenv("APP_BRAND_SLUG", "geolab")
+
+        assert branding.brand_name() == "GeoLab"
+        assert branding.brand_slug() == "geolab"
+        assert branding.brand_user_agent() == "geolab-backend"
+        assert branding.brand_default_admin_email() == "admin@geolab.edu.vn"
+        assert branding.brand_admin_display_name() == "Quản trị viên GeoLab"
+        assert branding.brand_system_label() == "Hệ thống GeoLab"
+        assert branding.brand_export_filename("danh-sach-tai-khoan.csv") == "geolab-danh-sach-tai-khoan.csv"
+
+        msgs = [
+            email_templates.verification_email(
+                to="u@example.test",
+                display_name="An",
+                link="https://geolab.example/verify?token=t",
+                ttl_minutes=60,
+                otp_code="123456",
+            ),
+            email_templates.password_reset_email(
+                to="u@example.test",
+                link="https://geolab.example/reset?token=t",
+                ttl_minutes=15,
+                otp_code="654321",
+            ),
+            email_templates.account_activation_email(
+                to="u@example.test",
+                display_name="An",
+                link="https://geolab.example/activate?token=t",
+                ttl_hours=24,
+            ),
+            email_templates.password_changed_email(
+                to="u@example.test",
+                login_url="https://geolab.example/login",
+            ),
+        ]
+        for msg in msgs:
+            combined = f"{msg.subject}\n{msg.html}\n{msg.text}"
+            assert "GeoLab" in combined
+            assert "Axo" not in combined
+            assert "AlgoSim" not in combined
+
+        refusal = learner_messages.learner_reason(
+            {"status": "unsupported", "failure_category": "capability_gap"}
+        )
+        assert "GeoLab" in refusal
+        assert "AlgoSim" not in refusal
+        assert "Axo" not in refusal
+
+        # Compatibility-sensitive identifiers stay invariant across brand changes
+        assert service.SESSION_COOKIE == "algosim_session"
+
+
