@@ -11,6 +11,7 @@
  * Không có lời gọi mạng nào ở đây: frontend KHÔNG gọi `/api/preview/hybrid` (operator-only); biên này chỉ dùng cho
  * fixture/harness offline và cho tuyến `/api/analyze` khi máy chủ bật chế độ Hybrid đã khai báo.
  */
+import { BRAND_NAME } from "../../../branding";
 import type { ClarificationPrompt } from "../../../core/types";
 import type { Scene3D, SceneObject } from "./scene3d-model";
 
@@ -143,7 +144,7 @@ export function cauMucTieuSoChuaTraLoi(view: HybridPreviewView | null | undefine
   if (!c || c.source_goal_fully_satisfied !== false || !c.goals.length) return null;
   const ten = [...new Set(c.goals.map((g) => HAM_LUONG_GIAC[g.function]).filter(Boolean))].join(", ");
   return `Đề hỏi giá trị ${ten} của góc. Hình dưới đây dựng và kiểm chứng đúng góc đó để em quan sát; `
-    + `Axo không tính hộ giá trị ${ten}.`;
+    + `${BRAND_NAME} không tính hộ giá trị ${ten}.`;
 }
 
 /** `route_d.scene_configuration` — hình không duy nhất; chỉ một loại đã có chứng chỉ bất biến ở backend. */

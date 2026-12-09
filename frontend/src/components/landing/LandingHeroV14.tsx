@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "../../branding";
 import {
   useCallback,
   useEffect,
@@ -433,7 +434,7 @@ export function LandingHeroV14() {
               className="axo-v14-btn axo-v14-btn-secondary"
               onClick={handleAboutScroll}
             >
-              Tìm hiểu về Axo
+              {`Tìm hiểu về ${BRAND_NAME}`}
             </a>
           </div>
         </div>

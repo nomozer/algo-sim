@@ -1,8 +1,9 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
 import { useAppStore } from "../state/store";
-import { displayBrand } from "../branding";
+import { BRAND_NAME, displayBrand } from "../branding";
 import { prefetchSimulationWorkspaceChunks } from "../utils/simulation-prefetch";
 import { useAuthStore } from "../state/auth";
+import { useDialogFocusTrap } from "../utils/use-dialog-focus-trap";
 import {
   registerDraftAttachmentsClearHandler,
   triggerAuthRouteRedirect,
@@ -179,7 +180,7 @@ export function describeHomeRefusal(
     title = "Dữ kiện đề bài chưa nhất quán";
     hint = "Bạn có thể kiểm tra lại số liệu và quan hệ trong đề ngay trên ô nhập.";
   } else if (isCapabilityGap) {
-    title = "Axo chưa hỗ trợ phép dựng này";
+    title = `${BRAND_NAME} chưa hỗ trợ phép dựng này`;
   }
 
   const rawLearner = typeof unsupported.learner_reason === "string"
@@ -192,7 +193,7 @@ export function describeHomeRefusal(
   const body =
     rawLearner ||
     (isOutOfScope
-      ? "Axo hiện hỗ trợ mô phỏng hình học không gian. Bạn có thể thử các bài về thiết diện, khoảng cách, góc hoặc thể tích."
+      ? `${BRAND_NAME} hiện hỗ trợ mô phỏng hình học không gian. Bạn có thể thử các bài về thiết diện, khoảng cách, góc hoặc thể tích.`
       : (isSafeFallbackReason(rawReason) ? rawReason : "") ||
         (isMissingPremise
           ? "Đề bài còn thiếu dữ kiện cần thiết để xác định hình không gian duy nhất."
@@ -214,6 +215,35 @@ export function describeComposerError(
 ): ComposerErrorPresentation | null {
   if (clientFailure) {
     switch (clientFailure.code) {
+      case "TRIAL_EXHAUSTED":
+        return null;
+      case "OFFLINE":
+        return {
+          tone: "error",
+          title: "Không có kết nối mạng",
+          description:
+            "Thiết bị đang ngoại tuyến. Vui lòng kiểm tra kết nối mạng rồi nhấn Dựng hình lại. Nội dung đề và tệp đính kèm vẫn được giữ nguyên.",
+        };
+      case "TIMEOUT":
+        return {
+          tone: "error",
+          title: "Yêu cầu quá thời gian chờ",
+          description:
+            "Máy chủ phản hồi chậm hơn dự kiến. Nội dung đề và tệp đính kèm vẫn được giữ nguyên để thử lại.",
+        };
+      case "AUTH_REQUIRED":
+        return {
+          tone: "error",
+          title: "Phiên đăng nhập đã hết hạn",
+          description:
+            "Vui lòng đăng nhập lại để tiếp tục. Nội dung đề và tệp đính kèm vẫn được giữ nguyên.",
+        };
+      case "ACCOUNT_RESTRICTED":
+        return {
+          tone: "error",
+          title: "Tài khoản chưa thể thực hiện thao tác này",
+          description: normalizeDisplayBrand(clientFailure.message),
+        };
       case "QUOTA_EXCEEDED":
         return {
           tone: "info",
@@ -238,14 +268,14 @@ export function describeComposerError(
             tone: "error",
             title: "Không kết nối được máy chủ",
             description:
-              "Vui lòng kiểm tra kết nối mạng rồi nhấn Dựng hình lại. Nội dung đề và tệp đính kèm vẫn được giữ nguyên.",
+              "Tạm thời chưa thể dựng hình. Vui lòng thử lại sau. Nội dung đề và tệp đính kèm vẫn được giữ nguyên.",
           };
         }
         return {
           tone: "info",
           title: "Dịch vụ phân tích đề hiện chưa sẵn sàng",
           description:
-            "Máy chủ chưa bật kết nối AI cho đề tự nhập. Bạn vẫn có thể mở các mô hình mẫu bên dưới.",
+            "Tạm thời chưa thể dựng hình. Vui lòng thử lại sau hoặc mở các mô hình mẫu bên dưới.",
         };
       case "SERVICE_UNAVAILABLE":
         if (clientFailure.learnerDetail) {
@@ -271,11 +301,19 @@ export function describeComposerError(
             description: normalizeDisplayBrand(clientFailure.message),
           };
         }
+        if (clientFailure.reasonCode === "BACKEND_ENDPOINT_UNAVAILABLE" || clientFailure.status === 502) {
+          return {
+            tone: "info",
+            title: "Tạm thời chưa thể dựng hình",
+            description:
+              "Tạm thời chưa thể dựng hình. Vui lòng thử lại sau. Nội dung đề và tệp đính kèm vẫn được giữ nguyên.",
+          };
+        }
         return {
           tone: "info",
           title: "Dịch vụ phân tích đề hiện chưa sẵn sàng",
           description:
-            "Máy chủ chưa bật kết nối AI cho đề tự nhập. Bạn vẫn có thể mở các mô hình mẫu bên dưới.",
+            "Tạm thời chưa thể dựng hình. Vui lòng thử lại sau hoặc mở các mô hình mẫu bên dưới.",
         };
       case "INVALID_INPUT":
         return {
@@ -348,7 +386,7 @@ export function describeComposerError(
       tone: "info",
       title: "Dịch vụ phân tích đề hiện chưa sẵn sàng",
       description:
-        "Máy chủ chưa bật kết nối AI cho đề tự nhập. Bạn vẫn có thể mở các mô hình mẫu bên dưới.",
+        "Tạm thời chưa thể dựng hình. Vui lòng thử lại sau hoặc mở các mô hình mẫu bên dưới.",
     };
   }
 
@@ -616,6 +654,13 @@ export async function runComposerSubmit({
 
   const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
   if (abortRef) abortRef.current = ctl;
+  const submitUserId = useAuthStore.getState().user?.id ?? null;
+  const isStaleAuthOwner = () => (useAuthStore.getState().user?.id ?? null) !== submitUserId;
+  const unsubAuthOwner = useAuthStore.subscribe((st) => {
+    if ((st.user?.id ?? null) !== submitUserId) {
+      ctl?.abort();
+    }
+  });
 
   type DraftTabSlice = {
     view: string;
@@ -667,7 +712,7 @@ export async function runComposerSubmit({
       const contents = await Promise.all(
         targetAttachments.map((item) => readAsBase64(item.file)),
       );
-      if (ctl?.signal.aborted || wasOriginDraftTabClosed()) {
+      if (ctl?.signal.aborted || wasOriginDraftTabClosed() || isStaleAuthOwner()) {
         useAppStore.getState().clearProblemProcessing(attemptId);
         return;
       }
@@ -703,7 +748,7 @@ export async function runComposerSubmit({
         },
         ctl?.signal,
       );
-      if (ctl?.signal.aborted || wasOriginDraftTabClosed()) {
+      if (ctl?.signal.aborted || wasOriginDraftTabClosed() || isStaleAuthOwner()) {
         useAppStore.getState().clearProblemProcessing(attemptId);
         return;
       }
@@ -780,7 +825,7 @@ export async function runComposerSubmit({
     );
     prefetchSimulationWorkspaceChunks();
     const result = await analyzePromise;
-    if (ctl?.signal.aborted || wasOriginDraftTabClosed()) {
+    if (ctl?.signal.aborted || wasOriginDraftTabClosed() || isStaleAuthOwner()) {
       useAppStore.getState().clearProblemProcessing(attemptId);
       return;
     }
@@ -814,7 +859,7 @@ export async function runComposerSubmit({
       });
     }
   } catch (err) {
-    if ((err as { name?: string } | null)?.name === "AbortError" || ctl?.signal.aborted) {
+    if ((err as { name?: string } | null)?.name === "AbortError" || ctl?.signal.aborted || isStaleAuthOwner()) {
       useAppStore.getState().clearProblemProcessing(attemptId);
       return;
     }
@@ -823,6 +868,9 @@ export async function runComposerSubmit({
     const safeMsg = (stage === "analyze" ? analyzeErrorMessage(err) : photoReadErrorMessage(err)) ?? rawMsg;
     store.setClientFailure(contract);
     store.setAnalysisError(safeMsg);
+    if (contract?.code === "AUTH_REQUIRED") {
+      void useAuthStore.getState().refresh();
+    }
 
     const errView = describeComposerError(safeMsg, health, contract);
     if (errView) {
@@ -834,6 +882,7 @@ export async function runComposerSubmit({
       });
     }
   } finally {
+    unsubAuthOwner();
     if (!abortRef || abortRef.current === ctl) {
       if (abortRef) abortRef.current = null;
       store.setAnalyzing(false);
@@ -984,7 +1033,7 @@ export function ProblemInput({
   const setProblemText = useAppStore((s) => s.setProblemText);
   const analyzing = useAppStore((s) => s.analyzing);
   const analysisError = useAppStore((s) => s.analysisError);
-  const userRole = useAuthStore((s) => s.user?.role ?? null);
+  const clientFailure = useAppStore((s) => s.clientFailure);
 
   const [health, setHealth] = useState<ServerHealth | null | "loading">("loading");
   const [attachments, setAttachmentsState] = useState<ComposerAttachmentItem[]>(
@@ -1094,6 +1143,19 @@ export function ProblemInput({
   }, [previewModalFileId, attachments]);
 
   const isPreviewModalOpen = Boolean(previewModalFileId);
+  const previewModalRef = useRef<HTMLDivElement>(null);
+  const allFilesModalRef = useRef<HTMLDivElement>(null);
+  useDialogFocusTrap({
+    open: isPreviewModalOpen,
+    containerRef: previewModalRef,
+    closeOnEscape: false,
+  });
+  useDialogFocusTrap({
+    open: allFilesModalOpen && attachments.length > 0 && !isPreviewModalOpen,
+    containerRef: allFilesModalRef,
+    restoreFocus: !isPreviewModalOpen,
+    closeOnEscape: false,
+  });
 
   useEffect(() => {
     setPreviewImageError(false);
@@ -1888,23 +1950,6 @@ export function ProblemInput({
           : undefined;
     void onAnalyze({ overridePreparedText: assist.draftText, overrideProvenance });
   }
-
-  const serverStatus =
-    health === null ? (
-      <div className="composer-server-status-notice" id="composer-server-status-notice" role="status">
-        Máy chủ phân tích chưa chạy — vẫn dùng được các mô phỏng mẫu và bài đã lưu.
-      </div>
-    ) : health !== "loading" && health.maintenanceMode && userRole !== "admin" ? (
-      <div className="composer-server-status-notice" id="composer-server-status-notice" role="status">
-        Hệ thống đang trong chế độ bảo trì — vui lòng quay lại sau.
-      </div>
-    ) : health !== "loading" && !isAiAvailable(health) ? (
-      <div className="composer-server-status-notice" id="composer-server-status-notice" role="status">
-        {health.localOnlyMode
-          ? "Mô hình AI cục bộ chưa sẵn sàng — vẫn dùng được các mô phỏng mẫu bên dưới."
-          : "Máy chủ thiếu khóa AI — vẫn dùng được các mô phỏng mẫu bên dưới."}
-      </div>
-    ) : null;
 
   return (
     <div
@@ -2706,6 +2751,7 @@ export function ProblemInput({
         if (previewAtt.kind === "image") {
           return (
             <div
+              ref={previewModalRef}
               className="attachment-lightbox"
               id="composer-single-file-modal"
               role="dialog"
@@ -2741,6 +2787,7 @@ export function ProblemInput({
         }
         return (
           <div
+            ref={previewModalRef}
             className="axo-modal-backdrop axo-att-modal-backdrop open"
             id="composer-single-file-modal"
             style={{ zIndex: 132 }}
@@ -2804,6 +2851,7 @@ export function ProblemInput({
 
       {allFilesModalOpen && attachments.length > 0 && (
         <div
+          ref={allFilesModalRef}
           className="axo-modal-backdrop axo-att-modal-backdrop open"
           id="composer-all-files-modal"
           role="dialog"
@@ -2965,8 +3013,8 @@ export function ProblemInput({
         </Suspense>
       ) : null}
 
-      {serverStatus}
-      {analysisError && /lượt mô phỏng thử/.test(analysisError) ? (
+      {clientFailure?.code === "TRIAL_EXHAUSTED" ||
+      (analysisError && /lượt mô phỏng thử/.test(analysisError)) ? (
         <div className="trial-gate">
           <strong>Em đã dùng hết lượt mô phỏng thử.</strong>
           <p>Đăng nhập để tiếp tục — tài khoản cho phép:</p>

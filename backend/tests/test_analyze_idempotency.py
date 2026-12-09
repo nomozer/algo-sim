@@ -280,15 +280,18 @@ def test_middleware_passes_body_and_every_header_through(api, monkeypatch):  # n
 
     async def fake(text, mode, api_key, s):
         r = JSONResponse(content={"route_d": {"status": "REFUSED"}, "k": "ữ" * 50}, headers={"X-Algosim-Cache": "none"})
+        r.raw_headers.append((b"x-algosim-multi", b"first"))
+        r.raw_headers.append((b"x-algosim-multi", b"second"))
         r.raw_headers.append((b"vary", b"Cookie"))
-        r.raw_headers.append((b"vary", b"Origin"))
         return r
 
     monkeypatch.setattr(main_mod, "_analyze_hybrid_route", fake)
     api.get("/api/auth/me")                  # a guest session, as the app opens one on first load
     r = _post(api)
     assert r.json() == {"route_d": {"status": "REFUSED"}, "k": "ữ" * 50}
-    assert r.headers.get_list("vary") == ["Cookie", "Origin"]
+    assert r.headers.get_list("x-algosim-multi") == ["first", "second"]
+    vary_joined = ", ".join(r.headers.get_list("vary"))
+    assert "Cookie" in vary_joined and "Origin" in vary_joined
     assert r.headers["content-type"] == "application/json" and r.headers["x-algosim-cache"] == "none"
     assert int(r.headers["content-length"]) == len(r.content)
 

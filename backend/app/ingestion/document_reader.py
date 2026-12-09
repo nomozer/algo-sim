@@ -38,9 +38,16 @@ from app.simulation.semantic_program.domain_profile import DOMAIN_HINH_HOC, dete
 
 MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024
 MAX_PDF_PAGES = 30
-MAX_DOCX_ZIP_ENTRIES = 500
+MAX_DOCX_ZIP_ENTRIES = 300
 MAX_DOCX_UNCOMPRESSED_BYTES = 32 * 1024 * 1024
 MAX_DOCX_COMPRESSION_RATIO = 60.0
+MAX_DOCX_XML_BYTES = 8 * 1024 * 1024
+MAX_DOCX_RELS_BYTES = 512 * 1024
+MAX_DOCX_MEDIA_ENTRY_BYTES = 10 * 1024 * 1024
+MAX_DOCX_MEDIA_COUNT = 32
+MAX_OMML_DEPTH = 64
+_ALLOWED_ZIP_COMPRESSION_METHODS = frozenset({zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED})
+_ZIP_READ_CHUNK_BYTES = 65_536
 PDF_SCAN_RENDER_DPI = 200
 
 DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
@@ -220,7 +227,7 @@ def sniff_input_file_kind(
             )
         return "pdf", PDF_MIME
 
-    # 4. DOCX (gói ZIP OpenXML hợp lệ, không macro, không zip-bomb).
+    # 4. DOCX (gói ZIP OpenXML hợp lệ, không macro, không zip-bomb, streaming byte cap).
     if raw.startswith(b"PK\x03\x04"):
         if ext in (".png", ".jpg", ".jpeg", ".webp", ".pdf") or (
             mime and mime not in (DOCX_MIME, "application/octet-stream", "application/zip")
@@ -231,37 +238,29 @@ def sniff_input_file_kind(
             )
         try:
             with zipfile.ZipFile(io.BytesIO(raw)) as zf:
-                infos = zf.infolist()
-                if len(infos) > MAX_DOCX_ZIP_ENTRIES:
-                    raise InputPrepareRejected(
-                        "ATTACHMENT_ZIP_BOMB",
-                        "Tệp .docx chứa quá nhiều mục nén bất thường.",
-                    )
-                total_uncompressed = sum(max(0, info.file_size) for info in infos)
-                if total_uncompressed > MAX_DOCX_UNCOMPRESSED_BYTES:
-                    raise InputPrepareRejected(
-                        "ATTACHMENT_ZIP_BOMB",
-                        "Dung lượng giải nén của tệp .docx vượt ngưỡng an toàn.",
-                    )
-                if (
-                    total_uncompressed > 1_048_576
-                    and (total_uncompressed / float(max(1, len(raw)))) > MAX_DOCX_COMPRESSION_RATIO
-                ):
-                    raise InputPrepareRejected(
-                        "ATTACHMENT_ZIP_BOMB",
-                        "Tỷ lệ nén của tệp .docx bất thường, từ chối xử lý để bảo vệ tài nguyên.",
-                    )
-                names = {info.filename for info in infos}
-                lower_names = {n.lower() for n in names}
-                if any(n.endswith("vbaproject.bin") for n in lower_names):
-                    raise InputPrepareRejected(
-                        "DOCX_MACROS_FORBIDDEN",
-                        "Tệp Word chứa macro (VBA) không được phép chạy. Em hãy lưu sang .docx chuẩn.",
-                    )
-                if "word/document.xml" not in names or "[Content_Types].xml" not in names:
-                    raise InputPrepareRejected(
-                        "FILE_TYPE_MISMATCH",
-                        "Tệp không phải tài liệu Word (.docx) hợp lệ.",
+                infos = _validate_docx_archive_metadata(zf, len(raw))
+                # Kiểm tra giải nén thực tế (streaming không giữ RAM) để chặn zip-bomb giả header `file_size=0`.
+                archive_total = [0]
+                raw_len = len(raw)
+                for info in infos:
+                    if info.is_dir():
+                        continue
+                    norm_lower = posixpath.normpath(info.filename).lower()
+                    if norm_lower.endswith(".rels"):
+                        entry_cap = MAX_DOCX_RELS_BYTES
+                    elif norm_lower.startswith("word/media/"):
+                        entry_cap = MAX_DOCX_MEDIA_ENTRY_BYTES
+                    elif norm_lower.endswith(".xml"):
+                        entry_cap = MAX_DOCX_XML_BYTES
+                    else:
+                        entry_cap = MAX_DOCX_MEDIA_ENTRY_BYTES
+                    _read_zip_member_bounded(
+                        zf,
+                        info,
+                        max_entry_bytes=entry_cap,
+                        raw_size=raw_len,
+                        archive_total=archive_total,
+                        collect_bytes=False,
                     )
         except InputPrepareRejected:
             raise
@@ -284,6 +283,135 @@ def sniff_input_file_kind(
     )
 
 
+def _validate_docx_archive_metadata(zf: zipfile.ZipFile, raw_size: int) -> list[zipfile.ZipInfo]:
+    """Kiểm tra chặt metadata archive DOCX: số entry, phương thức nén, mã hóa, trùng tên, ZipSlip & macro (F-06)."""
+    infos = zf.infolist()
+    if len(infos) > MAX_DOCX_ZIP_ENTRIES:
+        raise InputPrepareRejected(
+            "ATTACHMENT_ZIP_BOMB",
+            "Tệp .docx chứa quá nhiều mục nén bất thường.",
+        )
+    seen_names: set[str] = set()
+    raw_names: set[str] = set()
+    lower_names: set[str] = set()
+    media_count = 0
+    total_declared = 0
+    for info in infos:
+        fname = info.filename or ""
+        if "\\" in fname or fname.startswith("/"):
+            raise InputPrepareRejected(
+                "FILE_CORRUPT",
+                "Đường dẫn mục nén trong tệp .docx không hợp lệ.",
+            )
+        parts = [p for p in fname.split("/") if p]
+        if ".." in parts:
+            raise InputPrepareRejected(
+                "FILE_CORRUPT",
+                "Đường dẫn mục nén trong tệp .docx không hợp lệ.",
+            )
+        if info.flag_bits & 0x1:
+            raise InputPrepareRejected(
+                "FILE_CORRUPT",
+                "Tệp .docx được mã hóa hoặc đặt mật khẩu nên chưa thể đọc.",
+            )
+        if not info.is_dir() and info.compress_type not in _ALLOWED_ZIP_COMPRESSION_METHODS:
+            raise InputPrepareRejected(
+                "ATTACHMENT_ZIP_BOMB",
+                "Phương thức nén trong tệp .docx không được hỗ trợ hoặc không an toàn.",
+            )
+        norm_name = posixpath.normpath(fname)
+        norm_lower = norm_name.lower()
+        if norm_lower in seen_names:
+            raise InputPrepareRejected(
+                "FILE_CORRUPT",
+                "Tệp .docx chứa mục nén trùng lặp bất thường.",
+            )
+        seen_names.add(norm_lower)
+        raw_names.add(fname)
+        lower_names.add(norm_lower)
+        if not info.is_dir() and norm_lower.startswith("word/media/"):
+            media_count += 1
+            if media_count > MAX_DOCX_MEDIA_COUNT:
+                raise InputPrepareRejected(
+                    "ATTACHMENT_ZIP_BOMB",
+                    "Tệp .docx chứa quá nhiều hình ảnh nhúng vượt giới hạn an toàn.",
+                )
+        total_declared += max(0, int(info.file_size))
+    if total_declared > MAX_DOCX_UNCOMPRESSED_BYTES:
+        raise InputPrepareRejected(
+            "ATTACHMENT_ZIP_BOMB",
+            "Dung lượng giải nén của tệp .docx vượt ngưỡng an toàn.",
+        )
+    if (
+        total_declared > 1_048_576
+        and (total_declared / float(max(1, raw_size))) > MAX_DOCX_COMPRESSION_RATIO
+    ):
+        raise InputPrepareRejected(
+            "ATTACHMENT_ZIP_BOMB",
+            "Tỷ lệ nén của tệp .docx bất thường, từ chối xử lý để bảo vệ tài nguyên.",
+        )
+    if any(n.endswith("vbaproject.bin") or n.startswith("word/macros/") for n in lower_names):
+        raise InputPrepareRejected(
+            "DOCX_MACROS_FORBIDDEN",
+            "Tệp Word chứa macro (VBA) không được phép chạy. Em hãy lưu sang .docx chuẩn.",
+        )
+    if "word/document.xml" not in raw_names or "[Content_Types].xml" not in raw_names:
+        raise InputPrepareRejected(
+            "FILE_TYPE_MISMATCH",
+            "Tệp không phải tài liệu Word (.docx) hợp lệ.",
+        )
+    return infos
+
+
+def _read_zip_member_bounded(
+    zf: zipfile.ZipFile,
+    info: zipfile.ZipInfo,
+    *,
+    max_entry_bytes: int,
+    raw_size: int,
+    archive_total: list[int],
+    collect_bytes: bool = True,
+) -> bytes:
+    """Giải nén theo từng khối 64 KiB và cưỡng chế kích thước thực tế, chống giả mạo header ZIP."""
+    chunks: list[bytes] = []
+    entry_read = 0
+    declared_size = max(0, int(info.file_size))
+    with zf.open(info, "r") as stream:
+        while True:
+            chunk = stream.read(_ZIP_READ_CHUNK_BYTES)
+            if not chunk:
+                break
+            n = len(chunk)
+            entry_read += n
+            archive_total[0] += n
+            if entry_read > max_entry_bytes:
+                raise InputPrepareRejected(
+                    "ATTACHMENT_ZIP_BOMB",
+                    "Kích thước giải nén thực tế của một mục trong tệp .docx vượt giới hạn an toàn.",
+                )
+            if archive_total[0] > MAX_DOCX_UNCOMPRESSED_BYTES:
+                raise InputPrepareRejected(
+                    "ATTACHMENT_ZIP_BOMB",
+                    "Dung lượng giải nén thực tế của tệp .docx vượt ngưỡng an toàn.",
+                )
+            if (
+                archive_total[0] > 1_048_576
+                and (archive_total[0] / float(max(1, raw_size))) > MAX_DOCX_COMPRESSION_RATIO
+            ):
+                raise InputPrepareRejected(
+                    "ATTACHMENT_ZIP_BOMB",
+                    "Tỷ lệ nén thực tế của tệp .docx bất thường, từ chối xử lý để bảo vệ tài nguyên.",
+                )
+            if entry_read > declared_size:
+                raise InputPrepareRejected(
+                    "ATTACHMENT_ZIP_BOMB",
+                    "Kích thước giải nén thực tế của tệp .docx không khớp với khai báo archive.",
+                )
+            if collect_bytes:
+                chunks.append(chunk)
+    return b"".join(chunks) if collect_bytes else b""
+
+
 def _xml_parser() -> etree.XMLParser:
     return etree.XMLParser(resolve_entities=False, no_network=True, recover=False, huge_tree=False)
 
@@ -300,8 +428,14 @@ def _is_atomic_math(token: str) -> bool:
     return bool(t) and len(t) <= 6 and bool(re.fullmatch(r"[A-Za-z0-9'′αβγπ°]+", t))
 
 
-def omml_to_text(elem: etree._Element) -> str:
+def omml_to_text(elem: etree._Element, _depth: int = 0) -> str:
     """Chuyển cây công thức Word OMML (`m:oMath` / `m:oMathPara`) sang biểu thức toán học rõ ràng."""
+    if _depth > MAX_OMML_DEPTH:
+        raise InputPrepareRejected(
+            "FILE_CORRUPT",
+            "Công thức toán học trong tệp .docx có cấu trúc lồng nhau vượt giới hạn an toàn.",
+        )
+    next_depth = _depth + 1
     name = _local_tag(elem)
 
     if name == "t":
@@ -310,8 +444,8 @@ def omml_to_text(elem: etree._Element) -> str:
     if name == "f":
         num_el = elem.find(f"{{{_NS_M}}}num")
         den_el = elem.find(f"{{{_NS_M}}}den")
-        num = omml_to_text(num_el).strip() if num_el is not None else ""
-        den = omml_to_text(den_el).strip() if den_el is not None else ""
+        num = omml_to_text(num_el, next_depth).strip() if num_el is not None else ""
+        den = omml_to_text(den_el, next_depth).strip() if den_el is not None else ""
         if not num and not den:
             return ""
         lhs = num if _is_atomic_math(num) else f"({num})"
@@ -321,8 +455,8 @@ def omml_to_text(elem: etree._Element) -> str:
     if name == "rad":
         deg_el = elem.find(f"{{{_NS_M}}}deg")
         base_el = elem.find(f"{{{_NS_M}}}e")
-        deg = omml_to_text(deg_el).strip() if deg_el is not None else ""
-        base = omml_to_text(base_el).strip() if base_el is not None else ""
+        deg = omml_to_text(deg_el, next_depth).strip() if deg_el is not None else ""
+        base = omml_to_text(base_el, next_depth).strip() if base_el is not None else ""
         body = base if _is_atomic_math(base) else f"({base})"
         if not deg or deg == "2":
             return f"√{body}"
@@ -333,8 +467,8 @@ def omml_to_text(elem: etree._Element) -> str:
     if name == "sSup":
         base_el = elem.find(f"{{{_NS_M}}}e")
         sup_el = elem.find(f"{{{_NS_M}}}sup")
-        base = omml_to_text(base_el).strip() if base_el is not None else ""
-        sup = omml_to_text(sup_el).strip() if sup_el is not None else ""
+        base = omml_to_text(base_el, next_depth).strip() if base_el is not None else ""
+        sup = omml_to_text(sup_el, next_depth).strip() if sup_el is not None else ""
         if sup in ("'", "′", "\\prime"):
             return f"{base}'"
         if sup in ("''", "″"):
@@ -349,17 +483,17 @@ def omml_to_text(elem: etree._Element) -> str:
     if name == "sSub":
         base_el = elem.find(f"{{{_NS_M}}}e")
         sub_el = elem.find(f"{{{_NS_M}}}sub")
-        base = omml_to_text(base_el).strip() if base_el is not None else ""
-        sub = omml_to_text(sub_el).strip() if sub_el is not None else ""
+        base = omml_to_text(base_el, next_depth).strip() if base_el is not None else ""
+        sub = omml_to_text(sub_el, next_depth).strip() if sub_el is not None else ""
         return f"{base}_{sub}" if _is_atomic_math(sub) else f"{base}_({sub})"
 
     if name == "sSubSup":
         base_el = elem.find(f"{{{_NS_M}}}e")
         sub_el = elem.find(f"{{{_NS_M}}}sub")
         sup_el = elem.find(f"{{{_NS_M}}}sup")
-        base = omml_to_text(base_el).strip() if base_el is not None else ""
-        sub = omml_to_text(sub_el).strip() if sub_el is not None else ""
-        sup = omml_to_text(sup_el).strip() if sup_el is not None else ""
+        base = omml_to_text(base_el, next_depth).strip() if base_el is not None else ""
+        sub = omml_to_text(sub_el, next_depth).strip() if sub_el is not None else ""
+        sup = omml_to_text(sup_el, next_depth).strip() if sup_el is not None else ""
         if sup in ("'", "′"):
             return f"{base}'_{sub}"
         return f"{base}_{sub}^{sup}"
@@ -379,18 +513,18 @@ def omml_to_text(elem: etree._Element) -> str:
                 end = e_el.attrib[f"{{{_NS_M}}}val"]
             if s_el is not None and f"{{{_NS_M}}}val" in s_el.attrib:
                 sep = s_el.attrib[f"{{{_NS_M}}}val"]
-        parts = [omml_to_text(ch).strip() for ch in elem.findall(f"{{{_NS_M}}}e")]
+        parts = [omml_to_text(ch, next_depth).strip() for ch in elem.findall(f"{{{_NS_M}}}e")]
         return f"{beg}{sep.join(p for p in parts if p)}{end}"
 
     if name == "func":
         fn_el = elem.find(f"{{{_NS_M}}}fName")
         arg_el = elem.find(f"{{{_NS_M}}}e")
-        fn = omml_to_text(fn_el).strip() if fn_el is not None else ""
-        arg = omml_to_text(arg_el).strip() if arg_el is not None else ""
+        fn = omml_to_text(fn_el, next_depth).strip() if fn_el is not None else ""
+        arg = omml_to_text(arg_el, next_depth).strip() if arg_el is not None else ""
         return f"{fn}({arg})" if arg and not arg.startswith("(") else f"{fn}{arg}"
 
     if name == "eqArr":
-        rows = [omml_to_text(ch).strip() for ch in elem.findall(f"{{{_NS_M}}}e")]
+        rows = [omml_to_text(ch, next_depth).strip() for ch in elem.findall(f"{{{_NS_M}}}e")]
         return "; ".join(r for r in rows if r)
 
     if name in ("oMathPara", "oMath", "e", "num", "den", "sup", "sub", "deg", "fName", "r", "box", "borderBox", "acc", "bar", "nary"):
@@ -401,7 +535,7 @@ def omml_to_text(elem: etree._Element) -> str:
             ch_name = _local_tag(ch)
             if ch_name.endswith("Pr"):
                 continue
-            piece = omml_to_text(ch)
+            piece = omml_to_text(ch, next_depth)
             if piece:
                 chunks.append(piece)
         return "".join(chunks)
@@ -409,15 +543,29 @@ def omml_to_text(elem: etree._Element) -> str:
     if name.endswith("Pr"):
         return ""
 
-    return "".join(omml_to_text(ch) for ch in elem if not _local_tag(ch).endswith("Pr"))
+    return "".join(omml_to_text(ch, next_depth) for ch in elem if not _local_tag(ch).endswith("Pr"))
 
 
-def _load_docx_media_rels(zf: zipfile.ZipFile) -> dict[str, str]:
+def _load_docx_media_rels(
+    zf: zipfile.ZipFile,
+    info_by_name: dict[str, zipfile.ZipInfo],
+    *,
+    raw_size: int,
+    archive_total: list[int],
+) -> dict[str, str]:
     rels_path = "word/_rels/document.xml.rels"
-    if rels_path not in zf.namelist():
+    rels_info = info_by_name.get(rels_path)
+    if rels_info is None:
         return {}
     try:
-        rel_root = etree.fromstring(zf.read(rels_path), parser=_xml_parser())
+        rels_bytes = _read_zip_member_bounded(
+            zf,
+            rels_info,
+            max_entry_bytes=MAX_DOCX_RELS_BYTES,
+            raw_size=raw_size,
+            archive_total=archive_total,
+        )
+        rel_root = etree.fromstring(rels_bytes, parser=_xml_parser())
     except etree.XMLSyntaxError:
         return {}
     mapping: dict[str, str] = {}
@@ -439,15 +587,35 @@ def extract_docx_structured(raw: bytes) -> DocxExtractionResult:
     """Trích xuất văn bản, bảng, công thức OMML, hộp nổi và hình nhúng từ `.docx` (§10.D)."""
     sniff_input_file_kind(raw, DOCX_MIME, "input.docx")
 
+    raw_size = len(raw)
+    archive_total = [0]
     try:
         with zipfile.ZipFile(io.BytesIO(raw)) as zf:
-            media_rels = _load_docx_media_rels(zf)
-            xml_bytes = zf.read("word/document.xml")
+            infos = _validate_docx_archive_metadata(zf, raw_size)
+            info_by_name = {info.filename: info for info in infos}
+            media_rels = _load_docx_media_rels(
+                zf, info_by_name, raw_size=raw_size, archive_total=archive_total
+            )
+            doc_info = info_by_name["word/document.xml"]
+            xml_bytes = _read_zip_member_bounded(
+                zf,
+                doc_info,
+                max_entry_bytes=MAX_DOCX_XML_BYTES,
+                raw_size=raw_size,
+                archive_total=archive_total,
+            )
             root = etree.fromstring(xml_bytes, parser=_xml_parser())
             media_cache: dict[str, bytes] = {}
-            for mpath in set(media_rels.values()):
-                if mpath in zf.namelist():
-                    media_cache[mpath] = zf.read(mpath)
+            for mpath in sorted(set(media_rels.values()))[:MAX_DOCX_MEDIA_COUNT]:
+                minfo = info_by_name.get(mpath)
+                if minfo is not None:
+                    media_cache[mpath] = _read_zip_member_bounded(
+                        zf,
+                        minfo,
+                        max_entry_bytes=MAX_DOCX_MEDIA_ENTRY_BYTES,
+                        raw_size=raw_size,
+                        archive_total=archive_total,
+                    )
     except InputPrepareRejected:
         raise
     except (KeyError, zipfile.BadZipFile, etree.XMLSyntaxError, OSError, ValueError) as err:

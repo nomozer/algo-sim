@@ -42,6 +42,8 @@ class _Entry:
     payload_hash: str
     done: asyncio.Future            # → (status, body, headers) when stored, None when the original failed
     expires: float = float("inf")   # set when completed; an in-progress entry is never purged
+    user_id: int | None = None
+    scope_prefix: str = ""
 
 
 _entries: dict[tuple[str, str], _Entry] = {}
@@ -54,6 +56,32 @@ def _sha(s: str) -> str:
 def _error(status: int, code: str, msg: str, headers: dict[str, str] | None = None) -> JSONResponse:
     return JSONResponse(status_code=status, content={"error": msg, "reason_code": code},
                         headers={"Cache-Control": "no-store", **(headers or {})})
+
+
+def invalidate_user(user_id: int | None) -> int:
+    """Thu hồi mọi mục idempotency gắn với `user_id` (khi đăng xuất/khóa/đổi mật khẩu/đổi quyền/xóa — F-12)."""
+    if user_id is None:
+        return 0
+    victim_keys = [k for k, e in _entries.items() if e.user_id == user_id]
+    for k in victim_keys:
+        _entries.pop(k, None)
+    return len(victim_keys)
+
+
+def invalidate_scope(session_cookie: str | None) -> int:
+    """Thu hồi mọi mục idempotency gắn với một cookie/scope phiên."""
+    if not session_cookie:
+        return 0
+    target_hash = _sha(session_cookie)
+    token_marker = f":t:{session_cookie}:"
+    victim_keys = [
+        k for k, e in _entries.items()
+        if k[0] == target_hash
+        or (e.scope_prefix and (e.scope_prefix == session_cookie or token_marker in e.scope_prefix))
+    ]
+    for k in victim_keys:
+        _entries.pop(k, None)
+    return len(victim_keys)
 
 
 def _purge(now: float) -> None:
@@ -69,14 +97,22 @@ def _replay(stored: tuple[int, bytes, dict[str, str]]) -> Response:
     return Response(content=body, status_code=status, headers={**headers, "Idempotent-Replayed": "true"})
 
 
-async def run_once(key: str | None, session_cookie: str | None, payload: str,
-                   execute: Callable[[], Awaitable[Response]]) -> Response:
+async def run_once(
+    key: str | None,
+    session_cookie: str | None,
+    payload: str,
+    execute: Callable[[], Awaitable[Response]],
+    *,
+    user_id: int | None = None,
+    verify_before_replay: Callable[[], Awaitable[Response | None]] | None = None,
+) -> Response:
     """Run `execute` at most once per `(session, key, payload)`; no key ⇒ run it (legacy clients)."""
     if key is None:
         return await execute()
     if not KEY_RE.fullmatch(key):
         return _error(400, "IDEMPOTENCY_KEY_INVALID", "Mã lượt gửi không hợp lệ.")
-    k, ph = (_sha(session_cookie or ""), key), _sha(payload)
+    scope_raw = session_cookie or ""
+    k, ph = (_sha(scope_raw), key), _sha(payload)
     _purge(time.monotonic())
     while (e := _entries.get(k)) is not None:   # no await between the last check and the insert below ⇒ atomic
         if e.payload_hash != ph:
@@ -87,9 +123,13 @@ async def run_once(key: str | None, session_cookie: str | None, payload: str,
             return _error(409, "IDEMPOTENCY_REQUEST_IN_PROGRESS", "Lượt gửi này vẫn đang được xử lý.",
                           {"Retry-After": "5"})
         if stored is not None:
+            if verify_before_replay is not None:
+                refusal = await verify_before_replay()
+                if refusal is not None:
+                    return refusal
             return _replay(stored)
         # the original failed and removed itself: loop, then run it ourselves (or wait for whoever got there first)
-    entry = _Entry(ph, asyncio.get_running_loop().create_future())
+    entry = _Entry(ph, asyncio.get_running_loop().create_future(), user_id=user_id, scope_prefix=scope_raw)
     _entries[k] = entry
     try:
         resp = await execute()

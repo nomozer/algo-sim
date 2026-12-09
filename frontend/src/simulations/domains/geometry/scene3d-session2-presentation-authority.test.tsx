@@ -124,9 +124,11 @@ describe("Session 2 Presentation Authority, Plan Switcher Sync & Mobile Trigger"
     expect(legacyPlan.steps.length).toBeLessThanOrEqual(legacyScene.events.length);
   });
 
-  it("synchronizes ConstructionPlanSwitcher badge count with authoritative formation.steps length and displays method_label", () => {
+  it("synchronizes ConstructionPlanSwitcher Adaptive Tabs with method_label without repeating redundant step/aux counts", () => {
     const dyn0 = makeSyntheticDynamicScene(6, true);
     const dyn1 = makeSyntheticDynamicScene(4, true);
+    expect(buildPedagogicalConstructionPlan(withSubEntities(dyn0)).steps).toHaveLength(6);
+    expect(buildPedagogicalConstructionPlan(withSubEntities(dyn1)).steps).toHaveLength(4);
     const plans: VerifiedAlternativePlan[] = [
       {
         rank: 1,
@@ -134,7 +136,7 @@ describe("Session 2 Presentation Authority, Plan Switcher Sync & Mobile Trigger"
         method_label: "Mặt phẳng phụ & hình chiếu",
         answer: "a",
         auxiliary_count: 2,
-        step_count: 99, // intentionally stale to prove formation.steps.length wins
+        step_count: 99,
         proof_graph_id: "pg_1",
         scene3d: dyn0,
       },
@@ -152,9 +154,14 @@ describe("Session 2 Presentation Authority, Plan Switcher Sync & Mobile Trigger"
     const html = renderToString(
       <ConstructionPlanSwitcher plans={plans} activePlanIndex={0} onSelectPlan={() => {}} compact />,
     );
-    expect(html).toContain("Cách 1 (Mặt phẳng phụ &amp; hình chiếu) · 6 bước · 2 phụ");
-    expect(html).toContain("Cách 2 (Đoạn vuông góc chung trực tiếp) · 4 bước · 1 phụ");
+    expect(html).toContain("Cách 1");
+    expect(html).toContain("Cách 2");
+    expect(html).toContain("Mặt phẳng phụ &amp; hình chiếu");
+    expect(html).not.toContain("6 bước");
+    expect(html).not.toContain("4 bước");
     expect(html).not.toContain("99 bước");
+    expect(html).not.toContain("2 phụ");
+    expect(html).not.toContain("1 phụ");
   });
 
   it("exposes accessible 'Bài toán mới' trigger in WorkspaceTabBar even on mobile viewports", () => {

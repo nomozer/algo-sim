@@ -27,6 +27,7 @@ import type { AxoClientError, ClientFailureContract } from "../llm/client";
 import { getSimulation } from "../simulations/registry";
 import { useAuthStore } from "./auth";
 import {
+  AXO_PENDING_AUTH_SAVE_KEY,
   clearIntendedDestination,
   clearRegisteredDraftAttachments,
   clearRegisteredPrivateThumbnailCaches,
@@ -37,12 +38,20 @@ import {
   saveIntendedDestination,
   type IntendedDestination,
 } from "./auth-navigation-context";
+import {
+  CLIENT_STATE_OWNER_KEY,
+  isUserOwnerToken,
+  ownerTokenForUserId,
+  readClientStateOwner,
+  writeClientStateOwner,
+  type ClientStateOwnerToken,
+} from "./client-state-owner";
 import { clearLearnerRecoverySnapshot } from "./learner-recovery-snapshot";
 import { usePersonalLibraryStore } from "./library";
 import {
   clearServerHistory,
   deleteServerHistoryItem,
-  fetchServerHistory,
+  fetchServerHistoryWithStatus,
   HISTORY_SCHEMA_VERSION,
   historyIdOf,
   historyStore,
@@ -1298,7 +1307,9 @@ interface AppState {
   libraryUiState: LibraryUiState;
   workspaceNavStack: WorkspaceNavEntry[];
   workspaceNavIndex: number;
-  navHistoryMode: "push" | "replace";
+  navHistoryMode: "push" | "replace" | "none";
+  serverHistorySyncState: "idle" | "loading" | "ready" | "error";
+  pendingHistoryRoute: { readonly historyId: string; readonly requestedPath: string } | null;
   /** Chỉ có nghĩa khi module có timeline capability. */
   playing: boolean;
   speedMs: number;
@@ -1355,7 +1366,12 @@ interface AppState {
   setAnalysisError: (msg: string | null) => void;
   setClientFailure: (failure: ClientFailureContract | null) => void;
   reportNetworkFailure: (err: AxoClientError | ClientFailureContract) => void;
-  syncLocationRoute: (pathname: string, hash?: string, search?: string) => void;
+  syncLocationRoute: (
+    pathname: string,
+    hash?: string,
+    search?: string,
+    options?: { readonly fromPopState?: boolean },
+  ) => void;
   escapeFromError: () => AppView;
   /** `originalInput`: đề gốc (text đã chuẩn hoá) — lưu vào lịch sử nếu có. */
   /** `recordId`: ID lần học (lần gửi mới từ `newAttemptId`, hoặc bản ghi đang mở lại) — xem `historyStore.record`. */
@@ -1368,6 +1384,7 @@ interface AppState {
       skipHistoryRecord?: boolean;
       savedItemId?: number | null;
       initialStepIndex?: number | null;
+      historyMode?: "push" | "replace" | "none";
     },
   ) => void;
   loadUnsupported: (u: AnalysisUnsupported, attemptId?: string, statement?: string) => void;
@@ -1381,7 +1398,10 @@ interface AppState {
   roiXuong: () => void;
   openHistory: () => void;
   /** Mở lại từ lịch sử: envelope đã validate + engine tất định — 0 gọi AI. */
-  reopenFromHistory: (id: string) => void;
+  reopenFromHistory: (
+    id: string,
+    opts?: { readonly historyMode?: "push" | "replace" | "none" },
+  ) => void;
   removeHistoryItem: (id: string) => void;
   clearHistory: () => void;
 
@@ -1411,7 +1431,11 @@ interface AppState {
   openLibrary: () => void;
   openSampleById: (
     sampleIdOrToken: string,
-    opts?: { readonly replaceHistory?: boolean; readonly requestedPath?: string },
+    opts?: {
+      readonly replaceHistory?: boolean;
+      readonly requestedPath?: string;
+      readonly historyMode?: "push" | "replace" | "none";
+    },
   ) => Promise<boolean>;
   waitForPendingSampleLoad: () => Promise<void>;
   loadingSampleId: string | null;
@@ -1511,7 +1535,10 @@ interface AppState {
   ) => void;
   openSharedSnapshot: (
     shareId: string,
-    opts?: { readonly replaceHistory?: boolean },
+    opts?: {
+      readonly replaceHistory?: boolean;
+      readonly historyMode?: "push" | "replace" | "none";
+    },
   ) => Promise<void>;
   reset: () => void;
 }
@@ -1548,6 +1575,11 @@ export const useAppStore = create<AppState>((set, get) => {
 
 
 
+  const bootOwner = readClientStateOwner();
+  const deferPrivateBootCache =
+    !useAuthStore.getState().resolved &&
+    (isUserOwnerToken(bootOwner) || bootOwner === "__corrupted__");
+
   return {
     problemText: "",
     analyzing: false,
@@ -1571,9 +1603,11 @@ export const useAppStore = create<AppState>((set, get) => {
     },
     pendingSavedTabRehydrate: null,
     setPendingSavedTabRehydrate: (pending) => set({ pendingSavedTabRehydrate: pending }),
+    pendingHistoryRoute: null,
+    serverHistorySyncState: "idle",
     view: "home",
     returnView: "home",
-    history: historyStore.list(),
+    history: deferPrivateBootCache ? [] : historyStore.list(),
     activeHistoryId: null,
     active: null,
     loadingSampleId: null,
@@ -1618,7 +1652,7 @@ export const useAppStore = create<AppState>((set, get) => {
     leftRailProblemGroupCollapsed: false,
     leftRailProblemFilter: "all",
     problemMetaVersion: 0,
-    problemProcessingRecords: recoverPersistedProblemProcessingRecords(),
+    problemProcessingRecords: deferPrivateBootCache ? {} : recoverPersistedProblemProcessingRecords(),
     lastAnalyzedStatement: "",
     guestEnteredApp: false,
     tabStepProgress: {},
@@ -2134,55 +2168,19 @@ export const useAppStore = create<AppState>((set, get) => {
     setGuestEnteredApp: (entered) => set({ guestEnteredApp: entered }),
 
     enterGuestWorkspaceAfterLogout: () => {
-      clearWorkspaceSessionSnapshot();
-      clearLearnerRecoverySnapshot();
-      clearRegisteredStepEditStates();
-      clearRegisteredDraftAttachments();
-      clearRegisteredPrivateThumbnailCaches();
-      historyStore.clear();
-      if (typeof window !== "undefined") {
-        try {
-          window.sessionStorage.removeItem("axo_auth_session_hint");
-        } catch {
-          /* bỏ qua nếu trình duyệt chặn sessionStorage */
-        }
-      }
+      serverHistoryAbort?.abort();
+      serverHistoryAbort = null;
+      serverHistorySyncSeq += 1;
+      lastAppliedOwnerToken = "guest";
+      purgeAllAccountClientState({ preserveGuestHandoff: false });
+      writeClientStateOwner("guest");
       set({
         view: "home",
         guestEnteredApp: true,
-        active: null,
-        workspaceTabs: [],
-        activeTabId: null,
-        activeHistoryId: null,
-        activeSampleId: null,
-        activeShareId: null,
-        sharedViewerStatus: "idle",
-        sharedViewerRecord: null,
-        sharedViewerError: null,
-        libraryTabOpen: false,
-        libraryUiState: { ...DEFAULT_LIBRARY_UI_STATE },
-        pendingOpenShareDialog: false,
-        pendingSavedTabRehydrate: null,
-        history: [],
-        problemProcessingRecords: {},
-        problemText: "",
-        lastAnalyzedStatement: "",
-        unsupported: null,
-        analysisError: null,
-        clientFailure: null,
-        routeFailure: null,
-        playing: false,
-        analyzing: false,
-        accountModalOpen: false,
-        leftRailSearchOpen: false,
-        leftRailSearchQuery: "",
-        tabStepProgress: {},
         navHistoryMode: "replace",
         hasInAppNavigation: true,
-        returnView: "home",
-        workspaceNavStack: [{ view: "home", tabId: null }],
-        workspaceNavIndex: 0,
-        validRouteStack: ["home"],
+        serverHistorySyncState: "idle",
+        pendingHistoryRoute: null,
       });
     },
     setTabStepProgress: (tabId, current, total) =>
@@ -2332,7 +2330,9 @@ export const useAppStore = create<AppState>((set, get) => {
         };
       });
     },
-    syncLocationRoute: (pathname, hash = "", search = "") => {
+    syncLocationRoute: (pathname, hash = "", search = "", options) => {
+      const fromPopState = Boolean(options?.fromPopState);
+      const navMode: "replace" | "none" = fromPopState ? "none" : "replace";
       const wasHydrated = hasHydratedLocation;
       hasHydratedLocation = true;
       if (!wasHydrated) {
@@ -2381,18 +2381,19 @@ export const useAppStore = create<AppState>((set, get) => {
             guestEnteredApp: true,
             workspaceTabs: syncedTabs,
             routeFailure: null,
+            pendingHistoryRoute: null,
             unsupported: null,
             analysisError: null,
             clientFailure: null,
             hasInAppNavigation: hadNav,
-            navHistoryMode: "replace",
+            navHistoryMode: navMode,
             history: historyStore.list(),
             validRouteStack: pushSafeRoute(s.validRouteStack, "home"),
             workspaceNavStack: nav.stack,
             workspaceNavIndex: nav.index,
           };
         });
-        if (typeof window !== "undefined" && typeof window.history?.replaceState === "function") {
+        if (!fromPopState && typeof window !== "undefined" && typeof window.history?.replaceState === "function") {
           try {
             window.history.replaceState({ axoView: "home", sampleId: null }, "", canonicalTargetPath);
           } catch {
@@ -2404,14 +2405,16 @@ export const useAppStore = create<AppState>((set, get) => {
       if (decision.kind === "shared_snapshot") {
         void get().openSharedSnapshot(decision.shareId, {
           replaceHistory: !hadNav,
+          historyMode: fromPopState ? "none" : (!hadNav ? "replace" : "push"),
         });
         return;
       }
       if (decision.kind === "not_found") {
         if (normalizedPathname.startsWith("/simulation/")) {
-          let decodedSlug = normalizedPathname.slice("/simulation/".length);
+          const rawSlug = normalizedPathname.slice("/simulation/".length);
+          let decodedSlug = rawSlug;
           try {
-            decodedSlug = decodeURIComponent(decodedSlug);
+            decodedSlug = decodeURIComponent(rawSlug);
           } catch {
             /* keep raw slug */
           }
@@ -2436,10 +2439,46 @@ export const useAppStore = create<AppState>((set, get) => {
             set({
               view: "workspace",
               routeFailure: null,
+              pendingHistoryRoute: null,
               unsupported: null,
               analysisError: null,
               clientFailure: null,
               pendingSavedTabRehydrate: matchedPending,
+              navHistoryMode: navMode,
+              hasInAppNavigation: hadNav,
+            });
+            return;
+          }
+          const authSt = useAuthStore.getState();
+          const persistedOwner = readClientStateOwner();
+          const hasSessionHint =
+            typeof window !== "undefined" &&
+            (() => {
+              try {
+                return window.sessionStorage.getItem("axo_auth_session_hint") === "1";
+              } catch {
+                return false;
+              }
+            })();
+          const shouldWaitForAuthHistory =
+            (!authSt.resolved && (isUserOwnerToken(persistedOwner) || hasSessionHint)) ||
+            (authSt.user !== null &&
+              curState.serverHistorySyncState !== "ready" &&
+              curState.serverHistorySyncState !== "error");
+          if (rawSlug && !rawSlug.includes("/") && decodedSlug && shouldWaitForAuthHistory) {
+            set({
+              view: "workspace",
+              active: null,
+              loadingSampleId: null,
+              pendingHistoryRoute: {
+                historyId: decodedSlug,
+                requestedPath: decision.requestedPath,
+              },
+              routeFailure: null,
+              unsupported: null,
+              analysisError: null,
+              clientFailure: null,
+              navHistoryMode: navMode,
               hasInAppNavigation: hadNav,
             });
             return;
@@ -2447,7 +2486,9 @@ export const useAppStore = create<AppState>((set, get) => {
         }
         set({
           view: "not_found",
+          pendingHistoryRoute: null,
           routeFailure: { kind: "not_found", requestedPath: decision.requestedPath },
+          navHistoryMode: navMode,
           playing: false,
           hasInAppNavigation: hadNav,
         });
@@ -2498,7 +2539,8 @@ export const useAppStore = create<AppState>((set, get) => {
               activeHistoryId: existingTab.historyId,
               workspaceNavStack: nav.stack,
               workspaceNavIndex: nav.index,
-              navHistoryMode: "replace",
+              navHistoryMode: navMode,
+              pendingHistoryRoute: null,
               hasInAppNavigation: hadNav,
             };
           });
@@ -2507,12 +2549,15 @@ export const useAppStore = create<AppState>((set, get) => {
         }
         const cached = getCachedSampleEntry(decision.sampleId);
         if (cached) {
-          set({ routeFailure: null, loadingSampleId: null, sampleLoadError: null });
-          get().loadEnvelope(cached.envelope, cached.id);
+          set({ routeFailure: null, loadingSampleId: null, sampleLoadError: null, pendingHistoryRoute: null });
+          get().loadEnvelope(cached.envelope, cached.id, undefined, undefined, {
+            historyMode: fromPopState ? "none" : "replace",
+          });
           if (get().active === null && get().unsupported === null) {
             set({
               view: "workspace",
               routeFailure: { kind: "unsupported_simulation", requestedPath: pathname },
+              navHistoryMode: navMode,
               hasInAppNavigation: hadNav,
             });
             return;
@@ -2526,7 +2571,7 @@ export const useAppStore = create<AppState>((set, get) => {
                 { view: st.view, tabId: st.activeTabId },
               ],
               workspaceNavIndex: 1,
-              navHistoryMode: "replace",
+              navHistoryMode: navMode,
             });
           }
           persistWorkspaceSessionSnapshot(get());
@@ -2535,6 +2580,7 @@ export const useAppStore = create<AppState>((set, get) => {
         void get().openSampleById(decision.sampleId, {
           replaceHistory: !hadNav,
           requestedPath: pathname,
+          historyMode: fromPopState ? "none" : (!hadNav ? "replace" : "push"),
         });
         return;
       }
@@ -2587,14 +2633,15 @@ export const useAppStore = create<AppState>((set, get) => {
               activeHistoryId: existingTab.historyId,
               workspaceNavStack: nav.stack,
               workspaceNavIndex: nav.index,
-              navHistoryMode: "replace",
+              navHistoryMode: navMode,
+              pendingHistoryRoute: null,
               hasInAppNavigation: hadNav,
             };
           });
           persistWorkspaceSessionSnapshot(get());
           return;
         }
-        set({ routeFailure: null });
+        set({ routeFailure: null, pendingHistoryRoute: null });
         const matchedSnapshotSaved =
           (curState.pendingSavedTabRehydrate?.historyId === decision.historyId
             ? curState.pendingSavedTabRehydrate
@@ -2621,15 +2668,19 @@ export const useAppStore = create<AppState>((set, get) => {
             analysisError: null,
             clientFailure: null,
             pendingSavedTabRehydrate: matchedSnapshotSaved,
+            navHistoryMode: navMode,
             hasInAppNavigation: hadNav,
           });
           return;
         }
-        get().reopenFromHistory(decision.historyId);
+        get().reopenFromHistory(decision.historyId, {
+          historyMode: fromPopState ? "none" : (!hadNav ? "replace" : "push"),
+        });
         if (get().active === null) {
           set({
             view: "workspace",
             routeFailure: { kind: "unsupported_simulation", requestedPath: pathname },
+            navHistoryMode: navMode,
             hasInAppNavigation: hadNav,
           });
           return;
@@ -2643,7 +2694,7 @@ export const useAppStore = create<AppState>((set, get) => {
               { view: st.view, tabId: st.activeTabId },
             ],
             workspaceNavIndex: 1,
-            navHistoryMode: "replace",
+            navHistoryMode: navMode,
           });
         }
         persistWorkspaceSessionSnapshot(get());
@@ -2699,7 +2750,8 @@ export const useAppStore = create<AppState>((set, get) => {
                   workspaceNavStack: nav.stack,
                   workspaceNavIndex: nav.index,
                   routeFailure: null,
-                  navHistoryMode: "replace",
+                  pendingHistoryRoute: null,
+                  navHistoryMode: navMode,
                   hasInAppNavigation: hadNav,
                 };
               }
@@ -2713,12 +2765,19 @@ export const useAppStore = create<AppState>((set, get) => {
                 workspaceNavStack: nav.stack,
                 workspaceNavIndex: nav.index,
                 routeFailure: null,
-                navHistoryMode: "replace",
+                pendingHistoryRoute: null,
+                navHistoryMode: navMode,
                 hasInAppNavigation: hadNav,
               };
             });
           } else {
-            set({ view: "workspace", routeFailure: null, navHistoryMode: "replace", hasInAppNavigation: hadNav });
+            set({
+              view: "workspace",
+              routeFailure: null,
+              pendingHistoryRoute: null,
+              navHistoryMode: navMode,
+              hasInAppNavigation: hadNav,
+            });
           }
           persistWorkspaceSessionSnapshot(get());
         } else {
@@ -2730,7 +2789,8 @@ export const useAppStore = create<AppState>((set, get) => {
             activeSampleId: null,
             activeHistoryId: null,
             routeFailure: null,
-            navHistoryMode: "replace",
+            pendingHistoryRoute: null,
+            navHistoryMode: navMode,
             hasInAppNavigation: hadNav,
             validRouteStack: pushSafeRoute(s.validRouteStack, "workspace"),
           }));
@@ -2757,7 +2817,7 @@ export const useAppStore = create<AppState>((set, get) => {
           : rawTabParam === "samples" || rawTabParam === "shared"
             ? "samples"
             : null;
-      if (rawTabParam === "shared" && typeof window !== "undefined") {
+      if (!fromPopState && rawTabParam === "shared" && typeof window !== "undefined") {
         try {
           window.history.replaceState(null, "", "/library");
         } catch {
@@ -2797,8 +2857,9 @@ export const useAppStore = create<AppState>((set, get) => {
           guestEnteredApp: pathname === "/app" || pathname === "/home",
           workspaceTabs: syncedTabs,
           routeFailure: null,
+          pendingHistoryRoute: null,
           hasInAppNavigation: hadNav,
-          navHistoryMode: "replace",
+          navHistoryMode: navMode,
           ...(nextView === "history"
             ? {
                 history: historyStore.list(),
@@ -2976,6 +3037,9 @@ export const useAppStore = create<AppState>((set, get) => {
           }));
         }
         get().activateWorkspaceTab(existingOpenTab.id);
+        if (options?.historyMode) {
+          set({ navHistoryMode: options.historyMode, pendingHistoryRoute: null });
+        }
         return;
       }
 
@@ -3110,13 +3174,14 @@ export const useAppStore = create<AppState>((set, get) => {
           activeTabId: simTabId,
           workspaceNavStack: navNext.stack,
           workspaceNavIndex: navNext.index,
-          navHistoryMode: "push",
+          navHistoryMode: options?.historyMode ?? "push",
           problemProcessingRecords: nextRecords,
           unsupported: null,
           analysisError: null,
           clientFailure: null,
           routeFailure: null,
           pendingSavedTabRehydrate: null,
+          pendingHistoryRoute: null,
           activeSampleId: resolvedSampleId,
           playing: false,
           /* W4B-2Z: mô phỏng MỚI luôn mở ở chế độ Quan sát — cờ chế độ không được
@@ -3234,11 +3299,15 @@ export const useAppStore = create<AppState>((set, get) => {
     openSampleById: async (sampleIdOrToken, opts) => {
       const meta = resolveSampleMetaByRouteToken(sampleIdOrToken);
       if (!meta) return false;
+      shareLoadSeq += 1;
+      const targetHistoryMode = opts?.historyMode ?? (opts?.replaceHistory ? "replace" : "push");
       const cached = getCachedSampleEntry(meta.id);
       if (cached) {
         sampleLoadSeq += 1;
-        set({ loadingSampleId: null, sampleLoadError: null, routeFailure: null });
-        get().loadEnvelope(cached.envelope, cached.id);
+        set({ loadingSampleId: null, sampleLoadError: null, routeFailure: null, pendingHistoryRoute: null });
+        get().loadEnvelope(cached.envelope, cached.id, undefined, undefined, {
+          historyMode: targetHistoryMode,
+        });
         return get().active !== null;
       }
 
@@ -3256,13 +3325,14 @@ export const useAppStore = create<AppState>((set, get) => {
         loadingSampleId: meta.id,
         sampleLoadError: null,
         routeFailure: null,
+        pendingHistoryRoute: null,
         unsupported: null,
         analysisError: null,
         clientFailure: null,
         pendingSavedTabRehydrate: null,
         playing: false,
         hasInAppNavigation: opts?.replaceHistory === undefined ? s.hasInAppNavigation : !opts.replaceHistory,
-        navHistoryMode: opts?.replaceHistory ? "replace" : "push",
+        navHistoryMode: targetHistoryMode,
       }));
 
       const task = (async (): Promise<boolean> => {
@@ -3283,7 +3353,9 @@ export const useAppStore = create<AppState>((set, get) => {
             return false;
           }
           set({ loadingSampleId: null, sampleLoadError: null, routeFailure: null });
-          get().loadEnvelope(loaded.envelope, loaded.id);
+          get().loadEnvelope(loaded.envelope, loaded.id, undefined, undefined, {
+            historyMode: targetHistoryMode,
+          });
           if (get().active === null && get().unsupported === null) {
             set({
               view: "workspace",
@@ -3303,7 +3375,7 @@ export const useAppStore = create<AppState>((set, get) => {
                 { view: st.view, tabId: st.activeTabId },
               ],
               workspaceNavIndex: 1,
-              navHistoryMode: "replace",
+              navHistoryMode: targetHistoryMode,
             });
           }
           persistWorkspaceSessionSnapshot(get());
@@ -3518,7 +3590,7 @@ export const useAppStore = create<AppState>((set, get) => {
     },
     setSemanticFocus: (f) => set({ semanticFocus: f }),
 
-    reopenFromHistory: (id) => {
+    reopenFromHistory: (id, opts) => {
       const item = historyStore.list().find((x) => x.id === id);
       if (!item) return;
       const savedCursor = item.lastCursor;
@@ -3563,6 +3635,9 @@ export const useAppStore = create<AppState>((set, get) => {
         if (validatedOk) {
           hasHydratedWorkspaceSession = true;
           get().activateWorkspaceTab(existingTab.id);
+          if (opts?.historyMode) {
+            set({ navHistoryMode: opts.historyMode, pendingHistoryRoute: null });
+          }
           if (item.visualMode && get().visualMode !== item.visualMode) {
             get().setVisualMode(item.visualMode);
           }
@@ -3572,7 +3647,9 @@ export const useAppStore = create<AppState>((set, get) => {
       // Envelope đã validate + engine tất định → 0 gọi AI, không đi pipeline.
       // Mở lại = cùng lần học: truyền chính ID bản ghi để không bị khoá lại theo nội dung (giữ ID qua reload/Back/Forward).
       // Bài mẫu được khoá bằng `historyIdOf`, chính là `item.id` theo điều kiện trên.
-      get().loadEnvelope(item.envelope, sampleId, item.originalInput ?? undefined, item.id);
+      get().loadEnvelope(item.envelope, sampleId, item.originalInput ?? undefined, item.id, {
+        historyMode: opts?.historyMode,
+      });
       if (get().active) {
         if (savedCursor !== null) {
           get().goToStep(savedCursor);
@@ -3586,18 +3663,22 @@ export const useAppStore = create<AppState>((set, get) => {
             historyStore.touch(item.id, { lastCursor: savedCursor });
             set({ history: historyStore.list() });
           } else {
-            void recoverCatalogScene3DAsync(item.envelope).then((recovered) => {
-              if ((recovered as { scene3d?: unknown }).scene3d) {
-                historyStore.touch(item.id, { lastCursor: savedCursor });
-                const curActive = get().active;
-                if (curActive && get().activeHistoryId === item.id) {
-                  get().loadEnvelope(recovered, sampleId, item.originalInput ?? undefined, item.id);
-                  get().goToStep(savedCursor);
-                } else {
-                  set({ history: historyStore.list() });
+            void recoverCatalogScene3DAsync(item.envelope)
+              .then((recovered) => {
+                if ((recovered as { scene3d?: unknown }).scene3d) {
+                  historyStore.touch(item.id, { lastCursor: savedCursor });
+                  const cur = get();
+                  if (cur.active?.envelope === item.envelope && cur.activeHistoryId === item.id) {
+                    get().loadEnvelope(recovered, sampleId, item.originalInput ?? undefined, item.id, {
+                      historyMode: "replace",
+                    });
+                    get().goToStep(savedCursor);
+                  } else {
+                    set({ history: historyStore.list() });
+                  }
                 }
-              }
-            });
+              })
+              .catch(() => {});
           }
         }
         if (item.visualMode) get().setVisualMode(item.visualMode);
@@ -4399,6 +4480,10 @@ export const useAppStore = create<AppState>((set, get) => {
     },
 
     hydrateWorkspaceSession: (opts) => {
+      const bootOwner = readClientStateOwner();
+      if (!useAuthStore.getState().resolved && (isUserOwnerToken(bootOwner) || bootOwner === "__corrupted__")) {
+        return;
+      }
       if (hasHydratedWorkspaceSession && !opts?.force) return;
       hasHydratedWorkspaceSession = true;
       const snapshot = readWorkspaceSessionSnapshot();
@@ -4656,10 +4741,14 @@ export const useAppStore = create<AppState>((set, get) => {
     },
 
     openSharedSnapshot: async (shareId, opts) => {
+      sampleLoadSeq += 1;
       const seq = ++shareLoadSeq;
       const cleanId = shareId.trim();
       set({
         view: "shared",
+        loadingSampleId: null,
+        sampleLoadError: null,
+        pendingHistoryRoute: null,
         activeShareId: cleanId,
         sharedViewerStatus: "loading",
         sharedViewerRecord: null,
@@ -4670,7 +4759,7 @@ export const useAppStore = create<AppState>((set, get) => {
         clientFailure: null,
         pendingSavedTabRehydrate: null,
         playing: false,
-        navHistoryMode: opts?.replaceHistory ? "replace" : "push",
+        navHistoryMode: opts?.historyMode ?? (opts?.replaceHistory ? "replace" : "push"),
       });
       const res = await fetchPublicSharedSnapshot(cleanId);
       if (seq !== shareLoadSeq) return;
@@ -4708,6 +4797,11 @@ export const useAppStore = create<AppState>((set, get) => {
     /* `reset` là "về trạng thái sạch" (dùng ở test và thoát hẳn). Khác
        `goHome`: goHome giữ lịch sử hiển thị, reset dọn cả bàn làm việc. */
     reset: () => {
+      serverHistoryAbort?.abort();
+      serverHistoryAbort = null;
+      serverHistorySyncSeq += 1;
+      lastAppliedOwnerToken = null;
+      sampleLoadSeq += 1;
       shareLoadSeq += 1;
       hasHydratedLocation = false;
       hasHydratedWorkspaceSession = false;
@@ -4723,6 +4817,8 @@ export const useAppStore = create<AppState>((set, get) => {
         workspaceNavStack: [{ view: "home", tabId: null }],
         workspaceNavIndex: 0,
         navHistoryMode: "push",
+        pendingHistoryRoute: null,
+        serverHistorySyncState: "idle",
         unsupported: null,
         analysisError: null,
         clientFailure: null,
@@ -4849,125 +4945,258 @@ registerActiveTabHistorySnapshotResolver((historyId) => {
   };
 });
 
-/* Đồng bộ lịch sử theo tài khoản khi trạng thái đăng nhập thay đổi (bao gồm chuyển trực tiếp Account A -> Account B). */
-useAuthStore.subscribe((state, prevState) => {
-  const prevId = prevState.user?.id ?? null;
-  const nextId = state.user?.id ?? null;
-  if (prevId === nextId) return;
-  if (nextId === null) {
-    clearWorkspaceSessionSnapshot();
-    clearLearnerRecoverySnapshot();
+let serverHistorySyncSeq = 0;
+let serverHistoryAbort: AbortController | null = null;
+let crossTabReconcileHandler: (() => void) | null = null;
+let lastAppliedOwnerToken: ClientStateOwnerToken | null = null;
+
+function syncServerHistoryForUser(nextId: number): void {
+  serverHistoryAbort?.abort();
+  serverHistoryAbort = null;
+  const syncSeq = ++serverHistorySyncSeq;
+  useAppStore.setState({ serverHistorySyncState: "loading" });
+
+  const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
+  serverHistoryAbort = ctl;
+  void fetchServerHistoryWithStatus(ctl?.signal).then((res) => {
+    if (syncSeq !== serverHistorySyncSeq || ctl?.signal.aborted) return;
+    if (useAuthStore.getState().user?.id !== nextId) return;
+    if (!res.ok) {
+      if (res.status === 401 || res.status === 403) {
+        useAuthStore.setState({
+          user: null,
+          resolved: true,
+          authGate: null,
+          lastVerificationStatus: null,
+          error: null,
+        });
+        return;
+      }
+      if (res.status === "aborted") return;
+      const pending = useAppStore.getState().pendingHistoryRoute;
+      useAppStore.setState({
+        serverHistorySyncState: "error",
+        ...(pending
+          ? {
+              pendingHistoryRoute: null,
+              view: "workspace",
+              routeFailure: { kind: "network_failure", requestedPath: pending.requestedPath },
+              navHistoryMode: "replace",
+            }
+          : {}),
+      });
+      return;
+    }
+
+    historyStore.replaceAll?.(res.items);
+    const syncedList = historyStore.list();
+    const pending = useAppStore.getState().pendingHistoryRoute;
+    useAppStore.setState({
+      history: syncedList,
+      serverHistorySyncState: "ready",
+      ...(pending ? { pendingHistoryRoute: null } : {}),
+    });
+    if (pending) {
+      if (syncedList.some((x) => x.id === pending.historyId)) {
+        useAppStore.getState().reopenFromHistory(pending.historyId, { historyMode: "replace" });
+        if (useAppStore.getState().active === null) {
+          useAppStore.setState({
+            view: "workspace",
+            routeFailure: {
+              kind: "unsupported_simulation",
+              requestedPath: pending.requestedPath,
+            },
+            navHistoryMode: "replace",
+          });
+        }
+      } else {
+        useAppStore.setState({
+          view: "not_found",
+          routeFailure: { kind: "not_found", requestedPath: pending.requestedPath },
+          navHistoryMode: "replace",
+        });
+      }
+    }
+  });
+}
+
+export function retryServerHistorySync(): boolean {
+  const uid = useAuthStore.getState().user?.id ?? null;
+  if (uid === null) return false;
+  syncServerHistoryForUser(uid);
+  return true;
+}
+
+export function registerCrossTabAuthReconcileHandler(handler: (() => void) | null): void {
+  crossTabReconcileHandler = handler;
+}
+
+export function purgeAllAccountClientState(opts?: {
+  preserveGuestHandoff?: boolean;
+  keepLibraryViewTab?: boolean;
+}): void {
+  const preserveGuestHandoff = Boolean(opts?.preserveGuestHandoff);
+  const keepLibraryViewTab = Boolean(opts?.keepLibraryViewTab);
+  clearWorkspaceSessionSnapshot();
+  clearLearnerRecoverySnapshot();
+  clearRegisteredStepEditStates();
+  clearRegisteredPrivateThumbnailCaches();
+  historyStore.clearAccountData({ preserveDraft: preserveGuestHandoff });
+  usePersonalLibraryStore.getState().resetLibraryState({
+    preservePendingAuthSave: preserveGuestHandoff,
+  });
+  if (!preserveGuestHandoff) {
     clearIntendedDestination();
-    clearRegisteredStepEditStates();
     clearRegisteredDraftAttachments();
-    clearRegisteredPrivateThumbnailCaches();
-    historyStore.clear();
-    usePersonalLibraryStore.getState().resetLibraryState();
     if (typeof window !== "undefined") {
       try {
         window.sessionStorage.removeItem("axo_auth_session_hint");
+        window.sessionStorage.removeItem(AXO_PENDING_AUTH_SAVE_KEY);
       } catch {
         /* bỏ qua nếu trình duyệt chặn sessionStorage */
       }
     }
-    useAppStore.setState((s) => ({
-      active: null,
-      workspaceTabs: [],
-      activeTabId: null,
-      activeHistoryId: null,
-      activeSampleId: null,
-      activeShareId: null,
-      sharedViewerStatus: "idle",
-      sharedViewerRecord: null,
-      sharedViewerError: null,
-      libraryTabOpen: false,
-      libraryUiState:
-        s.view === "library"
-          ? { ...DEFAULT_LIBRARY_UI_STATE, activeTab: s.libraryUiState.activeTab }
-          : { ...DEFAULT_LIBRARY_UI_STATE },
-      pendingOpenShareDialog: false,
-      pendingSavedTabRehydrate: null,
-      history: [],
-      problemProcessingRecords: {},
-      problemText: "",
-      lastAnalyzedStatement: "",
-      unsupported: null,
-      analysisError: null,
-      clientFailure: null,
-      routeFailure: null,
-      playing: false,
-      analyzing: false,
-      accountModalOpen: false,
-      leftRailSearchOpen: false,
-      leftRailSearchQuery: "",
-      tabStepProgress: {},
-      workspaceNavStack: [{ view: "home", tabId: null }],
-      workspaceNavIndex: 0,
-      validRouteStack: ["home"],
-    }));
-    return;
   }
-  if (prevId !== null && prevId !== nextId) {
-    clearWorkspaceSessionSnapshot();
-    clearLearnerRecoverySnapshot();
-    clearIntendedDestination();
-    clearRegisteredStepEditStates();
-    clearRegisteredDraftAttachments();
-    clearRegisteredPrivateThumbnailCaches();
-    historyStore.clear();
-    usePersonalLibraryStore.getState().resetLibraryState();
-    useAppStore.setState((s) => ({
-      view:
-        s.view === "workspace" || s.view === "admin" || s.view === "account"
+  const preservedDraft = preserveGuestHandoff ? historyStore.readDraftText() : "";
+  useAppStore.setState((s) => ({
+    view: preserveGuestHandoff
+      ? s.view
+      : keepLibraryViewTab && s.view === "library"
+        ? "library"
+        : s.view === "workspace" || s.view === "admin" || s.view === "account" || s.view === "history"
           ? "home"
           : s.view,
-      active: null,
-      workspaceTabs: [],
-      activeTabId: null,
-      activeHistoryId: null,
-      activeSampleId: null,
-      activeShareId: null,
-      sharedViewerStatus: "idle",
-      sharedViewerRecord: null,
-      sharedViewerError: null,
-      libraryTabOpen: false,
-      libraryUiState: { ...DEFAULT_LIBRARY_UI_STATE },
-      pendingOpenShareDialog: false,
-      pendingSavedTabRehydrate: null,
-      history: [],
-      problemProcessingRecords: {},
-      problemText: "",
-      lastAnalyzedStatement: "",
-      unsupported: null,
-      analysisError: null,
-      clientFailure: null,
-      routeFailure: null,
-      playing: false,
-      analyzing: false,
-      accountModalOpen: false,
-      leftRailSearchOpen: false,
-      leftRailSearchQuery: "",
-      tabStepProgress: {},
-      workspaceNavStack: [{ view: "home", tabId: null }],
-      workspaceNavIndex: 0,
-      validRouteStack: ["home"],
-    }));
+    active: null,
+    workspaceTabs: [],
+    activeTabId: null,
+    activeHistoryId: null,
+    activeSampleId: null,
+    activeShareId: preserveGuestHandoff ? s.activeShareId : null,
+    sharedViewerStatus: preserveGuestHandoff ? s.sharedViewerStatus : "idle",
+    sharedViewerRecord: preserveGuestHandoff ? s.sharedViewerRecord : null,
+    sharedViewerError: preserveGuestHandoff ? s.sharedViewerError : null,
+    libraryTabOpen: keepLibraryViewTab && s.view === "library" ? s.libraryTabOpen : false,
+    libraryUiState:
+      (preserveGuestHandoff || keepLibraryViewTab) && s.view === "library"
+        ? { ...DEFAULT_LIBRARY_UI_STATE, activeTab: s.libraryUiState.activeTab }
+        : { ...DEFAULT_LIBRARY_UI_STATE },
+    pendingOpenShareDialog: preserveGuestHandoff ? s.pendingOpenShareDialog : false,
+    pendingSavedTabRehydrate: null,
+    pendingHistoryRoute: preserveGuestHandoff ? s.pendingHistoryRoute : null,
+    history: [],
+    problemProcessingRecords: {},
+    problemText: preserveGuestHandoff ? (s.problemText || preservedDraft) : "",
+    lastAnalyzedStatement: "",
+    unsupported: null,
+    analysisError: null,
+    clientFailure: null,
+    routeFailure: preserveGuestHandoff ? s.routeFailure : null,
+    playing: false,
+    analyzing: false,
+    accountModalOpen: false,
+    leftRailSearchOpen: false,
+    leftRailSearchQuery: "",
+    tabStepProgress: {},
+    workspaceNavStack: [{ view: "home", tabId: null }],
+    workspaceNavIndex: 0,
+    validRouteStack: ["home"],
+  }));
+}
+
+/* Đồng bộ lịch sử theo tài khoản và cô lập chủ sở hữu (bao gồm reload sai tài khoản, Guest -> User, User A -> B). */
+useAuthStore.subscribe((state, prevState) => {
+  const prevId = prevState.user?.id ?? null;
+  const nextId = state.user?.id ?? null;
+  const resolvedJustSettled = !prevState.resolved && state.resolved;
+  if (prevId === nextId && !resolvedJustSettled) return;
+
+  serverHistoryAbort?.abort();
+  serverHistoryAbort = null;
+  const persistedOwner = readClientStateOwner();
+
+  if (nextId === null) {
+    const pendingRoute = useAppStore.getState().pendingHistoryRoute;
+    if (prevId !== null || isUserOwnerToken(persistedOwner) || persistedOwner === "__corrupted__") {
+      purgeAllAccountClientState({ preserveGuestHandoff: false, keepLibraryViewTab: true });
+    }
+    writeClientStateOwner("guest");
+    lastAppliedOwnerToken = "guest";
+    serverHistorySyncSeq += 1;
+    useAppStore.setState({
+      serverHistorySyncState: "idle",
+      ...(pendingRoute
+        ? {
+            pendingHistoryRoute: null,
+            view: "not_found",
+            routeFailure: { kind: "not_found", requestedPath: pendingRoute.requestedPath },
+            navHistoryMode: "replace",
+          }
+        : {}),
+    });
+    return;
   }
-  void fetchServerHistory().then((items) => {
-    if (items === null) return;
-    if (useAuthStore.getState().user?.id !== nextId) return;
-    historyStore.replaceAll?.(items);
-    useAppStore.setState({ history: historyStore.list() });
-  });
+
+  const targetOwner = ownerTokenForUserId(nextId);
+  if (
+    (prevId !== null && prevId !== nextId) ||
+    (lastAppliedOwnerToken !== null && lastAppliedOwnerToken !== "guest" && lastAppliedOwnerToken !== targetOwner) ||
+    (persistedOwner !== null && persistedOwner !== targetOwner && persistedOwner !== "guest")
+  ) {
+    purgeAllAccountClientState({ preserveGuestHandoff: false });
+  } else if (persistedOwner !== targetOwner || lastAppliedOwnerToken === "guest") {
+    // Guest -> User: giữ nguyên bản nháp đề bài & ngữ cảnh điều hướng sau đăng nhập, xóa lịch sử và tab khách (cả cùng tab lẫn chéo tab).
+    purgeAllAccountClientState({ preserveGuestHandoff: true });
+  } else {
+    const curState = useAppStore.getState();
+    const draft = historyStore.readDraftText();
+    useAppStore.setState({
+      history: historyStore.list(),
+      problemProcessingRecords: recoverPersistedProblemProcessingRecords(),
+      ...(!curState.problemText.trim() && draft.trim() ? { problemText: draft } : {}),
+    });
+    useAppStore.getState().hydrateWorkspaceSession();
+  }
+
+  lastAppliedOwnerToken = targetOwner;
+  writeClientStateOwner(targetOwner);
+  syncServerHistoryForUser(nextId);
 });
 
 export function syncStoreFromStorageKey(changedKey: string | null): void {
+  if (changedKey === CLIENT_STATE_OWNER_KEY) {
+    const runtimeOwner = ownerTokenForUserId(useAuthStore.getState().user?.id ?? null);
+    const persistedOwner = readClientStateOwner();
+    if (persistedOwner !== null && persistedOwner !== runtimeOwner) {
+      if (runtimeOwner === "guest" && isUserOwnerToken(persistedOwner)) {
+        lastAppliedOwnerToken = "guest";
+        useAppStore.setState({
+          history: [],
+          problemProcessingRecords: {},
+          active: null,
+          activeSampleId: null,
+          activeHistoryId: null,
+          activeShareId: null,
+          workspaceTabs: [],
+          activeTabId: null,
+        });
+      } else if (runtimeOwner !== "guest") {
+        purgeAllAccountClientState({ preserveGuestHandoff: false });
+      }
+      crossTabReconcileHandler?.();
+    }
+    return;
+  }
   if (
     changedKey !== null &&
     !changedKey.startsWith("algosim.history.v1") &&
     changedKey !== "algosim.problem_meta.v1" &&
     changedKey !== PROBLEM_PROCESSING_RECORDS_KEY
   ) {
+    return;
+  }
+  const runtimeOwner = ownerTokenForUserId(useAuthStore.getState().user?.id ?? null);
+  const persistedOwner = readClientStateOwner();
+  if (persistedOwner !== null && persistedOwner !== runtimeOwner) {
     return;
   }
   useAppStore.setState((s) => ({

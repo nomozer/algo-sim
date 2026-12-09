@@ -1,3 +1,4 @@
+import { BRAND_EXPORT_STEM } from "../branding";
 import type { Scene3DExportHandle } from "../simulations/domains/geometry/scene3d-view";
 
 export interface ExportedPngResult {
@@ -23,7 +24,7 @@ export function sanitizeExportFilename(title: string, ext: "png" | "pdf"): strin
     .slice(0, 64)
     .replace(/-+$/g, "");
 
-  const stem = normalized || "axo-simulation";
+  const stem = normalized || BRAND_EXPORT_STEM;
   return `${stem}.${ext}`;
 }
 

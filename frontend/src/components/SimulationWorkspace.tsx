@@ -11,6 +11,8 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { DOMAIN_BADGE, headerSubtitle } from "./header-identity";
+import { DEV_DIAGNOSTICS_ENABLED } from "../utils/dev-diagnostics";
+import { useDialogFocusTrap } from "../utils/use-dialog-focus-trap";
 import { getSimulation } from "../simulations/registry";
 import {
   effectiveVisualMode,
@@ -33,7 +35,7 @@ import {
   usePersonalLibraryStore,
   type SavedSourceKind,
 } from "../state/library";
-import { displayBrand } from "../branding";
+import { BRAND_NAME, displayBrand } from "../branding";
 import { historyIdOf, historyStore, touchServerHistory } from "../state/history";
 import {
   problemTextForSample,
@@ -804,7 +806,7 @@ export function AxoWorkspaceV62({
       // eslint-disable-next-line no-console
       console.error("[Scene3DPipeline:invalid_scene_data]", err);
       return {
-        integrityError: "Dữ liệu tọa độ hoặc quan hệ của mô hình 3D không nhất quán nên Axo dừng dựng hình để tránh minh họa sai.",
+        integrityError: `Dữ liệu tọa độ hoặc quan hệ của mô hình 3D không nhất quán nên ${BRAND_NAME} dừng dựng hình để tránh minh họa sai.`,
         mathVerification: { valid: true, contradictions: [] as { id: string; title: string; explanation: string }[] },
         pedPlan: buildPedagogicalConstructionPlan(EMPTY_SAFE_SCENE),
         displayScene: EMPTY_SAFE_SCENE,
@@ -1243,7 +1245,7 @@ export function AxoWorkspaceV62({
   );
 
   const wsBodyRef = useRef<HTMLDivElement>(null);
-  const stageRef = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const toolbarRef = useRef<HTMLDivElement>(null);
   const geoCustomPopRef = useRef<HTMLDivElement>(null);
   const stepsListRef = useRef<HTMLUListElement>(null);
@@ -1271,6 +1273,8 @@ export function AxoWorkspaceV62({
     error: string | null;
   } | null>(null);
   const wsRenameInputRef = useRef<HTMLInputElement>(null);
+  const wsRenameModalRef = useRef<HTMLFormElement>(null);
+  const wsDeleteModalRef = useRef<HTMLDivElement>(null);
   const sceneExportRef = useRef<Scene3DExportHandle | null>(null);
   const actionBarRef = useRef<HTMLDivElement>(null);
   const moreBtnRef = useRef<HTMLButtonElement>(null);
@@ -1278,6 +1282,19 @@ export function AxoWorkspaceV62({
   const moreOpenedByKeyboardRef = useRef(false);
   const shareOpenedByKeyboardRef = useRef(false);
   const moreMenuRef = useRef<HTMLDivElement>(null);
+  useDialogFocusTrap({
+    open: wsRenameModal !== null,
+    containerRef: wsRenameModalRef,
+    autoFocus: false,
+    restoreFocusRef: moreBtnRef,
+    closeOnEscape: false,
+  });
+  useDialogFocusTrap({
+    open: wsDeleteModal !== null,
+    containerRef: wsDeleteModalRef,
+    restoreFocusRef: moreBtnRef,
+    closeOnEscape: false,
+  });
   const sheetDragCleanupRef = useRef<(() => void) | null>(null);
   const sheetTouchScrollDragCleanupRef = useRef<(() => void) | null>(null);
 
@@ -2003,12 +2020,12 @@ export function AxoWorkspaceV62({
     moreEntitiesOpen || entityGroups.other.some((x) => x.id === tt.selected_id);
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
+    if (DEV_DIAGNOSTICS_ENABLED && typeof window !== "undefined") {
       (window as any).__geo3d_dock_entity_groups = entityGroups;
       (window as any).__geo3d_goal_completion = pedPlan.goalCompletion;
     }
     return () => {
-      if (typeof window !== "undefined") {
+      if (DEV_DIAGNOSTICS_ENABLED && typeof window !== "undefined") {
         delete (window as any).__geo3d_dock_entity_groups;
         delete (window as any).__geo3d_goal_completion;
       }
@@ -2666,6 +2683,7 @@ export function AxoWorkspaceV62({
       aria-label={problemTitleText}
       data-back-label={quayLai?.nhan ?? "Trang chủ"}
     >
+      <h1 className="sr-only">{problemTitleText}</h1>
       {/* ── WORKSPACE HEADER (COMPACT TAB BAR) ────────────────────────────── */}
       <WorkspaceTabBar fallbackTitle={problemTitleText} />
 
@@ -2679,8 +2697,10 @@ export function AxoWorkspaceV62({
         data-sheet-snap={isSheetMode ? sheetSnap : "desktop"}
         style={wsBodyStyle}
       >
-        <main
+        <div
           ref={stageRef}
+          role="region"
+          aria-label="Khung mô hình 3D tương tác"
           className={`stage-3d${!isStudyInfoOpen ? " is-dock-collapsed" : ""}${
             tbCollapsed ? " is-tb-collapsed" : ""
           }${compactStage ? " is-compact-stage" : ""}${isSheetMode ? " is-sheet-mode" : ""}${
@@ -2747,7 +2767,7 @@ export function AxoWorkspaceV62({
                   title={mathVerification.contradictions[0]?.title ?? "Dữ kiện hình học mâu thuẫn"}
                   detail={
                     mathVerification.contradictions.map((c) => c.explanation).join(" ") ||
-                    "Các tọa độ hoặc ràng buộc hình học hiện tại mâu thuẫn nên Axo dừng dựng hình."
+                    `Các tọa độ hoặc ràng buộc hình học hiện tại mâu thuẫn nên ${BRAND_NAME} dừng dựng hình.`
                   }
                 />
               </div>
@@ -3158,6 +3178,7 @@ export function AxoWorkspaceV62({
               }}
             >
               <form
+                ref={wsRenameModalRef}
                 id="ws-manage-rename-modal"
                 className="sb-manage-modal"
                 role="dialog"
@@ -3232,6 +3253,7 @@ export function AxoWorkspaceV62({
               }}
             >
               <div
+                ref={wsDeleteModalRef}
                 id="ws-manage-delete-modal"
                 className="sb-manage-modal"
                 role="dialog"
@@ -4008,7 +4030,7 @@ export function AxoWorkspaceV62({
             </div>
           </div>
           )}
-        </main>
+        </div>
 
         {/* ── RIGHT / MOBILE BOTTOM SHEET: UNIFIED STUDY DOCK (#ws-dock) ── */}
         <aside
@@ -4196,21 +4218,21 @@ export function AxoWorkspaceV62({
                   Các bước theo đề bài gốc
                 </p>
               )}
-              {!hasActiveEditedScene && validPlans.length >= 2 && (
-                <div style={{ padding: "4px 0 8px 0" }}>
-                  <ConstructionPlanSwitcher
-                    plans={validPlans}
-                    activePlanIndex={activePlanIndex}
-                    onSelectPlan={(idx) => {
-                      pendingPlanStepResetRef.current = true;
-                      setActivePlanIndex(idx);
-                      setTt((prevState) => ({ ...prevState, current_step: 0, selected_id: null }));
-                      setDangPhat(false);
-                      setExpandedEvidenceStep(null);
-                    }}
-                    compact
-                  />
-                </div>
+              {validPlans.length >= 1 && (
+                <ConstructionPlanSwitcher
+                  plans={validPlans}
+                  activePlanIndex={activePlanIndex}
+                  locked={hasActiveEditedScene || editingStepIndex !== null}
+                  onSelectPlan={(idx) => {
+                    if (hasActiveEditedScene || editingStepIndex !== null) return;
+                    pendingPlanStepResetRef.current = true;
+                    setActivePlanIndex(idx);
+                    setTt((prevState) => ({ ...prevState, current_step: 0, selected_id: null }));
+                    setDangPhat(false);
+                    setExpandedEvidenceStep(null);
+                  }}
+                  compact
+                />
               )}
                 <>
                   <ul
@@ -4397,6 +4419,7 @@ export function AxoWorkspaceV62({
                                       className="step-evidence-toggle"
                                       data-step-evidence-toggle={b.index}
                                       aria-expanded={isEvidenceOpen}
+                                      aria-controls={`ws-step-evidence-${b.index}`}
                                       onClick={(e) => {
                                         e.stopPropagation();
                                         setExpandedEvidenceStep(isEvidenceOpen ? null : b.index);
@@ -4405,7 +4428,7 @@ export function AxoWorkspaceV62({
                                       {isEvidenceOpen ? "Thu gọn" : "Xem giải thích"}
                                     </button>
                                     {isEvidenceOpen && (
-                                      <div className="step-evidence-drawer">
+                                      <div className="step-evidence-drawer" id={`ws-step-evidence-${b.index}`}>
                                         {chungCuChiTiet.map((ld, idx) => (
                                           <div key={idx} className="step-evidence-item geo3d-cac-buoc-vi-sao">
                                             <MathDisplay text={ld} />
@@ -4960,7 +4983,7 @@ export function UnsupportedNotice({
       ? null
       : "Nếu đề thuộc dạng hệ dựng được (thiết diện, giao tuyến, khoảng cách, góc, thể tích), em có thể gửi lại để hệ dựng lại."
     : outOfScope
-    ? "Axo mô phỏng hình học không gian — thử một bài về giao tuyến, thiết diện, quan hệ song song–vuông góc, khoảng cách hoặc thể tích."
+    ? `${BRAND_NAME} mô phỏng hình học không gian — thử một bài về giao tuyến, thiết diện, quan hệ song song–vuông góc, khoảng cách hoặc thể tích.`
     : notSimulatable
     ? "Nội dung này đọc hiểu là đủ. Muốn xem một quá trình chạy từng bước thì cần đề có dữ liệu và thao tác trên dữ liệu."
     /* Câu chốt phải nói ĐÚNG hướng đang mở, nếu không nó tự hứa một danh mục
@@ -5035,7 +5058,7 @@ export function UnsupportedNotice({
 
 /** Câu thay cho `reason` kỹ thuật khi envelope cũ không có `learner_reason`. */
 const MO_TA_TU_CHOI_CHUNG =
-  "Axo chưa tạo được mô phỏng cho đề này và không hiển thị hình chưa " +
+  `${BRAND_NAME} chưa tạo được mô phỏng cho đề này và không hiển thị hình chưa ` +
   "được kiểm chứng.";
 
 /**

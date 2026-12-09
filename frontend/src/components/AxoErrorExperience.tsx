@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "../branding";
 import type { ReactNode } from "react";
 import type { AnalysisUnsupported } from "../core/types";
 import {
@@ -169,6 +170,8 @@ export function classifyAxoErrorState(
     if (
       input.clientFailure.kind === "network" ||
       input.clientFailure.code === "NETWORK_UNREACHABLE" ||
+      input.clientFailure.code === "OFFLINE" ||
+      input.clientFailure.code === "TIMEOUT" ||
       input.clientFailure.code === "SERVICE_UNAVAILABLE" ||
       input.clientFailure.code === "HTTP_ERROR"
     ) {
@@ -190,7 +193,7 @@ interface ErrorCopyPreset {
 const ERROR_COPY_BY_KIND: Readonly<Record<AxoErrorKind, ErrorCopyPreset>> = {
   not_found: {
     kicker: "404",
-    title: "Trang hoặc mô hình này không tồn tại trên Axo",
+    title: `Trang hoặc mô hình này không tồn tại trên ${BRAND_NAME}`,
     description:
       "Đường dẫn em vừa mở không khớp với không gian học hay bài mô phỏng nào hiện có.",
   },
@@ -201,7 +204,7 @@ const ERROR_COPY_BY_KIND: Readonly<Record<AxoErrorKind, ErrorCopyPreset>> = {
   unsupported_simulation: {
     title: "Chưa thể dựng mô hình 3D đã kiểm chứng cho nội dung này",
     description:
-      "Dữ kiện hình học hiện tại không thỏa điều kiện dựng tất định hoặc chưa thuộc phạm vi hỗ trợ, nên Axo từ chối hiển thị hình xấp xỉ để tránh gây hiểu lầm.",
+      `Dữ kiện hình học hiện tại không thỏa điều kiện dựng tất định hoặc chưa thuộc phạm vi hỗ trợ, nên ${BRAND_NAME} từ chối hiển thị hình xấp xỉ để tránh gây hiểu lầm.`,
   },
   network_failure: {
     title: "Không kết nối được máy chủ hoặc không tải được dữ liệu",
@@ -218,7 +221,7 @@ function Illustration404Polyhedron() {
       viewBox="0 0 280 164"
       fill="none"
       role="img"
-      aria-label="Minh họa khối đa diện 3D Axo khuyết đỉnh cho trạng thái 404 không tìm thấy đường dẫn"
+      aria-label={`Minh họa khối đa diện 3D ${BRAND_NAME} khuyết đỉnh cho trạng thái 404 không tìm thấy đường dẫn`}
     >
       {/* Nét khuất chuẩn SGK của mặt đáy và trục chiếu */}
       <path
@@ -521,7 +524,7 @@ export function AxoErrorExperience({
                     )
                   )}
 
-                  {onSecondaryRetry ? (
+                  {onSecondaryRetry && (
                     <button
                       type="button"
                       className="axo-error-btn-secondary"
@@ -530,7 +533,9 @@ export function AxoErrorExperience({
                     >
                       <span>{secondaryRetryLabel}</span>
                     </button>
-                  ) : onOpenLibrary ? (
+                  )}
+
+                  {onOpenLibrary && (
                     <button
                       type="button"
                       className="axo-error-btn-secondary"
@@ -539,18 +544,17 @@ export function AxoErrorExperience({
                     >
                       <span>{libraryLabel}</span>
                     </button>
-                  ) : (
-                    showBackPrimary &&
-                    onGoHome && (
-                      <button
-                        type="button"
-                        className="axo-error-btn-secondary"
-                        data-error-action="home"
-                        onClick={onGoHome}
-                      >
-                        <span>{homeLabel}</span>
-                      </button>
-                    )
+                  )}
+
+                  {!onSecondaryRetry && !onOpenLibrary && showBackPrimary && onGoHome && (
+                    <button
+                      type="button"
+                      className="axo-error-btn-secondary"
+                      data-error-action="home"
+                      onClick={onGoHome}
+                    >
+                      <span>{homeLabel}</span>
+                    </button>
                   )}
                 </>
               )}

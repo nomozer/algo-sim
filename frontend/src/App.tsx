@@ -19,20 +19,31 @@ import {
 } from "./state/post-auth-restoration";
 import {
   computeAdaptiveHeaderState,
-  TEN_TRANG,
   ToastContainer,
   TopNav,
   TopNavAccount,
   type AdaptiveHeaderState,
 } from "./components/TopNav";
-import { pageTitle } from "./branding";
 import { AxoScrollbar } from "./components/AxoScrollbar";
+import {
+  applyDocumentSeoMetadata,
+  resolveDocumentSeoMetadata,
+} from "./utils/seo-metadata";
 import { recoverCachedCatalogScene3D } from "./data/sample-catalog-meta";
 import { recoverCatalogScene3DAsync } from "./data/sample-loader";
 import { hopLeScene3D } from "./simulations/domains/geometry/scene3d-validate";
 import type { SimulationEnvelope } from "./simulations/types";
-import { useAppStore } from "./state/store";
+import {
+  registerCrossTabAuthReconcileHandler,
+  retryServerHistorySync,
+  useAppStore,
+} from "./state/store";
 import { useAuthStore } from "./state/auth";
+import {
+  CLIENT_STATE_OWNER_KEY,
+  isUserOwnerToken,
+  readClientStateOwner,
+} from "./state/client-state-owner";
 import { historyStore } from "./state/history";
 import { usePersonalLibraryStore } from "./state/library";
 import { LIBRARY_TAB_ID } from "./state/workspace-tab-identity";
@@ -100,11 +111,13 @@ export const AXO_AUTH_SYNC_CHANNEL = "axo_auth_sync_v1";
 
 let activeAuthReconcile: Promise<void> | null = null;
 let lastAuthReconcileAt = 0;
+let authReconcileSeq = 0;
 const AUTH_RECONCILE_THROTTLE_MS = 1200;
 
 export function resetAuthReconcileForTests(): void {
   activeAuthReconcile = null;
   lastAuthReconcileAt = 0;
+  authReconcileSeq += 1;
 }
 
 export async function reconcileAuthSession(force = false): Promise<void> {
@@ -112,25 +125,35 @@ export async function reconcileAuthSession(force = false): Promise<void> {
     await useAuthStore.getState().refresh();
     return;
   }
-  if (activeAuthReconcile) {
+  if (activeAuthReconcile && !force) {
     return activeAuthReconcile;
   }
   if (!force && lastAuthReconcileAt > 0 && Date.now() - lastAuthReconcileAt < AUTH_RECONCILE_THROTTLE_MS) {
     return;
   }
 
-  activeAuthReconcile = (async () => {
+  const seq = ++authReconcileSeq;
+  let settled = false;
+  const run = (async () => {
     try {
       const res = await fetch("/api/auth/me", {
         credentials: "include",
         headers: { "Content-Type": "application/json" },
         method: "GET",
       });
+      if (seq !== authReconcileSeq) return;
       if (res.status === 401 || res.status === 403) {
         useAuthStore.setState({
           user: null,
+          entitlement: {
+            canRunSimulation: true,
+            canPersistHistory: false,
+            canEditConstructionSteps: false,
+            trialsLeft: null,
+          },
           resolved: true,
           authGate: null,
+          lastVerificationStatus: null,
           error: null,
         });
         if (typeof window !== "undefined") {
@@ -148,27 +171,54 @@ export async function reconcileAuthSession(force = false): Promise<void> {
         }
         return;
       }
-      const body = (await res.json()) as {
+      const body = (await res.json().catch(() => null)) as {
         user?: ReturnType<typeof useAuthStore.getState>["user"];
         entitlement?: ReturnType<typeof useAuthStore.getState>["entitlement"];
-      };
+      } | null;
+      if (seq !== authReconcileSeq) return;
+      if (!body || typeof body !== "object") {
+        if (!useAuthStore.getState().resolved) {
+          useAuthStore.setState({ resolved: true });
+        }
+        return;
+      }
+      const nextUser = body.user ?? null;
       useAuthStore.setState((prev) => ({
-        user: body?.user ?? null,
-        entitlement: body?.entitlement ?? prev.entitlement,
+        user: nextUser,
+        entitlement:
+          nextUser === null
+            ? {
+                canRunSimulation: true,
+                canPersistHistory: false,
+                canEditConstructionSteps: false,
+                trialsLeft: body.entitlement?.trialsLeft ?? null,
+              }
+            : (body.entitlement ?? prev.entitlement),
         resolved: true,
+        ...(nextUser === null ? { lastVerificationStatus: null } : {}),
       }));
     } catch {
-      if (!useAuthStore.getState().resolved) {
+      if (seq === authReconcileSeq && !useAuthStore.getState().resolved) {
         useAuthStore.setState({ resolved: true });
       }
     } finally {
-      lastAuthReconcileAt = Date.now();
-      activeAuthReconcile = null;
+      settled = true;
+      if (seq === authReconcileSeq) {
+        lastAuthReconcileAt = Date.now();
+        activeAuthReconcile = null;
+      }
     }
   })();
 
-  return activeAuthReconcile;
+  if (!settled && seq === authReconcileSeq) {
+    activeAuthReconcile = run;
+  }
+  return run;
 }
+
+registerCrossTabAuthReconcileHandler(() => {
+  void reconcileAuthSession(true);
+});
 
 export function reconcileCrashedResetKey(
   crashedResetKey: string | null,
@@ -275,6 +325,7 @@ export default function App() {
   const accountModalOpen = useAppStore((s) => s.accountModalOpen);
   const loadingSampleId = useAppStore((s) => s.loadingSampleId);
   const pendingSavedTabRehydrate = useAppStore((s) => s.pendingSavedTabRehydrate);
+  const pendingHistoryRoute = useAppStore((s) => s.pendingHistoryRoute);
   const libraryTabOpen = useAppStore((s) => s.libraryTabOpen);
   const libraryUiState = useAppStore((s) => s.libraryUiState);
 
@@ -383,6 +434,10 @@ export default function App() {
       }
     };
     const handleStorageSync = (e: StorageEvent) => {
+      if (e.key === CLIENT_STATE_OWNER_KEY) {
+        void reconcileAuthSession(true);
+        return;
+      }
       if (e.key !== AXO_AUTH_SYNC_STORAGE_KEY || !e.newValue) return;
       try {
         const parsed = JSON.parse(e.newValue) as { userId?: number | null };
@@ -412,12 +467,18 @@ export default function App() {
 
     let popStateResetTimer: number | null = null;
     const applyBrowserLocation = (ev?: Event) => {
+      const fromPopState = ev?.type === "popstate";
       isPopStateSyncRef.current = true;
       if (popStateResetTimer !== null) {
         window.clearTimeout(popStateResetTimer);
       }
       try {
-        syncLocationRoute(window.location.pathname, window.location.hash, window.location.search);
+        syncLocationRoute(
+          window.location.pathname,
+          window.location.hash,
+          window.location.search,
+          { fromPopState },
+        );
         const popState = (
           (ev as PopStateEvent | undefined)?.state ?? window.history?.state
         ) as
@@ -435,7 +496,7 @@ export default function App() {
                 activeTabId: matchingTab.id,
                 problemText: matchingTab.draftText ?? cur.problemText,
                 routeFailure: null,
-                navHistoryMode: "replace",
+                navHistoryMode: fromPopState ? "none" : "replace",
               });
             } else {
               useAppStore.setState({
@@ -445,13 +506,19 @@ export default function App() {
                 activeSampleId: matchingTab.sampleId,
                 activeHistoryId: matchingTab.historyId,
                 routeFailure: null,
-                navHistoryMode: "replace",
+                navHistoryMode: fromPopState ? "none" : "replace",
               });
             }
           }
         }
         const st = useAppStore.getState();
-        if (st.routeFailure === null && typeof window.history?.replaceState === "function") {
+        if (
+          !fromPopState &&
+          st.routeFailure === null &&
+          st.pendingSavedTabRehydrate === null &&
+          st.pendingHistoryRoute === null &&
+          typeof window.history?.replaceState === "function"
+        ) {
           const curPath =
             window.location.pathname.length > 1 && window.location.pathname.endsWith("/")
               ? window.location.pathname.replace(/\/+$/, "")
@@ -516,7 +583,13 @@ export default function App() {
     };
     if (!hasHydratedLocationRef.current) {
       hasHydratedLocationRef.current = true;
-      hydrateWorkspaceSession();
+      const bootOwner = readClientStateOwner();
+      const deferPrivateBoot =
+        !useAuthStore.getState().resolved &&
+        (isUserOwnerToken(bootOwner) || bootOwner === "__corrupted__");
+      if (!deferPrivateBoot) {
+        hydrateWorkspaceSession();
+      }
       if (
         window.location.pathname !== "/" ||
         window.location.hash === "#admin" ||
@@ -525,7 +598,9 @@ export default function App() {
       ) {
         applyBrowserLocation();
       }
-      restoreSavedDraftIfEmpty();
+      if (!deferPrivateBoot) {
+        restoreSavedDraftIfEmpty();
+      }
     }
     window.addEventListener("hashchange", applyBrowserLocation);
     window.addEventListener("popstate", applyBrowserLocation);
@@ -628,14 +703,33 @@ export default function App() {
               skipHistoryRecord: !inVisibleHistory,
               savedItemId: req.savedItemId,
               initialStepIndex: typeof h.lastCursor === "number" ? h.lastCursor : null,
+              historyMode: "replace",
             },
           );
           return;
         }
         if (cur.view === "workspace" && !cur.active) {
+          const kind =
+            !out.ok && out.status === "error"
+              ? "network_failure"
+              : "not_found";
           useAppStore.setState({
             routeFailure: {
-              kind: "not_found",
+              kind,
+              requestedPath: typeof window !== "undefined" ? window.location.pathname : null,
+            },
+          });
+        }
+      })
+      .catch(() => {
+        if (cancelled) return;
+        const cur = useAppStore.getState();
+        cur.setPendingSavedTabRehydrate(null);
+        if ((useAuthStore.getState().user?.id ?? null) !== startUserId) return;
+        if (cur.view === "workspace" && !cur.active) {
+          useAppStore.setState({
+            routeFailure: {
+              kind: "network_failure",
               requestedPath: typeof window !== "undefined" ? window.location.pathname : null,
             },
           });
@@ -737,16 +831,16 @@ export default function App() {
     }
   }, [view]);
 
-  // Browser tab: "Axo" on the home page, "<page> | Axo" elsewhere (the 3D workspace is named by its role).
-  useEffect(() => {
-    if (typeof document === "undefined") return;
-    document.title = pageTitle(view === "home" ? null
-      : view === "workspace" ? "Mô phỏng hình học 3D" : TEN_TRANG[view] ?? null);
-  }, [view]);
-
   useEffect(() => {
     if (typeof window === "undefined" || typeof window.history?.pushState !== "function") return;
-    if (isPopStateSyncRef.current) return;
+    if (
+      isPopStateSyncRef.current ||
+      navHistoryMode === "none" ||
+      pendingHistoryRoute !== null ||
+      pendingSavedTabRehydrate !== null
+    ) {
+      return;
+    }
     if (view === "not_found" || routeFailure !== null) return;
     if (view === "reset" && new URLSearchParams(window.location.search).has("reset_token")) return;
     if ((view === "activate" || view === "verify") && new URLSearchParams(window.location.search).has("token")) return;
@@ -814,11 +908,11 @@ export default function App() {
     } catch {
       /* bỏ qua nếu môi trường kiểm thử chặn pushState */
     }
-  }, [view, activeTabId, workspaceTabs, activeSampleId, activeHistoryId, activeShareId, routeFailure, navHistoryMode, guestEnteredApp, user]);
+  }, [view, activeTabId, workspaceTabs, activeSampleId, activeHistoryId, activeShareId, routeFailure, navHistoryMode, guestEnteredApp, user, pendingHistoryRoute, pendingSavedTabRehydrate]);
 
   const inWorkspace =
     view === "workspace" &&
-    !(loadingSampleId !== null && active === null) &&
+    !((loadingSampleId !== null || pendingHistoryRoute !== null || pendingSavedTabRehydrate !== null) && active === null) &&
     routeFailure === null;
   const isDraftWorkspaceTab =
     inWorkspace && activeTabId === "tab-draft-new" && workspaceTabs.some((t) => t.id === "tab-draft-new");
@@ -888,6 +982,30 @@ export default function App() {
     (authResolved || (typeof window !== "undefined" && browserPathname === "/" && !hasSessionHint));
   const isLandingPage = view === "landing" || isGuestLandingOnHome || isInitialLandingPathname;
   const isStandaloneShell = isAuthPage || isAdminPage || isLandingPage;
+
+  useEffect(() => {
+    applyDocumentSeoMetadata(
+      resolveDocumentSeoMetadata({
+        view,
+        isLandingPage,
+        activeSampleId,
+        loadingSampleId,
+        isDraftWorkspaceTab,
+        routeFailure,
+        effectiveAuthView,
+        isAdminPage,
+      }),
+    );
+  }, [
+    view,
+    isLandingPage,
+    activeSampleId,
+    loadingSampleId,
+    isDraftWorkspaceTab,
+    routeFailure,
+    effectiveAuthView,
+    isAdminPage,
+  ]);
   const mainResetKey = `${view}|${activeShareId ?? ""}|${activeTabId ?? ""}|${activeHistoryId ?? activeSampleId ?? ""}|${active?.envelope?.simulation_id ?? ""}|${active?.envelope?.title ?? ""}`;
   const activeCrashedResetKey = reconcileCrashedResetKey(crashedResetKey, mainResetKey);
   useEffect(() => {
@@ -925,26 +1043,29 @@ export default function App() {
     if (rawScene !== undefined && rawScene !== null) return;
     if ((safeScene3d ?? null) !== null) return;
     let cancelled = false;
-    void recoverCatalogScene3DAsync(active.envelope).then((recovered) => {
-      if (cancelled) return;
-      if ((recovered as { scene3d?: unknown }).scene3d != null) {
-        const cur = useAppStore.getState();
-        if (cur.active?.envelope === active.envelope) {
-          const inVisibleHistory = Boolean(
-            cur.activeHistoryId && historyStore.list().some((x) => x.id === cur.activeHistoryId),
-          );
-          cur.loadEnvelope(
-            recovered,
-            cur.activeSampleId ?? undefined,
-            cur.active.problemStatement ?? undefined,
-            cur.activeHistoryId ?? undefined,
-            {
-              skipHistoryRecord: Boolean(cur.activeHistoryId && !cur.activeSampleId && !inVisibleHistory),
-            },
-          );
+    void recoverCatalogScene3DAsync(active.envelope)
+      .then((recovered) => {
+        if (cancelled) return;
+        if ((recovered as { scene3d?: unknown }).scene3d != null) {
+          const cur = useAppStore.getState();
+          if (cur.active?.envelope === active.envelope) {
+            const inVisibleHistory = Boolean(
+              cur.activeHistoryId && historyStore.list().some((x) => x.id === cur.activeHistoryId),
+            );
+            cur.loadEnvelope(
+              recovered,
+              cur.activeSampleId ?? undefined,
+              cur.active.problemStatement ?? undefined,
+              cur.activeHistoryId ?? undefined,
+              {
+                skipHistoryRecord: Boolean(cur.activeHistoryId && !cur.activeSampleId && !inVisibleHistory),
+                historyMode: "replace",
+              },
+            );
+          }
         }
-      }
-    });
+      })
+      .catch(() => {});
     return () => {
       cancelled = true;
     };
@@ -1010,10 +1131,29 @@ export default function App() {
     routeFailure?.kind === "network_failure" || routeFailure?.kind === "unsupported_simulation" ? (
       <AxoErrorExperience
         kind={routeFailure.kind}
+        requestedPath={routeFailure.requestedPath ?? null}
         hasBackHistory={hasInAppNavigation}
         onBack={() => escapeFromError()}
         onGoHome={() => goHome()}
         onOpenLibrary={() => openLibrary()}
+        onSecondaryRetry={
+          routeFailure.kind === "network_failure"
+            ? () => {
+                if (user !== null && useAppStore.getState().serverHistorySyncState === "error") {
+                  retryServerHistorySync();
+                }
+                useAppStore.setState({ routeFailure: null });
+                const targetPath =
+                  routeFailure.requestedPath ??
+                  (typeof window !== "undefined" ? window.location.pathname : "/");
+                if (typeof window !== "undefined") {
+                  syncLocationRoute(targetPath, window.location.hash, window.location.search);
+                } else {
+                  syncLocationRoute(targetPath);
+                }
+              }
+            : undefined
+        }
       />
     )
     : view === "not_found" ? (
@@ -1075,7 +1215,7 @@ export default function App() {
         <LazyLibraryView />
       </ErrorBoundary>
     )
-    : view === "workspace" && loadingSampleId ? <RouteLoadingFallback label="Đang tải mô phỏng hình học 3D..." />
+    : view === "workspace" && (loadingSampleId || pendingHistoryRoute || pendingSavedTabRehydrate) ? <RouteLoadingFallback label="Đang tải mô phỏng hình học 3D..." />
     : view === "account" && user ? (
       <section className="page-stack" aria-label="Cài đặt tài khoản">
         <div className="page-card account-overview-card">
@@ -1151,6 +1291,12 @@ export default function App() {
     <div
       className={`app-root${user ? " is-authed" : ""}${!isStandaloneShell ? " has-left-sidebar" : ""}${leftRailMobileOpen ? " is-mobile-sidebar-open" : ""}${canvasFirst ? " la-tap-trung" : ""}${isAuthPage ? " is-auth-page" : ""}${isAdminPage ? " is-page-admin" : ""}${isLandingPage ? " is-page-landing" : ""}`}
     >
+      <a
+        className="axo-skip-link"
+        href={isLandingPage ? "#landing-main" : "#axo-main-content"}
+      >
+        Chuyển đến nội dung chính
+      </a>
       {!isStandaloneShell && (
         <ErrorBoundary
           mien="sidebar"
@@ -1309,7 +1455,7 @@ export default function App() {
           }}
           fallback={(thuLai, { canRetry, isAutoRetrying, showRecoveringIndicator }) =>
             isAutoRetrying ? (
-              <main className="app-single">
+              <main id="axo-main-content" tabIndex={-1} className="app-single">
                 {showRecoveringIndicator ? (
                   <div className="axo-local-error-slot" role="status" aria-live="polite">
                     <p className="axo-global-error-recovering">Đang khôi phục giao diện...</p>
@@ -1317,7 +1463,7 @@ export default function App() {
                 ) : null}
               </main>
             ) : (
-            <main className="app-single">
+            <main id="axo-main-content" tabIndex={-1} className="app-single">
               <AxoErrorExperience
                 kind="render_failure"
                 hasBackHistory={hasInAppNavigation}
@@ -1363,9 +1509,9 @@ export default function App() {
             )
           }
         >
-        <Suspense fallback={<main className={`app-single${isStandaloneShell ? " is-standalone-main" : ""}`}><RouteLoadingFallback label={routeLoadingLabel} /></main>}>
+        <Suspense fallback={isLandingPage ? <div className="app-single is-standalone-main"><RouteLoadingFallback label={routeLoadingLabel} /></div> : <main id="axo-main-content" tabIndex={-1} className={`app-single${isStandaloneShell ? " is-standalone-main" : ""}`}><RouteLoadingFallback label={routeLoadingLabel} /></main>}>
         {inWorkspace ? (
-          <main className={layoutClass}>
+          <main id="axo-main-content" tabIndex={-1} className={layoutClass}>
             <section className="panel-center">
               <LazySimulationWorkspace />
             </section>
@@ -1387,8 +1533,10 @@ export default function App() {
               </footer>
             )}
           </main>
+        ) : isLandingPage ? (
+          <div className="app-single is-standalone-main">{page}</div>
         ) : (
-          <main className={`app-single${isStandaloneShell ? " is-standalone-main" : ""}`}>{page}</main>
+          <main id="axo-main-content" tabIndex={-1} className={`app-single${isStandaloneShell ? " is-standalone-main" : ""}`}>{page}</main>
         )}
         </Suspense>
         </ErrorBoundary>

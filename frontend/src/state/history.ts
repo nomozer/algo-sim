@@ -258,6 +258,7 @@ export interface HistoryStore {
     records: Readonly<Record<string, PersistedProblemProcessingRecord>>,
   ): void;
   clearProcessingRecords(): void;
+  clearAccountData(opts?: { preserveDraft?: boolean }): void;
   readDraftText(): string;
   writeDraftText(text: string): void;
   flushDraftText?(): void;
@@ -875,18 +876,27 @@ export function createHistoryStore(storage: StorageLike | null): HistoryStore {
     },
 
     clear() {
-      if (draftSyncTimer !== null) {
-        clearTimeout(draftSyncTimer);
-        draftSyncTimer = null;
+      this.clearAccountData({ preserveDraft: false });
+    },
+
+    clearAccountData(opts) {
+      const preserveDraft = Boolean(opts?.preserveDraft);
+      if (!preserveDraft) {
+        if (draftSyncTimer !== null) {
+          clearTimeout(draftSyncTimer);
+          draftSyncTimer = null;
+        }
+        pendingDraftMirror = null;
       }
-      pendingDraftMirror = null;
       if (storage) {
         try {
           for (const k of itemKeys(storage)) storage.removeItem(k);
           storage.removeItem(LEGACY_KEY);
           storage.removeItem(PROBLEM_META_KEY);
           storage.removeItem(PROBLEM_PROCESSING_RECORDS_KEY);
-          storage.removeItem(PROBLEM_DRAFT_STORAGE_KEY);
+          if (!preserveDraft) {
+            storage.removeItem(PROBLEM_DRAFT_STORAGE_KEY);
+          }
         } catch {
           /* như trên */
         }
@@ -895,7 +905,9 @@ export function createHistoryStore(storage: StorageLike | null): HistoryStore {
       if (ss) {
         try {
           ss.removeItem(PROBLEM_PROCESSING_RECORDS_KEY);
-          ss.removeItem(PROBLEM_DRAFT_STORAGE_KEY);
+          if (!preserveDraft) {
+            ss.removeItem(PROBLEM_DRAFT_STORAGE_KEY);
+          }
         } catch {
           /* như trên */
         }
@@ -1002,18 +1014,37 @@ export function fromServerHistoryDto(dto: ServerHistoryDto): HistoryItem | null 
   };
 }
 
-export async function fetchServerHistory(): Promise<HistoryItem[] | null> {
+export type ServerHistoryFetchResult =
+  | { readonly ok: true; readonly items: HistoryItem[] }
+  | { readonly ok: false; readonly status: number | "aborted" | "network" };
+
+export async function fetchServerHistoryWithStatus(
+  signal?: AbortSignal,
+): Promise<ServerHistoryFetchResult> {
   try {
-    const r = await fetch("/api/history", { credentials: "include" });
-    if (!r.ok) return null;
-    const body = (await r.json()) as { items?: ServerHistoryDto[] };
-    if (!Array.isArray(body.items)) return [];
-    return body.items
-      .map(fromServerHistoryDto)
-      .filter((x): x is HistoryItem => x !== null);
+    const r = await fetch("/api/history", { credentials: "include", signal });
+    if (!r.ok) {
+      return { ok: false, status: r.status };
+    }
+    const body = (await r.json().catch(() => null)) as { items?: ServerHistoryDto[] } | null;
+    if (!body || typeof body !== "object") {
+      return { ok: false, status: r.status || 502 };
+    }
+    if (!Array.isArray(body.items)) return { ok: true, items: [] };
+    return {
+      ok: true,
+      items: body.items
+        .map(fromServerHistoryDto)
+        .filter((x): x is HistoryItem => x !== null),
+    };
   } catch {
-    return null;
+    return { ok: false, status: signal?.aborted ? "aborted" : "network" };
   }
+}
+
+export async function fetchServerHistory(signal?: AbortSignal): Promise<HistoryItem[] | null> {
+  const res = await fetchServerHistoryWithStatus(signal);
+  return res.ok ? res.items : null;
 }
 
 export async function upsertServerHistory(

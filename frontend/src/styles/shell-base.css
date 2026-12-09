@@ -142,6 +142,28 @@ html {
   border: 0;
 }
 
+.axo-skip-link {
+  position: fixed;
+  top: -100px;
+  left: 14px;
+  z-index: 9999;
+  padding: 9px 14px;
+  border-radius: 8px;
+  background: var(--canvas, #ffffff);
+  color: var(--ink, #111111);
+  border: 2px solid var(--primary, #0075de);
+  box-shadow: var(--shadow-soft);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.axo-skip-link:focus,
+.axo-skip-link:focus-visible {
+  top: 12px;
+  outline: none;
+}
+
 .axo-toast-stack {
   position: fixed;
   top: calc(var(--axo-toast-top, 58px) + env(safe-area-inset-top, 0px));
@@ -298,6 +320,7 @@ body:has(.ws-sim-action-bar) .axo-toast-stack {
 }
 
 .axo-composer-toast-close {
+  position: relative;
   flex: 0 0 auto;
   width: 22px;
   height: 22px;
@@ -311,6 +334,12 @@ body:has(.ws-sim-action-bar) .axo-toast-stack {
   justify-content: center;
   cursor: pointer;
   transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.axo-composer-toast-close::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
 }
 
 .axo-composer-toast-close:hover {

@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "../branding";
 import { PDFDocument, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 import { hienBieuThucDaiLuong, type Scene3D } from "../simulations/domains/geometry/scene3d-model";
@@ -494,7 +495,7 @@ export async function buildSimulationPdfBytes(
 
   const safeTitle = normalizeMathForPdfText(input.title || "Mô phỏng hình học 3D");
   pdfDoc.setTitle(sanitizeRegular(safeTitle) || "Mo phong hinh hoc 3D");
-  pdfDoc.setCreator("Axo · Mô phỏng Hình học 3D");
+  pdfDoc.setCreator(`${BRAND_NAME} · Mô phỏng Hình học 3D`);
 
   const embeddedImage = await pdfDoc.embedPng(input.imageBytes);
 
@@ -563,10 +564,11 @@ export async function buildSimulationPdfBytes(
   };
 
   // ── 1. HEADER & TITLE ───────────────────────────────────────────────────────
+  const upperBrand = BRAND_NAME.toUpperCase();
   const kickerText = sanitizeBold(
     input.readOnlyShared
-      ? "AXO · HÌNH HỌC KHÔNG GIAN 3D · BẢN CHIA SẺ CHỈ XEM"
-      : "AXO · HÌNH HỌC KHÔNG GIAN 3D",
+      ? `${upperBrand} · HÌNH HỌC KHÔNG GIAN 3D · BẢN CHIA SẺ CHỈ XEM`
+      : `${upperBrand} · HÌNH HỌC KHÔNG GIAN 3D`,
   );
   page.drawText(kickerText, {
     x: MARGIN_X,
@@ -878,7 +880,7 @@ export async function buildSimulationPdfBytes(
       thickness: 0.6,
       color: COLOR_HAIRLINE,
     });
-    const leftFooter = sanitizeRegular("Axo · Tài liệu mô phỏng Hình học không gian 3D");
+    const leftFooter = sanitizeRegular(`${BRAND_NAME} · Tài liệu mô phỏng Hình học không gian 3D`);
     p.drawText(leftFooter, {
       x: MARGIN_X,
       y: MARGIN_BOTTOM - 28,

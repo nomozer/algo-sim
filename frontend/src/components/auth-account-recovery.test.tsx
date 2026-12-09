@@ -238,9 +238,10 @@ describe("Xác minh email và khôi phục mật khẩu", () => {
     expect(src).toContain("<AuthGeometryBackdrop variant={authGeoVariant} />");
     expect(src).toContain("<IconAxoLogo size={36} />");
     expect(src).toContain('className="auth-brand-link is-icon-only"');
-    expect(src).toContain('aria-label="Axo – Về trang chủ"');
+    expect(src).toContain('aria-label={`${BRAND_NAME} – Về trang chủ`}');
     expect(src).not.toContain("<IconAxoLogo size={36} />\n          <span>Axo</span>");
     const regHtml = renderToString(<AuthPageView mode="register" />);
+    expect(regHtml).toContain('aria-label="Axo – Về trang chủ"');
     expect(regHtml).toContain('data-auth-geo-variant="register"');
     expect(regHtml).toContain('viewBox="10 46 172 170"');
     expect(regHtml).not.toContain(">Axo</span>");

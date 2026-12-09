@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "../../branding";
 import { enterAxoWorkspace } from "./landing-geometry-data";
 import { useLandingReveal } from "./useLandingReveal";
 
@@ -28,7 +29,7 @@ export function LandingAboutAxo() {
                 src="/assets/landing/product-renders/about-cube-section.png"
                 width={920}
                 height={642}
-                alt="Mô hình 3D thật dựng trong Axo Workspace của hình lập phương ABCD.A'B'C'D' và thiết diện lục giác đều M-N-E-P-F-Q"
+                alt={`Mô hình 3D thật dựng trong ${BRAND_NAME} Workspace của hình lập phương ABCD.A'B'C'D' và thiết diện lục giác đều M-N-E-P-F-Q`}
                 loading="lazy"
                 decoding="async"
                 draggable={false}
@@ -43,10 +44,7 @@ export function LandingAboutAxo() {
             Nhìn thấy bài toán trong không gian thật.
           </h2>
           <p className="axo-about-body">
-            Axo là ứng dụng hội thoại giúp chuyển đề bài hình học không gian
-            tiếng Việt thành mô hình 3D rõ ràng. Bạn dễ dàng quan sát cấu trúc
-            khối, mặt phẳng cắt và các quan hệ không gian thay vì tự tưởng tượng
-            trên hình vẽ phẳng.
+            {`${BRAND_NAME} là ứng dụng hội thoại giúp chuyển đề bài hình học không gian tiếng Việt thành mô hình 3D rõ ràng. Bạn dễ dàng quan sát cấu trúc khối, mặt phẳng cắt và các quan hệ không gian thay vì tự tưởng tượng trên hình vẽ phẳng.`}
           </p>
           <button
             id="btn-landing-about-workspace"

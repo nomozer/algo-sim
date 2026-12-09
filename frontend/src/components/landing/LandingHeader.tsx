@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "../../branding";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { IconAxoLogo } from "../icons";
 import { useAuthStore } from "../../state/auth";
@@ -14,7 +15,7 @@ export interface LandingSectionNavItem {
 }
 
 export const LANDING_NAV_ITEMS: readonly LandingSectionNavItem[] = [
-  { id: "about-axo", label: "Về Axo" },
+  { id: "about-axo", label: `Về ${BRAND_NAME}` },
   { id: "cach-hoat-dong", label: "Cách hoạt động" },
   { id: "bai-mau", label: "Bài mẫu" },
 ];
@@ -278,7 +279,7 @@ export function LandingHeader() {
           id="btn-landing-logo"
           href="#landing-hero"
           className="axo-sp-logo"
-          aria-label="Axo — Về đầu trang giới thiệu"
+          aria-label={`${BRAND_NAME} — Về đầu trang giới thiệu`}
           onClick={(e) => {
             e.preventDefault();
             scrollToTop();
@@ -287,7 +288,7 @@ export function LandingHeader() {
           <span className="axo-sp-logo-mark" aria-hidden="true">
             <IconAxoLogo />
           </span>
-          <span className="axo-sp-logo-name">Axo</span>
+          <span className="axo-sp-logo-name">{BRAND_NAME}</span>
         </a>
 
         <nav
@@ -412,7 +413,7 @@ export function LandingHeader() {
             className="axo-sp-mobile-drawer"
             role="dialog"
             aria-modal="true"
-            aria-label="Điều hướng di động Axo"
+            aria-label={`Điều hướng di động ${BRAND_NAME}`}
             tabIndex={-1}
           >
             <nav className="axo-sp-mobile-links" aria-label="Mục trang giới thiệu">

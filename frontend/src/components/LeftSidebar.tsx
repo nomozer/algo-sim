@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "../branding";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   publicCatalogMeta,
@@ -24,6 +25,7 @@ import {
   IconTrashAction,
 } from "./management-menu-utils";
 import { useToastStore } from "./TopNav";
+import { useDialogFocusTrap } from "../utils/use-dialog-focus-trap";
 import {
   clearIntendedDestination,
   clearRegisteredDraftAttachments,
@@ -370,6 +372,31 @@ export function LeftSidebar() {
   const actionMenuPopoverRef = useRef<HTMLDivElement | null>(null);
   const actionMenuTriggerRef = useRef<HTMLButtonElement | null>(null);
   const renameInputRef = useRef<HTMLInputElement | null>(null);
+  const renameModalRef = useRef<HTMLFormElement | null>(null);
+  const deleteModalRef = useRef<HTMLDivElement | null>(null);
+
+  useDialogFocusTrap({
+    open: renameModalState !== null,
+    containerRef: renameModalRef,
+    autoFocus: false,
+    restoreFocusRef: actionMenuTriggerRef,
+    closeOnEscape: false,
+  });
+
+  useDialogFocusTrap({
+    open: deleteModalState !== null,
+    containerRef: deleteModalRef,
+    restoreFocusRef: actionMenuTriggerRef,
+    closeOnEscape: false,
+  });
+
+  useDialogFocusTrap({
+    open: leftRailSearchOpen,
+    containerRef: searchModalRef,
+    autoFocus: false,
+    restoreFocusRef: searchTriggerBtnRef,
+    closeOnEscape: false,
+  });
 
   const hoverOpenTimerRef = useRef<number | null>(null);
   const hoverCloseTimerRef = useRef<number | null>(null);
@@ -1249,7 +1276,7 @@ export function LeftSidebar() {
         className={`axo-left-sidebar${isCollapsed ? " is-collapsed" : ""}${
           isHoverPreviewActive ? " is-hover-preview" : ""
         }${leftRailMobileOpen ? " is-mobile-open" : ""}`}
-        aria-label="Điều hướng chính Axo"
+        aria-label={`Điều hướng chính ${BRAND_NAME}`}
         onMouseEnter={handlePanelMouseEnter}
         onMouseLeave={handlePreviewZoneMouseLeave}
       >
@@ -1260,10 +1287,10 @@ export function LeftSidebar() {
             id="sb-brand-home"
             className="sb-brand"
             onClick={handleGoHome}
-            title="Axo — Về màn hình nhập đề toán"
-            aria-label="Axo — Về màn hình nhập đề toán"
+            title={`${BRAND_NAME} — Về màn hình nhập đề toán`}
+            aria-label={`${BRAND_NAME} — Về màn hình nhập đề toán`}
           >
-            <span className="sb-brand-name">Axo</span>
+            <span className="sb-brand-name">{BRAND_NAME}</span>
           </button>
 
           <div className="sb-top-actions">
@@ -1565,6 +1592,7 @@ export function LeftSidebar() {
                     <div
                       key={item.canonicalId}
                       role="listitem"
+                      tabIndex={0}
                       data-sidebar-problem-id={item.canonicalId}
                       data-sidebar-active-tab={item.openTab?.id ?? undefined}
                       data-sidebar-recent-id={item.isInHistory ? item.canonicalId : undefined}
@@ -1576,6 +1604,15 @@ export function LeftSidebar() {
                       }${isMenuOpen ? " is-menu-open" : ""} is-status-${item.processingStatus}`}
                       title={item.title}
                       onClick={() => handleSelectProblemItem(item)}
+                      onKeyDown={(e) => {
+                        if (e.key !== "Enter" && e.key !== " ") return;
+                        const targetEl = e.target as HTMLElement | null;
+                        if (targetEl?.closest('button, a, input, [role="menu"], [role="menuitem"]')) {
+                          return;
+                        }
+                        e.preventDefault();
+                        handleSelectProblemItem(item);
+                      }}
                     >
                       <span
                         className={`sb-item-geo-icon is-status-${item.processingStatus}`}
@@ -2091,6 +2128,7 @@ export function LeftSidebar() {
           }}
         >
           <form
+            ref={renameModalRef}
             id="sb-problem-rename-modal"
             className="sb-manage-modal"
             role="dialog"
@@ -2160,6 +2198,7 @@ export function LeftSidebar() {
           }}
         >
           <div
+            ref={deleteModalRef}
             id="sb-problem-delete-modal"
             className="sb-manage-modal"
             role="dialog"

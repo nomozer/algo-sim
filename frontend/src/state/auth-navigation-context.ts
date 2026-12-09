@@ -117,6 +117,7 @@ export function clearRegisteredStepEditStates(): void {
       ls.removeItem(k);
     }
     ls.removeItem("axo:step-edit-seq:v1");
+    ls.removeItem("axo:client-session-id:v1");
   } catch {
     /* ignore storage errors */
   }

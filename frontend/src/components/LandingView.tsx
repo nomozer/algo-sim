@@ -9,7 +9,7 @@ export function LandingView() {
   return (
     <div id="view-landing" className="axo-sp-root axo-v14-root">
       <LandingHeader />
-      <main id="landing-main" className="axo-sp-main axo-v14-main">
+      <main id="landing-main" className="axo-sp-main axo-v14-main" tabIndex={-1}>
         <LandingHeroV14 />
         <LandingAboutAxo />
         <LandingHowItWorks />

@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAuthStore } from "../state/auth";
+import { useDialogFocusTrap } from "../utils/use-dialog-focus-trap";
 import {
   clearServerHistory,
   fetchServerHistory,
@@ -59,6 +60,20 @@ export function HistoryView({
 
   const isModalVisible = confirmOpen && history.length > 0;
   const isSingleDeleteModalVisible = pendingDeleteItem !== null;
+  const singleDeleteDialogRef = useRef<HTMLDivElement | null>(null);
+  const clearAllDialogRef = useRef<HTMLDivElement | null>(null);
+
+  useDialogFocusTrap({
+    open: isSingleDeleteModalVisible,
+    containerRef: singleDeleteDialogRef,
+    closeOnEscape: false,
+  });
+
+  useDialogFocusTrap({
+    open: isModalVisible,
+    containerRef: clearAllDialogRef,
+    closeOnEscape: false,
+  });
 
   const handleConfirmClearAll = async () => {
     if (clearingAll) return;
@@ -102,16 +117,6 @@ export function HistoryView({
     setDeleteError(null);
 
     try {
-      const simulatedFailure =
-        typeof window !== "undefined" &&
-        Boolean((window as unknown as { __axoSimulateHistoryDeleteError?: boolean }).__axoSimulateHistoryDeleteError);
-      if (simulatedFailure) {
-        setDeletingId(null);
-        setPendingDeleteId(null);
-        setDeleteError("Không thể xóa mục lịch sử lúc này. Vui lòng thử lại.");
-        return;
-      }
-
       const res = await useAppStore.getState().deleteProblem(targetId);
       if (!res.ok) {
         setDeletingId(null);
@@ -208,6 +213,7 @@ export function HistoryView({
       </div>
 
       <div
+        ref={singleDeleteDialogRef}
         className={`axo-modal-backdrop${isSingleDeleteModalVisible ? " open" : ""}`}
         id="history-delete-item-modal"
         role="dialog"
@@ -270,6 +276,7 @@ export function HistoryView({
       </div>
 
       <div
+        ref={clearAllDialogRef}
         className={`axo-modal-backdrop${isModalVisible ? " open" : ""}`}
         id="history-clear-modal"
         role="dialog"

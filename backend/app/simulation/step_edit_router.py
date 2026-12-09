@@ -14,7 +14,7 @@ from typing import Any
 
 from fastapi import APIRouter, Cookie, Depends, Header, HTTPException, Response
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError, OperationalError, ProgrammingError
 from sqlalchemy.orm import Session
@@ -59,6 +59,17 @@ def _bounded_od_put(od: OrderedDict[Any, Any], key: Any, value: Any) -> None:
     od[key] = value
     if len(od) > _MAX_SESSION_LOCKS:
         od.popitem(last=False)
+
+
+def purge_owner_in_memory_state(owner_scope: str) -> None:
+    """Dọn trạng thái khóa/cache trong RAM của người dùng bị xóa hoặc thu hồi (F-17)."""
+    if not owner_scope:
+        return
+    with _SESSION_LOCKS_GUARD:
+        for mapping in (_SESSION_LOCKS, _CANCELLED_REQUESTS, _LATEST_CLIENT_SEQ, _LAST_COMMIT_SNAPSHOT):
+            victims = [k for k in mapping.keys() if k and k[0] == owner_scope]
+            for k in victims:
+                mapping.pop(k, None)
 
 
 def _strip_internal_dep_keys(raw: Any) -> dict[str, Any]:
@@ -182,12 +193,15 @@ def _scene_objects_digest(scene: dict[str, Any] | None) -> str:
 def _require_step_editor_actor(
     db: Session,
     session_cookie: str | None,
+    *,
+    allow_during_maintenance: bool = False,
 ) -> tuple[User, str]:
     """Xác thực & phân quyền bắt buộc phía máy chủ cho toàn bộ API chỉnh sửa bước dựng / Model 2.
 
     Tuyệt đối không tin vai trò hoặc `X-Axo-Client-Session` từ client:
     - Chưa đăng nhập / phiên hết hạn => HTTP 401
     - Tài khoản bị khóa / chờ kích hoạt / Học sinh / chờ duyệt GV / vai trò lạ => HTTP 403
+    - Hệ thống bảo trì (khi mutation, trừ Admin) => HTTP 503
     - Chỉ Admin hợp lệ hoặc Giáo viên đủ điều kiện => `(user, f"user:{user.id}")`.
     """
     auth = accounts_service.load_session(db, session_cookie)
@@ -225,23 +239,52 @@ def _require_step_editor_actor(
             status_code=403,
             detail="Chỉ Giáo viên đã được cấp quyền và Quản trị viên mới có quyền chỉnh sửa bước dựng hình.",
         )
+    if not allow_during_maintenance:
+        accounts_router.enforce_not_in_maintenance(db, user)
     return user, f"user:{user.id}"
+
+
+_MAX_STEP_EDIT_SCENE_BYTES = 1_500_000
+_MAX_STEP_EDIT_JSON_DEPTH = 24
+
+
+def _json_depth_within(value: Any, max_depth: int, depth: int = 0) -> bool:
+    if depth > max_depth:
+        return False
+    if isinstance(value, dict):
+        return all(_json_depth_within(v, max_depth, depth + 1) for v in value.values())
+    if isinstance(value, list):
+        return all(_json_depth_within(v, max_depth, depth + 1) for v in value)
+    return True
 
 
 class StepEditRequest(BaseModel):
     session_id: str = Field(..., min_length=1, max_length=128)
     problem_key: str = Field(default="", max_length=160)
     step_id: str = Field(..., min_length=1, max_length=80)
-    step_index: int = Field(..., ge=0)
-    previous_instruction: str = ""
-    edited_instruction: str
-    target_ids: list[str] = Field(default_factory=list)
-    absorbed_ids: list[str] = Field(default_factory=list)
-    prior_step_ids: list[str] = Field(default_factory=list)
+    step_index: int = Field(..., ge=0, le=1000)
+    previous_instruction: str = Field(default="", max_length=4000)
+    edited_instruction: str = Field(..., max_length=4000)
+    target_ids: list[str] = Field(default_factory=list, max_length=256)
+    absorbed_ids: list[str] = Field(default_factory=list, max_length=256)
+    prior_step_ids: list[str] = Field(default_factory=list, max_length=256)
     scene3d: dict[str, Any]
     client_request_id: str | None = Field(default=None, max_length=80)
     client_seq: int | None = Field(default=None, ge=1)
     expected_committed_version: int | None = Field(default=None, ge=0)
+
+    @field_validator("scene3d")
+    @classmethod
+    def _validate_scene3d_bounds(cls, v: dict[str, Any]) -> dict[str, Any]:
+        if not _json_depth_within(v, _MAX_STEP_EDIT_JSON_DEPTH):
+            raise ValueError("scene3d vượt quá độ sâu cho phép.")
+        try:
+            encoded = json.dumps(v, ensure_ascii=False, separators=(",", ":"))
+        except (TypeError, ValueError) as exc:
+            raise ValueError("scene3d không thể tuần tự hóa JSON.") from exc
+        if len(encoded.encode("utf-8")) > _MAX_STEP_EDIT_SCENE_BYTES:
+            raise ValueError("scene3d vượt quá giới hạn kích thước cho phép.")
+        return v
 
 
 class StepEditCancelRequest(BaseModel):
@@ -1007,7 +1050,7 @@ def get_step_edit_session_state(
     if mw_err is not None:
         return mw_err
     response.headers["Cache-Control"] = "no-store"
-    _, owner_scope = _require_step_editor_actor(db, algosim_session)
+    _, owner_scope = _require_step_editor_actor(db, algosim_session, allow_during_maintenance=True)
 
     session_row = db.execute(
         select(StepEditSessionRecord).where(
@@ -1145,7 +1188,7 @@ def feedback_status_endpoint(
 ):
     """Report feedback readiness and honest local model status (MODEL_NOT_TRAINED)."""
     response.headers["Cache-Control"] = "no-store"
-    actor, owner_scope = _require_step_editor_actor(db, algosim_session)
+    actor, owner_scope = _require_step_editor_actor(db, algosim_session, allow_during_maintenance=True)
     effective_scope = None if actor.role == "admin" else owner_scope
     return get_feedback_system_status(db, owner_scope=effective_scope)
 

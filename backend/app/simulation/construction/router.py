@@ -17,7 +17,7 @@ import json
 import os
 from typing import Any
 
-from fastapi import APIRouter, Cookie, Request
+from fastapi import APIRouter, Cookie, HTTPException, Request
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field, ValidationError
 
@@ -348,13 +348,52 @@ def _infra_error(status: int, reason_code: str, msg: str) -> JSONResponse:
     )
 
 
-def _logged_in(algosim_session: str | None) -> bool:
-    """`accounts.router.get_caller` itself (same session/suspension rules), driven outside FastAPI's DI."""
-    from app.accounts.router import get_caller
+def _check_authenticated_caller(algosim_session: str | None) -> JSONResponse | None:
+    """Xác thực bắt buộc theo `accounts.router.get_caller` + `require_user()` + bảo trì (F-09, F-10)."""
+    from app.accounts.router import enforce_not_in_maintenance, get_caller
 
     gen = get_caller(algosim_session)
     try:
-        return next(gen).user is not None
+        caller = next(gen)
+        try:
+            user = caller.require_user()
+            enforce_not_in_maintenance(caller.db, user)
+            return None
+        except HTTPException as exc:
+            headers = dict(exc.headers or {})
+            headers["Cache-Control"] = "no-store"
+            if exc.status_code == 401:
+                return JSONResponse(
+                    status_code=401,
+                    content={"error": str(exc.detail), "reason_code": "AUTHENTICATION_REQUIRED"},
+                    headers=headers,
+                )
+            if exc.status_code == 403 and headers.get("X-Axo-Error-Code") == "PASSWORD_CHANGE_REQUIRED":
+                return JSONResponse(
+                    status_code=403,
+                    content={
+                        "error": str(exc.detail),
+                        "detail": str(exc.detail),
+                        "errorCode": "PASSWORD_CHANGE_REQUIRED",
+                        "reason_code": "PASSWORD_CHANGE_REQUIRED",
+                    },
+                    headers=headers,
+                )
+            if exc.status_code == 503:
+                return JSONResponse(
+                    status_code=503,
+                    content={
+                        "error": str(exc.detail),
+                        "detail": str(exc.detail),
+                        "reason_code": "maintenance_mode",
+                    },
+                    headers=headers,
+                )
+            return JSONResponse(
+                status_code=exc.status_code,
+                content={"error": str(exc.detail), "reason_code": "AUTHORIZATION_FAILED"},
+                headers=headers,
+            )
     finally:
         gen.close()
 
@@ -376,8 +415,10 @@ async def _admit_request(request: Request, algosim_session: str | None, model: t
     mode = routes_mode()
     if mode == "off":
         return JSONResponse(status_code=404, content={"detail": "Not Found"}, headers={"Cache-Control": "no-store"})
-    if mode == "authenticated" and not await run_in_threadpool(_logged_in, algosim_session):
-        return _no_store({"error": "Em cần đăng nhập để dùng chức năng này.", "reason_code": "AUTHENTICATION_REQUIRED"}, status_code=401)
+    if mode == "authenticated":
+        auth_refusal = await run_in_threadpool(_check_authenticated_caller, algosim_session)
+        if auth_refusal is not None:
+            return auth_refusal
     declared = request.headers.get("content-length")
     if declared is not None and (not declared.isdigit() or int(declared) > MAX_BODY_BYTES):
         return _no_store({"error": "Yêu cầu quá lớn.", "reason_code": "REQUEST_TOO_LARGE"}, status_code=413)

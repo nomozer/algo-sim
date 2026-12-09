@@ -39,7 +39,7 @@ function readViewportSize(): { width: number; height: number } {
 }
 
 export function HomeView() {
-  const mainRef = useRef<HTMLElement>(null);
+  const mainRef = useRef<HTMLDivElement>(null);
   const [dockBottom, setDockBottom] = useState<boolean>(() => {
     if (typeof window === "undefined") return false;
     return shouldDockComposerAtBottom(readViewportSize(), readBrowserCameraDeviceSignals());
@@ -102,7 +102,7 @@ export function HomeView() {
   const dockMode = dockBottom ? "bottom" : "center";
 
   return (
-    <main
+    <div
       ref={mainRef}
       className="home-container is-minimal-home"
       id="view-home"
@@ -119,6 +119,6 @@ export function HomeView() {
           <ProblemInput dockMode={dockMode} />
         </div>
       </div>
-    </main>
+    </div>
   );
 }

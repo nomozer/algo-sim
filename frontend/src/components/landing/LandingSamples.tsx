@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "../../branding";
 import { useState } from "react";
 import {
   openLibraryFromLanding,
@@ -22,7 +23,7 @@ const CURATED_TOPICS: readonly CuratedSampleTopic[] = [
     previewSrc: "/assets/landing/product-renders/sample-sphere-pyramid.png",
     previewLabel: "Mặt cầu ngoại tiếp hình chóp S.ABCD",
     previewAlt:
-      "Mô hình 3D thật trong Axo: mặt cầu ngoại tiếp tâm I đi qua toàn bộ các đỉnh của hình chóp tứ giác S.ABCD",
+      `Mô hình 3D thật trong ${BRAND_NAME}: mặt cầu ngoại tiếp tâm I đi qua toàn bộ các đỉnh của hình chóp tứ giác S.ABCD`,
   },
   {
     sampleId: "oxyz-giao-diem-duong-mat",
@@ -32,7 +33,7 @@ const CURATED_TOPICS: readonly CuratedSampleTopic[] = [
     previewSrc: "/assets/landing/product-renders/sample-oxyz-intersection.png",
     previewLabel: "Giao điểm đường thẳng d và mặt phẳng (P) trong Oxyz",
     previewAlt:
-      "Mô hình 3D thật trong Axo: giao điểm M của đường thẳng d với mặt phẳng (P) và hình chiếu H trong hệ tọa độ Oxyz",
+      `Mô hình 3D thật trong ${BRAND_NAME}: giao điểm M của đường thẳng d với mặt phẳng (P) và hình chiếu H trong hệ tọa độ Oxyz`,
   },
   {
     sampleId: "khoang-cach-diem-mat-phang-nghieng",
@@ -42,7 +43,7 @@ const CURATED_TOPICS: readonly CuratedSampleTopic[] = [
     previewSrc: "/assets/landing/product-renders/sample-distance-plane.png",
     previewLabel: "Khoảng cách từ điểm A đến mặt phẳng (SBC)",
     previewAlt:
-      "Mô hình 3D thật trong Axo: hình chóp S.ABC với đường cao SA và hình chiếu vuông góc AH hạ xuống mặt phẳng (SBC)",
+      `Mô hình 3D thật trong ${BRAND_NAME}: hình chóp S.ABC với đường cao SA và hình chiếu vuông góc AH hạ xuống mặt phẳng (SBC)`,
   },
   {
     sampleId: "chop-thiet-dien-ba-diem",
@@ -51,7 +52,7 @@ const CURATED_TOPICS: readonly CuratedSampleTopic[] = [
     previewSrc: "/assets/landing/product-renders/sample-pyramid-section.png",
     previewLabel: "Thiết diện ngũ giác của hình chóp S.ABCD",
     previewAlt:
-      "Mô hình 3D thật trong Axo: hình chóp S.ABCD bị mặt phẳng (MNP) cắt theo thiết diện ngũ giác M-E-N-P-F",
+      `Mô hình 3D thật trong ${BRAND_NAME}: hình chóp S.ABCD bị mặt phẳng (MNP) cắt theo thiết diện ngũ giác M-E-N-P-F`,
   },
 ];
 
@@ -80,7 +81,7 @@ export function LandingSamples() {
             toàn bộ danh sách trong thư viện.
           </p>
 
-          <div className="axo-samples-list" role="list">
+          <div className="axo-samples-list" aria-label="Danh sách bài mẫu">
             {CURATED_TOPICS.map((topic) => {
               const isActive = topic.sampleId === activeTopic.sampleId;
               return (
@@ -88,7 +89,6 @@ export function LandingSamples() {
                   key={topic.sampleId}
                   id={`btn-landing-sample-${topic.sampleId}`}
                   type="button"
-                  role="listitem"
                   className={`axo-sample-row${isActive ? " is-active" : ""}`}
                   data-active={isActive ? "true" : "false"}
                   onMouseEnter={() => setActiveSampleId(topic.sampleId)}

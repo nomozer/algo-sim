@@ -233,8 +233,11 @@ def test_deployment_and_docker_config_parity():
     dockerfile = (REPO_ROOT / "backend" / "Dockerfile").read_text(encoding="utf-8")
     compose = (REPO_ROOT / "docker-compose.yml").read_text(encoding="utf-8")
     env_ex = (REPO_ROOT / "backend" / ".env.example").read_text(encoding="utf-8")
+    ops_doc = (REPO_ROOT / "docs" / "OPERATIONS.md").read_text(encoding="utf-8")
 
     assert "libgomp1" in dockerfile
+    assert "docker-compose.yml" in env_ex
+    assert "docs/OPERATIONS.md" in env_ex
     for needle in (
         "AXO_DYNAMIC_CONSTRUCTION_MODE",
         "AXO_CONSTRUCTION_SEARCH_ENGINE",
@@ -249,4 +252,4 @@ def test_deployment_and_docker_config_parity():
         "AXO_CONSTRUCTION_ROUTES",
     ):
         assert needle in compose, f"Missing {needle} in docker-compose.yml"
-        assert needle in env_ex, f"Missing {needle} in backend/.env.example"
+        assert needle in ops_doc, f"Missing {needle} in docs/OPERATIONS.md"
