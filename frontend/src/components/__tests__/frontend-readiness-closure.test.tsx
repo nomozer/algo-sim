@@ -544,6 +544,51 @@ describe("Frontend Readiness Closure — SEO metadata, public assets & A11Y cont
         }),
       ).toThrow(/missing lock metadata.*og:generate/is);
 
+      // Cross-OS line-ending parity: pure LF assets (Linux/Vercel checkout) match CRLF Windows lock hashes
+      const lfBrandPath = resolve(scratchDir, "lf-brand.json");
+      const lfSvgPath = resolve(scratchDir, "lf-favicon.svg");
+      const crlfSvgPath = resolve(scratchDir, "crlf-favicon.svg");
+      const rawSvgLf = readFileSync(resolve(FRONTEND_DIR, "public/favicon.svg"), "utf8").replace(/\r\n/g, "\n");
+      writeFileSync(lfSvgPath, rawSvgLf, "utf8");
+      writeFileSync(crlfSvgPath, rawSvgLf.replace(/\n/g, "\r\n"), "utf8");
+      const baseBrand = JSON.parse(readFileSync(resolve(FRONTEND_DIR, "src/brand.json"), "utf8"));
+      writeFileSync(lfBrandPath, JSON.stringify({ ...baseBrand, logoAssetPath: lfSvgPath }), "utf8");
+      const lfSync = verifyOgImageSync({
+        frontendDir: FRONTEND_DIR,
+        brandPath: lfBrandPath,
+        lockPath: resolve(FRONTEND_DIR, "scripts/og-image.lock.json"),
+      });
+      const crlfBrandPath = resolve(scratchDir, "crlf-brand.json");
+      writeFileSync(crlfBrandPath, JSON.stringify({ ...baseBrand, logoAssetPath: crlfSvgPath }), "utf8");
+      const crlfSync = verifyOgImageSync({
+        frontendDir: FRONTEND_DIR,
+        brandPath: crlfBrandPath,
+        lockPath: resolve(FRONTEND_DIR, "scripts/og-image.lock.json"),
+      });
+      expect(lfSync.renderHtmlSha256).toBe(crlfSync.renderHtmlSha256);
+    } finally {
+      rmSync(scratchDir, { recursive: true, force: true });
+    }
+  });
+
+  it("enforces fail-closed OG/preview guards and builds cleanly under VERCEL_ENV=production", () => {
+    const scratchDir = mkdtempSync(resolve(tmpdir(), "axo-vite-vercel-test-"));
+    try {
+      // Real Vite production build under VERCEL_ENV=production succeeds when synced
+      const vercelProdOut = resolve(scratchDir, "dist-vercel-prod");
+      execFileSync(
+        process.execPath,
+        ["./node_modules/vite/bin/vite.js", "build", "--outDir", vercelProdOut],
+        {
+          cwd: FRONTEND_DIR,
+          env: { ...process.env, VERCEL: "1", VERCEL_ENV: "production" },
+          stdio: "pipe",
+        },
+      );
+      expect(readFileSync(resolve(vercelProdOut, "index.html"), "utf8")).toContain(
+        '<link rel="canonical" href="https://hoclieu.tech/" />',
+      );
+
       // Real Vite production build refuses mismatched VITE_PUBLIC_SITE_URL when public/og-image.png targets hoclieu.tech
       const mismatchOut = resolve(scratchDir, "dist-mismatch");
       expect(() =>
@@ -572,7 +617,7 @@ describe("Frontend Readiness Closure — SEO metadata, public assets & A11Y cont
     } finally {
       rmSync(scratchDir, { recursive: true, force: true });
     }
-  });
+  }, 60000);
 
   it("removes nested <main>, preserves valid interactive roles, adds ARIA labels & preserves approved UI contracts", () => {
     const landingHtml = renderToString(<LandingView />);

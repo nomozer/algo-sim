@@ -7,8 +7,8 @@
   "height": 630,
   "imageBytes": 75252,
   "imageSha256": "7840803a9141516321b84b60932edf935a3bdd6709d419146826fe50b55c15ed",
-  "renderHtmlSha256": "c74ee0d871c4c8b7afb677abfcd467d740a17b20c541ce558a6c1eeeb1262e10",
+  "renderHtmlSha256": "32c137b14c8b603220f4fca491753f977f76494d1d15aade16df7db2f32af362",
   "brandConfigSha256": "3f47eac42df5b50ec72ed6b201d8e3e228fbfa8a884cdc1683c88ddaab95937c",
-  "logoSha256": "5203a601685423b82f2cce09ba7dac1aead51942196f0d09314ddbcd309463a4",
+  "logoSha256": "1c1d55874cf006dfa0a8424c77043bb8e051c110bc6f7962aa026fd099a1c0d2",
   "generatorScript": "scripts/generate-og-image.mjs"
 }

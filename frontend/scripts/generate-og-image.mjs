@@ -22,6 +22,10 @@ function sha256Hex(data) {
   return createHash("sha256").update(data).digest("hex");
 }
 
+function normalizeLf(text) {
+  return String(text ?? "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+}
+
 function normalizeBrandSlug(raw, fallbackName) {
   const source = String(raw ?? fallbackName ?? "").trim().toLowerCase();
   const ascii = source
@@ -86,7 +90,7 @@ function formatLogoSvgMarkup(rawSvg, brand) {
   const h = Number.isFinite(Number(brand.ogLogoHeight)) && Number(brand.ogLogoHeight) > 0
     ? Number(brand.ogLogoHeight)
     : 44;
-  const trimmed = String(rawSvg ?? "").trim();
+  const trimmed = normalizeLf(rawSvg).trim();
   const openTagMatch = /^<svg\b([^>]*)>/i.exec(trimmed);
   if (!openTagMatch) {
     throw new Error("Invalid SVG logo asset: missing opening <svg> element.");
@@ -188,7 +192,7 @@ export function buildOgHtml({ brand, displayDomain, logoMarkup }) {
     : "";
   const domainPx = domainFontSizePx(displayDomain);
 
-  return `<!doctype html>
+  return normalizeLf(`<!doctype html>
 <html lang="vi">
   <head>
     <meta charset="UTF-8" />
@@ -372,7 +376,7 @@ export function buildOgHtml({ brand, displayDomain, logoMarkup }) {
       </div>
     </main>
   </body>
-</html>`;
+</html>`);
 }
 
 function resolveOgSpec({
