@@ -233,9 +233,12 @@ describe("Approved UI Closure — Group A (Backend Status Removal & Error Handli
     ).toBeNull();
   });
 
-  it("preserves problemText & lock state on backend failure and recovers cleanly without creating fake history", async () => {
+  it.each(["home", "workspace"] as const)("keeps the %s Composer available after backend failure and allows retry", async (view) => {
     const stmt = "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh a, SA vuông góc đáy.";
-    useAppStore.getState().setProblemText(stmt);
+    const store = useAppStore.getState();
+    if (view === "workspace") store.openDraftWorkspaceTab();
+    store.setProblemText(stmt);
+    const draftTabId = useAppStore.getState().activeTabId;
     const lockRef = { current: false };
     let failMode = true;
 
@@ -269,6 +272,8 @@ describe("Approved UI Closure — Group A (Backend Status Removal & Error Handli
     const afterFail = useAppStore.getState();
     expect(lockRef.current).toBe(false);
     expect(afterFail.analyzing).toBe(false);
+    expect(afterFail.view).toBe(view);
+    expect(afterFail.activeTabId).toBe(draftTabId);
     expect(afterFail.problemText).toBe(stmt);
     expect(afterFail.clientFailure?.code).toBe("SERVICE_UNAVAILABLE");
     expect(afterFail.active).toBeNull();

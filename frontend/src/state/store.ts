@@ -2275,6 +2275,11 @@ export const useAppStore = create<AppState>((set, get) => {
           };
           persistProblemProcessingRecords(nextRecords);
         }
+        const nextView =
+          s.view === "workspace" &&
+          s.workspaceTabs.some((tab) => tab.id === s.activeTabId && tab.kind === "draft")
+            ? "workspace"
+            : "home";
         return {
           analysisError: msg,
           clientFailure: s.clientFailure,
@@ -2285,9 +2290,9 @@ export const useAppStore = create<AppState>((set, get) => {
           activeHistoryId: null,
           activeSampleId: null,
           playing: false,
-          view: "home",
+          view: nextView,
           hasInAppNavigation: true,
-          validRouteStack: pushSafeRoute(s.validRouteStack, "home"),
+          validRouteStack: pushSafeRoute(s.validRouteStack, nextView),
         };
       }),
     setClientFailure: (failure) => set({ clientFailure: failure }),
