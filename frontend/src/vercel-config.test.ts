@@ -34,8 +34,10 @@ function compileVercelSourcePattern(source: string): RegExp {
   return new RegExp(`^${source}$`);
 }
 
-function findNestedCapturingGroup(source: string): string | null {
-  // Vercel's @vercel/routing-utils rejects nested unnamed capturing groups `(...)` inside an outer `(...)`.
+function validateVercelRouteSource(source: string): string | null {
+  // Mirrors @vercel/routing-utils (path-to-regexp@6.x):
+  // 1) A top-level group cannot start with "?" (e.g. `/(?:a|b)` throws `Pattern cannot start with "?"`).
+  // 2) Nested unnamed capturing groups `(...)` inside an outer `(...)` are rejected.
   const stack: Array<{ capturing: boolean }> = [];
   let inCharClass = false;
   for (let i = 0; i < source.length; i += 1) {
@@ -54,6 +56,9 @@ function findNestedCapturingGroup(source: string): string | null {
     }
     if (ch === "(") {
       const next = source[i + 1];
+      if (stack.length === 0 && next === "?") {
+        return `Pattern cannot start with "?" at index ${i} in "${source}" (wrap non-capturing "(?:...)" or lookahead "(?!...)" inside an outer "(...)" parameter group)`;
+      }
       const capturing = next !== "?";
       if (capturing && stack.some((entry) => entry.capturing)) {
         return `Nested capturing group at index ${i} in "${source}" (use non-capturing "(?:...)" inside outer groups)`;
@@ -90,7 +95,7 @@ describe("Vercel production deployment configuration & SPA routing contract", ()
     expect(cfg.rewrites).toHaveLength(1);
     const spaRewrite = cfg.rewrites![0]!;
     expect(spaRewrite.destination).toBe("/index.html");
-    expect(findNestedCapturingGroup(spaRewrite.source)).toBeNull();
+    expect(validateVercelRouteSource(spaRewrite.source)).toBeNull();
 
     const matcher = compileVercelSourcePattern(spaRewrite.source);
     const expectedSpaPaths = [
@@ -149,10 +154,11 @@ describe("Vercel production deployment configuration & SPA routing contract", ()
     const cfg = loadVercelConfig();
     const rules = cfg.headers ?? [];
     for (const rule of rules) {
-      expect(findNestedCapturingGroup(rule.source)).toBeNull();
+      expect(validateVercelRouteSource(rule.source)).toBeNull();
     }
-    expect(findNestedCapturingGroup("/assets/([^/]+-[A-Za-z0-9_-]{8}\\.(js|mjs|css))")).not.toBeNull();
-    expect(findNestedCapturingGroup("/assets/([^/]+-[A-Za-z0-9_-]{8}\\.(?:js|mjs|css))")).toBeNull();
+    expect(validateVercelRouteSource("/(?:app|login)(?:/.*)?")).not.toBeNull();
+    expect(validateVercelRouteSource("/assets/([^/]+-[A-Za-z0-9_-]{8}\\.(js|mjs|css))")).not.toBeNull();
+    expect(validateVercelRouteSource("/assets/([^/]+-[A-Za-z0-9_-]{8}\\.(?:js|mjs|css))")).toBeNull();
 
     const globalRule = rules.find((r) => r.source === "/(.*)");
     expect(globalRule).toBeDefined();

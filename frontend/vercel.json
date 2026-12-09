@@ -40,7 +40,7 @@
       ]
     },
     {
-      "source": "/(?:app|workspace|login|register|forgot|forgot-password|reset|reset-password|verify-email|activate|admin|account|history|s|share)(?:/.*)?",
+      "source": "/((?:app|workspace|login|register|forgot|forgot-password|reset|reset-password|verify-email|activate|admin|account|history|s|share)(?:/.*)?)",
       "headers": [
         {
           "key": "X-Robots-Tag",
