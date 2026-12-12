@@ -2211,9 +2211,9 @@ describe("Axo V2.7 Phase B — Header Logo, Homepage, Library & History (P3–P8
       /id="sb-guest-account-btn"[\s\S]*?onClick=\{\(\)\s*=>\s*\{\s*setView\("login"\);\s*closeMobileIfOpen\(\);\s*\}\}/,
     );
 
-    // 3. V9.4 Claude-inspired two-tier Composer (min-height: 118px, border-radius: 20px), explicit pixel heights & onPaste multiline transition
+    // 3. Two-tier Composer with min-height 118px, 14px corners and explicit textarea heights.
     expect(globalCss).toMatch(
-      /\.home-composer-box\s*\{[^}]*min-height:\s*118px;[^}]*border-radius:\s*20px;/s,
+      /\.home-composer-box\s*\{[^}]*min-height:\s*118px;[^}]*border-radius:\s*14px;/s,
     );
     expect(problemInputSrc).toContain('el.style.height = "48px";');
     expect(problemInputSrc).toContain("Math.min(Math.max(measured, 48), 192)");
@@ -2265,11 +2265,11 @@ describe("Axo V2.7 Phase B — Header Logo, Homepage, Library & History (P3–P8
     expect(teacherSidebarHtml).toContain("Giáo viên");
     expect(teacherSidebarHtml).not.toContain("sidebar-group-teacher");
 
-    // 3. Sticky #sb-footer và Composer hai tầng V9.4 (min-height: 118px, border-radius: 20px, không còn .is-singleline)
+    // 3. Sticky #sb-footer và Composer hai tầng (min-height: 118px, border-radius: 14px).
     expect(globalCss).toMatch(/#sb-footer,\s*\.sb-footer\s*\{[^}]*position:\s*sticky;[^}]*bottom:\s*0;/s);
     expect(globalCss).not.toContain(".is-singleline");
     expect(globalCss).toMatch(
-      /\.home-composer-box\s*\{[^}]*min-height:\s*118px;[^}]*border-radius:\s*20px;/s,
+      /\.home-composer-box\s*\{[^}]*min-height:\s*118px;[^}]*border-radius:\s*14px;/s,
     );
   });
 });

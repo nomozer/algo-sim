@@ -24964,7 +24964,7 @@ html::-webkit-scrollbar {
   height: auto;
   margin-inline: auto;
   padding: 14px 14px 10px 16px;
-  border-radius: 20px;
+  border-radius: 14px;
   background: #ffffff;
   border: 1px solid rgba(15, 23, 42, 0.12);
   box-shadow:
@@ -25308,7 +25308,6 @@ html::-webkit-scrollbar {
   .home-composer-box {
     min-height: 112px;
     padding: 12px 12px 10px 14px;
-    border-radius: 18px;
   }
 
   #btn-composer-plus,
