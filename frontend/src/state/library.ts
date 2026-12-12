@@ -308,7 +308,8 @@ export const usePersonalLibraryStore = create<PersonalLibraryState>((set, get) =
   fetchSavedLibrary: async (opts) => {
     const reqGen = libraryRequestGen;
     const user = useAuthStore.getState().user;
-    if (!user) {
+    // The server keeps the personal library closed until a forced password change is completed.
+    if (!user || user.mustChangePassword) {
       set({ items: [], status: "idle", hasFetched: false, errorMessage: null });
       return;
     }

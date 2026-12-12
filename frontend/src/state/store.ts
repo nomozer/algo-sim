@@ -4959,6 +4959,12 @@ function syncServerHistoryForUser(nextId: number): void {
   serverHistoryAbort?.abort();
   serverHistoryAbort = null;
   const syncSeq = ++serverHistorySyncSeq;
+  if (useAuthStore.getState().user?.mustChangePassword) {
+    // The server keeps history closed (403 PASSWORD_CHANGE_REQUIRED) until the forced password change is done;
+    // fetching it now would only make a still-valid identity look revoked.
+    useAppStore.setState({ serverHistorySyncState: "idle" });
+    return;
+  }
   useAppStore.setState({ serverHistorySyncState: "loading" });
 
   const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
@@ -4967,7 +4973,7 @@ function syncServerHistoryForUser(nextId: number): void {
     if (syncSeq !== serverHistorySyncSeq || ctl?.signal.aborted) return;
     if (useAuthStore.getState().user?.id !== nextId) return;
     if (!res.ok) {
-      if (res.status === 401 || res.status === 403) {
+      if (res.status === 401) {
         useAuthStore.setState({
           user: null,
           resolved: true,
@@ -4975,6 +4981,13 @@ function syncServerHistoryForUser(nextId: number): void {
           lastVerificationStatus: null,
           error: null,
         });
+        return;
+      }
+      if (res.status === 403) {
+        // 403 is an account restriction (forced password change, pending activation, suspension), not proof that
+        // the session ended: re-resolve the identity from /api/auth/me instead of discarding it locally.
+        useAppStore.setState({ serverHistorySyncState: "idle" });
+        void useAuthStore.getState().refresh();
         return;
       }
       if (res.status === "aborted") return;
@@ -5113,6 +5126,16 @@ useAuthStore.subscribe((state, prevState) => {
   const prevId = prevState.user?.id ?? null;
   const nextId = state.user?.id ?? null;
   const resolvedJustSettled = !prevState.resolved && state.resolved;
+  if (
+    nextId !== null
+    && prevId === nextId
+    && Boolean(prevState.user?.mustChangePassword)
+    && !state.user?.mustChangePassword
+  ) {
+    // Forced password change just completed: the server history endpoint is open again for the same owner.
+    syncServerHistoryForUser(nextId);
+    return;
+  }
   if (prevId === nextId && !resolvedJustSettled) return;
 
   serverHistoryAbort?.abort();
