@@ -1,0 +1,23 @@
+{
+  "wave_id": "AXO_PRODUCT_SECURITY_COMPLETION_HANDOFF",
+  "run_id": "product-security-completion-handoff",
+  "status": "PRODUCT_SECURITY_HANDOFF_READY_OWNER_REVIEW",
+  "exit_classification": "Exit A — PRODUCT_SECURITY_READY_FOR_INTEGRATION",
+  "owner_approval": "PENDING_OWNER_DECISION",
+  "source_branch": "feat/product-security-hardening",
+  "merge_base_with_integrated": "126af3a21063ce30faea4d6ecb0ccee453680d07",
+  "product_security_commit": "94f099a4cac0da1e21f89bf0d4941ddbc2cdcb59",
+  "main_release_fixes_included": [
+    "7cf085564",
+    "9bd24ccc8",
+    "19644b9632edee088e74a5c6247d0daf13b8d52f"
+  ],
+  "security_fix_commit": "d1fc601afb334bdf68220e35756bd13ed3042039",
+  "integrated_subject_checked": "208ff6b7bacd5d428334170426a55ee2f87c8cf8",
+  "verified_integration_trial_merge": "b49cfc8b9c578854b8408e9c17efa8e0e9e028ed",
+  "main_later_commit_not_behaviorally_verified": "64cd61b9c67757012584d2adc3a9d4fd4f422b51",
+  "cache_version": "167",
+  "evidence_root": "<storage_root>/evidence/product-security-completion-handoff",
+  "independent_h1_validation": "NOT_MEASURED",
+  "production_deployment_verified": "NO"
+}

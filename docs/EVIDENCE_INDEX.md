@@ -1,3 +1,18 @@
+## WAVE_ID = AXO_PRODUCT_SECURITY_COMPLETION_HANDOFF
+
+- `RUN_ID` = product-security-completion-handoff
+- `REPORT` = docs/evaluation/geometry/runs/product-security-completion-handoff/REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/product-security-completion-handoff
+- `START_BASE` = 19644b9632edee088e74a5c6247d0daf13b8d52f (`main`, gồm Product Security `94f099a4c` + 3 sửa lỗi phát hành; merge-base với `feat/simulation-first-integration` = `126af3a21`)
+- `CODE_COMMIT` = d1fc601afb334bdf68220e35756bd13ed3042039 (sửa danh tính bị hạn chế trên 403 + harness IND-6); bản hợp nhất thử đã kiểm chứng với Integrated `208ff6b7b` = `b49cfc8b9c578854b8408e9c17efa8e0e9e028ed` (không thuộc nhánh nào, có bundle)
+- `CLASSIFICATION` = PRODUCT_SECURITY_HANDOFF_READY_OWNER_REVIEW · EXIT_A_PRODUCT_SECURITY_READY_FOR_INTEGRATION · INDEPENDENT_H1_VALIDATION_NOT_MEASURED · PRODUCTION_DEPLOYMENT_VERIFIED_NO
+- `PRODUCT_CHANGE` = YES (`frontend/src/state/store.ts`, `frontend/src/state/library.ts`; test `product-security-reliability-hardening.test.tsx`, `test_step_editor_independent_acceptance.py`)
+- `MODEL_REQUEST_COUNT` = 0 external (`HYBRID_ROUTE_MODE=local-only-scoped`, `ALLOW_LIVE_AI=0`)
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = REPORT.md; run.json; `<storage_root>/evidence/product-security-completion-handoff/SHA256SUMS.txt` (đầu nhánh `d1fc601af`: `tsc -b` 0, Vitest `223/223` file `2,509/2,509`, 29 bộ backend `374 passed, 2 skipped, 3 deselected`, PostgreSQL 16 `22/22`; hợp nhất thử `b49cfc8b9`: Vitest `227/227` file `2,528/2,528`, 35 bộ backend `452 passed, 1 failed [test_inv_20 lệch khoá cache có sẵn trên Integrated], 2 skipped, 3 deselected`, PostgreSQL 16 `22/22`, Chromium `BROWSER_MERGED_SECURITY_PASS`)
+- `LIMITATIONS` = Chưa chạy Full T3 và Docker Linux 4c/4G trên bản hợp nhất (cổng đóng băng C168); `main` `64cd61b9c` chỉ kiểm hợp nhất văn bản; CACHE_VERSION giữ `167`; không mở H-1; PRODUCTION_DEPLOYMENT_VERIFIED = NO
+
 ## WAVE_ID = AXO_INTERACTIVE_GEOMETRY_EXPLORATION
 
 - `RUN_ID` = interactive-geometry-exploration
