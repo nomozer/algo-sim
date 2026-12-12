@@ -354,7 +354,6 @@ export function WorkspaceTabBar({ fallbackTitle }: WorkspaceTabBarProps) {
     <header
       className="axo-header ws-axo-header"
       data-ws-tab-bar="true"
-      role="banner"
       aria-label="Thanh tab bài toán"
     >
       <button

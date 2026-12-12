@@ -57,6 +57,36 @@ def local_ocr_available() -> bool:
     return bool(cfg and cfg.get("available"))
 
 
+_OCR_ALLOWED_ENV_KEYS = (
+    # Windows runtime & temp dirs
+    "SYSTEMROOT", "WINDIR", "COMSPEC", "PATHEXT", "PATH", "TEMP", "TMP",
+    "LOCALAPPDATA", "APPDATA", "USERPROFILE", "HOMEDRIVE", "HOMEPATH",
+    "NUMBER_OF_PROCESSORS", "PROCESSOR_ARCHITECTURE", "PROGRAMDATA",
+    # POSIX / locale / cache dirs
+    "HOME", "TMPDIR", "LANG", "LC_ALL", "LC_CTYPE", "LD_LIBRARY_PATH",
+    "XDG_CACHE_HOME", "XDG_CONFIG_HOME",
+    # Python / OCR / ONNX runtime (PYTHONPATH kept for isolated test harnesses; strips all app secrets)
+    "PYTHONPATH", "VIRTUAL_ENV", "TESSDATA_PREFIX", "LOCAL_OCR_TESSDATA",
+    "OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS",
+    "ORT_LOG_SEVERITY_LEVEL", "KMP_DUPLICATE_LIB_OK",
+    "LOCAL_OCR_BACKEND", "LOCAL_OCR_TIMEOUT_S", "LOCAL_OCR_MODEL_DIR",
+)
+
+
+def _ocr_worker_env() -> dict[str, str]:
+    """Dựng môi trường tối thiểu theo allowlist cho worker OCR — không truyền bí mật ứng dụng (F-16)."""
+    env = {k: os.environ[k] for k in _OCR_ALLOWED_ENV_KEYS if k in os.environ}
+    env.update({
+        "PYTHONIOENCODING": "utf-8",
+        "PYTHONUTF8": "1",
+        "HF_HUB_OFFLINE": "1",
+        "DO_NOT_TRACK": "1",
+        "NO_PROXY": "*",
+        "ALLOW_LIVE_AI": "0",
+    })
+    return env
+
+
 class _Worker:
     def __init__(self, python: str) -> None:
         self.python = python
@@ -74,7 +104,7 @@ class _Worker:
     def ensure(self) -> None:
         if self.proc is not None and self.proc.poll() is None:
             return
-        env = {**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1"}
+        env = _ocr_worker_env()
         flags = getattr(subprocess, "CREATE_NO_WINDOW", 0) if sys.platform == "win32" else 0
         self.proc = subprocess.Popen(
             [self.python, "-u", str(_WORKER_PATH)],
@@ -93,8 +123,12 @@ class _Worker:
     def request(self, payload: dict[str, Any], timeout_s: float) -> dict[str, Any]:
         self.ensure()
         assert self.proc is not None and self.proc.stdin is not None
-        self.proc.stdin.write(json.dumps(payload) + "\n")
-        self.proc.stdin.flush()
+        try:
+            self.proc.stdin.write(json.dumps(payload) + "\n")
+            self.proc.stdin.flush()
+        except OSError:
+            self.kill()
+            raise
         try:
             line = self.out.get(timeout=timeout_s)
         except queue.Empty:
@@ -103,22 +137,31 @@ class _Worker:
         if line is None:
             self.kill()
             raise OSError("LOCAL_OCR_WORKER_EXITED")
-        response = json.loads(line)
+        try:
+            response = json.loads(line)
+        except (ValueError, json.JSONDecodeError):
+            self.kill()
+            raise
         if not isinstance(response, dict):
+            self.kill()
             raise ValueError("LOCAL_OCR_RESPONSE_INVALID")
         return response
 
     def kill(self) -> None:
-        if self.proc is not None:
+        proc = self.proc
+        if proc is not None:
             try:
-                self.proc.kill()
-                self.proc.wait(timeout=5)
-            except OSError:
+                proc.kill()
+                proc.wait(timeout=5)
+            except (OSError, subprocess.TimeoutExpired):
                 pass
             finally:
-                for stream in (self.proc.stdin, self.proc.stdout):
+                for stream in (proc.stdin, proc.stdout):
                     if stream is not None:
-                        stream.close()
+                        try:
+                            stream.close()
+                        except OSError:
+                            pass
         self.proc = None
 
     def pid(self) -> int | None:
@@ -164,7 +207,10 @@ def reread_local_ocr_regions(image_bytes: bytes, boxes: list[list[int]]) -> dict
     miss_indices: dict[str, list[int]] = {}
     cache_hits = 0
 
-    with _LOCK:
+    lock_wait = max(0.2, min(float(cfg["timeout_s"]), 15.0))
+    if not _LOCK.acquire(timeout=lock_wait):
+        return {"ok": False, "readings": [], "reason": "LOCAL_OCR_BUSY"}
+    try:
         for idx, (b, bkey) in enumerate(zip(norm_boxes, box_keys)):
             hit = _REREAD_CACHE.get(bkey)
             if hit is not None:
@@ -229,6 +275,8 @@ def reread_local_ocr_regions(image_bytes: bytes, boxes: list[list[int]]) -> dict
             "cache_hits": cache_hits,
             "unique_requested": len(req_boxes),
         }
+    finally:
+        _LOCK.release()
 
 
 def run_local_ocr(image_bytes: bytes, *, engines: tuple[str, ...] = ("tesseract", "rapidocr")) -> dict[str, Any]:
@@ -239,7 +287,10 @@ def run_local_ocr(image_bytes: bytes, *, engines: tuple[str, ...] = ("tesseract"
         return {"schema": LOCAL_OCR_RAW_SCHEMA, "ok": False, "reason": (cfg or {}).get("reason", "LOCAL_OCR_DISABLED")}
     sha = hashlib.sha256(image_bytes).hexdigest()
     key = f"{LOCAL_OCR_WORKER_VERSION}:{sha}:{','.join(engines)}:{cfg['tessdata']}"
-    with _LOCK:
+    lock_wait = max(0.2, min(float(cfg["timeout_s"]), 15.0))
+    if not _LOCK.acquire(timeout=lock_wait):
+        return {"schema": LOCAL_OCR_RAW_SCHEMA, "ok": False, "reason": "LOCAL_OCR_BUSY"}
+    try:
         hit = _RAW_OCR_CACHE.get(key)
         if hit is not None:
             _RAW_OCR_CACHE.move_to_end(key)
@@ -284,3 +335,5 @@ def run_local_ocr(image_bytes: bytes, *, engines: tuple[str, ...] = ("tesseract"
             while len(_RAW_OCR_CACHE) > _RAW_OCR_CACHE_MAX:
                 _RAW_OCR_CACHE.popitem(last=False)
         return out
+    finally:
+        _LOCK.release()

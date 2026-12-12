@@ -6,6 +6,7 @@ import {
 } from "../simulations/domains/geometry/scene3d-model";
 import { hopLeScene3D } from "../simulations/domains/geometry/scene3d-validate";
 import type { SceneCameraPose } from "../simulations/domains/geometry/scene3d-view";
+import { getPublicSiteOrigin } from "../utils/site-config";
 
 export const SHARE_SNAPSHOT_SCHEMA_VERSION = "simulation-share-snapshot/1";
 
@@ -67,6 +68,8 @@ export type ShareApiResult<T> =
   | { readonly ok: false; readonly kind: ShareApiErrorKind; readonly message: string };
 
 function safeOrigin(): string {
+  const configured = getPublicSiteOrigin();
+  if (configured) return configured;
   if (typeof window !== "undefined" && window.location?.origin) {
     return window.location.origin;
   }

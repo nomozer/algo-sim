@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "../branding";
 import { useEffect, useRef, useState } from "react";
 import { useAuthStore } from "../state/auth";
 import { usePersonalLibraryStore } from "../state/library";
@@ -190,6 +191,10 @@ export function AuthPageView({
   const verifySeqRef = useRef(0);
   const verifyOtpBusyRef = useRef(false);
   const verifyResendBusyRef = useRef(false);
+  const loginBusyRef = useRef(false);
+  const regBusyRef = useRef(false);
+  const activateBusyRef = useRef(false);
+  const verifyLinkBusyRef = useRef(false);
   const [verifyCooldown, setVerifyCooldown] = useState(() =>
     mode === "verify" && !readQueryToken("token") && useAuthStore.getState().lastVerificationStatus === "queued"
       ? 60
@@ -346,7 +351,7 @@ export function AuthPageView({
 
   const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (busy) return;
+    if (busy || loginBusyRef.current || useAuthStore.getState().busy) return;
     const em = loginEmail.trim();
     const errs: { email?: string; pw?: string } = {};
     const idErr = validateLoginIdentifier(em);
@@ -365,34 +370,40 @@ export function AuthPageView({
     }
     setLoginErrors({});
     setLoginBanner({ tone: "", text: "" });
-    await login(em, loginPw);
-    const currentUser = useAuthStore.getState().user;
-    const currentErr = useAuthStore.getState().error;
-    if (currentUser) {
-      setLoginPw("");
-      setShowLoginPw(false);
-      if (currentUser.mustChangePassword) {
-        setView("reset");
-        return;
+    loginBusyRef.current = true;
+    try {
+      await login(em, loginPw);
+      if (!mountedRef.current) return;
+      const currentUser = useAuthStore.getState().user;
+      const currentErr = useAuthStore.getState().error;
+      if (currentUser) {
+        setLoginPw("");
+        setShowLoginPw(false);
+        if (currentUser.mustChangePassword) {
+          setView("reset");
+          return;
+        }
+        const verStatus = useAuthStore.getState().lastVerificationStatus;
+        if (
+          currentUser.role !== "admin" &&
+          !currentUser.emailVerified &&
+          (verStatus === "queued" || verStatus === "pending")
+        ) {
+          setView("verify");
+          return;
+        }
+        void executePostAuthRestorationAndPendingSave(currentUser);
+      } else if (currentErr) {
+        setLoginBanner({ tone: "warn", text: currentErr });
       }
-      const verStatus = useAuthStore.getState().lastVerificationStatus;
-      if (
-        currentUser.role !== "admin" &&
-        !currentUser.emailVerified &&
-        (verStatus === "queued" || verStatus === "pending")
-      ) {
-        setView("verify");
-        return;
-      }
-      void executePostAuthRestorationAndPendingSave(currentUser);
-    } else if (currentErr) {
-      setLoginBanner({ tone: "warn", text: currentErr });
+    } finally {
+      loginBusyRef.current = false;
     }
   };
 
   const handleRegisterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (busy) return;
+    if (busy || regBusyRef.current || useAuthStore.getState().busy) return;
     const nm = regName.trim();
     const em = regEmail.trim();
     const errs: { name?: string; email?: string; pw?: string; pwConfirm?: string } = {};
@@ -426,41 +437,47 @@ export function AuthPageView({
     }
     setRegErrors({});
     setRegBanner({ tone: "", text: "" });
-    const ok = await register({
-      email: em,
-      displayName: nm,
-      password: regPw,
-      role: "student",
-    });
-    const currentUser = useAuthStore.getState().user;
-    const currentErr = useAuthStore.getState().error;
-    if (ok && currentUser) {
-      setRegPw("");
-      setRegPwConfirm("");
-      setShowRegPw(false);
-      setShowRegPwConfirm(false);
-      if (currentUser.mustChangePassword) {
-        setView("reset");
-        return;
-      }
-      if (
-        currentUser.role !== "admin" &&
-        !currentUser.emailVerified &&
-        useAuthStore.getState().lastVerificationStatus === "queued"
-      ) {
-        setView("verify");
-        return;
-      }
-      void executePostAuthRestorationAndPendingSave(currentUser);
-    } else if (ok && !currentUser) {
-      setRegPw("");
-      setRegPwConfirm("");
-      setRegBanner({
-        tone: "neutral",
-        text: "Tài khoản đã được tạo. Vui lòng đăng nhập để tiếp tục.",
+    regBusyRef.current = true;
+    try {
+      const ok = await register({
+        email: em,
+        displayName: nm,
+        password: regPw,
+        role: "student",
       });
-    } else if (currentErr) {
-      setRegBanner({ tone: "warn", text: currentErr });
+      if (!mountedRef.current) return;
+      const currentUser = useAuthStore.getState().user;
+      const currentErr = useAuthStore.getState().error;
+      if (ok && currentUser) {
+        setRegPw("");
+        setRegPwConfirm("");
+        setShowRegPw(false);
+        setShowRegPwConfirm(false);
+        if (currentUser.mustChangePassword) {
+          setView("reset");
+          return;
+        }
+        if (
+          currentUser.role !== "admin" &&
+          !currentUser.emailVerified &&
+          useAuthStore.getState().lastVerificationStatus === "queued"
+        ) {
+          setView("verify");
+          return;
+        }
+        void executePostAuthRestorationAndPendingSave(currentUser);
+      } else if (ok && !currentUser) {
+        setRegPw("");
+        setRegPwConfirm("");
+        setRegBanner({
+          tone: "neutral",
+          text: "Tài khoản đã được tạo. Vui lòng đăng nhập để tiếp tục.",
+        });
+      } else if (currentErr) {
+        setRegBanner({ tone: "warn", text: currentErr });
+      }
+    } finally {
+      regBusyRef.current = false;
     }
   };
 
@@ -739,8 +756,8 @@ export function AuthPageView({
           type="button"
           className="auth-brand-link is-icon-only"
           data-auth-home="1"
-          aria-label="Axo – Về trang chủ"
-          title="Axo – Về trang chủ"
+          aria-label={`${BRAND_NAME} – Về trang chủ`}
+          title={`${BRAND_NAME} – Về trang chủ`}
           onClick={handleAuthBrandExit}
         >
           <IconAxoLogo size={36} />
@@ -777,14 +794,14 @@ export function AuthPageView({
     const bannerMsg = loginBanner.text || authError || "";
     const bannerTone = loginBanner.tone || (authError ? "warn" : "");
     return (
-      <section className="axo-page-view active" id="view-login" aria-label="Đăng nhập Axo">
+      <section className="axo-page-view active" id="view-login" aria-label={`Đăng nhập ${BRAND_NAME}`}>
         <div className="auth-standalone-shell">
           {renderTopBar()}
           <div className="auth-center-stage">
             <div key={mode} className="auth-card axo-auth-card-enter">
               <div className="auth-head">
                 <h1 className="auth-title">Đăng nhập</h1>
-                <p className="auth-subtitle">Nhập email hoặc tên đăng nhập và mật khẩu để tiếp tục trên Axo.</p>
+                <p className="auth-subtitle">{`Nhập email hoặc tên đăng nhập và mật khẩu để tiếp tục trên ${BRAND_NAME}.`}</p>
               </div>
 
               <div
@@ -922,7 +939,7 @@ export function AuthPageView({
     const bannerMsg = regBanner.text || authError || "";
     const bannerTone = regBanner.tone || (authError ? "warn" : "");
     return (
-      <section className="axo-page-view active" id="view-register" aria-label="Tạo tài khoản Axo">
+      <section className="axo-page-view active" id="view-register" aria-label={`Tạo tài khoản ${BRAND_NAME}`}>
         <div className="auth-standalone-shell">
           {renderTopBar()}
           <div className="auth-center-stage">
@@ -930,7 +947,7 @@ export function AuthPageView({
               <div className="auth-head">
                 <h1 className="auth-title">Tạo tài khoản</h1>
                 <p className="auth-subtitle">
-                  Tạo tài khoản cá nhân để lưu lịch sử dựng hình và sử dụng đầy đủ tính năng của Axo.
+                  {`Tạo tài khoản cá nhân để lưu lịch sử dựng hình và sử dụng đầy đủ tính năng của ${BRAND_NAME}.`}
                 </p>
               </div>
 
@@ -1262,7 +1279,7 @@ export function AuthPageView({
   if (mode === "activate") {
     const handleActivateSubmit = async (e: React.FormEvent) => {
       e.preventDefault();
-      if (busy || !activateToken) return;
+      if (busy || activateBusyRef.current || useAuthStore.getState().busy || !activateToken) return;
       const errs: { pw?: string; pwConfirm?: string } = {};
       if (!activatePw) {
         errs.pw = "Vui lòng nhập mật khẩu mới.";
@@ -1281,28 +1298,34 @@ export function AuthPageView({
         return;
       }
       setActivateErrors({});
-      const res = await activateAccount(activateToken, activatePw);
-      if (res.ok) {
-        setActivatePw("");
-        setActivatePwConfirm("");
-        useToastStore.getState().showToast({
-          id: "auth-flow-activate-success",
-          tone: "success",
-          title: "Kích hoạt tài khoản thành công. Vui lòng đăng nhập để bắt đầu.",
-          durationMs: 6000,
-        });
-        setView("login");
-      } else {
-        setActivateBanner({
-          tone: "warn",
-          text: res.error ?? "Không kích hoạt được tài khoản.",
-        });
+      activateBusyRef.current = true;
+      try {
+        const res = await activateAccount(activateToken, activatePw);
+        if (!mountedRef.current) return;
+        if (res.ok) {
+          setActivatePw("");
+          setActivatePwConfirm("");
+          useToastStore.getState().showToast({
+            id: "auth-flow-activate-success",
+            tone: "success",
+            title: "Kích hoạt tài khoản thành công. Vui lòng đăng nhập để bắt đầu.",
+            durationMs: 6000,
+          });
+          setView("login");
+        } else {
+          setActivateBanner({
+            tone: "warn",
+            text: res.error ?? "Không kích hoạt được tài khoản.",
+          });
+        }
+      } finally {
+        activateBusyRef.current = false;
       }
     };
 
     const missingActivateToken = !activateToken;
     return (
-      <section className="axo-page-view active" id="view-activate" aria-label="Kích hoạt tài khoản Axo">
+      <section className="axo-page-view active" id="view-activate" aria-label={`Kích hoạt tài khoản ${BRAND_NAME}`}>
         <div className="auth-standalone-shell">
           {renderTopBar()}
           <div className="auth-center-stage">
@@ -1310,7 +1333,7 @@ export function AuthPageView({
               <div className="auth-head">
                 <h1 className="auth-title">Kích hoạt tài khoản</h1>
                 <p className="auth-subtitle">
-                  Thiết lập mật khẩu đăng nhập lần đầu để kích hoạt tài khoản Axo.
+                  {`Thiết lập mật khẩu đăng nhập lần đầu để kích hoạt tài khoản ${BRAND_NAME}.`}
                 </p>
               </div>
 
@@ -1464,19 +1487,25 @@ export function AuthPageView({
       }
     };
     const handleVerifyLink = async () => {
-      if (busy || !verifyToken) return;
-      const res = await verifyEmail(verifyToken);
-      if (res.ok) {
-        useToastStore.getState().showToast({
-          id: "auth-flow-verify-success",
-          tone: "success",
-          title: "Xác minh email thành công.",
-          durationMs: 5500,
-        });
-        continueAfterVerify();
-      } else {
-        setVerifyState("failed");
-        setVerifyMessage(res.error ?? "Không xác minh được địa chỉ email.");
+      if (busy || verifyLinkBusyRef.current || useAuthStore.getState().busy || !verifyToken) return;
+      verifyLinkBusyRef.current = true;
+      try {
+        const res = await verifyEmail(verifyToken);
+        if (!mountedRef.current) return;
+        if (res.ok) {
+          useToastStore.getState().showToast({
+            id: "auth-flow-verify-success",
+            tone: "success",
+            title: "Xác minh email thành công.",
+            durationMs: 5500,
+          });
+          continueAfterVerify();
+        } else {
+          setVerifyState("failed");
+          setVerifyMessage(res.error ?? "Không xác minh được địa chỉ email.");
+        }
+      } finally {
+        verifyLinkBusyRef.current = false;
       }
     };
     const handleVerifyOtp = async (codeOverride?: string) => {
@@ -1576,7 +1605,7 @@ export function AuthPageView({
     const isCheckInboxMode = !verifyToken && verifyState === "idle" && canResend;
     const missingToken = !verifyToken && verifyState === "idle" && !canResend;
     return (
-      <section className="axo-page-view active" id="view-verify" aria-label="Xác minh email Axo">
+      <section className="axo-page-view active" id="view-verify" aria-label={`Xác minh email ${BRAND_NAME}`}>
         <div className="auth-standalone-shell">
           {renderTopBar()}
           <div className="auth-center-stage">
@@ -1590,7 +1619,7 @@ export function AuthPageView({
                     ? "Địa chỉ email của bạn đã được xác minh."
                     : isCheckInboxMode
                       ? "Nhập mã 6 chữ số đã gửi tới địa chỉ email của bạn."
-                      : "Xác nhận rằng bạn sở hữu địa chỉ email của tài khoản Axo."}
+                      : `Xác nhận rằng bạn sở hữu địa chỉ email của tài khoản ${BRAND_NAME}.`}
                 </p>
               </div>
 
@@ -1600,7 +1629,7 @@ export function AuthPageView({
                     <span>Xác minh thành công. Bạn có thể dùng email này để khôi phục mật khẩu khi cần.</span>
                   </div>
                   <button type="button" className="btn-auth-submit" id="btn-verify-continue" onClick={() => continueAfterVerify(true)}>
-                    <span>{user ? "Tiếp tục vào Axo" : "Đăng nhập"}</span>
+                    <span>{user ? `Tiếp tục vào ${BRAND_NAME}` : "Đăng nhập"}</span>
                   </button>
                 </>
               )}
@@ -1683,7 +1712,7 @@ export function AuthPageView({
                       id="btn-verify-continue"
                       onClick={() => continueAfterVerify(true)}
                     >
-                      Để sau, tiếp tục vào Axo →
+                      {`Để sau, tiếp tục vào ${BRAND_NAME} →`}
                     </button>
                   </div>
                 </div>
@@ -1730,13 +1759,13 @@ export function AuthPageView({
                           id="btn-verify-continue"
                           onClick={() => continueAfterVerify(true)}
                         >
-                          <span>Tiếp tục vào Axo</span>
+                          <span>{`Tiếp tục vào ${BRAND_NAME}`}</span>
                         </button>
                       )}
                     </>
                   ) : (
                     <button type="button" className="btn-auth-submit" id="btn-verify-continue" onClick={() => continueAfterVerify(true)}>
-                      <span>{user ? "Tiếp tục vào Axo" : "Đăng nhập"}</span>
+                      <span>{user ? `Tiếp tục vào ${BRAND_NAME}` : "Đăng nhập"}</span>
                     </button>
                   )}
                 </>
@@ -1772,7 +1801,7 @@ export function AuthPageView({
     const isEmailStep = emailRecoveryAvailable === true && forgotStep === "email";
 
     return (
-      <section className="axo-page-view active" id="view-forgot" aria-label="Quên mật khẩu Axo">
+      <section className="axo-page-view active" id="view-forgot" aria-label={`Quên mật khẩu ${BRAND_NAME}`}>
         <div className="auth-standalone-shell">
           {renderTopBar()}
           <div className="auth-center-stage">
@@ -1794,7 +1823,7 @@ export function AuthPageView({
                         : isOtpStep
                           ? "Nếu email đủ điều kiện khôi phục, bạn sẽ nhận được mã gồm 6 chữ số."
                           : isNewPasswordStep
-                            ? "Thiết lập mật khẩu mới cho tài khoản Axo của bạn."
+                            ? `Thiết lập mật khẩu mới cho tài khoản ${BRAND_NAME} của bạn.`
                             : "Nhập địa chỉ email tài khoản để nhận mã khôi phục gồm 6 chữ số."}
                   </p>
                 )}
@@ -2099,7 +2128,7 @@ export function AuthPageView({
 
   const canRenderDirectReset = Boolean(user?.mustChangePassword || tokenFromLink);
   return (
-    <section className="axo-page-view active" id="view-reset" aria-label="Đặt lại mật khẩu Axo">
+    <section className="axo-page-view active" id="view-reset" aria-label={`Đặt lại mật khẩu ${BRAND_NAME}`}>
       <div className="auth-standalone-shell">
         {renderTopBar()}
         <div className="auth-center-stage">
@@ -2110,7 +2139,7 @@ export function AuthPageView({
                 {user?.mustChangePassword
                   ? "Quản trị viên đã yêu cầu đặt lại mật khẩu cho tài khoản này. Vui lòng tạo mật khẩu mới để tiếp tục."
                   : canRenderDirectReset
-                    ? "Nhập mật khẩu mới cho tài khoản Axo của bạn."
+                    ? `Nhập mật khẩu mới cho tài khoản ${BRAND_NAME} của bạn.`
                     : "Liên kết đặt lại mật khẩu không đầy đủ hoặc đã hết hạn."}
               </p>
             </div>

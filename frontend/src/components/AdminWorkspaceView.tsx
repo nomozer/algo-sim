@@ -1,3 +1,4 @@
+import { BRAND_NAME, brandExportFilename } from "../branding";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -7,6 +8,7 @@ import { useAppStore } from "../state/store";
 import { useToastStore, type ToastTone } from "./TopNav";
 import { IconAxoLogo, IconAxoSidebarLogo, IconCheck } from "./icons";
 import { AxoScrollbar } from "./AxoScrollbar";
+import { useDialogFocusTrap } from "../utils/use-dialog-focus-trap";
 
 export interface FloatingMenuRect {
   top: number;
@@ -110,8 +112,38 @@ export function formatActivationInviteLabel(
 
 export function sanitizeCsvFormulaCell(value: unknown): string {
   const raw = String(value ?? "");
-  const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  const safe = /^(?:[\s]*[=+\-@]|[\t\r\n])/.test(raw) ? `'${raw}` : raw;
   return `"${safe.replace(/"/g, '""')}"`;
+}
+
+export function sanitizeCsvDownloadFilename(
+  contentDisposition: string,
+  fallbackName: string,
+): string {
+  const safeFallback =
+    fallbackName.replace(/[/\\"\x00-\x1f\x7f]/g, "").replace(/^\.+/, "").trim() || "export.csv";
+  const extMatch = contentDisposition.match(/filename\*=UTF-8''([^;\s]+)/i);
+  let candidate = "";
+  if (extMatch?.[1]) {
+    try {
+      candidate = decodeURIComponent(extMatch[1]);
+    } catch {
+      candidate = extMatch[1];
+    }
+  } else {
+    const fnMatch = contentDisposition.match(/filename="([^"]+)"|filename=([^;\s]+)/i);
+    candidate = (fnMatch?.[1] ?? fnMatch?.[2] ?? "").trim();
+  }
+  const baseName = candidate.split(/[/\\]/).pop() ?? "";
+  const cleaned = baseName
+    .replace(/[\x00-\x1f\x7f"<>:|?*]/g, "")
+    .replace(/^\.+/, "")
+    .trim()
+    .slice(0, 120);
+  if (!cleaned || cleaned === "." || cleaned === "..") {
+    return safeFallback;
+  }
+  return cleaned;
 }
 
 export function buildBulkErrorCsvContent(
@@ -1264,6 +1296,50 @@ export function AdminWorkspaceView({
     string
   >>>({});
   const overviewAbortRef = useRef<AbortController | null>(null);
+  const detailModalRef = useRef<HTMLDivElement | null>(null);
+  const confirmModalRef = useRef<HTMLDivElement | null>(null);
+  const createUserModalRef = useRef<HTMLDivElement | null>(null);
+  const bulkImportModalRef = useRef<HTMLDivElement | null>(null);
+  const quotaModalRef = useRef<HTMLDivElement | null>(null);
+  const sysSettingsModalRef = useRef<HTMLDivElement | null>(null);
+  const sysDiscardModalRef = useRef<HTMLDivElement | null>(null);
+
+  useDialogFocusTrap({
+    open: Boolean(detailUser),
+    containerRef: detailModalRef,
+    closeOnEscape: false,
+  });
+  useDialogFocusTrap({
+    open: Boolean(confirmAction),
+    containerRef: confirmModalRef,
+    closeOnEscape: false,
+  });
+  useDialogFocusTrap({
+    open: createUserOpen,
+    containerRef: createUserModalRef,
+    closeOnEscape: false,
+  });
+  useDialogFocusTrap({
+    open: bulkImportOpen,
+    containerRef: bulkImportModalRef,
+    closeOnEscape: false,
+  });
+  useDialogFocusTrap({
+    open: Boolean(quotaModalTargets && quotaModalTargets.length > 0),
+    containerRef: quotaModalRef,
+    closeOnEscape: false,
+  });
+  useDialogFocusTrap({
+    open: sysSettingsOpen && !sysDiscardConfirmOpen,
+    containerRef: sysSettingsModalRef,
+    restoreFocus: !sysDiscardConfirmOpen,
+    closeOnEscape: false,
+  });
+  useDialogFocusTrap({
+    open: sysDiscardConfirmOpen,
+    containerRef: sysDiscardModalRef,
+    closeOnEscape: false,
+  });
 
   const showToastMsg = useCallback((msg: string, tone: ToastTone = "info") => {
     const clean = msg.trim();
@@ -2422,17 +2498,21 @@ export function AdminWorkspaceView({
         return;
       }
       const disp = r.headers.get("content-disposition") || "";
-      const fnMatch = disp.match(/filename="?([^";]+)"?/i);
-      const filename = fnMatch?.[1]?.trim() || fallbackName;
+      const filename = sanitizeCsvDownloadFilename(disp, fallbackName);
       const blob = await r.blob();
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
       a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      try {
+        document.body.appendChild(a);
+        a.click();
+      } finally {
+        if (a.parentNode) {
+          a.parentNode.removeChild(a);
+        }
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
       const refreshed = await fetchAdminUsers();
       notifyAfterAdminRefresh(refreshed, `Đã bắt đầu tải xuống tệp ${filename}.`, "info");
     } catch {
@@ -2773,12 +2853,13 @@ export function AdminWorkspaceView({
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "axo-mau-nhap-tai-khoan.csv";
+      const sampleCsvFilename = brandExportFilename("mau-nhap-tai-khoan.csv");
+      a.download = sampleCsvFilename;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToastMsg("Đã bắt đầu tải tệp mẫu axo-mau-nhap-tai-khoan.csv (cấu trúc 3 cột chuẩn).", "info");
+      showToastMsg(`Đã bắt đầu tải tệp mẫu ${sampleCsvFilename} (cấu trúc 3 cột chuẩn).`, "info");
     } catch {
       showToastMsg("Không thể tạo hoặc tải tệp mẫu CSV trên trình duyệt này.", "error");
     }
@@ -2805,7 +2886,7 @@ export function AdminWorkspaceView({
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "axo-danh-sach-loi-nhap-tai-khoan.csv";
+      a.download = brandExportFilename("danh-sach-loi-nhap-tai-khoan.csv");
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -3220,7 +3301,7 @@ export function AdminWorkspaceView({
               onClick={goHome}
             >
               <IconAxoLogo size={22} />
-              <span>Axo</span>
+              <span>{BRAND_NAME}</span>
             </button>
           </div>
           <div className="auth-center-stage">
@@ -3238,7 +3319,7 @@ export function AdminWorkspaceView({
                     ? "Vui lòng chờ hệ thống xác thực phiên đăng nhập hiện tại."
                     : !user
                       ? "Vui lòng đăng nhập bằng tài khoản Quản trị viên hệ thống để tiếp tục."
-                      : "Tài khoản hiện tại không có quyền quản trị hệ thống Axo."}
+                      : `Tài khoản hiện tại không có quyền quản trị hệ thống ${BRAND_NAME}.`}
                 </p>
               </div>
               {resolved && !user && (
@@ -3281,7 +3362,7 @@ export function AdminWorkspaceView({
 
   return (
     <>
-      <section className="axo-page-view active" id="view-admin" aria-label="Bảng điều khiển Quản trị Axo">
+      <section className="axo-page-view active" id="view-admin" aria-label={`Bảng điều khiển Quản trị ${BRAND_NAME}`}>
         <div
           className={`admin-shell${sidebarCollapsed ? " sb-collapsed" : ""}${mobileDrawerOpen ? " sb-mobile-open" : ""}`}
           id="admin-shell"
@@ -3305,7 +3386,7 @@ export function AdminWorkspaceView({
                   className={`admin-sb-brand${sidebarCollapsed && !mobileDrawerOpen ? " is-expand-trigger" : " is-static-brand"}`}
                   id="btn-admin-sb-brand"
                   tabIndex={sidebarCollapsed && !mobileDrawerOpen ? 0 : -1}
-                  aria-label={sidebarCollapsed && !mobileDrawerOpen ? "Mở rộng thanh bên" : "Axo Quản trị"}
+                  aria-label={sidebarCollapsed && !mobileDrawerOpen ? "Mở rộng thanh bên" : `${BRAND_NAME} Quản trị`}
                   aria-expanded={sidebarCollapsed && !mobileDrawerOpen ? false : undefined}
                   onClick={(e) => {
                     if (sidebarCollapsed && !mobileDrawerOpen) {
@@ -3332,7 +3413,7 @@ export function AdminWorkspaceView({
                     </span>
                   </span>
                   <div className="admin-sb-brand-text">
-                    <span className="admin-sb-brand-title">Axo</span>
+                    <span className="admin-sb-brand-title">{BRAND_NAME}</span>
                     <span className="admin-sb-brand-sub">Quản trị</span>
                   </div>
                   <span className="admin-sb-tooltip" id="admin-sb-brand-tooltip">
@@ -3850,7 +3931,7 @@ export function AdminWorkspaceView({
                           if (typeof window !== "undefined" && window.location.hash === "#admin") {
                             window.history.replaceState(null, "", window.location.pathname);
                           }
-                          goHome();
+                          useAppStore.getState().enterGuestWorkspaceAfterLogout();
                         });
                       }}
                     >
@@ -4309,7 +4390,7 @@ export function AdminWorkspaceView({
                         onClick={() =>
                           void handleExportCsv(
                             "/api/admin/export/users",
-                            "axo-danh-sach-tai-khoan.csv",
+                            brandExportFilename("danh-sach-tai-khoan.csv"),
                           )
                         }
                       >
@@ -5300,7 +5381,7 @@ export function AdminWorkspaceView({
                         onClick={() =>
                           void handleExportCsv(
                             "/api/admin/export/audit-logs",
-                            "axo-nhat-ky-quan-tri.csv",
+                            brandExportFilename("nhat-ky-quan-tri.csv"),
                           )
                         }
                       >
@@ -5562,7 +5643,7 @@ export function AdminWorkspaceView({
                           closeDotsMenu();
                           void handleExportCsv(
                             `/api/admin/export/users?ids=${encodeURIComponent(idsParam)}`,
-                            "axo-tai-khoan-da-chon.csv",
+                            brandExportFilename("tai-khoan-da-chon.csv"),
                           );
                         }}
                       >
@@ -5935,6 +6016,7 @@ export function AdminWorkspaceView({
 
       {/* Modal: Chi tiết tài khoản (#admin-user-modal — Shared Horizontal Layout) */}
       <div
+        ref={detailModalRef}
         className={`axo-modal-backdrop${detailUser ? " open" : ""}`}
         id="admin-user-modal"
         role="dialog"
@@ -6617,6 +6699,7 @@ export function AdminWorkspaceView({
 
       {/* Modal: Xác nhận thao tác quản trị (#admin-confirm-modal — Single & Bulk Snapshot) */}
       <div
+        ref={confirmModalRef}
         className={`axo-modal-backdrop${confirmAction ? " open" : ""}`}
         id="admin-confirm-modal"
         role="dialog"
@@ -6761,6 +6844,7 @@ export function AdminWorkspaceView({
 
       {/* Modal: Tạo tài khoản mới thủ công (#admin-create-user-modal) */}
       <div
+        ref={createUserModalRef}
         className={`axo-modal-backdrop${createUserOpen ? " open" : ""}`}
         id="admin-create-user-modal"
         role="dialog"
@@ -6886,6 +6970,7 @@ export function AdminWorkspaceView({
 
       {/* Modal: Nhập danh sách từ Excel (#admin-bulk-import-modal — 4 Steps) */}
       <div
+        ref={bulkImportModalRef}
         className={`axo-modal-backdrop${bulkImportOpen ? " open" : ""}`}
         id="admin-bulk-import-modal"
         role="dialog"
@@ -7886,6 +7971,7 @@ export function AdminWorkspaceView({
 
       {/* Modal: Điều chỉnh hạn mức AI (#admin-quota-modal — Single & Bulk Frozen Snapshot) */}
       <div
+        ref={quotaModalRef}
         className={`axo-modal-backdrop${quotaModalTargets && quotaModalTargets.length > 0 ? " open" : ""}`}
         id="admin-quota-modal"
         role="dialog"
@@ -8277,6 +8363,7 @@ export function AdminWorkspaceView({
 
       {/* Modal: Cài đặt hệ thống Admin (#admin-system-settings-modal) */}
       <div
+        ref={sysSettingsModalRef}
         className={`axo-modal-backdrop${sysSettingsOpen ? " open" : ""}`}
         id="admin-system-settings-modal"
         role="dialog"
@@ -8294,7 +8381,7 @@ export function AdminWorkspaceView({
                 Cài đặt hệ thống
               </span>
               <p className="sys-settings-modal-subtitle" id="admin-system-settings-subtitle">
-                Quản lý cấu hình vận hành Axo
+                {`Quản lý cấu hình vận hành ${BRAND_NAME}`}
               </p>
             </div>
             <button
@@ -8318,6 +8405,28 @@ export function AdminWorkspaceView({
               id="admin-settings-modal-nav"
               role="tablist"
               aria-label="Danh mục cài đặt hệ thống"
+              onKeyDown={(e) => {
+                if (
+                  e.key === "ArrowUp" ||
+                  e.key === "ArrowDown" ||
+                  e.key === "ArrowLeft" ||
+                  e.key === "ArrowRight"
+                ) {
+                  e.preventDefault();
+                  const next = sysSettingsTab === "quotas" ? "service" : "quotas";
+                  setSysSettingsTab(next);
+                  const id = next === "quotas" ? "tab-btn-sys-quotas" : "tab-btn-sys-service";
+                  requestAnimationFrame(() => document.getElementById(id)?.focus());
+                } else if (e.key === "Home") {
+                  e.preventDefault();
+                  setSysSettingsTab("quotas");
+                  requestAnimationFrame(() => document.getElementById("tab-btn-sys-quotas")?.focus());
+                } else if (e.key === "End") {
+                  e.preventDefault();
+                  setSysSettingsTab("service");
+                  requestAnimationFrame(() => document.getElementById("tab-btn-sys-service")?.focus());
+                }
+              }}
             >
               <button
                 type="button"
@@ -8325,6 +8434,7 @@ export function AdminWorkspaceView({
                 className={`sys-settings-nav-btn${sysSettingsTab === "quotas" ? " is-active" : ""}`}
                 id="tab-btn-sys-quotas"
                 data-settings-nav="quotas"
+                tabIndex={sysSettingsTab === "quotas" ? 0 : -1}
                 aria-selected={sysSettingsTab === "quotas"}
                 aria-controls="settings-panel-quotas"
                 onClick={() => setSysSettingsTab("quotas")}
@@ -8348,6 +8458,7 @@ export function AdminWorkspaceView({
                 className={`sys-settings-nav-btn${sysSettingsTab === "service" ? " is-active" : ""}`}
                 id="tab-btn-sys-service"
                 data-settings-nav="service"
+                tabIndex={sysSettingsTab === "service" ? 0 : -1}
                 aria-selected={sysSettingsTab === "service"}
                 aria-controls="settings-panel-service"
                 onClick={() => setSysSettingsTab("service")}
@@ -8440,6 +8551,7 @@ export function AdminWorkspaceView({
                               <input
                                 type="number"
                                 id="inp-q-student-req"
+                                aria-label="Số lượt phân tích mỗi ngày cho Học sinh"
                                 className="quota-num-input"
                                 min={1}
                                 max={100}
@@ -8473,6 +8585,7 @@ export function AdminWorkspaceView({
                               <input
                                 type="number"
                                 id="inp-q-teacher-req"
+                                aria-label="Số lượt phân tích mỗi ngày cho Giáo viên"
                                 className="quota-num-input"
                                 min={5}
                                 max={500}
@@ -8955,10 +9068,12 @@ export function AdminWorkspaceView({
           </div>
 
           <div
+            ref={sysDiscardModalRef}
             className={`sys-settings-discard-overlay${sysDiscardConfirmOpen ? " open" : ""}`}
             id="sys-settings-discard-confirm"
             role="alertdialog"
             aria-modal="true"
+            aria-hidden={!sysDiscardConfirmOpen}
             aria-labelledby="sys-settings-discard-title"
             aria-describedby="sys-settings-discard-desc"
           >

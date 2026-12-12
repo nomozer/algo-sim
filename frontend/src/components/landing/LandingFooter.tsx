@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "../../branding";
 import {
   useCallback,
   useEffect,
@@ -213,12 +214,12 @@ export function LandingFooter() {
                 e.preventDefault();
                 scrollTo("landing-hero");
               }}
-              aria-label="Axo, trở về đầu trang"
+              aria-label={`${BRAND_NAME}, trở về đầu trang`}
             >
               <span className="axo-sp-logo-mark" aria-hidden="true">
                 <IconAxoLogo />
               </span>
-              <span className="axo-sp-logo-name">Axo</span>
+              <span className="axo-sp-logo-name">{BRAND_NAME}</span>
             </a>
             <p className="axo-v14-footer-copy">
               © Hình học không gian 3D
@@ -233,7 +234,7 @@ export function LandingFooter() {
                 scrollTo("about-axo");
               }}
             >
-              Về Axo
+              {`Về ${BRAND_NAME}`}
             </a>
             <a
               href="#cach-hoat-dong"

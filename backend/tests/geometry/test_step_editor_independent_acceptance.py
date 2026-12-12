@@ -420,8 +420,8 @@ def test_ind6_concurrent_session_edit_serialization(catalog_by_id, monkeypatch):
     orig_require = step_edit_router._require_step_editor_actor
     barrier = threading.Barrier(2, timeout=2.0)
 
-    def _synced_require(db, session_cookie):
-        actor = orig_require(db, session_cookie)
+    def _synced_require(db, session_cookie, **kwargs):
+        actor = orig_require(db, session_cookie, **kwargs)
         try:
             barrier.wait()
         except threading.BrokenBarrierError:

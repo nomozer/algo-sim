@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { create } from "zustand";
+import { BRAND_NAME } from "../branding";
 import { useAppStore, type AppView } from "../state/store";
 import { useAuthStore } from "../state/auth";
 import { clearIntendedDestination } from "../state/auth-navigation-context";
@@ -485,13 +486,19 @@ const AXO_V27_NAV_ITEMS: Item[] = [
 /** W05 — tên trang đích của nút quay lại trong xưởng 3D. Khoá `AppView` vào, tiếng Việt ra. */
 export const TEN_TRANG: Partial<Record<AppView, string>> = {
   home: "Trang chủ",
-  landing: "Giới thiệu Axo",
+  landing: `Giới thiệu ${BRAND_NAME}`,
   library: "Thư viện",
   history: "Lịch sử",
   account: "Tài khoản",
   admin: "Trung tâm quản trị",
   verify: "Xác minh email",
   activate: "Kích hoạt tài khoản",
+  login: "Đăng nhập",
+  register: "Đăng ký",
+  forgot: "Quên mật khẩu",
+  reset: "Đặt lại mật khẩu",
+  shared: "Mô phỏng chia sẻ",
+  not_found: "Không tìm thấy trang",
 };
 
 export function itemsForRole(_role?: "student" | "teacher" | "admin"): Item[] {
@@ -535,11 +542,11 @@ export function TopNav() {
           id="btn-brand-home"
           className="nav-wordmark axo-logo-btn"
           onClick={goHome}
-          title="Về trang chủ Axo"
-          aria-label="Về trang chủ Axo"
+          title={`Về trang chủ ${BRAND_NAME}`}
+          aria-label={`Về trang chủ ${BRAND_NAME}`}
         >
           <IconAxoLogo size={26} />
-          <span className="nav-wordmark-text">Axo</span>
+          <span className="nav-wordmark-text">{BRAND_NAME}</span>
         </button>
       </div>
 

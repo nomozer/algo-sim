@@ -221,7 +221,7 @@ interface PersonalLibraryState {
   openSavedSimulation: (savedId: number) => Promise<OpenSavedOutcome>;
   setPendingAuthSave: (pending: PendingLibrarySave | null) => void;
   consumePendingAuthSave: () => PendingLibrarySave | null;
-  resetLibraryState: () => void;
+  resetLibraryState: (opts?: { preservePendingAuthSave?: boolean }) => void;
 }
 
 let libraryRequestGen = 0;
@@ -282,7 +282,7 @@ export const usePersonalLibraryStore = create<PersonalLibraryState>((set, get) =
     return cur;
   },
 
-  resetLibraryState: () => {
+  resetLibraryState: (opts) => {
     libraryRequestGen += 1;
     libraryFetchSeq += 1;
     libraryMutationSeq += 1;
@@ -290,21 +290,26 @@ export const usePersonalLibraryStore = create<PersonalLibraryState>((set, get) =
     activeSavedFetchCtrl = null;
     activeSavedFetchInfo = null;
     clearRegisteredPrivateIllustrations();
-    writePersistedPendingAuthSave(null);
+    const keepPending =
+      Boolean(opts?.preservePendingAuthSave) && get().pendingAuthSave?.originUserId == null;
+    if (!keepPending) {
+      writePersistedPendingAuthSave(null);
+    }
     set({
       items: [],
       status: "idle",
       hasFetched: false,
       errorMessage: null,
       pendingKeys: {},
-      pendingAuthSave: null,
+      ...(keepPending ? {} : { pendingAuthSave: null }),
     });
   },
 
   fetchSavedLibrary: async (opts) => {
     const reqGen = libraryRequestGen;
     const user = useAuthStore.getState().user;
-    if (!user) {
+    // The server keeps the personal library closed until a forced password change is completed.
+    if (!user || user.mustChangePassword) {
       set({ items: [], status: "idle", hasFetched: false, errorMessage: null });
       return;
     }

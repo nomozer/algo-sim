@@ -9,7 +9,13 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
 
 from app.accounts.policy import can_edit_construction_steps
-from app.accounts.router import Caller, _consume_auth_rate_limit, _get_user_meta_row, get_caller
+from app.accounts.router import (
+    Caller,
+    _consume_auth_rate_limit,
+    _get_user_meta_row,
+    enforce_not_in_maintenance,
+    get_caller,
+)
 
 from .service import (
     create_or_get_active_share,
@@ -121,6 +127,7 @@ def api_create_share(
 ):
     """Create or idempotently return an active read-only snapshot share link owned by the caller."""
     user = _require_share_user(caller)
+    enforce_not_in_maintenance(caller.db, user)
     _consume_auth_rate_limit("share_mutate", request, f"u:{user.id}")
     if len(raw_bytes) > MAX_SHARE_SNAPSHOT_BYTES + 32_768:
         return _json_response(
@@ -208,6 +215,7 @@ def api_read_public_share(share_id: str, request: Request, caller: Caller = Depe
 def api_revoke_share(share_id: str, request: Request, caller: Caller = Depends(get_caller)):
     """Revoke an active share link (strictly limited to its authenticated owner)."""
     user = _require_share_user(caller)
+    enforce_not_in_maintenance(caller.db, user)
     _consume_auth_rate_limit("share_mutate", request, f"u:{user.id}")
     status_kind, payload = revoke_share(caller.db, owner_user_id=user.id, share_id=share_id)
     if status_kind == "ok":

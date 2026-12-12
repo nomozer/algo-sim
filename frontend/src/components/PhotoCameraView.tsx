@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useDialogFocusTrap } from "../utils/use-dialog-focus-trap";
 import {
   IconBack,
   IconCamera,
@@ -676,7 +677,15 @@ export function PhotoCameraView({
   // Viewer & Mobile Tray state
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   const [mobileTrayOpen, setMobileTrayOpen] = useState(false);
+  const mobileTrayRef = useRef<HTMLDivElement | null>(null);
   const [traySelectedIndex, setTraySelectedIndex] = useState(0);
+  useDialogFocusTrap({
+    open: Boolean(mobileTrayOpen && photos.length > 0),
+    containerRef: mobileTrayRef,
+    onClose: () => setMobileTrayOpen(false),
+    closeOnEscape: true,
+    stopEscapePropagation: true,
+  });
   const [retakeTargetId, setRetakeTargetId] = useState<string | null>(null);
   const [zoomPercent, setZoomPercent] = useState<number>(100);
   const [panOffset, setPanOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
@@ -1843,9 +1852,11 @@ export function PhotoCameraView({
               onClick={() => setMobileTrayOpen(false)}
             />
             <div
+              ref={mobileTrayRef}
               id="photo-mobile-tray"
               className="cam-session-drawer photo-mobile-tray"
               role="dialog"
+              aria-modal="true"
               aria-label="Khay ảnh đã chụp"
             >
               <div className="cam-drawer-header">
@@ -1914,6 +1925,27 @@ export function PhotoCameraView({
                 className="tray-thumb-strip"
                 role="tablist"
                 aria-label="Chọn ảnh trong phiên chụp"
+                onKeyDown={(e) => {
+                  if (photos.length <= 1) return;
+                  let nextIdx: number | null = null;
+                  if (e.key === "ArrowRight") {
+                    nextIdx = (safeTrayIdx + 1) % photos.length;
+                  } else if (e.key === "ArrowLeft") {
+                    nextIdx = (safeTrayIdx - 1 + photos.length) % photos.length;
+                  } else if (e.key === "Home") {
+                    nextIdx = 0;
+                  } else if (e.key === "End") {
+                    nextIdx = photos.length - 1;
+                  }
+                  if (nextIdx !== null) {
+                    e.preventDefault();
+                    setTraySelectedIndex(nextIdx);
+                    const targetIdx = nextIdx;
+                    requestAnimationFrame(() =>
+                      document.getElementById(`btn-tray-open-${targetIdx + 1}`)?.focus(),
+                    );
+                  }
+                }}
               >
                 {photos.map((item, idx) => (
                   <button
@@ -1922,6 +1954,7 @@ export function PhotoCameraView({
                     id={`btn-tray-open-${idx + 1}`}
                     role="tab"
                     className="tray-thumb-btn"
+                    tabIndex={idx === safeTrayIdx ? 0 : -1}
                     aria-selected={idx === safeTrayIdx ? "true" : "false"}
                     aria-label={`Chọn ảnh thứ ${idx + 1}`}
                     onClick={() => setTraySelectedIndex(idx)}

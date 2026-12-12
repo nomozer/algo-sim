@@ -75,28 +75,32 @@ describe("Stage W + Stage AI: Unified Management Menus, Compact Responsive Densi
 
         window.__librarySaveRequests = 0;
         window.__historyDeleteRequests = 0;
+        let seededServerItems: Array<Record<string, unknown>> = [];
         const origFetch = window.fetch.bind(window);
         window.fetch = async (input, init) => {
           const url = typeof input === "string" ? input : input instanceof Request ? input.url : String(input);
           const method = (init?.method || (input instanceof Request ? input.method : "GET")).toUpperCase();
           if (url.includes("/api/history")) {
             if (method === "GET") {
+              const liveItems = historyStore.list().map((it) => ({
+                id: it.id,
+                title: it.title,
+                simulationId: it.simulationId,
+                domain: it.domain,
+                envelope: it.envelope,
+                originalInput: it.originalInput,
+                visualMode: it.visualMode,
+              }));
               return new Response(
                 JSON.stringify({
-                  items: historyStore.list().map((it) => ({
-                    id: it.id,
-                    title: it.title,
-                    simulationId: it.simulationId,
-                    domain: it.domain,
-                    envelope: it.envelope,
-                    originalInput: it.originalInput,
-                  })),
+                  items: liveItems.length > 0 ? liveItems : seededServerItems,
                 }),
                 { status: 200, headers: { "Content-Type": "application/json" } },
               );
             }
             if (method === "DELETE") {
               window.__historyDeleteRequests += 1;
+              seededServerItems = [];
             }
             return new Response(JSON.stringify({ ok: true, item: { id: "hist-menu-test-1" } }), {
               status: 200,
@@ -159,17 +163,31 @@ describe("Stage W + Stage AI: Unified Management Menus, Compact Responsive Densi
 
           const isSampleMode = mode === "sample";
           const targetEnvelope = isSampleMode ? SAMPLE_ENVELOPE : PERSONAL_ENVELOPE;
-          const hist = historyStore.record(
-            targetEnvelope,
-            isSampleMode ? SAMPLE_TEXT : "Cho hình chóp S.ABCD có SA vuông góc với đáy.",
-            isSampleMode ? SAMPLE_ID : "hist-menu-test-1",
-          );
+          const seedId = isSampleMode ? SAMPLE_ID : "hist-menu-test-1";
+          const seedText = isSampleMode ? SAMPLE_TEXT : "Cho hình chóp S.ABCD có SA vuông góc với đáy.";
+          seededServerItems = [
+            {
+              id: seedId,
+              title: isSampleMode ? SAMPLE_TITLE : targetEnvelope.title,
+              simulationId: "generic.semantic_program",
+              domain: "geometry",
+              envelope: targetEnvelope,
+              originalInput: seedText,
+              visualMode: "3d",
+            },
+          ];
 
           useAuthStore.setState({
             user: { id: 10, email: "student@axo.edu.vn", displayName: "HS Test", role: "student", mustChangePassword: false },
             resolved: true,
             authGate: null,
           });
+
+          const hist = historyStore.record(
+            targetEnvelope,
+            seedText,
+            seedId,
+          );
 
           useAppStore.setState({
             active: {

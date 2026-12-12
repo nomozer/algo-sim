@@ -350,24 +350,12 @@ describe("tương phản chữ — WCAG AA 4.5:1", () => {
    * DANH SÁCH NÀY CHỈ ĐƯỢC NGẮN ĐI. Thêm dòng = tự khai vừa tạo nợ mới.
    */
   const NO_TUONG_PHAN: Record<string, number> = {
-    /* PHÂN CÔNG GIỮA HAI PHÉP ĐO — đây là lý do cả hai cùng tồn tại.
-       Lượt Chrome W13 quét **26 bề mặt · 104 bước · 5431 phần tử có chữ** và
-       thấy 0 cặp trượt: mọi chỗ accent tô chữ mà THỰC SỰ hiện ra đã chuyển
-       sang bậc `-deep`. Bước qua timeline là thứ tìm ra 5 lỗi cuối
-       (`.hold-label`, `.loop-back.is-active`, `.acc-arrow`, nhãn nút mạng) —
-       chúng chỉ tồn tại ở TRẠNG THÁI, đo mỗi target một khung thì vô hình.
-       Nhưng vẫn còn **5 chỗ `--accent-orange` và 4 chỗ `--accent-green`** đứng
-       sau `color:` mà 104 bước đó chưa render tới. Trình duyệt nói được cái ĐÃ
-       CHỨNG MINH; dòng nợ này giữ cái CÒN CÓ THỂ XẢY RA — một đoạn chữ accent
-       mới đặt lên nền sáng sẽ trượt lại. Xoá chúng chỉ khi số dùng về 0. */
-    "--accent-orange@--canvas": 3.77,
-    "--accent-orange@--canvas-soft": 3.46,
-    "--accent-green@--canvas": 2.93,
-    "--accent-green@--canvas-soft": 2.69,
     /* `--primary` ĐẠT trên nền trắng (4.57), chỉ trượt trên thẻ nền xám ấm.
        Chỗ THẬT SỰ trượt mà Chrome bắt được — `.link-btn` "Xem thư viện" — đã
        chuyển sang `--primary-active`. Dòng này ở lại vì luật vẫn đúng: một
-       đoạn chữ `--primary` đặt MỚI lên thẻ `--canvas-soft` sẽ lại trượt. */
+       đoạn chữ `--primary` đặt MỚI lên thẻ `--canvas-soft` sẽ lại trượt.
+       (Nợ `--accent-orange` & `--accent-green` trong global.css đã trả hết
+       bằng `--accent-orange-deep` và `--accent-green-deep` ở frontend-readiness-closure.) */
     "--primary@--canvas-soft": 4.19,
   };
 

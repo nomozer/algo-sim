@@ -42,25 +42,28 @@ def _check() -> dict:
 
 def _send(to: str) -> dict:
     from app.accounts import mailer
+    from app.branding import brand_name, brand_slug
 
     if not mailer.email_available():
         return {"status": "unavailable", "readiness": _check()}
+    brand = brand_name()
+    slug = brand_slug()
     app_url = mailer.public_app_url() or ""
     text = (
-        "Đây là thư kiểm tra kênh gửi email của Axo. Không cần trả lời thư này.\n\n"
+        f"Đây là thư kiểm tra kênh gửi email của {brand}. Không cần trả lời thư này.\n\n"
         f"Ứng dụng: {app_url}"
     )
     html = (
-        "<p>Đây là thư kiểm tra kênh gửi email của Axo. Không cần trả lời thư này.</p>"
+        f"<p>Đây là thư kiểm tra kênh gửi email của {brand}. Không cần trả lời thư này.</p>"
         f"<p>Ứng dụng: {app_url}</p>"
     )
     msg = mailer.OutgoingEmail(
         to=to.strip(),
-        subject="Kiểm tra gửi email Axo",
+        subject=f"Kiểm tra gửi email {brand}",
         html=html,
         text=text,
         category="smoke_test",
-        idempotency_key=f"axo-smoke-{uuid.uuid4().hex}",
+        idempotency_key=f"{slug}-smoke-{uuid.uuid4().hex}",
     )
     result = mailer.send_email(msg)
     out = {
@@ -81,13 +84,15 @@ def _send(to: str) -> dict:
 def _status(email_id: str) -> dict:
     import httpx
 
+    from app.branding import brand_user_agent
+
     key = os.getenv("RESEND_API_KEY", "").strip()
     if not key:
         return {"status": "unavailable", "reason": "RESEND_API_KEY_MISSING"}
     try:
         resp = httpx.get(
             f"https://api.resend.com/emails/{email_id.strip()}",
-            headers={"Authorization": f"Bearer {key}", "User-Agent": "axo-backend"},
+            headers={"Authorization": f"Bearer {key}", "User-Agent": brand_user_agent()},
             timeout=httpx.Timeout(10.0, connect=5.0),
         )
     except httpx.HTTPError:

@@ -25,13 +25,42 @@ if os.getenv("ALGOSIM_DISABLE_DOTENV", "").strip() != "1":
 # sẽ đẻ ra `algosim.db` ngay tại gốc, lọt khỏi .gitignore (chỉ chặn backend/*.db)
 # và bị commit nhầm. Neo tuyệt đối: chạy từ đâu file cũng nằm đúng backend/.
 _BACKEND_DIR = Path(__file__).resolve().parent.parent.parent
-_RAW_DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite:///{_BACKEND_DIR / 'algosim.db'}").strip()
-if _RAW_DATABASE_URL.startswith("postgres://"):
-    DATABASE_URL = "postgresql+psycopg2://" + _RAW_DATABASE_URL[len("postgres://"):]
-elif _RAW_DATABASE_URL.startswith("postgresql://"):
-    DATABASE_URL = "postgresql+psycopg2://" + _RAW_DATABASE_URL[len("postgresql://"):]
-else:
-    DATABASE_URL = _RAW_DATABASE_URL
+_DEFAULT_SQLITE_PATH = _BACKEND_DIR / "algosim.db"
+
+
+def resolve_database_url(
+    raw_url: str | None,
+    *,
+    is_production: bool,
+    default_sqlite_path: Path = _DEFAULT_SQLITE_PATH,
+) -> str:
+    """Resolve and validate database connection URL; production requires non-SQLite DATABASE_URL."""
+    trimmed = raw_url.strip() if isinstance(raw_url, str) else ""
+    if not trimmed:
+        if is_production:
+            raise RuntimeError(
+                "DATABASE_URL is required when ALGOSIM_ENV=production (PostgreSQL expected; SQLite fallback disabled)."
+            )
+        return f"sqlite:///{default_sqlite_path}"
+    if trimmed.startswith("postgres://"):
+        normalized = "postgresql+psycopg2://" + trimmed[len("postgres://"):]
+    elif trimmed.startswith("postgresql://"):
+        normalized = "postgresql+psycopg2://" + trimmed[len("postgresql://"):]
+    else:
+        normalized = trimmed
+    if is_production and normalized.lower().startswith("sqlite"):
+        raise RuntimeError(
+            "SQLite DATABASE_URL is not permitted when ALGOSIM_ENV=production; configure PostgreSQL."
+        )
+    return normalized
+
+
+_IS_PRODUCTION_ENV = os.getenv("ALGOSIM_ENV", "").strip().lower() in ("production", "prod")
+DATABASE_URL = resolve_database_url(
+    os.getenv("DATABASE_URL"),
+    is_production=_IS_PRODUCTION_ENV,
+    default_sqlite_path=_DEFAULT_SQLITE_PATH,
+)
 IS_SQLITE = DATABASE_URL.startswith("sqlite")
 
 

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useAuthStore } from "../state/auth";
 import { useAppStore } from "../state/store";
+import { useDialogFocusTrap } from "../utils/use-dialog-focus-trap";
 import { PwToggleButton } from "./auth-shared";
 
 /* ── AccountSettingsModal (#user-account-settings-modal — HTML V2.7 P3–P12) ── */
@@ -28,6 +29,17 @@ export function AccountSettingsModal() {
   const [verifyNote, setVerifyNote] = useState("");
   const [verifySending, setVerifySending] = useState(false);
   const [verifyCooldown, setVerifyCooldown] = useState(0);
+  const mountedRef = useRef(true);
+  const verifySendingRef = useRef(false);
+  const profileBusyRef = useRef(false);
+  const pwBusyRef = useRef(false);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (verifyCooldown <= 0) return;
@@ -36,23 +48,31 @@ export function AccountSettingsModal() {
   }, [verifyCooldown]);
 
   const handleResendVerification = async () => {
-    if (verifySending || verifyCooldown > 0) return;
+    if (verifySending || verifySendingRef.current || verifyCooldown > 0) return;
+    verifySendingRef.current = true;
     setVerifySending(true);
-    const res = await resendVerification();
-    setVerifySending(false);
-    if (res.status === "queued") {
-      setVerifyCooldown(60);
-      setVerifyNote("Đã gửi mã xác minh. Kiểm tra hộp thư và nhấn Nhập mã xác minh.");
-    } else if (res.status === "already_verified") {
-      setVerifyCooldown(0);
-      setVerifyNote("");
-    } else if (res.status === "throttled") {
-      setVerifyCooldown(res.retryAfterSeconds ?? 60);
-      setVerifyNote(res.error ?? "Bạn vừa yêu cầu gửi thư xác minh. Vui lòng đợi một chút rồi thử lại.");
-    } else if (res.status === "unavailable") {
-      setVerifyNote("Hệ thống hiện chưa gửi được email. Vui lòng thử lại sau.");
-    } else {
-      setVerifyNote(res.error ?? "Không gửi được email xác minh.");
+    try {
+      const res = await resendVerification();
+      if (!mountedRef.current) return;
+      if (res.status === "queued") {
+        setVerifyCooldown(60);
+        setVerifyNote("Đã gửi mã xác minh. Kiểm tra hộp thư và nhấn Nhập mã xác minh.");
+      } else if (res.status === "already_verified") {
+        setVerifyCooldown(0);
+        setVerifyNote("");
+      } else if (res.status === "throttled") {
+        setVerifyCooldown(res.retryAfterSeconds ?? 60);
+        setVerifyNote(res.error ?? "Bạn vừa yêu cầu gửi thư xác minh. Vui lòng đợi một chút rồi thử lại.");
+      } else if (res.status === "unavailable") {
+        setVerifyNote("Hệ thống hiện chưa gửi được email. Vui lòng thử lại sau.");
+      } else {
+        setVerifyNote(res.error ?? "Không gửi được email xác minh.");
+      }
+    } finally {
+      verifySendingRef.current = false;
+      if (mountedRef.current) {
+        setVerifySending(false);
+      }
     }
   };
 
@@ -90,6 +110,33 @@ export function AccountSettingsModal() {
   });
 
   const gradeWrapRef = useRef<HTMLDivElement | null>(null);
+  const gradeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const modalRef = useRef<HTMLDivElement | null>(null);
+  const [focusedGradeIdx, setFocusedGradeIdx] = useState<number>(() =>
+    Math.max(0, GRADE_OPTIONS.findIndex((o) => o.value === studentGrade)),
+  );
+  const pendingGradeFocusIdxRef = useRef<number | null>(null);
+
+  useDialogFocusTrap({
+    open,
+    containerRef: modalRef,
+    closeOnEscape: false,
+  });
+
+  useEffect(() => {
+    if (!gradeMenuOpen) return;
+    const targetIdx =
+      pendingGradeFocusIdxRef.current !== null
+        ? pendingGradeFocusIdxRef.current
+        : Math.max(0, GRADE_OPTIONS.findIndex((o) => o.value === studentGrade));
+    const shouldFocus = pendingGradeFocusIdxRef.current !== null;
+    pendingGradeFocusIdxRef.current = null;
+    setFocusedGradeIdx(targetIdx);
+    if (shouldFocus) {
+      const optId = GRADE_OPTIONS[targetIdx]?.id;
+      if (optId) document.getElementById(optId)?.focus();
+    }
+  }, [gradeMenuOpen, studentGrade]);
 
   useEffect(() => {
     if (open && user) {
@@ -191,45 +238,51 @@ export function AccountSettingsModal() {
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (busy) return;
+    if (busy || profileBusyRef.current || useAuthStore.getState().busy) return;
     const trimmed = displayName.trim();
     if (!trimmed) {
       setNameError("Vui lòng nhập tên hiển thị.");
       return;
     }
     setNameError("");
-    const res = await updateProfile({
-      displayName: trimmed,
-      school: user.role === "teacher" ? teacherSchool.trim() : studentSchool.trim(),
-      ...(user.role === "student"
-        ? {
-            grade: studentGrade,
-            className: studentClass.trim(),
-          }
-        : user.role === "teacher"
+    profileBusyRef.current = true;
+    try {
+      const res = await updateProfile({
+        displayName: trimmed,
+        school: user.role === "teacher" ? teacherSchool.trim() : studentSchool.trim(),
+        ...(user.role === "student"
           ? {
-              workplace: teacherSchool.trim(),
-              subject: teacherSubject.trim(),
+              grade: studentGrade,
+              className: studentClass.trim(),
             }
-          : {}),
-    });
-    if (res.ok) {
-      setSavedExtra({
-        studentSchool: studentSchool.trim(),
-        studentGrade,
-        studentClass: studentClass.trim(),
-        teacherSchool: teacherSchool.trim(),
-        teacherSubject: teacherSubject.trim(),
+          : user.role === "teacher"
+            ? {
+                workplace: teacherSchool.trim(),
+                subject: teacherSubject.trim(),
+              }
+            : {}),
       });
-      setProfileFeedback({ tone: "", text: "Đã lưu thông tin cá nhân thành công." });
-    } else {
-      setProfileFeedback({ tone: "warn", text: res.error || "Không thể cập nhật thông tin." });
+      if (!mountedRef.current) return;
+      if (res.ok) {
+        setSavedExtra({
+          studentSchool: studentSchool.trim(),
+          studentGrade,
+          studentClass: studentClass.trim(),
+          teacherSchool: teacherSchool.trim(),
+          teacherSubject: teacherSubject.trim(),
+        });
+        setProfileFeedback({ tone: "", text: "Đã lưu thông tin cá nhân thành công." });
+      } else {
+        setProfileFeedback({ tone: "warn", text: res.error || "Không thể cập nhật thông tin." });
+      }
+    } finally {
+      profileBusyRef.current = false;
     }
   };
 
   const handleSavePassword = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (busy) return;
+    if (busy || pwBusyRef.current || useAuthStore.getState().busy) return;
     if (!currentPw) {
       setPwFeedback({ tone: "warn", text: "Vui lòng nhập mật khẩu hiện tại." });
       return;
@@ -242,19 +295,26 @@ export function AccountSettingsModal() {
       setPwFeedback({ tone: "warn", text: "Xác nhận mật khẩu mới không khớp." });
       return;
     }
-    const res = await changePassword(currentPw, newPw);
-    if (res.ok) {
-      setCurrentPw("");
-      setNewPw("");
-      setConfirmPw("");
-      setPwFeedback({ tone: "", text: "Đã đổi mật khẩu thành công." });
-    } else {
-      setPwFeedback({ tone: "warn", text: res.error || "Không thể đổi mật khẩu." });
+    pwBusyRef.current = true;
+    try {
+      const res = await changePassword(currentPw, newPw);
+      if (!mountedRef.current) return;
+      if (res.ok) {
+        setCurrentPw("");
+        setNewPw("");
+        setConfirmPw("");
+        setPwFeedback({ tone: "", text: "Đã đổi mật khẩu thành công." });
+      } else {
+        setPwFeedback({ tone: "warn", text: res.error || "Không thể đổi mật khẩu." });
+      }
+    } finally {
+      pwBusyRef.current = false;
     }
   };
 
   return (
     <div
+      ref={modalRef}
       className={`axo-modal-backdrop${open ? " open" : ""}`}
       id="user-account-settings-modal"
       role="dialog"
@@ -290,6 +350,23 @@ export function AccountSettingsModal() {
           id="user-account-settings-tabs"
           role="tablist"
           aria-label="Danh mục cài đặt tài khoản"
+          onKeyDown={(e) => {
+            if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+              e.preventDefault();
+              const nextTab = tab === "profile" ? "security" : "profile";
+              openAccountModal(nextTab);
+              const nextBtnId = nextTab === "profile" ? "tab-btn-acc-profile" : "tab-btn-acc-security";
+              requestAnimationFrame(() => document.getElementById(nextBtnId)?.focus());
+            } else if (e.key === "Home") {
+              e.preventDefault();
+              openAccountModal("profile");
+              requestAnimationFrame(() => document.getElementById("tab-btn-acc-profile")?.focus());
+            } else if (e.key === "End") {
+              e.preventDefault();
+              openAccountModal("security");
+              requestAnimationFrame(() => document.getElementById("tab-btn-acc-security")?.focus());
+            }
+          }}
         >
           <button
             type="button"
@@ -506,6 +583,7 @@ export function AccountSettingsModal() {
                       >
                         <input type="hidden" id="acc-student-grade-select" value={studentGrade} />
                         <button
+                          ref={gradeBtnRef}
                           type="button"
                           className="axo-custom-select-trigger"
                           id="btn-acc-student-grade-trigger"
@@ -514,7 +592,40 @@ export function AccountSettingsModal() {
                           aria-expanded={gradeMenuOpen}
                           aria-labelledby="lbl-acc-student-grade"
                           aria-controls="menu-acc-student-grade"
+                          aria-activedescendant={gradeMenuOpen ? GRADE_OPTIONS[focusedGradeIdx]?.id : undefined}
                           onClick={() => setGradeMenuOpen((v) => !v)}
+                          onKeyDown={(e) => {
+                            const focusOption = (nextIdx: number) => {
+                              setFocusedGradeIdx(nextIdx);
+                              const optId = GRADE_OPTIONS[nextIdx]?.id;
+                              if (optId) {
+                                requestAnimationFrame(() => document.getElementById(optId)?.focus());
+                              }
+                            };
+                            if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+                              e.preventDefault();
+                              if (!gradeMenuOpen) {
+                                const startIdx = Math.max(0, GRADE_OPTIONS.findIndex((o) => o.value === studentGrade));
+                                pendingGradeFocusIdxRef.current = startIdx;
+                                setGradeMenuOpen(true);
+                              } else {
+                                const delta = e.key === "ArrowDown" ? 1 : -1;
+                                const nextIdx = (focusedGradeIdx + delta + GRADE_OPTIONS.length) % GRADE_OPTIONS.length;
+                                focusOption(nextIdx);
+                              }
+                            } else if (e.key === "Home" && gradeMenuOpen) {
+                              e.preventDefault();
+                              focusOption(0);
+                            } else if (e.key === "End" && gradeMenuOpen) {
+                              e.preventDefault();
+                              focusOption(GRADE_OPTIONS.length - 1);
+                            } else if (e.key === "Escape" && gradeMenuOpen) {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              setGradeMenuOpen(false);
+                              gradeBtnRef.current?.focus();
+                            }
+                          }}
                         >
                           <span
                             className={`axo-custom-select-value${!studentGrade ? " is-placeholder" : ""}`}
@@ -532,8 +643,33 @@ export function AccountSettingsModal() {
                           role="listbox"
                           tabIndex={-1}
                           aria-labelledby="lbl-acc-student-grade"
+                          onKeyDown={(e) => {
+                            const moveFocus = (nextIdx: number) => {
+                              setFocusedGradeIdx(nextIdx);
+                              const optId = GRADE_OPTIONS[nextIdx]?.id;
+                              if (optId) document.getElementById(optId)?.focus();
+                            };
+                            if (e.key === "ArrowDown") {
+                              e.preventDefault();
+                              moveFocus((focusedGradeIdx + 1) % GRADE_OPTIONS.length);
+                            } else if (e.key === "ArrowUp") {
+                              e.preventDefault();
+                              moveFocus((focusedGradeIdx - 1 + GRADE_OPTIONS.length) % GRADE_OPTIONS.length);
+                            } else if (e.key === "Home") {
+                              e.preventDefault();
+                              moveFocus(0);
+                            } else if (e.key === "End") {
+                              e.preventDefault();
+                              moveFocus(GRADE_OPTIONS.length - 1);
+                            } else if (e.key === "Escape") {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              setGradeMenuOpen(false);
+                              gradeBtnRef.current?.focus();
+                            }
+                          }}
                         >
-                          {GRADE_OPTIONS.map((opt) => {
+                          {GRADE_OPTIONS.map((opt, idx) => {
                             const selected = studentGrade === opt.value;
                             return (
                               <div
@@ -541,6 +677,7 @@ export function AccountSettingsModal() {
                                 className={`axo-custom-select-option${selected ? " is-selected" : ""}`}
                                 id={opt.id}
                                 role="option"
+                                tabIndex={gradeMenuOpen && focusedGradeIdx === idx ? 0 : -1}
                                 data-select-value={opt.value}
                                 data-select-label={opt.label}
                                 data-is-placeholder={opt.isPlaceholder ? "true" : undefined}
@@ -548,6 +685,15 @@ export function AccountSettingsModal() {
                                 onClick={() => {
                                   setStudentGrade(opt.value);
                                   setGradeMenuOpen(false);
+                                  requestAnimationFrame(() => gradeBtnRef.current?.focus());
+                                }}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter" || e.key === " ") {
+                                    e.preventDefault();
+                                    setStudentGrade(opt.value);
+                                    setGradeMenuOpen(false);
+                                    requestAnimationFrame(() => gradeBtnRef.current?.focus());
+                                  }
                                 }}
                               >
                                 <div className="axo-opt-row">

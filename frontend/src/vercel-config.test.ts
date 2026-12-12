@@ -34,8 +34,10 @@ function compileVercelSourcePattern(source: string): RegExp {
   return new RegExp(`^${source}$`);
 }
 
-function findNestedCapturingGroup(source: string): string | null {
-  // Vercel's @vercel/routing-utils rejects nested unnamed capturing groups `(...)` inside an outer `(...)`.
+function validateVercelRouteSource(source: string): string | null {
+  // Mirrors @vercel/routing-utils (path-to-regexp@6.x):
+  // 1) A top-level group cannot start with "?" (e.g. `/(?:a|b)` throws `Pattern cannot start with "?"`).
+  // 2) Nested unnamed capturing groups `(...)` inside an outer `(...)` are rejected.
   const stack: Array<{ capturing: boolean }> = [];
   let inCharClass = false;
   for (let i = 0; i < source.length; i += 1) {
@@ -54,6 +56,9 @@ function findNestedCapturingGroup(source: string): string | null {
     }
     if (ch === "(") {
       const next = source[i + 1];
+      if (stack.length === 0 && next === "?") {
+        return `Pattern cannot start with "?" at index ${i} in "${source}" (wrap non-capturing "(?:...)" or lookahead "(?!...)" inside an outer "(...)" parameter group)`;
+      }
       const capturing = next !== "?";
       if (capturing && stack.some((entry) => entry.capturing)) {
         return `Nested capturing group at index ${i} in "${source}" (use non-capturing "(?:...)" inside outer groups)`;
@@ -81,7 +86,8 @@ describe("Vercel production deployment configuration & SPA routing contract", ()
     expect(cfg.outputDirectory).toBe("dist");
     expect(raw).not.toContain("localhost");
     expect(raw).not.toContain("127.0.0.1");
-    expect(raw).not.toMatch(/GEMINI_API_KEY|SECRET|PASSWORD|TOKEN/i);
+    const scrubbedForSecretCheck = raw.replace(/(?:forgot|reset)-password/gi, "");
+    expect(scrubbedForSecretCheck).not.toMatch(/GEMINI_API_KEY|SECRET|PASSWORD|TOKEN/i);
   });
 
   it("rewrites valid and unknown SPA routes to /index.html while excluding /api, /assets, and static file extensions", () => {
@@ -89,7 +95,7 @@ describe("Vercel production deployment configuration & SPA routing contract", ()
     expect(cfg.rewrites).toHaveLength(1);
     const spaRewrite = cfg.rewrites![0]!;
     expect(spaRewrite.destination).toBe("/index.html");
-    expect(findNestedCapturingGroup(spaRewrite.source)).toBeNull();
+    expect(validateVercelRouteSource(spaRewrite.source)).toBeNull();
 
     const matcher = compileVercelSourcePattern(spaRewrite.source);
     const expectedSpaPaths = [
@@ -135,6 +141,8 @@ describe("Vercel production deployment configuration & SPA routing contract", ()
       "/favicon.svg",
       "/favicon-32x32.png",
       "/robots.txt",
+      "/sitemap.xml",
+      "/og-image.png",
       "/manifest.json",
     ];
     for (const p of excludedPaths) {
@@ -146,10 +154,11 @@ describe("Vercel production deployment configuration & SPA routing contract", ()
     const cfg = loadVercelConfig();
     const rules = cfg.headers ?? [];
     for (const rule of rules) {
-      expect(findNestedCapturingGroup(rule.source)).toBeNull();
+      expect(validateVercelRouteSource(rule.source)).toBeNull();
     }
-    expect(findNestedCapturingGroup("/assets/([^/]+-[A-Za-z0-9_-]{8}\\.(js|mjs|css))")).not.toBeNull();
-    expect(findNestedCapturingGroup("/assets/([^/]+-[A-Za-z0-9_-]{8}\\.(?:js|mjs|css))")).toBeNull();
+    expect(validateVercelRouteSource("/(?:app|login)(?:/.*)?")).not.toBeNull();
+    expect(validateVercelRouteSource("/assets/([^/]+-[A-Za-z0-9_-]{8}\\.(js|mjs|css))")).not.toBeNull();
+    expect(validateVercelRouteSource("/assets/([^/]+-[A-Za-z0-9_-]{8}\\.(?:js|mjs|css))")).toBeNull();
 
     const globalRule = rules.find((r) => r.source === "/(.*)");
     expect(globalRule).toBeDefined();
@@ -158,6 +167,59 @@ describe("Vercel production deployment configuration & SPA routing contract", ()
     expect(globalHeaderMap.get("x-frame-options")).toBe("DENY");
     expect(globalHeaderMap.get("referrer-policy")).toBe("strict-origin-when-cross-origin");
     expect(globalHeaderMap.get("permissions-policy")).toContain("camera=(self)");
+    expect(globalHeaderMap.get("permissions-policy")).not.toContain("display-capture=()");
+    expect(globalHeaderMap.get("strict-transport-security")).toBe("max-age=31536000");
+
+    const csp = globalHeaderMap.get("content-security-policy") ?? "";
+    expect(csp).toContain("default-src 'self'");
+    expect(csp).toContain("script-src 'self'");
+    expect(csp).not.toContain("'unsafe-eval'");
+    expect(csp).not.toMatch(/script-src[^;]*'unsafe-inline'/);
+    expect(csp).toContain("worker-src 'self' blob:");
+    expect(csp).toContain("child-src 'self' blob:");
+    expect(csp).toContain("style-src 'self' 'unsafe-inline'");
+    expect(csp).toContain("img-src 'self' data: blob:");
+    expect(csp).toContain("font-src 'self' data:");
+    expect(csp).toContain("media-src 'self' blob: mediastream:");
+    expect(csp).toContain("connect-src 'self'");
+    expect(csp).toContain("object-src 'none'");
+    expect(csp).toContain("base-uri 'self'");
+    expect(csp).toContain("form-action 'self'");
+    expect(csp).toContain("frame-ancestors 'none'");
+    expect(csp).toContain("upgrade-insecure-requests");
+
+    const noindexRule = rules.find((r) =>
+      r.headers.some((h) => h.key.toLowerCase() === "x-robots-tag" && h.value === "noindex, nofollow"),
+    );
+    expect(noindexRule).toBeDefined();
+    const noindexMatcher = compileVercelSourcePattern(noindexRule!.source);
+    for (const p of [
+      "/app",
+      "/workspace",
+      "/login",
+      "/register",
+      "/forgot",
+      "/forgot-password",
+      "/reset",
+      "/reset-password",
+      "/verify-email",
+      "/activate",
+      "/admin",
+      "/account",
+      "/history",
+      "/s/abc123",
+      "/share/abc",
+    ]) {
+      expect(noindexMatcher.test(p), `X-Robots-Tag must match private route ${p}`).toBe(true);
+    }
+    for (const p of [
+      "/",
+      "/about",
+      "/library",
+      "/simulation/pyramid-three-point-section",
+    ]) {
+      expect(noindexMatcher.test(p), `X-Robots-Tag must NOT match public route ${p}`).toBe(false);
+    }
 
     const htmlRule = rules.find((r) => r.source === "/index.html");
     expect(htmlRule).toBeDefined();

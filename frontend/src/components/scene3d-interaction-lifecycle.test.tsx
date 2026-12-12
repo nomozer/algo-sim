@@ -126,6 +126,7 @@ describe("Scene3D interactive exploration lifecycle & shortcut isolation", () =>
         define: {
           "process.env.NODE_ENV": '"development"',
           "import.meta.hot": "undefined",
+          "__AXO_DEV_DIAGNOSTICS__": "true",
         },
       });
 
@@ -373,7 +374,7 @@ describe("Scene3D interactive exploration lifecycle & shortcut isolation", () =>
         jsx: "automatic",
         write: false,
         outdir: path.join(frontendRoot, "dist-test-harness"),
-        define: { "process.env.NODE_ENV": '"production"' },
+        define: { "process.env.NODE_ENV": '"production"', "__AXO_DEV_DIAGNOSTICS__": "true" },
       });
 
       const files = new Map<string, { body: Uint8Array; ct: string }>();

@@ -373,8 +373,9 @@ export async function fetchStepEditSessionState(
         [AXO_CLIENT_SESSION_HEADER]: getOrCreateAxoClientSessionToken(),
       },
     });
-    if (!res.ok) return null;
+    if (signal?.aborted || !res.ok) return null;
     const data = await res.json();
+    if (signal?.aborted) return null;
     const serverSeq = syncServerClientSeqWatermark(sessionId, data?.latest_client_seq);
     if (!data?.found) return null;
     if (data.dependency_summary && data.dependency_summary.cycle_detected !== false && Number(data.revision_count || 0) > 0) {
@@ -738,6 +739,7 @@ export async function submitConstructionStepEdit(params: {
 }
 
 export function clearAllPersistedStepEditStates(): void {
+  nextSubmitSeq = 0;
   sessionSeqWatermarks.clear();
   pendingRetryKeys.clear();
   for (const [, entry] of inFlightSessions) {
@@ -760,6 +762,7 @@ export function clearAllPersistedStepEditStates(): void {
       ls.removeItem(k);
     }
     ls.removeItem(CLIENT_SEQ_STORAGE_KEY);
+    ls.removeItem(CLIENT_TOKEN_STORAGE_KEY);
   } catch {
     /* ignore storage errors */
   }

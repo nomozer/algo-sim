@@ -29,6 +29,20 @@ _SALT_BYTES = 16
 #: Mật khẩu ngắn hơn mức này bị từ chối ngay ở tầng miền, không đợi UI.
 MIN_PASSWORD_LENGTH = 8
 MAX_PASSWORD_LENGTH = 128
+_DUMMY_SALT = b"algosim-dummy-timing-salt-v1"
+_DUMMY_DIGEST = b"\x00" * 32
+
+
+def dummy_verify_password(password: str = "") -> None:
+    """Thực thi cùng chi phí PBKDF2-HMAC-SHA256 khi tài khoản không tồn tại hoặc hash hỏng.
+
+    Đọc `DEFAULT_ITERATIONS` tại thời điểm gọi giống `hash_password` để giữ hành vi
+    monkeypatch `DEFAULT_ITERATIONS = 1_000` trong test nhanh, đồng thời khớp đúng
+    chi phí `600_000` vòng trong production (F-02).
+    """
+    sample = password[:MAX_PASSWORD_LENGTH] if isinstance(password, str) and password else "dummy"
+    digest = hashlib.pbkdf2_hmac("sha256", sample.encode("utf-8"), _DUMMY_SALT, DEFAULT_ITERATIONS)
+    hmac.compare_digest(digest, _DUMMY_DIGEST)
 
 
 class WeakPasswordError(ValueError):
@@ -80,18 +94,24 @@ def verify_password(password: str, stored: str) -> bool:
     Fail-closed và im lặng có chủ đích: một exception khác nhau giữa "tài khoản
     không tồn tại" và "hash hỏng" là một kênh phân biệt tài khoản.
     """
+    if not isinstance(password, str) or len(password) > MAX_PASSWORD_LENGTH:
+        return False
     if not isinstance(stored, str):
+        dummy_verify_password(password)
         return False
     parts = stored.split("$")
     if len(parts) != 4 or parts[0] != ALGORITHM:
+        dummy_verify_password(password)
         return False
     try:
         iterations = int(parts[1])
         salt = bytes.fromhex(parts[2])
         expected = bytes.fromhex(parts[3])
     except (ValueError, TypeError):
+        dummy_verify_password(password)
         return False
     if iterations <= 0:
+        dummy_verify_password(password)
         return False
     digest = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, iterations)
     # constant-time: so bằng `==` rò rỉ độ dài tiền tố khớp qua thời gian chạy.

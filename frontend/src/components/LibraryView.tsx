@@ -277,6 +277,17 @@ export function LibraryView({
   );
   const [menuOpen, setMenuOpen] = useState(initialCategoryMenuOpen);
   const dropdownWrapRef = useRef<HTMLDivElement>(null);
+  const categoryBtnRef = useRef<HTMLButtonElement>(null);
+  const categoryMenuRef = useRef<HTMLDivElement>(null);
+  const pendingMenuFocusIndexRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!menuOpen || pendingMenuFocusIndexRef.current === null) return;
+    const idx = pendingMenuFocusIndexRef.current;
+    pendingMenuFocusIndexRef.current = null;
+    const items = categoryMenuRef.current?.querySelectorAll<HTMLButtonElement>('[role="option"]');
+    items?.[idx]?.focus();
+  }, [menuOpen]);
   const containerRef = useRef<HTMLDivElement>(null);
   const samplesTabRef = useRef<HTMLButtonElement>(null);
   const savedTabRef = useRef<HTMLButtonElement>(null);
@@ -391,7 +402,10 @@ export function LibraryView({
       }
     };
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMenuOpen(false);
+      if (e.key === "Escape") {
+        setMenuOpen(false);
+        requestAnimationFrame(() => categoryBtnRef.current?.focus());
+      }
     };
     document.addEventListener("mousedown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
@@ -798,6 +812,7 @@ export function LibraryView({
             ref={dropdownWrapRef}
           >
           <button
+            ref={categoryBtnRef}
             type="button"
             className={`btn-lib-cat-dropdown lib-cat-dropdown-btn${menuOpen ? " is-open" : ""}`}
             id="btn-library-category-dropdown"
@@ -805,6 +820,22 @@ export function LibraryView({
             aria-expanded={menuOpen}
             aria-controls="library-category-menu"
             onClick={() => setMenuOpen((v) => !v)}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+                e.preventDefault();
+                const targetIdx =
+                  e.key === "ArrowUp"
+                    ? LIBRARY_CATEGORY_ORDER.length - 1
+                    : Math.max(0, LIBRARY_CATEGORY_ORDER.indexOf(activeCat));
+                if (!menuOpen) {
+                  pendingMenuFocusIndexRef.current = targetIdx;
+                  setMenuOpen(true);
+                } else {
+                  const items = categoryMenuRef.current?.querySelectorAll<HTMLButtonElement>('[role="option"]');
+                  items?.[targetIdx]?.focus();
+                }
+              }
+            }}
           >
             <span className="btn-lib-cat-left lib-cat-btn-label" id="library-category-btn-label">
               {activeCat !== "all" ? (
@@ -833,10 +864,36 @@ export function LibraryView({
           </button>
 
           <div
+            ref={categoryMenuRef}
             className={`lib-cat-dropdown-menu${menuOpen ? " open" : ""}`}
             id="library-category-menu"
             role="listbox"
             aria-label="Lọc theo loại hình học"
+            onKeyDown={(e) => {
+              const items = Array.from(
+                categoryMenuRef.current?.querySelectorAll<HTMLButtonElement>('[role="option"]') ?? [],
+              );
+              if (items.length === 0) return;
+              const currentIdx = items.findIndex((el) => el === document.activeElement);
+              if (e.key === "ArrowDown") {
+                e.preventDefault();
+                items[(currentIdx + 1) % items.length]?.focus();
+              } else if (e.key === "ArrowUp") {
+                e.preventDefault();
+                items[(currentIdx - 1 + items.length) % items.length]?.focus();
+              } else if (e.key === "Home") {
+                e.preventDefault();
+                items[0]?.focus();
+              } else if (e.key === "End") {
+                e.preventDefault();
+                items[items.length - 1]?.focus();
+              } else if (e.key === "Escape") {
+                e.preventDefault();
+                e.stopPropagation();
+                setMenuOpen(false);
+                categoryBtnRef.current?.focus();
+              }
+            }}
           >
             {LIBRARY_CATEGORY_ORDER.map((cat) => {
               const isSelected = activeCat === cat;
@@ -848,11 +905,13 @@ export function LibraryView({
                   type="button"
                   role="option"
                   aria-selected={isSelected}
+                  tabIndex={menuOpen ? 0 : -1}
                   className={`lib-cat-menu-item${isSelected ? " active" : ""}`}
                   data-lib-cat={cat}
                   onClick={() => {
                     setActiveCat(cat);
                     setMenuOpen(false);
+                    requestAnimationFrame(() => categoryBtnRef.current?.focus());
                   }}
                 >
                   <span className="lib-cat-menu-item-left">
@@ -934,6 +993,7 @@ export function LibraryView({
                     data-canonical-slug={entry.slug}
                     role="button"
                     tabIndex={0}
+                    aria-label={`Mở mô phỏng ${entry.title}`}
                     onMouseEnter={() => preloadSampleGroup(entry.id)}
                     onFocus={() => preloadSampleGroup(entry.id)}
                     onClick={() => openSample(entry)}

@@ -110,9 +110,14 @@ def test_analysis_replay_uses_the_current_answer_permission(api, pipeline):  # n
         db.get(User, user_id).role = Role.STUDENT.value
         db.commit()
     student = _post(api, K1)
-    assert student.status_code == 200 and student.headers["idempotent-replayed"] == "true"
+    # Product Security F-12 scopes idempotency by session + user + role, so a role change never replays the
+    # teacher's stored response: the attempt re-runs under the student scope (same usage-ledger attempt, no
+    # second charge) and the answer projection still applies to the current role.
+    assert student.status_code == 200
     assert student.json()["audience"] == "student"
     assert not student.json()["route_d"].get("answers")
+    with main_mod.SessionLocal() as db:
+        assert db.get(UserAccountMeta, user_id).used_today == 1
 
     with main_mod.SessionLocal() as db:
         db.get(User, user_id).role = Role.TEACHER.value
@@ -133,7 +138,7 @@ def test_analysis_replay_uses_the_current_answer_permission(api, pipeline):  # n
     signed_out = _post(api, K1)
     assert signed_out.status_code == 401 and signed_out.json()["reason_code"] == "session_required"
     assert service.SESSION_COOKIE in signed_out.cookies
-    assert pipeline["calls"] == 1
+    assert pipeline["calls"] == 2   # teacher run + one re-run under the student scope; the restored teacher replays
 
 
 def test_replay_is_served_even_after_the_trial_gate_would_now_close(api, pipeline):  # noqa: F811

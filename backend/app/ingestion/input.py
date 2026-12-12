@@ -11,6 +11,8 @@ from __future__ import annotations
 import base64
 import binascii
 
+from app.ingestion.admission import run_bounded_ingestion
+
 # ── Giới hạn ──────────────────────────────────────────────────
 # Giới hạn và phép kiểm ẢNH không nằm ở đây nữa: thẩm quyền duy nhất là
 # `app/ingestion/image.py` (PHOTO_PROBLEM_TO_SCENE_END_TO_END, 2026-09-13).
@@ -37,8 +39,16 @@ class IngestError(Exception):
 
 
 def _decode_base64(content: str, limit: int, what: str) -> bytes:
+    if not isinstance(content, str):
+        raise IngestError(f"{what} rỗng.")
+    clean = content.strip()
+    if not clean:
+        raise IngestError(f"{what} rỗng.")
+    max_b64_len = ((limit * 4) // 3) + 8
+    if len(clean) > max_b64_len:
+        raise IngestError(f"{what} quá lớn (tối đa {limit // (1024 * 1024)}MB).")
     try:
-        raw = base64.b64decode(content, validate=True)
+        raw = base64.b64decode(clean, validate=True)
     except (binascii.Error, ValueError):
         raise IngestError(f"{what} không phải dữ liệu base64 hợp lệ.")
     if len(raw) == 0:
@@ -98,6 +108,8 @@ async def ingest_to_text(
     Ném IngestError (→ 400) khi input sai; cần api_key riêng cho image.
     """
     if input_type == "text":
+        if len(content) > MAX_TEXT_CHARS + 2048:
+            raise IngestError(f"Đề bài quá dài (tối đa {MAX_TEXT_CHARS} ký tự).")
         text = content.strip()
         if len(text) > MAX_TEXT_CHARS:
             raise IngestError(f"Đề bài quá dài (tối đa {MAX_TEXT_CHARS} ký tự).")
@@ -114,8 +126,8 @@ async def ingest_to_text(
         return f"Đoạn chương trình{name} cần phân tích:\n```{lang}\n{code}\n```"
 
     if input_type == "document":
-        raw = _decode_base64(content, MAX_DOCX_BYTES, "File tài liệu")
-        return _extract_docx_text(raw)
+        raw = await run_bounded_ingestion(_decode_base64, content, MAX_DOCX_BYTES, "File tài liệu")
+        return await run_bounded_ingestion(_extract_docx_text, raw)
 
     if input_type == "image":
         from app.ingestion.image import ImageRejected, decode_image_base64, normalize_image

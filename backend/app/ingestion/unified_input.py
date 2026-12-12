@@ -19,6 +19,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from typing import Any, Literal
 
+from app.ingestion.admission import run_bounded_ingestion
 from app.ingestion.document_reader import (
     InputPrepareRejected,
     TextProblemCandidate,
@@ -540,11 +541,8 @@ async def _process_normalized_visual_page(
     if band_sel is not None:
         region_sel_id = band_sel[0]          # the band lives inside this region (None: the page as the detector kept it)
 
-    # OCR and region detection are seconds of blocking work: off the event loop, so other requests (and their SQLite
-    # transactions) keep being served while one image is read (run `local-semantic-source-gate-reliability`).
-    from starlette.concurrency import run_in_threadpool
-
-    region_res: RegionDetectionResult = await run_in_threadpool(
+    # OCR and region detection are seconds of blocking work: off the event loop under bounded admission (§9.3).
+    region_res: RegionDetectionResult = await run_bounded_ingestion(
         detect_problem_regions,
         norm_img,
         target_problem_index=directive.target_problem_index,
@@ -597,7 +595,7 @@ async def _process_normalized_visual_page(
     from app.ingestion.local_ocr_route import estimate_problem_signals
 
     if region_res.ambiguous_multi_problem and len(region_res.candidates) >= 2 and not selected_candidate_id:
-        page_sig = await run_in_threadpool(estimate_problem_signals, region_res.full_image.data)
+        page_sig = await run_bounded_ingestion(estimate_problem_signals, region_res.full_image.data)
         n_headers = page_sig["headers"] if page_sig else None
         if page_sig is not None and n_headers <= 1 and page_sig["option_groups"] <= 1:
             split_overruled = True
@@ -611,12 +609,20 @@ async def _process_normalized_visual_page(
         )
         # (semantic-failure-safe-image-segmentation) when the page shows ≥ 2 stacked option groups, one band per group IS
         # one problem with its own options; the detector's blocks may part a problem's text from its figure — offer bands
-        prep_sig = await run_in_threadpool(estimate_problem_signals, region_res.prepared_image.data)
+        prep_sig = await run_bounded_ingestion(estimate_problem_signals, region_res.prepared_image.data)
         if prep_sig and prep_sig["option_groups"] >= 2 and prep_sig.get("bands") and directive.target_problem_number is None:
+            band_items = await run_bounded_ingestion(
+                _band_candidates,
+                region_res,
+                prep_sig["bands"],
+                None,
+                id_prefix=id_prefix,
+                page_number=page_number,
+            )
             return UnifiedPrepareOutcome(
                 status="needs_selection", source_kind=source_kind, reason_code="MULTIPLE_PROBLEMS_DETECTED",
                 learner_message=f"Ảnh có {len(prep_sig['bands'])} bài toán. Em chạm chọn bài muốn dựng nhé.",
-                candidates=_band_candidates(region_res, prep_sig["bands"], None, id_prefix=id_prefix, page_number=page_number),
+                candidates=band_items,
                 provenance={**prov_common, "region_state": "MULTIPLE_PROBLEM_CANDIDATES", "option_groups": prep_sig["option_groups"],
                             "detector_candidates": len(region_res.candidates)},
                 metrics={"vlm_calls": 0, "used_vlm": False, "raw_input_bytes": raw_input_bytes, "vlm_payload_bytes": 0,
@@ -646,7 +652,7 @@ async def _process_normalized_visual_page(
     #    is recomputed deterministically from the same image and the same cached OCR.
     sig = None
     if band_sel is not None or not (region_res.ambiguous_multi_problem and not split_overruled and len(region_res.candidates) >= 2):
-        sig = await run_in_threadpool(estimate_problem_signals, region_res.prepared_image.data)
+        sig = await run_bounded_ingestion(estimate_problem_signals, region_res.prepared_image.data)
     if band_sel is not None:
         bands = (sig or {}).get("bands") or ()
         if not 1 <= band_sel[1] <= len(bands):
@@ -656,18 +662,25 @@ async def _process_normalized_visual_page(
                 candidates=(), provenance={**prov_common, "region_state": "AMBIGUOUS_PROBLEM_BOUNDARIES"},
                 metrics={"vlm_calls": 0, "used_vlm": False, "raw_input_bytes": raw_input_bytes, "vlm_payload_bytes": 0,
                          "uncropped_baseline_bytes": uncropped_bytes, "processing_ms": round((time.perf_counter() - t0) * 1000.0, 2)})
-        region_res = _crop_to_band(region_res, bands[band_sel[1] - 1])
+        region_res = await run_bounded_ingestion(_crop_to_band, region_res, bands[band_sel[1] - 1])
         prov_common["region_state"] = "SINGLE_PROBLEM_CONFIRMED"
         prov_common["selected_band"] = {"index": band_sel[1], "of": len(bands)}
     elif sig is not None and sig["option_groups"] >= 2:
         bands = sig.get("bands")
         state = "MULTIPLE_PROBLEM_CANDIDATES" if bands else "AMBIGUOUS_PROBLEM_BOUNDARIES"
+        band_cands = (
+            await run_bounded_ingestion(
+                _band_candidates, region_res, bands, region_sel_id, id_prefix=id_prefix, page_number=page_number
+            )
+            if bands
+            else ()
+        )
         return UnifiedPrepareOutcome(
             status="needs_selection", source_kind=source_kind,
             reason_code="MULTIPLE_PROBLEMS_DETECTED" if bands else "AMBIGUOUS_PROBLEM_BOUNDARIES",
             learner_message=(f"Ảnh có {len(bands)} bài toán. Em chạm chọn bài muốn dựng nhé." if bands else
                              "Ảnh có nhiều bài toán nằm cạnh nhau. Em chụp lại sát bài cần dựng nhé."),
-            candidates=_band_candidates(region_res, bands, region_sel_id, id_prefix=id_prefix, page_number=page_number) if bands else (),
+            candidates=band_cands,
             provenance={**prov_common, "region_state": state, "option_groups": sig["option_groups"]},
             metrics={"vlm_calls": 0, "used_vlm": False, "raw_input_bytes": raw_input_bytes, "vlm_payload_bytes": 0,
                      "uncropped_baseline_bytes": uncropped_bytes, "processing_ms": round((time.perf_counter() - t0) * 1000.0, 2)})
@@ -678,14 +691,15 @@ async def _process_normalized_visual_page(
     from app.ingestion.local_ocr_route import run_local_ocr_route
 
     vision_allowed = (not local_only) and os.getenv("ALLOW_LIVE_AI") != "0" and bool(api_key)
-    local_rec = await run_in_threadpool(run_local_ocr_route, region_res.prepared_image.data, region_res.prepared_figure_bboxes())
+    local_rec = await run_bounded_ingestion(run_local_ocr_route, region_res.prepared_image.data, region_res.prepared_figure_bboxes())
     if local_rec is not None:
         if local_rec.get("ok"):
             from app.ingestion.local_ocr_route import summarize_for_provenance
 
             prov_common["local_ocr"] = summarize_for_provenance(local_rec)
             if local_rec.get("extraction_verified") or not vision_allowed:
-                return _local_ocr_outcome(
+                return await run_bounded_ingestion(
+                    _local_ocr_outcome,
                     local_rec,
                     region_res,
                     directive,
@@ -952,8 +966,10 @@ async def _prepare_single_attachment(
     if predecoded is not None:
         raw, kind, actual_mime = predecoded
     else:
-        raw = decode_attachment_base64(content)
-        kind, actual_mime = sniff_input_file_kind(raw, declared_mime, filename)
+        raw = await run_bounded_ingestion(decode_attachment_base64, content)
+        kind, actual_mime = await run_bounded_ingestion(
+            sniff_input_file_kind, raw, declared_mime, filename
+        )
     raw_len = len(raw)
     directive = parse_user_composer_instruction(user_text)
 
@@ -966,7 +982,7 @@ async def _prepare_single_attachment(
             norm = prenormalized_image
         else:
             try:
-                norm = normalize_image(raw, actual_mime)
+                norm = await run_bounded_ingestion(normalize_image, raw, actual_mime)
             except ImageRejected as err:
                 raise InputPrepareRejected(err.code, str(err)) from err
         return await _process_normalized_visual_page(
@@ -998,7 +1014,9 @@ async def _prepare_single_attachment(
                 if p_head[1:].isdigit():
                     chosen_scan_page = int(p_head[1:])
 
-        pdf_info = extract_pdf_structured(raw, target_page=chosen_scan_page)
+        pdf_info = await run_bounded_ingestion(
+            extract_pdf_structured, raw, target_page=chosen_scan_page
+        )
         text_pages = [p for p in pdf_info.pages if p.kind == "text"]
         scan_pages = [p for p in pdf_info.pages if p.kind == "scanned"]
 
@@ -1121,7 +1139,9 @@ async def _prepare_single_attachment(
             )
 
         target_sp = scan_pages[0]
-        page_img = render_pdf_page_normalized(raw, target_sp.page_number)
+        page_img = await run_bounded_ingestion(
+            render_pdf_page_normalized, raw, target_sp.page_number
+        )
         return await _process_normalized_visual_page(
             page_img,
             directive,
@@ -1141,7 +1161,7 @@ async def _prepare_single_attachment(
         )
 
     # ── NHÁNH D: DOCX (PARAGRAPH + TABLE + OMML + EMBEDDED MEDIA) ────────────
-    docx_res = extract_docx_structured(raw)
+    docx_res = await run_bounded_ingestion(extract_docx_structured, raw)
 
     if docx_res.has_unreadable_ole_equation and docx_res.formula_count == 0:
         return UnifiedPrepareOutcome(
@@ -1171,7 +1191,7 @@ async def _prepare_single_attachment(
     if len(docx_res.full_text.strip()) < 10 and docx_res.embedded_figures:
         first_fig = docx_res.embedded_figures[0]
         try:
-            fig_norm = normalize_image(first_fig.raw_bytes, None)
+            fig_norm = await run_bounded_ingestion(normalize_image, first_fig.raw_bytes, None)
         except ImageRejected as err:
             raise InputPrepareRejected(err.code, str(err)) from err
         return await _process_normalized_visual_page(
@@ -1686,14 +1706,17 @@ async def prepare_unified_input(
     decoded_cache: dict[str, tuple[bytes, Literal["image", "pdf", "docx"], str]] = {}
     for att in ordered_attachments:
         aid = str(att["attachment_id"]).strip()
-        raw_bytes = decode_attachment_base64(str(att.get("content") or ""))
+        raw_bytes = await run_bounded_ingestion(
+            decode_attachment_base64, str(att.get("content") or "")
+        )
         total_raw_bytes += len(raw_bytes)
         if total_raw_bytes > MAX_TOTAL_ATTACHMENT_BYTES:
             raise InputPrepareRejected(
                 "TOTAL_ATTACHMENTS_TOO_LARGE",
                 "Tổng dung lượng các tệp đính kèm vượt quá giới hạn 25 MB.",
             )
-        kind, actual_mime = sniff_input_file_kind(
+        kind, actual_mime = await run_bounded_ingestion(
+            sniff_input_file_kind,
             raw_bytes,
             att.get("mime_type"),
             att.get("filename"),
@@ -1761,7 +1784,7 @@ async def prepare_unified_input(
         prenorm_img: NormalizedImage | None = None
         if kind == "image":
             try:
-                prenorm_img = normalize_image(raw_bytes, actual_mime)
+                prenorm_img = await run_bounded_ingestion(normalize_image, raw_bytes, actual_mime)
             except ImageRejected as err:
                 raise InputPrepareRejected(err.code, str(err)) from err
             if prenorm_img.sha256 in seen_image_hashes:

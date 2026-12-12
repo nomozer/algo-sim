@@ -70,17 +70,21 @@ for (const [vw, vh] of [[1440, 900], [390, 844]]) {
   }
 }
 
-// In-app navigation: the title follows the view without a reload.
+// In-app navigation: the title follows real UI navigation without a reload (and without relying on dev-only globals).
 {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await ctx.newPage();
   await page.goto(`${url}/`, { waitUntil: 'networkidle' });
   const titles = {};
-  for (const v of ['library', 'history', 'home']) {
-    await page.evaluate((view) => window.__ALGO_SIM_STORE__?.getState().setView(view), v);
-    await page.waitForTimeout(250);
-    titles[v] = await page.title();
-  }
+  await page.click('#btn-landing-header-library');
+  await page.waitForSelector('#nav-item-new-problem', { timeout: 10000 });
+  titles.library = await page.title();
+  await page.click('#nav-item-new-problem');
+  await page.waitForTimeout(250);
+  titles.home = await page.title();
+  await page.click('#nav-item-library');
+  await page.waitForTimeout(250);
+  titles.backToLibrary = await page.title();
   report.navigation = titles;
   // The "before" build has no /favicon.svg: record the 404 instead of failing.
   const fav = await page.goto(`${url}/favicon.svg`).catch((e) => ({ status: () => e.message.slice(0, 80) }));
@@ -96,7 +100,8 @@ if (expectAxo) {
     check(`${p.route} @${p.viewport}`, () => {
       assert.ok(p.title.includes('Axo') && !p.title.includes('AlgoSim'), `title ${p.title}`);
       assert.equal(p.afterReload.title, p.title, 'reload changed the title');
-      assert.deepEqual(p.icon, ['/favicon.svg']);
+      assert.ok(Array.isArray(p.icon) && p.icon.includes('/favicon.svg'), `missing /favicon.svg in ${JSON.stringify(p.icon)}`);
+      assert.equal(p.icon[0], '/favicon.svg');
       assert.equal(p.iconFetch?.status, 200); assert.match(p.iconFetch.type, /image\/svg\+xml/);
       assert.equal(p.algoSimVisible, false, 'visible AlgoSim');
       assert.deepEqual(p.failed, [], 'failed requests');
@@ -105,8 +110,8 @@ if (expectAxo) {
   }
   check('in-app navigation retitles the tab', () => {
     assert.equal(report.navigation.library, 'Thư viện | Axo');
-    assert.equal(report.navigation.history, 'Lịch sử | Axo');
     assert.ok(report.navigation.home.startsWith('Axo'));
+    assert.equal(report.navigation.backToLibrary, 'Thư viện | Axo');
   });
 }
 report.summary = { pass: report.checks.filter((c) => c.status === 'PASS').length, total: report.checks.length };

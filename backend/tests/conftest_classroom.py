@@ -44,6 +44,7 @@ def api(monkeypatch, request):
     """
     import app.accounts.router as router_mod
     import app.main as main_mod
+    from app.simulation import step_edit_router as step_edit_router_mod
     import app.persistence.classroom_models  # noqa: F401  (đăng ký bảng)
     from app.persistence import db as db_mod
 
@@ -80,11 +81,14 @@ def api(monkeypatch, request):
     TestSession = sessionmaker(bind=engine, autoflush=False)
     monkeypatch.setattr(router_mod, "SessionLocal", TestSession)
     monkeypatch.setattr(main_mod, "SessionLocal", TestSession)
+    monkeypatch.setattr(step_edit_router_mod, "SessionLocal", TestSession)
+    router_mod._AUTH_RATE_BUCKETS.clear()
 
     try:
         with TestClient(main_mod.app) as client:
             yield client
     finally:
+        router_mod._AUTH_RATE_BUCKETS.clear()
         engine.dispose()
 
 
