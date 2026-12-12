@@ -230,7 +230,7 @@ describe("LibraryView + Illustration Mode Batch Integration", () => {
           await route.fulfill({
             status: 200,
             contentType: "image/svg+xml",
-            body: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 110"><rect width="180" height="110" fill="#f6f5f4"/></svg>',
+            body: readFileSync(path.join(frontendDir, "public/assets/library/samples", path.basename(url.pathname))),
           });
           return;
         }
@@ -308,7 +308,17 @@ describe("LibraryView + Illustration Mode Batch Integration", () => {
       await page.click("#lib-tab-samples");
       await page.waitForSelector("#library-cards-grid .lib-card", { timeout: 6000 });
       expect(await page.locator("#library-cards-grid .lib-card").count()).toBe(11);
-      expect(await page.locator("#library-cards-grid img.lib-card-thumb-img").count()).toBe(11);
+      const thumbnails = await page.locator("#library-cards-grid img.lib-card-thumb-img").all();
+      expect(thumbnails).toHaveLength(11);
+      for (const thumbnail of thumbnails) {
+        await thumbnail.scrollIntoViewIfNeeded();
+        const image = await thumbnail.evaluate(async (node: HTMLImageElement) => {
+          await node.decode();
+          return { hash: new URL(node.currentSrc).hash, width: node.naturalWidth, height: node.naturalHeight };
+        });
+        expect(image).toEqual({ hash: "#library-frame", width: 180, height: 110 });
+      }
+      expect(await page.locator("#library-cards-grid canvas").count()).toBe(0);
 
       // Logout clears private batch entries + private SVG cache
       await page.evaluate(() => {

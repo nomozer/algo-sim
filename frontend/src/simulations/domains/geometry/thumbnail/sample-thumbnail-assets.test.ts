@@ -13,7 +13,7 @@ const THIS_DIR = fileURLToPath(new URL(".", import.meta.url));
 const FRONTEND_DIR = path.resolve(THIS_DIR, "../../../../..");
 const PUBLIC_SAMPLES_DIR = path.join(FRONTEND_DIR, "public/assets/library/samples");
 
-const EXPECTED_CURATED_SHA256: Record<string, string> = {
+const ORIGINAL_SVG_SHA256: Record<string, string> = {
   "pyramid-three-point-section.svg":
     "b03c976c8ee12fee50323ff27ea513ac0cde763fb395798961f5a7db16dc0976",
   "cube-hexagonal-plane-section.svg":
@@ -30,7 +30,15 @@ const EXPECTED_CURATED_SHA256: Record<string, string> = {
     "f2dec6cae9353989806092741f6c1ae05ce1d447143d5d040d2ee5eff362625b",
   "pyramid-circumscribed-sphere.svg":
     "bf687afe79915e067809cf8f63a9229fea6b9abeb9d7272459801c2467ea4ffb",
+  "dihedral-angle-between-planes.svg":
+    "a7563e29242ef98e809f52af5a686e4e6d00ba65b8067c11a1af7a32c3263f50",
+  "sphere-secant-plane-intersection.svg":
+    "af9aedf855d8de730e1cf08e299e5aa34149b3273d479d50fb26ac587fca9c81",
+  "cone-parallel-base-section.svg":
+    "02dc281f12ac28d91a56744db82b1bf69e4bd9a20c1bc1540b5f0b8b6f9ba4a0",
 };
+
+const LIBRARY_VIEW = /\n  <view id="library-frame" viewBox="([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+)" \/>/;
 
 const TEMPLATE_EXPORTED_SLUGS = [
   "dihedral-angle-between-planes.svg",
@@ -77,12 +85,25 @@ describe("Group A Official Static Sample Illustrations (.svg)", () => {
       expect(raw).not.toContain("var(--");
     }
 
-    for (const [fname, expectedHash] of Object.entries(EXPECTED_CURATED_SHA256)) {
+    let reframed = 0;
+    for (const [fname, expectedHash] of Object.entries(ORIGINAL_SVG_SHA256)) {
+      const raw = readFileSync(path.join(PUBLIC_SAMPLES_DIR, fname), "utf8");
+      const view = raw.match(LIBRARY_VIEW);
+      if (view) {
+        const [x, y, width, height] = view.slice(1).map(Number) as [number, number, number, number];
+        expect(width / height, fname).toBeCloseTo(180 / 110, 6);
+        expect(180 / width, fname).toBeGreaterThanOrEqual(1.1);
+        expect(180 / width, fname).toBeLessThanOrEqual(1.15);
+        expect(x + width, fname).toBeLessThanOrEqual(180);
+        expect(y + height, fname).toBeLessThanOrEqual(110);
+        reframed += 1;
+      }
       const actualHash = createHash("sha256")
-        .update(readFileSync(path.join(PUBLIC_SAMPLES_DIR, fname)))
+        .update(raw.replace(LIBRARY_VIEW, ""))
         .digest("hex");
-      expect(actualHash, `SHA-256 mismatch for ${fname}`).toBe(expectedHash);
+      expect(actualHash, `Original SVG artwork changed in ${fname}`).toBe(expectedHash);
     }
+    expect(reframed).toBe(4);
 
     for (const fname of TEMPLATE_EXPORTED_SLUGS) {
       const raw = readFileSync(path.join(PUBLIC_SAMPLES_DIR, fname), "utf8");

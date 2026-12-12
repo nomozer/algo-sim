@@ -46,6 +46,7 @@ function SampleCardThumbnail({
       <img
         className="lib-card-thumb-img"
         src={staticUrl}
+        srcSet={`${staticUrl}#library-frame`}
         alt=""
         loading="lazy"
         decoding="async"

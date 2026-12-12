@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 110" width="180" height="110" fill="none" role="img" aria-label="Hình minh họa Thiết diện ngũ giác MNPQE của lăng trụ đứng ABC.A'B'C'">
+  <view id="library-frame" viewBox="18 7.125 162 99" />
   <polygon points="82,68 42,91 134,84.6" fill="rgba(148, 163, 184, 0.16)" stroke="none" stroke-width="1" stroke-linejoin="round" />
   <polygon points="82,24 42,47 134,40.6" fill="rgba(148, 163, 184, 0.08)" stroke="none" stroke-width="1" stroke-linejoin="round" />
   <line x1="82" y1="68" x2="82" y2="24" stroke="#64748B" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="3.2,2.4" stroke-opacity="0.78" />

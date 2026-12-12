@@ -82,7 +82,7 @@ describe("AXO V9.2 — Composer Smooth Height, Multiline Animation & Compact Upl
       /\.home-container\.is-minimal-home\s*\{[^}]*--axo-composer-max-w:\s*680px;/s,
     );
     expect(css).toMatch(
-      /\.home-composer-box\s*\{[^}]*width:\s*min\(100%,\s*var\(--axo-composer-max-w,\s*680px\)\);[^}]*max-width:\s*var\(--axo-composer-max-w,\s*680px\);[^}]*min-height:\s*118px;[^}]*border-radius:\s*20px;/s,
+      /\.home-composer-box\s*\{[^}]*width:\s*min\(100%,\s*var\(--axo-composer-max-w,\s*680px\)\);[^}]*max-width:\s*var\(--axo-composer-max-w,\s*680px\);[^}]*min-height:\s*118px;[^}]*border-radius:\s*14px;/s,
     );
     expect(css).toMatch(
       /\.home-composer-box\s+\.composer-textarea\s*\{[^}]*min-height:\s*48px;[^}]*height:\s*48px;[^}]*max-height:\s*192px;[^}]*transition:\s*height\s+180ms\s+cubic-bezier\(0\.2,\s*0,\s*0,\s*1\)/s,
@@ -235,7 +235,7 @@ describe("AXO V9.2 — Composer Smooth Height, Multiline Animation & Compact Upl
 
     // V9.4 Two-Tier Composer container, toolbar & typography
     expect(css).toMatch(
-      /\.home-composer-box\s*\{[^}]*min-height:\s*118px;[^}]*padding:\s*14px\s+14px\s+10px\s+16px;[^}]*border-radius:\s*20px;/s,
+      /\.home-composer-box\s*\{[^}]*min-height:\s*118px;[^}]*padding:\s*14px\s+14px\s+10px\s+16px;[^}]*border-radius:\s*14px;/s,
     );
     expect(css).toMatch(
       /\.home-composer-box\s+\.composer-toolbar\s*\{[^}]*justify-content:\s*space-between;[^}]*min-height:\s*36px;[^}]*border-top:\s*none;/s,

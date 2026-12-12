@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 110" width="180" height="110" fill="none" role="img" aria-label="Hình minh họa Mặt phẳng tiếp diện (P) tiếp xúc với mặt cầu (S) tại A">
+  <view id="library-frame" viewBox="12.925 12.1 158.4 96.8" />
   <circle cx="88" cy="67" r="31" fill="rgba(148, 163, 184, 0.09)" stroke="#334155" stroke-width="1.5" />
   <path d="M 57 67 A 31 7.5 0 0 1 119 67" stroke="#64748B" stroke-width="1.05" stroke-dasharray="2.8,2.2" stroke-opacity="0.7" fill="none" />
   <path d="M 57 67 A 31 7.5 0 0 0 119 67" stroke="#64748B" stroke-width="1.15" stroke-opacity="0.75" fill="none" />
