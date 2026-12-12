@@ -1,5 +1,13 @@
 # CODE_INDEX.md — Chỉ mục module + BỘ NHỚ KIẾN TRÚC
 
+## Product Security Completion & Integration Handoff (2026-12-12)
+
+| Hạng mục / Vai trò | Đường dẫn |
+|---|---|
+| 403 hạn chế tài khoản không xoá danh tính cục bộ (xác minh lại qua `/api/auth/me`), không đồng bộ lịch sử/thư viện khi `mustChangePassword`, đồng bộ lại khi đổi mật khẩu bắt buộc xong (`syncServerHistoryForUser`, `fetchSavedLibrary`) | `frontend/src/state/store.ts`, `frontend/src/state/library.ts` · kiểm: `frontend/src/state/__tests__/product-security-reliability-hardening.test.tsx` (`SEC-5`) |
+| Harness IND-6 chuyển tiếp tham số cổng tác nhân Step Editor (`allow_during_maintenance`) | `backend/tests/geometry/test_step_editor_independent_acceptance.py` |
+| Hồ sơ bàn giao tích hợp Product Security → Integrated (bản hợp nhất thử `b49cfc8b9`, giải quyết xung đột, tác động cấu hình/cache) | `docs/evaluation/geometry/runs/product-security-completion-handoff/REPORT.md` |
+
 ## Final Acceptance Readiness & Security Handoff (2026-12-09)
 
 | Vai trò | Nguồn |

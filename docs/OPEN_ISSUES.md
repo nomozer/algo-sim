@@ -1,5 +1,9 @@
 # OPEN_ISSUES.md — Danh mục các vấn đề kỹ thuật đang mở
 
+**LOCAL 2026-12-12 — Product Security Completion & Integration Handoff (`PRODUCT_SECURITY_HANDOFF_READY_OWNER_REVIEW`):**
+- **Đã đóng:** (1) 403 hạn chế tài khoản trên `GET /api/history` từng xoá danh tính cục bộ, làm tài khoản bị buộc đổi mật khẩu rơi vào màn "liên kết hết hạn" (`store.ts`, `library.ts`, test `SEC-5`); (2) test IND-6 của Step Editor trả 500 trên `main` do monkeypatch không nhận `allow_during_maintenance`.
+- **Còn mở / chờ Integrated & Owner:** (1) tiếp nhận bản hợp nhất `b49cfc8b9` vào `feat/simulation-first-integration` và hợp nhất `main` `64cd61b9c` (mới kiểm hợp nhất văn bản); (2) cập nhật kịch bản E2E của Integrated còn dùng `plan-switcher-indicator`/`-prev`/`-next` sang tab phương pháp; (3) đóng băng C168 (bump `CACHE_VERSION`, khoá cache, đo lại `measured_system` 187 file) rồi chạy Full T3, Docker Linux 4c/4G, PostgreSQL 16, Chromium trên commit đóng băng; (4) H-1 `NOT_MEASURED`, production chưa xác minh. Xem [`REPORT.md`](evaluation/geometry/runs/product-security-completion-handoff/REPORT.md).
+
 **LOCAL 2026-12-09 · Final Acceptance Readiness & Security Handoff (`FINAL_ACCEPTANCE_READINESS_OWNER_REVIEW` · `Exit B — TECHNICALLY_QUALIFIED_DEPENDENCY_PENDING`):**
 - **Đã đóng triệt để trên `WT-SFI` (`9f9c95593` & `5a1797f31`, giữ nguyên `C167` đóng băng `27c6bfad7`):**
   1. Đóng lỗ hổng replay cache `D2` khi `must_change_password=True` tại `backend/app/accounts/router.py` (`resolve_analysis_replay_access`) + `backend/app/main.py` (`60/60` D2/Auth/Projection passed).
