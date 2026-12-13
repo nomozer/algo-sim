@@ -66,32 +66,36 @@ def _clean_unit(raw_unit: str | None) -> str:
     return "" if not u or u == "1" else u
 
 
+_UNIT_CAN_RE = re.compile(r"\bcăn\s*(\d+)", re.IGNORECASE | re.UNICODE)
+_UNIT_EQ_SPACE_RE = re.compile(r"\s*=\s*")
+_UNIT_METRIC_RE = re.compile(r"(?<![A-Za-zÀ-Ỹà-ỹ])\d+(?:[.,/]\d+)?\s*(cm|dm|mm|m)(?![A-Za-zÀ-Ỹà-ỹ])")
+_UNIT_SYM_A_NUM_RE = re.compile(r"(?<![A-Za-zÀ-Ỹà-ỹ])\d+(?:[.,/]\d+)?\s*a(?![A-Za-zÀ-Ỹà-ỹ])")
+_UNIT_SYM_A_RAD_RE = re.compile(r"(?<![A-Za-zÀ-Ỹà-ỹ])a\s*(?:√\s*\d+|[²³])")
+_UNIT_SYM_A_EQ_RE = re.compile(
+    r"(?:=|bằng|cạnh|dài|bán\s+kính|chiều\s+cao|cao|khoảng\s+cách)\s*a(?![A-Za-zÀ-Ỹà-ỹ])",
+    re.IGNORECASE | re.UNICODE,
+)
+_UNIT_PURE_NUM_DIM_RE = re.compile(
+    r"(?:(?<![A-Za-zÀ-Ỹà-ỹ])(?:[A-Z][0-9]*'*){1,2}=\d+(?:[.,/]\d+)?|\b(?:bán\s+kính(?:\s+đáy)?|đường\s+kính|chiều\s+cao|cao|cạnh|khoảng\s+cách)(?:\s+\w+){0,3}\s+(?:bằng|=)?\s*\d+(?:[.,/]\d+)?|\b[RrHh]\s*=\s*\d+(?:[.,/]\d+)?)(?![A-Za-zÀ-Ỹà-ỹ°])",
+    re.IGNORECASE | re.UNICODE,
+)
+
+
 def _infer_problem_text_length_unit(problem_text: str) -> str | None:
     """Infer explicit source length unit ('cm'/'dm'/'mm'/'m', 'a', or '1') from problem prose without word collisions."""
     import unicodedata
 
     pt = unicodedata.normalize("NFC", str(problem_text or ""))
-    pt = re.sub(r"\bcăn\s*(\d+)", r"√\1", pt, flags=re.IGNORECASE | re.UNICODE)
-    pt = re.sub(r"\s*=\s*", "=", pt)
+    pt = _UNIT_CAN_RE.sub(r"√\1", pt)
+    pt = _UNIT_EQ_SPACE_RE.sub("=", pt)
     if not pt.strip():
         return None
-    metric_re = re.compile(r"(?<![A-Za-zÀ-Ỹà-ỹ])\d+(?:[.,/]\d+)?\s*(cm|dm|mm|m)(?![A-Za-zÀ-Ỹà-ỹ])")
-    mm = metric_re.search(pt)
+    mm = _UNIT_METRIC_RE.search(pt)
     if mm:
         return mm.group(1)
-    sym_a_num_re = re.compile(r"(?<![A-Za-zÀ-Ỹà-ỹ])\d+(?:[.,/]\d+)?\s*a(?![A-Za-zÀ-Ỹà-ỹ])")
-    sym_a_rad_re = re.compile(r"(?<![A-Za-zÀ-Ỹà-ỹ])a\s*(?:√\s*\d+|[²³])")
-    sym_a_eq_re = re.compile(
-        r"(?:=|bằng|cạnh|dài|bán\s+kính|chiều\s+cao|cao|khoảng\s+cách)\s*a(?![A-Za-zÀ-Ỹà-ỹ])",
-        re.IGNORECASE | re.UNICODE,
-    )
-    if sym_a_num_re.search(pt) or sym_a_rad_re.search(pt) or sym_a_eq_re.search(pt):
+    if _UNIT_SYM_A_NUM_RE.search(pt) or _UNIT_SYM_A_RAD_RE.search(pt) or _UNIT_SYM_A_EQ_RE.search(pt):
         return "a"
-    pure_num_dim_re = re.compile(
-        r"(?:(?<![A-Za-zÀ-Ỹà-ỹ])(?:[A-Z][0-9]*'*){1,2}=\d+(?:[.,/]\d+)?|\b(?:bán\s+kính(?:\s+đáy)?|đường\s+kính|chiều\s+cao|cao|cạnh|khoảng\s+cách)(?:\s+\w+){0,3}\s+(?:bằng|=)?\s*\d+(?:[.,/]\d+)?|\b[RrHh]\s*=\s*\d+(?:[.,/]\d+)?)(?![A-Za-zÀ-Ỹà-ỹ°])",
-        re.IGNORECASE | re.UNICODE,
-    )
-    if pure_num_dim_re.search(pt):
+    if _UNIT_PURE_NUM_DIM_RE.search(pt):
         return "1"
     return None
 
@@ -2616,8 +2620,12 @@ def classify_and_attach_point_provenance(
                 category = "given_reference_point"
                 src_rel = "problem_premise"
         else:
-            if prod in ("sphere_foundation_ref", "sphere_plane_radius_witness"):
-                category = "free_representative_on_sphere" if prod == "sphere_foundation_ref" else "free_representative_on_circle"
+            if prod in ("sphere_foundation_ref", "sphere_plane_radius_witness", "sphere_rim_contact_witness"):
+                category = (
+                    "free_representative_on_sphere"
+                    if prod in ("sphere_foundation_ref", "sphere_rim_contact_witness")
+                    else "free_representative_on_circle"
+                )
                 is_free = True
                 src_rel = "illustrative_representative_point"
                 vis_role = "representative_witness_point"
@@ -3653,9 +3661,12 @@ _JUSTIFICATION_THEOREM_RE = re.compile(
 _RELATION_SIGNALS_RE = re.compile(r"(?:⊥|∥|∠|=|∈|⊂|nhị\s+diện|kề\s+bù|đồng\s+dạng|Pitago|Pythagore|trung\s+trực|vuông\s+góc|song\s+song|cách\s+đều)", re.IGNORECASE | re.UNICODE)
 
 
+_PUNCT_TO_SPACE = str.maketrans({ch: " " for ch in ".,;:!?\"'«»()[]{}"})
+
+
 def _content_tokens_vi(text: str) -> set[str]:
-    cleaned = re.sub(r"[.,;:!?\"'«»()\[\]{}]", " ", text or "")
-    toks = [t.strip() for t in cleaned.split() if t.strip()]
+    cleaned = (text or "").translate(_PUNCT_TO_SPACE)
+    toks = cleaned.split()
     out: set[str] = set()
     for t in toks:
         tl = t.lower()

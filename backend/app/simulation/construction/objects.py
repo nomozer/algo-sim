@@ -107,7 +107,8 @@ class CurvedSectionWitness:
 
 
 def _fmt_frac(val: Fraction) -> str:
-    val = Fraction(val)
+    if type(val) is not Fraction:
+        val = Fraction(val)
     return str(val.numerator) if val.denominator == 1 else f"{val.numerator}/{val.denominator}"
 
 

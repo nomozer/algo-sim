@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import heapq
 import math
 import re
 from typing import Any
@@ -59,6 +60,11 @@ from .state import InitialGeometryFrame
 from .verifier import VerificationReport, verify_full_proof_and_scene
 
 _INTERNAL_LEAK_TOKENS = ("VERIFIED", "UNVERIFIED", "node_id", "schema_version", "n_step_", "n_goal_", "op.")
+_SPHERE_RADIUS_WITNESS_PRODUCERS = frozenset({
+    "circumscribed_sphere_radius_witness",
+    "inscribed_sphere_tangent_witness",
+    "sphere_rim_contact_witness",
+})
 
 
 def _apply_learner_names(scene: dict[str, Any], names: dict[str, str]) -> None:
@@ -113,6 +119,102 @@ def _apply_learner_names(scene: dict[str, Any], names: dict[str, str]) -> None:
                 ssum["inputs"] = [sub(x) if isinstance(x, str) else x for x in ssum["inputs"]]
 
 
+def _resolve_causal_point_id(
+    target_pt: list[str],
+    points_rat_map: dict[str, list[Any]],
+    coord_to_pid: dict[tuple[str, ...], str] | None = None,
+    *,
+    prefer_ids: tuple[str, ...] = (),
+    avail_point_ids: set[str] | frozenset[str] | None = None,
+) -> str | None:
+    target_t = tuple(target_pt)
+    for pid in prefer_ids:
+        if avail_point_ids is not None and pid not in avail_point_ids:
+            continue
+        coords = points_rat_map.get(pid)
+        if coords is not None and [str(x) for x in coords] == list(target_t):
+            return pid
+    if coord_to_pid is not None:
+        oid = coord_to_pid.get(target_t)
+        if oid is not None and (avail_point_ids is None or oid in avail_point_ids):
+            return oid
+    for oid, coords in sorted(points_rat_map.items()):
+        if avail_point_ids is not None and oid not in avail_point_ids:
+            continue
+        if [str(x) for x in coords] == list(target_t):
+            return oid
+    return None
+
+
+def _collect_uncreated_deps_topo(
+    seed_ids: list[str],
+    obj_map: dict[str, dict[str, Any]],
+    seen_created: set[str],
+    deferred_ids: set[str] | frozenset[str] = frozenset(),
+) -> list[str]:
+    """Collect reachable uncreated visual dependencies in strict topological order."""
+    first_idx: dict[str, int] = {}
+    traversed: set[str] = set()
+    stack: list[str] = [str(s) for s in seed_ids if s]
+    # Preserve seed discovery order during non-recursive DFS traversal
+    queue_bfs: list[str] = list(stack)
+    idx_walk = 0
+    while idx_walk < len(queue_bfs):
+        cur = queue_bfs[idx_walk]
+        idx_walk += 1
+        if not cur or cur in traversed or cur not in obj_map:
+            continue
+        if cur in seen_created or cur in deferred_ids:
+            continue
+        traversed.add(cur)
+        o_cur = obj_map[cur]
+        if o_cur.get("type") != "quantity" and cur not in first_idx:
+            first_idx[cur] = len(first_idx)
+        for dep in o_cur.get("depends") or ():
+            d_str = str(dep)
+            if d_str and d_str not in traversed:
+                queue_bfs.append(d_str)
+
+    if not first_idx:
+        return []
+
+    def _type_rank(oid: str) -> int:
+        tp = obj_map[oid].get("type")
+        return 0 if tp == "point3" else 1 if tp == "segment3" else 2
+
+    indeg: dict[str, int] = {}
+    children: dict[str, list[str]] = {u: [] for u in first_idx}
+    for u in first_idx:
+        deps_u = {
+            str(d)
+            for d in (obj_map[u].get("depends") or ())
+            if str(d) in first_idx and str(d) != u
+        }
+        indeg[u] = len(deps_u)
+        for d in deps_u:
+            children[d].append(u)
+
+    ready: list[tuple[int, int, str]] = [
+        (_type_rank(u), first_idx[u], u) for u, deg in indeg.items() if deg == 0
+    ]
+    heapq.heapify(ready)
+    ordered: list[str] = []
+    while ready:
+        _, _, u = heapq.heappop(ready)
+        ordered.append(u)
+        for ch in children[u]:
+            indeg[ch] -= 1
+            if indeg[ch] == 0:
+                heapq.heappush(ready, (_type_rank(ch), first_idx[ch], ch))
+
+    if len(ordered) < len(first_idx):
+        emitted = set(ordered)
+        rem = [u for u in first_idx if u not in emitted]
+        rem.sort(key=lambda u: (_type_rank(u), first_idx[u]))
+        ordered.extend(rem)
+    return ordered
+
+
 def _scene_object_from_construction_obj(
     obj: ConstructionObject,
     proof_graph: ConstructionProofGraph,
@@ -121,12 +223,19 @@ def _scene_object_from_construction_obj(
     *,
     _node_map: dict[str, Any] | None = None,
     _coord_to_pid: dict[tuple[str, ...], str] | None = None,
+    avail_point_ids: set[str] | frozenset[str] | None = None,
 ) -> dict[str, Any]:
     nid = obj.supporting_node_id
     nmap = _node_map if _node_map is not None else proof_graph.node_map()
     node = nmap.get(nid) if nid else None
     is_given = obj.origin == "GIVEN_OBJECT"
     deps = list(node.input_object_ids) if node is not None else []
+    direct_pt_prefer = tuple(
+        dict.fromkeys([
+            *(str(x) for x in (node.input_object_ids if node is not None else ())),
+            *(str(x) for x in (node.output_objects if node is not None else ())),
+        ])
+    )
     producer = None if is_given else (node.producing_operation_id if node else "dynamic_planner")
     goal_target_witness_ids = {
         str(oid)
@@ -213,21 +322,18 @@ def _scene_object_from_construction_obj(
         base["point_b"] = vec3_to_rational_list(val.point_b)
         base["endpoints"] = [base["point_a"], base["point_b"]]
         ep_ids: list[str] = []
-        if _coord_to_pid is not None:
-            for target_pt in (base["point_a"], base["point_b"]):
-                oid = _coord_to_pid.get(tuple(target_pt))
-                if oid is not None:
-                    ep_ids.append(oid)
-                    if oid not in base["depends"]:
-                        base["depends"].append(oid)
-        else:
-            for target_pt in (base["point_a"], base["point_b"]):
-                for oid, coords in sorted(points_rat_map.items()):
-                    if [str(x) for x in coords] == target_pt:
-                        ep_ids.append(oid)
-                        if oid not in base["depends"]:
-                            base["depends"].append(oid)
-                        break
+        for target_pt in (base["point_a"], base["point_b"]):
+            oid = _resolve_causal_point_id(
+                target_pt,
+                points_rat_map,
+                _coord_to_pid,
+                prefer_ids=direct_pt_prefer,
+                avail_point_ids=avail_point_ids,
+            )
+            if oid is not None:
+                ep_ids.append(oid)
+                if oid not in base["depends"]:
+                    base["depends"].append(oid)
         if len(ep_ids) == 2 and ep_ids[0] != ep_ids[1]:
             base["endpoint_ids"] = ep_ids
     elif obj.object_kind == "line3" and isinstance(val, E.Line3):
@@ -251,12 +357,13 @@ def _scene_object_from_construction_obj(
             matched_vids: list[str] = []
             for v in val.vertices:
                 vr = vec3_to_rational_list(v)
-                pid = (_coord_to_pid or {}).get(tuple(vr))
-                if pid is None:
-                    pid = next(
-                        (oid for oid, coords in sorted(points_rat_map.items()) if [str(x) for x in coords] == vr),
-                        None,
-                    )
+                pid = _resolve_causal_point_id(
+                    vr,
+                    points_rat_map,
+                    _coord_to_pid,
+                    prefer_ids=tuple(v_ids) + direct_pt_prefer,
+                    avail_point_ids=avail_point_ids,
+                )
                 if pid is not None:
                     matched_vids.append(pid)
             base["vertex_ids"] = (
@@ -309,7 +416,13 @@ def _scene_object_from_construction_obj(
         base["height_sq"] = "0"
         base["occludes_edges"] = False
         base["formation_requirements"] = ["CLOSE_SOLID"]
-        center_pid = (_coord_to_pid or {}).get(tuple(base["anchor"]))
+        center_pid = _resolve_causal_point_id(
+            base["anchor"],
+            points_rat_map,
+            _coord_to_pid,
+            prefer_ids=direct_pt_prefer,
+            avail_point_ids=avail_point_ids,
+        )
         if center_pid and center_pid not in base["depends"]:
             base["depends"].append(center_pid)
         if "solid_main" in proof_graph.objects and "solid_main" not in base["depends"]:
@@ -493,16 +606,21 @@ def _find_point_id_by_vec(
     coord_to_pid: dict[tuple[str, ...], str],
     *,
     prefer_ids: tuple[str, ...] = (),
+    allowed_ids: set[str] | frozenset[str] | None = None,
 ) -> str | None:
     vr = tuple(vec3_to_rational_list(vec))
     for pid in prefer_ids:
+        if allowed_ids is not None and pid not in allowed_ids:
+            continue
         c = points_rat_map.get(pid)
         if c is not None and len(c) == 3 and c[0] == vec.x and c[1] == vec.y and c[2] == vec.z:
             return pid
     pid = coord_to_pid.get(vr)
-    if pid is not None:
+    if pid is not None and (allowed_ids is None or pid in allowed_ids):
         return pid
     for oid, c in sorted(points_rat_map.items()):
+        if allowed_ids is not None and oid not in allowed_ids:
+            continue
         if len(c) == 3 and c[0] == vec.x and c[1] == vec.y and c[2] == vec.z:
             return oid
     return None
@@ -570,6 +688,7 @@ def _append_sphere_and_section_radius_witnesses(
     points_rat_map: dict[str, list[Any]],
     coord_to_pid: dict[tuple[str, ...], str],
     all_names: dict[str, str],
+    causally_available_fn: Any | None = None,
 ) -> tuple[dict[str, list[str]], dict[str, dict[str, str]], dict[str, dict[str, str]], set[str]]:
     """Add exact rational radius segments, sphere-plane witnesses, and grounded dihedral ray witnesses."""
     extra_by_target: dict[str, list[str]] = {}
@@ -590,14 +709,91 @@ def _append_sphere_and_section_radius_witnesses(
             if not (hasattr(val, "center") and hasattr(val, "rim_point")):
                 continue
             nd = node_map.get(obj.supporting_node_id or "")
-            prefer = tuple(nd.input_object_ids) if nd else ()
-            c_pid = _find_point_id_by_vec(val.center, points_rat_map, coord_to_pid, prefer_ids=prefer)
-            r_pid = _find_point_id_by_vec(val.rim_point, points_rat_map, coord_to_pid, prefer_ids=tuple(sorted(frame.points.keys())))
-            if r_pid is None:
-                for vid in sorted(frame.points):
-                    if vid != c_pid and vid in points_rat_map:
+            avail_ids = causally_available_fn(obj.supporting_node_id) if causally_available_fn is not None else None
+            is_inscribed_sph = bool(
+                nd is not None and nd.producing_operation_id == "op.inscribed_sphere_polyhedron"
+            )
+            prefer = tuple(dict.fromkeys([*(nd.input_object_ids if nd else ()), *(nd.output_objects if nd else ())]))
+            c_pid = _find_point_id_by_vec(
+                val.center,
+                points_rat_map,
+                coord_to_pid,
+                prefer_ids=prefer,
+                allowed_ids=avail_ids,
+            )
+            r_pid = _find_point_id_by_vec(
+                val.rim_point,
+                points_rat_map,
+                coord_to_pid,
+                prefer_ids=tuple(sorted(frame.points.keys())),
+                allowed_ids=avail_ids,
+            )
+            if r_pid is None and hasattr(val, "radius_sq"):
+                cand_r_ids = [*sorted(frame.points.keys()), *(oid_p for oid_p in sorted(points_rat_map.keys()) if oid_p not in frame.points)]
+                for vid in cand_r_ids:
+                    if vid == c_pid or vid not in included_ids or vid not in points_rat_map:
+                        continue
+                    if avail_ids is not None and vid not in avail_ids:
+                        continue
+                    if _metric_norm_sq(E.Vec3(*points_rat_map[vid]) - val.center, frame.chart_metric) == val.radius_sq:
                         r_pid = vid
                         break
+            if (
+                r_pid is None
+                and c_pid
+                and c_pid in included_ids
+                and isinstance(val.rim_point, E.Vec3)
+                and getattr(val, "radius_sq", 0) > 0
+                and _metric_norm_sq(val.rim_point - val.center, frame.chart_metric) == val.radius_sq
+            ):
+                c_sym_tmp = _norm_disp(c_pid, all_names)
+                used_syms_tan = (
+                    {str(v).strip() for v in all_names.values() if str(v).strip()}
+                    | set(frame.points.keys())
+                    | {c_sym_tmp}
+                )
+                tan_sym = next((ch for ch in "TKMNPEFQRUVWXYZ" if ch not in used_syms_tan), None)
+                if tan_sym is None:
+                    tan_sym = next((f"T{k}" for k in range(1, 50) if f"T{k}" not in used_syms_tan), "T₁")
+                tan_pid = f"sph_tan_{oid}"
+                if tan_pid not in included_ids:
+                    all_names[tan_pid] = tan_sym
+                    points_rat_map[tan_pid] = [val.rim_point.x, val.rim_point.y, val.rim_point.z]
+                    tan_producer = "inscribed_sphere_tangent_witness" if is_inscribed_sph else "sphere_rim_contact_witness"
+                    tan_role = (
+                        f"Tiếp điểm {tan_sym} của mặt cầu nội tiếp"
+                        if is_inscribed_sph
+                        else f"Điểm {tan_sym} trên mặt cầu"
+                    )
+                    scene_objs.append({
+                        "id": tan_pid,
+                        "label": f"Điểm {tan_sym}",
+                        "notation": tan_sym,
+                        "reference": tan_pid,
+                        "role": tan_role,
+                        "display_label": tan_sym,
+                        "type": "point3",
+                        "render": "point_marker",
+                        "origin": "derived",
+                        "authoritative": False,
+                        "producer": tan_producer,
+                        "depends": [c_pid],
+                        "dependency_edges": [{"source_id": c_pid, "relation": "construction"}],
+                        "display_group": ["construction", "sphere_radius"],
+                        "formation_roles": ["CONSTRUCT_AUXILIARY_GEOMETRY"],
+                        "visual_transform": {"translate": [0, 0, 0], "scale": 1},
+                        "source": {
+                            "provenance": "PRESENTATION_RADIUS_WITNESS",
+                            "proof_node_id": obj.supporting_node_id,
+                            "producing_operation_id": tan_producer,
+                        },
+                        "computational_depends": [c_pid],
+                        "visible_prerequisites": [c_pid],
+                        "xyz": vec3_to_rational_list(val.rim_point),
+                    })
+                    included_ids.add(tan_pid)
+                    extra_by_target.setdefault(oid, []).append(tan_pid)
+                r_pid = tan_pid
             if c_pid and r_pid and c_pid in included_ids and r_pid in included_ids and c_pid != r_pid:
                 r_vec = E.Vec3(*points_rat_map[r_pid])
                 c_sym = _norm_disp(c_pid, all_names)
@@ -617,7 +813,11 @@ def _append_sphere_and_section_radius_witnesses(
                             vb=r_vec,
                             label=f"Bán kính {c_sym}{r_sym}",
                             notation=f"{c_sym}{r_sym}",
-                            role=f"Bán kính {c_sym}{r_sym} của mặt cầu ngoại tiếp",
+                            role=(
+                                f"Bán kính tiếp xúc {c_sym}{r_sym} của mặt cầu nội tiếp"
+                                if is_inscribed_sph
+                                else f"Bán kính {c_sym}{r_sym} của mặt cầu ngoại tiếp"
+                            ),
                             producer="circumscribed_sphere_radius_witness",
                             display_group=["construction", "sphere_radius"],
                             formation_roles=["CONSTRUCT_AUXILIARY_GEOMETRY"],
@@ -688,8 +888,13 @@ def _append_sphere_and_section_radius_witnesses(
                     }
 
             if nd is not None and nd.producing_operation_id == "op.circumscribed_sphere_cone" and c_pid:
+                bis_points_map = (
+                    {k: v for k, v in points_rat_map.items() if avail_ids is None or k in avail_ids}
+                    if avail_ids is not None
+                    else points_rat_map
+                )
                 bis_wit = detect_cone_circumsphere_bisector_witness(
-                    frame, proof_graph, c_pid, val.center, all_names, points_rat_map
+                    frame, proof_graph, c_pid, val.center, all_names, bis_points_map
                 )
                 if bis_wit is not None:
                     r_pid_b = str(bis_wit["rim_id"])
@@ -707,7 +912,7 @@ def _append_sphere_and_section_radius_witnesses(
                     if bis_wit.get("rim_is_synthetic") and r_pid_b not in included_ids:
                         all_names[r_pid_b] = r_sym_b
                         points_rat_map[r_pid_b] = [r_vec_b.x, r_vec_b.y, r_vec_b.z]
-                        coord_to_pid[tuple(vec3_to_rational_list(r_vec_b))] = r_pid_b
+                        coord_to_pid.setdefault(tuple(vec3_to_rational_list(r_vec_b)), r_pid_b)
                         scene_objs.append({
                             "id": r_pid_b,
                             "label": f"Điểm {r_sym_b}",
@@ -750,7 +955,7 @@ def _append_sphere_and_section_radius_witnesses(
                     if m_pid_b not in included_ids:
                         all_names[m_pid_b] = m_sym_b
                         points_rat_map[m_pid_b] = [m_vec_b.x, m_vec_b.y, m_vec_b.z]
-                        coord_to_pid[tuple(vec3_to_rational_list(m_vec_b))] = m_pid_b
+                        coord_to_pid.setdefault(tuple(vec3_to_rational_list(m_vec_b)), m_pid_b)
                         scene_objs.append({
                             "id": m_pid_b,
                             "label": f"Trung điểm {m_sym_b}",
@@ -816,11 +1021,13 @@ def _append_sphere_and_section_radius_witnesses(
             continue
         h_vec = proof_graph.objects[h_id].exact_value
         circ_val = proof_graph.objects[circ_id].exact_value
+        sph_pl_avail = causally_available_fn(nd.node_id) if causally_available_fn is not None else None
         c_pid = _find_point_id_by_vec(
             sph_obj.exact_value.center,
             points_rat_map,
             coord_to_pid,
-            prefer_ids=tuple(sorted(frame.points.keys())),
+            prefer_ids=tuple(dict.fromkeys([*nd.input_object_ids, *sorted(frame.points.keys())])),
+            allowed_ids=sph_pl_avail,
         )
         if not (c_pid and isinstance(h_vec, E.Vec3) and c_pid != h_id and isinstance(circ_val, Circle3Witness)):
             continue
@@ -898,7 +1105,7 @@ def _append_sphere_and_section_radius_witnesses(
                 if m_id not in included_ids:
                     all_names[m_id] = m_sym
                     points_rat_map[m_id] = [chosen_vec.x, chosen_vec.y, chosen_vec.z]
-                    coord_to_pid[tuple(vec3_to_rational_list(chosen_vec))] = m_id
+                    coord_to_pid.setdefault(tuple(vec3_to_rational_list(chosen_vec)), m_id)
                     scene_objs.append({
                         "id": m_id,
                         "label": f"Điểm {m_sym}",
@@ -981,7 +1188,7 @@ def _append_sphere_and_section_radius_witnesses(
             if foot_id not in included_ids:
                 all_names[foot_id] = m_sym
                 points_rat_map[foot_id] = [foot_vec.x, foot_vec.y, foot_vec.z]
-                coord_to_pid[tuple(vec3_to_rational_list(foot_vec))] = foot_id
+                coord_to_pid.setdefault(tuple(vec3_to_rational_list(foot_vec)), foot_id)
                 scene_objs.append({
                     "id": foot_id,
                     "label": f"Điểm {m_sym}",
@@ -1012,7 +1219,7 @@ def _append_sphere_and_section_radius_witnesses(
         if tip1_id not in included_ids:
             all_names[tip1_id] = tip1_sym
             points_rat_map[tip1_id] = [tip1_vec.x, tip1_vec.y, tip1_vec.z]
-            coord_to_pid[tuple(vec3_to_rational_list(tip1_vec))] = tip1_id
+            coord_to_pid.setdefault(tuple(vec3_to_rational_list(tip1_vec)), tip1_id)
             scene_objs.append({
                 "id": tip1_id,
                 "label": f"Điểm {tip1_sym}",
@@ -1596,13 +1803,76 @@ def compile_proof_graph_to_scene3d(
             points_rat_map[oid] = [o.exact_value.x, o.exact_value.y, o.exact_value.z]
 
     node_map = proof_graph.node_map()
-    coord_to_pid: dict[tuple[str, ...], str] = {}
-    for oid, coords in sorted(points_rat_map.items()):
-        coord_to_pid.setdefault(tuple(str(x) for x in coords), oid)
-
     eff_unit, unit_diag = resolve_effective_display_length_unit(frame)
     pt_necessity = classify_point_necessity(frame, proof_graph)
     orphan_point_ids = {pid for pid, info in pt_necessity.items() if not info.get("necessary", True)}
+
+    node_rank: dict[str, int] = {nd.node_id: idx for idx, nd in enumerate(proof_graph.nodes)}
+    pstep_rank_by_nid: dict[str, int] = {}
+    pstep_rank_by_oid: dict[str, int] = {}
+    for ps_idx, ps in enumerate(presentation_graph.steps):
+        for ref in ps.construction_graph_refs:
+            pstep_rank_by_nid.setdefault(str(ref), ps_idx)
+        comp_parent = (ps.explanation_evidence or {}).get("composite_parent")
+        if comp_parent:
+            pstep_rank_by_nid.setdefault(str(comp_parent), ps_idx)
+        for oid_s in ps.object_ids:
+            pstep_rank_by_oid.setdefault(str(oid_s), ps_idx)
+
+    n_nodes = len(proof_graph.nodes)
+    n_psteps = len(presentation_graph.steps)
+    pt_rank: dict[str, tuple[int, int, int, str]] = {}
+    for pid_p in points_rat_map:
+        pg_p = proof_graph.objects.get(pid_p)
+        is_given_p = (pg_p is not None and pg_p.origin == "GIVEN_OBJECT") or (
+            pid_p in frame.points and pg_p is None
+        )
+        if is_given_p:
+            pt_rank[pid_p] = (0, -1, -1, pid_p)
+        else:
+            nid_p = pg_p.supporting_node_id if pg_p else None
+            n_idx_p = node_rank.get(nid_p, n_nodes) if nid_p else n_nodes
+            p_idx_p = pstep_rank_by_oid.get(
+                pid_p, pstep_rank_by_nid.get(nid_p or "", n_psteps)
+            )
+            pt_rank[pid_p] = (1, p_idx_p, n_idx_p, pid_p)
+
+    coord_to_pid: dict[tuple[str, ...], str] = {}
+    for oid, coords in sorted(
+        points_rat_map.items(),
+        key=lambda kv: pt_rank.get(kv[0], (2, n_psteps, n_nodes, kv[0])),
+    ):
+        if oid in orphan_point_ids:
+            continue
+        coord_to_pid.setdefault(tuple(str(x) for x in coords), oid)
+
+    def _causally_available_point_ids(target_nid: str | None) -> frozenset[str]:
+        target_nd = node_map.get(target_nid) if target_nid else None
+        direct_ids: set[str] = set()
+        if target_nd is not None:
+            direct_ids.update(str(x) for x in target_nd.input_object_ids if str(x) in points_rat_map)
+            direct_ids.update(str(x) for x in target_nd.output_objects if str(x) in points_rat_map)
+        avail: set[str] = {
+            pid for pid in direct_ids if pid not in orphan_point_ids
+        }
+        if target_nd is None or target_nd.node_type == "GIVEN":
+            for pid, rk in pt_rank.items():
+                if rk[0] == 0 and pid not in orphan_point_ids:
+                    avail.add(pid)
+            return frozenset(avail)
+        t_n = node_rank.get(target_nid or "", n_nodes)
+        t_p = pstep_rank_by_nid.get(target_nid or "")
+        for pid, rk in pt_rank.items():
+            if pid in orphan_point_ids:
+                continue
+            if rk[0] == 0:
+                avail.add(pid)
+            elif t_p is not None and rk[1] < n_psteps:
+                if rk[1] < t_p or (rk[1] == t_p and rk[2] <= t_n):
+                    avail.add(pid)
+            elif rk[2] <= t_n:
+                avail.add(pid)
+        return frozenset(avail)
 
     scene_objs: list[dict[str, Any]] = []
     included_ids: set[str] = set()
@@ -1610,7 +1880,7 @@ def compile_proof_graph_to_scene3d(
         if pid in orphan_point_ids:
             continue
         if pid in proof_graph.objects and proof_graph.objects[pid].origin == "GIVEN_OBJECT":
-            scene_objs.append(_scene_object_from_construction_obj(proof_graph.objects[pid], proof_graph, points_rat_map, frame.chart_metric, _node_map=node_map, _coord_to_pid=coord_to_pid))
+            scene_objs.append(_scene_object_from_construction_obj(proof_graph.objects[pid], proof_graph, points_rat_map, frame.chart_metric, _node_map=node_map, _coord_to_pid=coord_to_pid, avail_point_ids=_causally_available_point_ids(proof_graph.objects[pid].supporting_node_id)))
             included_ids.add(pid)
         elif pid not in proof_graph.objects:
             frame_pt_obj = ConstructionObject(
@@ -1623,12 +1893,12 @@ def compile_proof_graph_to_scene3d(
                 source_fact_refs=frame.source_fact_refs.get("solid", ("s1",)),
                 supporting_node_id=None,
             )
-            scene_objs.append(_scene_object_from_construction_obj(frame_pt_obj, proof_graph, points_rat_map, frame.chart_metric, _node_map=node_map, _coord_to_pid=coord_to_pid))
+            scene_objs.append(_scene_object_from_construction_obj(frame_pt_obj, proof_graph, points_rat_map, frame.chart_metric, _node_map=node_map, _coord_to_pid=coord_to_pid, avail_point_ids=_causally_available_point_ids(None)))
             included_ids.add(pid)
 
     if frame.polyhedron is not None and "solid_main" not in included_ids:
         if "solid_main" in proof_graph.objects and proof_graph.objects["solid_main"].origin == "GIVEN_OBJECT":
-            scene_objs.append(_scene_object_from_construction_obj(proof_graph.objects["solid_main"], proof_graph, points_rat_map, frame.chart_metric, _node_map=node_map, _coord_to_pid=coord_to_pid))
+            scene_objs.append(_scene_object_from_construction_obj(proof_graph.objects["solid_main"], proof_graph, points_rat_map, frame.chart_metric, _node_map=node_map, _coord_to_pid=coord_to_pid, avail_point_ids=_causally_available_point_ids(proof_graph.objects["solid_main"].supporting_node_id)))
             included_ids.add("solid_main")
         elif "solid_main" not in proof_graph.objects:
             frame_solid_obj = ConstructionObject(
@@ -1642,7 +1912,7 @@ def compile_proof_graph_to_scene3d(
                 supporting_node_id=None,
                 metadata={"vertex_ids": sorted(frame.points.keys())},
             )
-            scene_objs.append(_scene_object_from_construction_obj(frame_solid_obj, proof_graph, points_rat_map, frame.chart_metric, _node_map=node_map, _coord_to_pid=coord_to_pid))
+            scene_objs.append(_scene_object_from_construction_obj(frame_solid_obj, proof_graph, points_rat_map, frame.chart_metric, _node_map=node_map, _coord_to_pid=coord_to_pid, avail_point_ids=_causally_available_point_ids(None)))
             included_ids.add("solid_main")
 
     suppressed_raw = set(getattr(presentation_graph, "suppressed_redundant_auxiliary_ids", ()) or ())
@@ -1662,20 +1932,20 @@ def compile_proof_graph_to_scene3d(
         if oid in orphan_point_ids:
             continue
         if oid not in included_ids and oid not in suppressed_ids and obj.origin == "GIVEN_OBJECT" and obj.object_kind in ("point3", "solid", "segment3", "curved_solid3", "sphere3"):
-            scene_objs.append(_scene_object_from_construction_obj(obj, proof_graph, points_rat_map, frame.chart_metric, _node_map=node_map, _coord_to_pid=coord_to_pid))
+            scene_objs.append(_scene_object_from_construction_obj(obj, proof_graph, points_rat_map, frame.chart_metric, _node_map=node_map, _coord_to_pid=coord_to_pid, avail_point_ids=_causally_available_point_ids(obj.supporting_node_id)))
             included_ids.add(oid)
     for node in proof_graph.nodes:
         for oid in node.output_objects:
             if oid in orphan_point_ids:
                 continue
             if oid in proof_graph.objects and oid not in included_ids and oid not in suppressed_ids and proof_graph.objects[oid].object_kind != "relation":
-                scene_objs.append(_scene_object_from_construction_obj(proof_graph.objects[oid], proof_graph, points_rat_map, frame.chart_metric, _node_map=node_map, _coord_to_pid=coord_to_pid))
+                scene_objs.append(_scene_object_from_construction_obj(proof_graph.objects[oid], proof_graph, points_rat_map, frame.chart_metric, _node_map=node_map, _coord_to_pid=coord_to_pid, avail_point_ids=_causally_available_point_ids(proof_graph.objects[oid].supporting_node_id)))
                 included_ids.add(oid)
     for oid, obj in sorted(proof_graph.objects.items()):
         if oid in orphan_point_ids:
             continue
         if oid not in included_ids and oid not in suppressed_ids and obj.object_kind != "relation":
-            scene_objs.append(_scene_object_from_construction_obj(obj, proof_graph, points_rat_map, frame.chart_metric, _node_map=node_map, _coord_to_pid=coord_to_pid))
+            scene_objs.append(_scene_object_from_construction_obj(obj, proof_graph, points_rat_map, frame.chart_metric, _node_map=node_map, _coord_to_pid=coord_to_pid, avail_point_ids=_causally_available_point_ids(obj.supporting_node_id)))
             included_ids.add(oid)
 
     base_names = learner_display_names(
@@ -1690,6 +1960,14 @@ def compile_proof_graph_to_scene3d(
             if pid not in included_ids:
                 pv = spec["vec"]
                 points_rat_map[pid] = [pv.x, pv.y, pv.z]
+                sec_nid = str(spec.get("supporting_node_id") or "")
+                pt_rank[pid] = (
+                    1,
+                    pstep_rank_by_oid.get(pid, pstep_rank_by_nid.get(sec_nid, n_psteps)),
+                    node_rank.get(sec_nid, n_nodes),
+                    pid,
+                )
+                coord_to_pid.setdefault(tuple(str(x) for x in [pv.x, pv.y, pv.z]), pid)
                 scene_objs.append(
                     {
                         "id": pid,
@@ -1761,10 +2039,16 @@ def compile_proof_graph_to_scene3d(
             pl_id = (src_node.geometry_context.get("inputs") or {}).get("plane") if src_node else None
             if pl_id and pl_id in proof_graph.objects and isinstance(proof_graph.objects[pl_id].exact_value, E.Plane3):
                 pl_obj = proof_graph.objects[pl_id].exact_value
+                avail_pl_pts = _causally_available_point_ids(src_node.node_id if src_node else None)
                 in_pl_ids = [
                     pid for pid, pval in sorted(points_rat_map.items())
-                    if pl_obj.signed_eval(E.Vec3(*pval)) == 0
+                    if pid in avail_pl_pts and pl_obj.signed_eval(E.Vec3(*pval)) == 0
                 ]
+                if len(in_pl_ids) < 3:
+                    in_pl_ids = [
+                        pid for pid, pval in sorted(points_rat_map.items())
+                        if pl_obj.signed_eval(E.Vec3(*pval)) == 0
+                    ]
                 foot_id = pb_id if pl_obj.signed_eval(E.Vec3(*points_rat_map[pb_id])) == 0 else pa_id
                 from_id = pa_id if foot_id == pb_id else pb_id
                 if len(in_pl_ids) >= 3:
@@ -1796,7 +2080,8 @@ def compile_proof_graph_to_scene3d(
     deferred_plane_steps: dict[str, dict[str, Any]] = dict(deferred_curved.get("deferred_plane_steps") or {})
     deferred_plane_points: dict[str, list[dict[str, Any]]] = dict(deferred_curved.get("deferred_plane_points") or {})
     extra_witnesses_by_target, witness_step_meta, dihedral_node_meta, superseded_dihedral_helpers = _append_sphere_and_section_radius_witnesses(
-        frame, proof_graph, node_map, scene_objs, included_ids, points_rat_map, coord_to_pid, all_names
+        frame, proof_graph, node_map, scene_objs, included_ids, points_rat_map, coord_to_pid, all_names,
+        causally_available_fn=_causally_available_point_ids,
     )
     obj_map = {o["id"]: o for o in scene_objs}
 
@@ -2456,7 +2741,7 @@ def compile_proof_graph_to_scene3d(
                                 h_deps = [d for d in (e_id, sup_proj_id, pl_id_a) if d and d in obj_map]
                                 all_names[h_id] = h_lbl_new
                                 points_rat_map[h_id] = [h_vec.x, h_vec.y, h_vec.z]
-                                coord_to_pid[tuple(vec3_to_rational_list(h_vec))] = h_id
+                                coord_to_pid.setdefault(tuple(vec3_to_rational_list(h_vec)), h_id)
                                 h_pt_obj = {
                                     "id": h_id,
                                     "label": f"Điểm {h_lbl_new}",
@@ -2492,10 +2777,16 @@ def compile_proof_graph_to_scene3d(
                                     cumulative_visible.append(h_id)
                             v_s, e_s, h_s = _norm_disp(v_id, all_names), _norm_disp(e_id, all_names), _norm_disp(h_id, all_names)
                             pl_val_a = proof_graph.objects[pl_id_a].exact_value if (pl_id_a in proof_graph.objects and isinstance(proof_graph.objects[pl_id_a].exact_value, E.Plane3)) else frame.planes.get(pl_id_a)
+                            alp_avail = _causally_available_point_ids(g_chk.node_id) | {e_id, h_id}
                             in_pl_ids = [
                                 pid for pid, pval in sorted(points_rat_map.items())
-                                if isinstance(pl_val_a, E.Plane3) and pl_val_a.signed_eval(E.Vec3(*pval)) == 0
+                                if pid in alp_avail and isinstance(pl_val_a, E.Plane3) and pl_val_a.signed_eval(E.Vec3(*pval)) == 0
                             ]
+                            if len(in_pl_ids) < 3:
+                                in_pl_ids = [
+                                    pid for pid, pval in sorted(points_rat_map.items())
+                                    if isinstance(pl_val_a, E.Plane3) and pl_val_a.signed_eval(E.Vec3(*pval)) == 0
+                                ]
                             ray_ids_alp: list[str] = []
                             eh_seg_id: str | None = None
                             for r_tag, ua, ub, va, vb, lbl_r, not_r, role_r, add_pw in (
@@ -2986,22 +3277,15 @@ def compile_proof_graph_to_scene3d(
                 raw_vis_objs = [x for x in raw_vis_objs if x != c_id_sp]
 
             def _with_uncreated_deps(seed_ids: list[str]) -> list[str]:
-                ordered: list[str] = []
-                visited: set[str] = set()
-
-                def _visit(oid_v: str) -> None:
-                    if not oid_v or oid_v in visited or oid_v in seen_created or oid_v not in obj_map:
-                        return
-                    visited.add(oid_v)
-                    for dep_v in obj_map[oid_v].get("depends") or ():
-                        if dep_v in raw_vis_objs and dep_v not in seen_created:
-                            raw_vis_objs.remove(dep_v)
-                        _visit(str(dep_v))
-                    ordered.append(oid_v)
-
-                for sid in seed_ids:
-                    _visit(sid)
-                ordered.sort(key=lambda x: (0 if obj_map[x]["type"] == "point3" else 1 if obj_map[x]["type"] == "segment3" else 2))
+                ordered = _collect_uncreated_deps_topo(
+                    seed_ids,
+                    obj_map,
+                    seen_created,
+                    deferred_ids=deferred_sec_pt_to_seg,
+                )
+                for oid_v in ordered:
+                    if oid_v in raw_vis_objs:
+                        raw_vis_objs.remove(oid_v)
                 return ordered
 
             def _emit_great_circle_substep(title: str, sub: str, created_override: list[str] | None = None) -> None:
@@ -3044,6 +3328,20 @@ def compile_proof_graph_to_scene3d(
                     ),
                 }
 
+            def _inscribed_completion_override() -> dict[str, str]:
+                return {
+                    "learner_text": f"Hoàn thiện mặt cầu nội tiếp {sph_sym_sp} tâm {c_sym_sp}, bán kính {rad_sym_sp}.",
+                    "pedagogical_subtitle": (
+                        f"Quay đường tròn lớn quanh đường kính nằm trong mặt phẳng của nó để tạo mặt cầu nội tiếp {sph_sym_sp} (phân biệt phần vỏ mặt cầu với phần khối cầu bên trong)."
+                        if is_vol_sp
+                        else f"Quay đường tròn lớn quanh một đường kính nằm trong mặt phẳng của đường tròn (chứa {rad_sym_sp}) để hoàn thiện mặt cầu nội tiếp {sph_sym_sp}."
+                    ),
+                    "justification_text": (
+                        f"Quay đường tròn lớn tâm {c_sym_sp} quanh đường kính nằm TRONG mặt phẳng của đường tròn (không quay quanh trục vuông góc với mặt phẳng đường tròn) quét thành mặt cầu nội tiếp {sph_sym_sp} tiếp xúc bên trong từng mặt của khối đa diện. "
+                        "Trên giấy, học sinh vẽ đường bao tròn, chấm tâm và phác đường tròn lớn bằng elip nét liền–nét khuất; phân biệt mặt cầu (lớp vỏ) với khối cầu (gồm cả phần bên trong)."
+                    ),
+                }
+
             if is_inscribed_sp and center_created_now:
                 step1_ids = _with_uncreated_deps([
                     *extra_pts_for_sph,
@@ -3066,18 +3364,31 @@ def compile_proof_graph_to_scene3d(
                     f"Dựng đường tròn lớn tâm {c_sym_sp} trong mặt phẳng chứa bán kính {rad_sym_sp}.",
                     f"Mặt phẳng chứa tâm {c_sym_sp} và đoạn bán kính {rad_sym_sp} cắt mặt cầu nội tiếp theo một đường tròn lớn.",
                 )
-                sphere_completion_override = {
-                    "learner_text": f"Hoàn thiện mặt cầu nội tiếp {sph_sym_sp} tâm {c_sym_sp}, bán kính {rad_sym_sp}.",
-                    "pedagogical_subtitle": (
-                        f"Quay đường tròn lớn quanh đường kính nằm trong mặt phẳng của nó để tạo mặt cầu nội tiếp {sph_sym_sp} (phân biệt phần vỏ mặt cầu với phần khối cầu bên trong)."
-                        if is_vol_sp
-                        else f"Quay đường tròn lớn quanh một đường kính nằm trong mặt phẳng của đường tròn (chứa {rad_sym_sp}) để hoàn thiện mặt cầu nội tiếp {sph_sym_sp}."
-                    ),
-                    "justification_text": (
-                        f"Quay đường tròn lớn tâm {c_sym_sp} quanh đường kính nằm TRONG mặt phẳng của đường tròn (không quay quanh trục vuông góc với mặt phẳng đường tròn) quét thành mặt cầu nội tiếp {sph_sym_sp} tiếp xúc bên trong từng mặt của khối đa diện. "
-                        "Trên giấy, học sinh vẽ đường bao tròn, chấm tâm và phác đường tròn lớn bằng elip nét liền–nét khuất; phân biệt mặt cầu (lớp vỏ) với khối cầu (gồm cả phần bên trong)."
-                    ),
-                }
+                sphere_completion_override = _inscribed_completion_override()
+            elif is_inscribed_sp and (center_created_now or extra_pts_for_sph or rad_extra_for_sph):
+                step1_ids = _with_uncreated_deps([
+                    *extra_pts_for_sph,
+                    *([c_id_sp] if center_created_now else []),
+                    *([r_id_sp] if r_id_sp and r_id_sp in obj_map and r_id_sp not in seen_created else []),
+                    *rad_extra_for_sph,
+                ])
+                if step1_ids:
+                    _emit_init_style_step({
+                        "created_ids": step1_ids,
+                        "focus_ids": [x for x in (c_id_sp, r_id_sp, *extra_pts_for_sph, *rad_extra_for_sph) if x and x in obj_map],
+                        "action": "CREATE",
+                        "formation_roles": ["CONSTRUCT_AUXILIARY_GEOMETRY"],
+                        "pedagogical_category": "derived",
+                        "verification_refs": proof_refs_sp,
+                        "learner_text": f"Dựng bán kính tiếp xúc {rad_sym_sp} của mặt cầu nội tiếp tâm {c_sym_sp}.",
+                        "pedagogical_subtitle": f"Từ tâm {c_sym_sp} sẵn có, dựng tiếp điểm {r_sym_sp} và bán kính tiếp xúc {rad_sym_sp} làm cơ sở dựng mặt cầu nội tiếp.",
+                        "justification_text": f"Mặt cầu nội tiếp tâm {c_sym_sp} tiếp xúc bên trong từng mặt của khối đa diện tại tiếp điểm {r_sym_sp} với bán kính {rad_sym_sp}.",
+                    })
+                _emit_great_circle_substep(
+                    f"Dựng đường tròn lớn tâm {c_sym_sp} trong mặt phẳng chứa bán kính {rad_sym_sp}.",
+                    f"Mặt phẳng chứa tâm {c_sym_sp} và đoạn bán kính {rad_sym_sp} cắt mặt cầu nội tiếp theo một đường tròn lớn.",
+                )
+                sphere_completion_override = _inscribed_completion_override()
             elif center_created_now or extra_pts_for_sph:
                 step1_ids = _with_uncreated_deps([
                     *extra_pts_for_sph,
@@ -3141,15 +3452,14 @@ def compile_proof_graph_to_scene3d(
             for ex_id in extra_witnesses_by_target.get(parent_node.node_id, ()):
                 if ex_id in obj_map and ex_id not in seen_created and ex_id not in new_vis_objs:
                     new_vis_objs.append(ex_id)
+        new_vis_objs = _collect_uncreated_deps_topo(
+            [*new_vis_objs, *new_read_objs],
+            obj_map,
+            seen_created,
+            deferred_ids=deferred_sec_pt_to_seg,
+        )
         for oid in [*new_vis_objs, *new_read_objs]:
-            for dep in obj_map[oid].get("depends") or ():
-                if dep in obj_map and dep not in seen_created and dep not in deferred_sec_pt_to_seg and obj_map[dep]["type"] != "quantity":
-                    if dep not in new_vis_objs:
-                        new_vis_objs.insert(0, dep)
-                    seen_created.add(dep)
             seen_created.add(oid)
-        # Guarantee newly introduced points precede any new segment using them in created_ids / cumulative_visible
-        new_vis_objs.sort(key=lambda x: (0 if obj_map[x]["type"] == "point3" else 1 if obj_map[x]["type"] == "segment3" else 2))
 
         for oid in new_vis_objs:
             if oid not in cumulative_visible:
@@ -3517,7 +3827,7 @@ def compile_proof_graph_to_scene3d(
                 prod_o = str(so_o.get("producer") or "")
                 op_o = str((so_o.get("source") or {}).get("producing_operation_id") or "")
                 if (
-                    prod_o in ("circumscribed_sphere_radius_witness", "op.polyhedron_plane_section", "section.edge_intersection", "section.face_trace")
+                    prod_o in _SPHERE_RADIUS_WITNESS_PRODUCERS or prod_o in ("op.polyhedron_plane_section", "section.edge_intersection", "section.face_trace")
                     or isinstance(so_o.get("perpendicular_witness"), dict)
                     or so_o.get("type") in ("section", "circle3", "ellipse3", "curved_solid", "sphere3")
                     or op_o in ("op.connect_segment", "op.common_perpendicular_skew_lines")
@@ -3526,7 +3836,7 @@ def compile_proof_graph_to_scene3d(
                 ):
                     wset.add(str(oid_o))
                     for ex_w in extra_witnesses_by_target.get(str(oid_o), ()):
-                        if obj_map.get(str(ex_w), {}).get("producer") == "circumscribed_sphere_radius_witness":
+                        if obj_map.get(str(ex_w), {}).get("producer") in _SPHERE_RADIUS_WITNESS_PRODUCERS:
                             wset.add(str(ex_w))
         # Inspect angle_witness_meta attached to steps of this goal
         for st in formation_steps:
@@ -3739,7 +4049,7 @@ def compile_proof_graph_to_scene3d(
             v_role = "construction_helper"
         elif o.get("type") in ("solid", "curved_solid") or (o.get("type") == "sphere3" and o.get("origin") == "given"):
             v_role = "primary_solid"
-        elif prod_name == "circumscribed_sphere_radius_witness":
+        elif prod_name in _SPHERE_RADIUS_WITNESS_PRODUCERS:
             v_role = "goal_witness"
         elif (o.get("type") == "section" and prod_name != "cone_axial_section_witness") or s_role == "SECTION_REGION" or (o.get("type") in ("circle3", "ellipse3") and o.get("origin") == "derived"):
             v_role = "section"
@@ -3967,7 +4277,7 @@ def compile_proof_graph_to_scene3d(
             is_shared_multi = len(goal_groups) >= 2 and any(g_end == last_step_idx for g_id_x, g_end, _, _ in goal_entries if g_id_x in goal_groups)
             if not is_shared_multi and o.get("producer") not in ("section.edge_intersection", "section.face_trace"):
                 max_owned_end = max((goal_end_step[g] for g in goal_groups if g in goal_end_step), default=last_step_idx)
-                if max_owned_end < last_step_idx and (o.get("type") in ("line3", "plane3") or o.get("authoritative") is False or o.get("producer") in ("op.project_point_to_plane", "op.project_point_to_line", "circumscribed_sphere_radius_witness")):
+                if max_owned_end < last_step_idx and (o.get("type") in ("line3", "plane3") or o.get("authoritative") is False or o.get("producer") in ("op.project_point_to_plane", "op.project_point_to_line", *_SPHERE_RADIUS_WITNESS_PRODUCERS)):
                     if hide_after is None or (hide_after >= 0 and max_owned_end < hide_after):
                         hide_after = max_owned_end
                         lifecycle_reason = "retired_after_goal_group"

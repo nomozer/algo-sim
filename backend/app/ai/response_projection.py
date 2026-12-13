@@ -127,17 +127,19 @@ def resolve_audience_for_session(
 
 
 def _strip_extra_student_keys_recursive(node: Any) -> Any:
-    cleaned = PA._strip_prohibited_student_fields_recursive(node)
-    if isinstance(cleaned, list):
-        return [_strip_extra_student_keys_recursive(it) for it in cleaned]
-    if isinstance(cleaned, dict):
+    if isinstance(node, list):
+        return [_strip_extra_student_keys_recursive(it) for it in node]
+    if isinstance(node, dict):
+        is_non_given_qty = node.get("type") == "quantity" and node.get("origin") != "given"
         out: dict[str, Any] = {}
-        for k, v in cleaned.items():
+        for k, v in node.items():
             if k in _EXTRA_STUDENT_STRIP_KEYS:
+                continue
+            if is_non_given_qty and k in ("value", "exact", "display_value"):
                 continue
             out[k] = _strip_extra_student_keys_recursive(v)
         return out
-    return cleaned
+    return node
 
 
 _QUALITATIVE_DISALLOWED_PHRASE_RE = re.compile(

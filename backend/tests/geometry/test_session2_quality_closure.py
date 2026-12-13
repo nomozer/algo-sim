@@ -725,3 +725,429 @@ def test_sphere_volume_display_names_distinguish_khoi_cau_from_mat_cau() -> None
     assert any("Thể tích khối cầu" in t for t in texts + step_texts)
     assert not any("thể tích mặt cầu" in t.lower() for t in texts + step_texts)
 
+
+
+# ---------------------------------------------------------------------------
+# Causal Point Availability, Sphere Witness Synthesis & Topological Closure
+# ---------------------------------------------------------------------------
+
+
+def _build_synthetic_345_pyramid_frame() -> Any:
+    from fractions import Fraction
+    from app.simulation.geometry import exact as _E, metric as _M, section as _SEC
+    from app.simulation.construction import state as _ST
+
+    z_f, o_f = Fraction(0), Fraction(1)
+    metric = _M.Metric(((o_f, z_f, z_f), (z_f, o_f, z_f), (z_f, z_f, o_f)))
+    pts = {
+        "A": _E.Point3(Fraction(3), Fraction(3), z_f),
+        "B": _E.Point3(Fraction(-3), Fraction(3), z_f),
+        "C": _E.Point3(Fraction(-3), Fraction(-3), z_f),
+        "D": _E.Point3(Fraction(3), Fraction(-3), z_f),
+        "S": _E.Point3(z_f, z_f, Fraction(4)),
+    }
+    poly = _SEC.Polyhedron(
+        vertices=(pts["A"], pts["B"], pts["C"], pts["D"], pts["S"]),
+        faces=((0, 1, 2, 3), (4, 0, 1), (4, 1, 2), (4, 2, 3), (4, 3, 0)),
+    )
+    return _ST.InitialGeometryFrame(
+        case_id="SYNTH_PYR_INSC_CAUSAL",
+        problem_text="Cho hình chóp tứ giác đều S.ABCD cạnh đáy 6a, chiều cao SO = 4a.",
+        length_unit="a",
+        chart_metric=metric,
+        chart_metric_strs=(("1", "0", "0"), ("0", "1", "0"), ("0", "0", "1")),
+        points=pts,
+        lines={},
+        segments={},
+        planes={},
+        polyhedron=poly,
+        given_relations=(),
+        source_fact_refs={"solid": ("s1",)},
+        pending_constructions=(),
+    )
+
+
+def test_inscribed_sphere_before_coincident_projection_keeps_causal_continuity() -> None:
+    from app.simulation.construction import (
+        graph as _GR,
+        planner as _PL,
+        presentation_adapter as _PA,
+    )
+    from app.simulation.construction.educational_presentation import _metric_norm_sq
+    from app.simulation.geometry import exact as _E
+    from app.simulation.geometry_functions import construction_continuity as _CC
+
+    fr = _build_synthetic_345_pyramid_frame()
+    gs = (
+        _PL.GoalSpec("inscribed_sphere_radius", {"solid": "S.ABCD", "base": ["A", "B", "C", "D"]}, "a"),
+        _PL.GoalSpec("solid_volume", {"apex": "S", "base": ["A", "B", "C", "D"]}, "a"),
+    )
+    res = _PL.DynamicConstructionPlanner().plan(frame=fr, goal_specs=gs, budget=_PL.SearchBudget(max_plans=3))
+    assert res.status == "GOAL_VERIFIED"
+    assert res.plans
+    pg = res.plans[0].proof_graph
+    pres = res.plans[0].presentation_graph or _GR.project_to_presentation_graph(fr, pg)
+    sc = _PA.compile_proof_graph_to_scene3d(fr, pg, pres)
+
+    assert _CC.validate_construction_continuity(sc) == []
+    objs = {o["id"]: o for o in sc["objects"]}
+    steps = sc["formation"]["steps"]
+    assert all(
+        s.get("created_ids") or s.get("readout_ids") or s.get("highlighted_ids") or s.get("focus_ids")
+        for s in steps
+    )
+
+    tan_obj = objs["sph_tan_sph_in"]
+    rad_obj = objs["seg_circ_radius_sph_in"]
+    i_obj = objs["I_in"]
+    h_obj = objs["H_S"]
+    assert set(rad_obj.get("depends") or ()) <= {"I_in", "sph_tan_sph_in"}
+    assert "H_S" not in (rad_obj.get("depends") or ())
+    assert "mp_base" not in (rad_obj.get("depends") or ())
+
+    from fractions import Fraction as _Frac
+    t_vec = _E.Vec3(*(_Frac(str(x)) for x in tan_obj["xyz"]))
+    i_vec = _E.Vec3(*(_Frac(str(x)) for x in i_obj["xyz"]))
+    sph_rsq = _Frac(str(objs["sph_in"]["radius_sq"]))
+    assert _metric_norm_sq(t_vec - i_vec, fr.chart_metric) == sph_rsq
+
+    assert tan_obj["visual_role"] == "goal_witness"
+    assert rad_obj["visual_role"] == "goal_witness"
+    tan_life = tan_obj["visibility_lifecycle"]
+    rad_life = rad_obj["visibility_lifecycle"]
+    h_life = h_obj["visibility_lifecycle"]
+    assert tan_life["hide_after_step"] is not None
+    assert rad_life["hide_after_step"] == tan_life["hide_after_step"]
+    assert h_life["first_step"] > tan_life["hide_after_step"]
+
+
+def test_circumsphere_with_later_coincident_derived_points_keeps_causal_order() -> None:
+    from fractions import Fraction
+    from app.simulation.construction import (
+        graph as _GR,
+        objects as _OBJ,
+        presentation_adapter as _PA,
+    )
+    from app.simulation.geometry import exact as _E, measure as _MS
+    from app.simulation.geometry_functions import construction_continuity as _CC
+
+    fr = _build_synthetic_345_pyramid_frame()
+    base_pts = sorted(fr.points.keys())
+    objs: dict[str, _OBJ.ConstructionObject] = {}
+    nodes: list[_GR.ConstructionNode] = []
+
+    for pid in base_pts:
+        pt = fr.points[pid]
+        objs[pid] = _OBJ.ConstructionObject(
+            object_id=pid,
+            object_kind="point3",
+            origin="GIVEN_OBJECT",
+            canonical_geom_key="",
+            label=f"Điểm {pid}",
+            exact_value=pt,
+            source_fact_refs=("s1",),
+            supporting_node_id=f"n_given_{pid}",
+        )
+        nodes.append(
+            _GR.ConstructionNode(
+                node_id=f"n_given_{pid}",
+                node_type="GIVEN",
+                geometric_object_type="point3",
+                object_refs=(pid,),
+                geometry_context={},
+                source_fact_refs=("s1",),
+                producing_operation_id=None,
+                input_object_ids=(),
+                preconditions=(),
+                derived_constraints=(),
+                output_objects=(pid,),
+                dependency_ids=(),
+                verification_status="VERIFIED",
+                verification_evidence={},
+            )
+        )
+
+    c_vec = _E.Vec3(Fraction(0), Fraction(0), Fraction(1))
+    rim_vec = fr.points["A"]
+    r_sq = Fraction(19)
+    objs["I_c"] = _OBJ.ConstructionObject(
+        object_id="I_c",
+        object_kind="point3",
+        origin="DERIVED_OBJECT",
+        canonical_geom_key="",
+        label="Điểm I_c",
+        exact_value=c_vec,
+        source_fact_refs=(),
+        supporting_node_id="n_step_1_circ",
+    )
+    objs["sph_c"] = _OBJ.ConstructionObject(
+        object_id="sph_c",
+        object_kind="sphere3",
+        origin="DERIVED_OBJECT",
+        canonical_geom_key="",
+        label="Mặt cầu (S)",
+        exact_value=_OBJ.SphereWitness(center=c_vec, radius_sq=r_sq, rim_point=rim_vec, sphere_kind="circumscribed"),
+        source_fact_refs=(),
+        supporting_node_id="n_step_1_circ",
+    )
+    objs["kq_1"] = _OBJ.ConstructionObject(
+        object_id="kq_1",
+        object_kind="quantity",
+        origin="DERIVED_OBJECT",
+        canonical_geom_key="",
+        label="Bán kính R",
+        exact_value=_MS.sqrt_rational(Fraction(19)),
+        source_fact_refs=(),
+        supporting_node_id="n_goal_1",
+    )
+    objs["M_late"] = _OBJ.ConstructionObject(
+        object_id="M_late",
+        object_kind="point3",
+        origin="DERIVED_OBJECT",
+        canonical_geom_key="",
+        label="Điểm M",
+        exact_value=c_vec,
+        source_fact_refs=(),
+        supporting_node_id="n_step_2_mid",
+    )
+    objs["A_late"] = _OBJ.ConstructionObject(
+        object_id="A_late",
+        object_kind="point3",
+        origin="DERIVED_OBJECT",
+        canonical_geom_key="",
+        label="Điểm H",
+        exact_value=rim_vec,
+        source_fact_refs=(),
+        supporting_node_id="n_step_3_proj",
+    )
+    objs["kq_2"] = _OBJ.ConstructionObject(
+        object_id="kq_2",
+        object_kind="quantity",
+        origin="DERIVED_OBJECT",
+        canonical_geom_key="",
+        label="Điểm trùng sau",
+        exact_value=_MS.sqrt_rational(Fraction(1)),
+        source_fact_refs=(),
+        supporting_node_id="n_goal_2",
+    )
+
+    nodes.extend([
+        _GR.ConstructionNode(
+            node_id="n_step_1_circ",
+            node_type="CONSTRUCTION",
+            geometric_object_type="sphere3",
+            object_refs=("I_c", "sph_c"),
+            geometry_context={},
+            source_fact_refs=(),
+            producing_operation_id="op.circumscribed_sphere_polyhedron",
+            input_object_ids=tuple(base_pts),
+            preconditions=(),
+            derived_constraints=(),
+            output_objects=("I_c", "sph_c"),
+            dependency_ids=tuple(f"n_given_{p}" for p in base_pts),
+            verification_status="VERIFIED",
+            verification_evidence={},
+        ),
+        _GR.ConstructionNode(
+            node_id="n_goal_1",
+            node_type="GOAL",
+            geometric_object_type="quantity",
+            object_refs=("sph_c", "kq_1"),
+            geometry_context={"goal_kind": "circumscribed_sphere_radius"},
+            source_fact_refs=(),
+            producing_operation_id="measure.sphere_radius",
+            input_object_ids=("sph_c",),
+            preconditions=(),
+            derived_constraints=(),
+            output_objects=("kq_1",),
+            dependency_ids=("n_step_1_circ",),
+            verification_status="VERIFIED",
+            verification_evidence={},
+        ),
+        _GR.ConstructionNode(
+            node_id="n_step_2_mid",
+            node_type="CONSTRUCTION",
+            geometric_object_type="point3",
+            object_refs=("M_late",),
+            geometry_context={},
+            source_fact_refs=(),
+            producing_operation_id="op.midpoint",
+            input_object_ids=("A", "C"),
+            preconditions=(),
+            derived_constraints=(),
+            output_objects=("M_late",),
+            dependency_ids=("n_given_A", "n_given_C"),
+            verification_status="VERIFIED",
+            verification_evidence={},
+        ),
+        _GR.ConstructionNode(
+            node_id="n_step_3_proj",
+            node_type="CONSTRUCTION",
+            geometric_object_type="point3",
+            object_refs=("A_late",),
+            geometry_context={},
+            source_fact_refs=(),
+            producing_operation_id="op.midpoint",
+            input_object_ids=("B", "D"),
+            preconditions=(),
+            derived_constraints=(),
+            output_objects=("A_late",),
+            dependency_ids=("n_step_2_mid",),
+            verification_status="VERIFIED",
+            verification_evidence={},
+        ),
+        _GR.ConstructionNode(
+            node_id="n_goal_2",
+            node_type="GOAL",
+            geometric_object_type="quantity",
+            object_refs=("A_late", "kq_2"),
+            geometry_context={"goal_kind": "distance_point_point"},
+            source_fact_refs=(),
+            producing_operation_id="measure.distance",
+            input_object_ids=("M_late", "A_late"),
+            preconditions=(),
+            derived_constraints=(),
+            output_objects=("kq_2",),
+            dependency_ids=("n_step_3_proj",),
+            verification_status="VERIFIED",
+            verification_evidence={},
+        ),
+    ])
+
+    pg = _GR.ConstructionProofGraph(
+        graph_id="pg_circ_coinc",
+        nodes=tuple(nodes),
+        objects=objs,
+        goal_node_ids=("n_goal_1", "n_goal_2"),
+        chart_metric=fr.chart_metric_strs,
+        length_unit="a",
+    )
+    pres = _GR.PresentationStepGraph(
+        graph_id="ps_circ_coinc",
+        source_proof_graph_id="pg_circ_coinc",
+        steps=(
+            _GR.PresentationStep("st_0", 0, tuple(f"n_given_{p}" for p in base_pts), tuple(base_pts), "INIT_GIVEN", (), (), None, {}, {}, "Khởi tạo hình chóp."),
+            _GR.PresentationStep("st_1", 1, ("n_step_1_circ",), ("I_c", "sph_c"), "CONSTRUCT_AUXILIARY", ("st_0",), ("I_c",), None, {}, {}, "Dựng mặt cầu ngoại tiếp (S)."),
+            _GR.PresentationStep("st_2", 2, ("n_goal_1",), ("kq_1",), "MEASURE_GOAL", ("st_1",), ("sph_c",), None, {}, {}, "Tính bán kính mặt cầu."),
+            _GR.PresentationStep("st_3", 3, ("n_step_2_mid",), ("M_late",), "CONSTRUCT_AUXILIARY", ("st_2",), ("M_late",), None, {}, {}, "Lấy điểm M."),
+            _GR.PresentationStep("st_4", 4, ("n_step_3_proj",), ("A_late",), "CONSTRUCT_AUXILIARY", ("st_3",), ("A_late",), None, {}, {}, "Lấy điểm H."),
+            _GR.PresentationStep("st_5", 5, ("n_goal_2",), ("kq_2",), "MEASURE_GOAL", ("st_4",), ("A_late",), None, {}, {}, "Đo khoảng cách."),
+        ),
+    )
+
+    sc = _PA.compile_proof_graph_to_scene3d(fr, pg, pres)
+    assert _CC.validate_construction_continuity(sc) == []
+    sc_objs = {o["id"]: o for o in sc["objects"]}
+    rad = sc_objs["seg_circ_radius_sph_c"]
+    assert rad["endpoint_ids"] == ["I_c", "A"]
+    assert "M_late" not in rad["depends"]
+    assert "A_late" not in rad["depends"]
+
+
+def test_sphere_plane_intersection_ignores_future_coincident_center() -> None:
+    from fractions import Fraction
+    from app.simulation.construction import (
+        graph as _GR,
+        objects as _OBJ,
+        presentation_adapter as _PA,
+    )
+    from app.simulation.geometry import exact as _E, measure as _MS
+    from app.simulation.geometry_functions import construction_continuity as _CC
+
+    fr = _build_synthetic_345_pyramid_frame()
+    base_pts = sorted(fr.points.keys())
+    objs: dict[str, _OBJ.ConstructionObject] = {}
+    nodes: list[_GR.ConstructionNode] = []
+
+    for pid in base_pts:
+        objs[pid] = _OBJ.ConstructionObject(
+            object_id=pid,
+            object_kind="point3",
+            origin="GIVEN_OBJECT",
+            canonical_geom_key="",
+            label=f"Điểm {pid}",
+            exact_value=fr.points[pid],
+            source_fact_refs=("s1",),
+            supporting_node_id=f"n_given_{pid}",
+        )
+        nodes.append(
+            _GR.ConstructionNode(
+                node_id=f"n_given_{pid}",
+                node_type="GIVEN",
+                geometric_object_type="point3",
+                object_refs=(pid,),
+                geometry_context={},
+                source_fact_refs=("s1",),
+                producing_operation_id=None,
+                input_object_ids=(),
+                preconditions=(),
+                derived_constraints=(),
+                output_objects=(pid,),
+                dependency_ids=(),
+                verification_status="VERIFIED",
+                verification_evidence={},
+            )
+        )
+
+    c_vec = _E.Vec3(Fraction(0), Fraction(0), Fraction(2))
+    h_vec = _E.Vec3(Fraction(0), Fraction(0), Fraction(0))
+    pl_base = _E.Plane3(point=fr.points["A"], normal=_E.Vec3(Fraction(0), Fraction(0), Fraction(1)))
+
+    objs["O_early"] = _OBJ.ConstructionObject("O_early", "point3", "DERIVED_OBJECT", "", "Điểm O", c_vec, (), "n_step_1_sph")
+    objs["sph_1"] = _OBJ.ConstructionObject("sph_1", "sphere3", "DERIVED_OBJECT", "", "Mặt cầu (S)", _OBJ.SphereWitness(center=c_vec, radius_sq=Fraction(13), rim_point=fr.points["A"]), (), "n_step_1_sph")
+    objs["pl_cut"] = _OBJ.ConstructionObject("pl_cut", "plane3", "DERIVED_OBJECT", "", "Mặt phẳng (ABC)", pl_base, (), "n_step_1b_pl")
+    objs["H_sec"] = _OBJ.ConstructionObject("H_sec", "point3", "DERIVED_OBJECT", "", "Điểm H", h_vec, (), "n_step_2_sec")
+    objs["circ_sec"] = _OBJ.ConstructionObject("circ_sec", "circle3", "DERIVED_OBJECT", "", "Đường tròn (C)", _OBJ.Circle3Witness(center=h_vec, radius_sq=Fraction(9), normal=_E.Vec3(Fraction(0), Fraction(0), Fraction(1))), (), "n_step_2_sec")
+    objs["O_late"] = _OBJ.ConstructionObject("O_late", "point3", "DERIVED_OBJECT", "", "Điểm K", c_vec, (), "n_step_3_late")
+    objs["kq_sec"] = _OBJ.ConstructionObject("kq_sec", "quantity", "DERIVED_OBJECT", "", "Bán kính r", _MS.sqrt_rational(Fraction(9)), (), "n_goal_1")
+
+    nodes.extend([
+        _GR.ConstructionNode("n_step_1_sph", "CONSTRUCTION", "sphere3", ("O_early", "sph_1"), {}, (), "op.circumscribed_sphere_polyhedron", tuple(base_pts), (), (), ("O_early", "sph_1"), tuple(f"n_given_{p}" for p in base_pts), "VERIFIED", {}),
+        _GR.ConstructionNode("n_step_1b_pl", "CONSTRUCTION", "plane3", ("pl_cut",), {}, (), "op.plane_through_three_points", ("A", "B", "C"), (), (), ("pl_cut",), ("n_given_A", "n_given_B", "n_given_C"), "VERIFIED", {}),
+        _GR.ConstructionNode("n_step_2_sec", "CONSTRUCTION", "circle3", ("H_sec", "circ_sec"), {}, (), "op.sphere_plane_intersection", ("sph_1", "pl_cut"), (), (), ("H_sec", "circ_sec"), ("n_step_1_sph", "n_step_1b_pl"), "VERIFIED", {}),
+        _GR.ConstructionNode("n_step_3_late", "CONSTRUCTION", "point3", ("O_late",), {}, (), "op.midpoint", ("A", "S"), (), (), ("O_late",), ("n_given_A", "n_given_S"), "VERIFIED", {}),
+        _GR.ConstructionNode("n_goal_1", "GOAL", "quantity", ("circ_sec", "kq_sec"), {"goal_kind": "circle_radius"}, (), "measure.circle_radius", ("circ_sec",), (), (), ("kq_sec",), ("n_step_2_sec",), "VERIFIED", {}),
+    ])
+
+    pg = _GR.ConstructionProofGraph("pg_sph_pl", tuple(nodes), objs, ("n_goal_1",), fr.chart_metric_strs, "a")
+    pres = _GR.PresentationStepGraph(
+        "ps_sph_pl",
+        "pg_sph_pl",
+        (
+            _GR.PresentationStep("st_0", 0, tuple(f"n_given_{p}" for p in base_pts), tuple(base_pts), "INIT_GIVEN", (), (), None, {}, {}, "Khởi tạo hình chóp."),
+            _GR.PresentationStep("st_1", 1, ("n_step_1_sph",), ("O_early", "sph_1"), "CONSTRUCT_AUXILIARY", ("st_0",), (), None, {}, {}, "Dựng mặt cầu (S)."),
+            _GR.PresentationStep("st_2", 2, ("n_step_1b_pl",), ("pl_cut",), "CONSTRUCT_AUXILIARY", ("st_0",), (), None, {}, {}, "Xét mặt phẳng (ABC)."),
+            _GR.PresentationStep("st_3", 3, ("n_step_2_sec",), ("H_sec", "circ_sec"), "CONSTRUCT_AUXILIARY", ("st_1", "st_2"), (), None, {}, {}, "Xác định đường tròn giao tuyến."),
+            _GR.PresentationStep("st_4", 4, ("n_step_3_late",), ("O_late",), "CONSTRUCT_AUXILIARY", ("st_3",), (), None, {}, {}, "Lấy điểm K."),
+            _GR.PresentationStep("st_5", 5, ("n_goal_1",), ("kq_sec",), "MEASURE_GOAL", ("st_3",), ("circ_sec",), None, {}, {}, "Tính bán kính giao tuyến."),
+        ),
+    )
+
+    sc = _PA.compile_proof_graph_to_scene3d(fr, pg, pres)
+    assert _CC.validate_construction_continuity(sc) == []
+    sc_objs = {o["id"]: o for o in sc["objects"]}
+    seg_oh = sc_objs["seg_sph_dist_H_sec"]
+    assert seg_oh["endpoint_ids"] == ["O_early", "H_sec"]
+    assert "O_late" not in seg_oh["depends"]
+
+
+def test_collect_uncreated_deps_topo_orders_multihop_witness_dependencies() -> None:
+    from app.simulation.construction import presentation_adapter as _PA
+
+    obj_map = {
+        "pt_given": {"id": "pt_given", "type": "point3", "depends": []},
+        "pt_deferred": {"id": "pt_deferred", "type": "point3", "depends": []},
+        "pt_hop1": {"id": "pt_hop1", "type": "point3", "depends": ["pt_given"]},
+        "pt_hop2": {"id": "pt_hop2", "type": "point3", "depends": ["pt_hop1"]},
+        "seg_hop3": {"id": "seg_hop3", "type": "segment3", "depends": ["pt_hop2", "pt_deferred"]},
+        "circ_hop4": {"id": "circ_hop4", "type": "circle3", "depends": ["seg_hop3", "pt_hop1"]},
+        "q_readout": {"id": "q_readout", "type": "quantity", "depends": ["circ_hop4"]},
+    }
+    ordered = _PA._collect_uncreated_deps_topo(
+        seed_ids=["q_readout", "circ_hop4", "pt_hop2"],
+        obj_map=obj_map,
+        seen_created={"pt_given"},
+        deferred_ids={"pt_deferred"},
+    )
+    assert ordered == ["pt_hop1", "pt_hop2", "seg_hop3", "circ_hop4"]
+    assert ordered.index("pt_hop1") < ordered.index("pt_hop2") < ordered.index("seg_hop3") < ordered.index("circ_hop4")

@@ -34,8 +34,9 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 from contextvars import ContextVar
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from fractions import Fraction
+from functools import lru_cache
 from typing import Iterator
 
 from .exact import GeometryError, Vec3
@@ -48,14 +49,24 @@ ERR_CAN_EUCLID = "METRIC_REQUIRES_EUCLIDEAN_CHART"
 _M3 = tuple[tuple[Fraction, Fraction, Fraction], tuple[Fraction, Fraction, Fraction],
             tuple[Fraction, Fraction, Fraction]]
 
+_IDENTITY_M3: _M3 = (
+    (Fraction(1), Fraction(0), Fraction(0)),
+    (Fraction(0), Fraction(1), Fraction(0)),
+    (Fraction(0), Fraction(0), Fraction(1)),
+)
 
+
+@lru_cache(maxsize=256)
 def _det(m: _M3) -> Fraction:
     return (m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1])
             - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0])
             + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]))
 
 
+@lru_cache(maxsize=256)
 def _inv(m: _M3) -> _M3:
+    if m == _IDENTITY_M3:
+        return _IDENTITY_M3
     d = _det(m)
     if d == 0:
         raise GeometryError(ERR_KHONG_EUCLID, "singular matrix")
@@ -73,8 +84,13 @@ def _t(a: _M3) -> _M3:
 
 
 def _ap(m: _M3, v: Vec3) -> Vec3:
-    x = (v.x, v.y, v.z)
-    return Vec3(*(sum(m[i][k] * x[k] for k in range(3)) for i in range(3)))
+    vx, vy, vz = v.x, v.y, v.z
+    r0, r1, r2 = m
+    return Vec3(
+        r0[0] * vx + r0[1] * vy + r0[2] * vz,
+        r1[0] * vx + r1[1] * vy + r1[2] * vz,
+        r2[0] * vx + r2[1] * vy + r2[2] * vz,
+    )
 
 
 @dataclass(frozen=True)
@@ -84,6 +100,7 @@ class Metric:
     3×3, indefinite and singular included)."""
 
     g: _M3
+    _is_id: bool = field(init=False, repr=False, compare=False)
 
     def __post_init__(self) -> None:
         g = self.g
@@ -92,21 +109,22 @@ class Metric:
         # positive definite ⇔ leading principal minors > 0 (Sylvester) — exact
         if not (g[0][0] > 0 and g[0][0] * g[1][1] - g[0][1] * g[1][0] > 0 and _det(g) > 0):
             raise GeometryError(ERR_KHONG_EUCLID, "Gram matrix is not positive definite")
+        object.__setattr__(self, "_is_id", g == _IDENTITY_M3)
 
     @property
     def det(self) -> Fraction:
-        return _det(self.g)
+        return Fraction(1) if self._is_id else _det(self.g)
 
     def dot(self, u: Vec3, v: Vec3) -> Fraction:
-        return _ap(self.g, v).dot(u)
+        return u.dot(v) if self._is_id else _ap(self.g, v).dot(u)
 
     def vector(self, n: Vec3) -> Vec3:
         """Covector (plane normal as stored by `Plane3`) → the vector orthogonal to that plane: G⁻¹n."""
-        return _ap(_inv(self.g), n)
+        return n if self._is_id else _ap(_inv(self.g), n)
 
     def covector(self, v: Vec3) -> Vec3:
         """Direction → covector of the plane orthogonal to it: G v."""
-        return _ap(self.g, v)
+        return v if self._is_id else _ap(self.g, v)
 
     def as_json(self) -> list[list[str]]:
         return [[str(x) for x in r] for r in self.g]
@@ -204,4 +222,4 @@ def gram_from_lengths(points: tuple[Vec3, Vec3, Vec3, Vec3],
 
 
 def is_identity(m: Metric) -> bool:
-    return all(m.g[i][j] == (1 if i == j else 0) for i in range(3) for j in range(3))
+    return m._is_id
