@@ -1,3 +1,18 @@
+## WAVE_ID = AXO_INDEPENDENT_RESEARCH_VALIDATION
+
+- `RUN_ID` = independent-research-validation
+- `REPORT` = docs/evaluation/geometry/runs/independent-research-validation/REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/independent-research-validation
+- `START_BASE` = c8731ea9c1ee6adf6a04a477a0c74686dbe0d2ef
+- `CODE_COMMIT` = 0d12515989a7863344449bf13f0c8af72acb1098 (product `fae8aa4c3b32989733ca5d3c3f7526d06390725c`, formal freeze `52179f15dcb571603cd94bf22852f7ed64cd0d94` giữ nguyên không sửa; `CACHE_VERSION = "168"`, `187` file `61b39143959eb8f87a0dfd1cd2a92ffff2c429282c553726d2e23ade622f7748`, `cache_identity.lock.json` `57ad012388ff078c8864f64ee3e02f0d518bff9cfea8340c42f6ed90bf95dc6e`, `WT-SFI` `feat/simulation-first-integration`)
+- `CLASSIFICATION` = INDEPENDENT_RESEARCH_VALIDATION_OWNER_REVIEW · CANDIDATE_168_PRESERVED · EVIDENCE_CONSISTENCY_CORRECTED · H1_PREREGISTERED_CONFIGS_LOCKED · INDEPENDENT_H1_VALIDATION_NOT_MEASURED · PRODUCTION_DEPLOYMENT_VERIFIED_NO
+- `PRODUCT_CHANGE` = NO (`0` thay đổi mã sản phẩm/trọng số/contract/freeze/UI)
+- `MODEL_REQUEST_COUNT` = 0 (`0` gọi AI ngoài, `ALLOW_LIVE_AI=0`, `94` dòng VMMU niêm phong giữ nguyên `opened=0`)
+- `CORRECTS` = AXO_FINAL_INTEGRATION_CONSTRUCTION_QUALITY_QUALIFICATION · 4 lỗi chép hậu tố SHA 40 ký tự trong run.json/REPORT.md (`64cd61b9c67757012584d2adc3a9d4fd4f422b51`, `3f049e7589a9cd59ebed6497ad3e58c6fde87d6c`, `266efa91f9b1bd63cc8e0b1785855edc4e30c7d5`, `9c802e16d17b94886cc1a974bbd64ddeb9cb000f`) và đối chiếu trình tự thời gian C21 (`9f788f665d6a7308...` -> `61b39143959eb8f8...`)
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = REPORT.md; run.json; evidence_consistency_correction_receipt.json; preregistered_configuration_manifest.json; h1_preflight_and_integrity_receipt.json; `<storage_root>/evidence/independent-research-validation/SHA256SUMS.txt` (`9/9` files, `4957b9eed46fc8171f68e6f273b1c40b0de643ddf0f7957bcff364dcd13eaa94`: `freeze --verify` exit `0`, `--verify-historical` exit `0` tại `fae8aa4c3`, `lock_cache_identity --verify` exit `0`, `score_independent_holdout_equivalence.py integrity` exit `0`, `run_model1_independent_acceptance.py self-check` PASSED, `scene_oracle.py --selfcheck` OK, docs & identity tests `45 passed`)
+- `LIMITATIONS` = INDEPENDENT_H1_VALIDATION = NOT_MEASURED (`BLOCKED_MISSING_EXTERNAL_H1_CORPUS_AND_PROTOCOL_PRECONDITIONS`: H-1A thiếu corpus 60 đề & live Gemini đã ngừng / `paid_project_confirmed=false`; H-1B 94 dòng VMMU ảnh giữ `opened=0` theo `TEXT_ONLY_LOCAL_MODEL1`; H-1C `BLOCKED_MISSING_INDEPENDENT_DATASET` & `PENDING_THRESHOLD_APPROVAL`); PRODUCTION_DEPLOYMENT_VERIFIED = NO; LEGACY_FULLY_RETIRED = NO; CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED (`AXO_VACL_MODE=off`, `Rel98` 99-param linear policy); BACKEND_DEPLOYMENT_PENDING
+
 ## WAVE_ID = AXO_FINAL_INTEGRATION_CONSTRUCTION_QUALITY_QUALIFICATION
 
 - `RUN_ID` = final-integration-construction-quality-qualification
@@ -9,7 +24,7 @@
 - `PRODUCT_CHANGE` = YES (Product Security `b49cfc8b9`/`d1fc601af` + `main` UI `3f049e758`/`64cd61b9c` + generalized sphere great-circle formation & in-plane diameter revolution `b451173cb` + `Thể tích khối cầu` + skew method labels + T3 fixes `e2bd3b0e5` + catalog sync `fae8aa4c3` + freeze `52179f15d` + C21 refresh v2 `0d1251598`)
 - `MODEL_REQUEST_COUNT` = 0 external (`0` live Gemini calls; local `p11-r2-mixed-q5_k_m` `capability_dual_v10_r2` `p4` recovery `off` in Docker Linux `4c/4G --network none`)
 - `CORRECTS` = NONE
-- `CORRECTED_BY` = NONE
+- `CORRECTED_BY` = AXO_INDEPENDENT_RESEARCH_VALIDATION ([chi tiết](evaluation/geometry/runs/independent-research-validation/REPORT.md))
 - `VERIFICATION` = REPORT.md; run.json; qualification_receipts.json; candidate_168_manifest.json; H1_READINESS_CHECKLIST.md; PRODUCTION_READINESS_CHECKLIST.md; pending_template_refresh.json; candidate_168_refresh_v2/pending_template_refresh.json; archive/prior-EVALUATION_CANDIDATE-167.json; archive/prior-cache_identity.lock-167.json; fixtures-hybrid-preview-v168/manifest.json; `<storage_root>/evidence/final-integration-construction-quality-qualification/SHA256SUMS.txt` (`25/25` files, `3c72ffe54d7e731d1f1c5631f79cf593b00667d385db0fa74d741988718f8d6f`: `freeze --verify` exit `0`, `--verify-historical` exit `0`, `lock_cache_identity --verify` exit `0`, 5 guard suites `215 passed` `190.72s`; Full T3 `FULL_PRODUCT_GATE_PASS` `3,098.4s` [`16,750` pytest, `2,530` Vitest `227` files, `vite build` `5.16s`, demo `5/5 + 1/1`, crash `6/6`]; L6 `14/14` + `211/211` `L1=L2=L4=L6` `0` violations + `C168_L6_SYSTEMIC_CHECKS` + `k2_k4` `20/20` `1,108.81 ms`; PG16 `22/22` `231.31s` `PG_PROCS=0`; Chromium E2E `BROWSER_E2E_ALL_PASS` `12` visually inspected PNGs `axisDot=0.000e+0` F-11 `403/200` `0` errors; Docker Linux `4c/4G --network none` `LINUX_4C4G_P11_PASS` `34.39s` `7/7 + 3/3` F-11 `403/200` peak `1,133.58 MiB` `oom=0` `remaining_child_procs=[]`)
 - `LIMITATIONS` = SCOPE_OVERRIDE_TEXT_ONLY_LOCAL_MODEL1 (image OCR skipped out-of-scope, `.docx`/`.pdf` text `ready`/`SERVED` `vlm_calls=0`, `.png` fail-closed `503 LOCAL_ONLY_CLOUD_VISION_DISABLED`); INDEPENDENT_H1_VALIDATION = NOT_MEASURED; PRODUCTION_DEPLOYMENT_VERIFIED = NO; LEGACY_FULLY_RETIRED = NO; CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED (3 C21 templates remain PENDING_OWNER_DECISION / paid_project_confirmed=false; AXO_VACL_MODE=off; Rel98 comparator preserved; shipped defaults qwen3-0.6b-axo-v9-q4_k_m/v5_shipped/optimized distinct from P11 eval profile); OWNER_DECISION_PENDING_NO_AUTO_APPROVAL
 

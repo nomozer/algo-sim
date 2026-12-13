@@ -1,0 +1,125 @@
+{
+  "schema": "axo-h1-preregistered-configurations/1",
+  "wave_id": "AXO_INDEPENDENT_RESEARCH_VALIDATION",
+  "run_id": "independent-research-validation",
+  "preregistered_prior_to_h1_access": true,
+  "selection_rule": "Configurations are fixed before any H-1 inspection or execution; never select or tune configuration on H-1 results; never silently promote opt-in research configuration to production default.",
+  "candidate_identity": {
+    "docs_head": "c8731ea9c1ee6adf6a04a477a0c74686dbe0d2ef",
+    "qualified_code_head": "0d12515989a7863344449bf13f0c8af72acb1098",
+    "formal_freeze_commit": "52179f15dcb571603cd94bf22852f7ed64cd0d94",
+    "product_commit": "fae8aa4c3b32989733ca5d3c3f7526d06390725c",
+    "cache_version": "168",
+    "route_d_cache_policy": "168:route-d:dyn:21ba81796c75",
+    "measured_system_file_count": 187,
+    "measured_system_tree_hash": "61b39143959eb8f87a0dfd1cd2a92ffff2c429282c553726d2e23ade622f7748",
+    "semantic_environment_hash": "57ad012388ff078c8864f64ee3e02f0d518bff9cfea8340c42f6ed90bf95dc6e",
+    "eval_candidate_manifest_sha256": "6a371bf65d9db203e76910dbcad4f354c5eae7e00053eaebe0ca719714a83a3a",
+    "cache_lock_sha256": "25cead992d7fa2543c810a3b4805ca18f67c64734e316ab18ccceb5697752f33",
+    "operator_contract_v1": "a6dd514b48a50638",
+    "operator_contract_v2": "be5d09cbf387319c"
+  },
+  "configuration_a_release_default": {
+    "role": "PRODUCTION_SHIPPED_DEFAULT",
+    "hybrid_route_mode": "local-only-scoped",
+    "default_route_mode": "HYBRID",
+    "allow_live_ai": 0,
+    "ocr_scope": "TEXT_ONLY_LOCAL_MODEL1",
+    "model1_runtime": {
+      "active_model_json_key": "qwen3-0.6b-axo-v9-q4_k_m",
+      "code_constant_v9_key": "qwen3-0.6b-axo-v9-q4_k_m",
+      "code_constant_base_fallback_key": "qwen3-0.6b-q4_k_m",
+      "model_artifact_sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+      "runtime_profile": "b2",
+      "wire_format": "v9_dict",
+      "recovery_mode": "off"
+    },
+    "construction_and_model2": {
+      "dynamic_construction_mode_effective_default": "experimental",
+      "dynamic_construction_env_default_source": "backend/app/simulation/construction/integration.py:371",
+      "default_max_plans": 3,
+      "search_engine": "optimized",
+      "model2_advisor_mode_effective_default": "trained_policy",
+      "model2_policy_profile": "v5_shipped",
+      "model2_artifact_path": "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-v5.json",
+      "model2_artifact_sha256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+      "model2_weights_sha256": "cbea582ad711c742fc0fa56333d1e406043749f08a1e493ed340885a74a43f04",
+      "vacl_mode": "off"
+    },
+    "cache_policy": "168:route-d:dyn:21ba81796c75",
+    "use_cache_during_h1": false
+  },
+  "configuration_b_qualified_research_opt_in": {
+    "role": "QUALIFIED_OPT_IN_RESEARCH_EVALUATION_CONFIGURATION_NOT_DEFAULT",
+    "hybrid_route_mode": "local-only-scoped",
+    "default_route_mode": "HYBRID",
+    "allow_live_ai": 0,
+    "ocr_scope": "TEXT_ONLY_LOCAL_MODEL1",
+    "model1_runtime": {
+      "model_key": "p11-r2-mixed-q5_k_m",
+      "model_artifact_sha256": "c8fdc5b7c70d67228af939cfd9545ff439efcd7dc058b798d256e10b73bd4583",
+      "runtime_profile": "p4",
+      "wire_format": "capability_dual_v10_r2",
+      "recovery_mode": "off"
+    },
+    "construction_and_model2": {
+      "dynamic_construction_mode": "experimental",
+      "default_max_plans": 3,
+      "search_engine": "optimized",
+      "opt_in_symbolic_engine_variant": "optimized-s2-cinsl-symbolic",
+      "model2_advisor_mode": "trained_policy",
+      "model2_policy_profile": "unified_rel98_consolidated",
+      "model2_comparator_name": "Rel98 (learned linear ranking policy, 99 params)",
+      "model2_artifact_path": "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-unified-rel98-candidate.json",
+      "model2_artifact_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+      "model2_weights_sha256": "3417fb2678a680d945e5b121e6b9a0455e6a63832c73aaff55b46b8d2a4b6bca",
+      "selected_ms_v1_integrated_profile": "ms_v1_scoped",
+      "selected_ms_v1_artifact_sha256": "e0c2a816fc2bcbbb6a20d38ddd2d30634bcf53dc6c15bdd665b608426d4db294",
+      "selected_ms_v1_weights_sha256": "b5ea3548cb798c2b8b7a88d6b25d2f24729730762ac61b2c5d447ca3effb859b",
+      "vacl_mode": "off"
+    },
+    "note_on_v5_vs_rel98_and_resmlp16": "Rel98 (learned linear ranking policy) is preserved over both V5 (v5_shipped, bd190eae...) and ResMLP16 (a5523217...); ResMLP16 did not outperform Rel98 under WT-RESEARCH CINSL/CSR validation.",
+    "use_cache_during_h1": false
+  },
+  "scorer_and_protocol_identities": {
+    "h1_corpus_integrity_scorer": {
+      "path": "backend/scripts/score_independent_holdout_equivalence.py",
+      "sha256_lf": "24be7ec5ed33f07bbd14f14e34dbb63fcc7b5ab8fce4efdd36e358004313bfcf",
+      "policy_id": "h1-section-determination-equivalence/1"
+    },
+    "model1_independent_acceptance_runner": {
+      "path": "backend/scripts/run_model1_independent_acceptance.py",
+      "sha256_lf": "b48d0becbb6bf858a9e506d5b36724204c97e7355bc31ac99b46c7c599466646",
+      "schema": "axo-model1-independent-benchmark/1"
+    },
+    "scene_oracle": {
+      "path": "docs/evaluation/geometry/harness/live-acceptance/scene_oracle.py",
+      "sha256_lf": "a73bc2cf7d26795862fe3fadf2d04d6a0ca803ad92a4acac50ba0e50f9bb40cb"
+    },
+    "s2_student_language_runner": {
+      "path": "backend/scripts/run_s2_student_language_pilot.py",
+      "sha256_lf": "b10c6bb0dfc9729372974ec2872ffc10d78214ce8c011c433ee84dcbedcdcfd6"
+    },
+    "s2_student_language_scorer": {
+      "path": "backend/scripts/score_s2_student_language_pilot.py",
+      "sha256_lf": "8c330bd493f9d401f579b6383f1a1df2bc9172eee2530cf187be2024801b5a2d"
+    },
+    "paired_route_evaluator": {
+      "path": "backend/scripts/run_paired_route_evaluation.py",
+      "sha256_lf": "20fedd50068611cc6409410e5ca8427d4dd7923410048a58813b4ea0a3a6e0d8"
+    },
+    "l6_closed_loop_harness": {
+      "path": "backend/scripts/evaluate_independent_construction_v2.py",
+      "sha256_lf": "67232b661781f7e06fba241b8016813f4cea2306a1b8ed0a044e0be63da7e63d"
+    }
+  },
+  "preregistered_h1_execution_rules": {
+    "execution_shot": "1-shot on frozen Candidate 168",
+    "live_api_allowed": false,
+    "allow_live_ai": 0,
+    "vacl_mode": "off",
+    "ocr_scope": "TEXT_ONLY_LOCAL_MODEL1",
+    "random_seed_policy": "Deterministic order (local offline arms A vs B run with use_cache=False on sealed external text corpus)",
+    "acceptance_thresholds_status": "PENDING_OWNER_APPROVAL (proposed in model1-independent-acceptance/INDEPENDENT_BENCHMARK_MANIFEST.json + CINSL/CSR Gate E review_package)"
+  }
+}
