@@ -1,0 +1,75 @@
+{
+  "schema": "circ-protocol/1",
+  "run_id": "coordinated-integration-reliability-closure",
+  "registered_before": [
+    "any CIRC Model 2 determinism experiment",
+    "any CIRC GC / runtime diagnosis or confirmatory runtime run",
+    "fresh adversarial reliability corpus generation and its single-shot evaluation",
+    "final full regression"
+  ],
+  "already_executed_at_registration": [
+    "Cycle 0 receipts (read-only)",
+    "Cycle 1 EXPOSURE-SBRC-1 remediation, preregistered line-relation probe (14 configurations x 4 arms), bounded robustness sweep (35 configurations x 2 arms), behavioural identity check on the four SBRC regression pools (pre-fix vs post-fix, 4 arms)"
+  ],
+  "scope": {
+    "ss2_owned_changes_allowed": [
+      "backend/app/simulation/construction/** (opt-in only for anything that touches product defaults)",
+      "backend/tests/geometry/test_circ_*.py",
+      "docs/evaluation/geometry/runs/coordinated-integration-reliability-closure/**",
+      "backend/scripts/verify_circ_archive.py"
+    ],
+    "specification_only": [
+      "backend/app/ai/**", "backend/app/main.py", "frontend/**", "shared registry / TypedFactNext / runtime identity / cache identity lock / active_model.json"
+    ],
+    "forbidden": [
+      "merge, push, PR, deploy, amend, rebase, new branch or worktree",
+      "CACHE_VERSION bump, Candidate 167, re-lock of cache identity",
+      "Model 2 training or any change to Rel98 bytes/schema",
+      "LLM / provider calls",
+      "case-id hardcoding in product code, new failure codes, blanket GeometryError catch, fake auxiliaries",
+      "re-marking SBRC verdicts or gates"
+    ],
+    "product_defaults_must_remain": {
+      "DEFAULT_SEARCH_ENGINE": "optimized",
+      "DEFAULT_MODEL2_POLICY_PROFILE": "v5_shipped",
+      "operator_contract_hash_v2": "be5d09cbf387319c",
+      "CACHE_VERSION": "166",
+      "ALLOW_LIVE_AI": "0"
+    }
+  },
+  "model2_operational_determinism": {
+    "question": "Is PolicyGuide POLICY_TIMEOUT (wall-clock max_call_ms=50) a source of non-deterministic search outcomes, and can an opt-in deterministic work limit remove it without losing strategies or Stage-A benefit?",
+    "instrumentation": "per policy call: wall ms (perf_counter), CPU ms (process_time), feature ms, inference ms, candidate count, GC events during the call; per search: calls, skips, disabled_reason",
+    "workload": "CICESQ dev-185 + SBRC SYNC_H01-style synchronous runtime cases (existing loaders), no fresh or holdout data used for tuning",
+    "arms": ["frozen SBRC selected (wall-clock 50 ms)", "deterministic work-limited (opt-in)", "wall-clock + deterministic (opt-in)", "matched M0"],
+    "acceptance": {
+      "fault_fallback_scenarios": "9/9 still fall back to M0 with typed disabled_reason",
+      "strategy_loss": 0,
+      "stage_a_first_plan_identity_vs_frozen_deterministic_reference": "100%",
+      "rel98_bytes_unchanged": true,
+      "product_default_unchanged": true
+    },
+    "fallback_verdict_if_not_met": "POLICY_TIMEOUT_LIMITATION_REMAINS"
+  },
+  "runtime": {
+    "diagnosis": "gc.callbacks instrumentation (generation, start/stop perf_counter), allocation counts, RSS, arm order; correlate per-call latency spikes with GC pauses on Windows and Linux 4c/4g Docker",
+    "confirmatory_protocol": "registered separately in preregistered/CIRC_RUNTIME_CONFIRMATORY_PROTOCOL.json after diagnosis and candidate lock, before the single confirmatory run",
+    "rules": [
+      "exactly one confirmatory run per environment, no selective or adaptive reruns",
+      "SBRC Gate 8 is never re-marked; CIRC runtime results are reported as a new, separate qualification"
+    ]
+  },
+  "fresh_adversarial_corpus": {
+    "generated_after": "final candidate lock",
+    "content": "bounded synthetic configurations around line-relation boundaries, degenerate operands, goal/operator mismatch, policy timeout/fallback, cancellation, multi-plan and projection; zero geometric-signature overlap with dev-185, Holdout-150, Fresh-64, Fresh-38 and Cycle 1 probes",
+    "evaluation": "single shot on all locked arms; results never used for tuning"
+  },
+  "regression": "one full run on the final source: historical freeze 11/11, cache identity verify, targeted suites incl. test_circ_*, docs IA, full sweep with exactly the 11 SBRC Candidate-166 deselections",
+  "truthful_flags": {
+    "INDEPENDENT_H1_VALIDATION": "NOT_MEASURED",
+    "EXTERNAL_PEDAGOGICAL_VALIDATION": "NOT_MEASURED",
+    "PRODUCTION_DEPLOYMENT_VERIFIED": "NO",
+    "INTEGRATED_SYSTEM_QUALIFIED": false,
+    "INTEGRATED_STUDENT_HTTP_OUTPUT_VERIFIED": false
+  }
+}

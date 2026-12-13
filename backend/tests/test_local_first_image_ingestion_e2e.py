@@ -322,13 +322,15 @@ def test_user_journeys_a_b_c_d_e_end_to_end():
             TFNE.ReplayExtractor({source_text: payload}),
         )
 
+    from app.accounts.policy import Role
+
     with (
         TestClient(app) as client,
         patch.dict(os.environ, {"ALLOW_LIVE_AI": "0", "GEMINI_API_KEY": ""}),
         patch.object(IE, "_LOCAL_OCR_BOUNDARY", _DynamicBoundary(_fake_vision)),
         patch("app.ai.hybrid_offline.extract_typed_fact_next_v2", side_effect=_fake_extract_tfn),
     ):
-        sign_in(client)
+        sign_in(client, role=Role.TEACHER)
 
         # ── Hành trình A: Tải ảnh đề rõ -> Tự động xử lý -> Nhận diện đề -> Mô phỏng 3D + kết quả ──
         vlm_calls = 0
@@ -505,3 +507,13 @@ def test_user_journeys_a_b_c_d_e_end_to_end():
         assert vlm_calls == vlm_before_e2
         assert body_e2["envelope"]["status"] == "ok"
         assert body_e2["route_d"]["answer_exact"]["q1"]["coef"] == "4"
+
+        # Student role receives projected response with zero answer disclosure
+        with TestClient(app) as stu_client:
+            sign_in(stu_client, role=Role.STUDENT)
+            rs_stu = stu_client.post("/api/analyze", json={"input": {"type": "text", "content": repaired_text}})
+            assert rs_stu.status_code == 200
+            sb = rs_stu.json()
+            assert sb["audience"] == "student" and sb["route_d"]["status"] == "SERVED"
+            assert "answers" not in sb["route_d"]
+            assert "answer_exact" not in sb["route_d"]

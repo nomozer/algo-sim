@@ -311,11 +311,19 @@ def test_pilot_gate_and_decision_rule_are_mechanical(inp, tmp_path):
     assert E.decide({**s, "extraction": {**s["extraction"], "goal_entity_expressible": "30/52"}})["answer"] == "NO"
 
 
-def test_locked_inputs_keep_their_registered_hashes_and_gold_outcomes():
+def test_locked_inputs_keep_their_registered_hashes_and_gold_outcomes(monkeypatch: pytest.MonkeyPatch):
     """The real preregistered corpus/gold load under their locked hashes, and the deterministic gold arm still gives
     the recorded per-case status/code/values (a product change that moves them must be re-measured, not absorbed)."""
+    from app.ai.local_geometry_parser import clear_local_geometry_parser_cache
+
     real = E.load_inputs()
     rec = json.loads((E.RUN / "results" / "gold" / "gold_rows.json").read_bytes())["rows"]
+    now_on = E.run_gold(real)
+    l17_on = next(r for r in now_on if r["case_id"] == "L17")
+    assert l17_on["route"]["status"] != "SERVED" or l17_on["route"]["values"] == {}
+
+    monkeypatch.setenv("AXO_SIMULATION_FIRST_MODE", "off")
+    clear_local_geometry_parser_cache()
     now = E.run_gold(real)
     key = lambda r: (r["case_id"], r["route"]["status"], r["route"]["code"], r["route"]["values"])
     # Re-measured, not absorbed: each later product change that moves a row declares it in its own run's delta layer,

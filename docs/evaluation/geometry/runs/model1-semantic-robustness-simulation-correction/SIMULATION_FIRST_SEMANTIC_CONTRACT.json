@@ -1,0 +1,308 @@
+{
+  "schema": "p13-simulation-first-semantic-contract/1",
+  "planner_version": "geometry-fact-planner/26",
+  "registry_version": "geometry-functions/33",
+  "payload_schema_version": "typed-fact-next/2",
+  "neuro_symbolic_boundary": {
+    "ss1_owns": [
+      "Vietnamese normalization & deterministic parsing",
+      "Local SLM semantic extraction (`r2` wire + tightened GBNF)",
+      "Verbatim quote extraction & Source Gate provenance",
+      "Canonical entities, stated premises/relations, `math_goals`, `simulation_goals`",
+      "ZERO fabrication of unstated auxiliary feet (e.g. projection foot H) or hardcoded construction steps"
+    ],
+    "ss2_owns": [
+      "Goal-directed planning (`DynamicConstructionPlanner` M0 / Model 2 V5)",
+      "Determining derived auxiliary objects not explicitly named in source",
+      "Selecting & ordering construction operators (`OPERATOR_SPECS`)",
+      "L0–L4 geometric verification, continuity & Scene3D step presentation"
+    ]
+  },
+  "goal_families_matrix": [
+    {
+      "family_id": "distance_point_line",
+      "vietnamese_label": "Khoảng cách điểm–đường",
+      "geometric_construction_anchors": "Hình chiếu vuông góc của điểm lên đường thẳng",
+      "canonical_schema_representation": "measurement(distance: point, line)",
+      "ss1_r2_support": "YES (r2 math_goals)",
+      "source_gate_support": "YES",
+      "planner_and_exact_kernel_op": "ask_distance_point_line",
+      "ss2_construction_bridge_handler_present": false,
+      "contract_status": "FULL_SIMULATION_AND_KERNEL"
+    },
+    {
+      "family_id": "distance_point_plane",
+      "vietnamese_label": "Khoảng cách điểm–mặt",
+      "geometric_construction_anchors": "Chân hình chiếu H ∈ (P) và đoạn vuông góc SH",
+      "canonical_schema_representation": "measurement(distance: point, plane)",
+      "ss1_r2_support": "YES (r2 math_goals)",
+      "source_gate_support": "YES",
+      "planner_and_exact_kernel_op": "ask_distance_point_plane",
+      "ss2_construction_bridge_handler_present": false,
+      "contract_status": "FULL_SIMULATION_AND_KERNEL"
+    },
+    {
+      "family_id": "distance_skew_lines",
+      "vietnamese_label": "Khoảng cách hai đường chéo nhau",
+      "geometric_construction_anchors": "Hai điểm neo và đoạn vuông góc chung",
+      "canonical_schema_representation": "measurement(distance: line, line)",
+      "ss1_r2_support": "YES (r2 math_goals)",
+      "source_gate_support": "YES",
+      "planner_and_exact_kernel_op": "ask_distance_skew_lines",
+      "ss2_construction_bridge_handler_present": false,
+      "contract_status": "FULL_SIMULATION_AND_KERNEL"
+    },
+    {
+      "family_id": "distance_line_plane",
+      "vietnamese_label": "Khoảng cách đường–mặt",
+      "geometric_construction_anchors": "Quan hệ song song/vị trí và đoạn vuông góc từ điểm thuộc đường",
+      "canonical_schema_representation": "measurement(distance: line, plane)",
+      "ss1_r2_support": "PARTIAL (lowered only if mapped or via point-plane)",
+      "source_gate_support": "PARTIAL",
+      "planner_and_exact_kernel_op": "Registry partial / kernel point-plane delegation",
+      "ss2_construction_bridge_handler_present": false,
+      "contract_status": "PARTIAL_CONTRACT_EXTENSION_NEEDED"
+    },
+    {
+      "family_id": "distance_plane_plane",
+      "vietnamese_label": "Khoảng cách hai mặt phẳng",
+      "geometric_construction_anchors": "Quan hệ song song hai mặt và đường vuông góc chung",
+      "canonical_schema_representation": "measurement(distance: plane, plane)",
+      "ss1_r2_support": "PARTIAL (limited direct op)",
+      "source_gate_support": "PARTIAL",
+      "planner_and_exact_kernel_op": "Registry partial / kernel point-plane delegation",
+      "ss2_construction_bridge_handler_present": false,
+      "contract_status": "PARTIAL_CONTRACT_EXTENSION_NEEDED"
+    },
+    {
+      "family_id": "angle_line_line",
+      "vietnamese_label": "Góc hai đường thẳng",
+      "geometric_construction_anchors": "Hai phương hoặc đoạn song song đồng quy tại điểm chung",
+      "canonical_schema_representation": "measurement(angle: line, line)",
+      "ss1_r2_support": "YES (r2 math_goals)",
+      "source_gate_support": "YES",
+      "planner_and_exact_kernel_op": "ask_angle_lines",
+      "ss2_construction_bridge_handler_present": false,
+      "contract_status": "FULL_SIMULATION_AND_KERNEL"
+    },
+    {
+      "family_id": "angle_line_plane",
+      "vietnamese_label": "Góc đường–mặt",
+      "geometric_construction_anchors": "Hình chiếu đường lên mặt và tam giác vuông xác định góc",
+      "canonical_schema_representation": "measurement(angle: line, plane)",
+      "ss1_r2_support": "YES (r2 math_goals)",
+      "source_gate_support": "YES",
+      "planner_and_exact_kernel_op": "ask_angle_line_plane",
+      "ss2_construction_bridge_handler_present": false,
+      "contract_status": "FULL_SIMULATION_AND_KERNEL"
+    },
+    {
+      "family_id": "angle_plane_plane",
+      "vietnamese_label": "Góc hai mặt phẳng",
+      "geometric_construction_anchors": "Giao tuyến và hai đường vuông góc chung xác định nhị diện",
+      "canonical_schema_representation": "measurement(angle: plane, plane)",
+      "ss1_r2_support": "YES (r2 math_goals)",
+      "source_gate_support": "YES",
+      "planner_and_exact_kernel_op": "ask_angle_planes",
+      "ss2_construction_bridge_handler_present": false,
+      "contract_status": "FULL_SIMULATION_AND_KERNEL"
+    },
+    {
+      "family_id": "section_area",
+      "vietnamese_label": "Diện tích / dựng thiết diện",
+      "geometric_construction_anchors": "Mặt phẳng cắt, giao điểm cạnh bên, giao tuyến và đa giác thiết diện",
+      "canonical_schema_representation": "derived_sections + measurement(area: section_id) or construct_plane_section",
+      "ss1_r2_support": "YES (r2 + C17)",
+      "source_gate_support": "YES",
+      "planner_and_exact_kernel_op": "section + ask_section_area",
+      "ss2_construction_bridge_handler_present": true,
+      "contract_status": "FULL_SIMULATION_AND_KERNEL"
+    },
+    {
+      "family_id": "pyramid_volume",
+      "vietnamese_label": "Thể tích hình chóp / tứ diện",
+      "geometric_construction_anchors": "Mặt đáy, chiều cao/chân đường cao và khối chóp",
+      "canonical_schema_representation": "measurement(volume: solid_id)",
+      "ss1_r2_support": "YES (r2 math_goals)",
+      "source_gate_support": "YES",
+      "planner_and_exact_kernel_op": "ask_volume",
+      "ss2_construction_bridge_handler_present": false,
+      "contract_status": "FULL_SIMULATION_AND_KERNEL"
+    },
+    {
+      "family_id": "prism_volume",
+      "vietnamese_label": "Thể tích lăng trụ / hộp / lập phương",
+      "geometric_construction_anchors": "Hai đáy song song, cạnh bên/chiều cao và khối lăng trụ",
+      "canonical_schema_representation": "measurement(volume: solid_id)",
+      "ss1_r2_support": "YES (r2 math_goals)",
+      "source_gate_support": "YES",
+      "planner_and_exact_kernel_op": "ask_volume",
+      "ss2_construction_bridge_handler_present": false,
+      "contract_status": "FULL_SIMULATION_AND_KERNEL"
+    },
+    {
+      "family_id": "circumscribed_sphere",
+      "vietnamese_label": "Mặt cầu ngoại tiếp",
+      "geometric_construction_anchors": "Tâm cách đều các đỉnh, bán kính và vỏ mặt cầu",
+      "canonical_schema_representation": "solids(sphere, circumscribes) + measurement(radius/area/volume)",
+      "ss1_r2_support": "YES (r2 solids+rel)",
+      "source_gate_support": "YES",
+      "planner_and_exact_kernel_op": "circumscribed_sphere + ask_sphere_*",
+      "ss2_construction_bridge_handler_present": true,
+      "contract_status": "FULL_SIMULATION_AND_KERNEL"
+    },
+    {
+      "family_id": "inscribed_sphere",
+      "vietnamese_label": "Mặt cầu nội tiếp",
+      "geometric_construction_anchors": "Tâm cách đều các mặt và tiếp điểm tiếp xúc",
+      "canonical_schema_representation": "solids(sphere, inscribed_in) + relations(inscribed_in)",
+      "ss1_r2_support": "YES (r2 solids+rel)",
+      "source_gate_support": "PARTIAL (polyhedron regular/tangent subset)",
+      "planner_and_exact_kernel_op": "inscribed_sphere_radius",
+      "ss2_construction_bridge_handler_present": false,
+      "contract_status": "PARTIAL_KERNEL_COVERAGE"
+    },
+    {
+      "family_id": "construct_intersection_line",
+      "vietnamese_label": "Dựng giao tuyến hai mặt phẳng",
+      "geometric_construction_anchors": "Hai điểm chung phân biệt hoặc giao tuyến song song",
+      "canonical_schema_representation": "derived_lines + simulation_goals(construct_intersection_line)",
+      "ss1_r2_support": "YES (r2 target_solid_id)",
+      "source_gate_support": "YES",
+      "planner_and_exact_kernel_op": "intersection_line",
+      "ss2_construction_bridge_handler_present": true,
+      "contract_status": "FULL_SIMULATION_AND_KERNEL"
+    },
+    {
+      "family_id": "construct_midpoint",
+      "vietnamese_label": "Dựng trung điểm / đối tượng phụ",
+      "geometric_construction_anchors": "Điểm nguồn, đoạn thẳng và điểm trung điểm/nối đoạn",
+      "canonical_schema_representation": "premises(midpoint) + simulation_goals(highlight_geometry)",
+      "ss1_r2_support": "YES (r2 simulation_goals)",
+      "source_gate_support": "YES (Kernel/Scene3D SERVED; DC Bridge MISSING_GOAL on standalone highlight_geometry)",
+      "planner_and_exact_kernel_op": "midpoint + highlight",
+      "ss2_construction_bridge_handler_present": false,
+      "contract_status": "PARTIAL_DC_MISSING_GOAL_ON_7_LEGACY_CASES"
+    }
+  ],
+  "contract_gaps_to_handoff": [
+    "1. Standalone `highlight_geometry` (`midpoint_construction`) lacks a `GoalSpec` mapping in `construction/bridge.py`, causing 7 legacy `MISSING_GOAL` outcomes even when Kernel/Scene3D serve.",
+    "2. Direct `distance(line, plane)` and `distance(plane, plane)` goals require explicit `GoalSpec` / Bridge handling beyond point-plane reduction.",
+    "3. `inscribed_sphere` supports circumscribed/regular subsets better than arbitrary polyhedra."
+  ],
+  "j1_seven_class_classification": [
+    {
+      "class_id": "J1_C1_FULL_SIM_AND_NUMERIC",
+      "label": "Full Simulation + Unique Exact Numeric Oracle",
+      "expected_action": "SERVED with verified Scene3D construction + exact Fraction/Radical readout (filtered by role at API edge when student projection lands).",
+      "representative_ids": [
+        "P12L-PAR-01",
+        "P12L-SLM-01",
+        "WSC-G1-01"
+      ]
+    },
+    {
+      "class_id": "J1_C2_FULL_SIM_WITHOUT_NUMERIC",
+      "label": "Full Simulation Without Concrete Numeric Lengths (Scale/Similarity Invariant)",
+      "expected_action": "SERVED with unit-similarity or angle/section Scene3D construction without requiring arbitrary edge scale.",
+      "representative_ids": [
+        "P12L-CON-02",
+        "P12L-CON-03",
+        "WSC-G2-02_unit_similarity_angle",
+        "WSC-G2-03_unit_similarity_dist_cube"
+      ]
+    },
+    {
+      "class_id": "J1_C3_ILLUSTRATIVE_CONSTRUCTION_GAP",
+      "label": "Constructible Illustrative Figure Currently Blocked by Kernel/Bridge Boundaries",
+      "expected_action": "Refused cleanly today with honest capability/dimension code (no fabricated lengths); candidate for future opt-in illustrative simulation mode.",
+      "representative_ids": [
+        "WSC-G2-01_prompt_section_cuboid",
+        "WSC-G2-04_prompt_midpoints_MN",
+        "WSC-G3-01_prompt_dist_S_base_no_len"
+      ]
+    },
+    {
+      "class_id": "J1_C4_AMBIGUOUS_CLARIFICATION",
+      "label": "Ambiguous Reference / Unbound Point / Typo Requiring Student Clarification",
+      "expected_action": "REFUSED fail-closed with AMBIGUOUS_FACT / AMBIGUOUS_REFERENCE and deterministic clarification prompt.",
+      "representative_ids": [
+        "P12L-NEG-03_ambiguous_midpoint",
+        "P13D-PRIM-02_nonequiv_equidistant_guard"
+      ]
+    },
+    {
+      "class_id": "J1_C5_INSUFFICIENT_METRIC_OPERAND",
+      "label": "Requested Exact Metric Missing Required Determining Dimension",
+      "expected_action": "REFUSED fail-closed under eval_v1_strict_numeric (`MISSING_DIMENSION`); under eval_v2_simulation_first logged as INSUFFICIENT_FOR_REQUESTED_METRIC (never fabricates SA).",
+      "representative_ids": [
+        "P12L-NEG-01_missing_height",
+        "WSC-G4-01_missing_height_dist"
+      ]
+    },
+    {
+      "class_id": "J1_C6_CONTRADICTORY_OR_IMPOSSIBLE",
+      "label": "Mathematically Contradictory or Geometrically Impossible Specification",
+      "expected_action": "REFUSED fail-closed (`INCONSISTENT_FACTS`, `PLANE_NOT_UNIQUE`) — never softened or overridden.",
+      "representative_ids": [
+        "P12L-CON-04",
+        "P12L-NEG-02_contradictory_right_tri",
+        "WSC-G4-02_contradictory_right_triangle"
+      ]
+    },
+    {
+      "class_id": "J1_C7_OUT_OF_SCOPE_OR_CONTRACT_BLOCKER",
+      "label": "Outside Supported Domain Gate / Registry / Bridge / Adapter4 Contract Boundary",
+      "expected_action": "REFUSED cleanly (`GATE_OUT_OF_SCOPE`, `BRIDGE_UNSUPPORTED_CURVED`, `BLK-P13-REGISTRY-OBLIQUE-PRISM-MATCH`, `BLK-P12-ADAPTER4-PRIME-SECTION-LABEL`).",
+      "representative_ids": [
+        "P12L-NEG-04_out_of_scope_frustum",
+        "P12L-SLM-07",
+        "P12L-SLM-10",
+        "P12L-REC-02"
+      ]
+    }
+  ],
+  "eval_v2_simulation_first": {
+    "schema": "eval_v2_simulation_first/1",
+    "historical_gold_mutated": false,
+    "policy": "Historical eval_v1 locked gold labels remain untouched (expected_status=REFUSED). eval_v2_simulation_first separately classifies explicit-metric-missing-dimension prompts without fabricating missing dimensions.",
+    "cases": [
+      {
+        "case_id": "P12L-NEG-01_missing_height",
+        "prompt": "Cho hình chóp S.MNPQ có đáy MNPQ là hình vuông cạnh 5a, SM vuông góc với (MNPQ). Tính thể tích khối chóp S.MNPQ.",
+        "eval_v1_strict_numeric": {
+          "locked_gold_status": "REFUSED",
+          "observed_status": "REFUSED",
+          "code": "MISSING_DIMENSION",
+          "verdict": "PASS_FAIL_CLOSED"
+        },
+        "eval_v2_simulation_first": {
+          "semantic_class": "J1_C5_INSUFFICIENT_METRIC_OPERAND",
+          "observed_code": "MISSING_DIMENSION",
+          "metric_determinacy": "UNDERDETERMINED_HEIGHT_SA",
+          "fabrication_prevented": true,
+          "illustrative_base_family_possible_with_opt_in_mode": true,
+          "product_rule": "Refusal is mandatory when the student asks for an exact distance without SA; no arbitrary SA may be guessed."
+        }
+      },
+      {
+        "case_id": "WSC-G4-01_missing_height_dist",
+        "prompt": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 4a, SA vuông góc với (ABCD). Tìm khoảng cách từ A đến mặt phẳng (SBC).",
+        "eval_v1_strict_numeric": {
+          "locked_gold_status": "REFUSED",
+          "observed_status": "REFUSED",
+          "code": "MISSING_DIMENSION",
+          "verdict": "PASS_FAIL_CLOSED"
+        },
+        "eval_v2_simulation_first": {
+          "semantic_class": "J1_C5_INSUFFICIENT_METRIC_OPERAND",
+          "observed_code": "MISSING_DIMENSION",
+          "metric_determinacy": "UNDERDETERMINED_HEIGHT_SA",
+          "fabrication_prevented": true,
+          "illustrative_base_family_possible_with_opt_in_mode": true,
+          "product_rule": "Must NOT invent height SA silently; clean insufficient_specification refusal."
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,511 @@
+{
+  "schema_version": "geometry-quality-and-product-path/1",
+  "generated_at": "2026-12-02T13:21:51.204887+00:00",
+  "elapsed_s": 97.42,
+  "j1_h1_h2_h3_preservation": {
+    "total_probes": 8,
+    "all_passed": 8,
+    "rows": [
+      {
+        "probe": "J1_H1_SECANT",
+        "all_arms_passed": true,
+        "by_arm": {
+          "M0": {
+            "status": "GOAL_VERIFIED",
+            "answer": "4a",
+            "failure_code": null,
+            "passed": true
+          },
+          "V5_legacy": {
+            "status": "GOAL_VERIFIED",
+            "answer": "4a",
+            "failure_code": null,
+            "passed": true
+          },
+          "Adaptive_MS_V1": {
+            "status": "GOAL_VERIFIED",
+            "answer": "4a",
+            "failure_code": null,
+            "passed": true
+          },
+          "Selected_MS_V1_Integrated": {
+            "status": "GOAL_VERIFIED",
+            "answer": "4a",
+            "failure_code": null,
+            "passed": true
+          }
+        }
+      },
+      {
+        "probe": "J1_H1_TANGENT",
+        "all_arms_passed": true,
+        "by_arm": {
+          "M0": {
+            "status": "GOAL_VERIFIED",
+            "answer": "A",
+            "failure_code": null,
+            "passed": true
+          },
+          "V5_legacy": {
+            "status": "GOAL_VERIFIED",
+            "answer": "A",
+            "failure_code": null,
+            "passed": true
+          },
+          "Adaptive_MS_V1": {
+            "status": "GOAL_VERIFIED",
+            "answer": "A",
+            "failure_code": null,
+            "passed": true
+          },
+          "Selected_MS_V1_Integrated": {
+            "status": "GOAL_VERIFIED",
+            "answer": "A",
+            "failure_code": null,
+            "passed": true
+          }
+        }
+      },
+      {
+        "probe": "J1_H1_DISJOINT_REFUSED",
+        "all_arms_passed": true,
+        "by_arm": {
+          "M0": {
+            "status": "DEGENERATE_CONSTRUCTION",
+            "answer": null,
+            "failure_code": "DEGENERATE_DISJOINT_NO_INTERSECTION",
+            "passed": true
+          },
+          "V5_legacy": {
+            "status": "DEGENERATE_CONSTRUCTION",
+            "answer": null,
+            "failure_code": "DEGENERATE_DISJOINT_NO_INTERSECTION",
+            "passed": true
+          },
+          "Adaptive_MS_V1": {
+            "status": "DEGENERATE_CONSTRUCTION",
+            "answer": null,
+            "failure_code": "DEGENERATE_DISJOINT_NO_INTERSECTION",
+            "passed": true
+          },
+          "Selected_MS_V1_Integrated": {
+            "status": "DEGENERATE_CONSTRUCTION",
+            "answer": null,
+            "failure_code": "DEGENERATE_DISJOINT_NO_INTERSECTION",
+            "passed": true
+          }
+        }
+      },
+      {
+        "probe": "H2_CONE_APEX_IRR_CHORD",
+        "all_arms_passed": true,
+        "by_arm": {
+          "M0": {
+            "status": "GOAL_VERIFIED",
+            "answer": "2a²√34",
+            "failure_code": null,
+            "passed": true
+          },
+          "V5_legacy": {
+            "status": "GOAL_VERIFIED",
+            "answer": "2a²√34",
+            "failure_code": null,
+            "passed": true
+          },
+          "Adaptive_MS_V1": {
+            "status": "GOAL_VERIFIED",
+            "answer": "2a²√34",
+            "failure_code": null,
+            "passed": true
+          },
+          "Selected_MS_V1_Integrated": {
+            "status": "GOAL_VERIFIED",
+            "answer": "2a²√34",
+            "failure_code": null,
+            "passed": true
+          }
+        }
+      },
+      {
+        "probe": "J1_H2_CYL_RECT",
+        "all_arms_passed": true,
+        "by_arm": {
+          "M0": {
+            "status": "GOAL_VERIFIED",
+            "answer": "40a²",
+            "failure_code": null,
+            "passed": true
+          },
+          "V5_legacy": {
+            "status": "GOAL_VERIFIED",
+            "answer": "40a²",
+            "failure_code": null,
+            "passed": true
+          },
+          "Adaptive_MS_V1": {
+            "status": "GOAL_VERIFIED",
+            "answer": "40a²",
+            "failure_code": null,
+            "passed": true
+          },
+          "Selected_MS_V1_Integrated": {
+            "status": "GOAL_VERIFIED",
+            "answer": "40a²",
+            "failure_code": null,
+            "passed": true
+          }
+        }
+      },
+      {
+        "probe": "J1_H2_CYL_ELLIPSE",
+        "all_arms_passed": true,
+        "by_arm": {
+          "M0": {
+            "status": "GOAL_VERIFIED",
+            "answer": "125πa²/4",
+            "failure_code": null,
+            "passed": true
+          },
+          "V5_legacy": {
+            "status": "GOAL_VERIFIED",
+            "answer": "125πa²/4",
+            "failure_code": null,
+            "passed": true
+          },
+          "Adaptive_MS_V1": {
+            "status": "GOAL_VERIFIED",
+            "answer": "125πa²/4",
+            "failure_code": null,
+            "passed": true
+          },
+          "Selected_MS_V1_Integrated": {
+            "status": "GOAL_VERIFIED",
+            "answer": "125πa²/4",
+            "failure_code": null,
+            "passed": true
+          }
+        }
+      },
+      {
+        "probe": "J1_H3_REG_PYR_VALID",
+        "all_arms_passed": true,
+        "by_arm": {
+          "M0": {
+            "status": "GOAL_VERIFIED",
+            "answer": "3a/2",
+            "failure_code": null,
+            "passed": true
+          },
+          "V5_legacy": {
+            "status": "GOAL_VERIFIED",
+            "answer": "3a/2",
+            "failure_code": null,
+            "passed": true
+          },
+          "Adaptive_MS_V1": {
+            "status": "GOAL_VERIFIED",
+            "answer": "3a/2",
+            "failure_code": null,
+            "passed": true
+          },
+          "Selected_MS_V1_Integrated": {
+            "status": "GOAL_VERIFIED",
+            "answer": "3a/2",
+            "failure_code": null,
+            "passed": true
+          }
+        }
+      },
+      {
+        "probe": "J1_H3_BOX_COUNTEREXAMPLE",
+        "all_arms_passed": true,
+        "by_arm": {
+          "M0": {
+            "status": "CONTRADICTORY_CONSTRAINTS",
+            "answer": null,
+            "failure_code": "NO_INSCRIBED_SPHERE",
+            "passed": true
+          },
+          "V5_legacy": {
+            "status": "CONTRADICTORY_CONSTRAINTS",
+            "answer": null,
+            "failure_code": "NO_INSCRIBED_SPHERE",
+            "passed": true
+          },
+          "Adaptive_MS_V1": {
+            "status": "CONTRADICTORY_CONSTRAINTS",
+            "answer": null,
+            "failure_code": "NO_INSCRIBED_SPHERE",
+            "passed": true
+          },
+          "Selected_MS_V1_Integrated": {
+            "status": "CONTRADICTORY_CONSTRAINTS",
+            "answer": null,
+            "failure_code": "NO_INSCRIBED_SPHERE",
+            "passed": true
+          }
+        }
+      }
+    ]
+  },
+  "j2_exact_radical_witness": {
+    "case_id": "H2_CONE_APEX_IRR_CHORD",
+    "answer": "2a²√34",
+    "scene3d_render": "non_visual",
+    "scene3d_vertices": [],
+    "exact_radical_witness": {
+      "chord_midpoint": [
+        "1",
+        "0",
+        "0"
+      ],
+      "apex_or_top_foot": [
+        "0",
+        "0",
+        "4"
+      ],
+      "chord_dir": [
+        "0",
+        "32",
+        "0"
+      ],
+      "half_chord_sq": "1/128",
+      "algebraic_field": "Q(sqrt(1/128))"
+    },
+    "l4_strict_replay_passed": true,
+    "render_only_float_preview_err": 1.734723475976807e-18,
+    "render_only_tolerance_ok": true
+  },
+  "j3_curved_scalar_lfa_nf_04_09": {
+    "cases": [
+      {
+        "case_id": "lfa_nf_04",
+        "goals": [
+          "unsupported_goal"
+        ],
+        "planner_status": "MISSING_PRECONDITION",
+        "failure_code": "MISSING_PRECONDITION",
+        "answer": null,
+        "classification": "DIRECT_CURVED_SCALAR_ROUTE"
+      },
+      {
+        "case_id": "lfa_nf_05",
+        "goals": [
+          "unsupported_goal"
+        ],
+        "planner_status": "MISSING_PRECONDITION",
+        "failure_code": "MISSING_PRECONDITION",
+        "answer": null,
+        "classification": "DIRECT_CURVED_SCALAR_ROUTE"
+      },
+      {
+        "case_id": "lfa_nf_06",
+        "goals": [
+          "unsupported_goal"
+        ],
+        "planner_status": "MISSING_PRECONDITION",
+        "failure_code": "MISSING_PRECONDITION",
+        "answer": null,
+        "classification": "DIRECT_CURVED_SCALAR_ROUTE"
+      },
+      {
+        "case_id": "lfa_nf_07",
+        "goals": [
+          "unsupported_goal"
+        ],
+        "planner_status": "MISSING_PRECONDITION",
+        "failure_code": "MISSING_PRECONDITION",
+        "answer": null,
+        "classification": "DIRECT_CURVED_SCALAR_ROUTE"
+      },
+      {
+        "case_id": "lfa_nf_08",
+        "goals": [
+          "unsupported_goal"
+        ],
+        "planner_status": "MISSING_PRECONDITION",
+        "failure_code": "MISSING_PRECONDITION",
+        "answer": null,
+        "classification": "DIRECT_CURVED_SCALAR_ROUTE"
+      },
+      {
+        "case_id": "lfa_nf_09",
+        "goals": [
+          "unsupported_goal"
+        ],
+        "planner_status": "MISSING_PRECONDITION",
+        "failure_code": "MISSING_PRECONDITION",
+        "answer": null,
+        "classification": "DIRECT_CURVED_SCALAR_ROUTE"
+      },
+      {
+        "case_id": "lfa_nf_10",
+        "goals": [
+          "inscribed_sphere_radius"
+        ],
+        "planner_status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "answer": "3a/2",
+        "classification": "INSPHERE_OR_CIRCUMSPHERE_CONSTRUCTION"
+      },
+      {
+        "case_id": "lfa_nf_11",
+        "goals": [
+          "circumscribed_sphere_radius"
+        ],
+        "planner_status": "GOAL_VERIFIED",
+        "failure_code": null,
+        "answer": "3a/2",
+        "classification": "INSPHERE_OR_CIRCUMSPHERE_CONSTRUCTION"
+      }
+    ]
+  },
+  "j4_source_provenance_alignment": {
+    "historical_30_rejected": "30/30",
+    "new_6_rejected": "6/6",
+    "benign_v4_accepted": "2/2"
+  },
+  "j5_j6_211_plan_quality_suite": {
+    "total_plans_collected": 211,
+    "by_source": {
+      "vietnamese_138": 185,
+      "property_smoke": 26
+    },
+    "multiplan_diversity_counts": {
+      "different_mathematical_method": 36,
+      "alternative_auxiliary_choice": 8,
+      "alternative_operator_chain": 14,
+      "symmetric_construction_variant": 19,
+      "_multiplan_switch_failures": 0
+    },
+    "l1_math_hard_gate_passed": 211,
+    "l2_completeness_passed": 211,
+    "l4_dependency_hard_gate_passed": 211,
+    "l6_scene3d_readiness_passed": 211,
+    "unused_aux_total": 0,
+    "duplicate_constructions_total": 0,
+    "machine_id_leak_steps": 0,
+    "step0_premature_visibility_leaks": 0,
+    "empty_step_text": 0,
+    "property_smoke_subset_count": 26,
+    "vietnamese_138_subset_count": 185
+  },
+  "i7_exclusive_phase_profiling": {
+    "M0_legacy": {
+      "sample_cases": 36,
+      "unprofiled_wall_ms": 3272.74,
+      "profiled_wall_ms": 3615.73,
+      "exclusive_phase_ms": {
+        "candidate_gen_ms": 1038.84,
+        "canonical_sig_ms": 219.93,
+        "duplicate_detect_ms": 2.79,
+        "exact_verify_ms": 295.51,
+        "goal_match_ms": 417.72,
+        "graph_compile_ms": 47.83,
+        "operator_exec_ms": 634.06,
+        "policy_feature_ms": 0.0,
+        "policy_gate_ms": 0.0,
+        "policy_score_ms": 0.0
+      },
+      "scene3d_bundle_compile_ms": 524.47
+    },
+    "V5_legacy": {
+      "sample_cases": 36,
+      "unprofiled_wall_ms": 2989.69,
+      "profiled_wall_ms": 3275.6,
+      "exclusive_phase_ms": {
+        "candidate_gen_ms": 991.13,
+        "canonical_sig_ms": 195.45,
+        "duplicate_detect_ms": 2.74,
+        "exact_verify_ms": 205.38,
+        "goal_match_ms": 381.61,
+        "graph_compile_ms": 43.35,
+        "operator_exec_ms": 501.07,
+        "policy_feature_ms": 20.45,
+        "policy_gate_ms": 0.0,
+        "policy_score_ms": 13.63
+      },
+      "scene3d_bundle_compile_ms": 501.1
+    },
+    "MSV1_legacy": {
+      "sample_cases": 36,
+      "unprofiled_wall_ms": 2940.27,
+      "profiled_wall_ms": 3429.77,
+      "exclusive_phase_ms": {
+        "candidate_gen_ms": 964.63,
+        "canonical_sig_ms": 196.8,
+        "duplicate_detect_ms": 2.45,
+        "exact_verify_ms": 234.54,
+        "goal_match_ms": 383.38,
+        "graph_compile_ms": 43.31,
+        "operator_exec_ms": 771.87,
+        "policy_feature_ms": 0.0,
+        "policy_gate_ms": 0.29,
+        "policy_score_ms": 10.15
+      },
+      "scene3d_bundle_compile_ms": 406.44
+    },
+    "Selected_MS_V1_Integrated": {
+      "sample_cases": 36,
+      "unprofiled_wall_ms": 1807.16,
+      "profiled_wall_ms": 3045.54,
+      "exclusive_phase_ms": {
+        "candidate_gen_ms": 644.46,
+        "canonical_sig_ms": 149.78,
+        "duplicate_detect_ms": 1.87,
+        "exact_verify_ms": 338.25,
+        "goal_match_ms": 272.65,
+        "graph_compile_ms": 76.06,
+        "operator_exec_ms": 536.14,
+        "policy_feature_ms": 0.0,
+        "policy_gate_ms": 11.39,
+        "policy_score_ms": 70.86
+      },
+      "scene3d_bundle_compile_ms": 620.62
+    }
+  },
+  "i8_cache_isolation": {
+    "distinct_cache_dicts_per_guide": true,
+    "cache_entries_single_search": {
+      "topo": 1,
+      "goal_target": 2
+    },
+    "repeated_answer_identical_after_oblique_interleave": true
+  },
+  "k2_k4_product_like_path": {
+    "model1_local_parse_ms_separated": 2.12,
+    "text_origin_cases_count": 20,
+    "modes": {
+      "product_route_off": {
+        "cases": 20,
+        "solved": 20,
+        "plans": 41,
+        "route_wall_ms": 2271.04,
+        "internal_first_plan_ms_sum": 2237.53,
+        "internal_full_search_ms_sum": 2237.53,
+        "json_serialization_ms_sum": 23.47,
+        "mean_payload_bytes": 95055.1
+      },
+      "product_route_trained_policy": {
+        "cases": 20,
+        "solved": 20,
+        "plans": 41,
+        "route_wall_ms": 3439.71,
+        "internal_first_plan_ms_sum": 3394.53,
+        "internal_full_search_ms_sum": 3394.53,
+        "json_serialization_ms_sum": 33.63,
+        "mean_payload_bytes": 95055.1
+      },
+      "bridge_plus_Selected_MS_V1_Integrated": {
+        "cases": 20,
+        "solved": 20,
+        "plans": 41,
+        "route_wall_ms": 2179.19,
+        "internal_first_plan_ms_sum": 383.47,
+        "internal_full_search_ms_sum": 877.8,
+        "json_serialization_ms_sum": 26.69,
+        "mean_payload_bytes": 71678.1
+      }
+    }
+  }
+}

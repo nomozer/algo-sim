@@ -184,6 +184,41 @@ def skill_fingerprint() -> dict:
     }
 
 
+def _presentation_surface_hash() -> str:
+    """Content-only hash of student presentation copy, canonical method dedup, and bridge versions."""
+    from pathlib import Path
+    import app.simulation.construction as construction_mod
+    from app.simulation.construction import (
+        educational_presentation as ep,
+        graph as cg,
+        integration as ci,
+        presentation_adapter as pa,
+    )
+
+    payload = {
+        "scene3d_bridge_version": construction_mod.SCENE3D_BRIDGE_VERSION,
+        "presentation_validator_version": construction_mod.PRESENTATION_VALIDATOR_VERSION,
+        "educational_presentation": _bam(Path(ep.__file__).read_text(encoding="utf-8")),
+        "presentation_adapter": _bam(Path(pa.__file__).read_text(encoding="utf-8")),
+        "construction_graph": _bam(Path(cg.__file__).read_text(encoding="utf-8")),
+        "construction_integration": _bam(Path(ci.__file__).read_text(encoding="utf-8")),
+    }
+    return _bam(json.dumps(payload, ensure_ascii=False, sort_keys=True))
+
+
+def _role_projection_surface_hash() -> str:
+    """Content-only hash of server-side F6 role projection policy & sanitizers."""
+    from pathlib import Path
+    import app.ai.response_projection as rp
+
+    payload = {
+        "student_projection_version": rp.STUDENT_PROJECTION_VERSION,
+        "answer_disclosure_policy_student": rp.ANSWER_DISCLOSURE_POLICY_STUDENT,
+        "response_projection": _bam(Path(rp.__file__).read_text(encoding="utf-8")),
+    }
+    return _bam(json.dumps(payload, ensure_ascii=False, sort_keys=True))
+
+
 def semantic_environment_fingerprint() -> dict:
     """MÔI TRƯỜNG SINH NGỮ NGHĨA — mọi đầu vào TĨNH quyết định nghĩa của một
     envelope, gom thành một vân tay.
@@ -248,13 +283,16 @@ def semantic_environment_fingerprint() -> dict:
     from app.ai.local_slm_runtime import (
         compute_model1_semantic_fingerprint,
         resolve_local_slm_model_spec,
+        resolve_ss1_dev_baseline_enabled,
     )
 
-    m1_spec = resolve_local_slm_model_spec(os.getenv("LOCAL_SLM_MODEL") or "v9-active")
+    default_ptr = None if resolve_ss1_dev_baseline_enabled() else "v9-active"
+    m1_spec = resolve_local_slm_model_spec(os.getenv("LOCAL_SLM_MODEL") or default_ptr)
     m1_semantic_fp = compute_model1_semantic_fingerprint(force_recompute=True)
 
     dyn_surface: dict[str, str] = {"mode": "off", "advisor_mode": "off", "integration_version": "none"}
     try:
+        import app.simulation.construction as construction_mod
         from app.simulation.construction.integration import (
             INTEGRATION_ADAPTER_VERSION,
             resolve_dynamic_construction_mode,
@@ -279,6 +317,8 @@ def semantic_environment_fingerprint() -> dict:
             "trained_policy_identity": trained_policy_cache_identity() if eff_dyn_mode != "off" else "",
             "integration_version": INTEGRATION_ADAPTER_VERSION,
             "operator_contract_hash": operator_contract_hash(),
+            "scene3d_bridge_version": construction_mod.SCENE3D_BRIDGE_VERSION,
+            "presentation_validator_version": construction_mod.PRESENTATION_VALIDATOR_VERSION,
         }
     except ImportError:
         pass
@@ -308,6 +348,8 @@ def semantic_environment_fingerprint() -> dict:
         "typed_fact_next_surface": typed_fact_next_surface_fingerprint(),
         "model1_semantic_fingerprint": m1_semantic_fp,
         "dynamic_construction_surface": _bam_json(dyn_surface),
+        "presentation_surface": _presentation_surface_hash(),
+        "role_projection_surface": _role_projection_surface_hash(),
         "hybrid_route_surface": _bam_json(hybrid_surface),
     }
 
@@ -316,6 +358,85 @@ def semantic_environment_hash() -> str:
     """Một chuỗi để so — băm của `semantic_environment_fingerprint()`."""
     return _bam(json.dumps(semantic_environment_fingerprint(),
                            ensure_ascii=False, sort_keys=True))
+
+
+def _resolve_subject_code_identity() -> dict[str, Any]:
+    """Resolve concrete source commit, backend tree hash, and build timestamp without shell drift."""
+    import subprocess
+    from pathlib import Path
+
+    backend_dir = Path(__file__).resolve().parents[1]
+    repo_root = backend_dir.parent
+    git_sha = str(os.getenv("ALGOSIM_GIT_SHA") or "").strip()
+    local_git_sha = ""
+    git_tree = str(os.getenv("ALGOSIM_BACKEND_TREE_SHA") or "").strip()
+    build_ts = str(os.getenv("ALGOSIM_BUILD_TIME") or "").strip()
+    frontend_hash = str(os.getenv("ALGOSIM_FRONTEND_BUILD_SHA") or "").strip()
+
+    if (repo_root / ".git").exists():
+        try:
+            local_git_sha = subprocess.check_output(
+                ["git", "-C", str(repo_root), "rev-parse", "HEAD"],
+                text=True,
+                stderr=subprocess.DEVNULL,
+                timeout=1.5,
+            ).strip()
+        except Exception:
+            local_git_sha = ""
+    if (not git_tree or git_tree.lower() == "unknown") and (repo_root / ".git").exists():
+        try:
+            git_tree = subprocess.check_output(
+                ["git", "-C", str(repo_root), "rev-parse", "HEAD:backend"],
+                text=True,
+                stderr=subprocess.DEVNULL,
+                timeout=1.5,
+            ).strip()
+        except Exception:
+            git_tree = ""
+    if not build_ts or build_ts.lower() == "unknown":
+        try:
+            if (repo_root / ".git").exists():
+                build_ts = subprocess.check_output(
+                    ["git", "-C", str(repo_root), "show", "-s", "--format=%cI", "HEAD"],
+                    text=True,
+                    stderr=subprocess.DEVNULL,
+                    timeout=1.5,
+                ).strip()
+        except Exception:
+            build_ts = ""
+
+    # Deterministic working-tree hash over `backend/app/**/*.py` (works offline & in Docker without `.git`)
+    h_app = hashlib.sha256()
+    app_dir = backend_dir / "app"
+    for py_path in sorted(app_dir.rglob("*.py")):
+        try:
+            rel = py_path.relative_to(backend_dir).as_posix()
+            raw = py_path.read_text(encoding="utf-8", errors="replace").replace("\r\n", "\n")
+            h_app.update(rel.encode("utf-8"))
+            h_app.update(b"\0")
+            h_app.update(hashlib.sha256(raw.encode("utf-8")).digest())
+        except OSError:
+            continue
+    app_tree_sha = h_app.hexdigest()
+
+    if not frontend_hash:
+        fe_dist_idx = repo_root / "frontend" / "dist" / "index.html"
+        if fe_dist_idx.is_file():
+            try:
+                frontend_hash = _bam(fe_dist_idx.read_text(encoding="utf-8", errors="replace"))
+            except OSError:
+                frontend_hash = "unavailable"
+        else:
+            frontend_hash = "not_built"
+
+    return {
+        "git_sha": git_sha if (git_sha and git_sha.lower() != "unknown") else "unknown",
+        "source_git_sha": local_git_sha or f"worktree:{app_tree_sha[:12]}",
+        "backend_git_tree_sha": git_tree or "no_git_tree",
+        "backend_app_tree_sha256": app_tree_sha,
+        "frontend_build_identity": frontend_hash,
+        "build_timestamp": build_ts or "source_worktree_untagged",
+    }
 
 
 def runtime_identity() -> dict:
@@ -336,14 +457,18 @@ def runtime_identity() -> dict:
                    len(env.get("HYBRID_ROUTE_D_PREVIEW_TOKEN", "")) >= HYBRID_PREVIEW_TOKEN_MIN_LENGTH}
     h_mode = hybrid_route_mode()
     hybrid_rt = hybrid_route_identity(h_mode, env)
+    subj = _resolve_subject_code_identity()
     return {
         "route_policy": {"default_route_mode": policy.default_route_mode,
                          "fingerprint": policy.fingerprint()},
         "hybrid_route": hybrid_rt,
         "hybrid_route_mode": h_mode,
         "hybrid_route_d_preview": route_d,
-        "git_sha": os.getenv("ALGOSIM_GIT_SHA", "unknown"),
-        "build_timestamp": os.getenv("ALGOSIM_BUILD_TIME", "unknown"),
+        "git_sha": subj["git_sha"],
+        "backend_git_tree_sha": subj["backend_git_tree_sha"],
+        "backend_app_tree_sha256": subj["backend_app_tree_sha256"],
+        "frontend_build_identity": subj["frontend_build_identity"],
+        "build_timestamp": subj["build_timestamp"],
         "cache_version": CACHE_VERSION,
         "domain": "hinh_hoc",
         "expression_count": len(kn["bieu_thuc"]),

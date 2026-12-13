@@ -11,6 +11,7 @@ import fitz
 import pytest
 from fastapi.testclient import TestClient
 
+from app.accounts.policy import Role
 from app.main import app
 from tests.route_client import sign_in
 
@@ -72,7 +73,7 @@ def test_model1_replacement_across_text_docx_pdf_and_image_fail_closed(monkeypat
         importlib.import_module("app.ai.gemini")
 
     with TestClient(app) as client:
-        sign_in(client)
+        sign_in(client, role=Role.TEACHER)
 
         # 1. /api/health
         r_health = client.get("/api/health")
@@ -152,3 +153,16 @@ def test_model1_replacement_across_text_docx_pdf_and_image_fail_closed(monkeypat
         assert r_img_ext.status_code == 503, r_img_ext.text
         assert r_img_ext.headers["cache-control"] == "no-store"
         assert r_img_ext.json()["reason_code"] == "LOCAL_ONLY_CLOUD_VISION_DISABLED"
+
+        # 6. Student role receives projected /api/analyze response without answers
+        with TestClient(app) as stu_client:
+            sign_in(stu_client, role=Role.STUDENT)
+            r_stu = stu_client.post(
+                "/api/analyze",
+                json={"input": {"type": "text", "content": PROBLEM_TEXT_BASE.format(side=2)}},
+            )
+            assert r_stu.status_code == 200
+            sb = r_stu.json()
+            assert sb["audience"] == "student" and sb["route_d"]["status"] == "SERVED"
+            assert "answers" not in sb["route_d"]
+            assert "answer_exact" not in sb["route_d"]

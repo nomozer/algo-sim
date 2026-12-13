@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import itertools
 import json
+import os
 import re
 import unicodedata
 from dataclasses import dataclass, field, replace
@@ -5202,7 +5203,7 @@ class _Dung:
         lenh.append(pt_stmt)
         khai.append(P.memory_declaration(target_var, "point3"))
 
-    def bien_dich(self) -> tuple[dict[str, Any], dict[str, str]]:
+    def bien_dich(self, *, skip_scalar_answers: bool = False) -> tuple[dict[str, Any], dict[str, str]]:
         self.emitted_lines: set[str] = set()
         so_huu: set[str] = set()                 # operand lines / planes this compiler names itself (`gop_doi_tuong_trung`)
         khai: list[dict[str, Any]] = []
@@ -5480,6 +5481,37 @@ class _Dung:
         hoi: dict[str, str] = {}
         for c in self.of(*BAC_DAI_LUONG):
             kq, a = f"kq_{c.id}", c.args
+            if skip_scalar_answers:
+                if c.fn == "ask_distance_point_plane":
+                    mp = f"mp_{c.id}"
+                    lenh.append(self._mat_hoi(c, "plane", mp, a.plane))
+                    khai.append(P.memory_declaration(mp, "plane3"))
+                elif c.fn == "ask_angle_line_plane":
+                    dt, mp = f"dt_{c.id}", f"mp_{c.id}"
+                    lenh.append(P.construct_line(dt, ir_name(a.line[0]), ir_name(a.line[1])))
+                    lenh.append(self._mat_hoi(c, "plane", mp, a.plane))
+                    khai += [P.memory_declaration(dt, "line3"), P.memory_declaration(mp, "plane3")]
+                elif c.fn in ("ask_angle_plane_plane", "ask_distance_planes"):
+                    m1, m2 = f"mp1_{c.id}", f"mp2_{c.id}"
+                    for m, key, mp in ((m1, "plane1", a.plane1), (m2, "plane2", a.plane2)):
+                        lenh.append(self._mat_hoi(c, key, m, mp))
+                        khai.append(P.memory_declaration(m, "plane3"))
+                elif c.fn == "ask_distance_line_plane":
+                    dt, mp = f"dt_{c.id}", f"mp_{c.id}"
+                    lenh.append(P.construct_line(dt, ir_name(a.line[0]), ir_name(a.line[1])))
+                    lenh.append(self._mat_hoi(c, "plane", mp, a.plane))
+                    khai += [P.memory_declaration(dt, "line3"), P.memory_declaration(mp, "plane3")]
+                elif c.fn in ("ask_distance_lines", "ask_angle_lines"):
+                    d1, d2 = f"dt1_{c.id}", f"dt2_{c.id}"
+                    for d, ln in ((d1, a.line1), (d2, a.line2)):
+                        lenh.append(P.construct_line(d, ir_name(ln[0]), ir_name(ln[1])))
+                        khai.append(P.memory_declaration(d, "line3"))
+                elif c.fn == "ask_area":
+                    dg = f"dg_{c.id}"
+                    lenh.append(P.construct_polygon(dg, tuple(map(ir_name, a.polygon))))
+                    khai.append(P.memory_declaration(dg, "polygon3"))
+                self.trace.append({"step": "construct_goal_target", "object": c.fn, "rule": c.fn, "calls": [c.id], "provenance": "DERIVED"})
+                continue
             if c.fn == "ask_volume":
                 lenh.append(P.measure_quantity(kq, "volume", "khoi_" + ir_name(a.solid.replace(".", "_"))))
             elif c.fn == "ask_length":
@@ -5652,6 +5684,17 @@ class _Dung:
                                          f"{c.id}: hai mặt phẳng trùng nhau — giao là cả mặt phẳng, không có một giao tuyến", (c.id,))
                         raise TuChoi("PARALLEL_PLANES", f"{c.id}: hai mặt phẳng song song phân biệt — không có giao tuyến",
                                      (c.id,))
+                for c in self.of("common_perpendicular"):
+                    cur_id = (c.id,)
+                    d1_cp, d2_cp = self._line(c.args.line1), self._line(c.args.line2)
+                    try:
+                        K.common_perpendicular_feet(d1_cp, d2_cp)
+                    except GeometryError:
+                        raise TuChoi(
+                            "SKEW_CLAIM_CONTRADICTED" if any("chéo" in chuan_hoa_vi(q) for q in c.quotes) else "LINES_NOT_SKEW",
+                            f"{c.id}: hai đường thẳng không chéo nhau — không có đoạn vuông góc chung duy nhất",
+                            (c.id,),
+                        ) from None
         except GeometryError as e:
             raise TuChoi(e.code, str(e), cur_id or tuple(c.id for c in self.of("section", "ask_section_area", "intersection_line", "ask_area", "ask_angle_line_plane")))
 
@@ -5938,6 +5981,39 @@ class _Dung:
             self.trace.append(vet[khoa])
         for c in self.of("intersection_line"):
             self._emit_intersection(c,khai,lenh)
+        for c in self.of("common_perpendicular"):
+            with _metric.using(self.metric()):
+                foot1, foot2 = K.common_perpendicular_feet(self._line(c.args.line1), self._line(c.args.line2))
+            ln1_s, ln2_s = "".join(c.args.line1), "".join(c.args.line2)
+            d1_id, d2_id = f"dt1_{ir_name(c.id)}", f"dt2_{ir_name(c.id)}"
+            p1_id, p2_id = f"chan1_dvc_{ir_name(c.id)}", f"chan2_dvc_{ir_name(c.id)}"
+            dvc_id = f"dvc_{ir_name(c.id)}"
+            lenh.append(P.construct_line(d1_id, ir_name(c.args.line1[0]), ir_name(c.args.line1[1]), f"Đường thẳng {ln1_s}"))
+            lenh.append(P.construct_line(d2_id, ir_name(c.args.line2[0]), ir_name(c.args.line2[1]), f"Đường thẳng {ln2_s}"))
+            khai += [P.memory_declaration(d1_id, "line3"), P.memory_declaration(d2_id, "line3")]
+            lenh.append(P.declare_point(p1_id, (foot1.x, foot1.y, foot1.z), f"Chân vuông góc chung trên {ln1_s}"))
+            lenh.append(P.declare_point(p2_id, (foot2.x, foot2.y, foot2.z), f"Chân vuông góc chung trên {ln2_s}"))
+            khai += [
+                P.memory_declaration(p1_id, "point3", provenance="LAYOUT_DERIVED"),
+                P.memory_declaration(p2_id, "point3", provenance="LAYOUT_DERIVED"),
+            ]
+            lenh.append({
+                "kind": "construct_segment",
+                "target_var": dvc_id,
+                "endpoint_a": p1_id,
+                "endpoint_b": p2_id,
+                "label": f"Đoạn vuông góc chung của {ln1_s} và {ln2_s}",
+            })
+            khai.append(P.memory_declaration(dvc_id, "segment3"))
+            self.trace.append({
+                "step": "construct_common_perpendicular",
+                "object": dvc_id,
+                "rule": c.fn,
+                "calls": [c.id],
+                "endpoints": [p1_id, p2_id],
+                "provenance": "DERIVED",
+                "relation_verified": True,
+            })
         return td
 
     def _emit_intersection(self, c, declarations, statements):
@@ -6195,7 +6271,7 @@ class _Dung:
             dt2 = self._dt2_da_giac(cs.polygon, ids)
             for cid in rec["calls"]:
                 c_call = next((c for c in self.calls if c.id == cid), None)
-                if c_call and c_call.fn == "ask_section_area":
+                if c_call and c_call.fn == "ask_section_area" and cid in hoi:
                     if _binh_phuong(fm.get(hoi.get(cid, ""))) != dt2:
                         raise TuChoi("ENGINE_SELF_CHECK_FAILED", "diện tích thiết diện thực thi khác định thức Gram độc lập", (cid,))
             boundary_ids = [v["entity_id"] for v in dinh_chung_chi]
@@ -6913,8 +6989,8 @@ def _dung_cong(calls: tuple[LoiGoi, ...], problem_text: str) -> KetQuaTuyen:
     stmts.append({"kind": "construct_curved_solid", "target_var": solid,
                   "curved_kind": kc.kind, "anchor": o,
                   "apex_or_top": top, "rim_point": rim, "radius": rad, "height": hgt,
-                  "label": f"{ten} {a.solid}" + ("" if kc.co_truc or not a.center else f" tâm {a.center}")})
-    trace.append({"step": "construct_solid", "object": a.solid, "rule": kc.kind, "calls": [k.id]})
+                  "label": ten + ("" if a.solid == "()" else f" {a.solid}") + ("" if kc.co_truc or not a.center else f" tâm {a.center}")})
+    trace.append({"step": "construct_solid", "object": a.solid, "rule": kc.kind, "calls": [k.id], "source_named": a.solid != "()"})
     hoi, tra, chinh_xac, muc_tieu, cert = {}, {}, {}, {solid}, {}
     for c in asks:
         q, bac = _HOI_CONG[c.fn]
@@ -7813,6 +7889,7 @@ def _dung_mot_nhanh(
     _scale_unit: Fraction | None = None,
     _shape_units: tuple[tuple[frozenset, Fraction], ...] = (),
     _free_tilt_sample: tuple[Fraction, int] | None = None,
+    _skip_scalar_answers: bool = False,
 ) -> tuple[KetQuaTuyen, tuple[str, ...], list[dict]]:
     from app.simulation.semantic_program.formation import hoan_thien_dung_hinh
     from app.simulation.semantic_program.interpreter import SemanticProgramInterpreter
@@ -7892,7 +7969,7 @@ def _dung_mot_nhanh(
         for d in auxiliary:
             if d.get("rule") == "premise-described-point" and isinstance(d.get("operand_tree"), dict):
                 dung.kiem_mo_ta({"operand": d["operand_tree"], "ask": d.get("premise")})
-        program, hoi = dung.bien_dich()
+        program, hoi = dung.bien_dich(skip_scalar_answers=_skip_scalar_answers)
         from app.simulation.semantic_program.validator import MAX_MEMORY_DECLARATIONS
         if (n := len(program["memory_declarations"])) > MAX_MEMORY_DECLARATIONS:   # a resource budget, typed
             raise TuChoi("IR_MEMORY_BUDGET_EXCEEDED", f"chương trình dựng cần {n} khai báo bộ nhớ > trần "
@@ -7934,39 +8011,40 @@ def _dung_mot_nhanh(
                     and (d2.point - d1.point).dot(d1.direction.cross(d2.direction)) == 0:
                 raise TuChoi("SKEW_CLAIM_CONTRADICTED", f"{c.id}: đề gọi hai đường là chéo nhau nhưng chúng đồng phẳng "
                              "(cắt nhau hoặc song song) — không trả khoảng cách cho một cấu hình đề nói là khác", (c.id,))
-        for c in dung.of("ask_volume"):
-            expected = dung.volume_certificates.get(c.args.solid)
-            if expected is not None and _binh_phuong(fm.get(hoi[c.id])) != expected:
-                raise TuChoi("ENGINE_SELF_CHECK_FAILED", "thể tích thực thi khác chứng chỉ diện tích Gram × đường cao", (c.id,))
-        for c in dung.of("ask_volume_ratio"):
-            v_num, v_den = fm.get(f"v_tu_{c.id}"), fm.get(f"v_mau_{c.id}")
-            if (_binh_phuong(v_num) != dung.volume_certificates.get(c.args.numerator_solid)
-                    or _binh_phuong(v_den) != dung.volume_certificates.get(c.args.denominator_solid)
-                    or fm.get(hoi[c.id]) != dung.ratio_certificates.get(c.id)):
-                raise TuChoi("ENGINE_SELF_CHECK_FAILED", "tỉ số thể tích thực thi khác chứng chỉ Gram độc lập", (c.id,))
-        for c in dung.of("ask_residual_volume"):
-            v_orig = fm.get(f"v_goc_{c.id}")
-            if (_binh_phuong(v_orig) != dung.volume_certificates.get(c.args.original_solid)
-                    or any(_binh_phuong(fm.get(f"v_cat_{c.id}_{idx}")) != dung.volume_certificates.get(sub_s)
-                           for idx, sub_s in enumerate(c.args.subtracted_solids, 1))
-                    or _binh_phuong(fm.get(hoi[c.id])) != dung.residual_certificates.get(c.id)):
-                raise TuChoi("ENGINE_SELF_CHECK_FAILED", "thể tích phần còn lại thực thi khác chứng chỉ Gram độc lập", (c.id,))
-        for c in dung.of("ask_length_ratio"):
-            d2_num, d2_den, ratio = dung.length_ratio_certificates[c.id]
-            if (
-                _binh_phuong(fm.get(f"l_tu_{c.id}")) != d2_num
-                or _binh_phuong(fm.get(f"l_mau_{c.id}")) != d2_den
-                or fm.get(hoi[c.id]) != ratio
-            ):
-                raise TuChoi("ENGINE_SELF_CHECK_FAILED", "tỉ số độ dài thực thi khác chứng chỉ Gram độc lập", (c.id,))
-        for c in dung.of("ask_area_ratio"):
-            s2_num, s2_den, ratio = dung.area_ratio_certificates[c.id]
-            if (
-                _binh_phuong(fm.get(f"dt_tu_{c.id}")) != s2_num
-                or _binh_phuong(fm.get(f"dt_mau_{c.id}")) != s2_den
-                or fm.get(hoi[c.id]) != ratio
-            ):
-                raise TuChoi("ENGINE_SELF_CHECK_FAILED", "tỉ số diện tích thực thi khác chứng chỉ Gram độc lập", (c.id,))
+        if not _skip_scalar_answers:
+            for c in dung.of("ask_volume"):
+                expected = dung.volume_certificates.get(c.args.solid)
+                if expected is not None and _binh_phuong(fm.get(hoi[c.id])) != expected:
+                    raise TuChoi("ENGINE_SELF_CHECK_FAILED", "thể tích thực thi khác chứng chỉ diện tích Gram × đường cao", (c.id,))
+            for c in dung.of("ask_volume_ratio"):
+                v_num, v_den = fm.get(f"v_tu_{c.id}"), fm.get(f"v_mau_{c.id}")
+                if (_binh_phuong(v_num) != dung.volume_certificates.get(c.args.numerator_solid)
+                        or _binh_phuong(v_den) != dung.volume_certificates.get(c.args.denominator_solid)
+                        or fm.get(hoi[c.id]) != dung.ratio_certificates.get(c.id)):
+                    raise TuChoi("ENGINE_SELF_CHECK_FAILED", "tỉ số thể tích thực thi khác chứng chỉ Gram độc lập", (c.id,))
+            for c in dung.of("ask_residual_volume"):
+                v_orig = fm.get(f"v_goc_{c.id}")
+                if (_binh_phuong(v_orig) != dung.volume_certificates.get(c.args.original_solid)
+                        or any(_binh_phuong(fm.get(f"v_cat_{c.id}_{idx}")) != dung.volume_certificates.get(sub_s)
+                               for idx, sub_s in enumerate(c.args.subtracted_solids, 1))
+                        or _binh_phuong(fm.get(hoi[c.id])) != dung.residual_certificates.get(c.id)):
+                    raise TuChoi("ENGINE_SELF_CHECK_FAILED", "thể tích phần còn lại thực thi khác chứng chỉ Gram độc lập", (c.id,))
+            for c in dung.of("ask_length_ratio"):
+                d2_num, d2_den, ratio = dung.length_ratio_certificates[c.id]
+                if (
+                    _binh_phuong(fm.get(f"l_tu_{c.id}")) != d2_num
+                    or _binh_phuong(fm.get(f"l_mau_{c.id}")) != d2_den
+                    or fm.get(hoi[c.id]) != ratio
+                ):
+                    raise TuChoi("ENGINE_SELF_CHECK_FAILED", "tỉ số độ dài thực thi khác chứng chỉ Gram độc lập", (c.id,))
+            for c in dung.of("ask_area_ratio"):
+                s2_num, s2_den, ratio = dung.area_ratio_certificates[c.id]
+                if (
+                    _binh_phuong(fm.get(f"dt_tu_{c.id}")) != s2_num
+                    or _binh_phuong(fm.get(f"dt_mau_{c.id}")) != s2_den
+                    or fm.get(hoi[c.id]) != ratio
+                ):
+                    raise TuChoi("ENGINE_SELF_CHECK_FAILED", "tỉ số diện tích thực thi khác chứng chỉ Gram độc lập", (c.id,))
         kernel_ok = all((lambda v: v is not None and (v.x, v.y, v.z) == dung.pts[t])(fm.get(ir_name(t)))
                         for t in dung.pts)
         kernel_ok = kernel_ok and all(isinstance(fm.get(f'gt_{ref}'),Line3)
@@ -7976,29 +8054,30 @@ def _dung_mot_nhanh(
                                      for ref,line in dung.lines.items())
         if not kernel_ok:
             raise TuChoi("ENGINE_SELF_CHECK_FAILED", "điểm kernel thực thi khác bố cục engine")
-        for d in chuoi:                       # the composed answer is the asked quantity, not just a value of the chain
-            with _metric.using(G):
-                c_ask = next((c for c in calls if c.id == d["ask"]), None)
-                raw_v = fm.get(hoi.get(d["ask"], ""))
-                got_v = Fraction(raw_v) if (c_ask and BAC_DAI_LUONG[c_ask.fn] == 0 and isinstance(raw_v, (int, Fraction))) else _binh_phuong(raw_v)
-                if got_v != dung.kc2_dich(d):
-                    raise TuChoi("ENGINE_SELF_CHECK_FAILED", "đáp số của chuỗi khác đại lượng đích tính trực tiếp",
-                                 (d["ask"],))
-        for c in dung.of("ask_area"):
-            if len(c.args.polygon) == 3 and _binh_phuong(fm.get(hoi.get(c.id, ""))) != dung._dt2_tam_giac(*c.args.polygon):
-                raise TuChoi("ENGINE_SELF_CHECK_FAILED", "diện tích tam giác thực thi khác định thức Gram độc lập", (c.id,))
-        for c in dung.of("ask_angle_line_plane"):
-            if fm.get(hoi.get(c.id, "")) != dung._goc_duong_mat_cos2(tuple(c.args.line), tuple(c.args.plane[:3])):
-                raise TuChoi("ENGINE_SELF_CHECK_FAILED", "góc đường–mặt thực thi khác công thức Gram độc lập", (c.id,))
-        for c in dung.of("ask_distance_line_plane"):
-            if _binh_phuong(fm.get(hoi.get(c.id, ""))) != dung._kc2_duong_mat(tuple(c.args.line), tuple(c.args.plane[:3])):
-                raise TuChoi("ENGINE_SELF_CHECK_FAILED", "khoảng cách đường–mặt thực thi khác công thức Gram độc lập", (c.id,))
-        for c in dung.of("ask_distance_planes"):
-            if _binh_phuong(fm.get(hoi.get(c.id, ""))) != dung._kc2_mat_mat(tuple(c.args.plane1[:3]), tuple(c.args.plane2[:3])):
-                raise TuChoi("ENGINE_SELF_CHECK_FAILED", "khoảng cách mặt–mặt thực thi khác công thức Gram độc lập", (c.id,))
-        for c in dung.of("ask_angle_lines"):
-            if fm.get(hoi.get(c.id, "")) != dung._goc_hai_duong_cos2(tuple(c.args.line1), tuple(c.args.line2)):
-                raise TuChoi("ENGINE_SELF_CHECK_FAILED", "góc hai đường thực thi khác công thức Gram độc lập", (c.id,))
+        if not _skip_scalar_answers:
+            for d in chuoi:                       # the composed answer is the asked quantity, not just a value of the chain
+                with _metric.using(G):
+                    c_ask = next((c for c in calls if c.id == d["ask"]), None)
+                    raw_v = fm.get(hoi.get(d["ask"], ""))
+                    got_v = Fraction(raw_v) if (c_ask and BAC_DAI_LUONG[c_ask.fn] == 0 and isinstance(raw_v, (int, Fraction))) else _binh_phuong(raw_v)
+                    if got_v != dung.kc2_dich(d):
+                        raise TuChoi("ENGINE_SELF_CHECK_FAILED", "đáp số của chuỗi khác đại lượng đích tính trực tiếp",
+                                     (d["ask"],))
+            for c in dung.of("ask_area"):
+                if len(c.args.polygon) == 3 and _binh_phuong(fm.get(hoi.get(c.id, ""))) != dung._dt2_tam_giac(*c.args.polygon):
+                    raise TuChoi("ENGINE_SELF_CHECK_FAILED", "diện tích tam giác thực thi khác định thức Gram độc lập", (c.id,))
+            for c in dung.of("ask_angle_line_plane"):
+                if fm.get(hoi.get(c.id, "")) != dung._goc_duong_mat_cos2(tuple(c.args.line), tuple(c.args.plane[:3])):
+                    raise TuChoi("ENGINE_SELF_CHECK_FAILED", "góc đường–mặt thực thi khác công thức Gram độc lập", (c.id,))
+            for c in dung.of("ask_distance_line_plane"):
+                if _binh_phuong(fm.get(hoi.get(c.id, ""))) != dung._kc2_duong_mat(tuple(c.args.line), tuple(c.args.plane[:3])):
+                    raise TuChoi("ENGINE_SELF_CHECK_FAILED", "khoảng cách đường–mặt thực thi khác công thức Gram độc lập", (c.id,))
+            for c in dung.of("ask_distance_planes"):
+                if _binh_phuong(fm.get(hoi.get(c.id, ""))) != dung._kc2_mat_mat(tuple(c.args.plane1[:3]), tuple(c.args.plane2[:3])):
+                    raise TuChoi("ENGINE_SELF_CHECK_FAILED", "khoảng cách mặt–mặt thực thi khác công thức Gram độc lập", (c.id,))
+            for c in dung.of("ask_angle_lines"):
+                if fm.get(hoi.get(c.id, "")) != dung._goc_hai_duong_cos2(tuple(c.args.line1), tuple(c.args.line2)):
+                    raise TuChoi("ENGINE_SELF_CHECK_FAILED", "góc hai đường thực thi khác công thức Gram độc lập", (c.id,))
         if hong := [t for t in dung.sections if not fm[t].is_closed]:
             raise TuChoi("SECTION_EMPTY", f"mặt phẳng không cắt khối thành một đa giác ({hong}) — không có thiết diện để dựng")
         dung.kiem_chung_chi_thiet_dien(fm, hoi)
@@ -8014,14 +8093,15 @@ def _dung_mot_nhanh(
                 pt_tx = fm.get(tx_var)
                 if pt_tx is None or (pt_tx.x, pt_tx.y, pt_tx.z) != foot0:
                     raise TuChoi("ENGINE_SELF_CHECK_FAILED", "tiếp điểm nội tiếp thực thi khác chứng chỉ chân vuông góc")
-        for c in dung.of(*_HOI_CONG):
-            q_cong, _bac_cong = _HOI_CONG[c.fn]
-            _svar, kc_cong, r2_cong, _ec_cong, _tv_cong, _tx_cong = dung.khoi_cong_ir[c.args.solid]
-            want_cong = _chung_chi_cong(kc_cong, q_cong, r2_cong, None)
-            if fm.get(hoi.get(c.id, "")) != want_cong:
-                raise TuChoi("ENGINE_SELF_CHECK_FAILED", f"{c.id}: giá trị khối cong thực thi khác công thức đóng độc lập", (c.id,))
-            dung.trace.append({"step": "certify_answer", "object": c.id, "rule": "independent_closed_form",
-                               "calls": [c.id], "value": dinh_dang(fm[hoi[c.id]])})
+        if not _skip_scalar_answers:
+            for c in dung.of(*_HOI_CONG):
+                q_cong, _bac_cong = _HOI_CONG[c.fn]
+                _svar, kc_cong, r2_cong, _ec_cong, _tv_cong, _tx_cong = dung.khoi_cong_ir[c.args.solid]
+                want_cong = _chung_chi_cong(kc_cong, q_cong, r2_cong, None)
+                if fm.get(hoi.get(c.id, "")) != want_cong:
+                    raise TuChoi("ENGINE_SELF_CHECK_FAILED", f"{c.id}: giá trị khối cong thực thi khác công thức đóng độc lập", (c.id,))
+                dung.trace.append({"step": "certify_answer", "object": c.id, "rule": "independent_closed_form",
+                                   "calls": [c.id], "value": dinh_dang(fm[hoi[c.id]])})
         tra, chinh_xac = {}, {}
         for cid, kq in hoi.items():
             v = fm.get(kq)
@@ -8034,7 +8114,7 @@ def _dung_mot_nhanh(
             cert = dung.curved_certificates[c.id]
             solid_var, _kc_c, r2_c, ec_c, tam_var, tx_info = dung.khoi_cong_ir[c.args.solid]
             cs_obj = fm[solid_var]
-            rel_goals = [q_c.id for q_c in dung.of(*_HOI_CONG) if q_c.args.solid == c.args.solid]
+            rel_goals = [q_c.id for q_c in dung.of(*_HOI_CONG) if q_c.args.solid == c.args.solid and q_c.id in chinh_xac]
             if cert["mode"] == "circumscribes":
                 geom_proof = {
                     "verified": True,
@@ -8181,6 +8261,8 @@ def _dung_mot_nhanh(
             muc_tieu |= {f"l_tu_{c.id}", f"l_mau_{c.id}", f"doan_tu_{c.id}", f"doan_mau_{c.id}"}
         for c in dung.of("ask_area_ratio"):
             muc_tieu |= {f"dt_tu_{c.id}", f"dt_mau_{c.id}", f"dg_tu_{c.id}", f"dg_mau_{c.id}"}
+        for c in dung.of("common_perpendicular"):
+            muc_tieu.add(f"dvc_{c.id}")
         _gan_dieu_kien_vet(dung.trace, kernel_checked=True, checked_points=frozenset(dung.pts))
         res = KetQuaTuyen("SERVED", answers=tra, trace=dung.trace, program=program, points=dict(dung.pts),
                           metric=G.as_json(), kernel_check=True, spec=spec, exec_result=ket, chart_metric=G,
@@ -8263,10 +8345,183 @@ def _dung_mot_nhanh(
         return KetQuaTuyen("REFUSED", e.code, e.reason, e.calls, trace=vet, details=det_data), anchors, vet
 
 
+def _thu_mo_phong_minh_hoa(
+    problem_text: str,
+    plan: Any,
+    auxiliary: tuple[dict, ...],
+    read_quotes: tuple[str, ...],
+    *,
+    _audit_sink: dict[str, Any] | None = None,
+) -> KetQuaTuyen | None:
+    """Simulation-First illustrative realization when construction is feasible but numeric values are undetermined."""
+    from .determinacy_audit import _collect_open_segment_representatives
+
+    try:
+        calls = doc_ke_hoach(plan)
+    except TuChoi:
+        return None
+    asks = [c for c in calls if c.fn in BAC_DAI_LUONG]
+    co_do_dai = [
+        c.id
+        for c in calls
+        if c.fn not in BAC_DAI_LUONG
+        and c.fn not in _SCALE_FREE_VALUED
+        and bool(_muc_dai_luong_cua_goi((c,)))
+    ]
+    co_cong_so = any(
+        c.fn == "curved_solid" and (c.args.radius is not None or c.args.height is not None)
+        for c in calls
+    ) or any(
+        c.fn == "curved_section" and getattr(c.args, "distance", None) is not None
+        for c in calls
+    )
+    if asks and (co_do_dai or co_cong_so):
+        if _audit_sink is not None:
+            _audit_sink.update(eligible=False, reason="partial_numeric_dimension_missing")
+        return None
+
+    open_reps = _collect_open_segment_representatives(calls, problem_text)
+    sec = open_reps[1:] if open_reps else []
+    trials: list[
+        tuple[
+            str,
+            Fraction | None,
+            Fraction | None,
+            tuple[tuple[frozenset[str], Fraction], ...],
+            tuple[Fraction, int] | None,
+        ]
+    ] = [
+        ("scale=5", Fraction(5), None, (), None),
+        ("scale=5,h2=13", Fraction(5), Fraction(13), (), None),
+    ]
+    if sec:
+        s0 = sec[0]
+        trials.extend([
+            ("scale=5,shape0=7", Fraction(5), None, ((s0, Fraction(7)),), None),
+            ("scale=5,shape0=7,h2=17", Fraction(5), Fraction(17), ((s0, Fraction(7)),), None),
+            ("scale=5,shape0=7,h2=17,tilt=2/7", Fraction(5), Fraction(17), ((s0, Fraction(7)),), (Fraction(2, 7), 0)),
+        ])
+    if len(sec) >= 2:
+        s0, s1 = sec[0], sec[1]
+        trials.extend([
+            ("scale=5,s0=7,s1=11", Fraction(5), None, ((s0, Fraction(7)), (s1, Fraction(11))), None),
+            ("scale=5,s0=7,s1=11,h2=17", Fraction(5), Fraction(17), ((s0, Fraction(7)), (s1, Fraction(11))), None),
+            ("scale=5,s0=7,s1=11,h2=19,tilt=2/7", Fraction(5), Fraction(19), ((s0, Fraction(7)), (s1, Fraction(11))), (Fraction(2, 7), 0)),
+        ])
+    trials.extend([
+        ("scale=5,h2=17,tilt=2/7", Fraction(5), Fraction(17), (), (Fraction(2, 7), 0)),
+        ("h2=13", None, Fraction(13), (), None),
+        ("h2=17,tilt=2/7", None, Fraction(17), (), (Fraction(2, 7), 0)),
+    ])
+
+    chosen: tuple[str, Fraction | None, Fraction | None, tuple[tuple[frozenset[str], Fraction], ...], tuple[Fraction, int] | None, KetQuaTuyen, _Dung] | None = None
+    for label, sc, fh2, su, ft in trials:
+        holder: list[_Dung] = []
+        rk, _anchors, _tr = _dung_mot_nhanh(
+            problem_text,
+            plan,
+            auxiliary,
+            read_quotes,
+            _scale_unit=sc,
+            _free_h2_sample=fh2,
+            _shape_units=su,
+            _free_tilt_sample=ft,
+            _out_dung=holder,
+            _skip_scalar_answers=True,
+        )
+        if rk.status == "SERVED" and rk.kernel_check is True and holder:
+            chosen = (label, sc, fh2, su, ft, rk, holder[0])
+            break
+    if chosen is None:
+        if _audit_sink is not None:
+            _audit_sink.update(eligible=True, realized=False, reason="no_valid_illustrative_realization")
+        return None
+
+    label, sc, fh2, su, ft, rk, dung_obj = chosen
+    ill_params: list[dict[str, Any]] = []
+    free_for: list[str] = []
+    if sc is not None and dung_obj._scale_segment is not None:
+        seg_lbl = "".join(sorted(dung_obj._scale_segment))
+        ill_params.append({"kind": "scale_segment", "object": seg_lbl, "value": str(sc)})
+        free_for.append(seg_lbl)
+    for seg_set, val in su:
+        seg_lbl = "".join(sorted(seg_set))
+        ill_params.append({"kind": "shape_segment", "object": seg_lbl, "value": str(val)})
+        if seg_lbl not in free_for:
+            free_for.append(seg_lbl)
+    if fh2 is not None and dung_obj.free_height_for:
+        for obj_name in sorted(dung_obj.free_height_for):
+            ill_params.append({"kind": "height_squared", "object": obj_name, "value": str(fh2)})
+            if obj_name not in free_for:
+                free_for.append(obj_name)
+    if ft is not None:
+        ill_params.append({"kind": "tilt_parameter", "tau": str(ft[0]), "dir_idx": ft[1]})
+        if "tilt" not in free_for:
+            free_for.append("tilt")
+    if not free_for:
+        free_for.append("illustrative_configuration")
+
+    free_for_unique = list(dict.fromkeys(free_for))
+    scene_cfg: dict[str, Any] = {
+        "unique": False,
+        "kind": "SIMULATION_FIRST_ILLUSTRATIVE",
+        "realization_mode": "illustrative_construction_only",
+        "numeric_answer_determined": False,
+        "free_parameter": "illustrative_parameters",
+        "free_for": free_for_unique,
+        "illustrative_parameters": ill_params,
+        "source_length_supplied": bool(co_do_dai or co_cong_so),
+        "scale_origin": "INTERNAL_CONSTRUCTION_CONVENTION",
+        "invariance_certificate": None,
+    }
+    new_details = {**(rk.details or {}), "scene_configuration": scene_cfg}
+    if asks:
+        new_details["source_goal_completion"] = {
+            "schema_version": "source-goal-completion/1",
+            "source_goal_fully_satisfied": False,
+            "numeric_answer_shown": False,
+            "goals": [
+                {
+                    "goal_id": c.id,
+                    "source_request": c.fn,
+                    "function": c.fn,
+                    "simulation_objective": "GEOMETRIC_TARGET_CONSTRUCTED_AND_VERIFIED",
+                    "state": "GOAL_VISUALIZATION_READY",
+                    "numeric_source_goal": "NOT_ANSWERED",
+                }
+                for c in asks
+            ],
+        }
+    new_trace = [
+        *rk.trace,
+        {
+            "step": "realize_simulation_first_illustrative",
+            "rule": label,
+            "object": free_for_unique,
+            "provenance": "INTERNAL_CONSTRUCTION_CONVENTION",
+            "fact_role": "ILLUSTRATIVE_CONSTRUCTION_QUANTITY",
+            "note": (
+                "đề chưa xác định duy nhất kích thước hoặc chỉ yêu cầu dựng hình; cấu hình dưới đây được dựng chính xác "
+                "theo quy ước minh họa nội bộ thỏa mọi giả thiết nguồn, không phải đáp số của đề"
+            ),
+        },
+    ]
+    if _audit_sink is not None:
+        _audit_sink.update(eligible=True, realized=True, rule=label)
+    return replace(
+        rk,
+        answers={},
+        answer_exact={},
+        trace=new_trace,
+        details=new_details,
+    )
+
+
 def dung_tu_loi_goi(problem_text: str, plan: Any, auxiliary: tuple[dict, ...] = (),
                     read_quotes: tuple[str, ...] = (), *,
                     _flip_apices: frozenset[str] = frozenset(),
-                    _exploring_mirrors: bool = False) -> KetQuaTuyen:
+                    _exploring_mirrors: bool = False,
+                    allow_illustrative_construction: bool = False) -> KetQuaTuyen:
     """Dựng + kiểm + thực thi từ lời gọi hàm. Trả `KetQuaTuyen` CHƯA có cảnh (`scene3d=None`) nhưng có `spec` và
     `exec_result` — bày cảnh là việc của tầng trên (`app/ai/function_route.py`), cùng hướng phụ thuộc với
     `ai/pipeline._dung_scene3d`: không module nào trong `app/simulation` nhập `scene3d`/`simulation_state`."""
@@ -8302,6 +8557,13 @@ def dung_tu_loi_goi(problem_text: str, plan: Any, auxiliary: tuple[dict, ...] = 
                 return sc
             if scale_sink:
                 res0.details = {**(res0.details or {}), "similarity_scale_audit": scale_sink}
+            if allow_illustrative_construction:
+                ill_sink: dict[str, Any] = {}
+                ill = _thu_mo_phong_minh_hoa(problem_text, plan, auxiliary, read_quotes, _audit_sink=ill_sink)
+                if ill is not None:
+                    return ill
+                if ill_sink:
+                    res0.details = {**(res0.details or {}), "illustrative_construction_audit": ill_sink}
     if (
         res0.status == "REFUSED"
         and not _exploring_mirrors

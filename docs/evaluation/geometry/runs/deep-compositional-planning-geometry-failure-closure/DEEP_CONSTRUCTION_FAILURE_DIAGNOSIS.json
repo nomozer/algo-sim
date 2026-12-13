@@ -1,0 +1,597 @@
+{
+  "schema_version": "dcp-deep-construction-diagnosis/1",
+  "generated_at_utc": "2026-12-04T01:36:34.428894+00:00",
+  "verdicts": [
+    "DEEP_CASE_DEPTH_LABELS_ADJUDICATED",
+    "DEEP_CONSTRUCTION_FAILURE_ROOT_CAUSES_IDENTIFIED"
+  ],
+  "summary_root_causes": {
+    "is_not_max_depth_bug": "planner.py:2846 ALREADY uses effective_max_depth = cfg.max_depth + len(frame.pending_constructions) = 8 + 7 = 15 >= 12.",
+    "root_cause_1_oid_collision": "planner.py:388 set oid = base_lbl ('H_J1') even when 'H_J1' was already in new_objects (projecting J1 onto pl_p9 then day_EFGH overwrote H_J1, causing L0 detect_duplicate_constructions -> DUPLICATE_GEOMETRIC_CONSTRUCTION).",
+    "root_cause_2_pending_pl_mnj_unneeded": "p6: op.plane_through_three_points(M1, N1, J1)->pl_mnj is NEVER referenced by any of the 3 goals (lazy goal-relevant pending count is 6, not 7).",
+    "root_cause_3_candidate_and_frontier_bloat_on_optimized": "With enable_advanced_compositions/unbounded branching without lazy pending closure, M0_optimized hits ops=600 or frontier 602>600 even at max_depth=16, exp=1000, cand=2400.",
+    "root_cause_4_pr12_premise_satisfaction_bug": "prerequisites.py marked line:pts:J1,M1 satisfied=True even while M1 and J1 were still pending.",
+    "depth_adjudication": "AGCI generated_depth_band='9+' conflated pending definitions + goal ops. Independent reference requires 6 relevant pendings + 5 goal ops = 11 primitives (or 12 with unused p6), strictly classified as REFERENCE_CONSTRUCTION_DEPTH / REFERENCE_CONSTRUCTION_LENGTH_ONLY (not CERTIFIED_MINIMUM_DEPTH)."
+  },
+  "cases": [
+    {
+      "case_id": "AGCI_DEEP_D9P_00",
+      "reference": {
+        "lx": "31",
+        "ly": "41",
+        "h": "47",
+        "ratio": "1/3",
+        "section_area_frac": "11439/16",
+        "distance_j1_plp9_frac": "47/8",
+        "cos_sq_m1j1_efg": "30740/50621",
+        "unused_pending_label": "pl_mnj",
+        "dependency_chain_depth_to_j1": 4,
+        "pending_definitions_total": 7,
+        "goal_relevant_pendings": 6,
+        "reference_primitive_ops_all_pendings": 12,
+        "reference_primitive_ops_without_pl_mnj": 11,
+        "depth_label_adjudication": "REFERENCE_CONSTRUCTION_DEPTH",
+        "minimality_status": "REFERENCE_CONSTRUCTION_LENGTH_ONLY"
+      },
+      "oracle_cross_check": {
+        "g0_section_area_oracle": "11439/16",
+        "g0_ref": "11439/16",
+        "g1_dpp_oracle": "47/8",
+        "g1_ref": "47/8",
+        "g2_cos2_oracle": "cos^2=30740/50621",
+        "g2_ref": "30740/50621"
+      },
+      "current_planner_diag": {
+        "optimized": {
+          "status": "SEARCH_RESOURCE_LIMIT",
+          "failure_code": "SEARCH_RESOURCE_LIMIT",
+          "expanded": 164,
+          "cand_evals": 600,
+          "max_frontier": 297,
+          "failure_detail": "Exceeded expansion/operator budget (expanded=164, ops=600)."
+        },
+        "optimized-prereq": {
+          "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+          "failure_code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+          "expanded": 141,
+          "cand_evals": 162,
+          "max_frontier": 80,
+          "failure_detail": "DAG failed: ('DUPLICATE_GEOMETRIC_CONSTRUCTION',)"
+        }
+      },
+      "prereq_dag_bug_pr12_satisfied_while_pending_unmet": true
+    },
+    {
+      "case_id": "AGCI_DEEP_D9P_01",
+      "reference": {
+        "lx": "37",
+        "ly": "43",
+        "h": "53",
+        "ratio": "1/4",
+        "section_area_frac": "14319/16",
+        "distance_j1_plp9_frac": "53/8",
+        "cos_sq_m1j1_efg": "35060/60341",
+        "unused_pending_label": "pl_mnj",
+        "dependency_chain_depth_to_j1": 4,
+        "pending_definitions_total": 7,
+        "goal_relevant_pendings": 6,
+        "reference_primitive_ops_all_pendings": 12,
+        "reference_primitive_ops_without_pl_mnj": 11,
+        "depth_label_adjudication": "REFERENCE_CONSTRUCTION_DEPTH",
+        "minimality_status": "REFERENCE_CONSTRUCTION_LENGTH_ONLY"
+      },
+      "oracle_cross_check": {
+        "g0_section_area_oracle": "14319/16",
+        "g0_ref": "14319/16",
+        "g1_dpp_oracle": "53/8",
+        "g1_ref": "53/8",
+        "g2_cos2_oracle": "cos^2=35060/60341",
+        "g2_ref": "35060/60341"
+      },
+      "current_planner_diag": {
+        "optimized": {
+          "status": "SEARCH_RESOURCE_LIMIT",
+          "failure_code": "SEARCH_RESOURCE_LIMIT",
+          "expanded": 164,
+          "cand_evals": 600,
+          "max_frontier": 297,
+          "failure_detail": "Exceeded expansion/operator budget (expanded=164, ops=600)."
+        },
+        "optimized-prereq": {
+          "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+          "failure_code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+          "expanded": 141,
+          "cand_evals": 162,
+          "max_frontier": 80,
+          "failure_detail": "DAG failed: ('DUPLICATE_GEOMETRIC_CONSTRUCTION',)"
+        }
+      },
+      "prereq_dag_bug_pr12_satisfied_while_pending_unmet": true
+    },
+    {
+      "case_id": "AGCI_DEEP_D9P_02",
+      "reference": {
+        "lx": "41",
+        "ly": "47",
+        "h": "59",
+        "ratio": "1/5",
+        "section_area_frac": "17343/16",
+        "distance_j1_plp9_frac": "59/8",
+        "cos_sq_m1j1_efg": "42068/73397",
+        "unused_pending_label": "pl_mnj",
+        "dependency_chain_depth_to_j1": 4,
+        "pending_definitions_total": 7,
+        "goal_relevant_pendings": 6,
+        "reference_primitive_ops_all_pendings": 12,
+        "reference_primitive_ops_without_pl_mnj": 11,
+        "depth_label_adjudication": "REFERENCE_CONSTRUCTION_DEPTH",
+        "minimality_status": "REFERENCE_CONSTRUCTION_LENGTH_ONLY"
+      },
+      "oracle_cross_check": {
+        "g0_section_area_oracle": "17343/16",
+        "g0_ref": "17343/16",
+        "g1_dpp_oracle": "59/8",
+        "g1_ref": "59/8",
+        "g2_cos2_oracle": "cos^2=42068/73397",
+        "g2_ref": "42068/73397"
+      },
+      "current_planner_diag": {
+        "optimized": {
+          "status": "SEARCH_RESOURCE_LIMIT",
+          "failure_code": "SEARCH_RESOURCE_LIMIT",
+          "expanded": 164,
+          "cand_evals": 600,
+          "max_frontier": 297,
+          "failure_detail": "Exceeded expansion/operator budget (expanded=164, ops=600)."
+        },
+        "optimized-prereq": {
+          "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+          "failure_code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+          "expanded": 141,
+          "cand_evals": 162,
+          "max_frontier": 80,
+          "failure_detail": "DAG failed: ('DUPLICATE_GEOMETRIC_CONSTRUCTION',)"
+        }
+      },
+      "prereq_dag_bug_pr12_satisfied_while_pending_unmet": true
+    },
+    {
+      "case_id": "AGCI_DEEP_D9P_03",
+      "reference": {
+        "lx": "43",
+        "ly": "53",
+        "h": "61",
+        "ratio": "2/5",
+        "section_area_frac": "20511/16",
+        "distance_j1_plp9_frac": "61/8",
+        "cos_sq_m1j1_efg": "52340/85829",
+        "unused_pending_label": "pl_mnj",
+        "dependency_chain_depth_to_j1": 4,
+        "pending_definitions_total": 7,
+        "goal_relevant_pendings": 6,
+        "reference_primitive_ops_all_pendings": 12,
+        "reference_primitive_ops_without_pl_mnj": 11,
+        "depth_label_adjudication": "REFERENCE_CONSTRUCTION_DEPTH",
+        "minimality_status": "REFERENCE_CONSTRUCTION_LENGTH_ONLY"
+      },
+      "oracle_cross_check": {
+        "g0_section_area_oracle": "20511/16",
+        "g0_ref": "20511/16",
+        "g1_dpp_oracle": "61/8",
+        "g1_ref": "61/8",
+        "g2_cos2_oracle": "cos^2=52340/85829",
+        "g2_ref": "52340/85829"
+      },
+      "current_planner_diag": {
+        "optimized": {
+          "status": "SEARCH_RESOURCE_LIMIT",
+          "failure_code": "SEARCH_RESOURCE_LIMIT",
+          "expanded": 164,
+          "cand_evals": 600,
+          "max_frontier": 297,
+          "failure_detail": "Exceeded expansion/operator budget (expanded=164, ops=600)."
+        },
+        "optimized-prereq": {
+          "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+          "failure_code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+          "expanded": 141,
+          "cand_evals": 162,
+          "max_frontier": 80,
+          "failure_detail": "DAG failed: ('DUPLICATE_GEOMETRIC_CONSTRUCTION',)"
+        }
+      },
+      "prereq_dag_bug_pr12_satisfied_while_pending_unmet": true
+    },
+    {
+      "case_id": "AGCI_DEEP_D9P_04",
+      "reference": {
+        "lx": "47",
+        "ly": "59",
+        "h": "67",
+        "ratio": "1/6",
+        "section_area_frac": "24957/16",
+        "distance_j1_plp9_frac": "67/8",
+        "cos_sq_m1j1_efg": "64532/104933",
+        "unused_pending_label": "pl_mnj",
+        "dependency_chain_depth_to_j1": 4,
+        "pending_definitions_total": 7,
+        "goal_relevant_pendings": 6,
+        "reference_primitive_ops_all_pendings": 12,
+        "reference_primitive_ops_without_pl_mnj": 11,
+        "depth_label_adjudication": "REFERENCE_CONSTRUCTION_DEPTH",
+        "minimality_status": "REFERENCE_CONSTRUCTION_LENGTH_ONLY"
+      },
+      "oracle_cross_check": {
+        "g0_section_area_oracle": "24957/16",
+        "g0_ref": "24957/16",
+        "g1_dpp_oracle": "67/8",
+        "g1_ref": "67/8",
+        "g2_cos2_oracle": "cos^2=64532/104933",
+        "g2_ref": "64532/104933"
+      },
+      "current_planner_diag": {
+        "optimized": {
+          "status": "SEARCH_RESOURCE_LIMIT",
+          "failure_code": "SEARCH_RESOURCE_LIMIT",
+          "expanded": 164,
+          "cand_evals": 600,
+          "max_frontier": 297,
+          "failure_detail": "Exceeded expansion/operator budget (expanded=164, ops=600)."
+        },
+        "optimized-prereq": {
+          "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+          "failure_code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+          "expanded": 141,
+          "cand_evals": 162,
+          "max_frontier": 80,
+          "failure_detail": "DAG failed: ('DUPLICATE_GEOMETRIC_CONSTRUCTION',)"
+        }
+      },
+      "prereq_dag_bug_pr12_satisfied_while_pending_unmet": true
+    },
+    {
+      "case_id": "AGCI_DEEP_D9P_05",
+      "reference": {
+        "lx": "53",
+        "ly": "61",
+        "h": "71",
+        "ratio": "2/7",
+        "section_area_frac": "29097/16",
+        "distance_j1_plp9_frac": "71/8",
+        "cos_sq_m1j1_efg": "70772/116141",
+        "unused_pending_label": "pl_mnj",
+        "dependency_chain_depth_to_j1": 4,
+        "pending_definitions_total": 7,
+        "goal_relevant_pendings": 6,
+        "reference_primitive_ops_all_pendings": 12,
+        "reference_primitive_ops_without_pl_mnj": 11,
+        "depth_label_adjudication": "REFERENCE_CONSTRUCTION_DEPTH",
+        "minimality_status": "REFERENCE_CONSTRUCTION_LENGTH_ONLY"
+      },
+      "oracle_cross_check": {
+        "g0_section_area_oracle": "29097/16",
+        "g0_ref": "29097/16",
+        "g1_dpp_oracle": "71/8",
+        "g1_ref": "71/8",
+        "g2_cos2_oracle": "cos^2=70772/116141",
+        "g2_ref": "70772/116141"
+      },
+      "current_planner_diag": {
+        "optimized": {
+          "status": "SEARCH_RESOURCE_LIMIT",
+          "failure_code": "SEARCH_RESOURCE_LIMIT",
+          "expanded": 164,
+          "cand_evals": 600,
+          "max_frontier": 297,
+          "failure_detail": "Exceeded expansion/operator budget (expanded=164, ops=600)."
+        },
+        "optimized-prereq": {
+          "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+          "failure_code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+          "expanded": 141,
+          "cand_evals": 162,
+          "max_frontier": 80,
+          "failure_detail": "DAG failed: ('DUPLICATE_GEOMETRIC_CONSTRUCTION',)"
+        }
+      },
+      "prereq_dag_bug_pr12_satisfied_while_pending_unmet": true
+    },
+    {
+      "case_id": "AGCI_DEEP_D9P_06",
+      "reference": {
+        "lx": "59",
+        "ly": "67",
+        "h": "73",
+        "ratio": "3/7",
+        "section_area_frac": "35577/16",
+        "distance_j1_plp9_frac": "73/8",
+        "cos_sq_m1j1_efg": "85748/133709",
+        "unused_pending_label": "pl_mnj",
+        "dependency_chain_depth_to_j1": 4,
+        "pending_definitions_total": 7,
+        "goal_relevant_pendings": 6,
+        "reference_primitive_ops_all_pendings": 12,
+        "reference_primitive_ops_without_pl_mnj": 11,
+        "depth_label_adjudication": "REFERENCE_CONSTRUCTION_DEPTH",
+        "minimality_status": "REFERENCE_CONSTRUCTION_LENGTH_ONLY"
+      },
+      "oracle_cross_check": {
+        "g0_section_area_oracle": "35577/16",
+        "g0_ref": "35577/16",
+        "g1_dpp_oracle": "73/8",
+        "g1_ref": "73/8",
+        "g2_cos2_oracle": "cos^2=85748/133709",
+        "g2_ref": "85748/133709"
+      },
+      "current_planner_diag": {
+        "optimized": {
+          "status": "SEARCH_RESOURCE_LIMIT",
+          "failure_code": "SEARCH_RESOURCE_LIMIT",
+          "expanded": 164,
+          "cand_evals": 600,
+          "max_frontier": 297,
+          "failure_detail": "Exceeded expansion/operator budget (expanded=164, ops=600)."
+        },
+        "optimized-prereq": {
+          "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+          "failure_code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+          "expanded": 141,
+          "cand_evals": 162,
+          "max_frontier": 80,
+          "failure_detail": "DAG failed: ('DUPLICATE_GEOMETRIC_CONSTRUCTION',)"
+        }
+      },
+      "prereq_dag_bug_pr12_satisfied_while_pending_unmet": true
+    },
+    {
+      "case_id": "AGCI_DEEP_D9P_07",
+      "reference": {
+        "lx": "61",
+        "ly": "71",
+        "h": "79",
+        "ratio": "1/8",
+        "section_area_frac": "38979/16",
+        "distance_j1_plp9_frac": "79/8",
+        "cos_sq_m1j1_efg": "95540/151709",
+        "unused_pending_label": "pl_mnj",
+        "dependency_chain_depth_to_j1": 4,
+        "pending_definitions_total": 7,
+        "goal_relevant_pendings": 6,
+        "reference_primitive_ops_all_pendings": 12,
+        "reference_primitive_ops_without_pl_mnj": 11,
+        "depth_label_adjudication": "REFERENCE_CONSTRUCTION_DEPTH",
+        "minimality_status": "REFERENCE_CONSTRUCTION_LENGTH_ONLY"
+      },
+      "oracle_cross_check": {
+        "g0_section_area_oracle": "38979/16",
+        "g0_ref": "38979/16",
+        "g1_dpp_oracle": "79/8",
+        "g1_ref": "79/8",
+        "g2_cos2_oracle": "cos^2=95540/151709",
+        "g2_ref": "95540/151709"
+      },
+      "current_planner_diag": {
+        "optimized": {
+          "status": "SEARCH_RESOURCE_LIMIT",
+          "failure_code": "SEARCH_RESOURCE_LIMIT",
+          "expanded": 164,
+          "cand_evals": 600,
+          "max_frontier": 297,
+          "failure_detail": "Exceeded expansion/operator budget (expanded=164, ops=600)."
+        },
+        "optimized-prereq": {
+          "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+          "failure_code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+          "expanded": 141,
+          "cand_evals": 162,
+          "max_frontier": 80,
+          "failure_detail": "DAG failed: ('DUPLICATE_GEOMETRIC_CONSTRUCTION',)"
+        }
+      },
+      "prereq_dag_bug_pr12_satisfied_while_pending_unmet": true
+    },
+    {
+      "case_id": "AGCI_DEEP_D9P_08",
+      "reference": {
+        "lx": "67",
+        "ly": "73",
+        "h": "83",
+        "ratio": "3/8",
+        "section_area_frac": "44019/16",
+        "distance_j1_plp9_frac": "83/8",
+        "cos_sq_m1j1_efg": "103220/165221",
+        "unused_pending_label": "pl_mnj",
+        "dependency_chain_depth_to_j1": 4,
+        "pending_definitions_total": 7,
+        "goal_relevant_pendings": 6,
+        "reference_primitive_ops_all_pendings": 12,
+        "reference_primitive_ops_without_pl_mnj": 11,
+        "depth_label_adjudication": "REFERENCE_CONSTRUCTION_DEPTH",
+        "minimality_status": "REFERENCE_CONSTRUCTION_LENGTH_ONLY"
+      },
+      "oracle_cross_check": {
+        "g0_section_area_oracle": "44019/16",
+        "g0_ref": "44019/16",
+        "g1_dpp_oracle": "83/8",
+        "g1_ref": "83/8",
+        "g2_cos2_oracle": "cos^2=103220/165221",
+        "g2_ref": "103220/165221"
+      },
+      "current_planner_diag": {
+        "optimized": {
+          "status": "SEARCH_RESOURCE_LIMIT",
+          "failure_code": "SEARCH_RESOURCE_LIMIT",
+          "expanded": 164,
+          "cand_evals": 600,
+          "max_frontier": 297,
+          "failure_detail": "Exceeded expansion/operator budget (expanded=164, ops=600)."
+        },
+        "optimized-prereq": {
+          "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+          "failure_code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+          "expanded": 141,
+          "cand_evals": 162,
+          "max_frontier": 80,
+          "failure_detail": "DAG failed: ('DUPLICATE_GEOMETRIC_CONSTRUCTION',)"
+        }
+      },
+      "prereq_dag_bug_pr12_satisfied_while_pending_unmet": true
+    }
+  ],
+  "single_axis_budget_sensitivity_d9p_00": [
+    {
+      "axis": "baseline_8_250_600",
+      "engine": "optimized",
+      "status": "SEARCH_RESOURCE_LIMIT",
+      "failure_code": "SEARCH_RESOURCE_LIMIT",
+      "expanded": 164,
+      "cand_evals": 600,
+      "max_frontier": 297,
+      "frontier_violation": null,
+      "search_ms": 303.303
+    },
+    {
+      "axis": "baseline_8_250_600",
+      "engine": "optimized-prereq",
+      "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+      "failure_code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+      "expanded": 141,
+      "cand_evals": 162,
+      "max_frontier": 80,
+      "frontier_violation": null,
+      "search_ms": 215.965
+    },
+    {
+      "axis": "depth_12_only",
+      "engine": "optimized",
+      "status": "SEARCH_RESOURCE_LIMIT",
+      "failure_code": "SEARCH_RESOURCE_LIMIT",
+      "expanded": 164,
+      "cand_evals": 600,
+      "max_frontier": 297,
+      "frontier_violation": null,
+      "search_ms": 302.394
+    },
+    {
+      "axis": "depth_12_only",
+      "engine": "optimized-prereq",
+      "status": "SEARCH_RESOURCE_LIMIT",
+      "failure_code": "SEARCH_RESOURCE_LIMIT",
+      "expanded": 187,
+      "cand_evals": 600,
+      "max_frontier": 303,
+      "frontier_violation": null,
+      "search_ms": 467.846
+    },
+    {
+      "axis": "depth_16_only",
+      "engine": "optimized",
+      "status": "SEARCH_RESOURCE_LIMIT",
+      "failure_code": "SEARCH_RESOURCE_LIMIT",
+      "expanded": 164,
+      "cand_evals": 600,
+      "max_frontier": 297,
+      "frontier_violation": null,
+      "search_ms": 343.352
+    },
+    {
+      "axis": "depth_16_only",
+      "engine": "optimized-prereq",
+      "status": "SEARCH_RESOURCE_LIMIT",
+      "failure_code": "SEARCH_RESOURCE_LIMIT",
+      "expanded": 187,
+      "cand_evals": 600,
+      "max_frontier": 303,
+      "frontier_violation": null,
+      "search_ms": 482.085
+    },
+    {
+      "axis": "exp_500_only",
+      "engine": "optimized",
+      "status": "SEARCH_RESOURCE_LIMIT",
+      "failure_code": "SEARCH_RESOURCE_LIMIT",
+      "expanded": 164,
+      "cand_evals": 600,
+      "max_frontier": 297,
+      "frontier_violation": null,
+      "search_ms": 421.831
+    },
+    {
+      "axis": "exp_500_only",
+      "engine": "optimized-prereq",
+      "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+      "failure_code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+      "expanded": 141,
+      "cand_evals": 162,
+      "max_frontier": 80,
+      "frontier_violation": null,
+      "search_ms": 249.401
+    },
+    {
+      "axis": "cand_1200_only",
+      "engine": "optimized",
+      "status": "SEARCH_RESOURCE_LIMIT",
+      "failure_code": "SEARCH_RESOURCE_LIMIT",
+      "expanded": 250,
+      "cand_evals": 919,
+      "max_frontier": 417,
+      "frontier_violation": null,
+      "search_ms": 537.654
+    },
+    {
+      "axis": "cand_1200_only",
+      "engine": "optimized-prereq",
+      "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+      "failure_code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+      "expanded": 141,
+      "cand_evals": 162,
+      "max_frontier": 80,
+      "frontier_violation": null,
+      "search_ms": 223.467
+    },
+    {
+      "axis": "all_12_500_1200",
+      "engine": "optimized",
+      "status": "SEARCH_RESOURCE_LIMIT",
+      "failure_code": "SEARCH_RESOURCE_LIMIT",
+      "expanded": 302,
+      "cand_evals": 1200,
+      "max_frontier": 585,
+      "frontier_violation": null,
+      "search_ms": 665.881
+    },
+    {
+      "axis": "all_12_500_1200",
+      "engine": "optimized-prereq",
+      "status": "SEARCH_RESOURCE_LIMIT",
+      "failure_code": "SEARCH_RESOURCE_LIMIT",
+      "expanded": 445,
+      "cand_evals": 1200,
+      "max_frontier": 536,
+      "frontier_violation": null,
+      "search_ms": 1122.114
+    },
+    {
+      "axis": "all_16_1000_2400",
+      "engine": "optimized",
+      "status": "SEARCH_RESOURCE_LIMIT",
+      "failure_code": "SEARCH_RESOURCE_LIMIT",
+      "expanded": 307,
+      "cand_evals": 1228,
+      "max_frontier": 602,
+      "frontier_violation": "frontier 602 > 600",
+      "search_ms": 745.416
+    },
+    {
+      "axis": "all_16_1000_2400",
+      "engine": "optimized-prereq",
+      "status": "SEARCH_RESOURCE_LIMIT",
+      "failure_code": "SEARCH_RESOURCE_LIMIT",
+      "expanded": 582,
+      "cand_evals": 1529,
+      "max_frontier": 601,
+      "frontier_violation": "frontier 601 > 600",
+      "search_ms": 1320.915
+    }
+  ]
+}

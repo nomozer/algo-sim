@@ -1,0 +1,47 @@
+{
+  "schema_version": "cicesq-model2-learned-contribution-decision/1",
+  "generated_at_utc": "2026-12-04T19:12:11.219475+00:00",
+  "selected_consolidated_research_profile": "unified_rel98_consolidated",
+  "selected_search_engine": "optimized-s2-deep-prereq-certified",
+  "selected_artifact_logical_path": "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-unified-rel98-candidate.json",
+  "selected_artifact_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+  "product_defaults_unchanged": {
+    "DEFAULT_SEARCH_ENGINE": "optimized",
+    "DEFAULT_MODEL2_POLICY_PROFILE": "v5_shipped"
+  },
+  "phase_a5_simplicity_evaluation": {
+    "rule": "Keep components only when they produce measurable, reliable gain without unnecessary complexity; defer ReplayCache final keep/drop verdict to Cycle 3 12-milestone profiling + Win32/Docker e2e latency receipt.",
+    "certified_depth0_rejection": {
+      "keep": true,
+      "evidence": "Rejects 7/7 algebraic impossibility classes at depth 0 (expanded_states=0) with 0 false refusals; Holdout-150 search-level negatives mean_expanded=0.7."
+    },
+    "s2_action_equivalence_pruning": {
+      "keep": true,
+      "evidence": "Unlocks 3 plans on P75_70 (vs 1 without S2), cuts mean bundle latency by 5.706 ms on Holdout-150, cuts candidate ops by 264 on Prospective_75 / 249 on S2_48 / 502 on SS1_Phase6_62 (+18 on Holdout-150), and preserves all plans/methods (lost_plans=0, lost_v2_methods=0)."
+    },
+    "unified_rel98_learned_policy": {
+      "keep": true,
+      "evidence": "Holdout-150 expanded_mean_all=11.5467 vs S2 M0 13.7533 (delta=-2.2066, cluster p=0.053473); P75 cluster p=0.432784; MS_V1 loses 0 pos or higher exp due to domain guard."
+    },
+    "true_adaptive_selector_v2": {
+      "keep_for_routing_investigation": true,
+      "evidence": "AdaptiveSelectorV2 (11.4867) vs static S2-Certified (11.5467), delta=-0.06; note `select_adaptive_m0_engine_v2` currently omits S2 pruning flag whereas `Arm7b` retains S2."
+    },
+    "verification_replay_cache_preliminary": {
+      "provisional_status": "DEFER_TO_CYCLE3_E2E_PROFILING",
+      "hits_holdout150": 529,
+      "exact_verify_ms_delta": -0.222,
+      "bundle_mean_ms_delta": 1.75
+    }
+  },
+  "phase_a7_conditional_training_decision": {
+    "overall_positive_solved": "291/291",
+    "solve_rate_pct": 100.0,
+    "plans_lost_across_all_4_suites": 0,
+    "v2_methods_lost_across_all_4_suites": 0,
+    "full_request_m0_fallbacks": 0,
+    "learning_deficit_trigger_fired": false,
+    "verdict": "FROZEN_REL98_PREFERRED_NO_ADDITIONAL_TRAINING_REQUIRED",
+    "rationale": "Frozen Unified_V5_rel98_linear (98D linear, enforce_trained_domain_guard=False) achieves 100% solve & attachment parity across Holdout-150 (120/120 pos, 30/30 neg), Prospective-75 (75/75), S2_48 (34/34 pos, 14/14 neg), and SS1 Phase 6 (62/62 served) with 0 full-request M0 fallbacks and consistent expansion reduction over M0; no new checkpoint needed under Campaign Consolidation rules."
+  }
+}

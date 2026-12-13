@@ -1,0 +1,212 @@
+{
+  "schema_version": "spiq-screenshot-manifest/1",
+  "campaign_id": "semantic-presentation-integration-and-qualification",
+  "short_id": "SPIQ",
+  "generated_at_utc": "2026-12-07T13:25:29.600Z",
+  "workspace_ref": "<worktree_sfi>",
+  "branch": "feat/simulation-first-integration",
+  "cr07_states_total": 11,
+  "cr07_states_passed": 11,
+  "browser_errors": {
+    "console_errors": 0,
+    "page_errors": 0,
+    "external_requests_blocked": 0
+  },
+  "visual_budget": {
+    "png_count": 11,
+    "max_png_count": 24,
+    "total_bytes": 2507672,
+    "max_bytes": 20971520
+  },
+  "states": [
+    {
+      "state_id": "01_official_sample_normalized_contract",
+      "passed": true,
+      "sample_steps": 12,
+      "student_pencil_count": 0,
+      "cutting_plane_retired": true
+    },
+    {
+      "state_id": "02_step0_and_progressive_build",
+      "passed": true,
+      "step0_labels": [
+        "K",
+        "L",
+        "M",
+        "N"
+      ],
+      "total_steps": 10
+    },
+    {
+      "state_id": "03_reversibility_and_random_jump_parity",
+      "passed": true,
+      "diff_seq_vs_jump_step5": 0,
+      "diff_step0_roundtrip": 0,
+      "counter": "Bước 6/10"
+    },
+    {
+      "state_id": "04_an_phu_toggle_and_active_windows",
+      "passed": true,
+      "popover_checkbox_count": 8,
+      "diff_aux_toggle": 0.002193,
+      "diff_aux_restore": 0
+    },
+    {
+      "state_id": "05_multi_interval_reactivation",
+      "passed": true,
+      "o_base_visible_by_step": {
+        "step3": true,
+        "step5": false,
+        "step6": true
+      },
+      "diff_s3_s5": 0.00146,
+      "diff_s5_s6": 0.00398
+    },
+    {
+      "state_id": "06_closed_interior_section_polyhedral",
+      "passed": true,
+      "diff_active_vs_retired": 0.010399,
+      "diff_reverse_restore": 0
+    },
+    {
+      "state_id": "07_closed_interior_section_curved",
+      "passed": true,
+      "diff_active_vs_retired": 0.026406,
+      "diff_reverse_restore": 0
+    },
+    {
+      "state_id": "08_circumsphere_scaffolding_retirement",
+      "passed": true,
+      "diff_scaffolding_vs_settled": 0.026414,
+      "diff_reverse_restore": 0
+    },
+    {
+      "state_id": "09_student_angle_arcs_and_zero_leak",
+      "passed": true,
+      "student_edit_http": 403,
+      "student_feedback_http": 403,
+      "zero_leak_confirmed": true
+    },
+    {
+      "state_id": "10_multi_goal_and_multi_plan_switch",
+      "passed": true,
+      "indicator_p2": "Cách 2/3",
+      "indicator_p1_back": "Cách 1/3",
+      "diff_plan_roundtrip": 0
+    },
+    {
+      "state_id": "11_teacher_step_editor_and_premise_guard",
+      "passed": true,
+      "edit_statuses": [
+        {
+          "http": 200,
+          "status": "committed",
+          "feedback_status": "GEOMETRY_VERIFIED",
+          "edit_semantic_class": "METHOD_EQUIVALENT_VALID"
+        },
+        {
+          "http": 422,
+          "status": "rolled_back"
+        },
+        {
+          "http": 200,
+          "status": "committed",
+          "feedback_status": "EXPLORATORY_PREMISE_MUTATED",
+          "edit_semantic_class": "PREMISE_MUTATING_EXPLORATORY"
+        }
+      ],
+      "teacher_promote_training_http": 403,
+      "live_analyze_gate_error": "gate_out_of_scope"
+    }
+  ],
+  "images": [
+    {
+      "file": "visual/01_official_sample_normalized_contract.png",
+      "state_id": "01_official_sample_normalized_contract",
+      "category": "official_samples",
+      "caption": "Chop-thiet-dien-ba-diem (cutting plane retired) and chop-mat-cau-ngoai-tiep hydrated natively as Student.",
+      "bytes": 231385,
+      "sha256": "df9e84a07e0bc78ad2c325dde58ba2fed7cc66eb9f81b1c6d0d9804661f51645"
+    },
+    {
+      "file": "visual/02_step0_and_progressive_build.png",
+      "state_id": "02_step0_and_progressive_build",
+      "category": "progression",
+      "caption": "Step 0 displays base polygon only without future apex/section; cutting plane appears at step 4 and retires by final.",
+      "bytes": 346935,
+      "sha256": "4e3ce9108339c10e125c29248ea061a12094a368cb53c859970bfe8543ca5cef"
+    },
+    {
+      "file": "visual/03_reversibility_and_random_jump_parity.png",
+      "state_id": "03_reversibility_and_random_jump_parity",
+      "category": "reversibility",
+      "caption": "Sequential walk to Step 5 matches direct jump to Step 5 with pixel mean abs diff <= 0.005.",
+      "bytes": 383403,
+      "sha256": "23cc116c3e39df8e7d4be29d0bb2cff6b6978474ca2c448670b40753e91d6f54"
+    },
+    {
+      "file": "visual/04_an_phu_toggle_and_active_windows.png",
+      "state_id": "04_an_phu_toggle_and_active_windows",
+      "category": "auxiliary_toggle",
+      "caption": "Standard display popover #chk-aux cleanly reveals/hides auxiliary circumsphere scaffolding.",
+      "bytes": 163866,
+      "sha256": "0c2a892a792a6359e9b4159673919664e87d06915155273b7941ffdafbd2e9c8"
+    },
+    {
+      "file": "visual/05_multi_interval_reactivation.png",
+      "state_id": "05_multi_interval_reactivation",
+      "category": "multi_interval",
+      "caption": "Helper O_base visible at step 4, retired at step 5 gap, cleanly reactivated at step 6 via reappear_steps.",
+      "bytes": 150092,
+      "sha256": "af4a32b65e771759acc0710b770897816eb9bfcdfe14abf279fdf275fcba78cb"
+    },
+    {
+      "file": "visual/06_closed_interior_section_polyhedral.png",
+      "state_id": "06_closed_interior_section_polyhedral",
+      "category": "section_lifecycle",
+      "caption": "Cutting plane pl_sec visible while tracing edges at Step 5 and retired when CLOSE_SECTION completes at Step 9.",
+      "bytes": 169270,
+      "sha256": "15c55c7ef1f02f295b2c04643cb5e181d1e633f00560ba623abddb40954d5528"
+    },
+    {
+      "file": "visual/07_closed_interior_section_curved.png",
+      "state_id": "07_closed_interior_section_curved",
+      "category": "section_lifecycle",
+      "caption": "Cylinder cutting plane pl_alpha active at Step 3, Goal 1 chord at Step 4, retired once csec_1 closes at Step 5.",
+      "bytes": 195244,
+      "sha256": "b7176133c4d5c60f5e99c67b3d5ad1c603fe955dd0e2f9166968006b8ae8172c"
+    },
+    {
+      "file": "visual/08_circumsphere_scaffolding_retirement.png",
+      "state_id": "08_circumsphere_scaffolding_retirement",
+      "category": "circumsphere_lifecycle",
+      "caption": "Axis ax_circ and bisector bis_V_C guide construction at Steps 4 & 6 and retire cleanly when sphere settles at Step 8.",
+      "bytes": 217235,
+      "sha256": "57e3c29975177a5e5cf062ebe1489c11d94c043e5a8454360422f733a2e6f7a1"
+    },
+    {
+      "file": "visual/09_student_angle_arcs_and_zero_leak.png",
+      "state_id": "09_student_angle_arcs_and_zero_leak",
+      "category": "student_safety",
+      "caption": "Student projection strips q.value while angle arcs render for angle_line_plane & dihedral_angle; HTTP edit & train return 403.",
+      "bytes": 291011,
+      "sha256": "5a5031732de73996d5ce78159676bf2825d181a02639ce858f7295847c6eab6f"
+    },
+    {
+      "file": "visual/10_multi_goal_and_multi_plan_switch.png",
+      "state_id": "10_multi_goal_and_multi_plan_switch",
+      "category": "multiplan_isolation",
+      "caption": "Cross-goal helper isolated cleanly between Goal 1 and Goal 3; Switching Cach 1 <-> Cach 2 preserves roundtrip parity.",
+      "bytes": 232798,
+      "sha256": "464139d018f1ea778c8cd5ea45e816aacd1fd764cd5e87052efc3b6a42e74329"
+    },
+    {
+      "file": "visual/11_teacher_step_editor_and_premise_guard.png",
+      "state_id": "11_teacher_step_editor_and_premise_guard",
+      "category": "teacher_editor_rbac",
+      "caption": "Real uvicorn + SQLite: SM/SA=1/2 commits (200 GEOMETRY_VERIFIED), SM/SA=1/4 isolated (PREMISE_MUTATING_EXPLORATORY), SZ rejected (422).",
+      "bytes": 126433,
+      "sha256": "18fb169a395ab35a34332104e63b8e9b317fd24b00a1d6eb6002c1ed458504a8"
+    }
+  ]
+}

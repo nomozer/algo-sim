@@ -1,0 +1,97 @@
+{
+  "schema": "axo-evaluation-run/1",
+  "wave_id": "AXO_COORDINATED_INTEGRATION_SIMULATION_FIRST",
+  "run_id": "simulation-first-coordinated-integration",
+  "client_date": "2026-12-07",
+  "branch": "feat/simulation-first-integration",
+  "start_commit": "b7559089b5cff440b47007c5d69290775cdc7134",
+  "integrated_parents": {
+    "main": "fe18bab40",
+    "ss1_feat_model1_development_optimization": "3471b29f9b1a96ab58f35aeb040790207b45390e",
+    "ss2_feat_geometry_model2_development": "b5264a06d"
+  },
+  "storage_relative": "research/integrated/simulation-first-coordinated-integration-20261207",
+  "external_ai_calls": 0,
+  "external_ai_budget": 0,
+  "exit_state": "EXIT_B_INTEGRATED_SUBJECT_READY_INDEPENDENT_VALIDATION_PENDING",
+  "independent_acceptance_status": "INDEPENDENT_ACCEPTANCE_PENDING_OWNER_APPROVAL",
+  "h1_opened": false,
+  "h1_status": "NOT_MEASURED",
+  "integrated_state": "STOP_AT_OWNER_REVIEW",
+  "cache_identity_lock_status": "PRESERVED_AT_MAIN_FE18BAB40_EXPECTED_DEV_DRIFT_PENDING_CANDIDATE_167",
+  "cache_version": "166",
+  "linux_4c4g_docker_status": "BLOCKED_DOCKER_DAEMON_UNAVAILABLE",
+  "final_product_code_edit": "Step 4B (backend/app/simulation/construction/presentation_adapter.py L496, L3592-3600, L3798-3806)",
+  "chronology_note": {
+    "post_step4b_artifacts": [
+      "workstream_c4_model2_and_cppfv17.json",
+      "workstream_j_regressions.json (catc_7_suites, targeted_18_suites, historical_freeze_verify, test_cache_identity, lock_cache_identity_verify, frontend build+vitest, legacy_13, prospective_75_text, j4_without_numerics)",
+      "workstream_m_integrity.json"
+    ],
+    "pre_step4b_artifacts": [
+      "workstream_e_source_gate.json",
+      "e2e/e2e_live_summary.json",
+      "workstream_k_runtime_qualification.json",
+      "workstream_i_model1_h2h.json",
+      "workstream_j_regressions.json::tests_geometry_sweep_pre_step4b (4 Category C suites re-verified post-Step-4B in catc_7_suites)"
+    ]
+  },
+  "frozen_contracts_and_assets": {
+    "operator_contract_hash_v1": "a6dd514b48a50638",
+    "operator_contract_hash_v2": "be5d09cbf387319c",
+    "rel98_artifact_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+    "rel98_weights_sha256": "3417fb2678a680d945e5b121e6b9a0455e6a63832c73aaff55b46b8d2a4b6bca",
+    "active_model_pointer": {
+      "file": "active_model.json",
+      "sha256": "acbec944512b6fcdc589f844876bb7f1802d472d1b43702c9e6af99232db211d",
+      "model": "Qwen3-0.6B-AxoV9-Q4_K_M.gguf",
+      "untouched": true
+    },
+    "p11_r2_mixed_q5_k_m_sha256": "c8fdc5b7c70d67228af939cfd9545ff439efcd7dc058b798d256e10b73bd4583",
+    "axo_v10r_q4_k_m_sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844",
+    "axo_v9_q4_k_m_sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+    "frontend_dist_index_html_sha256": "a1dc1c3bb44517032b58d66da3953dd2c7a63c237e587627b306cfc56c9eb0e8",
+    "offline_linux_llama_archive_sha256": "84a3de67737ca598ebda239d475d21518e794db9dcf327f418b18487bd8b0261"
+  },
+  "gate_summary": {
+    "workstream_e2_source_gate": "11/11 PASS (pre-Step-4B)",
+    "workstream_h_chromium_e2e": "10/10 UI + share /s/9qWfwzLPHUCKMaFCdtRB6H6wtNa7vnJr + RBAC + 217 reqs / 0 errors (pre-Step-4B)",
+    "workstream_i_model1_h2h": "0 paired diffs across 3 arms x 108 cases (Live-24 18/20+4/4, PERT-ABC 15/15+3/3, Comp-12 9/9+3/3, PostPub-54 39/42+12/12, 0 wrong served, 0 leaks); bounded fallback 0/6 recovered -> recommend disable (pre-Step-4B)",
+    "workstream_k_runtime": "Win32 native host PASS (boot 6641.07ms, peak combined 884.11 MiB, c1/c2/c4 0 leaks, orphan_llama=0); Linux 4c/4G Docker BLOCKED_DOCKER_DAEMON_UNAVAILABLE (non-equivalent)",
+    "workstream_c4_model2_cppfv": "Prospective_75 75/75 (Rel98 0 lost plans vs V5 15 lost), Holdout_150 116/120+30/30 (Rel98 exp=11.5467, p95=75.096ms, 0 lost plans), CPPFV Holdout 17/17 + 3/3 PASS (CPPFV_IH_09 PASS, 19/19 checks) (post-Step-4B)",
+    "workstream_j_regressions": "catc_7_suites 63 passed/0 failed; targeted_18_suites 218 passed/2 skipped/0 failed; frontend build + 216 Vitest files / 2462 tests PASS; Legacy-13 1064/1077 raw vs 1072/1077 adjudicated (wrong_served_simfirst=1 pre-existing); J4 13/13 matched; Prospective-75_text 28/54 (0 wrong served); historical_freeze_verify ec=0; pre-Step-4B tests/geometry 14134 passed/88 failed/6 skipped/13 xfailed/14 deselected (all 88 classified)",
+    "workstream_m_integrity": "all_protected_assets_matched=true, all_contracts_matched=true, cache_identity_lock_matches_main_fe18bab40=true, orphan_llama=0"
+  },
+  "owner_review_items": [
+    "Option-A Candidate 167 cache_identity.lock.json bump approval before promotion/merge",
+    "Linux 4c/4G Docker rerun once Docker Desktop / WSL daemon is operational",
+    "Approval to disable bounded_fallback_r2_v10 (0/6 recoveries, p95 inflation) in favor of Arm_H_NoFallback / Arm_D_Incumbent_AxoV10R_P8S",
+    "Authorization of formal unexposed independent acceptance protocol (H-1 remains unopened)"
+  ],
+  "artifacts_sha256": {
+    "REPORT.md": "f6f25e8d8f829b236f94ee65c141c630d71dcf43a005dce6ec005bea16163785",
+    "e2e/e2e_live_summary.json": "eb68bee891ae69dbad79ea466e85612dd52dd435a344ff7b4f9f3a58391189d4",
+    "e2e/screenshots/01_guest_numeric_zero_leak.png": "9bf775f2e6b099d616c6aba32e159e6e02b97a3c4ee42892bb7934e021b5d0c9",
+    "e2e/screenshots/02_student_f1_midpoint.png": "62ef33e29683cc719e079686e13fe312af7e77f6070099f9ab55f14be32b0397",
+    "e2e/screenshots/03_student_f4_simfirst.png": "2008c323f3aa68167bdeee3dfe24f92b77f604276bb5b71fa59b65272015d4db",
+    "e2e/screenshots/04_student_f2_oblique_prism.png": "b639ffc9dec272feefc012450ac5e8aad4626defc6f81bd05bfbf7ec033dfffe",
+    "e2e/screenshots/05_student_f3_primed_section.png": "ac403a208682a4c95265a2499f03191152e6f05d0ce4ef9067ca203363f4a0ee",
+    "e2e/screenshots/06_student_f5_sphere.png": "94345ccbe80c3b3a58fda3ba7e90db1c27b47fa7af4a1f402f1c89a5e0f43064",
+    "e2e/screenshots/07_student_multiplan.png": "47039eb7a706d5bd068b5aa3ff9b929282b409cc1f11858d0cdc0224cabb63aa",
+    "e2e/screenshots/08_teacher_internal_answers.png": "bba1f8aba72b0f947f893c4c833b2853b16cd9c06a2f24974360e0227ee4b85d",
+    "e2e/screenshots/09_guest_shared_readonly.png": "7920fc7f6806d01db988324b2e46976b7a540ec2dedab694f67e639c51d085e4",
+    "tools/run_integrated_e2e.mjs": "92dfa380042e56afbd2bd3935da9136c3f1cff0de9089d3dc0eab8a06b041909",
+    "tools/run_workstream_c4_model2_and_cppfv17.py": "5ccffb8b5dbcb0c9bcf269cb7b59c712db8ad0d7eb3b8faa4c1707373f738ecc",
+    "tools/run_workstream_e_source_gate.py": "97d2af8d0639122ed37ba10708c4b40459f18f3eaba9bde6096cdd4cf891ebdb",
+    "tools/run_workstream_i_model1_h2h.py": "22dfb034ca27946abd4a6b28b183a6f8b1ec599bde03eb5f4d5ad7e2e33b2c4c",
+    "tools/run_workstream_j_regressions.py": "e1732eb85ebf8d1cba9e8c75bfd66498a7937d8f441c4a2620ab9d15f7ec5a6d",
+    "tools/run_workstream_k_runtime.py": "1d89f7ac11aa7bbdd9003e473b827b7d5e5ec730cfc2ce7e2c041c0578b73c7b",
+    "tools/run_workstream_m_integrity.py": "bf4d0cfb8ead14c9142197de1f2164010694a17a87cbea20a11ac6e9436a4989",
+    "workstream_c4_model2_and_cppfv17.json": "6f7a0f446e8579725efa4edea3401948e6c0a8b16daafd0bd171070dde0a0c24",
+    "workstream_e_source_gate.json": "d22204179f30638b4b4a9ee1690f71159bca01e3d1d9b2dad52f5dd516732f93",
+    "workstream_i_model1_h2h.json": "cf757eee8c913f4bfa3c8edace11e95310564cd009b8d9c445fdcd6f51f791ef",
+    "workstream_j_regressions.json": "16b15f8150e2af79492840d9fe9373ce1114c001711d81b5afd54381602fc128",
+    "workstream_k_runtime_qualification.json": "49af85641ce66a44c8aa0a588f0aa67362a976cf13698f73c2f45e119b921be9",
+    "workstream_m_integrity.json": "7103a1fdec757e760bc00128091ca0caf1969957441c7e915897ecaad6ea273d"
+  }
+}

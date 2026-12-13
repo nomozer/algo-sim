@@ -1,0 +1,303 @@
+{
+  "schema_version": "srfra-rel98-provenance-and-reproducibility/1",
+  "generated_at_utc": "2026-12-06T06:05:56.545028+00:00",
+  "run_id": "scientific-research-freeze-reproducibility-audit",
+  "d1_original_training_provenance": {
+    "source_commit": "7df41876384e1d40b5c1103fa81f0e5375b46699",
+    "training_script": "backend/scripts/run_amocl_cycle2_multiobjective_learning.py",
+    "training_function": "_train_v5_model(tag='unified_v5_rel98_linear', groups=pool_unified, cols=cols_v5_rel, hidden=0, lr=0.035)",
+    "artifact_rel_path": "app/simulation/construction/policy_artifacts/axo-construction-policy-unified-rel98-candidate.json",
+    "artifact_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+    "weights_sha256": "3417fb2678a680d945e5b121e6b9a0455e6a63832c73aaff55b46b8d2a4b6bca",
+    "hyperparameters": {
+      "architecture": {
+        "hidden": 0,
+        "linear_dim": 98
+      },
+      "feature_schema": "construction-policy-features/5 (V5_RELATIONAL_FEATURE_NAMES)",
+      "normalization": "per-feature z-score (std=1.0 for zero-variance features)",
+      "optimizer": "Adam (beta1=0.9, beta2=0.999, eps=1e-8)",
+      "learning_rate": 0.035,
+      "epochs": 38,
+      "l2_regularization": 0.001,
+      "random_seed": 20261224,
+      "objective": "weighted pairwise logistic loss -wt*log(sigmoid(w^T(xp - xo))) + 0.5*l2*||w||^2"
+    }
+  },
+  "d2_training_data_provenance": {
+    "raw_dataset_role": "amocl_train_dev_v5_multiobjective.json (preserved pre-collected training/dev dataset)",
+    "pool_composition_formula": "pool_unified = (train_stage_a + ms_dev_stage_a) + (train_stage_b * min(3, round(|stage_a|/|stage_b|))) [rep_b=3]",
+    "pool_unified_total_groups_passed": 306,
+    "pool_unified_unique_groups": 200,
+    "pool_unified_weighted_pairs": 788,
+    "by_split_clean_separated_counts": {
+      "agci_train_stage_a": {
+        "unique_problems": 23,
+        "search_state_groups": 40,
+        "candidate_actions": 95,
+        "preference_pairs_extracted": 55,
+        "top_structural_families": {
+          "AGCI_RECT_PYR": 18,
+          "AGCI_TRI_PYR": 16,
+          "AGCI_HEX_PRISM": 6
+        },
+        "top_operators": {
+          "op.plane_through_three_points": 44,
+          "op.triangle_orthocenter": 28,
+          "op.project_point_to_plane": 14,
+          "op.line_through_points": 9
+        },
+        "goal_kinds": {
+          "distance_point_plane": 28,
+          "angle_plane_plane": 12,
+          "distance_skew_lines": 6,
+          "solid_volume": 6,
+          "distance_planes": 6
+        }
+      },
+      "agci_train_stage_b": {
+        "unique_problems": 28,
+        "search_state_groups": 53,
+        "candidate_actions": 180,
+        "preference_pairs_extracted": 141,
+        "top_structural_families": {
+          "AGCI_RECT_PYR": 21,
+          "AGCI_OBL_RECT_PRISM": 14,
+          "AGCI_TRI_PYR": 8,
+          "AGCI_OBL_TRI_PRISM": 8,
+          "AGCI_RIGHT_RECT_PRISM": 2
+        },
+        "top_operators": {
+          "op.project_point_to_plane": 56,
+          "op.common_perpendicular_skew_lines": 28,
+          "op.construct_dihedral_linear_angle": 22,
+          "op.project_point_to_line": 22,
+          "op.intersect_planes": 22,
+          "op.plane_through_three_points": 15,
+          "op.plane_through_point_perp_line": 11,
+          "op.intersect_line_plane": 3
+        },
+        "goal_kinds": {
+          "angle_plane_plane": 22,
+          "distance_skew_lines": 28,
+          "distance_point_line": 3,
+          "solid_volume": 6
+        }
+      },
+      "ms_dev_stage_a": {
+        "unique_problems": 69,
+        "search_state_groups": 107,
+        "candidate_actions": 388,
+        "preference_pairs_extracted": 310,
+        "top_structural_families": {
+          "F5_rect_pyramid_perp_edge": 13,
+          "F12_cube": 13,
+          "F6_right_tri_pyramid_perp_edge": 12,
+          "F8_regular_square_pyramid": 11,
+          "F15_rect_pyramid_perp_second_vertex": 11,
+          "F16_rhombus_prism_right": 11,
+          "F1_cuboid": 10,
+          "F11_right_tri_prism": 10
+        },
+        "top_operators": {
+          "op.project_point_to_line": 175,
+          "op.project_point_to_plane": 74,
+          "op.plane_through_line_parallel_line": 32,
+          "op.line_parallel_through_point": 22,
+          "op.common_perpendicular_skew_lines": 18,
+          "op.midpoint_segment": 18,
+          "op.intersect_planes": 12,
+          "op.construct_dihedral_linear_angle": 12
+        },
+        "goal_kinds": {
+          "solid_volume": 56,
+          "angle_lines": 11,
+          "distance_skew_lines": 19,
+          "angle_plane_plane": 34,
+          "angle_line_plane": 17,
+          "circumscribed_sphere_radius": 10,
+          "distance_point_plane": 22,
+          "construct_intersection_line": 11,
+          "distance_point_line": 9,
+          "segment_length": 3
+        }
+      },
+      "agci_dev_stage_a_heldout": {
+        "unique_problems": 9,
+        "search_state_groups": 18,
+        "candidate_actions": 50,
+        "preference_pairs_extracted": 32,
+        "top_structural_families": {
+          "AGCI_HEX_PRISM": 12,
+          "AGCI_RECT_PYR": 4,
+          "AGCI_TRI_PYR": 2
+        },
+        "top_operators": {
+          "op.plane_through_three_points": 35,
+          "op.triangle_orthocenter": 6,
+          "op.polyhedron_plane_section": 6,
+          "op.project_point_to_plane": 3
+        },
+        "goal_kinds": {
+          "distance_point_plane": 6,
+          "angle_plane_plane": 2,
+          "distance_planes": 12,
+          "section_area": 12
+        }
+      },
+      "agci_dev_stage_b_heldout": {
+        "unique_problems": 9,
+        "search_state_groups": 17,
+        "candidate_actions": 65,
+        "preference_pairs_extracted": 58,
+        "top_structural_families": {
+          "AGCI_OBL_RECT_PRISM": 10,
+          "AGCI_RECT_PYR": 7
+        },
+        "top_operators": {
+          "op.project_point_to_line": 17,
+          "op.construct_dihedral_linear_angle": 12,
+          "op.intersect_planes": 12,
+          "op.project_point_to_plane": 8,
+          "op.plane_through_point_perp_line": 6,
+          "op.plane_through_three_points": 5,
+          "op.common_perpendicular_skew_lines": 4,
+          "op.intersect_line_plane": 1
+        },
+        "goal_kinds": {
+          "angle_plane_plane": 12,
+          "distance_skew_lines": 4,
+          "distance_point_line": 1
+        }
+      }
+    },
+    "split_overlap_audit": {
+      "overlap_with_development_185_direct": 0,
+      "ms_dev_prefix_stripped_overlap_with_dev185": 0,
+      "overlap_with_holdout150": 0,
+      "ms_dev_prefix_stripped_overlap_with_holdout150": 0,
+      "overlap_with_fresh56": 0,
+      "exposure_note": "AGCI splits held out agci_eval_* strictly; ms_dev was part of AMOCL pool_unified (explicitly noted). Holdout150 and Fresh56 have 0 problem_id overlap with Rel98 training pool."
+    }
+  },
+  "d3_supervision_audit": {
+    "amocl_supervision_mechanism": "Verified construction trajectories collected from solver runs labeled with VERIFIED_PREFERRED_ACTION, VERIFIED_VALID_SUBOPTIMAL, BUDGET_EXHAUSTED_CONTINUATION; pairs generated via VERIFIED_COST_DOMINANCE, VERIFIED_DIVERSITY_DOMINANCE, and CENSORED_EFFORT_BOUND_DOMINANCE, plus ms_dev Stage-A counterfactual preferences.",
+    "cpseq_audit_oracle_nature": "Non-circular bounded pure-M0 counterfactual search (guide=None, max_expanded=250, max_depth=8). Strictly a bounded-search-derived oracle — NOT a global optimality oracle; DEAD_END_OR_UNSOLVED means unsolved within 250 expansions rather than certified mathematical impossibility."
+  },
+  "d4_long_horizon_error_analysis": {
+    "min_remaining_ge_2_accuracy": "17/20 (0.85)",
+    "min_remaining_ge_3_accuracy": "10/13 (0.7692)",
+    "all_misranked_long_horizon_pairs": [
+      {
+        "group_index": 5,
+        "case_id": "P75_05_dpp_rhomb",
+        "depth": 1,
+        "min_remaining_steps": 4,
+        "preferred_op": "op.plane_through_three_points",
+        "preferred_score": -13.6452,
+        "preferred_steps_via_c": 5,
+        "distractor_op": "op.triangle_orthocenter",
+        "distractor_class": "NON_GOAL_DISTRACTOR",
+        "distractor_score": -8.1797,
+        "distractor_steps_via_c": 5,
+        "distractor_child_exp": 8
+      },
+      {
+        "group_index": 5,
+        "case_id": "P75_05_dpp_rhomb",
+        "depth": 1,
+        "min_remaining_steps": 4,
+        "preferred_op": "op.line_through_points",
+        "preferred_score": -11.8911,
+        "preferred_steps_via_c": 5,
+        "distractor_op": "op.triangle_orthocenter",
+        "distractor_class": "NON_GOAL_DISTRACTOR",
+        "distractor_score": -8.1797,
+        "distractor_steps_via_c": 5,
+        "distractor_child_exp": 8
+      },
+      {
+        "group_index": 6,
+        "case_id": "P75_05_dpp_rhomb",
+        "depth": 2,
+        "min_remaining_steps": 3,
+        "preferred_op": "op.line_through_points",
+        "preferred_score": -8.7312,
+        "preferred_steps_via_c": 4,
+        "distractor_op": "op.triangle_orthocenter",
+        "distractor_class": "NON_GOAL_DISTRACTOR",
+        "distractor_score": -7.5144,
+        "distractor_steps_via_c": 4,
+        "distractor_child_exp": 6
+      }
+    ],
+    "root_cause_diagnosis": "All 3 misranked pairs occur in P75_05_dpp_rhomb at remaining steps 3-4 where Rel98 ranks distractor op.triangle_orthocenter above required plane/line constructions. All 18 state-predicate dims (rel_predicate_state) carry 0.0 weights in Rel98, preventing conditioning on current rhombus/perp graph state, while child branches starting with orthocenter still solve within 250."
+  },
+  "d5_cpseq_conditional_training_negative_adoption": {
+    "triggered": true,
+    "trigger_threshold": 0.9,
+    "observed_accuracies": {
+      "all_cf": 0.9589,
+      "long_horizon_ge2": 0.85,
+      "curved_multi_action": 1.0
+    },
+    "training_meta": {
+      "training_pairs": 30,
+      "epochs": 25,
+      "lr": 0.04,
+      "l2_anchor": 0.3
+    },
+    "val_cf_frozen": {
+      "groups": 22,
+      "pairs": 43,
+      "correct": 43,
+      "ties": 0,
+      "accuracy": 1.0,
+      "feature_collisions": 0,
+      "collision_rate": 0.0
+    },
+    "val_cf_candidate": {
+      "groups": 22,
+      "pairs": 43,
+      "correct": 43,
+      "ties": 0,
+      "accuracy": 1.0,
+      "feature_collisions": 0,
+      "collision_rate": 0.0
+    },
+    "e2e_dev_slice_check": {
+      "cases": 60,
+      "solved_rel98": 54,
+      "solved_cand": 54,
+      "fp_sum_rel98": 151,
+      "fp_sum_cand": 151,
+      "tot_sum_rel98": 1193,
+      "tot_sum_cand": 1193
+    },
+    "promoted": false,
+    "decision_note": "Candidate did not improve strictly across validation splits without regression; retain Frozen Rel98."
+  },
+  "d6_bounded_original_training_reproduction": {
+    "status_labels": [
+      "ARTIFACT_IDENTITY_VERIFIED",
+      "TRAINING_PROVENANCE_RECOVERED",
+      "TRAINING_PIPELINE_REPRODUCED",
+      "WEIGHTS_BIT_IDENTICAL_REPRODUCED"
+    ],
+    "reproduction_wall_ms": 1376.51,
+    "orig_weights_sha256": "3417fb2678a680d945e5b121e6b9a0455e6a63832c73aaff55b46b8d2a4b6bca",
+    "repro_weights_sha256": "3417fb2678a680d945e5b121e6b9a0455e6a63832c73aaff55b46b8d2a4b6bca",
+    "weights_sha256_exact_match": true,
+    "max_abs_weight_diff": 0.0,
+    "max_abs_mean_diff": 0.0,
+    "max_abs_std_diff": 0.0,
+    "weight_cosine_similarity": 1.0,
+    "fresh56_pos_trajectory_match": "50/50"
+  },
+  "d7_adoption_verdict": [
+    "FROZEN_REL98_PRESERVED",
+    "REL98_TRAINING_PROVENANCE_RECOVERED",
+    "TRAINING_PIPELINE_REPRODUCED",
+    "NO_ADDITIONAL_MODEL2_TRAINING_REQUIRED"
+  ]
+}

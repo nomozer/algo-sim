@@ -1,0 +1,752 @@
+{
+  "schema_version": "amocl-multi-objective-experience-report/1",
+  "generated_at_utc": "2026-12-04T03:51:00.342896+00:00",
+  "agci_eval_untouched": true,
+  "dataset_path": "D:\\tmp\\axo-session2-amocl\\datasets\\amocl_train_dev_v5_multiobjective.json",
+  "train_stage_a_summary": {
+    "split": "agci_train",
+    "stage": "stage_a",
+    "groups": 40,
+    "m0_optimal": 34,
+    "m0_suboptimal": 6,
+    "outcome_counts": {
+      "VERIFIED_PREFERRED_ACTION": 135,
+      "VERIFIED_VALID_SUBOPTIMAL": 46
+    },
+    "pair_counts": {
+      "VERIFIED_COST_DOMINANCE": 55
+    }
+  },
+  "train_stage_b_summary": {
+    "split": "agci_train",
+    "stage": "stage_b",
+    "groups": 53,
+    "m0_optimal": 11,
+    "m0_suboptimal": 42,
+    "outcome_counts": {
+      "VERIFIED_PREFERRED_ACTION": 97,
+      "VERIFIED_VALID_SUBOPTIMAL": 60,
+      "BUDGET_EXHAUSTED_CONTINUATION": 35
+    },
+    "pair_counts": {
+      "VERIFIED_COST_DOMINANCE": 53,
+      "VERIFIED_DIVERSITY_DOMINANCE": 21,
+      "CENSORED_EFFORT_BOUND_DOMINANCE": 67
+    },
+    "pareto_states": 59,
+    "states_with_efficiency_vs_diversity_tradeoff": 11,
+    "pareto_records_sample": [
+      {
+        "problem_id": "AGCI_TR_RPYR_003",
+        "state_sig": "de5daaefd3ddb99894f16a5f",
+        "pareto_count": 1,
+        "efficiency_vs_diversity_tradeoff": false,
+        "pareto_candidates": [
+          {
+            "operator_id": "op.construct_dihedral_linear_angle",
+            "rem_expansions": 0,
+            "diversity_gain": 1,
+            "method_family": "dihedral_altitude_and_linear_rays",
+            "op_novel": false
+          }
+        ]
+      },
+      {
+        "problem_id": "AGCI_TR_RPYR_003",
+        "state_sig": "d3aa7b3496e38353d3afddee",
+        "pareto_count": 2,
+        "efficiency_vs_diversity_tradeoff": true,
+        "pareto_candidates": [
+          {
+            "operator_id": "op.construct_dihedral_linear_angle",
+            "rem_expansions": 0,
+            "diversity_gain": 0,
+            "method_family": "dihedral_linear_rays_at_edge",
+            "op_novel": false
+          },
+          {
+            "operator_id": "op.project_point_to_line",
+            "rem_expansions": 1,
+            "diversity_gain": 1,
+            "method_family": "dihedral_altitude_and_linear_rays",
+            "op_novel": true
+          }
+        ]
+      },
+      {
+        "problem_id": "AGCI_TR_RPYR_004",
+        "state_sig": "4ed3de997a615771b3b83e62",
+        "pareto_count": 2,
+        "efficiency_vs_diversity_tradeoff": false,
+        "pareto_candidates": [
+          {
+            "operator_id": "op.project_point_to_plane",
+            "rem_expansions": 0,
+            "diversity_gain": 1,
+            "method_family": "parallel_two_lines_plane_section",
+            "op_novel": true
+          },
+          {
+            "operator_id": "op.project_point_to_plane",
+            "rem_expansions": 0,
+            "diversity_gain": 1,
+            "method_family": "skew_parallel_plane_transfer",
+            "op_novel": true
+          }
+        ]
+      },
+      {
+        "problem_id": "AGCI_TR_RPYR_004",
+        "state_sig": "d391e2eba52f4c9de5793329",
+        "pareto_count": 2,
+        "efficiency_vs_diversity_tradeoff": false,
+        "pareto_candidates": [
+          {
+            "operator_id": "op.project_point_to_plane",
+            "rem_expansions": 0,
+            "diversity_gain": 1,
+            "method_family": "skew_parallel_plane_transfer",
+            "op_novel": true
+          },
+          {
+            "operator_id": "op.project_point_to_plane",
+            "rem_expansions": 0,
+            "diversity_gain": 1,
+            "method_family": "skew_parallel_plane_transfer",
+            "op_novel": true
+          }
+        ]
+      },
+      {
+        "problem_id": "AGCI_TR_RPYR_005",
+        "state_sig": "7e0a4880fca4ba636e42c128",
+        "pareto_count": 1,
+        "efficiency_vs_diversity_tradeoff": false,
+        "pareto_candidates": [
+          {
+            "operator_id": "op.intersect_line_plane",
+            "rem_expansions": 0,
+            "diversity_gain": 1,
+            "method_family": "perp_plane_cut_method",
+            "op_novel": true
+          }
+        ]
+      },
+      {
+        "problem_id": "AGCI_TR_RPYR_008",
+        "state_sig": "2dd4f6e83ce9a9cfe54d6cb7",
+        "pareto_count": 2,
+        "efficiency_vs_diversity_tradeoff": false,
+        "pareto_candidates": [
+          {
+            "operator_id": "op.plane_through_three_points",
+            "rem_expansions": 7,
+            "diversity_gain": 1,
+            "method_family": "dihedral_altitude_and_linear_rays",
+            "op_novel": false
+          },
+          {
+            "operator_id": "op.plane_through_three_points",
+            "rem_expansions": 7,
+            "diversity_gain": 1,
+            "method_family": "dihedral_altitude_and_linear_rays",
+            "op_novel": false
+          }
+        ]
+      },
+      {
+        "problem_id": "AGCI_TR_RPYR_008",
+        "state_sig": "725b8bd13de8b8f250c892c9",
+        "pareto_count": 2,
+        "efficiency_vs_diversity_tradeoff": false,
+        "pareto_candidates": [
+          {
+            "operator_id": "op.project_point_to_plane",
+            "rem_expansions": 6,
+            "diversity_gain": 1,
+            "method_family": "dihedral_altitude_and_linear_rays",
+            "op_novel": false
+          },
+          {
+            "operator_id": "op.plane_through_three_points",
+            "rem_expansions": 6,
+            "diversity_gain": 1,
+            "method_family": "dihedral_altitude_and_linear_rays",
+            "op_novel": false
+          }
+        ]
+      },
+      {
+        "problem_id": "AGCI_TR_RPYR_009",
+        "state_sig": "b6e5f95354ae913b6406e877",
+        "pareto_count": 2,
+        "efficiency_vs_diversity_tradeoff": false,
+        "pareto_candidates": [
+          {
+            "operator_id": "op.project_point_to_plane",
+            "rem_expansions": 2,
+            "diversity_gain": 1,
+            "method_family": "parallel_two_lines_plane_section",
+            "op_novel": false
+          },
+          {
+            "operator_id": "op.project_point_to_plane",
+            "rem_expansions": 2,
+            "diversity_gain": 1,
+            "method_family": "skew_parallel_plane_transfer",
+            "op_novel": false
+          }
+        ]
+      },
+      {
+        "problem_id": "AGCI_TR_RPYR_009",
+        "state_sig": "7d6ad6595aa72da26de02471",
+        "pareto_count": 2,
+        "efficiency_vs_diversity_tradeoff": false,
+        "pareto_candidates": [
+          {
+            "operator_id": "op.project_point_to_plane",
+            "rem_expansions": 2,
+            "diversity_gain": 1,
+            "method_family": "skew_parallel_plane_transfer",
+            "op_novel": false
+          },
+          {
+            "operator_id": "op.project_point_to_plane",
+            "rem_expansions": 2,
+            "diversity_gain": 1,
+            "method_family": "skew_parallel_plane_transfer",
+            "op_novel": false
+          }
+        ]
+      },
+      {
+        "problem_id": "AGCI_TR_RPYR_013",
+        "state_sig": "b262e2f336fe2f0cca5d7a72",
+        "pareto_count": 1,
+        "efficiency_vs_diversity_tradeoff": false,
+        "pareto_candidates": [
+          {
+            "operator_id": "op.construct_dihedral_linear_angle",
+            "rem_expansions": 0,
+            "diversity_gain": 1,
+            "method_family": "dihedral_altitude_and_linear_rays",
+            "op_novel": false
+          }
+        ]
+      },
+      {
+        "problem_id": "AGCI_TR_RPYR_013",
+        "state_sig": "249d6dc52f6df3294edec6a2",
+        "pareto_count": 2,
+        "efficiency_vs_diversity_tradeoff": true,
+        "pareto_candidates": [
+          {
+            "operator_id": "op.construct_dihedral_linear_angle",
+            "rem_expansions": 0,
+            "diversity_gain": 0,
+            "method_family": "dihedral_linear_rays_at_edge",
+            "op_novel": false
+          },
+          {
+            "operator_id": "op.project_point_to_line",
+            "rem_expansions": 1,
+            "diversity_gain": 1,
+            "method_family": "dihedral_altitude_and_linear_rays",
+            "op_novel": true
+          }
+        ]
+      },
+      {
+        "problem_id": "AGCI_TR_RPYR_014",
+        "state_sig": "93a7aae56ae639f9590b3dc1",
+        "pareto_count": 2,
+        "efficiency_vs_diversity_tradeoff": false,
+        "pareto_candidates": [
+          {
+            "operator_id": "op.project_point_to_plane",
+            "rem_expansions": 0,
+            "diversity_gain": 1,
+            "method_family": "parallel_two_lines_plane_section",
+            "op_novel": true
+          },
+          {
+            "operator_id": "op.project_point_to_plane",
+            "rem_expansions": 0,
+            "diversity_gain": 1,
+            "method_family": "skew_parallel_plane_transfer",
+            "op_novel": true
+          }
+        ]
+      },
+      {
+        "problem_id": "AGCI_TR_RPYR_014",
+        "state_sig": "20e320058f8007a910b60079",
+        "pareto_count": 2,
+        "efficiency_vs_diversity_tradeoff": false,
+        "pareto_candidates": [
+          {
+            "operator_id": "op.project_point_to_plane",
+            "rem_expansions": 0,
+            "diversity_gain": 1,
+            "method_family": "skew_parallel_plane_transfer",
+            "op_novel": true
+          },
+          {
+            "operator_id": "op.project_point_to_plane",
+            "rem_expansions": 0,
+            "diversity_gain": 1,
+            "method_family": "skew_parallel_plane_transfer",
+            "op_novel": true
+          }
+        ]
+      },
+      {
+        "problem_id": "AGCI_TR_RPYR_015",
+        "state_sig": "aa2fa7fc753940cc67190495",
+        "pareto_count": 1,
+        "efficiency_vs_diversity_tradeoff": false,
+        "pareto_candidates": [
+          {
+            "operator_id": "op.intersect_line_plane",
+            "rem_expansions": 0,
+            "diversity_gain": 1,
+            "method_family": "perp_plane_cut_method",
+            "op_novel": true
+          }
+        ]
+      },
+      {
+        "problem_id": "AGCI_TR_RPYR_018",
+        "state_sig": "5df22b6e3c3a18e9d32d8dd0",
+        "pareto_count": 2,
+        "efficiency_vs_diversity_tradeoff": false,
+        "pareto_candidates": [
+          {
+            "operator_id": "op.plane_through_three_points",
+            "rem_expansions": 7,
+            "diversity_gain": 1,
+            "method_family": "dihedral_altitude_and_linear_rays",
+            "op_novel": false
+          },
+          {
+            "operator_id": "op.plane_through_three_points",
+            "rem_expansions": 7,
+            "diversity_gain": 1,
+            "method_family": "dihedral_altitude_and_linear_rays",
+            "op_novel": false
+          }
+        ]
+      }
+    ]
+  },
+  "ms_dev_stage_a_groups": 107,
+  "dev_stage_a_summary": {
+    "split": "agci_dev",
+    "stage": "stage_a",
+    "groups": 18,
+    "m0_optimal": 12,
+    "m0_suboptimal": 6,
+    "outcome_counts": {
+      "VERIFIED_PREFERRED_ACTION": 66,
+      "VERIFIED_VALID_SUBOPTIMAL": 24
+    },
+    "pair_counts": {
+      "VERIFIED_COST_DOMINANCE": 32
+    }
+  },
+  "dev_stage_b_summary": {
+    "split": "agci_dev",
+    "stage": "stage_b",
+    "groups": 17,
+    "m0_optimal": 6,
+    "m0_suboptimal": 11,
+    "outcome_counts": {
+      "VERIFIED_PREFERRED_ACTION": 30,
+      "VERIFIED_VALID_SUBOPTIMAL": 29,
+      "BUDGET_EXHAUSTED_CONTINUATION": 10
+    },
+    "pair_counts": {
+      "VERIFIED_COST_DOMINANCE": 36,
+      "VERIFIED_DIVERSITY_DOMINANCE": 3,
+      "CENSORED_EFFORT_BOUND_DOMINANCE": 19
+    },
+    "pareto_states": 19,
+    "states_with_efficiency_vs_diversity_tradeoff": 6,
+    "pareto_records_sample": [
+      {
+        "problem_id": "AGCI_DEV_RPYR_02",
+        "state_sig": "a38935e836c37e0394677522",
+        "pareto_count": 1,
+        "efficiency_vs_diversity_tradeoff": false,
+        "pareto_candidates": [
+          {
+            "operator_id": "op.construct_dihedral_linear_angle",
+            "rem_expansions": 0,
+            "diversity_gain": 1,
+            "method_family": "dihedral_altitude_and_linear_rays",
+            "op_novel": false
+          }
+        ]
+      },
+      {
+        "problem_id": "AGCI_DEV_RPYR_02",
+        "state_sig": "94982b7f2a6952acfe6030f5",
+        "pareto_count": 2,
+        "efficiency_vs_diversity_tradeoff": true,
+        "pareto_candidates": [
+          {
+            "operator_id": "op.construct_dihedral_linear_angle",
+            "rem_expansions": 0,
+            "diversity_gain": 0,
+            "method_family": "dihedral_linear_rays_at_edge",
+            "op_novel": false
+          },
+          {
+            "operator_id": "op.project_point_to_line",
+            "rem_expansions": 1,
+            "diversity_gain": 1,
+            "method_family": "dihedral_altitude_and_linear_rays",
+            "op_novel": true
+          }
+        ]
+      },
+      {
+        "problem_id": "AGCI_DEV_RPYR_03",
+        "state_sig": "d7b64a785eca1a4c8aa618e8",
+        "pareto_count": 2,
+        "efficiency_vs_diversity_tradeoff": false,
+        "pareto_candidates": [
+          {
+            "operator_id": "op.project_point_to_plane",
+            "rem_expansions": 0,
+            "diversity_gain": 1,
+            "method_family": "parallel_two_lines_plane_section",
+            "op_novel": true
+          },
+          {
+            "operator_id": "op.project_point_to_plane",
+            "rem_expansions": 0,
+            "diversity_gain": 1,
+            "method_family": "skew_parallel_plane_transfer",
+            "op_novel": true
+          }
+        ]
+      },
+      {
+        "problem_id": "AGCI_DEV_RPYR_03",
+        "state_sig": "4249ad658a28c72afa691ac6",
+        "pareto_count": 2,
+        "efficiency_vs_diversity_tradeoff": false,
+        "pareto_candidates": [
+          {
+            "operator_id": "op.project_point_to_plane",
+            "rem_expansions": 0,
+            "diversity_gain": 1,
+            "method_family": "skew_parallel_plane_transfer",
+            "op_novel": true
+          },
+          {
+            "operator_id": "op.project_point_to_plane",
+            "rem_expansions": 0,
+            "diversity_gain": 1,
+            "method_family": "skew_parallel_plane_transfer",
+            "op_novel": true
+          }
+        ]
+      },
+      {
+        "problem_id": "AGCI_DEV_RPYR_04",
+        "state_sig": "e62daa9bdffd846dec3b7e30",
+        "pareto_count": 2,
+        "efficiency_vs_diversity_tradeoff": false,
+        "pareto_candidates": [
+          {
+            "operator_id": "op.plane_through_three_points",
+            "rem_expansions": 7,
+            "diversity_gain": 1,
+            "method_family": "dihedral_altitude_and_linear_rays",
+            "op_novel": false
+          },
+          {
+            "operator_id": "op.plane_through_three_points",
+            "rem_expansions": 7,
+            "diversity_gain": 1,
+            "method_family": "dihedral_altitude_and_linear_rays",
+            "op_novel": false
+          }
+        ]
+      },
+      {
+        "problem_id": "AGCI_DEV_RPYR_04",
+        "state_sig": "049c026e648a1fb67d4dea8b",
+        "pareto_count": 2,
+        "efficiency_vs_diversity_tradeoff": false,
+        "pareto_candidates": [
+          {
+            "operator_id": "op.project_point_to_plane",
+            "rem_expansions": 6,
+            "diversity_gain": 1,
+            "method_family": "dihedral_altitude_and_linear_rays",
+            "op_novel": false
+          },
+          {
+            "operator_id": "op.plane_through_three_points",
+            "rem_expansions": 6,
+            "diversity_gain": 1,
+            "method_family": "dihedral_altitude_and_linear_rays",
+            "op_novel": false
+          }
+        ]
+      },
+      {
+        "problem_id": "AGCI_DEV_RPYR_05",
+        "state_sig": "d4354be1770c4a2ce2cc79b5",
+        "pareto_count": 1,
+        "efficiency_vs_diversity_tradeoff": false,
+        "pareto_candidates": [
+          {
+            "operator_id": "op.intersect_line_plane",
+            "rem_expansions": 0,
+            "diversity_gain": 1,
+            "method_family": "perp_plane_cut_method",
+            "op_novel": true
+          }
+        ]
+      },
+      {
+        "problem_id": "AGCI_DEV_RPYR_09",
+        "state_sig": "ddd419f98f6f6a3a1a296f8b",
+        "pareto_count": 2,
+        "efficiency_vs_diversity_tradeoff": false,
+        "pareto_candidates": [
+          {
+            "operator_id": "op.project_point_to_plane",
+            "rem_expansions": 0,
+            "diversity_gain": 1,
+            "method_family": "parallel_two_lines_plane_section",
+            "op_novel": true
+          },
+          {
+            "operator_id": "op.project_point_to_plane",
+            "rem_expansions": 0,
+            "diversity_gain": 1,
+            "method_family": "skew_parallel_plane_transfer",
+            "op_novel": true
+          }
+        ]
+      },
+      {
+        "problem_id": "AGCI_DEV_RPYR_09",
+        "state_sig": "cce30c1ed5e54e62844d252f",
+        "pareto_count": 2,
+        "efficiency_vs_diversity_tradeoff": false,
+        "pareto_candidates": [
+          {
+            "operator_id": "op.project_point_to_plane",
+            "rem_expansions": 0,
+            "diversity_gain": 1,
+            "method_family": "skew_parallel_plane_transfer",
+            "op_novel": true
+          },
+          {
+            "operator_id": "op.project_point_to_plane",
+            "rem_expansions": 0,
+            "diversity_gain": 1,
+            "method_family": "skew_parallel_plane_transfer",
+            "op_novel": true
+          }
+        ]
+      },
+      {
+        "problem_id": "AGCI_DEV_RPR_00",
+        "state_sig": "4f260461e2e130e81af4c793",
+        "pareto_count": 1,
+        "efficiency_vs_diversity_tradeoff": false,
+        "pareto_candidates": [
+          {
+            "operator_id": "op.construct_dihedral_linear_angle",
+            "rem_expansions": 0,
+            "diversity_gain": 1,
+            "method_family": "dihedral_altitude_and_linear_rays",
+            "op_novel": false
+          }
+        ]
+      },
+      {
+        "problem_id": "AGCI_DEV_RPR_00",
+        "state_sig": "18f95b7873ee2b930f2b9549",
+        "pareto_count": 4,
+        "efficiency_vs_diversity_tradeoff": true,
+        "pareto_candidates": [
+          {
+            "operator_id": "op.project_point_to_line",
+            "rem_expansions": 1,
+            "diversity_gain": 1,
+            "method_family": "dihedral_altitude_and_linear_rays",
+            "op_novel": true
+          },
+          {
+            "operator_id": "op.project_point_to_line",
+            "rem_expansions": 1,
+            "diversity_gain": 1,
+            "method_family": "dihedral_altitude_and_linear_rays",
+            "op_novel": true
+          },
+          {
+            "operator_id": "op.intersect_planes",
+            "rem_expansions": 2,
+            "diversity_gain": 1,
+            "method_family": "perp_plane_cut_method",
+            "op_novel": false
+          },
+          {
+            "operator_id": "op.intersect_planes",
+            "rem_expansions": 2,
+            "diversity_gain": 1,
+            "method_family": "perp_plane_cut_method",
+            "op_novel": false
+          }
+        ]
+      },
+      {
+        "problem_id": "AGCI_DEV_RPR_01",
+        "state_sig": "96d5e917f548e11368b21fd2",
+        "pareto_count": 1,
+        "efficiency_vs_diversity_tradeoff": false,
+        "pareto_candidates": [
+          {
+            "operator_id": "op.construct_dihedral_linear_angle",
+            "rem_expansions": 0,
+            "diversity_gain": 1,
+            "method_family": "dihedral_altitude_and_linear_rays",
+            "op_novel": false
+          }
+        ]
+      },
+      {
+        "problem_id": "AGCI_DEV_RPR_01",
+        "state_sig": "d07182cc441b70311bfc0e5e",
+        "pareto_count": 4,
+        "efficiency_vs_diversity_tradeoff": true,
+        "pareto_candidates": [
+          {
+            "operator_id": "op.project_point_to_line",
+            "rem_expansions": 1,
+            "diversity_gain": 1,
+            "method_family": "dihedral_altitude_and_linear_rays",
+            "op_novel": true
+          },
+          {
+            "operator_id": "op.project_point_to_line",
+            "rem_expansions": 1,
+            "diversity_gain": 1,
+            "method_family": "dihedral_altitude_and_linear_rays",
+            "op_novel": true
+          },
+          {
+            "operator_id": "op.intersect_planes",
+            "rem_expansions": 2,
+            "diversity_gain": 1,
+            "method_family": "perp_plane_cut_method",
+            "op_novel": false
+          },
+          {
+            "operator_id": "op.intersect_planes",
+            "rem_expansions": 2,
+            "diversity_gain": 1,
+            "method_family": "perp_plane_cut_method",
+            "op_novel": false
+          }
+        ]
+      },
+      {
+        "problem_id": "AGCI_DEV_RPR_02",
+        "state_sig": "1550f9c0abefcdfc6703635d",
+        "pareto_count": 1,
+        "efficiency_vs_diversity_tradeoff": false,
+        "pareto_candidates": [
+          {
+            "operator_id": "op.construct_dihedral_linear_angle",
+            "rem_expansions": 0,
+            "diversity_gain": 1,
+            "method_family": "dihedral_altitude_and_linear_rays",
+            "op_novel": false
+          }
+        ]
+      },
+      {
+        "problem_id": "AGCI_DEV_RPR_02",
+        "state_sig": "5180e993ebfe1249794ef4da",
+        "pareto_count": 4,
+        "efficiency_vs_diversity_tradeoff": true,
+        "pareto_candidates": [
+          {
+            "operator_id": "op.project_point_to_line",
+            "rem_expansions": 1,
+            "diversity_gain": 1,
+            "method_family": "dihedral_altitude_and_linear_rays",
+            "op_novel": true
+          },
+          {
+            "operator_id": "op.project_point_to_line",
+            "rem_expansions": 1,
+            "diversity_gain": 1,
+            "method_family": "dihedral_altitude_and_linear_rays",
+            "op_novel": true
+          },
+          {
+            "operator_id": "op.intersect_planes",
+            "rem_expansions": 2,
+            "diversity_gain": 1,
+            "method_family": "perp_plane_cut_method",
+            "op_novel": false
+          },
+          {
+            "operator_id": "op.intersect_planes",
+            "rem_expansions": 2,
+            "diversity_gain": 1,
+            "method_family": "perp_plane_cut_method",
+            "op_novel": false
+          }
+        ]
+      }
+    ]
+  },
+  "stage_a_vs_stage_b_conflict_analysis": {
+    "shared_problems_with_stage_a_and_b_prefs": 3,
+    "top_preferred_op_disagreements": 3,
+    "problem_level_top_op_conflict_rate": 1.0,
+    "stage_b_novel_op_candidates": 78,
+    "stage_b_novel_op_valid_cont_rate": 1.0,
+    "stage_b_novel_op_new_method_family_count": 78,
+    "stage_b_repeated_op_candidates": 102,
+    "stage_b_repeated_op_valid_cont_rate": 0.6569,
+    "merged_v4_151d_collision_audit": {
+      "feature_dim": 151,
+      "groups": 93,
+      "collision_pairs": 9,
+      "symmetry_same_op_equal_cost": 9,
+      "same_outcome_benign": 0,
+      "outcome_conflict_pairs": 0,
+      "same_op_binding_conflict_pairs": 0,
+      "cross_op_conflict_pairs": 0,
+      "cost_only_conflict_pairs": 0,
+      "bayes_top1_ceiling": 1.0,
+      "conflict_examples": []
+    },
+    "merged_v5_161d_collision_audit": {
+      "feature_dim": 161,
+      "groups": 93,
+      "collision_pairs": 9,
+      "symmetry_same_op_equal_cost": 9,
+      "same_outcome_benign": 0,
+      "outcome_conflict_pairs": 0,
+      "same_op_binding_conflict_pairs": 0,
+      "cross_op_conflict_pairs": 0,
+      "cost_only_conflict_pairs": 0,
+      "bayes_top1_ceiling": 1.0,
+      "conflict_examples": []
+    }
+  }
+}

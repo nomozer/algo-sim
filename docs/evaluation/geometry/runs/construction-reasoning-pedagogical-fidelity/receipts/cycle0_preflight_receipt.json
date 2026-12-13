@@ -1,0 +1,39 @@
+{
+  "schema_version": "crpf-preflight/1",
+  "run_id": "construction-reasoning-pedagogical-fidelity",
+  "generated_at_utc": "2026-12-06T16:59:29.113672+00:00",
+  "worktree": "<WT01>",
+  "branch": "feat/geometry-model2-development",
+  "head_commit": "9a7c73c5e11d100fd9c48d951cfd7ba3a0f86099",
+  "git_clean": true,
+  "cpseq_commit": "28b0d933a92c3d0a899826cdff7d6ab0ae5faf54",
+  "cpseq_app_tree": "38432de48f5cc07d807b57775e4b65928a67c39e",
+  "previous_ucpfsq_head": "9a7c73c5e11d100fd9c48d951cfd7ba3a0f86099",
+  "lock_cache_identity_verify_rc": 0,
+  "storage": {
+    "drive": "D:",
+    "free_gib": 34.7,
+    "min_required_gib": 10.0,
+    "passed": true,
+    "working_dir": "<CRPF_WORK>"
+  },
+  "frozen_rel98_artifact_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+  "frozen_rel98_weights_sha256": "3417fb2678a680d945e5b121e6b9a0455e6a63832c73aaff55b46b8d2a4b6bca",
+  "runtime_defaults": {
+    "cache_version": "166",
+    "default_search_engine": "optimized",
+    "default_model2_policy_profile": "v5_shipped",
+    "axo_vacl_mode": "off",
+    "operator_contract_hash_v2": "be5d09cbf387319c",
+    "authorized_training_roles": [
+      "admin",
+      "teacher"
+    ],
+    "student_training_allowed": false
+  },
+  "environment_hygiene": {
+    "allow_live_ai": "0",
+    "disable_dotenv": "1",
+    "gemini_api_key_empty": true
+  }
+}

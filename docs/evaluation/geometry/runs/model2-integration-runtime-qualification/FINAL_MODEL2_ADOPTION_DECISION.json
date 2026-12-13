@@ -1,0 +1,404 @@
+{
+  "schema_version": "model2-final-adoption-decision/1",
+  "run_id": "model2-integration-runtime-qualification",
+  "stop_condition": "SESSION2_MODEL2_RUNTIME_QUALIFICATION_AND_COORDINATED_INTEGRATION_REVIEW",
+  "generated_at_utc": "2026-12-03T15:42:40.844782+00:00",
+  "source_receipt_sha256": {
+    "BASELINE_AND_OWNERSHIP_RECEIPT.json": "0720acfd28baf748c524e0718d3e0a1e4641cc01bf573fe61649727fe84f85b6",
+    "CANDIDATE_CONFIGURATION_AND_ATTRIBUTION.json": "98fd8ebdc212547f2e010fb4355dac94ce2f7af3f5afa33d3d280c23a68fd5b4",
+    "DIRECT_PLANNER_PRODUCT_PARITY_REPORT.json": "e19a61be0a95b5b20ae2a018b7b8dd008b9ded7e33ceda8a18d4b9b6ceb609ec",
+    "CONTROLLED_RUNTIME_QUALIFICATION.json": "82c26e93b4e18cb0bf769db6f210d6446cab52576f5a1a10228b7c62383752a5",
+    "AUTOMATED_GEOMETRY_VALIDATION.json": "9a9ae7bb091de1f3a453b7c992a61143e321d0f484d93fc788df2484d1f7e35b",
+    "CROSS_SESSION_CONTRACT_COMPATIBILITY.json": "5ad640c38a5adc152898b237b8fa413a6347e13a081689f15258de3ae490ebf9"
+  },
+  "verdict_tokens": [
+    "CURRENT_ADAPTIVE_V5_REMAINS_PREFERRED",
+    "IDLE_HOST_RUNTIME_CONFIRMATION_PENDING",
+    "RUNTIME_NON_INFERIORITY_INCONCLUSIVE",
+    "SHARED_CONTRACT_COORDINATION_REQUIRED",
+    "COORDINATED_INTEGRATION_READY"
+  ],
+  "host_monitoring_summary": {
+    "idle_host_qualified": false,
+    "max_background_cpu_pct": 67.68,
+    "mean_background_cpu_pct": 27.73,
+    "max_total_cpu_load_pct": 66.0,
+    "mean_total_cpu_load_pct": 33.48,
+    "min_free_ram_gb": 3.816,
+    "ss1_llama_server_detected": true
+  },
+  "four_separate_adoption_decisions": {
+    "A_deterministic_planner_option_b": {
+      "standalone_verdict": "NOT_APPROVED_STANDALONE",
+      "coupled_verdict": "COUPLED_OPT_IN_ONLY_VERIFIED",
+      "evidence": {
+        "p75_46_mg_cuboid_standalone_delta": "+20 expanded states (122 -> 142) without policy guide",
+        "prospective_75_mp3_standalone": "1732 -> 1750 (+18)",
+        "multi_goal_cohort_mp3_standalone": "1703 -> 1717 (+14)",
+        "ms_final_eval_mp3_standalone": "2490 -> 2508 (+18)",
+        "runtime_coupling_rule": "preserve_multigoal_focus_across_plans=True applied in policy.py only inside opt-in profiles when guide is not None"
+      }
+    },
+    "B_model2_controller": {
+      "verdict": "CONTROLLER_OPT_IN_WIRED_AND_MULTIPLAN_VERIFIED",
+      "components": {
+        "goal_scoped_first_plan_only": true,
+        "rekey_frontier_on_stop": true,
+        "stall_expansions": 36,
+        "calibrated_adaptive_gate": true,
+        "domain_guard": {
+          "ms_v1_scoped": "selective_normalized",
+          "domain_aware_93d_scoped_cap8": "safe_fallback",
+          "f2_domain_guard_9_scenarios_all_passed": true
+        }
+      },
+      "multiplan_preservation": {
+        "prospective_75_optimized_s2_plans": 144,
+        "prospective_75_product_optimized_plans": 142,
+        "p75_70_opt_s2_plans": 3,
+        "plan_losses_vs_v5": {},
+        "plan_losses_vs_m0": {}
+      },
+      "controller_only_on_v5_weights_note": "Arm_B_V5_OptionC_OptionB closes post-first-plan regressions (ms_final_eval 179->186, Multi_goal 112->119, ad_fresh_hard mp_3 -39.45%), but worsens first-plan search (ad_fresh_hard mp_1 first-plan reduction=-7.69%, ad_fresh_representative mp_1 first-plan reduction=-4.55%)."
+    },
+    "C_model_artifact": {
+      "default_artifact": "axo-construction-policy-v5.json (v5_shipped, remains preferred default)",
+      "recommended_opt_in_primary": "ms_v1_scoped (axo-construction-policy-ms-v1-candidate.json, 83d Linear, selective_normalized)",
+      "recommended_opt_in_backup": "domain_aware_93d_scoped_cap8 (Arm6_DomainAware_SearchAware.json, 93d Linear, safe_fallback, post_first_plan_max_calls=8)",
+      "additional_training_required": false,
+      "weight_contribution_holding_controller_constant": {
+        "ms_v1_vs_v5_optC_rep_mp1": {
+          "arm_sum": 506,
+          "ref_sum": 575,
+          "delta": -69,
+          "pct_change": -12.0,
+          "wins": 16,
+          "ties": 70,
+          "losses": 4,
+          "sign_test_p": 0.011818,
+          "mean_diff_bootstrap_ci_95": [
+            -1.244,
+            -0.344
+          ],
+          "mean_diff_cluster_ci_95": [
+            -1.224,
+            0.052
+          ],
+          "sign_test_p_scientific": "1.181793e-02"
+        },
+        "ms_v1_vs_v5_optC_hard_mp1": {
+          "arm_sum": 258,
+          "ref_sum": 420,
+          "delta": -162,
+          "pct_change": -38.57,
+          "wins": 24,
+          "ties": 18,
+          "losses": 0,
+          "sign_test_p": 0.0,
+          "mean_diff_bootstrap_ci_95": [
+            -5.619,
+            -2.286
+          ],
+          "mean_diff_cluster_ci_95": [
+            -8.286,
+            -0.429
+          ],
+          "sign_test_p_scientific": "1.192093e-07"
+        },
+        "ms_v1_vs_v5_optC_hard_mp3": {
+          "arm_sum": 762,
+          "ref_sum": 930,
+          "delta": -168,
+          "pct_change": -18.06,
+          "wins": 24,
+          "ties": 18,
+          "losses": 0,
+          "sign_test_p": 0.0,
+          "mean_diff_bootstrap_ci_95": [
+            -5.786,
+            -2.333
+          ],
+          "mean_diff_cluster_ci_95": [
+            -8.714,
+            -0.571
+          ],
+          "sign_test_p_scientific": "1.192093e-07"
+        },
+        "d93_vs_v5_optC_rep_mp1": {
+          "arm_sum": 463,
+          "ref_sum": 575,
+          "delta": -112,
+          "pct_change": -19.48,
+          "wins": 29,
+          "ties": 61,
+          "losses": 0,
+          "sign_test_p": 0.0,
+          "mean_diff_bootstrap_ci_95": [
+            -1.722,
+            -0.822
+          ],
+          "mean_diff_cluster_ci_95": [
+            -1.768,
+            -0.2
+          ],
+          "sign_test_p_scientific": "3.725290e-09"
+        },
+        "d93_vs_v5_optC_hard_mp1": {
+          "arm_sum": 300,
+          "ref_sum": 420,
+          "delta": -120,
+          "pct_change": -28.57,
+          "wins": 24,
+          "ties": 12,
+          "losses": 6,
+          "sign_test_p": 0.001431,
+          "mean_diff_bootstrap_ci_95": [
+            -4.452,
+            -1.476
+          ],
+          "mean_diff_cluster_ci_95": [
+            -7.0,
+            0.143
+          ],
+          "sign_test_p_scientific": "1.430906e-03"
+        }
+      },
+      "gate_comparison": {
+        "Arm_C_MS_V1_scoped_OptionB": {
+          "m1_pass": true,
+          "wrong_served_total": 0,
+          "historical_unsolved_positives_total": 2,
+          "new_false_refusals_vs_v5": [],
+          "new_false_refusals_vs_m0": [],
+          "m2_pass": true,
+          "prospective_75_mp3_plans": 144,
+          "p75_70_plans": 3,
+          "multigoal_mp3_plans": 118,
+          "ms_final_eval_mp3_plans": 186,
+          "plan_losses_vs_v5": {},
+          "plan_losses_vs_m0": {},
+          "m3_fresh_hard_first_plan_exp_reduction_pct": 33.85,
+          "m3_fresh_hard_fp_sign_p_scientific": "1.862645e-09",
+          "m3_fresh_rep_mp3_exp_reduction_pct": 6.32,
+          "m3_fresh_rep_mp1_exp_reduction_pct": 8.0,
+          "m3_target_10pct_met": true,
+          "m4_rep_mp1_fp_p95_ratio": 0.7678,
+          "m4_rep_mp1_fp_p95_ci95": [
+            0.6262,
+            0.9147
+          ],
+          "m4_rep_mp3_full_p95_ratio": 0.8559,
+          "m4_rep_mp3_full_p95_ci95": [
+            0.6988,
+            1.0397
+          ],
+          "m4_rep_bundle_e2e_p95_ratio": 0.823,
+          "m4_rep_bundle_e2e_p95_ci95": [
+            0.7271,
+            0.9691
+          ],
+          "m4_p75_bundle_e2e_p95_ratio": 0.9002,
+          "m4_p75_bundle_e2e_p95_ci95": [
+            0.7936,
+            1.0837
+          ],
+          "m4_critical_cohort_ratios": {
+            "ad_fresh_hard": {
+              "mp1_fp_p95_ratio": 0.5099,
+              "mp1_fp_p95_ci95": [
+                0.3811,
+                0.665
+              ],
+              "mp3_full_p95_ratio": 0.6623,
+              "mp3_full_p95_ci95": [
+                0.4493,
+                0.8132
+              ]
+            },
+            "ad_fresh_structural_holdout": {
+              "mp1_fp_p95_ratio": 0.8525,
+              "mp1_fp_p95_ci95": [
+                0.7379,
+                0.9667
+              ],
+              "mp3_full_p95_ratio": 0.7683,
+              "mp3_full_p95_ci95": [
+                0.6988,
+                0.9197
+              ]
+            },
+            "Prospective_75": {
+              "mp1_fp_p95_ratio": 0.8333,
+              "mp1_fp_p95_ci95": [
+                0.5041,
+                1.0153
+              ],
+              "mp3_full_p95_ratio": 1.0332,
+              "mp3_full_p95_ci95": [
+                0.7465,
+                1.3199
+              ]
+            },
+            "ms_final_eval": {
+              "mp1_fp_p95_ratio": 0.7138,
+              "mp1_fp_p95_ci95": [
+                0.5628,
+                0.9043
+              ],
+              "mp3_full_p95_ratio": 0.7817,
+              "mp3_full_p95_ci95": [
+                0.1881,
+                1.2253
+              ]
+            },
+            "Multi_goal_cohort": {
+              "mp1_fp_p95_ratio": 0.6355,
+              "mp1_fp_p95_ci95": [
+                0.2556,
+                0.8515
+              ],
+              "mp3_full_p95_ratio": 0.634,
+              "mp3_full_p95_ci95": [
+                0.1508,
+                1.1873
+              ]
+            }
+          },
+          "m4_point_pass": true,
+          "m4_ci_within_margin": false,
+          "m4_full_non_inferiority_verified": false
+        },
+        "Arm_D_93d_scoped_OptionB_cap8": {
+          "m1_pass": true,
+          "wrong_served_total": 0,
+          "historical_unsolved_positives_total": 2,
+          "new_false_refusals_vs_v5": [],
+          "new_false_refusals_vs_m0": [],
+          "m2_pass": true,
+          "prospective_75_mp3_plans": 144,
+          "p75_70_plans": 3,
+          "multigoal_mp3_plans": 119,
+          "ms_final_eval_mp3_plans": 186,
+          "plan_losses_vs_v5": {},
+          "plan_losses_vs_m0": {},
+          "m3_fresh_hard_first_plan_exp_reduction_pct": 23.08,
+          "m3_fresh_hard_fp_sign_p_scientific": "1.192093e-07",
+          "m3_fresh_rep_mp3_exp_reduction_pct": 8.0,
+          "m3_fresh_rep_mp1_exp_reduction_pct": 15.82,
+          "m3_target_10pct_met": true,
+          "m4_rep_mp1_fp_p95_ratio": 0.6961,
+          "m4_rep_mp1_fp_p95_ci95": [
+            0.5621,
+            0.8611
+          ],
+          "m4_rep_mp3_full_p95_ratio": 0.8053,
+          "m4_rep_mp3_full_p95_ci95": [
+            0.6641,
+            0.995
+          ],
+          "m4_rep_bundle_e2e_p95_ratio": 0.8291,
+          "m4_rep_bundle_e2e_p95_ci95": [
+            0.7279,
+            0.965
+          ],
+          "m4_p75_bundle_e2e_p95_ratio": 0.8825,
+          "m4_p75_bundle_e2e_p95_ci95": [
+            0.7638,
+            1.0228
+          ],
+          "m4_critical_cohort_ratios": {
+            "ad_fresh_hard": {
+              "mp1_fp_p95_ratio": 0.6727,
+              "mp1_fp_p95_ci95": [
+                0.5552,
+                0.8667
+              ],
+              "mp3_full_p95_ratio": 0.8378,
+              "mp3_full_p95_ci95": [
+                0.589,
+                0.9978
+              ]
+            },
+            "ad_fresh_structural_holdout": {
+              "mp1_fp_p95_ratio": 0.9126,
+              "mp1_fp_p95_ci95": [
+                0.7682,
+                1.1517
+              ],
+              "mp3_full_p95_ratio": 0.7175,
+              "mp3_full_p95_ci95": [
+                0.6537,
+                0.862
+              ]
+            },
+            "Prospective_75": {
+              "mp1_fp_p95_ratio": 0.7776,
+              "mp1_fp_p95_ci95": [
+                0.4598,
+                1.1022
+              ],
+              "mp3_full_p95_ratio": 1.1238,
+              "mp3_full_p95_ci95": [
+                0.7085,
+                1.1664
+              ]
+            },
+            "ms_final_eval": {
+              "mp1_fp_p95_ratio": 0.742,
+              "mp1_fp_p95_ci95": [
+                0.5847,
+                0.9579
+              ],
+              "mp3_full_p95_ratio": 0.7016,
+              "mp3_full_p95_ci95": [
+                0.189,
+                1.1022
+              ]
+            },
+            "Multi_goal_cohort": {
+              "mp1_fp_p95_ratio": 0.6374,
+              "mp1_fp_p95_ci95": [
+                0.2975,
+                0.8364
+              ],
+              "mp3_full_p95_ratio": 0.5643,
+              "mp3_full_p95_ci95": [
+                0.1557,
+                1.1266
+              ]
+            }
+          },
+          "m4_point_pass": false,
+          "m4_ci_within_margin": false,
+          "m4_full_non_inferiority_verified": false
+        }
+      },
+      "selection_rationale": "MS_V1 (ms_v1_scoped) is selected as primary opt-in over DomainAware_93d because it passes m4_point_pass across all 6 cohorts + bundles, achieves stronger hard-cohort first-plan reduction (-33.85%, p=1.862645e-09) and total reduction (-50.39%, p=1.192093e-07), and uses an in-tree artifact without external env paths. DomainAware_93d excels on representative (-15.82% mp1, p=5.960464e-08) and Multi_goal_cohort (119 vs 118 plans), but fails point p95 on Prospective_75 mp_3 (1.1238 > 1.10) and stays in D:\\tmp pending promotion."
+    },
+    "D_product_runtime": {
+      "research_candidate_verified": true,
+      "runtime_opt_in_wired": true,
+      "runtime_opt_in_qualified": false,
+      "default_replacement_candidate_ready": false,
+      "integrated_release_accepted": false,
+      "default_runtime_profile": "v5_shipped",
+      "default_promotion_blockers": [
+        "host_not_idle_max_background_cpu_67.68_pct_and_llama_server_True",
+        "critical_cohort_p95_ci95_upper_bounds_exceed_1.10_under_host_contention (Arm_C Prospective_75 mp_3=1.3199, ms_final_eval mp_3=1.2253, Multi_goal mp_3=1.1873)",
+        "shared_contract_coordination_required (SS1 vs SS2 cache_identity.lock.json relock + 4 dynamic ops outside shared registry.py)"
+      ],
+      "coordinated_integration_blockers_remaining": [
+        "Owner approval for SS1-SS2 merge window and coordinated cache_identity.lock.json re-lock",
+        "Idle-host confirmation run (<= 15% background CPU, llama-server stopped) if M4 default replacement qualification is requested later",
+        "Linux target profile verification (TARGET_LINUX_PROFILE_NOT_MEASURED because Docker unavailable)"
+      ]
+    }
+  },
+  "epistemic_boundaries": {
+    "optimality_claim": "BEST_FOUND_UNDER_DEFINED_BUDGET",
+    "EXTERNAL_PEDAGOGICAL_VALIDATION": "NOT_MEASURED",
+    "INDEPENDENT_H1_VALIDATION": "NOT_MEASURED",
+    "PRODUCTION_DEPLOYMENT_VERIFIED": "NO",
+    "linux_profile_status": "TARGET_LINUX_PROFILE_NOT_MEASURED"
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "schema_version": "spcsc-run-manifest/1",
+  "run_id": "semantic-presentation-contract-and-ss2-closure",
+  "wave_id": "AXO_SS2_SPCSC",
+  "branch": "feat/geometry-model2-development",
+  "base_commit": "b5264a06d2025daea6de729a692cb099381152b2",
+  "tested_source_diff_sha256": "8efa69d30f9a4bda3a96763ff646610f108008c554714194e476f5163d825a9c",
+  "spcsc_qualification_set_sha256": "111829488f18f1d9bf9b7c6edfce11a7c579a83f77e26c25f510168b879b3705",
+  "rel98_artifact_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+  "rel98_weights_sha256": "3417fb2678a680d945e5b121e6b9a0455e6a63832c73aaff55b46b8d2a4b6bca",
+  "operator_contract_hash_v2": "be5d09cbf387319c",
+  "rel98_and_contract_match": true,
+  "runtime_defaults": {
+    "cache_version": "166",
+    "default_search_engine": "optimized",
+    "default_model2_policy_profile": "v5_shipped",
+    "axo_vacl_mode": "off",
+    "default_vacl_mode": "off",
+    "student_training_allowed": false,
+    "authorized_training_roles": [
+      "admin",
+      "teacher"
+    ]
+  },
+  "closure_verdict": "SS2_PRESENTATION_CLOSURE_BLOCKED",
+  "qualification_verdict": "INTERNAL_QUALIFICATION_NOT_PASSED",
+  "gates": {
+    "Gate_A_Frozen_Research_Preservation": "PASS",
+    "Gate_B_Source_Semantic_Fidelity": "PASS",
+    "Gate_C_Mathematical_Object_Role_Consistency": "PASS",
+    "Gate_D_Goal_Witness_Completeness": "PASS_WITH_PLANNER_BOUNDARY_NOTE",
+    "Gate_E_Three_Tier_Pedagogical_Language": "PASS",
+    "Gate_F_Construction_Granularity": "PASS",
+    "Gate_G_Generalized_Visibility_And_Focus": "PASS",
+    "Gate_H_Reversible_Playback_And_Plan_Switching": "PASS",
+    "Gate_I_Semantic_Validator_And_Mutation_Detection": "PASS",
+    "Gate_J_Answer_Leak_Provenance_And_Fail_Closed": "PASS",
+    "Gate_K_Teacher_Editor_And_VACL_Safety": "PASS",
+    "Gate_L_Locked_Internal_Qualification": "FAIL",
+    "Gate_M_Browser_Acceptance": "PASS_ON_85_RENDERABLE_ENVELOPES",
+    "Gate_N_Source_Integrity_And_Integration_Readiness": "CONDITIONAL_PASS_BLOCKED_ON_GATE_L"
+  },
+  "qualification_summary": {
+    "evaluation_scope": "INTERNAL_QUALIFICATION_1SHOT",
+    "not_claimed_as_external_validation": true,
+    "positive_total": 14,
+    "positive_passed": 13,
+    "negative_total": 2,
+    "negative_passed": 2,
+    "semantic_contract_present_count": 13,
+    "missing_retired_entries_sum": 0,
+    "student_zero_leak_count": 13,
+    "failing_case": "SPCSC_IQ_05_PYR_TRUE_OBTUSE_DIHEDRAL (planner_status=UNSUPPORTED_OPERATOR for goal_kind='dihedral_angle' outside frozen ALL_GOAL_KINDS; frozen pre-edit fixture + frozen planner kept untouched post-lock)"
+  },
+  "evaluation_summary": {
+    "official_samples_22_passed": "22/22",
+    "regression_33_passed": "33/33",
+    "demoted_gcrpq_blind_16": "14+2/16",
+    "demoted_cppfv_holdout_20": "17+3/20",
+    "metamorphic_suite": "3/5 (3/3 rhombus variants passed; 2 cone variants failed inline script KeyError 'points' in _run_metamorphic_suite)",
+    "mutation_classes_detected": "12/12",
+    "mutation_false_positives": "0/5",
+    "validator_19_plus_7_overhead_ms": {
+      "sample_size": 77,
+      "median_ms": 1.351,
+      "p95_ms": 2.441,
+      "max_ms": 3.836
+    }
+  },
+  "chromium_acceptance": {
+    "zero_ports_opened": true,
+    "served_dist_rel": "<WT01>/frontend/dist",
+    "renderable_cases_smoke": "85/85",
+    "skipped_unrenderable": [
+      "SPCSC_IQ_05_PYR_TRUE_OBTUSE_DIHEDRAL"
+    ],
+    "behavioral_checks_passed": "5/5",
+    "scene_payload_bytes": {
+      "count": 85,
+      "median": 37517,
+      "p95": 65169,
+      "max": 76166
+    },
+    "step_switch_latency_ms": {
+      "count": 85,
+      "median": 139.377,
+      "p95": 327.522,
+      "max": 708.66
+    },
+    "visual_png_count": 16,
+    "visual_total_mib": 4.781
+  },
+  "deliverables": [
+    "FINAL_MASTER_REPORT.md",
+    "SEMANTIC_PRESENTATION_CONTRACT_REPORT.json",
+    "GENERALIZATION_AND_VALIDATOR_QUALIFICATION.json",
+    "OWNER_VISUAL_REVIEW_GUIDE.md",
+    "COORDINATED_INTEGRATION_HANDOFF.md",
+    "SCREENSHOT_MANIFEST.json",
+    "run.json",
+    "SHA256SUMS.txt",
+    "preregistered/spcsc_internal_qualification_set.json",
+    "preregistered/qualification_protocol.json",
+    "preregistered/tested_source_identity.json",
+    "tools/init_spcsc_cycle0.py",
+    "tools/run_spcsc_eval.py",
+    "tools/compose_spcsc_visuals.py",
+    "tools/render_spcsc_chromium.mjs",
+    "tools/reproduce_spcsc.py"
+  ],
+  "stop_state": "SESSION2_SEMANTIC_PRESENTATION_CONTRACT_AND_CLOSURE_REVIEW",
+  "honest_boundaries": {
+    "owner_visual_review": "OWNER_VISUAL_REVIEW_PENDING",
+    "owner_integration_approval": "OWNER_INTEGRATION_APPROVAL_PENDING",
+    "ui_redesign": "UI_REDESIGN_DEFERRED_TO_INTEGRATION",
+    "continual_learning": "CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED",
+    "candidate_167_created": "NO",
+    "production_deployment_verified": "NO",
+    "independent_h1_validation": "NOT_MEASURED"
+  }
+}

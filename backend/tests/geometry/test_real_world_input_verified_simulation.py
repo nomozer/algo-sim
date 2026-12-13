@@ -291,10 +291,11 @@ def test_confirmation_provenance_edited_cache_key_and_144_invalidation(monkeypat
     monkeypatch.setenv("ALLOW_LIVE_AI", "0")
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     try:
+        from app.accounts.policy import Role
         from tests.route_client import sign_in
 
         with TestClient(M.app) as client:
-            sign_in(client)
+            sign_in(client, role=Role.TEACHER)
             res = client.post(
                 "/api/analyze",
                 json={
@@ -318,6 +319,15 @@ def test_confirmation_provenance_edited_cache_key_and_144_invalidation(monkeypat
         assert body["input_provenance"]["origin"] == "local_ocr_student_confirmed"
         obj_ids = {o["id"] for o in body["envelope"]["scene3d"]["objects"]}
         assert "STALE_143_MARKER" not in obj_ids
+        with TestClient(M.app) as stu_client:
+            sign_in(stu_client, role=Role.STUDENT)
+            stu_res = stu_client.post(
+                "/api/analyze",
+                json={"input": {"type": "text", "content": confirmed_edited_text}},
+            )
+        assert stu_res.status_code == 200
+        assert not stu_res.json()["route_d"].get("answers")
+        assert not stu_res.json()["route_d"].get("answer_exact")
     finally:
         with SessionLocal() as s:
             s.query(SimulationCache).filter(SimulationCache.key.in_([k_draft, k_edit])).delete(synchronize_session=False)

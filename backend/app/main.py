@@ -73,6 +73,7 @@ from app.runtime_identity import runtime_identity
 from app.accounts import service as accounts_service
 from app.accounts.policy import Role as AccountRole, entitlement_for
 from app.accounts.router import (
+    AnalysisAccessDenial,
     AnalyzeSessionIdentity,
     AnalyzeSessionRefusal,
     Caller,
@@ -86,6 +87,7 @@ from app.accounts.router import (
     issue_guest_session,
     record_analyze_telemetry,
     reserve_analysis_usage,
+    resolve_analysis_replay_access,
     set_session_cookie,
     verify_analyze_session_access,
     router as accounts_router,
@@ -1334,7 +1336,16 @@ app.add_middleware(_StreamingBodyLimitAndDocsGateMiddleware)
 #       `main` `d5db916eb` (auth/OTP, sharing, PNG/PDF export, Admin UI, observability, Alembic `e1b4c9d7a2f8` 24 tables),
 #       pure-stdlib worker cache path isolation, and `model1_semantic_fingerprint`/`hybrid_route_surface` lock update;
 #       rows `165:route-d*` MISS (`tests/test_cache_candidate_166_invalidation.py`).
-CACHE_VERSION = "166"
+# 167 — 2026-12-08 (release-gate-closure-candidate-167, Candidate 167): release gate closure unifying SS1 P11 wire r2,
+#       SS2 CINSL/SPIQ/GDCFQ pedagogical step formatting & canonical method deduplication, D2 SQL query optimization,
+#       DCP line-plane angle witness closure, `SCENE3D_BRIDGE_VERSION = "construction-scene3d-bridge/4"`, hardened
+#       `semantic_environment_fingerprint`, sharing/history envelope lifecycle fixes, and `fixtures-hybrid-preview-v167`;
+#       rows `166:route-d*` MISS (`tests/test_cache_candidate_167_invalidation.py`).
+# 168 — 2026-12-13 (final-integration-construction-quality-qualification, Candidate 168): Product Security completion sync,
+#       generalized sphere great-circle foundation & in-plane diameter rotation, `khối cầu` volume distinction,
+#       unambiguous auxiliary plane method wording, 22-official-sample alignment, hardened freeze/cache CLI guards,
+#       and `fixtures-hybrid-preview-v168`; rows `167:route-d*` MISS (`tests/test_cache_candidate_168_invalidation.py`).
+CACHE_VERSION = "168"
 
 #: Chế độ định tuyến Hybrid `/4` do máy chủ sở hữu (`local-native`, `0` gọi AI ngoài):
 #: - `local-only-scoped` (mặc định sản phẩm): local parser / lowering / normalizer v4 / `AxoV9`.
@@ -2049,7 +2060,10 @@ async def _analyze_hybrid_route(
             **out_response,
             "local_ai_ux": build_local_ai_ux_descriptor(status_code=200, body=out_response, local_only=True),
         }
-    return JSONResponse(content=out_response, headers={"Cache-Control": "no-store", "X-Algosim-Cache": state})
+    return JSONResponse(
+        content=out_response,
+        headers={"Cache-Control": "no-store, private", "Vary": "Cookie", "X-Algosim-Cache": state},
+    )
 
 
 def _analyze_refusal_response(
@@ -2086,56 +2100,91 @@ def _ingestion_busy_response(reason_code: str = IngestionBusyError.code) -> JSON
 
 @app.post("/api/analyze")
 async def analyze(body: AnalyzeBody, request: Request, algosim_session: str | None = Cookie(default=None)):
-    """Điểm vào sản phẩm chính thức: đề bài tiếng Việt -> Hybrid `/4` (`Scene3D` + dựng hình từng bước + lời giải + đáp số chính xác).
-    Cổng xác thực/phiên đứng TRƯỚC idempotency cache (F-12); cổng lượt dùng thử đứng trước pipeline: một lượt đã
-    phục vụ còn phiên hợp lệ được phát lại nguyên văn, không tiêu lượt lần hai."""
+    """Điểm vào sản phẩm chính thức: đề bài tiếng Việt -> Hybrid `/4`.
+
+    Cổng xác thực/phiên đứng TRƯỚC idempotency cache (F-12, Product Security) và phạm vi idempotency gắn với
+    phiên + người dùng + vai trò; sau đó quyền hiện hành được áp lên MỌI response (Integrated D2): replay và
+    cache-miss chậm luôn xác minh lại trạng thái tài khoản/`must_change_password`, cache-hit nhanh dùng audience
+    vừa tính trong chính request này."""
     from starlette.concurrency import run_in_threadpool
+    from app.ai.response_projection import project_api_response_for_role
 
     key = request.headers.get(idempotency.HEADER)
     if key is None:
-        return await _analyze_counted(body, algosim_session, None, request=request)
-    if not idempotency.KEY_RE.fullmatch(key):
-        return JSONResponse(
-            status_code=400,
-            content={"error": "Mã lượt gửi không hợp lệ.", "reason_code": "IDEMPOTENCY_KEY_INVALID"},
-            headers={"Cache-Control": "no-store"},
-        )
-    try:
-        access = await run_in_threadpool(verify_analyze_session_access, algosim_session)
-    except Exception:
-        _telemetry_log.exception("session verification before idempotency failed; the analysis was not run")
-        return _hybrid_infra_error("USAGE_LEDGER_UNAVAILABLE")
-    if isinstance(access, AnalyzeSessionRefusal):
-        return _analyze_refusal_response(
-            access.status_code,
-            access.payload,
-            guest_token=access.guest_token,
-            extra_headers=access.headers,
-            request=request,
-        )
-
-    async def _reverify_before_replay() -> JSONResponse | None:
-        latest = await run_in_threadpool(verify_analyze_session_access, algosim_session)
-        if isinstance(latest, AnalyzeSessionRefusal):
+        result = await _analyze_counted(body, algosim_session, None, request=request)
+    else:
+        if not idempotency.KEY_RE.fullmatch(key):
+            return JSONResponse(
+                status_code=400,
+                content={"error": "Mã lượt gửi không hợp lệ.", "reason_code": "IDEMPOTENCY_KEY_INVALID"},
+                headers={"Cache-Control": "no-store"},
+            )
+        try:
+            access = await run_in_threadpool(verify_analyze_session_access, algosim_session)
+        except Exception:
+            _telemetry_log.exception("session verification before idempotency failed; the analysis was not run")
+            return _hybrid_infra_error("USAGE_LEDGER_UNAVAILABLE")
+        if isinstance(access, AnalyzeSessionRefusal):
             return _analyze_refusal_response(
-                latest.status_code,
-                latest.payload,
-                guest_token=latest.guest_token,
-                extra_headers=latest.headers,
+                access.status_code,
+                access.payload,
+                guest_token=access.guest_token,
+                extra_headers=access.headers,
                 request=request,
             )
-        if latest.scope_key != access.scope_key:
-            return _analyze_refusal_response(SESSION_REQUIRED[0], dict(SESSION_REQUIRED[1]), request=request)
-        return None
 
-    return await idempotency.run_once(
-        key,
-        access.scope_key,
-        body.model_dump_json(),
-        lambda: _analyze_counted(body, algosim_session, key, request=request),
-        user_id=access.user_id,
-        verify_before_replay=_reverify_before_replay,
-    )
+        async def _reverify_before_replay() -> JSONResponse | None:
+            latest = await run_in_threadpool(verify_analyze_session_access, algosim_session)
+            if isinstance(latest, AnalyzeSessionRefusal):
+                return _analyze_refusal_response(
+                    latest.status_code,
+                    latest.payload,
+                    guest_token=latest.guest_token,
+                    extra_headers=latest.headers,
+                    request=request,
+                )
+            if latest.scope_key != access.scope_key:
+                return _analyze_refusal_response(SESSION_REQUIRED[0], dict(SESSION_REQUIRED[1]), request=request)
+            return None
+
+        result = await idempotency.run_once(
+            key,
+            access.scope_key,
+            body.model_dump_json(),
+            lambda: _analyze_counted(body, algosim_session, key, request=request),
+            user_id=access.user_id,
+            verify_before_replay=_reverify_before_replay,
+        )
+    if result.status_code != 200:
+        return result
+
+    bg_meta = _analyze_bg_meta.get()
+    cached_aud = bg_meta.get("audience") if bg_meta else None
+    is_replay = result.headers.get("Idempotent-Replayed") == "true"
+    is_fast_cache_hit = (not is_replay) and (result.headers.get("X-Algosim-Cache") == "hit")
+
+    # Idempotency stores the canonical result. Re-verify current access/role on replays and
+    # non-hit responses (e.g., slow cache-MISS runs); keep fast cache-hit SQL overhead bounded.
+    if is_fast_cache_hit and cached_aud in ("student", "internal"):
+        audience = cached_aud
+    else:
+        try:
+            audience_or_denial = await run_in_threadpool(resolve_analysis_replay_access, algosim_session)
+        except Exception:
+            _telemetry_log.exception("analysis replay access check failed")
+            return _hybrid_infra_error("USAGE_LEDGER_UNAVAILABLE")
+        if isinstance(audience_or_denial, tuple):
+            return _analysis_access_response(audience_or_denial, request=request)
+        audience = "student" if cached_aud == "student" else audience_or_denial
+    if audience == "internal":
+        return result
+    payload = project_api_response_for_role(json.loads(result.body), audience=audience)
+    projected = JSONResponse(content=payload, background=result.background)
+    content_length = projected.headers["content-length"].encode("ascii")
+    projected.raw_headers = [
+        (name, value) for name, value in result.raw_headers if name != b"content-length"
+    ] + [(b"content-length", content_length)]
+    return projected
 
 
 def _served(resp: Any) -> bool:
@@ -2145,6 +2194,15 @@ def _served(resp: Any) -> bool:
         return json.loads(resp.body).get("route_d", {}).get("status") == "SERVED"
     except Exception:
         return False
+
+
+def _analysis_access_response(denial: AnalysisAccessDenial, *, request: Request | None) -> JSONResponse:
+    return _analyze_refusal_response(
+        denial[0],
+        denial[1],
+        guest_token=denial[2] if len(denial) == 3 else None,
+        request=request,
+    )
 
 
 async def _analyze_counted(
@@ -2165,16 +2223,12 @@ async def _analyze_counted(
         _telemetry_log.exception("usage ledger reservation failed; the analysis was not run")
         return _hybrid_infra_error("USAGE_LEDGER_UNAVAILABLE")
     if isinstance(res, tuple):
-        return _analyze_refusal_response(
-            res[0],
-            res[1],
-            guest_token=res[2] if len(res) == 3 else None,
-            request=request,
-        )
+        return _analysis_access_response(res, request=request)
     bg_meta = _analyze_bg_meta.get()
     if bg_meta is not None:
         bg_meta["user_id"] = res.user_id
         bg_meta["role"] = res.role
+        bg_meta["audience"] = res.audience
     served = False
     try:
         resp = await _analyze_once(body, algosim_session)

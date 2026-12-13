@@ -201,6 +201,21 @@ export interface SceneObject {
   /** Lớp hình của khối (backend `formation.lop_khoi`): `PYRAMID_LIKE` · `PRISM_LIKE` · `SECTION`. */
   shape_class?: string;
   surface_role?: SurfaceRole;
+  /** Backend exact-rational flag indicating plane3 coincides with an existing polyhedron face. */
+  coincides_with_solid_face?: boolean;
+  /** Backend-computed presentation role for clean rendering lifecycle. */
+  visual_role?: string;
+  /** Backend-computed step lifecycle visibility hints (reversible across step navigation). */
+  visibility_lifecycle?: {
+    first_step: number;
+    hide_after_step: number | null;
+    active_steps?: number[];
+    active_windows?: [number, number][];
+    reappear_steps?: number[];
+    goal_group_ids?: string[];
+    pedagogical_role?: string;
+    lifecycle_reason?: string;
+  };
   /** Vai trò ngữ nghĩa toán học tường minh (tương thích ngược: vắng mặt sẽ xác định tất định từ dữ liệu hình học đã xác minh). */
   semantic_role?:
     | "SOLID_SHELL"
@@ -690,11 +705,14 @@ export interface SceneEvent {
   depends: string[];
   explanation: string;
   learner_text?: string;
+  pedagogical_subtitle?: string | null;
   /** W4 · Vì sao của bước, chỉ khi backend KIỂM CHÍNH XÁC được quan hệ nó nêu (`details.justification`). */
   justification_text?: string | null;
   display_label?: string;
   details?: Record<string, unknown>;
   semantic_kind?: FormationSemanticKind;
+  presentation_role?: string;
+  pedagogical_category?: "given" | "derived" | "constructed" | "auxiliary";
   visible_prerequisites?: string[];
   construction_lineage?: ConstructionLineage;
   measured_quantity?: MeasuredQuantity;
@@ -723,6 +741,7 @@ export interface FormationStep {
   reused_ids?: string[];
   highlighted_ids?: string[];
   retired_ids?: string[];
+  active_goal_groups?: string[];
   verification_refs?: string[];
   step_summary?: {
     what?: string;
@@ -732,13 +751,40 @@ export interface FormationStep {
     next_use?: string | string[];
   };
   learner_text: string;
+  pedagogical_subtitle?: string | null;
   justification_text?: string | null;
   details?: Record<string, unknown>;
   semantic_kind?: FormationSemanticKind;
+  presentation_role?: string;
+  pedagogical_category?: "given" | "derived" | "constructed" | "auxiliary";
+  formation_roles?: string[];
+  reappear_ids?: string[];
   geometry_progress?: GeometryProgress[];
   visible_prerequisites?: string[];
   construction_lineage?: ConstructionLineage;
   measured_quantity?: MeasuredQuantity;
+  angle_witness_meta?: {
+    goal_id?: string;
+    goal_kind?: string;
+    vertex_id?: string;
+    apex_id?: string;
+    foot_id?: string;
+    ray1_id?: string;
+    ray2_id?: string;
+    tip1_id?: string;
+    tip2_id?: string;
+    perp_foot_id?: string;
+    perp_segment_id?: string;
+    edge_id?: string;
+    base_plane_id?: string | null;
+    line_id?: string;
+    plane_id?: string;
+    line1_id?: string;
+    line2_id?: string;
+    is_obtuse?: boolean;
+    arc_expected?: boolean;
+    degenerate_kind?: string | null;
+  };
 }
 
 export interface SceneFormation {
@@ -784,9 +830,10 @@ export interface AltitudeConstruction {
 /** W17 §15.4 — gắn kết đại lượng ↔ chủ thể hình học (backend sở hữu nghĩa). */
 export interface QuantityAnnotation {
   /** `angle` (2026-10-26): CHỈ góc đo được bằng 90°, neo bằng nhân chứng góc vuông backend (`_goc_vuong`). */
-  kind: "length" | "area" | "volume" | "distance" | "angle";
+  kind: "length" | "area" | "volume" | "distance" | "angle" | "section" | "radius";
   /** `result` = đích của đề (hoặc thứ một đích trỏ tới); còn lại `measurement`. */
-  category: "measurement" | "result";
+  category?: "measurement" | "result";
+  goal_kind?: string;
   /** W18 §16.5 — dữ kiện đề cho / trung gian / đáp số. Vắng (envelope v109) ⇒ suy từ `category` + `origin`. */
   role?: "given" | "intermediate" | "result";
   /** Id vật/điểm CÓ trong cảnh. */
@@ -840,12 +887,371 @@ export function isDynamicPlannerScene(
   return Boolean(diag && !Array.isArray(diag) && diag.dynamic_planner_used === true);
 }
 
+/**
+ * Single authoritative stateless visibility evaluator from `(visibility_lifecycle, formation.steps[stepIndex], stepIndex)`.
+ * Returns `null` when the object carries no backend/normalized `visibility_lifecycle`.
+ */
+export function isObjectActiveAtStepByContract(
+  scene: Pick<Scene3D, "formation" | "semantic_presentation_contract">,
+  obj: SceneObject,
+  stepIndex: number,
+): boolean | null {
+  const lc = obj.visibility_lifecycle;
+  if (!lc) return null;
+  if (obj.visual_role === "superseded_math_helper" || lc.hide_after_step === -1 || lc.first_step < 0) {
+    return false;
+  }
+  if (Array.isArray(lc.active_windows)) {
+    if (lc.active_windows.length === 0) return false;
+    if (
+      lc.active_windows.some(
+        (win) => Array.isArray(win) && win.length >= 2 && stepIndex >= Number(win[0]) && stepIndex <= Number(win[1]),
+      )
+    ) {
+      return true;
+    }
+    // Persistent objects stay active when frontend step-split expands formation.steps beyond the initial last window.
+    if (lc.hide_after_step == null) {
+      const lastWin = lc.active_windows[lc.active_windows.length - 1];
+      const maxWinEnd = Array.isArray(lastWin) && lastWin.length >= 2 ? Number(lastWin[1]) : -1;
+      if (stepIndex > maxWinEnd) {
+        const fSteps = scene.formation?.steps ?? [];
+        const retiredLater = fSteps.some((st) => {
+          const sIdx = typeof st.step_index === "number" ? st.step_index : -1;
+          return sIdx > maxWinEnd && sIdx <= stepIndex && (st.retired_ids ?? []).includes(obj.id);
+        });
+        return !retiredLater;
+      }
+    }
+    return false;
+  }
+  const reappear = new Set<number>((lc.reappear_steps ?? []).map((x) => Number(x)));
+  if (reappear.has(stepIndex)) return true;
+  if (typeof lc.first_step === "number" && stepIndex < lc.first_step) return false;
+  if (typeof lc.hide_after_step === "number" && lc.hide_after_step >= 0 && stepIndex > lc.hide_after_step) {
+    return false;
+  }
+  const fSteps = scene.formation?.steps ?? [];
+  let retired = false;
+  for (const st of fSteps) {
+    const sIdx = typeof st.step_index === "number" ? st.step_index : -1;
+    if (sIdx > stepIndex) continue;
+    if ((st.retired_ids ?? []).includes(obj.id)) {
+      retired = true;
+    }
+    if (sIdx === stepIndex && ((st.focus_ids ?? []).includes(obj.id) || reappear.has(sIdx))) {
+      retired = false;
+    }
+  }
+  return !retired;
+}
+
+function _parseExactFracNumber(raw: unknown): number | null {
+  if (typeof raw === "number" && Number.isFinite(raw)) return raw;
+  const s = String(raw ?? "").trim();
+  if (!s) return null;
+  const m = /^(-?\d+)(?:\/(\d+))?$/.exec(s);
+  if (!m) return null;
+  const num = Number(m[1]);
+  const den = m[2] === undefined ? 1 : Number(m[2]);
+  if (!Number.isFinite(num) || !Number.isFinite(den) || den === 0) return null;
+  return num / den;
+}
+
+function _exactVecNums(raw: unknown): [number, number, number] | null {
+  if (!Array.isArray(raw) || raw.length !== 3) return null;
+  const a = _parseExactFracNumber(raw[0]);
+  const b = _parseExactFracNumber(raw[1]);
+  const c = _parseExactFracNumber(raw[2]);
+  if (a === null || b === null || c === null) return null;
+  return [a, b, c];
+}
+
+function _sampleCoincidesWithSolidFace(planeObj: SceneObject, solidObj: SceneObject | undefined): boolean {
+  if (!solidObj || !solidObj.vertices?.length || !solidObj.faces?.length) return false;
+  const pt = _exactVecNums(planeObj.point);
+  const norm = _exactVecNums(planeObj.normal);
+  if (!pt || !norm) return false;
+  const nLenSq = norm[0] * norm[0] + norm[1] * norm[1] + norm[2] * norm[2];
+  if (nLenSq <= 1e-12) return false;
+  return solidObj.faces.some((face) => {
+    if (face.length < 3) return false;
+    const fPts = face.map((idx) => _exactVecNums(solidObj.vertices?.[idx])).filter((v): v is [number, number, number] => Boolean(v));
+    if (fPts.length < 3) return false;
+    const u: [number, number, number] = [fPts[1][0] - fPts[0][0], fPts[1][1] - fPts[0][1], fPts[1][2] - fPts[0][2]];
+    const v: [number, number, number] = [fPts[2][0] - fPts[0][0], fPts[2][1] - fPts[0][1], fPts[2][2] - fPts[0][2]];
+    const fn: [number, number, number] = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    const fnLenSq = fn[0] * fn[0] + fn[1] * fn[1] + fn[2] * fn[2];
+    if (fnLenSq <= 1e-12) return false;
+    const crossN: [number, number, number] = [
+      fn[1] * norm[2] - fn[2] * norm[1],
+      fn[2] * norm[0] - fn[0] * norm[2],
+      fn[0] * norm[1] - fn[1] * norm[0],
+    ];
+    if (crossN[0] * crossN[0] + crossN[1] * crossN[1] + crossN[2] * crossN[2] > 1e-10 * fnLenSq * nLenSq) {
+      return false;
+    }
+    const d = (fPts[0][0] - pt[0]) * norm[0] + (fPts[0][1] - pt[1]) * norm[1] + (fPts[0][2] - pt[2]) * norm[2];
+    return Math.abs(d) <= 1e-7 * Math.sqrt(nLenSq);
+  });
+}
+
+function _sampleHasExteriorPointOnSolid(objects: readonly SceneObject[], solidObj: SceneObject | undefined): boolean {
+  if (!solidObj || !solidObj.vertices?.length || !solidObj.faces?.length) return false;
+  const verts = solidObj.vertices.map(_exactVecNums).filter((v): v is [number, number, number] => Boolean(v));
+  if (verts.length < 4) return false;
+  const cen: [number, number, number] = [
+    verts.reduce((s, v) => s + v[0], 0) / verts.length,
+    verts.reduce((s, v) => s + v[1], 0) / verts.length,
+    verts.reduce((s, v) => s + v[2], 0) / verts.length,
+  ];
+  const planes: { p0: [number, number, number]; n: [number, number, number]; sc: number }[] = [];
+  for (const face of solidObj.faces) {
+    if (face.length < 3) continue;
+    const p0 = _exactVecNums(solidObj.vertices[face[0]]);
+    const p1 = _exactVecNums(solidObj.vertices[face[1]]);
+    const p2 = _exactVecNums(solidObj.vertices[face[2]]);
+    if (!p0 || !p1 || !p2) continue;
+    const u: [number, number, number] = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]];
+    const v: [number, number, number] = [p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]];
+    const n: [number, number, number] = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    const sc = (cen[0] - p0[0]) * n[0] + (cen[1] - p0[1]) * n[1] + (cen[2] - p0[2]) * n[2];
+    if (Math.abs(sc) > 1e-9) planes.push({ p0, n, sc });
+  }
+  for (const o of objects) {
+    if (o.type !== "point3") continue;
+    const p = _exactVecNums(o.xyz);
+    if (!p) continue;
+    for (const pl of planes) {
+      const sp = (p[0] - pl.p0[0]) * pl.n[0] + (p[1] - pl.p0[1]) * pl.n[1] + (p[2] - pl.p0[2]) * pl.n[2];
+      if (Math.abs(sp) > 1e-7 && (sp > 0) !== (pl.sc > 0)) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+/**
+ * Non-fabricating semantic contract normalizer for all 22 official samples & legacy envelopes.
+ * Derives `visual_role`, `active_windows`, `hide_after_step`, `reappear_steps`, `retired_ids`, and
+ * `semantic_presentation_contract` deterministically from existing `formation.steps`, `events`, and geometry
+ * WITHOUT mutating `visible_ids`, WITHOUT writing JSON on disk, and WITHOUT fabricating `point_provenance`.
+ */
+export function normalizeOfficialSampleSemanticContract<T extends Scene3D>(scene: T): T {
+  if (!scene || typeof scene !== "object" || !Array.isArray(scene.objects)) return scene;
+  const fSteps = scene.formation?.steps;
+  if (!Array.isArray(fSteps) || fSteps.length === 0) return scene;
+  const alreadyNormalized =
+    Boolean(scene.semantic_presentation_contract?.schema_version)
+    && scene.objects.every((o) => o.type === "quantity" || (Boolean(o.visibility_lifecycle) && Array.isArray(o.visibility_lifecycle?.active_windows)));
+  if (alreadyNormalized) return scene;
+
+  const byId = new Map(scene.objects.map((o) => [o.id, o]));
+  const lastStepIdx = fSteps.length - 1;
+  const solidObj = scene.objects.find((o) => o.type === "solid");
+  const hasExteriorPt = _sampleHasExteriorPointOnSolid(scene.objects, solidObj);
+  const firstStepById = new Map<string, number>();
+  const activeStepsById = new Map<string, Set<number>>();
+
+  for (let i = 0; i < fSteps.length; i += 1) {
+    const st = fSteps[i]!;
+    const sIdx = typeof st.step_index === "number" ? st.step_index : i;
+    for (const vid of st.visible_ids ?? []) {
+      if (!firstStepById.has(vid)) firstStepById.set(vid, sIdx);
+    }
+    const ev = scene.events[i];
+    const touched = new Set<string>([
+      ...(st.focus_ids ?? []),
+      ...(st.created_ids ?? []),
+      ...(st.highlighted_ids ?? []),
+      ...(st.readout_ids ?? []),
+      ...(ev?.object ? [ev.object] : []),
+      ...(Array.isArray(ev?.objects) ? ev.objects : []),
+    ]);
+    for (const tid of touched) {
+      if (!activeStepsById.has(tid)) activeStepsById.set(tid, new Set<number>());
+      activeStepsById.get(tid)!.add(sIdx);
+    }
+  }
+
+  let sectionStep: number | null = null;
+  let sphBuiltStep: number | null = null;
+  for (let i = 0; i < fSteps.length; i += 1) {
+    const st = fSteps[i]!;
+    const sIdx = typeof st.step_index === "number" ? st.step_index : i;
+    const prevVis = i > 0 ? new Set(fSteps[i - 1]?.visible_ids ?? []) : new Set<string>();
+    const newAtStep = (st.visible_ids ?? []).filter((id) => !prevVis.has(id));
+    if (
+      (st.formation_roles ?? []).includes("CLOSE_SECTION")
+      || newAtStep.some((id) => {
+        const co = byId.get(id);
+        return co && (co.type === "section" || co.type === "circle3" || co.surface_role === "SECTION_REGION") && co.surface_role !== "BASE_REGION";
+      })
+    ) {
+      sectionStep = sIdx;
+    }
+    if (
+      newAtStep.some((id) => {
+        const so = byId.get(id);
+        return so && (so.type === "sphere3" || (so.type === "curved_solid" && so.curved_kind === "ball")) && firstStepById.get(id) !== 0;
+      })
+    ) {
+      sphBuiltStep = sIdx;
+    }
+  }
+
+  const objectRoles: Record<string, { type?: string; origin?: string; visual_role?: string; geometric_role?: string }> = {};
+  const retiredByStep = new Map<number, Set<string>>();
+
+  for (const o of scene.objects) {
+    if (!o.id || o.type === "quantity") continue;
+    if (o.type === "plane3" && o.coincides_with_solid_face === undefined) {
+      o.coincides_with_solid_face = _sampleCoincidesWithSolidFace(o, solidObj);
+    }
+    const firstStep = o.visibility_lifecycle?.first_step ?? firstStepById.get(o.id) ?? 0;
+    const actSteps = [...(activeStepsById.get(o.id) ?? [])].sort((a, b) => a - b);
+    const isAuxPlane =
+      o.type === "plane3"
+      && !o.coincides_with_solid_face
+      && (o.id.startsWith("mp_tt_")
+        || /trung\s*trực/iu.test(String(o.label ?? ""))
+        || (o.formation_roles ?? []).includes("CONSTRUCT_AUXILIARY_GEOMETRY")
+        || o.authoritative === false);
+    const isCuttingPlane =
+      o.type === "plane3"
+      && !o.coincides_with_solid_face
+      && !isAuxPlane
+      && ((o.formation_roles ?? []).includes("CONSTRUCT_CUTTING_OBJECT")
+        || o.surface_role === "CUTTING_PLANE"
+        || scene.objects.some((s) => (s.type === "section" || s.type === "circle3") && s.surface_role !== "BASE_REGION" && (s.depends ?? []).includes(o.id)));
+
+    let vRole = o.visual_role;
+    if (!vRole) {
+      if (o.type === "solid" || o.type === "curved_solid" || (o.type === "sphere3" && firstStep === 0)) {
+        vRole = "primary_solid";
+      } else if (o.type === "section" || o.surface_role === "SECTION_REGION" || (o.type === "circle3" && o.surface_role !== "BASE_REGION")) {
+        vRole = "section";
+      } else if (isCuttingPlane) {
+        vRole = "cutting_plane";
+      } else if (o.type === "plane3" && o.coincides_with_solid_face) {
+        vRole = "solid_face_plane";
+      } else if (isAuxPlane || o.authoritative === false || (o.display_group ?? []).includes("auxiliary")) {
+        vRole = "construction_helper";
+      } else {
+        vRole = "goal_witness";
+      }
+      o.visual_role = vRole;
+    }
+
+    let hideAfter: number | null = o.visibility_lifecycle?.hide_after_step ?? null;
+    let reason = o.visibility_lifecycle?.lifecycle_reason ?? "persistent_active";
+    if (!o.visibility_lifecycle) {
+      if (vRole === "cutting_plane" && sectionStep !== null && firstStep < sectionStep && !hasExteriorPt) {
+        hideAfter = sectionStep - 1;
+        reason = "retired_after_section_formed";
+      } else if (vRole === "construction_helper" && sphBuiltStep !== null && isAuxPlane && firstStep < sphBuiltStep) {
+        hideAfter = sphBuiltStep - 1;
+        reason = "retired_after_circumsphere_built";
+      } else if (vRole === "solid_face_plane" && actSteps.length > 0 && actSteps[actSteps.length - 1]! < lastStepIdx) {
+        const lastUsed = actSteps[actSteps.length - 1]!;
+        if (lastUsed >= firstStep && lastUsed < lastStepIdx) {
+          hideAfter = lastUsed;
+          reason = "retired_after_solid_face_reference";
+        }
+      }
+    }
+
+    let activeWindows: [number, number][] = o.visibility_lifecycle?.active_windows ? [...o.visibility_lifecycle.active_windows] : [];
+    const reappear: number[] = o.visibility_lifecycle?.reappear_steps ? [...o.visibility_lifecycle.reappear_steps] : [];
+    if (activeWindows.length === 0) {
+      if (vRole === "superseded_math_helper" || (typeof hideAfter === "number" && hideAfter < 0)) {
+        activeWindows = [];
+      } else if (typeof hideAfter === "number" && hideAfter >= firstStep && hideAfter < lastStepIdx) {
+        activeWindows = [[firstStep, hideAfter]];
+      } else {
+        activeWindows = [[firstStep, lastStepIdx]];
+      }
+    }
+
+    if (activeWindows.length > 0 && vRole !== "superseded_math_helper") {
+      const union = new Set<number>();
+      for (const [s, e] of activeWindows) {
+        for (let k = s; k <= e; k += 1) union.add(k);
+      }
+      for (const [, e] of activeWindows) {
+        const retAt = e + 1;
+        if (retAt >= 0 && retAt <= lastStepIdx && !union.has(retAt)) {
+          if (!retiredByStep.has(retAt)) retiredByStep.set(retAt, new Set<string>());
+          retiredByStep.get(retAt)!.add(o.id);
+        }
+      }
+    }
+
+    o.visibility_lifecycle = {
+      ...(o.visibility_lifecycle ?? {}),
+      first_step: firstStep,
+      hide_after_step: hideAfter,
+      active_steps: o.visibility_lifecycle?.active_steps ?? actSteps,
+      active_windows: activeWindows,
+      reappear_steps: reappear,
+      goal_group_ids: o.visibility_lifecycle?.goal_group_ids ?? ["q1"],
+      pedagogical_role: o.visibility_lifecycle?.pedagogical_role ?? (vRole === "primary_solid" ? "primary_solid" : vRole === "cutting_plane" ? "cutting_plane" : vRole === "section" ? "section_witness" : vRole === "construction_helper" ? "scaffolding_helper" : "direct_goal_witness"),
+      lifecycle_reason: reason,
+    };
+
+    objectRoles[o.id] = {
+      type: o.type,
+      origin: o.origin,
+      visual_role: vRole,
+      ...(o.visual_role ? {} : {}),
+    };
+  }
+
+  for (let i = 0; i < fSteps.length; i += 1) {
+    const st = fSteps[i]!;
+    const sIdx = typeof st.step_index === "number" ? st.step_index : i;
+    const extraRets = retiredByStep.get(sIdx);
+    if (extraRets && extraRets.size > 0) {
+      const cur = new Set<string>(st.retired_ids ?? []);
+      for (const rid of extraRets) cur.add(rid);
+      st.retired_ids = [...cur];
+    } else if (!st.retired_ids) {
+      st.retired_ids = [];
+    }
+  }
+
+  if (!scene.semantic_presentation_contract) {
+    scene.semantic_presentation_contract = {
+      schema_version: "semantic-presentation-contract/1",
+      lifecycle_schema: "active-windows/2",
+      adapter_mode: "official_sample_normalized",
+      authoritative_pedagogy: true,
+      retired_plane_label_policy: "hide_with_plane",
+      focus_policy: "step_contract_only",
+      object_roles: objectRoles,
+    };
+  }
+  return scene;
+}
+
+export interface SemanticPresentationContract {
+  schema_version?: string;
+  lifecycle_schema?: string;
+  adapter_mode?: string;
+  authoritative_pedagogy?: boolean;
+  retired_plane_label_policy?: string;
+  focus_policy?: string;
+  object_roles?: Record<string, { type?: string; origin?: string; visual_role?: string; geometric_role?: string }>;
+}
+
 export interface Scene3D {
   objects: SceneObject[];
   events: SceneEvent[];
   free_objects: string[];
   formation?: SceneFormation;
   unused_auxiliary_ids?: string[];
+  semantic_presentation_contract?: SemanticPresentationContract;
   /** W17: chẩn đoán cho người phát triển (`ANNOTATION_UNBOUND …`) hoặc metadata dynamic planner. */
   diagnostics?: string[] | Scene3DDiagnostics;
   /** exact-dimensions: metric KHUNG G (3×3 phân số) khi bố cục là khung affine — vắng ⇒ Euclid. `scene3d-chart`. */

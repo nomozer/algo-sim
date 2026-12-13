@@ -1,0 +1,61 @@
+{
+  "schema_version": "gaclq-tested-source-identity/1",
+  "locked_at_utc": "2026-12-07T06:42:13.023422+00:00",
+  "campaign_id": "generalization-assurance-and-continual-learning-qualification",
+  "base_commit": "09720a2307698be5920e7f4e20ec5306bee3693e",
+  "head_commit_at_lock": "09720a2307698be5920e7f4e20ec5306bee3693e",
+  "git_diff_app_src_sha256": "62afd73a284bf0a38bf7018164065f349848299924454d7d8d7578bde465b365",
+  "gaclq_locked_evaluation_set_sha256": "10f860e26504c639d057fa43dc6650c20899c012b4bbe9e1575aa17054c3b712",
+  "gaclq_evaluation_protocol_sha256": "b3abb753465317e4f74168709a5668af25f90e4dfed96a83f47f89ce8186a893",
+  "rel98_artifact_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+  "rel98_weights_sha256": "3417fb2678a680d945e5b121e6b9a0455e6a63832c73aaff55b46b8d2a4b6bca",
+  "operator_contract_hash_v2": "be5d09cbf387319c",
+  "rel98_and_contract_match": true,
+  "runtime_defaults": {
+    "cache_version": "166",
+    "default_search_engine": "optimized",
+    "default_model2_policy_profile": "v5_shipped",
+    "axo_vacl_mode": "off",
+    "default_vacl_mode": "off",
+    "student_training_allowed": false,
+    "authorized_training_roles": [
+      "admin",
+      "teacher"
+    ]
+  },
+  "capability_scope_summary": {
+    "supported_goal_kinds_v2_count": 30,
+    "research_v3_goal_kinds_count": 10,
+    "all_goal_kinds_count": 40,
+    "angle_plane_plane_0_to_90_deg": "SUPPORTED (with exact 180° - obtuse supplement witness & certified non-obtuse [pa, XY, pb] lowering)",
+    "dihedral_angle_general_oriented_0_to_180_deg": "OUT_OF_SCOPE_FAIL_CLOSED_UNSUPPORTED_OPERATOR (never coerced 120° -> 60°)"
+  },
+  "training_candidate_status": {
+    "precondition_gate_verdict": "INSUFFICIENT_ELIGIBLE_FEEDBACK",
+    "new_candidate_trained": false,
+    "active_model2": "CPSEQ + Rel98 (frozen)",
+    "continual_learning_effectiveness": "CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED"
+  },
+  "preflight_locked_set_validation": {
+    "validator_schema_version": "gaclq-spec-validator/1",
+    "total_specs": 18,
+    "valid_for_declared_outcome": 18,
+    "all_valid": true,
+    "planner_invoked_before_lock": false,
+    "presentation_compiled_before_lock": false
+  },
+  "modified_file_sha256": {
+    "backend/app/simulation/construction/bridge.py": "e56b37932f965fad3486d70d7501dd66441cd36723e6c324156dd43b96edc139",
+    "backend/app/simulation/construction/educational_presentation.py": "9ba7d295055ca8c0d379b0f8350134c8630c952e3dc1032e0ddb06df7fd89f91",
+    "backend/app/simulation/construction/graph.py": "bebf716a4adc95a6980c6bd97fd6ad4d9567108b1d9499b18608409d3fd920f4",
+    "backend/app/simulation/construction/presentation_adapter.py": "ca0aa820b3c761944565a2713f87de127e145d002edfaf254658ddc8e1065fdc",
+    "backend/app/simulation/construction/vacl/edit_bridge.py": "563ff28e9c6d1f7e6fe5274a3c6e3e184c175181cf4eb69c5a7db5353cf22b2c",
+    "backend/app/simulation/geometry_functions/step_editor.py": "13428c71641b370dc95adc584a269b121be47dafc2eb3f15c386d0ffa57de52a",
+    "backend/tests/test_gaclq_dihedral_boundary.py": "ee76014d15b0168650a0e031c86369e00a993e937b3b4279c9dd4751570e8107",
+    "backend/tests/test_gaclq_generalized_quality_gate.py": "eedc09d46bda29b6f246b7247d988970467c8f77e3f3ceb17208835808350aa2",
+    "backend/tests/test_gaclq_spec_validator.py": "0ba2dc2190394c0d344fffc8bcbf7623dd3fe62a507268a412cb1ef5e073c988",
+    "backend/tests/test_gaclq_vacl_and_feedback_qualification.py": "514a45b7176f4778bfc4466fc2b100cd6484bef34ae634c9171f04297a58cc4c",
+    "frontend/dist/index.html": "7a6350390c4d9e6bd6b7e812abbf3dc5cf6c243d9ab5f21383c6ac96ae2de7fc"
+  },
+  "locked_before_stage_c_execution": true
+}

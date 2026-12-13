@@ -1,0 +1,117 @@
+{
+  "schema_version": "amocl-v5-invariance-audit/1",
+  "generated_at_utc": "2026-12-04T03:50:34.942832+00:00",
+  "agci_eval_untouched": true,
+  "v5_feature_dim": 161,
+  "v5_relational_dim": 98,
+  "manifest_count": 161,
+  "pre_execution_leak_count": 0,
+  "vertex_label_violation_count": 0,
+  "stage_a_states_audited": 24,
+  "stage_b_states_audited": 28,
+  "states_audited": 52,
+  "max_rename_abs_diff": 0.0,
+  "max_scale_k3_abs_diff": 0.0,
+  "max_permutation_abs_diff": 0.0,
+  "max_fast_linear_parity_abs_diff": 2.220446049250313e-16,
+  "f5_all_invariances_passed": true,
+  "collision_resolution_audit": {
+    "train_stage_a": {
+      "V4_151d": {
+        "feature_dim": 151,
+        "groups": 40,
+        "collision_pairs": 6,
+        "symmetry_same_op_equal_cost": 6,
+        "same_outcome_benign": 0,
+        "outcome_conflict_pairs": 0,
+        "same_op_binding_conflict_pairs": 0,
+        "cross_op_conflict_pairs": 0,
+        "cost_only_conflict_pairs": 0,
+        "bayes_top1_ceiling": 1.0,
+        "conflict_examples": []
+      },
+      "V5_161d": {
+        "feature_dim": 161,
+        "groups": 40,
+        "collision_pairs": 6,
+        "symmetry_same_op_equal_cost": 6,
+        "same_outcome_benign": 0,
+        "outcome_conflict_pairs": 0,
+        "same_op_binding_conflict_pairs": 0,
+        "cross_op_conflict_pairs": 0,
+        "cost_only_conflict_pairs": 0,
+        "bayes_top1_ceiling": 1.0,
+        "conflict_examples": []
+      }
+    },
+    "train_stage_b": {
+      "V4_151d": {
+        "feature_dim": 151,
+        "groups": 53,
+        "collision_pairs": 3,
+        "symmetry_same_op_equal_cost": 3,
+        "same_outcome_benign": 0,
+        "outcome_conflict_pairs": 0,
+        "same_op_binding_conflict_pairs": 0,
+        "cross_op_conflict_pairs": 0,
+        "cost_only_conflict_pairs": 0,
+        "bayes_top1_ceiling": 1.0,
+        "conflict_examples": []
+      },
+      "V5_rel98": {
+        "feature_dim": 98,
+        "groups": 53,
+        "collision_pairs": 3,
+        "symmetry_same_op_equal_cost": 3,
+        "same_outcome_benign": 0,
+        "outcome_conflict_pairs": 0,
+        "same_op_binding_conflict_pairs": 0,
+        "cross_op_conflict_pairs": 0,
+        "cost_only_conflict_pairs": 0,
+        "bayes_top1_ceiling": 1.0,
+        "conflict_examples": []
+      },
+      "V5_161d": {
+        "feature_dim": 161,
+        "groups": 53,
+        "collision_pairs": 3,
+        "symmetry_same_op_equal_cost": 3,
+        "same_outcome_benign": 0,
+        "outcome_conflict_pairs": 0,
+        "same_op_binding_conflict_pairs": 0,
+        "cross_op_conflict_pairs": 0,
+        "cost_only_conflict_pairs": 0,
+        "bayes_top1_ceiling": 1.0,
+        "conflict_examples": []
+      }
+    },
+    "dev_combined": {
+      "V4_151d": {
+        "feature_dim": 151,
+        "groups": 35,
+        "collision_pairs": 7,
+        "symmetry_same_op_equal_cost": 7,
+        "same_outcome_benign": 0,
+        "outcome_conflict_pairs": 0,
+        "same_op_binding_conflict_pairs": 0,
+        "cross_op_conflict_pairs": 0,
+        "cost_only_conflict_pairs": 0,
+        "bayes_top1_ceiling": 1.0,
+        "conflict_examples": []
+      },
+      "V5_161d": {
+        "feature_dim": 161,
+        "groups": 35,
+        "collision_pairs": 7,
+        "symmetry_same_op_equal_cost": 7,
+        "same_outcome_benign": 0,
+        "outcome_conflict_pairs": 0,
+        "same_op_binding_conflict_pairs": 0,
+        "cross_op_conflict_pairs": 0,
+        "cost_only_conflict_pairs": 0,
+        "bayes_top1_ceiling": 1.0,
+        "conflict_examples": []
+      }
+    }
+  }
+}

@@ -97,6 +97,8 @@ __all__ = [
     "ERR_BAN_KINH_NGOAI_MIEN",
     "ERR_KHONG_NGOAI_TIEP",
     "circumscribed_sphere",
+    "ERR_TIEP_XUC_DUONG_SINH",
+    "intersect_plane_curved_planar_section",
 ]
 
 # ── MÃ LỖI ────────────────────────────────────────────────────────────────
@@ -116,6 +118,8 @@ ERR_LOAI_KHOI_LA = "UNKNOWN_CURVED_KIND"
 ERR_KHONG_CAT = "CURVED_PLANE_DOES_NOT_CUT"
 #: Mặt phẳng TIẾP XÚC — giao là một ĐIỂM, không phải đường tròn.
 ERR_TIEP_XUC = "CURVED_PLANE_TANGENT"
+#: Mặt phẳng tiếp xúc dọc MỘT ĐƯỜNG SINH của trụ hoặc nón.
+ERR_TIEP_XUC_DUONG_SINH = "CURVED_TANGENT_GENERATRIX"
 #: Giao tồn tại nhưng không phải đường tròn (elip, conic, thiết diện qua trục).
 #: **Khối không hỏng** — v1 không biểu diễn được kết quả.
 ERR_NGOAI_BAO_DONG = "CURVED_SECTION_OUTSIDE_V1_CLOSURE"
@@ -1189,3 +1193,129 @@ def circumscribed_sphere(points: Sequence[Point3]) -> tuple[Point3, Fraction]:
                 "các đỉnh không cùng cách đều tâm — khối đa diện không có mặt cầu ngoại tiếp",
             )
     return center, r_sq
+
+
+def intersect_plane_curved_planar_section(s: CurvedSolid, pl: Plane3) -> dict[str, Any]:
+    """Dispatch & compute exact curved-solid planar section witness fields in ONE authoritative place.
+
+    Supports sphere circles (`CIRCLE_PERP_AXIS`), cylinder rectangles parallel to axis
+    (`RECTANGLE_PARALLEL_TO_AXIS`), cone isosceles triangles through apex
+    (`ISOSCELES_TRIANGLE_THROUGH_APEX`), perpendicular-axis circles (`CIRCLE_PERP_AXIS`),
+    and full interior oblique ellipses (`ELLIPSE_OBLIQUE_INTERIOR`).
+    """
+    _m.require_euclidean("intersect_plane_curved_planar_section")
+    if s.kind == "ball":
+        circ = intersect_plane_curved(s, pl)
+        return {
+            "section_type": "CIRCLE_PERP_AXIS",
+            "center": circ.center,
+            "normal": circ.normal,
+            "radius_sq": circ.radius_sq,
+            "area_sq": circ.radius_sq * circ.radius_sq,
+            "is_pi_multiple": True,
+        }
+
+    from .measure import distance_sq_point_plane
+
+    u = s.huong_truc
+    n = pl.normal
+    uu = u.dot(u)
+    nu = n.dot(u)
+    r2 = s.radius_sq
+
+    if s.kind == "cylinder" and nu == 0:
+        d_sq = distance_sq_point_plane(s.anchor, pl)
+        if d_sq > r2:
+            raise GeometryError(ERR_KHONG_CAT, "Plane misses finite cylinder.")
+        if d_sq == r2:
+            raise GeometryError(ERR_TIEP_XUC_DUONG_SINH, "Plane is tangent to cylinder along a single generatrix line.")
+        area_sq = Fraction(4) * s.height_sq * (r2 - d_sq)
+        foot0 = project_point_onto_plane(s.anchor, pl)
+        foot1 = project_point_onto_plane(s.apex_or_top, pl)
+        w = u.cross(n)
+        ww = w.dot(w)
+        h_sq = Fraction(r2 - d_sq, ww) if ww > 0 else None
+        lam = None
+        if h_sq is not None and h_sq >= 0:
+            sr = sqrt_rational(h_sq)
+            if isinstance(sr, Fraction):
+                lam = sr
+        poly_verts = (
+            (foot0 - w.scale(lam), foot0 + w.scale(lam), foot1 + w.scale(lam), foot1 - w.scale(lam))
+            if lam is not None
+            else None
+        )
+        return {
+            "section_type": "RECTANGLE_PARALLEL_TO_AXIS",
+            "center": (foot0 + foot1).scale(Fraction(1, 2)),
+            "normal": pl.normal,
+            "area_sq": area_sq,
+            "is_pi_multiple": False,
+            "polygon_vertices": poly_verts,
+            "chord_midpoint": foot0,
+            "apex_or_top_foot": foot1,
+            "chord_dir": w if ww > 0 else None,
+            "half_chord_sq": h_sq,
+        }
+
+    if s.kind == "cone" and pl.signed_eval(s.apex_or_top) == 0:
+        if u.cross(n).is_zero():
+            raise GeometryError(ERR_TIEP_XUC, "Plane only meets finite cone at its apex point.")
+        nn = n.dot(n)
+        denom = uu * nn - nu * nu
+        d_chord_sq = Fraction(nu * nu * uu, denom)
+        if d_chord_sq > r2:
+            raise GeometryError(ERR_KHONG_CAT, "Plane through apex misses cone base disk.")
+        if d_chord_sq == r2:
+            raise GeometryError(ERR_TIEP_XUC_DUONG_SINH, "Plane through apex is tangent along one generatrix.")
+        area_sq = (r2 - d_chord_sq) * (s.height_sq + d_chord_sq)
+        w = u.cross(n)
+        ww = w.dot(w)
+        v_rad = u.cross(w)
+        nv = n.dot(v_rad)
+        poly_verts = None
+        m_chord = None
+        h_sq = None
+        if nv != 0 and ww > 0:
+            t_mid = Fraction(-pl.signed_eval(s.anchor), nv)
+            m_chord = s.anchor + v_rad.scale(t_mid)
+            h_sq = Fraction(r2 - d_chord_sq, ww)
+            if h_sq >= 0:
+                sr = sqrt_rational(h_sq)
+                if isinstance(sr, Fraction):
+                    poly_verts = (s.apex_or_top, m_chord - w.scale(sr), m_chord + w.scale(sr))
+        return {
+            "section_type": "ISOSCELES_TRIANGLE_THROUGH_APEX",
+            "normal": pl.normal,
+            "area_sq": area_sq,
+            "is_pi_multiple": False,
+            "polygon_vertices": poly_verts,
+            "chord_midpoint": m_chord,
+            "apex_or_top_foot": s.apex_or_top,
+            "chord_dir": w if ww > 0 else None,
+            "half_chord_sq": h_sq,
+        }
+
+    if u.cross(n).is_zero():
+        circ = intersect_plane_curved(s, pl)
+        return {
+            "section_type": "CIRCLE_PERP_AXIS",
+            "center": circ.center,
+            "normal": circ.normal,
+            "radius_sq": circ.radius_sq,
+            "area_sq": circ.radius_sq * circ.radius_sq,
+            "is_pi_multiple": True,
+        }
+
+    el = intersect_plane_curved_ellipse(s, pl)
+    return {
+        "section_type": "ELLIPSE_OBLIQUE_INTERIOR",
+        "center": el.center,
+        "normal": el.normal,
+        "semi_major_sq": el.semi_major_sq,
+        "semi_minor_sq": el.semi_minor_sq,
+        "area_sq": el.semi_major_sq * el.semi_minor_sq,
+        "is_pi_multiple": True,
+        "major_dir": el.major_dir,
+        "minor_dir": el.minor_dir,
+    }

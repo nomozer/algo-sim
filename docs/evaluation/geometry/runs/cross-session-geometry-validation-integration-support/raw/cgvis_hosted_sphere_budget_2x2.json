@@ -1,0 +1,375 @@
+{
+  "schema_version": "cgvis-hosted-sphere-budget-2x2/1",
+  "generated_at_utc": "2026-12-06T07:25:08.256502+00:00",
+  "frozen_method": "optimized-s2-cpseq-stage-b-progress",
+  "frozen_policy": "unified_rel98_consolidated (work_units=4096)",
+  "fixed_other_limits": {
+    "max_plans": 3,
+    "max_candidate_operators": 600,
+    "max_wall_clock_ms": 2500.0
+  },
+  "depth_cap_isolated_from_expansion_cap": true,
+  "interpretation": "Increasing max_expanded_states alone from 250 to 600 at max_depth=8 (Arm C) still fails on both CPSEQ_HOSTED_SPH_1 and CPSEQ_HOSTED_SPH_2, whereas raising only max_depth=12 while keeping max_expanded_states=250 (Arm B) solves both cleanly in 10-37 expansions (L0-L4 & student zero-leak PASS). This isolates operational depth cap max_depth=8 (not expansion exhaustion and not semantic extraction error) as the binding limit under frozen CPSEQ settings. Production max_depth=8 remains untouched; we do NOT claim 9 steps is a global minimum.",
+  "cases": [
+    {
+      "case_id": "CPSEQ_HOSTED_SPH_1",
+      "role": "hosted_sphere_3goal_target",
+      "independent_exact_math_reference": {
+        "R_circ_sq": "164",
+        "sec_area_pi": "100",
+        "d_sbc_sq": "1152/17"
+      },
+      "arms": {
+        "Arm_A_d8_e250": {
+          "max_depth": 8,
+          "max_expanded_states": 250,
+          "status": "SEARCH_RESOURCE_LIMIT",
+          "stop_reason": "GLOBAL_EXPANSION_BUDGET_EXHAUSTED",
+          "first_plan_expanded_states": null,
+          "expanded_states": 250,
+          "max_depth_reached": null,
+          "plans_count": 0,
+          "plan1_steps_len": null,
+          "plan1_answers": null,
+          "l0_l4_passed": false,
+          "student_zero_leak": true,
+          "policy_calls": 11,
+          "policy_skips": 19,
+          "wall_ms": 1061.84
+        },
+        "Arm_B_d12_e250": {
+          "max_depth": 12,
+          "max_expanded_states": 250,
+          "status": "GOAL_VERIFIED",
+          "stop_reason": "MAX_PLANS_REACHED",
+          "first_plan_expanded_states": 10,
+          "expanded_states": 22,
+          "max_depth_reached": null,
+          "plans_count": 3,
+          "plan1_steps_len": 9,
+          "plan1_answers": {
+            "q1": "2a√41",
+            "q2": "100πa²",
+            "q3": "24a√34/17"
+          },
+          "l0_l4_passed": true,
+          "student_zero_leak": true,
+          "policy_calls": 5,
+          "policy_skips": 14,
+          "wall_ms": 95.81
+        },
+        "Arm_C_d8_e600": {
+          "max_depth": 8,
+          "max_expanded_states": 600,
+          "status": "SEARCH_RESOURCE_LIMIT",
+          "stop_reason": "GLOBAL_OPERATOR_BUDGET_EXHAUSTED",
+          "first_plan_expanded_states": null,
+          "expanded_states": 304,
+          "max_depth_reached": null,
+          "plans_count": 0,
+          "plan1_steps_len": null,
+          "plan1_answers": null,
+          "l0_l4_passed": false,
+          "student_zero_leak": true,
+          "policy_calls": 11,
+          "policy_skips": 19,
+          "wall_ms": 1226.22
+        },
+        "Arm_D_d12_e600": {
+          "max_depth": 12,
+          "max_expanded_states": 600,
+          "status": "GOAL_VERIFIED",
+          "stop_reason": "MAX_PLANS_REACHED",
+          "first_plan_expanded_states": 10,
+          "expanded_states": 22,
+          "max_depth_reached": null,
+          "plans_count": 3,
+          "plan1_steps_len": 9,
+          "plan1_answers": {
+            "q1": "2a√41",
+            "q2": "100πa²",
+            "q3": "24a√34/17"
+          },
+          "l0_l4_passed": true,
+          "student_zero_leak": true,
+          "policy_calls": 5,
+          "policy_skips": 14,
+          "wall_ms": 91.78
+        }
+      }
+    },
+    {
+      "case_id": "CPSEQ_HOSTED_SPH_2",
+      "role": "hosted_sphere_3goal_target",
+      "independent_exact_math_reference": {
+        "R_circ_sq": "50",
+        "sec_area_pi": "34",
+        "d_sbc_sq": "14400/769"
+      },
+      "arms": {
+        "Arm_A_d8_e250": {
+          "max_depth": 8,
+          "max_expanded_states": 250,
+          "status": "SEARCH_RESOURCE_LIMIT",
+          "stop_reason": "GLOBAL_EXPANSION_BUDGET_EXHAUSTED",
+          "first_plan_expanded_states": null,
+          "expanded_states": 250,
+          "max_depth_reached": null,
+          "plans_count": 0,
+          "plan1_steps_len": null,
+          "plan1_answers": null,
+          "l0_l4_passed": false,
+          "student_zero_leak": true,
+          "policy_calls": 11,
+          "policy_skips": 19,
+          "wall_ms": 1372.99
+        },
+        "Arm_B_d12_e250": {
+          "max_depth": 12,
+          "max_expanded_states": 250,
+          "status": "GOAL_VERIFIED",
+          "stop_reason": "MAX_PLANS_REACHED",
+          "first_plan_expanded_states": 10,
+          "expanded_states": 22,
+          "max_depth_reached": null,
+          "plans_count": 3,
+          "plan1_steps_len": 9,
+          "plan1_answers": {
+            "q1": "5a√2",
+            "q2": "34πa²",
+            "q3": "120a√769/769"
+          },
+          "l0_l4_passed": true,
+          "student_zero_leak": true,
+          "policy_calls": 5,
+          "policy_skips": 14,
+          "wall_ms": 84.02
+        },
+        "Arm_C_d8_e600": {
+          "max_depth": 8,
+          "max_expanded_states": 600,
+          "status": "SEARCH_RESOURCE_LIMIT",
+          "stop_reason": "GLOBAL_OPERATOR_BUDGET_EXHAUSTED",
+          "first_plan_expanded_states": null,
+          "expanded_states": 312,
+          "max_depth_reached": null,
+          "plans_count": 0,
+          "plan1_steps_len": null,
+          "plan1_answers": null,
+          "l0_l4_passed": false,
+          "student_zero_leak": true,
+          "policy_calls": 11,
+          "policy_skips": 19,
+          "wall_ms": 1313.48
+        },
+        "Arm_D_d12_e600": {
+          "max_depth": 12,
+          "max_expanded_states": 600,
+          "status": "GOAL_VERIFIED",
+          "stop_reason": "MAX_PLANS_REACHED",
+          "first_plan_expanded_states": 10,
+          "expanded_states": 22,
+          "max_depth_reached": null,
+          "plans_count": 3,
+          "plan1_steps_len": 9,
+          "plan1_answers": {
+            "q1": "5a√2",
+            "q2": "34πa²",
+            "q3": "120a√769/769"
+          },
+          "l0_l4_passed": true,
+          "student_zero_leak": true,
+          "policy_calls": 5,
+          "policy_skips": 14,
+          "wall_ms": 164.86
+        }
+      }
+    },
+    {
+      "case_id": "P75_47_mg_rtri",
+      "role": "depth8_solvable_control",
+      "independent_exact_math_reference": null,
+      "arms": {
+        "Arm_A_d8_e250": {
+          "max_depth": 8,
+          "max_expanded_states": 250,
+          "status": "GOAL_VERIFIED",
+          "stop_reason": "CONTINUATION_PROGRESS_LIMIT",
+          "first_plan_expanded_states": 9,
+          "expanded_states": 137,
+          "max_depth_reached": null,
+          "plans_count": 1,
+          "plan1_steps_len": 8,
+          "plan1_answers": {
+            "q1": "12a√17/17",
+            "q2": "cos²=1/17",
+            "q3": "13a/2"
+          },
+          "l0_l4_passed": true,
+          "student_zero_leak": true,
+          "policy_calls": 43,
+          "policy_skips": 56,
+          "wall_ms": 472.56
+        },
+        "Arm_B_d12_e250": {
+          "max_depth": 12,
+          "max_expanded_states": 250,
+          "status": "GOAL_VERIFIED",
+          "stop_reason": "MAX_PLANS_REACHED",
+          "first_plan_expanded_states": 9,
+          "expanded_states": 31,
+          "max_depth_reached": null,
+          "plans_count": 3,
+          "plan1_steps_len": 8,
+          "plan1_answers": {
+            "q1": "12a√17/17",
+            "q2": "cos²=1/17",
+            "q3": "13a/2"
+          },
+          "l0_l4_passed": true,
+          "student_zero_leak": true,
+          "policy_calls": 12,
+          "policy_skips": 15,
+          "wall_ms": 226.87
+        },
+        "Arm_C_d8_e600": {
+          "max_depth": 8,
+          "max_expanded_states": 600,
+          "status": "GOAL_VERIFIED",
+          "stop_reason": "CONTINUATION_PROGRESS_LIMIT",
+          "first_plan_expanded_states": 9,
+          "expanded_states": 137,
+          "max_depth_reached": null,
+          "plans_count": 1,
+          "plan1_steps_len": 8,
+          "plan1_answers": {
+            "q1": "12a√17/17",
+            "q2": "cos²=1/17",
+            "q3": "13a/2"
+          },
+          "l0_l4_passed": true,
+          "student_zero_leak": true,
+          "policy_calls": 43,
+          "policy_skips": 56,
+          "wall_ms": 482.38
+        },
+        "Arm_D_d12_e600": {
+          "max_depth": 12,
+          "max_expanded_states": 600,
+          "status": "GOAL_VERIFIED",
+          "stop_reason": "MAX_PLANS_REACHED",
+          "first_plan_expanded_states": 9,
+          "expanded_states": 31,
+          "max_depth_reached": null,
+          "plans_count": 3,
+          "plan1_steps_len": 8,
+          "plan1_answers": {
+            "q1": "12a√17/17",
+            "q2": "cos²=1/17",
+            "q3": "13a/2"
+          },
+          "l0_l4_passed": true,
+          "student_zero_leak": true,
+          "policy_calls": 12,
+          "policy_skips": 15,
+          "wall_ms": 143.89
+        }
+      }
+    },
+    {
+      "case_id": "CPSEQ_CURVED_CONE_1",
+      "role": "depth8_solvable_control",
+      "independent_exact_math_reference": null,
+      "arms": {
+        "Arm_A_d8_e250": {
+          "max_depth": 8,
+          "max_expanded_states": 250,
+          "status": "GOAL_VERIFIED",
+          "stop_reason": "FRONTIER_EXHAUSTED",
+          "first_plan_expanded_states": 6,
+          "expanded_states": 27,
+          "max_depth_reached": null,
+          "plans_count": 1,
+          "plan1_steps_len": 5,
+          "plan1_answers": {
+            "q1": "9πa²/4",
+            "q2": "1/8",
+            "q3": "25a/8",
+            "q4": "24a√41/41"
+          },
+          "l0_l4_passed": true,
+          "student_zero_leak": true,
+          "policy_calls": 7,
+          "policy_skips": 8,
+          "wall_ms": 45.41
+        },
+        "Arm_B_d12_e250": {
+          "max_depth": 12,
+          "max_expanded_states": 250,
+          "status": "GOAL_VERIFIED",
+          "stop_reason": "FRONTIER_EXHAUSTED",
+          "first_plan_expanded_states": 6,
+          "expanded_states": 34,
+          "max_depth_reached": null,
+          "plans_count": 2,
+          "plan1_steps_len": 5,
+          "plan1_answers": {
+            "q1": "9πa²/4",
+            "q2": "1/8",
+            "q3": "25a/8",
+            "q4": "24a√41/41"
+          },
+          "l0_l4_passed": true,
+          "student_zero_leak": true,
+          "policy_calls": 7,
+          "policy_skips": 15,
+          "wall_ms": 77.28
+        },
+        "Arm_C_d8_e600": {
+          "max_depth": 8,
+          "max_expanded_states": 600,
+          "status": "GOAL_VERIFIED",
+          "stop_reason": "FRONTIER_EXHAUSTED",
+          "first_plan_expanded_states": 6,
+          "expanded_states": 27,
+          "max_depth_reached": null,
+          "plans_count": 1,
+          "plan1_steps_len": 5,
+          "plan1_answers": {
+            "q1": "9πa²/4",
+            "q2": "1/8",
+            "q3": "25a/8",
+            "q4": "24a√41/41"
+          },
+          "l0_l4_passed": true,
+          "student_zero_leak": true,
+          "policy_calls": 7,
+          "policy_skips": 8,
+          "wall_ms": 43.71
+        },
+        "Arm_D_d12_e600": {
+          "max_depth": 12,
+          "max_expanded_states": 600,
+          "status": "GOAL_VERIFIED",
+          "stop_reason": "FRONTIER_EXHAUSTED",
+          "first_plan_expanded_states": 6,
+          "expanded_states": 34,
+          "max_depth_reached": null,
+          "plans_count": 2,
+          "plan1_steps_len": 5,
+          "plan1_answers": {
+            "q1": "9πa²/4",
+            "q2": "1/8",
+            "q3": "25a/8",
+            "q4": "24a√41/41"
+          },
+          "l0_l4_passed": true,
+          "student_zero_leak": true,
+          "policy_calls": 7,
+          "policy_skips": 15,
+          "wall_ms": 90.09
+        }
+      }
+    }
+  ]
+}

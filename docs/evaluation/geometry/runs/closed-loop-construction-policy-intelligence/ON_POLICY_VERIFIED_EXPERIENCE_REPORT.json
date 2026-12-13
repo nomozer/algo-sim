@@ -1,0 +1,172 @@
+{
+  "schema_version": "on-policy-verified-experience-report/1",
+  "generated_at": "2026-12-02T13:02:48.795112+00:00",
+  "d1_historical_experience_audit": {
+    "ms_dev_counterfactual_109": {
+      "groups": 109,
+      "unique_state_sigs": 54,
+      "multi_goal_groups": 76,
+      "source_policy_breakdown": {
+        "M0_counterfactual_rollout": 109
+      },
+      "goal_family_counts": {
+        "solid_volume": 56,
+        "distance_skew_lines": 19,
+        "angle_lines": 11,
+        "angle_plane_plane": 34,
+        "circumscribed_sphere_radius": 10,
+        "angle_line_plane": 17,
+        "distance_point_plane": 22,
+        "construct_intersection_line": 11,
+        "distance_point_line": 11,
+        "segment_length": 5
+      },
+      "operator_coverage_count": 13,
+      "operator_counts": {
+        "op.project_point_to_plane": 76,
+        "op.project_point_to_line": 177,
+        "op.deduce_line_perp_plane_two_lines": 7,
+        "op.common_perpendicular_skew_lines": 18,
+        "op.plane_through_line_parallel_line": 32,
+        "op.line_parallel_through_point": 22,
+        "op.plane_through_three_points": 10,
+        "op.intersect_planes": 12,
+        "op.construct_dihedral_linear_angle": 12,
+        "op.midpoint_segment": 18,
+        "op.connect_segment": 5,
+        "op.triangle_circumcenter": 2,
+        "op.line_perp_plane_through_point": 2
+      },
+      "depth_distribution": {
+        "0": 39,
+        "1": 53,
+        "2": 17
+      },
+      "branching_factor_distribution": {
+        "2": 35,
+        "3": 26,
+        "4": 13,
+        "5": 19,
+        "6": 14,
+        "7": 2
+      },
+      "outcome_class_counts": {
+        "VERIFIED_PREFERRED_ACTION": 133,
+        "VERIFIED_VALID_SUBOPTIMAL": 195,
+        "BUDGET_EXHAUSTED_CONTINUATION": 63,
+        "PROVEN_DEAD_END": 2
+      },
+      "preference_pair_kinds": {
+        "VERIFIED_COST_DOMINANCE": 232,
+        "CENSORED_EFFORT_BOUND_DOMINANCE": 79,
+        "VERIFIED_VS_PROVEN_DEAD_END": 2
+      }
+    },
+    "v6_ranking_groups_1320": {
+      "groups": 1320,
+      "unique_state_sigs": 1022,
+      "source_policy_breakdown": {
+        "deterministic_verified_search": 1320
+      },
+      "goal_family_counts": {
+        "distance_point_plane": 164,
+        "distance_skew_lines": 615,
+        "solid_volume": 40,
+        "distance_planes": 61,
+        "angle_plane_plane": 212,
+        "distance_point_line": 98,
+        "angle_lines": 25,
+        "angle_line_plane": 48,
+        "construct_intersection_line": 7,
+        "construct_section": 19,
+        "circumscribed_sphere_radius": 11,
+        "section_area": 20
+      },
+      "operator_coverage_count": 19,
+      "depth_distribution": {
+        "0": 128,
+        "1": 386,
+        "2": 406,
+        "3": 227,
+        "4": 102,
+        "5": 57,
+        "6": 13,
+        "7": 1
+      },
+      "branching_factor_distribution": {
+        "2": 426,
+        "3": 695,
+        "4": 79,
+        "5": 72,
+        "6": 22,
+        "7": 8,
+        "8": 14,
+        "9": 4
+      }
+    },
+    "ms_v1_historical_correction_states": {
+      "reported_groups": 24,
+      "source": "mined V5/L3 disagreements across train splits (L4/L5 archive)"
+    }
+  },
+  "d2_policy_trajectory_visit_stats": {
+    "M0": {
+      "rankable_states": 1080,
+      "unique_sigs": 886,
+      "m0_unvisited_states": 0
+    },
+    "Adaptive_V5": {
+      "rankable_states": 352,
+      "unique_sigs": 208,
+      "m0_unvisited_states": 0
+    },
+    "Adaptive_V6": {
+      "rankable_states": 136,
+      "unique_sigs": 66,
+      "m0_unvisited_states": 0
+    },
+    "Adaptive_MS_V1": {
+      "rankable_states": 127,
+      "unique_sigs": 61,
+      "m0_unvisited_states": 0
+    },
+    "MS_V1_LocalUngated": {
+      "rankable_states": 258,
+      "unique_sigs": 144,
+      "m0_unvisited_states": 7
+    }
+  },
+  "d5_sampling_summary": {
+    "base_ms_dev_groups": 109,
+    "new_m0_verified_groups": 148,
+    "new_policy_only_verified_groups": 7,
+    "total_verified_groups": 264,
+    "distinct_problems_in_new_groups": 69,
+    "distinct_families_in_new_groups": 19,
+    "new_m0_pairs_sa": 392,
+    "new_onpolicy_pairs_sa": 10,
+    "effective_sample_diversity_families": {
+      "CL_DEV_MG_PYRAMID": 16,
+      "F12_cube": 11,
+      "F2_square_prism": 14,
+      "F16_rhombus_prism_right": 13,
+      "F21_square_pyramid_perp_second_vertex": 2,
+      "F3_regular_tri_prism": 8,
+      "F6_right_tri_pyramid_perp_edge": 4,
+      "F7_equilateral_pyramid_perp_edge": 3,
+      "F15_rect_pyramid_perp_second_vertex": 3,
+      "F8_regular_square_pyramid": 13,
+      "CL_DEV_MG_CUBOID": 16,
+      "CL_DEV_MG_PRISM": 8,
+      "CL_DEV_MG_TPYR": 8,
+      "F19_rhombus_pyramid_perp_second_vertex": 4,
+      "F18_right_trapezoid_prism_right": 5,
+      "F1_cuboid": 14,
+      "F11_right_tri_prism": 10,
+      "CL_DEV_H3": 2,
+      "F14_regular_hex_prism": 1
+    },
+    "dataset_path": "D:\\tmp\\axo-session2-closed-loop\\datasets\\cl_onpolicy_counterfactual.json",
+    "dataset_sha256": "53f2f892748b67fcfbe9fccd043a474a203e3c2a6ffdc3b5f74372bde52f284b"
+  }
+}

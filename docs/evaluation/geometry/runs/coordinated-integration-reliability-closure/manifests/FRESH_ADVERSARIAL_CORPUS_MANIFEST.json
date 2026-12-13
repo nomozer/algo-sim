@@ -1,0 +1,19 @@
+{
+  "schema": "circ-fresh-adversarial-corpus-manifest/1",
+  "generated_at_utc": "2026-12-05T14:20:27.682695+00:00",
+  "locked_candidate_commit": "3e84e1cdf55e6c88dcf262e9334fbe98d5ce46a6",
+  "corpus_ref": "inputs/fresh_adversarial_reliability_corpus.json",
+  "corpus_sha256": "6858c8b8f7eb9e087ec87e0d8e521ee1f4638a9fc99d94b903c40aefaf4d7efb",
+  "total_cases": 32,
+  "positive_cases": 20,
+  "negative_cases": 12,
+  "stratum_counts": {
+    "skew_and_line_relation_boundaries": 8,
+    "degeneracy_and_contradiction": 7,
+    "multi_step_fresh": 9,
+    "multiplan_and_student_projection": 5,
+    "work_units_and_budget_boundaries": 3
+  },
+  "zero_overlap_verified": true,
+  "single_shot_eval_rule": "Freeze corpus before invoking run_circ_fresh_adversarial.py ONCE against locked commit."
+}

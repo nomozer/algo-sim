@@ -415,6 +415,10 @@ def read_public_share(db: Session, *, share_id: str) -> tuple[str, dict[str, Any
             "detail": "Dữ liệu snapshot đã lưu thiếu thông tin hình học 3D.",
         }
 
+    from app.ai.response_projection import project_share_snapshot_for_student
+
+    parsed_snapshot = project_share_snapshot_for_student(parsed_snapshot)
+
     # Public viewer payload: zero owner_user_id, email, history keys, or debug traces
     return "active", {
         "shareId": row.share_id,

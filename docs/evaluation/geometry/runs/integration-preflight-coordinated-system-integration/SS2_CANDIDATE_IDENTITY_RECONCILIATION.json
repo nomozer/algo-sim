@@ -1,0 +1,172 @@
+{
+  "schema": "ss2-candidate-identity-reconciliation/1",
+  "generated_at_utc": "2026-12-06T01:21:48.426101+00:00",
+  "append_only_note": "Append-only reconciliation receipt; historical SBRC and CIRC manifests/reports remain unmodified.",
+  "discrepancy_summary": "SBRC selected and locked `optimized-s2-deep-prereq-certified-stage-b-progress` (stage_b_progress_window=128). In CIRC, Cycle 1, Cycle 2, Cycle 3a, and Cycle 4 imported C.SELECTED_ENGINE (`...-stage-b-progress`), whereas Cycle 3b (`write_circ_candidate_lock.py`), Cycle 3c (`confirmatory`), Cycle 5 (`student_http_projection_fixtures`), Cycle 6a (`fresh_adversarial`), and Cycle 7 (`SS2_STABLE_CANDIDATE_MANIFEST.json`) emitted and ran `optimized-s2-deep-prereq-certified` (without stage_b_progress_window=128) and paired `frozen_cicesq_rc` with engine `optimized`.",
+  "engine_definitions_in_policy_py": {
+    "optimized-s2-deep-prereq-certified": {
+      "resource_guard": "structural",
+      "reuse_operator_results": true,
+      "skip_duplicate_plan_verification": true,
+      "prune_redundant_root_actions": true,
+      "enable_action_equivalence_pruning": true,
+      "enable_prerequisite_intelligence": true,
+      "enable_advanced_compositions": true,
+      "enable_dependency_aware_heuristic": true,
+      "enable_multigoal_prereq_sharing": true,
+      "preserve_multigoal_focus_across_plans": true,
+      "enable_lazy_pending_closure": true,
+      "enable_certified_early_rejection": true
+    },
+    "optimized-s2-deep-prereq-certified-stage-b-progress": {
+      "resource_guard": "structural",
+      "reuse_operator_results": true,
+      "skip_duplicate_plan_verification": true,
+      "prune_redundant_root_actions": true,
+      "enable_action_equivalence_pruning": true,
+      "enable_prerequisite_intelligence": true,
+      "enable_advanced_compositions": true,
+      "enable_dependency_aware_heuristic": true,
+      "enable_multigoal_prereq_sharing": true,
+      "preserve_multigoal_focus_across_plans": true,
+      "enable_lazy_pending_closure": true,
+      "enable_certified_early_rejection": true,
+      "stage_b_progress_window": 128
+    },
+    "flag_differences": {
+      "stage_b_progress_window": {
+        "certified": null,
+        "stage_b_progress": 128
+      }
+    },
+    "por_enabled": false,
+    "reuse_verified_proof_fragments": false
+  },
+  "configuration_provenance_audit": {
+    "sbrc_locked_engine": "optimized-s2-deep-prereq-certified-stage-b-progress",
+    "circ_common_SELECTED_ENGINE": "optimized-s2-deep-prereq-certified-stage-b-progress",
+    "circ_lock_primary_engine": "optimized-s2-deep-prereq-certified",
+    "circ_lock_frozen_comparator_engine": "optimized",
+    "circ_tool_references": {
+      "build_circ_final_reports.py": [
+        "optimized-s2-deep-prereq-certified"
+      ],
+      "build_circ_student_projection_fixtures.py": [
+        "optimized-s2-deep-prereq-certified"
+      ],
+      "circ_common.py": [
+        "optimized-s2-deep-prereq-certified-stage-b-progress",
+        "optimized-s2-deep-prereq-certified",
+        "SELECTED_ENGINE"
+      ],
+      "diagnose_circ_gc_runtime.py": [
+        "optimized-s2-deep-prereq-certified",
+        "C.SELECTED_ENGINE",
+        "SELECTED_ENGINE"
+      ],
+      "probe_domain_robustness.py": [
+        "C.SELECTED_ENGINE",
+        "SELECTED_ENGINE"
+      ],
+      "probe_line_relation_domain.py": [
+        "C.SELECTED_ENGINE",
+        "SELECTED_ENGINE"
+      ],
+      "run_circ_identity_check.py": [
+        "C.SELECTED_ENGINE",
+        "SELECTED_ENGINE"
+      ],
+      "run_circ_policy_determinism.py": [
+        "C.SELECTED_ENGINE",
+        "SELECTED_ENGINE"
+      ],
+      "run_circ_ss1_compatibility.py": [
+        "C.SELECTED_ENGINE",
+        "SELECTED_ENGINE"
+      ],
+      "write_circ_candidate_lock.py": [
+        "optimized-s2-deep-prereq-certified"
+      ]
+    }
+  },
+  "equivalence_and_scope_impact": {
+    "are_engines_equivalent_everywhere": false,
+    "stage_a_first_plan": "Identical Stage A behavior (stage_b_progress_window only triggers after Plan 1 is verified); therefore CIRC mp=1 runtime closure holds for Stage-B W128 as well.",
+    "stage_b_multiplan_mp3": "Divergent after Plan 1: W128 cuts unproductive Stage-B search after 128 expansions without a new plan, whereas CIRC Cycle 3c mp=3 confirmatory and Cycle 6a mp=3 adversarial ran without the W128 cutoff."
+  },
+  "policy_timeout_reconciliation_A3": {
+    "implemented_fields_on_PolicyGuide": {
+      "max_call_ms": 50.0,
+      "post_first_plan_max_calls": null,
+      "timeout_mode": "wall_clock",
+      "max_call_work_units": 4096,
+      "max_call_work_units_seen": 0,
+      "timeout_basis": null
+    },
+    "supported_timeout_modes": [
+      "wall_clock",
+      "work_units",
+      "wall_and_work_units"
+    ],
+    "shipped_product_default": {
+      "timeout_mode": "wall_clock",
+      "max_call_ms": 50.0
+    },
+    "circ_evidence": {
+      "workload": {
+        "pools": [
+          "development_185",
+          "Holdout150",
+          "Fresh64",
+          "Fresh38_planner"
+        ],
+        "cases_per_pass": 420,
+        "engine": "optimized-s2-deep-prereq-certified-stage-b-progress",
+        "profile": "unified_rel98_consolidated"
+      },
+      "wall_clock_passes": 7,
+      "wall_clock_timeouts": 1,
+      "wall_clock_timeout_cause": "1 Gen-2 GC pause of 58.87 ms inside call",
+      "work_units_passes": 6,
+      "work_units_timeouts": 0,
+      "work_units_identical_across_4way_load": true,
+      "max_observed_work_units_dev185": 246,
+      "chosen_max_call_work_units": 4096,
+      "stage_a_mean_first_plan_expansions_rel98": 4.8338,
+      "stage_a_mean_first_plan_expansions_matched_m0": 9.0354,
+      "request_level_deadline_preserved": true,
+      "wiring_gap_noted_in_circ": "timeout_mode is a PolicyGuide field; enabling it in the served path requires a profile key read by effective_trained_policy_config()/policy_guide_from_env() — specified in COORDINATED_INTEGRATION_EXECUTION_PLAN.md, not changed here."
+    },
+    "proposed_opt_in_timeout_config": {
+      "timeout_mode": "work_units",
+      "max_call_work_units": 4096,
+      "optional_hard_wall_backstop_alternative": "wall_and_work_units",
+      "requires_profile_plumbing_in_stage_ii": true
+    }
+  },
+  "proposed_integration_candidate": {
+    "status": "PROPOSED_FOR_STAGE_II_QUALIFICATION_NOT_PRODUCT_DEFAULT",
+    "search_engine": "optimized-s2-deep-prereq-certified-stage-b-progress",
+    "model2_policy_profile": "unified_rel98_consolidated",
+    "architecture": "Rel98 Linear 98D",
+    "rel98_artifact_path": "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-unified-rel98-candidate.json",
+    "rel98_artifact_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+    "stage_b_progress_window": 128,
+    "por_enabled": false,
+    "reuse_verified_proof_fragments": false,
+    "timeout_mode": "work_units",
+    "max_call_work_units": 4096,
+    "circ_fixes_included": [
+      "Lazy Copy-on-Write MappingProxyType + tuple key_to_ids in planner._apply_candidate_step",
+      "EXPOSURE-SBRC-1 distance_skew_lines non-skew refusal & distinct-parallel witness",
+      "Described-term nested req_id & point_tree.arg_items in bridge.py + centroid provenance in answer_equivalence.py",
+      "Student HTTP bundle projection helpers in presentation_adapter.py (pending Stage II route wiring)"
+    ],
+    "product_defaults_kept_on_initial_integration": {
+      "DEFAULT_SEARCH_ENGINE": "optimized",
+      "DEFAULT_MODEL2_POLICY_PROFILE": "v5_shipped",
+      "CACHE_VERSION_CURRENT": "166",
+      "CACHE_VERSION_PROPOSED_FOR_STAGE_II_MIGRATION": "167"
+    }
+  }
+}

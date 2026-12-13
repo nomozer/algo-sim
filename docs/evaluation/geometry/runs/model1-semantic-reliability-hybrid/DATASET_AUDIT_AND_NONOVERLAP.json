@@ -1,0 +1,76 @@
+{
+  "schema": "p11-dataset-audit/1",
+  "counts": {
+    "p10_train_r2": 227,
+    "p11_train_new_d1_d4": 114,
+    "train_r2_total": 341,
+    "v10_replay": 32,
+    "train_mixed_total": 373,
+    "p10_val40": 40,
+    "p11_val_new": 20,
+    "val_total": 60,
+    "holdout_total": 100,
+    "holdout_by_stratum": {
+      "S1_language": 25,
+      "S2_compositional": 25,
+      "S3_unseen_host_goal": 25,
+      "S4_hard_negative": 25
+    },
+    "holdout_positive": 75,
+    "holdout_negative": 25,
+    "train_new_by_stratum": {
+      "train_d1_curved_h": 5,
+      "train_d1_axial": 7,
+      "train_d1_shuffled": 30,
+      "train_d2_comp": 24,
+      "train_d2_sphere": 2,
+      "train_d3_circum": 20,
+      "train_d4_pair": 6,
+      "train_d4_neg": 20
+    }
+  },
+  "drops": {
+    "train_new": {
+      "skeleton_overlap": 3,
+      "verify_failed": 36,
+      "semantic_overlap": 2
+    },
+    "val_new": {
+      "verify_failed": 4,
+      "skeleton_overlap": 2
+    },
+    "holdout": {
+      "verify_failed": 22,
+      "skeleton_overlap": 6,
+      "semantic_overlap": 1,
+      "norm_overlap": 2
+    }
+  },
+  "dedup_and_nonoverlap": {
+    "norm_overlap_train_val": 0,
+    "norm_overlap_train_holdout": 0,
+    "norm_overlap_val_holdout": 0,
+    "skeleton_overlap_train_val": 0,
+    "skeleton_overlap_train_holdout": 0,
+    "skeleton_overlap_val_holdout": 0,
+    "semantic_overlap_train_val_frozen_p10_unresolved_only": 4,
+    "semantic_overlap_train_new_val": 0,
+    "semantic_overlap_train_val_new": 0,
+    "semantic_overlap_train_holdout": 0,
+    "semantic_overlap_val_holdout": 0,
+    "historical_norm_overlap_train_new": 0,
+    "historical_norm_overlap_holdout": 0,
+    "historical_skeleton_overlap_holdout": 0,
+    "historical_semantic_overlap_holdout": 0,
+    "protected_overlap": "NOT_MEASURED"
+  },
+  "gbnf_tightened_100pct_match": true,
+  "dataset_sha256": {
+    "train_p11_r2.jsonl": "c000a8f364c536719a4be28faa8f905069325486939162277b09672f7f704d06",
+    "train_p11_mixed.jsonl": "fb212698b96b73b415edba8dfe19ac03c796ef7bfbaf1426cea5d434c410ff47",
+    "val_p11_r2.jsonl": "28a14a5f04e5f77690b7c2ed46f8429787f035dbef7f852c630e5baf6f507aeb",
+    "val_p11_labels.jsonl": "f6d33922f1e9e608394699cb4a64fc74a9aa624e47905596cd059dcae57ffca4",
+    "holdout_p11_r2.jsonl": "4c1c2f08990612e7ff785a8fa794aca18e9b20d3bf4fab4a14647886d81e532c",
+    "holdout_p11.jsonl": "d4d9a1b3a6023e6c27767d83df1c148a9ee2e5994e545acf504cb53084a8b7aa"
+  }
+}

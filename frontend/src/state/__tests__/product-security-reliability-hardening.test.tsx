@@ -300,4 +300,60 @@ describe("Product Security & Reliability Hardening (Group C)", () => {
     useAppStore.getState().syncLocationRoute("/simulation/hist-retry-1");
     expect(useAppStore.getState().pendingHistoryRoute?.historyId).toBe("hist-retry-1");
   });
+
+  it("SEC-5: an account-restricted 403 never discards a still-valid identity; forced password change keeps its form and resyncs after", async () => {
+    const flush = () => new Promise((r) => setTimeout(r, 0));
+    const FORCED: AuthUser = { ...STUDENT, mustChangePassword: true };
+    const calls: string[] = [];
+
+    // Forced password change: no /api/history request is made while the server keeps it closed.
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const url = String(input);
+      calls.push(url);
+      if (url.includes("/api/history")) return new Response(JSON.stringify({ items: [] }), { status: 200 });
+      return new Response("{}", { status: 200 });
+    });
+    useAuthStore.setState({ user: FORCED, resolved: true });
+    await flush();
+    expect(calls.filter((u) => u.includes("/api/history"))).toEqual([]);
+    await usePersonalLibraryStore.getState().fetchSavedLibrary();
+    expect(calls.filter((u) => u.includes("/api/library"))).toEqual([]);
+    expect(usePersonalLibraryStore.getState().status).toBe("idle");
+    expect(useAuthStore.getState().user?.mustChangePassword).toBe(true);
+    expect(useAppStore.getState().serverHistorySyncState).toBe("idle");
+
+    // Completing the change for the same owner re-opens and syncs server history.
+    useAuthStore.setState({ user: { ...FORCED, mustChangePassword: false } });
+    await flush();
+    expect(calls.filter((u) => u.includes("/api/history")).length).toBe(1);
+    fetchSpy.mockRestore();
+
+    // A restriction 403 on history re-resolves identity through /api/auth/me instead of nulling the user.
+    useAuthStore.setState({ user: null, resolved: true });
+    const seen: string[] = [];
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const url = String(input);
+      seen.push(url);
+      if (url.includes("/api/history")) {
+        return new Response(JSON.stringify({ reason_code: "account_pending_activation" }), { status: 403 });
+      }
+      if (url.includes("/api/auth/me")) {
+        return new Response(JSON.stringify({ user: FORCED, entitlement: {} }), { status: 200 });
+      }
+      return new Response("{}", { status: 200 });
+    });
+    useAuthStore.setState({ user: STUDENT, resolved: true });
+    await flush();
+    await flush();
+    expect(seen.some((u) => u.includes("/api/auth/me"))).toBe(true);
+    expect(useAuthStore.getState().user?.id).toBe(STUDENT.id);
+    expect(useAuthStore.getState().user?.mustChangePassword).toBe(true);
+
+    // A 401 still ends the local identity.
+    useAuthStore.setState({ user: null, resolved: true });
+    vi.spyOn(globalThis, "fetch").mockImplementation(async () => new Response("{}", { status: 401 }));
+    useAuthStore.setState({ user: OTHER_USER, resolved: true });
+    await flush();
+    expect(useAuthStore.getState().user).toBeNull();
+  });
 });

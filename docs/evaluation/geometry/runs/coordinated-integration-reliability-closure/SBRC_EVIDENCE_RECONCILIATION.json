@@ -1,0 +1,215 @@
+{
+  "schema": "circ-sbrc-evidence-reconciliation/1",
+  "generated_at_utc": "2026-12-05T10:36:00.545769+00:00",
+  "sbrc_run_id": "stage-b-search-budget-runtime-closure",
+  "sbrc_stop_state": "SESSION2_STAGE_B_SEARCH_BUDGET_AND_RUNTIME_CLOSURE_REVIEW",
+  "sbrc_verdicts_unchanged": [
+    "CICESQ_EVIDENCE_RECONCILED",
+    "STAGE_B_ROOT_CAUSE_VERIFIED",
+    "ADAPTIVE_CONTINUATION_SEARCH_GAIN_VERIFIED",
+    "STAGE_B_SEARCH_EFFICIENCY_IMPROVED",
+    "FIRST_PLAN_CAPABILITY_PRESERVED",
+    "FROZEN_REL98_PRESERVED",
+    "NO_ADDITIONAL_TRAINING_REQUIRED",
+    "MEANINGFUL_CONSTRUCTION_STRATEGIES_PRESERVED",
+    "SS2_STUDENT_PROJECTION_VERIFIED",
+    "FULL_PLAN_REPLAY_VERIFIED",
+    "FULL_DEVELOPMENT_GEOMETRY_REGRESSION_PASS",
+    "HISTORICAL_FREEZE_SUBJECTS_VERIFIED",
+    "WINDOWS_RUNTIME_NON_INFERIORITY_VERIFIED",
+    "RUNTIME_NON_INFERIORITY_INCONCLUSIVE",
+    "RUNTIME_LATENCY_REGRESSION_REMAINS",
+    "HTTP_STUDENT_ANSWER_DISCLOSURE_RELEASE_BLOCKER",
+    "SHARED_CONTRACT_C1_C5_COORDINATION_REQUIRED",
+    "SS2_STABLE_DEVELOPMENT_BASELINE_READY",
+    "SS2_INTEGRATION_HANDOFF_READY"
+  ],
+  "sbrc_flags_unchanged": {
+    "stage_b_candidate_adopted_as_stable_baseline": true,
+    "stable_baseline_if_not_adopted": null,
+    "SS2_STABLE_DEVELOPMENT_BASELINE_READY": true,
+    "SS2_STANDALONE_RUNTIME_QUALIFIED": false,
+    "INTEGRATED_SYSTEM_QUALIFIED": false,
+    "INTEGRATED_STUDENT_HTTP_OUTPUT_VERIFIED": false,
+    "PRODUCTION_DEPLOYMENT_VERIFIED": "NO",
+    "INDEPENDENT_H1_VALIDATION": "NOT_MEASURED",
+    "EXTERNAL_PEDAGOGICAL_VALIDATION": "NOT_MEASURED"
+  },
+  "sbrc_open_exposures": [
+    {
+      "id": "EXPOSURE-SBRC-1",
+      "summary": "EXPOSURE-SBRC-1: pre-existing M0 robustness defect - an ill-posed distance_skew_lines goal (parallel operands) makes planner.plan raise instead of failing closed with a certified refusal; present in the product default engine (optimized + v5_shipped), the frozen CICESQ RC and the candidate; not introduced by SBRC; NOT silently patched (product code stays byte-identical to the locked source commit); handed off as an open SS2 defect",
+      "status": "OPEN (not patched in SBRC)"
+    }
+  ],
+  "policy": "SBRC verdicts and gate outcomes are reconciled, never re-marked. Post-fix CIRC results are supplemental evidence only; SBRC Gate 8 (Linux mp1) stays FAIL in SBRC.",
+  "integrity": {
+    "sbrc_run_dir_sha256sums": {
+      "entries": 48,
+      "verified": 48,
+      "mismatched": 0,
+      "missing": 0,
+      "problems": []
+    },
+    "sbrc_archive_sha256sums": {
+      "entries": 66,
+      "verified": 66,
+      "mismatched": 0,
+      "missing": 0,
+      "problems": []
+    },
+    "sbrc_archive_report": {
+      "head_sha": "7c92106e84c98a58e3b75e0b01f0630712ea2620",
+      "checksum_counts": {
+        "archive_entries": 66,
+        "run_dir_entries": 48
+      },
+      "mismatches": {
+        "deliverables_missing": [],
+        "archive": [],
+        "run_dir": [],
+        "path_leaks": []
+      },
+      "all_checks_passed": true
+    }
+  },
+  "case_decomposition": {
+    "claimed_total": 430,
+    "components": {
+      "development_185": {
+        "cases": 185,
+        "role": "historical development pool (exposed; regression role)",
+        "plans_replayed": 309,
+        "plans_valid": 309,
+        "student_bundles": 171
+      },
+      "Holdout150": {
+        "cases": 150,
+        "role": "historical SGCCI holdout (exposed by earlier campaigns; regression role, not independent)",
+        "plans_replayed": 236,
+        "plans_valid": 236,
+        "student_bundles": 120
+      },
+      "Fresh64_planner_records": {
+        "cases": 58,
+        "role": "CICESQ fresh corpus planner records (exposed in CICESQ; regression role in SBRC)",
+        "plans_replayed": 86,
+        "plans_valid": 86,
+        "student_bundles": 52,
+        "non_planner_records": 6
+      },
+      "Fresh37_scored": {
+        "cases": 37,
+        "positive": 31,
+        "negative": 6,
+        "role": "SBRC single-shot fresh continuation corpus (now exposed)",
+        "plans_replayed": 55,
+        "plans_valid": 55,
+        "student_bundles": 31
+      }
+    },
+    "recomputed_total": 430,
+    "replay_total_recomputed": 686,
+    "replay_total_claimed": 686,
+    "offline_student_bundles_recomputed": 374,
+    "offline_student_bundles_claimed": 374,
+    "fresh38_corpus_composition": {
+      "p75_style|neg=False": 15,
+      "agci_custom|neg=False": 3,
+      "custom_frame|neg=False": 10,
+      "typed_fact_next_v2|neg=False": 4,
+      "agci_custom|neg=True": 3,
+      "typed_fact_next_v2|neg=True": 3
+    },
+    "fresh38_excluded_probe": [
+      "SB_F6_SKEW_2"
+    ],
+    "public_negatives_in_fresh37": 6,
+    "runtime_repetitions_note": "Windows/Linux runtime rounds re-execute dev-185 / E2E-24 workloads; they are repetitions, not additional cases."
+  },
+  "cross_pool_overlap_by_geometric_signature": {
+    "method": "CICESQ `_canon_geom_sigs` exact signature (frame geometry + metric + goals), case-id independent",
+    "planner_items_by_pool": {
+      "development_185": 185,
+      "Holdout150": 150,
+      "Fresh64": 58,
+      "Fresh38_planner": 31
+    },
+    "distinct_signatures": 409,
+    "duplicate_groups_within_pool": [
+      [
+        "dev185::P75_21_int_sq_pyr",
+        "dev185::P75_21_int_sq_pyr"
+      ],
+      [
+        "dev185::P75_24_int_regtri",
+        "dev185::P75_24_int_regtri"
+      ],
+      [
+        "dev185::P75_25_int_rect_pyr",
+        "dev185::P75_25_int_rect_pyr"
+      ],
+      [
+        "dev185::P75_29_sec_cube_construct",
+        "dev185::P75_29_sec_cube_construct"
+      ],
+      [
+        "dev185::ENT_TETRAHEDRON",
+        "dev185::P75_70_m0_regtri_vol"
+      ],
+      [
+        "dev185::S2_26_rightsq24_centroid_dist_plane",
+        "dev185::S2_N06_degenerate_collinear_plane_centroid"
+      ],
+      [
+        "dev185::S2_27_rightsq24_point_reflection_SE",
+        "dev185::S2_28_rightsq24_translate_vector_TB",
+        "dev185::S2_N03_missing_undeclared_target",
+        "dev185::S2_N05_degenerate_coincident_O1_O2_seg"
+      ],
+      [
+        "dev185::S2_N01_missing_prism_height",
+        "dev185::S2_N02_missing_pyr_base_edge",
+        "dev185::S2_N09_contradictory_reg_sq_4_1",
+        "dev185::S2_N10_contradictory_tri_ineq_1_1_4",
+        "dev185::S2_N11_contradictory_zero_edge_236"
+      ],
+      [
+        "dev185::CONT_SA_DAY_PARENS_SOURCE_GATE",
+        "dev185::ENT_PYRAMID"
+      ],
+      [
+        "dev185::P6_DESC_1",
+        "dev185::dev-ratio-midpoint-area"
+      ]
+    ],
+    "duplicate_groups_across_pools": [],
+    "interpretation": "Duplicate groups mean the same geometric problem appears more than once; such groups must not be counted as independent evidence. They do not change SBRC verdicts (regression role only)."
+  },
+  "classification": {
+    "historical": [
+      "development_185",
+      "Holdout150",
+      "Fresh64"
+    ],
+    "fresh_now_exposed": [
+      "Fresh37 (SBRC)"
+    ],
+    "excluded_probe": [
+      "SB_F6_SKEW_2"
+    ],
+    "independent_validation": "NONE — INDEPENDENT_H1_VALIDATION remains NOT_MEASURED"
+  },
+  "exposure_sbrc_1": {
+    "case": "SB_F6_SKEW_2",
+    "sbrc_status": "excluded from scoring by Amendment 2; uncaught GeometryError(MEASURE_UNDEFINED) recorded on every arm",
+    "circ_remediation_evidence": [
+      "cycle1/line_relation_domain_probe.prefix_base_7c92106e8.json",
+      "cycle1/line_relation_domain_probe.postfix.json",
+      "cycle1/domain_robustness_sweep.prefix_base_7c92106e8.json",
+      "cycle1/domain_robustness_sweep.postfix.json",
+      "cycle1/identity/IDENTITY_COMPARISON.json"
+    ],
+    "sbrc_scoring_changed": false
+  }
+}

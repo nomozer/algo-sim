@@ -1,0 +1,32 @@
+# OWNER_VISUAL_REVIEW_GUIDE.md — Hướng Dẫn Kiểm Tra Trực Quan (`SPIQ` / `CR-07`)
+
+- **Chiến dịch:** `semantic-presentation-integration-and-qualification` (`SPIQ`)
+- **Workspace / Nhánh:** `<worktree_sfi>` · `feat/simulation-first-integration` (gốc `c71febe42c91004e897ad127d5cfeb12d16ba6f7`)
+- **Trạng thái chờ duyệt:** `OWNER_VISUAL_REVIEW_PENDING` · `OWNER_INTEGRATION_APPROVAL_PENDING`
+- **Ngân sách hình ảnh (`CR-07`):** **`11 / 24` PNG**, tổng dung lượng **`2,507,672` bytes (`2.39 MiB <= 20 MiB`)**, `0` console error, `0` page error, `0` request ra ngoài (`external_requests_blocked = 0`).
+
+---
+
+## Bảng Đối Chiếu 11 Trạng Thái `CR-07` Trên Chromium Thật
+
+| STT | Tệp ảnh (`visual/`) | Tiêu chí kiểm tra & Kết quả đo tự động (`SCREENSHOT_MANIFEST.json`) | Điểm Owner cần soi trực tiếp |
+|---|---|---|---|
+| 01 | [`01_official_sample_normalized_contract.png`](visual/01_official_sample_normalized_contract.png) | **Bài mẫu chuẩn hóa `active-windows/2`:** Mở `chop-thiet-dien-ba-diem` (`12` bước) & `chop-mat-cau-ngoai-tiep` qua Student session. `student_pencil_count = 0`, `cutting_plane_retired = true`, WebGL `healthy`. | Thiết diện ngũ giác `MENPF` khép kín sạch không còn mặt cắt tím `(MNP)`; mặt cầu `(S)` gọn sạch không còn 3 mặt phẳng trung trực phụ. |
+| 02 | [`02_step0_and_progressive_build.png`](visual/02_step0_and_progressive_build.png) | **Bước 0 & Dựng tuần tự (`SPIQ_GQ_10`):** Bước 0 chỉ hiện đáy `["K","L","M","N"]` (không lộ đỉnh `P` hay thiết diện); Bước 4 bật `(α)` khi dựng vết cắt; Bước cuối khép `IHEF` và thu hồi `(α)`. | Kiểm tra Bước 0 chỉ có tứ giác đáy, đường cao `PK` chỉ xuất hiện ở Bước 2/10, mặt phẳng `(α)` biến mất hoàn toàn ở Bước 10/10. |
+| 03 | [`03_reversibility_and_random_jump_parity.png`](visual/03_reversibility_and_random_jump_parity.png) | **Tính thuận nghịch & Nhảy bước bất kỳ (`SPIQ_GQ_08`):** Tuần tự `0→5` so với nhảy thẳng `0→5` đạt **`diff_seq_vs_jump_step5 = 0.0`**, tua lùi về Bước 0 đạt **`diff_step0_roundtrip = 0.0`**, `#pa-counter = "Bước 6/10"`. | So khớp 2 ảnh góc dưới-phải và trên-trái: nhãn đỉnh `A', I, J`, mặt phẳng tím `(A'IJ)` và bảng bước trùng khớp từng pixel. |
+| 04 | [`04_an_phu_toggle_and_active_windows.png`](visual/04_an_phu_toggle_and_active_windows.png) | **Công tắc `#chk-aux` (`Hình phụ`) (`SPIQ_GQ_11` Bước 6):** Popover giữ nguyên 8 checkbox chuẩn (không thêm toggle lạ); `diff_aux_toggle = 0.002193`, tắt lại về mặc định **`diff_aux_restore = 0.0`**. | Bên trái (mặc định Học sinh) giấu đường bao `(ABC)`; bên phải bật `#chk-aux` làm lộ `(ABC)` đúng vai trò đường phụ trợ. |
+| 05 | [`05_multi_interval_reactivation.png`](visual/05_multi_interval_reactivation.png) | **Tái kích hoạt đa khoảng `[[3,4],[6,7]]` (`SPIQ_GQ_11` `O_base`):** Hợp đồng `reappear_steps = [6,7]` dưới kiểm định `blocking_valid=True`; `O_base` hiện ở Bước 3 (`true`), ẩn ở Bước 5 (`false`, `diff=0.00146`), hiện lại ở Bước 6 (`true`, `diff=0.00398`). | Quan sát điểm phụ `O` (xanh lá) xuất hiện ở Bước 4/9, biến mất hoàn toàn ở Bước 6/9 (chỉ còn `M`, `Δ`) rồi tái hiện ở Bước 7/9 khi dựng `(α)`. |
+| 06 | [`06_closed_interior_section_polyhedral.png`](visual/06_closed_interior_section_polyhedral.png) | **Thu hồi mặt cắt thiết diện đa diện (`SPIQ_GQ_08`):** `pl_sec` hiện ở Bước 5 khi dựng giao tuyến, ẩn khi `CLOSE_SECTION` ở Bước 9 (`diff = 0.010399`), tua lùi về Bước 5 đạt **`diff_reverse_restore = 0.0`**. | Khối lập phương bước cuối chỉ giữ tam giác thiết diện cam `IJA'`, không còn bóng tím `(A'IJ)` che hình. |
+| 07 | [`07_closed_interior_section_curved.png`](visual/07_closed_interior_section_curved.png) | **Thu hồi mặt cắt thiết diện hình cong (`SPIQ_GQ_17` hình trụ):** Mặt cắt `(α)` dựng giao tuyến tại Bước 3, nhân chứng `OM` tại Bước 4, ẩn sạch `(α)` khi khép hình chữ nhật `csec_1` tại Bước 5 (`diff = 0.026406`, restore **`diff = 0.0`**). | Hình trụ bước cuối chỉ hiển thị thiết diện chữ nhật cam qua dây cung `AB`, không sót mặt cắt tím `(α)` hay trục phụ `OM`. |
+| 08 | [`08_circumsphere_scaffolding_retirement.png`](visual/08_circumsphere_scaffolding_retirement.png) | **Thu hồi dàn giáo mặt cầu ngoại tiếp (`SPIQ_GQ_11`):** Trục `Δ` (Bước 4) và mặt trung trực `(α)` (Bước 6) rút hoàn toàn khi mặt cầu `(S)` hoàn tất ở Bước 8 (`diff = 0.026414`, restore **`diff = 0.0`**). | Mặt cầu ngoại tiếp `V.ABC` ở Bước 9/9 sạch thoáng, chỉ giữ tâm `M` (nổi bật), khối tứ diện và đường tròn lớn/bán kính. |
+| 09 | [`09_student_angle_arcs_and_zero_leak.png`](visual/09_student_angle_arcs_and_zero_leak.png) | **Cung góc Student & Bảo mật không rò đáp án (`SPIQ_GQ_02` + `SPIQ_GQ_05`):** Bỏ `q.value` trên Student projection nhưng vẫn vẽ chuẩn cung góc `∠RMQ` (`angle_line_plane`) & `∠D'ED` (`dihedral_angle`); `0` rò đáp án/ID máy, **`HTTP 403`** cả `/steps/edit` và `/feedback/fb1/approve`. | Nhìn cung xanh lam rõ nét tại `M` (hình trái) và tại `E` trên lăng trụ (hình phải, không có `(α)/d/d'` chồng chữ), giao diện học sinh không hiện đáp án. |
+| 10 | [`10_multi_goal_and_multi_plan_switch.png`](visual/10_multi_goal_and_multi_plan_switch.png) | **Cô lập đa mục tiêu & Chuyển phương án (`SPIQ_GQ_13`):** Phụ trợ Mục tiêu 1 thu hồi trước Mục tiêu 3; chuyển `Cách 1/3 → Cách 2/3 → Cách 1/3` đạt **`diff_plan_roundtrip = 0.0`**. | Khung trái/giữa minh họa cô lập chéo mục tiêu giữa khoảng cách và góc `∠HCA`; khung phải cho thấy bộ chuyển `Cách 2/3` khởi tạo sạch ở `Bước 1/9`. |
+| 11 | [`11_teacher_step_editor_and_premise_guard.png`](visual/11_teacher_step_editor_and_premise_guard.png) | **Teacher Step Editor, Premise Guard & Live Gate (Uvicorn + SQLite thật):** `SM/SA=1/2` (`HTTP 200 committed`, `GEOMETRY_VERIFIED`, `METHOD_EQUIVALENT_VALID`); `SZ` (`HTTP 422 rolled_back`); `SM/SA=1/4` (`HTTP 200 committed`, `EXPLORATORY_PREMISE_MUTATED`, UI chặn ghi đè cảnh gốc); Teacher `promote_to_training=true` **`HTTP 403`**; live `POST /api/analyze` ngoài miền trả `gate_out_of_scope`. | Khung 1 cập nhật tiêu đề Bước 6 kèm nút bút chì Giáo viên; Khung 2 cô lập sửa đổi làm sai giả thiết bằng cảnh báo đỏ; Khung 3 báo lỗi chính xác điểm `Z` chưa xác định. |
+
+---
+
+## Danh Sách Tự Kiểm Cho Owner Trước Khi Phê Duyệt
+
+- [ ] Toàn bộ `11` trạng thái `CR-07` đáp ứng chuẩn trình bày sư phạm trên cả bài mẫu lẫn bài sinh mới.
+- [ ] Góc nhìn, cung góc không gian (`∠RMQ`, `∠D'ED`), ẩn/hiện hình phụ `#chk-aux`, và thu hồi mặt cắt `(MNP)` / `(α)` / `(A'IJ)` đạt chất lượng giảng dạy.
+- [ ] Xác nhận giữ nguyên đóng băng `Rel98`, `AXO_VACL_MODE="off"`, `CACHE_VERSION="166"`, và quyết định bước tích hợp tiếp theo (`OWNER_INTEGRATION_APPROVAL_PENDING`).

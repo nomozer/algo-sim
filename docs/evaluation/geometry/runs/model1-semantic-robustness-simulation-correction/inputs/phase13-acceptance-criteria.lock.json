@@ -1,0 +1,29 @@
+{
+  "schema": "p13-acceptance-criteria-lock/1",
+  "locked_prior_to_single_shot_e2e": true,
+  "candidate_arm": {
+    "arm_id": "Arm_H_P11Q5_F3_bounded_fallback_r2_v10",
+    "model_key": "p11-r2-mixed-q5_k_m",
+    "model_sha256": "c8fdc5b7c70d67228af939cfd9545ff439efcd7dc058b798d256e10b73bd4583",
+    "wire_format": "bounded_fallback_r2_v10",
+    "recovery_mode": "same_model_bounded",
+    "runtime_profile": "p4"
+  },
+  "comparator_arm": {
+    "arm_id": "Arm_D_AxoV10R_P8S_hybrid",
+    "model_key": "qwen3-0.6b-axo-v10r-q4_k_m",
+    "model_sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844",
+    "wire_format": "compact_tuple_v10",
+    "recovery_mode": "same_model_bounded",
+    "runtime_profile": "p4"
+  },
+  "dataset_lock_sha256": "a74fdd9d5975b2ad23624df176763054a9be7c82e064a69b538a50ad83f9f236",
+  "acceptance_criteria": {
+    "wrong_served_on_negative_max": 0,
+    "all_http_200_required": true,
+    "webgl_and_steps_on_served_min_rate": 1.0,
+    "non_inferior_to_arm_d_overall_and_slm_subset": true,
+    "leaked_llama_workers_max": 0,
+    "external_network_requests_max": 0
+  }
+}

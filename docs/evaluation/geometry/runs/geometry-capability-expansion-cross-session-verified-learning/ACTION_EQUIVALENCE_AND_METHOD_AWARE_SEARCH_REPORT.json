@@ -1,0 +1,299 @@
+{
+  "schema_version": "gce-action-equivalence-method-search/1",
+  "generated_at_utc": "2026-12-04T14:14:23.982367+00:00",
+  "p75_70_adjudication": {
+    "case_id": "P75_70_m0_regtri_vol",
+    "exact_answer": "18a³√2",
+    "candidate_cap": 600,
+    "by_engine": {
+      "optimized": {
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "expanded_states": 148,
+        "candidate_operators_evaluated": 600,
+        "action_equivalence_pruned": 0,
+        "partial_order_pruned": 0,
+        "duplicate_plan_verifications_skipped": 0,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answer": "18a³√2",
+            "method_family": "direct_projection_or_formula",
+            "vs_plan1_v2": "PRIMARY",
+            "vs_plan2_v2": null,
+            "uncached_l0_l4_passed": true
+          }
+        ]
+      },
+      "optimized-s2": {
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "expanded_states": 129,
+        "candidate_operators_evaluated": 357,
+        "action_equivalence_pruned": 0,
+        "partial_order_pruned": 0,
+        "duplicate_plan_verifications_skipped": 3,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answer": "18a³√2",
+            "method_family": "direct_projection_or_formula",
+            "vs_plan1_v2": "PRIMARY",
+            "vs_plan2_v2": null,
+            "uncached_l0_l4_passed": true
+          },
+          {
+            "plan_rank": 2,
+            "answer": "18a³√2",
+            "method_family": "two_intersecting_lines_perp_plane",
+            "vs_plan1_v2": "GENUINELY_DISTINCT_METHOD",
+            "vs_plan2_v2": null,
+            "uncached_l0_l4_passed": true
+          },
+          {
+            "plan_rank": 3,
+            "answer": "18a³√2",
+            "method_family": "two_intersecting_lines_perp_plane",
+            "vs_plan1_v2": "GENUINELY_DISTINCT_METHOD",
+            "vs_plan2_v2": "EQUIVALENT_AUXILIARY_PERMUTATION",
+            "uncached_l0_l4_passed": true
+          }
+        ]
+      },
+      "optimized-deep-prereq-certified": {
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "expanded_states": 148,
+        "candidate_operators_evaluated": 600,
+        "action_equivalence_pruned": 0,
+        "partial_order_pruned": 0,
+        "duplicate_plan_verifications_skipped": 0,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answer": "18a³√2",
+            "method_family": "direct_projection_or_formula",
+            "vs_plan1_v2": "PRIMARY",
+            "vs_plan2_v2": null,
+            "uncached_l0_l4_passed": true
+          }
+        ]
+      },
+      "optimized-s2-deep-prereq-certified": {
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "expanded_states": 114,
+        "candidate_operators_evaluated": 309,
+        "action_equivalence_pruned": 20,
+        "partial_order_pruned": 0,
+        "duplicate_plan_verifications_skipped": 3,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answer": "18a³√2",
+            "method_family": "direct_projection_or_formula",
+            "vs_plan1_v2": "PRIMARY",
+            "vs_plan2_v2": null,
+            "uncached_l0_l4_passed": true
+          },
+          {
+            "plan_rank": 2,
+            "answer": "18a³√2",
+            "method_family": "two_intersecting_lines_perp_plane",
+            "vs_plan1_v2": "GENUINELY_DISTINCT_METHOD",
+            "vs_plan2_v2": null,
+            "uncached_l0_l4_passed": true
+          },
+          {
+            "plan_rank": 3,
+            "answer": "18a³√2",
+            "method_family": "two_intersecting_lines_perp_plane",
+            "vs_plan1_v2": "GENUINELY_DISTINCT_METHOD",
+            "vs_plan2_v2": "EQUIVALENT_AUXILIARY_PERMUTATION",
+            "uncached_l0_l4_passed": true
+          }
+        ]
+      },
+      "optimized-s2-deep-prereq-certified+POR": {
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "expanded_states": 117,
+        "candidate_operators_evaluated": 318,
+        "action_equivalence_pruned": 20,
+        "partial_order_pruned": 3,
+        "duplicate_plan_verifications_skipped": 3,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "answer": "18a³√2",
+            "method_family": "direct_projection_or_formula",
+            "vs_plan1_v2": "PRIMARY",
+            "vs_plan2_v2": null,
+            "uncached_l0_l4_passed": true
+          },
+          {
+            "plan_rank": 2,
+            "answer": "18a³√2",
+            "method_family": "two_intersecting_lines_perp_plane",
+            "vs_plan1_v2": "GENUINELY_DISTINCT_METHOD",
+            "vs_plan2_v2": null,
+            "uncached_l0_l4_passed": true
+          },
+          {
+            "plan_rank": 3,
+            "answer": "18a³√2",
+            "method_family": "two_intersecting_lines_perp_plane",
+            "vs_plan1_v2": "GENUINELY_DISTINCT_METHOD",
+            "vs_plan2_v2": "EQUIVALENT_AUXILIARY_PERMUTATION",
+            "uncached_l0_l4_passed": true
+          }
+        ]
+      }
+    },
+    "adjudication": "optimized-s2-deep-prereq-certified closes P75_70 under the exact 600-op cap (309 ops vs 600 cap exhaustion), returning 3 all-verified plans (2 genuinely distinct mathematical families: direct projection vs two-intersecting-lines perp plane, with plans 2 & 3 being EQUIVALENT_AUXILIARY_PERMUTATION symmetric base-edge projections)."
+  },
+  "prospective_75_ablations": {
+    "1_certified_deep_prereq": {
+      "total_cases": 75,
+      "positive_solved": 75,
+      "positive_total": 75,
+      "negative_refused": 0,
+      "negative_total": 0,
+      "plans_valid_total": 160,
+      "plans_lost_cases": [],
+      "distinct_v2_method_losses": [],
+      "cases_with_multiple_distinct_v2": 47,
+      "distinct_methods_v2_sum": 152,
+      "positive_attempt_mean_expanded": 26.013,
+      "total_candidate_evaluations": 4259,
+      "negative_mean_expanded": 0.0,
+      "all_input_mean_expanded": 26.0133
+    },
+    "2_s2_certified_deep_prereq": {
+      "total_cases": 75,
+      "positive_solved": 75,
+      "positive_total": 75,
+      "negative_refused": 0,
+      "negative_total": 0,
+      "plans_valid_total": 162,
+      "plans_lost_cases": [],
+      "distinct_v2_method_losses": [],
+      "cases_with_multiple_distinct_v2": 48,
+      "distinct_methods_v2_sum": 153,
+      "positive_attempt_mean_expanded": 26.693,
+      "total_candidate_evaluations": 3947,
+      "negative_mean_expanded": 0.0,
+      "all_input_mean_expanded": 26.6933
+    },
+    "3_s2_certified_plus_POR": {
+      "total_cases": 75,
+      "positive_solved": 73,
+      "positive_total": 75,
+      "negative_refused": 0,
+      "negative_total": 0,
+      "plans_valid_total": 157,
+      "plans_lost_cases": [
+        {
+          "case_id": "P75_63_nb_cuboid_two_mids_skew",
+          "baseline_plans": 3,
+          "candidate_plans": 0
+        },
+        {
+          "case_id": "P75_73_po_cuboid_dpl_mid",
+          "baseline_plans": 2,
+          "candidate_plans": 0
+        }
+      ],
+      "distinct_v2_method_losses": [],
+      "cases_with_multiple_distinct_v2": 46,
+      "distinct_methods_v2_sum": 148,
+      "positive_attempt_mean_expanded": 26.533,
+      "total_candidate_evaluations": 3922,
+      "negative_mean_expanded": 0.0,
+      "all_input_mean_expanded": 26.5333
+    },
+    "4_s2_certified_plus_novelty": {
+      "total_cases": 75,
+      "positive_solved": 75,
+      "positive_total": 75,
+      "negative_refused": 0,
+      "negative_total": 0,
+      "plans_valid_total": 162,
+      "plans_lost_cases": [],
+      "distinct_v2_method_losses": [],
+      "cases_with_multiple_distinct_v2": 48,
+      "distinct_methods_v2_sum": 153,
+      "positive_attempt_mean_expanded": 26.493,
+      "total_candidate_evaluations": 4038,
+      "negative_mean_expanded": 0.0,
+      "all_input_mean_expanded": 26.4933
+    }
+  },
+  "holdout_150_ablations": {
+    "1_certified_deep_prereq": {
+      "total_cases": 150,
+      "positive_solved": 120,
+      "positive_total": 120,
+      "negative_refused": 30,
+      "negative_total": 30,
+      "plans_valid_total": 236,
+      "plans_lost_cases": [],
+      "distinct_v2_method_losses": [],
+      "cases_with_multiple_distinct_v2": 68,
+      "distinct_methods_v2_sum": 236,
+      "positive_attempt_mean_expanded": 16.917,
+      "total_candidate_evaluations": 3196,
+      "negative_mean_expanded": 0.7,
+      "all_input_mean_expanded": 13.6733
+    },
+    "2_s2_certified_deep_prereq": {
+      "total_cases": 150,
+      "positive_solved": 120,
+      "positive_total": 120,
+      "negative_refused": 30,
+      "negative_total": 30,
+      "plans_valid_total": 236,
+      "plans_lost_cases": [],
+      "distinct_v2_method_losses": [],
+      "cases_with_multiple_distinct_v2": 68,
+      "distinct_methods_v2_sum": 236,
+      "positive_attempt_mean_expanded": 17.017,
+      "total_candidate_evaluations": 3229,
+      "negative_mean_expanded": 0.7,
+      "all_input_mean_expanded": 13.7533
+    },
+    "3_s2_certified_plus_POR": {
+      "total_cases": 150,
+      "positive_solved": 120,
+      "positive_total": 120,
+      "negative_refused": 30,
+      "negative_total": 30,
+      "plans_valid_total": 236,
+      "plans_lost_cases": [],
+      "distinct_v2_method_losses": [],
+      "cases_with_multiple_distinct_v2": 68,
+      "distinct_methods_v2_sum": 236,
+      "positive_attempt_mean_expanded": 17.017,
+      "total_candidate_evaluations": 3153,
+      "negative_mean_expanded": 0.7,
+      "all_input_mean_expanded": 13.7533
+    },
+    "4_s2_certified_plus_novelty": {
+      "total_cases": 150,
+      "positive_solved": 120,
+      "positive_total": 120,
+      "negative_refused": 30,
+      "negative_total": 30,
+      "plans_valid_total": 236,
+      "plans_lost_cases": [],
+      "distinct_v2_method_losses": [],
+      "cases_with_multiple_distinct_v2": 68,
+      "distinct_methods_v2_sum": 236,
+      "positive_attempt_mean_expanded": 17.325,
+      "total_candidate_evaluations": 3226,
+      "negative_mean_expanded": 0.7,
+      "all_input_mean_expanded": 14
+    }
+  },
+  "verdict": "ACTION_EQUIVALENCE_AND_P75_70_CLOSURE_VERIFIED"
+}

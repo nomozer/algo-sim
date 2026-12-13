@@ -1,0 +1,362 @@
+{
+  "schema_version": "ecq-independent-qualification-cohort/1",
+  "generated_at_utc": "2026-12-06T11:10:16.371428+00:00",
+  "total_cases": 32,
+  "positive_cases": 28,
+  "negative_cases": 4,
+  "zero_overlap_verified": true,
+  "historical_ids_checked": 624,
+  "historical_text_hashes_checked": 382,
+  "holdout69_checked_via_sha256_only": true,
+  "overlap_ids": [],
+  "overlap_text_hashes": [],
+  "cases": [
+    {
+      "case_id": "ECQ_IQ_PYR_01",
+      "cohort": "ECQ_PYRAMID",
+      "expected_positive": true,
+      "expected_bridge_refusal": false,
+      "bridge_accepted": true,
+      "problem_text_sha256": "f5b3e366fb699869f82cabdc34bce9c62b7c4e53db6deafa7f4a3f91ec4430e3",
+      "goal_kinds": [
+        "distance_point_plane"
+      ]
+    },
+    {
+      "case_id": "ECQ_IQ_PYR_02",
+      "cohort": "ECQ_PYRAMID",
+      "expected_positive": true,
+      "expected_bridge_refusal": false,
+      "bridge_accepted": true,
+      "problem_text_sha256": "235943230a3da284bbc3438116257344cfccc913600e60239bc8fcabe4ba91f2",
+      "goal_kinds": [
+        "angle_line_plane"
+      ]
+    },
+    {
+      "case_id": "ECQ_IQ_PYR_03",
+      "cohort": "ECQ_PYRAMID",
+      "expected_positive": true,
+      "expected_bridge_refusal": false,
+      "bridge_accepted": true,
+      "problem_text_sha256": "649178ba47e5367b69ea310966411da1c79fbd22a87ce669112bf7b4b186ff5a",
+      "goal_kinds": [
+        "angle_plane_plane"
+      ]
+    },
+    {
+      "case_id": "ECQ_IQ_PYR_04",
+      "cohort": "ECQ_PYRAMID",
+      "expected_positive": true,
+      "expected_bridge_refusal": false,
+      "bridge_accepted": true,
+      "problem_text_sha256": "ecae28217a402489d03ccf4a6be6e5b051879ddd901f47884651ec6fffc1ef7f",
+      "goal_kinds": [
+        "distance_skew_lines"
+      ]
+    },
+    {
+      "case_id": "ECQ_IQ_PYR_05",
+      "cohort": "ECQ_PYRAMID",
+      "expected_positive": true,
+      "expected_bridge_refusal": false,
+      "bridge_accepted": true,
+      "problem_text_sha256": "3e4ec3200e45d6a62e43eea9dcf370a9bdd967bded1432628fc63fe4aa0fd42d",
+      "goal_kinds": [
+        "circumscribed_sphere_radius"
+      ]
+    },
+    {
+      "case_id": "ECQ_IQ_PYR_06",
+      "cohort": "ECQ_PYRAMID",
+      "expected_positive": true,
+      "expected_bridge_refusal": false,
+      "bridge_accepted": true,
+      "problem_text_sha256": "1784702257af7b0468eac79be524923458f825d3877f711fe4cfd9e4357c2e8f",
+      "goal_kinds": [
+        "distance_point_plane",
+        "solid_volume"
+      ]
+    },
+    {
+      "case_id": "ECQ_IQ_TRI_01",
+      "cohort": "ECQ_TETRA",
+      "expected_positive": true,
+      "expected_bridge_refusal": false,
+      "bridge_accepted": true,
+      "problem_text_sha256": "b6ab7de531ebcb914ac33584f6fee7dab82e82c9e26968d0e77ccc7ebf70c59b",
+      "goal_kinds": [
+        "distance_point_plane"
+      ]
+    },
+    {
+      "case_id": "ECQ_IQ_TRI_02",
+      "cohort": "ECQ_TETRA",
+      "expected_positive": true,
+      "expected_bridge_refusal": false,
+      "bridge_accepted": true,
+      "problem_text_sha256": "872044410a4f3e3c71f6645e8618b9fe9b71ddb707b5f40a10084e3c6e65d557",
+      "goal_kinds": [
+        "solid_volume"
+      ]
+    },
+    {
+      "case_id": "ECQ_IQ_TRI_03",
+      "cohort": "ECQ_TETRA",
+      "expected_positive": true,
+      "expected_bridge_refusal": false,
+      "bridge_accepted": true,
+      "problem_text_sha256": "a840c636348605869e565216b127c9ca110963c51b9c334e83321e3642d92cf2",
+      "goal_kinds": [
+        "angle_line_plane"
+      ]
+    },
+    {
+      "case_id": "ECQ_IQ_TRI_04",
+      "cohort": "ECQ_TETRA",
+      "expected_positive": true,
+      "expected_bridge_refusal": false,
+      "bridge_accepted": true,
+      "problem_text_sha256": "e8aad4fa60e5f2fb9926eae0f968dea7b275e580721f6af8646b5ecdad40ffdd",
+      "goal_kinds": [
+        "circumscribed_sphere_radius"
+      ]
+    },
+    {
+      "case_id": "ECQ_IQ_TRI_05",
+      "cohort": "ECQ_TETRA",
+      "expected_positive": true,
+      "expected_bridge_refusal": false,
+      "bridge_accepted": true,
+      "problem_text_sha256": "ea882bed486aa24feffc161401926e8b5b19453f0e67562e86c03e71c5f59134",
+      "goal_kinds": [
+        "distance_skew_lines"
+      ]
+    },
+    {
+      "case_id": "ECQ_IQ_PRI_01",
+      "cohort": "ECQ_PRISM",
+      "expected_positive": true,
+      "expected_bridge_refusal": false,
+      "bridge_accepted": true,
+      "problem_text_sha256": "1077024d9c83a704fb05fe1ff6a1d2ce55e452f472b458680bbe0cc79f87befc",
+      "goal_kinds": [
+        "distance_point_plane"
+      ]
+    },
+    {
+      "case_id": "ECQ_IQ_PRI_02",
+      "cohort": "ECQ_PRISM",
+      "expected_positive": true,
+      "expected_bridge_refusal": false,
+      "bridge_accepted": true,
+      "problem_text_sha256": "a849036b251ec10aec9febfcc052c6e699c5917c6d3f0730ae43b620af7fe638",
+      "goal_kinds": [
+        "segment_length"
+      ]
+    },
+    {
+      "case_id": "ECQ_IQ_PRI_03",
+      "cohort": "ECQ_PRISM",
+      "expected_positive": true,
+      "expected_bridge_refusal": false,
+      "bridge_accepted": true,
+      "problem_text_sha256": "a822e6c75682f8be18626024417c451e71ad0057bb7d10cd8536ebd13fb0db61",
+      "goal_kinds": [
+        "distance_planes"
+      ]
+    },
+    {
+      "case_id": "ECQ_IQ_PRI_04",
+      "cohort": "ECQ_PRISM",
+      "expected_positive": true,
+      "expected_bridge_refusal": false,
+      "bridge_accepted": true,
+      "problem_text_sha256": "55b8204799849124b0047dc126c5450c68785443c0372c696686d4d91d279218",
+      "goal_kinds": [
+        "solid_volume"
+      ]
+    },
+    {
+      "case_id": "ECQ_IQ_PRI_05",
+      "cohort": "ECQ_PRISM",
+      "expected_positive": true,
+      "expected_bridge_refusal": false,
+      "bridge_accepted": true,
+      "problem_text_sha256": "490008c858c59518d8f7e31c9e34da2d0e7f5f3d51c2928bd053abce5b36cd3a",
+      "goal_kinds": [
+        "angle_plane_plane"
+      ]
+    },
+    {
+      "case_id": "ECQ_IQ_PRI_06",
+      "cohort": "ECQ_PRISM",
+      "expected_positive": true,
+      "expected_bridge_refusal": false,
+      "bridge_accepted": true,
+      "problem_text_sha256": "a172a65e80e5ad463e9044f5eb8c98ef08bd2242ab5e857124861374618034c6",
+      "goal_kinds": [
+        "solid_volume",
+        "angle_line_plane"
+      ]
+    },
+    {
+      "case_id": "ECQ_IQ_SEC_01",
+      "cohort": "ECQ_SECTION",
+      "expected_positive": true,
+      "expected_bridge_refusal": false,
+      "bridge_accepted": true,
+      "problem_text_sha256": "2b50934dcd544a61d399b1c4bce03f7abd53dd17c43a72b2710405a1eab97d5f",
+      "goal_kinds": [
+        "section_area"
+      ]
+    },
+    {
+      "case_id": "ECQ_IQ_SEC_02",
+      "cohort": "ECQ_SECTION",
+      "expected_positive": true,
+      "expected_bridge_refusal": false,
+      "bridge_accepted": true,
+      "problem_text_sha256": "f3ea83cf43ab952010cccea2193be424511166bfb7410b0e2e932b04ac10d1ca",
+      "goal_kinds": [
+        "section_area"
+      ]
+    },
+    {
+      "case_id": "ECQ_IQ_SEC_03",
+      "cohort": "ECQ_DERIVED",
+      "expected_positive": true,
+      "expected_bridge_refusal": false,
+      "bridge_accepted": true,
+      "problem_text_sha256": "36f29875a890184856a206ba0a076605fe873e6d009a1fd53f0166f93419906c",
+      "goal_kinds": [
+        "distance_point_plane"
+      ]
+    },
+    {
+      "case_id": "ECQ_IQ_SEC_04",
+      "cohort": "ECQ_DERIVED",
+      "expected_positive": true,
+      "expected_bridge_refusal": false,
+      "bridge_accepted": true,
+      "problem_text_sha256": "f6dcdc6f9915cd801d8ccd2b75d21346bcaee49f07e779ac2b7302ca06147090",
+      "goal_kinds": [
+        "distance_point_line"
+      ]
+    },
+    {
+      "case_id": "ECQ_IQ_SEC_05",
+      "cohort": "ECQ_DERIVED",
+      "expected_positive": true,
+      "expected_bridge_refusal": false,
+      "bridge_accepted": true,
+      "problem_text_sha256": "e6d66bfe3e6f32060a28980bc8699a4a05d30d48b7faee4a74efa0c49ee8e372",
+      "goal_kinds": [
+        "distance_point_plane"
+      ]
+    },
+    {
+      "case_id": "ECQ_IQ_SEC_06",
+      "cohort": "ECQ_DERIVED",
+      "expected_positive": true,
+      "expected_bridge_refusal": false,
+      "bridge_accepted": true,
+      "problem_text_sha256": "384879828db64afa5dabb800c27b6caa49119f84740044af0e15457fa960eb4d",
+      "goal_kinds": [
+        "polygon_area"
+      ]
+    },
+    {
+      "case_id": "ECQ_IQ_CURV_01",
+      "cohort": "ECQ_CURVED",
+      "expected_positive": true,
+      "expected_bridge_refusal": false,
+      "bridge_accepted": true,
+      "problem_text_sha256": "bee33ab7388313c7b2fc4b4f94477b24f54113c3c9d7946d7470214c26ad7418",
+      "goal_kinds": [
+        "curved_solid_volume"
+      ]
+    },
+    {
+      "case_id": "ECQ_IQ_CURV_02",
+      "cohort": "ECQ_CURVED",
+      "expected_positive": true,
+      "expected_bridge_refusal": false,
+      "bridge_accepted": true,
+      "problem_text_sha256": "3afc08f770ca54d525a027c217064f8a24bb93cc7a3fce57ef232ebeac95faef",
+      "goal_kinds": [
+        "curved_section_area"
+      ]
+    },
+    {
+      "case_id": "ECQ_IQ_CURV_03",
+      "cohort": "ECQ_CURVED",
+      "expected_positive": true,
+      "expected_bridge_refusal": false,
+      "bridge_accepted": true,
+      "problem_text_sha256": "101a892a890a7e4a36fa1c6d6b15808eec518e2f4ff57ec930aff86c11120831",
+      "goal_kinds": [
+        "sphere_plane_section_radius"
+      ]
+    },
+    {
+      "case_id": "ECQ_IQ_CURV_04",
+      "cohort": "ECQ_CURVED",
+      "expected_positive": true,
+      "expected_bridge_refusal": false,
+      "bridge_accepted": true,
+      "problem_text_sha256": "b9faaa4016eae9a618918fd9eec632aee167d926dc8faaa149f0734f9a953bbe",
+      "goal_kinds": [
+        "curved_section_area"
+      ]
+    },
+    {
+      "case_id": "ECQ_IQ_CURV_05",
+      "cohort": "ECQ_CURVED",
+      "expected_positive": true,
+      "expected_bridge_refusal": false,
+      "bridge_accepted": true,
+      "problem_text_sha256": "f4c681fc5d280dd20fcba264150c0763cc56edfa53bbabe526fa443d78392f1c",
+      "goal_kinds": [
+        "curved_solid_volume"
+      ]
+    },
+    {
+      "case_id": "ECQ_IQ_NEG_01_NO_INTERSECT",
+      "cohort": "ECQ_NEG_BOUNDARY",
+      "expected_positive": false,
+      "expected_bridge_refusal": true,
+      "bridge_accepted": false,
+      "problem_text_sha256": "9b8449af28402d33d5078a61602b587c1a6a586778e53b3deb7b99e8e75ac8e1",
+      "goal_kinds": []
+    },
+    {
+      "case_id": "ECQ_IQ_NEG_02_MISSING_HEIGHT",
+      "cohort": "ECQ_NEG_BOUNDARY",
+      "expected_positive": false,
+      "expected_bridge_refusal": true,
+      "bridge_accepted": false,
+      "problem_text_sha256": "d17d3d8b4894a3c9656aafb79ca48b22b8be196e3ba7c8c137a0b551b9d90fe6",
+      "goal_kinds": []
+    },
+    {
+      "case_id": "ECQ_IQ_NEG_03_ZERO_RADIUS",
+      "cohort": "ECQ_NEG_BOUNDARY",
+      "expected_positive": false,
+      "expected_bridge_refusal": true,
+      "bridge_accepted": false,
+      "problem_text_sha256": "c29d4c398fda186ab70d2167a223911c46a802451c809d0a54d2c1eb21bcdc7b",
+      "goal_kinds": []
+    },
+    {
+      "case_id": "ECQ_IQ_NEG_04_OUTSIDE_CONE",
+      "cohort": "ECQ_NEG_BOUNDARY",
+      "expected_positive": false,
+      "expected_bridge_refusal": true,
+      "bridge_accepted": false,
+      "problem_text_sha256": "1fcfc571e49c89cc8e82bf1cc7ab51968299dc11e30c5bfe8d4f5e1a812686b1",
+      "goal_kinds": []
+    }
+  ],
+  "cohort_sha256": "0b351385cee3b0184e89dd43a54fad5f7770ac6e1c3b08943c9aec2690544890"
+}

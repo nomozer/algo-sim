@@ -1,0 +1,2057 @@
+{
+  "schema_version": "cross-session-contract-compatibility/2",
+  "generated_at_utc": "2026-12-03T15:26:25.211828+00:00",
+  "git_ownership_audit": {
+    "MAIN": {
+      "path": "D:\\Documents\\projects\\algo-sim",
+      "branch": "main",
+      "head": "753745ebfba4bd09d0d09c0a9ae6b91e45329b0c",
+      "dirty_count": 86,
+      "backend_app_changed_since_c166": [
+        "backend/app/accounts/router.py",
+        "backend/app/accounts/service.py",
+        "backend/app/library/__init__.py",
+        "backend/app/library/catalog.py",
+        "backend/app/library/router.py",
+        "backend/app/library/service.py",
+        "backend/app/main.py",
+        "backend/app/persistence/classroom_models.py",
+        "backend/app/persistence/db.py",
+        "backend/app/persistence/library_models.py",
+        "backend/app/sharing/router.py",
+        "backend/app/sharing/service.py",
+        "backend/app/sharing/snapshot.py"
+      ],
+      "all_files_changed_since_c166_count": 102
+    },
+    "SS1_WT": {
+      "path": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\model1-development-optimization",
+      "branch": "feat/model1-development-optimization",
+      "head": "9a7fa854978cf1dd5d4150bd39315b1e4947e19a",
+      "dirty_count": 2,
+      "backend_app_changed_since_c166": [
+        "backend/app/ai/adaptive_input_router.py",
+        "backend/app/ai/local_slm_extractor.py",
+        "backend/app/ai/local_slm_runtime.py",
+        "backend/app/ai/slm_verified_normalizer.py"
+      ],
+      "all_files_changed_since_c166_count": 29
+    },
+    "SS2_WT": {
+      "path": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\geometry-model2-development",
+      "branch": "feat/geometry-model2-development",
+      "head": "fa53d59348080e6cf3cd6879925d36db3f2c45ab",
+      "dirty_count": 5,
+      "backend_app_changed_since_c166": [
+        "backend/app/simulation/construction/answer_equivalence.py",
+        "backend/app/simulation/construction/bridge.py",
+        "backend/app/simulation/construction/graph.py",
+        "backend/app/simulation/construction/integration.py",
+        "backend/app/simulation/construction/objects.py",
+        "backend/app/simulation/construction/operators.py",
+        "backend/app/simulation/construction/planner.py",
+        "backend/app/simulation/construction/policy.py",
+        "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-ms-v1-candidate.json",
+        "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-v6-candidate.json",
+        "backend/app/simulation/construction/presentation_adapter.py",
+        "backend/app/simulation/construction/state.py",
+        "backend/app/simulation/construction/verifier.py"
+      ],
+      "all_files_changed_since_c166_count": 133
+    },
+    "app_file_overlap_ss1_vs_ss2": [],
+    "app_file_overlap_main_vs_ss2": []
+  },
+  "cache_identity_audit": {
+    "cache_version": "166",
+    "route_d_cache_policy_default": "166:route-d:dyn:3e9d4e050e75",
+    "ss2_semantic_env_hash": "e47b13a2da5acda475f5abbfe8fb825956b01614997d909098d4d965423f6521",
+    "ss1_semantic_env_hash": "73c110dc260fea48765851709e6914a2b82c02127f0a0aeb3c97dfa61e80dcfc",
+    "ss1_vs_ss2_lock_component_diff": {
+      "analyze_schema": {
+        "ss1": "db5766412e45d974b5966ab7cef3d7d630f94595d8890ad776e3d9d7e1f74f9e",
+        "ss2": "db5766412e45d974b5966ab7cef3d7d630f94595d8890ad776e3d9d7e1f74f9e",
+        "identical": true
+      },
+      "capability": {
+        "ss1": "f1518bb80fe7434208427019ec20c8d8991d886ac5cd3c3ff54732633e2b5f50",
+        "ss2": "f1518bb80fe7434208427019ec20c8d8991d886ac5cd3c3ff54732633e2b5f50",
+        "identical": true
+      },
+      "dynamic_construction_surface": {
+        "ss1": "98aef82d362b8dd9808fde6e97a76e4287605b7248ae5827548536795edb0e7c",
+        "ss2": "98aef82d362b8dd9808fde6e97a76e4287605b7248ae5827548536795edb0e7c",
+        "identical": true
+      },
+      "grammar_card": {
+        "ss1": "fb2b54383009021f1e176f027de9f9583d1168d53af8b0f8da79043276d6d748",
+        "ss2": "fb2b54383009021f1e176f027de9f9583d1168d53af8b0f8da79043276d6d748",
+        "identical": true
+      },
+      "hybrid_route_surface": {
+        "ss1": "217ca6bd5ad5ea14f6a76791dad1e8945e1080fc875154f9581a22fa65a218a4",
+        "ss2": "46ed973b581e031c681e54ddfdc48f098c946561076677437b3b11e35005d293",
+        "identical": false
+      },
+      "model1_semantic_fingerprint": {
+        "ss1": "f98fc4215f8009fbe9b567586a9bee138cdcf9add6c426b4f25d7e57d691803b",
+        "ss2": "fedaa866af9e18404c92d1dad7eb924c930a589026c64b6f475ca2f28d965cfe",
+        "identical": false
+      },
+      "prompts": {
+        "ss1": "cb272862541ae2dcdeb4ede7535c4b36f14e6abc739321ff32ae60fea592a385",
+        "ss2": "cb272862541ae2dcdeb4ede7535c4b36f14e6abc739321ff32ae60fea592a385",
+        "identical": true
+      },
+      "synthesis_schema": {
+        "ss1": "7c7b180dd48ce2655a04ea879bf098a85e807bb0f625b6a0052fecd2641962f4",
+        "ss2": "7c7b180dd48ce2655a04ea879bf098a85e807bb0f625b6a0052fecd2641962f4",
+        "identical": true
+      },
+      "typed_fact_next_surface": {
+        "ss1": "958f0a2f68a412a4bb1cb5c9c190d295c23ec04e6594d479f84fbb36bb72adc2",
+        "ss2": "958f0a2f68a412a4bb1cb5c9c190d295c23ec04e6594d479f84fbb36bb72adc2",
+        "identical": true
+      }
+    },
+    "default_v5_parity_suffix_identical": true,
+    "distinct_cache_namespaces_across_profiles": true,
+    "cache_suffixes": {
+      "off": ":dyn:e1e87a63ca1b",
+      "default_unset_v5": ":dyn:3e9d4e050e75",
+      "explicit_v5_shipped": ":dyn:3e9d4e050e75",
+      "ms_v1_scoped": ":dyn:ffa7f736eae3",
+      "domain_aware_93d_scoped_cap8": ":dyn:1b23b9d83172",
+      "invalid_profile": ":dyn:b69d860d053c"
+    },
+    "coordinated_relock_required_at_ss1_ss2_merge": true
+  },
+  "shared_registry_operator_audit": {
+    "registry_version": "geometry-functions/33",
+    "registry_py_registered_count": 64,
+    "new_dynamic_operators": {
+      "op.sphere_plane_intersection": {
+        "in_registry_mapping": false,
+        "present_in_registry_py_source": false
+      },
+      "op.sphere_plane_tangency": {
+        "in_registry_mapping": false,
+        "present_in_registry_py_source": false
+      },
+      "op.curved_solid_plane_section": {
+        "in_registry_mapping": false,
+        "present_in_registry_py_source": false
+      },
+      "op.inscribed_sphere_polyhedron": {
+        "in_registry_mapping": false,
+        "present_in_registry_py_source": false
+      }
+    },
+    "any_registered_in_shared_registry": false,
+    "integration_note": "All 4 dynamic construction operators (`op.sphere_plane_intersection`, `op.sphere_plane_tangency`, `op.curved_solid_plane_section`, `op.inscribed_sphere_polyhedron`) remain exclusively in Session 2 `construction/operators.py` and `construction/policy.py` and are NOT registered in shared `registry.py`."
+  },
+  "product_route_compatibility": {
+    "solvable_cases_tested": 7,
+    "refusal_cases_tested": 5,
+    "all_solvable_attached_and_equivalent": true,
+    "all_refusals_untouched": true,
+    "authority_answers_invariant": true,
+    "fault_profiles_fallback_to_m0_identical": true,
+    "matrix": {
+      "off": [
+        {
+          "case_id": "S1-01",
+          "kind": "solvable",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "a√6/3"
+          },
+          "dc_attached": true,
+          "answer_agreement": "EQUIVALENT",
+          "plans_count": 3,
+          "plan_answers": [
+            "a√6/3",
+            "a√6/3",
+            "a√6/3"
+          ],
+          "m2_profile": null,
+          "m2_loaded": null,
+          "m2_load_failure": null,
+          "m2_fallback_classification": null,
+          "m2_policy_calls": null
+        },
+        {
+          "case_id": "S1-02",
+          "kind": "solvable",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "a√6"
+          },
+          "dc_attached": true,
+          "answer_agreement": "EQUIVALENT",
+          "plans_count": 3,
+          "plan_answers": [
+            "a√6",
+            "a√6",
+            "a√6"
+          ],
+          "m2_profile": null,
+          "m2_loaded": null,
+          "m2_load_failure": null,
+          "m2_fallback_classification": null,
+          "m2_policy_calls": null
+        },
+        {
+          "case_id": "S1-03",
+          "kind": "solvable",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "a√21/7"
+          },
+          "dc_attached": true,
+          "answer_agreement": "EQUIVALENT",
+          "plans_count": 1,
+          "plan_answers": [
+            "a√21/7"
+          ],
+          "m2_profile": null,
+          "m2_loaded": null,
+          "m2_load_failure": null,
+          "m2_fallback_classification": null,
+          "m2_policy_calls": null
+        },
+        {
+          "case_id": "S1-04",
+          "kind": "solvable",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "2a√5/5"
+          },
+          "dc_attached": true,
+          "answer_agreement": "EQUIVALENT",
+          "plans_count": 1,
+          "plan_answers": [
+            "2a√5/5"
+          ],
+          "m2_profile": null,
+          "m2_loaded": null,
+          "m2_load_failure": null,
+          "m2_fallback_classification": null,
+          "m2_policy_calls": null
+        },
+        {
+          "case_id": "S1-05",
+          "kind": "solvable",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "2a/3"
+          },
+          "dc_attached": true,
+          "answer_agreement": "EQUIVALENT",
+          "plans_count": 1,
+          "plan_answers": [
+            "2a/3"
+          ],
+          "m2_profile": null,
+          "m2_loaded": null,
+          "m2_load_failure": null,
+          "m2_fallback_classification": null,
+          "m2_policy_calls": null
+        },
+        {
+          "case_id": "S1-06",
+          "kind": "solvable",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "a√2/4"
+          },
+          "dc_attached": true,
+          "answer_agreement": "EQUIVALENT",
+          "plans_count": 2,
+          "plan_answers": [
+            "a√2/4",
+            "a√2/4"
+          ],
+          "m2_profile": null,
+          "m2_loaded": null,
+          "m2_load_failure": null,
+          "m2_fallback_classification": null,
+          "m2_policy_calls": null
+        },
+        {
+          "case_id": "P3G11_MG",
+          "kind": "solvable_multigoal",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q2": "2√6/3",
+            "q1": "2√2/3"
+          },
+          "dc_attached": true,
+          "answer_agreement": "EQUIVALENT",
+          "plans_count": 1,
+          "plan_answers": [
+            "2√2/3"
+          ],
+          "m2_profile": null,
+          "m2_loaded": null,
+          "m2_load_failure": null,
+          "m2_fallback_classification": null,
+          "m2_policy_calls": null
+        },
+        {
+          "case_id": "S2-05",
+          "kind": "refusal_negative",
+          "route_d_status": "REFUSED",
+          "route_d_error_code": null,
+          "route_d_answers": null,
+          "dc_attached": false,
+          "answer_agreement": null,
+          "plans_count": 0,
+          "plan_answers": [],
+          "m2_profile": null,
+          "m2_loaded": null,
+          "m2_load_failure": null,
+          "m2_fallback_classification": null,
+          "m2_policy_calls": null
+        },
+        {
+          "case_id": "S3-06",
+          "kind": "refusal_negative",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "0a"
+          },
+          "dc_attached": false,
+          "answer_agreement": null,
+          "plans_count": 0,
+          "plan_answers": [],
+          "m2_profile": null,
+          "m2_loaded": null,
+          "m2_load_failure": null,
+          "m2_fallback_classification": null,
+          "m2_policy_calls": null
+        },
+        {
+          "case_id": "S4-09",
+          "kind": "refusal_negative",
+          "route_d_status": "REFUSED",
+          "route_d_error_code": null,
+          "route_d_answers": null,
+          "dc_attached": false,
+          "answer_agreement": null,
+          "plans_count": 0,
+          "plan_answers": [],
+          "m2_profile": null,
+          "m2_loaded": null,
+          "m2_load_failure": null,
+          "m2_fallback_classification": null,
+          "m2_policy_calls": null
+        },
+        {
+          "case_id": "DEV-25",
+          "kind": "refusal_negative",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "0a"
+          },
+          "dc_attached": false,
+          "answer_agreement": null,
+          "plans_count": 0,
+          "plan_answers": [],
+          "m2_profile": null,
+          "m2_loaded": null,
+          "m2_load_failure": null,
+          "m2_fallback_classification": null,
+          "m2_policy_calls": null
+        },
+        {
+          "case_id": "DEV-26",
+          "kind": "refusal_negative",
+          "route_d_status": "REFUSED",
+          "route_d_error_code": null,
+          "route_d_answers": null,
+          "dc_attached": false,
+          "answer_agreement": null,
+          "plans_count": 0,
+          "plan_answers": [],
+          "m2_profile": null,
+          "m2_loaded": null,
+          "m2_load_failure": null,
+          "m2_fallback_classification": null,
+          "m2_policy_calls": null
+        }
+      ],
+      "v5_shipped": [
+        {
+          "case_id": "S1-01",
+          "kind": "solvable",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "a√6/3"
+          },
+          "dc_attached": true,
+          "answer_agreement": "EQUIVALENT",
+          "plans_count": 3,
+          "plan_answers": [
+            "a√6/3",
+            "a√6/3",
+            "a√6/3"
+          ],
+          "m2_profile": "v5_shipped",
+          "m2_loaded": true,
+          "m2_load_failure": null,
+          "m2_fallback_classification": "PER_STATE_M0_FALLBACK",
+          "m2_policy_calls": 1
+        },
+        {
+          "case_id": "S1-02",
+          "kind": "solvable",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "a√6"
+          },
+          "dc_attached": true,
+          "answer_agreement": "EQUIVALENT",
+          "plans_count": 3,
+          "plan_answers": [
+            "a√6",
+            "a√6",
+            "a√6"
+          ],
+          "m2_profile": "v5_shipped",
+          "m2_loaded": true,
+          "m2_load_failure": null,
+          "m2_fallback_classification": "PER_STATE_M0_FALLBACK",
+          "m2_policy_calls": 1
+        },
+        {
+          "case_id": "S1-03",
+          "kind": "solvable",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "a√21/7"
+          },
+          "dc_attached": true,
+          "answer_agreement": "EQUIVALENT",
+          "plans_count": 1,
+          "plan_answers": [
+            "a√21/7"
+          ],
+          "m2_profile": "v5_shipped",
+          "m2_loaded": true,
+          "m2_load_failure": null,
+          "m2_fallback_classification": "NONE",
+          "m2_policy_calls": 1
+        },
+        {
+          "case_id": "S1-04",
+          "kind": "solvable",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "2a√5/5"
+          },
+          "dc_attached": true,
+          "answer_agreement": "EQUIVALENT",
+          "plans_count": 1,
+          "plan_answers": [
+            "2a√5/5"
+          ],
+          "m2_profile": "v5_shipped",
+          "m2_loaded": true,
+          "m2_load_failure": null,
+          "m2_fallback_classification": "NONE",
+          "m2_policy_calls": 2
+        },
+        {
+          "case_id": "S1-05",
+          "kind": "solvable",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "2a/3"
+          },
+          "dc_attached": true,
+          "answer_agreement": "EQUIVALENT",
+          "plans_count": 1,
+          "plan_answers": [
+            "2a/3"
+          ],
+          "m2_profile": "v5_shipped",
+          "m2_loaded": true,
+          "m2_load_failure": null,
+          "m2_fallback_classification": "NONE",
+          "m2_policy_calls": 2
+        },
+        {
+          "case_id": "S1-06",
+          "kind": "solvable",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "a√2/4"
+          },
+          "dc_attached": true,
+          "answer_agreement": "EQUIVALENT",
+          "plans_count": 2,
+          "plan_answers": [
+            "a√2/4",
+            "a√2/4"
+          ],
+          "m2_profile": "v5_shipped",
+          "m2_loaded": true,
+          "m2_load_failure": null,
+          "m2_fallback_classification": "PER_STATE_M0_FALLBACK",
+          "m2_policy_calls": 2
+        },
+        {
+          "case_id": "P3G11_MG",
+          "kind": "solvable_multigoal",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q2": "2√6/3",
+            "q1": "2√2/3"
+          },
+          "dc_attached": true,
+          "answer_agreement": "EQUIVALENT",
+          "plans_count": 1,
+          "plan_answers": [
+            "2√2/3"
+          ],
+          "m2_profile": "v5_shipped",
+          "m2_loaded": true,
+          "m2_load_failure": null,
+          "m2_fallback_classification": "PER_STATE_M0_FALLBACK",
+          "m2_policy_calls": 2
+        },
+        {
+          "case_id": "S2-05",
+          "kind": "refusal_negative",
+          "route_d_status": "REFUSED",
+          "route_d_error_code": null,
+          "route_d_answers": null,
+          "dc_attached": false,
+          "answer_agreement": null,
+          "plans_count": 0,
+          "plan_answers": [],
+          "m2_profile": null,
+          "m2_loaded": null,
+          "m2_load_failure": null,
+          "m2_fallback_classification": null,
+          "m2_policy_calls": null
+        },
+        {
+          "case_id": "S3-06",
+          "kind": "refusal_negative",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "0a"
+          },
+          "dc_attached": false,
+          "answer_agreement": null,
+          "plans_count": 0,
+          "plan_answers": [],
+          "m2_profile": null,
+          "m2_loaded": null,
+          "m2_load_failure": null,
+          "m2_fallback_classification": null,
+          "m2_policy_calls": null
+        },
+        {
+          "case_id": "S4-09",
+          "kind": "refusal_negative",
+          "route_d_status": "REFUSED",
+          "route_d_error_code": null,
+          "route_d_answers": null,
+          "dc_attached": false,
+          "answer_agreement": null,
+          "plans_count": 0,
+          "plan_answers": [],
+          "m2_profile": null,
+          "m2_loaded": null,
+          "m2_load_failure": null,
+          "m2_fallback_classification": null,
+          "m2_policy_calls": null
+        },
+        {
+          "case_id": "DEV-25",
+          "kind": "refusal_negative",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "0a"
+          },
+          "dc_attached": false,
+          "answer_agreement": null,
+          "plans_count": 0,
+          "plan_answers": [],
+          "m2_profile": null,
+          "m2_loaded": null,
+          "m2_load_failure": null,
+          "m2_fallback_classification": null,
+          "m2_policy_calls": null
+        },
+        {
+          "case_id": "DEV-26",
+          "kind": "refusal_negative",
+          "route_d_status": "REFUSED",
+          "route_d_error_code": null,
+          "route_d_answers": null,
+          "dc_attached": false,
+          "answer_agreement": null,
+          "plans_count": 0,
+          "plan_answers": [],
+          "m2_profile": null,
+          "m2_loaded": null,
+          "m2_load_failure": null,
+          "m2_fallback_classification": null,
+          "m2_policy_calls": null
+        }
+      ],
+      "ms_v1_scoped": [
+        {
+          "case_id": "S1-01",
+          "kind": "solvable",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "a√6/3"
+          },
+          "dc_attached": true,
+          "answer_agreement": "EQUIVALENT",
+          "plans_count": 3,
+          "plan_answers": [
+            "a√6/3",
+            "a√6/3",
+            "a√6/3"
+          ],
+          "m2_profile": "ms_v1_scoped",
+          "m2_loaded": true,
+          "m2_load_failure": null,
+          "m2_fallback_classification": "PER_STATE_M0_FALLBACK",
+          "m2_policy_calls": 0
+        },
+        {
+          "case_id": "S1-02",
+          "kind": "solvable",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "a√6"
+          },
+          "dc_attached": true,
+          "answer_agreement": "EQUIVALENT",
+          "plans_count": 3,
+          "plan_answers": [
+            "a√6",
+            "a√6",
+            "a√6"
+          ],
+          "m2_profile": "ms_v1_scoped",
+          "m2_loaded": true,
+          "m2_load_failure": null,
+          "m2_fallback_classification": "PER_STATE_M0_FALLBACK",
+          "m2_policy_calls": 0
+        },
+        {
+          "case_id": "S1-03",
+          "kind": "solvable",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "a√21/7"
+          },
+          "dc_attached": true,
+          "answer_agreement": "EQUIVALENT",
+          "plans_count": 1,
+          "plan_answers": [
+            "a√21/7"
+          ],
+          "m2_profile": "ms_v1_scoped",
+          "m2_loaded": true,
+          "m2_load_failure": null,
+          "m2_fallback_classification": "PER_STATE_M0_FALLBACK",
+          "m2_policy_calls": 0
+        },
+        {
+          "case_id": "S1-04",
+          "kind": "solvable",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "2a√5/5"
+          },
+          "dc_attached": true,
+          "answer_agreement": "EQUIVALENT",
+          "plans_count": 1,
+          "plan_answers": [
+            "2a√5/5"
+          ],
+          "m2_profile": "ms_v1_scoped",
+          "m2_loaded": true,
+          "m2_load_failure": null,
+          "m2_fallback_classification": "PER_STATE_M0_FALLBACK",
+          "m2_policy_calls": 0
+        },
+        {
+          "case_id": "S1-05",
+          "kind": "solvable",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "2a/3"
+          },
+          "dc_attached": true,
+          "answer_agreement": "EQUIVALENT",
+          "plans_count": 1,
+          "plan_answers": [
+            "2a/3"
+          ],
+          "m2_profile": "ms_v1_scoped",
+          "m2_loaded": true,
+          "m2_load_failure": null,
+          "m2_fallback_classification": "PER_STATE_M0_FALLBACK",
+          "m2_policy_calls": 0
+        },
+        {
+          "case_id": "S1-06",
+          "kind": "solvable",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "a√2/4"
+          },
+          "dc_attached": true,
+          "answer_agreement": "EQUIVALENT",
+          "plans_count": 2,
+          "plan_answers": [
+            "a√2/4",
+            "a√2/4"
+          ],
+          "m2_profile": "ms_v1_scoped",
+          "m2_loaded": true,
+          "m2_load_failure": null,
+          "m2_fallback_classification": "PER_STATE_M0_FALLBACK",
+          "m2_policy_calls": 0
+        },
+        {
+          "case_id": "P3G11_MG",
+          "kind": "solvable_multigoal",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q2": "2√6/3",
+            "q1": "2√2/3"
+          },
+          "dc_attached": true,
+          "answer_agreement": "EQUIVALENT",
+          "plans_count": 1,
+          "plan_answers": [
+            "2√2/3"
+          ],
+          "m2_profile": "ms_v1_scoped",
+          "m2_loaded": true,
+          "m2_load_failure": null,
+          "m2_fallback_classification": "PER_STATE_M0_FALLBACK",
+          "m2_policy_calls": 124
+        },
+        {
+          "case_id": "S2-05",
+          "kind": "refusal_negative",
+          "route_d_status": "REFUSED",
+          "route_d_error_code": null,
+          "route_d_answers": null,
+          "dc_attached": false,
+          "answer_agreement": null,
+          "plans_count": 0,
+          "plan_answers": [],
+          "m2_profile": null,
+          "m2_loaded": null,
+          "m2_load_failure": null,
+          "m2_fallback_classification": null,
+          "m2_policy_calls": null
+        },
+        {
+          "case_id": "S3-06",
+          "kind": "refusal_negative",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "0a"
+          },
+          "dc_attached": false,
+          "answer_agreement": null,
+          "plans_count": 0,
+          "plan_answers": [],
+          "m2_profile": null,
+          "m2_loaded": null,
+          "m2_load_failure": null,
+          "m2_fallback_classification": null,
+          "m2_policy_calls": null
+        },
+        {
+          "case_id": "S4-09",
+          "kind": "refusal_negative",
+          "route_d_status": "REFUSED",
+          "route_d_error_code": null,
+          "route_d_answers": null,
+          "dc_attached": false,
+          "answer_agreement": null,
+          "plans_count": 0,
+          "plan_answers": [],
+          "m2_profile": null,
+          "m2_loaded": null,
+          "m2_load_failure": null,
+          "m2_fallback_classification": null,
+          "m2_policy_calls": null
+        },
+        {
+          "case_id": "DEV-25",
+          "kind": "refusal_negative",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "0a"
+          },
+          "dc_attached": false,
+          "answer_agreement": null,
+          "plans_count": 0,
+          "plan_answers": [],
+          "m2_profile": null,
+          "m2_loaded": null,
+          "m2_load_failure": null,
+          "m2_fallback_classification": null,
+          "m2_policy_calls": null
+        },
+        {
+          "case_id": "DEV-26",
+          "kind": "refusal_negative",
+          "route_d_status": "REFUSED",
+          "route_d_error_code": null,
+          "route_d_answers": null,
+          "dc_attached": false,
+          "answer_agreement": null,
+          "plans_count": 0,
+          "plan_answers": [],
+          "m2_profile": null,
+          "m2_loaded": null,
+          "m2_load_failure": null,
+          "m2_fallback_classification": null,
+          "m2_policy_calls": null
+        }
+      ],
+      "domain_aware_93d_scoped_cap8": [
+        {
+          "case_id": "S1-01",
+          "kind": "solvable",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "a√6/3"
+          },
+          "dc_attached": true,
+          "answer_agreement": "EQUIVALENT",
+          "plans_count": 3,
+          "plan_answers": [
+            "a√6/3",
+            "a√6/3",
+            "a√6/3"
+          ],
+          "m2_profile": "domain_aware_93d_scoped_cap8",
+          "m2_loaded": true,
+          "m2_load_failure": null,
+          "m2_fallback_classification": "PER_STATE_M0_FALLBACK",
+          "m2_policy_calls": 0
+        },
+        {
+          "case_id": "S1-02",
+          "kind": "solvable",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "a√6"
+          },
+          "dc_attached": true,
+          "answer_agreement": "EQUIVALENT",
+          "plans_count": 3,
+          "plan_answers": [
+            "a√6",
+            "a√6",
+            "a√6"
+          ],
+          "m2_profile": "domain_aware_93d_scoped_cap8",
+          "m2_loaded": true,
+          "m2_load_failure": null,
+          "m2_fallback_classification": "PER_STATE_M0_FALLBACK",
+          "m2_policy_calls": 0
+        },
+        {
+          "case_id": "S1-03",
+          "kind": "solvable",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "a√21/7"
+          },
+          "dc_attached": true,
+          "answer_agreement": "EQUIVALENT",
+          "plans_count": 1,
+          "plan_answers": [
+            "a√21/7"
+          ],
+          "m2_profile": "domain_aware_93d_scoped_cap8",
+          "m2_loaded": true,
+          "m2_load_failure": null,
+          "m2_fallback_classification": "PER_STATE_M0_FALLBACK",
+          "m2_policy_calls": 0
+        },
+        {
+          "case_id": "S1-04",
+          "kind": "solvable",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "2a√5/5"
+          },
+          "dc_attached": true,
+          "answer_agreement": "EQUIVALENT",
+          "plans_count": 1,
+          "plan_answers": [
+            "2a√5/5"
+          ],
+          "m2_profile": "domain_aware_93d_scoped_cap8",
+          "m2_loaded": true,
+          "m2_load_failure": null,
+          "m2_fallback_classification": "PER_STATE_M0_FALLBACK",
+          "m2_policy_calls": 0
+        },
+        {
+          "case_id": "S1-05",
+          "kind": "solvable",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "2a/3"
+          },
+          "dc_attached": true,
+          "answer_agreement": "EQUIVALENT",
+          "plans_count": 1,
+          "plan_answers": [
+            "2a/3"
+          ],
+          "m2_profile": "domain_aware_93d_scoped_cap8",
+          "m2_loaded": true,
+          "m2_load_failure": null,
+          "m2_fallback_classification": "PER_STATE_M0_FALLBACK",
+          "m2_policy_calls": 0
+        },
+        {
+          "case_id": "S1-06",
+          "kind": "solvable",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "a√2/4"
+          },
+          "dc_attached": true,
+          "answer_agreement": "EQUIVALENT",
+          "plans_count": 2,
+          "plan_answers": [
+            "a√2/4",
+            "a√2/4"
+          ],
+          "m2_profile": "domain_aware_93d_scoped_cap8",
+          "m2_loaded": true,
+          "m2_load_failure": null,
+          "m2_fallback_classification": "PER_STATE_M0_FALLBACK",
+          "m2_policy_calls": 0
+        },
+        {
+          "case_id": "P3G11_MG",
+          "kind": "solvable_multigoal",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q2": "2√6/3",
+            "q1": "2√2/3"
+          },
+          "dc_attached": true,
+          "answer_agreement": "EQUIVALENT",
+          "plans_count": 1,
+          "plan_answers": [
+            "2√2/3"
+          ],
+          "m2_profile": "domain_aware_93d_scoped_cap8",
+          "m2_loaded": true,
+          "m2_load_failure": null,
+          "m2_fallback_classification": "PER_STATE_M0_FALLBACK",
+          "m2_policy_calls": 9
+        },
+        {
+          "case_id": "S2-05",
+          "kind": "refusal_negative",
+          "route_d_status": "REFUSED",
+          "route_d_error_code": null,
+          "route_d_answers": null,
+          "dc_attached": false,
+          "answer_agreement": null,
+          "plans_count": 0,
+          "plan_answers": [],
+          "m2_profile": null,
+          "m2_loaded": null,
+          "m2_load_failure": null,
+          "m2_fallback_classification": null,
+          "m2_policy_calls": null
+        },
+        {
+          "case_id": "S3-06",
+          "kind": "refusal_negative",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "0a"
+          },
+          "dc_attached": false,
+          "answer_agreement": null,
+          "plans_count": 0,
+          "plan_answers": [],
+          "m2_profile": null,
+          "m2_loaded": null,
+          "m2_load_failure": null,
+          "m2_fallback_classification": null,
+          "m2_policy_calls": null
+        },
+        {
+          "case_id": "S4-09",
+          "kind": "refusal_negative",
+          "route_d_status": "REFUSED",
+          "route_d_error_code": null,
+          "route_d_answers": null,
+          "dc_attached": false,
+          "answer_agreement": null,
+          "plans_count": 0,
+          "plan_answers": [],
+          "m2_profile": null,
+          "m2_loaded": null,
+          "m2_load_failure": null,
+          "m2_fallback_classification": null,
+          "m2_policy_calls": null
+        },
+        {
+          "case_id": "DEV-25",
+          "kind": "refusal_negative",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "0a"
+          },
+          "dc_attached": false,
+          "answer_agreement": null,
+          "plans_count": 0,
+          "plan_answers": [],
+          "m2_profile": null,
+          "m2_loaded": null,
+          "m2_load_failure": null,
+          "m2_fallback_classification": null,
+          "m2_policy_calls": null
+        },
+        {
+          "case_id": "DEV-26",
+          "kind": "refusal_negative",
+          "route_d_status": "REFUSED",
+          "route_d_error_code": null,
+          "route_d_answers": null,
+          "dc_attached": false,
+          "answer_agreement": null,
+          "plans_count": 0,
+          "plan_answers": [],
+          "m2_profile": null,
+          "m2_loaded": null,
+          "m2_load_failure": null,
+          "m2_fallback_classification": null,
+          "m2_policy_calls": null
+        }
+      ],
+      "fault_unknown_profile": [
+        {
+          "case_id": "S1-01",
+          "kind": "solvable",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "a√6/3"
+          },
+          "dc_attached": true,
+          "answer_agreement": "EQUIVALENT",
+          "plans_count": 3,
+          "plan_answers": [
+            "a√6/3",
+            "a√6/3",
+            "a√6/3"
+          ],
+          "m2_profile": "nonexistent_profile_x",
+          "m2_loaded": false,
+          "m2_load_failure": "INVALID_POLICY_PROFILE",
+          "m2_fallback_classification": "ARTIFACT_FALLBACK",
+          "m2_policy_calls": 0
+        },
+        {
+          "case_id": "S1-02",
+          "kind": "solvable",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "a√6"
+          },
+          "dc_attached": true,
+          "answer_agreement": "EQUIVALENT",
+          "plans_count": 3,
+          "plan_answers": [
+            "a√6",
+            "a√6",
+            "a√6"
+          ],
+          "m2_profile": "nonexistent_profile_x",
+          "m2_loaded": false,
+          "m2_load_failure": "INVALID_POLICY_PROFILE",
+          "m2_fallback_classification": "ARTIFACT_FALLBACK",
+          "m2_policy_calls": 0
+        },
+        {
+          "case_id": "S1-03",
+          "kind": "solvable",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "a√21/7"
+          },
+          "dc_attached": true,
+          "answer_agreement": "EQUIVALENT",
+          "plans_count": 1,
+          "plan_answers": [
+            "a√21/7"
+          ],
+          "m2_profile": "nonexistent_profile_x",
+          "m2_loaded": false,
+          "m2_load_failure": "INVALID_POLICY_PROFILE",
+          "m2_fallback_classification": "ARTIFACT_FALLBACK",
+          "m2_policy_calls": 0
+        },
+        {
+          "case_id": "S1-04",
+          "kind": "solvable",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "2a√5/5"
+          },
+          "dc_attached": true,
+          "answer_agreement": "EQUIVALENT",
+          "plans_count": 1,
+          "plan_answers": [
+            "2a√5/5"
+          ],
+          "m2_profile": "nonexistent_profile_x",
+          "m2_loaded": false,
+          "m2_load_failure": "INVALID_POLICY_PROFILE",
+          "m2_fallback_classification": "ARTIFACT_FALLBACK",
+          "m2_policy_calls": 0
+        },
+        {
+          "case_id": "S1-05",
+          "kind": "solvable",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "2a/3"
+          },
+          "dc_attached": true,
+          "answer_agreement": "EQUIVALENT",
+          "plans_count": 1,
+          "plan_answers": [
+            "2a/3"
+          ],
+          "m2_profile": "nonexistent_profile_x",
+          "m2_loaded": false,
+          "m2_load_failure": "INVALID_POLICY_PROFILE",
+          "m2_fallback_classification": "ARTIFACT_FALLBACK",
+          "m2_policy_calls": 0
+        },
+        {
+          "case_id": "S1-06",
+          "kind": "solvable",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "a√2/4"
+          },
+          "dc_attached": true,
+          "answer_agreement": "EQUIVALENT",
+          "plans_count": 2,
+          "plan_answers": [
+            "a√2/4",
+            "a√2/4"
+          ],
+          "m2_profile": "nonexistent_profile_x",
+          "m2_loaded": false,
+          "m2_load_failure": "INVALID_POLICY_PROFILE",
+          "m2_fallback_classification": "ARTIFACT_FALLBACK",
+          "m2_policy_calls": 0
+        },
+        {
+          "case_id": "P3G11_MG",
+          "kind": "solvable_multigoal",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q2": "2√6/3",
+            "q1": "2√2/3"
+          },
+          "dc_attached": true,
+          "answer_agreement": "EQUIVALENT",
+          "plans_count": 1,
+          "plan_answers": [
+            "2√2/3"
+          ],
+          "m2_profile": "nonexistent_profile_x",
+          "m2_loaded": false,
+          "m2_load_failure": "INVALID_POLICY_PROFILE",
+          "m2_fallback_classification": "ARTIFACT_FALLBACK",
+          "m2_policy_calls": 0
+        },
+        {
+          "case_id": "S2-05",
+          "kind": "refusal_negative",
+          "route_d_status": "REFUSED",
+          "route_d_error_code": null,
+          "route_d_answers": null,
+          "dc_attached": false,
+          "answer_agreement": null,
+          "plans_count": 0,
+          "plan_answers": [],
+          "m2_profile": null,
+          "m2_loaded": null,
+          "m2_load_failure": null,
+          "m2_fallback_classification": null,
+          "m2_policy_calls": null
+        },
+        {
+          "case_id": "S3-06",
+          "kind": "refusal_negative",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "0a"
+          },
+          "dc_attached": false,
+          "answer_agreement": null,
+          "plans_count": 0,
+          "plan_answers": [],
+          "m2_profile": null,
+          "m2_loaded": null,
+          "m2_load_failure": null,
+          "m2_fallback_classification": null,
+          "m2_policy_calls": null
+        },
+        {
+          "case_id": "S4-09",
+          "kind": "refusal_negative",
+          "route_d_status": "REFUSED",
+          "route_d_error_code": null,
+          "route_d_answers": null,
+          "dc_attached": false,
+          "answer_agreement": null,
+          "plans_count": 0,
+          "plan_answers": [],
+          "m2_profile": null,
+          "m2_loaded": null,
+          "m2_load_failure": null,
+          "m2_fallback_classification": null,
+          "m2_policy_calls": null
+        },
+        {
+          "case_id": "DEV-25",
+          "kind": "refusal_negative",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "0a"
+          },
+          "dc_attached": false,
+          "answer_agreement": null,
+          "plans_count": 0,
+          "plan_answers": [],
+          "m2_profile": null,
+          "m2_loaded": null,
+          "m2_load_failure": null,
+          "m2_fallback_classification": null,
+          "m2_policy_calls": null
+        },
+        {
+          "case_id": "DEV-26",
+          "kind": "refusal_negative",
+          "route_d_status": "REFUSED",
+          "route_d_error_code": null,
+          "route_d_answers": null,
+          "dc_attached": false,
+          "answer_agreement": null,
+          "plans_count": 0,
+          "plan_answers": [],
+          "m2_profile": null,
+          "m2_loaded": null,
+          "m2_load_failure": null,
+          "m2_fallback_classification": null,
+          "m2_policy_calls": null
+        }
+      ],
+      "fault_bad_sha": [
+        {
+          "case_id": "S1-01",
+          "kind": "solvable",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "a√6/3"
+          },
+          "dc_attached": true,
+          "answer_agreement": "EQUIVALENT",
+          "plans_count": 3,
+          "plan_answers": [
+            "a√6/3",
+            "a√6/3",
+            "a√6/3"
+          ],
+          "m2_profile": "v5_shipped",
+          "m2_loaded": false,
+          "m2_load_failure": "CHECKSUM_MISMATCH",
+          "m2_fallback_classification": "ARTIFACT_FALLBACK",
+          "m2_policy_calls": 0
+        },
+        {
+          "case_id": "S1-02",
+          "kind": "solvable",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "a√6"
+          },
+          "dc_attached": true,
+          "answer_agreement": "EQUIVALENT",
+          "plans_count": 3,
+          "plan_answers": [
+            "a√6",
+            "a√6",
+            "a√6"
+          ],
+          "m2_profile": "v5_shipped",
+          "m2_loaded": false,
+          "m2_load_failure": "CHECKSUM_MISMATCH",
+          "m2_fallback_classification": "ARTIFACT_FALLBACK",
+          "m2_policy_calls": 0
+        },
+        {
+          "case_id": "S1-03",
+          "kind": "solvable",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "a√21/7"
+          },
+          "dc_attached": true,
+          "answer_agreement": "EQUIVALENT",
+          "plans_count": 1,
+          "plan_answers": [
+            "a√21/7"
+          ],
+          "m2_profile": "v5_shipped",
+          "m2_loaded": false,
+          "m2_load_failure": "CHECKSUM_MISMATCH",
+          "m2_fallback_classification": "ARTIFACT_FALLBACK",
+          "m2_policy_calls": 0
+        },
+        {
+          "case_id": "S1-04",
+          "kind": "solvable",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "2a√5/5"
+          },
+          "dc_attached": true,
+          "answer_agreement": "EQUIVALENT",
+          "plans_count": 1,
+          "plan_answers": [
+            "2a√5/5"
+          ],
+          "m2_profile": "v5_shipped",
+          "m2_loaded": false,
+          "m2_load_failure": "CHECKSUM_MISMATCH",
+          "m2_fallback_classification": "ARTIFACT_FALLBACK",
+          "m2_policy_calls": 0
+        },
+        {
+          "case_id": "S1-05",
+          "kind": "solvable",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "2a/3"
+          },
+          "dc_attached": true,
+          "answer_agreement": "EQUIVALENT",
+          "plans_count": 1,
+          "plan_answers": [
+            "2a/3"
+          ],
+          "m2_profile": "v5_shipped",
+          "m2_loaded": false,
+          "m2_load_failure": "CHECKSUM_MISMATCH",
+          "m2_fallback_classification": "ARTIFACT_FALLBACK",
+          "m2_policy_calls": 0
+        },
+        {
+          "case_id": "S1-06",
+          "kind": "solvable",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "a√2/4"
+          },
+          "dc_attached": true,
+          "answer_agreement": "EQUIVALENT",
+          "plans_count": 2,
+          "plan_answers": [
+            "a√2/4",
+            "a√2/4"
+          ],
+          "m2_profile": "v5_shipped",
+          "m2_loaded": false,
+          "m2_load_failure": "CHECKSUM_MISMATCH",
+          "m2_fallback_classification": "ARTIFACT_FALLBACK",
+          "m2_policy_calls": 0
+        },
+        {
+          "case_id": "P3G11_MG",
+          "kind": "solvable_multigoal",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q2": "2√6/3",
+            "q1": "2√2/3"
+          },
+          "dc_attached": true,
+          "answer_agreement": "EQUIVALENT",
+          "plans_count": 1,
+          "plan_answers": [
+            "2√2/3"
+          ],
+          "m2_profile": "v5_shipped",
+          "m2_loaded": false,
+          "m2_load_failure": "CHECKSUM_MISMATCH",
+          "m2_fallback_classification": "ARTIFACT_FALLBACK",
+          "m2_policy_calls": 0
+        },
+        {
+          "case_id": "S2-05",
+          "kind": "refusal_negative",
+          "route_d_status": "REFUSED",
+          "route_d_error_code": null,
+          "route_d_answers": null,
+          "dc_attached": false,
+          "answer_agreement": null,
+          "plans_count": 0,
+          "plan_answers": [],
+          "m2_profile": null,
+          "m2_loaded": null,
+          "m2_load_failure": null,
+          "m2_fallback_classification": null,
+          "m2_policy_calls": null
+        },
+        {
+          "case_id": "S3-06",
+          "kind": "refusal_negative",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "0a"
+          },
+          "dc_attached": false,
+          "answer_agreement": null,
+          "plans_count": 0,
+          "plan_answers": [],
+          "m2_profile": null,
+          "m2_loaded": null,
+          "m2_load_failure": null,
+          "m2_fallback_classification": null,
+          "m2_policy_calls": null
+        },
+        {
+          "case_id": "S4-09",
+          "kind": "refusal_negative",
+          "route_d_status": "REFUSED",
+          "route_d_error_code": null,
+          "route_d_answers": null,
+          "dc_attached": false,
+          "answer_agreement": null,
+          "plans_count": 0,
+          "plan_answers": [],
+          "m2_profile": null,
+          "m2_loaded": null,
+          "m2_load_failure": null,
+          "m2_fallback_classification": null,
+          "m2_policy_calls": null
+        },
+        {
+          "case_id": "DEV-25",
+          "kind": "refusal_negative",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "0a"
+          },
+          "dc_attached": false,
+          "answer_agreement": null,
+          "plans_count": 0,
+          "plan_answers": [],
+          "m2_profile": null,
+          "m2_loaded": null,
+          "m2_load_failure": null,
+          "m2_fallback_classification": null,
+          "m2_policy_calls": null
+        },
+        {
+          "case_id": "DEV-26",
+          "kind": "refusal_negative",
+          "route_d_status": "REFUSED",
+          "route_d_error_code": null,
+          "route_d_answers": null,
+          "dc_attached": false,
+          "answer_agreement": null,
+          "plans_count": 0,
+          "plan_answers": [],
+          "m2_profile": null,
+          "m2_loaded": null,
+          "m2_load_failure": null,
+          "m2_fallback_classification": null,
+          "m2_policy_calls": null
+        }
+      ],
+      "fault_missing_path": [
+        {
+          "case_id": "S1-01",
+          "kind": "solvable",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "a√6/3"
+          },
+          "dc_attached": true,
+          "answer_agreement": "EQUIVALENT",
+          "plans_count": 3,
+          "plan_answers": [
+            "a√6/3",
+            "a√6/3",
+            "a√6/3"
+          ],
+          "m2_profile": "v5_shipped",
+          "m2_loaded": false,
+          "m2_load_failure": "MODEL_ARTIFACT_NOT_CONFIGURED",
+          "m2_fallback_classification": "ARTIFACT_FALLBACK",
+          "m2_policy_calls": 0
+        },
+        {
+          "case_id": "S1-02",
+          "kind": "solvable",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "a√6"
+          },
+          "dc_attached": true,
+          "answer_agreement": "EQUIVALENT",
+          "plans_count": 3,
+          "plan_answers": [
+            "a√6",
+            "a√6",
+            "a√6"
+          ],
+          "m2_profile": "v5_shipped",
+          "m2_loaded": false,
+          "m2_load_failure": "MODEL_ARTIFACT_NOT_CONFIGURED",
+          "m2_fallback_classification": "ARTIFACT_FALLBACK",
+          "m2_policy_calls": 0
+        },
+        {
+          "case_id": "S1-03",
+          "kind": "solvable",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "a√21/7"
+          },
+          "dc_attached": true,
+          "answer_agreement": "EQUIVALENT",
+          "plans_count": 1,
+          "plan_answers": [
+            "a√21/7"
+          ],
+          "m2_profile": "v5_shipped",
+          "m2_loaded": false,
+          "m2_load_failure": "MODEL_ARTIFACT_NOT_CONFIGURED",
+          "m2_fallback_classification": "ARTIFACT_FALLBACK",
+          "m2_policy_calls": 0
+        },
+        {
+          "case_id": "S1-04",
+          "kind": "solvable",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "2a√5/5"
+          },
+          "dc_attached": true,
+          "answer_agreement": "EQUIVALENT",
+          "plans_count": 1,
+          "plan_answers": [
+            "2a√5/5"
+          ],
+          "m2_profile": "v5_shipped",
+          "m2_loaded": false,
+          "m2_load_failure": "MODEL_ARTIFACT_NOT_CONFIGURED",
+          "m2_fallback_classification": "ARTIFACT_FALLBACK",
+          "m2_policy_calls": 0
+        },
+        {
+          "case_id": "S1-05",
+          "kind": "solvable",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "2a/3"
+          },
+          "dc_attached": true,
+          "answer_agreement": "EQUIVALENT",
+          "plans_count": 1,
+          "plan_answers": [
+            "2a/3"
+          ],
+          "m2_profile": "v5_shipped",
+          "m2_loaded": false,
+          "m2_load_failure": "MODEL_ARTIFACT_NOT_CONFIGURED",
+          "m2_fallback_classification": "ARTIFACT_FALLBACK",
+          "m2_policy_calls": 0
+        },
+        {
+          "case_id": "S1-06",
+          "kind": "solvable",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "a√2/4"
+          },
+          "dc_attached": true,
+          "answer_agreement": "EQUIVALENT",
+          "plans_count": 2,
+          "plan_answers": [
+            "a√2/4",
+            "a√2/4"
+          ],
+          "m2_profile": "v5_shipped",
+          "m2_loaded": false,
+          "m2_load_failure": "MODEL_ARTIFACT_NOT_CONFIGURED",
+          "m2_fallback_classification": "ARTIFACT_FALLBACK",
+          "m2_policy_calls": 0
+        },
+        {
+          "case_id": "P3G11_MG",
+          "kind": "solvable_multigoal",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q2": "2√6/3",
+            "q1": "2√2/3"
+          },
+          "dc_attached": true,
+          "answer_agreement": "EQUIVALENT",
+          "plans_count": 1,
+          "plan_answers": [
+            "2√2/3"
+          ],
+          "m2_profile": "v5_shipped",
+          "m2_loaded": false,
+          "m2_load_failure": "MODEL_ARTIFACT_NOT_CONFIGURED",
+          "m2_fallback_classification": "ARTIFACT_FALLBACK",
+          "m2_policy_calls": 0
+        },
+        {
+          "case_id": "S2-05",
+          "kind": "refusal_negative",
+          "route_d_status": "REFUSED",
+          "route_d_error_code": null,
+          "route_d_answers": null,
+          "dc_attached": false,
+          "answer_agreement": null,
+          "plans_count": 0,
+          "plan_answers": [],
+          "m2_profile": null,
+          "m2_loaded": null,
+          "m2_load_failure": null,
+          "m2_fallback_classification": null,
+          "m2_policy_calls": null
+        },
+        {
+          "case_id": "S3-06",
+          "kind": "refusal_negative",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "0a"
+          },
+          "dc_attached": false,
+          "answer_agreement": null,
+          "plans_count": 0,
+          "plan_answers": [],
+          "m2_profile": null,
+          "m2_loaded": null,
+          "m2_load_failure": null,
+          "m2_fallback_classification": null,
+          "m2_policy_calls": null
+        },
+        {
+          "case_id": "S4-09",
+          "kind": "refusal_negative",
+          "route_d_status": "REFUSED",
+          "route_d_error_code": null,
+          "route_d_answers": null,
+          "dc_attached": false,
+          "answer_agreement": null,
+          "plans_count": 0,
+          "plan_answers": [],
+          "m2_profile": null,
+          "m2_loaded": null,
+          "m2_load_failure": null,
+          "m2_fallback_classification": null,
+          "m2_policy_calls": null
+        },
+        {
+          "case_id": "DEV-25",
+          "kind": "refusal_negative",
+          "route_d_status": "SERVED",
+          "route_d_error_code": null,
+          "route_d_answers": {
+            "q1": "0a"
+          },
+          "dc_attached": false,
+          "answer_agreement": null,
+          "plans_count": 0,
+          "plan_answers": [],
+          "m2_profile": null,
+          "m2_loaded": null,
+          "m2_load_failure": null,
+          "m2_fallback_classification": null,
+          "m2_policy_calls": null
+        },
+        {
+          "case_id": "DEV-26",
+          "kind": "refusal_negative",
+          "route_d_status": "REFUSED",
+          "route_d_error_code": null,
+          "route_d_answers": null,
+          "dc_attached": false,
+          "answer_agreement": null,
+          "plans_count": 0,
+          "plan_answers": [],
+          "m2_profile": null,
+          "m2_loaded": null,
+          "m2_load_failure": null,
+          "m2_fallback_classification": null,
+          "m2_policy_calls": null
+        }
+      ]
+    }
+  },
+  "h1_h2_h3_product_wiring_preservation": {
+    "all_passed": true,
+    "probes_per_profile": 8,
+    "results": {
+      "off": [
+        {
+          "probe_id": "J1_H1_SECANT",
+          "status": "GOAL_VERIFIED",
+          "answer": "4a",
+          "passed": true,
+          "m2_profile": null,
+          "m2_fallback": null
+        },
+        {
+          "probe_id": "J1_H1_TANGENT",
+          "status": "GOAL_VERIFIED",
+          "answer": "A",
+          "passed": true,
+          "m2_profile": null,
+          "m2_fallback": null
+        },
+        {
+          "probe_id": "J1_H1_DISJOINT_REFUSED",
+          "status": "DEGENERATE_CONSTRUCTION",
+          "answer": null,
+          "passed": true,
+          "m2_profile": null,
+          "m2_fallback": null
+        },
+        {
+          "probe_id": "H2_CONE_APEX_IRR_CHORD",
+          "status": "GOAL_VERIFIED",
+          "answer": "2a²√34",
+          "passed": true,
+          "m2_profile": null,
+          "m2_fallback": null
+        },
+        {
+          "probe_id": "J1_H2_CYL_RECT",
+          "status": "GOAL_VERIFIED",
+          "answer": "40a²",
+          "passed": true,
+          "m2_profile": null,
+          "m2_fallback": null
+        },
+        {
+          "probe_id": "J1_H2_CYL_ELLIPSE",
+          "status": "GOAL_VERIFIED",
+          "answer": "125πa²/4",
+          "passed": true,
+          "m2_profile": null,
+          "m2_fallback": null
+        },
+        {
+          "probe_id": "J1_H3_REG_PYR_VALID",
+          "status": "GOAL_VERIFIED",
+          "answer": "3a/2",
+          "passed": true,
+          "m2_profile": null,
+          "m2_fallback": null
+        },
+        {
+          "probe_id": "J1_H3_BOX_COUNTEREXAMPLE",
+          "status": "CONTRADICTORY_CONSTRAINTS",
+          "answer": null,
+          "passed": true,
+          "m2_profile": null,
+          "m2_fallback": null
+        }
+      ],
+      "v5_shipped": [
+        {
+          "probe_id": "J1_H1_SECANT",
+          "status": "GOAL_VERIFIED",
+          "answer": "4a",
+          "passed": true,
+          "m2_profile": "v5_shipped",
+          "m2_fallback": "PER_STATE_M0_FALLBACK"
+        },
+        {
+          "probe_id": "J1_H1_TANGENT",
+          "status": "GOAL_VERIFIED",
+          "answer": "A",
+          "passed": true,
+          "m2_profile": "v5_shipped",
+          "m2_fallback": "PER_STATE_M0_FALLBACK"
+        },
+        {
+          "probe_id": "J1_H1_DISJOINT_REFUSED",
+          "status": "DEGENERATE_CONSTRUCTION",
+          "answer": null,
+          "passed": true,
+          "m2_profile": "v5_shipped",
+          "m2_fallback": "NONE"
+        },
+        {
+          "probe_id": "H2_CONE_APEX_IRR_CHORD",
+          "status": "GOAL_VERIFIED",
+          "answer": "2a²√34",
+          "passed": true,
+          "m2_profile": "v5_shipped",
+          "m2_fallback": "PER_STATE_M0_FALLBACK"
+        },
+        {
+          "probe_id": "J1_H2_CYL_RECT",
+          "status": "GOAL_VERIFIED",
+          "answer": "40a²",
+          "passed": true,
+          "m2_profile": "v5_shipped",
+          "m2_fallback": "PER_STATE_M0_FALLBACK"
+        },
+        {
+          "probe_id": "J1_H2_CYL_ELLIPSE",
+          "status": "GOAL_VERIFIED",
+          "answer": "125πa²/4",
+          "passed": true,
+          "m2_profile": "v5_shipped",
+          "m2_fallback": "PER_STATE_M0_FALLBACK"
+        },
+        {
+          "probe_id": "J1_H3_REG_PYR_VALID",
+          "status": "GOAL_VERIFIED",
+          "answer": "3a/2",
+          "passed": true,
+          "m2_profile": "v5_shipped",
+          "m2_fallback": "PER_STATE_M0_FALLBACK"
+        },
+        {
+          "probe_id": "J1_H3_BOX_COUNTEREXAMPLE",
+          "status": "CONTRADICTORY_CONSTRAINTS",
+          "answer": null,
+          "passed": true,
+          "m2_profile": "v5_shipped",
+          "m2_fallback": "PER_STATE_M0_FALLBACK"
+        }
+      ],
+      "ms_v1_scoped": [
+        {
+          "probe_id": "J1_H1_SECANT",
+          "status": "GOAL_VERIFIED",
+          "answer": "4a",
+          "passed": true,
+          "m2_profile": "ms_v1_scoped",
+          "m2_fallback": "PER_STATE_M0_FALLBACK"
+        },
+        {
+          "probe_id": "J1_H1_TANGENT",
+          "status": "GOAL_VERIFIED",
+          "answer": "A",
+          "passed": true,
+          "m2_profile": "ms_v1_scoped",
+          "m2_fallback": "PER_STATE_M0_FALLBACK"
+        },
+        {
+          "probe_id": "J1_H1_DISJOINT_REFUSED",
+          "status": "DEGENERATE_CONSTRUCTION",
+          "answer": null,
+          "passed": true,
+          "m2_profile": "ms_v1_scoped",
+          "m2_fallback": "NONE"
+        },
+        {
+          "probe_id": "H2_CONE_APEX_IRR_CHORD",
+          "status": "GOAL_VERIFIED",
+          "answer": "2a²√34",
+          "passed": true,
+          "m2_profile": "ms_v1_scoped",
+          "m2_fallback": "PER_STATE_M0_FALLBACK"
+        },
+        {
+          "probe_id": "J1_H2_CYL_RECT",
+          "status": "GOAL_VERIFIED",
+          "answer": "40a²",
+          "passed": true,
+          "m2_profile": "ms_v1_scoped",
+          "m2_fallback": "PER_STATE_M0_FALLBACK"
+        },
+        {
+          "probe_id": "J1_H2_CYL_ELLIPSE",
+          "status": "GOAL_VERIFIED",
+          "answer": "125πa²/4",
+          "passed": true,
+          "m2_profile": "ms_v1_scoped",
+          "m2_fallback": "PER_STATE_M0_FALLBACK"
+        },
+        {
+          "probe_id": "J1_H3_REG_PYR_VALID",
+          "status": "GOAL_VERIFIED",
+          "answer": "3a/2",
+          "passed": true,
+          "m2_profile": "ms_v1_scoped",
+          "m2_fallback": "PER_STATE_M0_FALLBACK"
+        },
+        {
+          "probe_id": "J1_H3_BOX_COUNTEREXAMPLE",
+          "status": "CONTRADICTORY_CONSTRAINTS",
+          "answer": null,
+          "passed": true,
+          "m2_profile": "ms_v1_scoped",
+          "m2_fallback": "NONE"
+        }
+      ],
+      "domain_aware_93d_scoped_cap8": [
+        {
+          "probe_id": "J1_H1_SECANT",
+          "status": "GOAL_VERIFIED",
+          "answer": "4a",
+          "passed": true,
+          "m2_profile": "domain_aware_93d_scoped_cap8",
+          "m2_fallback": "PER_STATE_M0_FALLBACK"
+        },
+        {
+          "probe_id": "J1_H1_TANGENT",
+          "status": "GOAL_VERIFIED",
+          "answer": "A",
+          "passed": true,
+          "m2_profile": "domain_aware_93d_scoped_cap8",
+          "m2_fallback": "PER_STATE_M0_FALLBACK"
+        },
+        {
+          "probe_id": "J1_H1_DISJOINT_REFUSED",
+          "status": "DEGENERATE_CONSTRUCTION",
+          "answer": null,
+          "passed": true,
+          "m2_profile": "domain_aware_93d_scoped_cap8",
+          "m2_fallback": "NONE"
+        },
+        {
+          "probe_id": "H2_CONE_APEX_IRR_CHORD",
+          "status": "GOAL_VERIFIED",
+          "answer": "2a²√34",
+          "passed": true,
+          "m2_profile": "domain_aware_93d_scoped_cap8",
+          "m2_fallback": "PER_STATE_M0_FALLBACK"
+        },
+        {
+          "probe_id": "J1_H2_CYL_RECT",
+          "status": "GOAL_VERIFIED",
+          "answer": "40a²",
+          "passed": true,
+          "m2_profile": "domain_aware_93d_scoped_cap8",
+          "m2_fallback": "PER_STATE_M0_FALLBACK"
+        },
+        {
+          "probe_id": "J1_H2_CYL_ELLIPSE",
+          "status": "GOAL_VERIFIED",
+          "answer": "125πa²/4",
+          "passed": true,
+          "m2_profile": "domain_aware_93d_scoped_cap8",
+          "m2_fallback": "PER_STATE_M0_FALLBACK"
+        },
+        {
+          "probe_id": "J1_H3_REG_PYR_VALID",
+          "status": "GOAL_VERIFIED",
+          "answer": "3a/2",
+          "passed": true,
+          "m2_profile": "domain_aware_93d_scoped_cap8",
+          "m2_fallback": "PER_STATE_M0_FALLBACK"
+        },
+        {
+          "probe_id": "J1_H3_BOX_COUNTEREXAMPLE",
+          "status": "CONTRADICTORY_CONSTRAINTS",
+          "answer": null,
+          "passed": true,
+          "m2_profile": "domain_aware_93d_scoped_cap8",
+          "m2_fallback": "NONE"
+        }
+      ]
+    }
+  }
+}

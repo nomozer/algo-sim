@@ -1,0 +1,409 @@
+{
+  "schema_version": "ss2-construction-capability-delta/1",
+  "previous_commit": "8a31f8b37de1233fee235f04e5524ac64139b9d0",
+  "selected_commit": "5c6143114f8e8896dfccb41787f8147128d61fda",
+  "selected_commit_scope": "Latest committed subject at measurement cutoff; GCE C1-C3 empirical evidence, Cycle 4 preregistration and guard fix. No accepted fresh blind result was consumed.",
+  "archive": {
+    "branch": "feat/geometry-model2-development",
+    "head_sha": "5c6143114f8e8896dfccb41787f8147128d61fda",
+    "backend_archive_sha256": "9575567256c0e309f28217d10dc8eac7f0b4b529dfbc3d017d49cb06e39f53d9",
+    "read_only_snapshot_method": "git_archive_tempdir_no_worktree_writes",
+    "concurrent_ss2_worktree_dirty": true,
+    "default_search_engine": "optimized",
+    "qualified_engines_requested": [
+      "optimized"
+    ],
+    "advisor_mode": "trained_policy",
+    "trained_policy_cache_identity": "trained_policy|policy-guided-best-first/1|AXO_MODEL2_POLICY_SHA256=bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb|AXO_MODEL2_POLICY_BETA=0.5|AXO_MODEL2_POLICY_FIRST_PLAN_ONLY=1|AXO_MODEL2_POLICY_STALL_EXPANSIONS=24|AXO_MODEL2_POLICY_WARMUP_EXPANSIONS=0|AXO_MODEL2_POLICY_RESTART=1|AXO_MODEL2_POLICY_SHARE_OPERATOR_RESULTS=1",
+    "supported_goal_kinds_count": 30,
+    "operator_contract_v2": "be5d09cbf387319c",
+    "goal_kinds": [
+      "angle_line_plane",
+      "angle_lines",
+      "angle_plane_plane",
+      "circumscribed_sphere_radius",
+      "circumscribed_sphere_surface_area",
+      "circumscribed_sphere_volume",
+      "construct_curved_section",
+      "construct_intersection_line",
+      "construct_point",
+      "construct_section",
+      "construct_sphere_plane_circle",
+      "curved_section_area",
+      "distance_line_plane",
+      "distance_planes",
+      "distance_point_line",
+      "distance_point_plane",
+      "distance_skew_lines",
+      "inscribed_sphere_radius",
+      "inscribed_sphere_surface_area",
+      "inscribed_sphere_volume",
+      "point_distance",
+      "polygon_area",
+      "section_area",
+      "segment_length",
+      "solid_volume",
+      "sphere_plane_section_area",
+      "sphere_plane_section_circumference",
+      "sphere_plane_section_radius",
+      "sphere_plane_tangent_point",
+      "unsupported_goal"
+    ]
+  },
+  "commit_delta": [
+    "245216532e3dc9aab29908549c6e5f8372a808c3 gce(cycle0): baseline reconciliation, 14-failure audit, SS1 verified intake, capability matrix & product mission reconciliation",
+    "5858a612e3ebca93b9c78e2d93baa8c1ad853928 gce(cycle1): curved/derived/multi-solid/ratio closure, C1-C5 research contracts, 0-answer-leakage guard",
+    "e22cfcc3cf963676af151be3a4a4a3cf4791545d gce(cycle2): V3 feature semantic adapter, G4-G6 soundness/parity, 7-arm combined benchmark & H1-H7 frozen transfer audit",
+    "ff4be976313a1966aaaf39bd1213aa89cecf8827 gce(cycle3): sound action-equivalence pruning, P75_70 closure, all-plan replay & M8 runtime qualification",
+    "c99540921b13c6670c458c85b64d2d40d057db5f gce(cycle4-lock): freeze 122-case cross-domain blind corpus and preregistered Tier 1/Tier 2 acceptance gates",
+    "5c6143114f8e8896dfccb41787f8147128d61fda gce(cycle4-fix): count unknown-operator fault in check_v1_domain_compatible"
+  ],
+  "changed_product_paths": [
+    "backend/app/simulation/construction/answer_equivalence.py",
+    "backend/app/simulation/construction/bridge.py",
+    "backend/app/simulation/construction/graph.py",
+    "backend/app/simulation/construction/objects.py",
+    "backend/app/simulation/construction/operators.py",
+    "backend/app/simulation/construction/planner.py",
+    "backend/app/simulation/construction/policy.py",
+    "backend/app/simulation/construction/prerequisites.py",
+    "backend/app/simulation/construction/presentation_adapter.py",
+    "backend/app/simulation/construction/research_contracts_c1_c5.py",
+    "backend/app/simulation/construction/state.py",
+    "backend/app/simulation/construction/verifier.py"
+  ],
+  "report_receipts": {
+    "docs/evaluation/geometry/runs/geometry-capability-expansion-cross-session-verified-learning/PRODUCT_MISSION_AND_OUTPUT_POLICY_RECONCILIATION.md": "45675b291697db82aab648177e901ae44feed6262166bcd7636cc5dd43d2d00e",
+    "docs/evaluation/geometry/runs/geometry-capability-expansion-cross-session-verified-learning/CURVED_AND_DERIVED_SOLID_CONSTRUCTION_REPORT.md": "6fd33dfb59118f3788c1fe860301906a1ac264dc1e99811a0b7c50aa01f0ef49",
+    "docs/evaluation/geometry/runs/geometry-capability-expansion-cross-session-verified-learning/SHARED_CONTRACT_C1_C5_READINESS_MATRIX.json": "677aedf9cd70288936ded7428f13137cc78978ab289e51232e07eaad60c22887",
+    "docs/evaluation/geometry/runs/geometry-capability-expansion-cross-session-verified-learning/HOSTED_AND_COMPOSITE_GEOMETRY_REPORT.json": "e993c13f3cd6a6b9cf37def3d7fe69e2a43d03c560ab002fdb34ff5d67c0bf03",
+    "docs/evaluation/geometry/runs/geometry-capability-expansion-cross-session-verified-learning/ACTION_EQUIVALENCE_AND_METHOD_AWARE_SEARCH_REPORT.json": "1a7cf9b6ab503f320dd05b0bca708d38c6da4205ae7aa269392a438cf6e1f1b2",
+    "docs/evaluation/geometry/runs/geometry-capability-expansion-cross-session-verified-learning/MATCHED_RUNTIME_QUALIFICATION.json": "86cc226d25c3a4ce1b4e2a3bc8a036e1af72e1bc66f623785a75546d86ac91de",
+    "docs/evaluation/geometry/runs/geometry-capability-expansion-cross-session-verified-learning/CONSTRUCTION_QUALITY_AND_FULL_PLAN_REPLAY.json": "37e5e97f3469c44e154efe1c7fd7d46cec8814aa738467e2e7f284513162ae4a",
+    "docs/evaluation/geometry/runs/geometry-capability-expansion-cross-session-verified-learning/manifests/preregistered_acceptance_gates_and_lock.json": "5d47332d451e694bc27bf132412da5f197163601190ed05593f0e9a9658d77f7"
+  },
+  "shared_contract_versions": {
+    "typed_facts": "typed-fact-next/2",
+    "typed_fact_bridge": "typed-fact-next-bridge/2",
+    "planner": "geometry-fact-planner/26",
+    "registry": "geometry-functions/33",
+    "kernel": "geometry-function-engine/24",
+    "adapter": "hybrid-simulation-adapter/4",
+    "construction_bridge": "verified-typed-facts-bridge/1",
+    "historical_cache_version": 166
+  },
+  "construction_operator_contract": {
+    "v2_operator_count": 33,
+    "v2_goal_count": 30,
+    "operator_contract_hash_v2": "be5d09cbf387319c",
+    "research_v3_operator_count": 2,
+    "research_v3_goal_count": 10,
+    "all_operator_count": 35,
+    "all_goal_count": 40
+  },
+  "reported_ss2_only_plan_evidence": {
+    "cases_evaluated": 147,
+    "total_plans_replayed_uncached_l0_l4": 251,
+    "total_plans_passed_uncached_l0_l4": 251,
+    "zero_answer_leakage_checked": 251,
+    "zero_answer_leakage_clean": 251,
+    "external_pedagogical_validation": "NOT_MEASURED"
+  },
+  "contract_readiness_by_ss2": [
+    {
+      "contract_id": "CONTRACT_C1_UNNAMED_CURVED_SOLIDS",
+      "ss2_readiness_status": "INTERNAL_RESEARCH_CAPABILITY_READY",
+      "public_route_status": "WAITING_SHARED_CONTRACT",
+      "mathematical_definition": "Standalone cylinder/cone/sphere uniquely determined by positive R, h (or R) using canonical origin-center / z-axis coordinate pose without user-named points.",
+      "supported_internal_representation": "UnnamedCurvedSolidResearchSpec (anonymous ID, source_named=False, no fabricated source quotes) -> geometry.curved.CurvedSolid(height_sq_khai, radius_sq_khai).",
+      "premise_quantity_goal_types": {
+        "premises": [
+          "curved_solid_radius",
+          "curved_solid_height",
+          "diameter"
+        ],
+        "quantities": [
+          "radius",
+          "height",
+          "volume",
+          "curved_surface_area",
+          "total_surface_area"
+        ],
+        "goals": [
+          "curved_solid_volume",
+          "curved_solid_lateral_area",
+          "curved_solid_surface_area"
+        ]
+      },
+      "required_operators": [
+        "Direct kernel pose + zero fake auxiliaries (D3 scalar formula discipline)"
+      ],
+      "exact_arithmetic_requirements": [
+        "Rational r^2 > 0, h^2 > 0, Radical(he, mu in {0,1}, can) closed-form",
+        "Fail closed with RadicalDomainError on unlike radical sums"
+      ],
+      "preconditions": [
+        "r^2 > 0",
+        "h^2 > 0 for axial solids",
+        "Homogeneous length unit"
+      ],
+      "proof_witnesses": [
+        "CurvedSolidWitness(height_sq=...)",
+        "SphereWitness(sphere_kind='given')"
+      ],
+      "positive_examples": [
+        "Hinh tru ban kinh day R=4, chieu cao h=6 (internal anonymous C1 spec -> V=96pi)",
+        "Mat cau ban kinh R=3a (internal anonymous C1 spec -> V=36pia^3, S=36pia^2)"
+      ],
+      "negative_examples": [
+        "Missing height h on cylinder -> NON_POSITIVE / MISSING_DIMENSION",
+        "Public /api/analyze unnamed curved prompt -> fail-closed BRIDGE_UNSUPPORTED_CURVED until shared contract approved"
+      ],
+      "source_grounding_requirements": "registry.kiem_nguon currently requires grounded point/notation substring; internal anonymous IDs MUST NOT be emitted as fabricated quotes.",
+      "backward_compatibility": "Named curved solids ((T), (N), (S), S.O, OO') are SUPPORTED_UNDER_EXISTING_CONTRACT and attached in DC.",
+      "ownership": "Shared Contract (TypedFactNext /2 + registry.kiem_nguon + SS2 bridge.py); SS2 owns internal anonymous representation.",
+      "blocking_dependencies": [
+        "Joint approval to update shared registry.py anonymous curved grounding",
+        "Shared TypedFactNext /2 optional anonymous curved entity contract"
+      ]
+    },
+    {
+      "contract_id": "CONTRACT_C2_STANDALONE_FRUSTUMS",
+      "ss2_readiness_status": "SUPPORTED_UNDER_EXISTING_CONTRACT",
+      "standalone_frustum_substatus": "INTERNAL_RESEARCH_CAPABILITY_READY",
+      "public_route_status_for_standalone": "WAITING_SHARED_CONTRACT",
+      "mathematical_definition": "Derived cone subsolids & frustums cut at ratio k in (0, 1) from a named parent cone (V_sub = k^3 V, V_res = (1-k^3)V) are SUPPORTED end-to-end in DC; standalone cone_frustum (V=(pi*h/3)(r1^2+r1*r2+r2^2)) and homothetic pyramid_frustum remain internal research until shared contract opens.",
+      "supported_internal_representation": "op.derive_cone_subsolid_from_section + derived_cone_subsolid_witness (DC live) + evaluate_c2_standalone_cone_frustum / evaluate_c2_standalone_pyramid_frustum (internal research).",
+      "premise_quantity_goal_types": {
+        "premises": [
+          "parallel_to_base_at_ratio",
+          "parallel_to_base_at_distance",
+          "standalone frustum (r1,r2,h) [research]"
+        ],
+        "quantities": [
+          "cut_ratio_k",
+          "section_radius",
+          "volume_ratio",
+          "residual_volume"
+        ],
+        "goals": [
+          "curved_section_radius",
+          "curved_section_area",
+          "curved_volume_ratio",
+          "curved_residual_volume"
+        ]
+      },
+      "required_operators": [
+        "op.divide_segment_ratio",
+        "op.plane_through_point_parallel_plane",
+        "op.curved_solid_plane_section",
+        "op.derive_cone_subsolid_from_section"
+      ],
+      "exact_arithmetic_requirements": [
+        "0 < k < 1 rational axis cut",
+        "r'^2 == k^2 * r^2 exact similarity check",
+        "V_residual > 0"
+      ],
+      "preconditions": [
+        "Apex-bearing cone for derived cone subsolid",
+        "Similar parallel bases explicitly proven for pyramid frustum",
+        "r1 != r2"
+      ],
+      "proof_witnesses": [
+        "curved_section_witness",
+        "derived_cone_subsolid_witness"
+      ],
+      "positive_examples": [
+        "P4_C2_AXIS_POINT_SECTION (R=6, h=9, SM/SO=1/3 -> 4pi, DC attached)",
+        "P4_C2_AXIS_RATIO_FRUSTUM (R=6, h=9, k=2/3 -> 76pi, DC attached)",
+        "Internal standalone cone frustum r1=2, r2=5, h=4 -> 52pi"
+      ],
+      "negative_examples": [
+        "Cut ratio k >= 1 or k <= 0 -> DEGENERATE / CURVED_SECTION_IS_A_BASE",
+        "Equal radii frustum (r1=r2=5) -> DEGENERATE_FRUSTUM_IS_CYLINDER",
+        "Pyramid frustum without similar-parallel base proof -> MISSING_SIMILARITY_AND_PARALLELISM_PROOF"
+      ],
+      "source_grounding_requirements": "Derived cuts ground to parent cone axis & ratio/distance quotes; standalone frustum keywords remain fail-closed BRIDGE_UNSUPPORTED_FRUSTUM publicly.",
+      "backward_compatibility": "100% preserves Kernel & SS1 derived cone subsolids while adding multi-step DC plans.",
+      "ownership": "SS2 owns derived subsolid DC operators & standalone frustum research math; Shared Core owns standalone frustum wire schema.",
+      "blocking_dependencies": [
+        "Shared TypedFactNext /2 & registry.py entity schema for standalone cone_frustum / pyramid_frustum"
+      ]
+    },
+    {
+      "contract_id": "CONTRACT_C3_CURVED_QUANTITIES",
+      "ss2_readiness_status": "SUPPORTED_UNDER_EXISTING_CONTRACT",
+      "angle_sector_quantities_substatus": "INTERNAL_RESEARCH_CAPABILITY_READY",
+      "public_route_status_for_angles": "WAITING_SHARED_CONTRACT",
+      "mathematical_definition": "Named axis + rim + slant segments (SO, OB, SB) with Pythagoras r^2+h^2=l^2 are SUPPORTED end-to-end in DC; apex angle, generator-base inclination (special exact angles 60/90/120 deg), and base circumference are ready in internal research with strict domain rejection for general non-rational trig.",
+      "supported_internal_representation": "CurvedSolidWitness + rim/slant segments in state.py (DC live) + evaluate_c3_curved_quantities (research).",
+      "premise_quantity_goal_types": {
+        "premises": [
+          "center-top axis segment",
+          "center-rim radius segment",
+          "top-rim slant segment",
+          "special exact apex/inclination angle [research]"
+        ],
+        "quantities": [
+          "radius",
+          "height",
+          "slant_height",
+          "base_circumference",
+          "lateral_area",
+          "total_area",
+          "volume"
+        ],
+        "goals": [
+          "curved_solid_volume",
+          "curved_solid_lateral_area",
+          "curved_solid_surface_area"
+        ]
+      },
+      "required_operators": [
+        "Exact Pythagorean axis-rim relation (l^2 = r^2 + h^2)"
+      ],
+      "exact_arithmetic_requirements": [
+        "Zero float trig approximations",
+        "Fail closed with RadicalDomainError / UNSUPPORTED_MATHEMATICAL_DOMAIN on non-special angles"
+      ],
+      "preconditions": [
+        "Right circular cylinder/cone",
+        "Exact domain closure on l=sqrt(r^2+h^2)"
+      ],
+      "proof_witnesses": [
+        "CurvedSolidWitness",
+        "Segment3 axis/rim/slant edges in frame"
+      ],
+      "positive_examples": [
+        "P4_C3_CONE_RIM_HEIGHT_RADIUS_SEG (SO=12, OB=5 -> SB=13, S_tp=90pi, DC attached)",
+        "P4_C3_CYLINDER_RIM_HEIGHT_RADIUS_SEG (EF=14, EQ=5 -> V=350pi, DC attached)"
+      ],
+      "negative_examples": [
+        "Apex angle 180 deg or 0 deg -> DEGENERATE_FLAT_OR_ZERO_CONE",
+        "Apex angle 40 deg (non-rational tan^2) -> UNSUPPORTED_MATHEMATICAL_DOMAIN"
+      ],
+      "source_grounding_requirements": "Named rim/axis segments ground through registry.curved_solid; angle/sector curved phrasings wait for shared C3 schema.",
+      "backward_compatibility": "Preserves all Phase 3/4 named cone & cylinder volume/lateral/total area certificates.",
+      "ownership": "SS2 owns rim/slant construction geometry & exact C3 math; Shared Core owns trig/angle predicate schema.",
+      "blocking_dependencies": [
+        "Shared curved angle/sector predicates in registry.py & typed_fact_next.py"
+      ]
+    },
+    {
+      "contract_id": "CONTRACT_C4_TANGENCY_AND_COMPOSITE_RELATIONS",
+      "ss2_readiness_status": "SUPPORTED_UNDER_EXISTING_CONTRACT",
+      "composite_tangency_substatus": "INTERNAL_RESEARCH_CAPABILITY_READY",
+      "public_route_status_for_composites": "WAITING_SHARED_CONTRACT",
+      "mathematical_definition": "Multi-solid polyhedron problems (ENT_MULTI_SOLID), polyhedron-hosted spheres, and cone-hosted circumscribed spheres (R=(h^2+r^2)/(2h), arbitrary center regime t=(h^2-r^2)/(2h^2)) are SUPPORTED in DC; sphere-sphere tangency and cone/cylinder composites have exact internal validators waiting on shared C4 schema.",
+      "supported_internal_representation": "all_solids_by_name multi-solid bridge + op.circumscribed_sphere_cone + verify_c4_sphere_pair_tangency (research).",
+      "premise_quantity_goal_types": {
+        "premises": [
+          "multi-solid polyhedra",
+          "circumscribes(cone)",
+          "circumscribes/inscribed_in(polyhedron)",
+          "external/internal tangency [research]"
+        ],
+        "quantities": [
+          "solid_volume",
+          "circumscribed_sphere_radius",
+          "inscribed_sphere_radius",
+          "center_distance"
+        ],
+        "goals": [
+          "solid_volume",
+          "circumscribed_sphere_*",
+          "inscribed_sphere_*",
+          "curved_circumscribed_sphere_*"
+        ]
+      },
+      "required_operators": [
+        "op.circumscribed_sphere_polyhedron",
+        "op.inscribed_sphere_polyhedron",
+        "op.circumscribed_sphere_cone"
+      ],
+      "exact_arithmetic_requirements": [
+        "Equidistance check distance_sq(center, apex) == R^2 == distance_sq(center, anchor) + r^2",
+        "Exact polynomial tangency (d^2 - r1^2 - r2^2)^2 == 4*r1^2*r2^2"
+      ],
+      "preconditions": [
+        "Separate per-solid identity (never merge solids by equal radius)",
+        "Never assume coaxial/concentric without premise"
+      ],
+      "proof_witnesses": [
+        "circumscribed_sphere_witness",
+        "inscribed_sphere_witness",
+        "circumscribed_sphere_cone_witness"
+      ],
+      "positive_examples": [
+        "P4_C4_CONE_CIRCUM_EXPLICIT_CENTER (R=3, h=4 -> 25/8, DC attached)",
+        "ENT_MULTI_SOLID (S.ABCD vs S.ABC -> 4a^3/3, DC attached)",
+        "P4_C4_HOSTED_POLY_EXPLICIT_CENTER (5sqrt(2)/2, DC attached)",
+        "ENT_HOSTED_INSCRIBED_SPHERE (a, DC attached)"
+      ],
+      "negative_examples": [
+        "Cone with r <= 0 or h <= 0 -> NON_POSITIVE_DIMENSION",
+        "External tangent spheres with d < r1 + r2 -> CONTRADICTORY_EXTERNAL_TANGENCY",
+        "Assume coaxial without source premise -> UNGROUNDED_COAXIAL_ASSUMPTION"
+      ],
+      "source_grounding_requirements": "Cone circumscribed sphere & multi-solid polyhedra use existing TypedFactNext /2; composite cylinder-in-cone / sphere-to-generators wait for C4 shared contract.",
+      "backward_compatibility": "Zero regression on hosted polyhedral inscribed/circumscribed sphere plans.",
+      "ownership": "SS2 owns multi-solid DC bridge & op.circumscribed_sphere_cone; Shared Core owns composite tangency schema.",
+      "blocking_dependencies": [
+        "Shared composite/tangency predicates in registry.py, engine.py, and typed_fact_next.py"
+      ]
+    },
+    {
+      "contract_id": "CONTRACT_C5_SOURCE_GATE_PHRASINGS",
+      "ss2_readiness_status": "WAITING_SHARED_CONTRACT",
+      "public_route_status": "WAITING_SHARED_CONTRACT",
+      "mathematical_definition": "Source-grounding & syntactic surface phrasing boundary separating benign surface forms from counterfactual/inequality CONDITIONAL_CLAUSE hypotheses ('neu', 'gia su', 'khi biet ...').",
+      "supported_internal_representation": "SS2 bridge strictly enforces Source Gate before planning and preserves CONDITIONAL_CLAUSE refusal without dropping problem conditions.",
+      "premise_quantity_goal_types": {
+        "premises": [
+          "conditional/counterfactual clauses",
+          "parenthetical phrasing variants"
+        ],
+        "quantities": [
+          "inequality condition bounds"
+        ],
+        "goals": [
+          "All goal kinds subject to unmodified Source Gate"
+        ]
+      },
+      "required_operators": [
+        "None (pre-planner Source Gate authority)"
+      ],
+      "exact_arithmetic_requirements": [
+        "N/A — strict grounding & condition preservation"
+      ],
+      "preconditions": [
+        "Strict fail-closed on CONDITIONAL_CLAUSE and ungrounded quotes"
+      ],
+      "proof_witnesses": [
+        "SourceGate receipt VERIFIED before Frame creation"
+      ],
+      "positive_examples": [
+        "Unconditional standard phrasing passing registry.kiem_nguon"
+      ],
+      "negative_examples": [
+        "FH_56 'khi biet the tich khoi chop S.ABC lon hon 10' -> MUST remain REFUSED (CONDITIONAL_CLAUSE)",
+        "Curved conditional 'neu chieu cao gap doi ban kinh' -> MUST remain REFUSED"
+      ],
+      "source_grounding_requirements": "100% verbatim substring grounding in raw problem_text via frozen registry.kiem_nguon.",
+      "backward_compatibility": "Never weakens Source Gate or bypasses registry.kiem_nguon.",
+      "ownership": "Shared Source Gate Owner (registry.py, typed_fact_next.py); SS2 is read-only consumer.",
+      "blocking_dependencies": [
+        "Joint owner + SS1/SS2 sign-off on shared registry.py phrasing rules"
+      ]
+    }
+  ],
+  "direct_cross_session_resolution": {
+    "not_adopted": [
+      "C1-C5 internal research validators as public wire contracts",
+      "Model2 policy promotion",
+      "Cycle 4 blind corpus for training or SS1 tuning"
+    ],
+    "ss2_subject_slot_accepted_for_measurement_only": true,
+    "A4_shared_adapter_unchanged_in_SS2_delta": true
+  }
+}

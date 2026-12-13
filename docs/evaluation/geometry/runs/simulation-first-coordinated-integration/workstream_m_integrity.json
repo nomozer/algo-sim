@@ -1,0 +1,103 @@
+{
+  "schema": "workstream-m-integrity/1",
+  "generated_at_utc": "2026-12-07T07:44:56.005522+00:00",
+  "protected_assets": {
+    "active_model.json": {
+      "present": true,
+      "size_mib": 0.0,
+      "expected_sha256": "acbec944512b6fcdc589f844876bb7f1802d472d1b43702c9e6af99232db211d",
+      "actual_sha256": "acbec944512b6fcdc589f844876bb7f1802d472d1b43702c9e6af99232db211d",
+      "matched": true
+    },
+    "AxoP11R2Mixed-Q5_K_M.gguf": {
+      "present": true,
+      "size_mib": 423.83,
+      "expected_sha256": "c8fdc5b7c70d67228af939cfd9545ff439efcd7dc058b798d256e10b73bd4583",
+      "actual_sha256": "c8fdc5b7c70d67228af939cfd9545ff439efcd7dc058b798d256e10b73bd4583",
+      "matched": true
+    },
+    "Qwen3-0.6B-AxoV10R-Q4_K_M.gguf": {
+      "present": true,
+      "size_mib": 378.33,
+      "expected_sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844",
+      "actual_sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844",
+      "matched": true
+    },
+    "Qwen3-0.6B-AxoV9-Q4_K_M.gguf": {
+      "present": true,
+      "size_mib": 378.33,
+      "expected_sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+      "actual_sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+      "matched": true
+    }
+  },
+  "all_protected_assets_matched": true,
+  "contracts_and_lock": {
+    "operator_contract_hash_v1": "a6dd514b48a50638",
+    "operator_contract_v1_matched": true,
+    "operator_contract_hash_v2": "be5d09cbf387319c",
+    "operator_contract_v2_matched": true,
+    "rel98_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+    "rel98_matched": true,
+    "rel98_weights_sha256": "3417fb2678a680d945e5b121e6b9a0455e6a63832c73aaff55b46b8d2a4b6bca",
+    "rel98_weights_matched": true,
+    "cache_version": "166",
+    "cache_identity_lock_matches_main_fe18bab40": true
+  },
+  "worktrees": [
+    {
+      "logical_name": "algo-sim",
+      "branch": "main",
+      "head": "3169eeb8290fcfbe3f0702e16c8bb192d7e2d272",
+      "exists_on_disk": true,
+      "dirty_entries_count": 7,
+      "is_current_integration_wt": false
+    },
+    {
+      "logical_name": "geometry-model2-development",
+      "branch": "feat/geometry-model2-development",
+      "head": "eb3167909800c0487ab01aae735c22b35e22edf6",
+      "exists_on_disk": true,
+      "dirty_entries_count": 0,
+      "is_current_integration_wt": false
+    },
+    {
+      "logical_name": "model1-development-optimization",
+      "branch": "feat/model1-development-optimization",
+      "head": "3471b29f9b1a96ab58f35aeb040790207b45390e",
+      "exists_on_disk": true,
+      "dirty_entries_count": 0,
+      "is_current_integration_wt": false
+    },
+    {
+      "logical_name": "simulation-first-integration",
+      "branch": "feat/simulation-first-integration",
+      "head": "b7559089b5cff440b47007c5d69290775cdc7134",
+      "exists_on_disk": true,
+      "dirty_entries_count": 45,
+      "is_current_integration_wt": true
+    }
+  ],
+  "storage_inventory": {
+    "campaign_run_dir_mib": 1.69,
+    "campaign_e2e_dir_mib": 1.02,
+    "workspace_drive_free_gib": 34.01,
+    "scratch_cleanup": {
+      "e2e_integrated": {
+        "existed": false,
+        "reclaimed_bytes": 0
+      },
+      "ws_k": {
+        "existed": false,
+        "reclaimed_bytes": 0
+      }
+    },
+    "reclaimed_mib": 0.0
+  },
+  "orphan_llama": 0,
+  "verdict": {
+    "all_protected_assets_matched": true,
+    "all_contracts_matched": true,
+    "orphan_llama_zero": true
+  }
+}

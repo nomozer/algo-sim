@@ -1,0 +1,66 @@
+{
+  "schema": "csisv-final-research-candidate-and-adoption-decision/1",
+  "generated_at_utc": "2026-12-06T03:16:30.852755+00:00",
+  "run_id": "construction-strategy-intelligence-scientific-validation",
+  "stop_state": "SESSION2_CONSTRUCTION_STRATEGY_INTELLIGENCE_AND_SCIENTIFIC_VALIDATION_REVIEW",
+  "research_candidate_configuration": {
+    "m0_research_engine": "optimized-s2-strategy-aware-stage-b-progress",
+    "model2_selection": "FROZEN_REL98_REMAINS_PREFERRED",
+    "model2_profile": "unified_rel98_consolidated",
+    "model2_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+    "work_units_policy": {
+      "timeout_mode": "work_units",
+      "max_call_work_units": 4096
+    }
+  },
+  "qualification_verdicts": {
+    "CSISV_M0_STRATEGY_INTELLIGENCE_VERIFIED": true,
+    "CSISV_MODEL2_AUDIT_AND_RETENTION_VERIFIED": true,
+    "SS2_STUDENT_PROJECTION_VERIFIED": true,
+    "FRESH_48CASE_GENERALIZATION_VERIFIED": true,
+    "DETERMINISTIC_WORK_AND_MEMORY_QUALIFIED": true,
+    "WALL_CLOCK_NON_INFERIORITY": "RUNTIME_NON_INFERIORITY_INCONCLUSIVE",
+    "HISTORICAL_FREEZE_11_OF_11_VERIFIED": true,
+    "CACHE_IDENTITY_166_VERIFIED": true,
+    "DOCS_INFORMATION_ARCHITECTURE_VERIFIED": true,
+    "FULL_GEOMETRY_REGRESSION_VERIFIED": true
+  },
+  "regression_verification": {
+    "historical_freeze": {
+      "rc": 0,
+      "line": "HISTORICAL FREEZE VERIFY | verify_hist=True | all_passed=True"
+    },
+    "cache_identity": {
+      "rc": 0,
+      "output": "Khoá khớp · CACHE_VERSION 166 · môi trường e47b13a2da5acda4…"
+    },
+    "docs_ia": {
+      "rc": 0,
+      "line": "42 passed in 17.01s"
+    },
+    "csisv_suites": {
+      "rc": 0,
+      "line": "7 passed in 7.76s"
+    },
+    "full_geometry_sweep": {
+      "deselected": 14,
+      "passed": 14049,
+      "failed": 0,
+      "skipped": 6,
+      "xfailed": 13,
+      "xpassed": 0,
+      "errors": 0,
+      "summary_line": "14049 passed, 6 skipped, 14 deselected, 13 xfailed, 2 warnings in 1320.15s (0:22:00)"
+    }
+  },
+  "boundary_and_governance_status": {
+    "PRODUCTION_DEFAULT_ENGINE_UNCHANGED": "optimized",
+    "PRODUCTION_DEFAULT_MODEL2_UNCHANGED": "v5_shipped",
+    "CACHE_VERSION_UNCHANGED": "166",
+    "OPERATOR_CONTRACT_V2_UNCHANGED": "be5d09cbf387319c",
+    "OWNER_COORDINATED_INTEGRATION_AUTHORIZATION_PENDING": true,
+    "PRODUCTION_DEPLOYMENT_VERIFIED": "NO",
+    "INDEPENDENT_H1_VALIDATION": "NOT_MEASURED",
+    "EXTERNAL_LLM_CALLS": 0
+  }
+}

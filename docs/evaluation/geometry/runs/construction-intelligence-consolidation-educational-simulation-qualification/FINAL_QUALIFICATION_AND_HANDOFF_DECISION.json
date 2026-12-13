@@ -1,0 +1,112 @@
+{
+  "schema_version": "cicesq-final-qualification-and-handoff-decision/1",
+  "generated_at_utc": "2026-12-05T02:13:54.276506+00:00",
+  "run_id": "construction-intelligence-consolidation-educational-simulation-qualification",
+  "commit_sha": "eff8ca2ce9251b12ac9c89b5a2ab8612f6f873e3",
+  "locked_corpus_sha256": "10b08d58828bcefc0f7087d255184041cad1c0b4662c9b2c942b2b860ae83416",
+  "selected_candidate_profile": "unified_rel98_consolidated",
+  "selected_search_engine": "optimized-s2-deep-prereq-certified",
+  "selected_model2_artifact_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+  "executable_acceptance_gates": {
+    "schema_version": "cicesq-executable-acceptance-gates/1",
+    "tier_status": {
+      "I1_mathematical_correctness": true,
+      "I2_construction_intelligence": true,
+      "I3_learned_guidance": true,
+      "I4_educational_simulation_and_student_output": true,
+      "I5_runtime_instrumentation_valid": true,
+      "I5_standalone_runtime_qualified": false,
+      "I6_regression_and_handoff": true,
+      "I7_external_and_integrated_truthful": true
+    },
+    "stable_baseline_ready": true,
+    "standalone_runtime_qualified": false,
+    "checks": {
+      "I1_mathematical_correctness": {
+        "wrong_served_count_zero": true,
+        "invalid_witness_count_zero": true,
+        "unsupported_false_acceptance_count_zero": true,
+        "unexplained_false_refusal_count_zero": true,
+        "all_plan_uncached_l0_l4_replay_rate_1_0": true,
+        "no_source_gate_weakening": true,
+        "no_exact_kernel_bypass": true
+      },
+      "I2_construction_intelligence": {
+        "existing_and_v3_capabilities_preserved": true,
+        "ss1_phase6_compat_62_of_62_attached": true,
+        "p75_70_multi_method_preserved": true,
+        "por_disabled": true,
+        "certified_early_rejection_sound": true,
+        "model2_9_fault_fallbacks_verified": true
+      },
+      "I3_learned_guidance": {
+        "matched_deterministic_m0_comparison_reported": true,
+        "frozen_rel98_sha_verified": true,
+        "feature_v3_35op_40goal_zero_silent_mapping": true,
+        "no_unacceptable_efficiency_forgetting": true
+      },
+      "I4_educational_simulation_and_student_output": {
+        "auxiliary_164_8_class_audit_complete": true,
+        "irrelevant_or_duplicate_auxiliaries_reduced": true,
+        "required_dependencies_and_visual_context_preserved": true,
+        "step_continuity_violations_zero": true,
+        "scalar_only_fake_aux_count_zero": true,
+        "meaningful_construction_strategies_preserved": true,
+        "student_facing_answer_leak_count_zero": true,
+        "ss2_student_projection_verified": true
+      },
+      "I5_runtime_separate_qualification": {
+        "win32_m4_historical_evaluated_with_p95_ci": true,
+        "linux_4c4g_measured": true,
+        "linux_memory_measurement_valid": true,
+        "cancellation_and_worker_recovery_verified": true,
+        "win32_non_inferiority_statistical_pass": false,
+        "docker_4c4g_non_inferiority_statistical_pass": false
+      },
+      "I6_regression_and_handoff": {
+        "full_dev_geometry_sweep_zero_unexpected_failures": true,
+        "historical_candidate166_11_of_11_verified": true,
+        "cache_version_166_verified": true,
+        "docs_ia_and_cicesq_tests_passed": true,
+        "candidate_and_corpus_lock_verified": true,
+        "gce_evidence_reconciled": true,
+        "product_defaults_unchanged": true
+      },
+      "I7_truthful_flags": {
+        "INDEPENDENT_H1_VALIDATION": "NOT_MEASURED",
+        "EXTERNAL_PEDAGOGICAL_VALIDATION": "NOT_MEASURED",
+        "PRODUCTION_DEPLOYMENT_VERIFIED": "NO",
+        "INTEGRATED_STUDENT_HTTP_OUTPUT_VERIFIED": false,
+        "INTEGRATED_SYSTEM_QUALIFIED": false
+      }
+    },
+    "failed_core_gates": [],
+    "open_blockers": [
+      "HTTP_STUDENT_ANSWER_DISCLOSURE_RELEASE_BLOCKER",
+      "SHARED_CONTRACT_C1_C5_COORDINATION_REQUIRED",
+      "RUNTIME_NON_INFERIORITY_NOT_QUALIFIED (win32=RUNTIME_NON_INFERIORITY_INCONCLUSIVE, docker=RUNTIME_LATENCY_REGRESSION; mp=3 post-Plan-1 deep-prereq exhaustion on P75_46/P75_47 and host bg_cpu=16.04%)"
+    ],
+    "section_18_verdicts": [
+      "GCE_EVIDENCE_RECONCILED",
+      "M0_CONSOLIDATION_VERIFIED",
+      "MODEL2_STABLE_RESEARCH_CANDIDATE_SELECTED",
+      "FROZEN_REL98_PREFERRED",
+      "NO_ADDITIONAL_TRAINING_REQUIRED",
+      "EDUCATIONAL_CONSTRUCTION_QUALITY_IMPROVED",
+      "IRRELEVANT_AUXILIARY_REDUCTION_VERIFIED",
+      "PRESENTATION_DEPENDENCY_PRESERVED",
+      "MEANINGFUL_CONSTRUCTION_STRATEGIES_PRESERVED",
+      "SS2_STUDENT_PROJECTION_VERIFIED",
+      "FULL_PLAN_REPLAY_VERIFIED",
+      "FULL_DEVELOPMENT_GEOMETRY_REGRESSION_PASS",
+      "HISTORICAL_FREEZE_SUBJECTS_VERIFIED",
+      "RUNTIME_NON_INFERIORITY_INCONCLUSIVE",
+      "HTTP_STUDENT_ANSWER_DISCLOSURE_RELEASE_BLOCKER",
+      "SHARED_CONTRACT_C1_C5_COORDINATION_REQUIRED",
+      "CURRENT_ADAPTIVE_V5_REMAINS_PRODUCT_DEFAULT",
+      "SS2_STABLE_DEVELOPMENT_BASELINE_READY",
+      "SS2_INTEGRATION_HANDOFF_READY"
+    ]
+  },
+  "stopping_state": "SESSION2_CONSTRUCTION_INTELLIGENCE_CONSOLIDATION_AND_EDUCATIONAL_SIMULATION_QUALIFICATION_REVIEW"
+}

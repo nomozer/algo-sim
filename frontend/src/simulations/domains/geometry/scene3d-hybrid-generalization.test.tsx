@@ -2384,7 +2384,7 @@ describe("AXO Hybrid Generalization — Scene3D Mathematical Guard, Curved Famil
       expect(lineAnchorPts.some((pt) => Math.abs(pt[2] - -0.5) < 1e-6)).toBe(true);
     });
 
-    it("PHẦN IV §11: renders #dock-goal-summary ONLY when goalCompletion.status !== 'reached' (e.g. missing_goal_output)", () => {
+    it("PHẦN IV §11: tracks missing_goal_output internally without rendering #dock-goal-summary panel", () => {
       const emptyStepScene = {
         version: 1,
         free_objects: ["A"],
@@ -2398,8 +2398,8 @@ describe("AXO Hybrid Generalization — Scene3D Mathematical Guard, Curved Famil
       const htmlMissingGoal = renderToString(
         <AxoWorkspaceV62 scene={emptyStepScene} de="Cho điểm A." tieuDe="Cảnh thiếu mục tiêu" />,
       );
-      expect(htmlMissingGoal).toContain('id="dock-goal-summary"');
-      expect(htmlMissingGoal).toContain("Chưa đủ kết quả mục tiêu");
+      expect(htmlMissingGoal).not.toContain('id="dock-goal-summary"');
+      expect(htmlMissingGoal).not.toContain("MỤC TIÊU BÀI TOÁN");
     });
 
     it("PHẦN III & PHẦN VI §16: generalizes step sequencing across 6 unseen novel scenes (scaled/translated pyramid, pentagonal oblique pyramid, rectangular oblique prism with foot H, 3-goal cone, exterior line-plane intersection, and novel sphere cut)", () => {

@@ -1,0 +1,35 @@
+{
+  "schema_version": "preregistration-identity-correction-receipt/1",
+  "generated_at_utc": "2026-12-02T11:32:07.402329+00:00",
+  "append_only": true,
+  "historical_manifest_modified": false,
+  "original_manifest_path": "docs/evaluation/geometry/runs/learnable-multi-step-construction-intelligence/manifests/preregistered_acceptance_gates.json",
+  "original_manifest_sha256": "22a9e74ea02dc4dfdef0b99459b23d359d61093e2c2053a585cbc79086426356",
+  "recorded_locked_at_utc": "2026-12-02T09:30:00Z",
+  "recorded_incorrect_checkpoint_sha256": "e0c2a816fc2bcbbb89fc0c13e2c4419d2051822aae3f037d8265ef1324bc2f",
+  "recorded_incorrect_len_chars": 62,
+  "actual_artifact_path": "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-ms-v1-candidate.json",
+  "actual_artifact_sha256": "e0c2a816fc2bcbbb6a20d38ddd2d30634bcf53dc6c15bdd665b608426d4db294",
+  "actual_artifact_len_chars": 64,
+  "shared_prefix_16": true,
+  "artifact_filesystem_mtime_utc": "2026-12-02T09:16:06.208477+00:00",
+  "manifest_filesystem_mtime_utc": "2026-12-02T09:32:11.166790+00:00",
+  "training_report_generated_at_utc": "2026-12-02T09:17:51.911381+00:00",
+  "eval_before_utc": "2026-12-02T09:51:58.611997+00:00",
+  "eval_after_utc": "2026-12-02T10:05:21.437334+00:00",
+  "git_history": {
+    "artifact_commits": [
+      "c20bd9d4c3adfad2c5286505e80c8f0733ef9aec|2026-12-02T17:40:40+07:00|2026-12-02T17:40:40+07:00|feat(model2,construction): add V3 83d policy candidate, adaptive gate, H2 radical witness and provenance alignment"
+    ],
+    "preregistration_manifest_commits": [
+      "06bc48a7c79767918788e34971f69ed08cd2805c|2026-12-02T17:42:29+07:00|2026-12-02T17:42:29+07:00|docs(session2): add learnable-multi-step-construction-intelligence run evidence and final report"
+    ]
+  },
+  "evaluation_loader_audit": {
+    "script": "backend/scripts/run_model2_multistep_eval.py:593",
+    "uses_load_policy_artifact_without_expected_sha256": true,
+    "verified_against_preregistered_manifest_hash_before_eval": false
+  },
+  "correction_reason": "The historical preregistered_acceptance_gates.json recorded a manually truncated/mis-transcribed 62-character hex string ('e0c2a816fc2bcbbb89fc0c13e2c4419d2051822aae3f037d8265ef1324bc2f') instead of the true 64-character SHA-256 ('e0c2a816fc2bcbbb6a20d38ddd2d30634bcf53dc6c15bdd665b608426d4db294'). Additionally, both files were committed only after evaluation in commits c20bd9d4c3 and 06bc48a7c7, and run_model2_multistep_eval.py did not assert expected_sha256 against the preregistered manifest.",
+  "preregistration_identity_status": "PREREGISTERED_CHECKPOINT_IDENTITY_NOT_FULLY_VERIFIED"
+}

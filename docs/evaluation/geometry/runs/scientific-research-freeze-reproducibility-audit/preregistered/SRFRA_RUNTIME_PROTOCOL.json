@@ -1,0 +1,35 @@
+{
+  "schema_version": "srfra-runtime-qualification-protocol/1",
+  "locked_before_execution": true,
+  "run_id": "scientific-research-freeze-reproducibility-audit",
+  "seed": 20261207,
+  "design": "4x4_Williams_Balanced_Latin_Square",
+  "williams_order_matrix": [
+    [0, 1, 3, 2],
+    [1, 2, 0, 3],
+    [2, 3, 1, 0],
+    [3, 0, 2, 1]
+  ],
+  "rounds_count": 4,
+  "warmup_cases_outside_timing": 10,
+  "arms": [
+    {"index": 0, "id": "B1_Shipped_V5", "engine": "optimized", "profile": "v5_shipped", "work_units": null},
+    {"index": 1, "id": "B4b_Reconciled_W128_Rel98", "engine": "optimized-s2-deep-prereq-certified-stage-b-progress", "profile": "unified_rel98_consolidated", "work_units": 4096},
+    {"index": 2, "id": "B5b_Frozen_CSISV_Rel98", "engine": "optimized-s2-strategy-aware-stage-b-progress", "profile": "unified_rel98_consolidated", "work_units": 4096},
+    {"index": 3, "id": "B7b_CPSEQ_Rel98", "engine": "optimized-s2-cpseq-stage-b-progress", "profile": "unified_rel98_consolidated", "work_units": 4096}
+  ],
+  "workloads": {
+    "representative": "wl185 (185 cases)",
+    "critical_hard_subset": "hard59 (59 matched cases inside wl185 with fp>=6 or tot>=20)",
+    "stage_breakdown": "wl24 (24 cases, separate enable_phase_profiling=True pass + E2E bundle)"
+  },
+  "max_plans_modes": [1, 3],
+  "acceptance_gates": {
+    "windows_background_cpu_max_pct_all_rounds": 15.0,
+    "representative_p95_ratio_ci95_upper_max": 1.05,
+    "critical_hard59_p95_ratio_ci95_upper_max": 1.10,
+    "single_confirmatory_execution_no_selective_retries": true
+  },
+  "windows_resource_measurement": "kernel32.K32GetProcessMemoryInfo (working_set_mib, peak_working_set_mib, pagefile_mib) + separate clean tracemalloc pass",
+  "linux_qualification_rule": "Read-only docker info check only; never restart Docker or interfere with SS1; if unavailable record LINUX_RUNTIME_QUALIFICATION_NOT_MEASURED"
+}

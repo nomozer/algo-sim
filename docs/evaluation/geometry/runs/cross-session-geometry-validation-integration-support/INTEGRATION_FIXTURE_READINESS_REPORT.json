@@ -1,0 +1,18 @@
+{
+  "schema_version": "cgvis-integration-fixture-readiness-report/1",
+  "generated_at_utc": "2026-12-06T07:43:19.773251+00:00",
+  "run_id": "cross-session-geometry-validation-integration-support",
+  "fixture_file": "fixtures/cgvis_integration_readiness_fixtures.json",
+  "summary": {
+    "g1_detectors": "7/7 PASSED",
+    "g2_student_http_probes": "10/10 REJECTED + 6/6 CIRC bundles VALID",
+    "g3_cache_isolation": "8/8 PASSED (CACHE_VERSION=166 untouched)",
+    "g4_e2e_contracts": "8/8 PASSED"
+  },
+  "open_release_blockers": {
+    "HTTP_STUDENT_ANSWER_DISCLOSURE_RELEASE_BLOCKER": "OPEN (pending Coordinated Integration wiring at main.py / frontend)",
+    "INTEGRATED_SYSTEM_QUALIFIED": "FALSE (not yet integrated across SS1+SS2+main.py+frontend)",
+    "PRODUCTION_DEPLOYMENT_VERIFIED": "FALSE"
+  },
+  "verdict": "INTEGRATION_FIXTURES_READY"
+}

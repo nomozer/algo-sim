@@ -1,0 +1,108 @@
+{
+  "schema_version": "cppfv-run-manifest/1",
+  "run_id": "construction-presentation-policy-final-validation",
+  "wave_id": "AXO_SS2_CPPFV",
+  "branch": "feat/geometry-model2-development",
+  "base_commit": "7ded6e49400a110c969a763781a678a557bc57a5",
+  "tested_source_diff_sha256": "724a86b4e0d83eab86d8b33243e0f6b7c5136da8949a02fe9c21155654e85053",
+  "internal_holdout_sha256": "90b41bbb060037c00b69b463699fd8425765a87018a11bd850c1e0d2fbf74b2e",
+  "rel98_artifact_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+  "rel98_weights_sha256": "3417fb2678a680d945e5b121e6b9a0455e6a63832c73aaff55b46b8d2a4b6bca",
+  "operator_contract_hash_v2": "be5d09cbf387319c",
+  "rel98_and_contract_match": true,
+  "runtime_defaults": {
+    "cache_version": "166",
+    "default_search_engine": "optimized",
+    "default_model2_policy_profile": "v5_shipped",
+    "axo_vacl_mode": "off",
+    "default_vacl_mode": "off",
+    "student_training_allowed": false,
+    "authorized_training_roles": [
+      "admin",
+      "teacher"
+    ]
+  },
+  "gates": {
+    "Gate_A_Frozen_Research_And_M0_Model2_Preserved": "PASS",
+    "Gate_B_Math_Correctness_And_Strict_Replay": "PASS",
+    "Gate_C_Source_Faithful_Copy": "PASS_Automated_OWNER_REVIEW_PENDING",
+    "Gate_D_Concise_Cap1_Action_Copy": "PASS_Automated_OWNER_REVIEW_PENDING",
+    "Gate_E_Non_Duplicate_Cap2_Selective_Cap3": "PASS_Automated_OWNER_REVIEW_PENDING",
+    "Gate_F_Pedagogical_Step_Partitioning": "PASS_Automated_OWNER_REVIEW_PENDING",
+    "Gate_G_Multi_Goal_DAG_Readout_Folding": "PASS",
+    "Gate_H_Generalized_Auxiliary_Lifecycle": "PASS",
+    "Gate_I_Reversibility_And_Multi_Plan_Determinism": "PASS",
+    "Gate_J_Official_Sample_And_Generated_Parity": "PASS",
+    "Gate_K_Student_Zero_Answer_Leakage": "PARTIAL_SCANNER_FALSE_POSITIVE_IH09_STEP0",
+    "Gate_L_Teacher_Editor_And_VACL_Safety": "PASS",
+    "Gate_M_Internal_Holdout_Criteria": "INTERNAL_HOLDOUT_NOT_PASSED",
+    "Gate_N_Build_Tests_And_Source_Identity": "PASS"
+  },
+  "holdout_verdict": "INTERNAL_HOLDOUT_NOT_PASSED",
+  "holdout_summary": {
+    "evaluation_scope": "INTERNAL_HOLDOUT",
+    "not_claimed_as_external_validation": true,
+    "positive_total": 17,
+    "positive_strict_passed": 16,
+    "l4_continuity_provenance_multiplan_passed": 17,
+    "validator_19_check_passed": 17,
+    "editability_passed": 17,
+    "negative_total": 3,
+    "negative_passed": 3,
+    "active_dihedral_helper_sum": 0,
+    "unretired_circumsphere_helper_sum": 0,
+    "superseded_focus_leaks_sum": 0,
+    "failing_case": "CPPFV_IH_09_SKEW_MULTIPLAN (pre-existing ctx_only leak-scanner false positive on Step 0 INIT given premise MQ = 4a matching q1='4a'; kept frozen per section 9.3)"
+  },
+  "evaluation_summary": {
+    "official_samples_22_validator_passed": "22/22",
+    "regression_33_passed": "33/33",
+    "diagnostic_old_blind_14_pos_passed": "14/14",
+    "diagnostic_old_blind_2_neg_passed": "2/2",
+    "validator_19_overhead_ms": {
+      "sample_size": 64,
+      "median": 1.066,
+      "p95": 2.103,
+      "max": 7.149
+    }
+  },
+  "chromium_acceptance": {
+    "zero_ports_opened": true,
+    "served_dist_rel": "<WT01>/frontend/dist",
+    "cases_count": 86,
+    "all_cases_passed": true,
+    "all_behaviors_passed": true,
+    "visual_png_count": 19,
+    "visual_total_mib": 6.308
+  },
+  "tests_locked_candidate": {
+    "frontend_build_exit_code": 0,
+    "frontend_geometry_vitest": "102 test files passed, 1432 tests passed",
+    "backend_14_suites_pytest": "106 passed, 2 deselected (@pytest.mark.postgres)",
+    "backend_preexisting_baseline_note": "tests/geometry/test_session2_learnable_policy_and_closure.py:250 fails on pre-existing GCRPQ 7ded6e4940 raw PSG trailing period at planner.py:615",
+    "lock_cache_identity_verify": 0
+  },
+  "deliverables": [
+    "FINAL_MASTER_REPORT.md",
+    "PRESENTATION_POLICY_QUALIFICATION.json",
+    "OWNER_VISUAL_REVIEW_GUIDE.md",
+    "COORDINATED_INTEGRATION_HANDOFF.md",
+    "SCREENSHOT_MANIFEST.json",
+    "run.json",
+    "SHA256SUMS.txt"
+  ],
+  "preregistered_receipts": [
+    "preregistered/internal_holdout_set.json",
+    "preregistered/tested_source_identity.json"
+  ],
+  "stop_state": "SESSION2_CONSTRUCTION_PRESENTATION_POLICY_FINAL_REVIEW",
+  "honest_boundaries": {
+    "owner_visual_review": "OWNER_VISUAL_REVIEW_PENDING",
+    "owner_integration_approval": "OWNER_INTEGRATION_APPROVAL_PENDING",
+    "ui_redesign": "UI_REDESIGN_DEFERRED_TO_INTEGRATION",
+    "continual_learning": "CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED",
+    "candidate_167_created": "NO",
+    "production_deployment_verified": "NO",
+    "independent_h1_validation": "NOT_MEASURED"
+  }
+}

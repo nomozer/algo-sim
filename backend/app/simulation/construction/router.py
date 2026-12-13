@@ -144,7 +144,7 @@ def _plan_impl(req: DynamicConstructionPlanRequest) -> JSONResponse:
             status_code=422,
         )
 
-    bundle = compile_multiplan_scene3d_bundle(bridge_res.frame, res.plans)
+    bundle = compile_multiplan_scene3d_bundle(bridge_res.frame, res.plans, deduplicate_isomorphic=True)
     if not bundle["multiplan_validation"]["valid"]:
         return _no_store(
             {

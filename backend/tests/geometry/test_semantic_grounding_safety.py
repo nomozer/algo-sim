@@ -217,7 +217,7 @@ def test_group_c1_positive_grounding_and_safety_mutations():
 
     # P4D10: parenthesized base "(đáy ABC là tam giác đều cạnh 4) có AA' = 2"
     p4d10 = "Cho hình lăng trụ đứng ABC.A'B'C' (đáy ABC là tam giác đều cạnh 4) có AA' = 2. Tính thể tích khối lăng trụ ABC.A'B'C'."
-    p4d10_raw = {"s": [0, "pri", "ABC.A'B'C'", 1], "r": [{"c": 0, "p": "reg_poly", "a": "ABC", "q": "4"}, {"c": 0, "p": "len", "a": "AA'", "q": "2"}], "g": [{"c": 1, "t": "vol", "tgt": "ABC.A'B'C'"}], "u": []}
+    p4d10_raw = {"s": [0, "pri", "ABC.A'B'C'", 1], "r": [{"c": 0, "p": "reg_poly", "a": "ABC", "q": "4"}, {"c": 1, "p": "len", "a": "AA'", "q": "2"}], "g": [{"c": 2, "t": "vol", "tgt": "ABC.A'B'C'"}], "u": []}
     r_d10 = _eval_v4_gate(p4d10)
     assert r_d10["status"] == "SERVED", r_d10
     r_d10_slm = _eval_v4_gate(p4d10, p4d10_raw)

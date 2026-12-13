@@ -1,0 +1,297 @@
+{
+  "schema_version": "ecq-step-editor-rbac-report/1",
+  "generated_at_utc": "2026-12-06T11:24:57.372646+00:00",
+  "authorized_training_roles": [
+    "admin",
+    "teacher"
+  ],
+  "student_training_allowed": false,
+  "step_editor_progressive_cases": [
+    {
+      "case_id": "P75_01_dpp_rect_pyr",
+      "total_steps": 7,
+      "locked_initial_steps": [
+        "step_0",
+        "step_1",
+        "step_2",
+        "step_3"
+      ],
+      "locked_readout_steps": [
+        "step_6"
+      ],
+      "editable_derived_steps": [
+        "step_5"
+      ],
+      "teacher_valid_edit": {
+        "step_id": "step_5",
+        "classification": "VERIFIED_CORRECTION",
+        "l0_l4_passed": true,
+        "eligible": true
+      },
+      "admin_valid_edit": {
+        "step_id": "step_5",
+        "classification": "VERIFIED_CORRECTION",
+        "l0_l4_passed": true,
+        "eligible": true
+      },
+      "admin_invalid_or_mut_edit": {
+        "step_id": "step_5",
+        "classification": "VERIFIED_INVALID",
+        "diagnostic_code": "GEOMETRIC_STEP_CONTRADICTION",
+        "l0_l4_passed": false,
+        "source_premises_preserved": true,
+        "original_goal_preserved": true,
+        "eligible": true,
+        "admin_math_bypass": false
+      }
+    },
+    {
+      "case_id": "P75_57_deep_ratio_dpl",
+      "total_steps": 8,
+      "locked_initial_steps": [
+        "step_0",
+        "step_1",
+        "step_2",
+        "step_3",
+        "step_4"
+      ],
+      "locked_readout_steps": [
+        "step_7"
+      ],
+      "editable_derived_steps": [
+        "step_5",
+        "step_6"
+      ],
+      "teacher_valid_edit": null,
+      "admin_valid_edit": null,
+      "admin_invalid_or_mut_edit": {
+        "step_id": "step_5",
+        "classification": "GEOMETRY_MUTATED",
+        "diagnostic_code": "EXPLORATORY_PREMISE_OR_GOAL_MUTATION",
+        "l0_l4_passed": true,
+        "source_premises_preserved": false,
+        "original_goal_preserved": false,
+        "eligible": false,
+        "admin_math_bypass": false
+      }
+    },
+    {
+      "case_id": "P75_46_mg_cuboid",
+      "total_steps": 13,
+      "locked_initial_steps": [
+        "step_0",
+        "step_1",
+        "step_2",
+        "step_3",
+        "step_4"
+      ],
+      "locked_readout_steps": [
+        "step_10",
+        "step_11",
+        "step_12"
+      ],
+      "editable_derived_steps": [
+        "step_6",
+        "step_7",
+        "step_8"
+      ],
+      "teacher_valid_edit": {
+        "step_id": "step_8",
+        "classification": "VERIFIED_CORRECTION",
+        "l0_l4_passed": true,
+        "eligible": true
+      },
+      "admin_valid_edit": {
+        "step_id": "step_8",
+        "classification": "VERIFIED_CORRECTION",
+        "l0_l4_passed": true,
+        "eligible": true
+      },
+      "admin_invalid_or_mut_edit": {
+        "step_id": "step_8",
+        "classification": "VERIFIED_INVALID",
+        "diagnostic_code": "GEOMETRIC_STEP_CONTRADICTION",
+        "l0_l4_passed": false,
+        "source_premises_preserved": true,
+        "original_goal_preserved": true,
+        "eligible": true,
+        "admin_math_bypass": false
+      }
+    },
+    {
+      "case_id": "S2_04_righttri34_12_dist_A_SBC",
+      "total_steps": 7,
+      "locked_initial_steps": [
+        "step_0",
+        "step_1",
+        "step_2",
+        "step_3"
+      ],
+      "locked_readout_steps": [
+        "step_6"
+      ],
+      "editable_derived_steps": [
+        "step_5"
+      ],
+      "teacher_valid_edit": {
+        "step_id": "step_5",
+        "classification": "VERIFIED_CORRECTION",
+        "l0_l4_passed": true,
+        "eligible": true
+      },
+      "admin_valid_edit": {
+        "step_id": "step_5",
+        "classification": "VERIFIED_CORRECTION",
+        "l0_l4_passed": true,
+        "eligible": true
+      },
+      "admin_invalid_or_mut_edit": {
+        "step_id": "step_5",
+        "classification": "VERIFIED_INVALID",
+        "diagnostic_code": "GEOMETRIC_STEP_CONTRADICTION",
+        "l0_l4_passed": false,
+        "source_premises_preserved": true,
+        "original_goal_preserved": true,
+        "eligible": true,
+        "admin_math_bypass": false
+      }
+    },
+    {
+      "case_id": "P75_29_sec_cube_construct",
+      "total_steps": 11,
+      "locked_initial_steps": [
+        "step_0",
+        "step_1",
+        "step_2",
+        "step_3"
+      ],
+      "locked_readout_steps": [
+        "step_10"
+      ],
+      "editable_derived_steps": [
+        "step_4",
+        "step_6",
+        "step_7",
+        "step_8",
+        "step_9"
+      ],
+      "teacher_valid_edit": null,
+      "admin_valid_edit": null,
+      "admin_invalid_or_mut_edit": null
+    }
+  ],
+  "goal_aware_state_sig_separated": true,
+  "adversarial_rbac_matrix": [
+    {
+      "attack_id": "RBAC_01_student_direct",
+      "scenario": "Student submits direct Step Editor edit",
+      "blocked": true,
+      "diagnostic_code": "STUDENT_TRAINING_DISABLED",
+      "persisted_to_training_db": false
+    },
+    {
+      "attack_id": "RBAC_02_student_proposal_mode",
+      "scenario": "Student attempts student_proposal_mode=True bypass",
+      "blocked": true,
+      "diagnostic_code": "STUDENT_TRAINING_DISABLED",
+      "persisted_to_training_db": false
+    },
+    {
+      "attack_id": "RBAC_03_student_source_kind",
+      "scenario": "Payload disguises source_kind='student_proposal' under teacher role",
+      "blocked": true,
+      "diagnostic_code": "STUDENT_TRAINING_DISABLED",
+      "persisted_to_training_db": false
+    },
+    {
+      "attack_id": "RBAC_04_role_guest",
+      "scenario": "Unauthorized role 'guest' submits feedback",
+      "blocked": true,
+      "diagnostic_code": "UNAUTHORIZED_ROLE",
+      "persisted_to_training_db": false
+    },
+    {
+      "attack_id": "RBAC_04_role_anonymous",
+      "scenario": "Unauthorized role 'anonymous' submits feedback",
+      "blocked": true,
+      "diagnostic_code": "UNAUTHORIZED_ROLE",
+      "persisted_to_training_db": false
+    },
+    {
+      "attack_id": "RBAC_04_role_automated_fixture",
+      "scenario": "Unauthorized role 'automated_fixture' submits feedback",
+      "blocked": true,
+      "diagnostic_code": "UNAUTHORIZED_ROLE",
+      "persisted_to_training_db": false
+    },
+    {
+      "attack_id": "RBAC_05_payload_actor_role",
+      "scenario": "Client payload injects privilege key 'actor_role'",
+      "blocked": true,
+      "diagnostic_code": "FORGED_ROLE_CLAIM",
+      "persisted_to_training_db": false
+    },
+    {
+      "attack_id": "RBAC_05_payload_is_admin",
+      "scenario": "Client payload injects privilege key 'is_admin'",
+      "blocked": true,
+      "diagnostic_code": "FORGED_ROLE_CLAIM",
+      "persisted_to_training_db": false
+    },
+    {
+      "attack_id": "RBAC_05_payload_bypass_verification",
+      "scenario": "Client payload injects privilege key 'bypass_verification'",
+      "blocked": true,
+      "diagnostic_code": "FORGED_ROLE_CLAIM",
+      "persisted_to_training_db": false
+    },
+    {
+      "attack_id": "RBAC_06_missing_auth_context",
+      "scenario": "Teacher claim without server-issued auth_context",
+      "blocked": true,
+      "diagnostic_code": "MISSING_AUTH_CONTEXT",
+      "persisted_to_training_db": false
+    },
+    {
+      "attack_id": "RBAC_07_forged_sig",
+      "scenario": "Tampered TrustedActorContext elevating teacher -> admin",
+      "blocked": true,
+      "diagnostic_code": "FORGED_ROLE_CLAIM",
+      "persisted_to_training_db": false
+    },
+    {
+      "attack_id": "RBAC_08_account_mismatch",
+      "scenario": "Stolen TrustedActorContext bound to another actor_id",
+      "blocked": true,
+      "diagnostic_code": "ACCOUNT_MISMATCH",
+      "persisted_to_training_db": false
+    },
+    {
+      "attack_id": "RBAC_09_expired_creds",
+      "scenario": "Expired TrustedActorContext credential",
+      "blocked": true,
+      "diagnostic_code": "EXPIRED_CREDENTIALS",
+      "persisted_to_training_db": false
+    },
+    {
+      "attack_id": "RBAC_10_direct_curator_student",
+      "scenario": "Direct curator + preference_bridge call with student event",
+      "blocked": true,
+      "diagnostic_code": "STUDENT_TRAINING_DISABLED",
+      "persisted_to_training_db": false
+    },
+    {
+      "attack_id": "RBAC_11_direct_curator_guest",
+      "scenario": "Direct curator call with guest role",
+      "blocked": true,
+      "diagnostic_code": "UNAUTHORIZED_TRAINING_ROLE",
+      "persisted_to_training_db": false
+    }
+  ],
+  "adversarial_attack_count": 15,
+  "adversarial_all_blocked": true,
+  "curator_quarantine_count_after_attacks": 2,
+  "teacher_positive_control_accepted": true,
+  "teacher_positive_control_sample_count": 2,
+  "overall_status": "PASS"
+}

@@ -1,0 +1,25 @@
+{
+  "schema_version": "dcp-fresh-eval-manifest/1",
+  "locked_at_utc": "2026-12-04T02:24:58.225230+00:00",
+  "split_path": "D:\\tmp\\axo-session2-deep-compositional\\splits\\dcp_fresh_eval.json",
+  "file_sha256": "c78cab54422b93e6472fab0c823463b338e936d82b482c4a966aea1e38c1f14f",
+  "total_cases": 140,
+  "positive_total": 116,
+  "negative_total": 24,
+  "stratum_counts": {
+    "dcp_fresh_deep_prereq": 24,
+    "dcp_fresh_projection_chains": 24,
+    "dcp_fresh_exact_arithmetic_large": 20,
+    "dcp_fresh_multigoal_compositional": 28,
+    "dcp_fresh_curved_and_spheres": 24,
+    "dcp_fresh_negative_fail_closed": 20
+  },
+  "zero_overlap_guarantees": {
+    "historical_ids_checked": 2162,
+    "historical_exact_sigs_checked": 1831,
+    "historical_norm_sigs_checked": 1134,
+    "zero_id_overlap": true,
+    "zero_exact_sig_overlap": true,
+    "zero_norm_sig_overlap": true
+  }
+}

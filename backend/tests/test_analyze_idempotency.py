@@ -43,7 +43,7 @@ def pipeline(api, monkeypatch):  # noqa: F811
         if state["status"] != 200:
             return JSONResponse(status_code=state["status"], content={"error": "x", "reason_code": "PROVIDER_UNAVAILABLE",
                                                                        "failure_kind": "INFRASTRUCTURE_FAILURE"})
-        return JSONResponse(content={"route_d": {"status": "SERVED"}, "execution": n},
+        return JSONResponse(content={"route_d": {"status": "SERVED", "answers": {"q1": "17"}}, "execution": n},
                             headers={"Cache-Control": "no-store", "X-Algosim-Cache": "none"})
 
     monkeypatch.setattr(main_mod, "_analyze_hybrid_route", fake)
@@ -81,6 +81,64 @@ def test_retry_after_lost_response_replays_and_does_not_charge_a_second_trial(ap
     assert retry.headers["idempotent-replayed"] == "true"
     assert retry.headers["x-algosim-cache"] == first.headers["x-algosim-cache"]
     assert _trials_left(api) == before - 1
+
+
+def test_analysis_replay_uses_the_current_answer_permission(api, pipeline):  # noqa: F811
+    from app import main as main_mod
+    from app.accounts import service
+    from app.accounts.policy import Role
+    from app.persistence.classroom_models import User, UserAccountMeta
+    from tests.conftest_classroom import TEST_PASSWORD
+
+    with main_mod.SessionLocal() as db:
+        teacher = service.create_user(
+            db, email="analysis-role@example.test", display_name="Test Teacher",
+            password=TEST_PASSWORD, role=Role.TEACHER,
+        )
+        db.flush()
+        user_id = teacher.id
+        token = service.new_session(db, user_id=user_id).token
+        db.commit()
+    api.cookies.clear()
+    api.cookies.set(service.SESSION_COOKIE, token)
+
+    first = _post(api, K1)
+    assert first.status_code == 200
+    assert first.json()["route_d"]["answers"] == {"q1": "17"}
+
+    with main_mod.SessionLocal() as db:
+        db.get(User, user_id).role = Role.STUDENT.value
+        db.commit()
+    student = _post(api, K1)
+    # Product Security F-12 scopes idempotency by session + user + role, so a role change never replays the
+    # teacher's stored response: the attempt re-runs under the student scope (same usage-ledger attempt, no
+    # second charge) and the answer projection still applies to the current role.
+    assert student.status_code == 200
+    assert student.json()["audience"] == "student"
+    assert not student.json()["route_d"].get("answers")
+    with main_mod.SessionLocal() as db:
+        assert db.get(UserAccountMeta, user_id).used_today == 1
+
+    with main_mod.SessionLocal() as db:
+        db.get(User, user_id).role = Role.TEACHER.value
+        db.commit()
+    restored = _post(api, K1)
+    assert restored.status_code == 200 and restored.headers["idempotent-replayed"] == "true"
+    assert restored.json()["route_d"]["answers"] == {"q1": "17"}
+
+    with main_mod.SessionLocal() as db:
+        db.get(UserAccountMeta, user_id).status = "suspended"
+        db.commit()
+    suspended = _post(api, K1)
+    assert suspended.status_code == 403 and suspended.json()["reason_code"] == "account_suspended"
+
+    with main_mod.SessionLocal() as db:
+        service.end_session(db, token)
+        db.commit()
+    signed_out = _post(api, K1)
+    assert signed_out.status_code == 401 and signed_out.json()["reason_code"] == "session_required"
+    assert service.SESSION_COOKIE in signed_out.cookies
+    assert pipeline["calls"] == 2   # teacher run + one re-run under the student scope; the restored teacher replays
 
 
 def test_replay_is_served_even_after_the_trial_gate_would_now_close(api, pipeline):  # noqa: F811
@@ -277,23 +335,28 @@ def test_a_replayed_attempt_is_not_counted_twice_in_telemetry_or_daily_quota(api
 
 def test_middleware_passes_body_and_every_header_through(api, monkeypatch):  # noqa: F811
     import app.main as main_mod
+    from app.ai.response_projection import project_api_response_for_role
+
+    canonical = {"route_d": {"status": "REFUSED"}, "k": "ữ" * 50}
 
     async def fake(text, mode, api_key, s):
-        r = JSONResponse(content={"route_d": {"status": "REFUSED"}, "k": "ữ" * 50}, headers={"X-Algosim-Cache": "none"})
-        r.raw_headers.append((b"x-algosim-multi", b"first"))
-        r.raw_headers.append((b"x-algosim-multi", b"second"))
+        r = JSONResponse(content=canonical, headers={"X-Algosim-Cache": "none"})
         r.raw_headers.append((b"vary", b"Cookie"))
+        r.raw_headers.append((b"vary", b"Origin"))
+        r.raw_headers.extend([(b"x-axo-test-hop", b"first"), (b"x-axo-test-hop", b"second")])
         return r
 
     monkeypatch.setattr(main_mod, "_analyze_hybrid_route", fake)
     api.get("/api/auth/me")                  # a guest session, as the app opens one on first load
-    r = _post(api)
-    assert r.json() == {"route_d": {"status": "REFUSED"}, "k": "ữ" * 50}
-    assert r.headers.get_list("x-algosim-multi") == ["first", "second"]
-    vary_joined = ", ".join(r.headers.get_list("vary"))
-    assert "Cookie" in vary_joined and "Origin" in vary_joined
-    assert r.headers["content-type"] == "application/json" and r.headers["x-algosim-cache"] == "none"
-    assert int(r.headers["content-length"]) == len(r.content)
+    first, replay = _post(api, K1), _post(api, K1)
+    assert replay.headers["idempotent-replayed"] == "true"
+    for response in (first, replay):
+        assert response.json() == project_api_response_for_role(canonical, audience="student")
+        vary = {token.strip() for value in response.headers.get_list("vary") for token in value.split(",")}
+        assert vary == {"Cookie", "Origin"}
+        assert response.headers.get_list("x-axo-test-hop") == ["first", "second"]
+        assert response.headers["content-type"] == "application/json" and response.headers["x-algosim-cache"] == "none"
+        assert int(response.headers["content-length"]) == len(response.content)
 
 
 def test_shipped_deployment_runs_one_server_process():

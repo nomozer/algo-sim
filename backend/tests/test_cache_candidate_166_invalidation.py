@@ -64,7 +64,6 @@ def test_c166_zero_manual_env_source_defaults_and_zero_gemini_modules(monkeypatc
     monkeypatch.chdir(tmp_path)
 
     assert_cache_policy_at_least(166)
-    assert M.CACHE_VERSION == "166"
     assert M.hybrid_route_mode() == "local-only-scoped"
     assert resolve_dynamic_construction_mode() == "experimental"
     assert DEFAULT_SEARCH_ENGINE == "optimized"
@@ -114,8 +113,10 @@ def test_c166_invalidates_stale_165_cache_and_serves_verified_adaptive_v5(monkey
         s.commit()
 
     try:
+        from app.accounts.policy import Role
+
         with TestClient(M.app) as client:
-            sign_in(client)
+            sign_in(client, role=Role.TEACHER)
             r = client.post("/api/analyze", json={"input": {"type": "text", "content": MULTIPLAN_TEXT}})
             assert r.status_code == 200
             body = r.json()
@@ -125,7 +126,8 @@ def test_c166_invalidates_stale_165_cache_and_serves_verified_adaptive_v5(monkey
             env = body["envelope"]
             dc = env["dynamic_construction"]
             assert dc["answer_agreement"] == "EQUIVALENT"
-            assert dc["plans_count"] >= 2 and len(env["alternative_plans"]) >= 2
+            assert dc["plans_count"] == 1 and len(env["alternative_plans"]) == 1
+            assert dc.get("deduplicated_isomorphic_count", 0) >= 1 and dc.get("raw_plans_count", 0) >= 2
             m2 = dc["model2_policy"]
             assert m2["mode"] == "trained_policy"
             assert m2["loaded"] is True
@@ -133,6 +135,15 @@ def test_c166_invalidates_stale_165_cache_and_serves_verified_adaptive_v5(monkey
             assert m2["artifact_sha256"] == DEFAULT_MODEL2_POLICY_SHA256
             assert m2["policy_calls"] > 0
             assert m2["switch_or_fallback"] == "SWITCH_TO_M0_AFTER_FIRST_PLAN"
+
+        # Student warm hit on the same cached problem receives student projection without answers
+        with TestClient(M.app) as stu_client:
+            sign_in(stu_client, role=Role.STUDENT)
+            rs = stu_client.post("/api/analyze", json={"input": {"type": "text", "content": MULTIPLAN_TEXT}})
+            assert rs.status_code == 200
+            sb = rs.json()
+            assert sb["audience"] == "student" and sb["route_d"]["status"] == "SERVED"
+            assert "answers" not in sb["route_d"]
     finally:
         with SessionLocal() as s:
             s.query(SimulationCache).filter_by(key=scoped_key).delete()

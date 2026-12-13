@@ -1,0 +1,98 @@
+{
+  "schema_version": "cgvis-cross-session-compatibility-and-budget-diagnostics/1",
+  "generated_at_utc": "2026-12-06T07:43:15.395702+00:00",
+  "run_id": "cross-session-geometry-validation-integration-support",
+  "c1_c5_live_fixtures_summary": {
+    "count": 7,
+    "all_passed": true,
+    "fixture_ids": [
+      "CGVIS_C3_POS_CONE_AXIAL",
+      "CGVIS_C3_NEG_SYNC_H04",
+      "CGVIS_C5_NEG_FH_56",
+      "CGVIS_C5_POS_CUBOID_UNCONDITIONAL",
+      "CGVIS_C5_NEG_P75_70_V_SHORTHAND",
+      "CGVIS_C5_POS_CONSTRAINED_SECTION",
+      "CGVIS_C5_HIGHLIGHT_GEOMETRY_MISSING_GOAL_SPEC"
+    ]
+  },
+  "seven_column_compatibility_matrix": [
+    {
+      "contract_area": "C1: Point Distance Predicate Equivalence",
+      "ss1_current": "Emits distance_point_point / segment length expectations; not yet lowered to unified predicate across r2",
+      "ss2_frozen": "bridge.py supports opt-in point_distance_semantics flag & canonical distance predicates",
+      "live_test_status": "REQUIRES_COORDINATED_CONTRACT_CHANGE (circ_spec_pinned)",
+      "owner_layer": "SHARED_CONTRACT (SS1 + SS2 Bridge)",
+      "coordinated_integration_action": "Enable canonical point-distance equivalence mapping in bridge + SS1 lowering during Coordinated Integration",
+      "risk_and_guardrail": "Keep opt-in gated until both sides switch atomically; preserve Source Gate strictness."
+    },
+    {
+      "contract_area": "C2: Multi-point / Constrained-point & highlight_geometry Construction Goals",
+      "ss1_current": "r2 emits described_points + constrained_section + highlight_geometry simulation_goals",
+      "ss2_frozen": "bridge accepts described_points & construct_plane_section; refuses highlight_geometry without math_goals as MISSING_GOAL (7 Phase 10 cases)",
+      "live_test_status": "PARTIAL_LIVE_PASS (described_points & constrained_section PASS; highlight_geometry -> MISSING_GOAL boundary pinned)",
+      "owner_layer": "SHARED_CONTRACT / SS2_BRIDGE",
+      "coordinated_integration_action": "Add coordinated GoalSpec mapping for pure construction highlight_geometry targets alongside C2 multi-point goals",
+      "risk_and_guardrail": "Fail closed on ambiguous highlight targets; preserve L0-L4 verification."
+    },
+    {
+      "contract_area": "C3: Axial Section & Curved-Solid Parameter Normalization",
+      "ss1_current": "Explicit-plane axial section works in r2; implicit axial wording / bare area fails (p9_curved8 0/8 served, SYNC_H04 SOURCE_OBJECT_MISMATCH)",
+      "ss2_frozen": "B7b solves explicit axial section + curved solids cleanly (5/5 CGVIS C3 refs PASS, P6_AXIAL_1/2 PASS)",
+      "live_test_status": "LIVE_VERIFIED_SPLIT (C3 positive SERVED+GOAL_VERIFIED; SYNC_H04 REFUSED)",
+      "owner_layer": "SHARED_SOURCE_GATE + SS1_C3_LOWERING",
+      "coordinated_integration_action": "Lower axial section uniformly in r2/local_curved_sphere_lowering and align Source Gate axial_section noun rules",
+      "risk_and_guardrail": "Never relax Source Gate quote verification; ungrounded radius/height must remain REFUSED."
+    },
+    {
+      "contract_area": "C4: Hosted-Sphere Circumscribed/Inscribed & Implicit Sphere Target",
+      "ss1_current": "GCE P4_SYN_C4_* sphere center + radius works on r2 & B7b",
+      "ss2_frozen": "Solves GCE C4 2/2; Hosted-Sphere 3-goal targets require max_depth=12 (fail at production max_depth=8 under e=250 & e=600)",
+      "live_test_status": "LIVE_VERIFIED_WITH_DEPTH_DIAGNOSTIC (GCE C4 PASS; SPH1/2 PASS at d=12, FAIL at d=8)",
+      "owner_layer": "SS2_SEARCH_BUDGET + SHARED_CONTRACT (implicit center C4)",
+      "coordinated_integration_action": "Evaluate scoped max_depth=12 for hosted-sphere/multi-goal opt-in at integration; keep Rel98 d=8 untouched now",
+      "risk_and_guardrail": "Do not widen global depth cap without latency SLA qualification."
+    },
+    {
+      "contract_area": "C5: Source Gate Lexicon & Shorthand (FH_56 khi biet, P75_70 V(...), P6_INLINE_SECTION)",
+      "ss1_current": "r2 fixes P6_INLINE_SECTION via derived_sections.constrained; FH_56 & V(...) shorthand remain blocked",
+      "ss2_frozen": "Kernel + B7b solve canonical forms cleanly (P75_70/FH_56 fail before SS2 at SHARED_SOURCE_GATE)",
+      "live_test_status": "LIVE_VERIFIED_COUNTERPARTS (4 C5 probes PASS expected SERVED/REFUSED behavior)",
+      "owner_layer": "SHARED_SOURCE_GATE (backend/app/simulation/geometry_functions/registry.py)",
+      "coordinated_integration_action": "Patch registry.py _DIEU_KIEN_SAU & V(...) ask_volume parser with fail-closed regression guards",
+      "risk_and_guardrail": "Zero false-positive relaxations on genuine conditional hypotheses."
+    },
+    {
+      "contract_area": "Wire Format: compact_clause_refs_v2 (r2) Quote Punctuation vs Source Gate",
+      "ss1_current": "Phase 10 AxoP10R2Full uses r2; split_verbatim_clauses strips trailing '.!?;' (6 holdout UNGROUNDED_VALUE + 6 S4 WireV2Error)",
+      "ss2_frozen": "B7b consumes lowered TypedFactNext /2 cleanly once valid (51/52 holdout Arm B GOAL_VERIFIED)",
+      "live_test_status": "LIVE_VERIFIED (GCE 5 C2/C3 failed r2.encode on trailing '.', P4_VAR_PAIRWISE_TETRA failed r2.lower -> UNGROUNDED_VALUE on comma-packed lengths; 23 CGVIS refs 100% r2+B7b clean)",
+      "owner_layer": "SS1_MODEL1 + SHARED_SOURCE_GATE",
+      "coordinated_integration_action": "Feed Model 1 the 23 CGVIS r2-clean references and normalize comma-packed / trailing-punctuation clause quotes",
+      "risk_and_guardrail": "Keep S4 invalid wire emissions distinct from legitimate REFUSED; eliminate WireV2Error crashes."
+    },
+    {
+      "contract_area": "Student HTTP Projection & Cache Isolation (G2 / G3 / CACHE_VERSION=166)",
+      "ss1_current": "Production /api/analyze route_d envelope still exposes answers & raw 166 cache rows outside projection helper",
+      "ss2_frozen": "project_student_facing_construction_bundle & dynamic_cache_policy_suffix exist and pass L0-L4 + zero-leak tests",
+      "live_test_status": "FIXTURE_VERIFIED / HTTP_BLOCKER_OPEN",
+      "owner_layer": "INTEGRATION_BACKEND (main.py) + FRONTEND",
+      "coordinated_integration_action": "Wire student-safe projection at HTTP boundary + isolate cache policy suffix beyond bare 166:route-d",
+      "risk_and_guardrail": "HTTP_STUDENT_ANSWER_DISCLOSURE_RELEASE_BLOCKER remains OPEN until integration PR passes all G2/G3 gates."
+    }
+  ],
+  "hosted_sphere_budget_2x2_summary": {
+    "depth_cap_isolated_from_expansion_cap": true,
+    "interpretation": "Increasing max_expanded_states alone from 250 to 600 at max_depth=8 (Arm C) still fails on both CPSEQ_HOSTED_SPH_1 and CPSEQ_HOSTED_SPH_2, whereas raising only max_depth=12 while keeping max_expanded_states=250 (Arm B) solves both cleanly in 10-37 expansions (L0-L4 & student zero-leak PASS). This isolates operational depth cap max_depth=8 (not expansion exhaustion and not semantic extraction error) as the binding limit under frozen CPSEQ settings. Production max_depth=8 remains untouched; we do NOT claim 9 steps is a global minimum.",
+    "cases_tested": [
+      "CPSEQ_HOSTED_SPH_1",
+      "CPSEQ_HOSTED_SPH_2",
+      "P75_47_mg_rtri",
+      "CPSEQ_CURVED_CONE_1"
+    ],
+    "operational_recommendation": "Preserve frozen Rel98 max_depth=8 in Phase 2/SS2 now; evaluate scoped max_depth=12 only for multi-goal / hosted-sphere opt-in profiles during Coordinated Integration after SLA verification."
+  },
+  "verdicts": [
+    "COMPATIBILITY_CONTRACTS_VERIFIED_WITH_EXPLICIT_BOUNDARIES",
+    "HOSTED_SPHERE_DEPTH_CAP_ISOLATED"
+  ]
+}

@@ -13,6 +13,7 @@ import pytest
 from PIL import Image
 
 from app import main as M
+from app.accounts.policy import Role
 from app.ai import hybrid_offline as HO
 from app.ai.local_slm_runtime import V9_LOCAL_SLM_MODEL_KEY, shutdown_global_local_slm_runtimes
 from tests.route_client import route_client
@@ -158,7 +159,7 @@ def test_local_only_scoped_network_isolation_and_cloud_vision_block(monkeypatch)
     monkeypatch.setenv("ALLOW_LIVE_AI", "1")
     monkeypatch.setenv("HYBRID_ROUTE_MODE", "local-only-scoped")
 
-    client = route_client(M.app)
+    client = route_client(M.app, role=Role.TEACHER)
 
     # 1. Text requiring SLM fallback serves cleanly with 0 external calls
     slm_txt = (
@@ -174,6 +175,12 @@ def test_local_only_scoped_network_isolation_and_cloud_vision_block(monkeypatch)
     assert b_slm["route_d"]["adaptive_telemetry"]["gemini_typed_fact_calls"] == 0
     assert b_slm["route_d"]["adaptive_telemetry"]["total_provider_calls"] == 0
     assert b_slm["local_ai_ux"]["ux_state"] == "SERVED_OFFLINE_VERIFIED"
+
+    r_slm_stu = route_client(M.app, role=Role.STUDENT).post("/api/analyze", json={"input": {"type": "text", "content": slm_txt}})
+    assert r_slm_stu.status_code == 200
+    assert r_slm_stu.json()["route_d"]["status"] == "SERVED"
+    assert not r_slm_stu.json()["route_d"].get("answers")
+    assert not r_slm_stu.json()["route_d"].get("answer_exact")
 
     # 2. offline-lab mode works keyless too
     monkeypatch.setenv("HYBRID_ROUTE_MODE", "offline-lab")

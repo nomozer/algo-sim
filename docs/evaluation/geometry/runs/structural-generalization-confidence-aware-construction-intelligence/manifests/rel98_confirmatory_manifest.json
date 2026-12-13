@@ -1,0 +1,36 @@
+{
+  "schema_version": "sgcci-confirmatory-rel98-manifest/1",
+  "generated_at_utc": "2026-12-04T05:48:23.150080+00:00",
+  "holdout_path": "D:\\tmp\\axo-session2-sgcci\\splits\\rel98_confirmatory_eval.json",
+  "holdout_sha256": "825f5d9d4675571e2dbb12a21c49c9f439c041e5cc47e859f33346c140db3891",
+  "strata_count": 8,
+  "counts": {
+    "conf_multi_goal_shared_prereq": 16,
+    "conf_deep_compositional_aux": 14,
+    "conf_multiplan_distinct_method": 14,
+    "conf_skew_parallel_transfer": 12,
+    "conf_section_sphere_dihedral": 14,
+    "conf_mixed_domain_unseen_ops": 14,
+    "conf_invariance_pairs": 12,
+    "conf_negative_controls": 24
+  },
+  "total_cases": 120,
+  "positive_total": 96,
+  "negative_total": 24,
+  "zero_overlap_guarantees": {
+    "checked_sources": [
+      "historical_13_including_p75_s2_48",
+      "agci_splits",
+      "ad_splits",
+      "dcp_fresh_eval",
+      "ms_splits",
+      "amocl_fresh_eval"
+    ],
+    "historical_ids_checked": 2448,
+    "historical_exact_sigs_checked": 2117,
+    "historical_norm_sigs_checked": 1420,
+    "zero_id_overlap": true,
+    "zero_exact_sig_overlap": true,
+    "zero_norm_sig_overlap": true
+  }
+}

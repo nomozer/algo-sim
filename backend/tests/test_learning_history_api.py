@@ -153,10 +153,12 @@ def test_history_order_holds_when_writes_share_one_clock_tick(api, monkeypatch):
 
 
 def test_history_keeps_hybrid_answer_evidence_and_attempt_identity_verbatim(api):  # noqa: F811
-    """Server history is a verbatim store: the exact scene, primed labels, the frontend `hybrid_preview` binding
-    (answers + coefficient), the stamped statement and the attempt ID come back unchanged on create and on update."""
+    """Teacher history keeps the exact scene, primed labels, `hybrid_preview` answers + coefficient,
+    stamped statement, and attempt ID verbatim on create and update; Student history receives F6 projection."""
     import json
     from pathlib import Path
+    from app.accounts.policy import Role
+    from tests.route_client import sign_in
 
     layers = Path(__file__).resolve().parents[2] / (
         "docs/evaluation/geometry/runs/axo-end-to-end-authority-scene3d-usability/inputs/prism-layers.json")
@@ -165,14 +167,27 @@ def test_history_keeps_hybrid_answer_evidence_and_attempt_identity_verbatim(api)
                 "hybrid_preview": {"answers": [{"quantity_id": "kq_q", "coefficient": "30", "symbolic": "30",
                                                 "dim": 0, "unit": None}],
                                    "source_provenance": response["route_d"]["source_provenance"]}}
-    assert register(api, email="hs-evidence@algosim.edu.vn", name="HS").status_code == 200
     attempt = "a" + "0123456789abcdef" * 2
     statement = "Cho hình lăng trụ đứng A′B′C′.DEF — √41, ½"
     payload = {"id": attempt, "sampleId": None, "title": "Lăng trụ", "simulationId": envelope["simulation_id"],
                "domain": "geometry", "envelope": envelope, "originalInput": statement, "lastCursor": 3,
                "stepCount": 4, "visualMode": "3d"}
+
+    teacher_client = new_client(api)
+    sign_in(teacher_client, role=Role.TEACHER)
     for _ in range(2):                                   # create, then the update path
-        assert api.post("/api/history", json=payload).status_code == 200
-        (item,) = api.get("/api/history").json()["items"]
+        assert teacher_client.post("/api/history", json=payload).status_code == 200
+        (item,) = teacher_client.get("/api/history").json()["items"]
         assert item["envelope"] == envelope
         assert (item["id"], item["originalInput"], item["sampleId"]) == (attempt, statement, None)
+
+    student_client = new_client(api)
+    assert register(student_client, email="hs-evidence@algosim.edu.vn", name="HS").status_code == 200
+    assert student_client.post("/api/history", json=payload).status_code == 200
+    (stu_item,) = student_client.get("/api/history").json()["items"]
+    stu_env = stu_item["envelope"]
+    assert (stu_item["id"], stu_item["originalInput"], stu_item["sampleId"]) == (attempt, statement, None)
+    assert stu_env["audience"] == "student"
+    assert stu_env["hybrid_preview"]["answers"] == []
+    assert stu_env["hybrid_preview"]["source_provenance"] == response["route_d"]["source_provenance"]
+    assert len(stu_env["scene3d"]["objects"]) == len(envelope["scene3d"]["objects"])

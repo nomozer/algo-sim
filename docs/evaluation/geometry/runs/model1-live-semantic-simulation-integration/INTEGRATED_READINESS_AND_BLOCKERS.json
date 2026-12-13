@@ -1,0 +1,76 @@
+{
+  "schema": "p12-integrated-readiness-and-blockers/1",
+  "wave_id": "AXO_SESSION1_MODEL1_LIVE_SEMANTIC_SIMULATION_INTEGRATION",
+  "governance_flags": {
+    "HYBRID_DEFAULT_CUTOVER_COMPLETE": "YES",
+    "LEGACY_EXECUTION_RETIRED": "YES",
+    "LEGACY_FULLY_RETIRED": "NO",
+    "PRODUCTION_DEPLOYMENT_VERIFIED": "NO",
+    "INDEPENDENT_H1_VALIDATION": "NOT_MEASURED",
+    "L6_STUDENT_HTTP_REPLAY": "FAIL_RELEASE_BLOCKER",
+    "FULL_T3_INTEGRATED": "NOT_MEASURED",
+    "INTEGRATED_CACHE_IDENTITY": "HISTORICAL_MISMATCH_ON_V166_UNTOUCHED",
+    "CANDIDATE_167_CREATED": false,
+    "ACTIVE_MODEL_POINTER_MODIFIED": false,
+    "OWNER_REVIEW_REQUIRED": true
+  },
+  "overall_decision": "BLOCKED_PENDING_ROOT_CAUSE_CORRECTION",
+  "next_gate": "STOP_AT_OWNER_REVIEW",
+  "verified_ss1_phase12_achievements": {
+    "runtime_and_cache_wiring_fix": "PASS — hybrid_offline.py & adaptive_input_router.py now thread wire_format/recovery_mode, isolate r2 vs v9/v10 SQLite cache keys, and report localSlmWireFormat.",
+    "generalizable_parser_normalizer_wire_fixes": "PASS — 14/14 diagnostic match (up from 7/14), WSC-G3-02 SERVED (cos²=0), 41/41 preserved AxoV10-R post-edit, 1048/1077 FH_62-adjudicated across 13 long legacy suites with 0 real wrong_served.",
+    "live_browser_infrastructure": "PASS — 24/24 HTTP 200, 163/163 offline requests, 0 external/console/page/network errors, 10/10 WebGL non-blank + step playback, 2/2 verified cache miss->hit, 0 leaked llama-server workers.",
+    "linux_4c4g_offline_container": "PASS — 4/4 direct container checks, 7/9 pos + 3/3 neg (0 wrong_served), 872.58 MiB cgroup peak, 0 OOM, worker_process_leaked=false."
+  },
+  "open_blockers_and_boundaries": [
+    {
+      "id": "BLK-P12-LIVE-POSITIVE-ACCURACY",
+      "owner": "SS1 (Model 1 Q5 / Wire r2 Grammar & Extraction)",
+      "severity": "BLOCKING",
+      "status": "FAIL (10/20 = 50.0% < 78% Gate 1 threshold)",
+      "detail": "7/10 positive live failures stem from AxoP11R2Mixed-Q5_K_M on unseen prompts (WIRE_V2_REJECTED on P12L-SLM-02/05/06/CON-03/CON-04, SOURCE_OBJECT_MISMATCH on SLM-10, hallucinated curved composite on CON-01). Independently confirmed by direct IP3-41 r2 = 8/41 (19.51%, 6 hallucinated cases) and PERT-B = 4/7 (vertex_rename/clause_reorder/equiv_goal brittle under SLM escalation), whereas Phase 11 P11-Hybrid holdout gave 94/100 due to parser handling 44% and narrow holdout templates."
+    },
+    {
+      "id": "BLK-P12-STUDENT-ANSWER-DISCLOSURE",
+      "owner": "Shared / Integrated (main.py + SS2 student-construction-bundle/1 + RBAC)",
+      "severity": "RELEASE_BLOCKER",
+      "status": "FAIL (9/10 served live cases disclosed numeric answers to student)",
+      "detail": "HTTP_STUDENT_ANSWER_DISCLOSURE_RELEASE_BLOCKER: POST /api/analyze sends route_d.answers, route_d.answer_exact, kq_* objects, and FINAL_RESULT step text/readouts to student role; _cache_lookup collides across student/teacher roles; /api/shares inherits raw payload; /api/diagnostics/runtime and /semantic return HTTP 200 to student. SS2 presentation_adapter.py:2374 already implements student-construction-bundle/1, awaiting integrated wiring on main."
+    },
+    {
+      "id": "BLK-P12-ADAPTER4-PRIME-SECTION-LABEL",
+      "owner": "Shared / SS1 Route (backend/app/ai/adapter4_route.py)",
+      "severity": "HIGH",
+      "status": "FAIL on P12L-REC-02",
+      "detail": "ADAPTER4_CUBE_SECTION_PREVIEW_INVALID: _validate_sections rejects kernel-generated section boundary IDs containing '_prime' (section:td_sec:point:on:khoi_PQRS_P_primeQ_primeR_primeS_prime::edge:Q_prime-R_prime) with PREVIEW_RESULT_INVALID even after Exact Kernel solved kq.answers = {'q1': '18a²'}."
+    },
+    {
+      "id": "BLK-P12-SS2-MIDPOINT-MISSING-GOAL",
+      "owner": "SS2 / Shared Dynamic Construction Bridge (construction/bridge.py:1061)",
+      "severity": "HIGH",
+      "status": "FAIL (8/8 MISSING_GOAL on both fc9a4bf662 and 9a7c73c5e)",
+      "detail": "Exact Kernel serves 8/8 midpoint_construction fixtures (7 historical P9/P10 + P12D-M01) with Scene3D & continuity intact, yet SS2 bridge.py:1061 lacks GoalSpec mapping for standalone highlight_geometry."
+    },
+    {
+      "id": "BLK-P12-ILLUSTRATIVE-NO-NUMERIC-CLOSURE",
+      "owner": "SS1 + SS2 Shared Contract & Kernel",
+      "severity": "MEDIUM",
+      "status": "PARTIAL (2/12 WSC probes served; 1/4 live CON cases served)",
+      "detail": "Unitless ratio problems work only when proportionally closed (SIMILARITY_SCALE_ILLUSTRATIVE on cube angle/regular tetrahedron). Construction-only / under-parameterized solids without numeric ratios (cuboid section WSC-G2-01, unitless skew distance WSC-G2-03, bare midpoints G2-04, common perpendicular G3-04) remain refused at Source Gate / Kernel without contract extension."
+    },
+    {
+      "id": "BLK-P12-CONTRACT-C1-AND-CONDITIONAL",
+      "owner": "SS1 + SS2 Shared Contract (C1-C5) & Kernel",
+      "severity": "OUT_OF_CONTRACT_BOUNDARY",
+      "status": "EXPECTED_BOUNDARY",
+      "detail": "Unnamed curved solids (P12L-SLM-07 BRIDGE_UNSUPPORTED_CURVED), conditional phrasing 'Giả sử...' (P12L-REC-01 CONDITIONAL_CLAUSE), direct distance(line, plane)/distance(plane, plane) beyond point-plane reduction, and general polyhedron inscribed spheres remain outside locked contract boundaries."
+    },
+    {
+      "id": "BLK-P12-INTEGRATED-GATES-UNMEASURED",
+      "owner": "Integrated Release / Owner Approval",
+      "severity": "GOVERNANCE",
+      "status": "NOT_MEASURED",
+      "detail": "Full T3 integrated post-SS2 merge, Candidate 167 cache lock rebuild, Production deployment verification, and Independent H-1 Validation remain unmeasured and prohibited before fixing above blockers and obtaining Owner sign-off."
+    }
+  ]
+}

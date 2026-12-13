@@ -1,0 +1,697 @@
+{
+  "schema": "csisv-educational-construction-strategy-quality-report/1",
+  "generated_at_utc": "2026-12-06T02:31:01.517759+00:00",
+  "run_id": "construction-strategy-intelligence-scientific-validation",
+  "selected_configuration": {
+    "m0_engine": "optimized-s2-strategy-aware-stage-b-progress",
+    "model2_verdict": "FROZEN_REL98_REMAINS_PREFERRED",
+    "model2_profile": "unified_rel98_consolidated",
+    "model2_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+    "student_projection_contract": "student-construction-bundle/1"
+  },
+  "cicesq_147case_quality_pool_preservation": {
+    "reconciled_w128_rel98": {
+      "cases_total": 147,
+      "cases_solved": 147,
+      "unsolved_ids": [],
+      "multiplan_cases": 63,
+      "plans_total": 251,
+      "plans_replayed_uncached_l0_l4_ok": 251,
+      "student_leak_clean_plans": 251,
+      "student_proj_clean_plans": 251,
+      "multiplan_parity_ok_cases": 147,
+      "proof_auxiliaries_total": 515,
+      "suppressed_redundant_aux_total": 66,
+      "scene_auxiliary_objects_total": 449,
+      "scene_objects_total": 3104,
+      "scalar_only_fake_aux_count": 0,
+      "continuity_issues_total": 0,
+      "all_aux_8_class_counts": {
+        "1_ESSENTIAL_MATH_PREREQUISITE": 337,
+        "2_REQUIRED_CONSTRUCTION_DEPENDENCY": 19,
+        "3_REQUIRED_VISUAL_CONTEXT": 81,
+        "4_PEDAGOGICALLY_USEFUL_AUXILIARY": 10,
+        "5_EQUIVALENT_DUPLICATE": 68
+      }
+    },
+    "csisv_strategy_selected": {
+      "cases_total": 147,
+      "cases_solved": 147,
+      "unsolved_ids": [],
+      "multiplan_cases": 63,
+      "plans_total": 251,
+      "plans_replayed_uncached_l0_l4_ok": 251,
+      "student_leak_clean_plans": 251,
+      "student_proj_clean_plans": 251,
+      "multiplan_parity_ok_cases": 147,
+      "proof_auxiliaries_total": 514,
+      "suppressed_redundant_aux_total": 65,
+      "scene_auxiliary_objects_total": 449,
+      "scene_objects_total": 3104,
+      "scalar_only_fake_aux_count": 0,
+      "continuity_issues_total": 0,
+      "all_aux_8_class_counts": {
+        "1_ESSENTIAL_MATH_PREREQUISITE": 337,
+        "2_REQUIRED_CONSTRUCTION_DEPENDENCY": 19,
+        "3_REQUIRED_VISUAL_CONTEXT": 81,
+        "4_PEDAGOGICALLY_USEFUL_AUXILIARY": 10,
+        "5_EQUIVALENT_DUPLICATE": 67
+      }
+    },
+    "cicesq_baseline_targets_verified": {
+      "reconciled_plans_251": true,
+      "reconciled_proof_aux_514": false,
+      "reconciled_suppressed_clutter_65": false,
+      "zero_leak_zero_fake_aux_zero_continuity_issues": true
+    }
+  },
+  "regression_pools_full_educational_audit": {
+    "development_185": {
+      "total_cases": 185,
+      "solved_cases": 171,
+      "plans_total": 309,
+      "uncached_l0_l4_replay_passed_plans": 309,
+      "student_bundle_v1_clean_cases": 171,
+      "multiplan_answer_parity_ok_cases": 171,
+      "continuity_issues_total": 0,
+      "multiplan_cases": 81,
+      "multi_theorem_family_cases": 62,
+      "distinct_methods_v2_total": 288,
+      "mean_plan1_steps": 4.363,
+      "mean_plan1_aux": 1.222,
+      "suppressed_clutter_aux_total": 86,
+      "theorem_family_distribution": {
+        "circumscribed_sphere_axis_bisector": 8,
+        "circumscribed_sphere_cone_axis": 1,
+        "cone_homothetic_subsolid": 3,
+        "curved_solid_plane_section": 5,
+        "dihedral_altitude_and_linear_rays": 6,
+        "dihedral_linear_rays_at_edge": 13,
+        "direct_projection_or_formula": 102,
+        "inscribed_sphere_incenter": 1,
+        "orthogonal_line_projection": 10,
+        "parallel_line_plane_transfer": 6,
+        "parallel_line_shift_angle": 2,
+        "parallel_plane_section_or_distance": 2,
+        "parallel_two_lines_plane_section": 18,
+        "perp_plane_cut_method": 10,
+        "polyhedron_plane_section": 9,
+        "skew_common_perpendicular_direct": 18,
+        "skew_parallel_plane_transfer": 18,
+        "triangle_orthocenter_altitude": 2,
+        "two_intersecting_lines_perp_plane": 24
+      },
+      "alternative_classifications": {
+        "alternative_auxiliary_choice": 9,
+        "alternative_operator_chain": 19,
+        "different_mathematical_method": 96,
+        "primary_verified_method": 171,
+        "symmetric_construction_variant": 14
+      },
+      "sample_multiplan_pareto_profiles": [
+        {
+          "case_id": "P75_01_dpp_rect_pyr",
+          "plans": [
+            {
+              "rank": 1,
+              "method_family": "direct_projection_or_formula",
+              "steps": 3,
+              "aux": 3,
+              "suppressed": 1
+            },
+            {
+              "rank": 2,
+              "method_family": "two_intersecting_lines_perp_plane",
+              "steps": 5,
+              "aux": 3,
+              "suppressed": 0
+            }
+          ]
+        },
+        {
+          "case_id": "P75_02_dpp_rtri_pyr",
+          "plans": [
+            {
+              "rank": 1,
+              "method_family": "direct_projection_or_formula",
+              "steps": 3,
+              "aux": 3,
+              "suppressed": 1
+            },
+            {
+              "rank": 2,
+              "method_family": "two_intersecting_lines_perp_plane",
+              "steps": 5,
+              "aux": 3,
+              "suppressed": 0
+            }
+          ]
+        },
+        {
+          "case_id": "P75_04_dpp_regsq",
+          "plans": [
+            {
+              "rank": 1,
+              "method_family": "direct_projection_or_formula",
+              "steps": 3,
+              "aux": 0,
+              "suppressed": 0
+            },
+            {
+              "rank": 2,
+              "method_family": "triangle_orthocenter_altitude",
+              "steps": 4,
+              "aux": 0,
+              "suppressed": 0
+            }
+          ]
+        },
+        {
+          "case_id": "P75_05_dpp_rhomb",
+          "plans": [
+            {
+              "rank": 1,
+              "method_family": "direct_projection_or_formula",
+              "steps": 3,
+              "aux": 3,
+              "suppressed": 1
+            },
+            {
+              "rank": 2,
+              "method_family": "two_intersecting_lines_perp_plane",
+              "steps": 8,
+              "aux": 8,
+              "suppressed": 0
+            }
+          ]
+        },
+        {
+          "case_id": "P75_06_skew_cuboid",
+          "plans": [
+            {
+              "rank": 1,
+              "method_family": "skew_common_perpendicular_direct",
+              "steps": 7,
+              "aux": 4,
+              "suppressed": 1
+            },
+            {
+              "rank": 2,
+              "method_family": "parallel_two_lines_plane_section",
+              "steps": 6,
+              "aux": 4,
+              "suppressed": 1
+            },
+            {
+              "rank": 3,
+              "method_family": "skew_parallel_plane_transfer",
+              "steps": 6,
+              "aux": 4,
+              "suppressed": 1
+            }
+          ]
+        }
+      ]
+    },
+    "Holdout150": {
+      "total_cases": 150,
+      "solved_cases": 120,
+      "plans_total": 236,
+      "uncached_l0_l4_replay_passed_plans": 236,
+      "student_bundle_v1_clean_cases": 120,
+      "multiplan_answer_parity_ok_cases": 120,
+      "continuity_issues_total": 0,
+      "multiplan_cases": 68,
+      "multi_theorem_family_cases": 44,
+      "distinct_methods_v2_total": 228,
+      "mean_plan1_steps": 7.6,
+      "mean_plan1_aux": 3.467,
+      "suppressed_clutter_aux_total": 192,
+      "theorem_family_distribution": {
+        "circumscribed_sphere_axis_bisector": 18,
+        "curved_solid_plane_section": 3,
+        "dihedral_altitude_and_linear_rays": 17,
+        "dihedral_linear_rays_at_edge": 19,
+        "direct_projection_or_formula": 43,
+        "inscribed_sphere_incenter": 8,
+        "orthogonal_line_projection": 15,
+        "parallel_two_lines_plane_section": 6,
+        "perp_plane_cut_method": 2,
+        "polyhedron_plane_section": 3,
+        "skew_common_perpendicular_direct": 20,
+        "skew_parallel_plane_transfer": 6,
+        "triangle_orthocenter_altitude": 6,
+        "two_intersecting_lines_perp_plane": 4
+      },
+      "alternative_classifications": {
+        "alternative_auxiliary_choice": 28,
+        "alternative_operator_chain": 18,
+        "different_mathematical_method": 62,
+        "primary_verified_method": 120,
+        "symmetric_construction_variant": 8
+      },
+      "sample_multiplan_pareto_profiles": [
+        {
+          "case_id": "FIN_MG_HEX_00",
+          "plans": [
+            {
+              "rank": 1,
+              "method_family": "dihedral_linear_rays_at_edge",
+              "steps": 10,
+              "aux": 3,
+              "suppressed": 0
+            },
+            {
+              "rank": 2,
+              "method_family": "dihedral_altitude_and_linear_rays",
+              "steps": 11,
+              "aux": 5,
+              "suppressed": 0
+            },
+            {
+              "rank": 3,
+              "method_family": "dihedral_altitude_and_linear_rays",
+              "steps": 12,
+              "aux": 5,
+              "suppressed": 0
+            }
+          ]
+        },
+        {
+          "case_id": "FIN_MG_HEX_01",
+          "plans": [
+            {
+              "rank": 1,
+              "method_family": "direct_projection_or_formula",
+              "steps": 10,
+              "aux": 4,
+              "suppressed": 1
+            },
+            {
+              "rank": 2,
+              "method_family": "orthogonal_line_projection",
+              "steps": 11,
+              "aux": 4,
+              "suppressed": 1
+            }
+          ]
+        },
+        {
+          "case_id": "FIN_MG_HEX_02",
+          "plans": [
+            {
+              "rank": 1,
+              "method_family": "dihedral_linear_rays_at_edge",
+              "steps": 10,
+              "aux": 3,
+              "suppressed": 0
+            },
+            {
+              "rank": 2,
+              "method_family": "dihedral_altitude_and_linear_rays",
+              "steps": 11,
+              "aux": 5,
+              "suppressed": 0
+            },
+            {
+              "rank": 3,
+              "method_family": "dihedral_altitude_and_linear_rays",
+              "steps": 12,
+              "aux": 5,
+              "suppressed": 0
+            }
+          ]
+        },
+        {
+          "case_id": "FIN_MG_HEX_03",
+          "plans": [
+            {
+              "rank": 1,
+              "method_family": "direct_projection_or_formula",
+              "steps": 10,
+              "aux": 4,
+              "suppressed": 1
+            },
+            {
+              "rank": 2,
+              "method_family": "orthogonal_line_projection",
+              "steps": 11,
+              "aux": 4,
+              "suppressed": 1
+            }
+          ]
+        },
+        {
+          "case_id": "FIN_MG_HEX_04",
+          "plans": [
+            {
+              "rank": 1,
+              "method_family": "dihedral_linear_rays_at_edge",
+              "steps": 10,
+              "aux": 3,
+              "suppressed": 0
+            },
+            {
+              "rank": 2,
+              "method_family": "dihedral_altitude_and_linear_rays",
+              "steps": 11,
+              "aux": 5,
+              "suppressed": 0
+            },
+            {
+              "rank": 3,
+              "method_family": "dihedral_altitude_and_linear_rays",
+              "steps": 12,
+              "aux": 5,
+              "suppressed": 0
+            }
+          ]
+        }
+      ]
+    },
+    "Fresh64": {
+      "total_cases": 58,
+      "solved_cases": 52,
+      "plans_total": 86,
+      "uncached_l0_l4_replay_passed_plans": 86,
+      "student_bundle_v1_clean_cases": 52,
+      "multiplan_answer_parity_ok_cases": 52,
+      "continuity_issues_total": 0,
+      "multiplan_cases": 20,
+      "multi_theorem_family_cases": 14,
+      "distinct_methods_v2_total": 82,
+      "mean_plan1_steps": 5.077,
+      "mean_plan1_aux": 1.442,
+      "suppressed_clutter_aux_total": 39,
+      "theorem_family_distribution": {
+        "circumscribed_sphere_axis_bisector": 1,
+        "circumscribed_sphere_cone_axis": 1,
+        "cone_homothetic_subsolid": 3,
+        "curved_solid_plane_section": 3,
+        "dihedral_altitude_and_linear_rays": 4,
+        "dihedral_linear_rays_at_edge": 4,
+        "direct_projection_or_formula": 30,
+        "inscribed_sphere_incenter": 1,
+        "orthogonal_line_projection": 2,
+        "parallel_line_plane_transfer": 1,
+        "parallel_line_shift_angle": 1,
+        "parallel_two_lines_plane_section": 4,
+        "perp_plane_cut_method": 1,
+        "polyhedron_plane_section": 2,
+        "skew_common_perpendicular_direct": 4,
+        "skew_parallel_plane_transfer": 4,
+        "triangle_orthocenter_altitude": 2,
+        "two_intersecting_lines_perp_plane": 2
+      },
+      "alternative_classifications": {
+        "alternative_auxiliary_choice": 7,
+        "alternative_operator_chain": 5,
+        "different_mathematical_method": 20,
+        "primary_verified_method": 52,
+        "symmetric_construction_variant": 2
+      },
+      "sample_multiplan_pareto_profiles": [
+        {
+          "case_id": "CQ_03_PYR_REGTRI",
+          "plans": [
+            {
+              "rank": 1,
+              "method_family": "direct_projection_or_formula",
+              "steps": 4,
+              "aux": 3,
+              "suppressed": 1
+            },
+            {
+              "rank": 2,
+              "method_family": "triangle_orthocenter_altitude",
+              "steps": 5,
+              "aux": 1,
+              "suppressed": 0
+            }
+          ]
+        },
+        {
+          "case_id": "CQ_07_PRM_OBL",
+          "plans": [
+            {
+              "rank": 1,
+              "method_family": "direct_projection_or_formula",
+              "steps": 5,
+              "aux": 3,
+              "suppressed": 1
+            },
+            {
+              "rank": 2,
+              "method_family": "direct_projection_or_formula",
+              "steps": 5,
+              "aux": 3,
+              "suppressed": 1
+            },
+            {
+              "rank": 3,
+              "method_family": "direct_projection_or_formula",
+              "steps": 5,
+              "aux": 3,
+              "suppressed": 1
+            }
+          ]
+        },
+        {
+          "case_id": "CQ_09_BOX_CUBE",
+          "plans": [
+            {
+              "rank": 1,
+              "method_family": "skew_common_perpendicular_direct",
+              "steps": 11,
+              "aux": 2,
+              "suppressed": 1
+            },
+            {
+              "rank": 2,
+              "method_family": "parallel_two_lines_plane_section",
+              "steps": 10,
+              "aux": 3,
+              "suppressed": 1
+            },
+            {
+              "rank": 3,
+              "method_family": "skew_parallel_plane_transfer",
+              "steps": 10,
+              "aux": 3,
+              "suppressed": 1
+            }
+          ]
+        },
+        {
+          "case_id": "CQ_11_PAR_L2P",
+          "plans": [
+            {
+              "rank": 1,
+              "method_family": "parallel_line_plane_transfer",
+              "steps": 6,
+              "aux": 3,
+              "suppressed": 1
+            },
+            {
+              "rank": 2,
+              "method_family": "parallel_line_plane_transfer",
+              "steps": 6,
+              "aux": 3,
+              "suppressed": 1
+            }
+          ]
+        },
+        {
+          "case_id": "CQ_12_PAR_P2P",
+          "plans": [
+            {
+              "rank": 1,
+              "method_family": "direct_projection_or_formula",
+              "steps": 5,
+              "aux": 3,
+              "suppressed": 1
+            },
+            {
+              "rank": 2,
+              "method_family": "direct_projection_or_formula",
+              "steps": 5,
+              "aux": 3,
+              "suppressed": 1
+            },
+            {
+              "rank": 3,
+              "method_family": "direct_projection_or_formula",
+              "steps": 5,
+              "aux": 3,
+              "suppressed": 1
+            }
+          ]
+        }
+      ]
+    },
+    "Fresh38_planner": {
+      "total_cases": 31,
+      "solved_cases": 28,
+      "plans_total": 53,
+      "uncached_l0_l4_replay_passed_plans": 53,
+      "student_bundle_v1_clean_cases": 28,
+      "multiplan_answer_parity_ok_cases": 28,
+      "continuity_issues_total": 0,
+      "multiplan_cases": 13,
+      "multi_theorem_family_cases": 12,
+      "distinct_methods_v2_total": 49,
+      "mean_plan1_steps": 5.607,
+      "mean_plan1_aux": 2.321,
+      "suppressed_clutter_aux_total": 19,
+      "theorem_family_distribution": {
+        "dihedral_altitude_and_linear_rays": 4,
+        "dihedral_linear_rays_at_edge": 7,
+        "direct_projection_or_formula": 18,
+        "orthogonal_line_projection": 1,
+        "parallel_two_lines_plane_section": 2,
+        "skew_common_perpendicular_direct": 2,
+        "skew_parallel_plane_transfer": 2,
+        "triangle_orthocenter_altitude": 1,
+        "two_intersecting_lines_perp_plane": 5
+      },
+      "alternative_classifications": {
+        "alternative_auxiliary_choice": 1,
+        "alternative_operator_chain": 5,
+        "different_mathematical_method": 19,
+        "primary_verified_method": 28
+      },
+      "sample_multiplan_pareto_profiles": [
+        {
+          "case_id": "SB_F1_REGTRI_VOL_1",
+          "plans": [
+            {
+              "rank": 1,
+              "method_family": "direct_projection_or_formula",
+              "steps": 3,
+              "aux": 0,
+              "suppressed": 0
+            },
+            {
+              "rank": 2,
+              "method_family": "two_intersecting_lines_perp_plane",
+              "steps": 8,
+              "aux": 7,
+              "suppressed": 0
+            },
+            {
+              "rank": 3,
+              "method_family": "two_intersecting_lines_perp_plane",
+              "steps": 8,
+              "aux": 7,
+              "suppressed": 0
+            }
+          ]
+        },
+        {
+          "case_id": "SB_F1_REGTRI_VOL_2",
+          "plans": [
+            {
+              "rank": 1,
+              "method_family": "direct_projection_or_formula",
+              "steps": 3,
+              "aux": 0,
+              "suppressed": 0
+            },
+            {
+              "rank": 2,
+              "method_family": "two_intersecting_lines_perp_plane",
+              "steps": 8,
+              "aux": 7,
+              "suppressed": 0
+            },
+            {
+              "rank": 3,
+              "method_family": "two_intersecting_lines_perp_plane",
+              "steps": 8,
+              "aux": 7,
+              "suppressed": 0
+            }
+          ]
+        },
+        {
+          "case_id": "SB_F1_REGTRI_VOL_3",
+          "plans": [
+            {
+              "rank": 1,
+              "method_family": "direct_projection_or_formula",
+              "steps": 3,
+              "aux": 0,
+              "suppressed": 0
+            },
+            {
+              "rank": 2,
+              "method_family": "two_intersecting_lines_perp_plane",
+              "steps": 8,
+              "aux": 7,
+              "suppressed": 0
+            },
+            {
+              "rank": 3,
+              "method_family": "two_intersecting_lines_perp_plane",
+              "steps": 8,
+              "aux": 7,
+              "suppressed": 0
+            }
+          ]
+        },
+        {
+          "case_id": "SB_F1_REGTRI_VOL_4",
+          "plans": [
+            {
+              "rank": 1,
+              "method_family": "direct_projection_or_formula",
+              "steps": 3,
+              "aux": 0,
+              "suppressed": 0
+            },
+            {
+              "rank": 2,
+              "method_family": "two_intersecting_lines_perp_plane",
+              "steps": 8,
+              "aux": 7,
+              "suppressed": 0
+            },
+            {
+              "rank": 3,
+              "method_family": "two_intersecting_lines_perp_plane",
+              "steps": 8,
+              "aux": 7,
+              "suppressed": 0
+            }
+          ]
+        },
+        {
+          "case_id": "SB_F1_REGTRI_VOL_5",
+          "plans": [
+            {
+              "rank": 1,
+              "method_family": "direct_projection_or_formula",
+              "steps": 3,
+              "aux": 0,
+              "suppressed": 0
+            },
+            {
+              "rank": 2,
+              "method_family": "two_intersecting_lines_perp_plane",
+              "steps": 8,
+              "aux": 7,
+              "suppressed": 0
+            },
+            {
+              "rank": 3,
+              "method_family": "two_intersecting_lines_perp_plane",
+              "steps": 8,
+              "aux": 7,
+              "suppressed": 0
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

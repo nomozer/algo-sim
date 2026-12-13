@@ -1,0 +1,25 @@
+{
+  "schema_version": "dcp-preregistered-gates/1",
+  "locked_at_utc": "2026-12-04T01:36:01.078397+00:00",
+  "development_selection_gate": {
+    "cohort": "agci_dev + dcp_dev_compositional",
+    "rules": [
+      "f5_invariance == True",
+      "zero_pre_execution_leakage (pre_execution_leak_count == 0)",
+      "zero_wrong_served",
+      "positive_coverage_non_inferior vs Improved M0 and best frozen comparator",
+      "negative_refusal_100pct",
+      "zero_per_case_plan_loss vs Improved M0",
+      "all_plan_replay_100pct (every returned plan L0-L4 verified)",
+      "min_expansion_reduction_vs_m0 >= 0.05 on ALL-attempt mean expanded AND common-solved paired ratio < 1.0 vs best frozen comparator",
+      "max_latency_p95_ratio <= 1.15 vs max(Improved M0, Frozen MS-V1)",
+      "zero_forgetting across Prospective_75, S2_48, ad_fresh_representative, ad_fresh_hard"
+    ],
+    "min_expansion_reduction_vs_m0": 0.05,
+    "max_latency_p95_ratio": 1.15
+  },
+  "final_adoption_gate": {
+    "fresh_target_first_plan_effort_reduction_vs_improved_m0": 0.1,
+    "note": "Reference 10% target applies strictly to fresh untouched hard/deep decision slice vs Improved M0; standalone final qualification additionally requires beat or parity vs strongest frozen comparator (DomainAware 93d / MS-V1). No forced promotion."
+  }
+}

@@ -8,6 +8,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
 from app import main as main_module
+from app.accounts.policy import Role
 from app.ai import adaptive_input_router as AIR
 from app.ai.local_slm_extractor import (
     DEFAULT_LOCAL_SLM_STRATEGY,
@@ -264,7 +265,7 @@ def test_compact_clause_live_cpu_api_cache_hit_and_refusal(monkeypatch, isolated
     monkeypatch.setenv("ALLOW_LIVE_AI", "0")
     assert hybrid_route_mode() == "local-slm"
 
-    client = route_client(app)
+    client = route_client(app, role=Role.TEACHER)
     paraphrased = (
         "Khối chóp S.ABCD nhận ABCD làm hình vuông cạnh a. "
         "Cạnh SA vuông góc với đáy, góc tạo bởi SC và (ABCD) đo được 45 độ. "
@@ -287,6 +288,12 @@ def test_compact_clause_live_cpu_api_cache_hit_and_refusal(monkeypatch, isolated
     b2 = r2.json()
     assert b2["route_d"]["status"] == "SERVED"
     assert b2["route_d"]["answers"]["q1"] == "a³√2/3"
+
+    # 2b. Student projection on same cached response leaks zero final answers
+    stu_r = route_client(app, role=Role.STUDENT).post("/api/analyze", json={"input": {"type": "text", "content": paraphrased}})
+    assert stu_r.status_code == 200
+    assert not stu_r.json()["route_d"].get("answers")
+    assert not stu_r.json()["route_d"].get("answer_exact")
 
     # 3. Typo confirmation fails closed without invoking SLM or solving
     typo_q = "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh a, SA vuôg góc với đáy và SA = 2a. Tính thể tích khối chóp S.ABCD."

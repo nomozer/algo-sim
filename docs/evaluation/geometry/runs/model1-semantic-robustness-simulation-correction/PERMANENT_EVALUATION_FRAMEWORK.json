@@ -1,0 +1,32 @@
+{
+  "schema": "p13-permanent-evaluation-framework/1",
+  "workstream": "H",
+  "tiers": [
+    {
+      "tier_id": "T1_SEMANTIC_UNIT_AND_METAMORPHIC",
+      "purpose": "Verify individual rewrite rules, equivalence guards (SM=MA), dynamic GBNF compilation/constraints, and metamorphic vertex/clause invariance without weights.",
+      "runner": "pytest tests/geometry/test_model1_semantic_unit_and_metamorphic.py (+9 Model 1 suites)"
+    },
+    {
+      "tier_id": "T2_PAIRED_DIAGNOSTIC_AND_REGRESSION",
+      "purpose": "Compare checkpoint vs wire/grammar representation cleanly on IP3-41, PERT-ABC, Phase12_Live_24, Primitives_12, Prospective-75_text.",
+      "runner": "tools/step3_cycle1_eval_and_wire_comparison.py"
+    },
+    {
+      "tier_id": "T3_LONG_LEGACY_AND_LINUX_4C4G",
+      "purpose": "Zero-forgetting regression over 13 legacy suites (1077 cases) plus offline Linux 4c/4G Docker verification.",
+      "runner": "tools/step6_legacy_and_linux_qualification.py"
+    },
+    {
+      "tier_id": "T4_SINGLE_SHOT_INDEPENDENT_ACCEPTANCE",
+      "purpose": "Fresh zero-overlap 54-case real Chromium WebGL + real backend + real model + real SS2 head-to-head locked BEFORE final evaluation.",
+      "runner": "tools/run_p13_live_browser_e2e.mjs"
+    }
+  ],
+  "anti_overfitting_guards": [
+    "Every diagnostic corpus exposed during development is demoted in EXPOSURE_REGISTRY.json and excluded from blind acceptance.",
+    "Case IDs, dataset names, and numeric answers are strictly forbidden inside routing/extraction code.",
+    "Metamorphic invariance checks vertex renaming and clause reordering.",
+    "Adversarial non-equivalence guards verify bare midpoint/equidistant equations fail closed."
+  ]
+}

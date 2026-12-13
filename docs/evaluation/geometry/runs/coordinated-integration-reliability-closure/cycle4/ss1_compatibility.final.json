@@ -1,0 +1,1640 @@
+{
+  "schema": "circ-ss1-compatibility-reproduction/1",
+  "label": "final",
+  "ss1_record_commit": "a4bacf65fdb796bd93fd3f159d543453e464d0e0",
+  "ss1_parser_commit": "7b5e1d3131ebea9d508459bf8a1d7f8f9fb8c53c",
+  "llm_or_slm_calls": 0,
+  "records": [
+    {
+      "case_id": "P7_D01",
+      "kind": "phase7_development",
+      "provenance": {
+        "ss1_record_commit": "a4bacf65fdb796bd93fd3f159d543453e464d0e0",
+        "ss1_parser_commit": "7b5e1d3131ebea9d508459bf8a1d7f8f9fb8c53c",
+        "raw_text_sha256": "bd421d51576d601f955b13e1d434762f952659e631b2781be45a1cc1e7e4981e",
+        "matrix_raw_text_sha256": "bd421d51576d601f955b13e1d434762f952659e631b2781be45a1cc1e7e4981e",
+        "raw_text_matches_matrix": true,
+        "payload_sha256": "096418eb59f2bf67e2623f4c042cd9f9b80330de414d5f3cbffde5eb9fc1f072",
+        "matrix_payload_sha256": "096418eb59f2bf67e2623f4c042cd9f9b80330de414d5f3cbffde5eb9fc1f072",
+        "payload_matches_matrix": true
+      },
+      "ss1_parser": {
+        "status": "LOCAL_PARSE_COMPLETE",
+        "reason": null,
+        "payload": {
+          "schema_version": "typed-fact-next/2",
+          "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 4a, SA vuông góc với (ABCD) và SA = 6a. Tính diện tích tam giác tạo bởi trung điểm của SC, trung điểm của SD và A.",
+          "length_unit": "a",
+          "solids": [
+            {
+              "solid_id": "s1",
+              "solid_type": "pyramid",
+              "notation": "S.ABCD",
+              "quote": "Cho hình chóp S.ABCD"
+            }
+          ],
+          "premises": [
+            {
+              "kind": "regular_polygon",
+              "args": {
+                "vertices": [
+                  "A",
+                  "B",
+                  "C",
+                  "D"
+                ],
+                "side": "4a"
+              },
+              "quote": "đáy ABCD là hình vuông cạnh 4a",
+              "solid_id": "s1"
+            },
+            {
+              "kind": "perpendicular_line_plane",
+              "args": {
+                "line": [
+                  "S",
+                  "A"
+                ],
+                "plane": [
+                  "A",
+                  "B",
+                  "C",
+                  "D"
+                ]
+              },
+              "quote": "SA vuông góc với (ABCD)",
+              "solid_id": "s1"
+            },
+            {
+              "kind": "segment_length",
+              "args": {
+                "segment": [
+                  "S",
+                  "A"
+                ],
+                "value": "6a"
+              },
+              "quote": "SA = 6a",
+              "solid_id": "s1"
+            }
+          ],
+          "relations": [],
+          "derived_sections": [],
+          "simulation_goals": [
+            {
+              "goal_id": "sg1",
+              "kind": "construct_object",
+              "target_solid_id": "s1",
+              "quote": "Cho hình chóp S.ABCD"
+            }
+          ],
+          "math_goals": [
+            {
+              "goal_id": "q1",
+              "kind": "measurement",
+              "goal_type": "area",
+              "target": {
+                "polygon": [
+                  "@m1",
+                  "@m2",
+                  "A"
+                ]
+              },
+              "solid_id": "s1",
+              "quote": "Tính diện tích tam giác tạo bởi trung điểm của SC, trung điểm của SD và A"
+            }
+          ],
+          "described_points": [
+            {
+              "described_id": "m1",
+              "kind": "midpoint",
+              "segment": [
+                "S",
+                "C"
+              ],
+              "quote": "trung điểm của SC"
+            },
+            {
+              "described_id": "m2",
+              "kind": "midpoint",
+              "segment": [
+                "S",
+                "D"
+              ],
+              "quote": "trung điểm của SD"
+            }
+          ]
+        }
+      },
+      "ss1_matrix_record": {
+        "ss1_routed_status": "SERVED",
+        "ss1_chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "ss1_kernel_answers": {
+          "q1": "a²√13"
+        },
+        "ss2_at_b289d6b10": {
+          "dc_status": "ATTACHED",
+          "dc_hook_status": "ATTACHED",
+          "dc_reason_code": null,
+          "dc_comparator_reason": null,
+          "bridge_goal_kinds": [
+            "polygon_area"
+          ],
+          "bridge_unsupported_goals": []
+        }
+      },
+      "ss2_chain": {
+        "kernel": {
+          "status": "SERVED",
+          "code": null,
+          "answers": {
+            "q1": "a²√13"
+          }
+        },
+        "bridge": {
+          "accepted": true,
+          "source_gate_code": null,
+          "reason_code": null,
+          "goal_kinds": [
+            "polygon_area"
+          ],
+          "goal_specs": [
+            {
+              "goal_kind": "polygon_area",
+              "operands": {
+                "points": [
+                  "P2",
+                  "P3",
+                  "A"
+                ],
+                "point_provenances": [
+                  [
+                    "midpoint",
+                    [
+                      "C",
+                      "S"
+                    ]
+                  ],
+                  [
+                    "midpoint",
+                    [
+                      "D",
+                      "S"
+                    ]
+                  ],
+                  [
+                    "vertex",
+                    "A"
+                  ]
+                ]
+              }
+            }
+          ],
+          "unsupported_goals": [],
+          "pending": [
+            {
+              "req_id": "pend_1",
+              "operator_id": "op.midpoint_segment",
+              "output_label": "P2",
+              "input_refs": {
+                "a": "S",
+                "b": "C"
+              }
+            },
+            {
+              "req_id": "pend_2",
+              "operator_id": "op.midpoint_segment",
+              "output_label": "P3",
+              "input_refs": {
+                "a": "S",
+                "b": "D"
+              }
+            }
+          ]
+        },
+        "planner_product_m0": {
+          "status": "GOAL_VERIFIED",
+          "failure_code": null,
+          "plans": 1,
+          "answers": [
+            "{\"q1\": \"a²√13\"}"
+          ]
+        },
+        "planner_product_v5": {
+          "status": "GOAL_VERIFIED",
+          "failure_code": null,
+          "plans": 1,
+          "answers": [
+            "{\"q1\": \"a²√13\"}"
+          ]
+        },
+        "planner_selected_rel98": {
+          "status": "GOAL_VERIFIED",
+          "failure_code": null,
+          "plans": 1,
+          "answers": [
+            "{\"q1\": \"a²√13\"}"
+          ]
+        },
+        "hook": {
+          "status": "ATTACHED",
+          "comparator": {}
+        },
+        "hook_keys": [
+          "alternative_plans",
+          "dynamic_construction",
+          "status"
+        ]
+      },
+      "first_failing_layer": "NONE (attached)"
+    },
+    {
+      "case_id": "P7_D02",
+      "kind": "phase7_development",
+      "provenance": {
+        "ss1_record_commit": "a4bacf65fdb796bd93fd3f159d543453e464d0e0",
+        "ss1_parser_commit": "7b5e1d3131ebea9d508459bf8a1d7f8f9fb8c53c",
+        "raw_text_sha256": "219c8f3bcfdc3699380e8d5f2070ce00c62053fcdd73b7dcb527832cdc6ea10a",
+        "matrix_raw_text_sha256": "219c8f3bcfdc3699380e8d5f2070ce00c62053fcdd73b7dcb527832cdc6ea10a",
+        "raw_text_matches_matrix": true,
+        "payload_sha256": "10d4c086415055458762f94d36b4c2b75fb996e513e1e724c7a56c0c98116c42",
+        "matrix_payload_sha256": "10d4c086415055458762f94d36b4c2b75fb996e513e1e724c7a56c0c98116c42",
+        "payload_matches_matrix": true
+      },
+      "ss1_parser": {
+        "status": "LOCAL_PARSE_COMPLETE",
+        "reason": null,
+        "payload": {
+          "schema_version": "typed-fact-next/2",
+          "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 4a, SA vuông góc với (ABCD) và SA = 6a. Tính diện tích tam giác tạo bởi A, hình chiếu vuông góc của trung điểm của SC lên mặt phẳng (ABCD) và trung điểm của SD.",
+          "length_unit": "a",
+          "solids": [
+            {
+              "solid_id": "s1",
+              "solid_type": "pyramid",
+              "notation": "S.ABCD",
+              "quote": "Cho hình chóp S.ABCD"
+            }
+          ],
+          "premises": [
+            {
+              "kind": "regular_polygon",
+              "args": {
+                "vertices": [
+                  "A",
+                  "B",
+                  "C",
+                  "D"
+                ],
+                "side": "4a"
+              },
+              "quote": "đáy ABCD là hình vuông cạnh 4a",
+              "solid_id": "s1"
+            },
+            {
+              "kind": "perpendicular_line_plane",
+              "args": {
+                "line": [
+                  "S",
+                  "A"
+                ],
+                "plane": [
+                  "A",
+                  "B",
+                  "C",
+                  "D"
+                ]
+              },
+              "quote": "SA vuông góc với (ABCD)",
+              "solid_id": "s1"
+            },
+            {
+              "kind": "segment_length",
+              "args": {
+                "segment": [
+                  "S",
+                  "A"
+                ],
+                "value": "6a"
+              },
+              "quote": "SA = 6a",
+              "solid_id": "s1"
+            }
+          ],
+          "relations": [],
+          "derived_sections": [],
+          "simulation_goals": [
+            {
+              "goal_id": "sg1",
+              "kind": "construct_object",
+              "target_solid_id": "s1",
+              "quote": "Cho hình chóp S.ABCD"
+            }
+          ],
+          "math_goals": [
+            {
+              "goal_id": "q1",
+              "kind": "measurement",
+              "goal_type": "area",
+              "target": {
+                "polygon": [
+                  "A",
+                  "@h1",
+                  "@m2"
+                ]
+              },
+              "solid_id": "s1",
+              "quote": "Tính diện tích tam giác tạo bởi A, hình chiếu vuông góc của trung điểm của SC lên mặt phẳng (ABCD) và trung điểm của SD"
+            }
+          ],
+          "described_points": [
+            {
+              "described_id": "m1",
+              "kind": "midpoint",
+              "segment": [
+                "S",
+                "C"
+              ],
+              "quote": "trung điểm của SC"
+            },
+            {
+              "described_id": "h1",
+              "kind": "orthogonal_projection",
+              "point": "@m1",
+              "plane": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "quote": "hình chiếu vuông góc của trung điểm của SC lên mặt phẳng (ABCD)"
+            },
+            {
+              "described_id": "m2",
+              "kind": "midpoint",
+              "segment": [
+                "S",
+                "D"
+              ],
+              "quote": "trung điểm của SD"
+            }
+          ]
+        }
+      },
+      "ss1_matrix_record": {
+        "ss1_routed_status": "SERVED",
+        "ss1_chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "ss1_kernel_answers": {
+          "q1": "a²√22"
+        },
+        "ss2_at_b289d6b10": {
+          "dc_status": "ABSENT",
+          "dc_hook_status": "SKIPPED",
+          "dc_reason_code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+          "dc_comparator_reason": null,
+          "bridge_goal_kinds": [
+            "polygon_area"
+          ],
+          "bridge_unsupported_goals": []
+        }
+      },
+      "ss2_chain": {
+        "kernel": {
+          "status": "SERVED",
+          "code": null,
+          "answers": {
+            "q1": "a²√22"
+          }
+        },
+        "bridge": {
+          "accepted": true,
+          "source_gate_code": null,
+          "reason_code": null,
+          "goal_kinds": [
+            "polygon_area"
+          ],
+          "goal_specs": [
+            {
+              "goal_kind": "polygon_area",
+              "operands": {
+                "points": [
+                  "A",
+                  "P2",
+                  "P4"
+                ],
+                "point_provenances": [
+                  [
+                    "vertex",
+                    "A"
+                  ],
+                  [
+                    "proj_plane",
+                    [
+                      "midpoint",
+                      [
+                        "C",
+                        "S"
+                      ]
+                    ],
+                    [
+                      "A",
+                      "B",
+                      "C"
+                    ]
+                  ],
+                  [
+                    "midpoint",
+                    [
+                      "D",
+                      "S"
+                    ]
+                  ]
+                ]
+              }
+            }
+          ],
+          "unsupported_goals": [],
+          "pending": [
+            {
+              "req_id": "pend_2",
+              "operator_id": "op.midpoint_segment",
+              "output_label": "P3",
+              "input_refs": {
+                "a": "S",
+                "b": "C"
+              }
+            },
+            {
+              "req_id": "pend_1_pl",
+              "operator_id": "op.plane_through_three_points",
+              "output_label": "pl_ABC_d1",
+              "input_refs": {
+                "a": "A",
+                "b": "B",
+                "c": "C"
+              }
+            },
+            {
+              "req_id": "pend_1",
+              "operator_id": "op.project_point_to_plane",
+              "output_label": "P2",
+              "input_refs": {
+                "point": "P3",
+                "plane": "pl_ABC_d1"
+              }
+            },
+            {
+              "req_id": "pend_3",
+              "operator_id": "op.midpoint_segment",
+              "output_label": "P4",
+              "input_refs": {
+                "a": "S",
+                "b": "D"
+              }
+            }
+          ]
+        },
+        "planner_product_m0": {
+          "status": "GOAL_VERIFIED",
+          "failure_code": null,
+          "plans": 1,
+          "answers": [
+            "{\"q1\": \"a²√22\"}"
+          ]
+        },
+        "planner_product_v5": {
+          "status": "GOAL_VERIFIED",
+          "failure_code": null,
+          "plans": 1,
+          "answers": [
+            "{\"q1\": \"a²√22\"}"
+          ]
+        },
+        "planner_selected_rel98": {
+          "status": "GOAL_VERIFIED",
+          "failure_code": null,
+          "plans": 1,
+          "answers": [
+            "{\"q1\": \"a²√22\"}"
+          ]
+        },
+        "hook": {
+          "status": "ATTACHED",
+          "comparator": {}
+        },
+        "hook_keys": [
+          "alternative_plans",
+          "dynamic_construction",
+          "status"
+        ]
+      },
+      "first_failing_layer": "NONE (attached)"
+    },
+    {
+      "case_id": "P7_D03",
+      "kind": "phase7_development",
+      "provenance": {
+        "ss1_record_commit": "a4bacf65fdb796bd93fd3f159d543453e464d0e0",
+        "ss1_parser_commit": "7b5e1d3131ebea9d508459bf8a1d7f8f9fb8c53c",
+        "raw_text_sha256": "d28e3d3e2d4da79060434d2987e7f776ab50079aee0dc3aab4055367af057a15",
+        "matrix_raw_text_sha256": "d28e3d3e2d4da79060434d2987e7f776ab50079aee0dc3aab4055367af057a15",
+        "raw_text_matches_matrix": true,
+        "payload_sha256": "2897f46796aef3a058cc059a6c8bce03b68ba361206aa50d4154179a7301072b",
+        "matrix_payload_sha256": "2897f46796aef3a058cc059a6c8bce03b68ba361206aa50d4154179a7301072b",
+        "payload_matches_matrix": true
+      },
+      "ss1_parser": {
+        "status": "LOCAL_PARSE_COMPLETE",
+        "reason": null,
+        "payload": {
+          "schema_version": "typed-fact-next/2",
+          "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 4a, SA vuông góc với (ABCD) và SA = 6a. Tính diện tích tam giác tạo bởi trung điểm của đoạn thẳng nối trung điểm của SC với trung điểm của SD, A và B.",
+          "length_unit": "a",
+          "solids": [
+            {
+              "solid_id": "s1",
+              "solid_type": "pyramid",
+              "notation": "S.ABCD",
+              "quote": "Cho hình chóp S.ABCD"
+            }
+          ],
+          "premises": [
+            {
+              "kind": "regular_polygon",
+              "args": {
+                "vertices": [
+                  "A",
+                  "B",
+                  "C",
+                  "D"
+                ],
+                "side": "4a"
+              },
+              "quote": "đáy ABCD là hình vuông cạnh 4a",
+              "solid_id": "s1"
+            },
+            {
+              "kind": "perpendicular_line_plane",
+              "args": {
+                "line": [
+                  "S",
+                  "A"
+                ],
+                "plane": [
+                  "A",
+                  "B",
+                  "C",
+                  "D"
+                ]
+              },
+              "quote": "SA vuông góc với (ABCD)",
+              "solid_id": "s1"
+            },
+            {
+              "kind": "segment_length",
+              "args": {
+                "segment": [
+                  "S",
+                  "A"
+                ],
+                "value": "6a"
+              },
+              "quote": "SA = 6a",
+              "solid_id": "s1"
+            }
+          ],
+          "relations": [],
+          "derived_sections": [],
+          "simulation_goals": [
+            {
+              "goal_id": "sg1",
+              "kind": "construct_object",
+              "target_solid_id": "s1",
+              "quote": "Cho hình chóp S.ABCD"
+            }
+          ],
+          "math_goals": [
+            {
+              "goal_id": "q1",
+              "kind": "measurement",
+              "goal_type": "area",
+              "target": {
+                "polygon": [
+                  "@m3",
+                  "A",
+                  "B"
+                ]
+              },
+              "solid_id": "s1",
+              "quote": "Tính diện tích tam giác tạo bởi trung điểm của đoạn thẳng nối trung điểm của SC với trung điểm của SD, A và B"
+            }
+          ],
+          "described_points": [
+            {
+              "described_id": "m1",
+              "kind": "midpoint",
+              "segment": [
+                "S",
+                "C"
+              ],
+              "quote": "trung điểm của SC"
+            },
+            {
+              "described_id": "m2",
+              "kind": "midpoint",
+              "segment": [
+                "S",
+                "D"
+              ],
+              "quote": "trung điểm của SD"
+            },
+            {
+              "described_id": "m3",
+              "kind": "midpoint",
+              "segment": [
+                "@m1",
+                "@m2"
+              ],
+              "quote": "trung điểm của đoạn thẳng nối trung điểm của SC với trung điểm của SD"
+            }
+          ]
+        }
+      },
+      "ss1_matrix_record": {
+        "ss1_routed_status": "SERVED",
+        "ss1_chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "ss1_kernel_answers": {
+          "q1": "2a²√13"
+        },
+        "ss2_at_b289d6b10": {
+          "dc_status": "ABSENT",
+          "dc_hook_status": "SKIPPED",
+          "dc_reason_code": "UNSUPPORTED_OPERATOR",
+          "dc_comparator_reason": null,
+          "bridge_goal_kinds": [
+            "unsupported_goal"
+          ],
+          "bridge_unsupported_goals": [
+            "unsupported_goal"
+          ]
+        }
+      },
+      "ss2_chain": {
+        "kernel": {
+          "status": "SERVED",
+          "code": null,
+          "answers": {
+            "q1": "2a²√13"
+          }
+        },
+        "bridge": {
+          "accepted": true,
+          "source_gate_code": null,
+          "reason_code": null,
+          "goal_kinds": [
+            "polygon_area"
+          ],
+          "goal_specs": [
+            {
+              "goal_kind": "polygon_area",
+              "operands": {
+                "points": [
+                  "P2",
+                  "A",
+                  "B"
+                ],
+                "point_provenances": [
+                  [
+                    "midpoint",
+                    [
+                      [
+                        "midpoint",
+                        [
+                          "C",
+                          "S"
+                        ]
+                      ],
+                      [
+                        "midpoint",
+                        [
+                          "D",
+                          "S"
+                        ]
+                      ]
+                    ]
+                  ],
+                  [
+                    "vertex",
+                    "A"
+                  ],
+                  [
+                    "vertex",
+                    "B"
+                  ]
+                ]
+              }
+            }
+          ],
+          "unsupported_goals": [],
+          "pending": [
+            {
+              "req_id": "pend_2",
+              "operator_id": "op.midpoint_segment",
+              "output_label": "P3",
+              "input_refs": {
+                "a": "S",
+                "b": "C"
+              }
+            },
+            {
+              "req_id": "pend_3",
+              "operator_id": "op.midpoint_segment",
+              "output_label": "P4",
+              "input_refs": {
+                "a": "S",
+                "b": "D"
+              }
+            },
+            {
+              "req_id": "pend_1",
+              "operator_id": "op.midpoint_segment",
+              "output_label": "P2",
+              "input_refs": {
+                "a": "P3",
+                "b": "P4"
+              }
+            }
+          ]
+        },
+        "planner_product_m0": {
+          "status": "GOAL_VERIFIED",
+          "failure_code": null,
+          "plans": 1,
+          "answers": [
+            "{\"q1\": \"2a²√13\"}"
+          ]
+        },
+        "planner_product_v5": {
+          "status": "GOAL_VERIFIED",
+          "failure_code": null,
+          "plans": 1,
+          "answers": [
+            "{\"q1\": \"2a²√13\"}"
+          ]
+        },
+        "planner_selected_rel98": {
+          "status": "GOAL_VERIFIED",
+          "failure_code": null,
+          "plans": 1,
+          "answers": [
+            "{\"q1\": \"2a²√13\"}"
+          ]
+        },
+        "hook": {
+          "status": "ATTACHED",
+          "comparator": {}
+        },
+        "hook_keys": [
+          "alternative_plans",
+          "dynamic_construction",
+          "status"
+        ]
+      },
+      "first_failing_layer": "NONE (attached)"
+    },
+    {
+      "case_id": "P7_D04",
+      "kind": "phase7_development",
+      "provenance": {
+        "ss1_record_commit": "a4bacf65fdb796bd93fd3f159d543453e464d0e0",
+        "ss1_parser_commit": "7b5e1d3131ebea9d508459bf8a1d7f8f9fb8c53c",
+        "raw_text_sha256": "2dab8d884cd5e6e70d33df67ebc57ec841bc19cbb871905f2ec7c3a5c289ad02",
+        "matrix_raw_text_sha256": "2dab8d884cd5e6e70d33df67ebc57ec841bc19cbb871905f2ec7c3a5c289ad02",
+        "raw_text_matches_matrix": true,
+        "payload_sha256": "3a9d4703dae431b6067c4913b93f73629c18f713e0256545bf83ba74bd7b5a38",
+        "matrix_payload_sha256": "3a9d4703dae431b6067c4913b93f73629c18f713e0256545bf83ba74bd7b5a38",
+        "payload_matches_matrix": true
+      },
+      "ss1_parser": {
+        "status": "LOCAL_PARSE_COMPLETE",
+        "reason": null,
+        "payload": {
+          "schema_version": "typed-fact-next/2",
+          "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 4a, SA vuông góc với (ABCD) và SA = 6a. Tính diện tích tam giác tạo bởi trung điểm của SD, trọng tâm của tam giác SAB và C.",
+          "length_unit": "a",
+          "solids": [
+            {
+              "solid_id": "s1",
+              "solid_type": "pyramid",
+              "notation": "S.ABCD",
+              "quote": "Cho hình chóp S.ABCD"
+            }
+          ],
+          "premises": [
+            {
+              "kind": "regular_polygon",
+              "args": {
+                "vertices": [
+                  "A",
+                  "B",
+                  "C",
+                  "D"
+                ],
+                "side": "4a"
+              },
+              "quote": "đáy ABCD là hình vuông cạnh 4a",
+              "solid_id": "s1"
+            },
+            {
+              "kind": "perpendicular_line_plane",
+              "args": {
+                "line": [
+                  "S",
+                  "A"
+                ],
+                "plane": [
+                  "A",
+                  "B",
+                  "C",
+                  "D"
+                ]
+              },
+              "quote": "SA vuông góc với (ABCD)",
+              "solid_id": "s1"
+            },
+            {
+              "kind": "segment_length",
+              "args": {
+                "segment": [
+                  "S",
+                  "A"
+                ],
+                "value": "6a"
+              },
+              "quote": "SA = 6a",
+              "solid_id": "s1"
+            }
+          ],
+          "relations": [],
+          "derived_sections": [],
+          "simulation_goals": [
+            {
+              "goal_id": "sg1",
+              "kind": "construct_object",
+              "target_solid_id": "s1",
+              "quote": "Cho hình chóp S.ABCD"
+            }
+          ],
+          "math_goals": [
+            {
+              "goal_id": "q1",
+              "kind": "measurement",
+              "goal_type": "area",
+              "target": {
+                "polygon": [
+                  "@m1",
+                  "@g1",
+                  "C"
+                ]
+              },
+              "solid_id": "s1",
+              "quote": "Tính diện tích tam giác tạo bởi trung điểm của SD, trọng tâm của tam giác SAB và C"
+            }
+          ],
+          "described_points": [
+            {
+              "described_id": "m1",
+              "kind": "midpoint",
+              "segment": [
+                "S",
+                "D"
+              ],
+              "quote": "trung điểm của SD"
+            },
+            {
+              "described_id": "g1",
+              "kind": "centroid",
+              "polygon": [
+                "S",
+                "A",
+                "B"
+              ],
+              "quote": "trọng tâm của tam giác SAB"
+            }
+          ]
+        }
+      },
+      "ss1_matrix_record": {
+        "ss1_routed_status": "SERVED",
+        "ss1_chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "ss1_kernel_answers": {
+          "q1": "20a²/3"
+        },
+        "ss2_at_b289d6b10": {
+          "dc_status": "ABSENT",
+          "dc_hook_status": "SKIPPED",
+          "dc_reason_code": "ANSWER_UNKNOWN",
+          "dc_comparator_reason": "PLANNER_GOAL_NOT_MATCHED",
+          "bridge_goal_kinds": [
+            "polygon_area"
+          ],
+          "bridge_unsupported_goals": []
+        }
+      },
+      "ss2_chain": {
+        "kernel": {
+          "status": "SERVED",
+          "code": null,
+          "answers": {
+            "q1": "20a²/3"
+          }
+        },
+        "bridge": {
+          "accepted": true,
+          "source_gate_code": null,
+          "reason_code": null,
+          "goal_kinds": [
+            "polygon_area"
+          ],
+          "goal_specs": [
+            {
+              "goal_kind": "polygon_area",
+              "operands": {
+                "points": [
+                  "P2",
+                  "P3",
+                  "C"
+                ],
+                "point_provenances": [
+                  [
+                    "midpoint",
+                    [
+                      "D",
+                      "S"
+                    ]
+                  ],
+                  [
+                    "centroid",
+                    [
+                      "A",
+                      "B",
+                      "S"
+                    ]
+                  ],
+                  [
+                    "vertex",
+                    "C"
+                  ]
+                ]
+              }
+            }
+          ],
+          "unsupported_goals": [],
+          "pending": [
+            {
+              "req_id": "pend_1",
+              "operator_id": "op.midpoint_segment",
+              "output_label": "P2",
+              "input_refs": {
+                "a": "S",
+                "b": "D"
+              }
+            },
+            {
+              "req_id": "pend_2",
+              "operator_id": "op.triangle_centroid",
+              "output_label": "P3",
+              "input_refs": {
+                "a": "S",
+                "b": "A",
+                "c": "B"
+              }
+            }
+          ]
+        },
+        "planner_product_m0": {
+          "status": "GOAL_VERIFIED",
+          "failure_code": null,
+          "plans": 1,
+          "answers": [
+            "{\"q1\": \"20a²/3\"}"
+          ]
+        },
+        "planner_product_v5": {
+          "status": "GOAL_VERIFIED",
+          "failure_code": null,
+          "plans": 1,
+          "answers": [
+            "{\"q1\": \"20a²/3\"}"
+          ]
+        },
+        "planner_selected_rel98": {
+          "status": "GOAL_VERIFIED",
+          "failure_code": null,
+          "plans": 1,
+          "answers": [
+            "{\"q1\": \"20a²/3\"}"
+          ]
+        },
+        "hook": {
+          "status": "ATTACHED",
+          "comparator": {}
+        },
+        "hook_keys": [
+          "alternative_plans",
+          "dynamic_construction",
+          "status"
+        ]
+      },
+      "first_failing_layer": "NONE (attached)"
+    },
+    {
+      "case_id": "P7_D05",
+      "kind": "phase7_development",
+      "provenance": {
+        "ss1_record_commit": "a4bacf65fdb796bd93fd3f159d543453e464d0e0",
+        "ss1_parser_commit": "7b5e1d3131ebea9d508459bf8a1d7f8f9fb8c53c",
+        "raw_text_sha256": "a66df3f701d8872261095f416dbe8195645fe67375152118052702d5c5c7626f",
+        "matrix_raw_text_sha256": "a66df3f701d8872261095f416dbe8195645fe67375152118052702d5c5c7626f",
+        "raw_text_matches_matrix": true,
+        "payload_sha256": null,
+        "matrix_payload_sha256": "efec2b876da53dfaea50ff917f68ac2b6254e3d8ffdd8b591fae4c571a387265",
+        "payload_matches_matrix": false
+      },
+      "ss1_parser": {
+        "status": "LOCAL_PARSE_PARTIAL",
+        "reason": "SOURCE_OBJECT_MISMATCH",
+        "payload": null
+      },
+      "ss1_matrix_record": {
+        "ss1_routed_status": "REFUSED",
+        "ss1_chosen_route": "LOCAL_SLM_FALLBACK",
+        "ss1_kernel_answers": {},
+        "ss2_at_b289d6b10": {
+          "dc_status": "NOT_SERVED",
+          "dc_hook_status": null,
+          "dc_reason_code": null,
+          "dc_comparator_reason": null,
+          "bridge_goal_kinds": [],
+          "bridge_unsupported_goals": []
+        }
+      },
+      "first_failing_layer": "SS1_PARSER_OR_ROUTER (no deterministic payload)"
+    },
+    {
+      "case_id": "P7_D06",
+      "kind": "phase7_development",
+      "provenance": {
+        "ss1_record_commit": "a4bacf65fdb796bd93fd3f159d543453e464d0e0",
+        "ss1_parser_commit": "7b5e1d3131ebea9d508459bf8a1d7f8f9fb8c53c",
+        "raw_text_sha256": "8ff6bc7c0420671afd1feee891b918435fdcff6ebb0dcecaf38b529037d3d03e",
+        "matrix_raw_text_sha256": "8ff6bc7c0420671afd1feee891b918435fdcff6ebb0dcecaf38b529037d3d03e",
+        "raw_text_matches_matrix": true,
+        "payload_sha256": null,
+        "matrix_payload_sha256": "2e6f151b69b2713b6ccd339c723dbc728ecd7d86e40df491e636f91c2141b39f",
+        "payload_matches_matrix": false
+      },
+      "ss1_parser": {
+        "status": "LOCAL_PARSE_PARTIAL",
+        "reason": "AUXILIARY_RULE_MISMATCH",
+        "payload": null
+      },
+      "ss1_matrix_record": {
+        "ss1_routed_status": "REFUSED",
+        "ss1_chosen_route": "LOCAL_SLM_FALLBACK",
+        "ss1_kernel_answers": {},
+        "ss2_at_b289d6b10": {
+          "dc_status": "NOT_SERVED",
+          "dc_hook_status": null,
+          "dc_reason_code": null,
+          "dc_comparator_reason": null,
+          "bridge_goal_kinds": [],
+          "bridge_unsupported_goals": []
+        }
+      },
+      "first_failing_layer": "SS1_PARSER_OR_ROUTER (no deterministic payload)"
+    },
+    {
+      "case_id": "P7_D07",
+      "kind": "phase7_development",
+      "provenance": {
+        "ss1_record_commit": "a4bacf65fdb796bd93fd3f159d543453e464d0e0",
+        "ss1_parser_commit": "7b5e1d3131ebea9d508459bf8a1d7f8f9fb8c53c",
+        "raw_text_sha256": "7ec8e2af1f6208f4291e125205dee5861d4c1c789641f7712c994b0d41571d5b",
+        "matrix_raw_text_sha256": "7ec8e2af1f6208f4291e125205dee5861d4c1c789641f7712c994b0d41571d5b",
+        "raw_text_matches_matrix": true,
+        "payload_sha256": "829e7825541f2b43a9a1cb530037fd25876a8969aa5990c35e403a7ca6ff24d9",
+        "matrix_payload_sha256": "829e7825541f2b43a9a1cb530037fd25876a8969aa5990c35e403a7ca6ff24d9",
+        "payload_matches_matrix": true
+      },
+      "ss1_parser": {
+        "status": "LOCAL_PARSE_COMPLETE",
+        "reason": null,
+        "payload": {
+          "schema_version": "typed-fact-next/2",
+          "problem_text": "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 4a, SA vuông góc với (ABCD) và SA = 6a. Tính diện tích tam giác tạo bởi trung điểm của SD, trung điểm của ST và B.",
+          "length_unit": "a",
+          "solids": [
+            {
+              "solid_id": "s1",
+              "solid_type": "pyramid",
+              "notation": "S.ABCD",
+              "quote": "Cho hình chóp S.ABCD"
+            }
+          ],
+          "premises": [
+            {
+              "kind": "regular_polygon",
+              "args": {
+                "vertices": [
+                  "A",
+                  "B",
+                  "C",
+                  "D"
+                ],
+                "side": "4a"
+              },
+              "quote": "đáy ABCD là hình vuông cạnh 4a",
+              "solid_id": "s1"
+            },
+            {
+              "kind": "perpendicular_line_plane",
+              "args": {
+                "line": [
+                  "S",
+                  "A"
+                ],
+                "plane": [
+                  "A",
+                  "B",
+                  "C",
+                  "D"
+                ]
+              },
+              "quote": "SA vuông góc với (ABCD)",
+              "solid_id": "s1"
+            },
+            {
+              "kind": "segment_length",
+              "args": {
+                "segment": [
+                  "S",
+                  "A"
+                ],
+                "value": "6a"
+              },
+              "quote": "SA = 6a",
+              "solid_id": "s1"
+            }
+          ],
+          "relations": [],
+          "derived_sections": [],
+          "simulation_goals": [
+            {
+              "goal_id": "sg1",
+              "kind": "construct_object",
+              "target_solid_id": "s1",
+              "quote": "Cho hình chóp S.ABCD"
+            }
+          ],
+          "math_goals": [
+            {
+              "goal_id": "q1",
+              "kind": "measurement",
+              "goal_type": "area",
+              "target": {
+                "polygon": [
+                  "@m1",
+                  "@m2",
+                  "B"
+                ]
+              },
+              "solid_id": "s1",
+              "quote": "Tính diện tích tam giác tạo bởi trung điểm của SD, trung điểm của ST và B"
+            }
+          ],
+          "described_points": [
+            {
+              "described_id": "m1",
+              "kind": "midpoint",
+              "segment": [
+                "S",
+                "D"
+              ],
+              "quote": "trung điểm của SD"
+            },
+            {
+              "described_id": "m2",
+              "kind": "midpoint",
+              "segment": [
+                "S",
+                "T"
+              ],
+              "quote": "trung điểm của ST"
+            }
+          ]
+        }
+      },
+      "ss1_matrix_record": {
+        "ss1_routed_status": "REFUSED",
+        "ss1_chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "ss1_kernel_answers": {},
+        "ss2_at_b289d6b10": {
+          "dc_status": "NOT_SERVED",
+          "dc_hook_status": null,
+          "dc_reason_code": null,
+          "dc_comparator_reason": null,
+          "bridge_goal_kinds": [
+            "polygon_area"
+          ],
+          "bridge_unsupported_goals": []
+        }
+      },
+      "ss2_chain": {
+        "kernel": {
+          "status": "REFUSED",
+          "code": "UNDERDETERMINED_POINT",
+          "answers": {}
+        },
+        "bridge": {
+          "accepted": true,
+          "source_gate_code": null,
+          "reason_code": null,
+          "goal_kinds": [
+            "polygon_area"
+          ],
+          "goal_specs": [
+            {
+              "goal_kind": "polygon_area",
+              "operands": {
+                "points": [
+                  "P2",
+                  "P3",
+                  "B"
+                ],
+                "point_provenances": [
+                  [
+                    "midpoint",
+                    [
+                      "D",
+                      "S"
+                    ]
+                  ],
+                  [
+                    "midpoint",
+                    [
+                      "S",
+                      "T"
+                    ]
+                  ],
+                  [
+                    "vertex",
+                    "B"
+                  ]
+                ]
+              }
+            }
+          ],
+          "unsupported_goals": [],
+          "pending": [
+            {
+              "req_id": "pend_1",
+              "operator_id": "op.midpoint_segment",
+              "output_label": "P2",
+              "input_refs": {
+                "a": "S",
+                "b": "D"
+              }
+            },
+            {
+              "req_id": "pend_2",
+              "operator_id": "op.midpoint_segment",
+              "output_label": "P3",
+              "input_refs": {
+                "a": "S",
+                "b": "T"
+              }
+            }
+          ]
+        },
+        "planner_product_m0": {
+          "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+          "failure_code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+          "plans": 0,
+          "answers": []
+        },
+        "planner_product_v5": {
+          "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+          "failure_code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+          "plans": 0,
+          "answers": []
+        },
+        "planner_selected_rel98": {
+          "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+          "failure_code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+          "plans": 0,
+          "answers": []
+        }
+      },
+      "first_failing_layer": "SHARED_SOURCE_GATE_OR_KERNEL (UNDERDETERMINED_POINT)"
+    },
+    {
+      "case_id": "P7_D08",
+      "kind": "phase7_development",
+      "provenance": {
+        "ss1_record_commit": "a4bacf65fdb796bd93fd3f159d543453e464d0e0",
+        "ss1_parser_commit": "7b5e1d3131ebea9d508459bf8a1d7f8f9fb8c53c",
+        "raw_text_sha256": "71e133ca7bce3b825a8f43b1ef9f494a2dba6e454cbef4284bbbcb83036bb1b1",
+        "matrix_raw_text_sha256": "71e133ca7bce3b825a8f43b1ef9f494a2dba6e454cbef4284bbbcb83036bb1b1",
+        "raw_text_matches_matrix": true,
+        "payload_sha256": null,
+        "matrix_payload_sha256": "26cf203203307a4fc38dc59eadb80f79409f5a060ee00b60447cb5ffe453b342",
+        "payload_matches_matrix": false
+      },
+      "ss1_parser": {
+        "status": "LOCAL_PARSE_PARTIAL",
+        "reason": "UNPARSED_GOAL_CANDIDATE",
+        "payload": null
+      },
+      "ss1_matrix_record": {
+        "ss1_routed_status": "REFUSED",
+        "ss1_chosen_route": "LOCAL_SLM_FALLBACK",
+        "ss1_kernel_answers": {},
+        "ss2_at_b289d6b10": {
+          "dc_status": "NOT_SERVED",
+          "dc_hook_status": null,
+          "dc_reason_code": null,
+          "dc_comparator_reason": null,
+          "bridge_goal_kinds": [],
+          "bridge_unsupported_goals": []
+        }
+      },
+      "first_failing_layer": "SS1_PARSER_OR_ROUTER (no deterministic payload)"
+    },
+    {
+      "case_id": "P75_70_m0_regtri_vol",
+      "kind": "raw_text_refusal_probe",
+      "provenance": {
+        "ss1_record_commit": "a4bacf65fdb796bd93fd3f159d543453e464d0e0",
+        "ss1_parser_commit": "7b5e1d3131ebea9d508459bf8a1d7f8f9fb8c53c",
+        "raw_text_sha256": "1cc12837175602a7a2b9e1b06a83039cd4fd17169c07b1a26cbc1b93d05c5dbb",
+        "matrix_raw_text_sha256": "1cc12837175602a7a2b9e1b06a83039cd4fd17169c07b1a26cbc1b93d05c5dbb",
+        "raw_text_matches_matrix": true,
+        "payload_sha256": null,
+        "matrix_payload_sha256": "e5b1760244b4b88ded90b4755fd06d5d79c7ec05345b1ae7663aeb4c2b92ba94",
+        "payload_matches_matrix": false
+      },
+      "ss1_parser": {
+        "status": "LOCAL_PARSE_PARTIAL",
+        "reason": "UNPARSED_GOAL_CANDIDATE",
+        "payload": null
+      },
+      "ss1_matrix_record": {
+        "ss1_routed_status": "REFUSED",
+        "ss1_chosen_route": "LOCAL_SLM_FALLBACK",
+        "ss1_kernel_answers": {},
+        "ss2_at_b289d6b10": {
+          "dc_status": "NOT_SERVED",
+          "dc_hook_status": null,
+          "dc_reason_code": null,
+          "dc_comparator_reason": null,
+          "bridge_goal_kinds": [],
+          "bridge_unsupported_goals": []
+        }
+      },
+      "ss1_recorded_refusal": {
+        "code": "SOURCE_OBJECT_MISMATCH",
+        "route": "LOCAL_SLM_FALLBACK",
+        "text_source": "docs/evaluation/geometry/runs/model1-capability-sync/inputs/compatibility.json"
+      },
+      "first_failing_layer": "SS1_PARSER_OR_ROUTER (no deterministic payload)"
+    },
+    {
+      "case_id": "FH_56",
+      "kind": "raw_text_refusal_probe",
+      "provenance": {
+        "ss1_record_commit": "a4bacf65fdb796bd93fd3f159d543453e464d0e0",
+        "ss1_parser_commit": "7b5e1d3131ebea9d508459bf8a1d7f8f9fb8c53c",
+        "raw_text_sha256": "e1d25f71fc9da447c04dd7c50857b0659fa87fba9540ae7c6ccfce129ecabc02",
+        "matrix_raw_text_sha256": null,
+        "raw_text_matches_matrix": true,
+        "payload_sha256": "f347ea25a0c672697e96a2b8c99b88d34b1566f6a8859673bdb775df5197ff49",
+        "matrix_payload_sha256": null,
+        "payload_matches_matrix": false
+      },
+      "ss1_parser": {
+        "status": "LOCAL_PARSE_COMPLETE",
+        "reason": null,
+        "payload": {
+          "schema_version": "typed-fact-next/2",
+          "problem_text": "Tính khoảng cách từ K đến (K'LN), độ dài đường chéo KM' và thể tích của khối hộp chữ nhật KLMN.K'L'M'N' khi biết đáy KLMN là hình vuông có cạnh bằng 2 và chiều cao KK' bằng 4.",
+          "length_unit": "1",
+          "solids": [
+            {
+              "solid_id": "s1",
+              "solid_type": "prism",
+              "notation": "KLMN.K'L'M'N'",
+              "quote": "khối hộp chữ nhật KLMN.K'L'M'N'"
+            }
+          ],
+          "premises": [
+            {
+              "kind": "right_prism",
+              "args": {
+                "base": [
+                  "K",
+                  "L",
+                  "M",
+                  "N"
+                ],
+                "top": [
+                  "K'",
+                  "L'",
+                  "M'",
+                  "N'"
+                ]
+              },
+              "quote": "khối hộp chữ nhật KLMN.K'L'M'N'",
+              "solid_id": "s1"
+            },
+            {
+              "kind": "rectangle",
+              "args": {
+                "vertices": [
+                  "K",
+                  "L",
+                  "M",
+                  "N"
+                ]
+              },
+              "quote": "khối hộp chữ nhật KLMN.K'L'M'N'",
+              "solid_id": "s1"
+            },
+            {
+              "kind": "regular_polygon",
+              "args": {
+                "vertices": [
+                  "K",
+                  "L",
+                  "M",
+                  "N"
+                ],
+                "side": "2"
+              },
+              "quote": "đáy KLMN là hình vuông có cạnh bằng 2",
+              "solid_id": "s1"
+            }
+          ],
+          "relations": [],
+          "derived_sections": [],
+          "simulation_goals": [
+            {
+              "goal_id": "sg1",
+              "kind": "construct_object",
+              "target_solid_id": "s1",
+              "quote": "khối hộp chữ nhật KLMN.K'L'M'N'"
+            }
+          ],
+          "math_goals": [
+            {
+              "goal_id": "q1",
+              "kind": "measurement",
+              "goal_type": "volume",
+              "target": {
+                "solid_id": "s1"
+              },
+              "solid_id": "s1",
+              "quote": "Tính khoảng cách từ K đến (K'LN), độ dài đường chéo KM' và thể tích của khối hộp chữ nhật KLMN.K'L'M'N' khi biết đáy KLMN là hình vuông có cạnh bằng 2 và chiều cao KK' bằng 4"
+            },
+            {
+              "goal_id": "q2",
+              "kind": "measurement",
+              "goal_type": "distance",
+              "target": {
+                "segment": [
+                  "K",
+                  "M'"
+                ]
+              },
+              "quote": "Tính khoảng cách từ K đến (K'LN), độ dài đường chéo KM' và thể tích của khối hộp chữ nhật KLMN.K'L'M'N' khi biết đáy KLMN là hình vuông có cạnh bằng 2 và chiều cao KK' bằng 4",
+              "solid_id": "s1"
+            },
+            {
+              "goal_id": "q3",
+              "kind": "measurement",
+              "goal_type": "distance",
+              "target": {
+                "point": "K",
+                "plane": [
+                  "K'",
+                  "L",
+                  "N"
+                ]
+              },
+              "solid_id": "s1",
+              "quote": "Tính khoảng cách từ K đến (K'LN)"
+            }
+          ]
+        }
+      },
+      "ss1_recorded_refusal": {
+        "code": "CONDITIONAL_CLAUSE",
+        "route": null,
+        "text_source": "docs/evaluation/geometry/runs/model1-generalization-corrective-runtime-optimization/inputs/model1_fresh_generalization_holdout.json"
+      },
+      "ss2_chain": {
+        "kernel": {
+          "status": "REFUSED",
+          "code": "CONDITIONAL_CLAUSE",
+          "answers": {}
+        },
+        "bridge": {
+          "accepted": false,
+          "source_gate_code": "CONDITIONAL_CLAUSE",
+          "reason_code": null,
+          "goal_kinds": [],
+          "goal_specs": [],
+          "unsupported_goals": [],
+          "pending": null
+        }
+      },
+      "first_failing_layer": "SHARED_SOURCE_GATE_OR_KERNEL (CONDITIONAL_CLAUSE)"
+    },
+    {
+      "case_id": "P6_INLINE_SECTION",
+      "kind": "raw_text_refusal_probe",
+      "provenance": {
+        "ss1_record_commit": "a4bacf65fdb796bd93fd3f159d543453e464d0e0",
+        "ss1_parser_commit": "7b5e1d3131ebea9d508459bf8a1d7f8f9fb8c53c",
+        "raw_text_sha256": "b8f85af1efe31fee712e63a53af164a1f70b4cc4258b72e08f500bdde6b88525",
+        "matrix_raw_text_sha256": "b8f85af1efe31fee712e63a53af164a1f70b4cc4258b72e08f500bdde6b88525",
+        "raw_text_matches_matrix": true,
+        "payload_sha256": null,
+        "matrix_payload_sha256": null,
+        "payload_matches_matrix": true
+      },
+      "ss1_parser": {
+        "status": "LOCAL_PARSE_PARTIAL",
+        "reason": "UNPARSED_GOAL_CANDIDATE",
+        "payload": null
+      },
+      "ss1_matrix_record": {
+        "ss1_routed_status": "REFUSED",
+        "ss1_chosen_route": "LOCAL_SLM_FALLBACK",
+        "ss1_kernel_answers": null,
+        "ss2_at_b289d6b10": {
+          "dc_status": "NOT_EVALUATED",
+          "dc_hook_status": null,
+          "dc_reason_code": null,
+          "dc_comparator_reason": null,
+          "bridge_goal_kinds": [],
+          "bridge_unsupported_goals": null
+        }
+      },
+      "ss1_recorded_refusal": {
+        "code": "UNGROUNDED_VALUE",
+        "route": null,
+        "text_source": "docs/evaluation/geometry/runs/model1-construction-semantics/inputs/compatibility.json"
+      },
+      "first_failing_layer": "SS1_PARSER_OR_ROUTER (no deterministic payload)"
+    },
+    {
+      "case_id": "SYNC_H04",
+      "kind": "raw_text_refusal_probe",
+      "provenance": {
+        "ss1_record_commit": "a4bacf65fdb796bd93fd3f159d543453e464d0e0",
+        "ss1_parser_commit": "7b5e1d3131ebea9d508459bf8a1d7f8f9fb8c53c",
+        "raw_text_sha256": "076cdfde7925c4cbbcb62939655ddf641bdd5f829a3804f73672cfedf6eb62bd",
+        "matrix_raw_text_sha256": "076cdfde7925c4cbbcb62939655ddf641bdd5f829a3804f73672cfedf6eb62bd",
+        "raw_text_matches_matrix": true,
+        "payload_sha256": null,
+        "matrix_payload_sha256": "73921620bedef2864ae93d9e89db9186942869444a742f3d1c4e52b521a92838",
+        "payload_matches_matrix": false
+      },
+      "ss1_parser": {
+        "status": "LOCAL_PARSE_UNSUPPORTED",
+        "reason": "EMPTY_SOLIDS",
+        "payload": null
+      },
+      "ss1_matrix_record": {
+        "ss1_routed_status": "REFUSED",
+        "ss1_chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+        "ss1_kernel_answers": {},
+        "ss2_at_b289d6b10": {
+          "dc_status": "NOT_SERVED",
+          "dc_hook_status": null,
+          "dc_reason_code": null,
+          "dc_comparator_reason": null,
+          "bridge_goal_kinds": [],
+          "bridge_unsupported_goals": []
+        }
+      },
+      "ss1_recorded_refusal": {
+        "code": "SOURCE_OBJECT_MISMATCH",
+        "route": "LOCAL_DETERMINISTIC_HYBRID",
+        "text_source": "docs/evaluation/geometry/runs/model1-construction-semantics/inputs/compatibility.json"
+      },
+      "first_failing_layer": "SS1_PARSER_OR_ROUTER (no deterministic payload)"
+    }
+  ]
+}

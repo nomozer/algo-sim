@@ -25,24 +25,85 @@ GeometricObjectKind = Literal[
     "solid",
     "section",
     "sphere3",
+    "circle3",
+    "curved_solid3",
+    "curved_section3",
     "quantity",
     "relation",
 ]
 
 VALID_OBJECT_ORIGINS = frozenset({"GIVEN_OBJECT", "DERIVED_OBJECT", "AUXILIARY_CONSTRUCTION"})
 VALID_OBJECT_KINDS = frozenset(
-    {"point3", "segment3", "line3", "plane3", "polygon3", "solid", "section", "sphere3", "quantity", "relation"}
+    {
+        "point3",
+        "segment3",
+        "line3",
+        "plane3",
+        "polygon3",
+        "solid",
+        "section",
+        "sphere3",
+        "circle3",
+        "curved_solid3",
+        "curved_section3",
+        "quantity",
+        "relation",
+    }
 )
 
 
 @dataclass(frozen=True)
 class SphereWitness:
-    """Exact circumscribed sphere witness (`center`, `radius_sq` = R^2 in exact rational Fraction)."""
+    """Exact sphere witness (`center`, `radius_sq` = R^2 in exact rational Fraction)."""
 
     center: Vec3
     radius_sq: Fraction
     rim_point: Vec3
     vertex_count: int = 4
+    sphere_kind: str = "circumscribed"
+
+
+@dataclass(frozen=True)
+class Circle3Witness:
+    """Exact 3D circle witness (`center`, `radius_sq`, plane `normal`)."""
+
+    center: Vec3
+    radius_sq: Fraction
+    normal: Vec3
+    rim_point: Vec3 | None = None
+
+
+@dataclass(frozen=True)
+class CurvedSolidWitness:
+    """Finite curved solid (`cone` or `cylinder`) defined by anchor, apex/top (or height^2), and exact R^2."""
+
+    kind: Literal["cone", "cylinder"]
+    anchor: Vec3
+    apex_or_top: Vec3 | None
+    radius_sq: Fraction
+    height_sq: Fraction | None = None
+
+
+@dataclass(frozen=True)
+class CurvedSectionWitness:
+    """Exact finite cone/cylinder section witness."""
+
+    solid_kind: Literal["cone", "cylinder"]
+    section_type: str
+    center: Vec3 | None = None
+    normal: Vec3 | None = None
+    radius_sq: Fraction | None = None
+    semi_major_sq: Fraction | None = None
+    semi_minor_sq: Fraction | None = None
+    area_sq: Fraction | None = None
+    is_pi_multiple: bool = False
+    major_dir: Vec3 | None = None
+    minor_dir: Vec3 | None = None
+    polygon_vertices: tuple[Vec3, ...] | None = None
+    chord_midpoint: Vec3 | None = None
+    apex_or_top_foot: Vec3 | None = None
+    chord_dir: Vec3 | None = None
+    half_chord_sq: Fraction | None = None
 
 
 def _fmt_frac(val: Fraction) -> str:
@@ -114,6 +175,48 @@ def canonical_sphere_key(center: Point3, radius_sq: Fraction) -> str:
     return f"sph(c={canonical_point_key(center)}|r2={_fmt_frac(radius_sq)})"
 
 
+def _canonical_unit_dir_str(v: Vec3) -> tuple[str, str, str]:
+    comps = (v.x, v.y, v.z)
+    pivot_idx = next((i for i, c in enumerate(comps) if c != 0), None)
+    if pivot_idx is None:
+        raise GeometryError("ZERO_VECTOR", "cannot canonicalize zero normal vector")
+    inv = Fraction(1) / comps[pivot_idx]
+    return (_fmt_frac(v.x * inv), _fmt_frac(v.y * inv), _fmt_frac(v.z * inv))
+
+
+def canonical_circle_key(center: Point3, radius_sq: Fraction, normal: Vec3) -> str:
+    return f"circ(c={canonical_point_key(center)}|n={','.join(_canonical_unit_dir_str(normal))}|r2={_fmt_frac(radius_sq)})"
+
+
+def canonical_curved_solid_key(
+    kind: str,
+    anchor: Point3,
+    apex_or_top: Point3 | None,
+    radius_sq: Fraction,
+    height_sq: Fraction | None = None,
+) -> str:
+    t_part = canonical_point_key(apex_or_top) if apex_or_top is not None else f"h2={_fmt_frac(height_sq or Fraction(0))}"
+    return f"csolid({kind}|a={canonical_point_key(anchor)}|t={t_part}|r2={_fmt_frac(radius_sq)})"
+
+
+def canonical_curved_section_key(ws: CurvedSectionWitness) -> str:
+    parts = [f"k={ws.solid_kind}", f"st={ws.section_type}"]
+    if ws.center is not None:
+        parts.append(f"c={canonical_point_key(ws.center)}")
+    if ws.normal is not None:
+        parts.append(f"n={','.join(_canonical_unit_dir_str(ws.normal))}")
+    if ws.radius_sq is not None:
+        parts.append(f"r2={_fmt_frac(ws.radius_sq)}")
+    if ws.semi_major_sq is not None:
+        parts.append(f"a2={_fmt_frac(ws.semi_major_sq)}")
+    if ws.semi_minor_sq is not None:
+        parts.append(f"b2={_fmt_frac(ws.semi_minor_sq)}")
+    if ws.area_sq is not None:
+        parts.append(f"area2={_fmt_frac(ws.area_sq)}")
+    parts.append(f"pi={int(ws.is_pi_multiple)}")
+    return f"csec({'|'.join(parts)})"
+
+
 def serialize_exact_value(val: Any) -> dict[str, Any]:
     """Deterministically serialize exact kernel geometry or relation payloads."""
     if isinstance(val, Vec3):
@@ -154,6 +257,44 @@ def serialize_exact_value(val: Any) -> dict[str, Any]:
             "radius_sq": _fmt_frac(val.radius_sq),
             "rim_point": vec3_to_rational_list(val.rim_point),
             "vertex_count": val.vertex_count,
+            "sphere_kind": val.sphere_kind,
+        }
+    if isinstance(val, Circle3Witness):
+        return {
+            "kind": "circle3",
+            "center": vec3_to_rational_list(val.center),
+            "radius_sq": _fmt_frac(val.radius_sq),
+            "normal": vec3_to_rational_list(val.normal),
+            "rim_point": vec3_to_rational_list(val.rim_point) if val.rim_point is not None else None,
+        }
+    if isinstance(val, CurvedSolidWitness):
+        return {
+            "kind": "curved_solid3",
+            "solid_kind": val.kind,
+            "anchor": vec3_to_rational_list(val.anchor),
+            "apex_or_top": vec3_to_rational_list(val.apex_or_top) if val.apex_or_top is not None else None,
+            "radius_sq": _fmt_frac(val.radius_sq),
+            "height_sq": _fmt_frac(val.height_sq) if val.height_sq is not None else None,
+        }
+    if isinstance(val, CurvedSectionWitness):
+        return {
+            "kind": "curved_section3",
+            "solid_kind": val.solid_kind,
+            "section_type": val.section_type,
+            "center": vec3_to_rational_list(val.center) if val.center is not None else None,
+            "normal": vec3_to_rational_list(val.normal) if val.normal is not None else None,
+            "radius_sq": _fmt_frac(val.radius_sq) if val.radius_sq is not None else None,
+            "semi_major_sq": _fmt_frac(val.semi_major_sq) if val.semi_major_sq is not None else None,
+            "semi_minor_sq": _fmt_frac(val.semi_minor_sq) if val.semi_minor_sq is not None else None,
+            "area_sq": _fmt_frac(val.area_sq) if val.area_sq is not None else None,
+            "is_pi_multiple": val.is_pi_multiple,
+            "major_dir": vec3_to_rational_list(val.major_dir) if val.major_dir is not None else None,
+            "minor_dir": vec3_to_rational_list(val.minor_dir) if val.minor_dir is not None else None,
+            "polygon_vertices": [vec3_to_rational_list(v) for v in val.polygon_vertices] if val.polygon_vertices is not None else None,
+            "chord_midpoint": vec3_to_rational_list(val.chord_midpoint) if val.chord_midpoint is not None else None,
+            "apex_or_top_foot": vec3_to_rational_list(val.apex_or_top_foot) if val.apex_or_top_foot is not None else None,
+            "chord_dir": vec3_to_rational_list(val.chord_dir) if val.chord_dir is not None else None,
+            "half_chord_sq": _fmt_frac(val.half_chord_sq) if val.half_chord_sq is not None else None,
         }
     if isinstance(val, tuple) and all(isinstance(x, Vec3) for x in val):
         return {"kind": "polygon3", "vertices": [vec3_to_rational_list(x) for x in val]}

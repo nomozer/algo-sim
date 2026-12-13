@@ -1,0 +1,30 @@
+{
+  "schema_version": "gce-dead-end-and-counterfactual-audit/1",
+  "generated_at_utc": "2026-12-04T14:05:35.938285+00:00",
+  "historical_sgcci_stage_b_stats": {
+    "reported_b_outcomes": {
+      "VERIFIED_PREFERRED_ACTION": 97,
+      "VERIFIED_VALID_SUBOPTIMAL": 60,
+      "PROVEN_DEAD_END": 35
+    },
+    "reported_b_pairs": {
+      "VERIFIED_COST_DOMINANCE": 102,
+      "SOLVED_VS_PROVEN_DEAD_END": 81
+    },
+    "source_rollout_bounds": {
+      "function": "run_sgcci_cycle2_structural_and_diversity_learning._rollout_child_v6",
+      "max_expansions": 40,
+      "max_depth": 8,
+      "max_candidate_operators": 240,
+      "inherited_plan1_visited_sigs": true,
+      "verified_exhaustive_or_certified_impossibility": false
+    }
+  },
+  "h6_strict_reclassification": {
+    "VERIFIED_PREFERRED_ACTION": 97,
+    "VERIFIED_VALID_SUBOPTIMAL": 60,
+    "PROVEN_DEAD_END->BOUNDED_UNRESOLVED": 35
+  },
+  "finding": "Historical SGCCI Stage B labeled 35 bounded-rollout non-solutions as PROVEN_DEAD_END (81 SOLVED_VS_PROVEN_DEAD_END pairs) because non-BUDGET_EXCEEDED termination under depth=8 / visited_sigs=ckpt.visited_sigs defaulted to DEAD_END without exhaustive-completion proof. Under H6 classify_continuation_outcome, all 35 reclassify to BOUNDED_UNRESOLVED and are excluded from negative supervision.",
+  "rel98_contamination_check": "Frozen Unified_V5_rel98_linear (AMOCL) did NOT consume SGCCI Stage B PROVEN_DEAD_END labels; SGCCI_V6_* checkpoints did."
+}

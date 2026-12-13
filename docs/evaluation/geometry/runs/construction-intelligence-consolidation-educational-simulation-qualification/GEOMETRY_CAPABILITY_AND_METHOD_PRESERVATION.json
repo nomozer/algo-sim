@@ -1,0 +1,190 @@
+{
+  "schema_version": "cicesq-geometry-capability-and-method-preservation/1",
+  "generated_at_utc": "2026-12-04T19:12:11.219475+00:00",
+  "ss1_phase6_closure": {
+    "total_probes": 91,
+    "kernel_served": 62,
+    "dc_attached_before_c2": 57,
+    "dc_attached_after_c2": 62,
+    "newly_attached_cases": [
+      "dev-ratio-midpoint-area",
+      "P6_DESC_1",
+      "P6_DESC_2",
+      "P6_AXIAL_1",
+      "P6_AXIAL_2"
+    ],
+    "arm5_ss1_phase6_solved": 62
+  },
+  "p75_70_and_por_audit": {
+    "p75_70_by_engine": {
+      "optimized": {
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "expanded_states": 148,
+        "action_equivalence_pruned": 0,
+        "por_enabled": false,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "method_family": "direct_projection_or_formula",
+            "vs_plan1_v2": "PRIMARY",
+            "uncached_l0_l4_passed": true
+          }
+        ]
+      },
+      "optimized-s2": {
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "expanded_states": 129,
+        "action_equivalence_pruned": 0,
+        "por_enabled": false,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "method_family": "direct_projection_or_formula",
+            "vs_plan1_v2": "PRIMARY",
+            "uncached_l0_l4_passed": true
+          },
+          {
+            "plan_rank": 2,
+            "method_family": "two_intersecting_lines_perp_plane",
+            "vs_plan1_v2": "GENUINELY_DISTINCT_METHOD",
+            "uncached_l0_l4_passed": true
+          },
+          {
+            "plan_rank": 3,
+            "method_family": "two_intersecting_lines_perp_plane",
+            "vs_plan1_v2": "GENUINELY_DISTINCT_METHOD",
+            "uncached_l0_l4_passed": true
+          }
+        ]
+      },
+      "optimized-deep-prereq-certified": {
+        "status": "GOAL_VERIFIED",
+        "plans_count": 1,
+        "expanded_states": 148,
+        "action_equivalence_pruned": 0,
+        "por_enabled": false,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "method_family": "direct_projection_or_formula",
+            "vs_plan1_v2": "PRIMARY",
+            "uncached_l0_l4_passed": true
+          }
+        ]
+      },
+      "optimized-s2-deep-prereq-certified": {
+        "status": "GOAL_VERIFIED",
+        "plans_count": 3,
+        "expanded_states": 114,
+        "action_equivalence_pruned": 20,
+        "por_enabled": false,
+        "plans": [
+          {
+            "plan_rank": 1,
+            "method_family": "direct_projection_or_formula",
+            "vs_plan1_v2": "PRIMARY",
+            "uncached_l0_l4_passed": true
+          },
+          {
+            "plan_rank": 2,
+            "method_family": "two_intersecting_lines_perp_plane",
+            "vs_plan1_v2": "GENUINELY_DISTINCT_METHOD",
+            "uncached_l0_l4_passed": true
+          },
+          {
+            "plan_rank": 3,
+            "method_family": "two_intersecting_lines_perp_plane",
+            "vs_plan1_v2": "GENUINELY_DISTINCT_METHOD",
+            "uncached_l0_l4_passed": true
+          }
+        ]
+      }
+    },
+    "s2_engines_preserve_3_plans": true,
+    "all_engines_solve_valid": true,
+    "por_disabled_in_all_registered_engines": true
+  },
+  "certified_depth0_7_refusal_classes": {
+    "classes_tested": 7,
+    "all_rejected_at_depth0": true,
+    "cases": [
+      {
+        "class_id": "1_poly_circumsphere_degenerate_solid",
+        "status": "CONTRADICTORY_CONSTRAINTS",
+        "failure_code": "NO_CIRCUMSCRIBED_SPHERE",
+        "expanded_states": 0,
+        "certified_early_rejection": true
+      },
+      {
+        "class_id": "2_poly_non_cyclic_no_circumsphere",
+        "status": "CONTRADICTORY_CONSTRAINTS",
+        "failure_code": "NO_CIRCUMSCRIBED_SPHERE",
+        "expanded_states": 0,
+        "certified_early_rejection": true
+      },
+      {
+        "class_id": "3_curved_cylinder_no_circumsphere",
+        "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+        "failure_code": "MISSING_PRECONDITION",
+        "expanded_states": 0,
+        "certified_early_rejection": true
+      },
+      {
+        "class_id": "4_curved_zero_radius_cone",
+        "status": "CONTRADICTORY_CONSTRAINTS",
+        "failure_code": "NON_POSITIVE_DIMENSION",
+        "expanded_states": 0,
+        "certified_early_rejection": true
+      },
+      {
+        "class_id": "5_poly_coplanar_no_insphere",
+        "status": "DEGENERATE_CONSTRUCTION",
+        "failure_code": "DEGENERATE_SOLID",
+        "expanded_states": 0,
+        "certified_early_rejection": true
+      },
+      {
+        "class_id": "6_deferred_pending_coincident_line",
+        "status": "DEGENERATE_CONSTRUCTION",
+        "failure_code": "DEGENERATE_COINCIDENT_POINTS",
+        "expanded_states": 0,
+        "certified_early_rejection": true
+      },
+      {
+        "class_id": "7_sphere_section_non_cyclic_circum",
+        "status": "CONTRADICTORY_CONSTRAINTS",
+        "failure_code": "NO_CIRCUMSCRIBED_SPHERE",
+        "expanded_states": 0,
+        "certified_early_rejection": true
+      }
+    ]
+  },
+  "s2_action_equivalence_method_preservation": {
+    "Holdout_150": {
+      "m0_cert_plans_valid": 236,
+      "arm5_plans_valid": 236,
+      "arm5_plans_lost": [],
+      "arm5_v2_methods_lost": []
+    },
+    "Prospective_75": {
+      "m0_cert_plans_valid": 160,
+      "arm5_plans_valid": 162,
+      "arm5_plans_lost": [],
+      "arm5_v2_methods_lost": []
+    },
+    "S2_48": {
+      "m0_cert_plans_valid": 64,
+      "arm5_plans_valid": 66,
+      "arm5_plans_lost": [],
+      "arm5_v2_methods_lost": []
+    },
+    "SS1_Phase6_62": {
+      "m0_cert_plans_valid": 78,
+      "arm5_plans_valid": 81,
+      "arm5_plans_lost": [],
+      "arm5_v2_methods_lost": []
+    }
+  }
+}

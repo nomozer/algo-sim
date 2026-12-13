@@ -1,0 +1,474 @@
+{
+  "schema_version": "cpseq-efficiency-receipt/1",
+  "hard59_case_count": 59,
+  "cprofile_hard59": {
+    "reconciled_b4": {
+      "engine": "optimized-s2-deep-prereq-certified-stage-b-progress",
+      "cases": 59,
+      "solved": 57,
+      "fp_exp_sum": 453,
+      "tot_exp_sum": 1176,
+      "cprofile_wall_ms": 9122.74,
+      "components": {
+        "compute_strategy_aware_heuristic_fast": {
+          "calls": 0,
+          "prim_calls": 0,
+          "tottime_ms": 0.0,
+          "cumtime_ms": 0.0
+        },
+        "compute_strategy_aware_heuristic": {
+          "calls": 0,
+          "prim_calls": 0,
+          "tottime_ms": 0.0,
+          "cumtime_ms": 0.0
+        },
+        "compute_dependency_aware_heuristic": {
+          "calls": 2062,
+          "prim_calls": 2062,
+          "tottime_ms": 14.61,
+          "cumtime_ms": 1147.386
+        },
+        "build_strategy_aware_prerequisite_plan": {
+          "calls": 0,
+          "prim_calls": 0,
+          "tottime_ms": 0.0,
+          "cumtime_ms": 0.0
+        },
+        "_build_prerequisite_plan_impl": {
+          "calls": 2526,
+          "prim_calls": 2526,
+          "tottime_ms": 159.1,
+          "cumtime_ms": 874.913
+        },
+        "_is_goal_satisfied_fast": {
+          "calls": 3349,
+          "prim_calls": 3349,
+          "tottime_ms": 24.088,
+          "cumtime_ms": 470.85
+        },
+        "_resolve_line_obj_exact": {
+          "calls": 0,
+          "prim_calls": 0,
+          "tottime_ms": 0.0,
+          "cumtime_ms": 0.0
+        },
+        "_resolve_plane_obj": {
+          "calls": 5195,
+          "prim_calls": 5195,
+          "tottime_ms": 57.192,
+          "cumtime_ms": 727.897
+        },
+        "_resolve_point_obj_key": {
+          "calls": 2742,
+          "prim_calls": 2742,
+          "tottime_ms": 3.508,
+          "cumtime_ms": 7.456
+        },
+        "_resolve_object_by_ref": {
+          "calls": 4764,
+          "prim_calls": 4764,
+          "tottime_ms": 44.949,
+          "cumtime_ms": 522.419
+        },
+        "canonical_line_key": {
+          "calls": 8606,
+          "prim_calls": 8606,
+          "tottime_ms": 69.472,
+          "cumtime_ms": 580.329
+        },
+        "canonical_plane_key": {
+          "calls": 7853,
+          "prim_calls": 7853,
+          "tottime_ms": 65.209,
+          "cumtime_ms": 438.026
+        },
+        "canonical_point_key": {
+          "calls": 32466,
+          "prim_calls": 32466,
+          "tottime_ms": 30.41,
+          "cumtime_ms": 456.362
+        },
+        "Line3.through": {
+          "calls": 7600,
+          "prim_calls": 7600,
+          "tottime_ms": 20.399,
+          "cumtime_ms": 238.351
+        },
+        "Plane3.through": {
+          "calls": 0,
+          "prim_calls": 0,
+          "tottime_ms": 0.0,
+          "cumtime_ms": 0.0
+        },
+        "Plane3.signed_eval": {
+          "calls": 55688,
+          "prim_calls": 55688,
+          "tottime_ms": 51.172,
+          "cumtime_ms": 1238.403
+        },
+        "Vec3.cross": {
+          "calls": 12032,
+          "prim_calls": 12032,
+          "tottime_ms": 40.575,
+          "cumtime_ms": 290.927
+        },
+        "_generate_candidates": {
+          "calls": 1087,
+          "prim_calls": 1087,
+          "tottime_ms": 92.641,
+          "cumtime_ms": 2304.475
+        },
+        "apply_operator": {
+          "calls": 0,
+          "prim_calls": 0,
+          "tottime_ms": 0.0,
+          "cumtime_ms": 0.0
+        }
+      }
+    },
+    "frozen_csisv_b5": {
+      "engine": "optimized-s2-strategy-aware-stage-b-progress",
+      "cases": 59,
+      "solved": 57,
+      "fp_exp_sum": 237,
+      "tot_exp_sum": 1108,
+      "cprofile_wall_ms": 8257.67,
+      "components": {
+        "compute_strategy_aware_heuristic_fast": {
+          "calls": 0,
+          "prim_calls": 0,
+          "tottime_ms": 0.0,
+          "cumtime_ms": 0.0
+        },
+        "compute_strategy_aware_heuristic": {
+          "calls": 1751,
+          "prim_calls": 1751,
+          "tottime_ms": 11.552,
+          "cumtime_ms": 1341.442
+        },
+        "compute_dependency_aware_heuristic": {
+          "calls": 0,
+          "prim_calls": 0,
+          "tottime_ms": 0.0,
+          "cumtime_ms": 0.0
+        },
+        "build_strategy_aware_prerequisite_plan": {
+          "calls": 2068,
+          "prim_calls": 2068,
+          "tottime_ms": 10.582,
+          "cumtime_ms": 1004.166
+        },
+        "_build_prerequisite_plan_impl": {
+          "calls": 2068,
+          "prim_calls": 2068,
+          "tottime_ms": 140.902,
+          "cumtime_ms": 993.584
+        },
+        "_is_goal_satisfied_fast": {
+          "calls": 2750,
+          "prim_calls": 2750,
+          "tottime_ms": 22.312,
+          "cumtime_ms": 590.139
+        },
+        "_resolve_line_obj_exact": {
+          "calls": 1082,
+          "prim_calls": 1082,
+          "tottime_ms": 21.615,
+          "cumtime_ms": 406.334
+        },
+        "_resolve_plane_obj": {
+          "calls": 4623,
+          "prim_calls": 4623,
+          "tottime_ms": 51.51,
+          "cumtime_ms": 609.644
+        },
+        "_resolve_point_obj_key": {
+          "calls": 5407,
+          "prim_calls": 5407,
+          "tottime_ms": 6.296,
+          "cumtime_ms": 13.952
+        },
+        "_resolve_object_by_ref": {
+          "calls": 4233,
+          "prim_calls": 4233,
+          "tottime_ms": 35.29,
+          "cumtime_ms": 424.535
+        },
+        "canonical_line_key": {
+          "calls": 8462,
+          "prim_calls": 8462,
+          "tottime_ms": 65.511,
+          "cumtime_ms": 552.691
+        },
+        "canonical_plane_key": {
+          "calls": 7209,
+          "prim_calls": 7209,
+          "tottime_ms": 53.63,
+          "cumtime_ms": 373.203
+        },
+        "canonical_point_key": {
+          "calls": 29972,
+          "prim_calls": 29972,
+          "tottime_ms": 27.042,
+          "cumtime_ms": 408.613
+        },
+        "Line3.through": {
+          "calls": 6877,
+          "prim_calls": 6877,
+          "tottime_ms": 16.021,
+          "cumtime_ms": 204.876
+        },
+        "Plane3.through": {
+          "calls": 0,
+          "prim_calls": 0,
+          "tottime_ms": 0.0,
+          "cumtime_ms": 0.0
+        },
+        "Plane3.signed_eval": {
+          "calls": 50211,
+          "prim_calls": 50211,
+          "tottime_ms": 44.468,
+          "cumtime_ms": 1086.281
+        },
+        "Vec3.cross": {
+          "calls": 22260,
+          "prim_calls": 22260,
+          "tottime_ms": 73.288,
+          "cumtime_ms": 548.651
+        },
+        "_generate_candidates": {
+          "calls": 891,
+          "prim_calls": 891,
+          "tottime_ms": 69.737,
+          "cumtime_ms": 1791.263
+        },
+        "apply_operator": {
+          "calls": 0,
+          "prim_calls": 0,
+          "tottime_ms": 0.0,
+          "cumtime_ms": 0.0
+        }
+      }
+    },
+    "cpseq_o1_o2": {
+      "engine": "optimized-s2-cpseq-stage-b-progress",
+      "cases": 59,
+      "solved": 57,
+      "fp_exp_sum": 237,
+      "tot_exp_sum": 1108,
+      "cprofile_wall_ms": 11879.09,
+      "components": {
+        "compute_strategy_aware_heuristic_fast": {
+          "calls": 1751,
+          "prim_calls": 1751,
+          "tottime_ms": 51.626,
+          "cumtime_ms": 1050.602
+        },
+        "compute_strategy_aware_heuristic": {
+          "calls": 0,
+          "prim_calls": 0,
+          "tottime_ms": 0.0,
+          "cumtime_ms": 0.0
+        },
+        "compute_dependency_aware_heuristic": {
+          "calls": 0,
+          "prim_calls": 0,
+          "tottime_ms": 0.0,
+          "cumtime_ms": 0.0
+        },
+        "build_strategy_aware_prerequisite_plan": {
+          "calls": 510,
+          "prim_calls": 510,
+          "tottime_ms": 6.311,
+          "cumtime_ms": 292.425
+        },
+        "_build_prerequisite_plan_impl": {
+          "calls": 2068,
+          "prim_calls": 2068,
+          "tottime_ms": 178.08,
+          "cumtime_ms": 881.059
+        },
+        "_is_goal_satisfied_fast": {
+          "calls": 2750,
+          "prim_calls": 2750,
+          "tottime_ms": 32.849,
+          "cumtime_ms": 214.493
+        },
+        "_resolve_line_obj_exact": {
+          "calls": 716,
+          "prim_calls": 716,
+          "tottime_ms": 4.734,
+          "cumtime_ms": 34.505
+        },
+        "_resolve_plane_obj": {
+          "calls": 2694,
+          "prim_calls": 2694,
+          "tottime_ms": 34.959,
+          "cumtime_ms": 106.187
+        },
+        "_resolve_point_obj_key": {
+          "calls": 3523,
+          "prim_calls": 3523,
+          "tottime_ms": 5.401,
+          "cumtime_ms": 12.513
+        },
+        "_resolve_object_by_ref": {
+          "calls": 4233,
+          "prim_calls": 4233,
+          "tottime_ms": 51.268,
+          "cumtime_ms": 198.24
+        },
+        "canonical_line_key": {
+          "calls": 5961,
+          "prim_calls": 5961,
+          "tottime_ms": 78.145,
+          "cumtime_ms": 603.248
+        },
+        "canonical_plane_key": {
+          "calls": 5789,
+          "prim_calls": 5789,
+          "tottime_ms": 74.762,
+          "cumtime_ms": 477.616
+        },
+        "canonical_point_key": {
+          "calls": 29928,
+          "prim_calls": 29928,
+          "tottime_ms": 41.654,
+          "cumtime_ms": 619.935
+        },
+        "Line3.through": {
+          "calls": 2956,
+          "prim_calls": 2956,
+          "tottime_ms": 15.387,
+          "cumtime_ms": 153.994
+        },
+        "Plane3.through": {
+          "calls": 0,
+          "prim_calls": 0,
+          "tottime_ms": 0.0,
+          "cumtime_ms": 0.0
+        },
+        "Plane3.signed_eval": {
+          "calls": 25839,
+          "prim_calls": 25839,
+          "tottime_ms": 42.326,
+          "cumtime_ms": 891.196
+        },
+        "Vec3.cross": {
+          "calls": 10254,
+          "prim_calls": 10254,
+          "tottime_ms": 47.643,
+          "cumtime_ms": 342.336
+        },
+        "_generate_candidates": {
+          "calls": 891,
+          "prim_calls": 891,
+          "tottime_ms": 142.514,
+          "cumtime_ms": 2755.604
+        },
+        "apply_operator": {
+          "calls": 0,
+          "prim_calls": 0,
+          "tottime_ms": 0.0,
+          "cumtime_ms": 0.0
+        }
+      }
+    }
+  },
+  "clean_phase_and_memory_hard59": {
+    "reconciled_b4": {
+      "engine": "optimized-s2-deep-prereq-certified-stage-b-progress",
+      "clean_wall_ms": 3973.37,
+      "phase_timings_ms": {
+        "goal_match_ms": 533.001,
+        "graph_compile_ms": 69.283,
+        "exact_verify_ms": 614.813,
+        "candidate_gen_ms": 1146.248,
+        "policy_gate_ms": 0.0,
+        "policy_feature_ms": 0.0,
+        "policy_score_ms": 0.0,
+        "operator_exec_ms": 585.161,
+        "canonical_sig_ms": 166.553,
+        "duplicate_detect_ms": 1.962
+      },
+      "tracemalloc_current_kib": 2026.99,
+      "tracemalloc_peak_mib": 2.827,
+      "process_rss_before": {
+        "working_set_kib": null,
+        "peak_working_set_kib": null,
+        "pagefile_kib": null
+      },
+      "process_rss_after": {
+        "working_set_kib": null,
+        "peak_working_set_kib": null,
+        "pagefile_kib": null
+      }
+    },
+    "frozen_csisv_b5": {
+      "engine": "optimized-s2-strategy-aware-stage-b-progress",
+      "clean_wall_ms": 2529.96,
+      "phase_timings_ms": {
+        "goal_match_ms": 313.083,
+        "graph_compile_ms": 63.321,
+        "exact_verify_ms": 431.536,
+        "candidate_gen_ms": 667.396,
+        "policy_gate_ms": 0.0,
+        "policy_feature_ms": 0.0,
+        "policy_score_ms": 0.0,
+        "operator_exec_ms": 337.654,
+        "canonical_sig_ms": 94.065,
+        "duplicate_detect_ms": 1.139
+      },
+      "tracemalloc_current_kib": 2038.82,
+      "tracemalloc_peak_mib": 2.731,
+      "process_rss_before": {
+        "working_set_kib": null,
+        "peak_working_set_kib": null,
+        "pagefile_kib": null
+      },
+      "process_rss_after": {
+        "working_set_kib": null,
+        "peak_working_set_kib": null,
+        "pagefile_kib": null
+      }
+    },
+    "cpseq_o1_o2": {
+      "engine": "optimized-s2-cpseq-stage-b-progress",
+      "clean_wall_ms": 2429.49,
+      "phase_timings_ms": {
+        "goal_match_ms": 353.74,
+        "graph_compile_ms": 69.214,
+        "exact_verify_ms": 476.813,
+        "candidate_gen_ms": 598.793,
+        "policy_gate_ms": 0.0,
+        "policy_feature_ms": 0.0,
+        "policy_score_ms": 0.0,
+        "operator_exec_ms": 362.533,
+        "canonical_sig_ms": 101.32,
+        "duplicate_detect_ms": 1.22
+      },
+      "tracemalloc_current_kib": 2537.93,
+      "tracemalloc_peak_mib": 3.237,
+      "process_rss_before": {
+        "working_set_kib": null,
+        "peak_working_set_kib": null,
+        "pagefile_kib": null
+      },
+      "process_rss_after": {
+        "working_set_kib": null,
+        "peak_working_set_kib": null,
+        "pagefile_kib": null
+      }
+    }
+  },
+  "exhaustive_heuristic_parity": {
+    "pools_checked": [
+      "development_185",
+      "Holdout150"
+    ],
+    "state_goal_evaluations_checked": 8672,
+    "max_abs_diff": 0.0,
+    "bit_identical": true,
+    "mismatches": []
+  }
+}

@@ -1,0 +1,1908 @@
+{
+  "schema_version": "agci-execution-traces/1",
+  "generated_at_utc": "2026-12-03T18:42:25.305069+00:00",
+  "trace_count": 12,
+  "traces": [
+    {
+      "trace_label": "01_positive_standard",
+      "case_id": "AGCI_EVREP_CURR_RP_00",
+      "engine": "optimized-prereq",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plans_count": 1,
+      "expanded_states": 6,
+      "answer": "493a√1130/1130",
+      "answers": {
+        "q1": "493a√1130/1130"
+      },
+      "operator_lineage": [
+        "op.plane_through_three_points(a=K,b=F,c=G)",
+        "op.project_point_to_plane(plane=mp_target,point=E)"
+      ],
+      "strict_l0_l4_passed": true,
+      "l0_l4_levels": {
+        "L0": {
+          "passed": true,
+          "detail": "Graph schema, node types, and DAG invariants valid."
+        },
+        "L1": {
+          "passed": true,
+          "detail": "SPD Gram metric verified (Sylvester criterion) and all node preconditions satisfied."
+        },
+        "L2": {
+          "passed": true,
+          "detail": "Algebraically re-executed and verified 2 construction/derived-relation nodes."
+        },
+        "L3": {
+          "passed": true,
+          "detail": "All GOAL nodes carry verified witness construction and exact rational/radical value."
+        },
+        "L4": {
+          "passed": true,
+          "detail": "Scene3D not attached in proof-only pass; skipped cleanly."
+        }
+      },
+      "simplification": {
+        "simplified": false,
+        "before_nodes": 7,
+        "after_nodes": 7,
+        "removed_node_ids": [],
+        "unused_detected": [],
+        "duplicate_groups": [],
+        "valid_after": true,
+        "fallback_reason": null
+      },
+      "explainability": {
+        "schema_version": "proof-explainability/1",
+        "graph_id": "pg_AGCI_EVREP_CURR_RP_00_plan_1",
+        "given_node_count": 4,
+        "source_fact_grounded_given_count": 4,
+        "construction_node_count": 2,
+        "goal_node_count": 1,
+        "essential_max_depth": 3,
+        "operator_sequence": [
+          "op.plane_through_three_points",
+          "op.project_point_to_plane"
+        ],
+        "unused_node_ids": [],
+        "goal_answers": [
+          {
+            "goal_kind": "distance_point_plane",
+            "answer": "493a√1130/1130",
+            "supporting_deps": [
+              "n_given_pt_E",
+              "n_step_1_0_plane_through_three_points",
+              "n_step_2_0_project_point_to_plane",
+              "n_given_pt_K",
+              "n_given_pt_F",
+              "n_given_pt_G"
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "node_id": "n_step_1_0_plane_through_three_points",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.plane_through_three_points",
+          "input_object_ids": [
+            "K",
+            "F",
+            "G"
+          ],
+          "output_objects": [
+            "mp_target"
+          ],
+          "dependency_ids": [
+            "n_given_pt_K",
+            "n_given_pt_F",
+            "n_given_pt_G"
+          ]
+        },
+        {
+          "node_id": "n_step_2_0_project_point_to_plane",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.project_point_to_plane",
+          "input_object_ids": [
+            "E",
+            "mp_target"
+          ],
+          "output_objects": [
+            "H_E",
+            "seg_E_H",
+            "ln_E_H"
+          ],
+          "dependency_ids": [
+            "n_given_pt_E",
+            "n_step_1_0_plane_through_three_points"
+          ]
+        },
+        {
+          "node_id": "n_goal_1",
+          "node_type": "GOAL",
+          "operator_id": "goal.distance_point_plane",
+          "input_object_ids": [
+            "E",
+            "mp_target",
+            "H_E",
+            "seg_E_H",
+            "K",
+            "F",
+            "G"
+          ],
+          "output_objects": [
+            "kq_goal"
+          ],
+          "dependency_ids": [
+            "n_given_pt_E",
+            "n_step_1_0_plane_through_three_points",
+            "n_step_2_0_project_point_to_plane",
+            "n_given_pt_K",
+            "n_given_pt_F",
+            "n_given_pt_G"
+          ]
+        }
+      ],
+      "bundle_summary": {
+        "schema_version": null,
+        "plan_count": 1,
+        "selected_plan_rank": null
+      }
+    },
+    {
+      "trace_label": "02_deep_depth_9_plus",
+      "case_id": "AGCI_DEEP_D9P_00",
+      "engine": "optimized-prereq",
+      "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+      "failure_code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+      "plans_count": 0,
+      "expanded_states": 141,
+      "failure_detail": "DAG failed: ('DUPLICATE_GEOMETRIC_CONSTRUCTION',)"
+    },
+    {
+      "trace_label": "03_multigoal_holdout",
+      "case_id": "AGCI_MG_HEX_00",
+      "engine": "optimized-prereq",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plans_count": 3,
+      "expanded_states": 40,
+      "answer": "71a",
+      "answers": {
+        "q1": "71a",
+        "q2": "cos²=529/5570",
+        "q3": "450708a³"
+      },
+      "operator_lineage": [
+        "op.plane_through_three_points(a=A,b=B,c=C)",
+        "op.plane_through_three_points(a=A',b=B,c=F)",
+        "op.project_point_to_plane(plane=mp_target_1,point=A')",
+        "op.intersect_planes(plane1=aux_pl_1,plane2=mp_target_1)",
+        "op.construct_dihedral_linear_angle(edge=delta_inter,plane1=aux_pl_1,plane2=mp_target_1)",
+        "op.plane_through_three_points(a=A',b=B',c=C')"
+      ],
+      "strict_l0_l4_passed": true,
+      "l0_l4_levels": {
+        "L0": {
+          "passed": true,
+          "detail": "Graph schema, node types, and DAG invariants valid."
+        },
+        "L1": {
+          "passed": true,
+          "detail": "SPD Gram metric verified (Sylvester criterion) and all node preconditions satisfied."
+        },
+        "L2": {
+          "passed": true,
+          "detail": "Algebraically re-executed and verified 6 construction/derived-relation nodes."
+        },
+        "L3": {
+          "passed": true,
+          "detail": "All GOAL nodes carry verified witness construction and exact rational/radical value."
+        },
+        "L4": {
+          "passed": true,
+          "detail": "Scene3D not attached in proof-only pass; skipped cleanly."
+        }
+      },
+      "simplification": {
+        "simplified": false,
+        "before_nodes": 21,
+        "after_nodes": 21,
+        "removed_node_ids": [],
+        "unused_detected": [],
+        "duplicate_groups": [],
+        "valid_after": true,
+        "fallback_reason": null
+      },
+      "explainability": {
+        "schema_version": "proof-explainability/1",
+        "graph_id": "pg_AGCI_MG_HEX_00_plan_1",
+        "given_node_count": 12,
+        "source_fact_grounded_given_count": 12,
+        "construction_node_count": 6,
+        "goal_node_count": 3,
+        "essential_max_depth": 4,
+        "operator_sequence": [
+          "op.plane_through_three_points",
+          "op.plane_through_three_points",
+          "op.project_point_to_plane",
+          "op.intersect_planes",
+          "op.construct_dihedral_linear_angle",
+          "op.plane_through_three_points"
+        ],
+        "unused_node_ids": [],
+        "goal_answers": [
+          {
+            "goal_kind": "distance_planes",
+            "answer": "71a",
+            "supporting_deps": [
+              "n_step_1_0_plane_through_three_points",
+              "n_step_6_0_plane_through_three_points",
+              "n_given_pt_A'",
+              "n_given_pt_A",
+              "n_step_3_1_project_point_to_plane",
+              "n_given_pt_B",
+              "n_given_pt_C",
+              "n_given_pt_B'",
+              "n_given_pt_C'"
+            ]
+          },
+          {
+            "goal_kind": "angle_plane_plane",
+            "answer": "cos²=529/5570",
+            "supporting_deps": [
+              "n_step_1_0_plane_through_three_points",
+              "n_step_2_1_plane_through_three_points",
+              "n_step_5_0_construct_dihedral_linear_angle",
+              "n_given_pt_A'",
+              "n_given_pt_B",
+              "n_given_pt_F",
+              "n_given_pt_A",
+              "n_given_pt_C"
+            ]
+          },
+          {
+            "goal_kind": "solid_volume",
+            "answer": "450708a³",
+            "supporting_deps": [
+              "n_given_pt_A'",
+              "n_step_1_0_plane_through_three_points",
+              "n_given_pt_A",
+              "n_step_3_1_project_point_to_plane",
+              "n_given_pt_B",
+              "n_given_pt_C",
+              "n_given_pt_D",
+              "n_given_pt_E",
+              "n_given_pt_F",
+              "n_given_pt_B'",
+              "n_given_pt_C'",
+              "n_given_pt_D'",
+              "n_given_pt_E'",
+              "n_given_pt_F'"
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "node_id": "n_step_1_0_plane_through_three_points",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.plane_through_three_points",
+          "input_object_ids": [
+            "A",
+            "B",
+            "C"
+          ],
+          "output_objects": [
+            "mp_target_1"
+          ],
+          "dependency_ids": [
+            "n_given_pt_A",
+            "n_given_pt_B",
+            "n_given_pt_C"
+          ]
+        },
+        {
+          "node_id": "n_step_2_1_plane_through_three_points",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.plane_through_three_points",
+          "input_object_ids": [
+            "A'",
+            "B",
+            "F"
+          ],
+          "output_objects": [
+            "aux_pl_1"
+          ],
+          "dependency_ids": [
+            "n_given_pt_A'",
+            "n_given_pt_B",
+            "n_given_pt_F"
+          ]
+        },
+        {
+          "node_id": "n_step_3_1_project_point_to_plane",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.project_point_to_plane",
+          "input_object_ids": [
+            "A'",
+            "mp_target_1"
+          ],
+          "output_objects": [
+            "seg_A'_A",
+            "ln_A'_A"
+          ],
+          "dependency_ids": [
+            "n_given_pt_A'",
+            "n_step_1_0_plane_through_three_points",
+            "n_given_pt_A"
+          ]
+        },
+        {
+          "node_id": "n_step_4_0_intersect_planes",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.intersect_planes",
+          "input_object_ids": [
+            "aux_pl_1",
+            "mp_target_1"
+          ],
+          "output_objects": [
+            "delta_inter"
+          ],
+          "dependency_ids": [
+            "n_step_2_1_plane_through_three_points",
+            "n_step_1_0_plane_through_three_points"
+          ]
+        },
+        {
+          "node_id": "n_step_5_0_construct_dihedral_linear_angle",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.construct_dihedral_linear_angle",
+          "input_object_ids": [
+            "aux_pl_1",
+            "mp_target_1",
+            "delta_inter"
+          ],
+          "output_objects": [
+            "ray_p1",
+            "ray_p2",
+            "pl_dihedral"
+          ],
+          "dependency_ids": [
+            "n_step_2_1_plane_through_three_points",
+            "n_step_1_0_plane_through_three_points",
+            "n_step_4_0_intersect_planes"
+          ]
+        },
+        {
+          "node_id": "n_step_6_0_plane_through_three_points",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.plane_through_three_points",
+          "input_object_ids": [
+            "A'",
+            "B'",
+            "C'"
+          ],
+          "output_objects": [
+            "mp_target_2"
+          ],
+          "dependency_ids": [
+            "n_given_pt_A'",
+            "n_given_pt_B'",
+            "n_given_pt_C'"
+          ]
+        },
+        {
+          "node_id": "n_goal_1_1",
+          "node_type": "GOAL",
+          "operator_id": "goal.distance_planes",
+          "input_object_ids": [
+            "mp_target_1",
+            "mp_target_2",
+            "A'",
+            "A",
+            "B",
+            "C",
+            "B'",
+            "C'"
+          ],
+          "output_objects": [
+            "kq_goal_1"
+          ],
+          "dependency_ids": [
+            "n_step_1_0_plane_through_three_points",
+            "n_step_6_0_plane_through_three_points",
+            "n_given_pt_A'",
+            "n_given_pt_A",
+            "n_step_3_1_project_point_to_plane",
+            "n_given_pt_B",
+            "n_given_pt_C",
+            "n_given_pt_B'",
+            "n_given_pt_C'"
+          ]
+        },
+        {
+          "node_id": "n_goal_1_2",
+          "node_type": "GOAL",
+          "operator_id": "goal.angle_plane_plane",
+          "input_object_ids": [
+            "mp_target_1",
+            "aux_pl_1",
+            "ray_p1",
+            "ray_p2",
+            "A'",
+            "B",
+            "F",
+            "A",
+            "C"
+          ],
+          "output_objects": [
+            "kq_goal_2"
+          ],
+          "dependency_ids": [
+            "n_step_1_0_plane_through_three_points",
+            "n_step_2_1_plane_through_three_points",
+            "n_step_5_0_construct_dihedral_linear_angle",
+            "n_given_pt_A'",
+            "n_given_pt_B",
+            "n_given_pt_F",
+            "n_given_pt_A",
+            "n_given_pt_C"
+          ]
+        },
+        {
+          "node_id": "n_goal_1_3",
+          "node_type": "GOAL",
+          "operator_id": "goal.solid_volume",
+          "input_object_ids": [
+            "A'",
+            "mp_target_1",
+            "A",
+            "B",
+            "C",
+            "D",
+            "E",
+            "F",
+            "B'",
+            "C'",
+            "D'",
+            "E'",
+            "F'"
+          ],
+          "output_objects": [
+            "kq_goal_3"
+          ],
+          "dependency_ids": [
+            "n_given_pt_A'",
+            "n_step_1_0_plane_through_three_points",
+            "n_given_pt_A",
+            "n_step_3_1_project_point_to_plane",
+            "n_given_pt_B",
+            "n_given_pt_C",
+            "n_given_pt_D",
+            "n_given_pt_E",
+            "n_given_pt_F",
+            "n_given_pt_B'",
+            "n_given_pt_C'",
+            "n_given_pt_D'",
+            "n_given_pt_E'",
+            "n_given_pt_F'"
+          ]
+        }
+      ],
+      "bundle_summary": {
+        "schema_version": null,
+        "plan_count": 3,
+        "selected_plan_rank": null
+      }
+    },
+    {
+      "trace_label": "04_h1_curved_sphere_section",
+      "case_id": "AGCI_RARE_H1_00",
+      "engine": "optimized-prereq",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plans_count": 1,
+      "expanded_states": 2,
+      "answer": "2a√390",
+      "answers": {
+        "q1": "2a√390"
+      },
+      "operator_lineage": [
+        "op.sphere_plane_intersection(plane=pl_cut,sphere=sph_0)"
+      ],
+      "strict_l0_l4_passed": true,
+      "l0_l4_levels": {
+        "L0": {
+          "passed": true,
+          "detail": "Graph schema, node types, and DAG invariants valid."
+        },
+        "L1": {
+          "passed": true,
+          "detail": "SPD Gram metric verified (Sylvester criterion) and all node preconditions satisfied."
+        },
+        "L2": {
+          "passed": true,
+          "detail": "Algebraically re-executed and verified 1 construction/derived-relation nodes."
+        },
+        "L3": {
+          "passed": true,
+          "detail": "All GOAL nodes carry verified witness construction and exact rational/radical value."
+        },
+        "L4": {
+          "passed": true,
+          "detail": "Scene3D not attached in proof-only pass; skipped cleanly."
+        }
+      },
+      "simplification": {
+        "simplified": false,
+        "before_nodes": 5,
+        "after_nodes": 5,
+        "removed_node_ids": [],
+        "unused_detected": [],
+        "duplicate_groups": [],
+        "valid_after": true,
+        "fallback_reason": null
+      },
+      "explainability": {
+        "schema_version": "proof-explainability/1",
+        "graph_id": "pg_AGCI_RARE_H1_00_plan_1",
+        "given_node_count": 3,
+        "source_fact_grounded_given_count": 3,
+        "construction_node_count": 1,
+        "goal_node_count": 1,
+        "essential_max_depth": 2,
+        "operator_sequence": [
+          "op.sphere_plane_intersection"
+        ],
+        "unused_node_ids": [],
+        "goal_answers": [
+          {
+            "goal_kind": "sphere_plane_section_radius",
+            "answer": "2a√390",
+            "supporting_deps": [
+              "n_given_sph_0",
+              "n_given_pl_cut",
+              "n_given_pt_pl_cut_p0",
+              "n_step_1_0_sphere_plane_intersection"
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "node_id": "n_step_1_0_sphere_plane_intersection",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.sphere_plane_intersection",
+          "input_object_ids": [
+            "sph_0",
+            "pl_cut"
+          ],
+          "output_objects": [
+            "circ_sec"
+          ],
+          "dependency_ids": [
+            "n_given_sph_0",
+            "n_given_pl_cut",
+            "n_given_pt_pl_cut_p0"
+          ]
+        },
+        {
+          "node_id": "n_goal_1",
+          "node_type": "GOAL",
+          "operator_id": "goal.sphere_plane_section_radius",
+          "input_object_ids": [
+            "sph_0",
+            "pl_cut",
+            "pl_cut_p0",
+            "circ_sec"
+          ],
+          "output_objects": [
+            "kq_goal"
+          ],
+          "dependency_ids": [
+            "n_given_sph_0",
+            "n_given_pl_cut",
+            "n_given_pt_pl_cut_p0",
+            "n_step_1_0_sphere_plane_intersection"
+          ]
+        }
+      ],
+      "bundle_summary": {
+        "schema_version": null,
+        "plan_count": 1,
+        "selected_plan_rank": null
+      }
+    },
+    {
+      "trace_label": "05_h2_curved_cone_cylinder",
+      "case_id": "AGCI_RARE_H2_00",
+      "engine": "optimized-prereq",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plans_count": 1,
+      "expanded_states": 2,
+      "answer": "5089536πa²/6241",
+      "answers": {
+        "q1": "5089536πa²/6241"
+      },
+      "operator_lineage": [
+        "op.curved_solid_plane_section(curved_solid=cs_0,plane=pl_cut)"
+      ],
+      "strict_l0_l4_passed": true,
+      "l0_l4_levels": {
+        "L0": {
+          "passed": true,
+          "detail": "Graph schema, node types, and DAG invariants valid."
+        },
+        "L1": {
+          "passed": true,
+          "detail": "SPD Gram metric verified (Sylvester criterion) and all node preconditions satisfied."
+        },
+        "L2": {
+          "passed": true,
+          "detail": "Algebraically re-executed and verified 1 construction/derived-relation nodes."
+        },
+        "L3": {
+          "passed": true,
+          "detail": "All GOAL nodes carry verified witness construction and exact rational/radical value."
+        },
+        "L4": {
+          "passed": true,
+          "detail": "Scene3D not attached in proof-only pass; skipped cleanly."
+        }
+      },
+      "simplification": {
+        "simplified": false,
+        "before_nodes": 4,
+        "after_nodes": 4,
+        "removed_node_ids": [],
+        "unused_detected": [],
+        "duplicate_groups": [],
+        "valid_after": true,
+        "fallback_reason": null
+      },
+      "explainability": {
+        "schema_version": "proof-explainability/1",
+        "graph_id": "pg_AGCI_RARE_H2_00_plan_1",
+        "given_node_count": 2,
+        "source_fact_grounded_given_count": 2,
+        "construction_node_count": 1,
+        "goal_node_count": 1,
+        "essential_max_depth": 2,
+        "operator_sequence": [
+          "op.curved_solid_plane_section"
+        ],
+        "unused_node_ids": [],
+        "goal_answers": [
+          {
+            "goal_kind": "curved_section_area",
+            "answer": "5089536πa²/6241",
+            "supporting_deps": [
+              "n_given_pl_cut",
+              "n_step_1_0_curved_solid_plane_section",
+              "n_given_cs_0"
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "node_id": "n_step_1_0_curved_solid_plane_section",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.curved_solid_plane_section",
+          "input_object_ids": [
+            "cs_0",
+            "pl_cut"
+          ],
+          "output_objects": [
+            "csec_1"
+          ],
+          "dependency_ids": [
+            "n_given_cs_0",
+            "n_given_pl_cut"
+          ]
+        },
+        {
+          "node_id": "n_goal_1",
+          "node_type": "GOAL",
+          "operator_id": "goal.curved_section_area",
+          "input_object_ids": [
+            "pl_cut",
+            "csec_1",
+            "cs_0"
+          ],
+          "output_objects": [
+            "kq_goal"
+          ],
+          "dependency_ids": [
+            "n_given_pl_cut",
+            "n_step_1_0_curved_solid_plane_section",
+            "n_given_cs_0"
+          ]
+        }
+      ],
+      "bundle_summary": {
+        "schema_version": null,
+        "plan_count": 1,
+        "selected_plan_rank": null
+      }
+    },
+    {
+      "trace_label": "06_h3_inscribed_sphere",
+      "case_id": "AGCI_RARE_H3_00",
+      "engine": "optimized-prereq",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plans_count": 1,
+      "expanded_states": 2,
+      "answer": "360a/13",
+      "answers": {
+        "q1": "360a/13"
+      },
+      "operator_lineage": [
+        "op.inscribed_sphere_polyhedron(solid=solid_main)"
+      ],
+      "strict_l0_l4_passed": true,
+      "l0_l4_levels": {
+        "L0": {
+          "passed": true,
+          "detail": "Graph schema, node types, and DAG invariants valid."
+        },
+        "L1": {
+          "passed": true,
+          "detail": "SPD Gram metric verified (Sylvester criterion) and all node preconditions satisfied."
+        },
+        "L2": {
+          "passed": true,
+          "detail": "Algebraically re-executed and verified 1 construction/derived-relation nodes."
+        },
+        "L3": {
+          "passed": true,
+          "detail": "All GOAL nodes carry verified witness construction and exact rational/radical value."
+        },
+        "L4": {
+          "passed": true,
+          "detail": "Scene3D not attached in proof-only pass; skipped cleanly."
+        }
+      },
+      "simplification": {
+        "simplified": false,
+        "before_nodes": 8,
+        "after_nodes": 8,
+        "removed_node_ids": [],
+        "unused_detected": [],
+        "duplicate_groups": [],
+        "valid_after": true,
+        "fallback_reason": null
+      },
+      "explainability": {
+        "schema_version": "proof-explainability/1",
+        "graph_id": "pg_AGCI_RARE_H3_00_plan_1",
+        "given_node_count": 6,
+        "source_fact_grounded_given_count": 6,
+        "construction_node_count": 1,
+        "goal_node_count": 1,
+        "essential_max_depth": 3,
+        "operator_sequence": [
+          "op.inscribed_sphere_polyhedron"
+        ],
+        "unused_node_ids": [],
+        "goal_answers": [
+          {
+            "goal_kind": "inscribed_sphere_radius",
+            "answer": "360a/13",
+            "supporting_deps": [
+              "n_step_1_0_inscribed_sphere_polyhedron",
+              "n_given_pt_A",
+              "n_given_pt_B",
+              "n_given_pt_C",
+              "n_given_pt_D"
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "node_id": "n_step_1_0_inscribed_sphere_polyhedron",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.inscribed_sphere_polyhedron",
+          "input_object_ids": [
+            "solid_main"
+          ],
+          "output_objects": [
+            "I_in",
+            "sph_in"
+          ],
+          "dependency_ids": [
+            "n_given_solid"
+          ]
+        },
+        {
+          "node_id": "n_goal_1",
+          "node_type": "GOAL",
+          "operator_id": "goal.inscribed_sphere_radius",
+          "input_object_ids": [
+            "I_in",
+            "sph_in",
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "output_objects": [
+            "kq_goal"
+          ],
+          "dependency_ids": [
+            "n_step_1_0_inscribed_sphere_polyhedron",
+            "n_given_pt_A",
+            "n_given_pt_B",
+            "n_given_pt_C",
+            "n_given_pt_D"
+          ]
+        }
+      ],
+      "bundle_summary": {
+        "schema_version": null,
+        "plan_count": 1,
+        "selected_plan_rank": null
+      }
+    },
+    {
+      "trace_label": "07_non_orthogonal_gram_metric",
+      "case_id": "AGCI_RARE_GRAM_00",
+      "engine": "optimized-prereq",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plans_count": 1,
+      "expanded_states": 6,
+      "answer": "510814a√192666351/64222117",
+      "answers": {
+        "q1": "510814a√192666351/64222117"
+      },
+      "operator_lineage": [
+        "op.plane_through_three_points(a=T,b=V,c=W)",
+        "op.project_point_to_plane(plane=mp_target,point=U)"
+      ],
+      "strict_l0_l4_passed": true,
+      "l0_l4_levels": {
+        "L0": {
+          "passed": true,
+          "detail": "Graph schema, node types, and DAG invariants valid."
+        },
+        "L1": {
+          "passed": true,
+          "detail": "SPD Gram metric verified (Sylvester criterion) and all node preconditions satisfied."
+        },
+        "L2": {
+          "passed": true,
+          "detail": "Algebraically re-executed and verified 2 construction/derived-relation nodes."
+        },
+        "L3": {
+          "passed": true,
+          "detail": "All GOAL nodes carry verified witness construction and exact rational/radical value."
+        },
+        "L4": {
+          "passed": true,
+          "detail": "Scene3D not attached in proof-only pass; skipped cleanly."
+        }
+      },
+      "simplification": {
+        "simplified": false,
+        "before_nodes": 7,
+        "after_nodes": 7,
+        "removed_node_ids": [],
+        "unused_detected": [],
+        "duplicate_groups": [],
+        "valid_after": true,
+        "fallback_reason": null
+      },
+      "explainability": {
+        "schema_version": "proof-explainability/1",
+        "graph_id": "pg_AGCI_RARE_GRAM_00_plan_1",
+        "given_node_count": 4,
+        "source_fact_grounded_given_count": 4,
+        "construction_node_count": 2,
+        "goal_node_count": 1,
+        "essential_max_depth": 3,
+        "operator_sequence": [
+          "op.plane_through_three_points",
+          "op.project_point_to_plane"
+        ],
+        "unused_node_ids": [],
+        "goal_answers": [
+          {
+            "goal_kind": "distance_point_plane",
+            "answer": "510814a√192666351/64222117",
+            "supporting_deps": [
+              "n_given_pt_U",
+              "n_step_1_0_plane_through_three_points",
+              "n_step_2_0_project_point_to_plane",
+              "n_given_pt_T",
+              "n_given_pt_V",
+              "n_given_pt_W"
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "node_id": "n_step_1_0_plane_through_three_points",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.plane_through_three_points",
+          "input_object_ids": [
+            "T",
+            "V",
+            "W"
+          ],
+          "output_objects": [
+            "mp_target"
+          ],
+          "dependency_ids": [
+            "n_given_pt_T",
+            "n_given_pt_V",
+            "n_given_pt_W"
+          ]
+        },
+        {
+          "node_id": "n_step_2_0_project_point_to_plane",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.project_point_to_plane",
+          "input_object_ids": [
+            "U",
+            "mp_target"
+          ],
+          "output_objects": [
+            "H_U",
+            "seg_U_H",
+            "ln_U_H"
+          ],
+          "dependency_ids": [
+            "n_given_pt_U",
+            "n_step_1_0_plane_through_three_points"
+          ]
+        },
+        {
+          "node_id": "n_goal_1",
+          "node_type": "GOAL",
+          "operator_id": "goal.distance_point_plane",
+          "input_object_ids": [
+            "U",
+            "mp_target",
+            "H_U",
+            "seg_U_H",
+            "T",
+            "V",
+            "W"
+          ],
+          "output_objects": [
+            "kq_goal"
+          ],
+          "dependency_ids": [
+            "n_given_pt_U",
+            "n_step_1_0_plane_through_three_points",
+            "n_step_2_0_project_point_to_plane",
+            "n_given_pt_T",
+            "n_given_pt_V",
+            "n_given_pt_W"
+          ]
+        }
+      ],
+      "bundle_summary": {
+        "schema_version": null,
+        "plan_count": 1,
+        "selected_plan_rank": null
+      }
+    },
+    {
+      "trace_label": "08_alternative_methods_multiplan",
+      "case_id": "AGCI_ALT_PYR_00",
+      "engine": "optimized-prereq",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plans_count": 3,
+      "expanded_states": 13,
+      "answer": "20687a√41570/41570",
+      "answers": {
+        "q1": "20687a√41570/41570"
+      },
+      "operator_lineage": [
+        "op.line_through_points(a=K,b=F)",
+        "op.line_through_points(a=E,b=H)",
+        "op.common_perpendicular_skew_lines(line1=dt_target_1,line2=dt_target_2)"
+      ],
+      "strict_l0_l4_passed": true,
+      "l0_l4_levels": {
+        "L0": {
+          "passed": true,
+          "detail": "Graph schema, node types, and DAG invariants valid."
+        },
+        "L1": {
+          "passed": true,
+          "detail": "SPD Gram metric verified (Sylvester criterion) and all node preconditions satisfied."
+        },
+        "L2": {
+          "passed": true,
+          "detail": "Algebraically re-executed and verified 3 construction/derived-relation nodes."
+        },
+        "L3": {
+          "passed": true,
+          "detail": "All GOAL nodes carry verified witness construction and exact rational/radical value."
+        },
+        "L4": {
+          "passed": true,
+          "detail": "Scene3D not attached in proof-only pass; skipped cleanly."
+        }
+      },
+      "simplification": {
+        "simplified": false,
+        "before_nodes": 8,
+        "after_nodes": 8,
+        "removed_node_ids": [],
+        "unused_detected": [],
+        "duplicate_groups": [],
+        "valid_after": true,
+        "fallback_reason": null
+      },
+      "explainability": {
+        "schema_version": "proof-explainability/1",
+        "graph_id": "pg_AGCI_ALT_PYR_00_plan_1",
+        "given_node_count": 4,
+        "source_fact_grounded_given_count": 4,
+        "construction_node_count": 3,
+        "goal_node_count": 1,
+        "essential_max_depth": 3,
+        "operator_sequence": [
+          "op.line_through_points",
+          "op.line_through_points",
+          "op.common_perpendicular_skew_lines"
+        ],
+        "unused_node_ids": [],
+        "goal_answers": [
+          {
+            "goal_kind": "distance_skew_lines",
+            "answer": "20687a√41570/41570",
+            "supporting_deps": [
+              "n_step_1_0_line_through_points",
+              "n_step_2_0_line_through_points",
+              "n_step_3_0_common_perpendicular_skew_lines",
+              "n_given_pt_K",
+              "n_given_pt_F",
+              "n_given_pt_E",
+              "n_given_pt_H"
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "node_id": "n_step_1_0_line_through_points",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.line_through_points",
+          "input_object_ids": [
+            "K",
+            "F"
+          ],
+          "output_objects": [
+            "dt_target_1"
+          ],
+          "dependency_ids": [
+            "n_given_pt_K",
+            "n_given_pt_F"
+          ]
+        },
+        {
+          "node_id": "n_step_2_0_line_through_points",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.line_through_points",
+          "input_object_ids": [
+            "E",
+            "H"
+          ],
+          "output_objects": [
+            "dt_target_2"
+          ],
+          "dependency_ids": [
+            "n_given_pt_E",
+            "n_given_pt_H"
+          ]
+        },
+        {
+          "node_id": "n_step_3_0_common_perpendicular_skew_lines",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.common_perpendicular_skew_lines",
+          "input_object_ids": [
+            "dt_target_1",
+            "dt_target_2"
+          ],
+          "output_objects": [
+            "P1_perp",
+            "seg_common_perp",
+            "ln_common_perp"
+          ],
+          "dependency_ids": [
+            "n_step_1_0_line_through_points",
+            "n_step_2_0_line_through_points",
+            "n_given_pt_E"
+          ]
+        },
+        {
+          "node_id": "n_goal_1",
+          "node_type": "GOAL",
+          "operator_id": "goal.distance_skew_lines",
+          "input_object_ids": [
+            "dt_target_1",
+            "dt_target_2",
+            "seg_common_perp",
+            "K",
+            "F",
+            "E",
+            "H"
+          ],
+          "output_objects": [
+            "kq_goal"
+          ],
+          "dependency_ids": [
+            "n_step_1_0_line_through_points",
+            "n_step_2_0_line_through_points",
+            "n_step_3_0_common_perpendicular_skew_lines",
+            "n_given_pt_K",
+            "n_given_pt_F",
+            "n_given_pt_E",
+            "n_given_pt_H"
+          ]
+        }
+      ],
+      "bundle_summary": {
+        "schema_version": null,
+        "plan_count": 3,
+        "selected_plan_rank": null
+      }
+    },
+    {
+      "trace_label": "09_ms_sh_f25_strict_replay_fix",
+      "case_id": "MS_SH_F25_oblique_rect_prism_08",
+      "engine": "optimized",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plans_count": 1,
+      "expanded_states": 6,
+      "answer": "cos²=34/59",
+      "answers": {
+        "q1": "cos²=34/59"
+      },
+      "operator_lineage": [
+        "op.line_through_points(a=A',b=C)",
+        "op.plane_through_three_points(a=A,b=B,c=B')",
+        "op.project_point_to_plane(plane=mp_target,point=C)",
+        "op.connect_segment(a=A',b=B)"
+      ],
+      "strict_l0_l4_passed": true,
+      "l0_l4_levels": {
+        "L0": {
+          "passed": true,
+          "detail": "Graph schema, node types, and DAG invariants valid."
+        },
+        "L1": {
+          "passed": true,
+          "detail": "SPD Gram metric verified (Sylvester criterion) and all node preconditions satisfied."
+        },
+        "L2": {
+          "passed": true,
+          "detail": "Algebraically re-executed and verified 4 construction/derived-relation nodes."
+        },
+        "L3": {
+          "passed": true,
+          "detail": "All GOAL nodes carry verified witness construction and exact rational/radical value."
+        },
+        "L4": {
+          "passed": true,
+          "detail": "Scene3D not attached in proof-only pass; skipped cleanly."
+        }
+      },
+      "simplification": {
+        "simplified": false,
+        "before_nodes": 10,
+        "after_nodes": 10,
+        "removed_node_ids": [],
+        "unused_detected": [],
+        "duplicate_groups": [],
+        "valid_after": true,
+        "fallback_reason": null
+      },
+      "explainability": {
+        "schema_version": "proof-explainability/1",
+        "graph_id": "pg_MS_SH_F25_oblique_rect_prism_08_plan_1",
+        "given_node_count": 5,
+        "source_fact_grounded_given_count": 5,
+        "construction_node_count": 4,
+        "goal_node_count": 1,
+        "essential_max_depth": 3,
+        "operator_sequence": [
+          "op.line_through_points",
+          "op.plane_through_three_points",
+          "op.project_point_to_plane",
+          "op.connect_segment"
+        ],
+        "unused_node_ids": [],
+        "goal_answers": [
+          {
+            "goal_kind": "angle_line_plane",
+            "answer": "cos²=34/59",
+            "supporting_deps": [
+              "n_step_1_1_line_through_points",
+              "n_step_2_0_plane_through_three_points",
+              "n_given_pt_A'",
+              "n_given_pt_C",
+              "n_given_pt_B",
+              "n_step_4_0_connect_segment",
+              "n_step_3_0_project_point_to_plane",
+              "n_given_pt_A",
+              "n_given_pt_B'"
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "node_id": "n_step_1_1_line_through_points",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.line_through_points",
+          "input_object_ids": [
+            "A'",
+            "C"
+          ],
+          "output_objects": [
+            "dt_target"
+          ],
+          "dependency_ids": [
+            "n_given_pt_A'",
+            "n_given_pt_C"
+          ]
+        },
+        {
+          "node_id": "n_step_2_0_plane_through_three_points",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.plane_through_three_points",
+          "input_object_ids": [
+            "A",
+            "B",
+            "B'"
+          ],
+          "output_objects": [
+            "mp_target"
+          ],
+          "dependency_ids": [
+            "n_given_pt_A",
+            "n_given_pt_B",
+            "n_given_pt_B'"
+          ]
+        },
+        {
+          "node_id": "n_step_3_0_project_point_to_plane",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.project_point_to_plane",
+          "input_object_ids": [
+            "C",
+            "mp_target"
+          ],
+          "output_objects": [
+            "seg_C_B",
+            "ln_C_B"
+          ],
+          "dependency_ids": [
+            "n_given_pt_C",
+            "n_step_2_0_plane_through_three_points",
+            "n_given_pt_B"
+          ]
+        },
+        {
+          "node_id": "n_step_4_0_connect_segment",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.connect_segment",
+          "input_object_ids": [
+            "A'",
+            "B"
+          ],
+          "output_objects": [
+            "seg_A'_B"
+          ],
+          "dependency_ids": [
+            "n_given_pt_A'",
+            "n_given_pt_B"
+          ]
+        },
+        {
+          "node_id": "n_goal_1",
+          "node_type": "GOAL",
+          "operator_id": "goal.angle_line_plane",
+          "input_object_ids": [
+            "dt_target",
+            "mp_target",
+            "A'",
+            "C",
+            "B",
+            "seg_A'_B",
+            "A",
+            "B'"
+          ],
+          "output_objects": [
+            "kq_goal"
+          ],
+          "dependency_ids": [
+            "n_step_1_1_line_through_points",
+            "n_step_2_0_plane_through_three_points",
+            "n_given_pt_A'",
+            "n_given_pt_C",
+            "n_given_pt_B",
+            "n_step_4_0_connect_segment",
+            "n_step_3_0_project_point_to_plane",
+            "n_given_pt_A",
+            "n_given_pt_B'"
+          ]
+        }
+      ],
+      "bundle_summary": {
+        "schema_version": null,
+        "plan_count": 1,
+        "selected_plan_rank": null
+      }
+    },
+    {
+      "trace_label": "10_mg_f14_hex_prism_prereq_fix",
+      "case_id": "ms_final_eval_MG_F14_regular_hex_prism_001",
+      "engine": "optimized-prereq",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plans_count": 3,
+      "expanded_states": 34,
+      "answer": "cos²=1/13",
+      "answers": {
+        "q1": "cos²=1/13",
+        "q2": "9a³√3/2"
+      },
+      "operator_lineage": [
+        "op.plane_through_three_points(a=A',b=Q,c=J)",
+        "op.project_point_to_plane(plane=day_AQJLDC,point=A')",
+        "op.intersect_planes(plane1=mp_target_1,plane2=day_AQJLDC)",
+        "op.construct_dihedral_linear_angle(edge=ln_Q_J,plane1=mp_target_1,plane2=day_AQJLDC)"
+      ],
+      "strict_l0_l4_passed": true,
+      "l0_l4_levels": {
+        "L0": {
+          "passed": true,
+          "detail": "Graph schema, node types, and DAG invariants valid."
+        },
+        "L1": {
+          "passed": true,
+          "detail": "SPD Gram metric verified (Sylvester criterion) and all node preconditions satisfied."
+        },
+        "L2": {
+          "passed": true,
+          "detail": "Algebraically re-executed and verified 3 construction/derived-relation nodes."
+        },
+        "L3": {
+          "passed": true,
+          "detail": "All GOAL nodes carry verified witness construction and exact rational/radical value."
+        },
+        "L4": {
+          "passed": true,
+          "detail": "Scene3D not attached in proof-only pass; skipped cleanly."
+        }
+      },
+      "simplification": {
+        "simplified": false,
+        "before_nodes": 22,
+        "after_nodes": 22,
+        "removed_node_ids": [],
+        "unused_detected": [],
+        "duplicate_groups": [],
+        "valid_after": true,
+        "fallback_reason": null
+      },
+      "explainability": {
+        "schema_version": "proof-explainability/1",
+        "graph_id": "pg_ms_final_eval_MG_F14_regular_hex_prism_001_plan_1",
+        "given_node_count": 17,
+        "source_fact_grounded_given_count": 17,
+        "construction_node_count": 3,
+        "goal_node_count": 2,
+        "essential_max_depth": 4,
+        "operator_sequence": [
+          "op.plane_through_three_points",
+          "op.project_point_to_plane",
+          "op.construct_dihedral_linear_angle"
+        ],
+        "unused_node_ids": [],
+        "goal_answers": [
+          {
+            "goal_kind": "angle_plane_plane",
+            "answer": "cos²=1/13",
+            "supporting_deps": [
+              "n_given_day_AQJLDC",
+              "n_step_1_0_plane_through_three_points",
+              "n_step_4_0_construct_dihedral_linear_angle",
+              "n_given_pt_A'",
+              "n_given_pt_Q",
+              "n_given_pt_J",
+              "n_given_pt_A"
+            ]
+          },
+          {
+            "goal_kind": "solid_volume",
+            "answer": "9a³√3/2",
+            "supporting_deps": [
+              "n_given_pt_A'",
+              "n_given_day_AQJLDC",
+              "n_given_pt_A",
+              "n_given_solid",
+              "n_step_2_0_project_point_to_plane",
+              "n_given_pt_Q",
+              "n_given_pt_J",
+              "n_given_pt_L",
+              "n_given_pt_D",
+              "n_given_pt_C",
+              "n_given_pt_Q'",
+              "n_given_pt_J'",
+              "n_given_pt_L'",
+              "n_given_pt_D'",
+              "n_given_pt_C'"
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "node_id": "n_step_1_0_plane_through_three_points",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.plane_through_three_points",
+          "input_object_ids": [
+            "A'",
+            "Q",
+            "J"
+          ],
+          "output_objects": [
+            "mp_target_1"
+          ],
+          "dependency_ids": [
+            "n_given_pt_A'",
+            "n_given_pt_Q",
+            "n_given_pt_J"
+          ]
+        },
+        {
+          "node_id": "n_step_2_0_project_point_to_plane",
+          "node_type": "DERIVED_RELATION",
+          "operator_id": "op.project_point_to_plane",
+          "input_object_ids": [
+            "A'",
+            "day_AQJLDC"
+          ],
+          "output_objects": [],
+          "dependency_ids": [
+            "n_given_pt_A'",
+            "n_given_day_AQJLDC",
+            "n_given_pt_A",
+            "n_given_seg_A_A'",
+            "n_given_ln_A_A'"
+          ]
+        },
+        {
+          "node_id": "n_step_4_0_construct_dihedral_linear_angle",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.construct_dihedral_linear_angle",
+          "input_object_ids": [
+            "mp_target_1",
+            "day_AQJLDC",
+            "ln_Q_J"
+          ],
+          "output_objects": [
+            "ray_p1",
+            "ray_p2",
+            "pl_dihedral"
+          ],
+          "dependency_ids": [
+            "n_step_1_0_plane_through_three_points",
+            "n_given_day_AQJLDC",
+            "n_given_ln_Q_J"
+          ]
+        },
+        {
+          "node_id": "n_goal_1_1",
+          "node_type": "GOAL",
+          "operator_id": "goal.angle_plane_plane",
+          "input_object_ids": [
+            "day_AQJLDC",
+            "mp_target_1",
+            "ray_p2",
+            "ray_p1",
+            "A'",
+            "Q",
+            "J",
+            "A"
+          ],
+          "output_objects": [
+            "kq_goal_1"
+          ],
+          "dependency_ids": [
+            "n_given_day_AQJLDC",
+            "n_step_1_0_plane_through_three_points",
+            "n_step_4_0_construct_dihedral_linear_angle",
+            "n_given_pt_A'",
+            "n_given_pt_Q",
+            "n_given_pt_J",
+            "n_given_pt_A"
+          ]
+        },
+        {
+          "node_id": "n_goal_1_2",
+          "node_type": "GOAL",
+          "operator_id": "goal.solid_volume",
+          "input_object_ids": [
+            "A'",
+            "day_AQJLDC",
+            "A",
+            "Q",
+            "J",
+            "L",
+            "D",
+            "C",
+            "Q'",
+            "J'",
+            "L'",
+            "D'",
+            "C'"
+          ],
+          "output_objects": [
+            "kq_goal_2"
+          ],
+          "dependency_ids": [
+            "n_given_pt_A'",
+            "n_given_day_AQJLDC",
+            "n_given_pt_A",
+            "n_given_solid",
+            "n_step_2_0_project_point_to_plane",
+            "n_given_pt_Q",
+            "n_given_pt_J",
+            "n_given_pt_L",
+            "n_given_pt_D",
+            "n_given_pt_C",
+            "n_given_pt_Q'",
+            "n_given_pt_J'",
+            "n_given_pt_L'",
+            "n_given_pt_D'",
+            "n_given_pt_C'"
+          ]
+        }
+      ],
+      "bundle_summary": {
+        "schema_version": null,
+        "plan_count": 3,
+        "selected_plan_rank": null
+      }
+    },
+    {
+      "trace_label": "11_circumscribed_sphere_to_section_chain",
+      "case_id": "AGCI_COMP_CSPH_00",
+      "engine": "optimized-prereq",
+      "status": "GOAL_VERIFIED",
+      "failure_code": null,
+      "plans_count": 1,
+      "expanded_states": 47,
+      "answer": "65a/2",
+      "answers": {
+        "q1": "65a/2"
+      },
+      "operator_lineage": [
+        "op.plane_through_three_points(a=E,b=F,c=G)",
+        "op.triangle_circumcenter(a=E,b=F,c=G)",
+        "op.line_perp_plane_through_point(plane=mp_target,point=O_base)",
+        "op.line_through_points(a=K,b=G)",
+        "op.midpoint_segment(a=K,b=G)",
+        "op.plane_through_point_perp_line(line=ln_K_G,point=M_K_G)",
+        "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_K_G,center=M_K_G,edge_a=K,edge_b=G,midpoint=M_K_G,solid=solid_main)",
+        "op.sphere_plane_intersection(plane=mp_target,sphere=sph_out)"
+      ],
+      "strict_l0_l4_passed": true,
+      "l0_l4_levels": {
+        "L0": {
+          "passed": true,
+          "detail": "Graph schema, node types, and DAG invariants valid."
+        },
+        "L1": {
+          "passed": true,
+          "detail": "SPD Gram metric verified (Sylvester criterion) and all node preconditions satisfied."
+        },
+        "L2": {
+          "passed": true,
+          "detail": "Algebraically re-executed and verified 8 construction/derived-relation nodes."
+        },
+        "L3": {
+          "passed": true,
+          "detail": "All GOAL nodes carry verified witness construction and exact rational/radical value."
+        },
+        "L4": {
+          "passed": true,
+          "detail": "Scene3D not attached in proof-only pass; skipped cleanly."
+        }
+      },
+      "simplification": {
+        "simplified": false,
+        "before_nodes": 15,
+        "after_nodes": 15,
+        "removed_node_ids": [],
+        "unused_detected": [],
+        "duplicate_groups": [],
+        "valid_after": true,
+        "fallback_reason": null
+      },
+      "explainability": {
+        "schema_version": "proof-explainability/1",
+        "graph_id": "pg_AGCI_COMP_CSPH_00_plan_1",
+        "given_node_count": 6,
+        "source_fact_grounded_given_count": 6,
+        "construction_node_count": 8,
+        "goal_node_count": 1,
+        "essential_max_depth": 5,
+        "operator_sequence": [
+          "op.plane_through_three_points",
+          "op.triangle_circumcenter",
+          "op.line_perp_plane_through_point",
+          "op.line_through_points",
+          "op.midpoint_segment",
+          "op.plane_through_point_perp_line",
+          "op.circumscribed_sphere_polyhedron",
+          "op.sphere_plane_intersection"
+        ],
+        "unused_node_ids": [],
+        "goal_answers": [
+          {
+            "goal_kind": "sphere_plane_section_radius",
+            "answer": "65a/2",
+            "supporting_deps": [
+              "n_step_7_0_circumscribed_sphere_polyhedron",
+              "n_step_1_0_plane_through_three_points",
+              "n_step_2_0_triangle_circumcenter",
+              "n_step_8_0_sphere_plane_intersection",
+              "n_given_pt_E",
+              "n_given_pt_F",
+              "n_given_pt_G"
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "node_id": "n_step_1_0_plane_through_three_points",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.plane_through_three_points",
+          "input_object_ids": [
+            "E",
+            "F",
+            "G"
+          ],
+          "output_objects": [
+            "mp_target"
+          ],
+          "dependency_ids": [
+            "n_given_pt_E",
+            "n_given_pt_F",
+            "n_given_pt_G"
+          ]
+        },
+        {
+          "node_id": "n_step_2_0_triangle_circumcenter",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.triangle_circumcenter",
+          "input_object_ids": [
+            "E",
+            "F",
+            "G"
+          ],
+          "output_objects": [
+            "O_base"
+          ],
+          "dependency_ids": [
+            "n_given_pt_E",
+            "n_given_pt_F",
+            "n_given_pt_G"
+          ]
+        },
+        {
+          "node_id": "n_step_3_0_line_perp_plane_through_point",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.line_perp_plane_through_point",
+          "input_object_ids": [
+            "O_base",
+            "mp_target"
+          ],
+          "output_objects": [
+            "ax_circ"
+          ],
+          "dependency_ids": [
+            "n_step_2_0_triangle_circumcenter",
+            "n_step_1_0_plane_through_three_points"
+          ]
+        },
+        {
+          "node_id": "n_step_4_2_line_through_points",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.line_through_points",
+          "input_object_ids": [
+            "K",
+            "G"
+          ],
+          "output_objects": [
+            "ln_K_G"
+          ],
+          "dependency_ids": [
+            "n_given_pt_K",
+            "n_given_pt_G"
+          ]
+        },
+        {
+          "node_id": "n_step_5_2_midpoint_segment",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.midpoint_segment",
+          "input_object_ids": [
+            "K",
+            "G"
+          ],
+          "output_objects": [
+            "M_K_G"
+          ],
+          "dependency_ids": [
+            "n_given_pt_K",
+            "n_given_pt_G"
+          ]
+        },
+        {
+          "node_id": "n_step_6_0_plane_through_point_perp_line",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.plane_through_point_perp_line",
+          "input_object_ids": [
+            "M_K_G",
+            "ln_K_G"
+          ],
+          "output_objects": [
+            "bis_K_G"
+          ],
+          "dependency_ids": [
+            "n_step_5_2_midpoint_segment",
+            "n_step_4_2_line_through_points"
+          ]
+        },
+        {
+          "node_id": "n_step_7_0_circumscribed_sphere_polyhedron",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.circumscribed_sphere_polyhedron",
+          "input_object_ids": [
+            "solid_main",
+            "ax_circ",
+            "K",
+            "G",
+            "M_K_G",
+            "bis_K_G",
+            "M_K_G"
+          ],
+          "output_objects": [
+            "sph_out"
+          ],
+          "dependency_ids": [
+            "n_given_solid",
+            "n_step_3_0_line_perp_plane_through_point",
+            "n_given_pt_K",
+            "n_given_pt_G",
+            "n_step_5_2_midpoint_segment",
+            "n_step_6_0_plane_through_point_perp_line"
+          ]
+        },
+        {
+          "node_id": "n_step_8_0_sphere_plane_intersection",
+          "node_type": "CONSTRUCTION",
+          "operator_id": "op.sphere_plane_intersection",
+          "input_object_ids": [
+            "sph_out",
+            "mp_target"
+          ],
+          "output_objects": [
+            "circ_sec"
+          ],
+          "dependency_ids": [
+            "n_step_7_0_circumscribed_sphere_polyhedron",
+            "n_step_1_0_plane_through_three_points",
+            "n_step_2_0_triangle_circumcenter"
+          ]
+        },
+        {
+          "node_id": "n_goal_1",
+          "node_type": "GOAL",
+          "operator_id": "goal.sphere_plane_section_radius",
+          "input_object_ids": [
+            "sph_out",
+            "mp_target",
+            "O_base",
+            "circ_sec",
+            "E",
+            "F",
+            "G"
+          ],
+          "output_objects": [
+            "kq_goal"
+          ],
+          "dependency_ids": [
+            "n_step_7_0_circumscribed_sphere_polyhedron",
+            "n_step_1_0_plane_through_three_points",
+            "n_step_2_0_triangle_circumcenter",
+            "n_step_8_0_sphere_plane_intersection",
+            "n_given_pt_E",
+            "n_given_pt_F",
+            "n_given_pt_G"
+          ]
+        }
+      ],
+      "bundle_summary": {
+        "schema_version": null,
+        "plan_count": 1,
+        "selected_plan_rank": null
+      }
+    },
+    {
+      "trace_label": "12_negative_conic_boundary_refusal",
+      "case_id": "AGCI_NEG_CONIC_00",
+      "engine": "optimized-prereq",
+      "status": "UNSUPPORTED_OPERATOR",
+      "failure_code": "UNSUPPORTED_CLIPPED_OR_OPEN_CONIC",
+      "plans_count": 0,
+      "expanded_states": 1,
+      "failure_detail": "CURVED_ELLIPSE_CROSSES_CAP: hình nón: elip BỊ ĐÁY CẮT — giao tuyến khi ấy không còn là một elip đầy đủ mà là cung elip ghép cung tròn, thứ phiên bản này không biểu diễn được. (K − q·ν²) = -24118771/3721, cần ≥ 0 và bình phương ≥ 10321353840036096/13845841."
+    }
+  ],
+  "h2_apex_irr_chord_render_check": {
+    "render": "non_visual",
+    "has_exact_radical_witness": true,
+    "certified_render_approximation": {
+      "render_only_approximate": true,
+      "derived_from_exact_witness": true,
+      "endpoints_approx": [
+        [
+          -2.645751,
+          2.0,
+          0.0
+        ],
+        [
+          2.645751,
+          2.0,
+          0.0
+        ]
+      ],
+      "polygon_approx": [
+        [
+          0.0,
+          0.0,
+          5.0
+        ],
+        [
+          -2.645751,
+          2.0,
+          0.0
+        ],
+        [
+          2.645751,
+          2.0,
+          0.0
+        ]
+      ]
+    }
+  },
+  "mseval_h2_cone_el_refusal": {
+    "trace_label": "bonus_mseval_h2_cone_el_refusal",
+    "case_id": "MSEVAL_H2_CONE_EL",
+    "engine": "optimized-prereq",
+    "status": "UNSUPPORTED_OPERATOR",
+    "failure_code": "UNSUPPORTED_CLIPPED_OR_OPEN_CONIC",
+    "plans_count": 0,
+    "expanded_states": 1,
+    "failure_detail": "CURVED_ELLIPSE_CROSSES_CAP: hình nón: elip BỊ ĐÁY CẮT — giao tuyến khi ấy không còn là một elip đầy đủ mà là cung elip ghép cung tròn, thứ phiên bản này không biểu diễn được. (K − q·ν²) = 208/75, cần ≥ 0 và bình phương ≥ 4096/225."
+  }
+}

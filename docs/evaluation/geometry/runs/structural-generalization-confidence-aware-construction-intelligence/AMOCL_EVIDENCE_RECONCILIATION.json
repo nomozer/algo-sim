@@ -1,0 +1,127 @@
+{
+  "schema_version": "sgcci-amocl-evidence-reconciliation/1",
+  "generated_at_utc": "2026-12-04T05:41:09.885931+00:00",
+  "append_only_correction_target": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\geometry-model2-development\\docs\\evaluation\\geometry\\runs\\adaptive-multi-objective-construction-learning",
+  "historical_amocl_files_mutated": false,
+  "a3_candidate_selection_integrity": {
+    "verdict": "AMOCL_POST_HOC_SELECTION_IDENTIFIED",
+    "cycle2_locked_selected_candidates": {
+      "best_first_plan_arm": "StageAware_DCP_V4_then_93d_norekey",
+      "best_continuation_arm": "Unified_V5_rel98_linear_noguard",
+      "best_full_search_arm": "Unified_V5_rel98_linear_noguard",
+      "strongest_frozen_first_plan": "Frozen_DCP_V4_full151",
+      "strongest_frozen_continuation": "Frozen_DCP_V4_full151",
+      "strongest_frozen_full_search": "Frozen_DCP_V4_full151"
+    },
+    "cycle4_fresh_selected_arms": {
+      "fp": "Unified_V5_rel98_linear_noguard",
+      "cont": "Unified_V5_161d_linear",
+      "full": "Unified_V5_rel98_linear_noguard",
+      "strongest_frozen_fp": "Frozen_DCP_V4_full151",
+      "strongest_frozen_cont": "Frozen_93d",
+      "strongest_frozen_full": "Frozen_93d"
+    },
+    "discrepancies": [
+      "First-plan arm switched from Cycle 2 StageAware_DCP_V4_then_93d_norekey to Unified_V5_rel98_linear_noguard after observing AMOCL Fresh-146 results (7.758 vs 7.983).",
+      "Continuation arm switched from Cycle 2 Unified_V5_rel98_linear_noguard to Unified_V5_161d_linear after observing Fresh-146 (5.043 vs 5.486).",
+      "Strongest frozen comparator shifted from Cycle 2 Frozen_DCP_V4_full151 to Frozen_93d on full_search / cont (13.342 / 5.914 vs 13.817 / 6.943) via min(...) in run_amocl_cycle4_fresh_eval_and_consolidate.py:395-400."
+    ],
+    "reclassification": "AMOCL Fresh-146 PASS (MULTI_OBJECTIVE_LEARNING_GAIN_VERIFIED) is reclassified as EXPLORATORY only; AMOCL Fresh-146 is designated a historical regression/diagnostic corpus."
+  },
+  "a4_runtime_gate_reconciliation": {
+    "observed_fresh_gate_flag": true,
+    "observed_host_runtime_flag": null,
+    "observed_cycle3_runtime_verdict": "RUNTIME_NON_INFERIORITY_INCONCLUSIVE",
+    "observed_bg_cpu_max_pct": 77.96,
+    "root_cause": "run_amocl_cycle4_fresh_eval_and_consolidate.py:404-406 called evaluate_amocl_gates without passing max_host_cpu_pct, so runtime_non_inferiority=True reflected only single-shot search-wall p95 screening (117.612ms vs 141.427ms), NOT idle-host M4 CI95 qualification."
+  },
+  "a5_metric_timer_boundaries": {
+    "amocl_fresh_146_mp3_corrected": {
+      "Unified_V5_rel98_linear_noguard": {
+        "search_wall_p95_ms_wrongly_called_bundle_in_Q34": 117.612,
+        "actual_search_plus_scene3d_bundle_p95_ms": 178.478
+      },
+      "M0_deep_prereq": {
+        "search_wall_p95_ms": 141.427,
+        "actual_search_plus_scene3d_bundle_p95_ms": 205.015
+      }
+    },
+    "correction": "SGCCI strictly disaggregates 9 timers: first_plan_discovered_ms, first_plan_verified_ms, search_wall_ms, exact_verify_ms, graph_compile_ms, presentation_and_scene3d_ms, serialization_ms, complete_bundle_ms, and independent_replay_ms."
+  },
+  "a6_diversity_and_count_reconciliation": {
+    "reported_in_construction_quality_json": {
+      "positive_solved": 183,
+      "multiplan_cases": 104,
+      "alternative_plans_total": 200,
+      "plans_valid_total": 410
+    },
+    "reported_in_master_report_c0": {
+      "positive_solved": 206,
+      "multiplan_cases": 106,
+      "plans_valid_total": 410
+    },
+    "root_cause": "run_amocl_cycle3_quality_reuse_and_runtime.py:236 used `bool(sp.get('is_positive', not sp.get('expected_negative', True)))`. Across 240 agci_eval_* cases, 23 valid positive specs lacked both keys, so they were classified as expected_positive=False in pos_rows (yielding 206-23=183 solved, 106-2=104 multiplan) while plans_valid_total summed all 240 rows (=410).",
+    "missing_flag_cases_count": 23,
+    "sample_missing_flag_cases": [
+      {
+        "split": "agci_eval_representative",
+        "problem_id": "AGCI_EVREP_H1_00"
+      },
+      {
+        "split": "agci_eval_representative",
+        "problem_id": "AGCI_EVREP_H1_01"
+      },
+      {
+        "split": "agci_eval_representative",
+        "problem_id": "AGCI_EVREP_H2_00"
+      },
+      {
+        "split": "agci_eval_representative",
+        "problem_id": "AGCI_EVREP_H2_01"
+      },
+      {
+        "split": "agci_eval_representative",
+        "problem_id": "AGCI_EVREP_H3_00"
+      }
+    ]
+  },
+  "a7_learning_evidence_reconciliation": {
+    "stale_q_answers_vs_fresh_gate": "Q08/Q16/Q19 in FINAL_MASTER_REPORT.md still contained pre-run template wording ('tuong duong M0 / khong vuot gate') alongside Rel98=12.742 vs M0_deep=16.45 (-22.54%) and full_search=MULTI_OBJECTIVE_LEARNING_GAIN_VERIFIED (caused by static Vietnamese strings not updated dynamically for fresh PASS on Fresh-146 vs FAIL on DCP-140).",
+    "forgetting_scope": "AMOCL forgetting checks verified mathematical capability (0 lost plans/solved cases), NOT absence of learned-efficiency forgetting vs frozen comparators on meaningful cohorts.",
+    "stage_a_vs_stage_b_conflict": {
+      "reported_problem_level_top_op_conflict_rate": 1.0,
+      "methodological_nuance": "Problem-level disagreement between Stage A (Plan 1) and Stage B (Continuation) compares preferred operators across DIFFERENT search states/candidate sets (after Plan 1 solutions were already accepted), so 1.0 indicates stage-role complementarity across states, not direct same-state label contradiction."
+    }
+  },
+  "a8_maturity_terminology_correction": {
+    "historical_overclaim": "L5_PRODUCTION_QUALIFIED",
+    "corrected_taxonomy": {
+      "exact_arithmetic_and_bounds": "MATHEMATICALLY_VERIFIED_WITH_DOMAIN_BOUND",
+      "dynamic_planning_and_adaptive_m0": "OPT_IN_DEVELOPMENT_READY",
+      "ephemeral_proof_reuse": "OPT_IN_DEVELOPMENT_READY",
+      "model2_learned_policy": "RESEARCH_QUALIFIED_EXPLORATORY_V5_DEFAULT_PRESERVED",
+      "standalone_runtime_qualification": "INCONCLUSIVE_PENDING_IDLE_AND_LINUX",
+      "integrated_production_qualification": "NO"
+    }
+  },
+  "a9_resource_accounting_correction": {
+    "historical_defect": "AMOCL reported rss_after_mib=0.0 due to missing 64-bit argtypes/restype on ctypes.windll.kernel32.GetCurrentProcess/GetProcessMemoryInfo causing handle truncation on Windows 11 64-bit.",
+    "fixed_harness_verified": {
+      "passed": true,
+      "alloc_mib": 16,
+      "delta_working_set_mib": 16.008,
+      "before": {
+        "status": "OK",
+        "working_set_mib": 95.07,
+        "peak_working_set_mib": 2980.582,
+        "private_mib": 79.398
+      },
+      "after": {
+        "status": "OK",
+        "working_set_mib": 111.078,
+        "peak_working_set_mib": 2980.582,
+        "private_mib": 95.438
+      }
+    }
+  }
+}

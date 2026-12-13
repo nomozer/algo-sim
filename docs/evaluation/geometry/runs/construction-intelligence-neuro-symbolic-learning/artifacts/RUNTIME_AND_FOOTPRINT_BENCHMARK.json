@@ -1,0 +1,48 @@
+{
+  "schema_version": "cinsl-runtime-footprint-benchmark/1",
+  "campaign_id": "construction-intelligence-neuro-symbolic-learning",
+  "cold_load_ms": 2.332,
+  "warm_load_ms": 2.5265,
+  "latency_ms_25_sample": {
+    "Current_M0": {
+      "p50_ms": 21.1913,
+      "p95_ms": 47.2795,
+      "p99_ms": 188.8158,
+      "mean_ms": 26.412
+    },
+    "Rel98_Linear": {
+      "p50_ms": 19.9305,
+      "p95_ms": 47.4581,
+      "p99_ms": 187.032,
+      "mean_ms": 26.495
+    },
+    "Neural_Candidate": {
+      "p50_ms": 19.5681,
+      "p95_ms": 52.244,
+      "p99_ms": 192.7853,
+      "mean_ms": 26.835
+    }
+  },
+  "process_memory_before_kib": {
+    "working_set_kib": null,
+    "peak_working_set_kib": null,
+    "pagefile_kib": null
+  },
+  "process_memory_after_kib": {
+    "working_set_kib": null,
+    "peak_working_set_kib": null,
+    "pagefile_kib": null
+  },
+  "concurrent_8_workers": {
+    "cases": 8,
+    "exact_answer_match_vs_sequential": true,
+    "wall_ms": 357.7
+  },
+  "footprint": {
+    "neural_candidate_json_bytes": 59736,
+    "rel98_linear_json_bytes": 11124,
+    "v5_shipped_json_bytes": 35804,
+    "cinsl_working_dir_mib": 1.57,
+    "repo_drive_free_gib": 33.956
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "schema_version": "ss1-ss2-capability-delta/1",
+  "snapshot": {
+    "branch": "feat/geometry-model2-development",
+    "head_sha": "8a31f8b37de1233fee235f04e5524ac64139b9d0",
+    "backend_archive_sha256": "ed6f46f8888115ff84c2a0bda14386b94107015b5a8d23cff9c393d01f08d53a",
+    "read_only_snapshot_method": "git_archive_tempdir_no_worktree_writes",
+    "concurrent_ss2_worktree_dirty": true,
+    "default_search_engine": "optimized",
+    "qualified_engines_requested": [
+      "optimized",
+      "optimized-prereq",
+      "optimized-s2-prereq",
+      "optimized-deep-prereq",
+      "optimized-s2-deep-prereq",
+      "optimized-deep-prereq-certified"
+    ],
+    "advisor_mode": "trained_policy",
+    "trained_policy_cache_identity": "trained_policy|policy-guided-best-first/1|AXO_MODEL2_POLICY_SHA256=bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb|AXO_MODEL2_POLICY_BETA=0.5|AXO_MODEL2_POLICY_FIRST_PLAN_ONLY=1|AXO_MODEL2_POLICY_STALL_EXPANSIONS=24|AXO_MODEL2_POLICY_WARMUP_EXPANSIONS=0|AXO_MODEL2_POLICY_RESTART=1|AXO_MODEL2_POLICY_SHARE_OPERATOR_RESULTS=1",
+    "supported_goal_kinds_count": 30
+  },
+  "latest_committed_subject": "sgcci: fix archive verifier feature_names lookup on ConstructionPolicy.artifact",
+  "previous_snapshots": [
+    "4cfda1aad0024a55fccd887db88caf3fda908569",
+    "21d1b3547e897b8ed8c22fe98b3f47740fb7d766"
+  ],
+  "contracts": {
+    "typed_facts": "typed-fact-next/2",
+    "bridge": "typed-fact-next-bridge/2",
+    "fact_planner": "geometry-fact-planner/26",
+    "registry": "geometry-functions/33",
+    "exact_kernel": "geometry-function-engine/24",
+    "adapter": "hybrid-simulation-adapter/4",
+    "route_envelope": "hybrid-route-d-simulation/4",
+    "operator_contract_v2": "be5d09cbf387319c",
+    "cache_version": "166"
+  },
+  "source_receipts": {
+    "FINAL_MASTER_REPORT.md": {
+      "path": "docs/evaluation/geometry/runs/structural-generalization-confidence-aware-construction-intelligence/FINAL_MASTER_REPORT.md",
+      "sha256": "6f9213c3e6ac4f5aa21b8d7c57ec02c58de61f2cac85d73f755fbdfabb9937ba"
+    },
+    "FINAL_ADOPTION_AND_HANDOFF_DECISION.json": {
+      "path": "docs/evaluation/geometry/runs/structural-generalization-confidence-aware-construction-intelligence/FINAL_ADOPTION_AND_HANDOFF_DECISION.json",
+      "sha256": "c683810de4b7d2427eb7056dfa92fba4db0cb99ba7709967fe52e40cd9202675"
+    },
+    "AUTOMATED_GEOMETRY_AND_REGRESSION_VALIDATION.json": {
+      "path": "docs/evaluation/geometry/runs/structural-generalization-confidence-aware-construction-intelligence/AUTOMATED_GEOMETRY_AND_REGRESSION_VALIDATION.json",
+      "sha256": "e0c6113fe5e410748ef75f7680d417d913bbcb17996d1251d6857a94d72b726f"
+    },
+    "EXECUTION_TRACES.json": {
+      "path": "docs/evaluation/geometry/runs/structural-generalization-confidence-aware-construction-intelligence/EXECUTION_TRACES.json",
+      "sha256": "3e7076b74ba3ff68e2c3f25433fad3974c1b80aa805606327bf054090dd0dae3"
+    },
+    "manifests/sgcci_final_structural_manifest.json": {
+      "path": "docs/evaluation/geometry/runs/structural-generalization-confidence-aware-construction-intelligence/manifests/sgcci_final_structural_manifest.json",
+      "sha256": "ea0964ca813889d929e003917137500d1792ba6c82815e51e8d9ff076b27e41b"
+    }
+  },
+  "diff_from_previous": {
+    "4cfda1aad0024a55fccd887db88caf3fda908569": [
+      "backend/app/simulation/construction/planner.py",
+      "backend/app/simulation/construction/policy.py",
+      "backend/app/simulation/construction/presentation_adapter.py",
+      "backend/app/simulation/construction/verifier.py"
+    ],
+    "21d1b3547e897b8ed8c22fe98b3f47740fb7d766": [
+      "backend/app/simulation/construction/planner.py",
+      "backend/app/simulation/construction/policy.py",
+      "backend/app/simulation/construction/presentation_adapter.py",
+      "backend/app/simulation/construction/verifier.py"
+    ]
+  },
+  "shared_contract_delta": [],
+  "committed_wip_boundary": "Only Git objects were consumed. SS2 has uncommitted new-cycle intake tooling and evidence.",
+  "new_supported_types": {
+    "solid": [],
+    "premise": [],
+    "quantity": [],
+    "goal": [],
+    "operator": [],
+    "section": [],
+    "multi_solid": []
+  },
+  "verified_construction_research": {
+    "final_structural_holdout": {
+      "expected_positive": 120,
+      "positive_verified": 120,
+      "negative_safely_refused": 30,
+      "plans_verified_m0_deep": 236,
+      "executed_traces_verified": 14,
+      "external_h1": "NOT_MEASURED"
+    },
+    "depth_0_certified_rejection": {
+      "status": "VERIFIED_OPT_IN",
+      "negative_mean_expansions_before": 21.5,
+      "after": 0.7,
+      "near_boundary_false_refusals": 0
+    },
+    "verification_replay_cache": {
+      "status": "VERIFIED_RESEARCH",
+      "l2_hits_agci240": 1870,
+      "parity_mismatches": 0
+    },
+    "adaptive_selector_v2": "VERIFIED_OPT_IN",
+    "rel98": "VERIFIED_RESEARCH",
+    "v6": "EXPERIMENTAL_NO_REPRODUCIBLE_STRUCTURAL_LEARNING_GAIN",
+    "default_identity": "Adaptive V5 shipped, optimized",
+    "linux": "SS2_TARGET_PROFILE_NOT_MEASURED"
+  },
+  "capability_delta": [
+    {
+      "capability": "compound_hosted_sphere_measurements",
+      "previous_ss2": "Available through existing structured goals",
+      "current_ss2": "Both goals attach and agree on raw SS1 output",
+      "ss1_before": "PH4_27 SOURCE_OBJECT_MISMATCH",
+      "ss1_after": "SERVED",
+      "required_ss1_change": "Implemented a verified diagonal-bound altitude and shared sphere identity"
+    },
+    {
+      "capability": "construction_only_goals",
+      "previous_ss2": "Intersection and section witnesses available",
+      "current_ss2": "All four raw regressions attached with witnesses",
+      "ss1_before": "Historical EMPTY_ANSWERS misclassification",
+      "ss1_after": "Witness-aware scoring",
+      "required_ss1_change": "Preserve extraction and verify scene geometry/certificate"
+    },
+    {
+      "capability": "symbolic_volume_goal",
+      "previous_ss2": "GoalSpec supported",
+      "current_ss2": "P75_70 verified at structured boundary",
+      "ss1_before": "Raw V(solid) blocked",
+      "ss1_after": "Full phrasing verified; raw shorthand still blocked",
+      "required_ss1_change": "Coordinate Source Gate grammar with exact solid binding"
+    },
+    {
+      "capability": "grown_compositional_search",
+      "previous_ss2": "Could search deeper prerequisites",
+      "current_ss2": "Verified selector, novelty equivalence, replay reuse and certified negative efficiency",
+      "ss1_before": "Unsupported branches still fail closed",
+      "ss1_after": "No shared syntax expansion from planner changes",
+      "required_ss1_change": "Keep prompt and extraction evidence separate from search gains"
+    }
+  ],
+  "contracts_c1_to_c5": "WAITING_CONTRACT except supported existing branches listed in handoff"
+}

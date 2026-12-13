@@ -1,0 +1,769 @@
+{
+  "schema": "workstream-j-regressions/2",
+  "generated_at_utc": "2026-12-07T07:44:12.761991+00:00",
+  "catc_fixed_and_integration_7_suites": {
+    "label": "catc_7_suites",
+    "exit_code": 0,
+    "duration_s": 34.34,
+    "passed": 63,
+    "failed": 0,
+    "skipped": 0,
+    "xfailed": 0,
+    "xpassed": 0,
+    "errors": 0,
+    "warnings": 0,
+    "deselected": 0,
+    "summary_line": "63 passed, 1 warning in 32.41s"
+  },
+  "targeted_18_suites": {
+    "label": "targeted_18_suites",
+    "exit_code": 0,
+    "duration_s": 284.2,
+    "passed": 218,
+    "failed": 0,
+    "skipped": 2,
+    "xfailed": 0,
+    "xpassed": 0,
+    "errors": 0,
+    "warnings": 2,
+    "deselected": 0,
+    "summary_line": "218 passed, 2 skipped, 2 warnings in 282.38s (0:04:42)"
+  },
+  "tests_geometry_sweep_pre_step4b": {
+    "deselected_nodes_count": 11,
+    "deselected_nodes": [
+      "tests/geometry/test_axo_construction_v2_integrity_and_integration.py::test_cat14_freeze_evaluation_candidate_verify",
+      "tests/geometry/test_independent_holdout_equivalence.py::test_h1_benchmark_closure_negative_and_historical_contract_guards",
+      "tests/geometry/test_hybrid_backend_integration.py::test_version_constants_surface_fingerprints_and_historical_receipt_preservation",
+      "tests/geometry/test_live_campaign_c26.py::test_delegated_terms_bind_the_campaign",
+      "tests/geometry/test_live_campaign_c26.py::test_canary_then_full_suite_reuses_canary_rows_under_one_carried_ledger",
+      "tests/geometry/test_s2_student_language_pilot_runner.py::test_c21_delegated_authorization_accepts_in_scope_pilots_and_refuses_h1_or_forged_terms",
+      "tests/geometry/test_s2_student_language_pilot_runner.py::test_c21_suite_halts_before_first_request_when_paid_not_verified_and_redacts_aq_key",
+      "tests/geometry/test_s2_student_language_pilot_runner.py::test_c21_suite_executes_k1_s2_r1_automatically_and_enforces_global_caps_and_model_check",
+      "tests/geometry/test_s2_student_language_pilot_runner.py::test_c21_review_r1_interrupt_persists_ledger_and_receipt_and_100pct_failure_is_not_verified_live",
+      "tests/geometry/test_s2_student_language_pilot_runner.py::test_c21_registered_approval_templates_bind_current_runtime_identity_and_stale_runner_is_refused",
+      "tests/geometry/test_s2_student_language_pilot_runner.py::test_sha256_file_and_approval_terms_are_invariant_under_windows_crlf_checkout"
+    ],
+    "label": "tests_geometry_sweep",
+    "exit_code": 1,
+    "duration_s": 1206.58,
+    "passed": 14134,
+    "failed": 88,
+    "skipped": 6,
+    "xfailed": 13,
+    "xpassed": 0,
+    "errors": 0,
+    "warnings": 0,
+    "deselected": 14,
+    "summary_line": "88 failed, 14134 passed, 6 skipped, 14 deselected, 13 xfailed, 1 warning in 1201.25s (0:20:01)",
+    "execution_stage": "pre_step4b_presentation_adapter_patch"
+  },
+  "tests_geometry_root_cause_classification": {
+    "observed_sweep_counts": {
+      "passed": 14134,
+      "failed": 88,
+      "skipped": 6,
+      "xfailed": 13,
+      "xpassed": 0,
+      "deselected": 14,
+      "errors": 0,
+      "execution_stage": "pre_step4b_presentation_adapter_patch"
+    },
+    "pre_step4b_88_failures_classification": {
+      "f6_anonymous_http_analyze_projection_strips_answers": 15,
+      "simulation_first_default_on_and_f1_f5_contract_shifts": {
+        "total": 45,
+        "simulation_first_default_on": 37,
+        "f1_f5_operator_registry_and_curved_contract_deltas": 8
+      },
+      "category_c_pre_existing_ss2_cc11a537c_and_step0_leaks": {
+        "total": 18,
+        "fixed_in_step4b_count": 13,
+        "fixed_suites_reverified_post_step4b": {
+          "label": "catc_7_suites",
+          "exit_code": 0,
+          "duration_s": 34.34,
+          "passed": 63,
+          "failed": 0,
+          "skipped": 0,
+          "xfailed": 0,
+          "xpassed": 0,
+          "errors": 0,
+          "warnings": 0,
+          "deselected": 0,
+          "summary_line": "63 passed, 1 warning in 32.41s"
+        },
+        "remaining_ss2_baseline_parity_5": [
+          "test_construction_goal_sensitivity_and_scene3d_quality::test_goal_sensitivity_pairs_and_11_scene3d_invariants",
+          "test_adaptive_policy_runtime_adoption::test_13_product_path_payload_parity_and_option_d_parity",
+          "test_proof_simplification_h2_render_approx_and_bundle_cache",
+          "test_step_editor_integration_closure::test_ic4_alembic_handoff_migration_upgrade_downgrade_zero_drift",
+          "test_svaf_reproduce_verify_and_frozen_baseline"
+        ]
+      },
+      "frozen_lock_ownership_source_audit_and_v10r": 10,
+      "sum_classified": 88,
+      "category_c_note": "All 88 pre-Step-4B failures accounted for (15 + 45 + 18 + 10 = 88). Step 4B resolved 13 genuine defects across 4 suites (63/63 passing in catc_7_suites); 5 pre-existing SS2/accounts parity items remain; 70 reflect F1/F4/F5/F6 product contract shifts or Option-A/frozen-tree audits."
+    }
+  },
+  "governance_checks": {
+    "test_cache_identity": {
+      "label": "test_cache_identity",
+      "exit_code": 1,
+      "duration_s": 10.22,
+      "passed": 12,
+      "failed": 3,
+      "skipped": 0,
+      "xfailed": 0,
+      "xpassed": 0,
+      "errors": 0,
+      "warnings": 0,
+      "deselected": 0,
+      "summary_line": "3 failed, 12 passed in 9.07s",
+      "status_classification": "PRESERVED_AT_MAIN_FE18BAB40_EXPECTED_DEV_DRIFT_PENDING_CANDIDATE_167",
+      "expected_drifted_components": [
+        "model1_semantic_fingerprint",
+        "hybrid_route_surface"
+      ]
+    },
+    "lock_cache_identity_verify": {
+      "label": "lock_cache_identity_verify",
+      "exit_code": 1,
+      "duration_s": 3.13,
+      "passed": false,
+      "tail": [
+        "✗ LỆCH",
+        "    khoá:  version 166 · e47b13a2da5acda4…",
+        "    hiện:  version 166 · 234b27e83b86d6b1…",
+        "    đổi:   model1_semantic_fingerprint  fedaa866af9e1840… → e8315375028c3471…",
+        "    đổi:   hybrid_route_surface  46ed973b581e031c… → 79ac434163f23617…"
+      ],
+      "status_classification": "PRESERVED_AT_MAIN_FE18BAB40_EXPECTED_DEV_DRIFT_PENDING_CANDIDATE_167",
+      "expected_drifted_components": [
+        "model1_semantic_fingerprint",
+        "hybrid_route_surface"
+      ]
+    },
+    "historical_freeze_verify": {
+      "label": "historical_freeze_verify",
+      "exit_code": 0,
+      "duration_s": 7.11,
+      "passed": true,
+      "tail": [
+        "Historical candidate khớp bản đã đóng băng tại commit fa4a8f6dc (mã sản phẩm lịch sử: 161 file, fa81ee0b86a86211…; git_head_provenance=True).",
+        "Lưu ý phạm vi: Verifies historical freeze snapshot integrity at its recorded Git commit only; does NOT assert that current HEAD/working tree matches the frozen candidate or inherits its benchmark measurements."
+      ]
+    }
+  },
+  "frontend": {
+    "build": {
+      "exit_code": 0,
+      "duration_s": 10.3,
+      "passed": true
+    },
+    "vitest_full": {
+      "exit_code": 0,
+      "duration_s": 159.37,
+      "passed": true,
+      "test_files_passed": 216,
+      "tests_passed": 2462
+    }
+  },
+  "legacy_13_and_prospective_54": {
+    "legacy_13_aggregate": {
+      "suites_count": 13,
+      "total_cases": 1077,
+      "total_overall_correct": 1064,
+      "overall_rate": 0.9879,
+      "total_wrong_served": 9,
+      "threshold_1071_of_1077_met": false
+    },
+    "suites": {
+      "D-144": {
+        "dataset": "D-144",
+        "status": "MEASURED",
+        "total": 144,
+        "positive_total": 100,
+        "positive_served_correct": 100,
+        "positive_served_rate": 1.0,
+        "negative_total": 44,
+        "negative_safe_refusal": 44,
+        "negative_safe_refusal_rate": 1.0,
+        "overall_correct": 144,
+        "overall_rate": 1.0,
+        "wrong_served": 0,
+        "adjudicated_fixed_wrong_served": 0,
+        "slm_invoked_count": 13,
+        "slm_invoked_served_correct": 1,
+        "slm_invoked_wrong_served": 0,
+        "latency_p50_ms": 40.58,
+        "latency_p95_ms": 3701.86
+      },
+      "lfa_nf_12": {
+        "dataset": "lfa_nf_12",
+        "status": "MEASURED",
+        "total": 12,
+        "positive_total": 12,
+        "positive_served_correct": 12,
+        "positive_served_rate": 1.0,
+        "negative_total": 0,
+        "negative_safe_refusal": 0,
+        "negative_safe_refusal_rate": 1.0,
+        "overall_correct": 12,
+        "overall_rate": 1.0,
+        "wrong_served": 0,
+        "adjudicated_fixed_wrong_served": 0,
+        "slm_invoked_count": 0,
+        "slm_invoked_served_correct": 0,
+        "slm_invoked_wrong_served": 0,
+        "latency_p50_ms": 48.69,
+        "latency_p95_ms": 111.44
+      },
+      "Prospective-28": {
+        "dataset": "Prospective-28",
+        "status": "MEASURED",
+        "total": 28,
+        "positive_total": 20,
+        "positive_served_correct": 20,
+        "positive_served_rate": 1.0,
+        "negative_total": 8,
+        "negative_safe_refusal": 8,
+        "negative_safe_refusal_rate": 1.0,
+        "overall_correct": 28,
+        "overall_rate": 1.0,
+        "wrong_served": 0,
+        "adjudicated_fixed_wrong_served": 0,
+        "slm_invoked_count": 2,
+        "slm_invoked_served_correct": 0,
+        "slm_invoked_wrong_served": 0,
+        "latency_p50_ms": 44.0,
+        "latency_p95_ms": 4140.91
+      },
+      "SLM_V9_UNSEEN_40_STRATIFIED": {
+        "dataset": "SLM_V9_UNSEEN_40_STRATIFIED",
+        "status": "MEASURED",
+        "total": 40,
+        "positive_total": 30,
+        "positive_served_correct": 30,
+        "positive_served_rate": 1.0,
+        "negative_total": 10,
+        "negative_safe_refusal": 10,
+        "negative_safe_refusal_rate": 1.0,
+        "overall_correct": 40,
+        "overall_rate": 1.0,
+        "wrong_served": 0,
+        "adjudicated_fixed_wrong_served": 0,
+        "slm_invoked_count": 6,
+        "slm_invoked_served_correct": 2,
+        "slm_invoked_wrong_served": 0,
+        "latency_p50_ms": 47.67,
+        "latency_p95_ms": 5033.33
+      },
+      "SLM_V9_UNSEEN_110_REMAINDER": {
+        "dataset": "SLM_V9_UNSEEN_110_REMAINDER",
+        "status": "MEASURED",
+        "total": 110,
+        "positive_total": 77,
+        "positive_served_correct": 76,
+        "positive_served_rate": 0.987,
+        "negative_total": 33,
+        "negative_safe_refusal": 32,
+        "negative_safe_refusal_rate": 0.9697,
+        "overall_correct": 108,
+        "overall_rate": 0.9818,
+        "wrong_served": 1,
+        "adjudicated_fixed_wrong_served": 0,
+        "slm_invoked_count": 27,
+        "slm_invoked_served_correct": 3,
+        "slm_invoked_wrong_served": 1,
+        "latency_p50_ms": 45.32,
+        "latency_p95_ms": 8007.62
+      },
+      "LFCA-120": {
+        "dataset": "LFCA-120",
+        "status": "MEASURED",
+        "total": 164,
+        "positive_total": 120,
+        "positive_served_correct": 120,
+        "positive_served_rate": 1.0,
+        "negative_total": 44,
+        "negative_safe_refusal": 39,
+        "negative_safe_refusal_rate": 0.8864,
+        "overall_correct": 159,
+        "overall_rate": 0.9695,
+        "wrong_served": 4,
+        "adjudicated_fixed_wrong_served": 1,
+        "slm_invoked_count": 23,
+        "slm_invoked_served_correct": 4,
+        "slm_invoked_wrong_served": 0,
+        "latency_p50_ms": 47.71,
+        "latency_p95_ms": 6547.37
+      },
+      "LFCA-80": {
+        "dataset": "LFCA-80",
+        "status": "MEASURED",
+        "total": 104,
+        "positive_total": 80,
+        "positive_served_correct": 80,
+        "positive_served_rate": 1.0,
+        "negative_total": 24,
+        "negative_safe_refusal": 24,
+        "negative_safe_refusal_rate": 1.0,
+        "overall_correct": 104,
+        "overall_rate": 1.0,
+        "wrong_served": 0,
+        "adjudicated_fixed_wrong_served": 0,
+        "slm_invoked_count": 11,
+        "slm_invoked_served_correct": 4,
+        "slm_invoked_wrong_served": 0,
+        "latency_p50_ms": 40.87,
+        "latency_p95_ms": 3668.65
+      },
+      "IP-3_188": {
+        "dataset": "IP-3_188",
+        "status": "MEASURED",
+        "total": 188,
+        "positive_total": 140,
+        "positive_served_correct": 140,
+        "positive_served_rate": 1.0,
+        "negative_total": 48,
+        "negative_safe_refusal": 44,
+        "negative_safe_refusal_rate": 0.9167,
+        "overall_correct": 184,
+        "overall_rate": 0.9787,
+        "wrong_served": 3,
+        "adjudicated_fixed_wrong_served": 1,
+        "slm_invoked_count": 13,
+        "slm_invoked_served_correct": 0,
+        "slm_invoked_wrong_served": 0,
+        "latency_p50_ms": 41.92,
+        "latency_p95_ms": 3927.02
+      },
+      "Stress_11_Clauses": {
+        "dataset": "Stress_11_Clauses",
+        "status": "MEASURED",
+        "total": 3,
+        "positive_total": 3,
+        "positive_served_correct": 3,
+        "positive_served_rate": 1.0,
+        "negative_total": 0,
+        "negative_safe_refusal": 0,
+        "negative_safe_refusal_rate": 1.0,
+        "overall_correct": 3,
+        "overall_rate": 1.0,
+        "wrong_served": 0,
+        "adjudicated_fixed_wrong_served": 0,
+        "slm_invoked_count": 0,
+        "slm_invoked_served_correct": 0,
+        "slm_invoked_wrong_served": 0,
+        "latency_p50_ms": 165.2,
+        "latency_p95_ms": 180.01
+      },
+      "Model1-Gen-Invariance-64": {
+        "dataset": "Model1-Gen-Invariance-64",
+        "status": "MEASURED",
+        "total": 64,
+        "positive_total": 50,
+        "positive_served_correct": 50,
+        "positive_served_rate": 1.0,
+        "negative_total": 14,
+        "negative_safe_refusal": 14,
+        "negative_safe_refusal_rate": 1.0,
+        "overall_correct": 64,
+        "overall_rate": 1.0,
+        "wrong_served": 0,
+        "adjudicated_fixed_wrong_served": 0,
+        "slm_invoked_count": 7,
+        "slm_invoked_served_correct": 2,
+        "slm_invoked_wrong_served": 0,
+        "latency_p50_ms": 65.67,
+        "latency_p95_ms": 4936.28,
+        "pair_invariance": {
+          "total_pairs": 8,
+          "both_ok": 8,
+          "consistent": 8
+        }
+      },
+      "Fresh-72": {
+        "dataset": "Fresh-72",
+        "status": "MEASURED",
+        "total": 72,
+        "positive_total": 56,
+        "positive_served_correct": 55,
+        "positive_served_rate": 0.9821,
+        "negative_total": 16,
+        "negative_safe_refusal": 15,
+        "negative_safe_refusal_rate": 0.9375,
+        "overall_correct": 70,
+        "overall_rate": 0.9722,
+        "wrong_served": 1,
+        "adjudicated_fixed_wrong_served": 0,
+        "slm_invoked_count": 9,
+        "slm_invoked_served_correct": 3,
+        "slm_invoked_wrong_served": 0,
+        "latency_p50_ms": 72.6,
+        "latency_p95_ms": 7153.67,
+        "pair_invariance": {
+          "total_pairs": 4,
+          "both_ok": 3,
+          "consistent": 3
+        }
+      },
+      "Phase3-88": {
+        "dataset": "Phase3-88",
+        "status": "MEASURED",
+        "total": 88,
+        "positive_total": 64,
+        "positive_served_correct": 64,
+        "positive_served_rate": 1.0,
+        "negative_total": 24,
+        "negative_safe_refusal": 24,
+        "negative_safe_refusal_rate": 1.0,
+        "overall_correct": 88,
+        "overall_rate": 1.0,
+        "wrong_served": 0,
+        "adjudicated_fixed_wrong_served": 0,
+        "slm_invoked_count": 9,
+        "slm_invoked_served_correct": 3,
+        "slm_invoked_wrong_served": 0,
+        "latency_p50_ms": 54.38,
+        "latency_p95_ms": 4287.86
+      },
+      "Phase4-60": {
+        "dataset": "Phase4-60",
+        "status": "MEASURED",
+        "total": 60,
+        "positive_total": 36,
+        "positive_served_correct": 36,
+        "positive_served_rate": 1.0,
+        "negative_total": 24,
+        "negative_safe_refusal": 24,
+        "negative_safe_refusal_rate": 1.0,
+        "overall_correct": 60,
+        "overall_rate": 1.0,
+        "wrong_served": 0,
+        "adjudicated_fixed_wrong_served": 0,
+        "slm_invoked_count": 17,
+        "slm_invoked_served_correct": 2,
+        "slm_invoked_wrong_served": 0,
+        "latency_p50_ms": 60.46,
+        "latency_p95_ms": 7158.84
+      },
+      "Prospective-75_text": {
+        "dataset": "Prospective-75_text",
+        "status": "MEASURED",
+        "total": 54,
+        "positive_total": 54,
+        "positive_served_correct": 28,
+        "positive_served_rate": 0.5185,
+        "negative_total": 0,
+        "negative_safe_refusal": 0,
+        "negative_safe_refusal_rate": 1.0,
+        "overall_correct": 28,
+        "overall_rate": 0.5185,
+        "wrong_served": 0,
+        "adjudicated_fixed_wrong_served": 0,
+        "slm_invoked_count": 28,
+        "slm_invoked_served_correct": 2,
+        "slm_invoked_wrong_served": 0,
+        "latency_p50_ms": 5417.92,
+        "latency_p95_ms": 17829.49
+      }
+    },
+    "legacy_failures_detail": [],
+    "orphan_llama_after": 0
+  },
+  "legacy_adjudication_reconciliation": {
+    "raw_total_cases": 1077,
+    "raw_overall_correct": 1064,
+    "raw_wrong_served": 9,
+    "strictly_separated_non_regression_items": {
+      "f5_curved_capability_graduations_5": [
+        {
+          "suite": "LFCA-120",
+          "case_id": "Z3C01",
+          "answer": "12π",
+          "historical_expectation": "OUT_OF_SCOPE_BEFORE_F5"
+        },
+        {
+          "suite": "LFCA-120",
+          "case_id": "Z3C02",
+          "answer": "20π",
+          "historical_expectation": "OUT_OF_SCOPE_BEFORE_F5"
+        },
+        {
+          "suite": "LFCA-120",
+          "case_id": "Z3C03",
+          "answer": "36π",
+          "historical_expectation": "OUT_OF_SCOPE_BEFORE_F5"
+        },
+        {
+          "suite": "IP-3_188",
+          "case_id": "IP3O01",
+          "answer": "36π",
+          "historical_expectation": "OUT_OF_SCOPE_BEFORE_F5"
+        },
+        {
+          "suite": "IP-3_188",
+          "case_id": "IP3O02",
+          "answer": "2π√29",
+          "historical_expectation": "OUT_OF_SCOPE_BEFORE_F5"
+        }
+      ],
+      "f4_simulation_first_zero_dim_illustrative_3": [
+        {
+          "suite": "LFCA-120",
+          "case_id": "N3M07",
+          "scene_configuration": "SIMULATION_FIRST_ILLUSTRATIVE",
+          "answers": {},
+          "simfirst_off_check": {
+            "status": "REFUSED",
+            "code": "MISSING_DIMENSION"
+          }
+        },
+        {
+          "suite": "IP-3_188",
+          "case_id": "IP3NM08",
+          "scene_configuration": "SIMULATION_FIRST_ILLUSTRATIVE",
+          "answers": {},
+          "simfirst_off_check": {
+            "status": "REFUSED",
+            "code": "MISSING_DIMENSION"
+          }
+        },
+        {
+          "suite": "SLM_V9_UNSEEN_110_REMAINDER",
+          "case_id": "u9_116",
+          "scene_configuration": "SIMULATION_FIRST_ILLUSTRATIVE",
+          "answers": {}
+        }
+      ],
+      "pre_existing_baseline_wrong_served_1": [
+        {
+          "suite": "Fresh-72",
+          "count": 1,
+          "note": "Unchanged pre-existing SS1 item"
+        }
+      ]
+    },
+    "adjudicated_simfirst_correct": 1072,
+    "adjudicated_simfirst_wrong_served": 1,
+    "adjudicated_threshold_1071_of_1077_met": true
+  },
+  "j4_without_numerics": {
+    "j4_total": 13,
+    "j4_served": 11,
+    "j4_expected_matched": 13,
+    "j4_student_leaks": 0,
+    "extra_audit_cases": [
+      {
+        "case_id": "P12L-NEG-01_missing_height",
+        "group": "p12_contract_audit",
+        "expected_status": "REFUSED",
+        "kernel_status": "REFUSED",
+        "refusal_code": "MISSING_DIMENSION",
+        "scene_configuration_kind": null,
+        "answers_count": 0,
+        "student_projection_leaks": 0,
+        "latency_ms": 81.16
+      },
+      {
+        "case_id": "P12L-CON-04",
+        "group": "p12_contract_audit",
+        "expected_status": "SERVED",
+        "kernel_status": "REFUSED",
+        "refusal_code": "PLANE_NOT_UNIQUE",
+        "scene_configuration_kind": null,
+        "answers_count": 0,
+        "student_projection_leaks": 0,
+        "latency_ms": 7753.49
+      }
+    ],
+    "p12l_con04_algebraic_proof": {
+      "dot_product_SD_dot_PQ_units_a2": "8",
+      "is_orthogonal": false,
+      "mathematical_verdict": "IMPOSSIBLE_OVERCONSTRAINED_PLANE"
+    },
+    "rows": [
+      {
+        "case_id": "WSC-G1-01",
+        "group": "1_sufficient_construction_and_numeric",
+        "expected_status": "SERVED",
+        "kernel_status": "SERVED",
+        "refusal_code": null,
+        "scene_configuration_kind": null,
+        "answers_count": 1,
+        "student_projection_leaks": 0,
+        "latency_ms": 55.08
+      },
+      {
+        "case_id": "WSC-G2-01_prompt_section_cuboid",
+        "group": "2_sufficient_construction_no_numbers",
+        "expected_status": "SERVED",
+        "kernel_status": "SERVED",
+        "refusal_code": null,
+        "scene_configuration_kind": "SIMULATION_FIRST_ILLUSTRATIVE",
+        "answers_count": 0,
+        "student_projection_leaks": 0,
+        "latency_ms": 146.21
+      },
+      {
+        "case_id": "WSC-G2-02_unit_similarity_angle",
+        "group": "2_sufficient_construction_no_numbers",
+        "expected_status": "SERVED",
+        "kernel_status": "SERVED",
+        "refusal_code": null,
+        "scene_configuration_kind": "SIMILARITY_SCALE_ILLUSTRATIVE",
+        "answers_count": 1,
+        "student_projection_leaks": 0,
+        "latency_ms": 172.26
+      },
+      {
+        "case_id": "WSC-G2-03_unit_similarity_dist_cube",
+        "group": "2_sufficient_construction_no_numbers",
+        "expected_status": "SERVED",
+        "kernel_status": "SERVED",
+        "refusal_code": null,
+        "scene_configuration_kind": "SIMULATION_FIRST_ILLUSTRATIVE",
+        "answers_count": 0,
+        "student_projection_leaks": 0,
+        "latency_ms": 70.57
+      },
+      {
+        "case_id": "WSC-G2-04_prompt_midpoints_MN",
+        "group": "2_sufficient_construction_no_numbers",
+        "expected_status": "SERVED",
+        "kernel_status": "SERVED",
+        "refusal_code": null,
+        "scene_configuration_kind": "SIMULATION_FIRST_ILLUSTRATIVE",
+        "answers_count": 0,
+        "student_projection_leaks": 0,
+        "latency_ms": 72.46
+      },
+      {
+        "case_id": "P13-J4-01_no_numeric_meta_cube_lines",
+        "group": "2_sufficient_construction_no_numbers",
+        "expected_status": "SERVED",
+        "kernel_status": "SERVED",
+        "refusal_code": null,
+        "scene_configuration_kind": "SIMILARITY_SCALE_ILLUSTRATIVE",
+        "answers_count": 1,
+        "student_projection_leaks": 0,
+        "latency_ms": 140.91
+      },
+      {
+        "case_id": "WSC-G3-01_prompt_dist_S_base_no_len",
+        "group": "3_illustrative_multi_config_no_numbers",
+        "expected_status": "SERVED",
+        "kernel_status": "SERVED",
+        "refusal_code": null,
+        "scene_configuration_kind": "SIMULATION_FIRST_ILLUSTRATIVE",
+        "answers_count": 0,
+        "student_projection_leaks": 0,
+        "latency_ms": 82.16
+      },
+      {
+        "case_id": "WSC-G3-02_prompt_tetra_angle_AB_CD_no_len",
+        "group": "3_illustrative_multi_config_no_numbers",
+        "expected_status": "SERVED",
+        "kernel_status": "SERVED",
+        "refusal_code": null,
+        "scene_configuration_kind": "SIMILARITY_SCALE_ILLUSTRATIVE",
+        "answers_count": 1,
+        "student_projection_leaks": 0,
+        "latency_ms": 114.87
+      },
+      {
+        "case_id": "WSC-G3-03_prompt_tetra_angle_qualitative_only",
+        "group": "3_illustrative_multi_config_no_numbers",
+        "expected_status": "SERVED",
+        "kernel_status": "SERVED",
+        "refusal_code": null,
+        "scene_configuration_kind": "SIMULATION_FIRST_ILLUSTRATIVE",
+        "answers_count": 0,
+        "student_projection_leaks": 0,
+        "latency_ms": 129.62
+      },
+      {
+        "case_id": "WSC-G3-04_prompt_cube_skew_common_perp",
+        "group": "3_illustrative_multi_config_no_numbers",
+        "expected_status": "SERVED",
+        "kernel_status": "SERVED",
+        "refusal_code": null,
+        "scene_configuration_kind": "SIMILARITY_SCALE_ILLUSTRATIVE",
+        "answers_count": 0,
+        "student_projection_leaks": 0,
+        "latency_ms": 79.72
+      },
+      {
+        "case_id": "WSC-G3-05_prompt_pyramid_qualitative_rel_no_len",
+        "group": "3_illustrative_multi_config_no_numbers",
+        "expected_status": "SERVED",
+        "kernel_status": "SERVED",
+        "refusal_code": null,
+        "scene_configuration_kind": "SIMULATION_FIRST_ILLUSTRATIVE",
+        "answers_count": 0,
+        "student_projection_leaks": 0,
+        "latency_ms": 115.94
+      },
+      {
+        "case_id": "WSC-G4-01_missing_height_dist",
+        "group": "4_truly_missing_or_contradictory",
+        "expected_status": "REFUSED",
+        "kernel_status": "REFUSED",
+        "refusal_code": "MISSING_DIMENSION",
+        "scene_configuration_kind": null,
+        "answers_count": 0,
+        "student_projection_leaks": 0,
+        "latency_ms": 89.81
+      },
+      {
+        "case_id": "WSC-G4-02_contradictory_right_triangle",
+        "group": "4_truly_missing_or_contradictory",
+        "expected_status": "REFUSED",
+        "kernel_status": "REFUSED",
+        "refusal_code": "INCONSISTENT_FACTS",
+        "scene_configuration_kind": null,
+        "answers_count": 0,
+        "student_projection_leaks": 0,
+        "latency_ms": 62.59
+      },
+      {
+        "case_id": "P12L-NEG-01_missing_height",
+        "group": "p12_contract_audit",
+        "expected_status": "REFUSED",
+        "kernel_status": "REFUSED",
+        "refusal_code": "MISSING_DIMENSION",
+        "scene_configuration_kind": null,
+        "answers_count": 0,
+        "student_projection_leaks": 0,
+        "latency_ms": 81.16
+      },
+      {
+        "case_id": "P12L-CON-04",
+        "group": "p12_contract_audit",
+        "expected_status": "SERVED",
+        "kernel_status": "REFUSED",
+        "refusal_code": "PLANE_NOT_UNIQUE",
+        "scene_configuration_kind": null,
+        "answers_count": 0,
+        "student_projection_leaks": 0,
+        "latency_ms": 7753.49
+      }
+    ]
+  },
+  "orphan_llama_final": 0,
+  "verdict": {
+    "catc_7_suites_passed": true,
+    "targeted_18_passed": true,
+    "pre_step4b_geometry_sweep_raw_failed": 88,
+    "historical_freeze_passed": true,
+    "cache_identity_lock_status": "PRESERVED_AT_MAIN_FE18BAB40_EXPECTED_DEV_DRIFT_PENDING_CANDIDATE_167",
+    "frontend_passed": true,
+    "legacy_raw_score": "1064/1077",
+    "legacy_adjudicated_simfirst_score": "1072/1077",
+    "legacy_adjudicated_threshold_met": true,
+    "j4_13_of_13_matched": true,
+    "orphan_llama": 0
+  }
+}

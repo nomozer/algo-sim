@@ -1,0 +1,228 @@
+{
+  "schema": "p12-storage-lifecycle-audit/1",
+  "manifest_registry_revision": 7,
+  "manifest_protected_untouched": [
+    "MODEL-STORAGE-01 (<AXO_SLM> base/models/active_model.json)",
+    "SS1-01..SS1-04 (2026-12-04/05 DENY manifest assets)",
+    "SS2-OUTPUT-DEST & SS2-ARCHIVES",
+    "EVIDENCE-01 & OCR-WT02-ASSETS & EVAL-DOCS",
+    "MANAGED-TEMP/wt-product-completion (owned by active session 3ba1bc28)"
+  ],
+  "classification_summary": {
+    "ACTIVE": [
+      "WT-03 SS1 worktree",
+      "AxoP11R2Mixed-Q5_K_M.gguf",
+      "active_model.json"
+    ],
+    "PROTECTED": [
+      "WT-MAIN",
+      "WT-01 (SS2)",
+      "AxoV9",
+      "AxoV10-R",
+      "Candidate 166 lock",
+      "SS1-01..04",
+      "H-1"
+    ],
+    "RESEARCH_COMPARATOR": [
+      "AxoCompactRefs (P9 r1 GGUF + best adapter)",
+      "AxoP10R2Full (P10 Q4)",
+      "AxoP10R2Same83",
+      "AxoP11R2Mixed-Q4_K_M"
+    ],
+    "REUSABLE": [
+      "AxoP11R2Mixed best/ adapter",
+      "P10/P11 datasets"
+    ],
+    "REGENERABLE": [
+      "P9 learned-refs/merged_hf"
+    ],
+    "SAFE_DELETE": [
+      "Obsolete trainer_state.pt optimizer dumps",
+      "P9 epoch_1 non-best",
+      "tmp_gbnf_smoke",
+      "transient __pycache__ / scratch"
+    ],
+    "UNKNOWN": [
+      "None touched"
+    ]
+  },
+  "reclaimed_items": [
+    {
+      "id": "REC-01_p9_merged_hf_fp16",
+      "path": "<AXO_STORAGE>/research/SS1/semantic-representation-20261206/learned-refs/merged_hf",
+      "class": "REGENERABLE",
+      "bytes": 1203564119,
+      "mib": 1147.81,
+      "action": "DELETED",
+      "reason": "Unregistered post-2026-12-05 intermediate FP16 merge (~1.12 GiB); reproducible from base_hf + AxoCompactRefs best/ adapter; P9 GGUF & best adapter preserved."
+    },
+    {
+      "id": "REC-02_p9_adapter_root_trainer_state",
+      "path": "<AXO_STORAGE>/research/SS1/semantic-representation-20261206/learned-refs/adapter/trainer_state.pt",
+      "class": "SAFE_DELETE",
+      "bytes": 81084580,
+      "mib": 77.33,
+      "action": "DELETED",
+      "reason": "Completed Phase 9 optimizer state (~77 MiB), not needed for inference or best LoRA reproducibility."
+    },
+    {
+      "id": "REC-03_p9_adapter_epoch_1_nonbest",
+      "path": "<AXO_STORAGE>/research/SS1/semantic-representation-20261206/learned-refs/adapter/epoch_1",
+      "class": "SAFE_DELETE",
+      "bytes": 121513195,
+      "mib": 115.88,
+      "action": "DELETED",
+      "reason": "Non-selected Epoch 1 checkpoint/optimizer state (~116 MiB); Epoch 2/best preserved."
+    },
+    {
+      "id": "REC-04_p9_adapter_epoch2_trainer_state",
+      "path": "<AXO_STORAGE>/research/SS1/semantic-representation-20261206/learned-refs/adapter/epoch_2/trainer_state.pt",
+      "class": "SAFE_DELETE",
+      "bytes": 81084580,
+      "mib": 77.33,
+      "action": "DELETED",
+      "reason": "Obsolete optimizer state (~77 MiB) alongside identical best/adapter_model.safetensors."
+    },
+    {
+      "id": "REC-05_p9_adapter_best_trainer_state",
+      "path": "<AXO_STORAGE>/research/SS1/semantic-representation-20261206/learned-refs/adapter/best/trainer_state.pt",
+      "class": "SAFE_DELETE",
+      "bytes": 81084580,
+      "mib": 77.33,
+      "action": "DELETED",
+      "reason": "Obsolete optimizer state (~77 MiB); best/adapter_model.safetensors & training logs preserved."
+    },
+    {
+      "id": "REC-06_p11_adapter_trainer_state",
+      "path": "<AXO_STORAGE>/research/SS1/semantic-reliability-hybrid-20261206/adapters/p11-r2-mixed/adapter/trainer_state.pt",
+      "class": "SAFE_DELETE",
+      "bytes": 81089572,
+      "mib": 77.33,
+      "action": "DELETED",
+      "reason": "Completed Phase 11 Run 1 optimizer state (~77 MiB); best/adapter_model.safetensors preserved."
+    },
+    {
+      "id": "REC-07_p10_tmp_gbnf_smoke",
+      "path": "<AXO_STORAGE>/research/SS1/semantic-learning-generalization-20261206/tmp_gbnf_smoke",
+      "class": "SAFE_DELETE",
+      "bytes": 0,
+      "mib": 0.0,
+      "action": "DELETED",
+      "reason": "Completed temporary GBNF smoke dir."
+    }
+  ],
+  "total_reclaimed_bytes": 1649420626,
+  "total_reclaimed_gib": 1.536,
+  "disk_free_before_gib": {
+    "C:": 42.298,
+    "D:": 33.166
+  },
+  "disk_free_after_phase1_gib": {
+    "C:": 42.297,
+    "D:": 34.702
+  },
+  "preserved_comparators_verified": {
+    "AxoV9_Q4_K_M": {
+      "path": "<AXO_SLM>/models/qwen3-0.6b-axo-v9-q4_k_m/Qwen3-0.6B-AxoV9-Q4_K_M.gguf",
+      "class": "PROTECTED",
+      "sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+      "post_sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35"
+    },
+    "AxoV10R_Q4_K_M": {
+      "path": "<AXO_SLM>/models/qwen3-0.6b-axo-v10r-q4_k_m/Qwen3-0.6B-AxoV10R-Q4_K_M.gguf",
+      "class": "PROTECTED",
+      "sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844",
+      "post_sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844"
+    },
+    "AxoCompactRefs_P9_r1_Q4_K_M": {
+      "path": "<AXO_STORAGE>/research/SS1/semantic-representation-20261206/learned-refs/model/AxoCompactRefs-Q4_K_M.gguf",
+      "class": "RESEARCH_COMPARATOR",
+      "sha256": "871f64109f9ff55d1958f7c1e845458a0f29fda2af902cdcc1a972b1086189f1",
+      "post_sha256": "871f64109f9ff55d1958f7c1e845458a0f29fda2af902cdcc1a972b1086189f1"
+    },
+    "AxoCompactRefs_P9_r1_best_adapter": {
+      "path": "<AXO_STORAGE>/research/SS1/semantic-representation-20261206/learned-refs/adapter/best/adapter_model.safetensors",
+      "class": "RESEARCH_COMPARATOR",
+      "sha256": "24ce2a67c84b77c6daf5e1310a5cce2c3444b0f068957e5ec14ab3435b431b58",
+      "post_sha256": "24ce2a67c84b77c6daf5e1310a5cce2c3444b0f068957e5ec14ab3435b431b58"
+    },
+    "AxoP10R2Full_Q4_K_M": {
+      "path": "<AXO_STORAGE>/research/SS1/semantic-learning-generalization-20261206/p10-r2-full/model/AxoP10R2Full-Q4_K_M.gguf",
+      "class": "RESEARCH_COMPARATOR",
+      "sha256": "aa02414800a4667574a965c8302a7af31cf84521ec2c7f3ddeb67740b0d228d6",
+      "post_sha256": "aa02414800a4667574a965c8302a7af31cf84521ec2c7f3ddeb67740b0d228d6"
+    },
+    "AxoP10R2Same83_Q4_K_M": {
+      "path": "<AXO_STORAGE>/research/SS1/semantic-learning-generalization-20261206/ablation-same83/model/AxoP10R2Same83-Q4_K_M.gguf",
+      "class": "RESEARCH_COMPARATOR",
+      "sha256": "1dc58f46ffea9975f9fa4ea9b81046f8e8c2cffdf786d095233f1d33cfe606ec",
+      "post_sha256": "1dc58f46ffea9975f9fa4ea9b81046f8e8c2cffdf786d095233f1d33cfe606ec"
+    },
+    "AxoP11R2Mixed_Q5_K_M": {
+      "path": "<AXO_SLM>/experimental/p11-20261206/models/p11-r2-mixed/p11-r2-mixed-q5_k_m/AxoP11R2Mixed-Q5_K_M.gguf",
+      "class": "ACTIVE",
+      "sha256": "c8fdc5b7c70d67228af939cfd9545ff439efcd7dc058b798d256e10b73bd4583",
+      "post_sha256": "c8fdc5b7c70d67228af939cfd9545ff439efcd7dc058b798d256e10b73bd4583"
+    },
+    "AxoP11R2Mixed_Q4_K_M": {
+      "path": "<AXO_SLM>/experimental/p11-20261206/models/p11-r2-mixed/p11-r2-mixed-q4_k_m/AxoP11R2Mixed-Q4_K_M.gguf",
+      "class": "RESEARCH_COMPARATOR",
+      "sha256": "080b93986f4d1291fd305c477fac813a9092671c9b40bb4f58bd9caed616bb75",
+      "post_sha256": "080b93986f4d1291fd305c477fac813a9092671c9b40bb4f58bd9caed616bb75"
+    },
+    "AxoP11R2Mixed_best_adapter": {
+      "path": "<AXO_STORAGE>/research/SS1/semantic-reliability-hybrid-20261206/adapters/p11-r2-mixed/adapter/best/adapter_model.safetensors",
+      "class": "REUSABLE",
+      "sha256": "62910f30f59a709a270dfd2474ede556f990e69dac471959ec4eaf271350cebd",
+      "post_sha256": "62910f30f59a709a270dfd2474ede556f990e69dac471959ec4eaf271350cebd"
+    }
+  },
+  "post_phase12_final_check": {
+    "checked_at_utc": "2026-12-06T17:45:04.778629+00:00",
+    "scratch_cleaned": true,
+    "disk_free_final_gib": {
+      "C:": 42.21,
+      "D:": 34.68
+    },
+    "d_free_meets_10gib_floor": true,
+    "all_9_preserved_sha256_intact": true,
+    "reverified_9_models": {
+      "AxoV9_Q4_K_M": {
+        "sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+        "matches_baseline": true
+      },
+      "AxoV10R_Q4_K_M": {
+        "sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844",
+        "matches_baseline": true
+      },
+      "AxoCompactRefs_P9_r1_Q4_K_M": {
+        "sha256": "871f64109f9ff55d1958f7c1e845458a0f29fda2af902cdcc1a972b1086189f1",
+        "matches_baseline": true
+      },
+      "AxoCompactRefs_P9_r1_best_adapter": {
+        "sha256": "24ce2a67c84b77c6daf5e1310a5cce2c3444b0f068957e5ec14ab3435b431b58",
+        "matches_baseline": true
+      },
+      "AxoP10R2Full_Q4_K_M": {
+        "sha256": "aa02414800a4667574a965c8302a7af31cf84521ec2c7f3ddeb67740b0d228d6",
+        "matches_baseline": true
+      },
+      "AxoP10R2Same83_Q4_K_M": {
+        "sha256": "1dc58f46ffea9975f9fa4ea9b81046f8e8c2cffdf786d095233f1d33cfe606ec",
+        "matches_baseline": true
+      },
+      "AxoP11R2Mixed_Q5_K_M": {
+        "sha256": "c8fdc5b7c70d67228af939cfd9545ff439efcd7dc058b798d256e10b73bd4583",
+        "matches_baseline": true
+      },
+      "AxoP11R2Mixed_Q4_K_M": {
+        "sha256": "080b93986f4d1291fd305c477fac813a9092671c9b40bb4f58bd9caed616bb75",
+        "matches_baseline": true
+      },
+      "AxoP11R2Mixed_best_adapter": {
+        "sha256": "62910f30f59a709a270dfd2474ede556f990e69dac471959ec4eaf271350cebd",
+        "matches_baseline": true
+      }
+    }
+  }
+}

@@ -155,15 +155,30 @@ def test_local_parser_detects_ambiguous_and_out_of_scope_inputs_deterministicall
     assert res_oos.reason_code == "GATE_OUT_OF_SCOPE"
 
 
-def test_local_parser_benchmark_corpora_zero_ai_zero_wrong_served():
+def test_local_parser_benchmark_corpora_zero_ai_zero_wrong_served(monkeypatch: pytest.MonkeyPatch):
     """Verify that `parse_geometry_problem_locally` + `run_typed_fact_next_v2_route` solves all supported cases
     in `K-1` (16/16), `R-1` (18/18), and `S-2` (36/36) with 0 AI calls and 0 wrong served."""
     from pathlib import Path
     import json
+    from app.ai.local_geometry_parser import clear_local_geometry_parser_cache
 
     repo_root = Path(__file__).resolve().parents[3]
     c26_dir = repo_root / "docs" / "evaluation" / "geometry" / "runs" / "hybrid-live-extraction-retest" / "full"
 
+    # Under default Simulation-First ("on"), pure qualitative S2-C-C06 never fabricates scalar answers
+    s2_rows = [
+        obj
+        for line in (c26_dir / "s2-live.jsonl").read_text(encoding="utf-8").splitlines()
+        if line.strip() and (obj := json.loads(line)).get("type") == "row"
+    ]
+    c06 = next(r for r in s2_rows if r["case_id"] == "S2-C-C06_square_without_side")
+    p_c06 = parse_geometry_problem_locally(c06["raw_extraction"]["problem_text"])
+    if p_c06.status == LOCAL_PARSE_COMPLETE and p_c06.payload is not None:
+        r_c06 = run_typed_fact_next_v2_route(p_c06.payload)
+        assert r_c06.status != "SERVED" or r_c06.answers == {}
+
+    monkeypatch.setenv("AXO_SIMULATION_FIRST_MODE", "off")
+    clear_local_geometry_parser_cache()
     for fname, expected_total in (
         ("k1-live.jsonl", 16),
         ("r1-live.jsonl", 18),

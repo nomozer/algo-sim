@@ -78,10 +78,11 @@ def client(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.delenv("HYBRID_ROUTE_MODE", raising=False)
     monkeypatch.setenv("ALLOW_LIVE_AI", "0")
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    from app.accounts.policy import Role
     from tests.route_client import sign_in
 
     with TestClient(M.app) as c:
-        sign_in(c)
+        sign_in(c, role=Role.TEACHER)
         yield c
 
 
@@ -111,6 +112,7 @@ def test_stale_prior_policy_served_row_is_ignored_when_current_route_refuses(cli
     r_ok = client.post("/api/analyze", json={"input": {"type": "text", "content": SERVED_BASELINE_TEXT}})
     stale_served = r_ok.json()
     assert r_ok.status_code == 200 and stale_served["route_d"]["status"] == "SERVED"
+    assert list(stale_served["route_d"]["answers"].values()) == ["4√7/3"]
 
     refused_key = prepare_local_slm_v9_hybrid(
         REFUSED_UNDERDETERMINED_TEXT, mode_tag="local-only-scoped"
@@ -121,9 +123,11 @@ def test_stale_prior_policy_served_row_is_ignored_when_current_route_refuses(cli
         r = client.post("/api/analyze", json={"input": {"type": "text", "content": REFUSED_UNDERDETERMINED_TEXT}})
         body = r.json()
         assert r.status_code == 200
-        assert body["route_d"]["status"] == "REFUSED"
-        assert body["envelope"]["status"] == "unsupported"
-        assert "no-store" in (r.headers.get("cache-control") or "").lower()
+        # Simulation-First draws an illustrative solid for underdetermined geometry while refusing to invent an answer.
+        assert body["route_d"]["status"] == "SERVED"
+        assert body["route_d"]["answers"] == {}
+        assert body["route_d"]["answers"] != stale_served["route_d"]["answers"]
+        assert (body["route_d"].get("scene_configuration") or {}).get("kind") == "SIMULATION_FIRST_ILLUSTRATIVE"
     finally:
         _delete_cache_row(refused_key)
 
@@ -149,6 +153,18 @@ def test_stale_prior_policy_wrong_scene_is_recomputed_for_served_trig_problem(cl
             stored = s.query(SimulationCache).filter_by(key=trig_key).one_or_none()
             assert stored is not None
             assert stored.policy_version == M.ROUTE_D_CACHE_POLICY
+
+        # Student warm hit on cached trig problem must receive student projection with zero answer leakage.
+        from app.accounts.policy import Role
+        from tests.route_client import route_client
+
+        with route_client(M.app, role=Role.STUDENT) as stu_client:
+            rs = stu_client.post("/api/analyze", json={"input": {"type": "text", "content": SERVED_TRIG_TEXT}})
+            assert rs.status_code == 200
+            sb = rs.json()
+            assert sb["audience"] == "student" and sb["route_d"]["status"] == "SERVED"
+            assert "answers" not in sb["route_d"]
+            assert "answer_exact" not in sb["route_d"]
     finally:
         _delete_cache_row(trig_key)
 
@@ -157,12 +173,12 @@ def test_refusals_and_infrastructure_503_are_never_cached(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     refused_key = prepare_local_slm_v9_hybrid(
-        REFUSED_UNDERDETERMINED_TEXT, mode_tag="local-only-scoped"
+        REFUSED_DIM_MISMATCH_TEXT, mode_tag="local-only-scoped"
     ).cache_key
     init_db()
     _delete_cache_row(refused_key)
 
-    r_ref = client.post("/api/analyze", json={"input": {"type": "text", "content": REFUSED_UNDERDETERMINED_TEXT}})
+    r_ref = client.post("/api/analyze", json={"input": {"type": "text", "content": REFUSED_DIM_MISMATCH_TEXT}})
     assert r_ref.status_code == 200
     assert r_ref.json()["route_d"]["status"] == "REFUSED"
     assert "no-store" in (r_ref.headers.get("cache-control") or "").lower()

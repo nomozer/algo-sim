@@ -751,6 +751,43 @@ class TestIntegratedCandidateLineageAndIsolation:
         "backend/app/simulation/construction/policy.py",
         "backend/app/simulation/construction/presentation_adapter.py",
     ]
+    RELEASE_GATE_CLOSURE_C167_CORE_CHANGES = [
+        "backend/app/ai/adapter4_route.py",
+        "backend/app/ai/function_route.py",
+        "backend/app/ai/hybrid_preview.py",
+        "backend/app/ai/local_clause_refs_wire.py",
+        "backend/app/ai/local_failure_diagnostics.py",
+        "backend/app/ai/local_semantic_wire.py",
+        "backend/app/ai/response_projection.py",
+        "backend/app/simulation/construction/educational_presentation.py",
+        "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-ms-v1-candidate.json",
+        "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-rel98-neural-candidate.json",
+        "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-unified-rel98-candidate.json",
+        "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-v6-candidate.json",
+        "backend/app/simulation/construction/prerequisites.py",
+        "backend/app/simulation/construction/research_contracts_c1_c5.py",
+        "backend/app/simulation/construction/router.py",
+        "backend/app/simulation/construction/vacl/__init__.py",
+        "backend/app/simulation/construction/vacl/curator.py",
+        "backend/app/simulation/construction/vacl/edit_bridge.py",
+        "backend/app/simulation/construction/vacl/evaluator.py",
+        "backend/app/simulation/construction/vacl/orchestrator.py",
+        "backend/app/simulation/construction/vacl/preference_bridge.py",
+        "backend/app/simulation/construction/vacl/registry.py",
+        "backend/app/simulation/construction/vacl/schema.py",
+        "backend/app/simulation/construction/vacl/trainer.py",
+        "backend/app/simulation/geometry/radical.py",
+        "backend/app/simulation/geometry_functions/construction_continuity.py",
+        "backend/app/simulation/geometry_functions/feedback_dataset.py",
+        "backend/app/simulation/geometry_functions/planner.py",
+        "backend/app/simulation/geometry_functions/step_editor.py",
+        "backend/app/simulation/geometry_functions/typed_fact_next.py",
+        "backend/app/simulation/geometry_functions/typed_fact_next_bridge.py",
+        "frontend/src/simulations/domains/semantic/index.ts",
+    ]
+    FINAL_INTEGRATION_C168_CORE_CHANGES = [
+        "backend/app/simulation/semantic_program/display_names.py",
+    ]
     RUN_LOGS = (
         ROOT
         / "docs"
@@ -769,6 +806,26 @@ class TestIntegratedCandidateLineageAndIsolation:
         / "candidate-166-freeze-final-release-gate"
         / "archive"
         / "prior-EVALUATION_CANDIDATE-165.json"
+    )
+    C166_ARCHIVE = (
+        ROOT
+        / "docs"
+        / "evaluation"
+        / "geometry"
+        / "runs"
+        / "release-gate-closure-candidate-167"
+        / "archive"
+        / "prior-EVALUATION_CANDIDATE-166.json"
+    )
+    C167_ARCHIVE = (
+        ROOT
+        / "docs"
+        / "evaluation"
+        / "geometry"
+        / "runs"
+        / "final-integration-construction-quality-qualification"
+        / "archive"
+        / "prior-EVALUATION_CANDIDATE-167.json"
     )
 
     def test_preserved_historical_4978ac01f_archive_is_byte_identical_and_verifies(self, tmp_path):
@@ -812,12 +869,14 @@ class TestIntegratedCandidateLineageAndIsolation:
         # 164 = coordinated-geometry-integration-learnable-policy (Session 1+2 merge, Phase D soundness, Model 2 V5 pin);
         # 165 = local-native-finalization-learned-policy-adoption (Gemini removed, Step 21 Arm_C_Runtime_Adaptive_V5 default);
         # 166 = candidate-166-freeze-final-release-gate (integrated C165 + main d5db916eb, worker isolation & sharing/observability).
-        assert manifest["cache_version"] == CACHE_VERSION == "166"
+        # 167 = release-gate-closure-candidate-167 (SS1 P11 wire r2, SS2 CINSL/SPIQ/GDCFQ presentation + method dedup, D2 SQL & sharing fixes).
+        # 168 = final-integration-construction-quality-qualification (Product Security sync, sphere great-circle formation & C168 qualification).
+        assert manifest["cache_version"] == CACHE_VERSION == "168"
 
         pre_main = json.loads(self.INTEGRATED_PRE_MAIN_ARCHIVE.read_text(encoding="utf-8"))
         assert pre_main["cache_version"] == "159" and pre_main["commit_ngan"] == "82f065dcd"
         diff = fz.diff_measured_system_vs_commit(pre_main["commit"])
-        # Preserve Candidate 165's core changes plus main's audited RBAC & Phase D.2 runtime optimizations until Owner freezes the integrated candidate:
+        # Preserve integrated SS1 + SS2 + release-gate closure + C168 construction quality core changes:
         expected_core = (
             set(self.LOCAL_FIRST_CORE_CHANGES)
             | set(self.SEMANTIC_GROUNDING_CORE_CHANGES)
@@ -825,6 +884,8 @@ class TestIntegratedCandidateLineageAndIsolation:
             | set(self.LOCAL_NATIVE_DEFAULT_ADOPTION_CORE_CHANGES)
             | set(self.COORDINATED_INTEGRATION_CORE_CHANGES)
             | set(self.LOCAL_NATIVE_FINALIZATION_CORE_CHANGES)
+            | set(self.RELEASE_GATE_CLOSURE_C167_CORE_CHANGES)
+            | set(self.FINAL_INTEGRATION_C168_CORE_CHANGES)
             | {"backend/app/simulation/step_edit_router.py"}
         )
         assert set(diff["core_evaluation_changed"]) == expected_core
@@ -842,6 +903,26 @@ class TestIntegratedCandidateLineageAndIsolation:
             == "f8423d2a749ff48c671012ad7c38fefef973635c72d879f134032c5dd23cc31c"
         )
         assert c165_res["provenance_matches_head"] is True
+
+        c166_res = fz.verify_historical_candidate(self.C166_ARCHIVE, check_git_provenance=True)
+        assert c166_res["verdict"] == "PASS", c166_res
+        assert c166_res["recorded_commit"] == "fa4a8f6dc149917108472c3a13026ebc69abe935"
+        assert c166_res["actual_historical_so_file"] == 161
+        assert (
+            c166_res["actual_historical_tree_hash"]
+            == "fa81ee0b86a862116ab20b20b504431e2d14f71122106ce3cd704c2299c43b6a"
+        )
+        assert c166_res["provenance_matches_head"] is True
+
+        c167_res = fz.verify_historical_candidate(self.C167_ARCHIVE, check_git_provenance=True)
+        assert c167_res["verdict"] == "PASS", c167_res
+        assert c167_res["recorded_commit"] == "6686bf69c401adb44f23ec095872d20d897b2bd6"
+        assert c167_res["actual_historical_so_file"] == 185
+        assert (
+            c167_res["actual_historical_tree_hash"]
+            == "9521f544490d8454961adcd2dfcd4310ee34d470231e2d55373bb2b008419b19"
+        )
+        assert c167_res["provenance_matches_head"] is True
 
     def test_historical_approval_and_pending_or_forged_templates_refused_on_integrated_runtime(self, monkeypatch):
         from scripts import run_s2_student_language_pilot as R
@@ -892,7 +973,7 @@ class TestIntegratedCandidateLineageAndIsolation:
         spec.loader.exec_module(lock_mod)
 
         real_lock = json.loads(lock_mod.KHOA.read_text(encoding="utf-8"))
-        assert real_lock["cache_version"] == CACHE_VERSION == "166"  # 158 pre-merge, 159 integrated, 160 local-first, 161 grounding v4, 162 Stage 2 DC cutover, 163 local-native, 164 coordinated integration + V5 pin, 165 Gemini removal + Adaptive V5 default, 166 integrated release freeze
+        assert real_lock["cache_version"] == CACHE_VERSION == "168"  # 158 pre-merge, 159 integrated, 160 local-first, 161 grounding v4, 162 Stage 2 DC cutover, 163 local-native, 164 coordinated integration + V5 pin, 165 Gemini removal + Adaptive V5 default, 166 integrated release freeze, 167 release gate closure, 168 final integration & construction quality
         tampered = tmp_path / "tampered.lock.json"
         tampered.write_text(
             json.dumps({**real_lock, "semantic_environment_hash": "f" * 64}),
@@ -909,4 +990,143 @@ class TestIntegratedCandidateLineageAndIsolation:
                 sys.argv = old_argv
         finally:
             lock_mod.KHOA = old_lock_file
+
+
+def test_freeze_evaluation_candidate_cli_safety_and_prerequisites(tmp_path: Path):
+    """freeze_evaluation_candidate.py must require explicit mode flags and guard prerequisites before writing."""
+    import hashlib
+
+    freeze_script = ROOT / "backend" / "scripts" / "freeze_evaluation_candidate.py"
+    real_out = ROOT / "docs" / "evaluation" / "semantic-benchmark" / "EVALUATION_CANDIDATE.json"
+    real_before = hashlib.sha256(real_out.read_bytes()).hexdigest() if real_out.exists() else None
+
+    sentinel = tmp_path / "candidate.json"
+    sentinel_text = '{"sentinel": "do_not_overwrite"}\n'
+    sentinel.write_text(sentinel_text, encoding="utf-8")
+
+    # 1. Invalid, bare, help, and dry-run calls never mutate sentinel or real manifest
+    for argv, expected_rc in (
+        ([], 2),
+        (["--output", str(sentinel)], 2),
+        (["--help"], 0),
+        (["--unknown-flag"], 2),
+        (["--unknown-flag", "--output", str(sentinel)], 2),
+        (["--dry-run", "--output", str(sentinel)], 0),
+    ):
+        proc = subprocess.run(
+            [sys.executable, str(freeze_script), *argv],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            cwd=str(ROOT),
+        )
+        assert proc.returncode == expected_rc, f"argv={argv}: {proc.stdout}\n{proc.stderr}"
+        assert sentinel.read_text(encoding="utf-8") == sentinel_text
+
+    # 2. --dry-run --json emits structured snapshot cleanly without disk mutation
+    dry_json = subprocess.run(
+        [sys.executable, str(freeze_script), "--dry-run", "--json"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        cwd=str(ROOT),
+    )
+    assert dry_json.returncode == 0, dry_json.stderr
+    snap = json.loads(dry_json.stdout)
+    assert snap["cache_version"] == CACHE_VERSION
+    assert snap["measured_system"]["so_file"] > 0
+
+    # 3. Prerequisite refusal when cache lock or tree is non-compliant (isolated via helper)
+    fz = _freeze_module()
+    if fz._check_freeze_prerequisites(sentinel, allow_dirty=False, skip_cache_lock_check=True):
+        refused = subprocess.run(
+            [sys.executable, str(freeze_script), "--freeze", "--output", str(sentinel)],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            cwd=str(ROOT),
+        )
+        assert refused.returncode == 2
+        assert sentinel.read_text(encoding="utf-8") == sentinel_text
+
+    # 4. Atomic --freeze to isolated tmp output + --verify --manifest against it
+    fresh = tmp_path / "nested" / "EVALUATION_CANDIDATE.json"
+    froze = subprocess.run(
+        [
+            sys.executable,
+            str(freeze_script),
+            "--freeze",
+            "--allow-dirty",
+            "--skip-cache-lock-check",
+            "--output",
+            str(fresh),
+        ],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        cwd=str(ROOT),
+    )
+    assert froze.returncode == 0, froze.stdout + froze.stderr
+    assert fresh.is_file()
+
+    verified = subprocess.run(
+        [sys.executable, str(freeze_script), "--verify", "--manifest", str(fresh)],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        cwd=str(ROOT),
+    )
+    assert verified.returncode == 0, verified.stdout + verified.stderr
+
+    # Verify real EVALUATION_CANDIDATE.json remained byte-identical
+    if real_before is not None:
+        assert hashlib.sha256(real_out.read_bytes()).hexdigest() == real_before
+
+
+def test_experimental_candidate_identity_cli_safety(tmp_path: Path, monkeypatch):
+    """generate_experimental_candidate_identity.py must never treat --help or unknown flags as output filenames."""
+    import importlib.util
+
+    exp_script = ROOT / "backend" / "scripts" / "generate_experimental_candidate_identity.py"
+    for argv, expected_rc in (
+        ([], 2),
+        (["--output", str(tmp_path / "exp.json")], 2),
+        (["--help"], 0),
+        (["--bogus"], 2),
+    ):
+        proc = subprocess.run(
+            [sys.executable, str(exp_script), *argv],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            cwd=str(tmp_path),
+        )
+        assert proc.returncode == expected_rc, f"argv={argv}: {proc.stdout}\n{proc.stderr}"
+
+    spec = importlib.util.spec_from_file_location("exp_cand_id_mod", exp_script)
+    exp_mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(exp_mod)
+    monkeypatch.setattr(
+        exp_mod,
+        "build_experimental_identity",
+        lambda: {
+            "status": "DRY_RUN",
+            "historical_candidate_166": {"verdict": "PASS"},
+            "boundary_preservation_checks": {
+                "backend_simulation_untouched_vs_c166": True,
+                "evaluation_candidate_untouched_vs_head": True,
+            },
+            "current_working_measured_system": {"changed_paths_vs_c166": []},
+        },
+    )
+    assert exp_mod.main(["--dry-run", "--output", str(tmp_path / "exp.json")]) == 0
+    assert not (tmp_path / "--help").exists()
+    assert not (tmp_path / "--bogus").exists()
+    assert not (tmp_path / "exp.json").exists()
 

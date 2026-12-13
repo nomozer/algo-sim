@@ -221,12 +221,28 @@ def verify_16_classes(corpus_path: Path) -> tuple[dict[str, Any], list[dict[str,
     frontend_fixtures: list[dict[str, Any]] = []
     seen_fixture_ids: set[str] = set()
 
-    # `/api/analyze` runs nothing without a server-issued session, and a guest holds one trial: this offline verifier
-    # opens a real guest session and lifts only ITS trial ceiling while it runs (no account is created).
-    from app.accounts import policy
-    with patch.dict(os.environ, env, clear=False), patch.object(policy, "GUEST_TRIAL_LIMIT", 10**6):
+    # `/api/analyze` requires a signed-in account to inspect internal `answers` / `answer_exact` after GDCFQ role projection.
+    import secrets
+    from app import main as main_module
+    from app.accounts import policy, router as acct_router, service as acct_service
+    with patch.dict(os.environ, env, clear=False):
         client = TestClient(app)
-        client.get("/api/auth/me")
+        with main_module.SessionLocal() as s:
+            user = acct_service.create_user(
+                s,
+                email=f"verify16-{secrets.token_hex(6)}@algosim.test",
+                display_name="Verifier 16",
+                password="v" + secrets.token_hex(8),
+                role=policy.Role.TEACHER,
+            )
+            s.flush()
+            meta = acct_router._ensure_user_meta_row(s, user.id)
+            meta.custom_daily_limit = 10**6
+            meta.status = "verified"
+            meta.email_verified = True
+            token = acct_service.new_session(s, user_id=user.id).token
+            s.commit()
+        client.cookies.set(acct_service.SESSION_COOKIE, token)
         for cat_id, cat_label, expected_mode, specs in SIXTEEN_CLASSES:
             rows: list[dict[str, Any]] = []
             for cid, rules in specs:

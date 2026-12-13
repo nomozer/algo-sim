@@ -1,0 +1,407 @@
+{
+  "schema_version": "cinsl-model2-architecture-audit/1",
+  "campaign_id": "construction-intelligence-neuro-symbolic-learning",
+  "shipped_artifacts_inventory": [
+    {
+      "file_name": "axo-construction-policy-unified-rel98-candidate.json",
+      "file_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+      "weights_sha256": "3417fb2678a680d945e5b121e6b9a0455e6a63832c73aaff55b46b8d2a4b6bca",
+      "model_id": "axo-amocl-unified_v5_rel98_linear",
+      "feature_schema": "construction-policy-features/5",
+      "feature_dim": 98,
+      "architecture": {
+        "hidden": 0
+      },
+      "param_count": 99,
+      "nonzero_weight_count": 55,
+      "zero_weight_count": 43,
+      "rel_predicate_state_zero_count": 0,
+      "top_abs_weights": [
+        [
+          "g6_prereq_sphere_stage_ready",
+          -2.105516
+        ],
+        [
+          "g2_bound_inputs_rel_degree",
+          2.091685
+        ],
+        [
+          "inputs_from_derived",
+          -2.051792
+        ],
+        [
+          "inputs_from_aux",
+          1.91046
+        ],
+        [
+          "v3_cand_enables_unmet_goal_prereq",
+          1.831803
+        ],
+        [
+          "v5_cand_novel_op_vs_accepted",
+          1.671481
+        ],
+        [
+          "v3_seg_gram_right_angle_subtended_frac",
+          1.573694
+        ],
+        [
+          "g6_prereq_and_frontier_completion",
+          1.557341
+        ],
+        [
+          "g4_op_estimated_cost_norm",
+          1.55529
+        ],
+        [
+          "v5_cand_op_seen_in_accepted",
+          -1.5504
+        ],
+        [
+          "g1_all_inputs_goal_operand",
+          1.507548
+        ],
+        [
+          "v5_cand_op_freq_in_accepted",
+          -1.385523
+        ],
+        [
+          "g6_prereq_parallel_transfer_match",
+          -1.344192
+        ],
+        [
+          "cat=plane",
+          -1.334725
+        ],
+        [
+          "g2_slot0_perp_deg_diff",
+          1.291028
+        ]
+      ]
+    },
+    {
+      "file_name": "axo-construction-policy-v5.json",
+      "file_sha256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+      "weights_sha256": "cbea582ad711c742fc0fa56333d1e406043749f08a1e493ed340885a74a43f04",
+      "model_id": "axo-construction-policy",
+      "feature_schema": "construction-policy-features/1",
+      "feature_dim": 86,
+      "architecture": {
+        "hidden": 16,
+        "type": "mlp_tanh"
+      },
+      "param_count": 1409,
+      "hidden_units": 16
+    },
+    {
+      "file_name": "axo-construction-policy-ms-v1-candidate.json",
+      "file_sha256": "e0c2a816fc2bcbbb6a20d38ddd2d30634bcf53dc6c15bdd665b608426d4db294",
+      "weights_sha256": "b5ea3548cb798c2b8b7a88d6b25d2f24729730762ac61b2c5d447ca3effb859b",
+      "model_id": "axo-construction-policy-ms",
+      "feature_schema": "construction-policy-features/3",
+      "feature_dim": 83,
+      "architecture": {
+        "hidden": 0
+      },
+      "param_count": 84,
+      "nonzero_weight_count": 65,
+      "zero_weight_count": 18,
+      "rel_predicate_state_zero_count": 0,
+      "top_abs_weights": [
+        [
+          "g2_bound_inputs_incidence_degree",
+          3.201615
+        ],
+        [
+          "g2_slot0_perp_deg_diff",
+          -3.107957
+        ],
+        [
+          "g2_slot0_perp_lp_diff",
+          3.08725
+        ],
+        [
+          "op=op.plane_through_line_parallel_line",
+          -2.520314
+        ],
+        [
+          "g1_inputs_already_perp_goal",
+          -2.325796
+        ],
+        [
+          "cat=plane",
+          -2.219974
+        ],
+        [
+          "v3_cand_multi_goal_bridge",
+          2.089845
+        ],
+        [
+          "inputs_from_derived",
+          -1.856537
+        ],
+        [
+          "goal=angle_plane_plane",
+          -1.587397
+        ],
+        [
+          "g1_cand_rel_overlaps_unmet_goal",
+          1.562967
+        ],
+        [
+          "cat=point",
+          1.413727
+        ],
+        [
+          "g2_bound_inputs_perp_degree",
+          -1.388881
+        ],
+        [
+          "v3_reuses_verified_perp_or_parallel",
+          -1.228252
+        ],
+        [
+          "op=op.project_point_to_plane",
+          1.180807
+        ],
+        [
+          "op=op.construct_dihedral_linear_angle",
+          1.118277
+        ]
+      ]
+    },
+    {
+      "file_name": "axo-construction-policy-v3_s1.json",
+      "file_sha256": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa",
+      "weights_sha256": "345b389494815eb169c43969cc4e0c2bf12a757f117fd44aac5c0257f6b87bb7",
+      "model_id": "axo-construction-policy",
+      "feature_schema": "construction-policy-features/1",
+      "feature_dim": 69,
+      "architecture": {
+        "hidden": 0,
+        "type": "linear"
+      },
+      "param_count": 70,
+      "nonzero_weight_count": 52,
+      "zero_weight_count": 17,
+      "rel_predicate_state_zero_count": 0,
+      "top_abs_weights": [
+        [
+          "inputs_goal_operand_frac",
+          2.172788
+        ],
+        [
+          "op=op.line_parallel_through_point",
+          -1.175054
+        ],
+        [
+          "goal=distance_skew_lines",
+          0.93252
+        ],
+        [
+          "inputs_goal_operand",
+          -0.774124
+        ],
+        [
+          "goal=section_area",
+          0.65431
+        ],
+        [
+          "op=op.connect_segment",
+          0.592387
+        ],
+        [
+          "cat=segment",
+          0.59221
+        ],
+        [
+          "op=op.deduce_planar_perp_from_perp_plane",
+          -0.584339
+        ],
+        [
+          "goal=distance_point_plane",
+          -0.557007
+        ],
+        [
+          "goal=solid_volume",
+          -0.46276
+        ],
+        [
+          "goal=angle_plane_plane",
+          0.454561
+        ],
+        [
+          "op=op.deduce_line_perp_plane_two_lines",
+          0.427232
+        ],
+        [
+          "cat=line",
+          -0.419739
+        ],
+        [
+          "cat=relation",
+          0.38729
+        ],
+        [
+          "op=op.line_through_points",
+          -0.381863
+        ]
+      ]
+    },
+    {
+      "file_name": "axo-construction-policy-v6-candidate.json",
+      "file_sha256": "28baddba4813624b97af3da409aa3845bb91f97b6dafa5946ec82ebe56e5ecf0",
+      "weights_sha256": "a4d9df05cd39a63d27a5595e5038b704e2421d74dfbd0504a25be4bf7a781569",
+      "model_id": "axo-construction-policy",
+      "feature_schema": "construction-policy-features/2",
+      "feature_dim": 130,
+      "architecture": {
+        "hidden": 0,
+        "type": "linear"
+      },
+      "param_count": 131,
+      "nonzero_weight_count": 43,
+      "zero_weight_count": 87,
+      "rel_predicate_state_zero_count": 0,
+      "top_abs_weights": [
+        [
+          "g1_cand_rel_overlaps_unmet_goal",
+          1.836189
+        ],
+        [
+          "op=op.plane_through_line_parallel_line",
+          -1.108743
+        ],
+        [
+          "cat=plane",
+          -1.108743
+        ],
+        [
+          "g3_canonical_input_tuple_unseen",
+          0.939083
+        ],
+        [
+          "g1_inputs_on_target_line_frac",
+          0.872118
+        ],
+        [
+          "inputs_goal_operand",
+          0.870657
+        ],
+        [
+          "inputs_goal_operand_frac",
+          0.796926
+        ],
+        [
+          "g1_all_inputs_goal_operand",
+          0.74172
+        ],
+        [
+          "op=op.common_perpendicular_skew_lines",
+          0.684694
+        ],
+        [
+          "cat=segment",
+          0.684694
+        ],
+        [
+          "g2_same_op_sibling_count",
+          -0.611382
+        ],
+        [
+          "origin_aux",
+          -0.541613
+        ],
+        [
+          "op=op.line_through_points",
+          -0.51573
+        ],
+        [
+          "g2_bound_inputs_rel_degree",
+          0.487407
+        ],
+        [
+          "op_uses_in_lineage",
+          0.458775
+        ]
+      ]
+    }
+  ],
+  "rel98_critical_audit": {
+    "feature_schema": "construction-policy-features/5",
+    "dim": 98,
+    "architecture": {
+      "hidden": 0
+    },
+    "total_nonzero_weights": 55,
+    "total_zero_weights": 43,
+    "exact_zero_feature_names": [
+      "cat=section",
+      "cat=sphere",
+      "is_pending",
+      "depth",
+      "aux_count",
+      "pending_count",
+      "unmet_goals",
+      "goal_count",
+      "state_heuristic",
+      "log_siblings",
+      "rel=circumscribed_sphere_witness",
+      "rel=common_perpendicular_witness",
+      "rel=curved_section_witness",
+      "rel=dihedral_linear_angle_witness",
+      "rel=distance_transfer_line_to_point",
+      "rel=inscribed_sphere_witness",
+      "rel=line_plane_intersection_witness",
+      "rel=line_plane_projection_witness",
+      "rel=parallel_line_plane",
+      "rel=perp_line_plane",
+      "rel=perp_point_line_witness",
+      "rel=perp_point_plane_witness",
+      "rel=planes_intersection_line",
+      "rel=section_of_solid_plane",
+      "rel=sphere_plane_circle_witness",
+      "rel=sphere_plane_tangent_witness",
+      "rel=triangle_circumcenter_witness",
+      "rel=triangle_orthocenter_witness",
+      "g3_top_pending_exact_match",
+      "g3_inputs_share_derived_parent",
+      "g4_remaining_depth_frac",
+      "g4_uniform_sibling_prior",
+      "g4_unmet_goals_ratio",
+      "v3_unmet_prereq_gap_norm",
+      "g6_prereq_pending_chain_unblock",
+      "g6_prereq_or_branch_diversity",
+      "g6_prereq_estimated_rem_steps_norm",
+      "v5_is_stage_b",
+      "v5_plans_found_ratio",
+      "v5_remaining_plans_norm",
+      "v5_budget_exp_remaining_frac",
+      "v5_cand_novel_method_family_proxy",
+      "v5_multi_plan_requested"
+    ],
+    "nonzero_state_only_weights": [],
+    "algebraic_cancellation_proof": "For any linear scorer s(x_state, x_cand) = b + w_s^T x_state + w_c^T x_cand, every pairwise ranking difference within decision state s satisfies s(s, c_i) - s(s, c_j) = (b + w_s^T x_state + w_c^T x_i) - (b + w_s^T x_state + w_c^T x_j) = w_c^T (x_i - x_j). Thus gradient dL/dw_s === 0 identically across all intra-state pairs; under zero-init + L2/ranking regularization, all pure state weights including all 18 `rel_predicate_state:*` dimensions remain strictly 0.0 and cannot express state-conditioned operator-selection gates (e.g., depth/stage/predicate interactions).",
+    "amocl_repro_provenance_summary": {}
+  },
+  "v5_shipped_audit": {
+    "feature_schema": "construction-policy-features/1",
+    "dim": 86,
+    "architecture": {
+      "hidden": 16,
+      "activation": "tanh"
+    },
+    "param_count": 1409,
+    "limitations": [
+      "Depends explicitly on fixed `op=...` (33) and `goal=...` (29) vocabulary one-hot slots, blocking schema-free transfer to unseen operators/goals.",
+      "Lacks Group G6 (prerequisite DAG lookahead), Group G5 (goal gap/shared prereq), Group G7 (Stage-B novelty/budget awareness), and relational degree/depth comparisons.",
+      "Uses pure 1-layer tanh MLP without a linear residual skip path or calibrated multi-positive ranking loss."
+    ]
+  },
+  "hypotheses_for_cinsl_neural_candidate": {
+    "H1_expressivity_via_state_cand_interaction": "Adding a bounded tanh hidden layer (ResMLP16-Rel98: 98 -> 16 tanh + linear skip = 1,707 params) breaks the intra-state linear cancellation wall so state predicates, depth, unmet goals, and Stage-B context can modulate candidate preference.",
+    "H2_multipositive_non_penalization": "Training only on strict verified-vs-nonpreferred / suboptimal pairs while explicitly masking ties between distinct verified optimal or distinct-method positive plans avoids penalizing valid alternative mathematical strategies.",
+    "H3_linear_residual_safety": "Combining a direct regularized linear skip pathway (`w_skip^T x`) with a residual nonlinear branch stabilizes convergence on small exact geometry datasets and guarantees pure-stdlib inference matches PyTorch float64 within <= 1e-11.",
+    "H4_neuro_symbolic_completeness": "Because Model 2 only adjusts frontier ordering inside DynamicConstructionPlanner and M0 stall/exhaustion fallback + L0-L4 verifier guard every plan, accuracy and mathematical soundness remain strictly invariant or improved."
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "schema_version": "dcp-checkpoints-manifest/1",
+  "locked_at_utc": "2026-12-04T01:36:01.078397+00:00",
+  "checkpoints": {
+    "V5_shipped": {
+      "status": "VERIFIED",
+      "path": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\geometry-model2-development\\backend\\app\\simulation\\construction\\policy_artifacts\\axo-construction-policy-v5.json",
+      "model_id": "axo-construction-policy",
+      "feature_schema": "construction-policy-features/1",
+      "feature_dim": 86,
+      "weights_sha256": "cbea582ad711c742fc0fa56333d1e406043749f08a1e493ed340885a74a43f04",
+      "file_sha256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+      "operator_contract": "a6dd514b48a50638"
+    },
+    "V6_candidate": {
+      "status": "VERIFIED",
+      "path": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\geometry-model2-development\\backend\\app\\simulation\\construction\\policy_artifacts\\axo-construction-policy-v6-candidate.json",
+      "model_id": "axo-construction-policy",
+      "feature_schema": "construction-policy-features/2",
+      "feature_dim": 130,
+      "weights_sha256": "a4d9df05cd39a63d27a5595e5038b704e2421d74dfbd0504a25be4bf7a781569",
+      "file_sha256": "28baddba4813624b97af3da409aa3845bb91f97b6dafa5946ec82ebe56e5ecf0",
+      "operator_contract": "be5d09cbf387319c"
+    },
+    "MS_V1": {
+      "status": "VERIFIED",
+      "path": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\geometry-model2-development\\backend\\app\\simulation\\construction\\policy_artifacts\\axo-construction-policy-ms-v1-candidate.json",
+      "model_id": "axo-construction-policy-ms",
+      "feature_schema": "construction-policy-features/3",
+      "feature_dim": 83,
+      "weights_sha256": "b5ea3548cb798c2b8b7a88d6b25d2f24729730762ac61b2c5d447ca3effb859b",
+      "file_sha256": "e0c2a816fc2bcbbb6a20d38ddd2d30634bcf53dc6c15bdd665b608426d4db294",
+      "operator_contract": "be5d09cbf387319c"
+    },
+    "DomainAware_93d": {
+      "status": "VERIFIED",
+      "path": "D:\\tmp\\axo-session2-closed-loop\\checkpoints\\Arm6_DomainAware_SearchAware.json",
+      "model_id": "axo-construction-policy-cl",
+      "feature_schema": "construction-policy-features/3",
+      "feature_dim": 93,
+      "weights_sha256": "cda1abf51cdc5c09e345fa618e324995271ce067797a751e1378b68c33dc8623",
+      "file_sha256": "1c11896dff4ec722280f39a39b80080742073810a4d364d67d1cb60751ff1f9f",
+      "operator_contract": "be5d09cbf387319c"
+    },
+    "AGCI_V3_full141_linear_pair": {
+      "status": "VERIFIED",
+      "path": "D:\\tmp\\axo-session2-advanced-construction\\checkpoints\\v3_full141_linear_pair.json",
+      "model_id": "axo-agci-v3_full141_linear_pair",
+      "feature_schema": "construction-policy-features/3",
+      "feature_dim": 141,
+      "weights_sha256": "fa9987d8a53a350c83fdb2b50908ff0468177127656023e2e177f6641dc35882",
+      "file_sha256": "db13eaf088c44520a9c20bb0bece512856320e3da47086a1b39c014aff8121cd",
+      "operator_contract": "be5d09cbf387319c"
+    },
+    "AGCI_V4_rel88_linear_pair": {
+      "status": "VERIFIED",
+      "path": "D:\\tmp\\axo-session2-advanced-construction\\checkpoints\\v4_rel88_linear_pair.json",
+      "model_id": "axo-agci-v4_rel88_linear_pair",
+      "feature_schema": "construction-policy-features/4",
+      "feature_dim": 88,
+      "weights_sha256": "77ccea56cfe7519cd3cf1d5f616c57980b671d6cbf67a9f26f54a48fc7b2574b",
+      "file_sha256": "772de1693ddf69993c8109263abc09407fa1e9c46710e8c02718af6d529cd7bc",
+      "operator_contract": "be5d09cbf387319c"
+    },
+    "AGCI_V4_full151_linear_pair": {
+      "status": "VERIFIED",
+      "path": "D:\\tmp\\axo-session2-advanced-construction\\checkpoints\\v4_full151_linear_pair.json",
+      "model_id": "axo-agci-v4_full151_linear_pair",
+      "feature_schema": "construction-policy-features/4",
+      "feature_dim": 151,
+      "weights_sha256": "b6971a32f79b0d65ddd600b96290195813f3cf1a2c5fd3b8b3dc8f11d4ccc79a",
+      "file_sha256": "9efbea4a291058ea15e59c0c21b890aefc79f127985daa461b728b503e6789ba",
+      "operator_contract": "be5d09cbf387319c"
+    },
+    "AGCI_V4_full151_linear_value": {
+      "status": "VERIFIED",
+      "path": "D:\\tmp\\axo-session2-advanced-construction\\checkpoints\\v4_full151_linear_value.json",
+      "model_id": "axo-agci-v4_full151_linear_value",
+      "feature_schema": "construction-policy-features/4",
+      "feature_dim": 151,
+      "weights_sha256": "5922d513e3bbb5541d59baad083bae4ac48a4e77cbcbf6864d5b72bffe8bc7dc",
+      "file_sha256": "421fa08678d77a9a951ed74b29b121372e064d1d7f5917efcc2c011a6a31ca97",
+      "operator_contract": "be5d09cbf387319c"
+    },
+    "AGCI_V4_full151_linear_composite": {
+      "status": "VERIFIED",
+      "path": "D:\\tmp\\axo-session2-advanced-construction\\checkpoints\\v4_full151_linear_composite.json",
+      "model_id": "axo-agci-v4_full151_linear_composite",
+      "feature_schema": "construction-policy-features/4",
+      "feature_dim": 151,
+      "weights_sha256": "814d70bdb8c2ae811eb534030e965208055bf4356b9b6be2564dad047ffc0156",
+      "file_sha256": "7bdb680c7e652cab4af198950e2f6a63d623f87326887490cc40354972c7f9f5",
+      "operator_contract": "be5d09cbf387319c"
+    },
+    "AGCI_V4_full151_mlp16_pair": {
+      "status": "VERIFIED",
+      "path": "D:\\tmp\\axo-session2-advanced-construction\\checkpoints\\v4_full151_mlp16_pair.json",
+      "model_id": "axo-agci-v4_full151_mlp16_pair",
+      "feature_schema": "construction-policy-features/4",
+      "feature_dim": 151,
+      "weights_sha256": "f3f1b83657baf05dae75c4b95cdeea1906108f04bc023581a5723a5e22228dd6",
+      "file_sha256": "263c764c4c286c89abb1d652b915db201ee78346049b43a1e50b30d20de299b9",
+      "operator_contract": "be5d09cbf387319c"
+    }
+  }
+}

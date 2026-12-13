@@ -41,17 +41,67 @@ def dynamic_cache_policy_suffix() -> str:
     from .answer_equivalence import COMPARATOR_VERSION
     from .planner import DYNAMIC_PLANNER_V2_VERSION
     from .policy import DEFAULT_SEARCH_ENGINE, SEARCH_ENGINES, operator_contract_hash, trained_policy_cache_identity
+    from app.ai.local_slm_runtime import compute_model1_semantic_fingerprint
 
     engine = (os.getenv("AXO_CONSTRUCTION_SEARCH_ENGINE") or DEFAULT_SEARCH_ENGINE).strip().lower()
     engine = engine if engine in SEARCH_ENGINES else DEFAULT_SEARCH_ENGINE
+    simfirst_mode = (os.getenv("AXO_SIMULATION_FIRST_MODE") or "on").strip().lower()
+    m1_fp = compute_model1_semantic_fingerprint()
     # Every version that shapes the CACHED envelope: a Scene3D change without a new suffix served stale broken scenes
     # (run final-runtime-closure, Tier C browser, rows written before the dihedral-ray fix). Model 2 (`trained_policy`)
     # can change which alternative plans are found: its pin + controller join the identity (`""` when off ⇒ unchanged).
-    parts = (INTEGRATION_ADAPTER_VERSION, VERIFIED_INPUT_BRIDGE_VERSION, DYNAMIC_PLANNER_V2_VERSION, engine, operator_contract_hash(),
-             COMPARATOR_VERSION, SCENE3D_BRIDGE_VERSION, PRESENTATION_STEP_GRAPH_SCHEMA)
+    parts = (
+        INTEGRATION_ADAPTER_VERSION,
+        VERIFIED_INPUT_BRIDGE_VERSION,
+        DYNAMIC_PLANNER_V2_VERSION,
+        engine,
+        operator_contract_hash(),
+        COMPARATOR_VERSION,
+        SCENE3D_BRIDGE_VERSION,
+        PRESENTATION_STEP_GRAPH_SCHEMA,
+        "simfirst-int/1",
+        simfirst_mode,
+        "student-construction-bundle/1",
+        m1_fp,
+    )
     m2 = trained_policy_cache_identity()
     ident = "|".join(parts + ((m2,) if m2 else ()))
     return ":dyn:" + sha256(ident.encode("utf-8")).hexdigest()[:12]
+
+
+def build_effective_vacl_cache_identity(
+    *,
+    model1_identity: str,
+    model2_artifact_path: Any = None,
+    model2_policy: Any = None,
+    search_engine: str | None = None,
+    timeout_mode: str = "work_units",
+    work_units: int = 4096,
+    search_budgets: dict[str, Any] | None = None,
+    stage_b_progress_window: int = 128,
+    student_projection_version: str = "student-construction-bundle/1",
+    runtime_flags: dict[str, Any] | None = None,
+) -> str:
+    """Coordinated-integration cache identity helper covering Model 1/2 hashes, work_units, W128 & student projection.
+
+    Does NOT alter `dynamic_cache_policy_suffix()` or `CACHE_VERSION='166'` while `AXO_VACL_MODE='off'`.
+    """
+    from .policy import DEFAULT_SEARCH_ENGINE
+    from .vacl.registry import build_effective_vacl_cache_identity as _build_ident
+
+    ident = _build_ident(
+        model1_identity=model1_identity,
+        model2_artifact_path=model2_artifact_path,
+        model2_policy=model2_policy,
+        search_engine=search_engine or DEFAULT_SEARCH_ENGINE,
+        timeout_mode=timeout_mode,
+        work_units=work_units,
+        search_budgets=search_budgets,
+        stage_b_progress_window=stage_b_progress_window,
+        student_projection_version=student_projection_version,
+        runtime_flags=runtime_flags,
+    )
+    return ident.digest()
 
 
 #: Skips that say nothing about the problem — a retry may attach plans. `/api/analyze` must not cache such a response
@@ -69,14 +119,51 @@ def plans_agree_with_authority(authority: Any, goal_specs: Any, plans: Any) -> d
 
 
 def _agreement(authority: Any, goals: list[dict[str, Any]], plan_answers: list[dict[str, Any]]) -> dict[str, Any]:
-    from .answer_equivalence import EQUIVALENT, NOT_EQUIVALENT, UNKNOWN, compare_answers
+    from .answer_equivalence import ASK_TO_FAMILY, EQUIVALENT, NOT_EQUIVALENT, PLANNER_TO_FAMILY, UNKNOWN, compare_answers
 
     calls = [dict(c) for c in (getattr(authority, "calls", None) or []) if isinstance(c, dict)]
     exact = dict(getattr(authority, "answer_exact", None) or {})
+    hyb_points = getattr(authority, "points", None)
+    scene_cfg = ((getattr(authority, "details", None) or {}).get("scene_configuration") or {})
+    if scene_cfg.get("kind") == "SIMULATION_FIRST_ILLUSTRATIVE" and not (getattr(authority, "answers", None) or exact):
+        if not goals or not plan_answers:
+            return {"verdict": UNKNOWN, "reason": "NO_PLANS", "per_goal": []}
+        expected_fams: list[str] = []
+        for c in calls:
+            fn = str(c.get("fn") or "")
+            if fn in ASK_TO_FAMILY:
+                expected_fams.append(ASK_TO_FAMILY[fn])
+            elif fn == "section":
+                expected_fams.append("construct_section")
+            elif fn == "intersection_line":
+                expected_fams.append("construct_intersection_line")
+            elif fn == "common_perpendicular":
+                expected_fams.append("distance_skew_lines")
+        goal_fams = [PLANNER_TO_FAMILY.get(str(g.get("goal_kind") or ""), str(g.get("goal_kind") or "")) for g in goals]
+        if expected_fams:
+            if sorted(goal_fams) != sorted(expected_fams):
+                return {"verdict": UNKNOWN, "reason": "GOAL_SETS_DIFFER", "per_goal": []}
+        elif not all(gf == "construct_point" for gf in goal_fams):
+            return {"verdict": UNKNOWN, "reason": "GOAL_SETS_DIFFER", "per_goal": []}
+        for pa in plan_answers:
+            if not isinstance(pa, dict):
+                return {"verdict": UNKNOWN, "reason": "SIMULATION_FIRST_WITNESS_MISSING", "per_goal": []}
+            for i in range(len(goals)):
+                gv = pa.get(f"q{i + 1}")
+                if gv is None or (isinstance(gv, dict) and gv.get("mode") == "witness_only" and gv.get("witness_verified") is not True):
+                    return {"verdict": UNKNOWN, "reason": "SIMULATION_FIRST_WITNESS_MISSING", "per_goal": []}
+        return {
+            "verdict": EQUIVALENT,
+            "reason": "SIMULATION_FIRST_ILLUSTRATIVE_CONSTRUCTION_VERIFIED",
+            "per_goal": [
+                {"family": gf, "verdict": EQUIVALENT, "reason": "SIMULATION_FIRST_ILLUSTRATIVE_CONSTRUCTION_VERIFIED"}
+                for gf in goal_fams
+            ],
+        }
     worst: dict[str, Any] | None = None
     for answers in plan_answers:
         pg = [{**g, "exact": answers.get(f"q{i + 1}")} for i, g in enumerate(goals)]
-        r = compare_answers(hybrid_calls=calls, hybrid_exact=exact, planner_goals=pg)
+        r = compare_answers(hybrid_calls=calls, hybrid_exact=exact, planner_goals=pg, hybrid_points=hyb_points)
         rank = {EQUIVALENT: 0, UNKNOWN: 1, NOT_EQUIVALENT: 2}[r["verdict"]]
         if worst is None or rank > {EQUIVALENT: 0, UNKNOWN: 1, NOT_EQUIVALENT: 2}[worst["verdict"]]:
             worst = r
@@ -89,11 +176,63 @@ def preload_worker_modules() -> None:
     from app.ai import adapter4_route, local_geometry_parser, slm_verified_normalizer  # noqa: F401
 
 
-def _hook_work(raw_facts_payload: Any, problem_text: str, case_id: str, max_plans: int) -> dict[str, Any]:
+def _scrub_illustrative_plan_payloads(plans: list[dict[str, Any]]) -> None:
+    """Remove computed numeric goal values from illustrative SS2 plan payloads (preserving L0-L4 Scene3D geometry)."""
+    note_txt = "Xác định hình học mục tiêu trên cấu hình minh họa (không tính giá trị số do đề không ấn định kích thước duy nhất)."
+    for pl in plans:
+        if not isinstance(pl, dict):
+            continue
+        pl.pop("answer", None)
+        pl.pop("answers", None)
+        sc = pl.get("scene3d")
+        if not isinstance(sc, dict):
+            continue
+        stripped_qids: set[str] = set()
+        for obj in sc.get("objects") or ():
+            if isinstance(obj, dict) and obj.get("type") == "quantity" and obj.get("origin") != "given":
+                stripped_qids.add(str(obj.get("id") or ""))
+                for k in ("value", "exact", "display_value", "formula", "formulas"):
+                    obj.pop(k, None)
+                if isinstance(obj.get("measured_quantity"), dict):
+                    obj["measured_quantity"].pop("value", None)
+                    obj["measured_quantity"].pop("exact", None)
+                obj["illustrative_only"] = True
+                obj["numeric_answer_determined"] = False
+        for ev in sc.get("events") or ():
+            if isinstance(ev, dict) and (ev.get("object") in stripped_qids or ev.get("semantic_kind") == "FINAL_RESULT"):
+                ev["semantic_kind"] = "GEOMETRY_CONSTRUCTION"
+                ev["learner_text"] = note_txt
+                ev["explanation"] = note_txt
+        for fst in (sc.get("formation") or {}).get("steps") or ():
+            if not isinstance(fst, dict):
+                continue
+            if isinstance(fst.get("readout_ids"), list):
+                fst["readout_ids"] = [rid for rid in fst["readout_ids"] if rid not in stripped_qids]
+            created = set(fst.get("created_ids") or ())
+            if (created & stripped_qids) or fst.get("semantic_kind") == "FINAL_RESULT":
+                fst["semantic_kind"] = "GEOMETRY_CONSTRUCTION"
+                fst["learner_text"] = note_txt
+                if isinstance(fst.get("step_summary"), dict):
+                    fst["step_summary"].pop("result", None)
+
+
+def _hook_work(
+    raw_facts_payload: Any,
+    problem_text: str,
+    case_id: str,
+    max_plans: int,
+    allow_illustrative_construction: bool = False,
+    scrub_numeric_answers: bool = False,
+) -> dict[str, Any]:
     """The CPU part of the `/api/analyze` hook — bridge (Source Gate) → planner → L0–L4 → Scene3D bundle — run in a
     construction worker (or inline). Returns plain data; the API process compares answers and decides."""
     t0 = time.perf_counter()
-    bridge_res = bridge_verified_facts_to_construction_input(case_id=case_id, problem_text=problem_text, raw_facts_payload=raw_facts_payload)
+    bridge_res = bridge_verified_facts_to_construction_input(
+        case_id=case_id,
+        problem_text=problem_text,
+        raw_facts_payload=raw_facts_payload,
+        allow_illustrative_construction=allow_illustrative_construction,
+    )
     if not bridge_res.accepted or bridge_res.frame is None or not bridge_res.goal_specs:
         return {"status": "SKIPPED", "reason_code": bridge_res.source_gate_code or "SOURCE_GATE_REFUSED"}
     from .model2_advisor import resolve_model2_advisor_mode
@@ -101,7 +240,16 @@ def _hook_work(raw_facts_payload: Any, problem_text: str, case_id: str, max_plan
 
     # The server's own Model 2 mode (a request cannot raise it). Only `trained_policy` changes the search order; the
     # Exact Kernel, L0–L4 and the comparator below decide what is attached, Hybrid stays the answer authority.
-    res = plan_for_advisor_mode(DynamicConstructionPlanner(mode="v2"), resolve_model2_advisor_mode(None), frame=bridge_res.frame, goal_specs=bridge_res.goal_specs, budget=SearchBudget(max_plans=max_plans))
+    # For illustrative or pure construction requests, skip scalar answer evaluation causally inside SS2 planner/verifier.
+    compute_scalar = not (allow_illustrative_construction or scrub_numeric_answers)
+    res = plan_for_advisor_mode(
+        DynamicConstructionPlanner(mode="v2"),
+        resolve_model2_advisor_mode(None),
+        frame=bridge_res.frame,
+        goal_specs=bridge_res.goal_specs,
+        budget=SearchBudget(max_plans=max_plans),
+        compute_scalar_answer=compute_scalar,
+    )
     m2 = res.telemetry.get("model2_policy")
     if res.status != "GOAL_VERIFIED" or res.best_plan is None:
         return {"status": "SKIPPED", "reason_code": res.failure_code or res.status}
@@ -110,24 +258,32 @@ def _hook_work(raw_facts_payload: Any, problem_text: str, case_id: str, max_plan
     rep = verify_full_proof_and_scene(best.proof_graph, bridge_res.frame.chart_metric, scene3d=scene3d, strict_node_replay=True)
     if not rep.passed:
         return {"status": "SKIPPED", "reason_code": rep.failure_code or "VERIFICATION_FAILED"}
-    bundle = compile_multiplan_scene3d_bundle(bridge_res.frame, res.plans)
+    bundle = compile_multiplan_scene3d_bundle(bridge_res.frame, res.plans, deduplicate_isomorphic=True)
     if not bundle["multiplan_validation"]["valid"]:
         return {"status": "SKIPPED", "reason_code": "SCENE3D_CONTINUITY_FAILED"}
+    dc_meta: dict[str, Any] = {
+        "plans_count": bundle["plans_count"],
+        "raw_plans_count": bundle.get("raw_plans_count", len(res.plans)),
+        "deduplicated_isomorphic_count": bundle.get("deduplicated_isomorphic_count", 0),
+        "proof_graph_id": best.proof_graph.graph_id,
+        "planner_version": res.planner_version,
+        "search_engine": res.telemetry.get("search_engine", "legacy"),
+        "work_ms": round((time.perf_counter() - t0) * 1000.0, 3),
+        **({"model2_policy": m2} if m2 else {}),  # absent when Model 2 is off ⇒ default response unchanged
+    }
+    if allow_illustrative_construction or scrub_numeric_answers:
+        _scrub_illustrative_plan_payloads(bundle["plans"])
+        dc_meta["illustrative_only"] = True
+        dc_meta["numeric_answer_determined"] = False
+    else:
+        dc_meta["answer"] = best.answer
+        dc_meta["answers"] = dict(best.answers)
     return {
         "status": "VERIFIED",
         "goals": [{"goal_kind": g.goal_kind, "operands": dict(g.operands)} for g in bridge_res.goal_specs],
         "plan_answers_exact": [dict(p.answers_exact or {}) for p in res.plans],
         "alternative_plans": bundle["plans"],
-        "dynamic_construction": {
-            "answer": best.answer,
-            "answers": dict(best.answers),
-            "plans_count": bundle["plans_count"],
-            "proof_graph_id": best.proof_graph.graph_id,
-            "planner_version": res.planner_version,
-            "search_engine": res.telemetry.get("search_engine", "legacy"),
-            "work_ms": round((time.perf_counter() - t0) * 1000.0, 3),
-            **({"model2_policy": m2} if m2 else {}),  # absent when Model 2 is off ⇒ default response unchanged
-        },
+        "dynamic_construction": dc_meta,
     }
 
 
@@ -175,8 +331,19 @@ def verified_construction_for_served_result(
     def skipped(code: str, **extra: Any) -> dict[str, Any]:
         return {"status": "SKIPPED", "reason_code": code, "transient": code in TRANSIENT_SKIP_CODES, **extra}
 
+    scene_cfg = (getattr(authority, "details", None) or {}).get("scene_configuration") or {}
+    allow_illustrative = scene_cfg.get("kind") == "SIMULATION_FIRST_ILLUSTRATIVE"
+    scrub_numeric = allow_illustrative or not (getattr(authority, "answers", None) or getattr(authority, "answer_exact", None))
     try:
-        out = admission.controller().execute(_hook_work, raw_facts_payload, problem_text, case_id, max_plans)
+        out = admission.controller().execute(
+            _hook_work,
+            raw_facts_payload,
+            problem_text,
+            case_id,
+            max_plans,
+            allow_illustrative,
+            scrub_numeric,
+        )
     except admission.CapacityExhausted:
         return skipped("CONSTRUCTION_CAPACITY_EXHAUSTED")
     except admission.DeadlineExceeded:
@@ -424,10 +591,20 @@ def analyze_text_with_dynamic_construction(
             "elapsed_ms": 0.0,
         }
 
+    from app.ai.adaptive_input_router import _verify_canonical_against_original_source
     from app.ai.slm_verified_normalizer import normalize_for_slm_grounding
 
     v3_norm = normalize_for_slm_grounding(clean_text, normalizer_version="v4")
-    parse_text = v3_norm.canonical_text if (not v3_norm.typo_detected and v3_norm.changed) else clean_text
+    orig_safe, orig_reason = _verify_canonical_against_original_source(clean_text, v3_norm)
+    can_use_norm = bool(v3_norm.changed and not v3_norm.typo_detected and orig_safe)
+    parse_text = v3_norm.canonical_text if can_use_norm else clean_text
+    normalizer_provenance = {
+        "normalizer_version": "v4",
+        "changed": bool(v3_norm.changed),
+        "safety_verified": bool(orig_safe),
+        "rejection_reason": orig_reason,
+        "canonical_text": parse_text if can_use_norm else None,
+    }
     parsed = parse_geometry_problem_locally(parse_text)
     raw_facts_payload: dict[str, Any] | None = (
         parsed.payload if parsed.status == "LOCAL_PARSE_COMPLETE" and isinstance(parsed.payload, dict) else None
@@ -480,8 +657,10 @@ def analyze_text_with_dynamic_construction(
 
     bridge_res = bridge_verified_facts_to_construction_input(
         case_id=cid,
-        problem_text=bridge_problem_text,
+        problem_text=clean_text,
         raw_facts_payload=raw_facts_payload,
+        verified_canonical_source=bridge_problem_text if bridge_problem_text != clean_text else None,
+        provenance_meta=normalizer_provenance,
     )
     if not bridge_res.accepted or bridge_res.frame is None or not bridge_res.goal_specs:
         return {
@@ -556,7 +735,7 @@ def analyze_text_with_dynamic_construction(
             "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 3),
         }
 
-    bundle = compile_multiplan_scene3d_bundle(bridge_res.frame, res.plans)
+    bundle = compile_multiplan_scene3d_bundle(bridge_res.frame, res.plans, deduplicate_isomorphic=True)
     if not bundle["multiplan_validation"]["valid"]:
         return {
             "schema_version": "dynamic-construction-analyze-text/1",
@@ -583,7 +762,7 @@ def analyze_text_with_dynamic_construction(
     if not kq_a4.ai.get("source_sha256"):
         kq_a4.ai["source_sha256"] = sha256(clean_text.encode("utf-8")).hexdigest()
         kq_a4.route_d = deepcopy(adapter4_route._phong_bi(kq_a4))
-    resp_a4 = adapter4_route.build_adapter4_response(kq_a4, clean_text)
+    resp_a4 = adapter4_route.build_adapter4_response(kq_a4, bridge_problem_text)
 
     # Pair with the Adapter /4 envelope only when it shows the SAME answers; otherwise serve the planner's own scene.
     if (isinstance(resp_a4.get("envelope"), dict) and resp_a4["envelope"].get("status") == "ok"
@@ -594,6 +773,8 @@ def analyze_text_with_dynamic_construction(
             "answer": best.answer,
             "answers": dict(best.answers),
             "plans_count": bundle["plans_count"],
+            "raw_plans_count": bundle.get("raw_plans_count", len(res.plans)),
+            "deduplicated_isomorphic_count": bundle.get("deduplicated_isomorphic_count", 0),
             "proof_graph_id": best.proof_graph.graph_id,
         }
         schema_ver = resp_a4.get("schema_version") or "hybrid-route-d-simulation/4"
@@ -638,6 +819,8 @@ def analyze_text_with_dynamic_construction(
                 "answer": best.answer,
                 "answers": dict(best.answers),
                 "plans_count": bundle["plans_count"],
+                "raw_plans_count": bundle.get("raw_plans_count", len(res.plans)),
+                "deduplicated_isomorphic_count": bundle.get("deduplicated_isomorphic_count", 0),
                 "proof_graph_id": best.proof_graph.graph_id,
             },
         }
@@ -657,6 +840,7 @@ def analyze_text_with_dynamic_construction(
         "initial_observation": obs.to_dict(),
         "envelope": envelope_out,
         "route_d": route_d_out,
+        "normalizer_provenance": normalizer_provenance,
         "telemetry": res.telemetry,
         "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 3),
     }

@@ -1,0 +1,181 @@
+{
+  "schema_version": "cgvis-storage-and-resource-audit/1",
+  "generated_at_utc": "2026-12-06T07:34:59.776945+00:00",
+  "read_only_audit_only": true,
+  "cleanup_executed": false,
+  "d_drive_free_gib": 10.337,
+  "minimum_required_free_gib": 10.0,
+  "headroom_above_10gib": 0.337,
+  "storage_safety_ok": true,
+  "soft_budget_cgvis_mib": 20.0,
+  "current_cgvis_dir_mib": 0.52,
+  "archives_breakdown": [
+    {
+      "name": "session2-adaptive-construction-policy-runtime-adoption",
+      "size_mib": 11.8,
+      "classification": "Potential_Cleanup_Candidate"
+    },
+    {
+      "name": "session2-adaptive-multi-objective-construction-learning",
+      "size_mib": 2887.03,
+      "classification": "Potential_Cleanup_Candidate"
+    },
+    {
+      "name": "session2-advanced-geometric-construction-intelligence",
+      "size_mib": 0.26,
+      "classification": "Potential_Cleanup_Candidate"
+    },
+    {
+      "name": "session2-automated-geometry-validation",
+      "size_mib": 6.68,
+      "classification": "Potential_Cleanup_Candidate"
+    },
+    {
+      "name": "session2-closed-loop-construction-policy-intelligence",
+      "size_mib": 2926.98,
+      "classification": "Potential_Cleanup_Candidate"
+    },
+    {
+      "name": "session2-construction-intelligence-consolidation-educational-simulation-qualification",
+      "size_mib": 2896.72,
+      "classification": "Historical_Protected"
+    },
+    {
+      "name": "session2-construction-planning-scientific-consolidation-efficiency-qualification",
+      "size_mib": 0.32,
+      "classification": "Historical_Protected"
+    },
+    {
+      "name": "session2-construction-strategy-intelligence-scientific-validation",
+      "size_mib": 0.68,
+      "classification": "Potential_Cleanup_Candidate"
+    },
+    {
+      "name": "session2-coordinated-integration-reliability-closure",
+      "size_mib": 2902.49,
+      "classification": "Potential_Cleanup_Candidate"
+    },
+    {
+      "name": "session2-deep-compositional-planning-geometry-failure-closure",
+      "size_mib": 0.27,
+      "classification": "Potential_Cleanup_Candidate"
+    },
+    {
+      "name": "session2-geometry-capability-expansion-cross-session-verified-learning",
+      "size_mib": 2890.75,
+      "classification": "Potential_Cleanup_Candidate"
+    },
+    {
+      "name": "session2-learnable-construction-policy-geometry-intelligence",
+      "size_mib": 0.53,
+      "classification": "Potential_Cleanup_Candidate"
+    },
+    {
+      "name": "session2-learnable-multi-step-construction-intelligence",
+      "size_mib": 2.27,
+      "classification": "Potential_Cleanup_Candidate"
+    },
+    {
+      "name": "session2-model2-experience-learning",
+      "size_mib": 0.23,
+      "classification": "Potential_Cleanup_Candidate"
+    },
+    {
+      "name": "session2-model2-integration-runtime-qualification",
+      "size_mib": 2899.78,
+      "classification": "Potential_Cleanup_Candidate"
+    },
+    {
+      "name": "session2-nextgen-policy-optimization",
+      "size_mib": 12.2,
+      "classification": "Potential_Cleanup_Candidate"
+    },
+    {
+      "name": "session2-planner-robustness-adaptive-policy",
+      "size_mib": 1.4,
+      "classification": "Potential_Cleanup_Candidate"
+    },
+    {
+      "name": "session2-scientific-research-freeze-reproducibility-audit",
+      "size_mib": 0.19,
+      "classification": "Historical_Protected"
+    },
+    {
+      "name": "session2-stage-b-search-budget-runtime-closure",
+      "size_mib": 2908.83,
+      "classification": "Potential_Cleanup_Candidate"
+    },
+    {
+      "name": "session2-structural-generalization-confidence-aware-construction-intelligence",
+      "size_mib": 2887.55,
+      "classification": "Potential_Cleanup_Candidate"
+    }
+  ],
+  "archives_total_mib": 23236.96,
+  "worktrees_breakdown": [
+    {
+      "name": "geometry-model2-development",
+      "size_mib": 4572.71,
+      "classification": "Required"
+    },
+    {
+      "name": "local-first-geometry-understanding",
+      "size_mib": 20.75,
+      "classification": "Unknown_Ownership"
+    },
+    {
+      "name": "model1-development-optimization",
+      "size_mib": 4513.38,
+      "classification": "Required"
+    },
+    {
+      "name": "simulation-intent-slm-recovery",
+      "size_mib": 3034.7,
+      "classification": "Potential_Cleanup_Candidate"
+    }
+  ],
+  "ss1_research_storage_breakdown": [
+    {
+      "name": "capability-sync-20261204",
+      "size_mib": 14.84,
+      "classification": "Historical_Protected"
+    },
+    {
+      "name": "compositional-20261205",
+      "size_mib": 24.14,
+      "classification": "Historical_Protected"
+    },
+    {
+      "name": "construction-semantics-20261204",
+      "size_mib": 23.36,
+      "classification": "Historical_Protected"
+    },
+    {
+      "name": "learned-semantics-20261205",
+      "size_mib": 1892.51,
+      "classification": "Historical_Protected"
+    },
+    {
+      "name": "semantic-learning-generalization-20261206",
+      "size_mib": 877.45,
+      "classification": "Historical_Protected"
+    },
+    {
+      "name": "semantic-reliability-hybrid-20261206",
+      "size_mib": 0.0,
+      "classification": "Historical_Protected"
+    },
+    {
+      "name": "semantic-representation-20261206",
+      "size_mib": 1987.35,
+      "classification": "Historical_Protected"
+    }
+  ],
+  "ss2_storage_dest_mib": 0.0,
+  "temp_dir_mib": 4902.1,
+  "pytest_cache_mib": 1.92,
+  "owner_cleanup_candidates_summary": [
+    "Dormant/superseded ~2.9 GiB historical Session 2 archives in .superpowers/archives/ (preserving freeze/SRFRA/CPSEQ/CICESQ archives per policy).",
+    "Dormant worktree simulation-intent-slm-recovery (~3,034.7 MiB) pending Owner approval."
+  ]
+}

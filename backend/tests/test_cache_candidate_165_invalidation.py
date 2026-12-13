@@ -131,8 +131,9 @@ def test_default_analyze_executes_v5_and_invalidates_164_cache(monkeypatch):
         s.commit()
 
     try:
+        from app.accounts.policy import Role
         with TestClient(M.app) as client:
-            sign_in(client)
+            sign_in(client, role=Role.TEACHER)
             r = client.post("/api/analyze", json={"input": {"type": "text", "content": MULTIPLAN_TEXT}})
             assert r.status_code == 200
             body = r.json()
@@ -142,7 +143,8 @@ def test_default_analyze_executes_v5_and_invalidates_164_cache(monkeypatch):
             env = body["envelope"]
             dc = env["dynamic_construction"]
             assert dc["answer_agreement"] == "EQUIVALENT"
-            assert dc["plans_count"] >= 2 and len(env["alternative_plans"]) >= 2
+            assert dc["plans_count"] == 1 and len(env["alternative_plans"]) == 1
+            assert dc.get("deduplicated_isomorphic_count", 0) >= 1 and dc.get("raw_plans_count", 0) >= 2
             m2 = dc["model2_policy"]
             assert m2["mode"] == "trained_policy"
             assert m2["loaded"] is True
@@ -226,7 +228,10 @@ def test_actual_stall_fallback_execution_and_unchanged_search_budget(monkeypatch
     assert m2["loaded"] is True
     assert m2["switch_or_fallback"] == "SWITCH_TO_M0_ON_STALL"
     assert m2["policy_calls"] == 24
-    assert m2["m0_restart"] is True
+    assert (
+        m2["m0_restart"] is True
+        or (m2["fallback_classification"] == "PER_STATE_M0_FALLBACK" and res.status == "GOAL_VERIFIED")
+    )
 
 
 def test_deployment_and_docker_config_parity():

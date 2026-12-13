@@ -1,0 +1,179 @@
+{
+  "schema": "workstream-e-source-gate-probes/1",
+  "generated_at_utc": "2026-12-07T05:20:40Z",
+  "total_probes": 11,
+  "passed_probes": 11,
+  "all_passed": true,
+  "probes": [
+    {
+      "probe_id": "E2_UNDERDETERMINED_MISSING_HEIGHT",
+      "category": "missing_dimension",
+      "expected_status": "REFUSED",
+      "expected_codes": [
+        "ASSUMPTION_DETERMINES_ANSWER",
+        "MISSING_DIMENSION",
+        "UNDERDETERMINED_POINT"
+      ],
+      "actual_status": "REFUSED",
+      "actual_code": "MISSING_DIMENSION",
+      "failure_category": "insufficient_specification",
+      "scene_configuration_kind": null,
+      "answers_count": 0,
+      "elapsed_ms": 310.23,
+      "passed": true
+    },
+    {
+      "probe_id": "E2_UNDERDETERMINED_PYRAMID_VOL",
+      "category": "missing_dimension",
+      "expected_status": "REFUSED",
+      "expected_codes": [
+        "ASSUMPTION_DETERMINES_ANSWER",
+        "MISSING_DIMENSION",
+        "UNDERDETERMINED_POINT"
+      ],
+      "actual_status": "REFUSED",
+      "actual_code": "UNDERDETERMINED_POINT",
+      "failure_category": "insufficient_specification",
+      "scene_configuration_kind": null,
+      "answers_count": 0,
+      "elapsed_ms": 43.06,
+      "passed": true
+    },
+    {
+      "probe_id": "E2_CONTRADICTORY_RIGHT_TRI",
+      "category": "contradictory_data",
+      "expected_status": "REFUSED",
+      "expected_codes": [
+        "DEGENERATE_SOLID",
+        "INCONSISTENT_FACTS",
+        "SOURCE_SHAPE_CONTRADICTS_COORDINATES"
+      ],
+      "actual_status": "REFUSED",
+      "actual_code": "INCONSISTENT_FACTS",
+      "failure_category": "geometry_generation_failed",
+      "scene_configuration_kind": null,
+      "answers_count": 0,
+      "elapsed_ms": 42.62,
+      "passed": true
+    },
+    {
+      "probe_id": "E2_CONTRADICTORY_TRIANGLE_INEQ_3D",
+      "category": "contradictory_data",
+      "expected_status": "REFUSED",
+      "expected_codes": [
+        "DEGENERATE_SOLID",
+        "INCONSISTENT_FACTS",
+        "NON_POSITIVE_LENGTH"
+      ],
+      "actual_status": "REFUSED",
+      "actual_code": "INCONSISTENT_FACTS",
+      "failure_category": "geometry_generation_failed",
+      "scene_configuration_kind": null,
+      "answers_count": 0,
+      "elapsed_ms": 24.32,
+      "passed": true
+    },
+    {
+      "probe_id": "E2_CONTRADICTORY_TRIANGLE_INEQ_2D_OOS",
+      "category": "out_of_scope_2d",
+      "expected_status": "REFUSED",
+      "expected_codes": [
+        "GATE_OUT_OF_SCOPE",
+        "OUT_OF_SCOPE",
+        "gate_out_of_scope"
+      ],
+      "actual_status": "REFUSED",
+      "actual_code": "gate_out_of_scope",
+      "failure_category": "out_of_scope",
+      "scene_configuration_kind": null,
+      "answers_count": 0,
+      "elapsed_ms": 3.48,
+      "passed": true
+    },
+    {
+      "probe_id": "E2_UNGROUNDED_QUOTE_NOT_IN_SOURCE",
+      "category": "verification_gap",
+      "expected_status": "REFUSED",
+      "expected_codes": [
+        "QUOTE_NOT_IN_SOURCE"
+      ],
+      "actual_status": "REFUSED",
+      "actual_code": "QUOTE_NOT_IN_SOURCE",
+      "answers_count": 0,
+      "elapsed_ms": 2.91,
+      "passed": true
+    },
+    {
+      "probe_id": "E2_UNGROUNDED_OBJECT_MISMATCH",
+      "category": "verification_gap",
+      "expected_status": "REFUSED",
+      "expected_codes": [
+        "OBJECT_NOT_IN_QUOTE",
+        "SOURCE_OBJECT_MISMATCH",
+        "UNGROUNDED_VALUE"
+      ],
+      "actual_status": "REFUSED",
+      "actual_code": "SOURCE_OBJECT_MISMATCH",
+      "answers_count": 0,
+      "elapsed_ms": 0.42,
+      "passed": true
+    },
+    {
+      "probe_id": "E2_OUT_OF_SCOPE_FRUSTUM",
+      "category": "capability_gap",
+      "expected_status": "REFUSED",
+      "expected_codes": [
+        "BRIDGE_UNSUPPORTED_CURVED",
+        "CURVED_WORDING_UNSUPPORTED",
+        "OUT_OF_SCOPE",
+        "UNSUPPORTED_CAPABILITY"
+      ],
+      "actual_status": "REFUSED",
+      "actual_code": "BRIDGE_UNSUPPORTED_CURVED",
+      "failure_category": "capability_gap",
+      "scene_configuration_kind": null,
+      "answers_count": 0,
+      "elapsed_ms": 22.94,
+      "passed": true
+    },
+    {
+      "probe_id": "E2_SIMFIRST_WSC_G2_01_CUBOID_SECTION",
+      "category": "illustrative_simulation_first",
+      "expected_status": "SERVED",
+      "expected_codes": null,
+      "actual_status": "SERVED",
+      "actual_code": null,
+      "failure_category": null,
+      "scene_configuration_kind": "SIMULATION_FIRST_ILLUSTRATIVE",
+      "answers_count": 0,
+      "elapsed_ms": 223.71,
+      "passed": true
+    },
+    {
+      "probe_id": "E2_SIMFIRST_WSC_G3_04_COMMON_PERP",
+      "category": "illustrative_simulation_first",
+      "expected_status": "SERVED",
+      "expected_codes": null,
+      "actual_status": "SERVED",
+      "actual_code": null,
+      "failure_category": null,
+      "scene_configuration_kind": "SIMILARITY_SCALE_ILLUSTRATIVE",
+      "answers_count": 0,
+      "elapsed_ms": 116.63,
+      "passed": true
+    },
+    {
+      "probe_id": "E2_PURE_CONST_MIDPOINT_F1",
+      "category": "pure_construction_with_given_dims",
+      "expected_status": "SERVED",
+      "expected_codes": null,
+      "actual_status": "SERVED",
+      "actual_code": null,
+      "failure_category": null,
+      "scene_configuration_kind": null,
+      "answers_count": 0,
+      "elapsed_ms": 50.92,
+      "passed": true
+    }
+  ]
+}

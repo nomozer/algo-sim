@@ -1,0 +1,28 @@
+{
+  "schema_version": "gcrpq-cleanup-receipt/1",
+  "cleaned_at_utc": "2026-12-06T19:52:00+00:00",
+  "temporary_junction": {
+    "target_rel": "<WT01>/frontend/node_modules",
+    "removal_command": "cmd /c rmdir <WT01>/frontend/node_modules",
+    "removed_confirmed": true,
+    "main_node_modules_intact": true
+  },
+  "cache_cleanup": {
+    "removed_patterns_in_wt01": [
+      "__pycache__",
+      ".pytest_cache"
+    ],
+    "frontend_dist_gitignored": true
+  },
+  "storage": {
+    "drive": "D:",
+    "free_gib": 34.657,
+    "min_required_gib": 10.0,
+    "requirement_met": true,
+    "scratch_work_rel": "<GCRPQ_WORK>",
+    "scratch_file_count": 75,
+    "scratch_total_mib": 24.134
+  },
+  "main_repo_untouched": true,
+  "ss1_worktree_untouched": true
+}

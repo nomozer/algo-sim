@@ -1,0 +1,179 @@
+{
+  "schema": "workstream-k-runtime-qualification/1",
+  "generated_at_utc": "2026-12-07T05:44:36.476458+00:00",
+  "linux_4c4g_docker": {
+    "status": "BLOCKED_DOCKER_DAEMON_UNAVAILABLE",
+    "docker_image_target": "axo-backend-c166:base",
+    "constraint_target": {
+      "cpus": 4,
+      "memory": "4g",
+      "memory_swap": "4g",
+      "network": "none"
+    },
+    "observed_docker_info_exit_code": 1,
+    "observed_error": "failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.",
+    "host_service_observations": [
+      "Docker Desktop.exe launched and docker desktop start exited 0",
+      "docker desktop status subsequently exited 1 (Could not retrieve status)",
+      "wsl --list -v showed docker-desktop Stopped; com.docker.service Stopped",
+      "named pipe npipe:////./pipe/dockerDesktopLinuxEngine unavailable"
+    ],
+    "offline_linux_llama_archive_present": true,
+    "offline_linux_llama_archive_sha256": "84a3de67737ca598ebda239d475d21518e794db9dcf327f418b18487bd8b0261",
+    "cgroup_peak_mib": null,
+    "oom_count": null,
+    "non_equivalency_notice": "Linux 4c/4G container execution did not run because the Docker daemon failed to start. Windows host RSS and latency below MUST NOT be equated with Linux cgroup memory.peak."
+  },
+  "windows_host_integrated_runtime": {
+    "platform": "win32_host_native",
+    "offline_env": {
+      "allow_live_ai": 0,
+      "hybrid_route_mode": "local-only-scoped",
+      "dynamic_construction_mode": "experimental",
+      "simulation_first_mode": "on",
+      "slm_model": "p11-r2-mixed-q5_k_m",
+      "slm_wire_format": "bounded_fallback_r2_v10",
+      "slm_runtime_profile": "p4"
+    },
+    "cold_start": {
+      "boot_to_health_200_ms": 6641.07,
+      "health_ok": true,
+      "initial_uvicorn_mem": {
+        "pids": [
+          5832,
+          9456
+        ],
+        "working_set_mib": 117.67,
+        "peak_working_set_mib": 120.18,
+        "private_commit_mib": 97.66,
+        "cpu_time_ms": 4796.88
+      }
+    },
+    "single_request_probes_ms": {
+      "parser_numeric_teacher_miss_ms": 349.72,
+      "parser_numeric_student_hit_ms": 108.79,
+      "f4_illustrative_student_ms": 433.46,
+      "f4_scene_cfg": "SIMULATION_FIRST_ILLUSTRATIVE",
+      "f4_status": "SERVED",
+      "refusal_underdetermined_ms": 93.12,
+      "refusal_status": "REFUSED",
+      "refusal_code": "MISSING_DIMENSION"
+    },
+    "slm_and_fallback_probes": [
+      {
+        "probe_id": "P12L-SLM-10",
+        "http_status": 200,
+        "route_d_status": "SERVED",
+        "extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+        "slm_inference_calls": null,
+        "wire_fallback_attempted": null,
+        "wire_fallback_recovered": null,
+        "latency_ms": 611.42,
+        "student_leaks": [],
+        "llama_server_active_count": 0
+      },
+      {
+        "probe_id": "P12L-SLM-06",
+        "http_status": 200,
+        "route_d_status": "REFUSED",
+        "extraction_mode": "LOCAL_SLM_GROUNDING_REJECTED",
+        "slm_inference_calls": 2,
+        "wire_fallback_attempted": "compact_clause_refs_v2->compact_tuple_v10",
+        "wire_fallback_recovered": false,
+        "latency_ms": 11656.84,
+        "student_leaks": [],
+        "llama_server_active_count": 1
+      }
+    ],
+    "role_and_cache_isolation": {
+      "teacher_miss_then_student_hit": {
+        "teacher_status": 200,
+        "teacher_cache": "miss",
+        "teacher_has_answers": true,
+        "teacher_ms": 349.72,
+        "student_status": 200,
+        "student_cache": "hit",
+        "student_cache_control": "no-store, private",
+        "student_vary": "Cookie, Origin",
+        "student_leaks": [],
+        "student_ms": 108.79
+      },
+      "student_miss_then_teacher_hit": {
+        "student_status": 200,
+        "student_cache": "miss",
+        "student_leaks": [],
+        "student_ms": 371.68,
+        "teacher_status": 200,
+        "teacher_cache": "hit",
+        "teacher_has_answers": true,
+        "teacher_ms": 54.84
+      },
+      "cross_request_leakage_count": 0
+    },
+    "concurrency_matrix": {
+      "c1": {
+        "workers": 1,
+        "requests": 6,
+        "wall_s": 0.88,
+        "throughput_req_s": 6.82,
+        "http_200_count": 6,
+        "status_match_count": 6,
+        "cross_request_leaks": 0,
+        "p50_ms": 107.34,
+        "p95_ms": 210.13
+      },
+      "c2": {
+        "workers": 2,
+        "requests": 8,
+        "wall_s": 0.858,
+        "throughput_req_s": 9.33,
+        "http_200_count": 8,
+        "status_match_count": 8,
+        "cross_request_leaks": 0,
+        "p50_ms": 167.7,
+        "p95_ms": 336.57
+      },
+      "c4": {
+        "workers": 4,
+        "requests": 12,
+        "wall_s": 1.368,
+        "throughput_req_s": 8.77,
+        "http_200_count": 12,
+        "status_match_count": 12,
+        "cross_request_leaks": 0,
+        "p50_ms": 379.98,
+        "p95_ms": 541.27
+      }
+    },
+    "timeout_and_recovery": {
+      "short_http_timeout_triggered": true,
+      "immediate_recovery_http_status": 200,
+      "immediate_recovery_route_d_status": "SERVED",
+      "immediate_recovery_student_leaks": [],
+      "immediate_recovery_ms": 203.36
+    },
+    "resources": {
+      "peak_uvicorn_working_set_mib": 134.77,
+      "peak_llama_working_set_mib": 749.34,
+      "peak_combined_working_set_mib": 884.11,
+      "final_uvicorn": {
+        "pids": [
+          5832,
+          9456
+        ],
+        "working_set_mib": 133.31,
+        "peak_working_set_mib": 134.77,
+        "private_commit_mib": 113.36,
+        "cpu_time_ms": 11406.25
+      },
+      "observed_llama_pids_count": 1,
+      "uvicorn_cpu_time_ms": 11406.25,
+      "leaked_llama_workers_after_teardown": 0
+    }
+  },
+  "verdict": {
+    "linux_4c4g_status": "BLOCKED_DOCKER_DAEMON_UNAVAILABLE",
+    "windows_host_runtime_passed": true,
+    "orphan_llama_after_teardown": 0
+  }
+}

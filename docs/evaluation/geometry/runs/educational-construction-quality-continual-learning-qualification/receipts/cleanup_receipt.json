@@ -1,0 +1,62 @@
+{
+  "schema_version": "ecq-storage-cleanup-receipt/1",
+  "generated_at_utc": "2026-12-06T11:04:45.437444+00:00",
+  "policy_compliance": "<LOCAL_PATH>/axo-storage/storage-manifest.json (rev 7) & STORAGE_POLICY.md v1.1.0",
+  "d_free_before_gib": 10.205,
+  "d_free_after_gib": 33.272,
+  "total_reclaimed_bytes": 24667758996,
+  "total_reclaimed_gib": 22.974,
+  "protected_assets_untouched": [
+    "<LOCAL_PATH>/axo-slm",
+    "<LOCAL_PATH>/axo-session2-amocl",
+    "<LOCAL_PATH>/axo-session2-gce/{eval,splits}",
+    "<LOCAL_PATH>/axo-session2-runtime-qualification/{agv_ext,agv_portable,matched_runtime_qual_raw.json}",
+    "WT-MAIN",
+    "WT-03",
+    ".superpowers/archives",
+    "docs/evaluation/geometry/runs/{CPSEQ,SRFRA,CGVIS,SVAF,VACL}"
+  ],
+  "deleted_items": [
+    {
+      "label": "ss2_cicesq_temp_verify_clone",
+      "path_token": "<SS2_CICESQ_TEMP_VERIFY_CLONE>",
+      "reclaimed_bytes": 10822192419,
+      "reclaimed_mib": 10320.847,
+      "files_removed": 36367,
+      "remaining_files": 0
+    },
+    {
+      "label": "ss2_gce_temp_verify_unpack",
+      "path_token": "<SS2_GCE_TEMP_VERIFY_UNPACK>",
+      "reclaimed_bytes": 10804925724,
+      "reclaimed_mib": 10304.38,
+      "files_removed": 36313,
+      "remaining_files": 0
+    },
+    {
+      "label": "ss2_runtime_qual_temp_verify_unpack",
+      "path_token": "<SS2_RUNTIME_QUAL_TEMP_VERIFY_UNPACK>",
+      "reclaimed_bytes": 3040640853,
+      "reclaimed_mib": 2899.781,
+      "files_removed": 44,
+      "remaining_files": 0
+    },
+    {
+      "label": "wt01_pycache_dirs",
+      "path_token": "<WT01_PYCACHE>",
+      "reclaimed_bytes": 0,
+      "reclaimed_mib": 0.0,
+      "dirs_removed": 0
+    }
+  ],
+  "skipped_items": [
+    {
+      "label": "wt01_root_pytest_cache",
+      "reason": "not_present"
+    },
+    {
+      "label": "wt01_backend_pytest_cache",
+      "reason": "not_present"
+    }
+  ]
+}

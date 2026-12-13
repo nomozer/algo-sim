@@ -1,0 +1,277 @@
+{
+  "schema": "csisv-matched-runtime-and-resource-qualification/1",
+  "generated_at_utc": "2026-12-06T02:47:16.030827+00:00",
+  "run_id": "construction-strategy-intelligence-scientific-validation",
+  "environment_probe": {
+    "os": "Windows-11-10.0.26100-SP0",
+    "python": "3.12.10",
+    "machine": "AMD64",
+    "windows_cpu_load_pct": 13.0,
+    "windows_idle_le_15pct": true,
+    "docker_daemon_available": false,
+    "docker_status_note": "failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified."
+  },
+  "deterministic_work_and_memory_qualification": "PASSED",
+  "wall_clock_non_inferiority_verdict": "RUNTIME_NON_INFERIORITY_INCONCLUSIVE",
+  "verdict_rationale": "Host Windows CPU load=13.0% (>15% idle ceiling or unavailable) and docker_daemon_available=False (failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.) while SS1 Phase 9 runs undisturbed. Wall-clock non-inferiority cannot be overclaimed; deterministic work/memory metrics are strictly certified.",
+  "arm_deterministic_and_1round_diagnostics_wl185": {
+    "shipped_v5_optimized": {
+      "total_cases": 185,
+      "solved": 171,
+      "sum_fp_expanded_solved": 653,
+      "mean_fp_expanded_solved": 3.8187,
+      "sum_tot_expanded_solved": 4100,
+      "mean_tot_expanded_solved": 23.9766,
+      "sum_candidate_ops_solved": 12037,
+      "mean_candidate_ops_solved": 70.3918,
+      "policy_calls_solved": 404,
+      "policy_skipped_calls_solved": 13,
+      "action_equivalence_pruned_solved": 0,
+      "tracemalloc_peak_kib": 14364.74,
+      "diagnostic_1round_wall_mean_ms": 311.3553,
+      "diagnostic_1round_wall_p95_ms": 2291.0326,
+      "diagnostic_1round_net_mean_ms": 310.2806,
+      "diagnostic_1round_net_p95_ms": 2287.25,
+      "diagnostic_gc_ms": 198.8254
+    },
+    "exact_cicesq_rc": {
+      "total_cases": 185,
+      "solved": 171,
+      "sum_fp_expanded_solved": 548,
+      "mean_fp_expanded_solved": 3.2047,
+      "sum_tot_expanded_solved": 4158,
+      "mean_tot_expanded_solved": 24.3158,
+      "sum_candidate_ops_solved": 9455,
+      "mean_candidate_ops_solved": 55.2924,
+      "policy_calls_solved": 316,
+      "policy_skipped_calls_solved": 421,
+      "action_equivalence_pruned_solved": 720,
+      "tracemalloc_peak_kib": 15032.9,
+      "diagnostic_1round_wall_mean_ms": 325.3397,
+      "diagnostic_1round_wall_p95_ms": 2503.951,
+      "diagnostic_1round_net_mean_ms": 323.8025,
+      "diagnostic_1round_net_p95_ms": 2497.5954,
+      "diagnostic_gc_ms": 284.3914
+    },
+    "reconciled_w128_cow_wu": {
+      "total_cases": 185,
+      "solved": 171,
+      "sum_fp_expanded_solved": 548,
+      "mean_fp_expanded_solved": 3.2047,
+      "sum_tot_expanded_solved": 3639,
+      "mean_tot_expanded_solved": 21.2807,
+      "sum_candidate_ops_solved": 8157,
+      "mean_candidate_ops_solved": 47.7018,
+      "policy_calls_solved": 281,
+      "policy_skipped_calls_solved": 408,
+      "action_equivalence_pruned_solved": 545,
+      "tracemalloc_peak_kib": 11196.56,
+      "diagnostic_1round_wall_mean_ms": 305.6955,
+      "diagnostic_1round_wall_p95_ms": 1996.5802,
+      "diagnostic_1round_net_mean_ms": 303.7284,
+      "diagnostic_1round_net_p95_ms": 1992.4708,
+      "diagnostic_gc_ms": 363.8995
+    },
+    "csisv_selected_candidate": {
+      "total_cases": 185,
+      "solved": 171,
+      "sum_fp_expanded_solved": 533,
+      "mean_fp_expanded_solved": 3.117,
+      "sum_tot_expanded_solved": 3722,
+      "mean_tot_expanded_solved": 21.7661,
+      "sum_candidate_ops_solved": 8130,
+      "mean_candidate_ops_solved": 47.5439,
+      "policy_calls_solved": 255,
+      "policy_skipped_calls_solved": 459,
+      "action_equivalence_pruned_solved": 555,
+      "tracemalloc_peak_kib": 12667.73,
+      "diagnostic_1round_wall_mean_ms": 309.7453,
+      "diagnostic_1round_wall_p95_ms": 2001.1364,
+      "diagnostic_1round_net_mean_ms": 308.3418,
+      "diagnostic_1round_net_p95_ms": 1995.5944,
+      "diagnostic_gc_ms": 259.6532
+    }
+  },
+  "wl24_mp3_stage_breakdown": {
+    "reconciled_w128_cow_wu": {
+      "cases_verified": 22,
+      "summary": {
+        "search_first_plan_ms": {
+          "mean": 4.5757,
+          "p95": 7.615
+        },
+        "search_post_fp_ms": {
+          "mean": 23.2987,
+          "p95": 174.891
+        },
+        "search_total_ms": {
+          "mean": 28.024,
+          "p95": 181.5612
+        },
+        "proof_graph_ms": {
+          "mean": 0.4821,
+          "p95": 1.356
+        },
+        "scene3d_ms": {
+          "mean": 8.3452,
+          "p95": 17.7899
+        },
+        "student_proj_ms": {
+          "mean": 1.4319,
+          "p95": 3.1684
+        },
+        "json_ser_ms": {
+          "mean": 0.3583,
+          "p95": 0.863
+        },
+        "e2e_ms": {
+          "mean": 38.1594,
+          "p95": 209.3124
+        },
+        "payload_bytes": {
+          "mean": 37638.6364,
+          "p95": 95217.0
+        }
+      }
+    },
+    "csisv_selected_candidate": {
+      "cases_verified": 22,
+      "summary": {
+        "search_first_plan_ms": {
+          "mean": 5.581,
+          "p95": 10.873
+        },
+        "search_post_fp_ms": {
+          "mean": 25.3263,
+          "p95": 183.968
+        },
+        "search_total_ms": {
+          "mean": 31.0958,
+          "p95": 190.6446
+        },
+        "proof_graph_ms": {
+          "mean": 0.6283,
+          "p95": 1.976
+        },
+        "scene3d_ms": {
+          "mean": 7.9597,
+          "p95": 17.3252
+        },
+        "student_proj_ms": {
+          "mean": 2.6068,
+          "p95": 3.4909
+        },
+        "json_ser_ms": {
+          "mean": 0.3992,
+          "p95": 0.8114
+        },
+        "e2e_ms": {
+          "mean": 42.0616,
+          "p95": 215.6774
+        },
+        "payload_bytes": {
+          "mean": 37638.6364,
+          "p95": 95217.0
+        }
+      }
+    }
+  },
+  "diagnostic_1round_comparisons": {
+    "csisv_vs_shipped_v5_1round": {
+      "wall": {
+        "clusters": 181,
+        "samples_per_arm": 185,
+        "cand_p95_ms": 2001.1364,
+        "base_p95_ms": 2291.0326,
+        "p95_ratio": 0.8735,
+        "p95_paired_ci_95": [
+          0.7516,
+          1.103
+        ],
+        "cand_mean_ms": 309.7453,
+        "base_mean_ms": 311.3553,
+        "mean_ratio": 0.9948,
+        "mean_paired_ci_95": [
+          0.86,
+          1.1533
+        ],
+        "paired_per_case_ratio_mean": 1.3581,
+        "paired_per_case_ratio_ci_95": [
+          1.2877,
+          1.4331
+        ]
+      },
+      "net": {
+        "clusters": 181,
+        "samples_per_arm": 185,
+        "cand_p95_ms": 1995.5944,
+        "base_p95_ms": 2287.25,
+        "p95_ratio": 0.8725,
+        "p95_paired_ci_95": [
+          0.7447,
+          1.1139
+        ],
+        "cand_mean_ms": 308.3418,
+        "base_mean_ms": 310.2806,
+        "mean_ratio": 0.9938,
+        "mean_paired_ci_95": [
+          0.8585,
+          1.1521
+        ],
+        "paired_per_case_ratio_mean": 1.3583,
+        "paired_per_case_ratio_ci_95": [
+          1.2877,
+          1.4327
+        ]
+      }
+    },
+    "csisv_vs_reconciled_w128_1round": {
+      "wall": {
+        "clusters": 181,
+        "samples_per_arm": 185,
+        "cand_p95_ms": 2001.1364,
+        "base_p95_ms": 1996.5802,
+        "p95_ratio": 1.0023,
+        "p95_paired_ci_95": [
+          0.9264,
+          1.0762
+        ],
+        "cand_mean_ms": 309.7453,
+        "base_mean_ms": 305.6955,
+        "mean_ratio": 1.0132,
+        "mean_paired_ci_95": [
+          0.9821,
+          1.0421
+        ],
+        "paired_per_case_ratio_mean": 1.0719,
+        "paired_per_case_ratio_ci_95": [
+          1.0421,
+          1.1019
+        ]
+      },
+      "net": {
+        "clusters": 181,
+        "samples_per_arm": 185,
+        "cand_p95_ms": 1995.5944,
+        "base_p95_ms": 1992.4708,
+        "p95_ratio": 1.0016,
+        "p95_paired_ci_95": [
+          0.9142,
+          1.0765
+        ],
+        "cand_mean_ms": 308.3418,
+        "base_mean_ms": 303.7284,
+        "mean_ratio": 1.0152,
+        "mean_paired_ci_95": [
+          0.9831,
+          1.0454
+        ],
+        "paired_per_case_ratio_mean": 1.0733,
+        "paired_per_case_ratio_ci_95": [
+          1.0432,
+          1.1031
+        ]
+      }
+    }
+  }
+}

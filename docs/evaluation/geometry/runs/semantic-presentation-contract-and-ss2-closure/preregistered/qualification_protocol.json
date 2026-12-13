@@ -1,0 +1,165 @@
+{
+  "schema_version": "spcsc-qualification-protocol/1",
+  "created_at_utc": "2026-12-07T03:34:37.482326+00:00",
+  "baseline_commit": "b5264a06d2025daea6de729a692cb099381152b2",
+  "campaign_id": "semantic-presentation-contract-and-ss2-closure",
+  "qualification_file": "preregistered/spcsc_internal_qualification_set.json",
+  "qualification_sha256": "111829488f18f1d9bf9b7c6edfce11a7c579a83f77e26c25f510168b879b3705",
+  "case_count": 16,
+  "positive_expected_count": 14,
+  "negative_expected_count": 2,
+  "prior_cppfv_holdout_status": "DEMOTED_TO_DIAGNOSTIC_REGRESSION",
+  "pass_criteria": {
+    "positive_planner_and_l4_rate": "14/14",
+    "positive_validator_and_semantic_contract_rate": "14/14",
+    "positive_provenance_no_leak_rate": "14/14",
+    "negative_fail_closed_rate": "2/2",
+    "zero_post_run_tuning": true
+  },
+  "materialization_only_summary": [
+    {
+      "case_id": "SPCSC_IQ_01_CONE_PAR_SEC_CM",
+      "family_bucket": "curved_cone_parallel_section",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "curved_frame_v1",
+      "bridge_status": "WORKLOAD",
+      "frame_error": null,
+      "goal_count": 3
+    },
+    {
+      "case_id": "SPCSC_IQ_02_CONE_SEC_GAMMA_A",
+      "family_bucket": "curved_cone_parallel_section",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "curved_frame_v1",
+      "bridge_status": "WORKLOAD",
+      "frame_error": null,
+      "goal_count": 2
+    },
+    {
+      "case_id": "SPCSC_IQ_03_PYR_SEC_GAMMA_SYMBOL",
+      "family_bucket": "pyramid_parallel_section_symbol",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "poly_frame_v1",
+      "bridge_status": "WORKLOAD",
+      "frame_error": null,
+      "goal_count": 1
+    },
+    {
+      "case_id": "SPCSC_IQ_04_PYR_RHOMBUS_ANGLE_PLANES",
+      "family_bucket": "obtuse_angle_plane_plane",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "poly_frame_v1",
+      "bridge_status": "WORKLOAD",
+      "frame_error": null,
+      "goal_count": 1
+    },
+    {
+      "case_id": "SPCSC_IQ_05_PYR_TRUE_OBTUSE_DIHEDRAL",
+      "family_bucket": "true_dihedral_obtuse",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "poly_frame_v1",
+      "bridge_status": "WORKLOAD",
+      "frame_error": null,
+      "goal_count": 1
+    },
+    {
+      "case_id": "SPCSC_IQ_06_PRISM_DIHEDRAL_INTERIOR",
+      "family_bucket": "prism_dihedral_interior",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "poly_frame_v1",
+      "bridge_status": "WORKLOAD",
+      "frame_error": null,
+      "goal_count": 1
+    },
+    {
+      "case_id": "SPCSC_IQ_07_SKEW_PROVENANCE_COLLISION",
+      "family_bucket": "skew_provenance_collision",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "typed_fact_next_v2",
+      "bridge_status": "ACCEPTED",
+      "frame_error": null,
+      "goal_count": 1
+    },
+    {
+      "case_id": "SPCSC_IQ_08_CYL_CHORD_CUT_2GOAL",
+      "family_bucket": "curved_cylinder_section",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "curved_frame_v1",
+      "bridge_status": "WORKLOAD",
+      "frame_error": null,
+      "goal_count": 2
+    },
+    {
+      "case_id": "SPCSC_IQ_09_SPHERE_BETA_SEC",
+      "family_bucket": "sphere_plane_section",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "sphere_frame_v1",
+      "bridge_status": "WORKLOAD",
+      "frame_error": null,
+      "goal_count": 2
+    },
+    {
+      "case_id": "SPCSC_IQ_10_CONE_CIRCUM_AXIAL",
+      "family_bucket": "curved_cone_circumsphere_axial",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "curved_frame_v1",
+      "bridge_status": "WORKLOAD",
+      "frame_error": null,
+      "goal_count": 2
+    },
+    {
+      "case_id": "SPCSC_IQ_11_PYR_3GOAL_ISOLATION",
+      "family_bucket": "pyramid_3goal_isolation",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "poly_frame_v1",
+      "bridge_status": "WORKLOAD",
+      "frame_error": null,
+      "goal_count": 3
+    },
+    {
+      "case_id": "SPCSC_IQ_12_CUBOID_3GOAL_MULTIPLAN",
+      "family_bucket": "cuboid_multi_goal_plan",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "poly_frame_v1",
+      "bridge_status": "WORKLOAD",
+      "frame_error": null,
+      "goal_count": 3
+    },
+    {
+      "case_id": "SPCSC_IQ_13_PYR_3PERP_DIST_CM",
+      "family_bucket": "pyramid_distance_3perps",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "poly_frame_v1",
+      "bridge_status": "WORKLOAD",
+      "frame_error": null,
+      "goal_count": 1
+    },
+    {
+      "case_id": "SPCSC_IQ_14_PYR_OBLIQUE_SEC_1",
+      "family_bucket": "pyramid_oblique_section",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "poly_frame_v1",
+      "bridge_status": "WORKLOAD",
+      "frame_error": null,
+      "goal_count": 1
+    },
+    {
+      "case_id": "SPCSC_IQ_15_NEG_MISSING_HEIGHT",
+      "family_bucket": "fail_closed_negative",
+      "expected_outcome": "FAIL_CLOSED_REFUSED",
+      "spec_kind": "typed_fact_next_v2",
+      "bridge_status": "ACCEPTED",
+      "frame_error": "MISSING_PRECONDITION",
+      "goal_count": 1
+    },
+    {
+      "case_id": "SPCSC_IQ_16_NEG_NONCUTTING_SPHERE",
+      "family_bucket": "fail_closed_negative",
+      "expected_outcome": "FAIL_CLOSED_REFUSED",
+      "spec_kind": "sphere_frame_v1",
+      "bridge_status": "WORKLOAD",
+      "frame_error": null,
+      "goal_count": 1
+    }
+  ]
+}

@@ -722,7 +722,6 @@ def bai_7_mat_cau_cat_mat_phang() -> tuple[dict[str, Any], RequestContract]:
         "description": desc,
         "memory_declarations": [
             _diem("I", [0, 0, 0]),
-            _diem("A", [0, 0, 5]),
             _diem("M", [4, 0, 3]),
             _diem("N", [0, 4, 3]),
             _diem("K", [-4, 0, 3]),
@@ -893,6 +892,8 @@ def bai_9_mat_phang_tiep_xuc_mat_cau() -> tuple[dict[str, Any], RequestContract]
             _khai("do_dai_IB", "float"),
         ],
         "statements": [
+            {"kind": "construct_line", "target_var": "ia", "label": "IA", "through_a": "I", "through_b": "A"},
+            {"kind": "construct_segment", "target_var": "doan_IA", "label": "IA", "endpoint_a": "I", "endpoint_b": "A"},
             {
                 "kind": "construct_curved_solid",
                 "target_var": "cau",
@@ -901,8 +902,6 @@ def bai_9_mat_phang_tiep_xuc_mat_cau() -> tuple[dict[str, Any], RequestContract]
                 "rim_point": "A",
                 "label": "(S)",
             },
-            {"kind": "construct_line", "target_var": "ia", "label": "IA", "through_a": "I", "through_b": "A"},
-            {"kind": "construct_segment", "target_var": "doan_IA", "label": "IA", "endpoint_a": "I", "endpoint_b": "A"},
             {
                 "kind": "assign",
                 "target_var": "mp_tiep_dien",

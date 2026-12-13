@@ -2,10 +2,11 @@
 """KHOÁ DANH TÍNH CACHE — gắn `CACHE_VERSION` vào môi trường sinh ngữ nghĩa.
 
     cd backend && .venv/Scripts/python.exe scripts/lock_cache_identity.py --verify
-    cd backend && .venv/Scripts/python.exe scripts/lock_cache_identity.py
+    cd backend && .venv/Scripts/python.exe scripts/lock_cache_identity.py --dry-run
+    cd backend && .venv/Scripts/python.exe scripts/lock_cache_identity.py --write
 
-Không cờ ⇒ **ghi lại** khoá theo trạng thái hiện tại. `--verify` ⇒ thoát != 0
-khi lệch. **0 lượt gọi model.**
+Bắt buộc chỉ định rõ một chế độ (`--verify`, `--dry-run`, hoặc `--write`). Chạy trần
+không cờ, `--help`, hoặc cờ không hợp lệ sẽ KHÔNG bao giờ ghi đè khoá. **0 lượt gọi model.**
 
 ─── VÌ SAO TỒN TẠI ──────────────────────────────────────────────────────────
 
@@ -39,7 +40,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
+import tempfile
 from pathlib import Path
 
 BACKEND = Path(__file__).resolve().parents[1]
@@ -74,24 +77,68 @@ def anh_chup() -> dict:
     }
 
 
-def doc() -> dict | None:
-    if not KHOA.exists():
+def doc(target: Path | None = None) -> dict | None:
+    path = target or KHOA
+    if not path.exists():
         return None
-    return json.loads(KHOA.read_text(encoding="utf-8"))
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
-def main() -> int:
+def _atomic_write_text(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            newline="\n",
+            dir=path.parent,
+            prefix=f".{path.name}.",
+            suffix=".tmp",
+            delete=False,
+        ) as handle:
+            tmp_path = Path(handle.name)
+            handle.write(text)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(tmp_path, path)
+    except Exception:
+        if tmp_path is not None:
+            tmp_path.unlink(missing_ok=True)
+        raise
+
+
+def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--verify", action="store_true",
-                   help="chỉ kiểm, thoát != 0 khi lệch")
-    a = p.parse_args()
+    mode = p.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--verify", action="store_true",
+                      help="chỉ kiểm, thoát != 0 khi lệch")
+    mode.add_argument("--dry-run", action="store_true",
+                      help="tính thử và so sánh mà không ghi ra file")
+    mode.add_argument("--write", "--lock", dest="write", action="store_true",
+                      help="ghi lại file khoá danh tính cache một cách nguyên tử")
+    p.add_argument("--output", "--lock-file", dest="output", type=Path, default=None,
+                   help="đường dẫn file khoá tùy chọn (mặc định: backend/cache_identity.lock.json)")
+    a = p.parse_args(argv)
 
+    target = a.output or KHOA
     nay = anh_chup()
-    cu = doc()
+    cu = doc(target)
+
+    if a.dry_run:
+        in_sync = bool(
+            cu is not None
+            and cu.get("cache_version") == nay["cache_version"]
+            and cu.get("semantic_environment_hash") == nay["semantic_environment_hash"]
+        )
+        print(f"[DRY-RUN] Chưa ghi {target.name} · in_sync={in_sync}")
+        print(f"  CACHE_VERSION {nay['cache_version']}")
+        print(f"  môi trường    {nay['semantic_environment_hash'][:16]}…")
+        return 0
 
     if a.verify:
         if cu is None:
-            print("✗ chưa có khoá — chạy script không cờ để tạo")
+            print("✗ chưa có khoá — chạy với --write để tạo")
             return 1
         if (cu.get("cache_version") == nay["cache_version"]
                 and cu.get("semantic_environment_hash")
@@ -110,9 +157,15 @@ def main() -> int:
                 print(f"    đổi:   {k}  {str(truoc)[:16]}… → {v[:16]}…")
         return 1
 
-    KHOA.write_text(json.dumps(nay, ensure_ascii=False, indent=2) + "\n",
-                    encoding="utf-8")
-    print(f"→ {KHOA.relative_to(BACKEND.parent)}")
+    _atomic_write_text(
+        target,
+        json.dumps(nay, ensure_ascii=False, indent=2) + "\n",
+    )
+    try:
+        rel = target.relative_to(BACKEND.parent)
+    except ValueError:
+        rel = target
+    print(f"→ {rel}")
     print(f"  CACHE_VERSION {nay['cache_version']}")
     print(f"  môi trường    {nay['semantic_environment_hash'][:16]}…")
     for k, v in nay["components"].items():

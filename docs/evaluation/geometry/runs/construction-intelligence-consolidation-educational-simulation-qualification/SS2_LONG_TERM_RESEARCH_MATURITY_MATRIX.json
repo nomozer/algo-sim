@@ -1,0 +1,71 @@
+{
+  "schema_version": "cicesq-ss2-long-term-research-maturity-matrix/1",
+  "generated_at_utc": "2026-12-05T02:15:00+00:00",
+  "campaign_run_id": "construction-intelligence-consolidation-educational-simulation-qualification",
+  "core_research_topic_vi": "Phương pháp tự động sinh chuỗi bước dựng hình không gian 3D dựa trên lập kế hoạch hướng mục tiêu và kiến trúc Neuro-Symbolic.",
+  "core_product_mission_vi": "Axo là hệ thống mô phỏng hình học không gian 3D hỗ trợ học sinh quan sát, khám phá, tư duy và tự giải quyết bài toán; không phải hệ thống giải toán tự động.",
+  "milestone_flags": {
+    "SS2_STABLE_DEVELOPMENT_BASELINE_READY": true,
+    "SS2_STANDALONE_RUNTIME_QUALIFIED": false,
+    "SS2_INTEGRATION_HANDOFF_READY": true,
+    "CURRENT_ADAPTIVE_V5_REMAINS_PRODUCT_DEFAULT": true,
+    "INTEGRATED_STUDENT_HTTP_OUTPUT_VERIFIED": false,
+    "INTEGRATED_SYSTEM_QUALIFIED": false,
+    "INDEPENDENT_H1_VALIDATION": "NOT_MEASURED",
+    "EXTERNAL_PEDAGOGICAL_VALIDATION": "NOT_MEASURED",
+    "PRODUCTION_DEPLOYMENT_VERIFIED": "NO"
+  },
+  "capability_and_research_dimensions": [
+    {
+      "dimension": "1. Exact Mathematical Foundation & Verification",
+      "maturity_level": "CONSOLIDATED_VERIFIED",
+      "evidence": "100% uncached L0-L4 replay across Cycle 1 quality pool (251/251 plans), Cycle 2 consolidated suites (545/545 plans across Arm5), and Cycle 4 locked 64-case fresh corpus (86/86 plans); 0 invalid witnesses, 0 wrong served."
+    },
+    {
+      "dimension": "2. Polyhedral Geometry & Multi-Goal Planning",
+      "maturity_level": "CONSOLIDATED_VERIFIED",
+      "evidence": "Holdout-150 (120/120), Prospective-75 (75/75), S2_48 (34/34), and Fresh-64 polyhedral + multi-goal + deep strata (100% solved across 3 arms); 13,960 dev geometry tests PASS."
+    },
+    {
+      "dimension": "3. Curved, Axial, Derived & Hosted Solid Simulation",
+      "maturity_level": "CONSOLIDATED_SS2_VERIFIED",
+      "evidence": "SS1 Phase 6 attachment closed 62/62 (including dev-ratio-midpoint-area, P6_DESC_1/2, P6_AXIAL_1/2); Fresh-64 cylinder/cone/sphere/derived_solids/section/scalar strata solved 100% with scalar-only D3 aux=0 and verified axial section witnesses."
+    },
+    {
+      "dimension": "4. M0 Consolidation & Method-Aware Search",
+      "maturity_level": "VERIFIED_WITH_MP3_LATENCY_CAVEAT",
+      "evidence": "optimized-s2-deep-prereq-certified preserves P75_70 (3 plans, 2 distinct theorem families), locks 7/7 certified depth-0 rejections, and removes fragile POR & low-utility ReplayCache defaults; however mp=3 post-Plan-1 deep-prereq expansion exhaustion (250 states) regresses tail latency on P75_47_mg_rtri (+1329.8ms) and P75_46_mg_cuboid (+647.0ms)."
+    },
+    {
+      "dimension": "5. Model 2 Learned Construction Policy",
+      "maturity_level": "FROZEN_RESEARCH_CANDIDATE_SELECTED",
+      "evidence": "Unified_V5_rel98_linear (98D, 35 ops / 40 goals, zero silent mapping, enforce_trained_domain_guard=False) cuts positive search expansions vs matched M0 on Holdout-150 (11.5467 vs 13.7533) and Fresh-64 (8.231 vs 8.808; first-plan 3.865 vs 5.019, clustered ratio 0.7665 [0.6657, 0.8824]), with 0 harmful failures and 0 full-request M0 fallbacks; retraining deferred due to sparse SS1 training multi-action traces."
+    },
+    {
+      "dimension": "6. Educational Simulation Quality & Auxiliary Roles",
+      "maturity_level": "VERIFIED_INTERNAL_PROJECTION",
+      "evidence": "8-class audit of 164 GCE-flagged auxiliaries (514 total) proved 0 irrelevant auxiliaries, preserved 97 required visual/dependency/pedagogical objects, and suppressed 65/67 Class-5 duplicate line3 objects (-12.65% Scene3D aux clutter, 514->449) with 0 continuity violations."
+    },
+    {
+      "dimension": "7. Student-Facing Output Safety (Anti-Solution / Anti-Answer)",
+      "maturity_level": "SS2_VERIFIED_HTTP_WIRE_BLOCKED",
+      "evidence": "project_student_facing_construction_bundle (student-construction-bundle/1) and v2 leakage detector verified 251/251 clean in Cycle 1 and 52/52 (86/86 plans) clean in Cycle 4; HTTP POST /api/analyze wire stripping remains an open integration blocker outside SS2 write boundaries."
+    },
+    {
+      "dimension": "8. Standalone Runtime & Resource Qualification",
+      "maturity_level": "NOT_QUALIFIED_BLOCKER_EXPOSED",
+      "evidence": "Win32 M4 inconclusive (bg_cpu=16.04% > 15%, M4_mp3 CI upper=1.4072); Docker Linux 4c/4g measured (vm_hwm=81.453 MiB, cgroup_peak=108.992 MiB, conc 12/12, cancel recovered), mp=1 p95_ratio=0.8609 [0.7305, 1.1365], mp=3 plan-matched mean_ratio=1.2482 [1.045, 1.5717] fails upper threshold due to post-Plan-1 deep-prereq budget exhaustion."
+    },
+    {
+      "dimension": "9. Shared Contracts C1-C5 & Coordinated Integration",
+      "maturity_level": "HANDOFF_READY_WAITING_COORDINATION",
+      "evidence": "6/6 public bridge refusals verified on C1-C5 in Fresh-64 and 9/9 in GCE; fixtures and remediation specs prepared for coordinated Owner + SS1 + API/UI integration window."
+    }
+  ],
+  "post_v1_long_term_research_agenda": [
+    "Stage-B / post-Plan-1 budgeted continuation cap or adaptive fallback in deep-prereq M0 so single-plan intractable multi-goal queries (P75_46, P75_47) do not spend 250 failed alternative states before timing out.",
+    "Joint multi-step synthetic data generation across curved, derived frustum, and composite hosted geometries once C1-C4 schemas open, enabling value-guided / Stage-B pruning policy learning beyond 98D linear first-plan guidance.",
+    "True AdaptiveSelector v3 aware of S2 action-equivalence pruning (`optimized-s2-deep-prereq-certified`) rather than bypassing S2 flags.",
+    "Classroom / human pedagogical usability evaluation (`EXTERNAL_PEDAGOGICAL_VALIDATION`) once HTTP student projection reaches live frontend UI."
+  ]
+}

@@ -362,8 +362,8 @@ SLICE_MUTANTS = [
      lambda: _run(HB._mid("f5", "M", "S", "C"), _section(
          "f6", "Mặt phẳng (P) qua M song song với (SAB) cắt hình chóp S.ABCD theo một thiết diện. Xác định thiết diện đó.",
          "SAB")).status != "REFUSED"),
-    ("cutting-plane binding dropped", _gate_mutant, "        if c.fn in (\"section\", \"ask_section_area\", \"intersection_line\") "
-     "and not mat_cat_dung_nguon(c, calls):", "        if False:",
+    ("cutting-plane binding dropped", _gate_mutant, '        if c.fn in ("section", "ask_section_area", "intersection_line", "common_perpendicular") '
+     'and not mat_cat_dung_nguon(c, calls):', "        if False:",
      # hybrid-master tenth continuation (PE-1): the unread remainder of this request sentence is now refused by a second,
      # independent guard, so the mutant is observed by the reason the binding check gives, not by a serve
      lambda: _run(HB._mid("f5", "M", "S", "C"), _section(

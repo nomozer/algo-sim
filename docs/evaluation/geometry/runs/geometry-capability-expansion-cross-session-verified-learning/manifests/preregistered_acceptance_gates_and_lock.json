@@ -1,0 +1,199 @@
+{
+  "schema_version": "gce-preregistered-acceptance-gates-and-lock/1",
+  "locked_at_utc": "2026-12-04T14:40:12.842207+00:00",
+  "locked_before_blind_evaluation": true,
+  "post_hoc_selection_prohibited": true,
+  "source_commit_sha": "ff4be976313a1966aaaf39bd1213aa89cecf8827",
+  "branch": "feat/geometry-model2-development",
+  "cache_version": "166",
+  "research_operator_contract": {
+    "v2_operator_count": 33,
+    "v2_goal_count": 30,
+    "operator_contract_hash_v2": "be5d09cbf387319c",
+    "research_v3_operator_count": 2,
+    "research_v3_goal_count": 10,
+    "all_operator_count": 35,
+    "all_goal_count": 40
+  },
+  "production_defaults_unchanged": {
+    "DEFAULT_SEARCH_ENGINE": "optimized",
+    "DEFAULT_MODEL2_POLICY_PROFILE": "v5_shipped"
+  },
+  "frozen_model_artifacts": {
+    "v5_shipped": {
+      "path": "app/simulation/construction/policy_artifacts/axo-construction-policy-v5.json",
+      "sha256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb"
+    },
+    "MS_V1": {
+      "path": "app/simulation/construction/policy_artifacts/axo-construction-policy-ms-v1-candidate.json",
+      "sha256": "e0c2a816fc2bcbbb6a20d38ddd2d30634bcf53dc6c15bdd665b608426d4db294"
+    },
+    "DomainAware_93d": {
+      "status": "VERIFIED",
+      "path": "<LOCAL_TMP>\\axo-session2-closed-loop\\checkpoints\\Arm6_DomainAware_SearchAware.json",
+      "model_id": "axo-construction-policy-cl",
+      "feature_schema": "construction-policy-features/3",
+      "feature_dim": 93,
+      "weights_sha256": "cda1abf51cdc5c09e345fa618e324995271ce067797a751e1378b68c33dc8623",
+      "file_sha256": "1c11896dff4ec722280f39a39b80080742073810a4d364d67d1cb60751ff1f9f",
+      "operator_contract": "be5d09cbf387319c",
+      "verified_model_id": "axo-construction-policy-cl@Arm6_DomainAware_SearchAware",
+      "verified_file_sha256": "1c11896dff4ec722280f39a39b80080742073810a4d364d67d1cb60751ff1f9f"
+    },
+    "Unified_V5_rel98_linear": {
+      "model_id": "axo-amocl-unified_v5_rel98_linear@c2",
+      "feature_schema": "construction-policy-features/5",
+      "feature_dim": 98,
+      "hidden": 0,
+      "path": "<LOCAL_TMP>\\axo-session2-amocl\\checkpoints\\unified_v5_rel98_linear.json",
+      "file_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+      "weights_sha256": "3417fb2678a680d945e5b121e6b9a0455e6a63832c73aaff55b46b8d2a4b6bca",
+      "operator_contract": "be5d09cbf387319c",
+      "trained_groups_count": 306,
+      "verified_model_id": "axo-amocl-unified_v5_rel98_linear@c2",
+      "verified_file_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580"
+    },
+    "SGCCI_V6_CompactRel107_Linear": {
+      "path": "<LOCAL_TMP>\\axo-session2-sgcci\\checkpoints\\sgcci_v6_compactrel107_linear.json",
+      "sha256": "f085336ca13e79f4e6cef3fa4e1729d78e9f0869e0cef1c18bbe4e16ba6df70c",
+      "feature_schema": "construction-policy-features/6",
+      "dim": 107,
+      "hidden": 0,
+      "diversity_boost": 1.0
+    }
+  },
+  "effective_configurations": [
+    {
+      "arm_id": "1_M0_optimized",
+      "engine": "optimized",
+      "policy": null,
+      "reuse_cache": false
+    },
+    {
+      "arm_id": "2_M0_deep_prereq",
+      "engine": "optimized-deep-prereq",
+      "policy": null,
+      "reuse_cache": false
+    },
+    {
+      "arm_id": "3_M0_deep_prereq_certified",
+      "engine": "optimized-deep-prereq-certified",
+      "policy": null,
+      "reuse_cache": false
+    },
+    {
+      "arm_id": "4_M0_s2_deep_prereq_certified",
+      "engine": "optimized-s2-deep-prereq-certified",
+      "policy": null,
+      "reuse_cache": false
+    },
+    {
+      "arm_id": "5_Certified_plus_Frozen_MS_V1",
+      "engine": "optimized-deep-prereq-certified",
+      "policy": "MS_V1(guard=True)",
+      "reuse_cache": false
+    },
+    {
+      "arm_id": "6_Certified_plus_Frozen_Rel98",
+      "engine": "optimized-deep-prereq-certified",
+      "policy": "Unified_V5_rel98_linear(guard=False)",
+      "reuse_cache": false
+    },
+    {
+      "arm_id": "7_AdaptiveSelectorV2_Rel98_s2cert_ReplayCache",
+      "engine": "optimized-s2-deep-prereq-certified",
+      "policy": "Unified_V5_rel98_linear(guard=False)",
+      "reuse_cache": true
+    }
+  ],
+  "locked_corpus": {
+    "corpus_rel_or_tmp": "<LOCAL_TMP>/axo-session2-gce/splits/gce_fresh_cross_domain_corpus.json",
+    "corpus_sha256": "a161b73cb1bc27f424a589852320d7e4edd6142573bac221a9d95406ff39188a",
+    "total_cases": 122,
+    "positive_total": 98,
+    "negative_total": 24,
+    "cohort_counts": {
+      "cohort_a_existing_regression": 24,
+      "cohort_b_newly_supported_geometry": 30,
+      "cohort_c_meaningful_new_domain_decisions": 24,
+      "cohort_d_method_discovery_opportunities": 20,
+      "cohort_e_negative_and_contract_boundaries": 24
+    },
+    "zero_overlap_guarantees": {
+      "checked_sources": [
+        "historical_13_including_p75_s2_48",
+        "agci_splits",
+        "ad_splits",
+        "dcp_fresh_eval",
+        "ms_splits",
+        "amocl_fresh_eval",
+        "rel98_confirmatory_eval",
+        "sgcci_final_structural_holdout",
+        "ss1_phase4_verified_payload_manifest_95"
+      ],
+      "historical_ids_checked": 2813,
+      "historical_exact_sigs_checked": 2438,
+      "historical_norm_sigs_checked": 1745,
+      "ss1_texts_checked": 86,
+      "ss1_typed_fact_sigs_checked": 69,
+      "overlap_9_axes": {
+        "case_id": 0,
+        "original_text": 0,
+        "normalized_text": 0,
+        "exact_geom_sig": 0,
+        "norm_geom_sig": 0,
+        "typed_fact_sig": 0,
+        "ss1_manifest_record": 0,
+        "sgcci_train_state_action": 0,
+        "intra_corpus_duplicate": 0
+      },
+      "all_zero_overlap": true
+    }
+  },
+  "primary_comparator": {
+    "symbolic_baseline": "3_M0_deep_prereq_certified",
+    "combined_candidate": "7_AdaptiveSelectorV2_Rel98_s2cert_ReplayCache",
+    "learned_transfer_comparator": "6_Certified_plus_Frozen_Rel98"
+  },
+  "primary_hypotheses": {
+    "H_M0_capability": "Cohort B (30 new curved/derived/hosted/multi-solid/ratio cases) solves >= 29/30 under M0_s2_deep_prereq_certified with 100% independent exact oracle parity and 0 false refusals.",
+    "H_combined_efficiency": "Certified + Frozen Rel98 reduces all-input expansions and negative refusal cost vs M0_deep_prereq without plan or distinct-method loss.",
+    "H_learned_transfer": "Frozen Rel98 transfers safely across Cohorts A–D with 0 harmful failures and measurable guidance reduction on Cohort C multi-action decision states.",
+    "H_method_search": "Action-equivalence pruning preserves 100% meaningful distinct methods (v2) while reducing redundant expansions/ops on Cohort D.",
+    "H_output_policy": "All student-facing PresentationStep / Scene3D / Bundle outputs enforce 0 answer leakage and scalar-only aux_count == 0."
+  },
+  "acceptance_gates": {
+    "tier1_mathematical_correctness": {
+      "max_wrong_served": 0,
+      "max_invalid_witnesses": 0,
+      "max_false_acceptances": 0,
+      "max_unexplained_false_refusals": 0,
+      "min_all_plan_uncached_l0_l4_replay_rate": 1.0,
+      "source_gate_weakening_allowed": false,
+      "exact_kernel_bypass_allowed": false,
+      "max_c1_c5_public_leak_acceptances": 0,
+      "require_cache_version": "166",
+      "require_v2_contract_hash": "be5d09cbf387319c",
+      "max_unexplained_full_dev_failures": 0
+    },
+    "tier2_simulation_learning_support": {
+      "max_student_facing_answer_leak_count": 0,
+      "max_scalar_only_fake_aux_count": 0,
+      "require_output_policy_regression_pass": true,
+      "require_meaningful_method_preservation": true,
+      "require_step_continuity_valid": true
+    },
+    "provenance_and_honesty_gates": {
+      "max_corpus_overlap_count": 0,
+      "require_locked_before_eval": true,
+      "prohibit_post_hoc_tuning": true,
+      "require_honest_linux_status_unless_measured": true,
+      "max_runtime_ci95_upper_for_qualified": 1.05
+    }
+  },
+  "statistical_protocol": {
+    "permutation_test": "Two-level paired cluster-aware sign-flip permutation test (n_perm=10000, seed=20261204) on group_key clusters",
+    "confidence_interval": "Cluster bootstrap 95% CI (n_boot=2000, seed=20261204)",
+    "single_shot_rule": "Evaluate locked corpus once after commit; report all Cohort A-E and combined results transparently without post-hoc threshold edits."
+  }
+}

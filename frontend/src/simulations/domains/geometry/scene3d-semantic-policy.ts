@@ -41,10 +41,12 @@ import {
   hienBieuThucDaiLuong,
   hybridViewOfScene,
   isDynamicPlannerScene,
+  isObjectActiveAtStepByContract,
   isSceneWorldTransformed,
   isVectorLeakString,
   learnerTextIsSafe,
   measurementOnlyPlanes,
+  normalizeOfficialSampleSemanticContract,
   objectsAt,
   propagateSceneLineage,
   registerExactSceneOrigin,
@@ -65,6 +67,7 @@ import {
   type SceneObject,
   type Vec3,
 } from "./scene3d-model";
+export { isObjectActiveAtStepByContract, normalizeOfficialSampleSemanticContract };
 import { annotationsAt, DEFAULT_ANNOTATION_VIEW } from "./scene3d-annotations";
 import { auxiliaryHiddenAt, auxiliaryObjects, measurementOnlyLines } from "./scene3d-auxiliary";
 import { diemTaiDinhThietDien, entitiesPresentAt, isSubEntity, laDiemPhuDungMatPhang, parentSolidOf, sectionDetails, withSubEntities } from "./scene3d-subentities";
@@ -919,13 +922,34 @@ export function computeStepHighlightTargets(
   const tl = geometryTimeline(scene);
   if (tl.length === 0) return { newIds, depIds };
   const k = clampStep(scene, step);
-  const gIdx = geometryStepOf(scene, k);
-  const gStartIdx = startStep !== undefined ? geometryStepOf(scene, clampStep(scene, startStep)) : gIdx;
-  if (gIdx <= 0 || !tl[gIdx]) return { newIds, depIds };
-
   const byId = new Map(scene.objects.map((o) => [o.id, o]));
   const isVisualTarget = (o: SceneObject | undefined) =>
     Boolean(o && o.render !== "readout" && o.render !== "non_visual");
+  const isDynamicScene = Boolean((scene.diagnostics as Record<string, unknown> | undefined)?.dynamic_planner_used);
+  if (isDynamicScene) {
+    const fSteps = scene.formation?.steps ?? [];
+    const fStep = fSteps.find((s) => s.step_index === k) ?? fSteps[k];
+    const ev = scene.events.find((e) => e.step_index === k) ?? scene.events[k];
+    const evAction = ev?.action as string | undefined;
+    if (fStep && (evAction === "HIGHLIGHT" || evAction === "READOUT" || (fStep.created_ids?.length ?? 0) === 0)) {
+      for (const fid of [...(fStep.created_ids ?? []), ...(fStep.focus_ids ?? []), ...(fStep.highlighted_ids ?? [])]) {
+        const obj = byId.get(fid);
+        if (obj && obj.type !== "solid" && obj.type !== "curved_solid" && isVisualTarget(obj)) {
+          newIds.add(fid);
+        }
+      }
+      for (const did of fStep.depends_on ?? []) {
+        const depObj = byId.get(did);
+        if (depObj && depObj.type !== "solid" && depObj.type !== "curved_solid" && isVisualTarget(depObj) && !newIds.has(did)) {
+          depIds.add(did);
+        }
+      }
+      return { newIds, depIds };
+    }
+  }
+  const gIdx = geometryStepOf(scene, k);
+  const gStartIdx = startStep !== undefined ? geometryStepOf(scene, clampStep(scene, startStep)) : gIdx;
+  if (gIdx <= 0 || !tl[gIdx]) return { newIds, depIds };
 
   // Bước kết luận đại lượng (vd góc nhị diện / góc đường–mặt) tách ở cuối: nhấn mạnh các đối tượng mang góc
   if (startStep !== undefined) {
@@ -2744,11 +2768,58 @@ export function resolvePlaneSectionVisibility(
   const visAtStep = objectsAt(scene, k);
   const visStepIds = new Set(visAtStep.map((o) => o.id));
 
-  // Mặt phẳng khung dựng trung gian (vd mặt phẳng trung trực phục vụ dựng tâm mặt cầu ngoại tiếp)
-  // tự thu gọn sau khi hoàn tất bước dựng đối tượng đích, khôi phục khi bật `Hình phụ` hoặc chọn trực tiếp.
+  // Mặt phẳng khung dựng trung gian hoặc mặt phẳng cắt đã thu hồi (`visibility_lifecycle.hide_after_step` / `retired_ids`)
+  // tự ẩn sau khi hoàn tất bước dựng đối tượng đích, khôi phục khi bật `Hình phụ`, quay lại bước cũ, hoặc chọn trực tiếp.
   if (!directlySelected) {
+    const fSteps = scene.formation?.steps ?? [];
+    const curFStep = fSteps.find((s) => s.step_index === k) ?? fSteps[k];
+    const contractActive = isObjectActiveAtStepByContract(scene, planeObj, k);
+    if (contractActive === false) {
+      return {
+        visible: auxiliaryShown,
+        subRole: "CONSTRUCTION_TOOL_PLANE",
+        opacityScale: auxiliaryShown ? 0.45 : 0,
+        lifecycleStage: "retired_scaffold",
+        showPlaneLabel: auxiliaryShown,
+      };
+    }
+    const curActiveHere = new Set<string>([
+      ...(curFStep?.focus_ids ?? []),
+      ...(curFStep?.highlighted_ids ?? []),
+      ...(curFStep?.created_ids ?? []),
+    ]);
+    const vlc = planeObj.visibility_lifecycle as
+      | { hide_after_step?: number | null; reappear_steps?: number[]; active_windows?: [number, number][] }
+      | undefined;
+    const reappearSet = new Set<number>((vlc?.reappear_steps ?? []).map((x) => Number(x)));
+    const ha = vlc?.hide_after_step;
+    const inActiveWindow =
+      Array.isArray(vlc?.active_windows) && vlc.active_windows.length > 0
+        ? vlc.active_windows.some(([s, e]) => k >= s && k <= e)
+        : false;
+    let retiredByStepList = false;
+    for (const fst of fSteps) {
+      const si = typeof fst.step_index === "number" ? fst.step_index : -1;
+      if (si > k) continue;
+      if ((fst.retired_ids ?? []).includes(planeObj.id)) {
+        retiredByStepList = true;
+      }
+      if (si === k && ((fst.focus_ids ?? []).includes(planeObj.id) || inActiveWindow)) {
+        retiredByStepList = false;
+      }
+    }
+    const pastHideAfter = typeof ha === "number" && k > ha && !reappearSet.has(k) && !inActiveWindow;
+    if ((pastHideAfter || retiredByStepList) && !curActiveHere.has(planeObj.id) && !reappearSet.has(k) && !inActiveWindow) {
+      return {
+        visible: auxiliaryShown,
+        subRole: "CONSTRUCTION_TOOL_PLANE",
+        opacityScale: auxiliaryShown ? 0.45 : 0,
+        lifecycleStage: "retired_scaffold",
+        showPlaneLabel: auxiliaryShown,
+      };
+    }
     const auxEntry = auxiliaryObjects(scene).get(planeObj.id);
-    if (auxEntry?.loai === "dung" && k > auxEntry.xongTai) {
+    if (auxEntry?.loai === "dung" && k > auxEntry.xongTai && contractActive !== true) {
       return {
         visible: auxiliaryShown,
         subRole: "CONSTRUCTION_TOOL_PLANE",
@@ -3645,6 +3716,54 @@ export function resolveStepVisualRoles(
       continue;
     }
 
+    const lc = o.visibility_lifecycle;
+    const contractActive = isObjectActiveAtStepByContract(scene, o, k);
+    const lcReappear = lc?.reappear_steps ?? [];
+    const isSupersededMathHelper =
+      o.visual_role === "superseded_math_helper" || lc?.hide_after_step === -1;
+    if ((isSupersededMathHelper || contractActive === false) && o.type !== "plane3" && !selectedConnectedAuxIds.has(o.id) && !auxiliaryShown) {
+      result.set(
+        o.id,
+        enrichEntry(o, {
+          objectId: o.id,
+          role: isSupersededMathHelper ? "INACTIVE" : "SUPPORT",
+          presentationTier: "COMPLETED_AUXILIARY",
+          visible: false,
+          opacityScale: 0,
+          reason: isSupersededMathHelper ? "superseded_math_helper" : (lc?.lifecycle_reason ?? "retired_auxiliary"),
+          showObjectLabel: false,
+        }),
+      );
+      continue;
+    }
+    const isExplicitLifecycleRetired = Boolean(
+      lc
+      && typeof lc.hide_after_step === "number"
+      && lc.hide_after_step >= 0
+      && k > lc.hide_after_step
+      && !lcReappear.includes(k),
+    );
+    if (
+      hiddenAux.has(o.id)
+      && (isExplicitLifecycleRetired || lc !== undefined)
+      && !auxiliaryShown
+      && !selectedConnectedAuxIds.has(o.id)
+    ) {
+      result.set(
+        o.id,
+        enrichEntry(o, {
+          objectId: o.id,
+          role: "SUPPORT",
+          presentationTier: "COMPLETED_AUXILIARY",
+          visible: false,
+          opacityScale: 0,
+          reason: lc?.lifecycle_reason ?? "retired_auxiliary",
+          showObjectLabel: false,
+        }),
+      );
+      continue;
+    }
+
     if (o.type === "plane3") {
       const pVis = resolvePlaneSectionVisibility(
         scene,
@@ -3777,6 +3896,55 @@ export function resolveStepVisualRoles(
           visible: true,
           opacityScale: auxiliaryShown ? 0.58 : 0.38,
           reason: "sphere_foundation_reference_context",
+        }),
+      );
+      continue;
+    }
+
+    if ((o.display_group ?? []).includes("sphere_foundation_great_circle")) {
+      const ownerId = (o as SceneObject & { sphere_owner_id?: string }).sphere_owner_id;
+      const ownerBall =
+        (ownerId ? byId.get(ownerId) : undefined)
+        ?? ballsInScene.find((b) => o.id.startsWith(`${b.id}__`) || o.id.endsWith(`_${b.id}`))
+        ?? ballsInScene[0];
+      if (primaryFocalIds.has(o.id)) {
+        result.set(
+          o.id,
+          enrichEntry(o, {
+            objectId: o.id,
+            role: "SUPPORT",
+            presentationTier: "ACTIVE_PRIMARY",
+            visible: true,
+            opacityScale: 0.92,
+            reason: "sphere_foundation_great_circle_active",
+          }),
+        );
+        continue;
+      }
+      if (ownerBall && (presentIds.has(ownerBall.id) || secantBallIdsAtStep.has(ownerBall.id))) {
+        const revealCompletedRef = auxiliaryShown || selectedConnectedAuxIds.has(o.id);
+        result.set(
+          o.id,
+          enrichEntry(o, {
+            objectId: o.id,
+            role: "SUPPORT",
+            presentationTier: "COMPLETED_AUXILIARY",
+            visible: revealCompletedRef,
+            opacityScale: revealCompletedRef ? 0.36 : 0,
+            reason: "retired_after_sphere_formed",
+          }),
+        );
+        continue;
+      }
+      result.set(
+        o.id,
+        enrichEntry(o, {
+          objectId: o.id,
+          role: "CONTEXT",
+          presentationTier: "ORIENTATION_CONTEXT",
+          visible: true,
+          opacityScale: auxiliaryShown ? 0.56 : 0.42,
+          reason: "sphere_foundation_great_circle_context",
         }),
       );
       continue;
@@ -5300,6 +5468,8 @@ export function cauTrucSuPham(
       }
       if (horizFaces.length >= 2) {
         matCap.push(...horizFaces);
+      } else if (horizFaces.length === 1) {
+        matTrongTam.push(horizFaces[0]![1]);
       }
     }
     if (
@@ -11333,8 +11503,9 @@ export function resolveCertifiedRightAngleMarkers(
  * Tuyệt đối fail-closed khi `hasUncertifiedObjectSource` hoặc thiếu tia hình học xác định góc.
  */
 export function resolveVerifiedAngleArcs(
-  scene: Pick<Scene3D, "objects" | "chart_metric">,
+  scene: Pick<Scene3D, "objects" | "chart_metric" | "formation" | "semantic_presentation_contract">,
   visibleObjects: readonly SceneObject[],
+  options?: { stepIndex?: number },
 ): VerifiedAngleArcSpec[] {
   const exactScene = exactSceneOriginOf(scene);
   const byId = new Map(scene.objects.map((x) => [x.id, x]));
@@ -11408,6 +11579,75 @@ export function resolveVerifiedAngleArcs(
       sourceQuantityId,
     });
   };
+
+  // 0) Ưu tiên hợp đồng nhân chứng góc cấu trúc (`step.angle_witness_meta`), hoàn toàn không phụ thuộc `q.value` hay regex nhãn (hoạt động nguyên vẹn cả ở chế độ Học sinh!)
+  const fSteps = scene.formation?.steps ?? [];
+  const maxStepIdx = options?.stepIndex ?? (fSteps.length > 0 ? fSteps.length - 1 : 0);
+  for (let i = fSteps.length - 1; i >= 0; i -= 1) {
+    const fst = fSteps[i];
+    if (!fst) continue;
+    const sIdx = typeof fst.step_index === "number" ? fst.step_index : i;
+    if (sIdx > maxStepIdx) continue;
+    const meta = fst.angle_witness_meta;
+    if (!meta || meta.arc_expected === false) continue;
+    const vId = meta.vertex_id ?? meta.apex_id ?? meta.foot_id;
+    if (!vId || !visSet.has(vId)) continue;
+    const vPt = byId.get(vId);
+    const exVPt = exactById.get(vId) ?? vPt;
+    if (!vPt || !exVPt?.xyz) continue;
+
+    const resolveEndpointFromRay = (rayId: string | undefined, tipId: string | undefined): [SceneObject, FracVec3] | null => {
+      if (tipId && visSet.has(tipId)) {
+        const tp = byId.get(tipId);
+        const exTp = exactById.get(tipId) ?? tp;
+        if (tp?.xyz && exTp?.xyz && (!rayId || visSet.has(rayId))) {
+          return [tp, parseFracVec3(exTp.xyz)];
+        }
+      }
+      if (rayId && visSet.has(rayId)) {
+        const ro = byId.get(rayId);
+        if (ro && (ro.type === "segment3" || ro.type === "line3")) {
+          const pair = endpointPairOfLinear(ro, byId);
+          if (pair && (pair[0] === vId || pair[1] === vId)) {
+            const otherId = pair[0] === vId ? pair[1] : pair[0];
+            const op = byId.get(otherId);
+            const exOp = exactById.get(otherId) ?? op;
+            if (op?.xyz && exOp?.xyz) {
+              return [op, parseFracVec3(exOp.xyz)];
+            }
+          }
+        }
+      }
+      return null;
+    };
+
+    const r1 = resolveEndpointFromRay(meta.ray1_id, meta.tip1_id);
+    const r2 = resolveEndpointFromRay(meta.ray2_id, meta.tip2_id);
+    if (!r1 || !r2 || r1[0].id === r2[0].id || !r1[0].xyz || !r2[0].xyz) continue;
+    const vEx = parseFracVec3(exVPt.xyz);
+    const d1Ex = vSub(r1[1], vEx);
+    const d2Ex = vSub(r2[1], vEx);
+    if (vIsZero(d1Ex) || vIsZero(d2Ex) || vIsZero(vCross(d1Ex, d2Ex))) continue;
+    if (fIsZero(metricDot(d1Ex, d2Ex, exactScene.chart_metric))) continue;
+
+    const gkMeta = String(meta.goal_kind ?? "");
+    const arcKind: VerifiedAngleArcSpec["kind"] =
+      gkMeta === "angle_line_plane"
+        ? "line_plane"
+        : gkMeta === "angle_lines" || gkMeta === "angle_line_line"
+          ? "line_line"
+          : "dihedral";
+    const acuteOnly = arcKind !== "dihedral" && meta.goal_kind !== "dihedral_angle";
+    emitArc(
+      `arc_meta:${meta.goal_id ?? sIdx}:${vId}`,
+      arcKind,
+      vPt,
+      toVec3(r1[0].xyz),
+      toVec3(r2[0].xyz),
+      meta.goal_id ?? `step_${sIdx}`,
+      acuteOnly,
+    );
+  }
 
   const exactPlaneNormalAndPoint = (plObj: SceneObject): { p0: FracVec3; n: FracVec3 } | null => {
     const ex = exactById.get(plObj.id) ?? plObj;
@@ -12259,12 +12499,12 @@ function buildPedagogicalNarrationForRange(
         return {
           title,
           subtitle: rimSym && centerSym
-            ? `Đặt tâm ${centerSym}, nối bán kính R = ${centerSym}${rimSym} tới điểm ${rimSym} thuộc mặt cầu rồi dựng mặt cầu hoàn chỉnh`
+            ? `Đặt tâm ${centerSym}, nối bán kính R = ${centerSym}${rimSym} rồi quay đường tròn lớn quanh đường kính chứa bán kính để dựng mặt cầu (phân biệt mặt cầu và khối cầu)`
             : refSym && centerSym
-              ? `Đặt tâm ${centerSym}, lấy điểm tham chiếu ${refSym} trên mặt cầu để mở bán kính R = ${centerSym}${refSym} rồi dựng mặt cầu hoàn chỉnh`
+              ? `Đặt tâm ${centerSym}, mở bán kính R = ${centerSym}${refSym} và quay đường tròn lớn quanh đường kính trong mặt phẳng chứa bán kính để dựng mặt cầu`
               : rimSym
-                ? `Xác định mặt cầu đi qua ${rimSym} từ tâm vừa dựng (bán kính bằng khoảng cách từ tâm tới ${rimSym})`
-                : `Xác định mặt cầu${parenSym ? ` ${parenSym}` : centerSym ? ` tâm ${centerSym}` : ""} từ tâm và bán kính đề cho`,
+                ? `Xác định mặt cầu đi qua ${rimSym} từ tâm vừa dựng bằng phép quay đường tròn lớn quanh đường kính chứa bán kính`
+                : `Xác định mặt cầu${parenSym ? ` ${parenSym}` : centerSym ? ` tâm ${centerSym}` : ""} từ tâm và bán kính (phân biệt lớp vỏ mặt cầu với phần khối bên trong)`,
           label: title,
         };
       }
@@ -13333,7 +13573,7 @@ const PEDAGOGICAL_CATEGORY_LABELS: Record<PedagogicalEpistemicCategory, string> 
   derived: "Được suy ra",
   constructed: "Được dựng",
   auxiliary: "Hình phụ",
-  conclusion: "Kết luận mục tiêu",
+  conclusion: "Quan sát mục tiêu",
 };
 
 const PEDAGOGICAL_STEP_ROLE_LABELS: Record<PedagogicalStepRole, string> = {
@@ -13938,7 +14178,7 @@ function expandPrimaryCurvedFoundation(baseScene: Scene3D): { scene: Scene3D; di
     const cs = byId.get(rawCs.id);
     if (!cs) continue;
     const evIdx = curScene.events.findIndex(
-      (ev) => ev.action === "CREATE" && (ev.object === cs.id || (ev.objects ?? []).includes(cs.id)),
+      (ev) => (ev.action === "CREATE" || ev.action === "INIT") && (ev.object === cs.id || (ev.objects ?? []).includes(cs.id)),
     );
     if (evIdx < 0) continue;
 
@@ -14005,9 +14245,29 @@ function expandPrimaryCurvedFoundation(baseScene: Scene3D): { scene: Scene3D; di
       const anchorEx = parseFracVec3(exactCs.anchor);
       let rimPt = depPts.find((p) => p.id !== centerPt?.id && presentAtOrBeforeCsIds.has(p.id));
       if (!rimPt && centerPt && rSqFrac && rSqFrac[0] > 0n) {
+        const cuttingPlaneDepIds = new Set<string>();
+        for (const obj of curScene.objects) {
+          const isCuttingPlane =
+            obj.type === "plane3" &&
+            (obj.surface_role === "CUTTING_PLANE" || (obj.formation_roles ?? []).includes("CONSTRUCT_CUTTING_OBJECT"));
+          if (isCuttingPlane) {
+            for (const depId of obj.depends ?? []) cuttingPlaneDepIds.add(depId);
+          } else if (
+            (obj.type === "circle3" || obj.type === "ellipse3") &&
+            (obj.depends ?? []).includes(cs.id)
+          ) {
+            for (const depId of obj.depends ?? []) {
+              const depObj = byId.get(depId);
+              if (depObj?.type === "plane3") {
+                for (const pDep of depObj.depends ?? []) cuttingPlaneDepIds.add(pDep);
+              }
+            }
+          }
+        }
         rimPt = curScene.objects.find((p) => {
           if (isSubEntity(p.id) || p.type !== "point3" || p.id === centerPt.id || !p.xyz) return false;
           if (!presentAtOrBeforeCsIds.has(p.id) || p.origin !== "free") return false;
+          if (cuttingPlaneDepIds.has(p.id)) return false;
           const ep = exactById.get(p.id) ?? p;
           if (!ep.xyz) return false;
           const diff = vSub(parseFracVec3(ep.xyz), anchorEx);
@@ -16983,6 +17243,87 @@ function expandVerifiedExplanatoryRelations(rawScene: Scene3D): { scene: Scene3D
   return { scene: curScene, didExpand };
 }
 
+const _TECH_CONTINUITY_RE =
+  /^(?:source_gate|frame|spd_metric|proof_node|construct|constructed|state_inherited|exact_kernel|perpendicular_witness|section_cut|plane_unique):|bước dựng kế thừa|các đỉnh và yếu tố xác định đối tượng đã có đủ|các đối tượng tham gia phép tính đã xác định chính xác|hệ quy chiếu|chứng chỉ đại số|trạng thái hình học hợp lệ của bước liền trước|suy ra trực tiếp từ các đối tượng và chứng chỉ hình học ở bước trước|mặt phẳng được xác định duy nhất từ các điểm không thẳng hàng và quan hệ hình học đã kiểm tra/iu;
+
+function isTechnicalContinuityBoilerplate(text: string | null | undefined): boolean {
+  const s = (text ?? "").trim();
+  if (!s) return true;
+  return _TECH_CONTINUITY_RE.test(s);
+}
+
+const _CPPFV_SUBTITLE_FILLER_RE =
+  /(?:phục vụ\s+(?:các\s+)?bước dựng tiếp theo|làm mặt phẳng\s+(?:chuẩn|gốc)\s+để dựng hình|làm điểm tựa cho phép dựng|để thực hiện bước tiếp theo|làm yếu tố tựa để thực hiện|để tạo trực tiếp cho bước|làm chuẩn cho hình tròn xoay|tạo thành thiết diện xác định|khép kín các mặt bên của|nối hai điểm thuộc thiết diện cùng nằm trên mặt|đưa các yếu tố còn lại từ giả thiết đề bài vào mô hình|mặt phẳng cắt giao với khối tròn xoay|dựng đối tượng từ các điểm và cạnh đã xác định ở các bước trước|mục tiêu kiểm chứng hình học)/iu;
+
+const _CPPFV_JUSTIFICATION_THEOREM_RE =
+  /(?:vì|do|suy\s+ra|định\s+lý|tính\s+chất|cách\s+đều|vuông\s+góc|song\s+song|đồng\s+dạng|pitago|pythagore|kề\s+bù|nhị\s+diện|trung\s+trực|giao\s+tuyến|⊥|∥|∠|90°|180°)/iu;
+
+const _CPPFV_RELATION_SIGNALS_RE =
+  /(?:⊥|∥|∠|=|∈|⊂|nhị\s+diện|kề\s+bù|đồng\s+dạng|Pitago|Pythagore|trung\s+trực|vuông\s+góc|song\s+song|cách\s+đều)/giu;
+
+const _CPPFV_STOPWORDS = new Set([
+  "là", "của", "và", "với", "trên", "trong", "tại", "từ", "đến", "tới", "qua", "cho", "theo",
+  "để", "nhằm", "vì", "do", "nên", "một", "hai", "ba", "các", "những", "đã", "được", "này",
+  "đó", "cùng", "đoạn", "thẳng", "điểm", "mặt", "phẳng", "đường", "hình", "khối", "góc",
+  "dựng", "vẽ", "kẻ", "hạ", "nối", "lấy", "gọi", "xác", "định", "tìm", "đặt", "hoàn", "thiện",
+]);
+
+function _cppfvContentTokens(text: string): Set<string> {
+  const out = new Set<string>();
+  const cleaned = text.replace(/[.,;:!?"'«»()[\]{}]/gu, " ");
+  for (const raw of cleaned.split(/\s+/u)) {
+    const t = raw.trim().toLowerCase();
+    if (t && !_CPPFV_STOPWORDS.has(t)) out.add(t);
+  }
+  return out;
+}
+
+export function isParaphraseOrFillerRationale(title: string | null | undefined, candidate: string | null | undefined): boolean {
+  const sb = (candidate ?? "").replace(/\s+/gu, " ").trim().replace(/\.+$/u, "");
+  if (!sb) return true;
+  if (_CPPFV_SUBTITLE_FILLER_RE.test(sb) || isTechnicalContinuityBoilerplate(sb)) return true;
+  const sa = (title ?? "").replace(/\s+/gu, " ").trim().replace(/\.+$/u, "");
+  if (!sa) return false;
+  if (sa.toLowerCase() === sb.toLowerCase()) return true;
+  if (sa.toLowerCase().includes(sb.toLowerCase())) {
+    if (!new RegExp(_CPPFV_RELATION_SIGNALS_RE.source, "iu").test(sb)) return true;
+  } else if (sb.toLowerCase().includes(sa.toLowerCase())) {
+    const extraTail = sb.toLowerCase().startsWith(sa.toLowerCase()) ? sb.slice(sa.length) : sb;
+    const extraToks = new Set([..._cppfvContentTokens(extraTail)].filter((t) => !_cppfvContentTokens(sa).has(t)));
+    if (!new RegExp(_CPPFV_RELATION_SIGNALS_RE.source, "iu").test(extraTail) && extraToks.size < 4 && !extraTail.includes(";")) {
+      return true;
+    }
+  }
+  const ta = _cppfvContentTokens(sa);
+  const tb = _cppfvContentTokens(sb);
+  if (tb.size === 0) return true;
+  let inter = 0;
+  for (const t of tb) if (ta.has(t)) inter += 1;
+  if (inter === tb.size) return true;
+  const tbNewCount = tb.size - inter;
+  if (tbNewCount >= 3 || (sb.includes(";") && sa.split(";").length < sb.split(";").length)) return false;
+  const jacc = inter / (ta.size + tb.size - inter || 1);
+  const containB = inter / tb.size;
+  const relA = new Set((sa.match(_CPPFV_RELATION_SIGNALS_RE) ?? []).map((x) => x.toLowerCase()));
+  const relB = (sb.match(_CPPFV_RELATION_SIGNALS_RE) ?? []).map((x) => x.toLowerCase());
+  const hasNewRel = relB.some((r) => !relA.has(r));
+  return (jacc >= 0.7 || containB >= 0.85) && !hasNewRel;
+}
+
+export function isSubstantiveJustification(
+  title: string | null | undefined,
+  concise: string | null | undefined,
+  candidate: string | null | undefined,
+): boolean {
+  const s = (candidate ?? "").replace(/\s+/gu, " ").trim();
+  if (!s || s.length < 16) return false;
+  if (_CPPFV_SUBTITLE_FILLER_RE.test(s) || isTechnicalContinuityBoilerplate(s)) return false;
+  if (!_CPPFV_JUSTIFICATION_THEOREM_RE.test(s)) return false;
+  if (isParaphraseOrFillerRationale(title, s)) return false;
+  if (concise && isParaphraseOrFillerRationale(concise, s)) return false;
+  return true;
+}
+
 /**
  * Xây dựng `PedagogicalConstructionPlan` trực tiếp 1:1 từ `scene.formation.steps` do Dynamic Planner / PresentationStepGraph
  * phát hành (`diagnostics.dynamic_planner_used === true`), tuyệt đối không gộp hay phá vỡ cấu trúc bước đã chứng minh.
@@ -17003,6 +17344,7 @@ function buildDynamicPresentationPlan(scene: Scene3D, rawScene: Scene3D): Pedago
     const focused = fst.focus_ids ?? [];
     const highlighted = fst.highlighted_ids ?? [];
     const reused = fst.reused_ids ?? fst.depends_on ?? [];
+    const fRoles = (fst as { formation_roles?: string[] }).formation_roles ?? [];
 
     const targetIds = [
       ...new Set([
@@ -17010,25 +17352,61 @@ function buildDynamicPresentationPlan(scene: Scene3D, rawScene: Scene3D): Pedago
         ...readouts,
         ...(created.length === 0 && readouts.length === 0 ? [...focused, ...highlighted] : []),
       ]),
-    ];
+    ].filter((id) => byId.get(id)?.visual_role !== "superseded_math_helper");
     const prerequisiteIds = [...new Set(reused)];
     const visibleIds = [...new Set([...(fst.visible_ids ?? []), ...readouts])];
 
+    const isCloseSectionStep =
+      fRoles.includes("CLOSE_SECTION")
+      || created.some((id) => byId.get(id)?.type === "section");
+    const isPureGivenStep =
+      idx === 0
+      || ev?.action === "INIT"
+      || (
+        created.length > 0
+        && readouts.length === 0
+        && !isCloseSectionStep
+        && created.every((id) => {
+          const obj = byId.get(id);
+          const orig = obj?.origin as string | undefined;
+          return Boolean(obj && (orig === "given" || orig === "free") && obj.authoritative !== false);
+        })
+      );
+
+    const isConstructionCat =
+      fst.semantic_kind === "GEOMETRY_CONSTRUCTION"
+      || fst.presentation_role === "CONSTRUCTION"
+      || fRoles.includes("CLOSE_SECTION")
+      || created.some((id) => {
+        const obj = byId.get(id);
+        return Boolean(obj && obj.type !== "quantity");
+      });
+
+    const explicitCat = fst.pedagogical_category;
     let epistemicCategory: PedagogicalEpistemicCategory = "constructed";
     let stepRole: PedagogicalStepRole = "construct_geometry";
-    if (idx === 0) {
+    if (explicitCat === "given" || explicitCat === "derived" || explicitCat === "constructed" || explicitCat === "auxiliary") {
+      epistemicCategory = explicitCat;
+      if (epistemicCategory === "given") stepRole = "identify_given";
+      else if (epistemicCategory === "auxiliary") stepRole = "identify_auxiliary";
+      else if (epistemicCategory === "derived") stepRole = "deduce_relation";
+      else stepRole = "construct_geometry";
+    } else if (isPureGivenStep) {
       epistemicCategory = "given";
       stepRole = "identify_given";
-    } else if (fst.semantic_kind === "FINAL_RESULT" || readouts.length > 0 || ev?.semantic_kind === "FINAL_RESULT") {
-      epistemicCategory = "conclusion";
-      stepRole = "conclude_and_calculate";
+    } else if (isCloseSectionStep) {
+      epistemicCategory = "derived";
+      stepRole = "construct_intersection_or_section";
+    } else if ((fst.semantic_kind === "FINAL_RESULT" || readouts.length > 0 || ev?.semantic_kind === "FINAL_RESULT") && !isConstructionCat) {
+      epistemicCategory = "derived";
+      stepRole = "emphasize_result";
     } else if (
       targetIds.some((id) => {
         const obj = byId.get(id);
         return Boolean(
           obj
           && (obj.display_group?.includes("auxiliary")
-            || obj.origin === "derived" && (obj.producer?.includes("project") || obj.producer?.includes("circumcenter") || obj.producer?.includes("perp"))),
+            || (obj.origin === "derived" && (obj.producer?.includes("project") || obj.producer?.includes("circumcenter") || obj.producer?.includes("perp")))),
         );
       })
     ) {
@@ -17037,8 +17415,10 @@ function buildDynamicPresentationPlan(scene: Scene3D, rawScene: Scene3D): Pedago
     } else if (
       targetIds.some((id) => {
         const obj = byId.get(id);
-        return Boolean(obj && (obj.type === "section" || obj.producer?.startsWith("section.") || obj.producer?.includes("intersect")));
+        return Boolean(obj && (obj.type === "section" || obj.surface_role === "SECTION_REGION" || obj.visual_role === "section" || (obj.display_group ?? []).includes("axial_section_witness")));
       })
+      || fRoles.includes("CONSTRUCT_CUTTING_OBJECT")
+      || fRoles.includes("CONSTRUCT_INTERSECTION")
     ) {
       epistemicCategory = "derived";
       stepRole = "construct_intersection_or_section";
@@ -17068,21 +17448,28 @@ function buildDynamicPresentationPlan(scene: Scene3D, rawScene: Scene3D): Pedago
       title,
       operation: whatText,
     });
-    const premise = (
-      asText(fst.step_summary?.validity)
-      || (idx === 0
-        ? "Các đối tượng ban đầu xuất phát từ giả thiết đã kiểm chứng của đề bài."
-        : "Suy ra trực tiếp từ các đối tượng và chứng chỉ hình học ở bước trước.")
-    );
+    const isDynamicScene = Boolean((scene.diagnostics as Record<string, unknown> | undefined)?.dynamic_planner_used);
+    const pedSub = asText(fst.pedagogical_subtitle) || asText(ev?.pedagogical_subtitle);
+    const rawValidity = asText(fst.step_summary?.validity);
+    const cleanValidity = isTechnicalContinuityBoilerplate(rawValidity) ? "" : rawValidity;
+    const rawConcise = isDynamicScene
+      ? (pedSub && !isParaphraseOrFillerRationale(title, pedSub) ? pedSub : "")
+      : ((pedSub && !isParaphraseOrFillerRationale(title, pedSub) ? pedSub : "")
+        || (cleanValidity && !isParaphraseOrFillerRationale(title, cleanValidity) ? cleanValidity : ""));
+    const conciseRationale = isParaphraseOrFillerRationale(title, rawConcise) ? "" : rawConcise;
+    const premise = conciseRationale || title;
+
     const nextUseText = asText(fst.step_summary?.next_use);
     const resultText = asText(fst.step_summary?.result);
-    const subtitle = nextUseText || resultText;
-    const detailedEvidence = [
-      asText(fst.step_summary?.validity),
-      resultText,
-      ...(fst.preconditions ?? []),
-      ...(fst.verification_refs ?? []),
-    ].filter((x): x is string => typeof x === "string" && x.trim().length > 0);
+    const candSub = isDynamicScene
+      ? conciseRationale
+      : ((nextUseText && !isParaphraseOrFillerRationale(title, nextUseText) ? nextUseText : "")
+        || (resultText && !resultText.startsWith("Kết quả =") && !isParaphraseOrFillerRationale(title, resultText) ? resultText : "")
+        || conciseRationale);
+    const subtitle = isParaphraseOrFillerRationale(title, candSub) ? "" : candSub;
+
+    const rawJust = asText(fst.justification_text) || asText(ev?.justification_text);
+    const detailedEvidence = isSubstantiveJustification(title, conciseRationale, rawJust) ? [rawJust] : [];
 
     const linkedParents = new Set<number>();
     for (const pid of prerequisiteIds) {
@@ -17103,8 +17490,8 @@ function buildDynamicPresentationPlan(scene: Scene3D, rawScene: Scene3D): Pedago
 
     const fallbackNarration: PedagogicalStepNarration = {
       actionTitle: title,
-      conciseRationale: premise,
-      detailedEvidence: detailedEvidence.length > 0 ? detailedEvidence : [title],
+      conciseRationale,
+      detailedEvidence,
     };
 
     const item: PedagogicalStepItem = {
@@ -18618,6 +19005,27 @@ export function buildPedagogicalConstructionPlan(
           }
         }
       }
+    }
+    if (cs.curved_kind === "ball") {
+      units.forEach((uRadCand, uRadIdx) => {
+        if (uRadIdx >= uCurved || uRadIdx === uCurved) return;
+        const radObjs = [...uRadCand.absorbedAuxIds, ...uRadCand.createdVisualIds]
+          .map((id) => byId.get(id))
+          .filter((x): x is SceneObject => Boolean(x));
+        const hasPreExistingRadius = radObjs.some((ro) => {
+          if (ro.type !== "segment3" || ro.perpendicular_witness) return false;
+          const rRole = classifyCurvedSegmentRole(workScene, ro);
+          if (!rRole || rRole.host.id !== cs.id || rRole.kind !== "radius") return false;
+          return (ro.depends ?? []).every((dId) => {
+            if (dId === cs.id || planesCuttingCurved.has(dId)) return false;
+            const uDep = creatorUnitOf.get(dId);
+            return uDep === undefined || uDep < uCurved;
+          });
+        });
+        if (hasPreExistingRadius) {
+          addDagEdge(uRadIdx, uCurved, "curved_foundation_before_solid");
+        }
+      });
     }
     const formingCurved = ancestorsOf(uCurved);
     units.forEach((uOther, uOtherIdx) => {
@@ -21400,8 +21808,10 @@ export function buildStepEntityGroups(
 
   const isRenderableDockEntity = (o: SceneObject | undefined): o is SceneObject => {
     if (!o || !presentIds.has(o.id)) return false;
+    const contractActive = isObjectActiveAtStepByContract(scene, o, k);
     if (
       ungrounded.has(o.id)
+      || (contractActive === false && selectedId !== o.id && !activeFaceCarrierIds.has(o.id))
       || (hiddenAux.has(o.id) && !activeFaceCarrierIds.has(o.id) && !isSphereFoundationVisibleAtStep(o))
       || hiddenAns.has(o.id)
     ) {
@@ -21443,25 +21853,32 @@ export function buildStepEntityGroups(
       : stepCandidateIds.filter((cid) => isRenderableDockEntity(byId.get(cid))),
   );
 
+  const primaryHasSolid = [...primaryIdSet].some((pid) => {
+    const po = byId.get(pid);
+    return po?.type === "solid" || po?.type === "curved_solid";
+  });
+  const isDisallowedSolidContext = (o: SceneObject | undefined) =>
+    Boolean(o && (o.type === "solid" || o.type === "curved_solid") && !primaryHasSolid);
+
   const contextIdSet = new Set<string>(
     (activeStep?.prerequisiteIds ?? []).filter((pid) => {
       const o = byId.get(pid);
-      return !(o && isHiddenPlaneHelperPoint(o));
+      return !(o && (isHiddenPlaneHelperPoint(o) || isDisallowedSolidContext(o)));
     }),
   );
   for (const did of stepHl.depIds) {
     const o = byId.get(did);
-    if (o && isHiddenPlaneHelperPoint(o)) continue;
+    if (o && (isHiddenPlaneHelperPoint(o) || isDisallowedSolidContext(o))) continue;
     if (!primaryIdSet.has(did)) contextIdSet.add(did);
   }
   for (const nid of stepHl.newIds) {
     const o = byId.get(nid);
-    if (o && isHiddenPlaneHelperPoint(o)) continue;
+    if (o && (isHiddenPlaneHelperPoint(o) || isDisallowedSolidContext(o))) continue;
     if (!primaryIdSet.has(nid)) contextIdSet.add(nid);
   }
   for (const tid of activeStep?.targetIds ?? []) {
     const o = byId.get(tid);
-    if (!o || isHiddenPlaneHelperPoint(o)) continue;
+    if (!o || isHiddenPlaneHelperPoint(o) || isDisallowedSolidContext(o)) continue;
     if (!primaryIdSet.has(tid)) contextIdSet.add(tid);
   }
   for (const fcId of activeFaceCarrierIds) {
@@ -21489,10 +21906,12 @@ export function buildStepEntityGroups(
         if (!primaryIdSet.has(vid)) contextIdSet.add(vid);
       }
     }
-    for (const d of pObj.depends ?? []) {
-      const dObj = byId.get(d);
-      if (dObj && isHiddenPlaneHelperPoint(dObj)) continue;
-      if (!primaryIdSet.has(d)) contextIdSet.add(d);
+    if (pObj.type !== "quantity" && pObj.render !== "readout") {
+      for (const d of pObj.depends ?? []) {
+        const dObj = byId.get(d);
+        if (dObj && (isHiddenPlaneHelperPoint(dObj) || isDisallowedSolidContext(dObj))) continue;
+        if (!primaryIdSet.has(d)) contextIdSet.add(d);
+      }
     }
   }
   // Khi bán kính tham chiếu mặt cầu (IX) thuộc nhóm chính/liên quan ở Bước 1, đưa đầu mút tham chiếu (X) vào nhóm liên quan trực tiếp
@@ -23874,15 +24293,19 @@ export function buildPedagogicalStepNarration(
       const givenNames = vertexNames.map((_, i) => named(i)).filter(Boolean);
       conciseRationale = `${givenNames.length ? `Ngoài các điểm ${givenNames.join(", ")}, mặt` : "Mặt"} phẳng cắt còn gặp ${cutEdges.length === 1 ? "cạnh" : "các cạnh"} ${cutEdges.map(e => e.edge).join(", ")}. Các giao điểm này cùng các đỉnh đã có tạo thành thiết diện ${topologicalPolygonNoun(secPts.length)}.`;
     }
-    const detailedEvidence = filterDistinctEvidence(actionTitle, conciseRationale, [
-      canonicalSubtitle,
-      ...normalizedJusts,
+    const outPolyConcise = isParaphraseOrFillerRationale(actionTitle, conciseRationale) ? "" : conciseRationale;
+    const filteredPolyJusts = [canonicalSubtitle, ...normalizedJusts].filter((item) => {
+      const s = item.trim();
+      return s.length > 0 && !_CPPFV_SUBTITLE_FILLER_RE.test(s) && !isTechnicalContinuityBoilerplate(s);
+    });
+    const detailedEvidence = filterDistinctEvidence(actionTitle, outPolyConcise, [
+      ...filteredPolyJusts,
       ...certifiedTraces,
     ]);
 
     return {
       actionTitle,
-      conciseRationale,
+      conciseRationale: outPolyConcise,
       detailedEvidence,
     };
   }
@@ -23943,13 +24366,14 @@ export function buildPedagogicalStepNarration(
     }
 
     if (curvedConcise) {
+      const outCurvedConcise = isParaphraseOrFillerRationale(actionTitle, curvedConcise) ? "" : curvedConcise;
       return {
         actionTitle,
-        conciseRationale: curvedConcise,
-        detailedEvidence: filterDistinctEvidence(actionTitle, curvedConcise, [
+        conciseRationale: outCurvedConcise,
+        detailedEvidence: filterDistinctEvidence(actionTitle, outCurvedConcise, [
           canonicalSubtitle,
           ...normalizedJusts,
-        ]),
+        ]).filter((item) => isSubstantiveJustification(actionTitle, outCurvedConcise, item)),
       };
     }
   }
@@ -24059,13 +24483,14 @@ export function buildPedagogicalStepNarration(
     }
   }
 
+  const pushSafeEvidence = (cand: string) => {
+    const trimmed = cand.trim();
+    if (trimmed && learnerTextIsSafe(scene, trimmed)) {
+      extraEvidenceCandidates.push(trimmed);
+    }
+  };
+
   if (step.epistemicCategory === "derived") {
-    const pushSafeEvidence = (cand: string) => {
-      const trimmed = cand.trim();
-      if (trimmed && learnerTextIsSafe(scene, trimmed)) {
-        extraEvidenceCandidates.push(trimmed);
-      }
-    };
     for (const tid of step.targetIds) {
       const exTarget = byId.get(tid);
       const scTarget = scene.objects.find((x) => x.id === tid) ?? exTarget;
@@ -24192,14 +24617,47 @@ export function buildPedagogicalStepNarration(
     }
   }
 
-  const detailedEvidence = filterDistinctEvidence(actionTitle, conciseRationale, [
+  for (const tid of step.targetIds) {
+    const exTarget = byId.get(tid);
+    const scTarget = scene.objects.find((x) => x.id === tid) ?? exTarget;
+    if (!exTarget || !scTarget) continue;
+    if (
+      exTarget.type === "curved_solid"
+      && exTarget.curved_kind === "ball"
+      && !normalizedJusts.some((j) => /đường\s+tròn\s+lớn|elip\s+phối\s+cảnh|đường\s+kính\s+nằm\s+trong/iu.test(j))
+    ) {
+      const cPt = exTarget.anchor
+        ? exactOrigin.objects.find(
+            (p) =>
+              !isSubEntity(p.id)
+              && presentIdsAtAnchor.has(p.id)
+              && p.type === "point3"
+              && p.xyz
+              && vIsZero(vSub(parseFracVec3(p.xyz), parseFracVec3(exTarget.anchor!))),
+          )
+        : undefined;
+      const cSym = shortSym(cPt);
+      const role = classifySphereSemanticRole(exactOrigin, exTarget);
+      if (role === "CIRCUMSCRIBED_SPHERE" && step.epistemicCategory !== "derived") {
+        pushSafeEvidence(
+          `Vì tâm${cSym ? ` ${cSym}` : ""} cách đều toàn bộ các đỉnh của khối đa diện nên mọi đỉnh đều thuộc mặt cầu ngoại tiếp.`,
+        );
+      }
+      pushSafeEvidence(
+        `Vì quay đường tròn lớn${cSym ? ` tâm ${cSym}` : ""} quanh một đường kính nằm TRONG mặt phẳng của nó (không quay quanh trục vuông góc với mặt phẳng đường tròn) quét qua mọi điểm cách tâm một khoảng bằng bán kính nên tạo thành mặt cầu; phân biệt mặt cầu (lớp vỏ) với khối cầu (gồm cả phần bên trong). Trên giấy, vẽ đường bao tròn, tâm và elip phối cảnh gồm nửa nét liền–nét khuất.`,
+      );
+    }
+  }
+
+  const finalConciseRationale = isParaphraseOrFillerRationale(actionTitle, conciseRationale) ? "" : conciseRationale;
+  const detailedEvidence = filterDistinctEvidence(actionTitle, finalConciseRationale, [
     ...extraEvidenceCandidates,
     ...normalizedJusts,
-  ]);
+  ]).filter((item) => isSubstantiveJustification(actionTitle, finalConciseRationale, item));
 
   return {
     actionTitle,
-    conciseRationale,
+    conciseRationale: finalConciseRationale,
     detailedEvidence,
   };
 }

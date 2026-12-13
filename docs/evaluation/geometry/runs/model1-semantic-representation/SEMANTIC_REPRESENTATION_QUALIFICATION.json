@@ -1,0 +1,701 @@
+{
+  "schema": "model1-phase9-representation/1",
+  "legacy": "compact_tuple_v10",
+  "selected_experimental": "compact_refs_v1",
+  "public_schema": "typed-fact-next/2",
+  "bands": {
+    "corpus": "Phase 8 V10-representable pairs; Phase 9 train/validation for extended lowering",
+    "tokenizer_sha256": "be75606093db2094d7cd20f3c2f385c212750648bd6ea4fb2bf507a6a4c55506",
+    "token_count_scope": "Content without chat template",
+    "grammar_sha256": "51cfd26d6576588ab04f7cc34474c54cc5ffea9d59476194692912d84740be7b",
+    "refs_grammar_bytes": 4693,
+    "paired": {
+      "v10_completion_tokens": {
+        "count": 72,
+        "p50": 85,
+        "p95": 100,
+        "minimum": 61,
+        "maximum": 111
+      },
+      "refs_completion_tokens": {
+        "count": 72,
+        "p50": 312,
+        "p95": 373,
+        "minimum": 219,
+        "maximum": 387
+      },
+      "v10_message_content_tokens": {
+        "count": 72,
+        "p50": 928,
+        "p95": 952,
+        "minimum": 883,
+        "maximum": 969
+      },
+      "refs_message_content_tokens": {
+        "count": 72,
+        "p50": 421,
+        "p95": 440,
+        "minimum": 401,
+        "maximum": 451
+      },
+      "v10_grammar_bytes": {
+        "count": 72,
+        "p50": 2377,
+        "p95": 2813,
+        "minimum": 1862,
+        "maximum": 2874
+      }
+    },
+    "lowering_ms": {
+      "count": 285,
+      "p50": 0.275,
+      "p95": 0.42,
+      "minimum": 0.11,
+      "maximum": 0.672
+    },
+    "encoded_bytes": {
+      "count": 95,
+      "p50": 879,
+      "p95": 1002,
+      "minimum": 350,
+      "maximum": 1115
+    },
+    "traced_peak_bytes_largest": 26403,
+    "limits": {
+      "max_wire_bytes": 16000,
+      "max_rows": 48,
+      "max_container_items": 48,
+      "max_value_depth": 5,
+      "max_described_depth": 2
+    },
+    "pairs": [
+      {
+        "case_id": "P8L-square_pyramid-volume-1",
+        "v10_completion_tokens": 71,
+        "refs_completion_tokens": 230,
+        "v10_message_content_tokens": 894,
+        "refs_message_content_tokens": 411,
+        "v10_grammar_bytes": 1924
+      },
+      {
+        "case_id": "P8L-square_pyramid-volume-2",
+        "v10_completion_tokens": 63,
+        "refs_completion_tokens": 219,
+        "v10_message_content_tokens": 884,
+        "refs_message_content_tokens": 404,
+        "v10_grammar_bytes": 1924
+      },
+      {
+        "case_id": "P8L-square_pyramid-volume-3",
+        "v10_completion_tokens": 71,
+        "refs_completion_tokens": 234,
+        "v10_message_content_tokens": 895,
+        "refs_message_content_tokens": 411,
+        "v10_grammar_bytes": 1885
+      },
+      {
+        "case_id": "P8L-square_pyramid-volume-4",
+        "v10_completion_tokens": 70,
+        "refs_completion_tokens": 230,
+        "v10_message_content_tokens": 893,
+        "refs_message_content_tokens": 411,
+        "v10_grammar_bytes": 1926
+      },
+      {
+        "case_id": "P8L-square_pyramid-side_face_area-1",
+        "v10_completion_tokens": 68,
+        "refs_completion_tokens": 229,
+        "v10_message_content_tokens": 893,
+        "refs_message_content_tokens": 407,
+        "v10_grammar_bytes": 1901
+      },
+      {
+        "case_id": "P8L-square_pyramid-side_face_area-2",
+        "v10_completion_tokens": 61,
+        "refs_completion_tokens": 219,
+        "v10_message_content_tokens": 883,
+        "refs_message_content_tokens": 401,
+        "v10_grammar_bytes": 1901
+      },
+      {
+        "case_id": "P8L-square_pyramid-side_face_area-3",
+        "v10_completion_tokens": 69,
+        "refs_completion_tokens": 234,
+        "v10_message_content_tokens": 895,
+        "refs_message_content_tokens": 408,
+        "v10_grammar_bytes": 1862
+      },
+      {
+        "case_id": "P8L-square_pyramid-side_face_area-4",
+        "v10_completion_tokens": 68,
+        "refs_completion_tokens": 230,
+        "v10_message_content_tokens": 893,
+        "refs_message_content_tokens": 408,
+        "v10_grammar_bytes": 1903
+      },
+      {
+        "case_id": "P8L-square_pyramid-midpoint_distance-1",
+        "v10_completion_tokens": 81,
+        "refs_completion_tokens": 268,
+        "v10_message_content_tokens": 911,
+        "refs_message_content_tokens": 419,
+        "v10_grammar_bytes": 2183
+      },
+      {
+        "case_id": "P8L-square_pyramid-midpoint_distance-2",
+        "v10_completion_tokens": 74,
+        "refs_completion_tokens": 259,
+        "v10_message_content_tokens": 903,
+        "refs_message_content_tokens": 414,
+        "v10_grammar_bytes": 2183
+      },
+      {
+        "case_id": "P8L-square_pyramid-midpoint_distance-3",
+        "v10_completion_tokens": 82,
+        "refs_completion_tokens": 274,
+        "v10_message_content_tokens": 915,
+        "refs_message_content_tokens": 421,
+        "v10_grammar_bytes": 2144
+      },
+      {
+        "case_id": "P8L-square_pyramid-midpoint_distance-4",
+        "v10_completion_tokens": 80,
+        "refs_completion_tokens": 269,
+        "v10_message_content_tokens": 911,
+        "refs_message_content_tokens": 420,
+        "v10_grammar_bytes": 2185
+      },
+      {
+        "case_id": "P8L-tetrahedron-volume-1",
+        "v10_completion_tokens": 86,
+        "refs_completion_tokens": 278,
+        "v10_message_content_tokens": 911,
+        "refs_message_content_tokens": 419,
+        "v10_grammar_bytes": 2502
+      },
+      {
+        "case_id": "P8L-tetrahedron-volume-2",
+        "v10_completion_tokens": 82,
+        "refs_completion_tokens": 274,
+        "v10_message_content_tokens": 907,
+        "refs_message_content_tokens": 416,
+        "v10_grammar_bytes": 2504
+      },
+      {
+        "case_id": "P8L-tetrahedron-volume-3",
+        "v10_completion_tokens": 88,
+        "refs_completion_tokens": 287,
+        "v10_message_content_tokens": 913,
+        "refs_message_content_tokens": 422,
+        "v10_grammar_bytes": 2445
+      },
+      {
+        "case_id": "P8L-tetrahedron-volume-4",
+        "v10_completion_tokens": 85,
+        "refs_completion_tokens": 280,
+        "v10_message_content_tokens": 912,
+        "refs_message_content_tokens": 420,
+        "v10_grammar_bytes": 2506
+      },
+      {
+        "case_id": "P8L-tetrahedron-side_face_area-1",
+        "v10_completion_tokens": 84,
+        "refs_completion_tokens": 279,
+        "v10_message_content_tokens": 912,
+        "refs_message_content_tokens": 417,
+        "v10_grammar_bytes": 2490
+      },
+      {
+        "case_id": "P8L-tetrahedron-side_face_area-2",
+        "v10_completion_tokens": 80,
+        "refs_completion_tokens": 275,
+        "v10_message_content_tokens": 907,
+        "refs_message_content_tokens": 414,
+        "v10_grammar_bytes": 2492
+      },
+      {
+        "case_id": "P8L-tetrahedron-side_face_area-3",
+        "v10_completion_tokens": 87,
+        "refs_completion_tokens": 289,
+        "v10_message_content_tokens": 915,
+        "refs_message_content_tokens": 421,
+        "v10_grammar_bytes": 2433
+      },
+      {
+        "case_id": "P8L-tetrahedron-side_face_area-4",
+        "v10_completion_tokens": 84,
+        "refs_completion_tokens": 282,
+        "v10_message_content_tokens": 914,
+        "refs_message_content_tokens": 419,
+        "v10_grammar_bytes": 2494
+      },
+      {
+        "case_id": "P8L-tetrahedron-midpoint_distance-1",
+        "v10_completion_tokens": 97,
+        "refs_completion_tokens": 318,
+        "v10_message_content_tokens": 928,
+        "refs_message_content_tokens": 429,
+        "v10_grammar_bytes": 2771
+      },
+      {
+        "case_id": "P8L-tetrahedron-midpoint_distance-2",
+        "v10_completion_tokens": 93,
+        "refs_completion_tokens": 315,
+        "v10_message_content_tokens": 925,
+        "refs_message_content_tokens": 427,
+        "v10_grammar_bytes": 2773
+      },
+      {
+        "case_id": "P8L-tetrahedron-midpoint_distance-3",
+        "v10_completion_tokens": 100,
+        "refs_completion_tokens": 329,
+        "v10_message_content_tokens": 932,
+        "refs_message_content_tokens": 434,
+        "v10_grammar_bytes": 2714
+      },
+      {
+        "case_id": "P8L-tetrahedron-midpoint_distance-4",
+        "v10_completion_tokens": 96,
+        "refs_completion_tokens": 321,
+        "v10_message_content_tokens": 930,
+        "refs_message_content_tokens": 431,
+        "v10_grammar_bytes": 2775
+      },
+      {
+        "case_id": "P8L-right_prism-volume-1",
+        "v10_completion_tokens": 81,
+        "refs_completion_tokens": 310,
+        "v10_message_content_tokens": 928,
+        "refs_message_content_tokens": 422,
+        "v10_grammar_bytes": 2263
+      },
+      {
+        "case_id": "P8L-right_prism-volume-2",
+        "v10_completion_tokens": 74,
+        "refs_completion_tokens": 296,
+        "v10_message_content_tokens": 916,
+        "refs_message_content_tokens": 416,
+        "v10_grammar_bytes": 2265
+      },
+      {
+        "case_id": "P8L-right_prism-volume-3",
+        "v10_completion_tokens": 85,
+        "refs_completion_tokens": 323,
+        "v10_message_content_tokens": 933,
+        "refs_message_content_tokens": 427,
+        "v10_grammar_bytes": 2206
+      },
+      {
+        "case_id": "P8L-right_prism-volume-4",
+        "v10_completion_tokens": 80,
+        "refs_completion_tokens": 312,
+        "v10_message_content_tokens": 928,
+        "refs_message_content_tokens": 423,
+        "v10_grammar_bytes": 2267
+      },
+      {
+        "case_id": "P8L-right_prism-midpoint_distance-1",
+        "v10_completion_tokens": 90,
+        "refs_completion_tokens": 348,
+        "v10_message_content_tokens": 942,
+        "refs_message_content_tokens": 429,
+        "v10_grammar_bytes": 2502
+      },
+      {
+        "case_id": "P8L-right_prism-midpoint_distance-2",
+        "v10_completion_tokens": 84,
+        "refs_completion_tokens": 336,
+        "v10_message_content_tokens": 932,
+        "refs_message_content_tokens": 425,
+        "v10_grammar_bytes": 2504
+      },
+      {
+        "case_id": "P8L-right_prism-midpoint_distance-3",
+        "v10_completion_tokens": 94,
+        "refs_completion_tokens": 362,
+        "v10_message_content_tokens": 948,
+        "refs_message_content_tokens": 435,
+        "v10_grammar_bytes": 2445
+      },
+      {
+        "case_id": "P8L-right_prism-midpoint_distance-4",
+        "v10_completion_tokens": 88,
+        "refs_completion_tokens": 350,
+        "v10_message_content_tokens": 941,
+        "refs_message_content_tokens": 430,
+        "v10_grammar_bytes": 2506
+      },
+      {
+        "case_id": "P8L-oblique_prism-volume-1",
+        "v10_completion_tokens": 96,
+        "refs_completion_tokens": 307,
+        "v10_message_content_tokens": 945,
+        "refs_message_content_tokens": 435,
+        "v10_grammar_bytes": 2694
+      },
+      {
+        "case_id": "P8L-oblique_prism-volume-2",
+        "v10_completion_tokens": 86,
+        "refs_completion_tokens": 293,
+        "v10_message_content_tokens": 930,
+        "refs_message_content_tokens": 426,
+        "v10_grammar_bytes": 2696
+      },
+      {
+        "case_id": "P8L-oblique_prism-volume-3",
+        "v10_completion_tokens": 100,
+        "refs_completion_tokens": 320,
+        "v10_message_content_tokens": 950,
+        "refs_message_content_tokens": 440,
+        "v10_grammar_bytes": 2637
+      },
+      {
+        "case_id": "P8L-oblique_prism-volume-4",
+        "v10_completion_tokens": 93,
+        "refs_completion_tokens": 307,
+        "v10_message_content_tokens": 942,
+        "refs_message_content_tokens": 434,
+        "v10_grammar_bytes": 2698
+      },
+      {
+        "case_id": "P8L-oblique_prism-side_face_area-1",
+        "v10_completion_tokens": 92,
+        "refs_completion_tokens": 308,
+        "v10_message_content_tokens": 943,
+        "refs_message_content_tokens": 429,
+        "v10_grammar_bytes": 2659
+      },
+      {
+        "case_id": "P8L-oblique_prism-side_face_area-2",
+        "v10_completion_tokens": 85,
+        "refs_completion_tokens": 297,
+        "v10_message_content_tokens": 931,
+        "refs_message_content_tokens": 423,
+        "v10_grammar_bytes": 2661
+      },
+      {
+        "case_id": "P8L-oblique_prism-side_face_area-3",
+        "v10_completion_tokens": 97,
+        "refs_completion_tokens": 322,
+        "v10_message_content_tokens": 950,
+        "refs_message_content_tokens": 435,
+        "v10_grammar_bytes": 2602
+      },
+      {
+        "case_id": "P8L-oblique_prism-side_face_area-4",
+        "v10_completion_tokens": 90,
+        "refs_completion_tokens": 309,
+        "v10_message_content_tokens": 941,
+        "refs_message_content_tokens": 429,
+        "v10_grammar_bytes": 2663
+      },
+      {
+        "case_id": "P8L-cuboid-volume-1",
+        "v10_completion_tokens": 84,
+        "refs_completion_tokens": 329,
+        "v10_message_content_tokens": 926,
+        "refs_message_content_tokens": 414,
+        "v10_grammar_bytes": 2176
+      },
+      {
+        "case_id": "P8L-cuboid-volume-2",
+        "v10_completion_tokens": 73,
+        "refs_completion_tokens": 306,
+        "v10_message_content_tokens": 912,
+        "refs_message_content_tokens": 407,
+        "v10_grammar_bytes": 2178
+      },
+      {
+        "case_id": "P8L-cuboid-volume-3",
+        "v10_completion_tokens": 89,
+        "refs_completion_tokens": 342,
+        "v10_message_content_tokens": 931,
+        "refs_message_content_tokens": 419,
+        "v10_grammar_bytes": 2119
+      },
+      {
+        "case_id": "P8L-cuboid-volume-4",
+        "v10_completion_tokens": 84,
+        "refs_completion_tokens": 331,
+        "v10_message_content_tokens": 926,
+        "refs_message_content_tokens": 415,
+        "v10_grammar_bytes": 2180
+      },
+      {
+        "case_id": "P8L-cuboid-side_face_area-1",
+        "v10_completion_tokens": 77,
+        "refs_completion_tokens": 327,
+        "v10_message_content_tokens": 921,
+        "refs_message_content_tokens": 405,
+        "v10_grammar_bytes": 2096
+      },
+      {
+        "case_id": "P8L-cuboid-side_face_area-2",
+        "v10_completion_tokens": 71,
+        "refs_completion_tokens": 308,
+        "v10_message_content_tokens": 911,
+        "refs_message_content_tokens": 402,
+        "v10_grammar_bytes": 2098
+      },
+      {
+        "case_id": "P8L-cuboid-side_face_area-3",
+        "v10_completion_tokens": 83,
+        "refs_completion_tokens": 341,
+        "v10_message_content_tokens": 928,
+        "refs_message_content_tokens": 411,
+        "v10_grammar_bytes": 2039
+      },
+      {
+        "case_id": "P8L-cuboid-side_face_area-4",
+        "v10_completion_tokens": 78,
+        "refs_completion_tokens": 330,
+        "v10_message_content_tokens": 922,
+        "refs_message_content_tokens": 407,
+        "v10_grammar_bytes": 2100
+      },
+      {
+        "case_id": "P8L-cuboid-midpoint_distance-1",
+        "v10_completion_tokens": 90,
+        "refs_completion_tokens": 364,
+        "v10_message_content_tokens": 940,
+        "refs_message_content_tokens": 418,
+        "v10_grammar_bytes": 2373
+      },
+      {
+        "case_id": "P8L-cuboid-midpoint_distance-2",
+        "v10_completion_tokens": 82,
+        "refs_completion_tokens": 344,
+        "v10_message_content_tokens": 928,
+        "refs_message_content_tokens": 414,
+        "v10_grammar_bytes": 2375
+      },
+      {
+        "case_id": "P8L-cuboid-midpoint_distance-3",
+        "v10_completion_tokens": 95,
+        "refs_completion_tokens": 378,
+        "v10_message_content_tokens": 947,
+        "refs_message_content_tokens": 424,
+        "v10_grammar_bytes": 2316
+      },
+      {
+        "case_id": "P8L-cuboid-midpoint_distance-4",
+        "v10_completion_tokens": 89,
+        "refs_completion_tokens": 366,
+        "v10_message_content_tokens": 939,
+        "refs_message_content_tokens": 419,
+        "v10_grammar_bytes": 2377
+      },
+      {
+        "case_id": "P8L-square_pyramid-area_volume-1",
+        "v10_completion_tokens": 79,
+        "refs_completion_tokens": 269,
+        "v10_message_content_tokens": 909,
+        "refs_message_content_tokens": 420,
+        "v10_grammar_bytes": 2081
+      },
+      {
+        "case_id": "P8L-square_pyramid-area_volume-2",
+        "v10_completion_tokens": 70,
+        "refs_completion_tokens": 257,
+        "v10_message_content_tokens": 897,
+        "refs_message_content_tokens": 412,
+        "v10_grammar_bytes": 2081
+      },
+      {
+        "case_id": "P8L-square_pyramid-area_volume-3",
+        "v10_completion_tokens": 79,
+        "refs_completion_tokens": 273,
+        "v10_message_content_tokens": 910,
+        "refs_message_content_tokens": 420,
+        "v10_grammar_bytes": 2042
+      },
+      {
+        "case_id": "P8L-square_pyramid-area_volume-4",
+        "v10_completion_tokens": 78,
+        "refs_completion_tokens": 269,
+        "v10_message_content_tokens": 908,
+        "refs_message_content_tokens": 420,
+        "v10_grammar_bytes": 2083
+      },
+      {
+        "case_id": "P8L-tetrahedron-area_volume-1",
+        "v10_completion_tokens": 94,
+        "refs_completion_tokens": 317,
+        "v10_message_content_tokens": 926,
+        "refs_message_content_tokens": 428,
+        "v10_grammar_bytes": 2658
+      },
+      {
+        "case_id": "P8L-tetrahedron-area_volume-2",
+        "v10_completion_tokens": 89,
+        "refs_completion_tokens": 312,
+        "v10_message_content_tokens": 920,
+        "refs_message_content_tokens": 424,
+        "v10_grammar_bytes": 2660
+      },
+      {
+        "case_id": "P8L-tetrahedron-area_volume-3",
+        "v10_completion_tokens": 96,
+        "refs_completion_tokens": 326,
+        "v10_message_content_tokens": 928,
+        "refs_message_content_tokens": 431,
+        "v10_grammar_bytes": 2601
+      },
+      {
+        "case_id": "P8L-tetrahedron-area_volume-4",
+        "v10_completion_tokens": 93,
+        "refs_completion_tokens": 319,
+        "v10_message_content_tokens": 927,
+        "refs_message_content_tokens": 429,
+        "v10_grammar_bytes": 2662
+      },
+      {
+        "case_id": "P8L-right_prism-area_volume-1",
+        "v10_completion_tokens": 91,
+        "refs_completion_tokens": 354,
+        "v10_message_content_tokens": 945,
+        "refs_message_content_tokens": 432,
+        "v10_grammar_bytes": 2439
+      },
+      {
+        "case_id": "P8L-right_prism-area_volume-2",
+        "v10_completion_tokens": 84,
+        "refs_completion_tokens": 340,
+        "v10_message_content_tokens": 933,
+        "refs_message_content_tokens": 426,
+        "v10_grammar_bytes": 2441
+      },
+      {
+        "case_id": "P8L-right_prism-area_volume-3",
+        "v10_completion_tokens": 96,
+        "refs_completion_tokens": 368,
+        "v10_message_content_tokens": 952,
+        "refs_message_content_tokens": 438,
+        "v10_grammar_bytes": 2382
+      },
+      {
+        "case_id": "P8L-right_prism-area_volume-4",
+        "v10_completion_tokens": 90,
+        "refs_completion_tokens": 356,
+        "v10_message_content_tokens": 945,
+        "refs_message_content_tokens": 433,
+        "v10_grammar_bytes": 2443
+      },
+      {
+        "case_id": "P8L-oblique_prism-area_volume-1",
+        "v10_completion_tokens": 106,
+        "refs_completion_tokens": 351,
+        "v10_message_content_tokens": 962,
+        "refs_message_content_tokens": 445,
+        "v10_grammar_bytes": 2870
+      },
+      {
+        "case_id": "P8L-oblique_prism-area_volume-2",
+        "v10_completion_tokens": 96,
+        "refs_completion_tokens": 337,
+        "v10_message_content_tokens": 947,
+        "refs_message_content_tokens": 436,
+        "v10_grammar_bytes": 2872
+      },
+      {
+        "case_id": "P8L-oblique_prism-area_volume-3",
+        "v10_completion_tokens": 111,
+        "refs_completion_tokens": 365,
+        "v10_message_content_tokens": 969,
+        "refs_message_content_tokens": 451,
+        "v10_grammar_bytes": 2813
+      },
+      {
+        "case_id": "P8L-oblique_prism-area_volume-4",
+        "v10_completion_tokens": 103,
+        "refs_completion_tokens": 351,
+        "v10_message_content_tokens": 959,
+        "refs_message_content_tokens": 444,
+        "v10_grammar_bytes": 2874
+      },
+      {
+        "case_id": "P8L-cuboid-area_volume-1",
+        "v10_completion_tokens": 94,
+        "refs_completion_tokens": 373,
+        "v10_message_content_tokens": 943,
+        "refs_message_content_tokens": 424,
+        "v10_grammar_bytes": 2355
+      },
+      {
+        "case_id": "P8L-cuboid-area_volume-2",
+        "v10_completion_tokens": 83,
+        "refs_completion_tokens": 350,
+        "v10_message_content_tokens": 929,
+        "refs_message_content_tokens": 417,
+        "v10_grammar_bytes": 2357
+      },
+      {
+        "case_id": "P8L-cuboid-area_volume-3",
+        "v10_completion_tokens": 100,
+        "refs_completion_tokens": 387,
+        "v10_message_content_tokens": 950,
+        "refs_message_content_tokens": 430,
+        "v10_grammar_bytes": 2298
+      },
+      {
+        "case_id": "P8L-cuboid-area_volume-4",
+        "v10_completion_tokens": 94,
+        "refs_completion_tokens": 375,
+        "v10_message_content_tokens": 943,
+        "refs_message_content_tokens": 425,
+        "v10_grammar_bytes": 2359
+      }
+    ]
+  },
+  "cost_receipt": {
+    "path": "research/SS1/semantic-representation-20261206/representation-cost.json",
+    "sha256": "c55e96dc67af76b21383aa09e6ed1bdc3001ae46ec55f863b0eb0b98f626a785",
+    "bytes": 19556
+  },
+  "options": {
+    "extended_legacy_opcodes": "Retains V10's word order but entangles typed aliases with legacy named-symbol interpretation.",
+    "entity_reference_rows": "Selected. Distinct per-request typed IDs, verifiable quotes, ordered operands and explicit closure targets.",
+    "recursive_expressions": "Two levels already expressible as canonical entity references. Rejected as an independent evaluation engine."
+  },
+  "scope": [
+    {
+      "target": "named polyhedra and symbolic quantities",
+      "v10": "supported",
+      "extended": "supported",
+      "qualification": "paired 72 compatible labels"
+    },
+    {
+      "target": "described/nested points",
+      "v10": "not representable as grounded named wire",
+      "extended": "supported within /2 depth",
+      "qualification": "exact typed round-trip and bounded validation"
+    },
+    {
+      "target": "curved solids, axial sections, native construction goals",
+      "v10": "limited",
+      "extended": "supported for canonical verified labels",
+      "qualification": "curved supplement and exact SS2 gold replay"
+    },
+    {
+      "target": "anonymous curved hosts without source notation",
+      "v10": "not expressible",
+      "extended": "internal ID exists; public /2 lowering cannot authorize",
+      "qualification": "WAITING_CONTRACT"
+    },
+    {
+      "target": "full construction replay",
+      "v10": "NOT_MEASURED",
+      "extended": "NOT_MEASURED",
+      "qualification": "SS2 owns L6"
+    }
+  ],
+  "adversarial_and_legacy_test_log": {
+    "path": "research/SS1/semantic-representation-20261206/targeted-final.log",
+    "sha256": "4896884e56fc67c470871e35aaa4abc9cb9666a63db81eff8d781d0869f4b3c6",
+    "bytes": 1061
+  },
+  "model_inference": [
+    "Source Gate and mathematical verification remain mandatory.",
+    "Version is explicit and experimental. V10 extraction and cache policy are retained."
+  ]
+}

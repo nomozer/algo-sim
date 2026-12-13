@@ -1,0 +1,57 @@
+{
+  "schema_version": "ucp-run/1",
+  "run_id": "unified-construction-presentation-final-ss2-qualification",
+  "generated_at_utc": "2026-12-06T14:01:12.795965+00:00",
+  "session": "Session 2 (Geometry & Model 2 Development)",
+  "branch": "feat/geometry-model2-development",
+  "start_base": "c1183d7f1702e94335301cfefe5799164103ae9c",
+  "cpseq_commit": "28b0d933a92c3d0a899826cdff7d6ab0ae5faf54",
+  "frozen_cpseq_backend_app_tree": "38432de48f5cc07d807b57775e4b65928a67c39e",
+  "head_at_consolidation": "30b44cea4c637efe7addb18224b94605b249b985",
+  "stop_state": "SESSION2_UNIFIED_CONSTRUCTION_PRESENTATION_AND_FINAL_QUALIFICATION_REVIEW",
+  "approval_state": "OWNER_VISUAL_REVIEW_PENDING",
+  "integration_approval_state": "OWNER_INTEGRATION_APPROVAL_PENDING",
+  "cache_version": "166",
+  "frozen_rel98_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+  "production_defaults": {
+    "DEFAULT_SEARCH_ENGINE": "optimized",
+    "DEFAULT_MODEL2_POLICY_PROFILE": "v5_shipped",
+    "AXO_VACL_MODE": "off",
+    "operator_contract_hash_v2": "be5d09cbf387319c"
+  },
+  "verdicts": {
+    "UNIFIED_PRESENTATION_QUALIFIED": true,
+    "CHROMIUM_ZERO_PORT_43_CASES_PASSED": true,
+    "STEP_EDITOR_LIVE_AND_RBAC_VERIFIED": true,
+    "CONTINUAL_LEARNING_VERDICT": "CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED",
+    "REL98_RETAINED_UNTOUCHED": true,
+    "CANDIDATE_167_CREATED": false,
+    "OWNER_VISUAL_REVIEW_PENDING": true,
+    "OWNER_INTEGRATION_APPROVAL_PENDING": true,
+    "PRODUCTION_DEPLOYMENT_VERIFIED": false,
+    "INDEPENDENT_H1_VALIDATED": false
+  },
+  "metrics_summary": {
+    "generated_renderable_cases": 21,
+    "generated_rubric_mean_20": 20.0,
+    "missing_goal_boundary_cases": 1,
+    "official_samples_audited": 22,
+    "chromium_webgl_ready": "43/43",
+    "curated_proof_screenshots": 28,
+    "contact_sheets": 5,
+    "vacl_trainer_parity_max_diff": 0.0,
+    "vacl_adam_l2_drift": 1.58127279,
+    "vacl_proximal_l2_drift": 0.01793389,
+    "vacl_blind_solved_delta": 0
+  },
+  "core_deliverables": [
+    "FINAL_MASTER_REPORT.md",
+    "UNIFIED_PRESENTATION_AND_VISIBILITY_REPORT.json",
+    "SAMPLE_AND_GENERATED_VISUAL_QUALIFICATION_REPORT.json",
+    "STEP_CONTENT_EDITOR_AND_RBAC_REPORT.json",
+    "VACL_FINAL_QUALIFICATION_REPORT.json",
+    "OWNER_VISUAL_REVIEW_GUIDE.md",
+    "COORDINATED_INTEGRATION_HANDOFF.md",
+    "run.json"
+  ]
+}

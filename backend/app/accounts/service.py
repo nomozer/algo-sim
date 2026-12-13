@@ -99,6 +99,26 @@ def load_session(session, token: str | None, *, touch: bool = True) -> AuthSessi
     return validate_and_touch_session(session, row, touch=touch)
 
 
+def load_session_identity(
+    session, token: str | None, *, touch: bool = False,
+) -> tuple[AuthSession | None, User | None, UserAccountMeta | None]:
+    """Load the session, role and account status from the same database snapshot."""
+    if not token:
+        return None, None, None
+    row = session.execute(
+        select(AuthSession, User, UserAccountMeta)
+        .outerjoin(User, User.id == AuthSession.user_id)
+        .outerjoin(UserAccountMeta, UserAccountMeta.user_id == User.id)
+        .where(AuthSession.token == token)
+    ).one_or_none()
+    if row is None:
+        return None, None, None
+    auth, user, meta = row
+    if validate_and_touch_session(session, auth, touch=touch) is None:
+        return None, None, None
+    return auth, user, meta
+
+
 def attach_user(session, auth: AuthSession, user: User) -> None:
     """Gắn danh tính vào phiên ĐANG CÓ và xoay vòng token chống session fixation.
 

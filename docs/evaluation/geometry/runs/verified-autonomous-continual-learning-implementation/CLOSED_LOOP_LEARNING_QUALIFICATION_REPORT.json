@@ -1,0 +1,582 @@
+{
+  "schema_version": "vacl-closed-loop-qualification/1",
+  "generated_at_utc": "2026-12-06T10:27:56.875187+00:00",
+  "host_contended": true,
+  "runtime_sla_valid_for_production": false,
+  "cycle_l1": {
+    "cycle": "L1",
+    "feedback_events_ingested": 6,
+    "unique_problems_count": 6,
+    "unique_families": [
+      "Prospective_75",
+      "S2_48",
+      "SS1_Phase6"
+    ],
+    "distinct_actors": [
+      "teacher_l1_a",
+      "teacher_l1_b",
+      "teacher_l1_c",
+      "teacher_l1_d"
+    ],
+    "events": [
+      {
+        "case_id": "P75_01_dpp_rect_pyr",
+        "family": "Prospective_75",
+        "actor_id": "teacher_l1_a",
+        "step_id": "step_1",
+        "classification": "VERIFIED_CORRECTION",
+        "manual_admin_approval_required": false,
+        "pairs_admitted": 2,
+        "state_sig": "b2990225e5a5ebb6366daed6"
+      },
+      {
+        "case_id": "P75_02_dpp_rtri_pyr",
+        "family": "Prospective_75",
+        "actor_id": "teacher_l1_b",
+        "step_id": "step_1",
+        "classification": "VERIFIED_CORRECTION",
+        "manual_admin_approval_required": false,
+        "pairs_admitted": 2,
+        "state_sig": "954e5926f0c17539adfbafa3"
+      },
+      {
+        "case_id": "P75_46_mg_cuboid",
+        "family": "Prospective_75",
+        "actor_id": "teacher_l1_c",
+        "step_id": "step_3",
+        "classification": "VERIFIED_CORRECTION",
+        "manual_admin_approval_required": false,
+        "pairs_admitted": 4,
+        "state_sig": "5b7486497583f5aa927cdd65"
+      },
+      {
+        "case_id": "S2_04_righttri34_12_dist_A_SBC",
+        "family": "S2_48",
+        "actor_id": "teacher_l1_d",
+        "step_id": "step_1",
+        "classification": "VERIFIED_CORRECTION",
+        "manual_admin_approval_required": false,
+        "pairs_admitted": 2,
+        "state_sig": "954e5926f0c17539adfbafa3"
+      },
+      {
+        "case_id": "S2_32_righttri34_12_multigoal_dist_dihedral",
+        "family": "S2_48",
+        "actor_id": "teacher_l1_a",
+        "step_id": "step_1",
+        "classification": "VERIFIED_CORRECTION",
+        "manual_admin_approval_required": false,
+        "pairs_admitted": 2,
+        "state_sig": "954e5926f0c17539adfbafa3"
+      },
+      {
+        "case_id": "REL_POINT_REFLECTION",
+        "family": "SS1_Phase6",
+        "actor_id": "teacher_l1_b",
+        "step_id": "step_2",
+        "classification": "VERIFIED_CORRECTION",
+        "manual_admin_approval_required": false,
+        "pairs_admitted": 1,
+        "state_sig": "d59dd2b61ce4ac6030e473f0"
+      }
+    ],
+    "pool_summary": {
+      "eligible_samples": 13,
+      "unique_problem_groups": 6,
+      "unique_families": 3,
+      "unique_sources": 4,
+      "families": [
+        "Prospective_75",
+        "S2_48",
+        "SS1_Phase6"
+      ],
+      "groups": [
+        "vacl_grp:2465bb41f91942c6864b",
+        "vacl_grp:24b1716b343bf2ff7c59",
+        "vacl_grp:3a4c52459d0b9b006a5f",
+        "vacl_grp:656b867b92df3e978760",
+        "vacl_grp:a2b404193e926da98b0b",
+        "vacl_grp:ae2aa1a1f9a9a3854c85"
+      ],
+      "total_raw_events": 6,
+      "quarantined_count": 0,
+      "negative_fixtures_count": 0
+    },
+    "orchestrator_job_id": "vacl_job_73f7d607d0a2",
+    "snapshot_id": "snap_4e645aaa5837ed13",
+    "candidate_entry_id": "cand_vacl_job_73f7d607d0a2",
+    "parent_weights_sha256": "3417fb2678a680d945e5b121e6b9a0455e6a63832c73aaff55b46b8d2a4b6bca",
+    "candidate_weights_sha256": "f081387c0f5caa6a393edc259684aa3ea1e0168329871eeff4630fca7c16d977",
+    "weights_actually_changed_from_rel98": true,
+    "weight_l2_diff_from_parent": 1.34276112,
+    "weight_max_abs_diff_from_parent": 0.52862563,
+    "initial_objective": 0.116671,
+    "final_objective": 0.089573,
+    "objective_decreased": true,
+    "replay_groups_count": 90,
+    "replay_pairs_count": 243,
+    "train_wall_time_s": 0.2333,
+    "rel98_artifact_sha256_still_intact": true
+  },
+  "cycle_l2": {
+    "cycle": "L2",
+    "independent_eval_corpus": {
+      "fresh56_cases": 56,
+      "holdout150_regression_cases": 150,
+      "disjoint_amocl_pref_groups": 35
+    },
+    "champion_vs_challenger_receipt": {
+      "schema_version": "vacl-champion-challenger-eval/1",
+      "receipt_id": "eval_4c3cb094c6b8427a",
+      "evaluated_at_utc": "2026-12-06T10:16:49.878189+00:00",
+      "evaluation_policy": {
+        "policy_id": "vacl-preregistered-eval-policy/1",
+        "work_units": 4096,
+        "stage_b_progress_window": 128,
+        "max_plans": 3,
+        "max_depth": 8,
+        "max_expanded_states": 250,
+        "max_candidate_operators": 600,
+        "max_wall_clock_ms": 2500.0,
+        "max_reg_exp_ratio": 1.05,
+        "max_ind_exp_ratio": 1.05,
+        "min_ind_solve_delta_only": 2,
+        "min_joint_exp_reduction_pct": 5.0,
+        "min_pref_acc_delta": 0.03,
+        "max_family_solve_drop": 1,
+        "max_retained_rejections": 10
+      },
+      "champion_entry_id": "entry_research_baseline_rel98",
+      "champion_model_id": "axo-amocl-unified_v5_rel98_linear@c2",
+      "champion_weights_sha256": "3417fb2678a680d945e5b121e6b9a0455e6a63832c73aaff55b46b8d2a4b6bca",
+      "candidate_entry_id": "cand_vacl_job_73f7d607d0a2",
+      "candidate_model_id": "axo-vacl-rel98-vacl_job_73f7d607d0a2@vacl-20261206T101649Z",
+      "candidate_weights_sha256": "f081387c0f5caa6a393edc259684aa3ea1e0168329871eeff4630fca7c16d977",
+      "host_contended": true,
+      "runtime_sla_valid_for_production": false,
+      "independent_evaluation": {
+        "champion": {
+          "total_cases": 56,
+          "positive_cases": 50,
+          "negative_cases": 6,
+          "solved_positive_count": 50,
+          "solve_rate": 1.0,
+          "correct_refusal_count": 6,
+          "correct_refusal_rate": 1.0,
+          "mean_first_plan_expansions": 3.78,
+          "mean_total_expansions": 7.6,
+          "mean_method_diversity": 1.32,
+          "mean_aux_count": 5.16,
+          "l0_l4_valid_rate": 1.0,
+          "student_zero_leak_rate": 1.0,
+          "unexpected_fallbacks": 0,
+          "planned_stage_b_switches": 23,
+          "total_wall_s": 2.21,
+          "family_solved": {
+            "AGCI_RECT_PYR": 18,
+            "AGCI_TRI_PYR": 6,
+            "AGCI_OBL_RECT_PRISM": 1,
+            "AGCI_OBL_TRI_PRISM": 1,
+            "AGCI_RIGHT_RECT_PRISM": 6,
+            "AGCI_HEX_PRISM": 1,
+            "CPSEQ_R05_INSPH": 1,
+            "CPSEQ_R05_SPH": 2,
+            "R06_curved_derived_solids": 4,
+            "CPSEQ_R06_CYL": 1,
+            "CPSEQ_ISO_ROT": 1,
+            "CPSEQ_REL": 1,
+            "R09_cone_sphere_area_and_dist_cut": 3,
+            "R10_typed_fact_next_v2_polyhedral": 4
+          }
+        },
+        "candidate": {
+          "total_cases": 56,
+          "positive_cases": 50,
+          "negative_cases": 6,
+          "solved_positive_count": 50,
+          "solve_rate": 1.0,
+          "correct_refusal_count": 6,
+          "correct_refusal_rate": 1.0,
+          "mean_first_plan_expansions": 3.78,
+          "mean_total_expansions": 7.6,
+          "mean_method_diversity": 1.32,
+          "mean_aux_count": 5.16,
+          "l0_l4_valid_rate": 1.0,
+          "student_zero_leak_rate": 1.0,
+          "unexpected_fallbacks": 0,
+          "planned_stage_b_switches": 23,
+          "total_wall_s": 1.835,
+          "family_solved": {
+            "AGCI_RECT_PYR": 18,
+            "AGCI_TRI_PYR": 6,
+            "AGCI_OBL_RECT_PRISM": 1,
+            "AGCI_OBL_TRI_PRISM": 1,
+            "AGCI_RIGHT_RECT_PRISM": 6,
+            "AGCI_HEX_PRISM": 1,
+            "CPSEQ_R05_INSPH": 1,
+            "CPSEQ_R05_SPH": 2,
+            "R06_curved_derived_solids": 4,
+            "CPSEQ_R06_CYL": 1,
+            "CPSEQ_ISO_ROT": 1,
+            "CPSEQ_REL": 1,
+            "R09_cone_sphere_area_and_dist_cut": 3,
+            "R10_typed_fact_next_v2_polyhedral": 4
+          }
+        },
+        "solve_delta": 0,
+        "jointly_solved_count": 50,
+        "joint_total_exp_delta_pct": 0.0,
+        "first_plan_exp_ratio": 1.0,
+        "total_exp_ratio": 1.0,
+        "family_solve_deltas": {
+          "AGCI_HEX_PRISM": 0,
+          "AGCI_OBL_RECT_PRISM": 0,
+          "AGCI_OBL_TRI_PRISM": 0,
+          "AGCI_RECT_PYR": 0,
+          "AGCI_RIGHT_RECT_PRISM": 0,
+          "AGCI_TRI_PYR": 0,
+          "CPSEQ_ISO_ROT": 0,
+          "CPSEQ_R05_INSPH": 0,
+          "CPSEQ_R05_SPH": 0,
+          "CPSEQ_R06_CYL": 0,
+          "CPSEQ_REL": 0,
+          "R06_curved_derived_solids": 0,
+          "R09_cone_sphere_area_and_dist_cut": 0,
+          "R10_typed_fact_next_v2_polyhedral": 0
+        },
+        "max_single_family_solve_drop": 0
+      },
+      "regression_guard": {
+        "champion": {
+          "total_cases": 150,
+          "positive_cases": 120,
+          "negative_cases": 30,
+          "solved_positive_count": 120,
+          "solve_rate": 1.0,
+          "correct_refusal_count": 30,
+          "correct_refusal_rate": 1.0,
+          "mean_first_plan_expansions": 5.642,
+          "mean_total_expansions": 12.9,
+          "mean_method_diversity": 1.617,
+          "mean_aux_count": 8.317,
+          "l0_l4_valid_rate": 1.0,
+          "student_zero_leak_rate": 1.0,
+          "unexpected_fallbacks": 0,
+          "planned_stage_b_switches": 53,
+          "total_wall_s": 10.382,
+          "family_solved": {
+            "Holdout150": 120
+          }
+        },
+        "candidate": {
+          "total_cases": 150,
+          "positive_cases": 120,
+          "negative_cases": 30,
+          "solved_positive_count": 120,
+          "solve_rate": 1.0,
+          "correct_refusal_count": 30,
+          "correct_refusal_rate": 1.0,
+          "mean_first_plan_expansions": 5.642,
+          "mean_total_expansions": 12.7,
+          "mean_method_diversity": 1.617,
+          "mean_aux_count": 8.317,
+          "l0_l4_valid_rate": 1.0,
+          "student_zero_leak_rate": 1.0,
+          "unexpected_fallbacks": 0,
+          "planned_stage_b_switches": 53,
+          "total_wall_s": 10.96,
+          "family_solved": {
+            "Holdout150": 120
+          }
+        },
+        "solve_delta": 0,
+        "solve_regressions": 0,
+        "answer_mismatches": 0,
+        "total_exp_ratio": 0.9845
+      },
+      "preference_ranking_eval": {
+        "champion": {
+          "groups": 35,
+          "pairs": 90,
+          "top1_acc": 0.8286,
+          "pair_acc": 0.8667,
+          "score_wall_ms": 0.829
+        },
+        "candidate": {
+          "groups": 35,
+          "pairs": 90,
+          "top1_acc": 0.6571,
+          "pair_acc": 0.7333,
+          "score_wall_ms": 0.673
+        },
+        "pair_acc_delta": -0.1334
+      },
+      "hard_gates": {
+        "H1_artifact_integrity": true,
+        "H2_feature_schema_integrity": true,
+        "H3_no_unauthorized_data": true,
+        "H4_zero_correctness_regression": true,
+        "H5_zero_invalid_plan": true,
+        "H6_zero_answer_disclosure": true,
+        "H7_no_fallback_masking": true,
+        "H8_recoverable_previous": true
+      },
+      "learning_gates": {
+        "L1_meaningful_gain_on_independent_eval": false,
+        "L2_historical_preservation": true,
+        "L3_family_guard": true,
+        "L4_search_effort": true,
+        "L5_runtime_behavior": true
+      },
+      "hard_gates_passed": true,
+      "learning_gates_passed": false,
+      "promote_eligible": false,
+      "decision": "REJECTED",
+      "rejection_reason": "LEARNING_GATE_NOT_MET:L1_meaningful_gain_on_independent_eval"
+    },
+    "final_orchestrator_state": "COMPLETED_REJECTED",
+    "lifecycle_decision": {
+      "candidate_entry_id": "cand_vacl_job_73f7d607d0a2",
+      "lifecycle_state": "rejected",
+      "reason": "LEARNING_GATE_NOT_MET:L1_meaningful_gain_on_independent_eval"
+    },
+    "active_model_after_l2": "entry_research_baseline_rel98",
+    "active_weights_sha256_after_l2": "3417fb2678a680d945e5b121e6b9a0455e6a63832c73aaff55b46b8d2a4b6bca",
+    "learning_effectiveness_verdict": "CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED",
+    "continual_candidate_promoted_on_real_eval": false,
+    "test_scoped_lifecycle_mechanics": {
+      "scope_disclaimer": "Synthetic preregistered test gate used solely to verify shadow/canary/promotion/pinning/cache-identity engineering mechanics; NOT real L2 learning gain.",
+      "canary_before_24h_ready": false,
+      "canary_after_24h_ready": true,
+      "unauthorized_caller_blocked": true,
+      "atomic_promotion_generation": 2,
+      "idempotent_replay_verified": true,
+      "stale_generation_blocked": true,
+      "in_flight_session_pinned_gen": 1,
+      "in_flight_pin_isolated_across_promotion": true,
+      "cache_identity_distinct_across_weights": true,
+      "cache_identity_distinct_across_work_units": true,
+      "cache_identity_distinct_across_projection": true,
+      "cache_identity_distinct_across_model1": true,
+      "integration_wrapper_matches": true
+    }
+  },
+  "cycle_l3": {
+    "cycle": "L3",
+    "degraded_candidate_rejected": true,
+    "rejection_reason": "LEARNING_GATE_NOT_MET:L1_meaningful_gain_on_independent_eval,L2_historical_preservation,L4_search_effort",
+    "learning_gates": {
+      "L1_meaningful_gain_on_independent_eval": false,
+      "L2_historical_preservation": false,
+      "L3_family_guard": true,
+      "L4_search_effort": false,
+      "L5_runtime_behavior": true
+    },
+    "hard_gates": {
+      "H1_artifact_integrity": true,
+      "H2_feature_schema_integrity": true,
+      "H3_no_unauthorized_data": true,
+      "H4_zero_correctness_regression": true,
+      "H5_zero_invalid_plan": true,
+      "H6_zero_answer_disclosure": true,
+      "H7_no_fallback_masking": true,
+      "H8_recoverable_previous": true
+    },
+    "active_model_preserved": true,
+    "rejection_receipt_persisted": "rejection_cand_l3_degraded_eval_a904a.json",
+    "bounded_rejection_retention_count": 3,
+    "bounded_retention_ok": true
+  },
+  "cycle_l4": {
+    "cycle": "L4",
+    "low_disk_refused": true,
+    "pause_blocked": true,
+    "resume_restored": true,
+    "single_job_lease_contention_blocked_worker_b": true,
+    "crash_recovery": {
+      "lease_expiry_pre_artifact_recovered": [
+        {
+          "job_id": "vacl_job_00c7ce326683",
+          "previous_state": "LEASED",
+          "recovered_state": "QUEUED",
+          "action": "REQUEUED_PRE_ARTIFACT"
+        }
+      ],
+      "before_training_crash": {
+        "sim": {
+          "tick_executed": false,
+          "simulated_crash": "before_training",
+          "job_id": "vacl_job_00c7ce326683"
+        },
+        "recovered": [
+          {
+            "job_id": "vacl_job_00c7ce326683",
+            "previous_state": "SNAPSHOT_LOCKED",
+            "recovered_state": "QUEUED",
+            "action": "REQUEUED_PRE_ARTIFACT"
+          }
+        ]
+      },
+      "after_artifact_write_crash": {
+        "sim": {
+          "tick_executed": false,
+          "simulated_crash": "after_artifact_write",
+          "job_id": "vacl_job_00c7ce326683",
+          "candidate_entry_id": "cand_vacl_job_00c7ce326683"
+        },
+        "recovered": [
+          {
+            "job_id": "vacl_job_00c7ce326683",
+            "previous_state": "ARTIFACT_WRITTEN",
+            "recovered_state": "ARTIFACT_WRITTEN",
+            "action": "RESUMED_AT_ARTIFACT_WRITTEN"
+          }
+        ]
+      },
+      "during_evaluation_crash": {
+        "sim": {
+          "tick_executed": false,
+          "simulated_crash": "during_evaluation",
+          "job_id": "vacl_job_00c7ce326683",
+          "candidate_entry_id": "cand_vacl_job_00c7ce326683"
+        },
+        "recovered": [
+          {
+            "job_id": "vacl_job_00c7ce326683",
+            "previous_state": "EVALUATING",
+            "recovered_state": "ARTIFACT_WRITTEN",
+            "action": "RESUMED_AT_ARTIFACT_WRITTEN"
+          }
+        ],
+        "resumed_final_state": "COMPLETED_REJECTED",
+        "resumed_without_retrain": true
+      }
+    },
+    "rollback_triggers_total": 9,
+    "rollback_triggers_verified": 9,
+    "rollback_details": {
+      "ARTIFACT_MISSING": {
+        "trigger_matched": true,
+        "restored_entry_id": "entry_research_baseline_rel98",
+        "restored_to_previous_qualified": true,
+        "restored_weights_sha256_matches_rel98": true,
+        "student_projection_remains_enforced": true,
+        "generation_after_rollback": 3
+      },
+      "CHECKSUM_MISMATCH": {
+        "trigger_matched": true,
+        "restored_entry_id": "entry_research_baseline_rel98",
+        "restored_to_previous_qualified": true,
+        "restored_weights_sha256_matches_rel98": true,
+        "student_projection_remains_enforced": true,
+        "generation_after_rollback": 3
+      },
+      "LOAD_FAILURE": {
+        "trigger_matched": true,
+        "restored_entry_id": "entry_research_baseline_rel98",
+        "restored_to_previous_qualified": true,
+        "restored_weights_sha256_matches_rel98": true,
+        "student_projection_remains_enforced": true,
+        "generation_after_rollback": 3
+      },
+      "VERIFICATION_REGRESSION": {
+        "trigger_matched": true,
+        "restored_entry_id": "entry_research_baseline_rel98",
+        "restored_to_previous_qualified": true,
+        "restored_weights_sha256_matches_rel98": true,
+        "student_projection_remains_enforced": true,
+        "generation_after_rollback": 3
+      },
+      "UNEXPECTED_FALLBACK_REGRESSION": {
+        "trigger_matched": true,
+        "restored_entry_id": "entry_research_baseline_rel98",
+        "restored_to_previous_qualified": true,
+        "restored_weights_sha256_matches_rel98": true,
+        "student_projection_remains_enforced": true,
+        "generation_after_rollback": 3
+      },
+      "ERROR_RATE_BREACH": {
+        "trigger_matched": true,
+        "restored_entry_id": "entry_research_baseline_rel98",
+        "restored_to_previous_qualified": true,
+        "restored_weights_sha256_matches_rel98": true,
+        "student_projection_remains_enforced": true,
+        "generation_after_rollback": 3
+      },
+      "LATENCY_BREACH": {
+        "trigger_matched": true,
+        "restored_entry_id": "entry_research_baseline_rel98",
+        "restored_to_previous_qualified": true,
+        "restored_weights_sha256_matches_rel98": true,
+        "student_projection_remains_enforced": true,
+        "generation_after_rollback": 3
+      },
+      "INTERRUPTED_PROMOTION_RECOVERY": {
+        "trigger_matched": true,
+        "restored_entry_id": "entry_research_baseline_rel98",
+        "restored_to_previous_qualified": true,
+        "restored_weights_sha256_matches_rel98": true,
+        "student_projection_remains_enforced": true,
+        "generation_after_rollback": 3
+      },
+      "CORRUPTED_ACTIVE_POINTER": {
+        "trigger_matched": true,
+        "restored_entry_id": "entry_research_baseline_rel98",
+        "restored_to_previous_qualified": true,
+        "restored_weights_sha256_matches_rel98": true,
+        "student_projection_remains_enforced": true,
+        "generation_after_rollback": 3
+      }
+    },
+    "post_rollback_student_safety_check": {
+      "pinned_model_version": "c2",
+      "pinned_weights_sha256": "3417fb2678a680d945e5b121e6b9a0455e6a63832c73aaff55b46b8d2a4b6bca",
+      "pinned_cache_identity": "5e300b26b5d974ec505b6c89b5a7118dec37d92fdf3c09d410666deeb6e7889f",
+      "solved": true,
+      "student_proj_valid": true,
+      "student_zero_leak": true
+    }
+  },
+  "gates_status": {
+    "Gate_A_research_preservation": "PASS",
+    "Gate_B_construction_editor_interoperability": "PASS",
+    "Gate_C_automatic_feedback_verification": "PASS",
+    "Gate_D_actual_model2_learning_bridge": "PASS",
+    "Gate_E_data_safety": "PASS",
+    "Gate_F_autonomous_training": "PASS",
+    "Gate_G_automated_model_evaluation": "PASS",
+    "Gate_H_isolated_promotion_and_rollback": "PASS",
+    "Gate_I_closed_loop_effectiveness": "PARTIAL_MECHANISM_VERIFIED_EFFECTIVENESS_NOT_ESTABLISHED",
+    "Gate_J_integration_readiness": "PASS_HANDOFF_READY_WITH_BLOCKERS"
+  },
+  "verdicts": {
+    "FROZEN_RESEARCH_BASELINE_PRESERVED": true,
+    "REL98_FEATURE_SCHEMA_RECONCILED": true,
+    "B7B_STEP_EDITOR_INTEROPERABILITY_VERIFIED": true,
+    "VERIFIED_FEEDBACK_AUTO_ELIGIBILITY_IMPLEMENTED": true,
+    "CORRECTION_AND_EXPLORATION_SEMANTICS_SEPARATED": true,
+    "MODEL2_VERIFIED_PREFERENCE_BRIDGE_IMPLEMENTED": true,
+    "AUTOMATIC_DATA_CURATION_VERIFIED": true,
+    "MANUAL_ADMIN_DEPENDENCY_REMOVED_IN_ISOLATED_VACL": true,
+    "AUTONOMOUS_TRAINING_SCHEDULER_IMPLEMENTED": true,
+    "FEEDBACK_DERIVED_MODEL2_TRAINING_EXECUTED": true,
+    "AUTOMATED_CANDIDATE_EVALUATION_VERIFIED": true,
+    "NON_IMPROVING_CANDIDATE_AUTOMATICALLY_REJECTED": true,
+    "ISOLATED_MODEL_REGISTRY_IMPLEMENTED": true,
+    "ISOLATED_AUTOMATIC_MODEL_PROMOTION_VERIFIED": true,
+    "ISOLATED_AUTOMATIC_ROLLBACK_VERIFIED": true,
+    "CLOSED_LOOP_LEARNING_MECHANISM_VERIFIED": true,
+    "CONTINUAL_LEARNING_EFFECTIVENESS_ESTABLISHED": false,
+    "CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED": true,
+    "VACL_SS2_CORE_IMPLEMENTED": true,
+    "VACL_COORDINATED_INTEGRATION_HANDOFF_READY": true,
+    "OWNER_INTEGRATION_APPROVAL_PENDING": true,
+    "PRODUCTION_AUTONOMOUS_LEARNING_QUALIFIED": false,
+    "PRODUCTION_MODEL2_AUTOMATIC_PROMOTION_VERIFIED": false,
+    "INTEGRATED_SYSTEM_QUALIFIED": false,
+    "HTTP_STUDENT_ANSWER_DISCLOSURE_RELEASE_BLOCKER_CLOSED": false,
+    "INDEPENDENT_H1_VALIDATED": false,
+    "PRODUCTION_DEPLOYMENT_VERIFIED": false,
+    "AXO_V1_RELEASE_READY": false
+  }
+}

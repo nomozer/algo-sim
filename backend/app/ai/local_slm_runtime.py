@@ -41,6 +41,8 @@ LOCAL_SLM_CACHE_V9_NAMESPACE = "HYBRID_V9_LOCAL_SLM"
 DEFAULT_LOCAL_SLM_MODEL_KEY = "qwen3-0.6b-q4_k_m"
 FINETUNED_LOCAL_SLM_MODEL_KEY = "qwen3-0.6b-axo-v7-q4_k_m"
 V9_LOCAL_SLM_MODEL_KEY = "qwen3-0.6b-axo-v9-q4_k_m"
+V10_EXPERIMENTAL_MODEL_KEY = "qwen3-0.6b-axo-v10-q4_k_m"
+V10R_EXPERIMENTAL_MODEL_KEY = "qwen3-0.6b-axo-v10r-q4_k_m"
 COMPARATOR_LOCAL_SLM_MODEL_KEY = "qwen2.5-0.5b-instruct-q4_k_m"
 DEFAULT_LOCAL_SLM_CTX_SIZE = 2048
 DEFAULT_LOCAL_SLM_MAX_TOKENS = 512
@@ -53,11 +55,34 @@ DEFAULT_LOCAL_SLM_STARTUP_TIMEOUT_S = 45.0
 DEFAULT_LOCAL_SLM_MAX_QUEUE = 4
 DEFAULT_LOCAL_ROUTE_DEADLINE_S = 30.0
 
+DEFAULT_LOCAL_SLM_RUNTIME_PROFILE = "b2"
+SUPPORTED_LOCAL_SLM_RUNTIME_PROFILES = ("b0", "b2", "p2", "p3", "p4")
+B2_LOCAL_SLM_CTX_SIZE = 1536
+B2_LOCAL_SLM_THREADS = 6
+P4_LOCAL_SLM_THREADS = 8
+B2_LOCAL_SLM_MAX_QUEUE = 16
+B2_LOCAL_ROUTE_DEADLINE_S = 45.0
+P2_LOCAL_SLM_MAX_QUEUE_DEFAULT = 8
+P2_LOCAL_SLM_MAX_QUEUE_CONSTRAINED = 4
+P3_ADAPTIVE_CTX_LADDER = (1536, 2048, 3072)
+P3_ADAPTIVE_N_PREDICT_LADDER = (192, 256, 384, 512)
+SUPPORTED_LOCAL_SLM_WIRE_FORMATS = (
+    "v9_dict",
+    "compact_tuple_v10",
+    "compact_clause_refs_v2",
+    "capability_dual_v10_r2",
+    "bounded_fallback_r2_v10",
+)
+DEFAULT_LOCAL_SLM_WIRE_FORMAT = "v9_dict"
+SUPPORTED_LOCAL_SLM_RECOVERY_MODES = ("off", "same_model_bounded", "v9_fallback_experimental")
+DEFAULT_LOCAL_SLM_RECOVERY_MODE = "off"
+SS1_DEV_CONFIG_DEFAULT_PATH = Path(__file__).resolve().parents[2] / "config" / "ss1_development_runtime.json"
+
 _THINK_BLOCK_RE = re.compile(r"<think>.*?</think>\s*", re.DOTALL)
 _SHA256_STAT_CACHE: dict[str, tuple[int, int, str]] = {}
 _SHA256_CACHE_LOCK = threading.Lock()
 _MODEL1_FP_CACHE: dict[str, str] | None = None
-_MODEL1_FP_STAT_SIG: tuple[str, tuple[tuple[str, int, int], ...]] | None = None
+_MODEL1_FP_STAT_SIG: tuple[str, str, tuple[tuple[str, int, int], ...]] | None = None
 _MODEL1_FP_LOCK = threading.Lock()
 _MODEL1_SEMANTIC_MODULE_FILES: tuple[str, ...] = (
     "local_geometry_parser.py",
@@ -69,7 +94,248 @@ _MODEL1_SEMANTIC_MODULE_FILES: tuple[str, ...] = (
 )
 
 
-def _model1_fp_stat_signature(ai_dir: Path) -> tuple[str, tuple[tuple[str, int, int], ...]]:
+def resolve_ss1_dev_baseline_enabled(dev_baseline: bool | None = None) -> bool:
+    """Return True when the isolated SS1 development configuration layer is explicitly active."""
+    if dev_baseline is not None:
+        return bool(dev_baseline)
+    raw_flag = str(os.getenv("LOCAL_SLM_SS1_DEV_BASELINE") or "").strip().lower()
+    if raw_flag in ("1", "true", "yes", "on"):
+        return True
+    if raw_flag in ("0", "false", "no", "off"):
+        return False
+    return bool(str(os.getenv("LOCAL_SLM_DEV_CONFIG") or "").strip())
+
+
+def load_ss1_dev_runtime_config(
+    config_path: str | Path | None = None,
+    *,
+    preset: str | None = None,
+) -> dict[str, Any]:
+    """Load the isolated SS1 development runtime preset without touching shared `active_model.json`."""
+    raw_path = str(config_path or os.getenv("LOCAL_SLM_DEV_CONFIG") or "").strip()
+    path = Path(raw_path).expanduser() if raw_path else SS1_DEV_CONFIG_DEFAULT_PATH
+    if not path.is_file():
+        return {}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    presets = data.get("presets")
+    if isinstance(presets, dict) and presets:
+        chosen_name = str(
+            preset
+            or os.getenv("LOCAL_SLM_DEV_PRESET")
+            or data.get("active_preset")
+            or next(iter(presets))
+        ).strip()
+        chosen = presets.get(chosen_name)
+        if isinstance(chosen, dict):
+            return {
+                **chosen,
+                "schema": str(data.get("schema") or "axo-ss1-isolated-dev-config/1"),
+                "scope": str(data.get("scope") or "SS1_DEVELOPMENT_ONLY"),
+                "preset_name": chosen_name,
+                "config_file": path.name,
+            }
+    return data
+
+
+def _active_ss1_dev_preset() -> dict[str, Any]:
+    if not resolve_ss1_dev_baseline_enabled():
+        return {}
+    return load_ss1_dev_runtime_config()
+
+
+def resolve_local_slm_recovery_mode(recovery_mode: str | None = None) -> str:
+    """Resolve bounded adaptive recovery mode (`off`, `same_model_bounded`, `v9_fallback_experimental`)."""
+    raw = str(
+        recovery_mode
+        if recovery_mode is not None
+        else (os.getenv("LOCAL_SLM_RECOVERY_MODE") or _active_ss1_dev_preset().get("recovery_mode") or DEFAULT_LOCAL_SLM_RECOVERY_MODE)
+    ).strip().lower()
+    if raw in SUPPORTED_LOCAL_SLM_RECOVERY_MODES:
+        return raw
+    return DEFAULT_LOCAL_SLM_RECOVERY_MODE
+
+
+def resolve_p2_closure_enabled(p2_closure: bool | None = None) -> bool:
+    if p2_closure is not None:
+        return bool(p2_closure)
+    env_raw = os.getenv("LOCAL_SLM_P2_CLOSURE")
+    if env_raw is not None:
+        return str(env_raw).strip().lower() not in ("0", "false", "no", "off")
+    dev_val = _active_ss1_dev_preset().get("p2_closure")
+    if isinstance(dev_val, bool):
+        return dev_val
+    return True
+
+
+def resolve_p3_expansion_enabled(p3_expansion: bool | None = None) -> bool:
+    if p3_expansion is not None:
+        return bool(p3_expansion)
+    env_raw = os.getenv("LOCAL_SLM_P3_EXPANSION")
+    if env_raw is not None:
+        return str(env_raw).strip().lower() not in ("0", "false", "no", "off")
+    dev_val = _active_ss1_dev_preset().get("p3_expansion")
+    if isinstance(dev_val, bool):
+        return dev_val
+    return True
+
+
+def resolve_adaptive_inference_budget(
+    *,
+    clause_count: int = 0,
+    text_chars: int = 0,
+    goal_count: int = 0,
+    relation_hint_count: int = 0,
+    base_ctx_size: int | None = None,
+    base_max_tokens: int | None = None,
+    profile: str | None = None,
+) -> tuple[int, int]:
+    """Compute complexity-aware `(ctx_size, max_tokens)` for local SLM extraction."""
+    eff_prof = resolve_runtime_profile(profile)
+    explicit_ctx = str(os.getenv("LOCAL_SLM_CTX_SIZE") or "").strip()
+    ctx = int(base_ctx_size) if (base_ctx_size is not None and int(base_ctx_size) > 0) else resolve_default_ctx_size()
+    tok = int(base_max_tokens) if (base_max_tokens is not None and int(base_max_tokens) > 0) else int(DEFAULT_LOCAL_SLM_MAX_TOKENS)
+    if eff_prof in ("p3", "p4"):
+        if not explicit_ctx:
+            if eff_prof == "p4":
+                if clause_count >= 13 or text_chars >= 920 or (clause_count >= 10 and goal_count >= 3):
+                    ctx = max(ctx, 3072)
+                elif clause_count >= 10 or text_chars >= 640 or (clause_count >= 8 and goal_count >= 3):
+                    ctx = max(ctx, 2048)
+                else:
+                    ctx = max(ctx, 1536)
+            else:
+                if clause_count >= 12 or text_chars >= 780 or (clause_count >= 9 and goal_count >= 3):
+                    ctx = max(ctx, 3072)
+                elif clause_count >= 7 or text_chars >= 380 or goal_count >= 2:
+                    ctx = max(ctx, 2048)
+                else:
+                    ctx = max(ctx, 1536)
+        if clause_count >= 12 or goal_count >= 3 or text_chars >= 780 or relation_hint_count >= 8:
+            adaptive_tok = 512
+        elif clause_count >= 7 or goal_count >= 2 or text_chars >= 380 or relation_hint_count >= 5:
+            adaptive_tok = 384
+        elif clause_count <= 3 and goal_count <= 1 and text_chars <= 220 and relation_hint_count <= 3:
+            adaptive_tok = 192
+        else:
+            adaptive_tok = 256
+        if base_max_tokens is not None and int(base_max_tokens) > 0:
+            tok = max(int(base_max_tokens), adaptive_tok) if clause_count >= 7 or goal_count >= 2 else int(base_max_tokens)
+        else:
+            tok = adaptive_tok
+    elif resolve_p2_closure_enabled() and clause_count >= 7:
+        if not explicit_ctx:
+            ctx = max(ctx, 2048)
+        tok = max(tok, 384)
+    return int(ctx), int(tok)
+
+
+def resolve_local_slm_wire_format(wire_format: str | None = None, *, model_key: str | None = None) -> str:
+    """Resolve compact wire format (`v9_dict` default; auto `compact_tuple_v10` for experimental AxoV10)."""
+    explicit = str(wire_format if wire_format is not None else (os.getenv("LOCAL_SLM_WIRE_FORMAT") or "")).strip().lower()
+    if explicit in SUPPORTED_LOCAL_SLM_WIRE_FORMATS:
+        return explicit
+    if explicit in ("v10", "tuple", "v10_tuple", "compact_tuple"):
+        return "compact_tuple_v10"
+    if explicit in ("r2", "clause_refs_v2", "compact_clause_refs_v2"):
+        return "compact_clause_refs_v2"
+    if explicit in ("v9", "dict"):
+        return "v9_dict"
+    dev_preset = _active_ss1_dev_preset()
+    req_model = str(
+        model_key
+        or os.getenv("LOCAL_SLM_MODEL")
+        or dev_preset.get("model_key")
+        or "v9-active"
+    ).strip().lower()
+    if not model_key and not os.getenv("LOCAL_SLM_MODEL") and dev_preset.get("wire_format"):
+        fmt = str(dev_preset["wire_format"]).strip().lower()
+        if fmt in SUPPORTED_LOCAL_SLM_WIRE_FORMATS:
+            return fmt
+    if req_model in {
+        "v10",
+        "axo-v10",
+        "v10-exp",
+        V10_EXPERIMENTAL_MODEL_KEY,
+        "v10r",
+        "axo-v10r",
+        "v10r-exp",
+        V10R_EXPERIMENTAL_MODEL_KEY,
+    }:
+        return "compact_tuple_v10"
+    try:
+        eff_key = resolve_local_slm_model_spec(req_model).model_key
+    except LocalSlmRuntimeError:
+        eff_key = req_model
+    return "compact_tuple_v10" if eff_key in {V10_EXPERIMENTAL_MODEL_KEY, V10R_EXPERIMENTAL_MODEL_KEY} else DEFAULT_LOCAL_SLM_WIRE_FORMAT
+
+
+def effective_model1_semantic_config(*, model_key: str | None = None, force_rehash: bool = False) -> dict[str, Any]:
+    """Canonical path-free dict of all Model 1 runtime/env knobs and weights affecting extraction output."""
+    dev_preset = _active_ss1_dev_preset()
+    dev_active = bool(dev_preset)
+    env_b1 = os.getenv("LOCAL_SLM_B1_CLOSURE")
+    if env_b1 is not None:
+        b1 = str(env_b1).strip().lower() not in ("0", "false", "no", "off")
+    elif isinstance(dev_preset.get("b1_closure"), bool):
+        b1 = bool(dev_preset["b1_closure"])
+    else:
+        b1 = True
+    p2 = resolve_p2_closure_enabled()
+    p3 = resolve_p3_expansion_enabled()
+    prof = resolve_runtime_profile()
+    ctx_ovr = str(os.getenv("LOCAL_SLM_CTX_SIZE") or "").strip()
+    eff_ctx = resolve_default_ctx_size()
+    gm = str(os.getenv("LOCAL_SLM_GRAMMAR_MODE") or "").strip().lower() or "gbnf"
+    rec_mode = resolve_local_slm_recovery_mode()
+    exp_id = str(os.getenv("LOCAL_SLM_EXPERIMENTAL_ID") or dev_preset.get("experimental_id") or "").strip()
+    req_model = str(model_key or os.getenv("LOCAL_SLM_MODEL") or dev_preset.get("model_key") or "v9-active").strip()
+    try:
+        spec = resolve_local_slm_model_spec(req_model)
+        eff_model_key = spec.model_key
+        eff_model_sha = spec.sha256
+    except LocalSlmRuntimeError:
+        eff_model_key = req_model or "invalid"
+        eff_model_sha = "unresolved"
+    wire_fmt = resolve_local_slm_wire_format(model_key=eff_model_key)
+    override_sha = ""
+    override_path = str(os.getenv("LOCAL_SLM_MODEL_PATH") or "").strip()
+    if override_path:
+        try:
+            op = Path(override_path).expanduser().resolve()
+            if op.is_file():
+                override_sha = _compute_sha256(op, force_rehash=force_rehash)
+            else:
+                override_sha = "missing"
+        except OSError:
+            override_sha = "unreadable"
+    config_layer = "ss1_development_runtime_configuration" if dev_active else "repository_default_or_env"
+    return {
+        "config_layer": config_layer,
+        "ss1_dev_baseline_active": dev_active,
+        "ss1_dev_preset": str(dev_preset.get("preset_name") or "") if dev_active else "",
+        "b1_closure": b1,
+        "p2_closure": p2,
+        "p3_expansion": p3,
+        "runtime_profile": prof,
+        "recovery_mode": rec_mode,
+        "ctx_size_override": ctx_ovr,
+        "effective_default_ctx_size": eff_ctx,
+        "grammar_mode": gm,
+        "wire_format": wire_fmt,
+        "compact_wire_format": wire_fmt,
+        "experimental_id": exp_id,
+        "model_key": eff_model_key,
+        "model_sha256": eff_model_sha,
+        "model_override_sha256": override_sha,
+    }
+
+
+def _model1_fp_stat_signature(ai_dir: Path, env_config_hash: str) -> tuple[str, str, tuple[tuple[str, int, int], ...]]:
     entries: list[tuple[str, int, int]] = []
     for fname in _MODEL1_SEMANTIC_MODULE_FILES:
         fpath = ai_dir / fname
@@ -78,27 +344,21 @@ def _model1_fp_stat_signature(ai_dir: Path) -> tuple[str, tuple[tuple[str, int, 
             entries.append((fname, int(st.st_mtime_ns), int(st.st_size)))
         except OSError:
             entries.append((fname, -1, -1))
-    return (str(ai_dir), tuple(entries))
+    return (str(ai_dir), env_config_hash, tuple(entries))
 
 
 def model1_semantic_fingerprint_components(*, force_recompute: bool = False) -> dict[str, str]:
-    """Checkout-path-independent, CRLF-normalized SHA-256 per semantic Model 1 module.
-
-    NOTE ON STAT-SIGNATURE MEMOIZATION:
-    When `force_recompute=False` (per-request hot path), results are memoized in-process by
-    `(filename, st_mtime_ns, st_size)`. That stat tuple is NOT cryptographically equivalent to
-    full content hashing if a file is mutated in-place with identical byte length AND preserved
-    `st_mtime_ns` (e.g., `os.utime` / timestamp-preserving extract). Authoritative identity and
-    freeze/lock callers MUST pass `force_recompute=True` so actual file bytes are always hashed.
-    """
+    """Checkout-path-independent, CRLF-normalized SHA-256 per semantic Model 1 module & active config."""
     global _MODEL1_FP_CACHE, _MODEL1_FP_STAT_SIG
     ai_dir = Path(__file__).resolve().parent
-    stat_sig = _model1_fp_stat_signature(ai_dir)
+    eff_cfg = effective_model1_semantic_config(force_rehash=force_recompute)
+    eff_cfg_sha = hashlib.sha256(json.dumps(eff_cfg, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
+    stat_sig = _model1_fp_stat_signature(ai_dir, eff_cfg_sha)
     if not force_recompute:
         with _MODEL1_FP_LOCK:
             if _MODEL1_FP_CACHE is not None and _MODEL1_FP_STAT_SIG == stat_sig:
                 return dict(_MODEL1_FP_CACHE)
-    comps: dict[str, str] = {}
+    comps: dict[str, str] = {"__effective_semantic_config__": eff_cfg_sha}
     for fname in _MODEL1_SEMANTIC_MODULE_FILES:
         fpath = ai_dir / fname
         if fpath.is_file():
@@ -263,11 +523,21 @@ LOCAL_SLM_MODELS: dict[str, LocalSlmModelSpec] = {
 class LocalSlmRuntimeError(RuntimeError):
     """Typed infrastructure error for local SLM provisioning or inference."""
 
-    def __init__(self, reason_code: str, detail: str, *, status_code: int = 503) -> None:
+    def __init__(
+        self,
+        reason_code: str,
+        detail: str,
+        *,
+        status_code: int = 503,
+        output_truncated: bool = False,
+        finish_reason: str = "",
+    ) -> None:
         super().__init__(detail)
         self.reason_code = str(reason_code)
         self.detail = str(detail)
         self.status_code = int(status_code)
+        self.output_truncated = bool(output_truncated)
+        self.finish_reason = str(finish_reason or "")
 
 
 ACTIVE_MODEL_STATE_FILENAME = "active_model.json"
@@ -310,8 +580,51 @@ def write_active_local_slm_model_key(
     return target
 
 
+def _load_experimental_model_spec(model_key: str) -> LocalSlmModelSpec | None:
+    """Load an optional on-disk experimental model spec without altering shipped LOCAL_SLM_MODELS."""
+    env_spec = str(os.getenv("LOCAL_SLM_EXPERIMENTAL_MODEL_SPEC") or "").strip()
+    candidates = [Path(env_spec).expanduser()] if env_spec else [
+        resolve_local_slm_cache_dir() / "models" / model_key / "model_spec.json"
+    ]
+    for p in candidates:
+        if not p.is_file():
+            continue
+        try:
+            d = json.loads(p.read_text(encoding="utf-8"))
+            if not isinstance(d, dict):
+                continue
+            return LocalSlmModelSpec(
+                model_key=str(d["model_key"]),
+                role=str(d.get("role", "experimental")),
+                repo_id=str(d.get("repo_id", "local/Qwen3-0.6B-AxoV10-LoRA-Merged")),
+                revision=str(d.get("revision", "axo-v10-experimental")),
+                filename=str(d["filename"]),
+                url=str(d.get("url", "")),
+                size_bytes=int(d["size_bytes"]),
+                sha256=str(d["sha256"]).lower(),
+                license=str(d.get("license", "Apache-2.0")),
+                family=str(d.get("family", "qwen3")),
+                param_count_b=float(d.get("param_count_b", 0.6)),
+                quantization=str(d.get("quantization", "Q4_K_M")),
+                supports_thinking=bool(d.get("supports_thinking", True)),
+            )
+        except Exception:
+            continue
+    return None
+
+
+def _load_experimental_v10_spec() -> LocalSlmModelSpec | None:
+    """Load an optional on-disk experimental AxoV10 model spec without altering shipped LOCAL_SLM_MODELS."""
+    return _load_experimental_model_spec(V10_EXPERIMENTAL_MODEL_KEY)
+
+
 def resolve_local_slm_model_spec(model_key: str | None = None) -> LocalSlmModelSpec:
-    raw = str(model_key or os.getenv("LOCAL_SLM_MODEL") or "").strip().lower()
+    dev_preset = _active_ss1_dev_preset()
+    raw = str(
+        model_key
+        if model_key is not None
+        else (os.getenv("LOCAL_SLM_MODEL") or dev_preset.get("model_key") or "")
+    ).strip().lower()
     if raw in {"", "default", "primary"}:
         raw = DEFAULT_LOCAL_SLM_MODEL_KEY
     elif raw in {"finetuned", "v7", "axo-v7"}:
@@ -320,10 +633,23 @@ def resolve_local_slm_model_spec(model_key: str | None = None) -> LocalSlmModelS
         raw = V9_LOCAL_SLM_MODEL_KEY
     elif raw in {"active", "v9-active"}:
         raw = read_active_local_slm_model_key() or V9_LOCAL_SLM_MODEL_KEY
+    elif raw in {"v10", "axo-v10", "v10-exp", V10_EXPERIMENTAL_MODEL_KEY}:
+        exp_spec = _load_experimental_model_spec(V10_EXPERIMENTAL_MODEL_KEY)
+        if exp_spec is not None and exp_spec.model_key.lower() == V10_EXPERIMENTAL_MODEL_KEY:
+            return exp_spec
+        raw = V10_EXPERIMENTAL_MODEL_KEY
+    elif raw in {"v10r", "axo-v10r", "v10r-exp", V10R_EXPERIMENTAL_MODEL_KEY}:
+        exp_spec = _load_experimental_model_spec(V10R_EXPERIMENTAL_MODEL_KEY)
+        if exp_spec is not None and exp_spec.model_key.lower() == V10R_EXPERIMENTAL_MODEL_KEY:
+            return exp_spec
+        raw = V10R_EXPERIMENTAL_MODEL_KEY
     elif raw == "comparator":
         raw = COMPARATOR_LOCAL_SLM_MODEL_KEY
     spec = LOCAL_SLM_MODELS.get(raw)
     if spec is None:
+        exp_spec = _load_experimental_model_spec(raw)
+        if exp_spec is not None and exp_spec.model_key.lower() == raw:
+            return exp_spec
         raise LocalSlmRuntimeError(
             "INVALID_LOCAL_SLM_MODEL",
             f"Unsupported local SLM model '{model_key}'. Expected one of {sorted(LOCAL_SLM_MODELS)}.",
@@ -398,6 +724,27 @@ def _detect_effective_cpu_limit() -> int:
     return max(1, host_cpus)
 
 
+def resolve_runtime_profile(profile: str | None = None) -> str:
+    dev_prof = str(_active_ss1_dev_preset().get("runtime_profile") or "").strip()
+    raw = str(
+        profile
+        if profile is not None
+        else (os.getenv("LOCAL_SLM_RUNTIME_PROFILE") or dev_prof or DEFAULT_LOCAL_SLM_RUNTIME_PROFILE)
+    ).strip().lower()
+    if raw in SUPPORTED_LOCAL_SLM_RUNTIME_PROFILES:
+        return raw
+    return DEFAULT_LOCAL_SLM_RUNTIME_PROFILE
+
+
+def resolve_default_ctx_size(ctx_size: int | None = None) -> int:
+    if ctx_size is not None and ctx_size > 0:
+        return int(ctx_size)
+    dev_ctx = _active_ss1_dev_preset().get("ctx_size")
+    default_ctx = int(dev_ctx) if isinstance(dev_ctx, int) and dev_ctx >= 512 else B2_LOCAL_SLM_CTX_SIZE
+    base = default_ctx if resolve_runtime_profile() in ("b2", "p2", "p3", "p4") else DEFAULT_LOCAL_SLM_CTX_SIZE
+    return _env_pos_int("LOCAL_SLM_CTX_SIZE", base, min_val=512, max_val=8192)
+
+
 def resolve_default_threads(threads: int | None = None) -> int:
     if threads is not None and threads > 0:
         return int(threads)
@@ -406,7 +753,14 @@ def resolve_default_threads(threads: int | None = None) -> int:
         val = int(raw)
         if 1 <= val <= 128:
             return val
-    return max(1, min(DEFAULT_LOCAL_SLM_THREADS, _detect_effective_cpu_limit()))
+    prof = resolve_runtime_profile()
+    if prof == "p4":
+        cap = P4_LOCAL_SLM_THREADS
+    elif prof in ("b2", "p2", "p3"):
+        cap = B2_LOCAL_SLM_THREADS
+    else:
+        cap = DEFAULT_LOCAL_SLM_THREADS
+    return max(1, min(cap, _detect_effective_cpu_limit()))
 
 
 def resolve_default_request_timeout_s(timeout_s: float | None = None) -> float:
@@ -424,7 +778,14 @@ def resolve_default_startup_timeout_s(timeout_s: float | None = None) -> float:
 def resolve_default_max_queue(max_queue: int | None = None) -> int:
     if max_queue is not None and max_queue > 0:
         return int(max_queue)
-    return _env_pos_int("LOCAL_SLM_MAX_QUEUE", DEFAULT_LOCAL_SLM_MAX_QUEUE, min_val=1, max_val=64)
+    prof = resolve_runtime_profile()
+    if prof in ("p2", "p3", "p4"):
+        base = P2_LOCAL_SLM_MAX_QUEUE_CONSTRAINED if _detect_effective_cpu_limit() <= 4 else P2_LOCAL_SLM_MAX_QUEUE_DEFAULT
+    elif prof == "b2":
+        base = B2_LOCAL_SLM_MAX_QUEUE
+    else:
+        base = DEFAULT_LOCAL_SLM_MAX_QUEUE
+    return _env_pos_int("LOCAL_SLM_MAX_QUEUE", base, min_val=1, max_val=64)
 
 
 def resolve_default_batch_size(batch_size: int | None = None) -> int:
@@ -448,7 +809,8 @@ def resolve_default_parallel_slots(parallel_slots: int | None = None) -> int:
 def resolve_default_local_route_deadline_s(deadline_s: float | None = None) -> float:
     if deadline_s is not None and deadline_s > 0:
         return float(deadline_s)
-    return _env_pos_float("LOCAL_ROUTE_DEADLINE_S", DEFAULT_LOCAL_ROUTE_DEADLINE_S)
+    base = B2_LOCAL_ROUTE_DEADLINE_S if resolve_runtime_profile() in ("b2", "p2", "p3", "p4") else DEFAULT_LOCAL_ROUTE_DEADLINE_S
+    return _env_pos_float("LOCAL_ROUTE_DEADLINE_S", base)
 
 
 def _compute_sha256(path: Path, *, force_rehash: bool = False) -> str:
@@ -861,6 +1223,12 @@ def ensure_local_slm_provisioned(
         _verify_model_file(model_path, model_spec, force_rehash=force_rehash)
     else:
         model_path = root_dir / "models" / model_spec.model_key / model_spec.filename
+        if not model_path.is_file():
+            env_spec_path = str(os.getenv("LOCAL_SLM_EXPERIMENTAL_MODEL_SPEC") or "").strip()
+            if env_spec_path:
+                sibling_gguf = Path(env_spec_path).expanduser().resolve().parent / model_spec.filename
+                if sibling_gguf.is_file():
+                    model_path = sibling_gguf
         if model_path.is_file():
             try:
                 _verify_model_file(model_path, model_spec, force_rehash=force_rehash)
@@ -1075,6 +1443,7 @@ class LocalSlmInferenceResult:
     model_size_bytes: int | None = None
     server_pid: int | None = None
     server_log_path: str | None = None
+    finish_reason: str = ""
 
 
 class LocalSlmRuntime:
@@ -1085,7 +1454,7 @@ class LocalSlmRuntime:
         *,
         cache_dir: str | Path | None = None,
         allow_download: bool | None = None,
-        ctx_size: int = DEFAULT_LOCAL_SLM_CTX_SIZE,
+        ctx_size: int | None = None,
         max_tokens: int = DEFAULT_LOCAL_SLM_MAX_TOKENS,
         threads: int | None = None,
         request_timeout_s: float | None = None,
@@ -1099,7 +1468,10 @@ class LocalSlmRuntime:
         if allow_download is None:
             allow_download = os.getenv("LOCAL_SLM_AUTO_DOWNLOAD") == "1"
         self.allow_download = bool(allow_download)
-        self.ctx_size = int(ctx_size)
+        self._explicit_ctx_size = int(ctx_size) if (ctx_size is not None and ctx_size > 0) else None
+        self._explicit_threads = int(threads) if (threads is not None and threads > 0) else None
+        self._explicit_max_queue = int(max_queue) if (max_queue is not None and max_queue > 0) else None
+        self.ctx_size = resolve_default_ctx_size(ctx_size)
         self.max_tokens = int(max_tokens)
         self.threads = resolve_default_threads(threads)
         self.request_timeout_s = resolve_default_request_timeout_s(request_timeout_s)
@@ -1121,11 +1493,19 @@ class LocalSlmRuntime:
         self._active_model_key: str | None = None
         self._active_ctx_size: int | None = None
         self._active_threads: int | None = None
+        self._active_runtime_profile: str | None = None
         self._provisioned: ProvisionedLocalSlm | None = None
         self._last_load_ms: float = 0.0
         self._last_log_path: Path | None = None
         self._crash_recovery_count: int = 0
         self._timeout_recovery_count: int = 0
+        self._ema_infer_ms: float | None = None
+        self._warmup_stats: dict[str, Any] = {
+            "completed": False,
+            "calls": 0,
+            "load_time_ms": None,
+            "inference_time_ms": None,
+        }
 
     def _build_loaded_model_identity_locked(
         self,
@@ -1202,6 +1582,8 @@ class LocalSlmRuntime:
                 "last_load_ms": self._last_load_ms,
                 "crash_recovery_count": self._crash_recovery_count,
                 "timeout_recovery_count": self._timeout_recovery_count,
+                "ema_infer_ms": round(self._ema_infer_ms, 2) if self._ema_infer_ms is not None else None,
+                "warmup": dict(self._warmup_stats),
                 "model1_semantic_fingerprint": compute_model1_semantic_fingerprint(),
                 "python_memory": py_mem,
                 "server_memory": server_mem,
@@ -1273,6 +1655,7 @@ class LocalSlmRuntime:
         self._active_model_key = None
         self._active_ctx_size = None
         self._active_threads = None
+        self._active_runtime_profile = None
         if proc is not None:
             try:
                 if proc.poll() is None:
@@ -1328,13 +1711,20 @@ class LocalSlmRuntime:
             self._stop_server_locked()
             restarted = True
 
+        eff_profile = resolve_runtime_profile()
+        ctx_ok = (
+            self._active_ctx_size is not None and self._active_ctx_size >= ctx_size
+            if eff_profile in ("p2", "p3", "p4")
+            else self._active_ctx_size == ctx_size
+        )
         if (
             self._proc is not None
             and self._proc.poll() is None
             and self._port is not None
             and self._active_model_key == spec.model_key
-            and self._active_ctx_size == ctx_size
+            and ctx_ok
             and self._active_threads == threads
+            and self._active_runtime_profile == eff_profile
         ):
             self._provisioned = provisioned
             return provisioned, self._port, 0.0, restarted
@@ -1378,6 +1768,8 @@ class LocalSlmRuntime:
         ]
         if spec.supports_thinking:
             cmd.extend(["--reasoning", "off"])
+        if eff_profile in ("b2", "p2", "p3", "p4"):
+            cmd.extend(["--no-slots"])
 
         creationflags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
         started = time.perf_counter()
@@ -1403,6 +1795,7 @@ class LocalSlmRuntime:
         self._active_model_key = spec.model_key
         self._active_ctx_size = ctx_size
         self._active_threads = threads
+        self._active_runtime_profile = eff_profile
         self._provisioned = provisioned
 
         deadline = started + self.startup_timeout_s
@@ -1448,6 +1841,61 @@ class LocalSlmRuntime:
             status_code=504,
         )
 
+    def warmup(
+        self,
+        *,
+        model_key: str | None = None,
+        ctx_size: int | None = None,
+        threads: int | None = None,
+        allow_download: bool | None = None,
+        run_dummy_inference: bool = True,
+    ) -> dict[str, Any]:
+        """Pre-start llama-server and optionally run 1 minimal warmup completion without affecting EMA latency."""
+        eff_ctx = int(
+            ctx_size
+            or (self._explicit_ctx_size if self._explicit_ctx_size is not None else resolve_default_ctx_size())
+        )
+        eff_threads = int(
+            threads
+            or (self._explicit_threads if self._explicit_threads is not None else resolve_default_threads())
+        )
+        eff_allow_dl = self.allow_download if allow_download is None else bool(allow_download)
+        with self._proc_lock:
+            _, _, load_ms, _ = self._ensure_server_running_locked(
+                model_key=model_key,
+                ctx_size=eff_ctx,
+                threads=eff_threads,
+                allow_download=eff_allow_dl,
+            )
+        infer_ms: float | None = None
+        if run_dummy_inference:
+            res = self.chat_completion_json(
+                messages=[
+                    {"role": "system", "content": "Reply with {} only."},
+                    {"role": "user", "content": "{}"},
+                ],
+                grammar='root ::= "{}"\n',
+                cache_prompt=False,
+                model_key=model_key,
+                ctx_size=eff_ctx,
+                max_tokens=8,
+                threads=eff_threads,
+                temperature=0.0,
+                seed=42,
+                allow_download=eff_allow_dl,
+                record_ema=False,
+            )
+            infer_ms = float(res.inference_time_ms)
+        with self._queue_lock:
+            calls = int(self._warmup_stats.get("calls") or 0) + 1
+            self._warmup_stats = {
+                "completed": True,
+                "calls": calls,
+                "load_time_ms": round(float(load_ms), 2),
+                "inference_time_ms": round(infer_ms, 2) if infer_ms is not None else None,
+            }
+            return dict(self._warmup_stats)
+
     def chat_completion_json(
         self,
         *,
@@ -1466,11 +1914,21 @@ class LocalSlmRuntime:
         seed: int = 42,
         repeat_penalty: float | None = None,
         allow_download: bool | None = None,
+        record_ema: bool = True,
     ) -> LocalSlmInferenceResult:
-        eff_ctx = int(ctx_size or self.ctx_size)
+        eff_ctx = int(
+            ctx_size
+            or (self._explicit_ctx_size if self._explicit_ctx_size is not None else resolve_default_ctx_size())
+        )
         eff_max_tokens = int(max_tokens or self.max_tokens)
-        eff_threads = int(threads or self.threads)
+        eff_threads = int(
+            threads
+            or (self._explicit_threads if self._explicit_threads is not None else resolve_default_threads())
+        )
         eff_timeout = float(timeout_s or self.request_timeout_s)
+        eff_max_queue = (
+            self._explicit_max_queue if self._explicit_max_queue is not None else resolve_default_max_queue()
+        )
         eff_allow_dl = self.allow_download if allow_download is None else bool(allow_download)
 
         if deadline_monotonic is not None:
@@ -1482,13 +1940,35 @@ class LocalSlmRuntime:
                     status_code=504,
                 )
 
+        eff_profile = resolve_runtime_profile()
+        deadline_admission = eff_profile in ("p2", "p3", "p4") and os.getenv("LOCAL_SLM_DEADLINE_ADMISSION", "1").strip() != "0"
+
         with self._queue_lock:
-            if self._pending_count >= self.max_queue:
+            if self._pending_count >= eff_max_queue:
                 raise LocalSlmRuntimeError(
                     "LOCAL_SLM_BUSY",
-                    f"Local SLM queue limit reached (max_queue={self.max_queue}).",
+                    f"Local SLM queue limit reached (max_queue={eff_max_queue}).",
                     status_code=503,
                 )
+            if (
+                deadline_admission
+                and deadline_monotonic is not None
+                and self._pending_count > 0
+                and self._ema_infer_ms is not None
+            ):
+                slots = max(1, self.parallel_slots)
+                batches_ahead = (self._pending_count + slots - 1) // slots
+                est_wait_and_margin_s = (float(batches_ahead) + 0.5) * (float(self._ema_infer_ms) / 1000.0)
+                rem_now = deadline_monotonic - time.perf_counter()
+                if rem_now <= est_wait_and_margin_s:
+                    raise LocalSlmRuntimeError(
+                        "LOCAL_SLM_BUSY",
+                        (
+                            f"Local SLM queue saturated for remaining deadline "
+                            f"(pending={self._pending_count}, ema_ms={self._ema_infer_ms:.0f}, rem_s={rem_now:.2f})."
+                        ),
+                        status_code=503,
+                    )
             self._pending_count += 1
 
         wait_t0 = time.perf_counter()
@@ -1522,7 +2002,7 @@ class LocalSlmRuntime:
                         status_code=504,
                     )
                 eff_req_timeout = min(eff_timeout, rem_after_acq)
-            return self._run_single_inference(
+            infer_res = self._run_single_inference(
                 messages=messages,
                 json_schema=json_schema,
                 schema_name=schema_name,
@@ -1539,6 +2019,15 @@ class LocalSlmRuntime:
                 allow_download=eff_allow_dl,
                 queue_wait_ms=queue_wait_ms,
             )
+            if record_ema:
+                with self._queue_lock:
+                    prev_ema = self._ema_infer_ms
+                    self._ema_infer_ms = (
+                        float(infer_res.inference_time_ms)
+                        if prev_ema is None
+                        else (0.75 * float(prev_ema) + 0.25 * float(infer_res.inference_time_ms))
+                    )
+            return infer_res
         finally:
             if acquired:
                 self._infer_semaphore.release()
@@ -1621,6 +2110,7 @@ class LocalSlmRuntime:
                 allow_download=allow_download,
             )
             server_pid = self._proc.pid if self._proc is not None else None
+            eff_ctx_active = int(self._active_ctx_size or ctx_size)
 
         payload: dict[str, Any] = {
             "model": provisioned.model_spec.model_key,
@@ -1632,6 +2122,9 @@ class LocalSlmRuntime:
             "cache_prompt": bool(cache_prompt),
             "stream": False,
         }
+        if resolve_runtime_profile() in ("b2", "p2", "p3", "p4") and float(temperature) <= 0.0:
+            payload["samplers"] = ["top_k"]
+            payload["top_k"] = 1
         if repeat_penalty is not None:
             payload["repeat_penalty"] = float(repeat_penalty)
         if provisioned.model_spec.supports_thinking:
@@ -1677,6 +2170,17 @@ class LocalSlmRuntime:
         infer_ms = round((time.perf_counter() - infer_start) * 1000.0, 2)
         resp_text = resp_bytes.decode("utf-8", errors="replace")
         if resp_status >= 400:
+            low_err = resp_text.lower()
+            if resp_status == 400 and (
+                "exceed_context_size" in low_err
+                or "context size" in low_err
+                or "n_ctx" in low_err
+            ):
+                raise LocalSlmRuntimeError(
+                    "LOCAL_SLM_CONTEXT_OVERFLOW",
+                    f"llama-server context size {eff_ctx_active} exceeded: {resp_text[:300]}",
+                    status_code=422,
+                )
             raise LocalSlmRuntimeError(
                 "LOCAL_SLM_RESPONSE_INVALID",
                 f"llama-server returned HTTP {resp_status}: {resp_text[:300]}",
@@ -1684,10 +2188,13 @@ class LocalSlmRuntime:
             )
 
         dec_t0 = time.perf_counter()
+        finish_reason = ""
         try:
             body = json.loads(resp_text)
             choices = body.get("choices") or []
-            message = (choices[0] or {}).get("message") or {}
+            choice0 = choices[0] or {}
+            finish_reason = str(choice0.get("finish_reason") or "").strip()
+            message = choice0.get("message") or {}
             raw_content = str(message.get("content") or "").strip()
         except Exception as exc:
             raise LocalSlmRuntimeError(
@@ -1697,11 +2204,14 @@ class LocalSlmRuntime:
             ) from exc
 
         cleaned, thinking_stripped = _strip_thinking_prefix(raw_content)
+        is_trunc = finish_reason.lower() == "length"
         if not cleaned:
             raise LocalSlmRuntimeError(
                 "LOCAL_SLM_RESPONSE_INVALID",
                 "Local SLM returned empty JSON content (or truncated thinking block).",
                 status_code=502,
+                output_truncated=is_trunc or ("<think>" in raw_content and "</think>" not in raw_content),
+                finish_reason=finish_reason,
             )
         try:
             parsed_json = json.loads(cleaned)
@@ -1710,6 +2220,8 @@ class LocalSlmRuntime:
                 "LOCAL_SLM_RESPONSE_INVALID",
                 f"Local SLM content is not valid JSON: {exc}; content={cleaned[:200]}",
                 status_code=502,
+                output_truncated=is_trunc,
+                finish_reason=finish_reason,
             ) from exc
         json_decode_ms = round((time.perf_counter() - dec_t0) * 1000.0, 3)
         if not isinstance(parsed_json, dict):
@@ -1758,7 +2270,7 @@ class LocalSlmRuntime:
             combined_rss_mib=combined,
             server_peak_rss_mib=srv_peak,
             threads=threads,
-            ctx_size=ctx_size,
+            ctx_size=eff_ctx_active,
             queue_wait_ms=queue_wait_ms,
             prompt_eval_ms=round(float(timings["prompt_ms"]), 3) if timings.get("prompt_ms") is not None else None,
             token_gen_ms=round(float(timings["predicted_ms"]), 3) if timings.get("predicted_ms") is not None else None,
@@ -1770,6 +2282,7 @@ class LocalSlmRuntime:
             model_size_bytes=actual_model_size,
             server_pid=server_pid,
             server_log_path=str(self._last_log_path) if self._last_log_path is not None else None,
+            finish_reason=finish_reason,
         )
 
 
@@ -1875,6 +2388,10 @@ atexit.register(shutdown_global_local_slm_runtimes)
 
 __all__ = [
     "ACTIVE_MODEL_STATE_FILENAME",
+    "B2_LOCAL_ROUTE_DEADLINE_S",
+    "B2_LOCAL_SLM_CTX_SIZE",
+    "B2_LOCAL_SLM_MAX_QUEUE",
+    "B2_LOCAL_SLM_THREADS",
     "COMPARATOR_LOCAL_SLM_MODEL_KEY",
     "DEFAULT_LOCAL_ROUTE_DEADLINE_S",
     "DEFAULT_LOCAL_SLM_BATCH_SIZE",
@@ -1884,6 +2401,7 @@ __all__ = [
     "DEFAULT_LOCAL_SLM_MODEL_KEY",
     "DEFAULT_LOCAL_SLM_PARALLEL_SLOTS",
     "DEFAULT_LOCAL_SLM_REQUEST_TIMEOUT_S",
+    "DEFAULT_LOCAL_SLM_RUNTIME_PROFILE",
     "DEFAULT_LOCAL_SLM_STARTUP_TIMEOUT_S",
     "DEFAULT_LOCAL_SLM_THREADS",
     "DEFAULT_LOCAL_SLM_UBATCH_SIZE",
@@ -1902,17 +2420,30 @@ __all__ = [
     "LocalSlmModelSpec",
     "LocalSlmRuntime",
     "LocalSlmRuntimeError",
+    "P2_LOCAL_SLM_MAX_QUEUE_CONSTRAINED",
+    "P2_LOCAL_SLM_MAX_QUEUE_DEFAULT",
+    "P3_ADAPTIVE_CTX_LADDER",
+    "P3_ADAPTIVE_N_PREDICT_LADDER",
     "ProvisionedLocalSlm",
+    "SUPPORTED_LOCAL_SLM_RECOVERY_MODES",
+    "SUPPORTED_LOCAL_SLM_RUNTIME_PROFILES",
+    "SS1_DEV_CONFIG_DEFAULT_PATH",
+    "V10R_EXPERIMENTAL_MODEL_KEY",
+    "V10_EXPERIMENTAL_MODEL_KEY",
     "V9_LOCAL_SLM_MODEL_KEY",
     "build_local_slm_cache_identity",
     "compute_model1_semantic_fingerprint",
+    "effective_model1_semantic_config",
     "ensure_local_slm_provisioned",
     "get_process_memory_info",
     "get_shared_local_slm_extraction_cache",
     "get_shared_local_slm_runtime",
+    "load_ss1_dev_runtime_config",
     "model1_semantic_fingerprint_components",
     "read_active_local_slm_model_key",
+    "resolve_adaptive_inference_budget",
     "resolve_default_batch_size",
+    "resolve_default_ctx_size",
     "resolve_default_local_route_deadline_s",
     "resolve_default_max_queue",
     "resolve_default_parallel_slots",
@@ -1923,6 +2454,11 @@ __all__ = [
     "resolve_llama_cpp_runtime_spec",
     "resolve_local_slm_cache_dir",
     "resolve_local_slm_model_spec",
+    "resolve_local_slm_recovery_mode",
+    "resolve_p2_closure_enabled",
+    "resolve_p3_expansion_enabled",
+    "resolve_runtime_profile",
+    "resolve_ss1_dev_baseline_enabled",
     "shutdown_global_local_slm_runtimes",
     "write_active_local_slm_model_key",
 ]

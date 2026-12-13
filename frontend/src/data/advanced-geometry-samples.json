@@ -24063,45 +24063,6 @@
        "occludes_edges": false
       },
       {
-       "id": "A",
-       "label": "Điểm A",
-       "notation": "A",
-       "reference": "A",
-       "role": "Điểm",
-       "display_label": "Điểm A",
-       "type": "point3",
-       "render": "point_marker",
-       "display_role": "visual_owner",
-       "origin": "free",
-       "producer": null,
-       "depends": [],
-       "dependency_edges": [],
-       "parent": null,
-       "display_group": [
-        "given"
-       ],
-       "visual_transform": {
-        "translate": [
-         0,
-         0,
-         0
-        ],
-        "scale": 1
-       },
-       "source": {
-        "assumption": "hệ trục do đề chọn"
-       },
-       "formation_roles": [],
-       "xyz": [
-        "0",
-        "0",
-        "5"
-       ],
-       "computational_depends": [],
-       "visible_prerequisites": [],
-       "occludes_edges": false
-      },
-      {
        "id": "M",
        "label": "Điểm M",
        "notation": "M",
@@ -25726,7 +25687,6 @@
        {
         "step_index": 0,
         "visible_ids": [
-         "A",
          "I",
          "K",
          "M",
@@ -25747,7 +25707,6 @@
        {
         "step_index": 1,
         "visible_ids": [
-         "A",
          "I",
          "K",
          "M",
@@ -25774,7 +25733,6 @@
        {
         "step_index": 2,
         "visible_ids": [
-         "A",
          "I",
          "K",
          "M",
@@ -25804,7 +25762,6 @@
        {
         "step_index": 3,
         "visible_ids": [
-         "A",
          "H",
          "I",
          "K",
@@ -25834,7 +25791,6 @@
        {
         "step_index": 4,
         "visible_ids": [
-         "A",
          "C",
          "H",
          "I",
@@ -25865,7 +25821,6 @@
        {
         "step_index": 5,
         "visible_ids": [
-         "A",
          "C",
          "H",
          "I",
@@ -25897,7 +25852,6 @@
        {
         "step_index": 6,
         "visible_ids": [
-         "A",
          "C",
          "H",
          "I",
@@ -25930,7 +25884,6 @@
        {
         "step_index": 7,
         "visible_ids": [
-         "A",
          "C",
          "H",
          "I",
@@ -25964,7 +25917,6 @@
        {
         "step_index": 8,
         "visible_ids": [
-         "A",
          "C",
          "H",
          "I",
@@ -25999,7 +25951,6 @@
        {
         "step_index": 9,
         "visible_ids": [
-         "A",
          "C",
          "H",
          "I",
@@ -26035,7 +25986,6 @@
        {
         "step_index": 10,
         "visible_ids": [
-         "A",
          "C",
          "H",
          "I",
@@ -26071,7 +26021,6 @@
        {
         "step_index": 11,
         "visible_ids": [
-         "A",
          "C",
          "H",
          "I",
@@ -26109,7 +26058,6 @@
        {
         "step_index": 12,
         "visible_ids": [
-         "A",
          "C",
          "H",
          "I",
@@ -26148,7 +26096,6 @@
        {
         "step_index": 13,
         "visible_ids": [
-         "A",
          "C",
          "H",
          "I",
@@ -26189,7 +26136,6 @@
       ]
      },
      "free_objects": [
-      "A",
       "I",
       "K",
       "M",
@@ -28762,19 +28708,19 @@
       },
       {
        "step_index": 1,
-       "narration": "Dựng khối cầu (S): tâm I, đi qua A.",
-       "objects": [],
-       "highlighted_object_ids": []
-      },
-      {
-       "step_index": 2,
        "narration": "Dựng đường thẳng IA qua hai điểm đã có.",
        "objects": [],
        "highlighted_object_ids": []
       },
       {
-       "step_index": 3,
+       "step_index": 2,
        "narration": "Dựng đoạn thẳng IA nối I và A.",
+       "objects": [],
+       "highlighted_object_ids": []
+      },
+      {
+       "step_index": 3,
+       "narration": "Dựng khối cầu (S): tâm I, đi qua A.",
        "objects": [],
        "highlighted_object_ids": []
       },
@@ -28850,19 +28796,19 @@
        "view_index": 1,
        "frame_lo": 1,
        "frame_hi": 1,
-       "narration": "Dựng khối cầu (S): tâm I, đi qua A."
+       "narration": "Dựng đường thẳng IA qua hai điểm đã có."
       },
       {
        "view_index": 2,
        "frame_lo": 2,
        "frame_hi": 2,
-       "narration": "Dựng đường thẳng IA qua hai điểm đã có."
+       "narration": "Dựng đoạn thẳng IA nối I và A."
       },
       {
        "view_index": 3,
        "frame_lo": 3,
        "frame_hi": 3,
-       "narration": "Dựng đoạn thẳng IA nối I và A."
+       "narration": "Dựng khối cầu (S): tâm I, đi qua A."
       },
       {
        "view_index": 4,
@@ -30261,31 +30207,6 @@
       {
        "step_index": 1,
        "action": "CREATE",
-       "object": "cau",
-       "depends": [
-        "I",
-        "A"
-       ],
-       "explanation": "Dựng khối cầu (S): tâm I, đi qua A.",
-       "display_label": "(S)",
-       "semantic_kind": "GEOMETRY_CONSTRUCTION",
-       "details": {
-        "label": "(S)",
-        "loai": "ball",
-        "neo": [
-         "I",
-         "A"
-        ]
-       },
-       "learner_text": "Dựng (S).",
-       "visible_prerequisites": [
-        "A",
-        "I"
-       ]
-      },
-      {
-       "step_index": 2,
-       "action": "CREATE",
        "object": "ia",
        "depends": [
         "I",
@@ -30308,7 +30229,7 @@
        ]
       },
       {
-       "step_index": 3,
+       "step_index": 2,
        "action": "CREATE",
        "object": "doan_IA",
        "depends": [
@@ -30332,6 +30253,31 @@
        "objects": [
         "doan_IA"
        ],
+       "visible_prerequisites": [
+        "A",
+        "I"
+       ]
+      },
+      {
+       "step_index": 3,
+       "action": "CREATE",
+       "object": "cau",
+       "depends": [
+        "I",
+        "A"
+       ],
+       "explanation": "Dựng khối cầu (S): tâm I, đi qua A.",
+       "display_label": "(S)",
+       "semantic_kind": "GEOMETRY_CONSTRUCTION",
+       "details": {
+        "label": "(S)",
+        "loai": "ball",
+        "neo": [
+         "I",
+         "A"
+        ]
+       },
+       "learner_text": "Dựng (S).",
        "visible_prerequisites": [
         "A",
         "I"
@@ -30711,19 +30657,19 @@
          "C",
          "I",
          "R",
-         "cau"
+         "ia"
         ],
         "focus_ids": [
-         "cau"
+         "ia"
         ],
         "readout_ids": [
          "R"
         ],
-        "learner_text": "Dựng (S).",
+        "learner_text": "Dựng IA.",
         "semantic_kind": "GEOMETRY_CONSTRUCTION",
         "geometry_progress": [],
         "formation_roles": [
-         "CLOSE_SOLID"
+         "CONSTRUCT_AUXILIARY_GEOMETRY"
         ],
         "visible_prerequisites": [
          "A",
@@ -30738,11 +30684,11 @@
          "C",
          "I",
          "R",
-         "cau",
+         "doan_IA",
          "ia"
         ],
         "focus_ids": [
-         "ia"
+         "doan_IA"
         ],
         "readout_ids": [
          "R"
@@ -30771,16 +30717,16 @@
          "ia"
         ],
         "focus_ids": [
-         "doan_IA"
+         "cau"
         ],
         "readout_ids": [
          "R"
         ],
-        "learner_text": "Dựng IA.",
+        "learner_text": "Dựng (S).",
         "semantic_kind": "GEOMETRY_CONSTRUCTION",
         "geometry_progress": [],
         "formation_roles": [
-         "CONSTRUCT_AUXILIARY_GEOMETRY"
+         "CLOSE_SOLID"
         ],
         "visible_prerequisites": [
          "A",

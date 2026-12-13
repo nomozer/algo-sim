@@ -1,0 +1,85 @@
+{
+  "schema_version": "axo-model1-phase4-corrective-lifecycle/1",
+  "generated_at_utc": "2026-12-04T02:54:05Z",
+  "preserved_historical_assets_verified": true,
+  "preserved_assets": {
+    "v9_train": {
+      "sha256": "4432a5c7bb470750df84c5d8eaa1cde9212849e1cd0f354af8954aa05a882342",
+      "size_bytes": 2334061
+    },
+    "v9_val": {
+      "sha256": "86e25ae9561ff878fe2a453ed40d4f80f5721e742935c6e7534170710bdc42e8",
+      "size_bytes": 621494
+    },
+    "v10_train": {
+      "sha256": "7a75231342419e46a1ba0f400a1362dc53da336a34e2574a0241bfb494107341",
+      "size_bytes": 1425730
+    },
+    "v10_val": {
+      "sha256": "9d06f7d675983f1e061726a1b4da323bfcf93e11643c0cffe0c0640fa580ab77",
+      "size_bytes": 353420
+    },
+    "v10_corr": {
+      "sha256": "31149cdf2b7e0478165d67d9095207f04366b42f24ce2896c5c1e8d6a08b1419",
+      "size_bytes": 1121780
+    },
+    "v11_train": {
+      "sha256": "440918f7738d7e19d2e91bcc7b61013ee4fc2e5b1bce2826096eeaf4147f14ee",
+      "size_bytes": 1559912
+    },
+    "v11_val": {
+      "sha256": "ae8250c0c79561a1782baa0215077eb9a2cb0501c9ae844769408712f7bf4560",
+      "size_bytes": 391903
+    },
+    "v11_corr": {
+      "sha256": "18871c24b1ec15b9c70400b49c71e2ae720fc5300b9668f72f9f817af41f5e39",
+      "size_bytes": 1280708
+    },
+    "v10r_trainer_state": {
+      "sha256": "ab9a22e6df1ce8bc0eec641e5f2e9a63c9c4619da97f11dc3ba370ea044ca22c",
+      "size_bytes": 81084580
+    },
+    "v10r_best_trainer_state": {
+      "sha256": "ab9a22e6df1ce8bc0eec641e5f2e9a63c9c4619da97f11dc3ba370ea044ca22c",
+      "size_bytes": 81084580
+    },
+    "active_model_json": {
+      "sha256": "acbec944512b6fcdc589f844876bb7f1802d472d1b43702c9e6af99232db211d",
+      "size_bytes": 249
+    }
+  },
+  "output_files": {
+    "experiences_jsonl": "docs/evaluation/geometry/runs/model1-capability-closure-reliability-coordinated-integration/corrective_learning/phase4_corrective_experiences.jsonl",
+    "manifest_json": "docs/evaluation/geometry/runs/model1-capability-closure-reliability-coordinated-integration/corrective_learning/PHASE4_CORRECTIVE_LEARNING_MANIFEST.json"
+  },
+  "total_records": 33,
+  "eligible_training_records": 12,
+  "provenance_breakdown": {
+    "OBSERVED_MODEL_FAILURE": 7,
+    "OBSERVED_PIPELINE_FAILURE": 12,
+    "SYNTHETIC_VERIFIED_AUGMENTATION": 8,
+    "CONTRACT_UNSUPPORTED": 5,
+    "GOLD_ANNOTATION_DEFECT": 1
+  },
+  "eligible_by_provenance": {
+    "OBSERVED_MODEL_FAILURE": 4,
+    "SYNTHETIC_VERIFIED_AUGMENTATION": 8
+  },
+  "quarantine_self_tests": {
+    "pii_auto_rejected": true,
+    "unverified_auto_rejected": true,
+    "unverified_promoted": 0
+  },
+  "training_decision_e4": {
+    "decision": "SKIPPED_WITH_JUSTIFICATION",
+    "model_candidate": "qwen3-0.6b-axo-v10r-q4_k_m",
+    "trainer_state_preserved_sha256": "ab9a22e6df1ce8bc0eec641e5f2e9a63c9c4619da97f11dc3ba370ea044ca22c",
+    "reproducible_weight_only_axov10r_deficits": 0,
+    "evidence_summary": {
+      "ip3_41_isolated_axov10r": "41/41 (hallucinations=0)",
+      "phase3_88_routed": "88/88 (wrong_served=0)",
+      "fresh_72_routed": "70/72 raw, 71/72 adjudicated (remaining: FH_56 CONTRACT_C5 waiting SS2 contract, FH_62 GOLD_ANNOTATION_DEFECT)"
+    },
+    "justification": "Zero reproducible weight-only AxoV10-R extraction deficits remain (<3 threshold). Training AxoV11 is skipped to avoid unnecessary weight churn before coordinated SS1+SS2 shared contracts CONTRACT_C1..CONTRACT_C5 land; datasets_v11 and AxoV10-R trainer_state.pt remain preserved for future capability-driven continued LoRA."
+  }
+}

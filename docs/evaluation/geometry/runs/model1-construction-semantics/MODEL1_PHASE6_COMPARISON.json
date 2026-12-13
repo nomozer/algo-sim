@@ -1,0 +1,211 @@
+{
+  "schema_version": "ss1-phase6-comparison/1",
+  "published_candidate": "205c607323bb030a0e85c2e286c8dfd9ebcdf9a8",
+  "baseline": "73707f435dad6bc04044c787e9389f2b51d9993d",
+  "ss2_paired_subject": "5c6143114f8e8896dfccb41787f8147128d61fda",
+  "activation": "P5-C runtime remains the development preset",
+  "metric_comparison": {
+    "construction_target_extraction": {
+      "P5-C": 4,
+      "P6-C_candidate": 8,
+      "delta": 4,
+      "denominator": 10,
+      "verdict": "End-to-end requested witnesses; isolated target precision and recall not measured."
+    },
+    "described_auxiliary_objects": {
+      "P5-C": 0,
+      "P6-C_candidate": 2,
+      "delta": 2,
+      "denominator": 2,
+      "verdict": "Verified midpoint composition."
+    },
+    "compositional_semantic_accuracy": {
+      "P5-C": null,
+      "P6-C_candidate": null,
+      "delta": null,
+      "denominator": null,
+      "verdict": "No independent subfield gold across families; targeted two-case result above."
+    },
+    "geometry_entity_coverage": {
+      "P5-C": null,
+      "P6-C_candidate": null,
+      "delta": null,
+      "denominator": null,
+      "verdict": "NOT_MEASURED"
+    },
+    "geometric_quantity_coverage": {
+      "P5-C": null,
+      "P6-C_candidate": null,
+      "delta": null,
+      "denominator": null,
+      "verdict": "NOT_MEASURED"
+    },
+    "geometric_relation_coverage": {
+      "P5-C": 1.0,
+      "P6-C_candidate": 1.0,
+      "delta": 0.0,
+      "denominator": 41,
+      "verdict": "Isolated IP3 relation F1."
+    },
+    "grounded_semantic_payloads": {
+      "P5-C": 8,
+      "P6-C_candidate": 12,
+      "delta": 4,
+      "denominator": 22,
+      "verdict": "Locked raw text."
+    },
+    "construction_only_goal_correctness": {
+      "P5-C": 3,
+      "P6-C_candidate": 5,
+      "delta": 2,
+      "denominator": 7,
+      "verdict": "Exact geometric witnesses."
+    },
+    "parametric_geometry_support": {
+      "P5-C": 1,
+      "P6-C_candidate": 1,
+      "delta": 0,
+      "denominator": 1,
+      "verdict": "Scale policy and exact intersection witness."
+    },
+    "exact_kernel_correctness": {
+      "P5-C": 41,
+      "P6-C_candidate": 41,
+      "delta": 0,
+      "denominator": 41,
+      "verdict": "Isolated IP3 exact numeric oracle."
+    },
+    "dc_attachment": {
+      "P5-C": 57,
+      "P6-C_candidate": 57,
+      "delta": 0,
+      "denominator": 91,
+      "verdict": "Same SS2 snapshot. Separate joint served denominators 57 and 62."
+    },
+    "verified_construction_equivalence": {
+      "P5-C": 57,
+      "P6-C_candidate": 57,
+      "delta": 0,
+      "denominator": 91,
+      "verdict": "DC hook equivalent where attached; no claim of L6."
+    },
+    "construction_sequence_completeness": {
+      "P5-C": null,
+      "P6-C_candidate": null,
+      "delta": null,
+      "denominator": null,
+      "verdict": "NOT_MEASURED"
+    },
+    "scene3d_correspondence": {
+      "P5-C": 4,
+      "P6-C_candidate": 8,
+      "delta": 4,
+      "denominator": 10,
+      "verdict": "Requested witness correspondence; all-object L6 not measured."
+    },
+    "numeric_answer_correctness": {
+      "P5-C": 5,
+      "P6-C_candidate": 7,
+      "delta": 2,
+      "denominator": 7,
+      "verdict": "Exact oracle on eligible locked cases."
+    },
+    "wrong_served": {
+      "P5-C": 0,
+      "P6-C_candidate": 0,
+      "delta": 0,
+      "denominator": 22,
+      "verdict": "Locked fixture status or numerical oracle; newly served witnessed cases scored separately."
+    },
+    "new_internal_holdout": {
+      "P5-C": 10,
+      "P6-C_candidate": 16,
+      "delta": 6,
+      "denominator": 22,
+      "verdict": "Fixed gold, symmetric scorer correction."
+    },
+    "verified_learning_assets": {
+      "P5-C": 0,
+      "P6-C_candidate": 1,
+      "delta": 1,
+      "denominator": 1,
+      "verdict": "New reverified dev parser correction. Train-eligible 0."
+    },
+    "inference_p50_p95": {
+      "P5-C": {
+        "p50_ms": 3926.5550000000003,
+        "p95_ms": 4044.72
+      },
+      "P6-C_candidate": {
+        "p50_ms": 4254.780000000001,
+        "p95_ms": 4455.62
+      },
+      "delta": {
+        "p50_ms": 328.225,
+        "p95_ms": 410.9
+      },
+      "denominator": null,
+      "verdict": "Paired Windows pilot, four warm serial prompts and two c4 batches; no runtime policy change."
+    },
+    "queue_waiting": {
+      "P5-C": {
+        "p95_ms": 12079.789
+      },
+      "P6-C_candidate": {
+        "p95_ms": 12225.743
+      },
+      "delta": {
+        "p95_ms": 145.954
+      },
+      "denominator": null,
+      "verdict": "Paired Windows pilot, four warm serial prompts and two c4 batches; no runtime policy change."
+    },
+    "successful_throughput": {
+      "P5-C": {
+        "min_req_per_min": 14.860346825759049,
+        "max_req_per_min": 14.932795420855816
+      },
+      "P6-C_candidate": {
+        "min_req_per_min": 14.263084119873099,
+        "max_req_per_min": 15.128385626329548
+      },
+      "delta": {
+        "min_req_per_min": -0.5973,
+        "max_req_per_min": 0.1956
+      },
+      "denominator": null,
+      "verdict": "Paired Windows pilot, four warm serial prompts and two c4 batches; no runtime policy change."
+    },
+    "cpu_time_request": {
+      "P5-C": 30812.500000000004,
+      "P6-C_candidate": 31887.499999999996,
+      "delta": 1075.0,
+      "denominator": null,
+      "verdict": "Paired Windows pilot, four warm serial prompts and two c4 batches; no runtime policy change."
+    },
+    "peak_ram": {
+      "P5-C": {
+        "max_observed_combined_rss_mib": 928.48
+      },
+      "P6-C_candidate": {
+        "max_observed_combined_rss_mib": 924.47
+      },
+      "delta": {
+        "max_observed_combined_rss_mib": -4.01
+      },
+      "denominator": null,
+      "verdict": "Paired Windows pilot, four warm serial prompts and two c4 batches; no runtime policy change."
+    }
+  },
+  "P5_holdout": {
+    "status": [
+      7,
+      7
+    ],
+    "strict": [
+      4,
+      7
+    ]
+  },
+  "historical_h1": "NOT_MEASURED"
+}

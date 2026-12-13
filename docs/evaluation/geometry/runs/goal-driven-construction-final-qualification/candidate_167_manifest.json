@@ -1,0 +1,71 @@
+{
+  "schema_version": "candidate-167-provisional-manifest/1",
+  "generated_at_utc": "2026-12-07T11:08:01.267555+00:00",
+  "status": "PROVISIONAL_AWAITING_OWNER_APPROVAL",
+  "owner_approval_recorded": false,
+  "proposed_cache_version": "167",
+  "preserved_historical_lock": {
+    "cache_version": "166",
+    "semantic_environment_hash": "e47b13a2da5acda475f5abbfe8fb825956b01614997d909098d4d965423f6521",
+    "git_commit_main_baseline": "fe18bab40",
+    "lockfile_untouched": true,
+    "historical_freeze_commit": "fa4a8f6dc",
+    "verify_historical_exit_code": 0
+  },
+  "candidate_167_runtime_identity": {
+    "base_git_sha": "b9673eabe8bcfa7bb40f2a8276872c0261330876",
+    "integration_branch": "feat/simulation-first-integration",
+    "backend_app_tree_sha256": "991d4155486f6cfb881e6b6f16b1156b5bb41d3cb6539a385e582ff988cb00c7",
+    "frontend_build_identity": "67a3f142e798ea65775d59961e76c6b7105aaa22abc368e5f498218fe20d4800",
+    "frontend_dist_index_html_sha256": "a1dc1c3bb44517032b58d66da3953dd2c7a63c237e587627b306cfc56c9eb0e8",
+    "stable_capability_hash": "f1518bb80fe7434208427019ec20c8d8991d886ac5cd3c3ff54732633e2b5f50",
+    "current_semantic_environment_hash": "234b27e83b86d6b1d519b88db755d8b61b89ac425e721cf2939f577c31cb0357",
+    "semantic_environment_components": {
+      "prompts": "cb272862541ae2dcdeb4ede7535c4b36f14e6abc739321ff32ae60fea592a385",
+      "grammar_card": "fb2b54383009021f1e176f027de9f9583d1168d53af8b0f8da79043276d6d748",
+      "synthesis_schema": "7c7b180dd48ce2655a04ea879bf098a85e807bb0f625b6a0052fecd2641962f4",
+      "analyze_schema": "db5766412e45d974b5966ab7cef3d7d630f94595d8890ad776e3d9d7e1f74f9e",
+      "capability": "f1518bb80fe7434208427019ec20c8d8991d886ac5cd3c3ff54732633e2b5f50",
+      "typed_fact_next_surface": "958f0a2f68a412a4bb1cb5c9c190d295c23ec04e6594d479f84fbb36bb72adc2",
+      "model1_semantic_fingerprint": "e8315375028c3471fc1b669a1464a3b4b9b2801cc0a0d9579884cf9ce2af33ab",
+      "dynamic_construction_surface": "98aef82d362b8dd9808fde6e97a76e4287605b7248ae5827548536795edb0e7c",
+      "hybrid_route_surface": "79ac434163f23617a69e3fe7c10dc1986bb4e40e33abaaabe3a2345573564fe8"
+    },
+    "model1_semantic_fingerprint_runtime": "d0cf64bbd92cd9df6650f16038526408094b580bc02404a2966954673e763459",
+    "extraction_surface": "958f0a2f68a412a4bb1cb5c9c190d295c23ec04e6594d479f84fbb36bb72adc2",
+    "operator_contract_hash_v1": "a6dd514b48a50638",
+    "operator_contract_hash_v2": "be5d09cbf387319c",
+    "rel98_artifact_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+    "rel98_weights_sha256": "3417fb2678a680d945e5b121e6b9a0455e6a63832c73aaff55b46b8d2a4b6bca",
+    "model1_candidate_config": {
+      "recommended_default_arm": "Arm_H_NoFallback",
+      "model_key": "p11-r2-mixed-q5_k_m",
+      "model_sha256": "c8fdc5b7c70d67228af939cfd9545ff439efcd7dc058b798d256e10b73bd4583",
+      "wire_format": "capability_dual_v10_r2",
+      "recovery_mode": "same_model_bounded",
+      "runtime_profile": "p4",
+      "bounded_fallback_r2_v10_default_off": true
+    },
+    "active_model_pointer_untouched": {
+      "file": "active_model.json",
+      "sha256": "acbec944512b6fcdc589f844876bb7f1802d472d1b43702c9e6af99232db211d",
+      "model": "Qwen3-0.6B-AxoV9-Q4_K_M.gguf"
+    }
+  },
+  "qualification_gates_status": {
+    "workstream_d_causal_witness_only": "PASSED (15/15 families, 0 scalar calls)",
+    "workstream_e_rel98_and_cppfv": "PASSED (Prospective_75 75/75, Holdout_150 116/120+30/30, CPPFV 17/17+3/3, paired=17/17)",
+    "workstream_f_model1_h2h": "PASSED (4 arms x 5 datasets, 0 leaks, 0 wrong_raw, bounded_fallback 0/26 recoveries)",
+    "workstream_g_regressions": "RECONCILED (tests/geometry 14212 pass / 8 historical guards after operators.py P6_AXIAL_1 fix; non-geom 2366/37; Vitest 216 files / 2462 tests pass)",
+    "workstream_h_multi_role_zero_leak": "PASSED (16/16 checks, 0 leaks)",
+    "workstream_i_chromium_live_e2e": "PASSED (16/16 cases incl. P13A-PAR-08 SLM, share_passed=true, 0 errors, ORPHAN_LLAMA=0)",
+    "workstream_j_linux_4c4g_docker": "PASSED (EXIT_A_LINUX_VERIFIED, cgroup_memory_peak_mib=910.28, oom_count=0, worker_process_leaked=false)",
+    "workstream_k_evaluation_integrity": "PASSED (Legacy-13 raw=1064/1077 adj=1072/1077, H-1 NOT_MEASURED)"
+  },
+  "owner_review_gates_required": [
+    "Bump CACHE_VERSION 166 -> 167 & regenerate backend/cache_identity.lock.json via lock_cache_identity.py",
+    "Authorize formal unexposed independent evaluation protocol (H-1 remains NOT_MEASURED / unopened)",
+    "Confirm Arm_H_NoFallback (capability_dual_v10_r2, bounded_fallback_r2_v10 OFF by default) or alternate Model 1 candidate",
+    "Authorize production merge to main / deployment (currently HELD at STOP_AT_OWNER_REVIEW)"
+  ]
+}

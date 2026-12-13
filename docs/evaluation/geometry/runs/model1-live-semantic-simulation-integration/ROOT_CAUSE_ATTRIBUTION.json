@@ -1,0 +1,381 @@
+{
+  "schema": "p12-root-cause-attribution/1",
+  "fixes_applied": [
+    {
+      "fix_id": "FIX-01_HTTP_R2_WIRE_AND_CACHE_ISOLATION",
+      "files": [
+        "backend/app/ai/hybrid_offline.py",
+        "backend/app/ai/adaptive_input_router.py"
+      ],
+      "root_cause": "LocalSlmV9HybridRun and prepare_local_slm_v9_hybrid omitted wire_format/recovery_mode forwarding and HTTP SQLite cache-key isolation; local_slm_ready_status omitted localSlmWireFormat.",
+      "layer": "HTTP_ROUTER_ADAPTER_BOUNDARY",
+      "owner": "SS1"
+    },
+    {
+      "fix_id": "FIX-02_PARSER_POLYGON_MODIFIERS_AND_SPHERE_WORDING",
+      "files": [
+        "backend/app/ai/local_geometry_parser.py"
+      ],
+      "root_cause": "_RX_S046 omitted polygon modifiers ('chóp tam giác'), _RX_S064/_RX_S068 omitted 'tam giác đáy' / 'tại đỉnh', _RX_S056 omitted direct 'Mặt cầu (C) ngoại tiếp ...', and _RX_S142/_RX_S143 omitted 'mặt cắt' synonym for 'thiết diện'.",
+      "layer": "DETERMINISTIC_LOCAL_PARSER",
+      "owner": "SS1"
+    },
+    {
+      "fix_id": "FIX-03_PARSER_BARE_MIDPOINT_AND_HIGHLIGHT_GOAL",
+      "files": [
+        "backend/app/ai/local_geometry_parser.py"
+      ],
+      "root_cause": "_RX_S038 lacked bare 'Gọi P là trung điểm (rồi ...)' missing_operand extraction, and Stage 7 lacked safe standalone highlight_geometry extraction ('Dựng điểm M.') when M was already declared.",
+      "layer": "DETERMINISTIC_LOCAL_PARSER",
+      "owner": "SS1"
+    },
+    {
+      "fix_id": "FIX-04_V4_NORMALIZER_OPENERS_AND_POST_DEU",
+      "files": [
+        "backend/app/ai/slm_verified_normalizer.py"
+      ],
+      "root_cause": "Verified v4 normalizer lacked non-conditional solid opener canonicalization ('Cho trước ...', 'Xét bài toán cho ...', 'Bài toán cho ...') and valid post-posed 'tứ diện XYZW đều' canonicalization.",
+      "layer": "VERIFIED_SURFACE_NORMALIZER",
+      "owner": "SS1"
+    },
+    {
+      "fix_id": "FIX-05_WIRE_V2_SPHERE_CLAUSE_RECOVERY",
+      "files": [
+        "backend/app/ai/local_clause_refs_wire.py"
+      ],
+      "root_cause": "r2 SLM sometimes emitted wrong clause index for circumscribed sphere solids while quoting valid sphere wording elsewhere in the problem; unique verified clause recovery restores verbatim source quote without changing Source Gate.",
+      "layer": "WIRE_V2_LOWERING",
+      "owner": "SS1"
+    }
+  ],
+  "diagnostic_comparison": [
+    {
+      "case_id": "P12D-R01_tetrahedron_ang_lp_7",
+      "source": "EXPOSED_P11_HOLDOUT",
+      "category": "ROLE_NOT_IN_QUOTE_residual",
+      "expected_status": "SERVED",
+      "pre_fix_status": "REFUSED",
+      "pre_fix_route": "LOCAL_SLM_FALLBACK",
+      "pre_fix_refusal": "ROLE_NOT_IN_QUOTE",
+      "post_fix_status": "SERVED",
+      "post_fix_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "post_fix_extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "post_fix_local_parse_status": "LOCAL_PARSE_COMPLETE",
+      "post_fix_refusal": null,
+      "post_fix_dc_status": null,
+      "post_fix_scene_objects": 12,
+      "post_fix_answers": {
+        "q1": "cos²=9/25"
+      },
+      "e2e_ms": 602.78
+    },
+    {
+      "case_id": "P12D-R02_circum_right_prism_4",
+      "source": "EXPOSED_P11_HOLDOUT",
+      "category": "CURVED_WORDING_UNSUPPORTED_residual",
+      "expected_status": "SERVED",
+      "pre_fix_status": "REFUSED",
+      "pre_fix_route": "LOCAL_SLM_FALLBACK",
+      "pre_fix_refusal": "CURVED_WORDING_UNSUPPORTED",
+      "post_fix_status": "SERVED",
+      "post_fix_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "post_fix_extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "post_fix_local_parse_status": "LOCAL_PARSE_COMPLETE",
+      "post_fix_refusal": null,
+      "post_fix_dc_status": null,
+      "post_fix_scene_objects": 25,
+      "post_fix_answers": {
+        "q1": "√266/2"
+      },
+      "e2e_ms": 117.68
+    },
+    {
+      "case_id": "P12D-R03_circum_right_prism_10",
+      "source": "EXPOSED_P11_HOLDOUT",
+      "category": "WIRE_V2_REJECTED_s2_residual",
+      "expected_status": "SERVED",
+      "pre_fix_status": "REFUSED",
+      "pre_fix_route": "LOCAL_SLM_FALLBACK",
+      "pre_fix_refusal": "WIRE_V2_REJECTED",
+      "post_fix_status": "SERVED",
+      "post_fix_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "post_fix_extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "post_fix_local_parse_status": "LOCAL_PARSE_COMPLETE",
+      "post_fix_refusal": null,
+      "post_fix_dc_status": null,
+      "post_fix_scene_objects": 25,
+      "post_fix_answers": {
+        "q1": "√166/2"
+      },
+      "e2e_ms": 116.96
+    },
+    {
+      "case_id": "P12D-R04_undef_plane_3",
+      "source": "EXPOSED_P11_HOLDOUT",
+      "category": "S4_WIRE_V2_REJECTED_neg",
+      "expected_status": "REFUSED",
+      "pre_fix_status": "REFUSED",
+      "pre_fix_route": "LOCAL_SLM_FALLBACK",
+      "pre_fix_refusal": "WIRE_V2_REJECTED",
+      "post_fix_status": "REFUSED",
+      "post_fix_route": "LOCAL_AMBIGUOUS_CLARIFICATION",
+      "post_fix_extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "post_fix_local_parse_status": "LOCAL_PARSE_AMBIGUOUS",
+      "post_fix_refusal": "AMBIGUOUS_FACT",
+      "post_fix_dc_status": null,
+      "post_fix_scene_objects": 0,
+      "post_fix_answers": null,
+      "e2e_ms": 82.59
+    },
+    {
+      "case_id": "P12D-R05_undef_plane_6",
+      "source": "EXPOSED_P11_HOLDOUT",
+      "category": "S4_WIRE_V2_REJECTED_neg",
+      "expected_status": "REFUSED",
+      "pre_fix_status": "REFUSED",
+      "pre_fix_route": "LOCAL_SLM_FALLBACK",
+      "pre_fix_refusal": "WIRE_V2_REJECTED",
+      "post_fix_status": "REFUSED",
+      "post_fix_route": "LOCAL_AMBIGUOUS_CLARIFICATION",
+      "post_fix_extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "post_fix_local_parse_status": "LOCAL_PARSE_AMBIGUOUS",
+      "post_fix_refusal": "AMBIGUOUS_FACT",
+      "post_fix_dc_status": null,
+      "post_fix_scene_objects": 0,
+      "post_fix_answers": null,
+      "e2e_ms": 9.48
+    },
+    {
+      "case_id": "P12D-R06_ambig_mid_1",
+      "source": "EXPOSED_P11_HOLDOUT",
+      "category": "S4_WIRE_V2_REJECTED_neg",
+      "expected_status": "REFUSED",
+      "pre_fix_status": "REFUSED",
+      "pre_fix_route": "LOCAL_SLM_FALLBACK",
+      "pre_fix_refusal": "WIRE_V2_REJECTED",
+      "post_fix_status": "REFUSED",
+      "post_fix_route": "LOCAL_SLM_FALLBACK",
+      "post_fix_extraction_mode": "LOCAL_SLM_GROUNDED",
+      "post_fix_local_parse_status": "LOCAL_PARSE_AMBIGUOUS",
+      "post_fix_refusal": "AMBIGUOUS_FACT",
+      "post_fix_dc_status": null,
+      "post_fix_scene_objects": 0,
+      "post_fix_answers": null,
+      "e2e_ms": 1963.71
+    },
+    {
+      "case_id": "P12D-P01_cho_truoc",
+      "source": "F1_PREFIX_PROBE",
+      "category": "prefix_cho_truoc",
+      "expected_status": "SERVED",
+      "pre_fix_status": "REFUSED",
+      "pre_fix_route": "LOCAL_SLM_FALLBACK",
+      "pre_fix_refusal": "BRIDGE_UNSUPPORTED_CURVED",
+      "post_fix_status": "SERVED",
+      "post_fix_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "post_fix_extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+      "post_fix_local_parse_status": "LOCAL_PARSE_COMPLETE",
+      "post_fix_refusal": null,
+      "post_fix_dc_status": null,
+      "post_fix_scene_objects": 12,
+      "post_fix_answers": {
+        "q1": "12a³"
+      },
+      "e2e_ms": 91.52
+    },
+    {
+      "case_id": "P12D-P02_xet_bai_toan_cho",
+      "source": "F1_PREFIX_PROBE",
+      "category": "prefix_xet_bai_toan_cho",
+      "expected_status": "SERVED",
+      "pre_fix_status": "SERVED",
+      "pre_fix_route": "LOCAL_SLM_FALLBACK",
+      "pre_fix_refusal": null,
+      "post_fix_status": "SERVED",
+      "post_fix_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "post_fix_extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+      "post_fix_local_parse_status": "LOCAL_PARSE_COMPLETE",
+      "post_fix_refusal": null,
+      "post_fix_dc_status": null,
+      "post_fix_scene_objects": 13,
+      "post_fix_answers": {
+        "q1": "30a³"
+      },
+      "e2e_ms": 312.64
+    },
+    {
+      "case_id": "P12D-P03_gia_su_khi_do",
+      "source": "F1_PREFIX_PROBE",
+      "category": "prefix_gia_su_khi_do",
+      "expected_status": "SERVED",
+      "pre_fix_status": "REFUSED",
+      "pre_fix_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "pre_fix_refusal": "CONDITIONAL_CLAUSE",
+      "post_fix_status": "REFUSED",
+      "post_fix_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "post_fix_extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+      "post_fix_local_parse_status": "LOCAL_PARSE_COMPLETE",
+      "post_fix_refusal": "CONDITIONAL_CLAUSE",
+      "post_fix_dc_status": null,
+      "post_fix_scene_objects": 0,
+      "post_fix_answers": null,
+      "e2e_ms": 16.09
+    },
+    {
+      "case_id": "P12D-P04_v_apex",
+      "source": "F1_PREFIX_PROBE",
+      "category": "apex_V_notation",
+      "expected_status": "SERVED",
+      "pre_fix_status": "SERVED",
+      "pre_fix_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "pre_fix_refusal": null,
+      "post_fix_status": "SERVED",
+      "post_fix_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "post_fix_extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "post_fix_local_parse_status": "LOCAL_PARSE_COMPLETE",
+      "post_fix_refusal": null,
+      "post_fix_dc_status": null,
+      "post_fix_scene_objects": 14,
+      "post_fix_answers": {
+        "q1": "cos²=32/57"
+      },
+      "e2e_ms": 59.69
+    },
+    {
+      "case_id": "P12D-P05_biet_rang_cho_hinh",
+      "source": "F1_PREFIX_PROBE",
+      "category": "prefix_cho_hinh_biet_rang",
+      "expected_status": "SERVED",
+      "pre_fix_status": "SERVED",
+      "pre_fix_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "pre_fix_refusal": null,
+      "post_fix_status": "SERVED",
+      "post_fix_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "post_fix_extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "post_fix_local_parse_status": "LOCAL_PARSE_COMPLETE",
+      "post_fix_refusal": null,
+      "post_fix_dc_status": null,
+      "post_fix_scene_objects": 18,
+      "post_fix_answers": {
+        "q1": "2a√5/5"
+      },
+      "e2e_ms": 119.12
+    },
+    {
+      "case_id": "P12D-P06_regular_tetra_no_num",
+      "source": "WSC_PROBE",
+      "category": "no_numeric_regular_tetra",
+      "expected_status": "SERVED",
+      "pre_fix_status": "REFUSED",
+      "pre_fix_route": "LOCAL_SLM_FALLBACK",
+      "pre_fix_refusal": "LOCAL_SLM_RESPONSE_INVALID",
+      "post_fix_status": "SERVED",
+      "post_fix_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "post_fix_extraction_mode": "LOCAL_PARSER_AFTER_V3_NORMALIZER",
+      "post_fix_local_parse_status": "LOCAL_PARSE_COMPLETE",
+      "post_fix_refusal": null,
+      "post_fix_dc_status": null,
+      "post_fix_scene_objects": 10,
+      "post_fix_answers": {
+        "q1": "cos²=0"
+      },
+      "e2e_ms": 91.22
+    },
+    {
+      "case_id": "P12D-M01_midpoint_only_with_len",
+      "source": "SS2_MISSING_GOAL_REF",
+      "category": "midpoint_construction_dc_gap",
+      "expected_status": "SERVED",
+      "pre_fix_status": "REFUSED",
+      "pre_fix_route": "LOCAL_SLM_FALLBACK",
+      "pre_fix_refusal": "AMBIGUOUS_FACT",
+      "post_fix_status": "SERVED",
+      "post_fix_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "post_fix_extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "post_fix_local_parse_status": "LOCAL_PARSE_COMPLETE",
+      "post_fix_refusal": null,
+      "post_fix_dc_status": null,
+      "post_fix_scene_objects": 12,
+      "post_fix_answers": {},
+      "e2e_ms": 30.73
+    },
+    {
+      "case_id": "P12D-M02_unit_sim_dist_cube",
+      "source": "WSC_PROBE",
+      "category": "unit_similarity_cube",
+      "expected_status": "SERVED",
+      "pre_fix_status": "SERVED",
+      "pre_fix_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "pre_fix_refusal": null,
+      "post_fix_status": "SERVED",
+      "post_fix_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "post_fix_extraction_mode": "LOCAL_DETERMINISTIC_PARSER",
+      "post_fix_local_parse_status": "LOCAL_PARSE_COMPLETE",
+      "post_fix_refusal": null,
+      "post_fix_dc_status": null,
+      "post_fix_scene_objects": 18,
+      "post_fix_answers": {
+        "q1": "cos²=2/3"
+      },
+      "e2e_ms": 410.49
+    }
+  ],
+  "summary": {
+    "total_diagnostic_cases": 14,
+    "pre_fix_expected_match": 7,
+    "post_fix_expected_match": 14,
+    "post_fix_strict_served_on_positive": 10,
+    "total_positive_diagnostic": 11,
+    "post_fix_safe_refusal_on_negative": 3,
+    "total_negative_diagnostic": 3
+  },
+  "non_ss1_or_intentional_boundaries": [
+    {
+      "case_id": "P12D-P03_gia_su_khi_do",
+      "observed_behavior": "REFUSED (CONDITIONAL_CLAUSE)",
+      "first_failing_layer": "LOCKED_SOURCE_GATE_REGISTRY",
+      "owner": "LOCKED_KERNEL_SOURCE_GATE",
+      "note": "registry.kiem_nguon treats leading 'Giả sử ...' as conditional scope (excluded from affirmative normalizer rewrite); preserved intentionally per fail-closed contract."
+    },
+    {
+      "case_id": "P12D-M01_midpoint_only_with_len",
+      "observed_behavior": "SS1 SERVED (scene3d=12 objs) / SS2 bridge.py:1061 MISSING_GOAL",
+      "first_failing_layer": "SS2_CONSTRUCTION_BRIDGE_HIGHLIGHT_ONLY",
+      "owner": "SS2_HANDOFF",
+      "note": "SS1 now deterministically produces TypedFactNext /2 with construct_object + highlight_geometry and SERVES via Exact Kernel; SS2 bridge.py:1061 treats highlight_geometry as _NO_NEW_FACT_GOALS without fallback target goal."
+    },
+    {
+      "case_id": "HTTP_STUDENT_ANSWER_DISCLOSURE_RELEASE_BLOCKER",
+      "observed_behavior": "POST /api/analyze returns route_d.answers / answer_exact / FINAL_RESULT to student role",
+      "first_failing_layer": "MAIN_API_PRESENTATION_PROJECTION",
+      "owner": "SHARED_MAIN_SS2_BOUNDARY",
+      "note": "Confirmed OPEN blocker outside SS1 extraction scope; handed off in SHARED_CONTRACT_AND_SS2_HANDOFF.md."
+    }
+  ],
+  "wsc_g3_02_post_fix": {
+    "status": "SERVED",
+    "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+    "answers": {
+      "q1": "cos²=0"
+    },
+    "refusal": null
+  },
+  "http_checks": {
+    "health_local_slm_model": "p11-r2-mixed-q5_k_m",
+    "health_local_slm_ready": true,
+    "health_local_slm_route_mode": "local-only-scoped",
+    "r01_http_status_1": 200,
+    "r01_cache_1": "miss",
+    "r01_http_status_2": 200,
+    "r01_cache_2": "hit",
+    "r01_route_d_status": "SERVED",
+    "slm_http_status_1": 200,
+    "slm_http_cache_1": "miss",
+    "slm_http_status_2": 200,
+    "slm_http_cache_2": "hit",
+    "slm_http_route_d_status": "SERVED",
+    "slm_http_extraction_mode": "LOCAL_SLM_GROUNDED",
+    "slm_http_wire_format": "compact_clause_refs_v2",
+    "prepare_cache_key_v9_differs_from_r2": true
+  }
+}

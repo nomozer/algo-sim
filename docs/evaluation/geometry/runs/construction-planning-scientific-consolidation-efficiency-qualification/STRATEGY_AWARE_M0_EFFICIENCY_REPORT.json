@@ -1,0 +1,826 @@
+{
+  "schema_version": "cpseq-strategy-aware-efficiency-report/1",
+  "work_unit_cap": 4096,
+  "optimizations": {
+    "O1_enable_fast_target_resolution": "Per-request ExactTargetKeyCache + O(1) key_to_ids target lookup in _resolve_object_by_ref, _resolve_line_obj_exact, _resolve_plane_obj (with collinear fallback & key_to_ids guard).",
+    "O2_enable_fast_strategy_heuristic": "CompiledStrategyGoalContext per-request bounded state memo + shared state relation/object indexing + for_heuristic_only=True skipping unused cycle DFS, Kahn toposort, and irrelevant-pending BFS inside heuristic calls."
+  },
+  "cprofile_hard59_comparison": {
+    "cprofile_wall_ms": {
+      "reconciled_b4": 9122.74,
+      "frozen_csisv_b5": 8257.67,
+      "cpseq_o1_o2": 11879.09
+    },
+    "clean_wall_ms": {
+      "reconciled_b4": 3973.37,
+      "frozen_csisv_b5": 2529.96,
+      "cpseq_o1_o2": 2429.49,
+      "speedup_vs_frozen_csisv": 1.0414,
+      "ratio_vs_reconciled_b4": 0.6114
+    },
+    "components": {
+      "compute_strategy_aware_heuristic_fast": {
+        "b4_cum_ms": 0.0,
+        "b4_calls": 0,
+        "b5_frozen_cum_ms": 0.0,
+        "b5_frozen_calls": 0,
+        "cpseq_cum_ms": 1050.602,
+        "cpseq_calls": 1751
+      },
+      "compute_strategy_aware_heuristic": {
+        "b4_cum_ms": 0.0,
+        "b4_calls": 0,
+        "b5_frozen_cum_ms": 1341.442,
+        "b5_frozen_calls": 1751,
+        "cpseq_cum_ms": 0.0,
+        "cpseq_calls": 0
+      },
+      "compute_dependency_aware_heuristic": {
+        "b4_cum_ms": 1147.386,
+        "b4_calls": 2062,
+        "b5_frozen_cum_ms": 0.0,
+        "b5_frozen_calls": 0,
+        "cpseq_cum_ms": 0.0,
+        "cpseq_calls": 0
+      },
+      "build_strategy_aware_prerequisite_plan": {
+        "b4_cum_ms": 0.0,
+        "b4_calls": 0,
+        "b5_frozen_cum_ms": 1004.166,
+        "b5_frozen_calls": 2068,
+        "cpseq_cum_ms": 292.425,
+        "cpseq_calls": 510
+      },
+      "_build_prerequisite_plan_impl": {
+        "b4_cum_ms": 874.913,
+        "b4_calls": 2526,
+        "b5_frozen_cum_ms": 993.584,
+        "b5_frozen_calls": 2068,
+        "cpseq_cum_ms": 881.059,
+        "cpseq_calls": 2068
+      },
+      "_is_goal_satisfied_fast": {
+        "b4_cum_ms": 470.85,
+        "b4_calls": 3349,
+        "b5_frozen_cum_ms": 590.139,
+        "b5_frozen_calls": 2750,
+        "cpseq_cum_ms": 214.493,
+        "cpseq_calls": 2750
+      },
+      "_resolve_line_obj_exact": {
+        "b4_cum_ms": 0.0,
+        "b4_calls": 0,
+        "b5_frozen_cum_ms": 406.334,
+        "b5_frozen_calls": 1082,
+        "cpseq_cum_ms": 34.505,
+        "cpseq_calls": 716
+      },
+      "_resolve_plane_obj": {
+        "b4_cum_ms": 727.897,
+        "b4_calls": 5195,
+        "b5_frozen_cum_ms": 609.644,
+        "b5_frozen_calls": 4623,
+        "cpseq_cum_ms": 106.187,
+        "cpseq_calls": 2694
+      },
+      "_resolve_point_obj_key": {
+        "b4_cum_ms": 7.456,
+        "b4_calls": 2742,
+        "b5_frozen_cum_ms": 13.952,
+        "b5_frozen_calls": 5407,
+        "cpseq_cum_ms": 12.513,
+        "cpseq_calls": 3523
+      },
+      "_resolve_object_by_ref": {
+        "b4_cum_ms": 522.419,
+        "b4_calls": 4764,
+        "b5_frozen_cum_ms": 424.535,
+        "b5_frozen_calls": 4233,
+        "cpseq_cum_ms": 198.24,
+        "cpseq_calls": 4233
+      },
+      "canonical_line_key": {
+        "b4_cum_ms": 580.329,
+        "b4_calls": 8606,
+        "b5_frozen_cum_ms": 552.691,
+        "b5_frozen_calls": 8462,
+        "cpseq_cum_ms": 603.248,
+        "cpseq_calls": 5961
+      },
+      "canonical_plane_key": {
+        "b4_cum_ms": 438.026,
+        "b4_calls": 7853,
+        "b5_frozen_cum_ms": 373.203,
+        "b5_frozen_calls": 7209,
+        "cpseq_cum_ms": 477.616,
+        "cpseq_calls": 5789
+      },
+      "canonical_point_key": {
+        "b4_cum_ms": 456.362,
+        "b4_calls": 32466,
+        "b5_frozen_cum_ms": 408.613,
+        "b5_frozen_calls": 29972,
+        "cpseq_cum_ms": 619.935,
+        "cpseq_calls": 29928
+      },
+      "Line3.through": {
+        "b4_cum_ms": 238.351,
+        "b4_calls": 7600,
+        "b5_frozen_cum_ms": 204.876,
+        "b5_frozen_calls": 6877,
+        "cpseq_cum_ms": 153.994,
+        "cpseq_calls": 2956
+      },
+      "Plane3.through": {
+        "b4_cum_ms": 0.0,
+        "b4_calls": 0,
+        "b5_frozen_cum_ms": 0.0,
+        "b5_frozen_calls": 0,
+        "cpseq_cum_ms": 0.0,
+        "cpseq_calls": 0
+      },
+      "Plane3.signed_eval": {
+        "b4_cum_ms": 1238.403,
+        "b4_calls": 55688,
+        "b5_frozen_cum_ms": 1086.281,
+        "b5_frozen_calls": 50211,
+        "cpseq_cum_ms": 891.196,
+        "cpseq_calls": 25839
+      },
+      "Vec3.cross": {
+        "b4_cum_ms": 290.927,
+        "b4_calls": 12032,
+        "b5_frozen_cum_ms": 548.651,
+        "b5_frozen_calls": 22260,
+        "cpseq_cum_ms": 342.336,
+        "cpseq_calls": 10254
+      },
+      "_generate_candidates": {
+        "b4_cum_ms": 2304.475,
+        "b4_calls": 1087,
+        "b5_frozen_cum_ms": 1791.263,
+        "b5_frozen_calls": 891,
+        "cpseq_cum_ms": 2755.604,
+        "cpseq_calls": 891
+      },
+      "apply_operator": {
+        "b4_cum_ms": 0.0,
+        "b4_calls": 0,
+        "b5_frozen_cum_ms": 0.0,
+        "b5_frozen_calls": 0,
+        "cpseq_cum_ms": 0.0,
+        "cpseq_calls": 0
+      }
+    }
+  },
+  "clean_memory_hard59": {
+    "reconciled_b4_tracemalloc_peak_mib": 2.827,
+    "frozen_csisv_b5_tracemalloc_peak_mib": 2.731,
+    "cpseq_o1_o2_tracemalloc_peak_mib": 3.237
+  },
+  "exhaustive_heuristic_parity": {
+    "pools_checked": [
+      "development_185",
+      "Holdout150"
+    ],
+    "state_goal_evaluations_checked": 8672,
+    "max_abs_diff": 0.0,
+    "bit_identical": true,
+    "mismatches": []
+  },
+  "ablation_m0": {
+    "development_185": {
+      "pool": "development_185",
+      "arms": {
+        "B4_Reconciled_M0": {
+          "engine": "optimized-s2-deep-prereq-certified-stage-b-progress",
+          "cases": 185,
+          "solved": 171,
+          "plans_total": 308,
+          "fp_exp_mean": 4.8596,
+          "tot_exp_mean": 22.1637,
+          "wall_sum_ms": 6777.7,
+          "wall_mean_ms": 36.6362,
+          "wall_p95_ms": 199.3064,
+          "parity_vs_frozen_csisv": {
+            "solved_match": true,
+            "plans_len_match": true,
+            "fp_exp_exact_match": false,
+            "tot_exp_exact_match": false,
+            "methods_v2_exact_match": false,
+            "ops_traces_exact_match": false,
+            "wall_speedup_vs_ref": 0.9718
+          }
+        },
+        "B5_Frozen_CSISV_M0": {
+          "engine": "optimized-s2-strategy-aware-stage-b-progress",
+          "cases": 185,
+          "solved": 171,
+          "plans_total": 308,
+          "fp_exp_mean": 3.3509,
+          "tot_exp_mean": 21.7076,
+          "wall_sum_ms": 6586.77,
+          "wall_mean_ms": 35.6042,
+          "wall_p95_ms": 188.3267,
+          "parity_vs_frozen_csisv": {
+            "solved_match": true,
+            "plans_len_match": true,
+            "fp_exp_exact_match": true,
+            "tot_exp_exact_match": true,
+            "methods_v2_exact_match": true,
+            "ops_traces_exact_match": true,
+            "wall_speedup_vs_ref": 1.0
+          }
+        },
+        "O1_TargetRes_Only_M0": {
+          "engine": "optimized-s2-cpseq-opt-res-stage-b-progress",
+          "cases": 185,
+          "solved": 171,
+          "plans_total": 308,
+          "fp_exp_mean": 3.3509,
+          "tot_exp_mean": 21.7076,
+          "wall_sum_ms": 6119.44,
+          "wall_mean_ms": 33.0781,
+          "wall_p95_ms": 184.5214,
+          "parity_vs_frozen_csisv": {
+            "solved_match": true,
+            "plans_len_match": true,
+            "fp_exp_exact_match": true,
+            "tot_exp_exact_match": true,
+            "methods_v2_exact_match": true,
+            "ops_traces_exact_match": true,
+            "wall_speedup_vs_ref": 1.0764
+          }
+        },
+        "O2_IncHeuristic_Only_M0": {
+          "engine": "optimized-s2-cpseq-inc-prereq-stage-b-progress",
+          "cases": 185,
+          "solved": 171,
+          "plans_total": 308,
+          "fp_exp_mean": 3.3509,
+          "tot_exp_mean": 21.7076,
+          "wall_sum_ms": 6169.85,
+          "wall_mean_ms": 33.3505,
+          "wall_p95_ms": 188.5787,
+          "parity_vs_frozen_csisv": {
+            "solved_match": true,
+            "plans_len_match": true,
+            "fp_exp_exact_match": true,
+            "tot_exp_exact_match": true,
+            "methods_v2_exact_match": true,
+            "ops_traces_exact_match": true,
+            "wall_speedup_vs_ref": 1.0676
+          }
+        },
+        "CPSEQ_O1_O2_M0": {
+          "engine": "optimized-s2-cpseq-stage-b-progress",
+          "cases": 185,
+          "solved": 171,
+          "plans_total": 308,
+          "fp_exp_mean": 3.3509,
+          "tot_exp_mean": 21.7076,
+          "wall_sum_ms": 5689.23,
+          "wall_mean_ms": 30.7526,
+          "wall_p95_ms": 171.2533,
+          "parity_vs_frozen_csisv": {
+            "solved_match": true,
+            "plans_len_match": true,
+            "fp_exp_exact_match": true,
+            "tot_exp_exact_match": true,
+            "methods_v2_exact_match": true,
+            "ops_traces_exact_match": true,
+            "wall_speedup_vs_ref": 1.1578
+          }
+        }
+      }
+    },
+    "wl24_e2e": {
+      "pool": "wl24_e2e",
+      "arms": {
+        "B4_Reconciled_M0": {
+          "engine": "optimized-s2-deep-prereq-certified-stage-b-progress",
+          "cases": 24,
+          "solved": 22,
+          "plans_total": 35,
+          "fp_exp_mean": 3.1364,
+          "tot_exp_mean": 19.7727,
+          "wall_sum_ms": 722.26,
+          "wall_mean_ms": 30.094,
+          "wall_p95_ms": 212.7308,
+          "parity_vs_frozen_csisv": {
+            "solved_match": true,
+            "plans_len_match": true,
+            "fp_exp_exact_match": false,
+            "tot_exp_exact_match": false,
+            "methods_v2_exact_match": true,
+            "ops_traces_exact_match": true,
+            "wall_speedup_vs_ref": 1.069
+          }
+        },
+        "B5_Frozen_CSISV_M0": {
+          "engine": "optimized-s2-strategy-aware-stage-b-progress",
+          "cases": 24,
+          "solved": 22,
+          "plans_total": 35,
+          "fp_exp_mean": 2.8636,
+          "tot_exp_mean": 20.3182,
+          "wall_sum_ms": 772.11,
+          "wall_mean_ms": 32.1713,
+          "wall_p95_ms": 176.668,
+          "parity_vs_frozen_csisv": {
+            "solved_match": true,
+            "plans_len_match": true,
+            "fp_exp_exact_match": true,
+            "tot_exp_exact_match": true,
+            "methods_v2_exact_match": true,
+            "ops_traces_exact_match": true,
+            "wall_speedup_vs_ref": 1.0
+          }
+        },
+        "O1_TargetRes_Only_M0": {
+          "engine": "optimized-s2-cpseq-opt-res-stage-b-progress",
+          "cases": 24,
+          "solved": 22,
+          "plans_total": 35,
+          "fp_exp_mean": 2.8636,
+          "tot_exp_mean": 20.3182,
+          "wall_sum_ms": 751.65,
+          "wall_mean_ms": 31.3189,
+          "wall_p95_ms": 197.0723,
+          "parity_vs_frozen_csisv": {
+            "solved_match": true,
+            "plans_len_match": true,
+            "fp_exp_exact_match": true,
+            "tot_exp_exact_match": true,
+            "methods_v2_exact_match": true,
+            "ops_traces_exact_match": true,
+            "wall_speedup_vs_ref": 1.0272
+          }
+        },
+        "O2_IncHeuristic_Only_M0": {
+          "engine": "optimized-s2-cpseq-inc-prereq-stage-b-progress",
+          "cases": 24,
+          "solved": 22,
+          "plans_total": 35,
+          "fp_exp_mean": 2.8636,
+          "tot_exp_mean": 20.3182,
+          "wall_sum_ms": 718.44,
+          "wall_mean_ms": 29.935,
+          "wall_p95_ms": 221.2246,
+          "parity_vs_frozen_csisv": {
+            "solved_match": true,
+            "plans_len_match": true,
+            "fp_exp_exact_match": true,
+            "tot_exp_exact_match": true,
+            "methods_v2_exact_match": true,
+            "ops_traces_exact_match": true,
+            "wall_speedup_vs_ref": 1.0747
+          }
+        },
+        "CPSEQ_O1_O2_M0": {
+          "engine": "optimized-s2-cpseq-stage-b-progress",
+          "cases": 24,
+          "solved": 22,
+          "plans_total": 35,
+          "fp_exp_mean": 2.8636,
+          "tot_exp_mean": 20.3182,
+          "wall_sum_ms": 698.06,
+          "wall_mean_ms": 29.0858,
+          "wall_p95_ms": 170.672,
+          "parity_vs_frozen_csisv": {
+            "solved_match": true,
+            "plans_len_match": true,
+            "fp_exp_exact_match": true,
+            "tot_exp_exact_match": true,
+            "methods_v2_exact_match": true,
+            "ops_traces_exact_match": true,
+            "wall_speedup_vs_ref": 1.1061
+          }
+        }
+      }
+    },
+    "Holdout150": {
+      "pool": "Holdout150",
+      "arms": {
+        "B4_Reconciled_M0": {
+          "engine": "optimized-s2-deep-prereq-certified-stage-b-progress",
+          "cases": 150,
+          "solved": 120,
+          "plans_total": 236,
+          "fp_exp_mean": 12.6583,
+          "tot_exp_mean": 17.0167,
+          "wall_sum_ms": 6467.22,
+          "wall_mean_ms": 43.1148,
+          "wall_p95_ms": 152.4089,
+          "parity_vs_frozen_csisv": {
+            "solved_match": true,
+            "plans_len_match": true,
+            "fp_exp_exact_match": false,
+            "tot_exp_exact_match": false,
+            "methods_v2_exact_match": false,
+            "ops_traces_exact_match": false,
+            "wall_speedup_vs_ref": 0.9802
+          }
+        },
+        "B5_Frozen_CSISV_M0": {
+          "engine": "optimized-s2-strategy-aware-stage-b-progress",
+          "cases": 150,
+          "solved": 120,
+          "plans_total": 236,
+          "fp_exp_mean": 9.0833,
+          "tot_exp_mean": 14.575,
+          "wall_sum_ms": 6339.14,
+          "wall_mean_ms": 42.2609,
+          "wall_p95_ms": 143.8208,
+          "parity_vs_frozen_csisv": {
+            "solved_match": true,
+            "plans_len_match": true,
+            "fp_exp_exact_match": true,
+            "tot_exp_exact_match": true,
+            "methods_v2_exact_match": true,
+            "ops_traces_exact_match": true,
+            "wall_speedup_vs_ref": 1.0
+          }
+        },
+        "O1_TargetRes_Only_M0": {
+          "engine": "optimized-s2-cpseq-opt-res-stage-b-progress",
+          "cases": 150,
+          "solved": 120,
+          "plans_total": 236,
+          "fp_exp_mean": 9.0833,
+          "tot_exp_mean": 14.575,
+          "wall_sum_ms": 5877.1,
+          "wall_mean_ms": 39.1806,
+          "wall_p95_ms": 130.4373,
+          "parity_vs_frozen_csisv": {
+            "solved_match": true,
+            "plans_len_match": true,
+            "fp_exp_exact_match": true,
+            "tot_exp_exact_match": true,
+            "methods_v2_exact_match": true,
+            "ops_traces_exact_match": true,
+            "wall_speedup_vs_ref": 1.0786
+          }
+        },
+        "O2_IncHeuristic_Only_M0": {
+          "engine": "optimized-s2-cpseq-inc-prereq-stage-b-progress",
+          "cases": 150,
+          "solved": 120,
+          "plans_total": 236,
+          "fp_exp_mean": 9.0833,
+          "tot_exp_mean": 14.575,
+          "wall_sum_ms": 5176.27,
+          "wall_mean_ms": 34.5084,
+          "wall_p95_ms": 94.8587,
+          "parity_vs_frozen_csisv": {
+            "solved_match": true,
+            "plans_len_match": true,
+            "fp_exp_exact_match": true,
+            "tot_exp_exact_match": true,
+            "methods_v2_exact_match": true,
+            "ops_traces_exact_match": true,
+            "wall_speedup_vs_ref": 1.2247
+          }
+        },
+        "CPSEQ_O1_O2_M0": {
+          "engine": "optimized-s2-cpseq-stage-b-progress",
+          "cases": 150,
+          "solved": 120,
+          "plans_total": 236,
+          "fp_exp_mean": 9.0833,
+          "tot_exp_mean": 14.575,
+          "wall_sum_ms": 5427.78,
+          "wall_mean_ms": 36.1852,
+          "wall_p95_ms": 106.1471,
+          "parity_vs_frozen_csisv": {
+            "solved_match": true,
+            "plans_len_match": true,
+            "fp_exp_exact_match": true,
+            "tot_exp_exact_match": true,
+            "methods_v2_exact_match": true,
+            "ops_traces_exact_match": true,
+            "wall_speedup_vs_ref": 1.1679
+          }
+        }
+      }
+    }
+  },
+  "ablation_rel98": {
+    "development_185": {
+      "pool": "development_185",
+      "arms": {
+        "B4_Reconciled_Rel98": {
+          "engine": "optimized-s2-deep-prereq-certified-stage-b-progress",
+          "cases": 185,
+          "solved": 171,
+          "plans_total": 309,
+          "fp_exp_mean": 3.2047,
+          "tot_exp_mean": 22.3041,
+          "wall_sum_ms": 7645.9,
+          "wall_mean_ms": 41.3292,
+          "wall_p95_ms": 208.4945,
+          "parity_vs_frozen_csisv": {
+            "solved_match": true,
+            "plans_len_match": true,
+            "fp_exp_exact_match": false,
+            "tot_exp_exact_match": false,
+            "methods_v2_exact_match": false,
+            "ops_traces_exact_match": false,
+            "wall_speedup_vs_ref": 1.0937
+          }
+        },
+        "B5_Frozen_CSISV_Rel98": {
+          "engine": "optimized-s2-strategy-aware-stage-b-progress",
+          "cases": 185,
+          "solved": 171,
+          "plans_total": 309,
+          "fp_exp_mean": 3.117,
+          "tot_exp_mean": 22.4327,
+          "wall_sum_ms": 8362.18,
+          "wall_mean_ms": 45.201,
+          "wall_p95_ms": 236.1689,
+          "parity_vs_frozen_csisv": {
+            "solved_match": true,
+            "plans_len_match": true,
+            "fp_exp_exact_match": true,
+            "tot_exp_exact_match": true,
+            "methods_v2_exact_match": true,
+            "ops_traces_exact_match": true,
+            "wall_speedup_vs_ref": 1.0
+          }
+        },
+        "O1_TargetRes_Only_Rel98": {
+          "engine": "optimized-s2-cpseq-opt-res-stage-b-progress",
+          "cases": 185,
+          "solved": 171,
+          "plans_total": 309,
+          "fp_exp_mean": 3.117,
+          "tot_exp_mean": 22.4327,
+          "wall_sum_ms": 6976.56,
+          "wall_mean_ms": 37.7111,
+          "wall_p95_ms": 200.2529,
+          "parity_vs_frozen_csisv": {
+            "solved_match": true,
+            "plans_len_match": true,
+            "fp_exp_exact_match": true,
+            "tot_exp_exact_match": true,
+            "methods_v2_exact_match": true,
+            "ops_traces_exact_match": true,
+            "wall_speedup_vs_ref": 1.1986
+          }
+        },
+        "O2_IncHeuristic_Only_Rel98": {
+          "engine": "optimized-s2-cpseq-inc-prereq-stage-b-progress",
+          "cases": 185,
+          "solved": 171,
+          "plans_total": 309,
+          "fp_exp_mean": 3.117,
+          "tot_exp_mean": 22.4327,
+          "wall_sum_ms": 7454.14,
+          "wall_mean_ms": 40.2926,
+          "wall_p95_ms": 228.8401,
+          "parity_vs_frozen_csisv": {
+            "solved_match": true,
+            "plans_len_match": true,
+            "fp_exp_exact_match": true,
+            "tot_exp_exact_match": true,
+            "methods_v2_exact_match": true,
+            "ops_traces_exact_match": true,
+            "wall_speedup_vs_ref": 1.1218
+          }
+        },
+        "CPSEQ_O1_O2_Rel98": {
+          "engine": "optimized-s2-cpseq-stage-b-progress",
+          "cases": 185,
+          "solved": 171,
+          "plans_total": 309,
+          "fp_exp_mean": 3.117,
+          "tot_exp_mean": 22.4327,
+          "wall_sum_ms": 6912.78,
+          "wall_mean_ms": 37.3664,
+          "wall_p95_ms": 184.0825,
+          "parity_vs_frozen_csisv": {
+            "solved_match": true,
+            "plans_len_match": true,
+            "fp_exp_exact_match": true,
+            "tot_exp_exact_match": true,
+            "methods_v2_exact_match": true,
+            "ops_traces_exact_match": true,
+            "wall_speedup_vs_ref": 1.2097
+          }
+        }
+      }
+    },
+    "wl24_e2e": {
+      "pool": "wl24_e2e",
+      "arms": {
+        "B4_Reconciled_Rel98": {
+          "engine": "optimized-s2-deep-prereq-certified-stage-b-progress",
+          "cases": 24,
+          "solved": 22,
+          "plans_total": 35,
+          "fp_exp_mean": 2.8182,
+          "tot_exp_mean": 20.4545,
+          "wall_sum_ms": 631.66,
+          "wall_mean_ms": 26.3191,
+          "wall_p95_ms": 189.3842,
+          "parity_vs_frozen_csisv": {
+            "solved_match": true,
+            "plans_len_match": true,
+            "fp_exp_exact_match": false,
+            "tot_exp_exact_match": false,
+            "methods_v2_exact_match": true,
+            "ops_traces_exact_match": true,
+            "wall_speedup_vs_ref": 1.175
+          }
+        },
+        "B5_Frozen_CSISV_Rel98": {
+          "engine": "optimized-s2-strategy-aware-stage-b-progress",
+          "cases": 24,
+          "solved": 22,
+          "plans_total": 35,
+          "fp_exp_mean": 2.7727,
+          "tot_exp_mean": 21,
+          "wall_sum_ms": 742.2,
+          "wall_mean_ms": 30.9251,
+          "wall_p95_ms": 184.5976,
+          "parity_vs_frozen_csisv": {
+            "solved_match": true,
+            "plans_len_match": true,
+            "fp_exp_exact_match": true,
+            "tot_exp_exact_match": true,
+            "methods_v2_exact_match": true,
+            "ops_traces_exact_match": true,
+            "wall_speedup_vs_ref": 1.0
+          }
+        },
+        "O1_TargetRes_Only_Rel98": {
+          "engine": "optimized-s2-cpseq-opt-res-stage-b-progress",
+          "cases": 24,
+          "solved": 22,
+          "plans_total": 35,
+          "fp_exp_mean": 2.7727,
+          "tot_exp_mean": 21,
+          "wall_sum_ms": 554.27,
+          "wall_mean_ms": 23.0946,
+          "wall_p95_ms": 149.6601,
+          "parity_vs_frozen_csisv": {
+            "solved_match": true,
+            "plans_len_match": true,
+            "fp_exp_exact_match": true,
+            "tot_exp_exact_match": true,
+            "methods_v2_exact_match": true,
+            "ops_traces_exact_match": true,
+            "wall_speedup_vs_ref": 1.3391
+          }
+        },
+        "O2_IncHeuristic_Only_Rel98": {
+          "engine": "optimized-s2-cpseq-inc-prereq-stage-b-progress",
+          "cases": 24,
+          "solved": 22,
+          "plans_total": 35,
+          "fp_exp_mean": 2.7727,
+          "tot_exp_mean": 21,
+          "wall_sum_ms": 606.14,
+          "wall_mean_ms": 25.2559,
+          "wall_p95_ms": 164.0086,
+          "parity_vs_frozen_csisv": {
+            "solved_match": true,
+            "plans_len_match": true,
+            "fp_exp_exact_match": true,
+            "tot_exp_exact_match": true,
+            "methods_v2_exact_match": true,
+            "ops_traces_exact_match": true,
+            "wall_speedup_vs_ref": 1.2245
+          }
+        },
+        "CPSEQ_O1_O2_Rel98": {
+          "engine": "optimized-s2-cpseq-stage-b-progress",
+          "cases": 24,
+          "solved": 22,
+          "plans_total": 35,
+          "fp_exp_mean": 2.7727,
+          "tot_exp_mean": 21,
+          "wall_sum_ms": 532.77,
+          "wall_mean_ms": 22.1988,
+          "wall_p95_ms": 148.6865,
+          "parity_vs_frozen_csisv": {
+            "solved_match": true,
+            "plans_len_match": true,
+            "fp_exp_exact_match": true,
+            "tot_exp_exact_match": true,
+            "methods_v2_exact_match": true,
+            "ops_traces_exact_match": true,
+            "wall_speedup_vs_ref": 1.3931
+          }
+        }
+      }
+    },
+    "Holdout150": {
+      "pool": "Holdout150",
+      "arms": {
+        "B4_Reconciled_Rel98": {
+          "engine": "optimized-s2-deep-prereq-certified-stage-b-progress",
+          "cases": 150,
+          "solved": 120,
+          "plans_total": 236,
+          "fp_exp_mean": 7.55,
+          "tot_exp_mean": 14.2583,
+          "wall_sum_ms": 3590.03,
+          "wall_mean_ms": 23.9335,
+          "wall_p95_ms": 81.5907,
+          "parity_vs_frozen_csisv": {
+            "solved_match": true,
+            "plans_len_match": true,
+            "fp_exp_exact_match": false,
+            "tot_exp_exact_match": false,
+            "methods_v2_exact_match": false,
+            "ops_traces_exact_match": false,
+            "wall_speedup_vs_ref": 1.0274
+          }
+        },
+        "B5_Frozen_CSISV_Rel98": {
+          "engine": "optimized-s2-strategy-aware-stage-b-progress",
+          "cases": 150,
+          "solved": 120,
+          "plans_total": 236,
+          "fp_exp_mean": 5.6417,
+          "tot_exp_mean": 12.9,
+          "wall_sum_ms": 3688.35,
+          "wall_mean_ms": 24.589,
+          "wall_p95_ms": 72.8072,
+          "parity_vs_frozen_csisv": {
+            "solved_match": true,
+            "plans_len_match": true,
+            "fp_exp_exact_match": true,
+            "tot_exp_exact_match": true,
+            "methods_v2_exact_match": true,
+            "ops_traces_exact_match": true,
+            "wall_speedup_vs_ref": 1.0
+          }
+        },
+        "O1_TargetRes_Only_Rel98": {
+          "engine": "optimized-s2-cpseq-opt-res-stage-b-progress",
+          "cases": 150,
+          "solved": 120,
+          "plans_total": 236,
+          "fp_exp_mean": 5.6417,
+          "tot_exp_mean": 12.9,
+          "wall_sum_ms": 3451.09,
+          "wall_mean_ms": 23.0073,
+          "wall_p95_ms": 66.7874,
+          "parity_vs_frozen_csisv": {
+            "solved_match": true,
+            "plans_len_match": true,
+            "fp_exp_exact_match": true,
+            "tot_exp_exact_match": true,
+            "methods_v2_exact_match": true,
+            "ops_traces_exact_match": true,
+            "wall_speedup_vs_ref": 1.0687
+          }
+        },
+        "O2_IncHeuristic_Only_Rel98": {
+          "engine": "optimized-s2-cpseq-inc-prereq-stage-b-progress",
+          "cases": 150,
+          "solved": 120,
+          "plans_total": 236,
+          "fp_exp_mean": 5.6417,
+          "tot_exp_mean": 12.9,
+          "wall_sum_ms": 3358.51,
+          "wall_mean_ms": 22.3901,
+          "wall_p95_ms": 64.2592,
+          "parity_vs_frozen_csisv": {
+            "solved_match": true,
+            "plans_len_match": true,
+            "fp_exp_exact_match": true,
+            "tot_exp_exact_match": true,
+            "methods_v2_exact_match": true,
+            "ops_traces_exact_match": true,
+            "wall_speedup_vs_ref": 1.0982
+          }
+        },
+        "CPSEQ_O1_O2_Rel98": {
+          "engine": "optimized-s2-cpseq-stage-b-progress",
+          "cases": 150,
+          "solved": 120,
+          "plans_total": 236,
+          "fp_exp_mean": 5.6417,
+          "tot_exp_mean": 12.9,
+          "wall_sum_ms": 3493.81,
+          "wall_mean_ms": 23.2921,
+          "wall_p95_ms": 67.2849,
+          "parity_vs_frozen_csisv": {
+            "solved_match": true,
+            "plans_len_match": true,
+            "fp_exp_exact_match": true,
+            "tot_exp_exact_match": true,
+            "methods_v2_exact_match": true,
+            "ops_traces_exact_match": true,
+            "wall_speedup_vs_ref": 1.0557
+          }
+        }
+      }
+    }
+  },
+  "exact_search_and_method_parity_verified": true
+}

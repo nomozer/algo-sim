@@ -458,9 +458,95 @@ export function inspectAxialCurvedOrthogonalityRaw(
   };
 }
 
+const GENERIC_SOURCE_CALL_TITLE_RE = /^dựng hình từ lời gọi hàm có nguồn$/iu;
+const SOLID_PREFIX_RE =
+  /^(?:cho\s+|xét\s+|một\s+)?((?:hình\s+chóp(?:\s+(?:đều|tứ\s+giác(?:\s+đều)?|tam\s+giác(?:\s+đều)?|cụt(?:\s+đều)?))?|(?:hình\s+)?lăng\s+trụ(?:\s+(?:đứng|xiên|đều|tam\s+giác|tứ\s+giác)){0,2}|hình\s+hộp(?:\s+chữ\s+nhật)?|hình\s+lập\s+phương|tứ\s+diện(?:\s+đều)?|hình\s+nón(?:\s+cụt)?|hình\s+trụ|hình\s+cầu|mặt\s+cầu)(?:\s+[A-ZĐ0-9'′]+\.[A-ZĐ0-9'′]+|\s+[A-ZĐ0-9'′]+(?!\.[A-Za-zĐ0-9'′])|\s+tâm\s+[A-ZĐ0-9'′]+)?)(?=\s+(?:có|biết|với|nằm|tâm|cạnh|bán\s+kính|đường|chiều|nhận)(?=\s|[,.]|$)|[,.]|$)/iu;
+// A goal clause ends at sentence punctuation, but a dot glued to a vertex name or digit is notation, not a sentence
+// end: `S.ABCD`, `ABC.A'B'C'`, `2.5` must stay whole (the title used to stop at "khối chóp S").
+const GOAL_CLAUSE_BODY = String.raw`(?:[^.?!;\n]|\.(?=[A-ZĐ0-9'′]))+`;
+const GOAL_CLAUSE_RE = new RegExp(
+  String.raw`(?:^|[.;,]\s*)(?:hãy\s+)?((?:tính|tìm|xác\s+định)\s+${GOAL_CLAUSE_BODY})`,
+  "giu",
+);
+
+function truncateAtWordBoundarySafe(text: string, maxLen: number): string {
+  const clean = text.normalize("NFC").replace(/\s+/gu, " ").trim();
+  if (clean.length <= maxLen) return clean;
+  const slice = clean.slice(0, maxLen - 1);
+  // Find safe whitespace cut outside balanced (...) parentheses
+  let best = -1;
+  let depth = 0;
+  for (let i = 0; i < slice.length; i += 1) {
+    const ch = slice[i];
+    if (ch === "(") depth += 1;
+    else if (ch === ")" && depth > 0) depth -= 1;
+    else if (ch === " " && depth === 0 && i >= 12) best = i;
+  }
+  if (best < 12) {
+    best = slice.lastIndexOf(" ");
+  }
+  const head = (best >= 12 ? slice.slice(0, best) : slice).replace(/[,;:\s-]+$/u, "").trim();
+  return `${head}…`;
+}
+
+function capitalizeViFirst(text: string): string {
+  const t = text.trim();
+  if (!t) return "";
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+
+export function deriveReadableGeometryTitle(
+  problemStatement?: string | null,
+  scene?: Scene3D | null,
+): string {
+  const stmt = (problemStatement ?? "").normalize("NFC").replace(/\s+/gu, " ").trim();
+  if (stmt) {
+    const solidMatch = SOLID_PREFIX_RE.exec(stmt);
+    const solidPart = solidMatch?.[1] ? capitalizeViFirst(solidMatch[1]) : "";
+    let goalPart = "";
+    GOAL_CLAUSE_RE.lastIndex = 0;
+    let gm: RegExpExecArray | null;
+    while ((gm = GOAL_CLAUSE_RE.exec(stmt)) !== null) {
+      if (gm[1]?.trim()) {
+        goalPart = gm[1].trim();
+      }
+    }
+    if (goalPart) {
+      goalPart = goalPart
+        .replace(/^(?:tính|tìm|xác\s+định)\s+/iu, "")
+        .replace(/\s+(?:đó|này|của\s+hình\s+chóp\s+đó|của\s+khối\s+(?:chóp|cầu|nón|trụ|lăng\s+trụ)\s+đó)$/iu, "")
+        .replace(/[.?!;\s]+$/u, "")
+        .trim();
+      goalPart = capitalizeViFirst(goalPart);
+    }
+    if (solidPart && goalPart) {
+      const combined = `${solidPart} — ${goalPart}`;
+      return truncateAtWordBoundarySafe(combined, 68);
+    }
+    const stripped = stmt
+      .replace(/^(?:cho\s+|xét\s+)/iu, "")
+      .replace(/[.?!;\s]+$/u, "")
+      .trim();
+    if (stripped) {
+      return truncateAtWordBoundarySafe(capitalizeViFirst(stripped), 64);
+    }
+  }
+  const solidObj = scene?.objects?.find(
+    (o) =>
+      (o.type === "solid" || o.type === "curved_solid" || o.type === "sphere3")
+      && typeof o.label === "string"
+      && o.label.trim().length > 0,
+  );
+  if (solidObj?.label) {
+    return truncateAtWordBoundarySafe(`Mô phỏng ${solidObj.label.trim().toLowerCase()}`, 64);
+  }
+  return "Mô phỏng hình học 3D";
+}
+
 export function normalizeCylinderEnvelopeTitle(
   rawTitle: string | null | undefined,
   scene?: Scene3D | null,
+  problemStatement?: string | null,
 ): string {
   const title = rawTitle ?? "";
   if (scene && /hình\s+trụ\s+(?:có\s+)?trục\s+xiên|hình\s+trụ\s+xiên/iu.test(title)) {
@@ -471,6 +557,13 @@ export function normalizeCylinderEnvelopeTitle(
         return "Hình trụ tròn xoay có trục đặt nghiêng";
       }
     }
+  }
+  const trimmed = title.trim();
+  if (
+    GENERIC_SOURCE_CALL_TITLE_RE.test(trimmed)
+    || (!trimmed && Boolean((problemStatement ?? "").trim()))
+  ) {
+    return deriveReadableGeometryTitle(problemStatement, scene);
   }
   return title;
 }

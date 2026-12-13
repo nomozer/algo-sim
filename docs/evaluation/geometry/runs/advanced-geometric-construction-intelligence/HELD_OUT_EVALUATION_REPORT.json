@@ -1,0 +1,5179 @@
+{
+  "schema_version": "agci-held-out-evaluation-report/1",
+  "generated_at_utc": "2026-12-03T18:42:23.466628+00:00",
+  "single_shot_execution": true,
+  "agci_splits_sha256": "efe3e543939d3c422c0dce121dd3e9efb88dcc36da6ba962be2c0ffca783537e",
+  "held_out_total": 240,
+  "arms": {
+    "M0_optimized": {
+      "overall": {
+        "total_cases": 240,
+        "positive_total": 206,
+        "positive_solved": 190,
+        "negative_total": 34,
+        "negative_refused": 34,
+        "false_served": [],
+        "plans_total": 330,
+        "mean_expanded": 18.51,
+        "median_expanded": 8.0,
+        "wall_p95_ms": 351.641,
+        "replay_checked": 190,
+        "replay_pass": 190,
+        "unsolved_positives": [
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_00",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_01",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_02",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_03",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_04",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_05",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_06",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_07",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_08",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_00",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_01",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_02",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_03",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_04",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_05",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_rare_domain",
+            "case_id": "AGCI_RARE_H3_02",
+            "status": "UNSUPPORTED_OPERATOR",
+            "code": "EXACT_DOMAIN_EXCEEDED",
+            "replay_ok": true
+          }
+        ]
+      },
+      "by_stratum": {
+        "agci_eval_representative": {
+          "total": 60,
+          "positive_total": 54,
+          "positive_solved": 54,
+          "negative_total": 6,
+          "negative_refused": 6,
+          "false_served": [],
+          "plans_total": 90,
+          "mean_expanded": 6.87,
+          "wall_p95_ms": 73.825,
+          "outer_wall_ms": 1384.61,
+          "unsolved_positives": []
+        },
+        "agci_eval_deep_construction": {
+          "total": 36,
+          "positive_total": 36,
+          "positive_solved": 27,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 48,
+          "mean_expanded": 13.37,
+          "wall_p95_ms": 657.045,
+          "outer_wall_ms": 6388.18,
+          "unsolved_positives": [
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_00",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_01",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_02",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_03",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_04",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_05",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_06",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_07",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_08",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            }
+          ]
+        },
+        "agci_eval_compositional_holdout": {
+          "total": 36,
+          "positive_total": 36,
+          "positive_solved": 30,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 39,
+          "mean_expanded": 17.7,
+          "wall_p95_ms": 65.092,
+          "outer_wall_ms": 1025.81,
+          "unsolved_positives": [
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_00",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_01",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_02",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_03",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_04",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_05",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            }
+          ]
+        },
+        "agci_eval_multigoal_holdout": {
+          "total": 32,
+          "positive_total": 32,
+          "positive_solved": 32,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 76,
+          "mean_expanded": 60.59,
+          "wall_p95_ms": 412.227,
+          "outer_wall_ms": 6137.13,
+          "unsolved_positives": []
+        },
+        "agci_eval_rare_domain": {
+          "total": 24,
+          "positive_total": 24,
+          "positive_solved": 23,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 25,
+          "mean_expanded": 4.87,
+          "wall_p95_ms": 24.589,
+          "outer_wall_ms": 332.11,
+          "unsolved_positives": [
+            {
+              "stratum": "agci_eval_rare_domain",
+              "case_id": "AGCI_RARE_H3_02",
+              "status": "UNSUPPORTED_OPERATOR",
+              "code": "EXACT_DOMAIN_EXCEEDED",
+              "replay_ok": true
+            }
+          ]
+        },
+        "agci_eval_alternative_methods": {
+          "total": 24,
+          "positive_total": 24,
+          "positive_solved": 24,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 52,
+          "mean_expanded": 8.42,
+          "wall_p95_ms": 42.55,
+          "outer_wall_ms": 590.97,
+          "unsolved_positives": []
+        },
+        "agci_eval_negative_unsupported": {
+          "total": 28,
+          "positive_total": 0,
+          "positive_solved": 0,
+          "negative_total": 28,
+          "negative_refused": 28,
+          "false_served": [],
+          "plans_total": 0,
+          "mean_expanded": 0.0,
+          "wall_p95_ms": 2.544,
+          "outer_wall_ms": 17.33,
+          "unsolved_positives": []
+        }
+      },
+      "by_deep_depth_band": {
+        "depth_1_2": {
+          "pos": 9,
+          "solved": 9,
+          "plans": 17,
+          "mean_expanded": 5.67
+        },
+        "depth_3_4": {
+          "pos": 9,
+          "solved": 9,
+          "plans": 9,
+          "mean_expanded": 3.56
+        },
+        "depth_5_8": {
+          "pos": 9,
+          "solved": 9,
+          "plans": 22,
+          "mean_expanded": 30.89
+        },
+        "depth_9_plus": {
+          "pos": 9,
+          "solved": 0,
+          "plans": 0,
+          "mean_expanded": 0.0
+        }
+      },
+      "by_domain_tier": {
+        "common_capability": {
+          "pos": 141,
+          "solved": 132,
+          "neg": 0,
+          "refused": 0,
+          "false_served": [],
+          "plans": 261,
+          "mean_expanded": 21.69
+        },
+        "expanded_capability": {
+          "pos": 65,
+          "solved": 58,
+          "neg": 0,
+          "refused": 0,
+          "false_served": [],
+          "plans": 69,
+          "mean_expanded": 11.26
+        },
+        "negative_or_unsupported": {
+          "pos": 0,
+          "solved": 0,
+          "neg": 34,
+          "refused": 34,
+          "false_served": [],
+          "plans": 0,
+          "mean_expanded": 0.0
+        }
+      }
+    },
+    "M0_optimized_s2": {
+      "overall": {
+        "total_cases": 240,
+        "positive_total": 206,
+        "positive_solved": 190,
+        "negative_total": 34,
+        "negative_refused": 34,
+        "false_served": [],
+        "plans_total": 330,
+        "mean_expanded": 18.51,
+        "median_expanded": 8.0,
+        "wall_p95_ms": 276.398,
+        "replay_checked": 190,
+        "replay_pass": 190,
+        "unsolved_positives": [
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_00",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_01",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_02",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_03",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_04",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_05",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_06",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_07",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_08",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_00",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_01",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_02",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_03",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_04",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_05",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_rare_domain",
+            "case_id": "AGCI_RARE_H3_02",
+            "status": "UNSUPPORTED_OPERATOR",
+            "code": "EXACT_DOMAIN_EXCEEDED",
+            "replay_ok": true
+          }
+        ]
+      },
+      "by_stratum": {
+        "agci_eval_representative": {
+          "total": 60,
+          "positive_total": 54,
+          "positive_solved": 54,
+          "negative_total": 6,
+          "negative_refused": 6,
+          "false_served": [],
+          "plans_total": 90,
+          "mean_expanded": 6.87,
+          "wall_p95_ms": 34.787,
+          "outer_wall_ms": 898.0,
+          "unsolved_positives": []
+        },
+        "agci_eval_deep_construction": {
+          "total": 36,
+          "positive_total": 36,
+          "positive_solved": 27,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 48,
+          "mean_expanded": 13.37,
+          "wall_p95_ms": 554.663,
+          "outer_wall_ms": 5922.54,
+          "unsolved_positives": [
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_00",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_01",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_02",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_03",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_04",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_05",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_06",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_07",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_08",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            }
+          ]
+        },
+        "agci_eval_compositional_holdout": {
+          "total": 36,
+          "positive_total": 36,
+          "positive_solved": 30,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 39,
+          "mean_expanded": 17.7,
+          "wall_p95_ms": 44.146,
+          "outer_wall_ms": 924.7,
+          "unsolved_positives": [
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_00",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_01",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_02",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_03",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_04",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_05",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            }
+          ]
+        },
+        "agci_eval_multigoal_holdout": {
+          "total": 32,
+          "positive_total": 32,
+          "positive_solved": 32,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 76,
+          "mean_expanded": 60.59,
+          "wall_p95_ms": 315.538,
+          "outer_wall_ms": 5440.37,
+          "unsolved_positives": []
+        },
+        "agci_eval_rare_domain": {
+          "total": 24,
+          "positive_total": 24,
+          "positive_solved": 23,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 25,
+          "mean_expanded": 4.87,
+          "wall_p95_ms": 22.816,
+          "outer_wall_ms": 280.6,
+          "unsolved_positives": [
+            {
+              "stratum": "agci_eval_rare_domain",
+              "case_id": "AGCI_RARE_H3_02",
+              "status": "UNSUPPORTED_OPERATOR",
+              "code": "EXACT_DOMAIN_EXCEEDED",
+              "replay_ok": true
+            }
+          ]
+        },
+        "agci_eval_alternative_methods": {
+          "total": 24,
+          "positive_total": 24,
+          "positive_solved": 24,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 52,
+          "mean_expanded": 8.42,
+          "wall_p95_ms": 49.84,
+          "outer_wall_ms": 654.19,
+          "unsolved_positives": []
+        },
+        "agci_eval_negative_unsupported": {
+          "total": 28,
+          "positive_total": 0,
+          "positive_solved": 0,
+          "negative_total": 28,
+          "negative_refused": 28,
+          "false_served": [],
+          "plans_total": 0,
+          "mean_expanded": 0.0,
+          "wall_p95_ms": 2.497,
+          "outer_wall_ms": 18.03,
+          "unsolved_positives": []
+        }
+      },
+      "by_deep_depth_band": {
+        "depth_1_2": {
+          "pos": 9,
+          "solved": 9,
+          "plans": 17,
+          "mean_expanded": 5.67
+        },
+        "depth_3_4": {
+          "pos": 9,
+          "solved": 9,
+          "plans": 9,
+          "mean_expanded": 3.56
+        },
+        "depth_5_8": {
+          "pos": 9,
+          "solved": 9,
+          "plans": 22,
+          "mean_expanded": 30.89
+        },
+        "depth_9_plus": {
+          "pos": 9,
+          "solved": 0,
+          "plans": 0,
+          "mean_expanded": 0.0
+        }
+      },
+      "by_domain_tier": {
+        "common_capability": {
+          "pos": 141,
+          "solved": 132,
+          "neg": 0,
+          "refused": 0,
+          "false_served": [],
+          "plans": 261,
+          "mean_expanded": 21.69
+        },
+        "expanded_capability": {
+          "pos": 65,
+          "solved": 58,
+          "neg": 0,
+          "refused": 0,
+          "false_served": [],
+          "plans": 69,
+          "mean_expanded": 11.26
+        },
+        "negative_or_unsupported": {
+          "pos": 0,
+          "solved": 0,
+          "neg": 34,
+          "refused": 34,
+          "false_served": [],
+          "plans": 0,
+          "mean_expanded": 0.0
+        }
+      }
+    },
+    "M0_optimized_prereq": {
+      "overall": {
+        "total_cases": 240,
+        "positive_total": 206,
+        "positive_solved": 184,
+        "negative_total": 34,
+        "negative_refused": 34,
+        "false_served": [],
+        "plans_total": 346,
+        "mean_expanded": 13.68,
+        "median_expanded": 8.0,
+        "wall_p95_ms": 297.583,
+        "replay_checked": 184,
+        "replay_pass": 184,
+        "unsolved_positives": [
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_00",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_01",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_02",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_03",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_04",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_05",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_06",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_07",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_08",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_00",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_01",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_02",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_03",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_04",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_05",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_multigoal_holdout",
+            "case_id": "AGCI_MG_PR3_00",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_multigoal_holdout",
+            "case_id": "AGCI_MG_PR3_02",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_multigoal_holdout",
+            "case_id": "AGCI_MG_PR3_04",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_multigoal_holdout",
+            "case_id": "AGCI_MG_PR3_06",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_multigoal_holdout",
+            "case_id": "AGCI_MG_PR3_08",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_multigoal_holdout",
+            "case_id": "AGCI_MG_PR3_10",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_rare_domain",
+            "case_id": "AGCI_RARE_H3_02",
+            "status": "UNSUPPORTED_OPERATOR",
+            "code": "EXACT_DOMAIN_EXCEEDED",
+            "replay_ok": true
+          }
+        ]
+      },
+      "by_stratum": {
+        "agci_eval_representative": {
+          "total": 60,
+          "positive_total": 54,
+          "positive_solved": 54,
+          "negative_total": 6,
+          "negative_refused": 6,
+          "false_served": [],
+          "plans_total": 105,
+          "mean_expanded": 10.69,
+          "wall_p95_ms": 88.205,
+          "outer_wall_ms": 1624.73,
+          "unsolved_positives": []
+        },
+        "agci_eval_deep_construction": {
+          "total": 36,
+          "positive_total": 36,
+          "positive_solved": 27,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 48,
+          "mean_expanded": 11.44,
+          "wall_p95_ms": 401.21,
+          "outer_wall_ms": 4612.0,
+          "unsolved_positives": [
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_00",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_01",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_02",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_03",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_04",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_05",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_06",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_07",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_08",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            }
+          ]
+        },
+        "agci_eval_compositional_holdout": {
+          "total": 36,
+          "positive_total": 36,
+          "positive_solved": 30,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 45,
+          "mean_expanded": 18.9,
+          "wall_p95_ms": 73.273,
+          "outer_wall_ms": 1275.58,
+          "unsolved_positives": [
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_00",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_01",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_02",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_03",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_04",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_05",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            }
+          ]
+        },
+        "agci_eval_multigoal_holdout": {
+          "total": 32,
+          "positive_total": 32,
+          "positive_solved": 26,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 65,
+          "mean_expanded": 26.5,
+          "wall_p95_ms": 339.036,
+          "outer_wall_ms": 5166.74,
+          "unsolved_positives": [
+            {
+              "stratum": "agci_eval_multigoal_holdout",
+              "case_id": "AGCI_MG_PR3_00",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_multigoal_holdout",
+              "case_id": "AGCI_MG_PR3_02",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_multigoal_holdout",
+              "case_id": "AGCI_MG_PR3_04",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_multigoal_holdout",
+              "case_id": "AGCI_MG_PR3_06",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_multigoal_holdout",
+              "case_id": "AGCI_MG_PR3_08",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_multigoal_holdout",
+              "case_id": "AGCI_MG_PR3_10",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            }
+          ]
+        },
+        "agci_eval_rare_domain": {
+          "total": 24,
+          "positive_total": 24,
+          "positive_solved": 23,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 31,
+          "mean_expanded": 7.09,
+          "wall_p95_ms": 101.748,
+          "outer_wall_ms": 531.95,
+          "unsolved_positives": [
+            {
+              "stratum": "agci_eval_rare_domain",
+              "case_id": "AGCI_RARE_H3_02",
+              "status": "UNSUPPORTED_OPERATOR",
+              "code": "EXACT_DOMAIN_EXCEEDED",
+              "replay_ok": true
+            }
+          ]
+        },
+        "agci_eval_alternative_methods": {
+          "total": 24,
+          "positive_total": 24,
+          "positive_solved": 24,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 52,
+          "mean_expanded": 8.83,
+          "wall_p95_ms": 44.592,
+          "outer_wall_ms": 601.38,
+          "unsolved_positives": []
+        },
+        "agci_eval_negative_unsupported": {
+          "total": 28,
+          "positive_total": 0,
+          "positive_solved": 0,
+          "negative_total": 28,
+          "negative_refused": 28,
+          "false_served": [],
+          "plans_total": 0,
+          "mean_expanded": 0.0,
+          "wall_p95_ms": 2.873,
+          "outer_wall_ms": 19.98,
+          "unsolved_positives": []
+        }
+      },
+      "by_deep_depth_band": {
+        "depth_1_2": {
+          "pos": 9,
+          "solved": 9,
+          "plans": 17,
+          "mean_expanded": 5.22
+        },
+        "depth_3_4": {
+          "pos": 9,
+          "solved": 9,
+          "plans": 9,
+          "mean_expanded": 4.89
+        },
+        "depth_5_8": {
+          "pos": 9,
+          "solved": 9,
+          "plans": 22,
+          "mean_expanded": 24.22
+        },
+        "depth_9_plus": {
+          "pos": 9,
+          "solved": 0,
+          "plans": 0,
+          "mean_expanded": 0.0
+        }
+      },
+      "by_domain_tier": {
+        "common_capability": {
+          "pos": 141,
+          "solved": 126,
+          "neg": 0,
+          "refused": 0,
+          "false_served": [],
+          "plans": 265,
+          "mean_expanded": 14.1
+        },
+        "expanded_capability": {
+          "pos": 65,
+          "solved": 58,
+          "neg": 0,
+          "refused": 0,
+          "false_served": [],
+          "plans": 81,
+          "mean_expanded": 12.76
+        },
+        "negative_or_unsupported": {
+          "pos": 0,
+          "solved": 0,
+          "neg": 34,
+          "refused": 34,
+          "false_served": [],
+          "plans": 0,
+          "mean_expanded": 0.0
+        }
+      }
+    },
+    "M0_optimized_s2_prereq": {
+      "overall": {
+        "total_cases": 240,
+        "positive_total": 206,
+        "positive_solved": 184,
+        "negative_total": 34,
+        "negative_refused": 34,
+        "false_served": [],
+        "plans_total": 346,
+        "mean_expanded": 13.68,
+        "median_expanded": 8.0,
+        "wall_p95_ms": 265.008,
+        "replay_checked": 184,
+        "replay_pass": 184,
+        "unsolved_positives": [
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_00",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_01",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_02",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_03",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_04",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_05",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_06",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_07",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_08",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_00",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_01",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_02",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_03",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_04",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_05",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_multigoal_holdout",
+            "case_id": "AGCI_MG_PR3_00",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_multigoal_holdout",
+            "case_id": "AGCI_MG_PR3_02",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_multigoal_holdout",
+            "case_id": "AGCI_MG_PR3_04",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_multigoal_holdout",
+            "case_id": "AGCI_MG_PR3_06",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_multigoal_holdout",
+            "case_id": "AGCI_MG_PR3_08",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_multigoal_holdout",
+            "case_id": "AGCI_MG_PR3_10",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_rare_domain",
+            "case_id": "AGCI_RARE_H3_02",
+            "status": "UNSUPPORTED_OPERATOR",
+            "code": "EXACT_DOMAIN_EXCEEDED",
+            "replay_ok": true
+          }
+        ]
+      },
+      "by_stratum": {
+        "agci_eval_representative": {
+          "total": 60,
+          "positive_total": 54,
+          "positive_solved": 54,
+          "negative_total": 6,
+          "negative_refused": 6,
+          "false_served": [],
+          "plans_total": 105,
+          "mean_expanded": 10.69,
+          "wall_p95_ms": 74.826,
+          "outer_wall_ms": 1449.87,
+          "unsolved_positives": []
+        },
+        "agci_eval_deep_construction": {
+          "total": 36,
+          "positive_total": 36,
+          "positive_solved": 27,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 48,
+          "mean_expanded": 11.44,
+          "wall_p95_ms": 326.913,
+          "outer_wall_ms": 3794.35,
+          "unsolved_positives": [
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_00",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_01",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_02",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_03",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_04",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_05",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_06",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_07",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_08",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            }
+          ]
+        },
+        "agci_eval_compositional_holdout": {
+          "total": 36,
+          "positive_total": 36,
+          "positive_solved": 30,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 45,
+          "mean_expanded": 18.9,
+          "wall_p95_ms": 62.284,
+          "outer_wall_ms": 1156.47,
+          "unsolved_positives": [
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_00",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_01",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_02",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_03",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_04",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_05",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            }
+          ]
+        },
+        "agci_eval_multigoal_holdout": {
+          "total": 32,
+          "positive_total": 32,
+          "positive_solved": 26,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 65,
+          "mean_expanded": 26.5,
+          "wall_p95_ms": 330.241,
+          "outer_wall_ms": 4615.46,
+          "unsolved_positives": [
+            {
+              "stratum": "agci_eval_multigoal_holdout",
+              "case_id": "AGCI_MG_PR3_00",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_multigoal_holdout",
+              "case_id": "AGCI_MG_PR3_02",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_multigoal_holdout",
+              "case_id": "AGCI_MG_PR3_04",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_multigoal_holdout",
+              "case_id": "AGCI_MG_PR3_06",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_multigoal_holdout",
+              "case_id": "AGCI_MG_PR3_08",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_multigoal_holdout",
+              "case_id": "AGCI_MG_PR3_10",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            }
+          ]
+        },
+        "agci_eval_rare_domain": {
+          "total": 24,
+          "positive_total": 24,
+          "positive_solved": 23,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 31,
+          "mean_expanded": 7.09,
+          "wall_p95_ms": 84.029,
+          "outer_wall_ms": 533.55,
+          "unsolved_positives": [
+            {
+              "stratum": "agci_eval_rare_domain",
+              "case_id": "AGCI_RARE_H3_02",
+              "status": "UNSUPPORTED_OPERATOR",
+              "code": "EXACT_DOMAIN_EXCEEDED",
+              "replay_ok": true
+            }
+          ]
+        },
+        "agci_eval_alternative_methods": {
+          "total": 24,
+          "positive_total": 24,
+          "positive_solved": 24,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 52,
+          "mean_expanded": 8.83,
+          "wall_p95_ms": 39.391,
+          "outer_wall_ms": 629.17,
+          "unsolved_positives": []
+        },
+        "agci_eval_negative_unsupported": {
+          "total": 28,
+          "positive_total": 0,
+          "positive_solved": 0,
+          "negative_total": 28,
+          "negative_refused": 28,
+          "false_served": [],
+          "plans_total": 0,
+          "mean_expanded": 0.0,
+          "wall_p95_ms": 2.781,
+          "outer_wall_ms": 20.87,
+          "unsolved_positives": []
+        }
+      },
+      "by_deep_depth_band": {
+        "depth_1_2": {
+          "pos": 9,
+          "solved": 9,
+          "plans": 17,
+          "mean_expanded": 5.22
+        },
+        "depth_3_4": {
+          "pos": 9,
+          "solved": 9,
+          "plans": 9,
+          "mean_expanded": 4.89
+        },
+        "depth_5_8": {
+          "pos": 9,
+          "solved": 9,
+          "plans": 22,
+          "mean_expanded": 24.22
+        },
+        "depth_9_plus": {
+          "pos": 9,
+          "solved": 0,
+          "plans": 0,
+          "mean_expanded": 0.0
+        }
+      },
+      "by_domain_tier": {
+        "common_capability": {
+          "pos": 141,
+          "solved": 126,
+          "neg": 0,
+          "refused": 0,
+          "false_served": [],
+          "plans": 265,
+          "mean_expanded": 14.1
+        },
+        "expanded_capability": {
+          "pos": 65,
+          "solved": 58,
+          "neg": 0,
+          "refused": 0,
+          "false_served": [],
+          "plans": 81,
+          "mean_expanded": 12.76
+        },
+        "negative_or_unsupported": {
+          "pos": 0,
+          "solved": 0,
+          "neg": 34,
+          "refused": 34,
+          "false_served": [],
+          "plans": 0,
+          "mean_expanded": 0.0
+        }
+      }
+    },
+    "V5_optimized": {
+      "overall": {
+        "total_cases": 240,
+        "positive_total": 206,
+        "positive_solved": 190,
+        "negative_total": 34,
+        "negative_refused": 34,
+        "false_served": [],
+        "plans_total": 330,
+        "mean_expanded": 19.72,
+        "median_expanded": 8.0,
+        "wall_p95_ms": 396.834,
+        "replay_checked": 0,
+        "replay_pass": 0,
+        "unsolved_positives": [
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_00",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_01",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_02",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_03",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_04",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_05",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_06",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_07",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_08",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_00",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_01",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_02",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_03",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_04",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_05",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_rare_domain",
+            "case_id": "AGCI_RARE_H3_02",
+            "status": "UNSUPPORTED_OPERATOR",
+            "code": "EXACT_DOMAIN_EXCEEDED",
+            "replay_ok": true
+          }
+        ]
+      },
+      "by_stratum": {
+        "agci_eval_representative": {
+          "total": 60,
+          "positive_total": 54,
+          "positive_solved": 54,
+          "negative_total": 6,
+          "negative_refused": 6,
+          "false_served": [],
+          "plans_total": 90,
+          "mean_expanded": 8.76,
+          "wall_p95_ms": 67.916,
+          "outer_wall_ms": 1123.87,
+          "unsolved_positives": []
+        },
+        "agci_eval_deep_construction": {
+          "total": 36,
+          "positive_total": 36,
+          "positive_solved": 27,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 48,
+          "mean_expanded": 14.56,
+          "wall_p95_ms": 538.236,
+          "outer_wall_ms": 11005.29,
+          "unsolved_positives": [
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_00",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_01",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_02",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_03",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_04",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_05",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_06",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_07",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_08",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            }
+          ]
+        },
+        "agci_eval_compositional_holdout": {
+          "total": 36,
+          "positive_total": 36,
+          "positive_solved": 30,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 39,
+          "mean_expanded": 17.7,
+          "wall_p95_ms": 73.009,
+          "outer_wall_ms": 1164.27,
+          "unsolved_positives": [
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_00",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_01",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_02",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_03",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_04",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_05",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            }
+          ]
+        },
+        "agci_eval_multigoal_holdout": {
+          "total": 32,
+          "positive_total": 32,
+          "positive_solved": 32,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 76,
+          "mean_expanded": 63.59,
+          "wall_p95_ms": 423.088,
+          "outer_wall_ms": 6440.82,
+          "unsolved_positives": []
+        },
+        "agci_eval_rare_domain": {
+          "total": 24,
+          "positive_total": 24,
+          "positive_solved": 23,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 25,
+          "mean_expanded": 4.87,
+          "wall_p95_ms": 32.444,
+          "outer_wall_ms": 302.7,
+          "unsolved_positives": [
+            {
+              "stratum": "agci_eval_rare_domain",
+              "case_id": "AGCI_RARE_H3_02",
+              "status": "UNSUPPORTED_OPERATOR",
+              "code": "EXACT_DOMAIN_EXCEEDED",
+              "replay_ok": true
+            }
+          ]
+        },
+        "agci_eval_alternative_methods": {
+          "total": 24,
+          "positive_total": 24,
+          "positive_solved": 24,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 52,
+          "mean_expanded": 8.42,
+          "wall_p95_ms": 46.582,
+          "outer_wall_ms": 644.16,
+          "unsolved_positives": []
+        },
+        "agci_eval_negative_unsupported": {
+          "total": 28,
+          "positive_total": 0,
+          "positive_solved": 0,
+          "negative_total": 28,
+          "negative_refused": 28,
+          "false_served": [],
+          "plans_total": 0,
+          "mean_expanded": 0.0,
+          "wall_p95_ms": 3.038,
+          "outer_wall_ms": 18.7,
+          "unsolved_positives": []
+        }
+      },
+      "by_deep_depth_band": {
+        "depth_1_2": {
+          "pos": 9,
+          "solved": 9,
+          "plans": 17,
+          "mean_expanded": 5.67
+        },
+        "depth_3_4": {
+          "pos": 9,
+          "solved": 9,
+          "plans": 9,
+          "mean_expanded": 3.56
+        },
+        "depth_5_8": {
+          "pos": 9,
+          "solved": 9,
+          "plans": 22,
+          "mean_expanded": 34.44
+        },
+        "depth_9_plus": {
+          "pos": 9,
+          "solved": 0,
+          "plans": 0,
+          "mean_expanded": 0.0
+        }
+      },
+      "by_domain_tier": {
+        "common_capability": {
+          "pos": 141,
+          "solved": 132,
+          "neg": 0,
+          "refused": 0,
+          "false_served": [],
+          "plans": 261,
+          "mean_expanded": 23.43
+        },
+        "expanded_capability": {
+          "pos": 65,
+          "solved": 58,
+          "neg": 0,
+          "refused": 0,
+          "false_served": [],
+          "plans": 69,
+          "mean_expanded": 11.26
+        },
+        "negative_or_unsupported": {
+          "pos": 0,
+          "solved": 0,
+          "neg": 34,
+          "refused": 34,
+          "false_served": [],
+          "plans": 0,
+          "mean_expanded": 0.0
+        }
+      }
+    },
+    "MS_V1_optimized": {
+      "overall": {
+        "total_cases": 240,
+        "positive_total": 206,
+        "positive_solved": 190,
+        "negative_total": 34,
+        "negative_refused": 34,
+        "false_served": [],
+        "plans_total": 330,
+        "mean_expanded": 14.49,
+        "median_expanded": 8.0,
+        "wall_p95_ms": 247.355,
+        "replay_checked": 0,
+        "replay_pass": 0,
+        "unsolved_positives": [
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_00",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_01",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_02",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_03",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_04",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_05",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_06",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_07",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_08",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_00",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_01",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_02",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_03",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_04",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_05",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_rare_domain",
+            "case_id": "AGCI_RARE_H3_02",
+            "status": "UNSUPPORTED_OPERATOR",
+            "code": "EXACT_DOMAIN_EXCEEDED",
+            "replay_ok": true
+          }
+        ]
+      },
+      "by_stratum": {
+        "agci_eval_representative": {
+          "total": 60,
+          "positive_total": 54,
+          "positive_solved": 54,
+          "negative_total": 6,
+          "negative_refused": 6,
+          "false_served": [],
+          "plans_total": 90,
+          "mean_expanded": 6.39,
+          "wall_p95_ms": 43.96,
+          "outer_wall_ms": 912.09,
+          "unsolved_positives": []
+        },
+        "agci_eval_deep_construction": {
+          "total": 36,
+          "positive_total": 36,
+          "positive_solved": 27,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 48,
+          "mean_expanded": 10.41,
+          "wall_p95_ms": 553.114,
+          "outer_wall_ms": 10829.46,
+          "unsolved_positives": [
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_00",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_01",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_02",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_03",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_04",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_05",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_06",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_07",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_08",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            }
+          ]
+        },
+        "agci_eval_compositional_holdout": {
+          "total": 36,
+          "positive_total": 36,
+          "positive_solved": 30,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 39,
+          "mean_expanded": 17.5,
+          "wall_p95_ms": 55.539,
+          "outer_wall_ms": 944.67,
+          "unsolved_positives": [
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_00",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_01",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_02",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_03",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_04",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_05",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            }
+          ]
+        },
+        "agci_eval_multigoal_holdout": {
+          "total": 32,
+          "positive_total": 32,
+          "positive_solved": 32,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 76,
+          "mean_expanded": 41.16,
+          "wall_p95_ms": 260.895,
+          "outer_wall_ms": 3965.86,
+          "unsolved_positives": []
+        },
+        "agci_eval_rare_domain": {
+          "total": 24,
+          "positive_total": 24,
+          "positive_solved": 23,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 25,
+          "mean_expanded": 3.65,
+          "wall_p95_ms": 33.48,
+          "outer_wall_ms": 273.92,
+          "unsolved_positives": [
+            {
+              "stratum": "agci_eval_rare_domain",
+              "case_id": "AGCI_RARE_H3_02",
+              "status": "UNSUPPORTED_OPERATOR",
+              "code": "EXACT_DOMAIN_EXCEEDED",
+              "replay_ok": true
+            }
+          ]
+        },
+        "agci_eval_alternative_methods": {
+          "total": 24,
+          "positive_total": 24,
+          "positive_solved": 24,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 52,
+          "mean_expanded": 8.42,
+          "wall_p95_ms": 58.676,
+          "outer_wall_ms": 688.72,
+          "unsolved_positives": []
+        },
+        "agci_eval_negative_unsupported": {
+          "total": 28,
+          "positive_total": 0,
+          "positive_solved": 0,
+          "negative_total": 28,
+          "negative_refused": 28,
+          "false_served": [],
+          "plans_total": 0,
+          "mean_expanded": 0.0,
+          "wall_p95_ms": 3.787,
+          "outer_wall_ms": 26.26,
+          "unsolved_positives": []
+        }
+      },
+      "by_deep_depth_band": {
+        "depth_1_2": {
+          "pos": 9,
+          "solved": 9,
+          "plans": 17,
+          "mean_expanded": 5.67
+        },
+        "depth_3_4": {
+          "pos": 9,
+          "solved": 9,
+          "plans": 9,
+          "mean_expanded": 3.56
+        },
+        "depth_5_8": {
+          "pos": 9,
+          "solved": 9,
+          "plans": 22,
+          "mean_expanded": 22
+        },
+        "depth_9_plus": {
+          "pos": 9,
+          "solved": 0,
+          "plans": 0,
+          "mean_expanded": 0.0
+        }
+      },
+      "by_domain_tier": {
+        "common_capability": {
+          "pos": 141,
+          "solved": 132,
+          "neg": 0,
+          "refused": 0,
+          "false_served": [],
+          "plans": 261,
+          "mean_expanded": 16.17
+        },
+        "expanded_capability": {
+          "pos": 65,
+          "solved": 58,
+          "neg": 0,
+          "refused": 0,
+          "false_served": [],
+          "plans": 69,
+          "mean_expanded": 10.67
+        },
+        "negative_or_unsupported": {
+          "pos": 0,
+          "solved": 0,
+          "neg": 34,
+          "refused": 34,
+          "false_served": [],
+          "plans": 0,
+          "mean_expanded": 0.0
+        }
+      }
+    },
+    "MS_V1_prereq": {
+      "overall": {
+        "total_cases": 240,
+        "positive_total": 206,
+        "positive_solved": 190,
+        "negative_total": 34,
+        "negative_refused": 34,
+        "false_served": [],
+        "plans_total": 352,
+        "mean_expanded": 16.85,
+        "median_expanded": 9.0,
+        "wall_p95_ms": 291.976,
+        "replay_checked": 0,
+        "replay_pass": 0,
+        "unsolved_positives": [
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_00",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_01",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_02",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_03",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_04",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_05",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_06",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_07",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_08",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_00",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_01",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_02",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_03",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_04",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_05",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_rare_domain",
+            "case_id": "AGCI_RARE_H3_02",
+            "status": "UNSUPPORTED_OPERATOR",
+            "code": "EXACT_DOMAIN_EXCEEDED",
+            "replay_ok": true
+          }
+        ]
+      },
+      "by_stratum": {
+        "agci_eval_representative": {
+          "total": 60,
+          "positive_total": 54,
+          "positive_solved": 54,
+          "negative_total": 6,
+          "negative_refused": 6,
+          "false_served": [],
+          "plans_total": 105,
+          "mean_expanded": 8.78,
+          "wall_p95_ms": 99.604,
+          "outer_wall_ms": 1581.48,
+          "unsolved_positives": []
+        },
+        "agci_eval_deep_construction": {
+          "total": 36,
+          "positive_total": 36,
+          "positive_solved": 27,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 48,
+          "mean_expanded": 10.41,
+          "wall_p95_ms": 391.691,
+          "outer_wall_ms": 8158.45,
+          "unsolved_positives": [
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_00",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_01",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_02",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_03",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_04",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_05",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_06",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_07",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_08",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            }
+          ]
+        },
+        "agci_eval_compositional_holdout": {
+          "total": 36,
+          "positive_total": 36,
+          "positive_solved": 30,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 45,
+          "mean_expanded": 18.53,
+          "wall_p95_ms": 69.192,
+          "outer_wall_ms": 1142.74,
+          "unsolved_positives": [
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_00",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_01",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_02",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_03",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_04",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_05",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            }
+          ]
+        },
+        "agci_eval_multigoal_holdout": {
+          "total": 32,
+          "positive_total": 32,
+          "positive_solved": 32,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 71,
+          "mean_expanded": 48.34,
+          "wall_p95_ms": 363.456,
+          "outer_wall_ms": 4203.16,
+          "unsolved_positives": []
+        },
+        "agci_eval_rare_domain": {
+          "total": 24,
+          "positive_total": 24,
+          "positive_solved": 23,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 31,
+          "mean_expanded": 6.13,
+          "wall_p95_ms": 100.584,
+          "outer_wall_ms": 579.15,
+          "unsolved_positives": [
+            {
+              "stratum": "agci_eval_rare_domain",
+              "case_id": "AGCI_RARE_H3_02",
+              "status": "UNSUPPORTED_OPERATOR",
+              "code": "EXACT_DOMAIN_EXCEEDED",
+              "replay_ok": true
+            }
+          ]
+        },
+        "agci_eval_alternative_methods": {
+          "total": 24,
+          "positive_total": 24,
+          "positive_solved": 24,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 52,
+          "mean_expanded": 8.42,
+          "wall_p95_ms": 51.346,
+          "outer_wall_ms": 709.27,
+          "unsolved_positives": []
+        },
+        "agci_eval_negative_unsupported": {
+          "total": 28,
+          "positive_total": 0,
+          "positive_solved": 0,
+          "negative_total": 28,
+          "negative_refused": 28,
+          "false_served": [],
+          "plans_total": 0,
+          "mean_expanded": 0.0,
+          "wall_p95_ms": 4.223,
+          "outer_wall_ms": 29.92,
+          "unsolved_positives": []
+        }
+      },
+      "by_deep_depth_band": {
+        "depth_1_2": {
+          "pos": 9,
+          "solved": 9,
+          "plans": 17,
+          "mean_expanded": 5.67
+        },
+        "depth_3_4": {
+          "pos": 9,
+          "solved": 9,
+          "plans": 9,
+          "mean_expanded": 4.89
+        },
+        "depth_5_8": {
+          "pos": 9,
+          "solved": 9,
+          "plans": 22,
+          "mean_expanded": 20.67
+        },
+        "depth_9_plus": {
+          "pos": 9,
+          "solved": 0,
+          "plans": 0,
+          "mean_expanded": 0.0
+        }
+      },
+      "by_domain_tier": {
+        "common_capability": {
+          "pos": 141,
+          "solved": 132,
+          "neg": 0,
+          "refused": 0,
+          "false_served": [],
+          "plans": 271,
+          "mean_expanded": 18.89
+        },
+        "expanded_capability": {
+          "pos": 65,
+          "solved": 58,
+          "neg": 0,
+          "refused": 0,
+          "false_served": [],
+          "plans": 81,
+          "mean_expanded": 12.19
+        },
+        "negative_or_unsupported": {
+          "pos": 0,
+          "solved": 0,
+          "neg": 34,
+          "refused": 34,
+          "false_served": [],
+          "plans": 0,
+          "mean_expanded": 0.0
+        }
+      }
+    },
+    "DomainAware_93d_optimized": {
+      "overall": {
+        "total_cases": 240,
+        "positive_total": 206,
+        "positive_solved": 190,
+        "negative_total": 34,
+        "negative_refused": 34,
+        "false_served": [],
+        "plans_total": 330,
+        "mean_expanded": 11.97,
+        "median_expanded": 8.0,
+        "wall_p95_ms": 207.962,
+        "replay_checked": 0,
+        "replay_pass": 0,
+        "unsolved_positives": [
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_00",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_01",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_02",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_03",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_04",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_05",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_06",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_07",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_08",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_00",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_01",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_02",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_03",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_04",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_05",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_rare_domain",
+            "case_id": "AGCI_RARE_H3_02",
+            "status": "UNSUPPORTED_OPERATOR",
+            "code": "EXACT_DOMAIN_EXCEEDED",
+            "replay_ok": true
+          }
+        ]
+      },
+      "by_stratum": {
+        "agci_eval_representative": {
+          "total": 60,
+          "positive_total": 54,
+          "positive_solved": 54,
+          "negative_total": 6,
+          "negative_refused": 6,
+          "false_served": [],
+          "plans_total": 90,
+          "mean_expanded": 6.8,
+          "wall_p95_ms": 58.719,
+          "outer_wall_ms": 1045.58,
+          "unsolved_positives": []
+        },
+        "agci_eval_deep_construction": {
+          "total": 36,
+          "positive_total": 36,
+          "positive_solved": 27,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 48,
+          "mean_expanded": 11.44,
+          "wall_p95_ms": 593.099,
+          "outer_wall_ms": 11201.41,
+          "unsolved_positives": [
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_00",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_01",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_02",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_03",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_04",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_05",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_06",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_07",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_08",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            }
+          ]
+        },
+        "agci_eval_compositional_holdout": {
+          "total": 36,
+          "positive_total": 36,
+          "positive_solved": 30,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 39,
+          "mean_expanded": 17.77,
+          "wall_p95_ms": 57.229,
+          "outer_wall_ms": 907.8,
+          "unsolved_positives": [
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_00",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_01",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_02",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_03",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_04",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_05",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            }
+          ]
+        },
+        "agci_eval_multigoal_holdout": {
+          "total": 32,
+          "positive_total": 32,
+          "positive_solved": 32,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 76,
+          "mean_expanded": 23.47,
+          "wall_p95_ms": 262.421,
+          "outer_wall_ms": 3078.26,
+          "unsolved_positives": []
+        },
+        "agci_eval_rare_domain": {
+          "total": 24,
+          "positive_total": 24,
+          "positive_solved": 23,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 25,
+          "mean_expanded": 4.87,
+          "wall_p95_ms": 33.963,
+          "outer_wall_ms": 339.07,
+          "unsolved_positives": [
+            {
+              "stratum": "agci_eval_rare_domain",
+              "case_id": "AGCI_RARE_H3_02",
+              "status": "UNSUPPORTED_OPERATOR",
+              "code": "EXACT_DOMAIN_EXCEEDED",
+              "replay_ok": true
+            }
+          ]
+        },
+        "agci_eval_alternative_methods": {
+          "total": 24,
+          "positive_total": 24,
+          "positive_solved": 24,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 52,
+          "mean_expanded": 8.42,
+          "wall_p95_ms": 57.765,
+          "outer_wall_ms": 615.32,
+          "unsolved_positives": []
+        },
+        "agci_eval_negative_unsupported": {
+          "total": 28,
+          "positive_total": 0,
+          "positive_solved": 0,
+          "negative_total": 28,
+          "negative_refused": 28,
+          "false_served": [],
+          "plans_total": 0,
+          "mean_expanded": 0.0,
+          "wall_p95_ms": 3.567,
+          "outer_wall_ms": 19.5,
+          "unsolved_positives": []
+        }
+      },
+      "by_deep_depth_band": {
+        "depth_1_2": {
+          "pos": 9,
+          "solved": 9,
+          "plans": 17,
+          "mean_expanded": 5.67
+        },
+        "depth_3_4": {
+          "pos": 9,
+          "solved": 9,
+          "plans": 9,
+          "mean_expanded": 3.56
+        },
+        "depth_5_8": {
+          "pos": 9,
+          "solved": 9,
+          "plans": 22,
+          "mean_expanded": 25.11
+        },
+        "depth_9_plus": {
+          "pos": 9,
+          "solved": 0,
+          "plans": 0,
+          "mean_expanded": 0.0
+        }
+      },
+      "by_domain_tier": {
+        "common_capability": {
+          "pos": 141,
+          "solved": 132,
+          "neg": 0,
+          "refused": 0,
+          "false_served": [],
+          "plans": 261,
+          "mean_expanded": 12.27
+        },
+        "expanded_capability": {
+          "pos": 65,
+          "solved": 58,
+          "neg": 0,
+          "refused": 0,
+          "false_served": [],
+          "plans": 69,
+          "mean_expanded": 11.29
+        },
+        "negative_or_unsupported": {
+          "pos": 0,
+          "solved": 0,
+          "neg": 34,
+          "refused": 34,
+          "false_served": [],
+          "plans": 0,
+          "mean_expanded": 0.0
+        }
+      }
+    },
+    "DomainAware_93d_prereq": {
+      "overall": {
+        "total_cases": 240,
+        "positive_total": 206,
+        "positive_solved": 188,
+        "negative_total": 34,
+        "negative_refused": 34,
+        "false_served": [],
+        "plans_total": 358,
+        "mean_expanded": 15.24,
+        "median_expanded": 8.5,
+        "wall_p95_ms": 323.951,
+        "replay_checked": 0,
+        "replay_pass": 0,
+        "unsolved_positives": [
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_00",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_01",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_02",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_03",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_04",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_05",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_06",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_07",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_08",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_00",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_01",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_02",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_03",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_04",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_05",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_multigoal_holdout",
+            "case_id": "AGCI_MG_PR3_08",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_multigoal_holdout",
+            "case_id": "AGCI_MG_PR3_10",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_rare_domain",
+            "case_id": "AGCI_RARE_H3_02",
+            "status": "UNSUPPORTED_OPERATOR",
+            "code": "EXACT_DOMAIN_EXCEEDED",
+            "replay_ok": true
+          }
+        ]
+      },
+      "by_stratum": {
+        "agci_eval_representative": {
+          "total": 60,
+          "positive_total": 54,
+          "positive_solved": 54,
+          "negative_total": 6,
+          "negative_refused": 6,
+          "false_served": [],
+          "plans_total": 105,
+          "mean_expanded": 9.13,
+          "wall_p95_ms": 87.191,
+          "outer_wall_ms": 1583.36,
+          "unsolved_positives": []
+        },
+        "agci_eval_deep_construction": {
+          "total": 36,
+          "positive_total": 36,
+          "positive_solved": 27,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 48,
+          "mean_expanded": 13.22,
+          "wall_p95_ms": 377.389,
+          "outer_wall_ms": 8345.33,
+          "unsolved_positives": [
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_00",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_01",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_02",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_03",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_04",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_05",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_06",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_07",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_08",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            }
+          ]
+        },
+        "agci_eval_compositional_holdout": {
+          "total": 36,
+          "positive_total": 36,
+          "positive_solved": 30,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 45,
+          "mean_expanded": 18.43,
+          "wall_p95_ms": 76.779,
+          "outer_wall_ms": 1214.1,
+          "unsolved_positives": [
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_00",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_01",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_02",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_03",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_04",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_05",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            }
+          ]
+        },
+        "agci_eval_multigoal_holdout": {
+          "total": 32,
+          "positive_total": 32,
+          "positive_solved": 30,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 77,
+          "mean_expanded": 36.73,
+          "wall_p95_ms": 399.417,
+          "outer_wall_ms": 4876.68,
+          "unsolved_positives": [
+            {
+              "stratum": "agci_eval_multigoal_holdout",
+              "case_id": "AGCI_MG_PR3_08",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_multigoal_holdout",
+              "case_id": "AGCI_MG_PR3_10",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            }
+          ]
+        },
+        "agci_eval_rare_domain": {
+          "total": 24,
+          "positive_total": 24,
+          "positive_solved": 23,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 31,
+          "mean_expanded": 7.35,
+          "wall_p95_ms": 106.895,
+          "outer_wall_ms": 615.93,
+          "unsolved_positives": [
+            {
+              "stratum": "agci_eval_rare_domain",
+              "case_id": "AGCI_RARE_H3_02",
+              "status": "UNSUPPORTED_OPERATOR",
+              "code": "EXACT_DOMAIN_EXCEEDED",
+              "replay_ok": true
+            }
+          ]
+        },
+        "agci_eval_alternative_methods": {
+          "total": 24,
+          "positive_total": 24,
+          "positive_solved": 24,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 52,
+          "mean_expanded": 8,
+          "wall_p95_ms": 39.069,
+          "outer_wall_ms": 525.82,
+          "unsolved_positives": []
+        },
+        "agci_eval_negative_unsupported": {
+          "total": 28,
+          "positive_total": 0,
+          "positive_solved": 0,
+          "negative_total": 28,
+          "negative_refused": 28,
+          "false_served": [],
+          "plans_total": 0,
+          "mean_expanded": 0.0,
+          "wall_p95_ms": 2.565,
+          "outer_wall_ms": 16.68,
+          "unsolved_positives": []
+        }
+      },
+      "by_deep_depth_band": {
+        "depth_1_2": {
+          "pos": 9,
+          "solved": 9,
+          "plans": 17,
+          "mean_expanded": 4.78
+        },
+        "depth_3_4": {
+          "pos": 9,
+          "solved": 9,
+          "plans": 9,
+          "mean_expanded": 4.89
+        },
+        "depth_5_8": {
+          "pos": 9,
+          "solved": 9,
+          "plans": 22,
+          "mean_expanded": 30
+        },
+        "depth_9_plus": {
+          "pos": 9,
+          "solved": 0,
+          "plans": 0,
+          "mean_expanded": 0.0
+        }
+      },
+      "by_domain_tier": {
+        "common_capability": {
+          "pos": 141,
+          "solved": 130,
+          "neg": 0,
+          "refused": 0,
+          "false_served": [],
+          "plans": 277,
+          "mean_expanded": 16.42
+        },
+        "expanded_capability": {
+          "pos": 65,
+          "solved": 58,
+          "neg": 0,
+          "refused": 0,
+          "false_served": [],
+          "plans": 81,
+          "mean_expanded": 12.62
+        },
+        "negative_or_unsupported": {
+          "pos": 0,
+          "solved": 0,
+          "neg": 34,
+          "refused": 34,
+          "false_served": [],
+          "plans": 0,
+          "mean_expanded": 0.0
+        }
+      }
+    },
+    "Research_C2_V3_full141_linear_prereq_unpromoted": {
+      "overall": {
+        "total_cases": 240,
+        "positive_total": 206,
+        "positive_solved": 184,
+        "negative_total": 34,
+        "negative_refused": 34,
+        "false_served": [],
+        "plans_total": 346,
+        "mean_expanded": 11.82,
+        "median_expanded": 9.0,
+        "wall_p95_ms": 297.997,
+        "replay_checked": 184,
+        "replay_pass": 184,
+        "unsolved_positives": [
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_00",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_01",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_02",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_03",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_04",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_05",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_06",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_07",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_08",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_00",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_01",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_02",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_03",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_04",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_05",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_multigoal_holdout",
+            "case_id": "AGCI_MG_PR3_00",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_multigoal_holdout",
+            "case_id": "AGCI_MG_PR3_02",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_multigoal_holdout",
+            "case_id": "AGCI_MG_PR3_04",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_multigoal_holdout",
+            "case_id": "AGCI_MG_PR3_06",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_multigoal_holdout",
+            "case_id": "AGCI_MG_PR3_08",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_multigoal_holdout",
+            "case_id": "AGCI_MG_PR3_10",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_rare_domain",
+            "case_id": "AGCI_RARE_H3_02",
+            "status": "UNSUPPORTED_OPERATOR",
+            "code": "EXACT_DOMAIN_EXCEEDED",
+            "replay_ok": true
+          }
+        ]
+      },
+      "by_stratum": {
+        "agci_eval_representative": {
+          "total": 60,
+          "positive_total": 54,
+          "positive_solved": 54,
+          "negative_total": 6,
+          "negative_refused": 6,
+          "false_served": [],
+          "plans_total": 105,
+          "mean_expanded": 9.39,
+          "wall_p95_ms": 97.549,
+          "outer_wall_ms": 1758.66,
+          "unsolved_positives": []
+        },
+        "agci_eval_deep_construction": {
+          "total": 36,
+          "positive_total": 36,
+          "positive_solved": 27,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 48,
+          "mean_expanded": 12.48,
+          "wall_p95_ms": 369.84,
+          "outer_wall_ms": 8124.43,
+          "unsolved_positives": [
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_00",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_01",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_02",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_03",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_04",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_05",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_06",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_07",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_08",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            }
+          ]
+        },
+        "agci_eval_compositional_holdout": {
+          "total": 36,
+          "positive_total": 36,
+          "positive_solved": 30,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 45,
+          "mean_expanded": 18.13,
+          "wall_p95_ms": 82.288,
+          "outer_wall_ms": 1495.31,
+          "unsolved_positives": [
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_00",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_01",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_02",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_03",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_04",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_05",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            }
+          ]
+        },
+        "agci_eval_multigoal_holdout": {
+          "total": 32,
+          "positive_total": 32,
+          "positive_solved": 26,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 65,
+          "mean_expanded": 16.65,
+          "wall_p95_ms": 322.8,
+          "outer_wall_ms": 5974.78,
+          "unsolved_positives": [
+            {
+              "stratum": "agci_eval_multigoal_holdout",
+              "case_id": "AGCI_MG_PR3_00",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_multigoal_holdout",
+              "case_id": "AGCI_MG_PR3_02",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_multigoal_holdout",
+              "case_id": "AGCI_MG_PR3_04",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_multigoal_holdout",
+              "case_id": "AGCI_MG_PR3_06",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_multigoal_holdout",
+              "case_id": "AGCI_MG_PR3_08",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_multigoal_holdout",
+              "case_id": "AGCI_MG_PR3_10",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            }
+          ]
+        },
+        "agci_eval_rare_domain": {
+          "total": 24,
+          "positive_total": 24,
+          "positive_solved": 23,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 31,
+          "mean_expanded": 6.13,
+          "wall_p95_ms": 100.373,
+          "outer_wall_ms": 570.76,
+          "unsolved_positives": [
+            {
+              "stratum": "agci_eval_rare_domain",
+              "case_id": "AGCI_RARE_H3_02",
+              "status": "UNSUPPORTED_OPERATOR",
+              "code": "EXACT_DOMAIN_EXCEEDED",
+              "replay_ok": true
+            }
+          ]
+        },
+        "agci_eval_alternative_methods": {
+          "total": 24,
+          "positive_total": 24,
+          "positive_solved": 24,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 52,
+          "mean_expanded": 8.83,
+          "wall_p95_ms": 44.511,
+          "outer_wall_ms": 698.79,
+          "unsolved_positives": []
+        },
+        "agci_eval_negative_unsupported": {
+          "total": 28,
+          "positive_total": 0,
+          "positive_solved": 0,
+          "negative_total": 28,
+          "negative_refused": 28,
+          "false_served": [],
+          "plans_total": 0,
+          "mean_expanded": 0.0,
+          "wall_p95_ms": 3.23,
+          "outer_wall_ms": 22.83,
+          "unsolved_positives": []
+        }
+      },
+      "by_deep_depth_band": {
+        "depth_1_2": {
+          "pos": 9,
+          "solved": 9,
+          "plans": 17,
+          "mean_expanded": 5.67
+        },
+        "depth_3_4": {
+          "pos": 9,
+          "solved": 9,
+          "plans": 9,
+          "mean_expanded": 4.89
+        },
+        "depth_5_8": {
+          "pos": 9,
+          "solved": 9,
+          "plans": 22,
+          "mean_expanded": 26.89
+        },
+        "depth_9_plus": {
+          "pos": 9,
+          "solved": 0,
+          "plans": 0,
+          "mean_expanded": 0.0
+        }
+      },
+      "by_domain_tier": {
+        "common_capability": {
+          "pos": 141,
+          "solved": 126,
+          "neg": 0,
+          "refused": 0,
+          "false_served": [],
+          "plans": 265,
+          "mean_expanded": 11.74
+        },
+        "expanded_capability": {
+          "pos": 65,
+          "solved": 58,
+          "neg": 0,
+          "refused": 0,
+          "false_served": [],
+          "plans": 81,
+          "mean_expanded": 11.98
+        },
+        "negative_or_unsupported": {
+          "pos": 0,
+          "solved": 0,
+          "neg": 34,
+          "refused": 34,
+          "false_served": [],
+          "plans": 0,
+          "mean_expanded": 0.0
+        }
+      }
+    },
+    "Research_C2_V4_full151_linear_prereq_unpromoted": {
+      "overall": {
+        "total_cases": 240,
+        "positive_total": 206,
+        "positive_solved": 184,
+        "negative_total": 34,
+        "negative_refused": 34,
+        "false_served": [],
+        "plans_total": 346,
+        "mean_expanded": 11.61,
+        "median_expanded": 9.0,
+        "wall_p95_ms": 300.056,
+        "replay_checked": 184,
+        "replay_pass": 184,
+        "unsolved_positives": [
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_00",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_01",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_02",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_03",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_04",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_05",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_06",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_07",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_08",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_00",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_01",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_02",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_03",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_04",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_05",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_multigoal_holdout",
+            "case_id": "AGCI_MG_PR3_00",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_multigoal_holdout",
+            "case_id": "AGCI_MG_PR3_02",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_multigoal_holdout",
+            "case_id": "AGCI_MG_PR3_04",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_multigoal_holdout",
+            "case_id": "AGCI_MG_PR3_06",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_multigoal_holdout",
+            "case_id": "AGCI_MG_PR3_08",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_multigoal_holdout",
+            "case_id": "AGCI_MG_PR3_10",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_rare_domain",
+            "case_id": "AGCI_RARE_H3_02",
+            "status": "UNSUPPORTED_OPERATOR",
+            "code": "EXACT_DOMAIN_EXCEEDED",
+            "replay_ok": true
+          }
+        ]
+      },
+      "by_stratum": {
+        "agci_eval_representative": {
+          "total": 60,
+          "positive_total": 54,
+          "positive_solved": 54,
+          "negative_total": 6,
+          "negative_refused": 6,
+          "false_served": [],
+          "plans_total": 105,
+          "mean_expanded": 9.35,
+          "wall_p95_ms": 97.572,
+          "outer_wall_ms": 1744.26,
+          "unsolved_positives": []
+        },
+        "agci_eval_deep_construction": {
+          "total": 36,
+          "positive_total": 36,
+          "positive_solved": 27,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 48,
+          "mean_expanded": 10.56,
+          "wall_p95_ms": 354.238,
+          "outer_wall_ms": 8035.23,
+          "unsolved_positives": [
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_00",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_01",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_02",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_03",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_04",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_05",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_06",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_07",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_08",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            }
+          ]
+        },
+        "agci_eval_compositional_holdout": {
+          "total": 36,
+          "positive_total": 36,
+          "positive_solved": 30,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 45,
+          "mean_expanded": 18.2,
+          "wall_p95_ms": 73.752,
+          "outer_wall_ms": 1317.04,
+          "unsolved_positives": [
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_00",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_01",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_02",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_03",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_04",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_05",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            }
+          ]
+        },
+        "agci_eval_multigoal_holdout": {
+          "total": 32,
+          "positive_total": 32,
+          "positive_solved": 26,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 65,
+          "mean_expanded": 16.46,
+          "wall_p95_ms": 346.79,
+          "outer_wall_ms": 6425.42,
+          "unsolved_positives": [
+            {
+              "stratum": "agci_eval_multigoal_holdout",
+              "case_id": "AGCI_MG_PR3_00",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_multigoal_holdout",
+              "case_id": "AGCI_MG_PR3_02",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_multigoal_holdout",
+              "case_id": "AGCI_MG_PR3_04",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_multigoal_holdout",
+              "case_id": "AGCI_MG_PR3_06",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_multigoal_holdout",
+              "case_id": "AGCI_MG_PR3_08",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_multigoal_holdout",
+              "case_id": "AGCI_MG_PR3_10",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            }
+          ]
+        },
+        "agci_eval_rare_domain": {
+          "total": 24,
+          "positive_total": 24,
+          "positive_solved": 23,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 31,
+          "mean_expanded": 6.13,
+          "wall_p95_ms": 94.632,
+          "outer_wall_ms": 600.78,
+          "unsolved_positives": [
+            {
+              "stratum": "agci_eval_rare_domain",
+              "case_id": "AGCI_RARE_H3_02",
+              "status": "UNSUPPORTED_OPERATOR",
+              "code": "EXACT_DOMAIN_EXCEEDED",
+              "replay_ok": true
+            }
+          ]
+        },
+        "agci_eval_alternative_methods": {
+          "total": 24,
+          "positive_total": 24,
+          "positive_solved": 24,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 52,
+          "mean_expanded": 9.67,
+          "wall_p95_ms": 51.291,
+          "outer_wall_ms": 761.42,
+          "unsolved_positives": []
+        },
+        "agci_eval_negative_unsupported": {
+          "total": 28,
+          "positive_total": 0,
+          "positive_solved": 0,
+          "negative_total": 28,
+          "negative_refused": 28,
+          "false_served": [],
+          "plans_total": 0,
+          "mean_expanded": 0.0,
+          "wall_p95_ms": 3.276,
+          "outer_wall_ms": 22.62,
+          "unsolved_positives": []
+        }
+      },
+      "by_deep_depth_band": {
+        "depth_1_2": {
+          "pos": 9,
+          "solved": 9,
+          "plans": 17,
+          "mean_expanded": 5.67
+        },
+        "depth_3_4": {
+          "pos": 9,
+          "solved": 9,
+          "plans": 9,
+          "mean_expanded": 4.89
+        },
+        "depth_5_8": {
+          "pos": 9,
+          "solved": 9,
+          "plans": 22,
+          "mean_expanded": 21.11
+        },
+        "depth_9_plus": {
+          "pos": 9,
+          "solved": 0,
+          "plans": 0,
+          "mean_expanded": 0.0
+        }
+      },
+      "by_domain_tier": {
+        "common_capability": {
+          "pos": 141,
+          "solved": 126,
+          "neg": 0,
+          "refused": 0,
+          "false_served": [],
+          "plans": 265,
+          "mean_expanded": 11.43
+        },
+        "expanded_capability": {
+          "pos": 65,
+          "solved": 58,
+          "neg": 0,
+          "refused": 0,
+          "false_served": [],
+          "plans": 81,
+          "mean_expanded": 12.02
+        },
+        "negative_or_unsupported": {
+          "pos": 0,
+          "solved": 0,
+          "neg": 34,
+          "refused": 34,
+          "false_served": [],
+          "plans": 0,
+          "mean_expanded": 0.0
+        }
+      }
+    },
+    "Research_C2_V4_full151_mlp16_prereq_unpromoted": {
+      "overall": {
+        "total_cases": 240,
+        "positive_total": 206,
+        "positive_solved": 184,
+        "negative_total": 34,
+        "negative_refused": 34,
+        "false_served": [],
+        "plans_total": 346,
+        "mean_expanded": 11.24,
+        "median_expanded": 9.0,
+        "wall_p95_ms": 196.544,
+        "replay_checked": 0,
+        "replay_pass": 0,
+        "unsolved_positives": [
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_00",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_01",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_02",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_03",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_04",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_05",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_06",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_07",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_deep_construction",
+            "case_id": "AGCI_DEEP_D9P_08",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_00",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_01",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_02",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_03",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_04",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_compositional_holdout",
+            "case_id": "AGCI_COMP_PROJL_05",
+            "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_multigoal_holdout",
+            "case_id": "AGCI_MG_PR3_00",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_multigoal_holdout",
+            "case_id": "AGCI_MG_PR3_02",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_multigoal_holdout",
+            "case_id": "AGCI_MG_PR3_04",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_multigoal_holdout",
+            "case_id": "AGCI_MG_PR3_06",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_multigoal_holdout",
+            "case_id": "AGCI_MG_PR3_08",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_multigoal_holdout",
+            "case_id": "AGCI_MG_PR3_10",
+            "status": "SEARCH_RESOURCE_LIMIT",
+            "code": "SEARCH_RESOURCE_LIMIT",
+            "replay_ok": true
+          },
+          {
+            "stratum": "agci_eval_rare_domain",
+            "case_id": "AGCI_RARE_H3_02",
+            "status": "UNSUPPORTED_OPERATOR",
+            "code": "EXACT_DOMAIN_EXCEEDED",
+            "replay_ok": true
+          }
+        ]
+      },
+      "by_stratum": {
+        "agci_eval_representative": {
+          "total": 60,
+          "positive_total": 54,
+          "positive_solved": 54,
+          "negative_total": 6,
+          "negative_refused": 6,
+          "false_served": [],
+          "plans_total": 105,
+          "mean_expanded": 8.8,
+          "wall_p95_ms": 92.325,
+          "outer_wall_ms": 1694.66,
+          "unsolved_positives": []
+        },
+        "agci_eval_deep_construction": {
+          "total": 36,
+          "positive_total": 36,
+          "positive_solved": 27,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 48,
+          "mean_expanded": 9.81,
+          "wall_p95_ms": 235.285,
+          "outer_wall_ms": 5496.95,
+          "unsolved_positives": [
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_00",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_01",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_02",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_03",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_04",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_05",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_06",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_07",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_deep_construction",
+              "case_id": "AGCI_DEEP_D9P_08",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "DUPLICATE_GEOMETRIC_CONSTRUCTION",
+              "replay_ok": true
+            }
+          ]
+        },
+        "agci_eval_compositional_holdout": {
+          "total": 36,
+          "positive_total": 36,
+          "positive_solved": 30,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 45,
+          "mean_expanded": 18.33,
+          "wall_p95_ms": 45.4,
+          "outer_wall_ms": 822.41,
+          "unsolved_positives": [
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_00",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_01",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_02",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_03",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_04",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_compositional_holdout",
+              "case_id": "AGCI_COMP_PROJL_05",
+              "status": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+              "replay_ok": true
+            }
+          ]
+        },
+        "agci_eval_multigoal_holdout": {
+          "total": 32,
+          "positive_total": 32,
+          "positive_solved": 26,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 65,
+          "mean_expanded": 16.38,
+          "wall_p95_ms": 199.232,
+          "outer_wall_ms": 3858.48,
+          "unsolved_positives": [
+            {
+              "stratum": "agci_eval_multigoal_holdout",
+              "case_id": "AGCI_MG_PR3_00",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_multigoal_holdout",
+              "case_id": "AGCI_MG_PR3_02",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_multigoal_holdout",
+              "case_id": "AGCI_MG_PR3_04",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_multigoal_holdout",
+              "case_id": "AGCI_MG_PR3_06",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_multigoal_holdout",
+              "case_id": "AGCI_MG_PR3_08",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            },
+            {
+              "stratum": "agci_eval_multigoal_holdout",
+              "case_id": "AGCI_MG_PR3_10",
+              "status": "SEARCH_RESOURCE_LIMIT",
+              "code": "SEARCH_RESOURCE_LIMIT",
+              "replay_ok": true
+            }
+          ]
+        },
+        "agci_eval_rare_domain": {
+          "total": 24,
+          "positive_total": 24,
+          "positive_solved": 23,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 31,
+          "mean_expanded": 6.13,
+          "wall_p95_ms": 71.646,
+          "outer_wall_ms": 353.67,
+          "unsolved_positives": [
+            {
+              "stratum": "agci_eval_rare_domain",
+              "case_id": "AGCI_RARE_H3_02",
+              "status": "UNSUPPORTED_OPERATOR",
+              "code": "EXACT_DOMAIN_EXCEEDED",
+              "replay_ok": true
+            }
+          ]
+        },
+        "agci_eval_alternative_methods": {
+          "total": 24,
+          "positive_total": 24,
+          "positive_solved": 24,
+          "negative_total": 0,
+          "negative_refused": 0,
+          "false_served": [],
+          "plans_total": 52,
+          "mean_expanded": 8.83,
+          "wall_p95_ms": 26.968,
+          "outer_wall_ms": 431.74,
+          "unsolved_positives": []
+        },
+        "agci_eval_negative_unsupported": {
+          "total": 28,
+          "positive_total": 0,
+          "positive_solved": 0,
+          "negative_total": 28,
+          "negative_refused": 28,
+          "false_served": [],
+          "plans_total": 0,
+          "mean_expanded": 0.0,
+          "wall_p95_ms": 2.259,
+          "outer_wall_ms": 15.24,
+          "unsolved_positives": []
+        }
+      },
+      "by_deep_depth_band": {
+        "depth_1_2": {
+          "pos": 9,
+          "solved": 9,
+          "plans": 17,
+          "mean_expanded": 5.67
+        },
+        "depth_3_4": {
+          "pos": 9,
+          "solved": 9,
+          "plans": 9,
+          "mean_expanded": 4.89
+        },
+        "depth_5_8": {
+          "pos": 9,
+          "solved": 9,
+          "plans": 22,
+          "mean_expanded": 18.89
+        },
+        "depth_9_plus": {
+          "pos": 9,
+          "solved": 0,
+          "plans": 0,
+          "mean_expanded": 0.0
+        }
+      },
+      "by_domain_tier": {
+        "common_capability": {
+          "pos": 141,
+          "solved": 126,
+          "neg": 0,
+          "refused": 0,
+          "false_served": [],
+          "plans": 265,
+          "mean_expanded": 10.86
+        },
+        "expanded_capability": {
+          "pos": 65,
+          "solved": 58,
+          "neg": 0,
+          "refused": 0,
+          "false_served": [],
+          "plans": 81,
+          "mean_expanded": 12.09
+        },
+        "negative_or_unsupported": {
+          "pos": 0,
+          "solved": 0,
+          "neg": 34,
+          "refused": 34,
+          "false_served": [],
+          "plans": 0,
+          "mean_expanded": 0.0
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "schema_version": "model2-artifact-manifest/2",
+  "generated_at_utc": "2026-12-02T05:06:54.156017+00:00",
+  "artifacts": [
+    {
+      "role": "SHIPPED_DEFAULT_PINNED_UNMODIFIED",
+      "path": "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-v5.json",
+      "sha256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+      "weights_sha256": "cbea582ad711c742fc0fa56333d1e406043749f08a1e493ed340885a74a43f04",
+      "feature_schema": "construction-policy-features/1",
+      "feature_dim": 86,
+      "operator_contract": "a6dd514b48a50638",
+      "file_bytes": 35804
+    },
+    {
+      "role": "CYCLE2_V6_CANDIDATE_OPT_IN",
+      "path": "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-v6-candidate.json",
+      "sha256": "28baddba4813624b97af3da409aa3845bb91f97b6dafa5946ec82ebe56e5ecf0",
+      "weights_sha256": "a4d9df05cd39a63d27a5595e5038b704e2421d74dfbd0504a25be4bf7a781569",
+      "feature_schema": "construction-policy-features/2",
+      "feature_dim": 130,
+      "parameter_count": 131,
+      "operator_contract": "be5d09cbf387319c",
+      "file_bytes": 10466,
+      "architecture": {
+        "type": "linear",
+        "hidden": 0
+      }
+    }
+  ]
+}

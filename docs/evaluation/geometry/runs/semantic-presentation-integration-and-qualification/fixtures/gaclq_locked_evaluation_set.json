@@ -1,0 +1,2784 @@
+{
+  "schema_version": "gaclq-locked-evaluation-set/1",
+  "campaign_id": "generalization-assurance-and-continual-learning-qualification",
+  "evaluation_scope": "INTERNAL_QUALIFICATION_1SHOT_STAGE_C",
+  "not_claimed_as_external_validation": true,
+  "frozen_before_stage_b_lock_and_stage_c_execution": true,
+  "planner_executed_in_stage_a": false,
+  "presentation_compiled_in_stage_a": false,
+  "count": 18,
+  "positive_solvable_count": 15,
+  "negative_fail_closed_count": 2,
+  "unsupported_capability_boundary_count": 1,
+  "independent_family_cluster_count": 18,
+  "cases": [
+    {
+      "case_id": "GACLQ_LE_01_PYR_RECT_3PERP_DM",
+      "family_bucket": "pyramid_distance_3perps",
+      "family_cluster_id": "CL01_pyramid_rect_3perps_distance",
+      "title": "Chóp H.ABCD đáy chữ nhật 6dm×8dm, cao 24dm — khoảng cách ba đường vuông góc",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "poly_frame_v1",
+      "problem_text": "Cho hình chóp H.ABCD có đáy ABCD là hình chữ nhật với AB = 6dm, AD = 8dm, HA vuông góc với (ABCD) và HA = 24dm. Tính khoảng cách từ A đến mặt phẳng (HBD).",
+      "poly_config": {
+        "length_unit": "dm",
+        "points": {
+          "A": [
+            "0",
+            "0",
+            "0"
+          ],
+          "B": [
+            "6",
+            "0",
+            "0"
+          ],
+          "C": [
+            "6",
+            "8",
+            "0"
+          ],
+          "D": [
+            "0",
+            "8",
+            "0"
+          ],
+          "H": [
+            "0",
+            "0",
+            "24"
+          ]
+        },
+        "poly_vertices": [
+          "H",
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "faces": [
+          [
+            "day_ABCD",
+            [
+              "A",
+              "B",
+              "C",
+              "D"
+            ]
+          ],
+          [
+            "mat_HAB",
+            [
+              "H",
+              "A",
+              "B"
+            ]
+          ],
+          [
+            "mat_HBC",
+            [
+              "H",
+              "B",
+              "C"
+            ]
+          ],
+          [
+            "mat_HCD",
+            [
+              "H",
+              "C",
+              "D"
+            ]
+          ],
+          [
+            "mat_HDA",
+            [
+              "H",
+              "D",
+              "A"
+            ]
+          ]
+        ],
+        "edges": [
+          [
+            "A",
+            "B"
+          ],
+          [
+            "B",
+            "C"
+          ],
+          [
+            "C",
+            "D"
+          ],
+          [
+            "D",
+            "A"
+          ],
+          [
+            "H",
+            "A"
+          ],
+          [
+            "H",
+            "B"
+          ],
+          [
+            "H",
+            "C"
+          ],
+          [
+            "H",
+            "D"
+          ]
+        ],
+        "given_relations": [
+          [
+            "perp_line_plane",
+            [
+              [
+                "ln",
+                "ln_H_A"
+              ],
+              [
+                "pl",
+                "day_ABCD"
+              ]
+            ]
+          ],
+          [
+            "perp_point_plane_witness",
+            [
+              [
+                "pt",
+                "H"
+              ],
+              [
+                "pl",
+                "day_ABCD"
+              ],
+              [
+                "pt",
+                "A"
+              ]
+            ]
+          ],
+          [
+            "perp_lines",
+            [
+              [
+                "ln",
+                "ln_A_B"
+              ],
+              [
+                "ln",
+                "ln_D_A"
+              ]
+            ]
+          ]
+        ],
+        "goals": [
+          {
+            "goal_kind": "distance_point_plane",
+            "operands": {
+              "point": "A",
+              "plane": [
+                "H",
+                "B",
+                "D"
+              ]
+            },
+            "length_unit": "dm"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "GACLQ_LE_02_PYR_ISO_INTERIOR_FOOT_CM",
+      "family_bucket": "pyramid_distance_interior_foot",
+      "family_cluster_id": "CL02_pyramid_isosceles_interior_foot",
+      "title": "Chóp S.UWY đáy cân tại U đơn vị cm — khoảng cách chân vuông góc nội tại",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "poly_frame_v1",
+      "problem_text": "Cho hình chóp S.UWY có đáy UWY cân tại U với UW = UY = 15cm, WY = 18cm, SU vuông góc với (UWY) và SU = 9cm. Tính khoảng cách từ U đến mặt phẳng (SWY).",
+      "poly_config": {
+        "length_unit": "cm",
+        "points": {
+          "U": [
+            "0",
+            "0",
+            "0"
+          ],
+          "W": [
+            "9",
+            "12",
+            "0"
+          ],
+          "Y": [
+            "-9",
+            "12",
+            "0"
+          ],
+          "S": [
+            "0",
+            "0",
+            "9"
+          ]
+        },
+        "poly_vertices": [
+          "S",
+          "U",
+          "W",
+          "Y"
+        ],
+        "faces": [
+          [
+            "day_UWY",
+            [
+              "U",
+              "W",
+              "Y"
+            ]
+          ],
+          [
+            "mat_SUW",
+            [
+              "S",
+              "U",
+              "W"
+            ]
+          ],
+          [
+            "mat_SWY",
+            [
+              "S",
+              "W",
+              "Y"
+            ]
+          ],
+          [
+            "mat_SYU",
+            [
+              "S",
+              "Y",
+              "U"
+            ]
+          ]
+        ],
+        "edges": [
+          [
+            "U",
+            "W"
+          ],
+          [
+            "W",
+            "Y"
+          ],
+          [
+            "Y",
+            "U"
+          ],
+          [
+            "S",
+            "U"
+          ],
+          [
+            "S",
+            "W"
+          ],
+          [
+            "S",
+            "Y"
+          ]
+        ],
+        "given_relations": [
+          [
+            "perp_line_plane",
+            [
+              [
+                "ln",
+                "ln_S_U"
+              ],
+              [
+                "pl",
+                "day_UWY"
+              ]
+            ]
+          ],
+          [
+            "perp_point_plane_witness",
+            [
+              [
+                "pt",
+                "S"
+              ],
+              [
+                "pl",
+                "day_UWY"
+              ],
+              [
+                "pt",
+                "U"
+              ]
+            ]
+          ]
+        ],
+        "goals": [
+          {
+            "goal_kind": "distance_point_plane",
+            "operands": {
+              "point": "U",
+              "plane": [
+                "S",
+                "W",
+                "Y"
+              ]
+            },
+            "length_unit": "cm"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "GACLQ_LE_03_SKEW_COLLISION_TFN2",
+      "family_bucket": "skew_provenance_collision",
+      "family_cluster_id": "CL03_skew_lines_provenance_collision",
+      "title": "Chóp V.IJKL đáy chữ nhật IJ = 6a, IL = 7a — khoảng cách chéo nhau trùng số đo đề 7a",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "typed_fact_next_v2",
+      "problem_text": "Cho hình chóp V.IJKL có đáy IJKL là hình chữ nhật với IJ = 6a, IL = 7a, VI vuông góc với (IJKL) và VI = 8a. Tính khoảng cách giữa hai đường thẳng VJ và KL.",
+      "payload": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình chóp V.IJKL có đáy IJKL là hình chữ nhật với IJ = 6a, IL = 7a, VI vuông góc với (IJKL) và VI = 8a. Tính khoảng cách giữa hai đường thẳng VJ và KL.",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "pyramid",
+            "notation": "V.IJKL",
+            "quote": "Cho hình chóp V.IJKL"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "rectangle",
+            "args": {
+              "vertices": [
+                "I",
+                "J",
+                "K",
+                "L"
+              ]
+            },
+            "quote": "đáy IJKL là hình chữ nhật",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "perpendicular_line_plane",
+            "args": {
+              "line": [
+                "V",
+                "I"
+              ],
+              "plane": [
+                "I",
+                "J",
+                "K",
+                "L"
+              ]
+            },
+            "quote": "VI vuông góc với (IJKL)",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "I",
+                "J"
+              ],
+              "value": "6a"
+            },
+            "quote": "IJ = 6a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "I",
+                "L"
+              ],
+              "value": "7a"
+            },
+            "quote": "IL = 7a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "V",
+                "I"
+              ],
+              "value": "8a"
+            },
+            "quote": "VI = 8a",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình chóp V.IJKL"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "distance",
+            "target": {
+              "line1": [
+                "V",
+                "J"
+              ],
+              "line2": [
+                "K",
+                "L"
+              ]
+            },
+            "solid_id": "s1",
+            "quote": "Tính khoảng cách giữa hai đường thẳng VJ và KL"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "GACLQ_LE_04_PYR_ALP_DIVIDE_RATIO_TFN2",
+      "family_bucket": "pyramid_angle_ratio",
+      "family_cluster_id": "CL04_angle_line_plane_ratio_point",
+      "title": "Chóp P.ABCD đáy vuông cạnh 8a — góc đường-mặt từ điểm K chia tỉ số 1/4",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "typed_fact_next_v2",
+      "problem_text": "Cho hình chóp P.ABCD có đáy ABCD là hình vuông cạnh 8a, PA vuông góc với (ABCD) và PA = 16a. Gọi K thuộc cạnh PA sao cho PK = 1/4 PA. Tính góc giữa đường thẳng KC và mặt phẳng (PAB).",
+      "payload": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình chóp P.ABCD có đáy ABCD là hình vuông cạnh 8a, PA vuông góc với (ABCD) và PA = 16a. Gọi K thuộc cạnh PA sao cho PK = 1/4 PA. Tính góc giữa đường thẳng KC và mặt phẳng (PAB).",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "pyramid",
+            "notation": "P.ABCD",
+            "quote": "Cho hình chóp P.ABCD"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "regular_polygon",
+            "args": {
+              "vertices": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "side": "8a"
+            },
+            "quote": "đáy ABCD là hình vuông cạnh 8a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "perpendicular_line_plane",
+            "args": {
+              "line": [
+                "P",
+                "A"
+              ],
+              "plane": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ]
+            },
+            "quote": "PA vuông góc với (ABCD)",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "segment_length",
+            "args": {
+              "segment": [
+                "P",
+                "A"
+              ],
+              "value": "16a"
+            },
+            "quote": "PA = 16a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "divide_segment",
+            "args": {
+              "point": "K",
+              "segment": [
+                "P",
+                "A"
+              ],
+              "ratio": "1/4"
+            },
+            "quote": "K thuộc cạnh PA sao cho PK = 1/4 PA",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình chóp P.ABCD"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "angle",
+            "target": {
+              "line": [
+                "K",
+                "C"
+              ],
+              "plane": [
+                "P",
+                "A",
+                "B"
+              ]
+            },
+            "solid_id": "s1",
+            "quote": "Tính góc giữa đường thẳng KC và mặt phẳng (PAB)"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "GACLQ_LE_05_RHOMBUS_OBTUSE_PLANE_ANGLE_M",
+      "family_bucket": "obtuse_angle_plane_plane",
+      "family_cluster_id": "CL05_rhombus_obtuse_plane_plane_angle",
+      "title": "Chóp T.EFGH đáy thoi cạnh 10m góc FEH = 120° — góc giữa hai mặt phẳng (TEF) và (THE)",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "poly_frame_v1",
+      "problem_text": "Cho hình chóp T.EFGH có đáy EFGH là hình thoi cạnh 10m, góc FEH bằng 120°, TE vuông góc với (EFGH) và TE = 12m. Tính góc giữa hai mặt phẳng (TEF) và (THE).",
+      "poly_config": {
+        "length_unit": "m",
+        "chart_metric": [
+          [
+            "100",
+            "-50",
+            "0"
+          ],
+          [
+            "-50",
+            "100",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "144"
+          ]
+        ],
+        "points": {
+          "E": [
+            "0",
+            "0",
+            "0"
+          ],
+          "F": [
+            "1",
+            "0",
+            "0"
+          ],
+          "G": [
+            "1",
+            "1",
+            "0"
+          ],
+          "H": [
+            "0",
+            "1",
+            "0"
+          ],
+          "T": [
+            "0",
+            "0",
+            "1"
+          ]
+        },
+        "poly_vertices": [
+          "T",
+          "E",
+          "F",
+          "G",
+          "H"
+        ],
+        "faces": [
+          [
+            "day_EFGH",
+            [
+              "E",
+              "F",
+              "G",
+              "H"
+            ]
+          ],
+          [
+            "mat_TEF",
+            [
+              "T",
+              "E",
+              "F"
+            ]
+          ],
+          [
+            "mat_TFG",
+            [
+              "T",
+              "F",
+              "G"
+            ]
+          ],
+          [
+            "mat_TGH",
+            [
+              "T",
+              "G",
+              "H"
+            ]
+          ],
+          [
+            "mat_THE",
+            [
+              "T",
+              "H",
+              "E"
+            ]
+          ]
+        ],
+        "edges": [
+          [
+            "E",
+            "F"
+          ],
+          [
+            "F",
+            "G"
+          ],
+          [
+            "G",
+            "H"
+          ],
+          [
+            "H",
+            "E"
+          ],
+          [
+            "T",
+            "E"
+          ],
+          [
+            "T",
+            "F"
+          ],
+          [
+            "T",
+            "G"
+          ],
+          [
+            "T",
+            "H"
+          ]
+        ],
+        "given_relations": [
+          [
+            "perp_line_plane",
+            [
+              [
+                "ln",
+                "ln_T_E"
+              ],
+              [
+                "pl",
+                "day_EFGH"
+              ]
+            ]
+          ],
+          [
+            "perp_point_plane_witness",
+            [
+              [
+                "pt",
+                "T"
+              ],
+              [
+                "pl",
+                "day_EFGH"
+              ],
+              [
+                "pt",
+                "E"
+              ]
+            ]
+          ]
+        ],
+        "goals": [
+          {
+            "goal_kind": "angle_plane_plane",
+            "operands": {
+              "plane1": [
+                "T",
+                "E",
+                "F"
+              ],
+              "plane2": [
+                "T",
+                "H",
+                "E"
+              ]
+            },
+            "length_unit": "m"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "GACLQ_LE_06_PRISM_EQTRI_DIHEDRAL_A",
+      "family_bucket": "prism_dihedral_interior",
+      "family_cluster_id": "CL06_prism_equilateral_dihedral",
+      "title": "Lăng trụ tam giác đều MNP.M'N'P' cạnh đáy 8a, cao 4a — góc hai mặt phẳng 30°",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "poly_frame_v1",
+      "problem_text": "Cho lăng trụ tam giác đều MNP.M'N'P' có cạnh đáy bằng 8a và cạnh bên bằng 4a. Tính góc giữa mặt phẳng (M'NP) và mặt phẳng (MNP).",
+      "poly_config": {
+        "length_unit": "a",
+        "chart_metric": [
+          [
+            "64",
+            "32",
+            "0"
+          ],
+          [
+            "32",
+            "64",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "16"
+          ]
+        ],
+        "points": {
+          "M": [
+            "0",
+            "0",
+            "0"
+          ],
+          "N": [
+            "1",
+            "0",
+            "0"
+          ],
+          "P": [
+            "0",
+            "1",
+            "0"
+          ],
+          "M'": [
+            "0",
+            "0",
+            "1"
+          ],
+          "N'": [
+            "1",
+            "0",
+            "1"
+          ],
+          "P'": [
+            "0",
+            "1",
+            "1"
+          ]
+        },
+        "poly_vertices": [
+          "M",
+          "N",
+          "P",
+          "M'",
+          "N'",
+          "P'"
+        ],
+        "faces": [
+          [
+            "day_MNP",
+            [
+              "M",
+              "N",
+              "P"
+            ]
+          ],
+          [
+            "day_M'N'P'",
+            [
+              "M'",
+              "N'",
+              "P'"
+            ]
+          ],
+          [
+            "mat_MNN'M'",
+            [
+              "M",
+              "N",
+              "N'",
+              "M'"
+            ]
+          ],
+          [
+            "mat_NPP'N'",
+            [
+              "N",
+              "P",
+              "P'",
+              "N'"
+            ]
+          ],
+          [
+            "mat_PMM'P'",
+            [
+              "P",
+              "M",
+              "M'",
+              "P'"
+            ]
+          ]
+        ],
+        "edges": [
+          [
+            "M",
+            "N"
+          ],
+          [
+            "N",
+            "P"
+          ],
+          [
+            "P",
+            "M"
+          ],
+          [
+            "M'",
+            "N'"
+          ],
+          [
+            "N'",
+            "P'"
+          ],
+          [
+            "P'",
+            "M'"
+          ],
+          [
+            "M",
+            "M'"
+          ],
+          [
+            "N",
+            "N'"
+          ],
+          [
+            "P",
+            "P'"
+          ]
+        ],
+        "given_relations": [
+          [
+            "perp_line_plane",
+            [
+              [
+                "ln",
+                "ln_M_M'"
+              ],
+              [
+                "pl",
+                "day_MNP"
+              ]
+            ]
+          ],
+          [
+            "perp_point_plane_witness",
+            [
+              [
+                "pt",
+                "M'"
+              ],
+              [
+                "pl",
+                "day_MNP"
+              ],
+              [
+                "pt",
+                "M"
+              ]
+            ]
+          ]
+        ],
+        "goals": [
+          {
+            "goal_kind": "angle_plane_plane",
+            "operands": {
+              "plane1": [
+                "M'",
+                "N",
+                "P"
+              ],
+              "plane2": [
+                "M",
+                "N",
+                "P"
+              ]
+            },
+            "length_unit": "a"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "GACLQ_LE_07_PYR_PAR_SEC_BETA_SYMBOL",
+      "family_bucket": "pyramid_parallel_section_symbol",
+      "family_cluster_id": "CL07_pyramid_parallel_section_greek_symbol",
+      "title": "Chóp K.ABCD đáy vuông cạnh 15a — thiết diện song song đáy bởi mặt phẳng (β) tỉ số 3/5",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "poly_frame_v1",
+      "problem_text": "Cho hình chóp K.ABCD có đáy ABCD là hình vuông cạnh 15a, KA vuông góc với (ABCD) và KA = 20a. Trên cạnh KA lấy điểm I sao cho KI = 3/5 KA; qua I dựng mặt phẳng (β) song song với (ABCD). Tính diện tích thiết diện cắt chóp bởi (β).",
+      "poly_config": {
+        "length_unit": "a",
+        "points": {
+          "A": [
+            "0",
+            "0",
+            "0"
+          ],
+          "B": [
+            "15",
+            "0",
+            "0"
+          ],
+          "C": [
+            "15",
+            "15",
+            "0"
+          ],
+          "D": [
+            "0",
+            "15",
+            "0"
+          ],
+          "K": [
+            "0",
+            "0",
+            "20"
+          ]
+        },
+        "poly_vertices": [
+          "K",
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "faces": [
+          [
+            "day_ABCD",
+            [
+              "A",
+              "B",
+              "C",
+              "D"
+            ]
+          ],
+          [
+            "mat_KAB",
+            [
+              "K",
+              "A",
+              "B"
+            ]
+          ],
+          [
+            "mat_KBC",
+            [
+              "K",
+              "B",
+              "C"
+            ]
+          ],
+          [
+            "mat_KCD",
+            [
+              "K",
+              "C",
+              "D"
+            ]
+          ],
+          [
+            "mat_KDA",
+            [
+              "K",
+              "D",
+              "A"
+            ]
+          ]
+        ],
+        "edges": [
+          [
+            "A",
+            "B"
+          ],
+          [
+            "B",
+            "C"
+          ],
+          [
+            "C",
+            "D"
+          ],
+          [
+            "D",
+            "A"
+          ],
+          [
+            "K",
+            "A"
+          ],
+          [
+            "K",
+            "B"
+          ],
+          [
+            "K",
+            "C"
+          ],
+          [
+            "K",
+            "D"
+          ]
+        ],
+        "given_relations": [
+          [
+            "perp_line_plane",
+            [
+              [
+                "ln",
+                "ln_K_A"
+              ],
+              [
+                "pl",
+                "day_ABCD"
+              ]
+            ]
+          ],
+          [
+            "perp_point_plane_witness",
+            [
+              [
+                "pt",
+                "K"
+              ],
+              [
+                "pl",
+                "day_ABCD"
+              ],
+              [
+                "pt",
+                "A"
+              ]
+            ]
+          ]
+        ],
+        "pending_constructions": [
+          {
+            "req_id": "p_i",
+            "operator_id": "op.divide_segment_ratio",
+            "output_label": "I",
+            "input_refs": {
+              "a": "K",
+              "b": "A"
+            },
+            "params": {
+              "ratio": "3/5"
+            },
+            "source_fact_ref": "p4",
+            "description": "Lấy I thuộc cạnh KA thỏa mãn KI = 3/5 KA."
+          },
+          {
+            "req_id": "p_pl",
+            "operator_id": "op.plane_through_point_parallel_plane",
+            "output_label": "pl_sec",
+            "input_refs": {
+              "point": "I",
+              "plane": "day_ABCD"
+            },
+            "params": {},
+            "source_fact_ref": "sec1",
+            "description": "Qua I dựng mặt phẳng (β) song song với (ABCD)."
+          }
+        ],
+        "goals": [
+          {
+            "goal_kind": "section_area",
+            "operands": {
+              "plane": "pl_sec"
+            },
+            "length_unit": "a"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "GACLQ_LE_08_PYR_OBLIQUE_MIDPOINT_SECTION",
+      "family_bucket": "pyramid_oblique_section",
+      "family_cluster_id": "CL08_pyramid_oblique_midpoint_section",
+      "title": "Chóp S.EFGH đáy vuông cạnh 8 — thiết diện xiên qua hai trung điểm cạnh bên",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "poly_frame_v1",
+      "problem_text": "Cho hình chóp S.EFGH có đáy EFGH là hình vuông cạnh 8, SE vuông góc với (EFGH) và SE = 12. Gọi I là trung điểm SF, J là trung điểm SH. Dựng thiết diện cắt hình chóp bởi mặt phẳng (EIJ) và tính diện tích thiết diện.",
+      "poly_config": {
+        "length_unit": "1",
+        "points": {
+          "E": [
+            "0",
+            "0",
+            "0"
+          ],
+          "F": [
+            "8",
+            "0",
+            "0"
+          ],
+          "G": [
+            "8",
+            "8",
+            "0"
+          ],
+          "H": [
+            "0",
+            "8",
+            "0"
+          ],
+          "S": [
+            "0",
+            "0",
+            "12"
+          ]
+        },
+        "poly_vertices": [
+          "S",
+          "E",
+          "F",
+          "G",
+          "H"
+        ],
+        "faces": [
+          [
+            "day_EFGH",
+            [
+              "E",
+              "F",
+              "G",
+              "H"
+            ]
+          ],
+          [
+            "mat_SEF",
+            [
+              "S",
+              "E",
+              "F"
+            ]
+          ],
+          [
+            "mat_SFG",
+            [
+              "S",
+              "F",
+              "G"
+            ]
+          ],
+          [
+            "mat_SGH",
+            [
+              "S",
+              "G",
+              "H"
+            ]
+          ],
+          [
+            "mat_SHE",
+            [
+              "S",
+              "H",
+              "E"
+            ]
+          ]
+        ],
+        "edges": [
+          [
+            "E",
+            "F"
+          ],
+          [
+            "F",
+            "G"
+          ],
+          [
+            "G",
+            "H"
+          ],
+          [
+            "H",
+            "E"
+          ],
+          [
+            "S",
+            "E"
+          ],
+          [
+            "S",
+            "F"
+          ],
+          [
+            "S",
+            "G"
+          ],
+          [
+            "S",
+            "H"
+          ]
+        ],
+        "given_relations": [
+          [
+            "perp_line_plane",
+            [
+              [
+                "ln",
+                "ln_S_E"
+              ],
+              [
+                "pl",
+                "day_EFGH"
+              ]
+            ]
+          ],
+          [
+            "perp_point_plane_witness",
+            [
+              [
+                "pt",
+                "S"
+              ],
+              [
+                "pl",
+                "day_EFGH"
+              ],
+              [
+                "pt",
+                "E"
+              ]
+            ]
+          ]
+        ],
+        "pending_constructions": [
+          {
+            "req_id": "p_i",
+            "operator_id": "op.midpoint_segment",
+            "output_label": "I",
+            "input_refs": {
+              "a": "S",
+              "b": "F"
+            },
+            "params": {},
+            "source_fact_ref": "p4",
+            "description": "Gọi I là trung điểm SF."
+          },
+          {
+            "req_id": "p_j",
+            "operator_id": "op.midpoint_segment",
+            "output_label": "J",
+            "input_refs": {
+              "a": "S",
+              "b": "H"
+            },
+            "params": {},
+            "source_fact_ref": "p5",
+            "description": "Gọi J là trung điểm SH."
+          },
+          {
+            "req_id": "p_pl",
+            "operator_id": "op.plane_through_three_points",
+            "output_label": "pl_sec",
+            "input_refs": {
+              "a": "E",
+              "b": "I",
+              "c": "J"
+            },
+            "params": {},
+            "source_fact_ref": "sec1",
+            "description": "Mặt phẳng (EIJ) cắt hình chóp."
+          }
+        ],
+        "goals": [
+          {
+            "goal_kind": "section_area",
+            "operands": {
+              "plane": "pl_sec"
+            },
+            "length_unit": "1"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "GACLQ_LE_09_CUBE_MIDPOINT_SECTION_CM",
+      "family_bucket": "cube_section",
+      "family_cluster_id": "CL09_cube_midpoint_section",
+      "title": "Hình lập phương ABCD.A'B'C'D' cạnh 6cm — thiết diện qua A, M, N",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "poly_frame_v1",
+      "problem_text": "Cho hình lập phương ABCD.A'B'C'D' có cạnh bằng 6cm. Gọi M là trung điểm A'B', N là trung điểm A'D'. Dựng thiết diện của hình lập phương cắt bởi mặt phẳng (AMN) và tính diện tích thiết diện.",
+      "poly_config": {
+        "length_unit": "cm",
+        "points": {
+          "A": [
+            "0",
+            "0",
+            "0"
+          ],
+          "B": [
+            "6",
+            "0",
+            "0"
+          ],
+          "C": [
+            "6",
+            "6",
+            "0"
+          ],
+          "D": [
+            "0",
+            "6",
+            "0"
+          ],
+          "A'": [
+            "0",
+            "0",
+            "6"
+          ],
+          "B'": [
+            "6",
+            "0",
+            "6"
+          ],
+          "C'": [
+            "6",
+            "6",
+            "6"
+          ],
+          "D'": [
+            "0",
+            "6",
+            "6"
+          ]
+        },
+        "poly_vertices": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "A'",
+          "B'",
+          "C'",
+          "D'"
+        ],
+        "faces": [
+          [
+            "day_ABCD",
+            [
+              "A",
+              "B",
+              "C",
+              "D"
+            ]
+          ],
+          [
+            "day_A'B'C'D'",
+            [
+              "A'",
+              "B'",
+              "C'",
+              "D'"
+            ]
+          ],
+          [
+            "mat_ABB'A'",
+            [
+              "A",
+              "B",
+              "B'",
+              "A'"
+            ]
+          ],
+          [
+            "mat_BCC'B'",
+            [
+              "B",
+              "C",
+              "C'",
+              "B'"
+            ]
+          ],
+          [
+            "mat_CDD'C'",
+            [
+              "C",
+              "D",
+              "D'",
+              "C'"
+            ]
+          ],
+          [
+            "mat_DAA'D'",
+            [
+              "D",
+              "A",
+              "A'",
+              "D'"
+            ]
+          ]
+        ],
+        "edges": [
+          [
+            "A",
+            "B"
+          ],
+          [
+            "B",
+            "C"
+          ],
+          [
+            "C",
+            "D"
+          ],
+          [
+            "D",
+            "A"
+          ],
+          [
+            "A'",
+            "B'"
+          ],
+          [
+            "B'",
+            "C'"
+          ],
+          [
+            "C'",
+            "D'"
+          ],
+          [
+            "D'",
+            "A'"
+          ],
+          [
+            "A",
+            "A'"
+          ],
+          [
+            "B",
+            "B'"
+          ],
+          [
+            "C",
+            "C'"
+          ],
+          [
+            "D",
+            "D'"
+          ]
+        ],
+        "given_relations": [
+          [
+            "perp_line_plane",
+            [
+              [
+                "ln",
+                "ln_A_A'"
+              ],
+              [
+                "pl",
+                "day_ABCD"
+              ]
+            ]
+          ],
+          [
+            "perp_lines",
+            [
+              [
+                "ln",
+                "ln_A_B"
+              ],
+              [
+                "ln",
+                "ln_D_A"
+              ]
+            ]
+          ]
+        ],
+        "pending_constructions": [
+          {
+            "req_id": "p_m",
+            "operator_id": "op.midpoint_segment",
+            "output_label": "M",
+            "input_refs": {
+              "a": "A'",
+              "b": "B'"
+            },
+            "params": {},
+            "source_fact_ref": "p4",
+            "description": "Gọi M là trung điểm A'B'."
+          },
+          {
+            "req_id": "p_n",
+            "operator_id": "op.midpoint_segment",
+            "output_label": "N",
+            "input_refs": {
+              "a": "A'",
+              "b": "D'"
+            },
+            "params": {},
+            "source_fact_ref": "p5",
+            "description": "Gọi N là trung điểm A'D'."
+          },
+          {
+            "req_id": "p_pl",
+            "operator_id": "op.plane_through_three_points",
+            "output_label": "pl_sec",
+            "input_refs": {
+              "a": "A",
+              "b": "M",
+              "c": "N"
+            },
+            "params": {},
+            "source_fact_ref": "sec1",
+            "description": "Mặt phẳng (AMN) cắt hình lập phương."
+          }
+        ],
+        "goals": [
+          {
+            "goal_kind": "section_area",
+            "operands": {
+              "plane": "pl_sec"
+            },
+            "length_unit": "cm"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "GACLQ_LE_10_TETRA_3GOAL_ISOLATION_M",
+      "family_bucket": "pyramid_3goal_isolation",
+      "family_cluster_id": "CL10_tetrahedron_3goal_circumsphere",
+      "title": "Tứ diện K.PQR vuông tại Q đơn vị m — 3 mục tiêu khoảng cách, góc đường-mặt và mặt cầu ngoại tiếp",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "poly_frame_v1",
+      "problem_text": "Cho tứ diện K.PQR có đáy PQR vuông tại Q với PQ = 9m, QR = 12m, KP vuông góc với (PQR) và KP = 20m. Tính khoảng cách từ P đến mặt phẳng (KQR), góc giữa KR và mặt phẳng (KPQ), và bán kính mặt cầu ngoại tiếp tứ diện K.PQR.",
+      "poly_config": {
+        "length_unit": "m",
+        "points": {
+          "P": [
+            "0",
+            "0",
+            "0"
+          ],
+          "Q": [
+            "9",
+            "0",
+            "0"
+          ],
+          "R": [
+            "9",
+            "12",
+            "0"
+          ],
+          "K": [
+            "0",
+            "0",
+            "20"
+          ]
+        },
+        "poly_vertices": [
+          "K",
+          "P",
+          "Q",
+          "R"
+        ],
+        "faces": [
+          [
+            "day_PQR",
+            [
+              "P",
+              "Q",
+              "R"
+            ]
+          ],
+          [
+            "mat_KPQ",
+            [
+              "K",
+              "P",
+              "Q"
+            ]
+          ],
+          [
+            "mat_KQR",
+            [
+              "K",
+              "Q",
+              "R"
+            ]
+          ],
+          [
+            "mat_KRP",
+            [
+              "K",
+              "R",
+              "P"
+            ]
+          ]
+        ],
+        "edges": [
+          [
+            "P",
+            "Q"
+          ],
+          [
+            "Q",
+            "R"
+          ],
+          [
+            "R",
+            "P"
+          ],
+          [
+            "K",
+            "P"
+          ],
+          [
+            "K",
+            "Q"
+          ],
+          [
+            "K",
+            "R"
+          ]
+        ],
+        "given_relations": [
+          [
+            "perp_lines",
+            [
+              [
+                "ln",
+                "ln_P_Q"
+              ],
+              [
+                "ln",
+                "ln_Q_R"
+              ]
+            ]
+          ],
+          [
+            "perp_line_plane",
+            [
+              [
+                "ln",
+                "ln_K_P"
+              ],
+              [
+                "pl",
+                "day_PQR"
+              ]
+            ]
+          ],
+          [
+            "perp_point_plane_witness",
+            [
+              [
+                "pt",
+                "K"
+              ],
+              [
+                "pl",
+                "day_PQR"
+              ],
+              [
+                "pt",
+                "P"
+              ]
+            ]
+          ]
+        ],
+        "goals": [
+          {
+            "goal_kind": "distance_point_plane",
+            "operands": {
+              "point": "P",
+              "plane": [
+                "K",
+                "Q",
+                "R"
+              ]
+            },
+            "length_unit": "m"
+          },
+          {
+            "goal_kind": "angle_line_plane",
+            "operands": {
+              "line": [
+                "K",
+                "R"
+              ],
+              "plane": [
+                "K",
+                "P",
+                "Q"
+              ]
+            },
+            "length_unit": "m"
+          },
+          {
+            "goal_kind": "circumscribed_sphere_radius",
+            "operands": {
+              "solid": "K.PQR",
+              "base": [
+                "P",
+                "Q",
+                "R"
+              ]
+            },
+            "length_unit": "m"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "GACLQ_LE_11_CUBOID_3GOAL_MULTIPLAN_A",
+      "family_bucket": "cuboid_multi_goal_plan",
+      "family_cluster_id": "CL11_cuboid_3goal_multiplan",
+      "title": "Hình hộp chữ nhật IJKL.I'J'K'L' 6a×8a×24a — đa mục tiêu & đa phương án",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "poly_frame_v1",
+      "problem_text": "Cho hình hộp chữ nhật IJKL.I'J'K'L' có IJ = 6a, IL = 8a, II' = 24a. Tính độ dài đường chéo IK', góc giữa đường thẳng IK' và mặt phẳng (IJKL), và thể tích khối hộp chữ nhật.",
+      "poly_config": {
+        "length_unit": "a",
+        "points": {
+          "I": [
+            "0",
+            "0",
+            "0"
+          ],
+          "J": [
+            "6",
+            "0",
+            "0"
+          ],
+          "K": [
+            "6",
+            "8",
+            "0"
+          ],
+          "L": [
+            "0",
+            "8",
+            "0"
+          ],
+          "I'": [
+            "0",
+            "0",
+            "24"
+          ],
+          "J'": [
+            "6",
+            "0",
+            "24"
+          ],
+          "K'": [
+            "6",
+            "8",
+            "24"
+          ],
+          "L'": [
+            "0",
+            "8",
+            "24"
+          ]
+        },
+        "poly_vertices": [
+          "I",
+          "J",
+          "K",
+          "L",
+          "I'",
+          "J'",
+          "K'",
+          "L'"
+        ],
+        "faces": [
+          [
+            "day_IJKL",
+            [
+              "I",
+              "J",
+              "K",
+              "L"
+            ]
+          ],
+          [
+            "day_I'J'K'L'",
+            [
+              "I'",
+              "J'",
+              "K'",
+              "L'"
+            ]
+          ],
+          [
+            "mat_IJJ'I'",
+            [
+              "I",
+              "J",
+              "J'",
+              "I'"
+            ]
+          ],
+          [
+            "mat_JKK'J'",
+            [
+              "J",
+              "K",
+              "K'",
+              "J'"
+            ]
+          ],
+          [
+            "mat_KLL'K'",
+            [
+              "K",
+              "L",
+              "L'",
+              "K'"
+            ]
+          ],
+          [
+            "mat_LII'L'",
+            [
+              "L",
+              "I",
+              "I'",
+              "L'"
+            ]
+          ]
+        ],
+        "edges": [
+          [
+            "I",
+            "J"
+          ],
+          [
+            "J",
+            "K"
+          ],
+          [
+            "K",
+            "L"
+          ],
+          [
+            "L",
+            "I"
+          ],
+          [
+            "I'",
+            "J'"
+          ],
+          [
+            "J'",
+            "K'"
+          ],
+          [
+            "K'",
+            "L'"
+          ],
+          [
+            "L'",
+            "I'"
+          ],
+          [
+            "I",
+            "I'"
+          ],
+          [
+            "J",
+            "J'"
+          ],
+          [
+            "K",
+            "K'"
+          ],
+          [
+            "L",
+            "L'"
+          ]
+        ],
+        "given_relations": [
+          [
+            "perp_line_plane",
+            [
+              [
+                "ln",
+                "ln_I_I'"
+              ],
+              [
+                "pl",
+                "day_IJKL"
+              ]
+            ]
+          ],
+          [
+            "perp_lines",
+            [
+              [
+                "ln",
+                "ln_I_J"
+              ],
+              [
+                "ln",
+                "ln_L_I"
+              ]
+            ]
+          ]
+        ],
+        "goals": [
+          {
+            "goal_kind": "segment_length",
+            "operands": {
+              "a": "I",
+              "b": "K'"
+            },
+            "length_unit": "a"
+          },
+          {
+            "goal_kind": "angle_line_plane",
+            "operands": {
+              "line": [
+                "I",
+                "K'"
+              ],
+              "plane": [
+                "I",
+                "J",
+                "K",
+                "L"
+              ]
+            },
+            "length_unit": "a"
+          },
+          {
+            "goal_kind": "solid_volume",
+            "operands": {
+              "base": [
+                "I",
+                "J",
+                "K",
+                "L"
+              ],
+              "top_vertices": [
+                "I'",
+                "J'",
+                "K'",
+                "L'"
+              ]
+            },
+            "length_unit": "a"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "GACLQ_LE_12_CONE_PAR_SEC_3GOAL_A",
+      "family_bucket": "curved_cone_parallel_section",
+      "family_cluster_id": "CL12_cone_parallel_section_3goal",
+      "title": "Hình nón đỉnh S, tâm đáy T (R=12a, h=16a) — thiết diện (γ) tỉ số 1/4 đa mục tiêu",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "curved_frame_v1",
+      "problem_text": "Cho hình nón đỉnh S, tâm đáy T bán kính 12a, chiều cao ST = 16a. Mặt phẳng (γ) song song với đáy qua điểm I thuộc trục ST thỏa mãn SI = 1/4 ST cắt hình nón theo đường tròn thiết diện. Tính bán kính thiết diện, diện tích thiết diện và tỉ số thể tích khối nón nhỏ với khối nón đã cho.",
+      "curved_config": {
+        "solid_kind": "cone",
+        "length_unit": "a",
+        "center_label": "T",
+        "top_label": "S",
+        "radius": "12",
+        "points": {
+          "S": [
+            "0",
+            "0",
+            "16"
+          ],
+          "T": [
+            "0",
+            "0",
+            "0"
+          ],
+          "I": [
+            "0",
+            "0",
+            "12"
+          ],
+          "E": [
+            "3",
+            "0",
+            "12"
+          ],
+          "F": [
+            "0",
+            "3",
+            "12"
+          ]
+        },
+        "planes": {
+          "pl_base": {
+            "point": [
+              "0",
+              "0",
+              "0"
+            ],
+            "normal": [
+              "0",
+              "0",
+              "1"
+            ]
+          },
+          "pl_gamma": {
+            "three_points": [
+              "I",
+              "E",
+              "F"
+            ]
+          }
+        },
+        "lines": {
+          "ln_ST": [
+            "T",
+            "S"
+          ]
+        },
+        "segments": {
+          "seg_ST": [
+            "T",
+            "S"
+          ]
+        },
+        "given_relations": [
+          [
+            "perp_line_plane",
+            [
+              [
+                "ln",
+                "ln_ST"
+              ],
+              [
+                "pl",
+                "pl_base"
+              ]
+            ]
+          ],
+          [
+            "parallel_plane_plane",
+            [
+              [
+                "pl",
+                "pl_gamma"
+              ],
+              [
+                "pl",
+                "pl_base"
+              ]
+            ]
+          ]
+        ],
+        "goals": [
+          {
+            "goal_kind": "curved_section_radius",
+            "operands": {
+              "curved_solid": "csolid_main",
+              "plane": "pl_gamma",
+              "section_id": "td",
+              "section_kind": "parallel_to_base_at_ratio"
+            },
+            "length_unit": "a"
+          },
+          {
+            "goal_kind": "curved_section_area",
+            "operands": {
+              "curved_solid": "csolid_main",
+              "plane": "pl_gamma",
+              "section_id": "td",
+              "section_kind": "parallel_to_base_at_ratio"
+            },
+            "length_unit": "a"
+          },
+          {
+            "goal_kind": "curved_volume_ratio",
+            "operands": {
+              "curved_solid": "csolid_main",
+              "plane": "pl_gamma",
+              "section_id": "td",
+              "derived_id": "kn",
+              "numerator_role": "sub"
+            },
+            "length_unit": "a"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "GACLQ_LE_13_CONE_CIRCUM_AND_AXIAL_CM",
+      "family_bucket": "curved_cone_circumsphere_axial",
+      "family_cluster_id": "CL13_cone_circumsphere_and_axial_section",
+      "title": "Hình nón đỉnh V, tâm đáy H (R=9cm, h=12cm) — mặt cầu ngoại tiếp và thiết diện qua trục",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "curved_frame_v1",
+      "problem_text": "Cho hình nón đỉnh V, đáy tâm H bán kính 9cm, chiều cao VH = 12cm; lấy A trên đường tròn đáy và mặt phẳng (P_ax) đi qua trục VH. Tính bán kính mặt cầu ngoại tiếp và diện tích thiết diện qua trục của hình nón.",
+      "curved_config": {
+        "solid_kind": "cone",
+        "length_unit": "cm",
+        "center_label": "H",
+        "top_label": "V",
+        "radius": "9",
+        "points": {
+          "V": [
+            "0",
+            "0",
+            "12"
+          ],
+          "H": [
+            "0",
+            "0",
+            "0"
+          ],
+          "A": [
+            "9",
+            "0",
+            "0"
+          ],
+          "B": [
+            "-9",
+            "0",
+            "0"
+          ]
+        },
+        "planes": {
+          "pl_base": {
+            "point": [
+              "0",
+              "0",
+              "0"
+            ],
+            "normal": [
+              "0",
+              "0",
+              "1"
+            ]
+          },
+          "pl_Pax": {
+            "three_points": [
+              "V",
+              "H",
+              "A"
+            ]
+          }
+        },
+        "lines": {
+          "ln_VH": [
+            "H",
+            "V"
+          ]
+        },
+        "segments": {
+          "seg_VH": [
+            "H",
+            "V"
+          ]
+        },
+        "given_relations": [
+          [
+            "perp_line_plane",
+            [
+              [
+                "ln",
+                "ln_VH"
+              ],
+              [
+                "pl",
+                "pl_base"
+              ]
+            ]
+          ]
+        ],
+        "goals": [
+          {
+            "goal_kind": "curved_circumscribed_sphere_radius",
+            "operands": {
+              "curved_solid": "csolid_main",
+              "solid_ref": "V.H",
+              "center_label": "I"
+            },
+            "length_unit": "cm"
+          },
+          {
+            "goal_kind": "curved_section_area",
+            "operands": {
+              "curved_solid": "csolid_main",
+              "plane": "pl_Pax",
+              "section_id": "td_ax",
+              "section_kind": "axial_plane"
+            },
+            "length_unit": "cm"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "GACLQ_LE_14_CYLINDER_CHORD_SECTION_2GOAL_M",
+      "family_bucket": "curved_cylinder_section",
+      "family_cluster_id": "CL14_cylinder_axis_parallel_section",
+      "title": "Hình trụ trục OO' (R=13m, h=9m) — dây cung MN và mặt phẳng (Q) song song trục cách tâm 5m",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "curved_frame_v1",
+      "problem_text": "Cho hình trụ có hai đáy tâm O và O', bán kính R = 13m, chiều cao OO' = 9m. Lấy dây cung MN trên đáy (O) và dựng mặt phẳng (Q) song song với trục OO' qua MN, cách tâm O khoảng 5m (H là trung điểm MN). Tính khoảng cách từ O đến (Q) và diện tích thiết diện cắt bởi (Q).",
+      "curved_config": {
+        "solid_kind": "cylinder",
+        "length_unit": "m",
+        "center_label": "O",
+        "top_label": "Op",
+        "radius": "13",
+        "points": {
+          "O": [
+            "0",
+            "0",
+            "0"
+          ],
+          "Op": [
+            "0",
+            "0",
+            "9"
+          ],
+          "M": [
+            "5",
+            "-12",
+            "0"
+          ],
+          "N": [
+            "5",
+            "12",
+            "0"
+          ],
+          "Mp": [
+            "5",
+            "-12",
+            "9"
+          ],
+          "Np": [
+            "5",
+            "12",
+            "9"
+          ],
+          "H": [
+            "5",
+            "0",
+            "0"
+          ]
+        },
+        "planes": {
+          "pl_base": {
+            "three_points": [
+              "O",
+              "M",
+              "N"
+            ]
+          },
+          "pl_Q": {
+            "three_points": [
+              "M",
+              "N",
+              "Mp"
+            ]
+          }
+        },
+        "lines": {
+          "ln_OOp": [
+            "O",
+            "Op"
+          ]
+        },
+        "segments": {
+          "seg_OOp": [
+            "O",
+            "Op"
+          ]
+        },
+        "given_relations": [
+          [
+            "perp_line_plane",
+            [
+              [
+                "ln",
+                "ln_OOp"
+              ],
+              [
+                "pl",
+                "pl_base"
+              ]
+            ]
+          ],
+          [
+            "parallel_line_plane",
+            [
+              [
+                "ln",
+                "ln_OOp"
+              ],
+              [
+                "pl",
+                "pl_Q"
+              ]
+            ]
+          ]
+        ],
+        "goals": [
+          {
+            "goal_kind": "distance_point_plane",
+            "operands": {
+              "point": "O",
+              "plane": "pl_Q"
+            },
+            "length_unit": "m"
+          },
+          {
+            "goal_kind": "curved_section_area",
+            "operands": {
+              "curved_solid": "csolid_main",
+              "plane": "pl_Q",
+              "section_id": "td",
+              "section_kind": "parallel_to_axis"
+            },
+            "length_unit": "m"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "GACLQ_LE_15_SPHERE_PLANE_SEC_2GOAL_DM",
+      "family_bucket": "sphere_plane_section",
+      "family_cluster_id": "CL15_sphere_plane_section_2goal",
+      "title": "Mặt cầu tâm K bán kính 17dm cắt mặt phẳng (β) cách tâm 8dm — khoảng cách & diện tích thiết diện",
+      "expected_outcome": "GOAL_VERIFIED",
+      "spec_kind": "sphere_frame_v1",
+      "problem_text": "Cho mặt cầu (S) tâm K bán kính R = 17dm. Mặt phẳng (β) cách tâm K một khoảng bằng 8dm cắt mặt cầu theo đường tròn giao tuyến. Tính khoảng cách từ K đến (β) và diện tích đường tròn thiết diện.",
+      "sphere_config": {
+        "length_unit": "dm",
+        "center_label": "K",
+        "radius": "17",
+        "points": {
+          "K": [
+            "0",
+            "0",
+            "0"
+          ]
+        },
+        "planes": {
+          "pl_base": {
+            "point": [
+              "0",
+              "0",
+              "0"
+            ],
+            "normal": [
+              "0",
+              "0",
+              "1"
+            ]
+          },
+          "pl_beta": {
+            "point": [
+              "0",
+              "0",
+              "8"
+            ],
+            "normal": [
+              "0",
+              "0",
+              "1"
+            ]
+          }
+        },
+        "goals": [
+          {
+            "goal_kind": "distance_point_plane",
+            "operands": {
+              "point": "K",
+              "plane": "pl_beta"
+            },
+            "length_unit": "dm"
+          },
+          {
+            "goal_kind": "sphere_plane_section_area",
+            "operands": {
+              "sphere": "sph_main",
+              "plane": "pl_beta",
+              "section_id": "td",
+              "section_kind": "at_distance_from_center"
+            },
+            "length_unit": "dm"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "GACLQ_LE_16_NEG_MISSING_HEIGHT_TFN2",
+      "family_bucket": "fail_closed_negative",
+      "family_cluster_id": "CL16_boundary_missing_data_underdetermined",
+      "title": "Biên âm thiếu dữ kiện: thiếu chiều cao PM làm khối chóp P.MNQR không xác định",
+      "expected_outcome": "FAIL_CLOSED_REFUSED",
+      "spec_kind": "typed_fact_next_v2",
+      "problem_text": "Cho hình chóp P.MNQR có đáy MNQR là hình vuông cạnh 7a và PM vuông góc với (MNQR). Tính thể tích khối chóp P.MNQR.",
+      "payload": {
+        "schema_version": "typed-fact-next/2",
+        "problem_text": "Cho hình chóp P.MNQR có đáy MNQR là hình vuông cạnh 7a và PM vuông góc với (MNQR). Tính thể tích khối chóp P.MNQR.",
+        "length_unit": "a",
+        "solids": [
+          {
+            "solid_id": "s1",
+            "solid_type": "pyramid",
+            "notation": "P.MNQR",
+            "quote": "Cho hình chóp P.MNQR"
+          }
+        ],
+        "premises": [
+          {
+            "kind": "regular_polygon",
+            "args": {
+              "vertices": [
+                "M",
+                "N",
+                "Q",
+                "R"
+              ],
+              "side": "7a"
+            },
+            "quote": "đáy MNQR là hình vuông cạnh 7a",
+            "solid_id": "s1"
+          },
+          {
+            "kind": "perpendicular_line_plane",
+            "args": {
+              "line": [
+                "P",
+                "M"
+              ],
+              "plane": [
+                "M",
+                "N",
+                "Q",
+                "R"
+              ]
+            },
+            "quote": "PM vuông góc với (MNQR)",
+            "solid_id": "s1"
+          }
+        ],
+        "relations": [],
+        "derived_sections": [],
+        "simulation_goals": [
+          {
+            "goal_id": "sg1",
+            "kind": "construct_object",
+            "target_solid_id": "s1",
+            "quote": "Cho hình chóp P.MNQR"
+          }
+        ],
+        "math_goals": [
+          {
+            "goal_id": "q1",
+            "kind": "measurement",
+            "goal_type": "volume",
+            "target": {
+              "solid_id": "s1"
+            },
+            "solid_id": "s1",
+            "quote": "Tính thể tích khối chóp P.MNQR"
+          }
+        ]
+      },
+      "boundary_category": "MISSING_DATA_UNDERDETERMINED"
+    },
+    {
+      "case_id": "GACLQ_LE_17_NEG_DISJOINT_SPHERE_PLANE",
+      "family_bucket": "fail_closed_negative",
+      "family_cluster_id": "CL17_boundary_contradictory_noncutting_plane",
+      "title": "Biên âm mâu thuẫn hình học: mặt phẳng (γ) cách tâm J khoảng 14a > R = 9a không cắt mặt cầu",
+      "expected_outcome": "FAIL_CLOSED_REFUSED",
+      "boundary_category": "CONTRADICTORY_DISJOINT_GEOMETRY",
+      "spec_kind": "sphere_frame_v1",
+      "problem_text": "Cho mặt cầu (S) tâm J bán kính R = 9a. Mặt phẳng (γ) cách tâm J một khoảng bằng 14a cắt mặt cầu theo đường tròn. Tính diện tích thiết diện.",
+      "sphere_config": {
+        "length_unit": "a",
+        "center_label": "J",
+        "radius": "9",
+        "points": {
+          "J": [
+            "0",
+            "0",
+            "0"
+          ]
+        },
+        "planes": {
+          "pl_base": {
+            "point": [
+              "0",
+              "0",
+              "0"
+            ],
+            "normal": [
+              "0",
+              "0",
+              "1"
+            ]
+          },
+          "pl_gamma": {
+            "point": [
+              "0",
+              "0",
+              "14"
+            ],
+            "normal": [
+              "0",
+              "0",
+              "1"
+            ]
+          }
+        },
+        "goals": [
+          {
+            "goal_kind": "sphere_plane_section_area",
+            "operands": {
+              "sphere": "sph_main",
+              "plane": "pl_gamma",
+              "section_id": "td",
+              "section_kind": "at_distance_from_center"
+            },
+            "length_unit": "a"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "GACLQ_LE_18_BOUNDARY_OUT_OF_SCOPE_DIHEDRAL",
+      "family_bucket": "out_of_scope_capability_boundary",
+      "family_cluster_id": "CL18_boundary_out_of_scope_oriented_dihedral",
+      "title": "Biên năng lực ngoài ALL_GOAL_KINDS: góc nhị diện nửa mặt phẳng [J, TI, K] = 120° từ chối tất định (không ép về 60°)",
+      "expected_outcome": "UNSUPPORTED_OPERATOR",
+      "boundary_category": "OUT_OF_SCOPE_GOAL_KIND_BOUNDARY",
+      "spec_kind": "poly_frame_v1",
+      "problem_text": "Cho hình chóp T.IJK có IJ = IK = 6cm, góc JIK bằng 120°, TI vuông góc với (IJK) và TI = 9cm. Tính số đo góc nhị diện có hướng [J, TI, K].",
+      "poly_config": {
+        "length_unit": "cm",
+        "chart_metric": [
+          [
+            "36",
+            "-18",
+            "0"
+          ],
+          [
+            "-18",
+            "36",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "81"
+          ]
+        ],
+        "points": {
+          "I": [
+            "0",
+            "0",
+            "0"
+          ],
+          "J": [
+            "1",
+            "0",
+            "0"
+          ],
+          "K": [
+            "0",
+            "1",
+            "0"
+          ],
+          "T": [
+            "0",
+            "0",
+            "1"
+          ]
+        },
+        "poly_vertices": [
+          "T",
+          "I",
+          "J",
+          "K"
+        ],
+        "faces": [
+          [
+            "day_IJK",
+            [
+              "I",
+              "J",
+              "K"
+            ]
+          ],
+          [
+            "mat_TIJ",
+            [
+              "T",
+              "I",
+              "J"
+            ]
+          ],
+          [
+            "mat_TJK",
+            [
+              "T",
+              "J",
+              "K"
+            ]
+          ],
+          [
+            "mat_TKI",
+            [
+              "T",
+              "K",
+              "I"
+            ]
+          ]
+        ],
+        "edges": [
+          [
+            "I",
+            "J"
+          ],
+          [
+            "J",
+            "K"
+          ],
+          [
+            "K",
+            "I"
+          ],
+          [
+            "T",
+            "I"
+          ],
+          [
+            "T",
+            "J"
+          ],
+          [
+            "T",
+            "K"
+          ]
+        ],
+        "given_relations": [
+          [
+            "perp_line_plane",
+            [
+              [
+                "ln",
+                "ln_T_I"
+              ],
+              [
+                "pl",
+                "day_IJK"
+              ]
+            ]
+          ],
+          [
+            "perp_point_plane_witness",
+            [
+              [
+                "pt",
+                "T"
+              ],
+              [
+                "pl",
+                "day_IJK"
+              ],
+              [
+                "pt",
+                "I"
+              ]
+            ]
+          ]
+        ],
+        "goals": [
+          {
+            "goal_kind": "dihedral_angle",
+            "operands": {
+              "plane1": [
+                "T",
+                "I",
+                "J"
+              ],
+              "plane2": [
+                "T",
+                "K",
+                "I"
+              ],
+              "edge": [
+                "T",
+                "I"
+              ]
+            },
+            "length_unit": "cm"
+          }
+        ]
+      }
+    }
+  ]
+}

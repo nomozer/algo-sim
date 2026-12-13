@@ -682,13 +682,19 @@ def _execute_locked_step_edit(
             "before_scene_digest": result["before_scene_digest"],
             "after_scene_digest": result["after_scene_digest"],
         },
+        equivalence_info=result.get("equivalence_info"),
     )
+    fb_exe = json.loads(fb.execution_result_json or "{}")
+    edit_semantic_class = fb_exe.get("edit_semantic_class", "METHOD_EQUIVALENT_VALID")
+    premise_preserved = fb.dataset_eligibility != "INELIGIBLE_PREMISE_MUTATED"
     dep_to_persist["_head_feedback_id"] = fb.feedback_id
     dep_to_persist["_head_response_meta"] = {
         "mode": result["mode"],
         "equivalence_info": result.get("equivalence_info"),
         "feedback_status": fb.user_acceptance_status,
         "dataset_eligibility": fb.dataset_eligibility,
+        "edit_semantic_class": edit_semantic_class,
+        "premise_preserved": premise_preserved,
         "problem_group_key": problem_group_key,
         "primary_target_id": result["primary_target_id"],
         "normalized_intent": result["normalized_intent"],
@@ -726,6 +732,8 @@ def _execute_locked_step_edit(
         "feedback_id": fb.feedback_id,
         "feedback_status": fb.user_acceptance_status,
         "dataset_eligibility": fb.dataset_eligibility,
+        "edit_semantic_class": edit_semantic_class,
+        "premise_preserved": premise_preserved,
         "version_number": next_version,
         "committed_version": committed_ver_num,
         "problem_group_key": problem_group_key,
@@ -818,7 +826,9 @@ def _replay_existing_request(
                 "revision_id": raw_dep.get("_head_revision_id", ""),
                 "feedback_id": raw_dep.get("_head_feedback_id", ""),
                 "feedback_status": meta.get("feedback_status", "GEOMETRY_VERIFIED"),
-                "dataset_eligibility": meta.get("dataset_eligibility", "ELIGIBLE"),
+                "dataset_eligibility": meta.get("dataset_eligibility", "INELIGIBLE"),
+                "edit_semantic_class": meta.get("edit_semantic_class", "METHOD_EQUIVALENT_VALID"),
+                "premise_preserved": meta.get("premise_preserved", True),
                 "version_number": ver_num,
                 "committed_version": committed_ver,
                 "problem_group_key": meta.get("problem_group_key", ""),

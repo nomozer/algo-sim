@@ -1,0 +1,1167 @@
+{
+  "schema_version": "amocl-matched-stage-aware-performance/1",
+  "generated_at_utc": "2026-12-04T04:29:25.993970+00:00",
+  "host_monitoring": {
+    "samples": [
+      {
+        "checkpoint": "pre_runtime",
+        "timestamp_utc": "2026-12-04T04:25:28.825152+00:00",
+        "sample_ms": 4944.68,
+        "window_elapsed_s": 1.51,
+        "logical_cores": 12,
+        "background_cpu_s": 10.9688,
+        "background_cpu_pct": 60.54,
+        "total_cpu_load_pct": 76.0,
+        "free_ram_gb": 5.122,
+        "total_ram_gb": 15.784,
+        "python_proc_count": 8,
+        "llama_server_pids": [
+          18360
+        ],
+        "top_background_consumers": [
+          {
+            "name": "llama-server",
+            "pid": 18360,
+            "delta_cpu_s": 9.6562
+          },
+          {
+            "name": "Antigravity",
+            "pid": 15200,
+            "delta_cpu_s": 0.8906
+          },
+          {
+            "name": "Antigravity",
+            "pid": 14164,
+            "delta_cpu_s": 0.2031
+          },
+          {
+            "name": "brave",
+            "pid": 18596,
+            "delta_cpu_s": 0.0938
+          },
+          {
+            "name": "brave",
+            "pid": 3452,
+            "delta_cpu_s": 0.0625
+          }
+        ]
+      },
+      {
+        "checkpoint": "AGCI_ALL_240_M0_optimized_pre",
+        "timestamp_utc": "2026-12-04T04:25:50.846442+00:00",
+        "sample_ms": 3589.63,
+        "window_elapsed_s": 1.495,
+        "logical_cores": 12,
+        "background_cpu_s": 10.75,
+        "background_cpu_pct": 59.93,
+        "total_cpu_load_pct": 68.0,
+        "free_ram_gb": 5.133,
+        "total_ram_gb": 15.784,
+        "python_proc_count": 8,
+        "llama_server_pids": [
+          18360
+        ],
+        "top_background_consumers": [
+          {
+            "name": "llama-server",
+            "pid": 18360,
+            "delta_cpu_s": 9.3594
+          },
+          {
+            "name": "Antigravity",
+            "pid": 15200,
+            "delta_cpu_s": 0.7656
+          },
+          {
+            "name": "Antigravity",
+            "pid": 14164,
+            "delta_cpu_s": 0.4844
+          },
+          {
+            "name": "brave",
+            "pid": 18596,
+            "delta_cpu_s": 0.1094
+          },
+          {
+            "name": "brave",
+            "pid": 3452,
+            "delta_cpu_s": 0.0312
+          }
+        ]
+      },
+      {
+        "checkpoint": "AGCI_ALL_240_M0_deep_pre",
+        "timestamp_utc": "2026-12-04T04:26:10.280595+00:00",
+        "sample_ms": 3513.46,
+        "window_elapsed_s": 1.519,
+        "logical_cores": 12,
+        "background_cpu_s": 13.0938,
+        "background_cpu_pct": 71.85,
+        "total_cpu_load_pct": 63.0,
+        "free_ram_gb": 5.165,
+        "total_ram_gb": 15.784,
+        "python_proc_count": 8,
+        "llama_server_pids": [
+          11872
+        ],
+        "top_background_consumers": [
+          {
+            "name": "llama-server",
+            "pid": 11872,
+            "delta_cpu_s": 9.0781
+          },
+          {
+            "name": "language_server",
+            "pid": 14152,
+            "delta_cpu_s": 2.2344
+          },
+          {
+            "name": "Antigravity",
+            "pid": 15200,
+            "delta_cpu_s": 1.0469
+          },
+          {
+            "name": "Antigravity",
+            "pid": 14164,
+            "delta_cpu_s": 0.5312
+          },
+          {
+            "name": "brave",
+            "pid": 18596,
+            "delta_cpu_s": 0.1875
+          }
+        ]
+      },
+      {
+        "checkpoint": "AGCI_ALL_240_Historical_M4_V5_shipped_mp1_pre",
+        "timestamp_utc": "2026-12-04T04:26:27.646756+00:00",
+        "sample_ms": 3641.09,
+        "window_elapsed_s": 1.521,
+        "logical_cores": 12,
+        "background_cpu_s": 8.2344,
+        "background_cpu_pct": 45.13,
+        "total_cpu_load_pct": 77.0,
+        "free_ram_gb": 4.2,
+        "total_ram_gb": 15.784,
+        "python_proc_count": 8,
+        "llama_server_pids": [
+          8816
+        ],
+        "top_background_consumers": [
+          {
+            "name": "llama-server",
+            "pid": 8816,
+            "delta_cpu_s": 3.4844
+          },
+          {
+            "name": "language_server",
+            "pid": 14152,
+            "delta_cpu_s": 1
+          },
+          {
+            "name": "node",
+            "pid": 14176,
+            "delta_cpu_s": 0.8281
+          },
+          {
+            "name": "chrome-headless-shell",
+            "pid": 4876,
+            "delta_cpu_s": 0.7812
+          },
+          {
+            "name": "Antigravity",
+            "pid": 15200,
+            "delta_cpu_s": 0.75
+          }
+        ]
+      },
+      {
+        "checkpoint": "AGCI_ALL_240_Frozen_DCP_V4_full151_mp3_pre",
+        "timestamp_utc": "2026-12-04T04:26:39.694021+00:00",
+        "sample_ms": 4188.68,
+        "window_elapsed_s": 1.515,
+        "logical_cores": 12,
+        "background_cpu_s": 10.1406,
+        "background_cpu_pct": 55.77,
+        "total_cpu_load_pct": 51.0,
+        "free_ram_gb": 3.9,
+        "total_ram_gb": 15.784,
+        "python_proc_count": 8,
+        "llama_server_pids": [
+          8816
+        ],
+        "top_background_consumers": [
+          {
+            "name": "llama-server",
+            "pid": 8816,
+            "delta_cpu_s": 9.1406
+          },
+          {
+            "name": "Antigravity",
+            "pid": 15200,
+            "delta_cpu_s": 0.5
+          },
+          {
+            "name": "Antigravity",
+            "pid": 14164,
+            "delta_cpu_s": 0.1562
+          },
+          {
+            "name": "chrome-headless-shell",
+            "pid": 4876,
+            "delta_cpu_s": 0.125
+          },
+          {
+            "name": "brave",
+            "pid": 18596,
+            "delta_cpu_s": 0.1094
+          }
+        ]
+      },
+      {
+        "checkpoint": "AGCI_ALL_240_Unified_V5_161d_linear_mp3_pre",
+        "timestamp_utc": "2026-12-04T04:26:54.926616+00:00",
+        "sample_ms": 3619.15,
+        "window_elapsed_s": 1.507,
+        "logical_cores": 12,
+        "background_cpu_s": 12.1094,
+        "background_cpu_pct": 66.97,
+        "total_cpu_load_pct": 68.0,
+        "free_ram_gb": 4.882,
+        "total_ram_gb": 15.784,
+        "python_proc_count": 8,
+        "llama_server_pids": [
+          15760
+        ],
+        "top_background_consumers": [
+          {
+            "name": "llama-server",
+            "pid": 15760,
+            "delta_cpu_s": 9.0938
+          },
+          {
+            "name": "Antigravity",
+            "pid": 15200,
+            "delta_cpu_s": 0.9531
+          },
+          {
+            "name": "brave",
+            "pid": 18596,
+            "delta_cpu_s": 0.8438
+          },
+          {
+            "name": "pwsh",
+            "pid": 11824,
+            "delta_cpu_s": 0.6719
+          },
+          {
+            "name": "Antigravity",
+            "pid": 14164,
+            "delta_cpu_s": 0.4844
+          }
+        ]
+      },
+      {
+        "checkpoint": "AGCI_ALL_240_Unified_V5_rel98_linear_noguard_mp3_pre",
+        "timestamp_utc": "2026-12-04T04:27:10.741094+00:00",
+        "sample_ms": 3493.26,
+        "window_elapsed_s": 1.505,
+        "logical_cores": 12,
+        "background_cpu_s": 11.0469,
+        "background_cpu_pct": 61.18,
+        "total_cpu_load_pct": 63.0,
+        "free_ram_gb": 4.712,
+        "total_ram_gb": 15.784,
+        "python_proc_count": 8,
+        "llama_server_pids": [
+          15760
+        ],
+        "top_background_consumers": [
+          {
+            "name": "llama-server",
+            "pid": 15760,
+            "delta_cpu_s": 9.1719
+          },
+          {
+            "name": "Antigravity",
+            "pid": 15200,
+            "delta_cpu_s": 1.0312
+          },
+          {
+            "name": "Antigravity",
+            "pid": 14164,
+            "delta_cpu_s": 0.5156
+          },
+          {
+            "name": "brave",
+            "pid": 18596,
+            "delta_cpu_s": 0.1406
+          },
+          {
+            "name": "language_server",
+            "pid": 14152,
+            "delta_cpu_s": 0.0781
+          }
+        ]
+      },
+      {
+        "checkpoint": "AGCI_ALL_240_StageAware_DCP_V4_then_93d_norekey_mp3_pre",
+        "timestamp_utc": "2026-12-04T04:27:26.207472+00:00",
+        "sample_ms": 3493.13,
+        "window_elapsed_s": 1.503,
+        "logical_cores": 12,
+        "background_cpu_s": 10.8281,
+        "background_cpu_pct": 60.02,
+        "total_cpu_load_pct": 59.0,
+        "free_ram_gb": 4.892,
+        "total_ram_gb": 15.784,
+        "python_proc_count": 8,
+        "llama_server_pids": [
+          15760
+        ],
+        "top_background_consumers": [
+          {
+            "name": "llama-server",
+            "pid": 15760,
+            "delta_cpu_s": 9
+          },
+          {
+            "name": "Antigravity",
+            "pid": 15200,
+            "delta_cpu_s": 1.0312
+          },
+          {
+            "name": "Antigravity",
+            "pid": 14164,
+            "delta_cpu_s": 0.4688
+          },
+          {
+            "name": "python",
+            "pid": 13960,
+            "delta_cpu_s": 0.1562
+          },
+          {
+            "name": "brave",
+            "pid": 18596,
+            "delta_cpu_s": 0.1406
+          }
+        ]
+      },
+      {
+        "checkpoint": "dcp_fresh_140_M0_optimized_pre",
+        "timestamp_utc": "2026-12-04T04:27:56.391209+00:00",
+        "sample_ms": 3580.2,
+        "window_elapsed_s": 1.509,
+        "logical_cores": 12,
+        "background_cpu_s": 13.2031,
+        "background_cpu_pct": 72.91,
+        "total_cpu_load_pct": 63.0,
+        "free_ram_gb": 4.95,
+        "total_ram_gb": 15.784,
+        "python_proc_count": 8,
+        "llama_server_pids": [
+          15760
+        ],
+        "top_background_consumers": [
+          {
+            "name": "llama-server",
+            "pid": 15760,
+            "delta_cpu_s": 9.1562
+          },
+          {
+            "name": "language_server",
+            "pid": 14152,
+            "delta_cpu_s": 2.3438
+          },
+          {
+            "name": "Antigravity",
+            "pid": 14164,
+            "delta_cpu_s": 0.7656
+          },
+          {
+            "name": "Antigravity",
+            "pid": 15200,
+            "delta_cpu_s": 0.7188
+          },
+          {
+            "name": "brave",
+            "pid": 18596,
+            "delta_cpu_s": 0.1562
+          }
+        ]
+      },
+      {
+        "checkpoint": "dcp_fresh_140_M0_deep_pre",
+        "timestamp_utc": "2026-12-04T04:28:14.679542+00:00",
+        "sample_ms": 3695.47,
+        "window_elapsed_s": 1.517,
+        "logical_cores": 12,
+        "background_cpu_s": 12.6875,
+        "background_cpu_pct": 69.68,
+        "total_cpu_load_pct": 85.0,
+        "free_ram_gb": 5.054,
+        "total_ram_gb": 15.784,
+        "python_proc_count": 6,
+        "llama_server_pids": [
+          15760
+        ],
+        "top_background_consumers": [
+          {
+            "name": "llama-server",
+            "pid": 15760,
+            "delta_cpu_s": 8
+          },
+          {
+            "name": "brave",
+            "pid": 18596,
+            "delta_cpu_s": 1.1719
+          },
+          {
+            "name": "python",
+            "pid": 16176,
+            "delta_cpu_s": 1.1406
+          },
+          {
+            "name": "Antigravity",
+            "pid": 15200,
+            "delta_cpu_s": 1.0938
+          },
+          {
+            "name": "Antigravity",
+            "pid": 14164,
+            "delta_cpu_s": 0.625
+          }
+        ]
+      },
+      {
+        "checkpoint": "dcp_fresh_140_Historical_M4_V5_shipped_mp1_pre",
+        "timestamp_utc": "2026-12-04T04:28:29.834753+00:00",
+        "sample_ms": 3553.25,
+        "window_elapsed_s": 1.512,
+        "logical_cores": 12,
+        "background_cpu_s": 11.9844,
+        "background_cpu_pct": 66.06,
+        "total_cpu_load_pct": 55.0,
+        "free_ram_gb": 4.876,
+        "total_ram_gb": 15.784,
+        "python_proc_count": 8,
+        "llama_server_pids": [
+          15760
+        ],
+        "top_background_consumers": [
+          {
+            "name": "llama-server",
+            "pid": 15760,
+            "delta_cpu_s": 8.8594
+          },
+          {
+            "name": "Antigravity",
+            "pid": 14164,
+            "delta_cpu_s": 1.0469
+          },
+          {
+            "name": "Antigravity",
+            "pid": 15200,
+            "delta_cpu_s": 0.9531
+          },
+          {
+            "name": "python",
+            "pid": 16176,
+            "delta_cpu_s": 0.7188
+          },
+          {
+            "name": "language_server",
+            "pid": 14152,
+            "delta_cpu_s": 0.2656
+          }
+        ]
+      },
+      {
+        "checkpoint": "dcp_fresh_140_Frozen_DCP_V4_full151_mp3_pre",
+        "timestamp_utc": "2026-12-04T04:28:37.153236+00:00",
+        "sample_ms": 3542.92,
+        "window_elapsed_s": 1.504,
+        "logical_cores": 12,
+        "background_cpu_s": 12.8594,
+        "background_cpu_pct": 71.25,
+        "total_cpu_load_pct": 62.0,
+        "free_ram_gb": 4.951,
+        "total_ram_gb": 15.784,
+        "python_proc_count": 8,
+        "llama_server_pids": [
+          15760
+        ],
+        "top_background_consumers": [
+          {
+            "name": "llama-server",
+            "pid": 15760,
+            "delta_cpu_s": 9.0781
+          },
+          {
+            "name": "language_server",
+            "pid": 14152,
+            "delta_cpu_s": 1.8906
+          },
+          {
+            "name": "Antigravity",
+            "pid": 15200,
+            "delta_cpu_s": 1
+          },
+          {
+            "name": "Antigravity",
+            "pid": 14164,
+            "delta_cpu_s": 0.5312
+          },
+          {
+            "name": "brave",
+            "pid": 18596,
+            "delta_cpu_s": 0.2188
+          }
+        ]
+      },
+      {
+        "checkpoint": "dcp_fresh_140_Unified_V5_161d_linear_mp3_pre",
+        "timestamp_utc": "2026-12-04T04:28:50.436217+00:00",
+        "sample_ms": 3699.65,
+        "window_elapsed_s": 1.513,
+        "logical_cores": 12,
+        "background_cpu_s": 14.1562,
+        "background_cpu_pct": 77.96,
+        "total_cpu_load_pct": 57.0,
+        "free_ram_gb": 4.317,
+        "total_ram_gb": 15.784,
+        "python_proc_count": 8,
+        "llama_server_pids": [
+          15760
+        ],
+        "top_background_consumers": [
+          {
+            "name": "llama-server",
+            "pid": 15760,
+            "delta_cpu_s": 8.2969
+          },
+          {
+            "name": "chrome-headless-shell",
+            "pid": 20764,
+            "delta_cpu_s": 2.6094
+          },
+          {
+            "name": "Antigravity",
+            "pid": 15200,
+            "delta_cpu_s": 1.1875
+          },
+          {
+            "name": "chrome-headless-shell",
+            "pid": 15160,
+            "delta_cpu_s": 0.8906
+          },
+          {
+            "name": "Antigravity",
+            "pid": 14164,
+            "delta_cpu_s": 0.5312
+          }
+        ]
+      },
+      {
+        "checkpoint": "dcp_fresh_140_Unified_V5_rel98_linear_noguard_mp3_pre",
+        "timestamp_utc": "2026-12-04T04:29:02.877616+00:00",
+        "sample_ms": 3457.0,
+        "window_elapsed_s": 1.51,
+        "logical_cores": 12,
+        "background_cpu_s": 10.1406,
+        "background_cpu_pct": 55.97,
+        "total_cpu_load_pct": 52.0,
+        "free_ram_gb": 4.275,
+        "total_ram_gb": 15.784,
+        "python_proc_count": 8,
+        "llama_server_pids": [
+          15760
+        ],
+        "top_background_consumers": [
+          {
+            "name": "llama-server",
+            "pid": 15760,
+            "delta_cpu_s": 9.1562
+          },
+          {
+            "name": "Antigravity",
+            "pid": 15200,
+            "delta_cpu_s": 0.5781
+          },
+          {
+            "name": "Antigravity",
+            "pid": 14164,
+            "delta_cpu_s": 0.2344
+          },
+          {
+            "name": "brave",
+            "pid": 18596,
+            "delta_cpu_s": 0.1094
+          },
+          {
+            "name": "svchost",
+            "pid": 8232,
+            "delta_cpu_s": 0.0312
+          }
+        ]
+      },
+      {
+        "checkpoint": "dcp_fresh_140_StageAware_DCP_V4_then_93d_norekey_mp3_pre",
+        "timestamp_utc": "2026-12-04T04:29:14.161932+00:00",
+        "sample_ms": 3564.02,
+        "window_elapsed_s": 1.511,
+        "logical_cores": 12,
+        "background_cpu_s": 10.6719,
+        "background_cpu_pct": 58.87,
+        "total_cpu_load_pct": 60.0,
+        "free_ram_gb": 4.91,
+        "total_ram_gb": 15.784,
+        "python_proc_count": 8,
+        "llama_server_pids": [
+          15760
+        ],
+        "top_background_consumers": [
+          {
+            "name": "llama-server",
+            "pid": 15760,
+            "delta_cpu_s": 9.3906
+          },
+          {
+            "name": "Antigravity",
+            "pid": 15200,
+            "delta_cpu_s": 0.8281
+          },
+          {
+            "name": "Antigravity",
+            "pid": 14164,
+            "delta_cpu_s": 0.2188
+          },
+          {
+            "name": "brave",
+            "pid": 18596,
+            "delta_cpu_s": 0.1094
+          },
+          {
+            "name": "Antigravity",
+            "pid": 10188,
+            "delta_cpu_s": 0.0469
+          }
+        ]
+      },
+      {
+        "checkpoint": "post_runtime",
+        "timestamp_utc": "2026-12-04T04:29:25.136324+00:00",
+        "sample_ms": 3639.63,
+        "window_elapsed_s": 1.5,
+        "logical_cores": 12,
+        "background_cpu_s": 11.0781,
+        "background_cpu_pct": 61.53,
+        "total_cpu_load_pct": 73.0,
+        "free_ram_gb": 4.878,
+        "total_ram_gb": 15.784,
+        "python_proc_count": 8,
+        "llama_server_pids": [
+          15760
+        ],
+        "top_background_consumers": [
+          {
+            "name": "llama-server",
+            "pid": 15760,
+            "delta_cpu_s": 9.125
+          },
+          {
+            "name": "Antigravity",
+            "pid": 15200,
+            "delta_cpu_s": 1.1719
+          },
+          {
+            "name": "Antigravity",
+            "pid": 14164,
+            "delta_cpu_s": 0.2969
+          },
+          {
+            "name": "brave",
+            "pid": 18596,
+            "delta_cpu_s": 0.1562
+          },
+          {
+            "name": "brave",
+            "pid": 3452,
+            "delta_cpu_s": 0.0938
+          }
+        ]
+      }
+    ],
+    "max_background_cpu_pct": 77.96,
+    "mean_background_cpu_pct": 63.48,
+    "ss1_llama_server_detected": true,
+    "idle_host_threshold_pct": 15.0,
+    "idle_host_qualified": false
+  },
+  "workloads": {
+    "AGCI_ALL_240": {
+      "M0_optimized": {
+        "positive_solved": 183,
+        "plans_valid_total": 357,
+        "c_first_mean_expanded": 8.044,
+        "c_continue_mean_expanded": 22.631,
+        "positive_attempt_mean_expanded": 18.639,
+        "wall_mean_ms": 74.819,
+        "wall_p95_ms": 218.141,
+        "wall_mean_ratio_ci95_vs_m0": {
+          "ratio": 1.3049,
+          "ci95_low": 0.6079,
+          "ci95_high": 1.6149,
+          "n_clusters": 17
+        },
+        "wall_p95_ratio_ci95_vs_m0": {
+          "p95_ratio": 0.9221,
+          "ci95_low": 0.6545,
+          "ci95_high": 3.3959,
+          "n_clusters": 17
+        },
+        "policy_telemetry_totals": {
+          "stage_a_calls": 0,
+          "stage_b_calls": 0,
+          "policy_calls_total": 0,
+          "policy_skipped_calls_total": 0,
+          "stage_switch_events": 0,
+          "policy_ms_total": 0.0,
+          "stage_switch_rekey_ms_total": 0.0,
+          "verification_cache_hits": 0,
+          "verification_cache_misses": 0
+        }
+      },
+      "M0_deep": {
+        "positive_solved": 183,
+        "plans_valid_total": 410,
+        "c_first_mean_expanded": 8.607,
+        "c_continue_mean_expanded": 7.519,
+        "positive_attempt_mean_expanded": 14.104,
+        "wall_mean_ms": 58.744,
+        "wall_p95_ms": 196.579,
+        "wall_mean_ratio_ci95_vs_m0": {
+          "ratio": 1.037,
+          "ci95_low": 0.9802,
+          "ci95_high": 1.193,
+          "n_clusters": 17
+        },
+        "wall_p95_ratio_ci95_vs_m0": {
+          "p95_ratio": 0.9243,
+          "ci95_low": 0.8032,
+          "ci95_high": 1.4757,
+          "n_clusters": 17
+        },
+        "policy_telemetry_totals": {
+          "stage_a_calls": 0,
+          "stage_b_calls": 0,
+          "policy_calls_total": 0,
+          "policy_skipped_calls_total": 0,
+          "stage_switch_events": 0,
+          "policy_ms_total": 0.0,
+          "stage_switch_rekey_ms_total": 0.0,
+          "verification_cache_hits": 0,
+          "verification_cache_misses": 0
+        }
+      },
+      "Historical_M4_V5_shipped_mp1": {
+        "positive_solved": 183,
+        "plans_valid_total": 206,
+        "c_first_mean_expanded": 7.607,
+        "c_continue_mean_expanded": 0.0,
+        "positive_attempt_mean_expanded": 7.607,
+        "wall_mean_ms": 31.794,
+        "wall_p95_ms": 81.35,
+        "wall_mean_ratio_ci95_vs_m0": {
+          "ratio": 1.455,
+          "ci95_low": 1.3407,
+          "ci95_high": 1.7499,
+          "n_clusters": 17
+        },
+        "wall_p95_ratio_ci95_vs_m0": {
+          "p95_ratio": 1.3602,
+          "ci95_low": 1.2357,
+          "ci95_high": 1.8223,
+          "n_clusters": 17
+        },
+        "policy_telemetry_totals": {
+          "stage_a_calls": 911,
+          "stage_b_calls": 0,
+          "policy_calls_total": 911,
+          "policy_skipped_calls_total": 41,
+          "stage_switch_events": 0,
+          "policy_ms_total": 165.262,
+          "stage_switch_rekey_ms_total": 0.0,
+          "verification_cache_hits": 0,
+          "verification_cache_misses": 0
+        }
+      },
+      "Frozen_DCP_V4_full151_mp3": {
+        "positive_solved": 183,
+        "plans_valid_total": 410,
+        "c_first_mean_expanded": 6.077,
+        "c_continue_mean_expanded": 7.115,
+        "positive_attempt_mean_expanded": 12.284,
+        "wall_mean_ms": 48.805,
+        "wall_p95_ms": 135.095,
+        "wall_mean_ratio_ci95_vs_m0": {
+          "ratio": 0.8614,
+          "ci95_low": 0.7264,
+          "ci95_high": 1.2846,
+          "n_clusters": 17
+        },
+        "wall_p95_ratio_ci95_vs_m0": {
+          "p95_ratio": 0.6364,
+          "ci95_low": 0.4674,
+          "ci95_high": 1.236,
+          "n_clusters": 17
+        },
+        "policy_telemetry_totals": {
+          "stage_a_calls": 319,
+          "stage_b_calls": 168,
+          "policy_calls_total": 487,
+          "policy_skipped_calls_total": 1057,
+          "stage_switch_events": 0,
+          "policy_ms_total": 465.726,
+          "stage_switch_rekey_ms_total": 0.0,
+          "verification_cache_hits": 0,
+          "verification_cache_misses": 0
+        }
+      },
+      "Unified_V5_161d_linear_mp3": {
+        "positive_solved": 183,
+        "plans_valid_total": 410,
+        "c_first_mean_expanded": 7.699,
+        "c_continue_mean_expanded": 6.24,
+        "positive_attempt_mean_expanded": 12.47,
+        "wall_mean_ms": 52.542,
+        "wall_p95_ms": 194.978,
+        "wall_mean_ratio_ci95_vs_m0": {
+          "ratio": 0.9231,
+          "ci95_low": 0.8206,
+          "ci95_high": 1.1277,
+          "n_clusters": 17
+        },
+        "wall_p95_ratio_ci95_vs_m0": {
+          "p95_ratio": 0.8549,
+          "ci95_low": 0.6136,
+          "ci95_high": 1.2566,
+          "n_clusters": 17
+        },
+        "policy_telemetry_totals": {
+          "stage_a_calls": 206,
+          "stage_b_calls": 67,
+          "policy_calls_total": 273,
+          "policy_skipped_calls_total": 1259,
+          "stage_switch_events": 0,
+          "policy_ms_total": 258.233,
+          "stage_switch_rekey_ms_total": 0.0,
+          "verification_cache_hits": 0,
+          "verification_cache_misses": 0
+        }
+      },
+      "Unified_V5_rel98_linear_noguard_mp3": {
+        "positive_solved": 183,
+        "plans_valid_total": 410,
+        "c_first_mean_expanded": 6.087,
+        "c_continue_mean_expanded": 6.202,
+        "positive_attempt_mean_expanded": 11.776,
+        "wall_mean_ms": 49.705,
+        "wall_p95_ms": 137.013,
+        "wall_mean_ratio_ci95_vs_m0": {
+          "ratio": 0.8764,
+          "ci95_low": 0.8129,
+          "ci95_high": 1.1149,
+          "n_clusters": 17
+        },
+        "wall_p95_ratio_ci95_vs_m0": {
+          "p95_ratio": 0.6405,
+          "ci95_low": 0.5152,
+          "ci95_high": 1.0926,
+          "n_clusters": 17
+        },
+        "policy_telemetry_totals": {
+          "stage_a_calls": 323,
+          "stage_b_calls": 155,
+          "policy_calls_total": 478,
+          "policy_skipped_calls_total": 1026,
+          "stage_switch_events": 0,
+          "policy_ms_total": 567.572,
+          "stage_switch_rekey_ms_total": 0.0,
+          "verification_cache_hits": 0,
+          "verification_cache_misses": 0
+        }
+      },
+      "StageAware_DCP_V4_then_93d_norekey_mp3": {
+        "positive_solved": 183,
+        "plans_valid_total": 410,
+        "c_first_mean_expanded": 6.077,
+        "c_continue_mean_expanded": 7.865,
+        "positive_attempt_mean_expanded": 12.71,
+        "wall_mean_ms": 52.559,
+        "wall_p95_ms": 127.254,
+        "wall_mean_ratio_ci95_vs_m0": {
+          "ratio": 0.9202,
+          "ci95_low": 0.7636,
+          "ci95_high": 1.3752,
+          "n_clusters": 17
+        },
+        "wall_p95_ratio_ci95_vs_m0": {
+          "p95_ratio": 0.6011,
+          "ci95_low": 0.4993,
+          "ci95_high": 2.3299,
+          "n_clusters": 17
+        },
+        "policy_telemetry_totals": {
+          "stage_a_calls": 319,
+          "stage_b_calls": 161,
+          "policy_calls_total": 480,
+          "policy_skipped_calls_total": 1114,
+          "stage_switch_events": 143,
+          "policy_ms_total": 440.907,
+          "stage_switch_rekey_ms_total": 0.0,
+          "verification_cache_hits": 0,
+          "verification_cache_misses": 0
+        }
+      }
+    },
+    "dcp_fresh_140": {
+      "M0_optimized": {
+        "positive_solved": 116,
+        "plans_valid_total": 168,
+        "c_first_mean_expanded": 10.655,
+        "c_continue_mean_expanded": 57.969,
+        "positive_attempt_mean_expanded": 26.922,
+        "wall_mean_ms": 113.156,
+        "wall_p95_ms": 698.945,
+        "wall_mean_ratio_ci95_vs_m0": {
+          "ratio": 1.705,
+          "ci95_low": 0.6836,
+          "ci95_high": 2.2396,
+          "n_clusters": 11
+        },
+        "wall_p95_ratio_ci95_vs_m0": {
+          "p95_ratio": 2.9857,
+          "ci95_low": 0.6849,
+          "ci95_high": 3.3888,
+          "n_clusters": 11
+        },
+        "policy_telemetry_totals": {
+          "stage_a_calls": 0,
+          "stage_b_calls": 0,
+          "policy_calls_total": 0,
+          "policy_skipped_calls_total": 0,
+          "stage_switch_events": 0,
+          "policy_ms_total": 0.0,
+          "stage_switch_rekey_ms_total": 0.0,
+          "verification_cache_hits": 0,
+          "verification_cache_misses": 0
+        }
+      },
+      "M0_deep": {
+        "positive_solved": 116,
+        "plans_valid_total": 200,
+        "c_first_mean_expanded": 10.75,
+        "c_continue_mean_expanded": 8.571,
+        "positive_attempt_mean_expanded": 15.448,
+        "wall_mean_ms": 77.169,
+        "wall_p95_ms": 281.302,
+        "wall_mean_ratio_ci95_vs_m0": {
+          "ratio": 1.1628,
+          "ci95_low": 1.0836,
+          "ci95_high": 1.346,
+          "n_clusters": 11
+        },
+        "wall_p95_ratio_ci95_vs_m0": {
+          "p95_ratio": 1.2017,
+          "ci95_low": 1.0503,
+          "ci95_high": 1.2849,
+          "n_clusters": 11
+        },
+        "policy_telemetry_totals": {
+          "stage_a_calls": 0,
+          "stage_b_calls": 0,
+          "policy_calls_total": 0,
+          "policy_skipped_calls_total": 0,
+          "stage_switch_events": 0,
+          "policy_ms_total": 0.0,
+          "stage_switch_rekey_ms_total": 0.0,
+          "verification_cache_hits": 0,
+          "verification_cache_misses": 0
+        }
+      },
+      "Historical_M4_V5_shipped_mp1": {
+        "positive_solved": 116,
+        "plans_valid_total": 116,
+        "c_first_mean_expanded": 9.181,
+        "c_continue_mean_expanded": 0.0,
+        "positive_attempt_mean_expanded": 9.181,
+        "wall_mean_ms": 24.854,
+        "wall_p95_ms": 62.796,
+        "wall_mean_ratio_ci95_vs_m0": {
+          "ratio": 0.8613,
+          "ci95_low": 0.77,
+          "ci95_high": 1.0878,
+          "n_clusters": 11
+        },
+        "wall_p95_ratio_ci95_vs_m0": {
+          "p95_ratio": 0.8416,
+          "ci95_low": 0.7943,
+          "ci95_high": 1.0499,
+          "n_clusters": 11
+        },
+        "policy_telemetry_totals": {
+          "stage_a_calls": 621,
+          "stage_b_calls": 0,
+          "policy_calls_total": 621,
+          "policy_skipped_calls_total": 37,
+          "stage_switch_events": 0,
+          "policy_ms_total": 72.454,
+          "stage_switch_rekey_ms_total": 0.0,
+          "verification_cache_hits": 0,
+          "verification_cache_misses": 0
+        }
+      },
+      "Frozen_DCP_V4_full151_mp3": {
+        "positive_solved": 116,
+        "plans_valid_total": 200,
+        "c_first_mean_expanded": 6.983,
+        "c_continue_mean_expanded": 5.714,
+        "positive_attempt_mean_expanded": 12.233,
+        "wall_mean_ms": 59.278,
+        "wall_p95_ms": 177.459,
+        "wall_mean_ratio_ci95_vs_m0": {
+          "ratio": 0.8932,
+          "ci95_low": 0.804,
+          "ci95_high": 1.1945,
+          "n_clusters": 11
+        },
+        "wall_p95_ratio_ci95_vs_m0": {
+          "p95_ratio": 0.7581,
+          "ci95_low": 0.6154,
+          "ci95_high": 1.2465,
+          "n_clusters": 11
+        },
+        "policy_telemetry_totals": {
+          "stage_a_calls": 202,
+          "stage_b_calls": 90,
+          "policy_calls_total": 292,
+          "policy_skipped_calls_total": 817,
+          "stage_switch_events": 0,
+          "policy_ms_total": 417.81,
+          "stage_switch_rekey_ms_total": 0.0,
+          "verification_cache_hits": 0,
+          "verification_cache_misses": 0
+        }
+      },
+      "Unified_V5_161d_linear_mp3": {
+        "positive_solved": 116,
+        "plans_valid_total": 200,
+        "c_first_mean_expanded": 9.707,
+        "c_continue_mean_expanded": 6.452,
+        "positive_attempt_mean_expanded": 13.638,
+        "wall_mean_ms": 57.882,
+        "wall_p95_ms": 262.471,
+        "wall_mean_ratio_ci95_vs_m0": {
+          "ratio": 0.8722,
+          "ci95_low": 0.6173,
+          "ci95_high": 0.9829,
+          "n_clusters": 11
+        },
+        "wall_p95_ratio_ci95_vs_m0": {
+          "p95_ratio": 1.1212,
+          "ci95_low": 0.499,
+          "ci95_high": 1.1439,
+          "n_clusters": 11
+        },
+        "policy_telemetry_totals": {
+          "stage_a_calls": 74,
+          "stage_b_calls": 8,
+          "policy_calls_total": 82,
+          "policy_skipped_calls_total": 1086,
+          "stage_switch_events": 0,
+          "policy_ms_total": 83.553,
+          "stage_switch_rekey_ms_total": 0.0,
+          "verification_cache_hits": 0,
+          "verification_cache_misses": 0
+        }
+      },
+      "Unified_V5_rel98_linear_noguard_mp3": {
+        "positive_solved": 116,
+        "plans_valid_total": 200,
+        "c_first_mean_expanded": 7.155,
+        "c_continue_mean_expanded": 5.524,
+        "positive_attempt_mean_expanded": 12.336,
+        "wall_mean_ms": 48.226,
+        "wall_p95_ms": 138.667,
+        "wall_mean_ratio_ci95_vs_m0": {
+          "ratio": 0.7267,
+          "ci95_low": 0.6843,
+          "ci95_high": 0.8556,
+          "n_clusters": 11
+        },
+        "wall_p95_ratio_ci95_vs_m0": {
+          "p95_ratio": 0.5924,
+          "ci95_low": 0.4977,
+          "ci95_high": 0.7742,
+          "n_clusters": 11
+        },
+        "policy_telemetry_totals": {
+          "stage_a_calls": 206,
+          "stage_b_calls": 93,
+          "policy_calls_total": 299,
+          "policy_skipped_calls_total": 811,
+          "stage_switch_events": 1,
+          "policy_ms_total": 605.876,
+          "stage_switch_rekey_ms_total": 0.0,
+          "verification_cache_hits": 0,
+          "verification_cache_misses": 0
+        }
+      },
+      "StageAware_DCP_V4_then_93d_norekey_mp3": {
+        "positive_solved": 116,
+        "plans_valid_total": 200,
+        "c_first_mean_expanded": 6.983,
+        "c_continue_mean_expanded": 5.69,
+        "positive_attempt_mean_expanded": 12.224,
+        "wall_mean_ms": 43.986,
+        "wall_p95_ms": 118.665,
+        "wall_mean_ratio_ci95_vs_m0": {
+          "ratio": 0.6628,
+          "ci95_low": 0.593,
+          "ci95_high": 0.9039,
+          "n_clusters": 11
+        },
+        "wall_p95_ratio_ci95_vs_m0": {
+          "p95_ratio": 0.5069,
+          "ci95_low": 0.4305,
+          "ci95_high": 0.8486,
+          "n_clusters": 11
+        },
+        "policy_telemetry_totals": {
+          "stage_a_calls": 202,
+          "stage_b_calls": 49,
+          "policy_calls_total": 251,
+          "policy_skipped_calls_total": 863,
+          "stage_switch_events": 73,
+          "policy_ms_total": 271.705,
+          "stage_switch_rekey_ms_total": 0.0,
+          "verification_cache_hits": 0,
+          "verification_cache_misses": 0
+        }
+      }
+    }
+  },
+  "host_m4_runtime_verdict": "RUNTIME_NON_INFERIORITY_INCONCLUSIVE",
+  "host_runtime_flags": [
+    "IDLE_HOST_RUNTIME_CONFIRMATION_PENDING"
+  ],
+  "docker_container_qualification": {
+    "docker_daemon_running": false,
+    "verdict": "BLOCKED_DOCKER_ENGINE_NOT_RUNNING",
+    "docker_info_returncode": 1,
+    "docker_info_error": "failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.",
+    "local_images_listed": []
+  },
+  "linux_target_profile_verdict": "TARGET_LINUX_PROFILE_NOT_MEASURED"
+}

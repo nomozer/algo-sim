@@ -104,6 +104,9 @@ export interface HybridPreviewView {
   adapter_version: typeof HYBRID_PREVIEW_ADAPTER | typeof HYBRID_SIMULATION_ADAPTER;
   answers: HybridAnswerView[];
   observations: HybridObservationView[];
+  audience?: "student" | "internal";
+  student_projection_version?: string;
+  answer_disclosure_policy?: string;
   /** Adapter /4 certificates and provenance, never promoted to source givens. */
   sections?: HybridSectionView[];
   /** Mang tiếp `route_d.source_provenance`/`relation_certificates` đã kiểm để Scene3D gắn dữ kiện đề cho với nguồn
@@ -121,11 +124,28 @@ export interface HybridSourceGoalCompletion {
   schema_version: "source-goal-completion/1";
   source_goal_fully_satisfied: false;
   numeric_answer_shown: false;
-  goals: { goal_id: string; function: "cos" | "sin" | "tan" | "cot"; state: "GOAL_VISUALIZATION_READY";
-    numeric_source_goal: "NOT_ANSWERED"; value_defined?: boolean | null }[];
+  goals: { goal_id: string; function: string; state: "GOAL_VISUALIZATION_READY";
+    numeric_source_goal: "NOT_ANSWERED"; value_defined?: boolean | null; source_request?: string }[];
 }
 
 const HAM_LUONG_GIAC: Record<string, string> = { cos: "côsin", sin: "sin", tan: "tang", cot: "côtang" };
+const ASK_GOAL_LABEL: Record<string, string> = {
+  ask_length: "độ dài",
+  ask_distance_point_plane: "khoảng cách",
+  ask_distance_point_line: "khoảng cách",
+  ask_distance_line_plane: "khoảng cách",
+  ask_distance_planes: "khoảng cách",
+  ask_distance_lines: "khoảng cách",
+  ask_angle_line_plane: "góc",
+  ask_angle_lines: "góc",
+  ask_angle_plane_plane: "góc",
+  ask_area: "diện tích",
+  ask_section_area: "diện tích thiết diện",
+  ask_volume: "thể tích",
+  ask_radius: "bán kính",
+  ask_surface_area: "diện tích bề mặt",
+  ask_curved_volume: "thể tích",
+};
 
 /** `null` = hợp lệ (hoặc vắng). Bản ghi tự xưng đã trả lời / đã hiện số, hay sai dạng ⇒ từ chối view. */
 function kiemSourceGoalCompletion(raw: unknown): string | null {
@@ -133,24 +153,35 @@ function kiemSourceGoalCompletion(raw: unknown): string | null {
   if (!laDoiTuong(raw) || raw.schema_version !== "source-goal-completion/1" || raw.source_goal_fully_satisfied !== false
     || raw.numeric_answer_shown !== false || !Array.isArray(raw.goals) || raw.goals.length === 0
     || raw.goals.some((g) => !laDoiTuong(g) || typeof g.goal_id !== "string" || typeof g.function !== "string"
-      || !(g.function in HAM_LUONG_GIAC) || g.state !== "GOAL_VISUALIZATION_READY" || g.numeric_source_goal !== "NOT_ANSWERED"))
+      || (!(g.function in HAM_LUONG_GIAC) && !g.function.startsWith("ask_"))
+      || g.state !== "GOAL_VISUALIZATION_READY" || g.numeric_source_goal !== "NOT_ANSWERED"))
     return "source_goal_completion sai dạng";
   return null;
 }
 
-/** Câu cho học sinh khi đề hỏi giá trị lượng giác của góc: hình dựng góc ấy, không tính hộ giá trị. `null` khi không có. */
+/** Câu cho học sinh khi đề hỏi đại lượng chưa cố định số đo hoặc giá trị lượng giác: dựng và kiểm chứng đối tượng, không bịa giá trị số. `null` khi không có. */
 export function cauMucTieuSoChuaTraLoi(view: HybridPreviewView | null | undefined): string | null {
   const c = view?.source_goal_completion;
   if (!c || c.source_goal_fully_satisfied !== false || !c.goals.length) return null;
-  const ten = [...new Set(c.goals.map((g) => HAM_LUONG_GIAC[g.function]).filter(Boolean))].join(", ");
-  return `Đề hỏi giá trị ${ten} của góc. Hình dưới đây dựng và kiểm chứng đúng góc đó để em quan sát; `
-    + `${BRAND_NAME} không tính hộ giá trị ${ten}.`;
+  const trigNames = [...new Set(c.goals.map((g) => HAM_LUONG_GIAC[g.function]).filter(Boolean))];
+  if (trigNames.length > 0) {
+    const ten = trigNames.join(", ");
+    return `Đề hỏi giá trị ${ten} của góc. Hình dưới đây dựng và kiểm chứng đúng góc đó để em quan sát; `
+      + `${BRAND_NAME} không tính hộ giá trị ${ten}.`;
+  }
+  const askLabels = [...new Set(c.goals.map((g) => ASK_GOAL_LABEL[g.function]).filter(Boolean))];
+  const tenDaiLuong = askLabels.length > 0 ? askLabels.join(", ") : "đại lượng được hỏi";
+  return `Đề chưa ấn định kích thước số cụ thể nên không có đáp số số duy nhất cho ${tenDaiLuong}; hình dưới đây dựng và kiểm chứng đầy đủ đối tượng mục tiêu để em quan sát.`;
 }
 
-/** `route_d.scene_configuration` — hình không duy nhất; chỉ một loại đã có chứng chỉ bất biến ở backend. */
+/** `route_d.scene_configuration` — hình không duy nhất; minh họa được chứng nhận hoặc minh họa dựng hình Simulation-First. */
 export interface HybridSceneConfiguration {
   unique: false;
-  kind: "HEIGHT_INVARIANT_ILLUSTRATIVE" | "SIMILARITY_SCALE_ILLUSTRATIVE" | "TARGET_INVARIANT_ILLUSTRATIVE";
+  kind:
+    | "HEIGHT_INVARIANT_ILLUSTRATIVE"
+    | "SIMILARITY_SCALE_ILLUSTRATIVE"
+    | "TARGET_INVARIANT_ILLUSTRATIVE"
+    | "SIMULATION_FIRST_ILLUSTRATIVE";
   free_parameter: string;
   free_for: string[];
 }
@@ -159,8 +190,9 @@ export interface HybridSceneConfiguration {
 // up to similarity and the scale drawn is an internal construction convention, never a source length.
 // `TARGET_INVARIANT_ILLUSTRATIVE` (run `target-invariant-regular-solid-semantics`): the source does not fix the figure's
 // shape; the asked angle is PROVEN the same for every admissible figure and the drawn one is only an illustration.
+// `SIMULATION_FIRST_ILLUSTRATIVE`: construction is verified on an illustrative configuration without inventing numeric answers.
 const LOAI_CAU_HINH_MINH_HOA = new Set(["HEIGHT_INVARIANT_ILLUSTRATIVE", "SIMILARITY_SCALE_ILLUSTRATIVE",
-  "TARGET_INVARIANT_ILLUSTRATIVE"]);
+  "TARGET_INVARIANT_ILLUSTRATIVE", "SIMULATION_FIRST_ILLUSTRATIVE"]);
 
 /** `null` = hợp lệ (hoặc vắng). Hình không duy nhất mà thiếu nhãn rõ ràng ⇒ từ chối view, không hiển thị như hình duy nhất. */
 function kiemSceneConfiguration(raw: unknown): string | null {
@@ -175,6 +207,9 @@ function kiemSceneConfiguration(raw: unknown): string | null {
 export function cauCauHinhMinhHoa(view: HybridPreviewView | null | undefined): string | null {
   const c = view?.scene_configuration;
   if (!c || c.unique !== false) return null;
+  if (c.kind === "SIMULATION_FIRST_ILLUSTRATIVE") {
+    return "Đề bài chưa ấn định đầy đủ kích thước số hoặc chỉ yêu cầu dựng hình nên hình dưới đây là một cấu hình dựng minh họa hợp lệ thỏa mọi giả thiết; kích thước vẽ không phải dữ kiện cố định của đề và hệ không suy đoán đáp số số.";
+  }
   if (c.kind === "TARGET_INVARIANT_ILLUSTRATIVE") {
     return "Đề không xác định duy nhất hình này nên hình dưới đây chỉ là một hình minh họa: góc đề hỏi đã được chứng "
       + "minh là như nhau trên mọi hình thỏa đề, nhưng hình dạng và độ dài vẽ trên hình không phải dữ kiện của đề.";
@@ -811,44 +846,54 @@ export function dungHybridView(routeD: unknown, scene: Scene3D): { view: HybridP
   }
   const donVi = scene.length_unit?.symbol ?? null;
 
+  const isStudentProjected =
+    routeD.audience === "student" || routeD.student_projection_version === "student-construction-bundle/1";
   const answers: HybridAnswerView[] = [];
   const ans = routeD.answers ?? {};
   const exact = routeD.answer_exact ?? {};
   const outPolicy = laDoiTuong(routeD.output_policy) ? routeD.output_policy : null;
   if (!laDoiTuong(ans) || !laDoiTuong(exact)) return { reason: "answers/answer_exact sai dạng" };
-  if (v4 && JSON.stringify(Object.keys(ans).sort()) !== JSON.stringify(Object.keys(exact).sort())) return { reason: "answers/answer_exact lệch" };
-  for (const [k, sym] of Object.entries(ans)) {
-    const ex = exact[k];
-    if (typeof sym !== "string" || !sym.trim() || !laDoiTuong(ex)) return { reason: `đáp số ${k} thiếu dạng chính xác` };
-    const dim = ex.dim;
-    if (ex.unit != null && typeof ex.unit !== "string") return { reason: `đáp số ${k}: đơn vị sai dạng` };
-    const unit: string | null = ex.unit ?? null;
-    if (typeof dim !== "number" || !Number.isInteger(dim) || dim < 0) return { reason: `đáp số ${k}: bậc không hợp lệ` };
-    if (dim > 0 ? unit !== donVi || donVi == null : unit !== null && unit !== donVi) {
-      return { reason: `đáp số ${k}: đơn vị lệch length_unit` };
+  if (isStudentProjected) {
+    if (Object.keys(ans).length > 0 || Object.keys(exact).length > 0) {
+      return { reason: "phản hồi học sinh mang đáp số bị cấm" };
     }
-    const qid = `kq_${k}`;
-    const giaTri = giaTriCanh(scene, qid);
-    // Hình dựng ở a = 1 ⇒ giá trị trên cảnh = hệ số. Lệch ⇒ đáp số không thuộc cảnh này.
-    if (giaTri == null || giaTri !== gon(ex.coef)) return { reason: `đáp số ${k} không khớp đại lượng ${qid} của cảnh` };
-    const pol =
-      (laDoiTuong(ex.output_policy) ? ex.output_policy : null)
-      ?? (outPolicy && laDoiTuong(outPolicy[k]) ? outPolicy[k] : null);
-    const rawExactSym =
-      pol && typeof pol.exact_answer === "string" && pol.exact_answer.trim()
-        ? pol.exact_answer.trim()
-        : pol && typeof pol.exact_symbolic === "string" && pol.exact_symbolic.trim()
-          ? pol.exact_symbolic.trim()
-          : undefined;
-    const exactSym = rawExactSym && rawExactSym !== sym.trim() ? rawExactSym : undefined;
-    answers.push({
-      quantity_id: qid,
-      coefficient: giaTri,
-      symbolic: sym,
-      ...(exactSym ? { exact_symbolic: exactSym } : {}),
-      dim,
-      unit,
-    });
+  } else {
+    if (v4 && JSON.stringify(Object.keys(ans).sort()) !== JSON.stringify(Object.keys(exact).sort())) {
+      return { reason: "answers/answer_exact lệch" };
+    }
+    for (const [k, sym] of Object.entries(ans)) {
+      const ex = exact[k];
+      if (typeof sym !== "string" || !sym.trim() || !laDoiTuong(ex)) return { reason: `đáp số ${k} thiếu dạng chính xác` };
+      const dim = ex.dim;
+      if (ex.unit != null && typeof ex.unit !== "string") return { reason: `đáp số ${k}: đơn vị sai dạng` };
+      const unit: string | null = ex.unit ?? null;
+      if (typeof dim !== "number" || !Number.isInteger(dim) || dim < 0) return { reason: `đáp số ${k}: bậc không hợp lệ` };
+      if (dim > 0 ? unit !== donVi || donVi == null : unit !== null && unit !== donVi) {
+        return { reason: `đáp số ${k}: đơn vị lệch length_unit` };
+      }
+      const qid = `kq_${k}`;
+      const giaTri = giaTriCanh(scene, qid);
+      // Hình dựng ở a = 1 ⇒ giá trị trên cảnh = hệ số. Lệch ⇒ đáp số không thuộc cảnh này.
+      if (giaTri == null || giaTri !== gon(ex.coef)) return { reason: `đáp số ${k} không khớp đại lượng ${qid} của cảnh` };
+      const pol =
+        (laDoiTuong(ex.output_policy) ? ex.output_policy : null)
+        ?? (outPolicy && laDoiTuong(outPolicy[k]) ? outPolicy[k] : null);
+      const rawExactSym =
+        pol && typeof pol.exact_answer === "string" && pol.exact_answer.trim()
+          ? pol.exact_answer.trim()
+          : pol && typeof pol.exact_symbolic === "string" && pol.exact_symbolic.trim()
+            ? pol.exact_symbolic.trim()
+            : undefined;
+      const exactSym = rawExactSym && rawExactSym !== sym.trim() ? rawExactSym : undefined;
+      answers.push({
+        quantity_id: qid,
+        coefficient: giaTri,
+        symbolic: sym,
+        ...(exactSym ? { exact_symbolic: exactSym } : {}),
+        dim,
+        unit,
+      });
+    }
   }
 
   const planner = routeD.planner;
@@ -881,6 +926,13 @@ export function dungHybridView(routeD: unknown, scene: Scene3D): { view: HybridP
     }
   }
   return { view: { adapter_version: v4 ? HYBRID_SIMULATION_ADAPTER : HYBRID_PREVIEW_ADAPTER, answers, observations,
+    ...(isStudentProjected ? {
+      audience: "student" as const,
+      ...(typeof routeD.student_projection_version === "string"
+        ? { student_projection_version: routeD.student_projection_version } : {}),
+      ...(typeof routeD.answer_disclosure_policy === "string"
+        ? { answer_disclosure_policy: routeD.answer_disclosure_policy } : {}),
+    } : {}),
     ...(v4 ? { sections: structuredClone(routeD.sections) as HybridSectionView[] } : {}),
     ...(v4 && routeD.source_provenance !== undefined
       ? { source_provenance: structuredClone(routeD.source_provenance) as HybridSourceProvenanceEntry[] } : {}),
@@ -956,6 +1008,10 @@ export function kiemHybridView(view: unknown, scene: Scene3D | undefined): strin
     if (sgcError) return sgcError;
   }
   if (!Array.isArray(view.answers) || !Array.isArray(view.observations)) return "hybrid_preview sai dạng";
+  if ((view.audience === "student" || view.student_projection_version === "student-construction-bundle/1")
+    && view.answers.length > 0) {
+    return "view học sinh không được mang đáp số";
+  }
   const daCo = new Set<string>();
   for (const a of view.answers) {
     // Cùng ràng buộc như lúc dựng (`dungHybridView`): không tin một view tự đến (review của run, M3).

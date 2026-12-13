@@ -476,6 +476,7 @@ def test_model1_semantic_fingerprint_invalidates_local_caches_without_bumping_co
         "local_slm_extractor.py",
         "compositional_clause_analysis.py",
         "adaptive_input_router.py",
+        "__effective_semantic_config__",
     }
     fp1 = compute_model1_semantic_fingerprint()
     assert len(fp1) == 64

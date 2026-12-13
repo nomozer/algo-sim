@@ -1,0 +1,213 @@
+{
+  "schema_version": "model2-representation-ablation/2",
+  "generated_at_utc": "2026-12-02T05:06:54.156017+00:00",
+  "production_v1_schema_preserved_86d": true,
+  "v1_operator_contract_hash": "a6dd514b48a50638",
+  "v2_feature_schema": "construction-policy-features/2",
+  "v2_full_dim": 133,
+  "v2_operator_contract_hash": "be5d09cbf387319c",
+  "v2_compact_dim": 130,
+  "compact_selection_on_dev_v6": {
+    "base_v2_dims": 104,
+    "zero_variance_deltas_dropped": [
+      "g3_top_pending_exact_match",
+      "g3_inputs_share_derived_parent"
+    ],
+    "redundant_deltas_dropped": [
+      {
+        "dropped": "g1_apex_base_bridge_binding",
+        "kept": "g1_all_inputs_goal_operand",
+        "abs_r": 0.9525
+      }
+    ],
+    "kept_delta_names": [
+      "g1_all_inputs_goal_operand",
+      "g1_cand_rel_overlaps_unmet_goal",
+      "g1_inputs_on_target_plane_frac",
+      "g1_inputs_on_target_line_frac",
+      "g1_inputs_already_perp_goal",
+      "g2_bound_inputs_perp_degree",
+      "g2_bound_inputs_incidence_degree",
+      "g2_inputs_pairwise_related",
+      "g2_inputs_canonical_use_count",
+      "g2_novel_rel_for_inputs",
+      "g2_same_op_sibling_count",
+      "g2_bound_inputs_rel_degree",
+      "g2_slot0_rel_deg_diff",
+      "g2_slot0_perp_deg_diff",
+      "g2_slot0_perp_lp_diff",
+      "g2_slot0_on_plane_diff",
+      "g3_inputs_max_birth_depth",
+      "g3_inputs_mean_birth_depth",
+      "g3_canonical_input_tuple_unseen",
+      "g3_slot0_birth_depth_diff",
+      "g4_op_estimated_cost_norm",
+      "g4_aux_budget_impact",
+      "g4_remaining_depth_frac",
+      "g4_uniform_sibling_prior",
+      "g4_shared_unmet_goals_count",
+      "g4_unmet_goals_ratio"
+    ],
+    "compact_total_dim": 130
+  },
+  "feature_manifest_133_summary": {
+    "total": 133,
+    "all_pre_execution": true,
+    "all_vertex_label_invariant": true,
+    "groups": {
+      "v2_op_onehot": 33,
+      "v2_cat_onehot": 7,
+      "v2_goal_onehot": 30,
+      "v2_cand_scalars": 9,
+      "v2_state_scalars": 7,
+      "v2_witness_rel": 18,
+      "G1_goal_conditioned": 6,
+      "G2_structural_topology": 11,
+      "G3_dag_dependency": 6,
+      "G4_cost_and_multigoal": 6
+    }
+  },
+  "collision_audits": {
+    "historical_verified_corrections_replay": {
+      "total_vc79_rows": 79,
+      "replayed_exact_groups": 57,
+      "v1_86d_parity_ok": 146,
+      "v1_86d_parity_mismatch": 35,
+      "v1_86d_collisions": {
+        "dim": 86,
+        "rankable_groups": 57,
+        "within_state_exact_collision_pairs": 58,
+        "within_state_outcome_conflict_pairs": 13,
+        "within_state_colliding_groups": 13,
+        "within_state_outcome_conflict_groups": 7,
+        "bayes_optimal_top1_ceiling": 0.9211,
+        "deterministic_first_top1": 0.2632
+      },
+      "v2_base_104d_collisions": {
+        "dim": 104,
+        "rankable_groups": 57,
+        "within_state_exact_collision_pairs": 58,
+        "within_state_outcome_conflict_pairs": 13,
+        "within_state_colliding_groups": 13,
+        "within_state_outcome_conflict_groups": 7,
+        "bayes_optimal_top1_ceiling": 0.9211,
+        "deterministic_first_top1": 0.2632
+      },
+      "v2_full_133d_collisions": {
+        "dim": 133,
+        "rankable_groups": 57,
+        "within_state_exact_collision_pairs": 27,
+        "within_state_outcome_conflict_pairs": 2,
+        "within_state_colliding_groups": 10,
+        "within_state_outcome_conflict_groups": 2,
+        "bayes_optimal_top1_ceiling": 0.9825,
+        "deterministic_first_top1": 0.2632
+      }
+    },
+    "dev_v6_collision_ablation": {
+      "V2_Base_104": {
+        "dim": 104,
+        "rankable_groups": 57,
+        "within_state_exact_collision_pairs": 58,
+        "within_state_outcome_conflict_pairs": 0,
+        "within_state_colliding_groups": 27,
+        "within_state_outcome_conflict_groups": 0,
+        "bayes_optimal_top1_ceiling": 1.0,
+        "deterministic_first_top1": 1.0
+      },
+      "V2_plus_G1_110": {
+        "dim": 110,
+        "rankable_groups": 57,
+        "within_state_exact_collision_pairs": 58,
+        "within_state_outcome_conflict_pairs": 0,
+        "within_state_colliding_groups": 27,
+        "within_state_outcome_conflict_groups": 0,
+        "bayes_optimal_top1_ceiling": 1.0,
+        "deterministic_first_top1": 1.0
+      },
+      "V2_plus_G2_115": {
+        "dim": 115,
+        "rankable_groups": 57,
+        "within_state_exact_collision_pairs": 48,
+        "within_state_outcome_conflict_pairs": 0,
+        "within_state_colliding_groups": 20,
+        "within_state_outcome_conflict_groups": 0,
+        "bayes_optimal_top1_ceiling": 1.0,
+        "deterministic_first_top1": 1.0
+      },
+      "V2_plus_G1_G2_121": {
+        "dim": 121,
+        "rankable_groups": 57,
+        "within_state_exact_collision_pairs": 48,
+        "within_state_outcome_conflict_pairs": 0,
+        "within_state_colliding_groups": 20,
+        "within_state_outcome_conflict_groups": 0,
+        "bayes_optimal_top1_ceiling": 1.0,
+        "deterministic_first_top1": 1.0
+      },
+      "V2_Full_133": {
+        "dim": 133,
+        "rankable_groups": 57,
+        "within_state_exact_collision_pairs": 48,
+        "within_state_outcome_conflict_pairs": 0,
+        "within_state_colliding_groups": 20,
+        "within_state_outcome_conflict_groups": 0,
+        "bayes_optimal_top1_ceiling": 1.0,
+        "deterministic_first_top1": 1.0
+      }
+    }
+  },
+  "representation_offline_comparison_eval_v6": {
+    "M0_list_order": {
+      "rankable_groups": 48,
+      "top1_rate": 1.0,
+      "top1_shortest_rate": 1.0,
+      "top2_recall": 1.0,
+      "mrr": 1.0,
+      "ndcg": 1.0,
+      "invalid_first_rate": 0.0,
+      "mean_pref_neg_margin": 1.2083
+    },
+    "V2_Full_133_Linear": {
+      "rankable_groups": 48,
+      "top1_rate": 1.0,
+      "top1_shortest_rate": 1.0,
+      "top2_recall": 1.0,
+      "mrr": 1.0,
+      "ndcg": 1.0,
+      "invalid_first_rate": 0.0,
+      "mean_pref_neg_margin": 10.8196
+    },
+    "V2_Compact_Linear_V6": {
+      "rankable_groups": 48,
+      "top1_rate": 1.0,
+      "top1_shortest_rate": 1.0,
+      "top2_recall": 1.0,
+      "mrr": 1.0,
+      "ndcg": 1.0,
+      "invalid_first_rate": 0.0,
+      "mean_pref_neg_margin": 10.7716
+    },
+    "V2_Compact_MLP16": {
+      "rankable_groups": 48,
+      "top1_rate": 1.0,
+      "top1_shortest_rate": 1.0,
+      "top2_recall": 1.0,
+      "mrr": 1.0,
+      "ndcg": 1.0,
+      "invalid_first_rate": 0.0,
+      "mean_pref_neg_margin": 7.5714
+    }
+  },
+  "invariance_and_fast_parity_audit": {
+    "vertex_renaming_pairs_checked": 12,
+    "vertex_renaming_max_abs_diff": 0.0,
+    "exact_label_invariance_passed": true,
+    "zero_post_execution_leakage": true,
+    "leaked_feature_names": [],
+    "fused_sparse_max_abs_diff": 4.440892098500626e-15,
+    "fused_sparse_parity_passed": true,
+    "trajectory_and_plan_parity": "12/12",
+    "all_trajectories_matched": true
+  }
+}

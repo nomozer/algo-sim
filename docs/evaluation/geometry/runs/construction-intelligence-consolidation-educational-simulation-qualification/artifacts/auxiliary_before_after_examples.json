@@ -1,0 +1,655 @@
+{
+  "before_after_pairs": [
+    {
+      "key": "ENT_CYLINDER_NAMED__plan1",
+      "before": {
+        "case_id": "ENT_CYLINDER_NAMED",
+        "stratum": "ss1_compat",
+        "plan_rank": 1,
+        "method_label": "Suy luận trực tiếp từ giả thiết",
+        "proof_aux_ids": [],
+        "suppressed_redundant_auxiliary_ids": [],
+        "scene_object_ids": [
+          "O",
+          "O'",
+          "csolid_main",
+          "kq_goal"
+        ],
+        "scene_aux_object_ids": [],
+        "presentation_steps_count": 2,
+        "render_events_count": 2,
+        "learner_texts": [
+          "Khởi tạo các đối tượng hình học ban đầu từ giả thiết đã kiểm chứng của đề bài.",
+          "Xác nhận kích thước hình học của khối tròn xoay để tính đại lượng mục tiêu."
+        ],
+        "goal_answers_count_internal": 1,
+        "student_leak_count": 0
+      },
+      "after": {
+        "case_id": "ENT_CYLINDER_NAMED",
+        "stratum": "ss1_compat",
+        "plan_rank": 1,
+        "method_label": "Suy luận trực tiếp từ giả thiết",
+        "proof_aux_ids": [],
+        "suppressed_redundant_auxiliary_ids": [],
+        "scene_object_ids": [
+          "O",
+          "O'",
+          "csolid_main",
+          "kq_goal"
+        ],
+        "scene_aux_object_ids": [],
+        "presentation_steps_count": 2,
+        "render_events_count": 2,
+        "learner_texts": [
+          "Khởi tạo các đối tượng hình học ban đầu từ giả thiết đã kiểm chứng của đề bài.",
+          "Quan sát kích thước hình học của khối tròn xoay trên mô hình để tự suy luận đại lượng mục tiêu."
+        ],
+        "goal_answers_count_internal": 1,
+        "student_leak_count": 0
+      }
+    },
+    {
+      "key": "ENT_OBLIQUE_PRISM__plan2",
+      "before": {
+        "case_id": "ENT_OBLIQUE_PRISM",
+        "stratum": "ss1_compat",
+        "plan_rank": 2,
+        "method_label": "Hình chiếu qua mặt phẳng phụ & chứng nhận vuông góc",
+        "proof_aux_ids": [
+          "ln_A'_M",
+          "seg_A'_M"
+        ],
+        "suppressed_redundant_auxiliary_ids": [],
+        "scene_object_ids": [
+          "A",
+          "A'",
+          "B",
+          "B'",
+          "C",
+          "C'",
+          "solid_main",
+          "ln_A_B",
+          "day_ABC",
+          "H",
+          "seg_A'_M",
+          "ln_A'_M",
+          "kq_goal"
+        ],
+        "scene_aux_object_ids": [
+          "seg_A'_M",
+          "ln_A'_M"
+        ],
+        "presentation_steps_count": 5,
+        "render_events_count": 5,
+        "learner_texts": [
+          "Khởi tạo các đối tượng hình học ban đầu từ giả thiết đã kiểm chứng của đề bài.",
+          "Lấy H là trung điểm của đoạn AB, làm yếu tố tựa để hạ hình chiếu vuông góc ở bước tiếp theo.",
+          "Từ A' hạ đường vuông góc tới đường thẳng AB, xác định hình chiếu H và đoạn vuông góc A'H, làm yếu tố tựa để hạ hình chiếu vuông góc ở bước tiếp theo.",
+          "Chứng nhận điểm H đã có chính là hình chiếu vuông góc của A' lên đáy (ABC), cho đoạn vuông góc A'H để xác định chiều cao và tính thể tích khối đa diện.",
+          "Hoàn tất đối tượng và đại lượng hình học cần khảo sát theo mục tiêu của đề bài."
+        ],
+        "goal_answers_count_internal": 1,
+        "student_leak_count": 0
+      },
+      "after": {
+        "case_id": "ENT_OBLIQUE_PRISM",
+        "stratum": "ss1_compat",
+        "plan_rank": 2,
+        "method_label": "Hình chiếu qua mặt phẳng phụ & chứng nhận vuông góc",
+        "proof_aux_ids": [
+          "ln_A'_M",
+          "seg_A'_M"
+        ],
+        "suppressed_redundant_auxiliary_ids": [],
+        "scene_object_ids": [
+          "A",
+          "A'",
+          "B",
+          "B'",
+          "C",
+          "C'",
+          "solid_main",
+          "ln_A_B",
+          "day_ABC",
+          "H",
+          "seg_A'_M",
+          "ln_A'_M",
+          "kq_goal"
+        ],
+        "scene_aux_object_ids": [
+          "seg_A'_M",
+          "ln_A'_M"
+        ],
+        "presentation_steps_count": 5,
+        "render_events_count": 5,
+        "learner_texts": [
+          "Khởi tạo các đối tượng hình học ban đầu từ giả thiết đã kiểm chứng của đề bài.",
+          "Lấy H là trung điểm của đoạn AB, làm yếu tố tựa để hạ hình chiếu vuông góc ở bước tiếp theo.",
+          "Từ A' hạ đường vuông góc tới đường thẳng AB, xác định hình chiếu H và đoạn vuông góc A'H, làm yếu tố tựa để hạ hình chiếu vuông góc ở bước tiếp theo.",
+          "Chứng nhận điểm H đã có chính là hình chiếu vuông góc của A' lên đáy (ABC), cho đoạn vuông góc A'H để xác định chiều cao và tính thể tích khối đa diện.",
+          "Quan sát phần đáy và đường cao tương ứng của khối đa diện đã dựng để tự suy luận thể tích."
+        ],
+        "goal_answers_count_internal": 1,
+        "student_leak_count": 0
+      }
+    },
+    {
+      "key": "GOAL_ANGLE_TRIG_COS__plan1",
+      "before": {
+        "case_id": "GOAL_ANGLE_TRIG_COS",
+        "stratum": "ss1_probe",
+        "plan_rank": 1,
+        "method_label": "Góc phẳng nhị diện tại giao tuyến",
+        "proof_aux_ids": [
+          "pl_dihedral",
+          "ray_p1",
+          "ray_p2"
+        ],
+        "suppressed_redundant_auxiliary_ids": [],
+        "scene_object_ids": [
+          "A",
+          "B",
+          "C",
+          "S",
+          "solid_main",
+          "ln_B_C",
+          "day_ABC",
+          "mat_SBC",
+          "ray_p1",
+          "ray_p2",
+          "pl_dihedral",
+          "kq_goal"
+        ],
+        "scene_aux_object_ids": [
+          "ray_p1",
+          "ray_p2",
+          "pl_dihedral"
+        ],
+        "presentation_steps_count": 3,
+        "render_events_count": 3,
+        "learner_texts": [
+          "Khởi tạo các đối tượng hình học ban đầu từ giả thiết đã kiểm chứng của đề bài.",
+          "Dựng tia d và mặt phẳng góc nhị diện d′ từ hai tia trong (SBC) và (ABC) cùng vuông góc với giao tuyến BC để xác định góc phẳng nhị diện.",
+          "Dựng cặp tia xác định góc nhị diện mục tiêu giữa hai mặt phẳng để học sinh tự quan sát và suy luận."
+        ],
+        "goal_answers_count_internal": 1,
+        "student_leak_count": 0
+      },
+      "after": {
+        "case_id": "GOAL_ANGLE_TRIG_COS",
+        "stratum": "ss1_probe",
+        "plan_rank": 1,
+        "method_label": "Góc phẳng nhị diện tại giao tuyến",
+        "proof_aux_ids": [
+          "pl_dihedral",
+          "ray_p1",
+          "ray_p2"
+        ],
+        "suppressed_redundant_auxiliary_ids": [],
+        "scene_object_ids": [
+          "A",
+          "B",
+          "C",
+          "S",
+          "solid_main",
+          "ln_B_C",
+          "day_ABC",
+          "mat_SBC",
+          "ray_p1",
+          "ray_p2",
+          "pl_dihedral",
+          "kq_goal"
+        ],
+        "scene_aux_object_ids": [
+          "ray_p1",
+          "ray_p2",
+          "pl_dihedral"
+        ],
+        "presentation_steps_count": 3,
+        "render_events_count": 3,
+        "learner_texts": [
+          "Khởi tạo các đối tượng hình học ban đầu từ giả thiết đã kiểm chứng của đề bài.",
+          "Dựng tia d và mặt phẳng góc nhị diện d′ từ hai tia trong (SBC) và (ABC) cùng vuông góc với giao tuyến BC để xác định góc phẳng nhị diện.",
+          "Quan sát hai mặt phẳng và cặp tia vuông góc giao tuyến để tự xác định góc nhị diện mục tiêu."
+        ],
+        "goal_answers_count_internal": 1,
+        "student_leak_count": 0
+      }
+    },
+    {
+      "key": "P75_06_skew_cuboid__plan1",
+      "before": {
+        "case_id": "P75_06_skew_cuboid",
+        "stratum": "prospective_75",
+        "plan_rank": 1,
+        "method_label": "Đoạn vuông góc chung trực tiếp",
+        "proof_aux_ids": [
+          "P1_perp",
+          "P2_perp",
+          "ln_common_perp",
+          "seg_common_perp"
+        ],
+        "suppressed_redundant_auxiliary_ids": [],
+        "scene_object_ids": [
+          "M",
+          "M'",
+          "N",
+          "N'",
+          "P",
+          "P'",
+          "Q",
+          "Q'",
+          "solid_main",
+          "dt_target_1",
+          "dt_target_2",
+          "P1_perp",
+          "P2_perp",
+          "seg_common_perp",
+          "ln_common_perp",
+          "kq_goal"
+        ],
+        "scene_aux_object_ids": [
+          "P1_perp",
+          "P2_perp",
+          "seg_common_perp",
+          "ln_common_perp"
+        ],
+        "presentation_steps_count": 7,
+        "render_events_count": 7,
+        "learner_texts": [
+          "Khởi tạo các đối tượng hình học ban đầu từ giả thiết đã kiểm chứng của đề bài.",
+          "Dựng đường thẳng M'N đi qua hai điểm phân biệt M' và N để xác định khoảng cách giữa hai đường thẳng chéo nhau.",
+          "Dựng đường thẳng N'P đi qua hai điểm phân biệt N' và P để xác định khoảng cách giữa hai đường thẳng chéo nhau.",
+          "Xác định hai đường thẳng chéo nhau M'N và N'P (không đồng phẳng), do đó tồn tại duy nhất đoạn vuông góc chung.",
+          "Dựng hai chân đường vuông góc chung P1 ∈ M'N và P2 ∈ N'P thỏa điều kiện trực giao.",
+          "Nối đoạn vuông góc chung P1P2 và chứng minh P1P2 ⟂ M'N, P1P2 ⟂ N'P để xác định khoảng cách chéo nhau.",
+          "Hoàn tất đối tượng và đại lượng hình học cần khảo sát theo mục tiêu của đề bài."
+        ],
+        "goal_answers_count_internal": 1,
+        "student_leak_count": 0
+      },
+      "after": {
+        "case_id": "P75_06_skew_cuboid",
+        "stratum": "prospective_75",
+        "plan_rank": 1,
+        "method_label": "Đoạn vuông góc chung trực tiếp",
+        "proof_aux_ids": [
+          "P1_perp",
+          "P2_perp",
+          "ln_common_perp",
+          "seg_common_perp"
+        ],
+        "suppressed_redundant_auxiliary_ids": [
+          "ln_common_perp"
+        ],
+        "scene_object_ids": [
+          "M",
+          "M'",
+          "N",
+          "N'",
+          "P",
+          "P'",
+          "Q",
+          "Q'",
+          "solid_main",
+          "dt_target_1",
+          "dt_target_2",
+          "P1_perp",
+          "P2_perp",
+          "seg_common_perp",
+          "kq_goal"
+        ],
+        "scene_aux_object_ids": [
+          "P1_perp",
+          "P2_perp",
+          "seg_common_perp"
+        ],
+        "presentation_steps_count": 7,
+        "render_events_count": 7,
+        "learner_texts": [
+          "Khởi tạo các đối tượng hình học ban đầu từ giả thiết đã kiểm chứng của đề bài.",
+          "Dựng đường thẳng M'N đi qua hai điểm phân biệt M' và N để xác định khoảng cách giữa hai đường thẳng chéo nhau.",
+          "Dựng đường thẳng N'P đi qua hai điểm phân biệt N' và P để xác định khoảng cách giữa hai đường thẳng chéo nhau.",
+          "Xác định hai đường thẳng chéo nhau M'N và N'P (không đồng phẳng), do đó tồn tại duy nhất đoạn vuông góc chung.",
+          "Dựng hai chân đường vuông góc chung P1 ∈ M'N và P2 ∈ N'P thỏa điều kiện trực giao.",
+          "Nối đoạn vuông góc chung P1P2 và chứng minh P1P2 ⟂ M'N, P1P2 ⟂ N'P để xác định khoảng cách chéo nhau.",
+          "Quan sát hai đường thẳng chéo nhau và yếu tố vuông góc đại diện khoảng cách giữa chúng trên mô hình."
+        ],
+        "goal_answers_count_internal": 1,
+        "student_leak_count": 0
+      }
+    },
+    {
+      "key": "P75_18_dih_regtri_prism__plan3",
+      "before": {
+        "case_id": "P75_18_dih_regtri_prism",
+        "stratum": "prospective_75",
+        "plan_rank": 3,
+        "method_label": "Hạ đường cao tới giao tuyến & dựng góc nhị diện qua MH",
+        "proof_aux_ids": [
+          "M_M'_edge",
+          "ln_M'_M_edge",
+          "pl_orth_MM'M_M'_edge",
+          "ray_p2",
+          "seg_M'_M_edge"
+        ],
+        "suppressed_redundant_auxiliary_ids": [],
+        "scene_object_ids": [
+          "M",
+          "M'",
+          "N",
+          "N'",
+          "P",
+          "P'",
+          "solid_main",
+          "ln_N_P",
+          "day_MNP",
+          "mp_target_1",
+          "M_M'_edge",
+          "seg_M'_M_edge",
+          "ln_M'_M_edge",
+          "pl_orth_MM'M_M'_edge",
+          "ray_p2",
+          "kq_goal"
+        ],
+        "scene_aux_object_ids": [
+          "M_M'_edge",
+          "seg_M'_M_edge",
+          "ln_M'_M_edge",
+          "pl_orth_MM'M_M'_edge",
+          "ray_p2"
+        ],
+        "presentation_steps_count": 6,
+        "render_events_count": 6,
+        "learner_texts": [
+          "Khởi tạo các đối tượng hình học ban đầu từ giả thiết đã kiểm chứng của đề bài.",
+          "Xác định mặt phẳng (M'NP) đi qua ba điểm không thẳng hàng M', N, P, làm cơ sở dựng góc phẳng nhị diện tại giao tuyến.",
+          "Từ M' hạ đường vuông góc tới đường thẳng NP, xác định hình chiếu H và đoạn vuông góc M'H để xác định mặt phẳng phụ phục vụ phép dựng tiếp theo.",
+          "Xác định mặt phẳng (MM'H) đi qua ba điểm không thẳng hàng M, M', H, làm cơ sở dựng góc phẳng nhị diện tại giao tuyến.",
+          "Tại điểm H thuộc giao tuyến NP, dựng MH (hai tia cùng vuông góc với NP trong (M'NP) và (MNP)) để xác định góc phẳng nhị diện.",
+          "Dựng cặp tia xác định góc nhị diện mục tiêu giữa hai mặt phẳng để học sinh tự quan sát và suy luận."
+        ],
+        "goal_answers_count_internal": 1,
+        "student_leak_count": 0
+      },
+      "after": {
+        "case_id": "P75_18_dih_regtri_prism",
+        "stratum": "prospective_75",
+        "plan_rank": 3,
+        "method_label": "Hạ đường cao tới giao tuyến & dựng góc nhị diện qua MH",
+        "proof_aux_ids": [
+          "M_M'_edge",
+          "ln_M'_M_edge",
+          "pl_orth_MM'M_M'_edge",
+          "ray_p2",
+          "seg_M'_M_edge"
+        ],
+        "suppressed_redundant_auxiliary_ids": [],
+        "scene_object_ids": [
+          "M",
+          "M'",
+          "N",
+          "N'",
+          "P",
+          "P'",
+          "solid_main",
+          "ln_N_P",
+          "day_MNP",
+          "mp_target_1",
+          "M_M'_edge",
+          "seg_M'_M_edge",
+          "ln_M'_M_edge",
+          "pl_orth_MM'M_M'_edge",
+          "ray_p2",
+          "kq_goal"
+        ],
+        "scene_aux_object_ids": [
+          "M_M'_edge",
+          "seg_M'_M_edge",
+          "ln_M'_M_edge",
+          "pl_orth_MM'M_M'_edge",
+          "ray_p2"
+        ],
+        "presentation_steps_count": 6,
+        "render_events_count": 6,
+        "learner_texts": [
+          "Khởi tạo các đối tượng hình học ban đầu từ giả thiết đã kiểm chứng của đề bài.",
+          "Xác định mặt phẳng (M'NP) đi qua ba điểm không thẳng hàng M', N, P, làm cơ sở dựng góc phẳng nhị diện tại giao tuyến.",
+          "Từ M' hạ đường vuông góc tới đường thẳng NP, xác định hình chiếu H và đoạn vuông góc M'H để xác định mặt phẳng phụ phục vụ phép dựng tiếp theo.",
+          "Xác định mặt phẳng (MM'H) đi qua ba điểm không thẳng hàng M, M', H, làm cơ sở dựng góc phẳng nhị diện tại giao tuyến.",
+          "Tại điểm H thuộc giao tuyến NP, dựng MH (hai tia cùng vuông góc với NP trong (M'NP) và (MNP)) để xác định góc phẳng nhị diện.",
+          "Quan sát hai mặt phẳng và cặp tia vuông góc giao tuyến để tự xác định góc nhị diện mục tiêu."
+        ],
+        "goal_answers_count_internal": 1,
+        "student_leak_count": 0
+      }
+    },
+    {
+      "key": "P75_33_proj_rtri_foot__plan3",
+      "before": {
+        "case_id": "P75_33_proj_rtri_foot",
+        "stratum": "prospective_75",
+        "plan_rank": 3,
+        "method_label": "Chứng minh FG ⟂ (WEF) qua JO, EF",
+        "proof_aux_ids": [
+          "O_J_day_EFG",
+          "ln_J_O",
+          "seg_J_O"
+        ],
+        "suppressed_redundant_auxiliary_ids": [],
+        "scene_object_ids": [
+          "E",
+          "F",
+          "G",
+          "W",
+          "solid_main",
+          "ln_E_F",
+          "ln_F_G",
+          "day_EFG",
+          "mat_WEF",
+          "mat_WFG",
+          "J",
+          "aux_seg_1",
+          "aux_ln_1",
+          "O_J_day_EFG",
+          "seg_J_O",
+          "ln_J_O",
+          "kq_goal"
+        ],
+        "scene_aux_object_ids": [
+          "O_J_day_EFG",
+          "seg_J_O",
+          "ln_J_O"
+        ],
+        "presentation_steps_count": 6,
+        "render_events_count": 6,
+        "learner_texts": [
+          "Khởi tạo các đối tượng hình học ban đầu từ giả thiết đã kiểm chứng của đề bài.",
+          "Từ E hạ đường vuông góc lên mặt phẳng (WFG), xác định hình chiếu J và đoạn vuông góc EJ, làm yếu tố tựa để hạ hình chiếu vuông góc ở bước tiếp theo.",
+          "Từ J hạ đường vuông góc lên đáy (EFG), xác định hình chiếu O và đoạn vuông góc JO để chứng minh quan hệ đường thẳng vuông góc mặt phẳng.",
+          "Chứng minh FG ⟂ (WEF) vì FG vuông góc với hai đường cắt nhau JO và EF cùng nằm trong (WEF).",
+          "Dựng mặt phẳng (WEF) đi qua J và vuông góc với đường thẳng FG để xác định khoảng cách vuông góc tới đường thẳng mục tiêu.",
+          "Hoàn tất đối tượng và đại lượng hình học cần khảo sát theo mục tiêu của đề bài."
+        ],
+        "goal_answers_count_internal": 1,
+        "student_leak_count": 0
+      },
+      "after": {
+        "case_id": "P75_33_proj_rtri_foot",
+        "stratum": "prospective_75",
+        "plan_rank": 3,
+        "method_label": "Chứng minh FG ⟂ (WEF) qua JO, EF",
+        "proof_aux_ids": [
+          "O_J_day_EFG",
+          "ln_J_O",
+          "seg_J_O"
+        ],
+        "suppressed_redundant_auxiliary_ids": [],
+        "scene_object_ids": [
+          "E",
+          "F",
+          "G",
+          "W",
+          "solid_main",
+          "ln_E_F",
+          "ln_F_G",
+          "day_EFG",
+          "mat_WEF",
+          "mat_WFG",
+          "J",
+          "aux_seg_1",
+          "aux_ln_1",
+          "O_J_day_EFG",
+          "seg_J_O",
+          "ln_J_O",
+          "kq_goal"
+        ],
+        "scene_aux_object_ids": [
+          "O_J_day_EFG",
+          "seg_J_O",
+          "ln_J_O"
+        ],
+        "presentation_steps_count": 6,
+        "render_events_count": 6,
+        "learner_texts": [
+          "Khởi tạo các đối tượng hình học ban đầu từ giả thiết đã kiểm chứng của đề bài.",
+          "Từ E hạ đường vuông góc lên mặt phẳng (WFG), xác định hình chiếu J và đoạn vuông góc EJ, làm yếu tố tựa để hạ hình chiếu vuông góc ở bước tiếp theo.",
+          "Từ J hạ đường vuông góc lên đáy (EFG), xác định hình chiếu O và đoạn vuông góc JO để chứng minh quan hệ đường thẳng vuông góc mặt phẳng.",
+          "Chứng minh FG ⟂ (WEF) vì FG vuông góc với hai đường cắt nhau JO và EF cùng nằm trong (WEF).",
+          "Dựng mặt phẳng (WEF) đi qua J và vuông góc với đường thẳng FG để xác định khoảng cách vuông góc tới đường thẳng mục tiêu.",
+          "Quan sát chân đường vuông góc hạ từ J xuống đường thẳng để tự suy luận khoảng cách."
+        ],
+        "goal_answers_count_internal": 1,
+        "student_leak_count": 0
+      }
+    },
+    {
+      "key": "P75_57_deep_ratio_dpl__plan3",
+      "before": {
+        "case_id": "P75_57_deep_ratio_dpl",
+        "stratum": "prospective_75",
+        "plan_rank": 3,
+        "method_label": "Hạ đường vuông góc trực tiếp xuống đường qua IQ",
+        "proof_aux_ids": [
+          "ln_I_Q"
+        ],
+        "suppressed_redundant_auxiliary_ids": [],
+        "scene_object_ids": [
+          "M",
+          "N",
+          "P",
+          "Q",
+          "T",
+          "solid_main",
+          "ln_P_Q",
+          "I",
+          "ln_I_Q",
+          "seg_I_H",
+          "kq_goal"
+        ],
+        "scene_aux_object_ids": [
+          "ln_I_Q"
+        ],
+        "presentation_steps_count": 5,
+        "render_events_count": 5,
+        "learner_texts": [
+          "Khởi tạo các đối tượng hình học ban đầu từ giả thiết đã kiểm chứng của đề bài.",
+          "Xác định điểm I chia đoạn TM theo đúng tỉ số của giả thiết, làm yếu tố tựa để hạ hình chiếu vuông góc ở bước tiếp theo.",
+          "Dựng đường thẳng IQ đi qua hai điểm phân biệt I và Q, làm yếu tố tựa để hạ hình chiếu vuông góc ở bước tiếp theo.",
+          "Từ I hạ đường vuông góc tới đường thẳng PQ, xác định hình chiếu Q và đoạn vuông góc IQ để xác định khoảng cách vuông góc tới đường thẳng mục tiêu.",
+          "Hoàn tất đối tượng và đại lượng hình học cần khảo sát theo mục tiêu của đề bài."
+        ],
+        "goal_answers_count_internal": 1,
+        "student_leak_count": 0
+      },
+      "after": {
+        "case_id": "P75_57_deep_ratio_dpl",
+        "stratum": "prospective_75",
+        "plan_rank": 3,
+        "method_label": "Hạ đường vuông góc trực tiếp xuống đường qua IQ",
+        "proof_aux_ids": [
+          "ln_I_Q"
+        ],
+        "suppressed_redundant_auxiliary_ids": [],
+        "scene_object_ids": [
+          "M",
+          "N",
+          "P",
+          "Q",
+          "T",
+          "solid_main",
+          "ln_P_Q",
+          "I",
+          "ln_I_Q",
+          "seg_I_H",
+          "kq_goal"
+        ],
+        "scene_aux_object_ids": [
+          "ln_I_Q"
+        ],
+        "presentation_steps_count": 5,
+        "render_events_count": 5,
+        "learner_texts": [
+          "Khởi tạo các đối tượng hình học ban đầu từ giả thiết đã kiểm chứng của đề bài.",
+          "Xác định điểm I chia đoạn TM theo đúng tỉ số của giả thiết, làm yếu tố tựa để hạ hình chiếu vuông góc ở bước tiếp theo.",
+          "Dựng đường thẳng IQ đi qua hai điểm phân biệt I và Q, làm yếu tố tựa để hạ hình chiếu vuông góc ở bước tiếp theo.",
+          "Từ I hạ đường vuông góc tới đường thẳng PQ, xác định hình chiếu Q và đoạn vuông góc IQ để xác định khoảng cách vuông góc tới đường thẳng mục tiêu.",
+          "Quan sát chân đường vuông góc hạ từ I xuống đường thẳng để tự suy luận khoảng cách."
+        ],
+        "goal_answers_count_internal": 1,
+        "student_leak_count": 0
+      }
+    }
+  ],
+  "suppressed_line3_live_examples": [
+    {
+      "case_id": "GOAL_DIST_LINE_PLANE",
+      "plan_rank": 1,
+      "proof_aux_ids": [
+        "H_B'",
+        "ln_B'_H",
+        "seg_B'_H"
+      ],
+      "suppressed_redundant_auxiliary_ids": [
+        "ln_B'_H"
+      ],
+      "scene_aux_object_ids": [
+        "H_B'",
+        "seg_B'_H"
+      ],
+      "learner_texts": [
+        "Khởi tạo các đối tượng hình học ban đầu từ giả thiết đã kiểm chứng của đề bài.",
+        "Xác định mặt phẳng (A'BC) đi qua ba điểm không thẳng hàng A', B, C, làm yếu tố tựa để hạ hình chiếu vuông góc ở bước tiếp theo.",
+        "Từ B' hạ đường vuông góc lên mặt phẳng (A'BC), xác định hình chiếu H và đoạn vuông góc B'H để xác định khoảng cách theo quan hệ vuông góc tới mặt phẳng.",
+        "Chứng minh B'C' ∥ (A'BC) để chuyển khoảng cách từ đường thẳng về khoảng cách từ điểm B' xuống (A'BC).",
+        "Quan sát đường vuông góc và mặt phẳng quy chiếu để tự xác định khoảng cách mục tiêu."
+      ]
+    },
+    {
+      "case_id": "GOAL_MULTI_3",
+      "plan_rank": 1,
+      "proof_aux_ids": [
+        "H_A",
+        "ln_A_H",
+        "seg_A_H"
+      ],
+      "suppressed_redundant_auxiliary_ids": [
+        "ln_A_H"
+      ],
+      "scene_aux_object_ids": [
+        "H_A",
+        "seg_A_H"
+      ],
+      "learner_texts": [
+        "Khởi tạo các đối tượng hình học ban đầu từ giả thiết đã kiểm chứng của đề bài.",
+        "Lấy M là trung điểm của đoạn BC để tính độ dài đoạn thẳng mục tiêu.",
+        "Nối đoạn thẳng SM để xác định cạnh và độ dài liên quan.",
+        "Từ A hạ đường vuông góc lên mặt phẳng (SBC), xác định hình chiếu H và đoạn vuông góc AH để xác định khoảng cách theo quan hệ vuông góc tới mặt phẳng.",
+        "Quan sát phần đáy và đường cao tương ứng của khối đa diện đã dựng để tự suy luận thể tích.",
+        "Quan sát đoạn thẳng mục tiêu trong các tam giác liên hệ đã dựng để tự tính độ dài.",
+        "Quan sát đường vuông góc và mặt phẳng quy chiếu để tự xác định khoảng cách mục tiêu."
+      ]
+    }
+  ]
+}

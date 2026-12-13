@@ -1,0 +1,57 @@
+{
+  "schema_version": "sbrc-educational-simulation-and-output-policy-regression/1",
+  "generated_at_utc": "2026-12-05T06:29:18.415328+00:00",
+  "student_projection_contract": "student-construction-bundle/1",
+  "student_facing_answer_leak_count": 0,
+  "complete_solution_disclosure_count": 0,
+  "student_bundles_checked": 374,
+  "student_bundles_invalid": 0,
+  "scalar_only_fake_aux_count": 0,
+  "step_continuity_violations": 0,
+  "missing_required_dependency_count": 0,
+  "scene3d_invalid_count": 0,
+  "learner_text_checked": true,
+  "learner_text_steps": 334,
+  "learner_text_issues": 0,
+  "by_source": {
+    "fresh": {
+      "student_bundles_checked": 31,
+      "student_bundles_invalid": 0,
+      "student_facing_answer_leak_count": 0,
+      "step_continuity_violations": 0,
+      "scalar_only_fake_aux_count": 0,
+      "missing_required_dependency_count": 0
+    },
+    "development_185": {
+      "student_bundles_checked": 171,
+      "student_bundles_invalid": 0,
+      "continuity_issues": 0
+    },
+    "Holdout150": {
+      "student_bundles_checked": 120,
+      "student_bundles_invalid": 0,
+      "continuity_issues": 0
+    },
+    "Fresh64": {
+      "student_bundles_checked": 52,
+      "student_bundles_invalid": 0,
+      "continuity_issues": 0
+    },
+    "runtime_e2e": {
+      "linux": {
+        "bundles_checked": 22,
+        "bundles_valid": 22,
+        "plans_replayed": 35,
+        "plans_valid": 35
+      },
+      "windows": {
+        "bundles_checked": 22,
+        "bundles_valid": 22,
+        "plans_replayed": 35,
+        "plans_valid": 35
+      }
+    }
+  },
+  "internal_vs_student_separation": "exact answers / witnesses stay in internal traces (traces/fresh_internal_exact_traces.json, audience internal_verification_only); student traces carry only projected bundles validated against every plan answer",
+  "http_student_output": "NOT VERIFIED in SS2 (shared HTTP serialization outside ownership) -> HTTP_STUDENT_ANSWER_DISCLOSURE_RELEASE_BLOCKER stays open"
+}

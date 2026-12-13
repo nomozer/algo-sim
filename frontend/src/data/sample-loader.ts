@@ -35,10 +35,11 @@ interface RawSampleFile {
   samples: RawGeometrySample[];
 }
 
-function hydrateRawSamples(
+async function hydrateRawSamples(
   samples: readonly RawGeometrySample[],
   visibility: "public" | "internal_fixture",
-): Map<string, CachedSampleRecord> {
+): Promise<Map<string, CachedSampleRecord>> {
+  const { normalizeOfficialSampleSemanticContract } = await import("../simulations/domains/geometry/scene3d-model");
   const out = new Map<string, CachedSampleRecord>();
   const records: CachedSampleRecord[] = [];
   for (const s of samples) {
@@ -48,6 +49,7 @@ function hydrateRawSamples(
         title: s.envelope.title,
         statement: s.problemText || s.envelope.description,
       });
+      normalizeOfficialSampleSemanticContract(sc);
     }
     const normalizedTitle = normalizeCylinderEnvelopeTitle(s.envelope.title, sc);
     const normalizedEnvelope =

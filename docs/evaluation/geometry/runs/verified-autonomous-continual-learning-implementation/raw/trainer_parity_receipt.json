@@ -1,0 +1,11 @@
+{
+  "parity_verified": true,
+  "orig_weights_sha256": "3417fb2678a680d945e5b121e6b9a0455e6a63832c73aaff55b46b8d2a4b6bca",
+  "repro_weights_sha256": "3417fb2678a680d945e5b121e6b9a0455e6a63832c73aaff55b46b8d2a4b6bca",
+  "weights_sha256_exact_match": true,
+  "max_abs_weight_diff": 0.0,
+  "max_abs_mean_diff": 0.0,
+  "max_abs_std_diff": 0.0,
+  "pool_groups_passed": 306,
+  "pairs_trained": 788
+}

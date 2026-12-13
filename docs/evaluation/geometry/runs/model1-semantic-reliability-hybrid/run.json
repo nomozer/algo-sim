@@ -1,0 +1,107 @@
+{
+  "schema": "axo-evaluation-run/1",
+  "run_id": "model1-semantic-reliability-hybrid",
+  "client_date": "2026-12-06",
+  "created_at_utc": "2026-12-06T14:28:30+00:00",
+  "start_commit": "1d2fed641",
+  "start_commit_full": "1d2fed64134657784fe10b980df32b023d7f654a",
+  "ss2_snapshot": "fc9a4bf66211437ebc23011ffb1b673ae6703a6b",
+  "ss2_archive_sha256": "5ffac1e8b756a0c1260fadbc16525ac00f9763909329f68675fd9b3b2e287ea2",
+  "integrated_state": "OWNER_REVIEW",
+  "storage_registry_revision": 7,
+  "storage_relative": "research/SS1/semantic-reliability-hybrid-20261206",
+  "external_ai_calls": 0,
+  "external_ai_budget": 0,
+  "selection": {
+    "decision_option": "OPTION_A",
+    "decision_label": "RECOMMEND_OPT_IN_PRODUCTION_TRIAL_PENDING_OWNER_REVIEW",
+    "default_runtime": "P8-S (RETAINED)",
+    "active_model": "AxoV10-R",
+    "active_model_sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844",
+    "active_model_json_sha256": "acbec944512b6fcdc589f844876bb7f1802d472d1b43702c9e6af99232db211d",
+    "active_wire": "compact_tuple_v10",
+    "experimental_candidate": "P11-M1-r2-mixed-Q5_K_M",
+    "experimental_model": "p11-r2-mixed-q5_k_m",
+    "experimental_model_sha256": "c8fdc5b7c70d67228af939cfd9545ff439efcd7dc058b798d256e10b73bd4583",
+    "experimental_wire": "compact_clause_refs_v2",
+    "prior_p10_experimental_model": "qwen3-0.6b-axo-p10-r2-full-q4_k_m",
+    "prior_p10_experimental_sha256": "aa02414800a4667574a965c8302a7af31cf84521ec2c7f3ddeb67740b0d228d6",
+    "release": "OWNER_REVIEW"
+  },
+  "completion_contract": {
+    "WORKSTREAM_A_AUDIT_AND_MATCHED_R1": {
+      "status": "PASS",
+      "evidence": "Phase 10 LF SHA-256 100% verified (actual fc9a4bf662 tar SHA 5ffac1e8... identified P10 prose erratum); matched r1 same83 ablation reached 13/20 at Ep 4 (vs r2 same83 16/20 FP32)."
+    },
+    "WORKSTREAM_B_HYBRID_RELIABILITY_FIXES": {
+      "status": "PASS",
+      "evidence": "Fixed RC-1 (adaptive_input_router.py preserves det_v3 v4 recovery + raw cleaned_input for r2 escalation), RC-2 (local_slm_extractor.py disables r2 n_predict retry ladder, p95 45.12s -> 11.48s, 0 timeouts), RC-3 (local_slm_runtime.py model_key match guard for v10/v10r); p11_hybrid_prod_r2_fixed hit 51/69 (100% Oracle Union, vs p8s 40/69)."
+    },
+    "WORKSTREAM_C_SEMANTIC_ATTRIBUTION_AND_TIGHTENED_GBNF": {
+      "status": "PASS",
+      "evidence": "28/69 P10 failures attributed; tightened r2 build_grammar() passed 336/336 gold r2 rows and blocked 9/9 malformed outputs, cutting 7_invalid_schema_or_arity 17 -> 9 on p10_isolated (41/69 -> 43/69, 0 regressions)."
+    },
+    "WORKSTREAM_D_E_DATASET_EXPANSION_AND_LOCKED_HOLDOUT": {
+      "status": "PASS",
+      "evidence": "train_p11_r2=341, train_p11_mixed=373, val_p11=60, locked holdout=100 (75 pos + 25 neg across S1/S2/S3/S4); 0 norm/skeleton/new-semantic/historical overlaps (protected_overlap=NOT_MEASURED)."
+    },
+    "WORKSTREAM_F_SFT_AND_QUANTIZATION_DIAGNOSIS": {
+      "status": "PASS",
+      "evidence": "Early-stopped cleanly at SFT Run 1/2 (p11-r2-mixed Ep 4): FP32 val_p11=57/60 (wrong=0); Q4_K_M+GBNF=52/60; Q5_K_M+GBNF selected at 58/60 (47/49+11/11, schema=60/60, F1=0.9962, wrong=0, p50=3479.52ms, peak_rss=683.47 MiB)."
+    },
+    "WORKSTREAM_G_HOLDOUT_LEGACY_AND_PYTEST": {
+      "status": "PASS",
+      "evidence": "locked_p11_100: p11_hybrid_prod=94/100 (72/75 pos, 22/25 neg, wrong=0, 100% Oracle Union) vs p10_hybrid=70/100, p8s=63/100, local_parser=44/100; p11_selected_isolated=92/100; exposed_p10_69: p11_hybrid_prod=66/69 & isolated=66/69; IP3-41=41/41; Prospective-75_text=24+4 (0 invalid); 5-suite pytest=71 passed, 0 failed, 0 skipped."
+    },
+    "WORKSTREAM_H_SS2_COMPATIBILITY": {
+      "status": "PASS",
+      "evidence": "Immutable git archive fc9a4bf662 (read_only_worktree_guarantee=true): p11_gold_positive 75/75, p11_gold_negative 25/25 refused, p11_m1_self_generated 70/70 (100% parity, 0 new MISSING_GOAL, 10/10 construction-only ATTACHED); p9_gold 40/40 & p10_gold 49/49 preserved."
+    },
+    "WORKSTREAM_I_LINUX_4C4G_QUALIFICATION": {
+      "status": "PASS",
+      "evidence": "Docker 4c/4g --network none across 4 arms: p11_hybrid 20/20 matched_20, 12/12 hybrid_mix (p50=1572.01ms), 18/18 c4_sustained, 8/8 c8_overload (0 timeouts), peak RSS 897.89 MiB (-284.56 MiB vs p8s), 0 OOM, worker_process_leaked=false, keys_disjoint=true."
+    },
+    "WORKSTREAM_J_CANDIDATE_DECISION": {
+      "status": "PASS",
+      "evidence": "All criteria in inputs/phase11-acceptance-criteria.json met for OPTION_A opt-in recommendation; active_model.json untouched; stopped at OWNER_REVIEW."
+    },
+    "L6_FULL_T3_AND_INDEPENDENT_H1": {
+      "status": "NOT_MEASURED",
+      "evidence": "L6 student HTTP replay, Full T3 post-SS2 merge, and Independent H-1 Validation remain outside single-session SS1 scope."
+    }
+  },
+  "artifacts_sha256": {
+    "CANDIDATE_SELECTION_DECISION.json": "f6694df63a2aa606b9f1207df16da5467189db16f200309d7053d39994458191",
+    "DATASET_AUDIT_AND_NONOVERLAP.json": "9bac2cdb84140f5c05ed2bc3efba9087a5435d9c602cc08a2f20fab100660263",
+    "DIAGNOSIS_pre_tighten.json": "38522bb51f8cf27f90ad15e791fb713f0849ba42f76d0b5f7f3652c29b726b2f",
+    "DIAGNOSIS_tightened.json": "43c47c7ccad2fe5717eee8d2dce0a45bff0239672b218b8869c335b17d4fce40",
+    "HYBRID_ROUTING_DIAGNOSIS_AND_EVALUATION.json": "6e04685541407e243af6d97815722d838ff7e3e13d9cba54ac7a0eadea8159ae",
+    "INTEGRATED_READINESS_AND_BLOCKERS.json": "26ce1800ac1d2c530c19a1e0caf5e2e49ef968e437cfbd63dc2680cdfad9493b",
+    "ISOLATED_AND_HYBRID_EVALUATION.json": "43fd2b90d070b7dedeefc7aa725d209ee2885a30fa844111b37708990c2d53ae",
+    "LEGACY_REGRESSION_EVALUATION.json": "d1ae8e58b97dafeba4fdc72d0e9cf5ca778fd28a3f3396546cc57a9da6efad47",
+    "LINUX_4C4G_QUALIFICATION.json": "218a6811db2956b95846e3f8c4310e22aaca98cdf837df21aad16bce73e3273f",
+    "MODEL1_PHASE11_REPORT.md": "91d9ec786f9ae40b420f6bb830be71ca6dca0799321988957c13ecf0283eaadc",
+    "PHASE10_EVIDENCE_AUDIT.json": "c7bcad6593b7051cc2fcff08d6e774cc647b611c41ea1be1f694dd17a4a7ac56",
+    "QUANTIZATION_DIAGNOSIS.json": "0403023e99a633fd7d197beca46e9f95425b8ce24073ade62272d9c391cf3e7b",
+    "SEMANTIC_FAILURE_ATTRIBUTION.json": "740c70b56f13a31bfc56bcdffd70987953cf9c3923b509975962da35346cf4c4",
+    "SHARED_CONTRACT_IMPLEMENTATION_HANDOFF.md": "a0654408fe9afa658cb9954c5e6818ed4a4c018eab9d24525fa6aba83fd4ac5a",
+    "SS2_COMPATIBILITY_REPLAY.json": "fd221c6e4ee49dcc468e4087f1e1d771dec51ef8a2b30b880661e9928a6d7f82",
+    "TRAINING_CURRICULUM_AND_LEARNING_CURVES.json": "9f892981e3d69026f722e098cf370176311a43d6e1ada59c6069473ba89cc532",
+    "inputs/phase11-acceptance-criteria.json": "9257458c7f61b27c4c6a6a46fc6599d9e059cbf9d412b14a803697307380e449",
+    "inputs/phase11-internal-holdout.lock.json": "cbe52a3d27dfb84ca6eb9875b6a5752b1322b6f51fc3f26b4b17f44ab8472bd1",
+    "inputs/ss2_construction_only_fixtures.json": "73d0cf8df904370328433f2f2f4194b32df15e7481dbe51b83c02ebc95295224",
+    "plan.md": "6b10ee03a770610cf454a2e4700f80f80de8938395d727a98030e471484361a3",
+    "tools/attribute_phase10_failures.py": "76ac510c2063a602af92a1e8af377eb7ff3657b1fc1059fd1f8a9ed9e9def398",
+    "tools/audit_phase10_evidence.py": "85082eb35bcd7e35a33e9b79a3408eec4928101398cb35e8af8c782b6b682508",
+    "tools/build_phase11_dataset.py": "cc683ec27f7653472d4fc227fff51028a93ba6e7fa729272c8987b374011f062",
+    "tools/evaluate_phase11_holdout.py": "3298e70a44db089ada0586dc575ee8b6e89b5f42124b2ab34dc8bc9d486aec8e",
+    "tools/evaluate_phase11_hybrid_diagnosis.py": "7e7c53b711a47a5b3b5af339007b073f252b5c06b2e9155aa97176a4ad2340f4",
+    "tools/evaluate_phase11_quantization.py": "c63731125b2ecb33c954489cbf31b89afee9e6970e90fe8cd4bafbf93138cf34",
+    "tools/probe_kernel_capabilities.py": "e66cfb9e7ed354e090a705ee954918a2d70d868214271fb69dd0c887cd7d85d4",
+    "tools/qualify_linux_phase11.py": "5c986d28fb2710cf33145d119bc441971c6dcdd3145c27b2cb47454a2b926f3d",
+    "tools/replay_phase11_ss2.py": "834ff876288f9c28e8eaf9e6aff8a6c907bb0466bfd41d471a17207c96f1a9d3",
+    "tools/run_ablation_same83_r1_matched.py": "6a860955671110e6301961c23ec24e764143a6cbd5b4e3334a2f2d37bd0e108a",
+    "tools/score_predictions_p11.py": "724bf1212567584ed7af53159d77c60e8018e96f5f3d0942b524bada71d57494",
+    "tools/train_phase11.py": "ff1ba1e0546e3ea7a6a9f3caec626fe8d5e4abff4ad7dcd5ae0c1f8163d7b4e2"
+  }
+}

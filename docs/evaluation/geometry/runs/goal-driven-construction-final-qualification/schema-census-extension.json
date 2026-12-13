@@ -1,0 +1,18 @@
+{
+  "schema": "SCHEMA_CENSUS_EXTENSION/1",
+  "run": "goal-driven-construction-final-qualification",
+  "extends": "docs/evaluation/geometry/runs/student-ready-geometry-simulation-input-reliability/schema-census-extension.json",
+  "rule": "Additive only: classifies SimulationGoalSpecV2.target_lines added for common_perpendicular construction goals without modifying historical frozen census snapshots.",
+  "fields": {
+    "SimulationGoalSpecV2.target_lines": {
+      "category": "VERTEX_REF",
+      "owner": "goal solid_id",
+      "rules": ["S5", "S7", "S8"],
+      "entry_points": "typed_fact_next, bridge_v2, bridge",
+      "positive_test": "test_simulation_goal_controls_serve",
+      "negative_test": "test_simulation_goal_scope_violations_refuse_every_kind",
+      "refusal_codes": ["INVALID_SIMULATION_GOAL", "UNKNOWN_VERTEX_REF", "SOURCE_OBJECT_MISMATCH"],
+      "shape": "list[list[ref]]"
+    }
+  }
+}

@@ -1,0 +1,591 @@
+{
+  "schema_version": "srfra-representative-examples/1",
+  "examples": [
+    {
+      "example_slot": "1_pyramid_dist",
+      "case_id": "P75_01_dpp_rect_pyr",
+      "problem_text": "Cho hình chóp K.EFGH có đáy EFGH là hình chữ nhật với EF = 3a, EH = 5a, KE vuông góc (EFGH) và KE = 4a.",
+      "goals": [
+        {
+          "goal_kind": "distance_point_plane",
+          "operands": {
+            "point": "E",
+            "plane": [
+              "K",
+              "F",
+              "G"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "status": "GOAL_VERIFIED",
+      "stop_reason": "FRONTIER_EXHAUSTED",
+      "expanded_states": 20,
+      "first_plan_expanded_states": 2,
+      "wall_ms": 26.49,
+      "model2_calls": 0,
+      "model2_skips": 1,
+      "plans": [
+        {
+          "plan_index": 1,
+          "method_v2": "direct_projection_or_formula|aux=3|roles=ded2716e|dag=25ab253fd33ae62e|goals=distance_point_plane",
+          "theorem_family": "direct_projection_or_formula",
+          "operator_lineage": [
+            "op.project_point_to_plane(plane=mat_KFG,point=E)"
+          ],
+          "internal_verified_answers": {
+            "q1": "12a/5"
+          },
+          "presentation_steps_count": 3,
+          "scene3d_objects_count": 10
+        },
+        {
+          "plan_index": 2,
+          "method_v2": "two_intersecting_lines_perp_plane|aux=3|roles=8da92074|dag=477fd517cc6309aa|goals=distance_point_plane",
+          "theorem_family": "two_intersecting_lines_perp_plane",
+          "operator_lineage": [
+            "op.project_point_to_line(line=ln_F_G,point=E)",
+            "op.deduce_line_perp_plane_two_lines(line=ln_F_G,planar_line1=ln_E_F,planar_line2=ln_K_E,plane=mat_KEF)",
+            "op.project_point_to_line(line=ln_K_F,point=E)",
+            "op.deduce_line_perp_plane_two_lines(anchor_on_plane=K_alt_E,line=ln_E_K,planar_line1=ln_F_G,planar_line2=ln_K_F,plane=mat_KFG)"
+          ],
+          "internal_verified_answers": {
+            "q1": "12a/5"
+          },
+          "presentation_steps_count": 5,
+          "scene3d_objects_count": 16
+        }
+      ],
+      "student_bundle_preview": {
+        "student_projection_version": "student-construction-bundle/1",
+        "plan_0_steps_count": 0,
+        "plan_0_step_titles": [],
+        "answer_key_absent_in_student": true
+      }
+    },
+    {
+      "example_slot": "2_prism_volume",
+      "case_id": "S2_22_cuboid236_prism_volume",
+      "problem_text": "Cho hình hộp chữ nhật ABCD.A'B'C'D' có AB = 2a, AD = 3a, AA' = 6a.",
+      "goals": [
+        {
+          "goal_kind": "solid_volume",
+          "operands": {
+            "base": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "top_vertices": [
+              "A'",
+              "B'",
+              "C'",
+              "D'"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "status": "GOAL_VERIFIED",
+      "stop_reason": "CONTINUATION_PROGRESS_LIMIT",
+      "expanded_states": 130,
+      "first_plan_expanded_states": 2,
+      "wall_ms": 239.62,
+      "model2_calls": 0,
+      "model2_skips": 1,
+      "plans": [
+        {
+          "plan_index": 1,
+          "method_v2": "direct_projection_or_formula|aux=0|roles=9386a358|dag=b0b70f638a50a009|goals=solid_volume",
+          "theorem_family": "direct_projection_or_formula",
+          "operator_lineage": [
+            "op.project_point_to_plane(plane=day_ABCD,point=A')"
+          ],
+          "internal_verified_answers": {
+            "q1": "36a³"
+          },
+          "presentation_steps_count": 3,
+          "scene3d_objects_count": 13
+        }
+      ],
+      "student_bundle_preview": {
+        "student_projection_version": "student-construction-bundle/1",
+        "plan_0_steps_count": 0,
+        "plan_0_step_titles": [],
+        "answer_key_absent_in_student": true
+      }
+    },
+    {
+      "example_slot": "3_perp_line_projection",
+      "case_id": "P75_35_proj_rhomb_lineplane",
+      "problem_text": "Cho hình chóp K.EFGH có đáy EFGH là hình thoi với EG = 6a, FH = 8a, KE vuông góc (EFGH), KE = 5a.",
+      "goals": [
+        {
+          "goal_kind": "angle_line_plane",
+          "operands": {
+            "line": [
+              "K",
+              "F"
+            ],
+            "plane": [
+              "E",
+              "F",
+              "G",
+              "H"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "status": "GOAL_VERIFIED",
+      "stop_reason": "FRONTIER_EXHAUSTED",
+      "expanded_states": 1,
+      "first_plan_expanded_states": 1,
+      "wall_ms": 4.45,
+      "model2_calls": 0,
+      "model2_skips": 0,
+      "plans": [
+        {
+          "plan_index": 1,
+          "method_v2": "direct_projection_or_formula|aux=0|roles=23e2bbe8|dag=e93f0a53c6ddf90b|goals=angle_line_plane",
+          "theorem_family": "direct_projection_or_formula",
+          "operator_lineage": [],
+          "internal_verified_answers": {
+            "q1": "45°"
+          },
+          "presentation_steps_count": 2,
+          "scene3d_objects_count": 11
+        }
+      ],
+      "student_bundle_preview": {
+        "student_projection_version": "student-construction-bundle/1",
+        "plan_0_steps_count": 0,
+        "plan_0_step_titles": [],
+        "answer_key_absent_in_student": true
+      }
+    },
+    {
+      "example_slot": "4_foot_projection",
+      "case_id": "P75_31_proj_sq_foot",
+      "problem_text": "Cho hình chóp K.EFGH có đáy EFGH là hình vuông cạnh 4a, KE vuông góc với (EFGH) và KE = 4a.",
+      "goals": [
+        {
+          "goal_kind": "segment_length",
+          "operands": {
+            "a": "E",
+            "b": "J"
+          },
+          "length_unit": "a"
+        }
+      ],
+      "status": "GOAL_VERIFIED",
+      "stop_reason": "FRONTIER_EXHAUSTED",
+      "expanded_states": 2,
+      "first_plan_expanded_states": 2,
+      "wall_ms": 4.18,
+      "model2_calls": 0,
+      "model2_skips": 1,
+      "plans": [
+        {
+          "plan_index": 1,
+          "method_v2": "direct_projection_or_formula|aux=0|roles=f7af0dda|dag=d29cfc5327186f52|goals=segment_length",
+          "theorem_family": "direct_projection_or_formula",
+          "operator_lineage": [
+            "op.project_point_to_plane(plane=mat_KFG,point=E)"
+          ],
+          "internal_verified_answers": {
+            "q1": "2a√2"
+          },
+          "presentation_steps_count": 3,
+          "scene3d_objects_count": 11
+        }
+      ],
+      "student_bundle_preview": {
+        "student_projection_version": "student-construction-bundle/1",
+        "plan_0_steps_count": 0,
+        "plan_0_step_titles": [],
+        "answer_key_absent_in_student": true
+      }
+    },
+    {
+      "example_slot": "5_angle_line_plane",
+      "case_id": "P75_12_alp_rtri_pyr",
+      "problem_text": "Cho hình chóp K.PQR có đáy PQR vuông tại Q, PQ = 5a, QR = 6a, KP vuông góc (PQR), KP = 7a.",
+      "goals": [
+        {
+          "goal_kind": "angle_line_plane",
+          "operands": {
+            "line": [
+              "K",
+              "R"
+            ],
+            "plane": [
+              "K",
+              "P",
+              "Q"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "status": "GOAL_VERIFIED",
+      "stop_reason": "FRONTIER_EXHAUSTED",
+      "expanded_states": 11,
+      "first_plan_expanded_states": 2,
+      "wall_ms": 21.26,
+      "model2_calls": 0,
+      "model2_skips": 1,
+      "plans": [
+        {
+          "plan_index": 1,
+          "method_v2": "direct_projection_or_formula|aux=0|roles=185d4c1a|dag=b0b70f638a50a009|goals=angle_line_plane",
+          "theorem_family": "direct_projection_or_formula",
+          "operator_lineage": [
+            "op.project_point_to_plane(plane=mat_KPQ,point=R)"
+          ],
+          "internal_verified_answers": {
+            "q1": "cos²=37/55"
+          },
+          "presentation_steps_count": 3,
+          "scene3d_objects_count": 12
+        },
+        {
+          "plan_index": 2,
+          "method_v2": "orthogonal_line_projection|aux=0|roles=7f1db47a|dag=6233fc24abbc4e17|goals=angle_line_plane",
+          "theorem_family": "orthogonal_line_projection",
+          "operator_lineage": [
+            "op.project_line_to_plane(line=ln_K_R,plane=mat_KPQ)"
+          ],
+          "internal_verified_answers": {
+            "q1": "cos²=37/55"
+          },
+          "presentation_steps_count": 4,
+          "scene3d_objects_count": 9
+        }
+      ],
+      "student_bundle_preview": {
+        "student_projection_version": "student-construction-bundle/1",
+        "plan_0_steps_count": 0,
+        "plan_0_step_titles": [],
+        "answer_key_absent_in_student": true
+      }
+    },
+    {
+      "example_slot": "6_section_construct",
+      "case_id": "P75_29_sec_cube_construct",
+      "problem_text": "Cho hình lập phương MNPQ.M'N'P'Q' có cạnh bằng 4a.",
+      "goals": [
+        {
+          "goal_kind": "construct_section",
+          "operands": {
+            "plane": [
+              "M'",
+              "N",
+              "Q"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "status": "GOAL_VERIFIED",
+      "stop_reason": "FRONTIER_EXHAUSTED",
+      "expanded_states": 3,
+      "first_plan_expanded_states": 3,
+      "wall_ms": 6.92,
+      "model2_calls": 0,
+      "model2_skips": 2,
+      "plans": [
+        {
+          "plan_index": 1,
+          "method_v2": "polyhedron_plane_section|aux=0|roles=30a61d87|dag=417b1544f58176b0|goals=construct_section",
+          "theorem_family": "polyhedron_plane_section",
+          "operator_lineage": [
+            "op.plane_through_three_points(a=M',b=N,c=Q)",
+            "op.polyhedron_plane_section(plane=mp_target,solid=solid_main)"
+          ],
+          "internal_verified_answers": {
+            "q1": "section:3_vertices"
+          },
+          "presentation_steps_count": 6,
+          "scene3d_objects_count": 15
+        }
+      ],
+      "student_bundle_preview": {
+        "student_projection_version": "student-construction-bundle/1",
+        "plan_0_steps_count": 0,
+        "plan_0_step_titles": [],
+        "answer_key_absent_in_student": true
+      }
+    },
+    {
+      "example_slot": "7_curved_cone_circumsphere",
+      "case_id": "P4_C4_CONE_CIRCUM_EXPLICIT_CENTER",
+      "problem_text": "Cho hình nón đỉnh S, đáy là đường tròn tâm O, bán kính đáy R = 3 và chiều cao h = 4. Gọi (I) là mặt cầu có tâm I ngoại tiếp hình nón S.O. Tính bán kính mặt cầu (I).",
+      "goals": [
+        {
+          "goal_kind": "curved_circumscribed_sphere_radius",
+          "operands": {
+            "curved_solid": "csolid_main",
+            "solid_ref": "S.O",
+            "center_label": "I"
+          },
+          "length_unit": "1"
+        }
+      ],
+      "status": "GOAL_VERIFIED",
+      "stop_reason": "FRONTIER_EXHAUSTED",
+      "expanded_states": 2,
+      "first_plan_expanded_states": 2,
+      "wall_ms": 1.76,
+      "model2_calls": 0,
+      "model2_skips": 1,
+      "plans": [
+        {
+          "plan_index": 1,
+          "method_v2": "circumscribed_sphere_cone_axis|aux=0|roles=4b206b21|dag=84e6d18a0dfecf15|goals=curved_circumscribed_sphere_radius",
+          "theorem_family": "circumscribed_sphere_cone_axis",
+          "operator_lineage": [
+            "op.circumscribed_sphere_cone(curved_solid=csolid_main)"
+          ],
+          "internal_verified_answers": {
+            "q1": "25/8"
+          },
+          "presentation_steps_count": 3,
+          "scene3d_objects_count": 6
+        }
+      ],
+      "student_bundle_preview": {
+        "student_projection_version": "student-construction-bundle/1",
+        "plan_0_steps_count": 0,
+        "plan_0_step_titles": [],
+        "answer_key_absent_in_student": true
+      }
+    },
+    {
+      "example_slot": "8_multigoal_coupled",
+      "case_id": "P75_47_mg_rtri",
+      "problem_text": "Cho hình chóp K.EFG có đáy EFG vuông tại F, EF = 3a, FG = 4a, KE vuông góc (EFG), KE = 12a.",
+      "goals": [
+        {
+          "goal_kind": "distance_point_plane",
+          "operands": {
+            "point": "E",
+            "plane": [
+              "K",
+              "F",
+              "G"
+            ]
+          },
+          "length_unit": "a"
+        },
+        {
+          "goal_kind": "angle_plane_plane",
+          "operands": {
+            "plane1": [
+              "K",
+              "F",
+              "G"
+            ],
+            "plane2": [
+              "E",
+              "F",
+              "G"
+            ]
+          },
+          "length_unit": "a"
+        },
+        {
+          "goal_kind": "circumscribed_sphere_radius",
+          "operands": {
+            "solid": "K.EFG",
+            "base": [
+              "E",
+              "F",
+              "G"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "status": "GOAL_VERIFIED",
+      "stop_reason": "CONTINUATION_PROGRESS_LIMIT",
+      "expanded_states": 137,
+      "first_plan_expanded_states": 9,
+      "wall_ms": 271.07,
+      "model2_calls": 43,
+      "model2_skips": 56,
+      "plans": [
+        {
+          "plan_index": 1,
+          "method_v2": "dihedral_linear_rays_at_edge|aux=7|roles=3e15bd23|dag=cf43f75bd7b9a7e2|goals=angle_plane_plane,circumscribed_sphere_radius,distance_point_plane",
+          "theorem_family": "dihedral_linear_rays_at_edge",
+          "operator_lineage": [
+            "op.project_point_to_plane(plane=mat_KFG,point=E)",
+            "op.intersect_planes(plane1=mat_KFG,plane2=day_EFG)",
+            "op.construct_dihedral_linear_angle(edge=ln_F_G,plane1=mat_KFG,plane2=day_EFG,vertex=F)",
+            "op.triangle_circumcenter(a=E,b=F,c=G)",
+            "op.line_perp_plane_through_point(plane=day_EFG,point=O_base)",
+            "op.midpoint_segment(a=K,b=G)",
+            "op.plane_through_point_perp_line(line=ln_K_G,point=M_K_G)",
+            "op.circumscribed_sphere_polyhedron(axis=ax_circ,bisector_plane=bis_K_G,center=M_K_G,edge_a=K,edge_b=G,midpoint=M_K_G,solid=solid_main)"
+          ],
+          "internal_verified_answers": {
+            "q1": "12a√17/17",
+            "q2": "cos²=1/17",
+            "q3": "13a/2"
+          },
+          "presentation_steps_count": 12,
+          "scene3d_objects_count": 22
+        }
+      ],
+      "student_bundle_preview": {
+        "student_projection_version": "student-construction-bundle/1",
+        "plan_0_steps_count": 0,
+        "plan_0_step_titles": [],
+        "answer_key_absent_in_student": true
+      }
+    },
+    {
+      "example_slot": "9_multistrategy_p75_70",
+      "case_id": "P75_70_m0_regtri_vol",
+      "problem_text": "Cho hình chóp tam giác đều W.EFG có cạnh đáy 6a, cạnh bên 6a.",
+      "goals": [
+        {
+          "goal_kind": "solid_volume",
+          "operands": {
+            "apex": "W",
+            "base": [
+              "E",
+              "F",
+              "G"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "status": "GOAL_VERIFIED",
+      "stop_reason": "MAX_PLANS_REACHED",
+      "expanded_states": 129,
+      "first_plan_expanded_states": 2,
+      "wall_ms": 177.87,
+      "model2_calls": 0,
+      "model2_skips": 1,
+      "plans": [
+        {
+          "plan_index": 1,
+          "method_v2": "direct_projection_or_formula|aux=0|roles=be0ecdbe|dag=d29cfc5327186f52|goals=solid_volume",
+          "theorem_family": "direct_projection_or_formula",
+          "operator_lineage": [
+            "op.project_point_to_plane(plane=day_EFG,point=W)"
+          ],
+          "internal_verified_answers": {
+            "q1": "18a³√2"
+          },
+          "presentation_steps_count": 3,
+          "scene3d_objects_count": 10
+        },
+        {
+          "plan_index": 2,
+          "method_v2": "two_intersecting_lines_perp_plane|aux=7|roles=505dc4d8|dag=7e064faae1e00abf|goals=solid_volume",
+          "theorem_family": "two_intersecting_lines_perp_plane",
+          "operator_lineage": [
+            "op.project_point_to_line(line=ln_F_G,point=W)",
+            "op.line_through_points(a=E,b=M_W)",
+            "op.plane_through_three_points(a=E,b=W,c=M_W)",
+            "op.deduce_line_perp_plane_two_lines(line=ln_F_G,planar_line1=ln_W_M,planar_line2=ln_W_E,plane=pl_EWM_W)",
+            "op.project_point_to_line(line=ln_E_M_W,point=W)",
+            "op.deduce_line_perp_plane_two_lines(anchor_on_plane=O,line=ln_W_K,planar_line1=ln_F_G,planar_line2=ln_E_M_W,plane=day_EFG)"
+          ],
+          "internal_verified_answers": {
+            "q1": "18a³√2"
+          },
+          "presentation_steps_count": 8,
+          "scene3d_objects_count": 17
+        },
+        {
+          "plan_index": 3,
+          "method_v2": "two_intersecting_lines_perp_plane|aux=7|roles=505dc4d8|dag=7e064faae1e00abf|goals=solid_volume",
+          "theorem_family": "two_intersecting_lines_perp_plane",
+          "operator_lineage": [
+            "op.project_point_to_line(line=ln_E_F,point=W)",
+            "op.line_through_points(a=G,b=M_W)",
+            "op.plane_through_three_points(a=G,b=W,c=M_W)",
+            "op.deduce_line_perp_plane_two_lines(line=ln_E_F,planar_line1=ln_W_M,planar_line2=ln_W_G,plane=pl_GWM_W)",
+            "op.project_point_to_line(line=ln_G_M_W,point=W)",
+            "op.deduce_line_perp_plane_two_lines(anchor_on_plane=O,line=ln_W_K,planar_line1=ln_E_F,planar_line2=ln_G_M_W,plane=day_EFG)"
+          ],
+          "internal_verified_answers": {
+            "q1": "18a³√2"
+          },
+          "presentation_steps_count": 8,
+          "scene3d_objects_count": 17
+        }
+      ],
+      "student_bundle_preview": {
+        "student_projection_version": "student-construction-bundle/1",
+        "plan_0_steps_count": 0,
+        "plan_0_step_titles": [],
+        "answer_key_absent_in_student": true
+      }
+    },
+    {
+      "example_slot": "10_failure_depth_cap",
+      "case_id": "CPSEQ_HOSTED_SPH_1",
+      "problem_text": "Hình chóp S.ABC có SA=16 vuông góc (ABC), AB=12, AC=16; tính R mặt cầu ngoại tiếp, diện tích đường tròn giao tuyến với (ABC), và d(A,(SBC)).",
+      "goals": [
+        {
+          "goal_kind": "circumscribed_sphere_radius",
+          "operands": {
+            "apex": "S",
+            "base": [
+              "A",
+              "B",
+              "C"
+            ]
+          },
+          "length_unit": "a"
+        },
+        {
+          "goal_kind": "sphere_plane_section_area",
+          "operands": {
+            "plane": [
+              "A",
+              "B",
+              "C"
+            ],
+            "sphere_kind": "circumscribed",
+            "base": [
+              "A",
+              "B",
+              "C"
+            ]
+          },
+          "length_unit": "a"
+        },
+        {
+          "goal_kind": "distance_point_plane",
+          "operands": {
+            "point": "A",
+            "plane": [
+              "S",
+              "B",
+              "C"
+            ]
+          },
+          "length_unit": "a"
+        }
+      ],
+      "status": "SEARCH_RESOURCE_LIMIT",
+      "stop_reason": "GLOBAL_EXPANSION_BUDGET_EXHAUSTED",
+      "expanded_states": 250,
+      "first_plan_expanded_states": null,
+      "wall_ms": 791.29,
+      "model2_calls": 11,
+      "model2_skips": 19,
+      "plans": [],
+      "student_bundle_preview": null
+    }
+  ]
+}

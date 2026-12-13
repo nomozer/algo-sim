@@ -1,0 +1,372 @@
+{
+  "schema_version": "cicesq-gce-evidence-reconciliation/1",
+  "generated_at_utc": "2026-12-04T18:27:44.355760+00:00",
+  "gce_archive_verification": {
+    "archive_rel": ".superpowers/archives/session2-geometry-capability-expansion-cross-session-verified-learning",
+    "sha256sums_file_sha256_expected": "b19960db9d58d5913b89ac772246e4e741c91a2100689270f29b0a80b284aca6",
+    "sha256sums_file_sha256_actual": "b19960db9d58d5913b89ac772246e4e741c91a2100689270f29b0a80b284aca6",
+    "sha256sums_identity_matches": true,
+    "archive_entries_checked": 46,
+    "archive_mismatches": [],
+    "run_dir_entries_checked": 28,
+    "run_dir_mismatches": [],
+    "git_bundle_verify_exit_code": 0,
+    "git_bundle_verify_ok": true,
+    "clean_room_checks_recorded_in_manifest": true,
+    "archived_checkpoints_sha256": {
+      "Arm6_DomainAware_SearchAware.json": "1c11896dff4ec722280f39a39b80080742073810a4d364d67d1cb60751ff1f9f",
+      "axo-construction-policy-ms-v1-candidate.json": "e0c2a816fc2bcbbb6a20d38ddd2d30634bcf53dc6c15bdd665b608426d4db294",
+      "axo-construction-policy-v5.json": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+      "sgcci_v6_compactrel107_linear.json": "f085336ca13e79f4e6cef3fa4e1729d78e9f0869e0cef1c18bbe4e16ba6df70c",
+      "unified_v5_rel98_linear.json": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580"
+    },
+    "eval_data_files": [
+      "full_dev_geometry_sweep.json",
+      "gce_blind_eval_raw.json",
+      "gce_fresh_cross_domain_corpus.json"
+    ],
+    "verification_scope_note": "PASS on archive SHA256SUMS, git bundle verify, and run_dir parity confirms byte-level integrity of the archived snapshot only; it does NOT substitute for independent mathematical or runtime reproduction."
+  },
+  "section_3_3_lock_provenance_reconciliation": {
+    "commit_timeline": [
+      {
+        "sha": "8a31f8b37de1233fee235f04e5524ac64139b9d0",
+        "date_iso": "2026-12-04T15:11:37+07:00",
+        "subject": "sgcci: fix archive verifier feature_names lookup on ConstructionPolicy.artifact",
+        "files_touched": [
+          "backend/scripts/verify_sgcci_archive.py"
+        ]
+      },
+      {
+        "sha": "ff4be976313a1966aaaf39bd1213aa89cecf8827",
+        "date_iso": "2026-12-04T21:15:51+07:00",
+        "subject": "gce(cycle3): sound action-equivalence pruning, P75_70 closure, all-plan replay & M8 runtime qualification",
+        "files_touched": [
+          "backend/app/simulation/construction/planner.py",
+          "backend/app/simulation/construction/policy.py",
+          "backend/app/simulation/construction/presentation_adapter.py",
+          "backend/app/simulation/construction/verifier.py",
+          "backend/scripts/run_gce_cycle3_search_quality_and_runtime.py",
+          "backend/tests/geometry/test_gce_search_quality_and_cache.py",
+          "docs/evaluation/geometry/runs/geometry-capability-expansion-cross-session-verified-learning/ACTION_EQUIVALENCE_AND_METHOD_AWARE_SEARCH_REPORT.json",
+          "docs/evaluation/geometry/runs/geometry-capability-expansion-cross-session-verified-learning/CONSTRUCTION_QUALITY_AND_FULL_PLAN_REPLAY.json",
+          "docs/evaluation/geometry/runs/geometry-capability-expansion-cross-session-verified-learning/MATCHED_RUNTIME_QUALIFICATION.json"
+        ]
+      },
+      {
+        "sha": "c99540921b13c6670c458c85b64d2d40d057db5f",
+        "date_iso": "2026-12-04T21:40:26+07:00",
+        "subject": "gce(cycle4-lock): freeze 122-case cross-domain blind corpus and preregistered Tier 1/Tier 2 acceptance gates",
+        "files_touched": [
+          "backend/scripts/build_gce_fresh_cross_domain_corpus.py",
+          "docs/evaluation/geometry/runs/geometry-capability-expansion-cross-session-verified-learning/manifests/preregistered_acceptance_gates_and_lock.json"
+        ]
+      },
+      {
+        "sha": "5c6143114f8e8896dfccb41787f8147128d61fda",
+        "date_iso": "2026-12-04T22:15:45+07:00",
+        "subject": "gce(cycle4-fix): count unknown-operator fault in check_v1_domain_compatible",
+        "files_touched": [
+          "backend/app/simulation/construction/policy.py"
+        ]
+      },
+      {
+        "sha": "d1a2a0e579c417749a94f33857c674a2cd14c8a1",
+        "date_iso": "2026-12-04T23:43:17+07:00",
+        "subject": "gce(cycle4-fix): handle non-single-radical cone TSA in internal C1 helper",
+        "files_touched": [
+          "backend/app/simulation/construction/research_contracts_c1_c5.py",
+          "backend/tests/geometry/test_gce_curved_derived_and_c1_c5.py"
+        ]
+      },
+      {
+        "sha": "87d557d2e9d82424f4b9268c3539b331ae9e488b",
+        "date_iso": "2026-12-05T00:18:08+07:00",
+        "subject": "gce(cycle4): single-shot 122-case blind eval, 14 traces, full dev sweep, 20 deliverables & archive verifier",
+        "files_touched": [
+          "backend/scripts/gce_acceptance_gates.py",
+          "backend/scripts/run_gce_cycle4_final_eval_and_consolidate.py",
+          "backend/scripts/verify_gce_archive.py",
+          "backend/tests/geometry/test_gce_acceptance_gates_negative.py",
+          "docs/evaluation/geometry/runs/geometry-capability-expansion-cross-session-verified-learning/AUTOMATED_GEOMETRY_AND_FULL_REGRESSION_VALIDATION.json",
+          "docs/evaluation/geometry/runs/geometry-capability-expansion-cross-session-verified-learning/EXECUTION_TRACES.json",
+          "docs/evaluation/geometry/runs/geometry-capability-expansion-cross-session-verified-learning/FINAL_ADOPTION_AND_HANDOFF_DECISION.json",
+          "docs/evaluation/geometry/runs/geometry-capability-expansion-cross-session-verified-learning/FINAL_MASTER_REPORT.md",
+          "docs/evaluation/geometry/runs/geometry-capability-expansion-cross-session-verified-learning/FRESH_CROSS_DOMAIN_COMPOSITIONAL_EVALUATION.json",
+          "docs/evaluation/geometry/runs/geometry-capability-expansion-cross-session-verified-learning/PRODUCT_MISSION_AND_OUTPUT_POLICY_RECONCILIATION.md",
+          "docs/evaluation/geometry/runs/geometry-capability-expansion-cross-session-verified-learning/SHA256SUMS.txt",
+          "docs/evaluation/geometry/runs/geometry-capability-expansion-cross-session-verified-learning/SS1_VERIFIED_FEEDBACK_HANDOFF.md",
+          "docs/evaluation/geometry/runs/geometry-capability-expansion-cross-session-verified-learning/SS2_LONG_TERM_RESEARCH_MATURITY_MATRIX.json",
+          "docs/evaluation/geometry/runs/geometry-capability-expansion-cross-session-verified-learning/run.json"
+        ]
+      },
+      {
+        "sha": "3477da425d6a01d038a573dd5c11d2e74bd34909",
+        "date_iso": "2026-12-05T00:27:59+07:00",
+        "subject": "gce(cycle4-archive): finalize Windows bundle verify, longpaths clone & EOL-invariant parity",
+        "files_touched": [
+          "backend/scripts/verify_gce_archive.py"
+        ]
+      }
+    ],
+    "findings": [
+      "Corpus and acceptance gates were locked at c99540921 (2026-12-04T21:40:26+07:00) over Cycle 3 code ff4be9763 (21:15:51).",
+      "5c6143114 (22:15:45) fixed a 5-line domain-guard fault counter in backend/app/simulation/construction/policy.py:3484 caught by test_phase_k2 BEFORE any blind evaluation executed.",
+      "d1a2a0e57 (23:43:17) fixed a 5-line non-single-radical cone TSA edge case in internal helper backend/app/simulation/construction/research_contracts_c1_c5.py after Arm 1 (1_M0_optimized) ran Cohorts A-D in memory and crashed on Cohort E E_C1_UNNAMED_CONE_17 without saving any blind outcomes.",
+      "Honest adjudication: d1a2a0e57 touched ONLY an internal C1 research helper and did NOT modify candidate selection, planner search, learned weights, or cohorts A-D logic; however, strictly speaking, code was edited after the first in-memory execution attempt on the blind corpus.",
+      "Policy: Never rewrite GCE historical reports; reclassify GCE Blind-122 as a completed historical reference corpus (NOT untouched final evaluation) and enforce strict zero-code-edit post-lock discipline on CICESQ's fresh corpus in Cycle 4."
+    ],
+    "reclassified_gce_strict_post_hoc_status": "HISTORICAL_REFERENCE_WITH_DISCLOSED_C1_HELPER_FIX_DURING_FIRST_ATTEMPT"
+  },
+  "section_3_4_learned_transfer_reconciliation": {
+    "blind_122_arms_summary": {
+      "1_M0_optimized": {
+        "overall": {
+          "pos": "92/98",
+          "neg": "24/24",
+          "all_input_mean_expanded": 8.6393,
+          "ops_total": 1353,
+          "plans_returned": 144,
+          "plans_valid": 144
+        },
+        "by_cohort_mean_exp": {}
+      },
+      "2_M0_deep_prereq": {
+        "overall": {
+          "pos": "98/98",
+          "neg": "24/24",
+          "all_input_mean_expanded": 11.0492,
+          "ops_total": 1964,
+          "plans_returned": 159,
+          "plans_valid": 159
+        },
+        "by_cohort_mean_exp": {}
+      },
+      "3_M0_deep_prereq_certified": {
+        "overall": {
+          "pos": "98/98",
+          "neg": "24/24",
+          "all_input_mean_expanded": 9.0984,
+          "ops_total": 1604,
+          "plans_returned": 159,
+          "plans_valid": 159
+        },
+        "by_cohort_mean_exp": {}
+      },
+      "4_M0_s2_deep_prereq_certified": {
+        "overall": {
+          "pos": "98/98",
+          "neg": "24/24",
+          "all_input_mean_expanded": 9.1639,
+          "ops_total": 1626,
+          "plans_returned": 159,
+          "plans_valid": 159
+        },
+        "by_cohort_mean_exp": {}
+      },
+      "5_Certified_plus_Frozen_MS_V1": {
+        "overall": {
+          "pos": "98/98",
+          "neg": "24/24",
+          "all_input_mean_expanded": 7.4672,
+          "ops_total": 1083,
+          "plans_returned": 159,
+          "plans_valid": 159
+        },
+        "by_cohort_mean_exp": {}
+      },
+      "6_Certified_plus_Frozen_Rel98": {
+        "overall": {
+          "pos": "98/98",
+          "neg": "24/24",
+          "all_input_mean_expanded": 7.7049,
+          "ops_total": 1169,
+          "plans_returned": 159,
+          "plans_valid": 159
+        },
+        "by_cohort_mean_exp": {}
+      },
+      "7_AdaptiveSelectorV2_Rel98_s2cert_ReplayCache": {
+        "overall": {
+          "pos": "98/98",
+          "neg": "24/24",
+          "all_input_mean_expanded": 7.7541,
+          "ops_total": 1181,
+          "plans_returned": 159,
+          "plans_valid": 159
+        },
+        "by_cohort_mean_exp": {}
+      }
+    },
+    "critical_distinctions": {
+      "existing_domain_and_compositional_learned_gain": "Observed on Cohort A (22.125 -> 16.125 exp) and Cohort D (7.2 -> 6.2 exp).",
+      "frozen_policy_compatibility_without_expansion_gain": "Observed on Cohort C (Rel98 invoked 24/24 cases, 14.5 -> 14.5 mean expansions, cluster perm p=1.0) and SS1 Cohort B (2.5 -> 2.5).",
+      "symbolic_geometry_expansion_and_fallback": "Curved solids, axial sections, derived cone subsolids, cone circumspheres, and Cohort E fail-closed boundaries (0.5 -> 0.5) are driven by M0 + Exact Kernel + Certified Early Rejection, NOT Model 2 learned generalization to curved geometry."
+    },
+    "training_data_sufficiency_from_gce": "Only 12 SS1 Phase 4 training-eligible records yielded 3 polyhedral multi-action groups and 0 curved multi-action groups; Stage-B dead-ends (35 SGCCI groups) remain BOUNDED_UNRESOLVED."
+  },
+  "phase_a3_arm6_vs_arm7_effective_wiring_audit": {
+    "source_findings": {
+      "select_adaptive_m0_engine_v2_routes_to_s2": false,
+      "select_adaptive_m0_engine_v2_actual_returns": [
+        "optimized-deep-prereq-certified",
+        "optimized-prereq",
+        "optimized"
+      ],
+      "gce_cycle3_and_cycle4_arm7_actual_invocation": "Both run_gce_cycle3_search_quality_and_runtime.py:391 and run_gce_cycle4_final_eval_and_consolidate.py:589 passed static engine='optimized-s2-deep-prereq-certified' + Guide(Rel98, enforce_trained_domain_guard=False) + reuse_verified_proof_fragments=True directly, WITHOUT calling select_adaptive_m0_engine_v2.",
+      "gce_cycle2_arm7_actual_invocation": "run_gce_cycle2_combined_and_transfer.py invoked select_adaptive_m0_engine_v2 (so NO S2 action equivalence was active in Cycle 2 Arm 7!).",
+      "verification_replay_cache_default_in_SearchBudget": false,
+      "verification_replay_cache_in_SEARCH_ENGINES_or_integration_hook": false
+    },
+    "cicesq_cycle2_requirement": "CICESQ Cycle 2 must factorize S2, ReplayCache, and true AdaptiveSelector into distinct arms so every kept component has proven isolated value."
+  },
+  "section_3_5_qualification_and_f1_runtime_reconciliation": {
+    "gce_dev_sweep": {
+      "passed": 13938,
+      "failed": 0,
+      "skipped": 6,
+      "deselected": 14,
+      "xfailed": 13,
+      "historical_freeze_11_of_11": true,
+      "targeted_docs_output_gates": 76,
+      "scope": "DEVELOPMENT_GEOMETRY_REGRESSION_ONLY (NOT Integrated Full T3, NOT Independent H-1)."
+    },
+    "gce_runtime_bootstrap_method_finding": {
+      "observed_in": "backend/scripts/run_gce_cycle3_search_quality_and_runtime.py:191-207 (_bootstrap_ci_ratio)",
+      "actual_estimand_computed": "ratio_of_means = sum(cand[idxs]) / sum(base[idxs]) across flat unclustered round samples",
+      "historical_m4_required_estimand": "p95_ratio = p95(cand) / p95(base) with cluster-aware paired bootstrap CI95 upper bound <= 1.05 (rep) / <= 1.10 (critical) and continuous bg CPU <= 15%.",
+      "gce_reported_numbers": {
+        "host_bg_cpu_pct": 4.21,
+        "m4_hist_mp1_mean_ratio_ci": {
+          "mean_ratio": 0.9825,
+          "ci95_low": 0.9381,
+          "ci95_high": 1.031,
+          "qualified_le_1_05": true
+        },
+        "cand_mp1_mean_ratio_ci": {
+          "mean_ratio": 0.9771,
+          "ci95_low": 0.9308,
+          "ci95_high": 1.0282,
+          "qualified_le_1_05": true
+        },
+        "cand_mp3_mean_ratio_ci": {
+          "mean_ratio": 0.9511,
+          "ci95_low": 0.728,
+          "ci95_high": 1.2144,
+          "bundle_p95_ratio": 0.6508,
+          "qualified_le_1_05": false
+        },
+        "docker_linux_status": "TARGET_LINUX_PROFILE_NOT_MEASURED"
+      },
+      "policy": "CICESQ Phase F computes p95_ratio + p95_paired_ci95 AND mean_ratio + mean_paired_ci95 separately with cluster resampling over distinct cases, plus real Linux 4c/4g Docker qualification."
+    },
+    "gce_construction_quality_baseline": {
+      "given_objects_total": 1939,
+      "derived_objects_total": 552,
+      "constructed_auxiliary_objects_total": 514,
+      "unused_constructed_auxiliaries_total": 164,
+      "essential_proof_operations_total": 652,
+      "render_events_total": 1255
+    }
+  },
+  "ss1_phase6_readonly_delta": {
+    "ss1_live_head_readonly": "cfd1b19bd41dce3f21cef7b534b0f5889118a2c4",
+    "ss1_p6_product_commit": "205c607323bb030a0e85c2e286c8dfd9ebcdf9a8",
+    "ss1_p6_record_commit": "cfd1b19bd41dce3f21cef7b534b0f5889118a2c4",
+    "ss1_p4_ancestor_of_live_head": true,
+    "ss1_pinned_ss2_snapshot_in_p6": "5c6143114f8e8896dfccb41787f8147128d61fda",
+    "ss1_p6_capability_matrix_sha256": "270e0ce5f38bf4279f0d026cb2691f94c64d5a3fd6ebcd2fd385cd201564a46f",
+    "ss1_p6_compatibility_inputs_count": 18,
+    "ss1_p6_total_probes": 91,
+    "ss1_p6_kernel_served_count": 62,
+    "ss1_p6_dc_attached_count": 57,
+    "ss1_p6_unattached_cases_count": 5,
+    "ss1_p6_unattached_cases": [
+      {
+        "case_id": "dev-ratio-midpoint-area",
+        "family": "ss2_verified_dev",
+        "ss2_kernel_status": "SERVED",
+        "ss2_answers": {
+          "q1": "√2/4"
+        },
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_goal_kinds": [
+          "polygon_area"
+        ],
+        "dc_status": "ABSENT",
+        "dc_hook_status": "SKIPPED",
+        "dc_reason_code": "ANSWER_UNKNOWN",
+        "dc_comparator_reason": "PLANNER_GOAL_NOT_MATCHED"
+      },
+      {
+        "case_id": "P6_DESC_1",
+        "family": "p6_described_triangle",
+        "ss2_kernel_status": "SERVED",
+        "ss2_answers": {
+          "q1": "√2/4"
+        },
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_goal_kinds": [
+          "polygon_area"
+        ],
+        "dc_status": "ABSENT",
+        "dc_hook_status": "SKIPPED",
+        "dc_reason_code": "ANSWER_UNKNOWN",
+        "dc_comparator_reason": "PLANNER_GOAL_NOT_MATCHED"
+      },
+      {
+        "case_id": "P6_DESC_2",
+        "family": "p6_described_triangle",
+        "ss2_kernel_status": "SERVED",
+        "ss2_answers": {
+          "q1": "2a²√13"
+        },
+        "bridge_accepted": true,
+        "bridge_reason_code": null,
+        "bridge_goal_kinds": [
+          "polygon_area"
+        ],
+        "dc_status": "ABSENT",
+        "dc_hook_status": "SKIPPED",
+        "dc_reason_code": "ANSWER_UNKNOWN",
+        "dc_comparator_reason": "PLANNER_GOAL_NOT_MATCHED"
+      },
+      {
+        "case_id": "P6_AXIAL_1",
+        "family": "p6_axial_declaration",
+        "ss2_kernel_status": "SERVED",
+        "ss2_answers": {},
+        "bridge_accepted": false,
+        "bridge_reason_code": "MISSING_GOAL",
+        "bridge_goal_kinds": [],
+        "dc_status": "ABSENT",
+        "dc_hook_status": "SKIPPED",
+        "dc_reason_code": "MISSING_GOAL",
+        "dc_comparator_reason": null
+      },
+      {
+        "case_id": "P6_AXIAL_2",
+        "family": "p6_axial_declaration",
+        "ss2_kernel_status": "SERVED",
+        "ss2_answers": {},
+        "bridge_accepted": false,
+        "bridge_reason_code": "MISSING_GOAL",
+        "bridge_goal_kinds": [],
+        "dc_status": "ABSENT",
+        "dc_hook_status": "SKIPPED",
+        "dc_reason_code": "MISSING_GOAL",
+        "dc_comparator_reason": null
+      }
+    ],
+    "ss1_p6_sync_h04_note": "CONT_SA_DAY_PARENS_SOURCE_GATE and SYNC_H04 inline section binding in mixed measurement questions remain shared Source Gate / Registry items outside SS2 write scope.",
+    "gce_p4_transferred_records_preserved": {
+      "total": 95,
+      "by_role": {
+        "unknown": 95
+      },
+      "evaluation_protected_never_in_training": true
+    }
+  }
+}

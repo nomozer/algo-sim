@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createHistoryStore,
   HISTORY_ITEM_KEY_PREFIX,
@@ -7,9 +7,12 @@ import {
   historyIdOf,
   memoryStorage,
   newAttemptId,
+  touchServerHistory,
+  upsertServerHistory,
   type StorageLike,
 } from "./history";
 import type { SimulationEnvelope } from "../simulations/types";
+import { normalizeCylinderEnvelopeTitle } from "../simulations/domains/geometry/scene3d-validate";
 
 /**
  * M9-UX1 — LỊCH SỬ HỌC CỤC BỘ (localStorage), tách khỏi runtime state.
@@ -245,3 +248,129 @@ describe("hai tab, localStorage thấy nhau TRỄ (bản sao từng renderer)", 
     }
   });
 });
+
+describe("upsertServerHistory / touchServerHistory serialization", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("defers PATCH /api/history/:id until in-flight POST /api/history resolves OK", async () => {
+    const calls: Array<{ url: string; method: string }> = [];
+    let releasePost!: (ok: boolean) => void;
+    vi.spyOn(globalThis, "fetch").mockImplementation((input, init) => {
+      const url = typeof input === "string" ? input : input.toString();
+      const method = (init?.method ?? "GET").toUpperCase();
+      calls.push({ url, method });
+      if (url === "/api/history" && method === "POST") {
+        return new Promise<Response>((resolve) => {
+          releasePost = (ok) => resolve(new Response("{}", { status: ok ? 200 : 500 }));
+        });
+      }
+      return Promise.resolve(new Response("{}", { status: 200 }));
+    });
+
+    const item = createHistoryStore(memoryStorage()).record(envelope("network.packet_routing", NET_CONFIG), "đề");
+    const up = upsertServerHistory(item, { stepCount: 4 });
+    const touch = touchServerHistory(item.id, { stepCount: 5, lastCursor: 1 });
+    await Promise.resolve();
+    expect(calls).toEqual([{ url: "/api/history", method: "POST" }]);
+
+    releasePost(true);
+    expect(await up).toBe(true);
+    await touch;
+    expect(calls).toEqual([
+      { url: "/api/history", method: "POST" },
+      { url: `/api/history/${encodeURIComponent(item.id)}`, method: "PATCH" },
+    ]);
+  });
+
+  it("skips PATCH /api/history/:id when in-flight POST /api/history fails", async () => {
+    const calls: string[] = [];
+    let releasePost!: () => void;
+    vi.spyOn(globalThis, "fetch").mockImplementation((_input, init) => {
+      calls.push((init?.method ?? "GET").toUpperCase());
+      return new Promise<Response>((resolve) => {
+        releasePost = () => resolve(new Response("{}", { status: 500 }));
+      });
+    });
+
+    const item = createHistoryStore(memoryStorage()).record(envelope("network.packet_routing", NET_CONFIG), "đề");
+    const up = upsertServerHistory(item);
+    const touch = touchServerHistory(item.id, { stepCount: 3 });
+    releasePost();
+    expect(await up).toBe(false);
+    await touch;
+    expect(calls).toEqual(["POST"]);
+  });
+});
+
+describe("normalizeCylinderEnvelopeTitle readable geometry titles (Defect #5)", () => {
+  it("replaces generic source-call title with concise Vietnamese problem title and falls back safely", () => {
+    const generic = "Dựng hình từ lời gọi hàm có nguồn";
+    const tPyrDist = normalizeCylinderEnvelopeTitle(
+      generic,
+      null,
+      "Cho hình chóp S.ABC có SA vuông góc với mặt phẳng đáy (ABC), SA = 3, AB = 4, BC = 5. Tính khoảng cách từ A đến mặt phẳng (SBC).",
+    );
+    expect(tPyrDist).not.toBe(generic);
+    expect(tPyrDist).toContain("S.ABC");
+    expect(tPyrDist.toLowerCase()).toContain("khoảng cách");
+    expect(tPyrDist.length).toBeLessThanOrEqual(68);
+
+    const tSkew = normalizeCylinderEnvelopeTitle(
+      generic,
+      null,
+      "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2, SA = 2. Tính khoảng cách giữa hai đường thẳng chéo nhau SA và BD.",
+    );
+    expect(tSkew).not.toBe(generic);
+    expect(tSkew).toContain("S.ABCD");
+    expect(tSkew.length).toBeLessThanOrEqual(68);
+
+    const tSphere = normalizeCylinderEnvelopeTitle(
+      generic,
+      null,
+      "Cho hình cầu có bán kính R = 3. Tính thể tích khối cầu đó.",
+    );
+    expect(tSphere).not.toBe(generic);
+    expect(tSphere.toLowerCase()).toContain("hình cầu");
+
+    const tNoStmt = normalizeCylinderEnvelopeTitle(generic, null, null);
+    expect(tNoStmt).toBe("Mô phỏng hình học 3D");
+
+    // A dot inside solid notation or a decimal is not a sentence end; a real sentence end still is.
+    const notation: Array<[string, string]> = [
+      ["Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2, SA vuông góc với đáy và SA = 4. Tính thể tích khối chóp S.ABCD.",
+        "Hình chóp S.ABCD — Thể tích khối chóp S.ABCD"],
+      ["Cho lăng trụ ABC.A'B'C' có đáy là tam giác đều cạnh a. Tính thể tích khối lăng trụ ABC.A'B'C'.",
+        "Lăng trụ ABC.A'B'C' — Thể tích khối lăng trụ ABC.A'B'C'"],
+      ["Cho hình cầu có bán kính R = 2.5. Tính diện tích mặt cầu có bán kính 2.5. Vẽ hình minh họa.",
+        "Hình cầu — Diện tích mặt cầu có bán kính 2.5"],
+    ];
+    for (const [stmt, expected] of notation) {
+      expect(normalizeCylinderEnvelopeTitle(generic, null, stmt)).toBe(expected);
+    }
+
+    const store = createHistoryStore(memoryStorage());
+    const rec = store.record(
+      envelope("generic.semantic_program", {}, generic),
+      "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2. Tính thể tích khối chóp S.ABCD.",
+    );
+    expect(rec.title).not.toBe(generic);
+    expect(rec.envelope.title).toBe(rec.title);
+
+    const prismStmt =
+      "Cho hình lăng trụ đứng tam giác ABC.A'B'C' có đáy là tam giác đều cạnh a. Tính chiều cao.";
+    const prismRec = store.record(envelope("generic.semantic_program", {}, generic), prismStmt);
+    expect(prismRec.title).toBe(
+      "Hình lăng trụ đứng tam giác ABC.A'B'C' — Chiều cao",
+    );
+    expect(
+      normalizeCylinderEnvelopeTitle(
+        generic,
+        null,
+        "Cho hình lăng trụ tam giác đều ABC.ĐEF có cạnh đáy 2. Tính thể tích.",
+      ),
+    ).toBe("Hình lăng trụ tam giác đều ABC.ĐEF — Thể tích");
+  });
+});
+

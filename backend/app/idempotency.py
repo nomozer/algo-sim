@@ -92,9 +92,12 @@ def _purge(now: float) -> None:
             del _entries[k]
 
 
-def _replay(stored: tuple[int, bytes, dict[str, str]]) -> Response:
+def _replay(stored: tuple[int, bytes, list[tuple[bytes, bytes]]]) -> Response:
     status, body, headers = stored
-    return Response(content=body, status_code=status, headers={**headers, "Idempotent-Replayed": "true"})
+    response = Response(content=body, status_code=status)
+    response.raw_headers.extend(headers)
+    response.headers["Idempotent-Replayed"] = "true"
+    return response
 
 
 async def run_once(
@@ -138,7 +141,7 @@ async def run_once(
         entry.done.set_result(None)
         raise
     if 200 <= resp.status_code < 300 and isinstance(getattr(resp, "body", None), bytes):
-        headers = {h: v for h, v in resp.headers.items() if h.lower() != "content-length"}
+        headers = [(name, value) for name, value in resp.raw_headers if name != b"content-length"]
         entry.expires = time.monotonic() + TTL_S
         entry.done.set_result((resp.status_code, resp.body, headers))
     else:

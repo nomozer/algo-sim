@@ -1,0 +1,122 @@
+{
+  "schema": "ss1-supported-capability-matrix/1",
+  "subject": "Arm_H_Stabilized_P11Q5_F3_bounded_fallback_r2_v10",
+  "verified_capabilities_and_stabilization_fixes": [
+    {
+      "id": "VN02_VN06_CLASSROOM_OPENERS",
+      "cases": [
+        "P13D-COMP-02",
+        "P13A-SLM-05"
+      ],
+      "status": "VERIFIED_LIVE_E2E_SERVED"
+    },
+    {
+      "id": "VN20_NONUM_META",
+      "cases": [
+        "P13A-NONUM-02",
+        "P13-J4-01"
+      ],
+      "status": "VERIFIED_LIVE_E2E_SERVED"
+    },
+    {
+      "id": "VN20_MIDPOINT_SEGMENT",
+      "cases": [
+        "P13A-SLM-02"
+      ],
+      "status": "VERIFIED_LIVE_E2E_SERVED"
+    },
+    {
+      "id": "VN20_SECTION_KHI_CAT_MULTI_SECTION_AREA",
+      "cases": [
+        "P12L-CON-01",
+        "P13A-SEC-02"
+      ],
+      "status": "VERIFIED_LIVE_E2E_SERVED"
+    },
+    {
+      "id": "VN21_BASE_SIDE_BEFORE_CENTER",
+      "cases": [
+        "P13A-PAR-05"
+      ],
+      "status": "VERIFIED_LIVE_E2E_SERVED"
+    },
+    {
+      "id": "VN21_ISOSCELES_APEX_ANGLE",
+      "cases": [
+        "P12L-SLM-05",
+        "P13A-SLM-06"
+      ],
+      "status": "VERIFIED_LIVE_E2E_SERVED"
+    },
+    {
+      "id": "VN21_DIST_XUONG_TO_DEN",
+      "cases": [
+        "P13A-SLM-03"
+      ],
+      "status": "VERIFIED_LIVE_E2E_SERVED"
+    },
+    {
+      "id": "W2_C1_DUPLICATE_ID_AND_M_AREA_GUARDS",
+      "cases": [
+        "C1 unit/metamorphic"
+      ],
+      "status": "VERIFIED_PYTEST_AND_LINUX_4C4G"
+    },
+    {
+      "id": "W2_C2_QTY_TOKENS_TIGHTENING",
+      "cases": [
+        "IP3-41 isolated r2 (28->29 served, hal 13->7)"
+      ],
+      "status": "VERIFIED_ISOLATED_AND_PYTEST"
+    },
+    {
+      "id": "D1_MISSING_DIM_NO_RETRY_AND_TELEMETRY",
+      "cases": [
+        "D1 unit test",
+        "Live-24/PostPub-54 telemetry"
+      ],
+      "status": "VERIFIED_PYTEST_AND_LIVE"
+    },
+    {
+      "id": "SOURCE_GATE_COMPLETENESS_PROBES",
+      "cases": [
+        "C3-POS + 4 adversarial pairs"
+      ],
+      "status": "VERIFIED_5/5"
+    }
+  ],
+  "conservative_fail_closed_boundaries": [
+    {
+      "id": "UNDIRECTED_DIHEDRAL_WORDING",
+      "example": "P13A-NONUM-04",
+      "reason": "registry.py:6004 rejects undirected two-plane dihedral wording without explicit half-plane [P, e1e2, Q]; preserved fail-closed."
+    },
+    {
+      "id": "NO_NUMERIC_PRISM_SECTION",
+      "example": "P13D-COMP-04",
+      "reason": "Local parser refuses AMBIGUOUS_FACT without concrete numeric scale or supported section goal."
+    },
+    {
+      "id": "MULTI_SOLID_WIRE_V2_CAP",
+      "example": "W2 grammar",
+      "reason": "Compact r2 schema caps multi-object prompts at s1/s2 and sec1/sec2 (intended scope)."
+    },
+    {
+      "id": "OBLIQUE_PRISM_SLM_PREDICATE_LEAKAGE",
+      "example": "IP3L04..34 (7 remaining atoms)",
+      "reason": "P11 r2 weights occasionally emit unsupported perpendicular_line_plane on oblique_prism slots; caught safely by Source Gate (0 wrong_served)."
+    }
+  ],
+  "fail_closed_negative_guards_100pct": [
+    "GUARD-OXYZ",
+    "GUARD-COND",
+    "GUARD-MISMATCH-APEX",
+    "GUARD-BARE-EQ",
+    "GUARD-TRAPEZOID-CTR",
+    "GUARD-META-ONLY",
+    "P12L-NEG-01..04",
+    "P13A-NEG-01..12",
+    "PERT-A6/B6/C3",
+    "P13D-PRIM-02/NEG-01/NEG-02"
+  ]
+}

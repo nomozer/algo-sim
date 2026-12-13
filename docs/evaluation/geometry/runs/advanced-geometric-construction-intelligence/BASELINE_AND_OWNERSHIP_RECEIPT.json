@@ -1,0 +1,75 @@
+{
+  "schema_version": "agci-baseline-receipt/1",
+  "generated_at_utc": "2026-12-03T17:35:05.249551+00:00",
+  "run_id": "advanced-geometric-construction-intelligence",
+  "session_role": "Session 2: Geometry & Model 2 Development",
+  "stop_condition": "SESSION2_ADVANCED_GEOMETRIC_CONSTRUCTION_INTELLIGENCE_REVIEW",
+  "ss2_worktree": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\geometry-model2-development",
+  "ss2_branch": "feat/geometry-model2-development",
+  "ss2_baseline_head": "548b851cc8eafe4b4b4a98894fdf502faa326308",
+  "ss2_head_before_cycle0_commit": "548b851cc8eafe4b4b4a98894fdf502faa326308",
+  "coordinated_integration_status": "COORDINATED_INTEGRATION_DEFERRED_BY_OWNER",
+  "forbidden_paths_untouched": {
+    "main_head": "753745ebfba4bd09d0d09c0a9ae6b91e45329b0c",
+    "ss1_head": "NOT_CHECKED"
+  },
+  "contract_invariants": {
+    "operator_contract_hash_v2": "be5d09cbf387319c",
+    "v2_operator_count": 33,
+    "v2_goal_kind_count": 30,
+    "default_search_engine": "optimized",
+    "default_model2_policy_profile": "v5_shipped"
+  },
+  "host_environment": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26100-SP0",
+    "os_cpu_count": 12,
+    "win32_cim": {
+      "os_caption": "Microsoft Windows 11 Pro",
+      "logical_cpus": 12,
+      "physical_cores": 6,
+      "free_ram_kb": 3946136,
+      "cpu_name": "11th Gen Intel(R) Core(TM) i5-11400H @ 2.70GHz",
+      "total_ram_bytes": 16948453376
+    },
+    "gpu": "NVIDIA GeForce GTX 1650, 4096 MiB, 3549 MiB",
+    "docker_desktop_running": false,
+    "llama_server_process_count": 0
+  },
+  "artifacts_sha256": {
+    "V5": {
+      "path": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\geometry-model2-development\\backend\\app\\simulation\\construction\\policy_artifacts\\axo-construction-policy-v5.json",
+      "sha256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb"
+    },
+    "V6": {
+      "path": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\geometry-model2-development\\backend\\app\\simulation\\construction\\policy_artifacts\\axo-construction-policy-v6-candidate.json",
+      "sha256": "28baddba4813624b97af3da409aa3845bb91f97b6dafa5946ec82ebe56e5ecf0"
+    },
+    "MS_V1": {
+      "path": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\geometry-model2-development\\backend\\app\\simulation\\construction\\policy_artifacts\\axo-construction-policy-ms-v1-candidate.json",
+      "sha256": "e0c2a816fc2bcbbb6a20d38ddd2d30634bcf53dc6c15bdd665b608426d4db294"
+    },
+    "DomainAware_93d": {
+      "path": "D:\\tmp\\axo-session2-closed-loop\\checkpoints\\Arm6_DomainAware_SearchAware.json",
+      "sha256": "1c11896dff4ec722280f39a39b80080742073810a4d364d67d1cb60751ff1f9f"
+    },
+    "EVALUATION_CANDIDATE_json": {
+      "path": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\geometry-model2-development\\docs\\evaluation\\semantic-benchmark\\EVALUATION_CANDIDATE.json",
+      "sha256": "4d488698eab54092713098cc29ddb466df5d963472c46bc361c0a5027b0eb6e3"
+    },
+    "ss2_cache_identity_lock": {
+      "path": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\geometry-model2-development\\backend\\cache_identity.lock.json",
+      "sha256": "d4dc7b4cfc5deeb12eb6ab51643f0ae5f842e659eac794f81196434a2f3460ba"
+    },
+    "agci_splits_json": {
+      "path": "D:\\tmp\\axo-session2-advanced-construction\\splits\\agci_splits.json",
+      "sha256": "efe3e543939d3c422c0dce121dd3e9efb88dcc36da6ba962be2c0ffca783537e"
+    }
+  },
+  "epistemic_bounds": {
+    "search_optimality": "BEST_FOUND_UNDER_DEFINED_BUDGET",
+    "EXTERNAL_PEDAGOGICAL_VALIDATION": "NOT_MEASURED",
+    "INDEPENDENT_H1_VALIDATION": "NOT_MEASURED",
+    "PRODUCTION_DEPLOYMENT_VERIFIED": "NO"
+  }
+}

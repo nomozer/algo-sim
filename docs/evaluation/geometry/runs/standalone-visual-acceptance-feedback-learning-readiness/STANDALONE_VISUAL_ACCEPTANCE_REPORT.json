@@ -1,0 +1,1642 @@
+{
+  "schema_version": "svaf-visual-acceptance-report/1",
+  "generated_at_utc": "2026-12-06T08:52:17.125Z",
+  "runtime_identity": {
+    "checks": {
+      "frozen_backend_tree": true,
+      "cpseq_engine": true,
+      "rel98_profile": true,
+      "rel98_sha256_match": true,
+      "model2_enabled": true,
+      "effective_timeout_mode_work_units": true,
+      "effective_work_units_4096": true,
+      "effective_w128": true,
+      "budget_max_plans_3": true,
+      "budget_max_depth_8": true,
+      "budget_max_expanded_250": true,
+      "budget_max_ops_600": true,
+      "budget_max_wall_clock_2500": true,
+      "por_disabled": true,
+      "proof_fragment_reuse_disabled": true,
+      "no_silent_fallback": true,
+      "zero_llm_calls": true
+    },
+    "all_verified": true,
+    "model_id": "axo-amocl-unified_v5_rel98_linear@c2",
+    "rel98_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+    "engine": "optimized-s2-cpseq-stage-b-progress"
+  },
+  "preview_transport": {
+    "mode": "zero_port_playwright_page_route",
+    "origin": "https://svaf-preview.invalid",
+    "ports_opened": 0,
+    "frontend_dist_source": "<MAIN_FRONTEND>/dist",
+    "live_localhost_3000_status": "OWNER_VISUAL_REVIEW_PENDING",
+    "preflight_note": "No external localhost interference at measurement time; live :3000 interactive review deferred to Owner."
+  },
+  "frontend_contract_findings": {
+    "has_step_edit_pencil_btn": true,
+    "has_plan_switcher": true,
+    "has_dynamic_construction_consumer": false,
+    "has_student_projection_consumer": false,
+    "has_feedback_approve_consumer": false,
+    "wiring_gap_note": "Built <MAIN_FRONTEND>/dist consumes envelope.alternative_plans in SimulationWorkspace, while /api/analyze does not yet emit dynamic_construction on HTTP and the built frontend has zero consumer for dynamic_construction / student_projection / feedback approval."
+  },
+  "offline_summary": {
+    "total_representative_cases": 19,
+    "d8_goal_verified": 16,
+    "d12_diagnostic_goal_verified": 2,
+    "honest_bridge_refused": 1,
+    "renderable_in_browser": 18,
+    "all_renderable_l0_l4_passed": true,
+    "all_renderable_zero_leak": true
+  },
+  "browser_summary": {
+    "cases_tested": 18,
+    "cases_rendered_ok": 18,
+    "webgl_ready_count": 18,
+    "canvas_non_blank_count": 18,
+    "multiplan_cases_tested": 9,
+    "multiplan_switch_passed": 9,
+    "zero_dom_answer_leak_count": 18,
+    "total_console_errors": 0,
+    "total_page_errors": 0,
+    "webgl_context_lost_count": 0,
+    "mobile_checks_passed": 2,
+    "mobile_checks_total": 2,
+    "screenshots_captured": 17,
+    "all_automated_browser_checks_passed": true,
+    "visual_acceptance_verdict": "STANDALONE_VISUAL_ACCEPTANCE_PARTIAL",
+    "verdict_reason": "All 18 renderable cases rendered live in headless Chromium WebGL with zero DOM leaks, step nav, orbit/zoom, and multi-plan switching; capped at PARTIAL pending Owner live visual sign-off and live HTTP dynamic_construction wiring."
+  },
+  "offline_case_summaries": [
+    {
+      "case_id": "P75_67_m0_cuboid_vol",
+      "category": "1_basic_polyhedral",
+      "label": "Hình hộp chữ nhật — thể tích",
+      "kind": "workload",
+      "render_in_browser": true,
+      "b7b_d8": {
+        "depth": 8,
+        "status": "GOAL_VERIFIED",
+        "stop_reason": "CONTINUATION_PROGRESS_LIMIT",
+        "first_plan_expanded_states": 2,
+        "expanded_states": 130,
+        "cold_first_and_bundle_ms": 305.17,
+        "warm_first_and_bundle_ms": 240.32,
+        "bundle_projection_ms": 11.49,
+        "plans_count": 1,
+        "steps_per_plan": [
+          3
+        ],
+        "plans_mathematically_equivalent": true,
+        "plans_distinct_strategies": null,
+        "op_signatures": [
+          []
+        ],
+        "l0_l4_all_passed": true,
+        "continuity_issues": [],
+        "student_proj_valid": true,
+        "student_zero_leak": true,
+        "forbidden_target_tokens_for_dom_check": [
+          "140a³"
+        ]
+      },
+      "b7b_d12_diagnostic": null
+    },
+    {
+      "case_id": "CGVIS_REF_S1_TETRA_PARAPHRASE_VOL",
+      "category": "2_pyramid_perp_edge",
+      "label": "Tứ diện H.UVW cạnh bên HU vuông góc đáy",
+      "kind": "typed_fact_next_v2",
+      "render_in_browser": true,
+      "b7b_d8": {
+        "depth": 8,
+        "status": "GOAL_VERIFIED",
+        "stop_reason": "FRONTIER_EXHAUSTED",
+        "first_plan_expanded_states": 1,
+        "expanded_states": 1,
+        "cold_first_and_bundle_ms": 5.89,
+        "warm_first_and_bundle_ms": 5.16,
+        "bundle_projection_ms": 8.33,
+        "plans_count": 1,
+        "steps_per_plan": [
+          2
+        ],
+        "plans_mathematically_equivalent": true,
+        "plans_distinct_strategies": null,
+        "op_signatures": [
+          []
+        ],
+        "l0_l4_all_passed": true,
+        "continuity_issues": [],
+        "student_proj_valid": true,
+        "student_zero_leak": true,
+        "forbidden_target_tokens_for_dom_check": [
+          "315a³"
+        ]
+      },
+      "b7b_d12_diagnostic": null
+    },
+    {
+      "case_id": "P75_31_proj_sq_foot",
+      "category": "3_projection_point_plane",
+      "label": "Hình chiếu điểm lên mặt phẳng đáy",
+      "kind": "workload",
+      "render_in_browser": true,
+      "b7b_d8": {
+        "depth": 8,
+        "status": "GOAL_VERIFIED",
+        "stop_reason": "FRONTIER_EXHAUSTED",
+        "first_plan_expanded_states": 2,
+        "expanded_states": 2,
+        "cold_first_and_bundle_ms": 8.86,
+        "warm_first_and_bundle_ms": 8.19,
+        "bundle_projection_ms": 11.38,
+        "plans_count": 1,
+        "steps_per_plan": [
+          3
+        ],
+        "plans_mathematically_equivalent": true,
+        "plans_distinct_strategies": null,
+        "op_signatures": [
+          []
+        ],
+        "l0_l4_all_passed": true,
+        "continuity_issues": [],
+        "student_proj_valid": true,
+        "student_zero_leak": true,
+        "forbidden_target_tokens_for_dom_check": [
+          "2a√2"
+        ]
+      },
+      "b7b_d12_diagnostic": null
+    },
+    {
+      "case_id": "P75_01_dpp_rect_pyr",
+      "category": "4_distance_point_plane",
+      "label": "Khoảng cách từ điểm đến mặt phẳng",
+      "kind": "workload",
+      "render_in_browser": true,
+      "b7b_d8": {
+        "depth": 8,
+        "status": "GOAL_VERIFIED",
+        "stop_reason": "FRONTIER_EXHAUSTED",
+        "first_plan_expanded_states": 2,
+        "expanded_states": 20,
+        "cold_first_and_bundle_ms": 40.59,
+        "warm_first_and_bundle_ms": 52.77,
+        "bundle_projection_ms": 30.92,
+        "plans_count": 2,
+        "steps_per_plan": [
+          3,
+          5
+        ],
+        "plans_mathematically_equivalent": true,
+        "plans_distinct_strategies": false,
+        "op_signatures": [
+          [],
+          []
+        ],
+        "l0_l4_all_passed": true,
+        "continuity_issues": [],
+        "student_proj_valid": true,
+        "student_zero_leak": true,
+        "forbidden_target_tokens_for_dom_check": [
+          "12a/5"
+        ]
+      },
+      "b7b_d12_diagnostic": null
+    },
+    {
+      "case_id": "P75_12_alp_rtri_pyr",
+      "category": "5_angle_line_plane",
+      "label": "Góc giữa đường thẳng và mặt phẳng",
+      "kind": "workload",
+      "render_in_browser": true,
+      "b7b_d8": {
+        "depth": 8,
+        "status": "GOAL_VERIFIED",
+        "stop_reason": "FRONTIER_EXHAUSTED",
+        "first_plan_expanded_states": 2,
+        "expanded_states": 11,
+        "cold_first_and_bundle_ms": 35.94,
+        "warm_first_and_bundle_ms": 32.58,
+        "bundle_projection_ms": 18.59,
+        "plans_count": 2,
+        "steps_per_plan": [
+          3,
+          4
+        ],
+        "plans_mathematically_equivalent": true,
+        "plans_distinct_strategies": false,
+        "op_signatures": [
+          [],
+          []
+        ],
+        "l0_l4_all_passed": true,
+        "continuity_issues": [],
+        "student_proj_valid": true,
+        "student_zero_leak": true,
+        "forbidden_target_tokens_for_dom_check": [
+          "cos²=37/55"
+        ]
+      },
+      "b7b_d12_diagnostic": null
+    },
+    {
+      "case_id": "P75_17_dih_sq_pyr",
+      "category": "6_angle_between_planes",
+      "label": "Góc nhị diện giữa hai mặt phẳng",
+      "kind": "workload",
+      "render_in_browser": true,
+      "b7b_d8": {
+        "depth": 8,
+        "status": "GOAL_VERIFIED",
+        "stop_reason": "MAX_PLANS_REACHED",
+        "first_plan_expanded_states": 3,
+        "expanded_states": 13,
+        "cold_first_and_bundle_ms": 58.85,
+        "warm_first_and_bundle_ms": 65.19,
+        "bundle_projection_ms": 36.52,
+        "plans_count": 3,
+        "steps_per_plan": [
+          3,
+          5,
+          5
+        ],
+        "plans_mathematically_equivalent": true,
+        "plans_distinct_strategies": false,
+        "op_signatures": [
+          [],
+          [],
+          []
+        ],
+        "l0_l4_all_passed": true,
+        "continuity_issues": [],
+        "student_proj_valid": true,
+        "student_zero_leak": true,
+        "forbidden_target_tokens_for_dom_check": [
+          "cos²=9/34"
+        ]
+      },
+      "b7b_d12_diagnostic": null
+    },
+    {
+      "case_id": "P75_07_skew_sq_pyr",
+      "category": "7_skew_lines_common_perp",
+      "label": "Khoảng cách hai đường thẳng chéo nhau",
+      "kind": "workload",
+      "render_in_browser": true,
+      "b7b_d8": {
+        "depth": 8,
+        "status": "GOAL_VERIFIED",
+        "stop_reason": "MAX_PLANS_REACHED",
+        "first_plan_expanded_states": 3,
+        "expanded_states": 14,
+        "cold_first_and_bundle_ms": 31.42,
+        "warm_first_and_bundle_ms": 47.12,
+        "bundle_projection_ms": 50.72,
+        "plans_count": 3,
+        "steps_per_plan": [
+          6,
+          5,
+          5
+        ],
+        "plans_mathematically_equivalent": true,
+        "plans_distinct_strategies": false,
+        "op_signatures": [
+          [],
+          [],
+          []
+        ],
+        "l0_l4_all_passed": true,
+        "continuity_issues": [],
+        "student_proj_valid": true,
+        "student_zero_leak": true,
+        "forbidden_target_tokens_for_dom_check": [
+          "6a√22/11"
+        ]
+      },
+      "b7b_d12_diagnostic": null
+    },
+    {
+      "case_id": "P7_D04",
+      "category": "8_described_points_centroid",
+      "label": "Điểm mô tả kết hợp (trung điểm + trọng tâm)",
+      "kind": "typed_fact_next_v2",
+      "render_in_browser": true,
+      "b7b_d8": {
+        "depth": 8,
+        "status": "GOAL_VERIFIED",
+        "stop_reason": "FRONTIER_EXHAUSTED",
+        "first_plan_expanded_states": 8,
+        "expanded_states": 10,
+        "cold_first_and_bundle_ms": 20.74,
+        "warm_first_and_bundle_ms": 17.79,
+        "bundle_projection_ms": 10.46,
+        "plans_count": 1,
+        "steps_per_plan": [
+          7
+        ],
+        "plans_mathematically_equivalent": true,
+        "plans_distinct_strategies": null,
+        "op_signatures": [
+          []
+        ],
+        "l0_l4_all_passed": true,
+        "continuity_issues": [],
+        "student_proj_valid": true,
+        "student_zero_leak": true,
+        "forbidden_target_tokens_for_dom_check": [
+          "20a²/3"
+        ]
+      },
+      "b7b_d12_diagnostic": null
+    },
+    {
+      "case_id": "P75_57_deep_ratio_dpl",
+      "category": "9_midpoints_and_ratio_points",
+      "label": "Điểm chia tỉ số & khoảng cách điểm-đường",
+      "kind": "workload",
+      "render_in_browser": true,
+      "b7b_d8": {
+        "depth": 8,
+        "status": "GOAL_VERIFIED",
+        "stop_reason": "MAX_PLANS_REACHED",
+        "first_plan_expanded_states": 3,
+        "expanded_states": 20,
+        "cold_first_and_bundle_ms": 50.87,
+        "warm_first_and_bundle_ms": 48.64,
+        "bundle_projection_ms": 23.68,
+        "plans_count": 3,
+        "steps_per_plan": [
+          4,
+          4,
+          5
+        ],
+        "plans_mathematically_equivalent": true,
+        "plans_distinct_strategies": false,
+        "op_signatures": [
+          [],
+          [],
+          []
+        ],
+        "l0_l4_all_passed": true,
+        "continuity_issues": [],
+        "student_proj_valid": true,
+        "student_zero_leak": true,
+        "forbidden_target_tokens_for_dom_check": [
+          "6a√2"
+        ]
+      },
+      "b7b_d12_diagnostic": null
+    },
+    {
+      "case_id": "P75_29_sec_cube_construct",
+      "category": "10_polygonal_section",
+      "label": "Thiết diện đa giác trên hình lập phương",
+      "kind": "workload",
+      "render_in_browser": true,
+      "b7b_d8": {
+        "depth": 8,
+        "status": "GOAL_VERIFIED",
+        "stop_reason": "FRONTIER_EXHAUSTED",
+        "first_plan_expanded_states": 3,
+        "expanded_states": 3,
+        "cold_first_and_bundle_ms": 9,
+        "warm_first_and_bundle_ms": 8.63,
+        "bundle_projection_ms": 10.74,
+        "plans_count": 1,
+        "steps_per_plan": [
+          6
+        ],
+        "plans_mathematically_equivalent": true,
+        "plans_distinct_strategies": null,
+        "op_signatures": [
+          []
+        ],
+        "l0_l4_all_passed": true,
+        "continuity_issues": [],
+        "student_proj_valid": true,
+        "student_zero_leak": true,
+        "forbidden_target_tokens_for_dom_check": [
+          "section:3_vertices"
+        ]
+      },
+      "b7b_d12_diagnostic": null
+    },
+    {
+      "case_id": "P75_02_dpp_rtri_pyr",
+      "category": "11_multiple_methods",
+      "label": "Đa phương án dựng hình khác chiến lược",
+      "kind": "workload",
+      "render_in_browser": true,
+      "b7b_d8": {
+        "depth": 8,
+        "status": "GOAL_VERIFIED",
+        "stop_reason": "FRONTIER_EXHAUSTED",
+        "first_plan_expanded_states": 2,
+        "expanded_states": 20,
+        "cold_first_and_bundle_ms": 52.02,
+        "warm_first_and_bundle_ms": 35.92,
+        "bundle_projection_ms": 23.11,
+        "plans_count": 2,
+        "steps_per_plan": [
+          3,
+          5
+        ],
+        "plans_mathematically_equivalent": true,
+        "plans_distinct_strategies": false,
+        "op_signatures": [
+          [],
+          []
+        ],
+        "l0_l4_all_passed": true,
+        "continuity_issues": [],
+        "student_proj_valid": true,
+        "student_zero_leak": true,
+        "forbidden_target_tokens_for_dom_check": [
+          "40a√89/89"
+        ]
+      },
+      "b7b_d12_diagnostic": null
+    },
+    {
+      "case_id": "P75_47_mg_rtri",
+      "category": "12_multi_goal_geometry",
+      "label": "Bài toán đa mục tiêu (d + góc + R mặt cầu)",
+      "kind": "workload",
+      "render_in_browser": true,
+      "b7b_d8": {
+        "depth": 8,
+        "status": "GOAL_VERIFIED",
+        "stop_reason": "CONTINUATION_PROGRESS_LIMIT",
+        "first_plan_expanded_states": 9,
+        "expanded_states": 137,
+        "cold_first_and_bundle_ms": 414.17,
+        "warm_first_and_bundle_ms": 415.66,
+        "bundle_projection_ms": 33.94,
+        "plans_count": 1,
+        "steps_per_plan": [
+          12
+        ],
+        "plans_mathematically_equivalent": true,
+        "plans_distinct_strategies": null,
+        "op_signatures": [
+          []
+        ],
+        "l0_l4_all_passed": true,
+        "continuity_issues": [],
+        "student_proj_valid": true,
+        "student_zero_leak": true,
+        "forbidden_target_tokens_for_dom_check": [
+          "12a√17/17",
+          "13a/2",
+          "cos²=1/17"
+        ]
+      },
+      "b7b_d12_diagnostic": null
+    },
+    {
+      "case_id": "CGVIS_REF_C3_CONE_AXIAL_AND_VOL",
+      "category": "13_cone_and_axial_section",
+      "label": "Hình nón & thiết diện qua trục",
+      "kind": "typed_fact_next_v2",
+      "render_in_browser": true,
+      "b7b_d8": {
+        "depth": 8,
+        "status": "GOAL_VERIFIED",
+        "stop_reason": "FRONTIER_EXHAUSTED",
+        "first_plan_expanded_states": 1,
+        "expanded_states": 1,
+        "cold_first_and_bundle_ms": 1.72,
+        "warm_first_and_bundle_ms": 0.97,
+        "bundle_projection_ms": 2.97,
+        "plans_count": 1,
+        "steps_per_plan": [
+          2
+        ],
+        "plans_mathematically_equivalent": true,
+        "plans_distinct_strategies": null,
+        "op_signatures": [
+          []
+        ],
+        "l0_l4_all_passed": true,
+        "continuity_issues": [],
+        "student_proj_valid": true,
+        "student_zero_leak": true,
+        "forbidden_target_tokens_for_dom_check": [
+          "100πa³"
+        ]
+      },
+      "b7b_d12_diagnostic": null
+    },
+    {
+      "case_id": "CPSEQ_CURVED_CYL_1",
+      "category": "14_cylinder_and_circular_section",
+      "label": "Hình trụ đa mục tiêu & thiết diện tròn",
+      "kind": "workload",
+      "render_in_browser": true,
+      "b7b_d8": {
+        "depth": 8,
+        "status": "GOAL_VERIFIED",
+        "stop_reason": "FRONTIER_EXHAUSTED",
+        "first_plan_expanded_states": 3,
+        "expanded_states": 6,
+        "cold_first_and_bundle_ms": 13.15,
+        "warm_first_and_bundle_ms": 16.99,
+        "bundle_projection_ms": 12.08,
+        "plans_count": 1,
+        "steps_per_plan": [
+          6
+        ],
+        "plans_mathematically_equivalent": true,
+        "plans_distinct_strategies": null,
+        "op_signatures": [
+          []
+        ],
+        "l0_l4_all_passed": true,
+        "continuity_issues": [],
+        "student_proj_valid": true,
+        "student_zero_leak": true,
+        "forbidden_target_tokens_for_dom_check": [
+          "3a",
+          "64a²",
+          "80πa²"
+        ]
+      },
+      "b7b_d12_diagnostic": null
+    },
+    {
+      "case_id": "SEC_SPHERE_AT_DIST",
+      "category": "15_sphere_and_section",
+      "label": "Mặt cầu & thiết diện phẳng",
+      "kind": "workload",
+      "render_in_browser": true,
+      "b7b_d8": {
+        "depth": 8,
+        "status": "GOAL_VERIFIED",
+        "stop_reason": "FRONTIER_EXHAUSTED",
+        "first_plan_expanded_states": 2,
+        "expanded_states": 2,
+        "cold_first_and_bundle_ms": 2.55,
+        "warm_first_and_bundle_ms": 2.59,
+        "bundle_projection_ms": 7.07,
+        "plans_count": 1,
+        "steps_per_plan": [
+          3
+        ],
+        "plans_mathematically_equivalent": true,
+        "plans_distinct_strategies": null,
+        "op_signatures": [
+          []
+        ],
+        "l0_l4_all_passed": true,
+        "continuity_issues": [],
+        "student_proj_valid": true,
+        "student_zero_leak": true,
+        "forbidden_target_tokens_for_dom_check": [
+          "16π"
+        ]
+      },
+      "b7b_d12_diagnostic": null
+    },
+    {
+      "case_id": "P75_41_sph_cuboid_r",
+      "category": "16_circumscribed_sphere",
+      "label": "Mặt cầu ngoại tiếp hình hộp chữ nhật",
+      "kind": "workload",
+      "render_in_browser": true,
+      "b7b_d8": {
+        "depth": 8,
+        "status": "GOAL_VERIFIED",
+        "stop_reason": "MAX_PLANS_REACHED",
+        "first_plan_expanded_states": 13,
+        "expanded_states": 15,
+        "cold_first_and_bundle_ms": 80.16,
+        "warm_first_and_bundle_ms": 67.34,
+        "bundle_projection_ms": 73.27,
+        "plans_count": 3,
+        "steps_per_plan": [
+          9,
+          9,
+          9
+        ],
+        "plans_mathematically_equivalent": true,
+        "plans_distinct_strategies": false,
+        "op_signatures": [
+          [],
+          [],
+          []
+        ],
+        "l0_l4_all_passed": true,
+        "continuity_issues": [],
+        "student_proj_valid": true,
+        "student_zero_leak": true,
+        "forbidden_target_tokens_for_dom_check": [
+          "9a/2"
+        ]
+      },
+      "b7b_d12_diagnostic": null
+    },
+    {
+      "case_id": "CPSEQ_HOSTED_SPH_1",
+      "category": "17a_composite_hosted_sphere_d8_vs_d12",
+      "label": "Mặt cầu ngoại tiếp đa mục tiêu CPSEQ_HOSTED_SPH_1",
+      "kind": "hosted_sphere_diag",
+      "render_in_browser": true,
+      "b7b_d8": {
+        "depth": 8,
+        "status": "SEARCH_RESOURCE_LIMIT",
+        "stop_reason": "GLOBAL_EXPANSION_BUDGET_EXHAUSTED",
+        "expanded_states": 250,
+        "cold_ms": 1228.83,
+        "warm_ms": 1028.49,
+        "plans_count": 0,
+        "l0_l4_all_passed": false,
+        "student_zero_leak": true
+      },
+      "b7b_d12_diagnostic": {
+        "depth": 12,
+        "status": "GOAL_VERIFIED",
+        "stop_reason": "MAX_PLANS_REACHED",
+        "first_plan_expanded_states": 10,
+        "expanded_states": 22,
+        "cold_first_and_bundle_ms": 97.09,
+        "warm_first_and_bundle_ms": 81.65,
+        "bundle_projection_ms": 62.67,
+        "plans_count": 3,
+        "steps_per_plan": [
+          14,
+          15,
+          15
+        ],
+        "plans_mathematically_equivalent": true,
+        "plans_distinct_strategies": false,
+        "op_signatures": [
+          [],
+          [],
+          []
+        ],
+        "l0_l4_all_passed": true,
+        "continuity_issues": [],
+        "student_proj_valid": true,
+        "student_zero_leak": true,
+        "forbidden_target_tokens_for_dom_check": [
+          "100πa²",
+          "24a√34/17",
+          "2a√41"
+        ]
+      }
+    },
+    {
+      "case_id": "CPSEQ_HOSTED_SPH_2",
+      "category": "17b_composite_hosted_sphere_d8_vs_d12",
+      "label": "Mặt cầu ngoại tiếp đa mục tiêu CPSEQ_HOSTED_SPH_2",
+      "kind": "hosted_sphere_diag",
+      "render_in_browser": true,
+      "b7b_d8": {
+        "depth": 8,
+        "status": "SEARCH_RESOURCE_LIMIT",
+        "stop_reason": "GLOBAL_EXPANSION_BUDGET_EXHAUSTED",
+        "expanded_states": 250,
+        "cold_ms": 1088.38,
+        "warm_ms": 941.73,
+        "plans_count": 0,
+        "l0_l4_all_passed": false,
+        "student_zero_leak": true
+      },
+      "b7b_d12_diagnostic": {
+        "depth": 12,
+        "status": "GOAL_VERIFIED",
+        "stop_reason": "MAX_PLANS_REACHED",
+        "first_plan_expanded_states": 10,
+        "expanded_states": 22,
+        "cold_first_and_bundle_ms": 101.74,
+        "warm_first_and_bundle_ms": 110.23,
+        "bundle_projection_ms": 79.14,
+        "plans_count": 3,
+        "steps_per_plan": [
+          14,
+          15,
+          15
+        ],
+        "plans_mathematically_equivalent": true,
+        "plans_distinct_strategies": false,
+        "op_signatures": [
+          [],
+          [],
+          []
+        ],
+        "l0_l4_all_passed": true,
+        "continuity_issues": [],
+        "student_proj_valid": true,
+        "student_zero_leak": true,
+        "forbidden_target_tokens_for_dom_check": [
+          "120a√769/769",
+          "34πa²",
+          "5a√2"
+        ]
+      }
+    },
+    {
+      "case_id": "P10V-tetrahedron-midpoint_construction-6",
+      "category": "18_pure_construction_missing_goal_boundary",
+      "label": "Mục tiêu dựng thuần túy highlight_geometry (rời ở MISSING_GOAL)",
+      "render_in_browser": false,
+      "l3_kernel_status": "SERVED",
+      "bridge_accepted": false,
+      "bridge_code": "MISSING_GOAL",
+      "b7b_status": "BRIDGE_REFUSED",
+      "honest_unsupported_expected": true,
+      "plans_count": 0,
+      "l0_l4_all_passed": false,
+      "student_zero_leak": true
+    }
+  ],
+  "browser_cases": [
+    {
+      "case_id": "P75_67_m0_cuboid_vol",
+      "category": "1_basic_polyhedral",
+      "diagnostic_depth": 8,
+      "rendered_in_browser": true,
+      "webgl_ready": true,
+      "canvas_non_blank": true,
+      "step_count": 3,
+      "step_nav_ok": true,
+      "step_nav_latencies_ms": [
+        474.32,
+        526.35,
+        968.09,
+        401.53
+      ],
+      "orbit_zoom_ok": true,
+      "multiplan_count": 1,
+      "multiplan_switcher_visible": false,
+      "multiplan_switch_ok": null,
+      "multiplan_switch_ms": null,
+      "student_pencil_hidden": true,
+      "dom_answer_leaks": [],
+      "submit_to_ready_ms": 1610.13,
+      "illustrative_note_visible": false,
+      "console_error_count": 0,
+      "page_error_count": 0,
+      "webgl_context_lost": false,
+      "screenshot_relpath": "screenshots/svaf_01_P75_67_m0_cuboid_vol.png",
+      "error": null,
+      "canvas_png_stats": {
+        "valid_png": true,
+        "width": 673,
+        "height": 762,
+        "byte_len": 26298,
+        "unique_rgb_samples": 34,
+        "lum_range": 209,
+        "non_blank": true
+      },
+      "console_errors": [],
+      "page_errors": []
+    },
+    {
+      "case_id": "CGVIS_REF_S1_TETRA_PARAPHRASE_VOL",
+      "category": "2_pyramid_perp_edge",
+      "diagnostic_depth": 8,
+      "rendered_in_browser": true,
+      "webgl_ready": true,
+      "canvas_non_blank": true,
+      "step_count": 2,
+      "step_nav_ok": true,
+      "step_nav_latencies_ms": [
+        240.92,
+        488.15
+      ],
+      "orbit_zoom_ok": true,
+      "multiplan_count": 1,
+      "multiplan_switcher_visible": false,
+      "multiplan_switch_ok": null,
+      "multiplan_switch_ms": null,
+      "student_pencil_hidden": true,
+      "dom_answer_leaks": [],
+      "submit_to_ready_ms": 1467.4,
+      "illustrative_note_visible": false,
+      "console_error_count": 0,
+      "page_error_count": 0,
+      "webgl_context_lost": false,
+      "screenshot_relpath": "screenshots/svaf_02_CGVIS_REF_S1_TETRA_PARAPHRASE_VOL.png",
+      "error": null,
+      "canvas_png_stats": {
+        "valid_png": true,
+        "width": 673,
+        "height": 762,
+        "byte_len": 27805,
+        "unique_rgb_samples": 30,
+        "lum_range": 209,
+        "non_blank": true
+      },
+      "console_errors": [],
+      "page_errors": []
+    },
+    {
+      "case_id": "P75_31_proj_sq_foot",
+      "category": "3_projection_point_plane",
+      "diagnostic_depth": 8,
+      "rendered_in_browser": true,
+      "webgl_ready": true,
+      "canvas_non_blank": true,
+      "step_count": 3,
+      "step_nav_ok": true,
+      "step_nav_latencies_ms": [
+        317.75,
+        653.54,
+        578.25,
+        510.35
+      ],
+      "orbit_zoom_ok": true,
+      "multiplan_count": 1,
+      "multiplan_switcher_visible": false,
+      "multiplan_switch_ok": null,
+      "multiplan_switch_ms": null,
+      "student_pencil_hidden": true,
+      "dom_answer_leaks": [],
+      "submit_to_ready_ms": 538.39,
+      "illustrative_note_visible": false,
+      "console_error_count": 0,
+      "page_error_count": 0,
+      "webgl_context_lost": false,
+      "screenshot_relpath": "screenshots/svaf_03_P75_31_proj_sq_foot.png",
+      "error": null,
+      "canvas_png_stats": {
+        "valid_png": true,
+        "width": 673,
+        "height": 762,
+        "byte_len": 30569,
+        "unique_rgb_samples": 29,
+        "lum_range": 235,
+        "non_blank": true
+      },
+      "console_errors": [],
+      "page_errors": []
+    },
+    {
+      "case_id": "P75_01_dpp_rect_pyr",
+      "category": "4_distance_point_plane",
+      "diagnostic_depth": 8,
+      "rendered_in_browser": true,
+      "webgl_ready": true,
+      "canvas_non_blank": true,
+      "step_count": 3,
+      "step_nav_ok": true,
+      "step_nav_latencies_ms": [
+        259.41,
+        459.37,
+        457.85,
+        481.26
+      ],
+      "orbit_zoom_ok": true,
+      "multiplan_count": 2,
+      "multiplan_switcher_visible": true,
+      "multiplan_switch_ok": true,
+      "multiplan_switch_ms": 1257.75,
+      "student_pencil_hidden": true,
+      "dom_answer_leaks": [],
+      "submit_to_ready_ms": 661.64,
+      "illustrative_note_visible": false,
+      "console_error_count": 0,
+      "page_error_count": 0,
+      "webgl_context_lost": false,
+      "screenshot_relpath": "screenshots/svaf_04_P75_01_dpp_rect_pyr.png",
+      "error": null,
+      "canvas_png_stats": {
+        "valid_png": true,
+        "width": 673,
+        "height": 762,
+        "byte_len": 39153,
+        "unique_rgb_samples": 55,
+        "lum_range": 232,
+        "non_blank": true
+      },
+      "console_errors": [],
+      "page_errors": []
+    },
+    {
+      "case_id": "P75_12_alp_rtri_pyr",
+      "category": "5_angle_line_plane",
+      "diagnostic_depth": 8,
+      "rendered_in_browser": true,
+      "webgl_ready": true,
+      "canvas_non_blank": true,
+      "step_count": 3,
+      "step_nav_ok": true,
+      "step_nav_latencies_ms": [
+        224.05,
+        380.81,
+        580.8,
+        395.93
+      ],
+      "orbit_zoom_ok": true,
+      "multiplan_count": 2,
+      "multiplan_switcher_visible": true,
+      "multiplan_switch_ok": true,
+      "multiplan_switch_ms": 967.02,
+      "student_pencil_hidden": true,
+      "dom_answer_leaks": [],
+      "submit_to_ready_ms": 699.82,
+      "illustrative_note_visible": false,
+      "console_error_count": 0,
+      "page_error_count": 0,
+      "webgl_context_lost": false,
+      "screenshot_relpath": "screenshots/svaf_05_P75_12_alp_rtri_pyr.png",
+      "error": null,
+      "canvas_png_stats": {
+        "valid_png": true,
+        "width": 673,
+        "height": 762,
+        "byte_len": 32709,
+        "unique_rgb_samples": 46,
+        "lum_range": 232,
+        "non_blank": true
+      },
+      "console_errors": [],
+      "page_errors": []
+    },
+    {
+      "case_id": "P75_17_dih_sq_pyr",
+      "category": "6_angle_between_planes",
+      "diagnostic_depth": 8,
+      "rendered_in_browser": true,
+      "webgl_ready": true,
+      "canvas_non_blank": true,
+      "step_count": 3,
+      "step_nav_ok": true,
+      "step_nav_latencies_ms": [
+        210.88,
+        237.22,
+        313.14,
+        268.89
+      ],
+      "orbit_zoom_ok": true,
+      "multiplan_count": 3,
+      "multiplan_switcher_visible": true,
+      "multiplan_switch_ok": true,
+      "multiplan_switch_ms": 870.08,
+      "student_pencil_hidden": true,
+      "dom_answer_leaks": [],
+      "submit_to_ready_ms": 1080.66,
+      "illustrative_note_visible": false,
+      "console_error_count": 0,
+      "page_error_count": 0,
+      "webgl_context_lost": false,
+      "screenshot_relpath": "screenshots/svaf_06_P75_17_dih_sq_pyr.png",
+      "error": null,
+      "canvas_png_stats": {
+        "valid_png": true,
+        "width": 673,
+        "height": 762,
+        "byte_len": 45018,
+        "unique_rgb_samples": 72,
+        "lum_range": 232,
+        "non_blank": true
+      },
+      "console_errors": [],
+      "page_errors": []
+    },
+    {
+      "case_id": "P75_07_skew_sq_pyr",
+      "category": "7_skew_lines_common_perp",
+      "diagnostic_depth": 8,
+      "rendered_in_browser": true,
+      "webgl_ready": true,
+      "canvas_non_blank": true,
+      "step_count": 6,
+      "step_nav_ok": true,
+      "step_nav_latencies_ms": [
+        199.37,
+        434.89,
+        268.88,
+        392.56
+      ],
+      "orbit_zoom_ok": true,
+      "multiplan_count": 3,
+      "multiplan_switcher_visible": true,
+      "multiplan_switch_ok": true,
+      "multiplan_switch_ms": 1063.74,
+      "student_pencil_hidden": true,
+      "dom_answer_leaks": [],
+      "submit_to_ready_ms": 553.12,
+      "illustrative_note_visible": false,
+      "console_error_count": 0,
+      "page_error_count": 0,
+      "webgl_context_lost": false,
+      "screenshot_relpath": "screenshots/svaf_07_P75_07_skew_sq_pyr.png",
+      "error": null,
+      "canvas_png_stats": {
+        "valid_png": true,
+        "width": 673,
+        "height": 762,
+        "byte_len": 25658,
+        "unique_rgb_samples": 19,
+        "lum_range": 235,
+        "non_blank": true
+      },
+      "console_errors": [],
+      "page_errors": []
+    },
+    {
+      "case_id": "P7_D04",
+      "category": "8_described_points_centroid",
+      "diagnostic_depth": 8,
+      "rendered_in_browser": true,
+      "webgl_ready": true,
+      "canvas_non_blank": true,
+      "step_count": 7,
+      "step_nav_ok": true,
+      "step_nav_latencies_ms": [
+        188.72,
+        292.72,
+        357.54,
+        307.02
+      ],
+      "orbit_zoom_ok": true,
+      "multiplan_count": 1,
+      "multiplan_switcher_visible": false,
+      "multiplan_switch_ok": null,
+      "multiplan_switch_ms": null,
+      "student_pencil_hidden": true,
+      "dom_answer_leaks": [],
+      "submit_to_ready_ms": 1041.73,
+      "illustrative_note_visible": false,
+      "console_error_count": 0,
+      "page_error_count": 0,
+      "webgl_context_lost": false,
+      "screenshot_relpath": "screenshots/svaf_08_P7_D04.png",
+      "error": null,
+      "canvas_png_stats": {
+        "valid_png": true,
+        "width": 673,
+        "height": 762,
+        "byte_len": 26985,
+        "unique_rgb_samples": 21,
+        "lum_range": 215,
+        "non_blank": true
+      },
+      "console_errors": [],
+      "page_errors": []
+    },
+    {
+      "case_id": "P75_57_deep_ratio_dpl",
+      "category": "9_midpoints_and_ratio_points",
+      "diagnostic_depth": 8,
+      "rendered_in_browser": true,
+      "webgl_ready": true,
+      "canvas_non_blank": true,
+      "step_count": 4,
+      "step_nav_ok": true,
+      "step_nav_latencies_ms": [
+        194.29,
+        419.82,
+        330.89,
+        344.93
+      ],
+      "orbit_zoom_ok": true,
+      "multiplan_count": 3,
+      "multiplan_switcher_visible": true,
+      "multiplan_switch_ok": true,
+      "multiplan_switch_ms": 923.58,
+      "student_pencil_hidden": true,
+      "dom_answer_leaks": [],
+      "submit_to_ready_ms": 655.41,
+      "illustrative_note_visible": false,
+      "console_error_count": 0,
+      "page_error_count": 0,
+      "webgl_context_lost": false,
+      "screenshot_relpath": "screenshots/svaf_09_P75_57_deep_ratio_dpl.png",
+      "error": null,
+      "canvas_png_stats": {
+        "valid_png": true,
+        "width": 673,
+        "height": 762,
+        "byte_len": 29989,
+        "unique_rgb_samples": 32,
+        "lum_range": 215,
+        "non_blank": true
+      },
+      "console_errors": [],
+      "page_errors": []
+    },
+    {
+      "case_id": "P75_29_sec_cube_construct",
+      "category": "10_polygonal_section",
+      "diagnostic_depth": 8,
+      "rendered_in_browser": true,
+      "webgl_ready": true,
+      "canvas_non_blank": true,
+      "step_count": 6,
+      "step_nav_ok": true,
+      "step_nav_latencies_ms": [
+        186.64,
+        388.73,
+        551.37,
+        373.11
+      ],
+      "orbit_zoom_ok": true,
+      "multiplan_count": 1,
+      "multiplan_switcher_visible": false,
+      "multiplan_switch_ok": null,
+      "multiplan_switch_ms": null,
+      "student_pencil_hidden": true,
+      "dom_answer_leaks": [],
+      "submit_to_ready_ms": 536.6,
+      "illustrative_note_visible": false,
+      "console_error_count": 0,
+      "page_error_count": 0,
+      "webgl_context_lost": false,
+      "screenshot_relpath": "screenshots/svaf_10_P75_29_sec_cube_construct.png",
+      "error": null,
+      "canvas_png_stats": {
+        "valid_png": true,
+        "width": 673,
+        "height": 762,
+        "byte_len": 51070,
+        "unique_rgb_samples": 57,
+        "lum_range": 215,
+        "non_blank": true
+      },
+      "console_errors": [],
+      "page_errors": []
+    },
+    {
+      "case_id": "P75_02_dpp_rtri_pyr",
+      "category": "11_multiple_methods",
+      "diagnostic_depth": 8,
+      "rendered_in_browser": true,
+      "webgl_ready": true,
+      "canvas_non_blank": true,
+      "step_count": 3,
+      "step_nav_ok": true,
+      "step_nav_latencies_ms": [
+        241.41,
+        586.37,
+        549.16,
+        581.47
+      ],
+      "orbit_zoom_ok": true,
+      "multiplan_count": 2,
+      "multiplan_switcher_visible": true,
+      "multiplan_switch_ok": true,
+      "multiplan_switch_ms": 1132.16,
+      "student_pencil_hidden": true,
+      "dom_answer_leaks": [],
+      "submit_to_ready_ms": 742.38,
+      "illustrative_note_visible": false,
+      "console_error_count": 0,
+      "page_error_count": 0,
+      "webgl_context_lost": false,
+      "screenshot_relpath": "screenshots/svaf_11_P75_02_dpp_rtri_pyr.png",
+      "error": null,
+      "canvas_png_stats": {
+        "valid_png": true,
+        "width": 673,
+        "height": 762,
+        "byte_len": 32684,
+        "unique_rgb_samples": 44,
+        "lum_range": 137,
+        "non_blank": true
+      },
+      "console_errors": [],
+      "page_errors": []
+    },
+    {
+      "case_id": "P75_47_mg_rtri",
+      "category": "12_multi_goal_geometry",
+      "diagnostic_depth": 8,
+      "rendered_in_browser": true,
+      "webgl_ready": true,
+      "canvas_non_blank": true,
+      "step_count": 12,
+      "step_nav_ok": true,
+      "step_nav_latencies_ms": [
+        489.34,
+        648.89,
+        728.61,
+        570.49
+      ],
+      "orbit_zoom_ok": true,
+      "multiplan_count": 1,
+      "multiplan_switcher_visible": false,
+      "multiplan_switch_ok": null,
+      "multiplan_switch_ms": null,
+      "student_pencil_hidden": true,
+      "dom_answer_leaks": [],
+      "submit_to_ready_ms": 1311.96,
+      "illustrative_note_visible": false,
+      "console_error_count": 0,
+      "page_error_count": 0,
+      "webgl_context_lost": false,
+      "screenshot_relpath": "screenshots/svaf_12_P75_47_mg_rtri.png",
+      "error": null,
+      "canvas_png_stats": {
+        "valid_png": true,
+        "width": 673,
+        "height": 762,
+        "byte_len": 72901,
+        "unique_rgb_samples": 122,
+        "lum_range": 215,
+        "non_blank": true
+      },
+      "console_errors": [],
+      "page_errors": []
+    },
+    {
+      "case_id": "CGVIS_REF_C3_CONE_AXIAL_AND_VOL",
+      "category": "13_cone_and_axial_section",
+      "diagnostic_depth": 8,
+      "rendered_in_browser": true,
+      "webgl_ready": true,
+      "canvas_non_blank": true,
+      "step_count": 2,
+      "step_nav_ok": true,
+      "step_nav_latencies_ms": [
+        224.55,
+        363.14
+      ],
+      "orbit_zoom_ok": true,
+      "multiplan_count": 1,
+      "multiplan_switcher_visible": false,
+      "multiplan_switch_ok": null,
+      "multiplan_switch_ms": null,
+      "student_pencil_hidden": true,
+      "dom_answer_leaks": [],
+      "submit_to_ready_ms": 730.28,
+      "illustrative_note_visible": false,
+      "console_error_count": 0,
+      "page_error_count": 0,
+      "webgl_context_lost": false,
+      "screenshot_relpath": "screenshots/svaf_13_CGVIS_REF_C3_CONE_AXIAL_AND_VOL.png",
+      "error": null,
+      "canvas_png_stats": {
+        "valid_png": true,
+        "width": 673,
+        "height": 762,
+        "byte_len": 22966,
+        "unique_rgb_samples": 16,
+        "lum_range": 215,
+        "non_blank": true
+      },
+      "console_errors": [],
+      "page_errors": []
+    },
+    {
+      "case_id": "CPSEQ_CURVED_CYL_1",
+      "category": "14_cylinder_and_circular_section",
+      "diagnostic_depth": 8,
+      "rendered_in_browser": true,
+      "webgl_ready": true,
+      "canvas_non_blank": true,
+      "step_count": 6,
+      "step_nav_ok": true,
+      "step_nav_latencies_ms": [
+        340.38,
+        603.79,
+        420.32,
+        460.35
+      ],
+      "orbit_zoom_ok": true,
+      "multiplan_count": 1,
+      "multiplan_switcher_visible": false,
+      "multiplan_switch_ok": null,
+      "multiplan_switch_ms": null,
+      "student_pencil_hidden": true,
+      "dom_answer_leaks": [],
+      "submit_to_ready_ms": 699.5,
+      "illustrative_note_visible": false,
+      "console_error_count": 0,
+      "page_error_count": 0,
+      "webgl_context_lost": false,
+      "screenshot_relpath": "screenshots/svaf_14_CPSEQ_CURVED_CYL_1.png",
+      "error": null,
+      "canvas_png_stats": {
+        "valid_png": true,
+        "width": 673,
+        "height": 762,
+        "byte_len": 42664,
+        "unique_rgb_samples": 52,
+        "lum_range": 215,
+        "non_blank": true
+      },
+      "console_errors": [],
+      "page_errors": []
+    },
+    {
+      "case_id": "SEC_SPHERE_AT_DIST",
+      "category": "15_sphere_and_section",
+      "diagnostic_depth": 8,
+      "rendered_in_browser": true,
+      "webgl_ready": true,
+      "canvas_non_blank": true,
+      "step_count": 3,
+      "step_nav_ok": true,
+      "step_nav_latencies_ms": [
+        219.29,
+        646.34,
+        489.17,
+        506.8
+      ],
+      "orbit_zoom_ok": true,
+      "multiplan_count": 1,
+      "multiplan_switcher_visible": false,
+      "multiplan_switch_ok": null,
+      "multiplan_switch_ms": null,
+      "student_pencil_hidden": true,
+      "dom_answer_leaks": [],
+      "submit_to_ready_ms": 1029.39,
+      "illustrative_note_visible": false,
+      "console_error_count": 0,
+      "page_error_count": 0,
+      "webgl_context_lost": false,
+      "screenshot_relpath": "screenshots/svaf_15_SEC_SPHERE_AT_DIST.png",
+      "error": null,
+      "canvas_png_stats": {
+        "valid_png": true,
+        "width": 673,
+        "height": 762,
+        "byte_len": 56451,
+        "unique_rgb_samples": 100,
+        "lum_range": 232,
+        "non_blank": true
+      },
+      "console_errors": [],
+      "page_errors": []
+    },
+    {
+      "case_id": "P75_41_sph_cuboid_r",
+      "category": "16_circumscribed_sphere",
+      "diagnostic_depth": 8,
+      "rendered_in_browser": true,
+      "webgl_ready": true,
+      "canvas_non_blank": true,
+      "step_count": 9,
+      "step_nav_ok": true,
+      "step_nav_latencies_ms": [
+        238.26,
+        699.77,
+        617.87,
+        391.83
+      ],
+      "orbit_zoom_ok": true,
+      "multiplan_count": 3,
+      "multiplan_switcher_visible": true,
+      "multiplan_switch_ok": true,
+      "multiplan_switch_ms": 1190.51,
+      "student_pencil_hidden": true,
+      "dom_answer_leaks": [],
+      "submit_to_ready_ms": 623.26,
+      "illustrative_note_visible": false,
+      "console_error_count": 0,
+      "page_error_count": 0,
+      "webgl_context_lost": false,
+      "screenshot_relpath": "screenshots/svaf_16_P75_41_sph_cuboid_r.png",
+      "error": null,
+      "canvas_png_stats": {
+        "valid_png": true,
+        "width": 673,
+        "height": 762,
+        "byte_len": 53288,
+        "unique_rgb_samples": 80,
+        "lum_range": 215,
+        "non_blank": true
+      },
+      "console_errors": [],
+      "page_errors": []
+    },
+    {
+      "case_id": "CPSEQ_HOSTED_SPH_1",
+      "category": "17a_composite_hosted_sphere_d8_vs_d12",
+      "diagnostic_depth": 12,
+      "rendered_in_browser": true,
+      "webgl_ready": true,
+      "canvas_non_blank": true,
+      "step_count": 14,
+      "step_nav_ok": true,
+      "step_nav_latencies_ms": [
+        244.28,
+        741,
+        689.32,
+        452.99
+      ],
+      "orbit_zoom_ok": true,
+      "multiplan_count": 3,
+      "multiplan_switcher_visible": true,
+      "multiplan_switch_ok": true,
+      "multiplan_switch_ms": 1403.68,
+      "student_pencil_hidden": true,
+      "dom_answer_leaks": [],
+      "submit_to_ready_ms": 1152.3,
+      "illustrative_note_visible": false,
+      "console_error_count": 0,
+      "page_error_count": 0,
+      "webgl_context_lost": false,
+      "screenshot_relpath": "screenshots/svaf_17_CPSEQ_HOSTED_SPH_1.png",
+      "error": null,
+      "canvas_png_stats": {
+        "valid_png": true,
+        "width": 673,
+        "height": 762,
+        "byte_len": 56143,
+        "unique_rgb_samples": 73,
+        "lum_range": 215,
+        "non_blank": true
+      },
+      "console_errors": [],
+      "page_errors": []
+    },
+    {
+      "case_id": "CPSEQ_HOSTED_SPH_2",
+      "category": "17b_composite_hosted_sphere_d8_vs_d12",
+      "diagnostic_depth": 12,
+      "rendered_in_browser": true,
+      "webgl_ready": true,
+      "canvas_non_blank": true,
+      "step_count": 14,
+      "step_nav_ok": true,
+      "step_nav_latencies_ms": [
+        256.62,
+        704.86,
+        691.41,
+        460.13
+      ],
+      "orbit_zoom_ok": true,
+      "multiplan_count": 3,
+      "multiplan_switcher_visible": true,
+      "multiplan_switch_ok": true,
+      "multiplan_switch_ms": 1352.15,
+      "student_pencil_hidden": true,
+      "dom_answer_leaks": [],
+      "submit_to_ready_ms": 673.84,
+      "illustrative_note_visible": false,
+      "console_error_count": 0,
+      "page_error_count": 0,
+      "webgl_context_lost": false,
+      "screenshot_relpath": null,
+      "error": null,
+      "canvas_png_stats": {
+        "valid_png": true,
+        "width": 673,
+        "height": 762,
+        "byte_len": 55312,
+        "unique_rgb_samples": 76,
+        "lum_range": 215,
+        "non_blank": true
+      },
+      "console_errors": [],
+      "page_errors": []
+    }
+  ],
+  "mobile_checks": [
+    {
+      "case_id": "P75_67_m0_cuboid_vol",
+      "viewport": "768x1024",
+      "webgl_ready": true,
+      "canvas_width": 768,
+      "canvas_height": 978,
+      "horizontal_overflow_px": 0,
+      "no_overflow": true,
+      "page_error_count": 0
+    },
+    {
+      "case_id": "CPSEQ_HOSTED_SPH_1",
+      "viewport": "768x1024",
+      "webgl_ready": true,
+      "canvas_width": 768,
+      "canvas_height": 978,
+      "horizontal_overflow_px": 0,
+      "no_overflow": true,
+      "page_error_count": 0
+    }
+  ],
+  "screenshots": [
+    {
+      "case_id": "P75_67_m0_cuboid_vol",
+      "file": "screenshots/svaf_01_P75_67_m0_cuboid_vol.png",
+      "bytes": 108718,
+      "cycle": "cycle1"
+    },
+    {
+      "case_id": "CGVIS_REF_S1_TETRA_PARAPHRASE_VOL",
+      "file": "screenshots/svaf_02_CGVIS_REF_S1_TETRA_PARAPHRASE_VOL.png",
+      "bytes": 105593,
+      "cycle": "cycle1"
+    },
+    {
+      "case_id": "P75_31_proj_sq_foot",
+      "file": "screenshots/svaf_03_P75_31_proj_sq_foot.png",
+      "bytes": 118564,
+      "cycle": "cycle1"
+    },
+    {
+      "case_id": "P75_01_dpp_rect_pyr",
+      "file": "screenshots/svaf_04_P75_01_dpp_rect_pyr.png",
+      "bytes": 126610,
+      "cycle": "cycle1"
+    },
+    {
+      "case_id": "P75_12_alp_rtri_pyr",
+      "file": "screenshots/svaf_05_P75_12_alp_rtri_pyr.png",
+      "bytes": 122804,
+      "cycle": "cycle1"
+    },
+    {
+      "case_id": "P75_17_dih_sq_pyr",
+      "file": "screenshots/svaf_06_P75_17_dih_sq_pyr.png",
+      "bytes": 137726,
+      "cycle": "cycle1"
+    },
+    {
+      "case_id": "P75_07_skew_sq_pyr",
+      "file": "screenshots/svaf_07_P75_07_skew_sq_pyr.png",
+      "bytes": 123794,
+      "cycle": "cycle1"
+    },
+    {
+      "case_id": "P7_D04",
+      "file": "screenshots/svaf_08_P7_D04.png",
+      "bytes": 121456,
+      "cycle": "cycle1"
+    },
+    {
+      "case_id": "P75_57_deep_ratio_dpl",
+      "file": "screenshots/svaf_09_P75_57_deep_ratio_dpl.png",
+      "bytes": 123534,
+      "cycle": "cycle1"
+    },
+    {
+      "case_id": "P75_29_sec_cube_construct",
+      "file": "screenshots/svaf_10_P75_29_sec_cube_construct.png",
+      "bytes": 152741,
+      "cycle": "cycle1"
+    },
+    {
+      "case_id": "P75_02_dpp_rtri_pyr",
+      "file": "screenshots/svaf_11_P75_02_dpp_rtri_pyr.png",
+      "bytes": 119897,
+      "cycle": "cycle1"
+    },
+    {
+      "case_id": "P75_47_mg_rtri",
+      "file": "screenshots/svaf_12_P75_47_mg_rtri.png",
+      "bytes": 191275,
+      "cycle": "cycle1"
+    },
+    {
+      "case_id": "CGVIS_REF_C3_CONE_AXIAL_AND_VOL",
+      "file": "screenshots/svaf_13_CGVIS_REF_C3_CONE_AXIAL_AND_VOL.png",
+      "bytes": 96245,
+      "cycle": "cycle1"
+    },
+    {
+      "case_id": "CPSEQ_CURVED_CYL_1",
+      "file": "screenshots/svaf_14_CPSEQ_CURVED_CYL_1.png",
+      "bytes": 146773,
+      "cycle": "cycle1"
+    },
+    {
+      "case_id": "SEC_SPHERE_AT_DIST",
+      "file": "screenshots/svaf_15_SEC_SPHERE_AT_DIST.png",
+      "bytes": 148323,
+      "cycle": "cycle1"
+    },
+    {
+      "case_id": "P75_41_sph_cuboid_r",
+      "file": "screenshots/svaf_16_P75_41_sph_cuboid_r.png",
+      "bytes": 122121,
+      "cycle": "cycle1"
+    },
+    {
+      "case_id": "CPSEQ_HOSTED_SPH_1",
+      "file": "screenshots/svaf_17_CPSEQ_HOSTED_SPH_1.png",
+      "bytes": 124136,
+      "cycle": "cycle1"
+    }
+  ],
+  "unmocked_api_paths_observed": [
+    "PATCH /api/history/a10f2bd9c78d6d195b9dbc5db7bc2b442",
+    "PATCH /api/history/a1449b94f2ed3b4a5925a0ac408ea6c84",
+    "PATCH /api/history/a257b4b209d249934c4e23fde6d80aac8",
+    "PATCH /api/history/a2749a228af3ba52de93421370df15134",
+    "PATCH /api/history/a3c228b0e33c0a51fd0657a9ace00d5fc",
+    "PATCH /api/history/a4b9353343d3293a0ebde0ae8a7b128f7",
+    "PATCH /api/history/a56fed661cc8962031b14772776bd950e",
+    "PATCH /api/history/a57c9b503d9c1f004ab6639e49bcb4698",
+    "PATCH /api/history/a5b689ddb3a3e0a3513d07f4da86ddc3a",
+    "PATCH /api/history/a65fa603bbd0821862d3936e75e64dc6c",
+    "PATCH /api/history/a9329a065e9c2293651f126f44630d4fe",
+    "PATCH /api/history/a98b2c950959dc2dad2168ec7380bc55d",
+    "PATCH /api/history/ac376027c7ef622e7c74e987586736aac",
+    "PATCH /api/history/acfb9c9a16cd2666ba98d887cd5b5caf7",
+    "PATCH /api/history/ad515eff5182d2d23934fc867fe7849ff",
+    "PATCH /api/history/adf427cc64e0da14d005adcecd850c6c8",
+    "PATCH /api/history/ae65d37e113ed03f77e39c921485c146a",
+    "PATCH /api/history/ae734387c71bfa20fb9849b5458076341",
+    "PATCH /api/history/aee51f118fb00fa9dd274aec73a477403",
+    "PATCH /api/history/af499e0b6bf197669aafd019804a7e29e"
+  ]
+}

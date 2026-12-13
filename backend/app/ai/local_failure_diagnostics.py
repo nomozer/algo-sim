@@ -173,6 +173,8 @@ def diagnose_clauses(source_coverage: dict[str, Any]) -> list[dict[str, Any]]:
                     ("UNRESOLVED_REFERENCE" if (unresolved or status == "UNRESOLVED_REFERENCE") else
                      "DEPENDS_ON_UNREAD_CLAUSE" if depends and types[0] in _GOAL_TYPES else
                      _ROOT_OF_TYPE.get(sub_types[0], "INCOMPLETE_FACT_EXTRACTION")))
+        elif depends and types[0] in _GOAL_TYPES:
+            root = "DEPENDS_ON_UNREAD_CLAUSE"
         out.append({"clause_id": f"c{c['index']}", "start_offset": c["start"], "end_offset": c["end"],
                     "parser_classification": c.get("classification"), "semantic_status": status,
                     "clause_type": types[0], "clause_type_cues": types, "role": "GOAL" if types[0] in _GOAL_TYPES else "PREMISE",
@@ -338,8 +340,11 @@ def diagnose(*, parse_status: str, parse_reason: str | None, fallback_reason: st
             elif det_status == "PROVED_UNDERDETERMINED":
                 rec.update(root_cause="INSUFFICIENT_CONSTRAINTS", first_loss_layer="NONE", detected_by="PARSER",
                            unresolved_kinds=sorted(kinds))
+            elif kinds == {"missing_operand"} and det_witness == "UNRESOLVED_SEMANTIC_OPERAND":
+                rec.update(root_cause="UNRESOLVED_REFERENCE", first_loss_layer="NONE", detected_by="PARSER",
+                           unresolved_kinds=sorted(kinds))
             elif det_status == "UNPROVED_DUE_TO_CAPABILITY_GAP" and det_witness != "NO_VALID_VARIATION_CONSTRUCTED":
-                if kinds and kinds <= {"missing_operand"} and det_witness != "UNRESOLVED_SEMANTIC_OPERAND":
+                if kinds == {"missing_operand"}:
                     rec.update(root_cause="UNSUPPORTED_DEDUCTION", first_loss_layer="NONE", detected_by="ENGINE",
                                unresolved_kinds=sorted(kinds), refusal_group="CAPABILITY")
                 else:

@@ -1,0 +1,130 @@
+{
+  "schema": "axo-run/1",
+  "wave_id": "SESSION2_MODEL2_INTEGRATION_RUNTIME_QUALIFICATION",
+  "run_id": "model2-integration-runtime-qualification",
+  "date": "2026-12-03",
+  "branch": "feat/geometry-model2-development",
+  "worktree": ".superpowers/worktrees/geometry-model2-development",
+  "baseline_head": "ec392caf098251bc85d1916aaf5f69b8ebe2e332",
+  "c166_base_head": "2864d1fb58693e8dac55649ab5af25cd405be6ff",
+  "code_and_test_head_before_deliverables": "1ac28ca94c18f2e67afc880546ccfe88602c0a45",
+  "recent_commits": [
+    "1ac28ca94 Cycle 3: Runtime qualification scripts and worker-parity telemetry fix",
+    "fa53d5934 feat(construction): add explicit opt-in model2 runtime profiles, qualification suite, and cycle0-1 analysis",
+    "ec392caf0 docs(session2): add adaptive-construction-policy-runtime-adoption evidence package and master report",
+    "264d9a9ca test(construction): add 15-category runtime adoption suite and full AGV/matched-eval scripts"
+  ],
+  "allow_live_ai": "0",
+  "external_ai_calls": 0,
+  "report": "FINAL_MASTER_REPORT.md",
+  "status": "SESSION2_MODEL2_RUNTIME_QUALIFICATION_AND_COORDINATED_INTEGRATION_REVIEW",
+  "verdict_tokens": [
+    "CURRENT_ADAPTIVE_V5_REMAINS_PREFERRED",
+    "IDLE_HOST_RUNTIME_CONFIRMATION_PENDING",
+    "RUNTIME_NON_INFERIORITY_INCONCLUSIVE",
+    "SHARED_CONTRACT_COORDINATION_REQUIRED",
+    "COORDINATED_INTEGRATION_READY"
+  ],
+  "default_runtime_recommendation": "CURRENT_ADAPTIVE_V5_REMAINS_PREFERRED",
+  "recommended_opt_in_primary": "ms_v1_scoped",
+  "recommended_opt_in_backup": "domain_aware_93d_scoped_cap8",
+  "external_inputs": {
+    "ad_fresh_splits_sha256": "834f3abbcbf02a194d5e4914ee6e718ff09e55f1c9a1198285faffd132fa2fa3",
+    "effective_candidate_manifest_sha256": "a13c00a552d833aa39d5b0e00a68563c17e04dda7baf3ebbadd9378f46d5c6bb",
+    "preregistered_adoption_gates_sha256": "18e5f80e8fc35b5e97ed7f32b70bc757368ad419ea672b22f3019e80bc56e157",
+    "matched_runtime_qual_raw_sha256": "607ec1a74067dcf9c86a43b6229bd81eb420fb5b505f9e771596bd1aeb3cd758"
+  },
+  "host_monitoring_summary": {
+    "idle_host_qualified": false,
+    "max_background_cpu_pct": 67.68,
+    "mean_background_cpu_pct": 27.73,
+    "max_total_cpu_load_pct": 66.0,
+    "mean_total_cpu_load_pct": 33.48,
+    "min_free_ram_gb": 3.816,
+    "ss1_llama_server_detected": true
+  },
+  "preserved_shipped_artifacts": {
+    "axo-construction-policy-v5.json": {
+      "sha256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+      "bytes": 35804
+    },
+    "axo-construction-policy-v6-candidate.json": {
+      "sha256": "28baddba4813624b97af3da409aa3845bb91f97b6dafa5946ec82ebe56e5ecf0",
+      "bytes": 10466
+    },
+    "axo-construction-policy-ms-v1-candidate.json": {
+      "sha256": "e0c2a816fc2bcbbb6a20d38ddd2d30634bcf53dc6c15bdd665b608426d4db294",
+      "bytes": 9862
+    },
+    "Arm6_DomainAware_SearchAware.json": {
+      "sha256": "1c11896dff4ec722280f39a39b80080742073810a4d364d67d1cb60751ff1f9f",
+      "bytes": 12043
+    }
+  },
+  "epistemic_boundaries": [
+    "BEST_FOUND_UNDER_DEFINED_BUDGET",
+    "EXTERNAL_PEDAGOGICAL_VALIDATION=NOT_MEASURED",
+    "INDEPENDENT_H1_VALIDATION=NOT_MEASURED",
+    "PRODUCTION_DEPLOYMENT_VERIFIED=NO",
+    "TARGET_LINUX_PROFILE_NOT_MEASURED"
+  ],
+  "deliverable_count_excluding_run_json_and_sums": 14,
+  "deliverables": {
+    "AUTOMATED_GEOMETRY_VALIDATION.json": {
+      "sha256": "9a9ae7bb091de1f3a453b7c992a61143e321d0f484d93fc788df2484d1f7e35b",
+      "bytes": 78230
+    },
+    "BASELINE_AND_OWNERSHIP_RECEIPT.json": {
+      "sha256": "0720acfd28baf748c524e0718d3e0a1e4641cc01bf573fe61649727fe84f85b6",
+      "bytes": 6715
+    },
+    "CANDIDATE_CONFIGURATION_AND_ATTRIBUTION.json": {
+      "sha256": "98fd8ebdc212547f2e010fb4355dac94ce2f7af3f5afa33d3d280c23a68fd5b4",
+      "bytes": 317628
+    },
+    "CONTROLLED_RUNTIME_QUALIFICATION.json": {
+      "sha256": "82c26e93b4e18cb0bf769db6f210d6446cab52576f5a1a10228b7c62383752a5",
+      "bytes": 711536
+    },
+    "COORDINATED_INTEGRATION_HANDOFF.md": {
+      "sha256": "14d77ecfbb6d56cdf582a1d1f6c3462d5ad50c8dafc5045ab5caf0665f77359d",
+      "bytes": 6374
+    },
+    "CROSS_SESSION_CONTRACT_COMPATIBILITY.json": {
+      "sha256": "5ad640c38a5adc152898b237b8fa413a6347e13a081689f15258de3ae490ebf9",
+      "bytes": 65902
+    },
+    "DIRECT_PLANNER_PRODUCT_PARITY_REPORT.json": {
+      "sha256": "e19a61be0a95b5b20ae2a018b7b8dd008b9ded7e33ceda8a18d4b9b6ceb609ec",
+      "bytes": 15659
+    },
+    "FINAL_MASTER_REPORT.md": {
+      "sha256": "fbe66244edb5c598c41474ae99576c230bbb04da85b3fec84547c92a90eca5cf",
+      "bytes": 15511
+    },
+    "FINAL_MODEL2_ADOPTION_DECISION.json": {
+      "sha256": "ad5683393da3c5a4607501973d2543b643f991e92f889277d7c3535b315ef96e",
+      "bytes": 15048
+    },
+    "manifests/effective_candidate_manifest.json": {
+      "sha256": "a13c00a552d833aa39d5b0e00a68563c17e04dda7baf3ebbadd9378f46d5c6bb",
+      "bytes": 2562
+    },
+    "manifests/preregistered_adoption_gates.json": {
+      "sha256": "18e5f80e8fc35b5e97ed7f32b70bc757368ad419ea672b22f3019e80bc56e157",
+      "bytes": 1213
+    },
+    "MODEL2_RUNTIME_WIRING_REPORT.md": {
+      "sha256": "034b7bf92800d7f67ab8e9ffd3bfa83ea4ba5cc4418a816a186210568030c783",
+      "bytes": 7920
+    },
+    "receipts/prose_margin_correction_receipt.json": {
+      "sha256": "cbabc510b951463c33487cc4f05b3a329905bfac9d99461d1f286330dfb6c497",
+      "bytes": 1023
+    },
+    "receipts/runtime_qual_per_case_summary.json": {
+      "sha256": "92af62d9ac3f0b391baa8309679464e0e847832bc644ca381fabb21367af528c",
+      "bytes": 1377347
+    }
+  }
+}

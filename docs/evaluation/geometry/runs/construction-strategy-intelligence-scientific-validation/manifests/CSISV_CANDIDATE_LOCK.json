@@ -1,0 +1,23 @@
+{
+  "schema_version": "csisv-candidate-lock/1",
+  "locked_at_utc": "2026-12-06T02:42:10.770736+00:00",
+  "run_id": "construction-strategy-intelligence-scientific-validation",
+  "locked_code_commit_sha": "df1626d4a2c6ce60f3c061626b629d6000d057c8",
+  "selected_m0_engine": "optimized-s2-strategy-aware-stage-b-progress",
+  "selected_model2_verdict": "FROZEN_REL98_REMAINS_PREFERRED",
+  "selected_model2_profile": "unified_rel98_consolidated",
+  "selected_model2_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+  "work_units_policy": {
+    "timeout_mode": "work_units",
+    "max_call_work_units": 4096
+  },
+  "budget_envelope": {
+    "max_depth": 8,
+    "max_expanded_states": 250,
+    "max_candidate_operators": 600,
+    "max_wall_clock_ms": 2500.0
+  },
+  "fresh_corpus_logical_path": "docs/evaluation/geometry/runs/construction-strategy-intelligence-scientific-validation/inputs/fresh_csisv_structural_corpus.json",
+  "fresh_corpus_sha256": "e6a66cfa1090cfdc55a6d91895db9bc6ab7bcb5ce1c7b57b183c52f13e70d797",
+  "protocol_sha256": "7104d9710fea309611d923067827847c07b3744c5b39805409dc9c143f282733"
+}

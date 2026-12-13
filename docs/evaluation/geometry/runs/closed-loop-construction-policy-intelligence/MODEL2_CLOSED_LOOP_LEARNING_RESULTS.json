@@ -1,0 +1,1283 @@
+{
+  "schema_version": "model2-closed-loop-learning-results/1",
+  "generated_at": "2026-12-02T13:09:48.305936+00:00",
+  "elapsed_s": 587.35,
+  "dev_cohorts_summary": {
+    "ms_dev_123": 123,
+    "dev_mg_pool": 53,
+    "cl_dev_ext_rare": 20
+  },
+  "data_matched_control_d6": {
+    "matched_extra_pairs_k": 10,
+    "m0_available_extra_pairs": 378,
+    "onpolicy_available_extra_pairs": 10
+  },
+  "representation_audit_f4_f6": {
+    "domain_aware_dim": 93,
+    "domain_aware_dropped_zero_var_count": 48,
+    "collisions_83d": {
+      "feature_dim": 83,
+      "groups": 264,
+      "collision_pairs": 205,
+      "symmetry_same_op_equal_cost": 134,
+      "same_outcome_benign": 0,
+      "outcome_conflict_pairs": 1,
+      "same_op_binding_conflict_pairs": 1,
+      "cross_op_conflict_pairs": 0,
+      "cost_only_conflict_pairs": 70,
+      "bayes_top1_ceiling": 0.9375,
+      "conflict_examples": [
+        {
+          "problem_id": "S2P_F3_regular_tri_prism_04_00",
+          "depth": 0,
+          "op_a": "op.project_point_to_plane",
+          "op_b": "op.project_point_to_plane",
+          "slots_a": {
+            "point": "B",
+            "plane": "day_Q'R'B'"
+          },
+          "slots_b": {
+            "point": "Q'",
+            "plane": "day_QRB"
+          }
+        }
+      ]
+    },
+    "collisions_domain_aware": {
+      "feature_dim": 93,
+      "groups": 264,
+      "collision_pairs": 205,
+      "symmetry_same_op_equal_cost": 134,
+      "same_outcome_benign": 0,
+      "outcome_conflict_pairs": 1,
+      "same_op_binding_conflict_pairs": 1,
+      "cross_op_conflict_pairs": 0,
+      "cost_only_conflict_pairs": 70,
+      "bayes_top1_ceiling": 0.9375,
+      "conflict_examples": [
+        {
+          "problem_id": "S2P_F3_regular_tri_prism_04_00",
+          "depth": 0,
+          "op_a": "op.project_point_to_plane",
+          "op_b": "op.project_point_to_plane",
+          "slots_a": {
+            "point": "B",
+            "plane": "day_Q'R'B'"
+          },
+          "slots_b": {
+            "point": "Q'",
+            "plane": "day_QRB"
+          }
+        }
+      ]
+    },
+    "collisions_141d": {
+      "feature_dim": 141,
+      "groups": 264,
+      "collision_pairs": 205,
+      "symmetry_same_op_equal_cost": 134,
+      "same_outcome_benign": 0,
+      "outcome_conflict_pairs": 1,
+      "same_op_binding_conflict_pairs": 1,
+      "cross_op_conflict_pairs": 0,
+      "cost_only_conflict_pairs": 70,
+      "bayes_top1_ceiling": 0.9375,
+      "conflict_examples": [
+        {
+          "problem_id": "S2P_F3_regular_tri_prism_04_00",
+          "depth": 0,
+          "op_a": "op.project_point_to_plane",
+          "op_b": "op.project_point_to_plane",
+          "slots_a": {
+            "point": "B",
+            "plane": "day_Q'R'B'"
+          },
+          "slots_b": {
+            "point": "Q'",
+            "plane": "day_QRB"
+          }
+        }
+      ]
+    },
+    "vertex_renaming_invariance": {
+      "checked_cases": 20,
+      "mismatches": 0,
+      "max_abs_diff": 0.0
+    }
+  },
+  "correction_control_g6": {
+    "correction_extra_pairs": 46,
+    "arm6_mp1_exp": 749,
+    "arm9_corr_mp1_exp": 790,
+    "arm6_mp3_exp": 4253,
+    "arm9_corr_mp3_exp": 4271,
+    "verdict": "NO_REPRODUCIBLE_CORRECTION_SPECIFIC_GAIN"
+  },
+  "state_value_head_g4_conclusion": "CALIBRATED_LOCAL_ACTION_NLL_PLUS_M0_HEURISTIC_SUFFICES_ON_DEV; dedicated state-value head deferred due to bounded search-effort label sparsity.",
+  "multigoal_common_solved_h1_h4": {
+    "total_dev_mg_cases": 53,
+    "common_solved_count": 52,
+    "common_solved_aux_reused": {
+      "V5_legacy": 4,
+      "M0_opt_focus_prereq": 4,
+      "MSV1_integrated": 4,
+      "Arm1_Repro_L5_MSV1_83d": 4
+    },
+    "common_solved_exp_sum": {
+      "V5_legacy": 1158,
+      "M0_opt_focus_prereq": 834,
+      "MSV1_integrated": 727,
+      "Arm1_Repro_L5_MSV1_83d": 727
+    }
+  },
+  "selected_dev_candidate": {
+    "arm_id": "Arm1_Repro_L5_MSV1_83d",
+    "dim": 83,
+    "hidden": 0,
+    "oof_overall_top1": 0.9817,
+    "oof_hard_top1": 0.9375,
+    "ckpt_path": "D:\\tmp\\axo-session2-closed-loop\\checkpoints\\Arm1_Repro_L5_MSV1_83d.json",
+    "ckpt_sha256": "e0c2a816fc2bcbbb6a20d38ddd2d30634bcf53dc6c15bdd665b608426d4db294",
+    "saved_research_artifact_path": null,
+    "saved_research_artifact_sha256": null,
+    "controller_config": {
+      "beta": 0.75,
+      "first_plan_only": false,
+      "stall_expansions": 36,
+      "skip_single_candidate": true,
+      "local_offset_only": true,
+      "calibrated_adaptive_gate": true,
+      "min_candidates": 2,
+      "m0_ambiguity_margin": 1.5,
+      "enforce_trained_domain_guard": true,
+      "preserve_multigoal_focus_across_plans": true,
+      "fast_linear_scoring": true
+    }
+  },
+  "closed_loop_results": {
+    "Baseline_M0_legacy": {
+      "mp_1": {
+        "ms_dev_123": {
+          "n_cases": 123,
+          "solved": 121,
+          "plans": 121,
+          "expanded_states": 1326,
+          "first_plan_expanded_states": 1326,
+          "candidate_ops_evaluated": 3883,
+          "policy_calls": 0,
+          "policy_skipped_calls": 0,
+          "mg_aux_reused_cases": 9,
+          "wall_ms": 5183.28
+        },
+        "dev_mg_pool": {
+          "n_cases": 53,
+          "solved": 52,
+          "plans": 52,
+          "expanded_states": 444,
+          "first_plan_expanded_states": 444,
+          "candidate_ops_evaluated": 742,
+          "policy_calls": 0,
+          "policy_skipped_calls": 0,
+          "mg_aux_reused_cases": 4,
+          "wall_ms": 1450.3
+        },
+        "cl_dev_ext_rare": {
+          "n_cases": 20,
+          "solved": 20,
+          "plans": 20,
+          "expanded_states": 40,
+          "first_plan_expanded_states": 40,
+          "candidate_ops_evaluated": 20,
+          "policy_calls": 0,
+          "policy_skipped_calls": 0,
+          "mg_aux_reused_cases": 0,
+          "wall_ms": 57.35
+        }
+      },
+      "mp_3": {
+        "ms_dev_123": {
+          "n_cases": 123,
+          "solved": 121,
+          "plans": 199,
+          "expanded_states": 4165,
+          "first_plan_expanded_states": 1326,
+          "candidate_ops_evaluated": 12666,
+          "policy_calls": 0,
+          "policy_skipped_calls": 0,
+          "mg_aux_reused_cases": 9,
+          "wall_ms": 12155.62
+        },
+        "dev_mg_pool": {
+          "n_cases": 53,
+          "solved": 52,
+          "plans": 109,
+          "expanded_states": 899,
+          "first_plan_expanded_states": 444,
+          "candidate_ops_evaluated": 1562,
+          "policy_calls": 0,
+          "policy_skipped_calls": 0,
+          "mg_aux_reused_cases": 4,
+          "wall_ms": 2758.2
+        },
+        "cl_dev_ext_rare": {
+          "n_cases": 20,
+          "solved": 20,
+          "plans": 20,
+          "expanded_states": 40,
+          "first_plan_expanded_states": 40,
+          "candidate_ops_evaluated": 20,
+          "policy_calls": 0,
+          "policy_skipped_calls": 0,
+          "mg_aux_reused_cases": 0,
+          "wall_ms": 62.56
+        }
+      }
+    },
+    "Baseline_M0_opt_focus_prereq": {
+      "mp_1": {
+        "ms_dev_123": {
+          "n_cases": 123,
+          "solved": 121,
+          "plans": 121,
+          "expanded_states": 1326,
+          "first_plan_expanded_states": 1326,
+          "candidate_ops_evaluated": 3883,
+          "policy_calls": 0,
+          "policy_skipped_calls": 0,
+          "mg_aux_reused_cases": 9,
+          "wall_ms": 4775.63
+        },
+        "dev_mg_pool": {
+          "n_cases": 53,
+          "solved": 52,
+          "plans": 52,
+          "expanded_states": 444,
+          "first_plan_expanded_states": 444,
+          "candidate_ops_evaluated": 742,
+          "policy_calls": 0,
+          "policy_skipped_calls": 0,
+          "mg_aux_reused_cases": 4,
+          "wall_ms": 1222.0
+        },
+        "cl_dev_ext_rare": {
+          "n_cases": 20,
+          "solved": 20,
+          "plans": 20,
+          "expanded_states": 40,
+          "first_plan_expanded_states": 40,
+          "candidate_ops_evaluated": 20,
+          "policy_calls": 0,
+          "policy_skipped_calls": 0,
+          "mg_aux_reused_cases": 0,
+          "wall_ms": 69.09
+        }
+      },
+      "mp_3": {
+        "ms_dev_123": {
+          "n_cases": 123,
+          "solved": 121,
+          "plans": 199,
+          "expanded_states": 4159,
+          "first_plan_expanded_states": 1326,
+          "candidate_ops_evaluated": 12439,
+          "policy_calls": 0,
+          "policy_skipped_calls": 0,
+          "mg_aux_reused_cases": 9,
+          "wall_ms": 13933.67
+        },
+        "dev_mg_pool": {
+          "n_cases": 53,
+          "solved": 52,
+          "plans": 109,
+          "expanded_states": 840,
+          "first_plan_expanded_states": 444,
+          "candidate_ops_evaluated": 1294,
+          "policy_calls": 0,
+          "policy_skipped_calls": 0,
+          "mg_aux_reused_cases": 4,
+          "wall_ms": 2316.58
+        },
+        "cl_dev_ext_rare": {
+          "n_cases": 20,
+          "solved": 20,
+          "plans": 20,
+          "expanded_states": 40,
+          "first_plan_expanded_states": 40,
+          "candidate_ops_evaluated": 20,
+          "policy_calls": 0,
+          "policy_skipped_calls": 0,
+          "mg_aux_reused_cases": 0,
+          "wall_ms": 82.43
+        }
+      }
+    },
+    "Baseline_V5_legacy": {
+      "mp_1": {
+        "ms_dev_123": {
+          "n_cases": 123,
+          "solved": 121,
+          "plans": 121,
+          "expanded_states": 882,
+          "first_plan_expanded_states": 882,
+          "candidate_ops_evaluated": 1954,
+          "policy_calls": 412,
+          "policy_skipped_calls": 3,
+          "mg_aux_reused_cases": 9,
+          "wall_ms": 5351.5
+        },
+        "dev_mg_pool": {
+          "n_cases": 53,
+          "solved": 52,
+          "plans": 52,
+          "expanded_states": 337,
+          "first_plan_expanded_states": 337,
+          "candidate_ops_evaluated": 509,
+          "policy_calls": 276,
+          "policy_skipped_calls": 2,
+          "mg_aux_reused_cases": 4,
+          "wall_ms": 1046.11
+        },
+        "cl_dev_ext_rare": {
+          "n_cases": 20,
+          "solved": 20,
+          "plans": 20,
+          "expanded_states": 40,
+          "first_plan_expanded_states": 40,
+          "candidate_ops_evaluated": 20,
+          "policy_calls": 0,
+          "policy_skipped_calls": 20,
+          "mg_aux_reused_cases": 0,
+          "wall_ms": 60.17
+        }
+      },
+      "mp_3": {
+        "ms_dev_123": {
+          "n_cases": 123,
+          "solved": 121,
+          "plans": 199,
+          "expanded_states": 4178,
+          "first_plan_expanded_states": 882,
+          "candidate_ops_evaluated": 12729,
+          "policy_calls": 412,
+          "policy_skipped_calls": 3,
+          "mg_aux_reused_cases": 9,
+          "wall_ms": 12946.52
+        },
+        "dev_mg_pool": {
+          "n_cases": 53,
+          "solved": 52,
+          "plans": 109,
+          "expanded_states": 1164,
+          "first_plan_expanded_states": 337,
+          "candidate_ops_evaluated": 2303,
+          "policy_calls": 276,
+          "policy_skipped_calls": 2,
+          "mg_aux_reused_cases": 4,
+          "wall_ms": 2607.57
+        },
+        "cl_dev_ext_rare": {
+          "n_cases": 20,
+          "solved": 20,
+          "plans": 20,
+          "expanded_states": 40,
+          "first_plan_expanded_states": 40,
+          "candidate_ops_evaluated": 20,
+          "policy_calls": 0,
+          "policy_skipped_calls": 20,
+          "mg_aux_reused_cases": 0,
+          "wall_ms": 40.35
+        }
+      }
+    },
+    "Arm0_Repro_L3_83d": {
+      "mp_1": {
+        "ms_dev_123": {
+          "n_cases": 123,
+          "solved": 123,
+          "plans": 123,
+          "expanded_states": 429,
+          "first_plan_expanded_states": 429,
+          "candidate_ops_evaluated": 591,
+          "policy_calls": 46,
+          "policy_skipped_calls": 248,
+          "mg_aux_reused_cases": 11,
+          "wall_ms": 1243.03
+        },
+        "dev_mg_pool": {
+          "n_cases": 53,
+          "solved": 52,
+          "plans": 52,
+          "expanded_states": 346,
+          "first_plan_expanded_states": 346,
+          "candidate_ops_evaluated": 533,
+          "policy_calls": 87,
+          "policy_skipped_calls": 159,
+          "mg_aux_reused_cases": 4,
+          "wall_ms": 765.62
+        },
+        "cl_dev_ext_rare": {
+          "n_cases": 20,
+          "solved": 20,
+          "plans": 20,
+          "expanded_states": 40,
+          "first_plan_expanded_states": 40,
+          "candidate_ops_evaluated": 20,
+          "policy_calls": 0,
+          "policy_skipped_calls": 20,
+          "mg_aux_reused_cases": 0,
+          "wall_ms": 41.23
+        }
+      },
+      "mp_3": {
+        "ms_dev_123": {
+          "n_cases": 123,
+          "solved": 123,
+          "plans": 217,
+          "expanded_states": 3127,
+          "first_plan_expanded_states": 429,
+          "candidate_ops_evaluated": 7382,
+          "policy_calls": 617,
+          "policy_skipped_calls": 1422,
+          "mg_aux_reused_cases": 11,
+          "wall_ms": 6648.56
+        },
+        "dev_mg_pool": {
+          "n_cases": 53,
+          "solved": 52,
+          "plans": 109,
+          "expanded_states": 746,
+          "first_plan_expanded_states": 346,
+          "candidate_ops_evaluated": 1032,
+          "policy_calls": 114,
+          "policy_skipped_calls": 329,
+          "mg_aux_reused_cases": 4,
+          "wall_ms": 1914.3
+        },
+        "cl_dev_ext_rare": {
+          "n_cases": 20,
+          "solved": 20,
+          "plans": 20,
+          "expanded_states": 40,
+          "first_plan_expanded_states": 40,
+          "candidate_ops_evaluated": 20,
+          "policy_calls": 0,
+          "policy_skipped_calls": 20,
+          "mg_aux_reused_cases": 0,
+          "wall_ms": 44.9
+        }
+      },
+      "meta": {
+        "arm_id": "Arm0_Repro_L3_83d",
+        "dim": 83,
+        "hidden": 0,
+        "train_groups": 109,
+        "oof_overall_top1": 0.9817,
+        "oof_hard_top1": 0.9375,
+        "oof_hard_hits": "30/32",
+        "ckpt_path": "D:\\tmp\\axo-session2-closed-loop\\checkpoints\\Arm0_Repro_L3_83d.json",
+        "ckpt_sha256": "16aa23d8f82cbf1f36be7cd201dbc325d91194941b5e5b9ef6bab94991dad5f0"
+      }
+    },
+    "Arm1_Repro_L5_MSV1_83d": {
+      "mp_1": {
+        "ms_dev_123": {
+          "n_cases": 123,
+          "solved": 123,
+          "plans": 123,
+          "expanded_states": 425,
+          "first_plan_expanded_states": 425,
+          "candidate_ops_evaluated": 587,
+          "policy_calls": 46,
+          "policy_skipped_calls": 244,
+          "mg_aux_reused_cases": 11,
+          "wall_ms": 1372.44
+        },
+        "dev_mg_pool": {
+          "n_cases": 53,
+          "solved": 52,
+          "plans": 52,
+          "expanded_states": 301,
+          "first_plan_expanded_states": 301,
+          "candidate_ops_evaluated": 442,
+          "policy_calls": 82,
+          "policy_skipped_calls": 147,
+          "mg_aux_reused_cases": 4,
+          "wall_ms": 975.62
+        },
+        "cl_dev_ext_rare": {
+          "n_cases": 20,
+          "solved": 20,
+          "plans": 20,
+          "expanded_states": 40,
+          "first_plan_expanded_states": 40,
+          "candidate_ops_evaluated": 20,
+          "policy_calls": 0,
+          "policy_skipped_calls": 20,
+          "mg_aux_reused_cases": 0,
+          "wall_ms": 44.33
+        }
+      },
+      "mp_3": {
+        "ms_dev_123": {
+          "n_cases": 123,
+          "solved": 123,
+          "plans": 217,
+          "expanded_states": 3163,
+          "first_plan_expanded_states": 425,
+          "candidate_ops_evaluated": 7411,
+          "policy_calls": 636,
+          "policy_skipped_calls": 1444,
+          "mg_aux_reused_cases": 11,
+          "wall_ms": 7771.29
+        },
+        "dev_mg_pool": {
+          "n_cases": 53,
+          "solved": 52,
+          "plans": 109,
+          "expanded_states": 733,
+          "first_plan_expanded_states": 301,
+          "candidate_ops_evaluated": 991,
+          "policy_calls": 108,
+          "policy_skipped_calls": 328,
+          "mg_aux_reused_cases": 4,
+          "wall_ms": 3565.64
+        },
+        "cl_dev_ext_rare": {
+          "n_cases": 20,
+          "solved": 20,
+          "plans": 20,
+          "expanded_states": 40,
+          "first_plan_expanded_states": 40,
+          "candidate_ops_evaluated": 20,
+          "policy_calls": 0,
+          "policy_skipped_calls": 20,
+          "mg_aux_reused_cases": 0,
+          "wall_ms": 46.52
+        }
+      },
+      "meta": {
+        "arm_id": "Arm1_Repro_L5_MSV1_83d",
+        "dim": 83,
+        "hidden": 0,
+        "train_groups": 109,
+        "oof_overall_top1": 0.9817,
+        "oof_hard_top1": 0.9375,
+        "oof_hard_hits": "30/32",
+        "ckpt_path": "D:\\tmp\\axo-session2-closed-loop\\checkpoints\\Arm1_Repro_L5_MSV1_83d.json",
+        "ckpt_sha256": "e0c2a816fc2bcbbb6a20d38ddd2d30634bcf53dc6c15bdd665b608426d4db294"
+      }
+    },
+    "Arm2_DataMatched_AddM0_83d": {
+      "mp_1": {
+        "ms_dev_123": {
+          "n_cases": 123,
+          "solved": 123,
+          "plans": 123,
+          "expanded_states": 429,
+          "first_plan_expanded_states": 429,
+          "candidate_ops_evaluated": 597,
+          "policy_calls": 39,
+          "policy_skipped_calls": 255,
+          "mg_aux_reused_cases": 11,
+          "wall_ms": 1325.98
+        },
+        "dev_mg_pool": {
+          "n_cases": 53,
+          "solved": 52,
+          "plans": 52,
+          "expanded_states": 347,
+          "first_plan_expanded_states": 347,
+          "candidate_ops_evaluated": 561,
+          "policy_calls": 51,
+          "policy_skipped_calls": 207,
+          "mg_aux_reused_cases": 4,
+          "wall_ms": 963.6
+        },
+        "cl_dev_ext_rare": {
+          "n_cases": 20,
+          "solved": 20,
+          "plans": 20,
+          "expanded_states": 40,
+          "first_plan_expanded_states": 40,
+          "candidate_ops_evaluated": 20,
+          "policy_calls": 0,
+          "policy_skipped_calls": 20,
+          "mg_aux_reused_cases": 0,
+          "wall_ms": 54.43
+        }
+      },
+      "mp_3": {
+        "ms_dev_123": {
+          "n_cases": 123,
+          "solved": 123,
+          "plans": 217,
+          "expanded_states": 3115,
+          "first_plan_expanded_states": 429,
+          "candidate_ops_evaluated": 7351,
+          "policy_calls": 552,
+          "policy_skipped_calls": 1395,
+          "mg_aux_reused_cases": 11,
+          "wall_ms": 7982.71
+        },
+        "dev_mg_pool": {
+          "n_cases": 53,
+          "solved": 52,
+          "plans": 109,
+          "expanded_states": 775,
+          "first_plan_expanded_states": 347,
+          "candidate_ops_evaluated": 1128,
+          "policy_calls": 60,
+          "policy_skipped_calls": 399,
+          "mg_aux_reused_cases": 4,
+          "wall_ms": 1695.51
+        },
+        "cl_dev_ext_rare": {
+          "n_cases": 20,
+          "solved": 20,
+          "plans": 20,
+          "expanded_states": 40,
+          "first_plan_expanded_states": 40,
+          "candidate_ops_evaluated": 20,
+          "policy_calls": 0,
+          "policy_skipped_calls": 20,
+          "mg_aux_reused_cases": 0,
+          "wall_ms": 47.51
+        }
+      },
+      "meta": {
+        "arm_id": "Arm2_DataMatched_AddM0_83d",
+        "dim": 83,
+        "hidden": 0,
+        "train_groups": 109,
+        "oof_overall_top1": 0.9358,
+        "oof_hard_top1": 0.9062,
+        "oof_hard_hits": "29/32",
+        "ckpt_path": "D:\\tmp\\axo-session2-closed-loop\\checkpoints\\Arm2_DataMatched_AddM0_83d.json",
+        "ckpt_sha256": "be115c6787b6aff6e63c93de301c549de28e5f806797e2354bf4591ed89c6b17"
+      }
+    },
+    "Arm3_DataMatched_OnPolicy_83d": {
+      "mp_1": {
+        "ms_dev_123": {
+          "n_cases": 123,
+          "solved": 123,
+          "plans": 123,
+          "expanded_states": 429,
+          "first_plan_expanded_states": 429,
+          "candidate_ops_evaluated": 591,
+          "policy_calls": 39,
+          "policy_skipped_calls": 255,
+          "mg_aux_reused_cases": 11,
+          "wall_ms": 1507.56
+        },
+        "dev_mg_pool": {
+          "n_cases": 53,
+          "solved": 52,
+          "plans": 52,
+          "expanded_states": 389,
+          "first_plan_expanded_states": 389,
+          "candidate_ops_evaluated": 636,
+          "policy_calls": 64,
+          "policy_skipped_calls": 206,
+          "mg_aux_reused_cases": 4,
+          "wall_ms": 962.63
+        },
+        "cl_dev_ext_rare": {
+          "n_cases": 20,
+          "solved": 20,
+          "plans": 20,
+          "expanded_states": 40,
+          "first_plan_expanded_states": 40,
+          "candidate_ops_evaluated": 20,
+          "policy_calls": 0,
+          "policy_skipped_calls": 20,
+          "mg_aux_reused_cases": 0,
+          "wall_ms": 46.92
+        }
+      },
+      "mp_3": {
+        "ms_dev_123": {
+          "n_cases": 123,
+          "solved": 123,
+          "plans": 217,
+          "expanded_states": 3091,
+          "first_plan_expanded_states": 429,
+          "candidate_ops_evaluated": 7309,
+          "policy_calls": 564,
+          "policy_skipped_calls": 1432,
+          "mg_aux_reused_cases": 11,
+          "wall_ms": 8710.11
+        },
+        "dev_mg_pool": {
+          "n_cases": 53,
+          "solved": 52,
+          "plans": 109,
+          "expanded_states": 799,
+          "first_plan_expanded_states": 389,
+          "candidate_ops_evaluated": 1171,
+          "policy_calls": 70,
+          "policy_skipped_calls": 388,
+          "mg_aux_reused_cases": 4,
+          "wall_ms": 1900.3
+        },
+        "cl_dev_ext_rare": {
+          "n_cases": 20,
+          "solved": 20,
+          "plans": 20,
+          "expanded_states": 40,
+          "first_plan_expanded_states": 40,
+          "candidate_ops_evaluated": 20,
+          "policy_calls": 0,
+          "policy_skipped_calls": 20,
+          "mg_aux_reused_cases": 0,
+          "wall_ms": 52.79
+        }
+      },
+      "meta": {
+        "arm_id": "Arm3_DataMatched_OnPolicy_83d",
+        "dim": 83,
+        "hidden": 0,
+        "train_groups": 109,
+        "oof_overall_top1": 0.9817,
+        "oof_hard_top1": 1.0,
+        "oof_hard_hits": "32/32",
+        "ckpt_path": "D:\\tmp\\axo-session2-closed-loop\\checkpoints\\Arm3_DataMatched_OnPolicy_83d.json",
+        "ckpt_sha256": "ee63cde471871441fcb707ce0f84d38f85c6744beac7c2c5db12ba1cc9fffd24"
+      }
+    },
+    "Arm4_Mixed_M0_OnPolicy_83d": {
+      "mp_1": {
+        "ms_dev_123": {
+          "n_cases": 123,
+          "solved": 123,
+          "plans": 123,
+          "expanded_states": 437,
+          "first_plan_expanded_states": 437,
+          "candidate_ops_evaluated": 599,
+          "policy_calls": 46,
+          "policy_skipped_calls": 258,
+          "mg_aux_reused_cases": 11,
+          "wall_ms": 1533.42
+        },
+        "dev_mg_pool": {
+          "n_cases": 53,
+          "solved": 52,
+          "plans": 52,
+          "expanded_states": 341,
+          "first_plan_expanded_states": 341,
+          "candidate_ops_evaluated": 503,
+          "policy_calls": 78,
+          "policy_skipped_calls": 173,
+          "mg_aux_reused_cases": 4,
+          "wall_ms": 966.96
+        },
+        "cl_dev_ext_rare": {
+          "n_cases": 20,
+          "solved": 20,
+          "plans": 20,
+          "expanded_states": 40,
+          "first_plan_expanded_states": 40,
+          "candidate_ops_evaluated": 20,
+          "policy_calls": 0,
+          "policy_skipped_calls": 20,
+          "mg_aux_reused_cases": 0,
+          "wall_ms": 61.04
+        }
+      },
+      "mp_3": {
+        "ms_dev_123": {
+          "n_cases": 123,
+          "solved": 123,
+          "plans": 217,
+          "expanded_states": 3174,
+          "first_plan_expanded_states": 437,
+          "candidate_ops_evaluated": 7369,
+          "policy_calls": 621,
+          "policy_skipped_calls": 1428,
+          "mg_aux_reused_cases": 11,
+          "wall_ms": 8494.66
+        },
+        "dev_mg_pool": {
+          "n_cases": 53,
+          "solved": 52,
+          "plans": 109,
+          "expanded_states": 802,
+          "first_plan_expanded_states": 341,
+          "candidate_ops_evaluated": 1062,
+          "policy_calls": 114,
+          "policy_skipped_calls": 360,
+          "mg_aux_reused_cases": 4,
+          "wall_ms": 2078.6
+        },
+        "cl_dev_ext_rare": {
+          "n_cases": 20,
+          "solved": 20,
+          "plans": 20,
+          "expanded_states": 40,
+          "first_plan_expanded_states": 40,
+          "candidate_ops_evaluated": 20,
+          "policy_calls": 0,
+          "policy_skipped_calls": 20,
+          "mg_aux_reused_cases": 0,
+          "wall_ms": 60.11
+        }
+      },
+      "meta": {
+        "arm_id": "Arm4_Mixed_M0_OnPolicy_83d",
+        "dim": 83,
+        "hidden": 0,
+        "train_groups": 264,
+        "oof_overall_top1": 0.9083,
+        "oof_hard_top1": 0.9688,
+        "oof_hard_hits": "31/32",
+        "ckpt_path": "D:\\tmp\\axo-session2-closed-loop\\checkpoints\\Arm4_Mixed_M0_OnPolicy_83d.json",
+        "ckpt_sha256": "7d1d3aef7a005f0c8cddf96ebc6e472aa86996b07d9d72bac5eddf7c5839a76d"
+      }
+    },
+    "Arm5_SearchAware_Obj_83d": {
+      "mp_1": {
+        "ms_dev_123": {
+          "n_cases": 123,
+          "solved": 123,
+          "plans": 123,
+          "expanded_states": 425,
+          "first_plan_expanded_states": 425,
+          "candidate_ops_evaluated": 587,
+          "policy_calls": 46,
+          "policy_skipped_calls": 246,
+          "mg_aux_reused_cases": 11,
+          "wall_ms": 1250.87
+        },
+        "dev_mg_pool": {
+          "n_cases": 53,
+          "solved": 52,
+          "plans": 52,
+          "expanded_states": 314,
+          "first_plan_expanded_states": 314,
+          "candidate_ops_evaluated": 473,
+          "policy_calls": 75,
+          "policy_skipped_calls": 160,
+          "mg_aux_reused_cases": 4,
+          "wall_ms": 740.5
+        },
+        "cl_dev_ext_rare": {
+          "n_cases": 20,
+          "solved": 20,
+          "plans": 20,
+          "expanded_states": 40,
+          "first_plan_expanded_states": 40,
+          "candidate_ops_evaluated": 20,
+          "policy_calls": 0,
+          "policy_skipped_calls": 20,
+          "mg_aux_reused_cases": 0,
+          "wall_ms": 45.35
+        }
+      },
+      "mp_3": {
+        "ms_dev_123": {
+          "n_cases": 123,
+          "solved": 123,
+          "plans": 215,
+          "expanded_states": 3520,
+          "first_plan_expanded_states": 425,
+          "candidate_ops_evaluated": 8468,
+          "policy_calls": 596,
+          "policy_skipped_calls": 1654,
+          "mg_aux_reused_cases": 11,
+          "wall_ms": 9324.73
+        },
+        "dev_mg_pool": {
+          "n_cases": 53,
+          "solved": 52,
+          "plans": 109,
+          "expanded_states": 756,
+          "first_plan_expanded_states": 314,
+          "candidate_ops_evaluated": 1032,
+          "policy_calls": 105,
+          "policy_skipped_calls": 351,
+          "mg_aux_reused_cases": 4,
+          "wall_ms": 2316.08
+        },
+        "cl_dev_ext_rare": {
+          "n_cases": 20,
+          "solved": 20,
+          "plans": 20,
+          "expanded_states": 40,
+          "first_plan_expanded_states": 40,
+          "candidate_ops_evaluated": 20,
+          "policy_calls": 0,
+          "policy_skipped_calls": 20,
+          "mg_aux_reused_cases": 0,
+          "wall_ms": 65.1
+        }
+      },
+      "meta": {
+        "arm_id": "Arm5_SearchAware_Obj_83d",
+        "dim": 83,
+        "hidden": 0,
+        "train_groups": 264,
+        "oof_overall_top1": 0.8899,
+        "oof_hard_top1": 0.9688,
+        "oof_hard_hits": "31/32",
+        "ckpt_path": "D:\\tmp\\axo-session2-closed-loop\\checkpoints\\Arm5_SearchAware_Obj_83d.json",
+        "ckpt_sha256": "8f84c9e2e5db82df473ecb5b24d5e62ab033004bdaa4ff3150e8a0e8f0ac6f3e"
+      }
+    },
+    "Arm6_DomainAware_SearchAware": {
+      "mp_1": {
+        "ms_dev_123": {
+          "n_cases": 123,
+          "solved": 123,
+          "plans": 123,
+          "expanded_states": 423,
+          "first_plan_expanded_states": 423,
+          "candidate_ops_evaluated": 585,
+          "policy_calls": 46,
+          "policy_skipped_calls": 246,
+          "mg_aux_reused_cases": 11,
+          "wall_ms": 1455.1
+        },
+        "dev_mg_pool": {
+          "n_cases": 53,
+          "solved": 52,
+          "plans": 52,
+          "expanded_states": 286,
+          "first_plan_expanded_states": 286,
+          "candidate_ops_evaluated": 428,
+          "policy_calls": 81,
+          "policy_skipped_calls": 144,
+          "mg_aux_reused_cases": 4,
+          "wall_ms": 847.99
+        },
+        "cl_dev_ext_rare": {
+          "n_cases": 20,
+          "solved": 20,
+          "plans": 20,
+          "expanded_states": 40,
+          "first_plan_expanded_states": 40,
+          "candidate_ops_evaluated": 20,
+          "policy_calls": 0,
+          "policy_skipped_calls": 20,
+          "mg_aux_reused_cases": 0,
+          "wall_ms": 49.01
+        }
+      },
+      "mp_3": {
+        "ms_dev_123": {
+          "n_cases": 123,
+          "solved": 123,
+          "plans": 215,
+          "expanded_states": 3483,
+          "first_plan_expanded_states": 423,
+          "candidate_ops_evaluated": 8476,
+          "policy_calls": 627,
+          "policy_skipped_calls": 1647,
+          "mg_aux_reused_cases": 11,
+          "wall_ms": 11035.63
+        },
+        "dev_mg_pool": {
+          "n_cases": 53,
+          "solved": 52,
+          "plans": 109,
+          "expanded_states": 730,
+          "first_plan_expanded_states": 286,
+          "candidate_ops_evaluated": 987,
+          "policy_calls": 110,
+          "policy_skipped_calls": 338,
+          "mg_aux_reused_cases": 4,
+          "wall_ms": 2698.25
+        },
+        "cl_dev_ext_rare": {
+          "n_cases": 20,
+          "solved": 20,
+          "plans": 20,
+          "expanded_states": 40,
+          "first_plan_expanded_states": 40,
+          "candidate_ops_evaluated": 20,
+          "policy_calls": 0,
+          "policy_skipped_calls": 20,
+          "mg_aux_reused_cases": 0,
+          "wall_ms": 192.38
+        }
+      },
+      "meta": {
+        "arm_id": "Arm6_DomainAware_SearchAware",
+        "dim": 93,
+        "hidden": 0,
+        "train_groups": 264,
+        "oof_overall_top1": 0.8807,
+        "oof_hard_top1": 0.9062,
+        "oof_hard_hits": "29/32",
+        "ckpt_path": "D:\\tmp\\axo-session2-closed-loop\\checkpoints\\Arm6_DomainAware_SearchAware.json",
+        "ckpt_sha256": "1c11896dff4ec722280f39a39b80080742073810a4d364d67d1cb60751ff1f9f"
+      }
+    },
+    "Arm7_Full141d_SearchAware": {
+      "mp_1": {
+        "ms_dev_123": {
+          "n_cases": 123,
+          "solved": 123,
+          "plans": 123,
+          "expanded_states": 423,
+          "first_plan_expanded_states": 423,
+          "candidate_ops_evaluated": 585,
+          "policy_calls": 46,
+          "policy_skipped_calls": 246,
+          "mg_aux_reused_cases": 11,
+          "wall_ms": 2109.71
+        },
+        "dev_mg_pool": {
+          "n_cases": 53,
+          "solved": 52,
+          "plans": 52,
+          "expanded_states": 300,
+          "first_plan_expanded_states": 300,
+          "candidate_ops_evaluated": 449,
+          "policy_calls": 82,
+          "policy_skipped_calls": 148,
+          "mg_aux_reused_cases": 4,
+          "wall_ms": 822.5
+        },
+        "cl_dev_ext_rare": {
+          "n_cases": 20,
+          "solved": 20,
+          "plans": 20,
+          "expanded_states": 40,
+          "first_plan_expanded_states": 40,
+          "candidate_ops_evaluated": 20,
+          "policy_calls": 0,
+          "policy_skipped_calls": 20,
+          "mg_aux_reused_cases": 0,
+          "wall_ms": 48.05
+        }
+      },
+      "mp_3": {
+        "ms_dev_123": {
+          "n_cases": 123,
+          "solved": 123,
+          "plans": 215,
+          "expanded_states": 3486,
+          "first_plan_expanded_states": 423,
+          "candidate_ops_evaluated": 8467,
+          "policy_calls": 579,
+          "policy_skipped_calls": 1616,
+          "mg_aux_reused_cases": 11,
+          "wall_ms": 10345.26
+        },
+        "dev_mg_pool": {
+          "n_cases": 53,
+          "solved": 52,
+          "plans": 109,
+          "expanded_states": 731,
+          "first_plan_expanded_states": 300,
+          "candidate_ops_evaluated": 978,
+          "policy_calls": 111,
+          "policy_skipped_calls": 336,
+          "mg_aux_reused_cases": 4,
+          "wall_ms": 1981.93
+        },
+        "cl_dev_ext_rare": {
+          "n_cases": 20,
+          "solved": 20,
+          "plans": 20,
+          "expanded_states": 40,
+          "first_plan_expanded_states": 40,
+          "candidate_ops_evaluated": 20,
+          "policy_calls": 0,
+          "policy_skipped_calls": 20,
+          "mg_aux_reused_cases": 0,
+          "wall_ms": 43.11
+        }
+      },
+      "meta": {
+        "arm_id": "Arm7_Full141d_SearchAware",
+        "dim": 141,
+        "hidden": 0,
+        "train_groups": 264,
+        "oof_overall_top1": 0.9083,
+        "oof_hard_top1": 0.9062,
+        "oof_hard_hits": "29/32",
+        "ckpt_path": "D:\\tmp\\axo-session2-closed-loop\\checkpoints\\Arm7_Full141d_SearchAware.json",
+        "ckpt_sha256": "b12336f011c199004968fb4f358fcc70e68c87fecf0f10c7340c93106249af09"
+      }
+    },
+    "Arm8_MLP16_DomainAware": {
+      "mp_1": {
+        "ms_dev_123": {
+          "n_cases": 123,
+          "solved": 121,
+          "plans": 121,
+          "expanded_states": 853,
+          "first_plan_expanded_states": 853,
+          "candidate_ops_evaluated": 1822,
+          "policy_calls": 92,
+          "policy_skipped_calls": 302,
+          "mg_aux_reused_cases": 9,
+          "wall_ms": 3668.77
+        },
+        "dev_mg_pool": {
+          "n_cases": 53,
+          "solved": 52,
+          "plans": 52,
+          "expanded_states": 385,
+          "first_plan_expanded_states": 385,
+          "candidate_ops_evaluated": 592,
+          "policy_calls": 83,
+          "policy_skipped_calls": 186,
+          "mg_aux_reused_cases": 4,
+          "wall_ms": 852.9
+        },
+        "cl_dev_ext_rare": {
+          "n_cases": 20,
+          "solved": 20,
+          "plans": 20,
+          "expanded_states": 40,
+          "first_plan_expanded_states": 40,
+          "candidate_ops_evaluated": 20,
+          "policy_calls": 0,
+          "policy_skipped_calls": 20,
+          "mg_aux_reused_cases": 0,
+          "wall_ms": 45.29
+        }
+      },
+      "mp_3": {
+        "ms_dev_123": {
+          "n_cases": 123,
+          "solved": 121,
+          "plans": 210,
+          "expanded_states": 3411,
+          "first_plan_expanded_states": 853,
+          "candidate_ops_evaluated": 8630,
+          "policy_calls": 510,
+          "policy_skipped_calls": 1513,
+          "mg_aux_reused_cases": 9,
+          "wall_ms": 9303.41
+        },
+        "dev_mg_pool": {
+          "n_cases": 53,
+          "solved": 52,
+          "plans": 109,
+          "expanded_states": 757,
+          "first_plan_expanded_states": 385,
+          "candidate_ops_evaluated": 1069,
+          "policy_calls": 112,
+          "policy_skipped_calls": 345,
+          "mg_aux_reused_cases": 4,
+          "wall_ms": 1845.32
+        },
+        "cl_dev_ext_rare": {
+          "n_cases": 20,
+          "solved": 20,
+          "plans": 20,
+          "expanded_states": 40,
+          "first_plan_expanded_states": 40,
+          "candidate_ops_evaluated": 20,
+          "policy_calls": 0,
+          "policy_skipped_calls": 20,
+          "mg_aux_reused_cases": 0,
+          "wall_ms": 46.11
+        }
+      },
+      "meta": {
+        "arm_id": "Arm8_MLP16_DomainAware",
+        "dim": 93,
+        "hidden": 16,
+        "train_groups": 264,
+        "oof_overall_top1": 0.9633,
+        "oof_hard_top1": 0.9375,
+        "oof_hard_hits": "30/32",
+        "ckpt_path": "D:\\tmp\\axo-session2-closed-loop\\checkpoints\\Arm8_MLP16_DomainAware.json",
+        "ckpt_sha256": "a20d11a09d7aff2ed05f2362be7d2a24d1e41ba171f522b37c23fc923fabfbf1"
+      }
+    },
+    "Arm9_CorrectionControl_DA": {
+      "mp_1": {
+        "ms_dev_123": {
+          "n_cases": 123,
+          "solved": 123,
+          "plans": 123,
+          "expanded_states": 448,
+          "first_plan_expanded_states": 448,
+          "candidate_ops_evaluated": 616,
+          "policy_calls": 46,
+          "policy_skipped_calls": 268,
+          "mg_aux_reused_cases": 11,
+          "wall_ms": 1379.56
+        },
+        "dev_mg_pool": {
+          "n_cases": 53,
+          "solved": 52,
+          "plans": 52,
+          "expanded_states": 302,
+          "first_plan_expanded_states": 302,
+          "candidate_ops_evaluated": 447,
+          "policy_calls": 80,
+          "policy_skipped_calls": 148,
+          "mg_aux_reused_cases": 4,
+          "wall_ms": 752.92
+        },
+        "cl_dev_ext_rare": {
+          "n_cases": 20,
+          "solved": 20,
+          "plans": 20,
+          "expanded_states": 40,
+          "first_plan_expanded_states": 40,
+          "candidate_ops_evaluated": 20,
+          "policy_calls": 0,
+          "policy_skipped_calls": 20,
+          "mg_aux_reused_cases": 0,
+          "wall_ms": 202.11
+        }
+      },
+      "mp_3": {
+        "ms_dev_123": {
+          "n_cases": 123,
+          "solved": 123,
+          "plans": 215,
+          "expanded_states": 3484,
+          "first_plan_expanded_states": 448,
+          "candidate_ops_evaluated": 8494,
+          "policy_calls": 629,
+          "policy_skipped_calls": 1641,
+          "mg_aux_reused_cases": 11,
+          "wall_ms": 8222.35
+        },
+        "dev_mg_pool": {
+          "n_cases": 53,
+          "solved": 52,
+          "plans": 109,
+          "expanded_states": 747,
+          "first_plan_expanded_states": 302,
+          "candidate_ops_evaluated": 1011,
+          "policy_calls": 114,
+          "policy_skipped_calls": 334,
+          "mg_aux_reused_cases": 4,
+          "wall_ms": 2229.72
+        },
+        "cl_dev_ext_rare": {
+          "n_cases": 20,
+          "solved": 20,
+          "plans": 20,
+          "expanded_states": 40,
+          "first_plan_expanded_states": 40,
+          "candidate_ops_evaluated": 20,
+          "policy_calls": 0,
+          "policy_skipped_calls": 20,
+          "mg_aux_reused_cases": 0,
+          "wall_ms": 48.37
+        }
+      },
+      "meta": {
+        "arm_id": "Arm9_CorrectionControl_DA",
+        "dim": 93,
+        "hidden": 0,
+        "train_groups": 264,
+        "oof_overall_top1": 0.9174,
+        "oof_hard_top1": 0.9062,
+        "oof_hard_hits": "29/32",
+        "ckpt_path": "D:\\tmp\\axo-session2-closed-loop\\checkpoints\\Arm9_CorrectionControl_DA.json",
+        "ckpt_sha256": "086572c577b0df046337df0b8b40c5ecfa31fbe05ef61dba14e769d03a386ca6"
+      }
+    }
+  }
+}

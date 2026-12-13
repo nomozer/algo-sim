@@ -1,0 +1,34 @@
+{
+  "wave_id": "AXO_FINAL_INTEGRATION_CONSTRUCTION_QUALITY_QUALIFICATION",
+  "run_id": "final-integration-construction-quality-qualification",
+  "branch": "feat/simulation-first-integration",
+  "worktree": "WT-SFI",
+  "baseline_commit": "208ff6b7bacd5d428334170426a55ee2f87c8cf8",
+  "product_security_commits": {
+    "merge_b49cfc8b9": "b49cfc8b9c578854b8408e9c17efa8e0e9e028ed",
+    "source_tip_d1fc601af": "d1fc601afb334bdf68220e35756bd13ed3042039",
+    "handoff_docs_merge_266efa91f": "266efa91fc221c970793259ef94f04f7c1477f4d",
+    "handoff_docs_tip_9c802e16d": "9c802e16d70415fc7fd0b92fd4302aa3f72d5d09"
+  },
+  "main_ui_sync_commit": {
+    "merge_3f049e758": "3f049e758c9917e6451e95679ee49093e15c749d",
+    "source_commit_64cd61b9c": "64cd61b9cb6c8e0f1055a2e711f4c7fb11eb6968"
+  },
+  "product_commit": "fae8aa4c3b32989733ca5d3c3f7526d06390725c",
+  "frozen_candidate_commit": "52179f15dcb571603cd94bf22852f7ed64cd0d94",
+  "qualified_code_head": "0d12515989a7863344449bf13f0c8af72acb1098",
+  "cache_version": "168",
+  "status": "FINAL_INTEGRATION_CONSTRUCTION_QUALITY_OWNER_REVIEW",
+  "exit_classification": "TECHNICALLY_QUALIFIED_APPROVAL_PENDING",
+  "owner_approval": "PENDING_OWNER_DECISION",
+  "product_security_handoff": "INTEGRATED_AND_VERIFIED_ON_C168",
+  "ocr_scope": "TEXT_ONLY_LOCAL_MODEL1",
+  "independent_h1_validation": "NOT_MEASURED",
+  "production_deployment_verified": "NO",
+  "legacy_fully_retired": "NO",
+  "continual_learning_effectiveness": "NOT_ESTABLISHED",
+  "evidence_root": "<storage_root>/evidence/final-integration-construction-quality-qualification",
+  "evidence_file_count": 25,
+  "sha256sums_sha256": "3c72ffe54d7e731d1f1c5631f79cf593b00667d385db0fa74d741988718f8d6f",
+  "created_at": "2026-12-13T08:30:00Z"
+}

@@ -1,0 +1,353 @@
+{
+  "schema_version": "ss1-model1-capability-sync-comparison/1",
+  "selected_development_arm": "P5-C_FOR_OWNER_REVIEW",
+  "effective_runtime_preset": "p4_c_selected",
+  "reference_subjects": {
+    "P4-C": "e3ff15d1a3e0a75e9a428b9e689d45eabcda70ee",
+    "P5-C": "22373cca07a12adc8bbf810683e556de0d5ff37c",
+    "SS2": "8a31f8b37de1233fee235f04e5524ac64139b9d0"
+  },
+  "metrics": [
+    {
+      "metric": "Geometry entity coverage",
+      "P4-C": "15/18",
+      "P5-C": "15/18",
+      "verdict": "COMMON_POSITIVE_PROBES",
+      "delta": 0
+    },
+    {
+      "metric": "Geometry quantity coverage",
+      "P4-C": "7/8",
+      "P5-C": "7/8",
+      "verdict": "COMMON_POSITIVE_PROBES",
+      "delta": 0
+    },
+    {
+      "metric": "Geometry relation coverage",
+      "P4-C": "3/4",
+      "P5-C": "3/4",
+      "verdict": "COMMON_POSITIVE_PROBES",
+      "delta": 0
+    },
+    {
+      "metric": "Geometry goal coverage",
+      "P4-C": "7/7",
+      "P5-C": "7/7",
+      "verdict": "COMMON_POSITIVE_PROBES",
+      "delta": 0
+    },
+    {
+      "metric": "Correct common positive probe SERVED",
+      "P4-C": "45/50",
+      "P5-C": "45/50",
+      "verdict": "PRESERVED",
+      "delta": 0
+    },
+    {
+      "metric": "IP3 kernel exact",
+      "P4-C": "41/41",
+      "P5-C": "41/41",
+      "verdict": "PRESERVED",
+      "delta": 0
+    },
+    {
+      "metric": "Raw SLM entailed F1",
+      "P4-C": 1.0,
+      "P5-C": 1.0,
+      "verdict": "PRESERVED",
+      "delta": 0
+    },
+    {
+      "metric": "Raw SLM strict F1",
+      "P4-C": 0.9756,
+      "P5-C": 0.9756,
+      "verdict": "PRESERVED",
+      "delta": 0
+    },
+    {
+      "metric": "Phase3-88",
+      "P4-C": "88/88",
+      "P5-C": "88/88",
+      "verdict": "PRESERVED",
+      "delta": 0
+    },
+    {
+      "metric": "Fresh-72 raw / adjudicated",
+      "P4-C": "70/72 / 71/72",
+      "P5-C": "70/72 / 71/72",
+      "verdict": "PRESERVED",
+      "delta": 0
+    },
+    {
+      "metric": "Phase4-60",
+      "P4-C": "59/60",
+      "P5-C": "60/60",
+      "verdict": "IMPROVED",
+      "delta": 1
+    },
+    {
+      "metric": "M1GI-64 routed",
+      "P4-C": "64/64",
+      "P5-C": "64/64",
+      "verdict": "PRESERVED",
+      "delta": 0
+    },
+    {
+      "metric": "Prospective-75_text numeric presence",
+      "P4-C": "24/54",
+      "P5-C": "24/54",
+      "verdict": "PRESERVED",
+      "delta": 0
+    },
+    {
+      "metric": "Prospective-75_text verified construction-only",
+      "P4-C": "4/54",
+      "P5-C": "4/54",
+      "verdict": "HISTORICAL_SCORER_CORRECTED",
+      "delta": 0
+    },
+    {
+      "metric": "Genuine wrong-served among historical four",
+      "P4-C": 0,
+      "P5-C": 0,
+      "verdict": "HISTORICAL_SCORER_CORRECTED",
+      "delta": 0
+    },
+    {
+      "metric": "New internal holdout strict",
+      "P4-C": "NOT_MEASURED",
+      "P5-C": "4/8",
+      "verdict": "3 VERIFIED_POSITIVES; 7/8 STATUS",
+      "delta": null
+    },
+    {
+      "metric": "Verified SS2 learning assets in this run",
+      "P4-C": "NOT_MEASURED",
+      "P5-C": 2,
+      "verdict": "DEV_ONLY",
+      "delta": null
+    },
+    {
+      "metric": "Windows inference_p50_ms",
+      "P4-C": 3754.49,
+      "P5-C": 3849.57,
+      "verdict": "SMALL_PAIRED_PROBE",
+      "delta": 95.08
+    },
+    {
+      "metric": "Windows inference_p95_ms_nearest_rank",
+      "P4-C": 3938.2,
+      "P5-C": 3968.34,
+      "verdict": "SMALL_PAIRED_PROBE",
+      "delta": 30.14
+    },
+    {
+      "metric": "Windows genuine_c4_successful_req_per_min_mean",
+      "P4-C": 15.46,
+      "P5-C": 15.72,
+      "verdict": "SMALL_PAIRED_PROBE",
+      "delta": 0.26
+    },
+    {
+      "metric": "Windows queue_p95_ms_nearest_rank",
+      "P4-C": 11852.116,
+      "P5-C": 11451.262,
+      "verdict": "SMALL_PAIRED_PROBE",
+      "delta": -400.854
+    },
+    {
+      "metric": "Windows cpu_time_ms_per_inference_attempt",
+      "P4-C": 29032.5,
+      "P5-C": 29785.0,
+      "verdict": "SMALL_PAIRED_PROBE",
+      "delta": 752.5
+    },
+    {
+      "metric": "Windows observed_combined_rss_mib_max",
+      "P4-C": 927.72,
+      "P5-C": 925.25,
+      "verdict": "SMALL_PAIRED_PROBE",
+      "delta": -2.47
+    },
+    {
+      "metric": "Windows PH4_27_p50_ms",
+      "P4-C": 3966.2,
+      "P5-C": 56.28,
+      "verdict": "SEMANTIC_ROUTING_GAIN",
+      "delta": -3909.92
+    },
+    {
+      "metric": "Windows mixed_four_served",
+      "P4-C": 3,
+      "P5-C": 4,
+      "verdict": "SEMANTIC_ROUTING_GAIN",
+      "delta": 1
+    },
+    {
+      "metric": "Linux first_paired model1_plus_dc_24_stats p95_ms",
+      "P4-C": 5163.8,
+      "P5-C": 3075.06,
+      "verdict": "PAIRED_DESCRIPTIVE_ONLY",
+      "delta": -2088.74
+    },
+    {
+      "metric": "Linux first_paired cpu_time_per_slm_req_ms",
+      "P4-C": 12422.5,
+      "P5-C": 9442.92,
+      "verdict": "PAIRED_DESCRIPTIVE_ONLY",
+      "delta": -2979.58
+    },
+    {
+      "metric": "Linux first_paired cgroup_memory_peak_mib",
+      "P4-C": 1262.75,
+      "P5-C": 1183.66,
+      "verdict": "PAIRED_DESCRIPTIVE_ONLY",
+      "delta": -79.09
+    },
+    {
+      "metric": "Linux reversed_order model1_plus_dc_24_stats p95_ms",
+      "P4-C": 3294.65,
+      "P5-C": 3381.81,
+      "verdict": "PAIRED_DESCRIPTIVE_ONLY",
+      "delta": 87.16
+    },
+    {
+      "metric": "Linux reversed_order cpu_time_per_slm_req_ms",
+      "P4-C": 10640.0,
+      "P5-C": 9594.58,
+      "verdict": "PAIRED_DESCRIPTIVE_ONLY",
+      "delta": -1045.42
+    },
+    {
+      "metric": "Linux reversed_order cgroup_memory_peak_mib",
+      "P4-C": 1209.56,
+      "P5-C": 1182.48,
+      "verdict": "PAIRED_DESCRIPTIVE_ONLY",
+      "delta": -27.08
+    },
+    {
+      "metric": "Model size bytes",
+      "P4-C": 396704704,
+      "P5-C": 396704704,
+      "verdict": "PRESERVED",
+      "delta": 0
+    }
+  ],
+  "case_level_retention": {
+    "Phase4-60": {
+      "baseline_correct": 59,
+      "candidate_correct": 60,
+      "denominator": 60,
+      "fixed_cases": [
+        "PH4_27"
+      ],
+      "new_failures": [],
+      "remaining_cases": []
+    },
+    "Fresh-72": {
+      "baseline_correct": 70,
+      "candidate_correct": 70,
+      "denominator": 72,
+      "fixed_cases": [],
+      "new_failures": [],
+      "remaining_cases": [
+        "FH_56",
+        "FH_62"
+      ]
+    },
+    "Phase3-88": {
+      "baseline_correct": 88,
+      "candidate_correct": 88,
+      "denominator": 88,
+      "fixed_cases": [],
+      "new_failures": [],
+      "remaining_cases": []
+    },
+    "Model1-Gen-Invariance-64": {
+      "baseline_correct": 64,
+      "candidate_correct": 64,
+      "denominator": 64,
+      "fixed_cases": [],
+      "new_failures": [],
+      "remaining_cases": []
+    },
+    "D-144": {
+      "baseline_correct": 144,
+      "candidate_correct": 144,
+      "denominator": 144,
+      "fixed_cases": [],
+      "new_failures": [],
+      "remaining_cases": []
+    },
+    "lfa_nf_12": {
+      "baseline_correct": 12,
+      "candidate_correct": 12,
+      "denominator": 12,
+      "fixed_cases": [],
+      "new_failures": [],
+      "remaining_cases": []
+    },
+    "Prospective-28": {
+      "baseline_correct": 28,
+      "candidate_correct": 28,
+      "denominator": 28,
+      "fixed_cases": [],
+      "new_failures": [],
+      "remaining_cases": []
+    },
+    "SLM_V9_UNSEEN_40_STRATIFIED": {
+      "baseline_correct": 40,
+      "candidate_correct": 40,
+      "denominator": 40,
+      "fixed_cases": [],
+      "new_failures": [],
+      "remaining_cases": []
+    },
+    "SLM_V9_UNSEEN_110_REMAINDER": {
+      "baseline_correct": 109,
+      "candidate_correct": 109,
+      "denominator": 110,
+      "fixed_cases": [],
+      "new_failures": [],
+      "remaining_cases": [
+        "u9_149"
+      ]
+    },
+    "LFCA-120": {
+      "baseline_correct": 163,
+      "candidate_correct": 163,
+      "denominator": 164,
+      "fixed_cases": [],
+      "new_failures": [],
+      "remaining_cases": [
+        "Z3C04"
+      ]
+    },
+    "LFCA-80": {
+      "baseline_correct": 104,
+      "candidate_correct": 104,
+      "denominator": 104,
+      "fixed_cases": [],
+      "new_failures": [],
+      "remaining_cases": []
+    },
+    "IP-3_188": {
+      "baseline_correct": 187,
+      "candidate_correct": 187,
+      "denominator": 188,
+      "fixed_cases": [],
+      "new_failures": [],
+      "remaining_cases": [
+        "IP3NM11"
+      ]
+    },
+    "Stress_11_Clauses": {
+      "baseline_correct": 3,
+      "candidate_correct": 3,
+      "denominator": 3,
+      "fixed_cases": [],
+      "new_failures": [],
+      "remaining_cases": []
+    }
+  }
+}

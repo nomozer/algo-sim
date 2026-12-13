@@ -185,15 +185,22 @@ def _enrich_hybrid_refusal(
                     and (det_audit or {}).get("status") == "PROVED_UNDERDETERMINED"
                 )
             )
+            clarification = refusal_raw.get("clarification") or {}
+            explicit_missing_operand = (
+                ref_code == "AMBIGUOUS_FACT"
+                and local_parse_status == LOCAL_PARSE_AMBIGUOUS
+                and clarification.get("kind") == "missing_operand"
+                and clarification.get("nlu_class") == "MISSING_DATA"
+            )
             kind = classify_refusal(
                 ref_code,
                 route_d_raw.get("planner"),
                 problem_text=norm_text,
-                details={"determinacy_audit": det_audit} if det_audit is not None else None,
+                details={"determinacy_audit": det_audit} if det_audit is not None and not explicit_missing_operand else None,
                 local_complete=is_proven_local_complete,
             )
             if (
-                force_local_source_missing
+                (force_local_source_missing or explicit_missing_operand)
                 and ref_code in _MISSING_DATA_REFUSAL_CODES
                 and kind.failure_category == "insufficient_specification"
                 and kind.refusal_cause != "SOURCE"
@@ -687,10 +694,16 @@ def route_text_input(
         )
 
     # Case 4: Fail-closed when ALLOW_LIVE_AI=0 or no fallback extractor is configured
+    local_ast = dict(getattr(local_res, "ast", None) or {})
+    has_waiting_contract = bool(local_ast.get("waiting_contract_id") or local_ast.get("ambiguous_section_clause"))
     fail_code = (
-        "LIVE_AI_DISABLED"
-        if not is_fallback_allowed
-        else (fallback_unavailable_code or local_res.reason_code or "LOCAL_PARSE_FALLBACK_REQUIRED")
+        (local_res.reason_code or "BRIDGE_UNSUPPORTED_CURVED")
+        if has_waiting_contract
+        else (
+            "LIVE_AI_DISABLED"
+            if not is_fallback_allowed
+            else (fallback_unavailable_code or local_res.reason_code or "LOCAL_PARSE_FALLBACK_REQUIRED")
+        )
     )
     is_infra_block = fail_code in ("LIVE_AI_DISABLED", "MISSING_API_KEY")
     total_ms = (time.perf_counter() - t_total0) * 1000.0 + previous_vision_ms
@@ -729,6 +742,19 @@ def route_text_input(
         "reason_code": fail_code,
         "fallback_reason": local_res.fallback_reason,
     }
+    if contract_id := local_ast.get("waiting_contract_id"):
+        from app.ai.hybrid_preview import classify_refusal
+
+        contract_refusal = classify_refusal(fail_code, problem_text=norm_text)
+        non_infra_refusal["waiting_contract_id"] = contract_id
+        if contract_refusal.failure_category == "capability_gap":
+            non_infra_env.update(
+                status="unsupported",
+                reason=contract_refusal.message,
+                learner_reason=contract_refusal.message,
+                failure_category=contract_refusal.failure_category,
+                refusal_cause=contract_refusal.refusal_cause,
+            )
     if not is_infra_block and fail_code in _MISSING_DATA_REFUSAL_CODES and non_infra_clar is not None:
         from app.ai.hybrid_preview import classify_refusal
 
@@ -1690,6 +1716,8 @@ def is_local_parse_semantically_complete(local_res: LocalParseResult) -> bool:
 
 _NORMALIZER_RECOVERABLE_GATE_CODES: frozenset[str] = frozenset({
     "CONDITIONAL_CLAUSE",
+    "QUESTION_CLAUSE_NOT_PREMISE",
+    "PREDICATE_NOT_IN_QUOTE",
 })
 
 
@@ -1795,6 +1823,46 @@ def _verify_canonical_against_original_source(
     return True, None
 
 
+_BOUNDED_WIRE_FALLBACK_CODES: frozenset[str] = frozenset({
+    "WIRE_V2_REJECTED",
+    "LOCAL_SLM_RESPONSE_INVALID",
+    "SCHEMA_VALIDATION_FAILED",
+    "SCHEMA_INVALID",
+    "UNKNOWN_VERTEX_REF",
+    "UNKNOWN_SECTION_ID",
+    "PREDICATE_NOT_IN_QUOTE",
+    "AMBIGUOUS_VALUE_QUOTE",
+    "SOURCE_PREMISE_UNREAD",
+    "SOURCE_OBJECT_MISMATCH",
+    "UNGROUNDED_VALUE",
+})
+
+
+def select_capability_aware_wire_format(problem_text: str) -> str:
+    """F2 capability-aware dual-wire selector using ONLY deterministic structural text cues.
+
+    Routes curved solids, plane sections, intersection lines, construction-only prompts, or multi-solid
+    prompts through dynamic `compact_clause_refs_v2`; routes standard single-polyhedron metric problems through
+    `compact_tuple_v10`. Zero case-ID, gold, or oracle leakage.
+    """
+    txt = normalize_problem_text(problem_text or "")
+    low = txt.lower()
+    if re.search(
+        r"\b(?:hình|khối)\s+(?:nón|trụ|cầu)\b|\bmặt\s+cầu\b|ngoại\s+tiếp|nội\s+tiếp|trụ\s+tròn\s+xoay",
+        low,
+    ):
+        return "compact_clause_refs_v2"
+    if any(
+        cue in low
+        for cue in ("thiết diện", "mặt cắt", "giao tuyến", "qua trục", "chỉ cần vẽ", "chỉ cần dựng", "không cần tính", "mô phỏng", "hãy dựng")
+    ):
+        return "compact_clause_refs_v2"
+    solids = {m.group(0).replace("′", "'") for m in re.finditer(r"\b[A-Z][A-Z0-9']*\.[A-Z][A-Z0-9']*\b", txt)}
+    if len(solids) >= 2:
+        return "compact_clause_refs_v2"
+    return "compact_tuple_v10"
+
+
 def route_text_input_local_slm(
     problem_text: str,
     *,
@@ -1810,6 +1878,8 @@ def route_text_input_local_slm(
     threads: int | None = None,
     use_cache: bool = True,
     cache_prompt: bool = True,
+    wire_format: str | None = None,
+    recovery_mode: str | None = None,
     input_kind: InputKind = "text",
     previous_vision_calls: int = 0,
     previous_vision_ms: float = 0.0,
@@ -1835,10 +1905,22 @@ def route_text_input_local_slm(
         compute_model1_semantic_fingerprint,
         resolve_default_local_route_deadline_s,
         resolve_local_slm_model_spec,
+        resolve_local_slm_wire_format,
+        resolve_p2_closure_enabled,
     )
     from app.ai.slm_verified_normalizer import detect_ambiguous_typos, normalize_for_slm_grounding
 
     spec = resolve_local_slm_model_spec(model_key)
+    raw_wire_req = str(wire_format if wire_format is not None else (os.getenv("LOCAL_SLM_WIRE_FORMAT") or "")).strip().lower()
+    if raw_wire_req in ("capability_dual_v10_r2", "f2_capability_dual"):
+        eff_wire_fmt = select_capability_aware_wire_format(problem_text)
+        bounded_fallback_enabled = False
+    elif raw_wire_req in ("bounded_fallback_r2_v10", "f3_bounded_fallback"):
+        eff_wire_fmt = select_capability_aware_wire_format(problem_text)
+        bounded_fallback_enabled = True
+    else:
+        eff_wire_fmt = resolve_local_slm_wire_format(wire_format, model_key=spec.model_key)
+        bounded_fallback_enabled = False
     eff_strategy = resolve_local_slm_strategy(strategy)
     eff_policy = policy or hybrid_offline_policy({"HYBRID_ROUTE_D_PREVIEW": "1"})
     is_v9_closure = str(closure_mode or "").strip().lower() == V9_CLOSURE_MODE or str(normalizer_version or "").strip().lower() in ("v3", "3", "slm-verified-normalizer/3", "v4", "4", "slm-verified-normalizer/4")
@@ -1953,26 +2035,47 @@ def route_text_input_local_slm(
     )
     cleaned_input = normalize_problem_text(strip_trailing_multiple_choice_options(problem_text))
     det_refusal_code = str((((det.response or {}).get("route_d") or {}).get("refusal") or {}).get("code") or "")
+    det_ast = dict(getattr(det.local_parse_result, "ast", None) or {})
+    if det_ast.get("waiting_contract_id") or det_ast.get("ambiguous_section_clause"):
+        return det
     need_slm = (
         det.telemetry.chosen_route == "FAIL_CLOSED_LIVE_AI_DISABLED"
         if eff_strategy in ("minimal_ops", "direct_wire")
         else _should_escalate_to_compact_slm(det, cleaned_input)
     )
+    p2_ambig_check = bool(
+        resolve_p2_closure_enabled()
+        and is_v9_closure
+        and use_verified_normalizer is not False
+        and det.status == "REFUSED"
+        and det_refusal_code == "AMBIGUOUS_FACT"
+        and not need_slm
+    )
     maybe_v4_recoverable = bool(
         is_v9_closure
         and use_verified_normalizer is not False
         and det.status == "REFUSED"
-        and det_refusal_code in _NORMALIZER_RECOVERABLE_GATE_CODES
+        and (det_refusal_code in _NORMALIZER_RECOVERABLE_GATE_CODES or p2_ambig_check)
     )
     if not need_slm and not maybe_v4_recoverable:
         return det
 
     if is_v9_closure and use_verified_normalizer is not False:
         v3_norm = normalize_for_slm_grounding(problem_text or "", normalizer_version=eff_norm_ver)
+    if p2_ambig_check:
+        has_entailed_cleanup = bool(
+            v3_norm is not None
+            and v3_norm.changed
+            and any(getattr(st, "scope", None) == "ENTAILED_REDUNDANT" for st in getattr(v3_norm, "steps", ()))
+        )
+        if not has_entailed_cleanup:
+            return det
     recoverable_via_v4 = bool(maybe_v4_recoverable and v3_norm is not None and v3_norm.changed)
     if not need_slm and not recoverable_via_v4:
         return det
 
+    precomp_local_res: LocalParseResult | None = det.local_parse_result
+    precomp_local_text: str = cleaned_input
     if is_v9_closure and v3_norm is not None and v3_norm.changed and v3_norm.canonical_text != cleaned_input:
         ok_src_v3, err_src_v3 = _verify_canonical_against_original_source(problem_text, v3_norm)
         if not ok_src_v3:
@@ -2028,6 +2131,9 @@ def route_text_input_local_slm(
             policy=eff_policy,
             timeout_seconds=max(0.05, deadline_at - time.perf_counter()),
         )
+        if det_v3.local_parse_result is not None:
+            precomp_local_res = det_v3.local_parse_result
+            precomp_local_text = v3_norm.canonical_text
         if det_v3.telemetry.chosen_route != "FAIL_CLOSED_LIVE_AI_DISABLED" and not _should_escalate_to_compact_slm(det_v3, v3_norm.canonical_text):
             if det_v3.status == "SERVED":
                 ok_det_v3, err_det_v3 = _verify_canonical_against_original_source(problem_text, v3_norm, det_v3)
@@ -2067,6 +2173,11 @@ def route_text_input_local_slm(
     norm_text = (v3_norm.canonical_text if (is_v9_closure and v3_norm is not None) else (local_res.payload["problem_text"] if local_res.payload else cleaned_input))
     local_ms = det.telemetry.local_parse_ms
     cov_dict = local_res.source_coverage.to_dict()
+    is_r2_raw_escalation = (
+        eff_wire_fmt == "compact_clause_refs_v2"
+        and use_verified_normalizer is not True
+    )
+    slm_input_text = cleaned_input if is_r2_raw_escalation else norm_text
 
     try:
         rem_for_slm = deadline_at - time.perf_counter()
@@ -2077,22 +2188,25 @@ def route_text_input_local_slm(
                 status_code=504,
             )
         slm_res = run_local_slm_extraction(
-            norm_text,
+            slm_input_text,
             model_key=spec.model_key,
             strategy=eff_strategy,
             runtime=runtime,
             allow_download=allow_download,
             threads=threads,
             max_tokens=max_tokens,
-            use_verified_normalizer=use_verified_normalizer,
+            use_verified_normalizer=False if is_r2_raw_escalation else use_verified_normalizer,
             closure_mode=eff_closure_arg,
             normalizer_version=eff_norm_arg,
             grammar_mode=grammar_mode,
             use_cache=use_cache,
             cache_prompt=cache_prompt,
+            wire_format=eff_wire_fmt,
+            recovery_mode=recovery_mode,
             timeout_s=rem_for_slm,
             deadline_monotonic=deadline_at,
-            precomputed_norm=v3_norm if is_v9_closure else None,
+            precomputed_norm=None if is_r2_raw_escalation else (v3_norm if is_v9_closure else None),
+            precomputed_local_res=None if is_r2_raw_escalation else (precomp_local_res if (precomp_local_res is not None and norm_text == precomp_local_text) else None),
         )
     except LocalSlmRuntimeError as exc:
         total_ms = (time.perf_counter() - t0) * 1000.0 + previous_vision_ms
@@ -2155,7 +2269,10 @@ def route_text_input_local_slm(
             cache_key=None,
         )
 
-    slm_ms = float(slm_res.inference.inference_time_ms if slm_res.inference else 0.0)
+    slm_ms = float(
+        (slm_res.stage_timings_ms or {}).get("slm_inference_ms")
+        or (slm_res.inference.inference_time_ms if slm_res.inference else 0.0)
+    )
     is_v6_compact = eff_strategy in ("compact_clause", "compact_clause_per_clause")
     slm_id = {
         "route": ("HYBRID_V9_LOCAL_SLM" if is_v9_closure else LOCAL_SLM_CACHE_NAMESPACE) if is_v6_compact else "HYBRID_V5_LOCAL_SLM",
@@ -2169,6 +2286,7 @@ def route_text_input_local_slm(
         "model_key": slm_res.model_key,
         "model_sha256": slm_res.model_sha256,
         "strategy": slm_res.strategy,
+        **({"wire_format": eff_wire_fmt} if eff_wire_fmt == "compact_clause_refs_v2" else {}),
         "cache_key": slm_res.cache_key,
         "source": slm_res.norm_text,
     }
@@ -2234,6 +2352,7 @@ def route_text_input_local_slm(
                 "extraction_mode": "LOCAL_SLM_GROUNDING_REJECTED",
                 "local_parser_version": LOCAL_GEOMETRY_PARSER_VERSION,
                 "adaptive_router_version": ADAPTIVE_INPUT_ROUTER_VERSION,
+                "slm_inference_calls": 1,
                 "adaptive_telemetry": tel_ref.to_dict(),
                 "slm_grounding_envelope": slm_res.grounding_envelope,
                 "refusal": slm_refusal,
@@ -2249,7 +2368,7 @@ def route_text_input_local_slm(
             "adaptive_telemetry": tel_ref.to_dict(),
             "slm_grounding_envelope": slm_res.grounding_envelope,
         }
-        return AdaptiveRouteOutcome(
+        out_primary = AdaptiveRouteOutcome(
             status="REFUSED",
             response=resp_ref,
             receipt=rec_ref,
@@ -2257,6 +2376,51 @@ def route_text_input_local_slm(
             local_parse_result=local_res,
             cache_key=None,
         )
+        if bounded_fallback_enabled and fail_code in _BOUNDED_WIRE_FALLBACK_CODES and (deadline_at - time.perf_counter()) > 0.5:
+            alt_wire = "compact_tuple_v10" if eff_wire_fmt == "compact_clause_refs_v2" else "compact_clause_refs_v2"
+            t_fb0 = time.perf_counter()
+            alt_out = route_text_input_local_slm(
+                problem_text,
+                model_key=model_key,
+                strategy=strategy,
+                runtime=runtime,
+                allow_download=allow_download,
+                use_verified_normalizer=use_verified_normalizer,
+                closure_mode=closure_mode,
+                normalizer_version=normalizer_version,
+                grammar_mode=grammar_mode,
+                max_tokens=max_tokens,
+                threads=threads,
+                use_cache=use_cache,
+                cache_prompt=cache_prompt,
+                wire_format=alt_wire,
+                recovery_mode=recovery_mode,
+                input_kind=input_kind,
+                previous_vision_calls=previous_vision_calls,
+                previous_vision_ms=previous_vision_ms,
+                policy=policy,
+                timeout_seconds=max(0.2, deadline_at - time.perf_counter()),
+            )
+            fb_ms = round((time.perf_counter() - t_fb0) * 1000.0, 2)
+            total_elapsed_ms = (time.perf_counter() - t0) * 1000.0 + previous_vision_ms
+            if isinstance(alt_out.response, dict) and isinstance(alt_out.response.get("route_d"), dict):
+                alt_rd = alt_out.response["route_d"]
+                alt_tel = dict(alt_rd.get("adaptive_telemetry") or {})
+                alt_tel["total_ms"] = total_elapsed_ms
+                alt_rd["adaptive_telemetry"] = alt_tel
+                alt_rd["wire_fallback_attempted"] = f"{eff_wire_fmt}->{alt_wire}"
+                alt_rd["wire_fallback_trigger"] = fail_code
+                alt_rd["wire_fallback_recovered"] = bool(alt_out.status == "SERVED")
+                alt_rd["wire_fallback_ms"] = fb_ms
+                alt_rd["slm_inference_calls"] = 2
+            if isinstance(alt_out.receipt, dict):
+                alt_out.receipt["wire_fallback_attempted"] = f"{eff_wire_fmt}->{alt_wire}"
+                alt_out.receipt["wire_fallback_trigger"] = fail_code
+                alt_out.receipt["wire_fallback_recovered"] = bool(alt_out.status == "SERVED")
+                alt_out.receipt["wire_fallback_ms"] = fb_ms
+                alt_out.receipt["slm_inference_calls"] = 2
+            return alt_out
+        return out_primary
 
     t_hyb0 = time.perf_counter()
     rem_for_hyb = max(0.05, deadline_at - t_hyb0)
@@ -2312,6 +2476,7 @@ def route_text_input_local_slm(
     route_d["extraction_mode"] = "LOCAL_SLM_GROUNDED"
     route_d["local_parser_version"] = LOCAL_GEOMETRY_PARSER_VERSION
     route_d["adaptive_router_version"] = ADAPTIVE_INPUT_ROUTER_VERSION
+    route_d["slm_inference_calls"] = 1
     route_d["adaptive_telemetry"] = tel_ok.to_dict()
     route_d["slm_grounding_envelope"] = slm_res.grounding_envelope
     if det_slm is not None:
@@ -2326,7 +2491,7 @@ def route_text_input_local_slm(
         "adaptive_telemetry": tel_ok.to_dict(),
         "slm_grounding_envelope": slm_res.grounding_envelope,
     }
-    return AdaptiveRouteOutcome(
+    out_final = AdaptiveRouteOutcome(
         status=status_str,
         response=resp_ok,
         receipt=rec_ok,
@@ -2334,3 +2499,67 @@ def route_text_input_local_slm(
         local_parse_result=local_res,
         cache_key=slm_cache_key if status_str == "SERVED" else None,
     )
+    if bounded_fallback_enabled and status_str != "SERVED" and (deadline_at - time.perf_counter()) > 0.5:
+        ref_code_hyb = str(((route_d.get("refusal") or {}).get("reason_code") or (route_d.get("refusal") or {}).get("code") or ""))
+        if ref_code_hyb in _BOUNDED_WIRE_FALLBACK_CODES:
+            alt_wire = "compact_tuple_v10" if eff_wire_fmt == "compact_clause_refs_v2" else "compact_clause_refs_v2"
+            t_fb0 = time.perf_counter()
+            alt_out = route_text_input_local_slm(
+                problem_text,
+                model_key=model_key,
+                strategy=strategy,
+                runtime=runtime,
+                allow_download=allow_download,
+                use_verified_normalizer=use_verified_normalizer,
+                closure_mode=closure_mode,
+                normalizer_version=normalizer_version,
+                grammar_mode=grammar_mode,
+                max_tokens=max_tokens,
+                threads=threads,
+                use_cache=use_cache,
+                cache_prompt=cache_prompt,
+                wire_format=alt_wire,
+                recovery_mode=recovery_mode,
+                input_kind=input_kind,
+                previous_vision_calls=previous_vision_calls,
+                previous_vision_ms=previous_vision_ms,
+                policy=policy,
+                timeout_seconds=max(0.2, deadline_at - time.perf_counter()),
+            )
+            fb_ms = round((time.perf_counter() - t_fb0) * 1000.0, 2)
+            total_elapsed_ms = (time.perf_counter() - t0) * 1000.0 + previous_vision_ms
+            fb_tag = f"{eff_wire_fmt}->{alt_wire}"
+            if alt_out.status == "SERVED":
+                if isinstance(alt_out.response, dict) and isinstance(alt_out.response.get("route_d"), dict):
+                    alt_rd = alt_out.response["route_d"]
+                    alt_tel = dict(alt_rd.get("adaptive_telemetry") or {})
+                    alt_tel["total_ms"] = total_elapsed_ms
+                    alt_rd["adaptive_telemetry"] = alt_tel
+                    alt_rd["wire_fallback_attempted"] = fb_tag
+                    alt_rd["wire_fallback_trigger"] = ref_code_hyb
+                    alt_rd["wire_fallback_recovered"] = True
+                    alt_rd["wire_fallback_ms"] = fb_ms
+                    alt_rd["slm_inference_calls"] = 2
+                if isinstance(alt_out.receipt, dict):
+                    alt_out.receipt["wire_fallback_attempted"] = fb_tag
+                    alt_out.receipt["wire_fallback_trigger"] = ref_code_hyb
+                    alt_out.receipt["wire_fallback_recovered"] = True
+                    alt_out.receipt["wire_fallback_ms"] = fb_ms
+                    alt_out.receipt["slm_inference_calls"] = 2
+                return alt_out
+            tel_fail = dict(route_d.get("adaptive_telemetry") or {})
+            tel_fail["total_ms"] = total_elapsed_ms
+            route_d["adaptive_telemetry"] = tel_fail
+            route_d["wire_fallback_attempted"] = fb_tag
+            route_d["wire_fallback_trigger"] = ref_code_hyb
+            route_d["wire_fallback_recovered"] = False
+            route_d["wire_fallback_ms"] = fb_ms
+            route_d["slm_inference_calls"] = 2
+            resp_ok["route_d"] = route_d
+            rec_ok["adaptive_telemetry"] = tel_fail
+            rec_ok["wire_fallback_attempted"] = fb_tag
+            rec_ok["wire_fallback_trigger"] = ref_code_hyb
+            rec_ok["wire_fallback_recovered"] = False
+            rec_ok["wire_fallback_ms"] = fb_ms
+            rec_ok["slm_inference_calls"] = 2
+    return out_final

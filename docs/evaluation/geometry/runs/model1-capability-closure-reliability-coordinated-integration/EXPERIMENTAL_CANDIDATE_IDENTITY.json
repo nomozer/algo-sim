@@ -1,0 +1,119 @@
+{
+  "schema": "axo-experimental-candidate-identity/2",
+  "generated_at_utc": "2026-12-04T07:33:01+00:00",
+  "status": "DEVELOPMENT_PENDING_COORDINATED_FREEZE",
+  "coordinated_freeze_note": "Coordinated release freeze is intentionally deferred until Owner Review after Phase 4 evaluation and SS1/SS2 integration coordination; frozen EVALUATION_CANDIDATE.json (Candidate 166) remains preserved.",
+  "cache_version": "166",
+  "spec_version_ir": "1.0",
+  "head_commit": "eddee88bdc4b2c96c8a0561d2cdab9b37349c644",
+  "head_commit_short": "eddee88bd",
+  "phase3_baseline_commit": "eddee88bdc4b2c96c8a0561d2cdab9b37349c644",
+  "historical_candidate_166": {
+    "manifest_path": "docs/evaluation/semantic-benchmark/EVALUATION_CANDIDATE.json",
+    "verdict": "PASS",
+    "recorded_commit": "fa4a8f6dc149917108472c3a13026ebc69abe935",
+    "product_commit_sha": true,
+    "provenance_matches_head": true,
+    "expected_so_file": 161,
+    "actual_historical_so_file": 161,
+    "expected_tree_hash": "fa81ee0b86a862116ab20b20b504431e2d14f71122106ce3cd704c2299c43b6a",
+    "actual_historical_tree_hash": "fa81ee0b86a862116ab20b20b504431e2d14f71122106ce3cd704c2299c43b6a",
+    "scope_disclaimer": "Verifies historical freeze snapshot integrity at its recorded Git commit only; does NOT assert that current HEAD/working tree matches the frozen candidate or inherits its benchmark measurements."
+  },
+  "current_working_measured_system": {
+    "so_file": 161,
+    "tree_hash": "91434759f75e9857866d34be9c3ede8474e5035aa29ab5ebc0b8109a0f0c9dc8",
+    "changed_paths_vs_c166": [
+      "backend/app/ai/adaptive_input_router.py",
+      "backend/app/ai/hybrid_offline.py",
+      "backend/app/ai/local_curved_sphere_lowering.py",
+      "backend/app/ai/local_geometry_parser.py",
+      "backend/app/ai/local_slm_extractor.py",
+      "backend/app/ai/local_slm_runtime.py",
+      "backend/app/ai/slm_verified_normalizer.py",
+      "backend/app/runtime_identity.py"
+    ]
+  },
+  "configuration_layers": {
+    "repository_code_default": {
+      "model_key": "qwen3-0.6b-q4_k_m",
+      "runtime_profile": "b2"
+    },
+    "shared_active_model_pointer": {
+      "active_model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+      "active_model_json_sha256": "acbec944512b6fcdc589f844876bb7f1802d472d1b43702c9e6af99232db211d",
+      "untouched": true
+    },
+    "ss1_development_runtime_configuration": {
+      "config_file": "backend/config/ss1_development_runtime.json",
+      "preset": "p4_c_selected",
+      "model_key": "qwen3-0.6b-axo-v10r-q4_k_m",
+      "runtime_profile": "p4",
+      "wire_format": "compact_tuple_v10"
+    },
+    "selected_experimental_configuration": {
+      "config_layer": "repository_default_or_env",
+      "ss1_dev_baseline_active": false,
+      "ss1_dev_preset": "",
+      "b1_closure": true,
+      "p2_closure": true,
+      "p3_expansion": true,
+      "runtime_profile": "b2",
+      "recovery_mode": "off",
+      "ctx_size_override": "",
+      "effective_default_ctx_size": 1536,
+      "grammar_mode": "gbnf",
+      "wire_format": "v9_dict",
+      "compact_wire_format": "v9_dict",
+      "experimental_id": "",
+      "model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+      "model_sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+      "model_override_sha256": ""
+    },
+    "future_integrated_production_default": "PENDING_OWNER_REVIEW_AND_SS1_SS2_INTEGRATION"
+  },
+  "boundary_preservation_checks": {
+    "evaluation_candidate_untouched_vs_head": true,
+    "backend_simulation_untouched_vs_c166": true,
+    "frontend_untouched_vs_c166": false,
+    "active_model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+    "active_model_json_sha256": "acbec944512b6fcdc589f844876bb7f1802d472d1b43702c9e6af99232db211d",
+    "axov10r_sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844",
+    "axov9_sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+    "axov7_sha256": "36e784d135627225e0b9c11b097c9a36222ee1e0e3f6f1d6116cc3060ac5e148"
+  },
+  "semantic_environment": {
+    "semantic_environment_hash": "e45133b52afc9235eec5b5dc981e2b4a220471ed00cd5a9c154f40c7dc7f307b",
+    "model1_semantic_fingerprint": "517529a9758cceac93ba7e59202eb35a4d33d35bc502ee0cd4c71f4edb8d98db",
+    "effective_model1_semantic_config": {
+      "config_layer": "repository_default_or_env",
+      "ss1_dev_baseline_active": false,
+      "ss1_dev_preset": "",
+      "b1_closure": true,
+      "p2_closure": true,
+      "p3_expansion": true,
+      "runtime_profile": "b2",
+      "recovery_mode": "off",
+      "ctx_size_override": "",
+      "effective_default_ctx_size": 1536,
+      "grammar_mode": "gbnf",
+      "wire_format": "v9_dict",
+      "compact_wire_format": "v9_dict",
+      "experimental_id": "",
+      "model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+      "model_sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+      "model_override_sha256": ""
+    },
+    "components": {
+      "prompts": "cb272862541ae2dcdeb4ede7535c4b36f14e6abc739321ff32ae60fea592a385",
+      "grammar_card": "fb2b54383009021f1e176f027de9f9583d1168d53af8b0f8da79043276d6d748",
+      "synthesis_schema": "7c7b180dd48ce2655a04ea879bf098a85e807bb0f625b6a0052fecd2641962f4",
+      "analyze_schema": "db5766412e45d974b5966ab7cef3d7d630f94595d8890ad776e3d9d7e1f74f9e",
+      "capability": "f1518bb80fe7434208427019ec20c8d8991d886ac5cd3c3ff54732633e2b5f50",
+      "typed_fact_next_surface": "958f0a2f68a412a4bb1cb5c9c190d295c23ec04e6594d479f84fbb36bb72adc2",
+      "model1_semantic_fingerprint": "517529a9758cceac93ba7e59202eb35a4d33d35bc502ee0cd4c71f4edb8d98db",
+      "dynamic_construction_surface": "98aef82d362b8dd9808fde6e97a76e4287605b7248ae5827548536795edb0e7c",
+      "hybrid_route_surface": "6dacf9de1f2aba85fa0f17a6ab56c22a431d4eb756d183c4f1519940cfd95e11"
+    }
+  }
+}

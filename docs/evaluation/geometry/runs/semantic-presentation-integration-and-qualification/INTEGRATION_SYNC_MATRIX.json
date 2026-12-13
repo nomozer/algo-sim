@@ -1,0 +1,153 @@
+{
+  "schema_version": "spiq-integration-sync-matrix/1",
+  "campaign_id": "semantic-presentation-integration-and-qualification",
+  "short_id": "SPIQ",
+  "generated_at_utc": "2026-12-07T13:30:00Z",
+  "ownership": {
+    "target_workspace": "<worktree_sfi>",
+    "target_branch": "feat/simulation-first-integration",
+    "baseline_commit": "c71febe42c91004e897ad127d5cfeb12d16ba6f7",
+    "ss2_reference_workspace": "<worktree_ss2>",
+    "ss2_reference_branch": "feat/geometry-model2-development",
+    "gaclq_reference_commit": "eb3167909800c0487ab01aae735c22b35e22edf",
+    "wt01_mutated": false,
+    "ss1_mutated": false,
+    "main_mutated": false
+  },
+  "gdcfq_preservation": {
+    "baseline_files_preserved": 78,
+    "protected_files_untouched": [
+      "backend/app/simulation/construction/operators.py",
+      "backend/app/simulation/construction/planner.py",
+      "backend/app/simulation/construction/policy.py",
+      "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-unified-rel98-candidate.json",
+      "backend/cache_identity.lock.json",
+      "<local_slm_cache>/active_model.json"
+    ],
+    "rel98_file_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+    "rel98_weights_sha256": "3417fb2678a680d945e5b121e6b9a0455e6a63832c73aaff55b46b8d2a4b6bca",
+    "op_v1_contract_hash": "a6dd514b48a50638",
+    "op_v2_contract_hash": "be5d09cbf387319c",
+    "cache_version": "166",
+    "vacl_default_mode": "off"
+  },
+  "synced_and_modified_components": [
+    {
+      "path": "backend/app/ai/response_projection.py",
+      "action": "modified",
+      "layer": "L3/H Student-facing role projection",
+      "summary": "Synced GACLQ/SPIQ Student projection rules stripping answer fields and non-given q.value while keeping angle witness metadata intact.",
+      "locked_at_protocol": true
+    },
+    {
+      "path": "backend/app/simulation/construction/educational_presentation.py",
+      "action": "modified",
+      "layer": "L1/L4/L5 presentation validator & soundness",
+      "summary": "_first_step_of uses min(vlc_fs, step_fs) when both exist; L1_plane_section_binding_sound enforces plane3 dependency for op.polyhedron_plane_section; L1-L5 checks and advisory/blocking separation.",
+      "locked_at_protocol": true
+    },
+    {
+      "path": "backend/app/simulation/construction/presentation_adapter.py",
+      "action": "modified",
+      "layer": "L2/L3 lifecycle & all-given angle witness adapter",
+      "summary": "Handles all-given angle goals when tgt_st is None and ang_wit is present (closes P75_35_proj_rhomb_lineplane); closes early carrier_retire_at_step helper windows and isolates multi-goal active_windows (closes P75_48_mg_sq).",
+      "locked_at_protocol": true
+    },
+    {
+      "path": "backend/app/simulation/construction/vacl/edit_bridge.py",
+      "action": "modified",
+      "layer": "Stage G VACL edit bridge & premise guard",
+      "summary": "Enforces Teacher/Admin RBAC, PII redaction, and PREMISE_MUTATING_EXPLORATORY isolation without mutating Rel98 or allowing Student training.",
+      "locked_at_protocol": true
+    },
+    {
+      "path": "backend/app/simulation/geometry_functions/step_editor.py",
+      "action": "modified",
+      "layer": "Stage G Teacher Step Editor downstream recomputation",
+      "summary": "Extended _reevaluate_object for 7 SPIQ witness segment producers plus cone_circumsphere_bisector_witness and perp_face_altitude_witness (closes P75_60_deep_centroid_ang).",
+      "locked_at_protocol": true
+    },
+    {
+      "path": "frontend/src/data/sample-loader.ts",
+      "action": "modified",
+      "layer": "Official 22-sample hydration & contract normalization",
+      "summary": "Normalizes all 22 official samples at load time to active-windows/2 semantic presentation contract.",
+      "locked_at_protocol": true
+    },
+    {
+      "path": "frontend/src/simulations/domains/geometry/scene3d-model.ts",
+      "action": "modified",
+      "layer": "Scene3D active-windows/2 contract & TypeScript FormationStep types",
+      "summary": "Implements isObjectActiveAtStepByContract, normalizeOfficialSampleSemanticContract, plus post-lock TS interface-only addendum adding optional formation_roles? and reappear_ids? on FormationStep (L782-783).",
+      "locked_at_protocol": false,
+      "post_lock_addendum": "TS_INTERFACE_ONLY_NO_RUNTIME_CHANGE"
+    },
+    {
+      "path": "frontend/src/simulations/domains/geometry/scene3d-auxiliary.ts",
+      "action": "modified",
+      "layer": "L2/L5 reversible auxiliary visibility",
+      "summary": "Reversible auxiliaryHiddenAt aligned with active_windows, reappear_steps, and #chk-aux toggle.",
+      "locked_at_protocol": true
+    },
+    {
+      "path": "frontend/src/simulations/domains/geometry/scene3d-semantic-policy.ts",
+      "action": "modified",
+      "layer": "L1-L5 semantic rendering, Student angle arcs & right-angle marker filtering",
+      "summary": "Renders verified Student angle arcs from angle_witness_meta without q.value and suppresses right-angle markers on hidden linear carriers.",
+      "locked_at_protocol": true
+    },
+    {
+      "path": "frontend/src/simulations/domains/geometry/scene3d-view.tsx",
+      "action": "modified",
+      "layer": "WebGL canvas rendering & stateless scrubbing",
+      "summary": "Syncs visual object/label visibility, sphere settlement, and Student angle arcs cleanly across step jumps and toggles.",
+      "locked_at_protocol": true
+    },
+    {
+      "path": "frontend/src/state/construction-step-edits.ts",
+      "action": "modified",
+      "layer": "Teacher Step Editor UI state & exploratory isolation",
+      "summary": "Rejects overriding committedScene when feedback_status != GEOMETRY_VERIFIED and preserves client revision state.",
+      "locked_at_protocol": true
+    },
+    {
+      "path": "backend/tests/geometry/test_spiq_semantic_presentation_qualification.py",
+      "action": "added",
+      "layer": "Backend SPIQ qualification & regression tests",
+      "summary": "Tests multiplan filtering, 12 parameterized mutations, advisory non-blocking behavior, 10 holdouts, multi-interval reactivation, exterior trace cutting-plane rule, 90-deg line-plane angle, and 22 official samples."
+    },
+    {
+      "path": "backend/tests/test_gaclq_generalized_quality_gate.py",
+      "action": "added",
+      "layer": "Synced GACLQ generalized quality gate tests",
+      "summary": "Verifies generalized L1-L5 quality gates across synced candidate."
+    },
+    {
+      "path": "backend/tests/test_gaclq_dihedral_boundary.py",
+      "action": "added",
+      "layer": "Synced GACLQ dihedral boundary tests",
+      "summary": "Verifies supported vs UNSUPPORTED_OPERATOR dihedral boundaries."
+    },
+    {
+      "path": "backend/tests/test_gaclq_spec_validator.py",
+      "action": "added",
+      "layer": "Synced GACLQ spec validator tests",
+      "summary": "Verifies fail-closed Gram/syntax/capability spec validation."
+    },
+    {
+      "path": "backend/tests/test_gaclq_vacl_and_feedback_qualification.py",
+      "action": "added",
+      "layer": "Synced GACLQ/SPIQ VACL & feedback qualification tests",
+      "summary": "Verifies Step Editor downstream recompute, premise mutation isolation, and Teacher/Admin RBAC."
+    },
+    {
+      "path": "frontend/src/simulations/domains/geometry/spiq-unified-visibility.test.ts",
+      "action": "added",
+      "layer": "Frontend SPIQ contract & visibility tests",
+      "summary": "Tests active-windows/2 contract, stateless 0->N->0 / random-jump / #chk-aux reversibility, Student resolveVerifiedAngleArcs with stripped q.value, and 22 official sample normalization."
+    }
+  ],
+  "external_preexisting_drift_note": {
+    "test_cache_identity_py": "3/15 failing due to pre-existing external <local_slm_cache>/active_model.json mismatch against locked CACHE_VERSION=166 (model1_semantic_fingerprint & hybrid_route_surface). SPIQ made zero edits to _MODEL1_SEMANTIC_MODULE_FILES or operator_contract_hash; all 7 repo-static hashes match cache_identity.lock.json."
+  }
+}

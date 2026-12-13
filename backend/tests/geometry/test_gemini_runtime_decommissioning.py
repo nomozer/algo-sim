@@ -162,14 +162,22 @@ def test_analyze_serves_default_local_only_scoped_without_keys_or_network(monkey
         s.query(M.SimulationCache).filter_by(problem_text=text).delete()
         s.commit()
 
+    from app.accounts.policy import Role
+
     with TestClient(M.app) as client:
-        sign_in(client)
+        sign_in(client, role=Role.TEACHER)
         res = client.post("/api/analyze", json={"input": {"type": "text", "content": text}})
     assert res.status_code == 200
     body = res.json()
     assert body["route_d"]["status"] == "SERVED"
     assert body["route_d"]["answer_exact"]["q1"]["coef"] == "60"
     assert body["route_d"]["adaptive_telemetry"]["total_provider_calls"] == 0
+    with TestClient(M.app) as stu_client:
+        sign_in(stu_client, role=Role.STUDENT)
+        stu_res = stu_client.post("/api/analyze", json={"input": {"type": "text", "content": text}})
+    assert stu_res.status_code == 200
+    assert not stu_res.json()["route_d"].get("answers")
+    assert not stu_res.json()["route_d"].get("answer_exact")
 
 
 def test_vision_blocked_fail_closed_while_docx_prepares_offline(monkeypatch: pytest.MonkeyPatch) -> None:

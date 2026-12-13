@@ -1,0 +1,105 @@
+{
+  "schema_version": "sbrc-ss2-stable-candidate-manifest/1",
+  "generated_at_utc": "2026-12-05T06:29:18.415328+00:00",
+  "designation": "SS2 standalone stable development candidate (NOT Candidate 167; Candidate 167 is reserved for an Owner-approved coordinated integrated freeze)",
+  "adopted_as_stable_development_baseline": true,
+  "candidate": {
+    "designation": "SS2 standalone Stage-B candidate (NOT Candidate 167)",
+    "search_engine": "optimized-s2-deep-prereq-certified-stage-b-progress",
+    "effective_engine_config": {
+      "resource_guard": "structural",
+      "reuse_operator_results": true,
+      "skip_duplicate_plan_verification": true,
+      "prune_redundant_root_actions": true,
+      "enable_action_equivalence_pruning": true,
+      "enable_prerequisite_intelligence": true,
+      "enable_advanced_compositions": true,
+      "enable_dependency_aware_heuristic": true,
+      "enable_multigoal_prereq_sharing": true,
+      "preserve_multigoal_focus_across_plans": true,
+      "enable_lazy_pending_closure": true,
+      "enable_certified_early_rejection": true,
+      "stage_b_progress_window": 128
+    },
+    "policy_profile": "unified_rel98_consolidated",
+    "policy_profile_config": {
+      "default_path": "app/simulation/construction/policy_artifacts/axo-construction-policy-unified-rel98-candidate.json",
+      "default_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+      "requires_explicit_artifact_env": false,
+      "beta": 0.75,
+      "first_plan_only": false,
+      "goal_scoped_first_plan_only": true,
+      "rekey_frontier_on_stop": true,
+      "post_first_plan_max_calls": null,
+      "stall_expansions": 36,
+      "warmup_m0_expansions": 0,
+      "share_operator_results": true,
+      "restart_on_exhaustion": true,
+      "fast_linear_scoring": true,
+      "skip_single_candidate": true,
+      "local_offset_only": true,
+      "calibrated_adaptive_gate": true,
+      "min_candidates": 2,
+      "m0_ambiguity_margin": 1.5,
+      "enforce_trained_domain_guard": false,
+      "mixed_domain_mode": "selective_normalized",
+      "preserve_multigoal_focus_across_plans": true
+    },
+    "model2_artifact_path": "app/simulation/construction/policy_artifacts/axo-construction-policy-unified-rel98-candidate.json",
+    "model2_artifact_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+    "stage_b_controller": {
+      "stage_b_progress_window": 128,
+      "stage_b_max_expansions": null,
+      "semantics": "after verified Plan 1, stop continuation with CONTINUATION_PROGRESS_LIMIT when W expansions pass without a new verified plan (window re-anchored at every plan milestone); global budgets unchanged"
+    },
+    "global_budgets": {
+      "max_depth": 8,
+      "max_expanded_states": 250,
+      "max_candidate_operators": 600,
+      "max_wall_clock_ms": 2500.0
+    },
+    "max_plans_supported": [
+      1,
+      3
+    ],
+    "por_enabled": false,
+    "reuse_verified_proof_fragments": false,
+    "student_projection_contract": "student-construction-bundle/1"
+  },
+  "previous_baseline_retained": null,
+  "source_commit_sha": "b2210c08eaa5d58a257535f86e02286a14ed2b66",
+  "lock_sha256": "5e9d452dabdf16f4e874d7be4c831ef1247147a84045b1babaab6e4b6ed4e9d3",
+  "product_defaults_unchanged": {
+    "DEFAULT_SEARCH_ENGINE": "optimized",
+    "DEFAULT_MODEL2_POLICY_PROFILE": "v5_shipped",
+    "operator_contract_hash_v2": "be5d09cbf387319c",
+    "CACHE_VERSION": "166"
+  },
+  "how_to_select": "SearchBudget(**SEARCH_ENGINES['optimized-s2-deep-prereq-certified-stage-b-progress']) + MODEL2_POLICY_PROFILES['unified_rel98_consolidated'] (opt-in; product defaults untouched)",
+  "rollback": [
+    "Use engine 'optimized-s2-deep-prereq-certified' (frozen CICESQ RC) with the same profile - byte-identical behaviour to CICESQ (Stage-B fields default None)",
+    "Product default (optimized + v5_shipped) was never changed; no cache identity / CACHE_VERSION change to roll back",
+    "Code rollback: git revert of b2210c08e (engine registration) and 4408b85be (telemetry + opt-in fields) - no history rewrite"
+  ],
+  "verdicts": [
+    "CICESQ_EVIDENCE_RECONCILED",
+    "STAGE_B_ROOT_CAUSE_VERIFIED",
+    "ADAPTIVE_CONTINUATION_SEARCH_GAIN_VERIFIED",
+    "STAGE_B_SEARCH_EFFICIENCY_IMPROVED",
+    "FIRST_PLAN_CAPABILITY_PRESERVED",
+    "FROZEN_REL98_PRESERVED",
+    "NO_ADDITIONAL_TRAINING_REQUIRED",
+    "MEANINGFUL_CONSTRUCTION_STRATEGIES_PRESERVED",
+    "SS2_STUDENT_PROJECTION_VERIFIED",
+    "FULL_PLAN_REPLAY_VERIFIED",
+    "FULL_DEVELOPMENT_GEOMETRY_REGRESSION_PASS",
+    "HISTORICAL_FREEZE_SUBJECTS_VERIFIED",
+    "WINDOWS_RUNTIME_NON_INFERIORITY_VERIFIED",
+    "RUNTIME_NON_INFERIORITY_INCONCLUSIVE",
+    "RUNTIME_LATENCY_REGRESSION_REMAINS",
+    "HTTP_STUDENT_ANSWER_DISCLOSURE_RELEASE_BLOCKER",
+    "SHARED_CONTRACT_C1_C5_COORDINATION_REQUIRED",
+    "SS2_STABLE_DEVELOPMENT_BASELINE_READY",
+    "SS2_INTEGRATION_HANDOFF_READY"
+  ]
+}

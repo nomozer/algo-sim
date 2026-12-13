@@ -1,0 +1,253 @@
+{
+  "schema_version": "gce-hosted-and-composite-geometry/1",
+  "generated_at_utc": "2026-12-04T13:47:35.936817+00:00",
+  "hosted_and_composite_probes": [
+    {
+      "cap_id": "ENT_HOSTED_CIRCUM_SPHERE",
+      "construction_applicability": "geometric_construction_problem",
+      "ss2_kernel_status": "SERVED",
+      "ss2_answers": {
+        "q1": "a√2"
+      },
+      "bridge_goal_kinds": [
+        "circumscribed_sphere_radius"
+      ],
+      "optimized": {
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "plans_count": 3,
+        "answer_equivalent": true,
+        "all_plan_verified": true,
+        "expanded_states": 14
+      },
+      "optimized_deep_prereq": {
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "plans_count": 3,
+        "answer_equivalent": true,
+        "all_plan_verified": true,
+        "expanded_states": 14
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 4,
+        "plans_count": 3,
+        "stripped_bundle_valid": true
+      }
+    },
+    {
+      "cap_id": "ENT_HOSTED_INSCRIBED_SPHERE",
+      "construction_applicability": "geometric_construction_problem",
+      "ss2_kernel_status": "SERVED",
+      "ss2_answers": {
+        "q1": "a"
+      },
+      "bridge_goal_kinds": [
+        "inscribed_sphere_radius"
+      ],
+      "optimized": {
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "plans_count": 1,
+        "answer_equivalent": true,
+        "all_plan_verified": true,
+        "expanded_states": 2
+      },
+      "optimized_deep_prereq": {
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "plans_count": 1,
+        "answer_equivalent": true,
+        "all_plan_verified": true,
+        "expanded_states": 2
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
+      }
+    },
+    {
+      "cap_id": "ENT_MULTI_SOLID",
+      "construction_applicability": "multi_step_geometry_problem",
+      "ss2_kernel_status": "SERVED",
+      "ss2_answers": {
+        "q1": "4a³/3"
+      },
+      "bridge_goal_kinds": [
+        "solid_volume"
+      ],
+      "optimized": {
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "plans_count": 1,
+        "answer_equivalent": true,
+        "all_plan_verified": true,
+        "expanded_states": 1
+      },
+      "optimized_deep_prereq": {
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "plans_count": 1,
+        "answer_equivalent": true,
+        "all_plan_verified": true,
+        "expanded_states": 1
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
+      }
+    },
+    {
+      "cap_id": "QTY_SEGMENT_RATIO",
+      "construction_applicability": "geometry_proof_measurement_problem",
+      "ss2_kernel_status": "SERVED",
+      "ss2_answers": {
+        "q1": "4a³"
+      },
+      "bridge_goal_kinds": [
+        "solid_volume"
+      ],
+      "optimized": {
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "plans_count": 1,
+        "answer_equivalent": true,
+        "all_plan_verified": true,
+        "expanded_states": 1
+      },
+      "optimized_deep_prereq": {
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "plans_count": 1,
+        "answer_equivalent": true,
+        "all_plan_verified": true,
+        "expanded_states": 1
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
+      }
+    },
+    {
+      "cap_id": "GOAL_LENGTH_RATIO",
+      "construction_applicability": "geometry_proof_measurement_problem",
+      "ss2_kernel_status": "SERVED",
+      "ss2_answers": {
+        "q1": "1/2"
+      },
+      "bridge_goal_kinds": [
+        "length_ratio"
+      ],
+      "optimized": {
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "plans_count": 1,
+        "answer_equivalent": true,
+        "all_plan_verified": true,
+        "expanded_states": 2
+      },
+      "optimized_deep_prereq": {
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "plans_count": 1,
+        "answer_equivalent": true,
+        "all_plan_verified": true,
+        "expanded_states": 2
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
+      }
+    },
+    {
+      "cap_id": "P4_C4_CONE_CIRCUM_EXPLICIT_CENTER",
+      "construction_applicability": "geometric_construction_problem",
+      "ss2_kernel_status": "SERVED",
+      "ss2_answers": {
+        "q1": "25/8"
+      },
+      "bridge_goal_kinds": [
+        "curved_circumscribed_sphere_radius"
+      ],
+      "optimized": {
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "plans_count": 1,
+        "answer_equivalent": true,
+        "all_plan_verified": true,
+        "expanded_states": 2
+      },
+      "optimized_deep_prereq": {
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "plans_count": 1,
+        "answer_equivalent": true,
+        "all_plan_verified": true,
+        "expanded_states": 2
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 0,
+        "plans_count": 1,
+        "stripped_bundle_valid": true
+      }
+    },
+    {
+      "cap_id": "P4_C4_HOSTED_POLY_EXPLICIT_CENTER",
+      "construction_applicability": "geometric_construction_problem",
+      "ss2_kernel_status": "SERVED",
+      "ss2_answers": {
+        "q1": "5√2/2"
+      },
+      "bridge_goal_kinds": [
+        "circumscribed_sphere_radius"
+      ],
+      "optimized": {
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "plans_count": 3,
+        "answer_equivalent": true,
+        "all_plan_verified": true,
+        "expanded_states": 14
+      },
+      "optimized_deep_prereq": {
+        "dc_status": "ATTACHED",
+        "dc_reason_code": null,
+        "plans_count": 3,
+        "answer_equivalent": true,
+        "all_plan_verified": true,
+        "expanded_states": 14
+      },
+      "quality_audit": {
+        "evaluated": true,
+        "zero_answer_leakage": true,
+        "all_plan_l0_l4": true,
+        "aux_count": 4,
+        "plans_count": 3,
+        "stripped_bundle_valid": true
+      }
+    }
+  ],
+  "all_attached_across_engines": true,
+  "zero_answer_leakage": true
+}

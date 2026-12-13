@@ -1,0 +1,44 @@
+{
+  "schema_version": "gcrpq-tested-source-identity/1",
+  "locked_at_utc": "2026-12-06T19:37:32.415823+00:00",
+  "base_commit": "96f940810841467df06950a2bed25a6c2897d6b6",
+  "head_commit_at_lock": "96f940810841467df06950a2bed25a6c2897d6b6",
+  "git_diff_app_src_sha256": "4dfbc6fcf0da787e8e147b657bd1cda6e811220a2e15d450ba69a8155a5af9d1",
+  "preregistered_blind_set_sha256": "798984de25f44894524161c45ce8185de1e0b05ae3518ee636f823f1465449aa",
+  "rel98_artifact_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+  "rel98_weights_sha256": "3417fb2678a680d945e5b121e6b9a0455e6a63832c73aaff55b46b8d2a4b6bca",
+  "rel98_match": true,
+  "runtime_defaults": {
+    "cache_version": "166",
+    "default_search_engine": "optimized",
+    "default_model2_policy_profile": "v5_shipped",
+    "axo_vacl_mode": "off",
+    "default_vacl_mode": "off",
+    "student_training_allowed": false,
+    "authorized_training_roles": [
+      "admin",
+      "teacher"
+    ]
+  },
+  "modified_file_sha256": {
+    "backend/app/simulation/construction/bridge.py": "6705725c523eabd48c204061c73f7f51d385bcf78c97ff02883ec8ee2359e602",
+    "backend/app/simulation/construction/educational_presentation.py": "f696e68a0adfb915d6741f55c72860331140f59d603c9875daa38898003c42c0",
+    "backend/app/simulation/construction/graph.py": "a626b3a545399da47bc18c29e37038a5b608e6d10e479cda4289a9b457822e4e",
+    "backend/app/simulation/construction/presentation_adapter.py": "511f9d315c779a9db991b0d3143a0ec3f0eb820413f75dba10ba69d45dd0a867",
+    "backend/app/simulation/construction/vacl/edit_bridge.py": "8083f92333304262db30ae538b2fc3df4105cf79e5ff24a2227d3074cba38956",
+    "backend/app/simulation/geometry_functions/feedback_dataset.py": "f1ef2c2a83b123b51820d965a668ff4e5817a5403ade4d8afeeed6e76903fd3a",
+    "backend/app/simulation/step_edit_router.py": "62ca821a397eac3dc18542fdd7a9ccf34ae078d7e79a59d0141f6dda0bd08d01",
+    "backend/tests/test_gcrpq_generalized_reliability.py": "41028e767819632b7eea3c5513e1038bf338894ce063d5eb464f85ab1fe8e8b8",
+    "backend/tests/test_crpf_point_provenance_and_pedagogy.py": "6077723c4567622319a792c87c5e9ee2869fe3bb9a4300e8bdeec4f47a53b747",
+    "backend/tests/geometry/test_ecq_educational_construction_and_vacl.py": "56dff7630d410afbfdbcb16e6df9632a0ac32d7f99c7077379c0e37853e0c903",
+    "backend/tests/geometry/test_srfra_scientific_freeze_and_config.py": "983818df34e8d1eee839d140995ad5290b87a7becc7f2e541120200131f67255",
+    "backend/tests/geometry/test_svaf_visual_and_vacl_audit.py": "956ec8f6299e7db9c8b4cd7a396a3d88a2e845d7962f0362cb83bfede66a9173",
+    "backend/tests/geometry/test_vacl_closed_loop_implementation.py": "04661204630fc5801b8a1ca295046cf9a305023119b1c75452b998fabe30e9ba",
+    "frontend/src/simulations/domains/geometry/scene3d-model.ts": "f9cf50f4a38a58b04e985cd3ca3dcd4c2bae5c3a882d733e3ab538483f9a3522",
+    "frontend/src/simulations/domains/geometry/scene3d-semantic-policy.ts": "6934e83773ce38d587457f5180852133de330ab11fb608b35c919bf5091003a7",
+    "frontend/src/simulations/domains/geometry/scene3d-auxiliary.ts": "05e3ba6a3fda7cb7a95e6c5ef812bd0b923074a8928a5c9e0db7ee8e6bf9c677",
+    "frontend/src/simulations/domains/geometry/scene3d-view.tsx": "fb5423da079c4d887897b55475f1a962d6e71fd0fb58467f4305319c2896ccd1",
+    "frontend/src/simulations/domains/geometry/axo-pedagogical-presentation-policy.test.tsx": "e1a2ae6c779d4af39ed5972fa0798fcb933374c94caab387f5dc6218de95288f"
+  },
+  "locked_before_blind_execution": true
+}

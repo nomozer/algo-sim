@@ -13,17 +13,21 @@ sinh. Chép tay thì manifest trôi khỏi mã đúng như bảng danh tính tro
 LUẬT SAU KHI CHẠY (spec §7.4): **không sửa candidate vì kết quả SEALED.**
 DEV được phép làm thay đổi hệ; SEALED chỉ được phép làm thay đổi KẾT LUẬN.
 
-    python scripts/freeze_evaluation_candidate.py                    # ghi manifest
+    python scripts/freeze_evaluation_candidate.py --freeze           # ghi manifest (có kiểm tra điều kiện tiên quyết)
+    python scripts/freeze_evaluation_candidate.py --dry-run          # xây dựng thử không ghi file
     python scripts/freeze_evaluation_candidate.py --verify           # so strict current HEAD/working tree vs manifest
     python scripts/freeze_evaluation_candidate.py --verify-historical # kiểm chứng snapshot lịch sử tại đúng Git commit ghi trong manifest
 """
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -581,26 +585,100 @@ def build() -> dict:
     }
 
 
-def main() -> int:
-    argv = sys.argv[1:]
-    verify = "--verify" in argv
-    verify_historical = "--verify-historical" in argv
-    as_json = "--json" in argv
-    manifest_override: Path | None = None
-    if "--manifest" in argv:
-        idx = argv.index("--manifest")
-        if idx + 1 >= len(argv):
-            print("Thiếu đường dẫn sau --manifest.", file=sys.stderr)
-            return 2
-        manifest_override = Path(argv[idx + 1])
+def _atomic_write_text(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            newline="\n",
+            dir=path.parent,
+            prefix=f".{path.name}.",
+            suffix=".tmp",
+            delete=False,
+        ) as handle:
+            tmp_path = Path(handle.name)
+            handle.write(text)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(tmp_path, path)
+    except Exception:
+        if tmp_path is not None:
+            tmp_path.unlink(missing_ok=True)
+        raise
 
-    if verify and verify_historical:
-        print("Không dùng đồng thời --verify và --verify-historical.", file=sys.stderr)
-        return 2
 
-    if verify_historical:
-        res = verify_historical_candidate(manifest_override)
-        if as_json:
+def _check_freeze_prerequisites(
+    target: Path,
+    *,
+    allow_dirty: bool = False,
+    skip_cache_lock_check: bool = False,
+) -> list[str]:
+    problems: list[str] = []
+    if not allow_dirty:
+        try:
+            target_rel = target.resolve().relative_to(ROOT.resolve()).as_posix()
+        except ValueError:
+            target_rel = target.as_posix()
+        ignored = {
+            "EVALUATION_CANDIDATE.json",
+            "favicon.svg",
+            "freeze_evaluation_candidate.py",
+            target.name,
+            target_rel,
+        }
+        dirty = [
+            d for d in _git("status", "--porcelain").splitlines()
+            if d.strip() and not any(ig in d for ig in ignored)
+        ]
+        if dirty:
+            problems.append(
+                f"working tree có {len(dirty)} thay đổi chưa commit (vd: {dirty[0].strip()})"
+            )
+    if not skip_cache_lock_check:
+        lock_script = ROOT / "backend" / "scripts" / "lock_cache_identity.py"
+        proc = subprocess.run(
+            [sys.executable, str(lock_script), "--verify"],
+            cwd=ROOT / "backend",
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            check=False,
+        )
+        if proc.returncode != 0:
+            detail = (proc.stdout + proc.stderr).strip().splitlines()[:2]
+            problems.append(f"cache_identity.lock.json không khớp ({' | '.join(detail)})")
+    return problems
+
+
+def _build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(
+        description="Kiểm chứng hoặc đóng băng EVALUATION_CANDIDATE.json (chỉ ghi khi có --freeze)."
+    )
+    mode = p.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--verify", action="store_true", help="so strict HEAD/working tree hiện tại với manifest")
+    mode.add_argument("--verify-historical", action="store_true", help="kiểm chứng snapshot lịch sử tại Git commit ghi trong manifest")
+    mode.add_argument("--dry-run", action="store_true", help="tính thử snapshot hiện tại mà không ghi ra file")
+    mode.add_argument("--freeze", action="store_true", help="đóng băng và ghi manifest một cách nguyên tử sau khi kiểm tra điều kiện")
+    p.add_argument("--json", dest="as_json", action="store_true", help="xuất kết quả JSON (hỗ trợ --verify-historical và --dry-run)")
+    p.add_argument("--manifest", type=Path, default=None, help="đường dẫn manifest tùy chọn cho --verify / --verify-historical")
+    p.add_argument("--output", type=Path, default=None, help="đường dẫn đích tùy chọn cho --freeze")
+    p.add_argument("--allow-dirty", action="store_true", help="bỏ qua kiểm tra clean working tree khi chạy --freeze")
+    p.add_argument("--skip-cache-lock-check", action="store_true", help="bỏ qua kiểm tra lock_cache_identity.py --verify khi chạy --freeze")
+    return p
+
+
+def main(argv: list[str] | None = None) -> int:
+    try:
+        args = _build_parser().parse_args(argv)
+    except SystemExit as exc:
+        return int(exc.code) if isinstance(exc.code, int) else 2
+
+    if args.verify_historical:
+        res = verify_historical_candidate(args.manifest)
+        if args.as_json:
             print(json.dumps(res, ensure_ascii=False, indent=2))
         elif res["verdict"] == "PASS":
             print(
@@ -621,11 +699,24 @@ def main() -> int:
 
     moi = build()
 
-    if verify:
-        if not OUT.exists():
-            print("Chưa có EVALUATION_CANDIDATE.json — chạy không có --verify trước.")
+    if args.dry_run:
+        if args.as_json:
+            print(json.dumps(moi, ensure_ascii=False, indent=2))
+        else:
+            print(f"[DRY-RUN] Chưa ghi file. Target mặc định: {OUT.relative_to(ROOT)}")
+            print(f"  commit            {moi['commit_ngan']}  (cây sạch: {moi['cay_lam_viec_sach']})")
+            print(f"  CACHE_VERSION     {moi['cache_version']}")
+            print(f"  taxonomy          {moi['taxonomy']['so_nghia_vu']} nghĩa vụ · {moi['taxonomy']['hash'][:16]}")
+            print(f"  MÃ SẢN PHẨM       {moi['measured_system']['so_file']} file · "
+                  f"{moi['measured_system']['tree_hash'][:16]}")
+        return 0
+
+    if args.verify:
+        target = args.manifest or args.output or OUT
+        if not target.exists():
+            print("Chưa có EVALUATION_CANDIDATE.json — chạy với --freeze trước.")
             return 2
-        cu = json.loads(OUT.read_text(encoding="utf-8"))
+        cu = json.loads(target.read_text(encoding="utf-8"))
         lech = [
             k for k in ("cache_version", "spec_version_ir")
             if cu.get(k) != moi.get(k)
@@ -675,9 +766,23 @@ def main() -> int:
               f"{ms_moi[:16]}…).")
         return 0
 
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(moi, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"Đã đóng băng: {OUT.relative_to(ROOT)}")
+    out_path = args.output or OUT
+    prereq_errors = _check_freeze_prerequisites(
+        out_path,
+        allow_dirty=args.allow_dirty,
+        skip_cache_lock_check=args.skip_cache_lock_check,
+    )
+    if prereq_errors:
+        for err in prereq_errors:
+            print(f"✗ Không đủ điều kiện đóng băng (--freeze bị từ chối): {err}", file=sys.stderr)
+        return 2
+
+    _atomic_write_text(out_path, json.dumps(moi, ensure_ascii=False, indent=2) + "\n")
+    try:
+        rel_label = str(out_path.relative_to(ROOT))
+    except ValueError:
+        rel_label = str(out_path)
+    print(f"Đã đóng băng: {rel_label}")
     print(f"  commit            {moi['commit_ngan']}  (cây sạch: {moi['cay_lam_viec_sach']})")
     print(f"  CACHE_VERSION     {moi['cache_version']}")
     print(f"  taxonomy          {moi['taxonomy']['so_nghia_vu']} nghĩa vụ · {moi['taxonomy']['hash'][:16]}")

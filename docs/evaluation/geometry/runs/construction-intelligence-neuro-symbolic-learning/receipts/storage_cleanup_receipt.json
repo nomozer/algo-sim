@@ -1,0 +1,58 @@
+{
+  "schema_version": "cinsl-storage-cleanup-receipt/1",
+  "campaign_id": "construction-intelligence-neuro-symbolic-learning",
+  "policy_followed": "AGENTS.md §5 (11-step link-safe cleanup)",
+  "registered_worktrees_count": 4,
+  "conflicting_model_or_server_processes": [
+    "node",
+    "node",
+    "node",
+    "node"
+  ],
+  "links_detected_before": [
+    {
+      "relative_path": "frontend/node_modules",
+      "canonical_resolved": "<repo_root>/frontend/node_modules"
+    }
+  ],
+  "links_detected_after": [],
+  "actions": {
+    "detached_temporary_frontend_node_modules_junction_via_rmdir": true,
+    "removed_tools_pycache": true,
+    "removed_ephemeral_e2e_scratch": false,
+    "reclaimed_bytes": 13160
+  },
+  "canonical_targets_verified_intact": {
+    "canonical_frontend_node_modules": true,
+    "canonical_backend_venv": true
+  },
+  "protected_assets_verified": {
+    "rel98_policy": {
+      "sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+      "bytes": 11124,
+      "intact": true
+    },
+    "v5_policy": {
+      "sha256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+      "bytes": 35804,
+      "intact": true
+    },
+    "resmlp16_neural_candidate": {
+      "sha256": "a55232171bb815fd254f83283f3a210b55831e842609909cdbb6947e6a89311e",
+      "bytes": 59736,
+      "intact": true
+    },
+    "cinsl_rel98_dataset": {
+      "sha256": "8e22dc8c557607bf78a9bc492767859e38f0b2967da412c4d440881722790e09",
+      "bytes": 892866,
+      "intact": true
+    }
+  },
+  "preserved_external_directories": [
+    "<storage_root>/research/SS2/cinsl-working/datasets",
+    "<storage_root>/research/SS2/cinsl-working/checkpoints",
+    "<storage_root>/research/SS2/cinsl-working/closed_loop/cycle_run_1",
+    "<storage_root>/research/SS2/cinsl-working/visual_raw"
+  ],
+  "free_disk_gib": 33.953
+}

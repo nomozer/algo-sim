@@ -1,0 +1,169 @@
+{
+  "schema_version": "agci-splits-manifest/1",
+  "locked_before_cycle1_and_cycle3": true,
+  "generated_at_utc": "2026-12-03T17:35:33.376714+00:00",
+  "splits_file": "D:\\tmp\\axo-session2-advanced-construction\\splits\\agci_splits.json",
+  "splits_file_sha256": "efe3e543939d3c422c0dce121dd3e9efb88dcc36da6ba962be2c0ffca783537e",
+  "historical_13plus_counts": {
+    "Prospective_75": 75,
+    "S2_48": 48,
+    "ms_dev": 123,
+    "ms_final_eval": 105,
+    "ms_structural_holdout": 36,
+    "Multi_goal_cohort": 141,
+    "cl_fresh_final_eval": 100,
+    "cl_fresh_hard_diagnostic": 42,
+    "cl_fresh_structural_holdout": 35,
+    "cl_dev_ext": 46,
+    "ad_fresh_representative": 100,
+    "ad_fresh_hard": 42,
+    "ad_fresh_structural_holdout": 35,
+    "Vietnamese_138": 138,
+    "Bridged_D144_DC_and_LFA12": 89,
+    "Historical_701": 701
+  },
+  "zero_overlap_verified": true,
+  "oracle_validation": "Independent exact coordinate/Gram/curved oracle (zero DynamicConstructionPlanner filtering)",
+  "splits": {
+    "agci_train": {
+      "count": 100,
+      "positives": 100,
+      "negatives": 0,
+      "multigoal": 30,
+      "strata": {
+        "Train_RectPyr": 30,
+        "Train_RectPrism": 20,
+        "Train_TriPyr": 4,
+        "Train_TriPyrMG": 4,
+        "Train_TriPrism": 4,
+        "Train_Gram": 4,
+        "Train_CompParallel": 10,
+        "Train_DeepPending": 10,
+        "Train_CircumsphereSection": 8,
+        "Train_HexPrismMG": 6
+      },
+      "split_sha256": "b7b25c2c30d5e0d25b2798930df062c3b5501906e663a1bcff90865d240d35d0"
+    },
+    "agci_dev": {
+      "count": 40,
+      "positives": 40,
+      "negatives": 0,
+      "multigoal": 12,
+      "strata": {
+        "Dev_RectPyr": 10,
+        "Dev_RectPrismMG": 5,
+        "Dev_FootAtVertex": 5,
+        "Dev_Compositional": 6,
+        "Dev_HexPrismMG": 6,
+        "Dev_CircumsphereSection": 4,
+        "Dev_H1": 1,
+        "Dev_H2": 1,
+        "Dev_H3": 1,
+        "Dev_Gram": 1
+      },
+      "split_sha256": "a58f8234713708b638a3f9bb3768c8f62b0142baf18394693d718e78a182c566"
+    },
+    "agci_eval_representative": {
+      "count": 60,
+      "positives": 54,
+      "negatives": 6,
+      "multigoal": 8,
+      "strata": {
+        "Rep_Curriculum_Pyramid": 6,
+        "Rep_Curriculum_RegPyramid": 6,
+        "Rep_Curriculum_PrismMG": 6,
+        "Rep_Negative": 4,
+        "Rep_Unsupported": 1,
+        "Rep_Unsupported_Conic": 1,
+        "Rep_H1": 2,
+        "Rep_H2": 2,
+        "Rep_H3": 1,
+        "Rep_Gram": 1,
+        "Rep_General": 16,
+        "Rep_Prism": 14
+      },
+      "split_sha256": "fac31884b1fd17e403de4f17cddacf37df76f15c8ea1a15e9426565066f141b3"
+    },
+    "agci_eval_deep_construction": {
+      "count": 36,
+      "positives": 36,
+      "negatives": 0,
+      "multigoal": 18,
+      "strata": {
+        "depth_1_2": 9,
+        "depth_3_4": 9,
+        "depth_5_8": 9,
+        "depth_9_plus": 9
+      },
+      "split_sha256": "a47329dde998217c9dcbce7e83e5e6067926ec20735826bb9b487c2ac852e1bd"
+    },
+    "agci_eval_compositional_holdout": {
+      "count": 36,
+      "positives": 36,
+      "negatives": 0,
+      "multigoal": 10,
+      "strata": {
+        "Comp_CircumsphereSection": 8,
+        "Comp_PlaneParallelPlane": 8,
+        "Comp_PlaneParallelTwoLines": 4,
+        "Comp_ProjectLineToPlane": 6,
+        "Comp_TriangleOrthocenter": 5,
+        "Comp_PerpPlaneCut": 1,
+        "Comp_FootEqualsVertex": 4
+      },
+      "split_sha256": "f43d6de63bebf2f6a818d9d9ac691a11147d47afd53deac703cf21b112937670"
+    },
+    "agci_eval_multigoal_holdout": {
+      "count": 32,
+      "positives": 32,
+      "negatives": 0,
+      "multigoal": 32,
+      "strata": {
+        "MG_HexPrism": 8,
+        "MG_3GoalPyr": 12,
+        "MG_3GoalPrism": 6,
+        "MG_TrapPyr": 6
+      },
+      "split_sha256": "fd45cb8d5451aac9811d7ddbb9b38fa6f0e16c1e38622a5608b216942b39df22"
+    },
+    "agci_eval_rare_domain": {
+      "count": 24,
+      "positives": 24,
+      "negatives": 0,
+      "multigoal": 0,
+      "strata": {
+        "Rare_H1": 6,
+        "Rare_H2": 6,
+        "Rare_H3": 6,
+        "Rare_Gram": 6
+      },
+      "split_sha256": "f74de8a1ca66f748ad258029a1c8dd0745975074db5f91ea517958c0602dc373"
+    },
+    "agci_eval_alternative_methods": {
+      "count": 24,
+      "positives": 24,
+      "negatives": 0,
+      "multigoal": 0,
+      "strata": {
+        "Alt_Pyramid": 12,
+        "Alt_Prism": 12
+      },
+      "split_sha256": "4644d4836e535973dffc874d90d65fb03930248bc53582e68699f08ecf32c336"
+    },
+    "agci_eval_negative_unsupported": {
+      "count": 28,
+      "positives": 0,
+      "negatives": 28,
+      "multigoal": 0,
+      "strata": {
+        "Neg_Disjoint": 6,
+        "Neg_Degenerate": 4,
+        "Neg_NoInsphere": 4,
+        "Neg_Contradictory": 4,
+        "Neg_ConicBoundary": 4,
+        "Neg_UnsupportedGoal": 6
+      },
+      "split_sha256": "4b45645d8ea7bb2e708f178d17d6256d3ecc625dadffe539ab9c39c6e67cee77"
+    }
+  }
+}

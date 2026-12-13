@@ -1,0 +1,1095 @@
+{
+  "schema_version": "product-path-parity-and-bundle-efficiency/1",
+  "generated_at_utc": "2026-12-02T16:54:57.151808+00:00",
+  "elapsed_s": 297.07,
+  "zero_diff_bundle_optimization": {
+    "valid_90_checks": 360,
+    "valid_90_exact_matches": 360,
+    "vi20_checks": 80,
+    "vi20_exact_matches": 80,
+    "zero_diff_verified": true,
+    "failures_sample": []
+  },
+  "h4_h6_valid_90_bundle_benchmark": {
+    "pre_optimization": {
+      "M0": {
+        "cases": 90,
+        "solved": 90,
+        "plans": 178,
+        "search_ms_sum": 3508.28,
+        "bundle_compile_ms_sum": 2197.79,
+        "json_serialize_ms_sum": 160.56,
+        "complete_bundle_total_ms": 5884.97,
+        "mean_bundle_bytes": 64861.4
+      },
+      "Arm_A_V5_shipped": {
+        "cases": 90,
+        "solved": 90,
+        "plans": 178,
+        "search_ms_sum": 3429.63,
+        "bundle_compile_ms_sum": 2139.51,
+        "json_serialize_ms_sum": 160.3,
+        "complete_bundle_total_ms": 5745.61,
+        "mean_bundle_bytes": 64857.5
+      },
+      "Arm_C_MS_V1_scoped_OptionB": {
+        "cases": 90,
+        "solved": 90,
+        "plans": 178,
+        "search_ms_sum": 2552.68,
+        "bundle_compile_ms_sum": 1547.23,
+        "json_serialize_ms_sum": 122.43,
+        "complete_bundle_total_ms": 4234.72,
+        "mean_bundle_bytes": 64859.1
+      },
+      "Arm_D_93d_scoped_OptionB_cap8": {
+        "cases": 90,
+        "solved": 90,
+        "plans": 178,
+        "search_ms_sum": 2698.79,
+        "bundle_compile_ms_sum": 1706.97,
+        "json_serialize_ms_sum": 132.53,
+        "complete_bundle_total_ms": 4552.4,
+        "mean_bundle_bytes": 64854.0
+      }
+    },
+    "post_optimization": {
+      "M0": {
+        "cases": 90,
+        "solved": 90,
+        "plans": 178,
+        "search_ms_sum": 3198.44,
+        "bundle_compile_ms_sum": 1643.99,
+        "json_serialize_ms_sum": 150.42,
+        "complete_bundle_total_ms": 5009.35,
+        "mean_bundle_bytes": 64861.4
+      },
+      "Arm_A_V5_shipped": {
+        "cases": 90,
+        "solved": 90,
+        "plans": 178,
+        "search_ms_sum": 3286.47,
+        "bundle_compile_ms_sum": 1638.35,
+        "json_serialize_ms_sum": 152.46,
+        "complete_bundle_total_ms": 5094.08,
+        "mean_bundle_bytes": 64857.5
+      },
+      "Arm_C_MS_V1_scoped_OptionB": {
+        "cases": 90,
+        "solved": 90,
+        "plans": 178,
+        "search_ms_sum": 3175.73,
+        "bundle_compile_ms_sum": 1892.55,
+        "json_serialize_ms_sum": 155.78,
+        "complete_bundle_total_ms": 5242.85,
+        "mean_bundle_bytes": 64859.1
+      },
+      "Arm_D_93d_scoped_OptionB_cap8": {
+        "cases": 90,
+        "solved": 90,
+        "plans": 178,
+        "search_ms_sum": 2845.22,
+        "bundle_compile_ms_sum": 1581.58,
+        "json_serialize_ms_sum": 144.08,
+        "complete_bundle_total_ms": 4587.63,
+        "mean_bundle_bytes": 64854.0
+      }
+    },
+    "compilation_and_bundle_gains": {
+      "M0": {
+        "pre_bundle_compile_ms": 2197.79,
+        "post_bundle_compile_ms": 1643.99,
+        "bundle_compile_speedup_pct": 25.2,
+        "pre_complete_bundle_ms": 5884.97,
+        "post_complete_bundle_ms": 5009.35,
+        "complete_bundle_delta_pct": 14.88
+      },
+      "Arm_A_V5_shipped": {
+        "pre_bundle_compile_ms": 2139.51,
+        "post_bundle_compile_ms": 1638.35,
+        "bundle_compile_speedup_pct": 23.42,
+        "pre_complete_bundle_ms": 5745.61,
+        "post_complete_bundle_ms": 5094.08,
+        "complete_bundle_delta_pct": 11.34
+      },
+      "Arm_C_MS_V1_scoped_OptionB": {
+        "pre_bundle_compile_ms": 1547.23,
+        "post_bundle_compile_ms": 1892.55,
+        "bundle_compile_speedup_pct": -22.32,
+        "pre_complete_bundle_ms": 4234.72,
+        "post_complete_bundle_ms": 5242.85,
+        "complete_bundle_delta_pct": -23.81
+      },
+      "Arm_D_93d_scoped_OptionB_cap8": {
+        "pre_bundle_compile_ms": 1706.97,
+        "post_bundle_compile_ms": 1581.58,
+        "bundle_compile_speedup_pct": 7.35,
+        "pre_complete_bundle_ms": 4552.4,
+        "post_complete_bundle_ms": 4587.63,
+        "complete_bundle_delta_pct": -0.77
+      }
+    }
+  },
+  "h1_h2_h3_frozen_20_vi_parity": {
+    "pre_optimization": {
+      "product_paths": {
+        "actual_product_off": {
+          "cases": 20,
+          "solved": 20,
+          "plans": 41,
+          "route_wall_ms": 2929.6,
+          "internal_first_plan_ms_sum": 2861.82,
+          "internal_full_search_ms_sum": 2861.82,
+          "json_serialization_ms_sum": 27.98,
+          "mean_payload_bytes": 95055.1,
+          "mean_key_bytes_breakdown": {
+            "status": 8.0,
+            "answer": 13.4,
+            "scene3d": 23295.3,
+            "multiplan_bundle": 71679.3
+          }
+        },
+        "actual_product_trained_policy": {
+          "cases": 20,
+          "solved": 20,
+          "plans": 41,
+          "route_wall_ms": 2300.63,
+          "internal_first_plan_ms_sum": 2243.75,
+          "internal_full_search_ms_sum": 2243.75,
+          "json_serialization_ms_sum": 22.71,
+          "mean_payload_bytes": 95055.1,
+          "mean_key_bytes_breakdown": {
+            "status": 8.0,
+            "answer": 13.4,
+            "scene3d": 23295.3,
+            "multiplan_bundle": 71679.3
+          }
+        }
+      },
+      "bridge_contract_equivalent_paths": {
+        "M0": {
+          "cases": 20,
+          "solved": 20,
+          "plans": 41,
+          "h1_11_stages_ms": {
+            "1_verified_typed_facts_prep_ms_separated": 502.81,
+            "2_bridge_hydration_ms": 676.95,
+            "3_candidate_generation_ms": 104.8,
+            "4_planner_search_wall_ms": 643.1,
+            "5_learned_policy_ms": 0.0,
+            "6_exact_verification_in_search_ms": 196.55,
+            "7_proof_graph_compile_in_search_ms": 14.9,
+            "8_9_presentation_and_scene3d_bundle_compile_ms": 399.87,
+            "10_serialization_bare_bundle_ms": 33.11,
+            "10b_serialization_full_product_envelope_ms": 27.53,
+            "11_complete_construction_bundle_end_to_end_ms": 1811.78
+          },
+          "mean_bare_bundle_bytes": 63218.1,
+          "mean_contract_equivalent_envelope_bytes": 95195.4,
+          "mean_envelope_key_bytes": {
+            "status": 8.0,
+            "answer": 13.4,
+            "scene3d": 23435.7,
+            "multiplan_bundle": 71679.3
+          }
+        },
+        "Arm_A_V5_shipped": {
+          "cases": 20,
+          "solved": 20,
+          "plans": 41,
+          "h1_11_stages_ms": {
+            "1_verified_typed_facts_prep_ms_separated": 502.81,
+            "2_bridge_hydration_ms": 625.73,
+            "3_candidate_generation_ms": 91.2,
+            "4_planner_search_wall_ms": 727.72,
+            "5_learned_policy_ms": 34.26,
+            "6_exact_verification_in_search_ms": 282.56,
+            "7_proof_graph_compile_in_search_ms": 13.9,
+            "8_9_presentation_and_scene3d_bundle_compile_ms": 378.7,
+            "10_serialization_bare_bundle_ms": 28.35,
+            "10b_serialization_full_product_envelope_ms": 22.48,
+            "11_complete_construction_bundle_end_to_end_ms": 1811.75
+          },
+          "mean_bare_bundle_bytes": 63218.1,
+          "mean_contract_equivalent_envelope_bytes": 95195.4,
+          "mean_envelope_key_bytes": {
+            "status": 8.0,
+            "answer": 13.4,
+            "scene3d": 23435.7,
+            "multiplan_bundle": 71679.3
+          }
+        },
+        "Arm_C_MS_V1_scoped_OptionB": {
+          "cases": 20,
+          "solved": 20,
+          "plans": 41,
+          "h1_11_stages_ms": {
+            "1_verified_typed_facts_prep_ms_separated": 502.81,
+            "2_bridge_hydration_ms": 720.33,
+            "3_candidate_generation_ms": 101.75,
+            "4_planner_search_wall_ms": 699.21,
+            "5_learned_policy_ms": 12.56,
+            "6_exact_verification_in_search_ms": 205.97,
+            "7_proof_graph_compile_in_search_ms": 17.04,
+            "8_9_presentation_and_scene3d_bundle_compile_ms": 420.62,
+            "10_serialization_bare_bundle_ms": 30.83,
+            "10b_serialization_full_product_envelope_ms": 26.59,
+            "11_complete_construction_bundle_end_to_end_ms": 1932.12
+          },
+          "mean_bare_bundle_bytes": 63218.1,
+          "mean_contract_equivalent_envelope_bytes": 95195.4,
+          "mean_envelope_key_bytes": {
+            "status": 8.0,
+            "answer": 13.4,
+            "scene3d": 23435.7,
+            "multiplan_bundle": 71679.3
+          }
+        },
+        "Arm_D_93d_scoped_OptionB_cap8": {
+          "cases": 20,
+          "solved": 20,
+          "plans": 41,
+          "h1_11_stages_ms": {
+            "1_verified_typed_facts_prep_ms_separated": 502.81,
+            "2_bridge_hydration_ms": 749.6,
+            "3_candidate_generation_ms": 104.44,
+            "4_planner_search_wall_ms": 683.26,
+            "5_learned_policy_ms": 8.24,
+            "6_exact_verification_in_search_ms": 224.84,
+            "7_proof_graph_compile_in_search_ms": 14.31,
+            "8_9_presentation_and_scene3d_bundle_compile_ms": 418.75,
+            "10_serialization_bare_bundle_ms": 30.41,
+            "10b_serialization_full_product_envelope_ms": 25.6,
+            "11_complete_construction_bundle_end_to_end_ms": 1939.97
+          },
+          "mean_bare_bundle_bytes": 63218.1,
+          "mean_contract_equivalent_envelope_bytes": 95195.4,
+          "mean_envelope_key_bytes": {
+            "status": 8.0,
+            "answer": 13.4,
+            "scene3d": 23435.7,
+            "multiplan_bundle": 71679.3
+          }
+        }
+      },
+      "sample_case_byte_diffs": [
+        {
+          "case_id": "S1-01",
+          "envelope_bytes": 120321,
+          "top_scene3d_bytes": 15411,
+          "multiplan_bundle_bytes": 104831
+        },
+        {
+          "case_id": "S1-02",
+          "envelope_bytes": 120219,
+          "top_scene3d_bytes": 15406,
+          "multiplan_bundle_bytes": 104736
+        },
+        {
+          "case_id": "S1-03",
+          "envelope_bytes": 36793,
+          "top_scene3d_bytes": 16144,
+          "multiplan_bundle_bytes": 20569
+        }
+      ],
+      "payload_gap_diagnosis": {
+        "historical_product_mean_bytes": 95055.0,
+        "historical_bridge_bundle_only_mean_bytes": 71678.0,
+        "measured_actual_product_trained_policy_mean_bytes": 95055.1,
+        "measured_bridge_bare_bundle_mean_bytes": 63218.1,
+        "measured_bridge_full_envelope_mean_bytes": 95195.4,
+        "exact_root_cause": "Historical 71,678 B measured ONLY json.dumps(compile_multiplan_scene3d_bundle(...)) (multiplan_bundle alone), whereas historical 95,055 B measured the outer product wrapper {'status', 'answer', 'scene3d', 'multiplan_bundle'} which duplicates Plan 1's scene3d dict at top-level key 'scene3d' (~23 KB per case). When serialized with the identical full envelope, contract-equivalent paths emit full semantic user-required fields matching product payload size (~95 KB).",
+        "product_wiring_status": "PRODUCT_RUNTIME_WIRING_PENDING"
+      }
+    },
+    "post_optimization": {
+      "product_paths": {
+        "actual_product_off": {
+          "cases": 20,
+          "solved": 20,
+          "plans": 41,
+          "route_wall_ms": 2749.28,
+          "internal_first_plan_ms_sum": 2685.14,
+          "internal_full_search_ms_sum": 2685.14,
+          "json_serialization_ms_sum": 27.58,
+          "mean_payload_bytes": 95055.1,
+          "mean_key_bytes_breakdown": {
+            "status": 8.0,
+            "answer": 13.4,
+            "scene3d": 23295.3,
+            "multiplan_bundle": 71679.3
+          }
+        },
+        "actual_product_trained_policy": {
+          "cases": 20,
+          "solved": 20,
+          "plans": 41,
+          "route_wall_ms": 2550.74,
+          "internal_first_plan_ms_sum": 2481.89,
+          "internal_full_search_ms_sum": 2481.89,
+          "json_serialization_ms_sum": 28.99,
+          "mean_payload_bytes": 95055.1,
+          "mean_key_bytes_breakdown": {
+            "status": 8.0,
+            "answer": 13.4,
+            "scene3d": 23295.3,
+            "multiplan_bundle": 71679.3
+          }
+        }
+      },
+      "bridge_contract_equivalent_paths": {
+        "M0": {
+          "cases": 20,
+          "solved": 20,
+          "plans": 41,
+          "h1_11_stages_ms": {
+            "1_verified_typed_facts_prep_ms_separated": 503.67,
+            "2_bridge_hydration_ms": 873.86,
+            "3_candidate_generation_ms": 140.94,
+            "4_planner_search_wall_ms": 914.95,
+            "5_learned_policy_ms": 0.0,
+            "6_exact_verification_in_search_ms": 263.92,
+            "7_proof_graph_compile_in_search_ms": 25.31,
+            "8_9_presentation_and_scene3d_bundle_compile_ms": 635.11,
+            "10_serialization_bare_bundle_ms": 37.99,
+            "10b_serialization_full_product_envelope_ms": 30.42,
+            "11_complete_construction_bundle_end_to_end_ms": 2536.43
+          },
+          "mean_bare_bundle_bytes": 63218.1,
+          "mean_contract_equivalent_envelope_bytes": 95195.4,
+          "mean_envelope_key_bytes": {
+            "status": 8.0,
+            "answer": 13.4,
+            "scene3d": 23435.7,
+            "multiplan_bundle": 71679.3
+          }
+        },
+        "Arm_A_V5_shipped": {
+          "cases": 20,
+          "solved": 20,
+          "plans": 41,
+          "h1_11_stages_ms": {
+            "1_verified_typed_facts_prep_ms_separated": 503.67,
+            "2_bridge_hydration_ms": 836.24,
+            "3_candidate_generation_ms": 126.49,
+            "4_planner_search_wall_ms": 898.53,
+            "5_learned_policy_ms": 51.43,
+            "6_exact_verification_in_search_ms": 250.16,
+            "7_proof_graph_compile_in_search_ms": 18.73,
+            "8_9_presentation_and_scene3d_bundle_compile_ms": 425.1,
+            "10_serialization_bare_bundle_ms": 38.64,
+            "10b_serialization_full_product_envelope_ms": 29.83,
+            "11_complete_construction_bundle_end_to_end_ms": 2267.0
+          },
+          "mean_bare_bundle_bytes": 63218.1,
+          "mean_contract_equivalent_envelope_bytes": 95195.4,
+          "mean_envelope_key_bytes": {
+            "status": 8.0,
+            "answer": 13.4,
+            "scene3d": 23435.7,
+            "multiplan_bundle": 71679.3
+          }
+        },
+        "Arm_C_MS_V1_scoped_OptionB": {
+          "cases": 20,
+          "solved": 20,
+          "plans": 41,
+          "h1_11_stages_ms": {
+            "1_verified_typed_facts_prep_ms_separated": 503.67,
+            "2_bridge_hydration_ms": 876.91,
+            "3_candidate_generation_ms": 125.45,
+            "4_planner_search_wall_ms": 841.38,
+            "5_learned_policy_ms": 13.36,
+            "6_exact_verification_in_search_ms": 241.71,
+            "7_proof_graph_compile_in_search_ms": 22.28,
+            "8_9_presentation_and_scene3d_bundle_compile_ms": 576.57,
+            "10_serialization_bare_bundle_ms": 35.94,
+            "10b_serialization_full_product_envelope_ms": 29.59,
+            "11_complete_construction_bundle_end_to_end_ms": 2399.35
+          },
+          "mean_bare_bundle_bytes": 63218.1,
+          "mean_contract_equivalent_envelope_bytes": 95195.4,
+          "mean_envelope_key_bytes": {
+            "status": 8.0,
+            "answer": 13.4,
+            "scene3d": 23435.7,
+            "multiplan_bundle": 71679.3
+          }
+        },
+        "Arm_D_93d_scoped_OptionB_cap8": {
+          "cases": 20,
+          "solved": 20,
+          "plans": 41,
+          "h1_11_stages_ms": {
+            "1_verified_typed_facts_prep_ms_separated": 503.67,
+            "2_bridge_hydration_ms": 877.39,
+            "3_candidate_generation_ms": 134.54,
+            "4_planner_search_wall_ms": 852.18,
+            "5_learned_policy_ms": 9.48,
+            "6_exact_verification_in_search_ms": 244.46,
+            "7_proof_graph_compile_in_search_ms": 20.14,
+            "8_9_presentation_and_scene3d_bundle_compile_ms": 594.52,
+            "10_serialization_bare_bundle_ms": 42.53,
+            "10b_serialization_full_product_envelope_ms": 30.69,
+            "11_complete_construction_bundle_end_to_end_ms": 2441.84
+          },
+          "mean_bare_bundle_bytes": 63218.1,
+          "mean_contract_equivalent_envelope_bytes": 95195.4,
+          "mean_envelope_key_bytes": {
+            "status": 8.0,
+            "answer": 13.4,
+            "scene3d": 23435.7,
+            "multiplan_bundle": 71679.3
+          }
+        }
+      },
+      "sample_case_byte_diffs": [
+        {
+          "case_id": "S1-01",
+          "envelope_bytes": 120321,
+          "top_scene3d_bytes": 15411,
+          "multiplan_bundle_bytes": 104831
+        },
+        {
+          "case_id": "S1-02",
+          "envelope_bytes": 120219,
+          "top_scene3d_bytes": 15406,
+          "multiplan_bundle_bytes": 104736
+        },
+        {
+          "case_id": "S1-03",
+          "envelope_bytes": 36793,
+          "top_scene3d_bytes": 16144,
+          "multiplan_bundle_bytes": 20569
+        }
+      ],
+      "payload_gap_diagnosis": {
+        "historical_product_mean_bytes": 95055.0,
+        "historical_bridge_bundle_only_mean_bytes": 71678.0,
+        "measured_actual_product_trained_policy_mean_bytes": 95055.1,
+        "measured_bridge_bare_bundle_mean_bytes": 63218.1,
+        "measured_bridge_full_envelope_mean_bytes": 95195.4,
+        "exact_root_cause": "Historical 71,678 B measured ONLY json.dumps(compile_multiplan_scene3d_bundle(...)) (multiplan_bundle alone), whereas historical 95,055 B measured the outer product wrapper {'status', 'answer', 'scene3d', 'multiplan_bundle'} which duplicates Plan 1's scene3d dict at top-level key 'scene3d' (~23 KB per case). When serialized with the identical full envelope, contract-equivalent paths emit full semantic user-required fields matching product payload size (~95 KB).",
+        "product_wiring_status": "PRODUCT_RUNTIME_WIRING_PENDING"
+      }
+    }
+  },
+  "g3_construction_reuse_metrics": {
+    "M0": {
+      "common_solved_multigoal_cases": 105,
+      "total_aux_count": 296,
+      "shared_reused_aux_count": 24,
+      "auxiliary_reuse_rate": 0.0811,
+      "duplicate_construction_count": 0,
+      "shared_proof_dependencies_sum": 711,
+      "total_construction_operations": 331,
+      "verified_goals_total": 223,
+      "search_expanded_states_sum_for_comparison": 3959
+    },
+    "Arm_A_V5_shipped": {
+      "common_solved_multigoal_cases": 105,
+      "total_aux_count": 296,
+      "shared_reused_aux_count": 24,
+      "auxiliary_reuse_rate": 0.0811,
+      "duplicate_construction_count": 0,
+      "shared_proof_dependencies_sum": 711,
+      "total_construction_operations": 331,
+      "verified_goals_total": 223,
+      "search_expanded_states_sum_for_comparison": 3986
+    },
+    "Arm_C_MS_V1_scoped_OptionB": {
+      "common_solved_multigoal_cases": 105,
+      "total_aux_count": 296,
+      "shared_reused_aux_count": 24,
+      "auxiliary_reuse_rate": 0.0811,
+      "duplicate_construction_count": 0,
+      "shared_proof_dependencies_sum": 711,
+      "total_construction_operations": 331,
+      "verified_goals_total": 223,
+      "search_expanded_states_sum_for_comparison": 2601
+    },
+    "Arm_D_93d_scoped_OptionB_cap8": {
+      "common_solved_multigoal_cases": 105,
+      "total_aux_count": 296,
+      "shared_reused_aux_count": 24,
+      "auxiliary_reuse_rate": 0.0811,
+      "duplicate_construction_count": 0,
+      "shared_proof_dependencies_sum": 711,
+      "total_construction_operations": 331,
+      "verified_goals_total": 223,
+      "search_expanded_states_sum_for_comparison": 2636
+    }
+  },
+  "h5_cache_isolation_audit": {
+    "distinct_cache_dicts_per_guide": true,
+    "cache_entries_single_search": {
+      "topo": 1,
+      "goal_target": 2
+    },
+    "repeated_answer_identical_after_oblique_interleave": true,
+    "93d_distinct_cache_dicts_per_guide": true,
+    "shared_cache_version_untouched": "166"
+  },
+  "i1_i4_option_d_first_plan_readiness": {
+    "checked_cases": 90,
+    "plan1_payload_exact_matches_bundle_plan1": 90,
+    "milestones_sum_ms_across_checked": {
+      "1_plan_discovered_ms": 930.16,
+      "2_plan_mathematically_verified_ms": 1462.04,
+      "3_4_5_single_plan_graph_pres_scene3d_compile_ms": 635.65,
+      "6_single_plan_serialized_payload_ms": 65.79,
+      "internal_first_plan_delivery_ready_ms": 2163.48,
+      "full_mp3_bundle_compile_ms": 1754.74,
+      "full_mp3_bundle_serialize_ms": 139.7
+    },
+    "progressive_contract_proposal": {
+      "states": [
+        "FIRST_VERIFIED_PLAN_READY",
+        "ADDITIONAL_VERIFIED_PLAN",
+        "COMPLETED"
+      ],
+      "cancellation_and_timeout": "Cancelling request or hitting deadline cleanly stops post-Plan-1 search and discards remaining frontier without mutating shared policy/adapter state.",
+      "streaming_implemented_here": false,
+      "honest_ux_note": "Reports internal first-plan readiness latency only; live user-visible streaming requires coordinated integration and frontend wiring (PRODUCT_RUNTIME_WIRING_PENDING)."
+    }
+  },
+  "j1_j5_geometry_preservation": {
+    "j1_inventory_counts": {
+      "operators": 33,
+      "implemented_goals": 29
+    },
+    "j1_j2_historical_arms": {
+      "total_probes": 8,
+      "all_passed": 8,
+      "rows": [
+        {
+          "probe": "J1_H1_SECANT",
+          "all_arms_passed": true,
+          "by_arm": {
+            "M0": {
+              "status": "GOAL_VERIFIED",
+              "answer": "4a",
+              "failure_code": null,
+              "passed": true
+            },
+            "V5_legacy": {
+              "status": "GOAL_VERIFIED",
+              "answer": "4a",
+              "failure_code": null,
+              "passed": true
+            },
+            "Adaptive_MS_V1": {
+              "status": "GOAL_VERIFIED",
+              "answer": "4a",
+              "failure_code": null,
+              "passed": true
+            },
+            "Selected_MS_V1_Integrated": {
+              "status": "GOAL_VERIFIED",
+              "answer": "4a",
+              "failure_code": null,
+              "passed": true
+            }
+          }
+        },
+        {
+          "probe": "J1_H1_TANGENT",
+          "all_arms_passed": true,
+          "by_arm": {
+            "M0": {
+              "status": "GOAL_VERIFIED",
+              "answer": "A",
+              "failure_code": null,
+              "passed": true
+            },
+            "V5_legacy": {
+              "status": "GOAL_VERIFIED",
+              "answer": "A",
+              "failure_code": null,
+              "passed": true
+            },
+            "Adaptive_MS_V1": {
+              "status": "GOAL_VERIFIED",
+              "answer": "A",
+              "failure_code": null,
+              "passed": true
+            },
+            "Selected_MS_V1_Integrated": {
+              "status": "GOAL_VERIFIED",
+              "answer": "A",
+              "failure_code": null,
+              "passed": true
+            }
+          }
+        },
+        {
+          "probe": "J1_H1_DISJOINT_REFUSED",
+          "all_arms_passed": true,
+          "by_arm": {
+            "M0": {
+              "status": "DEGENERATE_CONSTRUCTION",
+              "answer": null,
+              "failure_code": "DEGENERATE_DISJOINT_NO_INTERSECTION",
+              "passed": true
+            },
+            "V5_legacy": {
+              "status": "DEGENERATE_CONSTRUCTION",
+              "answer": null,
+              "failure_code": "DEGENERATE_DISJOINT_NO_INTERSECTION",
+              "passed": true
+            },
+            "Adaptive_MS_V1": {
+              "status": "DEGENERATE_CONSTRUCTION",
+              "answer": null,
+              "failure_code": "DEGENERATE_DISJOINT_NO_INTERSECTION",
+              "passed": true
+            },
+            "Selected_MS_V1_Integrated": {
+              "status": "DEGENERATE_CONSTRUCTION",
+              "answer": null,
+              "failure_code": "DEGENERATE_DISJOINT_NO_INTERSECTION",
+              "passed": true
+            }
+          }
+        },
+        {
+          "probe": "H2_CONE_APEX_IRR_CHORD",
+          "all_arms_passed": true,
+          "by_arm": {
+            "M0": {
+              "status": "GOAL_VERIFIED",
+              "answer": "2a²√34",
+              "failure_code": null,
+              "passed": true
+            },
+            "V5_legacy": {
+              "status": "GOAL_VERIFIED",
+              "answer": "2a²√34",
+              "failure_code": null,
+              "passed": true
+            },
+            "Adaptive_MS_V1": {
+              "status": "GOAL_VERIFIED",
+              "answer": "2a²√34",
+              "failure_code": null,
+              "passed": true
+            },
+            "Selected_MS_V1_Integrated": {
+              "status": "GOAL_VERIFIED",
+              "answer": "2a²√34",
+              "failure_code": null,
+              "passed": true
+            }
+          }
+        },
+        {
+          "probe": "J1_H2_CYL_RECT",
+          "all_arms_passed": true,
+          "by_arm": {
+            "M0": {
+              "status": "GOAL_VERIFIED",
+              "answer": "40a²",
+              "failure_code": null,
+              "passed": true
+            },
+            "V5_legacy": {
+              "status": "GOAL_VERIFIED",
+              "answer": "40a²",
+              "failure_code": null,
+              "passed": true
+            },
+            "Adaptive_MS_V1": {
+              "status": "GOAL_VERIFIED",
+              "answer": "40a²",
+              "failure_code": null,
+              "passed": true
+            },
+            "Selected_MS_V1_Integrated": {
+              "status": "GOAL_VERIFIED",
+              "answer": "40a²",
+              "failure_code": null,
+              "passed": true
+            }
+          }
+        },
+        {
+          "probe": "J1_H2_CYL_ELLIPSE",
+          "all_arms_passed": true,
+          "by_arm": {
+            "M0": {
+              "status": "GOAL_VERIFIED",
+              "answer": "125πa²/4",
+              "failure_code": null,
+              "passed": true
+            },
+            "V5_legacy": {
+              "status": "GOAL_VERIFIED",
+              "answer": "125πa²/4",
+              "failure_code": null,
+              "passed": true
+            },
+            "Adaptive_MS_V1": {
+              "status": "GOAL_VERIFIED",
+              "answer": "125πa²/4",
+              "failure_code": null,
+              "passed": true
+            },
+            "Selected_MS_V1_Integrated": {
+              "status": "GOAL_VERIFIED",
+              "answer": "125πa²/4",
+              "failure_code": null,
+              "passed": true
+            }
+          }
+        },
+        {
+          "probe": "J1_H3_REG_PYR_VALID",
+          "all_arms_passed": true,
+          "by_arm": {
+            "M0": {
+              "status": "GOAL_VERIFIED",
+              "answer": "3a/2",
+              "failure_code": null,
+              "passed": true
+            },
+            "V5_legacy": {
+              "status": "GOAL_VERIFIED",
+              "answer": "3a/2",
+              "failure_code": null,
+              "passed": true
+            },
+            "Adaptive_MS_V1": {
+              "status": "GOAL_VERIFIED",
+              "answer": "3a/2",
+              "failure_code": null,
+              "passed": true
+            },
+            "Selected_MS_V1_Integrated": {
+              "status": "GOAL_VERIFIED",
+              "answer": "3a/2",
+              "failure_code": null,
+              "passed": true
+            }
+          }
+        },
+        {
+          "probe": "J1_H3_BOX_COUNTEREXAMPLE",
+          "all_arms_passed": true,
+          "by_arm": {
+            "M0": {
+              "status": "CONTRADICTORY_CONSTRAINTS",
+              "answer": null,
+              "failure_code": "NO_INSCRIBED_SPHERE",
+              "passed": true
+            },
+            "V5_legacy": {
+              "status": "CONTRADICTORY_CONSTRAINTS",
+              "answer": null,
+              "failure_code": "NO_INSCRIBED_SPHERE",
+              "passed": true
+            },
+            "Adaptive_MS_V1": {
+              "status": "CONTRADICTORY_CONSTRAINTS",
+              "answer": null,
+              "failure_code": "NO_INSCRIBED_SPHERE",
+              "passed": true
+            },
+            "Selected_MS_V1_Integrated": {
+              "status": "CONTRADICTORY_CONSTRAINTS",
+              "answer": null,
+              "failure_code": "NO_INSCRIBED_SPHERE",
+              "passed": true
+            }
+          }
+        }
+      ]
+    },
+    "j2_exact_radical_witness": {
+      "case_id": "H2_CONE_APEX_IRR_CHORD",
+      "answer": "2a²√34",
+      "scene3d_render": "non_visual",
+      "scene3d_vertices": [],
+      "exact_radical_witness": {
+        "chord_midpoint": [
+          "1",
+          "0",
+          "0"
+        ],
+        "apex_or_top_foot": [
+          "0",
+          "0",
+          "4"
+        ],
+        "chord_dir": [
+          "0",
+          "32",
+          "0"
+        ],
+        "half_chord_sq": "1/128",
+        "algebraic_field": "Q(sqrt(1/128))"
+      },
+      "l4_strict_replay_passed": true,
+      "render_only_float_preview_err": 1.734723475976807e-18,
+      "render_only_tolerance_ok": true
+    },
+    "j1_j2_scoped_candidate_arms": {
+      "total_probes": 8,
+      "all_passed": 8,
+      "rows": [
+        {
+          "probe": "J1_H1_SECANT",
+          "all_passed": true,
+          "by_arm": {
+            "Arm_C_MS_V1_scoped_OptionB": {
+              "status": "GOAL_VERIFIED",
+              "answer": "4a",
+              "failure_code": null,
+              "passed": true
+            },
+            "Arm_D_93d_scoped_OptionB_cap8": {
+              "status": "GOAL_VERIFIED",
+              "answer": "4a",
+              "failure_code": null,
+              "passed": true
+            }
+          }
+        },
+        {
+          "probe": "J1_H1_TANGENT",
+          "all_passed": true,
+          "by_arm": {
+            "Arm_C_MS_V1_scoped_OptionB": {
+              "status": "GOAL_VERIFIED",
+              "answer": "A",
+              "failure_code": null,
+              "passed": true
+            },
+            "Arm_D_93d_scoped_OptionB_cap8": {
+              "status": "GOAL_VERIFIED",
+              "answer": "A",
+              "failure_code": null,
+              "passed": true
+            }
+          }
+        },
+        {
+          "probe": "J1_H1_DISJOINT_REFUSED",
+          "all_passed": true,
+          "by_arm": {
+            "Arm_C_MS_V1_scoped_OptionB": {
+              "status": "DEGENERATE_CONSTRUCTION",
+              "answer": null,
+              "failure_code": "DEGENERATE_DISJOINT_NO_INTERSECTION",
+              "passed": true
+            },
+            "Arm_D_93d_scoped_OptionB_cap8": {
+              "status": "DEGENERATE_CONSTRUCTION",
+              "answer": null,
+              "failure_code": "DEGENERATE_DISJOINT_NO_INTERSECTION",
+              "passed": true
+            }
+          }
+        },
+        {
+          "probe": "H2_CONE_APEX_IRR_CHORD",
+          "all_passed": true,
+          "by_arm": {
+            "Arm_C_MS_V1_scoped_OptionB": {
+              "status": "GOAL_VERIFIED",
+              "answer": "2a²√34",
+              "failure_code": null,
+              "passed": true
+            },
+            "Arm_D_93d_scoped_OptionB_cap8": {
+              "status": "GOAL_VERIFIED",
+              "answer": "2a²√34",
+              "failure_code": null,
+              "passed": true
+            }
+          }
+        },
+        {
+          "probe": "J1_H2_CYL_RECT",
+          "all_passed": true,
+          "by_arm": {
+            "Arm_C_MS_V1_scoped_OptionB": {
+              "status": "GOAL_VERIFIED",
+              "answer": "40a²",
+              "failure_code": null,
+              "passed": true
+            },
+            "Arm_D_93d_scoped_OptionB_cap8": {
+              "status": "GOAL_VERIFIED",
+              "answer": "40a²",
+              "failure_code": null,
+              "passed": true
+            }
+          }
+        },
+        {
+          "probe": "J1_H2_CYL_ELLIPSE",
+          "all_passed": true,
+          "by_arm": {
+            "Arm_C_MS_V1_scoped_OptionB": {
+              "status": "GOAL_VERIFIED",
+              "answer": "125πa²/4",
+              "failure_code": null,
+              "passed": true
+            },
+            "Arm_D_93d_scoped_OptionB_cap8": {
+              "status": "GOAL_VERIFIED",
+              "answer": "125πa²/4",
+              "failure_code": null,
+              "passed": true
+            }
+          }
+        },
+        {
+          "probe": "J1_H3_REG_PYR_VALID",
+          "all_passed": true,
+          "by_arm": {
+            "Arm_C_MS_V1_scoped_OptionB": {
+              "status": "GOAL_VERIFIED",
+              "answer": "3a/2",
+              "failure_code": null,
+              "passed": true
+            },
+            "Arm_D_93d_scoped_OptionB_cap8": {
+              "status": "GOAL_VERIFIED",
+              "answer": "3a/2",
+              "failure_code": null,
+              "passed": true
+            }
+          }
+        },
+        {
+          "probe": "J1_H3_BOX_COUNTEREXAMPLE",
+          "all_passed": true,
+          "by_arm": {
+            "Arm_C_MS_V1_scoped_OptionB": {
+              "status": "CONTRADICTORY_CONSTRAINTS",
+              "answer": null,
+              "failure_code": "NO_INSCRIBED_SPHERE",
+              "passed": true
+            },
+            "Arm_D_93d_scoped_OptionB_cap8": {
+              "status": "CONTRADICTORY_CONSTRAINTS",
+              "answer": null,
+              "failure_code": "NO_INSCRIBED_SPHERE",
+              "passed": true
+            }
+          }
+        }
+      ],
+      "h2_cone_apex_irr_chord_scoped_arms": {
+        "Arm_C_MS_V1_scoped_OptionB": {
+          "answer": "2a²√34",
+          "scene3d_render": "non_visual",
+          "scene3d_vertices": [],
+          "l4_strict_replay_passed": true,
+          "has_exact_radical_witness": true
+        },
+        "Arm_D_93d_scoped_OptionB_cap8": {
+          "answer": "2a²√34",
+          "scene3d_render": "non_visual",
+          "scene3d_vertices": [],
+          "l4_strict_replay_passed": true,
+          "has_exact_radical_witness": true
+        }
+      }
+    },
+    "j3_curved_scalar_lfa_nf_04_09": {
+      "cases": [
+        {
+          "case_id": "lfa_nf_04",
+          "goals": [
+            "unsupported_goal"
+          ],
+          "planner_status": "MISSING_PRECONDITION",
+          "failure_code": "MISSING_PRECONDITION",
+          "answer": null,
+          "classification": "DIRECT_CURVED_SCALAR_ROUTE"
+        },
+        {
+          "case_id": "lfa_nf_05",
+          "goals": [
+            "unsupported_goal"
+          ],
+          "planner_status": "MISSING_PRECONDITION",
+          "failure_code": "MISSING_PRECONDITION",
+          "answer": null,
+          "classification": "DIRECT_CURVED_SCALAR_ROUTE"
+        },
+        {
+          "case_id": "lfa_nf_06",
+          "goals": [
+            "unsupported_goal"
+          ],
+          "planner_status": "MISSING_PRECONDITION",
+          "failure_code": "MISSING_PRECONDITION",
+          "answer": null,
+          "classification": "DIRECT_CURVED_SCALAR_ROUTE"
+        },
+        {
+          "case_id": "lfa_nf_07",
+          "goals": [
+            "unsupported_goal"
+          ],
+          "planner_status": "MISSING_PRECONDITION",
+          "failure_code": "MISSING_PRECONDITION",
+          "answer": null,
+          "classification": "DIRECT_CURVED_SCALAR_ROUTE"
+        },
+        {
+          "case_id": "lfa_nf_08",
+          "goals": [
+            "unsupported_goal"
+          ],
+          "planner_status": "MISSING_PRECONDITION",
+          "failure_code": "MISSING_PRECONDITION",
+          "answer": null,
+          "classification": "DIRECT_CURVED_SCALAR_ROUTE"
+        },
+        {
+          "case_id": "lfa_nf_09",
+          "goals": [
+            "unsupported_goal"
+          ],
+          "planner_status": "MISSING_PRECONDITION",
+          "failure_code": "MISSING_PRECONDITION",
+          "answer": null,
+          "classification": "DIRECT_CURVED_SCALAR_ROUTE"
+        },
+        {
+          "case_id": "lfa_nf_10",
+          "goals": [
+            "inscribed_sphere_radius"
+          ],
+          "planner_status": "GOAL_VERIFIED",
+          "failure_code": null,
+          "answer": "3a/2",
+          "classification": "INSPHERE_OR_CIRCUMSPHERE_CONSTRUCTION"
+        },
+        {
+          "case_id": "lfa_nf_11",
+          "goals": [
+            "circumscribed_sphere_radius"
+          ],
+          "planner_status": "GOAL_VERIFIED",
+          "failure_code": null,
+          "answer": "3a/2",
+          "classification": "INSPHERE_OR_CIRCUMSPHERE_CONSTRUCTION"
+        }
+      ]
+    },
+    "j4_source_provenance_alignment": {
+      "historical_30_rejected": "30/30",
+      "new_6_rejected": "6/6",
+      "benign_v4_accepted": "2/2"
+    }
+  },
+  "verdict_tokens": [
+    "PRODUCT_RUNTIME_WIRING_PENDING",
+    "PRODUCT_RUNTIME_WIRING_PENDING"
+  ]
+}

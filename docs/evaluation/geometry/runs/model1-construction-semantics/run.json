@@ -1,0 +1,145 @@
+{
+  "schema": "axo-evaluation-run/1",
+  "run_id": "model1-construction-semantics",
+  "campaign_name": "Session 1 Phase 6 construction-oriented geometry intelligence and shared contract expansion",
+  "created_at_utc": "2026-12-04T16:22:50.425537+00:00",
+  "client_date": "2026-12-04",
+  "branch": "feat/model1-development-optimization",
+  "start_commit": "73707f435dad6bc04044c787e9389f2b51d9993d",
+  "code_commit": "205c607323bb030a0e85c2e286c8dfd9ebcdf9a8",
+  "ss2_snapshot": "5c6143114f8e8896dfccb41787f8147128d61fda",
+  "observed_ss2_head_at_packaging": "5c6143114f8e8896dfccb41787f8147128d61fda",
+  "ss2_archive_sha256": "9575567256c0e309f28217d10dc8eac7f0b4b529dfbc3d017d49cb06e39f53d9",
+  "selected_development_configuration": "P6-S_FOR_OWNER_REVIEW_P5-C_RUNTIME_PRESET",
+  "active_development_runtime_preset": "p4_c_selected",
+  "historical_candidate": 166,
+  "independent_h1_validation": "NOT_MEASURED",
+  "external_ai_calls": 0,
+  "completion_contract": {
+    "P5C_BASELINE_PRESERVED": [
+      "PASS",
+      "13 routed suites retain case-level correctness and status. IP3-41 retained. Baseline commit and hashes preserved."
+    ],
+    "CONSTRUCTION_FIRST_EVALUATION_ALIGNED": [
+      "PASS",
+      "Numeric presence, scene structure, exact witnesses, continuity, and DC attachment are distinct receipts."
+    ],
+    "CONSTRUCTIBILITY_MEASURABILITY_DISTINGUISHED": [
+      "PASS",
+      "CS03/04, CS09, CS14 and the four historical P75 witnesses."
+    ],
+    "SS2_LATEST_VERIFIED_SNAPSHOT_IDENTIFIED": [
+      "PASS",
+      "Read-only GCE checkpoint at measurement cutoff. Later observations cannot change paired arms."
+    ],
+    "SS2_CAPABILITY_DELTA_EXTRACTED": [
+      "PASS",
+      "SS2_CAPABILITY_DELTA.json"
+    ],
+    "SHARED_CONTRACT_COORDINATION_READY": [
+      "PARTIAL",
+      "Actionable C1–C5 proposal with fixture IDs, ownership and pinned reproduction. Shared-core implementation commits and approval pending."
+    ],
+    "COMPOSITIONAL_GEOMETRY_IMPROVEMENTS_IMPLEMENTED": [
+      "PASS",
+      "Targeted described-operand parsing and verified scene witnesses."
+    ],
+    "DESCRIBED_AUXILIARY_OBJECT_SUPPORT_STATUS": [
+      "PARTIAL",
+      "Midpoint and composed projection verified. Other phrasing and DC comparator binding remain."
+    ],
+    "CONSTRUCTION_TARGET_EXTRACTION_EVALUATED": [
+      "PARTIAL",
+      "8/10 verified end-to-end witnesses. Isolated goal-kind F1 and full target coverage not measured."
+    ],
+    "GEOMETRY_CAPABILITY_EXPANSION_IMPLEMENTED": [
+      "PARTIAL",
+      "Named axial construction-only subjects and composed operands. C1–C5 scope differs by public readiness."
+    ],
+    "C1_C5_IMPLEMENTATION_STATUS_REPORTED": [
+      "PASS",
+      "SHARED_CONTRACT_IMPLEMENTATION_HANDOFF.md"
+    ],
+    "PHASE5_HOLDOUT_FAILURES_ATTRIBUTED": [
+      "PASS",
+      "H05/H06 refusal metadata, H08 missing plane operand, H04 still Source Gate."
+    ],
+    "CONSTRUCTION_GAPS_ATTRIBUTED": [
+      "PASS",
+      "17 historical gaps close on SS2 with P5 extraction held fixed. 5 current skips have direct bridge/comparator codes."
+    ],
+    "CONSTRUCTION_DRIVEN_DATASET_STATUS": [
+      "PARTIAL",
+      "One verified development corrective asset. Zero newly train eligible. Protected sources excluded from training."
+    ],
+    "TRAINING_DECISION_EVIDENCE_BACKED": [
+      "SKIPPED_WITH_JUSTIFICATION",
+      "No verified new train data or reproducible weight-level deficit. Existing AxoV10-R kept."
+    ],
+    "NEW_INTERNAL_HOLDOUT_EVALUATED": [
+      "PASS",
+      "22 locked internal cases, 16 strict. Structural independence and a ~60-case holdout remain unestablished."
+    ],
+    "RUNTIME_OPTIMIZATION_STATUS": [
+      "SKIPPED_WITH_JUSTIFICATION",
+      "Same runtime policy, no reliable causal improvement. No eligible genuine recovery trigger in measured samples."
+    ],
+    "RESOURCE_EFFICIENCY_EVALUATED": [
+      "PARTIAL",
+      "Windows, context ladder and matched Linux pilot. Full sustained, multiple-solid load not qualified."
+    ],
+    "CROSS_SESSION_CONSTRUCTION_COMPATIBILITY_EVALUATED": [
+      "PASS",
+      "91 paired inputs on pinned SS2. 62 joint Kernel SERVED, 57 verified attachments. L6 out of scope of these checks."
+    ],
+    "CACHE_ISOLATION_STATUS": [
+      "PARTIAL",
+      "Development route keys differ. Coordinated production lock still pending."
+    ],
+    "MANDATORY_ACCEPTANCE_STATUS": [
+      "PARTIAL",
+      "No observed new wrong-served or mandatory case regressions in measured suites. 14 inherited integrated guard failures, Full T3 and H-1 pending."
+    ],
+    "SS2_OWNERSHIP_PRESERVED": [
+      "PASS",
+      "Git archive and read-only report access. No writes to SS2."
+    ],
+    "HISTORICAL_BASELINES_PRESERVED": [
+      "PASS",
+      "Historical Candidate 166 integrity checked. Protected artifacts and model checkpoint hashes preserved."
+    ],
+    "ROLLBACK_AVAILABLE": [
+      "PASS",
+      "P5-C evidence 73707f435dad6bc04044c787e9389f2b51d9993d and P4-C e3ff15d1a3e0a75e9a428b9e689d45eabcda70ee."
+    ],
+    "INCREMENTAL_INTEGRATION_READINESS": [
+      "PARTIAL",
+      "Owner Review only. Shared-core commit selection and coordinated cache/guards open."
+    ],
+    "SESSION1_PHASE6_STATUS": [
+      "PARTIAL",
+      "SS1 development delivery for Owner Review. Integration and deployment open."
+    ]
+  },
+  "deliverables_sha256": {
+    "GEOMETRY_SEMANTIC_CAPABILITY_MATRIX.json": "270e0ce5f38bf4279f0d026cb2691f94c64d5a3fd6ebcd2fd385cd201564a46f",
+    "inputs/compatibility.json": "58a587ab9bb0215e201dfcf7fae06261fcc109cf3fa98a3fb217ade77b707aca",
+    "inputs/internal-holdout.json": "d1bac319fa81cc526cf6bc2c527b759ea6b3b1e67d4ce0d6d8f36107a1852992",
+    "inputs/internal-holdout.lock.json": "22acc7e3710ab6cd0984b76a9e8ee553d20f81502e1e2816d1b52062fd25c7de",
+    "learning-assets.json": "3aac475d1057d33a30fb8f87b314d56ff5956d1ecafee4518b9eaeacbfd630bf",
+    "MODEL1_PHASE6_COMPARISON.json": "6c88b77574748bef52d951828cc080afc31da2941260903674f413fdc48a7069",
+    "MODEL1_PHASE6_EXPERIMENT_RESULTS.json": "addde0271654a840158e15b72e6e4821abe774147de97ae8a2e4f5fe1b4251e8",
+    "MODEL1_PHASE6_REPORT.md": "17c64f6b9faf7a8bfe8b7503a2b0058dfb6449d6ea205be50bf851a588cec2df",
+    "runtime-receipt.json": "6540f0860e3b1e97ef51cd70a7a2c5a4632a8e91071004edbc021f3e5382c544",
+    "SHARED_CONTRACT_IMPLEMENTATION_HANDOFF.md": "a15e4e4ccbdf5c21d03f35bf80b523ad2c630730b217e3dc79174706d5c78334",
+    "SS2_CAPABILITY_DELTA.json": "4f81ff26aca2eb8b69d794dbe0c83324da0e877e871545271c7d2d91ca6f410f",
+    "tools/evaluate_construction_holdout.py": "f7848333bbbb74ff89919618fbac5c4e119f55c85874e41cdff34b0365141eb5",
+    "tools/measure_linux.py": "6075950dbc79d7ad7fbddadf1abd12fbe5aa7fa8517ae9da1780115bef63b3da",
+    "tools/verify_context.py": "e93d4451e35a2618cf0693b6c9782bf5bcc0ddf0eb3b8ee4e79208111ff8f915"
+  },
+  "tooling_sha256": {
+    "backend/scripts/verify_ss1_ss2_cross_compatibility.py": "e659327cab0b4823fc428bd373456119df39d53577285221f58b4d734a864451",
+    "backend/scripts/evaluate_model1_capability_sync.py": "d79eeed60e09bd81ea4f57e7a750dcd347f04cd2ca0dbc96a693a2cba8d27b9f",
+    "backend/scripts/evaluate_model1_phase4_runtime.py": "ae3bdc1bb4940d32ab5e6b32eba39b9321b9ac943919087d6ecb44c80328ca39"
+  }
+}

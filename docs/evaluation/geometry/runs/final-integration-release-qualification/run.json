@@ -1,0 +1,27 @@
+{
+  "schema": "axo-final-integration-release-qualification/1",
+  "run_id": "final-integration-release-qualification",
+  "wave_id": "AXO_FINAL_INTEGRATION_RELEASE_QUALIFICATION",
+  "date_local": "2026-12-08",
+  "branch": "feat/simulation-first-integration",
+  "start_commit": "16cc487159edf2a220b135152aca587be1e96327",
+  "integration_checkpoint": "c8005e79c226e072d973d4ca3742e1800a661bf8",
+  "source_commits": {
+    "model1_final_stabilization": "3471b29f9b1a96ab58f35aeb040790207b45390e",
+    "goal_driven_construction": "c71febe42c91004e897ad127d5cfeb12d16ba6f7",
+    "semantic_presentation": "16cc487159edf2a220b135152aca587be1e96327",
+    "construction_intelligence": "cf969a9ee6478161775fcd117ccff94963b3b25c",
+    "main_product_completion": "126af3a21063ce30faea4d6ecb0ccee453680d07"
+  },
+  "status": "FINAL_INTEGRATION_RELEASE_QUALIFICATION_OWNER_REVIEW",
+  "product_source_commit": "d9dd379004657663c4b0ce6ed391eef2e0f9dbc2",
+  "formal_candidate_created": false,
+  "independent_h1_validation": "NOT_MEASURED",
+  "external_ai_call_budget": 0,
+  "plan": "plan.md",
+  "report": "REPORT.md",
+  "receipts": "qualification_receipts.json",
+  "provisional_manifest": "candidate_167_manifest.json",
+  "provisional_cache_lock": "candidate_167_cache_lock.provisional.json",
+  "pre_review_source_commit": "a4051043f0612e70edc63171f80f6d87e83979da"
+}

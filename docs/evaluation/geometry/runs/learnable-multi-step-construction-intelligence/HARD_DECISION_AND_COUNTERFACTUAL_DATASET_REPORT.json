@@ -1,0 +1,94 @@
+{
+  "schema_version": "hard-decision-and-counterfactual-dataset-report/1",
+  "generated_at_utc": "2026-12-02T08:35:40.245230+00:00",
+  "elapsed_s": 50.88,
+  "split_manifest_path": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\geometry-model2-development\\docs\\evaluation\\geometry\\runs\\learnable-multi-step-construction-intelligence\\manifests\\ms_split_manifest.json",
+  "disjointness_verified": {
+    "id_overlap_dev_eval": 0,
+    "id_overlap_dev_holdout": 0,
+    "id_overlap_eval_holdout": 0,
+    "family_overlap_dev_eval": 0,
+    "family_overlap_dev_holdout": 0,
+    "family_overlap_eval_holdout": 0,
+    "geom_sig_overlap_dev_eval": 0,
+    "geom_sig_overlap_dev_holdout": 0,
+    "structural_fingerprint_overlap_dev_eval": 0,
+    "structural_fingerprint_overlap_dev_holdout": 0,
+    "geom_sig_overlap_eval_vs_v6_exposed": 3
+  },
+  "splits_frozen_untouched": [
+    "ms_final_eval",
+    "ms_structural_holdout"
+  ],
+  "ceiling_diagnosis_phase_d1": {
+    "historical_eval_v6_m0_top1": 1.0,
+    "ms_dev_m0_list_order_top1": 0.7064,
+    "ms_dev_m0_suboptimal_hard_groups": 32,
+    "diagnosis": "Historical eval_v6 yielded M0 Top-1 = 1.0 (ceiling) because single-goal frames placed direct 1-step operators at cands[0]. ms_dev specifically surfaces non-trivial branching, multi-goal prerequisite ordering, and right-angle/auxiliary-reuse states where M0 list-order is suboptimal."
+  },
+  "ms_dev_counterfactual_summary": {
+    "total_rankable_groups": 109,
+    "multi_goal_groups": 76,
+    "m0_list_order_top1_rate": 0.7064,
+    "m0_suboptimal_hard_groups": 32,
+    "budget_exhausted_labeled_negative": 0,
+    "outcome_9class_counts": {
+      "VERIFIED_PREFERRED_ACTION": 164,
+      "VERIFIED_VALID_SUCCESSFUL": 0,
+      "VERIFIED_VALID_SUBOPTIMAL": 195,
+      "VERIFIED_EQUIVALENT_ACTION": 0,
+      "REJECTED_INVALID": 0,
+      "PROVEN_DEAD_END": 2,
+      "VALID_UNEXPLORED": 0,
+      "BUDGET_EXHAUSTED_CONTINUATION": 83,
+      "UNKNOWN_OUTCOME": 0
+    },
+    "preference_pair_counts": {
+      "VERIFIED_COST_DOMINANCE": 232,
+      "CENSORED_EFFORT_BOUND_DOMINANCE": 79,
+      "VERIFIED_VS_PROVEN_DEAD_END": 2
+    },
+    "total_preference_pairs": 313,
+    "weighting_sensitivity": {
+      "total_groups": 124,
+      "balanced_vs_math_agreement": 1.0,
+      "search_vs_math_agreement": 1.0
+    }
+  },
+  "scalar_objective_weights_and_sensitivity": {
+    "weights": {
+      "primary": "rem_ops + 0.35*rem_aux_delta + 0.02*rem_expansions - 0.25*shared_aux_reuse",
+      "balanced_sensitivity": "rem_ops + 0.35*rem_aux_delta + 0.25*rem_expansions - 0.25*shared_aux_reuse",
+      "search_sensitivity": "rem_expansions + 0.5*rem_ops + 0.1*rem_cand_evals"
+    },
+    "sensitivity": {
+      "total_groups": 124,
+      "balanced_vs_math_agreement": 1.0,
+      "search_vs_math_agreement": 1.0
+    }
+  },
+  "historical_experience_reuse_phase_d5": {
+    "historical_ranking_groups_1320": {
+      "total_groups": 1320,
+      "feature_schema": "construction-policy-features/1 (86d)",
+      "dev_family_segregated_groups": 614,
+      "eval_or_other_family_quarantined_groups": 706
+    },
+    "historical_experience_records_10383": {
+      "total_records": 10383,
+      "feature_schema": "construction-policy-features/1 (86d)",
+      "disposition": "HISTORICAL_REFERENCE_REEXTRACT_BY_STATE_PROVENANCE_ONLY (never concatenate V1 86d with V2/V3)"
+    },
+    "historical_verified_preference_pairs_192": {
+      "total_pairs": 192,
+      "dev_family_pairs": 0,
+      "disposition": "STRICTLY_DEV_SEGREGATED_IF_USED_ELSE_DIAGNOSTIC"
+    },
+    "historical_vc79": {
+      "total_groups": 79,
+      "dev_family_groups": 40,
+      "note": "57 replayed across V1/V2; DEV-family replayable subset isolated from EVAL families."
+    }
+  },
+  "dataset_file": "D:\\tmp\\axo-session2-ms-intel\\datasets\\ms_dev_counterfactual.json"
+}

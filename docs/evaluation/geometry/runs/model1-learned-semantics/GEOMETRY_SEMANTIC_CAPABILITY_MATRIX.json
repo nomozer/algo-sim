@@ -1,0 +1,1058 @@
+{
+  "schema": "model1-phase8-capability-matrix/1",
+  "ss1_subject": "170251f706c3f7c9831a54eeb00ee02ab493977a",
+  "verified_ss2_snapshot": {
+    "branch": "feat/geometry-model2-development",
+    "head_sha": "fc9a4bf66211437ebc23011ffb1b673ae6703a6b",
+    "backend_archive_sha256": "5ffac1e8b756a0c1260fadbc16525ac00f9763909329f68675fd9b3b2e287ea2",
+    "read_only_snapshot_method": "git_archive_tempdir_no_worktree_writes",
+    "concurrent_ss2_worktree_dirty": false,
+    "default_search_engine": "optimized",
+    "qualified_engines_requested": [
+      "optimized"
+    ],
+    "advisor_mode": "trained_policy",
+    "trained_policy_cache_identity": "trained_policy|policy-guided-best-first/1|AXO_MODEL2_POLICY_SHA256=bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb|AXO_MODEL2_POLICY_BETA=0.5|AXO_MODEL2_POLICY_FIRST_PLAN_ONLY=1|AXO_MODEL2_POLICY_STALL_EXPANSIONS=24|AXO_MODEL2_POLICY_WARMUP_EXPANSIONS=0|AXO_MODEL2_POLICY_RESTART=1|AXO_MODEL2_POLICY_SHARE_OPERATOR_RESULTS=1",
+    "supported_goal_kinds_count": 30,
+    "operator_contract_v2": "be5d09cbf387319c",
+    "goal_kinds": [
+      "angle_line_plane",
+      "angle_lines",
+      "angle_plane_plane",
+      "circumscribed_sphere_radius",
+      "circumscribed_sphere_surface_area",
+      "circumscribed_sphere_volume",
+      "construct_curved_section",
+      "construct_intersection_line",
+      "construct_point",
+      "construct_section",
+      "construct_sphere_plane_circle",
+      "curved_section_area",
+      "distance_line_plane",
+      "distance_planes",
+      "distance_point_line",
+      "distance_point_plane",
+      "distance_skew_lines",
+      "inscribed_sphere_radius",
+      "inscribed_sphere_surface_area",
+      "inscribed_sphere_volume",
+      "point_distance",
+      "polygon_area",
+      "section_area",
+      "segment_length",
+      "solid_volume",
+      "sphere_plane_section_area",
+      "sphere_plane_section_circumference",
+      "sphere_plane_section_radius",
+      "sphere_plane_tangent_point",
+      "unsupported_goal"
+    ]
+  },
+  "observed_ss2_head": "fc9a4bf66211437ebc23011ffb1b673ae6703a6b",
+  "compatibility_inputs": {
+    "path": "research/SS1/learned-semantics-20261205/qualification/compatibility-inputs.json",
+    "sha256": "03c72360ad8c89908b878158957cb0a69a5610af717f7c65aa4e5a2916210d90",
+    "bytes": 34428
+  },
+  "cycle2_replay": {
+    "path": "research/SS1/learned-semantics-20261205/qualification/p8-cross-current.json",
+    "sha256": "3d03eee755ef70a70a711bfe21240ff9ac5d9e242a380cc6bd35bf81956c8fd3",
+    "bytes": 233383
+  },
+  "cycle4_replay": {
+    "path": "research/SS1/learned-semantics-20261205/qualification/p8-cross-cycle4.json",
+    "sha256": "f210271625e69e0aad93a53ea53d0f0474a5ee0c5866a0f1273f22c74d5e5357",
+    "bytes": 234116
+  },
+  "circ_final_replay": {
+    "path": "research/SS1/learned-semantics-20261205/qualification/p8-cross-circ-final.json",
+    "sha256": "d22f6c5b41cdacd80af46ef60785ac200de23d1305eb262e4ed48a5292a62b22",
+    "bytes": 234117
+  },
+  "cycle4_snapshot": {
+    "branch": "feat/geometry-model2-development",
+    "head_sha": "36d35efff7cc477ca233bcc2b78bff68ec3e3e7a",
+    "backend_archive_sha256": "b023d79e80b7c45954a800ceee6bf5cce38b6b6263067eef8601a9ede22ecb93",
+    "read_only_snapshot_method": "git_archive_tempdir_no_worktree_writes",
+    "concurrent_ss2_worktree_dirty": true,
+    "default_search_engine": "optimized",
+    "qualified_engines_requested": [
+      "optimized"
+    ],
+    "advisor_mode": "trained_policy",
+    "trained_policy_cache_identity": "trained_policy|policy-guided-best-first/1|AXO_MODEL2_POLICY_SHA256=bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb|AXO_MODEL2_POLICY_BETA=0.5|AXO_MODEL2_POLICY_FIRST_PLAN_ONLY=1|AXO_MODEL2_POLICY_STALL_EXPANSIONS=24|AXO_MODEL2_POLICY_WARMUP_EXPANSIONS=0|AXO_MODEL2_POLICY_RESTART=1|AXO_MODEL2_POLICY_SHARE_OPERATOR_RESULTS=1",
+    "supported_goal_kinds_count": 30,
+    "operator_contract_v2": "be5d09cbf387319c",
+    "goal_kinds": [
+      "angle_line_plane",
+      "angle_lines",
+      "angle_plane_plane",
+      "circumscribed_sphere_radius",
+      "circumscribed_sphere_surface_area",
+      "circumscribed_sphere_volume",
+      "construct_curved_section",
+      "construct_intersection_line",
+      "construct_point",
+      "construct_section",
+      "construct_sphere_plane_circle",
+      "curved_section_area",
+      "distance_line_plane",
+      "distance_planes",
+      "distance_point_line",
+      "distance_point_plane",
+      "distance_skew_lines",
+      "inscribed_sphere_radius",
+      "inscribed_sphere_surface_area",
+      "inscribed_sphere_volume",
+      "point_distance",
+      "polygon_area",
+      "section_area",
+      "segment_length",
+      "solid_volume",
+      "sphere_plane_section_area",
+      "sphere_plane_section_circumference",
+      "sphere_plane_section_radius",
+      "sphere_plane_tangent_point",
+      "unsupported_goal"
+    ]
+  },
+  "cycle4_to_circ_final": {
+    "stage1_rows_unchanged": 104,
+    "stage2_rows_unchanged": 104
+  },
+  "cycle2_summary": {
+    "total_cases": 104,
+    "ss2_kernel_served": 66,
+    "ss1_ss2_answer_agreement": 66,
+    "dc_attached": 63,
+    "dc_answer_equivalent": 63,
+    "scene3d_valid": 66,
+    "identical_scene_objects": 66,
+    "formation_continuity_valid": 66
+  },
+  "selected_snapshot_summary": {
+    "total_cases": 104,
+    "ss2_kernel_served": 66,
+    "ss1_ss2_answer_agreement": 66,
+    "dc_attached": 66,
+    "dc_answer_equivalent": 66,
+    "scene3d_valid": 66,
+    "identical_scene_objects": 66,
+    "formation_continuity_valid": 66
+  },
+  "new_attachments": [
+    "P7_D02",
+    "P7_D03",
+    "P7_D04"
+  ],
+  "lost_attachments": [],
+  "selected_cases": [
+    {
+      "case_id": "SYNC_H04",
+      "ss1": {
+        "status": "REFUSED",
+        "reason": "SOURCE_OBJECT_MISMATCH",
+        "payload_sha256": "73921620bedef2864ae93d9e89db9186942869444a742f3d1c4e52b521a92838",
+        "source_gate": {
+          "status": "NOT_CERTIFIED"
+        }
+      },
+      "cycle2": {
+        "ss2_kernel_status": "REFUSED",
+        "ss2_kernel_code": "SOURCE_OBJECT_MISMATCH",
+        "bridge_reason_code": "SOURCE_OBJECT_MISMATCH",
+        "bridge_goal_kinds": [],
+        "dc_status": "NOT_SERVED",
+        "dc_hook_status": null,
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": null,
+        "dc_plans_count": 0,
+        "formation_steps_count": 0,
+        "formation_continuity_issue_codes": null,
+        "scene3d_valid": false
+      },
+      "selected_snapshot": {
+        "ss2_kernel_status": "REFUSED",
+        "ss2_kernel_code": "SOURCE_OBJECT_MISMATCH",
+        "bridge_reason_code": "SOURCE_OBJECT_MISMATCH",
+        "bridge_goal_kinds": [],
+        "dc_status": "NOT_SERVED",
+        "dc_hook_status": null,
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": null,
+        "dc_plans_count": 0,
+        "formation_steps_count": 0,
+        "formation_continuity_issue_codes": null,
+        "scene3d_valid": false
+      }
+    },
+    {
+      "case_id": "P6_INLINE_SECTION",
+      "ss1": {
+        "status": "REFUSED",
+        "reason": "UNGROUNDED_VALUE",
+        "payload_sha256": null,
+        "source_gate": null
+      },
+      "cycle2": {
+        "ss2_kernel_status": "NO_SS1_PAYLOAD",
+        "ss2_kernel_code": null,
+        "bridge_reason_code": null,
+        "bridge_goal_kinds": [],
+        "dc_status": "NOT_EVALUATED",
+        "dc_hook_status": null,
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": null,
+        "dc_plans_count": null,
+        "formation_steps_count": null,
+        "formation_continuity_issue_codes": null,
+        "scene3d_valid": null
+      },
+      "selected_snapshot": {
+        "ss2_kernel_status": "NO_SS1_PAYLOAD",
+        "ss2_kernel_code": null,
+        "bridge_reason_code": null,
+        "bridge_goal_kinds": [],
+        "dc_status": "NOT_EVALUATED",
+        "dc_hook_status": null,
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": null,
+        "dc_plans_count": null,
+        "formation_steps_count": null,
+        "formation_continuity_issue_codes": null,
+        "scene3d_valid": null
+      }
+    },
+    {
+      "case_id": "P6_EXPLICIT_AXIAL",
+      "ss1": {
+        "status": "REFUSED",
+        "reason": "OUT_OF_SCOPE",
+        "payload_sha256": null,
+        "source_gate": null
+      },
+      "cycle2": {
+        "ss2_kernel_status": "NO_SS1_PAYLOAD",
+        "ss2_kernel_code": null,
+        "bridge_reason_code": null,
+        "bridge_goal_kinds": [],
+        "dc_status": "NOT_EVALUATED",
+        "dc_hook_status": null,
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": null,
+        "dc_plans_count": null,
+        "formation_steps_count": null,
+        "formation_continuity_issue_codes": null,
+        "scene3d_valid": null
+      },
+      "selected_snapshot": {
+        "ss2_kernel_status": "NO_SS1_PAYLOAD",
+        "ss2_kernel_code": null,
+        "bridge_reason_code": null,
+        "bridge_goal_kinds": [],
+        "dc_status": "NOT_EVALUATED",
+        "dc_hook_status": null,
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": null,
+        "dc_plans_count": null,
+        "formation_steps_count": null,
+        "formation_continuity_issue_codes": null,
+        "scene3d_valid": null
+      }
+    },
+    {
+      "case_id": "CS10",
+      "ss1": {
+        "status": "REFUSED",
+        "reason": "SOURCE_OBJECT_MISMATCH",
+        "payload_sha256": "b5cbc686278be7db93b78524ba53d59e09fb3b363d8db1adcc601e98e9eb758b",
+        "source_gate": {
+          "status": "NOT_CERTIFIED"
+        }
+      },
+      "cycle2": {
+        "ss2_kernel_status": "REFUSED",
+        "ss2_kernel_code": "SOURCE_OBJECT_MISMATCH",
+        "bridge_reason_code": "SOURCE_OBJECT_MISMATCH",
+        "bridge_goal_kinds": [],
+        "dc_status": "NOT_SERVED",
+        "dc_hook_status": null,
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": null,
+        "dc_plans_count": 0,
+        "formation_steps_count": 0,
+        "formation_continuity_issue_codes": null,
+        "scene3d_valid": false
+      },
+      "selected_snapshot": {
+        "ss2_kernel_status": "REFUSED",
+        "ss2_kernel_code": "SOURCE_OBJECT_MISMATCH",
+        "bridge_reason_code": "SOURCE_OBJECT_MISMATCH",
+        "bridge_goal_kinds": [],
+        "dc_status": "NOT_SERVED",
+        "dc_hook_status": null,
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": null,
+        "dc_plans_count": 0,
+        "formation_steps_count": 0,
+        "formation_continuity_issue_codes": null,
+        "scene3d_valid": false
+      }
+    },
+    {
+      "case_id": "CS15",
+      "ss1": {
+        "status": "REFUSED",
+        "reason": "AMBIGUOUS_REFERENCE",
+        "payload_sha256": null,
+        "source_gate": null
+      },
+      "cycle2": {
+        "ss2_kernel_status": "NO_SS1_PAYLOAD",
+        "ss2_kernel_code": null,
+        "bridge_reason_code": null,
+        "bridge_goal_kinds": [],
+        "dc_status": "NOT_EVALUATED",
+        "dc_hook_status": null,
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": null,
+        "dc_plans_count": null,
+        "formation_steps_count": null,
+        "formation_continuity_issue_codes": null,
+        "scene3d_valid": null
+      },
+      "selected_snapshot": {
+        "ss2_kernel_status": "NO_SS1_PAYLOAD",
+        "ss2_kernel_code": null,
+        "bridge_reason_code": null,
+        "bridge_goal_kinds": [],
+        "dc_status": "NOT_EVALUATED",
+        "dc_hook_status": null,
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": null,
+        "dc_plans_count": null,
+        "formation_steps_count": null,
+        "formation_continuity_issue_codes": null,
+        "scene3d_valid": null
+      }
+    },
+    {
+      "case_id": "CS16",
+      "ss1": {
+        "status": "REFUSED",
+        "reason": "QUESTION_CONTEXT_UNSUPPORTED",
+        "payload_sha256": "3fd1fac5f6569bfc71488b51dfbe421aaf87ca5d621a32fb127e8d5d265f05cd",
+        "source_gate": {
+          "status": "NOT_CERTIFIED"
+        }
+      },
+      "cycle2": {
+        "ss2_kernel_status": "REFUSED",
+        "ss2_kernel_code": "QUESTION_CONTEXT_UNSUPPORTED",
+        "bridge_reason_code": "QUESTION_CONTEXT_UNSUPPORTED",
+        "bridge_goal_kinds": [],
+        "dc_status": "NOT_SERVED",
+        "dc_hook_status": null,
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": null,
+        "dc_plans_count": 0,
+        "formation_steps_count": 0,
+        "formation_continuity_issue_codes": null,
+        "scene3d_valid": false
+      },
+      "selected_snapshot": {
+        "ss2_kernel_status": "REFUSED",
+        "ss2_kernel_code": "QUESTION_CONTEXT_UNSUPPORTED",
+        "bridge_reason_code": "QUESTION_CONTEXT_UNSUPPORTED",
+        "bridge_goal_kinds": [],
+        "dc_status": "NOT_SERVED",
+        "dc_hook_status": null,
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": null,
+        "dc_plans_count": 0,
+        "formation_steps_count": 0,
+        "formation_continuity_issue_codes": null,
+        "scene3d_valid": false
+      }
+    },
+    {
+      "case_id": "CS22",
+      "ss1": {
+        "status": "REFUSED",
+        "reason": "OUT_OF_SCOPE",
+        "payload_sha256": "e14ab884450d0466795c96fa491d1d78de8f65a860dd072dfd4dacd67991cf97",
+        "source_gate": {
+          "status": "NOT_CERTIFIED"
+        }
+      },
+      "cycle2": {
+        "ss2_kernel_status": "REFUSED",
+        "ss2_kernel_code": "OUT_OF_SCOPE",
+        "bridge_reason_code": "OUT_OF_SCOPE",
+        "bridge_goal_kinds": [],
+        "dc_status": "NOT_SERVED",
+        "dc_hook_status": null,
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": null,
+        "dc_plans_count": 0,
+        "formation_steps_count": 0,
+        "formation_continuity_issue_codes": null,
+        "scene3d_valid": false
+      },
+      "selected_snapshot": {
+        "ss2_kernel_status": "REFUSED",
+        "ss2_kernel_code": "OUT_OF_SCOPE",
+        "bridge_reason_code": "OUT_OF_SCOPE",
+        "bridge_goal_kinds": [],
+        "dc_status": "NOT_SERVED",
+        "dc_hook_status": null,
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": null,
+        "dc_plans_count": 0,
+        "formation_steps_count": 0,
+        "formation_continuity_issue_codes": null,
+        "scene3d_valid": false
+      }
+    },
+    {
+      "case_id": "FH_56",
+      "ss1": {
+        "status": "REFUSED",
+        "reason": "CONDITIONAL_CLAUSE",
+        "payload_sha256": "f347ea25a0c672697e96a2b8c99b88d34b1566f6a8859673bdb775df5197ff49",
+        "source_gate": {
+          "status": "NOT_CERTIFIED"
+        }
+      },
+      "cycle2": {
+        "ss2_kernel_status": "REFUSED",
+        "ss2_kernel_code": "CONDITIONAL_CLAUSE",
+        "bridge_reason_code": "CONDITIONAL_CLAUSE",
+        "bridge_goal_kinds": [],
+        "dc_status": "NOT_SERVED",
+        "dc_hook_status": null,
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": null,
+        "dc_plans_count": 0,
+        "formation_steps_count": 0,
+        "formation_continuity_issue_codes": null,
+        "scene3d_valid": false
+      },
+      "selected_snapshot": {
+        "ss2_kernel_status": "REFUSED",
+        "ss2_kernel_code": "CONDITIONAL_CLAUSE",
+        "bridge_reason_code": "CONDITIONAL_CLAUSE",
+        "bridge_goal_kinds": [],
+        "dc_status": "NOT_SERVED",
+        "dc_hook_status": null,
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": null,
+        "dc_plans_count": 0,
+        "formation_steps_count": 0,
+        "formation_continuity_issue_codes": null,
+        "scene3d_valid": false
+      }
+    },
+    {
+      "case_id": "PH4_27",
+      "ss1": {
+        "status": "SERVED",
+        "reason": null,
+        "payload_sha256": "60be2f3d1ebda70eaeedbcced45b3c8bd1226e575c516a9b94bf52a5cecb8843",
+        "source_gate": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        }
+      },
+      "cycle2": {
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "bridge_reason_code": null,
+        "bridge_goal_kinds": [
+          "circumscribed_sphere_radius",
+          "circumscribed_sphere_surface_area"
+        ],
+        "dc_status": "ATTACHED",
+        "dc_hook_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": "EQUIVALENT",
+        "dc_plans_count": 3,
+        "formation_steps_count": 20,
+        "formation_continuity_issue_codes": [],
+        "scene3d_valid": true
+      },
+      "selected_snapshot": {
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "bridge_reason_code": null,
+        "bridge_goal_kinds": [
+          "circumscribed_sphere_radius",
+          "circumscribed_sphere_surface_area"
+        ],
+        "dc_status": "ATTACHED",
+        "dc_hook_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": "EQUIVALENT",
+        "dc_plans_count": 3,
+        "formation_steps_count": 20,
+        "formation_continuity_issue_codes": [],
+        "scene3d_valid": true
+      }
+    },
+    {
+      "case_id": "P6_DESC_1",
+      "ss1": {
+        "status": "SERVED",
+        "reason": null,
+        "payload_sha256": "c7fee28ee1eb8b4d58cae9dc97a6629fa582d6f369bf2a8284152f573e723f38",
+        "source_gate": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        }
+      },
+      "cycle2": {
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "bridge_reason_code": null,
+        "bridge_goal_kinds": [
+          "polygon_area"
+        ],
+        "dc_status": "ATTACHED",
+        "dc_hook_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": "EQUIVALENT",
+        "dc_plans_count": 1,
+        "formation_steps_count": 8,
+        "formation_continuity_issue_codes": [],
+        "scene3d_valid": true
+      },
+      "selected_snapshot": {
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "bridge_reason_code": null,
+        "bridge_goal_kinds": [
+          "polygon_area"
+        ],
+        "dc_status": "ATTACHED",
+        "dc_hook_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": "EQUIVALENT",
+        "dc_plans_count": 1,
+        "formation_steps_count": 8,
+        "formation_continuity_issue_codes": [],
+        "scene3d_valid": true
+      }
+    },
+    {
+      "case_id": "P6_DESC_2",
+      "ss1": {
+        "status": "SERVED",
+        "reason": null,
+        "payload_sha256": "7dc9f02367f7fe7b3a85fb0a8b610aec56e50b6cf778a273dcba4cf4640cbf16",
+        "source_gate": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        }
+      },
+      "cycle2": {
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "bridge_reason_code": null,
+        "bridge_goal_kinds": [
+          "polygon_area"
+        ],
+        "dc_status": "ATTACHED",
+        "dc_hook_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": "EQUIVALENT",
+        "dc_plans_count": 1,
+        "formation_steps_count": 7,
+        "formation_continuity_issue_codes": [],
+        "scene3d_valid": true
+      },
+      "selected_snapshot": {
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "bridge_reason_code": null,
+        "bridge_goal_kinds": [
+          "polygon_area"
+        ],
+        "dc_status": "ATTACHED",
+        "dc_hook_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": "EQUIVALENT",
+        "dc_plans_count": 1,
+        "formation_steps_count": 7,
+        "formation_continuity_issue_codes": [],
+        "scene3d_valid": true
+      }
+    },
+    {
+      "case_id": "P6_AXIAL_1",
+      "ss1": {
+        "status": "SERVED",
+        "reason": null,
+        "payload_sha256": "c6527e4c6471d5cbf484d6701d9a8b0adf5cbf415be9dce8a17798bfb905b9b9",
+        "source_gate": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        }
+      },
+      "cycle2": {
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "bridge_reason_code": null,
+        "bridge_goal_kinds": [
+          "construct_curved_section"
+        ],
+        "dc_status": "ATTACHED",
+        "dc_hook_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": "EQUIVALENT",
+        "dc_plans_count": 1,
+        "formation_steps_count": 4,
+        "formation_continuity_issue_codes": [],
+        "scene3d_valid": true
+      },
+      "selected_snapshot": {
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "bridge_reason_code": null,
+        "bridge_goal_kinds": [
+          "construct_curved_section"
+        ],
+        "dc_status": "ATTACHED",
+        "dc_hook_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": "EQUIVALENT",
+        "dc_plans_count": 1,
+        "formation_steps_count": 4,
+        "formation_continuity_issue_codes": [],
+        "scene3d_valid": true
+      }
+    },
+    {
+      "case_id": "P6_AXIAL_2",
+      "ss1": {
+        "status": "SERVED",
+        "reason": null,
+        "payload_sha256": "498407f0422694d626ee432a7ed85986115bb8ba50e6e4b5cfbb8fde3ed5c36f",
+        "source_gate": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        }
+      },
+      "cycle2": {
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "bridge_reason_code": null,
+        "bridge_goal_kinds": [
+          "construct_curved_section"
+        ],
+        "dc_status": "ATTACHED",
+        "dc_hook_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": "EQUIVALENT",
+        "dc_plans_count": 1,
+        "formation_steps_count": 4,
+        "formation_continuity_issue_codes": [],
+        "scene3d_valid": true
+      },
+      "selected_snapshot": {
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "bridge_reason_code": null,
+        "bridge_goal_kinds": [
+          "construct_curved_section"
+        ],
+        "dc_status": "ATTACHED",
+        "dc_hook_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": "EQUIVALENT",
+        "dc_plans_count": 1,
+        "formation_steps_count": 4,
+        "formation_continuity_issue_codes": [],
+        "scene3d_valid": true
+      }
+    },
+    {
+      "case_id": "P6_FORWARD_PLANE",
+      "ss1": {
+        "status": "SERVED",
+        "reason": null,
+        "payload_sha256": "a994808af0620d5dd8e6b551f4239948185a6c5cd63bc76319937c57e2b7df97",
+        "source_gate": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        }
+      },
+      "cycle2": {
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "bridge_reason_code": null,
+        "bridge_goal_kinds": [
+          "construct_section"
+        ],
+        "dc_status": "ATTACHED",
+        "dc_hook_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": "EQUIVALENT",
+        "dc_plans_count": 1,
+        "formation_steps_count": 11,
+        "formation_continuity_issue_codes": [],
+        "scene3d_valid": true
+      },
+      "selected_snapshot": {
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "bridge_reason_code": null,
+        "bridge_goal_kinds": [
+          "construct_section"
+        ],
+        "dc_status": "ATTACHED",
+        "dc_hook_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": "EQUIVALENT",
+        "dc_plans_count": 1,
+        "formation_steps_count": 11,
+        "formation_continuity_issue_codes": [],
+        "scene3d_valid": true
+      }
+    },
+    {
+      "case_id": "P7_D01",
+      "ss1": {
+        "status": "SERVED",
+        "reason": null,
+        "payload_sha256": "096418eb59f2bf67e2623f4c042cd9f9b80330de414d5f3cbffde5eb9fc1f072",
+        "source_gate": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        }
+      },
+      "cycle2": {
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "bridge_reason_code": null,
+        "bridge_goal_kinds": [
+          "polygon_area"
+        ],
+        "dc_status": "ATTACHED",
+        "dc_hook_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": "EQUIVALENT",
+        "dc_plans_count": 1,
+        "formation_steps_count": 8,
+        "formation_continuity_issue_codes": [],
+        "scene3d_valid": true
+      },
+      "selected_snapshot": {
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "bridge_reason_code": null,
+        "bridge_goal_kinds": [
+          "polygon_area"
+        ],
+        "dc_status": "ATTACHED",
+        "dc_hook_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": "EQUIVALENT",
+        "dc_plans_count": 1,
+        "formation_steps_count": 8,
+        "formation_continuity_issue_codes": [],
+        "scene3d_valid": true
+      }
+    },
+    {
+      "case_id": "P7_D02",
+      "ss1": {
+        "status": "SERVED",
+        "reason": null,
+        "payload_sha256": "10d4c086415055458762f94d36b4c2b75fb996e513e1e724c7a56c0c98116c42",
+        "source_gate": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        }
+      },
+      "cycle2": {
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "bridge_reason_code": null,
+        "bridge_goal_kinds": [
+          "polygon_area"
+        ],
+        "dc_status": "ABSENT",
+        "dc_hook_status": "SKIPPED",
+        "dc_reason_code": "NO_PLAN_FOUND_WITHIN_BUDGET",
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": null,
+        "dc_plans_count": 0,
+        "formation_steps_count": 10,
+        "formation_continuity_issue_codes": [],
+        "scene3d_valid": true
+      },
+      "selected_snapshot": {
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "bridge_reason_code": null,
+        "bridge_goal_kinds": [
+          "polygon_area"
+        ],
+        "dc_status": "ATTACHED",
+        "dc_hook_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": "EQUIVALENT",
+        "dc_plans_count": 1,
+        "formation_steps_count": 10,
+        "formation_continuity_issue_codes": [],
+        "scene3d_valid": true
+      }
+    },
+    {
+      "case_id": "P7_D03",
+      "ss1": {
+        "status": "SERVED",
+        "reason": null,
+        "payload_sha256": "2897f46796aef3a058cc059a6c8bce03b68ba361206aa50d4154179a7301072b",
+        "source_gate": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        }
+      },
+      "cycle2": {
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "bridge_reason_code": null,
+        "bridge_goal_kinds": [
+          "unsupported_goal"
+        ],
+        "dc_status": "ABSENT",
+        "dc_hook_status": "SKIPPED",
+        "dc_reason_code": "UNSUPPORTED_OPERATOR",
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": null,
+        "dc_plans_count": 0,
+        "formation_steps_count": 9,
+        "formation_continuity_issue_codes": [],
+        "scene3d_valid": true
+      },
+      "selected_snapshot": {
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "bridge_reason_code": null,
+        "bridge_goal_kinds": [
+          "polygon_area"
+        ],
+        "dc_status": "ATTACHED",
+        "dc_hook_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": "EQUIVALENT",
+        "dc_plans_count": 1,
+        "formation_steps_count": 9,
+        "formation_continuity_issue_codes": [],
+        "scene3d_valid": true
+      }
+    },
+    {
+      "case_id": "P7_D04",
+      "ss1": {
+        "status": "SERVED",
+        "reason": null,
+        "payload_sha256": "3a9d4703dae431b6067c4913b93f73629c18f713e0256545bf83ba74bd7b5a38",
+        "source_gate": {
+          "status": "VERIFIED",
+          "authority": "registry.kiem_nguon"
+        }
+      },
+      "cycle2": {
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "bridge_reason_code": null,
+        "bridge_goal_kinds": [
+          "polygon_area"
+        ],
+        "dc_status": "ABSENT",
+        "dc_hook_status": "SKIPPED",
+        "dc_reason_code": "ANSWER_UNKNOWN",
+        "dc_comparator_reason": "PLANNER_GOAL_NOT_MATCHED",
+        "dc_answer_agreement": null,
+        "dc_plans_count": 0,
+        "formation_steps_count": 9,
+        "formation_continuity_issue_codes": [],
+        "scene3d_valid": true
+      },
+      "selected_snapshot": {
+        "ss2_kernel_status": "SERVED",
+        "ss2_kernel_code": null,
+        "bridge_reason_code": null,
+        "bridge_goal_kinds": [
+          "polygon_area"
+        ],
+        "dc_status": "ATTACHED",
+        "dc_hook_status": "ATTACHED",
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": "EQUIVALENT",
+        "dc_plans_count": 1,
+        "formation_steps_count": 9,
+        "formation_continuity_issue_codes": [],
+        "scene3d_valid": true
+      }
+    },
+    {
+      "case_id": "P75_70_m0_regtri_vol",
+      "ss1": {
+        "status": "REFUSED",
+        "reason": "SOURCE_OBJECT_MISMATCH",
+        "payload_sha256": "e5b1760244b4b88ded90b4755fd06d5d79c7ec05345b1ae7663aeb4c2b92ba94",
+        "source_gate": {
+          "status": "NOT_CERTIFIED"
+        }
+      },
+      "cycle2": {
+        "ss2_kernel_status": "REFUSED",
+        "ss2_kernel_code": "SOURCE_OBJECT_MISMATCH",
+        "bridge_reason_code": "SOURCE_OBJECT_MISMATCH",
+        "bridge_goal_kinds": [],
+        "dc_status": "NOT_SERVED",
+        "dc_hook_status": null,
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": null,
+        "dc_plans_count": 0,
+        "formation_steps_count": 0,
+        "formation_continuity_issue_codes": null,
+        "scene3d_valid": false
+      },
+      "selected_snapshot": {
+        "ss2_kernel_status": "REFUSED",
+        "ss2_kernel_code": "SOURCE_OBJECT_MISMATCH",
+        "bridge_reason_code": "SOURCE_OBJECT_MISMATCH",
+        "bridge_goal_kinds": [],
+        "dc_status": "NOT_SERVED",
+        "dc_hook_status": null,
+        "dc_reason_code": null,
+        "dc_comparator_reason": null,
+        "dc_answer_agreement": null,
+        "dc_plans_count": 0,
+        "formation_steps_count": 0,
+        "formation_continuity_issue_codes": null,
+        "scene3d_valid": false
+      }
+    }
+  ],
+  "contracts": {
+    "C1": {
+      "status": "WAITING_CONTRACT",
+      "available": "Named curved solids and named axes/centres.",
+      "gap": "Stable anonymous identity, coreference among same-kind solids and representative dimensions."
+    },
+    "C2": {
+      "status": "WAITING_CONTRACT",
+      "available": "Section of a declared parent cone with supported measurements.",
+      "gap": "Independent frustum hosts and ordered bases, similarity and lateral constraints."
+    },
+    "C3": {
+      "status": "PARTIAL",
+      "established_cases": [
+        "P6_AXIAL_1",
+        "P6_AXIAL_2"
+      ],
+      "blocked_cases": [
+        "SYNC_H04",
+        "P6_EXPLICIT_AXIAL"
+      ],
+      "scoped_preflight": {
+        "path": "research/SS1/learned-semantics-20261205/qualification/scoped-gate-and-witness-audit.json",
+        "sha256": "63c7e02637bb0aa96e089a6ca5643b70f3c5e73b94e77217fa72b7c286dbd794",
+        "bytes": 18904
+      },
+      "gap": "Source Gate clause roles for request-only binding and inline measurements. Explicit angle and generatrix need coordinated contracts."
+    },
+    "C4": {
+      "status": "WAITING_CONTRACT",
+      "available": "Named verified inscribed/circumscribed configurations.",
+      "gap": "Arbitrary contact, relative pose, two distinct host identities and exact contact witness."
+    },
+    "C5": {
+      "status": "PARTIAL",
+      "established_cases": [
+        "P7_D01",
+        "P6_DESC_1",
+        "P6_DESC_2"
+      ],
+      "blocked_cases": [
+        "P6_INLINE_SECTION",
+        "FH_56",
+        "CS10"
+      ],
+      "gap": "Source matching for section operands, notation and conditional premises. V10 wire cannot encode recursive unnamed dependencies."
+    }
+  },
+  "research_to_product": [
+    {
+      "capability": "S2/F6 exact fast path",
+      "maturity": "VERIFIED_DEVELOPMENT",
+      "evidence_scope": "SS2 research qualified exact plans, read-only optimized replay in P8. No new product policy selection."
+    },
+    {
+      "capability": "CICESQ constructive certificates and student projection",
+      "maturity": "VERIFIED_DEVELOPMENT",
+      "evidence_scope": "SS2 reports L0–L4; Phase 8 measures scene identity and DC equivalence separately."
+    },
+    {
+      "capability": "CIRC skew-line exact-domain precondition",
+      "maturity": "IN_VERIFIED_SS2_SNAPSHOT",
+      "evidence_scope": "SS2 cycle 1 changed 1/1696 probes. Current run uses the committed default."
+    },
+    {
+      "capability": "CIRC deterministic policy work units",
+      "maturity": "RESEARCH_ONLY",
+      "evidence_scope": "Opt-in, Phase 8 used wall-clock default."
+    },
+    {
+      "capability": "CIRC planner copy-on-write state",
+      "maturity": "IN_VERIFIED_SS2_SNAPSHOT",
+      "evidence_scope": "Commit 3e84e1cdf. Compare Cycle 4 and final CIRC on the same 104 inputs."
+    },
+    {
+      "capability": "CIRC described-triangle construction",
+      "maturity": "CONSTRUCTION_COMPATIBLE",
+      "evidence_scope": "See exact SS2 archive and per-case attachment and comparator codes."
+    }
+  ],
+  "l6": "NOT_MEASURED",
+  "handoff": "SHARED_CONTRACT_IMPLEMENTATION_HANDOFF.md"
+}

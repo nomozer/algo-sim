@@ -1,0 +1,52 @@
+{
+  "schema": "integration-preflight-run/1",
+  "run_id": "integration-preflight-coordinated-system-integration",
+  "generated_at_utc": "2026-12-06T01:21:48.426101+00:00",
+  "branch": "feat/geometry-model2-development",
+  "stage_executed": "STAGE_I_READ_ONLY_PREFLIGHT",
+  "stage_ii_authorized": false,
+  "stop_state": "INTEGRATION_PREFLIGHT_REVIEW",
+  "approval_state": "OWNER_COORDINATED_INTEGRATION_AUTHORIZATION_PENDING",
+  "gate_a_preflight": {
+    "ss1_candidate_owner_accepted": {
+      "ok": false,
+      "detail": "owner_accepted_candidate=False (Phase 8 0f4b4eeeb in OWNER_REVIEW; WT-03 at +1 unqualified Phase 9 commit c1151b4d7)"
+    },
+    "ss2_candidate_identity_reconciled": {
+      "ok": true,
+      "detail": "Append-only receipt created reconciling Stage-B W128 vs certified non-Stage-B engines + work_units"
+    },
+    "ss2_standalone_runtime_status": {
+      "ok": false,
+      "detail": "mp=1 closed; mp=3 CI_upper=1.3771 > 1.05 & Win CPU 33.94% > 15%"
+    },
+    "main_worktree_hygiene_clean": {
+      "ok": false,
+      "detail": "WT-MAIN has 67 dirty paths including local_slm_runtime.py and docs indexes"
+    },
+    "integration_ownership_defined": {
+      "ok": true,
+      "detail": "MAIN / Shared-Core / SS1 / SS2 ownership & sparse-checkout topology specified"
+    },
+    "disk_capacity_sufficient": {
+      "ok": true,
+      "detail": "D: 17.35 GiB free -> ~16.54 GiB projected with sparse checkout (>= 10 GiB)"
+    },
+    "stage_ii_owner_authorization_granted": {
+      "ok": false,
+      "detail": "OWNER_COORDINATED_INTEGRATION_AUTHORIZATION_PENDING"
+    }
+  },
+  "boundary_flags": {
+    "INTEGRATED_SYSTEM_QUALIFIED": false,
+    "INTEGRATED_STUDENT_HTTP_OUTPUT_VERIFIED": false,
+    "PRODUCTION_DEPLOYMENT_VERIFIED": "NO",
+    "INDEPENDENT_H1_VALIDATION": "NOT_MEASURED",
+    "EXTERNAL_PEDAGOGICAL_VALIDATION": "NOT_MEASURED"
+  },
+  "source_heads": {
+    "main": "9d8dfa04ad608b0ad521978d36d22eaeb785be88",
+    "ss1": "c1151b4d70a81411ca4c7af2d6bf0502d0f1c43f",
+    "ss2": "fc9a4bf66211437ebc23011ffb1b673ae6703a6b"
+  }
+}

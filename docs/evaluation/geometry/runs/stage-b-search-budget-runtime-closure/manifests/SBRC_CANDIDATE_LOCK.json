@@ -1,0 +1,123 @@
+{
+  "schema_version": "sbrc-candidate-lock/1",
+  "locked_at_utc": "2026-12-05T05:17:44.269116+00:00",
+  "locked_before_fresh_evaluation": true,
+  "locked_before_fresh_corpus_generation": true,
+  "source_commit_sha": "b2210c08eaa5d58a257535f86e02286a14ed2b66",
+  "source_commit_note": "commit containing the opt-in Stage-B progress engine (planner.py + policy.py); product code under backend/app is byte-identical at lock time",
+  "selected_candidate": {
+    "designation": "SS2 standalone Stage-B candidate (NOT Candidate 167)",
+    "search_engine": "optimized-s2-deep-prereq-certified-stage-b-progress",
+    "effective_engine_config": {
+      "resource_guard": "structural",
+      "reuse_operator_results": true,
+      "skip_duplicate_plan_verification": true,
+      "prune_redundant_root_actions": true,
+      "enable_action_equivalence_pruning": true,
+      "enable_prerequisite_intelligence": true,
+      "enable_advanced_compositions": true,
+      "enable_dependency_aware_heuristic": true,
+      "enable_multigoal_prereq_sharing": true,
+      "preserve_multigoal_focus_across_plans": true,
+      "enable_lazy_pending_closure": true,
+      "enable_certified_early_rejection": true,
+      "stage_b_progress_window": 128
+    },
+    "policy_profile": "unified_rel98_consolidated",
+    "policy_profile_config": {
+      "default_path": "app/simulation/construction/policy_artifacts/axo-construction-policy-unified-rel98-candidate.json",
+      "default_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+      "requires_explicit_artifact_env": false,
+      "beta": 0.75,
+      "first_plan_only": false,
+      "goal_scoped_first_plan_only": true,
+      "rekey_frontier_on_stop": true,
+      "post_first_plan_max_calls": null,
+      "stall_expansions": 36,
+      "warmup_m0_expansions": 0,
+      "share_operator_results": true,
+      "restart_on_exhaustion": true,
+      "fast_linear_scoring": true,
+      "skip_single_candidate": true,
+      "local_offset_only": true,
+      "calibrated_adaptive_gate": true,
+      "min_candidates": 2,
+      "m0_ambiguity_margin": 1.5,
+      "enforce_trained_domain_guard": false,
+      "mixed_domain_mode": "selective_normalized",
+      "preserve_multigoal_focus_across_plans": true
+    },
+    "model2_artifact_path": "app/simulation/construction/policy_artifacts/axo-construction-policy-unified-rel98-candidate.json",
+    "model2_artifact_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+    "stage_b_controller": {
+      "stage_b_progress_window": 128,
+      "stage_b_max_expansions": null,
+      "semantics": "after verified Plan 1, stop continuation with CONTINUATION_PROGRESS_LIMIT when W expansions pass without a new verified plan (window re-anchored at every plan milestone); global budgets unchanged"
+    },
+    "global_budgets": {
+      "max_depth": 8,
+      "max_expanded_states": 250,
+      "max_candidate_operators": 600,
+      "max_wall_clock_ms": 2500.0
+    },
+    "max_plans_supported": [
+      1,
+      3
+    ],
+    "por_enabled": false,
+    "reuse_verified_proof_fragments": false,
+    "student_projection_contract": "student-construction-bundle/1"
+  },
+  "frozen_reference_cicesq_rc": {
+    "search_engine": "optimized-s2-deep-prereq-certified",
+    "effective_engine_config": {
+      "resource_guard": "structural",
+      "reuse_operator_results": true,
+      "skip_duplicate_plan_verification": true,
+      "prune_redundant_root_actions": true,
+      "enable_action_equivalence_pruning": true,
+      "enable_prerequisite_intelligence": true,
+      "enable_advanced_compositions": true,
+      "enable_dependency_aware_heuristic": true,
+      "enable_multigoal_prereq_sharing": true,
+      "preserve_multigoal_focus_across_plans": true,
+      "enable_lazy_pending_closure": true,
+      "enable_certified_early_rejection": true
+    },
+    "policy_profile": "unified_rel98_consolidated"
+  },
+  "product_defaults_at_lock": {
+    "DEFAULT_SEARCH_ENGINE": "optimized",
+    "DEFAULT_MODEL2_POLICY_PROFILE": "v5_shipped",
+    "operator_contract_hash_v2": "be5d09cbf387319c",
+    "CACHE_VERSION": "166"
+  },
+  "locked_files_sha256": {
+    "backend/app/simulation/construction/planner.py": "4b3e93172f772561f2112d47976e595e0cefdee2b67fc86a24c2271d1ebdfffc",
+    "backend/app/simulation/construction/policy.py": "37845b239bb646cccf5cef710705f50f20df5435935496bd906b28f0035c4b7c",
+    "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-unified-rel98-candidate.json": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+    "backend/tests/geometry/test_sbrc_stage_b_controller.py": "61aec71c7ecbe0378bcc5a3530463a4fafd9e54a5a2b3f9c519d7b0c1adef866",
+    "backend/tests/geometry/test_sbrc_acceptance_gates_negative.py": "b84a19a0617b75eea18ca5e66a952d7ad47a005207805a95406a516ac88d2d2e",
+    "docs/evaluation/geometry/runs/stage-b-search-budget-runtime-closure/tools/sbrc_common.py": "84c65ce537dce65080d8e6d0696e416ee44cf5721396762278bd9478ba2e1590",
+    "docs/evaluation/geometry/runs/stage-b-search-budget-runtime-closure/tools/sbrc_acceptance_gates.py": "ff63cd1c1b2c2d1acb24623048fbcbad54f6394dee97785382420d3ae21cd6ed",
+    "docs/evaluation/geometry/runs/stage-b-search-budget-runtime-closure/tools/build_sbrc_fresh_continuation_corpus.py": "276d50970cbd0b5e2798b1967abe4bbacfa70529579d2f75a7fabf5d351250c9",
+    "docs/evaluation/geometry/runs/stage-b-search-budget-runtime-closure/tools/run_sbrc_fresh_qualification.py": "3dd9f457ca26f383413d25159076d327f1cacb6ac7f2f31968f8e7cf108ad78f",
+    "docs/evaluation/geometry/runs/stage-b-search-budget-runtime-closure/tools/run_sbrc_cycle3_runtime.py": "d63f59c588387e856da0746f5e67c05c712494af59848276ddda0b0f55b03edd",
+    "docs/evaluation/geometry/runs/stage-b-search-budget-runtime-closure/preregistered/SBRC_PROTOCOL.json": "cffdcadf3968db364c34d681f5d230a132203c596822a0c035011ecc689541ef",
+    "docs/evaluation/geometry/runs/stage-b-search-budget-runtime-closure/preregistered/SBRC_PROTOCOL_AMENDMENT_1.json": "dbf6a0f1d7e5882786d7c4c1c0826841615edb01c4486503c7ce2ab8dd7ddbf7",
+    "docs/evaluation/geometry/runs/stage-b-search-budget-runtime-closure/preregistered/SBRC_RUNTIME_PROTOCOL.json": "67972185d045baede000bd83010c5388889f4abec2ff390210b689a905116a6d",
+    "docs/evaluation/geometry/runs/construction-intelligence-consolidation-educational-simulation-qualification/tools/run_cicesq_cycle4_fresh_eval.py": "6d1bdc39ad6d05b6b804d145afb9a618222860958433abe884cb1a53d97597e3",
+    "docs/evaluation/geometry/runs/construction-intelligence-consolidation-educational-simulation-qualification/tools/run_cicesq_cycle3_runtime_docker.py": "94934abd87ccc47a2b0e7d8894f4ef762032f9f39adce938ca88046693f6716d",
+    "docs/evaluation/geometry/runs/construction-intelligence-consolidation-educational-simulation-qualification/tools/build_cicesq_fresh_corpus.py": "de8392203603a2714f9e99230032411ce44db0c68437b7fa4b32fc215c5d1dda"
+  },
+  "fresh_corpus": {
+    "builder": "docs/evaluation/geometry/runs/stage-b-search-budget-runtime-closure/tools/build_sbrc_fresh_continuation_corpus.py",
+    "generated_after_this_lock": true,
+    "manifest": "docs/evaluation/geometry/runs/stage-b-search-budget-runtime-closure/manifests/FRESH_CONTINUATION_CORPUS_MANIFEST.json (binds this lock's sha256)"
+  },
+  "evaluation_identity": {
+    "fresh_qualification": "docs/evaluation/geometry/runs/stage-b-search-budget-runtime-closure/tools/run_sbrc_fresh_qualification.py (single shot)",
+    "runtime": "docs/evaluation/geometry/runs/stage-b-search-budget-runtime-closure/tools/run_sbrc_cycle3_runtime.py",
+    "gates": "docs/evaluation/geometry/runs/stage-b-search-budget-runtime-closure/tools/sbrc_acceptance_gates.py"
+  }
+}

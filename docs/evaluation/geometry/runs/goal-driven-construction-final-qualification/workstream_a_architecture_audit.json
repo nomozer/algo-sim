@@ -1,0 +1,98 @@
+{
+  "schema_version": "workstream-a-architecture-audit/1",
+  "base_commit": "b9673eabe8bcfa7bb40f2a8276872c0261330876",
+  "hashes": {
+    "operator_contract_hash_v1": "a6dd514b48a50638",
+    "operator_contract_hash_v2": "be5d09cbf387319c"
+  },
+  "verified_dependency_taxonomy": {
+    "Case_A_truly_goal_driven_no_scalar_needed": [
+      "planner.DynamicConstructionPlanner: M0 Best-First Search heuristic and prerequisite planner depend strictly on GoalSpec and structural object/relation state.",
+      "policy.Rel98: scores G1-G6 structural/topological features only; zero access to ground-truth or computed scalar answers.",
+      "state.build_initial_frame: realizes Polyhedron/CurvedSolid from PREMISE-ONLY facts (math_goals=[], goals=[]).",
+      "operators.evaluate_goal_if_witnessed (first half of each branch): verifies geometric witness incidence, perpendicularity, section closure, sphere equidistance, and skew perpendicular feet."
+    ],
+    "Case_B_unnecessary_scalar_answer_in_witness_eval": [
+      "operators.evaluate_goal_if_witnessed: unconditionally calls MS.sqrt_rational / MS.area_section / MS.area_polygon / CV.the_tich after witness verification (even for construct_section and illustrative goals), raising RadicalDomainError on non-metric goals.",
+      "verifier.py:824: L3 strict replay asserts re_eval.get(\"answer\") != gn.geometry_context.get(\"answer\") even when witness verification alone suffices.",
+      "planner.py:3560/4275: unconditionally formats string answers into RankedPlan and proof nodes."
+    ],
+    "Case_C_answer_dependent_admission": [
+      "integration.py:149: _agreement requires pa.get(\"q1\") is not None even for SIMULATION_FIRST_ILLUSTRATIVE.",
+      "integration.py:160-166: _agreement rejects L0-L4 verified SS2 plans if compare_answers returns UNKNOWN (e.g. OUTSIDE_EXACT_MONOMIAL_DOMAIN)."
+    ],
+    "Case_D_compute_then_suppress_on_illustrative": [
+      "engine.py:_thu_mo_phong_minh_hoa (L8385, L8475-8481): runs _dung_mot_nhanh WITH asks emitting P.measure_quantity(kq, ...), computes scalar kq_* values, then wipes answers={} and answer_exact={}.",
+      "function_route.py (L673-707): strips value/exact from scene_out quantity objects computed by engine.",
+      "integration.py (_hook_work L259-263 + _scrub_illustrative_plan_payloads): computes fake SS2 scalar answers inside _hook_work then scrubs them from bundle[plans]."
+    ]
+  },
+  "traces": {
+    "metric_dist": {
+      "status": "SERVED",
+      "code": null,
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "raw_envelope_answers": null,
+      "scene_configuration_kind": null,
+      "numeric_answer_determined": null,
+      "illustrative_parameters": null,
+      "dynamic_construction_attached": true,
+      "dynamic_construction_meta": {
+        "plans_count": 2,
+        "search_engine": "optimized",
+        "answer_agreement": "EQUIVALENT"
+      },
+      "alt_plan_0_answer": "a√2/2",
+      "diag0_omitted_points": [],
+      "trace_steps": []
+    },
+    "qualitative_no_numeric": {
+      "status": "SERVED",
+      "code": null,
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "raw_envelope_answers": null,
+      "scene_configuration_kind": null,
+      "numeric_answer_determined": null,
+      "illustrative_parameters": null,
+      "dynamic_construction_attached": true,
+      "dynamic_construction_meta": {
+        "plans_count": 2,
+        "search_engine": "optimized",
+        "answer_agreement": "EQUIVALENT",
+        "illustrative_only": true,
+        "numeric_answer_determined": false
+      },
+      "alt_plan_0_answer": null,
+      "diag0_omitted_points": [],
+      "trace_steps": []
+    },
+    "partial_numeric_refusal": {
+      "status": "REFUSED",
+      "code": null,
+      "chosen_route": "LOCAL_AMBIGUOUS_CLARIFICATION",
+      "raw_envelope_answers": null,
+      "scene_configuration_kind": null,
+      "numeric_answer_determined": null,
+      "illustrative_parameters": null,
+      "dynamic_construction_attached": false,
+      "dynamic_construction_meta": {},
+      "alt_plan_0_answer": null,
+      "diag0_omitted_points": null,
+      "trace_steps": []
+    },
+    "pure_section": {
+      "status": "REFUSED",
+      "code": null,
+      "chosen_route": "LOCAL_DETERMINISTIC_HYBRID",
+      "raw_envelope_answers": null,
+      "scene_configuration_kind": null,
+      "numeric_answer_determined": null,
+      "illustrative_parameters": null,
+      "dynamic_construction_attached": false,
+      "dynamic_construction_meta": {},
+      "alt_plan_0_answer": null,
+      "diag0_omitted_points": null,
+      "trace_steps": []
+    }
+  }
+}

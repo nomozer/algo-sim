@@ -76,7 +76,16 @@ def test_similarity_serves_1dof_simulate_only_with_representative_policy(text: s
         "Mô phỏng hình chóp tứ giác đều S.ABCD có các cạnh bên bằng nhau.",
     ],
 )
-def test_similarity_refuses_metric_queries_and_multi_dof_solids(text: str) -> None:
+def test_similarity_refuses_metric_queries_and_multi_dof_solids(text: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.ai.local_geometry_parser import clear_local_geometry_parser_cache
+
+    out_on = route_text_input(text, allow_live_ai=False)
+    rd_on = out_on.response["route_d"]
+    assert rd_on.get("answers", {}) == {}
+    assert rd_on.get("scale_policy") is None
+
+    monkeypatch.setenv("AXO_SIMULATION_FIRST_MODE", "off")
+    clear_local_geometry_parser_cache()
     out = route_text_input(text, allow_live_ai=False)
     assert out.status == "REFUSED", (text, out.response)
     rd = out.response["route_d"]
@@ -287,7 +296,16 @@ def test_slm_lowering_explicit_center_positive_and_negative() -> None:
 def test_underdetermined_parser_prompts_surface_clarification_without_capability_gap(
     text: str,
     expect_proved_source_cat: bool,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    from app.ai.local_geometry_parser import clear_local_geometry_parser_cache
+
+    out_on = route_text_input(text, allow_live_ai=False)
+    rd_on = out_on.response["route_d"]
+    assert rd_on.get("answers", {}) == {}
+
+    monkeypatch.setenv("AXO_SIMULATION_FIRST_MODE", "off")
+    clear_local_geometry_parser_cache()
     out = route_text_input(text, allow_live_ai=False)
     assert out.status == "REFUSED", out.response
     env = out.response["envelope"]

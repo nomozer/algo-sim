@@ -19,6 +19,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import difflib
+import os
 from typing import Any
 import unicodedata
 
@@ -44,11 +45,11 @@ _TYPO_CHECKS_V2_EXTRA: tuple[tuple[str, re.Pattern[str]], ...] = (
 )
 
 _BENIGN_SIM_TAIL_RE = re.compile(
-    r"\b(?:không|chưa|đừng|chớ)\s+cần\s+(?:tính(?:\s+toán)?|tìm|giải|chứng\s+minh)\b",
+    r"\b(?:không|chưa|đừng|chớ)\s+cần\s+(?:tính(?:\s+toán)?|tìm|giải|chứng\s+minh|(?:cho|biết)(?:\s+thêm)?\s+(?:độ\s+dài(?:\s+(?:các\s+)?cạnh)?|kích\s+thước(?:\s+(?:cạnh|hình))?))\b",
     re.IGNORECASE | re.UNICODE,
 )
 _CONDITIONAL_MARKER_RE = re.compile(
-    r"\b(?:nếu|giả\s+sử|giả\s+thiết\s+rằng|giả\s+định|trong\s+trường\s+hợp|xét\s+trường\s+hợp|"
+    r"\b(?:nếu|giả\s+sử(?!\s+(?:ta\s+)?có\s+(?:một\s+)?(?:hình|khối)\s+(?:chóp|tứ\s+diện|lăng\s+trụ|lập\s+phương|hộp|nón|trụ|cầu)\b)|giả\s+thiết\s+rằng|giả\s+định|trong\s+trường\s+hợp|xét\s+trường\s+hợp|"
     r"với\s+điều\s+kiện|trừ\s+khi|hễ|thay\s+đổi|coi\s+như)\b"
     r"|\bkhi(?!\s+(?:đó|(?:bị\s+|đã\s+)?cắt|bỏ|loại\s+bỏ|lấy\s+đi|dựng|quay|chiếu))\b",
     re.IGNORECASE | re.UNICODE,
@@ -87,6 +88,7 @@ _SAFE_TYPOGRAPHY_RULES: frozenset[str] = frozenset({
     "VN06_CLEAN_DOUBLE_PUNCT",
     "VN01_COLLAPSE_SPACES",
     "VN01_SPACE_AFTER_SEPARATOR",
+    "P2_CAP_SENTENCE_START",
 })
 _SINGLE_SOLID_BINDING_RULES: frozenset[str] = frozenset({
     "VN18_DAY_BARE_SQUARE",
@@ -108,6 +110,17 @@ _SINGLE_SOLID_BINDING_RULES: frozenset[str] = frozenset({
     "VN13_PYRAMID_HEIGHT_WITH_FOOT",
     "VN16_BARE_SIMULATION_REQUEST",
     "VN16_EMBEDDED_SIM_WITH_PREMISES",
+    "P2_PROJ_ON_BASE_VERTEX_TO_PERP",
+    "P2_CUBE_REDUNDANT_FILLER",
+    "P2_BOX_PARALLEL_BASES",
+    "P2_RIGHT_PRISM_LAT_FACE_PERP",
+    "P2_REG_PYR_DUPLICATE_PREP",
+    "P2_ENTAILED_PRISM_LAT_RECT",
+    "P3_LEN_MAT_DAY_IMPLICIT",
+    "P4_DINH_CO_HINH_CHIEU",
+    "P4_PRISM_ENTAILED_PARALLEL_BASES",
+    "P4_RIGHT_PRISM_ENTAILED_LATERAL_PERP",
+    "P4_QUESTION_FIRST_BIET_SOL_LA",
 })
 _DERIVED_POINT_RULES: frozenset[str] = frozenset({
     "VN09_CENTROID_DISTANCE_TO_NAMED",
@@ -227,6 +240,15 @@ REWRITE_RULE_CATALOG: dict[str, dict[str, Any]] = {
     "VN01_PUNCT_SPACE": {"classification": "SAFE_EQUIVALENT", "allowed_fact_kinds": ["typography"], "forbidden_fact_kinds": []},
     "VN01_DEG_WORD": {"classification": "SAFE_EQUIVALENT", "allowed_fact_kinds": ["angle_unit"], "forbidden_fact_kinds": []},
     "VN06_CLEAN_DOUBLE_PUNCT": {"classification": "SAFE_EQUIVALENT", "allowed_fact_kinds": ["typography"], "forbidden_fact_kinds": []},
+    "VN20_PROJECTION_CANH_TO_LINE": {"classification": "SAFE_EQUIVALENT", "allowed_fact_kinds": ["orthogonal_projection_line"], "forbidden_fact_kinds": ["conditional", "negated"]},
+    "VN20_MIDPOINT_BETWEEN_EQUIDISTANT": {"classification": "SAFE_EQUIVALENT", "allowed_fact_kinds": ["midpoint"], "forbidden_fact_kinds": ["bare_equidistant_without_collinearity", "conditional", "negated"]},
+    "VN20_META_NO_NUMERIC_LENGTH": {"classification": "SAFE_EQUIVALENT", "allowed_fact_kinds": ["meta_no_calc"], "forbidden_fact_kinds": ["negated_command", "numeric_invention"]},
+    "VN20_EXISTENTIAL_OPENER": {"classification": "SAFE_EQUIVALENT", "allowed_fact_kinds": ["solid_declaration"], "forbidden_fact_kinds": ["conditional_hypothesis"]},
+    "VN20_KHI_DO_ASK": {"classification": "SAFE_EQUIVALENT", "allowed_fact_kinds": ["goal_connector"], "forbidden_fact_kinds": ["conditional_hypothesis"]},
+    "VN20_SECTION_KHI_CAT": {"classification": "SAFE_EQUIVALENT", "allowed_fact_kinds": ["section"], "forbidden_fact_kinds": ["conditional"]},
+    "VN21_BASE_SIDE_BEFORE_CENTER": {"classification": "SAFE_EQUIVALENT", "allowed_fact_kinds": ["base_polygon", "polygon_center"], "forbidden_fact_kinds": ["trapezoid", "circle", "sphere", "conditional", "negated"]},
+    "VN21_ISOSCELES_APEX_ANGLE": {"classification": "SAFE_EQUIVALENT", "allowed_fact_kinds": ["vertex_angle"], "forbidden_fact_kinds": ["conditional", "negated"]},
+    "VN21_DIST_XUONG_TO_DEN": {"classification": "SAFE_EQUIVALENT", "allowed_fact_kinds": ["distance_goal"], "forbidden_fact_kinds": ["conditional", "negated"]},
 }
 
 
@@ -884,6 +906,33 @@ def _apply_v15_composition(
         if use_v4
         else r"thể\s+tích|diện\s+tích|độ\s+dài|khoảng\s+cách"
     )
+    if use_v4:
+        def _repl_biet_sol_la(m: re.Match[str]) -> str:
+            if _YES_NO_RE.search(m.group(0)) or re.search(r"\bthay\s+đổi\b|\bbất\s+kì\b|\bbất\s+kỳ\b", m.group(0)):
+                return m.group(0)
+            req = m["req"].strip()
+            obj = m["obj"].strip()
+            kind = re.sub(r"\s+", " ", m["kind"].strip())
+            if not re.match(r"^(?:hình|khối)\b", kind, re.IGNORECASE):
+                kind = f"hình {kind}"
+            solid = f"{kind} {m['not'].strip()}"
+            req_c = req[0].upper() + req[1:]
+            return f"Cho {solid} {m['conj']} {m['prem'].strip()}. {req_c} {obj}."
+
+        cur, pos_map = _apply_safe_sub(
+            cur, norm0=norm0, pos_map=pos_map, rule_id="P4_QUESTION_FIRST_BIET_SOL_LA",
+            pattern=re.compile(
+                r"(?:^|(?<=[.!?]\s))(?P<req>(?:(?:em\s+)?hãy\s+)?(?:tính|tìm|xác\s+định|cho\s+biết))\s+"
+                r"(?P<obj>(?:(?!\.\s)[^?!])+?)\s+\bbiết(?:\s+rằng)?\s+"
+                r"(?P<not>[A-Z][0-9]*'?(?:\.?[A-Z0-9']+){2,})\s+là\s+"
+                r"(?P<kind>(?:(?:hình|khối)\s+)?(?:chóp(?:\s+(?:tam\s+giác|tứ\s+giác|đều))*|tứ\s+diện(?:\s+(?:đều|vuông))?|lăng\s+trụ(?:\s+(?:đứng|đều|xiên|tam\s+giác|tứ\s+giác))*|hộp(?:\s+chữ\s+nhật)?|lập\s+phương))\s+"
+                r"(?P<conj>có|với)\s+(?P<prem>(?:(?!\.\s)[^?!])+?)\s*[.!]?\s*$",
+                re.IGNORECASE | re.UNICODE | re.MULTILINE,
+            ),
+            repl=_repl_biet_sol_la, steps=steps, skip_if_cond_or_neg=True, scope="CLAUSE_REORDER",
+            evidence="question_first_biet_solid_la_reordered_premises_first",
+        )
+
     cur, pos_map = _apply_safe_sub(
         cur, norm0=norm0, pos_map=pos_map, rule_id="VN17_QUESTION_FIRST_WITH_PREMISES",
         pattern=re.compile(
@@ -952,9 +1001,9 @@ def _apply_v3_pre_closure(
         cur, norm0=norm0, pos_map=pos_map,
         rule_id="VN02_COLLOQUIAL_OPENER",
         pattern=re.compile(
-            r"^\s*(?:Trong\s+không\s+gian(?!\s+(?:tọa\s+độ|Oxyz))\s*,\s*"
+            r"^\s*(?:Trong\s+không\s+gian(?!\s+(?:tọa\s+độ|Oxyz))\s*(?:,\s*|\s+(?=(?:cho|xét)\b))"
             r"|(?:Mình|Em|Tôi|Tớ)\s+có\s+bài(?:\s+(?:toán|tập|này))?\s*[:,-]\s*"
-            r"|(?:Thầy|Cô)\s+cho\s+bài(?:\s+này)?\s*[:,-]\s*"
+            r"|(?:Thầy|Cô)\s+(?:cho|giao)\s+bài(?:\s+này)?\s*[:,-]\s*"
             r"|(?:Bạn|Anh|Chị|Thầy|Cô|Axo|Mọi\s+người)\s+ơi(?:\s*[,:!-])?\s*"
             r"|(?:Ai|Bạn\s+nào|Mọi\s+người)\s+(?:giải|giúp)[^:.?!]{0,30}:\s*"
             r"|Bài\s+này[^:.?!]{0,30}:\s*"
@@ -1011,7 +1060,7 @@ def _apply_v3_pre_closure(
         cur, norm0=norm0, pos_map=pos_map,
         rule_id="VN06_COLLOQUIAL_PARTICLE_TAIL",
         pattern=re.compile(
-            r"(?:\s+(?:giúp\s+(?:mình|em|tôi|tớ)(?:\s+với)?|vậy\s+ạ|nhỉ|nha|nhé|ạ|vậy))+(?=\s*(?:[,.;?!]|$))"
+            r"(?:\s+(?:giúp\s+(?:mình|em|tôi|tớ|thầy|cô|bạn|con)(?:\s+với)?|vậy\s+ạ|nhỉ|nha|nhé|ạ|vậy))+(?=\s*(?:[,.;?!]|$))"
             if use_v4
             else r"(?:\s+(?:giúp\s+(?:mình|em|tôi|tớ)(?:\s+với)?|vậy\s+ạ|nha|nhé|ạ|vậy))+(?=\s*(?:[,.;?!]|$))",
             re.IGNORECASE | re.UNICODE,
@@ -1509,18 +1558,716 @@ def _apply_v3_pre_closure(
             tail = f" {tail[0].upper()}{tail[1:]}" if tail else ""
         return f"Gọi {img_p} là hình chiếu vuông góc của {src_p} lên {tgt}.{tail}"
 
+        cur, pos_map = _apply_safe_sub(
+            cur, norm0=norm0, pos_map=pos_map,
+            rule_id="VN08_DUNG_HINH_CHIEU",
+            pattern=re.compile(
+                r"\b(?:Hãy\s+)?(?:dựng|kẻ|hạ)\s+hình\s+chiếu\s+vuông\s+góc\s+của\s+(?:điểm\s+)?([A-Z][0-9']*'?)\s+(?:lên|trên|xuống)\s+(đường\s+thẳng\s+[A-Z0-9']{2,4}|mặt\s+phẳng\s*\([A-Z0-9']{3,6}\))\s*,\s*gọi\s+(?:điểm\s+đó\s+)?là\s+([A-Z][0-9']*'?)(?:\s*,\s*(?:rồi|sau\s+đó)|\s+(?:rồi|sau\s+đó))?\s*(.*?)$",
+                re.IGNORECASE | re.UNICODE,
+            ),
+            repl=_repl_dung_hinh_chieu,
+            steps=steps,
+            skip_if_cond_or_neg=True,
+            scope="AUXILIARY_POINT",
+            evidence="imperative_projection_to_canonical_goi",
+        )
+    if use_v4:
+        # Resolve "tam giác ABC cân tại A ... góc ở đỉnh [tại A] bằng X°" BEFORE comma-goal splitters separate clauses
+        def _repl_iso_apex_angle(m: re.Match[str]) -> str:
+            verts = m.group("verts")
+            apex = m.group("apex")
+            apex2 = m.group("apex2")
+            mid = m.group("mid")
+            ang = m.group("ang")
+            pts = re.findall(r"[A-Z][0-9]*'*", verts)
+            if len(pts) != 3 or len(set(pts)) != 3 or apex not in pts:
+                return m.group(0)
+            if apex2 and apex2 != apex:
+                return m.group(0)
+            if re.search(r"tam\s+giác", mid, re.IGNORECASE | re.UNICODE):
+                return m.group(0)
+            others = [p for p in pts if p != apex]
+            return f"tam giác {verts} cân tại {apex}{mid}góc {others[0]}{apex}{others[1]} bằng {ang}"
+
+        cur, pos_map = _apply_safe_sub(
+            cur, norm0=norm0, pos_map=pos_map,
+            rule_id="VN21_ISOSCELES_APEX_ANGLE",
+            pattern=re.compile(
+                r"tam\s+giác\s+(?P<verts>(?:[A-Z][0-9]*'*){3})\s+cân\s+tại\s+(?P<apex>[A-Z][0-9]*'*)"
+                r"(?P<mid>[^.!?]*?)"
+                r"\bgóc\s+ở\s+đỉnh(?:\s+tại\s+(?P<apex2>[A-Z][0-9]*'*))?\s*(?:bằng|=)\s*(?P<ang>\d+(?:[.,]\d+)?\s*(?:°|độ))",
+                re.IGNORECASE | re.UNICODE,
+            ),
+            repl=_repl_iso_apex_angle,
+            steps=steps,
+            skip_if_cond_or_neg=True,
+            scope="VERTEX_ANGLE",
+            evidence="isosceles_named_apex_angle_to_three_point_angle",
+        )
+    return cur, pos_map
+
+
+def _apply_phase1_b1_surface_closure(
+    cur: str,
+    *,
+    norm0: str,
+    pos_map: list[int],
+    steps: list[VerifiedNormalizationStep],
+) -> tuple[str, list[int]]:
+    """Phase 1 B1 provenance-safe Layer-1 surface closure (`v4` only).
+
+    Strictly preserves polarity, conditionals, negations, math assignments (`SEG = VAL`),
+    solid notations, and `char_orig_map`. Never simplifies contradictory or ambiguous text.
+    """
+    unique_solid = _has_unique_declared_solid(cur)
+    base_lbl = _implicit_solid_base_in_sentence(cur, use_v2=True) if unique_solid else None
+
+    # 1. Strip non-semantic diagram hint ONLY when explicit measurements are present
+    if re.search(r"=\s*[^\s,.;]+|\bcạnh\s+(?:bằng\s+)?[0-9a]|(?:bằng|dài)\s+[0-9a]", cur, re.IGNORECASE):
+        cur, pos_map = _apply_safe_sub(
+            cur, norm0=norm0, pos_map=pos_map,
+            rule_id="VN14_STRIP_BENIGN_DIAGRAM_NOTE",
+            pattern=re.compile(r"\s*\(\s*(?:minh\s+họa\s+như\s+hình\s+vẽ|hình\s+vẽ\s+minh\s+họa)\s*\)", re.IGNORECASE | re.UNICODE),
+            repl="",
+            steps=steps,
+            skip_if_cond_or_neg=True,
+            scope="BENIGN_DISCOURSE",
+            evidence="strip_non_semantic_diagram_parenthetical_when_explicit_dims",
+        )
+
+    # 2. Benign classroom / framing intro normalization
     cur, pos_map = _apply_safe_sub(
         cur, norm0=norm0, pos_map=pos_map,
-        rule_id="VN08_DUNG_HINH_CHIEU",
+        rule_id="VN14_STRIP_CLASSROOM_LEAD",
         pattern=re.compile(
-            r"\b(?:Hãy\s+)?(?:dựng|kẻ|hạ)\s+hình\s+chiếu\s+vuông\s+góc\s+của\s+(?:điểm\s+)?([A-Z][0-9']*'?)\s+(?:lên|trên|xuống)\s+(đường\s+thẳng\s+[A-Z0-9']{2,4}|mặt\s+phẳng\s*\([A-Z0-9']{3,6}\))\s*,\s*gọi\s+(?:điểm\s+đó\s+)?là\s+([A-Z][0-9']*'?)(?:\s*,\s*(?:rồi|sau\s+đó)|\s+(?:rồi|sau\s+đó))?\s*(.*?)$",
+            r"^(?:Thưa\s+(?:cô|thầy)(?:\s*[:,]\s*|\s+)|Trong\s+một\s+bài\s+toán\s+hình(?:\s+học)?\s+không\s+gian\s*,\s*ta\s+có\s+|Trong\s+không\s+gian\s*,\s*)(?=(?:[Cc]ho|[Xx]ét)\b)",
             re.IGNORECASE | re.UNICODE,
         ),
-        repl=_repl_dung_hinh_chieu,
+        repl="",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="BENIGN_DISCOURSE",
+        evidence="strip_classroom_or_story_prefix_before_cho_xet",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="VN14_CLASSROOM_WRAP_TO_CHO",
+        pattern=re.compile(
+            r"^(?:Trong\s+một\s+bài\s+toán\s+hình(?:\s+học)?\s+không\s+gian\s*,\s*ta\s+có|Khảo\s+sát)\s+(?=(?:(?:hình|khối)\s+)?(?:chóp|lăng\s+trụ|hộp|lập\s+phương|tứ\s+diện)\b)",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl="Cho ",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="BENIGN_DISCOURSE",
+        evidence="normalize_wrapped_solid_lead_to_cho",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="VN14_LEAD_BARE_KHOI",
+        pattern=re.compile(r"^Khối\s+(lập\s+phương|hộp(?:\s+chữ\s+nhật)?|lăng\s+trụ|chóp|tứ\s+diện)\b", re.UNICODE),
+        repl=r"Cho khối \1",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="SOLID_HEADER",
+        evidence="normalize_leading_khoi_solid_to_cho_khoi",
+    )
+
+    # 3. Paraphrased solid / base / lateral edge phrasing
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="VN14_TUNG_DOI_MOT",
+        pattern=re.compile(r"\btừng\s+đôi\s+một\s+vuông\s+góc\b", re.IGNORECASE | re.UNICODE),
+        repl="đôi một vuông góc",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="LOCAL_CLAUSE",
+        evidence="normalize_tung_doi_mot_to_doi_mot",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="VN14_DO_DAI_MOI_CANH",
+        pattern=re.compile(
+            r"\b((?:tứ\s+diện\s+đều|hình\s+lập\s+phương|khối\s+lập\s+phương)\s+[A-Z0-9'.]+)\s+(?:có\s+)?độ\s+dài\s+(?:mỗi|các)\s+cạnh\s+(?:đều\s+)?(?:bằng|=)\s+([^\s,.;:!?]+)",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl=r"\1 cạnh \2",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="SOLID_HEADER",
+        evidence="normalize_do_dai_moi_canh_bang_to_canh",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="VN14_NHAN_LAM_DAY",
+        pattern=re.compile(
+            r"\bnhận\s+(?:một\s+)?(tam\s+giác(?:\s+(?:đều|vuông(?:\s+cân)?(?:\s+tại\s+[A-Z][0-9']*'?)|cân(?:\s+tại\s+[A-Z][0-9']*'?)))?|hình\s+(?:vuông|chữ\s+nhật|thoi|bình\s+hành|thang(?:\s+vuông)?(?:\s+tại\s+[^\s,.;]+(?:\s+và\s+[^\s,.;]+)?)?))\s+([A-Z0-9']{3,6})([^.,;?!]*?)\s+làm\s+(?:mặt\s+)?đáy\b",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl=r"có đáy \2 là \1\3",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="SOLID_BASE",
+        evidence="normalize_nhan_shape_lam_day",
+    )
+    if base_lbl:
+        cur, pos_map = _apply_safe_sub(
+            cur, norm0=norm0, pos_map=pos_map,
+            rule_id="VN14_TRONG_DO_BASE_LABEL",
+            pattern=re.compile(
+                rf"\btrong\s+đó\s+({re.escape(base_lbl)})\s+là\s+(hình\s+(?:vuông|chữ\s+nhật|thoi|bình\s+hành)|tam\s+giác(?:\s+(?:đều|vuông(?:\s+cân)?|cân))?)\b",
+                re.IGNORECASE | re.UNICODE,
+            ),
+            repl=r"có đáy \1 là \2",
+            steps=steps,
+            skip_if_cond_or_neg=True,
+            scope="SOLID_BASE",
+            evidence="normalize_trong_do_unique_base_to_co_day",
+        )
+        cur, pos_map = _apply_safe_sub(
+            cur, norm0=norm0, pos_map=pos_map,
+            rule_id="VN14_IMPLICIT_DAY_HINH_VUONG",
+            pattern=re.compile(r"\bcó\s+đáy\s+(hình\s+(?:vuông|chữ\s+nhật|thoi))\b(?!\s+[A-Z])", re.UNICODE),
+            repl=rf"có đáy {base_lbl} là \1",
+            steps=steps,
+            skip_if_cond_or_neg=True,
+            scope="SOLID_BASE",
+            evidence="bind_unique_base_to_day_hinh_vuong",
+        )
+
+    # 4. Inline segment = value + perp / regular edge / cube diagonal / right prism height
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="VN14_REG_POLY_EDGE_EQ_COMMA",
+        pattern=re.compile(
+            r"\b((?:[A-Z0-9']{3,6}\s+là\s+(?:một\s+)?(?:tam\s+giác\s+(?:đều|cân|vuông)|hình\s+(?:vuông|thoi))|(?:tam\s+giác|hình\s+vuông|hình\s+thoi)\s+(?:đều\s+)?(?:[A-Z0-9']{3,6})\s*(?:đều\s+)?))\s+(?:có\s+)?cạnh\s+([A-Z][0-9]*'?[A-Z][0-9']*'?)\s*=",
+            re.UNICODE,
+        ),
+        repl=r"\1, \2 =",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="LOCAL_CLAUSE",
+        evidence="separate_regular_polygon_from_named_segment_assignment",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="VN14_CUBE_DIAGONAL_FILLER",
+        pattern=re.compile(
+            r"\b((?:lập\s+phương|hình\s+vuông)\s+(?:[A-Z0-9']+\.)?[A-Z0-9']+\s+có\s+)đường\s+chéo(?:\s+(?:mặt\s+)?(?:đáy|bên))?\s+([A-Z][0-9]*'?[A-Z][0-9']*'?)\s*=",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl=r"\1\2 =",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="LOCAL_CLAUSE",
+        evidence="unwrap_named_face_diagonal_filler",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="VN14_INLINE_SEG_VAL_PERP",
+        pattern=re.compile(
+            r"\b(?:(?:cạnh(?:\s+bên)?|đường\s+cao|chiều\s+cao)\s+)?([A-Z][0-9]*'?[A-Z][0-9']*'?)\s*=\s*([^\s,.;:!?]+)\s+(?:nằm\s+theo\s+phương\s+)?vuông\s+góc\s+với\b",
+            re.UNICODE,
+        ),
+        repl=r"\1 = \2 và \1 vuông góc với",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="LOCAL_CLAUSE",
+        evidence="split_inline_segment_eq_val_perpendicular",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="VN14_NAM_THEO_PHUONG_PERP",
+        pattern=re.compile(
+            r"\b([A-Z][0-9]*'?[A-Z][0-9']*'?)\s+nằm\s+theo\s+phương\s+vuông\s+góc\s+với\b",
+            re.UNICODE,
+        ),
+        repl=r"\1 vuông góc với",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="LOCAL_CLAUSE",
+        evidence="canonicalize_nam_theo_phuong_vuong_goc",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="VN14_DONG_THOI_CHIEU_CAO",
+        pattern=re.compile(
+            r",\s*(?:đồng\s+thời|và)\s+(?:có\s+)?(?:chiều\s+cao|đường\s+cao|cạnh\s+bên)\s+([A-Z][0-9]*'?[A-Z][0-9']*'?)\s*=",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl=r", \1 =",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="LOCAL_CLAUSE",
+        evidence="strip_redundant_height_label_before_named_edge_eq",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="VN14_REG_PYR_BASE_SEG_FILLER",
+        pattern=re.compile(
+            r"((?:chóp\s+(?:tứ|tam)\s+giác\s+đều)\s+[A-Z0-9'.]+)\s+(?:có\s+)?cạnh\s+đáy\s+([A-Z][0-9]*'?[A-Z][0-9']*'?)\s*=\s*([^\s,.;:!?]+)(?:\s+(?:và|còn)\s+cạnh\s+bên\s+|\s+(?:và|còn)\s+)?",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl=lambda m: f"{m.group(1)} có {m.group(2)} = {m.group(3)}, ",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="SOLID_BASE",
+        evidence="canonicalize_regular_pyramid_named_base_edge",
+    )
+
+    # 5. Projection onto vertex / face-perp phrasing / compound base sentence split
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="VN14_DINH_CHIEU_TRUNG",
+        pattern=re.compile(
+            r"\bđỉnh\s+([A-Z][0-9']*'?)\s+chiếu\s+vuông\s+góc\s+xuống\s+(?:mặt\s+(?:phẳng\s+)?)?(đáy|\([A-Z0-9']{3,6}\))\s+(?:là|trùng\s+với)\s+",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl=r"hình chiếu vuông góc của đỉnh \1 lên \2 là ",
         steps=steps,
         skip_if_cond_or_neg=True,
         scope="AUXILIARY_POINT",
-        evidence="imperative_projection_to_canonical_goi",
+        evidence="canonicalize_dinh_chieu_vuong_goc_trung_voi",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="VN14_FACE_PERP_EXPAND_NAM_TRONG",
+        pattern=re.compile(
+            r"\b(?:[Bb]iết\s+)?[Mm]ặt\s+bên\s+([A-Z0-9']{3})\s+(là\s+tam\s+giác\s+(?:đều|cân(?:\s+tại\s+[A-Z0-9']*)?|vuông(?:\s+cân)?(?:\s+tại\s+[A-Z0-9']*)?))\s+và\s+vuông\s+góc\s+với\b",
+            re.UNICODE,
+        ),
+        repl=r"Mặt bên \1 \2 và nằm trong mặt phẳng vuông góc với",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="LOCAL_CLAUSE",
+        evidence="expand_face_perp_to_nam_trong_mat_phang_vuong_goc",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="VN14_SPLIT_BASE_LATERAL_FACE",
+        pattern=re.compile(
+            r"(\bđáy\s+[A-Z0-9']{3,6}\s+là\s+[^.;?!]+?\bcạnh\s+(?:bằng\s+)?[^\s,.;]+)\s*,\s*(?=(?:mặt\s+bên|tam\s+giác\s+[A-Z0-9']{3}\s+(?:là|vuông|cân|đều))\b[^.;?!]*?vuông\s+góc)",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl=r"\1. ",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="CLAUSE_BOUNDARY",
+        evidence="split_compound_base_and_perpendicular_lateral_face_sentence",
+    )
+
+    # 6. Strictly entailed redundant clause simplification (ONLY when unique solid is declared & no '=' inside removed span)
+    if unique_solid:
+        right_solid_m = re.search(
+            r"\b(?:hình|khối)\s+(?:lập\s+phương|hộp\s+chữ\s+nhật|lăng\s+trụ\s+(?:đứng|đều))\s+([A-Z][0-9]*'?(?:[A-Z][0-9]*'?){2,5})\.([A-Z][0-9]*'?(?:[A-Z][0-9]*'?){2,5})(?![A-Z0-9'])",
+            cur,
+            re.IGNORECASE | re.UNICODE,
+        )
+        if right_solid_m is not None:
+            _b_face, _t_face = right_solid_m.group(1), right_solid_m.group(2)
+            _entailed_base_re = rf"(?:mặt\s+)?(?:đáy|\((?:{re.escape(_b_face)}|{re.escape(_t_face)})\))"
+            cur, pos_map = _apply_safe_sub(
+                cur, norm0=norm0, pos_map=pos_map,
+                rule_id="VN14_ENTAILED_CUBE_FILLER",
+                pattern=re.compile(
+                    rf"(?<=\S)\s*(?:,\s*)?(?:các\s+mặt\s+đều\s+là\s+hình\s+vuông\s+và\s+các\s+cạnh\s+bên(?:\s+[A-Z0-9']{{2,4}}(?:\s*,\s*[A-Z0-9']{{2,4}})*)?\s+vuông\s+góc\s+với\s+{_entailed_base_re}|các\s+cạnh\s+bên(?:\s+[A-Z0-9']{{2,4}}(?:\s*,\s*[A-Z0-9']{{2,4}})*)?\s+vuông\s+góc\s+với\s+{_entailed_base_re})(?=\s*[.,;?!])",
+                    re.IGNORECASE | re.UNICODE,
+                ),
+                repl="",
+                steps=steps,
+                skip_if_cond_or_neg=True,
+                scope="ENTAILED_REDUNDANT",
+                evidence="drop_entailed_right_prism_cube_perpendicular_filler_without_values",
+            )
+        cur, pos_map = _apply_safe_sub(
+            cur, norm0=norm0, pos_map=pos_map,
+            rule_id="VN14_ENTAILED_REG_PYR_FILLER",
+            pattern=re.compile(
+                r",\s*(?:biết\s+)?các\s+cạnh\s+bên(?:\s+[A-Z0-9']{2,4}(?:\s*,\s*[A-Z0-9']{2,4})*)?\s+đều\s+bằng\s+nhau\s+và\s+có\s+",
+                re.IGNORECASE | re.UNICODE,
+            ),
+            repl=", có ",
+            steps=steps,
+            skip_if_cond_or_neg=True,
+            scope="ENTAILED_REDUNDANT",
+            evidence="simplify_entailed_regular_pyramid_equal_lateral_edges_preamble",
+        )
+        cur, pos_map = _apply_safe_sub(
+            cur, norm0=norm0, pos_map=pos_map,
+            rule_id="VN14_ENTAILED_SQUARE_FOUR_SIDES",
+            pattern=re.compile(
+                r",\s*đáy\s+[A-Z0-9']{3,6}\s+là\s+hình\s+vuông\s+có\s+(?:bốn|4)\s+cạnh\s+bằng\s+nhau(?=\s*[.,;?!])",
+                re.IGNORECASE | re.UNICODE,
+            ),
+            repl="",
+            steps=steps,
+            skip_if_cond_or_neg=True,
+            scope="ENTAILED_REDUNDANT",
+            evidence="drop_entailed_square_four_equal_sides_on_regular_pyramid",
+        )
+        cur, pos_map = _apply_safe_sub(
+            cur, norm0=norm0, pos_map=pos_map,
+            rule_id="VN14_ENTAILED_PRISM_LAT_RECT",
+            pattern=re.compile(
+                r"\bcó\s+các\s+mặt\s+bên\s+là\s+hình\s+chữ\s+nhật\s*,\s*hai\s+đáy\s+là\s+(tam\s+giác\s+đều|hình\s+vuông|hình\s+chữ\s+nhật)\s+bằng\s+nhau\s+với\b",
+                re.IGNORECASE | re.UNICODE,
+            ),
+            repl=lambda m: f"có đáy {base_lbl} là {m.group(1)} với" if base_lbl else f"có đáy là {m.group(1)} với",
+            steps=steps,
+            skip_if_cond_or_neg=True,
+            scope="ENTAILED_REDUNDANT",
+            evidence="simplify_entailed_right_prism_lateral_rects_and_congruent_bases",
+        )
+        cur, pos_map = _apply_safe_sub(
+            cur, norm0=norm0, pos_map=pos_map,
+            rule_id="VN14_ENTAILED_BOX_PAR_BASES",
+            pattern=re.compile(
+                r",?\s*mặt\s+đáy\s+trên\s+song\s+song\s+với\s+mặt\s+đáy\s+dưới(?=\s+(?:và|,)|[.,;?!])",
+                re.IGNORECASE | re.UNICODE,
+            ),
+            repl="",
+            steps=steps,
+            skip_if_cond_or_neg=True,
+            scope="ENTAILED_REDUNDANT",
+            evidence="drop_entailed_box_parallel_bases_filler",
+        )
+        cur, pos_map = _apply_safe_sub(
+            cur, norm0=norm0, pos_map=pos_map,
+            rule_id="VN14_ENTAILED_ISO_EQUAL_SIDES",
+            pattern=re.compile(
+                r"\b(tam\s+giác\s+cân\s+tại\s+[A-Z][0-9']*'?)\s*,\s*hai\s+cạnh\s+bên(?:\s+đáy)?\s+bằng\s+nhau\s+và\s+có\s+",
+                re.IGNORECASE | re.UNICODE,
+            ),
+            repl=r"\1, ",
+            steps=steps,
+            skip_if_cond_or_neg=True,
+            scope="ENTAILED_REDUNDANT",
+            evidence="drop_entailed_isosceles_equal_sides_preamble",
+        )
+
+    # 7. Metric goal phrasing normalization (non-yes/no, non-proof)
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="VN14_GOC_HOP_TAO_BOI",
+        pattern=re.compile(r"\bgóc\s+(?:hợp|tạo)\s+bởi\b", re.IGNORECASE | re.UNICODE),
+        repl="góc giữa",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="GOAL_PHRASE",
+        evidence="canonicalize_goc_hop_tao_boi_to_goc_giua",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="VN14_GOAL_ROI_SUY_RA",
+        pattern=re.compile(
+            r"\s+rồi\s+suy\s+ra\s+(?=(?:thể\s+tích|diện\s+tích|khoảng\s+cách|góc|độ\s+dài|tỉ\s+số|bán\s+kính)\b)",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl=" và tính ",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="GOAL_PHRASE",
+        evidence="canonicalize_roi_suy_ra_chained_goal_to_va_tinh",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="VN14_GOAL_LA_BANG_BAO_NHIEU",
+        pattern=re.compile(
+            r"(?:^|(?<=[.?!;\n]\s))((?:Khoảng\s+cách|Góc|Thể\s+tích|Diện\s+tích|Độ\s+dài)\s+(?!.*\b(?:có\b[^.?!]*\bkhông|liệu)\b)[^.?!;\n]*?)\s+(?:là|bằng)\s+bao\s+nhiêu\s*\??(?=\s*(?:$|[.?!;\n]))",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl=lambda m: f"Tính {m.group(1)[0].lower()}{m.group(1)[1:]}.",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="GOAL_PHRASE",
+        evidence="canonicalize_metric_la_bang_bao_nhieu_to_tinh",
+    )
+    return cur, pos_map
+
+
+def _p2_closure_enabled() -> bool:
+    try:
+        from app.ai.local_slm_runtime import resolve_p2_closure_enabled
+        return bool(resolve_p2_closure_enabled())
+    except Exception:
+        return str(os.getenv("LOCAL_SLM_P2_CLOSURE", "1")).strip().lower() not in ("0", "false", "no", "off")
+
+
+def _apply_phase2_p2_surface_closure(
+    cur: str,
+    *,
+    norm0: str,
+    pos_map: list[int],
+    steps: list[VerifiedNormalizationStep],
+) -> tuple[str, list[int]]:
+    """Phase 2 (`LOCAL_SLM_P2_CLOSURE=1`) general lossless surface closure (`v4` only).
+
+    Fixes residual phrasing, redundant entailed descriptions, interrogative goal tails,
+    goal-first `biết` splits, and unambiguous base-vertex orthogonal projections.
+    """
+    unique_solid = _has_unique_declared_solid(cur)
+    base_lbl = _implicit_solid_base_in_sentence(cur, use_v2=True) if unique_solid else None
+
+    # 1. Clean interrogative metric questions & trailing "là/bằng bao nhiêu?" after Tính/Tìm/Xác định
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P2_STRIP_GOAL_BAO_NHIEU_TAIL",
+        pattern=re.compile(
+            r"\b((?:Tính|Tìm|Xác\s+định)\s+(?:thể\s+tích|diện\s+tích|khoảng\s+cách|góc|số\s+đo\s+góc|độ\s+dài|tỉ\s+số)\b[^.?!=]*?)\s+(?:là|bằng)\s+bao\s+nhiêu(?:\s+độ)?\s*\??(?=\s*(?:$|[.?!;\n]))",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl=r"\1.",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="GOAL_MARKER",
+        evidence="strip_redundant_bao_nhieu_after_imperative_goal",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P2_BARE_METRIC_BAO_NHIEU_TO_TINH",
+        pattern=re.compile(
+            r"(?:^|(?<=[.?!;\n]\s))((?:Khoảng\s+cách|Góc|Số\s+đo\s+góc|Thể\s+tích|Diện\s+tích|Độ\s+dài|Tỉ\s+số)\s+(?!.*\b(?:có\b[^.?!]*\bkhông|liệu|phải\s+không)\b)[^.?!;\n]*?)\s+(?:là|bằng)\s+bao\s+nhiêu(?:\s+độ)?\s*\??(?=\s*(?:$|[.?!;\n]))",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl=lambda m: f"Tính {m.group(1)[0].lower()}{m.group(1)[1:]}.",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="GOAL_MARKER",
+        evidence="canonicalize_bare_interrogative_metric_to_tinh",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P2_TINH_QUESTION_MARK_TO_DOT",
+        pattern=re.compile(
+            r"\b((?:Tính|Tìm|Xác\s+định)\s+(?:thể\s+tích|diện\s+tích|khoảng\s+cách|góc|số\s+đo\s+góc|độ\s+dài|tỉ\s+số)\b[^.?!]*?)\s*\?",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl=r"\1.",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="GOAL_MARKER",
+        evidence="normalize_imperative_goal_question_mark_to_period",
+    )
+
+    # 2. Split unambiguous goal-first "Tính <metric solid ...> biết <premises>."
+    def _repl_goal_first_biet(m: re.Match[str]) -> str:
+        verb = m.group("verb")
+        gbody = m.group("gbody").strip()
+        solid_phrase = m.group("solid").strip()
+        prem = m.group("prem").strip()
+        prem = re.sub(
+            r"\bcạnh\s+đáy\s+([A-Z][0-9']*'?[A-Z][0-9']*'?)\s*=\s*([^\s,.;]+)\s*(?:,?\s*(?:và|còn)\s+cạnh\s+bên\s+|\s*,\s*|\s+và\s+|\s+còn\s+)",
+            r"\1 = \2, ",
+            prem,
+            flags=re.IGNORECASE | re.UNICODE,
+        )
+        prem = re.sub(r"\bcạnh\s+(?:bên|đáy)\s+(?=[A-Z][0-9']*'?[A-Z][0-9']*'?\s*=)", "", prem, flags=re.IGNORECASE | re.UNICODE)
+        return f"Cho {solid_phrase} có {prem}. {verb[0].upper()}{verb[1:]} {gbody}."
+
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P2_SPLIT_GOAL_FIRST_BIET",
+        pattern=re.compile(
+            r"^(?:Hãy\s+)?(?P<verb>Tính|Tìm|Xác\s+định)\s+(?P<gbody>(?:thể\s+tích|diện\s+tích|khoảng\s+cách|góc|độ\s+dài)\s+[^.?!;]*?(?P<solid>(?:(?:hình|khối)\s+)?(?:chóp(?:\s+(?:tam\s+giác|tứ\s+giác))?(?:\s+đều)?|lăng\s+trụ(?:\s+(?:đứng|đều|xiên))?|hộp(?:\s+chữ\s+nhật)?|lập\s+phương|tứ\s+diện(?:\s+đều)?)\s+[A-Z0-9'.]+)(?:\s*[^.?!;]*?))\s*,?\s+biết(?:\s+rằng)?\s+(?P<prem>[^.?!]+?)[.?!]?\s*$",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl=_repl_goal_first_biet,
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="CLAUSE_BOUNDARY",
+        evidence="split_goal_first_biet_into_premises_then_goal",
+    )
+
+    # 3. Surface canonicalizations (`mặt phẳng đáy (X)`, `Lấy P là`, `đường cao EF = 5` before `EF vuông góc`)
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P2_MAT_PHANG_DAY_PAREN",
+        pattern=re.compile(r"\bmặt\s+phẳng\s+đáy\s+(?=\(\s*(?:[A-Z][0-9]*'*){3,6}\s*\))", re.IGNORECASE | re.UNICODE),
+        repl="mặt phẳng ",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="LOCAL_CLAUSE",
+        evidence="strip_day_from_mat_phang_day_before_parenthesized_base",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P2_LAY_POINT_TO_GOI",
+        pattern=re.compile(r"\bLấy\s+([A-Z][0-9']*'?)\s+là\s+(trung\s+điểm|trọng\s+tâm|tâm|hình\s+chiếu|điểm)\b", re.UNICODE),
+        repl=r"Gọi \1 là \2",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="AUXILIARY_POINT",
+        evidence="canonicalize_lay_point_la_to_goi_point_la",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P2_DUONG_CAO_SEG_EQ_WITH_PERP",
+        pattern=re.compile(
+            r"\b(?:đường|chiều)\s+cao\s+([A-Z][0-9']*'?[A-Z][0-9']*'?)\s*=\s*([^\s,.;:!?]+)(?=\s*(?:,|và)\s*\1\s*(?:vuông\s+góc|⊥))",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl=r"\1 = \2",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="LOCAL_CLAUSE",
+        evidence="strip_duong_cao_filler_when_explicit_named_segment_has_perp",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P2_SPLIT_PROJ_DONG_THOI",
+        pattern=re.compile(
+            r"(\b(?:Biết\s+)?[Hh]ình\s+chiếu(?:\s+vuông\s+góc)?\s+của\s+(?:(?:đỉnh|điểm)\s+)?[A-Z][0-9]*'?\s+lên\s+[^.?!;]+?\s+(?:là|trùng\s+với)\s+[^,.;?!]+)\s*,\s*đồng\s+thời\s+(?=góc\s+giữa|(?:độ\s+dài\s+)?[A-Z][0-9']*'?[A-Z][0-9']*'?\s*=)",
+            re.UNICODE,
+        ),
+        repl=r"\1. ",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="CLAUSE_BOUNDARY",
+        evidence="split_compound_projection_and_concurrent_metric_clause",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P2_REG_SHAPE_VOI_SEG_EQ",
+        pattern=re.compile(
+            r"\b((?:tam\s+giác\s+đều|hình\s+vuông|hình\s+thoi)(?:\s+[A-Z0-9']{3,6})?)\s+với\s+(?=(?:[A-Z][0-9']*'?){2}\s*=)",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl=r"\1, ",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="LOCAL_CLAUSE",
+        evidence="separate_shape_noun_from_named_edge_assignment_with_voi",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P2_STRIP_LEADING_BIET_HINH_CHIEU",
+        pattern=re.compile(
+            r"(?:^|(?<=[.?!;\n]\s))Biết\s+hình\s+chiếu\b",
+            re.UNICODE,
+        ),
+        repl="Hình chiếu",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="AUXILIARY_POINT",
+        evidence="strip_non_binding_biet_before_orthogonal_projection_clause",
+    )
+
+    # Recompute base_lbl after split_goal_first
+    unique_solid = _has_unique_declared_solid(cur)
+    base_lbl = _implicit_solid_base_in_sentence(cur, use_v2=True) if unique_solid else None
+
+    if unique_solid and base_lbl:
+        base_pts = re.findall(r"[A-Z][0-9]*'?", base_lbl)
+
+        def _repl_proj_vertex(m: re.Match[str]) -> str:
+            src_p = m.group("src")
+            img_p = m.group("img")
+            if img_p in base_pts and src_p not in base_pts:
+                return f"{src_p}{img_p} vuông góc với ({base_lbl})"
+            return m.group(0)
+
+        cur, pos_map = _apply_safe_sub(
+            cur, norm0=norm0, pos_map=pos_map,
+            rule_id="P2_PROJ_ON_BASE_VERTEX_TO_PERP",
+            pattern=re.compile(
+                rf"\b(?:Biết\s+)?[Hh]ình\s+chiếu(?:\s+vuông\s+góc)?\s+của\s+(?:(?:đỉnh|điểm)\s+)?(?P<src>[A-Z][0-9']*'?)\s+(?:lên|xuống|trên)\s+(?:mặt\s+phẳng\s+)?(?:đáy|\({re.escape(base_lbl)}\))\s+(?:là|trùng\s+với)\s+(?:điểm\s+)?(?P<img>[A-Z][0-9']*'?)(?![\w'])",
+                re.UNICODE,
+            ),
+            repl=_repl_proj_vertex,
+            steps=steps,
+            skip_if_cond_or_neg=True,
+            scope="SOLID_BASE",
+            evidence="orthogonal_projection_of_apex_onto_declared_base_vertex_equals_perpendicular_edge",
+        )
+
+    # 4. Redundant entailed geometric restatements under unique declared solid
+    if unique_solid:
+        if base_lbl:
+            cur, pos_map = _apply_safe_sub(
+                cur, norm0=norm0, pos_map=pos_map,
+                rule_id="P2_ENTAILED_PRISM_LAT_RECT",
+                pattern=re.compile(
+                    r"\bcó\s+các\s+mặt\s+bên\s+là\s+hình\s+chữ\s+nhật\s*,\s*hai\s+đáy(?:\s+(?:[A-Z][0-9']*'?){3,6})?\s+là\s+(tam\s+giác\s+đều|hình\s+vuông|hình\s+chữ\s+nhật)\s+bằng\s+nhau\s*(?:với\s+|,\s*)",
+                    re.IGNORECASE | re.UNICODE,
+                ),
+                repl=lambda m: f"có đáy {base_lbl} là {m.group(1)}, ",
+                steps=steps,
+                skip_if_cond_or_neg=True,
+                scope="ENTAILED_REDUNDANT",
+                evidence="simplify_entailed_right_prism_lateral_rects_with_resolved_base_label",
+            )
+        cur, pos_map = _apply_safe_sub(
+            cur, norm0=norm0, pos_map=pos_map,
+            rule_id="P2_CUBE_REDUNDANT_FILLER",
+            pattern=re.compile(
+                r"(?<=\S)\s*(?:,\s*)?các\s+mặt\s+đều\s+là\s+hình\s+vuông\s+và\s+các\s+cạnh\s+bên(?:\s+[A-Z0-9']{2,4}(?:\s*,\s*[A-Z0-9']{2,4})*)?\s+vuông\s+góc\s+với\s+(?:mặt\s+)?(?:phẳng\s+)?(?:đáy\s*)?(?:\([A-Z0-9']+\))?(?=\s*[.,;?!])",
+                re.IGNORECASE | re.UNICODE,
+            ),
+            repl="",
+            steps=steps,
+            skip_if_cond_or_neg=True,
+            scope="ENTAILED_REDUNDANT",
+            evidence="drop_entailed_cube_square_faces_and_lateral_perp_with_day_paren",
+        )
+        cur, pos_map = _apply_safe_sub(
+            cur, norm0=norm0, pos_map=pos_map,
+            rule_id="P2_BOX_PARALLEL_BASES",
+            pattern=re.compile(
+                r",?\s*mặt\s+đáy\s+trên\s+song\s+song\s+với\s+mặt\s+(?:đáy|phẳng\s*\([A-Z0-9']+\))\s+dưới(?=\s+(?:và|,)|[.,;?!])",
+                re.IGNORECASE | re.UNICODE,
+            ),
+            repl="",
+            steps=steps,
+            skip_if_cond_or_neg=True,
+            scope="ENTAILED_REDUNDANT",
+            evidence="drop_entailed_box_parallel_bases_after_vn07",
+        )
+        if re.search(r"lăng\s+trụ\s+đứng|hộp\s+chữ\s+nhật|lập\s+phương", cur, re.IGNORECASE | re.UNICODE):
+            cur, pos_map = _apply_safe_sub(
+                cur, norm0=norm0, pos_map=pos_map,
+                rule_id="P2_RIGHT_PRISM_LAT_FACE_PERP",
+                pattern=re.compile(
+                    r"\b([Mm]ặt\s+bên\s+(?:[A-Z][0-9']*'?){4}\s+là\s+hình\s+(?:vuông|chữ\s+nhật))\s+và\s+(?:nằm\s+trong\s+mặt\s+phẳng\s+)?vuông\s+góc\s+với\s+(?:mặt\s+phẳng\s+)?(?:đáy(?:\s+[A-Z0-9']+)?|\([A-Z0-9']+\))(?:\s*\([A-Z0-9']+\))?",
+                    re.UNICODE,
+                ),
+                repl=r"\1",
+                steps=steps,
+                skip_if_cond_or_neg=True,
+                scope="ENTAILED_REDUNDANT",
+                evidence="right_prism_lateral_face_is_inherently_perpendicular_to_base",
+            )
+        cur, pos_map = _apply_safe_sub(
+            cur, norm0=norm0, pos_map=pos_map,
+            rule_id="P2_REG_PYR_DUPLICATE_PREP",
+            pattern=re.compile(
+                r"\b(có\s+cạnh\s+đáy\s+bằng\s+[^\s,.;]+),\s*có\s+([A-Z][0-9']*'?[A-Z][0-9']*'?\s*=\s*[^\s,.;]+)",
+                re.IGNORECASE | re.UNICODE,
+            ),
+            repl=r"\1 và \2",
+            steps=steps,
+            skip_if_cond_or_neg=True,
+            scope="ENTAILED_REDUNDANT",
+            evidence="merge_duplicate_co_clause_in_regular_pyramid",
+        )
+
+    # 5. Clean punctuation & capitalize sentence starts after `. `
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P2_CAP_SENTENCE_START",
+        pattern=re.compile(r"(?<=\.\s)([a-zà-ỹđ][a-zà-ỹđ]+)", re.UNICODE),
+        repl=lambda m: f"{m.group(1)[0].upper()}{m.group(1)[1:]}",
+        steps=steps,
+        scope="TYPOGRAPHY",
+        evidence="capitalize_lowercase_sentence_start_after_period",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="VN06_CLEAN_DOUBLE_PUNCT",
+        pattern=re.compile(r"\.\s*\.|,\s*\."),
+        repl=".",
+        steps=steps,
+        scope="TYPOGRAPHY",
+        evidence="deduplicate_sentence_period",
     )
     return cur, pos_map
 
@@ -1598,7 +2345,7 @@ def _apply_v3_post_closure(
             cur, norm0=norm0, pos_map=pos_map,
             rule_id="VN07_IMPLICIT_MAT_DAY_GOAL",
             pattern=re.compile(
-                r"((?i:\b(?:và|với|tạo\s+với)\s+))(?i:mặt\s+đáy|đáy)\b(?!\s*\(?[A-Z])",
+                r"((?i:\b(?:và|với|tạo\s+với)\s+))(?i:mặt\s+đáy|đáy)\b(?!\s*(?:lớn|nhỏ|của|là|nếu|\(?[A-Z]))",
                 re.UNICODE,
             ),
             repl=rf"\1mặt phẳng ({base_lbl})",
@@ -2061,6 +2808,151 @@ def _apply_v4_p13_surface_closure(
     """v4-only surface closure (run `production-runtime-default-cutover`, Phase C). Every rewrite is a paraphrase into a
     form the deterministic parser already reads; facts are never added: the base label must be the unique declared
     solid's own base, compact distances keep their two operands, and conditional / negated sentences are skipped."""
+    # Existential textbook opener ("Giả sử ta có khối chóp T.KLMN...") — strictly NOT a hypothetical relation condition!
+    steps_before_ex = len(steps)
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="VN20_EXISTENTIAL_OPENER",
+        pattern=re.compile(
+            r"^\s*Giả\s+sử\s+(?:ta\s+)?có\s+(?:một\s+)?(hình|khối)\s+(chóp|tứ\s+diện|lăng\s+trụ|lập\s+phương|hộp|nón|trụ|cầu)\b",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl=lambda m: f"Cho {m.group(1).lower()} {m.group(2).lower()}",
+        steps=steps,
+        count=1,
+        skip_if_cond_or_neg=False,
+        scope="SOLID_DECLARATION",
+        evidence="existential_textbook_opener_to_cho",
+    )
+    if len(steps) > steps_before_ex:
+        cur, pos_map = _apply_safe_sub(
+            cur, norm0=norm0, pos_map=pos_map,
+            rule_id="VN20_KHI_DO_ASK",
+            pattern=re.compile(
+                r"(?:(?<=^)|(?<=[.!?]\s))Khi\s+đó\s*,?\s+(?=(?:hãy\s+)?(?:tính|tìm|xác\s+định|dựng)\b)",
+                re.IGNORECASE | re.UNICODE,
+            ),
+            repl="Hãy ",
+            steps=steps,
+            skip_if_cond_or_neg=False,
+            scope="GOAL_MARKER",
+            evidence="existential_followed_by_khi_do_goal_verb",
+        )
+    # Benign similarity/scale meta-note ("Không cần cho/biết/cung cấp độ dài cạnh/kích thước cạnh, hãy xác định...")
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="VN20_META_NO_NUMERIC_LENGTH",
+        pattern=re.compile(
+            r"(?:(?<=^)|(?<=[.!?]\s))(?:Không|Chưa)\s+cần\s+(?:cho|biết|cung\s+cấp|nêu|ghi)(?:\s+thêm)?\s+"
+            r"(?:độ\s+dài(?:\s+(?:các\s+)?cạnh)?|kích\s+thước(?:\s+(?:các\s+)?cạnh|\s+hình)?)\s*(?:,\s*|\.\s+)"
+            r"(?=(?:hãy\s+)?(?:tính|tìm|xác\s+định|dựng|vẽ)\b)",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl="",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="GOAL_MARKER",
+        evidence="strip_benign_no_numeric_length_meta_note",
+    )
+    # B3 projection operand phrasing: "lên cạnh SB" -> "lên đường thẳng SB" (line projection source-gate alignment)
+    pt = r"[A-Z][0-9]*'*"
+    seg = rf"(?:{pt}){{2}}"
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="VN20_PROJECTION_CANH_TO_LINE",
+        pattern=re.compile(
+            rf"(hình\s+chiếu(?:\s+vuông\s+góc)?\s+của\s+(?:(?:điểm|đỉnh)\s+)?{pt}\s+(?:lên|trên)\s+)cạnh\s+(?={seg}(?![\w']))",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl=lambda m: f"{m.group(1)}đường thẳng ",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="LOCAL_CLAUSE",
+        evidence="projection_onto_edge_to_line",
+    )
+    # B3 midpoint equivalence WITH strict non-equivalence guard:
+    # ONLY rewrite when BOTH explicit on-segment/between AND equal distances to endpoints co-occur!
+    # NEVER rewrites bare "SM = MA" without collinearity/on-segment.
+    def _mid_equiv_repl(m: re.Match[str]) -> str:
+        a_pt, b_pt, mid_pt = m.group("a"), m.group("b"), m.group("m")
+        e1_pts = re.findall(pt, m.group("e1"))
+        e2_pts = re.findall(pt, m.group("e2"))
+        b1, b2 = m.group("b1"), m.group("b2")
+        if b1 and b2 and {b1, b2} != {a_pt, b_pt}:
+            return m.group(0)
+        if len(e1_pts) == 2 and len(e2_pts) == 2 and {frozenset(e1_pts), frozenset(e2_pts)} == {frozenset((mid_pt, a_pt)), frozenset((mid_pt, b_pt))}:
+            return f"Gọi {mid_pt} là trung điểm của đoạn thẳng {a_pt}{b_pt}"
+        return m.group(0)
+
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="VN20_MIDPOINT_BETWEEN_EQUIDISTANT",
+        pattern=re.compile(
+            rf"\b[Tt]rên\s+đoạn(?:\s+thẳng)?\s+(?P<a>{pt})(?P<b>{pt})\s+lấy\s+(?:điểm\s+)?(?P<m>{pt})\s+"
+            rf"(?:nằm\s+giữa\s+(?P<b1>{pt})\s+và\s+(?P<b2>{pt})\s+)?sao\s+cho\s+(?P<e1>{seg})\s*=\s*(?P<e2>{seg})(?![\w'])",
+            re.UNICODE,
+        ),
+        repl=_mid_equiv_repl,
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="LOCAL_CLAUSE",
+        evidence="on_segment_and_equidistant_implies_midpoint",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="VN20_MIDPOINT_BETWEEN_EQUIDISTANT",
+        pattern=re.compile(
+            rf"\b(?:[Gg]ọi\s+)?(?P<m>{pt})\s+là\s+điểm\s+(?:nằm\s+trên|thuộc)\s+đoạn(?:\s+thẳng)?\s+(?P<a>{pt})(?P<b>{pt})\s+"
+            rf"(?:nằm\s+giữa\s+(?P<b1>{pt})\s+và\s+(?P<b2>{pt})\s+)?sao\s+cho\s+(?P<e1>{seg})\s*=\s*(?P<e2>{seg})(?![\w'])",
+            re.UNICODE,
+        ),
+        repl=_mid_equiv_repl,
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="LOCAL_CLAUSE",
+        evidence="point_on_segment_and_equidistant_implies_midpoint",
+    )
+    # Avoid spurious conditional marker "khi" inside "thiết diện [của khối ...] khi cắt [khối] bởi mặt phẳng (...)"
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="VN20_SECTION_KHI_CAT",
+        pattern=re.compile(
+            r"(thiết\s+diện|mặt\s+cắt)((?:\s+của\s+(?:hình|khối)[^,.;?!]{0,36})?)\s+khi\s+cắt(?:\s+(?:hình|khối)(?:\s+đó)?)?\s+(?=bởi\s+(?:mặt\s+phẳng|mp)\b)",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl=r"\1\2 cắt ",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="GOAL_MARKER",
+        evidence="strip_redundant_khi_in_section_cut_phrase",
+    )
+    # Separate "đáy <poly> là <central_poly> [có] cạnh [bằng] <side>, tâm <P>" into two clauses ONLY for centrally symmetric polygons
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="VN21_BASE_SIDE_BEFORE_CENTER",
+        pattern=re.compile(
+            rf"(?P<head>đáy\s+(?P<v>(?:{pt}){{3,6}})\s+là\s+(?P<shape>hình\s+vuông|hình\s+chữ\s+nhật|hình\s+thoi|hình\s+bình\s+hành|tam\s+giác\s+đều)\s+(?:có\s+)?cạnh\s+(?:bằng\s+)?(?P<side>[^\s,.;!?()]+))\s*,\s*(?:có\s+)?tâm\s+(?:là\s+)?(?P<ctr>{pt})(?![\w'])",
+            re.UNICODE,
+        ),
+        repl=lambda m: f"{m.group('head')}. Gọi {m.group('ctr')} là tâm của {m.group('shape')} {m.group('v')}",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="BASE_POLYGON",
+        evidence="split_base_side_and_centrally_symmetric_polygon_center",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="VN21_DIST_XUONG_TO_DEN",
+        pattern=re.compile(
+            rf"(khoảng\s+cách\s+(?:từ\s+)?(?:(?:điểm|đỉnh)\s+)?{pt}\s+)xuống(\s+(?:(?:mặt\s+phẳng|mp|đường\s+thẳng|cạnh)\s+)?\(?[A-Z])",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl=r"\1đến\2",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="GOAL_MARKER",
+        evidence="distance_point_plane_xuong_synonym_of_den",
+    )
     # "hộp chữ nhật ABCD.A'B'C'D'" without "hình/khối" (the parser declares only "hình|khối hộp chữ nhật").
     cur, pos_map = _apply_safe_sub(
         cur, norm0=norm0, pos_map=pos_map,
@@ -2261,6 +3153,753 @@ def _find_typo_flags(norm0: str, *, use_v2: bool) -> list[dict[str, Any]]:
     return ambiguity_flags
 
 
+def _p3_expansion_enabled() -> bool:
+    try:
+        from app.ai.local_slm_runtime import resolve_p3_expansion_enabled
+
+        return bool(resolve_p3_expansion_enabled())
+    except Exception:
+        return str(os.getenv("LOCAL_SLM_P3_EXPANSION", "1")).strip().lower() not in ("0", "false", "no", "off")
+
+
+def _apply_phase3_p3_surface_closure(
+    cur: str,
+    *,
+    norm0: str,
+    pos_map: list[int],
+    steps: list[VerifiedNormalizationStep],
+) -> tuple[str, list[int]]:
+    """Phase 3 (`LOCAL_SLM_P3_EXPANSION=1`) compositional Vietnamese surface canonicalization (`v4` only).
+
+    Strictly preserves negation/conditional polarity, entity/point labels, and scalar quantities.
+    """
+    _NOT_SENT_END = r"(?:(?!\.\s)[^?!])"
+
+    # 1. Strip benign pedagogical task wrapper and accidental double commas
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P3_PEDAGOGICAL_PREFIX",
+        pattern=re.compile(
+            r"^\s*(?:Trong\s+bài\s+thực\s+hành\s+sau|Xét\s+bài\s+toán\s+sau)\s*:\s*",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl="",
+        steps=steps,
+        count=1,
+        skip_if_cond_or_neg=True,
+        scope="DISCOURSE",
+        evidence="strip_benign_pedagogical_prefix",
+    )
+
+    # 1b. Goal-first reordering MUST run BEFORE comma/sentence splitting (note `(?!\.\s)` preserves `N.BCDF` dots)
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P3_GOAL_FIRST_DOI_VOI",
+        pattern=re.compile(
+            rf"^\s*((?:Hãy\s+)?(?:Tính|Tìm|Xác\s+định)\s+{_NOT_SENT_END}+?)\s+(?:đối\s+với|trong)\s+((?:(?:hình|khối)\s+)?(?:chóp|lăng\s+trụ|hộp|tứ\s+diện|lập\s+phương){_NOT_SENT_END}*?\bcó\b{_NOT_SENT_END}+?)\s*[.?!]?\s*$",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl=r"Cho \2. \1.",
+        steps=steps,
+        count=1,
+        skip_if_cond_or_neg=True,
+        scope="CLAUSE_REORDER",
+        evidence="reorder_goal_first_doi_voi_solid",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P3_GOAL_FIRST_BIET",
+        pattern=re.compile(
+            rf"^\s*((?:Hãy\s+)?(?:Tính|Tìm|Xác\s+định)\s+{_NOT_SENT_END}+?)\s*,\s*biết\s+([A-Z][A-Za-z0-9'.]+\s+là\s+(?:hình|khối)\s+{_NOT_SENT_END}+?)\s*[.?!]?\s*$",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl=r"Cho \2. \1.",
+        steps=steps,
+        count=1,
+        skip_if_cond_or_neg=True,
+        scope="CLAUSE_REORDER",
+        evidence="reorder_goal_first_biet_solid",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P3_NOT_LA_SOLID_TYPE",
+        pattern=re.compile(
+            r"\bCho\s+([A-Z0-9']+\.[A-Z0-9']+)\s+là\s+((?:(?:hình|khối)\s+)?(?:lăng\s+trụ(?:\s+(?:đứng|đều|xiên))?|chóp(?:\s+(?:đều|tam\s+giác\s+đều|tứ\s+giác\s+đều))?|hộp(?:\s+chữ\s+nhật)?|lập\s+phương))\b",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl=r"Cho \2 \1",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="SOLID_OPENER",
+        evidence="canonicalize_solid_type_before_notation",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P3_BARE_REG_TET_VOL_BANG_MAY",
+        pattern=re.compile(
+            r"^\s*(?:thể\s+tích(?:\s+của)?\s+)?((?:khối|hình)\s+tứ\s+diện\s+đều\s+[A-Z0-9']+)\s+(có\s+[^?]+?)\s+bằng\s+(?:mấy|bao\s+nhiêu)\s*\??\s*$",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl=r"Cho \1 \2. Tính thể tích \1.",
+        steps=steps,
+        count=1,
+        skip_if_cond_or_neg=True,
+        scope="CLAUSE_REORDER",
+        evidence="canonicalize_bare_regular_tetrahedron_volume_question",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P3_QUESTION_TRONG_SOLID",
+        pattern=re.compile(
+            rf"^\s*((?:Khoảng\s+cách|Góc|Thể\s+tích|Diện\s+tích|Độ\s+dài){_NOT_SENT_END}+?)\s+trong\s+((?:hình|khối)\s+(?:chóp|lăng\s+trụ|hộp|tứ\s+diện|lập\s+phương)[^?]+?)\s+(?:là|bằng)\s+(?:bao\s+nhiêu|mấy)\s*\??\s*$",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl=lambda m: f"Cho {m.group(2)}. Tính {m.group(1)[0].lower()}{m.group(1)[1:]}.",
+        steps=steps,
+        count=1,
+        skip_if_cond_or_neg=True,
+        scope="CLAUSE_REORDER",
+        evidence="reorder_question_in_solid_to_cho_tinh",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P3_DAT_LAM_DAY_DUNG",
+        pattern=re.compile(
+            r"\bđặt\s+(hình\s+(?:thoi|vuông|chữ\s+nhật|bình\s+hành|thang)|tam\s+giác(?:\s+(?:đều|vuông(?:\s+cân)?|cân))?)\s+([A-Z0-9']+)\s+([^,]+?)\s+làm\s+đáy\s+cho\s+((?:hình|khối)\s+(?:chóp|lăng\s+trụ)[^,;]*?)\s*,\s*dựng\s+",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl=r"Cho \4 có đáy \2 là \1 \3. ",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="SOLID_BASE",
+        evidence="dat_base_lam_day_cho_solid_dung",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P3_MOT_HOP_DUNG_VOI",
+        pattern=re.compile(
+            r"^\s*Một\s+((?:hình|khối)\s+hộp\s+chữ\s+nhật\s+[^,;]+?)\s+được\s+dựng\s+với\b",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl=r"Cho \1 có",
+        steps=steps,
+        count=1,
+        skip_if_cond_or_neg=True,
+        scope="SOLID_OPENER",
+        evidence="canonicalize_box_construction_opener",
+    )
+
+    # 2. Safe lexical equivalences (never alters negations/conditionals/roles)
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P3_THANG_GOC_SYNON",
+        pattern=re.compile(r"\bthẳng\s+góc\b", re.IGNORECASE | re.UNICODE),
+        repl="vuông góc",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="LOCAL_LEXICAL",
+        evidence="thang_goc_synonym_vuong_goc",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P3_GOAL_DUONG_CHEO_LEN",
+        pattern=re.compile(
+            r"((?:Tính|Tìm|Xác\s+định)\s+(?:độ\s+dài\s+)?)\bđường\s+chéo\s+([A-Z][0-9]*'?[A-Z][0-9]*'?)",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl=r"\1đoạn thẳng \2",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="GOAL_MARKER",
+        evidence="diagonal_length_goal_equals_segment_length",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P3_PROJECTION_DINH_SRC",
+        pattern=re.compile(
+            r"(hình\s+chiếu(?:\s+vuông\s+góc)?\s+của\s+)đỉnh\s+([A-Z][0-9]*'?)",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl=r"\1\2",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="LOCAL_LEXICAL",
+        evidence="drop_dinh_before_projection_source",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P4_DINH_CO_HINH_CHIEU",
+        pattern=re.compile(
+            r"\b[Đđ]ỉnh\s+(?P<src>[A-Z][0-9]*'?)\s+có\s+hình\s+chiếu(?:\s+vuông\s+góc)?\s+"
+            r"(?P<prep>lên|trên|xuống)\s+(?P<pl>(?:mặt\s+phẳng\s+)?\([^)]+\)|(?:mặt\s+phẳng\s+|mặt\s+)?đáy)\s+"
+            r"(?P<verb>là|trùng\s+với)\s+(?:(?:tâm|điểm)\s+)?(?P<img>[A-Z][0-9]*'?)(?![\w'])",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl=r"Hình chiếu vuông góc của \g<src> \g<prep> \g<pl> \g<verb> \g<img>",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="LOCAL_CLAUSE",
+        evidence="canonicalize_dinh_co_hinh_chieu_for_source_gate",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P3_PROJECTION_XUONG_LEN",
+        pattern=re.compile(
+            r"(hình\s+chiếu(?:\s+vuông\s+góc)?\s+của\s+[A-Z][0-9]*'?)\s+xuống\s+(?=(?:mặt\s+phẳng\s+)?\(|mặt\s+đáy|đáy)",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl=r"\1 lên ",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="LOCAL_LEXICAL",
+        evidence="normalize_orthogonal_projection_xuong_to_len",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P3_TRUNG_VOI_POINT",
+        pattern=re.compile(
+            r"(hình\s+chiếu\s+vuông\s+góc\s+[^.?!]{1,80}?)\b(?:trùng\s+với|là)\s+điểm\s+(?=[A-Z][0-9]*'*)",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl=r"\1là ",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="LOCAL_LEXICAL",
+        evidence="projection_coincides_with_point",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P3_TRUNG_VOI_PLAIN",
+        pattern=re.compile(
+            r"(hình\s+chiếu\s+vuông\s+góc\s+[^.?!]{1,80}?)\btrùng\s+với\s+(?=[A-Z][0-9]*'*)",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl=r"\1là ",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="LOCAL_LEXICAL",
+        evidence="projection_coincides_plain",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P3_DUONG_CHEO_INTERSECTION",
+        pattern=re.compile(
+            r"\bgiao\s+điểm\s+của\s+(?:hai\s+)?(?:đường\s+chéo|đường\s+thẳng)\s+([A-Z][0-9]*'?[A-Z][0-9]*'?)\s+và\s+(?:(?:đường\s+thẳng|đường\s+chéo)\s+)?([A-Z][0-9]*'?[A-Z][0-9]*'?)",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl=r"giao điểm của \1 và \2",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="LOCAL_LEXICAL",
+        evidence="intersection_clean_segment_operands_for_source_gate",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P3_LAY_INTERSECTION_CLEAN",
+        pattern=re.compile(r"\bLấy\s+([A-Z][0-9]*'?)\s+(?=là\s+giao\s+điểm\b)", re.UNICODE),
+        repl=r"Gọi \1 ",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="LOCAL_LEXICAL",
+        evidence="lay_to_goi_intersection",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P3_COMMA_GOI_SPLIT",
+        pattern=re.compile(r",\s*(?=Gọi\s+[A-Z][0-9]*'?\s+là\s+)", re.UNICODE),
+        repl=". ",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="CLAUSE_SPLIT",
+        evidence="split_comma_before_goi_definition",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P3_BIET_DIEM_MID",
+        pattern=re.compile(r"\bBiết\s+điểm\s+([A-Z][0-9]*'?)\s+là\b", re.IGNORECASE | re.UNICODE),
+        repl=r"Gọi \1 là",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="LOCAL_LEXICAL",
+        evidence="biet_diem_to_goi",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P3_SPLIT_COMMA_HEIGHT_PERP",
+        pattern=re.compile(
+            r",\s*(?:đường|chiều)\s+cao\s+([A-Z][0-9]*'?[A-Z][0-9]*'?)\s+(vuông\s+góc\b)",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl=r". \1 \2",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="CLAUSE_SPLIT",
+        evidence="split_height_segment_perpendicular",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P3_SPLIT_CON_MAT_BEN",
+        pattern=re.compile(r",\s*còn\s+(?=(?:mặt\s+bên|tam\s+giác)\b)", re.IGNORECASE | re.UNICODE),
+        repl=". ",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="CLAUSE_SPLIT",
+        evidence="split_con_lateral_face_clause",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P3_SPLIT_BIET_THEM",
+        pattern=re.compile(r"([A-Za-z0-9'()]+),\s*biết\s+thêm\s+(?=[A-Z])", re.IGNORECASE | re.UNICODE),
+        repl=r"\1. Biết ",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="CLAUSE_SPLIT",
+        evidence="split_biet_them_premise",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P3_REVERSED_MIDPOINT",
+        pattern=re.compile(
+            r"\btrung\s+điểm\s+(?:cạnh\s+|đoạn\s+)?([A-Z][0-9]*'?[A-Z][0-9]*'?)\s+là\s+(?:điểm\s+)?([A-Z][0-9]*'?)(?![\w'])",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl=r"gọi \2 là trung điểm cạnh \1",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="CLAUSE_REORDER",
+        evidence="canonical_reversed_midpoint",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P3_NHAN_LAM_DAY",
+        pattern=re.compile(
+            r"\bnhận\s+((?:hình\s+vuông|hình\s+chữ\s+nhật|hình\s+thoi|hình\s+bình\s+hành|hình\s+thang[^.;]*?|tam\s+giác[^.;]*?)\s+[A-Z0-9']+[^.;]*?)\s+làm\s+đáy\b",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl=r"có đáy \1",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="SOLID_BASE",
+        evidence="nhan_polygon_lam_day_to_co_day",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P3_TRONG_DO_TAM_GIAC_DAY",
+        pattern=re.compile(
+            r"(?:,\s*|\s+)trong\s+đó\s+tam\s+giác\s+đáy\s+([A-Z0-9']+)\s+vuông\s+(?:tại|ở)\s+([A-Z][0-9]*'*)",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl=r" có đáy \1 là tam giác vuông tại \2",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="SOLID_BASE",
+        evidence="trong_do_tam_giac_day_vuong",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P3_CHOP_COMMA_DAY",
+        pattern=re.compile(r"\b(chóp\s+[A-Z][A-Za-z0-9']*\.?[A-Z0-9']*)\s*,\s*(?=đáy\b)", re.IGNORECASE | re.UNICODE),
+        repl=r"\1 có ",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="SOLID_BASE",
+        evidence="restore_co_before_day",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P3_HAI_DAY_TO_DAY",
+        pattern=re.compile(r"\bcó\s+hai\s+đáy\s+([A-Z0-9']+)\s+là\b", re.IGNORECASE | re.UNICODE),
+        repl=r"có đáy \1 là",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="SOLID_BASE",
+        evidence="single_base_phrase_for_box",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P3_PERP_DAI_LEN",
+        pattern=re.compile(
+            r"([A-Z][0-9]*'?[A-Z][0-9]*'?)\s+(?:vuông\s+góc(?:\s+với)?|⊥)\s+((?:(?:mặt\s+phẳng|mp)\s+)?\([^)]+\)|(?:mặt\s+)?đáy)\s+(?:dài|và\s+có\s+độ\s+dài)\s+([^\s,.;!?]+)",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl=r"\1 vuông góc với \2. \1 = \3",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="EDGE_LENGTH_PERP",
+        evidence="split_perpendicular_edge_and_length",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P3_CHIEU_CAO_HOP_LA_SEG",
+        pattern=re.compile(
+            r"\b(?:chiều\s+cao\s+của\s+(?:hình|khối)\s+hộp(?:\s+chữ\s+nhật)?\s+là|độ\s+dài\s+cạnh\s+đứng)\s+([A-Z][0-9]*'?[A-Z][0-9]*'?)\s*=",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl=r"\1 =",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="LOCAL_LEXICAL",
+        evidence="canonicalize_box_height_edge_label",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P3_CHIEU_CAO_DAY_SEG",
+        pattern=re.compile(r"\bchiều\s+cao\s+đáy\s+([A-Z][0-9]*'?[A-Z][0-9]*'?)\s*=", re.IGNORECASE | re.UNICODE),
+        repl=r"\1 =",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="LOCAL_LEXICAL",
+        evidence="canonicalize_trapezoid_altitude_edge_label",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P3_CANH_BEN_THREE_EQ",
+        pattern=re.compile(
+            r"\b(?:ba|bốn|3|4)\s+cạnh\s+bên\s+[A-Z0-9']+(?:\s*,\s*[A-Z0-9']+)+\s+đều\s+bằng\s+nhau\s+và\s+(?:đều\s+)?bằng\s+([^\s,.;!?]+)",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl=r"các cạnh bên bằng \1",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="ALL_SOLID_EDGES",
+        evidence="canonicalize_named_lateral_edge_equal_list",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P3_GOC_TAO_BOI_VOI",
+        pattern=re.compile(
+            r"(?<=góc\s)tạo\s+bởi\s+([^.;?!]+?)\s+với\s+([^.;?!]+?)(?=\s+(?:và|với|,|\.)|\s*[.?]?\s*$)",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl=r"giữa \1 và \2",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="GOAL_MARKER",
+        evidence="canonicalize_tao_boi_voi_to_giua_va",
+    )
+
+    # 3. Context-verified Base Center / Centroid / Chained Equality & Safe Tautology Cleanups
+    solid_desc = _unique_solid_descriptor(cur)
+    if solid_desc is not None:
+        base_tok = _implicit_solid_base_in_sentence(cur) or ""
+        bverts = re.findall(r"[A-Z][0-9]*'*", base_tok)
+        low_cur = cur.lower()
+        if bverts:
+            bname_all = "".join(bverts)
+            cur, pos_map = _apply_safe_sub(
+                cur, norm0=norm0, pos_map=pos_map,
+                rule_id="P3_LEN_MAT_DAY_IMPLICIT",
+                pattern=re.compile(
+                    r"(hình\s+chiếu\s+vuông\s+góc\s+[^.?!]{1,60}?\blên\s+)(?:mặt\s+đáy|đáy)\b(?!(?-i:\s*\(?[A-Z]))",
+                    re.IGNORECASE | re.UNICODE,
+                ),
+                repl=rf"\1mặt phẳng ({bname_all})",
+                steps=steps,
+                skip_if_cond_or_neg=True,
+                scope="SOLID_BASE",
+                evidence="resolve_len_mat_day_to_explicit_base",
+            )
+            cur, pos_map = _apply_safe_sub(
+                cur, norm0=norm0, pos_map=pos_map,
+                rule_id="P3_PROJ_AND_EDGE_SPLIT",
+                pattern=re.compile(
+                    r"(hình\s+chiếu\s+vuông\s+góc\s+[^.?!]{1,80}?\blà\s+[A-Z][0-9]*'*)\s+và\s+(?:cạnh\s+bên\s+)?(?=[A-Z][0-9]*'?[A-Z][0-9]*'?\s*=)",
+                    re.IGNORECASE | re.UNICODE,
+                ),
+                repl=r"\1. Cạnh ",
+                steps=steps,
+                skip_if_cond_or_neg=True,
+                scope="CLAUSE_SPLIT",
+                evidence="split_projection_and_lateral_edge",
+            )
+        if len(bverts) == 4:
+            cur, pos_map = _apply_safe_sub(
+                cur, norm0=norm0, pos_map=pos_map,
+                rule_id="P3_RECT_SQUARE_CENTER_VOI",
+                pattern=re.compile(
+                    r"\b(hình\s+(?:chữ\s+nhật|vuông|thoi))\s+tâm\s+([A-Z][0-9]*'?)\s+với\s+([^.?!]+?)(?=\.)",
+                    re.IGNORECASE | re.UNICODE,
+                ),
+                repl=rf"\1 với \3. Gọi \2 là giao điểm của {bverts[0]}{bverts[2]} và {bverts[1]}{bverts[3]}",
+                steps=steps,
+                skip_if_cond_or_neg=True,
+                scope="CENTER_RESOLUTION",
+                evidence="quad_center_moved_to_clean_intersection_sentence",
+            )
+            cur, pos_map = _apply_safe_sub(
+                cur, norm0=norm0, pos_map=pos_map,
+                rule_id="P3_CONJ_CENTER_TAIL",
+                pattern=re.compile(
+                    r"\s+và\s+([A-Z][0-9]*'?)\s+là\s+tâm\s+hình\s+(?:vuông|chữ\s+nhật|thoi)\s+[A-Z0-9']+(?=\.)",
+                    re.IGNORECASE | re.UNICODE,
+                ),
+                repl=rf". Gọi \1 là giao điểm của {bverts[0]}{bverts[2]} và {bverts[1]}{bverts[3]}",
+                steps=steps,
+                skip_if_cond_or_neg=True,
+                scope="CENTER_RESOLUTION",
+                evidence="split_conjunctive_quad_center_clause",
+            )
+            cur, pos_map = _apply_safe_sub(
+                cur, norm0=norm0, pos_map=pos_map,
+                rule_id="P3_QUAD_CENTER_TO_DIAG",
+                pattern=re.compile(r",?\s*\btâm\s+(?:của\s+)?đáy\s+là\s+(?:điểm\s+)?([A-Z][0-9]*'?)(?![\w'])", re.IGNORECASE | re.UNICODE),
+                repl=rf". Gọi \1 là giao điểm của {bverts[0]}{bverts[2]} và {bverts[1]}{bverts[3]}",
+                steps=steps,
+                skip_if_cond_or_neg=True,
+                scope="CENTER_RESOLUTION",
+                evidence="quad_base_center_as_diagonal_intersection",
+            )
+            cur, pos_map = _apply_safe_sub(
+                cur, norm0=norm0, pos_map=pos_map,
+                rule_id="P3_PROJECTION_TAM_LABEL",
+                pattern=re.compile(r"(hình\s+chiếu\s+vuông\s+góc\s+[^.?!]{1,80}?\blà\s+)tâm\s+(?=[A-Z][0-9]*'*)", re.IGNORECASE | re.UNICODE),
+                repl=r"\1",
+                steps=steps,
+                skip_if_cond_or_neg=True,
+                scope="LOCAL_LEXICAL",
+                evidence="strip_tam_noun_before_named_center_point",
+            )
+            if re.search(r"\blà\s+hình\s+vuông\b", low_cur):
+                cur, pos_map = _apply_safe_sub(
+                    cur, norm0=norm0, pos_map=pos_map,
+                    rule_id="P3_ENTAILED_SQUARE_RIGHT_ANGLE",
+                    pattern=re.compile(rf",?\s*góc\s+vuông\s+tại\s+(?:{'|'.join(re.escape(v) for v in bverts)})\b", re.IGNORECASE | re.UNICODE),
+                    repl="",
+                    steps=steps,
+                    skip_if_cond_or_neg=True,
+                    scope="ENTAILED_REDUNDANT",
+                    evidence="square_already_implies_vertex_right_angles",
+                )
+        elif len(bverts) == 3:
+            bname = "".join(bverts)
+            cur, pos_map = _apply_safe_sub(
+                cur, norm0=norm0, pos_map=pos_map,
+                rule_id="P3_TRI_CENTROID_TO_CALL",
+                pattern=re.compile(r",?\s*\btrọng\s+tâm\s+đáy\s+là\s+(?:điểm\s+)?([A-Z][0-9]*'?)(?![\w'])", re.IGNORECASE | re.UNICODE),
+                repl=rf". Gọi \1 là trọng tâm tam giác {bname}",
+                steps=steps,
+                skip_if_cond_or_neg=True,
+                scope="CENTER_RESOLUTION",
+                evidence="triangle_base_centroid_resolution",
+            )
+
+        if re.search(r"\b(?:hình|khối)\s+lập\s+phương\b", low_cur):
+            cur, pos_map = _apply_safe_sub(
+                cur, norm0=norm0, pos_map=pos_map,
+                rule_id="P3_CUBE_ENTAILED_FACES",
+                pattern=re.compile(
+                    r",\s*sáu\s+mặt\s+đều\s+là\s+hình\s+vuông\s+bằng\s+nhau(?:\s+và\s+các\s+cạnh\s+bên\s+[^.?!]+)?",
+                    re.IGNORECASE | re.UNICODE,
+                ),
+                repl="",
+                steps=steps,
+                skip_if_cond_or_neg=True,
+                scope="ENTAILED_REDUNDANT",
+                evidence="cube_implies_six_equal_square_faces_and_vertical_edges",
+            )
+        if re.search(r"\b(?:hình|khối)\s+(?:lăng\s+trụ\s+đứng|hộp\s+chữ\s+nhật)\b", low_cur):
+            base_top_m = re.search(
+                r"\b([A-Z][0-9]*'?(?:[A-Z][0-9]*'?){2,5})\.([A-Z][0-9]*'?(?:[A-Z][0-9]*'?){2,5})(?![A-Z0-9'])",
+                solid_desc[1],
+            )
+            if base_top_m is not None:
+                b_not, t_not = base_top_m.group(1), base_top_m.group(2)
+                cur, pos_map = _apply_safe_sub(
+                    cur, norm0=norm0, pos_map=pos_map,
+                    rule_id="P4_PRISM_ENTAILED_PARALLEL_BASES",
+                    pattern=re.compile(
+                        rf"\s*,\s*hai\s+đáy\s+\((?:{re.escape(b_not)}|{re.escape(t_not)})\)\s+và\s+\((?:{re.escape(t_not)}|{re.escape(b_not)})\)\s+song\s+song(?:\s+với\s+nhau)?(?=\s*,|\s+và\b|\.)",
+                        re.IGNORECASE | re.UNICODE,
+                    ),
+                    repl="",
+                    steps=steps,
+                    skip_if_cond_or_neg=True,
+                    scope="ENTAILED_REDUNDANT",
+                    evidence="right_prism_opposite_bases_are_parallel_by_definition",
+                )
+                cur, pos_map = _apply_safe_sub(
+                    cur, norm0=norm0, pos_map=pos_map,
+                    rule_id="P4_RIGHT_PRISM_ENTAILED_LATERAL_PERP",
+                    pattern=re.compile(
+                        rf"\s*,\s*(?:tất\s+cả\s+)?(?:các\s+)?cạnh\s+bên(?:\s+đều)?\s+vuông\s+góc\s+với\s+(?:(?:mặt\s+phẳng\s+)?\({re.escape(b_not)}\)|(?:mặt\s+phẳng\s+|mặt\s+)?đáy)(?=\s*(?:,|\s+và\s+|\.))",
+                        re.IGNORECASE | re.UNICODE,
+                    ),
+                    repl="",
+                    steps=steps,
+                    skip_if_cond_or_neg=True,
+                    scope="ENTAILED_REDUNDANT",
+                    evidence="right_prism_lateral_edges_are_perpendicular_to_base",
+                )
+            cur, pos_map = _apply_safe_sub(
+                cur, norm0=norm0, pos_map=pos_map,
+                rule_id="P3_PRISM_TWO_BASES_EQUAL_TRI",
+                pattern=re.compile(
+                    r"hai\s+đáy\s+([A-Z0-9']+)\s+và\s+[A-Z0-9']+\s+là\s+hai\s+tam\s+giác\s+đều\s+bằng\s+nhau\s+(?:cạnh\s+)?([A-Z0-9']+\s*=\s*[^\s,.;!?]+)\s*(?:,\s*các\s+mặt\s+bên\s+đều\s+là\s+hình\s+chữ\s+nhật)?",
+                    re.IGNORECASE | re.UNICODE,
+                ),
+                repl=r"đáy \1 là tam giác đều có \2",
+                steps=steps,
+                skip_if_cond_or_neg=True,
+                scope="ENTAILED_REDUNDANT",
+                evidence="right_prism_two_congruent_equilateral_bases",
+            )
+            cur, pos_map = _apply_safe_sub(
+                cur, norm0=norm0, pos_map=pos_map,
+                rule_id="P3_BOX_ENTAILED_LATERAL_EDGES",
+                pattern=re.compile(
+                    r"(?:^|(?<=[.!?]\s))Biết\s+(?:bốn|4)\s+cạnh\s+bên\s+[A-Z0-9']+(?:\s*,\s*[A-Z0-9']+)+\s+đều\s+bằng\s+nhau\s+và\s+vuông\s+góc\s+với\s+(?:mặt\s+phẳng\s+)?(?:\([^)]+\)|(?:mặt\s+)?đáy)\s*\.",
+                    re.IGNORECASE | re.UNICODE,
+                ),
+                repl="",
+                steps=steps,
+                skip_if_cond_or_neg=True,
+                scope="ENTAILED_REDUNDANT",
+                evidence="rectangular_box_implies_equal_vertical_lateral_edges",
+            )
+
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P3_REGULAR_PYR_LATERAL_EQ_CHAIN",
+        pattern=re.compile(
+            r",?\s*(?:đồng\s+thời\s+)?các\s+cạnh\s+bên\s+[A-Z0-9']+(?:\s*=\s*[A-Z0-9']+)+\s+và\s+có\s+([A-Z][0-9]*'?[A-Z][0-9]*'?\s*=\s*[^\s,.;!?]+)",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl=r". Cạnh bên \1",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="ENTAILED_REDUNDANT",
+        evidence="regular_pyramid_lateral_edges_chain_with_explicit_side",
+    )
+
+    def _expand_chain_eq(m: re.Match[str]) -> str:
+        chain = m.group(1)
+        val = m.group(2)
+        segs = [s.strip() for s in chain.split("=") if s.strip()]
+        if not segs or not all(re.fullmatch(r"[A-Z][0-9]*'?[A-Z][0-9]*'?", s) for s in segs):
+            return m.group(0)
+        return ", ".join(f"{s} = {val}" for s in segs[:2])
+
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P3_EXPAND_CHAIN_EQUALITY",
+        pattern=re.compile(
+            r"\b((?:[A-Z][0-9]*'?[A-Z][0-9]*'?\s*=\s*)+[A-Z][0-9]*'?[A-Z][0-9]*'?)\s*=\s*([^\s,.;!?]+)",
+            re.UNICODE,
+        ),
+        repl=_expand_chain_eq,
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="LOCAL_LEXICAL",
+        evidence="expand_chained_segment_equality",
+    )
+
+    # 4. Split mixed multi-value sentences cleanly (`có đáy X cạnh 2a, KU = 2a√3` or `và cạnh bên FF' = 3a` or `và đường cao bằng 2a√3`)
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P3_SPLIT_COMMA_HEIGHT_EDGE",
+        pattern=re.compile(
+            r"(\bcạnh\s+[^\s,.;!?]{1,16})(?:\s*,\s*|\s+và\s+)(?=(?:[A-Z][0-9]*'?[A-Z][0-9]*'?\s*=|cạnh\s+bên\s+[A-Z]|độ\s+dài\s+cạnh\s+bên|đường\s+cao\s+(?:bằng|=)|chiều\s+cao\s+(?:bằng|=)|cạnh\s+[A-Z][0-9]*'?[A-Z][0-9]*'?\s*=))",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl=r"\1. ",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="CLAUSE_SPLIT",
+        evidence="separate_base_edge_value_and_height_edge_sentence",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P3_SPLIT_CENTER_HEIGHT_SEG",
+        pattern=re.compile(
+            r"(Gọi\s+([A-Z][0-9]*'?)\s+là\s+giao\s+điểm[^.?!]+?)\s+và\s+chiều\s+cao\s+([A-Z][0-9]*'?[A-Z][0-9]*'?)\s*=\s*([^\s,.;!?]+)",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl=r"\1. \3 = \4",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="CLAUSE_SPLIT",
+        evidence="split_regular_pyramid_center_and_height_segment",
+    )
+
+    # 5. Punctuation cleanup + goal normalization
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P3_TRAILING_DOI_VOI_SOLID",
+        pattern=re.compile(
+            r"((?:(?<=^)|(?<=[.!?]\s))(?:Hãy\s+)?(?:Tính|Tìm|Xác\s+định)\s+[^.?!]+?)\s+đối\s+với\s+(?:hình|khối)\s+(?:chóp|lăng\s+trụ|hộp|tứ\s+diện|lập\s+phương)(?:\s+(?:đều|đứng|chữ\s+nhật|xiên))*\s+[A-Z0-9'.]+\s*(?=[.?!]?$)",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl=r"\1",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="GOAL_MARKER",
+        evidence="strip_redundant_solid_suffix_in_goal",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P4_SPLIT_SEG_EQ_AND_SAME_SEG_PERP",
+        pattern=re.compile(
+            r"\b(?P<s1>[A-Z][0-9]*'?[A-Z][0-9]*'?)\s*=\s*(?P<v>[^\s,.;!?]+)\s+và\s+(?P<s2>[A-Z][0-9]*'?[A-Z][0-9]*'?)\s+(?=vuông\s+góc\b)",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl=lambda m: f"{m.group('s1')} = {m.group('v')}. {m.group('s2')} " if m.group("s1") == m.group("s2") else m.group(0),
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="CLAUSE_SPLIT",
+        evidence="split_same_segment_length_and_perpendicularity_into_two_sentences",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P4_SPLIT_SOLID_CO_MULTI_SEG",
+        pattern=re.compile(
+            r"((?:^|(?<=[.!?]\s))(?:Cho|Xét)\s+(?:hình|khối)\s+(?:hộp\s+chữ\s+nhật|lăng\s+trụ(?:\s+(?:đứng|đều|tam\s+giác|tứ\s+giác))?|chóp(?:\s+(?:đều|tam\s+giác|tứ\s+giác))?)\s+[A-Z][0-9]*'?(?:\.?[A-Z0-9']+){2,})\s+có\s+(?=(?:[A-Z][0-9]*'?[A-Z][0-9]*'?\s*=\s*[^\s,.;!?]+\s*,\s*){2}[A-Z][0-9]*'?[A-Z][0-9]*'?\s*=)",
+            re.IGNORECASE | re.UNICODE | re.MULTILINE,
+        ),
+        repl=r"\1. Biết ",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="CLAUSE_SPLIT",
+        evidence="separate_solid_declaration_from_three_segment_equalities",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P3_SPLIT_MULTI_GOAL_VA",
+        pattern=re.compile(
+            r"((?:(?<=^)|(?<=[.!?]\s))(?:Hãy\s+)?(?:Tính|Tìm|Xác\s+định)\s+(?!.*?\bbiết\b)[^.?!]+?)\s+và\s+(?=(?:góc|khoảng\s+cách|độ\s+dài|thể\s+tích|diện\s+tích|bán\s+kính|côsin|cos|sin)\b)",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl=r"\1. Tính ",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="GOAL_MARKER",
+        evidence="split_compound_va_goals",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P3_CAPITALIZE_SPLIT_EDGE_PREFIX",
+        pattern=re.compile(
+            r"(\.\s+)(cạnh\s+bên\s+[A-Z]|độ\s+dài\s+cạnh\s+bên|đường\s+cao\s+(?:bằng|=)|chiều\s+cao\s+(?:bằng|=)|cạnh\s+[A-Z][0-9]*'?[A-Z][0-9]*'?\s*=)",
+            re.UNICODE,
+        ),
+        repl=lambda m: f"{m.group(1)}{m.group(2)[0].upper()}{m.group(2)[1:]}",
+        steps=steps,
+        skip_if_cond_or_neg=True,
+        scope="TYPOGRAPHY",
+        evidence="capitalize_sentence_start_after_edge_height_split",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="P3_PUNCTUATION_CLEANUP",
+        pattern=re.compile(r"(?:\.\s*,\s*|,\s*,)", re.UNICODE),
+        repl=". ",
+        steps=steps,
+        skip_if_cond_or_neg=False,
+        scope="TYPOGRAPHY",
+        evidence="collapse_stray_period_comma_or_double_comma",
+    )
+    return cur, pos_map
+
+
 def detect_ambiguous_typos(
     raw_text: str,
     *,
@@ -2441,6 +4080,19 @@ def normalize_for_slm_grounding(
     if use_v2:
         cur, pos_map = _apply_safe_sub(
             cur, norm0=norm0, pos_map=pos_map,
+            rule_id="VN03_CHO_TRUOC_OPENER",
+            pattern=re.compile(
+                r"^\s*(?:Cho\s+trước|Xét\s+bài\s+toán\s+cho|Bài\s+toán\s+cho)\s+(hình|khối|lăng|tứ\s+diện)\s+",
+                re.IGNORECASE | re.UNICODE,
+            ),
+            repl=lambda m: f"Cho {m.group(1).lower()} ",
+            steps=steps,
+            count=1,
+            scope="SOLID_DECLARATION",
+            evidence="canonical_solid_declaration_opener",
+        )
+        cur, pos_map = _apply_safe_sub(
+            cur, norm0=norm0, pos_map=pos_map,
             rule_id="VN03_XET_TU_DIEN",
             pattern=re.compile(r"^\s*(?:Trong|Xét)\s+(tứ\s+diện(?:\s+đều)?)\s+", re.IGNORECASE | re.UNICODE),
             repl=lambda m: f"Cho {m.group(1).lower()} ",
@@ -2448,6 +4100,19 @@ def normalize_for_slm_grounding(
             count=1,
             scope="SOLID_DECLARATION",
             evidence="canonical_tetrahedron_declaration_opener",
+        )
+        cur, pos_map = _apply_safe_sub(
+            cur, norm0=norm0, pos_map=pos_map,
+            rule_id="VN03_TU_DIEN_POST_DEU",
+            pattern=re.compile(
+                r"\b((?:(?:hình|khối)\s+)?tứ\s+diện)\s+([A-Z][0-9]*'?(?:\.(?:[A-Z][0-9]*'?){3}|(?:[A-Z][0-9]*'?){3}))\s+đều(?!\s*(?:bằng|là|thuộc|nằm|vuông\s+góc|song\s+song|cắt|đi\s+qua|=))\b",
+                re.IGNORECASE | re.UNICODE,
+            ),
+            repl=lambda m: f"{m.group(1)} đều {m.group(2)}",
+            steps=steps,
+            skip_if_cond_or_neg=True,
+            scope="SOLID_DECLARATION",
+            evidence="canonical_regular_tetrahedron_modifier_order",
         )
     cur, pos_map = _apply_safe_sub(
         cur, norm0=norm0, pos_map=pos_map,
@@ -2871,11 +4536,13 @@ def normalize_for_slm_grounding(
             evidence="decompose_projection_onto_intersection_into_atomic_clauses",
         )
 
+    use_p2_vn05 = _p2_closure_enabled() if use_v4 else False
+    _vn05_qguard = r"(?!(?:[Bb]ao|[Mm]ấy|[Gg]ì|[Nn]hiêu)\b)" if use_p2_vn05 else ""
     cur, pos_map = _apply_safe_sub(
         cur, norm0=norm0, pos_map=pos_map,
         rule_id="VN05_DO_DAI_SEG_BANG",
         pattern=re.compile(
-            rf"(?:độ\s+dài\s+(?:đoạn\s+(?:thẳng\s+)?)?|cạnh\s+)([A-Z0-9']{{2,4}})\s+(?:có\s+độ\s+dài\s+)?bằng\s+({_QTY_CHAR})",
+            rf"(?:độ\s+dài\s+(?:đoạn\s+(?:thẳng\s+)?)?|cạnh\s+)([A-Z0-9']{{2,4}})\s+(?:có\s+độ\s+dài\s+)?bằng\s+{_vn05_qguard}({_QTY_CHAR})",
             re.IGNORECASE | re.UNICODE,
         ),
         repl=r"\1=\2",
@@ -2922,7 +4589,7 @@ def normalize_for_slm_grounding(
         cur, norm0=norm0, pos_map=pos_map,
         rule_id="VN05_SEG_BANG",
         pattern=re.compile(
-            rf"(?<![A-Za-zÀ-Ỹà-ỹ0-9'/])([A-Z][0-9']*'?[A-Z][0-9']*'?)(?!/)\s+(?:có\s+độ\s+dài\s+)?bằng\s+(?!\d+\s*°)({_QTY_CHAR})",
+            rf"(?<![A-Za-zÀ-Ỹà-ỹ0-9'/])([A-Z][0-9']*'?[A-Z][0-9']*'?)(?!/)\s+(?:có\s+độ\s+dài\s+)?bằng\s+(?!\d+\s*°){_vn05_qguard}({_QTY_CHAR})",
             re.UNICODE,
         ),
         repl=r"\1=\2",
@@ -2966,8 +4633,13 @@ def normalize_for_slm_grounding(
             cur, norm0=norm0, pos_map=pos_map,
             rule_id="VN05_GOAL_CUA_KHOI",
             pattern=re.compile(
-                r"\bthể\s+tích\s+của\s+(?:khối|hình)\s+(chóp|lăng\s+trụ|hộp|tứ\s+diện|lập\s+phương)"
-                r"(?:\s+(?:đứng|đều|chữ\s+nhật|tam\s+giác(?:\s+đều)?|tứ\s+giác(?:\s+đều)?|lục\s+giác(?:\s+đều)?))*"
+                r"\bthể\s+tích\s+của\s+(?:khối|hình)\s+"
+                r"(chóp(?:\s+(?:đều|tam\s+giác\s+đều|tứ\s+giác\s+đều|lục\s+giác\s+đều))?|"
+                r"lăng\s+trụ(?:\s+(?:đứng|đều))?|"
+                r"hộp(?:\s+chữ\s+nhật)?|"
+                r"tứ\s+diện(?:\s+đều)?|"
+                r"lập\s+phương)"
+                r"(?:\s+(?:tam\s+giác|tứ\s+giác|lục\s+giác))*"
                 r"\s+(?=[A-Z][A-Za-z0-9']*\.?[A-Z0-9']+)",
                 re.IGNORECASE | re.UNICODE,
             ),
@@ -2996,6 +4668,12 @@ def normalize_for_slm_grounding(
         cur, pos_map = _apply_v3_post_closure(cur, norm0=norm0, pos_map=pos_map, steps=steps)
         if use_v4:
             cur, pos_map = _apply_v4_p13_surface_closure(cur, norm0=norm0, pos_map=pos_map, steps=steps)
+            if str(os.getenv("LOCAL_SLM_B1_CLOSURE", "1")).strip().lower() not in ("0", "false", "no", "off"):
+                cur, pos_map = _apply_phase1_b1_surface_closure(cur, norm0=norm0, pos_map=pos_map, steps=steps)
+            if _p2_closure_enabled():
+                cur, pos_map = _apply_phase2_p2_surface_closure(cur, norm0=norm0, pos_map=pos_map, steps=steps)
+            if _p3_expansion_enabled():
+                cur, pos_map = _apply_phase3_p3_surface_closure(cur, norm0=norm0, pos_map=pos_map, steps=steps)
             desc_v4 = _unique_solid_descriptor(cur)
             if desc_v4 is not None:
                 sk_v4, sn_v4 = desc_v4

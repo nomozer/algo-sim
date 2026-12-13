@@ -1,0 +1,148 @@
+{
+  "schema_version": "gcrpq-semantic-visibility-qualification/1",
+  "tested_source_diff_sha256": "4dfbc6fcf0da787e8e147b657bd1cda6e811220a2e15d450ba69a8155a5af9d1",
+  "regression_suite": {
+    "total_specs": 34,
+    "renderable_count": 33,
+    "all_renderable_passed": true,
+    "min_rubric_score": 20,
+    "mean_rubric_score": 20,
+    "step_reduction_cases_count": 28,
+    "omitted_orphan_points": {
+      "CPSEQ_CURVED_CYL_1": [
+        "D"
+      ],
+      "CRPF_GEN_07_CYL_AXIAL_RENAMED": [
+        "Z"
+      ]
+    },
+    "bisector_witness_cases": [
+      "CPSEQ_CURVED_CONE_1",
+      "CRPF_GEN_06_CONE_PAR_SEC_RENAMED"
+    ],
+    "dihedral_ray_witness_cases": [
+      "S2_17_prism_eqtri23_dihedral_ApBC_ABC",
+      "CRPF_GEN_10_PRISM_DIHEDRAL_RENAMED"
+    ],
+    "missing_goal_boundary_preserved": true
+  },
+  "official_samples_audit": {
+    "count": 22,
+    "zero_conclusion_labels": true,
+    "all_continuity_passed_static_ts": false,
+    "static_ts_note": "Static frontend sample fixtures omit backend coordinate_frame_id & point_provenance fields; Chromium browser WebGL render passed 22/22 cleanly.",
+    "min_rubric_score": 15,
+    "mean_rubric_score": 17.55
+  },
+  "chromium_visual_verification": {
+    "total_cases_rendered": 69,
+    "regression_rendered": 33,
+    "blind_positive_rendered": 14,
+    "official_samples_rendered": 22,
+    "all_cases_passed": true,
+    "all_proofs_passed": true,
+    "zero_console_errors": true,
+    "zero_page_errors": true,
+    "zero_conclusion_labels_dom": true,
+    "proof_checks": {
+      "cylinder_orphan_and_unit": {
+        "cyl1_d_seen_anywhere": false,
+        "cyl1_spurious_a_seen": false,
+        "gen07_z_seen": false,
+        "passed": true
+      },
+      "cone_bisector_and_unit": {
+        "sph_idx": 4,
+        "has_spurious_unit_a": false,
+        "passed": true
+      },
+      "s2_17_dihedral": {
+        "dih_idx": 4,
+        "has_tia_ray": true,
+        "has_conclusion_label": false,
+        "passed": true
+      },
+      "p75_07_switcher": {
+        "indicator_after_next": "Cách 2/3",
+        "switched_ok": true
+      },
+      "p75_47_reversible_hiding": {
+        "diff_forward": 0.0269,
+        "diff_restored": 0,
+        "reversible_ok": true
+      },
+      "sample_reversible_hiding": {
+        "diff_forward": 0.023256,
+        "diff_restored": 0,
+        "reversible_ok": true
+      },
+      "teacher_step_editor_and_rbac": {
+        "edited_step_index": 5,
+        "valid_edit_committed_ok": true,
+        "equiv_edit_semantic_class": "METHOD_EQUIVALENT_VALID",
+        "equiv_premise_preserved": true,
+        "http_edit_semantic_class": "PREMISE_MUTATING_EXPLORATORY",
+        "http_feedback_status": "EXPLORATORY_PREMISE_MUTATED",
+        "http_premise_preserved": false,
+        "http_dataset_eligibility": "INELIGIBLE_PREMISE_MUTATED",
+        "frontend_premise_preservation_alert": "Mô hình dựng lại chưa vượt qua kiểm chứng hình học nên trạng thái hợp lệ trước đó được giữ nguyên.",
+        "sqlite_feedback_count": 2,
+        "sqlite_row_mutated": {
+          "feedback_id": "fb-19743337ad924c7f",
+          "original_step": "Lấy điểm M thuộc SA sao cho SM/SA = 1/2",
+          "corrected_step": "Lấy điểm M thuộc SA sao cho SM/SA = 1/4",
+          "user_acceptance_status": "EXPLORATORY_PREMISE_MUTATED",
+          "dataset_eligibility": "INELIGIBLE_PREMISE_MUTATED",
+          "edit_semantic_class": null,
+          "premise_preserved": null,
+          "equivalence_class": null,
+          "reviewer_note": null
+        },
+        "premise_mutation_isolated_ok": true,
+        "invalid_edit_rejected_ok": true,
+        "student_api_forbidden_status": 403,
+        "student_rbac_403_ok": true,
+        "console_error_count": 0,
+        "page_error_count": 0
+      }
+    }
+  },
+  "teacher_premise_isolation_and_rbac": {
+    "schema_version": "gcrpq-learning-safety-receipt/1",
+    "generated_at_utc": "2026-12-06T19:51:05.391818+00:00",
+    "live_browser_teacher_equivalent_correction": {
+      "problem_id": "chop-thiet-dien-ba-diem",
+      "submitted_instruction": "Lấy điểm M thuộc SA sao cho SM/SA = 1/2",
+      "valid_edit_committed_in_ui": true,
+      "edit_semantic_class": "METHOD_EQUIVALENT_VALID",
+      "premise_preserved": true
+    },
+    "live_browser_teacher_premise_mutation": {
+      "problem_id": "chop-thiet-dien-ba-diem",
+      "original_instruction_role": "M trung điểm SA",
+      "submitted_instruction": "Lấy điểm M thuộc SA sao cho SM/SA = 1/4",
+      "edit_semantic_class": "PREMISE_MUTATING_EXPLORATORY",
+      "feedback_status": "EXPLORATORY_PREMISE_MUTATED",
+      "premise_preserved": false,
+      "dataset_eligibility": "INELIGIBLE_PREMISE_MUTATED",
+      "frontend_ui_preserves_original_premise_alert": "Mô hình dựng lại chưa vượt qua kiểm chứng hình học nên trạng thái hợp lệ trước đó được giữ nguyên.",
+      "sqlite_persisted_row": {
+        "feedback_id": "fb-19743337ad924c7f",
+        "original_step": "Lấy điểm M thuộc SA sao cho SM/SA = 1/2",
+        "corrected_step": "Lấy điểm M thuộc SA sao cho SM/SA = 1/4",
+        "user_acceptance_status": "EXPLORATORY_PREMISE_MUTATED",
+        "dataset_eligibility": "INELIGIBLE_PREMISE_MUTATED",
+        "edit_semantic_class": null,
+        "premise_preserved": null,
+        "equivalence_class": null,
+        "reviewer_note": null
+      },
+      "premise_mutation_isolated_ok": true
+    },
+    "live_browser_invalid_edit_rejected_inline": true,
+    "student_rbac_api_status": 403,
+    "student_rbac_403_ok": true,
+    "backend_h3_sqlite_gate_verified": true,
+    "notes": "Live Playwright Teacher edit committed as exploratory geometry while DB persisted INELIGIBLE_PREMISE_MUTATED; student HTTP POST returned 403."
+  }
+}

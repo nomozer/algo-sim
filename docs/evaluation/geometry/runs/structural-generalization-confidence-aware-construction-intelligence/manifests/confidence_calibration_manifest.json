@@ -1,0 +1,89 @@
+{
+  "schema_version": "sgcci-confidence-calibration-manifest/1",
+  "generated_at_utc": "2026-12-04T06:12:54.830837+00:00",
+  "support_source": "agci_train + ms_dev stage A/B groups ONLY",
+  "calibration_split": "agci_dev + dcp_fresh_140 (0 holdout contamination)",
+  "calibration_cases_count": 53,
+  "calibration_outcome_counts": {
+    "NEUTRAL": 28,
+    "HELPFUL": 25
+  },
+  "profile": {
+    "op_goal_counts": {
+      "op.plane_through_three_points|distance_point_plane": 14,
+      "op.triangle_orthocenter|distance_point_plane": 28,
+      "op.project_point_to_plane|distance_point_plane": 34,
+      "op.plane_through_three_points|angle_plane_plane": 31,
+      "op.line_through_points|distance_skew_lines": 9,
+      "op.plane_through_three_points|solid_volume": 12,
+      "op.plane_through_three_points|distance_planes": 12,
+      "op.construct_dihedral_linear_angle|angle_plane_plane": 34,
+      "op.line_through_points|angle_plane_plane": 1,
+      "op.plane_through_point_perp_line|angle_plane_plane": 11,
+      "op.project_point_to_line|angle_plane_plane": 31,
+      "op.intersect_planes|angle_plane_plane": 34,
+      "op.common_perpendicular_skew_lines|distance_skew_lines": 46,
+      "op.project_point_to_plane|distance_skew_lines": 60,
+      "op.project_point_to_line|distance_point_line": 15,
+      "op.intersect_line_plane|distance_point_line": 3,
+      "op.project_point_to_plane|solid_volume": 35,
+      "op.project_point_to_line|solid_volume": 104,
+      "op.deduce_line_perp_plane_two_lines|solid_volume": 3,
+      "op.plane_through_line_parallel_line|distance_skew_lines": 32,
+      "op.line_parallel_through_point|angle_lines": 22,
+      "op.midpoint_segment|circumscribed_sphere_radius": 18,
+      "op.project_point_to_line|distance_point_plane": 31,
+      "op.project_point_to_plane|distance_point_line": 8,
+      "op.project_point_to_plane|angle_line_plane": 7,
+      "op.project_point_to_line|angle_line_plane": 16,
+      "op.deduce_line_perp_plane_two_lines|angle_line_plane": 1,
+      "op.deduce_line_perp_plane_two_lines|distance_point_plane": 3,
+      "op.triangle_circumcenter|circumscribed_sphere_radius": 2,
+      "op.connect_segment|angle_line_plane": 4,
+      "op.line_perp_plane_through_point|circumscribed_sphere_radius": 2
+    },
+    "op_counts": {
+      "op.plane_through_three_points": 69,
+      "op.triangle_orthocenter": 28,
+      "op.project_point_to_plane": 144,
+      "op.line_through_points": 10,
+      "op.construct_dihedral_linear_angle": 34,
+      "op.plane_through_point_perp_line": 11,
+      "op.project_point_to_line": 197,
+      "op.intersect_planes": 34,
+      "op.common_perpendicular_skew_lines": 46,
+      "op.intersect_line_plane": 3,
+      "op.deduce_line_perp_plane_two_lines": 7,
+      "op.plane_through_line_parallel_line": 32,
+      "op.line_parallel_through_point": 22,
+      "op.midpoint_segment": 18,
+      "op.triangle_circumcenter": 2,
+      "op.connect_segment": 4,
+      "op.line_perp_plane_through_point": 2
+    },
+    "goal_counts": {
+      "distance_point_plane": 110,
+      "angle_plane_plane": 142,
+      "distance_skew_lines": 147,
+      "solid_volume": 154,
+      "distance_planes": 12,
+      "distance_point_line": 26,
+      "angle_lines": 22,
+      "circumscribed_sphere_radius": 22,
+      "angle_line_plane": 28
+    },
+    "stage_counts": {
+      "stage_a": 147,
+      "stage_b": 53
+    },
+    "total_decisions": 663,
+    "support_min_pair_count": 1,
+    "platt_weights": [
+      1.399238,
+      0.879901,
+      0.724311,
+      1.264219,
+      1.074308
+    ]
+  }
+}

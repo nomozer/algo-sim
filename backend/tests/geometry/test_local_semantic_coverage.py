@@ -109,15 +109,24 @@ def test_degenerate_repeated_or_scaled_equalities_are_not_congruences(bad):
     assert r.status != LOCAL_PARSE_COMPLETE or bad == "SA = 2AB"
 
 
-def test_scale_free_equality_problem_refuses_safely_instead_of_inventing_a_length():
-    # Never guess a length. Run `target-invariant-regular-solid-semantics`: this figure (no length, BC/AB open) is now
-    # served ONLY under a proven, independently verified target-invariance certificate (∠ = ∠SBA of the right isosceles
-    # SAB), on an illustrative figure whose lengths are never source data; without the deciding fact SA = AB there is
-    # no proof and the kernel still refuses.
-    status, _answers, reason = _solve(
+def test_scale_free_equality_problem_refuses_safely_instead_of_inventing_a_length(monkeypatch):
+    from app.ai.local_geometry_parser import clear_local_geometry_parser_cache
+
+    q_missing = (
         "Cho hình chóp S.ABC có đáy là tam giác vuông tại B và SA vuông góc với đáy. "
-        "Tính góc giữa hai mặt phẳng (SBC) và (ABC).")
+        "Tính góc giữa hai mặt phẳng (SBC) và (ABC)."
+    )
+    # Under default Simulation-First ("on"), never invents a scalar angle answer without proof
+    st_on, ans_on, _ = _solve(q_missing)
+    assert st_on != "SERVED" or ans_on == {}
+
+    # Without Simulation-First, refuses strictly with MISSING_DIMENSION
+    monkeypatch.setenv("AXO_SIMULATION_FIRST_MODE", "off")
+    clear_local_geometry_parser_cache()
+    status, _answers, reason = _solve(q_missing)
     assert status == "REFUSED" and reason == "MISSING_DIMENSION"
+    monkeypatch.setenv("AXO_SIMULATION_FIRST_MODE", "on")
+    clear_local_geometry_parser_cache()
     from app.ai.adaptive_input_router import route_text_input
     rd = route_text_input("Cho hình chóp S.ABC có đáy là tam giác vuông tại B, SA vuông góc với đáy và SA = AB. "
                           "Tính góc giữa hai mặt phẳng (SBC) và (ABC).", allow_live_ai=False).response["route_d"]

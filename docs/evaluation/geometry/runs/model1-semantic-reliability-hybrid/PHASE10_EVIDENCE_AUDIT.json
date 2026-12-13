@@ -1,0 +1,476 @@
+{
+  "schema": "p11-phase10-evidence-audit/1",
+  "base_commit": "1d2fed64134657784fe10b980df32b023d7f654a",
+  "p10_artifacts_all_match_run_json": false,
+  "p10_artifacts": {
+    "CANDIDATE_SELECTION_DECISION.json": {
+      "exists": true,
+      "size_bytes": 4435,
+      "eol": "LF",
+      "recorded_sha256": "ffaf999628b7e5d5ba9a6d1204c1d3c50140901058c466bde8b4d4f91adc2cad",
+      "actual_sha256": "ffaf999628b7e5d5ba9a6d1204c1d3c50140901058c466bde8b4d4f91adc2cad",
+      "lf_sha256": "ffaf999628b7e5d5ba9a6d1204c1d3c50140901058c466bde8b4d4f91adc2cad",
+      "match": true
+    },
+    "DATASET_AUDIT_AND_NONOVERLAP.json": {
+      "exists": true,
+      "size_bytes": 2122,
+      "eol": "CRLF",
+      "recorded_sha256": "79bec158dbb91f2de219ff6122b2721610bdc480d78a7d71e73a006125a1b391",
+      "actual_sha256": "39da4fef0d870963ef2fca172245ac9c4d671b13c17ba102686b8e912195f35b",
+      "lf_sha256": "79bec158dbb91f2de219ff6122b2721610bdc480d78a7d71e73a006125a1b391",
+      "match": false
+    },
+    "FAILURE_ATTRIBUTION_AND_TRAINING_DIAGNOSIS.json": {
+      "exists": true,
+      "size_bytes": 40600,
+      "eol": "CRLF",
+      "recorded_sha256": "9cc5d5b228b9d35179d647847dd86395f17c2a323c4e1a1b1f437830e7ab5d08",
+      "actual_sha256": "c3548de6fdfd8b27c291d5eea5ea2a513b3058319710e095dc8a3dfdddba6e6c",
+      "lf_sha256": "9cc5d5b228b9d35179d647847dd86395f17c2a323c4e1a1b1f437830e7ab5d08",
+      "match": false
+    },
+    "ISOLATED_AND_HYBRID_EVALUATION.json": {
+      "exists": true,
+      "size_bytes": 130119,
+      "eol": "CRLF",
+      "recorded_sha256": "4649a8131d5c7cd3d719ea998fff0dc9f8c5f0890ae0e159df0ea3a483eb2af1",
+      "actual_sha256": "1277a01ec7e80926f40c1fe24d2927277ae136035e91e16376f5a5870f75e4b4",
+      "lf_sha256": "4649a8131d5c7cd3d719ea998fff0dc9f8c5f0890ae0e159df0ea3a483eb2af1",
+      "match": false
+    },
+    "LINUX_4C4G_QUALIFICATION.json": {
+      "exists": true,
+      "size_bytes": 26411,
+      "eol": "CRLF",
+      "recorded_sha256": "6541109772f36d300f6ee113658b47a4805322208d6187c3fcfb1a19d5134ddb",
+      "actual_sha256": "502040266bf8831c76a6d6816d65fcfe1a644668e356ca6abb02d8094920ee41",
+      "lf_sha256": "6541109772f36d300f6ee113658b47a4805322208d6187c3fcfb1a19d5134ddb",
+      "match": false
+    },
+    "MODEL1_PHASE10_REPORT.md": {
+      "exists": true,
+      "size_bytes": 24381,
+      "eol": "LF",
+      "recorded_sha256": "e675c81f21c4d8298bde7f1f0fb45a98686d757d397e0cf180a5a135276e162d",
+      "actual_sha256": "e675c81f21c4d8298bde7f1f0fb45a98686d757d397e0cf180a5a135276e162d",
+      "lf_sha256": "e675c81f21c4d8298bde7f1f0fb45a98686d757d397e0cf180a5a135276e162d",
+      "match": true
+    },
+    "REPRESENTATION_ABLATION_RESULTS.json": {
+      "exists": true,
+      "size_bytes": 9710,
+      "eol": "CRLF",
+      "recorded_sha256": "895ef43f4ae50cdae0441078e163ce3f84335626ad34f15d905b1245b50393f5",
+      "actual_sha256": "92324b60c5767f553b2f9ae7b20d6e588abb76f227ebadc99b56e02b37bad229",
+      "lf_sha256": "895ef43f4ae50cdae0441078e163ce3f84335626ad34f15d905b1245b50393f5",
+      "match": false
+    },
+    "SHARED_CONTRACT_IMPLEMENTATION_HANDOFF.md": {
+      "exists": true,
+      "size_bytes": 5917,
+      "eol": "LF",
+      "recorded_sha256": "10f8bdd70edc0dbc93e23d2fec00f8e3ba74417eaa435d1f4dfec37e651beccc",
+      "actual_sha256": "10f8bdd70edc0dbc93e23d2fec00f8e3ba74417eaa435d1f4dfec37e651beccc",
+      "lf_sha256": "10f8bdd70edc0dbc93e23d2fec00f8e3ba74417eaa435d1f4dfec37e651beccc",
+      "match": true
+    },
+    "SS2_COMPATIBILITY_REPLAY.json": {
+      "exists": true,
+      "size_bytes": 335459,
+      "eol": "CRLF",
+      "recorded_sha256": "d2ff2a41d174f63be35356f713153a1a5f1d068a823ffd7bfaa4ad24047f4843",
+      "actual_sha256": "1cb1208e3b6f20f27590c625e18c2cae1c62cbca094ed0447264fb24c5ca1975",
+      "lf_sha256": "d2ff2a41d174f63be35356f713153a1a5f1d068a823ffd7bfaa4ad24047f4843",
+      "match": false
+    },
+    "TRAINING_CURRICULUM_AND_LEARNING_CURVES.json": {
+      "exists": true,
+      "size_bytes": 16821,
+      "eol": "CRLF",
+      "recorded_sha256": "60d1cc82310b85c2410a357b576f3216602155ce286f87043e54a7196838f2d3",
+      "actual_sha256": "46d299e0259574472fba4a0ee4010943838de34ea41f1fcddaac337a0026a634",
+      "lf_sha256": "60d1cc82310b85c2410a357b576f3216602155ce286f87043e54a7196838f2d3",
+      "match": false
+    },
+    "inputs/phase10-acceptance-criteria.json": {
+      "exists": true,
+      "size_bytes": 781,
+      "eol": "CRLF",
+      "recorded_sha256": "f0f9827874266d2a15f37db2538408b00b0652f020f4fefdddfaed23759aae76",
+      "actual_sha256": "4b6f54f213b3fd994b054065d30216961538f99db107b0f4c367f6fe00adf9fa",
+      "lf_sha256": "f0f9827874266d2a15f37db2538408b00b0652f020f4fefdddfaed23759aae76",
+      "match": false
+    },
+    "inputs/phase10-internal-holdout.lock.json": {
+      "exists": true,
+      "size_bytes": 2188,
+      "eol": "CRLF",
+      "recorded_sha256": "4871d426a39c9c36a957f64ed00dd293045cf0b0ad090d53e0514d9188fa8d94",
+      "actual_sha256": "3bd52d99e869f79af27be6091d1039ff6e74971e9b1aff413e9c661e89c1e278",
+      "lf_sha256": "4871d426a39c9c36a957f64ed00dd293045cf0b0ad090d53e0514d9188fa8d94",
+      "match": false
+    },
+    "plan.md": {
+      "exists": true,
+      "size_bytes": 2678,
+      "eol": "LF",
+      "recorded_sha256": "cebece7e69067685e17dfca6d07bfb6b0ca65efc02f163a1f237c24860df1e64",
+      "actual_sha256": "cebece7e69067685e17dfca6d07bfb6b0ca65efc02f163a1f237c24860df1e64",
+      "lf_sha256": "cebece7e69067685e17dfca6d07bfb6b0ca65efc02f163a1f237c24860df1e64",
+      "match": true
+    },
+    "tools/build_phase10_dataset.py": {
+      "exists": true,
+      "size_bytes": 58071,
+      "eol": "LF",
+      "recorded_sha256": "3ddd8420e491f146dc81471e02e4ada2b97724fff51d1a1ca8e174b744f150d6",
+      "actual_sha256": "3ddd8420e491f146dc81471e02e4ada2b97724fff51d1a1ca8e174b744f150d6",
+      "lf_sha256": "3ddd8420e491f146dc81471e02e4ada2b97724fff51d1a1ca8e174b744f150d6",
+      "match": true
+    },
+    "tools/diagnose_phase9.py": {
+      "exists": true,
+      "size_bytes": 28889,
+      "eol": "LF",
+      "recorded_sha256": "75807d2716989161afa3acda7f1e60750d12a89b8e577dd70d9b371fbd5c3d39",
+      "actual_sha256": "75807d2716989161afa3acda7f1e60750d12a89b8e577dd70d9b371fbd5c3d39",
+      "lf_sha256": "75807d2716989161afa3acda7f1e60750d12a89b8e577dd70d9b371fbd5c3d39",
+      "match": true
+    },
+    "tools/evaluate_phase10.py": {
+      "exists": true,
+      "size_bytes": 17125,
+      "eol": "LF",
+      "recorded_sha256": "7370863099c6b3ad908caf8d1694fee0f5285dfb8fce08d2c72526c2618c4236",
+      "actual_sha256": "7370863099c6b3ad908caf8d1694fee0f5285dfb8fce08d2c72526c2618c4236",
+      "lf_sha256": "7370863099c6b3ad908caf8d1694fee0f5285dfb8fce08d2c72526c2618c4236",
+      "match": true
+    },
+    "tools/evaluate_phase10_hybrid.py": {
+      "exists": true,
+      "size_bytes": 12932,
+      "eol": "LF",
+      "recorded_sha256": "2840db704dadc2a8fe934b263d09e21cc422c6ad345a76c1d0fe95a9eea6d404",
+      "actual_sha256": "2840db704dadc2a8fe934b263d09e21cc422c6ad345a76c1d0fe95a9eea6d404",
+      "lf_sha256": "2840db704dadc2a8fe934b263d09e21cc422c6ad345a76c1d0fe95a9eea6d404",
+      "match": true
+    },
+    "tools/qualify_linux_phase10.py": {
+      "exists": true,
+      "size_bytes": 22466,
+      "eol": "LF",
+      "recorded_sha256": "b3da954dc523c7039d0ed460aab2995ded476a2c2b48597e59e8c09760052b8c",
+      "actual_sha256": "b3da954dc523c7039d0ed460aab2995ded476a2c2b48597e59e8c09760052b8c",
+      "lf_sha256": "b3da954dc523c7039d0ed460aab2995ded476a2c2b48597e59e8c09760052b8c",
+      "match": true
+    },
+    "tools/replay_phase10_ss2.py": {
+      "exists": true,
+      "size_bytes": 8506,
+      "eol": "LF",
+      "recorded_sha256": "747545ebd351fb6dc894fbbc1c2d3ca706761c15f295a1642dc3a5989e8cd312",
+      "actual_sha256": "747545ebd351fb6dc894fbbc1c2d3ca706761c15f295a1642dc3a5989e8cd312",
+      "lf_sha256": "747545ebd351fb6dc894fbbc1c2d3ca706761c15f295a1642dc3a5989e8cd312",
+      "match": true
+    },
+    "tools/score_predictions_backend.py": {
+      "exists": true,
+      "size_bytes": 12841,
+      "eol": "LF",
+      "recorded_sha256": "4acc76af0a4beb7c796eb7cfc078ed765953b10e2f3c8fcd1787aab9b74420c0",
+      "actual_sha256": "4acc76af0a4beb7c796eb7cfc078ed765953b10e2f3c8fcd1787aab9b74420c0",
+      "lf_sha256": "4acc76af0a4beb7c796eb7cfc078ed765953b10e2f3c8fcd1787aab9b74420c0",
+      "match": true
+    },
+    "tools/train_phase10.py": {
+      "exists": true,
+      "size_bytes": 20531,
+      "eol": "LF",
+      "recorded_sha256": "5a1e8be6a9bab109748d71925578cc428ebdd80d353d6e6988511c0245d66ce9",
+      "actual_sha256": "5a1e8be6a9bab109748d71925578cc428ebdd80d353d6e6988511c0245d66ce9",
+      "lf_sha256": "5a1e8be6a9bab109748d71925578cc428ebdd80d353d6e6988511c0245d66ce9",
+      "match": true
+    }
+  },
+  "pinned_assets": {
+    "active_model_json": {
+      "path_redacted": "<AXO_SLM>/active_model.json",
+      "exists": true,
+      "size_bytes": 249,
+      "sha256": "acbec944512b6fcdc589f844876bb7f1802d472d1b43702c9e6af99232db211d"
+    },
+    "AxoV9_Q4_K_M": {
+      "path_redacted": "<AXO_SLM>/models/qwen3-0.6b-axo-v9-q4_k_m/Qwen3-0.6B-AxoV9-Q4_K_M.gguf",
+      "exists": true,
+      "size_bytes": 396704736,
+      "sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35"
+    },
+    "AxoV10_Q4_K_M": {
+      "path_redacted": "<AXO_SLM>/models/qwen3-0.6b-axo-v10-q4_k_m/Qwen3-0.6B-AxoV10-Q4_K_M.gguf",
+      "exists": true,
+      "size_bytes": 396704736,
+      "sha256": "4a5544812a01d6317fc585acf2a8e4f1c60cebe9477ec6bc0e5ccaa987e9fb23"
+    },
+    "AxoV10R_Q4_K_M": {
+      "path_redacted": "<AXO_SLM>/models/qwen3-0.6b-axo-v10r-q4_k_m/Qwen3-0.6B-AxoV10R-Q4_K_M.gguf",
+      "exists": true,
+      "size_bytes": 396704704,
+      "sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844"
+    },
+    "AxoCompactRefs_P9_r1": {
+      "path_redacted": "<AXO_STORAGE>/research/SS1/semantic-representation-20261206/learned-refs/model/AxoCompactRefs-Q4_K_M.gguf",
+      "exists": true,
+      "size_bytes": 396704608,
+      "sha256": "871f64109f9ff55d1958f7c1e845458a0f29fda2af902cdcc1a972b1086189f1"
+    },
+    "AxoP10R2Full_Q4_K_M": {
+      "path_redacted": "<AXO_STORAGE>/research/SS1/semantic-learning-generalization-20261206/p10-r2-full/model/AxoP10R2Full-Q4_K_M.gguf",
+      "exists": true,
+      "size_bytes": 396704608,
+      "sha256": "aa02414800a4667574a965c8302a7af31cf84521ec2c7f3ddeb67740b0d228d6"
+    },
+    "p10_train_r2": {
+      "path_redacted": "<AXO_STORAGE>/research/SS1/semantic-learning-generalization-20261206/dataset/train_r2.jsonl",
+      "exists": true,
+      "size_bytes": 509338,
+      "sha256": "3cc3c7dba035921405218723eba60dd354de806c5ec48e8ad0efe5a115ebd63e"
+    },
+    "p10_val_r2": {
+      "path_redacted": "<AXO_STORAGE>/research/SS1/semantic-learning-generalization-20261206/dataset/val_r2.jsonl",
+      "exists": true,
+      "size_bytes": 69746,
+      "sha256": "47dca3428352508628eb9cd36b65ea7ea2ee88c8cfdcea547d4ab3a93a9be6aa"
+    },
+    "p10_holdout_jsonl": {
+      "path_redacted": "<AXO_STORAGE>/research/SS1/semantic-learning-generalization-20261206/dataset/holdout.jsonl",
+      "exists": true,
+      "size_bytes": 148935,
+      "sha256": "f49b85e5d8721e56be1827c42c02fdc47b1b4c26942702c603dd4eab7d59e87b"
+    },
+    "p9_same83_train_r1": {
+      "path_redacted": "<AXO_STORAGE>/research/SS1/semantic-representation-20261206/learning/train_v11.jsonl",
+      "exists": true,
+      "size_bytes": 234951,
+      "sha256": "7c7e28c6d1f00d9c151875b360f5778fe9bfe3fab2a5b56c19126558b1f1ccb0"
+    },
+    "p10_same83_train_r2": {
+      "path_redacted": "<AXO_STORAGE>/research/SS1/semantic-learning-generalization-20261206/ablation-same83-data/train_r2_same83.jsonl",
+      "exists": true,
+      "size_bytes": 152695,
+      "sha256": "97a4367df4e1779e3abb257ca97da3c50961a827b6121a807d9d1adcfc642d1a"
+    }
+  },
+  "ss2_archive_sha_audit": {
+    "ss2_snapshot": "fc9a4bf66211437ebc23011ffb1b673ae6703a6b",
+    "scope": "backend/app backend/cache_identity.lock.json",
+    "actual_git_archive_tar_sha256": "5ffac1e8b756a0c1260fadbc16525ac00f9763909329f68675fd9b3b2e287ea2",
+    "p10_run_json_sha256": "5ffac1e8b756a0c1260fadbc16525ac00f9763909329f68675fd9b3b2e287ea2",
+    "p10_ss2_replay_json_sha256": "5ffac1e8b756a0c1260fadbc16525ac00f9763909329f68675fd9b3b2e287ea2",
+    "p10_handoff_md_sha256": "f72f8ea45f934b1cb91fd195843f35853b31a75d83b5d69ad16274231802f4b8",
+    "root_cause": "Prose transcription error in Phase 10 SHARED_CONTRACT_IMPLEMENTATION_HANDOFF.md:3 (recorded f72f8ea4...); actual deterministic git archive tar of fc9a4bf662 (backend/app backend/cache_identity.lock.json) is 5ffac1e8..., matching Phase 10 run.json, SS2_COMPATIBILITY_REPLAY.json, and Phase 9 verbatim. Frozen Phase 10 file left unmodified."
+  },
+  "raw_vs_reported_consistency": {
+    "holdout_p10_full_raw_summary": {
+      "n": 69,
+      "n_positive": 52,
+      "n_negative": 17,
+      "raw_json": 69,
+      "schema_valid": 52,
+      "source_gate": 31,
+      "equivalent_semantics": 41,
+      "correct_route": 41,
+      "positive_correct": 30,
+      "negative_correct": 11,
+      "wrong_served": 0,
+      "neg_wrong_served": 0,
+      "category_counts": {
+        "11_wrong_source_quote": 6,
+        "7_invalid_schema_or_arity": 17,
+        "13_source_gate_false_rejection_on_gold": 4,
+        "16_kernel_refused_insufficient_data": 1
+      },
+      "layer_counts": {
+        "MODEL": 6,
+        "WIRE_GBNF": 17,
+        "SOURCE_GATE": 4,
+        "KERNEL": 1
+      }
+    },
+    "val40_fp32_summary": {
+      "n": 40,
+      "n_positive": 32,
+      "n_negative": 8,
+      "raw_json": 40,
+      "schema_valid": 39,
+      "source_gate": 31,
+      "equivalent_semantics": 37,
+      "correct_route": 37,
+      "positive_correct": 30,
+      "negative_correct": 7,
+      "wrong_served": 0,
+      "neg_wrong_served": 0,
+      "category_counts": {
+        "11_wrong_source_quote": 2,
+        "7_invalid_schema_or_arity": 1
+      },
+      "layer_counts": {
+        "MODEL": 2,
+        "WIRE_GBNF": 1
+      }
+    },
+    "val40_q4_nogbnf_summary": {
+      "n": 40,
+      "n_positive": 32,
+      "n_negative": 8,
+      "raw_json": 40,
+      "schema_valid": 34,
+      "source_gate": 27,
+      "equivalent_semantics": 31,
+      "correct_route": 31,
+      "positive_correct": 27,
+      "negative_correct": 4,
+      "wrong_served": 0,
+      "neg_wrong_served": 0,
+      "category_counts": {
+        "7_invalid_schema_or_arity": 6,
+        "11_wrong_source_quote": 2,
+        "12_source_gate_valid_refusal": 1
+      },
+      "layer_counts": {
+        "WIRE_GBNF": 6,
+        "MODEL": 3
+      }
+    },
+    "val40_q4_gbnf_summary": {
+      "n": 40,
+      "n_positive": 32,
+      "n_negative": 8,
+      "raw_json": 40,
+      "schema_valid": 37,
+      "source_gate": 29,
+      "equivalent_semantics": 31,
+      "correct_route": 33,
+      "positive_correct": 29,
+      "negative_correct": 4,
+      "wrong_served": 0,
+      "neg_wrong_served": 0,
+      "category_counts": {
+        "11_wrong_source_quote": 2,
+        "7_invalid_schema_or_arity": 3,
+        "12_source_gate_valid_refusal": 2
+      },
+      "layer_counts": {
+        "MODEL": 4,
+        "WIRE_GBNF": 3
+      }
+    },
+    "p8_1077_regression_scope_in_p10": "NOT_MEASURED (Phase 10 ran IP3-41 + 119 targeted pytest across 6 files, NOT the 1,077-case Phase 8 suite)"
+  },
+  "governance_guards": {
+    "lock_cache_identity_exit_code": 1,
+    "lock_cache_identity_status": "HISTORICAL_MISMATCH_ON_V166 (model1_semantic_fingerprint + hybrid_route_surface)",
+    "freeze_historical_exit_code": 0,
+    "freeze_historical_status": "PASS (fa4a8f6dc, 161 files)"
+  },
+  "disk_budget_gib": {
+    "D_free_gib": 14.75,
+    "C_free_gib": 43.63,
+    "D_policy_floor_gib": 10.0,
+    "C_ephemeral_merge_and_gguf_strategy": "Keep datasets/adapters/metrics (<40 MB) on D:, store Phase 11 Q4_K_M & Q5_K_M GGUFs under C:\\tmp\\axo-slm\\experimental\\p11-20261206\\models\\, stage ephemeral FP16 merges & F16 GGUFs strictly on C:\\tmp\\p11-scratch, and delete scratch right after quantization."
+  },
+  "workstream_a2_same83_confounders_and_ablation": {
+    "confounders_between_p9_r1_and_p10_r2": [
+      {
+        "factor": "epochs",
+        "p9_r1": 2,
+        "p10_r2": 4
+      },
+      {
+        "factor": "learning_rate",
+        "p9_r1": 0.00012,
+        "p10_r2": 0.00015
+      },
+      {
+        "factor": "seed",
+        "p9_r1": 20261204,
+        "p10_r2": 20261206
+      },
+      {
+        "factor": "max_seq_len",
+        "p9_r1": 1152,
+        "p10_r2": 1024
+      },
+      {
+        "factor": "checkpoint_selection",
+        "p9_r1": "teacher_forcing_val_loss",
+        "p10_r2": "free_running_fp32_val"
+      }
+    ],
+    "p10_r2_same83_epochs_fp32": [
+      {
+        "epoch": 1,
+        "correct": 5,
+        "schema": 11,
+        "gate": 7
+      },
+      {
+        "epoch": 2,
+        "correct": 15,
+        "schema": 20,
+        "gate": 16
+      },
+      {
+        "epoch": 3,
+        "correct": 16,
+        "schema": 20,
+        "gate": 16
+      },
+      {
+        "epoch": 4,
+        "correct": 16,
+        "schema": 20,
+        "gate": 16
+      }
+    ],
+    "p11_controlled_r1_matched_fp32_epochs": [
+      {
+        "epoch": 1,
+        "correct": 1,
+        "schema": 2,
+        "gate": 1,
+        "wrong_served": 0,
+        "train_loss": 0.389574,
+        "val_loss": 0.030453
+      },
+      {
+        "epoch": 2,
+        "correct": 9,
+        "schema": 14,
+        "gate": 9,
+        "wrong_served": 0,
+        "train_loss": 0.015456,
+        "val_loss": 0.008409
+      },
+      {
+        "epoch": 3,
+        "correct": 12,
+        "schema": 17,
+        "gate": 12,
+        "wrong_served": 0,
+        "train_loss": 0.005292,
+        "val_loss": 0.006254
+      },
+      {
+        "epoch": 4,
+        "correct": 13,
+        "schema": 18,
+        "gate": 13,
+        "wrong_served": 0,
+        "train_loss": 0.004351,
+        "val_loss": 0.005984
+      }
+    ],
+    "p11_controlled_r1_matched_best_epoch": 4
+  }
+}

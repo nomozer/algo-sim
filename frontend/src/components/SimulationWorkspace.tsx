@@ -645,13 +645,30 @@ export function AxoWorkspaceV62({
     return cleanTitle || cleanStatement ? `inline:${cleanTitle}|${cleanStatement}` : "";
   }, [readOnlyShared, sharedMeta?.shareId, activeSampleId, activeHistoryId, tieuDe, de]);
 
+  const validPlans = useMemo(
+    () => extractValidAlternativePlans(alternativePlans),
+    [alternativePlans],
+  );
+  const [activePlanIndex, setActivePlanIndex] = useState(0);
+  const pendingPlanStepResetRef = useRef(false);
+  useEffect(() => {
+    setActivePlanIndex(0);
+  }, [propSceneKhung, alternativePlans]);
+
+  const activePlanIdentity =
+    validPlans.length >= 2
+      ? (validPlans[activePlanIndex]?.proof_graph_id || `plan-${activePlanIndex}`)
+      : "";
+
   const activeEditSessionId = useMemo(
-    () =>
-      buildStepEditSessionId(
-        problemSnapshotKey || (tieuDe ?? "").trim() || "workspace-default",
+    () => {
+      const baseKey = problemSnapshotKey || (tieuDe ?? "").trim() || "workspace-default";
+      return buildStepEditSessionId(
+        activePlanIdentity ? `${baseKey}::${activePlanIdentity}` : baseKey,
         authUser?.id != null ? `u${authUser.id}` : "guest",
-      ),
-    [problemSnapshotKey, tieuDe, authUser?.id],
+      );
+    },
+    [problemSnapshotKey, tieuDe, activePlanIdentity, authUser?.id],
   );
 
   const [editedSceneState, setEditedSceneState] = useState<{
@@ -745,15 +762,6 @@ export function AxoWorkspaceV62({
   const hasActiveEditedScene = Boolean(
     !readOnlyShared && editedSceneState && editedSceneState.sessionId === activeEditSessionId,
   );
-  const validPlans = useMemo(
-    () => extractValidAlternativePlans(alternativePlans),
-    [alternativePlans],
-  );
-  const [activePlanIndex, setActivePlanIndex] = useState(0);
-  const pendingPlanStepResetRef = useRef(false);
-  useEffect(() => {
-    setActivePlanIndex(0);
-  }, [propSceneKhung, alternativePlans]);
   const sceneKhung = hasActiveEditedScene
     ? editedSceneState!.scene
     : (validPlans[activePlanIndex]?.scene3d ?? propSceneKhung);
@@ -4205,9 +4213,11 @@ export function AxoWorkspaceV62({
                 <span className="dock-sec-title" id="dock-steps-heading">
                   CÁC BƯỚC DỰNG HÌNH
                 </span>
-                <span className="dock-steps-progress-tag" id="dock-steps-counter">
-                  {`Bước ${buocHinh + 1}/${tong}`}
-                </span>
+                <div className="dock-sec-head-meta">
+                  <span className="dock-steps-progress-tag" id="dock-steps-counter">
+                    {`Bước ${buocHinh + 1}/${tong}`}
+                  </span>
+                </div>
               </div>
               {isExplorationModified && (
                 <p
@@ -4230,6 +4240,7 @@ export function AxoWorkspaceV62({
                     setTt((prevState) => ({ ...prevState, current_step: 0, selected_id: null }));
                     setDangPhat(false);
                     setExpandedEvidenceStep(null);
+                    setFitToken((n) => n + 1);
                   }}
                   compact
                 />
@@ -4461,26 +4472,6 @@ export function AxoWorkspaceV62({
                       );
                     })}
                   </ul>
-                  {presentationPolicy.showDiagnosticNotice && pedPlan.goalCompletion.status !== "reached" && (
-                    <div
-                      className={`dock-goal-summary is-${pedPlan.goalCompletion.status}`}
-                      id="dock-goal-summary"
-                      data-goal-status={pedPlan.goalCompletion.status}
-                      data-goal-kind={pedPlan.goalCompletion.primaryKind}
-                    >
-                      <div className="dock-goal-head">
-                        <span className="dock-goal-title">MỤC TIÊU BÀI TOÁN</span>
-                        <span className={`dock-goal-status-pill is-${pedPlan.goalCompletion.status}`}>
-                          {pedPlan.goalCompletion.status === "missing_goal_output"
-                              ? "Chưa đủ kết quả mục tiêu"
-                              : "Chưa đủ chứng cứ nhất quán"}
-                        </span>
-                      </div>
-                      <div className="dock-goal-detail">
-                        <MathDisplay text={pedPlan.goalCompletion.detail} />
-                      </div>
-                    </div>
-                  )}
                 </>
             </div>
             )}
@@ -5342,13 +5333,14 @@ export function SimulationWorkspace() {
     const normalizedWorkspaceTitle = normalizeCylinderEnvelopeTitle(
       active.envelope.title ?? historyItem?.title,
       canh3d,
+      resolvedProblemStatement || active.envelope.problem_statement || historyItem?.originalInput,
     );
     return (
       <AxoWorkspaceV62
         scene={canh3d}
         de={resolvedProblemStatement}
         deSource={statement.source}
-        tieuDe={active.envelope.title ? normalizeCylinderEnvelopeTitle(active.envelope.title, canh3d) : (normalizedWorkspaceTitle || null)}
+        tieuDe={active.envelope.title ? normalizeCylinderEnvelopeTitle(active.envelope.title, canh3d, resolvedProblemStatement || active.envelope.problem_statement || historyItem?.originalInput) : (normalizedWorkspaceTitle || null)}
         quayLai={{ nhan: TEN_TRANG[returnTargetView] ?? "Trang chủ", onClick: handleReturnFromWorkspace }}
         onFocus={(selectedId, action) => setSemanticFocus({ selectedId, action })}
         hybrid={hybridViewCua(active.envelope)}
@@ -5372,7 +5364,12 @@ export function SimulationWorkspace() {
      hiển thị thông báo trung thực trong khung Workspace V6.2 để học sinh dựng
      lại bài toán hoặc mở Thư viện 3D. */
   if (active.envelope.domain === "geometry") {
-    const titleText = active.envelope.title?.trim() || "Mô phỏng hình học không gian";
+    const titleText =
+      normalizeCylinderEnvelopeTitle(
+        active.envelope.title,
+        null,
+        resolvedProblemStatement || active.envelope.problem_statement,
+      ).trim() || "Mô phỏng hình học không gian";
     return (
       <AxoWorkspaceV62
         scene={EMPTY_SAFE_SCENE}

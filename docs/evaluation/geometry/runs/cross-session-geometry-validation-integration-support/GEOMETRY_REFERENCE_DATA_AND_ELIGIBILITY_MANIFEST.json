@@ -1,0 +1,541 @@
+{
+  "schema_version": "cgvis-geometry-reference-data-and-eligibility-manifest/1",
+  "generated_at_utc": "2026-12-06T07:43:14.023636+00:00",
+  "run_id": "cross-session-geometry-validation-integration-support",
+  "package_fixture_path": "fixtures/cgvis_verified_geometry_reference_package.json",
+  "total_training_eligible_records": 23,
+  "strict_leakage_policy": {
+    "raw_holdout_texts_exported": 0,
+    "holdout69_exposure_rule": "EVALUATION_PROTECTED (case_id + stratum + text_sha256 metadata only; NEVER eligible for Model 1 training)",
+    "ip3_41_and_gce14_exposure_rule": "EVALUATION_PROTECTED (never eligible for Model 1 training)",
+    "cross_session_diagnostic_rule": "CROSS_SESSION_DIAGNOSTIC_ONLY (includes 5 GCE r2-quote-period mismatches and P9/P10 curved probes)"
+  },
+  "five_bucket_classification_counts": {
+    "MODEL1_TRAINING_ELIGIBLE": {
+      "count": 23,
+      "breakdown": {
+        "gce_re_audited": 5,
+        "cgvis_authored_positive": 14,
+        "cgvis_authored_hard_negative": 4
+      },
+      "case_ids": [
+        "P4_VAR_BOX_3DIM_A",
+        "P4_VAR_QUESTION_FIRST_BIET",
+        "P4_VAR_PRISM_IMPLICIT_DAY",
+        "P4_SYN_C4_CONE_CIRCUM_SPHERE_CENTER",
+        "P4_SYN_C4_HOSTED_POLY_EXPLICIT_CENTER",
+        "CGVIS_REF_S1_RIGHT_PRISM_DIST_PT_PLANE",
+        "CGVIS_REF_S1_TETRA_PARAPHRASE_VOL",
+        "CGVIS_REF_S1_SQ_PYR_ANG_LP",
+        "CGVIS_REF_S1_CUBOID_VOL",
+        "CGVIS_REF_S2_DESCRIBED_MID_AREA",
+        "CGVIS_REF_S2_DESCRIBED_PROJ_MID_AREA",
+        "CGVIS_REF_S2_DOUBLE_MID_AREA",
+        "CGVIS_REF_S2_MULTI_AREA_VOL",
+        "CGVIS_REF_S2_CONSTRAINED_SECTION",
+        "CGVIS_REF_C3_CONE_AXIAL_AND_VOL",
+        "CGVIS_REF_C3_CYLINDER_AXIAL_VOL_AREA",
+        "CGVIS_REF_C3_CYLINDER_LAT_SURFACE",
+        "CGVIS_REF_C3_CONE_VOL_LAT",
+        "CGVIS_REF_C3_SPHERE_VOL_AREA",
+        "CGVIS_REF_S4_NEG_MISSING_DIM",
+        "CGVIS_REF_S4_NEG_UNDEFINED_PLANE",
+        "CGVIS_REF_S4_NEG_AMBIGUOUS_MIDPOINT",
+        "CGVIS_REF_S4_NEG_UNSUPPORTED_SURFACE"
+      ]
+    },
+    "MODEL1_DEVELOPMENT_ONLY": {
+      "count": 40,
+      "source": "SS1 Phase 10 val40 (audited across 5 layers; keep on dev split only)",
+      "case_ids": [
+        "P10V-tetrahedron-volume-1",
+        "P10V-square_pyramid-dist_pt_plane-2",
+        "P10V-right_prism-ang_lp-3",
+        "P10V-cuboid-dist_midpoint_line-4",
+        "P10V-cube-described_area-5",
+        "P10V-tetrahedron-midpoint_construction-6",
+        "P10V-square_pyramid-constrained_section-7",
+        "P10V-right_prism-intersection_line-8",
+        "P10V-square_pyramid-proj_midpoint_area-9",
+        "P10V-tetrahedron-double_midpoint_area-10",
+        "P10V-cuboid-multi_area_volume-11",
+        "P10V-right_prism-multi_constructions-12",
+        "P10V-oblique_prism-volume-13",
+        "P10V-cuboid-constrained_section-14",
+        "P10V-tetrahedron-dist_pt_plane-15",
+        "P10V-square_pyramid-ang_lp-16",
+        "P10V-cube-volume-17",
+        "P10V-right_prism-volume-18",
+        "P10V-oblique_prism-dist_midpoint_line-19",
+        "P10V-cuboid-volume-20",
+        "P10V-tetrahedron-described_area-21",
+        "P10V-square_pyramid-volume-22",
+        "P10V-right_prism-described_area-23",
+        "P10V-cube-dist_pt_plane-24",
+        "P10V-cone-volume-1",
+        "P10V-cone-lateral_area-2",
+        "P10V-cylinder-volume+area-3",
+        "P10V-cylinder-volume-4",
+        "P10V-sphere-volume-5",
+        "P10V-sphere-area-6",
+        "P10V-cone-volume-7",
+        "P10V-cylinder-area-8",
+        "P10V-neg-undefined_plane-1",
+        "P10V-neg-undefined_plane-2",
+        "P10V-neg-ambiguous_midpoint-1",
+        "P10V-neg-ambiguous_midpoint-2",
+        "P10V-neg-unsupported_surface-1",
+        "P10V-neg-unsupported_surface-2",
+        "P10V-neg-missing_dimension-1",
+        "P10V-neg-missing_dimension-2"
+      ]
+    },
+    "CROSS_SESSION_DIAGNOSTIC_ONLY": {
+      "count": 83,
+      "breakdown": {
+        "gce_74_diagnostic": 75,
+        "p9_curved8": 8
+      },
+      "note": "Includes P4_VAR_PAIRWISE_TETRA (passes r2.encode yet fails r2.lower -> Source Gate UNGROUNDED_VALUE on comma-packed multi-length clause [0]), the 5 GCE P4_SYN_C2/C3 cases whose quote strings end with '.' under r2 strict clause splitter, plus 69 GCE diagnostics and 8 P9 curved probes."
+    },
+    "REGRESSION_FIXTURE": {
+      "count": 30,
+      "components": [
+        "P7_D01..D04 (4)",
+        "C3/C5 compatibility pairs (8)",
+        "G4 E2E contracts (8)",
+        "G2 10 leakage probes"
+      ]
+    },
+    "EVALUATION_PROTECTED": {
+      "count": 83,
+      "breakdown": {
+        "ss1_phase10_holdout69": 69,
+        "gce_14_protected": 14
+      },
+      "holdout69_digest_only": [
+        {
+          "case_id": "P10H-S1-tetrahedron-volume-1",
+          "stratum": "S1_language",
+          "text_sha256": "b7eab13ab45404195f71ab2cd1b7862220f679e7fd742e335c3b2977339210ef",
+          "expected_status": "SERVED"
+        },
+        {
+          "case_id": "P10H-S1-square_pyramid-volume-2",
+          "stratum": "S1_language",
+          "text_sha256": "2ae2221e1a6f8a03ecffa85327910cbeaed0dea5fe01611291275c91ec1833d3",
+          "expected_status": "SERVED"
+        },
+        {
+          "case_id": "P10H-S1-right_prism-volume-3",
+          "stratum": "S1_language",
+          "text_sha256": "0296bc1ef6a2ddda4268caac9f77d83c5a90a88e98fbd2036558e54e2d862acd",
+          "expected_status": "SERVED"
+        },
+        {
+          "case_id": "P10H-S1-cuboid-volume-4",
+          "stratum": "S1_language",
+          "text_sha256": "e2cc47ba7ff19d53a88f3bec30372d297ecf26da0cd9b07ae90b87cd1d41bcc1",
+          "expected_status": "SERVED"
+        },
+        {
+          "case_id": "P10H-S1-cube-dist_pt_plane-5",
+          "stratum": "S1_language",
+          "text_sha256": "74b31bdfd98fd9cdafb47205e668334aaaa81cb20bf42a84ea1d4577399922de",
+          "expected_status": "SERVED"
+        },
+        {
+          "case_id": "P10H-S1-tetrahedron-ang_lp-6",
+          "stratum": "S1_language",
+          "text_sha256": "b59d703f4c01283148e04d721dd8c0adc6349e6bd588b534f05c5989b0ff6469",
+          "expected_status": "SERVED"
+        },
+        {
+          "case_id": "P10H-S1-square_pyramid-dist_midpoint_line-7",
+          "stratum": "S1_language",
+          "text_sha256": "b0e7edcc5293d4cc2478838d6c2f9e898072446f40329795ee5f29f66f771549",
+          "expected_status": "SERVED"
+        },
+        {
+          "case_id": "P10H-S1-right_prism-described_area-8",
+          "stratum": "S1_language",
+          "text_sha256": "468fc04a1d179a2acaadee94038b9b519141ebbb36c0839bee3662416d2e7db8",
+          "expected_status": "SERVED"
+        },
+        {
+          "case_id": "P10H-S1-cuboid-midpoint_construction-9",
+          "stratum": "S1_language",
+          "text_sha256": "4d876a57c56a6129b4a97310fc0aa07a2bd2ed1244dcf2bd60a3c22a34b26741",
+          "expected_status": "SERVED"
+        },
+        {
+          "case_id": "P10H-S1-tetrahedron-constrained_section-10",
+          "stratum": "S1_language",
+          "text_sha256": "1d8c63bcc9f950cd35083933e43587d7755f788208b2540cda544705436f59ea",
+          "expected_status": "SERVED"
+        },
+        {
+          "case_id": "P10H-S1-square_pyramid-intersection_line-11",
+          "stratum": "S1_language",
+          "text_sha256": "e57f6ca855735d6392337674b45a20561a5d197a140c35c78f92e48e2cb15396",
+          "expected_status": "SERVED"
+        },
+        {
+          "case_id": "P10H-S1-oblique_prism-dist_pt_plane-12",
+          "stratum": "S1_language",
+          "text_sha256": "38ab89ca369b704ef78420543d0ddf8540afb3548d9b9f258f9b1c016419e422",
+          "expected_status": "SERVED"
+        },
+        {
+          "case_id": "P10H-S1-right_prism-dist_pt_plane-13",
+          "stratum": "S1_language",
+          "text_sha256": "430f2f8399de048b8909565f9b9b2bdee81d42db47e620e70ac984d1fcef1301",
+          "expected_status": "SERVED"
+        },
+        {
+          "case_id": "P10H-S1-cube-ang_lp-14",
+          "stratum": "S1_language",
+          "text_sha256": "d90897e3c1ed58aebbd16f62e6b8af91724e1934bf51fb579d0bea92be4a2a08",
+          "expected_status": "SERVED"
+        },
+        {
+          "case_id": "P10H-S1-cone-volume-1",
+          "stratum": "S1_language",
+          "text_sha256": "5d7be94c52509ffd8511e98366893f63441d66cbdee831ae82ddacb8cd980b25",
+          "expected_status": "SERVED"
+        },
+        {
+          "case_id": "P10H-S1-cone-lateral_area-2",
+          "stratum": "S1_language",
+          "text_sha256": "086594463c6f0f1eab72b0dd5a40cff5814b6c3b827138726f12cbb37977382b",
+          "expected_status": "SERVED"
+        },
+        {
+          "case_id": "P10H-S1-cylinder-area-3",
+          "stratum": "S1_language",
+          "text_sha256": "bc31ba04601cbf2eeb3efb91ea24681a3134f5af2f8a0794539a46f817d545b0",
+          "expected_status": "SERVED"
+        },
+        {
+          "case_id": "P10H-S1-sphere-volume-4",
+          "stratum": "S1_language",
+          "text_sha256": "6d4a591f1ae13ed34226ef9436df24f27f7ab7dbc621de723219cdbc23be7f41",
+          "expected_status": "SERVED"
+        },
+        {
+          "case_id": "P10H-S2-tetrahedron-proj_midpoint_area-1",
+          "stratum": "S2_compositional",
+          "text_sha256": "f171f123cb717ac13f95f18adc2135cd2667ff5d766607109b9b0deea22bc9ad",
+          "expected_status": "SERVED"
+        },
+        {
+          "case_id": "P10H-S2-square_pyramid-proj_midpoint_area-2",
+          "stratum": "S2_compositional",
+          "text_sha256": "a728ec2b53d390dd22eaa705f359da39a01febeb04ad900861e88f00994474a3",
+          "expected_status": "SERVED"
+        },
+        {
+          "case_id": "P10H-S2-right_prism-proj_midpoint_area-3",
+          "stratum": "S2_compositional",
+          "text_sha256": "f9bd565f2b72e7f8dcaa6e59f1d1213e583d2c74c13581a94c59135a385a5069",
+          "expected_status": "SERVED"
+        },
+        {
+          "case_id": "P10H-S2-cuboid-proj_midpoint_area-4",
+          "stratum": "S2_compositional",
+          "text_sha256": "d55ea5aa86f89e00cc636da2fb68c13885376c1af550de5158e4b01ff97c881d",
+          "expected_status": "SERVED"
+        },
+        {
+          "case_id": "P10H-S2-cube-proj_midpoint_area-5",
+          "stratum": "S2_compositional",
+          "text_sha256": "6f02abdc5c7b0fccddb3749593c32fc03927ba55b03d43ff247317eebec53c4b",
+          "expected_status": "SERVED"
+        },
+        {
+          "case_id": "P10H-S2-tetrahedron-double_midpoint_area-6",
+          "stratum": "S2_compositional",
+          "text_sha256": "b996b45cedcbca6fe774e0a237bc071a46931381fd30a2d93c917b6c86ac0842",
+          "expected_status": "SERVED"
+        },
+        {
+          "case_id": "P10H-S2-square_pyramid-double_midpoint_area-7",
+          "stratum": "S2_compositional",
+          "text_sha256": "90f9de05ad2e7f5b51015d5d5511684490732f63f98a57ecc9889b67bdebd3d1",
+          "expected_status": "SERVED"
+        },
+        {
+          "case_id": "P10H-S2-right_prism-double_midpoint_area-8",
+          "stratum": "S2_compositional",
+          "text_sha256": "c738af2663d4da5ee14c3e816c9bb3c7e4e9bb91e7b5be4a378dfd52e49dd959",
+          "expected_status": "SERVED"
+        },
+        {
+          "case_id": "P10H-S2-cuboid-double_midpoint_area-9",
+          "stratum": "S2_compositional",
+          "text_sha256": "d3019ea3d77ff0e1d03178fd98e619e02cb517238cc94952b20b7660e1ddc8b8",
+          "expected_status": "SERVED"
+        },
+        {
+          "case_id": "P10H-S2-tetrahedron-multi_area_volume-10",
+          "stratum": "S2_compositional",
+          "text_sha256": "bbfd6c7e649cb53539844660365b7537ab45cde35b24fb2d917a9d76c0d696fa",
+          "expected_status": "SERVED"
+        },
+        {
+          "case_id": "P10H-S2-square_pyramid-multi_area_volume-11",
+          "stratum": "S2_compositional",
+          "text_sha256": "b6fba693ed45f7e67890eddc7cba1da05afe96a2adac0ce5dff0009c276928e9",
+          "expected_status": "SERVED"
+        },
+        {
+          "case_id": "P10H-S2-right_prism-multi_area_volume-12",
+          "stratum": "S2_compositional",
+          "text_sha256": "8f23a8c79023a05a44ee9e32ddb5a4ffa8375861619d8de093a9f75dc3567bad",
+          "expected_status": "SERVED"
+        },
+        {
+          "case_id": "P10H-S2-cuboid-multi_constructions-13",
+          "stratum": "S2_compositional",
+          "text_sha256": "c04b0e9c271a6cf8c6cad89fbe272fcc2b738160449f5195b60ac80b00dddd2e",
+          "expected_status": "SERVED"
+        },
+        {
+          "case_id": "P10H-S2-square_pyramid-multi_constructions-14",
+          "stratum": "S2_compositional",
+          "text_sha256": "91c4d7c8637625f049ac112da684f733a7e720f54648117c7eb2ec7c32c2b7fc",
+          "expected_status": "SERVED"
+        },
+        {
+          "case_id": "P10H-S2-tetrahedron-multi_constructions-15",
+          "stratum": "S2_compositional",
+          "text_sha256": "12da1cf750b09f9071772e28b983c05a408de9241eb232d4c3e8c8c77cf13876",
+          "expected_status": "SERVED"
+        },
+        {
+          "case_id": "P10H-S2-cube-multi_dist_volume-16",
+          "stratum": "S2_compositional",
+          "text_sha256": "21f8b3a6bd47226c5e86a1c96f758fa3c8761466d96b13456ddb3657de4b7878",
+          "expected_status": "SERVED"
+        },
+        {
+          "case_id": "P10H-S2-square_pyramid-multi_dist_volume-17",
+          "stratum": "S2_compositional",
+          "text_sha256": "3fb32b3cfd99d40e48e8e82028532b3efbbbc40b900423cde211604c72f4bfe5",
+          "expected_status": "SERVED"
+        },
+        {
+          "case_id": "P10H-S2-right_prism-multi_dist_volume-18",
+          "stratum": "S2_compositional",
+          "text_sha256": "1381e08fd237262e24bf650341b2e5b9bfcc6d50e45bacc5ec2fef7c27804632",
+          "expected_status": "SERVED"
+        },
+        {
+          "case_id": "P10H-S3-oblique_prism-proj_midpoint_area-1",
+          "stratum": "S3_unseen_host_goal",
+          "text_sha256": "560523a1a984b475a0e8ebc3dbd085fa60a453f0dccf7788ec0f0879d70b888c",
+          "expected_status": "SERVED"
+        },
+        {
+          "case_id": "P10H-S3-oblique_prism-proj_midpoint_area-2",
+          "stratum": "S3_unseen_host_goal",
+          "text_sha256": "64ff66bcc83cc4ebd619758033bfb2ddb4992535001066ee7f424171c3dc6b6d",
+          "expected_status": "SERVED"
+        },
+        {
+          "case_id": "P10H-S3-oblique_prism-multi_area_volume-3",
+          "stratum": "S3_unseen_host_goal",
+          "text_sha256": "e3a8a5a6e969bf7a3f4807e37990052d9f3bebdf35efc25b51569ae9e6fdde71",
+          "expected_status": "SERVED"
+        },
+        {
+          "case_id": "P10H-S3-oblique_prism-multi_area_volume-4",
+          "stratum": "S3_unseen_host_goal",
+          "text_sha256": "1a43124b699510c1f7ae97cc77f9e96fd74ca68f3384647356c7e1893f239ea1",
+          "expected_status": "SERVED"
+        },
+        {
+          "case_id": "P10H-S3-cube-double_midpoint_area-5",
+          "stratum": "S3_unseen_host_goal",
+          "text_sha256": "17b819d524bdd8eba54ad9b16442f4c77b2beb8071b458a9fbfe65cb2380655e",
+          "expected_status": "SERVED"
+        },
+        {
+          "case_id": "P10H-S3-cube-double_midpoint_area-6",
+          "stratum": "S3_unseen_host_goal",
+          "text_sha256": "bfe4364c07156b69686c55d9d8f009f701fecc2ca3477a6da54532748ade986d",
+          "expected_status": "SERVED"
+        },
+        {
+          "case_id": "P10H-S3-oblique_prism-multi_dist_volume-7",
+          "stratum": "S3_unseen_host_goal",
+          "text_sha256": "b3b533d486526f3825a592e360da56c7a2b29aacc78666b2c7d6a14463425cd8",
+          "expected_status": "SERVED"
+        },
+        {
+          "case_id": "P10H-S3-tetrahedron-multi_dist_volume-8",
+          "stratum": "S3_unseen_host_goal",
+          "text_sha256": "60d86c50acd3546d1d7b64091394311e10b37346a56fdd88552d41d313ccd7f8",
+          "expected_status": "SERVED"
+        },
+        {
+          "case_id": "P10H-S3-cuboid-multi_dist_volume-9",
+          "stratum": "S3_unseen_host_goal",
+          "text_sha256": "c1b9dc65c382dae067026c8399349c6d02a6258921ba279a356e58038a02ab15",
+          "expected_status": "SERVED"
+        },
+        {
+          "case_id": "P10H-S3-oblique_prism-ang_lp-10",
+          "stratum": "S3_unseen_host_goal",
+          "text_sha256": "fcf29ac592b29ff44aae53edb031517e0188de6e778e65cb9d77d20a78decd75",
+          "expected_status": "SERVED"
+        },
+        {
+          "case_id": "P10H-S3-cone-lateral_area+sec-1",
+          "stratum": "S3_unseen_host_goal",
+          "text_sha256": "2fae6bf11b747a674f45a5f0da6b21ccc50f3216a1bb43e593c5c3230017a4e6",
+          "expected_status": "SERVED"
+        },
+        {
+          "case_id": "P10H-S3-cylinder-lateral_area+sec-3",
+          "stratum": "S3_unseen_host_goal",
+          "text_sha256": "9bfe50f50141efd6c2ad6e1fbdf5c8a6fc1507e41a028cc20a1dcce8354ec172",
+          "expected_status": "SERVED"
+        },
+        {
+          "case_id": "P10H-S3-cylinder-area+lateral_area+sec-4",
+          "stratum": "S3_unseen_host_goal",
+          "text_sha256": "f26278cb9c11a26c586eb474d4167207bfd08656b27aedf0790d18ca02842fc2",
+          "expected_status": "SERVED"
+        },
+        {
+          "case_id": "P10H-S3-cylinder-area+sec-6",
+          "stratum": "S3_unseen_host_goal",
+          "text_sha256": "1ea36eebdb170699d03a5624bc860f7e054e7d9d33e34be27255d1c43af61e87",
+          "expected_status": "SERVED"
+        },
+        {
+          "case_id": "P10H-S3-cone-volume+lateral_area+sec-7",
+          "stratum": "S3_unseen_host_goal",
+          "text_sha256": "8f6442827fb435f20549baa2661f89640a9b4ffb1c2154a8779b5ec6438b2c53",
+          "expected_status": "SERVED"
+        },
+        {
+          "case_id": "P10H-S3-cylinder-volume+area+sec-8",
+          "stratum": "S3_unseen_host_goal",
+          "text_sha256": "ce7596eb1ded4b2aaed8cd6c5877b3259fcfa08ec65c94aae53c7830ef1a75d8",
+          "expected_status": "SERVED"
+        },
+        {
+          "case_id": "P10H-S4-undefined_plane-1",
+          "stratum": "S4_hard_negative",
+          "text_sha256": "97bb540437a0314b10edd75fa43e83badb2aa685f2fe1b2b008e717f777ae799",
+          "expected_status": "REFUSED"
+        },
+        {
+          "case_id": "P10H-S4-undefined_plane-2",
+          "stratum": "S4_hard_negative",
+          "text_sha256": "f4be760315ce2f96fb97146e86de9c302e354fb371a225bda408b964d24d8a03",
+          "expected_status": "REFUSED"
+        },
+        {
+          "case_id": "P10H-S4-undefined_plane-3",
+          "stratum": "S4_hard_negative",
+          "text_sha256": "410d2acc66def48aa5a558a92c19797c5783a87b84de365eb26fa9b111753149",
+          "expected_status": "REFUSED"
+        },
+        {
+          "case_id": "P10H-S4-undefined_plane-4",
+          "stratum": "S4_hard_negative",
+          "text_sha256": "aed667b30873ca3391f58facd1dcc13862eb0002a3f2c0bbe901c25d7dcf58a6",
+          "expected_status": "REFUSED"
+        },
+        {
+          "case_id": "P10H-S4-undefined_plane-5",
+          "stratum": "S4_hard_negative",
+          "text_sha256": "f238c0ed041502a5bb22f6966aecb8f88e6fab9d264e6711e4546ffc730fc447",
+          "expected_status": "REFUSED"
+        },
+        {
+          "case_id": "P10H-S4-ambiguous_midpoint-1",
+          "stratum": "S4_hard_negative",
+          "text_sha256": "7c912b042c52a4652acd665025ab05691c8eebd5fa9819f75271af507b73f4aa",
+          "expected_status": "REFUSED"
+        },
+        {
+          "case_id": "P10H-S4-ambiguous_midpoint-2",
+          "stratum": "S4_hard_negative",
+          "text_sha256": "37dabdf359846d572f034db023c848f852a2b12d4a2968b900c7ac9c94e5b747",
+          "expected_status": "REFUSED"
+        },
+        {
+          "case_id": "P10H-S4-ambiguous_midpoint-3",
+          "stratum": "S4_hard_negative",
+          "text_sha256": "17afe8c358fdf7ca06a76e8dd82dbda2550912e7045bac477534e4782867ecc3",
+          "expected_status": "REFUSED"
+        },
+        {
+          "case_id": "P10H-S4-ambiguous_midpoint-4",
+          "stratum": "S4_hard_negative",
+          "text_sha256": "b2b23f5985cd423133250568e51d87b8cef0d6733167b3e20b24dd254ade2c61",
+          "expected_status": "REFUSED"
+        },
+        {
+          "case_id": "P10H-S4-ambiguous_midpoint-5",
+          "stratum": "S4_hard_negative",
+          "text_sha256": "0e18192a76d33548feebd46acb582742feadd34e8473b452c614f7f36c389ad6",
+          "expected_status": "REFUSED"
+        },
+        {
+          "case_id": "P10H-S4-unsupported_surface-1",
+          "stratum": "S4_hard_negative",
+          "text_sha256": "7d00b5ec756168e4483a791e905ee9e5221c1eaf7660ccf4e221d4ef40ed27e7",
+          "expected_status": "REFUSED"
+        },
+        {
+          "case_id": "P10H-S4-unsupported_surface-2",
+          "stratum": "S4_hard_negative",
+          "text_sha256": "1237583987ed629a01da7db65a102c18f86ebe5fc553abc2341658486693f3f0",
+          "expected_status": "REFUSED"
+        },
+        {
+          "case_id": "P10H-S4-unsupported_surface-3",
+          "stratum": "S4_hard_negative",
+          "text_sha256": "11da941d472109aaa7e5737ebce530e734cc729705c1dc2938c80587d1b431b4",
+          "expected_status": "REFUSED"
+        },
+        {
+          "case_id": "P10H-S4-unsupported_surface-4",
+          "stratum": "S4_hard_negative",
+          "text_sha256": "4bdfc7b861646f43dc99cb969c9c481638a93a57a8f56ea8c25e560ba2250c3f",
+          "expected_status": "REFUSED"
+        },
+        {
+          "case_id": "P10H-S4-missing_dimension-1",
+          "stratum": "S4_hard_negative",
+          "text_sha256": "71be390b2d11829834f7c15233b9e332c39eb14989fc07d5de16f14427cdc971",
+          "expected_status": "REFUSED"
+        },
+        {
+          "case_id": "P10H-S4-missing_dimension-3",
+          "stratum": "S4_hard_negative",
+          "text_sha256": "f96ca5aa32ffc149eead83b3ccda8276d4732982fdf4d8d4f8c359829a67ca87",
+          "expected_status": "REFUSED"
+        },
+        {
+          "case_id": "P10H-S4-missing_dimension-4",
+          "stratum": "S4_hard_negative",
+          "text_sha256": "134060c5e216c2d48ed9bf905cb5d0201b422ac5a0288f0e3b558d0e7a85f2c0",
+          "expected_status": "REFUSED"
+        }
+      ]
+    },
+    "OUTSIDE_CURRENT_CONTRACT": {
+      "count": 1,
+      "case_ids": [
+        "P4_SYN_C4_CYL_CIRCUM_SPHERE_MULTIGOAL"
+      ]
+    }
+  },
+  "verdict": "MODEL1_GEOMETRY_REFERENCE_PACKAGE_VERIFIED"
+}

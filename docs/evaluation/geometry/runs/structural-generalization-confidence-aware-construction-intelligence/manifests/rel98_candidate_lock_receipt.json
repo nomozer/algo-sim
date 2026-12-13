@@ -1,0 +1,55 @@
+{
+  "schema_version": "sgcci-rel98-candidate-lock-receipt/1",
+  "generated_at_utc": "2026-12-04T05:48:23.151081+00:00",
+  "locked_before_confirmatory_evaluation": true,
+  "primary_candidate": {
+    "arm_name": "Frozen_Rel98_noguard",
+    "model_id": "axo-amocl-unified_v5_rel98_linear@c2",
+    "file_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+    "weights_sha256": "3417fb2678a680d945e5b121e6b9a0455e6a63832c73aaff55b46b8d2a4b6bca",
+    "feature_schema": "construction-policy-features/5",
+    "feature_dim": 98,
+    "controller": {
+      "beta": 0.75,
+      "first_plan_only": false,
+      "stall_expansions": 36,
+      "fast_linear_scoring": true,
+      "skip_single_candidate": true,
+      "local_offset_only": true,
+      "calibrated_adaptive_gate": true,
+      "min_candidates": 2,
+      "m0_ambiguity_margin": 1.5,
+      "enforce_trained_domain_guard": false
+    },
+    "search_engine": "optimized-deep-prereq"
+  },
+  "locked_comparators": [
+    "Shipped_V5_Optimized",
+    "M0_deep_prereq",
+    "M0_objective_aware_selector",
+    "Frozen_MS_V1",
+    "Frozen_93d",
+    "Frozen_DCP_V4_full151"
+  ],
+  "locked_confirmatory_corpus_sha256": "825f5d9d4675571e2dbb12a21c49c9f439c041e5cc47e859f33346c140db3891",
+  "locked_budget": {
+    "max_plans": 3,
+    "max_depth": 8,
+    "max_expanded_states": 250,
+    "max_candidate_operators": 600,
+    "max_wall_clock_ms": 2000.0
+  },
+  "primary_hypotheses": {
+    "full_search_vs_m0_deep": {
+      "metric": "positive_attempt_mean_expanded",
+      "min_gain_vs_m0": 0.1,
+      "require_ci95_upper_below_1": true,
+      "zero_plan_loss_vs_m0_deep": true
+    },
+    "first_plan_vs_m0_deep": {
+      "metric": "c_first_all_pos_attempt_mean_expanded",
+      "min_gain_vs_m0": 0.1,
+      "require_ci95_upper_below_1": true
+    }
+  }
+}

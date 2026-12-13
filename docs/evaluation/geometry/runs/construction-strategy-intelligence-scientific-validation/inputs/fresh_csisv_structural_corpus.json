@@ -1,0 +1,4000 @@
+{
+  "schema_version": "csisv-fresh-structural-corpus/1",
+  "generated_at_utc": "2026-12-06T02:42:10.706952+00:00",
+  "run_id": "construction-strategy-intelligence-scientific-validation",
+  "total_cases": 48,
+  "positive_cases": 42,
+  "negative_cases": 6,
+  "cohorts_count": 9,
+  "cohort_sizes": {
+    "C1_oblique_polyhedra": 5,
+    "C2_deep_auxiliary_chains": 5,
+    "C3_coupled_multigoal": 5,
+    "C4_multistrategy_families": 5,
+    "C5_hosted_sphere_sections": 5,
+    "C6_curved_derived_solids": 6,
+    "C7_metric_chart_nonorth_isometric": 5,
+    "C8_invariance_transforms": 6,
+    "C9_negative_fail_closed": 6
+  },
+  "zero_overlap_and_oracle_guarantees": {
+    "checks": {
+      "case_id": 0,
+      "original_text": 0,
+      "normalized_text": 0,
+      "exact_geom_sig_hist": 0,
+      "exact_geom_sig_intra_non_c8": 0,
+      "norm_geom_sig_hist": 0,
+      "norm_geom_sig_intra_non_c8": 0,
+      "typed_fact_sig": 0,
+      "ss1_record": 0,
+      "intra_dup_id": 0,
+      "oracle_discrepancy": 0
+    },
+    "all_zero": true,
+    "c8_expected_twin_sig_matches": {
+      "exact_geom_sig": 1,
+      "norm_geom_sig": 2
+    },
+    "independent_oracle_cases_checked": 42,
+    "planner_calls_during_build": 0
+  },
+  "cohorts": {
+    "C1_oblique_polyhedra": [
+      {
+        "problem_id": "CSISV_C1_OBLPYR_01",
+        "spec_kind": "custom_frame",
+        "split": "csisv_fresh",
+        "family": "AGCI_RECT_PYR",
+        "stratum": "C1_oblique",
+        "structural_fingerprint": "AGCI_RECT_PYR|distance_point_plane|pend=0",
+        "expected_negative": false,
+        "goal_specs": [
+          {
+            "goal_kind": "distance_point_plane",
+            "operands": {
+              "point": "E",
+              "plane": [
+                "K",
+                "F",
+                "G"
+              ]
+            },
+            "length_unit": "a"
+          }
+        ],
+        "custom_frame": {
+          "kind": "polyhedron",
+          "solid_spec": {
+            "solid_name": "K.EFGH",
+            "solid_type": "pyramid",
+            "apex": "K",
+            "base_vertices": [
+              "E",
+              "F",
+              "G",
+              "H"
+            ]
+          },
+          "coords": {
+            "K": [
+              17,
+              23,
+              197
+            ],
+            "E": [
+              0,
+              0,
+              0
+            ],
+            "F": [
+              179,
+              0,
+              0
+            ],
+            "G": [
+              179,
+              191,
+              0
+            ],
+            "H": [
+              0,
+              191,
+              0
+            ]
+          },
+          "problem_text": "Hình chóp xiên K.EFGH đáy chữ nhật EF=179a, FG=191a, đỉnh K lệch trục (17a,23a,197a); tính d(E,(KFG))."
+        },
+        "problem_text_vi": "Hình chóp xiên K.EFGH đáy chữ nhật EF=179a, FG=191a, đỉnh K lệch trục (17a,23a,197a); tính d(E,(KFG)).",
+        "cohort": "C1_oblique_polyhedra",
+        "cluster_id": "C1_obl_pyr_dpp",
+        "is_positive": true,
+        "_analytic_answers": [
+          "35263a√65053/65053"
+        ]
+      },
+      {
+        "problem_id": "CSISV_C1_OBLTRI_02",
+        "spec_kind": "custom_frame",
+        "split": "csisv_fresh",
+        "family": "AGCI_TRI_PYR",
+        "stratum": "C1_oblique",
+        "structural_fingerprint": "AGCI_TRI_PYR|solid_volume|pend=0",
+        "expected_negative": false,
+        "goal_specs": [
+          {
+            "goal_kind": "solid_volume",
+            "operands": {
+              "apex": "T",
+              "base": [
+                "U",
+                "V",
+                "W"
+              ]
+            },
+            "length_unit": "a"
+          }
+        ],
+        "custom_frame": {
+          "kind": "polyhedron",
+          "solid_spec": {
+            "solid_name": "T.UVW",
+            "solid_type": "pyramid",
+            "apex": "T",
+            "base_vertices": [
+              "U",
+              "V",
+              "W"
+            ]
+          },
+          "coords": {
+            "T": [
+              29,
+              31,
+              199
+            ],
+            "U": [
+              0,
+              0,
+              0
+            ],
+            "V": [
+              181,
+              0,
+              0
+            ],
+            "W": [
+              0,
+              193,
+              0
+            ]
+          },
+          "problem_text": "Tứ diện xiên T.UVW đáy vuông tại U với UV=181a, UW=193a, chiều cao 199a, lệch (29a,31a); tính thể tích."
+        },
+        "problem_text_vi": "Tứ diện xiên T.UVW đáy vuông tại U với UV=181a, UW=193a, chiều cao 199a, lệch (29a,31a); tính thể tích.",
+        "cohort": "C1_oblique_polyhedra",
+        "cluster_id": "C1_obl_tri_vol",
+        "is_positive": true,
+        "_analytic_answers": [
+          "6951667a³/6"
+        ]
+      },
+      {
+        "problem_id": "CSISV_C1_OBLPRI_03",
+        "spec_kind": "custom_frame",
+        "split": "csisv_fresh",
+        "family": "AGCI_OBL_RECT_PRISM",
+        "stratum": "C1_oblique",
+        "structural_fingerprint": "AGCI_OBL_RECT_PRISM|distance_planes|pend=0",
+        "expected_negative": false,
+        "goal_specs": [
+          {
+            "goal_kind": "distance_planes",
+            "operands": {
+              "plane1": [
+                "P",
+                "Q",
+                "R"
+              ],
+              "plane2": [
+                "P'",
+                "Q'",
+                "R'"
+              ]
+            },
+            "length_unit": "a"
+          }
+        ],
+        "custom_frame": {
+          "kind": "polyhedron",
+          "solid_spec": {
+            "solid_name": "PQRS.P'Q'R'S'",
+            "solid_type": "prism",
+            "right": false,
+            "base_vertices": [
+              "P",
+              "Q",
+              "R",
+              "S"
+            ],
+            "top_vertices": [
+              "P'",
+              "Q'",
+              "R'",
+              "S'"
+            ]
+          },
+          "coords": {
+            "P": [
+              0,
+              0,
+              0
+            ],
+            "Q": [
+              181,
+              0,
+              0
+            ],
+            "R": [
+              181,
+              197,
+              0
+            ],
+            "S": [
+              0,
+              197,
+              0
+            ],
+            "P'": [
+              19,
+              29,
+              211
+            ],
+            "Q'": [
+              200,
+              29,
+              211
+            ],
+            "R'": [
+              200,
+              226,
+              211
+            ],
+            "S'": [
+              19,
+              226,
+              211
+            ]
+          },
+          "problem_text": "Lăng trụ xiên PQRS.P'Q'R'S' đáy 181a x 197a, chiều cao 211a, xiên (19a,29a); tính d((PQR),(P'Q'R'))."
+        },
+        "problem_text_vi": "Lăng trụ xiên PQRS.P'Q'R'S' đáy 181a x 197a, chiều cao 211a, xiên (19a,29a); tính d((PQR),(P'Q'R')).",
+        "cohort": "C1_oblique_polyhedra",
+        "cluster_id": "C1_obl_pri_dp",
+        "is_positive": true,
+        "_analytic_answers": [
+          "211a"
+        ]
+      },
+      {
+        "problem_id": "CSISV_C1_OBLTPR_04",
+        "spec_kind": "custom_frame",
+        "split": "csisv_fresh",
+        "family": "AGCI_OBL_TRI_PRISM",
+        "stratum": "C1_oblique",
+        "structural_fingerprint": "AGCI_OBL_TRI_PRISM|distance_point_plane|pend=0",
+        "expected_negative": false,
+        "goal_specs": [
+          {
+            "goal_kind": "distance_point_plane",
+            "operands": {
+              "point": "P",
+              "plane": [
+                "M'",
+                "N",
+                "M"
+              ]
+            },
+            "length_unit": "a"
+          }
+        ],
+        "custom_frame": {
+          "kind": "polyhedron",
+          "solid_spec": {
+            "solid_name": "MNP.M'N'P'",
+            "solid_type": "prism",
+            "right": false,
+            "base_vertices": [
+              "M",
+              "N",
+              "P"
+            ],
+            "top_vertices": [
+              "M'",
+              "N'",
+              "P'"
+            ]
+          },
+          "coords": {
+            "M": [
+              193,
+              0,
+              0
+            ],
+            "N": [
+              0,
+              0,
+              0
+            ],
+            "P": [
+              0,
+              211,
+              0
+            ],
+            "M'": [
+              210,
+              23,
+              223
+            ],
+            "N'": [
+              17,
+              23,
+              223
+            ],
+            "P'": [
+              17,
+              234,
+              223
+            ]
+          },
+          "problem_text": "Lăng trụ tam giác xiên MNP.M'N'P' với MN=193a, NP=211a, h=223a, xiên (17a,23a); tính d(P,(M'NM))."
+        },
+        "problem_text_vi": "Lăng trụ tam giác xiên MNP.M'N'P' với MN=193a, NP=211a, h=223a, xiên (17a,23a); tính d(P,(M'NM)).",
+        "cohort": "C1_oblique_polyhedra",
+        "cluster_id": "C1_obl_tpr_dpp",
+        "is_positive": true,
+        "_analytic_answers": [
+          "47053a√50258/50258"
+        ]
+      },
+      {
+        "problem_id": "CSISV_C1_OBLANG_05",
+        "spec_kind": "custom_frame",
+        "split": "csisv_fresh",
+        "family": "AGCI_RECT_PYR",
+        "stratum": "C1_oblique",
+        "structural_fingerprint": "AGCI_RECT_PYR|angle_plane_plane|pend=0",
+        "expected_negative": false,
+        "goal_specs": [
+          {
+            "goal_kind": "angle_plane_plane",
+            "operands": {
+              "plane1": [
+                "K",
+                "F",
+                "G"
+              ],
+              "plane2": [
+                "E",
+                "F",
+                "G"
+              ]
+            },
+            "length_unit": "a"
+          }
+        ],
+        "custom_frame": {
+          "kind": "polyhedron",
+          "solid_spec": {
+            "solid_name": "K.EFGH",
+            "solid_type": "pyramid",
+            "apex": "K",
+            "base_vertices": [
+              "E",
+              "F",
+              "G",
+              "H"
+            ]
+          },
+          "coords": {
+            "K": [
+              13,
+              19,
+              227
+            ],
+            "E": [
+              0,
+              0,
+              0
+            ],
+            "F": [
+              197,
+              0,
+              0
+            ],
+            "G": [
+              197,
+              223,
+              0
+            ],
+            "H": [
+              0,
+              223,
+              0
+            ]
+          },
+          "problem_text": "Chóp K.EFGH đáy 197a x 223a, K=(13a,19a,227a); tính góc giữa (KFG) và (EFG)."
+        },
+        "problem_text_vi": "Chóp K.EFGH đáy 197a x 223a, K=(13a,19a,227a); tính góc giữa (KFG) và (EFG).",
+        "cohort": "C1_oblique_polyhedra",
+        "cluster_id": "C1_obl_ang",
+        "is_positive": true,
+        "_analytic_answers": [
+          "cos²=33856/85385"
+        ]
+      }
+    ],
+    "C2_deep_auxiliary_chains": [
+      {
+        "problem_id": "CSISV_C2_PARSEC_01",
+        "spec_kind": "agci_custom",
+        "split": "csisv_fresh",
+        "family": "AGCI_RECT_PYR",
+        "stratum": "C2_deep",
+        "structural_fingerprint": "AGCI_RECT_PYR|section_area|pend=2",
+        "expected_negative": false,
+        "goal_specs": [
+          {
+            "goal_kind": "section_area",
+            "operands": {
+              "plane": "pl_par"
+            },
+            "length_unit": "a"
+          }
+        ],
+        "custom_frame": {
+          "kind": "polyhedron",
+          "solid_spec": {
+            "solid_name": "K.EFGH",
+            "solid_type": "pyramid",
+            "apex": "K",
+            "base_vertices": [
+              "E",
+              "F",
+              "G",
+              "H"
+            ]
+          },
+          "coords": {
+            "K": [
+              9,
+              11,
+              229
+            ],
+            "E": [
+              0,
+              0,
+              0
+            ],
+            "F": [
+              193,
+              0,
+              0
+            ],
+            "G": [
+              193,
+              211,
+              0
+            ],
+            "H": [
+              0,
+              211,
+              0
+            ]
+          },
+          "problem_text": "Chóp K.EFGH (193a,211a,229a), trung điểm M của KF, mặt phẳng qua M song song (EFG); tính diện tích thiết diện.",
+          "pending": [
+            {
+              "req_id": "p_m",
+              "operator_id": "op.midpoint_segment",
+              "output_label": "M",
+              "input_refs": {
+                "a": "K",
+                "b": "F"
+              }
+            },
+            {
+              "req_id": "p_par",
+              "operator_id": "op.plane_through_point_parallel_plane",
+              "output_label": "pl_par",
+              "input_refs": {
+                "point": "M",
+                "plane": [
+                  "E",
+                  "F",
+                  "G"
+                ]
+              }
+            }
+          ]
+        },
+        "problem_text_vi": "Chóp K.EFGH (193a,211a,229a), trung điểm M của KF, mặt phẳng qua M song song (EFG); tính diện tích thiết diện.",
+        "cohort": "C2_deep_auxiliary_chains",
+        "cluster_id": "C2_parsec_1",
+        "is_positive": true,
+        "_analytic_answers": [
+          "40723a²/4"
+        ]
+      },
+      {
+        "problem_id": "CSISV_C2_PARSEC_02",
+        "spec_kind": "agci_custom",
+        "split": "csisv_fresh",
+        "family": "AGCI_RECT_PYR",
+        "stratum": "C2_deep",
+        "structural_fingerprint": "AGCI_RECT_PYR|section_area|pend=2",
+        "expected_negative": false,
+        "goal_specs": [
+          {
+            "goal_kind": "section_area",
+            "operands": {
+              "plane": "pl_par"
+            },
+            "length_unit": "a"
+          }
+        ],
+        "custom_frame": {
+          "kind": "polyhedron",
+          "solid_spec": {
+            "solid_name": "K.EFGH",
+            "solid_type": "pyramid",
+            "apex": "K",
+            "base_vertices": [
+              "E",
+              "F",
+              "G",
+              "H"
+            ]
+          },
+          "coords": {
+            "K": [
+              11,
+              11,
+              233
+            ],
+            "E": [
+              0,
+              0,
+              0
+            ],
+            "F": [
+              197,
+              0,
+              0
+            ],
+            "G": [
+              197,
+              223,
+              0
+            ],
+            "H": [
+              0,
+              223,
+              0
+            ]
+          },
+          "problem_text": "Chóp K.EFGH (197a,223a,233a), trung điểm M của KF, mặt phẳng qua M song song (EFG); tính diện tích thiết diện.",
+          "pending": [
+            {
+              "req_id": "p_m",
+              "operator_id": "op.midpoint_segment",
+              "output_label": "M",
+              "input_refs": {
+                "a": "K",
+                "b": "F"
+              }
+            },
+            {
+              "req_id": "p_par",
+              "operator_id": "op.plane_through_point_parallel_plane",
+              "output_label": "pl_par",
+              "input_refs": {
+                "point": "M",
+                "plane": [
+                  "E",
+                  "F",
+                  "G"
+                ]
+              }
+            }
+          ]
+        },
+        "problem_text_vi": "Chóp K.EFGH (197a,223a,233a), trung điểm M của KF, mặt phẳng qua M song song (EFG); tính diện tích thiết diện.",
+        "cohort": "C2_deep_auxiliary_chains",
+        "cluster_id": "C2_parsec_2",
+        "is_positive": true,
+        "_analytic_answers": [
+          "43931a²/4"
+        ]
+      },
+      {
+        "problem_id": "CSISV_C2_DEEPPT_03",
+        "spec_kind": "agci_custom",
+        "split": "csisv_fresh",
+        "family": "AGCI_RECT_PYR",
+        "stratum": "C2_deep",
+        "structural_fingerprint": "AGCI_RECT_PYR|distance_point_plane|pend=2",
+        "expected_negative": false,
+        "goal_specs": [
+          {
+            "goal_kind": "distance_point_plane",
+            "operands": {
+              "point": "M",
+              "plane": [
+                "K",
+                "N",
+                "H"
+              ]
+            },
+            "length_unit": "a"
+          }
+        ],
+        "custom_frame": {
+          "kind": "polyhedron",
+          "solid_spec": {
+            "solid_name": "K.EFGH",
+            "solid_type": "pyramid",
+            "apex": "K",
+            "base_vertices": [
+              "E",
+              "F",
+              "G",
+              "H"
+            ]
+          },
+          "coords": {
+            "K": [
+              5,
+              7,
+              239
+            ],
+            "E": [
+              0,
+              0,
+              0
+            ],
+            "F": [
+              199,
+              0,
+              0
+            ],
+            "G": [
+              199,
+              227,
+              0
+            ],
+            "H": [
+              0,
+              227,
+              0
+            ]
+          },
+          "problem_text": "Chóp K.EFGH (199a,227a,239a), M trung điểm KE, N trên FG với FN=FG/3; tính d(M,(KNH)).",
+          "pending": [
+            {
+              "req_id": "p1",
+              "operator_id": "op.midpoint_segment",
+              "output_label": "M",
+              "input_refs": {
+                "a": "K",
+                "b": "E"
+              }
+            },
+            {
+              "req_id": "p2",
+              "operator_id": "op.divide_segment_ratio",
+              "output_label": "N",
+              "input_refs": {
+                "a": "F",
+                "b": "G"
+              },
+              "params": {
+                "ratio": "1/3"
+              }
+            }
+          ]
+        },
+        "problem_text_vi": "Chóp K.EFGH (199a,227a,239a), M trung điểm KE, N trên FG với FN=FG/3; tính d(M,(KNH)).",
+        "cohort": "C2_deep_auxiliary_chains",
+        "cluster_id": "C2_deeppt_3",
+        "is_positive": true,
+        "_analytic_answers": [
+          "32389041a√39829433/2788060310"
+        ]
+      },
+      {
+        "problem_id": "CSISV_C2_DEEPPT_04",
+        "spec_kind": "agci_custom",
+        "split": "csisv_fresh",
+        "family": "AGCI_RECT_PYR",
+        "stratum": "C2_deep",
+        "structural_fingerprint": "AGCI_RECT_PYR|distance_point_plane|pend=2",
+        "expected_negative": false,
+        "goal_specs": [
+          {
+            "goal_kind": "distance_point_plane",
+            "operands": {
+              "point": "M",
+              "plane": [
+                "K",
+                "N",
+                "H"
+              ]
+            },
+            "length_unit": "a"
+          }
+        ],
+        "custom_frame": {
+          "kind": "polyhedron",
+          "solid_spec": {
+            "solid_name": "K.EFGH",
+            "solid_type": "pyramid",
+            "apex": "K",
+            "base_vertices": [
+              "E",
+              "F",
+              "G",
+              "H"
+            ]
+          },
+          "coords": {
+            "K": [
+              5,
+              7,
+              241
+            ],
+            "E": [
+              0,
+              0,
+              0
+            ],
+            "F": [
+              211,
+              0,
+              0
+            ],
+            "G": [
+              211,
+              229,
+              0
+            ],
+            "H": [
+              0,
+              229,
+              0
+            ]
+          },
+          "problem_text": "Chóp K.EFGH (211a,229a,241a), M trung điểm KE, N trên FG với FN=FG/3; tính d(M,(KNH)).",
+          "pending": [
+            {
+              "req_id": "p1",
+              "operator_id": "op.midpoint_segment",
+              "output_label": "M",
+              "input_refs": {
+                "a": "K",
+                "b": "E"
+              }
+            },
+            {
+              "req_id": "p2",
+              "operator_id": "op.divide_segment_ratio",
+              "output_label": "N",
+              "input_refs": {
+                "a": "F",
+                "b": "G"
+              },
+              "params": {
+                "ratio": "1/3"
+              }
+            }
+          ]
+        },
+        "problem_text_vi": "Chóp K.EFGH (211a,229a,241a), M trung điểm KE, N trên FG với FN=FG/3; tính d(M,(KNH)).",
+        "cohort": "C2_deep_auxiliary_chains",
+        "cluster_id": "C2_deeppt_4",
+        "is_positive": true,
+        "_analytic_answers": [
+          "34934637a√54564912389/109129824778"
+        ]
+      },
+      {
+        "problem_id": "CSISV_C2_SKEWPAR_05",
+        "spec_kind": "custom_frame",
+        "split": "csisv_fresh",
+        "family": "AGCI_RIGHT_RECT_PRISM",
+        "stratum": "C2_deep",
+        "structural_fingerprint": "AGCI_RIGHT_RECT_PRISM|distance_skew_lines|pend=0",
+        "expected_negative": false,
+        "goal_specs": [
+          {
+            "goal_kind": "distance_skew_lines",
+            "operands": {
+              "line1": [
+                "P'",
+                "Q"
+              ],
+              "line2": [
+                "R",
+                "S"
+              ]
+            },
+            "length_unit": "a"
+          }
+        ],
+        "custom_frame": {
+          "kind": "polyhedron",
+          "solid_spec": {
+            "solid_name": "PQRS.P'Q'R'S'",
+            "solid_type": "prism",
+            "right": true,
+            "base_vertices": [
+              "P",
+              "Q",
+              "R",
+              "S"
+            ],
+            "top_vertices": [
+              "P'",
+              "Q'",
+              "R'",
+              "S'"
+            ]
+          },
+          "coords": {
+            "P": [
+              0,
+              0,
+              0
+            ],
+            "Q": [
+              211,
+              0,
+              0
+            ],
+            "R": [
+              211,
+              227,
+              0
+            ],
+            "S": [
+              0,
+              227,
+              0
+            ],
+            "P'": [
+              0,
+              0,
+              239
+            ],
+            "Q'": [
+              211,
+              0,
+              239
+            ],
+            "R'": [
+              211,
+              227,
+              239
+            ],
+            "S'": [
+              0,
+              227,
+              239
+            ]
+          },
+          "problem_text": "Hình hộp chữ nhật PQRS.P'Q'R'S' (211a,227a,239a); tính khoảng cách hai đường chéo nhau P'Q và RS."
+        },
+        "problem_text_vi": "Hình hộp chữ nhật PQRS.P'Q'R'S' (211a,227a,239a); tính khoảng cách hai đường chéo nhau P'Q và RS.",
+        "cohort": "C2_deep_auxiliary_chains",
+        "cluster_id": "C2_skewpar",
+        "is_positive": true,
+        "_analytic_answers": [
+          "227a"
+        ]
+      }
+    ],
+    "C3_coupled_multigoal": [
+      {
+        "problem_id": "CSISV_C3_MGPYR_01",
+        "spec_kind": "custom_frame",
+        "split": "csisv_fresh",
+        "family": "AGCI_RECT_PYR",
+        "stratum": "C3_multigoal",
+        "structural_fingerprint": "AGCI_RECT_PYR|distance_point_plane+angle_plane_plane+solid_volume|pend=0",
+        "expected_negative": false,
+        "goal_specs": [
+          {
+            "goal_kind": "distance_point_plane",
+            "operands": {
+              "point": "E",
+              "plane": [
+                "K",
+                "F",
+                "G"
+              ]
+            },
+            "length_unit": "a"
+          },
+          {
+            "goal_kind": "angle_plane_plane",
+            "operands": {
+              "plane1": [
+                "K",
+                "F",
+                "G"
+              ],
+              "plane2": [
+                "E",
+                "F",
+                "G"
+              ]
+            },
+            "length_unit": "a"
+          },
+          {
+            "goal_kind": "solid_volume",
+            "operands": {
+              "apex": "K",
+              "base": [
+                "E",
+                "F",
+                "G",
+                "H"
+              ]
+            },
+            "length_unit": "a"
+          }
+        ],
+        "custom_frame": {
+          "kind": "polyhedron",
+          "solid_spec": {
+            "solid_name": "K.EFGH",
+            "solid_type": "pyramid",
+            "apex": "K",
+            "base_vertices": [
+              "E",
+              "F",
+              "G",
+              "H"
+            ]
+          },
+          "coords": {
+            "K": [
+              0,
+              0,
+              241
+            ],
+            "E": [
+              0,
+              0,
+              0
+            ],
+            "F": [
+              199,
+              0,
+              0
+            ],
+            "G": [
+              199,
+              223,
+              0
+            ],
+            "H": [
+              0,
+              223,
+              0
+            ]
+          },
+          "problem_text": "Chóp K.EFGH đáy chữ nhật (199a,223a), KE=241a vuông đáy; tính d(E,(KFG)), góc ((KFG),(EFG)) và V."
+        },
+        "problem_text_vi": "Chóp K.EFGH đáy chữ nhật (199a,223a), KE=241a vuông đáy; tính d(E,(KFG)), góc ((KFG),(EFG)) và V.",
+        "cohort": "C3_coupled_multigoal",
+        "cluster_id": "C3_mgpyr_1",
+        "is_positive": true,
+        "_analytic_answers": [
+          "47959a√2/442",
+          "cos²=39601/97682",
+          "10694857a³/3"
+        ]
+      },
+      {
+        "problem_id": "CSISV_C3_MGPYR_02",
+        "spec_kind": "custom_frame",
+        "split": "csisv_fresh",
+        "family": "AGCI_RECT_PYR",
+        "stratum": "C3_multigoal",
+        "structural_fingerprint": "AGCI_RECT_PYR|distance_point_plane+angle_plane_plane+solid_volume|pend=0",
+        "expected_negative": false,
+        "goal_specs": [
+          {
+            "goal_kind": "distance_point_plane",
+            "operands": {
+              "point": "E",
+              "plane": [
+                "K",
+                "F",
+                "G"
+              ]
+            },
+            "length_unit": "a"
+          },
+          {
+            "goal_kind": "angle_plane_plane",
+            "operands": {
+              "plane1": [
+                "K",
+                "F",
+                "G"
+              ],
+              "plane2": [
+                "E",
+                "F",
+                "G"
+              ]
+            },
+            "length_unit": "a"
+          },
+          {
+            "goal_kind": "solid_volume",
+            "operands": {
+              "apex": "K",
+              "base": [
+                "E",
+                "F",
+                "G",
+                "H"
+              ]
+            },
+            "length_unit": "a"
+          }
+        ],
+        "custom_frame": {
+          "kind": "polyhedron",
+          "solid_spec": {
+            "solid_name": "K.EFGH",
+            "solid_type": "pyramid",
+            "apex": "K",
+            "base_vertices": [
+              "E",
+              "F",
+              "G",
+              "H"
+            ]
+          },
+          "coords": {
+            "K": [
+              0,
+              0,
+              251
+            ],
+            "E": [
+              0,
+              0,
+              0
+            ],
+            "F": [
+              211,
+              0,
+              0
+            ],
+            "G": [
+              211,
+              229,
+              0
+            ],
+            "H": [
+              0,
+              229,
+              0
+            ]
+          },
+          "problem_text": "Chóp K.EFGH đáy chữ nhật (211a,229a), KE=251a vuông đáy; tính d(E,(KFG)), góc ((KFG),(EFG)) và V."
+        },
+        "problem_text_vi": "Chóp K.EFGH đáy chữ nhật (211a,229a), KE=251a vuông đáy; tính d(E,(KFG)), góc ((KFG),(EFG)) và V.",
+        "cohort": "C3_coupled_multigoal",
+        "cluster_id": "C3_mgpyr_2",
+        "is_positive": true,
+        "_analytic_answers": [
+          "52961a√107522/107522",
+          "cos²=44521/107522",
+          "12128069a³/3"
+        ]
+      },
+      {
+        "problem_id": "CSISV_C3_MGPRI_03",
+        "spec_kind": "custom_frame",
+        "split": "csisv_fresh",
+        "family": "AGCI_RIGHT_RECT_PRISM",
+        "stratum": "C3_multigoal",
+        "structural_fingerprint": "AGCI_RIGHT_RECT_PRISM|distance_skew_lines+distance_planes+section_area|pend=0",
+        "expected_negative": false,
+        "goal_specs": [
+          {
+            "goal_kind": "distance_skew_lines",
+            "operands": {
+              "line1": [
+                "P'",
+                "Q"
+              ],
+              "line2": [
+                "R",
+                "S"
+              ]
+            },
+            "length_unit": "a"
+          },
+          {
+            "goal_kind": "distance_planes",
+            "operands": {
+              "plane1": [
+                "P",
+                "Q",
+                "R"
+              ],
+              "plane2": [
+                "P'",
+                "Q'",
+                "R'"
+              ]
+            },
+            "length_unit": "a"
+          },
+          {
+            "goal_kind": "section_area",
+            "operands": {
+              "plane": [
+                "P'",
+                "Q",
+                "S"
+              ]
+            },
+            "length_unit": "a"
+          }
+        ],
+        "custom_frame": {
+          "kind": "polyhedron",
+          "solid_spec": {
+            "solid_name": "PQRS.P'Q'R'S'",
+            "solid_type": "prism",
+            "right": true,
+            "base_vertices": [
+              "P",
+              "Q",
+              "R",
+              "S"
+            ],
+            "top_vertices": [
+              "P'",
+              "Q'",
+              "R'",
+              "S'"
+            ]
+          },
+          "coords": {
+            "P": [
+              0,
+              0,
+              0
+            ],
+            "Q": [
+              181,
+              0,
+              0
+            ],
+            "R": [
+              181,
+              227,
+              0
+            ],
+            "S": [
+              0,
+              227,
+              0
+            ],
+            "P'": [
+              0,
+              0,
+              239
+            ],
+            "Q'": [
+              181,
+              0,
+              239
+            ],
+            "R'": [
+              181,
+              227,
+              239
+            ],
+            "S'": [
+              0,
+              227,
+              239
+            ]
+          },
+          "problem_text": "Hình hộp chữ nhật PQRS.P'Q'R'S' (181a,227a,239a); tính d(P'Q,RS), d((PQR),(P'Q'R')) và S(P'QS)."
+        },
+        "problem_text_vi": "Hình hộp chữ nhật PQRS.P'Q'R'S' (181a,227a,239a); tính d(P'Q,RS), d((PQR),(P'Q'R')) và S(P'QS).",
+        "cohort": "C3_coupled_multigoal",
+        "cluster_id": "C3_mgpri_3",
+        "is_positive": true,
+        "_analytic_answers": [
+          "227a",
+          "239a",
+          "a²√6502870659/2"
+        ]
+      },
+      {
+        "problem_id": "CSISV_C3_MGPRI_04",
+        "spec_kind": "custom_frame",
+        "split": "csisv_fresh",
+        "family": "AGCI_RIGHT_RECT_PRISM",
+        "stratum": "C3_multigoal",
+        "structural_fingerprint": "AGCI_RIGHT_RECT_PRISM|distance_skew_lines+distance_planes+section_area|pend=0",
+        "expected_negative": false,
+        "goal_specs": [
+          {
+            "goal_kind": "distance_skew_lines",
+            "operands": {
+              "line1": [
+                "P'",
+                "Q"
+              ],
+              "line2": [
+                "R",
+                "S"
+              ]
+            },
+            "length_unit": "a"
+          },
+          {
+            "goal_kind": "distance_planes",
+            "operands": {
+              "plane1": [
+                "P",
+                "Q",
+                "R"
+              ],
+              "plane2": [
+                "P'",
+                "Q'",
+                "R'"
+              ]
+            },
+            "length_unit": "a"
+          },
+          {
+            "goal_kind": "section_area",
+            "operands": {
+              "plane": [
+                "P'",
+                "Q",
+                "S"
+              ]
+            },
+            "length_unit": "a"
+          }
+        ],
+        "custom_frame": {
+          "kind": "polyhedron",
+          "solid_spec": {
+            "solid_name": "PQRS.P'Q'R'S'",
+            "solid_type": "prism",
+            "right": true,
+            "base_vertices": [
+              "P",
+              "Q",
+              "R",
+              "S"
+            ],
+            "top_vertices": [
+              "P'",
+              "Q'",
+              "R'",
+              "S'"
+            ]
+          },
+          "coords": {
+            "P": [
+              0,
+              0,
+              0
+            ],
+            "Q": [
+              191,
+              0,
+              0
+            ],
+            "R": [
+              191,
+              233,
+              0
+            ],
+            "S": [
+              0,
+              233,
+              0
+            ],
+            "P'": [
+              0,
+              0,
+              257
+            ],
+            "Q'": [
+              191,
+              0,
+              257
+            ],
+            "R'": [
+              191,
+              233,
+              257
+            ],
+            "S'": [
+              0,
+              233,
+              257
+            ]
+          },
+          "problem_text": "Hình hộp chữ nhật PQRS.P'Q'R'S' (191a,233a,257a); tính d(P'Q,RS), d((PQR),(P'Q'R')) và S(P'QS)."
+        },
+        "problem_text_vi": "Hình hộp chữ nhật PQRS.P'Q'R'S' (191a,233a,257a); tính d(P'Q,RS), d((PQR),(P'Q'R')) và S(P'QS).",
+        "cohort": "C3_coupled_multigoal",
+        "cluster_id": "C3_mgpri_4",
+        "is_positive": true,
+        "_analytic_answers": [
+          "233a",
+          "257a",
+          "a²√7975784739/2"
+        ]
+      },
+      {
+        "problem_id": "CSISV_C3_MGHEX_05",
+        "spec_kind": "custom_frame",
+        "split": "csisv_fresh",
+        "family": "AGCI_HEX_PRISM",
+        "stratum": "C3_multigoal",
+        "structural_fingerprint": "AGCI_HEX_PRISM|distance_point_plane+angle_line_plane|pend=0",
+        "expected_negative": false,
+        "goal_specs": [
+          {
+            "goal_kind": "distance_point_plane",
+            "operands": {
+              "point": "D",
+              "plane": [
+                "A'",
+                "B",
+                "F"
+              ]
+            },
+            "length_unit": "a"
+          },
+          {
+            "goal_kind": "angle_line_plane",
+            "operands": {
+              "line": [
+                "A'",
+                "D"
+              ],
+              "plane": [
+                "A",
+                "B",
+                "C"
+              ]
+            },
+            "length_unit": "a"
+          }
+        ],
+        "custom_frame": {
+          "kind": "polyhedron",
+          "solid_spec": {
+            "solid_name": "ABCDEF.A'B'C'D'E'F'",
+            "solid_type": "prism",
+            "right": true,
+            "base_vertices": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F"
+            ],
+            "top_vertices": [
+              "A'",
+              "B'",
+              "C'",
+              "D'",
+              "E'",
+              "F'"
+            ]
+          },
+          "coords": {
+            "A": [
+              118,
+              0,
+              0
+            ],
+            "B": [
+              59,
+              118,
+              0
+            ],
+            "C": [
+              -59,
+              118,
+              0
+            ],
+            "D": [
+              -118,
+              0,
+              0
+            ],
+            "E": [
+              -59,
+              -118,
+              0
+            ],
+            "F": [
+              59,
+              -118,
+              0
+            ],
+            "A'": [
+              118,
+              0,
+              107
+            ],
+            "B'": [
+              59,
+              118,
+              107
+            ],
+            "C'": [
+              -59,
+              118,
+              107
+            ],
+            "D'": [
+              -118,
+              0,
+              107
+            ],
+            "E'": [
+              -59,
+              -118,
+              107
+            ],
+            "F'": [
+              59,
+              -118,
+              107
+            ]
+          },
+          "problem_text": "Lăng trụ đứng lục giác ABCDEF.A'B'C'D'E'F' tỉ lệ r=59a, cao 107a; tính d(D,(A'BF)) và góc(A'D,(ABC))."
+        },
+        "problem_text_vi": "Lăng trụ đứng lục giác ABCDEF.A'B'C'D'E'F' tỉ lệ r=59a, cao 107a; tính d(D,(A'BF)) và góc(A'D,(ABC)).",
+        "cohort": "C3_coupled_multigoal",
+        "cluster_id": "C3_mghex",
+        "is_positive": true,
+        "_analytic_answers": [
+          "18939a√14930/14930",
+          "cos²=55696/67145"
+        ]
+      }
+    ],
+    "C4_multistrategy_families": [
+      {
+        "problem_id": "CSISV_C4_MSPYR_01",
+        "spec_kind": "custom_frame",
+        "split": "csisv_fresh",
+        "family": "AGCI_RECT_PYR",
+        "stratum": "C4_multistrategy",
+        "structural_fingerprint": "AGCI_RECT_PYR|distance_point_plane|pend=0",
+        "expected_negative": false,
+        "goal_specs": [
+          {
+            "goal_kind": "distance_point_plane",
+            "operands": {
+              "point": "E",
+              "plane": [
+                "K",
+                "F",
+                "G"
+              ]
+            },
+            "length_unit": "a"
+          }
+        ],
+        "custom_frame": {
+          "kind": "polyhedron",
+          "solid_spec": {
+            "solid_name": "K.EFGH",
+            "solid_type": "pyramid",
+            "apex": "K",
+            "base_vertices": [
+              "E",
+              "F",
+              "G",
+              "H"
+            ]
+          },
+          "coords": {
+            "K": [
+              0,
+              0,
+              251
+            ],
+            "E": [
+              0,
+              0,
+              0
+            ],
+            "F": [
+              229,
+              0,
+              0
+            ],
+            "G": [
+              229,
+              229,
+              0
+            ],
+            "H": [
+              0,
+              229,
+              0
+            ]
+          },
+          "problem_text": "Chóp K.EFGH đáy 229a x 229a, KE=251a vuông đáy; dựng và tính d(E,(KFG)) bằng nhiều hướng khác nhau."
+        },
+        "problem_text_vi": "Chóp K.EFGH đáy 229a x 229a, KE=251a vuông đáy; dựng và tính d(E,(KFG)) bằng nhiều hướng khác nhau.",
+        "cohort": "C4_multistrategy_families",
+        "cluster_id": "C4_mspyr_1",
+        "is_positive": true,
+        "_analytic_answers": [
+          "57479a√115442/115442"
+        ]
+      },
+      {
+        "problem_id": "CSISV_C4_MSPYR_02",
+        "spec_kind": "custom_frame",
+        "split": "csisv_fresh",
+        "family": "AGCI_RECT_PYR",
+        "stratum": "C4_multistrategy",
+        "structural_fingerprint": "AGCI_RECT_PYR|distance_point_plane|pend=0",
+        "expected_negative": false,
+        "goal_specs": [
+          {
+            "goal_kind": "distance_point_plane",
+            "operands": {
+              "point": "E",
+              "plane": [
+                "K",
+                "F",
+                "G"
+              ]
+            },
+            "length_unit": "a"
+          }
+        ],
+        "custom_frame": {
+          "kind": "polyhedron",
+          "solid_spec": {
+            "solid_name": "K.EFGH",
+            "solid_type": "pyramid",
+            "apex": "K",
+            "base_vertices": [
+              "E",
+              "F",
+              "G",
+              "H"
+            ]
+          },
+          "coords": {
+            "K": [
+              0,
+              0,
+              263
+            ],
+            "E": [
+              0,
+              0,
+              0
+            ],
+            "F": [
+              239,
+              0,
+              0
+            ],
+            "G": [
+              239,
+              239,
+              0
+            ],
+            "H": [
+              0,
+              239,
+              0
+            ]
+          },
+          "problem_text": "Chóp K.EFGH đáy 239a x 239a, KE=263a vuông đáy; dựng và tính d(E,(KFG)) bằng nhiều hướng khác nhau."
+        },
+        "problem_text_vi": "Chóp K.EFGH đáy 239a x 239a, KE=263a vuông đáy; dựng và tính d(E,(KFG)) bằng nhiều hướng khác nhau.",
+        "cohort": "C4_multistrategy_families",
+        "cluster_id": "C4_mspyr_2",
+        "is_positive": true,
+        "_analytic_answers": [
+          "62857a√126290/126290"
+        ]
+      },
+      {
+        "problem_id": "CSISV_C4_MSPYR_03",
+        "spec_kind": "custom_frame",
+        "split": "csisv_fresh",
+        "family": "AGCI_RECT_PYR",
+        "stratum": "C4_multistrategy",
+        "structural_fingerprint": "AGCI_RECT_PYR|distance_point_plane|pend=0",
+        "expected_negative": false,
+        "goal_specs": [
+          {
+            "goal_kind": "distance_point_plane",
+            "operands": {
+              "point": "E",
+              "plane": [
+                "K",
+                "F",
+                "G"
+              ]
+            },
+            "length_unit": "a"
+          }
+        ],
+        "custom_frame": {
+          "kind": "polyhedron",
+          "solid_spec": {
+            "solid_name": "K.EFGH",
+            "solid_type": "pyramid",
+            "apex": "K",
+            "base_vertices": [
+              "E",
+              "F",
+              "G",
+              "H"
+            ]
+          },
+          "coords": {
+            "K": [
+              0,
+              0,
+              269
+            ],
+            "E": [
+              0,
+              0,
+              0
+            ],
+            "F": [
+              241,
+              0,
+              0
+            ],
+            "G": [
+              241,
+              257,
+              0
+            ],
+            "H": [
+              0,
+              257,
+              0
+            ]
+          },
+          "problem_text": "Chóp K.EFGH đáy 241a x 257a, KE=269a vuông đáy; dựng và tính d(E,(KFG)) bằng nhiều hướng khác nhau."
+        },
+        "problem_text_vi": "Chóp K.EFGH đáy 241a x 257a, KE=269a vuông đáy; dựng và tính d(E,(KFG)) bằng nhiều hướng khác nhau.",
+        "cohort": "C4_multistrategy_families",
+        "cluster_id": "C4_mspyr_3",
+        "is_positive": true,
+        "_analytic_answers": [
+          "64829a√130442/130442"
+        ]
+      },
+      {
+        "problem_id": "CSISV_C4_MSPRI_04",
+        "spec_kind": "custom_frame",
+        "split": "csisv_fresh",
+        "family": "AGCI_RIGHT_RECT_PRISM",
+        "stratum": "C4_multistrategy",
+        "structural_fingerprint": "AGCI_RIGHT_RECT_PRISM|distance_point_plane|pend=0",
+        "expected_negative": false,
+        "goal_specs": [
+          {
+            "goal_kind": "distance_point_plane",
+            "operands": {
+              "point": "R",
+              "plane": [
+                "P'",
+                "Q",
+                "S"
+              ]
+            },
+            "length_unit": "a"
+          }
+        ],
+        "custom_frame": {
+          "kind": "polyhedron",
+          "solid_spec": {
+            "solid_name": "PQRS.P'Q'R'S'",
+            "solid_type": "prism",
+            "right": true,
+            "base_vertices": [
+              "P",
+              "Q",
+              "R",
+              "S"
+            ],
+            "top_vertices": [
+              "P'",
+              "Q'",
+              "R'",
+              "S'"
+            ]
+          },
+          "coords": {
+            "P": [
+              0,
+              0,
+              0
+            ],
+            "Q": [
+              227,
+              0,
+              0
+            ],
+            "R": [
+              227,
+              241,
+              0
+            ],
+            "S": [
+              0,
+              241,
+              0
+            ],
+            "P'": [
+              0,
+              0,
+              269
+            ],
+            "Q'": [
+              227,
+              0,
+              269
+            ],
+            "R'": [
+              227,
+              241,
+              269
+            ],
+            "S'": [
+              0,
+              241,
+              269
+            ]
+          },
+          "problem_text": "Hình hộp chữ nhật PQRS.P'Q'R'S' (227a,241a,269a); tính d(R,(P'QS)) theo nhiều phương pháp."
+        },
+        "problem_text_vi": "Hình hộp chữ nhật PQRS.P'Q'R'S' (227a,241a,269a); tính d(R,(P'QS)) theo nhiều phương pháp.",
+        "cohort": "C4_multistrategy_families",
+        "cluster_id": "C4_mspri_4",
+        "is_positive": true,
+        "_analytic_answers": [
+          "14716183a√10924345059/10924345059"
+        ]
+      },
+      {
+        "problem_id": "CSISV_C4_MSPRI_05",
+        "spec_kind": "custom_frame",
+        "split": "csisv_fresh",
+        "family": "AGCI_RIGHT_RECT_PRISM",
+        "stratum": "C4_multistrategy",
+        "structural_fingerprint": "AGCI_RIGHT_RECT_PRISM|distance_point_plane|pend=0",
+        "expected_negative": false,
+        "goal_specs": [
+          {
+            "goal_kind": "distance_point_plane",
+            "operands": {
+              "point": "R",
+              "plane": [
+                "P'",
+                "Q",
+                "S"
+              ]
+            },
+            "length_unit": "a"
+          }
+        ],
+        "custom_frame": {
+          "kind": "polyhedron",
+          "solid_spec": {
+            "solid_name": "PQRS.P'Q'R'S'",
+            "solid_type": "prism",
+            "right": true,
+            "base_vertices": [
+              "P",
+              "Q",
+              "R",
+              "S"
+            ],
+            "top_vertices": [
+              "P'",
+              "Q'",
+              "R'",
+              "S'"
+            ]
+          },
+          "coords": {
+            "P": [
+              0,
+              0,
+              0
+            ],
+            "Q": [
+              233,
+              0,
+              0
+            ],
+            "R": [
+              233,
+              251,
+              0
+            ],
+            "S": [
+              0,
+              251,
+              0
+            ],
+            "P'": [
+              0,
+              0,
+              271
+            ],
+            "Q'": [
+              233,
+              0,
+              271
+            ],
+            "R'": [
+              233,
+              251,
+              271
+            ],
+            "S'": [
+              0,
+              251,
+              271
+            ]
+          },
+          "problem_text": "Hình hộp chữ nhật PQRS.P'Q'R'S' (233a,251a,271a); tính d(R,(P'QS)) theo nhiều phương pháp."
+        },
+        "problem_text_vi": "Hình hộp chữ nhật PQRS.P'Q'R'S' (233a,251a,271a); tính d(R,(P'QS)) theo nhiều phương pháp.",
+        "cohort": "C4_multistrategy_families",
+        "cluster_id": "C4_mspri_5",
+        "is_positive": true,
+        "_analytic_answers": [
+          "15848893a√12034156179/12034156179"
+        ]
+      }
+    ],
+    "C5_hosted_sphere_sections": [
+      {
+        "problem_id": "CSISV_C5_CIRCPYR_01",
+        "spec_kind": "custom_frame",
+        "split": "csisv_fresh",
+        "family": "AGCI_RECT_PYR",
+        "stratum": "C5_sphere",
+        "structural_fingerprint": "AGCI_RECT_PYR|circumscribed_sphere_radius|pend=0",
+        "expected_negative": false,
+        "goal_specs": [
+          {
+            "goal_kind": "circumscribed_sphere_radius",
+            "operands": {
+              "apex": "K",
+              "base": [
+                "E",
+                "F",
+                "G",
+                "H"
+              ]
+            },
+            "length_unit": "a"
+          }
+        ],
+        "custom_frame": {
+          "kind": "polyhedron",
+          "solid_spec": {
+            "solid_name": "K.EFGH",
+            "solid_type": "pyramid",
+            "apex": "K",
+            "base_vertices": [
+              "E",
+              "F",
+              "G",
+              "H"
+            ]
+          },
+          "coords": {
+            "K": [
+              0,
+              0,
+              223
+            ],
+            "E": [
+              0,
+              0,
+              0
+            ],
+            "F": [
+              193,
+              0,
+              0
+            ],
+            "G": [
+              193,
+              211,
+              0
+            ],
+            "H": [
+              0,
+              211,
+              0
+            ]
+          },
+          "problem_text": "Chóp K.EFGH đáy chữ nhật (193a,211a), KE=223a vuông đáy; tính bán kính mặt cầu ngoại tiếp."
+        },
+        "problem_text_vi": "Chóp K.EFGH đáy chữ nhật (193a,211a), KE=223a vuông đáy; tính bán kính mặt cầu ngoại tiếp.",
+        "cohort": "C5_hosted_sphere_sections",
+        "cluster_id": "C5_circ_pyr",
+        "is_positive": true,
+        "_analytic_answers": [
+          "3a√14611/2"
+        ]
+      },
+      {
+        "problem_id": "CSISV_C5_CIRCPRI_02",
+        "spec_kind": "custom_frame",
+        "split": "csisv_fresh",
+        "family": "AGCI_RIGHT_RECT_PRISM",
+        "stratum": "C5_sphere",
+        "structural_fingerprint": "AGCI_RIGHT_RECT_PRISM|circumscribed_sphere_surface_area|pend=0",
+        "expected_negative": false,
+        "goal_specs": [
+          {
+            "goal_kind": "circumscribed_sphere_surface_area",
+            "operands": {
+              "solid": "PQRS.P'Q'R'S'",
+              "base": [
+                "P",
+                "Q",
+                "R",
+                "S"
+              ]
+            },
+            "length_unit": "a"
+          }
+        ],
+        "custom_frame": {
+          "kind": "polyhedron",
+          "solid_spec": {
+            "solid_name": "PQRS.P'Q'R'S'",
+            "solid_type": "prism",
+            "right": true,
+            "base_vertices": [
+              "P",
+              "Q",
+              "R",
+              "S"
+            ],
+            "top_vertices": [
+              "P'",
+              "Q'",
+              "R'",
+              "S'"
+            ]
+          },
+          "coords": {
+            "P": [
+              0,
+              0,
+              0
+            ],
+            "Q": [
+              197,
+              0,
+              0
+            ],
+            "R": [
+              197,
+              229,
+              0
+            ],
+            "S": [
+              0,
+              229,
+              0
+            ],
+            "P'": [
+              0,
+              0,
+              239
+            ],
+            "Q'": [
+              197,
+              0,
+              239
+            ],
+            "R'": [
+              197,
+              229,
+              239
+            ],
+            "S'": [
+              0,
+              229,
+              239
+            ]
+          },
+          "problem_text": "Hình hộp chữ nhật (197a,229a,239a); tính diện tích mặt cầu ngoại tiếp."
+        },
+        "problem_text_vi": "Hình hộp chữ nhật (197a,229a,239a); tính diện tích mặt cầu ngoại tiếp.",
+        "cohort": "C5_hosted_sphere_sections",
+        "cluster_id": "C5_circ_pri",
+        "is_positive": true,
+        "_analytic_answers": [
+          "148371πa²"
+        ]
+      },
+      {
+        "problem_id": "CSISV_C5_INSPH_03",
+        "spec_kind": "cycle3",
+        "split": "csisv_fresh",
+        "family": "CSISV_C5_INSPH",
+        "stratum": "C5_sphere",
+        "cohort": "C5_hosted_sphere_sections",
+        "cluster_id": "C5_insph",
+        "kind": "H3_insphere",
+        "solid_name": "S.ABCD",
+        "base": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "metric": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ],
+        "points": {
+          "S": [
+            0,
+            0,
+            85
+          ],
+          "A": [
+            -132,
+            -132,
+            0
+          ],
+          "B": [
+            132,
+            -132,
+            0
+          ],
+          "C": [
+            132,
+            132,
+            0
+          ],
+          "D": [
+            -132,
+            132,
+            0
+          ]
+        },
+        "verts_order": [
+          "S",
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "faces": [
+          [
+            1,
+            4,
+            3,
+            2
+          ],
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            2,
+            3
+          ],
+          [
+            0,
+            3,
+            4
+          ],
+          [
+            0,
+            4,
+            1
+          ]
+        ],
+        "goal_kind": "inscribed_sphere_radius",
+        "goal_specs": [
+          {
+            "goal_kind": "inscribed_sphere_radius",
+            "operands": {
+              "solid": "S.ABCD",
+              "base": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ]
+            },
+            "length_unit": "a"
+          }
+        ],
+        "problem_text": "Hình chóp tứ giác đều S.ABCD cạnh đáy 264a, chiều cao 85a; tính bán kính mặt cầu nội tiếp.",
+        "is_positive": true,
+        "_analytic_answers": [
+          "660a/17"
+        ]
+      },
+      {
+        "problem_id": "CSISV_C5_SPHSEC_04",
+        "spec_kind": "cl_h1_sphere_plane",
+        "split": "csisv_fresh",
+        "family": "CSISV_C5_SPHSEC",
+        "center": [
+          17,
+          29,
+          37
+        ],
+        "r2": 7225,
+        "planes": {
+          "pl_cut": [
+            [
+              17,
+              29,
+              73
+            ],
+            [
+              27,
+              29,
+              73
+            ],
+            [
+              17,
+              41,
+              73
+            ]
+          ]
+        },
+        "target_plane": "pl_cut",
+        "goal_specs": [
+          {
+            "goal_kind": "sphere_plane_section_radius",
+            "operands": {
+              "sphere": "sph_0",
+              "plane": "pl_cut"
+            },
+            "length_unit": "a"
+          }
+        ],
+        "sphere_kind": "general",
+        "stratum": "C5_sphere",
+        "cohort": "C5_hosted_sphere_sections",
+        "cluster_id": "C5_sphsec_1",
+        "is_positive": true,
+        "_analytic_answers": [
+          "77a"
+        ]
+      },
+      {
+        "problem_id": "CSISV_C5_SPHSEC_05",
+        "spec_kind": "cl_h1_sphere_plane",
+        "split": "csisv_fresh",
+        "family": "CSISV_C5_SPHSEC",
+        "center": [
+          19,
+          23,
+          31
+        ],
+        "r2": 9409,
+        "planes": {
+          "pl_cut": [
+            [
+              19,
+              23,
+              96
+            ],
+            [
+              31,
+              23,
+              96
+            ],
+            [
+              19,
+              37,
+              96
+            ]
+          ]
+        },
+        "target_plane": "pl_cut",
+        "goal_specs": [
+          {
+            "goal_kind": "sphere_plane_section_area",
+            "operands": {
+              "sphere": "sph_0",
+              "plane": "pl_cut"
+            },
+            "length_unit": "a"
+          }
+        ],
+        "sphere_kind": "general",
+        "stratum": "C5_sphere",
+        "cohort": "C5_hosted_sphere_sections",
+        "cluster_id": "C5_sphsec_2",
+        "is_positive": true,
+        "_analytic_answers": [
+          "5184πa²"
+        ]
+      }
+    ],
+    "C6_curved_derived_solids": [
+      {
+        "problem_id": "CSISV_C6_CSEC_01",
+        "spec_kind": "typed_fact_next_v2",
+        "split": "C6_curved",
+        "stratum": "C6_curved",
+        "family": "CSISV_C6_CSEC",
+        "problem_text": "Cho hình nón (N9) đỉnh S, tâm đáy O, bán kính đáy R = 33 và chiều cao SO = 44. Mặt phẳng (P) song song với đáy và cắt trục SO theo tỉ lệ 3/11 tính từ đỉnh S cắt hình nón theo một đường tròn. Tính diện tích thiết diện.",
+        "length_unit": "1",
+        "verified_typed_facts": {
+          "schema_version": "typed-fact-next/2",
+          "problem_text": "Cho hình nón (N9) đỉnh S, tâm đáy O, bán kính đáy R = 33 và chiều cao SO = 44. Mặt phẳng (P) song song với đáy và cắt trục SO theo tỉ lệ 3/11 tính từ đỉnh S cắt hình nón theo một đường tròn. Tính diện tích thiết diện.",
+          "length_unit": "1",
+          "solids": [
+            {
+              "solid_id": "s1",
+              "solid_type": "cone",
+              "notation": "(N9)",
+              "quote": "Cho hình nón (N9) đỉnh S, tâm đáy O, bán kính đáy R = 33 và chiều cao SO = 44.",
+              "center": "O",
+              "apex_or_top": "S",
+              "radius": "33",
+              "height": "44"
+            }
+          ],
+          "premises": [],
+          "relations": [],
+          "derived_sections": [
+            {
+              "section_id": "td",
+              "plane_name": "P",
+              "target_solid_id": "s1",
+              "plane_kind": "parallel_to_base_at_ratio",
+              "ratio_from_apex": "3/11",
+              "section_shape": "circle",
+              "quote": "Mặt phẳng (P) song song với đáy và cắt trục SO theo tỉ lệ 3/11 tính từ đỉnh S cắt hình nón theo một đường tròn."
+            }
+          ],
+          "simulation_goals": [
+            {
+              "goal_id": "sg1",
+              "kind": "construct_object",
+              "target_solid_id": "s1",
+              "quote": "Cho hình nón (N9) đỉnh S, tâm đáy O, bán kính đáy R = 33 và chiều cao SO = 44."
+            },
+            {
+              "goal_id": "sg2",
+              "kind": "construct_plane_section",
+              "target_section_id": "td",
+              "quote": "Mặt phẳng (P) song song với đáy và cắt trục SO theo tỉ lệ 3/11 tính từ đỉnh S cắt hình nón theo một đường tròn."
+            }
+          ],
+          "math_goals": [
+            {
+              "goal_id": "q1",
+              "kind": "measurement",
+              "goal_type": "area",
+              "target": {
+                "section_id": "td"
+              },
+              "solid_id": "s1",
+              "quote": "Tính diện tích thiết diện."
+            }
+          ]
+        },
+        "is_positive": true,
+        "expected_negative": false,
+        "expected_bridge_refusal": false,
+        "construction_applicability": "derived_object_construction_problem",
+        "_oracle_verified": true,
+        "_oracle_answers": {
+          "q1": "81π"
+        },
+        "_exact_witness_formula": "k=3/11, r_sec=9",
+        "_validity_domain": "0<k<1",
+        "_contract_status": "SUPPORTED_UNDER_EXISTING_CONTRACT",
+        "_contract_internal_audit": null,
+        "_typed_fact_sig": "cbdff0713da06accdf79d93c",
+        "cohort": "C6_curved_derived_solids",
+        "cluster_id": "CSISV_C6_CSEC_01",
+        "_analytic_answers": [
+          "81π"
+        ]
+      },
+      {
+        "problem_id": "CSISV_C6_VRAT_02",
+        "spec_kind": "typed_fact_next_v2",
+        "split": "C6_curved",
+        "stratum": "C6_curved",
+        "family": "CSISV_C6_DER",
+        "problem_text": "Cho hình nón (N10) đỉnh S, tâm đáy O, bán kính đáy R = 28 và chiều cao SO = 49. Mặt phẳng (Q) song song với đáy và cắt trục SO theo tỉ lệ 4/7 tính từ đỉnh S cắt hình nón theo một đường tròn. Mặt phẳng (Q) chia hình nón thành một khối nón nhỏ đỉnh S và một khối nón cụt. Tính tỉ số thể tích của khối nón nhỏ và khối nón ban đầu.",
+        "length_unit": "1",
+        "verified_typed_facts": {
+          "schema_version": "typed-fact-next/2",
+          "problem_text": "Cho hình nón (N10) đỉnh S, tâm đáy O, bán kính đáy R = 28 và chiều cao SO = 49. Mặt phẳng (Q) song song với đáy và cắt trục SO theo tỉ lệ 4/7 tính từ đỉnh S cắt hình nón theo một đường tròn. Mặt phẳng (Q) chia hình nón thành một khối nón nhỏ đỉnh S và một khối nón cụt. Tính tỉ số thể tích của khối nón nhỏ và khối nón ban đầu.",
+          "length_unit": "1",
+          "solids": [
+            {
+              "solid_id": "s1",
+              "solid_type": "cone",
+              "notation": "(N10)",
+              "quote": "Cho hình nón (N10) đỉnh S, tâm đáy O, bán kính đáy R = 28 và chiều cao SO = 49.",
+              "center": "O",
+              "apex_or_top": "S",
+              "radius": "28",
+              "height": "49"
+            }
+          ],
+          "premises": [],
+          "relations": [],
+          "derived_sections": [
+            {
+              "section_id": "td",
+              "plane_name": "Q",
+              "target_solid_id": "s1",
+              "plane_kind": "parallel_to_base_at_ratio",
+              "ratio_from_apex": "4/7",
+              "section_shape": "circle",
+              "quote": "Mặt phẳng (Q) song song với đáy và cắt trục SO theo tỉ lệ 4/7 tính từ đỉnh S cắt hình nón theo một đường tròn."
+            }
+          ],
+          "simulation_goals": [
+            {
+              "goal_id": "sg1",
+              "kind": "construct_object",
+              "target_solid_id": "s1",
+              "quote": "Cho hình nón (N10) đỉnh S, tâm đáy O, bán kính đáy R = 28 và chiều cao SO = 49."
+            },
+            {
+              "goal_id": "sg2",
+              "kind": "construct_plane_section",
+              "target_section_id": "td",
+              "quote": "Mặt phẳng (Q) song song với đáy và cắt trục SO theo tỉ lệ 4/7 tính từ đỉnh S cắt hình nón theo một đường tròn."
+            },
+            {
+              "goal_id": "sg3",
+              "kind": "construct_derived_solid",
+              "derived_solid_id": "kn",
+              "parent_solid_id": "s1",
+              "target_section_id": "td",
+              "apex_ref": "S",
+              "quote": "Mặt phẳng (Q) chia hình nón thành một khối nón nhỏ đỉnh S và một khối nón cụt."
+            }
+          ],
+          "math_goals": [
+            {
+              "goal_id": "q1",
+              "kind": "volume_ratio",
+              "numerator_solid_id": "kn",
+              "denominator_solid_id": "s1",
+              "quote": "Tính tỉ số thể tích của khối nón nhỏ và khối nón ban đầu."
+            }
+          ]
+        },
+        "is_positive": true,
+        "expected_negative": false,
+        "expected_bridge_refusal": false,
+        "construction_applicability": "derived_object_construction_problem",
+        "_oracle_verified": true,
+        "_oracle_answers": {
+          "q1": "64/343"
+        },
+        "_exact_witness_formula": "k=4/7",
+        "_validity_domain": "0<k<1",
+        "_contract_status": "SUPPORTED_UNDER_EXISTING_CONTRACT",
+        "_contract_internal_audit": null,
+        "_typed_fact_sig": "833b68949abb9f75f36b6fb7",
+        "cohort": "C6_curved_derived_solids",
+        "cluster_id": "CSISV_C6_VRAT_02",
+        "_analytic_answers": [
+          "64/343"
+        ]
+      },
+      {
+        "problem_id": "CSISV_C6_RESV_03",
+        "spec_kind": "typed_fact_next_v2",
+        "split": "C6_curved",
+        "stratum": "C6_curved",
+        "family": "CSISV_C6_DER",
+        "problem_text": "Cho hình nón (N10) đỉnh S, tâm đáy O, bán kính đáy R = 25 và chiều cao SO = 45. Mặt phẳng (Q) song song với đáy và cắt trục SO theo tỉ lệ 3/5 tính từ đỉnh S cắt hình nón theo một đường tròn. Mặt phẳng (Q) chia hình nón thành một khối nón nhỏ đỉnh S và một khối nón cụt. Tính thể tích khối nón cụt.",
+        "length_unit": "1",
+        "verified_typed_facts": {
+          "schema_version": "typed-fact-next/2",
+          "problem_text": "Cho hình nón (N10) đỉnh S, tâm đáy O, bán kính đáy R = 25 và chiều cao SO = 45. Mặt phẳng (Q) song song với đáy và cắt trục SO theo tỉ lệ 3/5 tính từ đỉnh S cắt hình nón theo một đường tròn. Mặt phẳng (Q) chia hình nón thành một khối nón nhỏ đỉnh S và một khối nón cụt. Tính thể tích khối nón cụt.",
+          "length_unit": "1",
+          "solids": [
+            {
+              "solid_id": "s1",
+              "solid_type": "cone",
+              "notation": "(N10)",
+              "quote": "Cho hình nón (N10) đỉnh S, tâm đáy O, bán kính đáy R = 25 và chiều cao SO = 45.",
+              "center": "O",
+              "apex_or_top": "S",
+              "radius": "25",
+              "height": "45"
+            }
+          ],
+          "premises": [],
+          "relations": [],
+          "derived_sections": [
+            {
+              "section_id": "td",
+              "plane_name": "Q",
+              "target_solid_id": "s1",
+              "plane_kind": "parallel_to_base_at_ratio",
+              "ratio_from_apex": "3/5",
+              "section_shape": "circle",
+              "quote": "Mặt phẳng (Q) song song với đáy và cắt trục SO theo tỉ lệ 3/5 tính từ đỉnh S cắt hình nón theo một đường tròn."
+            }
+          ],
+          "simulation_goals": [
+            {
+              "goal_id": "sg1",
+              "kind": "construct_object",
+              "target_solid_id": "s1",
+              "quote": "Cho hình nón (N10) đỉnh S, tâm đáy O, bán kính đáy R = 25 và chiều cao SO = 45."
+            },
+            {
+              "goal_id": "sg2",
+              "kind": "construct_plane_section",
+              "target_section_id": "td",
+              "quote": "Mặt phẳng (Q) song song với đáy và cắt trục SO theo tỉ lệ 3/5 tính từ đỉnh S cắt hình nón theo một đường tròn."
+            },
+            {
+              "goal_id": "sg3",
+              "kind": "construct_derived_solid",
+              "derived_solid_id": "kn",
+              "parent_solid_id": "s1",
+              "target_section_id": "td",
+              "apex_ref": "S",
+              "quote": "Mặt phẳng (Q) chia hình nón thành một khối nón nhỏ đỉnh S và một khối nón cụt."
+            }
+          ],
+          "math_goals": [
+            {
+              "goal_id": "q1",
+              "kind": "residual_volume",
+              "parent_solid_id": "s1",
+              "cut_solid_id": "kn",
+              "quote": "Tính thể tích khối nón cụt."
+            }
+          ]
+        },
+        "is_positive": true,
+        "expected_negative": false,
+        "expected_bridge_refusal": false,
+        "construction_applicability": "derived_object_construction_problem",
+        "_oracle_verified": true,
+        "_oracle_answers": {
+          "q1": "7350π"
+        },
+        "_exact_witness_formula": "k=3/5",
+        "_validity_domain": "0<k<1",
+        "_contract_status": "SUPPORTED_UNDER_EXISTING_CONTRACT",
+        "_contract_internal_audit": null,
+        "_typed_fact_sig": "0d4f066bad9275b0192047af",
+        "cohort": "C6_curved_derived_solids",
+        "cluster_id": "CSISV_C6_RESV_03",
+        "_analytic_answers": [
+          "7350π"
+        ]
+      },
+      {
+        "problem_id": "CSISV_C6_SPH_R_04",
+        "spec_kind": "typed_fact_next_v2",
+        "split": "C6_curved",
+        "stratum": "C6_curved",
+        "family": "CSISV_C6_CONESPH",
+        "problem_text": "Cho hình nón đỉnh S, tâm đáy O, R = 13a, chiều cao SO = 84a. Gọi (I) là mặt cầu tâm I ngoại tiếp hình nón S.O. Tính bán kính mặt cầu (I).",
+        "length_unit": "a",
+        "verified_typed_facts": {
+          "schema_version": "typed-fact-next/2",
+          "problem_text": "Cho hình nón đỉnh S, tâm đáy O, R = 13a, chiều cao SO = 84a. Gọi (I) là mặt cầu tâm I ngoại tiếp hình nón S.O. Tính bán kính mặt cầu (I).",
+          "length_unit": "a",
+          "solids": [
+            {
+              "solid_id": "s1",
+              "solid_type": "cone",
+              "notation": "S.O",
+              "quote": "Cho hình nón đỉnh S, tâm đáy O, R = 13a, chiều cao SO = 84a.",
+              "center": "O",
+              "apex_or_top": "S",
+              "radius": "13a",
+              "height": "84a"
+            },
+            {
+              "solid_id": "sph",
+              "solid_type": "sphere",
+              "notation": "(I)",
+              "circumscribes": "s1",
+              "quote": "Gọi (I) là mặt cầu tâm I ngoại tiếp hình nón S.O.",
+              "center": "I"
+            }
+          ],
+          "premises": [],
+          "relations": [],
+          "derived_sections": [],
+          "simulation_goals": [
+            {
+              "goal_id": "sg1",
+              "kind": "construct_object",
+              "target_solid_id": "s1",
+              "quote": "Cho hình nón đỉnh S, tâm đáy O, R = 13a, chiều cao SO = 84a."
+            },
+            {
+              "goal_id": "sg2",
+              "kind": "construct_object",
+              "target_solid_id": "sph",
+              "quote": "Gọi (I) là mặt cầu tâm I ngoại tiếp hình nón S.O."
+            }
+          ],
+          "math_goals": [
+            {
+              "goal_id": "q1",
+              "kind": "measurement",
+              "goal_type": "radius",
+              "solid_id": "sph",
+              "target": {
+                "solid": "sph"
+              },
+              "quote": "Tính bán kính mặt cầu (I)."
+            }
+          ]
+        },
+        "is_positive": true,
+        "expected_negative": false,
+        "expected_bridge_refusal": false,
+        "construction_applicability": "geometric_construction_problem",
+        "_oracle_verified": true,
+        "_oracle_answers": {
+          "q1": "7225a/168"
+        },
+        "_exact_witness_formula": "R=(13^2+84^2)/(2*84)",
+        "_validity_domain": "r>0,h>0",
+        "_contract_status": "SUPPORTED_UNDER_EXISTING_CONTRACT",
+        "_contract_internal_audit": null,
+        "_typed_fact_sig": "cd92f81189ef7ad357f1d142",
+        "cohort": "C6_curved_derived_solids",
+        "cluster_id": "CSISV_C6_SPH_R_04",
+        "_analytic_answers": [
+          "7225a/168"
+        ]
+      },
+      {
+        "problem_id": "CSISV_C6_SPH_A_05",
+        "spec_kind": "typed_fact_next_v2",
+        "split": "C6_curved",
+        "stratum": "C6_curved",
+        "family": "CSISV_C6_CONESPH",
+        "problem_text": "Cho hình nón đỉnh S, tâm đáy O, R = 20a, chiều cao SO = 21a. Gọi (I) là mặt cầu tâm I ngoại tiếp hình nón S.O. Tính diện tích mặt cầu (I).",
+        "length_unit": "a",
+        "verified_typed_facts": {
+          "schema_version": "typed-fact-next/2",
+          "problem_text": "Cho hình nón đỉnh S, tâm đáy O, R = 20a, chiều cao SO = 21a. Gọi (I) là mặt cầu tâm I ngoại tiếp hình nón S.O. Tính diện tích mặt cầu (I).",
+          "length_unit": "a",
+          "solids": [
+            {
+              "solid_id": "s1",
+              "solid_type": "cone",
+              "notation": "S.O",
+              "quote": "Cho hình nón đỉnh S, tâm đáy O, R = 20a, chiều cao SO = 21a.",
+              "center": "O",
+              "apex_or_top": "S",
+              "radius": "20a",
+              "height": "21a"
+            },
+            {
+              "solid_id": "sph",
+              "solid_type": "sphere",
+              "notation": "(I)",
+              "circumscribes": "s1",
+              "quote": "Gọi (I) là mặt cầu tâm I ngoại tiếp hình nón S.O.",
+              "center": "I"
+            }
+          ],
+          "premises": [],
+          "relations": [],
+          "derived_sections": [],
+          "simulation_goals": [
+            {
+              "goal_id": "sg1",
+              "kind": "construct_object",
+              "target_solid_id": "s1",
+              "quote": "Cho hình nón đỉnh S, tâm đáy O, R = 20a, chiều cao SO = 21a."
+            },
+            {
+              "goal_id": "sg2",
+              "kind": "construct_object",
+              "target_solid_id": "sph",
+              "quote": "Gọi (I) là mặt cầu tâm I ngoại tiếp hình nón S.O."
+            }
+          ],
+          "math_goals": [
+            {
+              "goal_id": "q1",
+              "kind": "measurement",
+              "goal_type": "area",
+              "solid_id": "sph",
+              "target": {
+                "solid": "sph"
+              },
+              "quote": "Tính diện tích mặt cầu (I)."
+            }
+          ]
+        },
+        "is_positive": true,
+        "expected_negative": false,
+        "expected_bridge_refusal": false,
+        "construction_applicability": "geometric_construction_problem",
+        "_oracle_verified": true,
+        "_oracle_answers": {
+          "q1": "707281πa²/441"
+        },
+        "_exact_witness_formula": "R=(20^2+21^2)/(2*21)",
+        "_validity_domain": "r>0,h>0",
+        "_contract_status": "SUPPORTED_UNDER_EXISTING_CONTRACT",
+        "_contract_internal_audit": null,
+        "_typed_fact_sig": "d623e90bc3eb54c6e467b78b",
+        "cohort": "C6_curved_derived_solids",
+        "cluster_id": "CSISV_C6_SPH_A_05",
+        "_analytic_answers": [
+          "707281πa²/441"
+        ]
+      },
+      {
+        "problem_id": "CSISV_C6_CYLAX_06",
+        "spec_kind": "cl_h2_curved_section",
+        "split": "csisv_fresh",
+        "family": "CSISV_C6_CYL",
+        "curved_kind": "cylinder",
+        "anchor": [
+          0,
+          0,
+          0
+        ],
+        "apex_or_top": [
+          0,
+          0,
+          43
+        ],
+        "r2": 1369,
+        "planes": {
+          "pl_cut": [
+            [
+              0,
+              -37,
+              0
+            ],
+            [
+              0,
+              37,
+              0
+            ],
+            [
+              0,
+              -37,
+              43
+            ]
+          ]
+        },
+        "target_plane": "pl_cut",
+        "goal_specs": [
+          {
+            "goal_kind": "curved_section_area",
+            "operands": {
+              "curved_solid": "cs_0",
+              "plane": "pl_cut"
+            },
+            "length_unit": "a"
+          }
+        ],
+        "stratum": "C6_curved",
+        "cohort": "C6_curved_derived_solids",
+        "cluster_id": "C6_cylax",
+        "is_positive": true,
+        "_analytic_answers": [
+          "3182a²"
+        ]
+      }
+    ],
+    "C7_metric_chart_nonorth_isometric": [
+      {
+        "problem_id": "CSISV_C7_GRAM_01",
+        "spec_kind": "custom_frame",
+        "split": "csisv_fresh",
+        "family": "AGCI_TRI_PYR",
+        "stratum": "C7_metric",
+        "structural_fingerprint": "AGCI_TRI_PYR|distance_point_plane|pend=0",
+        "expected_negative": false,
+        "goal_specs": [
+          {
+            "goal_kind": "distance_point_plane",
+            "operands": {
+              "point": "U",
+              "plane": [
+                "T",
+                "V",
+                "W"
+              ]
+            },
+            "length_unit": "a"
+          }
+        ],
+        "custom_frame": {
+          "kind": "polyhedron",
+          "solid_spec": {
+            "solid_name": "T.UVW",
+            "solid_type": "pyramid",
+            "apex": "T",
+            "base_vertices": [
+              "U",
+              "V",
+              "W"
+            ]
+          },
+          "coords": {
+            "T": [
+              0,
+              0,
+              13
+            ],
+            "U": [
+              0,
+              0,
+              0
+            ],
+            "V": [
+              7,
+              0,
+              0
+            ],
+            "W": [
+              0,
+              11,
+              0
+            ]
+          },
+          "problem_text": "Chóp tam giác T.UVW trong hệ cơ sở Gram phi trực giao #1 (7a,11a,13a); tính d(U,(TVW)).",
+          "metric_strs": [
+            [
+              "4",
+              "1",
+              "0"
+            ],
+            [
+              "1",
+              "4",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "4"
+            ]
+          ]
+        },
+        "problem_text_vi": "Chóp tam giác T.UVW trong hệ cơ sở Gram phi trực giao #1 (7a,11a,13a); tính d(U,(TVW)).",
+        "cohort": "C7_metric_chart_nonorth_isometric",
+        "cluster_id": "C7_gram_1",
+        "is_positive": true,
+        "_analytic_answers": [
+          "2002a√6667665/444511"
+        ]
+      },
+      {
+        "problem_id": "CSISV_C7_GRAM_02",
+        "spec_kind": "custom_frame",
+        "split": "csisv_fresh",
+        "family": "AGCI_TRI_PYR",
+        "stratum": "C7_metric",
+        "structural_fingerprint": "AGCI_TRI_PYR|distance_point_plane|pend=0",
+        "expected_negative": false,
+        "goal_specs": [
+          {
+            "goal_kind": "distance_point_plane",
+            "operands": {
+              "point": "U",
+              "plane": [
+                "T",
+                "V",
+                "W"
+              ]
+            },
+            "length_unit": "a"
+          }
+        ],
+        "custom_frame": {
+          "kind": "polyhedron",
+          "solid_spec": {
+            "solid_name": "T.UVW",
+            "solid_type": "pyramid",
+            "apex": "T",
+            "base_vertices": [
+              "U",
+              "V",
+              "W"
+            ]
+          },
+          "coords": {
+            "T": [
+              0,
+              0,
+              19
+            ],
+            "U": [
+              0,
+              0,
+              0
+            ],
+            "V": [
+              7,
+              0,
+              0
+            ],
+            "W": [
+              0,
+              13,
+              0
+            ]
+          },
+          "problem_text": "Chóp tam giác T.UVW trong hệ cơ sở Gram phi trực giao #2 (7a,13a,19a); tính d(U,(TVW)).",
+          "metric_strs": [
+            [
+              "4",
+              "1",
+              "1"
+            ],
+            [
+              "1",
+              "9",
+              "1"
+            ],
+            [
+              "1",
+              "1",
+              "4"
+            ]
+          ]
+        },
+        "problem_text_vi": "Chóp tam giác T.UVW trong hệ cơ sở Gram phi trực giao #2 (7a,13a,19a); tính d(U,(TVW)).",
+        "cohort": "C7_metric_chart_nonorth_isometric",
+        "cluster_id": "C7_gram_2",
+        "is_positive": true,
+        "_analytic_answers": [
+          "247a√29542849/98149"
+        ]
+      },
+      {
+        "problem_id": "CSISV_C7_GRAM_03",
+        "spec_kind": "custom_frame",
+        "split": "csisv_fresh",
+        "family": "AGCI_TRI_PYR",
+        "stratum": "C7_metric",
+        "structural_fingerprint": "AGCI_TRI_PYR|distance_point_plane|pend=0",
+        "expected_negative": false,
+        "goal_specs": [
+          {
+            "goal_kind": "distance_point_plane",
+            "operands": {
+              "point": "U",
+              "plane": [
+                "T",
+                "V",
+                "W"
+              ]
+            },
+            "length_unit": "a"
+          }
+        ],
+        "custom_frame": {
+          "kind": "polyhedron",
+          "solid_spec": {
+            "solid_name": "T.UVW",
+            "solid_type": "pyramid",
+            "apex": "T",
+            "base_vertices": [
+              "U",
+              "V",
+              "W"
+            ]
+          },
+          "coords": {
+            "T": [
+              0,
+              0,
+              17
+            ],
+            "U": [
+              0,
+              0,
+              0
+            ],
+            "V": [
+              11,
+              0,
+              0
+            ],
+            "W": [
+              0,
+              13,
+              0
+            ]
+          },
+          "problem_text": "Chóp tam giác T.UVW trong hệ cơ sở Gram phi trực giao #3 (11a,13a,17a); tính d(U,(TVW)).",
+          "metric_strs": [
+            [
+              "9",
+              "2",
+              "0"
+            ],
+            [
+              "2",
+              "9",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "4"
+            ]
+          ]
+        },
+        "problem_text_vi": "Chóp tam giác T.UVW trong hệ cơ sở Gram phi trực giao #3 (11a,13a,17a); tính d(U,(TVW)).",
+        "cohort": "C7_metric_chart_nonorth_isometric",
+        "cluster_id": "C7_gram_3",
+        "is_positive": true,
+        "_analytic_answers": [
+          "4862a√302648577/3930501"
+        ]
+      },
+      {
+        "problem_id": "CSISV_C7_GRAM_04",
+        "spec_kind": "custom_frame",
+        "split": "csisv_fresh",
+        "family": "AGCI_TRI_PYR",
+        "stratum": "C7_metric",
+        "structural_fingerprint": "AGCI_TRI_PYR|distance_point_plane|pend=0",
+        "expected_negative": false,
+        "goal_specs": [
+          {
+            "goal_kind": "distance_point_plane",
+            "operands": {
+              "point": "U",
+              "plane": [
+                "T",
+                "V",
+                "W"
+              ]
+            },
+            "length_unit": "a"
+          }
+        ],
+        "custom_frame": {
+          "kind": "polyhedron",
+          "solid_spec": {
+            "solid_name": "T.UVW",
+            "solid_type": "pyramid",
+            "apex": "T",
+            "base_vertices": [
+              "U",
+              "V",
+              "W"
+            ]
+          },
+          "coords": {
+            "T": [
+              0,
+              0,
+              23
+            ],
+            "U": [
+              0,
+              0,
+              0
+            ],
+            "V": [
+              11,
+              0,
+              0
+            ],
+            "W": [
+              0,
+              17,
+              0
+            ]
+          },
+          "problem_text": "Chóp tam giác T.UVW trong hệ cơ sở Gram phi trực giao #4 (11a,17a,23a); tính d(U,(TVW)).",
+          "metric_strs": [
+            [
+              "4",
+              "1",
+              "0"
+            ],
+            [
+              "1",
+              "9",
+              "2"
+            ],
+            [
+              "0",
+              "2",
+              "9"
+            ]
+          ]
+        },
+        "problem_text_vi": "Chóp tam giác T.UVW trong hệ cơ sở Gram phi trực giao #4 (11a,17a,23a); tính d(U,(TVW)).",
+        "cohort": "C7_metric_chart_nonorth_isometric",
+        "cluster_id": "C7_gram_4",
+        "is_positive": true,
+        "_analytic_answers": [
+          "391a√3903431246/1186814"
+        ]
+      },
+      {
+        "problem_id": "CSISV_C7_GRAM_05",
+        "spec_kind": "custom_frame",
+        "split": "csisv_fresh",
+        "family": "AGCI_TRI_PYR",
+        "stratum": "C7_metric",
+        "structural_fingerprint": "AGCI_TRI_PYR|distance_point_plane|pend=0",
+        "expected_negative": false,
+        "goal_specs": [
+          {
+            "goal_kind": "distance_point_plane",
+            "operands": {
+              "point": "U",
+              "plane": [
+                "T",
+                "V",
+                "W"
+              ]
+            },
+            "length_unit": "a"
+          }
+        ],
+        "custom_frame": {
+          "kind": "polyhedron",
+          "solid_spec": {
+            "solid_name": "T.UVW",
+            "solid_type": "pyramid",
+            "apex": "T",
+            "base_vertices": [
+              "U",
+              "V",
+              "W"
+            ]
+          },
+          "coords": {
+            "T": [
+              0,
+              0,
+              23
+            ],
+            "U": [
+              0,
+              0,
+              0
+            ],
+            "V": [
+              13,
+              0,
+              0
+            ],
+            "W": [
+              0,
+              17,
+              0
+            ]
+          },
+          "problem_text": "Chóp tam giác T.UVW trong hệ cơ sở Gram phi trực giao #5 (13a,17a,23a); tính d(U,(TVW)).",
+          "metric_strs": [
+            [
+              "9",
+              "3",
+              "0"
+            ],
+            [
+              "3",
+              "9",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "9"
+            ]
+          ]
+        },
+        "problem_text_vi": "Chóp tam giác T.UVW trong hệ cơ sở Gram phi trực giao #5 (13a,17a,23a); tính d(U,(TVW)).",
+        "cohort": "C7_metric_chart_nonorth_isometric",
+        "cluster_id": "C7_gram_5",
+        "is_positive": true,
+        "_analytic_answers": [
+          "15249a√934906/467453"
+        ]
+      }
+    ],
+    "C8_invariance_transforms": [
+      {
+        "problem_id": "CSISV_C8_SCALE_BASE",
+        "spec_kind": "custom_frame",
+        "split": "csisv_fresh",
+        "family": "AGCI_RECT_PYR",
+        "stratum": "C8_invariance",
+        "structural_fingerprint": "AGCI_RECT_PYR|distance_point_plane|pend=0",
+        "expected_negative": false,
+        "goal_specs": [
+          {
+            "goal_kind": "distance_point_plane",
+            "operands": {
+              "point": "E",
+              "plane": [
+                "K",
+                "F",
+                "G"
+              ]
+            },
+            "length_unit": "a"
+          }
+        ],
+        "custom_frame": {
+          "kind": "polyhedron",
+          "solid_spec": {
+            "solid_name": "K.EFGH",
+            "solid_type": "pyramid",
+            "apex": "K",
+            "base_vertices": [
+              "E",
+              "F",
+              "G",
+              "H"
+            ]
+          },
+          "coords": {
+            "K": [
+              0,
+              0,
+              227
+            ],
+            "E": [
+              0,
+              0,
+              0
+            ],
+            "F": [
+              179,
+              0,
+              0
+            ],
+            "G": [
+              179,
+              193,
+              0
+            ],
+            "H": [
+              0,
+              193,
+              0
+            ]
+          },
+          "problem_text": "CSISV_C8_SCALE_BASE"
+        },
+        "cohort": "C8_invariance_transforms",
+        "cluster_id": "C8_scale_pair",
+        "is_invariance_twin": false,
+        "is_positive": true,
+        "_analytic_answers": [
+          "40633a√83570/83570"
+        ]
+      },
+      {
+        "problem_id": "CSISV_C8_SCALE_X5",
+        "spec_kind": "custom_frame",
+        "split": "csisv_fresh",
+        "family": "AGCI_RECT_PYR",
+        "stratum": "C8_invariance",
+        "structural_fingerprint": "AGCI_RECT_PYR|distance_point_plane|pend=0",
+        "expected_negative": false,
+        "goal_specs": [
+          {
+            "goal_kind": "distance_point_plane",
+            "operands": {
+              "point": "E",
+              "plane": [
+                "K",
+                "F",
+                "G"
+              ]
+            },
+            "length_unit": "a"
+          }
+        ],
+        "custom_frame": {
+          "kind": "polyhedron",
+          "solid_spec": {
+            "solid_name": "K.EFGH",
+            "solid_type": "pyramid",
+            "apex": "K",
+            "base_vertices": [
+              "E",
+              "F",
+              "G",
+              "H"
+            ]
+          },
+          "coords": {
+            "K": [
+              0,
+              0,
+              1135
+            ],
+            "E": [
+              0,
+              0,
+              0
+            ],
+            "F": [
+              895,
+              0,
+              0
+            ],
+            "G": [
+              895,
+              965,
+              0
+            ],
+            "H": [
+              0,
+              965,
+              0
+            ]
+          },
+          "problem_text": "CSISV_C8_SCALE_X5"
+        },
+        "cohort": "C8_invariance_transforms",
+        "cluster_id": "C8_scale_pair",
+        "is_invariance_twin": true,
+        "invariance_anchor": "CSISV_C8_SCALE_BASE",
+        "scale_factor": 5,
+        "is_positive": true,
+        "_analytic_answers": [
+          "40633a√83570/16714"
+        ]
+      },
+      {
+        "problem_id": "CSISV_C8_ISO_BASE",
+        "spec_kind": "custom_frame",
+        "split": "csisv_fresh",
+        "family": "AGCI_TRI_PYR",
+        "stratum": "C8_invariance",
+        "structural_fingerprint": "AGCI_TRI_PYR|distance_point_plane|pend=0",
+        "expected_negative": false,
+        "goal_specs": [
+          {
+            "goal_kind": "distance_point_plane",
+            "operands": {
+              "point": "U",
+              "plane": [
+                "T",
+                "V",
+                "W"
+              ]
+            },
+            "length_unit": "a"
+          }
+        ],
+        "custom_frame": {
+          "kind": "polyhedron",
+          "solid_spec": {
+            "solid_name": "T.UVW",
+            "solid_type": "pyramid",
+            "apex": "T",
+            "base_vertices": [
+              "U",
+              "V",
+              "W"
+            ]
+          },
+          "coords": {
+            "T": [
+              0,
+              0,
+              233
+            ],
+            "U": [
+              0,
+              0,
+              0
+            ],
+            "V": [
+              181,
+              0,
+              0
+            ],
+            "W": [
+              0,
+              199,
+              0
+            ]
+          },
+          "problem_text": "CSISV_C8_ISO_BASE"
+        },
+        "cohort": "C8_invariance_transforms",
+        "cluster_id": "C8_iso_pair",
+        "is_invariance_twin": false,
+        "is_positive": true,
+        "_analytic_answers": [
+          "8392427a√106649571/746546997"
+        ]
+      },
+      {
+        "problem_id": "CSISV_C8_ISO_ROT345",
+        "spec_kind": "custom_frame",
+        "split": "csisv_fresh",
+        "family": "CSISV_ISO_ROT",
+        "stratum": "C8_invariance",
+        "structural_fingerprint": "CSISV_ISO_ROT|distance_point_plane|pend=0",
+        "expected_negative": false,
+        "goal_specs": [
+          {
+            "goal_kind": "distance_point_plane",
+            "operands": {
+              "point": "U",
+              "plane": [
+                "T",
+                "V",
+                "W"
+              ]
+            },
+            "length_unit": "a"
+          }
+        ],
+        "custom_frame": {
+          "kind": "polyhedron",
+          "solid_spec": {
+            "solid_name": "T.UVW",
+            "solid_type": "pyramid",
+            "apex": "T",
+            "base_vertices": [
+              "U",
+              "V",
+              "W"
+            ]
+          },
+          "coords": {
+            "T": [
+              "0",
+              "0",
+              "233"
+            ],
+            "U": [
+              "0",
+              "0",
+              "0"
+            ],
+            "V": [
+              "543/5",
+              "724/5",
+              "0"
+            ],
+            "W": [
+              "-796/5",
+              "597/5",
+              "0"
+            ]
+          },
+          "problem_text": "CSISV_C8_ISO_ROT345"
+        },
+        "cohort": "C8_invariance_transforms",
+        "cluster_id": "C8_iso_pair",
+        "is_invariance_twin": true,
+        "invariance_anchor": "CSISV_C8_ISO_BASE",
+        "scale_factor": 1,
+        "is_positive": true,
+        "_analytic_answers": [
+          "8392427a√106649571/746546997"
+        ]
+      },
+      {
+        "problem_id": "CSISV_C8_RELABEL_BASE",
+        "spec_kind": "custom_frame",
+        "split": "csisv_fresh",
+        "family": "AGCI_RECT_PYR",
+        "stratum": "C8_invariance",
+        "structural_fingerprint": "AGCI_RECT_PYR|distance_point_plane|pend=0",
+        "expected_negative": false,
+        "goal_specs": [
+          {
+            "goal_kind": "distance_point_plane",
+            "operands": {
+              "point": "E",
+              "plane": [
+                "K",
+                "F",
+                "G"
+              ]
+            },
+            "length_unit": "a"
+          }
+        ],
+        "custom_frame": {
+          "kind": "polyhedron",
+          "solid_spec": {
+            "solid_name": "K.EFGH",
+            "solid_type": "pyramid",
+            "apex": "K",
+            "base_vertices": [
+              "E",
+              "F",
+              "G",
+              "H"
+            ]
+          },
+          "coords": {
+            "K": [
+              0,
+              0,
+              251
+            ],
+            "E": [
+              0,
+              0,
+              0
+            ],
+            "F": [
+              191,
+              0,
+              0
+            ],
+            "G": [
+              191,
+              223,
+              0
+            ],
+            "H": [
+              0,
+              223,
+              0
+            ]
+          },
+          "problem_text": "CSISV_C8_RELABEL_BASE"
+        },
+        "cohort": "C8_invariance_transforms",
+        "cluster_id": "C8_relabel_pair",
+        "is_invariance_twin": false,
+        "is_positive": true,
+        "_analytic_answers": [
+          "47941a√99482/99482"
+        ]
+      },
+      {
+        "problem_id": "CSISV_C8_RELABEL_PERM",
+        "spec_kind": "custom_frame",
+        "split": "csisv_fresh",
+        "family": "CSISV_RELABEL",
+        "stratum": "C8_invariance",
+        "structural_fingerprint": "CSISV_RELABEL|distance_point_plane|pend=0",
+        "expected_negative": false,
+        "goal_specs": [
+          {
+            "goal_kind": "distance_point_plane",
+            "operands": {
+              "point": "A",
+              "plane": [
+                "S",
+                "B",
+                "C"
+              ]
+            },
+            "length_unit": "a"
+          }
+        ],
+        "custom_frame": {
+          "kind": "polyhedron",
+          "solid_spec": {
+            "solid_name": "S.ABCD",
+            "solid_type": "pyramid",
+            "apex": "S",
+            "base_vertices": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ]
+          },
+          "coords": {
+            "S": [
+              0,
+              0,
+              251
+            ],
+            "A": [
+              0,
+              0,
+              0
+            ],
+            "B": [
+              191,
+              0,
+              0
+            ],
+            "C": [
+              191,
+              223,
+              0
+            ],
+            "D": [
+              0,
+              223,
+              0
+            ]
+          },
+          "problem_text": "CSISV_C8_RELABEL_PERM"
+        },
+        "cohort": "C8_invariance_transforms",
+        "cluster_id": "C8_relabel_pair",
+        "is_invariance_twin": true,
+        "invariance_anchor": "CSISV_C8_RELABEL_BASE",
+        "scale_factor": 1,
+        "is_positive": true,
+        "_analytic_answers": [
+          "47941a√99482/99482"
+        ]
+      }
+    ],
+    "C9_negative_fail_closed": [
+      {
+        "problem_id": "CSISV_C9_NEG_SPH_DISJ",
+        "spec_kind": "cl_h1_sphere_plane",
+        "split": "csisv_fresh",
+        "family": "CSISV_NEG",
+        "center": [
+          11,
+          13,
+          17
+        ],
+        "r2": 100,
+        "planes": {
+          "pl_cut": [
+            [
+              11,
+              13,
+              99
+            ],
+            [
+              23,
+              13,
+              99
+            ],
+            [
+              11,
+              29,
+              99
+            ]
+          ]
+        },
+        "target_plane": "pl_cut",
+        "goal_specs": [
+          {
+            "goal_kind": "sphere_plane_section_radius",
+            "operands": {
+              "sphere": "sph_0",
+              "plane": "pl_cut"
+            },
+            "length_unit": "a"
+          }
+        ],
+        "sphere_kind": "general",
+        "stratum": "C9_negative",
+        "cohort": "C9_negative_fail_closed",
+        "cluster_id": "C9_neg1",
+        "is_positive": false,
+        "expected_negative": true
+      },
+      {
+        "problem_id": "CSISV_C9_NEG_CONE_DISJ",
+        "spec_kind": "cl_h2_curved_section",
+        "split": "csisv_fresh",
+        "family": "CSISV_NEG",
+        "curved_kind": "cone",
+        "anchor": [
+          0,
+          0,
+          0
+        ],
+        "apex_or_top": [
+          0,
+          0,
+          31
+        ],
+        "r2": 169,
+        "planes": {
+          "pl_cut": [
+            [
+              61,
+              0,
+              0
+            ],
+            [
+              61,
+              7,
+              0
+            ],
+            [
+              61,
+              0,
+              11
+            ]
+          ]
+        },
+        "target_plane": "pl_cut",
+        "goal_specs": [
+          {
+            "goal_kind": "curved_section_area",
+            "operands": {
+              "curved_solid": "cs_0",
+              "plane": "pl_cut"
+            },
+            "length_unit": "a"
+          }
+        ],
+        "stratum": "C9_negative",
+        "cohort": "C9_negative_fail_closed",
+        "cluster_id": "C9_neg2",
+        "is_positive": false,
+        "expected_negative": true
+      },
+      {
+        "problem_id": "CSISV_C9_NEG_TAN_CIRC",
+        "spec_kind": "cl_h1_sphere_plane",
+        "split": "csisv_fresh",
+        "family": "CSISV_NEG",
+        "center": [
+          0,
+          0,
+          41
+        ],
+        "r2": 1681,
+        "planes": {
+          "pl_cut": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              7,
+              0,
+              0
+            ],
+            [
+              0,
+              11,
+              0
+            ]
+          ]
+        },
+        "target_plane": "pl_cut",
+        "goal_specs": [
+          {
+            "goal_kind": "sphere_plane_section_radius",
+            "operands": {
+              "sphere": "sph_0",
+              "plane": "pl_cut"
+            },
+            "length_unit": "a"
+          }
+        ],
+        "sphere_kind": "general",
+        "stratum": "C9_negative",
+        "cohort": "C9_negative_fail_closed",
+        "cluster_id": "C9_neg3",
+        "is_positive": false,
+        "expected_negative": true
+      },
+      {
+        "problem_id": "CSISV_C9_NEG_PAR_INT",
+        "spec_kind": "custom_frame",
+        "split": "csisv_fresh",
+        "family": "AGCI_RIGHT_RECT_PRISM",
+        "stratum": "C9_negative",
+        "structural_fingerprint": "AGCI_RIGHT_RECT_PRISM|construct_intersection_line|pend=0",
+        "expected_negative": true,
+        "goal_specs": [
+          {
+            "goal_kind": "construct_intersection_line",
+            "operands": {
+              "plane1": [
+                "P",
+                "Q",
+                "R"
+              ],
+              "plane2": [
+                "P'",
+                "Q'",
+                "R'"
+              ]
+            },
+            "length_unit": "a"
+          }
+        ],
+        "custom_frame": {
+          "kind": "polyhedron",
+          "solid_spec": {
+            "solid_name": "PQRS.P'Q'R'S'",
+            "solid_type": "prism",
+            "right": true,
+            "base_vertices": [
+              "P",
+              "Q",
+              "R",
+              "S"
+            ],
+            "top_vertices": [
+              "P'",
+              "Q'",
+              "R'",
+              "S'"
+            ]
+          },
+          "coords": {
+            "P": [
+              0,
+              0,
+              0
+            ],
+            "Q": [
+              179,
+              0,
+              0
+            ],
+            "R": [
+              179,
+              193,
+              0
+            ],
+            "S": [
+              0,
+              193,
+              0
+            ],
+            "P'": [
+              0,
+              0,
+              211
+            ],
+            "Q'": [
+              179,
+              0,
+              211
+            ],
+            "R'": [
+              179,
+              193,
+              211
+            ],
+            "S'": [
+              0,
+              193,
+              211
+            ]
+          },
+          "problem_text": "CSISV_C9_NEG_PAR_INT"
+        },
+        "cohort": "C9_negative_fail_closed",
+        "cluster_id": "C9_neg4",
+        "is_positive": false
+      },
+      {
+        "problem_id": "CSISV_C9_NEG_NOINSPH",
+        "spec_kind": "custom_frame",
+        "split": "csisv_fresh",
+        "family": "AGCI_RIGHT_RECT_PRISM",
+        "stratum": "C9_negative",
+        "structural_fingerprint": "AGCI_RIGHT_RECT_PRISM|inscribed_sphere_radius|pend=0",
+        "expected_negative": true,
+        "goal_specs": [
+          {
+            "goal_kind": "inscribed_sphere_radius",
+            "operands": {
+              "solid": "PQRS.P'Q'R'S'",
+              "base": [
+                "P",
+                "Q",
+                "R",
+                "S"
+              ]
+            },
+            "length_unit": "a"
+          }
+        ],
+        "custom_frame": {
+          "kind": "polyhedron",
+          "solid_spec": {
+            "solid_name": "PQRS.P'Q'R'S'",
+            "solid_type": "prism",
+            "right": true,
+            "base_vertices": [
+              "P",
+              "Q",
+              "R",
+              "S"
+            ],
+            "top_vertices": [
+              "P'",
+              "Q'",
+              "R'",
+              "S'"
+            ]
+          },
+          "coords": {
+            "P": [
+              0,
+              0,
+              0
+            ],
+            "Q": [
+              181,
+              0,
+              0
+            ],
+            "R": [
+              181,
+              197,
+              0
+            ],
+            "S": [
+              0,
+              197,
+              0
+            ],
+            "P'": [
+              0,
+              0,
+              223
+            ],
+            "Q'": [
+              181,
+              0,
+              223
+            ],
+            "R'": [
+              181,
+              197,
+              223
+            ],
+            "S'": [
+              0,
+              197,
+              223
+            ]
+          },
+          "problem_text": "CSISV_C9_NEG_NOINSPH"
+        },
+        "cohort": "C9_negative_fail_closed",
+        "cluster_id": "C9_neg5",
+        "is_positive": false
+      },
+      {
+        "problem_id": "CSISV_C9_NEG_NONPOS_RAD",
+        "spec_kind": "typed_fact_next_v2",
+        "split": "C9_negative",
+        "stratum": "C9_negative",
+        "family": "CSISV_C9_NONPOS",
+        "problem_text": "Cho hình nón đỉnh S, tâm đáy O, bán kính đáy R = 0 và chiều cao SO = 19. Tính thể tích khối nón.",
+        "length_unit": "1",
+        "verified_typed_facts": {
+          "schema_version": "typed-fact-next/2",
+          "problem_text": "Cho hình nón đỉnh S, tâm đáy O, bán kính đáy R = 0 và chiều cao SO = 19. Tính thể tích khối nón.",
+          "length_unit": "1",
+          "solids": [
+            {
+              "solid_id": "s1",
+              "solid_type": "cone",
+              "notation": "S.O",
+              "quote": "Cho hình nón đỉnh S, tâm đáy O, bán kính đáy R = 0 và chiều cao SO = 19.",
+              "center": "O",
+              "apex_or_top": "S",
+              "radius": "0",
+              "height": "19"
+            }
+          ],
+          "premises": [],
+          "relations": [],
+          "derived_sections": [],
+          "simulation_goals": [],
+          "math_goals": [
+            {
+              "goal_id": "q1",
+              "kind": "measurement",
+              "goal_type": "volume",
+              "solid_id": "s1",
+              "target": {
+                "solid": "s1"
+              },
+              "quote": "Tính thể tích khối nón."
+            }
+          ]
+        },
+        "is_positive": false,
+        "expected_negative": true,
+        "expected_bridge_refusal": true,
+        "construction_applicability": "invalid_nonpositive",
+        "_oracle_verified": true,
+        "_oracle_answers": {},
+        "_exact_witness_formula": "R=0 invalid",
+        "_validity_domain": "R>0",
+        "_contract_status": "SUPPORTED_UNDER_EXISTING_CONTRACT",
+        "_contract_internal_audit": null,
+        "_typed_fact_sig": "ee2468d9f506d7cf0570adda",
+        "cohort": "C9_negative_fail_closed",
+        "cluster_id": "C9_neg6"
+      }
+    ]
+  }
+}

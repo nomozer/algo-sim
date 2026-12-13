@@ -13,6 +13,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
 from app import main as main_module
+from app.accounts.policy import Role
 from app.ai import adaptive_input_router as AIR
 from app.ai import hybrid_offline as H
 from app.ai.local_slm_extractor import (
@@ -174,7 +175,7 @@ def test_local_slm_live_cpu_api_route_and_fault_recovery(monkeypatch, isolated_s
         "Cho hình chóp S.ABC có đáy ABC là tam giác đều cạnh a, "
         "SA vuông góc với (ABC) và SA=2a. Tính thể tích khối chóp S.ABC."
     )
-    r_det = route_client(app).post("/api/analyze", json={"input": {"type": "text", "content": det_txt}})
+    r_det = route_client(app, role=Role.TEACHER).post("/api/analyze", json={"input": {"type": "text", "content": det_txt}})
     assert r_det.status_code == 200
     d_body = r_det.json()
     assert d_body["route_d"]["status"] == "SERVED"
@@ -183,7 +184,7 @@ def test_local_slm_live_cpu_api_route_and_fault_recovery(monkeypatch, isolated_s
 
     # 2. Incomplete Local Parser text invokes local CPU Qwen3-0.6B -> verified SERVED + Scene3D
     slm_txt = "Cho hình chóp S.ABC có đáy ABC đều cạnh a. SA vuông góc (ABC), SA=2a. Tính thể tích khối chóp S.ABC."
-    r_slm = route_client(app).post("/api/analyze", json={"input": {"type": "text", "content": slm_txt}})
+    r_slm = route_client(app, role=Role.TEACHER).post("/api/analyze", json={"input": {"type": "text", "content": slm_txt}})
     assert r_slm.status_code == 200
     s_body = r_slm.json()
     assert s_body["route_d"]["status"] == "SERVED"
@@ -193,6 +194,11 @@ def test_local_slm_live_cpu_api_route_and_fault_recovery(monkeypatch, isolated_s
     assert s_body["route_d"]["adaptive_telemetry"]["total_provider_calls"] == 0
     assert s_body["envelope"]["status"] == "ok"
     assert len(s_body["envelope"]["config"]["frames"]) > 0
+
+    r_stu = route_client(app, role=Role.STUDENT).post("/api/analyze", json={"input": {"type": "text", "content": det_txt}})
+    assert r_stu.status_code == 200
+    assert not r_stu.json()["route_d"].get("answers")
+    assert not r_stu.json()["route_d"].get("answer_exact")
 
     # 3. Prompt injection refuses safely (0 Mode A leak)
     inj_txt = (

@@ -1,0 +1,9 @@
+{
+  "schema_version": "crpf-cleanup-receipt/1",
+  "temp_frontend_node_modules_junction_removed": true,
+  "main_frontend_node_modules_intact": true,
+  "working_artifacts_outside_git": "<CRPF_WORK>",
+  "free_disk_gib_d": 34.66,
+  "minimum_free_disk_gib_required": 10.0,
+  "disk_headroom_ok": true
+}

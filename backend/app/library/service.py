@@ -934,7 +934,13 @@ def get_saved_status(
     }
 
 
-def open_saved_simulation(db: Session, *, user_id: int, saved_id: int) -> dict[str, Any]:
+def open_saved_simulation(
+    db: Session,
+    *,
+    user_id: int,
+    saved_id: int,
+    audience: str = "student",
+) -> dict[str, Any]:
     ensure_library_table_ready(db)
     row = db.execute(
         select(SavedSimulation).where(
@@ -971,6 +977,10 @@ def open_saved_simulation(db: Session, *, user_id: int, saved_id: int) -> dict[s
             envelope = json.loads(hist.envelope_json)
         except Exception:
             envelope = {}
+        if isinstance(envelope, dict):
+            from app.ai.response_projection import project_envelope_for_role
+
+            envelope = project_envelope_for_role(envelope, audience=audience)  # type: ignore[arg-type]
         return {
             "savedId": row.id,
             "sourceKind": "personal_history",
@@ -1057,6 +1067,7 @@ def get_saved_illustration_batch(
     *,
     user_id: int,
     saved_ids: list[int],
+    audience: str = "student",
 ) -> dict[str, Any]:
     """Return strictly owned, bounded batch Scene3D payloads for Illustration Mode cards.
 
@@ -1185,6 +1196,10 @@ def get_saved_illustration_batch(
                 scene3d_obj = _extract_valid_geometry_scene3d(snap, snap_dom)
 
         if scene3d_obj is not None:
+            if audience != "internal" and isinstance(scene3d_obj, dict):
+                from app.ai.response_projection import project_scene3d_for_student
+
+                scene3d_obj = project_scene3d_for_student(scene3d_obj)
             batch_items.append(
                 {
                     "savedId": row.id,

@@ -24,8 +24,7 @@ import { withSubEntities } from "./scene3d-subentities";
 const WARMUP_RUNS = 3;
 const BENCHMARK_RUNS = 25;
 const ANIMATION_DURATION_MS = 300;
-const BENCHMARK_OUTPUT_PATH =
-  "C:\\Users\\Bunny\\.gemini\\antigravity\\brain\\3ef24255-0976-432d-b0af-48ebb7f2067e\\v9419_audit\\camera-cpu-benchmark.json";
+const BENCHMARK_OUTPUT_PATH = process.env.AXO_CAMERA_BENCHMARK_OUTPUT;
 
 interface TimingStats {
   n: number;
@@ -744,7 +743,9 @@ describe("Camera Locate Verification & N=25 Multi-Run CPU Benchmark", () => {
       cases: reports,
     };
 
-    mkdirSync(path.dirname(BENCHMARK_OUTPUT_PATH), { recursive: true });
-    writeFileSync(BENCHMARK_OUTPUT_PATH, `${JSON.stringify(artifact, null, 2)}\n`, "utf8");
+    if (BENCHMARK_OUTPUT_PATH) {
+      mkdirSync(path.dirname(BENCHMARK_OUTPUT_PATH), { recursive: true });
+      writeFileSync(BENCHMARK_OUTPUT_PATH, `${JSON.stringify(artifact, null, 2)}\n`, "utf8");
+    }
   });
 });

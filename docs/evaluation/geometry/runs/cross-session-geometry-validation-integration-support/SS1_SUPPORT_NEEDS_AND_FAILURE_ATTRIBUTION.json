@@ -1,0 +1,345 @@
+{
+  "schema_version": "cgvis-ss1-support-needs-and-failure-attribution/1",
+  "generated_at_utc": "2026-12-06T07:25:08.264528+00:00",
+  "run_id": "cross-session-geometry-validation-integration-support",
+  "frozen_ss2_method": "optimized-s2-cpseq-stage-b-progress + unified_rel98_consolidated (work_units=4096)",
+  "ss1_source_evaluated": {
+    "commit": "1d2fed64134657784fe10b980df32b023d7f654a",
+    "model_candidate": "P10-M1-r2-full (AxoP10R2Full-Q4_K_M.gguf)",
+    "wire_format": "compact_clause_refs_v2 (r2)"
+  },
+  "five_layer_summary_on_frozen_b7b": {
+    "val40_arm_b_positive": {
+      "pos_total": 32,
+      "l3_kernel_served": 32,
+      "l4_b7b_goal_verified": 31,
+      "l5_student_zero_leak": 31
+    },
+    "val40_arm_a_failures_count": 7,
+    "val40_failure_taxonomy": {
+      "SOURCE_GROUNDING_FAILURE": 4,
+      "SCHEMA_CONTRACT_MISMATCH": 3
+    },
+    "holdout69_protected_arm_a_grounded_replayed": 31,
+    "holdout69_arm_a_b7b_goal_verified": 30,
+    "holdout69_arm_b_positive_total": 52,
+    "holdout69_arm_b_l3_served": 52,
+    "holdout69_arm_b_l4_b7b_goal_verified": 51,
+    "holdout69_missing_goal_dc_gap_on_arm_b": 1,
+    "holdout69_failure_taxonomy": {
+      "SOURCE_GROUNDING_FAILURE": 7,
+      "SCHEMA_CONTRACT_MISMATCH": 17,
+      "UNSUPPORTED_SHARED_CONTRACT": 3,
+      "MISSING_REQUIRED_FACT": 1
+    },
+    "holdout69_owner_counts": {
+      "SS1_MODEL1_GROUNDING": 6,
+      "SS1_MODEL1_WIRE_EMISSION": 11,
+      "SHARED_SOURCE_GATE": 1,
+      "SHARED_SOURCE_GATE / SS1_C3_CURVED_OR_SECTION": 3,
+      "SS1_SEMANTIC_EXTRACTION": 1,
+      "SS1_SEMANTIC_EXTRACTION (S4 refusal emit structure)": 6
+    },
+    "p9_curved8_ss1_failures": [
+      {
+        "case_id": "RUN9-cone-axial-and-volume-1",
+        "group": "cone/axial_section_and_volume",
+        "expected_status": "SERVED",
+        "exposure_classification": "CROSS_SESSION_DIAGNOSTIC_ONLY",
+        "ss1_status": "REFUSED",
+        "ss1_reason": "AMBIGUOUS_FACT",
+        "ss1_diff_sections": [
+          "derived_sections",
+          "simulation_goals",
+          "unresolved"
+        ],
+        "cgvis_taxonomy": "UNSUPPORTED_SHARED_CONTRACT",
+        "cgvis_owner": "SHARED_CORE_C3_AND_SS1_AXIAL_LOWERING"
+      },
+      {
+        "case_id": "RUN9-cone-axial-and-volume-2",
+        "group": "cone/axial_section_and_volume",
+        "expected_status": "SERVED",
+        "exposure_classification": "CROSS_SESSION_DIAGNOSTIC_ONLY",
+        "ss1_status": "REFUSED",
+        "ss1_reason": "AMBIGUOUS_FACT",
+        "ss1_diff_sections": [
+          "derived_sections",
+          "simulation_goals",
+          "solids",
+          "unresolved"
+        ],
+        "cgvis_taxonomy": "UNSUPPORTED_SHARED_CONTRACT",
+        "cgvis_owner": "SHARED_CORE_C3_AND_SS1_AXIAL_LOWERING"
+      },
+      {
+        "case_id": "RUN9-cone-axial-and-volume-3",
+        "group": "cone/axial_section_and_volume",
+        "expected_status": "SERVED",
+        "exposure_classification": "CROSS_SESSION_DIAGNOSTIC_ONLY",
+        "ss1_status": "REFUSED",
+        "ss1_reason": "QUESTION_CONTEXT_UNSUPPORTED",
+        "ss1_diff_sections": [
+          "derived_sections",
+          "simulation_goals"
+        ],
+        "cgvis_taxonomy": "UNSUPPORTED_SHARED_CONTRACT",
+        "cgvis_owner": "SHARED_CORE_C3_AND_SS1_AXIAL_LOWERING"
+      },
+      {
+        "case_id": "RUN9-cone-axial-and-volume-4",
+        "group": "cone/axial_section_and_volume",
+        "expected_status": "SERVED",
+        "exposure_classification": "CROSS_SESSION_DIAGNOSTIC_ONLY",
+        "ss1_status": "NOT_REACHED",
+        "ss1_reason": "TypedFactNextValidationError",
+        "ss1_diff_sections": [
+          "derived_sections",
+          "described_points",
+          "math_goals",
+          "premises",
+          "relations",
+          "simulation_goals",
+          "solids",
+          "unresolved"
+        ],
+        "cgvis_taxonomy": "SCHEMA_CONTRACT_MISMATCH",
+        "cgvis_owner": "SS1_WIRE_EMISSION"
+      },
+      {
+        "case_id": "RUN9-cylinder-axial-and-volume-1",
+        "group": "cylinder/axial_section_and_volume",
+        "expected_status": "SERVED",
+        "exposure_classification": "CROSS_SESSION_DIAGNOSTIC_ONLY",
+        "ss1_status": "REFUSED",
+        "ss1_reason": "AMBIGUOUS_FACT",
+        "ss1_diff_sections": [
+          "derived_sections",
+          "simulation_goals",
+          "unresolved"
+        ],
+        "cgvis_taxonomy": "UNSUPPORTED_SHARED_CONTRACT",
+        "cgvis_owner": "SHARED_CORE_C3_AND_SS1_AXIAL_LOWERING"
+      },
+      {
+        "case_id": "RUN9-cylinder-axial-and-volume-2",
+        "group": "cylinder/axial_section_and_volume",
+        "expected_status": "SERVED",
+        "exposure_classification": "CROSS_SESSION_DIAGNOSTIC_ONLY",
+        "ss1_status": "NOT_REACHED",
+        "ss1_reason": "TypedFactNextValidationError",
+        "ss1_diff_sections": [
+          "derived_sections",
+          "described_points",
+          "math_goals",
+          "premises",
+          "relations",
+          "simulation_goals",
+          "solids",
+          "unresolved"
+        ],
+        "cgvis_taxonomy": "SCHEMA_CONTRACT_MISMATCH",
+        "cgvis_owner": "SS1_WIRE_EMISSION"
+      },
+      {
+        "case_id": "RUN9-cylinder-axial-and-volume-3",
+        "group": "cylinder/axial_section_and_volume",
+        "expected_status": "SERVED",
+        "exposure_classification": "CROSS_SESSION_DIAGNOSTIC_ONLY",
+        "ss1_status": "NOT_REACHED",
+        "ss1_reason": "TypedFactNextValidationError",
+        "ss1_diff_sections": [
+          "derived_sections",
+          "described_points",
+          "length_unit",
+          "math_goals",
+          "premises",
+          "relations",
+          "simulation_goals",
+          "solids",
+          "unresolved"
+        ],
+        "cgvis_taxonomy": "SCHEMA_CONTRACT_MISMATCH",
+        "cgvis_owner": "SS1_WIRE_EMISSION"
+      },
+      {
+        "case_id": "RUN9-cylinder-axial-and-volume-4",
+        "group": "cylinder/axial_section_and_volume",
+        "expected_status": "SERVED",
+        "exposure_classification": "CROSS_SESSION_DIAGNOSTIC_ONLY",
+        "ss1_status": "REFUSED",
+        "ss1_reason": "AMBIGUOUS_FACT",
+        "ss1_diff_sections": [
+          "derived_sections",
+          "simulation_goals",
+          "unresolved"
+        ],
+        "cgvis_taxonomy": "UNSUPPORTED_SHARED_CONTRACT",
+        "cgvis_owner": "SHARED_CORE_C3_AND_SS1_AXIAL_LOWERING"
+      }
+    ]
+  },
+  "key_counterfactual_reattributions": {
+    "P10H_S1_right_prism_dist_pt_plane_13": {
+      "case_id": "P10H-S1-right_prism-dist_pt_plane-13",
+      "stratum": "S1_language",
+      "expected_status": "SERVED",
+      "ss1_recorded_owner": "KERNEL",
+      "ss1_recorded_reason": "UNDERDETERMINED_POINT",
+      "cgvis_taxonomy": "MISSING_REQUIRED_FACT",
+      "cgvis_owner": "SS1_SEMANTIC_EXTRACTION",
+      "arm_a_l3": "REFUSED",
+      "arm_a_l4": "NOT_RUN_L3_REFUSED",
+      "arm_b_l3": "SERVED",
+      "arm_b_l4": "GOAL_VERIFIED",
+      "detail": "Arm A omitted required structural premise (['right_prism']) causing Kernel UNDERDETERMINED_POINT; Arm B with complete reference premises SERVED & B7b GOAL_VERIFIED."
+    },
+    "midpoint_construction_dc_missing_goal_cases": [
+      {
+        "case_id": "P10H-S1-cuboid-midpoint_construction-9",
+        "stratum": "S1_language",
+        "expected_status": "SERVED",
+        "ss1_recorded_owner": "SOURCE_GATE",
+        "ss1_recorded_reason": "SOURCE_PREMISE_UNREAD",
+        "cgvis_taxonomy": "SOURCE_GROUNDING_FAILURE",
+        "cgvis_owner": "SHARED_SOURCE_GATE",
+        "arm_a_l3": "NOT_REACHED",
+        "arm_a_l4": "NOT_REACHED",
+        "arm_b_l3": "SERVED",
+        "arm_b_l4": "BRIDGE_REFUSED",
+        "detail": "Source Gate refused (SOURCE_PREMISE_UNREAD) on diff=['premises']; Arm B L3=SERVED, L4=BRIDGE_REFUSED."
+      },
+      {
+        "case_id": "P10H-S1-tetrahedron-constrained_section-10",
+        "stratum": "S1_language",
+        "expected_status": "SERVED",
+        "ss1_recorded_owner": "SOURCE_GATE",
+        "ss1_recorded_reason": "SCHEMA_INVALID",
+        "cgvis_taxonomy": "UNSUPPORTED_SHARED_CONTRACT",
+        "cgvis_owner": "SHARED_SOURCE_GATE / SS1_C3_CURVED_OR_SECTION",
+        "arm_a_l3": "NOT_REACHED",
+        "arm_a_l4": "NOT_REACHED",
+        "arm_b_l3": "SERVED",
+        "arm_b_l4": "GOAL_VERIFIED",
+        "detail": "Diff on ['derived_sections'] caused Source Gate refusal (SCHEMA_INVALID); Arm B L3=SERVED, L4=GOAL_VERIFIED."
+      },
+      {
+        "case_id": "P10H-S3-cylinder-area+lateral_area+sec-4",
+        "stratum": "S3_unseen_host_goal",
+        "expected_status": "SERVED",
+        "ss1_recorded_owner": "SOURCE_GATE",
+        "ss1_recorded_reason": "SOURCE_PREMISE_UNREAD",
+        "cgvis_taxonomy": "UNSUPPORTED_SHARED_CONTRACT",
+        "cgvis_owner": "SHARED_SOURCE_GATE / SS1_C3_CURVED_OR_SECTION",
+        "arm_a_l3": "NOT_REACHED",
+        "arm_a_l4": "NOT_REACHED",
+        "arm_b_l3": "SERVED",
+        "arm_b_l4": "GOAL_VERIFIED",
+        "detail": "Diff on ['derived_sections', 'simulation_goals'] caused Source Gate refusal (SOURCE_PREMISE_UNREAD); Arm B L3=SERVED, L4=GOAL_VERIFIED."
+      },
+      {
+        "case_id": "P10H-S3-cylinder-volume+area+sec-8",
+        "stratum": "S3_unseen_host_goal",
+        "expected_status": "SERVED",
+        "ss1_recorded_owner": "SOURCE_GATE",
+        "ss1_recorded_reason": "SOURCE_PREMISE_UNREAD",
+        "cgvis_taxonomy": "UNSUPPORTED_SHARED_CONTRACT",
+        "cgvis_owner": "SHARED_SOURCE_GATE / SS1_C3_CURVED_OR_SECTION",
+        "arm_a_l3": "NOT_REACHED",
+        "arm_a_l4": "NOT_REACHED",
+        "arm_b_l3": "SERVED",
+        "arm_b_l4": "GOAL_VERIFIED",
+        "detail": "Diff on ['derived_sections', 'simulation_goals'] caused Source Gate refusal (SOURCE_PREMISE_UNREAD); Arm B L3=SERVED, L4=GOAL_VERIFIED."
+      }
+    ]
+  },
+  "ss1_prioritized_support_needs": [
+    {
+      "priority": "P1",
+      "need": "Fix WireV2 / TypedFactNext schema & arity mismatches on S2/S3/S4 (17/69 holdout failures, incl. undeclared @d1 refs & S4 structured refusal emission instead of WireV2Error).",
+      "owner": "SS1_MODEL1"
+    },
+    {
+      "priority": "P2",
+      "need": "Improve verbatim clause quote grounding on S1 paraphrases & S1/S3 curved solids (6/69 holdout UNGROUNDED_VALUE: missing/misquoted radius/height/slant).",
+      "owner": "SS1_MODEL1 + SHARED_C3"
+    },
+    {
+      "priority": "P3",
+      "need": "Eliminate missing base solid premise omission (P10H-S1-right_prism-dist_pt_plane-13 where missing right_prism caused UNDERDETERMINED_POINT) and implicit C3 curved section SOURCE_PREMISE_UNREAD gaps.",
+      "owner": "SS1_MODEL1 + SHARED_C3"
+    },
+    {
+      "priority": "P4",
+      "need": "Coordinate bridge/goal mapping for construction-only highlight_geometry midpoint goals (7 MISSING_GOAL cases across p9_gold & p10_gold; P10H-S1-cuboid-midpoint_construction-9) and C3/C5 shared contracts.",
+      "owner": "SHARED_CONTRACT / SS2_BRIDGE (Coordinated Integration)"
+    }
+  ],
+  "historical_reconciliation_p7_and_refusals": {
+    "p7_d01_d04_regression": {
+      "P7_D01": {
+        "historical_circ_status": "CLOSED_AND_ATTACHED",
+        "kernel_status": "SERVED",
+        "bridge_accepted": true,
+        "b7b_status": "GOAL_VERIFIED",
+        "plans": 1,
+        "l0_l4_passed": true,
+        "student_zero_leak": true,
+        "remains_closed_on_b7b": true
+      },
+      "P7_D02": {
+        "historical_circ_status": "CLOSED_AND_ATTACHED",
+        "kernel_status": "SERVED",
+        "bridge_accepted": true,
+        "b7b_status": "GOAL_VERIFIED",
+        "plans": 1,
+        "l0_l4_passed": true,
+        "student_zero_leak": true,
+        "remains_closed_on_b7b": true
+      },
+      "P7_D03": {
+        "historical_circ_status": "CLOSED_AND_ATTACHED",
+        "kernel_status": "SERVED",
+        "bridge_accepted": true,
+        "b7b_status": "GOAL_VERIFIED",
+        "plans": 1,
+        "l0_l4_passed": true,
+        "student_zero_leak": true,
+        "remains_closed_on_b7b": true
+      },
+      "P7_D04": {
+        "historical_circ_status": "CLOSED_AND_ATTACHED",
+        "kernel_status": "SERVED",
+        "bridge_accepted": true,
+        "b7b_status": "GOAL_VERIFIED",
+        "plans": 1,
+        "l0_l4_passed": true,
+        "student_zero_leak": true,
+        "remains_closed_on_b7b": true
+      }
+    },
+    "historical_shared_core_refusals": {
+      "P75_70_m0_regtri_vol": {
+        "circ_finding": "SS1 parser (`UNPARSED_GOAL_CANDIDATE` on `V(...)` shorthand -> SLM fallback) + SHARED_SOURCE_GATE (`registry.py::ask_volume` explicitly rejects `V(` followed by `(` -> `SOURCE_OBJECT_MISMATCH`). Not an SS2 planner defect.",
+        "phase10_status": "Canonical volume without V(...) shorthand works (`SERVED` + `GOAL_VERIFIED` 3 plans); shorthand `V(W.EFG)` remains deferred under Shared Core C5."
+      },
+      "FH_56": {
+        "circ_finding": "SHARED_SOURCE_GATE (`registry.py::_vai_tro_tai` sees `khi` in `_DIEU_KIEN_SAU` after the solid phrase `'khối hộp chữ nhật KLMN.K\\'L\\'M\\'N\\''` -> rejects premise `p2` as `CONDITIONAL_CLAUSE`). Not an SS2 planner defect.",
+        "phase10_status": "Shared Core `registry.py::_DIEU_KIEN_SAU` still classifies `'khi biết ...'` after solid noun phrase as `CONDITIONAL_CLAUSE`; deferred to Shared Core C5."
+      },
+      "P6_INLINE_SECTION": {
+        "circ_finding": "SS1 extraction (`local_geometry_parser` returns `LOCAL_PARSE_PARTIAL` on inline section goal `'Dựng thiết diện ... qua A, B và trung điểm của SC'`, escalating to `local_slm_extractor` which refuses `UNGROUNDED_VALUE` before kernel or SS2 ever receive a payload). Owned by SS1 + Shared C5 fixture spec.",
+        "phase10_status": "SS1 Phase 10 `r2` wire now supports inline constrained sections natively via `derived_sections.constrained` (`S2_compositional 15/18` served); `P10H-S1-tetrahedron-constrained_section-10` still hit 1 schema refusal."
+      },
+      "SYNC_H04": {
+        "circ_finding": "SS1 (`local_curved_sphere_lowering.py` emits `goal_type='area', target={'solid':'s1'}` with empty `derived_sections` instead of an axial `derived_section`) + SHARED_SOURCE_GATE (`bridge_v2` maps `area` to `ask_surface_area` -> `registry.kiem_nguon` refuses `SOURCE_OBJECT_MISMATCH`). SS2 already handles C3 axial curved sections cleanly (`P6_AXIAL_1`, `P6_AXIAL_2`).",
+        "phase10_status": "Phase 10 `p9_curved8` (`RUN9-*-axial-and-volume-*`) remains `0/8` served; Shared Core Source Gate + `r2` inline axial section lowering still open under C3."
+      }
+    }
+  },
+  "verdicts": [
+    "SS1_SUPPORT_NEEDS_IDENTIFIED",
+    "CROSS_SESSION_SEMANTIC_VALIDATION_COMPLETE",
+    "CROSS_SESSION_FAILURES_ATTRIBUTED"
+  ]
+}

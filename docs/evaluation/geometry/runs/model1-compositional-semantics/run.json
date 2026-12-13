@@ -1,0 +1,222 @@
+{
+  "schema": "axo-evaluation-run/1",
+  "run_id": "model1-compositional-semantics",
+  "campaign_name": "Session 1 Phase 7 compositional semantic architecture and geometry contract implementation",
+  "created_at_utc": "2026-12-05T06:12:56.215898+00:00",
+  "client_date": "2026-12-05",
+  "branch": "feat/model1-development-optimization",
+  "start_commit": "cfd1b19bd41dce3f21cef7b534b0f5889118a2c4",
+  "code_commit": "7b5e1d3131ebea9d508459bf8a1d7f8f9fb8c53c",
+  "ss2_snapshot": "b289d6b10c459491b332ab55a03c7bbd1378121a",
+  "ss2_archive_sha256": "b2eeedec620ece96f7be9edf16c7624523e81d2de457468dd1b0b90924cc960c",
+  "observed_ss2_head_at_packaging": "b289d6b10c459491b332ab55a03c7bbd1378121a",
+  "model_weights": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844",
+  "selected_development_baseline": "cfd1b19bd41dce3f21cef7b534b0f5889118a2c4",
+  "semantic_candidate_for_owner_review": "7b5e1d3131ebea9d508459bf8a1d7f8f9fb8c53c",
+  "pre_review_code_commit": "faab8f5d15db9a0543c8563a36f672bbe590e031",
+  "effective_development_preset": "p4_c_selected",
+  "routing_experiment_settings": {
+    "config_layer": "repository_default_or_env",
+    "ss1_dev_baseline_active": false,
+    "ss1_dev_preset": "",
+    "b1_closure": true,
+    "p2_closure": true,
+    "p3_expansion": true,
+    "runtime_profile": "p4",
+    "recovery_mode": "same_model_bounded",
+    "ctx_size_override": "",
+    "effective_default_ctx_size": 1536,
+    "grammar_mode": "gbnf",
+    "wire_format": "compact_tuple_v10",
+    "compact_wire_format": "compact_tuple_v10",
+    "experimental_id": "",
+    "model_key": "qwen3-0.6b-axo-v10r-q4_k_m",
+    "model_sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844",
+    "model_override_sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844"
+  },
+  "model2_replay_engine": {
+    "search": "optimized",
+    "advisor": "trained_policy",
+    "operators_and_goals_id": "be5d09cbf387319c"
+  },
+  "historical_candidate": 166,
+  "external_ai_calls": 0,
+  "external_ai_budget": 0,
+  "candidate_change_review": "Bounded triangle split work, restored the named-only operand proposal, and checked ordered operands plus projection provenance.",
+  "integration_status": "OWNER_REVIEW",
+  "independent_H1": "NOT_MEASURED",
+  "L6": "NOT_MEASURED",
+  "Full_T3": "NOT_MEASURED",
+  "completion_contract": {
+    "P6C_BASELINE_PRESERVED": [
+      "PASS",
+      "P6-C Git checkpoint unchanged and archived for paired replay. Selected checkpoint remains intact."
+    ],
+    "SS2_LATEST_VERIFIED_SNAPSHOT_IDENTIFIED": [
+      "PASS",
+      "Read-only pinned SS2 fresh qualification checkpoint at cutoff: b289d6b10c459491b332ab55a03c7bbd1378121a."
+    ],
+    "SS2_CAPABILITY_DELTA_IMPLEMENTED": [
+      "PARTIAL",
+      "C3/C5 subset integrated by immutable replay. All five historical records now attach. Broader contracts pending."
+    ],
+    "COMPOSITIONAL_SEMANTIC_ARCHITECTURE_EVALUATED": [
+      "PASS",
+      "Existing described_points, sources, target list and compact schema examined in paired evaluation."
+    ],
+    "COMPOSITIONAL_SEMANTIC_IMPROVEMENTS_IMPLEMENTED": [
+      "PASS",
+      "7b5e1d3131ebea9d508459bf8a1d7f8f9fb8c53c"
+    ],
+    "ENTITY_RESOLUTION_IMPROVED": [
+      "PARTIAL",
+      "Ordered described operands and ID reuse verified; broad ambiguity, multi-solid coreference unqualified."
+    ],
+    "DESCRIBED_OBJECT_CAPABILITIES_EXPANDED": [
+      "PASS",
+      "Four exact developer positives, including a midpoint of derived points and mixed centroid."
+    ],
+    "CONSTRUCTION_TARGET_UNDERSTANDING_IMPROVED": [
+      "PASS",
+      "CS02 and P7_H08 request closure witness, CS18 asks for a plane."
+    ],
+    "C3_IMPLEMENTATION_STATUS": [
+      "PARTIAL",
+      "Axis section construction attach for cone and cylinder; inline combined wording and other angle shapes pending."
+    ],
+    "C5_IMPLEMENTATION_STATUS": [
+      "PARTIAL",
+      "Multi-described operand parsing and three historical comparator records fixed; C5 wider contracts remain."
+    ],
+    "C1_IMPLEMENTATION_STATUS": [
+      "WAITING_CONTRACT",
+      "Anonymous curved solid identity, source and representative conventions."
+    ],
+    "C2_IMPLEMENTATION_STATUS": [
+      "WAITING_CONTRACT",
+      "Independent frustum public contract; derived proof case remains."
+    ],
+    "C4_IMPLEMENTATION_STATUS": [
+      "WAITING_CONTRACT",
+      "Public general tangency and unique relative placement. Existing hosted sphere maintained."
+    ],
+    "PHASE6_CONSTRUCTION_GAPS_STATUS": [
+      "PASS",
+      "All five historical missing attachments reproduced on pinned SS2 with P6 input path."
+    ],
+    "PHASE6_HOLDOUT_FAILURES_STATUS": [
+      "PARTIAL",
+      "CS02 and CS18 repaired; CS10, CS15, CS16 and CS22 classified on exact-subject replay."
+    ],
+    "CAPABILITY_DRIVEN_DATASET_DEVELOPED": [
+      "PASS",
+      "8 development candidates. 4 verified development-only records."
+    ],
+    "VERIFIED_TRAINING_ELIGIBILITY_EVALUATED": [
+      "PASS",
+      "V9/V10/V11 splits compared, shared host and evaluation isolation limit use; zero eligible."
+    ],
+    "MODEL_LEARNING_DECISION_EVIDENCE_BACKED": [
+      "PASS",
+      "Isolated IP3 and raw dev probes; training suitability blocked by split/family and attribution limits."
+    ],
+    "TRAINING_EXPERIMENT_STATUS": [
+      "SKIPPED_WITH_JUSTIFICATION",
+      "No train or validation eligible records; keep the current checkpoint."
+    ],
+    "RUNTIME_OPTIMIZATION_IMPLEMENTATION_STATUS": [
+      "PARTIAL",
+      "Existing llama.cpp slot control implemented as an isolated arm; retain baseline settings."
+    ],
+    "CONCURRENCY_OPTIMIZATION_STATUS": [
+      "PARTIAL",
+      "c4 ABBA pilot with one versus two slots; no rollout."
+    ],
+    "SUSTAINED_LOAD_EVALUATED": [
+      "PARTIAL",
+      "Repeated windows; no long-running workload, restart or memory-growth qualification."
+    ],
+    "LINUX_RESOURCE_EFFICIENCY_EVALUATED": [
+      "PARTIAL",
+      "Scoped 4 CPU / 4 GiB offline HTTP replay. Full sustained and leak checking unqualified."
+    ],
+    "CONSTRUCTION_FIRST_EVALUATION_COMPLETE": [
+      "PARTIAL",
+      "Witness, scene, continuity and exact equivalence measured. Full L6 and coordinated student HTTP qualification open."
+    ],
+    "L6_VERIFICATION_STATUS": [
+      "NOT_MEASURED",
+      "Requires coordinated construction replay and expected-target coverage on integrated commits."
+    ],
+    "NEW_INTERNAL_HOLDOUT_EVALUATED": [
+      "PASS",
+      "Locked 28 cases: 26/28 to 28/28. Scope internal only."
+    ],
+    "CASE_LEVEL_REGRESSION_RETENTION": [
+      "PASS",
+      "13 routed suites, IP3-41, Phase 5 internal witnesses and P75 case comparisons recorded."
+    ],
+    "CACHE_ISOLATION_STATUS": [
+      "PARTIAL",
+      "Development route keys differ. Coordinated production lock still mismatches."
+    ],
+    "MANDATORY_ACCEPTANCE_STATUS": [
+      "PARTIAL",
+      "Targeted tests and guarded replay recorded. Production lock and independent acceptance open."
+    ],
+    "SS2_OWNERSHIP_PRESERVED": [
+      "PASS",
+      "Read-only exact Git archive; no writes."
+    ],
+    "HISTORICAL_BASELINES_PRESERVED": [
+      "PASS",
+      "Candidate 166 at recorded commit and prior evidence unchanged."
+    ],
+    "ROLLBACK_AVAILABLE": [
+      "PASS",
+      "P6-C cfd1b19bd41dce3f21cef7b534b0f5889118a2c4. Runtime remains p4_c_selected with AxoV10-R."
+    ],
+    "INCREMENTAL_INTEGRATION_READINESS": [
+      "PARTIAL",
+      "Scope and fixture set ready for Owner Review, shared owner and integrated gates pending."
+    ],
+    "SESSION1_PHASE7_STATUS": [
+      "PARTIAL",
+      "SS1 scoped implementation and evidence delivered. Owner Review checkpoint; public contract, integrated cache, Full T3, L6 and H-1 open."
+    ]
+  },
+  "deliverables_sha256": {
+    "COMPOSITIONAL_SEMANTIC_ARCHITECTURE_REPORT.md": "d9c0685fddee6d3c56b24e7a00a0a6c1009da87df5dc3a7a8e6a890751e99720",
+    "GEOMETRY_SEMANTIC_CAPABILITY_MATRIX.json": "3dc1629a3de44244e541f111a61bf4faac72d23de67aa1558942911bba2c9c8f",
+    "inputs/development.json": "733fae74f38168308827329f32e03b51fb4ed4798fd66203b3e2ef68b6fdaf99",
+    "inputs/internal-holdout-pre-review.lock.json": "aa9e86a373bd427e9700cc8fd544f782a3ef5bcfc00b1b77c73ad88840161ae8",
+    "inputs/internal-holdout.json": "568f8fdc0e12dc3c50568705fb5f8609706187acfc26ec313c64a1ebc1ef19b5",
+    "inputs/internal-holdout.lock.json": "6427d0f1685e915997adebf0418c96dce598938fc273c64c2da6ee0870d12fd0",
+    "MODEL1_DATASET_AND_LEARNING_REPORT.json": "f260a14698ad552e5aecdaff27dd4048f2e5fe7c1a495a82af91a7b5d60c6d0a",
+    "MODEL1_PHASE7_COMPARISON.json": "c4526d9422a5965465de27b1551afc4396a8088d65f2e6421d0c95c3dae2275b",
+    "MODEL1_PHASE7_EXPERIMENT_RESULTS.json": "7f1b90e836316cd41544801fb0ecee280b8a180dce7f66d9f2bd7899c1d71b0e",
+    "MODEL1_PHASE7_REPORT.md": "bf86ec598e3cb12d22f923a4ed21e076e5d1c54506bf1b6aab951b248c3d8896",
+    "plan.md": "5929313deb3d7e5f1a6907dc220499dd56232e6fa01c2eaba4aafd380132bcb1",
+    "SHARED_CONTRACT_IMPLEMENTATION_HANDOFF.md": "aed397101328c4229c8c80fdcce6faa78ea42f19c2355e7a4133e9d747fb568d",
+    "tools/evaluate_composition.py": "b7df102c5104bc6c82bed97ceff48d4e2bb5b9c19f975a03d03aacf8a777f022",
+    "tools/measure_slots.py": "ba2cf34831365add343d0861c40d8cdbd36e08474fb455737466f9ebb0c1f661",
+    "tools/probe_raw_composition.py": "88c882b5482758d74432edd62c2a1045eecdb747baf44f8f43f214db53100de1"
+  },
+  "tooling_sha256": {
+    "backend/scripts/evaluate_model1_capability_sync.py": "d79eeed60e09bd81ea4f57e7a750dcd347f04cd2ca0dbc96a693a2cba8d27b9f",
+    "backend/scripts/verify_ss1_ss2_cross_compatibility.py": "e659327cab0b4823fc428bd373456119df39d53577285221f58b4d734a864451",
+    "backend/scripts/verified_corrective_lifecycle.py": "90928643d0201cea599289ede17dde5639866432d9e5938219bfdae9f579893d",
+    "docs/evaluation/geometry/runs/model1-construction-semantics/tools/evaluate_construction_holdout.py": "f7848333bbbb74ff89919618fbac5c4e119f55c85874e41cdff34b0365141eb5",
+    "docs/evaluation/geometry/runs/model1-construction-semantics/tools/measure_linux.py": "6075950dbc79d7ad7fbddadf1abd12fbe5aa7fa8517ae9da1780115bef63b3da"
+  },
+  "replay_sources": {
+    "compatibility_input_parts": [
+      "model1-capability-sync/inputs/compatibility.json (73)",
+      "model1-construction-semantics/inputs/compatibility.json (18)",
+      "inputs/development.json (8, in source order)"
+    ],
+    "compatibility_input_sha256_lf": "ac6a97b86829053494f3978a0381f447f6e4d0d644532204fba3444965faf36c",
+    "compatibility_input_serialization": "Python json.dumps(ordered_cases, ensure_ascii=False), then append LF",
+    "holdout_inputs_and_scoring_lock": "inputs/internal-holdout.lock.json"
+  }
+}

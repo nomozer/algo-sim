@@ -1,0 +1,969 @@
+{
+  "schema": "csisv-model2-learning-and-selection-report/1",
+  "generated_at_utc": "2026-12-06T02:29:40.234858+00:00",
+  "run_id": "construction-strategy-intelligence-scientific-validation",
+  "c1_frozen_rel98_integrity": {
+    "path_logical": "app/simulation/construction/policy_artifacts/axo-construction-policy-unified-rel98-candidate.json",
+    "sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+    "matches_expected": true,
+    "architecture": {
+      "hidden": 0
+    },
+    "feature_schema": "construction-policy-features/5",
+    "feature_dim": 98
+  },
+  "c2_stratified_capability_analysis": {
+    "development_185": {
+      "strata": {
+        "all_solved": {
+          "cases": 171,
+          "fp_mean_b2_m0": 4.86,
+          "fp_mean_b4_rel98": 3.205,
+          "fp_mean_b5_strat_m0": 3.351,
+          "fp_mean_b5_strat_rel98": 3.117,
+          "tot_mean_b2_m0": 22.164,
+          "tot_mean_b4_rel98": 22.304,
+          "mean_policy_ms": 0.0
+        },
+        "deep_chains_fp_ge6": {
+          "cases": 28,
+          "fp_mean_b2_m0": 14.929,
+          "fp_mean_b4_rel98": 5.893,
+          "fp_mean_b5_strat_m0": 6.857,
+          "fp_mean_b5_strat_rel98": 5.5,
+          "tot_mean_b2_m0": 29.857,
+          "tot_mean_b4_rel98": 26.214,
+          "mean_policy_ms": 0.0
+        },
+        "hard_stage_b": {
+          "cases": 26,
+          "fp_mean_b2_m0": 10.846,
+          "fp_mean_b4_rel98": 3.231,
+          "fp_mean_b5_strat_m0": 3.308,
+          "fp_mean_b5_strat_rel98": 2.846,
+          "tot_mean_b2_m0": 105.192,
+          "tot_mean_b4_rel98": 106.192,
+          "mean_policy_ms": 0.0
+        },
+        "multi_goal": {
+          "cases": 13,
+          "fp_mean_b2_m0": 20.0,
+          "fp_mean_b4_rel98": 4.769,
+          "fp_mean_b5_strat_m0": 5.154,
+          "fp_mean_b5_strat_rel98": 4.231,
+          "tot_mean_b2_m0": 58.077,
+          "tot_mean_b4_rel98": 57.692,
+          "mean_policy_ms": 0.0
+        },
+        "multi_strategy_plans_ge2": {
+          "cases": 80,
+          "fp_mean_b2_m0": 4.662,
+          "fp_mean_b4_rel98": 3.612,
+          "fp_mean_b5_strat_m0": 3.837,
+          "fp_mean_b5_strat_rel98": 3.525,
+          "tot_mean_b2_m0": 21.975,
+          "tot_mean_b4_rel98": 22.363,
+          "mean_policy_ms": 0.0
+        },
+        "policy_invoked_ambiguous": {
+          "cases": 70,
+          "fp_mean_b2_m0": 8.2,
+          "fp_mean_b4_rel98": 4.157,
+          "fp_mean_b5_strat_m0": 4.514,
+          "fp_mean_b5_strat_rel98": 3.943,
+          "tot_mean_b2_m0": 21.614,
+          "tot_mean_b4_rel98": 21.314,
+          "mean_policy_ms": 0.0
+        },
+        "short_chains_fp_le3": {
+          "cases": 101,
+          "fp_mean_b2_m0": 2.188,
+          "fp_mean_b4_rel98": 2.168,
+          "fp_mean_b5_strat_m0": 2.158,
+          "fp_mean_b5_strat_rel98": 2.158,
+          "tot_mean_b2_m0": 25.772,
+          "tot_mean_b4_rel98": 27.208,
+          "mean_policy_ms": 0.0
+        },
+        "single_goal": {
+          "cases": 158,
+          "fp_mean_b2_m0": 3.614,
+          "fp_mean_b4_rel98": 3.076,
+          "fp_mean_b5_strat_m0": 3.203,
+          "fp_mean_b5_strat_rel98": 3.025,
+          "tot_mean_b2_m0": 19.209,
+          "tot_mean_b4_rel98": 19.392,
+          "mean_policy_ms": 0.0
+        },
+        "sphere_or_curved_goal": {
+          "cases": 27,
+          "fp_mean_b2_m0": 12.259,
+          "fp_mean_b4_rel98": 4.63,
+          "fp_mean_b5_strat_m0": 5.481,
+          "fp_mean_b5_strat_rel98": 4.519,
+          "tot_mean_b2_m0": 15.074,
+          "tot_mean_b4_rel98": 11.148,
+          "mean_policy_ms": 0.0
+        }
+      },
+      "stage_a_losses_b4_vs_b2": [],
+      "stage_a_losses_b5r_vs_b5": []
+    },
+    "Holdout150": {
+      "strata": {
+        "all_solved": {
+          "cases": 120,
+          "fp_mean_b2_m0": 12.658,
+          "fp_mean_b4_rel98": 7.55,
+          "fp_mean_b5_strat_m0": 9.083,
+          "fp_mean_b5_strat_rel98": 5.642,
+          "tot_mean_b2_m0": 17.017,
+          "tot_mean_b4_rel98": 14.258,
+          "mean_policy_ms": 0.0
+        },
+        "deep_chains_fp_ge6": {
+          "cases": 70,
+          "fp_mean_b2_m0": 19.186,
+          "fp_mean_b4_rel98": 10.429,
+          "fp_mean_b5_strat_m0": 13.057,
+          "fp_mean_b5_strat_rel98": 7.157,
+          "tot_mean_b2_m0": 25.471,
+          "tot_mean_b4_rel98": 20.743,
+          "mean_policy_ms": 0.0
+        },
+        "multi_goal": {
+          "cases": 54,
+          "fp_mean_b2_m0": 18.352,
+          "fp_mean_b4_rel98": 11.185,
+          "fp_mean_b5_strat_m0": 11.889,
+          "fp_mean_b5_strat_rel98": 6.926,
+          "tot_mean_b2_m0": 22.463,
+          "tot_mean_b4_rel98": 16.333,
+          "mean_policy_ms": 0.0
+        },
+        "multi_strategy_plans_ge2": {
+          "cases": 68,
+          "fp_mean_b2_m0": 17.544,
+          "fp_mean_b4_rel98": 10.059,
+          "fp_mean_b5_strat_m0": 11.235,
+          "fp_mean_b5_strat_rel98": 6.691,
+          "tot_mean_b2_m0": 23.368,
+          "tot_mean_b4_rel98": 18.5,
+          "mean_policy_ms": 0.0
+        },
+        "policy_invoked_ambiguous": {
+          "cases": 93,
+          "fp_mean_b2_m0": 15.419,
+          "fp_mean_b4_rel98": 8.828,
+          "fp_mean_b5_strat_m0": 10.806,
+          "fp_mean_b5_strat_rel98": 6.366,
+          "tot_mean_b2_m0": 20.656,
+          "tot_mean_b4_rel98": 17.097,
+          "mean_policy_ms": 0.0
+        },
+        "short_chains_fp_le3": {
+          "cases": 22,
+          "fp_mean_b2_m0": 2.545,
+          "fp_mean_b4_rel98": 2.545,
+          "fp_mean_b5_strat_m0": 2.545,
+          "fp_mean_b5_strat_rel98": 2.545,
+          "tot_mean_b2_m0": 3.773,
+          "tot_mean_b4_rel98": 3.773,
+          "mean_policy_ms": 0.0
+        },
+        "single_goal": {
+          "cases": 66,
+          "fp_mean_b2_m0": 8.0,
+          "fp_mean_b4_rel98": 4.576,
+          "fp_mean_b5_strat_m0": 6.788,
+          "fp_mean_b5_strat_rel98": 4.591,
+          "tot_mean_b2_m0": 12.561,
+          "tot_mean_b4_rel98": 12.561,
+          "mean_policy_ms": 0.0
+        },
+        "sphere_or_curved_goal": {
+          "cases": 32,
+          "fp_mean_b2_m0": 14.25,
+          "fp_mean_b4_rel98": 6.438,
+          "fp_mean_b5_strat_m0": 12.0,
+          "fp_mean_b5_strat_rel98": 6.562,
+          "tot_mean_b2_m0": 19.375,
+          "tot_mean_b4_rel98": 19.375,
+          "mean_policy_ms": 0.0
+        }
+      },
+      "stage_a_losses_b4_vs_b2": [],
+      "stage_a_losses_b5r_vs_b5": []
+    }
+  },
+  "c3_c5_counterfactual_evaluation": {
+    "total_groups": 32,
+    "polyhedral_dev_groups": 20,
+    "curved_multi_action_groups": 12,
+    "unknown_budget_exhausted_kept_distinct_from_dead_end": true,
+    "groups_summary": [
+      {
+        "case_id": "P75_01_dpp_rect_pyr",
+        "domain": "polyhedral_dev",
+        "depth": 0,
+        "goal_kinds": [
+          "distance_point_plane"
+        ],
+        "n_candidates": 3,
+        "roles": {
+          "VERIFIED_PREFERRED_ACTION": 1,
+          "VERIFIED_VALID_SUBOPTIMAL": 2
+        },
+        "ops": [
+          "op.project_point_to_plane",
+          "op.project_point_to_line",
+          "op.triangle_orthocenter"
+        ]
+      },
+      {
+        "case_id": "P75_02_dpp_rtri_pyr",
+        "domain": "polyhedral_dev",
+        "depth": 0,
+        "goal_kinds": [
+          "distance_point_plane"
+        ],
+        "n_candidates": 3,
+        "roles": {
+          "VERIFIED_PREFERRED_ACTION": 1,
+          "VERIFIED_VALID_SUBOPTIMAL": 2
+        },
+        "ops": [
+          "op.project_point_to_plane",
+          "op.project_point_to_line",
+          "op.triangle_orthocenter"
+        ]
+      },
+      {
+        "case_id": "P75_04_dpp_regsq",
+        "domain": "polyhedral_dev",
+        "depth": 0,
+        "goal_kinds": [
+          "distance_point_plane"
+        ],
+        "n_candidates": 6,
+        "roles": {
+          "VERIFIED_PREFERRED_ACTION": 1,
+          "UNKNOWN_BUDGET_EXHAUSTED": 4,
+          "VERIFIED_VALID_SUBOPTIMAL": 1
+        },
+        "ops": [
+          "op.project_point_to_plane",
+          "op.project_point_to_line",
+          "op.project_point_to_line",
+          "op.project_point_to_line",
+          "op.project_point_to_line",
+          "op.triangle_orthocenter"
+        ]
+      },
+      {
+        "case_id": "P75_05_dpp_rhomb",
+        "domain": "polyhedral_dev",
+        "depth": 0,
+        "goal_kinds": [
+          "distance_point_plane"
+        ],
+        "n_candidates": 3,
+        "roles": {
+          "VERIFIED_PREFERRED_ACTION": 1,
+          "VERIFIED_VALID_SUBOPTIMAL": 2
+        },
+        "ops": [
+          "op.project_point_to_plane",
+          "op.project_point_to_line",
+          "op.triangle_orthocenter"
+        ]
+      },
+      {
+        "case_id": "P75_06_skew_cuboid",
+        "domain": "polyhedral_dev",
+        "depth": 0,
+        "goal_kinds": [
+          "distance_skew_lines"
+        ],
+        "n_candidates": 2,
+        "roles": {
+          "VERIFIED_PREFERRED_ACTION": 2
+        },
+        "ops": [
+          "op.line_through_points",
+          "op.line_through_points"
+        ]
+      },
+      {
+        "case_id": "P75_08_skew_rtri_pyr",
+        "domain": "polyhedral_dev",
+        "depth": 0,
+        "goal_kinds": [
+          "distance_skew_lines"
+        ],
+        "n_candidates": 4,
+        "roles": {
+          "VERIFIED_PREFERRED_ACTION": 1,
+          "VERIFIED_VALID_SUBOPTIMAL": 3
+        },
+        "ops": [
+          "op.common_perpendicular_skew_lines",
+          "op.plane_through_line_parallel_line",
+          "op.plane_through_line_parallel_line",
+          "op.plane_through_point_parallel_two_lines"
+        ]
+      },
+      {
+        "case_id": "P75_09_skew_regtri_prism",
+        "domain": "polyhedral_dev",
+        "depth": 0,
+        "goal_kinds": [
+          "distance_skew_lines"
+        ],
+        "n_candidates": 4,
+        "roles": {
+          "VERIFIED_PREFERRED_ACTION": 1,
+          "VERIFIED_VALID_SUBOPTIMAL": 3
+        },
+        "ops": [
+          "op.common_perpendicular_skew_lines",
+          "op.plane_through_line_parallel_line",
+          "op.plane_through_line_parallel_line",
+          "op.plane_through_point_parallel_two_lines"
+        ]
+      },
+      {
+        "case_id": "P75_10_skew_rect_pyr",
+        "domain": "polyhedral_dev",
+        "depth": 0,
+        "goal_kinds": [
+          "distance_skew_lines"
+        ],
+        "n_candidates": 4,
+        "roles": {
+          "VERIFIED_PREFERRED_ACTION": 1,
+          "VERIFIED_VALID_SUBOPTIMAL": 3
+        },
+        "ops": [
+          "op.common_perpendicular_skew_lines",
+          "op.plane_through_line_parallel_line",
+          "op.plane_through_line_parallel_line",
+          "op.plane_through_point_parallel_two_lines"
+        ]
+      },
+      {
+        "case_id": "P75_12_alp_rtri_pyr",
+        "domain": "polyhedral_dev",
+        "depth": 0,
+        "goal_kinds": [
+          "angle_line_plane"
+        ],
+        "n_candidates": 3,
+        "roles": {
+          "VERIFIED_PREFERRED_ACTION": 2,
+          "VERIFIED_VALID_SUBOPTIMAL": 1
+        },
+        "ops": [
+          "op.project_line_to_plane",
+          "op.project_point_to_plane",
+          "op.project_point_to_line"
+        ]
+      },
+      {
+        "case_id": "P75_13_alp_sq_pyr",
+        "domain": "polyhedral_dev",
+        "depth": 0,
+        "goal_kinds": [
+          "angle_line_plane"
+        ],
+        "n_candidates": 2,
+        "roles": {
+          "VERIFIED_PREFERRED_ACTION": 2
+        },
+        "ops": [
+          "op.project_line_to_plane",
+          "op.connect_segment"
+        ]
+      },
+      {
+        "case_id": "P75_15_alp_rtrap",
+        "domain": "polyhedral_dev",
+        "depth": 0,
+        "goal_kinds": [
+          "angle_line_plane"
+        ],
+        "n_candidates": 2,
+        "roles": {
+          "VERIFIED_PREFERRED_ACTION": 2
+        },
+        "ops": [
+          "op.project_line_to_plane",
+          "op.connect_segment"
+        ]
+      },
+      {
+        "case_id": "P75_21_int_sq_pyr",
+        "domain": "polyhedral_dev",
+        "depth": 0,
+        "goal_kinds": [
+          "construct_intersection_line"
+        ],
+        "n_candidates": 2,
+        "roles": {
+          "VERIFIED_PREFERRED_ACTION": 2
+        },
+        "ops": [
+          "op.plane_through_three_points",
+          "op.plane_through_three_points"
+        ]
+      },
+      {
+        "case_id": "P75_25_int_rect_pyr",
+        "domain": "polyhedral_dev",
+        "depth": 0,
+        "goal_kinds": [
+          "construct_intersection_line"
+        ],
+        "n_candidates": 2,
+        "roles": {
+          "VERIFIED_PREFERRED_ACTION": 2
+        },
+        "ops": [
+          "op.plane_through_three_points",
+          "op.plane_through_three_points"
+        ]
+      },
+      {
+        "case_id": "P75_37_aux_lp_sq",
+        "domain": "polyhedral_dev",
+        "depth": 0,
+        "goal_kinds": [
+          "distance_line_plane"
+        ],
+        "n_candidates": 2,
+        "roles": {
+          "VERIFIED_VALID_SUBOPTIMAL": 1,
+          "VERIFIED_PREFERRED_ACTION": 1
+        },
+        "ops": [
+          "op.deduce_parallel_line_plane_transfer",
+          "op.deduce_parallel_line_plane_transfer"
+        ]
+      },
+      {
+        "case_id": "P75_37_aux_lp_sq",
+        "domain": "polyhedral_dev",
+        "depth": 1,
+        "goal_kinds": [
+          "distance_line_plane"
+        ],
+        "n_candidates": 2,
+        "roles": {
+          "VERIFIED_PREFERRED_ACTION": 1,
+          "VERIFIED_VALID_SUBOPTIMAL": 1
+        },
+        "ops": [
+          "op.project_point_to_plane",
+          "op.project_point_to_line"
+        ]
+      },
+      {
+        "case_id": "P75_38_aux_planes_cube",
+        "domain": "polyhedral_dev",
+        "depth": 0,
+        "goal_kinds": [
+          "distance_planes"
+        ],
+        "n_candidates": 2,
+        "roles": {
+          "VERIFIED_PREFERRED_ACTION": 2
+        },
+        "ops": [
+          "op.plane_through_three_points",
+          "op.plane_through_three_points"
+        ]
+      },
+      {
+        "case_id": "P75_39_aux_planes_rect",
+        "domain": "polyhedral_dev",
+        "depth": 0,
+        "goal_kinds": [
+          "distance_planes"
+        ],
+        "n_candidates": 2,
+        "roles": {
+          "VERIFIED_PREFERRED_ACTION": 2
+        },
+        "ops": [
+          "op.plane_through_three_points",
+          "op.plane_through_three_points"
+        ]
+      },
+      {
+        "case_id": "P75_40_aux_lp_rect",
+        "domain": "polyhedral_dev",
+        "depth": 0,
+        "goal_kinds": [
+          "distance_line_plane"
+        ],
+        "n_candidates": 2,
+        "roles": {
+          "VERIFIED_VALID_SUBOPTIMAL": 1,
+          "VERIFIED_PREFERRED_ACTION": 1
+        },
+        "ops": [
+          "op.deduce_parallel_line_plane_transfer",
+          "op.deduce_parallel_line_plane_transfer"
+        ]
+      },
+      {
+        "case_id": "P75_40_aux_lp_rect",
+        "domain": "polyhedral_dev",
+        "depth": 1,
+        "goal_kinds": [
+          "distance_line_plane"
+        ],
+        "n_candidates": 4,
+        "roles": {
+          "VERIFIED_PREFERRED_ACTION": 1,
+          "VERIFIED_VALID_SUBOPTIMAL": 2,
+          "PROVEN_DEAD_END": 1
+        },
+        "ops": [
+          "op.project_point_to_plane",
+          "op.project_point_to_line",
+          "op.project_point_to_line",
+          "op.project_point_to_line"
+        ]
+      },
+      {
+        "case_id": "P75_46_mg_cuboid",
+        "domain": "polyhedral_dev",
+        "depth": 0,
+        "goal_kinds": [
+          "segment_length",
+          "solid_volume",
+          "distance_point_plane"
+        ],
+        "n_candidates": 7,
+        "roles": {
+          "VERIFIED_PREFERRED_ACTION": 2,
+          "VERIFIED_VALID_SUBOPTIMAL": 5
+        },
+        "ops": [
+          "op.connect_segment",
+          "op.project_point_to_plane",
+          "op.project_point_to_line",
+          "op.project_point_to_line",
+          "op.project_point_to_line",
+          "op.project_point_to_line",
+          "op.plane_through_three_points"
+        ]
+      },
+      {
+        "case_id": "CSISV_DEV_CURVED_MULTI_1",
+        "domain": "curved_multi_action",
+        "depth": 0,
+        "goal_kinds": [
+          "curved_section_area",
+          "curved_volume_ratio",
+          "curved_circumscribed_sphere_radius",
+          "distance_point_plane"
+        ],
+        "n_candidates": 3,
+        "roles": {
+          "VERIFIED_PREFERRED_ACTION": 2,
+          "VERIFIED_VALID_SUBOPTIMAL": 1
+        },
+        "ops": [
+          "op.curved_solid_plane_section",
+          "op.circumscribed_sphere_cone",
+          "op.plane_through_three_points"
+        ]
+      },
+      {
+        "case_id": "CSISV_DEV_CURVED_MULTI_1",
+        "domain": "curved_multi_action",
+        "depth": 1,
+        "goal_kinds": [
+          "curved_volume_ratio",
+          "curved_circumscribed_sphere_radius",
+          "distance_point_plane"
+        ],
+        "n_candidates": 3,
+        "roles": {
+          "VERIFIED_PREFERRED_ACTION": 3
+        },
+        "ops": [
+          "op.derive_cone_subsolid_from_section",
+          "op.circumscribed_sphere_cone",
+          "op.plane_through_three_points"
+        ]
+      },
+      {
+        "case_id": "CSISV_DEV_CURVED_MULTI_1",
+        "domain": "curved_multi_action",
+        "depth": 2,
+        "goal_kinds": [
+          "curved_circumscribed_sphere_radius",
+          "distance_point_plane"
+        ],
+        "n_candidates": 2,
+        "roles": {
+          "VERIFIED_PREFERRED_ACTION": 2
+        },
+        "ops": [
+          "op.circumscribed_sphere_cone",
+          "op.plane_through_three_points"
+        ]
+      },
+      {
+        "case_id": "CSISV_DEV_CURVED_MULTI_2",
+        "domain": "curved_multi_action",
+        "depth": 0,
+        "goal_kinds": [
+          "curved_section_area",
+          "curved_volume_ratio",
+          "curved_circumscribed_sphere_radius",
+          "distance_point_plane"
+        ],
+        "n_candidates": 3,
+        "roles": {
+          "VERIFIED_PREFERRED_ACTION": 2,
+          "VERIFIED_VALID_SUBOPTIMAL": 1
+        },
+        "ops": [
+          "op.curved_solid_plane_section",
+          "op.circumscribed_sphere_cone",
+          "op.plane_through_three_points"
+        ]
+      },
+      {
+        "case_id": "CSISV_DEV_CURVED_MULTI_2",
+        "domain": "curved_multi_action",
+        "depth": 1,
+        "goal_kinds": [
+          "curved_volume_ratio",
+          "curved_circumscribed_sphere_radius",
+          "distance_point_plane"
+        ],
+        "n_candidates": 3,
+        "roles": {
+          "VERIFIED_PREFERRED_ACTION": 3
+        },
+        "ops": [
+          "op.derive_cone_subsolid_from_section",
+          "op.circumscribed_sphere_cone",
+          "op.plane_through_three_points"
+        ]
+      },
+      {
+        "case_id": "CSISV_DEV_CURVED_MULTI_2",
+        "domain": "curved_multi_action",
+        "depth": 2,
+        "goal_kinds": [
+          "curved_circumscribed_sphere_radius",
+          "distance_point_plane"
+        ],
+        "n_candidates": 2,
+        "roles": {
+          "VERIFIED_PREFERRED_ACTION": 2
+        },
+        "ops": [
+          "op.circumscribed_sphere_cone",
+          "op.plane_through_three_points"
+        ]
+      },
+      {
+        "case_id": "CSISV_DEV_CURVED_MULTI_3",
+        "domain": "curved_multi_action",
+        "depth": 0,
+        "goal_kinds": [
+          "curved_section_area",
+          "curved_volume_ratio",
+          "curved_circumscribed_sphere_radius",
+          "distance_point_plane"
+        ],
+        "n_candidates": 3,
+        "roles": {
+          "VERIFIED_PREFERRED_ACTION": 2,
+          "VERIFIED_VALID_SUBOPTIMAL": 1
+        },
+        "ops": [
+          "op.curved_solid_plane_section",
+          "op.circumscribed_sphere_cone",
+          "op.plane_through_three_points"
+        ]
+      },
+      {
+        "case_id": "CSISV_DEV_CURVED_MULTI_3",
+        "domain": "curved_multi_action",
+        "depth": 1,
+        "goal_kinds": [
+          "curved_volume_ratio",
+          "curved_circumscribed_sphere_radius",
+          "distance_point_plane"
+        ],
+        "n_candidates": 3,
+        "roles": {
+          "VERIFIED_PREFERRED_ACTION": 3
+        },
+        "ops": [
+          "op.derive_cone_subsolid_from_section",
+          "op.circumscribed_sphere_cone",
+          "op.plane_through_three_points"
+        ]
+      },
+      {
+        "case_id": "CSISV_DEV_CURVED_MULTI_3",
+        "domain": "curved_multi_action",
+        "depth": 2,
+        "goal_kinds": [
+          "curved_circumscribed_sphere_radius",
+          "distance_point_plane"
+        ],
+        "n_candidates": 2,
+        "roles": {
+          "VERIFIED_PREFERRED_ACTION": 2
+        },
+        "ops": [
+          "op.circumscribed_sphere_cone",
+          "op.plane_through_three_points"
+        ]
+      },
+      {
+        "case_id": "CSISV_DEV_CURVED_MULTI_4",
+        "domain": "curved_multi_action",
+        "depth": 0,
+        "goal_kinds": [
+          "curved_section_area",
+          "curved_volume_ratio",
+          "curved_circumscribed_sphere_radius",
+          "distance_point_plane"
+        ],
+        "n_candidates": 3,
+        "roles": {
+          "VERIFIED_PREFERRED_ACTION": 2,
+          "VERIFIED_VALID_SUBOPTIMAL": 1
+        },
+        "ops": [
+          "op.curved_solid_plane_section",
+          "op.circumscribed_sphere_cone",
+          "op.plane_through_three_points"
+        ]
+      },
+      {
+        "case_id": "CSISV_DEV_CURVED_MULTI_4",
+        "domain": "curved_multi_action",
+        "depth": 1,
+        "goal_kinds": [
+          "curved_volume_ratio",
+          "curved_circumscribed_sphere_radius",
+          "distance_point_plane"
+        ],
+        "n_candidates": 3,
+        "roles": {
+          "VERIFIED_PREFERRED_ACTION": 3
+        },
+        "ops": [
+          "op.derive_cone_subsolid_from_section",
+          "op.circumscribed_sphere_cone",
+          "op.plane_through_three_points"
+        ]
+      },
+      {
+        "case_id": "CSISV_DEV_CURVED_MULTI_4",
+        "domain": "curved_multi_action",
+        "depth": 2,
+        "goal_kinds": [
+          "curved_circumscribed_sphere_radius",
+          "distance_point_plane"
+        ],
+        "n_candidates": 2,
+        "roles": {
+          "VERIFIED_PREFERRED_ACTION": 2
+        },
+        "ops": [
+          "op.circumscribed_sphere_cone",
+          "op.plane_through_three_points"
+        ]
+      }
+    ],
+    "curved_e2e_8cases": [
+      {
+        "case_id": "CSISV_DEV_CURVED_MULTI_1",
+        "m0_status": "GOAL_VERIFIED",
+        "rel98_status": "GOAL_VERIFIED",
+        "m0_fp": 6,
+        "rel98_fp": 6,
+        "b5_fp": 6,
+        "b5_rel98_fp": 6,
+        "rel98_policy_calls": 7,
+        "rel98_skipped_calls": 8
+      },
+      {
+        "case_id": "CSISV_DEV_CURVED_MULTI_2",
+        "m0_status": "GOAL_VERIFIED",
+        "rel98_status": "GOAL_VERIFIED",
+        "m0_fp": 6,
+        "rel98_fp": 6,
+        "b5_fp": 6,
+        "b5_rel98_fp": 6,
+        "rel98_policy_calls": 7,
+        "rel98_skipped_calls": 8
+      },
+      {
+        "case_id": "CSISV_DEV_CURVED_MULTI_3",
+        "m0_status": "GOAL_VERIFIED",
+        "rel98_status": "GOAL_VERIFIED",
+        "m0_fp": 6,
+        "rel98_fp": 6,
+        "b5_fp": 6,
+        "b5_rel98_fp": 6,
+        "rel98_policy_calls": 7,
+        "rel98_skipped_calls": 8
+      },
+      {
+        "case_id": "CSISV_DEV_CURVED_MULTI_4",
+        "m0_status": "GOAL_VERIFIED",
+        "rel98_status": "GOAL_VERIFIED",
+        "m0_fp": 6,
+        "rel98_fp": 6,
+        "b5_fp": 6,
+        "b5_rel98_fp": 6,
+        "rel98_policy_calls": 7,
+        "rel98_skipped_calls": 8
+      },
+      {
+        "case_id": "CSISV_DEV_HOSTED_MULTI_5",
+        "m0_status": "GOAL_VERIFIED",
+        "rel98_status": "GOAL_VERIFIED",
+        "m0_fp": 23,
+        "rel98_fp": 15,
+        "b5_fp": 24,
+        "b5_rel98_fp": 15,
+        "rel98_policy_calls": 4,
+        "rel98_skipped_calls": 32
+      },
+      {
+        "case_id": "CSISV_DEV_HOSTED_MULTI_6",
+        "m0_status": "GOAL_VERIFIED",
+        "rel98_status": "GOAL_VERIFIED",
+        "m0_fp": 23,
+        "rel98_fp": 15,
+        "b5_fp": 24,
+        "b5_rel98_fp": 15,
+        "rel98_policy_calls": 4,
+        "rel98_skipped_calls": 32
+      },
+      {
+        "case_id": "CSISV_DEV_HOSTED_MULTI_7",
+        "m0_status": "GOAL_VERIFIED",
+        "rel98_status": "GOAL_VERIFIED",
+        "m0_fp": 23,
+        "rel98_fp": 15,
+        "b5_fp": 24,
+        "b5_rel98_fp": 15,
+        "rel98_policy_calls": 4,
+        "rel98_skipped_calls": 32
+      },
+      {
+        "case_id": "CSISV_DEV_HOSTED_MULTI_8",
+        "m0_status": "GOAL_VERIFIED",
+        "rel98_status": "GOAL_VERIFIED",
+        "m0_fp": 23,
+        "rel98_fp": 15,
+        "b5_fp": 24,
+        "b5_rel98_fp": 15,
+        "rel98_policy_calls": 4,
+        "rel98_skipped_calls": 32
+      }
+    ]
+  },
+  "c7_representation_deficiency_audit": {
+    "schema_dims": 98,
+    "groups_evaluated": 32,
+    "within_group_active_feature_count": 46,
+    "within_group_always_state_constant_count": 52,
+    "state_constant_feature_names": [
+      "cat=relation",
+      "is_pending",
+      "inputs_from_aux",
+      "op_uses_in_lineage",
+      "depth",
+      "aux_count",
+      "pending_count",
+      "unmet_goals",
+      "goal_count",
+      "state_heuristic",
+      "log_siblings",
+      "rel=circumscribed_sphere_witness",
+      "rel=common_perpendicular_witness",
+      "rel=curved_section_witness",
+      "rel=dihedral_linear_angle_witness",
+      "rel=distance_transfer_line_to_point",
+      "rel=inscribed_sphere_witness",
+      "rel=line_plane_intersection_witness",
+      "rel=line_plane_projection_witness",
+      "rel=parallel_line_plane",
+      "rel=perp_line_plane",
+      "rel=perp_point_line_witness",
+      "rel=perp_point_plane_witness",
+      "rel=planes_intersection_line",
+      "rel=section_of_solid_plane",
+      "rel=sphere_plane_circle_witness",
+      "rel=sphere_plane_tangent_witness",
+      "rel=triangle_circumcenter_witness",
+      "rel=triangle_orthocenter_witness",
+      "g1_inputs_on_target_line_frac",
+      "g1_inputs_already_perp_goal",
+      "g3_top_pending_exact_match",
+      "g3_canonical_input_tuple_unseen",
+      "g3_inputs_share_derived_parent",
+      "g4_remaining_depth_frac",
+      "g4_uniform_sibling_prior",
+      "g4_unmet_goals_ratio",
+      "v3_seg_midpoint_on_aux_line",
+      "v3_unmet_prereq_gap_norm",
+      "g6_prereq_pending_chain_unblock",
+      "g6_prereq_or_branch_diversity",
+      "g6_prereq_estimated_rem_steps_norm",
+      "g6_prereq_sphere_stage_ready",
+      "v5_is_stage_b",
+      "v5_plans_found_ratio",
+      "v5_remaining_plans_norm",
+      "v5_budget_exp_remaining_frac",
+      "v5_cand_op_seen_in_accepted",
+      "v5_cand_op_freq_in_accepted",
+      "v5_cand_novel_op_vs_accepted",
+      "v5_cand_novel_method_family_proxy",
+      "v5_multi_plan_requested"
+    ],
+    "preference_pairs_total": 46,
+    "feature_collision_pairs": 1,
+    "feature_collision_rate": 0.0217,
+    "rel98_overall_pairwise_accuracy": 0.9783,
+    "by_domain": {
+      "polyhedral_sphere": {
+        "groups": 20,
+        "preference_pairs": 38,
+        "rel98_pairwise_accuracy": 0.9737,
+        "feature_collision_count": 1
+      },
+      "curved_multi_action": {
+        "groups": 12,
+        "preference_pairs": 8,
+        "rel98_pairwise_accuracy": 1.0,
+        "feature_collision_count": 0
+      }
+    },
+    "uniform_scale_k3_max_abs_diff": 0.0
+  },
+  "c8_c9_conditional_training_and_selection": {
+    "triggered": false,
+    "trigger_reason": "Frozen Rel98 achieved overall counterfactual pair accuracy=0.9783 (curved=1.0) with 0 Stage-A losses on both dev-185 and Holdout-150; no training justified.",
+    "promoted_over_frozen_rel98": false
+  },
+  "final_model2_selection_verdict": "FROZEN_REL98_REMAINS_PREFERRED",
+  "no_additional_training_justified": true
+}

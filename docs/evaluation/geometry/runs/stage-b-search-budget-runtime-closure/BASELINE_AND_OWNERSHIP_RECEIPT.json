@@ -1,0 +1,117 @@
+{
+  "schema_version": "sbrc-baseline-and-ownership-receipt/1",
+  "generated_at_utc": "2026-12-05T04:45:21.583617+00:00",
+  "run_id": "stage-b-search-budget-runtime-closure",
+  "branch": "feat/geometry-model2-development",
+  "starting_head_commit": "75c119da8ce0715f7ed32ec55688a88c76203af7",
+  "ancestry_verified": {
+    "cicesq_handoff_75c119da8": true,
+    "cicesq_verified_subject_eff8ca2ce": true,
+    "cicesq_fix_1f336aa7d": true,
+    "gce_3477da425": true,
+    "sgcci_8a31f8b37": true
+  },
+  "source_subjects": {
+    "cicesq_fresh64_eval_and_full_sweep_subject": "eff8ca2ce (code identical to 1f336aa7d for backend/app; eff8ca2ce only amended the lock JSON)",
+    "cicesq_runtime_cycle3_subject": "8f7d6b52f (pre-1f336aa7d; answer_equivalence.py is not on the planner hot path)",
+    "cicesq_archive_subject": "75c119da8 (verifier-only commits after eff8ca2ce)",
+    "backend_app_files_changed_since_eff8ca2ce_at_cycle0": [
+      "backend/app/simulation/construction/planner.py"
+    ],
+    "note": "At Cycle 0 the only backend/app change is the telemetry-only planner patch (stop_reason + stage_b block); behaviour neutrality is verified below."
+  },
+  "selected_candidate_artifact": {
+    "path": "app/simulation/construction/policy_artifacts/axo-construction-policy-unified-rel98-candidate.json",
+    "sha256_actual": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+    "sha256_expected": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+    "feature_schema_in_artifact": "construction-policy-features/5",
+    "feature_dim": 98,
+    "architecture": {
+      "hidden": 0
+    },
+    "model_id": "axo-amocl-unified_v5_rel98_linear"
+  },
+  "effective_search_engine_flags": {
+    "optimized-s2-deep-prereq-certified": {
+      "resource_guard": "structural",
+      "reuse_operator_results": true,
+      "skip_duplicate_plan_verification": true,
+      "prune_redundant_root_actions": true,
+      "enable_action_equivalence_pruning": true,
+      "enable_prerequisite_intelligence": true,
+      "enable_advanced_compositions": true,
+      "enable_dependency_aware_heuristic": true,
+      "enable_multigoal_prereq_sharing": true,
+      "preserve_multigoal_focus_across_plans": true,
+      "enable_lazy_pending_closure": true,
+      "enable_certified_early_rejection": true
+    },
+    "optimized": {
+      "resource_guard": "structural",
+      "reuse_operator_results": true
+    }
+  },
+  "effective_rel98_profile": {
+    "default_path": "app/simulation/construction/policy_artifacts/axo-construction-policy-unified-rel98-candidate.json",
+    "default_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+    "requires_explicit_artifact_env": false,
+    "beta": 0.75,
+    "first_plan_only": false,
+    "goal_scoped_first_plan_only": true,
+    "rekey_frontier_on_stop": true,
+    "post_first_plan_max_calls": null,
+    "stall_expansions": 36,
+    "warmup_m0_expansions": 0,
+    "share_operator_results": true,
+    "restart_on_exhaustion": true,
+    "fast_linear_scoring": true,
+    "skip_single_candidate": true,
+    "local_offset_only": true,
+    "calibrated_adaptive_gate": true,
+    "min_candidates": 2,
+    "m0_ambiguity_margin": 1.5,
+    "enforce_trained_domain_guard": false,
+    "mixed_domain_mode": "selective_normalized",
+    "preserve_multigoal_focus_across_plans": true
+  },
+  "product_invariants": {
+    "DEFAULT_SEARCH_ENGINE": "optimized",
+    "DEFAULT_MODEL2_POLICY_PROFILE": "v5_shipped",
+    "operator_contract_hash_v2": "be5d09cbf387319c",
+    "CACHE_VERSION": "166",
+    "ALLOW_LIVE_AI": "0"
+  },
+  "environment": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26100-SP0",
+    "machine": "AMD64",
+    "cpu_count": 12
+  },
+  "read_only_references": {
+    "main_head": "8ce1866a18532869c4fb8717c0bb339b7fe0a601",
+    "ss1_head": "7b5e1d3131ebea9d508459bf8a1d7f8f9fb8c53c",
+    "main_and_ss1_modified_by_ss2": false
+  },
+  "ownership_boundaries": {
+    "writable": [
+      "backend/app/simulation/construction/**",
+      "backend/tests/geometry/test_sbrc_*.py",
+      "backend/scripts/verify_sbrc_archive.py",
+      "docs/evaluation/geometry/runs/stage-b-search-budget-runtime-closure/**"
+    ],
+    "forbidden": [
+      "MAIN",
+      "SS1 worktree",
+      "backend/app/ai/**",
+      "backend/app/main.py",
+      "backend/app/runtime_identity.py",
+      "backend/cache_identity.lock.json",
+      "registry.py",
+      "typed_fact_next.py",
+      "frontend/**",
+      "active_model.json",
+      "historical archives",
+      "Rel98 artifact bytes"
+    ]
+  }
+}

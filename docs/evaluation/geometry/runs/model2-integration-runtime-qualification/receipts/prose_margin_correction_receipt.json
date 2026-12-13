@@ -1,0 +1,7 @@
+{
+  "schema_version": "prose-margin-correction-receipt/1",
+  "generated_at_utc": "2026-12-03T14:39:04.001364+00:00",
+  "locked_gates_file": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\geometry-model2-development\\docs\\evaluation\\geometry\\runs\\model2-integration-runtime-qualification\\manifests\\preregistered_adoption_gates.json",
+  "locked_gates_sha256": "18e5f80e8fc35b5e97ed7f32b70bc757368ad419ea672b22f3019e80bc56e157",
+  "correction": "Preregistered adoption gates strictly lock `representative_first_plan_p95_max_degradation_pct = 5.0` (ratio <= 1.05) and `representative_complete_bundle_p95_max_degradation_pct = 5.0` (ratio <= 1.05) for `ad_fresh_representative`, while locking `critical_cohort_p95_max_degradation_pct = 10.0` (ratio <= 1.10) for critical cohorts (`ad_fresh_hard`, `ad_fresh_structural_holdout`, `Prospective_75`, `Multi_goal_cohort`, `ms_final_eval`). Any prior handoff prose paraphrasing the representative margin as <= 1.10 is superseded by the locked 1.05 gate."
+}

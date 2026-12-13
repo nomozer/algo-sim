@@ -1,5 +1,6 @@
 import type { SimulationEnvelope, VisualMode } from "../simulations/types";
 import { hopLeScene3D, normalizeCylinderEnvelopeTitle } from "../simulations/domains/geometry/scene3d-validate";
+export { normalizeCylinderEnvelopeTitle };
 import { hybridViewCua, kiemHybridView, KHOA_HYBRID_VIEW } from "../simulations/domains/geometry/hybrid-preview-adapter";
 
 /**
@@ -196,10 +197,22 @@ export function submissionIdOf(env: SimulationEnvelope, statement: string): stri
 }
 
 /** Chỉ giữ đúng các trường của hợp đồng envelope — lọc mọi thứ thừa/rò rỉ. */
-export function sanitizeEnvelope(env: SimulationEnvelope): SimulationEnvelope {
-  const raw = env as SimulationEnvelope & { scene3d?: unknown };
+export function sanitizeEnvelope(
+  env: SimulationEnvelope,
+  problemStatement?: string | null,
+): SimulationEnvelope {
+  const raw = env as SimulationEnvelope & {
+    scene3d?: unknown;
+    alternative_plans?: unknown;
+    route_d_simulation?: unknown;
+    dynamic_construction?: unknown;
+  };
   const safeScene = hopLeScene3D(raw.scene3d) ? raw.scene3d : null;
-  const safeTitle = normalizeCylinderEnvelopeTitle(env.title, safeScene);
+  const resolvedStmt =
+    (typeof env.problem_statement === "string" && env.problem_statement.trim()
+      ? env.problem_statement
+      : null) ?? normalizeStatement(problemStatement);
+  const safeTitle = normalizeCylinderEnvelopeTitle(env.title, safeScene, resolvedStmt);
   const base: SimulationEnvelope & { scene3d?: unknown } = {
     status: "ok",
     simulation_id: env.simulation_id,
@@ -216,6 +229,21 @@ export function sanitizeEnvelope(env: SimulationEnvelope): SimulationEnvelope {
   }
   if (raw.scene3d !== undefined && raw.scene3d !== null) {
     base.scene3d = raw.scene3d;
+  }
+  if (Array.isArray(raw.alternative_plans)) {
+    const validPlans = raw.alternative_plans.filter(
+      (plan): plan is Record<string, unknown> =>
+        Boolean(plan && typeof plan === "object" && hopLeScene3D((plan as { scene3d?: unknown }).scene3d)),
+    );
+    if (validPlans.length > 0) {
+      Object.assign(base, { alternative_plans: validPlans });
+    }
+  }
+  if (raw.route_d_simulation && typeof raw.route_d_simulation === "object" && !Array.isArray(raw.route_d_simulation)) {
+    Object.assign(base, { route_d_simulation: raw.route_d_simulation });
+  }
+  if (raw.dynamic_construction && typeof raw.dynamic_construction === "object" && !Array.isArray(raw.dynamic_construction)) {
+    Object.assign(base, { dynamic_construction: raw.dynamic_construction });
   }
   // Source evidence belongs to this scene and attempt; losing it changes goal classification after reopening.
   const hybrid = hybridViewCua(env);
@@ -523,12 +551,13 @@ export function createHistoryStore(storage: StorageLike | null): HistoryStore {
       const rawScene = (it.envelope as SimulationEnvelope & { scene3d?: unknown }).scene3d;
       const safeScene = hopLeScene3D(rawScene) ? rawScene : null;
       const hasCustomTitle = typeof it.customTitle === "string" && it.customTitle.trim().length > 0;
+      const itemStmt = it.originalInput ?? it.envelope.problem_statement ?? null;
       const normTitle = hasCustomTitle
         ? it.customTitle!.trim()
-        : normalizeCylinderEnvelopeTitle(it.title, safeScene);
+        : normalizeCylinderEnvelopeTitle(it.title, safeScene, itemStmt);
       const normEnvTitle = hasCustomTitle
         ? it.customTitle!.trim()
-        : normalizeCylinderEnvelopeTitle(it.envelope.title, safeScene);
+        : normalizeCylinderEnvelopeTitle(it.envelope.title, safeScene, itemStmt);
       return normTitle !== it.title || normEnvTitle !== it.envelope.title
         ? { ...it, title: normTitle, envelope: { ...it.envelope, title: normEnvTitle } }
         : it;
@@ -644,7 +673,7 @@ export function createHistoryStore(storage: StorageLike | null): HistoryStore {
 
     record(env, originalInput, recordId) {
       const input = normalizeStatement(originalInput);
-      const cleanEnv = sanitizeEnvelope(env);
+      const cleanEnv = sanitizeEnvelope(env, input);
       const id = recordId ?? (input ? submissionIdOf(cleanEnv, input) : historyIdOf(env));
       const items = read();
       const metaMap = readMetaMap();
@@ -1047,33 +1076,49 @@ export async function fetchServerHistory(signal?: AbortSignal): Promise<HistoryI
   return res.ok ? res.items : null;
 }
 
+const pendingServerUpserts = new Map<string, Promise<boolean>>();
+
 export async function upsertServerHistory(
   item: HistoryItem,
   opts?: { sampleId?: string | null; stepCount?: number; hidden?: boolean },
 ): Promise<boolean> {
+  const prev = pendingServerUpserts.get(item.id);
+  const task = (async (): Promise<boolean> => {
+    if (prev) {
+      await prev.catch(() => false);
+    }
+    try {
+      const res = await fetch("/api/history", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: item.id,
+          sampleId: opts?.sampleId ?? null,
+          title: item.title,
+          simulationId: item.simulationId,
+          domain: item.domain,
+          envelope: item.envelope,
+          originalInput: item.originalInput,
+          lastCursor: item.lastCursor ?? 0,
+          stepCount: opts?.stepCount ?? 0,
+          visualMode: item.visualMode ?? "3d",
+          ...(opts?.hidden !== undefined ? { hidden: Boolean(opts.hidden) } : {}),
+        }),
+      });
+      return res.ok;
+    } catch {
+      /* mạng lỗi → giữ bản cục bộ */
+      return false;
+    }
+  })();
+  pendingServerUpserts.set(item.id, task);
   try {
-    const res = await fetch("/api/history", {
-      method: "POST",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        id: item.id,
-        sampleId: opts?.sampleId ?? null,
-        title: item.title,
-        simulationId: item.simulationId,
-        domain: item.domain,
-        envelope: item.envelope,
-        originalInput: item.originalInput,
-        lastCursor: item.lastCursor ?? 0,
-        stepCount: opts?.stepCount ?? 0,
-        visualMode: item.visualMode ?? "3d",
-        ...(opts?.hidden !== undefined ? { hidden: Boolean(opts.hidden) } : {}),
-      }),
-    });
-    return res.ok;
-  } catch {
-    /* mạng lỗi → giữ bản cục bộ */
-    return false;
+    return await task;
+  } finally {
+    if (pendingServerUpserts.get(item.id) === task) {
+      pendingServerUpserts.delete(item.id);
+    }
   }
 }
 
@@ -1081,6 +1126,11 @@ export async function touchServerHistory(
   id: string,
   patch: { lastCursor?: number; stepCount?: number; visualMode?: VisualMode },
 ): Promise<void> {
+  const pending = pendingServerUpserts.get(id);
+  if (pending) {
+    const ok = await pending;
+    if (!ok) return;
+  }
   try {
     await fetch(`/api/history/${encodeURIComponent(id)}`, {
       method: "PATCH",

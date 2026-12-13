@@ -1,0 +1,292 @@
+{
+  "schema_version": "counterfactual-interventions/1",
+  "generated_at_utc": "2026-12-02T11:47:05.511486+00:00",
+  "interventions": [
+    {
+      "case_id": "MS_SH_F25_oblique_rect_prism_00",
+      "max_plans": 3,
+      "baseline_v5_exp": 10,
+      "baseline_ms_v1_exp": 14,
+      "baseline_ms_v1_plans": 2,
+      "intervention_preserve_multigoal_focus_exp": 10,
+      "intervention_preserve_multigoal_focus_cand_eval": 11,
+      "intervention_preserve_multigoal_focus_plans": 2,
+      "exp_delta_vs_v5_after_intervention": 0
+    },
+    {
+      "case_id": "MS_SH_F25_oblique_rect_prism_01",
+      "max_plans": 3,
+      "baseline_v5_exp": 71,
+      "baseline_ms_v1_exp": 73,
+      "baseline_ms_v1_plans": 3,
+      "intervention_preserve_multigoal_focus_exp": 63,
+      "intervention_preserve_multigoal_focus_cand_eval": 171,
+      "intervention_preserve_multigoal_focus_plans": 3,
+      "exp_delta_vs_v5_after_intervention": -8
+    },
+    {
+      "case_id": "MS_SH_F25_oblique_rect_prism_02",
+      "max_plans": 1,
+      "baseline_v5_exp": 5,
+      "baseline_ms_v1_exp": 8,
+      "ungated_ms_v1_exp": 8,
+      "intervention_force_gate_engage_step1_exp": 8,
+      "intervention_swap_1step_to_v5_exp": 5,
+      "intervention_bounded_margin_exp": 8
+    },
+    {
+      "case_id": "MS_SH_F25_oblique_rect_prism_05",
+      "max_plans": 3,
+      "baseline_v5_exp": 10,
+      "baseline_ms_v1_exp": 14,
+      "baseline_ms_v1_plans": 2,
+      "intervention_preserve_multigoal_focus_exp": 10,
+      "intervention_preserve_multigoal_focus_cand_eval": 11,
+      "intervention_preserve_multigoal_focus_plans": 2,
+      "exp_delta_vs_v5_after_intervention": 0
+    },
+    {
+      "case_id": "MS_SH_F25_oblique_rect_prism_06",
+      "max_plans": 3,
+      "baseline_v5_exp": 71,
+      "baseline_ms_v1_exp": 73,
+      "baseline_ms_v1_plans": 3,
+      "intervention_preserve_multigoal_focus_exp": 63,
+      "intervention_preserve_multigoal_focus_cand_eval": 171,
+      "intervention_preserve_multigoal_focus_plans": 3,
+      "exp_delta_vs_v5_after_intervention": -8
+    },
+    {
+      "case_id": "MS_SH_F25_oblique_rect_prism_07",
+      "max_plans": 1,
+      "baseline_v5_exp": 5,
+      "baseline_ms_v1_exp": 8,
+      "ungated_ms_v1_exp": 8,
+      "intervention_force_gate_engage_step1_exp": 8,
+      "intervention_swap_1step_to_v5_exp": 5,
+      "intervention_bounded_margin_exp": 8
+    },
+    {
+      "case_id": "MS_SH_F27_centroid_height_pyr_00",
+      "max_plans": 3,
+      "baseline_v5_exp": 8,
+      "baseline_ms_v1_exp": 9,
+      "baseline_ms_v1_plans": 1,
+      "intervention_preserve_multigoal_focus_exp": 8,
+      "intervention_preserve_multigoal_focus_cand_eval": 9,
+      "intervention_preserve_multigoal_focus_plans": 1,
+      "exp_delta_vs_v5_after_intervention": 0
+    },
+    {
+      "case_id": "MS_SH_F27_centroid_height_pyr_04",
+      "max_plans": 3,
+      "baseline_v5_exp": 19,
+      "baseline_ms_v1_exp": 21,
+      "baseline_ms_v1_plans": 2,
+      "intervention_preserve_multigoal_focus_exp": 19,
+      "intervention_preserve_multigoal_focus_cand_eval": 21,
+      "intervention_preserve_multigoal_focus_plans": 2,
+      "exp_delta_vs_v5_after_intervention": 0
+    },
+    {
+      "case_id": "MS_SH_F27_centroid_height_pyr_05",
+      "max_plans": 3,
+      "baseline_v5_exp": 8,
+      "baseline_ms_v1_exp": 9,
+      "baseline_ms_v1_plans": 1,
+      "intervention_preserve_multigoal_focus_exp": 8,
+      "intervention_preserve_multigoal_focus_cand_eval": 9,
+      "intervention_preserve_multigoal_focus_plans": 1,
+      "exp_delta_vs_v5_after_intervention": 0
+    },
+    {
+      "case_id": "MS_SH_F27_centroid_height_pyr_09",
+      "max_plans": 1,
+      "baseline_v5_exp": 8,
+      "baseline_ms_v1_exp": 14,
+      "ungated_ms_v1_exp": 14,
+      "intervention_force_gate_engage_step1_exp": 14,
+      "intervention_swap_1step_to_v5_exp": 15,
+      "intervention_bounded_margin_exp": 15
+    },
+    {
+      "case_id": "MS_SH_F27_centroid_height_pyr_09",
+      "max_plans": 3,
+      "baseline_v5_exp": 69,
+      "baseline_ms_v1_exp": 71,
+      "baseline_ms_v1_plans": 2,
+      "intervention_preserve_multigoal_focus_exp": 69,
+      "intervention_preserve_multigoal_focus_cand_eval": 100,
+      "intervention_preserve_multigoal_focus_plans": 2,
+      "exp_delta_vs_v5_after_intervention": 0
+    },
+    {
+      "case_id": "MS_SH_H1_H3_multigoal",
+      "max_plans": 3,
+      "baseline_v5_exp": 5,
+      "baseline_ms_v1_exp": 6,
+      "baseline_ms_v1_plans": 1,
+      "intervention_preserve_multigoal_focus_exp": 5,
+      "intervention_preserve_multigoal_focus_cand_eval": 5,
+      "intervention_preserve_multigoal_focus_plans": 1,
+      "exp_delta_vs_v5_after_intervention": 0
+    },
+    {
+      "case_id": "P75_11_alp_cuboid",
+      "max_plans": 1,
+      "baseline_v5_exp": 8,
+      "baseline_ms_v1_exp": 12,
+      "ungated_ms_v1_exp": 4,
+      "intervention_force_gate_engage_step1_exp": 12,
+      "intervention_swap_1step_to_v5_exp": 12,
+      "intervention_bounded_margin_exp": 12
+    },
+    {
+      "case_id": "P75_12_alp_rtri_pyr",
+      "max_plans": 1,
+      "baseline_v5_exp": 2,
+      "baseline_ms_v1_exp": 3,
+      "ungated_ms_v1_exp": 2,
+      "intervention_force_gate_engage_step1_exp": 2,
+      "intervention_swap_1step_to_v5_exp": 3,
+      "intervention_bounded_margin_exp": 3
+    },
+    {
+      "case_id": "P75_14_alp_regtri_prism",
+      "max_plans": 1,
+      "baseline_v5_exp": 3,
+      "baseline_ms_v1_exp": 4,
+      "ungated_ms_v1_exp": 3,
+      "intervention_force_gate_engage_step1_exp": 4,
+      "intervention_swap_1step_to_v5_exp": 4,
+      "intervention_bounded_margin_exp": 4
+    },
+    {
+      "case_id": "P75_46_mg_cuboid",
+      "max_plans": 3,
+      "baseline_v5_exp": 113,
+      "baseline_ms_v1_exp": 114,
+      "baseline_ms_v1_plans": 1,
+      "intervention_preserve_multigoal_focus_exp": 142,
+      "intervention_preserve_multigoal_focus_cand_eval": 600,
+      "intervention_preserve_multigoal_focus_plans": 1,
+      "exp_delta_vs_v5_after_intervention": 29
+    },
+    {
+      "case_id": "P75_47_mg_rtri",
+      "max_plans": 3,
+      "baseline_v5_exp": 96,
+      "baseline_ms_v1_exp": 173,
+      "baseline_ms_v1_plans": 1,
+      "intervention_preserve_multigoal_focus_exp": 96,
+      "intervention_preserve_multigoal_focus_cand_eval": 122,
+      "intervention_preserve_multigoal_focus_plans": 1,
+      "exp_delta_vs_v5_after_intervention": 0
+    },
+    {
+      "case_id": "P75_48_mg_sq",
+      "max_plans": 3,
+      "baseline_v5_exp": 12,
+      "baseline_ms_v1_exp": 16,
+      "baseline_ms_v1_plans": 3,
+      "intervention_preserve_multigoal_focus_exp": 12,
+      "intervention_preserve_multigoal_focus_cand_eval": 16,
+      "intervention_preserve_multigoal_focus_plans": 3,
+      "exp_delta_vs_v5_after_intervention": 0
+    },
+    {
+      "case_id": "P75_49_mg_regtri_prism",
+      "max_plans": 3,
+      "baseline_v5_exp": 32,
+      "baseline_ms_v1_exp": 37,
+      "baseline_ms_v1_plans": 3,
+      "intervention_preserve_multigoal_focus_exp": 21,
+      "intervention_preserve_multigoal_focus_cand_eval": 32,
+      "intervention_preserve_multigoal_focus_plans": 3,
+      "exp_delta_vs_v5_after_intervention": -11
+    },
+    {
+      "case_id": "S2_12_cuboid236_angle_ACp_ABCD",
+      "max_plans": 1,
+      "baseline_v5_exp": 8,
+      "baseline_ms_v1_exp": 12,
+      "ungated_ms_v1_exp": 4,
+      "intervention_force_gate_engage_step1_exp": 12,
+      "intervention_swap_1step_to_v5_exp": 12,
+      "intervention_bounded_margin_exp": 12
+    },
+    {
+      "case_id": "S2_13_righttri34_12_angle_SC_SAB",
+      "max_plans": 1,
+      "baseline_v5_exp": 2,
+      "baseline_ms_v1_exp": 3,
+      "ungated_ms_v1_exp": 2,
+      "intervention_force_gate_engage_step1_exp": 2,
+      "intervention_swap_1step_to_v5_exp": 3,
+      "intervention_bounded_margin_exp": 3
+    },
+    {
+      "case_id": "ln_062",
+      "max_plans": 1,
+      "baseline_v5_exp": 4,
+      "baseline_ms_v1_exp": 13,
+      "ungated_ms_v1_exp": 4,
+      "intervention_force_gate_engage_step1_exp": 13,
+      "intervention_swap_1step_to_v5_exp": 13,
+      "intervention_bounded_margin_exp": 13
+    },
+    {
+      "case_id": "ms_final_eval_F18_right_trapezoid_prism_right_007",
+      "max_plans": 1,
+      "baseline_v5_exp": 8,
+      "baseline_ms_v1_exp": 12,
+      "ungated_ms_v1_exp": 4,
+      "intervention_force_gate_engage_step1_exp": 12,
+      "intervention_swap_1step_to_v5_exp": 12,
+      "intervention_bounded_margin_exp": 12
+    },
+    {
+      "case_id": "ms_final_eval_F19_rhombus_pyramid_perp_second_vertex_000",
+      "max_plans": 3,
+      "baseline_v5_exp": 55,
+      "baseline_ms_v1_exp": 58,
+      "baseline_ms_v1_plans": 2,
+      "intervention_preserve_multigoal_focus_exp": 45,
+      "intervention_preserve_multigoal_focus_cand_eval": 69,
+      "intervention_preserve_multigoal_focus_plans": 2,
+      "exp_delta_vs_v5_after_intervention": -10
+    },
+    {
+      "case_id": "ms_final_eval_F19_rhombus_pyramid_perp_second_vertex_004",
+      "max_plans": 1,
+      "baseline_v5_exp": 4,
+      "baseline_ms_v1_exp": 7,
+      "ungated_ms_v1_exp": 3,
+      "intervention_force_gate_engage_step1_exp": 3,
+      "intervention_swap_1step_to_v5_exp": 7,
+      "intervention_bounded_margin_exp": 7
+    },
+    {
+      "case_id": "ms_final_eval_F21_square_pyramid_perp_second_vertex_000",
+      "max_plans": 3,
+      "baseline_v5_exp": 16,
+      "baseline_ms_v1_exp": 28,
+      "baseline_ms_v1_plans": 3,
+      "intervention_preserve_multigoal_focus_exp": 16,
+      "intervention_preserve_multigoal_focus_cand_eval": 16,
+      "intervention_preserve_multigoal_focus_plans": 3,
+      "exp_delta_vs_v5_after_intervention": 0
+    },
+    {
+      "case_id": "ms_final_eval_MG_F13_regular_hex_pyramid_006",
+      "max_plans": 3,
+      "baseline_v5_exp": 152,
+      "baseline_ms_v1_exp": 194,
+      "baseline_ms_v1_plans": 1,
+      "intervention_preserve_multigoal_focus_exp": 152,
+      "intervention_preserve_multigoal_focus_cand_eval": 220,
+      "intervention_preserve_multigoal_focus_plans": 2,
+      "exp_delta_vs_v5_after_intervention": 0
+    }
+  ]
+}

@@ -1,0 +1,251 @@
+{
+  "schema": "axo-evidence-consistency-correction-receipt/1",
+  "wave_id": "AXO_INDEPENDENT_RESEARCH_VALIDATION",
+  "run_id": "independent-research-validation",
+  "corrects_wave": "AXO_FINAL_INTEGRATION_CONSTRUCTION_QUALITY_QUALIFICATION",
+  "historical_dossier_unmutated": true,
+  "subject_chain_verified": {
+    "docs_head": "c8731ea9c1ee6adf6a04a477a0c74686dbe0d2ef",
+    "qualified_code_head": "0d12515989a7863344449bf13f0c8af72acb1098",
+    "formal_freeze_commit": "52179f15dcb571603cd94bf22852f7ed64cd0d94",
+    "product_commit": "fae8aa4c3b32989733ca5d3c3f7526d06390725c",
+    "candidate_version": "168",
+    "measured_system_file_count": 187,
+    "measured_system_tree_hash": "61b39143959eb8f87a0dfd1cd2a92ffff2c429282c553726d2e23ade622f7748",
+    "semantic_environment_hash": "57ad012388ff078c8864f64ee3e02f0d518bff9cfea8340c42f6ed90bf95dc6e"
+  },
+  "issue_1_main_ui_source_and_sha_audit": {
+    "authoritative_main_ui_commit": "64cd61b9c67757012584d2adc3a9d4fd4f422b51",
+    "authoritative_main_ui_tree": "e71df9ac8ce9094ab46d8c7053375bbb1ed8a1f0",
+    "merge_commit_into_integrated": "3f049e7589a9cd59ebed6497ad3e58c6fde87d6c",
+    "merge_commit_parents": [
+      "266efa91f9b1bd63cc8e0b1785855edc4e30c7d5",
+      "64cd61b9c67757012584d2adc3a9d4fd4f422b51"
+    ],
+    "is_ancestor_of_qualified_head_0d1251598": true,
+    "finding": "Transcription typos only beyond the 9-char SHA prefix in final-integration-construction-quality-qualification/{run.json,REPORT.md}; zero divergence in actual Git code or qualification evidence.",
+    "all_mistyped_40char_shas_found": [
+      {
+        "recorded_invalid_sha40": "266efa91fc221c970793259ef94f04f7c1477f4d",
+        "prefix9": "266efa91f",
+        "git_object_valid": false,
+        "actual_git_sha40": "266efa91f9b1bd63cc8e0b1785855edc4e30c7d5",
+        "actual_tree": "9b66d29067ad22461b2a89a02a31802563703b89",
+        "actual_parents": [
+          "b49cfc8b9c578854b8408e9c17efa8e0e9e028ed",
+          "9c802e16d17b94886cc1a974bbd64ddeb9cb000f"
+        ],
+        "actual_subject": "merge(security): Product Security handoff documentation 9c802e16d into Integrated",
+        "files": [
+          "run.json"
+        ]
+      },
+      {
+        "recorded_invalid_sha40": "3f049e758c9917e6451e95679ee49093e15c749d",
+        "prefix9": "3f049e758",
+        "git_object_valid": false,
+        "actual_git_sha40": "3f049e7589a9cd59ebed6497ad3e58c6fde87d6c",
+        "actual_tree": "5cfb72b47a6e68e99a7b4de700ff2ca8576e6f3a",
+        "actual_parents": [
+          "266efa91f9b1bd63cc8e0b1785855edc4e30c7d5",
+          "64cd61b9c67757012584d2adc3a9d4fd4f422b51"
+        ],
+        "actual_subject": "merge(main): UI fix 64cd61b9c (composer corners, library illustration sizing) into Integrated",
+        "files": [
+          "run.json"
+        ]
+      },
+      {
+        "recorded_invalid_sha40": "64cd61b9cb6c8e0f1055a2e711f4c7fb11eb6968",
+        "prefix9": "64cd61b9c",
+        "git_object_valid": false,
+        "actual_git_sha40": "64cd61b9c67757012584d2adc3a9d4fd4f422b51",
+        "actual_tree": "e71df9ac8ce9094ab46d8c7053375bbb1ed8a1f0",
+        "actual_parents": [
+          "19644b9632edee088e74a5c6247d0daf13b8d52f"
+        ],
+        "actual_subject": "fix(ui): refine composer corners and library illustration sizing",
+        "files": [
+          "REPORT.md",
+          "run.json"
+        ]
+      },
+      {
+        "recorded_invalid_sha40": "9c802e16d70415fc7fd0b92fd4302aa3f72d5d09",
+        "prefix9": "9c802e16d",
+        "git_object_valid": false,
+        "actual_git_sha40": "9c802e16d17b94886cc1a974bbd64ddeb9cb000f",
+        "actual_tree": "ed63c1708e1e355f79ba1c494ebdd750058d3e91",
+        "actual_parents": [
+          "d1fc601afb334bdf68220e35756bd13ed3042039"
+        ],
+        "actual_subject": "docs(security): Product Security completion and integration handoff report",
+        "files": [
+          "run.json"
+        ]
+      }
+    ],
+    "all_valid_40char_shas_verified": [
+      {
+        "sha40": "0d12515989a7863344449bf13f0c8af72acb1098",
+        "prefix9": "0d1251598",
+        "tree": "1488740e193e95ae30fa322d63bc0b32dc0a357c",
+        "parents": [
+          "52179f15dcb571603cd94bf22852f7ed64cd0d94"
+        ],
+        "subject": "chore(candidate-168): refresh pending C21 template metadata for catalog history_id sync",
+        "files": [
+          "H1_READINESS_CHECKLIST.md",
+          "REPORT.md",
+          "candidate_168_manifest.json",
+          "qualification_receipts.json",
+          "run.json"
+        ]
+      },
+      {
+        "sha40": "208ff6b7bacd5d428334170426a55ee2f87c8cf8",
+        "prefix9": "208ff6b7b",
+        "tree": "48a32daceebaaecceef6764aa77b574c73656f32",
+        "parents": [
+          "5a1797f314ad3fa9139d91440e79117134b30c27"
+        ],
+        "subject": "docs(readiness): record Final Acceptance Readiness Exit B report and security handoff request",
+        "files": [
+          "REPORT.md",
+          "run.json"
+        ]
+      },
+      {
+        "sha40": "27c6bfad7ff474237c5a882a885b6194b8b370d6",
+        "prefix9": "27c6bfad7",
+        "tree": "fc1c003bbe98fda6ae86db81d3e19ee796506822",
+        "parents": [
+          "6686bf69c401adb44f23ec095872d20d897b2bd6"
+        ],
+        "subject": "chore(eval): re-freeze Candidate 167 manifest after base-subtitle leak closure",
+        "files": [
+          "REPORT.md",
+          "candidate_168_manifest.json"
+        ]
+      },
+      {
+        "sha40": "52179f15dcb571603cd94bf22852f7ed64cd0d94",
+        "prefix9": "52179f15d",
+        "tree": "72541e034ff3f0bb9a5399868897902f92e41198",
+        "parents": [
+          "fae8aa4c3b32989733ca5d3c3f7526d06390725c"
+        ],
+        "subject": "chore(candidate-168): refresh formal freeze manifest after library catalog history_id sync",
+        "files": [
+          "REPORT.md",
+          "candidate_168_manifest.json",
+          "qualification_receipts.json",
+          "run.json"
+        ]
+      },
+      {
+        "sha40": "6686bf69c401adb44f23ec095872d20d897b2bd6",
+        "prefix9": "6686bf69c",
+        "tree": "556386e11a80e304c86c0e4a2ac5e1760d9a179e",
+        "parents": [
+          "22b32272778866ce989e5dac57cd9f359a335716"
+        ],
+        "subject": "fix(presentation): remove static angle literals from base subtitles and align C167 T3 contracts",
+        "files": [
+          "candidate_168_manifest.json"
+        ]
+      },
+      {
+        "sha40": "b49cfc8b9c578854b8408e9c17efa8e0e9e028ed",
+        "prefix9": "b49cfc8b9",
+        "tree": "62a21d42575466a901068a3b201a67e48b288fb8",
+        "parents": [
+          "208ff6b7bacd5d428334170426a55ee2f87c8cf8",
+          "d1fc601afb334bdf68220e35756bd13ed3042039"
+        ],
+        "subject": "merge(integration-trial): Product Security d1fc601af into Integrated 208ff6b7b",
+        "files": [
+          "REPORT.md",
+          "run.json"
+        ]
+      },
+      {
+        "sha40": "d1fc601afb334bdf68220e35756bd13ed3042039",
+        "prefix9": "d1fc601af",
+        "tree": "60c5420fdc0975e2658c56af55817ae9a0b535af",
+        "parents": [
+          "19644b9632edee088e74a5c6247d0daf13b8d52f"
+        ],
+        "subject": "fix(security): keep restricted identities on 403 and repair IND-6 actor-gate harness",
+        "files": [
+          "REPORT.md",
+          "run.json"
+        ]
+      },
+      {
+        "sha40": "f986e897bd266d06d4a9c5fa78c05463b7b247bf",
+        "prefix9": "f986e897b",
+        "tree": "d3627d53ef776ad84f2b7737288be62f8ea06aa1",
+        "parents": [
+          "94055c98350289c54a2cf15311a20fbabf08f0d1"
+        ],
+        "subject": "docs: close W4 remote verification and safe repository cleanup",
+        "files": [
+          "REPORT.md"
+        ]
+      },
+      {
+        "sha40": "fae8aa4c3b32989733ca5d3c3f7526d06390725c",
+        "prefix9": "fae8aa4c3",
+        "tree": "16ac08f50cba9f277c16663c172405046bb41153",
+        "parents": [
+          "79888fce55367dfe8672f7f90518ffce4142fdd8"
+        ],
+        "subject": "fix(library): sync mat-phang-tiep-xuc-mat-cau history_id to h12snrp1",
+        "files": [
+          "REPORT.md",
+          "candidate_168_manifest.json",
+          "qualification_receipts.json",
+          "run.json"
+        ]
+      }
+    ],
+    "code_or_qualification_impact": "NONE",
+    "resolution": "Formal Correction Layer recorded here and in docs/EVIDENCE_INDEX.md (CORRECTS/CORRECTED_BY); frozen Candidate 168 dossier bytes preserved untouched."
+  },
+  "issue_2_runtime_vs_measured_system_hash": {
+    "same_hashing_mechanism": true,
+    "mechanism_description": "run_s2_student_language_pilot.runtime_identity()['measured_system'] directly delegates to run_paired_route_evaluation.runtime_identity()['measured_system'], which hashes the identical 187-file MEASURED_SYSTEM_PATHS tree as freeze_evaluation_candidate.build().",
+    "hash_v1_pre_fae8aa4c3": "9f788f665d6a73081adaf40572462dccc87fee46adfb2d54d11578a3de1a671d",
+    "hash_v2_post_fae8aa4c3": "61b39143959eb8f87a0dfd1cd2a92ffff2c429282c553726d2e23ade622f7748",
+    "chronological_explanation": "pending_template_refresh.json (hash 9f788f66...) was created at initial C168 freeze before product commit fae8aa4c3 updated backend/app/library/catalog.py (history_id -> h12snrp1). Because refresh_pending_templates.py refuses to overwrite an existing pending_template_refresh.json, Refresh v2 wrote candidate_168_refresh_v2/pending_template_refresh.json recording before=9f788f66... -> after=61b39143..., updating all 3 live templates.",
+    "live_c21_templates": {
+      "K-1": {
+        "path": "docs/evaluation/geometry/runs/hybrid-master-backend-replacement/k1-owner-approval.template.json",
+        "owner_decision": "PENDING_OWNER_DECISION",
+        "paid_project_confirmed": false,
+        "measured_system": "61b39143959eb8f87a0dfd1cd2a92ffff2c429282c553726d2e23ade622f7748",
+        "measured_system_tree_hash": "61b39143959eb8f87a0dfd1cd2a92ffff2c429282c553726d2e23ade622f7748",
+        "matches_candidate_168_tree_hash": true
+      },
+      "S-2": {
+        "path": "docs/evaluation/geometry/runs/hybrid-master-backend-replacement/s2-owner-approval.template.json",
+        "owner_decision": "PENDING_OWNER_DECISION",
+        "paid_project_confirmed": false,
+        "measured_system": "61b39143959eb8f87a0dfd1cd2a92ffff2c429282c553726d2e23ade622f7748",
+        "measured_system_tree_hash": "61b39143959eb8f87a0dfd1cd2a92ffff2c429282c553726d2e23ade622f7748",
+        "matches_candidate_168_tree_hash": true
+      },
+      "R-1": {
+        "path": "docs/evaluation/geometry/runs/hybrid-master-backend-replacement/r1-owner-approval.template.json",
+        "owner_decision": "PENDING_OWNER_DECISION",
+        "paid_project_confirmed": false,
+        "measured_system": "61b39143959eb8f87a0dfd1cd2a92ffff2c429282c553726d2e23ade622f7748",
+        "measured_system_tree_hash": "61b39143959eb8f87a0dfd1cd2a92ffff2c429282c553726d2e23ade622f7748",
+        "matches_candidate_168_tree_hash": true
+      }
+    },
+    "eval_candidate_tree_hash_matches_live_templates": true,
+    "code_or_qualification_impact": "NONE"
+  }
+}

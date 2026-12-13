@@ -1,0 +1,43 @@
+{
+  "schema_version": "cinsl-scientific-evaluation-protocol/1",
+  "campaign_id": "construction-intelligence-neuro-symbolic-learning",
+  "locked_before_execution": true,
+  "budget_common": {
+    "max_depth": 8,
+    "max_expanded_states": 250,
+    "max_candidate_operators": 600,
+    "max_wall_clock_ms": 2500.0
+  },
+  "cohorts": {
+    "Fresh56": 56,
+    "Fresh64_supported58": 58,
+    "Holdout_150": 150,
+    "Prospective_75": 75,
+    "CPPFV_20": 20,
+    "SPCSC_16": 16,
+    "GACLQ_18": 18
+  },
+  "primary_arms": [
+    "Historical_M0",
+    "CPSEQ_M0",
+    "Current_M0",
+    "V5_MLP86",
+    "Rel98_Linear",
+    "Neural_Candidate_Rel98"
+  ],
+  "ablations_A1_A8": [
+    "A1_NoStatePredicates",
+    "A2_NoGroupG6",
+    "A3_NoGroupG2G3",
+    "A4_UCS_NoHeuristic",
+    "A5_NoOpCache",
+    "A6_HardSinglePlan",
+    "A7_NoDirectWitnessCut",
+    "A8_NoMethodNovelty"
+  ],
+  "statistical_tests": [
+    "paired_bootstrap_2000_ci95",
+    "exact_binomial_sign_test",
+    "wilcoxon_signed_rank"
+  ]
+}

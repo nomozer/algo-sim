@@ -1,0 +1,37 @@
+{
+  "schema_version": "sgcci-final-structural-manifest/1",
+  "generated_at_utc": "2026-12-04T07:04:13.424431+00:00",
+  "holdout_path": "D:\\tmp\\axo-session2-sgcci\\splits\\sgcci_final_structural_holdout.json",
+  "holdout_sha256": "251381715ae51731e9f062e2ef806ff2d0f779d29e7600126f4f3250c3a74a8d",
+  "strata_count": 8,
+  "counts": {
+    "final_multi_goal_shared_prereq": 20,
+    "final_deep_compositional_aux": 18,
+    "final_multiplan_distinct_method": 18,
+    "final_skew_parallel_transfer": 16,
+    "final_section_sphere_dihedral": 16,
+    "final_mixed_domain_gram_unseen": 16,
+    "final_near_boundary_valid_controls": 16,
+    "final_negative_structural_controls": 30
+  },
+  "total_cases": 150,
+  "positive_total": 120,
+  "negative_total": 30,
+  "zero_overlap_guarantees": {
+    "checked_sources": [
+      "historical_13_including_p75_s2_48",
+      "agci_splits",
+      "ad_splits",
+      "dcp_fresh_eval",
+      "ms_splits",
+      "amocl_fresh_eval",
+      "rel98_confirmatory_eval"
+    ],
+    "historical_ids_checked": 2568,
+    "historical_exact_sigs_checked": 2237,
+    "historical_norm_sigs_checked": 1540,
+    "zero_id_overlap": true,
+    "zero_exact_sig_overlap": true,
+    "zero_norm_sig_overlap": true
+  }
+}

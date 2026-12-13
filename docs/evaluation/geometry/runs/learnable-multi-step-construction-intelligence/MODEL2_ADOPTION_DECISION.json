@@ -1,0 +1,52 @@
+{
+  "schema_version": "model2-adoption-decision/2",
+  "generated_at_utc": "2026-12-02T10:05:29.698364+00:00",
+  "default_runtime_recommendation": "KEEP_ARM_C_RUNTIME_ADAPTIVE_V5_AS_SHIPPED_DEFAULT",
+  "opt_in_research_candidate": {
+    "artifact": "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-ms-v1-candidate.json",
+    "model_id": "axo-construction-policy-ms@1-candidate",
+    "sha256": "e0c2a816fc2bcbbb6a20d38ddd2d30634bcf53dc6c15bdd665b608426d4db294",
+    "auto_activated": false
+  },
+  "gate_results": {
+    "M1_hard_correctness": {
+      "passed": true,
+      "wrong_served_total": 0,
+      "neg_false_accepts": 0,
+      "l0_l4_checked": 2308,
+      "l0_l4_passed": 2308
+    },
+    "M4_runtime_non_inferiority_vs_Adaptive_V5": {
+      "ms_final_eval_all_p95_pct_change": -1.236,
+      "ms_final_eval_le_5pct": true,
+      "critical_cohorts_all_p95_pct_change": {
+        "Prospective_75": -0.401,
+        "S2_48": -9.514,
+        "Bridged_D144_DC_and_LFA12": -0.031
+      },
+      "critical_cohorts_le_10pct": true
+    },
+    "M4_hard_decision_fp_exp_reduction": {
+      "vs_Adaptive_V5_pct": -3.401,
+      "vs_M0_Baseline_pct": -3.688,
+      "target_pct": 10.0
+    },
+    "M2_coverage_delta_ms_final_eval_vs_V5": {
+      "arm_only_solved": [],
+      "ref_only_solved": [],
+      "net_solved_delta": 0
+    },
+    "M2_coverage_delta_holdout_vs_V5": {
+      "arm_only_solved": [],
+      "ref_only_solved": [],
+      "net_solved_delta": 0
+    }
+  },
+  "phase_m5_verdict_tags": [
+    "CURRENT_ADAPTIVE_V5_REMAINS_PREFERRED",
+    "V6_REMAINS_OPT_IN",
+    "REPRESENTATION_GAIN_VERIFIED",
+    "SELECTIVE_ADOPTION_CANDIDATE"
+  ],
+  "owner_action_required": "Keep Arm_C_Runtime_Adaptive_V5 active in production; review Adaptive_MS_V1 for opt-in/selective integration pending idle-host confirmation and Owner sign-off."
+}

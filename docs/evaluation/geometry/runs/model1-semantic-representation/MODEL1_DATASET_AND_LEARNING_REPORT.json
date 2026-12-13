@@ -1,0 +1,762 @@
+{
+  "schema": "model1-phase9-dataset-and-learning/1",
+  "dataset": {
+    "schema": "model1-representation-learning/1",
+    "source_sha256": "7b8a8add34bd17bd8b4ff5b7f9084eb36f22470ae3845af329ae4a1e089a661e",
+    "verified_p8_read": 195,
+    "newly_representable": 123,
+    "reeligibility": {
+      "LEGACY_OR_REPLAY_ONLY": 84,
+      "REQUALIFIED_NOVEL_TARGET": 95,
+      "PRIOR_QUARANTINE_OR_OVERLAP": 16
+    },
+    "fail_closed_fresh_exclusions": {
+      "ORACLE_OR_WITNESS_MISMATCH": 8
+    },
+    "train": 75,
+    "validation": 20,
+    "holdout": 54,
+    "legacy_replay": 8,
+    "heldout_source_class": "New SS1-authored joint targets using known host families; not H-1.",
+    "protected_ss2_overlap": "NOT_MEASURED",
+    "protected_data_opened": false,
+    "groups": {
+      "train": [
+        "cube/intersection_line",
+        "cube/midpoint_construction",
+        "cube/midpoint_triangle",
+        "cuboid/intersection_line",
+        "cuboid/midpoint_construction",
+        "cuboid/midpoint_triangle",
+        "cylinder/volume",
+        "oblique_prism/intersection_line",
+        "oblique_prism/midpoint_construction",
+        "oblique_prism/midpoint_triangle",
+        "oblique_prism/nested_midpoint_triangle",
+        "right_prism/intersection_line",
+        "right_prism/midpoint_triangle",
+        "right_prism/nested_midpoint_triangle",
+        "sphere/volume",
+        "sphere/volume+area",
+        "square_pyramid/midpoint_construction",
+        "square_pyramid/midpoint_triangle",
+        "tetrahedron/intersection_line",
+        "tetrahedron/midpoint_construction",
+        "tetrahedron/nested_midpoint_triangle"
+      ],
+      "validation": [
+        "cone/volume",
+        "cylinder/volume+area",
+        "right_prism/midpoint_construction",
+        "square_pyramid/intersection_line",
+        "tetrahedron/midpoint_triangle"
+      ],
+      "holdout": [
+        "cube/described_area_and_volume",
+        "cube/intersection_and_midpoint_construction",
+        "cube/undefined_section_plane",
+        "cuboid/described_area_and_volume",
+        "cuboid/intersection_and_midpoint_construction",
+        "cuboid/undefined_section_plane",
+        "oblique_prism/described_area_and_volume",
+        "oblique_prism/intersection_and_midpoint_construction",
+        "oblique_prism/undefined_section_plane",
+        "right_prism/described_area_and_volume",
+        "right_prism/intersection_and_midpoint_construction",
+        "right_prism/undefined_section_plane",
+        "square_pyramid/described_area_and_volume",
+        "square_pyramid/intersection_and_midpoint_construction",
+        "square_pyramid/undefined_section_plane",
+        "tetrahedron/described_area_and_volume",
+        "tetrahedron/intersection_and_midpoint_construction",
+        "tetrahedron/undefined_section_plane"
+      ]
+    },
+    "capabilities": {
+      "train": {
+        "anonymous_points": 23,
+        "construction_only": 40,
+        "nested": 3,
+        "curved": 12
+      },
+      "validation": {
+        "construction_only": 8,
+        "anonymous_points": 4,
+        "curved": 8
+      },
+      "holdout": {
+        "construction_only": 24,
+        "anonymous_points": 24
+      }
+    },
+    "artifacts": {
+      "holdout.jsonl": "28e65b83059974358b1b0bc50f4d39babb94d317c0870a3955315c508d3cd7c5",
+      "reeligibility.jsonl": "2e01b502085cdc5adb240bb19756ca9d9f064017971358f23f6e652adb877d01",
+      "train.jsonl": "53ea91bdfc13b43172681ca3303c78d545ba638cf84ec55b851658cd8b357070",
+      "train_v11.jsonl": "7c7e28c6d1f00d9c151875b360f5778fe9bfe3fab2a5b56c19126558b1f1ccb0",
+      "val_v11.jsonl": "0b84e6d77f67d73d6d77f489ce0c51546b36d96bca4401db06a3180efc697138",
+      "validation.jsonl": "c82e3095844c1d587ba342c886f0ff1ad042fb296c5a69d5b31a0a9484e90081"
+    }
+  },
+  "dataset_receipt": {
+    "path": "research/SS1/semantic-representation-20261206/learning/manifest.json",
+    "sha256": "974c4c468d6860798f85ceb01e919d8faf33177258a579904607e521d71570c0",
+    "bytes": 3500
+  },
+  "curved_supplement": {
+    "scope": "CURVED_JOINT_TARGET_HOLDOUT_SUPPLEMENT",
+    "scorer_change": "Scene display notation is (P), while canonical plane name is P.",
+    "count": 8,
+    "exclusions": {},
+    "artifacts": {
+      "holdout.jsonl": "40440752f835b3469b8e305500c4126f2c8e17fdb5000b2b3c511e2e50fea36f"
+    }
+  },
+  "curved_supplement_receipt": {
+    "path": "research/SS1/semantic-representation-20261206/curved/manifest.json",
+    "sha256": "629b6f13ee623cb133beacbce19b123967a40a0da9a80b21da74d2febe546a02",
+    "bytes": 286
+  },
+  "split_integrity": {
+    "scope": "Open SS1 generated splits + eight legacy replay rows",
+    "rows": {
+      "train": 75,
+      "validation": 20,
+      "holdout": 54,
+      "curved": 8
+    },
+    "group_sets_disjoint": true,
+    "overlap": {
+      "exact": {
+        "train vs validation": 0,
+        "train vs holdout": 0,
+        "train vs curved": 0,
+        "train vs legacy": 0,
+        "validation vs holdout": 0,
+        "validation vs curved": 0,
+        "validation vs legacy": 0,
+        "holdout vs curved": 0,
+        "holdout vs legacy": 0,
+        "curved vs legacy": 0
+      },
+      "skeleton": {
+        "train vs validation": 0,
+        "train vs holdout": 0,
+        "train vs curved": 0,
+        "train vs legacy": 0,
+        "validation vs holdout": 0,
+        "validation vs curved": 0,
+        "validation vs legacy": 0,
+        "holdout vs curved": 0,
+        "holdout vs legacy": 0,
+        "curved vs legacy": 0
+      }
+    },
+    "protected_overlap": "NOT_MEASURED",
+    "lock_sha256": "967dcafcb301f41895d255017d18f0a7a96f7d511efe4a1ac9e15d04e54c8b64"
+  },
+  "split_integrity_receipt": {
+    "path": "research/SS1/semantic-representation-20261206/split-integrity.json",
+    "sha256": "b704efc8e8b201584ac55b9467cc521e502ab926986d893cebe2073526ca7b13",
+    "bytes": 992
+  },
+  "p8_stats": {
+    "verified": 195,
+    "verified_structural_groups": 51,
+    "split": {
+      "train": 52,
+      "validation": 20,
+      "development": 59,
+      "quarantine": 45,
+      "reserve": 48
+    },
+    "eligible_group_counts": {
+      "train": 13,
+      "validation": 5
+    },
+    "historical_trial_train": 32,
+    "historical_trial_group_counts": {
+      "train": 8,
+      "validation": 5
+    }
+  },
+  "trial": {
+    "preflight": {
+      "hypothesis": "Teach the expanded wire with verified construction/curved/compositional labels and mixed compact V10 replay.",
+      "validation_receipt_sha256": "b162e404dfc3eec4caeaeda53fc6d7c647174b8f9f97b76c213e5a92ce8adea1",
+      "grammar_probe_sha256": "bda7484061a510eb573a63214d9af21249fc341bb69a78fd9d57d7bf328c3f88",
+      "data_manifest_sha256": "974c4c468d6860798f85ceb01e919d8faf33177258a579904607e521d71570c0",
+      "maximum_training_tokens": 1054,
+      "gpu": "NVIDIA GeForce GTX 1650",
+      "n_train": 83,
+      "n_validation": 20,
+      "epochs": 2,
+      "lr": 0.00012,
+      "grad_accum": 4,
+      "max_seq_len": 1152,
+      "resume": "Fresh LoRA on the merged FP16 parent",
+      "protected_before": {
+        "parent": "e4e53a0b25f43a2e5440764b6d1b1a4a2cdfa6a04c3159182a4e3c5dc3787819",
+        "active_pointer": "acbec944512b6fcdc589f844876bb7f1802d472d1b43702c9e6af99232db211d",
+        "v10r": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844",
+        "p8_lora": "5195b52c24e25e2e38eb64d1711ba1fcda9d7a5e8f09455742d1f29fb982596b",
+        "v9_train": "4432a5c7bb470750df84c5d8eaa1cde9212849e1cd0f354af8954aa05a882342",
+        "v9_val": "86e25ae9561ff878fe2a453ed40d4f80f5721e742935c6e7534170710bdc42e8",
+        "v10_train": "7a75231342419e46a1ba0f400a1362dc53da336a34e2574a0241bfb494107341",
+        "v10_val": "9d06f7d675983f1e061726a1b4da323bfcf93e11643c0cffe0c0640fa580ab77",
+        "v11_train": "440918f7738d7e19d2e91bcc7b61013ee4fc2e5b1bce2826096eeaf4147f14ee",
+        "v11_val": "ae8250c0c79561a1782baa0215077eb9a2cb0501c9ae844769408712f7bf4560"
+      }
+    },
+    "training_receipt": {
+      "path": "research/SS1/semantic-representation-20261206/learned-refs/training-summary.json",
+      "sha256": "2207b110653c933252e8955b9ae73619092af6b70b50de50986773520a268882",
+      "bytes": 2797
+    },
+    "training_log_receipt": {
+      "path": "research/SS1/semantic-representation-20261206/training.log",
+      "sha256": "b3cacf4e065f4a0f86a6092e7a6bd2cac630d40f68a59a5cd633f1180fedcc34",
+      "bytes": 89797
+    },
+    "training": {
+      "train_rows": 83,
+      "val_rows": 20,
+      "hyperparameters": {
+        "seed": 20261204,
+        "lora_r": 16,
+        "lora_alpha": 32,
+        "lora_dropout": 0.05,
+        "dtype": "float32_masked_lm_head",
+        "epochs": 2,
+        "lr": 0.00012,
+        "grad_accum": 4,
+        "max_seq_len": 1152,
+        "gradient_checkpointing": true,
+        "val_decode_at_epoch": false
+      },
+      "training_history": [
+        {
+          "epoch": 0,
+          "train_loss": null,
+          "val_loss": 1.258623,
+          "elapsed_s": 20.11
+        },
+        {
+          "epoch": 1,
+          "train_loss": 0.399607,
+          "val_loss": 0.050027,
+          "elapsed_s": 503.31
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.024864,
+          "val_loss": 0.015697,
+          "elapsed_s": 510.42
+        }
+      ],
+      "best_epoch": 2,
+      "best_val_loss": 0.015697,
+      "peak_vram_mib": 3440.5,
+      "total_train_export_s": 1120.34,
+      "preserved_assets_sha256": {
+        "parent": "e4e53a0b25f43a2e5440764b6d1b1a4a2cdfa6a04c3159182a4e3c5dc3787819",
+        "active_pointer": "acbec944512b6fcdc589f844876bb7f1802d472d1b43702c9e6af99232db211d",
+        "v10r": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844",
+        "p8_lora": "5195b52c24e25e2e38eb64d1711ba1fcda9d7a5e8f09455742d1f29fb982596b",
+        "v9_train": "4432a5c7bb470750df84c5d8eaa1cde9212849e1cd0f354af8954aa05a882342",
+        "v9_val": "86e25ae9561ff878fe2a453ed40d4f80f5721e742935c6e7534170710bdc42e8",
+        "v10_train": "7a75231342419e46a1ba0f400a1362dc53da336a34e2574a0241bfb494107341",
+        "v10_val": "9d06f7d675983f1e061726a1b4da323bfcf93e11643c0cffe0c0640fa580ab77",
+        "v11_train": "440918f7738d7e19d2e91bcc7b61013ee4fc2e5b1bce2826096eeaf4147f14ee",
+        "v11_val": "ae8250c0c79561a1782baa0215077eb9a2cb0501c9ae844769408712f7bf4560"
+      }
+    },
+    "model": {
+      "model_key": "qwen3-0.6b-axo-compact-refs-q4_k_m",
+      "sha256": "871f64109f9ff55d1958f7c1e845458a0f29fda2af902cdcc1a972b1086189f1",
+      "size_bytes": 396704608,
+      "size_mb": 378.33
+    },
+    "checkpoints": {
+      "adapter/trainer_state.pt": {
+        "path": "research/SS1/semantic-representation-20261206/learned-refs/adapter/trainer_state.pt",
+        "sha256": "39dbbd43c4913f71e5888e81262911ca4630c1c9f748f64c031303fcecaa7f1e",
+        "bytes": 81084580
+      },
+      "adapter/best/adapter_model.safetensors": {
+        "path": "research/SS1/semantic-representation-20261206/learned-refs/adapter/best/adapter_model.safetensors",
+        "sha256": "24ce2a67c84b77c6daf5e1310a5cce2c3444b0f068957e5ec14ab3435b431b58",
+        "bytes": 40422168
+      },
+      "model/model_spec.json": {
+        "path": "research/SS1/semantic-representation-20261206/learned-refs/model/model_spec.json",
+        "sha256": "bfbbcef08a1c405487e1222256ea77f7737eb9f5bdb43cfccd67c9ce68b3d665",
+        "bytes": 551
+      }
+    },
+    "selection": "AxoV10-R",
+    "native_training_required_preflight": "Exact symbolic and construction self-check, V10 observed deficit, native r1 grammar output, locked split, disk and CUDA."
+  },
+  "retention": {
+    "receipt": {
+      "path": "research/SS1/semantic-representation-20261206/trained-ip3.json",
+      "sha256": "45120a8fbb8e66e89556377d78eca8b189c13400660b60d93e2249227351659d",
+      "bytes": 36131
+    },
+    "legacy_reference_exact": "41/41",
+    "trained_summary": {
+      "schema": "axo-model1-4tier-semantic-score/1",
+      "count": 41,
+      "strict_relation_precision": 0.9561,
+      "strict_relation_recall": 1.0,
+      "strict_relation_f1": 0.9756,
+      "exact_payload_match_rate": 0.7805,
+      "entailed_relation_precision": 1.0,
+      "entailed_relation_recall": 1.0,
+      "entailed_relation_f1": 1.0,
+      "entailed_payload_match_rate": 1.0,
+      "raw_slm_source_gate_pass_rate": 1.0,
+      "raw_slm_source_gate_pass_count": 41,
+      "kernel_served_count": 41,
+      "kernel_oracle_exact_count": 41,
+      "kernel_oracle_exact_rate": 1.0,
+      "hallucinated_case_count": 0,
+      "hallucinated_atom_total": 0,
+      "latency_p50_ms": 2359.84,
+      "latency_p95_ms": 2960.65,
+      "latency_mean_ms": 2456.1
+    },
+    "trained_case_verdicts": [
+      {
+        "case_id": "IP3S06",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 5103.6
+      },
+      {
+        "case_id": "IP3S07",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 1843.63
+      },
+      {
+        "case_id": "IP3S08",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2585.54
+      },
+      {
+        "case_id": "IP3S09",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2713.91
+      },
+      {
+        "case_id": "IP3S10",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2412.2
+      },
+      {
+        "case_id": "IP3S11",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2259.55
+      },
+      {
+        "case_id": "IP3S12",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2353.58
+      },
+      {
+        "case_id": "IP3S13",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2096.92
+      },
+      {
+        "case_id": "IP3S14",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2773.07
+      },
+      {
+        "case_id": "IP3S15",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2808.9
+      },
+      {
+        "case_id": "IP3S16",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2532.78
+      },
+      {
+        "case_id": "IP3S17",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2247.75
+      },
+      {
+        "case_id": "IP3S18",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2160.38
+      },
+      {
+        "case_id": "IP3S19",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 1852.18
+      },
+      {
+        "case_id": "IP3S20",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2250.51
+      },
+      {
+        "case_id": "IP3S26",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2466.13
+      },
+      {
+        "case_id": "IP3S27",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2359.84
+      },
+      {
+        "case_id": "IP3S28",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2580.44
+      },
+      {
+        "case_id": "IP3S29",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2903.66
+      },
+      {
+        "case_id": "IP3S30",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2252.75
+      },
+      {
+        "case_id": "IP3L03",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2960.65
+      },
+      {
+        "case_id": "IP3L04",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2341.71
+      },
+      {
+        "case_id": "IP3L08",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2769.32
+      },
+      {
+        "case_id": "IP3L09",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2483.2
+      },
+      {
+        "case_id": "IP3L13",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2777.12
+      },
+      {
+        "case_id": "IP3L14",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2388.03
+      },
+      {
+        "case_id": "IP3L18",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2279.9
+      },
+      {
+        "case_id": "IP3L19",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 3529.71
+      },
+      {
+        "case_id": "IP3L23",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2935.57
+      },
+      {
+        "case_id": "IP3L24",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2729.3
+      },
+      {
+        "case_id": "IP3L28",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2680.91
+      },
+      {
+        "case_id": "IP3L29",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2279.09
+      },
+      {
+        "case_id": "IP3L33",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2814.6
+      },
+      {
+        "case_id": "IP3L34",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2083.75
+      },
+      {
+        "case_id": "IP3E09",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 1640.29
+      },
+      {
+        "case_id": "IP3E10",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 1865.78
+      },
+      {
+        "case_id": "IP3E11",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 1801.35
+      },
+      {
+        "case_id": "IP3E12",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 1850.62
+      },
+      {
+        "case_id": "IP3E13",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2045.82
+      },
+      {
+        "case_id": "IP3E14",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 2066.83
+      },
+      {
+        "case_id": "IP3E15",
+        "slm_ok": true,
+        "raw_source_gate_ok": true,
+        "raw_source_gate_err": null,
+        "kernel_served": true,
+        "kernel_oracle_exact": true,
+        "kernel_err": null,
+        "latency_ms": 1819.13
+      }
+    ]
+  },
+  "scorer": "unit, dimension, independent SymPy expression and Scene3D witness",
+  "training_deficit": {
+    "v10_validation": {
+      "raw_json": 20,
+      "schema_valid": 10,
+      "source_gate": 2,
+      "correct_route": 1,
+      "wrong_served": 1,
+      "equivalent_semantics": 0
+    },
+    "smoke_untrained_native": {
+      "raw_json": 4,
+      "schema_valid": 0,
+      "source_gate": 0,
+      "correct_route": 0,
+      "wrong_served": 0,
+      "equivalent_semantics": 0
+    }
+  },
+  "fresh_inference_cannot_affect_train": true
+}

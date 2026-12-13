@@ -1,0 +1,45 @@
+{
+  "schema_version": "evaluation-lock-manifest/1",
+  "locked_at_utc": "2026-12-02T17:23:36.404808+00:00",
+  "git_head_sha": "489e489f5859f37108938afcb8d88944cb3b7950",
+  "dirty_tracked_files_at_lock": [],
+  "splits_sha256": "834f3abbcbf02a194d5e4914ee6e718ff09e55f1c9a1198285faffd132fa2fa3",
+  "search_budgets": {
+    "mp_1": {
+      "max_plans": 1,
+      "max_depth": 8,
+      "max_expanded_states": 250,
+      "max_candidate_operators": 600,
+      "max_wall_clock_ms": 2000.0,
+      "resource_guard": "structural",
+      "reuse_operator_results": true,
+      "skip_duplicate_plan_verification": true,
+      "prune_redundant_root_actions": true
+    },
+    "mp_3": {
+      "max_plans": 3,
+      "max_depth": 8,
+      "max_expanded_states": 250,
+      "max_candidate_operators": 600,
+      "max_wall_clock_ms": 2000.0,
+      "resource_guard": "structural",
+      "reuse_operator_results": true,
+      "skip_duplicate_plan_verification": true,
+      "prune_redundant_root_actions": true
+    },
+    "product_engine": {
+      "max_plans": 3,
+      "max_depth": 8,
+      "max_expanded_states": 250,
+      "max_candidate_operators": 600,
+      "max_wall_clock_ms": 2000.0,
+      "resource_guard": "structural",
+      "reuse_operator_results": true
+    }
+  },
+  "protocol": {
+    "warmup_rounds": 1,
+    "balanced_interleaved_rounds": 5,
+    "host_idle_cpu_max_pct": 15.0
+  }
+}

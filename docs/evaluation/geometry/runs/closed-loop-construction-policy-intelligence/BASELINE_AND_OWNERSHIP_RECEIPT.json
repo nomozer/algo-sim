@@ -1,0 +1,156 @@
+{
+  "schema_version": "baseline-and-ownership-receipt/1",
+  "generated_at_utc": "2026-12-02T11:32:06.481483+00:00",
+  "git_state": {
+    "ss2_worktree": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\geometry-model2-development",
+    "ss2_branch": "feat/geometry-model2-development",
+    "ss2_head": "06bc48a7c79767918788e34971f69ed08cd2805c",
+    "ss2_dirty_count_pre_campaign": 2,
+    "ss2_dirty_entries_pre_campaign": [
+      "?? backend/scripts/reconcile_closed_loop_historical_evidence.py",
+      "?? docs/evaluation/geometry/runs/closed-loop-construction-policy-intelligence/"
+    ],
+    "ancestry_verified": {
+      "previous_handoff": true,
+      "previous_code": true,
+      "prior_lcp_handoff": true,
+      "integrated_c166_main": true,
+      "frozen_c166": true
+    },
+    "main_worktree": "D:\\Documents\\projects\\algo-sim",
+    "main_head": "2864d1fb58693e8dac55649ab5af25cd405be6ff",
+    "main_dirty_count": 120,
+    "ss1_worktree": "D:\\Documents\\projects\\algo-sim\\.superpowers\\worktrees\\model1-development-optimization",
+    "ss1_head": "105e70e3bbf4f4248839d65b4131dda5af238802",
+    "ss1_dirty_count": 8,
+    "active_worktrees": [
+      "D:/Documents/projects/algo-sim                                                            2864d1fb5 [main]",
+      "D:/Documents/projects/algo-sim/.superpowers/worktrees/geometry-model2-development         06bc48a7c [feat/geometry-model2-development]",
+      "D:/Documents/projects/algo-sim/.superpowers/worktrees/local-first-geometry-understanding  38c6efbdb [feat/local-first-geometry-understanding]",
+      "D:/Documents/projects/algo-sim/.superpowers/worktrees/model1-development-optimization     105e70e3b [feat/model1-development-optimization]",
+      "D:/Documents/projects/algo-sim/.superpowers/worktrees/model1-text-capability-performance  c05c1c886 [feat/model1-text-capability-performance]"
+    ]
+  },
+  "artifacts": {
+    "V5": {
+      "path": "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-v5.json",
+      "bytes": 35804,
+      "sha256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+      "model_id": "axo-construction-policy@v5",
+      "feature_schema": "construction-policy-features/1",
+      "feature_dim": 86,
+      "operator_contract": "a6dd514b48a50638",
+      "hidden": 16,
+      "status": "SHIPPED_DEFAULT_PRESERVED_UNMODIFIED"
+    },
+    "V6": {
+      "path": "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-v6-candidate.json",
+      "bytes": 10466,
+      "sha256": "28baddba4813624b97af3da409aa3845bb91f97b6dafa5946ec82ebe56e5ecf0",
+      "model_id": "axo-construction-policy@v6_lin_130d",
+      "feature_schema": "construction-policy-features/2",
+      "feature_dim": 130,
+      "operator_contract": "be5d09cbf387319c",
+      "hidden": 0,
+      "status": "OPT_IN_CANDIDATE_PRESERVED_UNMODIFIED"
+    },
+    "MS_V1": {
+      "path": "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-ms-v1-candidate.json",
+      "bytes": 9862,
+      "sha256": "e0c2a816fc2bcbbb6a20d38ddd2d30634bcf53dc6c15bdd665b608426d4db294",
+      "model_id": "axo-construction-policy-ms@1-candidate",
+      "feature_schema": "construction-policy-features/3",
+      "feature_dim": 83,
+      "operator_contract": "be5d09cbf387319c",
+      "hidden": 0,
+      "status": "SELECTIVE_ADOPTION_CANDIDATE_PRESERVED_UNMODIFIED"
+    },
+    "AxoV9": {
+      "path": "C:\\Users\\Bunny\\AppData\\Local\\axo-slm\\models\\qwen3-0.6b-axo-v9-q4_k_m\\Qwen3-0.6B-AxoV9-Q4_K_M.gguf",
+      "exists": true,
+      "bytes": 396704736,
+      "sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+      "status": "MODEL1_OUT_OF_SS2_OWNERSHIP_PRESERVED"
+    }
+  },
+  "source_verified_inventory": {
+    "construction_operators_count": 33,
+    "goal_enum_total_count": 30,
+    "implemented_goal_kinds_count": 29,
+    "unsupported_guard_entries": [
+      "unsupported_goal"
+    ],
+    "v1_operator_contract_hash": "a6dd514b48a50638",
+    "v2_operator_contract_hash": "be5d09cbf387319c",
+    "registry_version": "geometry-functions/33",
+    "registry_entries_count": 64,
+    "cache_version": "166",
+    "allow_live_ai": "0"
+  },
+  "ownership_boundaries": {
+    "ss2_owned": [
+      "backend/app/simulation/construction/**",
+      "backend/scripts/**",
+      "backend/tests/geometry/**",
+      "docs/evaluation/geometry/runs/closed-loop-construction-policy-intelligence/**"
+    ],
+    "forbidden_untouched": [
+      "MAIN d:/Documents/projects/algo-sim",
+      "SS1 .superpowers/worktrees/model1-development-optimization",
+      "backend/app/ai/**",
+      "backend/app/simulation/geometry_functions/registry.py",
+      "frontend/**",
+      "cache_identity.lock.json",
+      "EVALUATION_CANDIDATE.json",
+      "prior runs & archives"
+    ]
+  },
+  "host_environment": {
+    "timestamp_utc": "2026-12-02T11:32:02.469133+00:00",
+    "total_ram_mb": 16163.3,
+    "python_procs": [
+      {
+        "IDProcess": 6420,
+        "PercentProcessorTime": 0,
+        "WorkingSetPrivate": 28672
+      },
+      {
+        "IDProcess": 14728,
+        "PercentProcessorTime": 0,
+        "WorkingSetPrivate": 512000
+      },
+      {
+        "IDProcess": 7536,
+        "PercentProcessorTime": 0,
+        "WorkingSetPrivate": 28672
+      },
+      {
+        "IDProcess": 17616,
+        "PercentProcessorTime": 0,
+        "WorkingSetPrivate": 1544192
+      },
+      {
+        "IDProcess": 4064,
+        "PercentProcessorTime": 0,
+        "WorkingSetPrivate": 77824
+      },
+      {
+        "IDProcess": 4732,
+        "PercentProcessorTime": 0,
+        "WorkingSetPrivate": 77824
+      },
+      {
+        "IDProcess": 6764,
+        "PercentProcessorTime": 0,
+        "WorkingSetPrivate": 491520
+      },
+      {
+        "IDProcess": 17460,
+        "PercentProcessorTime": 0,
+        "WorkingSetPrivate": 56991744
+      }
+    ],
+    "free_ram_mb": 4652.3,
+    "cpu_load_pct": 59
+  }
+}

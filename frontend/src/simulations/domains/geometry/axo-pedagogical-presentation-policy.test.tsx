@@ -460,7 +460,8 @@ describe("AXO Pedagogical Simulation Presentation Policy & Cross-Family Verifica
         <AxoWorkspaceV62 scene={underSpherePlan.scene} de="Mặt cầu bán kính 5 bị cắt bởi mặt phẳng (P)." />,
       );
       expect(underSphereHtml).not.toContain('id="dock-math-results"');
-      expect(underSphereHtml).toContain("Bản ghi chưa có chứng nhận kết quả mục tiêu.");
+      expect(underSphereHtml).not.toContain('id="dock-goal-summary"');
+      expect(underSphereHtml).not.toContain("Kết luận mục tiêu");
       expect(underSphereHtml).not.toMatch(/Chưa\s+đủ\s+dữ\s+kiện/iu);
 
       // (e) Contradictory sphere–plane data (r² = 20 violates d² + r² = R² where d² = 9, R² = 25)

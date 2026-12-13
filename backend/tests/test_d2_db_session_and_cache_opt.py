@@ -9,6 +9,7 @@ from datetime import datetime, timedelta, timezone
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import event, select
+from tests.conftest_classroom import api  # noqa: F401
 
 from app.accounts import policy, router as accounts_router, service as accounts_service
 from app.ai.hybrid_offline import prepare_local_slm_hybrid, prepare_local_slm_v9_hybrid
@@ -200,3 +201,137 @@ def test_p6_s04_cache_key_memoized_and_bit_exact():
         assert p2.cache_key == p_v9_1.cache_key
     elapsed_ms = (time.perf_counter() - t0) * 1000.0
     assert elapsed_ms < 100.0, f"Expected 50 warm S04 v9 calls < 100 ms, took {elapsed_ms:.2f} ms"
+
+
+def test_d2_cache_miss_midflight_security_reverification(api, monkeypatch):
+    """Cache-MISS Teacher requests must re-verify DB access & role after analysis before returning internal answers."""
+    import app.main as main_mod
+    from tests.conftest_classroom import TEST_PASSWORD
+
+    canonical_internal = {
+        "route_d": {"status": "SERVED", "answer": "a^3/3"},
+        "envelope": {
+            "status": "ok",
+            "simulation_id": "sim-test",
+            "domain": "geometry",
+            "visual_mode": "3d",
+            "title": "Test",
+            "config": {},
+            "scene3d": {
+                "schema_version": "scene3d/2",
+                "objects": [
+                    {
+                        "id": "kq_goal",
+                        "type": "quantity",
+                        "origin": "derived",
+                        "display_role": "measurement",
+                        "value": "4*sqrt(3)",
+                        "display_value": "4\\sqrt{3}",
+                    }
+                ],
+                "events": [],
+                "formation": {"steps": []},
+            },
+        },
+        "solution_steps": [{"step": 1, "text": "V = 4*sqrt(3)"}],
+    }
+
+    with main_mod.SessionLocal() as db:
+        accounts_router._ensure_admin_tables(db)
+        user = accounts_service.create_user(
+            db,
+            email="d2_midflight_teacher@test.local",
+            display_name="Midflight Teacher",
+            password=TEST_PASSWORD,
+            role=policy.Role.TEACHER,
+        )
+        meta = accounts_router._ensure_user_meta_row(db, user.id)
+        meta.status = "active"
+        uid = user.id
+        db.commit()
+
+    def _new_teacher_session() -> str:
+        with main_mod.SessionLocal() as db:
+            meta = accounts_router._ensure_user_meta_row(db, uid)
+            meta.status = "active"
+            u = db.execute(select(User).where(User.id == uid)).scalar_one()
+            u.role = "teacher"
+            u.must_change_password = False
+            accounts_router._save_system_settings(db, {"maintenanceMode": False})
+            tok = accounts_service.new_session(db, user_id=uid).token
+            db.commit()
+            return tok
+
+    def _run_with_midflight(mutate_fn):
+        from fastapi.responses import JSONResponse
+
+        tok = _new_teacher_session()
+
+        async def _fake_route(text, mode, api_key, s):
+            with main_mod.SessionLocal() as db:
+                mutate_fn(db, tok)
+                db.commit()
+            return JSONResponse(content=canonical_internal, headers={"X-Algosim-Cache": "miss"})
+
+        monkeypatch.setattr(main_mod, "_analyze_hybrid_route", _fake_route)
+        api.cookies.clear()
+        api.cookies.set("algosim_session", tok)
+        return api.post("/api/analyze", json={"input": {"type": "text", "content": VERIFIED_PROBLEM}})
+
+    # 1. Suspended mid-flight -> 403 account_suspended
+    r_susp = _run_with_midflight(
+        lambda db, tok: setattr(accounts_router._ensure_user_meta_row(db, uid), "status", "suspended")
+    )
+    assert r_susp.status_code == 403
+    assert r_susp.json().get("reason_code") == "account_suspended"
+    assert "4*sqrt(3)" not in r_susp.text
+
+    # 2. Session revoked/logged out mid-flight -> 401 session_required
+    r_revoked = _run_with_midflight(lambda db, tok: accounts_service.end_session(db, tok))
+    assert r_revoked.status_code == 401
+    assert r_revoked.json().get("reason_code") == "session_required"
+    assert "4*sqrt(3)" not in r_revoked.text
+
+    # 3. Role demoted Teacher -> Student mid-flight -> 200 strictly student-projected (zero internal answers)
+    def _demote(db, tok):
+        u = db.execute(select(User).where(User.id == uid)).scalar_one()
+        u.role = "student"
+
+    r_demoted = _run_with_midflight(_demote)
+    assert r_demoted.status_code == 200
+    body_demoted = r_demoted.json()
+    assert body_demoted.get("audience") == "student"
+    assert body_demoted.get("student_projection_version") == "student-construction-bundle/1"
+    assert "solution_steps" not in body_demoted
+    assert "4*sqrt(3)" not in r_demoted.text
+
+    # 4. must_change_password forced True mid-flight -> 403 PASSWORD_CHANGE_REQUIRED & no answers
+    def _force_pw(db, tok):
+        u = db.execute(select(User).where(User.id == uid)).scalar_one()
+        u.must_change_password = True
+
+    r_pw = _run_with_midflight(_force_pw)
+    assert r_pw.status_code == 403
+    assert r_pw.json().get("reason_code") == "PASSWORD_CHANGE_REQUIRED"
+    assert "4*sqrt(3)" not in r_pw.text
+
+    # Direct parity check on resolve_analysis_replay_access forwarding must_change_password
+    with main_mod.SessionLocal() as db:
+        u = db.execute(select(User).where(User.id == uid)).scalar_one()
+        u.role = "teacher"
+        u.must_change_password = True
+        accounts_router._ensure_user_meta_row(db, uid).status = "active"
+        tok_pw = accounts_service.new_session(db, user_id=uid).token
+        db.commit()
+    with monkeypatch.context() as mc:
+        mc.setattr(accounts_router, "_analysis_access_denial", lambda *a, **k: None)
+        assert accounts_router.resolve_analysis_replay_access(tok_pw) == "student"
+
+    # 5. Maintenance mode enabled mid-flight for non-admin Teacher -> 503 maintenance_mode
+    r_maint = _run_with_midflight(
+        lambda db, tok: accounts_router._save_system_settings(db, {"maintenanceMode": True})
+    )
+    assert r_maint.status_code == 503
+    assert r_maint.json().get("reason_code") == "maintenance_mode"
+    assert "4*sqrt(3)" not in r_maint.text
+

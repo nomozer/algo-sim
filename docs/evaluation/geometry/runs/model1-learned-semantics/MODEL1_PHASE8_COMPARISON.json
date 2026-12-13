@@ -1,0 +1,244 @@
+{
+  "schema": "model1-phase8-comparison/1",
+  "selection": {
+    "development": "cfd1b19bd41dce3f21cef7b534b0f5889118a2c4",
+    "semantic_candidate_for_owner_review": "170251f706c3f7c9831a54eeb00ee02ab493977a",
+    "preserved_phase7_semantics": "7b5e1d3131ebea9d508459bf8a1d7f8f9fb8c53c",
+    "model_key": "qwen3-0.6b-axo-v10r-q4_k_m",
+    "model_sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844",
+    "runtime": "p4_c_selected / p4 / compact_tuple_v10 / GBNF / same_model_bounded / 1536 / 1 slot",
+    "integrated_release": "OWNER_REVIEW"
+  },
+  "comparators": {
+    "P6-C": "cfd1b19bd41dce3f21cef7b534b0f5889118a2c4",
+    "P7-S": "7b5e1d3131ebea9d508459bf8a1d7f8f9fb8c53c",
+    "P8-S": "170251f706c3f7c9831a54eeb00ee02ab493977a"
+  },
+  "fresh_locked_holdout": {
+    "P6-C": {
+      "count": 40,
+      "raw_strict": 28,
+      "adjudicated_strict": 30,
+      "negative_served": 0,
+      "raw_served_mismatches": 2,
+      "unresolved_served_mismatches": 0,
+      "grounded_served": 18,
+      "construction_with_raw_verified_witness": 3
+    },
+    "P7-S": {
+      "count": 40,
+      "raw_strict": 31,
+      "adjudicated_strict": 34,
+      "negative_served": 0,
+      "raw_served_mismatches": 3,
+      "unresolved_served_mismatches": 0,
+      "grounded_served": 22,
+      "construction_with_raw_verified_witness": 4
+    },
+    "P8-S": {
+      "count": 40,
+      "raw_strict": 31,
+      "adjudicated_strict": 34,
+      "negative_served": 0,
+      "raw_served_mismatches": 3,
+      "unresolved_served_mismatches": 0,
+      "grounded_served": 22,
+      "construction_with_raw_verified_witness": 4
+    }
+  },
+  "qualified_measurement_scope": {
+    "P6-C": "Accepted immutable baseline. Historical results retain their workload.",
+    "P7-S": "Final hardened parser; comparative runtime exact subject where measured.",
+    "P8-S": "Diagnostic fix. Selected semantic candidate for Owner Review. Production integration unqualified."
+  },
+  "routed_13_suite_results": {
+    "P6-C": 1072,
+    "P7-S": 1072,
+    "P8-S": 1072,
+    "p8_suites_observed": 13
+  },
+  "isolated_development_results": {
+    "current_prompt": {
+      "n": 12,
+      "valid_raw_json": 12,
+      "valid_canonical_schema": 9,
+      "gold_eligible": 7,
+      "strict_gold_semantics": 3,
+      "grounded": 4,
+      "kernel_served": 4,
+      "phase7_unnamed_grounded": 0,
+      "prompt_tokens": {
+        "n": 12,
+        "p50": 916,
+        "p95": 938
+      },
+      "completion_tokens": {
+        "n": 12,
+        "p50": 75,
+        "p95": 114
+      },
+      "native_inference_ms": {
+        "n": 12,
+        "p50": 3962.79,
+        "p95": 5852.5
+      }
+    },
+    "named_dependency_prompt": {
+      "n": 12,
+      "valid_raw_json": 12,
+      "valid_canonical_schema": 9,
+      "gold_eligible": 7,
+      "strict_gold_semantics": 2,
+      "grounded": 3,
+      "kernel_served": 3,
+      "phase7_unnamed_grounded": 0,
+      "prompt_tokens": {
+        "n": 12,
+        "p50": 856,
+        "p95": 878
+      },
+      "completion_tokens": {
+        "n": 12,
+        "p50": 82,
+        "p95": 133
+      },
+      "native_inference_ms": {
+        "n": 12,
+        "p50": 4231.56,
+        "p95": 5981.16
+      }
+    }
+  },
+  "learning_split_counts": {
+    "train": 52,
+    "validation": 20,
+    "development": 59,
+    "quarantine": 45,
+    "reserve": 48
+  },
+  "verified_host_counts": {
+    "square_pyramid": 28,
+    "tetrahedron": 29,
+    "right_prism": 25,
+    "oblique_prism": 25,
+    "cube": 24,
+    "cuboid": 28,
+    "cylinder": 16,
+    "cone": 8,
+    "sphere": 12
+  },
+  "cross_compatibility": {
+    "historical_same_99": {
+      "P6-C": {
+        "kernel_served": 63,
+        "dc_equivalent": 62
+      },
+      "P7-S": {
+        "kernel_served": 66,
+        "dc_equivalent": 63
+      }
+    },
+    "ss2_cycle2_104": {
+      "total_cases": 104,
+      "ss2_kernel_served": 66,
+      "ss1_ss2_answer_agreement": 66,
+      "dc_attached": 63,
+      "dc_answer_equivalent": 63,
+      "scene3d_valid": 66,
+      "identical_scene_objects": 66,
+      "formation_continuity_valid": 66
+    },
+    "phase8_selected_104": {
+      "total_cases": 104,
+      "ss2_kernel_served": 66,
+      "ss1_ss2_answer_agreement": 66,
+      "dc_attached": 66,
+      "dc_answer_equivalent": 66,
+      "scene3d_valid": 66,
+      "identical_scene_objects": 66,
+      "formation_continuity_valid": 66
+    }
+  },
+  "runtime_abba_status": "PASS",
+  "runtime_load_status": "PASS",
+  "runtime_abba_pairs": [
+    {
+      "p6_http_p95_ms": 4786.05,
+      "p7_http_p95_ms": 3713.84,
+      "p7_over_p6_ratio": 0.776,
+      "same_served_flags": true,
+      "same_dc_count": true
+    },
+    {
+      "p6_http_p95_ms": 2979.58,
+      "p7_http_p95_ms": 3677.28,
+      "p7_over_p6_ratio": 1.2342,
+      "same_served_flags": true,
+      "same_dc_count": true
+    }
+  ],
+  "runtime_mixed_c4_by_slots": {
+    "1": {
+      "elapsed_s": 219.02453139699992,
+      "elapsed_all_ms": {
+        "n": 72,
+        "p50": 4556.664534999982,
+        "p95": 12432.435970000142
+      },
+      "inference_ms": {
+        "n": 54,
+        "p50": 3996.92,
+        "p95": 4493.67
+      },
+      "queue_ms": {
+        "n": 54,
+        "p50": 3860.302,
+        "p95": 8408.433
+      },
+      "token_output_quantiles": {
+        "n": 54,
+        "p50": 74,
+        "p95": 84
+      },
+      "slm_grounded_successes_per_min": 14.792863517772968,
+      "cpu_seconds_per_attempt": 12.061750833333333,
+      "slm_grounded_successes": 54,
+      "slm_attempts": 54
+    },
+    "2": {
+      "elapsed_s": 218.23980651800002,
+      "elapsed_all_ms": {
+        "n": 72,
+        "p50": 8566.520871999955,
+        "p95": 12638.006170999915
+      },
+      "inference_ms": {
+        "n": 54,
+        "p50": 7388.86,
+        "p95": 10475.16
+      },
+      "queue_ms": {
+        "n": 54,
+        "p50": 0.006,
+        "p95": 7909.681
+      },
+      "token_output_quantiles": {
+        "n": 54,
+        "p50": 74,
+        "p95": 84
+      },
+      "slm_grounded_successes_per_min": 14.846054217578178,
+      "cpu_seconds_per_attempt": 12.034570597222222,
+      "slm_grounded_successes": 54,
+      "slm_attempts": 54
+    }
+  },
+  "coverage": {
+    "entity": "Verified polyhedral parents and named auxiliary points, including midpoint and projection dependencies.",
+    "quantity": "Exact symbolic values within metric domain. No expansion to arbitrary radical or surface formula.",
+    "relation": "Phase 7 described relations and guarded scope. Anonymous curved identity and nested unnamed V10 lowering remain gaps."
+  },
+  "L6": "NOT_MEASURED",
+  "integrated_full_T3": "NOT_MEASURED",
+  "independent_H1": "NOT_MEASURED"
+}

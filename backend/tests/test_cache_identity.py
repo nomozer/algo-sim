@@ -49,7 +49,7 @@ KHOA = BACKEND / "cache_identity.lock.json"
 def _khoa() -> dict:
     assert KHOA.exists(), (
         "Thiếu `backend/cache_identity.lock.json`. Tạo bằng:\n"
-        "  cd backend && .venv/Scripts/python.exe scripts/lock_cache_identity.py")
+        "  cd backend && .venv/Scripts/python.exe scripts/lock_cache_identity.py --write")
     return json.loads(KHOA.read_text(encoding="utf-8"))
 
 
@@ -70,7 +70,7 @@ def test_khoa_gan_dung_CACHE_VERSION_voi_moi_truong_sinh():
         k.get("semantic_environment_hash") == nay, (
         "\n\nMÔI TRƯỜNG SINH NGỮ NGHĨA ĐÃ ĐỔI.\n"
         "Xem lại: envelope đã cache có còn đúng dưới bản mới không?\n"
-        "  · CÒN đúng  ⇒ chỉ chạy lại `scripts/lock_cache_identity.py`.\n"
+        "  · CÒN đúng  ⇒ chỉ chạy lại `scripts/lock_cache_identity.py --write`.\n"
         "  · KHÔNG còn ⇒ bump `CACHE_VERSION` (ba cổng, xem CLAUDE.md §3)\n"
         "                rồi mới chạy lại script.\n\n"
         f"  khoá:  version {k.get('cache_version')} · "
@@ -196,6 +196,36 @@ def test_TIEM_hop_dong_model_facing_doi_thi_van_tay_doi(monkeypatch):
     assert semantic_environment_hash() != truoc
 
 
+def test_TIEM_presentation_va_role_projection_doi_thi_van_tay_doi(monkeypatch):
+    """Đổi phiên bản bridge trình bày, chính sách trình bày bước dựng, hay bộ lọc vai trò F6 đều đổi vân tay."""
+    import app.runtime_identity as RI
+    import app.simulation.construction as C
+
+    base = semantic_environment_fingerprint()
+    base_hash = semantic_environment_hash()
+
+    monkeypatch.setattr(C, "SCENE3D_BRIDGE_VERSION", "construction-scene3d-bridge/999-tiem")
+    fp_bridge = semantic_environment_fingerprint()
+    assert fp_bridge["dynamic_construction_surface"] != base["dynamic_construction_surface"]
+    assert fp_bridge["presentation_surface"] != base["presentation_surface"]
+    assert semantic_environment_hash() != base_hash
+    monkeypatch.undo()
+
+    monkeypatch.setattr(C, "PRESENTATION_VALIDATOR_VERSION", "presentation-step-validator/999-tiem")
+    assert semantic_environment_fingerprint()["presentation_surface"] != base["presentation_surface"]
+    assert semantic_environment_hash() != base_hash
+    monkeypatch.undo()
+
+    monkeypatch.setattr(RI, "_presentation_surface_hash", lambda: "a" * 64)
+    assert semantic_environment_fingerprint()["presentation_surface"] != base["presentation_surface"]
+    assert semantic_environment_hash() != base_hash
+    monkeypatch.undo()
+
+    monkeypatch.setattr(RI, "_role_projection_surface_hash", lambda: "b" * 64)
+    assert semantic_environment_fingerprint()["role_projection_surface"] != base["role_projection_surface"]
+    assert semantic_environment_hash() != base_hash
+
+
 def test_TIEM_chi_bump_VERSION_ma_khong_lam_moi_khoa_thi_DO(monkeypatch):
     """Chiều ngược lại. Khoá không được thành ảnh chụp cũ mà test vẫn xanh:
     bump version rồi quên chạy script ⇒ cặp lệch ⇒ đỏ."""
@@ -233,3 +263,69 @@ def test_khoa_co_du_truong_de_LOI_NOI_DUOC_CAI_GI_DOI(ten):
     """Thông điệp chỉ in hai chuỗi hex bắt người đọc tự đi tìm, và họ sẽ bump
     cho xong. Khoá giữ từng thành phần để lời từ chối nêu đúng cái nào đổi."""
     assert ten in _khoa()
+
+
+def test_lock_cache_identity_cli_requires_explicit_write(tmp_path: Path):
+    """Bare calls, --help, unknown flags, --dry-run, and --verify must never create or overwrite a lock file."""
+    script = str(BACKEND / "scripts" / "lock_cache_identity.py")
+    sentinel_lock = tmp_path / "cache_identity.lock.json"
+    sentinel_text = '{"sentinel": true}\n'
+    sentinel_lock.write_text(sentinel_text, encoding="utf-8")
+
+    # 1. Read-only / invalid invocations targeting sentinel file (plus bare invocation with no args)
+    for argv, expected_rc in (
+        ([], 2),
+        (["--output", str(sentinel_lock)], 2),
+        (["--help"], 0),
+        (["--unknown-flag"], 2),
+        (["--unknown-flag", "--output", str(sentinel_lock)], 2),
+        (["--dry-run", "--output", str(sentinel_lock)], 0),
+        (["--verify", "--output", str(sentinel_lock)], 1),
+    ):
+        proc = subprocess.run(
+            [sys.executable, script, *argv],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            cwd=str(BACKEND),
+        )
+        assert proc.returncode == expected_rc, f"argv={argv}: {proc.stdout}\n{proc.stderr}"
+        assert sentinel_lock.read_text(encoding="utf-8") == sentinel_text
+
+    # 2. --write atomically writes valid lock JSON, and --verify passes afterwards
+    new_lock = tmp_path / "subdir" / "fresh.lock.json"
+    dry = subprocess.run(
+        [sys.executable, script, "--dry-run", "--output", str(new_lock)],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        cwd=str(BACKEND),
+    )
+    assert dry.returncode == 0, dry.stderr
+    assert not new_lock.exists()
+
+    written = subprocess.run(
+        [sys.executable, script, "--write", "--output", str(new_lock)],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        cwd=str(BACKEND),
+    )
+    assert written.returncode == 0, written.stdout + written.stderr
+    assert new_lock.is_file()
+    parsed = json.loads(new_lock.read_text(encoding="utf-8"))
+    assert parsed["cache_version"] == CACHE_VERSION
+    assert parsed["semantic_environment_hash"] == semantic_environment_hash()
+
+    verified = subprocess.run(
+        [sys.executable, script, "--verify", "--output", str(new_lock)],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        cwd=str(BACKEND),
+    )
+    assert verified.returncode == 0, verified.stdout + verified.stderr

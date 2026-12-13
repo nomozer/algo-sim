@@ -81,7 +81,15 @@ def test_renamed_and_trigonometric_forms(text):
     # (SA ⊂ (SAC), SA ⊥ (ABC)) — see test_perpendicular_planes_are_now_proven.
     "Cho hình chóp S.ABC có đáy là tam giác vuông tại B, SA vuông góc với đáy và SA = AB. Tính thể tích khối chóp S.ABC.",
 ])
-def test_unproven_or_varying_goals_are_refused(text):
+def test_unproven_or_varying_goals_are_refused(text, monkeypatch):
+    from app.ai.local_geometry_parser import clear_local_geometry_parser_cache
+
+    rd_on = _rd(text)
+    assert rd_on["status"] != "SERVED" or (
+        rd_on.get("answers", {}) == {} and (rd_on.get("scene_configuration") or {}).get("kind") == "SIMULATION_FIRST_ILLUSTRATIVE"
+    )
+    monkeypatch.setenv("AXO_SIMULATION_FIRST_MODE", "off")
+    clear_local_geometry_parser_cache()
     assert _rd(text)["status"] != "SERVED"
 
 
@@ -152,7 +160,15 @@ def test_side_and_renaming_give_the_same_angle(text):
     "Cho tứ diện ABCD. Gọi M là trung điểm của CD. Tính góc giữa hai đường thẳng AC và BM.",                       # not regular
     "Cho hình chóp tam giác đều S.ABC. Gọi M là trung điểm của BC. Tính góc giữa hai đường thẳng SA và BM.",        # lateral free
 ])
-def test_figures_that_are_not_regular_tetrahedra_are_not_treated_as_one(text):
+def test_figures_that_are_not_regular_tetrahedra_are_not_treated_as_one(text, monkeypatch):
+    from app.ai.local_geometry_parser import clear_local_geometry_parser_cache
+
+    rd_on = _rd(text)
+    assert rd_on["status"] != "SERVED" or (
+        rd_on.get("answers", {}) == {} and (rd_on.get("scene_configuration") or {}).get("kind") == "SIMULATION_FIRST_ILLUSTRATIVE"
+    )
+    monkeypatch.setenv("AXO_SIMULATION_FIRST_MODE", "off")
+    clear_local_geometry_parser_cache()
     assert _rd(text)["status"] != "SERVED"
 
 

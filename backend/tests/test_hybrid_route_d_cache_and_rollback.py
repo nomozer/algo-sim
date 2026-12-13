@@ -25,9 +25,9 @@ LOOPBACK = ("127.0.0.1", 50124)
 LLM_ONLY_SENTINEL = {"status": "ok", "simulation_id": "llm-only-sentinel", "marker": "LLM_ONLY"}
 
 
-def _post(text, client=LOOPBACK):
+def _post(text, client=LOOPBACK, role=None):
     from tests.route_client import route_client
-    return route_client(app, client=client).post("/api/analyze", json={"input": {"type": "text", "content": text}})
+    return route_client(app, role=role, client=client).post("/api/analyze", json={"input": {"type": "text", "content": text}})
 
 
 def _write(path, *payloads):
@@ -75,7 +75,9 @@ def test_served_result_is_cached_and_a_repeat_is_a_hit_without_re_execution(env,
     assert first.status_code == second.status_code == 200
     assert first.headers["x-algosim-cache"] == "miss" and second.headers["x-algosim-cache"] == "hit"
     assert second.json() == first.json() and first.json()["route_d"]["status"] == "SERVED"
-    assert second.headers["cache-control"] == "no-store"                 # server cache only, never HTTP caches
+    cc = second.headers["cache-control"].lower()
+    assert "no-store" in cc and "private" in cc                         # server cache only, never shared HTTP caches
+    assert "cookie" in (second.headers.get("vary") or "").lower()
     assert len(runs) == 1
 
 
@@ -93,15 +95,24 @@ def test_route_d_rows_never_reuse_the_llm_only_key_or_policy(env):
 
 
 def test_a_changed_recorded_extraction_for_the_same_text_misses(env, monkeypatch):
+    from app.accounts.policy import Role
+
     raw, path = env
     runs = _count_route_runs(monkeypatch)
-    _post(raw["problem_text"])
+    _post(raw["problem_text"], role=Role.TEACHER)
     changed = deepcopy(raw)
     changed["math_goals"][0]["goal_id"] = "q2"                            # same source, different recorded extraction
     _write(path, changed)
-    r = _post(raw["problem_text"])
+    r = _post(raw["problem_text"], role=Role.TEACHER)
     assert r.headers["x-algosim-cache"] == "miss" and len(runs) == 2
     assert "q2" in r.json()["route_d"]["answer_exact"]
+
+    # Student hitting the same warm cache receives F6 projection with zero answer leakage.
+    rs = _post(raw["problem_text"], role=Role.STUDENT)
+    assert rs.status_code == 200 and rs.headers["x-algosim-cache"] == "hit" and len(runs) == 2
+    sb = rs.json()
+    assert sb["audience"] == "student"
+    assert "answer_exact" not in sb["route_d"] and "answers" not in sb["route_d"]
 
 
 def test_a_changed_route_surface_misses(env, monkeypatch):
@@ -139,6 +150,43 @@ def test_refusals_are_never_cached(env):
     key = H.prepare_staging_replay(raw["problem_text"], str(path)).cache_key
     with SessionLocal() as s:
         assert s.query(SimulationCache).filter_by(key=key).count() == 0
+
+
+def test_a_stale_plane_diagnostic_is_never_reused(env, monkeypatch):
+    from types import SimpleNamespace
+
+    from app.ai.adaptive_input_router import route_text_input
+    from tests.geometry.test_compositional_semantics_goals import B4
+
+    text = f"{B4}. Gọi M là trung điểm của SA. Xác định thiết diện của hình chóp bởi mặt phẳng (P)."
+    key = _cache_key(text)
+    _purge(text)
+    stale = {"route_d": {"status": "REFUSED", "local_diagnostics": {"root_cause": "UNSUPPORTED_DEDUCTION"}}}
+    with SessionLocal() as session:
+        session.add(SimulationCache(key=key, problem_text=text, simulation_id="obsolete",
+                                    envelope_json=json.dumps(stale), dsl_version=main_module.DSL_VERSION,
+                                    policy_version=main_module.ROUTE_D_CACHE_POLICY))
+        session.commit()
+    calls = []
+
+    def run():
+        calls.append(1)
+        result = route_text_input(text, allow_live_ai=False)
+        return H.HybridOfflineResult(result.response, result.receipt)
+
+    try:
+        monkeypatch.setattr(H, "prepare_staging_replay", lambda *_: SimpleNamespace(cache_key=key, run=run))
+        for _ in range(2):
+            response = _post(text)
+            assert response.status_code == 200
+            assert response.headers["x-algosim-cache"] == "none"
+            assert response.json()["route_d"]["local_diagnostics"]["root_cause"] == "UNRESOLVED_REFERENCE"
+        assert len(calls) == 2
+        with SessionLocal() as session:
+            row = session.query(SimulationCache).filter_by(key=key).one()
+            assert json.loads(row.envelope_json) == stale and row.hit_count == 0
+    finally:
+        _purge(text)
 
 
 @pytest.mark.parametrize("stored", ["not json", json.dumps({"route_d": {"status": "REFUSED"}}), json.dumps([1])])

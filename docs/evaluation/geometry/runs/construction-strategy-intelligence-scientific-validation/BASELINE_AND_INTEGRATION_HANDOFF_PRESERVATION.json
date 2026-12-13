@@ -1,0 +1,62 @@
+{
+  "schema": "csisv-baseline-and-handoff-preservation/1",
+  "generated_at_utc": "2026-12-06T02:03:43.312222+00:00",
+  "run_id": "construction-strategy-intelligence-scientific-validation",
+  "worktree_logical": ".superpowers/worktrees/geometry-model2-development",
+  "branch": "feat/geometry-model2-development",
+  "campaign_start_head": "864cbe26d239cb1a28383db89bc6359f90284b04",
+  "immutable_baselines": {
+    "integration_preflight_handoff": {
+      "commit": "864cbe26d239cb1a28383db89bc6359f90284b04",
+      "reachable": true,
+      "sha256sums": {
+        "present": true,
+        "ok": 8,
+        "total": 8,
+        "bad": []
+      },
+      "preserved_for_independent_owner_integration": true
+    },
+    "circ_dev_baseline": {
+      "commit": "fc9a4bf66211437ebc23011ffb1b673ae6703a6b",
+      "reachable": true
+    },
+    "circ_locked_product_source": {
+      "commit": "3e84e1cdf55e6c88dcf262e9334fbe98d5ce46a6",
+      "reachable": true,
+      "circ_candidate_lock_sha256": "964c9decfea93f233b903b5e38b08a5f691a7539c3f28dc516abe75717b6df96"
+    },
+    "sbrc_baseline": {
+      "commit": "7c92106e84c98a58e3b75e0b01f0630712ea2620",
+      "reachable": true
+    }
+  },
+  "product_invariants": {
+    "DEFAULT_SEARCH_ENGINE": "optimized",
+    "DEFAULT_MODEL2_POLICY_PROFILE": "v5_shipped",
+    "CACHE_VERSION": "166",
+    "semantic_environment_hash": "e47b13a2da5acda475f5abbfe8fb825956b01614997d909098d4d965423f6521",
+    "operator_contract_hash_v2": "be5d09cbf387319c",
+    "ALLOW_LIVE_AI": "0",
+    "rel98_artifact_logical_path": "app/simulation/construction/policy_artifacts/axo-construction-policy-unified-rel98-candidate.json",
+    "rel98_artifact_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+    "rel98_checksum_matches_expected": true
+  },
+  "cross_session_non_interference": {
+    "main_worktree_logical": ".",
+    "main_head": "9d8dfa04ad608b0ad521978d36d22eaeb785be88",
+    "main_dirty_paths_untouched_count": 67,
+    "ss1_worktree_logical": ".superpowers/worktrees/model1-development-optimization",
+    "ss1_head_observed": "c1151b4d70a81411ca4c7af2d6bf0502d0f1c43f",
+    "ss1_touched_or_modified": false,
+    "ss1_phase9_processes_untouched": true,
+    "shared_ai_frontend_main_touched": false,
+    "candidate_167_created": false
+  },
+  "storage_readiness": {
+    "drive": "D:",
+    "free_gib": 15.66,
+    "minimum_policy_gib": 10.0,
+    "policy_met": true
+  }
+}

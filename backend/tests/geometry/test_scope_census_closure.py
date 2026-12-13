@@ -46,6 +46,9 @@ INVENTORY = {**INVENTORY, 'fields': {**INVENTORY['fields'], **_EXT_DAVC}}
 _EXT_SRGSIR = json.loads((RUNS / 'student-ready-geometry-simulation-input-reliability/schema-census-extension.json').read_text(encoding='utf-8'))['fields']
 assert not set(_EXT_SRGSIR) & set(INVENTORY['fields'])
 INVENTORY = {**INVENTORY, 'fields': {**INVENTORY['fields'], **_EXT_SRGSIR}}
+_EXT_GDC = json.loads((RUNS / 'goal-driven-construction-final-qualification/schema-census-extension.json').read_text(encoding='utf-8'))['fields']
+assert not set(_EXT_GDC) & set(INVENTORY['fields'])
+INVENTORY = {**INVENTORY, 'fields': {**INVENTORY['fields'], **_EXT_GDC}}
 SUP = json.loads((RUN / 'inputs/recovery-supplementary.json').read_text(encoding='utf-8'))['control']
 A3DEV = {c['case_id']: c for c in json.loads((RUNS / 'typedfact-next-adapter3-simulation/corpus-dev.json').read_text(encoding='utf-8'))['cases']}
 SIM = {c['case_id']: c for c in json.loads((RUNS / 'simulation-coverage-visual-validation/corpus-dev.json').read_text(encoding='utf-8'))['cases']}

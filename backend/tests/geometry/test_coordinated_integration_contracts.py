@@ -121,5 +121,24 @@ def test_p4_hybrid_offline_typed_fact_next_v2_attaches_plans_and_radical_agreeme
     )
     assert on_res.response["route_d"]["status"] == "SERVED"
     assert on_res.response["route_d"]["answers"] == off_res.response["route_d"]["answers"]
-    assert len(on_res.response["envelope"].get("alternative_plans") or []) >= 2
-    assert on_res.response["envelope"]["dynamic_construction"]["answers"] == on_res.response["route_d"]["answers"]
+    plans = on_res.response["envelope"].get("alternative_plans") or []
+    dc = on_res.response["envelope"]["dynamic_construction"]
+    assert len(plans) == 1
+    assert int(dc.get("raw_plans_count") or 0) >= 2
+    assert int(dc.get("deduplicated_isomorphic_count") or 0) >= 1
+    assert dc["answers"] == on_res.response["route_d"]["answers"]
+
+    skew_text = (
+        "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh a, "
+        "SA vuông góc với đáy và SA = a. Tính khoảng cách giữa hai đường thẳng SA và BC."
+    )
+    skew_lp = parse_geometry_problem_locally(skew_text)
+    assert skew_lp.status == "LOCAL_PARSE_COMPLETE" and skew_lp.payload is not None
+    skew_res = run_hybrid_offline(
+        skew_lp.payload["problem_text"],
+        ReplayExtractor({skew_lp.payload["problem_text"]: skew_lp.payload}),
+        policy=hybrid_offline_policy({"HYBRID_ROUTE_D_PREVIEW": "1"}),
+    )
+    assert skew_res.response["route_d"]["status"] == "SERVED"
+    assert len(skew_res.response["envelope"].get("alternative_plans") or []) >= 2
+    assert skew_res.response["envelope"]["dynamic_construction"]["answers"] == skew_res.response["route_d"]["answers"]

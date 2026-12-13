@@ -1,0 +1,84 @@
+{
+  "schema_version": "amocl-reuse-and-arithmetic-profiling/1",
+  "generated_at_utc": "2026-12-04T04:23:08.389210+00:00",
+  "agci_all_240_reuse_comparison": {
+    "reuse_off": {
+      "cases": 240,
+      "total_wall_s": 16.576,
+      "wall_mean_ms": 57.767,
+      "wall_p95_ms": 261.206,
+      "rss_before_mib": 0.0,
+      "rss_after_mib": 0.0,
+      "phase_totals_ms": {
+        "candidate_gen_ms": 2111.94,
+        "canonical_sig_ms": 315.2,
+        "duplicate_detect_ms": 5.64,
+        "exact_verify_ms": 4288.89,
+        "goal_match_ms": 1758.56,
+        "graph_compile_ms": 235.68,
+        "operator_exec_ms": 1979.58,
+        "policy_feature_ms": 0.0,
+        "policy_gate_ms": 0.0,
+        "policy_score_ms": 0.0
+      },
+      "verification_cache_hits": 0,
+      "verification_cache_misses": 0,
+      "verification_cache_hit_rate": 0.0,
+      "uncached_l0_l4_checked": 410,
+      "uncached_l0_l4_passed": 410
+    },
+    "reuse_on": {
+      "cases": 240,
+      "total_wall_s": 14.618,
+      "wall_mean_ms": 50.306,
+      "wall_p95_ms": 223.817,
+      "rss_before_mib": 0.0,
+      "rss_after_mib": 0.0,
+      "phase_totals_ms": {
+        "candidate_gen_ms": 2058.46,
+        "canonical_sig_ms": 282.85,
+        "duplicate_detect_ms": 5.3,
+        "exact_verify_ms": 2915.04,
+        "goal_match_ms": 1646.35,
+        "graph_compile_ms": 205.65,
+        "operator_exec_ms": 2008.42,
+        "policy_feature_ms": 0.0,
+        "policy_gate_ms": 0.0,
+        "policy_score_ms": 0.0
+      },
+      "verification_cache_hits": 1870,
+      "verification_cache_misses": 1140,
+      "verification_cache_hit_rate": 0.6213,
+      "uncached_l0_l4_checked": 410,
+      "uncached_l0_l4_passed": 410
+    }
+  },
+  "reuse_off_vs_on_parity_mismatches": [],
+  "exact_verify_ms_speedup_ratio": 1.471,
+  "radical_extract_square_parts_benchmark": [
+    {
+      "case": "perfect_square_large",
+      "succeeded": true,
+      "elapsed_ms": 0.0068,
+      "result": "(100000000, 1)"
+    },
+    {
+      "case": "reducible_square_times3",
+      "succeeded": true,
+      "elapsed_ms": 0.0072,
+      "result": "(10000000, 3)"
+    },
+    {
+      "case": "medium_mixed",
+      "succeeded": true,
+      "elapsed_ms": 0.0087,
+      "result": "(144, 7)"
+    },
+    {
+      "case": "giant_non_square_10e25",
+      "succeeded": false,
+      "elapsed_ms": 0.7701,
+      "result": "c\u0103n th\u1ee9c 10000000000000000000000007 v\u01b0\u1ee3t tr\u1ea7n 1000000000000"
+    }
+  ]
+}

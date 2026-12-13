@@ -1,0 +1,1251 @@
+{
+  "schema": "model1-phase8-dataset-and-learning/1",
+  "dataset_manifest": {
+    "schema_version": "model1-phase8-learning-data/1",
+    "source_subject": "170251f706c3f7c9831a54eeb00ee02ab493977a",
+    "generator_sha256": "97930bb8a8471a9332dd1b4fe261c8b9553f8527a6d798463ab958b720079350",
+    "generator": "tools/generate_learning_data.py",
+    "storage_manifest_revision": 7,
+    "artifact_relative_to_storage_root": "research/SS1/learned-semantics-20261205/verified-learning-data",
+    "artifacts": {
+      "learning_data_candidates.jsonl": {
+        "sha256": "7b8a8add34bd17bd8b4ff5b7f9084eb36f22470ae3845af329ae4a1e089a661e",
+        "size": 668806
+      },
+      "learning_data_train.jsonl": {
+        "sha256": "bb562a85b395ca637338b7e0db6ca5d223809febf1bf3067c1337fe52d6cd961",
+        "size": 152603
+      },
+      "learning_data_validation.jsonl": {
+        "sha256": "885bee23d368ffc99f3627a894e571b396ee91f0b92924c27fb2e2b0d5518005",
+        "size": 59753
+      }
+    },
+    "splits": {
+      "square_pyramid/volume": "train",
+      "square_pyramid/side_face_area": "train",
+      "square_pyramid/midpoint_distance": "train",
+      "square_pyramid/area_volume": "validation",
+      "square_pyramid/midpoint_triangle": "development",
+      "square_pyramid/nested_midpoint_triangle": "development",
+      "square_pyramid/midpoint_construction": "reserve",
+      "square_pyramid/intersection_line": "reserve",
+      "tetrahedron/volume": "train",
+      "tetrahedron/side_face_area": "train",
+      "tetrahedron/midpoint_distance": "train",
+      "tetrahedron/area_volume": "validation",
+      "tetrahedron/midpoint_triangle": "development",
+      "tetrahedron/nested_midpoint_triangle": "development",
+      "tetrahedron/midpoint_construction": "reserve",
+      "tetrahedron/intersection_line": "reserve",
+      "right_prism/volume": "train",
+      "right_prism/midpoint_distance": "train",
+      "right_prism/area_volume": "validation",
+      "right_prism/midpoint_triangle": "development",
+      "right_prism/nested_midpoint_triangle": "development",
+      "right_prism/midpoint_construction": "reserve",
+      "right_prism/intersection_line": "reserve",
+      "oblique_prism/volume": "train",
+      "oblique_prism/side_face_area": "train",
+      "oblique_prism/area_volume": "validation",
+      "oblique_prism/midpoint_triangle": "development",
+      "oblique_prism/nested_midpoint_triangle": "development",
+      "oblique_prism/midpoint_construction": "reserve",
+      "oblique_prism/intersection_line": "reserve",
+      "cube/side_face_area": "train",
+      "cube/midpoint_distance": "train",
+      "cube/area_volume": "validation",
+      "cube/midpoint_triangle": "development",
+      "cube/nested_midpoint_triangle": "development",
+      "cube/midpoint_construction": "reserve",
+      "cube/intersection_line": "reserve",
+      "cuboid/volume": "train",
+      "cuboid/side_face_area": "train",
+      "cuboid/midpoint_distance": "train",
+      "cuboid/area_volume": "validation",
+      "cuboid/midpoint_triangle": "development",
+      "cuboid/nested_midpoint_triangle": "development",
+      "cuboid/midpoint_construction": "reserve",
+      "cuboid/intersection_line": "reserve",
+      "cylinder/volume": "train",
+      "cylinder/area": "train",
+      "cylinder/volume+area": "validation",
+      "cylinder/lateral_area": "reserve",
+      "cone/volume": "train",
+      "cone/area": "train",
+      "cone/volume+area": "validation",
+      "cone/lateral_area": "reserve",
+      "sphere/volume": "train",
+      "sphere/area": "train",
+      "sphere/volume+area": "validation"
+    },
+    "candidates": 224,
+    "verified": 195,
+    "dispositions": {
+      "train": 52,
+      "validation": 20,
+      "development": 59,
+      "quarantine": 45,
+      "reserve": 48
+    },
+    "hosts": {
+      "square_pyramid": 28,
+      "tetrahedron": 29,
+      "right_prism": 25,
+      "oblique_prism": 25,
+      "cube": 24,
+      "cuboid": 28,
+      "cylinder": 16,
+      "cone": 8,
+      "sphere": 12
+    },
+    "verification_codes": {
+      "AUXILIARY_RULE_MISMATCH": 21,
+      "EXACT_DOMAIN_EXCEEDED": 8
+    },
+    "compact_rejections": {
+      "LOWERING:UNGROUNDED_VALUE": 12,
+      "UNSUPPORTED_SOLID_TYPE:cylinder": 12,
+      "UNSUPPORTED_SOLID_TYPE:cone": 4,
+      "UNSUPPORTED_SOLID_TYPE:sphere": 12
+    },
+    "eligible_groups": {
+      "train": [
+        "cuboid/midpoint_distance",
+        "cuboid/side_face_area",
+        "cuboid/volume",
+        "oblique_prism/side_face_area",
+        "oblique_prism/volume",
+        "right_prism/midpoint_distance",
+        "right_prism/volume",
+        "square_pyramid/midpoint_distance",
+        "square_pyramid/side_face_area",
+        "square_pyramid/volume",
+        "tetrahedron/midpoint_distance",
+        "tetrahedron/side_face_area",
+        "tetrahedron/volume"
+      ],
+      "validation": [
+        "cuboid/area_volume",
+        "oblique_prism/area_volume",
+        "right_prism/area_volume",
+        "square_pyramid/area_volume",
+        "tetrahedron/area_volume"
+      ]
+    },
+    "synthetic_augmentation": 224,
+    "observed_model_failures_in_this_dataset": 0,
+    "protected_corpora_opened": false,
+    "protected_structural_overlap": "NOT_MEASURED",
+    "public_and_legacy_exclusion_sources": {
+      "docs/evaluation/geometry/runs/local-native-default-adoption/LOCAL_UNDERSTANDING_ACCEPTANCE_MANIFEST.json": {
+        "kind": "public_ss1_exclusion_only",
+        "records": 144,
+        "sha256": "7960dfbb62ce6ad82dd629627bd27eddbc1808a95717d933577d368978b56386"
+      },
+      "docs/evaluation/geometry/runs/local-first-cutover-completion/LOCAL_FIRST_ACCEPTANCE_MANIFEST.json": {
+        "kind": "public_ss1_exclusion_only",
+        "records": 105,
+        "sha256": "348133907893d0a0b37697e764eb51360362045c11ba26265f1347d94deca196"
+      },
+      "docs/evaluation/geometry/runs/local-first-cutover-acceptance/inputs/prospective_manifest.json": {
+        "kind": "public_ss1_exclusion_only",
+        "records": 0,
+        "sha256": "cff637afd2f37040a6112cb988746dffdb6e86e229cadebfb228ab15fce47260"
+      },
+      "docs/evaluation/geometry/runs/local-first-cutover-acceptance/inputs/postfix_confirmation_manifest.json": {
+        "kind": "public_ss1_exclusion_only",
+        "records": 0,
+        "sha256": "134ad88a78427fe550148c82adc9931fc70933826fc39548eb7732f30e3cfba5"
+      },
+      "docs/evaluation/geometry/runs/local-native-finalization-learned-policy-adoption/PROSPECTIVE_24_MODEL1_CASES.json": {
+        "kind": "public_ss1_exclusion_only",
+        "records": 28,
+        "sha256": "56ded296743b9a7497423b25e8fc2fdbbfacdc9979c1ba7ec8544a7bba8d1d88"
+      },
+      "docs/evaluation/geometry/runs/local-native-finalization-learned-policy-adoption/PROSPECTIVE_75_CONSTRUCTION_BENCHMARK.json": {
+        "kind": "public_ss1_exclusion_only",
+        "records": 75,
+        "sha256": "1ceaf11feb1da08c6933b1d3d74b141626c068ef893fa6128b989a2cb825791b"
+      },
+      "docs/evaluation/geometry/runs/axo-hybrid-local-ai-replacement-vietnamese-nlu-offline-cutover/SLM_V9_UNSEEN_MANIFEST.json": {
+        "kind": "public_ss1_exclusion_only",
+        "records": 150,
+        "sha256": "4a2a81614897390eb539b576f3653bd29a91b5c6e286518e253c9aa88918726c"
+      },
+      "docs/evaluation/geometry/runs/model1-intelligence-learning-runtime-optimization/inputs/model1_gen_invariance_holdout.json": {
+        "kind": "public_ss1_exclusion_only",
+        "records": 114,
+        "sha256": "16981656ab240c639be7b4cc8d5eb5d97ebfbb1fddced0bef8b673b706d28afb"
+      },
+      "docs/evaluation/geometry/runs/model1-generalization-corrective-runtime-optimization/inputs/model1_fresh_generalization_holdout.json": {
+        "kind": "public_ss1_exclusion_only",
+        "records": 128,
+        "sha256": "5a5f8c0a18570d1640db25214fcabcc2e6ec785ce486aca05e7f059ac2a832f5"
+      },
+      "docs/evaluation/geometry/runs/semantic-grounding-adaptive-construction/inputs/ip3_manifest.json": {
+        "kind": "public_ss1_exclusion_only",
+        "records": 0,
+        "sha256": "e135701221885cf166a7f12de8a3a442a4ef683bba8c842342b85ade4e747eab"
+      },
+      "docs/evaluation/geometry/runs/production-runtime-default-cutover/inputs/ip3_gold_typed_facts_41.json": {
+        "kind": "public_ss1_exclusion_only",
+        "records": 0,
+        "sha256": "dd73642d8cffdc3ffc32c5938adce7ccfab003beefecbe72f4cafc278d38dd8a"
+      },
+      "docs/evaluation/geometry/runs/deterministic-geometry-language-closure-slm-finetuning/SLM_V7_HOLDOUT_MANIFEST.json": {
+        "kind": "public_ss1_exclusion_only",
+        "records": 112,
+        "sha256": "2f216d448b3139740041deaf880915ecd9879ec0daba5d19cc0ed757ebe5ecf6"
+      },
+      "docs/evaluation/geometry/runs/specialized-geometry-extraction-slm-optimization/SLM_NEW_HOLDOUT_MANIFEST.json": {
+        "kind": "public_ss1_exclusion_only",
+        "records": 48,
+        "sha256": "a444b713b441eada02261fb8b227c430330b56f44fca9e3f94c9d881adcf84fd"
+      },
+      "docs/evaluation/geometry/runs/student-ready-geometry-simulation-input-reliability/frozen_unseen_vmmu20_manifest.json": {
+        "kind": "public_ss1_exclusion_only",
+        "records": 0,
+        "sha256": "fbd48620302bf7d89d5358414e87b16530c6c9e313367c1502d05342249fe32c"
+      },
+      "docs/evaluation/geometry/runs/production-runtime-default-cutover/TARGETED_LIVE_ACCEPTANCE_MANIFEST.json": {
+        "kind": "public_ss1_exclusion_only",
+        "records": 80,
+        "sha256": "95b1f6634793580642e4a767b2a1b6129b901f2dc4932446d188e5eb936d5c08"
+      },
+      "docs/evaluation/geometry/runs/axo-hybrid-local-only-3d-simulation-live-acceptance-cutover/LIVE_SIMULATION_ACCEPTANCE_MANIFEST.json": {
+        "kind": "public_ss1_exclusion_only",
+        "records": 0,
+        "sha256": "68f2f537c3b5c079a18302523a45f15e60ca9f4d40f27c3c5776c0b58cd37f84"
+      },
+      "docs/evaluation/geometry/runs/goal-directed-function-composition/corpus-holdout.json": {
+        "kind": "public_ss1_exclusion_only",
+        "records": 24,
+        "sha256": "b3f423b3e9eeb1722420c0b531285bd31fe7663e5c37fd96f1d91371932dddfb"
+      },
+      "docs/evaluation/geometry/runs/axo-final-educational-viewer-readiness/wording-holdout.json": {
+        "kind": "public_ss1_exclusion_only",
+        "records": 0,
+        "sha256": "614d3e04a44f3ac6b9d0bc74f8b3bd6007712492854a82dfbc262e8c6622df92"
+      },
+      "docs/evaluation/geometry/runs/hybrid-semantic-grounding-reliability/unseen/authored.json": {
+        "kind": "public_ss1_exclusion_only",
+        "records": 40,
+        "sha256": "71642da5ee2d89825056e3088726f81d6f17cad0f2deeab6a853c3d45edd2af8"
+      },
+      "docs/evaluation/geometry/runs/hybrid-semantic-grounding-reliability/unseen/cases.json": {
+        "kind": "public_ss1_exclusion_only",
+        "records": 41,
+        "sha256": "fffd5b974ba669f4c487b34b812589140e0a71e6921a23fb69b03dd5b8e708aa"
+      },
+      "docs/evaluation/geometry/runs/model1-geometry-knowledge-expansion-adaptive-learning-optimization/inputs/model1_phase3_capability_holdout.json": {
+        "kind": "public_ss1_exclusion_only",
+        "records": 166,
+        "sha256": "eb2e6ac826f26aab2850bb11d1e79c60137ea8867129031cf6ae5c91839a3f8b"
+      },
+      "docs/evaluation/geometry/runs/model1-capability-sync/inputs/internal-holdout.json": {
+        "kind": "public_ss1_exclusion_only",
+        "records": 8,
+        "sha256": "ce92133596ec3110edb67f80ede6e1d9229a0c70eeda5f20dfd8f4d512bc6e8f"
+      },
+      "docs/evaluation/geometry/runs/model1-construction-semantics/inputs/internal-holdout.json": {
+        "kind": "public_ss1_exclusion_only",
+        "records": 22,
+        "sha256": "d1bac319fa81cc526cf6bc2c527b759ea6b3b1e67d4ce0d6d8f36107a1852992"
+      },
+      "docs/evaluation/geometry/runs/model1-compositional-semantics/inputs/internal-holdout.json": {
+        "kind": "public_ss1_exclusion_only",
+        "records": 28,
+        "sha256": "568f8fdc0e12dc3c50568705fb5f8609706187acfc26ec313c64a1ebc1ef19b5"
+      },
+      "training/datasets_v9/train_v9.jsonl": {
+        "kind": "legacy_exclusion_only",
+        "records": 474,
+        "sha256": "4432a5c7bb470750df84c5d8eaa1cde9212849e1cd0f354af8954aa05a882342"
+      },
+      "training/datasets_v9/val_v9.jsonl": {
+        "kind": "legacy_exclusion_only",
+        "records": 126,
+        "sha256": "86e25ae9561ff878fe2a453ed40d4f80f5721e742935c6e7534170710bdc42e8"
+      },
+      "training/datasets_v10/train_v10.jsonl": {
+        "kind": "legacy_exclusion_only",
+        "records": 325,
+        "sha256": "7a75231342419e46a1ba0f400a1362dc53da336a34e2574a0241bfb494107341"
+      },
+      "training/datasets_v10/val_v10.jsonl": {
+        "kind": "legacy_exclusion_only",
+        "records": 83,
+        "sha256": "9d06f7d675983f1e061726a1b4da323bfcf93e11643c0cffe0c0640fa580ab77"
+      },
+      "training/datasets_v11/train_v11.jsonl": {
+        "kind": "legacy_exclusion_only",
+        "records": 345,
+        "sha256": "440918f7738d7e19d2e91bcc7b61013ee4fc2e5b1bce2826096eeaf4147f14ee"
+      },
+      "training/datasets_v11/val_v11.jsonl": {
+        "kind": "legacy_exclusion_only",
+        "records": 89,
+        "sha256": "ae8250c0c79561a1782baa0215077eb9a2cb0501c9ae844769408712f7bf4560"
+      }
+    },
+    "verified_structural_groups": 51,
+    "generated_structural_groups": 56,
+    "verified_target_witness_counts": {
+      "described_triangle": 24,
+      "midpoint": 24,
+      "construct_intersection_line": 24,
+      "nested_midpoint_triangle": 3
+    }
+  },
+  "dataset_manifest_receipt": {
+    "path": "research/SS1/learned-semantics-20261205/qualification/learning-data-manifest.json",
+    "sha256": "a1e175368afe31dd189c7ea413770db7c82ff6d4241f9701276d6e9aa0df5815",
+    "bytes": 12532
+  },
+  "trial": {
+    "status": "PASS",
+    "protocol": {
+      "training_hypothesis": "Improve verified, representable polyhedral premises and named goals with one bounded LoRA epoch. Unnamed operands stay outside tuple V10.",
+      "fresh_holdout_sha256": "2862b540c3bc75d99f1403f07b7b6bb631d2f84feb6c9041fd62f1b4f0fca788",
+      "fresh_excluded_groups": [
+        "cuboid/volume",
+        "oblique_prism/volume",
+        "right_prism/midpoint_distance",
+        "square_pyramid/volume",
+        "tetrahedron/volume"
+      ],
+      "rejected": {
+        "train": 20,
+        "validation": 0
+      },
+      "groups": {
+        "train": [
+          "cuboid/midpoint_distance",
+          "cuboid/side_face_area",
+          "oblique_prism/side_face_area",
+          "right_prism/volume",
+          "square_pyramid/midpoint_distance",
+          "square_pyramid/side_face_area",
+          "tetrahedron/midpoint_distance",
+          "tetrahedron/side_face_area"
+        ],
+        "validation": [
+          "cuboid/area_volume",
+          "oblique_prism/area_volume",
+          "right_prism/area_volume",
+          "square_pyramid/area_volume",
+          "tetrahedron/area_volume"
+        ]
+      },
+      "rows": {
+        "train": 32,
+        "validation": 20
+      },
+      "split_sha256": {
+        "train": "891cc64edff7c6cadb20f683e65bfe80706714bf4f1420115214b926de92b42d",
+        "validation": "885bee23d368ffc99f3627a894e571b396ee91f0b92924c27fb2e2b0d5518005"
+      },
+      "include_legacy_replay": false,
+      "training_config": {
+        "epochs": 1,
+        "lr": 5e-05,
+        "grad_accum": 4,
+        "max_seq_len": 1152
+      },
+      "decision_rule": "AxoV10-R must show a reproducible validation deficit on verified representable labels. Selection needs source grounding, exact oracle, held-out semantic improvement and independent regression retention."
+    },
+    "preflight": {
+      "parent_hf_sha256": "e4e53a0b25f43a2e5440764b6d1b1a4a2cdfa6a04c3159182a4e3c5dc3787819",
+      "train_sha256": "891cc64edff7c6cadb20f683e65bfe80706714bf4f1420115214b926de92b42d",
+      "validation_sha256": "885bee23d368ffc99f3627a894e571b396ee91f0b92924c27fb2e2b0d5518005",
+      "maximum_tokens_seen": 1099,
+      "samples": 52,
+      "gpu": "NVIDIA GeForce GTX 1650",
+      "cuda_memory_bytes": [
+        3456892928,
+        4294639616
+      ],
+      "selection": "Fresh LoRA on preserved AxoV10-R merged HF parent. This is continued learning, not exact resume."
+    },
+    "original_display_validation": {
+      "model": "qwen3-0.6b-axo-v10r-q4_k_m",
+      "model_sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844",
+      "scope": "VALIDATION_USED_FOR_SELECTION",
+      "validation_sha256": "885bee23d368ffc99f3627a894e571b396ee91f0b92924c27fb2e2b0d5518005",
+      "strict": 15,
+      "rows": [
+        {
+          "case_id": "P8L-square_pyramid-area_volume-1",
+          "group": "square_pyramid/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": true,
+          "strict": true,
+          "inference_ms": 3988.54,
+          "tokens_out": 80
+        },
+        {
+          "case_id": "P8L-square_pyramid-area_volume-2",
+          "group": "square_pyramid/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": true,
+          "strict": true,
+          "inference_ms": 3661.14,
+          "tokens_out": 71
+        },
+        {
+          "case_id": "P8L-square_pyramid-area_volume-3",
+          "group": "square_pyramid/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": false,
+          "strict": false,
+          "inference_ms": 3661.33,
+          "tokens_out": 80
+        },
+        {
+          "case_id": "P8L-square_pyramid-area_volume-4",
+          "group": "square_pyramid/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": true,
+          "strict": true,
+          "inference_ms": 3711.21,
+          "tokens_out": 79
+        },
+        {
+          "case_id": "P8L-tetrahedron-area_volume-1",
+          "group": "tetrahedron/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": true,
+          "strict": true,
+          "inference_ms": 4182.94,
+          "tokens_out": 95
+        },
+        {
+          "case_id": "P8L-tetrahedron-area_volume-2",
+          "group": "tetrahedron/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": true,
+          "strict": true,
+          "inference_ms": 4283.76,
+          "tokens_out": 102
+        },
+        {
+          "case_id": "P8L-tetrahedron-area_volume-3",
+          "group": "tetrahedron/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": false,
+          "strict": false,
+          "inference_ms": 4131.55,
+          "tokens_out": 97
+        },
+        {
+          "case_id": "P8L-tetrahedron-area_volume-4",
+          "group": "tetrahedron/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": true,
+          "strict": true,
+          "inference_ms": 4082.8,
+          "tokens_out": 94
+        },
+        {
+          "case_id": "P8L-right_prism-area_volume-1",
+          "group": "right_prism/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": true,
+          "strict": true,
+          "inference_ms": 4350.26,
+          "tokens_out": 92
+        },
+        {
+          "case_id": "P8L-right_prism-area_volume-2",
+          "group": "right_prism/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": true,
+          "strict": true,
+          "inference_ms": 5081.72,
+          "tokens_out": 96
+        },
+        {
+          "case_id": "P8L-right_prism-area_volume-3",
+          "group": "right_prism/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": false,
+          "strict": false,
+          "inference_ms": 5999.29,
+          "tokens_out": 97
+        },
+        {
+          "case_id": "P8L-right_prism-area_volume-4",
+          "group": "right_prism/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": true,
+          "strict": true,
+          "inference_ms": 5093.28,
+          "tokens_out": 91
+        },
+        {
+          "case_id": "P8L-oblique_prism-area_volume-1",
+          "group": "oblique_prism/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": true,
+          "strict": true,
+          "inference_ms": 5458.56,
+          "tokens_out": 107
+        },
+        {
+          "case_id": "P8L-oblique_prism-area_volume-2",
+          "group": "oblique_prism/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": true,
+          "strict": true,
+          "inference_ms": 4912.89,
+          "tokens_out": 108
+        },
+        {
+          "case_id": "P8L-oblique_prism-area_volume-3",
+          "group": "oblique_prism/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": false,
+          "strict": false,
+          "inference_ms": 5829.23,
+          "tokens_out": 112
+        },
+        {
+          "case_id": "P8L-oblique_prism-area_volume-4",
+          "group": "oblique_prism/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": true,
+          "strict": true,
+          "inference_ms": 5330.35,
+          "tokens_out": 104
+        },
+        {
+          "case_id": "P8L-cuboid-area_volume-1",
+          "group": "cuboid/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": true,
+          "strict": true,
+          "inference_ms": 5163.39,
+          "tokens_out": 86
+        },
+        {
+          "case_id": "P8L-cuboid-area_volume-2",
+          "group": "cuboid/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": true,
+          "strict": true,
+          "inference_ms": 5354.19,
+          "tokens_out": 104
+        },
+        {
+          "case_id": "P8L-cuboid-area_volume-3",
+          "group": "cuboid/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": false,
+          "strict": false,
+          "inference_ms": 4655.28,
+          "tokens_out": 101
+        },
+        {
+          "case_id": "P8L-cuboid-area_volume-4",
+          "group": "cuboid/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": true,
+          "strict": true,
+          "inference_ms": 4298.37,
+          "tokens_out": 95
+        }
+      ]
+    },
+    "baseline_validation": {
+      "model": "qwen3-0.6b-axo-v10r-q4_k_m",
+      "model_sha256": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844",
+      "scope": "VALIDATION_USED_FOR_SELECTION",
+      "oracle": "structured_exact_coefficient_dimension_unit",
+      "validation_sha256": "885bee23d368ffc99f3627a894e571b396ee91f0b92924c27fb2e2b0d5518005",
+      "strict": 20,
+      "rows": [
+        {
+          "case_id": "P8L-square_pyramid-area_volume-1",
+          "group": "square_pyramid/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": true,
+          "legacy_display_oracle": true,
+          "strict": true,
+          "inference_ms": 3617.79,
+          "tokens_out": 80
+        },
+        {
+          "case_id": "P8L-square_pyramid-area_volume-2",
+          "group": "square_pyramid/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": true,
+          "legacy_display_oracle": true,
+          "strict": true,
+          "inference_ms": 3517.36,
+          "tokens_out": 71
+        },
+        {
+          "case_id": "P8L-square_pyramid-area_volume-3",
+          "group": "square_pyramid/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": true,
+          "legacy_display_oracle": false,
+          "strict": true,
+          "inference_ms": 3478.84,
+          "tokens_out": 80
+        },
+        {
+          "case_id": "P8L-square_pyramid-area_volume-4",
+          "group": "square_pyramid/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": true,
+          "legacy_display_oracle": true,
+          "strict": true,
+          "inference_ms": 3446.22,
+          "tokens_out": 79
+        },
+        {
+          "case_id": "P8L-tetrahedron-area_volume-1",
+          "group": "tetrahedron/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": true,
+          "legacy_display_oracle": true,
+          "strict": true,
+          "inference_ms": 3839.8,
+          "tokens_out": 95
+        },
+        {
+          "case_id": "P8L-tetrahedron-area_volume-2",
+          "group": "tetrahedron/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": true,
+          "legacy_display_oracle": true,
+          "strict": true,
+          "inference_ms": 4485.14,
+          "tokens_out": 102
+        },
+        {
+          "case_id": "P8L-tetrahedron-area_volume-3",
+          "group": "tetrahedron/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": true,
+          "legacy_display_oracle": false,
+          "strict": true,
+          "inference_ms": 5765.44,
+          "tokens_out": 97
+        },
+        {
+          "case_id": "P8L-tetrahedron-area_volume-4",
+          "group": "tetrahedron/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": true,
+          "legacy_display_oracle": true,
+          "strict": true,
+          "inference_ms": 5047.69,
+          "tokens_out": 94
+        },
+        {
+          "case_id": "P8L-right_prism-area_volume-1",
+          "group": "right_prism/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": true,
+          "legacy_display_oracle": true,
+          "strict": true,
+          "inference_ms": 4794.47,
+          "tokens_out": 92
+        },
+        {
+          "case_id": "P8L-right_prism-area_volume-2",
+          "group": "right_prism/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": true,
+          "legacy_display_oracle": true,
+          "strict": true,
+          "inference_ms": 4570.6,
+          "tokens_out": 96
+        },
+        {
+          "case_id": "P8L-right_prism-area_volume-3",
+          "group": "right_prism/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": true,
+          "legacy_display_oracle": false,
+          "strict": true,
+          "inference_ms": 4080.5,
+          "tokens_out": 97
+        },
+        {
+          "case_id": "P8L-right_prism-area_volume-4",
+          "group": "right_prism/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": true,
+          "legacy_display_oracle": true,
+          "strict": true,
+          "inference_ms": 4235.43,
+          "tokens_out": 91
+        },
+        {
+          "case_id": "P8L-oblique_prism-area_volume-1",
+          "group": "oblique_prism/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": true,
+          "legacy_display_oracle": true,
+          "strict": true,
+          "inference_ms": 5481.87,
+          "tokens_out": 107
+        },
+        {
+          "case_id": "P8L-oblique_prism-area_volume-2",
+          "group": "oblique_prism/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": true,
+          "legacy_display_oracle": true,
+          "strict": true,
+          "inference_ms": 5584.59,
+          "tokens_out": 108
+        },
+        {
+          "case_id": "P8L-oblique_prism-area_volume-3",
+          "group": "oblique_prism/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": true,
+          "legacy_display_oracle": false,
+          "strict": true,
+          "inference_ms": 5909.94,
+          "tokens_out": 112
+        },
+        {
+          "case_id": "P8L-oblique_prism-area_volume-4",
+          "group": "oblique_prism/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": true,
+          "legacy_display_oracle": true,
+          "strict": true,
+          "inference_ms": 4618.5,
+          "tokens_out": 104
+        },
+        {
+          "case_id": "P8L-cuboid-area_volume-1",
+          "group": "cuboid/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": true,
+          "legacy_display_oracle": true,
+          "strict": true,
+          "inference_ms": 4625.67,
+          "tokens_out": 86
+        },
+        {
+          "case_id": "P8L-cuboid-area_volume-2",
+          "group": "cuboid/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": true,
+          "legacy_display_oracle": true,
+          "strict": true,
+          "inference_ms": 4419.64,
+          "tokens_out": 104
+        },
+        {
+          "case_id": "P8L-cuboid-area_volume-3",
+          "group": "cuboid/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": true,
+          "legacy_display_oracle": false,
+          "strict": true,
+          "inference_ms": 4160.09,
+          "tokens_out": 101
+        },
+        {
+          "case_id": "P8L-cuboid-area_volume-4",
+          "group": "cuboid/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": true,
+          "legacy_display_oracle": true,
+          "strict": true,
+          "inference_ms": 3894.86,
+          "tokens_out": 95
+        }
+      ]
+    },
+    "candidate_validation": {
+      "model": "qwen3-0.6b-axo-learned-semantics-q4_k_m",
+      "model_sha256": "5195b52c24e25e2e38eb64d1711ba1fcda9d7a5e8f09455742d1f29fb982596b",
+      "scope": "VALIDATION_USED_FOR_SELECTION",
+      "oracle": "structured_exact_coefficient_dimension_unit",
+      "validation_sha256": "885bee23d368ffc99f3627a894e571b396ee91f0b92924c27fb2e2b0d5518005",
+      "strict": 20,
+      "rows": [
+        {
+          "case_id": "P8L-square_pyramid-area_volume-1",
+          "group": "square_pyramid/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": true,
+          "legacy_display_oracle": true,
+          "strict": true,
+          "inference_ms": 4873.77,
+          "tokens_out": 80
+        },
+        {
+          "case_id": "P8L-square_pyramid-area_volume-2",
+          "group": "square_pyramid/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": true,
+          "legacy_display_oracle": true,
+          "strict": true,
+          "inference_ms": 4824.22,
+          "tokens_out": 71
+        },
+        {
+          "case_id": "P8L-square_pyramid-area_volume-3",
+          "group": "square_pyramid/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": true,
+          "legacy_display_oracle": false,
+          "strict": true,
+          "inference_ms": 5515.3,
+          "tokens_out": 92
+        },
+        {
+          "case_id": "P8L-square_pyramid-area_volume-4",
+          "group": "square_pyramid/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": true,
+          "legacy_display_oracle": true,
+          "strict": true,
+          "inference_ms": 4628.87,
+          "tokens_out": 79
+        },
+        {
+          "case_id": "P8L-tetrahedron-area_volume-1",
+          "group": "tetrahedron/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": true,
+          "legacy_display_oracle": true,
+          "strict": true,
+          "inference_ms": 5147.0,
+          "tokens_out": 95
+        },
+        {
+          "case_id": "P8L-tetrahedron-area_volume-2",
+          "group": "tetrahedron/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": true,
+          "legacy_display_oracle": true,
+          "strict": true,
+          "inference_ms": 6008.37,
+          "tokens_out": 102
+        },
+        {
+          "case_id": "P8L-tetrahedron-area_volume-3",
+          "group": "tetrahedron/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": true,
+          "legacy_display_oracle": false,
+          "strict": true,
+          "inference_ms": 6665.53,
+          "tokens_out": 97
+        },
+        {
+          "case_id": "P8L-tetrahedron-area_volume-4",
+          "group": "tetrahedron/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": true,
+          "legacy_display_oracle": true,
+          "strict": true,
+          "inference_ms": 5560.36,
+          "tokens_out": 94
+        },
+        {
+          "case_id": "P8L-right_prism-area_volume-1",
+          "group": "right_prism/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": true,
+          "legacy_display_oracle": true,
+          "strict": true,
+          "inference_ms": 5253.58,
+          "tokens_out": 92
+        },
+        {
+          "case_id": "P8L-right_prism-area_volume-2",
+          "group": "right_prism/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": true,
+          "legacy_display_oracle": true,
+          "strict": true,
+          "inference_ms": 5691.48,
+          "tokens_out": 95
+        },
+        {
+          "case_id": "P8L-right_prism-area_volume-3",
+          "group": "right_prism/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": true,
+          "legacy_display_oracle": false,
+          "strict": true,
+          "inference_ms": 5673.6,
+          "tokens_out": 97
+        },
+        {
+          "case_id": "P8L-right_prism-area_volume-4",
+          "group": "right_prism/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": true,
+          "legacy_display_oracle": true,
+          "strict": true,
+          "inference_ms": 5217.62,
+          "tokens_out": 91
+        },
+        {
+          "case_id": "P8L-oblique_prism-area_volume-1",
+          "group": "oblique_prism/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": true,
+          "legacy_display_oracle": true,
+          "strict": true,
+          "inference_ms": 5993.22,
+          "tokens_out": 107
+        },
+        {
+          "case_id": "P8L-oblique_prism-area_volume-2",
+          "group": "oblique_prism/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": true,
+          "legacy_display_oracle": true,
+          "strict": true,
+          "inference_ms": 5579.63,
+          "tokens_out": 107
+        },
+        {
+          "case_id": "P8L-oblique_prism-area_volume-3",
+          "group": "oblique_prism/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": true,
+          "legacy_display_oracle": false,
+          "strict": true,
+          "inference_ms": 5596.92,
+          "tokens_out": 112
+        },
+        {
+          "case_id": "P8L-oblique_prism-area_volume-4",
+          "group": "oblique_prism/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": true,
+          "legacy_display_oracle": true,
+          "strict": true,
+          "inference_ms": 5362.17,
+          "tokens_out": 104
+        },
+        {
+          "case_id": "P8L-cuboid-area_volume-1",
+          "group": "cuboid/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": true,
+          "legacy_display_oracle": true,
+          "strict": true,
+          "inference_ms": 5563.44,
+          "tokens_out": 115
+        },
+        {
+          "case_id": "P8L-cuboid-area_volume-2",
+          "group": "cuboid/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": true,
+          "legacy_display_oracle": true,
+          "strict": true,
+          "inference_ms": 5348.34,
+          "tokens_out": 104
+        },
+        {
+          "case_id": "P8L-cuboid-area_volume-3",
+          "group": "cuboid/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": true,
+          "legacy_display_oracle": false,
+          "strict": true,
+          "inference_ms": 5787.79,
+          "tokens_out": 122
+        },
+        {
+          "case_id": "P8L-cuboid-area_volume-4",
+          "group": "cuboid/area_volume",
+          "grounded": true,
+          "reason": null,
+          "semantic_match": true,
+          "exact_oracle": true,
+          "legacy_display_oracle": true,
+          "strict": true,
+          "inference_ms": 5772.09,
+          "tokens_out": 116
+        }
+      ]
+    },
+    "paired_validation": {
+      "grounded": {
+        "baseline": 20,
+        "candidate": 20,
+        "gains": [],
+        "losses": []
+      },
+      "semantic_match": {
+        "baseline": 20,
+        "candidate": 20,
+        "gains": [],
+        "losses": []
+      },
+      "exact_oracle": {
+        "baseline": 20,
+        "candidate": 20,
+        "gains": [],
+        "losses": []
+      },
+      "strict": {
+        "baseline": 20,
+        "candidate": 20,
+        "gains": [],
+        "losses": []
+      }
+    },
+    "candidate_identity": {
+      "model_key": "qwen3-0.6b-axo-learned-semantics-q4_k_m",
+      "filename": "AxoLearnedSemantics-Q4_K_M.gguf",
+      "sha256": "5195b52c24e25e2e38eb64d1711ba1fcda9d7a5e8f09455742d1f29fb982596b",
+      "license": "Apache-2.0"
+    },
+    "checkpoints_and_model": {
+      "adapter/best/adapter_model.safetensors": {
+        "path": "research/SS1/learned-semantics-20261205/qualification/continued-learning-trial/adapter/best/adapter_model.safetensors",
+        "sha256": "0546b390d81d90cdaac91844667dc5b0a0b101faaa6e78677987d4873bde38ba",
+        "bytes": 40422168
+      },
+      "adapter/trainer_state.pt": {
+        "path": "research/SS1/learned-semantics-20261205/qualification/continued-learning-trial/adapter/trainer_state.pt",
+        "sha256": "49796d32e7128dde1f57a5f3f60c1f79989cc4e1062223441675308ad87cac6d",
+        "bytes": 81084516
+      },
+      "merged_hf/model.safetensors": {
+        "path": "research/SS1/learned-semantics-20261205/qualification/continued-learning-trial/merged_hf/model.safetensors",
+        "sha256": "d7b16d014aa32d406d037c12cd70f44baf986e77d34a41ea4a0052e935653e44",
+        "bytes": 1192134784
+      },
+      "model/AxoLearnedSemantics-Q4_K_M.gguf": {
+        "path": "research/SS1/learned-semantics-20261205/qualification/continued-learning-trial/model/AxoLearnedSemantics-Q4_K_M.gguf",
+        "sha256": "5195b52c24e25e2e38eb64d1711ba1fcda9d7a5e8f09455742d1f29fb982596b",
+        "bytes": 396704608
+      },
+      "model/model_spec.json": {
+        "path": "research/SS1/learned-semantics-20261205/qualification/continued-learning-trial/model/model_spec.json",
+        "sha256": "f5824b761fdb762f087a1a1975556699433be041f33920431b6e10372563489c",
+        "bytes": 571
+      }
+    },
+    "receipts": {
+      "trial-data/protocol.json": {
+        "path": "research/SS1/learned-semantics-20261205/qualification/trial-data/protocol.json",
+        "sha256": "15d157839c2572d3d0700f9b45228914ca96b6d4ab2b22e7c42892dfa5b1df2e",
+        "bytes": 1624
+      },
+      "trial-baseline-validation.json": {
+        "path": "research/SS1/learned-semantics-20261205/qualification/trial-baseline-validation.json",
+        "sha256": "8aac35342e2f7d4178fa2e3d099d8b0a9668cb32a08c716223ce982e8ad0428f",
+        "bytes": 6013
+      },
+      "trial-baseline-exact-validation.json": {
+        "path": "research/SS1/learned-semantics-20261205/qualification/trial-baseline-exact-validation.json",
+        "sha256": "ce71701371bcdd5d4e09df11f12ba597ee8846206bd32da24edb9dd992d319da",
+        "bytes": 6804
+      },
+      "trial-candidate-validation.json": {
+        "path": "research/SS1/learned-semantics-20261205/qualification/trial-candidate-validation.json",
+        "sha256": "a7c84d21e4788e447422d4bf9e260121f9f3e02d628367c0958baab3fec6b6ba",
+        "bytes": 6820
+      },
+      "continued-learning-trial/training-summary.json": {
+        "path": "research/SS1/learned-semantics-20261205/qualification/continued-learning-trial/training-summary.json",
+        "sha256": "30ab06065924ad857b0f48dbb61d3729039bda493c06949ba26bf6146fcb2692",
+        "bytes": 2668
+      },
+      "trial-training.log": {
+        "path": "research/SS1/learned-semantics-20261205/qualification/trial-training.log",
+        "sha256": "e42a32372693cf2de17766d56ac9531ccf32c5704102e4b6672007e32c0c264d",
+        "bytes": 87564
+      }
+    },
+    "independent_trial_retention": "NOT_MEASURED",
+    "selected_weights": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844",
+    "selection_reason": "Retain AxoV10-R pending independently verified learned gain and no regression.",
+    "initial_readiness_qualification": "Initial display-string scoring triggered training. The five apparent deficits require structured exact coefficient/dimension/unit scoring; model selection uses the paired structured receipts.",
+    "training_deficit_recheck": "NO_DEFICIT_ON_CORRECTED_BASELINE",
+    "experimental_loader": "The trial key is accepted only by the evaluator process after verifying the registry entry and GGUF digest.",
+    "trainer_results": {
+      "training_history": [
+        {
+          "epoch": 0,
+          "train_loss": null,
+          "val_loss": 0.11935,
+          "elapsed_s": 26.63
+        },
+        {
+          "epoch": 1,
+          "train_loss": 0.064083,
+          "val_loss": 0.033688,
+          "elapsed_s": 117.51
+        }
+      ],
+      "best_epoch": 1,
+      "best_val_loss": 0.033688,
+      "peak_vram_mib": 2960.7,
+      "preserved_assets_sha256": {
+        "parent": "e4e53a0b25f43a2e5440764b6d1b1a4a2cdfa6a04c3159182a4e3c5dc3787819",
+        "active_pointer": "acbec944512b6fcdc589f844876bb7f1802d472d1b43702c9e6af99232db211d",
+        "v10r": "3b32eaeefdc80c32b85fd8b93fb8fa28c1a04a14b6cd7c7a8559fbcb0303e844",
+        "v9_train": "4432a5c7bb470750df84c5d8eaa1cde9212849e1cd0f354af8954aa05a882342",
+        "v9_val": "86e25ae9561ff878fe2a453ed40d4f80f5721e742935c6e7534170710bdc42e8",
+        "v10_train": "7a75231342419e46a1ba0f400a1362dc53da336a34e2574a0241bfb494107341",
+        "v10_val": "9d06f7d675983f1e061726a1b4da323bfcf93e11643c0cffe0c0640fa580ab77",
+        "v11_train": "440918f7738d7e19d2e91bcc7b61013ee4fc2e5b1bce2826096eeaf4147f14ee",
+        "v11_val": "ae8250c0c79561a1782baa0215077eb9a2cb0501c9ae844769408712f7bf4560"
+      },
+      "total_train_export_s": 172.79,
+      "train_rows": 32,
+      "val_rows": 20,
+      "hyperparameters": {
+        "seed": 20261204,
+        "lora_r": 16,
+        "lora_alpha": 32,
+        "lora_dropout": 0.05,
+        "dtype": "float32_masked_lm_head",
+        "epochs": 1,
+        "lr": 5e-05,
+        "grad_accum": 4,
+        "max_seq_len": 1152,
+        "gradient_checkpointing": true,
+        "val_decode_at_epoch": false
+      }
+    }
+  },
+  "boundaries": {
+    "independent_h1": "NOT_MEASURED",
+    "protected_overlap": "NOT_MEASURED",
+    "ss2_fixture_ingestion": "Verified SS2 canonical probes used for exposed diagnostics; no SS2 construction sequence or protected fixture entered training.",
+    "learning_scope": "Representable polyhedral measurements and named dependencies. Native construction, unnamed nested objects and curved hosts remain outside tuple V10 training.",
+    "construction_data_scope": "Verified construction witness examples are development data."
+  }
+}

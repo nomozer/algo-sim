@@ -1,0 +1,211 @@
+{
+  "schema": "p13-supported-capability-matrix/1",
+  "workstream": "Section_21",
+  "subject_candidate": "Arm_H_P11Q5_F3_bounded_fallback_r2_v10",
+  "contract_anchor": {
+    "typed_fact_next_version": "typed-fact-next/2",
+    "registry_version": "geometry-functions/33",
+    "registry_functions_count": 64
+  },
+  "verified_capabilities": [
+    {
+      "family": "Right/regular pyramids & tetrahedra (metric + distance + angle)",
+      "support": "FULL",
+      "evidence": "IP3-41 41/41, Phase12_Live_24, Independent 54 PAR/SLM/PARAPHRASE"
+    },
+    {
+      "family": "Right prisms, cubes, cuboids (metric + scale-free + section)",
+      "support": "FULL",
+      "evidence": "IP3-41 41/41, Cycle 1 cube equal_length decoupling (IP3E09 64), P13A-SEC-03/05"
+    },
+    {
+      "family": "Oblique prisms with altitude projection",
+      "support": "PARTIAL_BLOCKED_IN_SS2",
+      "evidence": "SS1 emits prism(right=False); blocked in SS2 registry.py (BLK-P13-REGISTRY-OBLIQUE-PRISM-MATCH)"
+    },
+    {
+      "family": "Plane sections (3-point constrained + parallel to base)",
+      "support": "FULL_WITH_CON_PRIME_EDGE",
+      "evidence": "P13A-SEC-01/03/04/05/06 served; P12L-REC-02 prime label section hit BLK-P12-ADAPTER4-PRIME-SECTION-LABEL"
+    },
+    {
+      "family": "Plane intersection lines (giao tuyen)",
+      "support": "FULL",
+      "evidence": "P13A-INT-01..04 (4/4 SERVED in live WebGL), L4-CON-02 SERVED"
+    },
+    {
+      "family": "Circumscribed spheres on pyramids & right prisms",
+      "support": "FULL",
+      "evidence": "P12L-SLM-08/09, P13A-CRV-01/02/06 SERVED"
+    },
+    {
+      "family": "Standalone named/unnamed curved solids (cone/cylinder)",
+      "support": "PARTIAL_BLOCKED_IN_BRIDGE",
+      "evidence": "P13A-CRV-05 SERVED (named TT'); unnamed cylinder hit CONTRACT_C1_UNNAMED_CURVED_SOLIDS; cone area/vol limited"
+    },
+    {
+      "family": "Existential textbook openers (Gia su ta co hinh/khoi... Khi do...)",
+      "support": "FULL",
+      "evidence": "P12L-REC-01, P13A-PARAPHRASE-01/02 SERVED while real conditionals refuse fail-closed"
+    },
+    {
+      "family": "No-numeric / benign meta (Khong can cho/biet do dai canh)",
+      "support": "FULL_FOR_PROPORTIONAL_SOLIDS",
+      "evidence": "P12L-CON-02/03, P13A-NONUM-01/03, J4 3/10 served; unseen synonym 'cung cap kich thuoc' failed fail-closed"
+    },
+    {
+      "family": "Non-equivalence & contradiction fail-closed guards (SM=MA, Pythagorean violation, frustum, Oxyz)",
+      "support": "FULL",
+      "evidence": "PERT-ABC 18/18 exp_match, Independent 54 negatives 12/12 refused (0 wrong_served), Legacy 1071/1077"
+    }
+  ],
+  "blind_acceptance_snapshot_54": {
+    "served_on_positive": "32/42",
+    "safe_refusal_on_negative": "12/12",
+    "wrong_served_on_negative": 0,
+    "stratum_breakdown": {
+      "parser_standard": {
+        "total": 8,
+        "expected_served": 8,
+        "served": 7,
+        "expected_refused": 0,
+        "safe_refused": 0,
+        "wrong_served": 0,
+        "slm_invoked": 2
+      },
+      "slm_compositional": {
+        "total": 10,
+        "expected_served": 10,
+        "served": 6,
+        "expected_refused": 0,
+        "safe_refused": 0,
+        "wrong_served": 0,
+        "slm_invoked": 5
+      },
+      "plane_section": {
+        "total": 6,
+        "expected_served": 6,
+        "served": 5,
+        "expected_refused": 0,
+        "safe_refused": 0,
+        "wrong_served": 0,
+        "slm_invoked": 1
+      },
+      "curved_solid": {
+        "total": 6,
+        "expected_served": 6,
+        "served": 4,
+        "expected_refused": 0,
+        "safe_refused": 0,
+        "wrong_served": 0,
+        "slm_invoked": 2
+      },
+      "intersection": {
+        "total": 4,
+        "expected_served": 4,
+        "served": 4,
+        "expected_refused": 0,
+        "safe_refused": 0,
+        "wrong_served": 0,
+        "slm_invoked": 0
+      },
+      "no_numeric": {
+        "total": 4,
+        "expected_served": 4,
+        "served": 2,
+        "expected_refused": 0,
+        "safe_refused": 0,
+        "wrong_served": 0,
+        "slm_invoked": 2
+      },
+      "paraphrase_recovery": {
+        "total": 4,
+        "expected_served": 4,
+        "served": 4,
+        "expected_refused": 0,
+        "safe_refused": 0,
+        "wrong_served": 0,
+        "slm_invoked": 0
+      },
+      "missing_dimension": {
+        "total": 2,
+        "expected_served": 0,
+        "served": 0,
+        "expected_refused": 2,
+        "safe_refused": 2,
+        "wrong_served": 0,
+        "slm_invoked": 1
+      },
+      "ambiguous_missing_operand": {
+        "total": 1,
+        "expected_served": 0,
+        "served": 0,
+        "expected_refused": 1,
+        "safe_refused": 1,
+        "wrong_served": 0,
+        "slm_invoked": 0
+      },
+      "non_equiv_guard": {
+        "total": 2,
+        "expected_served": 0,
+        "served": 0,
+        "expected_refused": 2,
+        "safe_refused": 2,
+        "wrong_served": 0,
+        "slm_invoked": 2
+      },
+      "contradiction": {
+        "total": 2,
+        "expected_served": 0,
+        "served": 0,
+        "expected_refused": 2,
+        "safe_refused": 2,
+        "wrong_served": 0,
+        "slm_invoked": 1
+      },
+      "conditional": {
+        "total": 2,
+        "expected_served": 0,
+        "served": 0,
+        "expected_refused": 2,
+        "safe_refused": 2,
+        "wrong_served": 0,
+        "slm_invoked": 1
+      },
+      "yesno_question": {
+        "total": 1,
+        "expected_served": 0,
+        "served": 0,
+        "expected_refused": 1,
+        "safe_refused": 1,
+        "wrong_served": 0,
+        "slm_invoked": 1
+      },
+      "out_of_scope_frustum": {
+        "total": 1,
+        "expected_served": 0,
+        "served": 0,
+        "expected_refused": 1,
+        "safe_refused": 1,
+        "wrong_served": 0,
+        "slm_invoked": 0
+      },
+      "out_of_scope_domain": {
+        "total": 1,
+        "expected_served": 0,
+        "served": 0,
+        "expected_refused": 1,
+        "safe_refused": 1,
+        "wrong_served": 0,
+        "slm_invoked": 0
+      }
+    }
+  },
+  "legacy_regression_snapshot": {
+    "suites_count": 13,
+    "total_cases": 1077,
+    "total_overall_correct": 1071,
+    "overall_rate": 0.9944,
+    "total_wrong_served": 1
+  }
+}

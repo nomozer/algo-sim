@@ -1,0 +1,59 @@
+{
+  "schema_version": "srfra-regression-receipts/1",
+  "generated_at_utc": "2026-12-06T06:48:13.921856+00:00",
+  "run_id": "scientific-research-freeze-reproducibility-audit",
+  "allow_live_ai": 0,
+  "git_source_equivalence": {
+    "cpseq_evaluated_subject_commit": "28b0d933a92c3d0a899826cdff7d6ab0ae5faf54",
+    "cpseq_final_commit": "4be8c6ce27c31cb1b8d8611b63bbc19702e2c00f",
+    "srfra_current_head_commit": "4be8c6ce27c31cb1b8d8611b63bbc19702e2c00f",
+    "backend_app_tree_eval": "38432de48f5cc07d807b57775e4b65928a67c39e",
+    "backend_app_tree_cpseq_final": "38432de48f5cc07d807b57775e4b65928a67c39e",
+    "backend_app_tree_head": "38432de48f5cc07d807b57775e4b65928a67c39e",
+    "backend_app_tree_identical_all": true,
+    "backend_app_diff_eval_to_head": [],
+    "backend_app_working_tree_dirty": [],
+    "inherited_full_geometry_regression_on_identical_source_subject": {
+      "executed_at_commit": "4be8c6ce27c31cb1b8d8611b63bbc19702e2c00f",
+      "source_tree_identical_to_eval_and_head": true,
+      "suite": "pytest -c pytest.ini tests/geometry",
+      "passed": 14058,
+      "skipped": 6,
+      "deselected": 14,
+      "xfailed": 13,
+      "warnings": 2,
+      "failed": 0,
+      "re_run_policy": "Skipped redundant full 14k sweep per SRFRA §15 because backend/app source tree is byte-for-byte identical across 28b0d933, 4be8c6ce, and current HEAD."
+    }
+  },
+  "checks": {
+    "historical_freeze_verification": {
+      "command": "<PROJ_ROOT>\\backend\\.venv\\Scripts\\python.exe scripts/run_historical_freeze_verification.py",
+      "returncode": 0,
+      "passed": true,
+      "output_sanitized": "HISTORICAL FREEZE VERIFY | verify_hist=True | all_passed=True"
+    },
+    "cache_identity_lock_verify": {
+      "command": "<PROJ_ROOT>\\backend\\.venv\\Scripts\\python.exe scripts/lock_cache_identity.py --verify",
+      "returncode": 0,
+      "passed": true,
+      "output_sanitized": "Khoá khớp · CACHE_VERSION 166 · môi trường e47b13a2da5acda4…"
+    },
+    "pytest_targeted_freeze_and_docs": {
+      "command": "<PROJ_ROOT>\\backend\\.venv\\Scripts\\python.exe -m pytest -c pytest.ini -q tests/geometry/test_srfra_scientific_freeze_and_config.py tests/geometry/test_cpseq_acceptance_gates.py tests/geometry/test_cpseq_m0_efficiency.py tests/geometry/test_docs_information_architecture.py",
+      "returncode": 0,
+      "passed": true,
+      "output_sanitized": ".......................................................                  [100%]\n55 passed in 37.10s",
+      "parsed_counts": {
+        "passed": 55,
+        "failed": 0,
+        "skipped": 0,
+        "deselected": 0,
+        "xfailed": 0,
+        "warnings": 0,
+        "errors": 0
+      }
+    }
+  },
+  "all_checks_passed": true
+}

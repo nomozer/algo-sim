@@ -1,0 +1,197 @@
+{
+  "schema_version": "sgcci-runtime-qualification-and-resource-report/1",
+  "generated_at_utc": "2026-12-04T06:51:25.698390+00:00",
+  "rounds": 5,
+  "cases_per_round_per_arm": 40,
+  "primary_locked_candidate": "SGCCI_V6_CompactRel107_Linear_novelty",
+  "docker_linux_probe": {
+    "docker_daemon_running": false,
+    "verdict": "TARGET_LINUX_PROFILE_NOT_MEASURED",
+    "docker_info_returncode": 1,
+    "docker_info_error": "failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.",
+    "local_images_listed": []
+  },
+  "target_linux_profile_status": "TARGET_LINUX_PROFILE_NOT_MEASURED",
+  "host_window_overall": {
+    "status": "OK",
+    "window_wall_s": 63.674,
+    "total_cpu_pct": 34.94,
+    "benchmark_process_cpu_pct": 8.26,
+    "estimated_background_cpu_pct": 26.68,
+    "avail_ram_gb_before": 4.749,
+    "avail_ram_gb_after": 4.274
+  },
+  "host_cpu_qualified": false,
+  "host_status": "IDLE_HOST_RUNTIME_CONFIRMATION_PENDING",
+  "round_host_windows": [
+    {
+      "round": 1,
+      "order": [
+        "M0_deep_prereq_certified",
+        "Rel98_DataMatched_Control",
+        "M0_deep_prereq",
+        "M4_v5_shipped_optimized",
+        "Frozen_Rel98_noguard",
+        "SGCCI_V6_CompactRel107_Linear_novelty"
+      ],
+      "host_window": {
+        "status": "OK",
+        "window_wall_s": 12.749,
+        "total_cpu_pct": 30.87,
+        "benchmark_process_cpu_pct": 8.3,
+        "estimated_background_cpu_pct": 22.57,
+        "avail_ram_gb_before": 4.75,
+        "avail_ram_gb_after": 4.648
+      }
+    },
+    {
+      "round": 2,
+      "order": [
+        "Rel98_DataMatched_Control",
+        "Frozen_Rel98_noguard",
+        "M0_deep_prereq_certified",
+        "M4_v5_shipped_optimized",
+        "SGCCI_V6_CompactRel107_Linear_novelty",
+        "M0_deep_prereq"
+      ],
+      "host_window": {
+        "status": "OK",
+        "window_wall_s": 12.251,
+        "total_cpu_pct": 28.03,
+        "benchmark_process_cpu_pct": 8.28,
+        "estimated_background_cpu_pct": 19.75,
+        "avail_ram_gb_before": 4.648,
+        "avail_ram_gb_after": 4.545
+      }
+    },
+    {
+      "round": 3,
+      "order": [
+        "Frozen_Rel98_noguard",
+        "Rel98_DataMatched_Control",
+        "M4_v5_shipped_optimized",
+        "SGCCI_V6_CompactRel107_Linear_novelty",
+        "M0_deep_prereq",
+        "M0_deep_prereq_certified"
+      ],
+      "host_window": {
+        "status": "OK",
+        "window_wall_s": 12.181,
+        "total_cpu_pct": 32.79,
+        "benchmark_process_cpu_pct": 8.25,
+        "estimated_background_cpu_pct": 24.54,
+        "avail_ram_gb_before": 4.545,
+        "avail_ram_gb_after": 4.578
+      }
+    },
+    {
+      "round": 4,
+      "order": [
+        "Frozen_Rel98_noguard",
+        "M0_deep_prereq",
+        "Rel98_DataMatched_Control",
+        "M0_deep_prereq_certified",
+        "M4_v5_shipped_optimized",
+        "SGCCI_V6_CompactRel107_Linear_novelty"
+      ],
+      "host_window": {
+        "status": "OK",
+        "window_wall_s": 13.742,
+        "total_cpu_pct": 45.43,
+        "benchmark_process_cpu_pct": 8.26,
+        "estimated_background_cpu_pct": 37.16,
+        "avail_ram_gb_before": 4.578,
+        "avail_ram_gb_after": 4.523
+      }
+    },
+    {
+      "round": 5,
+      "order": [
+        "SGCCI_V6_CompactRel107_Linear_novelty",
+        "M0_deep_prereq",
+        "M0_deep_prereq_certified",
+        "Frozen_Rel98_noguard",
+        "M4_v5_shipped_optimized",
+        "Rel98_DataMatched_Control"
+      ],
+      "host_window": {
+        "status": "OK",
+        "window_wall_s": 12.749,
+        "total_cpu_pct": 36.38,
+        "benchmark_process_cpu_pct": 8.2,
+        "estimated_background_cpu_pct": 28.18,
+        "avail_ram_gb_before": 4.523,
+        "avail_ram_gb_after": 4.274
+      }
+    }
+  ],
+  "process_memory_before": {
+    "status": "OK",
+    "working_set_mib": 105.586,
+    "peak_working_set_mib": 105.598,
+    "private_mib": 95.348
+  },
+  "process_memory_after": {
+    "status": "OK",
+    "working_set_mib": 105.934,
+    "peak_working_set_mib": 105.934,
+    "private_mib": 95.348
+  },
+  "arm_runtime_summaries": {
+    "M4_v5_shipped_optimized": {
+      "samples": 200,
+      "search_mean_ms": 22.353,
+      "search_p50_ms": 14.936,
+      "search_p95_ms": 51.391,
+      "bundle_mean_ms": 39.493,
+      "bundle_p95_ms": 98.163,
+      "mean_round_cpu_s": 1.9625
+    },
+    "M0_deep_prereq": {
+      "samples": 200,
+      "search_mean_ms": 23.683,
+      "search_p50_ms": 18.364,
+      "search_p95_ms": 46.224,
+      "bundle_mean_ms": 40.848,
+      "bundle_p95_ms": 79.952,
+      "mean_round_cpu_s": 2.0562
+    },
+    "M0_deep_prereq_certified": {
+      "samples": 200,
+      "search_mean_ms": 24.163,
+      "search_p50_ms": 18.687,
+      "search_p95_ms": 58.104,
+      "bundle_mean_ms": 41.668,
+      "bundle_p95_ms": 82.415,
+      "mean_round_cpu_s": 2.0812
+    },
+    "Frozen_Rel98_noguard": {
+      "samples": 200,
+      "search_mean_ms": 25.059,
+      "search_p50_ms": 19.767,
+      "search_p95_ms": 47.832,
+      "bundle_mean_ms": 42.564,
+      "bundle_p95_ms": 79.329,
+      "mean_round_cpu_s": 2.1
+    },
+    "Rel98_DataMatched_Control": {
+      "samples": 200,
+      "search_mean_ms": 26.672,
+      "search_p50_ms": 20.94,
+      "search_p95_ms": 57.35,
+      "bundle_mean_ms": 45.601,
+      "bundle_p95_ms": 94.067,
+      "mean_round_cpu_s": 2.2187
+    },
+    "SGCCI_V6_CompactRel107_Linear_novelty": {
+      "samples": 200,
+      "search_mean_ms": 27.709,
+      "search_p50_ms": 19.946,
+      "search_p95_ms": 65.931,
+      "bundle_mean_ms": 44.666,
+      "bundle_p95_ms": 81.62,
+      "mean_round_cpu_s": 2.2
+    }
+  },
+  "verdict": "RUNTIME_NON_INFERIORITY_INCONCLUSIVE"
+}

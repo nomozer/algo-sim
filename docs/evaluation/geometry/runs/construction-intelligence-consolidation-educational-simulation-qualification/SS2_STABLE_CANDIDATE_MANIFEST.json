@@ -1,0 +1,128 @@
+{
+  "schema_version": "cicesq-ss2-stable-candidate-manifest/1",
+  "generated_at_utc": "2026-12-05T02:15:00+00:00",
+  "campaign_run_id": "construction-intelligence-consolidation-educational-simulation-qualification",
+  "branch": "feat/geometry-model2-development",
+  "verified_commit_sha": "eff8ca2ce9251b12ac9c89b5a2ab8612f6f873e3",
+  "candidate_id": "ss2-cicesq-unified-rel98-s2cert-v1.0-rc",
+  "is_candidate_167": false,
+  "promotion_status": "STABLE_DEVELOPMENT_CANDIDATE_NOT_AUTO_PROMOTED",
+  "search_engine": "optimized-s2-deep-prereq-certified",
+  "search_engine_config": {
+    "resource_guard": "structural",
+    "reuse_operator_results": true,
+    "skip_duplicate_plan_verification": true,
+    "prune_redundant_root_actions": true,
+    "enable_action_equivalence_pruning": true,
+    "enable_prerequisite_intelligence": true,
+    "enable_advanced_compositions": true,
+    "enable_dependency_aware_heuristic": true,
+    "enable_multigoal_prereq_sharing": true,
+    "preserve_multigoal_focus_across_plans": true,
+    "enable_lazy_pending_closure": true,
+    "enable_certified_early_rejection": true
+  },
+  "por_enabled": false,
+  "reuse_verified_proof_fragments": false,
+  "model2_profile": "unified_rel98_consolidated",
+  "model2_artifact_rel_path": "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-unified-rel98-candidate.json",
+  "model2_artifact_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+  "feature_contract": {
+    "schema": "construction-policy-features/3",
+    "op_kinds": 35,
+    "goal_kinds": 40,
+    "feature_dim": 98,
+    "zero_silent_unsupported_mapping": true
+  },
+  "controller_params": {
+    "beta": 0.75,
+    "first_plan_only": false,
+    "goal_scoped_first_plan_only": true,
+    "rekey_frontier_on_stop": true,
+    "post_first_plan_max_calls": null,
+    "stall_expansions": 36,
+    "warmup_m0_expansions": 0,
+    "share_operator_results": true,
+    "restart_on_exhaustion": true,
+    "fast_linear_scoring": true,
+    "skip_single_candidate": true,
+    "local_offset_only": true,
+    "calibrated_adaptive_gate": true,
+    "min_candidates": 2,
+    "m0_ambiguity_margin": 1.5,
+    "enforce_trained_domain_guard": false,
+    "mixed_domain_mode": "selective_normalized",
+    "preserve_multigoal_focus_across_plans": true
+  },
+  "product_defaults_unchanged": {
+    "DEFAULT_SEARCH_ENGINE": "optimized",
+    "DEFAULT_MODEL2_POLICY_PROFILE": "v5_shipped",
+    "DEFAULT_MODEL2_POLICY_SHA256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+    "CACHE_VERSION": "166",
+    "operator_contract_hash_v2": "be5d09cbf387319c",
+    "ALLOW_LIVE_AI": "0"
+  },
+  "student_projection_contract": {
+    "version": "student-construction-bundle/1",
+    "api_helper": "project_student_facing_construction_bundle",
+    "validator": "validate_projected_student_bundle",
+    "continuity_validator": "validate_construction_continuity",
+    "aux_8class_classifier": "classify_auxiliary_objects",
+    "scene3d_duplicate_aux_suppression_enabled": true
+  },
+  "verified_capabilities": {
+    "fresh_64_case_zero_overlap": "52/52 positive solved, 12/12 negative refused, 86/86 uncached L0-L4 replay PASS, 0 leaks, 52/52 student bundles valid, 17/17 strata PASS",
+    "consolidation_335_cases_all_4_suites": "291/291 positive solved across Holdout-150 (120/120), Prospective-75 (75/75), S2_48 (34/34), SS1_Phase6_62 (62/62), 0 plans lost, 0 distinct_v2 methods lost, 0 full-request M0 fallbacks",
+    "educational_quality_pool_147_251": "514/514 ProofGraph auxiliaries preserved, 65/67 Class-5 collinear line3 duplicates suppressed in presentation/Scene3D (-12.65%, 514->449), 251/251 uncached L0-L4 replay PASS, 0 continuity violations, 251/251 zero-leakage",
+    "ss1_phase6_attachment": "62/62 served probes attached cleanly (closed 5 previous gaps: dev-ratio-midpoint-area, P6_DESC_1, P6_DESC_2, P6_AXIAL_1, P6_AXIAL_2)",
+    "p75_70_method_awareness": "3 verified plans across 2 distinct theorem families under optimized-s2-deep-prereq-certified",
+    "certified_early_rejection": "7/7 algebraic impossibility classes rejected at depth 0 (expanded_states=0)"
+  },
+  "regression_and_replay_status": {
+    "full_development_geometry_sweep": "13960 passed, 6 skipped, 14 deselected, 13 xfailed, 0 failed, 0 errors",
+    "historical_freeze_candidate166": "11/11 PASS on commit 309657d2582f461ac9bc338ef44738702dd2bb8f",
+    "cache_identity_verify": "PASS (CACHE_VERSION=166)",
+    "targeted_docs_and_cicesq_suites": "64 passed in 17.38s (test_docs_information_architecture + 4 CICESQ suites)",
+    "fresh_uncached_l0_l4_replay_rate": 1.0
+  },
+  "open_blockers": [
+    {
+      "id": "HTTP_STUDENT_ANSWER_DISCLOSURE_RELEASE_BLOCKER",
+      "severity": "RELEASE_BLOCKER_OUTSIDE_SS2",
+      "description": "Public POST /api/analyze wire (adapter4_route.py, main.py, construction-plan-bundle.ts) still serves exact answer fields outside SS2 write boundaries; SS2 delivers project_student_facing_construction_bundle and fixtures for coordinated wiring."
+    },
+    {
+      "id": "SHARED_CONTRACT_C1_C5_COORDINATION_REQUIRED",
+      "severity": "INTEGRATION_COORDINATION",
+      "description": "Shared contracts C1-C5 remain intentionally fail-closed on public TypedFactNext/2 Route D bridge (6/6 refused in fresh eval, 9/9 in GCE); opening requires coordinated registry/typed_fact_next/engine changes."
+    },
+    {
+      "id": "RUNTIME_NON_INFERIORITY_NOT_QUALIFIED",
+      "severity": "RUNTIME_BLOCKER",
+      "description": "Win32 M4 host bg_cpu=16.04% (>15% threshold) and mp3 CI upper=1.4072 (+150 extra plans); Docker Linux 4c/4g mp=1 p95_ratio=0.8609 [0.7305, 1.1365] and mp=3 plan-matched (161 clusters) p95_ratio=0.9915 [0.8404, 1.7498] / mean_ratio=1.2482 [1.045, 1.5717] show post-Plan-1 deep-prereq expansion exhaustion (250 states) regression on P75_47_mg_rtri (+1329.8ms) and P75_46_mg_cuboid (+647.0ms)."
+    }
+  ],
+  "rollback_procedures": {
+    "instant_opt_out_env_rollback": [
+      "Unset AXO_CONSTRUCTION_SEARCH_ENGINE or keep default 'optimized' (product default untouched).",
+      "Unset AXO_MODEL2_POLICY_PROFILE or keep default 'v5_shipped' (product default untouched)."
+    ],
+    "python_api_rollback": "Invoke plan_for_advisor_mode(..., advisor_mode='v5_shipped') or SearchBudget(**SEARCH_ENGINES['optimized']) with reuse_verified_proof_fragments=False.",
+    "git_forward_revert_targets": {
+      "ss2_starting_handoff": "3477da425d6a01d038a573dd5c11d2e74bd34909",
+      "historical_candidate_166_freeze": "309657d2582f461ac9bc338ef44738702dd2bb8f",
+      "pre_hybrid_cutover_tag": "pre-hybrid-cutover-f986e897"
+    },
+    "note": "Never rewrite published git history and never enable deprecated LEGACY/POR/ReplayCache defaults on rollback."
+  },
+  "truthful_external_flags": {
+    "INDEPENDENT_H1_VALIDATION": "NOT_MEASURED",
+    "EXTERNAL_PEDAGOGICAL_VALIDATION": "NOT_MEASURED",
+    "PRODUCTION_DEPLOYMENT_VERIFIED": "NO",
+    "INTEGRATED_STUDENT_HTTP_OUTPUT_VERIFIED": false,
+    "INTEGRATED_SYSTEM_QUALIFIED": false,
+    "SS2_STABLE_DEVELOPMENT_BASELINE_READY": true,
+    "SS2_STANDALONE_RUNTIME_QUALIFIED": false,
+    "SS2_INTEGRATION_HANDOFF_READY": true
+  }
+}

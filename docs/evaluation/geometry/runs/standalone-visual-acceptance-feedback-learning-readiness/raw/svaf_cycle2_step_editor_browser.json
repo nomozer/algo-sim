@@ -1,0 +1,78 @@
+{
+  "schema_version": "svaf-cycle2-step-editor-browser/1",
+  "generated_at_utc": "2026-12-06T08:58:12.995Z",
+  "sample_id": "chop-thiet-dien-ba-diem",
+  "step_count": 23,
+  "edited_step_index": 5,
+  "teacher_pencil_visible": true,
+  "valid_edit_committed_in_ui": true,
+  "valid_edit_step_text_updated": true,
+  "invalid_edit_rejected_in_ui": true,
+  "invalid_edit_error_banner": "Không thể chia đoạn thẳng vì chưa xác định được điểm Z.",
+  "scene_preserved_after_invalid_edit": true,
+  "reload_backend_recovery_verified": true,
+  "recovered_step_text_after_reload": "Lấy điểm M thuộc SA sao cho SM/SA = 1/4",
+  "console_error_count": 1,
+  "page_error_count": 0,
+  "screenshots": [
+    {
+      "case_id": "STEP_EDIT_INITIAL",
+      "file": "screenshots/svaf_c2_01_teacher_step_editor_ready.png",
+      "bytes": 116720,
+      "cycle": "cycle2"
+    },
+    {
+      "case_id": "STEP_EDIT_VALID",
+      "file": "screenshots/svaf_c2_02_valid_edit_committed.png",
+      "bytes": 106655,
+      "cycle": "cycle2"
+    },
+    {
+      "case_id": "STEP_EDIT_INVALID",
+      "file": "screenshots/svaf_c2_03_invalid_edit_rejected.png",
+      "bytes": 102256,
+      "cycle": "cycle2"
+    },
+    {
+      "case_id": "STEP_EDIT_RELOAD",
+      "file": "screenshots/svaf_c2_04_reload_persistence_recovered.png",
+      "bytes": 106252,
+      "cycle": "cycle2"
+    }
+  ],
+  "api_events": [
+    {
+      "method": "GET",
+      "path": "/api/simulation/sessions/se-79ff6440-history-a1cc931be23d3637766b7545e1291bb54-893c7e54/state",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/simulation/steps/edit",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/simulation/steps/edit",
+      "status": 422
+    },
+    {
+      "method": "GET",
+      "path": "/api/simulation/sessions/se-79ff6440-history-a1cc931be23d3637766b7545e1291bb54-893c7e54/state",
+      "status": 200
+    }
+  ],
+  "step_title_after_valid": "Lấy điểm M thuộc SA sao cho SM/SA = 1/4",
+  "evicted_step_edit_cache_keys": [
+    "axo:step-edits:v1:se-79ff6440-history-a1cc931be23d3637766b7545e1291bb54-893c7e54"
+  ],
+  "session_ids_observed": [
+    "se-79ff6440-history-a1cc931be23d3637766b7545e1291bb54-893c7e54",
+    "se-79ff6440-history-a1cc931be23d3637766b7545e1291bb54-893c7e54"
+  ],
+  "same_session_id_across_reload": true,
+  "console_errors": [
+    "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"
+  ],
+  "page_errors": []
+}

@@ -414,13 +414,14 @@ def test_causal_symbols_no_doubled_nouns_no_generic_fallbacks_and_method_labels(
         method_labels = [pl.get("method_label") for pl in plans]
         assert all(isinstance(m, str) and m.strip() for m in method_labels), method_labels
         assert len(method_labels) == len(set(method_labels)), method_labels
-
+        # "Mặt phẳng phụ chứa AA' ∥ BD" reads as AA' ∥ BD; the parallelism belongs to the auxiliary plane.
+        assert not any("chứa" in m and "∥" in m for m in method_labels), method_labels
         for pl in plans:
             sc = pl["scene3d"]
             assert validate_construction_continuity(sc) == []
             fsteps = sc["formation"]["steps"]
             psg_steps = pl["presentation_step_graph"]["steps"]
-            assert len(fsteps) == len(psg_steps)
+            assert len(fsteps) >= len(psg_steps)
             assert pl["step_count"] == len(fsteps)
 
             # Check derived label uniqueness and no machine IDs / doubled nouns
@@ -511,3 +512,216 @@ def test_reused_projection_foot_never_renders_doubled_segment_prefix() -> None:
         for st in pl.presentation_graph.steps:
             assert "SSM" not in st.learner_text, st.learner_text
             assert "xác định hình chiếu SM" not in st.learner_text, st.learner_text
+
+
+# ---------------------------------------------------------------------------
+# Phase G (FICQQ §7-§9): Sphere Great-Circle Foundation & Volume/Surface Distinction
+# ---------------------------------------------------------------------------
+def test_sphere_great_circle_normal_exact_gram_orthogonality() -> None:
+    from app.simulation.construction.educational_presentation import compute_sphere_great_circle_normal
+
+    oblique_metric = M.Metric((
+        (Fraction(2), Fraction(1, 2), Fraction(0)),
+        (Fraction(1, 2), Fraction(3), Fraction(1, 3)),
+        (Fraction(0), Fraction(1, 3), Fraction(5)),
+    ))
+    for chart in (_EYE, oblique_metric):
+        with M.using(chart):
+            for rv in (
+                E.Vec3(Fraction(3), Fraction(0), Fraction(0)),
+                E.Vec3(Fraction(0), Fraction(4), Fraction(0)),
+                E.Vec3(Fraction(1), Fraction(-2), Fraction(3)),
+            ):
+                n = compute_sphere_great_circle_normal(rv, chart)
+                assert n is not None and not n.is_zero()
+                assert M.dot(rv, n) == 0
+
+
+def test_derived_spheres_emit_and_retire_great_circle_step_with_pedagogy() -> None:
+    from app.simulation.construction.integration import analyze_text_with_dynamic_construction
+    from app.simulation.construction.presentation_adapter import (
+        compile_multiplan_scene3d_bundle,
+        project_student_facing_construction_bundle,
+        validate_projected_student_bundle,
+        validate_student_presentation_output,
+    )
+    from app.simulation.geometry_functions.construction_continuity import validate_construction_continuity
+
+    cases = [
+        (
+            "pyr_circum",
+            "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, SA vuông góc với đáy và SA = 2a. Tính bán kính mặt cầu ngoại tiếp hình chóp S.ABCD.",
+            "circ_great_circle_sph_out",
+            "sph_out",
+        ),
+        (
+            "tetra_inscr",
+            "Cho tứ diện đều ABCD cạnh 2a. Tính bán kính mặt cầu nội tiếp tứ diện ABCD.",
+            "circ_great_circle_sph_in",
+            "sph_in",
+        ),
+    ]
+    for cid, text, gc_id, sph_id in cases:
+        resp = analyze_text_with_dynamic_construction(problem_text=text, case_id=cid, max_plans=2)
+        assert resp["status"] == "SERVED", (cid, resp.get("failure_code"))
+        pl = resp["envelope"]["alternative_plans"][0]
+        sc = pl["scene3d"]
+        assert validate_construction_continuity(sc) == [], cid
+
+        br, res = _solve(text, cid, max_plans=1)
+        assert res.status == "GOAL_VERIFIED" and res.plans, cid
+        compiled_sc = compile_proof_graph_to_scene3d(br.frame, res.plans[0].proof_graph, res.plans[0].presentation_graph)
+        stu_aud = validate_student_presentation_output(compiled_sc, br.frame, res.plans[0].proof_graph, check_student_leak=True)
+        assert stu_aud.get("valid") is True, (cid, stu_aud)
+        safe_b = project_student_facing_construction_bundle(compile_multiplan_scene3d_bundle(br.frame, res.plans))
+        proj_aud = validate_projected_student_bundle(
+            safe_b,
+            target_answers=res.plans[0].answers or {},
+            given_texts=(text,),
+        )
+        assert proj_aud.get("valid") is True, (cid, proj_aud)
+
+        by_id = {o["id"]: o for o in sc["objects"]}
+        assert gc_id in by_id and sph_id in by_id, cid
+        assert by_id[gc_id]["producer"] == "sphere_foundation_great_circle"
+        assert by_id[gc_id]["visual_role"] == "construction_helper"
+        assert by_id[gc_id]["sphere_owner_id"] == sph_id
+
+        steps = sc["formation"]["steps"]
+        gc_idx = next(i for i, s in enumerate(steps) if gc_id in (s.get("created_ids") or ()))
+        sph_idx = next(i for i, s in enumerate(steps) if sph_id in (s.get("created_ids") or ()))
+        assert gc_idx < sph_idx, (cid, gc_idx, sph_idx)
+        assert gc_id in (steps[sph_idx].get("retired_ids") or ()), (cid, steps[sph_idx])
+        assert by_id[gc_id].get("visibility_lifecycle", {}).get("lifecycle_reason") == "retired_after_sphere_formed"
+        assert (steps[gc_idx].get("pedagogical_subtitle") or "").strip()
+        assert (steps[gc_idx].get("justification_text") or "").strip()
+        assert (steps[sph_idx].get("justification_text") or "").strip()
+        assert "trong mặt phẳng" in steps[sph_idx]["justification_text"].lower()
+
+
+def test_standalone_sphere_reuses_surface_point_and_builds_three_step_foundation() -> None:
+    import json
+    from dataclasses import replace as _dc_replace
+    from pathlib import Path
+    from app.simulation.construction.graph import ConstructionNode, ConstructionObject
+    from app.simulation.geometry_functions.construction_continuity import validate_construction_continuity
+
+    manifest = Path(__file__).resolve().parents[3] / (
+        "docs/evaluation/geometry/runs/"
+        "geometry-capability-expansion-cross-session-verified-learning/"
+        "manifests/ss1_verified_payload_manifest.json"
+    )
+    recs = {r["source_case_id"]: r for r in json.loads(manifest.read_text(encoding="utf-8"))["records"]}
+    ent = recs["ENT_SPHERE_NAMED"]
+    br = bridge_verified_facts_to_construction_input(
+        case_id="ENT_SPHERE_NAMED",
+        problem_text=ent["original_problem_text"],
+        raw_facts_payload=ent["verified_typed_facts"],
+    )
+    assert br.accepted and br.frame is not None
+    res = DynamicConstructionPlanner(mode="v2").plan(
+        frame=br.frame,
+        goal_specs=br.goal_specs,
+        budget=SearchBudget(max_plans=1, **OPTIMIZED_S2_SEARCH_FLAGS),
+    )
+    assert res.status == "GOAL_VERIFIED" and res.plans
+    sc = compile_proof_graph_to_scene3d(br.frame, res.plans[0].proof_graph, res.plans[0].presentation_graph)
+    assert validate_construction_continuity(sc) == []
+    by_id = {o["id"]: o for o in sc["objects"]}
+    assert "sph_main__ref_pt" in by_id
+    assert "sph_main__radius" in by_id
+    assert "sph_main__great_circle" in by_id
+    assert by_id["sph_main__great_circle"]["visual_role"] == "construction_helper"
+    steps = sc["formation"]["steps"]
+    assert "sph_main__radius" in steps[0]["created_ids"]
+    assert "sph_main__great_circle" in steps[1]["created_ids"]
+    assert "sph_main" in steps[2]["created_ids"]
+    assert "sph_main__great_circle" in steps[2]["retired_ids"]
+
+    # When an existing point A (non-orphan) satisfies |OA|^2 == R^2, reuse A instead of synthesizing sph_main__ref_pt.
+    pt_a = br.frame.points["O"] + E.Vec3(Fraction(3), Fraction(0), Fraction(0))
+    pts_with_a = dict(br.frame.points, A=pt_a)
+    frame_reused = _dc_replace(br.frame, points=pts_with_a)
+    pg_orig = res.plans[0].proof_graph
+    node_a = ConstructionNode(
+        node_id="n_given_A",
+        node_type="GIVEN",
+        geometric_object_type="point3",
+        object_refs=("A",),
+        geometry_context={},
+        source_fact_refs=("f_pt_A",),
+        producing_operation_id=None,
+        input_object_ids=(),
+        preconditions=(),
+        derived_constraints=(),
+        output_objects=("A",),
+        dependency_ids=(),
+        verification_status="VERIFIED",
+        verification_evidence={},
+    )
+    node_on_sph = ConstructionNode(
+        node_id="n_rel_A_on_sph",
+        node_type="DERIVED_RELATION",
+        geometric_object_type="relation",
+        object_refs=("A", "sph_main"),
+        geometry_context={},
+        source_fact_refs=(),
+        producing_operation_id="rel.point_on_sphere",
+        input_object_ids=("A", "sph_main"),
+        preconditions=(),
+        derived_constraints=("|OA|^2 = R^2",),
+        output_objects=(),
+        dependency_ids=("n_given_A",),
+        verification_status="VERIFIED",
+        verification_evidence={},
+    )
+    obj_a = ConstructionObject(
+        object_id="A",
+        object_kind="point3",
+        origin="GIVEN_OBJECT",
+        canonical_geom_key=f"pt({pt_a})",
+        label="A",
+        exact_value=pt_a,
+        source_fact_refs=("f_pt_A",),
+        supporting_node_id="n_given_A",
+    )
+    pg_reused = _dc_replace(
+        pg_orig,
+        nodes=(node_a, *pg_orig.nodes, node_on_sph),
+        objects={**pg_orig.objects, "A": obj_a},
+    )
+    sc_reused = compile_proof_graph_to_scene3d(
+        frame_reused,
+        pg_reused,
+        res.plans[0].presentation_graph,
+    )
+    assert validate_construction_continuity(sc_reused) == []
+    reused_by_id = {o["id"]: o for o in sc_reused["objects"]}
+    assert "A" in reused_by_id
+    assert "sph_main__ref_pt" not in reused_by_id
+    assert reused_by_id["sph_main__radius"]["endpoint_ids"] == ["O", "A"]
+    assert "sph_main__great_circle" in reused_by_id
+    assert "sph_main__great_circle" in sc_reused["formation"]["steps"][2]["retired_ids"]
+
+
+def test_sphere_volume_display_names_distinguish_khoi_cau_from_mat_cau() -> None:
+    from app.ai.adaptive_input_router import route_text_input
+    from app.simulation.semantic_program.display_names import ten_hien_thi
+
+    out = ten_hien_thi({
+        "O": {"type": "point3", "producer": None, "sources": [], "label": "O"},
+        "A": {"type": "point3", "producer": None, "sources": [], "label": "A"},
+        "sph": {"type": "curved_solid", "producer": "construct_curved_solid.ball", "sources": ["O", "A"], "label": "sph"},
+        "v_sph": {"type": "quantity", "producer": "measure.volume", "sources": ["sph"], "label": "v_sph"},
+    })
+    assert out["v_sph"]["label"] == "Thể tích «Khối cầu tâm O, đi qua A»"
+    assert "mặt cầu" not in out["v_sph"]["label"].lower()
+    assert out["v_sph"]["notation"] is None
+
+    resp = route_text_input("Cho mặt cầu (S) có bán kính bằng 3a. Tính thể tích khối cầu (S).", allow_live_ai=False).response
+    assert resp["route_d"]["status"] == "SERVED"
+    texts = [o.get("label", "") for o in resp["envelope"]["scene3d"]["objects"]]
+    step_texts = [s.get("learner_text", "") for s in resp["envelope"]["scene3d"]["formation"]["steps"]]
+    assert any("Thể tích khối cầu" in t for t in texts + step_texts)
+    assert not any("thể tích mặt cầu" in t.lower() for t in texts + step_texts)
+

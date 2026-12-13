@@ -1,0 +1,18 @@
+{
+  "schema_version": "cinsl-screenshot-manifest/1",
+  "campaign_id": "construction-intelligence-neuro-symbolic-learning",
+  "contact_sheets": [
+    {
+      "file": "visual/sheet_01_student_3d_flows.png",
+      "tiles": 6,
+      "bytes": 403078
+    },
+    {
+      "file": "visual/sheet_02_teacher_step_editor.png",
+      "tiles": 4,
+      "bytes": 274477
+    }
+  ],
+  "raw_count": 9,
+  "raw_location": "<storage_root>/research/SS2/cinsl-working/visual_raw"
+}

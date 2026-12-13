@@ -1,0 +1,38 @@
+{
+  "schema_version": "cppfv-tested-source-identity/1",
+  "locked_at_utc": "2026-12-07T02:09:03.460688+00:00",
+  "base_commit": "7ded6e49400a110c969a763781a678a557bc57a5",
+  "head_commit_at_lock": "7ded6e49400a110c969a763781a678a557bc57a5",
+  "git_diff_app_src_sha256": "724a86b4e0d83eab86d8b33243e0f6b7c5136da8949a02fe9c21155654e85053",
+  "internal_holdout_sha256": "90b41bbb060037c00b69b463699fd8425765a87018a11bd850c1e0d2fbf74b2e",
+  "rel98_artifact_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+  "rel98_weights_sha256": "3417fb2678a680d945e5b121e6b9a0455e6a63832c73aaff55b46b8d2a4b6bca",
+  "operator_contract_hash_v2": "be5d09cbf387319c",
+  "rel98_and_contract_match": true,
+  "runtime_defaults": {
+    "cache_version": "166",
+    "default_search_engine": "optimized",
+    "default_model2_policy_profile": "v5_shipped",
+    "axo_vacl_mode": "off",
+    "default_vacl_mode": "off",
+    "student_training_allowed": false,
+    "authorized_training_roles": [
+      "admin",
+      "teacher"
+    ]
+  },
+  "modified_file_sha256": {
+    "backend/app/simulation/construction/educational_presentation.py": "357b07735b895fe60a06becf2f601997580bae9c63bf5937453a8ba539e340d9",
+    "backend/app/simulation/construction/graph.py": "d65c931e127be43944eea807e59973e17ad9541a49a4da2f2e3ddbfce07020df",
+    "backend/app/simulation/construction/presentation_adapter.py": "ea944dd9c50c736ea45f442d9e14170f7badb8c6f166dbff0886f9b7f6706a21",
+    "backend/tests/test_cppfv_presentation_policy.py": "dd8318d7e3bce2e533035d87e883394d5361e64eec9c53100022ccd77bc968a0",
+    "backend/tests/test_crpf_point_provenance_and_pedagogy.py": "aca613e6130aeaf8dac98a021e2c0619a9586fbf66dbfd83902950d806779513",
+    "backend/tests/test_gcrpq_generalized_reliability.py": "1794c4ec31a0fd8cd1da174fe02f5d5ff532d42288fec024eb3ea0a856051d86",
+    "frontend/src/simulations/domains/geometry/scene3d-model.ts": "c11a7b2cd32d3c39321ec5aeaa117083ed3dcf62c14508e9896e087e073f46d6",
+    "frontend/src/simulations/domains/geometry/scene3d-auxiliary.ts": "209336dbd55c32870e4ddff038a1228c7f4cf75aa6197daecb34fe10deeed98d",
+    "frontend/src/simulations/domains/geometry/scene3d-semantic-policy.ts": "2494596917feacf53de2e1d4720fb3410892a29137edc5ff3476214a05ed93f9",
+    "frontend/src/simulations/domains/geometry/cppfv-lifecycle-and-language.test.ts": "b47a430bdbc6c379bb3779bafae8571db7edac05d4266d4eb5ac6c9ee1359133",
+    "frontend/dist/index.html": "06b2b13be35d7f081dcfd4cc0dbbc3825e909f665f110ab5662cf10af125677d"
+  },
+  "locked_before_holdout_execution": true
+}

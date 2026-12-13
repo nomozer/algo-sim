@@ -1,0 +1,84 @@
+{
+  "schema_version": "cicesq-frozen-artifacts-manifest/1",
+  "generated_at_utc": "2026-12-04T18:27:45.166545+00:00",
+  "checkpoints": {
+    "Adaptive_V5_shipped": {
+      "logical_path": "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-v5.json",
+      "present": true,
+      "actual_sha256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+      "expected_sha256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+      "matches_expected_sha256": true,
+      "model_id": "axo-construction-policy",
+      "feature_schema_version": null,
+      "feature_dim": 86,
+      "hidden_dim": 0,
+      "arch": "linear",
+      "role": "Current product default (`DEFAULT_MODEL2_POLICY_PROFILE='v5_shipped'`)"
+    },
+    "MS_V1": {
+      "logical_path": "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-ms-v1-candidate.json",
+      "present": true,
+      "actual_sha256": "e0c2a816fc2bcbbb6a20d38ddd2d30634bcf53dc6c15bdd665b608426d4db294",
+      "expected_sha256": "e0c2a816fc2bcbbb6a20d38ddd2d30634bcf53dc6c15bdd665b608426d4db294",
+      "matches_expected_sha256": true,
+      "model_id": "axo-construction-policy-ms",
+      "feature_schema_version": null,
+      "feature_dim": 83,
+      "hidden_dim": 0,
+      "arch": "linear",
+      "role": "Historical supplementary linear comparator"
+    },
+    "DomainAware_93d": {
+      "logical_path": "<ARCHIVE>/checkpoints/Arm6_DomainAware_SearchAware.json",
+      "present": true,
+      "actual_sha256": "1c11896dff4ec722280f39a39b80080742073810a4d364d67d1cb60751ff1f9f",
+      "expected_sha256": "1c11896dff4ec722280f39a39b80080742073810a4d364d67d1cb60751ff1f9f",
+      "matches_expected_sha256": true,
+      "model_id": "axo-construction-policy-cl",
+      "feature_schema_version": null,
+      "feature_dim": 93,
+      "hidden_dim": 0,
+      "arch": "linear",
+      "role": "Historical DomainAware linear comparator (never conflate with shipped Adaptive V5)"
+    },
+    "Unified_V5_rel98_linear": {
+      "logical_path": "<ARCHIVE>/checkpoints/unified_v5_rel98_linear.json",
+      "present": true,
+      "actual_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+      "expected_sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+      "matches_expected_sha256": true,
+      "model_id": "axo-amocl-unified_v5_rel98_linear",
+      "feature_schema_version": null,
+      "feature_dim": 98,
+      "hidden_dim": 0,
+      "arch": "linear",
+      "role": "Primary Model 2 frozen research candidate (`enforce_trained_domain_guard=False` with V3 semantic adapters)"
+    },
+    "SGCCI_V6_CompactRel107": {
+      "logical_path": "<ARCHIVE>/checkpoints/sgcci_v6_compactrel107_linear.json",
+      "present": true,
+      "actual_sha256": "f085336ca13e79f4e6cef3fa4e1729d78e9f0869e0cef1c18bbe4e16ba6df70c",
+      "expected_sha256": "f085336ca13e79f4e6cef3fa4e1729d78e9f0869e0cef1c18bbe4e16ba6df70c",
+      "matches_expected_sha256": true,
+      "model_id": "axo-sgcci-sgcci_v6_compactrel107_linear",
+      "feature_schema_version": null,
+      "feature_dim": 107,
+      "hidden_dim": 0,
+      "arch": "linear",
+      "role": "Historical SGCCI V6 linear comparator"
+    },
+    "V3_S1_Historical": {
+      "logical_path": "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-v3_s1.json",
+      "present": true,
+      "actual_sha256": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa",
+      "expected_sha256": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa",
+      "matches_expected_sha256": true,
+      "model_id": "axo-construction-policy",
+      "feature_schema_version": null,
+      "feature_dim": 69,
+      "hidden_dim": 0,
+      "arch": "linear",
+      "role": "Preserved historical shipped checkpoint"
+    }
+  }
+}

@@ -173,12 +173,25 @@ LIVE = ROOT / "docs/evaluation/geometry/runs/hybrid-live-validation/live-pilots-
 
 
 @pytest.mark.skipif(not LIVE.is_dir(), reason="Run 3 receipts absent")
-def test_captured_run3_replay_serves_no_wrong_math_and_no_negative():
+def test_captured_run3_replay_serves_no_wrong_math_and_no_negative(monkeypatch: pytest.MonkeyPatch):
     import sys
     sys.path.insert(0, str(ROOT / "backend" / "scripts"))
     import run_s2_student_language_pilot as R
+    from app.ai.local_geometry_parser import clear_local_geometry_parser_cache
 
     specs = R.default_c21_pilot_specs()
+    # Under default Simulation-First ("on"), S2-C-C06 qualitative pyramid never emits scalar math answers
+    s2_cases = {c["id"]: c for c in json.loads(Path(specs["S-2"]["corpus_path"]).read_text(encoding="utf-8"))["cases"]}
+    for line in (LIVE / "s2-live.jsonl").read_text(encoding="utf-8").splitlines():
+        row = json.loads(line)
+        if row.get("case_id") == "S2-C-C06_square_without_side" and row.get("raw_extraction") is not None:
+            c06 = s2_cases[row["case_id"]]
+            obs_on, _ = R.observe(c06["problem_text"],
+                                  ReplayExtractor({c06["problem_text"]: _normalize_transport_payload(row["raw_extraction"])}))
+            assert obs_on["status"] != "SERVED" or (obs_on.get("answers") or {}) == {}
+
+    monkeypatch.setenv("AXO_SIMULATION_FIRST_MODE", "off")
+    clear_local_geometry_parser_cache()
     wrong, served_negative, false_refusals = [], [], []
     for study, fn in {"K-1": "k1-live.jsonl", "S-2": "s2-live.jsonl", "R-1": "r1-live.jsonl"}.items():
         cases = {c["id"]: c for c in json.loads(Path(specs[study]["corpus_path"]).read_text(encoding="utf-8"))["cases"]}

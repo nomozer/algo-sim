@@ -56,6 +56,7 @@ import {
   historyIdOf,
   historyStore,
   INTERRUPTED_BY_RELOAD_REASON,
+  normalizeCylinderEnvelopeTitle,
   normalizeStatement,
   PROBLEM_DRAFT_STORAGE_KEY,
   PROBLEM_PROCESSING_RECORDS_KEY,
@@ -474,7 +475,11 @@ function syncCurrentTabInList(
         problemId: activeSampleId ?? activeHistoryId ?? active.envelope.simulation_id,
         sessionId: activeHistoryId ?? activeSampleId ?? "session-0",
         kind: "simulation",
-        title: active.envelope.title?.trim() || "Mô phỏng 3D",
+        title: normalizeCylinderEnvelopeTitle(
+          active.envelope.title,
+          ((active.envelope as { scene3d?: unknown }).scene3d as Parameters<typeof normalizeCylinderEnvelopeTitle>[1]) ?? null,
+          active.problemStatement ?? active.envelope.problem_statement,
+        ).trim() || "Mô phỏng 3D",
         active,
         sampleId: activeSampleId,
         historyId: activeHistoryId,
@@ -927,7 +932,11 @@ export function resolveEffectiveWorkspaceTabs(state: {
           state.activeSampleId ?? state.activeHistoryId ?? state.active.envelope.simulation_id,
         sessionId: state.activeHistoryId ?? state.activeSampleId ?? "session-0",
         kind: "simulation",
-        title: state.active.envelope.title?.trim() || "Mô phỏng 3D",
+        title: normalizeCylinderEnvelopeTitle(
+          state.active.envelope.title,
+          ((state.active.envelope as { scene3d?: unknown }).scene3d as Parameters<typeof normalizeCylinderEnvelopeTitle>[1]) ?? null,
+          state.active.problemStatement ?? state.active.envelope.problem_statement,
+        ).trim() || "Mô phỏng 3D",
         active: state.active,
         sampleId: state.activeSampleId,
         historyId: state.activeHistoryId,
@@ -999,19 +1008,23 @@ export function buildUnifiedProblemList(params: {
     const meta = historyStore.getMeta(canonicalId);
     const customTitle = (meta?.customTitle ?? historyItem?.customTitle ?? "").trim() || null;
 
-    const resolvedTitle =
-      customTitle ||
-      historyItem?.title?.trim() ||
-      tab.title?.trim() ||
-      tab.active?.envelope.title?.trim() ||
-      "Mô phỏng 3D";
-
     const problemStatement =
       tab.active?.problemStatement ??
       tab.active?.envelope.problem_statement ??
       historyItem?.originalInput ??
       historyItem?.envelope.problem_statement ??
       "";
+
+    const rawResolvedTitle =
+      customTitle ||
+      historyItem?.title?.trim() ||
+      tab.title?.trim() ||
+      tab.active?.envelope.title?.trim() ||
+      "Mô phỏng 3D";
+    const tabScene = ((tab.active?.envelope ?? historyItem?.envelope) as { scene3d?: unknown } | undefined)?.scene3d as Parameters<typeof normalizeCylinderEnvelopeTitle>[1] | undefined;
+    const resolvedTitle = customTitle
+      ? rawResolvedTitle
+      : normalizeCylinderEnvelopeTitle(rawResolvedTitle, tabScene ?? null, problemStatement).trim() || "Mô phỏng 3D";
 
     const pinned = Boolean(meta?.pinned ?? historyItem?.pinned);
     const pinnedAt = pinned
@@ -1097,9 +1110,13 @@ export function buildUnifiedProblemList(params: {
 
     const meta = historyStore.getMeta(item.id);
     const customTitle = (meta?.customTitle ?? item.customTitle ?? "").trim() || null;
-    const resolvedTitle =
-      customTitle || item.title?.trim() || item.envelope.title?.trim() || "Mô phỏng 3D";
     const problemStatement = item.originalInput ?? item.envelope.problem_statement ?? "";
+    const rawResolvedTitle =
+      customTitle || item.title?.trim() || item.envelope.title?.trim() || "Mô phỏng 3D";
+    const itemScene = (item.envelope as { scene3d?: unknown }).scene3d as Parameters<typeof normalizeCylinderEnvelopeTitle>[1] | undefined;
+    const resolvedTitle = customTitle
+      ? rawResolvedTitle
+      : normalizeCylinderEnvelopeTitle(rawResolvedTitle, itemScene ?? null, problemStatement).trim() || "Mô phỏng 3D";
     const pinned = Boolean(meta?.pinned ?? item.pinned);
     const pinnedAt = pinned ? (meta?.pinnedAt ?? item.pinnedAt ?? item.updatedAt ?? 1) : null;
     const lastAccessMs = item.lastViewedAt || item.updatedAt || item.createdAt || 0;
@@ -3068,10 +3085,15 @@ export const useAppStore = create<AppState>((set, get) => {
       //  - một lần gửi (có đề) trùng chương trình với bài mẫu vẫn là lần gửi: khoá bản ghi, URL, snapshot UI và đề
       //    là của chính nó (`historyStore.record` khoá theo `submissionIdOf`).
       // Mở bài mẫu tường minh không bao giờ ghi vào bản ghi lần học được truyền kèm.
+      const normalizedSkipTitle = normalizeCylinderEnvelopeTitle(
+        savedEnvelope.title,
+        ((savedEnvelope as { scene3d?: unknown }).scene3d as Parameters<typeof normalizeCylinderEnvelopeTitle>[1]) ?? null,
+        statementInput ?? savedEnvelope.problem_statement,
+      );
       const item = options?.skipHistoryRecord
         ? {
             id: expectedHistoryId,
-            title: savedEnvelope.title?.trim() || "Mô phỏng 3D",
+            title: normalizedSkipTitle.trim() || "Mô phỏng 3D",
           }
         : historyStore.record(savedEnvelope, statementInput, sampleId ? undefined : recordId);
       if (!options?.skipHistoryRecord && useAuthStore.getState().user !== null) {
@@ -4608,7 +4630,13 @@ export const useAppStore = create<AppState>((set, get) => {
         }
 
         const resolvedTitle =
-          histItem?.title?.trim() || entry.title.trim() || env.title?.trim() || "Mô phỏng 3D";
+          histItem?.title?.trim()
+          || normalizeCylinderEnvelopeTitle(
+            entry.title || env.title,
+            ((env as { scene3d?: unknown }).scene3d as Parameters<typeof normalizeCylinderEnvelopeTitle>[1]) ?? null,
+            histItem?.originalInput ?? deGui ?? env.problem_statement,
+          ).trim()
+          || "Mô phỏng 3D";
         const resourceKey = getSimulationResourceKey({
           tabId: entry.id,
           sampleId: inferredSampleId,
@@ -4937,7 +4965,11 @@ registerActiveTabHistorySnapshotResolver((historyId) => {
   return {
     id: historyId,
     schemaVersion: HISTORY_SCHEMA_VERSION,
-    title: matchedTab?.title || act.envelope.title || "Mô phỏng 3D",
+    title: matchedTab?.title || normalizeCylinderEnvelopeTitle(
+      act.envelope.title,
+      ((act.envelope as { scene3d?: unknown }).scene3d as Parameters<typeof normalizeCylinderEnvelopeTitle>[1]) ?? null,
+      act.problemStatement ?? act.envelope.problem_statement,
+    ).trim() || "Mô phỏng 3D",
     simulationId: act.envelope.simulation_id,
     domain: act.envelope.domain || "geometry",
     envelope: act.envelope,
@@ -4959,6 +4991,12 @@ function syncServerHistoryForUser(nextId: number): void {
   serverHistoryAbort?.abort();
   serverHistoryAbort = null;
   const syncSeq = ++serverHistorySyncSeq;
+  if (useAuthStore.getState().user?.mustChangePassword) {
+    // The server keeps history closed (403 PASSWORD_CHANGE_REQUIRED) until the forced password change is done;
+    // fetching it now would only make a still-valid identity look revoked.
+    useAppStore.setState({ serverHistorySyncState: "idle" });
+    return;
+  }
   useAppStore.setState({ serverHistorySyncState: "loading" });
 
   const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
@@ -4967,7 +5005,7 @@ function syncServerHistoryForUser(nextId: number): void {
     if (syncSeq !== serverHistorySyncSeq || ctl?.signal.aborted) return;
     if (useAuthStore.getState().user?.id !== nextId) return;
     if (!res.ok) {
-      if (res.status === 401 || res.status === 403) {
+      if (res.status === 401) {
         useAuthStore.setState({
           user: null,
           resolved: true,
@@ -4975,6 +5013,13 @@ function syncServerHistoryForUser(nextId: number): void {
           lastVerificationStatus: null,
           error: null,
         });
+        return;
+      }
+      if (res.status === 403) {
+        // 403 is an account restriction (forced password change, pending activation, suspension), not proof that
+        // the session ended: re-resolve the identity from /api/auth/me instead of discarding it locally.
+        useAppStore.setState({ serverHistorySyncState: "idle" });
+        void useAuthStore.getState().refresh();
         return;
       }
       if (res.status === "aborted") return;
@@ -5113,6 +5158,16 @@ useAuthStore.subscribe((state, prevState) => {
   const prevId = prevState.user?.id ?? null;
   const nextId = state.user?.id ?? null;
   const resolvedJustSettled = !prevState.resolved && state.resolved;
+  if (
+    nextId !== null
+    && prevId === nextId
+    && Boolean(prevState.user?.mustChangePassword)
+    && !state.user?.mustChangePassword
+  ) {
+    // Forced password change just completed: the server history endpoint is open again for the same owner.
+    syncServerHistoryForUser(nextId);
+    return;
+  }
   if (prevId === nextId && !resolvedJustSettled) return;
 
   serverHistoryAbort?.abort();

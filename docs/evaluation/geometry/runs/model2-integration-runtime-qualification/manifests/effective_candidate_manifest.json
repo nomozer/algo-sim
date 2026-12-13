@@ -1,0 +1,75 @@
+{
+  "schema_version": "effective-candidate-manifest/2",
+  "generated_at_utc": "2026-12-03T14:05:21.462180+00:00",
+  "default_shipped_profile": {
+    "profile_id": "v5_shipped",
+    "artifact_id": "V5",
+    "sha256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+    "feature_schema": "construction-policy-features/1",
+    "feature_dim": 86,
+    "guide_kw": {
+      "beta": 0.5,
+      "first_plan_only": true,
+      "stall_expansions": 24,
+      "share_operator_results": true,
+      "mixed_domain_mode": "permissive_legacy"
+    },
+    "budget_kw": {
+      "preserve_multigoal_focus_across_plans": false
+    }
+  },
+  "recommended_opt_in_profile": {
+    "profile_id": "ms_v1_scoped",
+    "arm_id": "Arm_C_MS_V1_scoped_OptionB",
+    "artifact_id": "MS_V1",
+    "sha256": "e0c2a816fc2bcbbb6a20d38ddd2d30634bcf53dc6c15bdd665b608426d4db294",
+    "feature_schema": "construction-policy-features/3",
+    "feature_dim": 83,
+    "guide_kw": {
+      "beta": 0.75,
+      "goal_scoped_first_plan_only": true,
+      "rekey_frontier_on_stop": true,
+      "stall_expansions": 36,
+      "fast_linear_scoring": true,
+      "skip_single_candidate": true,
+      "local_offset_only": true,
+      "calibrated_adaptive_gate": true,
+      "min_candidates": 2,
+      "m0_ambiguity_margin": 1.5,
+      "enforce_trained_domain_guard": true,
+      "mixed_domain_mode": "selective_normalized",
+      "post_first_plan_max_calls": null,
+      "share_operator_results": true
+    },
+    "budget_kw": {
+      "preserve_multigoal_focus_across_plans": true
+    }
+  },
+  "backup_opt_in_profile": {
+    "profile_id": "domain_aware_93d_scoped_cap8",
+    "arm_id": "Arm_D_93d_scoped_OptionB_cap8",
+    "artifact_id": "DomainAware_93d",
+    "sha256": "1c11896dff4ec722280f39a39b80080742073810a4d364d67d1cb60751ff1f9f",
+    "feature_schema": "construction-policy-features/3",
+    "feature_dim": 93,
+    "guide_kw": {
+      "beta": 0.75,
+      "goal_scoped_first_plan_only": true,
+      "rekey_frontier_on_stop": true,
+      "stall_expansions": 36,
+      "fast_linear_scoring": true,
+      "skip_single_candidate": true,
+      "local_offset_only": true,
+      "calibrated_adaptive_gate": true,
+      "min_candidates": 2,
+      "m0_ambiguity_margin": 1.5,
+      "enforce_trained_domain_guard": true,
+      "mixed_domain_mode": "safe_fallback",
+      "post_first_plan_max_calls": 8,
+      "share_operator_results": true
+    },
+    "budget_kw": {
+      "preserve_multigoal_focus_across_plans": true
+    }
+  }
+}
