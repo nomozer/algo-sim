@@ -64,7 +64,10 @@ ROOT = Path(__file__).resolve().parents[2]
 #: Superseded by run `release-gate-closure-candidate-167` (CACHE_VERSION 167): `LINES_NOT_SKEW` invalid-data refusal
 #: classification, updated pedagogical step presentation, canonical method deduplication, and hardened C167 runtime
 #: surface; the cache 152 bundle stays unchanged as the evidence it was.
-FIXTURES = ROOT / 'docs/evaluation/geometry/runs/release-gate-closure-candidate-167/fixtures-hybrid-preview-v167'
+#: Superseded by run `final-integration-construction-quality-qualification` (CACHE_VERSION 168): Product Security
+#: completion sync, sphere great-circle foundation decomposition, `khối cầu` volume distinction, unambiguous auxiliary
+#: plane method wording, 22-sample alignment, and hardened freeze/cache CLI guards; the cache 167 bundle stays intact.
+FIXTURES = ROOT / 'docs/evaluation/geometry/runs/final-integration-construction-quality-qualification/fixtures-hybrid-preview-v168'
 #: The superseded bundle — the one that predates the route D version bump the identity-restore test is about.
 OLD_FIXTURES = ROOT / 'docs/evaluation/geometry/runs/hybrid-preview-contract-hardening/fixtures-adapter-2'
 SCRIPT = ROOT / 'backend/scripts/export_hybrid_preview_fixtures.py'
