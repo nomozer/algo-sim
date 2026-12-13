@@ -18,22 +18,28 @@ from peft import PeftModel
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+BACKEND_DIR = REPO_ROOT / "backend"
+if str(BACKEND_DIR) not in sys.path:
+    sys.path.insert(0, str(BACKEND_DIR))
+from app.ai.local_slm_runtime import resolve_local_slm_cache_dir  # noqa: E402
+
+_SLM_CACHE = resolve_local_slm_cache_dir()
 OUT_DIR = REPO_ROOT / "docs/evaluation/geometry/runs/deterministic-geometry-language-closure-slm-finetuning"
-BACKEND_PY = Path(r"D:\Documents\projects\algo-sim\backend\.venv\Scripts\python.exe")
-TRAIN_PY = Path(r"C:\Users\Bunny\AppData\Local\axo-slm\training\.venv\Scripts\python.exe")
+BACKEND_PY = BACKEND_DIR / ".venv/Scripts/python.exe"
+TRAIN_PY = _SLM_CACHE / "training/.venv/Scripts/python.exe"
 SCORE_SCRIPT = REPO_ROOT / "backend/scripts/score_slm_val_predictions.py"
 
-BASE_HF_DIR = Path(r"C:\Users\Bunny\AppData\Local\axo-slm\base_hf\Qwen3-0.6B")
-VAL_JSONL = Path(r"C:\Users\Bunny\AppData\Local\axo-slm\training\datasets\val.jsonl")
-BEST_ADAPTER_DIR = Path(r"C:\Users\Bunny\AppData\Local\axo-slm\adapters\qwen3-0.6b-axo-v7-lora\best")
-MERGED_HF_DIR = Path(r"C:\Users\Bunny\AppData\Local\axo-slm\merged_hf\qwen3-0.6b-axo-v7-fp16")
-F16_GGUF_PATH = Path(r"C:\Users\Bunny\AppData\Local\axo-slm\gguf_build\Qwen3-0.6B-AxoV7-F16.gguf")
-Q4_GGUF_PATH = Path(r"C:\Users\Bunny\AppData\Local\axo-slm\models\qwen3-0.6b-axo-v7-q4_k_m\Qwen3-0.6B-AxoV7-Q4_K_M.gguf")
-ORIG_Q4_GGUF_PATH = Path(r"C:\Users\Bunny\AppData\Local\axo-slm\models\qwen3-0.6b-q4_k_m\Qwen3-0.6B-Q4_K_M.gguf")
+BASE_HF_DIR = _SLM_CACHE / "base_hf/Qwen3-0.6B"
+VAL_JSONL = _SLM_CACHE / "training/datasets/val.jsonl"
+BEST_ADAPTER_DIR = _SLM_CACHE / "adapters/qwen3-0.6b-axo-v7-lora/best"
+MERGED_HF_DIR = _SLM_CACHE / "merged_hf/qwen3-0.6b-axo-v7-fp16"
+F16_GGUF_PATH = _SLM_CACHE / "gguf_build/Qwen3-0.6B-AxoV7-F16.gguf"
+Q4_GGUF_PATH = _SLM_CACHE / "models/qwen3-0.6b-axo-v7-q4_k_m/Qwen3-0.6B-AxoV7-Q4_K_M.gguf"
+ORIG_Q4_GGUF_PATH = _SLM_CACHE / "models/qwen3-0.6b-q4_k_m/Qwen3-0.6B-Q4_K_M.gguf"
 ORIG_Q4_EXPECTED_SHA = "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a"
 
-CONVERTER_PY = Path(r"C:\Users\Bunny\AppData\Local\axo-slm\training\llama_cpp_b12470\convert_hf_to_gguf.py")
-QUANTIZE_EXE = Path(r"C:\Users\Bunny\AppData\Local\axo-slm\runtime\llama.cpp-b12470-win-cpu-x64\llama-quantize.exe")
+CONVERTER_PY = _SLM_CACHE / "training/llama_cpp_b12470/convert_hf_to_gguf.py"
+QUANTIZE_EXE = _SLM_CACHE / "runtime/llama.cpp-b12470-win-cpu-x64/llama-quantize.exe"
 
 
 def _sha256(p: Path) -> str:

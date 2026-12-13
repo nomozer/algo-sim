@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend-hygiene:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PYTHONPATH: backend
+      ENV: development
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+      - run: pip install --upgrade pip && pip install -r backend/requirements-dev.txt
+      - run: python backend/scripts/check_publication_safety.py --head
+      - run: >
+          pytest -q
+          backend/tests/test_finalization_hygiene.py
+          backend/tests/test_cache_identity.py
+          backend/tests/test_current_state_identity.py
+          backend/tests/geometry/test_docs_information_architecture.py
+          backend/tests/geometry/test_slm_finetuned_runtime.py
+          backend/tests/geometry/test_needle3_model2_advisor.py
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm test
+      - env:
+          VITE_PUBLIC_SITE_URL: https://hoclieu.tech
+        run: npm run build

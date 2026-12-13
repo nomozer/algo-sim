@@ -227,6 +227,12 @@ describe("Vercel production deployment configuration & SPA routing contract", ()
     expect(htmlCache).toContain("must-revalidate");
     expect(htmlCache).not.toContain("immutable");
 
+    const provRule = rules.find((r) => r.source === "/build-provenance.json");
+    expect(provRule).toBeDefined();
+    const provCache = provRule!.headers.find((h) => h.key.toLowerCase() === "cache-control")?.value ?? "";
+    expect(provCache).toContain("must-revalidate");
+    expect(provCache).not.toContain("immutable");
+
     const hashedRule = rules.find((r) =>
       r.headers.some((h) => h.key.toLowerCase() === "cache-control" && h.value.includes("immutable")),
     );
@@ -251,6 +257,18 @@ describe("Vercel production deployment configuration & SPA routing contract", ()
       for (const fname of bundleFiles) {
         expect(hashedMatcher.test(`/assets/${fname}`), `Vite hashed bundle ${fname} must match immutable rule`).toBe(true);
       }
+    }
+    const provPath = resolve(FRONTEND_DIR, "dist", "build-provenance.json");
+    if (existsSync(provPath)) {
+      const rawProv = readFileSync(provPath, "utf8");
+      const parsedProv = JSON.parse(rawProv) as Record<string, unknown>;
+      expect(parsedProv.schema_version).toBe("frontend-build-provenance/1");
+      expect(typeof parsedProv.git_sha).toBe("string");
+      expect(typeof parsedProv.branch).toBe("string");
+      expect(typeof parsedProv.cache_version).toBe("string");
+      expect(typeof parsedProv.app_version).toBe("string");
+      expect(typeof parsedProv.built_at_utc).toBe("string");
+      expect(rawProv).not.toMatch(/[A-Za-z]:[/\\]|\/Users\/|\/home\//i);
     }
   });
 

@@ -485,8 +485,8 @@ def _load_product_set_frames() -> list[dict[str, Any]]:
         for r in (*after["exposed_rows"], *after["ip3_rows"])
         if r["eligible"]
     }
-    scratch = Path(r"C:\Users\Bunny\.gemini\antigravity\brain\4a1ce76d-e98b-404a-ad8c-ffedc4427798\scratch\phase8_slm_extracts.json")
-    slm_cache = json.loads(scratch.read_text(encoding="utf-8")) if scratch.exists() else {}
+    scratch_env = str(os.getenv("AXO_PHASE8_SLM_EXTRACTS") or "").strip()
+    slm_cache = json.loads(Path(scratch_env).read_text(encoding="utf-8")) if (scratch_env and Path(scratch_env).exists()) else {}
 
     out: list[dict[str, Any]] = []
     for src_name, manifest_path in (

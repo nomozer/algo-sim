@@ -36,6 +36,7 @@ if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
 import httpx  # noqa: E402
+from app.ai.local_slm_runtime import resolve_local_slm_cache_dir  # noqa: E402
 from app.simulation.construction.graph import canonical_json_dumps  # noqa: E402
 from app.simulation.construction.model2_advisor import (  # noqa: E402
     DeterministicPresentationState,
@@ -55,9 +56,10 @@ from scripts import evaluate_session2_construction as ES2  # noqa: E402
 
 
 BENCH_SEED = 20261122
-LLAMA_SERVER = Path(r"C:\Users\Bunny\AppData\Local\axo-slm\runtime\llama.cpp-b12470-win-cpu-x64\llama-server.exe")
-M1_GGUF = Path(r"C:\Users\Bunny\AppData\Local\axo-slm\models\qwen3-0.6b-q4_k_m\Qwen3-0.6B-Q4_K_M.gguf")
-M2_GGUF = Path(r"C:\Users\Bunny\AppData\Local\axo-slm\models\qwen2.5-0.5b-instruct-q4_k_m\qwen2.5-0.5b-instruct-q4_k_m.gguf")
+_SLM_CACHE = resolve_local_slm_cache_dir()
+LLAMA_SERVER = _SLM_CACHE / "runtime" / "llama.cpp-b12470-win-cpu-x64" / "llama-server.exe"
+M1_GGUF = _SLM_CACHE / "models" / "qwen3-0.6b-q4_k_m" / "Qwen3-0.6B-Q4_K_M.gguf"
+M2_GGUF = _SLM_CACHE / "models" / "qwen2.5-0.5b-instruct-q4_k_m" / "qwen2.5-0.5b-instruct-q4_k_m.gguf"
 
 TASK_A_CRITERIA = (
     "goal_directed_shortest_chain",

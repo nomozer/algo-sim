@@ -122,3 +122,43 @@ def test_finetuned_runtime_provision_and_live_cpu_served_smoke(tmp_path: Path):
         assert (res.response.get("route_d") or {}).get("answers", {}).get("q1") == "a³"
     finally:
         rt.shutdown()
+
+
+def test_resolve_local_slm_cache_dir_portable_tiers(monkeypatch, tmp_path: Path):
+    import app.ai.local_slm_runtime as rt
+    from app.simulation.construction.model2_advisor import _default_needle3_cache_dir
+
+    # Tier 1: explicit cache_dir wins over everything
+    explicit = tmp_path / "explicit-cache"
+    monkeypatch.setenv("LOCAL_SLM_CACHE_DIR", str(tmp_path / "env-cache"))
+    assert rt.resolve_local_slm_cache_dir(explicit) == explicit.resolve()
+
+    # Tier 2: LOCAL_SLM_CACHE_DIR env wins over portable drive and LOCALAPPDATA
+    env_dir = tmp_path / "env-cache"
+    assert rt.resolve_local_slm_cache_dir() == env_dir.resolve()
+    assert _default_needle3_cache_dir() == env_dir.resolve()
+
+    # Tier 3 (Windows only): <SystemDrive>\tmp\axo-slm when physical dir holds models/ or active_model.json
+    monkeypatch.delenv("LOCAL_SLM_CACHE_DIR", raising=False)
+    fake_drive = tmp_path / "sysdrive"
+    portable_dir = fake_drive / "tmp" / "axo-slm"
+    (portable_dir / "models").mkdir(parents=True)
+    monkeypatch.setenv("SystemDrive", str(fake_drive))
+    local_app = tmp_path / "local-app-data"
+    monkeypatch.setenv("LOCALAPPDATA", str(local_app))
+    if rt.os.name == "nt":
+        assert rt.resolve_local_slm_cache_dir() == portable_dir.resolve()
+        assert _default_needle3_cache_dir() == portable_dir.resolve()
+
+    # Tier 4: falls back to LOCALAPPDATA/axo-slm when portable dir lacks models & active_model.json
+    empty_drive = tmp_path / "empty-sysdrive"
+    (empty_drive / "tmp" / "axo-slm").mkdir(parents=True)
+    monkeypatch.setenv("SystemDrive", str(empty_drive))
+    assert rt.resolve_local_slm_cache_dir() == (local_app / "axo-slm").resolve()
+
+    # Tier 5: POSIX / missing LOCALAPPDATA falls back cleanly to ~/.cache/axo-slm
+    monkeypatch.delenv("LOCALAPPDATA", raising=False)
+    monkeypatch.setattr(rt.os, "name", "posix")
+    fake_home = tmp_path / "home"
+    monkeypatch.setattr(Path, "home", lambda: fake_home)
+    assert rt.resolve_local_slm_cache_dir() == (fake_home / ".cache" / "axo-slm").resolve()

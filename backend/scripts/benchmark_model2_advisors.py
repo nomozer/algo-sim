@@ -38,6 +38,7 @@ for p in (BACKEND_DIR, SCRIPTS_DIR):
 import httpx  # noqa: E402
 import evaluate_independent_construction_v2 as E2  # noqa: E402
 import evaluate_session2_construction as ES2  # noqa: E402
+from app.ai.local_slm_runtime import resolve_local_slm_cache_dir  # noqa: E402
 from app.simulation.construction.graph import canonical_json_dumps  # noqa: E402
 from app.simulation.construction.model2_advisor import (  # noqa: E402
     DeterministicPresentationState,
@@ -54,26 +55,27 @@ from app.simulation.construction.planner import DynamicConstructionPlanner, Sear
 from app.simulation.construction.state import build_initial_frame  # noqa: E402
 
 RUN_DIR = REPO_ROOT / "docs" / "evaluation" / "geometry" / "runs" / "dynamic-construction-planner-model2"
-LLAMA_SERVER = Path(r"C:\Users\Bunny\AppData\Local\axo-slm\runtime\llama.cpp-b12470-win-cpu-x64\llama-server.exe")
+_SLM_CACHE = resolve_local_slm_cache_dir()
+LLAMA_SERVER = _SLM_CACHE / "runtime" / "llama.cpp-b12470-win-cpu-x64" / "llama-server.exe"
 GGUF_CANDIDATES = [
     {
         "id": "M1_Qwen3_0.6B_Q4_K_M",
         "label": "Qwen3-0.6B-Q4_K_M",
-        "path": Path(r"C:\Users\Bunny\AppData\Local\axo-slm\models\qwen3-0.6b-q4_k_m\Qwen3-0.6B-Q4_K_M.gguf"),
+        "path": _SLM_CACHE / "models" / "qwen3-0.6b-q4_k_m" / "Qwen3-0.6B-Q4_K_M.gguf",
         "disable_thinking": True,
         "role": "general_compact_slm_candidate",
     },
     {
         "id": "M2_Qwen2.5_0.5B_Instruct_Q4_K_M",
         "label": "Qwen2.5-0.5B-Instruct-Q4_K_M",
-        "path": Path(r"C:\Users\Bunny\AppData\Local\axo-slm\models\qwen2.5-0.5b-instruct-q4_k_m\qwen2.5-0.5b-instruct-q4_k_m.gguf"),
+        "path": _SLM_CACHE / "models" / "qwen2.5-0.5b-instruct-q4_k_m" / "qwen2.5-0.5b-instruct-q4_k_m.gguf",
         "disable_thinking": False,
         "role": "fast_instruct_slm_candidate",
     },
     {
         "id": "M3_Qwen3_0.6B_AxoV9_Q4_K_M",
         "label": "Qwen3-0.6B-AxoV9-Q4_K_M",
-        "path": Path(r"C:\Users\Bunny\AppData\Local\axo-slm\models\qwen3-0.6b-axo-v9-q4_k_m\Qwen3-0.6B-AxoV9-Q4_K_M.gguf"),
+        "path": _SLM_CACHE / "models" / "qwen3-0.6b-axo-v9-q4_k_m" / "Qwen3-0.6B-AxoV9-Q4_K_M.gguf",
         "disable_thinking": True,
         "role": "negative_control_model1_finetune",
     },

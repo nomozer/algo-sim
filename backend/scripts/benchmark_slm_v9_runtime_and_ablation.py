@@ -21,7 +21,6 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 BACKEND_DIR = REPO_ROOT / "backend"
 RUNS_DIR = REPO_ROOT / "docs/evaluation/geometry/runs"
 OUT_DIR = RUNS_DIR / "axo-hybrid-local-ai-replacement-vietnamese-nlu-offline-cutover"
-VAL_V9_PATH = Path(r"C:\Users\Bunny\AppData\Local\axo-slm\training\datasets_v9\val_v9.jsonl")
 
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
@@ -41,7 +40,9 @@ from app.ai.local_slm_runtime import (  # noqa: E402
     LocalSlmRuntime,
     LocalSlmRuntimeError,
     get_shared_local_slm_extraction_cache,
+    resolve_local_slm_cache_dir,
 )
+VAL_V9_PATH = resolve_local_slm_cache_dir() / "training" / "datasets_v9" / "val_v9.jsonl"
 from app.ai.slm_verified_normalizer import normalize_for_slm_grounding  # noqa: E402
 from benchmark_slm_v8_system_resources import (  # noqa: E402
     _build_30_deterministic_fastpath_prompts,

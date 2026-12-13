@@ -15,12 +15,8 @@ import {
 } from "./icons";
 
 /**
- * W4B-3A — MỘT hình thức cho MỌI lối vào phụ.
- *
- * Trước wave này ba chỗ dựng nút mở (shell + hai renderer miền) và chúng đã trôi
- * khỏi nhau: shell dùng `is-active` + `aria-expanded`, hai miền dựng nút riêng
- * kèm icon rồi tự đổi nhãn. Gom về một component để "nút phụ" chỉ còn một định
- * nghĩa — đúng thứ `secondary-actions-w4b2w.test.ts` sinh ra để giữ.
+ * Một hình thức chung cho mọi lối vào phụ (`secondary-actions-w4b2w.test.ts`),
+ * gom nút mở shell và các renderer miền về một component thống nhất.
  */
 function SecondaryEntry({
   entry,
@@ -210,18 +206,9 @@ export function SimulationControls() {
   // Capability-driven (không switch-case id): hiện nút bước KHI có timeline VÀ
   // thực sự có >1 bước để đi. Cảnh khám phá (1 khung) chỉ hiện Đặt lại —
   // không "step giả". Áp dụng cho cả generic exploratory lẫn module chuyên biệt.
-  /* ── W7 §9 — CHẾ ĐỘ ĐẾN TỪ CHÍNH SÁCH, KHÔNG TỪ THUỘC TÍNH KĨ THUẬT ──────
-   *
-   * Trước wave này dòng dưới là toàn bộ phép phân loại:
-   *     timeline !== undefined && timeline.stepCount(state) > 1
-   * tức "có nhiều hơn một bước ⇒ hiện đủ bộ điều khiển". Đó đúng là kiểu suy
-   * §9 cấm: `base_conversion` có 12 bước nên nó được một dòng thời gian đầy đủ,
-   * dù sau W5 kết quả của nó đọc được ngay và trình tự chỉ còn để giải thích.
-   *
-   * Nay chế độ do `transport-policy.ts` khai theo CƠ CHẾ. `stepCount` vẫn được
-   * dùng, nhưng chỉ để trả lời một câu hẹp hơn nhiều: "có gì để tua không" —
-   * một dòng thời gian một bước thì không dựng nút bước dù chính sách nói gì.
-   */
+  /* Chế độ do `transport-policy.ts` khai theo cơ chế (không suy từ số bước
+   * thuần kỹ thuật); `stepCount` chỉ kiểm tra xem dòng thời gian có >1 bước để
+   * tua hay không. */
   const declaredMode = transportModeOf(active.moduleId);
   const stepsAvailable = timeline !== undefined && timeline.stepCount(active.state) > 1;
   /* Target chưa khai chính sách: lùi về hành vi cũ thay vì giấu mất điều khiển
@@ -295,19 +282,9 @@ export function SimulationControls() {
   const total = timeline.stepCount(active.state);
   const last = cursor >= total - 1;
 
-  /* W4B-3E — BA VÙNG TƯỜNG MINH, KHÔNG PHẢI MỘT HÀNG PHẲNG.
-   *
-   * Đo được trước wave này (Chrome thật, `.player-controls`): ở 1920 có **2 dải**
-   * con và một khoảng hở **633px** giữa hai phần tử CÙNG hàng (1536: 421px ·
-   * 1366: 251px). Khoảng hở đó không do ai thiết kế — nó là CHỖ THỪA, sinh ra vì
-   * `.speed-control` mang `margin-left:auto`: một THÀNH VIÊN tự quyết bố cục của
-   * cả hàng, và mọi thứ đứng sau nó (phím tắt, Khám phá, Thử thách) bị đẩy theo.
-   * Hở scale theo bề rộng màn hình chính là dấu hiệu của "phần còn lại", không
-   * phải của một khoảng cách có chủ đích.
-   *
-   * Nay bố cục do BA VÙNG quyết, mỗi vùng là một nhóm có nghĩa:
+  /* Bố cục thanh điều khiển gồm 3 vùng tường minh:
    *   [lùi · CHẠY · tiến]   [đặt lại | bước x/y]   [tốc độ] [Khám phá] [Thử thách]
-   * và đúng MỘT lệnh đẩy (`margin-left:auto`) đặt trên VÙNG cuối, không đặt trên
+   * chỉ dùng một lệnh đẩy `margin-left:auto` ở vùng cuối thay vì đặt trên thành
    * một thành viên. Thứ tự đọc = thứ tự ưu tiên: chạy > đặt lại/tiến độ > phụ.
    *
    * Gợi ý phím tắt rời khỏi hàng: nó là chữ dài thường trực, và chữ dài trong
@@ -362,14 +339,8 @@ export function SimulationControls() {
          * Nên giao nó cho thứ THẬT SỰ CẦN bề ngang: thanh tua. Nó vừa hết là
          * khoảng chết, vừa thôi đọc thành "một vạch tách rời" bên dưới — nó
          * nằm ngay giữa bộ điều khiển, đúng chỗ người ta tìm nó. */}
-        {/* TIẾN ĐỘ = MỘT NHÓM, KHÔNG PHẢI HAI PHẦN TỬ RỜI.
-         *
-         * Số bước là NHÃN của thanh tua, nên nó đứng liền thanh tua chứ không
-         * lang thang cạnh "Đặt lại". Trước wave này chúng ở hai vùng khác nhau,
-         * nên mắt phải tự ghép "Bước 1/10" với cái track ở tận đâu.
-         *
-         * `--p` là phần trăm đã đi, dùng để tô phần đã qua. Nó DẪN XUẤT từ
-         * cursor/total — trình bày thuần, không phải nguồn sự thật thứ hai. */}
+        {/* Nhãn số bước đứng liền thanh tua như một nhóm tiến độ thống nhất;
+         * `--p` là phần trăm đã đi dẫn xuất từ `cursor/total`. */}
         <span
           className="player-track"
           style={{ "--p": total > 1 ? (cursor / (total - 1)) * 100 : 0 } as CSSProperties}

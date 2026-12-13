@@ -1355,18 +1355,13 @@ interface AppState {
    * `rightOpen`/`aiOpen`, KHÔNG bao giờ vào engine state hay spec; và cũng MÙ
    * DOMAIN: store không biết "khám phá" ở bài này nghĩa là kéo cột hay bấm liên
    * kết mạng.
+   * Trước đây có chế độ Thử thách qua `predict.check` để engine phán đúng/sai;
+   * năng lực đó đã được gỡ để giữ sản phẩm ở mô hình mô phỏng tương tác. Nay
+   * chỉ còn một chế độ thao tác với hệ quả tất định là câu trả lời.
    *
-   * W13 — trước đây có cờ chị em `challengeOpen` cho chế độ Thử thách (cam kết
-   * đi qua `predict.check` để engine phán đúng/sai). Năng lực đó đã bị gỡ hẳn:
-   * sản phẩm là hệ mô phỏng tương tác, không phải hệ hỏi-đáp. Nay chỉ còn MỘT
-   * chế độ thao tác, và nó không phán gì cả — hệ quả tất định là câu trả lời.
-   *
-   * Trước wave này cờ này sống ở `useState` cục bộ trong HAI renderer miền
-   * (`domains/algorithm/ui.tsx`, `domains/network/ui.tsx`) với tên `labOpen`,
-   * nên: (1) mỗi miền tự dựng lấy một nút mở, thành một DẢI nội dung dưới mô
-   * hình; (2) chuyển phiên là mất chế độ đang mở mà không ai đo được; (3) không
-   * test nào chạm được vào nó ngoài trình duyệt (SSR luôn thấy `false` —
-   * `ARCHITECTURE_MAP §8` #13).
+   * Cờ `exploreOpen` được giữ tập trung trong store thay vì `useState` cục bộ ở
+   * từng renderer miền để shell dùng chung một điểm điều khiển, giữ trạng thái
+   * khi chuyển phiên và có thể kiểm thử được ở mức đơn vị (`ARCHITECTURE_MAP §8`).
    */
   exploreOpen: boolean;
   /**

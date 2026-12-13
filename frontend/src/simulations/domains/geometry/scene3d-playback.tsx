@@ -23,7 +23,7 @@ import { geometryStepGroups } from "./scene3d-auxiliary";
 import { IconNext, IconPause, IconPlay, IconPrev, IconReset } from "../../../components/icons";
 
 /**
- * Trình PHÁT LẠI quá trình dựng hình — Phase 5E.
+ * Trình PHÁT LẠI quá trình dựng hình.
  *
  * ─── VÌ SAO TÁCH KHỎI `scene3d-view.tsx` ─────────────────────────────────
  *

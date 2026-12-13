@@ -29,8 +29,6 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 BACKEND_DIR = REPO_ROOT / "backend"
 RUNS_DIR = REPO_ROOT / "docs/evaluation/geometry/runs"
 OUT_DIR = RUNS_DIR / "axo-hybrid-local-ai-replacement-vietnamese-nlu-offline-cutover"
-TRAIN_V9_PATH = Path(r"C:\Users\Bunny\AppData\Local\axo-slm\training\datasets_v9\train_v9.jsonl")
-VAL_V9_PATH = Path(r"C:\Users\Bunny\AppData\Local\axo-slm\training\datasets_v9\val_v9.jsonl")
 V8_MANIFEST_PATH = RUNS_DIR / "independent-validation-local-ai-production-readiness/PERMISSIBLE_UNSEEN_CORPUS_MANIFEST.json"
 
 if str(BACKEND_DIR) not in sys.path:
@@ -41,7 +39,10 @@ if str(BACKEND_DIR / "scripts") not in sys.path:
 import build_slm_v9_training_dataset as DS9  # noqa: E402
 from app.ai.hybrid_offline import prepare_local_slm_v9_hybrid  # noqa: E402
 from app.ai.local_geometry_parser import clear_local_geometry_parser_cache, normalize_problem_text  # noqa: E402
-from app.ai.local_slm_runtime import V9_LOCAL_SLM_MODEL_KEY, ensure_local_slm_provisioned, shutdown_global_local_slm_runtimes  # noqa: E402
+from app.ai.local_slm_runtime import V9_LOCAL_SLM_MODEL_KEY, ensure_local_slm_provisioned, resolve_local_slm_cache_dir, shutdown_global_local_slm_runtimes  # noqa: E402
+_SLM_CACHE = resolve_local_slm_cache_dir()
+TRAIN_V9_PATH = _SLM_CACHE / "training" / "datasets_v9" / "train_v9.jsonl"
+VAL_V9_PATH = _SLM_CACHE / "training" / "datasets_v9" / "val_v9.jsonl"
 from app.runtime_identity import runtime_identity  # noqa: E402
 from slm_math_evaluator_v2 import compare_math_expressions, infer_goal_kind_from_text  # noqa: E402
 

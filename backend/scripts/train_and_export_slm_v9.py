@@ -28,27 +28,32 @@ os.environ["GEMINI_API_KEY"] = ""
 os.environ["TOKENIZERS_PARALLELISM"] = "false"
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-BACKEND_PY = Path(r"D:\Documents\projects\algo-sim\backend\.venv\Scripts\python.exe")
-TRAIN_PY = Path(r"C:\Users\Bunny\AppData\Local\axo-slm\training\.venv\Scripts\python.exe")
+BACKEND_DIR = REPO_ROOT / "backend"
+if str(BACKEND_DIR) not in sys.path:
+    sys.path.insert(0, str(BACKEND_DIR))
+from app.ai.local_slm_runtime import resolve_local_slm_cache_dir  # noqa: E402
+
+_SLM_CACHE = resolve_local_slm_cache_dir()
+BACKEND_PY = BACKEND_DIR / ".venv/Scripts/python.exe"
+TRAIN_PY = _SLM_CACHE / "training/.venv/Scripts/python.exe"
 SCORE_SCRIPT = REPO_ROOT / "backend/scripts/score_slm_v9_predictions.py"
 OUT_DIR = REPO_ROOT / "docs/evaluation/geometry/runs/axo-hybrid-local-ai-replacement-vietnamese-nlu-offline-cutover"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-LOCAL_APPDATA = Path(os.environ.get("LOCALAPPDATA", str(Path.home() / "AppData/Local")))
-DATASET_DIR = LOCAL_APPDATA / "axo-slm/training/datasets_v9"
-BASE_HF_DIR = LOCAL_APPDATA / "axo-slm/base_hf/Qwen3-0.6B"
-ADAPTER_ROOT = LOCAL_APPDATA / "axo-slm/adapters/qwen3-0.6b-axo-v9-lora"
-MERGED_HF_DIR = LOCAL_APPDATA / "axo-slm/merged_hf/qwen3-0.6b-axo-v9-fp16"
-F16_GGUF_PATH = LOCAL_APPDATA / "axo-slm/gguf_build/Qwen3-0.6B-AxoV9-F16.gguf"
-Q4_GGUF_PATH = LOCAL_APPDATA / "axo-slm/models/qwen3-0.6b-axo-v9-q4_k_m/Qwen3-0.6B-AxoV9-Q4_K_M.gguf"
-V7_GGUF_PATH = LOCAL_APPDATA / "axo-slm/models/qwen3-0.6b-axo-v7-q4_k_m/Qwen3-0.6B-AxoV7-Q4_K_M.gguf"
-ORIG_GGUF_PATH = LOCAL_APPDATA / "axo-slm/models/qwen3-0.6b-q4_k_m/Qwen3-0.6B-Q4_K_M.gguf"
+DATASET_DIR = _SLM_CACHE / "training/datasets_v9"
+BASE_HF_DIR = _SLM_CACHE / "base_hf/Qwen3-0.6B"
+ADAPTER_ROOT = _SLM_CACHE / "adapters/qwen3-0.6b-axo-v9-lora"
+MERGED_HF_DIR = _SLM_CACHE / "merged_hf/qwen3-0.6b-axo-v9-fp16"
+F16_GGUF_PATH = _SLM_CACHE / "gguf_build/Qwen3-0.6B-AxoV9-F16.gguf"
+Q4_GGUF_PATH = _SLM_CACHE / "models/qwen3-0.6b-axo-v9-q4_k_m/Qwen3-0.6B-AxoV9-Q4_K_M.gguf"
+V7_GGUF_PATH = _SLM_CACHE / "models/qwen3-0.6b-axo-v7-q4_k_m/Qwen3-0.6B-AxoV7-Q4_K_M.gguf"
+ORIG_GGUF_PATH = _SLM_CACHE / "models/qwen3-0.6b-q4_k_m/Qwen3-0.6B-Q4_K_M.gguf"
 
 EXPECTED_V7_SHA = "36e784d135627225e0b9c11b097c9a36222ee1e0e3f6f1d6116cc3060ac5e148"
 EXPECTED_ORIG_SHA = "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a"
 
-CONVERTER_PY = LOCAL_APPDATA / "axo-slm/training/llama_cpp_b12470/convert_hf_to_gguf.py"
-QUANTIZE_EXE = LOCAL_APPDATA / "axo-slm/runtime/llama.cpp-b12470-win-cpu-x64/llama-quantize.exe"
+CONVERTER_PY = _SLM_CACHE / "training/llama_cpp_b12470/convert_hf_to_gguf.py"
+QUANTIZE_EXE = _SLM_CACHE / "runtime/llama.cpp-b12470-win-cpu-x64/llama-quantize.exe"
 BASE_HF_REPO = "Qwen/Qwen3-0.6B"
 BASE_HF_REV = "c1899de289a04d12100db370d81485cdf75e47ca"
 

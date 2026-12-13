@@ -102,8 +102,8 @@ def redact_str(s: str) -> str:
         (str(MAIN_REPO).replace("\\", "/"), "<MAIN_REPO>"),
         (r"D:\tmp", "<LOCAL_TMP>"),
         ("D:/tmp", "<LOCAL_TMP>"),
-        (r"C:\Users\Bunny", "<USER_HOME>"),
-        ("C:/Users/Bunny", "<USER_HOME>"),
+        (str(Path.home()), "<USER_HOME>"),
+        (str(Path.home()).replace("\\", "/"), "<USER_HOME>"),
     ):
         out = out.replace(src, tok)
     return out

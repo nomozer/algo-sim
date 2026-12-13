@@ -246,7 +246,7 @@ export interface SceneObject {
    *   thức; bung hình là thao tác của người xem và sống ở `InteractionState`.
    * `source` — đủ để trả lời *"vật này ở đâu ra"* khi soi, không hơn.
    *
-   * Cùng khai `?` vì envelope cũ (lưu trước wave này) không có chúng.
+   * Khai `?` để tương thích ngược với các envelope đã lưu thiếu metadata này.
    */
   parent?: string | null;
   display_group?: string[];
@@ -361,7 +361,7 @@ export interface SceneObject {
    *
    * Có nó thì phía này định dạng lại được theo ngữ cảnh (đáp số nổi trên hình
    * vs. dòng "Chi tiết" trong ô soi) mà không phải đọc ngược một chuỗi có ký
-   * tự toán học. Khai `?` vì envelope lưu trước wave này không có.
+   * tự toán học. Khai `?` để tương thích ngược với envelope đã lưu thiếu `exact`.
    */
   exact?: ExactNumberJson;
 }
@@ -2237,9 +2237,8 @@ export const LINE_DISPLAY_HALF_LENGTH = 6;
 
 /* ══ PHÁT LẠI — hàm THUẦN, không React, không three ══════════════════════
  *
- * Người học điều khiển **thời gian quan sát** và **góc nhìn**. Không điều khiển
- * nội dung toán học. Nên toàn bộ "tương tác" của Phase 5E rút gọn thành: đổi
- * MỘT SỐ NGUYÊN `step`.
+ * Mọi tương tác phát lại rút gọn thành đổi một số nguyên `step` để người học
+ * điều khiển thời gian quan sát và góc nhìn mà không phụ thuộc logic hình học.
  *
  * Đó là lý do nhóm hàm này thuần và nhỏ: nếu playback cần biết gì về hình học
  * thì thiết kế đã sai chỗ nào đó.

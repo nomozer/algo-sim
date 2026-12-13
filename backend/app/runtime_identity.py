@@ -158,14 +158,9 @@ def skill_fingerprint() -> dict:
 
         # ⚠️ BĂM CẢ HAI BẢN THẺ (2026-09-04, `CARD_CATEGORY_AFFORDANCE`).
         #
-        # Bản trước băm `grammar_card()` — bản MẶC ĐỊNH, tức thẻ Tin học. Nhưng
-        # sản phẩm hiện tại là hình học, và thứ THẬT SỰ ghép vào user message là
-        # `grammar_card("hinh_hoc")`. Nghĩa là: đổi đúng cái thẻ mô hình đọc thì
-        # vân tay **không nhúc nhích**, còn đổi một thẻ không ai gửi thì nó đỏ.
-        #
-        # Đây đúng lớp lỗi "nghĩa đổi mà danh tính không đổi" mà chính vân tay
-        # này sinh ra để chặn, và nó nằm ngay trong vân tay ấy. Phát hiện khi
-        # wave này sửa thẻ hình học và cổng khoá cache lẽ ra phải đỏ thì lại im.
+        # Thành phần dùng chung luôn truyền `grammar_card("hinh_hoc")` vào user
+        # message của mô hình, nên vân tay phải băm đúng thẻ `"hinh_hoc"` để mọi
+        # thay đổi hiệu lực ở thẻ đều làm đổi cache identity.
         the = _bam(json.dumps({
             "mac_dinh": _bam(grammar_card()),
             "hinh_hoc": _bam(grammar_card("hinh_hoc")),
@@ -253,15 +248,10 @@ def semantic_environment_fingerprint() -> dict:
     đồng gửi kèm lượt sửa) chọn **các dòng của chính thẻ**, nên `grammar_card`
     đã phủ nó; băm thêm là băm cùng một sự thật hai lần.
 
-    KHÔNG băm `pipeline.py` nguyên tệp. Nó dài 794 dòng và gần hết là luồng
-    điều khiển; băm cả tệp thì mọi lần sửa logic không liên quan đều làm cổng
-    đỏ — và một báo động giả là cách nhanh nhất để một cổng bị tắt.
-
-    ⚠️ **Giới hạn còn lại, khai chính xác:** vài câu bọc tiếng Việt nằm trong
-    `pipeline.py` (*"Hãy sửa ĐÚNG chỗ đó…"*, tiêu đề khối dữ kiện/nghĩa vụ)
-    **không** nằm trong vân tay. Chúng có tới mô hình, nên sửa chúng vẫn cần
-    bump theo quy ước — chỉ là chưa có máy canh. Muốn phủ nốt thì mở rộng
-    **chính hàm này**, đừng dựng vân tay thứ hai.
+    ⚠️ **Giới hạn còn lại, khai chính xác:** các câu bọc tiếng Việt nằm ở lớp
+    orchestration không nằm trong vân tay thẻ ngữ pháp. Sửa chúng vẫn cần
+    bump `CACHE_VERSION` theo quy ước — muốn phủ nốt thì mở rộng **chính hàm
+    này**, đừng dựng vân tay thứ hai.
     """
     from app.ai.adapter4_route import ADAPTER_V4_VERSION, ROUTE_D_SIMULATION_V4_SCHEMA_VERSION
     from app.ai.adaptive_input_router import ADAPTIVE_INPUT_ROUTER_VERSION

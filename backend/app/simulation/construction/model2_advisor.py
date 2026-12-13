@@ -9,12 +9,17 @@ Zero live external AI calls. Supports:
 """
 from __future__ import annotations
 
+import atexit
+import hashlib
 import json
 import os
+from pathlib import Path
 import re
+import subprocess
+import threading
 import time
 from dataclasses import dataclass, field
-from typing import Any, Literal
+from typing import Any, Callable, Literal
 
 from . import (
     MODEL2_DETERMINISTIC_SELECTOR_VERSION,
@@ -777,22 +782,10 @@ class LocalLlamaModel2Advisor:
         )
 
 
-import atexit
-import hashlib
-from pathlib import Path
-import subprocess
-import threading
-from typing import Callable
-
-
 def _default_needle3_cache_dir() -> Path:
-    env_dir = str(os.getenv("LOCAL_SLM_CACHE_DIR") or "").strip()
-    if env_dir:
-        return Path(env_dir).expanduser().resolve()
-    local_app_data = str(os.getenv("LOCALAPPDATA") or "").strip()
-    if local_app_data:
-        return (Path(local_app_data) / "axo-slm").resolve()
-    return (Path.home() / ".cache" / "axo-slm").resolve()
+    from app.ai.local_slm_runtime import resolve_local_slm_cache_dir
+
+    return resolve_local_slm_cache_dir()
 
 
 def _default_needle3_python() -> str:

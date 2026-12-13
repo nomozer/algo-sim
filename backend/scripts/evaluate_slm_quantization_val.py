@@ -30,10 +30,11 @@ from app.ai.local_slm_runtime import (  # noqa: E402
     DEFAULT_LOCAL_SLM_MODEL_KEY,
     FINETUNED_LOCAL_SLM_MODEL_KEY,
     LocalSlmRuntime,
+    resolve_local_slm_cache_dir,
 )
 
 ESC = BV6.ESC
-VAL_JSONL = Path(r"C:\Users\Bunny\AppData\Local\axo-slm\training\datasets\val.jsonl")
+VAL_JSONL = resolve_local_slm_cache_dir() / "training" / "datasets" / "val.jsonl"
 OUT_DIR = REPO_ROOT / "docs/evaluation/geometry/runs/deterministic-geometry-language-closure-slm-finetuning"
 
 
@@ -179,7 +180,7 @@ def _eval_gguf_on_val(model_key: str, val_rows: list[dict[str, Any]], *, threads
 def main() -> int:
     val_rows = [json.loads(ln) for ln in VAL_JSONL.read_text(encoding="utf-8").splitlines() if ln.strip()]
     train_run = json.loads((OUT_DIR / "SLM_TRAINING_RUN.json").read_text(encoding="utf-8"))
-    stage = json.loads(Path(r"C:\Users\Bunny\AppData\Local\axo-slm\merged_hf\SLM_QUANTIZATION_MERGE_STAGE.json").read_text(encoding="utf-8"))
+    stage = json.loads((resolve_local_slm_cache_dir() / "merged_hf" / "SLM_QUANTIZATION_MERGE_STAGE.json").read_text(encoding="utf-8"))
 
     sel_ep = train_run["selected_epoch"]
     ep_entry = next(e for e in train_run["epoch_history"] if e["epoch"] == sel_ep)

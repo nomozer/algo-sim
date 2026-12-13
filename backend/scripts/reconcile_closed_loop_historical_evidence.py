@@ -39,6 +39,7 @@ import construction_policy_pipeline as PIPE  # noqa: E402
 import run_model2_multistep_eval as EV  # noqa: E402
 import run_model2_v6_campaign as V6  # noqa: E402
 import train_and_ablate_multistep_policy as TR  # noqa: E402
+from app.ai.local_slm_runtime import resolve_local_slm_cache_dir  # noqa: E402
 from app.simulation.construction import policy as P  # noqa: E402
 from app.simulation.construction.operators import OPERATOR_SPECS, SUPPORTED_GOAL_KINDS  # noqa: E402
 from app.simulation.construction.planner import DynamicConstructionPlanner, SearchBudget  # noqa: E402
@@ -54,7 +55,7 @@ V6_TMP_HIST = Path(r"D:\tmp\axo-session2-model2-experience-learning")
 V5_PATH = BACKEND_DIR / "app/simulation/construction/policy_artifacts/axo-construction-policy-v5.json"
 V6_PATH = BACKEND_DIR / "app/simulation/construction/policy_artifacts/axo-construction-policy-v6-candidate.json"
 MS_PATH = BACKEND_DIR / "app/simulation/construction/policy_artifacts/axo-construction-policy-ms-v1-candidate.json"
-AXOV9_PATH = Path(os.environ.get("LOCALAPPDATA", r"C:\Users\Bunny\AppData\Local")) / "axo-slm/models/qwen3-0.6b-axo-v9-q4_k_m/Qwen3-0.6B-AxoV9-Q4_K_M.gguf"
+AXOV9_PATH = resolve_local_slm_cache_dir() / "models/qwen3-0.6b-axo-v9-q4_k_m/Qwen3-0.6B-AxoV9-Q4_K_M.gguf"
 
 
 def _sha256_file(p: Path) -> str:

@@ -1,4 +1,5 @@
-import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { isAbsolute, resolve } from "node:path";
 import { loadEnv, type Plugin } from "vite";
@@ -154,6 +155,72 @@ function buildSitemapXml(siteOrigin: string, publicSlugs: readonly string[]): st
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }
 
+const FALLBACK_CACHE_VERSION = "168";
+
+function readGitValue(args: readonly string[], envFallback: string | undefined): string {
+  const fromEnv = (envFallback ?? "").trim();
+  if (fromEnv) {
+    return fromEnv;
+  }
+  try {
+    const out = execFileSync("git", args, {
+      cwd: resolve(__dirname, ".."),
+      encoding: "utf8",
+      timeout: 3000,
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+    if (out) {
+      return out;
+    }
+  } catch {
+    // Vercel or source archives may omit .git metadata
+  }
+  return "unknown";
+}
+
+function resolveCacheVersion(): string {
+  const fromEnv = (process.env.VITE_CACHE_VERSION ?? "").trim();
+  if (fromEnv) {
+    return fromEnv;
+  }
+  const mainPyFile = resolve(__dirname, "../backend/app/main.py");
+  if (existsSync(mainPyFile)) {
+    try {
+      const content = readFileSync(mainPyFile, "utf8");
+      const match = content.match(/^CACHE_VERSION\s*=\s*["']([^"']+)["']/m);
+      if (match?.[1]) {
+        return match[1];
+      }
+    } catch {
+      // Fallback below when backend source is unavailable
+    }
+  }
+  return FALLBACK_CACHE_VERSION;
+}
+
+function resolveAppVersion(): string {
+  try {
+    const pkg = JSON.parse(readFileSync(resolve(__dirname, "package.json"), "utf8")) as {
+      version?: string;
+    };
+    return pkg.version ?? "0.0.0";
+  } catch {
+    return "0.0.0";
+  }
+}
+
+function buildBuildProvenanceJson(): string {
+  const payload = {
+    schema_version: "frontend-build-provenance/1",
+    git_sha: readGitValue(["rev-parse", "HEAD"], process.env.VERCEL_GIT_COMMIT_SHA),
+    branch: readGitValue(["rev-parse", "--abbrev-ref", "HEAD"], process.env.VERCEL_GIT_COMMIT_REF),
+    cache_version: resolveCacheVersion(),
+    app_version: resolveAppVersion(),
+    built_at_utc: new Date().toISOString(),
+  };
+  return `${JSON.stringify(payload, null, 2)}\n`;
+}
+
 function publicSeoAssetsPlugin(
   siteOrigin: string,
   brand: BrandBuildConfig,
@@ -190,6 +257,11 @@ function publicSeoAssetsPlugin(
         fileName: "sitemap.xml",
         source: buildSitemapXml(siteOrigin, publicSlugs),
       });
+      this.emitFile({
+        type: "asset",
+        fileName: "build-provenance.json",
+        source: buildBuildProvenanceJson(),
+      });
     },
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
@@ -204,6 +276,12 @@ function publicSeoAssetsPlugin(
           res.statusCode = 200;
           res.setHeader("Content-Type", "application/xml; charset=utf-8");
           res.end(buildSitemapXml(siteOrigin, publicSlugs));
+          return;
+        }
+        if (urlPath === "/build-provenance.json") {
+          res.statusCode = 200;
+          res.setHeader("Content-Type", "application/json; charset=utf-8");
+          res.end(buildBuildProvenanceJson());
           return;
         }
         next();
@@ -234,10 +312,9 @@ export default defineConfig(({ command, mode }) => {
       }),
     ],
     /* Cache tối ưu dependency (và kết quả vitest) của RIÊNG checkout này, không phải `node_modules/.vite` mặc định.
-     * Worktree và clone của các agent dùng chung `node_modules` của root qua junction/symlink, nên cache mặc định là
-     * MỘT thư mục ghi được bởi nhiều user Windows: bản do sandbox Codex tạo (owner `CodexSandboxOffline`, Bunny chỉ có
-     * Write+Read) làm `npm run dev` chết với `EPERM … unlink node_modules/.vite/deps/chunk-*.js` mỗi lần Vite cần tối ưu
-     * lại. Mỗi checkout có `frontend/` riêng ⇒ cache riêng, đúng chủ. Gitignore: `.vite-cache/`. */
+     * Các worktree/clone dùng chung `node_modules` gốc qua junction, nên cache mặc định dễ gây xung đột quyền
+     * giữa các session (`EPERM ... unlink node_modules/.vite/deps/chunk-*.js`). Tách riêng `cacheDir: ".vite-cache"`
+     * giúp mỗi checkout giữ cache độc lập. Gitignore: `.vite-cache/`. */
     cacheDir: ".vite-cache",
     build: {
       rollupOptions: {

@@ -888,7 +888,13 @@ def _candidate_summary(repo_root: Path) -> dict[str, Any]:
     return {
         "candidate_manifest_path": "docs/evaluation/semantic-benchmark/EVALUATION_CANDIDATE.json",
         "candidate_manifest_sha256": R.sha256_file(cand_path),
-        "frozen_candidate_commit": "180db769",
+        "frozen_candidate_commit": str(
+            cand.get("formal_freeze_commit_sha")
+            or cand.get("commit_ngan")
+            or cand.get("commit")
+            or cand.get("product_commit_sha")
+            or ""
+        ),
         "product_commit_sha": cand["product_commit_sha"],
         "measured_system_tree_hash": cand["measured_system"]["tree_hash"],
         "measured_system_file_count": cand["measured_system"]["so_file"],

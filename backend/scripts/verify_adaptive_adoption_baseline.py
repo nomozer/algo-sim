@@ -21,6 +21,7 @@ BACKEND_DIR = REPO_ROOT / "backend"
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
+from app.ai.local_slm_runtime import resolve_local_slm_cache_dir  # noqa: E402
 from app.simulation.construction import operators as OP, policy as POL  # noqa: E402
 from app.simulation.geometry_functions import registry as REG  # noqa: E402
 import app.main as MAIN  # noqa: E402
@@ -53,7 +54,7 @@ ARTIFACTS = {
         "1c11896dff4ec722280f39a39b80080742073810a4d364d67d1cb60751ff1f9f",
     ),
     "AxoV9_GGUF": (
-        Path(r"C:\Users\Bunny\AppData\Local\axo-slm\models\qwen3-0.6b-axo-v9-q4_k_m\Qwen3-0.6B-AxoV9-Q4_K_M.gguf"),
+        resolve_local_slm_cache_dir() / "models/qwen3-0.6b-axo-v9-q4_k_m/Qwen3-0.6B-AxoV9-Q4_K_M.gguf",
         "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
     ),
 }
