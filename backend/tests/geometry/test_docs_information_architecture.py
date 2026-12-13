@@ -214,8 +214,9 @@ def test_inv_20_candidate_and_cache_verify_only():
     # integrated in Candidate 167: local_clause_refs_wire.py, local_semantic_wire.py, response_projection.py, library/ (4),
     # persistence/library_models.py, educational_presentation.py, prerequisites.py, research_contracts_c1_c5.py, 4 Model 2
     # candidate policy JSONs, and vacl/ (9). 187 = 185 + 2 MEASURED_SYSTEM_PATHS integrated in Candidate 168:
-    # backend/app/branding.py and backend/app/ingestion/admission.py. The pin follows HEAD.
-    assert payload["actual_historical_so_file"] == payload["expected_so_file"] == 187
+    # backend/app/branding.py and backend/app/ingestion/admission.py. 188 = 187 + backend/app/runtime_paths.py
+    # integrated in Candidate 169 (run system-finalization). The pin follows HEAD.
+    assert payload["actual_historical_so_file"] == payload["expected_so_file"] == 188
     assert payload["provenance_matches_head"] is True
 
     # Đảm bảo EVALUATION_CANDIDATE.json không bị thay đổi trong working tree (chỉ verify-only)
