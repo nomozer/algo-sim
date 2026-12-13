@@ -1341,7 +1341,11 @@ app.add_middleware(_StreamingBodyLimitAndDocsGateMiddleware)
 #       DCP line-plane angle witness closure, `SCENE3D_BRIDGE_VERSION = "construction-scene3d-bridge/4"`, hardened
 #       `semantic_environment_fingerprint`, sharing/history envelope lifecycle fixes, and `fixtures-hybrid-preview-v167`;
 #       rows `166:route-d*` MISS (`tests/test_cache_candidate_167_invalidation.py`).
-CACHE_VERSION = "167"
+# 168 — 2026-12-13 (final-integration-construction-quality-qualification, Candidate 168): Product Security completion sync,
+#       generalized sphere great-circle foundation & in-plane diameter rotation, `khối cầu` volume distinction,
+#       unambiguous auxiliary plane method wording, 22-official-sample alignment, hardened freeze/cache CLI guards,
+#       and `fixtures-hybrid-preview-v168`; rows `167:route-d*` MISS (`tests/test_cache_candidate_168_invalidation.py`).
+CACHE_VERSION = "168"
 
 #: Chế độ định tuyến Hybrid `/4` do máy chủ sở hữu (`local-native`, `0` gọi AI ngoài):
 #: - `local-only-scoped` (mặc định sản phẩm): local parser / lowering / normalizer v4 / `AxoV9`.

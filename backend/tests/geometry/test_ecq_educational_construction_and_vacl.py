@@ -242,7 +242,7 @@ def test_ecq_balanced_replay_parity_and_production_defaults_preserved():
 
     assert DEFAULT_VACL_MODE == "off"
     assert resolve_vacl_mode(None) == "off"
-    assert app_main.CACHE_VERSION == "167"
+    assert app_main.CACHE_VERSION == "168"
     assert P.DEFAULT_SEARCH_ENGINE == "optimized"
     assert P.DEFAULT_MODEL2_POLICY_PROFILE == "v5_shipped"
     assert P.operator_contract_hash_v2() == "be5d09cbf387319c"

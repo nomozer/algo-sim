@@ -785,6 +785,9 @@ class TestIntegratedCandidateLineageAndIsolation:
         "backend/app/simulation/geometry_functions/typed_fact_next_bridge.py",
         "frontend/src/simulations/domains/semantic/index.ts",
     ]
+    FINAL_INTEGRATION_C168_CORE_CHANGES = [
+        "backend/app/simulation/semantic_program/display_names.py",
+    ]
     RUN_LOGS = (
         ROOT
         / "docs"
@@ -813,6 +816,16 @@ class TestIntegratedCandidateLineageAndIsolation:
         / "release-gate-closure-candidate-167"
         / "archive"
         / "prior-EVALUATION_CANDIDATE-166.json"
+    )
+    C167_ARCHIVE = (
+        ROOT
+        / "docs"
+        / "evaluation"
+        / "geometry"
+        / "runs"
+        / "final-integration-construction-quality-qualification"
+        / "archive"
+        / "prior-EVALUATION_CANDIDATE-167.json"
     )
 
     def test_preserved_historical_4978ac01f_archive_is_byte_identical_and_verifies(self, tmp_path):
@@ -857,12 +870,13 @@ class TestIntegratedCandidateLineageAndIsolation:
         # 165 = local-native-finalization-learned-policy-adoption (Gemini removed, Step 21 Arm_C_Runtime_Adaptive_V5 default);
         # 166 = candidate-166-freeze-final-release-gate (integrated C165 + main d5db916eb, worker isolation & sharing/observability).
         # 167 = release-gate-closure-candidate-167 (SS1 P11 wire r2, SS2 CINSL/SPIQ/GDCFQ presentation + method dedup, D2 SQL & sharing fixes).
-        assert manifest["cache_version"] == CACHE_VERSION == "167"
+        # 168 = final-integration-construction-quality-qualification (Product Security sync, sphere great-circle formation & C168 qualification).
+        assert manifest["cache_version"] == CACHE_VERSION == "168"
 
         pre_main = json.loads(self.INTEGRATED_PRE_MAIN_ARCHIVE.read_text(encoding="utf-8"))
         assert pre_main["cache_version"] == "159" and pre_main["commit_ngan"] == "82f065dcd"
         diff = fz.diff_measured_system_vs_commit(pre_main["commit"])
-        # Preserve integrated SS1 + SS2 + release-gate closure core changes through Candidate 167:
+        # Preserve integrated SS1 + SS2 + release-gate closure + C168 construction quality core changes:
         expected_core = (
             set(self.LOCAL_FIRST_CORE_CHANGES)
             | set(self.SEMANTIC_GROUNDING_CORE_CHANGES)
@@ -871,6 +885,7 @@ class TestIntegratedCandidateLineageAndIsolation:
             | set(self.COORDINATED_INTEGRATION_CORE_CHANGES)
             | set(self.LOCAL_NATIVE_FINALIZATION_CORE_CHANGES)
             | set(self.RELEASE_GATE_CLOSURE_C167_CORE_CHANGES)
+            | set(self.FINAL_INTEGRATION_C168_CORE_CHANGES)
             | {"backend/app/simulation/step_edit_router.py"}
         )
         assert set(diff["core_evaluation_changed"]) == expected_core
@@ -898,6 +913,16 @@ class TestIntegratedCandidateLineageAndIsolation:
             == "fa81ee0b86a862116ab20b20b504431e2d14f71122106ce3cd704c2299c43b6a"
         )
         assert c166_res["provenance_matches_head"] is True
+
+        c167_res = fz.verify_historical_candidate(self.C167_ARCHIVE, check_git_provenance=True)
+        assert c167_res["verdict"] == "PASS", c167_res
+        assert c167_res["recorded_commit"] == "6686bf69c401adb44f23ec095872d20d897b2bd6"
+        assert c167_res["actual_historical_so_file"] == 185
+        assert (
+            c167_res["actual_historical_tree_hash"]
+            == "9521f544490d8454961adcd2dfcd4310ee34d470231e2d55373bb2b008419b19"
+        )
+        assert c167_res["provenance_matches_head"] is True
 
     def test_historical_approval_and_pending_or_forged_templates_refused_on_integrated_runtime(self, monkeypatch):
         from scripts import run_s2_student_language_pilot as R
@@ -948,7 +973,7 @@ class TestIntegratedCandidateLineageAndIsolation:
         spec.loader.exec_module(lock_mod)
 
         real_lock = json.loads(lock_mod.KHOA.read_text(encoding="utf-8"))
-        assert real_lock["cache_version"] == CACHE_VERSION == "167"  # 158 pre-merge, 159 integrated, 160 local-first, 161 grounding v4, 162 Stage 2 DC cutover, 163 local-native, 164 coordinated integration + V5 pin, 165 Gemini removal + Adaptive V5 default, 166 integrated release freeze, 167 release gate closure
+        assert real_lock["cache_version"] == CACHE_VERSION == "168"  # 158 pre-merge, 159 integrated, 160 local-first, 161 grounding v4, 162 Stage 2 DC cutover, 163 local-native, 164 coordinated integration + V5 pin, 165 Gemini removal + Adaptive V5 default, 166 integrated release freeze, 167 release gate closure, 168 final integration & construction quality
         tampered = tmp_path / "tampered.lock.json"
         tampered.write_text(
             json.dumps({**real_lock, "semantic_environment_hash": "f" * 64}),
