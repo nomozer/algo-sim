@@ -28,20 +28,21 @@ Học sinh nhập một đề bài hình học không gian bằng lời/hình �
 
 ```text
 Vietnamese Problem (text hoặc văn bản đã qua checkpoint người học từ /api/image/extract)
-  → Pre-Provider Mode & Domain Gate (`main.py`: `HYBRID_ROUTE_MODE=live` mặc định · `staging-replay` dev/test;
-    ngoài miền ⇒ `GATE_OUT_OF_SCOPE` 0 lượt gọi; cấu hình/provider lỗi ⇒ HTTP 502/503/504 `INFRASTRUCTURE_FAILURE`)
-  → Gemini Extraction (`typed_fact_next_extraction.py` → `TypedFactNext /2` `typed-fact-next/2` kèm trích dẫn câu đề;
-    không sinh chương trình giải riêng cho từng đề)
+  → Pre-Route & Domain Gate (`main.py`: `HYBRID_ROUTE_MODE=local-only-scoped` mặc định phát hành ·
+    `local-slm` / `offline-lab` / `local-only-general` / `staging-replay`;
+    ngoài miền ⇒ `GATE_OUT_OF_SCOPE`; chế độ cloud/legacy đã ngừng `live`/`off` ⇒ HTTP 503 `INVALID_HYBRID_ROUTE_MODE`)
+  → Model 1 Extraction (`local_geometry_parser.py` / `local_slm_extractor.py` → `TypedFactNext /2` `typed-fact-next/2`
+    kèm trích dẫn câu đề; không sinh chương trình giải riêng cho từng đề)
   → Bridge & Clarification (`typed_fact_next_bridge.py::bridge_v2` `typed-fact-next-bridge/2`;
     mục chưa rõ khả giải ⇒ từ chối `AMBIGUOUS_FACT` kèm `route-d-clarification/1`)
   → Source Gate (`registry.py::kiem_nguon`: xác minh trích dẫn nguyên văn, vai trò mệnh đề, phủ định, vị từ, số đo)
   → FactGraph & Planner `/26` (`planner.py` `geometry-fact-planner/26`: tất định tự chọn & phối hợp hàm từ
-    Registry `/33` `geometry-functions/33`, 49 hàm)
+    Registry `/33` `geometry-functions/33`)
   → Exact Kernel `/24` (`engine.py` `geometry-function-engine/24` + `simulation/geometry/` + `certificates.py`
     + `semantic_program/interpreter.py`: khung affine + metric Gram chính xác `Fraction`/`Radical`)
   → Adapter `/4` & Shared IR Verifier (`adapter4_route.py` `hybrid-simulation-adapter/4`, schema `hybrid-route-d-simulation/4`,
     `construction_continuity.py`, kiểm định qua `semantic_program/route.py::verify_and_compile` `COMPATIBILITY_REQUIRED`,
-    `CACHE_VERSION = 132` / `ROUTE_D_CACHE_POLICY = 132:route-d`)
+    `CACHE_VERSION` hiện hành trong `backend/app/main.py`)
   → `Scene3D` + Bước dựng tích lũy liên tục + Kết quả chính xác → `Scene3DExplorer`
 ```
 
@@ -50,19 +51,18 @@ Vietnamese Problem (text hoặc văn bản đã qua checkpoint người học t�
 | Yêu cầu | Thực thi trên tuyến chính thức (`AS-IS: Hybrid /4`) | Giới hạn hiện hành (ghi nhận trung thực) | Caller & Bằng chứng |
 |---|---|---|---|
 | Nhận đề chữ hoặc ảnh | `/api/analyze` chuẩn hoá văn bản; `/api/image/extract` đọc ảnh rồi buộc người học kiểm tra và xác nhận văn bản trước khi phân tích | chưa có pipeline tự tách vùng/OCR camera tự động không qua checkpoint người dùng | `ProblemInput.tsx` → `main.py::extract_image` / `main.py::analyze`; `test_image_extract_api.py`, `test_photo_problem_vision_checkpoint.py` |
-| Trích dữ kiện, quan hệ, mục tiêu | `typed_fact_next_extraction.py` trích JSON `TypedFactNext /2` (`typed-fact-next/2`) qua `bridge_v2` (`typed-fact-next-bridge/2`); làm rõ qua `route-d-clarification/1` | kiểm định độc lập trên 60 đề mới `H-1` chưa thực hiện (`INDEPENDENT_H1_VALIDATION = NOT_MEASURED`) | `hybrid_offline.py`; `typed_fact_next_extraction.py`; `test_hybrid_cutover_verification.py` |
-| Xác minh nguồn & lập kế hoạch | `kiem_nguon` (`registry.py`) xác minh câu đề → `planner.py` (`geometry-fact-planner/26`) tự phối hợp tất định 49 hàm trong `registry.py` (`geometry-functions/33`) | chỉ giải các cấu hình biểu diễn được trong thư viện hàm và ngữ pháp nguồn đã đăng ký (không giải mọi bài hình không gian bất kỳ) | `registry.py::kiem_nguon`; `planner.py::lap_ke_hoach_tu_facts`; `test_final_backend_product_completion.py` |
+| Trích dữ kiện, quan hệ, mục tiêu | Model 1 nội địa (`local-only-scoped`, `local_geometry_parser.py` / `local_slm_extractor.py`) trích JSON `TypedFactNext /2` (`typed-fact-next/2`) qua `bridge_v2` (`typed-fact-next-bridge/2`); làm rõ qua `route-d-clarification/1` | kiểm định độc lập trên 60 đề mới `H-1` chưa thực hiện (`INDEPENDENT_H1_VALIDATION = NOT_MEASURED`); OCR ảnh độc lập phát triển ngoài tuyến hiện hành | `hybrid_offline.py`; `local_slm_extractor.py`; `test_hybrid_cutover_verification.py` |
+| Xác minh nguồn & lập kế hoạch | `kiem_nguon` (`registry.py`) xác minh câu đề → `planner.py` (`geometry-fact-planner/26`) tự phối hợp tất định các hàm trong `registry.py` (`geometry-functions/33`) | chỉ giải các cấu hình biểu diễn được trong thư viện hàm và ngữ pháp nguồn đã đăng ký (không giải mọi bài hình không gian bất kỳ) | `registry.py::kiem_nguon`; `planner.py::lap_ke_hoach_tu_facts`; `test_final_backend_product_completion.py` |
 | Tính toán chính xác & dựng bước liên tục | `engine.py` (`geometry-function-engine/24`) + `simulation/geometry/` (`Fraction`, `Radical`, metric Gram) + `construction_continuity.py` + `route.py::verify_and_compile` | khối tròn xoay nghiêng/ghép phức tạp ngoài lát cắt đăng ký sẽ từ chối fail-closed (`capability_gap`) | `engine.py`; `function_route.py`; `adapter4_route.py`; `test_final_backend_product_completion.py` |
-| Trả JSON, cache & hiển thị 3D | `adapter4_route.py` xuất envelope `generic.semantic_program` (`hybrid-route-d-simulation/4`, `CACHE_VERSION = 132`); `SimulationWorkspace` gắn `Scene3DExplorer` | `PRODUCTION_DEPLOYMENT_VERIFIED = NO`, `NEW_LIVE_SMOKE_NOT_MEASURED` | `main.py::_analyze_hybrid_route` → `Scene3DExplorer`; `product-envelope-rendering.test.tsx`, `Scene3DExplorer.test.tsx` |
+| Trả JSON, cache & hiển thị 3D | `adapter4_route.py` xuất envelope `generic.semantic_program` (`hybrid-route-d-simulation/4`, `CACHE_VERSION` hiện hành); `SimulationWorkspace` gắn `Scene3DExplorer` | `PRODUCTION_DEPLOYMENT_VERIFIED = NO` (backend VPS chờ triển khai; frontend Vercel kiểm chứng qua `build-provenance.json`) | `main.py::_analyze_hybrid_route` → `Scene3DExplorer`; `product-envelope-rendering.test.tsx`, `Scene3DExplorer.test.tsx` |
 
 Tag Git `SEMANTIC_PROGRAM_CONTRACT_V1` là **mốc lịch sử** tại commit `8dbd5bc7`; contract IR hiện hành được khoá bằng code Pydantic + hai schema sinh đồng bộ. Tag rollback trước cutover Hybrid `/4` là `pre-hybrid-cutover-f986e897`.
 
 ### 2b. Phân định chế độ hiện hành, phần tương thích giữ lại và mã legacy đã xoá
 
 1. **Tuyến sản phẩm mặc định duy nhất (`AS-IS: Hybrid /4` trên `POST /api/analyze`; [`ALGOSIM_HYBRID_CUTOVER_FINAL_REPORT.md`](evaluation/geometry/runs/hybrid-master-backend-replacement/ALGOSIM_HYBRID_CUTOVER_FINAL_REPORT.md)):**
-   - `HYBRID_ROUTE_MODE=live` là mặc định (thiếu `GEMINI_API_KEY` trả HTTP `503 MISSING_API_KEY`; `ALLOW_LIVE_AI=0` trả HTTP `503 LIVE_AI_DISABLED`).
-   - `HYBRID_ROUTE_MODE=staging-replay` chỉ dùng cho replay offline trong development/test.
-   - `HYBRID_ROUTE_MODE=off` (hoặc giá trị không hợp lệ) **không** fallback về `LLM_ONLY` mà trả HTTP `503 INVALID_HYBRID_ROUTE_MODE`.
+   - `HYBRID_ROUTE_MODE=local-only-scoped` là mặc định (`0` lượt gọi AI đám mây); cho phép `local-slm`, `offline-lab`, `local-only-general`, `staging-replay` (dev/test offline).
+   - `HYBRID_ROUTE_MODE=off` hoặc các chế độ cloud/legacy đã ngừng (`live`, `local-first`, `local-shadow`, giá trị lạ) **không** fallback về `LLM_ONLY` mà trả HTTP `503 INVALID_HYBRID_ROUTE_MODE`.
    - Rollback kiến trúc thực hiện qua phiên bản Git/deployment trước cutover (`pre-hybrid-cutover-f986e897`).
 
 2. **Thành phần tương thích giữ lại (`COMPATIBILITY_REQUIRED`, `LEGACY_FULLY_RETIRED = NO`):**
@@ -251,7 +251,7 @@ Chi tiết dành cho khoá luận — sơ đồ, vùng LLM/tất định, đư�
 | **Chương trình ngữ nghĩa (IR)** | **Engine tất định** phát ra qua `ir_builders.py` từ kế hoạch của `Planner /26` (`RequestContract` chỉ giữ vai trò `COMPATIBILITY_REQUIRED` nội bộ) | LLM **không** sinh chương trình IR theo từng đề (`LLM_ONLY` đã gỡ) |
 | **Trace thực thi** | `semantic_program/interpreter.py` — **authority tất định** | ngân sách **thực thi**; chạm trần phải BÁO |
 | **Khung hình (frame)** | `semantic_program/visual_adapter.py` | song ánh `frame k ⇔ trace[k]` — điều kiện để bất biến #31 là định lý |
-| **Trích xuất, Planner, Registry, Engine & Adapter của kiến trúc chính thức `Hybrid /4`** | `typed_fact_next.py` (`typed-fact-next/2`) · `typed_fact_next_bridge.py` (`typed-fact-next-bridge/2`) · `registry.py` (`geometry-functions/33`, 49 hàm, `kiem_nguon`) · `planner.py` (`geometry-fact-planner/26`) · `engine.py` (`geometry-function-engine/24`) · `adapter4_route.py` (`hybrid-simulation-adapter/4`) | Gemini chỉ trích xuất `TypedFactNext /2`; Source Gate xác minh câu đề; Planner tất định phối hợp hàm; Engine sở hữu khung affine + metric Gram chính xác; Adapter `/4` xuất `Scene3D` + bước dựng liên tục |
+| **Trích xuất, Planner, Registry, Engine & Adapter của kiến trúc chính thức `Hybrid /4`** | `typed_fact_next.py` (`typed-fact-next/2`) · `typed_fact_next_bridge.py` (`typed-fact-next-bridge/2`) · `registry.py` (`geometry-functions/33`, `kiem_nguon`) · `planner.py` (`geometry-fact-planner/26`) · `engine.py` (`geometry-function-engine/24`) · `adapter4_route.py` (`hybrid-simulation-adapter/4`) | Model 1 (`local-only-scoped` / LLM) chỉ trích xuất `TypedFactNext /2`; Source Gate xác minh câu đề; Planner tất định phối hợp hàm; Engine sở hữu khung affine + metric Gram chính xác; Adapter `/4` xuất `Scene3D` + bước dựng liên tục |
 | **Bước xem (view step) & dòng thời gian dựng hình** | `semantic_program/pacer.py` (2D dự phòng) · `scene3d-model.ts::geometryTimeline` (Scene3D, #35) | ngân sách **trình bày**, tách hẳn ngân sách thực thi; phân hoạch đầy đủ, không cắt câm |
 | **Bố cục/kích thước canvas & camera 3D** | **RENDERER** (`scene3d-camera.ts`, `scene3d-view.tsx`, `interaction-state.ts`) — không bao giờ là engine state | xem quy tắc renderer-neutral ở §3b bên dưới |
 | Định tuyến bài → mô phỏng | `domain_profile.co_duong_thuc_thi` (TẤT ĐỊNH, 0 lượt gọi) | không còn classify; đề không ánh xạ tới nghĩa vụ có checker ⇒ chặn trước mọi lượt gọi |

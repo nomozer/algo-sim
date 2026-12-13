@@ -146,9 +146,9 @@ chính image (không `curl`): `docker compose ps` phân biệt được *đang c
 
 ## Cơ sở dữ liệu & migration
 
-### Runtime kiểm thử Candidate 167
+### Runtime mặc định & kiểm thử cục bộ
 
-Trên database/cache cô lập của nhánh tích hợp (`a4051043f` kèm bản vá review `d9dd37900` trong working tree `WT-SFI`), dùng `HYBRID_ROUTE_MODE=local-only-scoped`, P11 Q5 `p4` với `LOCAL_SLM_WIRE_FORMAT=capability_dual_v10_r2`, `AXO_CONSTRUCTION_SEARCH_ENGINE=optimized-s2-cinsl-symbolic`, `AXO_MODEL2_POLICY_PROFILE=unified_rel98_consolidated`, `AXO_MODEL2_ADVISOR_MODE=trained_policy` và `AXO_VACL_MODE=off`. Tên model và hash artifact, kiểm chứng request thật và rollback nằm trong [hồ sơ Candidate 167 provisional](evaluation/geometry/runs/final-integration-release-qualification/REPORT.md).
+Runtime mặc định dùng `HYBRID_ROUTE_MODE=local-only-scoped` (`0` external cloud call). Đường dẫn cache Model 1 SLM giải quyết tự động theo thứ tự ưu tiên khả chuyển trong `resolve_local_slm_cache_dir()` (`AXO_LOCAL_SLM_DIR` / `AXO_SLM_CACHE_DIR` → kho chia sẻ nếu có → `~/.cache/axo-slm`); đường dẫn kho lưu trữ chuẩn giải quyết qua `AXO_STORAGE_ROOT` (test harness `backend/tests/conftest.py` tự cung cấp mặc định khả chuyển khi biến chưa đặt). Cấu hình opt-in nâng cao (`P11`, `Rel98`, `AXO_VACL_MODE`) xem ở cuối file.
 
 **PostgreSQL 16** chạy trong Docker (service `db`, dữ liệu bền trong volume
 `pgdata`). Bảng: `simulation_cache` (cache envelope đã validate),
@@ -255,6 +255,7 @@ cần cho một lần kiểm thủ công thì **đừng commit** trừ khi nó t
 ## Triển khai Frontend trên Vercel (`hoclieu.tech`)
 
 - Cấu hình triển khai chính thức đặt duy nhất tại [`frontend/vercel.json`](../frontend/vercel.json) (Root Directory trên Vercel là `frontend`). Vercel **chỉ** chạy Frontend SPA (React, TypeScript, Vite, Landing, Workspace, Library, Admin UI, Scene3D trên trình duyệt) — không triển khai FastAPI hay database trên Vercel.
+- Mỗi lần build frontend tạo thêm `dist/build-provenance.json` (dev server phục vụ tại `/build-provenance.json`, `Cache-Control: public, max-age=0, must-revalidate` trong `vercel.json`) mang `git_sha`, `branch`, `cache_version`, `app_version`, `built_at_utc` để đối chiếu trực tiếp bản đang phục vụ trên `https://hoclieu.tech/build-provenance.json`. Kiểm chứng hygiene + CI chạy tự động qua `.github/workflows/ci.yml`.
 - Hướng dẫn cấu hình Dashboard, SPA rewrite loại trừ `/api/*` & `/assets/*`, cache, security headers, điều tra lỗi 404 và rollback xem tại [`docs/architecture/VERCEL_FRONTEND_DEPLOYMENT_RUNBOOK.md`](architecture/VERCEL_FRONTEND_DEPLOYMENT_RUNBOOK.md).
 
 ## Triển khai Backend & PostgreSQL trên VPS riêng (Production Runbook)
