@@ -783,7 +783,7 @@ class LocalLlamaModel2Advisor:
 
 
 def _default_needle3_cache_dir() -> Path:
-    from app.ai.local_slm_runtime import resolve_local_slm_cache_dir
+    from app.runtime_paths import resolve_local_slm_cache_dir
 
     return resolve_local_slm_cache_dir()
 

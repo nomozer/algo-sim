@@ -278,7 +278,20 @@ def test_h1_corpus_integrity_receipt_honest_pre_corpus_and_sealing_guards(tmp_pa
     assert pre["h1_measurement"] == "NOT_MEASURED"
     assert pre["corpus_present"] is False
     assert pre["corpus_sha256"] is None and pre["oracle_sha256"] is None
-    assert pre["candidate_identity"]["frozen_candidate_commit"] == "180db769"
+    expected_cand = json.loads(
+        (fake_repo / "docs" / "evaluation" / "semantic-benchmark" / "EVALUATION_CANDIDATE.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    expected_commit = str(
+        expected_cand.get("formal_freeze_commit_sha")
+        or expected_cand.get("commit_ngan")
+        or expected_cand.get("commit")
+        or expected_cand.get("product_commit_sha")
+        or ""
+    )
+    assert pre["candidate_identity"]["frozen_candidate_commit"] == expected_commit
+    assert pre["candidate_identity"]["frozen_candidate_commit"] != "180db769"
 
     cases = []
     families = ("pyramid", "prism", "cuboid", "cube", "sphere", "cylinder", "cone")

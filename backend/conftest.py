@@ -27,6 +27,18 @@ import uuid
 from pathlib import Path
 from typing import Any
 
+
+def _ensure_default_axo_storage_root() -> None:
+    if os.environ.get("AXO_STORAGE_ROOT"):
+        return
+    repo_root = Path(__file__).resolve().parents[1]
+    sibling_storage = repo_root.parents[1] / "axo-storage"
+    if sibling_storage.is_dir():
+        os.environ["AXO_STORAGE_ROOT"] = str(sibling_storage)
+
+
+_ensure_default_axo_storage_root()
+
 _SESSION_NONCE = uuid.uuid4().hex[:8]
 
 import httpx
