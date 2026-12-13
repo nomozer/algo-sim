@@ -1,5 +1,9 @@
 # ARCHITECTURE CAPABILITY MATRIX
 
+## Candidate 168 Final Integration & Construction Quality Freeze (2026-12-13)
+
+Candidate **`168`** (`0d12515989a7863344449bf13f0c8af72acb1098`, freeze `52179f15dcb571603cd94bf22852f7ed64cd0d94`, product `fae8aa4c3b32989733ca5d3c3f7526d06390725c`, `CACHE_VERSION = "168"`, `187` files `61b39143959eb8f8...`, `57ad012388ff078c...`) đã tích hợp đầy đủ **Product Security** (`b49cfc8b9`/`d1fc601af` + `266efa91f`, gồm F-11 tách `/api/diagnostics/runtime` khỏi `/api/health`, bounded ingestion `admission.py`, `branding.py`, `D2` replay/role-demotion/must-change-password/step-edit RBAC), UI `main` (`3f049e758`/`64cd61b9c`), cơ chế phân rã đường tròn lớn mặt cầu nội mặt phẳng & thu hồi tại bước đóng vỏ cầu (cả độc lập lẫn ngoại tiếp/nội tiếp dẫn xuất), tên gọi `"Thể tích khối cầu"`, nhãn phương án hai đường chéo nhau phân biệt, Scope Override **`TEXT_ONLY_LOCAL_MODEL1`** (`.docx`/`.pdf` `vlm_calls = 0`, `.png` `503 LOCAL_ONLY_CLOUD_VISION_DISABLED`), và đạt **5/5** cổng kiểm chuẩn chính thức (`Full T3`, `L6`, `PG16`, `Chromium E2E`, `Docker Linux 4c/4G P11`). Xem [báo cáo đóng cổng và ma trận độ phủ Candidate 168](../evaluation/geometry/runs/final-integration-construction-quality-qualification/REPORT.md).
+
 ## Candidate 167 Freeze (2026-12-09)
 
 Ma trận hỗ trợ theo họ mục tiêu, đường đi P11 → Source Gate → M0/Rel98 → Witness-Only → Scene3D (`construction-scene3d-bridge/4`), khử trùng phương án đồng cấu và 5 cổng kiểm định đã đóng trên commit đóng băng Candidate `167` (`27c6bfad7ff474237c5a882a885b6194b8b370d6`, `CACHE_VERSION = "167"`) được ghi trong [báo cáo đóng cổng Candidate 167](../evaluation/geometry/runs/release-gate-closure-candidate-167/REPORT.md).

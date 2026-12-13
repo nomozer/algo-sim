@@ -1,0 +1,67 @@
+{
+  "schema": "axo-candidate-manifest-snapshot/1",
+  "candidate_version": "168",
+  "freeze_status": "FORMALLY_FROZEN_AND_VERIFIED",
+  "source_of_truth": "docs/evaluation/semantic-benchmark/EVALUATION_CANDIDATE.json",
+  "cache_lock_source_of_truth": "backend/cache_identity.lock.json",
+  "frozen_candidate_commit": "52179f15dcb571603cd94bf22852f7ed64cd0d94",
+  "qualified_head_commit": "0d12515989a7863344449bf13f0c8af72acb1098",
+  "product_commit_sha": "fae8aa4c3b32989733ca5d3c3f7526d06390725c",
+  "product_commit_rule": "product-paths-excluding-test-only/1",
+  "dong_bang_luc": "2026-12-13T04:31:01+00:00",
+  "cay_lam_viec_sach": true,
+  "cache_version": "168",
+  "spec_version_ir": "1.0",
+  "measured_system": {
+    "paths": [
+      "backend/app",
+      "frontend/src/simulations/domains/semantic",
+      "frontend/src/simulations/domains/semantic/semantic_program.schema.json"
+    ],
+    "so_file": 187,
+    "tree_hash": "61b39143959eb8f87a0dfd1cd2a92ffff2c429282c553726d2e23ade622f7748",
+    "delta_vs_c167": "+2 measured files (backend/app/branding.py, backend/app/ingestion/admission.py)"
+  },
+  "taxonomy": {
+    "so_nghia_vu": 12,
+    "hash": "b7b27005ac7e46575c13dabfe3b8244c3740a6392bbd0f0139b259d0898be858"
+  },
+  "visual_primitive_set": {
+    "so_primitive": 0,
+    "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "schema_semantic_program": {
+    "duong_dan": "docs/schemas/semantic_program.schema.json",
+    "hash": "71d4c7a89938b18787cd2ff0028cc5d4119ef7e78f7151fd6b7a4ab82b2db8c8"
+  },
+  "dev": {
+    "duong_dan": "docs/evaluation/semantic-benchmark/dev/cases.json",
+    "so_case": 20,
+    "fingerprint": "8a3de7a3f95309429ebc35cfbcdf3cd03237502efa4ef8b255864f069d48e885"
+  },
+  "cache_identity_lock": {
+    "cache_version": "168",
+    "semantic_environment_hash": "57ad012388ff078c8864f64ee3e02f0d518bff9cfea8340c42f6ed90bf95dc6e",
+    "components": {
+      "prompts": "cb272862541ae2dcdeb4ede7535c4b36f14e6abc739321ff32ae60fea592a385",
+      "grammar_card": "fb2b54383009021f1e176f027de9f9583d1168d53af8b0f8da79043276d6d748",
+      "synthesis_schema": "7c7b180dd48ce2655a04ea879bf098a85e807bb0f625b6a0052fecd2641962f4",
+      "analyze_schema": "db5766412e45d974b5966ab7cef3d7d630f94595d8890ad776e3d9d7e1f74f9e",
+      "capability": "f1518bb80fe7434208427019ec20c8d8991d886ac5cd3c3ff54732633e2b5f50",
+      "typed_fact_next_surface": "958f0a2f68a412a4bb1cb5c9c190d295c23ec04e6594d479f84fbb36bb72adc2",
+      "model1_semantic_fingerprint": "e8315375028c3471fc1b669a1464a3b4b9b2801cc0a0d9579884cf9ce2af33ab",
+      "dynamic_construction_surface": "7fbf5948dfe0d1476a8d49654039aa615e654c1587f30bbe26fbc9fd63fe4715",
+      "presentation_surface": "9034a70b2402f78e30b1794302c3f7a054cf68c9c70ae546b0a9e5a27a5c20d9",
+      "role_projection_surface": "362287e4a8a74b7d63d8cf3e872f67c3751ee5c69270d7ede474bdf359630b3c",
+      "hybrid_route_surface": "193ba71924053ed3f37092e7c99b8e2e2cffbbbd4d1af16b20756ef293df5015"
+    }
+  },
+  "historical_drift_from_c167": {
+    "c167_frozen_commit": "27c6bfad7ff474237c5a882a885b6194b8b370d6",
+    "c167_product_commit": "6686bf69c401adb44f23ec095872d20d897b2bd6",
+    "c167_so_file": 185,
+    "c167_tree_hash": "9521f544490d8454961adcd2dfcd4310ee34d470231e2d55373bb2b008419b19",
+    "c167_semantic_environment_hash": "e6a9e363fbbe4dba3bebc1d28d447ea73abf8fd13dab4c32d0521f13267c16c9",
+    "c167_archived_at": "archive/prior-EVALUATION_CANDIDATE-167.json"
+  }
+}

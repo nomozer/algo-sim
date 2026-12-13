@@ -1,0 +1,234 @@
+{
+  "schema": "axo-final-integration-qualification-receipts/1",
+  "wave_id": "AXO_FINAL_INTEGRATION_CONSTRUCTION_QUALITY_QUALIFICATION",
+  "run_id": "final-integration-construction-quality-qualification",
+  "branch": "feat/simulation-first-integration",
+  "ocr_scope_override": "TEXT_ONLY_LOCAL_MODEL1",
+  "subject": {
+    "qualified_head": "0d12515989a7863344449bf13f0c8af72acb1098",
+    "frozen_candidate_commit": "52179f15dcb571603cd94bf22852f7ed64cd0d94",
+    "product_commit_sha": "fae8aa4c3b32989733ca5d3c3f7526d06390725c",
+    "cache_version": "168",
+    "measured_system_files": 187,
+    "measured_system_tree_hash": "61b39143959eb8f87a0dfd1cd2a92ffff2c429282c553726d2e23ade622f7748",
+    "semantic_environment_hash": "57ad012388ff078c8864f64ee3e02f0d518bff9cfea8340c42f6ed90bf95dc6e",
+    "dong_bang_luc": "2026-12-13T04:31:01+00:00",
+    "cay_lam_viec_sach": true
+  },
+  "historical_preservation": {
+    "candidate_166_preserved": "archive/prior-EVALUATION_CANDIDATE-166.json",
+    "candidate_167_preserved": "archive/prior-EVALUATION_CANDIDATE-167.json",
+    "cache_lock_167_preserved": "archive/prior-cache_identity.lock-167.json",
+    "c21_pending_templates": {
+      "status": "PENDING_OWNER_DECISION",
+      "paid_project_confirmed": false,
+      "receipt": "candidate_168_refresh_v2/pending_template_refresh.json"
+    },
+    "freeze_verify_exit": 0,
+    "freeze_verify_historical_exit": 0,
+    "lock_cache_identity_verify_exit": 0,
+    "guard_suites_5": {
+      "passed": 215,
+      "failed": 0,
+      "elapsed_s": 190.72
+    }
+  },
+  "gates": {
+    "gate_a_full_t3": {
+      "status": "FULL_PRODUCT_GATE_PASS",
+      "wall_s": 3098.4,
+      "backend_pytest": {
+        "passed": 16750,
+        "skipped": 11,
+        "deselected": 35,
+        "xfailed": 13,
+        "warnings": 15,
+        "failed": 0,
+        "errors": 0,
+        "pytest_elapsed_s": 2919.18,
+        "gate_wall_s": 2926.5
+      },
+      "frontend_vitest": {
+        "test_files": 227,
+        "tests_passed": 2530,
+        "pytest_vitest_elapsed_s": 155.56,
+        "gate_wall_s": 161.0
+      },
+      "frontend_tsc_and_vite_build": {
+        "status": "PASS",
+        "vite_built_s": 5.16,
+        "gate_wall_s": 7.8
+      },
+      "demo_replay": {
+        "status": "DEMO_REPLAY_PASS",
+        "standard_cases": "5/5",
+        "reduced_chain_cases": "1/1",
+        "wall_s": 0.6
+      },
+      "demo_crash_surface": {
+        "status": "PASS",
+        "boundary_expected": "6/6",
+        "unhandled_http_500": 0,
+        "wall_s": 0.4
+      },
+      "log": "<storage_root>/evidence/final-integration-construction-quality-qualification/full_gate_c168.log"
+    },
+    "gate_b_l6_closed_loop": {
+      "status": "PASS",
+      "pytest_closed_loop": {
+        "passed": 14,
+        "elapsed_s": 2.56
+      },
+      "harness_elapsed_s": 58.12,
+      "j1_passed": "8/8",
+      "j2_ok": true,
+      "j2_answer": "2a²√34",
+      "j2_float_err": 1.735e-18,
+      "j3": "8/8",
+      "j4": "30/30 + 6/6 + 2/2",
+      "j5_211_plans": {
+        "total": 211,
+        "vietnamese_138": 185,
+        "property_smoke": 26,
+        "L1": 211,
+        "L2": 211,
+        "L4": 211,
+        "L6": 211,
+        "unused_aux": 0,
+        "duplicate": 0,
+        "machine_id_leak": 0,
+        "step0_premature": 0,
+        "empty_step_text": 0,
+        "multiplan_switch_failures": 0
+      },
+      "i7_selected_ms_v1_integrated": {
+        "sample_cases": 36,
+        "unprofiled_wall_ms": 1979.33,
+        "profiled_wall_ms": 2302.82,
+        "scene3d_bundle_compile_ms": 421.22
+      },
+      "i8_cache_isolation": true,
+      "k2_k4": {
+        "separated_parse_ms": 1.43,
+        "cases": "20/20",
+        "plans": 41,
+        "route_off_ms": 1712.84,
+        "trained_policy_ms": 1373.59,
+        "bridge_plus_selected_ms_v1_integrated_ms": 1108.81
+      },
+      "c168_systemic_checks": {
+        "skew_method_labels": [
+          "Đoạn vuông góc chung trực tiếp",
+          "Mặt phẳng phụ chứa SA, song song với CD",
+          "Mặt phẳng phụ chứa CD, song song với SA"
+        ],
+        "sphere_vol_answer": "36πa³",
+        "derived_sphere_great_circles": {
+          "pyr_circum": {
+            "gc_id": "circ_great_circle_sph_out",
+            "gc_step": 8,
+            "sph_id": "sph_out",
+            "sph_step": 9,
+            "retired_at_sph_step": true
+          },
+          "tetra_inscr": {
+            "gc_id": "circ_great_circle_sph_in",
+            "gc_step": 4,
+            "sph_id": "sph_in",
+            "sph_step": 5,
+            "retired_at_sph_step": true
+          }
+        }
+      },
+      "receipt": "<storage_root>/evidence/final-integration-construction-quality-qualification/l6_closed_loop/receipts/geometry_quality_and_product_path_receipt.json"
+    },
+    "gate_c_postgresql_16": {
+      "status": "PASS",
+      "passed": 22,
+      "deselected": 16787,
+      "warnings": 1,
+      "failed": 0,
+      "elapsed_s": 231.31,
+      "pg_procs_after": 0,
+      "log": "<storage_root>/evidence/final-integration-construction-quality-qualification/pg16_final_c168.log"
+    },
+    "gate_d_chromium_e2e": {
+      "status": "BROWSER_E2E_ALL_PASS",
+      "dist_index_sha256": "3b814271f04ff9afe4a3e6cb4d1ee298eac40db71f3ef92c174d7cf8060da644",
+      "cache_version": "168",
+      "public_runtime_omitted": true,
+      "diagnostics_rbac": {
+        "student_runtime": 403,
+        "student_semantic": 403,
+        "admin_runtime": 200,
+        "admin_semantic": 200
+      },
+      "sphere_revolve_diag": {
+        "early_p": 0.1059,
+        "mid_p": 0.5499,
+        "mid_vis": "true",
+        "axis_dot": "0.000e+0",
+        "deg": "30.5",
+        "final_p": 1
+      },
+      "screenshots_count": 12,
+      "page_errors": 0,
+      "console_errors_unexpected": 0,
+      "external_requests": 0,
+      "receipt": "<storage_root>/evidence/final-integration-construction-quality-qualification/browser_e2e_final_c168.json"
+    },
+    "gate_e_docker_linux_4c4g_p11": {
+      "status": "LINUX_4C4G_P11_PASS",
+      "git_sha": "0d12515989a7863344449bf13f0c8af72acb1098",
+      "cache_version": "168",
+      "backend_app_tree_sha256": "00c4e974c87e5620a750a02acdf98d23e882ba03324ad9345ba4ff076a348a90",
+      "local_slm_model": "p11-r2-mixed-q5_k_m",
+      "local_slm_model_sha256": "c8fdc5b7c70d67228af939cfd9545ff439efcd7dc058b798d256e10b73bd4583",
+      "local_slm_wire_format": "capability_dual_v10_r2",
+      "local_slm_runtime_profile": "p4",
+      "local_slm_recovery_mode": "off",
+      "local_slm_platform": "ubuntu-x64",
+      "teacher_probes": "7/7",
+      "p13a_par_08": {
+        "status": "SERVED",
+        "answer": "cos²=3/4",
+        "chosen_route": "LOCAL_SLM_FALLBACK",
+        "extraction_mode": "LOCAL_SLM_GROUNDED",
+        "slm_inference_calls": 1,
+        "typed_fact_ai_ms": 4056.85,
+        "elapsed_ms": 9110.19
+      },
+      "parallel_student_probes": "3/3 ATTACHED zero-leak",
+      "diagnostics_rbac": {
+        "teacher_runtime": 403,
+        "teacher_semantic": 403,
+        "admin_runtime": 200,
+        "admin_semantic": 200
+      },
+      "student_step_edit_status": 403,
+      "docx_prepare_status": 200,
+      "png_fail_closed_status": 503,
+      "png_fail_closed_reason": "LOCAL_ONLY_CLOUD_VISION_DISABLED",
+      "role_demotion_strips_answers": true,
+      "peak_mib": 1133.58,
+      "peak_bytes": 1188646912,
+      "oom": 0,
+      "oom_kill": 0,
+      "remaining_child_procs": [],
+      "wall_s": 34.39,
+      "receipt": "<storage_root>/evidence/final-integration-construction-quality-qualification/docker_linux_4c4g_p11_c168.json"
+    }
+  },
+  "evidence_manifest": {
+    "sha256sums_path": "<storage_root>/evidence/final-integration-construction-quality-qualification/SHA256SUMS.txt",
+    "file_count": 25,
+    "verified": "25/25",
+    "sha256sums_sha256": "3c72ffe54d7e731d1f1c5631f79cf593b00667d385db0fa74d741988718f8d6f"
+  },
+  "non_claims": {
+    "INDEPENDENT_H1_VALIDATION": "NOT_MEASURED",
+    "PRODUCTION_DEPLOYMENT_VERIFIED": "NO",
+    "LEGACY_FULLY_RETIRED": "NO",
+    "CONTINUAL_LEARNING_EFFECTIVENESS": "NOT_ESTABLISHED"
+  }
+}
