@@ -966,3 +966,142 @@ class TestIntegratedCandidateLineageAndIsolation:
         finally:
             lock_mod.KHOA = old_lock_file
 
+
+def test_freeze_evaluation_candidate_cli_safety_and_prerequisites(tmp_path: Path):
+    """freeze_evaluation_candidate.py must require explicit mode flags and guard prerequisites before writing."""
+    import hashlib
+
+    freeze_script = ROOT / "backend" / "scripts" / "freeze_evaluation_candidate.py"
+    real_out = ROOT / "docs" / "evaluation" / "semantic-benchmark" / "EVALUATION_CANDIDATE.json"
+    real_before = hashlib.sha256(real_out.read_bytes()).hexdigest() if real_out.exists() else None
+
+    sentinel = tmp_path / "candidate.json"
+    sentinel_text = '{"sentinel": "do_not_overwrite"}\n'
+    sentinel.write_text(sentinel_text, encoding="utf-8")
+
+    # 1. Invalid, bare, help, and dry-run calls never mutate sentinel or real manifest
+    for argv, expected_rc in (
+        ([], 2),
+        (["--output", str(sentinel)], 2),
+        (["--help"], 0),
+        (["--unknown-flag"], 2),
+        (["--unknown-flag", "--output", str(sentinel)], 2),
+        (["--dry-run", "--output", str(sentinel)], 0),
+    ):
+        proc = subprocess.run(
+            [sys.executable, str(freeze_script), *argv],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            cwd=str(ROOT),
+        )
+        assert proc.returncode == expected_rc, f"argv={argv}: {proc.stdout}\n{proc.stderr}"
+        assert sentinel.read_text(encoding="utf-8") == sentinel_text
+
+    # 2. --dry-run --json emits structured snapshot cleanly without disk mutation
+    dry_json = subprocess.run(
+        [sys.executable, str(freeze_script), "--dry-run", "--json"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        cwd=str(ROOT),
+    )
+    assert dry_json.returncode == 0, dry_json.stderr
+    snap = json.loads(dry_json.stdout)
+    assert snap["cache_version"] == CACHE_VERSION
+    assert snap["measured_system"]["so_file"] > 0
+
+    # 3. Prerequisite refusal when cache lock or tree is non-compliant (isolated via helper)
+    fz = _freeze_module()
+    if fz._check_freeze_prerequisites(sentinel, allow_dirty=False, skip_cache_lock_check=True):
+        refused = subprocess.run(
+            [sys.executable, str(freeze_script), "--freeze", "--output", str(sentinel)],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            cwd=str(ROOT),
+        )
+        assert refused.returncode == 2
+        assert sentinel.read_text(encoding="utf-8") == sentinel_text
+
+    # 4. Atomic --freeze to isolated tmp output + --verify --manifest against it
+    fresh = tmp_path / "nested" / "EVALUATION_CANDIDATE.json"
+    froze = subprocess.run(
+        [
+            sys.executable,
+            str(freeze_script),
+            "--freeze",
+            "--allow-dirty",
+            "--skip-cache-lock-check",
+            "--output",
+            str(fresh),
+        ],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        cwd=str(ROOT),
+    )
+    assert froze.returncode == 0, froze.stdout + froze.stderr
+    assert fresh.is_file()
+
+    verified = subprocess.run(
+        [sys.executable, str(freeze_script), "--verify", "--manifest", str(fresh)],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        cwd=str(ROOT),
+    )
+    assert verified.returncode == 0, verified.stdout + verified.stderr
+
+    # Verify real EVALUATION_CANDIDATE.json remained byte-identical
+    if real_before is not None:
+        assert hashlib.sha256(real_out.read_bytes()).hexdigest() == real_before
+
+
+def test_experimental_candidate_identity_cli_safety(tmp_path: Path, monkeypatch):
+    """generate_experimental_candidate_identity.py must never treat --help or unknown flags as output filenames."""
+    import importlib.util
+
+    exp_script = ROOT / "backend" / "scripts" / "generate_experimental_candidate_identity.py"
+    for argv, expected_rc in (
+        ([], 2),
+        (["--output", str(tmp_path / "exp.json")], 2),
+        (["--help"], 0),
+        (["--bogus"], 2),
+    ):
+        proc = subprocess.run(
+            [sys.executable, str(exp_script), *argv],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            cwd=str(tmp_path),
+        )
+        assert proc.returncode == expected_rc, f"argv={argv}: {proc.stdout}\n{proc.stderr}"
+
+    spec = importlib.util.spec_from_file_location("exp_cand_id_mod", exp_script)
+    exp_mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(exp_mod)
+    monkeypatch.setattr(
+        exp_mod,
+        "build_experimental_identity",
+        lambda: {
+            "status": "DRY_RUN",
+            "historical_candidate_166": {"verdict": "PASS"},
+            "boundary_preservation_checks": {
+                "backend_simulation_untouched_vs_c166": True,
+                "evaluation_candidate_untouched_vs_head": True,
+            },
+            "current_working_measured_system": {"changed_paths_vs_c166": []},
+        },
+    )
+    assert exp_mod.main(["--dry-run", "--output", str(tmp_path / "exp.json")]) == 0
+    assert not (tmp_path / "--help").exists()
+    assert not (tmp_path / "--bogus").exists()
+    assert not (tmp_path / "exp.json").exists()
+

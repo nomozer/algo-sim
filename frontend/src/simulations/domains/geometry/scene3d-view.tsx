@@ -6650,6 +6650,8 @@ export function Scene3DWorkspace({
       origin: Vec3;
       refPtId: string | null;
       segKey: string | null;
+      radius: number;
+      radDir: Vec3;
     }[] = [];
     for (const o of scene.objects) {
       if (o.type !== "curved_solid" || o.curved_kind !== "ball" || !o.anchor) continue;
@@ -6668,10 +6670,20 @@ export function Scene3DWorkspace({
       const origin = toVec3(o.anchor);
       let refPtId: string | null = null;
       let segKey: string | null = null;
+      let segEndVec: Vec3 | null = null;
       if (radSeg) {
         const epIds = radSeg.endpoint_ids?.length ? radSeg.endpoint_ids : (radSeg.depends ?? []);
         if (epIds.length === 2 && epIds[0] && epIds[1]) {
           segKey = epIds[0] < epIds[1] ? `${epIds[0]}|${epIds[1]}` : `${epIds[1]}|${epIds[0]}`;
+        }
+        for (const epId of epIds) {
+          const pt = byId.get(epId);
+          if (!pt || pt.type !== "point3" || !pt.xyz) continue;
+          const pv = toVec3(pt.xyz);
+          if (Math.hypot(pv[0] - origin[0], pv[1] - origin[1], pv[2] - origin[2]) > 1e-4) {
+            segEndVec = pv;
+            break;
+          }
         }
         for (const epId of epIds) {
           const pt = byId.get(epId);
@@ -6683,13 +6695,31 @@ export function Scene3DWorkspace({
             break;
           }
         }
+        if (!segEndVec && radSeg.point_a && radSeg.point_b) {
+          const pa = toVec3(radSeg.point_a);
+          const pb = toVec3(radSeg.point_b);
+          const dA = Math.hypot(pa[0] - origin[0], pa[1] - origin[1], pa[2] - origin[2]);
+          const dB = Math.hypot(pb[0] - origin[0], pb[1] - origin[1], pb[2] - origin[2]);
+          segEndVec = dA >= dB ? pa : pb;
+        }
+      } else if (o.rim_point) {
+        segEndVec = toVec3(o.rim_point);
       }
+      const rSqNum = o.radius_sq ? toNumber(o.radius_sq) : 0;
+      const distEnd = segEndVec ? Math.hypot(segEndVec[0] - origin[0], segEndVec[1] - origin[1], segEndVec[2] - origin[2]) : 0;
+      const radius = rSqNum > 0 ? Math.sqrt(rSqNum) : distEnd;
+      const radDir: Vec3 =
+        segEndVec && distEnd > 1e-5
+          ? [(segEndVec[0] - origin[0]) / distEnd, (segEndVec[1] - origin[1]) / distEnd, (segEndVec[2] - origin[2]) / distEnd]
+          : [1, 0, 0];
       specs.push({
         ballId: o.id,
         radiusSegId: radSeg?.id ?? null,
         origin,
         refPtId,
         segKey,
+        radius,
+        radDir,
       });
     }
     return specs;
@@ -6708,6 +6738,8 @@ export function Scene3DWorkspace({
       origin: Vec3;
       refPtId: string | null;
       segKey: string | null;
+      radius: number;
+      radDir: Vec3;
     }[];
     overrideProgress: number | null;
   }>({
@@ -8898,8 +8930,24 @@ export function Scene3DWorkspace({
       const formingBallIds = new Set(sfSpecs.map((s) => s.ballId));
 
       for (const ch of rootGroup.children) {
-        if (ch.name.startsWith("sphere_radius_guide:")) ch.visible = false;
+        if (
+          ch.name.startsWith("sphere_radius_guide:")
+          || ch.name.startsWith("sphere_revolve_ring:")
+          || ch.name.startsWith("sphere_revolve_trail:")
+        ) {
+          ch.visible = false;
+        }
       }
+
+      let anyRevolveVisible = false;
+      let latestRevolveDiag: {
+        ballId: string;
+        rotAxis: [number, number, number];
+        circleNormal: [number, number, number];
+        axisInCirclePlaneDot: number;
+        sweepAngleRad: number;
+        formProg: number;
+      } | null = null;
 
       for (const spec of sfSpecs) {
         if (spec.radiusSegId) {
@@ -9000,6 +9048,124 @@ export function Scene3DWorkspace({
             }
           });
         }
+
+        // Transient great-circle revolution sweep around an IN-PLANE diameter (`rotAxis = e1`, perpendicular to `circleNormal`).
+        if (!sphereFormationRef.current.reducedMotion && formProg >= 0.36 && formProg < 0.999 && spec.radius > 1e-5) {
+          const e1 = new THREE.Vector3(spec.radDir[0], spec.radDir[1], spec.radDir[2]).normalize();
+          if (e1.lengthSq() < 0.5) e1.set(1, 0, 0);
+          const refUp = Math.abs(e1.y) > 0.94 ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(0, 1, 0);
+          const circleNormal = new THREE.Vector3().crossVectors(e1, refUp).normalize();
+          const e2 = new THREE.Vector3().crossVectors(circleNormal, e1).normalize();
+          const tSpin = Math.max(0, Math.min(1, (formProg - 0.46) / 0.53));
+          const sweepAngleRad = tSpin * Math.PI;
+          const axisInCirclePlaneDot = Math.abs(e1.dot(circleNormal));
+
+          const makeGreatCirclePoints = (R: number, count = 64): THREE.Vector3[] => {
+            const pts: THREE.Vector3[] = [];
+            for (let s = 0; s < count; s += 1) {
+              const u = (s / count) * Math.PI * 2;
+              const cu = Math.cos(u) * R;
+              const su = Math.sin(u) * R;
+              pts.push(new THREE.Vector3(
+                e1.x * cu + e2.x * su,
+                e1.y * cu + e2.y * su,
+                e1.z * cu + e2.z * su,
+              ));
+            }
+            return pts;
+          };
+
+          const ringName = `sphere_revolve_ring:${spec.ballId}`;
+          let ring = rootGroup.getObjectByName(ringName) as THREE.LineLoop | undefined;
+          if (!ring || ring.userData.radius !== spec.radius || ring.userData.e1Key !== e1.toArray().map((v) => v.toFixed(4)).join(",")) {
+            const pts = makeGreatCirclePoints(spec.radius, 64);
+            if (ring) {
+              ring.geometry.setFromPoints(pts);
+            } else {
+              const rGeo = new THREE.BufferGeometry().setFromPoints(pts);
+              const rMat = new THREE.LineBasicMaterial({
+                color: 0x0284c7,
+                transparent: true,
+                opacity: 0.92,
+                depthTest: false,
+                depthWrite: false,
+              });
+              ring = new THREE.LineLoop(rGeo, rMat);
+              ring.name = ringName;
+              ring.renderOrder = 29;
+              ring.raycast = () => {};
+              rootGroup.add(ring);
+            }
+            ring.userData.radius = spec.radius;
+            ring.userData.e1Key = e1.toArray().map((v) => v.toFixed(4)).join(",");
+          }
+          ring.position.set(spec.origin[0], spec.origin[1], spec.origin[2]);
+          ring.quaternion.setFromAxisAngle(e1, sweepAngleRad);
+          (ring.material as THREE.LineBasicMaterial).opacity = Math.max(0.28, 0.92 * (1 - 0.55 * tSpin));
+          ring.visible = true;
+          const rotatedNormal = circleNormal.clone().applyQuaternion(ring.quaternion).normalize();
+          const liveAxisDot = Math.abs(e1.dot(rotatedNormal));
+          const diag = {
+            ballId: spec.ballId,
+            rotAxis: [e1.x, e1.y, e1.z] as [number, number, number],
+            circleNormal: [rotatedNormal.x, rotatedNormal.y, rotatedNormal.z] as [number, number, number],
+            axisInCirclePlaneDot: Math.max(axisInCirclePlaneDot, liveAxisDot),
+            sweepAngleRad,
+            formProg,
+          };
+          ring.userData.sphereRevolveMeta = diag;
+          latestRevolveDiag = diag;
+          anyRevolveVisible = true;
+
+          const trailName = `sphere_revolve_trail:${spec.ballId}`;
+          let trail = rootGroup.getObjectByName(trailName) as THREE.Group | undefined;
+          if (!trail) {
+            trail = new THREE.Group();
+            trail.name = trailName;
+            const basePts = makeGreatCirclePoints(spec.radius, 64);
+            for (let k = 0; k < 2; k += 1) {
+              const tGeo = new THREE.BufferGeometry().setFromPoints(basePts);
+              const tMat = new THREE.LineBasicMaterial({
+                color: 0x38bdf8,
+                transparent: true,
+                opacity: 0.36,
+                depthTest: false,
+                depthWrite: false,
+              });
+              const tLoop = new THREE.LineLoop(tGeo, tMat);
+              tLoop.renderOrder = 28;
+              tLoop.raycast = () => {};
+              trail.add(tLoop);
+            }
+            rootGroup.add(trail);
+          }
+          trail.position.set(spec.origin[0], spec.origin[1], spec.origin[2]);
+          trail.visible = tSpin > 0.12;
+          if (trail.visible) {
+            const fracAngles = [0, sweepAngleRad * 0.5];
+            trail.children.forEach((childLoop, idx) => {
+              childLoop.quaternion.setFromAxisAngle(e1, fracAngles[idx] ?? 0);
+              const lMat = (childLoop as THREE.LineLoop).material as THREE.LineBasicMaterial;
+              lMat.opacity = Math.max(0.14, 0.42 * (1 - tSpin));
+            });
+          }
+        }
+      }
+
+      const hostEl = containerRef.current;
+      if (hostEl) {
+        hostEl.dataset.sphereFormationProgress = formProg.toFixed(4);
+        hostEl.dataset.sphereRevolveVisible = anyRevolveVisible ? "true" : "false";
+        if (latestRevolveDiag) {
+          hostEl.dataset.sphereRevolveAxisDot = latestRevolveDiag.axisInCirclePlaneDot.toExponential(3);
+          hostEl.dataset.sphereRevolveSweepDeg = ((latestRevolveDiag.sweepAngleRad * 180) / Math.PI).toFixed(1);
+        } else {
+          delete hostEl.dataset.sphereRevolveAxisDot;
+          delete hostEl.dataset.sphereRevolveSweepDeg;
+        }
+      }
+      if (DEV_DIAGNOSTICS_ENABLED && typeof window !== "undefined") {
+        (window as any).__geo3d_last_sphere_revolve = latestRevolveDiag;
       }
 
       const activeSectionCircles: {

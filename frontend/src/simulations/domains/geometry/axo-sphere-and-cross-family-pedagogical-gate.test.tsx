@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import * as THREE from "three";
 import { GEOMETRY_SAMPLES } from "../../../data/geometry-samples";
 import { veKhongGian } from "./scene3d-chart";
@@ -787,6 +789,76 @@ describe("AXO Sphere Pedagogical Visualization & Cross-Family Gate (§1–§9)",
         });
         expect(kn).not.toBeNull();
         expect(kn!.viTri.every(Number.isFinite)).toBe(true);
+      }
+    });
+  });
+
+  describe("Layer E — Official Sphere Ordering, 2D Paper/In-Plane Rotation Pedagogy & Three.js Revolution Axis (§6–§9)", () => {
+    it("orders sphere foundation cleanly across all 5 official sphere samples without orphan points or duplicate radii", () => {
+      // 1. mat-cau-cat-mat-phang: sphere forms at Step 0 before (P)/H, and contains no unused point A
+      const cutAdvPlan = buildPedagogicalConstructionPlan(loadSampleScene("mat-cau-cat-mat-phang"));
+      expect(cutAdvPlan.scene.objects.some((o) => o.id === "A")).toBe(false);
+      expect(cutAdvPlan.steps[0].targetIds).toContain("cau");
+      const idxP = cutAdvPlan.steps.findIndex((s) => s.targetIds.includes("mp_P"));
+      expect(idxP).toBeGreaterThan(0);
+      const cutBallNarr = buildPedagogicalStepNarration(cutAdvPlan.scene, cutAdvPlan.steps[0]);
+      expect(cutBallNarr.detailedEvidence.join(" ")).toMatch(/đường kính nằm trong mặt phẳng|nét liền/iu);
+
+      // 2. mat-phang-tiep-xuc-mat-cau: doan_IA reused with zero duplicate cau__radius
+      const tanAdvPlan = buildPedagogicalConstructionPlan(loadSampleScene("mat-phang-tiep-xuc-mat-cau"));
+      expect(tanAdvPlan.scene.objects.some((o) => o.id === "cau__radius")).toBe(false);
+      expect(tanAdvPlan.scene.objects.some((o) => o.id === "doan_IA")).toBe(true);
+      const tanBallIdx = tanAdvPlan.steps.findIndex((s) => s.targetIds.includes("cau"));
+      expect(tanBallIdx).toBe(0);
+      expect(buildPedagogicalStepNarration(tanAdvPlan.scene, tanAdvPlan.steps[tanBallIdx]).detailedEvidence.length).toBeGreaterThanOrEqual(1);
+
+      // 3. chop-mat-cau-ngoai-tiep: radius segments doan_IS and doan_IA emitted BEFORE sphere cau_ngoai_tiep
+      const circumPlan = buildPedagogicalConstructionPlan(loadSampleScene("chop-mat-cau-ngoai-tiep"));
+      const idxIs = circumPlan.steps.findIndex((s) => s.targetIds.includes("doan_IS"));
+      const idxIa = circumPlan.steps.findIndex((s) => s.targetIds.includes("doan_IA"));
+      const idxCircumBall = circumPlan.steps.findIndex((s) => s.targetIds.includes("cau_ngoai_tiep"));
+      expect(idxIs).toBeGreaterThanOrEqual(0);
+      expect(idxIa).toBeGreaterThanOrEqual(0);
+      expect(idxIs).toBeLessThan(idxCircumBall);
+      expect(idxIa).toBeLessThan(idxCircumBall);
+      const circumNarr = buildPedagogicalStepNarration(circumPlan.scene, circumPlan.steps[idxCircumBall]);
+      expect(circumNarr.detailedEvidence.length).toBeGreaterThanOrEqual(2);
+      expect(circumNarr.detailedEvidence.join(" ")).toMatch(/nằm\s+trong\s+mặt\s+phẳng\s+của\s+(?:nó|đường\s+tròn)/iu);
+
+      // 4. cau-the-tich & cau-cat-mat-phang preserve substantive detailedEvidence
+      for (const sid of ["cau-the-tich", "cau-cat-mat-phang"] as const) {
+        const pl = buildPedagogicalConstructionPlan(loadSampleScene(sid));
+        const sIdx = pl.steps.findIndex((s) => s.targetIds.some((t) => t === "cau" || t === "cau__radius"));
+        expect(sIdx).toBeGreaterThanOrEqual(0);
+        const narr = buildPedagogicalStepNarration(pl.scene, pl.steps[sIdx]);
+        expect(narr.detailedEvidence.length).toBeGreaterThanOrEqual(1);
+        expect(narr.detailedEvidence.join(" ")).toMatch(/đường tròn lớn|khối cầu|nét liền/iu);
+      }
+    });
+
+    it("rotates sphere_revolve_ring around an IN-PLANE diameter (|e1 · circleNormal| < 1e-6), never perpendicular", () => {
+      const scene3dViewSrc = readFileSync(resolve(__dirname, "./scene3d-view.tsx"), "utf8");
+      expect(scene3dViewSrc).toMatch(/ring\.quaternion\.setFromAxisAngle\(e1,\s*sweepAngleRad\)/);
+      expect(scene3dViewSrc).toMatch(/sphere_revolve_ring:\$\{spec\.ballId\}/);
+
+      // Verify exact mathematical orthogonality across arbitrary non-degenerate radDir inputs & sweep angles
+      const sampleDirs: [number, number, number][] = [
+        [1, 0, 0],
+        [0, 1, 0],
+        [0, 0, 1],
+        [3, -4, 5],
+        [-2, 7, -1],
+      ];
+      for (const d of sampleDirs) {
+        const e1 = new THREE.Vector3(d[0], d[1], d[2]).normalize();
+        const refUp = Math.abs(e1.y) > 0.94 ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(0, 1, 0);
+        const circleNormal = new THREE.Vector3().crossVectors(e1, refUp).normalize();
+        expect(Math.abs(e1.dot(circleNormal))).toBeLessThan(1e-6);
+        for (const tSpin of [0, 0.25, 0.5, 0.75, 1.0]) {
+          const q = new THREE.Quaternion().setFromAxisAngle(e1, tSpin * Math.PI);
+          const rotatedNormal = circleNormal.clone().applyQuaternion(q).normalize();
+          expect(Math.abs(e1.dot(rotatedNormal))).toBeLessThan(1e-6);
+        }
       }
     });
   });

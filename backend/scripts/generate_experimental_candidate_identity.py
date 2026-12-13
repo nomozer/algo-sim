@@ -7,11 +7,13 @@ experimental development fingerprint for Session 1 Model 1 work (Phase 4+).
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import os
 import subprocess
 import sys
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -157,13 +159,40 @@ def build_experimental_identity() -> dict[str, Any]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    out_path = Path(argv[0]) if argv else DEFAULT_OUT_PATH
-    out_path.parent.mkdir(parents=True, exist_ok=True)
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--dry-run", action="store_true", help="build payload without writing output file")
+    mode.add_argument("--write", action="store_true", help="atomically write experimental identity JSON")
+    parser.add_argument("--output", type=Path, default=DEFAULT_OUT_PATH, help="target output path")
+    args = parser.parse_args(argv)
+
     payload = build_experimental_identity()
-    out_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     b = payload["boundary_preservation_checks"]
+    if args.write:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        tmp_path: Path | None = None
+        try:
+            with tempfile.NamedTemporaryFile(
+                mode="w",
+                encoding="utf-8",
+                newline="\n",
+                dir=args.output.parent,
+                prefix=f".{args.output.name}.",
+                suffix=".tmp",
+                delete=False,
+            ) as handle:
+                tmp_path = Path(handle.name)
+                handle.write(json.dumps(payload, indent=2, ensure_ascii=False) + "\n")
+                handle.flush()
+                os.fsync(handle.fileno())
+            os.replace(tmp_path, args.output)
+        except Exception:
+            if tmp_path is not None:
+                tmp_path.unlink(missing_ok=True)
+            raise
+    prefix = "[EXP CANDIDATE DRY-RUN]" if args.dry_run else "[EXP CANDIDATE]"
     print(
-        f"[EXP CANDIDATE] status={payload['status']} c166={payload['historical_candidate_166']['verdict']} "
+        f"{prefix} status={payload['status']} c166={payload['historical_candidate_166']['verdict']} "
         f"sim_untouched={b['backend_simulation_untouched_vs_c166']} "
         f"eval_cand_untouched={b['evaluation_candidate_untouched_vs_head']} "
         f"changed_files={len(payload['current_working_measured_system']['changed_paths_vs_c166'])}"

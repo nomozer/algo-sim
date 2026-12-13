@@ -3901,6 +3901,55 @@ export function resolveStepVisualRoles(
       continue;
     }
 
+    if ((o.display_group ?? []).includes("sphere_foundation_great_circle")) {
+      const ownerId = (o as SceneObject & { sphere_owner_id?: string }).sphere_owner_id;
+      const ownerBall =
+        (ownerId ? byId.get(ownerId) : undefined)
+        ?? ballsInScene.find((b) => o.id.startsWith(`${b.id}__`) || o.id.endsWith(`_${b.id}`))
+        ?? ballsInScene[0];
+      if (primaryFocalIds.has(o.id)) {
+        result.set(
+          o.id,
+          enrichEntry(o, {
+            objectId: o.id,
+            role: "SUPPORT",
+            presentationTier: "ACTIVE_PRIMARY",
+            visible: true,
+            opacityScale: 0.92,
+            reason: "sphere_foundation_great_circle_active",
+          }),
+        );
+        continue;
+      }
+      if (ownerBall && (presentIds.has(ownerBall.id) || secantBallIdsAtStep.has(ownerBall.id))) {
+        const revealCompletedRef = auxiliaryShown || selectedConnectedAuxIds.has(o.id);
+        result.set(
+          o.id,
+          enrichEntry(o, {
+            objectId: o.id,
+            role: "SUPPORT",
+            presentationTier: "COMPLETED_AUXILIARY",
+            visible: revealCompletedRef,
+            opacityScale: revealCompletedRef ? 0.36 : 0,
+            reason: "retired_after_sphere_formed",
+          }),
+        );
+        continue;
+      }
+      result.set(
+        o.id,
+        enrichEntry(o, {
+          objectId: o.id,
+          role: "CONTEXT",
+          presentationTier: "ORIENTATION_CONTEXT",
+          visible: true,
+          opacityScale: auxiliaryShown ? 0.56 : 0.42,
+          reason: "sphere_foundation_great_circle_context",
+        }),
+      );
+      continue;
+    }
+
     const auxMeta = auxSet.get(o.id);
     if (
       auxMeta?.loai === "dung"
@@ -12450,12 +12499,12 @@ function buildPedagogicalNarrationForRange(
         return {
           title,
           subtitle: rimSym && centerSym
-            ? `Đặt tâm ${centerSym}, nối bán kính R = ${centerSym}${rimSym} tới điểm ${rimSym} thuộc mặt cầu rồi dựng mặt cầu hoàn chỉnh`
+            ? `Đặt tâm ${centerSym}, nối bán kính R = ${centerSym}${rimSym} rồi quay đường tròn lớn quanh đường kính chứa bán kính để dựng mặt cầu (phân biệt mặt cầu và khối cầu)`
             : refSym && centerSym
-              ? `Đặt tâm ${centerSym}, lấy điểm tham chiếu ${refSym} trên mặt cầu để mở bán kính R = ${centerSym}${refSym} rồi dựng mặt cầu hoàn chỉnh`
+              ? `Đặt tâm ${centerSym}, mở bán kính R = ${centerSym}${refSym} và quay đường tròn lớn quanh đường kính trong mặt phẳng chứa bán kính để dựng mặt cầu`
               : rimSym
-                ? `Xác định mặt cầu đi qua ${rimSym} từ tâm vừa dựng (bán kính bằng khoảng cách từ tâm tới ${rimSym})`
-                : `Xác định mặt cầu${parenSym ? ` ${parenSym}` : centerSym ? ` tâm ${centerSym}` : ""} từ tâm và bán kính đề cho`,
+                ? `Xác định mặt cầu đi qua ${rimSym} từ tâm vừa dựng bằng phép quay đường tròn lớn quanh đường kính chứa bán kính`
+                : `Xác định mặt cầu${parenSym ? ` ${parenSym}` : centerSym ? ` tâm ${centerSym}` : ""} từ tâm và bán kính (phân biệt lớp vỏ mặt cầu với phần khối bên trong)`,
           label: title,
         };
       }
@@ -14196,9 +14245,29 @@ function expandPrimaryCurvedFoundation(baseScene: Scene3D): { scene: Scene3D; di
       const anchorEx = parseFracVec3(exactCs.anchor);
       let rimPt = depPts.find((p) => p.id !== centerPt?.id && presentAtOrBeforeCsIds.has(p.id));
       if (!rimPt && centerPt && rSqFrac && rSqFrac[0] > 0n) {
+        const cuttingPlaneDepIds = new Set<string>();
+        for (const obj of curScene.objects) {
+          const isCuttingPlane =
+            obj.type === "plane3" &&
+            (obj.surface_role === "CUTTING_PLANE" || (obj.formation_roles ?? []).includes("CONSTRUCT_CUTTING_OBJECT"));
+          if (isCuttingPlane) {
+            for (const depId of obj.depends ?? []) cuttingPlaneDepIds.add(depId);
+          } else if (
+            (obj.type === "circle3" || obj.type === "ellipse3") &&
+            (obj.depends ?? []).includes(cs.id)
+          ) {
+            for (const depId of obj.depends ?? []) {
+              const depObj = byId.get(depId);
+              if (depObj?.type === "plane3") {
+                for (const pDep of depObj.depends ?? []) cuttingPlaneDepIds.add(pDep);
+              }
+            }
+          }
+        }
         rimPt = curScene.objects.find((p) => {
           if (isSubEntity(p.id) || p.type !== "point3" || p.id === centerPt.id || !p.xyz) return false;
           if (!presentAtOrBeforeCsIds.has(p.id) || p.origin !== "free") return false;
+          if (cuttingPlaneDepIds.has(p.id)) return false;
           const ep = exactById.get(p.id) ?? p;
           if (!ep.xyz) return false;
           const diff = vSub(parseFracVec3(ep.xyz), anchorEx);
@@ -18936,6 +19005,27 @@ export function buildPedagogicalConstructionPlan(
           }
         }
       }
+    }
+    if (cs.curved_kind === "ball") {
+      units.forEach((uRadCand, uRadIdx) => {
+        if (uRadIdx >= uCurved || uRadIdx === uCurved) return;
+        const radObjs = [...uRadCand.absorbedAuxIds, ...uRadCand.createdVisualIds]
+          .map((id) => byId.get(id))
+          .filter((x): x is SceneObject => Boolean(x));
+        const hasPreExistingRadius = radObjs.some((ro) => {
+          if (ro.type !== "segment3" || ro.perpendicular_witness) return false;
+          const rRole = classifyCurvedSegmentRole(workScene, ro);
+          if (!rRole || rRole.host.id !== cs.id || rRole.kind !== "radius") return false;
+          return (ro.depends ?? []).every((dId) => {
+            if (dId === cs.id || planesCuttingCurved.has(dId)) return false;
+            const uDep = creatorUnitOf.get(dId);
+            return uDep === undefined || uDep < uCurved;
+          });
+        });
+        if (hasPreExistingRadius) {
+          addDagEdge(uRadIdx, uCurved, "curved_foundation_before_solid");
+        }
+      });
     }
     const formingCurved = ancestorsOf(uCurved);
     units.forEach((uOther, uOtherIdx) => {
@@ -24393,13 +24483,14 @@ export function buildPedagogicalStepNarration(
     }
   }
 
+  const pushSafeEvidence = (cand: string) => {
+    const trimmed = cand.trim();
+    if (trimmed && learnerTextIsSafe(scene, trimmed)) {
+      extraEvidenceCandidates.push(trimmed);
+    }
+  };
+
   if (step.epistemicCategory === "derived") {
-    const pushSafeEvidence = (cand: string) => {
-      const trimmed = cand.trim();
-      if (trimmed && learnerTextIsSafe(scene, trimmed)) {
-        extraEvidenceCandidates.push(trimmed);
-      }
-    };
     for (const tid of step.targetIds) {
       const exTarget = byId.get(tid);
       const scTarget = scene.objects.find((x) => x.id === tid) ?? exTarget;
@@ -24523,6 +24614,38 @@ export function buildPedagogicalStepNarration(
           `Hai tia tạo góc lần lượt nằm trong hai nửa mặt phẳng và cùng vuông góc với giao tuyến tại một điểm, nên góc phẳng này biểu diễn đúng góc nhị diện cần xét.`,
         );
       }
+    }
+  }
+
+  for (const tid of step.targetIds) {
+    const exTarget = byId.get(tid);
+    const scTarget = scene.objects.find((x) => x.id === tid) ?? exTarget;
+    if (!exTarget || !scTarget) continue;
+    if (
+      exTarget.type === "curved_solid"
+      && exTarget.curved_kind === "ball"
+      && !normalizedJusts.some((j) => /đường\s+tròn\s+lớn|elip\s+phối\s+cảnh|đường\s+kính\s+nằm\s+trong/iu.test(j))
+    ) {
+      const cPt = exTarget.anchor
+        ? exactOrigin.objects.find(
+            (p) =>
+              !isSubEntity(p.id)
+              && presentIdsAtAnchor.has(p.id)
+              && p.type === "point3"
+              && p.xyz
+              && vIsZero(vSub(parseFracVec3(p.xyz), parseFracVec3(exTarget.anchor!))),
+          )
+        : undefined;
+      const cSym = shortSym(cPt);
+      const role = classifySphereSemanticRole(exactOrigin, exTarget);
+      if (role === "CIRCUMSCRIBED_SPHERE" && step.epistemicCategory !== "derived") {
+        pushSafeEvidence(
+          `Vì tâm${cSym ? ` ${cSym}` : ""} cách đều toàn bộ các đỉnh của khối đa diện nên mọi đỉnh đều thuộc mặt cầu ngoại tiếp.`,
+        );
+      }
+      pushSafeEvidence(
+        `Vì quay đường tròn lớn${cSym ? ` tâm ${cSym}` : ""} quanh một đường kính nằm TRONG mặt phẳng của nó (không quay quanh trục vuông góc với mặt phẳng đường tròn) quét qua mọi điểm cách tâm một khoảng bằng bán kính nên tạo thành mặt cầu; phân biệt mặt cầu (lớp vỏ) với khối cầu (gồm cả phần bên trong). Trên giấy, vẽ đường bao tròn, tâm và elip phối cảnh gồm nửa nét liền–nét khuất.`,
+      );
     }
   }
 

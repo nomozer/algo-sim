@@ -337,6 +337,19 @@ describe("normalizeCylinderEnvelopeTitle readable geometry titles (Defect #5)", 
     const tNoStmt = normalizeCylinderEnvelopeTitle(generic, null, null);
     expect(tNoStmt).toBe("Mô phỏng hình học 3D");
 
+    // A dot inside solid notation or a decimal is not a sentence end; a real sentence end still is.
+    const notation: Array<[string, string]> = [
+      ["Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2, SA vuông góc với đáy và SA = 4. Tính thể tích khối chóp S.ABCD.",
+        "Hình chóp S.ABCD — Thể tích khối chóp S.ABCD"],
+      ["Cho lăng trụ ABC.A'B'C' có đáy là tam giác đều cạnh a. Tính thể tích khối lăng trụ ABC.A'B'C'.",
+        "Lăng trụ ABC.A'B'C' — Thể tích khối lăng trụ ABC.A'B'C'"],
+      ["Cho hình cầu có bán kính R = 2.5. Tính diện tích mặt cầu có bán kính 2.5. Vẽ hình minh họa.",
+        "Hình cầu — Diện tích mặt cầu có bán kính 2.5"],
+    ];
+    for (const [stmt, expected] of notation) {
+      expect(normalizeCylinderEnvelopeTitle(generic, null, stmt)).toBe(expected);
+    }
+
     const store = createHistoryStore(memoryStorage());
     const rec = store.record(
       envelope("generic.semantic_program", {}, generic),
@@ -344,6 +357,20 @@ describe("normalizeCylinderEnvelopeTitle readable geometry titles (Defect #5)", 
     );
     expect(rec.title).not.toBe(generic);
     expect(rec.envelope.title).toBe(rec.title);
+
+    const prismStmt =
+      "Cho hình lăng trụ đứng tam giác ABC.A'B'C' có đáy là tam giác đều cạnh a. Tính chiều cao.";
+    const prismRec = store.record(envelope("generic.semantic_program", {}, generic), prismStmt);
+    expect(prismRec.title).toBe(
+      "Hình lăng trụ đứng tam giác ABC.A'B'C' — Chiều cao",
+    );
+    expect(
+      normalizeCylinderEnvelopeTitle(
+        generic,
+        null,
+        "Cho hình lăng trụ tam giác đều ABC.ĐEF có cạnh đáy 2. Tính thể tích.",
+      ),
+    ).toBe("Hình lăng trụ tam giác đều ABC.ĐEF — Thể tích");
   });
 });
 

@@ -26,6 +26,7 @@ from .educational_presentation import (
     classify_and_attach_point_provenance,
     classify_circle_section_points,
     classify_point_necessity,
+    compute_sphere_great_circle_normal,
     describe_curved_or_solid_goal_observation,
     detect_cone_circumsphere_bisector_witness,
     detect_cylinder_chord_perp_witness,
@@ -597,32 +598,94 @@ def _append_sphere_and_section_radius_witnesses(
                     if vid != c_pid and vid in points_rat_map:
                         r_pid = vid
                         break
-            if c_pid and r_pid and c_pid in included_ids and r_pid in included_ids and c_pid != r_pid and frozenset((c_pid, r_pid)) not in existing_seg_pairs:
+            if c_pid and r_pid and c_pid in included_ids and r_pid in included_ids and c_pid != r_pid:
                 r_vec = E.Vec3(*points_rat_map[r_pid])
                 c_sym = _norm_disp(c_pid, all_names)
                 r_sym = _norm_disp(r_pid, all_names)
-                seg_id = f"seg_circ_radius_{oid}"
-                if seg_id not in included_ids:
-                    all_names[seg_id] = f"{c_sym}{r_sym}"
-                    _add_aux_segment_obj(
-                        scene_objs,
-                        included_ids,
-                        seg_id=seg_id,
-                        ua=c_pid,
-                        ub=r_pid,
-                        va=val.center,
-                        vb=r_vec,
-                        label=f"Bán kính {c_sym}{r_sym}",
-                        notation=f"{c_sym}{r_sym}",
-                        role=f"Bán kính {c_sym}{r_sym} của mặt cầu ngoại tiếp",
-                        producer="circumscribed_sphere_radius_witness",
-                        display_group=["construction", "sphere_radius"],
-                        formation_roles=["CONSTRUCT_AUXILIARY_GEOMETRY"],
-                        proof_node_id=obj.supporting_node_id,
-                        authoritative=False,
+                pair_key = frozenset((c_pid, r_pid))
+                if pair_key not in existing_seg_pairs:
+                    rad_seg_id = f"seg_circ_radius_{oid}"
+                    if rad_seg_id not in included_ids:
+                        all_names[rad_seg_id] = f"{c_sym}{r_sym}"
+                        _add_aux_segment_obj(
+                            scene_objs,
+                            included_ids,
+                            seg_id=rad_seg_id,
+                            ua=c_pid,
+                            ub=r_pid,
+                            va=val.center,
+                            vb=r_vec,
+                            label=f"Bán kính {c_sym}{r_sym}",
+                            notation=f"{c_sym}{r_sym}",
+                            role=f"Bán kính {c_sym}{r_sym} của mặt cầu ngoại tiếp",
+                            producer="circumscribed_sphere_radius_witness",
+                            display_group=["construction", "sphere_radius"],
+                            formation_roles=["CONSTRUCT_AUXILIARY_GEOMETRY"],
+                            proof_node_id=obj.supporting_node_id,
+                            authoritative=False,
+                        )
+                        existing_seg_pairs.add(pair_key)
+                        extra_by_target.setdefault(oid, []).append(rad_seg_id)
+                else:
+                    rad_seg_id = str(existing_seg_by_pair[pair_key]["id"])
+
+                gc_norm = compute_sphere_great_circle_normal(r_vec - val.center, frame.chart_metric)
+                gc_id = f"circ_great_circle_{oid}"
+                if gc_norm is not None and val.radius_sq > 0 and gc_id not in included_ids:
+                    gc_deps = [x for x in (c_pid, r_pid, rad_seg_id) if x]
+                    scene_objs.append({
+                        "id": gc_id,
+                        "label": f"Đường tròn lớn tâm {c_sym}",
+                        "notation": "",
+                        "reference": gc_id,
+                        "role": f"Đường tròn lớn tâm {c_sym} chứa bán kính {c_sym}{r_sym}",
+                        "display_label": f"Đường tròn lớn tâm {c_sym}",
+                        "type": "circle3",
+                        "render": "circle",
+                        "origin": "derived",
+                        "authoritative": False,
+                        "producer": "sphere_foundation_great_circle",
+                        "sphere_owner_id": oid,
+                        "depends": gc_deps,
+                        "dependency_edges": [{"source_id": x, "relation": "construction"} for x in gc_deps],
+                        "display_group": ["construction", "sphere_foundation_great_circle"],
+                        "formation_roles": ["CONSTRUCT_AUXILIARY_GEOMETRY"],
+                        "visual_transform": {"translate": [0, 0, 0], "scale": 1},
+                        "source": {
+                            "provenance": "PRESENTATION_SPHERE_FOUNDATION",
+                            "proof_node_id": obj.supporting_node_id,
+                            "producing_operation_id": "sphere_foundation_great_circle",
+                        },
+                        "center": vec3_to_rational_list(val.center),
+                        "normal": vec3_to_rational_list(gc_norm),
+                        "radius_sq": _fmt_frac(val.radius_sq),
+                        "fill_visible": False,
+                    })
+                    included_ids.add(gc_id)
+                    is_inscribed_sph = bool(
+                        nd is not None and nd.producing_operation_id == "op.inscribed_sphere_polyhedron"
                     )
-                    existing_seg_pairs.add(frozenset((c_pid, r_pid)))
-                    extra_by_target.setdefault(oid, []).append(seg_id)
+                    is_cone_circum = bool(
+                        nd is not None and nd.producing_operation_id == "op.circumscribed_sphere_cone"
+                    )
+                    is_volume_goal = any(
+                        str((g_nd.geometry_context or {}).get("goal_kind") or "").endswith("_volume")
+                        for g_nd in proof_graph.nodes
+                        if g_nd.node_type == "GOAL"
+                    )
+                    step_meta_by_target[f"__sphere_split__:{oid}"] = {  # type: ignore[assignment]
+                        "center_id": c_pid,
+                        "rim_id": r_pid,
+                        "radius_id": rad_seg_id,
+                        "great_circle_id": gc_id,
+                        "center_sym": c_sym,
+                        "rim_sym": r_sym,
+                        "radius_sym": f"{c_sym}{r_sym}",
+                        "sph_sym": _norm_disp(oid, all_names) or "(S)",
+                        "is_inscribed": is_inscribed_sph,
+                        "is_cone_circum": is_cone_circum,
+                        "is_volume_goal": is_volume_goal,
+                    }
 
             if nd is not None and nd.producing_operation_id == "op.circumscribed_sphere_cone" and c_pid:
                 bis_wit = detect_cone_circumsphere_bisector_witness(
@@ -1761,6 +1824,9 @@ def compile_proof_graph_to_scene3d(
         st_sub = st_sub_norm or ""
         st_just = st_just_norm or ""
         ev_action = st_spec["action"] if pstep_idx == 0 else ("CREATE" if st_spec["action"] == "INIT" else st_spec["action"])
+        ret_init = [r for r in (st_spec.get("retired_ids") or ()) if r in obj_map and r not in (st_spec.get("retired_ids_seen") or ())]
+        ped_cat_init = str(st_spec.get("pedagogical_category") or "given")
+        v_refs_init = list(st_spec.get("verification_refs") or ["source_gate:verified", "spd_metric:verified"])
         events.append(
             {
                 "step_index": pstep_idx,
@@ -1794,11 +1860,11 @@ def compile_proof_graph_to_scene3d(
                 "created_ids": cids,
                 "reused_ids": list(reused_init),
                 "highlighted_ids": [d for d in reused_init if d in prior_here][:4],
-                "retired_ids": [],
-                "verification_refs": ["source_gate:verified", "spd_metric:verified"],
+                "retired_ids": ret_init,
+                "verification_refs": v_refs_init,
                 "semantic_kind": "GEOMETRY_CONSTRUCTION",
                 "presentation_role": "CONSTRUCTION",
-                "pedagogical_category": "given",
+                "pedagogical_category": ped_cat_init,
                 "formation_roles": list(st_spec["formation_roles"]),
                 **({"pedagogical_subtitle": st_sub} if st_sub else {}),
                 **({"justification_text": st_just} if st_just else {}),
@@ -2885,13 +2951,188 @@ def compile_proof_graph_to_scene3d(
                     "justification_text": pf_wit["step2_just"],
                 }
 
+        # Decompose derived sphere completion into Center/Radius -> Great Circle -> Sphere Surface
+        # rather than lumping radius + sphere into a single step.
+        sphere_completion_override: dict[str, str] = {}
+        derived_sphere_targets = [
+            oid for oid in raw_vis_objs
+            if isinstance(witness_step_meta.get(f"__sphere_split__:{oid}"), dict)
+        ]
+        for sph_oid in derived_sphere_targets:
+            sp_info: dict[str, Any] = witness_step_meta[f"__sphere_split__:{sph_oid}"]  # type: ignore[assignment]
+            c_id_sp = str(sp_info.get("center_id") or "")
+            r_id_sp = str(sp_info.get("radius_id") or "")
+            gc_id_sp = str(sp_info.get("great_circle_id") or "")
+            c_sym_sp = str(sp_info.get("center_sym") or "I")
+            r_sym_sp = str(sp_info.get("rim_sym") or "")
+            rad_sym_sp = str(sp_info.get("radius_sym") or "R")
+            sph_sym_sp = str(sp_info.get("sph_sym") or "(S)")
+            is_inscribed_sp = bool(sp_info.get("is_inscribed"))
+            is_cone_sp = bool(sp_info.get("is_cone_circum"))
+            is_vol_sp = bool(sp_info.get("is_volume_goal"))
+            proof_refs_sp = [f"proof_node:{ref}" for ref in pstep.construction_graph_refs] or ["derived:sphere"]
+
+            # Pull in deferred witnesses (points first, then segments) created for this sphere
+            extra_pts_for_sph = [
+                ex_id for ex_id in extra_witnesses_by_target.get(sph_oid, ())
+                if ex_id in obj_map and obj_map[ex_id].get("type") == "point3" and ex_id not in seen_created
+            ]
+            rad_extra_for_sph = [
+                ex_id for ex_id in extra_witnesses_by_target.get(sph_oid, ())
+                if ex_id in obj_map and obj_map[ex_id].get("type") == "segment3" and ex_id not in seen_created
+            ]
+            center_created_now = bool(c_id_sp and c_id_sp in raw_vis_objs and c_id_sp not in seen_created)
+            if center_created_now:
+                raw_vis_objs = [x for x in raw_vis_objs if x != c_id_sp]
+
+            def _with_uncreated_deps(seed_ids: list[str]) -> list[str]:
+                ordered: list[str] = []
+                visited: set[str] = set()
+
+                def _visit(oid_v: str) -> None:
+                    if not oid_v or oid_v in visited or oid_v in seen_created or oid_v not in obj_map:
+                        return
+                    visited.add(oid_v)
+                    for dep_v in obj_map[oid_v].get("depends") or ():
+                        if dep_v in raw_vis_objs and dep_v not in seen_created:
+                            raw_vis_objs.remove(dep_v)
+                        _visit(str(dep_v))
+                    ordered.append(oid_v)
+
+                for sid in seed_ids:
+                    _visit(sid)
+                ordered.sort(key=lambda x: (0 if obj_map[x]["type"] == "point3" else 1 if obj_map[x]["type"] == "segment3" else 2))
+                return ordered
+
+            def _emit_great_circle_substep(title: str, sub: str, created_override: list[str] | None = None) -> None:
+                c_list = created_override if created_override is not None else ([gc_id_sp] if gc_id_sp and gc_id_sp in obj_map and gc_id_sp not in seen_created else [])
+                if not c_list:
+                    return
+                _emit_init_style_step({
+                    "created_ids": c_list,
+                    "focus_ids": [x for x in (gc_id_sp, r_id_sp, c_id_sp, *(c_list if created_override else ())) if x and x in obj_map],
+                    "action": "CREATE",
+                    "formation_roles": ["CONSTRUCT_AUXILIARY_GEOMETRY"],
+                    "pedagogical_category": "derived",
+                    "verification_refs": proof_refs_sp,
+                    "learner_text": title,
+                    "pedagogical_subtitle": sub,
+                    "justification_text": f"Vì mặt phẳng chứa bán kính {rad_sym_sp} đi qua tâm {c_sym_sp} nên giao tuyến với mặt cầu là đường tròn lớn tâm {c_sym_sp}, bán kính {rad_sym_sp}. Khi vẽ phẳng trên giấy, đường tròn lớn này được biểu diễn bằng hình elip phối cảnh gồm nửa cung nét liền và nửa cung nét khuất.",
+                })
+
+            def _circum_completion_override() -> dict[str, str]:
+                role_phrase = (
+                    f"Tâm {c_sym_sp} nằm trên trục hình nón cách đều đỉnh và vành đáy; quay đường tròn lớn quanh đường kính chứa {rad_sym_sp} tạo mặt cầu ngoại tiếp {sph_sym_sp}."
+                    if is_cone_sp
+                    else (
+                        f"Quay đường tròn lớn quanh đường kính nằm trong mặt phẳng chứa {rad_sym_sp} để dựng mặt cầu ngoại tiếp {sph_sym_sp} (phân biệt lớp vỏ mặt cầu với khối cầu bên trong)."
+                        if is_vol_sp
+                        else f"Quay đường tròn lớn quanh đường kính nằm trong mặt phẳng chứa {rad_sym_sp} để tạo mặt cầu ngoại tiếp {sph_sym_sp} đi qua mọi đỉnh."
+                    )
+                )
+                math_reason = (
+                    f"Mọi điểm nằm trên trục hình nón đều cách đều đường tròn đáy; giao điểm {c_sym_sp} cách đều đỉnh và vành đáy nên cách đều toàn bộ mặt nón một khoảng {rad_sym_sp}. "
+                    if is_cone_sp
+                    else f"Vì tâm {c_sym_sp} cách đều toàn bộ các đỉnh nên mọi đỉnh đều nằm trên mặt cầu {sph_sym_sp} tâm {c_sym_sp}, bán kính {rad_sym_sp}. "
+                )
+                return {
+                    "pedagogical_subtitle": role_phrase,
+                    "justification_text": (
+                        math_reason
+                        + f"Về hình thành không gian, đường tròn lớn tâm {c_sym_sp} quay quanh một đường kính nằm TRONG mặt phẳng của nó (chứa {rad_sym_sp}, không quay quanh đường vuông góc với mặt phẳng đường tròn) sẽ quét nên mặt cầu {sph_sym_sp}. "
+                        "Trên giấy, vẽ đường bao tròn, tâm và elip phối cảnh (nét liền/nét khuất); không đánh đồng elip phối cảnh hay phép quay không gian với nét bút trực tiếp trên giấy; phân biệt mặt cầu (bề mặt) với khối cầu (gồm phần bên trong)."
+                    ),
+                }
+
+            if is_inscribed_sp and center_created_now:
+                step1_ids = _with_uncreated_deps([
+                    *extra_pts_for_sph,
+                    c_id_sp,
+                    *([r_id_sp] if r_id_sp and r_id_sp in obj_map and r_id_sp not in seen_created else []),
+                    *rad_extra_for_sph,
+                ])
+                _emit_init_style_step({
+                    "created_ids": step1_ids,
+                    "focus_ids": step1_ids,
+                    "action": "CREATE",
+                    "formation_roles": ["CONSTRUCT_AUXILIARY_GEOMETRY"],
+                    "pedagogical_category": "derived",
+                    "verification_refs": proof_refs_sp,
+                    "learner_text": f"Xác định tâm mặt cầu nội tiếp {c_sym_sp} và dựng bán kính tiếp xúc {rad_sym_sp}.",
+                    "pedagogical_subtitle": f"Tâm {c_sym_sp} cách đều tất cả các mặt của khối đa diện; đoạn vuông góc hạ tới một mặt tiếp xúc là bán kính mặt cầu nội tiếp.",
+                    "justification_text": f"Vì mặt cầu nội tiếp tiếp xúc bên trong với mọi mặt của khối đa diện nên khoảng cách từ tâm {c_sym_sp} tới các mặt đều bằng nhau và bằng bán kính {rad_sym_sp}.",
+                })
+                _emit_great_circle_substep(
+                    f"Dựng đường tròn lớn tâm {c_sym_sp} trong mặt phẳng chứa bán kính {rad_sym_sp}.",
+                    f"Mặt phẳng chứa tâm {c_sym_sp} và đoạn bán kính {rad_sym_sp} cắt mặt cầu nội tiếp theo một đường tròn lớn.",
+                )
+                sphere_completion_override = {
+                    "learner_text": f"Hoàn thiện mặt cầu nội tiếp {sph_sym_sp} tâm {c_sym_sp}, bán kính {rad_sym_sp}.",
+                    "pedagogical_subtitle": (
+                        f"Quay đường tròn lớn quanh đường kính nằm trong mặt phẳng của nó để tạo mặt cầu nội tiếp {sph_sym_sp} (phân biệt phần vỏ mặt cầu với phần khối cầu bên trong)."
+                        if is_vol_sp
+                        else f"Quay đường tròn lớn quanh một đường kính nằm trong mặt phẳng của đường tròn (chứa {rad_sym_sp}) để hoàn thiện mặt cầu nội tiếp {sph_sym_sp}."
+                    ),
+                    "justification_text": (
+                        f"Quay đường tròn lớn tâm {c_sym_sp} quanh đường kính nằm TRONG mặt phẳng của đường tròn (không quay quanh trục vuông góc với mặt phẳng đường tròn) quét thành mặt cầu nội tiếp {sph_sym_sp} tiếp xúc bên trong từng mặt của khối đa diện. "
+                        "Trên giấy, học sinh vẽ đường bao tròn, chấm tâm và phác đường tròn lớn bằng elip nét liền–nét khuất; phân biệt mặt cầu (lớp vỏ) với khối cầu (gồm cả phần bên trong)."
+                    ),
+                }
+            elif center_created_now or extra_pts_for_sph:
+                step1_ids = _with_uncreated_deps([
+                    *extra_pts_for_sph,
+                    *([c_id_sp] if center_created_now else []),
+                    *([r_id_sp] if r_id_sp and r_id_sp in obj_map and r_id_sp not in seen_created else []),
+                    *rad_extra_for_sph,
+                ])
+                if step1_ids:
+                    _emit_init_style_step({
+                        "created_ids": step1_ids,
+                        "focus_ids": [x for x in (c_id_sp, r_id_sp, *extra_pts_for_sph, *rad_extra_for_sph) if x and x in obj_map],
+                        "action": "CREATE",
+                        "formation_roles": ["CONSTRUCT_AUXILIARY_GEOMETRY"],
+                        "pedagogical_category": "derived",
+                        "verification_refs": proof_refs_sp,
+                        "learner_text": (
+                            f"Xác định tâm mặt cầu ngoại tiếp {c_sym_sp} trên trục qua trung trực đường sinh và nối bán kính {rad_sym_sp}."
+                            if is_cone_sp
+                            else f"Xác định tâm mặt cầu ngoại tiếp {c_sym_sp} và nối bán kính {rad_sym_sp}."
+                        ),
+                        "pedagogical_subtitle": (
+                            f"Mặt phẳng trung trực của đường sinh cắt trục hình nón tại tâm {c_sym_sp}; nối bán kính {rad_sym_sp}."
+                            if is_cone_sp
+                            else f"Từ tâm {c_sym_sp} cách đều mọi đỉnh, nối bán kính {rad_sym_sp} làm cơ sở dựng mặt cầu."
+                        ),
+                        "justification_text": (
+                            f"Vì mọi điểm trên trục hình nón đều cách đều đường tròn đáy nên giao điểm {c_sym_sp} với đường trung trực của đường sinh cách đều đỉnh và vành đáy, là tâm mặt cầu ngoại tiếp với bán kính {rad_sym_sp}."
+                            if is_cone_sp
+                            else f"Vì tâm {c_sym_sp} cách đều toàn bộ các đỉnh nên đoạn {rad_sym_sp} nối tâm với đỉnh đại diện là bán kính mặt cầu ngoại tiếp."
+                        ),
+                    })
+                _emit_great_circle_substep(
+                    f"Dựng đường tròn lớn tâm {c_sym_sp} trong mặt phẳng chứa bán kính {rad_sym_sp}.",
+                    f"Mặt phẳng chứa tâm {c_sym_sp} và đoạn bán kính {rad_sym_sp} cắt mặt cầu ngoại tiếp theo một đường tròn lớn.",
+                )
+                sphere_completion_override = _circum_completion_override()
+            else:
+                step_gc_ids = _with_uncreated_deps([*rad_extra_for_sph, *([gc_id_sp] if gc_id_sp and gc_id_sp in obj_map and gc_id_sp not in seen_created else [])])
+                if step_gc_ids:
+                    if rad_extra_for_sph:
+                        gc_title = f"Nối bán kính {rad_sym_sp} và dựng đường tròn lớn tâm {c_sym_sp} trong mặt phẳng chứa {rad_sym_sp}."
+                        gc_sub = f"Sử dụng tâm {c_sym_sp} và điểm {r_sym_sp} sẵn có trên mặt cầu để nối {rad_sym_sp} và mở đường tròn lớn."
+                    else:
+                        gc_title = f"Dựng đường tròn lớn tâm {c_sym_sp} trong mặt phẳng chứa bán kính {rad_sym_sp}."
+                        gc_sub = f"Mặt phẳng chứa tâm {c_sym_sp} và đoạn bán kính {rad_sym_sp} cắt mặt cầu ngoại tiếp theo một đường tròn lớn."
+                    _emit_great_circle_substep(gc_title, gc_sub, created_override=step_gc_ids)
+                sphere_completion_override = _circum_completion_override()
+
         pstep_idx += 1
         new_vis_objs = list(raw_vis_objs)
         for oid in list(raw_vis_objs):
             for ex_id in extra_witnesses_by_target.get(oid, ()):
                 if ex_id in obj_map and ex_id not in seen_created and ex_id not in new_vis_objs:
                     if obj_map[ex_id]["type"] == "segment3":
-                        # Put before sphere target so center -> radius segment -> sphere forms smoothly in ONE step
+                        # Put before target so center -> radius segment ordering stays coherent
                         idx_t = new_vis_objs.index(oid) if oid in new_vis_objs else len(new_vis_objs)
                         new_vis_objs.insert(idx_t, ex_id)
                     else:
@@ -2923,7 +3164,11 @@ def compile_proof_graph_to_scene3d(
         step_sub: str | None = None
         step_just: str | None = None
         step_angle_meta: dict[str, Any] | None = None
-        if parent_node is not None and parent_node.node_id in dihedral_node_meta and not curved_pt_override_meta:
+        if sphere_completion_override:
+            step_learner_text = sphere_completion_override.get("learner_text") or step_learner_text
+            step_sub = sphere_completion_override.get("pedagogical_subtitle") or step_sub
+            step_just = sphere_completion_override.get("justification_text") or step_just
+        if parent_node is not None and parent_node.node_id in dihedral_node_meta and not curved_pt_override_meta and not sphere_completion_override:
             dm = dihedral_node_meta[parent_node.node_id]
             step_learner_text = dm.get("learner_text") or step_learner_text
             step_sub = dm.get("pedagogical_subtitle") or step_sub
@@ -3317,6 +3562,7 @@ def compile_proof_graph_to_scene3d(
     auxiliary_producers = {
         "cone_circumsphere_bisector_witness",
         "sphere_plane_radius_witness",
+        "sphere_foundation_great_circle",
         "perp_face_altitude_witness",
         "cone_axial_section_witness",
     }
@@ -3403,7 +3649,7 @@ def compile_proof_graph_to_scene3d(
             if c_obj is None or c_obj.get("origin") == "given":
                 continue
             if c_obj.get("type") in ("section", "circle3", "ellipse3") or c_obj.get("surface_role") == "SECTION_REGION":
-                if c_obj.get("producer") != "cone_axial_section_witness":
+                if c_obj.get("producer") not in ("cone_axial_section_witness", "sphere_foundation_great_circle"):
                     section_obj_steps.append((str(cid_s), sidx, c_obj))
 
     def _plane_linked_to_section(plane_oid: str, sec_oid: str, sec_step_idx: int, sec_obj: dict[str, Any]) -> bool:
@@ -3489,6 +3735,8 @@ def compile_proof_graph_to_scene3d(
 
         if oid in superseded_dihedral_helpers:
             v_role = "superseded_math_helper"
+        elif prod_name == "sphere_foundation_great_circle":
+            v_role = "construction_helper"
         elif o.get("type") in ("solid", "curved_solid") or (o.get("type") == "sphere3" and o.get("origin") == "given"):
             v_role = "primary_solid"
         elif prod_name == "circumscribed_sphere_radius_witness":
@@ -3624,6 +3872,19 @@ def compile_proof_graph_to_scene3d(
                     if max_owned_end < last_step_idx:
                         hide_after = max(sec_step, max_owned_end)
                         lifecycle_reason = "retired_after_goal_group"
+        elif prod_name == "sphere_foundation_great_circle":
+            owner_sph_id = str(o.get("sphere_owner_id") or "")
+            owner_sph_step = (
+                obj_creation_step.get(owner_sph_id, obj_first_step.get(owner_sph_id))
+                if owner_sph_id
+                else sph_built_step
+            )
+            if owner_sph_step is not None and first_step < owner_sph_step:
+                hide_after = owner_sph_step - 1
+                lifecycle_reason = "retired_after_sphere_formed"
+            elif owner_sph_step is not None and owner_sph_step < last_step_idx:
+                hide_after = owner_sph_step
+                lifecycle_reason = "retired_after_sphere_formed"
         elif (
             v_role == "construction_helper"
             and sph_built_step is not None
@@ -3659,6 +3920,19 @@ def compile_proof_graph_to_scene3d(
                     if first_step < sec_step_ax:
                         hide_after = sec_step_ax - 1
                         lifecycle_reason = "retired_after_section_formed"
+        elif prod_name == "sphere_foundation_great_circle":
+            owner_sph_id = str(o.get("sphere_owner_id") or "")
+            owner_sph_step = (
+                obj_creation_step.get(owner_sph_id, obj_first_step.get(owner_sph_id))
+                if owner_sph_id
+                else sph_built_step
+            )
+            if owner_sph_step is not None and first_step < owner_sph_step:
+                hide_after = owner_sph_step - 1
+                lifecycle_reason = "retired_after_sphere_formed"
+            elif owner_sph_step is not None and owner_sph_step < last_step_idx:
+                hide_after = owner_sph_step
+                lifecycle_reason = "retired_after_sphere_formed"
         elif (
             v_role == "construction_helper"
             and o.get("origin") != "given"
@@ -3714,6 +3988,15 @@ def compile_proof_graph_to_scene3d(
             excluded_reactivation_steps: set[int] = set()
             if lifecycle_reason == "retired_after_circumsphere_built" and sph_built_step is not None:
                 excluded_reactivation_steps.add(sph_built_step)
+            if lifecycle_reason == "retired_after_sphere_formed":
+                owner_sph_id = str(o.get("sphere_owner_id") or "")
+                owner_sph_step = (
+                    obj_creation_step.get(owner_sph_id, obj_first_step.get(owner_sph_id))
+                    if owner_sph_id
+                    else sph_built_step
+                )
+                if owner_sph_step is not None:
+                    excluded_reactivation_steps.add(owner_sph_step)
             if lifecycle_reason == "retired_after_section_formed" and not has_exterior_ext:
                 excluded_reactivation_steps.update(sec_s for _, sec_s, _ in section_obj_steps)
             if v_role == "solid_face_plane":
@@ -4543,7 +4826,8 @@ def _infer_plan_method_label(
         hl = ctx_in.get("host_line") or (nd.input_object_ids[0] if nd.input_object_ids else "")
         pl = ctx_in.get("parallel_line") or (nd.input_object_ids[1] if len(nd.input_object_ids) > 1 else "")
         h_s, p_s = sym(hl), sym(pl)
-        base_lbl = f"Mặt phẳng phụ chứa {h_s} ∥ {p_s}" if h_s and p_s else "Mặt phẳng phụ song song"
+        # "chứa SA ∥ CD" reads as "SA ∥ CD"; the relation is between the auxiliary plane and the second line.
+        base_lbl = f"Mặt phẳng phụ chứa {h_s}, song song với {p_s}" if h_s and p_s else "Mặt phẳng phụ song song"
     elif "op.deduce_parallel_line_plane_transfer" in ops:
         nd = op_nodes["op.deduce_parallel_line_plane_transfer"][0]
         ctx_in = (nd.geometry_context or {}).get("inputs") or {}

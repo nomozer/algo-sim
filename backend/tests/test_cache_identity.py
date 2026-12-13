@@ -49,7 +49,7 @@ KHOA = BACKEND / "cache_identity.lock.json"
 def _khoa() -> dict:
     assert KHOA.exists(), (
         "Thiếu `backend/cache_identity.lock.json`. Tạo bằng:\n"
-        "  cd backend && .venv/Scripts/python.exe scripts/lock_cache_identity.py")
+        "  cd backend && .venv/Scripts/python.exe scripts/lock_cache_identity.py --write")
     return json.loads(KHOA.read_text(encoding="utf-8"))
 
 
@@ -70,7 +70,7 @@ def test_khoa_gan_dung_CACHE_VERSION_voi_moi_truong_sinh():
         k.get("semantic_environment_hash") == nay, (
         "\n\nMÔI TRƯỜNG SINH NGỮ NGHĨA ĐÃ ĐỔI.\n"
         "Xem lại: envelope đã cache có còn đúng dưới bản mới không?\n"
-        "  · CÒN đúng  ⇒ chỉ chạy lại `scripts/lock_cache_identity.py`.\n"
+        "  · CÒN đúng  ⇒ chỉ chạy lại `scripts/lock_cache_identity.py --write`.\n"
         "  · KHÔNG còn ⇒ bump `CACHE_VERSION` (ba cổng, xem CLAUDE.md §3)\n"
         "                rồi mới chạy lại script.\n\n"
         f"  khoá:  version {k.get('cache_version')} · "
@@ -263,3 +263,69 @@ def test_khoa_co_du_truong_de_LOI_NOI_DUOC_CAI_GI_DOI(ten):
     """Thông điệp chỉ in hai chuỗi hex bắt người đọc tự đi tìm, và họ sẽ bump
     cho xong. Khoá giữ từng thành phần để lời từ chối nêu đúng cái nào đổi."""
     assert ten in _khoa()
+
+
+def test_lock_cache_identity_cli_requires_explicit_write(tmp_path: Path):
+    """Bare calls, --help, unknown flags, --dry-run, and --verify must never create or overwrite a lock file."""
+    script = str(BACKEND / "scripts" / "lock_cache_identity.py")
+    sentinel_lock = tmp_path / "cache_identity.lock.json"
+    sentinel_text = '{"sentinel": true}\n'
+    sentinel_lock.write_text(sentinel_text, encoding="utf-8")
+
+    # 1. Read-only / invalid invocations targeting sentinel file (plus bare invocation with no args)
+    for argv, expected_rc in (
+        ([], 2),
+        (["--output", str(sentinel_lock)], 2),
+        (["--help"], 0),
+        (["--unknown-flag"], 2),
+        (["--unknown-flag", "--output", str(sentinel_lock)], 2),
+        (["--dry-run", "--output", str(sentinel_lock)], 0),
+        (["--verify", "--output", str(sentinel_lock)], 1),
+    ):
+        proc = subprocess.run(
+            [sys.executable, script, *argv],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            cwd=str(BACKEND),
+        )
+        assert proc.returncode == expected_rc, f"argv={argv}: {proc.stdout}\n{proc.stderr}"
+        assert sentinel_lock.read_text(encoding="utf-8") == sentinel_text
+
+    # 2. --write atomically writes valid lock JSON, and --verify passes afterwards
+    new_lock = tmp_path / "subdir" / "fresh.lock.json"
+    dry = subprocess.run(
+        [sys.executable, script, "--dry-run", "--output", str(new_lock)],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        cwd=str(BACKEND),
+    )
+    assert dry.returncode == 0, dry.stderr
+    assert not new_lock.exists()
+
+    written = subprocess.run(
+        [sys.executable, script, "--write", "--output", str(new_lock)],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        cwd=str(BACKEND),
+    )
+    assert written.returncode == 0, written.stdout + written.stderr
+    assert new_lock.is_file()
+    parsed = json.loads(new_lock.read_text(encoding="utf-8"))
+    assert parsed["cache_version"] == CACHE_VERSION
+    assert parsed["semantic_environment_hash"] == semantic_environment_hash()
+
+    verified = subprocess.run(
+        [sys.executable, script, "--verify", "--output", str(new_lock)],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        cwd=str(BACKEND),
+    )
+    assert verified.returncode == 0, verified.stdout + verified.stderr

@@ -152,6 +152,39 @@ def _edge_len_str(u: E.Vec3, v: E.Vec3, chart: M.Metric, unit: str | None) -> st
     return format_exact_length_sq(_metric_norm_sq(v - u, chart), unit)
 
 
+def compute_sphere_great_circle_normal(rad_vec: E.Vec3, chart: M.Metric | None) -> E.Vec3 | None:
+    """Compute a minimal exact rational normal vector strictly orthogonal to `rad_vec` under `chart`.
+
+    By Gram-metric bilinearity, if `cov_i = <rad_vec, e_i>_G` and `cand = cov x ref_axis`,
+    then `<rad_vec, cand>_G = sum_i cand_i * cov_i = cand . cov == 0` identically in Q^3.
+    Prefer a horizontal/clean reference plane (`(0, 1, 0)` first) containing `rad_vec`.
+    """
+    if rad_vec.is_zero():
+        return None
+    if chart is None:
+        cov = rad_vec
+    else:
+        cov = E.Vec3(
+            _metric_dot(rad_vec, E.Vec3(Fraction(1), Fraction(0), Fraction(0)), chart),
+            _metric_dot(rad_vec, E.Vec3(Fraction(0), Fraction(1), Fraction(0)), chart),
+            _metric_dot(rad_vec, E.Vec3(Fraction(0), Fraction(0), Fraction(1)), chart),
+        )
+    if cov.is_zero():
+        return None
+    for ref_axis in (
+        E.Vec3(Fraction(0), Fraction(1), Fraction(0)),
+        E.Vec3(Fraction(0), Fraction(0), Fraction(1)),
+        E.Vec3(Fraction(1), Fraction(0), Fraction(0)),
+    ):
+        cand = cov.cross(ref_axis)
+        if not cand.is_zero():
+            # Reduce denominators/scale cleanly while preserving orientation
+            nz = [abs(c) for c in (cand.x, cand.y, cand.z) if c != 0]
+            scale = nz[0]
+            return E.Vec3(cand.x / scale, cand.y / scale, cand.z / scale)
+    return None
+
+
 def _classify_polygon_face_vi(verts: list[E.Vec3], chart: M.Metric) -> str:
     """Classify polygon shape strictly from exact Gram-metric edge lengths & angles."""
     n = len(verts)
@@ -784,12 +817,13 @@ def append_missing_source_planes_and_collect_init_steps(
         text: str,
         subtitle: str = "",
         explanation: str = "",
+        retired_ids: list[str] | None = None,
     ) -> None:
         fresh = [x for x in ids if x in obj_map and x not in released]
         if not fresh:
             return
         released.update(fresh)
-        init_steps.append({
+        spec: dict[str, Any] = {
             "created_ids": fresh,
             "focus_ids": [x for x in (focus or fresh) if x in obj_map][:8],
             "action": action,
@@ -797,7 +831,10 @@ def append_missing_source_planes_and_collect_init_steps(
             "learner_text": text,
             "pedagogical_subtitle": subtitle,
             "justification_text": explanation,
-        })
+        }
+        if retired_ids:
+            spec["retired_ids"] = [r for r in retired_ids if r in obj_map]
+        init_steps.append(spec)
 
     # ── Branch 1: Polyhedron Progressive Solid Decomposition ─────────────────────────────────────
     if frame.polyhedron is not None and "solid_main" in obj_map:
@@ -1596,83 +1633,250 @@ def append_missing_source_planes_and_collect_init_steps(
                         axial_extra_ids.append(pl_id)
 
     elif "sph_main" in obj_map and obj_map["sph_main"].get("origin") == "given":
-        sph_centers = [x for x in given_point_ids if x in obj_map]
-        c_syms = ", ".join(_norm_disp(x, names) for x in sph_centers) or "O"
         sph_pg = proof_graph.objects.get("sph_main")
         sph_wit = sph_pg.exact_value if (sph_pg and isinstance(sph_pg.exact_value, SphereWitness)) else None
+        sph_dep_ids = [str(d) for d in (obj_map["sph_main"].get("depends") or ()) if str(d) in obj_map]
+        sph_centers: list[str] = []
+        if sph_wit is not None:
+            for cand_id in (*sph_dep_ids, *given_point_ids):
+                if cand_id not in obj_map or obj_map[cand_id].get("type") != "point3":
+                    continue
+                if cand_id in frame.points and frame.points[cand_id] == sph_wit.center:
+                    sph_centers = [cand_id]
+                    break
+        if not sph_centers:
+            sph_centers = [x for x in given_point_ids if x in obj_map][:1]
+        c_syms = ", ".join(_norm_disp(x, names) for x in sph_centers) or "O"
+        c_ref_id = sph_centers[0] if sph_centers else None
         r_str = format_exact_length_sq(sph_wit.radius_sq, eff_unit) if sph_wit else ""
         r_clause = f", bán kính R = {r_str}" if r_str else ""
+        sph_disp_lbl = _norm_disp("sph_main", names)
+        sph_s = sph_disp_lbl if re.match(r"^\([A-Za-z0-9_′']+\)$", sph_disp_lbl.strip()) else "(S)"
+        is_volume_goal = any(
+            str((nd.geometry_context or {}).get("goal_kind") or "") == "curved_solid_volume"
+            for nd in proof_graph.nodes
+            if nd.node_type == "GOAL"
+        )
         sph_extra = [
             str(d) for d in (obj_map["sph_main"].get("depends") or ())
             if str(d) != "sph_main" and str(d) in obj_map and str(d) not in released and str(d) not in sph_centers
         ]
         sph_ref_ids: list[str] = []
-        if sph_wit is not None and not (sph_wit.rim_point - sph_wit.center).is_zero():
-            c_ref_id = sph_centers[0] if sph_centers else None
-            c_xyz = obj_map[c_ref_id]["xyz"] if c_ref_id and "xyz" in obj_map[c_ref_id] else vec3_to_rational_list(sph_wit.center)
-            rim_xyz = vec3_to_rational_list(sph_wit.rim_point)
-            ref_pt_id = "sph_main__ref_pt"
-            ref_seg_id = "sph_main__radius"
-            if ref_pt_id not in included_ids and ref_seg_id not in included_ids:
-                scene_objs.append({
-                    "id": ref_pt_id,
-                    "label": "Điểm trên mặt cầu",
-                    "notation": "",
-                    "reference": ref_pt_id,
-                    "role": "Điểm mẫu xác định bán kính mặt cầu",
-                    "display_label": "",
-                    "type": "point3",
-                    "render": "point_marker",
-                    "origin": "derived",
-                    "authoritative": False,
-                    "producer": "sphere_foundation_ref",
-                    "depends": [c_ref_id] if c_ref_id else [],
-                    "dependency_edges": ([{"source_id": c_ref_id, "relation": "construction"}] if c_ref_id else []),
-                    "display_group": ["construction", "sphere_foundation_ref"],
-                    "formation_roles": ["CONSTRUCT_BASE"],
-                    "visual_transform": {"translate": [0, 0, 0], "scale": 1},
-                    "source": {"provenance": "PRESENTATION_SPHERE_FOUNDATION", "proof_node_id": None, "producing_operation_id": "sphere_foundation_ref"},
-                    "xyz": rim_xyz,
-                })
-                included_ids.add(ref_pt_id)
-                obj_map[ref_pt_id] = scene_objs[-1]
-                ep_rad = [c_ref_id, ref_pt_id] if c_ref_id else [ref_pt_id]
-                scene_objs.append({
-                    "id": ref_seg_id,
-                    "label": f"Bán kính {r_str or 'R'}",
-                    "notation": r_str or "R",
-                    "reference": ref_seg_id,
-                    "role": "Bán kính mặt cầu theo giả thiết",
-                    "display_label": r_str or "R",
-                    "type": "segment3",
-                    "render": "segment",
-                    "origin": "derived",
-                    "authoritative": False,
-                    "producer": "sphere_foundation_ref",
-                    "depends": ep_rad,
-                    **({"endpoint_ids": ep_rad} if len(ep_rad) == 2 else {}),
-                    "dependency_edges": [{"source_id": x, "relation": "construction"} for x in ep_rad],
-                    "display_group": ["construction", "sphere_foundation_ref"],
-                    "formation_roles": ["CONSTRUCT_BASE"],
-                    "visual_transform": {"translate": [0, 0, 0], "scale": 1},
-                    "source": {"provenance": "PRESENTATION_SPHERE_FOUNDATION", "proof_node_id": None, "producing_operation_id": "sphere_foundation_ref"},
-                    "point_a": c_xyz,
-                    "point_b": rim_xyz,
-                    "endpoints": [c_xyz, rim_xyz],
-                })
-                included_ids.add(ref_seg_id)
-                obj_map[ref_seg_id] = scene_objs[-1]
-                sph_ref_ids = [ref_pt_id, ref_seg_id]
-        # Mandatory sample-style sphere construction in ONE educational step (Workstream B2)
-        _add_step(
-            ids=[*sph_centers, *sph_ref_ids, *sph_extra, "sph_main"],
-            focus=["sph_main", *sph_centers, *sph_ref_ids],
-            action="INIT",
-            roles=["CONSTRUCT_BASE", "CLOSE_SOLID"],
-            text=f"Dựng mặt cầu (S) tâm {c_syms}{r_clause}.",
-            subtitle=f"Tập hợp mọi điểm trong không gian có khoảng cách tới {c_syms} bằng đúng bán kính mặt cầu.",
-            explanation=f"Theo định nghĩa mặt cầu, mọi điểm thuộc (S) đều cách tâm {c_syms} một khoảng không đổi bằng bán kính.",
-        )
+        ref_pt_id: str | None = None
+        ref_pt_sym = ""
+        ref_seg_id: str | None = None
+        rim_vec: E.Vec3 | None = None
+        reused_existing_point = False
+
+        if sph_wit is not None and sph_wit.radius_sq > 0:
+            c_xyz = (
+                obj_map[c_ref_id]["xyz"]
+                if c_ref_id and "xyz" in obj_map[c_ref_id]
+                else vec3_to_rational_list(sph_wit.center)
+            )
+            # Reuse an existing point on the sphere before synthesizing any reference point.
+            for pid_cand, pv_cand in sorted(frame.points.items()):
+                if pid_cand in sph_centers or pid_cand not in obj_map:
+                    continue
+                if _metric_norm_sq(pv_cand - sph_wit.center, frame.chart_metric) == sph_wit.radius_sq:
+                    ref_pt_id = pid_cand
+                    rim_vec = pv_cand
+                    ref_pt_sym = _norm_disp(pid_cand, names)
+                    reused_existing_point = True
+                    break
+
+            if ref_pt_id is None and not (sph_wit.rim_point - sph_wit.center).is_zero():
+                used_pts = {
+                    _norm_disp(x, names) for x in (*frame.points.keys(), *names.keys()) if _norm_disp(x, names)
+                }
+                cand_sym = next((ch for ch in ("X", "K", "E", "F", "U", "P") if ch not in used_pts), "X")
+                ref_pt_id = "sph_main__ref_pt"
+                ref_pt_sym = cand_sym
+                rim_vec = sph_wit.rim_point
+                if ref_pt_id not in included_ids:
+                    names[ref_pt_id] = cand_sym
+                    scene_objs.append({
+                        "id": ref_pt_id,
+                        "label": f"Điểm {cand_sym} trên mặt cầu",
+                        "notation": cand_sym,
+                        "reference": ref_pt_id,
+                        "role": f"Điểm {cand_sym} xác định bán kính mặt cầu",
+                        "display_label": cand_sym,
+                        "type": "point3",
+                        "render": "point_marker",
+                        "origin": "derived",
+                        "authoritative": False,
+                        "producer": "sphere_foundation_ref",
+                        "depends": [c_ref_id] if c_ref_id else [],
+                        "dependency_edges": ([{"source_id": c_ref_id, "relation": "construction"}] if c_ref_id else []),
+                        "display_group": ["construction", "sphere_foundation_ref"],
+                        "formation_roles": ["CONSTRUCT_BASE"],
+                        "visual_transform": {"translate": [0, 0, 0], "scale": 1},
+                        "source": {
+                            "provenance": "PRESENTATION_SPHERE_FOUNDATION",
+                            "proof_node_id": None,
+                            "producing_operation_id": "sphere_foundation_ref",
+                        },
+                        "xyz": vec3_to_rational_list(rim_vec),
+                    })
+                    included_ids.add(ref_pt_id)
+                    obj_map[ref_pt_id] = scene_objs[-1]
+                sph_ref_ids.append(ref_pt_id)
+            elif ref_pt_id is not None and ref_pt_id not in released and ref_pt_id not in sph_centers:
+                sph_ref_ids.append(ref_pt_id)
+
+            if ref_pt_id is not None and rim_vec is not None:
+                existing_rad = (
+                    given_seg_by_pair.get(frozenset((str(c_ref_id), str(ref_pt_id))))
+                    if c_ref_id
+                    else None
+                )
+                if existing_rad and existing_rad in obj_map:
+                    ref_seg_id = existing_rad
+                    if ref_seg_id not in released:
+                        sph_ref_ids.append(ref_seg_id)
+                else:
+                    ref_seg_id = "sph_main__radius"
+                    if ref_seg_id not in included_ids:
+                        ep_rad = [c_ref_id, ref_pt_id] if c_ref_id else [ref_pt_id]
+                        rad_disp = f"{c_syms}{ref_pt_sym}" if (c_ref_id and ref_pt_sym) else (r_str or "R")
+                        rim_xyz = obj_map[ref_pt_id].get("xyz") or vec3_to_rational_list(rim_vec)
+                        scene_objs.append({
+                            "id": ref_seg_id,
+                            "label": f"Bán kính {rad_disp}",
+                            "notation": rad_disp,
+                            "reference": ref_seg_id,
+                            "role": "Bán kính mặt cầu theo giả thiết",
+                            "display_label": rad_disp,
+                            "type": "segment3",
+                            "render": "segment",
+                            "origin": "derived",
+                            "authoritative": False,
+                            "producer": "sphere_foundation_ref",
+                            "depends": ep_rad,
+                            **({"endpoint_ids": ep_rad} if len(ep_rad) == 2 else {}),
+                            "dependency_edges": [{"source_id": x, "relation": "construction"} for x in ep_rad],
+                            "display_group": ["construction", "sphere_foundation_ref"],
+                            "formation_roles": ["CONSTRUCT_BASE"],
+                            "visual_transform": {"translate": [0, 0, 0], "scale": 1},
+                            "source": {
+                                "provenance": "PRESENTATION_SPHERE_FOUNDATION",
+                                "proof_node_id": None,
+                                "producing_operation_id": "sphere_foundation_ref",
+                            },
+                            "point_a": c_xyz,
+                            "point_b": rim_xyz,
+                            "endpoints": [c_xyz, rim_xyz],
+                        })
+                        included_ids.add(ref_seg_id)
+                        obj_map[ref_seg_id] = scene_objs[-1]
+                    sph_ref_ids.append(ref_seg_id)
+
+        gc_id: str | None = None
+        if sph_wit is not None and sph_wit.radius_sq > 0 and rim_vec is not None:
+            rad_vec = rim_vec - sph_wit.center
+            gc_norm = compute_sphere_great_circle_normal(rad_vec, frame.chart_metric)
+            if gc_norm is not None:
+                gc_id = "sph_main__great_circle"
+                if gc_id not in included_ids:
+                    gc_deps = [x for x in (c_ref_id, ref_pt_id, ref_seg_id) if x and x in obj_map]
+                    scene_objs.append({
+                        "id": gc_id,
+                        "label": f"Đường tròn lớn tâm {c_syms}",
+                        "notation": "",
+                        "reference": gc_id,
+                        "role": f"Đường tròn lớn tâm {c_syms} chứa bán kính {c_syms}{ref_pt_sym}".strip(),
+                        "display_label": f"Đường tròn lớn tâm {c_syms}",
+                        "type": "circle3",
+                        "render": "circle",
+                        "origin": "derived",
+                        "authoritative": False,
+                        "producer": "sphere_foundation_great_circle",
+                        "sphere_owner_id": "sph_main",
+                        "depends": gc_deps,
+                        "dependency_edges": [{"source_id": x, "relation": "construction"} for x in gc_deps],
+                        "display_group": ["construction", "sphere_foundation_great_circle"],
+                        "formation_roles": ["CONSTRUCT_AUXILIARY_GEOMETRY"],
+                        "visual_transform": {"translate": [0, 0, 0], "scale": 1},
+                        "source": {
+                            "provenance": "PRESENTATION_SPHERE_FOUNDATION",
+                            "proof_node_id": None,
+                            "producing_operation_id": "sphere_foundation_great_circle",
+                        },
+                        "center": c_xyz,
+                        "normal": vec3_to_rational_list(gc_norm),
+                        "radius_sq": str(sph_wit.radius_sq),
+                        "fill_visible": False,
+                    })
+                    included_ids.add(gc_id)
+                    obj_map[gc_id] = scene_objs[-1]
+
+        rad_name = f"{c_syms}{ref_pt_sym}" if (c_ref_id and ref_pt_sym) else "R"
+        foundation_ids = [x for x in (*sph_centers, *sph_ref_ids, *sph_extra) if x in obj_map]
+        if foundation_ids and gc_id is not None:
+            _add_step(
+                ids=foundation_ids,
+                focus=[x for x in (*sph_centers, ref_pt_id or "", ref_seg_id or "") if x],
+                action="INIT",
+                roles=["CONSTRUCT_BASE"],
+                text=f"Xác định tâm {c_syms} và dựng bán kính {rad_name}{r_clause} của mặt cầu {sph_s}.",
+                subtitle=(
+                    f"Sử dụng lại điểm {ref_pt_sym} đã có trên mặt cầu để nối đoạn bán kính {rad_name}."
+                    if reused_existing_point
+                    else f"Đặt tâm {c_syms}, chọn điểm {ref_pt_sym} cách {c_syms} một khoảng R để xác định đoạn bán kính {rad_name}."
+                ),
+                explanation=(
+                    f"Mặt cầu được xác định duy nhất bởi tâm {c_syms} và độ dài bán kính{r_clause}. "
+                    + (
+                        f"Điểm {ref_pt_sym} đã cho thỏa mãn khoảng cách tới {c_syms} đúng bằng bán kính nên nối trực tiếp đoạn {rad_name} làm bán kính."
+                        if reused_existing_point
+                        else f"Khi đề chưa cho sẵn điểm trên mặt cầu, lấy một điểm đại diện {ref_pt_sym} sao cho {c_syms}{ref_pt_sym} = R để biểu diễn bán kính."
+                    )
+                ),
+            )
+            _add_step(
+                ids=[gc_id],
+                focus=[gc_id, *(sph_centers[:1]), *([ref_seg_id] if ref_seg_id else [])],
+                action="CREATE",
+                roles=["CONSTRUCT_AUXILIARY_GEOMETRY"],
+                text=f"Dựng đường tròn lớn tâm {c_syms} trong mặt phẳng chứa bán kính {rad_name}.",
+                subtitle=(
+                    f"Mặt phẳng chứa bán kính {rad_name} và tâm {c_syms} cắt mặt cầu theo đường tròn lớn có bán kính bằng R."
+                ),
+                explanation=(
+                    f"Vì mặt phẳng chứa đoạn bán kính {rad_name} đi qua tâm {c_syms} nên giao tuyến với mặt cầu {sph_s} là một đường tròn lớn có đúng tâm {c_syms} và bán kính R. "
+                    "Khi vẽ hình trên giấy theo phép chiếu song song, đường tròn lớn này được phác bằng một hình elip gồm nửa nét liền (cung nhìn thấy) và nửa nét khuất (cung bị che)."
+                ),
+            )
+            surface_vs_solid_sub = (
+                f"Quay đường tròn lớn quanh đường kính chứa bán kính {rad_name}; phân biệt mặt cầu {sph_s} (phần vỏ) và khối cầu (cả phần không gian bên trong)."
+                if is_volume_goal
+                else f"Quay đường tròn lớn quanh một đường kính nằm trong mặt phẳng của đường tròn (chứa {rad_name}) để tạo mặt cầu {sph_s}."
+            )
+            _add_step(
+                ids=["sph_main"],
+                focus=["sph_main", *(sph_centers[:1]), *([ref_seg_id] if ref_seg_id else [])],
+                action="CREATE",
+                roles=["CLOSE_SOLID"],
+                retired_ids=[gc_id],
+                text=f"Hoàn thiện mặt cầu {sph_s} tâm {c_syms}{r_clause}.",
+                subtitle=surface_vs_solid_sub,
+                explanation=(
+                    f"Quay nửa hoặc cả đường tròn lớn tâm {c_syms} quanh một đường kính nằm TRONG mặt phẳng của đường tròn (đường thẳng chứa {rad_name}, không quay quanh đường vuông góc với mặt phẳng đường tròn) quét nên toàn bộ mặt cầu {sph_s}. "
+                    "Cần phân biệt mặt cầu (tập hợp mọi điểm cách đều tâm đúng bằng R, tức lớp vỏ ngoài) với khối cầu (tập hợp các điểm có khoảng cách tới tâm không vượt quá R, bao gồm cả phần không gian bên trong). "
+                    "Trên giấy, học sinh vẽ đường bao tròn tâm xác định, vẽ một elip đại diện đường tròn lớn với nét liền–nét khuất rồi biểu diễn bán kính; hình elip phối cảnh và phép quay trong không gian chỉ là cách mô tả hình học không gian, không đồng nhất với nét vẽ thực ngoài mặt phẳng giấy."
+                ),
+            )
+        else:
+            _add_step(
+                ids=[*sph_centers, *sph_ref_ids, *sph_extra, "sph_main"],
+                focus=["sph_main", *sph_centers, *sph_ref_ids],
+                action="INIT",
+                roles=["CONSTRUCT_BASE", "CLOSE_SOLID"],
+                text=f"Dựng mặt cầu {sph_s} tâm {c_syms}{r_clause}.",
+                subtitle=f"Tập hợp mọi điểm trong không gian có khoảng cách tới {c_syms} bằng đúng bán kính mặt cầu (phân biệt lớp vỏ mặt cầu và phần khối bên trong).",
+                explanation=f"Theo định nghĩa mặt cầu, mọi điểm thuộc {sph_s} đều cách tâm {c_syms} một khoảng không đổi bằng bán kính; trên giấy được biểu diễn bằng đường bao tròn kèm elip phối cảnh cho đường tròn lớn.",
+            )
 
     # Reveal any remaining GIVEN objects (explicit source planes like (P)/(Q), non-edge lines, segments)
     for pl_id in explicit_source_plane_ids:

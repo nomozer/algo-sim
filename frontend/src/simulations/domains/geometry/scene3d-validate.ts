@@ -460,9 +460,14 @@ export function inspectAxialCurvedOrthogonalityRaw(
 
 const GENERIC_SOURCE_CALL_TITLE_RE = /^dựng hình từ lời gọi hàm có nguồn$/iu;
 const SOLID_PREFIX_RE =
-  /^(?:cho\s+|xét\s+|một\s+)?((?:hình\s+chóp(?:\s+(?:đều|tứ\s+giác(?:\s+đều)?|tam\s+giác(?:\s+đều)?|cụt(?:\s+đều)?))?|hình\s+lăng\s+trụ(?:\s+(?:đứng|đều|tam\s+giác|tứ\s+giác))?|lăng\s+trụ(?:\s+(?:đứng|đều|tam\s+giác|tứ\s+giác))?|hình\s+hộp(?:\s+chữ\s+nhật)?|hình\s+lập\s+phương|tứ\s+diện(?:\s+đều)?|hình\s+nón(?:\s+cụt)?|hình\s+trụ|hình\s+cầu|mặt\s+cầu)(?:\s+[A-Z0-9'′]+\.[A-Z0-9'′]+|\s+[A-Z0-9'′]+(?!\.[A-Za-z0-9'′])|\s+tâm\s+[A-Z0-9'′]+)?)(?=\s+(?:có|biết|với|nằm|tâm|cạnh|bán\s+kính|đường|chiều|nhận)(?=\s|[,.]|$)|[,.]|$)/iu;
-const GOAL_CLAUSE_RE =
-  /(?:^|[.;,]\s*)(?:hãy\s+)?(tính\s+[^.?!;\n]+|tìm\s+[^.?!;\n]+|xác\s+định\s+[^.?!;\n]+)/giu;
+  /^(?:cho\s+|xét\s+|một\s+)?((?:hình\s+chóp(?:\s+(?:đều|tứ\s+giác(?:\s+đều)?|tam\s+giác(?:\s+đều)?|cụt(?:\s+đều)?))?|(?:hình\s+)?lăng\s+trụ(?:\s+(?:đứng|xiên|đều|tam\s+giác|tứ\s+giác)){0,2}|hình\s+hộp(?:\s+chữ\s+nhật)?|hình\s+lập\s+phương|tứ\s+diện(?:\s+đều)?|hình\s+nón(?:\s+cụt)?|hình\s+trụ|hình\s+cầu|mặt\s+cầu)(?:\s+[A-ZĐ0-9'′]+\.[A-ZĐ0-9'′]+|\s+[A-ZĐ0-9'′]+(?!\.[A-Za-zĐ0-9'′])|\s+tâm\s+[A-ZĐ0-9'′]+)?)(?=\s+(?:có|biết|với|nằm|tâm|cạnh|bán\s+kính|đường|chiều|nhận)(?=\s|[,.]|$)|[,.]|$)/iu;
+// A goal clause ends at sentence punctuation, but a dot glued to a vertex name or digit is notation, not a sentence
+// end: `S.ABCD`, `ABC.A'B'C'`, `2.5` must stay whole (the title used to stop at "khối chóp S").
+const GOAL_CLAUSE_BODY = String.raw`(?:[^.?!;\n]|\.(?=[A-ZĐ0-9'′]))+`;
+const GOAL_CLAUSE_RE = new RegExp(
+  String.raw`(?:^|[.;,]\s*)(?:hãy\s+)?((?:tính|tìm|xác\s+định)\s+${GOAL_CLAUSE_BODY})`,
+  "giu",
+);
 
 function truncateAtWordBoundarySafe(text: string, maxLen: number): string {
   const clean = text.normalize("NFC").replace(/\s+/gu, " ").trim();

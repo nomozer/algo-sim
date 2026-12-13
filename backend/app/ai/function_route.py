@@ -463,7 +463,14 @@ def _chuan_hoa_be_mat_khoi_cong(canh: dict[str, Any], trace: list[dict[str, Any]
             out = out.replace("Diện tích mặt cong của ", "Diện tích của ").replace("diện tích mặt cong của ", "diện tích của ")
         ref_use = owner_ref or single_ref
         if ref_use:
-            out = out.replace("của khối cong", f"của {ref_use}").replace("Thể tích khối cong", f"Thể tích {ref_use}")
+            vol_ref = f"khối cầu{ref_use[7:]}" if ref_use.lower().startswith("mặt cầu") else ref_use
+            out = (
+                out.replace("của khối cong", f"của {ref_use}")
+                .replace("Thể tích khối cong", f"Thể tích {vol_ref}")
+                .replace("thể tích khối cong", f"thể tích {vol_ref}")
+                .replace("Thể tích mặt cầu", "Thể tích khối cầu")
+                .replace("thể tích mặt cầu", "thể tích khối cầu")
+            )
         return out
 
     for o in canh["objects"]:
