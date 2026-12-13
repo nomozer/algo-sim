@@ -49,10 +49,23 @@ jobs:
           node-version: "22"
           cache: npm
           cache-dependency-path: frontend/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Set up backend Python venv for contract tests
+        working-directory: .
+        run: >
+          python -m venv backend/.venv &&
+          backend/.venv/bin/python -m pip install --upgrade pip &&
+          backend/.venv/bin/pip install -r backend/requirements.txt
       - run: npm ci
       - run: npx tsc --noEmit
       - env:
           VITE_PUBLIC_SITE_URL: https://hoclieu.tech
         run: npm run build
       - run: npx playwright install --with-deps chromium
-      - run: npm test
+      - env:
+          ALGO_SIM_PYTHON: ${{ github.workspace }}/backend/.venv/bin/python
+        run: npm test

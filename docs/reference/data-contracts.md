@@ -1,0 +1,28 @@
+# Data Contracts & API Reference
+
+> Concise index of active backend schemas, frontend build provenance, and REST endpoints. Authoritative geometry/kernel specifications live in [`../architecture/README.md`](../architecture/README.md).
+
+## 1. Core Pipeline Contracts
+
+- **`TypedFactNext /2` (`typed-fact-next/2`):** Structured extraction schema emitted by Model 1 (`backend/app/ai/typed_fact_next.py`) with verbatim source quotes and verified through `typed_fact_next_bridge.py::bridge_v2`.
+- **`Hybrid /4` (`hybrid-route-d-simulation/4`):** Response contract from `backend/app/ai/adapter4_route.py` combining verified exact quantities, `ProofGraph`, `PresentationStepGraph`, and `Scene3D`.
+- **`RequestContract` (`COMPATIBILITY_REQUIRED`):** Internal deterministic IR verification contract inside `backend/app/simulation/semantic_program/route.py::verify_and_compile` (not an LLM output).
+- **`semantic-presentation-contract/1` & `construction-scene3d-bridge/4`:** Lifecycle contracts for `visibility_lifecycle`, `hide_after_step`, `reappear_steps`, `active_goal_groups`, `stepVisualRoles`, witness-only objects, and 3-tier non-repetitive step descriptions.
+- **Student Answer Projection (`response_projection.py`):** Strips certified numeric answers from initial Student Mode A views and shared `/s/<share_id>` links while keeping Mode B / Teacher / Admin access gated by RBAC.
+
+## 2. Primary Backend HTTP Surface (`backend/app/main.py` & Routers)
+
+| Group | Endpoints | Auth / Role Notes |
+|---|---|---|
+| Health & Diagnostics | `GET /api/health`, `GET /api/diagnostics/runtime`, `GET /api/diagnostics/semantic` | `/api/diagnostics/*` gated to Admin (or diagnostics token) when `EXPOSE_RUNTIME_DIAGNOSTICS=0` |
+| Geometry Analysis | `POST /api/analyze`, `POST /api/input/prepare`, `POST /api/image/extract` | Image vision disabled fail-closed HTTP `503 LOCAL_ONLY_CLOUD_VISION_DISABLED` in `local-only-scoped`; `.docx`/text `.pdf` extract cleanly |
+| Authentication | `POST /api/auth/{register,login,logout,password,forgot-password,verify-recovery-code,reset-password,activate,verify-email}`, `GET /api/auth/{me,recovery-status}`, `PATCH /api/auth/profile` | HttpOnly cookie `algosim_session`, CSRF Origin/Sec-Fetch-Site protection, rate limited |
+| Student Workspace | `/api/history` (list/create/patch/delete), `/api/saved` (list/save/open/delete/illustrations), `/api/shares` (`GET /api/shares/{share_id}`) | Deleting history preserves saved simulations and `/s/<share_id>` shares |
+| Teacher Step Editor | `POST /api/simulation/construction/steps/edit`, `cancel`, `GET /sessions/{id}/state` | RBAC `teacher`/`admin`; `AXO_VACL_MODE=off` prevents phrasing/exploratory edits entering Model 2 training |
+| Admin | `GET /api/admin/overview`, `GET/POST/PATCH/DELETE /api/admin/users*`, `PUT /api/admin/settings`, `/api/admin/export/*` | Strictly `admin` role |
+
+> **v1.0 Scope Note:** Dedicated multi-student classroom/assignment HTTP endpoints (`classrooms`, `assignments`) are retired from HTTP routing (`404`); Teacher workflows in v1.0 cover Teacher authentication, answer view, Step Editor, and simulation sharing.
+
+## 3. Frontend Build Provenance (`dist/build-provenance.json`)
+
+Each Vite production build emits `/build-provenance.json` containing `git_sha`, `branch`, `cache_version`, `app_version`, and `built_at_utc` (`must-revalidate` in `frontend/vercel.json`) for independent live frontend verification.

@@ -1,10 +1,7 @@
 # docs/ — cổng tài liệu
 
-> Bắt đầu ở đây. Mỗi câu hỏi dưới đây có **một** nơi trả lời. Từ W19 (2026-10-04) `docs/` chia bốn vùng:
-> **tài liệu dự án** ở gốc `docs/`, **nghiên cứu** ở [`research/`](research/), **bằng chứng** ở
-> [`evaluation/`](evaluation/), **lưu trữ** ở [`legacy/`](legacy/). Gốc `docs/` là danh sách đóng — bộ kiểm
-> `backend/scripts/audit_docs_information_architecture.py` (`audit_docs_layout`) từ chối file mới không được phân lớp.
-> Nếu tài liệu mâu thuẫn với code hoặc test: **code/test thắng**.
+> Bắt đầu ở đây. Tài liệu được tổ chức theo chức năng sống lâu dài (`Reuse First · Living Documentation`) kết hợp bộ tương thích lịch sử chuẩn tắc: [`../CONTRIBUTING.md`](../CONTRIBUTING.md) · [`../CHANGELOG.md`](../CHANGELOG.md) · [`architecture/overview.md`](architecture/overview.md) · [`development/setup.md`](development/setup.md) · [`development/testing.md`](development/testing.md) · [`development/storage.md`](development/storage.md) · [`reference/configuration.md`](reference/configuration.md) · [`reference/data-contracts.md`](reference/data-contracts.md) · [`evaluation/results.md`](evaluation/results.md) · [`evaluation/reproducibility.md`](evaluation/reproducibility.md) · [`frontend/design-system.md`](frontend/design-system.md) · [`deployment/production.md`](deployment/production.md) · [`decisions/README.md`](decisions/README.md).
+> Gốc `docs/` là danh sách đóng — bộ kiểm `backend/scripts/audit_docs_information_architecture.py` (`audit_docs_layout`) từ chối file mới không được phân lớp. Nếu tài liệu mâu thuẫn với code hoặc test: **code/test thắng**.
 
 ## 0. Thứ tự đọc (agent và người mới)
 

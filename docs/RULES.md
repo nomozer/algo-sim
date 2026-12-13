@@ -205,3 +205,12 @@ patch wave**, và báo đúng bốn mục:
     tách stable/mutable docs, đồng bộ `CODE_INDEX.md`, không lưu đường dẫn cá nhân,
     và chính sách cache/headers được khóa tự động tại `check_publication_safety.py`,
     `test_finalization_hygiene.py`, `test_docs_information_architecture.py` và `.github/workflows/ci.yml`.
+15. **Vòng đời tài liệu sống & tái sử dụng kiểm thử (`Reuse First · No Report by Default`):**
+    1. Xác định tài liệu sống hiện có liên quan (`docs/architecture/`, `docs/development/`, `docs/reference/`, `docs/evaluation/`, `docs/frontend/`, `docs/deployment/`, `docs/decisions/`).
+    2. Chỉ đọc phần cần thiết; không phải mọi nhiệm vụ đều cần sửa tài liệu.
+    3. Cập nhật thẳng tài liệu chuẩn tắc nếu thay đổi sự thật lâu dài; không mặc định đẻ `runs/<run>/REPORT.md`, `HANDOFF.md`, `run.json` hay ADR cho thay đổi thường ngày.
+    4. Chỉ tạo tài liệu mới khi chưa có chủ sở hữu phù hợp; không tạo file rỗng hoặc chia nhỏ vụn vặt; không tự ý tạo/sửa `LICENSE`.
+    5. Hợp nhất hoặc loại bỏ nội dung dư thừa khi đã xác minh không phá vỡ consumer hoặc checksum lịch sử được bảo vệ.
+    6. Kiểm tra liên kết, `audit_docs_information_architecture.py`, `code-index-sync.test.ts`, `rules-hygiene.test.ts` và `check_publication_safety.py`.
+    7. Báo cáo kết quả thông thường trực tiếp trong hội thoại.
+    Tương tự cho kiểm thử (`docs/development/testing.md`): ưu tiên thêm regression case vào suite miền tương ứng, không lập test suite theo tên task/session và không nới lỏng assertion.

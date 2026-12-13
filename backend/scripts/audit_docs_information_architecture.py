@@ -210,12 +210,21 @@ PROJECT_DOCS = (
     "CORRECTNESS.md", "COVERAGE.md", "DESIGN_BRIEF.md", "OPERATIONS.md", "DEMO_RUNBOOK.md", "TEST_TIERS.md",
     "POST_THESIS_BACKLOG.md",
 )
-DOCS_SUBDIRS = ("architecture", "evaluation", "legacy", "research", "schemas")
+DOCS_SUBDIRS = (
+    "architecture", "decisions", "deployment", "development",
+    "evaluation", "frontend", "legacy", "reference", "research", "schemas",
+)
 HISTORICAL_REPORTS_CATALOG = "docs/evaluation/HISTORICAL_REPORTS.md"
 # Cổng điều hướng ngoài 11 tài liệu chuẩn tắc: link của chúng nằm trong phạm vi kiểm mặc định.
 NAVIGATION_DOCS = (
-    "README.md", "docs/research/README.md", "docs/research/CLAIM_EVIDENCE_MAP.md", "docs/evaluation/README.md",
-    HISTORICAL_REPORTS_CATALOG, "docs/legacy/README.md", "docs/architecture/README.md",
+    "README.md", "CONTRIBUTING.md", "CHANGELOG.md",
+    "docs/architecture/overview.md", "docs/architecture/README.md",
+    "docs/development/setup.md", "docs/development/testing.md", "docs/development/storage.md",
+    "docs/reference/configuration.md", "docs/reference/data-contracts.md",
+    "docs/evaluation/results.md", "docs/evaluation/reproducibility.md", "docs/evaluation/README.md",
+    HISTORICAL_REPORTS_CATALOG,
+    "docs/frontend/design-system.md", "docs/deployment/production.md", "docs/decisions/README.md",
+    "docs/research/README.md", "docs/research/CLAIM_EVIDENCE_MAP.md", "docs/legacy/README.md",
 )
 
 

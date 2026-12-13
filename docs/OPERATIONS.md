@@ -1,8 +1,6 @@
 # OPERATIONS.md — Vận hành: cơ sở dữ liệu, migration, dependency
 
-Tài liệu này gom các chính sách vận hành mà **người đóng góp** cần, tách khỏi
-README để README tập trung vào đề tài. Nếu tài liệu mâu thuẫn với code/test:
-**code/test thắng** — sửa tài liệu.
+Tài liệu này gom các chính sách vận hành chi tiết (PostgreSQL backup/restore, Alembic, admin CLI, biến môi trường nâng cao). Hướng dẫn tổng quan cài đặt cục bộ, lưu trữ an toàn liên kết và triển khai production xem tại [`development/setup.md`](development/setup.md), [`development/storage.md`](development/storage.md) và [`deployment/production.md`](deployment/production.md). Nếu tài liệu mâu thuẫn với code/test: **code/test thắng** — sửa tài liệu.
 
 ## Vòng lặp sửa code — ĐỪNG chạy full suite sau mỗi lần sửa
 

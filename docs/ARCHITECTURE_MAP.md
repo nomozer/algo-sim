@@ -1,8 +1,6 @@
 # ARCHITECTURE_MAP.md — Bản đồ kiến trúc AlgoSim
 
-Tài liệu **nguồn chân lý bền vững** của repo (CLAUDE.md bị gitignore nên không
-mang được sự thật lâu dài). Cập nhật khi **kiến trúc** đổi, không cập nhật theo
-từng commit.
+Tài liệu **nguồn chân lý bền vững** của repo về danh sách bất biến đánh số và ranh giới kỹ thuật chi tiết. Tổng quan ngắn gọn kiến trúc và luồng dữ liệu `Hybrid /4` xem tại [`architecture/overview.md`](architecture/overview.md). Cập nhật khi **kiến trúc** đổi, không cập nhật theo từng commit.
 
 ## 0. Đọc gì trước khi sửa code
 

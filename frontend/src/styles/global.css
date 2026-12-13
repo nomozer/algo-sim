@@ -11824,7 +11824,7 @@ body:has(.app-root.la-tap-trung) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 26px;
+  min-width: 32px;
   height: 16px;
   flex-shrink: 0;
 }
@@ -11848,7 +11848,7 @@ body:has(.app-root.la-tap-trung) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 26px;
+  min-width: 32px;
   box-sizing: border-box;
   padding: 1px 6px;
   background: var(--canvas-soft);

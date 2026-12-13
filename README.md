@@ -15,11 +15,11 @@ bằng **số chính xác tuyệt đối** — không làm tròn ở bất kỳ 
 không phải một chi tiết kĩ thuật. Mục tiêu của sản phẩm là **mô phỏng 3D hình học
 không gian tương tác**, không phải hệ thống tự động giải và chứng minh mọi bài toán.
 
-Kiến trúc giải toán và mô phỏng chính thức của sản phẩm trên `POST /api/analyze` là **Hybrid `/4`** (`HYBRID_ROUTE_MODE = live` mặc định; `staging-replay` cho replay offline trong phát triển/kiểm thử; tuyến `LLM_ONLY`, `Adapter /3` và `Compiler C` cũ đã gỡ bỏ, không có fallback ngầm):
+Kiến trúc giải toán và mô phỏng chính thức của sản phẩm trên `POST /api/analyze` là **Hybrid `/4`** (`HYBRID_ROUTE_MODE = local-only-scoped` mặc định, `0` lượt gọi AI đám mây; `staging-replay` cho replay offline trong phát triển/kiểm thử; tuyến `LLM_ONLY`, `Adapter /3` và `Compiler C` cũ đã gỡ bỏ, không có fallback ngầm):
 
 ```
 đề tiếng Việt
-   → Gemini: trích xuất → TypedFactNext /2 (dữ kiện, quan hệ, mục tiêu + trích dẫn nguyên văn câu đề)
+   → Model 1 nội địa: trích xuất → TypedFactNext /2 (dữ kiện, quan hệ, mục tiêu + trích dẫn nguyên văn câu đề)
    ─────────────────── từ đây trở đi KHÔNG có LLM ───────────────────
    → Source Gate (xác minh trích dẫn nguồn, vai trò mệnh đề, phủ định, số đo; cần làm rõ ⇒ route-d-clarification/1)
    → FactGraph & Planner /26 (tất định tự chọn và phối hợp hàm từ Registry /33)
@@ -28,9 +28,9 @@ Kiến trúc giải toán và mô phỏng chính thức của sản phẩm trên
    → Scene3D + Construction Steps + Results
 ```
 
-*(Chi tiết kiến trúc và trạng thái các cổng kiểm chứng xem tại [`docs/ARCHITECTURE_MAP.md`](docs/ARCHITECTURE_MAP.md), [`docs/CURRENT_STATE.md`](docs/CURRENT_STATE.md) và [`docs/MIGRATION_CHECKLIST.md`](docs/MIGRATION_CHECKLIST.md).)*
+*(Chi tiết kiến trúc và trạng thái các cổng kiểm chứng xem tại [`docs/architecture/overview.md`](docs/architecture/overview.md), [`docs/ARCHITECTURE_MAP.md`](docs/ARCHITECTURE_MAP.md), [`docs/CURRENT_STATE.md`](docs/CURRENT_STATE.md) và [`docs/MIGRATION_CHECKLIST.md`](docs/MIGRATION_CHECKLIST.md).)*
 
-Gemini **không bao giờ** phát toạ độ kết quả và **không** sinh chương trình giải riêng cho từng đề bài. Nó chỉ trích xuất dữ kiện, quan hệ và mục tiêu hình học theo hợp đồng đóng `TypedFactNext /2` kèm trích dẫn nguyên văn câu đề; toàn bộ việc kiểm nguồn, chọn hàm dựng, tính toạ độ/metric Gram, kiểm chứng và xuất hoạt cảnh `Scene3D` đều do engine tất định thực hiện.
+Model 1 **không bao giờ** phát toạ độ kết quả và **không** sinh chương trình giải riêng cho từng đề bài. Nó chỉ trích xuất dữ kiện, quan hệ và mục tiêu hình học theo hợp đồng đóng `TypedFactNext /2` kèm trích dẫn nguyên văn câu đề; toàn bộ việc kiểm nguồn, chọn hàm dựng, tính toạ độ/metric Gram, kiểm chứng và xuất hoạt cảnh `Scene3D` đều do engine tất định thực hiện.
 
 Một bài mới trong phạm vi các bước dựng đã có **không cần mã riêng theo dạng
 bài**; bài ngoài phạm vi ấy bị **từ chối có cấu trúc** (nói dừng ở chặng nào, vì
@@ -94,7 +94,6 @@ kiểm thử hay phát triển giao diện.
 
 ## 5. Tài liệu
 
-- [`docs/README.md`](docs/README.md) — cổng tài liệu: kiến trúc, phát triển,
-  nghiên cứu, bằng chứng.
-- [`docs/CURRENT_STATE.md`](docs/CURRENT_STATE.md) — trạng thái hiện tại của kho
-  mã và việc kế tiếp.
+- [`docs/README.md`](docs/README.md) — cổng tài liệu sống theo chức năng: kiến trúc ([`overview.md`](docs/architecture/overview.md)), phát triển ([`setup.md`](docs/development/setup.md), [`testing.md`](docs/development/testing.md), [`storage.md`](docs/development/storage.md)), tham chiếu ([`configuration.md`](docs/reference/configuration.md), [`data-contracts.md`](docs/reference/data-contracts.md)), nghiên cứu & đánh giá ([`results.md`](docs/evaluation/results.md)).
+- [`CONTRIBUTING.md`](CONTRIBUTING.md) · [`CHANGELOG.md`](CHANGELOG.md) — hướng dẫn đóng góp theo nguyên tắc Reuse-First và nhật ký thay đổi.
+- [`docs/CURRENT_STATE.md`](docs/CURRENT_STATE.md) — trạng thái hiện tại của kho mã và việc kế tiếp.

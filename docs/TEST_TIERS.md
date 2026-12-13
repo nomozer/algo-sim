@@ -1,7 +1,7 @@
 # TEST_TIERS.md — bốn tầng kiểm thử, và **nhãn nào được nói gì**
 
 > Hợp đồng ràng buộc. Khoá bởi `frontend/src/test-tiers.test.ts` (ngữ nghĩa
-> nhãn) và `frontend/scripts/impact.mjs` (bộ chọn). Số sống → `CURRENT_STATE.md`.
+> nhãn) và `frontend/scripts/impact.mjs` (bộ chọn). Quy trình tái sử dụng kiểm thử và lệnh đầy đủ xem tại [`development/testing.md`](development/testing.md). Số sống → `CURRENT_STATE.md`.
 
 ## Vì sao có file này
 

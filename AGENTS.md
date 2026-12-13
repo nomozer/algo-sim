@@ -8,7 +8,7 @@
 ## 1. Thứ Tự Đọc Bắt Buộc
 
 1. `AGENTS.md` và [`docs/RULES.md`](docs/RULES.md)
-2. [`docs/AI_CONTEXT_BUNDLE.md`](docs/AI_CONTEXT_BUNDLE.md)
+2. [`docs/AI_CONTEXT_BUNDLE.md`](docs/AI_CONTEXT_BUNDLE.md) · [`docs/architecture/overview.md`](docs/architecture/overview.md)
 3. [`docs/CURRENT_STATE.md`](docs/CURRENT_STATE.md) · [`docs/OPEN_ISSUES.md`](docs/OPEN_ISSUES.md) · [`docs/ROADMAP.md`](docs/ROADMAP.md)
 4. [`docs/CODE_INDEX.md`](docs/CODE_INDEX.md) · [`docs/EVIDENCE_INDEX.md`](docs/EVIDENCE_INDEX.md)
 5. Code và test thực tế liên quan trực tiếp (bắt buộc mở file trước khi sửa).
@@ -42,10 +42,18 @@
 
 ---
 
-## 4. Evidence & Documentation Governance
+## 4. Evidence, Living Documentation & Test Reusability
 
-- **Bảo toàn bằng chứng đang dùng:** Không sửa byte artifact/manifest còn làm căn cứ sản phẩm hoặc nghiên cứu; đính chính sai sót qua run mới + `CORRECTED_BY` trong [`docs/EVIDENCE_INDEX.md`](docs/EVIDENCE_INDEX.md).
-- **Kế hoạch & báo cáo:** Contract kiến trúc đặt ở [`docs/architecture/`](docs/architecture/); báo cáo wave mới đặt ở `docs/evaluation/geometry/runs/<run>/REPORT.md` (báo cáo cũ tra [`docs/evaluation/HISTORICAL_REPORTS.md`](docs/evaluation/HISTORICAL_REPORTS.md); cổng điều hướng [`docs/README.md`](docs/README.md)). Nháp `.superpowers/` và phê duyệt `APPROVED_BY_USER` chỉ thuộc về con người.
+- **Quy trình tài liệu Reuse-First / No-Report-by-Default (7 bước bắt buộc):**
+  1. Xác định tài liệu sống hiện có liên quan đến nhiệm vụ ([`docs/README.md`](docs/README.md)).
+  2. Chỉ đọc phần nội dung cần thiết cho thay đổi.
+  3. Cập nhật trực tiếp tài liệu chuẩn tắc đang quản lý chủ đề nếu đổi thông tin lâu dài (`architecture/`, `development/`, `reference/`, `evaluation/`, `deployment/`, `frontend/`, `OPEN_ISSUES.md`, `CURRENT_STATE.md`).
+  4. Chỉ tạo tài liệu mới khi chưa có chủ sở hữu phù hợp (không tạo báo cáo `runs/`, `REPORT.md`, `HANDOFF.md`, `run.json` hay ADR cho việc thường ngày).
+  5. Hợp nhất hoặc gỡ bỏ nội dung bị thay thế khi không cần bảo toàn lịch sử.
+  6. Kiểm tra liên kết, `check_publication_safety.py`, `audit_docs_information_architecture.py` và các guard liên quan.
+  7. Báo cáo kết quả nhiệm vụ thông thường trực tiếp trong hội thoại.
+- **Tái sử dụng kiểm thử & harness:** Bổ sung regression test vào suite miền sẵn có (không tạo suite theo tên task/session); không làm yếu assertion hay gộp test làm mất ranh giới nghiên cứu `H-1`; harness dùng chung đặt tại `backend/scripts/` và đăng ký trong [`docs/CODE_INDEX.md`](docs/CODE_INDEX.md).
+- **Bảo toàn bằng chứng đang dùng:** Không sửa byte artifact/manifest còn làm căn cứ sản phẩm hoặc nghiên cứu; đính chính sai sót qua run mới + `CORRECTED_BY` trong [`docs/EVIDENCE_INDEX.md`](docs/EVIDENCE_INDEX.md). Nháp `.superpowers/` và phê duyệt `APPROVED_BY_USER` chỉ thuộc về con người.
 - **Trung thực & bảo mật:** Thiếu/lỗi đo ghi `UNKNOWN` hoặc `NOT_RECOVERABLE` (không gán `0`); khẳng định `PROVED` cần hash bằng chứng máy; cấm lưu API key, token, traceback thô hay đường dẫn cá nhân vào Git (kiểm tự động qua `check_publication_safety.py`, CI và hygiene tests).
 
 ---
