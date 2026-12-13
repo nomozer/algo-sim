@@ -1,0 +1,158 @@
+{
+  "schema": "axo-production-frontend-verification-receipt/1",
+  "wave_id": "AXO_SYSTEM_INTEGRATION_RELEASE",
+  "run_id": "system-integration-release",
+  "site_origin": "https://hoclieu.tech",
+  "integration_merge_commit": "c091f20f6883c46e54b9a940d84e0c6cf31987d3",
+  "frontend_production_verified": true,
+  "full_system_production_verified": false,
+  "production_deployment_verified": "NO",
+  "backend_deployment_pending": true,
+  "pre_push_baseline": {
+    "status": 200,
+    "etag": "\"2333687de9065511c1ce273cf40d6dc9\"",
+    "assets": [
+      "/assets/index-DjJBznR0.js",
+      "/assets/index-DUMwYacA.css"
+    ]
+  },
+  "post_push_rollover": {
+    "verified_at_attempt": 12,
+    "verified_at_utc": "2026-12-13T11:51:09Z",
+    "status": 200,
+    "x_vercel_id": "hkg1::pqhql-1797162668749-1ba1a29fd9f5",
+    "etag": "\"15ce037806d148bef28245b7e593733a\"",
+    "live_assets": [
+      "/assets/index-D8PWhfma.js",
+      "/assets/index-DUMwYacA.css"
+    ],
+    "local_win32_build_main_js": "index-CCmifHgL.js",
+    "local_dist_index_sha256": "3b814271f04ff9afe4a3e6cb4d1ee298eac40db71f3ef92c174d7cf8060da644",
+    "post_merge_bundle_markers_verified": {
+      "h12snrp1": true,
+      "mat-phang-tiep-xuc-mat-cau": true,
+      "Thể tích khối cầu": true
+    },
+    "chunks_inspected": [
+      "LibraryView-DgjRQaxc.js",
+      "SimulationWorkspace-BCQloE-u.js",
+      "geometry-samples-public-BPzgboDb.js"
+    ]
+  },
+  "http_seo_and_security_headers": {
+    "root": {
+      "status": 200,
+      "bytes": 2209,
+      "has_canonical_hoclieu_tech": true,
+      "cache_control": "public, max-age=0, must-revalidate",
+      "security_headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: mediastream:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests",
+        "strict-transport-security": "max-age=31536000",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "permissions-policy": "camera=(self), geolocation=(), microphone=(), payment=(), usb=()"
+      }
+    },
+    "og_image": {
+      "path": "/og-image.png",
+      "status": 200,
+      "content_type": "image/png",
+      "bytes": 75252,
+      "sha256": "7840803a9141516321b84b60932edf935a3bdd6709d419146826fe50b55c15ed",
+      "matches_repo_public_og_image": true
+    },
+    "robots_txt": {
+      "path": "/robots.txt",
+      "status": 200,
+      "bytes": 410,
+      "has_sitemap_declaration": true,
+      "disallows_private_routes": true
+    },
+    "sitemap_xml": {
+      "path": "/sitemap.xml",
+      "status": 200,
+      "bytes": 1259,
+      "url_count": 13,
+      "includes_root_and_library": true,
+      "public_sample_urls": 11,
+      "internal_fixture_urls_leaked": 0
+    },
+    "private_routes_noindex": {
+      "/app": {
+        "status": 200,
+        "x_robots_tag": "noindex, nofollow"
+      },
+      "/workspace": {
+        "status": 200,
+        "x_robots_tag": "noindex, nofollow"
+      },
+      "/login": {
+        "status": 200,
+        "x_robots_tag": "noindex, nofollow"
+      },
+      "/register": {
+        "status": 200,
+        "x_robots_tag": "noindex, nofollow"
+      }
+    }
+  },
+  "chromium_live_smoke": {
+    "external_requests_blocked": 0,
+    "page_errors": 0,
+    "unexpected_console_errors": 0,
+    "unexpected_http_errors": 0,
+    "expected_backend_absent_api_404_routes": [
+      "/api/auth/me",
+      "/api/health",
+      "/api/analyze"
+    ],
+    "routes": {
+      "landing": {
+        "url": "https://hoclieu.tech/",
+        "title": "Axo — Mô phỏng tương tác",
+        "has_landing_root": true,
+        "has_header": true,
+        "has_footer": true,
+        "has_hero_scene": true,
+        "canonical_href": "https://hoclieu.tech/"
+      },
+      "app_composer": {
+        "url": "https://hoclieu.tech/app",
+        "composer_found": true,
+        "border_radius": "14px",
+        "persistent_unavailable_banner": false,
+        "has_sidebar": true,
+        "draft_preserved_on_submit_error": true
+      },
+      "library": {
+        "url": "https://hoclieu.tech/library",
+        "lib_tab_count": 2,
+        "tab_labels": [
+          "Bài mẫu11",
+          "Đã lưu"
+        ],
+        "public_card_count": 11,
+        "svg_thumb_count": 11
+      },
+      "sample_pyramid": {
+        "url": "https://hoclieu.tech/simulation/pyramid-three-point-section",
+        "has_canvas": true,
+        "text_len": 1486,
+        "title": "Thiết diện hình chóp S.ABCD cắt bởi mặt phẳng (MNP) | Axo"
+      },
+      "sample_sphere_tangent": {
+        "url": "https://hoclieu.tech/simulation/sphere-tangent-plane-contact",
+        "has_canvas": true,
+        "text_len": 1260,
+        "title": "Mặt phẳng tiếp diện (P) tiếp xúc với mặt cầu (S) tại tiếp điểm A | Axo"
+      },
+      "login": {
+        "url": "https://hoclieu.tech/login",
+        "has_password_input": true,
+        "has_submit": true
+      }
+    },
+    "screenshots_dir": "<storage_root>/evidence/system-integration-release/prod_screenshots/"
+  }
+}

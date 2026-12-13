@@ -1,0 +1,165 @@
+{
+  "schema": "axo-candidate-168-preservation-receipt/1",
+  "wave_id": "AXO_SYSTEM_INTEGRATION_RELEASE",
+  "run_id": "system-integration-release",
+  "preservation_status": "PRESERVED_FOR_INDEPENDENT_RESEARCH",
+  "git_tag": {
+    "name": "research-candidate-168",
+    "tag_object_sha": "d67881e34c9c211fbc7c67ec385ec56d9c20638e",
+    "target_commit_sha": "0d12515989a7863344449bf13f0c8af72acb1098",
+    "target_tree_sha": "1488740e193e95ae30fa322d63bc0b32dc0a357c",
+    "pushed_to_origin": true,
+    "origin_ref": "refs/tags/research-candidate-168"
+  },
+  "subject_chain": {
+    "qualified_code_head": "0d12515989a7863344449bf13f0c8af72acb1098",
+    "formal_freeze_commit": "52179f15dcb571603cd94bf22852f7ed64cd0d94",
+    "product_commit": "fae8aa4c3b32989733ca5d3c3f7526d06390725c",
+    "latest_sfi_docs_head": "cd56d2023137de32115fd97acd4e2a6886c93d63",
+    "pre_merge_main_commit": "64cd61b9c67757012584d2adc3a9d4fd4f422b51",
+    "integration_merge_commit": "c091f20f6883c46e54b9a940d84e0c6cf31987d3",
+    "integration_merge_tree": "018025267e15c471627aec664474ee84b231be9f",
+    "post_merge_diff_vs_0d1251598_backend_frontend_bytes": 0,
+    "cache_version": "168",
+    "route_d_cache_policy": "168:route-d:dyn:21ba81796c75",
+    "measured_system_file_count": 187,
+    "measured_system_tree_hash": "61b39143959eb8f87a0dfd1cd2a92ffff2c429282c553726d2e23ade622f7748",
+    "semantic_environment_hash": "57ad012388ff078c8864f64ee3e02f0d518bff9cfea8340c42f6ed90bf95dc6e",
+    "operator_contract_v1": "a6dd514b48a50638",
+    "operator_contract_v2": "be5d09cbf387319c"
+  },
+  "in_repo_manifests_and_archives": {
+    "eval_candidate_json": {
+      "path": "docs/evaluation/semantic-benchmark/EVALUATION_CANDIDATE.json",
+      "raw_sha256": "054d25d0c90ea6cc241464860e8c7330e748b83c332f69ca9fc579b974bdcbef",
+      "lf_sha256": "6a371bf65d9db203e76910dbcad4f354c5eae7e00053eaebe0ca719714a83a3a"
+    },
+    "cache_identity_lock_json": {
+      "path": "backend/cache_identity.lock.json",
+      "raw_sha256": "f49154ef578e30da68478b95d433fa20ba3c754757445f7dece6ee184b513b18",
+      "lf_sha256": "25cead992d7fa2543c810a3b4805ca18f67c64734e316ab18ccceb5697752f33"
+    },
+    "historical_candidate_166": {
+      "path": "docs/evaluation/geometry/runs/release-gate-closure-candidate-167/archive/prior-EVALUATION_CANDIDATE-166.json",
+      "raw_sha256": "4d488698eab54092713098cc29ddb466df5d963472c46bc361c0a5027b0eb6e3",
+      "lf_sha256": "de84f4f9df7bbe12765b9708bda52a402da0745c8bc114049a40f49e17d522d6"
+    },
+    "historical_candidate_167": {
+      "path": "docs/evaluation/geometry/runs/final-integration-construction-quality-qualification/archive/prior-EVALUATION_CANDIDATE-167.json",
+      "raw_sha256": "aadf775d03dd5e5b4038589b5aafbf340dd396c17cb9e359fb96d97fe2736c3b",
+      "lf_sha256": "13a3dc81560f22fa5dcea4ee6e34dbf9fa795654696e472c39851805e48e2131"
+    },
+    "historical_cache_lock_167": {
+      "path": "docs/evaluation/geometry/runs/final-integration-construction-quality-qualification/archive/prior-cache_identity.lock-167.json",
+      "raw_sha256": "7c036854ff59c2bd39f49b702f52eaea9f5d6a93aed5a3c362bdbf8cc8db7fec",
+      "lf_sha256": "a065ea89fa17e3563d7f9f0fa03c7f2b1f68311f40892577dd93ce1309b0b338"
+    },
+    "dependency_manifests": {
+      "backend_requirements_txt_lf_sha256": "8565b6bfbe8ae553a64c32183dcf7b74e1a3c974ebaac32c6c91425ceb9cafa6",
+      "frontend_package_json_lf_sha256": "8b8002ca9792358a0a9d89dc29ecae2604187bfed9824693b427dd9437ef7d3f",
+      "frontend_package_lock_json_lf_sha256": "4c4e8a19d0610775f56ee99b2b744381351e9e16e4fc4ffc10dc0e686fb7dd35"
+    }
+  },
+  "external_model_and_runtime_assets_preserved": {
+    "local_slm_store": "<local_slm_cache>",
+    "local_slm_store_is_real_directory": true,
+    "compatibility_junction_preserved": "<local_app_data>/axo-slm -> <local_slm_cache>",
+    "active_model_json_key": "qwen3-0.6b-axo-v9-q4_k_m",
+    "config_a_model1": {
+      "model_key": "qwen3-0.6b-axo-v9-q4_k_m",
+      "path": "<local_slm_cache>/models/qwen3-0.6b-axo-v9-q4_k_m/Qwen3-0.6B-AxoV9-Q4_K_M.gguf",
+      "bytes": 396704736,
+      "sha256": "73f1484b08b97ed2a1f44e32bcf6610210c7fda51567c4cd0a03d98dffc6cc35",
+      "runtime_profile": "b2",
+      "wire_format": "v9_dict",
+      "recovery_mode": "off"
+    },
+    "config_b_model1": {
+      "model_key": "p11-r2-mixed-q5_k_m",
+      "path": "<local_slm_cache>/experimental/p11-20261206/models/p11-r2-mixed/p11-r2-mixed-q5_k_m/AxoP11R2Mixed-Q5_K_M.gguf",
+      "bytes": 444414816,
+      "sha256": "c8fdc5b7c70d67228af939cfd9545ff439efcd7dc058b798d256e10b73bd4583",
+      "runtime_profile": "p4",
+      "wire_format": "capability_dual_v10_r2",
+      "recovery_mode": "off"
+    },
+    "llama_cpp_archives": {
+      "ubuntu_x64": {
+        "path": "<local_slm_cache>/archives/llama-b12470-bin-ubuntu-x64.tar.gz",
+        "bytes": 23536192,
+        "sha256": "84a3de67737ca598ebda239d475d21518e794db9dcf327f418b18487bd8b0261"
+      },
+      "win_cpu_x64": {
+        "path": "<local_slm_cache>/archives/llama-b12470-bin-win-cpu-x64.zip",
+        "bytes": 25272394,
+        "sha256": "fc83371644b501647c253ca1e42277795eca7ed15851a218b20294275b45d67f"
+      }
+    },
+    "model2_artifacts": {
+      "v5_shipped_release_default": {
+        "path": "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-v5.json",
+        "bytes": 35804,
+        "sha256": "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb",
+        "weights_sha256": "cbea582ad711c742fc0fa56333d1e406043749f08a1e493ed340885a74a43f04"
+      },
+      "unified_rel98_comparator": {
+        "path": "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-unified-rel98-candidate.json",
+        "bytes": 11124,
+        "sha256": "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580",
+        "weights_sha256": "3417fb2678a680d945e5b121e6b9a0455e6a63832c73aaff55b46b8d2a4b6bca"
+      },
+      "ms_v1_scoped": {
+        "path": "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-ms-v1-candidate.json",
+        "bytes": 9862,
+        "sha256": "e0c2a816fc2bcbbb6a20d38ddd2d30634bcf53dc6c15bdd665b608426d4db294",
+        "weights_sha256": "b5ea3548cb798c2b8b7a88d6b25d2f24729730762ac61b2c5d447ca3effb859b"
+      },
+      "rel98_neural_candidate_resmlp16": {
+        "path": "backend/app/simulation/construction/policy_artifacts/axo-construction-policy-rel98-neural-candidate.json",
+        "bytes": 59736,
+        "sha256": "a55232171bb815fd254f83283f3a210b55831e842609909cdbb6947e6a89311e"
+      }
+    }
+  },
+  "runner_scorer_and_evidence_integrity": {
+    "preregistered_runners_lf_sha256": {
+      "backend/scripts/score_independent_holdout_equivalence.py": "24be7ec5ed33f07bbd14f14e34dbb63fcc7b5ab8fce4efdd36e358004313bfcf",
+      "backend/scripts/run_model1_independent_acceptance.py": "b48d0becbb6bf858a9e506d5b36724204c97e7355bc31ac99b46c7c599466646",
+      "docs/evaluation/geometry/harness/live-acceptance/scene_oracle.py": "a73bc2cf7d26795862fe3fadf2d04d6a0ca803ad92a4acac50ba0e50f9bb40cb",
+      "backend/scripts/run_s2_student_language_pilot.py": "b10c6bb0dfc9729372974ec2872ffc10d78214ce8c011c433ee84dcbedcdcfd6",
+      "backend/scripts/score_s2_student_language_pilot.py": "8c330bd493f9d401f579b6383f1a1df2bc9172eee2530cf187be2024801b5a2d",
+      "backend/scripts/run_paired_route_evaluation.py": "20fedd50068611cc6409410e5ca8427d4dd7923410048a58813b4ea0a3a6e0d8",
+      "backend/scripts/evaluate_independent_construction_v2.py": "67232b661781f7e06fba241b8016813f4cea2306a1b8ed0a044e0be63da7e63d"
+    },
+    "evidence_bundles_verified": {
+      "final_integration_construction_quality_qualification": "25/25 verified (sha256sums_sha256=3c72ffe54d7e731d1f1c5631f79cf593b00667d385db0fa74d741988718f8d6f)",
+      "independent_research_validation": "9/9 verified (sha256sums_sha256=4957b9eed46fc8171f68e6f273b1c40b0de643ddf0f7957bcff364dcd13eaa94)"
+    },
+    "preserved_worktrees_and_ocr": {
+      "worktrees_untouched": [
+        "WT-SFI (feat/simulation-first-integration @ cd56d2023137de32115fd97acd4e2a6886c93d63)",
+        "WT-RESEARCH (research/construction-sequence-evaluation @ 11756508e9eb4b7799d5aba6bc9e713bd374f09e)",
+        "SS2 (feat/geometry-model2-development @ cf969a9ee6478161775fcd117ccff94963b3b25c)",
+        "SS1 (feat/model1-development-optimization @ 3471b29f9b1a96ab58f35aeb040790207b45390e)",
+        "final-integration-review-verification (detached @ 9c802e16d17b94886cc1a974bbd64ddeb9cb000f)"
+      ],
+      "ocr_research_dir": "<storage_root>/research/OCR/local-first-geometry-understanding (5 items preserved intact)",
+      "sealed_vmmu_rows": {
+        "count": 94,
+        "row_list_sha256": "28f66813cb50a0eaf4b47f8bc23f25084eb4115ea1b878c017786ff809751017",
+        "opened": 0,
+        "downloaded": 0,
+        "ocr": 0
+      }
+    }
+  },
+  "research_boundaries_preserved": {
+    "independent_h1_validation": "NOT_MEASURED",
+    "h1_blocker": "BLOCKED_MISSING_EXTERNAL_H1_CORPUS_AND_PROTOCOL_PRECONDITIONS",
+    "continual_learning_effectiveness": "NOT_ESTABLISHED",
+    "vacl_mode": "off",
+    "ocr_scope": "TEXT_ONLY_LOCAL_MODEL1",
+    "legacy_fully_retired": "NO",
+    "preferred_future_h1_track": "H-1C (local-only text independent acceptance with external human-authored corpus + owner-approved thresholds)"
+  }
+}

@@ -1,3 +1,18 @@
+## WAVE_ID = AXO_SYSTEM_INTEGRATION_RELEASE
+
+- `RUN_ID` = system-integration-release
+- `REPORT` = docs/evaluation/geometry/runs/system-integration-release/REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/system-integration-release
+- `START_BASE` = cd56d2023137de32115fd97acd4e2a6886c93d63
+- `CODE_COMMIT` = c091f20f6883c46e54b9a940d84e0c6cf31987d3 (`main` `--no-ff` merge từ `64cd61b9c` + `cd56d2023`; `0`-byte diff dưới `backend/`/`frontend/` so với `0d12515989a7863344449bf13f0c8af72acb1098` được gắn annotated tag `research-candidate-168` [`d67881e34`]; formal freeze `52179f15dcb571603cd94bf22852f7ed64cd0d94`, product `fae8aa4c3b32989733ca5d3c3f7526d06390725c`, `CACHE_VERSION = "168"`, `187` files `61b39143959eb8f8...`, lock `57ad012388ff078c...`)
+- `CLASSIFICATION` = SYSTEM_INTEGRATION_RELEASE_COMPLETE · MAIN_MERGED_AND_PUSHED · RESEARCH_CANDIDATE_168_TAGGED · VERCEL_FRONTEND_PRODUCTION_VERIFIED · CONSOLIDATION_HANDOFF_READY · INDEPENDENT_H1_VALIDATION_NOT_MEASURED · PRODUCTION_DEPLOYMENT_VERIFIED_NO
+- `PRODUCT_CHANGE` = NO (`0`-byte diff dưới `backend/` và `frontend/` so với `0d1251598`)
+- `MODEL_REQUEST_COUNT` = 0 (`ALLOW_LIVE_AI=0`, `0` gọi AI live, `0` đăng ký/email thật trên `https://hoclieu.tech`, `94` dòng VMMU niêm phong giữ `opened=0`)
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = REPORT.md; CONSOLIDATION_HANDOFF.md; candidate_168_preservation_receipt.json; production_frontend_verification_receipt.json; run.json; `<storage_root>/evidence/system-integration-release/SHA256SUMS.txt` (`15/15` checksum, `1b633b14fcb47ea57be0807a03683b0b83b3e96305b35028371455c2062caa4e`: kế thừa Full T3 `16,750/2,530`, L6 `211/211`, PG16 `22/22`, Chromium `12/12`, Docker `4c/4G`; chạy mới `freeze --verify`, `--verify-historical`, `lock_cache_identity --verify` `exit 0`, pytest guards `124 passed`, pytest runtime/security/editor `112 passed, 2 skipped [OCR venv], 1 deselected`, `og:check` & `vite build` `6.24s`, SEO `sitemap.xml` `13` URLs, Vitest `6/37`, Chromium local `vite preview` smoke, `check_publication_safety` `0` violations, Vercel live `https://hoclieu.tech` rollover `/assets/index-D8PWhfma.js` + HTTP/Headers/SEO + Playwright `6` routes `0` errors)
+- `LIMITATIONS` = INDEPENDENT_H1_VALIDATION = NOT_MEASURED (`BLOCKED_MISSING_EXTERNAL_H1_CORPUS_AND_PROTOCOL_PRECONDITIONS`, ưu tiên `H-1C` khi có dữ liệu ngoài + duyệt ngưỡng); PRODUCTION_DEPLOYMENT_VERIFIED = NO (`BACKEND_DEPLOYMENT_PENDING = true`, mới xác minh frontend production trên Vercel); LEGACY_FULLY_RETIRED = NO; CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED (`AXO_VACL_MODE = "off"`); TEXT_ONLY_LOCAL_MODEL1 (OCR nghiên cứu giữ nguyên); 4/337 `FIN_MIX_H3` Scene3D L4 & 49/337 LOO & `score_independent_holdout_equivalence.py:891` `"180db769"` chuyển giao sang `architecture-and-code-consolidation`
+
 ## WAVE_ID = AXO_INDEPENDENT_RESEARCH_VALIDATION
 
 - `RUN_ID` = independent-research-validation
