@@ -16,6 +16,7 @@ from app.ai.local_slm_runtime import (
     LocalSlmRuntime,
     LocalSlmRuntimeError,
     ensure_local_slm_provisioned,
+    resolve_llama_cpp_runtime_spec,
     resolve_local_slm_model_spec,
 )
 
@@ -40,19 +41,20 @@ def test_finetuned_model_spec_is_pinned_without_url_fallback():
 
 def test_finetuned_missing_model_fails_closed_when_offline(tmp_path: Path):
     cache_dir = tmp_path / "axo-slm-empty"
-    rt_dir = cache_dir / "runtime" / "llama.cpp-b12470-win-cpu-x64"
+    rt_spec = resolve_llama_cpp_runtime_spec()
+    rt_dir = cache_dir / "runtime" / f"llama.cpp-{rt_spec.release_tag}-{rt_spec.platform_key}"
     rt_dir.mkdir(parents=True)
     # Create valid runtime manifest pointing at dummy server binary so we reach model check cleanly
-    exe = rt_dir / "llama-server.exe"
+    exe = rt_dir / rt_spec.server_binary_name
     exe.write_bytes(b"stub")
-    from app.ai.local_slm_runtime import LLAMA_CPP_RUNTIME_SPEC
     import json
     (rt_dir / ".provision_manifest.json").write_text(
         json.dumps({
-            "release_tag": LLAMA_CPP_RUNTIME_SPEC.release_tag,
-            "size_bytes": LLAMA_CPP_RUNTIME_SPEC.size_bytes,
-            "sha256": LLAMA_CPP_RUNTIME_SPEC.sha256,
-            "server_rel_path": "llama-server.exe",
+            "release_tag": rt_spec.release_tag,
+            "size_bytes": rt_spec.size_bytes,
+            "sha256": rt_spec.sha256,
+            "server_rel_path": rt_spec.server_binary_name,
+            "platform_key": rt_spec.platform_key,
         }),
         encoding="utf-8",
     )
@@ -63,18 +65,19 @@ def test_finetuned_missing_model_fails_closed_when_offline(tmp_path: Path):
 
 def test_finetuned_corrupted_gguf_checksum_fails_closed(tmp_path: Path):
     cache_dir = tmp_path / "axo-slm-corrupt"
-    rt_dir = cache_dir / "runtime" / "llama.cpp-b12470-win-cpu-x64"
+    rt_spec = resolve_llama_cpp_runtime_spec()
+    rt_dir = cache_dir / "runtime" / f"llama.cpp-{rt_spec.release_tag}-{rt_spec.platform_key}"
     rt_dir.mkdir(parents=True)
-    exe = rt_dir / "llama-server.exe"
+    exe = rt_dir / rt_spec.server_binary_name
     exe.write_bytes(b"stub")
-    from app.ai.local_slm_runtime import LLAMA_CPP_RUNTIME_SPEC
     import json
     (rt_dir / ".provision_manifest.json").write_text(
         json.dumps({
-            "release_tag": LLAMA_CPP_RUNTIME_SPEC.release_tag,
-            "size_bytes": LLAMA_CPP_RUNTIME_SPEC.size_bytes,
-            "sha256": LLAMA_CPP_RUNTIME_SPEC.sha256,
-            "server_rel_path": "llama-server.exe",
+            "release_tag": rt_spec.release_tag,
+            "size_bytes": rt_spec.size_bytes,
+            "sha256": rt_spec.sha256,
+            "server_rel_path": rt_spec.server_binary_name,
+            "platform_key": rt_spec.platform_key,
         }),
         encoding="utf-8",
     )

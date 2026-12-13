@@ -217,39 +217,12 @@ cũ đã được cho phép và commit ở f89a1a8b; favicon HIỆN HÀNH là lo
 - **docs-cleanup (2026-10-08):** tên test theo hành vi (123 hàm, 118 tiêu đề), `docs/legacy/` 42 → 15 file (Superpowers M9–M17,
   W13 và tài liệu chuyển đề gỡ; thiết kế route → `legacy/architecture/`; contract cuboid về `architecture/`), 12 lớp CSS chết;
   còn `SamplePreview`/`threeD`/`specDrift` và sáu prompt + IR Tin học — kiểm kê: `runs/docs-cleanup/inventory.md`.
-- **repo-cleanup (2026-10-08):** gỡ 132 file Tin học hết vai trò, 325 selector CSS chết, đổi tên 29 file theo chức năng;
-  `ISSUE-OPS-T1-DOMAIN-SCRIPTS-STALE` khép; inventory + lý do giữ: `runs/repo-cleanup/report.md`.
-- **exact-dimensions chờ người dùng:** duyệt `review.md` R1–R10 của run. Khép: `ISSUE-ARCH-REGULAR-TRIANGULAR-RATIONAL-EDGES`
-  (khung affine + metric Gram; kích thước chữ, tổng căn vẫn từ chối). Mở mới: `ISSUE-ARCH-MISSING-SIZE-REASON-ON-AFFINE-CHART`.
-  `ISSUE-ARCH-REGULAR-TRIANGULAR-MODEL-LAYOUT-UNMEASURED` vẫn mở (mọi khung nay phục vụ; mô hình chưa đo). D5 đã triển khai ở run mobile-canvas-fit (chờ duyệt).
-- **regular-triangular-pyramid-w01 chờ người dùng:** duyệt hình `REVIEW.md` R1–R12 của run; D5
-  (`ISSUE-ARCH-MOBILE-CANVAS-WHITESPACE-AND-PANEL-SCROLL`) đã triển khai ở run mobile-canvas-fit. Mở mới: `ISSUE-ARCH-REGULAR-TRIANGULAR-RATIONAL-EDGES` (miền ℚ³),
-  `ISSUE-ARCH-REGULAR-TRIANGULAR-MODEL-LAYOUT-UNMEASURED`, `ISSUE-ARCH-TETRAHEDRON-OUTSIDE-POLYHEDRAL-REGION`. Khung nhìn ban đầu
-  đã sửa cho mọi họ (hình nay ở giữa) — ảnh trung tính khác W5 (dịch ngang).
-- **W5 (IMMERSIVE_SIMULATION_AND_ARCHITECTURE_SLICE) chờ người dùng:** duyệt hình theo `REVIEW.md` của run
-  regular-square-pyramid-w05 cùng gói W4. R4 của W4 (trần chiều cao canvas mobile) đã được brief W5 trả lời: không trần.
-- **W4 (SHARED_SIMULATION_UI_CLOSURE):** gói duyệt R1–R10 của run regular-square-pyramid-w04. Người dùng không chấp nhận hoãn H-W2-3 ⇒ W4 đưa mọi bảng thông tin lên một
-  cơ chế bảng nổi (`ISSUE-ARCH-INSPECTOR-COLUMN-RESIZES-CANVAS` RESOLVED); SM trên SA nhường nét
-  (`ISSUE-ARCH-ASKED-SEGMENT-OVER-EXISTING-EDGE` RESOLVED); tên nhóm «Giao điểm của AC và BD» giữ theo yêu cầu.
-- **W3 (đã đóng):** H-W2-2, H-W2-4 đã sửa (lỗi); hai worktree đo của W3 đã gỡ.
-- **W1 chờ người dùng:** H-W1-1 (duyệt hình — chặn merge), H-W1-2 (chiều cao hiện `d(S, (ABC))`, không vẽ SO),
-  H-W1-3 (mặt phẳng phụ để đo), H-W1-4 (bước dựng phụ AC, BD, O), H-W1-5
-  (`ISSUE-ARCH-DEFAULT-ROUTE-NON-POSITIVE-LENGTH-CAUSE`) — `HANDOFF.md` §1 của run regular-square-pyramid-w01.
-- **Quyết định chờ người dùng:** W18-H2 (ô soi lặp dòng giá trị), W18-H3 đã giải quyết ở W1
-  (`ISSUE-ARCH-SCOPE-GATE-LENGTH-CLUE` RESOLVED), W17-H2 (`ISSUE-ARCH-CUT-PLANE-BY-POINT-AND-PARALLEL`), W15-H2
-  (vùng chặn ngoài đa diện), W15-H3 (`ISSUE-ARCH-CONSTRUCTION-BINDING-VOCABULARY`).
-- **Sau lần report organization trong `docs-cleanup`:** `ISSUE-DOCS-HISTORICAL-REPORTS-AT-DOCS-ROOT` = `RESOLVED` (156 report chuyển,
-  11 ngoại lệ root); `ISSUE-OPS-TMP-LEFTOVERS-UNVERIFIED` (w20 xoá 8/212; 204 + 108 mục chờ quyết
-  định); `ISSUE-OPS-DOCS-FAULT-INJECTION-TESTS-WRITE-LIVING-DOCS` (năm test ghi tạm vào tài liệu sống); mới:
-  `ISSUE-OPS-T1-DOMAIN-SCRIPTS-STALE` (8/10 script T1 trỏ miền đã gỡ); run `cuboid-acceptance`:
-  `ISSUE-OPS-LIVE-OPT-IN-NOT-UNIFORM` (smoke script Tin học đã retire, còn `run_rectangular_pyramid_live_analyze.py`; không chặn merge).
-  Đã đóng: `ISSUE-DOCS-INVARIANT-ENFORCEMENT-POINTERS-STALE` (`cuboid-acceptance`),
-  `ISSUE-OPS-TEST-SUITE-WRITES-FROZEN-EVIDENCE` (w20).
+- **2026-10-08/09 pre-cutover history (`exact-dimensions`, `W1–W5`, `docs-cleanup`, `repo-cleanup`):** lưu trữ ở `docs/evaluation/geometry/runs/{docs-cleanup,repo-cleanup,exact-dimensions,regular-square-pyramid-w01..w05,mobile-canvas-fit,phone-landscape-layout}/`.
 - Các issue khác và trạng thái từng cái: `docs/OPEN_ISSUES.md` (thẩm quyền).
 
 ## 6. Bước tiếp theo duy nhất
 
-Trạng thái hiện hành (2026-11-04): **Hybrid `/4`** đã tích hợp làm kiến trúc mặc định trên `main` (`ALGOSIM_HYBRID_CUTOVER_FINAL_REPORT.md`); kiểm định độc lập trên tập 60 đề mới `H-1` (`INDEPENDENT_H1_VALIDATION = NOT_MEASURED`), live smoke sau cutover (`NEW_LIVE_SMOKE_NOT_MEASURED`) và xác minh triển khai production (`PRODUCTION_DEPLOYMENT_VERIFIED = NO`) vẫn chờ thực hiện theo quyết định và ngân sách của Owner. Các đoạn dưới khối `CANONICAL_NEXT_ACTION` là nhật ký bàn giao lịch sử trước cutover (giữ nguyên để truy vết).
+Trạng thái hiện hành (2026-12-13): **`system-finalization` (`Candidate 169`, `CACHE_VERSION = "169"`, `188` files `df9ca542393b9645...`, `FINAL_CODE_HEAD = 515b0d5eac48dc4ce52cadddc551f08070e2e524`)** đã hoàn tất trên `main`, bảo toàn `research-candidate-168` (`0d1251598`), sửa tận gốc `FIN_MIX_H3` L4 + tách `backend/app/runtime_paths.py`, đạt Full T3 (`16,775`/`2,530`), L6 (`211/211`), PG16 (`22/22`), Browser E2E và xác minh frontend production `https://hoclieu.tech` (`515b0d5ea`); Gate E Docker `4c/4G` C169 `BLOCKED_DOCKER_DAEMON_STOPPED_REQUIRES_START`, giữ `INDEPENDENT_H1_VALIDATION = NOT_MEASURED`, `PRODUCTION_DEPLOYMENT_VERIFIED = NO`, `BACKEND_DEPLOYMENT_PENDING = true`, `TEXT_ONLY_LOCAL_MODEL1`, `CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED`, `LEGACY_FULLY_RETIRED = NO` (`evaluation/geometry/runs/system-finalization/REPORT.md`). Các đoạn dưới khối `CANONICAL_NEXT_ACTION` là nhật ký bàn giao lịch sử trước cutover (giữ nguyên để truy vết).
 
 ```text
 CANONICAL_NEXT_ACTION = POST_NLU_BASELINE_RESEARCH_PRIORITY_DECISION

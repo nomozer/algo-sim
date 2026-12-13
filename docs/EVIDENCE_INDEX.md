@@ -1,3 +1,18 @@
+## WAVE_ID = AXO_SYSTEM_FINALIZATION
+
+- `RUN_ID` = system-finalization
+- `REPORT` = docs/evaluation/geometry/runs/system-finalization/REPORT.md
+- `ARTIFACT_DIRECTORY` = docs/evaluation/geometry/runs/system-finalization
+- `START_BASE` = f75739f7a600dd03f3641af6dfb18591a0c1b17f
+- `CODE_COMMIT` = 515b0d5eac48dc4ce52cadddc551f08070e2e524 (product `d89b57b67619e64489ce996eeefddc2e59731318`, formal freeze `47330ae9b09139a05f4180a63d60e69e32eb55a9`, C21 refresh_v2 `5991b7f802802562b591851f4077950bc410f697`; `CACHE_VERSION = "169"`, `188` files `df9ca542393b96458e556d0f2f2bfd178dd0cfbd9af493a7f3ccef3c05d64c1b`, lock `3637b39431fe80c531891a61b0ac14ea194d8262d4393fd005b82d8e1d389fbb`; `research-candidate-168` `0d12515989a7863344449bf13f0c8af72acb1098` & `archive/prior-EVALUATION_CANDIDATE-168.json` bảo toàn nguyên vẹn; sửa CI/docs ngoài `measured_system` giữ `0`-byte diff dưới `measured_system`)
+- `CLASSIFICATION` = SYSTEM_FINALIZATION_COMPLETE · CANDIDATE_169_FROZEN · RESEARCH_CANDIDATE_168_PRESERVED · FULL_PRODUCT_GATE_PASS · L6_211_PASS · PG16_22_PASS · CHROMIUM_E2E_PASS · VERCEL_FRONTEND_PRODUCTION_VERIFIED · GATE_E_DOCKER_BLOCKED_DAEMON_STOPPED · INDEPENDENT_H1_VALIDATION_NOT_MEASURED · PRODUCTION_DEPLOYMENT_VERIFIED_NO
+- `PRODUCT_CHANGE` = YES (`0ae3c3ebe` FIN_MIX_H3 L4 causal ordering + lossless perf; `a64a3f7fc` portable runtime + build-provenance.json + CI + hygiene; `7cc52996d` AGENTS/RULES/DOCS; `d89b57b67` pure-stdlib `backend/app/runtime_paths.py`, root `backend/conftest.py`, H1 assert sync)
+- `MODEL_REQUEST_COUNT` = 0 (`ALLOW_LIVE_AI = 0`, `0` live AI calls, `94` VMMU niêm phong giữ `opened = 0`)
+- `CORRECTS` = NONE
+- `CORRECTED_BY` = NONE
+- `VERIFICATION` = REPORT.md; run.json; production_frontend_verification_receipt.json; refresh_v2/pending_template_refresh.json; `<storage_root>/evidence/system-finalization/SHA256SUMS.txt` (Gate 0 `136 passed`, `freeze --verify` / `--verify-historical` / `lock --verify` PASS, `check_publication_safety` `0` violations [`78` + `38,052`]; Full T3 `FULL_PRODUCT_GATE_PASS` `3,079.3s` [`16,775` pytest `10` skipped `35` deselected `13` xfailed, `227` files / `2,530` Vitest, build `6.4s`, demo `5/5+1/1`, crash `6/6`]; L6 `211/211` `L1=L4=L6` + `14/14` + `Pooled_NonDev` `424` dedup `370/377` `0` L4 failures `155` LOO steps `0` redundant math nodes; PG16 `22/22` `PG_PROCS_AFTER=0`; Chromium E2E `BROWSER_E2E_ALL_PASS`; Perf `170/170` `equivalence_digest_match=true` planner `-31.76%` Scene3D `-8.10%`; Preservation `15/15` axo-slm + `active_model.json` + `6/6` Model 2 policy artifacts; Junction Gate `JUNCTION_RETAINED_FOR_VENV_AND_RESEARCH_COMPATIBILITY`; Cleanup `12,360,370,563` B freed `rev 11` `8/8` assets intact; Live Vercel `https://hoclieu.tech` `515b0d5ea` `cache_version="169"` `11/11` HTTP `200` `13` sitemap URLs `og:sha256` match `0` Playwright errors)
+- `LIMITATIONS` = GATE_E_DOCKER_LINUX_4C4G_C169 = `BLOCKED_DOCKER_DAEMON_STOPPED_REQUIRES_START` (prior C168 Docker pass `1,133.58 MiB` là tham chiếu lịch sử riêng); INDEPENDENT_H1_VALIDATION = `NOT_MEASURED`; TEXT_ONLY_LOCAL_MODEL1 (OCR độc lập chưa tích hợp); CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED (`AXO_VACL_MODE = "off"`); LEGACY_FULLY_RETIRED = `NO` (`RequestContract` `COMPATIBILITY_REQUIRED`); BACKEND_DEPLOYMENT_PENDING = `true` & PRODUCTION_DEPLOYMENT_VERIFIED = `NO`; `2` thư mục Codex ACL trong `.superpowers/` bỏ qua an toàn không dùng `takeown`
+
 ## WAVE_ID = AXO_SYSTEM_INTEGRATION_RELEASE
 
 - `RUN_ID` = system-integration-release

@@ -1,5 +1,14 @@
 # CODE_INDEX.md — Chỉ mục module + BỘ NHỚ KIẾN TRÚC
 
+## System Finalization — Candidate 169 (2026-12-13)
+
+| Hạng mục / Vai trò | Đường dẫn |
+|---|---|
+| Đóng băng Candidate `169` (`CACHE_VERSION = "169"`, `188` file `df9ca542393b9645...`, khóa `3637b39431fe80c5...`), lưu trữ `C168` nguyên vẹn, kiểm invalidation C169 & đồng bộ C21 (`refresh_v2`) | `docs/evaluation/semantic-benchmark/EVALUATION_CANDIDATE.json`, `docs/evaluation/semantic-benchmark/archive/prior-EVALUATION_CANDIDATE-168.json`, `docs/evaluation/semantic-benchmark/archive/prior-cache_identity.lock-168.json`, `backend/cache_identity.lock.json`, `backend/app/main.py`, `backend/tests/test_cache_candidate_169_invalidation.py`, `docs/evaluation/geometry/runs/system-finalization/refresh_v2/pending_template_refresh.json` |
+| Phân giải đường dẫn runtime SLM thuần stdlib không phụ thuộc `app.ai` (`resolve_local_slm_cache_dir`), khôi phục root `conftest` duy nhất (`_ensure_default_axo_storage_root`), chuẩn hóa 14 script nghiên cứu & sửa scorer `_candidate_summary` | `backend/app/runtime_paths.py`, `backend/app/ai/local_slm_runtime.py`, `backend/app/simulation/construction/model2_advisor.py`, `backend/conftest.py`, `backend/scripts/score_independent_holdout_equivalence.py` · kiểm: `backend/tests/test_finalization_hygiene.py`, `backend/tests/geometry/test_slm_finetuned_runtime.py`, `backend/tests/geometry/test_independent_holdout_equivalence.py` |
+| Sửa tận gốc lỗi thứ tự `Scene3D L4` `FIN_MIX_H3` & nhân chứng tiếp xúc cầu, tối ưu lossless (`metric.py`, `objects.py`, `response_projection.py`) | `backend/app/simulation/construction/presentation_adapter.py`, `backend/app/simulation/construction/educational_presentation.py`, `backend/app/simulation/geometry/metric.py`, `backend/app/simulation/construction/objects.py`, `backend/app/ai/response_projection.py` · kiểm: `backend/tests/geometry/test_session2_quality_closure.py` |
+| Build provenance `dist/build-provenance.json`, header `must-revalidate`, GitHub Actions CI & báo cáo tổng hợp `system-finalization` (25 câu §22) | `frontend/vite.config.ts`, `frontend/vercel.json`, `frontend/src/vercel-config.test.ts`, `.github/workflows/ci.yml`, `docs/evaluation/geometry/runs/system-finalization/REPORT.md`, `docs/evaluation/geometry/runs/system-finalization/run.json`, `docs/evaluation/geometry/runs/system-finalization/production_frontend_verification_receipt.json` |
+
 ## Final Integration & Construction Quality Qualification — Candidate 168 (2026-12-13)
 
 | Hạng mục / Vai trò | Đường dẫn |

@@ -1,0 +1,134 @@
+{
+  "schema_version": "system-finalization-run/1",
+  "wave_id": "AXO_SYSTEM_FINALIZATION",
+  "run_id": "system-finalization",
+  "branch": "main",
+  "baseline_commit": "f75739f7a600dd03f3641af6dfb18591a0c1b17f",
+  "commits": {
+    "causal_ordering_and_perf": "0ae3c3ebe380a2537c66673a1321d818d80e1a88",
+    "portability_ci_provenance_hygiene": "a64a3f7fca0a4190a3ede84bedd67aecaf9b51e9",
+    "agents_rules_streamline": "7cc52996d676ab781cc40c219eda96b90edb676f",
+    "initial_c169_cache_and_freeze": [
+      "11d217e223949bda9ff78f626ed9ea345fc264e1",
+      "c82a3c2a4c0204349d8a0cc7ad0228b941823863",
+      "c61b9d2ec99cb3456f5ee5ee5e5d7c5deb8afab9",
+      "03504f931cefbbeb6414c64063c81dd526f79eeb"
+    ],
+    "final_c169_product_commit": "d89b57b67619e64489ce996eeefddc2e59731318",
+    "final_c169_formal_freeze_commit": "47330ae9b09139a05f4180a63d60e69e32eb55a9",
+    "final_c169_c21_refresh_commit": "5991b7f802802562b591851f4077950bc410f697",
+    "final_qualified_code_head": "515b0d5eac48dc4ce52cadddc551f08070e2e524"
+  },
+  "research_candidate_168_preservation": {
+    "tag": "research-candidate-168",
+    "target_commit": "0d12515989a7863344449bf13f0c8af72acb1098",
+    "archive_manifest": "docs/evaluation/semantic-benchmark/archive/prior-EVALUATION_CANDIDATE-168.json",
+    "archive_lock": "docs/evaluation/semantic-benchmark/archive/prior-cache_identity.lock-168.json",
+    "tree_hash": "61b39143959eb8f87a0dfd1cd2a92ffff2c429282c553726d2e23ade622f7748",
+    "file_count": 187,
+    "historical_verify": "PASS"
+  },
+  "candidate_169": {
+    "cache_version": "169",
+    "measured_files": 188,
+    "measured_system_tree_hash": "df9ca542393b96458e556d0f2f2bfd178dd0cfbd9af493a7f3ccef3c05d64c1b",
+    "semantic_environment_hash": "3637b39431fe80c531891a61b0ac14ea194d8262d4393fd005b82d8e1d389fbb"
+  },
+  "gates_on_515b0d5ea": {
+    "gate_0": {
+      "status": "PASS",
+      "pytest_passed": 136,
+      "pytest_failed": 0,
+      "publication_safety_violations": 0
+    },
+    "gate_a_full_t3": {
+      "status": "FULL_PRODUCT_GATE_PASS",
+      "backend_pytest": {
+        "passed": 16775,
+        "skipped": 10,
+        "deselected": 35,
+        "xfailed": 13,
+        "failed": 0,
+        "duration_seconds": 2886.74
+      },
+      "frontend_vitest": {
+        "files": 227,
+        "tests": 2530,
+        "duration_seconds": 172.5
+      },
+      "build_seconds": 6.4,
+      "demo_replay": "5/5 + 1/1",
+      "demo_crash_surface": "6/6",
+      "total_wall_seconds": 3079.3
+    },
+    "gate_b_l6_and_pooled": {
+      "status": "PASS",
+      "l6_plans_l1_l4_l6": "211/211",
+      "l6_pytest": "14/14",
+      "pooled_dedup": 424,
+      "pooled_solved": "370/377",
+      "pooled_l4_failures": 0,
+      "pooled_loo_steps": 155,
+      "pooled_loo_redundant_math": 0
+    },
+    "gate_c_postgres16": {
+      "status": "PASS",
+      "passed": 22,
+      "deselected": 16811,
+      "pg_procs_after": 0
+    },
+    "gate_d_browser_e2e": {
+      "status": "BROWSER_E2E_ALL_PASS",
+      "cache_version": "169",
+      "git_sha": "515b0d5eac48dc4ce52cadddc551f08070e2e524",
+      "page_errors": 0,
+      "unexpected_console_errors": 0,
+      "external_requests": 0
+    },
+    "gate_e_docker_linux_4c4g": {
+      "status": "BLOCKED_DOCKER_DAEMON_STOPPED_REQUIRES_START",
+      "historical_c168_reference_peak_mib": 1133.58
+    },
+    "gate_f_preservation_and_perf": {
+      "status": "PASS",
+      "axo_slm_files_verified": 15,
+      "model2_policy_artifacts_verified": 6,
+      "equivalence_170_match": true,
+      "planner_total_ms_delta": -2269.4,
+      "planner_total_pct": -31.76,
+      "scene3d_total_ms_delta": -356.95,
+      "scene3d_total_pct": -8.1,
+      "wall_ms_delta": -2634.61
+    },
+    "production_frontend_vercel": {
+      "status": "VERCEL_FRONTEND_PRODUCTION_VERIFIED",
+      "site_url": "https://hoclieu.tech",
+      "git_sha": "515b0d5eac48dc4ce52cadddc551f08070e2e524",
+      "cache_version": "169",
+      "sitemap_urls": 13,
+      "og_sha256_match": true,
+      "playwright_page_errors": 0,
+      "playwright_unexpected_console_errors": 0
+    }
+  },
+  "storage_and_cleanup": {
+    "junction_removal_decision": "JUNCTION_RETAINED_FOR_VENV_AND_RESEARCH_COMPATIBILITY",
+    "worktrees_remaining": 4,
+    "local_branches_remaining": 6,
+    "merged_branches_deleted": 5,
+    "acl_leftovers_skipped_safely": 2,
+    "bytes_freed": 12360370563,
+    "storage_manifest_revision": 11,
+    "protected_assets_intact": "8/8"
+  },
+  "boundaries": {
+    "INDEPENDENT_H1_VALIDATION": "NOT_MEASURED",
+    "TEXT_ONLY_LOCAL_MODEL1": true,
+    "CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED": true,
+    "AXO_VACL_MODE": "off",
+    "LEGACY_FULLY_RETIRED": "NO",
+    "BACKEND_DEPLOYMENT_PENDING": true,
+    "PRODUCTION_DEPLOYMENT_VERIFIED": "NO",
+    "FRONTEND_PRODUCTION_VERIFIED": "YES"
+  }
+}

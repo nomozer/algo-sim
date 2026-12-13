@@ -1,0 +1,277 @@
+{
+  "schema_version": "production-frontend-verification-receipt/1",
+  "site_url": "https://hoclieu.tech",
+  "verified_at_utc": "2026-12-13T18:55:27.722Z",
+  "expected_git_sha": "515b0d5eac48dc4ce52cadddc551f08070e2e524",
+  "expected_cache_version": "169",
+  "verdict": "VERCEL_FRONTEND_PRODUCTION_VERIFIED",
+  "rollout_poll": {
+    "attempt": 1,
+    "status": 200,
+    "cache_control": "public, max-age=0, must-revalidate",
+    "body": {
+      "schema_version": "frontend-build-provenance/1",
+      "git_sha": "515b0d5eac48dc4ce52cadddc551f08070e2e524",
+      "branch": "main",
+      "cache_version": "169",
+      "app_version": "0.1.0",
+      "built_at_utc": "2026-12-13T18:52:59.061Z"
+    }
+  },
+  "route_checks": {
+    "/": {
+      "status": 200,
+      "bytes": 2209,
+      "headers": {
+        "cache-control": "public, max-age=0, must-revalidate",
+        "content-type": "text/html; charset=utf-8",
+        "content-security-policy": "default-src 'self'; script-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: mediastream:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests",
+        "strict-transport-security": "max-age=31536000",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "permissions-policy": "camera=(self), geolocation=(), microphone=(), payment=(), usb=()",
+        "x-robots-tag": null,
+        "etag": "W/\"c4d27c9adba1a6e189432044e1ca3199\"",
+        "x-vercel-id": "hkg1::8vbcg-1797188107229-d138683f90a9"
+      }
+    },
+    "/app": {
+      "status": 200,
+      "bytes": 2209,
+      "headers": {
+        "cache-control": "public, max-age=0, must-revalidate",
+        "content-type": "text/html; charset=utf-8",
+        "content-security-policy": "default-src 'self'; script-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: mediastream:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests",
+        "strict-transport-security": "max-age=31536000",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "permissions-policy": "camera=(self), geolocation=(), microphone=(), payment=(), usb=()",
+        "x-robots-tag": "noindex, nofollow",
+        "etag": "W/\"c4d27c9adba1a6e189432044e1ca3199\"",
+        "x-vercel-id": "hkg1::8vbcg-1797188107506-db0f169d9f46"
+      }
+    },
+    "/workspace": {
+      "status": 200,
+      "bytes": 2209,
+      "headers": {
+        "cache-control": "public, max-age=0, must-revalidate",
+        "content-type": "text/html; charset=utf-8",
+        "content-security-policy": "default-src 'self'; script-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: mediastream:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests",
+        "strict-transport-security": "max-age=31536000",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "permissions-policy": "camera=(self), geolocation=(), microphone=(), payment=(), usb=()",
+        "x-robots-tag": "noindex, nofollow",
+        "etag": "W/\"c4d27c9adba1a6e189432044e1ca3199\"",
+        "x-vercel-id": "hkg1::8vbcg-1797188107782-b24049d9f438"
+      }
+    },
+    "/library": {
+      "status": 200,
+      "bytes": 2209,
+      "headers": {
+        "cache-control": "public, max-age=0, must-revalidate",
+        "content-type": "text/html; charset=utf-8",
+        "content-security-policy": "default-src 'self'; script-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: mediastream:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests",
+        "strict-transport-security": "max-age=31536000",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "permissions-policy": "camera=(self), geolocation=(), microphone=(), payment=(), usb=()",
+        "x-robots-tag": null,
+        "etag": "W/\"c4d27c9adba1a6e189432044e1ca3199\"",
+        "x-vercel-id": "hkg1::8vbcg-1797188107826-82d7263328ee"
+      }
+    },
+    "/login": {
+      "status": 200,
+      "bytes": 2209,
+      "headers": {
+        "cache-control": "public, max-age=0, must-revalidate",
+        "content-type": "text/html; charset=utf-8",
+        "content-security-policy": "default-src 'self'; script-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: mediastream:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests",
+        "strict-transport-security": "max-age=31536000",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "permissions-policy": "camera=(self), geolocation=(), microphone=(), payment=(), usb=()",
+        "x-robots-tag": "noindex, nofollow",
+        "etag": "W/\"c4d27c9adba1a6e189432044e1ca3199\"",
+        "x-vercel-id": "hkg1::8vbcg-1797188107870-f0238d552998"
+      }
+    },
+    "/register": {
+      "status": 200,
+      "bytes": 2209,
+      "headers": {
+        "cache-control": "public, max-age=0, must-revalidate",
+        "content-type": "text/html; charset=utf-8",
+        "content-security-policy": "default-src 'self'; script-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: mediastream:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests",
+        "strict-transport-security": "max-age=31536000",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "permissions-policy": "camera=(self), geolocation=(), microphone=(), payment=(), usb=()",
+        "x-robots-tag": "noindex, nofollow",
+        "etag": "W/\"c4d27c9adba1a6e189432044e1ca3199\"",
+        "x-vercel-id": "hkg1::v5wwc-1797188107914-bbfe63c8f6db"
+      }
+    },
+    "/simulation/pyramid-circumscribed-sphere": {
+      "status": 200,
+      "bytes": 2209,
+      "headers": {
+        "cache-control": "public, max-age=0, must-revalidate",
+        "content-type": "text/html; charset=utf-8",
+        "content-security-policy": "default-src 'self'; script-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: mediastream:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests",
+        "strict-transport-security": "max-age=31536000",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "permissions-policy": "camera=(self), geolocation=(), microphone=(), payment=(), usb=()",
+        "x-robots-tag": null,
+        "etag": "W/\"c4d27c9adba1a6e189432044e1ca3199\"",
+        "x-vercel-id": "hkg1::j4lfp-1797188108197-eaedc7bef883"
+      }
+    },
+    "/build-provenance.json": {
+      "status": 200,
+      "bytes": 229,
+      "headers": {
+        "cache-control": "public, max-age=0, must-revalidate",
+        "content-type": "application/json; charset=utf-8",
+        "content-security-policy": "default-src 'self'; script-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: mediastream:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests",
+        "strict-transport-security": "max-age=31536000",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "permissions-policy": "camera=(self), geolocation=(), microphone=(), payment=(), usb=()",
+        "x-robots-tag": null,
+        "etag": "\"2f7ecd586da4412577110de1ce69bb9b\"",
+        "x-vercel-id": "hkg1::6w8bp-1797188108485-223c62131cb4"
+      }
+    },
+    "/og-image.png": {
+      "status": 200,
+      "bytes": 75252,
+      "headers": {
+        "cache-control": "public, max-age=0, must-revalidate",
+        "content-type": "image/png",
+        "content-security-policy": "default-src 'self'; script-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: mediastream:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests",
+        "strict-transport-security": "max-age=31536000",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "permissions-policy": "camera=(self), geolocation=(), microphone=(), payment=(), usb=()",
+        "x-robots-tag": null,
+        "etag": "\"84be45b63b89574e475858c8ea61e6b1\"",
+        "x-vercel-id": "hkg1::j4lfp-1797188108749-850860584872"
+      },
+      "sha256": "7840803a9141516321b84b60932edf935a3bdd6709d419146826fe50b55c15ed",
+      "matches_local_og_sha256": true
+    },
+    "/robots.txt": {
+      "status": 200,
+      "bytes": 410,
+      "headers": {
+        "cache-control": "public, max-age=0, must-revalidate",
+        "content-type": "text/plain; charset=utf-8",
+        "content-security-policy": "default-src 'self'; script-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: mediastream:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests",
+        "strict-transport-security": "max-age=31536000",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "permissions-policy": "camera=(self), geolocation=(), microphone=(), payment=(), usb=()",
+        "x-robots-tag": null,
+        "etag": "\"afb8a69a071907a3d4cfc9d8e636ddb3\"",
+        "x-vercel-id": "hkg1::j4lfp-1797188109043-b2bff2fbfff2"
+      },
+      "body_text": "User-agent: *\nAllow: /\nAllow: /library\nAllow: /simulation/\nDisallow: /app\nDisallow: /workspace\nDisallow: /login\nDisallow: /register\nDisallow: /forgot\nDisallow: /forgot-password\nDisallow: /reset\nDisallow: /reset-password\nDisallow: /verify-email\nDisallow: /activate\nDisallow: /admin\nDisallow: /account\nDisallow: /history\nDisallow: /s/\nDisallow: /share/\nDisallow: /api/\n\nSitemap: https://hoclieu.tech/sitemap.xml"
+    },
+    "/sitemap.xml": {
+      "status": 200,
+      "bytes": 1259,
+      "headers": {
+        "cache-control": "public, max-age=0, must-revalidate",
+        "content-type": "application/xml",
+        "content-security-policy": "default-src 'self'; script-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: mediastream:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests",
+        "strict-transport-security": "max-age=31536000",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "permissions-policy": "camera=(self), geolocation=(), microphone=(), payment=(), usb=()",
+        "x-robots-tag": null,
+        "etag": "W/\"62807e1f75e471d6cc1f50ae0b774df7\"",
+        "x-vercel-id": "hkg1::j4lfp-1797188109309-7dd1d22d491e"
+      },
+      "sitemap_url_count": 13,
+      "sitemap_urls": [
+        "https://hoclieu.tech/",
+        "https://hoclieu.tech/library",
+        "https://hoclieu.tech/simulation/pyramid-three-point-section",
+        "https://hoclieu.tech/simulation/cube-hexagonal-plane-section",
+        "https://hoclieu.tech/simulation/point-to-inclined-plane-distance",
+        "https://hoclieu.tech/simulation/dihedral-angle-between-planes",
+        "https://hoclieu.tech/simulation/skew-lines-common-perpendicular",
+        "https://hoclieu.tech/simulation/triangular-prism-plane-section",
+        "https://hoclieu.tech/simulation/sphere-secant-plane-intersection",
+        "https://hoclieu.tech/simulation/oxyz-line-plane-intersection",
+        "https://hoclieu.tech/simulation/sphere-tangent-plane-contact",
+        "https://hoclieu.tech/simulation/cone-parallel-base-section",
+        "https://hoclieu.tech/simulation/pyramid-circumscribed-sphere"
+      ]
+    }
+  },
+  "playwright_smoke": {
+    "route_checks": [
+      {
+        "route": "/",
+        "title": "Axo — Mô phỏng tương tác",
+        "h1": "Hình học không gian,dễ hình dung hơn.",
+        "canvasCount": 0,
+        "bodyLen": 1955
+      },
+      {
+        "route": "/app",
+        "title": "Axo — Mô phỏng tương tác",
+        "h1": "Em muốn dựng hình nào?",
+        "canvasCount": 0,
+        "bodyLen": 302
+      },
+      {
+        "route": "/library",
+        "title": "Thư viện | Axo",
+        "h1": "Thư viện mô phỏng",
+        "canvasCount": 0,
+        "bodyLen": 5651
+      },
+      {
+        "route": "/simulation/pyramid-circumscribed-sphere",
+        "title": "Hình chóp S.ABCD và mặt cầu ngoại tiếp (S) tâm I | Axo",
+        "h1": "Hình chóp S.ABCD và mặt cầu ngoại tiếp (S) tâm I",
+        "canvasCount": 1,
+        "bodyLen": 1636
+      },
+      {
+        "route": "/login",
+        "title": "Đăng nhập | Axo",
+        "h1": "Đăng nhập",
+        "canvasCount": 0,
+        "bodyLen": 201
+      }
+    ],
+    "page_errors": 0,
+    "unexpected_console_errors": 0,
+    "expected_backend_absent_console_notices": 6
+  },
+  "boundaries": {
+    "production_backend_deployed": false,
+    "production_database_touched": false,
+    "live_ai_calls": 0,
+    "real_signups_or_emails": 0
+  }
+}
