@@ -94,7 +94,7 @@ def test_b2_baseline_tree_and_frozen_invariants() -> None:
     assert P.DEFAULT_MODEL2_POLICY_PROFILE == "v5_shipped"
     assert P.operator_contract_hash_v2() == "be5d09cbf387319c"
     lock = json.loads((root / "backend/cache_identity.lock.json").read_text(encoding="utf-8"))
-    assert str(lock["cache_version"]) == "168"
+    assert str(lock["cache_version"]) == "169"
 
     rel98_p = root / "backend" / P.UNIFIED_REL98_MODEL2_POLICY_PATH
     assert hashlib.sha256(rel98_p.read_bytes()).hexdigest() == FROZEN_REL98_SHA256

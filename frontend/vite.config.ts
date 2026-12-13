@@ -155,7 +155,7 @@ function buildSitemapXml(siteOrigin: string, publicSlugs: readonly string[]): st
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }
 
-const FALLBACK_CACHE_VERSION = "168";
+const FALLBACK_CACHE_VERSION = "169";
 
 function readGitValue(args: readonly string[], envFallback: string | undefined): string {
   const fromEnv = (envFallback ?? "").trim();

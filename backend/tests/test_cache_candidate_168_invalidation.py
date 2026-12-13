@@ -70,7 +70,6 @@ def test_c168_zero_manual_env_source_defaults_and_zero_gemini_modules(monkeypatc
     monkeypatch.chdir(tmp_path)
 
     assert_cache_policy_at_least(168)
-    assert M.CACHE_VERSION == "168"
     assert SCENE3D_BRIDGE_VERSION == "construction-scene3d-bridge/4"
     assert M.hybrid_route_mode() == "local-only-scoped"
     assert resolve_dynamic_construction_mode() == "experimental"

@@ -684,7 +684,7 @@ def test_e1_production_defaults_and_frozen_research_preserved():
     assert resolve_vacl_mode(None) == "off"
     assert P.DEFAULT_SEARCH_ENGINE == "optimized"
     assert P.DEFAULT_MODEL2_POLICY_PROFILE == "v5_shipped"
-    assert app_main.CACHE_VERSION == "168"
+    assert app_main.CACHE_VERSION == "169"
     assert P.operator_contract_hash_v2() == "be5d09cbf387319c"
     assert hashlib.sha256(REL98_PATH.read_bytes()).hexdigest() == FROZEN_REL98_FILE_SHA256
     art = json.loads(REL98_PATH.read_text(encoding="utf-8"))
