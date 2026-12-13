@@ -8,9 +8,9 @@
   "input_usd_per_million": 0.3,
   "output_usd_per_million": 2.5,
   "corpus_sha256": "3f1682bd6adbc5f21cb504a6b25f6ccc226c9b0d791f05fcb2eeb6a9a6fc6791",
-  "measured_system": "45d7637c34a0784c0972c45fe862000741550d286611c09f6b855f7b77d4b20f",
+  "measured_system": "df9ca542393b96458e556d0f2f2bfd178dd0cfbd9af493a7f3ccef3c05d64c1b",
   "runner_sha256": "b10c6bb0dfc9729372974ec2872ffc10d78214ce8c011c433ee84dcbedcdcfd6",
   "paired_harness_sha256": "20fedd50068611cc6409410e5ca8427d4dd7923410048a58813b4ea0a3a6e0d8",
   "scorer_sha256": "8c330bd493f9d401f579b6383f1a1df2bc9172eee2530cf187be2024801b5a2d",
-  "measured_system_tree_hash": "45d7637c34a0784c0972c45fe862000741550d286611c09f6b855f7b77d4b20f"
+  "measured_system_tree_hash": "df9ca542393b96458e556d0f2f2bfd178dd0cfbd9af493a7f3ccef3c05d64c1b"
 }
