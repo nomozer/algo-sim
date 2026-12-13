@@ -64,7 +64,7 @@ describe("generic DAG exploration engine across canonical samples", () => {
       "goc-nhi-dien-hai-mat-phang": { S: "slide_along_altitude", A: "selection_only", B: "scale_solid_dimension", C: "scale_solid_dimension" },
       "khoang-cach-hai-duong-cheo-nhau": { S: "slide_along_altitude", Q: "selection_only", C: "scale_solid_dimension", A: "selection_only" },
       "lang-tru-tam-giac-thiet-dien": { N: "slide_on_segment", P: "slide_on_segment", Q: "slide_on_segment", A: "selection_only", B: "scale_solid_dimension", B_prime: "slide_prism_height" },
-      "mat-cau-cat-mat-phang": { mp_P: "translate_plane_normal", I: "translate_sphere_center", A: "scale_curved_radius", cau: "selection_only" },
+      "mat-cau-cat-mat-phang": { mp_P: "translate_plane_normal", I: "translate_sphere_center", M: "selection_only", cau: "selection_only" },
       "oxyz-giao-diem-duong-mat": { A: "slide_along_axis", B: "slide_along_axis", C: "slide_along_axis", O: "selection_only" },
       "mat-phang-tiep-xuc-mat-cau": { B: "drag_on_plane", C: "drag_on_plane", I: "translate_sphere_center", A: "scale_curved_radius", cau: "selection_only" },
       "hinh-non-cat-song-song-day": { I: "slide_on_segment", mp_P: "translate_plane_normal", O: "selection_only", S: "slide_curved_height", A: "scale_curved_radius", non: "selection_only" },

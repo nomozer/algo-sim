@@ -114,6 +114,7 @@ def test_04c_dieu_phoi_theo_kind_KHONG_rai_khap_cac_tang():
                  if all(x in s for x in ('"ball"', '"cylinder"', '"cone"')))
     assert hit == [
         "library/service.py",                                  # nhãn hiển thị/metadata thư viện bài mẫu
+        "sharing/snapshot.py",                                 # danh sách cho phép kiểu đối tượng Scene3D của share snapshot (không điều phối giải hình)
         "simulation/construction/educational_presentation.py", # nhãn tiếng Việt hiển thị bước dựng khối tròn xoay
         "simulation/construction/graph.py",                    # tên hiển thị chuẩn hóa tiếng Việt (không rẽ giải hình)
         "simulation/geometry/curved.py",                       # THẨM QUYỀN loại khối

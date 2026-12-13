@@ -9058,7 +9058,7 @@ export function Scene3DWorkspace({
           const e2 = new THREE.Vector3().crossVectors(circleNormal, e1).normalize();
           const tSpin = Math.max(0, Math.min(1, (formProg - 0.46) / 0.53));
           const sweepAngleRad = tSpin * Math.PI;
-          const axisInCirclePlaneDot = Math.abs(e1.dot(circleNormal));
+          const axisInCirclePlaneDot = Math.abs(e1.x * circleNormal.x + e1.y * circleNormal.y + e1.z * circleNormal.z);
 
           const makeGreatCirclePoints = (R: number, count = 64): THREE.Vector3[] => {
             const pts: THREE.Vector3[] = [];
@@ -9104,7 +9104,7 @@ export function Scene3DWorkspace({
           (ring.material as THREE.LineBasicMaterial).opacity = Math.max(0.28, 0.92 * (1 - 0.55 * tSpin));
           ring.visible = true;
           const rotatedNormal = circleNormal.clone().applyQuaternion(ring.quaternion).normalize();
-          const liveAxisDot = Math.abs(e1.dot(rotatedNormal));
+          const liveAxisDot = Math.abs(e1.x * rotatedNormal.x + e1.y * rotatedNormal.y + e1.z * rotatedNormal.z);
           const diag = {
             ballId: spec.ballId,
             rotAxis: [e1.x, e1.y, e1.z] as [number, number, number],

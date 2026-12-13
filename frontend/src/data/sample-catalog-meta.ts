@@ -384,8 +384,8 @@ export const ALL_SAMPLE_META: readonly SampleCatalogMeta[] = Object.freeze([
     "problemText": "Trong không gian Oxyz, cho mặt cầu (S) có tâm I(0; 0; 0), bán kính R = 5 và điểm A(3; 0; 4) thuộc mặt cầu (S). Dựng bán kính IA và mặt phẳng tiếp diện (P) đi qua A, vuông góc với bán kính IA (có phương trình 3x + 4z - 25 = 0). Lấy hai điểm B(3; 4; 4) và C(-1; 0; 7) trên tiếp diện (P), kiểm chứng IA ⊥ AB, IA ⊥ AC và d(I, (P)) = IA = R = 5 để khẳng định (P) tiếp xúc với mặt cầu (S) tại duy nhất tiếp điểm A.",
     "description": "Trong không gian Oxyz, cho mặt cầu (S) có tâm I(0; 0; 0), bán kính R = 5 và điểm A(3; 0; 4) thuộc mặt cầu (S). Dựng bán kính IA và mặt phẳng tiếp diện (P) đi qua A, vuông góc với bán kính IA (có phương trình 3x + 4z - 25 = 0). Lấy hai điểm B(3; 4; 4) và C(-1; 0; 7) trên tiếp diện (P), kiểm chứng IA ⊥ AB, IA ⊥ AC và d(I, (P)) = IA = R = 5 để khẳng định (P) tiếp xúc với mặt cầu (S) tại duy nhất tiếp điểm A.",
     "stepCount": 6,
-    "configHash": "24dad93f7c5b8e36",
-    "historyId": "hcy1pmd",
+    "configHash": "7534dafca0bd7bc3",
+    "historyId": "h12snrp1",
     "solidFamily": "sphere",
     "illustration": {
       "mode": "verified",
