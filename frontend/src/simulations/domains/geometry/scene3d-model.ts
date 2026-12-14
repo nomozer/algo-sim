@@ -578,6 +578,7 @@ export interface SceneSource {
   fact_id?: string;
   assumption?: string;
   instruction?: string;
+  proof_node_id?: string | null;
 }
 
 export const BIEN_DOI_DONG_NHAT: VisualTransform = {
@@ -585,7 +586,7 @@ export const BIEN_DOI_DONG_NHAT: VisualTransform = {
   scale: 1,
 };
 
-export type EventAction = "INIT" | "CREATE" | "EXTEND" | "MEASURE" | "STEP";
+export type EventAction = "INIT" | "CREATE" | "EXTEND" | "MEASURE" | "READOUT" | "STEP";
 export type FormationSemanticKind =
   | "GEOMETRY_CONSTRUCTION"
   | "MEASUREMENT"

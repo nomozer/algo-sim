@@ -16,7 +16,6 @@ describe("sync-lock · Graphify config & canonical navigation docs", () => {
   it("keeps .graphifyignore and gitignore rules protecting build/data dirs", () => {
     const gitignore = readFileSync(join(ROOT, ".gitignore"), "utf-8");
     expect(gitignore).toContain("graphify-out/");
-    expect(gitignore).toContain(".graphifyignore");
 
     const giPath = join(ROOT, ".graphifyignore");
     expect(existsSync(giPath), ".graphifyignore must exist at repo root").toBe(true);

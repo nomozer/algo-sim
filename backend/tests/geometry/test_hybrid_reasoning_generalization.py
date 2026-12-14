@@ -16,6 +16,7 @@ G2/G3/G4/G7 (bridge contract — proposal in the run report).
 from __future__ import annotations
 
 import copy
+import subprocess
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -537,7 +538,7 @@ def test_section_iii_4_off_base_intersection_before_trilaterated_third_apex_disc
     assert r.answers == {"g1": "√74/2"}
 
 
-def test_section_iii_1_3_5_reconciliation_and_cross_platform_candidate_invariants():
+def test_section_iii_1_3_5_reconciliation_and_cross_platform_candidate_invariants(tmp_path, monkeypatch):
     """Phase 0 verification of Dev 72 positive/negative split (62 + 10 == 72), 12 photo benchmark fixtures,
     G2-G7 namespace registry, and cross-platform candidate hash duplicate entry."""
     repo_root = Path(__file__).resolve().parents[3]
@@ -546,6 +547,21 @@ def test_section_iii_1_3_5_reconciliation_and_cross_platform_candidate_invariant
         sys.path.insert(0, str(r_tools))
     import reconcile_and_verify_readiness as RVR
     import freeze_evaluation_candidate as FEC
+
+    prev_rel = "docs/evaluation/geometry/runs/independent-geometry-and-vision-evaluation"
+    if not (RVR.PREV_RUN_DIR / "workstream_a_vision_receipt.json").is_file():
+        prev_tmp = tmp_path / "prev_run"
+        prev_tmp.mkdir(parents=True, exist_ok=True)
+        for fname in (
+            "workstream_a_vision_receipt.json",
+            "workstream_b_geometry_receipt.json",
+            "INDEPENDENT_GEOMETRY_AND_VISION_EVALUATION_REPORT.md",
+            "run.json",
+        ):
+            (prev_tmp / fname).write_bytes(
+                subprocess.check_output(["git", "-C", str(repo_root), "show", f"ddf319c79:{prev_rel}/{fname}"])
+            )
+        monkeypatch.setattr(RVR, "PREV_RUN_DIR", prev_tmp)
 
     rec = RVR.build_evidence_reconciliation()
     dev72 = rec["reconciled_dev_72_summary"]

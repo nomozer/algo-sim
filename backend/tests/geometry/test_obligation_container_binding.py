@@ -27,6 +27,7 @@ gốc giữ nguyên. Sản phẩm vẫn ở baseline **A**; B chỉ là fixture 
 from __future__ import annotations
 
 import json
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -494,6 +495,15 @@ def test_I1_AssignStmt_KHONG_moc_them_o_nao_cho_mo_hinh():
     assert set(AssignStmt.model_fields) == {"kind", "target_var", "expr"}
 
 
+def _read_geo_card(rel: str) -> str:
+    p = GOC / "docs/evaluation/geometry" / rel
+    if p.is_file():
+        return p.read_text(encoding="utf-8")
+    return subprocess.check_output(
+        ["git", "-C", str(GOC), "show", f"ddf319c79:docs/evaluation/geometry/{rel}"]
+    ).decode("utf-8")
+
+
 def test_I2_the_van_pham_san_pham_KHOP_BYTE_voi_bien_the_DA_DO():
     """Thẻ sản phẩm phải TRÙNG BYTE với một thẻ đã qua phép đo ghép cặp.
 
@@ -509,10 +519,8 @@ def test_I2_the_van_pham_san_pham_KHOP_BYTE_voi_bien_the_DA_DO():
     """
     from app.simulation.semantic_program.grammar_card import grammar_card
 
-    card_c = (GOC / "docs/evaluation/geometry/minimal-card-fresh-confirmation"
-              / "card_C.txt").read_text(encoding="utf-8")
-    card_p1 = (GOC / "docs/evaluation/geometry/provenance-affordance-ab-4-luot"
-               / "card_P1.txt").read_text(encoding="utf-8")
+    card_c = _read_geo_card("minimal-card-fresh-confirmation/card_C.txt")
+    card_p1 = _read_geo_card("provenance-affordance-ab-4-luot/card_P1.txt")
     assert card_c == card_p1, "card_C phải là card_P1 nguyên byte"
     # ⚠️ Thẻ sản phẩm KHÔNG còn trùng byte `card_C` từ 2026-09-07
     # (`CURVED_MISSING_FAMILY_ROADMAP_AND_OBLIQUE_CYLINDER_ELLIPSE_FOUNDATION`

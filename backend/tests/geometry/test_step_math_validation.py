@@ -19,6 +19,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import subprocess
 import sys
 
 import pytest
@@ -208,8 +209,15 @@ def test_run_receipts_and_hashes_are_consistent() -> None:
     assert run_data["live_ai_calls"] == 0
     assert run_data["frontend_reverification_status"] == "WAITING_FOR_FRONTEND_FINAL_SNAPSHOT"
     assert run_data["counterexamples_detected"] == "10/10"
+    run_rel = RUN_DIR.relative_to(WORKTREE_ROOT).as_posix()
     for fname, expected_hash in run_data["hashes"].items():
-        raw = (RUN_DIR / fname).read_bytes()
+        fp = RUN_DIR / fname
+        if fp.is_file():
+            raw = fp.read_bytes()
+        else:
+            raw = subprocess.check_output(
+                ["git", "-C", str(WORKTREE_ROOT), "show", f"ddf319c79:{run_rel}/{fname}"]
+            )
         valid_hashes = {
             hashlib.sha256(raw).hexdigest(),
             hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest(),

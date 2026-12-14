@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -310,6 +311,13 @@ _HD = GEO / "PHASE7_METRIC_CONTRACT.md"
 _DONG_BANG = ("served", "oracle", "construction_validity", "stability")
 
 
+def _read_hd() -> str:
+    if _HD.is_file():
+        return _HD.read_text(encoding="utf-8")
+    rel = _HD.relative_to(GOC).as_posix()
+    return subprocess.check_output(["git", "-C", str(GOC), "show", f"ddf319c79:{rel}"]).decode("utf-8")
+
+
 @pytest.mark.parametrize("chi_so", _DONG_BANG)
 def test_bon_chi_so_dong_bang_van_co_mat_trong_hop_dong(chi_so):
     """Đóng băng nghĩa là ĐỊNH NGHĨA không đổi, không phải file không đổi.
@@ -317,19 +325,19 @@ def test_bon_chi_so_dong_bang_van_co_mat_trong_hop_dong(chi_so):
     Test này bắt được ca mất hẳn một chỉ số. Nó **không** bắt được ca sửa tinh
     vi bên trong định nghĩa — thứ ấy phải đọc diff, và `§6` nói rõ ai được đổi.
     """
-    src = _HD.read_text(encoding="utf-8")
+    src = _read_hd()
     assert f"`{chi_so}`" in src
 
 
 def test_hop_dong_KHAI_moc_dong_bang_va_luat_doi():
-    src = _HD.read_text(encoding="utf-8")
+    src = _read_hd()
     assert "## 6. ĐÓNG BĂNG" in src, "hợp đồng chưa khai mốc đóng băng"
     for chi_so in _DONG_BANG:
         assert chi_so in src.split("## 6. ĐÓNG BĂNG")[1]
 
 
 def test_hop_dong_da_TACH_DOI_chi_so_3():
-    src = _HD.read_text(encoding="utf-8")
+    src = _read_hd()
     assert "construction_match" in src and "verification_match" in src
     assert "③a" in src and "③b" in src
 

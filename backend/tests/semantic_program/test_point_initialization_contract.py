@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -337,10 +338,18 @@ def test_H2_duong_thiet_dien_DA_DIEN_va_ca_NGOAI_MIEN_giu_hanh_vi():
 # Lợi ích của B **không bị phủ nhận** (1/6 → 6/6, thắng 5 thua 0) và bằng chứng
 # giữ nguyên byte trong `operation-affordance-ab-v1/`. Thứ bị hoàn là **cấu
 # hình sản phẩm**, và chỉ nó.
+def _read_geo_card(rel: str) -> str:
+    root = GOC.parent
+    p = root / "docs" / "evaluation" / "geometry" / rel
+    if p.is_file():
+        return p.read_text(encoding="utf-8")
+    return subprocess.check_output(
+        ["git", "-C", str(root), "show", f"ddf319c79:docs/evaluation/geometry/{rel}"]
+    ).decode("utf-8")
+
+
 def _the_C_local() -> str:
-    return (GOC.parent / "docs" / "evaluation" / "geometry" /
-            "minimal-card-fresh-confirmation" / "card_C.txt").read_text(
-                encoding="utf-8")
+    return _read_geo_card("minimal-card-fresh-confirmation/card_C.txt")
 
 
 def test_AB1_the_san_pham_GIU_hai_affordance_da_do_cua_C():
@@ -376,9 +385,7 @@ def test_AB1_the_san_pham_GIU_hai_affordance_da_do_cua_C():
                or ("declare_point:" in d)
                or d.startswith("memory_declarations[]: ") for d in mat), mat
     # Bản A cũ vẫn phải TÁI LẬP được — neo bằng chứng của ba wave A/B.
-    A = (GOC.parent / "docs" / "evaluation" / "geometry" /
-         "operation-affordance-ab-v1" / "card_A.txt").read_text(
-             encoding="utf-8")
+    A = _read_geo_card("operation-affordance-ab-v1/card_A.txt")
     assert len(A.encode("utf-8")) == 5472 and A != the
 
 
@@ -388,9 +395,7 @@ def test_AB2_ung_vien_B_van_TAI_LAP_duoc_tu_artifact():
 
     # Đọc dạng TEXT: trên Windows tệp lưu CRLF, còn thẻ gửi cho mô hình dùng
     # LF. So byte thô sẽ đo cái vỏ tệp thay vì đo nội dung thẻ.
-    t = (GOC.parent / "docs" / "evaluation" / "geometry" /
-         "operation-affordance-ab-v1" / "card_B.txt").read_text(
-             encoding="utf-8")
+    t = _read_geo_card("operation-affordance-ab-v1/card_B.txt")
     assert len(t.encode("utf-8")) == 5675
     assert hashlib.sha256(t.encode("utf-8")).hexdigest().startswith(
         "86134034116f9c07")

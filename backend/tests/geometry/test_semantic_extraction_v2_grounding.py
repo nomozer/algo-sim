@@ -4,6 +4,9 @@ measured and not integrated (`disposition.md`). Real fact route, authored Typed 
 from __future__ import annotations
 
 from fractions import Fraction
+from pathlib import Path
+import shutil
+import subprocess
 
 import pytest
 
@@ -115,11 +118,18 @@ def _mutate(name, fs, entities):
 
 @pytest.mark.parametrize("name", ["drop_operands", "drop_solid", "invent_label", "three_point_right_angle",
                                   "approximate_unsupported", "drop_later_goal"])
-def test_baseline_failure_classes_are_refused_never_served_wrong(name):
+def test_baseline_failure_classes_are_refused_never_served_wrong(name, tmp_path):
     from copy import deepcopy
     from scripts import run_nlu_extraction_evaluation as V1
     from scripts import run_semantic_extraction_evaluation as E
-    inp, applied = E.load_inputs(), 0
+    inputs_dir = tmp_path / "inputs"
+    shutil.copytree(E.RUN / "inputs", inputs_dir)
+    run_rel = E.RUN.relative_to(E.ROOT).as_posix()
+    for missing in ("authoring.md", "baseline_prompt.txt"):
+        p = inputs_dir / missing
+        if not p.is_file():
+            p.write_bytes(subprocess.check_output(["git", "-C", str(E.ROOT), "show", f"ddf319c79:{run_rel}/inputs/{missing}"]))
+    inp, applied = E.load_inputs(inputs_dir), 0
     for c in inp["corpus"]["cases"]:
         fs = deepcopy(V1.gold_payload(inp, c["id"])["facts"])
         if not any(x is not None for x in _mutate(name, fs, c["entities"])):

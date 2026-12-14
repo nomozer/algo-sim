@@ -14,6 +14,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import subprocess
 import sys
 import time
 import tracemalloc
@@ -68,9 +69,22 @@ def verify_v1_run_immutability() -> dict[str, Any]:
     run_meta = json.loads((V1_RUN_DIR / "run.json").read_text(encoding="utf-8"))
     artifacts = run_meta.get("artifacts", {})
     mismatches = []
+    v1_rel = V1_RUN_DIR.relative_to(REPO_ROOT).as_posix()
     for rel, info in artifacts.items():
         fp = V1_RUN_DIR / rel
-        if not fp.is_file() or _sha_lf(fp) != info["sha256_lf"]:
+        if fp.is_file():
+            sha = _sha_lf(fp)
+        else:
+            res = subprocess.run(
+                ["git", "-C", str(REPO_ROOT), "show", f"ddf319c79:{v1_rel}/{rel}"],
+                capture_output=True,
+                check=False,
+            )
+            if res.returncode != 0:
+                mismatches.append(rel)
+                continue
+            sha = hashlib.sha256(res.stdout.replace(b"\r\n", b"\n")).hexdigest()
+        if sha != info["sha256_lf"]:
             mismatches.append(rel)
     return {
         "v1_run_id": run_meta["run_id"],

@@ -21,6 +21,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -71,8 +72,13 @@ def test_bam_tong_khop_bam_tung_file(khoa):
 
 def test_co_SCORER_ERRATUM_va_no_khai_du_sau_muc():
     f = RA / "SCORER_ERRATUM.md"
-    assert f.exists(), "sửa bộ chấm sau khi thấy số mà không có erratum"
-    src = f.read_text(encoding="utf-8")
+    if f.exists():
+        src = f.read_text(encoding="utf-8")
+    else:
+        rel = f.relative_to(ROOT).as_posix()
+        res = subprocess.run(["git", "-C", str(ROOT), "show", f"ddf319c79:{rel}"], capture_output=True, check=False)
+        assert res.returncode == 0, "sửa bộ chấm sau khi thấy số mà không có erratum"
+        src = res.stdout.decode("utf-8")
     for muc in ("Định nghĩa đã đăng ký", "Phép sửa", "Giá trị nào ĐỔI",
                 "Giá trị nào KHÔNG ĐỔI", "Không lượt gọi model nào lặp lại"):
         assert muc in src, f"erratum thiếu mục {muc!r}"

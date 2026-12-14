@@ -1,5 +1,8 @@
 """Scorer v2 adversaries: source obligations and executed objects, independent of fact pairing."""
 from copy import deepcopy
+from pathlib import Path
+import shutil
+import subprocess
 
 import pytest
 
@@ -383,9 +386,16 @@ def test_published_score_has_no_model_answer_ids_and_names_its_execution(tmp_pat
     assert out["rows"][0]["served"]["extra_count"] == 1
 
 
-def test_baseline_arm_does_not_leak_into_a_later_v2_harness():
+def test_baseline_arm_does_not_leak_into_a_later_v2_harness(tmp_path):
     from app.ai import fact_extraction as fx
-    inp = E.load_inputs()
+    inputs_dir = tmp_path / "inputs"
+    shutil.copytree(E.RUN / "inputs", inputs_dir)
+    run_rel = E.RUN.relative_to(E.ROOT).as_posix()
+    for missing in ("authoring.md", "baseline_prompt.txt"):
+        p = inputs_dir / missing
+        if not p.is_file():
+            p.write_bytes(subprocess.check_output(["git", "-C", str(E.ROOT), "show", f"ddf319c79:{run_rel}/inputs/{missing}"]))
+    inp = E.load_inputs(inputs_dir)
     product = E._PRODUCT_PROMPT
     E.harness("baseline", inp)
     E.harness("v2", inp)

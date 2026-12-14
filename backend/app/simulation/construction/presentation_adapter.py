@@ -13,9 +13,183 @@ from app.simulation.geometry import measure as MS
 from app.simulation.geometry import metric as M
 from app.simulation.geometry import section as S
 from app.simulation.geometry_functions import certificates, construction_continuity
-from app.simulation.semantic_program.scene3d import _attach_topology
 
 from . import PRESENTATION_VALIDATOR_VERSION, SCENE3D_BRIDGE_VERSION
+
+
+def _canonical_edge_id(
+    solid_id: str, vertex_ids: list[str], ia: int, ib: int
+) -> str:
+    """Machine edge id ordered by the solid's stable vertex ordinal."""
+    a, b = (ia, ib) if ia <= ib else (ib, ia)
+    return f"{solid_id}::edge:{vertex_ids[a]}-{vertex_ids[b]}"
+
+
+def _coordinate_hash(coordinate: list[str]) -> str:
+    """Stable hash of exact rational spellings, used only by legacy payloads."""
+    value = 1469598103934665603
+    for byte in "|".join(coordinate).encode("utf-8"):
+        value ^= byte
+        value = (value * 1099511628211) & ((1 << 64) - 1)
+    return f"{value:016x}"
+
+
+def _attach_topology(
+    objects: list[dict[str, Any]],
+    doan_tren_canh: dict[str, dict[str, Any]] | None = None,
+) -> None:
+    """Local dict-only topology pass matching scene3d.py without violating test_scene3d's one-way import rule."""
+    solids: dict[str, dict[str, Any]] = {}
+    edge_ids_by_solid: dict[str, dict[frozenset[str], str]] = {}
+    for obj in objects:
+        if obj.get("type") != "solid":
+            continue
+        vertex_ids = obj.get("vertex_ids") or []
+        vertices = obj.get("vertices") or []
+        faces = obj.get("faces") or []
+        if len(vertex_ids) != len(vertices):
+            continue
+        ownership: dict[tuple[int, int], dict[str, Any]] = {}
+        surfaces: list[dict[str, Any]] = []
+        for face_index, face in enumerate(faces):
+            if len(face) < 3 or any(
+                not isinstance(index, int) or index < 0 or index >= len(vertex_ids)
+                for index in face
+            ):
+                continue
+            boundary: list[str] = []
+            surface_id = f"{obj['id']}::face:{face_index}"
+            for index, ia in enumerate(face):
+                ib = face[(index + 1) % len(face)]
+                key = (ia, ib) if ia <= ib else (ib, ia)
+                edge_id = _canonical_edge_id(obj["id"], vertex_ids, ia, ib)
+                boundary.append(edge_id)
+                edge = ownership.setdefault(key, {
+                    "edge_id": edge_id,
+                    "endpoint_ids": [vertex_ids[key[0]], vertex_ids[key[1]]],
+                    "adjacent_surface_ids": [],
+                })
+                edge["adjacent_surface_ids"].append(surface_id)
+            surfaces.append({
+                "surface_id": surface_id,
+                "vertex_indices": list(face),
+                "boundary_edge_ids": boundary,
+                "surface_role": "SOLID_FACE",
+                "occludes_edges": True,
+            })
+        obj["edge_ownership"] = list(ownership.values())
+        obj["surfaces"] = surfaces
+        solids[obj["id"]] = obj
+        edge_ids_by_solid[obj["id"]] = {
+            frozenset(edge["endpoint_ids"]): edge["edge_id"]
+            for edge in ownership.values()
+        }
+
+    for obj in objects:
+        kind = obj.get("type")
+        if kind == "solid":
+            continue
+        obj["occludes_edges"] = False
+        if kind == "plane3":
+            if not obj.get("surface_role"):
+                dgrp = obj.get("display_group") or ()
+                froles = obj.get("formation_roles") or ()
+                oid_s = str(obj.get("id") or "")
+                is_non_cutting = (
+                    obj.get("origin") == "given"
+                    or obj.get("coincides_with_solid_face") is True
+                    or "face_plane_ref" in dgrp
+                    or "auxiliary" in dgrp
+                    or "CONSTRUCT_AUXILIARY_GEOMETRY" in froles
+                    or oid_s.startswith(("bis_", "mp_tt_"))
+                )
+                if not is_non_cutting:
+                    obj["surface_role"] = "CUTTING_PLANE"
+        elif kind == "section":
+            if not obj.get("surface_role"):
+                obj["surface_role"] = "SECTION_REGION"
+            polygon = obj.get("polygon") or []
+            sources = obj.get("vertex_sources") or []
+            parent = solids.get(obj.get("parent"))
+            vertex_ids = (parent or {}).get("vertex_ids") or []
+            edge_map = edge_ids_by_solid.get(obj.get("parent"), {})
+            endpoints: list[dict[str, Any]] = []
+            diagnostics: list[str] = []
+            for ordinal, coordinate in enumerate(polygon):
+                source = sources[ordinal] if ordinal < len(sources) else {}
+                entity_id = None
+                if source.get("kind") == "SOLID_VERTEX":
+                    index = source.get("solid_vertex_index")
+                    if isinstance(index, int) and 0 <= index < len(vertex_ids):
+                        entity_id = vertex_ids[index]
+                elif source.get("kind") == "SOLID_EDGE_INTERSECTION":
+                    indices = source.get("solid_edge_vertex_indices") or []
+                    if len(indices) == 2 and all(
+                        isinstance(index, int) and 0 <= index < len(vertex_ids)
+                        for index in indices
+                    ):
+                        solid_edge_id = edge_map.get(frozenset((
+                            vertex_ids[indices[0]], vertex_ids[indices[1]],
+                        )))
+                        if solid_edge_id:
+                            entity_id = f"section:{obj['id']}:point:on:{solid_edge_id}"
+                fallback = entity_id is None
+                coordinate_hash = _coordinate_hash(coordinate)
+                if fallback:
+                    entity_id = f"section:{obj['id']}:anonymous:{coordinate_hash}"
+                    diagnostics.append("ANONYMOUS_SECTION_ENDPOINT_ID_FALLBACK")
+                endpoints.append({
+                    "entity_id": entity_id,
+                    "section_vertex_ordinal": ordinal,
+                    "provenance_kind": source.get("kind") or "LEGACY_COORDINATE",
+                    "coordinate_hash": coordinate_hash,
+                    "anonymous_coordinate_fallback": fallback,
+                })
+            obj["endpoint_entities"] = endpoints
+            obj["identity_diagnostics"] = sorted(set(diagnostics))
+            boundary: list[str] = []
+            edge_hashes: dict[str, str] = {}
+            for ordinal in range(len(endpoints)):
+                other = (ordinal + 1) % len(endpoints)
+                first, second = (ordinal, other) if ordinal <= other else (other, ordinal)
+                edge_id = (
+                    f"section:{obj['id']}:edge:"
+                    f"{endpoints[first]['entity_id']}:{endpoints[second]['entity_id']}"
+                )
+                coordinate_hash = ":".join(sorted((
+                    endpoints[first]["coordinate_hash"],
+                    endpoints[second]["coordinate_hash"],
+                )))
+                if edge_id in edge_hashes and edge_hashes[edge_id] != coordinate_hash:
+                    raise ValueError("SECTION_EDGE_IDENTITY_DRIFT")
+                edge_hashes[edge_id] = coordinate_hash
+                boundary.append(edge_id)
+            obj["boundary_edge_ids"] = boundary
+            obj["section_edge_coordinate_hashes"] = edge_hashes
+        elif kind == "polygon3":
+            parent = obj.get("parent")
+            vertex_ids = obj.get("vertex_ids") or []
+            edge_map = edge_ids_by_solid.get(parent, {})
+            boundary = []
+            if len(vertex_ids) >= 3:
+                boundary = [
+                    edge_map.get(frozenset((vertex_ids[i], vertex_ids[(i + 1) % len(vertex_ids)])))
+                    for i in range(len(vertex_ids))
+                ]
+            if boundary and all(boundary):
+                obj["surface_role"] = "BASE_REGION"
+                obj["boundary_edge_ids"] = boundary
+            else:
+                obj["surface_role"] = "AUXILIARY_SURFACE"
+        elif kind == "segment3":
+            key = frozenset(obj.get("endpoint_ids") or ())
+            owned = [edges[key] for edges in edge_ids_by_solid.values() if key in edges]
+            if len(key) == 2 and owned:
+                obj["boundary_edge_ids"] = owned
+            elif (tren := (doan_tren_canh or {}).get(obj.get("id"))) and (
+                    edge_id := edge_ids_by_solid.get(tren["solid"], {}).get(frozenset(tren["edge"]))):
+                obj["boundary_edge_ids"] = [edge_id]
+                obj["edge_span"] = {"edge_id": edge_id, "t0": tren["t0"], "t1": tren["t1"]}
 from .educational_presentation import (
     _exact_frac_sqrt,
     _metric_dot,

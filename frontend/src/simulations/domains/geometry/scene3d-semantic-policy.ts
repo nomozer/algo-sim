@@ -11536,7 +11536,7 @@ export function resolveCertifiedRightAngleMarkers(
  * Tuyệt đối fail-closed khi `hasUncertifiedObjectSource` hoặc thiếu tia hình học xác định góc.
  */
 export function resolveVerifiedAngleArcs(
-  scene: Pick<Scene3D, "objects" | "chart_metric" | "formation" | "semantic_presentation_contract">,
+  scene: Pick<Scene3D, "objects" | "chart_metric" | "formation" | "events" | "semantic_presentation_contract">,
   visibleObjects: readonly SceneObject[],
   options?: { stepIndex?: number },
 ): VerifiedAngleArcSpec[] {

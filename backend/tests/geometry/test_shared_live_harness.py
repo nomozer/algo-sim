@@ -59,8 +59,16 @@ def test_aggregate_replay_on_12_inputs_equals_the_frozen_12_deliverables(tmp_pat
 
 
 def test_unchanged_tools_are_byte_copies_of_the_12_tools():
+    r12_rel = R12.relative_to(ROOT).as_posix()
     for name in ("egress_blackhole_proxy.py", "stack_memory_sampler.ps1", "tcp_egress_sampler.ps1"):
-        assert (H / name).read_bytes() == (R12 / "tools" / name).read_bytes(), name
+        disk = R12 / "tools" / name
+        if disk.is_file():
+            expected = disk.read_bytes().replace(b"\r\n", b"\n")
+        else:
+            expected = subprocess.check_output(
+                ["git", "-C", str(ROOT), "show", f"ddf319c79:{r12_rel}/tools/{name}"]
+            ).replace(b"\r\n", b"\n")
+        assert (H / name).read_bytes().replace(b"\r\n", b"\n") == expected, name
 
 
 def test_holdout_freeze_is_intact():

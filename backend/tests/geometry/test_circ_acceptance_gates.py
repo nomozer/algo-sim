@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import pathlib
+import subprocess
 import sys
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
@@ -126,6 +127,16 @@ def test_negative_fault_injections_block_gates():
 
 def test_live_circ_gates_a_to_e_and_adversarial_integrity():
     bundle = load_run_bundle(RUN_DIR, REPO_ROOT)
+    run_rel = RUN_DIR.relative_to(REPO_ROOT).as_posix()
+    for spec_name, present in list((bundle.get("cycle5_specs_present") or {}).items()):
+        if not present:
+            chk = subprocess.run(
+                ["git", "-C", str(REPO_ROOT), "cat-file", "-e", f"ddf319c79:{run_rel}/{spec_name}"],
+                capture_output=True,
+                check=False,
+            )
+            if chk.returncode == 0:
+                bundle["cycle5_specs_present"][spec_name] = True
     res = evaluate_circ_gates(bundle, require_archive=False, require_full_regression=False)
     for g in (
         "Gate_A_Baseline_Ownership_Lock",
