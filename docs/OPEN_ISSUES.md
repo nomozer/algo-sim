@@ -4,13 +4,13 @@
 
 ---
 
-## 1. Trạng Thái Đợt Hoàn Thiện Hệ Thống (`final-quality-acceptance`, Candidate `172`)
+## 1. Trạng Thái Đợt Hoàn Thiện Hệ Thống (`construction-presentation-consolidation`, Candidate `173`)
 
-- **Đã đóng ở Candidate `172` (`0e7aa5ce3` / `014616191`):**
-  - Giải quyết tận gốc `6` nhóm nguyên nhân hệ thống (`1A`–`1F`): chọn cặp tia nhị diện đồng chiếu Exact Kernel thay `dih_tip_*`, nhãn đa giác đáy `4+` đỉnh `(ABCD)` và tâm đường tròn ngoại tiếp đường chéo đáy hình chữ nhật, nguồn gốc tâm đáy `O` và phụ đề tái sử dụng hình chiếu, bảo toàn `AUXILIARY_PLANE` trên mặt khối, dấu vuông góc kép `common_perpendicular` + kẹp tia mang cạnh, và ổn định `sphereFormationProgress` khi nhảy nhiều bước tới bước cuối (xuất `41` fixture `fixtures-hybrid-preview-v172`).
-  - Hợp nhất tài liệu sống kiến trúc vào [`architecture/overview.md`](architecture/overview.md) và dọn an toàn `2,555` tệp lịch sử dư thừa (`342.3 MiB` giảm trên `docs/`) không chạm `test_inv_18`, `fi13`, `research-candidate-168` hay `0` junction.
-  - Vượt qua Gate A (`FULL_PRODUCT_GATE_PASS`: `16,790` pytest, `227` files / `2,537` Vitest), Gate B L6 (`211/211` + `14`), Gate C PG16 (`22/22`), `370/370` + `54/54` non-dev audit, latency `170/170` (`6,386.2 ms`), live acceptance (`20/20` + `LA_21` + `5/5`, `22/22` bài mẫu `emptySub=0`, `6/10` + `2/2` `FRESH_C172_*` phục vụ/từ chối sạch `0` sai, `27/27` `verify_live_math_c172.py`) và kiểm tra trực quan PNG trung gian + cuối.
-  - Kế thừa nguyên vẹn các sửa lỗi đã đóng từ Candidate `171` (`26d3850ed` / `d3d0ed6d8`) và Candidate `170` (`3241b9628` / `172a35e8a`).
+- **Đã đóng ở Candidate `173` (`660bd9458` / `4418a28d0`):**
+  - Hợp nhất và sửa tận gốc lớp lỗi trình bày & phụ thuộc trình tự dựng: dấu nhị diện đối dấu tại chân nội đoạn bản lề (`±u`), lọc `curved_solid` gốc trong `collect_solid_boundary_plane_keys` để khối con dẫn xuất không làm gắn nhầm mặt cắt `CUTTING_PLANE` là `SOLID_FACE`, chỉ giữ `goal_witness` qua mục tiêu vô hướng thực sự thụ động (thoái lui khi mục tiêu sau dựng điểm chiếu `point3` dẫn xuất), sắp xếp thứ tự phụ thuộc giả thiết trước bước đường cao, parity vòng đời học sinh trong `response_projection.py`, và kiểm thử `(MNP)` / thiết diện đồng nhất trên `phase-b-views.test.tsx` (xuất `41/41` fixture `fixtures-hybrid-preview-v173`).
+  - Dọn an toàn `2,760` tệp lịch sử dư thừa dưới `docs/` (`6,774` tệp / `343.30 MiB` -> `4,053` tệp / `290.03 MiB` cùng với `fixtures-hybrid-preview-v173`, `0` junction) và cập nhật hook quản trị `.claude/hooks/`.
+  - Vượt qua Gate A (`FULL_PRODUCT_GATE_PASS`: `16,769` pytest, `227` files / `2,538` Vitest, build `5.8 s`, demo `5/5 + 1/1`, crash `6/6`, tổng `3,142.3 s`), Gate B L6 (`211/211` + `14`), Gate C PG16 (`22/22`), `370/370` + `54/54` non-dev audit, latency `170/170` (`6,263.61 ms`), live acceptance (`20/20` + `LA_21` + `5/5`, `22/22` bài mẫu `emptySub=0`, `FRESH_C172` `6/10` + `2/2`, `FRESH_C173` `7/12` + `2/2` với `0` HTTP 500, `34/34` `verify_live_math_c173.py`) và kiểm tra trực quan PNG trước/sau.
+  - Kế thừa nguyên vẹn các sửa lỗi đã đóng từ Candidate `172` (`0e7aa5ce3` / `014616191`), `171` (`26d3850ed` / `d3d0ed6d8`) và `170` (`3241b9628` / `172a35e8a`).
 
 ---
 
@@ -19,7 +19,7 @@
 1. **`INDEPENDENT_H1_VALIDATION = NOT_MEASURED` (`BLOCKED_MISSING_EXTERNAL_H1_CORPUS_AND_PROTOCOL_PRECONDITIONS`):**
    - Bộ `94` mẫu VMMU giữ niêm phong (`opened = 0`); chưa mở `H-1C` bên ngoài trước khi có tập đề độc lập và phê duyệt của Owner. Bảo toàn nguyên vẹn tag `research-candidate-168`.
 2. **`CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED` (`AXO_VACL_MODE = "off"`):**
-   - `Rel98` và `v5_shipped` giữ nguyên; chưa có dữ liệu lớp học thực tế để bật học trực tuyến; giữ nguyên `3` template C21 ở `refresh_c172/` (`PENDING_OWNER_DECISION` / `paid_project_confirmed = false`).
+   - `Rel98` và `v5_shipped` giữ nguyên; chưa có dữ liệu lớp học thực tế để bật học trực tuyến; giữ nguyên `3` template C21 đã cập nhật ngoài Git ở `<storage_root>/evidence/construction-presentation-consolidation-c173/pending_template_refresh_r2/` (`PENDING_OWNER_DECISION` / `paid_project_confirmed = false`).
 3. **`PRODUCTION_DEPLOYMENT_VERIFIED = NO` (`BACKEND_DEPLOYMENT_PENDING = true`):**
    - Đã kiểm chứng frontend Vercel (`https://hoclieu.tech`), chưa triển khai backend VPS, PostgreSQL 16 managed, Nginx/TLS hay đẩy nhánh `main` lên remote.
 4. **Docker Linux `4c/4G` Gate E (`com.docker.service` Stopped):**
