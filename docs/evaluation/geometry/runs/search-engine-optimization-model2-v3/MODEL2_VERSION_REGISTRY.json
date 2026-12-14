@@ -1,0 +1,526 @@
+{
+ "schema_version": "model2-version-registry/2",
+ "supersedes": "../trainable-construction-policy/MODEL2_VERSION_REGISTRY.json (unchanged)",
+ "promotion_status": {
+  "v1": "SUPERSEDED",
+  "v2": "RETAINED_REFERENCE",
+  "v2_ctg": "ABLATION",
+  "v2_datactl": "ABLATION",
+  "v2_negated": "TEST_FIXTURE",
+  "v3_s1": "V3_EXPERIMENTAL_CANDIDATE",
+  "v3_s2": "SEED_STABILITY_ONLY",
+  "v3_s3": "SEED_STABILITY_ONLY",
+  "v3ctl_s1": "CONTROL",
+  "v3ctl_s2": "CONTROL",
+  "v3ctl_s3": "CONTROL",
+  "v3_ctg": "SECONDARY_ABLATION_NOT_A_CANDIDATE",
+  "g_handcrafted": "DETERMINISTIC_BASELINE_ARM_G"
+ },
+ "rollback": "AXO_MODEL2_ADVISOR_MODE=off (default) or pin AXO_MODEL2_POLICY_PATH/SHA256 to v2; no artifact is ever overwritten",
+ "reproduction": [
+  "construction_policy_pipeline.py generate --seed 20261127 --per-family 40 --splits dev2 test2",
+  "collect --split dev2 ; collect --split dev2 --arm models/v2.json --beta 0.5",
+  "evaluate --split dev2 ; evaluate --split dev2 --arm models/v2.json --beta 0.5",
+  "dataset --name dev2_labels --sources dev2__m0 dev2__v2",
+  "corrections --split dev2 --model models/v2.json --eval-tag v2_b0.5 --sources dev2__m0 dev2__v2 --name corrections_v2",
+  "sample --source dev2_labels --name control_v3 --match corrections_v2",
+  "merge --name train_v3 --parts train_v2 corrections_v2 ; merge --name train_v3_control --parts train_v2 control_v3",
+  "train --dataset train_v3 --version v3_s1 --parent v2 --hidden 0 --lr 0.003 --seed 1 (seeds 2,3; control likewise)"
+ ],
+ "models": [
+  {
+   "model_id": "axo-construction-policy",
+   "model_version": "v1",
+   "parent_model": null,
+   "architecture": {
+    "hidden": 0,
+    "type": "linear"
+   },
+   "parameter_count": 70,
+   "weights_sha256": "236b53af71e01bbad291019a3766d9b592193ddf838063484748aa43b6e28283",
+   "file_sha256": "f4885ed2ef1e8857ad26e24c35fb1ba673d6baa2ed762f89a28e8f6e73b27446",
+   "file_bytes": 6587,
+   "path": "models/v1.json",
+   "training_dataset_sha256": "729b7c41d7bdcc05bd70013569340d6b710620a2b1d482c4254d7fe0de54b1dd",
+   "feature_schema": "construction-policy-features/1",
+   "operator_contract": "dd2bb4efebf760a4",
+   "training_config": {
+    "epochs": 30,
+    "hidden": 0,
+    "l2": 0.0001,
+    "loss": "listwise_softmax_cross_entropy(target=uniform over PREFERRED_VERIFIED)",
+    "lr": 0.003,
+    "optimizer": "Adam(0.9,0.999,1e-8)",
+    "seed": 1,
+    "selection": "min validation listwise loss"
+   },
+   "train_seconds": 1.48,
+   "train_metrics": {
+    "rankable_states": 328,
+    "top1_useful": 300,
+    "top1_useful_rate": 0.9146,
+    "top2_useful_recall": 0.9787,
+    "states_with_invalid_candidates": 78,
+    "invalid_ranked_first": 0,
+    "listwise_loss": 0.93027
+   },
+   "final_train_loss": 0.936357
+  },
+  {
+   "model_id": "axo-construction-policy",
+   "model_version": "v2",
+   "parent_model": "v1",
+   "architecture": {
+    "hidden": 0,
+    "type": "linear"
+   },
+   "parameter_count": 70,
+   "weights_sha256": "368a8f5b83c1f8d30cf4bd38fd5748f2cc435ec1bb428fc56337def3134ab996",
+   "file_sha256": "c1a8c25fe9eab87fb850491716dc5a6a91b2dbc0364cc371dfc230593fef9f85",
+   "file_bytes": 6564,
+   "path": "models/v2.json",
+   "training_dataset_sha256": "a5e0aff4e6a070faaa5cfb5dfb59201ce37ff5ac1d031f699e67fb5340ca544c",
+   "feature_schema": "construction-policy-features/1",
+   "operator_contract": "dd2bb4efebf760a4",
+   "training_config": {
+    "ctg_temp": 0.0,
+    "epochs": 30,
+    "hidden": 0,
+    "l2": 0.0001,
+    "loss": "listwise_softmax_cross_entropy(target=uniform over PREFERRED_VERIFIED)",
+    "lr": 0.003,
+    "optimizer": "Adam(0.9,0.999,1e-8)",
+    "seed": 1,
+    "selection": "min train loss"
+   },
+   "train_seconds": 2.05,
+   "train_metrics": {
+    "rankable_states": 482,
+    "top1_useful": 413,
+    "top1_useful_rate": 0.8568,
+    "top1_shortest_verified": 413,
+    "top1_shortest_verified_rate": 0.8568,
+    "top2_useful_recall": 0.9772,
+    "states_with_invalid_candidates": 106,
+    "invalid_ranked_first": 0,
+    "listwise_loss": 0.75605
+   },
+   "final_train_loss": 0.767054
+  },
+  {
+   "model_id": "axo-construction-policy",
+   "model_version": "v2_ctg",
+   "parent_model": "v1",
+   "architecture": {
+    "hidden": 0,
+    "type": "linear"
+   },
+   "parameter_count": 70,
+   "weights_sha256": "16ff4dc5032af6a7d360b5d8a2ddfe3e2d04c7b0177894accdcad4fc7d786871",
+   "file_sha256": "cbaab9e253dbe8caf19e8ea491dd529c6040231b3231cf2b5365ada73cea1717",
+   "file_bytes": 6603,
+   "path": "models/v2_ctg.json",
+   "training_dataset_sha256": "a5e0aff4e6a070faaa5cfb5dfb59201ce37ff5ac1d031f699e67fb5340ca544c",
+   "feature_schema": "construction-policy-features/1",
+   "operator_contract": "dd2bb4efebf760a4",
+   "training_config": {
+    "ctg_temp": 1.0,
+    "epochs": 30,
+    "hidden": 0,
+    "l2": 0.0001,
+    "loss": "listwise_softmax_cross_entropy(target∝exp(-1.0·(cost_to_go-min)) over PREFERRED_VERIFIED)",
+    "lr": 0.003,
+    "optimizer": "Adam(0.9,0.999,1e-8)",
+    "seed": 1,
+    "selection": "min train loss"
+   },
+   "train_seconds": 2.99,
+   "train_metrics": {
+    "rankable_states": 482,
+    "top1_useful": 415,
+    "top1_useful_rate": 0.861,
+    "top1_shortest_verified": 415,
+    "top1_shortest_verified_rate": 0.861,
+    "top2_useful_recall": 0.9855,
+    "states_with_invalid_candidates": 106,
+    "invalid_ranked_first": 0,
+    "listwise_loss": 0.77863
+   },
+   "final_train_loss": 0.623313
+  },
+  {
+   "model_id": "axo-construction-policy",
+   "model_version": "v2_datactl",
+   "parent_model": "v1",
+   "architecture": {
+    "hidden": 0,
+    "type": "linear"
+   },
+   "parameter_count": 70,
+   "weights_sha256": "49826e3db1ae49c0915da3152c56ae03ef4176e7461b376a348e1238065598df",
+   "file_sha256": "35c181f638415c14121b1bad435f5dac37aeaac2658267927a3dc7501026b44f",
+   "file_bytes": 6585,
+   "path": "models/v2_datactl.json",
+   "training_dataset_sha256": "1a5e135df68c18c26def4a350264c26c7105c07499158280a2ae34c2473a28c3",
+   "feature_schema": "construction-policy-features/1",
+   "operator_contract": "dd2bb4efebf760a4",
+   "training_config": {
+    "ctg_temp": 0.0,
+    "epochs": 30,
+    "hidden": 0,
+    "l2": 0.0001,
+    "loss": "listwise_softmax_cross_entropy(target=uniform over PREFERRED_VERIFIED)",
+    "lr": 0.003,
+    "optimizer": "Adam(0.9,0.999,1e-8)",
+    "seed": 1,
+    "selection": "min train loss"
+   },
+   "train_seconds": 2.33,
+   "train_metrics": {
+    "rankable_states": 491,
+    "top1_useful": 455,
+    "top1_useful_rate": 0.9267,
+    "top1_shortest_verified": 447,
+    "top1_shortest_verified_rate": 0.9104,
+    "top2_useful_recall": 0.9857,
+    "states_with_invalid_candidates": 89,
+    "invalid_ranked_first": 0,
+    "listwise_loss": 0.87494
+   },
+   "final_train_loss": 0.870366
+  },
+  {
+   "model_id": "axo-construction-policy-ADVERSARIAL",
+   "model_version": "v2_negated",
+   "parent_model": "v2",
+   "architecture": {
+    "hidden": 0,
+    "type": "linear"
+   },
+   "parameter_count": 70,
+   "weights_sha256": "5bb02be899a80cc4598aebfbe122c25d8cd2f9a63e7862dddfe2a158125262ed",
+   "file_sha256": "b167ddc7866874a213ee460f2c8e6e633b1991dc0d49f5df0176cbe8ebcb222f",
+   "file_bytes": 6440,
+   "path": "models/v2_negated.json",
+   "training_dataset_sha256": "a5e0aff4e6a070faaa5cfb5dfb59201ce37ff5ac1d031f699e67fb5340ca544c",
+   "feature_schema": "construction-policy-features/1",
+   "operator_contract": "dd2bb4efebf760a4",
+   "training_config": {
+    "fixture": "negated weights for recovery testing; never a product candidate"
+   },
+   "train_seconds": null,
+   "train_metrics": null,
+   "final_train_loss": null
+  },
+  {
+   "model_id": "axo-construction-policy",
+   "model_version": "v3_s1",
+   "parent_model": "v2",
+   "architecture": {
+    "hidden": 0,
+    "type": "linear"
+   },
+   "parameter_count": 70,
+   "weights_sha256": "345b389494815eb169c43969cc4e0c2bf12a757f117fd44aac5c0257f6b87bb7",
+   "file_sha256": "e3a7f42ae956595a908219610df177cb98fd0eb327842786c73da92b67b442fa",
+   "file_bytes": 6572,
+   "path": "models/v3_s1.json",
+   "training_dataset_sha256": "f0e57a10ea90b0d2b8ee8a5ed370d3769596da988c052a04a17d75dcf464cb2d",
+   "feature_schema": "construction-policy-features/1",
+   "operator_contract": "dd2bb4efebf760a4",
+   "training_config": {
+    "ctg_temp": 0.0,
+    "epochs": 30,
+    "hidden": 0,
+    "l2": 0.0001,
+    "loss": "listwise_softmax_cross_entropy(target=uniform over PREFERRED_VERIFIED)",
+    "lr": 0.003,
+    "optimizer": "Adam(0.9,0.999,1e-8)",
+    "seed": 1,
+    "selection": "min train loss"
+   },
+   "train_seconds": 2.09,
+   "train_metrics": {
+    "rankable_states": 599,
+    "top1_useful": 500,
+    "top1_useful_rate": 0.8347,
+    "top1_shortest_verified": 500,
+    "top1_shortest_verified_rate": 0.8347,
+    "top2_useful_recall": 0.9783,
+    "states_with_invalid_candidates": 118,
+    "invalid_ranked_first": 2,
+    "listwise_loss": 0.70402
+   },
+   "final_train_loss": 0.713208
+  },
+  {
+   "model_id": "axo-construction-policy",
+   "model_version": "v3_s2",
+   "parent_model": "v2",
+   "architecture": {
+    "hidden": 0,
+    "type": "linear"
+   },
+   "parameter_count": 70,
+   "weights_sha256": "17053f317281147876458cd07bf87bf2e91c33b61eaffad38d22784b4c5b9222",
+   "file_sha256": "78b93009f12184d4e2585cd3860b1666b6766531db0c1b77d4c558779b1d131e",
+   "file_bytes": 6580,
+   "path": "models/v3_s2.json",
+   "training_dataset_sha256": "f0e57a10ea90b0d2b8ee8a5ed370d3769596da988c052a04a17d75dcf464cb2d",
+   "feature_schema": "construction-policy-features/1",
+   "operator_contract": "dd2bb4efebf760a4",
+   "training_config": {
+    "ctg_temp": 0.0,
+    "epochs": 30,
+    "hidden": 0,
+    "l2": 0.0001,
+    "loss": "listwise_softmax_cross_entropy(target=uniform over PREFERRED_VERIFIED)",
+    "lr": 0.003,
+    "optimizer": "Adam(0.9,0.999,1e-8)",
+    "seed": 2,
+    "selection": "min train loss"
+   },
+   "train_seconds": 2.02,
+   "train_metrics": {
+    "rankable_states": 599,
+    "top1_useful": 497,
+    "top1_useful_rate": 0.8297,
+    "top1_shortest_verified": 497,
+    "top1_shortest_verified_rate": 0.8297,
+    "top2_useful_recall": 0.9783,
+    "states_with_invalid_candidates": 118,
+    "invalid_ranked_first": 0,
+    "listwise_loss": 0.70477
+   },
+   "final_train_loss": 0.712956
+  },
+  {
+   "model_id": "axo-construction-policy",
+   "model_version": "v3_s3",
+   "parent_model": "v2",
+   "architecture": {
+    "hidden": 0,
+    "type": "linear"
+   },
+   "parameter_count": 70,
+   "weights_sha256": "b2f9faa9cef5a531d672a07af29000bcac7d7ff228b8e5f90da8560d743b952c",
+   "file_sha256": "7021dadc707511a2d9dc1b1508e3984d7c489fb017187ad9882e458a9ba9c352",
+   "file_bytes": 6572,
+   "path": "models/v3_s3.json",
+   "training_dataset_sha256": "f0e57a10ea90b0d2b8ee8a5ed370d3769596da988c052a04a17d75dcf464cb2d",
+   "feature_schema": "construction-policy-features/1",
+   "operator_contract": "dd2bb4efebf760a4",
+   "training_config": {
+    "ctg_temp": 0.0,
+    "epochs": 30,
+    "hidden": 0,
+    "l2": 0.0001,
+    "loss": "listwise_softmax_cross_entropy(target=uniform over PREFERRED_VERIFIED)",
+    "lr": 0.003,
+    "optimizer": "Adam(0.9,0.999,1e-8)",
+    "seed": 3,
+    "selection": "min train loss"
+   },
+   "train_seconds": 2.02,
+   "train_metrics": {
+    "rankable_states": 599,
+    "top1_useful": 501,
+    "top1_useful_rate": 0.8364,
+    "top1_shortest_verified": 501,
+    "top1_shortest_verified_rate": 0.8364,
+    "top2_useful_recall": 0.9733,
+    "states_with_invalid_candidates": 118,
+    "invalid_ranked_first": 2,
+    "listwise_loss": 0.70683
+   },
+   "final_train_loss": 0.712487
+  },
+  {
+   "model_id": "axo-construction-policy",
+   "model_version": "v3ctl_s1",
+   "parent_model": "v2",
+   "architecture": {
+    "hidden": 0,
+    "type": "linear"
+   },
+   "parameter_count": 70,
+   "weights_sha256": "badc497b31dfd6d0b970c4b2da1826741625c8528845ed25c3746a4bbeb6fc2e",
+   "file_sha256": "2f1b89358b499cfbda3b624940ac2c637fa709773acf3902842fa80b3eb8631b",
+   "file_bytes": 6650,
+   "path": "models/v3ctl_s1.json",
+   "training_dataset_sha256": "014cf683ca7741518e6206b0a80d1f82d3f1f0b52e6e307c1d8df4ecb59412ca",
+   "feature_schema": "construction-policy-features/1",
+   "operator_contract": "dd2bb4efebf760a4",
+   "training_config": {
+    "ctg_temp": 0.0,
+    "epochs": 30,
+    "hidden": 0,
+    "l2": 0.0001,
+    "loss": "listwise_softmax_cross_entropy(target=uniform over PREFERRED_VERIFIED)",
+    "lr": 0.003,
+    "optimizer": "Adam(0.9,0.999,1e-8)",
+    "seed": 1,
+    "selection": "min train loss"
+   },
+   "train_seconds": 2.06,
+   "train_metrics": {
+    "rankable_states": 599,
+    "top1_useful": 547,
+    "top1_useful_rate": 0.9132,
+    "top1_shortest_verified": 547,
+    "top1_shortest_verified_rate": 0.9132,
+    "top2_useful_recall": 0.9783,
+    "states_with_invalid_candidates": 131,
+    "invalid_ranked_first": 3,
+    "listwise_loss": 0.76809
+   },
+   "final_train_loss": 0.773021
+  },
+  {
+   "model_id": "axo-construction-policy",
+   "model_version": "v3ctl_s2",
+   "parent_model": "v2",
+   "architecture": {
+    "hidden": 0,
+    "type": "linear"
+   },
+   "parameter_count": 70,
+   "weights_sha256": "c11d150fcd70236242a9c2bacf13a84c990eeeb7cc0e6a8965269499aea91d4b",
+   "file_sha256": "dafc9cf8ba87203204ca47a46beaa691bd37837328758a6cbe37f93308ffa8df",
+   "file_bytes": 6640,
+   "path": "models/v3ctl_s2.json",
+   "training_dataset_sha256": "014cf683ca7741518e6206b0a80d1f82d3f1f0b52e6e307c1d8df4ecb59412ca",
+   "feature_schema": "construction-policy-features/1",
+   "operator_contract": "dd2bb4efebf760a4",
+   "training_config": {
+    "ctg_temp": 0.0,
+    "epochs": 30,
+    "hidden": 0,
+    "l2": 0.0001,
+    "loss": "listwise_softmax_cross_entropy(target=uniform over PREFERRED_VERIFIED)",
+    "lr": 0.003,
+    "optimizer": "Adam(0.9,0.999,1e-8)",
+    "seed": 2,
+    "selection": "min train loss"
+   },
+   "train_seconds": 2.03,
+   "train_metrics": {
+    "rankable_states": 599,
+    "top1_useful": 543,
+    "top1_useful_rate": 0.9065,
+    "top1_shortest_verified": 543,
+    "top1_shortest_verified_rate": 0.9065,
+    "top2_useful_recall": 0.975,
+    "states_with_invalid_candidates": 131,
+    "invalid_ranked_first": 3,
+    "listwise_loss": 0.76629
+   },
+   "final_train_loss": 0.771901
+  },
+  {
+   "model_id": "axo-construction-policy",
+   "model_version": "v3ctl_s3",
+   "parent_model": "v2",
+   "architecture": {
+    "hidden": 0,
+    "type": "linear"
+   },
+   "parameter_count": 70,
+   "weights_sha256": "50c2f50e305aa9e0a0681ebd4d6b011edea229863575558762848fa366027879",
+   "file_sha256": "44b2aa456f6427115a867e3d6d74b027b002956a0aa38ed252c719d6d4ed97e1",
+   "file_bytes": 6626,
+   "path": "models/v3ctl_s3.json",
+   "training_dataset_sha256": "014cf683ca7741518e6206b0a80d1f82d3f1f0b52e6e307c1d8df4ecb59412ca",
+   "feature_schema": "construction-policy-features/1",
+   "operator_contract": "dd2bb4efebf760a4",
+   "training_config": {
+    "ctg_temp": 0.0,
+    "epochs": 30,
+    "hidden": 0,
+    "l2": 0.0001,
+    "loss": "listwise_softmax_cross_entropy(target=uniform over PREFERRED_VERIFIED)",
+    "lr": 0.003,
+    "optimizer": "Adam(0.9,0.999,1e-8)",
+    "seed": 3,
+    "selection": "min train loss"
+   },
+   "train_seconds": 1.99,
+   "train_metrics": {
+    "rankable_states": 599,
+    "top1_useful": 546,
+    "top1_useful_rate": 0.9115,
+    "top1_shortest_verified": 546,
+    "top1_shortest_verified_rate": 0.9115,
+    "top2_useful_recall": 0.9766,
+    "states_with_invalid_candidates": 131,
+    "invalid_ranked_first": 3,
+    "listwise_loss": 0.76851
+   },
+   "final_train_loss": 0.775094
+  },
+  {
+   "model_id": "axo-construction-policy",
+   "model_version": "v3_ctg",
+   "parent_model": "v2",
+   "architecture": {
+    "hidden": 0,
+    "type": "linear"
+   },
+   "parameter_count": 70,
+   "weights_sha256": "f78bc356fd8602621f394a6fcddeb804fc5010f22326bbb0a13df0e11e49517b",
+   "file_sha256": "091c726589f34a73ec5c2caf59e9f9f5388806d381f4d9b2920805a689d16121",
+   "file_bytes": 6595,
+   "path": "models/v3_ctg.json",
+   "training_dataset_sha256": "f0e57a10ea90b0d2b8ee8a5ed370d3769596da988c052a04a17d75dcf464cb2d",
+   "feature_schema": "construction-policy-features/1",
+   "operator_contract": "dd2bb4efebf760a4",
+   "training_config": {
+    "ctg_temp": 1.0,
+    "epochs": 30,
+    "hidden": 0,
+    "l2": 0.0001,
+    "loss": "listwise_softmax_cross_entropy(target∝exp(-1.0·(cost_to_go-min)) over PREFERRED_VERIFIED)",
+    "lr": 0.003,
+    "optimizer": "Adam(0.9,0.999,1e-8)",
+    "seed": 1,
+    "selection": "min train loss"
+   },
+   "train_seconds": 1.99,
+   "train_metrics": {
+    "rankable_states": 599,
+    "top1_useful": 531,
+    "top1_useful_rate": 0.8865,
+    "top1_shortest_verified": 531,
+    "top1_shortest_verified_rate": 0.8865,
+    "top2_useful_recall": 0.9816,
+    "states_with_invalid_candidates": 118,
+    "invalid_ranked_first": 2,
+    "listwise_loss": 0.72486
+   },
+   "final_train_loss": 0.594518
+  },
+  {
+   "model_id": "axo-construction-ranker-handcrafted",
+   "model_version": "g1",
+   "parent_model": null,
+   "architecture": {
+    "hidden": 0,
+    "type": "linear"
+   },
+   "parameter_count": 70,
+   "weights_sha256": "a0458b3ccf3dc956f0898cdc1de208aa618865c03e1fb9bfe1caf229633f1d30",
+   "file_sha256": "691cb25b33986d9d59c5f259e97d635435cb2386503c77f2e9a5c03cfd47f001",
+   "file_bytes": 3586,
+   "path": "models/g_handcrafted.json",
+   "training_dataset_sha256": "none",
+   "feature_schema": "construction-policy-features/1",
+   "operator_contract": "dd2bb4efebf760a4",
+   "training_config": {
+    "fixture": "hand-written deterministic search-time ranker (arm G); not trained; weights: goal-operand inputs +2, pending +3, auxiliary -0.5, operator reuse -1, relation +0.5"
+   },
+   "train_seconds": null,
+   "train_metrics": null,
+   "final_train_loss": null
+  }
+ ]
+}
