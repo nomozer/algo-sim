@@ -1,3 +1,0 @@
-sizes (680, 836) (680, 836)
-bbox of differences (0, 0, 680, 836)
-changed pixels 47791 max 1

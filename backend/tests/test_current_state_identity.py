@@ -24,73 +24,46 @@ from pathlib import Path
 
 from app.main import CACHE_VERSION
 
-_DOC = Path(__file__).resolve().parents[2] / "docs" / "CURRENT_STATE.md"
+_DOC = Path(__file__).resolve().parents[2] / "docs" / "evaluation" / "reproducibility.md"
 _MARKER = "DANH TÍNH KHO MÃ"
 
 
-def _identity_table() -> str:
-    """Chỉ lấy KHỐI bảng danh tính.
-
-    Cả file nhắc `CACHE_VERSION` hàng chục lần trong nhật ký bump, nên quét toàn
-    file sẽ khớp nhầm một dòng lịch sử rồi báo xanh vì lý do sai.
-    """
+def _identity_block() -> str:
     text = _DOC.read_text(encoding="utf-8")
     start = text.find(_MARKER)
-    assert start > 0, f"không tìm thấy khối '{_MARKER}' trong {_DOC.name}"
-    # Khối kết thúc ở tiêu đề con đầu tiên bên trong blockquote.
-    end = text.find("> ###", start)
-    assert end > start, "khối danh tính không có điểm kết thúc nhận ra được"
+    assert start > 0, f"không tìm thấy khối '{_MARKER}' trong {_DOC}"
+    end = text.find("| Candidate |", start)
+    assert end > start, "khối danh tính không có điểm kết thúc bảng nhận ra được"
     return text[start:end]
 
 
-def _row(label: str) -> str:
-    """Ô giá trị của hàng có nhãn `label` trong bảng danh tính.
-
-    Chỉ nhận dòng THẬT SỰ là hàng bảng (≥3 dấu `|`). Khối danh tính có cả văn
-    xuôi trong blockquote, và văn xuôi đó nhắc chính những tên này — khớp trần
-    theo `startswith('>')` sẽ bắt nhầm câu văn rồi báo lỗi ở chỗ vô can.
-    """
-    for line in _identity_table().splitlines():
-        stripped = line.lstrip()
-        if label not in line or not stripped.startswith(">") or line.count("|") < 3:
-            continue
-        cells = [c.strip() for c in stripped.lstrip(">").strip().split("|")]
-        # ['', nhãn, giá trị, ''] — ô giá trị là phần tử thứ 3.
-        return cells[2]
-    raise AssertionError(f"bảng danh tính thiếu hàng '{label}'")
+def _bullet(prefix: str) -> str:
+    for line in _identity_block().splitlines():
+        if prefix in line:
+            return line
+    raise AssertionError(f"khối danh tính thiếu dòng {prefix!r}")
 
 
 def test_cache_version_trong_bang_danh_tinh_khop_nguon():
-    cell = _row("CACHE_VERSION")
-    assert f"**{CACHE_VERSION}**" in cell, (
-        f"docs/CURRENT_STATE.md ghi CACHE_VERSION = {cell!r} nhưng nguồn "
-        f"(app.main.CACHE_VERSION) là {CACHE_VERSION!r}. Sửa TÀI LIỆU, đừng sửa mã."
+    line = _bullet("CACHE_VERSION")
+    assert f'`"{CACHE_VERSION}"`' in line or f"**{CACHE_VERSION}**" in line, (
+        f"docs/evaluation/reproducibility.md ghi {line!r} nhưng app.main.CACHE_VERSION là {CACHE_VERSION!r}"
     )
 
 
-
 def test_nang_luc_hinh_hoc_trong_bang_danh_tinh_khop_tham_quyen():
-    """Số sống của bảng danh tính nay là NĂNG LỰC HÌNH HỌC, không phải danh mục.
-
-    ⚠️ Ba test cũ ở đây khoá `Family / Target` và `phân rã family` theo
-    `build_matrix()`/`CATALOG` — danh mục 24 target Tin học. Danh mục ấy đã gỡ
-    (`LEGACY_INFORMATICS_REMOVAL`), nên bảng phải khai thứ đang chạy: số phép
-    dựng, số câu lệnh dựng, số phép đo. Vẫn là số SỐNG, vẫn dẫn từ thẩm quyền,
-    vẫn kèm câu lệnh kiểm được.
-    """
     from app.simulation.semantic_program.ir_static_check import (
         _CHU_KY, _KIEU_DO, _KIEU_DUNG,
     )
 
-    cell = _row('Năng lực hình học')
-    mong = f'**{len(_CHU_KY)} phép dựng · {len(_KIEU_DUNG)} câu lệnh · {len(_KIEU_DO)} phép đo**'
-    assert mong in cell, (
-        f'docs/CURRENT_STATE.md ghi {cell!r} nhưng thẩm quyền đếm được {mong}. '
-        f'Kiểm: backend/scripts/audit_named_operand_ergonomics.py')
+    line = _bullet("Registry Counts")
+    mong = f"`len(_CHU_KY) = {len(_CHU_KY)}`, `len(_KIEU_DUNG) = {len(_KIEU_DUNG)}`, `len(_KIEU_DO) = {len(_KIEU_DO)}`"
+    assert mong in line, (
+        f"docs/evaluation/reproducibility.md ghi {line!r} nhưng nguồn đếm được {mong}"
+    )
 
 
 def test_bang_danh_tinh_van_giu_cau_lenh_kiem_duoc():
-    """Hàng số sống phải kèm cách kiểm — bảng không có đường kiểm thì lại trôi."""
-    for label in ('CACHE_VERSION', 'Năng lực hình học'):
-        cell = _row(label)
-        assert 'kiểm:' in cell, f"hàng '{label}' mất câu lệnh kiểm"
+    text = _DOC.read_text(encoding="utf-8")
+    assert "freeze_evaluation_candidate.py --verify" in text
+    assert "lock_cache_identity.py --verify" in text

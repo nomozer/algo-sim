@@ -166,7 +166,7 @@ if (plan.unknown.length) {
   plan.reasons.push({
     files: plan.unknown,
     why: "KHÔNG TRA RA CHỦ SỞ HỮU — leo thang lên gate miền rộng. Thêm file vào " +
-         "`SHARED_OWNERS`/`DOMAIN_OF` (và `docs/CODE_INDEX.md`) để lần sau chọn hẹp lại.",
+         "`SHARED_OWNERS`/`DOMAIN_OF` (và cập nhật Graphify / docs/architecture/overview.md) để lần sau chọn hẹp lại.",
     tests: ["src/", "PYTEST"],
   });
 }
@@ -177,7 +177,7 @@ const newProd = changed.filter((f) => !NON_PRODUCTION.test(f) && !tracked.has(f)
   && (f.startsWith("frontend/src/") || f.startsWith("frontend/scripts/")));
 if (newProd.length) {
   plan.patterns.add("src/code-index-sync.test.ts");
-  plan.reasons.push({ files: newProd, why: "CODE_INDEX_UPDATE_REQUIRED — file sản phẩm mới phải có entry mô tả nó sở hữu gì", tests: ["src/code-index-sync.test.ts"] });
+  plan.reasons.push({ files: newProd, why: "MODULE_HYGIENE_REQUIRED — file sản phẩm mới phải được kiểm sở hữu/Graphify ignore", tests: ["src/code-index-sync.test.ts"] });
 }
 
 console.log("T0 IMPACT GATE\n");
@@ -225,5 +225,5 @@ const secs = ((Date.now() - t0) / 1000).toFixed(1);
 console.log(`\nKết quả: ${ok ? (status === "IMPACT_MAPPING_MISSING" ? "IMPACT_GATE_PASS (đã leo thang)" : "IMPACT_GATE_PASS") : "IMPACT_GATE_FAIL"}`);
 console.log(`Thời gian: ${secs}s`);
 console.log("\n⚠️ IMPACT_GATE_PASS chỉ nói về tập vừa chọn. Nó KHÔNG thay được gate\n" +
-  "   sản phẩm đầy đủ (T3) — xem docs/TEST_TIERS.md.");
+  "   sản phẩm đầy đủ (T3) — xem docs/development/testing.md.");
 process.exit(ok ? 0 : 1);

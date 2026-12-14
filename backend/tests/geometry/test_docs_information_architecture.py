@@ -33,10 +33,10 @@ import audit_docs_information_architecture as A  # noqa: E402
 # ==============================================================================
 
 def test_inv_01_ownership_matrix_complete_and_valid():
-    """1. Ownership matrix tồn tại và đầy đủ 11 domain."""
+    """1. Ownership matrix tồn tại và đầy đủ 13 domain sống."""
     res = A.audit_ownership(REPO)
-    assert res["domains_total"] == 11
-    assert len(res["domains"]) == 11
+    assert res["domains_total"] == len(A.CANONICAL_DOMAINS) == 13
+    assert len(res["domains"]) == 13
     assert len(res["missing_canonical_files"]) == 0, f"Thiếu file canonical: {res['missing_canonical_files']}"
     assert res["valid"] is True
 
@@ -48,39 +48,51 @@ def test_inv_02_each_domain_has_unique_canonical_owner():
 
 
 def test_inv_03_no_unnecessary_new_files_created():
-    """3. Không tạo file mới khi canonical equivalent đã tồn tại."""
-    # Kiểm tra các file canonical được tạo đúng theo danh sách conditional audit
-    allowed_created = {
+    """3. Tài liệu sống cốt lõi và Graphify ignore tồn tại đầy đủ."""
+    required = {
         "AGENTS.md",
-        "docs/ROADMAP.md",
+        "README.md",
+        "CONTRIBUTING.md",
+        "DESIGN.md",
+        ".graphifyignore",
+        "docs/RULES.md",
         "docs/OPEN_ISSUES.md",
-        "docs/MIGRATION_CHECKLIST.md",
-        "docs/AI_CONTEXT_BUNDLE.md",
-        "docs/EVIDENCE_INDEX.md",
         "docs/README.md",
+        "docs/architecture/overview.md",
+        "docs/development/testing.md",
+        "docs/frontend/design-system.md",
+        "docs/evaluation/results.md",
+        "docs/evaluation/reproducibility.md",
     }
-    for f in allowed_created:
-        assert (REPO / f).is_file(), f"File conditional cần thiết chưa tồn tại: {f}"
+    for f in required:
+        assert (REPO / f).is_file(), f"Tài liệu cốt lõi chưa tồn tại: {f}"
 
 
 def test_inv_04_agents_rules_entrypoint_does_not_duplicate_full_rules():
-    """4. AGENTS.md chỉ là entry point ngắn, không lặp lại toàn bộ rules của docs/RULES.md."""
+    """4. AGENTS.md chỉ là entry point ngắn, trỏ tới docs/RULES.md."""
     agents_p = REPO / "AGENTS.md"
     rules_p = REPO / "docs" / "RULES.md"
     assert agents_p.is_file() and rules_p.is_file()
     agents_lines = agents_p.read_text(encoding="utf-8").splitlines()
-    rules_lines = rules_p.read_text(encoding="utf-8").splitlines()
-    assert len(agents_lines) < 200, f"AGENTS.md quá dài ({len(agents_lines)} dòng), vi phạm vai trò entry point"
+    assert len(agents_lines) < 200, f"AGENTS.md quá dài ({len(agents_lines)} dòng)"
     assert "docs/RULES.md" in agents_p.read_text(encoding="utf-8")
 
 
-def test_inv_05_architecture_map_and_current_state_separated():
-    """5. ARCHITECTURE_MAP và CURRENT_STATE không sở hữu cùng nội dung chi tiết."""
-    arch_p = REPO / "docs" / "ARCHITECTURE_MAP.md"
-    curr_p = REPO / "docs" / "CURRENT_STATE.md"
-    assert arch_p.is_file() and curr_p.is_file()
-    curr_text = curr_p.read_text(encoding="utf-8")
-    assert "ARCHITECTURE_MAP.md" in curr_text
+def test_inv_05_living_docs_and_deprecated_root_docs_removed():
+    """5. Các bản tóm tắt dư thừa thời trước (ARCHITECTURE_MAP / CURRENT_STATE / CODE_INDEX) đã dọn."""
+    for legacy_root_doc in (
+        "ARCHITECTURE_MAP.md",
+        "CURRENT_STATE.md",
+        "CODE_INDEX.md",
+        "STATUS_LEDGER.md",
+        "EVIDENCE_INDEX.md",
+        "AI_CONTEXT_BUNDLE.md",
+        "OPERATIONS.md",
+        "TEST_TIERS.md",
+    ):
+        assert not (REPO / "docs" / legacy_root_doc).exists(), f"Tài liệu dư thừa chưa dọn: docs/{legacy_root_doc}"
+    assert not (REPO / "GEOMETRY_VISUAL_SPEC.md").exists()
+    assert not (REPO / "docs" / "legacy").exists()
 
 
 def test_inv_06_canonical_docs_paths_exist():
@@ -94,43 +106,11 @@ def test_inv_06_canonical_docs_paths_exist():
 
 
 def test_inv_07_internal_markdown_links_resolve():
-    """7. Link nội bộ trong các tài liệu canonical resolve được."""
+    """7. Link nội bộ trong toàn bộ tài liệu canonical resolve được."""
     canonical_files = [REPO / spec["canonical_path"] for spec in A.CANONICAL_DOMAINS.values()]
     canonical_files.append(REPO / "AGENTS.md")
     res = A.audit_internal_links(REPO, canonical_files)
     assert res["valid"] is True, f"Phát hiện broken link trong canonical docs: {res['broken_links']}"
-
-
-def test_inv_08_code_index_paths_exist():
-    """8. CODE_INDEX paths tồn tại hoặc được đánh dấu HISTORICAL_REMOVED."""
-    res = A.audit_code_index(REPO)
-    assert res["valid"] is True, f"Phát hiện stale paths trong CODE_INDEX.md: {res['stale_paths']}"
-
-
-def test_inv_09_ledger_report_paths_exist():
-    """9. STATUS_LEDGER report paths và artifact paths tồn tại."""
-    res = A.audit_status_ledger(REPO)
-    assert res["valid"] is True, f"Lỗi trong STATUS_LEDGER: missing reports: {res.get('missing_reports')}, missing artifacts: {res.get('missing_artifacts')}"
-
-
-def test_inv_10_evidence_artifact_paths_exist():
-    """10. EVIDENCE_INDEX report và artifact paths tồn tại."""
-    res = A.audit_evidence_index(REPO)
-    assert res["valid"] is True, f"Lỗi trong EVIDENCE_INDEX: {res.get('missing_paths')}"
-
-
-def test_inv_11_correction_chain_acyclic():
-    """11. Chuỗi correction chain không bị chu trình (acyclic DAG)."""
-    res = A.audit_evidence_index(REPO)
-    assert res["has_cycle"] is False, f"Phát hiện chu trình trong correction chain: {res.get('cycle_nodes')}"
-
-
-def test_inv_12_wave_ids_unique():
-    """12. Wave IDs duy nhất trong STATUS_LEDGER và EVIDENCE_INDEX."""
-    res_l = A.audit_status_ledger(REPO)
-    assert res_l["duplicate_wave_id_count"] == 0
-    res_e = A.audit_evidence_index(REPO)
-    assert len(res_e.get("duplicate_waves", [])) == 0
 
 
 def test_inv_13_issue_ids_unique():
@@ -140,7 +120,7 @@ def test_inv_13_issue_ids_unique():
 
 
 def test_inv_14_single_canonical_next_action():
-    """14. Chỉ có đúng một canonical next action duy nhất."""
+    """14. Không có mâu thuẫn CANONICAL_NEXT_ACTION."""
     res = A.audit_canonical_next_action(REPO)
     assert res["valid"] is True, f"Phát hiện non-canonical next actions: {res.get('non_canonical_actions')}"
 
@@ -149,21 +129,6 @@ def test_inv_15_stable_rules_contain_no_mutable_state():
     """15. Agent rules không chứa mutable HEAD / candidate / cache / favicon / test count."""
     res = A.audit_stable_mutable_separation(REPO)
     assert res["valid"] is True, f"Vi phạm phân tách stable/mutable: {res.get('violations')}"
-
-
-def test_inv_16_current_state_does_not_self_reference_commit_sha():
-    """16. CURRENT_STATE.md không tự ghi SHA commit của chính nó."""
-    cs_p = REPO / "docs" / "CURRENT_STATE.md"
-    content = cs_p.read_text(encoding="utf-8")
-    assert "DOCUMENTATION_COMMIT_ROLE = SELF" in content
-
-
-def test_inv_17_handoff_bundle_under_line_limit():
-    """17. AI_CONTEXT_BUNDLE.md không vượt quá giới hạn 300 dòng."""
-    handoff_p = REPO / "docs" / "AI_CONTEXT_BUNDLE.md"
-    assert handoff_p.is_file()
-    lines = handoff_p.read_text(encoding="utf-8").splitlines()
-    assert len(lines) <= 300, f"AI_CONTEXT_BUNDLE có {len(lines)} dòng (giới hạn <= 300)"
 
 
 def test_inv_18_claim_bearing_artifacts_unmutated():
@@ -285,24 +250,23 @@ def test_inv_22_secret_scan_clean():
 
 
 def test_inv_23_docs_root_is_a_closed_list():
-    """23. Mọi docs/*.md là tài liệu chuẩn tắc, dự án hoặc ngoại lệ path-bound trong catalog đóng;
-    mọi báo cáo đã chuyển mà catalog trỏ tới phải tồn tại duy nhất."""
+    """23. Mọi docs/*.md là danh sách đóng các tài liệu sống chuẩn tắc và các link trong docs/README.md đều tồn tại."""
     res = A.audit_docs_layout(REPO)
     assert res["valid"] is True, (
-        f"chưa phân loại: {res['unclassified']} · catalog trỏ file mất: {res['catalog_missing']} · "
-        f"trùng lớp: {res['overlap']} · thư mục lạ: {res['unexpected_dirs']}")
-    assert res["catalog_count"] == 167
+        f"chưa phân loại: {res['unclassified']} · thiếu gốc: {res['missing_root']} · "
+        f"link hỏng: {res['catalog_missing']} · thư mục lạ: {res['unexpected_dirs']}")
+    assert res["root_doc_count"] == 3
+    assert res["catalog_count"] >= 10
     assert res["duplicate_targets"] == []
 
 
 def test_inv_24_navigation_hubs_links_resolve():
-    """24. (W19) Link trong các cổng điều hướng (README gốc, hub research/evaluation/legacy/architecture, bản đồ
-    tuyên bố, catalog báo cáo) resolve được — và chúng nằm trong phạm vi mặc định của audit."""
+    """24. Link trong các cổng điều hướng sống đều resolve được."""
     hubs = [REPO / p for p in A.NAVIGATION_DOCS]
     assert all(h.is_file() for h in hubs), [str(h) for h in hubs if not h.is_file()]
     res = A.audit_internal_links(REPO, hubs)
     assert res["valid"] is True, f"link hỏng trong hub: {res['broken_links']}"
-    assert res["total_links_checked"] >= 200  # catalog một mình đã > 150 link
+    assert res["total_links_checked"] >= 20
 
 
 # ==============================================================================
@@ -356,7 +320,7 @@ def test_fi_06_ownership_collision_rejected():
     orig = copy.deepcopy(A.CANONICAL_DOMAINS)
     try:
         mock_domains = copy.deepcopy(A.CANONICAL_DOMAINS)
-        mock_domains["architecture_map"]["canonical_path"] = "docs/RULES.md"
+        mock_domains["architecture_overview"]["canonical_path"] = "docs/RULES.md"
         A.CANONICAL_DOMAINS = mock_domains
         res = A.audit_ownership(REPO)
         assert res["valid"] is False
@@ -409,17 +373,16 @@ def test_fi_10_handoff_missing_section_rejected():
     assert len(missing) > 0
 
 
-def test_fi_11_roadmap_missing_action_rejected():
-    """FI-11: Roadmap thiếu canonical next action -> bị phát hiện."""
-    rm_p = REPO / "docs" / "ROADMAP.md"
-    orig = rm_p.read_text(encoding="utf-8") if rm_p.exists() else ""
+def test_fi_11_unexpected_next_action_rejected(tmp_path: Path):
+    """FI-11: Khai báo CANONICAL_NEXT_ACTION không hợp lệ trong OPEN_ISSUES -> bị phát hiện."""
+    oi_p = REPO / "docs" / "OPEN_ISSUES.md"
+    orig = oi_p.read_text(encoding="utf-8")
     try:
-        rm_p.write_text(orig + "\nCANONICAL_NEXT_ACTION = INVALID_UNKNOWN_ACTION_XYZ\n", encoding="utf-8")
+        oi_p.write_text(orig + "\nCANONICAL_NEXT_ACTION = INVALID_UNKNOWN_ACTION_XYZ\n", encoding="utf-8")
         res = A.audit_canonical_next_action(REPO)
         assert res["valid"] is False
     finally:
-        if orig:
-            rm_p.write_text(orig, encoding="utf-8")
+        oi_p.write_text(orig, encoding="utf-8")
 
 
 def test_fi_12_unmapped_report_rejected():

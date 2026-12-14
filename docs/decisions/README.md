@@ -6,11 +6,9 @@
 
 ## Active Foundational Decisions
 
-Existing binding architecture decisions live in `docs/architecture/` and are preserved at their canonical paths to protect existing tests and code references:
-
-| Decision | Summary | Location |
+| Decision | Summary | Canonical Reference |
 |---|---|---|
-| **Hybrid `/4` Target Architecture** | AI extracts `TypedFactNext /2` only; deterministic planner + exact kernel + Adapter `/4` own geometry and simulation | [`../architecture/HYBRID_B_TARGET_ARCHITECTURE_DECISION.md`](../architecture/HYBRID_B_TARGET_ARCHITECTURE_DECISION.md) |
-| **Text-to-Geometry Functions** | Separation of reading from deterministic geometric operators (`Registry /33`, `Engine /24`) | [`../architecture/TEXT_TO_GEOMETRY_FUNCTIONS_DECISION.md`](../architecture/TEXT_TO_GEOMETRY_FUNCTIONS_DECISION.md) |
-| **Cuboid & Regular Prism Topology** | Closed solid topology rules and `AMBIGUOUS_TOPOLOGY` fail-closed boundary | [`../architecture/CUBOID_CUBE_CONTRACT_DECISION.md`](../architecture/CUBOID_CUBE_CONTRACT_DECISION.md) |
-| **Composite & Residual Volume** | Wave 2C multi-solid affine framing & Wave 3A exact volume ratios / containment certificates | [`../architecture/WAVE3A_CONTRACT_DECISION.md`](../architecture/WAVE3A_CONTRACT_DECISION.md) |
+| **Hybrid `/4` Target Architecture** | AI extracts verified `TypedFactNext /2` facts only; deterministic Source Gate + Planner + Exact Kernel + Adapter `/4` own geometry and simulation | [`../architecture/HYBRID_BACKEND_TARGET_ARCHITECTURE.md`](../architecture/HYBRID_BACKEND_TARGET_ARCHITECTURE.md) |
+| **Layer Ownership & `R0` Invariants** | One-way dependency flow (`typed_fact_next -> planner -> engine -> adapter4_route -> Scene3D / 2D Illustration`), fail-closed validation, Alembic Postgres schema ownership | [`../architecture/overview.md`](../architecture/overview.md) |
+| **Scene3D Identity & Occlusion** | Backend owns `edge_ownership`, `SOLID_FACE` occlusion, and exact Gram verification; renderer owns only camera and UI playback | [`../architecture/OCCLUSION_AND_SCENE_IDENTITY_AMENDMENT.md`](../architecture/OCCLUSION_AND_SCENE_IDENTITY_AMENDMENT.md) |
+| **Unified 2D & 3D Presentation** | Shared visual semantics across Library Samples, Live, Saved, Shared, and 2D Illustration (`Scene3D` ↔ `illustration-renderer.ts`) | [`../frontend/design-system.md`](../frontend/design-system.md) |

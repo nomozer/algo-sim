@@ -1,45 +1,55 @@
-# Testing & Evaluation Reusability
+# Testing Tiers, Impact Selection & Reusability Policy
 
-> Authoritative tier label definitions remain in [`../TEST_TIERS.md`](../TEST_TIERS.md) (`IMPACT_GATE_PASS`, `DOMAIN_GATE_PASS`, `WAVE_GATE_PASS`, `FULL_PRODUCT_GATE_PASS`). This document defines day-to-day testing commands and the **Test & Evaluation Reusability** policy.
+> Single living source of truth for AlgoSim's 4 test tiers (`T0–T3`), semantic label contract (locked by `frontend/src/test-tiers.test.ts` and `frontend/scripts/impact.mjs`), visual capture hygiene, and test reusability rules.
 
-## 1. Test Reusability Policy
+---
 
-- **Reuse existing domain suites:** Add new regression tests to the module/domain suite that owns the behavior (e.g., `backend/tests/geometry/test_session2_quality_closure.py`, `frontend/src/components/__tests__/geometry-toolbar-interactions.test.tsx`).
-- **No task/session-named suites:** Do not create one-off test files named after temporary waves, prompts, or agent sessions.
-- **No empty or weakened assertions:** Never relax tolerances, delete failing assertions, or accept skipped checks just to make CI green.
-- **Zero live AI in default tests:** Both `backend/conftest.py` and `frontend/src/test-setup.ts` enforce `0` live external AI calls by default.
-- **Preserve research & freeze boundaries:** Do not merge tests in ways that blur independent holdout (`H-1`), freeze guards (`test_inv_20`), or runtime parity contracts.
-- **Promote reusable harnesses:** Benchmarks and corpus audits needed across milestones live as portable scripts under `backend/scripts/` (indexed in [`../CODE_INDEX.md`](../CODE_INDEX.md)), never left indefinitely in temporary scratch directories.
+## 1. Four Verification Tiers (`TEST_TIERS`)
 
-## 2. Standard Commands
+| Tier | Scope | Command | Emitted Label | Allowed Claim |
+|---|---|---|---|---|
+| **T0** IMPACT | Fast feedback during edits | `node frontend/scripts/impact.mjs` | `IMPACT_GATE_PASS` | Only impacted files passed — **never** full-product green |
+| **T1** DOMAIN | Completed a domain slice | `cd frontend && npm run test:domain:<domain>` | `DOMAIN_GATE_PASS` | Single domain passed (`geometry`, `semantic`, `shared-ui`) |
+| **T2** WAVE | Pre-commit milestone check | `cd frontend && npm run test:wave` | `WAVE_GATE_PASS` | Typecheck + build + architecture guards passed |
+| **T3** FULL | Candidate freeze / release gate | `node frontend/scripts/full-gate.mjs` | `FULL_PRODUCT_GATE_PASS` | Full backend `pytest` + frontend `vitest` + `tsc`/`vite build` + deterministic demo replay & crash surface |
 
-### Fast Targeted Loop (During Development)
+### Mandatory Tier Invariants (Non-Negotiable)
+- **Quy tắc bắt buộc:** không bao giờ được chọn 0 test khi có thay đổi mã sản phẩm: nếu `impact.mjs` không tra ra chủ sở hữu, phải phát `IMPACT_MAPPING_MISSING` và leo thang lên tầng rộng hơn — tuyệt đối không trả về `"0 test, xanh"`.
+- **Shared owners widen blast radius:** thay đổi ở module dùng chung (`store.ts`, `global.css`, `SimulationWorkspace.tsx`, `scene3d-model.ts`) tự động kích hoạt các suite phụ thuộc và guard kiến trúc (`code-index-sync.test.ts`, `tokens.test.ts`, `ui-hygiene.test.ts`, `rules-hygiene.test.ts`).
+- **Tầng nhỏ không nói giọng tầng lớn:** chỉ T3 được phát `FULL_PRODUCT_GATE_PASS`; các tầng T0–T2 chỉ xác nhận tập chọn của chúng.
+- **Live AI is opt-in only:** cả `backend/conftest.py` và `frontend/src/test-setup.ts` khóa `0` external API calls mặc định.
+
+---
+
+## 2. Test Reusability & Capture Hygiene Rules
+
+1. **Reuse existing domain suites:** Add new regression cases to the owning domain suite (e.g., `backend/tests/geometry/test_session2_quality_closure.py`, `backend/tests/geometry/test_presentation_adapter*.py`, `frontend/src/simulations/domains/geometry/scene3d.test.tsx`, `illustration/illustration-mode.test.tsx`). Do not create temporary task/session-named test files.
+2. **No weakened assertions or silent skips:** Never relax numeric tolerances, drop failing checks, or inflate skipped counts to force green CI.
+3. **Preserve frozen research boundaries:** Keep `research-candidate-168` (`--verify-historical`), `test_inv_20`, and independent `H-1` separation intact.
+4. **Promote reusable harnesses:** Long-lived benchmark/audit scripts belong under `backend/scripts/` or `frontend/scripts/`.
+5. **Browser capture discipline:** Check pixel invariants in memory (`canvasFrame`) rather than saving thousands of intermediate PNGs into Git. Keep screenshots outside Git under `<storage_root>/evidence/` for Owner review, and isolate headless Chromium temp profiles with cleanup/ownership tracking (`frontend/scripts/capture-policy.mjs`, `browser-runner.mjs`).
+
+---
+
+## 3. Standard Commands
 
 ```bash
-# Frontend impact selector (T0):
+# --- Fast Targeted Loop (Do NOT run Full T3 on every small edit) ---
 cd frontend && node scripts/impact.mjs --files src/styles/global.css
+cd frontend && npx vitest run src/simulations/domains/geometry/scene3d.test.tsx
+cd backend && .venv\Scripts\python.exe -m pytest -q tests/geometry/test_session2_quality_closure.py
 
-# Targeted Vitest:
-cd frontend && npx vitest run src/components/__tests__/geometry-toolbar-interactions.test.tsx
-
-# Targeted Pytest:
-cd backend && .venv/Scripts/python.exe -m pytest -q tests/geometry/test_session2_quality_closure.py
-```
-
-### Guard & Hygiene Suite (Before Commit)
-
-```bash
-backend/.venv/Scripts/python.exe backend/scripts/check_publication_safety.py --head
+# --- Guard & Governance Checks (Before Commit) ---
+backend/.venv/Scripts/python.exe backend/scripts/check_publication_safety.py --staged
 backend/.venv/Scripts/python.exe backend/scripts/audit_docs_information_architecture.py
 backend/.venv/Scripts/python.exe backend/scripts/freeze_evaluation_candidate.py --verify --json
 backend/.venv/Scripts/python.exe backend/scripts/freeze_evaluation_candidate.py --verify-historical --json
 backend/.venv/Scripts/python.exe backend/scripts/lock_cache_identity.py --verify
 backend/.venv/Scripts/python.exe -m pytest -q backend/tests/test_finalization_hygiene.py backend/tests/test_cache_identity.py backend/tests/test_current_state_identity.py backend/tests/geometry/test_docs_information_architecture.py
 cd frontend && npm test && npx tsc --noEmit && npm run build
+
+# --- Full Release Qualification (`T3` & Reconciled Audits) ---
+node frontend/scripts/full-gate.mjs
+backend/.venv/Scripts/python.exe backend/scripts/audit_pooled_nondev_l4_and_negatives.py
+backend/.venv/Scripts/python.exe backend/scripts/benchmark_planner_latency.py --phase final
 ```
-
-### Full Release Qualification (`T3` & Reconciled Audits)
-
-- Full Product Gate: `node frontend/scripts/full-gate.mjs` (`pytest` + `vitest` + `tsc`/`vite build` + deterministic demo replay + crash surface audit).
-- Reconciled non-dev L4 & negative audit: `backend/.venv/Scripts/python.exe backend/scripts/audit_pooled_nondev_l4_and_negatives.py`
-- Lossless planner & adapter latency benchmark: `backend/.venv/Scripts/python.exe backend/scripts/benchmark_planner_latency.py --phase final`

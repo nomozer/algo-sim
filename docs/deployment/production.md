@@ -1,6 +1,6 @@
 # Production & Deployment Readiness
 
-> Consolidates frontend deployment on Vercel (`https://hoclieu.tech`) and backend/PostgreSQL VPS readiness. Detailed low-level procedures remain referenced in [`../architecture/VERCEL_FRONTEND_DEPLOYMENT_RUNBOOK.md`](../architecture/VERCEL_FRONTEND_DEPLOYMENT_RUNBOOK.md) and [`../OPERATIONS.md`](../OPERATIONS.md).
+> Consolidates frontend deployment on Vercel (`https://hoclieu.tech`) and backend/PostgreSQL VPS readiness. Detailed Vercel steps live in [`../architecture/VERCEL_FRONTEND_DEPLOYMENT_RUNBOOK.md`](../architecture/VERCEL_FRONTEND_DEPLOYMENT_RUNBOOK.md); environment and PostgreSQL backup/restore procedures live in [`../reference/configuration.md`](../reference/configuration.md).
 
 ## 1. Current Deployment Status
 
@@ -17,7 +17,5 @@
 
 1. Complete Owner Live Acceptance on `http://localhost:3000`.
 2. Authorize pushing pending finalization/CI fixes to `main` and confirm green GitHub Actions CI run.
-3. Run Docker Linux `4c/4G` Gate E on Candidate `169` once Docker daemon is started with Administrator privilege.
+3. Run Docker Linux `4c/4G` Gate E once Docker daemon (`com.docker.service`) is available with Administrator privilege.
 4. Provision target VPS (Ubuntu 22.04/24.04, Nginx TLS, PostgreSQL 16 backup/restore drill, DNS `api.hoclieu.tech`, CORS & HTTPS cookie smoke check).
-
-For detailed Vercel troubleshooting & rollback steps, see [`../architecture/VERCEL_FRONTEND_DEPLOYMENT_RUNBOOK.md`](../architecture/VERCEL_FRONTEND_DEPLOYMENT_RUNBOOK.md). For PostgreSQL backup/restore and `manage_admin.py` commands, see [`../OPERATIONS.md`](../OPERATIONS.md).

@@ -189,16 +189,15 @@ def collect_historical_byte_integrity() -> dict[str, Any]:
 
 def collect_report_classification() -> dict[str, Any]:
     canonical_docs = {
-        "RULES.md", "ARCHITECTURE_MAP.md", "CURRENT_STATE.md", "STATUS_LEDGER.md",
-        "CODE_INDEX.md", "ROADMAP.md", "OPEN_ISSUES.md", "MIGRATION_CHECKLIST.md",
-        "AI_CONTEXT_BUNDLE.md", "EVIDENCE_INDEX.md", "README.md",
+        "RULES.md",
+        "OPEN_ISSUES.md",
+        "README.md",
     }
 
-    ledger_text = (REPO / "docs" / "STATUS_LEDGER.md").read_text(encoding="utf-8", errors="ignore")
-    evidence_text = (REPO / "docs" / "EVIDENCE_INDEX.md").read_text(encoding="utf-8", errors="ignore")
+    readme_text = (REPO / "docs" / "README.md").read_text(encoding="utf-8", errors="ignore")
+    open_issues_text = (REPO / "docs" / "OPEN_ISSUES.md").read_text(encoding="utf-8", errors="ignore")
 
     all_docs = sorted((REPO / "docs").glob("*.md"))
-    correction_patterns = ["REPAIR", "REVIEW", "RECONCILIATION", "CORRECTION", "HARDENING"]
 
     classification: dict[str, list[str]] = {
         "REGISTERED_WAVE": [],
@@ -212,41 +211,24 @@ def collect_report_classification() -> dict[str, Any]:
         name = p.name
         if name in canonical_docs:
             classification["NON_WAVE_CANONICAL_DOC"].append(name)
-        elif f"docs/{name}" in ledger_text or name in ledger_text:
-            if any(w in name for w in correction_patterns):
-                classification["CORRECTION_REPORT"].append(name)
-            else:
-                classification["REGISTERED_WAVE"].append(name)
-        elif f"docs/{name}" in evidence_text or name in evidence_text:
-            if any(w in name for w in correction_patterns):
-                classification["CORRECTION_REPORT"].append(name)
-            else:
-                classification["REGISTERED_WAVE"].append(name)
-        elif any(name.startswith(pfx) for pfx in [
-            "THESIS_", "DESIGN_", "DEMO_", "TEST_", "OPERATIONS", "CORRECTNESS",
-            "COVERAGE", "REPOSITORY_MAP", "POST_THESIS", "PEDAGOGICAL",
-        ]):
+        elif name in readme_text or name in open_issues_text:
             classification["SUPPORTING_REPORT"].append(name)
         else:
-            classification["SUPPORTING_REPORT"].append(name)
+            classification["NOT_RECOVERABLE"].append(name)
 
     total_classified = sum(len(v) for v in classification.values())
     unresolved_count = len(classification["NOT_RECOVERABLE"])
     is_complete = (total_classified == len(all_docs)) and (unresolved_count == 0)
 
-    # Explanation of count differences
     counts_explanation = {
         "total_docs_files": len(all_docs),
         "canonical_docs_count": len(classification["NON_WAVE_CANONICAL_DOC"]),
         "registered_waves_count": len(classification["REGISTERED_WAVE"]),
         "correction_reports_count": len(classification["CORRECTION_REPORT"]),
         "supporting_reports_count": len(classification["SUPPORTING_REPORT"]),
-        "recent_ledger_waves_section_6": 12,
         "explanation": (
-            "Section 6 của STATUS_LEDGER.md chỉ ghi nhận 12 wave gần nhất (từ 2026-09-17 đến 2026-09-22). "
-            "Toàn bộ 186 tệp docs/*.md được phân loại đầy đủ bằng máy vào 5 nhóm chuẩn tắc: "
-            "64 wave chính thức, 28 báo cáo đính chính, 83 tài liệu hỗ trợ/luận án, 11 tệp canonical. "
-            "Số lượng báo cáo chưa ánh xạ: 0."
+            "Gốc docs/ sau system-finalization chỉ giữ danh sách đóng các tài liệu sống chuẩn tắc "
+            "(README.md, RULES.md, OPEN_ISSUES.md); không còn tệp chưa ánh xạ."
         ),
     }
 

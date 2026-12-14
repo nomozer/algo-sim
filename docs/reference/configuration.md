@@ -1,29 +1,45 @@
-# Configuration Reference
+# Configuration, Runtime & Database Operations Reference
 
-> Single reference for environment variables, effective release defaults, and opt-in research flags. Template file for backend deployment lives at [`../../backend/.env.example`](../../backend/.env.example).
+> Single source of truth for effective release defaults, environment variables, Docker/cache staleness debugging, PostgreSQL Alembic/backup/restore operations, email diagnostics, and domain/brand reconfiguration. Minimal deployment template lives at [`../../backend/.env.example`](../../backend/.env.example) and orchestration overrides at [`../../docker-compose.yml`](../../docker-compose.yml).
 
-## 1. Effective Release Defaults (`Candidate 169`)
+---
+
+## 1. Effective Release Defaults (`Hybrid /4`)
 
 | Setting | Default Value | Authority / Owner | Notes |
 |---|---|---|---|
-| `HYBRID_ROUTE_MODE` | `"local-only-scoped"` | `backend/app/main.py` | 0 external cloud calls; cloud/legacy modes fail-closed HTTP `503 INVALID_HYBRID_ROUTE_MODE` |
-| `CACHE_VERSION` | `"169"` | `backend/app/main.py`, `backend/cache_identity.lock.json` | Locked against semantic surface hashes |
+| `HYBRID_ROUTE_MODE` | `"local-only-scoped"` | `backend/app/main.py` | `0` external cloud calls; cloud/legacy modes fail-closed HTTP `503 INVALID_HYBRID_ROUTE_MODE` |
+| `CACHE_VERSION` | Read dynamically from `backend/app/main.py` (`backend/cache_identity.lock.json`) | `backend/app/main.py` | Tracked sync-lock via `test_finalization_hygiene.py` & `evaluation/reproducibility.md` |
 | Model 1 (default SLM) | `qwen3-0.6b-axo-v9-q4_k_m` (`v9_dict`, profile `b2`) | `<local_slm_cache>/active_model.json`, `runtime_paths.py` | Text-only extraction (`TEXT_ONLY_LOCAL_MODEL1`) |
 | `AXO_DYNAMIC_CONSTRUCTION_MODE` | `"experimental"` | `backend/app/ai/adapter4_route.py` | Goal-directed symbolic planning active |
-| `DEFAULT_SEARCH_ENGINE` | `"optimized"` | `backend/app/simulation/construction/` | Multi-plan (`max_plans = 3`) |
-| `DEFAULT_MODEL2_POLICY_PROFILE` | `"v5_shipped"` | `backend/app/simulation/construction/policy.py` | Selective learned guide (`AXO_VACL_MODE = "off"`) |
+| `AXO_CONSTRUCTION_SEARCH_ENGINE` | `"optimized"` | `backend/app/simulation/construction/` | Multi-plan (`max_plans = 3`) |
+| `AXO_CONSTRUCTION_EXECUTION` | `"process"` | `backend/app/ai/adapter4_route.py` | Worker process isolation |
+| `AXO_MODEL2_ADVISOR_MODE` | `"trained_policy"` | `backend/app/simulation/construction/policy.py` | Uses `v5_shipped` artifact (`AXO_VACL_MODE = "off"`) |
+| `AXO_MODEL2_POLICY_PATH` | `app/simulation/construction/policy_artifacts/axo-construction-policy-v5.json` | `policy.py` | `AXO_MODEL2_POLICY_SHA256 = "bd190eae346bbe7b3064447f5288822a0c9d4e7c43820bdbcaf4a2da3f479abb"` |
+| `AXO_MODEL2_POLICY_FIRST_PLAN_ONLY` | `"1"` | `policy.py` | Guided first-plan convergence |
+| `AXO_MODEL2_POLICY_STALL_EXPANSIONS` | `"24"` | `policy.py` | Bounded advisor fallback threshold |
+| `AXO_MODEL2_POLICY_SHARE_OPERATOR_RESULTS` | `"1"` | `policy.py` | Operator cache reuse across plans |
+| `AXO_CONSTRUCTION_ROUTES` | `"off"` | `backend/app/ai/adapter4_route.py` | Production default route policy |
 
-## 2. Deployment & Security Environment Variables
+---
 
-- **Environment & URL:** `ALGOSIM_ENV` (`development` | `production`), `ALGOSIM_PUBLIC_APP_URL` (HTTPS non-loopback mandatory in production), `CORS_ALLOW_ORIGINS`, `TRUST_PROXY_HEADERS`, `UVICORN_FORWARDED_ALLOW_IPS`.
-- **Database:** `DATABASE_URL` (SQLite default in local dev; PostgreSQL mandatory when `ALGOSIM_ENV=production` — Alembic only).
-- **Auth & Sessions:** `ALGOSIM_OTP_SECRET`, `COOKIE_SECURE`, `COOKIE_SAMESITE` (`lax`), `AUTH_RATE_LIMIT_*`, `EXPOSE_RUNTIME_DIAGNOSTICS` (`0` default — Admin/token required for `/api/diagnostics/runtime`).
-- **Transactional Email:** `EMAIL_PROVIDER` (`resend`), `EMAIL_ENABLED` (`false`), `RESEND_API_KEY` (secret, server-only), `EMAIL_FROM`, token/OTP TTLs.
-- **Branding:** `APP_BRAND_NAME` (`Axo`), `APP_BRAND_SLUG` (`axo`), `VITE_PUBLIC_SITE_URL` (`https://hoclieu.tech`).
+## 2. Deployment, Security & Research Environment Variables
 
-## 3. Opt-In Research Flags (Disabled by Default)
+- **Environment & Fail-Closed Core:** `ALGOSIM_ENV` (`development` | `production`), `ENABLE_API_DOCS` (`0`), `EXPOSE_RUNTIME_DIAGNOSTICS` (`0`), `ALGOSIM_DIAGNOSTICS_TOKEN`, `ALGOSIM_PUBLIC_APP_URL` (HTTPS non-loopback mandatory in production), `CORS_ALLOW_ORIGINS`, `TRUST_PROXY_HEADERS`, `UVICORN_FORWARDED_ALLOW_IPS`.
+- **Database & Pool (PostgreSQL 16 + Alembic):** `DATABASE_URL` (local dev SQLite default; PostgreSQL mandatory when `ALGOSIM_ENV=production`), `DB_POOL_RECYCLE` (`1800`), `DB_POOL_SIZE` (`10`), `DB_MAX_OVERFLOW` (`20`), `ALGOSIM_DISABLE_DOTENV` (`1` in isolated tests/CLI).
+- **Auth, Session, OTP & Quota:** `ALGOSIM_OTP_SECRET`, `COOKIE_SECURE`, `COOKIE_SAMESITE` (`lax`), `AUTH_RATE_LIMIT_MAX_ATTEMPTS` (`15`), `AUTH_RATE_LIMIT_WINDOW_SECONDS` (`60`), `EMAIL_VERIFICATION_TOKEN_TTL_MINUTES` (`1440`), `PASSWORD_RESET_TOKEN_TTL_MINUTES` (`15`), `OTP_MAX_ATTEMPTS`, `PERSONAL_LIBRARY_MAX_ITEMS`.
+- **Transactional Email (Resend & Legacy SMTP):** `EMAIL_PROVIDER` (`resend`), `EMAIL_ENABLED` (`false`), `RESEND_API_KEY` (server secret only), `EMAIL_FROM`, `EMAIL_MAX_PER_RECIPIENT_PER_HOUR` (`5`), `EMAIL_MAX_PER_HOUR` (`100`), `EMAIL_MAX_PER_DAY` (`100`, 1-worker RAM lock), plus legacy `ALGOSIM_SMTP_*`.
+- **Branding & Public Domain:** `APP_BRAND_NAME` (`Axo`), `APP_BRAND_SLUG` (`axo`), `VITE_PUBLIC_SITE_URL` (`https://hoclieu.tech` — regenerate OpenGraph image via `npm --prefix frontend run og:generate` when changing public domain; `og:check` enforces build parity).
+- **Opt-In Research Flags (Off by Default):** Model 1 `Config B` (`p11-r2-mixed-q5_k_m`, profile `p4`, `capability_dual_v10_r2`), Model 2 comparator `Rel98` / `ms_v1_scoped`, `AXO_VACL_MODE` (`"off"` in production), `HYBRID_REPLAY_CORPUS`, `SEMANTIC_TELEMETRY`.
 
-- **Model 1 research (`Config B`):** `p11-r2-mixed-q5_k_m` (`capability_dual_v10_r2`, profile `p4`) — opt-in only via explicit environment/evaluation harness flags, never release default.
-- **Model 2 comparator / VACL:** `Rel98` linear comparator (`rel98`), `ms_v1_scoped`, `AXO_VACL_MODE` (`"off"` in production/default; continual learning remains unestablished).
+---
 
-For container and PostgreSQL operational details, see [`../OPERATIONS.md`](../OPERATIONS.md) and [`../deployment/production.md`](../deployment/production.md).
+## 3. Operational Runbook (Backend, Cache & PostgreSQL)
+
+- **Four layers of stale backend output:** (1) Uvicorn running without `--reload` (must restart daemon / `docker compose restart backend` or use `DEV_RELOAD=1` with `WATCHFILES_FORCE_POLLING=1` for dev only — disable polling before running pytest), (2) skill/model cache in memory, (3) DB `simulation_cache` keyed by normalized text + `CACHE_VERSION` (`scripts/cache_clear.py --cu` or bump `CACHE_VERSION`), (4) frontend `localStorage` saved history (open a fresh analysis).
+- **Admin bootstrap & check:**
+  - Local Windows SQLite: `backend\.venv\Scripts\python.exe backend\scripts\manage_admin.py --check` (`--apply --create-if-missing` to initialize).
+  - Docker/VPS Postgres: `docker compose exec backend python scripts/manage_admin.py --check`.
+- **Safe PostgreSQL Backup & Restore (`pg_restore`):**
+  Never pipe binary `pg_dump -Fc` through Windows PowerShell stdin. Always copy the `.dump` file into the container (`docker compose cp`), verify matching SHA-256 hashes inside and outside `db`, terminate active connections, drop/recreate clean `algosim` DB (since `pg_restore --clean` does not drop newer tables), run `pg_restore --no-owner --no-privileges`, and remove the temp dump.
+- **Email smoke verification:** `python scripts/email_smoke_test.py --check` (uses atomic quota reservation `_reserve_volume_slot`; `SENDING_ACCESS_KEY_ONLY` exits `0` safely without requiring `Full access`).

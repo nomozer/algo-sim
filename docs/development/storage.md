@@ -30,4 +30,4 @@ When retiring temporary directories, worktrees, or caches, execute the link-safe
 10. Re-verify canonical protected targets remain byte-intact after cleanup.
 11. Update `<storage_root>/storage-manifest.json` and cleanup receipt.
 
-For operational database backup/restore and Docker cache procedures, see [`../OPERATIONS.md`](../OPERATIONS.md).
+For operational database backup/restore and Docker cache procedures, see [`../reference/configuration.md`](../reference/configuration.md).

@@ -84,7 +84,7 @@ describe("bộ chọn chọn đúng theo chủ sở hữu", () => {
   });
 
   it("chỉ tài liệu ⇒ gate nhẹ, và NÓI RÕ vì sao bỏ suite hiện thực", () => {
-    const out = planFor(["docs/STATUS_LEDGER.md"]);
+    const out = planFor(["docs/OPEN_ISSUES.md"]);
     expect(out).toContain("TÀI LIỆU");
     expect(out).toContain("code-index-sync");
     expect(out).not.toContain("+ pytest");
@@ -134,9 +134,9 @@ describe("tầng nhỏ không được nói giọng tầng lớn", () => {
   });
 
   it("hợp đồng bốn tầng có tài liệu ràng buộc", () => {
-    const doc = readFileSync(new URL("../../docs/TEST_TIERS.md", import.meta.url), "utf-8");
+    const doc = readFileSync(new URL("../../docs/development/testing.md", import.meta.url), "utf-8");
     for (const label of ["IMPACT_GATE_PASS", "DOMAIN_GATE_PASS", "WAVE_GATE_PASS", "FULL_PRODUCT_GATE_PASS"]) {
-      expect(doc, `TEST_TIERS.md thiếu nhãn ${label}`).toContain(label);
+      expect(doc, `docs/development/testing.md thiếu nhãn ${label}`).toContain(label);
     }
     expect(doc, "phải ghi luật không-chọn-rỗng").toContain("không bao giờ được chọn 0 test");
   });

@@ -1151,3 +1151,94 @@ def test_collect_uncreated_deps_topo_orders_multihop_witness_dependencies() -> N
     )
     assert ordered == ["pt_hop1", "pt_hop2", "seg_hop3", "circ_hop4"]
     assert ordered.index("pt_hop1") < ordered.index("pt_hop2") < ordered.index("seg_hop3") < ordered.index("circ_hop4")
+
+
+def test_selective_research_handcrafted_ranking_and_quality_evaluator() -> None:
+    """Verify selectively integrated RQ1/RQ2 evaluation scripts (`construction_quality` & `handcrafted_ranking_eval`)."""
+    import importlib
+    import sys
+    from dataclasses import replace as dc_replace
+    from pathlib import Path
+
+    scripts_dir = str(Path(__file__).resolve().parents[2] / "scripts")
+    if scripts_dir not in sys.path:
+        sys.path.insert(0, scripts_dir)
+
+    cq = importlib.import_module("construction_quality")
+    hr = importlib.import_module("handcrafted_ranking_eval")
+    from app.simulation.construction import (
+        bridge as _BR,
+        graph as _GR,
+        policy as _POL,
+    )
+    from app.simulation.construction.planner import DynamicConstructionPlanner, GoalSpec, SearchBudget
+
+    pol = hr.build_handcrafted_policy()
+    assert tuple(pol.artifact["feature_names"]) == _POL.V5_RELATIONAL_FEATURE_NAMES
+    assert int(pol.artifact["architecture"]["hidden"]) == 0
+    assert len(pol.artifact["weights"]["w"]) == 98
+
+    fr = _BR.build_initial_frame(
+        case_id="test_sel_research_pyr",
+        problem_text="Cho hình chóp S.ABC có đáy ABC là tam giác đều cạnh 3a, SA vuông góc với (ABC), SA=4a.",
+        solid_spec={
+            "solid_name": "S.ABC",
+            "solid_type": "pyramid",
+            "apex": "S",
+            "base_vertices": ["A", "B", "C"],
+            "quote": "Cho hình chóp S.ABC",
+        },
+        chart_premises=[
+            {"id": "p1", "role": "premise", "kind": "polygon_shape", "shape": "equilateral_triangle", "points": ["A", "B", "C"], "quotes": ["đáy ABC là tam giác đều cạnh 3a"]},
+            {"id": "p2", "role": "premise", "kind": "length", "measure": "segment", "points": ["A", "B"], "value": "3a", "quotes": ["đáy ABC là tam giác đều cạnh 3a"]},
+            {"id": "p3", "role": "premise", "kind": "perpendicular", "points_a": ["S", "A"], "points_b": ["A", "B", "C"], "quotes": ["SA vuông góc với (ABC)"]},
+            {"id": "p4", "role": "premise", "kind": "length", "measure": "segment", "points": ["S", "A"], "value": "4a", "quotes": ["SA=4a"]},
+        ],
+        pending_constructions=[],
+        length_unit="a",
+    )
+    assert fr.error_code is None
+    gs = (GoalSpec("distance_point_plane", {"point": "A", "plane": ["S", "B", "C"]}, "a"),)
+    pl = DynamicConstructionPlanner(mode="v2")
+    bd = SearchBudget(max_depth=8, max_expanded_states=250, max_plans=2, **_POL.SEARCH_ENGINES["optimized"])
+    guide = hr.make_research_policy_guide(pol)
+    res = _POL.plan_with_policy_fallback(pl, policy_guide=guide, frame=fr, goal_specs=gs, budget=bd)
+    assert res.status == "GOAL_VERIFIED"
+
+    qual = cq.evaluate_case_construction_quality(fr, gs, res, expected_positive=True, run_removal_test=True)
+    assert qual["goal_attained_valid"] is True
+    assert qual["l0_l4_uncached_passed"] is True
+    assert qual["strict_causal_precedence"] is True
+    assert qual["removable_non_pending_step_count"] == 0
+
+    pg = res.best_plan.proof_graph
+    extra_obj = _GR.ConstructionObject(
+        object_id="pt_unused_sel",
+        object_kind="point3",
+        origin="AUXILIARY_CONSTRUCTION",
+        canonical_geom_key="pt(99,99,99)",
+        label="Unused",
+        exact_value=pg.objects["A"].exact_value,
+        source_fact_refs=(),
+        supporting_node_id="n_unused_sel",
+    )
+    unused_node = _GR.ConstructionNode(
+        node_id="n_unused_sel",
+        node_type="CONSTRUCTION",
+        geometric_object_type="point3",
+        object_refs=("pt_unused_sel",),
+        geometry_context={"inputs": {"a": "A", "b": "B"}},
+        source_fact_refs=(),
+        producing_operation_id="op.midpoint_segment",
+        input_object_ids=("A", "B"),
+        preconditions=("distinct(A,B)",),
+        derived_constraints=(),
+        output_objects=("pt_unused_sel",),
+        dependency_ids=("n_given_solid",),
+        verification_status="VERIFIED",
+        verification_evidence={"dummy": True},
+    )
+    bad_pg = dc_replace(pg, nodes=(*pg.nodes, unused_node), objects={**pg.objects, "pt_unused_sel": extra_obj})
+    red = cq.evaluate_mathematical_redundancy(bad_pg, fr.chart_metric, gs)
+    assert red["raw_unused_node_count"] >= 1
+

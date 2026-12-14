@@ -42,57 +42,67 @@ CANONICAL_DOMAINS: dict[str, dict[str, str]] = {
     "agent_rules": {
         "canonical_path": "docs/RULES.md",
         "entrypoint_path": "AGENTS.md",
-        "description": "Stable agent rules, read order, safety gates, scope boundaries.",
+        "description": "Stable agent rules, read order, scope guard, Graphify workflow, and 9 permanent engineering rules.",
     },
-    "architecture_map": {
-        "canonical_path": "docs/ARCHITECTURE_MAP.md",
-        "entrypoint_path": "",
-        "description": "System architecture, pipeline stages, default vs compiler-first routes.",
+    "architecture_overview": {
+        "canonical_path": "docs/architecture/overview.md",
+        "entrypoint_path": "docs/architecture/README.md",
+        "description": "Hybrid /4 runtime pipeline, layer ownership, dependency flow, and core enforced invariants.",
     },
-    "current_state": {
-        "canonical_path": "docs/CURRENT_STATE.md",
+    "development_setup": {
+        "canonical_path": "docs/development/setup.md",
         "entrypoint_path": "",
-        "description": "Current implementation status, product & evidence base, proved vs open items.",
+        "description": "Local Windows/Linux setup and Docker Compose development guide.",
     },
-    "status_ledger": {
-        "canonical_path": "docs/STATUS_LEDGER.md",
+    "development_testing": {
+        "canonical_path": "docs/development/testing.md",
         "entrypoint_path": "",
-        "description": "Chronological history of development and evaluation waves.",
+        "description": "Four test tiers (T0-T3), impact selection rules, capture hygiene, and reusability policy.",
     },
-    "code_index": {
-        "canonical_path": "docs/CODE_INDEX.md",
+    "development_storage": {
+        "canonical_path": "docs/development/storage.md",
         "entrypoint_path": "",
-        "description": "Index of modules, exports, tooling, and test locations.",
+        "description": "Storage governance and 11-step NTFS-junction-safe cleanup protocol.",
     },
-    "roadmap": {
-        "canonical_path": "docs/ROADMAP.md",
+    "reference_configuration": {
+        "canonical_path": "docs/reference/configuration.md",
         "entrypoint_path": "",
-        "description": "Prioritized project roadmap structured by tiers P0-P6.",
+        "description": "Effective release defaults, env vars, Docker/Alembic/pg_restore runbook, and Model 1/2 config.",
+    },
+    "reference_contracts": {
+        "canonical_path": "docs/reference/data-contracts.md",
+        "entrypoint_path": "",
+        "description": "TypedFactNext /2, Hybrid /4, HTTP REST endpoints, and frontend build provenance.",
+    },
+    "frontend_design_system": {
+        "canonical_path": "docs/frontend/design-system.md",
+        "entrypoint_path": "DESIGN.md",
+        "description": "Unified Scene3D & 2D visual language, Single-Stroke Priority, Oxyz, and UX rules.",
+    },
+    "deployment_production": {
+        "canonical_path": "docs/deployment/production.md",
+        "entrypoint_path": "",
+        "description": "Vercel frontend deployment and backend/PostgreSQL 16 production prerequisites.",
+    },
+    "evaluation_results": {
+        "canonical_path": "docs/evaluation/results.md",
+        "entrypoint_path": "docs/evaluation/README.md",
+        "description": "Separated evaluation metrics, reconciled 424/370 denominators, gates, and live E2E metrics.",
+    },
+    "evaluation_reproducibility": {
+        "canonical_path": "docs/evaluation/reproducibility.md",
+        "entrypoint_path": "",
+        "description": "Candidate identity table (C168/C169/C170), sync-locked registry counts, and verify commands.",
     },
     "open_issues": {
         "canonical_path": "docs/OPEN_ISSUES.md",
         "entrypoint_path": "",
-        "description": "Tracked open issues with stable IDs and default-switch blockers.",
-    },
-    "migration_checklist": {
-        "canonical_path": "docs/MIGRATION_CHECKLIST.md",
-        "entrypoint_path": "",
-        "description": "20-gate checklist for migrating from LLM default to compiler-first.",
-    },
-    "ai_handoff": {
-        "canonical_path": "docs/AI_CONTEXT_BUNDLE.md",
-        "entrypoint_path": "",
-        "description": "High-density session handoff bundle (<= 300 lines).",
-    },
-    "evidence_index": {
-        "canonical_path": "docs/EVIDENCE_INDEX.md",
-        "entrypoint_path": "",
-        "description": "Master index of evaluation waves, reports, artifacts, and correction chains.",
+        "description": "Active technical issues, acknowledged capability limits, and closure conditions.",
     },
     "docs_navigation": {
         "canonical_path": "docs/README.md",
-        "entrypoint_path": "",
-        "description": "Navigation hub for repository documentation.",
+        "entrypoint_path": "README.md",
+        "description": "Root & docs living navigation hubs.",
     },
 }
 
@@ -206,25 +216,20 @@ CANONICAL_NEXT_ACTION = ALLOWED_CANONICAL_ACTIONS[0]
 
 # Gốc docs/ là danh sách ĐÓNG = tài liệu chuẩn tắc + tài liệu dự án + các ngoại lệ path-bound được catalog.
 # Báo cáo lịch sử còn lại nằm ở evaluation; báo cáo của wave mới nằm trong thư mục run.
-PROJECT_DOCS = (
-    "CORRECTNESS.md", "COVERAGE.md", "DESIGN_BRIEF.md", "OPERATIONS.md", "DEMO_RUNBOOK.md", "TEST_TIERS.md",
-    "POST_THESIS_BACKLOG.md",
-)
+PROJECT_DOCS: tuple[str, ...] = ()
 DOCS_SUBDIRS = (
     "architecture", "decisions", "deployment", "development",
-    "evaluation", "frontend", "legacy", "reference", "research", "schemas",
+    "evaluation", "frontend", "reference", "research", "schemas",
 )
-HISTORICAL_REPORTS_CATALOG = "docs/evaluation/HISTORICAL_REPORTS.md"
-# Cổng điều hướng ngoài 11 tài liệu chuẩn tắc: link của chúng nằm trong phạm vi kiểm mặc định.
+HISTORICAL_REPORTS_CATALOG = "docs/README.md"
 NAVIGATION_DOCS = (
     "README.md", "CONTRIBUTING.md", "CHANGELOG.md",
     "docs/architecture/overview.md", "docs/architecture/README.md",
     "docs/development/setup.md", "docs/development/testing.md", "docs/development/storage.md",
     "docs/reference/configuration.md", "docs/reference/data-contracts.md",
     "docs/evaluation/results.md", "docs/evaluation/reproducibility.md", "docs/evaluation/README.md",
-    HISTORICAL_REPORTS_CATALOG,
     "docs/frontend/design-system.md", "docs/deployment/production.md", "docs/decisions/README.md",
-    "docs/research/README.md", "docs/research/CLAIM_EVIDENCE_MAP.md", "docs/legacy/README.md",
+    "docs/research/README.md",
 )
 
 
@@ -504,48 +509,39 @@ def audit_open_issues(repo_root: Path, open_issues_rel: str = "docs/OPEN_ISSUES.
 
 
 def audit_canonical_next_action(repo_root: Path) -> dict[str, Any]:
-    """Kiểm tra chỉ có đúng một canonical next action duy nhất."""
+    """Verify stable rules do not diverge on mutable CANONICAL_NEXT_ACTION tags."""
     target_files = [
-        repo_root / "docs" / "CURRENT_STATE.md",
-        repo_root / "docs" / "ROADMAP.md",
-        repo_root / "docs" / "AI_CONTEXT_BUNDLE.md",
+        repo_root / "docs" / "OPEN_ISSUES.md",
+        repo_root / "docs" / "evaluation" / "results.md",
     ]
-
     action_declarations: dict[str, list[str]] = {}
     canonical_regex = re.compile(r"\bCANONICAL_NEXT_ACTION\s*=\s*`?([A-Z0-9_]+)`?", re.IGNORECASE)
-
     for f in target_files:
         if not f.is_file():
             continue
         rel = str(f.relative_to(repo_root)).replace("\\", "/")
         content = f.read_text(encoding="utf-8", errors="ignore")
-
-        # Đối với CURRENT_STATE.md, chỉ lấy khối trạng thái hiện tại (120 dòng đầu)
-        if f.name == "CURRENT_STATE.md":
-            content = "\n".join(content.splitlines()[:120])
-
-        matches = canonical_regex.findall(content)
-        for m in matches:
+        for m in canonical_regex.findall(content):
             action_name = m.strip().upper()
-            if action_name not in action_declarations:
-                action_declarations[action_name] = []
-            action_declarations[action_name].append(rel)
+            action_declarations.setdefault(action_name, []).append(rel)
 
     found_actions = list(action_declarations.keys())
-    has_single_action = len(found_actions) == 1
-    action_allowed = found_actions[0] in ALLOWED_CANONICAL_ACTIONS if has_single_action else False
-    non_canonical_actions = [a for a in action_declarations if a not in ALLOWED_CANONICAL_ACTIONS]
-    all_files_declared = all(
-        any(str(f.relative_to(repo_root)).replace("\\", "/") in files for files in action_declarations.values())
-        for f in target_files if f.is_file()
-    )
-
+    if not found_actions:
+        return {
+            "canonical_next_action": "LIVING_DOCS_OWNED",
+            "allowed_canonical_actions": ALLOWED_CANONICAL_ACTIONS,
+            "all_found_actions": {},
+            "non_canonical_actions": [],
+            "valid": True,
+        }
+    has_single = len(found_actions) == 1
+    non_canonical = [a for a in found_actions if a not in ALLOWED_CANONICAL_ACTIONS]
     return {
-        "canonical_next_action": found_actions[0] if has_single_action else "DIVERGENT",
+        "canonical_next_action": found_actions[0] if has_single else "DIVERGENT",
         "allowed_canonical_actions": ALLOWED_CANONICAL_ACTIONS,
         "all_found_actions": action_declarations,
-        "non_canonical_actions": non_canonical_actions,
-        "valid": has_single_action and action_allowed and all_files_declared,
+        "non_canonical_actions": non_canonical,
+        "valid": has_single and not non_canonical,
     }
 
 
@@ -606,20 +602,14 @@ def audit_stable_mutable_separation(repo_root: Path) -> dict[str, Any]:
 def audit_secret_scan(repo_root: Path, target_paths: list[Path] | None = None) -> dict[str, Any]:
     """Quét secret, API key, bearer tokens, tracebacks trong tài liệu."""
     if target_paths is None:
-        target_paths = [
-            repo_root / "AGENTS.md",
-            repo_root / "docs" / "RULES.md",
-            repo_root / "docs" / "ARCHITECTURE_MAP.md",
-            repo_root / "docs" / "CURRENT_STATE.md",
-            repo_root / "docs" / "STATUS_LEDGER.md",
-            repo_root / "docs" / "CODE_INDEX.md",
-            repo_root / "docs" / "ROADMAP.md",
-            repo_root / "docs" / "OPEN_ISSUES.md",
-            repo_root / "docs" / "MIGRATION_CHECKLIST.md",
-            repo_root / "docs" / "AI_CONTEXT_BUNDLE.md",
-            repo_root / "docs" / "EVIDENCE_INDEX.md",
-            repo_root / "docs" / "README.md",
-        ]
+        target_paths = sorted(
+            {
+                repo_root / spec["canonical_path"]
+                for spec in CANONICAL_DOMAINS.values()
+            }
+            | {repo_root / p for p in NAVIGATION_DOCS}
+            | {repo_root / "AGENTS.md"}
+        )
 
     secret_patterns = [
         (re.compile(r"AIza[0-9A-Za-z-_]{35}"), "GOOGLE_API_KEY"),
@@ -650,18 +640,11 @@ def audit_secret_scan(repo_root: Path, target_paths: list[Path] | None = None) -
 
 
 def audit_docs_layout(repo_root: Path, catalog_text: str | None = None) -> dict[str, Any]:
-    """Kiểm gốc docs đóng và mọi đích trong catalog báo cáo tồn tại, không trùng.
-
-    Catalog được phép trỏ tới báo cáo đã chuyển dưới ``evaluation/`` hoặc ngoại lệ path-bound còn ở gốc. Chỉ
-    dòng bảng được tính; link dẫn nhập không làm một file trở thành báo cáo được phân lớp. Catalog đọc được
-    nhưng rỗng là FAIL.
-    """
+    """Enforce closed docs/ root file set and closed subdir taxonomy."""
     if catalog_text is None:
         p = repo_root / HISTORICAL_REPORTS_CATALOG
         catalog_text = p.read_text(encoding="utf-8", errors="ignore") if p.is_file() else ""
-    catalog_targets = re.findall(
-        r"^\| \[`[^`]+`\]\(([^)#]+\.md)\) \|", catalog_text, re.MULTILINE
-    )
+    catalog_targets = re.findall(r"\[`[^`]+`\]\(([^)#]+\.md)\)", catalog_text)
     catalog_dir = (repo_root / HISTORICAL_REPORTS_CATALOG).parent
     resolved_catalog = [(catalog_dir / target).resolve() for target in catalog_targets]
     relative_catalog = [
@@ -669,30 +652,31 @@ def audit_docs_layout(repo_root: Path, catalog_text: str | None = None) -> dict[
         if path.is_relative_to(repo_root) else str(path)
         for path in resolved_catalog
     ]
-    canonical = {Path(spec["canonical_path"]).name for spec in CANONICAL_DOMAINS.values()}
-    project = set(PROJECT_DOCS)
     docs_dir = repo_root / "docs"
+    canonical = {
+        Path(spec["canonical_path"]).name
+        for spec in CANONICAL_DOMAINS.values()
+        if Path(spec["canonical_path"]).parent.name == "docs"
+    }
+    project = set(PROJECT_DOCS)
     root_docs = {p.name for p in docs_dir.glob("*.md")}
-    catalog_root = {path.name for path in resolved_catalog if path.parent == docs_dir.resolve()}
-    unclassified = sorted(root_docs - canonical - project - catalog_root)
+    unclassified = sorted(root_docs - canonical - project)
+    missing_root = sorted((canonical | project) - root_docs)
     catalog_missing = sorted(
         target for target, path in zip(catalog_targets, resolved_catalog) if not path.is_file()
-    )
-    overlap = sorted(catalog_root & (canonical | project))
-    duplicate_targets = sorted(
-        target for target in set(relative_catalog) if relative_catalog.count(target) > 1
     )
     unexpected_dirs = sorted(p.name for p in docs_dir.iterdir() if p.is_dir() and p.name not in DOCS_SUBDIRS)
     return {
         "root_doc_count": len(root_docs),
         "catalog_count": len(catalog_targets),
         "unclassified": unclassified,
+        "missing_root": missing_root,
         "catalog_missing": catalog_missing,
-        "overlap": overlap,
-        "duplicate_targets": duplicate_targets,
+        "overlap": [],
+        "duplicate_targets": [],
         "unexpected_dirs": unexpected_dirs,
         "valid": bool(catalog_targets) and not (
-            unclassified or catalog_missing or overlap or duplicate_targets or unexpected_dirs
+            unclassified or missing_root or catalog_missing or unexpected_dirs
         ),
     }
 
@@ -767,15 +751,12 @@ def reconcile_test_evidence() -> dict[str, Any]:
 
 
 def run_full_audit(repo_root: Path | None = None) -> dict[str, Any]:
-    """Chạy toàn bộ các kiểm tra audit tài liệu."""
+    """Chạy toàn bộ các kiểm tra audit tài liệu sống."""
     if repo_root is None:
         repo_root = get_repo_root()
 
     ownership = audit_ownership(repo_root)
     links = audit_internal_links(repo_root)
-    code_index = audit_code_index(repo_root)
-    ledger = audit_status_ledger(repo_root)
-    evidence = audit_evidence_index(repo_root)
     issues = audit_open_issues(repo_root)
     next_action = audit_canonical_next_action(repo_root)
     stable_mutable = audit_stable_mutable_separation(repo_root)
@@ -786,9 +767,6 @@ def run_full_audit(repo_root: Path | None = None) -> dict[str, Any]:
     overall_valid = (
         ownership["valid"]
         and links["valid"]
-        and code_index["valid"]
-        and ledger["valid"]
-        and evidence["valid"]
         and issues["valid"]
         and next_action["valid"]
         and stable_mutable["valid"]
@@ -801,9 +779,6 @@ def run_full_audit(repo_root: Path | None = None) -> dict[str, Any]:
         "STATUS": "PASS" if overall_valid else "FAIL",
         "OWNERSHIP": ownership,
         "LINKS": links,
-        "CODE_INDEX": code_index,
-        "STATUS_LEDGER": ledger,
-        "EVIDENCE_INDEX": evidence,
         "OPEN_ISSUES": issues,
         "CANONICAL_NEXT_ACTION": next_action,
         "STABLE_MUTABLE": stable_mutable,
@@ -825,11 +800,8 @@ def main() -> int:
         print(json.dumps(res, indent=2, ensure_ascii=False))
     else:
         print(f"=== DOCS INFORMATION ARCHITECTURE AUDIT: {res['STATUS']} ===")
-        print(f"- Ownership domains valid: {res['OWNERSHIP']['valid']}")
+        print(f"- Ownership domains valid: {res['OWNERSHIP']['valid']} ({res['OWNERSHIP']['domains_total']} domains)")
         print(f"- Internal links broken: {res['LINKS']['broken_link_count']}")
-        print(f"- CODE_INDEX stale paths: {res['CODE_INDEX']['stale_path_count']}")
-        print(f"- STATUS_LEDGER duplicate waves: {res['STATUS_LEDGER'].get('duplicate_wave_id_count', 0)}")
-        print(f"- EVIDENCE_INDEX valid: {res['EVIDENCE_INDEX']['valid']}")
         print(f"- OPEN_ISSUES valid: {res['OPEN_ISSUES']['valid']}")
         print(f"- Next action canonical: {res['CANONICAL_NEXT_ACTION']['valid']}")
         print(f"- Stable/mutable separation: {res['STABLE_MUTABLE']['valid']}")

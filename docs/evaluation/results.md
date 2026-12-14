@@ -1,6 +1,6 @@
-# Evaluation Results (Candidate 169)
+# Evaluation Results & Benchmark Reconciliation
 
-> Living summary of separated evaluation metrics, reconciled denominators, and runtime boundaries. Raw machine receipts and checksums live under [`geometry/runs/system-finalization/`](geometry/runs/system-finalization/) and [`../EVIDENCE_INDEX.md`](../EVIDENCE_INDEX.md).
+> Living summary of separated evaluation metrics, reconciled denominators, selective construction-quality methodology, and live acceptance results. Exact candidate checksums and verification commands live in [`reproducibility.md`](reproducibility.md).
 
 ## 1. Metric Separation Principles
 

@@ -4,22 +4,22 @@ Welcome! AlgoSim is an interactive 3D spatial geometry simulation system for Vie
 
 ## Mandatory Reading Order
 
-Before making non-trivial changes, follow the short reading order in [`AGENTS.md`](AGENTS.md) and [`docs/RULES.md`](docs/RULES.md):
+Before making non-trivial changes, follow the canonical reading path in [`AGENTS.md`](AGENTS.md) and [`docs/RULES.md`](docs/RULES.md):
 
-1. [`AGENTS.md`](AGENTS.md) and [`docs/RULES.md`](docs/RULES.md) — hard architecture rules, scope guard, and documentation lifecycle.
-2. [`docs/AI_CONTEXT_BUNDLE.md`](docs/AI_CONTEXT_BUNDLE.md) and [`docs/CURRENT_STATE.md`](docs/CURRENT_STATE.md) — active codebase state and frozen boundaries.
-3. [`docs/architecture/overview.md`](docs/architecture/overview.md) and [`docs/CODE_INDEX.md`](docs/CODE_INDEX.md) — architecture flow and existing modules (avoid duplicate code).
-4. Relevant source and test files (`CODE/TESTS WIN` if documentation conflicts).
+1. [`AGENTS.md`](AGENTS.md) and [`docs/RULES.md`](docs/RULES.md) — hard architecture rules (`R0`), scope guard, 9 engineering rules, and documentation lifecycle.
+2. [`docs/README.md`](docs/README.md) and [`docs/architecture/overview.md`](docs/architecture/overview.md) — `Hybrid /4` pipeline and layer ownership.
+3. [`docs/OPEN_ISSUES.md`](docs/OPEN_ISSUES.md) and [`docs/evaluation/results.md`](docs/evaluation/results.md) — active issues and current verified evaluation baseline.
+4. Query local Graphify index (`graphify query` / `path` / `explain`) and inspect the relevant source and test files directly (`CODE/TESTS WIN` if documentation conflicts).
 
 ## Reuse-First Policy (Documentation, Tests & Code)
 
-- **Code:** Search `docs/CODE_INDEX.md` and `backend/` / `frontend/src/` before creating new functions, schemas, or UI controls. Extend existing modules instead of creating parallel wrappers.
-- **Documentation:** Update the canonical living document for the domain instead of creating session reports (`REPORT.md`, `HANDOFF.md`, `run.json`) for routine work. See [`docs/RULES.md`](docs/RULES.md) for the 7-step documentation lifecycle.
-- **Tests & Harnesses:** Add regression cases directly to existing domain suites rather than creating task-named test files. Keep `0` live AI calls in default test runs; keep research/freeze boundaries intact.
+- **Code:** Use Graphify and `git grep` across `backend/` and `frontend/src/` before creating new functions, schemas, or UI controls. Extend existing modules rather than building parallel wrappers or case-specific patches.
+- **Documentation:** Update the canonical living document managing the domain instead of creating wave reports (`REPORT.md`, `HANDOFF.md`, `run.json`) for routine work. See [`docs/RULES.md`](docs/RULES.md) §4.
+- **Tests & Harnesses:** Add regression cases directly into existing domain suites rather than creating session-named test files. Keep `0` external AI calls in default test runs; keep independent evaluation boundaries (`H-1`) and frozen candidate tags intact.
 
 ## Development Workflow
 
-- **Setup:** See [`docs/development/setup.md`](docs/development/setup.md).
-- **Testing & CI gates:** See [`docs/development/testing.md`](docs/development/testing.md).
-- **Storage & safe cleanup:** See [`docs/development/storage.md`](docs/development/storage.md).
-- **Pre-commit / pre-push safety:** Never commit secrets, personal paths, raw Python tracebacks, or unapproved exceptions (`python backend/scripts/check_publication_safety.py --head`). Stage files explicitly with `git add <file>` rather than `git add .`.
+- **Setup:** [`docs/development/setup.md`](docs/development/setup.md)
+- **Testing & CI gates:** [`docs/development/testing.md`](docs/development/testing.md)
+- **Storage & link-safe cleanup:** [`docs/development/storage.md`](docs/development/storage.md)
+- **Pre-commit / pre-push safety:** Never commit secrets, personal home paths, raw tracebacks, or `frontend/public/favicon.svg` (`python backend/scripts/check_publication_safety.py --head`). Stage files explicitly with `git add <file>` rather than `git add .`.

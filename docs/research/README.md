@@ -32,22 +32,18 @@ mỗi link đã ghi sẵn đường dẫn đó (ghi nhận 2026-10-05, `cuboid-f
 |---|---|
 | [`thesis/THESIS_DRAFT.md`](thesis/THESIS_DRAFT.md) | bản thảo chính (cập nhật lần cuối 2026-09-09; chưa phản ánh w09–w18) |
 | [`thesis/CHAPTER_4_RESULTS_AND_DISCUSSION.md`](thesis/CHAPTER_4_RESULTS_AND_DISCUSSION.md) · [`thesis/CHAPTER_5_CONCLUSION_AND_LIMITATIONS.md`](thesis/CHAPTER_5_CONCLUSION_AND_LIMITATIONS.md) | chương 4–5 viết riêng (bản thảo có **hai thân Chương 4 rời nhau** — hợp nhất là việc của wave viết bản thảo) |
-| [`thesis/THESIS_ARCHITECTURE.md`](thesis/THESIS_ARCHITECTURE.md) | kiến trúc hệ đóng băng 2026-09-02 cho chương thiết kế; hệ **hiện tại** ở `../ARCHITECTURE_MAP.md` |
-| [`thesis/RELATED_WORK_DRAFT.md`](thesis/RELATED_WORK_DRAFT.md) · [`thesis/references_geometry_systems.bib`](thesis/references_geometry_systems.bib) | công trình liên quan — bản thứ hai bên cạnh `THESIS_DRAFT` §1.8. Quyết định người dùng (H-CFR-3, 2026-10-05): §1.8 là **bản chính đề xuất**; giữ file này tới khi đối chiếu xong phần nội dung chỉ nó có (chưa làm) |
+| [`thesis/THESIS_ARCHITECTURE.md`](thesis/THESIS_ARCHITECTURE.md) | kiến trúc hệ đóng băng 2026-09-02 cho chương thiết kế; hệ **hiện tại** ở [`../architecture/overview.md`](../architecture/overview.md) |
+| [`thesis/RELATED_WORK_DRAFT.md`](thesis/RELATED_WORK_DRAFT.md) · [`thesis/references_geometry_systems.bib`](thesis/references_geometry_systems.bib) | công trình liên quan — bản thứ hai bên cạnh `THESIS_DRAFT` §1.8 |
 | [`thesis/THESIS_REFERENCES.md`](thesis/THESIS_REFERENCES.md) · [`thesis/THESIS_CITATION_MATRIX.md`](thesis/THESIS_CITATION_MATRIX.md) · [`thesis/THESIS_REFERENCE_NEEDS.md`](thesis/THESIS_REFERENCE_NEEDS.md) | luật trích dẫn + danh mục, ma trận trích dẫn, nhu cầu tài liệu |
-| [`thesis/THESIS_DEMO.md`](thesis/THESIS_DEMO.md) | kịch bản trình bày demo (vận hành demo: `../DEMO_RUNBOOK.md`) |
+| [`thesis/THESIS_DEMO.md`](thesis/THESIS_DEMO.md) | kịch bản trình bày demo |
 | [`thesis/THESIS_FIGURE_CAPTURE_PLAN.md`](thesis/THESIS_FIGURE_CAPTURE_PLAN.md) · [`thesis/figures/`](thesis/figures/FIGURE_MANIFEST.md) | kế hoạch chụp hình và hình (SVG/PNG + nhật ký chụp) |
 | [`thesis/THESIS_SUBMISSION_CHECKLIST.md`](thesis/THESIS_SUBMISSION_CHECKLIST.md) | checklist nộp |
 
-## [`paper/`](paper/) — bài báo
+## [`paper/`](paper/) — bài báo & Đối chứng Chuỗi Bước Dựng
 
-[`paper/PUBLICATION_READINESS_ASSESSMENT.md`](paper/PUBLICATION_READINESS_ASSESSMENT.md) — đánh giá 2026-09-10: phù hợp
-nhất là system/demo paper; hội nghị chính cần thêm k ≥ 3 lượt, bộ held-out, mẫu lớn hơn, baseline (hàng E4, G1 của
-bản đồ).
+- [`paper/PUBLICATION_READINESS_ASSESSMENT.md`](paper/PUBLICATION_READINESS_ASSESSMENT.md) — đánh giá sẵn sàng bài báo (`system/demo` vs hội nghị chính cần thêm mẫu độc lập `H-1`).
+- **Đối chứng phương pháp sinh chuỗi bước dựng (từ nhánh `research/construction-sequence-evaluation`):** tách biệt 4 độ dài dựng (số phép toán nội bộ, số bước toán học, số đối tượng phụ và số bước trình bày), đối chứng baseline xếp hạng thủ công nhãn-bất-biến `B2a/B2b` (`backend/scripts/handcrafted_ranking_eval.py`) và kiểm chứng tính không dư thừa qua phép loại bỏ từng bước (`backend/scripts/construction_quality.py`).
 
-## Báo cáo của các wave nghiên cứu
+## Bằng chứng & Đánh giá Hiện hành
 
-Báo cáo wave (`THESIS_*_ACCEPTANCE_*`, `THESIS_OBJECTIVE_AND_CLAIM_ALIGNMENT_REVIEW`,
-`RESEARCH_GAP_AND_SYSTEM_CONTRIBUTION_FORMALIZATION`, …) là bằng chứng, không phải bản thảo; tra vị trí thật theo chủ đề ở
-[`../evaluation/HISTORICAL_REPORTS.md`](../evaluation/HISTORICAL_REPORTS.md). Ba bảng tuyên bố cũ và nhật ký
-`THESIS_READINESS` ở [`../legacy/research/`](../legacy/research/).
+Kết quả đối soát mẫu số, cổng kiểm chuẩn và hướng dẫn tái lập nằm tập trung tại [`../evaluation/results.md`](../evaluation/results.md) và [`../evaluation/reproducibility.md`](../evaluation/reproducibility.md).

@@ -1,15 +1,48 @@
-# Frontend Design System & Scene3D Interaction
+# Frontend Design System, Scene3D Visual Language & 2D Parity
 
-> Consolidated pointer for AlgoSim's UI design tokens, 3D visual language, pedagogical presentation policy, and responsive workspace rules.
+> Single consolidated source of truth for AlgoSim's UI design layers, Scene3D visual semantics, Single-Stroke Priority, `Oxyz` coordinate policy, 11 public/legacy geometry samples, and 2D↔3D presentation parity. Website UI tokens & layout rules live in [`../../DESIGN.md`](../../DESIGN.md) and `frontend/src/styles/{tokens,global}.css`.
+
+---
 
 ## 1. Three Separated Design Layers
 
-1. **Website UI Tokens:** [`../../DESIGN.md`](../../DESIGN.md), `frontend/src/styles/tokens.css`, `frontend/src/styles/global.css`. Controls light-mode Notion-inspired typography, navigation, modals, and responsive containers (`stage-3d` `@container` tiers).
-2. **Scene3D Visual Language & Occlusion:** [`../architecture/SCENE3D_VISUAL_LANGUAGE.md`](../architecture/SCENE3D_VISUAL_LANGUAGE.md) & [`../../GEOMETRY_VISUAL_SPEC.md`](../../GEOMETRY_VISUAL_SPEC.md) — defines semantic edge colors, single-stroke priority, `SOLID_FACE` occlusion (`VISIBLE` solid vs `HIDDEN` dashed lines), and pedagogical camera framing.
-3. **Domain UX & Pedagogy:** [`../DESIGN_BRIEF.md`](../DESIGN_BRIEF.md) — enforces Mode A (Simulation, hides final numeric answer) vs Mode B (Analysis), zero fake affordances, high-school Vietnamese terminology, and accessible dual-channel encoding.
+1. **Website UI Tokens (`../../DESIGN.md`, `tokens.css`, `global.css`):** Controls light-mode typography, navigation, modals, Notion-inspired surface elevation, responsive containers (`stage-3d` `@container` tiers), and single primary action color (`--primary`; sticker colors are decorative only, enforced by `ui-hygiene.test.ts` and `tokens.test.ts`).
+2. **Scene3D & 2D Geometric Visual Language (`scene3d-roles.ts`, `scene3d-semantic-policy.ts`, `illustration-renderer.ts`):** Three.js / SVG receives semantic sRGB role colors independent of sticker UI palettes. Library samples, Live problems, Saved records, and `/s/<share_id>` links share **one unified visual representation** across both **3D Scene3D** and **2D Illustration**.
+3. **Pedagogical Interaction Layer (`interaction-state.ts`, `SimulationWorkspace.tsx`):**
+   - **Mode A (Simulation — default):** Interactive step-by-step playback, isolate, orbit, zoom, inspect without revealing final numeric answers on canvas or summary (`response_projection.py`).
+   - **Mode B (Analysis / Teacher / Solution):** Reveals computed exact quantities, step justification tiers, and proof certificates when requested.
+   - **Fail-Closed Grounding & Zero Fake Affordances:** Never render unverified coordinates/lengths or empty tool controls; use standard Vietnamese high-school geometry vocabulary and SVG-only icons (no emoji/Tofu glyphs).
 
-## 2. Semantic Presentation & Toolbar Controls
+---
 
-- `frontend/src/simulations/domains/geometry/scene3d-semantic-policy.ts`: Synchronizes 3-tier non-repetitive step cards (`action`, `rationale`, `theorem`) without leaking internal IDs or computed answers.
-- `frontend/src/simulations/domains/geometry/scene3d-auxiliary.ts`: Enforces reversible auxiliary lifecycle (`hide_after_step`, `reappear_steps`, `active_goal_groups`) and atomic plane label visibility.
-- `frontend/src/components/SimulationWorkspace.tsx`: Owns responsive playback capsule (`#playback-pa-capsule`), collapsible floating 3D toolbar (`#floating-toolbar-3d` with stable compact `.tb-compact-status-slot` width across OS fonts), and Teacher `ConstructionStepEditor`.
+## 2. Semantic Palette & Geometric Symbol Standards
+
+*(Unified across `PHONG_CACH_SCENE3D`, `GEO2D_TOKENS`, and 2D `illustration-renderer.ts`.)*
+
+| Mathematical Role | Standard Color | Stroke / Opacity / Mark Rule | Verification & Lifecycle Rule |
+|---|---|---|---|
+| **Given / Structural Vertex** (`origin="free"` or `"given"`) | Charcoal `#31302E` | Haloed ink label `.geo3d-label` | Given and free base vertices share one neutral charcoal style — never rendered as derived rust-orange |
+| **Derived / Section Vertex** | Derived Teal `#0F766E` (`.vai-phu`) / Section Terracotta `#C85A32` (`.vai-thiet-dien`) | Distinct dot marker + role badge box | Reveals strictly at creation step; labels hide atomically if point is inactive |
+| **Solid Shell & Structural Edge (`solid_main`)** | Porcelain `#7C8B9E` (BackSide `0.75a` + FrontSide `0.12a`, curved DoubleSide), Visible `#1E293B` (`3.6/2.2px`), Hidden `#64748B` dashed (`0.78`) | Canonical `edge_ownership` + `SOLID_FACE` occlusion (`Back prepass 5`, `Section 7`, `Curved 7.5`, `Lines 8`, `Rim 10`) | Given/structural edges must carry `boundary_edge_ids` / `formation_roles` and match canonical `MAU.canh`, never faded grey over solid |
+| **Altitude, Common Perpendicular & Certified `⊥`** | Teal `#0F766E` | Solid (`2.1px`) / dashed (hidden); square `⊥` mark (`0.014 × H` clamped `8–12px`, `≤ 0.3 × edge`) | Requires verified `CONSTRUCT_HEIGHT`, `perpendicular_witness`, or Exact-Kernel Gram orthogonality; **semantic deduplication** ensures 1 `⊥` glyph per `(foot, relation)`; respected `min_step` gates reused-edge witnesses |
+| **Studied Line, Skew Lines, Non-`⊥` Distance, Verified Angle Arc** | Cobalt `#2563EB` | Solid `2.2px` + dashed extension; `0.16` angle fan + `2.1px` arc | Angle arcs & studied line highlights appear **only** from the exact step targeting them (never at Step 0 or `CLOSE_SOLID`) |
+| **Section / Cutting Intersection** | Terracotta `#C85A32` | Fill `0.26–0.32`, bold outline `2.8px` | Reserved strictly for real solid sections / intersection curves (distinct from base fill and cutting planes) |
+| **Cutting Plane / Auxiliary Plane (`plane3`)** | Violet `#6D28D9` (cutting plane) / Subtle Auxiliary tint + dashed border (`AUXILIARY_PLANE`) | Sheet `0.065` + dashed outline `0.55`, bounded to vertex hull | Synthesized Exact-Kernel bounded `plane3` for auxiliary face-altitude planes; introduced at step needing it and retained across its active goal group before clean retirement |
+| **Equal-Segment & Base Right-Angle Symbols** | Ink `#1E293B` / `#0F766E` | Midpoint ticks (`1`, `2`, `3` orthogonal hashes per congruence group) & non-cluttered base `⊥` marks | Emitted dynamically from verified `op.midpoint_segment` / Gram-right base corners at their step index |
+| **Inscribed / Circumscribed Curve & Sphere** | Inscribed `#D97706`, Circumcircle `#2563EB`, Circumsphere `#0F766E` | Two-pass front/back camera visibility | Preserves visual separation on concentric base circles (`matphang.html` reference) |
+
+---
+
+## 3. Single-Stroke Multi-Role Priority & `Oxyz` Policy
+
+- **Single-Stroke Priority (highest wins via `doanNhuongCanh` / `yieldColinear`, never double-painted):**
+  `4` Section edge (`#C85A32`) → `3` Altitude / Certified distance `⊥` (`#0F766E`) → `2` Active studied / skew line (`#2563EB`) → `1` Structural solid edge (`#1E293B`) → `0` Positive `Oxyz` axis ray (`#475569`).
+- **Explicit `Oxyz` Axes (`isExplicitOxyzCoordinateScene`):** Enabled automatically ONLY when problem/frame specifies an explicit `Oxyz` frame/coordinates (`coordinate_frame`, origin `O(0;0;0)`, `(x; y; z)`); marked infinite (`voHan = true`) so camera bounds frame the finite solid; uses reference familiarity elevation `22.4°` (`HUONG_SGK`).
+
+---
+
+## 4. Official Samples & Presentation Pipeline
+
+- **Authoritative sample sources:** `PUBLIC_GEOMETRY_SAMPLES` (`11` advanced curriculum samples built by `backend/scripts/build_advanced_geometry_samples.py` → `frontend/src/data/advanced-geometry-samples.json`) and `LEGACY_GEOMETRY_SAMPLES` (`11` regression fixtures → `frontend/src/data/geometry-samples.json`).
+- **Deterministic frontend pipeline:** `Scene3D` → `withSubEntities` → `buildPedagogicalConstructionPlan` (`scene3d-semantic-policy.ts`) → `veKhongGian` (`scene3d-view.tsx`) / `renderIllustrationMode` (`illustration-renderer.ts`).
+- **UI modules:** `scene3d-semantic-policy.ts` (3-tier step copy `action`/`rationale`/`theorem`, step-gated angle arcs & colors), `scene3d-auxiliary.ts` (reversible lifecycle `hide_after_step`/`reappear_steps`/`active_goal_groups`, atomic label sync), `SimulationWorkspace.tsx` (`#playback-pa-capsule`, `#floating-toolbar-3d` compact status slot, Teacher `ConstructionStepEditor`).

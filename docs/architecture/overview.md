@@ -1,46 +1,61 @@
-# System Architecture Overview
+# System Architecture Overview (`Hybrid /4`)
 
-> This living document summarizes AlgoSim's active production architecture (`Hybrid /4`). For the canonical invariant table (`#1–#36`) and detailed per-wave amendments, see [`../ARCHITECTURE_MAP.md`](../ARCHITECTURE_MAP.md).
+> Single authoritative architecture overview combining AlgoSim's `Hybrid /4` runtime pipeline, strict layer ownership, dependency direction, and active enforced invariants. Binding domain amendments and snapshot capability matrices remain indexed in [`README.md`](README.md).
 
-## 1. Core Thesis Principle (`R0`)
+---
 
-**Model extracts; the deterministic engine simulates and verifies.**
-AI is strictly restricted to extracting structured facts, geometric relations, and goals from Vietnamese text with verbatim source quotes. All construction selection, exact coordinate/metric computation, mathematical certification, step timeline, and Scene3D generation are executed deterministically.
+## 1. Core Principle (`R0`)
+
+**AI extracts verified semantics; the deterministic engine simulates and certifies.**
+Model 1 strictly extracts structured geometric facts, relations, and goals into `TypedFactNext /2` JSON with verbatim source quotes. All construction search, exact rational/Gram computation, mathematical verification, construction continuity, Scene3D generation, and 2D illustration derive deterministically from verified state.
+
+---
 
 ## 2. Official End-to-End Pipeline (`POST /api/analyze`)
 
 ```text
-Vietnamese Problem (text or verified text from /api/image/extract)
+Vietnamese Problem (text or learner-verified extracted text from .docx/.pdf)
   └─▶ Pre-Route & Domain Gate (`backend/app/main.py`)
         Default: `HYBRID_ROUTE_MODE = "local-only-scoped"` (0 cloud calls)
+        Cloud/legacy modes (`live`, `off`, etc.) -> HTTP 503 `INVALID_HYBRID_ROUTE_MODE`
         Unsupported / non-geometry -> `GATE_OUT_OF_SCOPE`
   └─▶ Model 1 Semantic Extraction (`local_geometry_parser.py`, `local_slm_extractor.py`)
         Output: JSON `TypedFactNext /2` (`typed-fact-next/2`) via `bridge_v2`
         Unclear semantics -> `AMBIGUOUS_FACT` (`route-d-clarification/1`)
   └─▶ Source Gate (`registry.py::kiem_nguon`)
-        Verifies verbatim source grounding, negation, predicates, numeric units
+        Verifies verbatim source quotes, negation, predicates, numeric units
   └─▶ FactGraph & Goal-Directed Planner (`planner.py` `/26`, `registry.py` `/33`, optional Model 2 `v5_shipped`)
-        Deterministic selection & composition of registered geometry operators
+        Deterministic composition of registered geometric construction operators
   └─▶ Exact Geometric Kernel (`engine.py` `/24` + `semantic_program/interpreter.py`)
-        Rational `Fraction`, `Radical`, Gram metric tensor (0 floating-point math)
-  └─▶ Adapter & Continuity Verification (`adapter4_route.py` `/4`, `construction_continuity.py`, `route.py::verify_and_compile`)
-        Produces `ProofGraph`, `PresentationStepGraph`, `Scene3D`, exact results
-  └─▶ Interactive Workspace (`Scene3DExplorer`, `scene3d-view.tsx`)
-        Mode A (Simulation: hides final numeric answer) / Mode B (Analysis, Teacher/Solution)
+        Exact `Fraction`, `Radical`, and Gram metric tensor (0 floating-point math)
+  └─▶ Presentation Adapter & Continuity (`adapter4_route.py` `/4`, `presentation_adapter.py`, `educational_presentation.py`, `construction_continuity.py`, `route.py::verify_and_compile`)
+        Emits `ProofGraph`, `PresentationStepGraph`, `Scene3D`, verified symbols, lifecycles & exact results
+  └─▶ Interactive Workspace (`SimulationWorkspace.tsx`, `scene3d-view.tsx`, `illustration-renderer.ts`)
+        Unified 3D + 2D presentation across Samples, Live, Saved, and Shared (`/s/<share_id>`)
 ```
 
-## 3. Role Separation & Ownership
+---
 
-| Layer | Canonical Owners | Contract Highlights |
-|---|---|---|
-| Extraction & Route Config | `backend/app/main.py`, `app/ai/local_*.py`, `app/runtime_paths.py` | Only extracts `TypedFactNext /2`; cloud/legacy routes return HTTP `503 INVALID_HYBRID_ROUTE_MODE` |
-| Planning & Operators | `app/simulation/construction/planner.py`, `registry.py`, `policy.py` | Goal-directed search (`optimized`, `max_plans=3`); default policy `v5_shipped` (`AXO_VACL_MODE="off"`) |
-| Exact Math & Continuity | `app/simulation/geometry_functions/engine.py`, `construction_continuity.py`, `presentation_adapter.py`, `educational_presentation.py` | Exact `Fraction`/`Radical`; pedagogical 3-tier step sentences; witness-only & visibility lifecycles |
-| Projection & Security | `app/ai/response_projection.py`, `app/accounts/`, `app/sharing/` | Strips numeric answer leaks for Student view; RBAC (`student`/`teacher`/`admin`), CSRF, rate limiting |
-| Interactive Renderer | `frontend/src/simulations/domains/geometry/scene3d-view.tsx`, `scene3d-semantic-policy.ts`, `scene3d-auxiliary.ts` | Reads authoritative `Scene3D`; owns only camera, selection, occlusion classification & step playback UI |
+## 3. Layer Ownership & Dependency Direction (Do Not Invert)
 
-## 4. Deep Contracts & Historical Boundaries
+1. **Extraction & Config (`main.py`, `app/ai/local_*.py`, `app/runtime_paths.py`):** Owns route admission and `TypedFactNext /2` extraction only. Cannot invent coordinates or construction steps.
+2. **Planning & Operators (`construction/planner.py`, `registry.py`, `policy.py`, `operators.py`):** Goal-directed search (`optimized`, `max_plans=3`, `v5_shipped`, `AXO_VACL_MODE="off"`).
+3. **Exact Kernel & Presentation Backend (`geometry_functions/engine.py`, `construction/presentation_adapter.py`, `educational_presentation.py`, `construction_continuity.py`):** Owns exact coordinates, `solid_main` topology (`edge_ownership`/`surfaces`), step-gated witnesses, bounded auxiliary planes, midpoint/base marks, and causal step visibility lifecycles (`hide_after_step`, `reappear_steps`, `active_goal_groups`).
+4. **Security & Student Projection (`app/ai/response_projection.py`, `accounts/`, `sharing/`):** Strips certified numeric answers from Student Mode A & `/s/<share_id>` shares; enforces RBAC (`student`/`teacher`/`admin`), CSRF, and `0` live AI in default tests.
+5. **Renderer Frontend (`scene3d-semantic-policy.ts`, `scene3d-auxiliary.ts`, `scene3d-view.tsx`, `illustration-renderer.ts`):** Pure consumer of backend `Scene3D`; owns only camera framing, interactive selection/isolation, Single-Stroke Priority deduplication, `SOLID_FACE` visibility classification, and 2D/3D playback.
 
-- Valid architecture contracts and preregistered specifications live in [`README.md`](README.md) (within `docs/architecture/`).
-- Retired execution paths (`LLM_ONLY`, `Adapter /3`, `Compiler C`) are removed from runtime execution (`LEGACY_EXECUTION_RETIRED = YES`). `RequestContract` (`semantic_program/route.py::verify_and_compile`) remains `COMPATIBILITY_REQUIRED` internally behind `adapter4_route.py`.
-- Open research/verification boundaries (`INDEPENDENT_H1_VALIDATION = NOT_MEASURED`, `TEXT_ONLY_LOCAL_MODEL1`, `CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED`) are tracked in [`../CURRENT_STATE.md`](../CURRENT_STATE.md) and [`../OPEN_ISSUES.md`](../OPEN_ISSUES.md).
+```text
+# Strict One-Way Dependency Flow:
+typed_fact_next -> typed_fact_next_bridge -> registry -> planner / engine -> presentation_adapter / construction_continuity -> adapter4_route -> main
+Frontend: types -> registry -> store -> components / Scene3DExplorer / IllustrationSurface (read-only state projection)
+```
+
+---
+
+## 4. Enforced Core Invariants
+
+- **`R0` Zero LLM Runtime Authority:** AI never generates executable programs or coordinates; legacy `LLM_ONLY`, `Adapter /3`, and `Compiler C` are deleted (`LEGACY_EXECUTION_RETIRED = YES`), while `semantic_program/route.py::verify_and_compile` stays internal `COMPATIBILITY_REQUIRED`.
+- **Fail-Closed Validation & Grounding:** Missing facts (`insufficient_specification`), contradictory/degenerate solids (`geometry_generation_failed`), and missing operators (`capability_gap`) never degrade silently or substitute ungrounded defaults (`product_capability.py`).
+- **Alembic Owns PostgreSQL Schema:** Production Postgres runs strictly via `migration_preflight.py --startup && alembic upgrade head`; `create_all()` applies only to ephemeral local SQLite.
+- **Step-Causal & Unified Geometry Presentation:** Every construction step aligns causally with the active Scene3D objects, symbols, labels, and 2D Illustration; samples and live responses use the exact same styling and semantic visibility rules.
+- **Server-Owned RBAC & Reopen = Zero-AI:** Saved simulations and shared views revalidate envelopes deterministically without calling AI; role checks and diagnostics (`/api/diagnostics/*`) are enforced server-side.

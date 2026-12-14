@@ -1,6 +1,6 @@
 # Changelog
 
-Notable milestones of **AlgoSim** leading to Candidate 169 (`CACHE_VERSION = "169"`) and live acceptance readiness. For full historical wave logs and commit lineage, see [`docs/STATUS_LEDGER.md`](docs/STATUS_LEDGER.md) and [`docs/EVIDENCE_INDEX.md`](docs/EVIDENCE_INDEX.md).
+Notable milestones of **AlgoSim** leading to live acceptance readiness and v1.0 release preparation. For current benchmark summaries and candidate verification procedures, see [`docs/evaluation/results.md`](docs/evaluation/results.md) and [`docs/evaluation/reproducibility.md`](docs/evaluation/reproducibility.md).
 
 ## Unreleased — `system-finalization` Continuation (`CACHE_VERSION = 169`)
 

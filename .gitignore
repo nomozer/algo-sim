@@ -51,3 +51,7 @@ CLAUDE.md
 backend/algosim.db.*.bak
 # Playwright CLI output (may contain credentials)
 .playwright-cli/
+
+# Graphify local code-intelligence derived graph (reproducible locally)
+graphify-out/
+.graphifyignore

@@ -1,20 +1,24 @@
 # Research Reproducibility Guide
 
-> Exact verification procedures to reproduce **Candidate 168** (`research-candidate-168`) and **Candidate 169** without mutating frozen artifacts or research datasets.
+> Exact verification procedures to reproduce **Candidate 168** (`research-candidate-168`), **Candidate 169**, and the active working baseline without mutating frozen artifacts or research datasets.
 
-## 1. Preserved Candidate Identities
+## 1. Preserved Candidate Identities & Sync-Lock (`DANH TÍNH KHO MÃ`)
+
+<!-- Sync-locked by backend/tests/test_current_state_identity.py -->
+- **Product `CACHE_VERSION`:** `"169"` (`backend/app/main.py`, `frontend/vite.config.ts`)
+- **Registry Counts:** `len(_CHU_KY) = 11`, `len(_KIEU_DUNG) = 9`, `len(_KIEU_DO) = 7` (`app.simulation.semantic_program.ir_static_check`)
 
 | Candidate | Role | Commit / Tag | `CACHE_VERSION` | `measured_system` Hash | `cache_identity.lock.json` Hash |
 |---|---|---|---|---|---|
 | **168** | Frozen research reference (pre-finalization) | Tag `research-candidate-168` → `0d12515989a7863344449bf13f0c8af72acb1098` (Freeze `52179f15dcb571603cd94bf22852f7ed64cd0d94`) | `"168"` (`187` files) | `61b39143959eb8f87a0dfd1cd2a92ffff2c429282c553726d2e23ade622f7748` | `57ad012388ff078c8864f64ee3e02f0d518bff9cfea8340c42f6ed90bf95dc6e` |
-| **169** | Finalized product & research baseline | Freeze `47330ae9b09139a05f4180a63d60e69e32eb55a9` (Product `d89b57b67619e64489ce996eeefddc2e59731318`) | `"169"` (`188` files) | `df9ca542393b96458e556d0f2f2bfd178dd0cfbd9af493a7f3ccef3c05d64c1b` | `3637b39431fe80c531891a61b0ac14ea194d8262d4393fd005b82d8e1d389fbb` |
+| **169** | Pre-finalization product & research baseline | Freeze `47330ae9b09139a05f4180a63d60e69e32eb55a9` (Product `d89b57b67619e64489ce996eeefddc2e59731318`) | `"169"` (`188` files) | `df9ca542393b96458e556d0f2f2bfd178dd0cfbd9af493a7f3ccef3c05d64c1b` | `3637b39431fe80c531891a61b0ac14ea194d8262d4393fd005b82d8e1d389fbb` |
 
-Archived C166, C167, and C168 manifests live under [`semantic-benchmark/archive/`](semantic-benchmark/archive/).
+Archived manifests live under [`semantic-benchmark/archive/`](semantic-benchmark/archive/).
 
 ## 2. Verification Commands (Read-Only)
 
 ```bash
-# Verify current Candidate 169 freeze against working tree & git history:
+# Verify current Candidate freeze against working tree & git history:
 backend/.venv/Scripts/python.exe backend/scripts/freeze_evaluation_candidate.py --verify --json
 backend/.venv/Scripts/python.exe backend/scripts/freeze_evaluation_candidate.py --verify-historical --json
 
@@ -29,4 +33,4 @@ git rev-parse "research-candidate-168^{}"
 ## 3. H-1 Independent Evaluation Integrity Boundary
 
 - **Status:** `INDEPENDENT_H1_VALIDATION = NOT_MEASURED`.
-- **Rules:** Never open or tune against the `94` sealed VMMU samples, never re-label internal non-dev corpora as external `H-1`, and pre-register both Configuration A (Release Default: `AxoV9 Q4_K_M`, `b2`, `v9_dict`, `v5_shipped`) and Configuration B (Research Opt-In: `P11-r2 Q5_K_M`, `p4`, `capability_dual_v10_r2`, `Rel98` / `ms_v1_scoped`) via [`evaluation/README.md`](README.md) before any future external H-1 run.
+- **Rules:** Never open or tune against the `94` sealed VMMU samples, never re-label internal non-dev corpora as external `H-1`, and pre-register both Configuration A (Release Default: `AxoV9 Q4_K_M`, `b2`, `v9_dict`, `v5_shipped`) and Configuration B (Research Opt-In: `P11-r2 Q5_K_M`, `p4`, `capability_dual_v10_r2`, `Rel98` / `ms_v1_scoped`) via [`README.md`](README.md) before any future external H-1 run.

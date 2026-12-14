@@ -1,6 +1,6 @@
 # Development Setup
 
-> Single living guide for running AlgoSim locally on Windows or Linux. Configuration variables are documented in [`../reference/configuration.md`](../reference/configuration.md).
+> Single living guide for running AlgoSim locally on Windows or Linux. Full configuration, Docker/Alembic, and PostgreSQL restore procedures are documented in [`../reference/configuration.md`](../reference/configuration.md).
 
 ## 1. Prerequisites
 
@@ -45,4 +45,4 @@ backend/.venv/Scripts/python.exe backend/scripts/dev_backend.py check
 backend/.venv/Scripts/python.exe backend/scripts/dev_backend.py up
 ```
 
-See [`../deployment/production.md`](../deployment/production.md) and [`../OPERATIONS.md`](../OPERATIONS.md) for container lifecycle, `DEV_RELOAD=1`, and PostgreSQL recovery rules.
+See [`../deployment/production.md`](../deployment/production.md) and [`../reference/configuration.md`](../reference/configuration.md) for container lifecycle, `DEV_RELOAD=1`, and PostgreSQL recovery rules.
