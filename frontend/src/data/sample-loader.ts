@@ -43,13 +43,14 @@ async function hydrateRawSamples(
   const out = new Map<string, CachedSampleRecord>();
   const records: CachedSampleRecord[] = [];
   for (const s of samples) {
-    const sc = (s.envelope as unknown as { scene3d?: Scene3D }).scene3d;
+    let sc = (s.envelope as unknown as { scene3d?: Scene3D }).scene3d;
     if (sc && typeof sc === "object") {
       attachProblemContextToScene(sc, {
         title: s.envelope.title,
         statement: s.problemText || s.envelope.description,
       });
-      normalizeOfficialSampleSemanticContract(sc);
+      sc = normalizeOfficialSampleSemanticContract(sc);
+      (s.envelope as unknown as { scene3d?: Scene3D }).scene3d = sc;
     }
     const normalizedTitle = normalizeCylinderEnvelopeTitle(s.envelope.title, sc);
     const normalizedEnvelope =

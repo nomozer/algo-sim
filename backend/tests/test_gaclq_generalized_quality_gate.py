@@ -742,3 +742,77 @@ def test_provenance_answer_protection_across_all_student_surfaces(
     for code, sev in PRESENTATION_ISSUE_SEVERITY.items():
         assert sev in (SEVERITY_CRITICAL, SEVERITY_MAJOR, SEVERITY_MINOR)
         assert classify_presentation_issue_severity(code) == sev
+
+
+def test_gaclq_c173_opposing_dihedral_hinge_and_multi_goal_witness_retention() -> None:
+    """Verify opposing hinge ray signs on interior dihedral foot and Goal 1 witness retention across passive solid_volume."""
+    planner, bd, gf = _make_planner()
+    metric, metric_strs = _id_metric()
+
+    # 1. Opposing interior dihedral hinge witness markers (±u along hinge PQ) via PA._build_dihedral_ray_perp_cert
+    p_foot = _pt(3, 3, 0)
+    edge_dir = _pt(-2, 4, 0)
+    ray_a = _pt(-4, -2, 0)  # ray_a . edge_dir = 8 - 8 = 0
+    ray_b = _pt(-4, -2, 5)  # ray_b . edge_dir = 8 - 8 + 0 = 0
+    cert_pos = PA._build_dihedral_ray_perp_cert(
+        tip_id="R1", foot_id="H_int", foot_vec=p_foot, ray_vec=ray_a, edge_dir=edge_dir,
+        edge_on_id="seg_P_Q", chart_metric=metric, u_sign=1,
+    )
+    cert_neg = PA._build_dihedral_ray_perp_cert(
+        tip_id="R2", foot_id="H_int", foot_vec=p_foot, ray_vec=ray_b, edge_dir=edge_dir,
+        edge_on_id="seg_P_Q", chart_metric=metric, u_sign=-1,
+    )
+    assert cert_pos is not None and cert_neg is not None
+    u1 = [Fraction(x) for x in cert_pos["marker"]["u"]]
+    u2 = [Fraction(x) for x in cert_neg["marker"]["u"]]
+    assert all(u1[i] == -u2[i] for i in range(3)), f"Expected opposing ±u markers, got u1={u1}, u2={u2}"
+
+    # 2. Multi-goal frame: Goal 1 distance_point_plane + Goal 2 passive solid_volume
+    pts = {
+        "A": _pt(0, 0, 0),
+        "B": _pt(2, 0, 0),
+        "C": _pt(2, 2, 0),
+        "D": _pt(0, 2, 0),
+        "S": _pt(0, 0, 2),
+    }
+    poly = S.Polyhedron(
+        vertices=(pts["A"], pts["B"], pts["C"], pts["D"], pts["S"]),
+        faces=((0, 3, 2, 1), (4, 0, 1), (4, 1, 2), (4, 2, 3), (4, 3, 0)),
+    )
+    frame = InitialGeometryFrame(
+        case_id="GACLQ_C173_MULTIGOAL_RETENTION",
+        problem_text="Cho chóp S.ABCD đáy vuông cạnh 2a, SA vuông góc (ABCD) và SA = 2a. Tính khoảng cách từ A đến (SBC) và thể tích khối chóp S.ABCD.",
+        length_unit="a",
+        chart_metric=metric,
+        chart_metric_strs=metric_strs,
+        points=pts,
+        lines={},
+        segments={},
+        planes={"pl_SBC": E.Plane3.through(pts["S"], pts["B"], pts["C"])},
+        polyhedron=poly,
+        given_relations=(),
+        source_fact_refs={"solid": ("s1",)},
+        pending_constructions=(),
+    )
+    gs = (
+        GoalSpec(goal_kind="distance_point_plane", operands={"point": "A", "plane": ["S", "B", "C"]}, length_unit="a"),
+        GoalSpec(goal_kind="solid_volume", operands={"apex": "S", "base": ["A", "B", "C", "D"]}, length_unit="a"),
+    )
+    pr = planner.plan(frame=frame, goal_specs=gs, budget=bd, policy_guide=gf())
+    assert pr.plans
+    mb = PA.compile_multiplan_scene3d_bundle(frame, pr.plans)
+    sc = mb["plans"][0]["scene3d"]
+    steps = sc["formation"]["steps"]
+    final_vis = set(steps[-1].get("visible_ids") or ())
+    # Goal 1 point/segment witness (projection foot of A onto (SBC)) must remain retained when Goal 2 is passive solid_volume
+    witness_pts = [
+        o for o in sc["objects"]
+        if o.get("type") == "point3" and o.get("origin") != "given" and o.get("visual_role") == "goal_witness"
+    ]
+    assert witness_pts, "Expected Goal 1 derived goal_witness point"
+    for wp in witness_pts:
+        assert wp["visibility_lifecycle"]["hide_after_step"] is None
+        assert wp["id"] in final_vis, f"Goal 1 witness {wp['id']} was dropped before passive Goal 2!"
+    rep = validate_student_presentation_output(sc, frame, proof_graph=pr.plans[0].proof_graph)
+    assert rep["blocking_valid"] is True, rep["issues"]
+

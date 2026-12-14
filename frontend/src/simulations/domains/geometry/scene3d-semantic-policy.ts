@@ -68,7 +68,13 @@ import {
   type Vec3,
 } from "./scene3d-model";
 export { isObjectActiveAtStepByContract, normalizeOfficialSampleSemanticContract };
-import { annotationsAt, DEFAULT_ANNOTATION_VIEW } from "./scene3d-annotations";
+import {
+  annotationsAt,
+  DEFAULT_ANNOTATION_VIEW,
+  isCoplanarOrRedundantRightAngleMarker,
+  resolveVisibleEqualSegmentMarks,
+} from "./scene3d-annotations";
+export { isCoplanarOrRedundantRightAngleMarker, resolveVisibleEqualSegmentMarks };
 import { auxiliaryHiddenAt, auxiliaryObjects, measurementOnlyLines } from "./scene3d-auxiliary";
 import { diemTaiDinhThietDien, entitiesPresentAt, isSubEntity, laDiemPhuDungMatPhang, parentSolidOf, sectionDetails, withSubEntities } from "./scene3d-subentities";
 import { maTranKhung } from "./scene3d-chart";
@@ -2188,8 +2194,49 @@ export function classifyCurvedSegmentRole(
 function isDuplicateOfSolidFace(scene: Scene3D, planeObj: SceneObject): boolean {
   if (measurementOnlyPlanes(scene).has(planeObj.id)) return true;
   if (planeObj.surface_role === "AUXILIARY_PLANE") return false;
+  if (planeObj.coincides_with_solid_face === true || planeObj.visual_role === "solid_face_plane") {
+    return true;
+  }
   const groups = planeObj.display_group ?? [];
   const dependents = scene.objects.filter((x) => !x.parent && (x.depends ?? []).includes(planeObj.id));
+  const hasInteriorSectionDep = dependents.some(
+    (x) =>
+      x.type === "section"
+      || x.type === "ellipse3"
+      || (x.type === "circle3"
+        && (x.surface_role === "SECTION_REGION" || classifyCircleSemanticRole(scene, x) === "RESULT_SECTION")),
+  );
+  // Kiểm tra mặt phẳng mang đáy/nắp nội tại của hình nón hoặc hình trụ chính (`pl_base`, `mp_day_*`, `mp_day_tren_*`):
+  // trùng mặt phẳng đáy tròn vuông góc trục của `curved_solid` gốc (không phải khối cụt thứ cấp) và không mang thiết diện cắt bên trong.
+  if (
+    planeObj.point
+    && planeObj.normal
+    && !hasInteriorSectionDep
+  ) {
+    const pPl = parseFracVec3(planeObj.point);
+    const nPl = parseFracVec3(planeObj.normal);
+    if (!vIsZero(nPl)) {
+      const matchesCurvedCap = scene.objects.some((s) => {
+        if (
+          s.type !== "curved_solid"
+          || (s.curved_kind !== "cone" && s.curved_kind !== "cylinder")
+          || !s.anchor
+          || !s.apex_or_top
+          || isSecondaryCutCurvedSolid(scene, s)
+        ) {
+          return false;
+        }
+        const A = parseFracVec3(s.anchor);
+        const T = parseFracVec3(s.apex_or_top);
+        const ax = vSub(T, A);
+        if (vIsZero(ax) || !vIsZero(vCross(nPl, ax))) return false;
+        const atBase = fIsZero(plainDotFrac(vSub(A, pPl), nPl));
+        const atTop = s.curved_kind === "cylinder" && fIsZero(plainDotFrac(vSub(T, pPl), nPl));
+        return atBase || atTop;
+      });
+      if (matchesCurvedCap) return true;
+    }
+  }
   const faceVertexSets = scene.objects.flatMap((o) =>
     o.type === "solid" && o.vertex_ids && o.faces
       ? o.faces.map((f) => new Set(f.map((i) => o.vertex_ids![i])))
@@ -2211,42 +2258,6 @@ function isDuplicateOfSolidFace(scene: Scene3D, planeObj: SceneObject): boolean 
     return true;
   }
   if (planeObj.origin !== "derived" || groups.includes("given") || groups.includes("target")) return false;
-
-  // Kiểm tra mặt phẳng mang đáy/nắp nội tại của hình nón hoặc hình trụ (`mp_day_*`, `mp_day_tren_*`):
-  // trùng mặt phẳng đáy tròn vuông góc trục của `curved_solid` và chỉ sinh ra vành đáy `BASE_REGION`.
-  if (
-    planeObj.point
-    && planeObj.normal
-    && dependents.every(
-      (x) =>
-        x.type === "quantity"
-        || (x.type === "circle3"
-          && (x.surface_role === "BASE_REGION" || classifyCircleSemanticRole(scene, x) === "BOUNDARY_AND_INTERSECTION")),
-    )
-  ) {
-    const pPl = parseFracVec3(planeObj.point);
-    const nPl = parseFracVec3(planeObj.normal);
-    if (!vIsZero(nPl)) {
-      const matchesCurvedCap = scene.objects.some((s) => {
-        if (
-          s.type !== "curved_solid"
-          || (s.curved_kind !== "cone" && s.curved_kind !== "cylinder")
-          || !s.anchor
-          || !s.apex_or_top
-        ) {
-          return false;
-        }
-        const A = parseFracVec3(s.anchor);
-        const T = parseFracVec3(s.apex_or_top);
-        const ax = vSub(T, A);
-        if (vIsZero(ax) || !vIsZero(vCross(nPl, ax))) return false;
-        const atBase = fIsZero(plainDotFrac(vSub(A, pPl), nPl));
-        const atTop = s.curved_kind === "cylinder" && fIsZero(plainDotFrac(vSub(T, pPl), nPl));
-        return atBase || atTop;
-      });
-      if (matchesCurvedCap) return true;
-    }
-  }
 
   if (!dependents.every((x) => x.type === "quantity")) return false;
   if (deps.length >= 3 && faceVertexSets.some((fSet) => deps.every((id) => fSet.has(id)))) {
@@ -11421,7 +11432,7 @@ export function resolveCertifiedRightAngleMarkers(
   };
 
   const out: CertifiedRightAngleMarkerSpec[] = [];
-  const seenKeys = new Set<string>();
+  const renderedMarkerRefs: { foot: Vec3; u: Vec3; v: Vec3 }[] = [];
   const pushMarker = (
     id: string,
     footId: string | null,
@@ -11439,15 +11450,26 @@ export function resolveCertifiedRightAngleMarkers(
     if (!uUnit || !vUnit) return;
     const dotWorld = uUnit[0] * vUnit[0] + uUnit[1] * vUnit[1] + uUnit[2] * vUnit[2];
     if (Math.abs(dotWorld) > 0.08) return;
-    const fKey = footId ?? `${foot[0].toFixed(3)},${foot[1].toFixed(3)},${foot[2].toFixed(3)}`;
-    const rA = `${Math.round(uUnit[0] * 20)},${Math.round(uUnit[1] * 20)},${Math.round(uUnit[2] * 20)}`;
-    const rB = `${Math.round(vUnit[0] * 20)},${Math.round(vUnit[1] * 20)},${Math.round(vUnit[2] * 20)}`;
-    const pairKey = rA < rB ? `${fKey}::${rA}::${rB}` : `${fKey}::${rB}::${rA}`;
-    if (seenKeys.has(pairKey)) return;
-    seenKeys.add(pairKey);
+    if (isCoplanarOrRedundantRightAngleMarker(foot, uUnit, vUnit, renderedMarkerRefs)) return;
+    renderedMarkerRefs.push({ foot, u: uUnit, v: vUnit });
+    let resolvedFootId = footId;
+    if (resolvedFootId === null) {
+      const footMatch =
+        visibleObjects.find((p) => {
+          if (isSubEntity(p.id) || p.type !== "point3" || !p.xyz) return false;
+          const pv = toVec3(p.xyz);
+          return Math.hypot(pv[0] - foot[0], pv[1] - foot[1], pv[2] - foot[2]) <= 1e-3;
+        })
+        ?? scene.objects.find((p) => {
+          if (isSubEntity(p.id) || p.type !== "point3" || !p.xyz) return false;
+          const pv = toVec3(p.xyz);
+          return Math.hypot(pv[0] - foot[0], pv[1] - foot[1], pv[2] - foot[2]) <= 1e-3;
+        });
+      resolvedFootId = footMatch?.id ?? null;
+    }
     out.push({
       id,
-      footId,
+      footId: resolvedFootId,
       foot,
       rayU: uUnit,
       rayV: vUnit,
@@ -24748,10 +24770,6 @@ export function buildPedagogicalStepNarration(
           pushSafeEvidence(
             `Hai đường chéo ${diagRel.d1Sym} và ${diagRel.d2Sym} đồng phẳng trong ${diagRel.polySym} và không song song nên cắt nhau tại điểm duy nhất ${pSym}.`,
           );
-        } else if (pSym) {
-          pushSafeEvidence(
-            `Điểm ${pSym} được suy ra duy nhất từ điều kiện đồng thời thuộc hai đối tượng hình học cắt nhau trên hình dựng.`,
-          );
         }
       } else if (
         isIntersectionLineOrSegment(scTarget, scene)
@@ -24801,10 +24819,41 @@ export function buildPedagogicalStepNarration(
   }
 
   const finalConciseRationale = isParaphraseOrFillerRationale(actionTitle, conciseRationale) ? "" : conciseRationale;
-  const detailedEvidence = filterDistinctEvidence(actionTitle, finalConciseRationale, [
+  const candidateEvidence = filterDistinctEvidence(actionTitle, finalConciseRationale, [
     ...extraEvidenceCandidates,
     ...normalizedJusts,
   ]).filter((item) => isSubstantiveJustification(actionTitle, finalConciseRationale, item));
+  const fstAnchor = scene.formation?.steps?.[step.anchor] ?? scene.formation?.steps?.find((s) => s.step_index === step.anchor);
+  const fRolesAnchor = fstAnchor?.formation_roles ?? [];
+  const hasSphereTarget = step.targetIds.some((tid) => {
+    const o = byId.get(tid);
+    return Boolean(o && (o.type === "sphere3" || (o.type === "curved_solid" && o.curved_kind === "ball")));
+  });
+  const hasSphereDrawingRule = candidateEvidence.some((ev) =>
+    /đường kính nằm trong mặt phẳng|vòng tròn lớn|nét liền|nét đứt/iu.test(ev),
+  );
+  const isTrivialSolidClosing =
+    !hasSphereTarget
+    && !hasSphereDrawingRule
+    && (/hoàn thiện\s+(?:hình\s+chóp|tứ\s+diện|hình\s+lăng\s+trụ|hình\s+nón|hình\s+trụ|hình\s+hộp|hình\s+lập\s+phương)/iu.test(actionTitle)
+      || fRolesAnchor.includes("CLOSE_SOLID"));
+  const isTrivialSetup =
+    !hasSphereTarget
+    && !hasSphereDrawingRule
+    && step.epistemicCategory === "given"
+    && !fRolesAnchor.includes("CONSTRUCT_HEIGHT")
+    && !fRolesAnchor.includes("CONSTRUCT_CUTTING_OBJECT")
+    && !/(?:⊥|vuông\s+góc|song\s+song|∥|nhị\s+diện|ngoại\s+tiếp|nội\s+tiếp|tiếp\s+xúc|thiết\s+diện|Pythagore|đồng\s+dạng|ba\s+đường)/iu.test(actionTitle);
+  const isPlainMidpointStep =
+    /(?:gọi|lấy)\s+[A-Z0-9′']+\s+là\s+trung\s+điểm\b/iu.test(actionTitle)
+    && !/(?:vuông\s+góc|⊥|trung\s+trực|nội\s+tiếp|ngoại\s+tiếp|ba\s+đường|huyền|nhị\s+diện)/iu.test(`${actionTitle} ${finalConciseRationale}`)
+    && candidateEvidence.every((ev) => !/(?:ba\s+đường|trực\s+tâm|ngoại\s+tiếp|nội\s+tiếp|Pythagore|nhị\s+diện|đồng\s+dạng)/iu.test(ev));
+  const shouldOfferDetailedExplanation =
+    candidateEvidence.length > 0
+    && !isTrivialSolidClosing
+    && !isTrivialSetup
+    && !isPlainMidpointStep;
+  const detailedEvidence = shouldOfferDetailedExplanation ? candidateEvidence : [];
 
   return {
     actionTitle,

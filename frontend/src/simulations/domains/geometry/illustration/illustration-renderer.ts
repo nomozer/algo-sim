@@ -2,7 +2,9 @@ import { auxiliaryHiddenAt, auxiliaryObjects, measurementOnlyLines } from "../sc
 import {
   DEFAULT_ANNOTATION_VIEW,
   annotationsAt,
+  isCoplanarOrRedundantRightAngleMarker,
   projectionWitnessesAt,
+  resolveVisibleEqualSegmentMarks,
   witnessesShown,
   type WitnessShown,
 } from "../scene3d-annotations";
@@ -840,13 +842,16 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
     if (planeObjects.slice(0, pi).some((prev) => samePlaneSignature(pl, prev, quat))) {
       continue;
     }
+    const isCurvedCapPlane =
+      curvedVolumes.some((cv) => cv.kind === "cone" || cv.kind === "cylinder")
+      && (pl.coincides_with_solid_face === true || pl.visual_role === "solid_face_plane");
     const isBaseRef =
       /mp_day|day_tren|cau_sph_out_[123]/i.test(pl.id)
       || (curvedVolumes.some((cv) => cv.kind === "cone" || cv.kind === "cylinder")
         && pl.surface_role === "CUTTING_PLANE"
         && pl.point
         && curvedVolumes.some((cv) => len3(sub3(safeVec3(pl.point, quat) ?? [0, 0, 0], cv.anchor)) < 1e-3 && !cv.isPrimary));
-    if (isBaseRef && planeObjects.length > 1) continue;
+    if (isCurvedCapPlane || (isBaseRef && planeObjects.length > 1)) continue;
 
     const isTargetPl = isTargetPlaneObj(pl);
 
@@ -2170,32 +2175,14 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
     }
 
     // 7. Right-angle markers, angle arcs & Oxyz coordinate axes
-    const drawnRightAngles = new Set<string>();
-    const drawnRightAngleNormals: Array<{ at3: Vec3; n: Vec3 }> = [];
+    const drawnRightAngles: { foot: Vec3; u: Vec3; v: Vec3 }[] = [];
     const drawRightAngleMark = (at3: Vec3, uRaw: Vec3, vRaw: Vec3, color: string) => {
       const legWorld = Math.max(0.08, Math.min(coreRadius3 * 0.16, 4.8 / scale));
       const uN = norm3(uRaw);
       const vN = norm3(vRaw);
       if (len3(uN) < 0.5 || len3(vN) < 0.5) return;
-      const raKey = `${at3.map((c) => c.toFixed(3)).join(",")}|${uN.map((c) => Math.abs(c).toFixed(2)).join(",")}|${vN.map((c) => Math.abs(c).toFixed(2)).join(",")}`;
-      if (drawnRightAngles.has(raKey)) return;
-      const nRaw: Vec3 = [
-        uN[1] * vN[2] - uN[2] * vN[1],
-        uN[2] * vN[0] - uN[0] * vN[2],
-        uN[0] * vN[1] - uN[1] * vN[0],
-      ];
-      const nLen = len3(nRaw);
-      const nUnit: Vec3 | null = nLen > 1e-5 ? [nRaw[0] / nLen, nRaw[1] / nLen, nRaw[2] / nLen] : null;
-      if (
-        nUnit
-        && drawnRightAngleNormals.some(
-          (prev) => len3(sub3(prev.at3, at3)) <= 1e-3 && Math.abs(dot3(prev.n, nUnit)) > 0.98,
-        )
-      ) {
-        return;
-      }
-      drawnRightAngles.add(raKey);
-      if (nUnit) drawnRightAngleNormals.push({ at3, n: nUnit });
+      if (isCoplanarOrRedundantRightAngleMarker(at3, uN, vN, drawnRightAngles)) return;
+      drawnRightAngles.push({ foot: at3, u: uN, v: vN });
       const p0 = add3(at3, scale3(uN, legWorld));
       const p1 = add3(p0, scale3(vN, legWorld));
       const p2 = add3(at3, scale3(vN, legWorld));
@@ -2221,8 +2208,7 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
       drawRightAngleMark(ra.at3, ra.u, ra.v, ra.color);
     }
 
-    for (const esm of scene.equal_segment_marks ?? []) {
-      if (esm.step_index > step || !presentIds.has(esm.midpoint_id)) continue;
+    for (const esm of resolveVisibleEqualSegmentMarks(scene, visibleObjects, step)) {
       const pA = toPx(rotateByQuat(toVec3(esm.point_a), quat));
       const pM = toPx(rotateByQuat(toVec3(esm.midpoint), quat));
       const pB = toPx(rotateByQuat(toVec3(esm.point_b), quat));

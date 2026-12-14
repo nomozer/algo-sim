@@ -202,6 +202,7 @@ from .educational_presentation import (
     classify_and_attach_point_provenance,
     classify_circle_section_points,
     classify_point_necessity,
+    collect_solid_boundary_plane_keys,
     compute_sphere_great_circle_normal,
     describe_curved_or_solid_goal_observation,
     detect_cone_circumsphere_bisector_witness,
@@ -854,6 +855,66 @@ def _add_aux_segment_obj(
     return obj
 
 
+def _is_interior_hinge_foot(
+    foot_vec: E.Vec3,
+    edge_on_id: str,
+    objs_by_id: dict[str, dict[str, Any]],
+    points_rat_map: dict[str, list[Any]],
+    chart_metric: M.Metric,
+) -> bool:
+    """Return True when `foot_vec` lies strictly between the two endpoints of `edge_on_id`."""
+    eo = objs_by_id.get(edge_on_id)
+    if eo is None or eo.get("type") != "segment3":
+        return False
+    eps = eo.get("endpoint_ids") or ()
+    if len(eps) != 2:
+        return False
+    p0_id, p1_id = str(eps[0]), str(eps[1])
+    if p0_id not in points_rat_map or p1_id not in points_rat_map:
+        return False
+    v0 = E.Vec3(*points_rat_map[p0_id])
+    v1 = E.Vec3(*points_rat_map[p1_id])
+    return _metric_dot(foot_vec - v0, v1 - foot_vec, chart_metric) > 0
+
+
+def _build_dihedral_ray_perp_cert(
+    *,
+    tip_id: str,
+    foot_id: str,
+    foot_vec: E.Vec3,
+    ray_vec: E.Vec3,
+    edge_dir: E.Vec3,
+    edge_on_id: str,
+    chart_metric: M.Metric,
+    u_sign: int = 1,
+) -> dict[str, Any] | None:
+    """Build Exact-Kernel right-angle witness between a dihedral linear-angle ray and hinge edge."""
+    if (
+        not edge_on_id
+        or _metric_dot(edge_dir, edge_dir, chart_metric) <= 0
+        or _metric_dot(ray_vec, ray_vec, chart_metric) <= 0
+        or _metric_dot(edge_dir, ray_vec, chart_metric) != 0
+    ):
+        return None
+    u_vec = edge_dir if u_sign >= 0 else E.Vec3(-edge_dir.x, -edge_dir.y, -edge_dir.z)
+    return {
+        "from": tip_id,
+        "foot_id": foot_id,
+        "foot": [str(foot_vec.x), str(foot_vec.y), str(foot_vec.z)],
+        "on": edge_on_id,
+        "relation": "line_perp_line",
+        "marker": {
+            "u": [str(u_vec.x), str(u_vec.y), str(u_vec.z)],
+            "v": [str(ray_vec.x), str(ray_vec.y), str(ray_vec.z)],
+        },
+        "certificate": certificates.CERTIFICATE_SCHEMA,
+        "status": "PROVEN",
+        "rule": "dihedral_ray_perp_edge",
+        "metric_spd": True,
+        "can_present_as_proven": True,
+    }
+
+
 def _append_sphere_and_section_radius_witnesses(
     frame: InitialGeometryFrame,
     proof_graph: ConstructionProofGraph,
@@ -1442,30 +1503,8 @@ def _append_sphere_and_section_radius_witnesses(
                                 break
 
         u_edge_vec: E.Vec3 = dih_wit["edge_u_dir"]
-        u_edge_nsq = _metric_dot(u_edge_vec, u_edge_vec, frame.chart_metric)
-
-        def _build_dih_perp_cert(ua_p: str, ub_p: str, va_p: E.Vec3, vb_p: E.Vec3) -> dict[str, Any] | None:
-            v_ray = vb_p - va_p
-            if not edge_on_id or u_edge_nsq <= 0 or _metric_dot(v_ray, v_ray, frame.chart_metric) <= 0:
-                return None
-            if _metric_dot(u_edge_vec, v_ray, frame.chart_metric) != 0:
-                return None
-            return {
-                "from": ub_p,
-                "foot_id": ua_p,
-                "foot": [str(va_p.x), str(va_p.y), str(va_p.z)],
-                "on": edge_on_id,
-                "relation": "line_perp_line",
-                "marker": {
-                    "u": [str(u_edge_vec.x), str(u_edge_vec.y), str(u_edge_vec.z)],
-                    "v": [str(v_ray.x), str(v_ray.y), str(v_ray.z)],
-                },
-                "certificate": certificates.CERTIFICATE_SCHEMA,
-                "status": "PROVEN",
-                "rule": "dihedral_ray_perp_edge",
-                "metric_spd": True,
-                "can_present_as_proven": True,
-            }
+        scene_by_id_dih = {str(so["id"]): so for so in scene_objs if so.get("id")}
+        is_int_hinge = _is_interior_hinge_foot(foot_vec, edge_on_id, scene_by_id_dih, points_rat_map, frame.chart_metric)
 
         grounded_rays = 0
         dih_ray_seg_ids: list[str] = []
@@ -1474,7 +1513,16 @@ def _append_sphere_and_section_radius_witnesses(
             ("r2", foot_id, tip2_id, foot_vec, tip2_vec, m_sym, tip2_sym),
         ):
             pair_k = frozenset((ua, ub))
-            perp_cert = _build_dih_perp_cert(ua, ub, va, vb)
+            perp_cert = _build_dihedral_ray_perp_cert(
+                tip_id=ub,
+                foot_id=ua,
+                foot_vec=va,
+                ray_vec=vb - va,
+                edge_dir=u_edge_vec,
+                edge_on_id=edge_on_id,
+                chart_metric=frame.chart_metric,
+                u_sign=(-1 if (s_tag == "r2" and is_int_hinge) else 1),
+            )
             if pair_k in existing_seg_pairs:
                 ex_seg = existing_seg_by_pair.get(pair_k)
                 if ex_seg is not None and perp_cert is not None:
@@ -3292,31 +3340,23 @@ def compile_proof_graph_to_scene3d(
                             if pl_r_chk not in cumulative_visible:
                                 cumulative_visible.append(pl_r_chk)
                     newly_certified_pws_dih: list[dict[str, Any]] = []
+                    is_int_hinge_fold = _is_interior_hinge_foot(f_vec, edge_on_id, obj_map, points_rat_map, frame.chart_metric)
                     for r_tag, tip_id_r, tip_vec_r, pl_r_id in (
                         ("r1", t1_id, t1_vec, ang_wit["plane1_id"]),
                         ("r2", t2_id, t2_vec, ang_wit["plane2_id"]),
                     ):
                         pair_k = frozenset((f_id, tip_id_r))
                         ex_so = seg_by_pair.get(pair_k)
-                        v_ray_r = tip_vec_r - f_vec
-                        pw_cert = None
-                        if edge_on_id and _metric_dot(ed_vec, v_ray_r, frame.chart_metric) == 0:
-                            pw_cert = {
-                                "from": tip_id_r,
-                                "foot_id": f_id,
-                                "foot": [str(f_vec.x), str(f_vec.y), str(f_vec.z)],
-                                "on": edge_on_id,
-                                "relation": "line_perp_line",
-                                "marker": {
-                                    "u": [str(ed_vec.x), str(ed_vec.y), str(ed_vec.z)],
-                                    "v": [str(v_ray_r.x), str(v_ray_r.y), str(v_ray_r.z)],
-                                },
-                                "certificate": certificates.CERTIFICATE_SCHEMA,
-                                "status": "PROVEN",
-                                "rule": "dihedral_ray_perp_edge",
-                                "metric_spd": True,
-                                "can_present_as_proven": True,
-                            }
+                        pw_cert = _build_dihedral_ray_perp_cert(
+                            tip_id=tip_id_r,
+                            foot_id=f_id,
+                            foot_vec=f_vec,
+                            ray_vec=tip_vec_r - f_vec,
+                            edge_dir=ed_vec,
+                            edge_on_id=edge_on_id,
+                            chart_metric=frame.chart_metric,
+                            u_sign=(-1 if (r_tag == "r2" and is_int_hinge_fold) else 1),
+                        )
                         if ex_so is not None:
                             sid_r = str(ex_so["id"])
                             if pw_cert is not None and not ex_so.get("perpendicular_witness"):
@@ -4394,6 +4434,17 @@ def compile_proof_graph_to_scene3d(
             ev_obj = new_read_objs[0]
             # Enrich GOAL observation wording specifically from scene geometry & source premises
             g_node = node_map.get(pstep.construction_graph_refs[0]) if pstep.construction_graph_refs else None
+            if (g_node is None or g_node.node_type != "GOAL") and (
+                parent_node is not None
+                and parent_node.producing_operation_id == "op.project_point_to_plane"
+                and not any(obj_map.get(x, {}).get("type") in ("point3", "segment3") for x in new_vis_objs)
+            ):
+                for r_oid in new_read_objs:
+                    r_pg = proof_graph.objects.get(str(r_oid))
+                    cand_g = node_map.get(r_pg.supporting_node_id or "") if r_pg else None
+                    if cand_g is not None and cand_g.node_type == "GOAL":
+                        g_node = cand_g
+                        break
             if g_node is not None and g_node.node_type == "GOAL":
                 gk = str((g_node.geometry_context or {}).get("goal_kind") or "")
                 specific_obs = describe_curved_or_solid_goal_observation(gk, proof_graph, frame, all_names)
@@ -4555,22 +4606,20 @@ def compile_proof_graph_to_scene3d(
             }
         )
 
-    # Compute exact rational solid-face plane flags, visual roles, lifecycle bounds, and multi-goal retired_ids
-    # (keeping `visible_ids` monotonically non-decreasing across all steps!)
-    solid_face_plane_keys: set[str] = set()
-    if frame.polyhedron is not None:
-        with M.using(frame.chart_metric):
-            for f_verts in frame.polyhedron.faces:
-                if len(f_verts) >= 3:
-                    try:
-                        pl_f = E.Plane3.through(
-                            frame.polyhedron.vertices[f_verts[0]],
-                            frame.polyhedron.vertices[f_verts[1]],
-                            frame.polyhedron.vertices[f_verts[2]],
-                        )
-                        solid_face_plane_keys.add(canonical_plane_key(pl_f))
-                    except E.GeometryError:
-                        pass
+    # Compute exact rational solid-face & curved-cap boundary plane keys cleanly via shared helper
+    curved_wits = [
+        *(getattr(frame, "curved_solids", None) or {}).values(),
+        *(
+            po.exact_value
+            for po in proof_graph.objects.values()
+            if po.object_kind == "curved_solid3" and isinstance(po.exact_value, CurvedSolidWitness)
+        ),
+    ]
+    solid_face_plane_keys: set[str] = collect_solid_boundary_plane_keys(
+        poly=frame.polyhedron,
+        curved_solids=curved_wits,
+        chart_metric=frame.chart_metric,
+    )
 
     from fractions import Fraction as _Frac
 
@@ -5176,7 +5225,39 @@ def compile_proof_graph_to_scene3d(
             is_shared_multi = len(goal_groups) >= 2 and any(g_end == last_step_idx for g_id_x, g_end, _, _ in goal_entries if g_id_x in goal_groups)
             if not is_shared_multi and o.get("producer") not in ("section.edge_intersection", "section.face_trace"):
                 max_owned_end = max((goal_end_step[g] for g in goal_groups if g in goal_end_step), default=last_step_idx)
-                if max_owned_end < last_step_idx and (o.get("type") in ("line3", "plane3") or o.get("authoritative") is False or o.get("producer") in ("op.project_point_to_plane", "op.project_point_to_line", *_SPHERE_RADIUS_WITNESS_PRODUCERS)):
+                later_goal_nodes = [g_nd_l for _gid_l, g_end_l, g_nd_l, _rid_l in goal_entries if g_end_l > max_owned_end]
+                passive_scalar_kinds = {
+                    "solid_volume",
+                    "curved_solid_volume",
+                    "curved_solid_lateral_area",
+                    "curved_solid_surface_area",
+                    "curved_solid_total_area",
+                    "curved_volume_ratio",
+                    "curved_residual_volume",
+                }
+                only_passive_scalar_later = bool(later_goal_nodes) and all(
+                    g_nd_l is not None
+                    and str((g_nd_l.geometry_context or {}).get("goal_kind") or "") in passive_scalar_kinds
+                    for g_nd_l in later_goal_nodes
+                ) and not any(
+                    st_l.get("step_index", -1) > max_owned_end
+                    and any(
+                        obj_map.get(c_l, {}).get("type") in ("sphere3", "section")
+                        or (obj_map.get(c_l, {}).get("type") == "curved_solid" and obj_map.get(c_l, {}).get("curved_kind") == "ball")
+                        for c_l in (st_l.get("created_ids") or ())
+                    )
+                    for st_l in formation_steps
+                )
+                if max_owned_end < last_step_idx and (
+                    o.get("type") in ("line3", "plane3")
+                    or (
+                        not only_passive_scalar_later
+                        and (
+                            o.get("authoritative") is False
+                            or o.get("producer") in ("op.project_point_to_plane", "op.project_point_to_line", *_SPHERE_RADIUS_WITNESS_PRODUCERS)
+                        )
+                    )
+                ):
                     if hide_after is None or (hide_after >= 0 and max_owned_end < hide_after):
                         hide_after = max_owned_end
                         lifecycle_reason = "retired_after_goal_group"

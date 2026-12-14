@@ -693,13 +693,28 @@ describe("Axo V2.7 Phase B — Header Logo, Homepage, Library & History (P3–P8
   it("Phase C.3 · P0–P4: Phục hồi hiển thị Scene3D (Trụ, Nón, Mặt cầu, Thiết diện bước cuối) và đồng bộ icon Thanh công cụ / Playback HTML V2.7", () => {
     const catalog = publicCatalog(); void catalog;
 
-    // 1. Hình chóp (thiet-dien-chop) ở bước cuối cùng (Bước 11/11) phải giữ cả mặt phẳng cắt (MNP) lẫn thiết diện
+    // 1. Hình chóp (thiet-dien-chop): giữ mặt phẳng cắt (MNP) tại bước dựng mặt phẳng cắt,
+    // và hợp đồng active-windows/2 tự thu gọn (MNP) khi thiết diện khép (giữ thiet_dien ở bước cuối)
     const pyramidSample = offlineCatalog().find((s) => s.id === "thiet-dien-chop") ?? catalog[0];
     const pyramidScene = withSubEntities(
       veKhongGian((pyramidSample.envelope as unknown as { scene3d: Scene3D }).scene3d),
     );
     const maxStepIdx = Math.max(0, geometryStepCount(pyramidScene) - 1);
     const maxAnchor = anchorOfGeometryStep(pyramidScene, maxStepIdx);
+    const mpEventIdx = pyramidScene.events.findIndex((e) => e.object === "mp");
+    const cutAnchor =
+      geometryStepList(pyramidScene).find((g) => g.anchor >= mpEventIdx && g.anchor < maxAnchor)?.anchor
+      ?? Math.max(0, mpEventIdx);
+    const cutWsHtml = renderToString(
+      <AxoWorkspaceV62
+        scene={pyramidScene}
+        de={pyramidSample.envelope.description}
+        tieuDe={pyramidSample.title}
+        initialStep={cutAnchor}
+      />,
+    );
+    expect(cutWsHtml).toContain('data-entity-chip="mp"');
+    expect(cutWsHtml).toContain(">(MNP)<");
     const finalWsHtml = renderToString(
       <AxoWorkspaceV62
         scene={pyramidScene}
@@ -708,8 +723,7 @@ describe("Axo V2.7 Phase B — Header Logo, Homepage, Library & History (P3–P8
         initialStep={maxAnchor}
       />,
     );
-    expect(finalWsHtml).toContain('data-entity-chip="mp"');
-    expect(finalWsHtml).toContain(">(MNP)<");
+    expect(finalWsHtml).not.toContain('data-entity-chip="mp"');
     expect(finalWsHtml).toContain('data-entity-chip="thiet_dien"');
 
     // 2. Mặt cầu cắt bởi mặt phẳng (cau-cat-mat-phang) theo matphang.html: giữ vỏ cầu 3D bán trong suốt + xích đạo tham chiếu (sphere_reference) + giao tuyến (circle3), KHÔNG vẽ đường viền bao đen giả (sphere_silhouette)

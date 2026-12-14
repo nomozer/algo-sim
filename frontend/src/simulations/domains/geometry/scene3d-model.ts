@@ -970,33 +970,98 @@ function _exactVecNums(raw: unknown): [number, number, number] | null {
   return [a, b, c];
 }
 
-function _sampleCoincidesWithSolidFace(planeObj: SceneObject, solidObj: SceneObject | undefined): boolean {
-  if (!solidObj || !solidObj.vertices?.length || !solidObj.faces?.length) return false;
+function _sampleCoincidesWithSolidFace(planeObj: SceneObject, sceneObjects: readonly SceneObject[]): boolean {
   const pt = _exactVecNums(planeObj.point);
   const norm = _exactVecNums(planeObj.normal);
   if (!pt || !norm) return false;
   const nLenSq = norm[0] * norm[0] + norm[1] * norm[1] + norm[2] * norm[2];
   if (nLenSq <= 1e-12) return false;
-  return solidObj.faces.some((face) => {
-    if (face.length < 3) return false;
-    const fPts = face.map((idx) => _exactVecNums(solidObj.vertices?.[idx])).filter((v): v is [number, number, number] => Boolean(v));
-    if (fPts.length < 3) return false;
-    const u: [number, number, number] = [fPts[1][0] - fPts[0][0], fPts[1][1] - fPts[0][1], fPts[1][2] - fPts[0][2]];
-    const v: [number, number, number] = [fPts[2][0] - fPts[0][0], fPts[2][1] - fPts[0][1], fPts[2][2] - fPts[0][2]];
-    const fn: [number, number, number] = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
-    const fnLenSq = fn[0] * fn[0] + fn[1] * fn[1] + fn[2] * fn[2];
-    if (fnLenSq <= 1e-12) return false;
-    const crossN: [number, number, number] = [
-      fn[1] * norm[2] - fn[2] * norm[1],
-      fn[2] * norm[0] - fn[0] * norm[2],
-      fn[0] * norm[1] - fn[1] * norm[0],
-    ];
-    if (crossN[0] * crossN[0] + crossN[1] * crossN[1] + crossN[2] * crossN[2] > 1e-10 * fnLenSq * nLenSq) {
-      return false;
+  const nLen = Math.sqrt(nLenSq);
+
+  const solidObj = sceneObjects.find((o) => o.type === "solid");
+  if (solidObj?.vertices?.length && solidObj.faces?.length) {
+    const hitsPolyFace = solidObj.faces.some((face) => {
+      if (face.length < 3) return false;
+      const fPts = face.map((idx) => _exactVecNums(solidObj.vertices?.[idx])).filter((v): v is [number, number, number] => Boolean(v));
+      if (fPts.length < 3) return false;
+      const u: [number, number, number] = [fPts[1][0] - fPts[0][0], fPts[1][1] - fPts[0][1], fPts[1][2] - fPts[0][2]];
+      const v: [number, number, number] = [fPts[2][0] - fPts[0][0], fPts[2][1] - fPts[0][1], fPts[2][2] - fPts[0][2]];
+      const fn: [number, number, number] = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+      const fnLenSq = fn[0] * fn[0] + fn[1] * fn[1] + fn[2] * fn[2];
+      if (fnLenSq <= 1e-12) return false;
+      const crossN: [number, number, number] = [
+        fn[1] * norm[2] - fn[2] * norm[1],
+        fn[2] * norm[0] - fn[0] * norm[2],
+        fn[0] * norm[1] - fn[1] * norm[0],
+      ];
+      if (crossN[0] * crossN[0] + crossN[1] * crossN[1] + crossN[2] * crossN[2] > 1e-10 * fnLenSq * nLenSq) {
+        return false;
+      }
+      const d = (fPts[0][0] - pt[0]) * norm[0] + (fPts[0][1] - pt[1]) * norm[1] + (fPts[0][2] - pt[2]) * norm[2];
+      return Math.abs(d) <= 1e-7 * nLen;
+    });
+    if (hitsPolyFace) return true;
+  }
+
+  const hasInteriorSectionDep = sceneObjects.some(
+    (x) =>
+      !x.parent
+      && (x.depends ?? []).includes(planeObj.id)
+      && (x.type === "section"
+        || x.type === "ellipse3"
+        || (x.type === "circle3" && x.surface_role !== "BASE_REGION" && (x.producer ?? "").includes("section"))),
+  );
+  if (hasInteriorSectionDep) return false;
+
+  const byId = new Map(sceneObjects.map((o) => [o.id, o]));
+  for (const so of sceneObjects) {
+    const isSecondarySubCone =
+      (so.producer ?? "").includes("frustum")
+      || (so.depends ?? []).some((d) => {
+        const dep = byId.get(d);
+        return Boolean(dep && (dep.type === "plane3" || dep.type === "section" || (dep.type === "circle3" && dep.surface_role !== "BASE_REGION")));
+      });
+    if (so.type === "curved_solid" && (so.curved_kind === "cone" || so.curved_kind === "cylinder") && so.anchor && so.apex_or_top && !isSecondarySubCone) {
+      const anch = _exactVecNums(so.anchor);
+      const top = _exactVecNums(so.apex_or_top);
+      if (!anch || !top) continue;
+      const ax: [number, number, number] = [top[0] - anch[0], top[1] - anch[1], top[2] - anch[2]];
+      const axLenSq = ax[0] * ax[0] + ax[1] * ax[1] + ax[2] * ax[2];
+      if (axLenSq <= 1e-12) continue;
+      const crossN: [number, number, number] = [
+        ax[1] * norm[2] - ax[2] * norm[1],
+        ax[2] * norm[0] - ax[0] * norm[2],
+        ax[0] * norm[1] - ax[1] * norm[0],
+      ];
+      if (crossN[0] * crossN[0] + crossN[1] * crossN[1] + crossN[2] * crossN[2] > 1e-10 * axLenSq * nLenSq) continue;
+      const dBase = (anch[0] - pt[0]) * norm[0] + (anch[1] - pt[1]) * norm[1] + (anch[2] - pt[2]) * norm[2];
+      if (Math.abs(dBase) <= 1e-7 * nLen) return true;
+      if (so.curved_kind === "cylinder") {
+        const dTop = (top[0] - pt[0]) * norm[0] + (top[1] - pt[1]) * norm[1] + (top[2] - pt[2]) * norm[2];
+        if (Math.abs(dTop) <= 1e-7 * nLen) return true;
+      }
+    } else if (
+      so.type === "circle3"
+      && (so.surface_role === "BASE_REGION" || so.surface_role === "SOLID_FACE" || so.id === "circle_base_bottom" || so.id === "circle_base_top")
+      && so.center
+      && so.normal
+    ) {
+      const cPt = _exactVecNums(so.center);
+      const cNorm = _exactVecNums(so.normal);
+      if (!cPt || !cNorm) continue;
+      const cLenSq = cNorm[0] * cNorm[0] + cNorm[1] * cNorm[1] + cNorm[2] * cNorm[2];
+      if (cLenSq <= 1e-12) continue;
+      const crossN: [number, number, number] = [
+        cNorm[1] * norm[2] - cNorm[2] * norm[1],
+        cNorm[2] * norm[0] - cNorm[0] * norm[2],
+        cNorm[0] * norm[1] - cNorm[1] * norm[0],
+      ];
+      if (crossN[0] * crossN[0] + crossN[1] * crossN[1] + crossN[2] * crossN[2] > 1e-10 * cLenSq * nLenSq) continue;
+      const dCap = (cPt[0] - pt[0]) * norm[0] + (cPt[1] - pt[1]) * norm[1] + (cPt[2] - pt[2]) * norm[2];
+      if (Math.abs(dCap) <= 1e-7 * nLen) return true;
     }
-    const d = (fPts[0][0] - pt[0]) * norm[0] + (fPts[0][1] - pt[1]) * norm[1] + (fPts[0][2] - pt[2]) * norm[2];
-    return Math.abs(d) <= 1e-7 * Math.sqrt(nLenSq);
-  });
+  }
+  return false;
 }
 
 function _sampleHasExteriorPointOnSolid(objects: readonly SceneObject[], solidObj: SceneObject | undefined): boolean {
@@ -1043,17 +1108,52 @@ function _sampleHasExteriorPointOnSolid(objects: readonly SceneObject[], solidOb
  */
 export function normalizeOfficialSampleSemanticContract<T extends Scene3D>(scene: T): T {
   if (!scene || typeof scene !== "object" || !Array.isArray(scene.objects)) return scene;
-  const fSteps = scene.formation?.steps;
-  if (!Array.isArray(fSteps) || fSteps.length === 0) return scene;
+  const rawSteps = scene.formation?.steps;
+  if (!Array.isArray(rawSteps) || rawSteps.length === 0) return scene;
+  let mutatedObjs = false;
+  const clonedObjects = scene.objects.map((orig) => {
+    if (
+      orig.type === "plane3"
+      && orig.surface_role !== "AUXILIARY_PLANE"
+      && orig.coincides_with_solid_face !== true
+      && _sampleCoincidesWithSolidFace(orig, scene.objects)
+    ) {
+      mutatedObjs = true;
+      return {
+        ...orig,
+        coincides_with_solid_face: true,
+        visual_role:
+          orig.visual_role !== "solid_face_plane" && orig.visual_role !== "superseded_math_helper"
+            ? "solid_face_plane"
+            : orig.visual_role,
+        surface_role: orig.surface_role === "CUTTING_PLANE" ? "SOLID_FACE" : orig.surface_role,
+      };
+    }
+    return { ...orig };
+  });
   const alreadyNormalized =
     Boolean(scene.semantic_presentation_contract?.schema_version)
-    && scene.objects.every((o) => o.type === "quantity" || (Boolean(o.visibility_lifecycle) && Array.isArray(o.visibility_lifecycle?.active_windows)));
-  if (alreadyNormalized) return scene;
+    && clonedObjects.every((o) => o.type === "quantity" || (Boolean(o.visibility_lifecycle) && Array.isArray(o.visibility_lifecycle?.active_windows)));
+  if (alreadyNormalized) {
+    return mutatedObjs ? ({ ...scene, objects: clonedObjects } as T) : scene;
+  }
 
-  const byId = new Map(scene.objects.map((o) => [o.id, o]));
+  const fSteps = rawSteps.map((st) => ({
+    ...st,
+    ...(st.retired_ids ? { retired_ids: [...st.retired_ids] } : {}),
+  }));
+  const workScene: T = {
+    ...scene,
+    objects: clonedObjects,
+    formation: {
+      ...scene.formation,
+      steps: fSteps,
+    },
+  };
+  const byId = new Map(workScene.objects.map((o) => [o.id, o]));
   const lastStepIdx = fSteps.length - 1;
-  const solidObj = scene.objects.find((o) => o.type === "solid");
-  const hasExteriorPt = _sampleHasExteriorPointOnSolid(scene.objects, solidObj);
+  const solidObj = workScene.objects.find((o) => o.type === "solid");
+  const hasExteriorPt = _sampleHasExteriorPointOnSolid(workScene.objects, solidObj);
   const firstStepById = new Map<string, number>();
   const activeStepsById = new Map<string, Set<number>>();
 
@@ -1063,7 +1163,7 @@ export function normalizeOfficialSampleSemanticContract<T extends Scene3D>(scene
     for (const vid of st.visible_ids ?? []) {
       if (!firstStepById.has(vid)) firstStepById.set(vid, sIdx);
     }
-    const ev = scene.events[i];
+    const ev = workScene.events[i];
     const touched = new Set<string>([
       ...(st.focus_ids ?? []),
       ...(st.created_ids ?? []),
@@ -1089,7 +1189,7 @@ export function normalizeOfficialSampleSemanticContract<T extends Scene3D>(scene
       (st.formation_roles ?? []).includes("CLOSE_SECTION")
       || newAtStep.some((id) => {
         const co = byId.get(id);
-        return co && (co.type === "section" || co.type === "circle3" || co.surface_role === "SECTION_REGION") && co.surface_role !== "BASE_REGION";
+        return co && (co.type === "section" || co.surface_role === "SECTION_REGION");
       })
     ) {
       sectionStep = sIdx;
@@ -1107,10 +1207,10 @@ export function normalizeOfficialSampleSemanticContract<T extends Scene3D>(scene
   const objectRoles: Record<string, { type?: string; origin?: string; visual_role?: string; geometric_role?: string }> = {};
   const retiredByStep = new Map<number, Set<string>>();
 
-  for (const o of scene.objects) {
+  for (const o of workScene.objects) {
     if (!o.id || o.type === "quantity") continue;
     if (o.type === "plane3" && o.coincides_with_solid_face === undefined) {
-      o.coincides_with_solid_face = _sampleCoincidesWithSolidFace(o, solidObj);
+      o.coincides_with_solid_face = _sampleCoincidesWithSolidFace(o, workScene.objects);
     }
     const firstStep = o.visibility_lifecycle?.first_step ?? firstStepById.get(o.id) ?? 0;
     const actSteps = [...(activeStepsById.get(o.id) ?? [])].sort((a, b) => a - b);
@@ -1127,7 +1227,7 @@ export function normalizeOfficialSampleSemanticContract<T extends Scene3D>(scene
       && !isAuxPlane
       && ((o.formation_roles ?? []).includes("CONSTRUCT_CUTTING_OBJECT")
         || o.surface_role === "CUTTING_PLANE"
-        || scene.objects.some((s) => (s.type === "section" || s.type === "circle3") && s.surface_role !== "BASE_REGION" && (s.depends ?? []).includes(o.id)));
+        || workScene.objects.some((s) => (s.type === "section" || s.type === "circle3") && s.surface_role !== "BASE_REGION" && (s.depends ?? []).includes(o.id)));
 
     let vRole = o.visual_role;
     if (!vRole) {
@@ -1149,8 +1249,11 @@ export function normalizeOfficialSampleSemanticContract<T extends Scene3D>(scene
 
     let hideAfter: number | null = o.visibility_lifecycle?.hide_after_step ?? null;
     let reason = o.visibility_lifecycle?.lifecycle_reason ?? "persistent_active";
+    const hasPolygonSection = workScene.objects.some(
+      (s) => (s.type === "section" || s.surface_role === "SECTION_REGION") && (!s.depends?.length || s.depends.includes(o.id)),
+    );
     if (!o.visibility_lifecycle) {
-      if (vRole === "cutting_plane" && sectionStep !== null && firstStep < sectionStep && !hasExteriorPt) {
+      if (vRole === "cutting_plane" && sectionStep !== null && firstStep < sectionStep && !hasExteriorPt && hasPolygonSection) {
         hideAfter = sectionStep - 1;
         reason = "retired_after_section_formed";
       } else if (vRole === "construction_helper" && sphBuiltStep !== null && isAuxPlane && firstStep < sphBuiltStep) {
@@ -1207,7 +1310,6 @@ export function normalizeOfficialSampleSemanticContract<T extends Scene3D>(scene
       type: o.type,
       origin: o.origin,
       visual_role: vRole,
-      ...(o.visual_role ? {} : {}),
     };
   }
 
@@ -1224,8 +1326,8 @@ export function normalizeOfficialSampleSemanticContract<T extends Scene3D>(scene
     }
   }
 
-  if (!scene.semantic_presentation_contract) {
-    scene.semantic_presentation_contract = {
+  if (!workScene.semantic_presentation_contract) {
+    workScene.semantic_presentation_contract = {
       schema_version: "semantic-presentation-contract/1",
       lifecycle_schema: "active-windows/2",
       adapter_mode: "official_sample_normalized",
@@ -1235,8 +1337,10 @@ export function normalizeOfficialSampleSemanticContract<T extends Scene3D>(scene
       object_roles: objectRoles,
     };
   }
-  return scene;
+  return workScene;
 }
+
+export const normalizeSceneSemanticContract = normalizeOfficialSampleSemanticContract;
 
 export interface SemanticPresentationContract {
   schema_version?: string;
@@ -1964,9 +2068,10 @@ export function moRongDaGiacMatPhang(
     const tMax = Math.max(...tList);
     const spanS = Math.max(sMax - sMin, co);
     const spanT = Math.max(tMax - tMin, co);
-    const heSoLe = goc && goc.length === 3 ? 0.45 : 0.42;
-    const padS = Math.max(spanS * heSoLe, co * 1.15);
-    const padT = Math.max(spanT * heSoLe, co * 1.15);
+    const heSoLe = goc && goc.length === 3 ? 0.26 : 0.22;
+    const maxPadH = Math.max(co * 1.25, Math.min(dk * 0.28, 1.4));
+    const padS = Math.min(Math.max(spanS * heSoLe, co * 1.15), maxPadH);
+    const padT = Math.min(Math.max(spanT * heSoLe, co * 1.15), maxPadH);
     const s0 = sMin - padS;
     const s1 = sMax + padS;
     const t0 = tMin - padT;
@@ -3580,7 +3685,9 @@ export function classifyQuantityProvenance(
 
 export interface CertifiedHybridGivenDimension {
   id: string;
-  subjectIds: [string, string];
+  subjectIds: string[];
+  kind?: "length" | "angle";
+  anchor?: "segment" | "solid" | "pair";
   notation: string;
   label: string;
   valueDisplay: string;
@@ -3669,6 +3776,130 @@ export function certifiedHybridGivenDimensions(
         label: `Cạnh đáy ${notation}`,
         valueDisplay: sideRaw.trim(),
       });
+    } else if (fn === "height") {
+      const valRaw = typeof args?.value === "string" ? args.value : sp.value_display;
+      if (typeof valRaw !== "string" || !valRaw.trim()) continue;
+      const altSeg = scene.objects.find(
+        (o) =>
+          o.type === "segment3"
+          && Array.isArray(o.endpoint_ids)
+          && o.endpoint_ids.length === 2
+          && (
+            (o.formation_roles ?? []).includes("CONSTRUCT_HEIGHT")
+            || o.perpendicular_witness?.rule === "given_solid_altitude"
+            || o.perpendicular_witness?.rule === "given_prism_altitude"
+            || o.perpendicular_witness?.rule === "dynamic_planner_orthogonal_projection"
+          ),
+      );
+      if (altSeg && altSeg.endpoint_ids?.length === 2) {
+        const ptA = timDiem(altSeg.endpoint_ids[0]) ?? scene.objects.find((o) => o.id === altSeg.endpoint_ids![0] && o.type === "point3");
+        const ptB = timDiem(altSeg.endpoint_ids[1]) ?? scene.objects.find((o) => o.id === altSeg.endpoint_ids![1] && o.type === "point3");
+        if (ptA && ptB && ptA.id !== ptB.id) {
+          const key = khoaCapDiem(ptA.id, ptB.id);
+          if (!seenSeg.has(key)) {
+            seenSeg.add(key);
+            const notation = `${kyHieuDiemNgan(ptA)}${kyHieuDiemNgan(ptB)}`;
+            out.push({
+              id: `hybrid_given:${sp.id ?? sp.fact_id ?? i}:height:${ptA.id}-${ptB.id}`,
+              subjectIds: [ptA.id, ptB.id],
+              anchor: "segment",
+              notation,
+              label: `Chiều cao ${notation}`,
+              valueDisplay: valRaw.trim(),
+            });
+          }
+          continue;
+        }
+      }
+      const solidObj = scene.objects.find((o) => o.type === "solid" || o.type === "curved_solid");
+      if (solidObj && !seenSeg.has(`height:${solidObj.id}`)) {
+        seenSeg.add(`height:${solidObj.id}`);
+        out.push({
+          id: `hybrid_given:${sp.id ?? sp.fact_id ?? i}:height:${solidObj.id}`,
+          subjectIds: [solidObj.id],
+          anchor: "solid",
+          notation: "h",
+          label: "Chiều cao",
+          valueDisplay: valRaw.trim(),
+        });
+      }
+    } else if (fn === "curved_solid") {
+      const solidObj = scene.objects.find((o) => o.type === "curved_solid");
+      const baseCircle = scene.objects.find(
+        (o) => o.type === "circle3" && (o.surface_role === "BASE_REGION" || o.id === "circle_base_bottom"),
+      );
+      const anchorNums = solidObj?.anchor ? _exactVecNums(solidObj.anchor) : null;
+      const topNums = solidObj?.apex_or_top ? _exactVecNums(solidObj.apex_or_top) : null;
+      const matchesCoords = (pt: SceneObject, target: [number, number, number] | null): boolean => {
+        if (!target || pt.type !== "point3" || !pt.xyz) return false;
+        const pv = _exactVecNums(pt.xyz);
+        return Boolean(pv && Math.hypot(pv[0] - target[0], pv[1] - target[1], pv[2] - target[2]) <= 1e-7);
+      };
+      const centerPt = timDiem(args?.center) ?? (anchorNums
+        ? scene.objects.find((p) => matchesCoords(p, anchorNums)) ?? null
+        : null);
+      const topPt = timDiem(args?.top) ?? (topNums
+        ? scene.objects.find((p) => matchesCoords(p, topNums)) ?? null
+        : null);
+      const rVal = typeof args?.radius === "string" ? args.radius.trim() : "";
+      const hVal = typeof args?.height === "string" ? args.height.trim() : "";
+      if (rVal) {
+        const radSubj = baseCircle?.id ?? solidObj?.id ?? centerPt?.id;
+        if (radSubj && !seenSeg.has(`curved_r:${radSubj}`)) {
+          seenSeg.add(`curved_r:${radSubj}`);
+          out.push({
+            id: `hybrid_given:${sp.id ?? sp.fact_id ?? i}:radius:${radSubj}`,
+            subjectIds: [radSubj],
+            anchor: "solid",
+            notation: "R",
+            label: "Bán kính đáy",
+            valueDisplay: rVal,
+          });
+        }
+      }
+      if (hVal) {
+        if (topPt && centerPt && topPt.id !== centerPt.id) {
+          const key = khoaCapDiem(topPt.id, centerPt.id);
+          if (!seenSeg.has(key)) {
+            seenSeg.add(key);
+            const notation = args?.kind === "cylinder"
+              ? `${kyHieuDiemNgan(centerPt)}${kyHieuDiemNgan(topPt)}`
+              : `${kyHieuDiemNgan(topPt)}${kyHieuDiemNgan(centerPt)}`;
+            out.push({
+              id: `hybrid_given:${sp.id ?? sp.fact_id ?? i}:height:${topPt.id}-${centerPt.id}`,
+              subjectIds: [topPt.id, centerPt.id],
+              anchor: "segment",
+              notation,
+              label: `Chiều cao ${notation}`,
+              valueDisplay: hVal,
+            });
+          }
+        } else if (solidObj && !seenSeg.has(`curved_h:${solidObj.id}`)) {
+          seenSeg.add(`curved_h:${solidObj.id}`);
+          out.push({
+            id: `hybrid_given:${sp.id ?? sp.fact_id ?? i}:height:${solidObj.id}`,
+            subjectIds: [solidObj.id],
+            anchor: "solid",
+            notation: "h",
+            label: "Chiều cao",
+            valueDisplay: hVal,
+          });
+        }
+      }
+    } else if (fn === "slant_height") {
+      const valRaw = typeof args?.value === "string" ? args.value : sp.value_display;
+      const solidObj = scene.objects.find((o) => o.type === "curved_solid" || o.type === "solid");
+      if (typeof valRaw === "string" && valRaw.trim() && solidObj && !seenSeg.has(`slant:${solidObj.id}`)) {
+        seenSeg.add(`slant:${solidObj.id}`);
+        out.push({
+          id: `hybrid_given:${sp.id ?? sp.fact_id ?? i}:slant:${solidObj.id}`,
+          subjectIds: [solidObj.id],
+          anchor: "solid",
+          notation: "l",
+          label: "Đường sinh",
+          valueDisplay: valRaw.trim(),
+        });
+      }
     }
   }
   return out;

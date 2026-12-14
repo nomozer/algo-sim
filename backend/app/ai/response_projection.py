@@ -336,11 +336,7 @@ def _sanitize_student_scene3d_with_index(scene3d: dict[str, Any]) -> tuple[dict[
     return sc, sanitized_step_copy, removed_texts
 
 
-def project_scene3d_for_student(scene3d: dict[str, Any]) -> dict[str, Any]:
-    """Return a deep-copied `scene3d` safe for student/guest/share display (zero final answers)."""
-    if not isinstance(scene3d, dict):
-        return scene3d
-    sc, _, _ = _sanitize_student_scene3d_with_index(scene3d)
+def _ensure_student_semantic_contract(sc: dict[str, Any]) -> None:
     if (
         isinstance(sc.get("formation"), dict)
         and isinstance(sc["formation"].get("steps"), list)
@@ -349,6 +345,14 @@ def project_scene3d_for_student(scene3d: dict[str, Any]) -> dict[str, Any]:
     ):
         from app.simulation.construction.educational_presentation import normalize_official_sample_semantic_contract
         normalize_official_sample_semantic_contract(sc)
+
+
+def project_scene3d_for_student(scene3d: dict[str, Any]) -> dict[str, Any]:
+    """Return a deep-copied `scene3d` safe for student/guest/share display (zero final answers)."""
+    if not isinstance(scene3d, dict):
+        return scene3d
+    sc, _, _ = _sanitize_student_scene3d_with_index(scene3d)
+    _ensure_student_semantic_contract(sc)
     return sc
 
 
@@ -472,6 +476,7 @@ def project_envelope_for_role(envelope: dict[str, Any], *, audience: Audience) -
     removed_texts: list[str] = []
     if isinstance(out.get("scene3d"), dict):
         sc, sanitized_step_copy, removed_texts = _sanitize_student_scene3d_with_index(out["scene3d"])
+        _ensure_student_semantic_contract(sc)
         out["scene3d"] = sc
 
     if isinstance(out.get("config"), dict) and (sanitized_step_copy or removed_texts):

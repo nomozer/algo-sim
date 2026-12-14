@@ -2,11 +2,9 @@
 /**
  * bash-source-write-guard — BUỘC MỌI SỬA MÃ NGUỒN ĐI QUA Edit/Write.
  *
- * VÌ SAO TỒN TẠI (sự cố có thật, 2026-08-17):
- * `code-index-guard.mjs` chỉ khớp `Edit|Write`. Agent xoá ba khối code bằng
- * `sed -i` qua Bash — hook KHÔNG chạy, nên ba file đó được sửa mà không ai tra
- * `CODE_INDEX.md` và không ai in ra bán kính ảnh hưởng. Đúng cái lưới dựng lên
- * để chống ghi đè nhầm thì bị đi vòng qua, và đi vòng qua một cách im lặng.
+ * VÌ SAO TỒN TẠI:
+ * `code-index-guard.mjs` chỉ khớp `Edit|Write`. Dùng `sed -i` hay redirection qua Bash
+ * sẽ bỏ qua guard sở hữu kiến trúc và bán kính ảnh hưởng CSS trên `frontend/src/`.
  *
  * Luật: lệnh Bash nào GHI vào mã nguồn thì bị chặn — không phải để làm khó, mà
  * để đẩy thao tác sang Edit/Write, nơi guard kia chạy được.
@@ -78,8 +76,7 @@ process.stdin.on("end", () => {
   if (!v) process.exit(0);
 
   const reason =
-    `${v.why}. Guard CODE_INDEX chỉ chạy trên Edit|Write, nên đường này sửa mã ` +
-    `mà không ai tra chủ sở hữu và bán kính ảnh hưởng.\n` +
+    `${v.why}. Guard Edit|Write (code-index-guard) cần chạy trên thao tác sửa mã để tra chủ sở hữu và bán kính ảnh hưởng.\n` +
     (v.decision === "deny"
       ? `Dùng Edit (hoặc Write) cho file này. Xoá cả khối thì Edit với old_string là nguyên khối.`
       : `Không có tool thay thế cho thao tác này — xác nhận với người dùng trước.`);

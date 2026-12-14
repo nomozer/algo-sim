@@ -20,7 +20,7 @@ from app.simulation.geometry import section as S
 from app.simulation.geometry_functions import certificates
 
 from .graph import ConstructionNode, ConstructionProofGraph
-from .objects import CurvedSolidWitness, SphereWitness, _fmt_frac, vec3_to_rational_list
+from .objects import CurvedSolidWitness, SphereWitness, _fmt_frac, canonical_plane_key, vec3_to_rational_list
 from .state import InitialGeometryFrame
 
 _SOLID_DISPLAY_NAMES: dict[str, str] = {
@@ -324,6 +324,28 @@ def _analyze_polyhedron_topology(
                 if _metric_dot(edge_vec, e1, frame.chart_metric) == 0 and _metric_dot(edge_vec, e2, frame.chart_metric) == 0:
                     perp_foot_idx = bi
                     break
+            interior_foot_id: str | None = None
+            if perp_foot_idx is None:
+                v_id_set = set(v_ids)
+                try:
+                    b_pl = E.Plane3.through(b_vecs[0], b_vecs[1], b_vecs[2])
+                    b_centroid = E.Vec3(
+                        sum((bv.x for bv in b_vecs), Fraction(0)) / Fraction(len(b_vecs)),
+                        sum((bv.y for bv in b_vecs), Fraction(0)) / Fraction(len(b_vecs)),
+                        sum((bv.z for bv in b_vecs), Fraction(0)) / Fraction(len(b_vecs)),
+                    )
+                    foot_cands: list[tuple[int, str]] = []
+                    for pid_f, pt_f in sorted(frame.points.items()):
+                        if pid_f in v_id_set or b_pl.signed_eval(pt_f) != 0:
+                            continue
+                        edge_vec = apex_v - pt_f
+                        if _metric_dot(edge_vec, e1, frame.chart_metric) == 0 and _metric_dot(edge_vec, e2, frame.chart_metric) == 0:
+                            foot_cands.append((0 if pt_f == b_centroid else 1, pid_f))
+                    if foot_cands:
+                        foot_cands.sort()
+                        interior_foot_id = foot_cands[0][1]
+                except E.GeometryError:
+                    interior_foot_id = None
             kind_vi = "tứ diện" if n_verts == 4 else "hình chóp"
             return {
                 "kind": "pyramid",
@@ -332,6 +354,7 @@ def _analyze_polyhedron_topology(
                 "apex_index": apex_i,
                 "base_indices": f_base,
                 "perp_foot_index": perp_foot_idx,
+                "interior_perp_foot_id": interior_foot_id,
                 "base_shape_vi": b_shape,
             }
 
@@ -742,6 +765,39 @@ def _plane_distance_str_from_point(
     return format_exact_length_sq(d_sq, unit)
 
 
+def _describe_interior_base_foot(
+    foot_id: str,
+    base_vids: list[str],
+    coords_map: dict[str, E.Vec3],
+    names: dict[str, str],
+) -> tuple[str | None, str | None]:
+    """Build exact diagonal-intersection or centroid description for a base center/foot point."""
+    if foot_id not in coords_map:
+        return None, None
+    p_vec = coords_map[foot_id]
+    p_sym = _norm_disp(foot_id, names)
+    base_vecs = [coords_map.get(v) for v in base_vids]
+    if len(base_vids) == 4 and all(v is not None for v in base_vecs):
+        v0, v1, v2, v3 = base_vecs  # type: ignore[misc]
+        two_p = p_vec + p_vec
+        if two_p == (v0 + v2) and two_p == (v1 + v3):  # type: ignore[operator]
+            b_syms = [_norm_disp(v, names) for v in base_vids]
+            b_name = "".join(b_syms)
+            return (
+                f"Xác định tâm {p_sym} của đáy {b_name} (giao điểm hai đường chéo {b_syms[0]}{b_syms[2]} và {b_syms[1]}{b_syms[3]}).",
+                f"Hai đường chéo {b_syms[0]}{b_syms[2]} và {b_syms[1]}{b_syms[3]} cắt nhau tại trung điểm mỗi đường, tạo nên tâm đối xứng của hình {b_name}.",
+            )
+    elif len(base_vids) == 3 and all(v is not None for v in base_vecs):
+        v0, v1, v2 = base_vecs  # type: ignore[misc]
+        if (p_vec + p_vec + p_vec) == (v0 + v1 + v2):  # type: ignore[operator]
+            b_name = "".join(_norm_disp(v, names) for v in base_vids)
+            return (
+                f"Xác định tâm {p_sym} của tam giác đáy {b_name}.",
+                f"{p_sym} là tâm đường tròn ngoại tiếp (trọng tâm) của tam giác đáy {b_name}.",
+            )
+    return None, None
+
+
 def append_missing_source_planes_and_collect_init_steps(
     frame: InitialGeometryFrame,
     proof_graph: ConstructionProofGraph,
@@ -914,6 +970,7 @@ def append_missing_source_planes_and_collect_init_steps(
 
             # Altitude step ONLY if exact Gram metric proves perpendicularity!
             perp_bi = topo["perp_foot_index"]
+            int_foot_id = topo.get("interior_perp_foot_id")
             rem_base_indices = list(base_idx)
             if perp_bi is not None:
                 foot_id = v_ids[perp_bi]
@@ -968,6 +1025,110 @@ def append_missing_source_planes_and_collect_init_steps(
                     explanation=f"Vì {apex_sym}{foot_sym} ⊥ ({base_sym}) tại hình chiếu {foot_sym} nên {apex_sym}{foot_sym} vuông góc với mọi đường thẳng nằm trong ({base_sym}).",
                 )
                 rem_base_indices = [k for k in base_idx if k != perp_bi]
+            elif int_foot_id and int_foot_id in obj_map and int_foot_id in points_coords:
+                foot_id = str(int_foot_id)
+                foot_vec = points_coords[foot_id]
+                foot_sym = _norm_disp(foot_id, names)
+                foot_txt, foot_sub = _describe_interior_base_foot(foot_id, base_vids, points_coords, names)
+                _add_step(
+                    ids=[foot_id],
+                    focus=[foot_id, base_poly_id],
+                    action="CREATE",
+                    roles=["CONSTRUCT_BASE"],
+                    text=foot_txt or f"Xác định hình chiếu {foot_sym} của đỉnh {apex_sym} trên đáy ({base_sym}).",
+                    subtitle=foot_sub or f"{foot_sym} là chân đường cao hạ từ đỉnh {apex_sym} xuống mặt đáy ({base_sym}).",
+                )
+                h_len = _edge_len_str(poly.vertices[apex_i], foot_vec, frame.chart_metric, eff_unit)
+                alt_step_idx = len(init_steps)
+                alt_pw = None
+                if len(base_vids) >= 3:
+                    try:
+                        pts_rat_local = {pid_x: [pv_x.x, pv_x.y, pv_x.z] for pid_x, pv_x in points_coords.items()}
+                        cert = certificates.certify_line_plane_perpendicularity(
+                            from_id=apex_id,
+                            foot_id=foot_id,
+                            plane_id=base_poly_id,
+                            plane_vertex_ids=base_vids[:3],
+                            points_by_id=pts_rat_local,
+                            chart_metric=frame.chart_metric,
+                            provenance_status="PROVEN",
+                            rule="given_solid_altitude",
+                        )
+                        cert["min_step"] = alt_step_idx
+                        alt_pw = cert
+                    except certificates.CertificateError:
+                        alt_pw = None
+                pair = frozenset((apex_id, foot_id))
+                existing_any_seg = given_seg_by_pair.get(pair) or next(
+                    (
+                        so_a["id"]
+                        for so_a in scene_objs
+                        if so_a.get("type") == "segment3"
+                        and len(so_a.get("endpoint_ids") or ()) == 2
+                        and frozenset((str(so_a["endpoint_ids"][0]), str(so_a["endpoint_ids"][1]))) == pair
+                    ),
+                    None,
+                )
+                prereq_given_deps: list[str] = []
+                can_promote_existing = False
+                if existing_any_seg and existing_any_seg in obj_map and existing_any_seg not in released:
+                    visited_pr: set[str] = set()
+                    can_promote_existing = True
+                    exempt_pr = {apex_id, foot_id, existing_any_seg}
+
+                    def _collect_prereq_given(dep_id: str) -> None:
+                        nonlocal can_promote_existing
+                        if not can_promote_existing or dep_id in visited_pr or dep_id in released or dep_id in exempt_pr:
+                            return
+                        visited_pr.add(dep_id)
+                        dep_obj = obj_map.get(dep_id)
+                        if dep_obj is None or dep_obj.get("origin") != "given":
+                            can_promote_existing = False
+                            return
+                        for k_dep in ("depends", "visible_prerequisites", "computational_depends"):
+                            for sub in dep_obj.get(k_dep) or ():
+                                _collect_prereq_given(str(sub))
+                        if can_promote_existing and dep_id not in prereq_given_deps:
+                            prereq_given_deps.append(dep_id)
+
+                    seg_obj = obj_map[existing_any_seg]
+                    for k_dep in ("depends", "visible_prerequisites", "computational_depends"):
+                        for sub in seg_obj.get(k_dep) or ():
+                            _collect_prereq_given(str(sub))
+
+                h_step_ids: list[str]
+                if existing_any_seg and can_promote_existing:
+                    h_seg_id = existing_any_seg
+                    if not obj_map[h_seg_id].get("formation_roles"):
+                        obj_map[h_seg_id]["formation_roles"] = ["CONSTRUCT_HEIGHT", "CONSTRUCT_LATERAL_BOUNDARY"]
+                    pw_cur = obj_map[h_seg_id].get("perpendicular_witness")
+                    if isinstance(pw_cur, dict):
+                        pw_cur["min_step"] = alt_step_idx
+                    elif alt_pw is not None:
+                        obj_map[h_seg_id]["perpendicular_witness"] = alt_pw
+                    h_step_ids = [*prereq_given_deps, apex_id, h_seg_id]
+                else:
+                    heo = _make_given_edge_obj(
+                        apex_id, foot_id, poly.vertices[apex_i], foot_vec,
+                        role_desc="Đường cao", names=names,
+                        formation_roles=["CONSTRUCT_HEIGHT", "CONSTRUCT_LATERAL_BOUNDARY"],
+                        perpendicular_witness=alt_pw,
+                    )
+                    scene_objs.append(heo)
+                    included_ids.add(heo["id"])
+                    obj_map[heo["id"]] = heo
+                    given_seg_by_pair[pair] = heo["id"]
+                    h_seg_id = heo["id"]
+                    h_step_ids = [apex_id, h_seg_id]
+                _add_step(
+                    ids=h_step_ids,
+                    focus=[apex_id, foot_id, h_seg_id],
+                    action="CREATE",
+                    roles=["CONSTRUCT_HEIGHT", "CONSTRUCT_LATERAL_BOUNDARY"],
+                    text=f"Từ {foot_sym} dựng {apex_sym}{foot_sym} ⊥ ({base_sym}), {apex_sym}{foot_sym} = {h_len}.",
+                    subtitle=f"{apex_sym}{foot_sym} là chiều cao khối chóp xác định vị trí đỉnh {apex_sym} theo phương thẳng đứng trên đáy.",
+                    explanation=f"Vì {apex_sym}{foot_sym} ⊥ ({base_sym}) tại hình chiếu {foot_sym} nên {apex_sym}{foot_sym} vuông góc với mọi đường thẳng nằm trong ({base_sym}).",
+                )
 
             lat_seg_ids: list[str] = []
             lat_syms: list[str] = []
@@ -2049,25 +2210,7 @@ def append_missing_source_planes_and_collect_init_steps(
                 p_sym = _norm_disp(pid_0, names)
                 two_p = p_vec + p_vec
                 base_vids = list(base_poly_obj.get("vertex_ids") or ()) if base_poly_obj else []
-                base_vecs = [solid_pts_coords.get(v) for v in base_vids]
-                if len(base_vids) == 4 and all(v is not None for v in base_vecs):
-                    v0, v1, v2, v3 = base_vecs  # type: ignore[misc]
-                    if two_p == (v0 + v2) and two_p == (v1 + v3):  # type: ignore[operator]
-                        b_syms = [_norm_disp(v, names) for v in base_vids]
-                        b_name = "".join(b_syms)
-                        provenance_text = (
-                            f"Xác định tâm {p_sym} của đáy {b_name} "
-                            f"(giao điểm hai đường chéo {b_syms[0]}{b_syms[2]} và {b_syms[1]}{b_syms[3]})."
-                        )
-                        provenance_sub = (
-                            f"Hai đường chéo {b_syms[0]}{b_syms[2]} và {b_syms[1]}{b_syms[3]} cắt nhau tại trung điểm mỗi đường, tạo nên tâm đối xứng của hình {b_name}."
-                        )
-                elif len(base_vids) == 3 and all(v is not None for v in base_vecs):
-                    v0, v1, v2 = base_vecs  # type: ignore[misc]
-                    if (p_vec + p_vec + p_vec) == (v0 + v1 + v2):  # type: ignore[operator]
-                        b_name = "".join(_norm_disp(v, names) for v in base_vids)
-                        provenance_text = f"Xác định tâm {p_sym} của tam giác đáy {b_name}."
-                        provenance_sub = f"{p_sym} là tâm đường tròn ngoại tiếp (trọng tâm) của tam giác đáy {b_name}."
+                provenance_text, provenance_sub = _describe_interior_base_foot(pid_0, base_vids, solid_pts_coords, names)
                 if provenance_text is None:
                     for so_e in scene_objs:
                         if so_e.get("type") != "segment3":
@@ -2111,26 +2254,21 @@ def append_missing_source_planes_and_collect_init_steps(
             ),
             None,
         )
+        curved_cap_keys = collect_solid_boundary_plane_keys(
+            curved_solids=[csolid_val] if csolid_val is not None else (),
+            chart_metric=frame.chart_metric,
+        )
         for pl_id in left_planes:
             pl_sym = _norm_disp(pl_id, names)
             act_p = "INIT" if not init_steps else "CREATE"
             is_poly_face = str(pl_id).startswith(("mat_", "day_"))
             pl_proof_obj = proof_graph.objects.get(pl_id)
             pl_exact = pl_proof_obj.exact_value if pl_proof_obj is not None else None
-            is_curved_cap = str(pl_id).startswith(("pl_base", "pl_top", "mp_day"))
-            if (
-                not is_curved_cap
-                and csolid_val is not None
+            is_curved_cap = str(pl_id).startswith(("pl_base", "pl_top", "mp_day")) or (
+                bool(curved_cap_keys)
                 and isinstance(pl_exact, E.Plane3)
-                and getattr(csolid_val, "anchor", None) is not None
-                and getattr(csolid_val, "apex_or_top", None) is not None
-            ):
-                axis_v = csolid_val.apex_or_top - csolid_val.anchor
-                if not axis_v.is_zero() and axis_v.cross(pl_exact.normal).is_zero():
-                    at_base = pl_exact.signed_eval(csolid_val.anchor) == 0
-                    at_top = getattr(csolid_val, "kind", None) == "cylinder" and pl_exact.signed_eval(csolid_val.apex_or_top) == 0
-                    if at_base or at_top:
-                        is_curved_cap = True
+                and canonical_plane_key(pl_exact) in curved_cap_keys
+            )
             _add_step(
                 ids=[pl_id],
                 focus=[pl_id],
@@ -2279,6 +2417,14 @@ def describe_curved_or_solid_goal_observation(
         if topo and topo["kind"] == "pyramid":
             b_sym = "".join(disp(topo["vertex_ids"][k]) for k in topo["base_indices"])
             a_sym = disp(topo["vertex_ids"][topo["apex_index"]])
+            alt_fid = (
+                topo["vertex_ids"][topo["perp_foot_index"]]
+                if topo.get("perp_foot_index") is not None
+                else topo.get("interior_perp_foot_id")
+            )
+            if alt_fid:
+                alt_sym = f"{a_sym}{disp(str(alt_fid))}"
+                return f"Khối {topo['kind_vi']} {a_sym}.{b_sym} có đáy {b_sym} và đường cao {alt_sym} xác định thể tích."
             return f"Khối {topo['kind_vi']} {a_sym}.{b_sym} có đáy {b_sym} và đường cao hạ từ đỉnh {a_sym} xác định thể tích."
         if topo and topo["kind"] == "prism":
             b_sym = "".join(disp(topo["vertex_ids"][k]) for k in topo["bottom_indices"])
@@ -2315,6 +2461,98 @@ def classify_circle_section_points(
         "other_ids": other_ids,
         "roles": roles,
     }
+
+
+def collect_solid_boundary_plane_keys(
+    *,
+    poly: S.Polyhedron | None = None,
+    curved_solids: Any = None,
+    chart_metric: M.Metric | None = None,
+    scene_objs: list[dict[str, Any]] | None = None,
+) -> set[str]:
+    """Collect canonical plane keys for all polyhedron faces and curved-solid base/top cap planes."""
+    keys: set[str] = set()
+
+    def _add_plane_through_pts(p0: E.Vec3, p1: E.Vec3, p2: E.Vec3) -> None:
+        try:
+            pl = E.Plane3.through(p0, p1, p2)
+            if not pl.normal.is_zero():
+                keys.add(canonical_plane_key(pl))
+        except Exception:
+            pass
+
+    def _add_plane_pn(pt: E.Vec3, norm: E.Vec3) -> None:
+        try:
+            if not norm.is_zero():
+                keys.add(canonical_plane_key(E.Plane3(point=pt, normal=norm)))
+        except Exception:
+            pass
+
+    metric_ctx = M.using(chart_metric) if chart_metric is not None else None
+    if metric_ctx is not None:
+        metric_ctx.__enter__()
+    try:
+        if poly is not None:
+            for f_verts in poly.faces:
+                if len(f_verts) >= 3:
+                    _add_plane_through_pts(
+                        poly.vertices[f_verts[0]],
+                        poly.vertices[f_verts[1]],
+                        poly.vertices[f_verts[2]],
+                    )
+        if curved_solids is not None:
+            c_iter = curved_solids.values() if isinstance(curved_solids, dict) else curved_solids
+            for cw in c_iter:
+                ckind = getattr(cw, "kind", None) or (cw.get("curved_kind") if isinstance(cw, dict) else None)
+                anchor = getattr(cw, "anchor", None)
+                apex_or_top = getattr(cw, "apex_or_top", None)
+                if ckind in ("cone", "cylinder") and anchor is not None and apex_or_top is not None:
+                    axis_v = apex_or_top - anchor
+                    if not axis_v.is_zero():
+                        _add_plane_pn(anchor, axis_v)
+                        if ckind == "cylinder":
+                            _add_plane_pn(apex_or_top, axis_v)
+        if scene_objs is not None:
+            for so in scene_objs:
+                if not isinstance(so, dict):
+                    continue
+                stype = so.get("type")
+                if stype == "solid" and so.get("vertices") and so.get("faces"):
+                    try:
+                        s_verts = [E.Vec3(*(Fraction(str(c)) for c in v)) for v in so["vertices"]]
+                        for f in so["faces"]:
+                            if len(f) >= 3:
+                                _add_plane_through_pts(s_verts[f[0]], s_verts[f[1]], s_verts[f[2]])
+                    except Exception:
+                        pass
+                elif stype == "curved_solid" and so.get("curved_kind") in ("cone", "cylinder"):
+                    anch_raw = so.get("anchor")
+                    top_raw = so.get("apex_or_top")
+                    if isinstance(anch_raw, (list, tuple)) and isinstance(top_raw, (list, tuple)) and len(anch_raw) == 3 and len(top_raw) == 3:
+                        try:
+                            av = E.Vec3(*(Fraction(str(c)) for c in anch_raw))
+                            tv = E.Vec3(*(Fraction(str(c)) for c in top_raw))
+                            axis_v = tv - av
+                            if not axis_v.is_zero():
+                                _add_plane_pn(av, axis_v)
+                                if so.get("curved_kind") == "cylinder":
+                                    _add_plane_pn(tv, axis_v)
+                        except Exception:
+                            pass
+                elif stype == "circle3" and (so.get("surface_role") in ("BASE_REGION", "SOLID_FACE") or so.get("id") in ("circle_base_bottom", "circle_base_top")):
+                    c_raw = so.get("center")
+                    n_raw = so.get("normal")
+                    if isinstance(c_raw, (list, tuple)) and isinstance(n_raw, (list, tuple)) and len(c_raw) == 3 and len(n_raw) == 3:
+                        try:
+                            cv = E.Vec3(*(Fraction(str(c)) for c in c_raw))
+                            nv = E.Vec3(*(Fraction(str(c)) for c in n_raw))
+                            _add_plane_pn(cv, nv)
+                        except Exception:
+                            pass
+    finally:
+        if metric_ctx is not None:
+            metric_ctx.__exit__(None, None, None)
+    return keys
 
 
 def detect_perp_face_altitude_witness(
@@ -2539,11 +2777,60 @@ def detect_perp_face_altitude_witness(
                         }
                 except E.GeometryError:
                     aux_plane_spec_b = None
+                containing_face_lbl = f"({p_s}{b_s}{c_s})"
+                is_base_face = False
+                try:
+                    containing_pl = E.Plane3.through(pt_vec, b_vec, c_vec)
+                    containing_key = canonical_plane_key(containing_pl)
+                    topo_b = _analyze_polyhedron_topology(poly, frame, frame.points, names)
+                    if topo_b is not None:
+                        base_idx_b = topo_b.get("base_indices") if topo_b["kind"] == "pyramid" else topo_b.get("bottom_indices")
+                        if base_idx_b and len(base_idx_b) >= 3:
+                            b_pl = E.Plane3.through(
+                                poly.vertices[base_idx_b[0]],
+                                poly.vertices[base_idx_b[1]],
+                                poly.vertices[base_idx_b[2]],
+                            )
+                            if canonical_plane_key(b_pl) == containing_key:
+                                is_base_face = True
+                    if not is_base_face:
+                        matched_face_lbl = None
+                        for f_vidx in poly.faces:
+                            if len(f_vidx) < 3:
+                                continue
+                            try:
+                                f_pl = E.Plane3.through(poly.vertices[f_vidx[0]], poly.vertices[f_vidx[1]], poly.vertices[f_vidx[2]])
+                                if canonical_plane_key(f_pl) == containing_key:
+                                    f_vids = [coord_to_pid.get(_coord_key(poly.vertices[vi])) for vi in f_vidx]
+                                    f_vids = [vid for vid in f_vids if vid]
+                                    if len(f_vids) >= 3:
+                                        if topo_b and topo_b["kind"] == "pyramid":
+                                            apex_vid_b = topo_b["vertex_ids"][topo_b["apex_index"]]
+                                            if apex_vid_b in f_vids:
+                                                k_a = f_vids.index(apex_vid_b)
+                                                f_vids = f_vids[k_a:] + f_vids[:k_a]
+                                        matched_face_lbl = f"({''.join(_norm_disp(v, names) for v in f_vids)})"
+                                        break
+                            except E.GeometryError:
+                                pass
+                        if matched_face_lbl:
+                            containing_face_lbl = matched_face_lbl
+                        else:
+                            tri_pts = [(c_id, c_vec), (point_id, pt_vec), (b_id, b_vec)]
+                            tri_pts.sort(key=lambda item: (-item[1].z, _norm_disp(item[0], names)))
+                            containing_face_lbl = f"({''.join(_norm_disp(pid_x, names) for pid_x, _ in tri_pts)})"
+                except E.GeometryError:
+                    is_base_face = False
                 step1_title = (
                     f"Lấy {i_sym} là trung điểm của {b_s}{c_s}, nối {p_s}{i_sym} và {s_s}{i_sym}."
                     if is_mid
-                    else f"Trong đáy, kẻ {p_s}{i_sym} ⊥ {b_s}{c_s} tại {i_sym}, nối {s_s}{i_sym}."
+                    else (
+                        f"Trong đáy, kẻ {p_s}{i_sym} ⊥ {b_s}{c_s} tại {i_sym}, nối {s_s}{i_sym}."
+                        if is_base_face
+                        else f"Trong mặt phẳng {containing_face_lbl}, kẻ {p_s}{i_sym} ⊥ {b_s}{c_s} tại {i_sym}, nối {s_s}{i_sym}."
+                    )
                 )
+                plane_phrase = "đáy" if is_base_face else containing_face_lbl
                 return {
                     "aux_plane_label": aux_lbl,
                     "aux_plane_ids": [],
@@ -2568,7 +2855,7 @@ def detect_perp_face_altitude_witness(
                     },
                     "step1_text": step1_title,
                     "step1_sub": f"Mặt phẳng phụ {aux_lbl}: {b_s}{c_s} ⊥ {aux_lbl} tại {i_sym}.",
-                    "step1_just": f"Trong đáy, dựng {p_s}{i_sym} ⊥ {b_s}{c_s} tại {i_sym} ({i_sym}{mid_clause} thuộc {b_s}{c_s}). Vì {s_s}{p_s} vuông góc với đáy nên {b_s}{c_s} ⊥ {s_s}{p_s}. Do {b_s}{c_s} vuông góc với {p_s}{i_sym} và {s_s}{p_s} cắt nhau trong {aux_lbl}, suy ra {b_s}{c_s} ⊥ {aux_lbl}.",
+                    "step1_just": f"Trong {plane_phrase}, dựng {p_s}{i_sym} ⊥ {b_s}{c_s} tại {i_sym} ({i_sym}{mid_clause} thuộc {b_s}{c_s}). Vì {s_s}{p_s} vuông góc với {plane_phrase} nên {b_s}{c_s} ⊥ {s_s}{p_s}. Do {b_s}{c_s} vuông góc với {p_s}{i_sym} và {s_s}{p_s} cắt nhau trong {aux_lbl}, suy ra {b_s}{c_s} ⊥ {aux_lbl}.",
                     "step2_text": f"Trong {aux_lbl}, kẻ {p_s}{f_s} ⊥ {s_s}{i_sym} tại {f_s}.",
                     "step2_sub": f"{p_s}{f_s} ⊥ {pl_s} tại {f_s}.",
                     "step2_just": f"Trong {aux_lbl}, dựng {p_s}{f_s} ⊥ {s_s}{i_sym} tại {f_s}. Vì {b_s}{c_s} ⊥ {aux_lbl} và {p_s}{f_s} ⊂ {aux_lbl} nên {p_s}{f_s} ⊥ {b_s}{c_s}. Kết hợp {p_s}{f_s} ⊥ {s_s}{i_sym} trong {pl_s}, suy ra {p_s}{f_s} ⊥ {pl_s}.",
@@ -5667,27 +5954,25 @@ def normalize_official_sample_semantic_contract(scene3d: dict[str, Any]) -> dict
         ):
             sph_built_step = sidx
 
+    solid_face_keys = collect_solid_boundary_plane_keys(scene_objs=objs)
     retired_by_step: dict[int, list[str]] = {}
     object_roles: dict[str, dict[str, Any]] = {}
     for o in objs:
         if not isinstance(o, dict) or not o.get("id") or o.get("type") == "quantity":
             continue
         oid = str(o["id"])
-        if o.get("type") == "plane3" and "coincides_with_solid_face" not in o:
+        if o.get("type") == "plane3" and (
+            "coincides_with_solid_face" not in o
+            or (solid_face_keys and o.get("coincides_with_solid_face") is False)
+        ):
             is_face = False
-            if solid_obj and isinstance(o.get("point"), list) and isinstance(o.get("normal"), list):
+            if solid_face_keys and isinstance(o.get("point"), list) and isinstance(o.get("normal"), list):
                 try:
                     pl_o = E.Plane3(
                         point=E.Vec3(*(Fraction(str(c)) for c in o["point"])),
                         normal=E.Vec3(*(Fraction(str(c)) for c in o["normal"])),
                     )
-                    s_verts = [E.Vec3(*(Fraction(str(c)) for c in v)) for v in (solid_obj.get("vertices") or ())]
-                    for f in solid_obj.get("faces") or ():
-                        if len(f) >= 3:
-                            pl_f = E.Plane3.through(s_verts[f[0]], s_verts[f[1]], s_verts[f[2]])
-                            if pl_o.normal.cross(pl_f.normal).is_zero() and pl_o.signed_eval(pl_f.point) == 0:
-                                is_face = True
-                                break
+                    is_face = canonical_plane_key(pl_o) in solid_face_keys
                 except Exception:
                     is_face = False
             o["coincides_with_solid_face"] = is_face

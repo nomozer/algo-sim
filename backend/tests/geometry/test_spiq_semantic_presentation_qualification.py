@@ -459,3 +459,222 @@ def test_spiq_all_22_official_samples_zero_false_positives() -> None:
         rep = validate_official_sample_scene_presentation(sample["scene3d"])
         assert rep["blocking_valid"] is True, f"Sample {sid} failed blocking: {rep['issues']}"
         assert rep["issues"] == [], f"Sample {sid} reported issues: {rep['issues']}"
+
+
+def test_c173_interior_pyramid_altitude_lateral_face_narration_and_projection_parity() -> None:
+    """Verify general Step 5 invariants: interior altitude promotion, lateral-face Case B narration, curved cap keys, and student parity."""
+    from fractions import Fraction
+    from app.ai.response_projection import project_envelope_for_role
+    from app.simulation.construction.educational_presentation import (
+        collect_solid_boundary_plane_keys,
+        detect_perp_face_altitude_witness,
+    )
+    from app.simulation.construction.graph import ConstructionProofGraph
+    from app.simulation.construction.objects import ConstructionObject
+    from app.simulation.construction.operators import GoalSpec
+    from app.simulation.construction.state import CurvedSolidWitness, InitialGeometryFrame
+    from app.simulation.geometry import exact as E, metric as M, section as S
+
+    def _pt(x: int | Fraction, y: int | Fraction, z: int | Fraction) -> E.Point3:
+        return E.Vec3(Fraction(x), Fraction(y), Fraction(z))
+
+    metric = M.Metric(
+        (
+            (Fraction(1), Fraction(0), Fraction(0)),
+            (Fraction(0), Fraction(1), Fraction(0)),
+            (Fraction(0), Fraction(0), Fraction(1)),
+        )
+    )
+    metric_strs = (("1", "0", "0"), ("0", "1", "0"), ("0", "0", "1"))
+
+    # 1. Renamed interior regular pyramid P.MNPQ (center O_ctr) + non-base projection onto lateral face (PQN)
+    pts = {
+        "M": _pt(-2, -2, 0),
+        "N": _pt(2, -2, 0),
+        "Q": _pt(2, 2, 0),
+        "R": _pt(-2, 2, 0),
+        "O_ctr": _pt(0, 0, 0),
+        "P": _pt(0, 0, 4),
+    }
+    poly = S.Polyhedron(
+        vertices=(pts["M"], pts["N"], pts["Q"], pts["R"], pts["P"]),
+        faces=((0, 3, 2, 1), (4, 0, 1), (4, 1, 2), (4, 2, 3), (4, 3, 0)),
+    )
+    # Orthogonal foot H_lat of O_ctr onto lateral face plane (PNQ) (on slant segment P -> mid(N, Q) at (2, 0, 0) -> H_lat = (8/5, 0, 4/5))
+    mid_nq = _pt(2, 0, 0)
+    h_lat = E.Vec3(Fraction(8, 5), Fraction(0), Fraction(4, 5))
+    face_pnq = E.Plane3.through(pts["P"], pts["N"], pts["Q"])
+    frame = InitialGeometryFrame(
+        case_id="C173_INTERIOR_PYR_RENAMED",
+        problem_text="Cho chóp tứ giác đều P.MNQR tâm O_ctr, PO_ctr vuông góc đáy (MNQR), khoảng cách từ M đến (PNQ) và thể tích khối chóp.",
+        length_unit="a",
+        chart_metric=metric,
+        chart_metric_strs=metric_strs,
+        points=pts,
+        lines={},
+        segments={},
+        planes={},
+        polyhedron=poly,
+        given_relations=(),
+        source_fact_refs={"solid": ("s1",)},
+        pending_constructions=(),
+        curved_solids={
+            "cyl_w": CurvedSolidWitness(
+                kind="cylinder",
+                anchor=_pt(0, 0, 0),
+                apex_or_top=_pt(0, 0, 4),
+                radius_sq=Fraction(4),
+                height_sq=Fraction(16),
+            )
+        },
+    )
+
+    # Curved cap plane keys cover both bottom (z=0) and top (z=4) cylinder caps + lateral polyhedron faces
+    cap_keys = collect_solid_boundary_plane_keys(
+        poly=poly, curved_solids=frame.curved_solids, chart_metric=metric
+    )
+    assert len(cap_keys) >= 6
+
+    # Case B lateral face witness: base is z=0 (M, N, Q, R) with non-equal legs MN=4, MP=8 so I on PR is NOT midpoint.
+    # Here b_vec=P(-2,-2,8) & c_vec=R(-2,2,0) with pt_vec=M(-2,-2,0) lie in LATERAL FACE x=-2 (PMR), NOT base z=0!
+    pts_caseb = {
+        "M": _pt(-2, -2, 0),
+        "N": _pt(2, -2, 0),
+        "Q": _pt(2, 2, 0),
+        "R": _pt(-2, 2, 0),
+        "P": _pt(-2, -2, 8),
+    }
+    poly_caseb = S.Polyhedron(
+        vertices=(pts_caseb["M"], pts_caseb["N"], pts_caseb["Q"], pts_caseb["R"], pts_caseb["P"]),
+        faces=((0, 3, 2, 1), (4, 0, 1), (4, 1, 2), (4, 2, 3), (4, 3, 0)),
+    )
+    frame_caseb = InitialGeometryFrame(
+        case_id="C173_INTERIOR_PYR_CASEB",
+        problem_text="Cho chóp P.MNQR đáy vuông, PM vuông đáy. Tính khoảng cách từ M đến (RNP).",
+        length_unit="a",
+        chart_metric=metric,
+        chart_metric_strs=metric_strs,
+        points=pts_caseb,
+        lines={},
+        segments={},
+        planes={},
+        polyhedron=poly_caseb,
+        given_relations=(),
+        source_fact_refs={"solid": ("s1",)},
+        pending_constructions=(),
+    )
+    # In local coords centered at M: N'=(4,0,0), R'=(0,4,0), P'=(0,0,8) -> H_lat = (-2, -2, 0) + (16/9, 16/9, 8/9) = (-2/9, -2/9, 8/9).
+    h_lat_caseb = E.Vec3(Fraction(-2, 9), Fraction(-2, 9), Fraction(8, 9))
+    face_rnp = E.Plane3.through(pts_caseb["R"], pts_caseb["N"], pts_caseb["P"])
+    pg_objs: dict[str, ConstructionObject] = {
+        pid: ConstructionObject(
+            object_id=pid,
+            object_kind="point3",
+            origin="GIVEN_OBJECT",
+            canonical_geom_key=f"pt:{pid}",
+            label=pid,
+            exact_value=pv,
+            metadata={},
+        )
+        for pid, pv in pts_caseb.items()
+    }
+    pg_objs["H_lat"] = ConstructionObject(
+        object_id="H_lat",
+        object_kind="point3",
+        origin="DERIVED_OBJECT",
+        canonical_geom_key="pt:H_lat",
+        label="H",
+        exact_value=h_lat_caseb,
+        metadata={},
+    )
+    pg_objs["pl_RNP"] = ConstructionObject(
+        object_id="pl_RNP",
+        object_kind="plane3",
+        origin="DERIVED_OBJECT",
+        canonical_geom_key="pl:RNP",
+        label="(RNP)",
+        exact_value=face_rnp,
+        metadata={"depends": ("R", "N", "P")},
+    )
+    pg = ConstructionProofGraph(
+        graph_id="pg_caseb",
+        nodes=(),
+        objects=pg_objs,
+        goal_node_ids=(),
+        chart_metric=metric,
+        length_unit="a",
+        metadata={},
+    )
+    witness_lat = detect_perp_face_altitude_witness(
+        frame=frame_caseb,
+        proof_graph=pg,
+        point_id="M",
+        plane_id="pl_RNP",
+        foot_id="H_lat",
+        names={
+            "P": "P",
+            "M": "M",
+            "N": "N",
+            "Q": "Q",
+            "R": "R",
+            "H_lat": "H",
+            "pl_RNP": "(RNP)",
+        },
+    )
+    assert witness_lat is not None
+    assert "Trong đáy" not in witness_lat.get("step1_text", ""), witness_lat
+    # Case B must name the containing lateral face plane (P, M, N) rather than "Trong đáy"
+    assert "Trong mặt phẳng (" in witness_lat.get("step1_text", ""), witness_lat
+
+    # Full planner compile on interior pyramid P.MNQR: O_ctr & altitude PO_ctr promoted alongside/before solid_main + projection parity
+    vol_frame = InitialGeometryFrame(
+        case_id="C173_INTERIOR_PYR_PLAN",
+        problem_text="Cho chóp P.MNQR đáy vuông tâm O_ctr, PO_ctr vuông góc với (MNQR). Tính thể tích khối chóp P.MNQR.",
+        length_unit="a",
+        chart_metric=metric,
+        chart_metric_strs=metric_strs,
+        points=pts,
+        lines={},
+        segments={},
+        planes={"pl_base": E.Plane3.through(pts["M"], pts["N"], pts["Q"])},
+        polyhedron=poly,
+        given_relations=(),
+        source_fact_refs={"solid": ("s1",)},
+        pending_constructions=(),
+    )
+    planner = DynamicConstructionPlanner(mode="v2")
+    gf = CP.guide_factory(CP.REL98_PROFILE)
+    bd = SearchBudget(**CP.BUDGET_COMMON, **P.SEARCH_ENGINES[CP.CPSEQ_ENGINE])
+    gs = (GoalSpec(goal_kind="solid_volume", operands={"apex": "P", "base": ["M", "N", "Q", "R"]}, length_unit="a"),)
+    pr = planner.plan(frame=vol_frame, goal_specs=gs, budget=bd, policy_guide=gf())
+    assert pr.plans
+    mb = PA.compile_multiplan_scene3d_bundle(vol_frame, pr.plans)
+    sc = mb["plans"][0]["scene3d"]
+    steps = sc["formation"]["steps"]
+    solid_idx = next(i for i, st in enumerate(steps) if "solid_main" in (st.get("visible_ids") or ()))
+    assert "O_ctr" in (steps[solid_idx].get("visible_ids") or ()), "Interior base center must appear by solid close"
+    assert any(
+        obj.get("endpoint_ids") in (["P", "O_ctr"], ["O_ctr", "P"]) and "CONSTRUCT_HEIGHT" in (obj.get("formation_roles") or ())
+        for obj in sc["objects"]
+    ), "Interior pyramid altitude PO_ctr missing CONSTRUCT_HEIGHT"
+
+    # Student projection parity preserves semantic_presentation_contract & per-object visibility_lifecycle
+    fake_env = {
+        "simulation_id": "test",
+        "domain": "geometry",
+        "title": "Test",
+        "description": "Test",
+        "answers": ["16a³/3"],
+        "scene3d": sc,
+        "config": {"frames": []},
+    }
+    student_env = project_envelope_for_role(fake_env, audience="student")
+    st_sc = student_env["scene3d"]
+    assert st_sc.get("semantic_presentation_contract", {}).get("schema_version") == sc["semantic_presentation_contract"]["schema_version"]
+    assert all(
+        "visibility_lifecycle" in o
+        for o in st_sc.get("objects", ())
+        if o.get("type") != "quantity"
+    )
+    assert not student_env.get("answers")
+

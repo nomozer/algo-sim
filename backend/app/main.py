@@ -1357,7 +1357,13 @@ app.add_middleware(_StreamingBodyLimitAndDocsGateMiddleware)
 #       normalizer fixes, restrained sphere great-circle equators, neutral multi-lateral prism edges, 90° angle-arc
 #       suppression + right-angle squares (3D & 2D), co-foot right-angle dedup, and 22-sample `surface_role` cleanup;
 #       rows `170:route-d*` MISS.
-CACHE_VERSION = "172"
+# 172 — 2026-12-14 (final-quality-and-documentation-acceptance, Candidate 172): systematic dihedral linear-angle
+#       witness pairing, quad face labels, base center O provenance, AUXILIARY_PLANE overlap guard, and sphere formation reset.
+# 173 — 2026-12-14 (construction-presentation-consolidation, Candidate 173): unified solid-face & curved-cap suppression,
+#       interior altitude causal ordering, non-base 3-perpendiculars face narration, opposing dihedral hinge markers,
+#       multi-goal passive-volume witness retention, student contract projection parity, and selective step explanations;
+#       rows `172:route-d*` MISS.
+CACHE_VERSION = "173"
 
 #: Chế độ định tuyến Hybrid `/4` do máy chủ sở hữu (`local-native`, `0` gọi AI ngoài):
 #: - `local-only-scoped` (mặc định sản phẩm): local parser / lowering / normalizer v4 / `AxoV9`.

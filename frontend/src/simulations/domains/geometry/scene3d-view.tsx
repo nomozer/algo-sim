@@ -141,12 +141,14 @@ import {
   isAuxiliaryExplanatoryPolygon,
   isCertifiedPerpendicularLinearObject,
   isCoordinatePlaneInterceptPolygon,
+  isCoplanarOrRedundantRightAngleMarker,
   isIntersectionLineOrSegment,
   isObjectActiveAtStepByContract,
   isPolyhedronOppositeTopBasePolygon,
   isStudiedSpatialLineOrSegment,
   resolveCertifiedRightAngleMarkers,
   resolveVerifiedAngleArcs,
+  resolveVisibleEqualSegmentMarks,
   resolvePlanePerpendicularLineWitness,
   resolveSemanticObjectContract,
   resolveSolidFaceDuplicateCarrierPolygons,
@@ -2399,11 +2401,22 @@ export function buildObject3D(
           }
         }
       }
-      const [ux, uy, uz] = validUTo && uToDiff
-        ? uToDiff
-        : futureArmAlongRawU
-          ? futureArmAlongRawU
-          : huongChanTheoDoanDaVe(footVec, rawU, rawV, diemNen, doanCoTrongCanh);
+      const isDihedralRay = o.perpendicular_witness?.rule === "dihedral_ray_perp_edge" && rawULenEarly > 1e-6;
+      const keepExplicitDihedralU = isDihedralRay && doanCoTrongCanh.some(([p0, p1]) => {
+        const d0x = p0[0] - cx, d0y = p0[1] - cy, d0z = p0[2] - cz;
+        const d1x = p1[0] - cx, d1y = p1[1] - cy, d1z = p1[2] - cz;
+        const l0 = Math.hypot(d0x, d0y, d0z), l1 = Math.hypot(d1x, d1y, d1z);
+        return l0 > 1e-5 && l1 > 1e-5
+          && (d0x * d1x + d0y * d1y + d0z * d1z) / (l0 * l1) < -0.999
+          && Math.abs(d0x * rawU[0] + d0y * rawU[1] + d0z * rawU[2]) / (l0 * rawULenEarly) > 0.999;
+      });
+      const [ux, uy, uz] = keepExplicitDihedralU
+        ? rawU
+        : validUTo && uToDiff
+          ? uToDiff
+          : futureArmAlongRawU
+            ? futureArmAlongRawU
+            : huongChanTheoDoanDaVe(footVec, rawU, rawV, diemNen, doanCoTrongCanh);
       const [vx, vy, vz] = rawV;
       const du = Math.hypot(ux, uy, uz);
       const dv = Math.hypot(vx, vy, vz);
@@ -6070,6 +6083,8 @@ function applySelectionStylingInPlace(params: {
     } else if (o.type === "plane3") {
       const heSoMp = qMp?.opacityScale ?? 1;
       visibleNow = neutralBaseVisible && planeShown && planeOpacityPct !== 0 && heSoMp > 0 && !isAuxHiddenNow && !isRoleHiddenNow && (!qMp || qMp.visible);
+    } else {
+      visibleNow = neutralBaseVisible && !isAuxHiddenNow && !isRoleHiddenNow;
     }
     obj.visible = visibleNow;
     if (visibleNow) {
@@ -11901,49 +11916,8 @@ export function Scene3DWorkspace({
           });
         }
         const renderedPerpMarkers: { foot: Vec3; u: Vec3; v: Vec3 }[] = [...existingInlinePerps];
-        const isDuplicatePerpMarker = (foot: Vec3, uRaw: Vec3, vRaw: Vec3): boolean => {
-          const nu = Math.hypot(uRaw[0], uRaw[1], uRaw[2]);
-          const nv = Math.hypot(vRaw[0], vRaw[1], vRaw[2]);
-          if (!(nu > 1e-6 && nv > 1e-6)) return true;
-          const u1: Vec3 = [uRaw[0] / nu, uRaw[1] / nu, uRaw[2] / nu];
-          const v1: Vec3 = [vRaw[0] / nv, vRaw[1] / nv, vRaw[2] / nv];
-          const c1x = u1[1] * v1[2] - u1[2] * v1[1];
-          const c1y = u1[2] * v1[0] - u1[0] * v1[2];
-          const c1z = u1[0] * v1[1] - u1[1] * v1[0];
-          const c1Len = Math.hypot(c1x, c1y, c1z);
-          let sameAxisAtFoot = 0;
-          const dup = renderedPerpMarkers.some((ex) => {
-            if (Math.hypot(ex.foot[0] - foot[0], ex.foot[1] - foot[1], ex.foot[2] - foot[2]) > 1e-3) {
-              return false;
-            }
-            const neu = Math.hypot(ex.u[0], ex.u[1], ex.u[2]);
-            const nev = Math.hypot(ex.v[0], ex.v[1], ex.v[2]);
-            if (neu > 1e-6 && nev > 1e-6) {
-              const exu: Vec3 = [ex.u[0] / neu, ex.u[1] / neu, ex.u[2] / neu];
-              const exv: Vec3 = [ex.v[0] / nev, ex.v[1] / nev, ex.v[2] / nev];
-              const uu = Math.abs(exu[0] * u1[0] + exu[1] * u1[1] + exu[2] * u1[2]);
-              const vv = Math.abs(exv[0] * v1[0] + exv[1] * v1[1] + exv[2] * v1[2]);
-              const uv = Math.abs(exu[0] * v1[0] + exu[1] * v1[1] + exu[2] * v1[2]);
-              const vu = Math.abs(exv[0] * u1[0] + exv[1] * u1[1] + exv[2] * u1[2]);
-              if ((uu > 0.995 && vv > 0.995) || (uv > 0.995 && vu > 0.995)) return true;
-              if (Math.max(uu, uv) > 0.995 || Math.max(vv, vu) > 0.995) {
-                sameAxisAtFoot += 1;
-                if (sameAxisAtFoot >= 2) return true;
-              }
-              if (c1Len > 1e-6) {
-                const c2x = exu[1] * exv[2] - exu[2] * exv[1];
-                const c2y = exu[2] * exv[0] - exu[0] * exv[2];
-                const c2z = exu[0] * exv[1] - exu[1] * exv[0];
-                const c2Len = Math.hypot(c2x, c2y, c2z);
-                if (c2Len > 1e-6 && Math.abs((c1x * c2x + c1y * c2y + c1z * c2z) / (c1Len * c2Len)) > 0.98) {
-                  return true;
-                }
-              }
-            }
-            return false;
-          });
-          return dup;
-        };
+        const isDuplicatePerpMarker = (foot: Vec3, uRaw: Vec3, vRaw: Vec3): boolean =>
+          isCoplanarOrRedundantRightAngleMarker(foot, uRaw, vRaw, renderedPerpMarkers);
         const certRightMarkers = resolveCertifiedRightAngleMarkers(scene, seDung, { stepIndex: buoc });
         for (const m of certRightMarkers) {
           if (m.footId) addObjAndDepsToOverlay(m.footId);
@@ -11992,10 +11966,9 @@ export function Scene3DWorkspace({
             pushOverlay(braLine);
           }
         }
-        if (Array.isArray(scene.equal_segment_marks)) {
-          const seDungIds = new Set(seDung.map((x) => x.id));
-          for (const esm of scene.equal_segment_marks) {
-            if (esm.step_index > buoc || !seDungIds.has(esm.midpoint_id)) continue;
+        const visibleEqualMarks = resolveVisibleEqualSegmentMarks(scene, seDung, buoc);
+        if (visibleEqualMarks.length > 0) {
+          for (const esm of visibleEqualMarks) {
             const pA = toVec3(esm.point_a);
             const pM = toVec3(esm.midpoint);
             const pB = toVec3(esm.point_b);
@@ -12291,18 +12264,9 @@ export function Scene3DWorkspace({
             }
           });
         }
-        const desiredMarkers = resolveCertifiedRightAngleMarkers(scene, seDung).filter((m) => {
-          const alreadyHasInlineAtFoot = existingInlinePerps.some((ex) => {
-            if (Math.hypot(ex.foot[0] - m.foot[0], ex.foot[1] - m.foot[1], ex.foot[2] - m.foot[2]) > 1e-3) {
-              return false;
-            }
-            return (
-              Math.abs(ex.u[0] * m.rayU[0] + ex.u[1] * m.rayU[1] + ex.u[2] * m.rayU[2]) > 0.995
-              || Math.abs(ex.v[0] * m.rayU[0] + ex.v[1] * m.rayU[1] + ex.v[2] * m.rayU[2]) > 0.995
-            );
-          });
-          return !alreadyHasInlineAtFoot;
-        });
+        const desiredMarkers = resolveCertifiedRightAngleMarkers(scene, seDung, { stepIndex: buoc }).filter(
+          (m) => !isCoplanarOrRedundantRightAngleMarker(m.foot, m.rayU, m.rayV, existingInlinePerps),
+        );
         const byName = new Map(existingCerts.map((c) => [c.name, c]));
         if (desiredMarkers.length === existingCerts.length && desiredMarkers.every((m) => byName.has(`perp_marker:cert:${m.id}`))) {
           let allOk = true;

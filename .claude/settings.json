@@ -9,7 +9,7 @@
             "type": "command",
             "command": "node \"${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/code-index-guard.mjs\"",
             "timeout": 15,
-            "statusMessage": "CODE_INDEX guard: tra chu so huu + ban kinh anh huong"
+            "statusMessage": "Living docs / CSS guard: tra chu so huu + ban kinh anh huong"
           }
         ]
       },
@@ -30,9 +30,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "printf \"%s\n\" \"── AGENT BOOTSTRAP (nguon: docs/RULES.md §1) ──\" \"Doc theo dung thu tu NAY truoc khi sua code:\" \"  0. AGENTS.md             — entry point: git safety, khong hardcode, APPROVED_BY_USER chi nguoi ghi\" \"  1. docs/RULES.md         — luat cung + scope guard (DUNG neu DEEP_HARDENING/OUT_OF_SCOPE)\" \"  2. docs/ARCHITECTURE_MAP.md — so huu, huong phu thuoc, bat bien danh so, anti-pattern\" \"  3. docs/CURRENT_STATE.md  — milestone, baseline test, gioi han\" \"  4. docs/CORRECTNESS.md    — canonical vs learner\" \"  5. docs/COVERAGE.md       — tuyen bo BI CAM (bat buoc truoc moi con so do phu)\" \"  6. docs/CODE_INDEX.md     — CAI GI DA TON TAI O DAU (tra TEN SYMBOL truoc khi viet moi)\" \"\" \"SAU khi xong, phan hay bi quen: GHI NGUOC LAI.\" \"  doi export cong khai / them module hay script -> cap nhat docs/CODE_INDEX.md\" \"  kiem nhanh: grep <ten-symbol-vua-them> docs/CODE_INDEX.md  (tra 0 = chua ghi)\" \"  xong milestone -> docs/CURRENT_STATE.md ; doi KIEN TRUC -> docs/ARCHITECTURE_MAP.md\"",
+            "command": "printf \"%s\n\" \"── AGENT BOOTSTRAP (nguon: AGENTS.md & docs/RULES.md §1) ──\" \"Doc theo dung thu tu NAY truoc khi sua code:\" \"  1. AGENTS.md & docs/RULES.md          — entry point, git safety, scope guard, 9 nguyen tac ky thuat\" \"  2. docs/CURRENT_STATE.md              — trang thai hien hanh & ban giao ngu canh duy nhat\" \"  3. docs/README.md & docs/architecture/overview.md — muc luc tai lieu song & kien truc he thong\" \"  4. docs/OPEN_ISSUES.md & docs/evaluation/{results,reproducibility}.md — han che, ket qua, tai lap\" \"  5. Graphify (graphify-out/graph.json) & docs/frontend/design-system.md — dinh vi module, so huu & hop dong 3D/2D\" \"\" \"SAU khi xong: cap nhat tai cho tai lieu song (Update in Place, khong tao report/handoff moi) -> rebuild graphify-out -> kiem tra audit_docs_information_architecture.py & check_publication_safety.py.\"",
             "timeout": 5,
-            "statusMessage": "Agent bootstrap: thu tu doc tai lieu"
+            "statusMessage": "Agent bootstrap: thu tu doc tai lieu song"
           }
         ]
       }

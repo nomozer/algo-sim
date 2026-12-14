@@ -236,5 +236,75 @@ describe("CPPFV Auxiliary Lifecycle, Determinism & 3-Tier Copy Policy", () => {
       const cont = verifyVisualContinuity(sc);
       expect(cont.dimensions.pedagogical).toBe(true);
     }
+
+    // Selective "Xem giải thích" gating: trivial setup / solid closing / plain midpoint omit detailedEvidence;
+    // theorem / C-4 / deductive / sphere steps preserve detailedEvidence.
+    const selectiveScene = makeBaseCubeScene(
+      [
+        {
+          id: "M_mid",
+          type: "point3",
+          label: "Trung điểm M của AB",
+          render: "point_marker",
+          origin: "derived",
+          producer: "op.midpoint",
+          depends: ["A", "B"],
+          xyz: ["1", "0", "0"],
+        },
+        {
+          id: "seg_ded",
+          type: "segment3",
+          label: "SH",
+          render: "segment",
+          origin: "derived",
+          producer: "op.perpendicular",
+          depends: ["S", "M_mid"],
+          endpoint_ids: ["S", "M_mid"],
+        },
+      ],
+      [
+        {
+          step_index: 1,
+          step_id: "pstep_close",
+          visible_ids: ["A", "B", "C", "D", "S", "solid_main"],
+          created_ids: ["solid_main"],
+          focus_ids: ["solid_main"],
+          readout_ids: [],
+          formation_roles: ["CLOSE_SOLID"],
+          pedagogical_category: "given",
+          learner_text: "Hoàn thiện hình chóp S.ABCD.",
+          justification_text: "Vì đáy ABCD vuông nên các mặt bên khép kín thành hình chóp S.ABCD.",
+        },
+        {
+          step_index: 2,
+          step_id: "pstep_mid",
+          visible_ids: ["A", "B", "C", "D", "S", "solid_main", "M_mid"],
+          created_ids: ["M_mid"],
+          focus_ids: ["M_mid"],
+          readout_ids: [],
+          pedagogical_category: "constructed",
+          learner_text: "Lấy M là trung điểm cạnh AB.",
+          justification_text: "Vì M là trung điểm nên AM = MB trên đoạn AB.",
+        },
+        {
+          step_index: 3,
+          step_id: "pstep_ded",
+          visible_ids: ["A", "B", "C", "D", "S", "solid_main", "M_mid", "seg_ded"],
+          created_ids: ["seg_ded"],
+          focus_ids: ["seg_ded"],
+          readout_ids: [],
+          pedagogical_category: "derived",
+          learner_text: "Kẻ SH vuông góc mặt bên.",
+          justification_text: "Vì AB ⊥ (SMO) nên SH ⊥ AB, suy ra góc nhị diện bằng ∠SMO.",
+        },
+      ],
+    );
+    const selPlan = buildPedagogicalConstructionPlan(selectiveScene);
+    const narClose = buildPedagogicalStepNarration(selPlan.scene, selPlan.steps[1]!);
+    const narMid = buildPedagogicalStepNarration(selPlan.scene, selPlan.steps[2]!);
+    const narDed = buildPedagogicalStepNarration(selPlan.scene, selPlan.steps[3]!);
+    expect(narClose.detailedEvidence).toEqual([]);
+    expect(narMid.detailedEvidence).toEqual([]);
+    expect(narDed.detailedEvidence.length).toBeGreaterThanOrEqual(1);
   });
 });

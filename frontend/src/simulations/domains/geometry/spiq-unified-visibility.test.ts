@@ -1,11 +1,22 @@
 import { describe, expect, it } from "vitest";
 import { loadLegacySamplePayloads, loadPublicSamplePayloads } from "../../../data/sample-loader";
+import { renderIllustrationMode } from "./illustration/illustration-renderer";
+import { resolveVisibleEqualSegmentMarks } from "./scene3d-annotations";
 import { auxiliaryHiddenAt } from "./scene3d-auxiliary";
-import { objectsAt, stepCount, type Scene3D, type SceneObject } from "./scene3d-model";
+import {
+  attachHybridViewToScene,
+  certifiedHybridGivenDimensions,
+  normalizeSceneSemanticContract,
+  objectsAt,
+  stepCount,
+  type Scene3D,
+  type SceneObject,
+} from "./scene3d-model";
 import {
   isObjectActiveAtStepByContract,
   normalizeOfficialSampleSemanticContract,
   resolvePlaneSectionVisibility,
+  resolveStepVisualRoles,
   resolveVerifiedAngleArcs,
 } from "./scene3d-semantic-policy";
 
@@ -377,5 +388,97 @@ describe("SPIQ Unified Frontend Visibility & Student Angle Witness", () => {
     expect(isObjectActiveAtStepByContract(expanded, byId.get("A") as SceneObject, 5)).toBe(true);
     // pl_aux has hide_after_step: 2, active_windows: [[1, 2]] -> remains retired at step 5
     expect(isObjectActiveAtStepByContract(expanded, byId.get("pl_aux") as SceneObject, 5)).toBe(false);
+  });
+
+  it("enforces C173 unified parity: curved cap suppression (3D+2D), floating tick suppression, retired non-plane hiding, hybrid height/radius givens & non-mutating normalization", () => {
+    const capScene: Scene3D = {
+      free_objects: ["O", "S"],
+      objects: [
+        { id: "O", type: "point3", label: "O", origin: "free", render: "point_marker", depends: [], xyz: ["0", "0", "0"] },
+        { id: "S", type: "point3", label: "S", origin: "free", render: "point_marker", depends: [], xyz: ["0", "0", "6"] },
+        { id: "M", type: "point3", label: "M", origin: "derived", render: "point_marker", depends: ["O", "S"], xyz: ["0", "0", "3"] },
+        { id: "cone_main", type: "curved_solid", curved_kind: "cone", label: "Hình nón", origin: "free", render: "curved_solid", depends: ["O", "S"], anchor: ["0", "0", "0"], apex_or_top: ["0", "0", "6"], radius_sq: "9", height_sq: "36" },
+        { id: "pl_cap_base", type: "plane3", label: "(O)", notation: "(O)", origin: "free", render: "surface", depends: [], surface_role: "CUTTING_PLANE", formation_roles: ["CONSTRUCT_CUTTING_OBJECT"], point: ["0", "0", "0"], normal: ["0", "0", "1"] },
+        { id: "seg_axis", type: "segment3", label: "SO", origin: "derived", render: "segment", depends: ["S", "O"], endpoint_ids: ["S", "O"], formation_roles: ["CONSTRUCT_HEIGHT"] },
+        {
+          id: "circ_great_helper",
+          type: "circle3",
+          label: "Vòng tròn lớn phụ",
+          origin: "derived",
+          render: "circle",
+          depends: ["cone_main"],
+          center: ["0", "0", "3"],
+          normal: ["1", "0", "0"],
+          radius_sq: "9",
+          visual_role: "construction_helper",
+          visibility_lifecycle: { first_step: 1, hide_after_step: 1, active_windows: [[1, 1]], reappear_steps: [] },
+        },
+      ],
+      equal_segment_marks: [
+        { step_index: 2, midpoint_id: "M", point_a: ["0", "0", "0"], midpoint: ["0", "0", "3"], point_b: ["0", "0", "6"] },
+      ],
+      events: [
+        { step_index: 0, action: "INIT", object: "O", objects: ["O", "S", "pl_cap_base"], depends: [], explanation: "Dựng nón." },
+        { step_index: 1, action: "CREATE", object: "cone_main", objects: ["cone_main", "circ_great_helper"], depends: ["O", "S"], explanation: "Hoàn thiện nón." },
+        { step_index: 2, action: "CREATE", object: "M", objects: ["M"], depends: ["O", "S"], explanation: "Trung điểm M." },
+        { step_index: 3, action: "CREATE", object: "seg_axis", objects: ["seg_axis"], depends: ["S", "O"], explanation: "Nối SO." },
+      ],
+      formation: {
+        steps: [
+          { step_index: 0, step_id: "s0", visible_ids: ["O", "S", "pl_cap_base"], created_ids: ["O", "S"], focus_ids: ["O"], readout_ids: [], retired_ids: [] },
+          { step_index: 1, step_id: "s1", visible_ids: ["O", "S", "pl_cap_base", "cone_main", "circ_great_helper"], created_ids: ["cone_main", "circ_great_helper"], focus_ids: ["cone_main"], readout_ids: [], retired_ids: [] },
+          { step_index: 2, step_id: "s2", visible_ids: ["O", "S", "pl_cap_base", "cone_main", "M"], created_ids: ["M"], focus_ids: ["M"], readout_ids: [], retired_ids: ["circ_great_helper"] },
+          { step_index: 3, step_id: "s3", visible_ids: ["O", "S", "pl_cap_base", "cone_main", "M", "seg_axis"], created_ids: ["seg_axis"], focus_ids: ["seg_axis"], readout_ids: [], retired_ids: [] },
+        ],
+      },
+      hybrid_view: {
+        source_program: [
+          { id: "f1", fn: "curved_solid", args: { kind: "cone", radius: "3a", height: "6a" } },
+        ],
+      },
+    } as unknown as Scene3D;
+
+    const snapBefore = JSON.stringify(capScene);
+    const norm = normalizeSceneSemanticContract(capScene);
+    // Must not mutate input scene objects in place
+    expect(JSON.stringify(capScene)).toBe(snapBefore);
+    expect(norm).not.toBe(capScene);
+    const normCap = norm.objects.find((o) => o.id === "pl_cap_base")!;
+    expect(normCap.coincides_with_solid_face).toBe(true);
+    expect(normCap.visual_role).toBe("solid_face_plane");
+
+    // 3D cap plane suppressed
+    const capVis = resolvePlaneSectionVisibility(norm, normCap, 3, false, null);
+    expect(capVis.subRole).toBe("SOLID_FACE_DUPLICATE_PLANE");
+    expect(capVis.visible).toBe(false);
+
+    // 2D cap plane suppressed (only the 2 slate solid silhouette/base washes exist, zero plane-sheet polygons and zero "(O)" badge)
+    const ill2d = renderIllustrationMode({ scene: norm, sourceKind: "workspace", sourceId: "c173-cap" });
+    expect(ill2d.ok).toBe(true);
+    if (ill2d.ok) {
+      const planeSheetPolys = ill2d.plan.primitives.filter((p) => p.kind === "polygon" && Boolean(p.stroke));
+      expect(planeSheetPolys).toHaveLength(0);
+      expect(ill2d.svgMarkup).not.toContain(">(O)<");
+    }
+
+    // Fault injection: if cap plane flag & surface_role were corrupted on a non-curved scene? Here normCap retains geometric check too;
+    // test retired non-plane helper hides at step 2
+    const rolesAt2 = resolveStepVisualRoles(norm, 2, { auxiliaryShown: false, selectedId: null });
+    expect(rolesAt2.get("circ_great_circle_nonexistent")).toBeUndefined();
+    expect(rolesAt2.get("circ_great_helper")?.visible).toBe(false);
+
+    // Equal segment mark suppressed at step 2 (carrier segment SO not created until step 3) and visible at step 3
+    expect(resolveVisibleEqualSegmentMarks(norm, objectsAt(norm, 2), 2)).toHaveLength(0);
+    expect(resolveVisibleEqualSegmentMarks(norm, objectsAt(norm, 3), 3)).toHaveLength(1);
+
+    // Hybrid givens include radius R = 3a & height SO = 6a via attachHybridViewToScene source_provenance
+    attachHybridViewToScene(norm, {
+      source_provenance: [
+        { id: "f1", fn: "curved_solid", verified: true, args: { kind: "cone", radius: "3a", height: "6a" } },
+      ],
+    } as never);
+    const hybridDims = certifiedHybridGivenDimensions(norm);
+    expect(hybridDims.some((d) => d.notation === "R" && d.valueDisplay === "3a")).toBe(true);
+    expect(hybridDims.some((d) => d.valueDisplay === "6a")).toBe(true);
   });
 });

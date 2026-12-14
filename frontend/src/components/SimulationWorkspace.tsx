@@ -88,6 +88,7 @@ import {
   geometryStepCount,
   inspectScene3DPayloadIntegrity,
   learnerTextIsSafe,
+  normalizeSceneSemanticContract,
   objectsAt,
   phanTichToanHocCuaCanh,
   PLAYBACK_INTERVAL_MS,
@@ -792,7 +793,8 @@ export function AxoWorkspaceV62({
       };
     }
     try {
-      const workingScene = ensureMutableSceneForAttachment(sceneKhung);
+      let workingScene = ensureMutableSceneForAttachment(sceneKhung);
+      workingScene = normalizeSceneSemanticContract(workingScene);
       if (workingScene !== sceneKhung) {
         registerExactSceneOrigin(workingScene, sceneKhung);
       }

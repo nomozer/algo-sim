@@ -1,46 +1,24 @@
 /**
- * code-index-guard.mjs — CHẶN TRƯỚC MỌI SỬA ĐỔI Ở `frontend/src`.
+ * code-index-guard.mjs — SO ĐỒ SỞ HỮU & BÁN KÍNH ẢNH HƯỞNG TRƯỚC KHI SỬA `frontend/src`.
  *
- * ─── VÌ SAO CÓ FILE NÀY ────────────────────────────────────────────────────
- *
- * `CLAUDE.md §1` và `docs/RULES.md §2` đã bắt đọc `docs/CODE_INDEX.md` TRƯỚC khi
- * sửa. Hook `SessionStart` cũng đã in thứ tự đọc ấy ra mỗi phiên. Cả hai đều là
- * LỜI NHẮC — agent đọc lướt rồi vẫn sửa thẳng, và đã trả giá thật:
- *
- *   `flex: 0 0 auto` cấm SVG co    → đẻ tràn ngang
- *   `flex-wrap: wrap` chữa tràn    → đẻ chú giải dựng cột
- *   gỡ chú giải dựng cột           → `.dag-legend` mất sạch CSS (class-coverage ĐỎ)
- *
- * Ba lần liên tiếp trong một phiên, cùng một nguyên nhân: sửa một chủ sở hữu
- * dùng chung mà KHÔNG biết nó còn chở gì. Lời nhắc không chữa được lớp lỗi này
- * vì nó không nổ ĐÚNG LÚC tay đặt lên file.
- *
- * Hook này nổ đúng lúc đó. Nó KHÔNG chặn (không trả `permissionDecision`) — nó
- * bơm vào ngữ cảnh hai thứ agent lẽ ra phải tự tra:
- *
- *   1. `CODE_INDEX.md` NÓI GÌ về chính file sắp sửa (chủ sở hữu, đang chở gì);
- *      im lặng ⇒ cảnh báo, vì `code-index-sync.test.ts` sẽ ĐỎ.
- *   2. BÁN KÍNH ẢNH HƯỞNG của từng lớp CSS trong bản vá — bao nhiêu module đang
- *      dùng nó. `.stage-legend` có nhiều module dùng; `.dag-legend` chỉ dag. Con
- *      số đó là khác biệt giữa một bản vá và một hồi quy.
- *
- * ─── HỢP ĐỒNG ──────────────────────────────────────────────────────────────
- *
- * stdin  : JSON `PreToolUse` (`{tool_name, tool_input:{file_path, …}}`)
- * stdout : JSON `{hookSpecificOutput:{hookEventName, additionalContext}}`
- * exit   : LUÔN 0. Một guard làm hỏng được luồng sửa code là guard sẽ bị tắt.
- *
- * Chỉ soi `frontend/src/**` (`.ts` · `.tsx` · `.css`). File khác ⇒ im lặng.
+ * Khi sửa module dưới `frontend/src/**` (`.ts` · `.tsx` · `.css`), guard không chặn luồng
+ * làm việc (luôn exit 0) mà cung cấp ngữ cảnh sở hữu từ các tài liệu sống chuẩn tắc
+ * (`docs/architecture/overview.md`, `docs/frontend/design-system.md`), trạng thái chỉ mục
+ * `graphify-out/graph.json`, và bán kính ảnh hưởng thực tế của các lớp CSS trong bản vá.
  */
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-/* `.claude/hooks/` → gốc kho. Bám vào vị trí script chứ KHÔNG bám `cwd`: hook
-   có thể chạy từ thư mục con và khi ấy mọi đường dẫn tương đối đều trượt. */
+/* `.claude/hooks/` → gốc kho. Bám vào vị trí script chứ KHÔNG bám `cwd`. */
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const SRC = join(ROOT, "frontend", "src");
-const INDEX = join(ROOT, "docs", "CODE_INDEX.md");
+const LIVING_REFS = [
+  { label: "docs/architecture/overview.md", path: join(ROOT, "docs", "architecture", "overview.md") },
+  { label: "docs/frontend/design-system.md", path: join(ROOT, "docs", "frontend", "design-system.md") },
+  { label: "docs/README.md", path: join(ROOT, "docs", "README.md") },
+];
+const GRAPH_PATH = join(ROOT, "graphify-out", "graph.json");
 
 /** Mọi file nguồn dưới `frontend/src`, đọc một lượt (≈224 file, ≈3 MB). */
 function walk(dir, out = []) {
@@ -76,21 +54,25 @@ function main() {
 
   const base = rel.slice(rel.lastIndexOf("/") + 1);
 
-  /* ── 1. CODE_INDEX.md nói gì về CHÍNH file này ─────────────────────────── */
+  /* ── 1. Tài liệu sống nói gì về file / miền này + Graphify ─────────────── */
 
-  let indexLines = [];
-  let indexReadable = true;
-  try {
-    /* Khớp cả đường dẫn lẫn tên file trần — `code-index-sync.test.ts` chấp nhận
-       cả hai dạng, nên guard phải soi cùng một luật, không thì nó báo "chưa ghi"
-       cho một entry vốn hợp lệ. */
-    indexLines = readFileSync(INDEX, "utf8")
-      .split(/\r?\n/)
-      .filter((l) => l.includes(rel) || l.includes(base))
-      .map((l) => l.trim())
-      .filter(Boolean)
-      .slice(0, 8);
-  } catch { indexReadable = false; }
+  const docMatches = [];
+  for (const ref of LIVING_REFS) {
+    try {
+      const hits = readFileSync(ref.path, "utf8")
+        .split(/\r?\n/)
+        .filter((l) => l.includes(rel) || l.includes(base))
+        .map((l) => l.trim())
+        .filter(Boolean)
+        .slice(0, 4);
+      if (hits.length) {
+        docMatches.push({ label: ref.label, hits });
+      }
+    } catch {
+      // Tài liệu sống tùy chọn; không chặn Edit/Write nếu một file chưa tải.
+    }
+  }
+  const hasGraphify = existsSync(GRAPH_PATH);
 
   /* ── 2. Bán kính ảnh hưởng của các lớp CSS trong bản vá ────────────────── */
 
@@ -133,17 +115,19 @@ function main() {
 
   /* ── 3. Báo cáo ────────────────────────────────────────────────────────── */
 
-  const L = [`── CODE_INDEX GUARD · ${rel} ──`];
+  const L = [`── LIVING ARCHITECTURE GUARD · ${rel} ──`];
 
-  if (!indexReadable) {
-    L.push("⚠ Không đọc được docs/CODE_INDEX.md — tra tay trước khi sửa.");
-  } else if (indexLines.length) {
-    L.push("CODE_INDEX.md nói gì về file này:");
-    for (const l of indexLines) L.push(`  ${l}`);
+  if (docMatches.length) {
+    L.push("Tài liệu sống tham chiếu file này:");
+    for (const dm of docMatches) {
+      L.push(`  [${dm.label}]`);
+      for (const h of dm.hits) L.push(`    ${h}`);
+    }
   } else {
-    L.push("⚠ CODE_INDEX.md KHÔNG nhắc file này.");
-    L.push("  File mới ⇒ phải thêm entry MÔ TẢ NÓ SỞ HỮU GÌ, không thì code-index-sync.test.ts ĐỎ.");
-    L.push("  File cũ  ⇒ đang là nợ trong KNOWN_GAPS; đừng sửa mù, tra chủ sở hữu thật trước.");
+    L.push("Lưu ý: dùng Graphify (`graphify-out/graph.json`) và `docs/architecture/overview.md` + `docs/frontend/design-system.md` để xác minh sở hữu trước khi sửa.");
+  }
+  if (hasGraphify) {
+    L.push("Graphify index sẵn sàng tại `graphify-out/graph.json` (`graphify explain` / `graphify query`).");
   }
 
   const shared = rows.filter((r) => r.users.length > 1);
@@ -159,20 +143,16 @@ function main() {
 
   if (shared.length) {
     L.push(`⚠ ${shared.length} lớp DÙNG CHUNG bởi nhiều module: nêu rõ bán kính ảnh hưởng TRƯỚC khi sửa,`);
-    L.push("  và sau khi sửa chạy `npx vitest related <file>` + cổng trình duyệt hình học trên `dist/` (CLAUDE.md §5:");
-    L.push("  `node scripts/scene3d-orbit-gate.mjs`, bộ suite `compiler-scene-replay.mjs`) — chụp theo `capture-policy.mjs`.");
+    L.push("  và sau khi sửa chạy `npx vitest related <file>`, `npm run build` và cổng kiểm chứng liên quan.");
   }
-  // repo-cleanup: lời nhắc cũ trỏ `capture-before-after.mjs` + `audit-composition.mjs` (đo `.workspace-card` của danh
-  // mục Tin học) — hai script ấy đã gỡ cùng miền Tin học.
 
   return L.join("\n");
 }
 
 let context = null;
 try { context = main(); } catch (e) {
-  /* Guard hỏng thì nói ra, KHÔNG im lặng và KHÔNG chặn: im lặng là lại rơi về
-     đúng trạng thái "không có guard" mà lần này còn tưởng là có. */
-  context = `── CODE_INDEX GUARD LỖI ── ${String(e?.message ?? e)}\nTra docs/CODE_INDEX.md bằng tay trước khi sửa.`;
+  /* Guard hỏng thì nói ra, KHÔNG im lặng và KHÔNG chặn. */
+  context = `── LIVING ARCHITECTURE GUARD LỖI ── ${String(e?.message ?? e)}\nTra docs/architecture/overview.md và docs/frontend/design-system.md trước khi sửa.`;
 }
 
 if (context) {
