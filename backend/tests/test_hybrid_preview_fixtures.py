@@ -71,7 +71,10 @@ ROOT = Path(__file__).resolve().parents[2]
 #: decoupled topology pass, and unified Scene3D/2D semantic visibility; the cache 168 bundle stays intact.
 #: Superseded by run `system-quality-closure` (CACHE_VERSION 171): rational Gram insphere for regular bases, preserved
 #: `AUXILIARY_PLANE`/`edge_line_ref` lifecycles, and spoken `căn`/compound NLU/normalizer/registry fixes; `v170` stays intact.
-FIXTURES = ROOT / 'docs/evaluation/geometry/runs/system-finalization/fixtures-hybrid-preview-v171'
+#: Superseded by run `final-quality-acceptance` (CACHE_VERSION 172): systemic dihedral linear-angle witness pairing,
+#: quad face labels, base center O provenance, AUXILIARY_PLANE overlap guard, common-perpendicular dual witness/carrier clamp,
+#: and single-forward-step sphere formation reset; `v171` stays intact.
+FIXTURES = ROOT / 'docs/evaluation/geometry/runs/system-finalization/fixtures-hybrid-preview-v172'
 #: The superseded bundle — the one that predates the route D version bump the identity-restore test is about.
 OLD_FIXTURES = ROOT / 'docs/evaluation/geometry/runs/hybrid-preview-contract-hardening/fixtures-adapter-2'
 SCRIPT = ROOT / 'backend/scripts/export_hybrid_preview_fixtures.py'
