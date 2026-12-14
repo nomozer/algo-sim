@@ -17,6 +17,7 @@ from app.simulation.geometry import exact as E
 from app.simulation.geometry import measure as MS
 from app.simulation.geometry import metric as M
 from app.simulation.geometry import section as S
+from app.simulation.geometry_functions import certificates
 
 from .graph import ConstructionNode, ConstructionProofGraph
 from .objects import CurvedSolidWitness, SphereWitness, _fmt_frac, vec3_to_rational_list
@@ -345,12 +346,15 @@ def _make_given_edge_obj(
     *,
     role_desc: str,
     names: dict[str, str],
+    formation_roles: list[str] | None = None,
+    boundary_edge_ids: list[str] | None = None,
+    perpendicular_witness: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     u_disp, v_disp = _norm_disp(u_id, names), _norm_disp(v_id, names)
     pa = vec3_to_rational_list(u_pt)
     pb = vec3_to_rational_list(v_pt)
     oid = f"edge_given_{u_id}_{v_id}"
-    return {
+    out: dict[str, Any] = {
         "id": oid,
         "label": f"{role_desc} {u_disp}{v_disp}",
         "notation": f"{u_disp}{v_disp}",
@@ -373,6 +377,13 @@ def _make_given_edge_obj(
         "endpoints": [pa, pb],
         "endpoint_ids": [u_id, v_id],
     }
+    if formation_roles:
+        out["formation_roles"] = list(formation_roles)
+    if boundary_edge_ids:
+        out["boundary_edge_ids"] = list(boundary_edge_ids)
+    if perpendicular_witness is not None:
+        out["perpendicular_witness"] = perpendicular_witness
+    return out
 
 
 def _make_given_polygon_obj(
@@ -758,6 +769,8 @@ def append_missing_source_planes_and_collect_init_steps(
     if deferred_out is not None:
         deferred_out.setdefault("deferred_plane_steps", {})
         deferred_out.setdefault("deferred_plane_points", {})
+        deferred_out.setdefault("deferred_face_planes", [])
+        deferred_out.setdefault("edge_line_ref_ids", [])
         deferred_out["unit_diagnostics"] = unit_diag
         deferred_out["omitted_unnecessary_points"] = sorted(orphan_point_ids)
 
@@ -860,9 +873,15 @@ def append_missing_source_planes_and_collect_init_steps(
                 u_id, w_id = v_ids[u_i], v_ids[w_i]
                 pair = frozenset((u_id, w_id))
                 if pair in given_seg_by_pair:
-                    base_seg_ids.append(given_seg_by_pair[pair])
+                    eid_b = given_seg_by_pair[pair]
+                    if eid_b in obj_map and not obj_map[eid_b].get("formation_roles"):
+                        obj_map[eid_b]["formation_roles"] = ["CONSTRUCT_BASE"]
+                    base_seg_ids.append(eid_b)
                 else:
-                    eo = _make_given_edge_obj(u_id, w_id, poly.vertices[u_i], poly.vertices[w_i], role_desc="Cạnh đáy", names=names)
+                    eo = _make_given_edge_obj(
+                        u_id, w_id, poly.vertices[u_i], poly.vertices[w_i],
+                        role_desc="Cạnh đáy", names=names, formation_roles=["CONSTRUCT_BASE"],
+                    )
                     scene_objs.append(eo)
                     included_ids.add(eo["id"])
                     obj_map[eo["id"]] = eo
@@ -900,11 +919,40 @@ def append_missing_source_planes_and_collect_init_steps(
                 foot_id = v_ids[perp_bi]
                 foot_sym = _norm_disp(foot_id, names)
                 h_len = _edge_len_str(poly.vertices[apex_i], poly.vertices[perp_bi], frame.chart_metric, eff_unit)
+                alt_step_idx = len(init_steps)
+                alt_pw: dict[str, Any] | None = None
+                if len(base_vids) >= 3:
+                    try:
+                        pts_rat_local = {pid_x: [pv_x.x, pv_x.y, pv_x.z] for pid_x, pv_x in points_coords.items()}
+                        cert = certificates.certify_line_plane_perpendicularity(
+                            from_id=apex_id,
+                            foot_id=foot_id,
+                            plane_id=base_poly_id,
+                            plane_vertex_ids=base_vids[:3],
+                            points_by_id=pts_rat_local,
+                            chart_metric=frame.chart_metric,
+                            provenance_status="PROVEN",
+                            rule="given_solid_altitude",
+                        )
+                        cert["min_step"] = alt_step_idx
+                        alt_pw = cert
+                    except certificates.CertificateError:
+                        alt_pw = None
                 pair = frozenset((apex_id, foot_id))
                 if pair in given_seg_by_pair:
                     h_seg_id = given_seg_by_pair[pair]
+                    if h_seg_id in obj_map:
+                        if not obj_map[h_seg_id].get("formation_roles"):
+                            obj_map[h_seg_id]["formation_roles"] = ["CONSTRUCT_HEIGHT", "CONSTRUCT_LATERAL_BOUNDARY"]
+                        if alt_pw is not None and not obj_map[h_seg_id].get("perpendicular_witness"):
+                            obj_map[h_seg_id]["perpendicular_witness"] = alt_pw
                 else:
-                    heo = _make_given_edge_obj(apex_id, foot_id, poly.vertices[apex_i], poly.vertices[perp_bi], role_desc="Đường cao", names=names)
+                    heo = _make_given_edge_obj(
+                        apex_id, foot_id, poly.vertices[apex_i], poly.vertices[perp_bi],
+                        role_desc="Đường cao", names=names,
+                        formation_roles=["CONSTRUCT_HEIGHT", "CONSTRUCT_LATERAL_BOUNDARY"],
+                        perpendicular_witness=alt_pw,
+                    )
                     scene_objs.append(heo)
                     included_ids.add(heo["id"])
                     obj_map[heo["id"]] = heo
@@ -929,8 +977,13 @@ def append_missing_source_planes_and_collect_init_steps(
                 pair = frozenset((apex_id, b_id))
                 if pair in given_seg_by_pair:
                     sid = given_seg_by_pair[pair]
+                    if sid in obj_map and not obj_map[sid].get("formation_roles"):
+                        obj_map[sid]["formation_roles"] = ["CONSTRUCT_LATERAL_BOUNDARY"]
                 else:
-                    leo = _make_given_edge_obj(apex_id, b_id, poly.vertices[apex_i], poly.vertices[bi], role_desc="Cạnh bên", names=names)
+                    leo = _make_given_edge_obj(
+                        apex_id, b_id, poly.vertices[apex_i], poly.vertices[bi],
+                        role_desc="Cạnh bên", names=names, formation_roles=["CONSTRUCT_LATERAL_BOUNDARY"],
+                    )
                     scene_objs.append(leo)
                     included_ids.add(leo["id"])
                     obj_map[leo["id"]] = leo
@@ -961,6 +1014,15 @@ def append_missing_source_planes_and_collect_init_steps(
             line_givens, face_plane_givens = _find_polyhedron_edge_and_face_givens(
                 scene_objs, released, v_ids, poly, points_coords
             )
+            if deferred_out is not None:
+                for pl_g in face_plane_givens:
+                    if pl_g not in deferred_out["deferred_face_planes"]:
+                        deferred_out["deferred_face_planes"].append(pl_g)
+                for ln_g in line_givens:
+                    if ln_g not in deferred_out["edge_line_ref_ids"]:
+                        deferred_out["edge_line_ref_ids"].append(ln_g)
+                released.update(face_plane_givens)
+                released.update(line_givens)
             solid_name = f"{apex_sym}.{base_sym}"
             v_join = ", ".join(other_vert_syms)
             close_text = (
@@ -969,7 +1031,7 @@ def append_missing_source_planes_and_collect_init_steps(
                 else f"Xác định đỉnh {apex_sym}, nối {', '.join(lat_syms)} và hoàn thiện {topo['kind_vi']} {solid_name}."
             )
             _add_step(
-                ids=[*solid_extra_pts, apex_id, *lat_seg_ids, "solid_main", *line_givens, *face_plane_givens],
+                ids=[*solid_extra_pts, apex_id, *lat_seg_ids, "solid_main"],
                 focus=[apex_id, *lat_seg_ids, "solid_main"],
                 action="CREATE",
                 roles=["CONSTRUCT_LATERAL_BOUNDARY", "CLOSE_SOLID"],
@@ -986,16 +1048,22 @@ def append_missing_source_planes_and_collect_init_steps(
             bot_sym = "".join(_norm_disp(x, names) for x in bot_vids)
             top_sym = "".join(_norm_disp(x, names) for x in top_vids)
 
-            def _ensure_ring(indices: list[int], prefix: str) -> list[str]:
+            def _ensure_ring(indices: list[int], prefix: str, edge_roles: list[str]) -> list[str]:
                 sids: list[str] = []
                 for k in range(len(indices)):
                     u_i, w_i = indices[k], indices[(k + 1) % len(indices)]
                     u_id, w_id = v_ids[u_i], v_ids[w_i]
                     pair = frozenset((u_id, w_id))
                     if pair in given_seg_by_pair:
-                        sids.append(given_seg_by_pair[pair])
+                        eid_r = given_seg_by_pair[pair]
+                        if eid_r in obj_map and not obj_map[eid_r].get("formation_roles"):
+                            obj_map[eid_r]["formation_roles"] = list(edge_roles)
+                        sids.append(eid_r)
                     else:
-                        eo = _make_given_edge_obj(u_id, w_id, poly.vertices[u_i], poly.vertices[w_i], role_desc=prefix, names=names)
+                        eo = _make_given_edge_obj(
+                            u_id, w_id, poly.vertices[u_i], poly.vertices[w_i],
+                            role_desc=prefix, names=names, formation_roles=list(edge_roles),
+                        )
                         scene_objs.append(eo)
                         included_ids.add(eo["id"])
                         obj_map[eo["id"]] = eo
@@ -1003,7 +1071,7 @@ def append_missing_source_planes_and_collect_init_steps(
                         sids.append(eo["id"])
                 return sids
 
-            bot_seg_ids = _ensure_ring(bot_idx, "Cạnh đáy dưới")
+            bot_seg_ids = _ensure_ring(bot_idx, "Cạnh đáy dưới", ["CONSTRUCT_BASE"])
             bot_poly_id = f"base_poly_{bot_sym}"
             if bot_poly_id not in obj_map:
                 bpo = _make_given_polygon_obj(
@@ -1033,6 +1101,8 @@ def append_missing_source_planes_and_collect_init_steps(
             lat_len0 = ""
             lat_preferred_sym = ""
             lat_preferred_len = ""
+            lat_pair_by_sym: dict[str, tuple[str, str, str]] = {}
+            lat_edge_roles = ["CONSTRUCT_HEIGHT", "CONSTRUCT_LATERAL_BOUNDARY"] if topo["is_right"] else ["CONSTRUCT_LATERAL_BOUNDARY"]
             for u_i, w_i in topo["lateral_pairs"]:
                 u_id, w_id = v_ids[u_i], v_ids[w_i]
                 cur_len = _edge_len_str(poly.vertices[u_i], poly.vertices[w_i], frame.chart_metric, eff_unit)
@@ -1041,8 +1111,13 @@ def append_missing_source_planes_and_collect_init_steps(
                 pair = frozenset((u_id, w_id))
                 if pair in given_seg_by_pair:
                     sid = given_seg_by_pair[pair]
+                    if sid in obj_map and not obj_map[sid].get("formation_roles"):
+                        obj_map[sid]["formation_roles"] = list(lat_edge_roles)
                 else:
-                    leo = _make_given_edge_obj(u_id, w_id, poly.vertices[u_i], poly.vertices[w_i], role_desc="Cạnh bên", names=names)
+                    leo = _make_given_edge_obj(
+                        u_id, w_id, poly.vertices[u_i], poly.vertices[w_i],
+                        role_desc="Cạnh bên", names=names, formation_roles=list(lat_edge_roles),
+                    )
                     scene_objs.append(leo)
                     included_ids.add(leo["id"])
                     obj_map[leo["id"]] = leo
@@ -1053,6 +1128,8 @@ def append_missing_source_planes_and_collect_init_steps(
                 w_disp = _norm_disp(w_id, names)
                 sym_uw = f"{u_disp}{w_disp}"
                 lat_syms.append(sym_uw)
+                lat_pair_by_sym[sym_uw] = (sid, w_id, u_id)
+                lat_pair_by_sym[sym_uw[::-1]] = (sid, w_id, u_id)
                 if not lat_preferred_sym and _edge_symbol_in_problem_text(problem_text, u_disp, w_disp):
                     lat_preferred_sym = _edge_symbol_in_problem_text(problem_text, u_disp, w_disp) or sym_uw
                     lat_preferred_len = cur_len
@@ -1064,6 +1141,25 @@ def append_missing_source_planes_and_collect_init_steps(
                 lat_syms = [lat_preferred_sym if s[::-1] == lat_preferred_sym else s for s in lat_syms]
             chosen_lat_sym = lat_preferred_sym or (lat_syms[0] if lat_syms else "")
             chosen_lat_len = lat_preferred_len or lat_len0
+            if topo["is_right"] and chosen_lat_sym in lat_pair_by_sym and len(bot_vids) >= 3:
+                lat_sid_p, top_vid_p, bot_vid_p = lat_pair_by_sym[chosen_lat_sym]
+                if lat_sid_p in obj_map and not obj_map[lat_sid_p].get("perpendicular_witness"):
+                    try:
+                        pts_rat_local = {pid_x: [pv_x.x, pv_x.y, pv_x.z] for pid_x, pv_x in points_coords.items()}
+                        cert = certificates.certify_line_plane_perpendicularity(
+                            from_id=top_vid_p,
+                            foot_id=bot_vid_p,
+                            plane_id=bot_poly_id,
+                            plane_vertex_ids=bot_vids[:3],
+                            points_by_id=pts_rat_local,
+                            chart_metric=frame.chart_metric,
+                            provenance_status="PROVEN",
+                            rule="given_prism_altitude",
+                        )
+                        cert["min_step"] = len(init_steps)
+                        obj_map[lat_sid_p]["perpendicular_witness"] = cert
+                    except certificates.CertificateError:
+                        pass
             has_prose_pt = bool(problem_text and " " in problem_text.strip())
             dir_note = "vuông góc với mặt đáy" if topo["is_right"] else "song song và bằng nhau"
             lat_dim_note = f", {chosen_lat_sym} = {chosen_lat_len}" if (has_prose_pt and chosen_lat_sym and chosen_lat_len) else ""
@@ -1085,7 +1181,7 @@ def append_missing_source_planes_and_collect_init_steps(
                 ),
             )
 
-            top_seg_ids = _ensure_ring(top_idx, "Cạnh đáy trên")
+            top_seg_ids = _ensure_ring(top_idx, "Cạnh đáy trên", ["CONSTRUCT_TRANSLATED_FACE"])
             top_poly_id = f"top_poly_{top_sym}"
             if top_poly_id not in obj_map:
                 tpo = _make_given_polygon_obj(
@@ -1115,8 +1211,17 @@ def append_missing_source_planes_and_collect_init_steps(
             line_givens2, face_plane_givens2 = _find_polyhedron_edge_and_face_givens(
                 scene_objs, released, v_ids, poly, points_coords
             )
+            if deferred_out is not None:
+                for pl_g in face_plane_givens2:
+                    if pl_g not in deferred_out["deferred_face_planes"]:
+                        deferred_out["deferred_face_planes"].append(pl_g)
+                for ln_g in line_givens2:
+                    if ln_g not in deferred_out["edge_line_ref_ids"]:
+                        deferred_out["edge_line_ref_ids"].append(ln_g)
+                released.update(face_plane_givens2)
+                released.update(line_givens2)
             _add_step(
-                ids=[*top_seg_ids, top_poly_id, *solid_extra_pts2, "solid_main", *line_givens2, *face_plane_givens2],
+                ids=[*top_seg_ids, top_poly_id, *solid_extra_pts2, "solid_main"],
                 focus=[top_poly_id, "solid_main"],
                 action="CREATE",
                 roles=["CONSTRUCT_TRANSLATED_FACE", "CLOSE_SOLID"],
@@ -2193,17 +2298,37 @@ def detect_perp_face_altitude_witness(
                             aux_lbl = f"({oth_s}{p_s}{anc_s})"
                             perp_pair1 = f"{p_s}{anc_s}"
                             perp_pair2 = f"{oth_s}{p_s}"
+                            aux_ordered_ids = [other_in_ab, point_id, anchor_in_ab]
+                            aux_ordered_pts = [v_oth, pt_vec, v_anc]
                         elif z_a >= z_p and z_a >= z_o:
                             aux_lbl = f"({anc_s}{p_s}{oth_s})"
                             perp_pair1 = f"{p_s}{oth_s}"
                             perp_pair2 = f"{anc_s}{p_s}"
+                            aux_ordered_ids = [anchor_in_ab, point_id, other_in_ab]
+                            aux_ordered_pts = [v_anc, pt_vec, v_oth]
                         else:
                             aux_lbl = f"({p_s}{anc_s}{oth_s})"
                             perp_pair1 = f"{p_s}{anc_s}"
                             perp_pair2 = f"{p_s}{oth_s}"
+                            aux_ordered_ids = [point_id, anchor_in_ab, other_in_ab]
+                            aux_ordered_pts = [pt_vec, v_anc, v_oth]
                         # Check which of p_s->anc_s or p_s->oth_s matches base edge & vertical height nicely
                         edge_ab_s = f"{oth_s}{anc_s}" if z_o >= z_a else f"{anc_s}{oth_s}"
                         orth_edge_s = f"{anc_s}{c_s}"
+                        aux_plane_spec: dict[str, Any] | None = None
+                        try:
+                            aux_pl_a = E.Plane3.through(aux_ordered_pts[0], aux_ordered_pts[1], aux_ordered_pts[2])
+                            if not aux_pl_a.normal.is_zero():
+                                aux_plane_spec = {
+                                    "id": f"plane_aux_{'_'.join(aux_ordered_ids)}",
+                                    "label": aux_lbl,
+                                    "vertex_ids": list(aux_ordered_ids),
+                                    "vertices_xyz": [vec3_to_rational_list(v) for v in aux_ordered_pts],
+                                    "point": vec3_to_rational_list(aux_pl_a.point),
+                                    "normal": vec3_to_rational_list(aux_pl_a.normal),
+                                }
+                        except E.GeometryError:
+                            aux_plane_spec = None
                         # Find existing polyhedron face plane object if present in proof_graph
                         target_aux_ids = [
                             oid for oid, o in sorted(proof_graph.objects.items())
@@ -2215,6 +2340,7 @@ def detect_perp_face_altitude_witness(
                         return {
                             "aux_plane_label": aux_lbl,
                             "aux_plane_ids": target_aux_ids,
+                            "aux_plane_spec": aux_plane_spec,
                             "orth_edge_sym": orth_edge_s,
                             "leg1_sym": perp_pair1,
                             "leg2_sym": perp_pair2,
@@ -2224,7 +2350,7 @@ def detect_perp_face_altitude_witness(
                             "target_plane_sym": pl_s,
                             "highlight_vertex_ids": [point_id, anchor_in_ab, other_in_ab, c_id],
                             "step1_text": f"Xác định mặt phẳng phụ {aux_lbl}.",
-                            "step1_sub": f"{orth_edge_s} ⊥ {aux_lbl}.",
+                            "step1_sub": f"Mặt phẳng phụ {aux_lbl}: {orth_edge_s} ⊥ {aux_lbl} tại {anc_s}.",
                             "step1_just": f"Vì {orth_edge_s} ⊥ {perp_pair1} và {orth_edge_s} ⊥ {perp_pair2} (cùng nằm trong {aux_lbl}), suy ra {orth_edge_s} ⊥ {aux_lbl}.",
                             "step2_text": f"Trong {aux_lbl}, kẻ {p_s}{f_s} ⊥ {edge_ab_s} tại {f_s}.",
                             "step2_sub": f"{p_s}{f_s} ⊥ {pl_s} tại {f_s}.",
@@ -2287,6 +2413,25 @@ def detect_perp_face_altitude_witness(
                 is_mid = i_vec + i_vec == b_vec + c_vec
                 aux_lbl = f"({s_s}{p_s}{i_sym})"
                 mid_clause = " là trung điểm" if is_mid else ""
+                foot_aux_id = f"aux_base_foot_{i_sym}"
+                aux_plane_spec_b: dict[str, Any] | None = None
+                try:
+                    aux_pl_b = E.Plane3.through(s_vec, pt_vec, i_vec)
+                    if not aux_pl_b.normal.is_zero():
+                        aux_plane_spec_b = {
+                            "id": f"plane_aux_{s_id}_{point_id}_{i_sym}",
+                            "label": aux_lbl,
+                            "vertex_ids": [s_id, point_id, foot_aux_id],
+                            "vertices_xyz": [
+                                vec3_to_rational_list(s_vec),
+                                vec3_to_rational_list(pt_vec),
+                                vec3_to_rational_list(i_vec),
+                            ],
+                            "point": vec3_to_rational_list(aux_pl_b.point),
+                            "normal": vec3_to_rational_list(aux_pl_b.normal),
+                        }
+                except E.GeometryError:
+                    aux_plane_spec_b = None
                 step1_title = (
                     f"Lấy {i_sym} là trung điểm của {b_s}{c_s}, nối {p_s}{i_sym} và {s_s}{i_sym}."
                     if is_mid
@@ -2295,6 +2440,7 @@ def detect_perp_face_altitude_witness(
                 return {
                     "aux_plane_label": aux_lbl,
                     "aux_plane_ids": [],
+                    "aux_plane_spec": aux_plane_spec_b,
                     "orth_edge_sym": f"{b_s}{c_s}",
                     "leg1_sym": f"{p_s}{i_sym}",
                     "leg2_sym": f"{s_s}{p_s}",
@@ -2304,7 +2450,7 @@ def detect_perp_face_altitude_witness(
                     "target_plane_sym": pl_s,
                     "highlight_vertex_ids": [point_id, s_id, b_id, c_id],
                     "interior_base_foot": {
-                        "foot_id": f"aux_base_foot_{i_sym}",
+                        "foot_id": foot_aux_id,
                         "symbol": i_sym,
                         "xyz": vec3_to_rational_list(i_vec),
                         "point_id": point_id,
@@ -2314,7 +2460,7 @@ def detect_perp_face_altitude_witness(
                         "is_midpoint": is_mid,
                     },
                     "step1_text": step1_title,
-                    "step1_sub": f"{b_s}{c_s} ⊥ {aux_lbl}.",
+                    "step1_sub": f"Mặt phẳng phụ {aux_lbl}: {b_s}{c_s} ⊥ {aux_lbl} tại {i_sym}.",
                     "step1_just": f"Trong đáy, dựng {p_s}{i_sym} ⊥ {b_s}{c_s} tại {i_sym} ({i_sym}{mid_clause} thuộc {b_s}{c_s}). Vì {s_s}{p_s} vuông góc với đáy nên {b_s}{c_s} ⊥ {s_s}{p_s}. Do {b_s}{c_s} vuông góc với {p_s}{i_sym} và {s_s}{p_s} cắt nhau trong {aux_lbl}, suy ra {b_s}{c_s} ⊥ {aux_lbl}.",
                     "step2_text": f"Trong {aux_lbl}, kẻ {p_s}{f_s} ⊥ {s_s}{i_sym} tại {f_s}.",
                     "step2_sub": f"{p_s}{f_s} ⊥ {pl_s} tại {f_s}.",
@@ -3336,12 +3482,27 @@ def build_line_plane_angle_witness(
         e_id = elevated_cands[0]
         e_vec = pts[e_id]
         e_sym = _norm_disp(e_id, names)
+        in_plane_all = [
+            pid for pid, pv in sorted(pts.items())
+            if pid != v_id and plane_val.signed_eval(pv) == 0
+        ]
+        in_plane_3: list[str] = [v_id]
+        for cand_p in in_plane_all:
+            if len(in_plane_3) == 1:
+                if pts[cand_p] != v_vec:
+                    in_plane_3.append(cand_p)
+            elif len(in_plane_3) == 2:
+                p0_v, p1_v, p2_v = pts[in_plane_3[0]], pts[in_plane_3[1]], pts[cand_p]
+                if not (p1_v - p0_v).cross(p2_v - p0_v).is_zero():
+                    in_plane_3.append(cand_p)
+                    break
         return {
             "goal_kind": "angle_line_plane",
             "degenerate_kind": "perpendicular_90",
             "arc_expected": False,
             "line_id": line_id,
             "plane_id": plane_id,
+            "plane_vertex_ids": in_plane_3 if len(in_plane_3) >= 3 else [],
             "vertex_id": v_id,
             "foot_id": v_id,
             "perp_foot_id": v_id,
@@ -4866,7 +5027,7 @@ def _audit_spiq_five_layer_decisions(
     bind_detail = ""
     closed_sections: list[tuple[str, int, dict[str, Any], E.Plane3 | None]] = []
     for o in objs:
-        if o.get("origin") == "given" or o.get("producer") == "cone_axial_section_witness":
+        if o.get("origin") == "given" or o.get("producer") in ("cone_axial_section_witness", "sphere_foundation_great_circle"):
             continue
         if o.get("type") in ("section", "circle3", "ellipse3") or o.get("surface_role") == "SECTION_REGION":
             oid_sec = str(o["id"])
@@ -5291,6 +5452,7 @@ def normalize_official_sample_semantic_contract(scene3d: dict[str, Any]) -> dict
             active_steps_by_id.setdefault(str(tid), set()).add(sidx)
         if "CLOSE_SECTION" in (st.get("formation_roles") or ()) or any(
             obj_by_id.get(c, {}).get("surface_role") != "BASE_REGION"
+            and obj_by_id.get(c, {}).get("producer") != "sphere_foundation_great_circle"
             and (obj_by_id.get(c, {}).get("type") in ("section", "circle3") or obj_by_id.get(c, {}).get("surface_role") == "SECTION_REGION")
             for c in new_at_step
         ):

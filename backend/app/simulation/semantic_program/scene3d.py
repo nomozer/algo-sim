@@ -220,9 +220,23 @@ def _attach_topology(objects: list[dict[str, Any]],
             continue
         obj["occludes_edges"] = False
         if kind == "plane3":
-            obj["surface_role"] = "CUTTING_PLANE"
+            if not obj.get("surface_role"):
+                dgrp = obj.get("display_group") or ()
+                froles = obj.get("formation_roles") or ()
+                oid_s = str(obj.get("id") or "")
+                is_non_cutting = (
+                    obj.get("origin") == "given"
+                    or obj.get("coincides_with_solid_face") is True
+                    or "face_plane_ref" in dgrp
+                    or "auxiliary" in dgrp
+                    or "CONSTRUCT_AUXILIARY_GEOMETRY" in froles
+                    or oid_s.startswith(("bis_", "mp_tt_"))
+                )
+                if not is_non_cutting:
+                    obj["surface_role"] = "CUTTING_PLANE"
         elif kind == "section":
-            obj["surface_role"] = "SECTION_REGION"
+            if not obj.get("surface_role"):
+                obj["surface_role"] = "SECTION_REGION"
             polygon = obj.get("polygon") or []
             sources = obj.get("vertex_sources") or []
             parent = solids.get(obj.get("parent"))

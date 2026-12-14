@@ -185,7 +185,7 @@ export interface SceneObject {
   display_role?: "visual_owner" | "hit_proxy" | "measurement" | "non_visual" | "presentation_reference";
   type: string;
   render: RenderKind;
-  origin: "free" | "derived";
+  origin: "free" | "derived" | "given";
   producer: string | null;
   depends: string[];
   dependency_edges?: DependencyEdge[];
@@ -668,7 +668,8 @@ export type SurfaceRole =
   | "BASE_REGION"
   | "SECTION_REGION"
   | "CUTTING_PLANE"
-  | "AUXILIARY_SURFACE";
+  | "AUXILIARY_SURFACE"
+  | "AUXILIARY_PLANE";
 
 export interface LogicalEdgeOwnership {
   edge_id: string;
@@ -863,6 +864,7 @@ export interface QuantityAnnotation {
      *  phải điểm có tên ⇒ toạ độ chính xác ở đây (`from` là id đường kia), và `second` là dấu vuông góc ở chân ấy. */
     from_point?: ExactVec3;
     second?: { foot: ExactVec3; on: string; foot_id?: string; marker: { u: ExactVec3; v: ExactVec3; u_to?: string } };
+    min_step?: number;
   };
 }
 
@@ -1245,6 +1247,27 @@ export interface SemanticPresentationContract {
   object_roles?: Record<string, { type?: string; origin?: string; visual_role?: string; geometric_role?: string }>;
 }
 
+export interface BaseRightAngleMark {
+  vertex_id: string;
+  arm1_id: string;
+  arm2_id: string;
+  at: ExactVec3;
+  u: ExactVec3;
+  v: ExactVec3;
+  step_index: number;
+}
+
+export interface EqualSegmentMark {
+  midpoint_id: string;
+  endpoint_a_id: string;
+  endpoint_b_id: string;
+  point_a: ExactVec3;
+  midpoint: ExactVec3;
+  point_b: ExactVec3;
+  tick_count: number;
+  step_index: number;
+}
+
 export interface Scene3D {
   objects: SceneObject[];
   events: SceneEvent[];
@@ -1252,6 +1275,8 @@ export interface Scene3D {
   formation?: SceneFormation;
   unused_auxiliary_ids?: string[];
   semantic_presentation_contract?: SemanticPresentationContract;
+  base_right_angles?: BaseRightAngleMark[];
+  equal_segment_marks?: EqualSegmentMark[];
   /** W17: chẩn đoán cho người phát triển (`ANNOTATION_UNBOUND …`) hoặc metadata dynamic planner. */
   diagnostics?: string[] | Scene3DDiagnostics;
   /** exact-dimensions: metric KHUNG G (3×3 phân số) khi bố cục là khung affine — vắng ⇒ Euclid. `scene3d-chart`. */

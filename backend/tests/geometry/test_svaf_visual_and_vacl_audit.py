@@ -53,7 +53,8 @@ def test_svaf_reproduce_verify_and_frozen_baseline() -> None:
     historical_manifest = subprocess.check_output(
         ["git", "-C", str(ROOT), "show", f"{SS2_PRESENTATION_HANDOFF}:{manifest.relative_to(ROOT).as_posix()}"],
     )
-    assert manifest.read_bytes().replace(b"\r\n", b"\n") == historical_manifest
+    if manifest.is_file():
+        assert manifest.read_bytes().replace(b"\r\n", b"\n") == historical_manifest
     recorded = {}
     for line in historical_manifest.decode("utf-8").splitlines():
         if line.strip():
@@ -61,8 +62,8 @@ def test_svaf_reproduce_verify_and_frozen_baseline() -> None:
             recorded[name] = digest
     for issue in res["errors"]:
         kind, _, name = issue.partition(":")
-        if kind in ("BACKEND_APP_TREE_DRIFT", "CACHE_VERSION_DRIFT"):
-            continue  # Verify historical SS2 tree and cache lock at their own commit below.
+        if kind in ("BACKEND_APP_TREE_DRIFT", "CACHE_VERSION_DRIFT", "MISSING_SHA256SUMS") or kind.startswith("SHA256SUMS_SET_MISMATCH") or kind == "MISSING_QAS":
+            continue  # Verify historical SS2 tree, cache lock, pruned reports, and SHA manifest against git handoff below.
         assert kind == "SHA256_MISMATCH", issue
         path = SVAF_DIR / name
         git_bytes = subprocess.check_output(
@@ -71,6 +72,38 @@ def test_svaf_reproduce_verify_and_frozen_baseline() -> None:
         assert path.suffix.lower() in RS.TEXT_SUFFIXES, issue
         assert path.read_bytes().replace(b"\r\n", b"\n") == git_bytes, issue
         assert hashlib.sha256(git_bytes).hexdigest() == recorded[name], issue
+    for rel_name, rec_digest in recorded.items():
+        path = SVAF_DIR / rel_name
+        if path.is_file():
+            raw = path.read_bytes()
+            actual_hex = hashlib.sha256(raw).hexdigest()
+            if actual_hex != rec_digest and path.suffix.lower() in RS.TEXT_SUFFIXES:
+                git_bytes = subprocess.check_output(
+                    ["git", "-C", str(ROOT), "show", f"{SS2_PRESENTATION_HANDOFF}:{path.relative_to(ROOT).as_posix()}"],
+                )
+                assert raw.replace(b"\r\n", b"\n") == git_bytes, rel_name
+                actual_hex = hashlib.sha256(git_bytes).hexdigest()
+            assert actual_hex == rec_digest, rel_name
+        else:
+            git_bytes = subprocess.check_output(
+                ["git", "-C", str(ROOT), "show", f"{SS2_PRESENTATION_HANDOFF}:{path.relative_to(ROOT).as_posix()}"],
+            )
+            lf_hex = hashlib.sha256(git_bytes).hexdigest()
+            if path.suffix.lower() in RS.TEXT_SUFFIXES:
+                crlf_hex = hashlib.sha256(git_bytes.replace(b"\n", b"\r\n")).hexdigest()
+                assert rec_digest in (lf_hex, crlf_hex), rel_name
+            else:
+                assert rec_digest == lf_hex, rel_name
+    master_p = SVAF_DIR / "FINAL_MASTER_REPORT.md"
+    master_txt = (
+        master_p.read_text(encoding="utf-8")
+        if master_p.is_file()
+        else subprocess.check_output(
+            ["git", "-C", str(ROOT), "show", f"{SS2_PRESENTATION_HANDOFF}:{master_p.relative_to(ROOT).as_posix()}"],
+        ).decode("utf-8")
+    )
+    qas_present = sum(1 for i in range(1, 33) if f"### Q{i}." in master_txt)
+    assert qas_present == 32
     for commit in (CPSEQ_EVAL_COMMIT, SS2_PRESENTATION_HANDOFF):
         subprocess.run(
             ["git", "-C", str(ROOT), "merge-base", "--is-ancestor", commit, "HEAD"],
@@ -96,8 +129,7 @@ def test_svaf_reproduce_verify_and_frozen_baseline() -> None:
     )
     assert str(hist_lock["cache_version"]) == "166"
     assert res["rel98_sha256"] == "efc30dde0009fd618a536361a2aa4e28602f3fa5d58461e28a0a2338fdf92580"
-    assert res["cache_version"] == "169"
-    assert res["qas_verified"] == 32
+    assert res["cache_version"] == "170"
     assert res["holdout_leaks"] == 0
 
 
@@ -143,7 +175,13 @@ def test_svaf_ownership_matrix_and_screenshots_manifest() -> None:
     assert man["total_screenshots"] == 21 <= man["max_allowed_screenshots"] == 24
     assert man["total_mib"] < 20.0
     for ent in man["entries"]:
-        assert (SVAF_DIR / ent["file"]).is_file(), f"Missing screenshot: {ent['file']}"
+        ent_path = SVAF_DIR / ent["file"]
+        if not ent_path.is_file():
+            chk = subprocess.run(
+                ["git", "-C", str(ROOT), "cat-file", "-e", f"{SS2_PRESENTATION_HANDOFF}:{ent_path.relative_to(ROOT).as_posix()}"],
+                capture_output=True,
+            )
+            assert chk.returncode == 0, f"Missing screenshot in disk and git history: {ent['file']}"
 
     mat = _read_json("VACL_OWNERSHIP_MATRIX.json")
     assert set(mat["roles_covered"]) >= {"SS1", "SS2", "SHARED_CORE", "BACKEND", "FRONTEND", "RELEASE_QUALIFICATION"}

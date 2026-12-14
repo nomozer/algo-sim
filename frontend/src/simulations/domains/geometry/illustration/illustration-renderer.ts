@@ -547,7 +547,7 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
       if ((o.display_group ?? []).includes("sphere_foundation_ref")) {
         return true;
       }
-      if (o.type === "plane3" && ((o.display_group ?? []).includes("target") || goalDepIds.has(o.id))) {
+      if (o.type === "plane3" && ((o.display_group ?? []).includes("target") || goalDepIds.has(o.id) || o.surface_role === "AUXILIARY_PLANE")) {
         return true;
       }
       if (o.type === "ellipse3" || (o.type === "circle3" && o.surface_role !== "BASE_REGION")) {
@@ -575,6 +575,7 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
     }
     if (o.type === "plane3") {
       if (measPlanes.has(o.id)) return false;
+      if (o.surface_role === "AUXILIARY_PLANE" && Array.isArray(o.polygon) && o.polygon.length >= 3) return true;
       const isTargetPlane = isTargetPlaneObj(o);
       const dupFace = visibleSolids.some((s) => findMatchingSolidFace(o, s, byId, quat) !== null);
       if (dupFace && !isTargetPlane) return false;
@@ -636,10 +637,24 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
   const pedAnnotations = annotationsAt(scene, step, { ...DEFAULT_ANNOTATION_VIEW, showAll: true }, null);
   const allWitnesses: WitnessShown[] = [];
   const witnessKeySet = new Set<string>();
+  const minStepHiddenWitnessKeys = new Set<string>();
+  for (const so of scene.objects) {
+    const sw = so.perpendicular_witness ?? so.annotation?.witness;
+    if (sw && typeof sw.min_step === "number" && step < sw.min_step && sw.from && sw.foot) {
+      minStepHiddenWitnessKeys.add(`${sw.from}|${sw.foot.join(",")}`);
+    }
+  }
   for (const w of [
     ...witnessesShown(scene, pedAnnotations),
     ...projectionWitnessesAt(scene, presentIds, step),
   ]) {
+    const footKey = `${w.id.replace(/^perpendicular:/, "")}|${w.foot.join(",")}`;
+    const rawFromObj = byId.get(w.id.replace(/^perpendicular:/, ""));
+    const rawW = rawFromObj?.perpendicular_witness ?? rawFromObj?.annotation?.witness;
+    if (rawW && typeof rawW.min_step === "number" && step < rawW.min_step) {
+      continue;
+    }
+    if (minStepHiddenWitnessKeys.has(footKey)) continue;
     const k = `${canonicalSegKey3(w.from, w.foot)}|${w.khongVeDoan ? 1 : 0}|${w.id}`;
     if (!witnessKeySet.has(k)) {
       witnessKeySet.add(k);
@@ -806,10 +821,22 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
     readonly drawSheet: boolean;
     readonly isTargetPlane: boolean;
     readonly hasConicOnPlane: boolean;
+    readonly isAuxiliaryPlane?: boolean;
   }> = [];
   const planeObjects = visibleObjects.filter((o) => o.type === "plane3");
   for (let pi = 0; pi < planeObjects.length; pi += 1) {
     const pl = planeObjects[pi]!;
+    if (pl.surface_role === "AUXILIARY_PLANE" && Array.isArray(pl.polygon) && pl.polygon.length >= 3) {
+      planesToDraw.push({
+        obj: pl,
+        poly3: pl.polygon.map((v) => rotateByQuat(toVec3(v), quat)),
+        drawSheet: true,
+        isTargetPlane: false,
+        hasConicOnPlane: false,
+        isAuxiliaryPlane: true,
+      });
+      continue;
+    }
     if (planeObjects.slice(0, pi).some((prev) => samePlaneSignature(pl, prev, quat))) {
       continue;
     }
@@ -1005,6 +1032,7 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
       && !laDiemPhuDungMatPhang(scene, o, byId)
       && (o.semantic_role !== "AUXILIARY_CONSTRUCTION"
         || o.origin === "free"
+        || o.origin === "given"
         || Boolean(o.perpendicular_witness)
         || goalDepIds.has(o.id)),
   );
@@ -1034,8 +1062,9 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
   for (const o of rawPointObjs) {
     if (o.xyz) {
       const ck = rotateByQuat(toVec3(o.xyz), quat).map((c) => c.toFixed(4)).join("|");
-      if (o.origin === "free" || !pointOriginByCoord.has(ck)) {
-        pointOriginByCoord.set(ck, o.origin);
+      const effOrigin = o.origin === "free" || o.origin === "given" ? "free" : "derived";
+      if (effOrigin === "free" || !pointOriginByCoord.has(ck)) {
+        pointOriginByCoord.set(ck, effOrigin);
       }
     }
   }
@@ -1650,6 +1679,30 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
     });
   }
 
+  for (const o of visibleObjects) {
+    if (o.type !== "segment3") continue;
+    const sw = o.perpendicular_witness ?? o.annotation?.witness;
+    if (!sw?.foot || !sw.marker?.u || !sw.marker?.v) continue;
+    if (typeof sw.min_step === "number" && step < sw.min_step) continue;
+    if (sw.status !== "PROVEN" && typeof sw.min_step !== "number" && !semantics.goalDepIds.has(o.id)) continue;
+    preRightAngles.push({
+      at3: rotateByQuat(toVec3(sw.foot), quat),
+      u: rotateByQuat(toVec3(sw.marker.u), quat),
+      v: rotateByQuat(toVec3(sw.marker.v), quat),
+      color: semantics.goalDepIds.has(o.id) ? ILLUSTRATION_PALETTE.sectionStroke : ILLUSTRATION_PALETTE.altitudeStroke,
+    });
+  }
+
+  for (const bra of scene.base_right_angles ?? []) {
+    if (bra.step_index > step || !presentIds.has(bra.vertex_id)) continue;
+    preRightAngles.push({
+      at3: rotateByQuat(toVec3(bra.at), quat),
+      u: rotateByQuat(toVec3(bra.u), quat),
+      v: rotateByQuat(toVec3(bra.v), quat),
+      color: ILLUSTRATION_PALETTE.edgeSolid,
+    });
+  }
+
   const rotatedAngles = angles.map((ang) => {
     const v3 = rotateByQuat(ang.vertex, quat);
     const a0 = rotateByQuat(ang.arms[0], quat);
@@ -1750,25 +1803,30 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
       });
     }
 
-    // 2. Cutting / studied target planes
-    for (const { poly3, drawSheet, isTargetPlane, hasConicOnPlane } of planesToDraw) {
+    // 2. Cutting / studied / auxiliary planes
+    for (const { poly3, drawSheet, isTargetPlane, hasConicOnPlane, isAuxiliaryPlane } of planesToDraw) {
       if (!drawSheet) continue;
       const pts2 = poly3.map(toPx);
       const isSecondaryConicSheet = hasConicOnPlane && !isTargetPlane;
       layerPlanes.push({
         kind: "polygon",
         points: pts2,
-        fill: isTargetPlane
-          ? ILLUSTRATION_PALETTE.planeTargetFill
-          : isSecondaryConicSheet
-            ? "rgba(109, 40, 217, 0.068)"
-            : ILLUSTRATION_PALETTE.planeFill,
-        stroke: isTargetPlane
-          ? ILLUSTRATION_PALETTE.planeTargetStroke
-          : isSecondaryConicSheet
-            ? "rgba(109, 40, 217, 0.36)"
-            : ILLUSTRATION_PALETTE.planeStroke,
-        strokeWidth: isTargetPlane ? 1.15 : isSecondaryConicSheet ? 0.85 : 1.0,
+        fill: isAuxiliaryPlane
+          ? "rgba(37, 99, 235, 0.08)"
+          : isTargetPlane
+            ? ILLUSTRATION_PALETTE.planeTargetFill
+            : isSecondaryConicSheet
+              ? "rgba(109, 40, 217, 0.068)"
+              : ILLUSTRATION_PALETTE.planeFill,
+        stroke: isAuxiliaryPlane
+          ? "rgba(37, 99, 235, 0.52)"
+          : isTargetPlane
+            ? ILLUSTRATION_PALETTE.planeTargetStroke
+            : isSecondaryConicSheet
+              ? "rgba(109, 40, 217, 0.36)"
+              : ILLUSTRATION_PALETTE.planeStroke,
+        strokeWidth: isAuxiliaryPlane ? 0.95 : isTargetPlane ? 1.15 : isSecondaryConicSheet ? 0.85 : 1.0,
+        ...(isAuxiliaryPlane ? { strokeDasharray: "4,3" } : {}),
       });
     }
 
@@ -2101,6 +2159,7 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
 
     // 7. Right-angle markers, angle arcs & Oxyz coordinate axes
     const drawnRightAngles = new Set<string>();
+    const drawnRightAngleNormals: Array<{ at3: Vec3; n: Vec3 }> = [];
     const drawRightAngleMark = (at3: Vec3, uRaw: Vec3, vRaw: Vec3, color: string) => {
       const legWorld = Math.max(0.08, Math.min(coreRadius3 * 0.16, 4.8 / scale));
       const uN = norm3(uRaw);
@@ -2108,7 +2167,23 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
       if (len3(uN) < 0.5 || len3(vN) < 0.5) return;
       const raKey = `${at3.map((c) => c.toFixed(3)).join(",")}|${uN.map((c) => Math.abs(c).toFixed(2)).join(",")}|${vN.map((c) => Math.abs(c).toFixed(2)).join(",")}`;
       if (drawnRightAngles.has(raKey)) return;
+      const nRaw: Vec3 = [
+        uN[1] * vN[2] - uN[2] * vN[1],
+        uN[2] * vN[0] - uN[0] * vN[2],
+        uN[0] * vN[1] - uN[1] * vN[0],
+      ];
+      const nLen = len3(nRaw);
+      const nUnit: Vec3 | null = nLen > 1e-5 ? [nRaw[0] / nLen, nRaw[1] / nLen, nRaw[2] / nLen] : null;
+      if (
+        nUnit
+        && drawnRightAngleNormals.some(
+          (prev) => len3(sub3(prev.at3, at3)) <= 1e-3 && Math.abs(dot3(prev.n, nUnit)) > 0.98,
+        )
+      ) {
+        return;
+      }
       drawnRightAngles.add(raKey);
+      if (nUnit) drawnRightAngleNormals.push({ at3, n: nUnit });
       const p0 = add3(at3, scale3(uN, legWorld));
       const p1 = add3(p0, scale3(vN, legWorld));
       const p2 = add3(at3, scale3(vN, legWorld));
@@ -2132,6 +2207,43 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
 
     for (const ra of preRightAngles) {
       drawRightAngleMark(ra.at3, ra.u, ra.v, ra.color);
+    }
+
+    for (const esm of scene.equal_segment_marks ?? []) {
+      if (esm.step_index > step || !presentIds.has(esm.midpoint_id)) continue;
+      const pA = toPx(rotateByQuat(toVec3(esm.point_a), quat));
+      const pM = toPx(rotateByQuat(toVec3(esm.midpoint), quat));
+      const pB = toPx(rotateByQuat(toVec3(esm.point_b), quat));
+      const dx = pB[0] - pA[0];
+      const dy = pB[1] - pA[1];
+      const dLen = Math.hypot(dx, dy);
+      if (!(dLen > 3)) continue;
+      const ux = dx / dLen;
+      const uy = dy / dLen;
+      const nx = -uy;
+      const ny = ux;
+      const tickCount = Math.min(3, Math.max(1, Math.round(esm.tick_count || 1)));
+      const halfTick = 2.6;
+      const spacing = 2.1;
+      for (const mid2 of [
+        [(pA[0] + pM[0]) * 0.5, (pA[1] + pM[1]) * 0.5] as const,
+        [(pM[0] + pB[0]) * 0.5, (pM[1] + pB[1]) * 0.5] as const,
+      ]) {
+        for (let ti = 0; ti < tickCount; ti += 1) {
+          const offset = (ti - (tickCount - 1) * 0.5) * spacing;
+          const cx = mid2[0] + ux * offset;
+          const cy = mid2[1] + uy * offset;
+          layerWitnesses.push({
+            kind: "line",
+            x1: cx - nx * halfTick,
+            y1: cy - ny * halfTick,
+            x2: cx + nx * halfTick,
+            y2: cy + ny * halfTick,
+            stroke: ILLUSTRATION_PALETTE.edgeSolid,
+            strokeWidth: 1.1,
+          });
+        }
+      }
     }
 
     for (const { v3, a0, a1 } of rotatedAngles) {
@@ -2261,7 +2373,7 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
             ? 4.35
             : isTarget || isWitnessPt
               ? 4.10
-              : ptObj.origin === "free"
+              : ptObj.origin === "free" || ptObj.origin === "given"
                 ? 3.35
                 : 2.15;
         const fillColor = isSectionVert

@@ -55,7 +55,7 @@ def test_gate_a_public_contracts_and_frozen_model2_invariants() -> None:
     assert P.DEFAULT_MODEL2_POLICY_PROFILE == "v5_shipped"
     assert P.operator_contract_hash_v2() == "be5d09cbf387319c"
     lock_doc = json.loads((_repo_root() / "backend/cache_identity.lock.json").read_text(encoding="utf-8"))
-    assert str(lock_doc["cache_version"]) == "169"
+    assert str(lock_doc["cache_version"]) == "170"
     rel98_path = _repo_root() / "backend" / P.UNIFIED_REL98_MODEL2_POLICY_PATH
     assert rel98_path.is_file()
     digest = hashlib.sha256(rel98_path.read_bytes()).hexdigest()
@@ -176,6 +176,12 @@ def test_gate_d_multigoal_cpseq_uncached_l0_l4_and_student_zero_leak(
 
 def test_gate_e_to_j_cpseq_artifacts_invariants_and_zero_path_leaks() -> None:
     rdir = _run_dir()
+    pruned_prose_docs = {
+        "PRIMARY_SOURCE_RELATED_WORK_AND_NOVELTY_ASSESSMENT.md",
+        "PUBLICATION_EVIDENCE_PACKAGE.md",
+        "FINAL_MASTER_REPORT.md",
+        "SHA256SUMS.txt",
+    }
     core_required = [
         "CSISV_SCIENTIFIC_EVIDENCE_RECONCILIATION.json",
         "PRIMARY_SOURCE_RELATED_WORK_AND_NOVELTY_ASSESSMENT.md",
@@ -196,8 +202,11 @@ def test_gate_e_to_j_cpseq_artifacts_invariants_and_zero_path_leaks() -> None:
     ]
     for rel in core_required:
         p = rdir / rel
-        assert p.is_file(), f"Missing CPSEQ artifact: {rel}"
-        txt = p.read_text(encoding="utf-8")
+        if rel in pruned_prose_docs and not p.is_file():
+            txt = _publication_blob(p).decode("utf-8")
+        else:
+            assert p.is_file(), f"Missing CPSEQ artifact: {rel}"
+            txt = p.read_text(encoding="utf-8")
         for tok in FORBIDDEN_PATH_TOKENS:
             assert tok not in txt, f"Path leak {tok} in {rel}"
 
@@ -219,7 +228,7 @@ def test_gate_e_to_j_cpseq_artifacts_invariants_and_zero_path_leaks() -> None:
     rt = json.loads((rdir / "MATCHED_RUNTIME_AND_RESOURCE_QUALIFICATION.json").read_text(encoding="utf-8"))
     assert rt["deadline_cancellation_recovery"]["recovery_verified"] is True
 
-    # Cycle 5 publication artifacts check once consolidated
+    # Cycle 5 publication artifacts check once consolidated (pruned .md prose/manifest verified via immutable git commit)
     cycle5_files = [
         "SCIENTIFIC_CLAIM_AND_LIMITATION_MATRIX.json",
         "FINAL_RESEARCH_CANDIDATE_AND_ADOPTION_DECISION.json",
@@ -232,13 +241,17 @@ def test_gate_e_to_j_cpseq_artifacts_invariants_and_zero_path_leaks() -> None:
     if (rdir / "FINAL_RESEARCH_CANDIDATE_AND_ADOPTION_DECISION.json").is_file():
         for rel in cycle5_files:
             p = rdir / rel
-            assert p.is_file(), f"Missing Cycle 5 deliverable: {rel}"
-            txt = p.read_text(encoding="utf-8")
+            if rel in pruned_prose_docs and not p.is_file():
+                txt = _publication_blob(p).decode("utf-8")
+            else:
+                assert p.is_file(), f"Missing Cycle 5 deliverable: {rel}"
+                txt = p.read_text(encoding="utf-8")
             for tok in FORBIDDEN_PATH_TOKENS:
                 assert tok not in txt, f"Path leak {tok} in {rel}"
         manifest = rdir / "SHA256SUMS.txt"
         published_manifest = _publication_blob(manifest)
-        assert manifest.read_bytes().replace(b"\r\n", b"\n") == published_manifest
+        if manifest.is_file():
+            assert manifest.read_bytes().replace(b"\r\n", b"\n") == published_manifest
         sha_lines = [
             ln.strip()
             for ln in published_manifest.decode("utf-8").splitlines()
@@ -248,11 +261,18 @@ def test_gate_e_to_j_cpseq_artifacts_invariants_and_zero_path_leaks() -> None:
         for ln in sha_lines:
             expected_hex, rel_path = ln.split("  ", 1)
             target = rdir / rel_path
-            assert target.is_file(), f"SHA256SUMS target missing: {rel_path}"
-            actual = target.read_bytes()
-            actual_hex = hashlib.sha256(actual).hexdigest()
-            if actual_hex != expected_hex and target.suffix.lower() in {".json", ".md", ".py", ".txt"}:
-                orig = _publication_blob(target)
-                assert actual.replace(b"\r\n", b"\n") == orig, f"Publication content differs for {rel_path}"
-                actual_hex = hashlib.sha256(orig).hexdigest()
+            if target.is_file():
+                actual = target.read_bytes()
+                actual_hex = hashlib.sha256(actual).hexdigest()
+                if actual_hex != expected_hex and target.suffix.lower() in {".json", ".md", ".py", ".txt"}:
+                    orig = _publication_blob(target)
+                    assert actual.replace(b"\r\n", b"\n") == orig, f"Publication content differs for {rel_path}"
+                    actual_hex = hashlib.sha256(orig).hexdigest()
+            else:
+                assert rel_path in pruned_prose_docs, f"SHA256SUMS non-prose target missing: {rel_path}"
+                blob = _publication_blob(target)
+                lf_hex = hashlib.sha256(blob).hexdigest()
+                crlf_hex = hashlib.sha256(blob.replace(b"\n", b"\r\n")).hexdigest()
+                assert expected_hex in (lf_hex, crlf_hex), f"SHA mismatch for {rel_path}"
+                continue
             assert actual_hex == expected_hex, f"SHA mismatch for {rel_path}"

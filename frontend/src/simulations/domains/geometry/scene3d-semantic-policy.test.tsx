@@ -37,6 +37,7 @@ import {
 } from "./scene3d-view";
 import { veKhongGian } from "./scene3d-chart";
 import { AxoWorkspaceV62 } from "../../../components/SimulationWorkspace";
+import { angleConstructionsAt } from "./scene3d-angle-construction";
 import {
   SEMANTIC_ROLE_SPECS,
   buildContractReferenceGroup,
@@ -49,10 +50,14 @@ import {
   compactPlaneAnchorPoints,
   computeStepHighlightTargets,
   formatCycleNotation,
+  isCertifiedGivenSceneObject,
   modulateSemanticColor,
   pedagogicalStepList,
   planeSolidEdgeIntersections,
+  resolveAdaptivePlaneVisualization,
+  resolveCertifiedRightAngleMarkers,
   resolvePlaneSectionVisibility,
+  resolveVerifiedAngleArcs,
   shouldShowSphereReferenceEquator,
   ungroundedFreePointIdsAt,
 } from "./scene3d-semantic-policy";
@@ -1463,5 +1468,79 @@ describe("Unified Visual, Pedagogical & Interaction Repair (§2–§5, §7)", ()
 
     const cylSecSteps = pedagogicalStepList(withSubEntities(veKhongGian(sampleById("tru-thiet-dien-tron").envelope.scene3d)));
     expect(cylSecSteps[cylSecSteps.length - 1].title).toBe("Dựng đường tròn thiết diện giao của hình trụ và (α)");
+  });
+
+  it("SVPR & C170 parity: origin='given', AUXILIARY_PLANE bounded patch, formation.steps angle timing & strict Section 0-2 arc gating", () => {
+    const auxScene = {
+      objects: [
+        { id: "A", label: "A", notation: "A", type: "point3", render: "point_marker", origin: "given", producer: null, depends: [], xyz: ["0", "0", "0"], source: { provenance: "GIVEN_OBJECT" } },
+        { id: "B", label: "B", notation: "B", type: "point3", render: "point_marker", origin: "given", producer: null, depends: [], xyz: ["2", "0", "0"], source: { provenance: "GIVEN_OBJECT" } },
+        { id: "C", label: "C", notation: "C", type: "point3", render: "point_marker", origin: "given", producer: null, depends: [], xyz: ["0", "2", "0"], source: { provenance: "GIVEN_OBJECT" } },
+        { id: "S", label: "S", notation: "S", type: "point3", render: "point_marker", origin: "given", producer: null, depends: [], xyz: ["0", "0", "2"], source: { provenance: "GIVEN_OBJECT" } },
+        { id: "ln_SB", label: "SB", type: "line3", render: "line", origin: "given", producer: null, depends: ["S", "B"], point: ["0", "0", "2"], direction: ["2", "0", "-2"] },
+        { id: "M", label: "M", notation: "M", type: "point3", render: "point_marker", origin: "derived", producer: "op.project_point_to_plane", depends: ["ln_SB", "pl_base"], xyz: ["1", "0", "0"] },
+        { id: "seg_AM", label: "AM", type: "segment3", render: "segment", origin: "derived", producer: "angle_witness", depends: ["A", "M"], endpoint_ids: ["A", "M"], point_a: ["0", "0", "0"], point_b: ["1", "0", "0"], perpendicular_witness: { certificate: "exact", status: "PROVEN", can_present_as_proven: true, from: "B", foot_id: "M", foot: ["1", "0", "0"], on: "pl_base", marker: { u: ["1", "0", "0"], v: ["0", "1", "0"] } } },
+        { id: "pl_base", label: "(ABC)", type: "plane3", render: "surface", origin: "given", producer: null, depends: [], point: ["0", "0", "0"], normal: ["0", "0", "1"] },
+        { id: "pl_aux", label: "(SAM)", type: "plane3", render: "surface", origin: "derived", producer: "perp_face_altitude_witness", surface_role: "AUXILIARY_PLANE", polygon: [["0", "0", "0"], ["0", "0", "2"], ["1", "0", "0"]], point: ["0", "0", "0"], normal: ["0", "1", "0"], depends: ["S", "A", "M"] },
+        {
+          id: "kq_1",
+          label: "Kết quả",
+          type: "quantity",
+          render: "readout",
+          origin: "derived",
+          producer: "goal.angle_line_plane",
+          depends: ["ln_SB", "pl_base"],
+          angle_construction: {
+            schema: "angle-construction/1",
+            relation: "line_plane",
+            angle_domain: "[0°, 90°]",
+            vertex: ["2", "0", "0"],
+            vertex_id: "B",
+            arms: [
+              { to: ["0", "0", "2"], to_id: "S" },
+              { to: ["0", "0", "0"], to_id: "A" },
+            ],
+            perpendicular: {
+              from: ["0", "0", "2"],
+              foot: ["0", "0", "0"],
+              on: "pl_base",
+              u: ["1", "0", "0"],
+              v: ["0", "0", "1"],
+            },
+          },
+        },
+      ],
+      events: [
+        { step_index: 0, action: "INIT", object: "A", objects: ["A", "B", "C", "pl_base"], depends: [], explanation: "Base" },
+        { step_index: 1, action: "CREATE", object: "S", objects: ["S", "ln_SB", "M", "seg_AM", "pl_aux"], depends: ["A", "B"], explanation: "Aux" },
+        { step_index: 2, action: "HIGHLIGHT", object: "A", objects: ["B", "S", "A"], depends: ["ln_SB", "pl_base"], explanation: "Angle" },
+      ],
+      free_objects: [],
+      formation: {
+        steps: [
+          { step_index: 0, step_id: "s0", created_ids: ["A", "B", "C", "pl_base"], visible_ids: ["A", "B", "C", "pl_base"], readout_ids: [], presentation_role: "CONSTRUCTION" },
+          { step_index: 1, step_id: "s1", created_ids: ["S", "ln_SB", "M", "seg_AM", "pl_aux"], visible_ids: ["A", "B", "C", "S", "ln_SB", "M", "seg_AM", "pl_base", "pl_aux"], readout_ids: [], presentation_role: "CONSTRUCTION" },
+          { step_index: 2, step_id: "s2", created_ids: ["kq_1"], visible_ids: ["A", "B", "C", "S", "ln_SB", "M", "seg_AM", "pl_base", "pl_aux"], readout_ids: ["kq_1"], presentation_role: "OBSERVATION", semantic_kind: "FINAL_RESULT" },
+        ],
+      },
+    } as unknown as Scene3D;
+
+    expect(isCertifiedGivenSceneObject(auxScene, auxScene.objects[0])).toBe(true);
+    const auxObj = auxScene.objects.find((o) => o.id === "pl_aux")!;
+    expect(classifySceneObjectSemantics(auxScene, auxObj).role).toBe("AUXILIARY_CONSTRUCTION");
+    const adaptive = resolveAdaptivePlaneVisualization(auxScene, auxObj, auxScene.objects);
+    expect(adaptive.mode).toBe("MINIMAL_GEOMETRY");
+    expect(adaptive.reason).toBe("bounded_auxiliary_plane");
+    expect(adaptive.patchVertices).toHaveLength(3);
+
+    // Strict Section 0-2 gating: angle constructions & arcs stay hidden on step 0/1 until observation step 2
+    expect(angleConstructionsAt(auxScene, 1, new Set(auxScene.objects.map((o) => o.id)))).toHaveLength(0);
+    expect(resolveVerifiedAngleArcs(auxScene, auxScene.objects, { stepIndex: 1 })).toHaveLength(0);
+    expect(angleConstructionsAt(auxScene, 2, new Set(auxScene.objects.map((o) => o.id))).length).toBeGreaterThanOrEqual(1);
+
+    // C168/C169 backward compatibility on legacy sample without new optional fields
+    const legacy = sceneOf(SAMPLES[0]!.id);
+    expect(() => resolveCertifiedRightAngleMarkers(legacy, legacy.objects, { stepIndex: 0 })).not.toThrow();
+    expect(() => resolveVerifiedAngleArcs(legacy, legacy.objects, { stepIndex: 0 })).not.toThrow();
   });
 });

@@ -1348,7 +1348,11 @@ app.add_middleware(_StreamingBodyLimitAndDocsGateMiddleware)
 # 169 — 2026-12-13 (system-finalization, Candidate 169): topological construction dependency ordering & causal
 #       point ranking for inscribed/circumscribed sphere witnesses, lossless projection/Metric optimization, portable
 #       runtime path consolidation, and hygiene/CI hardening; rows `168:route-d*` MISS (`tests/test_cache_candidate_169_invalidation.py`).
-CACHE_VERSION = "169"
+# 170 — 2026-12-14 (system-finalization, Candidate 170): unified semantic visibility & 3D/2D parity (`AUXILIARY_PLANE`
+#       bounded dashed sheets, base right-angle & equal-segment tick marks, step-aware `min_step` witness gating,
+#       `_ensure_readout_deps_created` visual dep resolution, strict Section 0-2 conclusion-step arc gating, and
+#       corpus-wide SVPR invariants); rows `169:route-d*` MISS (`tests/test_cache_candidate_169_invalidation.py`).
+CACHE_VERSION = "170"
 
 #: Chế độ định tuyến Hybrid `/4` do máy chủ sở hữu (`local-native`, `0` gọi AI ngoài):
 #: - `local-only-scoped` (mặc định sản phẩm): local parser / lowering / normalizer v4 / `AxoV9`.

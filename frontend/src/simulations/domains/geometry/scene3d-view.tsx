@@ -1849,14 +1849,48 @@ export function doanNhuongCanh(
 ): Set<string> {
   const chu = new Map<string, string>();
   const khoiDich = new Map<string, string>();
+  const solidEdgePairsByPos = new Map<string, Set<string>>();
   for (const o of dung) {
     if (o.type !== "solid") continue;
     const kd = bienDoi(o.id);
     khoiDich.set(o.id, kd);
     for (const e of o.edge_ownership ?? []) chu.set(e.edge_id, kd);
+    let pairs = solidEdgePairsByPos.get(kd);
+    if (!pairs) {
+      pairs = new Set<string>();
+      solidEdgePairsByPos.set(kd, pairs);
+    }
+    for (const e of o.edge_ownership ?? []) {
+      const eps = e.endpoint_ids ?? [];
+      if (eps.length === 2 && eps[0] && eps[1]) {
+        const a = String(eps[0]);
+        const b = String(eps[1]);
+        pairs.add(a < b ? `${a}|${b}` : `${b}|${a}`);
+      }
+    }
+    const vids = o.vertex_ids ?? [];
+    for (const f of o.faces ?? []) {
+      for (let i = 0; i < f.length; i += 1) {
+        const va = vids[f[i]!];
+        const vb = vids[f[(i + 1) % f.length]!];
+        if (va && vb && va !== vb) {
+          pairs.add(va < vb ? `${va}|${vb}` : `${vb}|${va}`);
+        }
+      }
+    }
   }
   const ra = new Set(dung.filter((o) => o.type === "segment3" && o.boundary_edge_ids?.length
     && o.boundary_edge_ids.every((id) => chu.get(id) === bienDoi(o.id))).map((o) => o.id));
+  for (const o of dung) {
+    if (ra.has(o.id) || o.type !== "segment3" || o.origin !== "given") continue;
+    const eps = o.endpoint_ids?.length === 2 ? o.endpoint_ids : [];
+    if (eps.length === 2 && eps[0] && eps[1]) {
+      const pk = eps[0] < eps[1] ? `${eps[0]}|${eps[1]}` : `${eps[1]}|${eps[0]}`;
+      if (solidEdgePairsByPos.get(bienDoi(o.id))?.has(pk)) {
+        ra.add(o.id);
+      }
+    }
+  }
   for (const o of dung) {
     if (
       o.type === "polygon3"
@@ -2014,6 +2048,7 @@ export function buildObject3D(
   hoveredEdgeIds: ReadonlySet<string> = new Set(),
   boundedPlanePolygon?: Vec3[],
   visibleStepObjects?: readonly SceneObject[],
+  currentStep?: number,
 ): THREE.Object3D | null {
   // Bảo toàn màu ngữ nghĩa toán học khi hover, chọn đối tượng hoặc làm bối cảnh:
   // nhấn mạnh bằng độ dày nét, điều biến độ sáng cùng họ màu (|Δhue| < 1.5°) và giảm nhẹ độ đục cho bối cảnh.
@@ -2075,7 +2110,7 @@ export function buildObject3D(
     // `depthWrite: false`.
     const nhom = new THREE.Group();
     const m = new THREE.MeshStandardMaterial({
-      color: o.origin === "free" ? net(MAU.free) : net(MAU.derived),
+      color: (o.origin === "free" || o.origin === "given") ? net(MAU.free) : net(MAU.derived),
     });
     const mesh = new THREE.Mesh(new THREE.SphereGeometry(BAN_KINH_NHIN, 16, 12), m);
     // Cỡ THẬT theo px màn hình đặt mỗi khung (`datCoDauDinh`, w11).
@@ -2299,7 +2334,13 @@ export function buildObject3D(
     // Ký hiệu góc vuông (perpendicular marker) CHỈ khi vật mang chứng chỉ vuông góc tường minh từ backend
     // (`perpendicular_witness` hoặc `annotation.witness`) với hai phương u, v thực sự vuông góc.
     const chungChi = o.perpendicular_witness ?? o.annotation?.witness;
-    if (chungChi?.foot && chungChi.marker?.u && chungChi.marker?.v
+    const chungChiVisible = !(
+      chungChi
+      && typeof chungChi.min_step === "number"
+      && currentStep !== undefined
+      && currentStep < chungChi.min_step
+    );
+    if (chungChiVisible && chungChi?.foot && chungChi.marker?.u && chungChi.marker?.v
         && nhanChungDoanHopLe(chungChi, [a.x, a.y, a.z], [b.x, b.y, b.z])) {
       const footVec = toVec3(chungChi.foot);
       const segMid: [number, number, number] = [
@@ -2484,8 +2525,14 @@ export function buildObject3D(
     const diemMp = toVec3(o.point);
     const phapTuyen = toVec3(o.normal);
     if (Math.hypot(...phapTuyen) <= 1e-9) return null;
-    const daGiacNghienCuu =
-      boundedPlanePolygon && boundedPlanePolygon.length >= 3
+    const isAuxBoundedPlane =
+      o.type === "plane3"
+      && o.surface_role === "AUXILIARY_PLANE"
+      && Array.isArray(o.polygon)
+      && o.polygon.length >= 3;
+    const daGiacNghienCuu = isAuxBoundedPlane
+      ? o.polygon!.map(toVec3)
+      : boundedPlanePolygon && boundedPlanePolygon.length >= 3
         ? boundedPlanePolygon
         : sceneContext && o.type === "plane3"
           ? (() => {
@@ -2493,31 +2540,41 @@ export function buildObject3D(
               return p.length >= 3 ? p : compactPlaneAnchorPoints(sceneContext, o, sceneContext.objects);
             })()
           : [];
-    const daGiac = daGiacNghienCuu.length >= 3 ? daGiacNghienCuu : daGiacMatPhang(diemMp, phapTuyen, diemNen);
-    const daGiacMoRong = daGiacNghienCuu.length >= 3 ? null : moRongDaGiacMatPhang(diemMp, phapTuyen, diemNen, daGiac);
+    const daGiac = isAuxBoundedPlane
+      ? daGiacNghienCuu
+      : daGiacNghienCuu.length >= 3
+        ? daGiacNghienCuu
+        : daGiacMatPhang(diemMp, phapTuyen, diemNen);
+    const daGiacMoRong = (isAuxBoundedPlane || daGiacNghienCuu.length >= 3)
+      ? null
+      : moRongDaGiacMatPhang(diemMp, phapTuyen, diemNen, daGiac);
     const laChonTrucTiepMp = noiBat === true || noiBat === "dich";
-    const planeStyle = sceneContext && o.type === "plane3"
+    const planeStyle = sceneContext && o.type === "plane3" && !isAuxBoundedPlane
       ? resolveStudiedPlaneVisualStyle(sceneContext, o, sceneContext.objects, laChonTrucTiepMp)
       : null;
     const planeOpacityFactor = planeStyle?.opacityScale ?? 1;
-    const continuousPlaneBorder = Boolean(planeStyle?.continuousPlaneBorder);
-    const mauMp = nen(planeStyle ? planeStyle.fillColor : MAU.surface);
-    const mauVienMp = net(planeStyle ? planeStyle.borderColor : MAU.planeOutline);
+    const continuousPlaneBorder = isAuxBoundedPlane ? false : Boolean(planeStyle?.continuousPlaneBorder);
+    const mauMp = nen(isAuxBoundedPlane ? MAU.line : (planeStyle ? planeStyle.fillColor : MAU.surface));
+    const mauVienMp = net(isAuxBoundedPlane ? MAU.line : (planeStyle ? planeStyle.borderColor : MAU.planeOutline));
     const laMatPhangDocLap = !coThietDienDong;
-    const doDucTamMp = (laChonTrucTiepMp
-      ? DO_DUC.selectedPlane
-      : interactionMode === "hover"
-        ? 0.105
-        : laMatPhangDocLap
-          ? DO_DUC.standalonePlane
-          : DO_DUC.plane) * planeOpacityFactor;
-    const doDucVienMp = (laChonTrucTiepMp
-      ? DO_DUC.selectedPlaneEdge
-      : interactionMode === "hover"
-        ? 0.90
-        : laMatPhangDocLap
-          ? DO_DUC.standalonePlaneEdge
-          : DO_DUC.planeEdge) * (laChonTrucTiepMp ? 1 : Math.min(1, planeOpacityFactor + 0.12));
+    const doDucTamMp = isAuxBoundedPlane
+      ? (laChonTrucTiepMp ? 0.24 : interactionMode === "hover" ? 0.18 : 0.14)
+      : (laChonTrucTiepMp
+        ? DO_DUC.selectedPlane
+        : interactionMode === "hover"
+          ? 0.105
+          : laMatPhangDocLap
+            ? DO_DUC.standalonePlane
+            : DO_DUC.plane) * planeOpacityFactor;
+    const doDucVienMp = isAuxBoundedPlane
+      ? (laChonTrucTiepMp ? 0.92 : interactionMode === "hover" ? 0.85 : 0.72)
+      : (laChonTrucTiepMp
+        ? DO_DUC.selectedPlaneEdge
+        : interactionMode === "hover"
+          ? 0.90
+          : laMatPhangDocLap
+            ? DO_DUC.standalonePlaneEdge
+            : DO_DUC.planeEdge) * (laChonTrucTiepMp ? 1 : Math.min(1, planeOpacityFactor + 0.12));
     const coNetDut = (beDayNet(diemNen, 1) / SECTION_STROKE_RATIO) * NET_DUT_TI_LE;
     const ganVienMatPhang = (target: THREE.Mesh, daGiacVien: Vec3[]) => {
       const ptsVien = daGiacVien.map((p) => new THREE.Vector3(...p));
@@ -2612,6 +2669,16 @@ export function buildObject3D(
       if (!sceneContext || o.type !== "plane3") return planeObj;
       const mpW = resolvePlanePerpendicularLineWitness(sceneContext, o, visibleStepObjects);
       if (!mpW) return planeObj;
+      const segPoolPerp = visibleStepObjects ?? sceneContext.objects;
+      const hasSegmentPerpAtSameFoot = segPoolPerp.some((segObj) => {
+        if (segObj.type !== "segment3") return false;
+        const sw = segObj.perpendicular_witness ?? segObj.annotation?.witness;
+        if (!sw?.foot) return false;
+        if (typeof sw.min_step === "number" && currentStep !== undefined && currentStep < sw.min_step) return false;
+        const sf = toVec3(sw.foot);
+        return Math.hypot(sf[0] - mpW.foot[0], sf[1] - mpW.foot[1], sf[2] - mpW.foot[2]) <= 1e-3;
+      });
+      if (hasSegmentPerpAtSameFoot) return planeObj;
       const [fx, fy, fz] = mpW.foot;
       const mpStepSegs = doanDaVe(visibleStepObjects ?? sceneContext.objects);
       const mpAlignedU = huongChanTheoDoanDaVe(mpW.foot, mpW.uUnit, mpW.vUnit, diemNen, mpStepSegs);
@@ -2673,7 +2740,11 @@ export function buildObject3D(
         const m = new THREE.MeshBasicMaterial({
           color: mauMp,
           transparent: true,
-          opacity: coMoRong ? 0 : (laChonTrucTiepMp ? DO_DUC.selectedPlaneCore : (laMatPhangDocLap ? DO_DUC.standalonePlane : DO_DUC.planeCore) * planeOpacityFactor),
+          opacity: coMoRong
+            ? 0
+            : isAuxBoundedPlane
+              ? doDucTamMp
+              : (laChonTrucTiepMp ? DO_DUC.selectedPlaneCore : (laMatPhangDocLap ? DO_DUC.standalonePlane : DO_DUC.planeCore) * planeOpacityFactor),
           forceSinglePass: true,
           colorWrite: !coMoRong,
           side: THREE.DoubleSide,
@@ -11233,8 +11304,9 @@ export function Scene3DWorkspace({
         scene,
         defaultEdgeColors,
         undefined,
-        daGiacNghienCuu,
+        daGiacNghienCuu.length >= 3 ? daGiacNghienCuu : undefined,
         seDung,
+        buoc,
       );
       if (!obj) return null;
       const stepRole: "new" | "dep" | undefined = stepHighlightTargets.newIds.has(o.id)
@@ -11802,21 +11874,51 @@ export function Scene3DWorkspace({
             }
           });
         }
-        const certRightMarkers = resolveCertifiedRightAngleMarkers(scene, seDung);
+        const renderedPerpMarkers: { foot: Vec3; u: Vec3; v: Vec3 }[] = [...existingInlinePerps];
+        const isDuplicatePerpMarker = (foot: Vec3, uRaw: Vec3, vRaw: Vec3): boolean => {
+          const nu = Math.hypot(uRaw[0], uRaw[1], uRaw[2]);
+          const nv = Math.hypot(vRaw[0], vRaw[1], vRaw[2]);
+          if (!(nu > 1e-6 && nv > 1e-6)) return true;
+          const u1: Vec3 = [uRaw[0] / nu, uRaw[1] / nu, uRaw[2] / nu];
+          const v1: Vec3 = [vRaw[0] / nv, vRaw[1] / nv, vRaw[2] / nv];
+          const c1x = u1[1] * v1[2] - u1[2] * v1[1];
+          const c1y = u1[2] * v1[0] - u1[0] * v1[2];
+          const c1z = u1[0] * v1[1] - u1[1] * v1[0];
+          const c1Len = Math.hypot(c1x, c1y, c1z);
+          return renderedPerpMarkers.some((ex) => {
+            if (Math.hypot(ex.foot[0] - foot[0], ex.foot[1] - foot[1], ex.foot[2] - foot[2]) > 1e-3) {
+              return false;
+            }
+            const neu = Math.hypot(ex.u[0], ex.u[1], ex.u[2]);
+            const nev = Math.hypot(ex.v[0], ex.v[1], ex.v[2]);
+            if (neu > 1e-6 && nev > 1e-6) {
+              const exu: Vec3 = [ex.u[0] / neu, ex.u[1] / neu, ex.u[2] / neu];
+              const exv: Vec3 = [ex.v[0] / nev, ex.v[1] / nev, ex.v[2] / nev];
+              const uu = Math.abs(exu[0] * u1[0] + exu[1] * u1[1] + exu[2] * u1[2]);
+              const vv = Math.abs(exv[0] * v1[0] + exv[1] * v1[1] + exv[2] * v1[2]);
+              const uv = Math.abs(exu[0] * v1[0] + exu[1] * v1[1] + exu[2] * v1[2]);
+              const vu = Math.abs(exv[0] * u1[0] + exv[1] * u1[1] + exv[2] * u1[2]);
+              if ((uu > 0.995 && vv > 0.995) || (uv > 0.995 && vu > 0.995)) return true;
+              if (c1Len > 1e-6) {
+                const c2x = exu[1] * exv[2] - exu[2] * exv[1];
+                const c2y = exu[2] * exv[0] - exu[0] * exv[2];
+                const c2z = exu[0] * exv[1] - exu[1] * exv[0];
+                const c2Len = Math.hypot(c2x, c2y, c2z);
+                if (c2Len > 1e-6 && Math.abs((c1x * c2x + c1y * c2y + c1z * c2z) / (c1Len * c2Len)) > 0.98) {
+                  return true;
+                }
+              }
+            }
+            return false;
+          });
+        };
+        const certRightMarkers = resolveCertifiedRightAngleMarkers(scene, seDung, { stepIndex: buoc });
         for (const m of certRightMarkers) {
           if (m.footId) addObjAndDepsToOverlay(m.footId);
           const certSrcId = m.id.split(":")[1];
           if (certSrcId) addObjAndDepsToOverlay(certSrcId);
-          const alreadyHasInlineAtFoot = existingInlinePerps.some((ex) => {
-            if (Math.hypot(ex.foot[0] - m.foot[0], ex.foot[1] - m.foot[1], ex.foot[2] - m.foot[2]) > 1e-3) {
-              return false;
-            }
-            const shareU =
-              Math.abs(ex.u[0] * m.rayU[0] + ex.u[1] * m.rayU[1] + ex.u[2] * m.rayU[2]) > 0.995
-              || Math.abs(ex.v[0] * m.rayU[0] + ex.v[1] * m.rayU[1] + ex.v[2] * m.rayU[2]) > 0.995;
-            return shareU;
-          });
-          if (alreadyHasInlineAtFoot) continue;
+          if (isDuplicatePerpMarker(m.foot, m.rayU, m.rayV)) continue;
+          renderedPerpMarkers.push({ foot: m.foot, u: m.rayU, v: m.rayV });
           const certLine = dauGocVuong(m.foot, m.rayU, m.rayV, sCert, maxWorldCert, m.color);
           const certMat = certLine.material as THREE.LineBasicMaterial;
           certMat.depthTest = false;
@@ -11830,6 +11932,88 @@ export function Scene3DWorkspace({
             datViTriTrinhBay(certLine, visualTransformOf(structTuongTac, scene, m.footId));
           }
           pushOverlay(certLine);
+        }
+        if (rightAnglesShown && Array.isArray(scene.base_right_angles)) {
+          const seDungIds = new Set(seDung.map((x) => x.id));
+          for (const bra of scene.base_right_angles) {
+            if (bra.step_index > buoc || !seDungIds.has(bra.vertex_id)) continue;
+            const atV = toVec3(bra.at);
+            const uRaw = toVec3(bra.u);
+            const vRaw = toVec3(bra.v);
+            const nu = Math.hypot(uRaw[0], uRaw[1], uRaw[2]);
+            const nv = Math.hypot(vRaw[0], vRaw[1], vRaw[2]);
+            if (!(nu > 1e-6 && nv > 1e-6)) continue;
+            const uN: Vec3 = [uRaw[0] / nu, uRaw[1] / nu, uRaw[2] / nu];
+            const vN: Vec3 = [vRaw[0] / nv, vRaw[1] / nv, vRaw[2] / nv];
+            if (isDuplicatePerpMarker(atV, uN, vN)) continue;
+            renderedPerpMarkers.push({ foot: atV, u: uN, v: vN });
+            const braLine = dauGocVuong(atV, uN, vN, sCert * 0.92, maxWorldCert, MAU.canh);
+            const braMat = braLine.material as THREE.LineBasicMaterial;
+            braMat.depthTest = false;
+            braMat.opacity = 0.85;
+            braLine.renderOrder = 10;
+            braLine.name = `base_right_angle:${bra.vertex_id}:${bra.arm1_id}:${bra.arm2_id}`;
+            braLine.userData.perpMarker = true;
+            braLine.userData.voHan = true;
+            braLine.raycast = () => {};
+            datViTriTrinhBay(braLine, visualTransformOf(structTuongTac, scene, bra.vertex_id));
+            pushOverlay(braLine);
+          }
+        }
+        if (Array.isArray(scene.equal_segment_marks)) {
+          const seDungIds = new Set(seDung.map((x) => x.id));
+          for (const esm of scene.equal_segment_marks) {
+            if (esm.step_index > buoc || !seDungIds.has(esm.midpoint_id)) continue;
+            const pA = toVec3(esm.point_a);
+            const pM = toVec3(esm.midpoint);
+            const pB = toVec3(esm.point_b);
+            const dx = pB[0] - pA[0], dy = pB[1] - pA[1], dz = pB[2] - pA[2];
+            const dLen = Math.hypot(dx, dy, dz);
+            if (!(dLen > 1e-6)) continue;
+            const ux = dx / dLen, uy = dy / dLen, uz = dz / dLen;
+            const refAxis: Vec3 = Math.abs(uz) < 0.9 ? [0, 0, 1] : [1, 0, 0];
+            let px = uy * refAxis[2] - uz * refAxis[1];
+            let py = uz * refAxis[0] - ux * refAxis[2];
+            let pz = ux * refAxis[1] - uy * refAxis[0];
+            const pLen = Math.hypot(px, py, pz);
+            if (!(pLen > 1e-6)) continue;
+            px /= pLen; py /= pLen; pz /= pLen;
+            const tickCount = Math.min(3, Math.max(1, Math.round(esm.tick_count || 1)));
+            const halfLen = sCert * 0.35;
+            const spacing = sCert * 0.24;
+            const tickGrp = new THREE.Group();
+            tickGrp.name = `equal_tick:${esm.midpoint_id}`;
+            tickGrp.userData.voHan = true;
+            const tickMat = new THREE.LineBasicMaterial({
+              color: MAU.canh,
+              transparent: true,
+              opacity: 0.9,
+              depthTest: false,
+              depthWrite: false,
+            });
+            for (const halfMid of [
+              [(pA[0] + pM[0]) * 0.5, (pA[1] + pM[1]) * 0.5, (pA[2] + pM[2]) * 0.5] as Vec3,
+              [(pM[0] + pB[0]) * 0.5, (pM[1] + pB[1]) * 0.5, (pM[2] + pB[2]) * 0.5] as Vec3,
+            ]) {
+              for (let ti = 0; ti < tickCount; ti += 1) {
+                const offset = (ti - (tickCount - 1) * 0.5) * spacing;
+                const cx = halfMid[0] + ux * offset;
+                const cy = halfMid[1] + uy * offset;
+                const cz = halfMid[2] + uz * offset;
+                const tickGeo = new THREE.BufferGeometry().setFromPoints([
+                  new THREE.Vector3(cx - px * halfLen, cy - py * halfLen, cz - pz * halfLen),
+                  new THREE.Vector3(cx + px * halfLen, cy + py * halfLen, cz + pz * halfLen),
+                ]);
+                const tickLine = new THREE.Line(tickGeo, tickMat);
+                tickLine.renderOrder = 10;
+                tickLine.userData.voHan = true;
+                tickLine.raycast = () => {};
+                tickGrp.add(tickLine);
+              }
+            }
+            datViTriTrinhBay(tickGrp, visualTransformOf(structTuongTac, scene, esm.midpoint_id));
+            pushOverlay(tickGrp);
+          }
         }
         if (rightAnglesShown) {
           const verifiedArcs = resolveVerifiedAngleArcs(scene, seDung, { stepIndex: buoc });

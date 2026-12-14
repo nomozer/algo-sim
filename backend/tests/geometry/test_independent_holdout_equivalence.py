@@ -359,7 +359,13 @@ def test_h1_corpus_integrity_receipt_honest_pre_corpus_and_sealing_guards(tmp_pa
     handoff_dst = fake_repo / "docs" / "evaluation" / "geometry" / "runs" / "hybrid-independent-h1"
     handoff_dst.mkdir(parents=True, exist_ok=True)
     handoff_src = REPO / "docs" / "evaluation" / "geometry" / "runs" / "hybrid-independent-h1" / "H1_AUTHORING_HANDOFF.md"
-    (handoff_dst / "H1_AUTHORING_HANDOFF.md").write_bytes(handoff_src.read_bytes())
+    if handoff_src.is_file():
+        handoff_bytes = handoff_src.read_bytes()
+    else:
+        handoff_bytes = subprocess.check_output(
+            ["git", "-C", str(REPO), "show", "2e47e7c2be7e93b49b469e55034ca7752e672c7a:docs/evaluation/geometry/runs/hybrid-independent-h1/H1_AUTHORING_HANDOFF.md"]
+        )
+    (handoff_dst / "H1_AUTHORING_HANDOFF.md").write_bytes(handoff_bytes)
 
     copied_cases = [dict(c) for c in cases]
     copied_cases[0] = {

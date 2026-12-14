@@ -50,6 +50,7 @@ _UNSUPPORTED_REFUSAL_CODES = frozenset({
 _NON_EDITABLE_REFUSAL_CODES = frozenset({
     "INITIAL_STEP_NOT_EDITABLE",
     "READOUT_STEP_NOT_EDITABLE",
+    "PRESENTATION_SCAFFOLD_NOT_EDITABLE",
 })
 
 _ALLOWED_DIRECT_EDIT_ROLES = AUTHORIZED_TRAINING_ROLES
@@ -310,15 +311,50 @@ def inspect_step_editability(ctx: ConstructionEditContext, step_id: str) -> Step
             learner_text=ltext,
         )
 
+    if all(
+        t not in ctx.proof_graph.objects
+        and (
+            (by_id[t].get("source") or {}).get("provenance") == "PRESENTATION_PERP_WITNESS"
+            or by_id[t].get("producer") in ("perp_face_altitude_witness", "sphere_foundation_great_circle")
+        )
+        for t in non_qty
+    ):
+        return StepEditabilityInfo(
+            step_id=step_id,
+            step_index=sidx,
+            editable=False,
+            reason_code="PRESENTATION_SCAFFOLD_NOT_EDITABLE",
+            target_ids=tuple(non_qty),
+            object_types=otypes,
+            proof_node_ids=pnodes,
+            producing_operations=prod_ops,
+            is_pending_premise=is_pending,
+            display_labels=dlabels,
+            learner_text=ltext,
+        )
+
+    editable_targets = [t for t in non_qty if by_id[t].get("origin") != "given"] or non_qty
+    editable_objs = [by_id[t] for t in editable_targets]
+    editable_pnodes = tuple(
+        str((o.get("source") or {}).get("proof_node_id") or "")
+        for o in editable_objs
+        if (o.get("source") or {}).get("proof_node_id")
+    ) or pnodes
+    editable_ops = tuple(
+        str(o.get("producer") or (o.get("source") or {}).get("producing_operation_id") or "")
+        for o in editable_objs
+        if (o.get("producer") or (o.get("source") or {}).get("producing_operation_id"))
+    ) or prod_ops
+
     return StepEditabilityInfo(
         step_id=step_id,
         step_index=sidx,
         editable=True,
         reason_code="EDITABLE",
-        target_ids=tuple(non_qty),
-        object_types=tuple(str(by_id[t].get("type") or "") for t in non_qty),
-        proof_node_ids=pnodes,
-        producing_operations=prod_ops,
+        target_ids=tuple(editable_targets),
+        object_types=tuple(str(o.get("type") or "") for o in editable_objs),
+        proof_node_ids=editable_pnodes,
+        producing_operations=editable_ops,
         is_pending_premise=is_pending,
         display_labels=dlabels,
         learner_text=ltext,

@@ -2,8 +2,11 @@
 """Session 2 Quality Closure regression tests (Phases B & C; expanded across D/E/F)."""
 from __future__ import annotations
 
+import json
 import os
+import sys
 from fractions import Fraction
+from pathlib import Path
 
 import pytest
 
@@ -1241,4 +1244,204 @@ def test_selective_research_handcrafted_ranking_and_quality_evaluator() -> None:
     bad_pg = dc_replace(pg, nodes=(*pg.nodes, unused_node), objects={**pg.objects, "pt_unused_sel": extra_obj})
     red = cq.evaluate_mathematical_redundancy(bad_pg, fr.chart_metric, gs)
     assert red["raw_unused_node_count"] >= 1
+
+
+def _assert_svpr_finalization_scene_invariants(scene3d: dict, frame: InitialGeometryFrame, *, case_id: str = "") -> None:
+    """Assert corpus-wide structural/lifecycle/symbol invariants with zero hardcoded case/vertex IDs."""
+    objs = list(scene3d.get("objects") or ())
+    steps = list((scene3d.get("formation") or {}).get("steps") or ())
+    events = list(scene3d.get("events") or ())
+    by_id = {str(o["id"]): o for o in objs if isinstance(o, dict) and o.get("id")}
+    last_step_idx = max(len(steps) - 1, 0)
+
+    # 1. Edge ownership & boundary_edge_ids on polyhedron solids and given solid edges
+    solid_edge_pairs: set[frozenset[str]] = set()
+    for o in objs:
+        if o.get("type") == "solid":
+            eo = o.get("edge_ownership") or ()
+            assert len(eo) >= 4, f"{case_id}: solid {o.get('id')} missing edge_ownership"
+            for rec in eo:
+                eps = rec.get("endpoint_ids") or ()
+                if len(eps) == 2:
+                    solid_edge_pairs.add(frozenset((str(eps[0]), str(eps[1]))))
+    for o in objs:
+        if o.get("type") == "segment3" and o.get("origin") == "given":
+            eps = o.get("endpoint_ids") or ()
+            if len(eps) == 2 and frozenset((str(eps[0]), str(eps[1]))) in solid_edge_pairs:
+                assert o.get("boundary_edge_ids"), f"{case_id}: given edge {o.get('id')} missing boundary_edge_ids"
+
+    # 2. No bis_* / mp_tt_* or solid-face plane misclassified as CUTTING_PLANE / cutting_plane
+    for o in objs:
+        if o.get("type") != "plane3":
+            continue
+        oid = str(o.get("id") or "")
+        if oid.startswith(("bis_", "mp_tt_")) or o.get("coincides_with_solid_face") is True:
+            assert o.get("surface_role") != "CUTTING_PLANE", f"{case_id}: {oid} falsely stamped CUTTING_PLANE"
+            assert o.get("visual_role") != "cutting_plane", f"{case_id}: {oid} falsely classified visual_role=cutting_plane"
+
+    # 3. FINAL_RESULT event object must reference a quantity object
+    for ev in events:
+        if ev.get("semantic_kind") == "FINAL_RESULT":
+            ev_obj = str(ev.get("object") or "")
+            assert by_id.get(ev_obj, {}).get("type") == "quantity", (
+                f"{case_id}: FINAL_RESULT event object {ev_obj!r} is not a quantity"
+            )
+
+    # 4. Dynamic perpendicular_witness min_step bounds
+    for o in objs:
+        pw = o.get("perpendicular_witness")
+        if isinstance(pw, dict) and "min_step" in pw:
+            ms = pw["min_step"]
+            assert isinstance(ms, int) and 0 <= ms <= last_step_idx, (
+                f"{case_id}: invalid min_step={ms} on {o.get('id')} (last_step={last_step_idx})"
+            )
+
+    # 5. Bounded AUXILIARY_PLANE exact polygon & active retention
+    for o in objs:
+        if o.get("type") == "plane3" and o.get("surface_role") == "AUXILIARY_PLANE":
+            poly = o.get("polygon") or ()
+            assert len(poly) >= 3, f"{case_id}: AUXILIARY_PLANE {o.get('id')} has <3 polygon vertices"
+            for pt in poly:
+                assert len(pt) == 3 and all(Fraction(str(c)) is not None for c in pt)
+            oid = str(o.get("id") or "")
+            active_in_steps = [i for i, st in enumerate(steps) if oid in (st.get("visible_ids") or ())]
+            assert active_in_steps, f"{case_id}: AUXILIARY_PLANE {oid} never visible in steps"
+
+    # 6. Exact Gram orthogonality on base_right_angles & exact midpoint invariant on equal_segment_marks
+    for bra in scene3d.get("base_right_angles") or ():
+        u = E.Vec3(*(Fraction(str(c)) for c in bra["u"]))
+        v = E.Vec3(*(Fraction(str(c)) for c in bra["v"]))
+        assert not u.is_zero() and not v.is_zero()
+        assert frame.chart_metric.dot(u, v) == 0, f"{case_id}: non-orthogonal base_right_angle {bra}"
+        assert 0 <= int(bra["step_index"]) <= last_step_idx
+
+    for esm in scene3d.get("equal_segment_marks") or ():
+        pa = E.Vec3(*(Fraction(str(c)) for c in esm["point_a"]))
+        pm = E.Vec3(*(Fraction(str(c)) for c in esm["midpoint"]))
+        pb = E.Vec3(*(Fraction(str(c)) for c in esm["point_b"]))
+        assert 2 * pm.x == pa.x + pb.x and 2 * pm.y == pa.y + pb.y and 2 * pm.z == pa.z + pb.z, (
+            f"{case_id}: invalid midpoint invariant on {esm}"
+        )
+        assert 1 <= int(esm["tick_count"]) <= 3
+        assert 0 <= int(esm["step_index"]) <= last_step_idx
+
+
+def test_corpus_wide_svpr_finalization_invariants_across_pooled_positive_cases() -> None:
+    """Verify topology, lifecycle, symbol & readout invariants across all pooled positive corpus cases + multi-method plans."""
+    from app.simulation.construction.presentation_adapter import compile_multiplan_scene3d_bundle
+
+    repo_root = Path(__file__).resolve().parents[3]
+    scripts_dir = repo_root / "backend" / "scripts"
+    runs_dir = repo_root / "docs" / "evaluation" / "geometry" / "runs"
+    cinsl_dir = runs_dir / "construction-intelligence-neuro-symbolic-learning" / "tools"
+    srfra_dir = runs_dir / "scientific-research-freeze-reproducibility-audit" / "tools"
+    if not (scripts_dir.is_dir() and cinsl_dir.is_dir() and srfra_dir.is_dir()):
+        pytest.skip("Pooled corpus scripts/tools unavailable")
+
+    for p in (str(scripts_dir), str(cinsl_dir), str(srfra_dir)):
+        if p not in sys.path:
+            sys.path.insert(0, p)
+
+    import audit_pooled_nondev_l4_and_negatives as pooled_audit  # type: ignore[import-not-found]
+    import cinsl_common as C  # type: ignore[import-not-found]
+    import srfra_common as S_MOD  # type: ignore[import-not-found]
+
+    pools = S_MOD.load_regression_pools()
+    all_rows: list[dict] = []
+    for name in ("Holdout150", "Fresh64", "Fresh38_planner"):
+        for r in pools[name]:
+            all_rows.append({**r, "cohort": name})
+    for r in C.load_fresh56():
+        all_rows.append({**r, "cohort": "Fresh56"})
+    for r in C.load_prospective_75():
+        all_rows.append({**r, "cohort": "Prosp75"})
+    for path_x, ch_name in (
+        (C.CPPFV_IH_PATH, "CPPFV_IH"),
+        (C.SPCSC_IQ_PATH, "SPCSC_IQ"),
+        (C.GACLQ_EVAL_PATH, "GACLQ_EVAL"),
+    ):
+        raw = json.loads(path_x.read_text(encoding="utf-8"))
+        for sp in raw["cases"]:
+            cid, fr, gs, _meta = C.CPPFV.materialize_case(sp)
+            row = {"case_id": cid, "cohort": ch_name, "frame": fr, "goal_specs": gs}
+            if "expected_outcome" in sp:
+                row["expected_outcome"] = sp["expected_outcome"]
+            if "expected_positive" in sp:
+                row["expected_positive"] = sp["expected_positive"]
+            all_rows.append(row)
+
+    seen_ids: set[str] = set()
+    positives: list[dict] = []
+    for row in all_rows:
+        cid = str(row["case_id"])
+        if cid in seen_ids:
+            continue
+        seen_ids.add(cid)
+        if pooled_audit._classify_row_expectation(row, str(row["cohort"]))["expected_positive"]:
+            positives.append(row)
+
+    assert len(positives) == 370
+    planner = DynamicConstructionPlanner(mode="v2")
+    bd = SearchBudget(**C.CPPFV.BUDGET_COMMON, **OPTIMIZED_S2_SEARCH_FLAGS)
+    guide = C.CPPFV.guide_factory(C.CPPFV.REL98_PROFILE)()
+
+    checked = 0
+    for row in positives:
+        cid = str(row["case_id"])
+        fr = row["frame"]
+        pr = planner.plan(frame=fr, goal_specs=row["goal_specs"], budget=bd, policy_guide=guide)
+        if not pr.plans:
+            continue
+        mb = compile_multiplan_scene3d_bundle(fr, pr.plans)
+        for p_entry in mb["plans"]:
+            _assert_svpr_finalization_scene_invariants(p_entry["scene3d"], fr, case_id=f"{cid}#rank{p_entry['rank']}")
+        checked += 1
+    assert checked >= 365
+
+
+def test_svpr_finalization_vertex_renamed_and_multimethod_variants() -> None:
+    """Generalized structural checks across renamed vertices, equal ticks, bounded aux planes & base right angles."""
+    from app.simulation.construction.presentation_adapter import compile_multiplan_scene3d_bundle
+
+    variants = [
+        (
+            "V_PYR_DIST",
+            "Cho hình chóp K.UVWT có đáy UVWT là hình vuông cạnh 2a, KU vuông góc với (UVWT) và KU = 2a. "
+            "Tính khoảng cách từ U đến mặt phẳng (KWT).",
+        ),
+        (
+            "V_PRISM_3PERP",
+            "Cho lăng trụ đứng EFG.E'F'G' có đáy EFG vuông tại E, EF = a, EG = a√3, cạnh bên EE' = 2a. "
+            "Tính khoảng cách từ E đến mặt phẳng (E'FG).",
+        ),
+        (
+            "V_CUBE_MID_SEC",
+            "Cho hình lập phương PQRS.P'Q'R'S' cạnh 2a. Gọi I, J, K lần lượt là trung điểm của PQ, QR và RR'. "
+            "Xác định thiết diện của hình lập phương cắt bởi mặt phẳng (IJK).",
+        ),
+        (
+            "V_TRI_PYR_ANG_LP",
+            "Cho hình chóp P.XYZ có đáy XYZ là tam giác vuông cân tại Y với YX = YZ = a, PX vuông góc với (XYZ) và PX = a√3. "
+            "Tính góc giữa đường thẳng PZ và mặt phẳng (PXY).",
+        ),
+    ]
+    saw_aux_plane = False
+    saw_base_ra = False
+    saw_equal_ticks = False
+    for cid, prompt in variants:
+        br, res = _solve(prompt, cid, max_plans=3)
+        assert res.status == "GOAL_VERIFIED" and res.plans, (cid, res.status, res.failure_code)
+        mb = compile_multiplan_scene3d_bundle(br.frame, res.plans)
+        assert mb["plans_count"] >= 1
+        for p_entry in mb["plans"]:
+            sc = p_entry["scene3d"]
+            _assert_svpr_finalization_scene_invariants(sc, br.frame, case_id=f"{cid}#rank{p_entry['rank']}")
+            if any(o.get("surface_role") == "AUXILIARY_PLANE" for o in sc.get("objects") or ()):
+                saw_aux_plane = True
+            if sc.get("base_right_angles"):
+                saw_base_ra = True
+            if sc.get("equal_segment_marks"):
+                saw_equal_ticks = True
+    assert saw_aux_plane and saw_base_ra and saw_equal_ticks
+
 

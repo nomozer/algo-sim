@@ -76,11 +76,41 @@ export function angleConstructionShape(id: string, g: AngleConstruction): AngleC
   return ra;
 }
 
-/** Bước kết luận của từng đại lượng (sự kiện FINAL_RESULT / MEASURE) — phép dựng hiện từ bước đó, như nhân chứng. */
+/** Bước kết luận của từng đại lượng — ưu tiên `formation.steps`, fallback về `events`. */
 function buocKetLuan(scene: Scene3D): Map<string, number> {
   const ra = new Map<string, number>();
+  const qByGoal = new Map<string, string[]>();
+  const qtyIds = new Set<string>();
+  for (const o of scene.objects ?? []) {
+    if (o.type === "quantity") {
+      qtyIds.add(o.id);
+      if (o.source?.proof_node_id) {
+        const arr = qByGoal.get(o.source.proof_node_id) ?? [];
+        arr.push(o.id);
+        qByGoal.set(o.source.proof_node_id, arr);
+      }
+    }
+  }
+  const fSteps = scene.formation?.steps ?? [];
+  for (let idx = 0; idx < fSteps.length; idx += 1) {
+    const st = fSteps[idx];
+    if (!st) continue;
+    const sIdx = typeof st.step_index === "number" ? st.step_index : idx;
+    for (const rid of st.readout_ids ?? []) {
+      if (rid && !ra.has(rid)) ra.set(rid, sIdx);
+    }
+    for (const cid of st.created_ids ?? []) {
+      if (cid && qtyIds.has(cid) && !ra.has(cid)) ra.set(cid, sIdx);
+    }
+    const gid = st.angle_witness_meta?.goal_id;
+    if (gid) {
+      for (const qid of qByGoal.get(gid) ?? []) {
+        if (!ra.has(qid)) ra.set(qid, sIdx);
+      }
+    }
+  }
   for (const e of scene.events ?? []) {
-    if (e.object && (e.semantic_kind === "FINAL_RESULT" || e.action === "MEASURE") && !ra.has(e.object)) {
+    if (e.object && (e.semantic_kind === "FINAL_RESULT" || e.action === "MEASURE" || e.action === "READOUT") && !ra.has(e.object)) {
       ra.set(e.object, e.step_index);
     }
   }

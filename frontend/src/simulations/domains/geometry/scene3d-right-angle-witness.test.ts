@@ -11,7 +11,8 @@ import { describe, expect, it } from "vitest";
 import { geometrySampleById } from "../../../data/geometry-samples";
 import { type WitnessShown, annotationAnchor, projectionWitnessesAt, witnessesShown } from "./scene3d-annotations";
 import { type Scene3D, type Vec3, toVec3 } from "./scene3d-model";
-import { datCoGocVuong, doanDaVe, vatNhanChung } from "./scene3d-view";
+import { datCoGocVuong, doanDaVe, doanNhuongCanh, vatNhanChung } from "./scene3d-view";
+import { resolveCertifiedRightAngleMarkers } from "./scene3d-semantic-policy";
 import { nhanChungVuongGocHopLe } from "./scene3d-witness-gate";
 
 const canh = (id: string): Scene3D =>
@@ -243,5 +244,160 @@ describe("chấm chân không chồng lên một điểm có tên", () => {
 
   it("chân không trùng điểm có tên nào ⇒ chấm chân vẫn đánh dấu chân", () => {
     expect(chams(vatNhanChung(w, [], undefined, false, doanDaVe(s.objects), []))).toHaveLength(1);
+  });
+});
+
+describe("dedup góc vuông đồng phẳng vs vuông góc, min_step, và doanNhuongCanh cho given", () => {
+  const mkPt = (id: string, xyz: [string, string, string]): Scene3D["objects"][number] => ({
+    id, label: id, notation: id, type: "point3", render: "point_marker", origin: "given", producer: null, depends: [], xyz,
+  });
+
+  it("chỉ kích hoạt chứng chỉ đoạn có min_step đúng bước dựng và từ chối trước bước đó", () => {
+    const scene = {
+      objects: [
+        mkPt("A", ["0", "0", "0"]),
+        mkPt("B", ["1", "0", "0"]),
+        mkPt("C", ["0", "1", "0"]),
+        mkPt("S", ["0", "0", "2"]),
+        {
+          id: "seg_S_A",
+          type: "segment3",
+          render: "segment",
+          origin: "given",
+          producer: null,
+          depends: ["S", "A"],
+          endpoint_ids: ["S", "A"],
+          point_a: ["0", "0", "2"],
+          point_b: ["0", "0", "0"],
+          perpendicular_witness: {
+            certificate: "exact-gram-line-plane-orthogonality/1",
+            status: "PROVEN",
+            can_present_as_proven: true,
+            from: "S",
+            foot_id: "A",
+            foot: ["0", "0", "0"],
+            on: "base",
+            min_step: 2,
+            marker: { u: ["1", "0", "0"], v: ["0", "0", "1"] },
+          },
+        },
+      ],
+      events: [],
+      free_objects: [],
+    } as unknown as Scene3D;
+
+    expect(resolveCertifiedRightAngleMarkers(scene, scene.objects, { stepIndex: 1 })).toHaveLength(0);
+    const active = resolveCertifiedRightAngleMarkers(scene, scene.objects, { stepIndex: 2 });
+    expect(active).toHaveLength(1);
+    expect(active[0]!.footId).toBe("A");
+  });
+
+  it("gộp hai dấu đồng phẳng cùng chân nhưng giữ nguyên dấu ở mặt phẳng trực giao (cùng đỉnh)", () => {
+    const scene = {
+      objects: [
+        mkPt("A", ["0", "0", "0"]),
+        mkPt("B", ["1", "0", "0"]),
+        mkPt("D", ["0", "1", "0"]),
+        mkPt("S", ["0", "0", "2"]),
+        {
+          id: "seg_1",
+          type: "segment3",
+          render: "segment",
+          origin: "derived",
+          producer: "op.test",
+          depends: ["S", "A"],
+          endpoint_ids: ["S", "A"],
+          point_a: ["0", "0", "2"],
+          point_b: ["0", "0", "0"],
+          perpendicular_witness: {
+            certificate: "exact-gram-line-plane-orthogonality/1",
+            status: "PROVEN",
+            can_present_as_proven: true,
+            from: "S",
+            foot_id: "A",
+            foot: ["0", "0", "0"],
+            on: "ab",
+            marker: { u: ["1", "0", "0"], v: ["0", "0", "1"] },
+          },
+        },
+        {
+          id: "seg_2",
+          type: "segment3",
+          render: "segment",
+          origin: "derived",
+          producer: "op.test",
+          depends: ["S", "A"],
+          endpoint_ids: ["S", "A"],
+          point_a: ["0", "0", "2"],
+          point_b: ["0", "0", "0"],
+          perpendicular_witness: {
+            certificate: "exact-gram-line-plane-orthogonality/1",
+            status: "PROVEN",
+            can_present_as_proven: true,
+            from: "S",
+            foot_id: "A",
+            foot: ["0", "0", "0"],
+            on: "ab",
+            marker: { u: ["-1", "0", "0"], v: ["0", "0", "1"] },
+          },
+        },
+        {
+          id: "seg_base",
+          type: "segment3",
+          render: "segment",
+          origin: "given",
+          producer: null,
+          depends: ["A", "D"],
+          endpoint_ids: ["A", "D"],
+          point_a: ["0", "0", "0"],
+          point_b: ["0", "1", "0"],
+          perpendicular_witness: {
+            certificate: "exact-gram-line-plane-orthogonality/1",
+            status: "PROVEN",
+            can_present_as_proven: true,
+            from: "D",
+            foot_id: "A",
+            foot: ["0", "0", "0"],
+            on: "ab",
+            marker: { u: ["1", "0", "0"], v: ["0", "1", "0"] },
+          },
+        },
+      ],
+      events: [],
+      free_objects: [],
+    } as unknown as Scene3D;
+
+    const markers = resolveCertifiedRightAngleMarkers(scene, scene.objects);
+    expect(markers.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("doanNhuongCanh nhận biết cạnh khối origin='given' thiếu boundary_edge_ids theo vị trí và không nhường khi tách khối", () => {
+    const objs = [
+      {
+        id: "solid_main",
+        type: "solid",
+        render: "mesh",
+        origin: "given",
+        producer: null,
+        depends: ["A", "B", "C"],
+        vertex_ids: ["A", "B", "C"],
+        vertices: [["0", "0", "0"], ["1", "0", "0"], ["0", "1", "0"]],
+        faces: [[0, 1, 2]],
+      },
+      {
+        id: "edge_given_A_B",
+        type: "segment3",
+        render: "segment",
+        origin: "given",
+        producer: null,
+        depends: ["A", "B"],
+        endpoint_ids: ["A", "B"],
+        point_a: ["0", "0", "0"],
+        point_b: ["1", "0", "0"],
+      },
+    ] as unknown as Scene3D["objects"];
+
+    expect(doanNhuongCanh(objs, () => "same").has("edge_given_A_B")).toBe(true);
+    expect(doanNhuongCanh(objs, (id) => id).has("edge_given_A_B")).toBe(false);
   });
 });

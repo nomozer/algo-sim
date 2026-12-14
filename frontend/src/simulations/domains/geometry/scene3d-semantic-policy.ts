@@ -1834,6 +1834,17 @@ export function classifySceneObjectSemantics(
   }
 
   if (o.type === "plane3") {
+    if (o.surface_role === "AUXILIARY_PLANE") {
+      return {
+        role: "AUXILIARY_CONSTRUCTION",
+        epistemicStatus: isSelected || isHovered ? "explained_focus" : "auxiliary",
+        fillColor: S.colors.line,
+        strokeColor: modulateSemanticColor(S.colors.line, interactionState),
+        fillOpacity: isSelected ? 0.24 : isHovered ? 0.18 : 0.14,
+        prominenceTier: 3,
+        isAuxiliaryExplanatorySurface: true,
+      };
+    }
     const isAux = roles.includes("CONSTRUCT_AUXILIARY_GEOMETRY") && !groups.includes("target");
     return {
       role: "GEOMETRIC_PLANE",
@@ -1894,7 +1905,13 @@ export function classifySceneObjectSemantics(
 
   if (
     o.type === "segment3"
-    && (roles.includes("CONSTRUCT_LATERAL_BOUNDARY") || Boolean(o.boundary_edge_ids?.length))
+    && (
+      roles.includes("CONSTRUCT_LATERAL_BOUNDARY")
+      || roles.includes("CONSTRUCT_BASE")
+      || roles.includes("CONSTRUCT_TRANSLATED_FACE")
+      || Boolean(o.boundary_edge_ids?.length)
+      || (o.origin === "given" && (groups.includes("edge") || groups.includes("given")))
+    )
   ) {
     const endpointIds = o.endpoint_ids?.length ? o.endpoint_ids : (o.depends ?? []);
     const endpointsCertifiedGiven =
@@ -5037,6 +5054,14 @@ export function resolveAdaptivePlaneVisualization(
   if (planeObj.type !== "plane3" || !planeObj.point || !planeObj.normal) {
     return { mode: "COMPACT_PLANE_PATCH", reason: "not_a_plane3", suppressPlaneSurface: false, patchVertices: [] };
   }
+  if (planeObj.surface_role === "AUXILIARY_PLANE" && Array.isArray(planeObj.polygon) && planeObj.polygon.length >= 3) {
+    return {
+      mode: "MINIMAL_GEOMETRY",
+      reason: "bounded_auxiliary_plane",
+      suppressPlaneSurface: false,
+      patchVertices: planeObj.polygon.map(toVec3),
+    };
+  }
   const hasCurved = isCurvedSolidRelatedPlane(scene, planeObj);
   if (hasCurved) {
     return {
@@ -7185,9 +7210,13 @@ export function isCertifiedGivenSceneObject(
   if (hasUncertifiedObjectSource(obj)) return false;
   if (hasContradictoryObjectProvenance(obj, true)) return false;
   const src = obj.source as Record<string, unknown> | undefined;
-  if (obj.origin !== "free") return false;
+  if (obj.origin !== "free" && obj.origin !== "given") return false;
   if (!isSubEntity(obj.id) && Array.isArray(scene.free_objects)) {
-    const explicitGiven = src?.is_given === true || src?.provenance === "GIVEN" || Boolean(src?.fact_id);
+    const explicitGiven =
+      src?.is_given === true
+      || src?.provenance === "GIVEN"
+      || src?.provenance === "GIVEN_OBJECT"
+      || Boolean(src?.fact_id);
     if (!explicitGiven && !scene.free_objects.includes(obj.id)) {
       return false;
     }
@@ -11298,6 +11327,7 @@ function pointLiesOnExactLinear(
 export function resolveCertifiedRightAngleMarkers(
   scene: Pick<Scene3D, "objects" | "chart_metric">,
   visibleObjects: readonly SceneObject[],
+  options?: { stepIndex?: number },
 ): CertifiedRightAngleMarkerSpec[] {
   const exactScene = exactSceneOriginOf(scene);
   const byId = new Map(scene.objects.map((x) => [x.id, x]));
@@ -11379,6 +11409,9 @@ export function resolveCertifiedRightAngleMarkers(
     const wDisp = vo.perpendicular_witness ?? vo.annotation?.witness;
     const wEx = exVo.perpendicular_witness ?? exVo.annotation?.witness ?? wDisp;
     if (!wDisp || !wEx) return;
+    if (typeof wDisp.min_step === "number" && options?.stepIndex !== undefined && options.stepIndex < wDisp.min_step) {
+      return;
+    }
     if (wDisp.foot && wDisp.marker?.u && wDisp.marker?.v && wEx.marker?.u && wEx.marker?.v) {
       pushMarker(
         `perp:${vo.id}:1`,
@@ -11583,6 +11616,46 @@ export function resolveVerifiedAngleArcs(
   // 0) Ưu tiên hợp đồng nhân chứng góc cấu trúc (`step.angle_witness_meta`), hoàn toàn không phụ thuộc `q.value` hay regex nhãn (hoạt động nguyên vẹn cả ở chế độ Học sinh!)
   const fSteps = scene.formation?.steps ?? [];
   const maxStepIdx = options?.stepIndex ?? (fSteps.length > 0 ? fSteps.length - 1 : 0);
+  const qtyFirstStep = new Map<string, number>();
+  const suppressedGoalIds = new Set<string>();
+  const qByGoalArc = new Map<string, string[]>();
+  for (const objQ of scene.objects) {
+    if (objQ.type === "quantity" && objQ.source?.proof_node_id) {
+      const arr = qByGoalArc.get(objQ.source.proof_node_id) ?? [];
+      arr.push(objQ.id);
+      qByGoalArc.set(objQ.source.proof_node_id, arr);
+    }
+  }
+  for (let idx = 0; idx < fSteps.length; idx += 1) {
+    const fst = fSteps[idx];
+    if (!fst) continue;
+    const sIdx = typeof fst.step_index === "number" ? fst.step_index : idx;
+    for (const rid of fst.readout_ids ?? []) {
+      if (rid && !qtyFirstStep.has(rid)) qtyFirstStep.set(rid, sIdx);
+    }
+    for (const cid of fst.created_ids ?? []) {
+      if (cid && byId.get(cid)?.type === "quantity" && !qtyFirstStep.has(cid)) {
+        qtyFirstStep.set(cid, sIdx);
+      }
+    }
+    if (fst.angle_witness_meta?.goal_id) {
+      if (fst.angle_witness_meta.arc_expected === false) {
+        suppressedGoalIds.add(fst.angle_witness_meta.goal_id);
+      }
+      for (const qid of qByGoalArc.get(fst.angle_witness_meta.goal_id) ?? []) {
+        if (!qtyFirstStep.has(qid)) qtyFirstStep.set(qid, sIdx);
+      }
+    }
+  }
+  for (const ev of scene.events ?? []) {
+    if (
+      ev.object
+      && (ev.semantic_kind === "FINAL_RESULT" || ev.action === "MEASURE" || ev.action === "READOUT")
+      && !qtyFirstStep.has(ev.object)
+    ) {
+      qtyFirstStep.set(ev.object, ev.step_index);
+    }
+  }
   for (let i = fSteps.length - 1; i >= 0; i -= 1) {
     const fst = fSteps[i];
     if (!fst) continue;
@@ -11669,6 +11742,16 @@ export function resolveVerifiedAngleArcs(
   // 1) Quét các đại lượng góc / côsin nhị diện đã xác minh
   for (const q of scene.objects) {
     if (q.type !== "quantity" || hasUncertifiedObjectSource(q) || q.value === "0") continue;
+    if (options?.stepIndex !== undefined) {
+      const qGoalId = q.source?.proof_node_id;
+      if (qGoalId && suppressedGoalIds.has(qGoalId)) continue;
+      const qStep = qtyFirstStep.get(q.id);
+      if (qStep !== undefined) {
+        if (qStep > maxStepIdx) continue;
+      } else if (fSteps.length > 0 && maxStepIdx < fSteps.length - 1) {
+        continue;
+      }
+    }
     const isAngleLike =
       q.annotation?.kind === "angle"
       || /cos|sin|tan|góc/iu.test(`${q.notation ?? ""} ${q.label ?? ""} ${q.role ?? ""}`);
@@ -11807,6 +11890,20 @@ export function resolveVerifiedAngleArcs(
   }
 
   // 2) Cấu hình góc đường thẳng – mặt phẳng tường minh qua tam giác vuông chiếu (d ∩ (P) = M, EH ⊥ (P) tại H, nối HM)
+  const hasReachedAngleStep =
+    options?.stepIndex === undefined
+    || fSteps.length === 0
+    || fSteps.some((fst, idx) => {
+      const sIdx = typeof fst.step_index === "number" ? fst.step_index : idx;
+      if (sIdx > maxStepIdx) return false;
+      return (
+        Boolean(fst.angle_witness_meta)
+        || (fst.readout_ids?.length ?? 0) > 0
+        || fst.presentation_role === "OBSERVATION"
+        || fst.semantic_kind === "FINAL_RESULT"
+      );
+    });
+  if (hasReachedAngleStep)
   for (const lineObj of visibleObjects) {
     if (lineObj.type !== "line3" || hasUncertifiedObjectSource(lineObj)) continue;
     const exLin = exactDirectionOfLinear(lineObj, exactById);

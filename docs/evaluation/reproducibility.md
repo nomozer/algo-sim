@@ -5,7 +5,7 @@
 ## 1. Preserved Candidate Identities & Sync-Lock (`DANH TÍNH KHO MÃ`)
 
 <!-- Sync-locked by backend/tests/test_current_state_identity.py -->
-- **Product `CACHE_VERSION`:** `"169"` (`backend/app/main.py`, `frontend/vite.config.ts`)
+- **Product `CACHE_VERSION`:** `"170"` (`backend/app/main.py`, `frontend/vite.config.ts`)
 - **Registry Counts:** `len(_CHU_KY) = 11`, `len(_KIEU_DUNG) = 9`, `len(_KIEU_DO) = 7` (`app.simulation.semantic_program.ir_static_check`)
 
 | Candidate | Role | Commit / Tag | `CACHE_VERSION` | `measured_system` Hash | `cache_identity.lock.json` Hash |

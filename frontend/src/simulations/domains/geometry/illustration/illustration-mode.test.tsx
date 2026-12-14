@@ -1063,4 +1063,85 @@ describe("Illustration Mode Cache Peek & Budgeted rAF Scheduler", () => {
       }),
     ).toBeNull();
   });
+
+  it("renders bounded AUXILIARY_PLANE dashed sheet, base_right_angles & equal_segment_marks with step gating & legacy compatibility", () => {
+    const mkAux2dScene = (includeStep1: boolean) => {
+      const baseObjs = [
+        { id: "A", label: "A", notation: "A", type: "point3", render: "point_marker", origin: "given", producer: null, depends: [], xyz: ["0", "0", "0"] },
+        { id: "B", label: "B", notation: "B", type: "point3", render: "point_marker", origin: "given", producer: null, depends: [], xyz: ["2", "0", "0"] },
+        { id: "C", label: "C", notation: "C", type: "point3", render: "point_marker", origin: "given", producer: null, depends: [], xyz: ["0", "2", "0"] },
+        { id: "S", label: "S", notation: "S", type: "point3", render: "point_marker", origin: "given", producer: null, depends: [], xyz: ["0", "0", "2"] },
+        {
+          id: "solid_main",
+          type: "solid",
+          render: "mesh",
+          origin: "given",
+          producer: null,
+          depends: ["A", "B", "C", "S"],
+          vertex_ids: ["A", "B", "C", "S"],
+          vertices: [["0", "0", "0"], ["2", "0", "0"], ["0", "2", "0"], ["0", "0", "2"]],
+          faces: [[0, 2, 1], [0, 1, 3], [1, 2, 3], [2, 0, 3]],
+        },
+      ];
+      const step1Objs = includeStep1
+        ? [
+            { id: "M", label: "M", notation: "M", type: "point3", render: "point_marker", origin: "derived", producer: "op.midpoint_segment", depends: ["B", "C"], xyz: ["1", "1", "0"] },
+            {
+              id: "pl_aux",
+              label: "(SAM)",
+              type: "plane3",
+              render: "surface",
+              origin: "derived",
+              producer: "perp_face_altitude_witness",
+              surface_role: "AUXILIARY_PLANE",
+              polygon: [["0", "0", "0"], ["0", "0", "2"], ["1", "1", "0"]],
+              point: ["0", "0", "0"],
+              normal: ["1", "-1", "0"],
+              depends: ["S", "A", "M"],
+            },
+          ]
+        : [];
+      const events = [
+        { step_index: 0, action: "INIT", object: "solid_main", objects: ["A", "B", "C", "S", "solid_main"], depends: [], explanation: "Dựng tứ diện S.ABC" },
+        ...(includeStep1
+          ? [{ step_index: 1, action: "CREATE", object: "pl_aux", objects: ["M", "pl_aux"], depends: ["B", "C", "S", "A"], explanation: "Dựng mặt phẳng phụ (SAM)" }]
+          : []),
+      ];
+      const steps = [
+        { step_index: 0, step_id: "s0", created_ids: ["A", "B", "C", "S", "solid_main"], visible_ids: ["A", "B", "C", "S", "solid_main"], readout_ids: [] },
+        ...(includeStep1
+          ? [{ step_index: 1, step_id: "s1", created_ids: ["M", "pl_aux"], visible_ids: ["A", "B", "C", "S", "solid_main", "M", "pl_aux"], readout_ids: [] }]
+          : []),
+      ];
+      return {
+        objects: [...baseObjs, ...step1Objs],
+        events,
+        free_objects: ["A", "B", "C", "S"],
+        formation: { steps },
+        base_right_angles: [
+          { vertex_id: "A", arm1_id: "B", arm2_id: "C", at: ["0", "0", "0"], u: ["1", "0", "0"], v: ["0", "1", "0"], step_index: 0 },
+        ],
+        equal_segment_marks: [
+          { midpoint_id: "M", endpoint_a_id: "B", endpoint_b_id: "C", point_a: ["2", "0", "0"], midpoint: ["1", "1", "0"], point_b: ["0", "2", "0"], tick_count: 2, step_index: 1 },
+        ],
+      } as unknown as Scene3D;
+    };
+
+    const rStep0 = renderIllustrationMode({ scene: mkAux2dScene(false), bypassCache: true });
+    expect(rStep0.ok).toBe(true);
+    if (rStep0.ok) {
+      expect(rStep0.plan.primitives.some((p) => p.kind === "polyline")).toBe(true);
+      expect(rStep0.svgMarkup).not.toContain('stroke-dasharray="4,3"');
+    }
+
+    const rStep1 = renderIllustrationMode({ scene: mkAux2dScene(true), bypassCache: true });
+    expect(rStep1.ok).toBe(true);
+    if (rStep1.ok) {
+      expect(rStep1.svgMarkup).toContain('stroke-dasharray="4,3"');
+      // 2 ticks on each half of BC -> >= 4 tick lines in addition to edges
+      const lineCountStep0 = rStep0.ok ? rStep0.plan.primitives.filter((p) => p.kind === "line").length : 0;
+      const lineCountStep1 = rStep1.plan.primitives.filter((p) => p.kind === "line").length;
+      expect(lineCountStep1).toBeGreaterThanOrEqual(lineCountStep0 + 4);
+    }
+  });
 });

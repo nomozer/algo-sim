@@ -1220,7 +1220,12 @@ def _reevaluate_object(
 ) -> Any:
     """Deterministically re-evaluate a single downstream dependent object using Exact Kernel primitives."""
     prod = obj.get("producer") or (obj.get("source") or {}).get("instruction") or ""
-    deps = list(obj.get("depends") or ())
+    raw_deps = list(obj.get("depends") or ())
+    if obj.get("type") == "quantity" and obj.get("computational_depends"):
+        comp_deps = list(obj.get("computational_depends") or ())
+        deps = [*comp_deps, *(d for d in raw_deps if d not in comp_deps)]
+    else:
+        deps = raw_deps
     otype = obj.get("type")
 
     if prod in ("construct_point.midpoint", "op.midpoint_segment"):
@@ -4620,7 +4625,8 @@ def execute_step_edit(
                 })
             continue
 
-        if ev_obj_id == primary_id and not inserted_inline:
+        ev_objs_list = ev.get("objects") or ()
+        if (ev_obj_id == primary_id or primary_id in ev_objs_list) and not inserted_inline:
             inserted_inline = True
             for dep_oid in graph["topo_order"]:
                 if dep_oid in primary_deps_closure and dep_oid not in emitted_obj_events and dep_oid in hoist_ev_by_obj:
@@ -4644,6 +4650,22 @@ def execute_step_edit(
         if ev.get("action") == "CREATE" and ev_obj_id:
             emitted_obj_events.add(str(ev_obj_id))
         new_events.append(ev_copy)
+
+    if newly_created_objs and not inserted_inline:
+        for new_o in newly_created_objs:
+            if new_o["id"] not in emitted_obj_events:
+                new_events.append({
+                    "step_index": len(new_events),
+                    "action": "CREATE",
+                    "object": new_o["id"],
+                    "depends": list(new_o.get("depends") or ()),
+                    "explanation": new_o.get("label") or f"Dựng {new_o.get('notation') or new_o['id']}.",
+                    "display_label": new_o.get("label") or new_o["id"],
+                    "semantic_kind": "GEOMETRY_CONSTRUCTION",
+                    "details": {},
+                    "learner_text": new_o.get("label") or f"Dựng {new_o.get('notation') or new_o['id']}.",
+                })
+                emitted_obj_events.add(new_o["id"])
 
     for idx_e, ev in enumerate(new_events):
         ev["step_index"] = idx_e

@@ -791,6 +791,9 @@ class TestIntegratedCandidateLineageAndIsolation:
     SYSTEM_FINALIZATION_C169_CORE_CHANGES = [
         "backend/app/simulation/geometry/metric.py",
     ]
+    SYSTEM_FINALIZATION_C170_CORE_CHANGES = [
+        "backend/app/simulation/semantic_program/scene3d.py",
+    ]
     RUN_LOGS = (
         ROOT
         / "docs"
@@ -838,6 +841,14 @@ class TestIntegratedCandidateLineageAndIsolation:
         / "archive"
         / "prior-EVALUATION_CANDIDATE-168.json"
     )
+    C169_ARCHIVE = (
+        ROOT
+        / "docs"
+        / "evaluation"
+        / "semantic-benchmark"
+        / "archive"
+        / "prior-EVALUATION_CANDIDATE-169.json"
+    )
 
     def test_preserved_historical_4978ac01f_archive_is_byte_identical_and_verifies(self, tmp_path):
         fz = _freeze_module()
@@ -883,7 +894,8 @@ class TestIntegratedCandidateLineageAndIsolation:
         # 167 = release-gate-closure-candidate-167 (SS1 P11 wire r2, SS2 CINSL/SPIQ/GDCFQ presentation + method dedup, D2 SQL & sharing fixes).
         # 168 = final-integration-construction-quality-qualification (Product Security sync, sphere great-circle formation & C168 qualification).
         # 169 = system-finalization (topological dependency & causal witness closure, lossless perf optimization, portability & hygiene).
-        assert manifest["cache_version"] == CACHE_VERSION == "169"
+        # 170 = system-finalization (unified semantic visibility & 3D/2D parity, bounded AUXILIARY_PLANE, step-aware witness gating, base right-angle/equal-segment marks).
+        assert manifest["cache_version"] == CACHE_VERSION == "170"
 
         pre_main = json.loads(self.INTEGRATED_PRE_MAIN_ARCHIVE.read_text(encoding="utf-8"))
         assert pre_main["cache_version"] == "159" and pre_main["commit_ngan"] == "82f065dcd"
@@ -899,6 +911,7 @@ class TestIntegratedCandidateLineageAndIsolation:
             | set(self.RELEASE_GATE_CLOSURE_C167_CORE_CHANGES)
             | set(self.FINAL_INTEGRATION_C168_CORE_CHANGES)
             | set(self.SYSTEM_FINALIZATION_C169_CORE_CHANGES)
+            | set(self.SYSTEM_FINALIZATION_C170_CORE_CHANGES)
             | {"backend/app/simulation/step_edit_router.py"}
         )
         assert set(diff["core_evaluation_changed"]) == expected_core
@@ -946,6 +959,16 @@ class TestIntegratedCandidateLineageAndIsolation:
             == "61b39143959eb8f87a0dfd1cd2a92ffff2c429282c553726d2e23ade622f7748"
         )
         assert c168_res["provenance_matches_head"] is True
+
+        c169_res = fz.verify_historical_candidate(self.C169_ARCHIVE, check_git_provenance=True)
+        assert c169_res["verdict"] == "PASS", c169_res
+        assert c169_res["recorded_commit"] == "2e47e7c2be7e93b49b469e55034ca7752e672c7a"
+        assert c169_res["actual_historical_so_file"] == 188
+        assert (
+            c169_res["actual_historical_tree_hash"]
+            == "df9ca542393b96458e556d0f2f2bfd178dd0cfbd9af493a7f3ccef3c05d64c1b"
+        )
+        assert c169_res["provenance_matches_head"] is True
 
     def test_historical_approval_and_pending_or_forged_templates_refused_on_integrated_runtime(self, monkeypatch):
         from scripts import run_s2_student_language_pilot as R
@@ -996,7 +1019,7 @@ class TestIntegratedCandidateLineageAndIsolation:
         spec.loader.exec_module(lock_mod)
 
         real_lock = json.loads(lock_mod.KHOA.read_text(encoding="utf-8"))
-        assert real_lock["cache_version"] == CACHE_VERSION == "169"  # 158 pre-merge, 159 integrated, 160 local-first, 161 grounding v4, 162 Stage 2 DC cutover, 163 local-native, 164 coordinated integration + V5 pin, 165 Gemini removal + Adaptive V5 default, 166 integrated release freeze, 167 release gate closure, 168 final integration & construction quality, 169 system finalization
+        assert real_lock["cache_version"] == CACHE_VERSION == "170"  # 158 pre-merge, 159 integrated, 160 local-first, 161 grounding v4, 162 Stage 2 DC cutover, 163 local-native, 164 coordinated integration + V5 pin, 165 Gemini removal + Adaptive V5 default, 166 integrated release freeze, 167 release gate closure, 168 final integration & construction quality, 169 system finalization, 170 system finalization closure
         tampered = tmp_path / "tampered.lock.json"
         tampered.write_text(
             json.dumps({**real_lock, "semantic_environment_hash": "f" * 64}),
