@@ -1,6 +1,6 @@
 # Research Reproducibility Guide
 
-> Exact verification procedures to reproduce **Candidate 168** (`research-candidate-168`), **Candidate 169**, and **Candidate 170** without mutating frozen artifacts or research datasets.
+> Exact verification procedures to reproduce **Candidate 168** (`research-candidate-168`), **Candidate 169**, **Candidate 170**, and **Candidate 171** without mutating frozen artifacts or research datasets.
 
 ## 1. Preserved Candidate Identities & Sync-Lock (`DANH TÍNH KHO MÃ`)
 
@@ -13,6 +13,7 @@
 | **168** | Frozen research reference (pre-finalization) | Tag `research-candidate-168` → `0d12515989a7863344449bf13f0c8af72acb1098` (Freeze `52179f15dcb571603cd94bf22852f7ed64cd0d94`) | `"168"` (`187` files) | `61b39143959eb8f87a0dfd1cd2a92ffff2c429282c553726d2e23ade622f7748` | `57ad012388ff078c8864f64ee3e02f0d518bff9cfea8340c42f6ed90bf95dc6e` |
 | **169** | Pre-finalization product & research baseline | Freeze `47330ae9b09139a05f4180a63d60e69e32eb55a9` (Product `d89b57b67619e64489ce996eeefddc2e59731318`) | `"169"` (`188` files) | `df9ca542393b96458e556d0f2f2bfd178dd0cfbd9af493a7f3ccef3c05d64c1b` | `3637b39431fe80c531891a61b0ac14ea194d8262d4393fd005b82d8e1d389fbb` |
 | **170** | System Finalization (`CACHE_VERSION = 170`) | Freeze `172a35e8a905d7a34a46a24585cc3c90c96e0459` (Product `3241b9628dc7228bf84fc304c2506258d1713406`) | `"170"` (`188` files) | `246ce4e26178091eea86fc440d47ee8a843310220a74a0dd056b395dfd0642c8` | `ebe9a3cc3a6d2b2a84596109e7ded9a92dd472706b4870f541d5e8ae733d8c34` |
+| **171** | System Quality Closure (`CACHE_VERSION = 171`) | Freeze `d3d0ed6d83473585ab0c5733d0921332aaea0b60` (Product `26d3850ed1542c371dbf0eae00daaa701fdfecaf`) | `"171"` (`188` files) | `de166cea7c5ea70b6dcf172bbd51a6c9faea4d4a64a72a4633814d1249261da7` | `0e35e1c5e09e3cef816945509e0407acf0432f59b1b0000673860083ade9cc02` |
 
 Archived manifests live under [`semantic-benchmark/archive/`](semantic-benchmark/archive/).
 

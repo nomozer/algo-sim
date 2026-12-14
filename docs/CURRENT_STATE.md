@@ -7,10 +7,10 @@
 ## 1. Version & Identity
 - **Product:** AlgoSim — Interactive 3D Spatial Geometry Simulation System (Vietnamese Grades 11–12).
 - **Repository & Branch:** `WT-MAIN`, branch `main` (frontend `package.json`: `"0.1.0"`).
-- **Product / Freeze Commits:** Updated after Candidate `171` product & freeze commits in Step 7 (see [`evaluation/reproducibility.md`](evaluation/reproducibility.md) for historical `research-candidate-168`, `169`, `170` identities).
+- **Product / Freeze Commits:** Product `26d3850ed1542c371dbf0eae00daaa701fdfecaf`, Candidate `171` Freeze `d3d0ed6d83473585ab0c5733d0921332aaea0b60` (see [`evaluation/reproducibility.md`](evaluation/reproducibility.md) for full hashes and preserved `research-candidate-168`, `169`, `170` identities).
 
 ## 2. Active Evaluation Candidate & Cache Identity
-- **Active Candidate:** `171` (advancing from Candidate `170`, freeze `172a35e8a905d7a34a46a24585cc3c90c96e0459`).
+- **Active Candidate:** `171` (`CACHE_VERSION = "171"`, `188` measured files, `tree_hash = de166cea7c5ea70b6dcf172bbd51a6c9faea4d4a64a72a4633814d1249261da7`; advancing from Candidate `170`, freeze `172a35e8a905d7a34a46a24585cc3c90c96e0459`).
 - **Cache Version:** `"171"` (sync-locked across `backend/app/main.py`, `frontend/vite.config.ts`, `backend/scripts/lock_cache_identity.py`, and [`evaluation/reproducibility.md`](evaluation/reproducibility.md)).
 - **Preserved References:** Tag `research-candidate-168` (`0d12515989a7863344449bf13f0c8af72acb1098`), Candidate `169`, Candidate `170`, and preview fixture bundles `fixtures-hybrid-preview-v168` / `v170` remain untouched alongside `v171`.
 
@@ -35,10 +35,10 @@
 - Authoritative matrix: [`architecture/ARCHITECTURE_CAPABILITY_MATRIX.md`](architecture/ARCHITECTURE_CAPABILITY_MATRIX.md).
 
 ## 7. Current Qualification Gates Summary
-- Formal Gate A (`full-gate.mjs`), Gate B (`L6`), Gate C (`PG16`), Gate E (`Docker 4c/4G` check), Pooled Non-Dev Audit (`424`/`370`/`54`), and Performance (`perf_c171.json`) run on frozen Candidate `171` — exact observed verdicts are recorded in [`evaluation/results.md`](evaluation/results.md).
+- Formal Gate A (`full-gate.mjs`: `FULL_PRODUCT_GATE_PASS`, `16,789` backend pytest passed, `227` Vitest files / `2,537` tests passed, build `PASS`, demo `5/5 + 1/1`, crash `6/6`), Gate B (`211/211` `L1=L4=L6`, `14` policy tests), Gate C (`22/22` PG16), Pooled Non-Dev Audit (`370/370` solved, `0` L4 failures, `54/54` safe rejections), and Latency (`170/170` solved, identical equivalence digest) all passed on frozen Candidate `171`; Gate E (`Docker Linux 4c/4G`) remains `BLOCKED_DOCKER_DAEMON_STOPPED_REQUIRES_START` (`com.docker.service` stopped) — details in [`evaluation/results.md`](evaluation/results.md).
 
 ## 8. Live Verification & Browser Evidence Summary
-- Live Playwright E2E acceptance (`26` Vietnamese cases, `22` official samples step-by-step, `8` fresh unseen problems), RBAC/share/responsive (`390x844`, `768x1024`, `1440x900`), independent mathematical verification (`live_math_verification_c171.json`), and direct visual PNG inspection before/after are summarized in [`evaluation/results.md`](evaluation/results.md) (evidence stored under `<storage_root>/evidence/system-quality-closure-c171/`).
+- Live Playwright E2E acceptance (`20/20` solvable `LA_*` served including `4/4` `FIN_MIX_H3`, `LA_21` qualitative zero-leak, `5/5` neg/OOS refused, `22/22` official samples, `7/7` solvable unseen + `1/1` contradictory unseen refused), RBAC/Teacher/Admin/Library/Share/Responsive (`390x844`, `768x1024`, `1440x900`), independent mathematical verification (`28/28` served live scenes passed `verify_live_math_c171.py`), and direct BEFORE/AFTER PNG visual inspection are summarized in [`evaluation/results.md`](evaluation/results.md) (evidence stored under `<storage_root>/evidence/system-quality-closure-c171/`).
 
 ## 9. Open Issues & External Blockers
 - External Docker Linux `4c/4G` Gate E (`com.docker.service` status), remote CI (unpushed `main`), backend VPS deployment pending, independent `H-1` holdout, `VACL` offline (`3` C21 templates pending Owner decision), `TEXT_ONLY_LOCAL_MODEL1`, and `3` Windows ACL-locked empty directories — details in [`OPEN_ISSUES.md`](OPEN_ISSUES.md).
@@ -48,8 +48,8 @@
 - `ddf319c79` Git-blob fallback audit (`11` backend files): `1` `COMPATIBILITY_REQUIRED` (`scripts/reconcile_and_compare_construction_v2.py`), `4` `SAFE_GIT_FALLBACK` (gated tests unpacking immutable baseline blobs when present), `6` `HISTORICAL_EVIDENCE_FALLBACK` (invariant/baseline integrity checks).
 
 ## 11. Release Status (Strict Separation)
-- **Local Product Qualification:** Pending Candidate `171` gate completion / recorded in [`evaluation/results.md`](evaluation/results.md).
-- **Owner Acceptance:** Ready for local testing at `http://localhost:3000` once live verification completes.
+- **Local Product Qualification:** Local Gate A/B/C/D passed on Candidate `171` (`d3d0ed6d8`); Gate E (`Docker Linux 4c/4G`) blocked on stopped local `com.docker.service`.
+- **Owner Acceptance:** Ready for local inspection on `http://localhost:3000` (with Docker Gate E pending `com.docker.service` start).
 - **Software Release / Tagging:** Held pending Owner acceptance (no `git push`, no `v1.0.0` version bump or release tag).
 - **Production Deployment:** Frontend Vercel verified at `https://hoclieu.tech`; backend VPS & managed PG16 `PENDING`.
 - **Scientific Validation (`H-1`):** `NOT_MEASURED`.

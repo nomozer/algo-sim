@@ -4,12 +4,13 @@
 
 ---
 
-## 1. Trạng Thái Đợt Hoàn Thiện Hệ Thống (`system-finalization`, Candidate `170`)
+## 1. Trạng Thái Đợt Hoàn Thiện Hệ Thống (`system-quality-closure`, Candidate `171`)
 
-- **Đã đóng ở Candidate `170` (`3241b9628` / `172a35e8a`):**
-  - Thống nhất hợp đồng trình bày ngữ nghĩa `Scene3D` ↔ `2D Illustration` (`CACHE_VERSION = "170"`), bao gồm biến đổi toạ độ khung `scene3d-chart.ts::veKhongGian` cho `base_right_angles`, `equal_segment_marks` và `plane_directions`, xuất `41` fixture `fixtures-hybrid-preview-v170`, và gỡ phụ thuộc ngược trong `presentation_adapter.py`.
-  - Hợp nhất cây tài liệu sống dưới `docs/` (`36,385` tệp / `4.51 GiB` ở `ddf319c79` → gọn còn cấu trúc chức năng hiện hành với kiểm tra `audit_docs_information_architecture.py` và `graphify-out/`).
-  - Vượt qua Full Gate A (`FULL_PRODUCT_GATE_PASS`), L6 (`211/211`), PG16 (`22/22`), `370/370` + `54/54` non-dev audit, và nghiệm thu trực quan + toán học live (`16/16` cảnh live, `22/22` bài mẫu, `UNSEEN_01..06`).
+- **Đã đóng ở Candidate `171` (`26d3850ed` / `d3d0ed6d8`):**
+  - Giải quyết tận gốc `4` nhóm lỗi kiến trúc/NLU/hiển thị: mặt cầu nội tiếp Gram hữu tỉ cho đáy đều không trực giao (`LA_17..20`, `UNSEEN_07`), bảo toàn vòng đời `AUXILIARY_PLANE`/`edge_line_ref` (`LA_16`), đọc `căn`/compound host/`mặt phẳng đáy (<LABEL>)` trong parser/normalizer/`registry.py` (`UNSEEN_08`, `h07`, `py-gap-plane-day-labelled`), và chuẩn hóa trình bày `Scene3D`/`2D` + làm sạch `surface_role` trên `22/22` bài mẫu chính thức (xuất `41` fixture `fixtures-hybrid-preview-v171`).
+  - Hợp nhất tài liệu (`-304` tệp `runs/` không còn consumer), thêm delta hồi quy cộng thêm (`historical-regression-delta.json`), phân loại `DerivedPlaneSectionSpecV2.distance_from_apex` (`schema-census-extension.json`), và cập nhật `docs/CURRENT_STATE.md` + `graphify-out/`.
+  - Vượt qua Full Gate A (`FULL_PRODUCT_GATE_PASS`: `16,789` pytest, `227` files / `2,537` Vitest), L6 (`211/211` + `14`), PG16 (`22/22`), `370/370` + `54/54` non-dev audit, live acceptance (`20/20` đề giải được `SERVED` + `LA_21` định tính + `5/5` neg/OOS từ chối, `22/22` bài mẫu, `7/7 + 1/1` unseen, `28/28` `verify_live_math_c171.py`) và kiểm tra trực quan PNG BEFORE/AFTER.
+  - Kế thừa nguyên vẹn các sửa lỗi đã đóng từ Candidate `170` (`3241b9628` / `172a35e8a`: `scene3d-chart.ts::veKhongGian`, gỡ phụ thuộc ngược `presentation_adapter.py`, bảo toàn `fixtures-hybrid-preview-v168`/`v170`).
 
 ---
 
