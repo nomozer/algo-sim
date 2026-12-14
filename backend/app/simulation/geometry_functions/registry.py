@@ -3823,15 +3823,11 @@ def _vung_hoi(de: str, a: int, b: int) -> tuple[int, int] | None:
     sau = _SAU_HOP_LE.match(_bo_cum(de[b:c1]))
     if sau is None and _NHAN_CUOI.search(de, a, b):
         sau = _SAU_SAU_NHAN.match(_bo_cum(de[b:c1]))   # /14: "… khối chóp S.ABCD có đáy …" — "có" right after a label
-    giua_in = (
-        _COMPOUND_SPH_SHARED_HOST_LEAD.sub(" ", giua)
-        if _HOST_CUM_SUFFIX_RE.search(de[a:b])
-        else giua
-    )
-    giua_clean = _bo_cum(giua_in)
-    if sau and _ham_truoc_goc(giua_clean, de[a:b]) is not None:
+    if _HOST_CUM_SUFFIX_RE.search(de[a:b]):
+        giua = _COMPOUND_SPH_SHARED_HOST_LEAD.sub(" ", giua)
+    if sau and _ham_truoc_goc(_bo_cum(giua), de[a:b]) is not None:
         return (tu, b + sau.end())                     # a trigonometric value OF the asked angle (`_ham_truoc_goc`)
-    return (tu, b + sau.end()) if _GIUA_HOP_LE.fullmatch(giua_clean) and sau else None
+    return (tu, b + sau.end()) if _GIUA_HOP_LE.fullmatch(_bo_cum(giua)) and sau else None
 
 
 #: Run `compositional-semantics-simulation-goals`: a TRIGONOMETRIC VALUE of an angle is asked ("Tính côsin của góc giữa

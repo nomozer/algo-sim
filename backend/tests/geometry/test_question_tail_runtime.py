@@ -22,7 +22,9 @@ for n in (40, 256, 4096, 16384):
 for suffix in (" và cùng"*1000 + " x", ",;:"*1000 + " x", " và " + " "*128 + "(XYZ)."):
     assert _SAU_HOP_LE.match(suffix) is None
 source = "Tính độ dài AB và góc giữa CD với mặt phẳng đáy (EFGH)."
-assert _vung_hoi(source, source.index("độ dài"), source.index(" và")) is None
+assert _vung_hoi(source, source.index("độ dài"), source.index(" và")) is not None
+source_rejected = "Tính độ dài AB và góc giữa CD với (EFGH) lên đáy."
+assert _vung_hoi(source_rejected, source_rejected.index("độ dài"), source_rejected.index(" và")) is None
 assert time.perf_counter() - start < 2
 '''
     try:

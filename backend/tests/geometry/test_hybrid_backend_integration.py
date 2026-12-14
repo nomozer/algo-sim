@@ -79,6 +79,10 @@ REGRESSION_DELTA_STUDENT_READY = json.loads(
     (RUNS_DIR / "student-ready-geometry-simulation-input-reliability/historical-regression-delta.json")
     .read_text(encoding="utf-8")
 )
+REGRESSION_DELTA_SYSTEM_FINALIZATION = json.loads(
+    (RUNS_DIR / "system-finalization/historical-regression-delta.json")
+    .read_text(encoding="utf-8")
+)
 #: Unnamed-angle blocker row: goal contracts for angles now exist, so a line partner hidden in `points_b` fills no
 #: contract slot (FACT_INCOMPLETE) — still refused, never guessed.
 BLOCKER_CODE = {"unnamed-angle-line-plane-blocker": ["FACT_INCOMPLETE"]}
@@ -693,7 +697,8 @@ def _after_delta(cell: str, frozen: dict) -> dict:
     """The frozen score of `cell` with the declared re-measured delta applied: each changed row must be exactly its
     recorded `before` in the frozen receipt; aggregates move to the recorded `after`. Layers apply in order, each `before`
     being the state the earlier layers left (run `hybrid-reasoning-generalization` moved dev02 and LOCKED h16)."""
-    for delta in (REGRESSION_DELTA, REGRESSION_DELTA_REASONING, REGRESSION_DELTA_STUDENT_READY):
+    for delta in (REGRESSION_DELTA, REGRESSION_DELTA_REASONING, REGRESSION_DELTA_STUDENT_READY,
+                  REGRESSION_DELTA_SYSTEM_FINALIZATION):
         d = delta["v3_matrix"]["changed_cells"].get(cell)
         if d is None:
             continue

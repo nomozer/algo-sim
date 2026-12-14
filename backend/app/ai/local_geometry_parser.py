@@ -35,6 +35,7 @@ import unicodedata
 
 from ._cached_regex import cached_re as re
 
+from ..simulation.geometry.curved import LOAI_TU_NGUON
 from ..simulation.geometry.expression import (
     AREA,
     LENGTH,
@@ -2776,7 +2777,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
     for m_alt in _RX_S082.finditer(ctext_norm):
         if not _is_valid_val(m_alt.group("val")):
             continue
-        if builder._primary_solid_type in ("cone", "cylinder", "sphere") and any(
+        if builder._primary_solid_type in LOAI_TU_NGUON and any(
             s.get("solid_id") == builder._primary_solid_id and s.get("height")
             for s in builder.solids
         ):
@@ -5132,7 +5133,7 @@ def _parse_clause_into_ast(builder: _AstBuilder, clause: ClauseSpan) -> None:
         # 1) Every `=` in `ctext_norm` must belong to a recognized equality construct
         if "=" in ctext_norm:
             eq_spans: list[tuple[int, int]] = list(angle_spans)
-            if any(s.get("solid_type") in ("cylinder", "cone", "sphere") for s in clause_solids):
+            if any(s.get("solid_type") in LOAI_TU_NGUON for s in clause_solids):
                 for sol_re in (_RX_S053, _RX_S054, _RX_S055, _RX_S055_NO_RIM):
                     for m_sol in sol_re.finditer(ctext_norm):
                         eq_spans.append((m_sol.start(), m_sol.end()))

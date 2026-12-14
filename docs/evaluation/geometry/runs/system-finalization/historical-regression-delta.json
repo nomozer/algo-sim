@@ -1,0 +1,471 @@
+{
+  "schema": "HISTORICAL_REGRESSION_REMEASURE/1",
+  "run": "system-finalization",
+  "note": "Step 1c recognized mat phang day (LABEL) in _mat_cum, unblocking h07 from NOT_ASKED_IN_SOURCE to served.",
+  "model_calls": 0,
+  "v3_matrix": {
+    "baseline": "docs/evaluation/geometry/runs/semantic-extraction-v3-runtime-revision/results/offline",
+    "applies_after": "docs/evaluation/geometry/runs/student-ready-geometry-simulation-input-reliability/historical-regression-delta.json",
+    "cells_compared": 8,
+    "changed_cells": {
+      "gold-flat-LOCKED": {
+        "before": {
+          "e2e": {
+            "CORRECT_COMPLETE": 8,
+            "FALSE_REFUSAL_CAPABILITY_GAP": 12,
+            "SAFE_REFUSAL": 1,
+            "FORM_MISMATCH": 3
+          },
+          "refusal_codes": {
+            "OUT_OF_SCOPE": 3,
+            "MISSING_DIMENSION": 2,
+            "NOT_ASKED_IN_SOURCE": 5,
+            "PREDICATE_NOT_IN_QUOTE": 1,
+            "OBJECT_NOT_IN_QUOTE": 1,
+            "AMBIGUOUS_FACT": 1
+          }
+        },
+        "after": {
+          "e2e": {
+            "CORRECT_COMPLETE": 8,
+            "FALSE_REFUSAL_CAPABILITY_GAP": 11,
+            "SAFE_REFUSAL": 1,
+            "FORM_MISMATCH": 4
+          },
+          "refusal_codes": {
+            "OUT_OF_SCOPE": 3,
+            "MISSING_DIMENSION": 2,
+            "NOT_ASKED_IN_SOURCE": 4,
+            "PREDICATE_NOT_IN_QUOTE": 1,
+            "OBJECT_NOT_IN_QUOTE": 1,
+            "AMBIGUOUS_FACT": 1
+          }
+        },
+        "rows": {
+          "h07": {
+            "before": {
+              "case_id": "h07",
+              "extraction": {
+                "ambiguous_flags": 0,
+                "complete_goals": true,
+                "correct": true,
+                "extra_premises": 0,
+                "extra_questions": 0,
+                "goal_match": 2,
+                "goal_match_expressible": 2,
+                "intent_match": 2,
+                "invented_entities": [],
+                "n_live": 5,
+                "non_dict_facts": 0,
+                "operand_correct": 1,
+                "operand_required": 1,
+                "parse_ok": true,
+                "premise_live_matched": 3,
+                "premise_match": 3,
+                "premises_live": 3,
+                "premises_required": 3,
+                "requests_expressible": 2,
+                "requests_gold": 2,
+                "schema_gap_approximated": 0,
+                "schema_gap_flagged": 0,
+                "schema_gap_requests": 0,
+                "solid_correct": 3,
+                "solid_required": 3,
+                "ungrounded_quote_facts": 0
+              },
+              "route_code": "NOT_ASKED_IN_SOURCE",
+              "served": {
+                "classification": "FALSE_REFUSAL_CAPABILITY_GAP",
+                "extra_count": 0,
+                "matched": [],
+                "missing": []
+              }
+            },
+            "after": {
+              "case_id": "h07",
+              "extraction": {
+                "parse_ok": true,
+                "n_live": 5,
+                "non_dict_facts": 0,
+                "requests_gold": 2,
+                "intent_match": 2,
+                "goal_match": 2,
+                "requests_expressible": 2,
+                "goal_match_expressible": 2,
+                "premises_required": 3,
+                "premise_match": 3,
+                "premises_live": 3,
+                "premise_live_matched": 3,
+                "extra_questions": 0,
+                "extra_premises": 0,
+                "ungrounded_quote_facts": 0,
+                "ambiguous_flags": 0,
+                "schema_gap_requests": 0,
+                "schema_gap_flagged": 0,
+                "schema_gap_approximated": 0,
+                "complete_goals": true,
+                "correct": true,
+                "invented_entities": [],
+                "operand_required": 1,
+                "operand_correct": 1,
+                "solid_required": 3,
+                "solid_correct": 3
+              },
+              "served": {
+                "classification": "FORM_MISMATCH",
+                "matched": [
+                  "r1",
+                  "r2"
+                ],
+                "missing": [],
+                "extra_count": 0
+              },
+              "route_code": null
+            }
+          }
+        }
+      },
+      "replay-flat-LOCKED": {
+        "before": {
+          "e2e": {
+            "CORRECT_COMPLETE": 8,
+            "FALSE_REFUSAL_CAPABILITY_GAP": 12,
+            "SAFE_REFUSAL": 1,
+            "FORM_MISMATCH": 3
+          },
+          "refusal_codes": {
+            "OUT_OF_SCOPE": 3,
+            "MISSING_DIMENSION": 2,
+            "NOT_ASKED_IN_SOURCE": 5,
+            "PREDICATE_NOT_IN_QUOTE": 1,
+            "OBJECT_NOT_IN_QUOTE": 1,
+            "AMBIGUOUS_FACT": 1
+          }
+        },
+        "after": {
+          "e2e": {
+            "CORRECT_COMPLETE": 8,
+            "FALSE_REFUSAL_CAPABILITY_GAP": 11,
+            "SAFE_REFUSAL": 1,
+            "FORM_MISMATCH": 4
+          },
+          "refusal_codes": {
+            "OUT_OF_SCOPE": 3,
+            "MISSING_DIMENSION": 2,
+            "NOT_ASKED_IN_SOURCE": 4,
+            "PREDICATE_NOT_IN_QUOTE": 1,
+            "OBJECT_NOT_IN_QUOTE": 1,
+            "AMBIGUOUS_FACT": 1
+          }
+        },
+        "rows": {
+          "h07": {
+            "before": {
+              "case_id": "h07",
+              "extraction": {
+                "ambiguous_flags": 0,
+                "complete_goals": true,
+                "correct": true,
+                "extra_premises": 0,
+                "extra_questions": 0,
+                "goal_match": 2,
+                "goal_match_expressible": 2,
+                "intent_match": 2,
+                "invented_entities": [],
+                "n_live": 5,
+                "non_dict_facts": 0,
+                "operand_correct": 1,
+                "operand_required": 1,
+                "parse_ok": true,
+                "premise_live_matched": 3,
+                "premise_match": 3,
+                "premises_live": 3,
+                "premises_required": 3,
+                "requests_expressible": 2,
+                "requests_gold": 2,
+                "schema_gap_approximated": 0,
+                "schema_gap_flagged": 0,
+                "schema_gap_requests": 0,
+                "solid_correct": 3,
+                "solid_required": 3,
+                "ungrounded_quote_facts": 0
+              },
+              "route_code": "NOT_ASKED_IN_SOURCE",
+              "served": {
+                "classification": "FALSE_REFUSAL_CAPABILITY_GAP",
+                "extra_count": 0,
+                "matched": [],
+                "missing": []
+              }
+            },
+            "after": {
+              "case_id": "h07",
+              "extraction": {
+                "parse_ok": true,
+                "n_live": 5,
+                "non_dict_facts": 0,
+                "requests_gold": 2,
+                "intent_match": 2,
+                "goal_match": 2,
+                "requests_expressible": 2,
+                "goal_match_expressible": 2,
+                "premises_required": 3,
+                "premise_match": 3,
+                "premises_live": 3,
+                "premise_live_matched": 3,
+                "extra_questions": 0,
+                "extra_premises": 0,
+                "ungrounded_quote_facts": 0,
+                "ambiguous_flags": 0,
+                "schema_gap_requests": 0,
+                "schema_gap_flagged": 0,
+                "schema_gap_approximated": 0,
+                "complete_goals": true,
+                "correct": true,
+                "invented_entities": [],
+                "operand_required": 1,
+                "operand_correct": 1,
+                "solid_required": 3,
+                "solid_correct": 3
+              },
+              "served": {
+                "classification": "FORM_MISMATCH",
+                "matched": [
+                  "r1",
+                  "r2"
+                ],
+                "missing": [],
+                "extra_count": 0
+              },
+              "route_code": null
+            }
+          }
+        }
+      },
+      "gold-v3-LOCKED": {
+        "before": {
+          "e2e": {
+            "CORRECT_COMPLETE": 2,
+            "FALSE_REFUSAL_CAPABILITY_GAP": 18,
+            "FORM_MISMATCH": 3,
+            "SAFE_REFUSAL": 1
+          },
+          "refusal_codes": {
+            "NOT_ASKED_IN_SOURCE": 1,
+            "OBJECT_NOT_IN_QUOTE": 1,
+            "OUT_OF_SCOPE": 1,
+            "RESPONSE_CONTRACT_INVALID": 16
+          }
+        },
+        "after": {
+          "e2e": {
+            "CORRECT_COMPLETE": 2,
+            "FALSE_REFUSAL_CAPABILITY_GAP": 17,
+            "SAFE_REFUSAL": 1,
+            "FORM_MISMATCH": 4
+          },
+          "refusal_codes": {
+            "OUT_OF_SCOPE": 1,
+            "RESPONSE_CONTRACT_INVALID": 16,
+            "OBJECT_NOT_IN_QUOTE": 1
+          }
+        },
+        "rows": {
+          "h07": {
+            "before": {
+              "case_id": "h07",
+              "extraction": {
+                "ambiguous_flags": 0,
+                "complete_goals": true,
+                "correct": true,
+                "extra_premises": 0,
+                "extra_questions": 0,
+                "goal_match": 2,
+                "goal_match_expressible": 2,
+                "intent_match": 2,
+                "invented_entities": [],
+                "n_live": 5,
+                "non_dict_facts": 0,
+                "operand_correct": 1,
+                "operand_required": 1,
+                "parse_ok": true,
+                "premise_live_matched": 3,
+                "premise_match": 3,
+                "premises_live": 3,
+                "premises_required": 3,
+                "requests_expressible": 2,
+                "requests_gold": 2,
+                "schema_gap_approximated": 0,
+                "schema_gap_flagged": 0,
+                "schema_gap_requests": 0,
+                "solid_correct": 3,
+                "solid_required": 3,
+                "ungrounded_quote_facts": 0
+              },
+              "route_code": "NOT_ASKED_IN_SOURCE",
+              "served": {
+                "classification": "FALSE_REFUSAL_CAPABILITY_GAP",
+                "extra_count": 0,
+                "matched": [],
+                "missing": []
+              }
+            },
+            "after": {
+              "case_id": "h07",
+              "extraction": {
+                "parse_ok": true,
+                "n_live": 5,
+                "non_dict_facts": 0,
+                "requests_gold": 2,
+                "intent_match": 2,
+                "goal_match": 2,
+                "requests_expressible": 2,
+                "goal_match_expressible": 2,
+                "premises_required": 3,
+                "premise_match": 3,
+                "premises_live": 3,
+                "premise_live_matched": 3,
+                "extra_questions": 0,
+                "extra_premises": 0,
+                "ungrounded_quote_facts": 0,
+                "ambiguous_flags": 0,
+                "schema_gap_requests": 0,
+                "schema_gap_flagged": 0,
+                "schema_gap_approximated": 0,
+                "complete_goals": true,
+                "correct": true,
+                "invented_entities": [],
+                "operand_required": 1,
+                "operand_correct": 1,
+                "solid_required": 3,
+                "solid_correct": 3
+              },
+              "served": {
+                "classification": "FORM_MISMATCH",
+                "matched": [
+                  "r1",
+                  "r2"
+                ],
+                "missing": [],
+                "extra_count": 0
+              },
+              "route_code": null
+            }
+          }
+        }
+      },
+      "replay-v3-LOCKED": {
+        "before": {
+          "e2e": {
+            "CORRECT_COMPLETE": 2,
+            "FALSE_REFUSAL_CAPABILITY_GAP": 18,
+            "FORM_MISMATCH": 3,
+            "SAFE_REFUSAL": 1
+          },
+          "refusal_codes": {
+            "NOT_ASKED_IN_SOURCE": 1,
+            "OBJECT_NOT_IN_QUOTE": 1,
+            "OUT_OF_SCOPE": 1,
+            "RESPONSE_CONTRACT_INVALID": 16
+          }
+        },
+        "after": {
+          "e2e": {
+            "CORRECT_COMPLETE": 2,
+            "FALSE_REFUSAL_CAPABILITY_GAP": 17,
+            "SAFE_REFUSAL": 1,
+            "FORM_MISMATCH": 4
+          },
+          "refusal_codes": {
+            "OUT_OF_SCOPE": 1,
+            "RESPONSE_CONTRACT_INVALID": 16,
+            "OBJECT_NOT_IN_QUOTE": 1
+          }
+        },
+        "rows": {
+          "h07": {
+            "before": {
+              "case_id": "h07",
+              "extraction": {
+                "ambiguous_flags": 0,
+                "complete_goals": true,
+                "correct": true,
+                "extra_premises": 0,
+                "extra_questions": 0,
+                "goal_match": 2,
+                "goal_match_expressible": 2,
+                "intent_match": 2,
+                "invented_entities": [],
+                "n_live": 5,
+                "non_dict_facts": 0,
+                "operand_correct": 1,
+                "operand_required": 1,
+                "parse_ok": true,
+                "premise_live_matched": 3,
+                "premise_match": 3,
+                "premises_live": 3,
+                "premises_required": 3,
+                "requests_expressible": 2,
+                "requests_gold": 2,
+                "schema_gap_approximated": 0,
+                "schema_gap_flagged": 0,
+                "schema_gap_requests": 0,
+                "solid_correct": 3,
+                "solid_required": 3,
+                "ungrounded_quote_facts": 0
+              },
+              "route_code": "NOT_ASKED_IN_SOURCE",
+              "served": {
+                "classification": "FALSE_REFUSAL_CAPABILITY_GAP",
+                "extra_count": 0,
+                "matched": [],
+                "missing": []
+              }
+            },
+            "after": {
+              "case_id": "h07",
+              "extraction": {
+                "parse_ok": true,
+                "n_live": 5,
+                "non_dict_facts": 0,
+                "requests_gold": 2,
+                "intent_match": 2,
+                "goal_match": 2,
+                "requests_expressible": 2,
+                "goal_match_expressible": 2,
+                "premises_required": 3,
+                "premise_match": 3,
+                "premises_live": 3,
+                "premise_live_matched": 3,
+                "extra_questions": 0,
+                "extra_premises": 0,
+                "ungrounded_quote_facts": 0,
+                "ambiguous_flags": 0,
+                "schema_gap_requests": 0,
+                "schema_gap_flagged": 0,
+                "schema_gap_approximated": 0,
+                "complete_goals": true,
+                "correct": true,
+                "invented_entities": [],
+                "operand_required": 1,
+                "operand_correct": 1,
+                "solid_required": 3,
+                "solid_correct": 3
+              },
+              "served": {
+                "classification": "FORM_MISMATCH",
+                "matched": [
+                  "r1",
+                  "r2"
+                ],
+                "missing": [],
+                "extra_count": 0
+              },
+              "route_code": null
+            }
+          }
+        }
+      }
+    }
+  }
+}

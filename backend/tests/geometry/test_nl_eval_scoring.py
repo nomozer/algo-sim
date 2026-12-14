@@ -156,7 +156,7 @@ def test_known_wording_gaps_stay_visible(gold_report):
     """Valid wordings the Source Gate still refuses are LISTED, not hidden: this test pins the current gap list, so a
     fix (or a regression) must change it knowingly."""
     gaps = sorted(r["id"] for r in gold_report["rows"] if r["outcome"] == "INCORRECT_REFUSED")
-    assert gaps == ["pr-gap-plane-containing-face", "py-gap-notation-d", "py-gap-plane-day-labelled", "py-gap-side-in-parentheses"]
+    assert gaps == ["pr-gap-plane-containing-face", "py-gap-notation-d", "py-gap-side-in-parentheses"]
 
 
 def test_stress_extractions_are_never_served():
