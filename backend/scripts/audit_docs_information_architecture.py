@@ -216,7 +216,7 @@ CANONICAL_NEXT_ACTION = ALLOWED_CANONICAL_ACTIONS[0]
 
 # Gốc docs/ là danh sách ĐÓNG = tài liệu chuẩn tắc + tài liệu dự án + các ngoại lệ path-bound được catalog.
 # Báo cáo lịch sử còn lại nằm ở evaluation; báo cáo của wave mới nằm trong thư mục run.
-PROJECT_DOCS: tuple[str, ...] = ()
+PROJECT_DOCS: tuple[str, ...] = ("CURRENT_STATE.md",)
 DOCS_SUBDIRS = (
     "architecture", "decisions", "deployment", "development",
     "evaluation", "frontend", "reference", "research", "schemas",
@@ -224,6 +224,7 @@ DOCS_SUBDIRS = (
 HISTORICAL_REPORTS_CATALOG = "docs/README.md"
 NAVIGATION_DOCS = (
     "README.md", "CONTRIBUTING.md", "CHANGELOG.md",
+    "docs/CURRENT_STATE.md",
     "docs/architecture/overview.md", "docs/architecture/README.md",
     "docs/development/setup.md", "docs/development/testing.md", "docs/development/storage.md",
     "docs/reference/configuration.md", "docs/reference/data-contracts.md",

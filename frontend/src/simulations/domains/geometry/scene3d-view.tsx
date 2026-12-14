@@ -2262,8 +2262,6 @@ export function buildObject3D(
     const laVuongGocChungNhan = Boolean(sceneContext && isCertifiedPerpendicularLinearObject(sceneContext, o));
     const laDoanXet = Boolean(sceneContext && !laVuongGocChungNhan && isStudiedSpatialLineOrSegment(sceneContext, o));
     const laCanhBienKhoi = !laGiaoTuyen
-      && !(o.perpendicular_witness || o.annotation?.witness)
-      && !(o.formation_roles ?? []).includes("CONSTRUCT_HEIGHT")
       && !laVuongGocChungNhan
       && !laDoanXet
       && ((o.formation_roles ?? []).includes("CONSTRUCT_LATERAL_BOUNDARY") || Boolean(o.boundary_edge_ids?.length));
@@ -4306,7 +4304,13 @@ export function vatDungGoc(s: AngleConstructionShown, diemNen: Vec3[] = [], doan
   }
   const ngan = Math.min(...s.arms.map((a) => Math.hypot(a[0] - s.vertex[0], a[1] - s.vertex[1], a[2] - s.vertex[2])));
   const r = Math.min(ngan * 0.3, dk > 0 ? dk * 0.09 : 0.3);
-  const cung = angleArcPoints(s, r);
+  const d0Raw: Vec3 = [s.arms[0][0] - s.vertex[0], s.arms[0][1] - s.vertex[1], s.arms[0][2] - s.vertex[2]];
+  const d1Raw: Vec3 = [s.arms[1][0] - s.vertex[0], s.arms[1][1] - s.vertex[1], s.arms[1][2] - s.vertex[2]];
+  const l0 = Math.hypot(...d0Raw);
+  const l1 = Math.hypot(...d1Raw);
+  const isRightAngle90 =
+    l0 > 1e-6 && l1 > 1e-6 && Math.abs((d0Raw[0] * d1Raw[0] + d0Raw[1] * d1Raw[1] + d0Raw[2] * d1Raw[2]) / (l0 * l1)) < 1e-4;
+  const cung = isRightAngle90 ? [] : angleArcPoints(s, r);
   if (cung.length > 1) {
     const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(cung.map((p) => new THREE.Vector3(...p))),
       new THREE.LineBasicMaterial({ color: mau, depthTest: false, transparent: true, opacity: 0.95 }));
@@ -4314,12 +4318,20 @@ export function vatDungGoc(s: AngleConstructionShown, diemNen: Vec3[] = [], doan
     l.userData.angle_arc = true;
     ve.push(l);
   }
-  for (const m of s.rightAngles) {
+  const hasVertexRightMark = s.rightAngles.some(
+    (ra) => Math.hypot(ra.at[0] - s.vertex[0], ra.at[1] - s.vertex[1], ra.at[2] - s.vertex[2]) < 1e-4,
+  );
+  const rightMarks =
+    isRightAngle90 && !hasVertexRightMark
+      ? [...s.rightAngles, { at: s.vertex, u: d0Raw, v: d1Raw }]
+      : s.rightAngles;
+  for (const m of rightMarks) {
     const lu = Math.hypot(...m.u), lv = Math.hypot(...m.v);
     if (!(lu > 0 && lv > 0)) continue;
-    const c = Math.min(lv * 0.18, dk > 0 ? dk * 0.04 : 0.15);
+    const minArm = Math.min(lu, lv);
+    const c = Math.min(minArm * 0.18, dk > 0 ? dk * 0.04 : 0.15);
     ve.push(dauGocVuong(m.at, m.u.map((x) => x / lu) as Vec3, m.v.map((x) => x / lv) as Vec3, c,
-      PHONG_CACH_SCENE3D.rightAngle.maxLegRatio * lv, mau, g));
+      PHONG_CACH_SCENE3D.rightAngle.maxLegRatio * minArm, mau, g));
   }
   for (const x of ve) {
     x.renderOrder = 10;
@@ -11885,7 +11897,8 @@ export function Scene3DWorkspace({
           const c1y = u1[2] * v1[0] - u1[0] * v1[2];
           const c1z = u1[0] * v1[1] - u1[1] * v1[0];
           const c1Len = Math.hypot(c1x, c1y, c1z);
-          return renderedPerpMarkers.some((ex) => {
+          let sameAxisAtFoot = 0;
+          const dup = renderedPerpMarkers.some((ex) => {
             if (Math.hypot(ex.foot[0] - foot[0], ex.foot[1] - foot[1], ex.foot[2] - foot[2]) > 1e-3) {
               return false;
             }
@@ -11899,6 +11912,10 @@ export function Scene3DWorkspace({
               const uv = Math.abs(exu[0] * v1[0] + exu[1] * v1[1] + exu[2] * v1[2]);
               const vu = Math.abs(exv[0] * u1[0] + exv[1] * u1[1] + exv[2] * u1[2]);
               if ((uu > 0.995 && vv > 0.995) || (uv > 0.995 && vu > 0.995)) return true;
+              if (Math.max(uu, uv) > 0.995 || Math.max(vv, vu) > 0.995) {
+                sameAxisAtFoot += 1;
+                if (sameAxisAtFoot >= 2) return true;
+              }
               if (c1Len > 1e-6) {
                 const c2x = exu[1] * exv[2] - exu[2] * exv[1];
                 const c2y = exu[2] * exv[0] - exu[0] * exv[2];
@@ -11911,6 +11928,7 @@ export function Scene3DWorkspace({
             }
             return false;
           });
+          return dup;
         };
         const certRightMarkers = resolveCertifiedRightAngleMarkers(scene, seDung, { stepIndex: buoc });
         for (const m of certRightMarkers) {

@@ -5526,7 +5526,7 @@ def normalize_official_sample_semantic_contract(scene3d: dict[str, Any]) -> dict
                 v_role = "section"
             elif is_cut_plane:
                 v_role = "cutting_plane"
-            elif o.get("type") == "plane3" and o.get("coincides_with_solid_face"):
+            elif o.get("type") == "plane3" and o.get("coincides_with_solid_face") and o.get("surface_role") != "AUXILIARY_PLANE":
                 v_role = "solid_face_plane"
             elif is_aux_plane or o.get("authoritative") is False or "auxiliary" in (o.get("display_group") or ()):
                 v_role = "construction_helper"

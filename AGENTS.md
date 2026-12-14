@@ -8,10 +8,11 @@
 ## 1. Thứ Tự Đọc Bắt Buộc
 
 1. `AGENTS.md` và [`docs/RULES.md`](docs/RULES.md)
-2. [`docs/README.md`](docs/README.md) · [`docs/architecture/overview.md`](docs/architecture/overview.md)
-3. [`docs/OPEN_ISSUES.md`](docs/OPEN_ISSUES.md) · [`docs/evaluation/results.md`](docs/evaluation/results.md) · [`docs/evaluation/reproducibility.md`](docs/evaluation/reproducibility.md)
-4. Dùng **Graphify** (`graphify query` / `graphify path` / `graphify explain` trên `graphify-out/graph.json`, kèm kiểm tra chéo registry động bằng `git grep`) để định vị module, phụ thuộc và sở hữu trách nhiệm trước khi sửa mã.
-5. Code và test thực tế liên quan trực tiếp (bắt buộc mở file trước khi sửa).
+2. [`docs/CURRENT_STATE.md`](docs/CURRENT_STATE.md) (trạng thái hiện hành & bàn giao ngữ cảnh duy nhất)
+3. [`docs/README.md`](docs/README.md) · [`docs/architecture/overview.md`](docs/architecture/overview.md)
+4. [`docs/OPEN_ISSUES.md`](docs/OPEN_ISSUES.md) · [`docs/evaluation/results.md`](docs/evaluation/results.md) · [`docs/evaluation/reproducibility.md`](docs/evaluation/reproducibility.md)
+5. Dùng **Graphify** (`graphify query` / `graphify path` / `graphify explain` trên `graphify-out/graph.json`, kèm kiểm tra chéo registry động bằng `git grep`) để định vị module, phụ thuộc và sở hữu trách nhiệm trước khi sửa mã.
+6. Code và test thực tế liên quan trực tiếp (bắt buộc mở file trước khi sửa).
 
 ---
 
@@ -48,8 +49,8 @@
 - **Quy trình tài liệu Reuse-First / No-Report-by-Default (7 bước bắt buộc):**
   1. Xác định tài liệu sống hiện có liên quan đến nhiệm vụ ([`docs/README.md`](docs/README.md)).
   2. Chỉ đọc phần nội dung cần thiết cho thay đổi.
-  3. Cập nhật trực tiếp tài liệu chuẩn tắc đang quản lý chủ đề (`architecture/`, `development/`, `reference/`, `evaluation/`, `deployment/`, `frontend/`, `OPEN_ISSUES.md`).
-  4. Chỉ tạo tài liệu mới khi chưa có chủ sở hữu phù hợp (không tạo báo cáo `runs/`, `REPORT.md`, `HANDOFF.md`, `run.json` hay ADR cho việc thường ngày).
+  3. Cập nhật trực tiếp tại chỗ (**Update in Place · Single Source of Truth**) vào tài liệu chuẩn tắc đang quản lý chủ đề (`docs/CURRENT_STATE.md`, `architecture/`, `development/`, `reference/`, `evaluation/`, `deployment/`, `frontend/`, `OPEN_ISSUES.md`, `CHANGELOG.md`).
+  4. Chỉ tạo tài liệu mới khi chưa có chủ sở hữu phù hợp; tuyệt đối không tạo báo cáo `runs/`, `REPORT.md`, `HANDOFF.md`, `CURRENT_STATE_V2.md`, `run.json` hay ADR cho công việc thường ngày.
   5. Hợp nhất hoặc xóa bỏ nội dung/tài liệu bị thay thế khi không cần bảo toàn lịch sử (không tạo thêm `archive/` mới).
   6. Kiểm tra liên kết, `check_publication_safety.py`, `audit_docs_information_architecture.py` và các guard liên quan.
   7. Báo cáo kết quả nhiệm vụ thông thường trực tiếp trong hội thoại.
@@ -68,6 +69,6 @@
 
 ## 6. Tự Chủ Có Giới Hạn & Kiểm Chứng
 
-- Áp dụng đầy đủ 9 quy tắc kỹ thuật bền vững trong [`docs/RULES.md`](docs/RULES.md) §5: **Root Cause First**, **Example Generalization**, **No Case-Specific Patching**, **Unified Geometry Presentation**, **Step-aware Rendering**, **Preserve Semantic Context**, **Reuse First**, **Active Cleanup**, **Live Evidence**.
+- Áp dụng đầy đủ các nguyên tắc kỹ thuật bền vững trong [`docs/RULES.md`](docs/RULES.md) §5: **Root Cause First**, **Example Generalization**, **No Case-Specific Patching**, **Quality Before Completion**, **System-wide Impact Analysis**, **Minimal Sufficient Representation**, **Unified Geometry Presentation**, **Step-aware Rendering**, **Preserve Semantic Context**, **Regression Prevention**, **Reuse First**, **Active Cleanup**, **Live Verification** — và cập nhật [`docs/CURRENT_STATE.md`](docs/CURRENT_STATE.md) tại chỗ sau mỗi nhiệm vụ.
 - **Bắt buộc chờ Owner** trước khi đổi đề tài, kiến trúc lớn, chính sách bảo mật/dữ liệu, hạ tiêu chí nghiệm thu, thao tác phá hủy không khôi phục, hoặc merge/push/deploy ngoài quyền cấp.
 - Phân biệt rõ `đã triển khai` / `đã kiểm thử` / `đã xác minh độc lập` / `đã phát hành`.

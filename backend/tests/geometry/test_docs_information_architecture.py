@@ -79,10 +79,9 @@ def test_inv_04_agents_rules_entrypoint_does_not_duplicate_full_rules():
 
 
 def test_inv_05_living_docs_and_deprecated_root_docs_removed():
-    """5. Các bản tóm tắt dư thừa thời trước (ARCHITECTURE_MAP / CURRENT_STATE / CODE_INDEX) đã dọn."""
+    """5. Các bản tóm tắt dư thừa thời trước (ARCHITECTURE_MAP / CODE_INDEX) đã dọn."""
     for legacy_root_doc in (
         "ARCHITECTURE_MAP.md",
-        "CURRENT_STATE.md",
         "CODE_INDEX.md",
         "STATUS_LEDGER.md",
         "EVIDENCE_INDEX.md",
@@ -255,7 +254,7 @@ def test_inv_23_docs_root_is_a_closed_list():
     assert res["valid"] is True, (
         f"chưa phân loại: {res['unclassified']} · thiếu gốc: {res['missing_root']} · "
         f"link hỏng: {res['catalog_missing']} · thư mục lạ: {res['unexpected_dirs']}")
-    assert res["root_doc_count"] == 3
+    assert res["root_doc_count"] == 4
     assert res["catalog_count"] >= 10
     assert res["duplicate_targets"] == []
 

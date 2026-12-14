@@ -376,3 +376,23 @@ def test_stabilization_c2_qty_tokens_tightened_against_spurious_constants():
     qty_ang = next(ln for ln in g_ang.splitlines() if ln.startswith("qty ::= "))
     assert '"\\"60\\""' in qty_ang
     assert '"\\"1/2\\""' in qty_ang
+
+
+def test_la16_natural_right_prism_legs_and_missing_right_angle_guard():
+    ok = (
+        "Trong không gian có lăng trụ đứng ABC.A'B'C' với đáy ABC vuông tại đỉnh A, "
+        "hai cạnh góc vuông lần lượt dài AB = a và AC = a√3, chiều cao AA' = 2a. "
+        "Hãy tìm khoảng cách từ A tới mặt phẳng (A'BC)."
+    )
+    assert _serve_local(ok) == "SERVED"
+
+    # Negative guard: without an explicit right-angle witness at the shared vertex A,
+    # "hai cạnh góc vuông" MUST NOT be stripped by VN14_LEGS_ASSIGNED_IN_ORDER.
+    bad = (
+        "Trong không gian có lăng trụ đứng ABC.A'B'C', "
+        "hai cạnh góc vuông lần lượt dài AB = a và AC = a√3, chiều cao AA' = 2a. "
+        "Hãy tìm khoảng cách từ A tới mặt phẳng (A'BC)."
+    )
+    norm_bad = normalize_for_slm_grounding(bad, normalizer_version="v4")
+    assert "VN14_LEGS_ASSIGNED_IN_ORDER" not in [s.rule_id for s in norm_bad.steps]
+    assert "góc vuông" in norm_bad.canonical_text

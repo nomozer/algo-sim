@@ -2921,9 +2921,29 @@ class _Dung:
                     if existing_ctr is not None:
                         self.tam = existing_ctr
                     else:
-                        self.tam = next(t for t in ("O", "I", "O1", "O2") if t not in self.text_labels and t not in self.pts)
-                        self._dat(self.tam, ctr_xyz, "center_of_regular_base", {k.call, reg[0].id}, "DERIVED")
-                        self.trace[-1]["dependencies"] = list(k.base)
+                        alt_feet = [
+                            c_alt
+                            for c_alt in self.of("altitude")
+                            if c_alt.args.solid == k.name
+                            and c_alt.args.apex == k.apex
+                            and c_alt.args.foot not in self.pts
+                            and c_alt.args.foot not in k.base
+                        ]
+                        if len({c_alt.args.foot for c_alt in alt_feet}) == 1:
+                            c_alt = alt_feet[0]
+                            self.tam = c_alt.args.foot
+                            self._dat(
+                                self.tam,
+                                ctr_xyz,
+                                "altitude_foot_at_center_of_regular_base",
+                                {k.call, reg[0].id, c_alt.id},
+                                "DERIVED",
+                            )
+                            self.trace[-1]["dependencies"] = list(k.base)
+                        else:
+                            self.tam = next(t for t in ("O", "I", "O1", "O2") if t not in self.text_labels and t not in self.pts)
+                            self._dat(self.tam, ctr_xyz, "center_of_regular_base", {k.call, reg[0].id}, "DERIVED")
+                            self.trace[-1]["dependencies"] = list(k.base)
                 h2, cs = self._chieu_cao(
                     k.apex,
                     self.tam,
@@ -4417,12 +4437,6 @@ class _Dung:
                 raise TuChoi(
                     "ENGINE_SELF_CHECK_FAILED",
                     f"{c.id}: đẳng thức thể tích–diện tích toàn phần 9V² = r²(∑S_k)² không khớp trên {k.name}",
-                    (c.id,),
-                )
-            if self._he_so_euclid() is None:
-                raise TuChoi(
-                    _metric.ERR_CAN_EUCLID,
-                    "khung metric của khối đa diện có hệ số vô tỉ — chưa nhúng vào khung Euclid ℚ³ cho khối cong",
                     (c.id,),
                 )
             cert = {
@@ -6826,13 +6840,21 @@ def _dung_phan_cong(k: LoiGoi, kc: Any, secs: list[LoiGoi], subs: list[LoiGoi], 
             info[s.section] = {"var": var, "z": z, "k": None, "rsq": rsq, "kind": "circle", "centre": None, "point": None}
             kiem.append(("circle", var, ((Fraction(0), Fraction(0), z), rsq)))
             continue
-        if s.kind == "parallel_to_base_at_distance":
+        if s.kind in ("parallel_to_base_at_distance", "parallel_to_base_at_apex_distance"):
             d2, has_a = doc_so(s.distance)
             if (((unit, 1),) != (has_a or ()) if unit else bool(has_a)):
                 raise TuChoi("NON_HOMOGENEOUS_LENGTHS", f"{c.id}: khoảng cách và kích thước khối khác đơn vị", (c.id,))
-            z = sqrt_rational(d2)
-            if not isinstance(z, Fraction):
+            d_val = sqrt_rational(d2)
+            if not isinstance(d_val, Fraction):
                 raise TuChoi("CURVED_SECTION_OUTSIDE_V1_CLOSURE", f"{c.id}: khoảng cách cắt phải hữu tỉ", (c.id,))
+            if s.kind == "parallel_to_base_at_apex_distance":
+                if not apex:
+                    raise TuChoi("SOURCE_OBJECT_MISMATCH", f"{c.id}: khoảng cách từ đỉnh chỉ có nghĩa với khối có đỉnh", (c.id,))
+                if d_val <= 0:
+                    raise TuChoi("NON_POSITIVE_LENGTH", f"{c.id}: khoảng cách cắt phải dương", (c.id,))
+                z = h - d_val
+            else:
+                z = d_val
         else:                             # through the midpoint of the axis: ratio = distance from the apex / height
             if not apex:
                 raise TuChoi("SOURCE_OBJECT_MISMATCH", f"{c.id}: tỉ số từ đỉnh chỉ có nghĩa với khối có đỉnh", (c.id,))
@@ -7947,7 +7969,7 @@ def _dung_mot_nhanh(
                 not dung.tangent_records
                 and all(
                     (cert := dung.curved_certificates.get(c.id)) is not None
-                    and cert.get("mode") == "circumscribes"
+                    and cert.get("mode") in ("circumscribes", "inscribed_in")
                     and not cert["kc"].co_truc
                     for c in dung.of("curved_solid")
                 )

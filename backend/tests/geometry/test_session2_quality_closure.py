@@ -1445,3 +1445,31 @@ def test_svpr_finalization_vertex_renamed_and_multimethod_variants() -> None:
     assert saw_aux_plane and saw_base_ra and saw_equal_ticks
 
 
+def test_svpr_aux_plane_on_solid_face_and_edge_line_ref_lifecycle() -> None:
+    """SVPR Step 1b: AUXILIARY_PLANE coinciding with a solid face stays active (not solid_face_plane),
+    and newly constructed goal witnesses precede background face_plane_ref entries in step focus_ids."""
+    from app.simulation.construction.presentation_adapter import compile_multiplan_scene3d_bundle
+
+    br, res = _solve(
+        "Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 2a, cạnh bên SA vuông góc với đáy (ABCD) và SA = 2a. "
+        "Tính khoảng cách từ điểm A đến mặt phẳng (SCD).",
+        "SVPR_AUX_FACE",
+        max_plans=1,
+    )
+    assert res.status == "GOAL_VERIFIED" and res.plans
+    sc = compile_multiplan_scene3d_bundle(br.frame, res.plans)["plans"][0]["scene3d"]
+    aux_planes = [o for o in sc["objects"] if o.get("surface_role") == "AUXILIARY_PLANE"]
+    assert aux_planes, "expected an AUXILIARY_PLANE for (SAD)"
+    for ap in aux_planes:
+        assert ap.get("visual_role") != "solid_face_plane"
+        vlc = ap.get("visibility_lifecycle") or {}
+        assert vlc.get("lifecycle_reason") != "retired_after_solid_face_reference"
+    face_refs = [o["id"] for o in sc["objects"] if "face_plane_ref" in (o.get("display_group") or ())]
+    assert face_refs
+    for st in (sc.get("formation") or {}).get("steps") or ():
+        fc = st.get("focus_ids") or ()
+        if fc and len(fc) > 1 and any(fid not in face_refs for fid in fc):
+            assert fc[0] not in face_refs, f"background face_plane_ref led focus_ids: {fc}"
+
+
+

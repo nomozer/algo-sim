@@ -434,6 +434,7 @@ export function auxiliaryHiddenAt(scene: Scene3D, step: number, shown: boolean, 
         && o.coincides_with_solid_face === true
         && o.surface_role !== "CUTTING_PLANE"
         && o.surface_role !== "SECTION_REGION"
+        && o.surface_role !== "AUXILIARY_PLANE"
         && !(o.display_group ?? []).includes("target")
         && !(o.formation_roles ?? []).includes("CONSTRUCT_CUTTING_OBJECT"),
       );

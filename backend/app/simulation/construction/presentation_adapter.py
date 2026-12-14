@@ -4294,7 +4294,16 @@ def compile_proof_graph_to_scene3d(
                 return _find_visible_edge_segment_for_line(fid, cum_vis_set)
             return fid
 
-        non_superseded_vis = [oid for oid in new_vis_objs if oid not in superseded_dihedral_helpers]
+        non_superseded_vis = sorted(
+            (oid for oid in new_vis_objs if oid not in superseded_dihedral_helpers),
+            key=lambda x: (
+                1 if (
+                    "face_plane_ref" in (obj_map.get(x, {}).get("display_group") or ())
+                    or obj_map.get(x, {}).get("visual_role") == "solid_face_plane"
+                ) else 0,
+                0,
+            ),
+        )
         hi_ids_clean = list(
             dict.fromkeys(
                 r for eid in hi_ids
@@ -4761,7 +4770,13 @@ def compile_proof_graph_to_scene3d(
             v_role = "goal_witness"
         elif (o.get("type") == "section" and prod_name != "cone_axial_section_witness") or s_role == "SECTION_REGION" or (o.get("type") in ("circle3", "ellipse3") and o.get("origin") == "derived"):
             v_role = "section"
-        elif o.get("type") == "plane3" and o.get("coincides_with_solid_face") is True:
+        elif (
+            o.get("type") == "plane3"
+            and o.get("coincides_with_solid_face") is True
+            and s_role != "AUXILIARY_PLANE"
+            and not is_direct_witness
+            and oid not in derived_goal_requested_planes
+        ):
             v_role = "solid_face_plane"
             if o.get("surface_role") == "CUTTING_PLANE":
                 o["surface_role"] = "SOLID_FACE"
@@ -4779,6 +4794,8 @@ def compile_proof_graph_to_scene3d(
             v_role = "cutting_plane"
         elif (
             prod_name in auxiliary_producers
+            or oid in edge_line_ref_ids
+            or "edge_line_ref" in (o.get("display_group") or ())
             or (o.get("type") in ("plane3", "line3") and prod_op in scaffolding_ops)
             or (
                 o.get("type") in ("plane3", "line3")
@@ -4961,7 +4978,7 @@ def compile_proof_graph_to_scene3d(
                         lifecycle_reason = "retired_after_section_formed"
         elif (
             v_role == "construction_helper"
-            and o.get("origin") != "given"
+            and (o.get("origin") != "given" or oid in edge_line_ref_ids or "edge_line_ref" in (o.get("display_group") or ()))
             and o.get("type") in ("plane3", "line3", "segment3")
             and active_steps
         ):
@@ -4969,6 +4986,9 @@ def compile_proof_graph_to_scene3d(
             if prod_name == "perp_face_altitude_witness" and goal_groups:
                 own_goal_end = max((goal_end_step[g] for g in goal_groups if g in goal_end_step), default=max_helper_act)
                 max_helper_act = max(max_helper_act, own_goal_end)
+            if (oid in edge_line_ref_ids or "edge_line_ref" in (o.get("display_group") or ())) and _find_visible_edge_segment_for_line(oid, set(obj_map)):
+                # Retire an infinite carrier line as soon as its explicit helper/consumer steps end.
+                max_helper_act = max(active_steps) if active_steps else obj_max_dep_consumer_step.get(oid, first_step)
             if max_helper_act < last_step_idx:
                 hide_after = max_helper_act
                 lifecycle_reason = "retired_after_helper_consumed"

@@ -5954,7 +5954,7 @@
         "producer": "construct_plane"
        },
        "occludes_edges": false,
-       "surface_role": "CUTTING_PLANE"
+       "surface_role": "SOLID_FACE"
       },
       {
        "id": "bc",
@@ -7931,7 +7931,7 @@
         "producer": "construct_plane"
        },
        "occludes_edges": false,
-       "surface_role": "CUTTING_PLANE"
+       "surface_role": "SOLID_FACE"
       },
       {
        "id": "mpb",
@@ -8001,7 +8001,7 @@
        },
        "notation_assigned": true,
        "occludes_edges": false,
-       "surface_role": "CUTTING_PLANE"
+       "surface_role": "AUXILIARY_PLANE"
       },
       {
        "id": "kc",
@@ -9902,7 +9902,7 @@
         "producer": "construct_plane"
        },
        "occludes_edges": false,
-       "surface_role": "CUTTING_PLANE"
+       "surface_role": "SOLID_FACE"
       },
       {
        "id": "V",

@@ -3,7 +3,7 @@
 > **Thứ tự đọc bắt buộc:**
 > 1. [`../AGENTS.md`](../AGENTS.md)
 > 2. `docs/RULES.md` (file này)
-> 3. [`README.md`](README.md) · [`architecture/overview.md`](architecture/overview.md)
+> 3. [`CURRENT_STATE.md`](CURRENT_STATE.md) · [`README.md`](README.md) · [`architecture/overview.md`](architecture/overview.md)
 > 4. [`OPEN_ISSUES.md`](OPEN_ISSUES.md) · [`evaluation/results.md`](evaluation/results.md) · [`evaluation/reproducibility.md`](evaluation/reproducibility.md)
 > 5. **Graphify** (`graphify query` / `path` / `explain` trên `graphify-out/graph.json`, kèm kiểm chéo registry động) → source file và test liên quan.
 >
@@ -42,14 +42,14 @@ Không tạo thêm subsystem, layer bọc trung gian hay bảng cấu hình trù
 
 ---
 
-## 4. Quy trình Tài liệu Sống, Graphify & Kiểm thử (`Reuse First · No Report by Default`)
+## 4. Quy trình Tài liệu Sống, Graphify & Kiểm thử (`Reuse First · Single Source of Truth · No Report by Default`)
 
 ### 4.1. Vòng đời tài liệu (7 bước bắt buộc)
-1. Xác định tài liệu sống chuẩn tắc đang sở hữu chủ đề trong [`README.md`](README.md).
+1. Xác định tài liệu sống chuẩn tắc đang sở hữu chủ đề trong [`README.md`](README.md) và [`CURRENT_STATE.md`](CURRENT_STATE.md).
 2. Chỉ đọc phần liên quan; không nhân bản tài liệu tóm tắt chồng chéo.
-3. Cập nhật trực tiếp tài liệu sống (`architecture/`, `development/`, `reference/`, `evaluation/`, `frontend/`, `deployment/`, `OPEN_ISSUES.md`).
-4. Không tạo `REPORT.md`, `HANDOFF.md`, `run.json` hay thư mục `runs/` mới cho công việc thường ngày.
-5. Xóa bỏ tài liệu/nội dung cũ ngay khi đã hợp nhất xong vào nguồn chuẩn (không tạo thư mục `archive/` mới).
+3. Cập nhật trực tiếp tại chỗ (**Update in Place · Single Source of Truth**): [`CURRENT_STATE.md`](CURRENT_STATE.md) giữ tóm tắt chuyển giao hiện hành (không tạo `CURRENT_STATE_V2.md` hay bản sao theo ngày), còn số liệu/hợp đồng chi tiết cập nhật thẳng tại `architecture/`, `development/`, `reference/`, `evaluation/`, `frontend/`, `deployment/`, `OPEN_ISSUES.md`, `../CHANGELOG.md`.
+4. Không tạo `REPORT.md`, `HANDOFF.md`, `run.json` hay thư mục `runs/` mới cho công việc thường ngày; bằng chứng kỹ thuật thô đặt dưới `<storage_root>`.
+5. Xóa bỏ tài liệu/nội dung cũ ngay khi đã hợp nhất xong vào nguồn chuẩn (không tạo thư mục `archive/` mới) và bảo toàn bằng chứng nghiên cứu còn hiệu lực (**Evidence Preservation**).
 6. Chạy `audit_docs_information_architecture.py`, hygiene tests và `check_publication_safety.py`.
 7. Báo cáo kết quả trực tiếp trong hội thoại.
 
@@ -64,14 +64,15 @@ Không tạo thêm subsystem, layer bọc trung gian hay bảng cấu hình trù
 
 ---
 
-## 5. Chín Quy Tắc Kỹ Thuật Bền Vững (`Permanent Engineering Contract`)
+## 5. Chuẩn Kỹ Thuật Bền Vững (`Permanent Engineering Contract`)
 
-1. **Root Cause First:** Khi có lỗi, truy vết toàn bộ pipeline từ hiểu đề → lập kế hoạch → chuyển đổi bước dựng → trình bày 3D/2D → UI để sửa tận gốc tại tầng chịu trách nhiệm.
+1. **Root Cause First & Quality Before Completion:** Khi có lỗi, truy vết toàn bộ pipeline từ hiểu đề → lập kế hoạch → chuyển đổi bước dựng → trình bày 3D/2D → UI để sửa tận gốc tại tầng chịu trách nhiệm; không đánh đổi tính đúng và chất lượng trình bày để đóng nhanh.
 2. **Example Generalization:** Mọi ví dụ, đề toán, Case ID hay ảnh Owner gửi chỉ là đại diện cho một nhóm lỗi tổng quát; phải chủ động tìm biến thể, đổi tên, đa mục tiêu và phản ví dụ cùng cơ chế.
 3. **No Case-Specific Patching:** Cấm tuyệt đối hardcode theo đề bài, tên điểm, tên mặt phẳng, số bước cố định hay Case ID trong mã sản phẩm hoặc trong test giả.
-4. **Unified Geometry Presentation:** Bài mẫu thư viện, bài live từ người học, mô phỏng đã lưu và chia sẻ `/s/<id>`, cùng hai chế độ 3D (`scene3d-view.tsx`) và 2D (`illustration-renderer.ts`) dùng chung chuẩn màu, nét, ký hiệu và hợp đồng trình bày (`frontend/design-system.md`).
-5. **Step-aware Rendering:** Mọi đối tượng chính, đối tượng phụ, mặt phẳng, nhãn, cung góc và dấu vuông góc chỉ xuất hiện khi bước dựng tương ứng có hiệu lực và thu hồi đúng lúc khi vai trò kết thúc.
-6. **Preserve Semantic Context:** Không ẩn sớm đối tượng đang làm ngữ cảnh cho bước hiện tại hoặc các bước tiêu thụ kế tiếp trong cùng nhóm mục tiêu.
-7. **Reuse First:** Ưu tiên mở rộng module, helper, tài liệu sống và bộ kiểm thử sẵn có; không đẻ wrapper hoặc báo cáo dư thừa mỗi lần làm việc.
-8. **Active Cleanup:** Tháo bỏ logic, tài liệu, nhánh và tài nguyên tạm đã hết vai trò ngay trong phạm vi thay đổi (luôn an toàn với NTFS junction theo [`development/storage.md`](development/storage.md)).
-9. **Live Evidence:** Các thay đổi ảnh hưởng đến hiểu đề, dựng hình hoặc hiển thị bắt buộc được xác minh trên runtime và trình duyệt thật kèm ảnh trước/sau trước khi coi là hoàn tất.
+4. **System-wide Impact Analysis & Regression Prevention:** Đánh giá mọi consumer dùng chung hợp đồng trước khi sửa và khóa mọi lớp lỗi đã sửa bằng regression test tổng quát trong suite miền hiện có.
+5. **Unified Geometry Presentation (`Unified Presentation Policy`):** Bài mẫu thư viện, bài live từ người học, mô phỏng đã lưu và chia sẻ `/s/<id>`, cùng hai chế độ 3D (`scene3d-view.tsx`) và 2D (`illustration-renderer.ts`) dùng chung chuẩn màu, nét, ký hiệu và hợp đồng trình bày (`frontend/design-system.md`).
+6. **Step-aware Rendering & Minimal Sufficient Representation:** Mọi đối tượng chính, đối tượng phụ, mặt phẳng, nhãn, cung góc và dấu vuông góc chỉ xuất hiện khi bước dựng tương ứng có hiệu lực, dùng mức biểu diễn tối giản đủ nghĩa, và thu hồi đúng lúc khi vai trò kết thúc.
+7. **Preserve Semantic Context:** Không ẩn sớm đối tượng đang làm ngữ cảnh cho bước hiện tại hoặc các bước tiêu thụ kế tiếp trong cùng nhóm mục tiêu.
+8. **Reuse First:** Ưu tiên mở rộng module, helper, tài liệu sống và bộ kiểm thử sẵn có; không đẻ wrapper hoặc báo cáo dư thừa mỗi lần làm việc.
+9. **Active Cleanup:** Tháo bỏ logic, tài liệu, nhánh và tài nguyên tạm đã hết vai trò ngay trong phạm vi thay đổi (luôn an toàn với NTFS junction theo [`development/storage.md`](development/storage.md)).
+10. **Live Verification (`Live Evidence`):** Các thay đổi ảnh hưởng đến hiểu đề, dựng hình hoặc hiển thị bắt buộc được xác minh trên runtime và trình duyệt thật kèm ảnh trước/sau trước khi coi là hoàn tất.

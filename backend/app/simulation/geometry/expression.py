@@ -502,6 +502,9 @@ def _is_ascii_digit(ch: str) -> bool:
     return "0" <= ch <= "9"
 
 
+_CAN_SQRT_RE = re.compile(r"căn(?:\s+bậc\s+(?:hai|2))?(?:\s+của)?(?=\s*[\d(])", re.IGNORECASE | re.UNICODE)
+
+
 def _tokenize(src: str, base_offset: int) -> list[_Tok]:
     toks: list[_Tok] = []
     i, n = 0, len(src)
@@ -559,6 +562,12 @@ def _tokenize(src: str, base_offset: int) -> list[_Tok]:
             toks.append(_Tok("OP", norm_op, pos, pos + 1))
             i += 1
             continue
+        if ch in "cC":
+            m_can = _CAN_SQRT_RE.match(src, i)
+            if m_can is not None:
+                toks.append(_Tok("SQRT", m_can.group(0), pos, base_offset + m_can.end()))
+                i = m_can.end()
+                continue
         if ("A" <= ch <= "Z") or ("a" <= ch <= "z"):
             j = i
             while j < n and (("A" <= src[j] <= "Z") or ("a" <= src[j] <= "z")):
@@ -864,8 +873,12 @@ def scan_expression_prefix(
             if depth == 0:
                 candidates.append(j)
             continue
-        # Stop scanning across multi-letter Vietnamese prose words at depth 0 (except sqrt/pi/units).
+        # Stop scanning across multi-letter Vietnamese prose words at depth 0 (except sqrt/pi/units/spoken căn <num>).
         if depth == 0 and (ch.isalpha() or "\u00c0" <= ch <= "\u1ef9"):
+            m_can_p = _CAN_SQRT_RE.match(text, j) if ch in "cC" else None
+            if m_can_p is not None:
+                j = m_can_p.end()
+                continue
             k = j
             while k < n and (text[k].isalpha() or "\u00c0" <= text[k] <= "\u1ef9"):
                 k += 1

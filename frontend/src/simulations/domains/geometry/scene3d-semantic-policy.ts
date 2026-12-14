@@ -592,9 +592,9 @@ export function resolveSphereReferenceGreatCirclePolicy(
       center,
       normal: canonicalNormal,
       radiusSq,
-      frontOpacity: 0.78,
-      hiddenOpacity: 0.78,
-      strokeScale: 0.27,
+      frontOpacity: 0.42,
+      hiddenOpacity: 0.24,
+      strokeScale: 0.22,
       reason: "inscribed_sphere_reference",
     };
   }
@@ -609,9 +609,9 @@ export function resolveSphereReferenceGreatCirclePolicy(
       center,
       normal: canonicalNormal,
       radiusSq,
-      frontOpacity: 0.85,
-      hiddenOpacity: 0.52,
-      strokeScale: 0.27,
+      frontOpacity: 0.46,
+      hiddenOpacity: 0.24,
+      strokeScale: 0.22,
       reason: "circumscribed_sphere_reference",
     };
   }
@@ -5170,7 +5170,11 @@ export function resolveAdaptivePlaneVisualization(
   }
 
   const style = resolveStudiedPlaneVisualStyle(scene, planeObj, scene.objects);
-  if (!hasCutResult && style.coexistingCount === 1 && defTriInfo) {
+  if (
+    !hasCutResult
+    && defTriInfo
+    && (style.coexistingCount === 1 || planeObj.coincides_with_solid_face === true)
+  ) {
     const triTol = Math.max(1e-3, dk * 0.015);
     const exteriorRelPts: Vec3[] = [];
     for (const obj of scene.objects) {
@@ -8201,11 +8205,14 @@ export function resolveLineDisplaySpan(
 
   const roles = lineObj.formation_roles ?? [];
   const isAuxTwoPointCarrier =
-    lineObj.origin === "derived"
-    && roles.includes("CONSTRUCT_AUXILIARY_GEOMETRY")
-    && !isIntersectionLineOrSegment(lineObj, scene)
+    !isIntersectionLineOrSegment(lineObj, scene)
     && !isPrimarySpatialLine(lineObj, scene)
-    && (lineObj.depends ?? []).length === 2;
+    && (lineObj.depends ?? []).length === 2
+    && (
+      (lineObj.origin === "derived" && roles.includes("CONSTRUCT_AUXILIARY_GEOMETRY"))
+      || (lineObj.display_group ?? []).includes("edge_line_ref")
+      || (lineObj.origin as string) === "given"
+    );
 
   if (isAuxTwoPointCarrier) {
     const exactScene = exactSceneOriginOf(scene);
@@ -11098,19 +11105,22 @@ export function isCertifiedPerpendicularLinearObject(
   if (!isWitnessProvenAndOrthogonal(exactScene, o)) return false;
 
   const roles = o.formation_roles ?? [];
-  if (roles.includes("CONSTRUCT_HEIGHT")) return true;
-  if (roles.includes("CONSTRUCT_LATERAL_BOUNDARY") && !roles.includes("CONSTRUCT_HEIGHT")) {
-    const pwOn = o.perpendicular_witness?.on;
-    const siblingPerpLateralCount = scene.objects.filter(
+  const isLatBoundary = (x: SceneObject): boolean =>
+    (x.formation_roles ?? []).includes("CONSTRUCT_LATERAL_BOUNDARY") || Boolean(x.boundary_edge_ids?.length);
+  if (isLatBoundary(o) && !(o.display_group ?? []).includes("target")) {
+    const latPerpSegments = scene.objects.filter(
       (x) =>
         x.type === "segment3"
-        && (x.formation_roles ?? []).includes("CONSTRUCT_LATERAL_BOUNDARY")
-        && !(x.formation_roles ?? []).includes("CONSTRUCT_HEIGHT")
-        && Boolean(x.perpendicular_witness)
-        && (!pwOn || x.perpendicular_witness?.on === pwOn),
-    ).length;
-    if (siblingPerpLateralCount !== 1) return false;
+        && isLatBoundary(x)
+        && ((x.formation_roles ?? []).includes("CONSTRUCT_HEIGHT") || Boolean(x.perpendicular_witness)),
+    );
+    const pwOn = o.perpendicular_witness?.on;
+    const siblingPerpLateralCount = pwOn
+      ? latPerpSegments.filter((x) => !x.perpendicular_witness?.on || x.perpendicular_witness.on === pwOn).length
+      : latPerpSegments.length;
+    if (siblingPerpLateralCount > 1) return false;
   }
+  if (roles.includes("CONSTRUCT_HEIGHT")) return true;
   if (o.perpendicular_witness || o.annotation?.witness) return true;
 
   const curvedSegRole = classifyCurvedSegmentRole(scene, o);
@@ -18301,6 +18311,7 @@ export function buildPedagogicalConstructionPlan(
           && po.type === "plane3"
           && (
             po.surface_role === "CUTTING_PLANE"
+            || (po.surface_role === "AUXILIARY_PLANE" && Boolean(po.notation?.trim()))
             || isInterCarrierDupPlaneId(id)
             || workScene.objects.some(
               (cand) =>

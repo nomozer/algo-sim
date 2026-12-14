@@ -1275,7 +1275,7 @@
         "producer": "construct_plane"
        },
        "occludes_edges": false,
-       "surface_role": "CUTTING_PLANE"
+       "surface_role": "SOLID_FACE"
       },
       {
        "id": "mp_MNP",
@@ -10362,7 +10362,7 @@
         "producer": "construct_plane"
        },
        "occludes_edges": false,
-       "surface_role": "CUTTING_PLANE"
+       "surface_role": "SOLID_FACE"
       },
       {
        "id": "sbc",
@@ -10438,7 +10438,7 @@
         "producer": "construct_plane"
        },
        "occludes_edges": false,
-       "surface_role": "CUTTING_PLANE"
+       "surface_role": "SOLID_FACE"
       },
       {
        "id": "ah",
@@ -13370,7 +13370,7 @@
         "producer": "construct_plane"
        },
        "occludes_edges": false,
-       "surface_role": "CUTTING_PLANE"
+       "surface_role": "SOLID_FACE"
       },
       {
        "id": "sbc",
@@ -13447,7 +13447,7 @@
         "producer": "construct_plane"
        },
        "occludes_edges": false,
-       "surface_role": "CUTTING_PLANE"
+       "surface_role": "SOLID_FACE"
       },
       {
        "id": "mp_SAH",
@@ -13523,7 +13523,7 @@
         "producer": "construct_plane"
        },
        "occludes_edges": false,
-       "surface_role": "CUTTING_PLANE"
+       "surface_role": "AUXILIARY_PLANE"
       },
       {
        "id": "bc",
@@ -17056,7 +17056,7 @@
         "producer": "construct_plane"
        },
        "occludes_edges": false,
-       "surface_role": "CUTTING_PLANE"
+       "surface_role": "SOLID_FACE"
       },
       {
        "id": "sac",
@@ -17132,7 +17132,7 @@
         "producer": "construct_plane"
        },
        "occludes_edges": false,
-       "surface_role": "CUTTING_PLANE"
+       "surface_role": "AUXILIARY_PLANE"
       },
       {
        "id": "sc",
@@ -26796,7 +26796,7 @@
         "producer": "construct_plane"
        },
        "occludes_edges": false,
-       "surface_role": "CUTTING_PLANE"
+       "surface_role": "AUXILIARY_PLANE"
       },
       {
        "id": "tam_giac_ABC",
@@ -29423,7 +29423,7 @@
         "producer": "plane_perpendicular_to_line"
        },
        "occludes_edges": false,
-       "surface_role": "CUTTING_PLANE"
+       "surface_role": "AUXILIARY_PLANE"
       },
       {
        "id": "doan_IA",
@@ -35666,7 +35666,7 @@
         "producer": "construct_plane"
        },
        "occludes_edges": false,
-       "surface_role": "CUTTING_PLANE"
+       "surface_role": "SOLID_FACE"
       },
       {
        "id": "ab",
@@ -35940,7 +35940,7 @@
        },
        "notation_assigned": true,
        "occludes_edges": false,
-       "surface_role": "CUTTING_PLANE"
+       "surface_role": "AUXILIARY_PLANE"
       },
       {
        "id": "mp_tt_AD",
@@ -36010,7 +36010,7 @@
        },
        "notation_assigned": true,
        "occludes_edges": false,
-       "surface_role": "CUTTING_PLANE"
+       "surface_role": "AUXILIARY_PLANE"
       },
       {
        "id": "mp_tt_SA",
@@ -36080,7 +36080,7 @@
        },
        "notation_assigned": true,
        "occludes_edges": false,
-       "surface_role": "CUTTING_PLANE"
+       "surface_role": "AUXILIARY_PLANE"
       },
       {
        "id": "truc_day",

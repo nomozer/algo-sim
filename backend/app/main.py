@@ -1352,7 +1352,12 @@ app.add_middleware(_StreamingBodyLimitAndDocsGateMiddleware)
 #       bounded dashed sheets, base right-angle & equal-segment tick marks, step-aware `min_step` witness gating,
 #       `_ensure_readout_deps_created` visual dep resolution, strict Section 0-2 conclusion-step arc gating, and
 #       corpus-wide SVPR invariants); rows `169:route-d*` MISS (`tests/test_cache_candidate_169_invalidation.py`).
-CACHE_VERSION = "170"
+# 171 — 2026-12-14 (system-quality-closure, Candidate 171): rational Gram insphere for regular bases, preserved
+#       `AUXILIARY_PLANE`/`edge_line_ref` lifecycles, spoken `căn` & apex-distance/multi-host deterministic NLU + v4
+#       normalizer fixes, restrained sphere great-circle equators, neutral multi-lateral prism edges, 90° angle-arc
+#       suppression + right-angle squares (3D & 2D), co-foot right-angle dedup, and 22-sample `surface_role` cleanup;
+#       rows `170:route-d*` MISS.
+CACHE_VERSION = "171"
 
 #: Chế độ định tuyến Hybrid `/4` do máy chủ sở hữu (`local-native`, `0` gọi AI ngoài):
 #: - `local-only-scoped` (mặc định sản phẩm): local parser / lowering / normalizer v4 / `AxoV9`.

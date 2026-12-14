@@ -699,7 +699,7 @@ def bridge_verified_facts_to_construction_input(
                     pt_lbl = str(cp.get("point") or _fresh_lbl("M"))
                     pending.append(PendingConstruction(f"pend_{seq}_pt", "op.divide_segment_ratio", pt_lbl, {"a": apex_lbl, "b": center_lbl}, params={"ratio": str(r_val)}, description=f"Xác định điểm {pt_lbl} chia trục {apex_lbl}{center_lbl} theo tỉ số {r_val}"))
                     pending.append(PendingConstruction(f"pend_{seq}_pl", "op.plane_through_point_parallel_plane", sec_pl_id, {"point": pt_lbl, "plane": "pl_base"}, description=q_str))
-                elif ck == "parallel_to_base_at_distance":
+                elif ck in ("parallel_to_base_at_distance", "parallel_to_base_at_apex_distance"):
                     from fractions import Fraction
                     from app.simulation.geometry import radical as R
 
@@ -719,10 +719,15 @@ def bridge_verified_facts_to_construction_input(
                         return VerifiedBridgeOutcome(VERIFIED_INPUT_BRIDGE_VERSION, False, "REFUSED", "CURVED_SECTION_OUTSIDE_V1_CLOSURE", "Height and distance must be rational.", None, None, (), tuple(kh.calls))
                     if d_ex <= 0 or d_ex >= h_ex:
                         return VerifiedBridgeOutcome(VERIFIED_INPUT_BRIDGE_VERSION, False, "REFUSED", "CURVED_PLANE_DOES_NOT_CUT", f"Section distance {d_ex} outside (0, {h_ex}).", None, None, (), tuple(kh.calls))
-                    ratio_from_base = d_ex / h_ex
+                    ratio_from_base = (h_ex - d_ex) / h_ex if ck == "parallel_to_base_at_apex_distance" else (d_ex / h_ex)
                     seq += 1
                     pt_lbl = str(cp.get("point") or _fresh_lbl("H"))
-                    pending.append(PendingConstruction(f"pend_{seq}_pt", "op.divide_segment_ratio", pt_lbl, {"a": center_lbl, "b": apex_lbl}, params={"ratio": str(ratio_from_base)}, description=f"Lấy điểm {pt_lbl} trên trục {center_lbl}{apex_lbl} cách đáy một khoảng bằng dữ kiện"))
+                    desc_pt = (
+                        f"Lấy điểm {pt_lbl} trên trục {apex_lbl}{center_lbl} cách đỉnh một khoảng bằng dữ kiện"
+                        if ck == "parallel_to_base_at_apex_distance"
+                        else f"Lấy điểm {pt_lbl} trên trục {center_lbl}{apex_lbl} cách đáy một khoảng bằng dữ kiện"
+                    )
+                    pending.append(PendingConstruction(f"pend_{seq}_pt", "op.divide_segment_ratio", pt_lbl, {"a": center_lbl, "b": apex_lbl}, params={"ratio": str(ratio_from_base)}, description=desc_pt))
                     pending.append(PendingConstruction(f"pend_{seq}_pl", "op.plane_through_point_parallel_plane", sec_pl_id, {"point": pt_lbl, "plane": "pl_base"}, description=q_str))
             else:
                 curved_planes.append({"plane_id": sec_pl_id, "kind": ck, "distance": cp.get("distance"), "plane": pl_raw})

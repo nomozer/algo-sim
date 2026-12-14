@@ -1538,6 +1538,12 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
   }
 
   const isSolidsOrCurved = visibleSolids.length > 0 || curvedVolumes.length > 0;
+  const latPerpSegmentsCount = visibleObjects.filter(
+    (x) =>
+      x.type === "segment3"
+      && ((x.formation_roles ?? []).includes("CONSTRUCT_LATERAL_BOUNDARY") || Boolean(x.boundary_edge_ids?.length))
+      && ((x.formation_roles ?? []).includes("CONSTRUCT_HEIGHT") || Boolean(x.perpendicular_witness)),
+  ).length;
   for (const o of visibleObjects) {
     if (o.type !== "segment3") continue;
     const pa = safeVec3(o.point_a ?? o.endpoints?.[0], quat);
@@ -1559,11 +1565,17 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
       || (o.display_group ?? []).includes("target")
       || semantics.goalDepIds.has(o.id);
     const isCurvedAxis = curvedAxisKeys.has(k);
+    const isLatBoundary =
+      (o.formation_roles ?? []).includes("CONSTRUCT_LATERAL_BOUNDARY")
+      || Boolean(o.boundary_edge_ids?.length);
     const isPerp =
-      Boolean(o.perpendicular_witness)
-      || Boolean(witnessVai)
-      || isCurvedAxis
-      || /truc|altitude|_perp/i.test(o.id);
+      !(isLatBoundary && latPerpSegmentsCount > 1 && !isExplicitTarget)
+      && (
+        Boolean(o.perpendicular_witness)
+        || Boolean(witnessVai)
+        || isCurvedAxis
+        || /truc|altitude|_perp/i.test(o.id)
+      );
     const coincidesSolid = segmentMatchesAny(pa, pb, allSolidRefs3);
     const coincidesSection = segmentMatchesAny(pa, pb, sectionEdgeRefs3);
 
@@ -2247,6 +2259,14 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
     }
 
     for (const { v3, a0, a1 } of rotatedAngles) {
+      const d0 = sub3(a0, v3);
+      const d1 = sub3(a1, v3);
+      const l0 = len3(d0);
+      const l1 = len3(d1);
+      if (l0 > 1e-6 && l1 > 1e-6 && Math.abs((d0[0] * d1[0] + d0[1] * d1[1] + d0[2] * d1[2]) / (l0 * l1)) < 1e-4) {
+        drawRightAngleMark(v3, d0, d1, ILLUSTRATION_PALETTE.targetStroke);
+        continue;
+      }
       const minArm = Math.min(len3(sub3(a0, v3)), len3(sub3(a1, v3)));
       const arcR = Math.min(minArm * 0.38, Math.max(coreRadius3 * 0.28, 11.5 / scale));
       if (arcR > 1e-4) {

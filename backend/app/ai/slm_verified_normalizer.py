@@ -637,7 +637,7 @@ def _unused_point_label(text: str, preferred: tuple[str, ...] = ("G", "I", "K", 
 # list lengths, the same segment on both sides, no yes/no question) does not hold, and `_apply_safe_sub` blocks it in a
 # conditional or negated sentence. The Source Gate then verifies the canonical text exactly as it verifies typed input.
 _SEG = r"[A-Z][0-9]*'?[A-Z][0-9]*'?"
-_VAL = r"(?:(?:\d+(?:,\d+)?(?:√\d+)?|√\d+)a?|a)(?![\w'√])"
+_VAL = r"(?:(?:\d+(?:,\d+)?(?:√\d+)?|√\d+)a?|a(?:√\d+)?)(?![\w'√])"
 _SEG_LIST = rf"{_SEG}(?:\s*,\s*{_SEG})*(?:\s*,?\s*và\s+{_SEG})"
 _VAL_LIST = rf"{_VAL}(?:\s*,\s*{_VAL})*(?:\s*,?\s*và\s+{_VAL})"
 _PERP_PAIRWISE = r"(?:đôi\s+một\s+vuông\s+góc(?:\s+với\s+nhau)?|vuông\s+góc\s+(?:với\s+nhau\s+)?từng\s+đôi(?:\s+một)?)"
@@ -837,7 +837,7 @@ def _apply_v15_composition(
             # "hai cạnh góc vuông X, Y" is dropped only when the text states the right angle at their common vertex
             common = set(segs[0]) & set(segs[1]) if len(segs) == 2 else set()
             if len(common) != 1 or not re.search(
-                    rf"vuông(?:\s+cân)?\s+(?:tại|ở)\s+{re.escape(next(iter(common)))}(?![\w'])", text):
+                    rf"vuông(?:\s+cân)?\s+(?:tại|ở)\s+(?:đỉnh\s+)?{re.escape(next(iter(common)))}(?![\w'])", text):
                 return m.group(0)
         mid = m.groupdict().get("mid")
         return f"{m['segs']} đôi một vuông góc, {out}" if mid else out
@@ -865,6 +865,27 @@ def _apply_v15_composition(
             rf"(?P<vals>{_VAL}(?:\s*,\s*|\s+và\s+){_VAL})(?![\w'])", re.UNICODE),
         repl=_repl_respective, steps=steps, skip_if_cond_or_neg=True, scope="LOCAL_ENTITY_LIST",
         evidence="two_segments_two_lengths_in_order")
+
+    def _repl_legs_assigned(m: re.Match[str]) -> str:
+        pts1 = re.findall(r"[A-Z][0-9]*'?", m["s1"])
+        pts2 = re.findall(r"[A-Z][0-9]*'?", m["s2"])
+        common = set(pts1) & set(pts2) if len(pts1) == 2 and len(pts2) == 2 and pts1 != pts2 else set()
+        if len(common) != 1 or not re.search(
+                rf"vuông(?:\s+cân)?\s+(?:tại|ở)\s+(?:đỉnh\s+)?{re.escape(next(iter(common)))}(?![\w'])", text):
+            return m.group(0)
+        return f"{m['s1']} = {m['v1']} và {m['s2']} = {m['v2']}"
+
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map, rule_id="VN14_LEGS_ASSIGNED_IN_ORDER",
+        pattern=re.compile(
+            rf"hai\s+cạnh\s+góc\s+vuông\s+(?:(?:lần\s+lượt|tương\s+ứng|theo\s+thứ\s+tự)\s+)?"
+            rf"(?:có\s+độ\s+dài|độ\s+dài|dài|là|bằng)\s+"
+            rf"(?P<s1>{_SEG})\s*=\s*(?P<v1>{_VAL})\s*(?:,\s*|\s+và\s+)(?P<s2>{_SEG})\s*=\s*(?P<v2>{_VAL})(?![\w'])",
+            re.UNICODE,
+        ),
+        repl=_repl_legs_assigned, steps=steps, skip_if_cond_or_neg=True, scope="LOCAL_ENTITY_LIST",
+        evidence="right_triangle_leg_assignments_with_right_angle_witness",
+    )
 
     # VN15 "chiều cao (của) (hình/khối) lăng trụ (đứng …) bằng/là/= V" → the form the parser reads
     cur, pos_map = _apply_safe_sub(
@@ -1018,6 +1039,21 @@ def _apply_v3_pre_closure(
         skip_if_cond_or_neg=True,
         scope="CONVERSATIONAL_OPENER",
         evidence="strip_non_mathematical_colloquial_opener",
+    )
+    cur, pos_map = _apply_safe_sub(
+        cur, norm0=norm0, pos_map=pos_map,
+        rule_id="VN02_SPATIAL_EXISTENTIAL_OPENER",
+        pattern=re.compile(
+            r"^\s*Trong\s+không\s+gian(?!\s+(?:tọa\s+độ|Oxyz))\s+có\s+"
+            r"(?=(?:một\s+)?(?:(?:hình|khối)\s+)?(?:chóp|lăng\s+trụ|hộp|lập\s+phương|tứ\s+diện|nón|trụ|cầu)(?!\w))",
+            re.IGNORECASE | re.UNICODE,
+        ),
+        repl="Cho ",
+        steps=steps,
+        count=1,
+        skip_if_cond_or_neg=True,
+        scope="CONVERSATIONAL_OPENER",
+        evidence="normalize_spatial_existential_opener_to_cho",
     )
 
     def _repl_declaration(m: re.Match[str]) -> str:
@@ -3865,7 +3901,7 @@ def _apply_phase3_p3_surface_closure(
         cur, norm0=norm0, pos_map=pos_map,
         rule_id="P3_SPLIT_MULTI_GOAL_VA",
         pattern=re.compile(
-            r"((?:(?<=^)|(?<=[.!?]\s))(?:Hãy\s+)?(?:Tính|Tìm|Xác\s+định)\s+(?!.*?\bbiết\b)[^.?!]+?)\s+và\s+(?=(?:góc|khoảng\s+cách|độ\s+dài|thể\s+tích|diện\s+tích|bán\s+kính|côsin|cos|sin)\b)",
+            r"((?:(?<=^)|(?<=[.!?]\s))(?:Hãy\s+)?(?:Tính|Tìm|Xác\s+định)\s+(?!.*?\bbiết\b)(?!.*?\b(?:nội|ngoại)\s+tiếp\s+(?:và|cùng)\b)[^.?!]+?)\s+và\s+(?=(?:góc|khoảng\s+cách|độ\s+dài|thể\s+tích|diện\s+tích|bán\s+kính|côsin|cos|sin)\b)",
             re.IGNORECASE | re.UNICODE,
         ),
         repl=r"\1. Tính ",

@@ -152,21 +152,23 @@ _AFTER_EQ_WORD = r"(?:(?<==\s)|(?<==)|(?<=bằng\s)|(?<=cạnh\s)|(?<=là\s)|(?<
 _PAREN_UNIT_RE = r"\s*(?:(?-i:cm|dm|mm|km|m)|(?i:đvđd|đvdt|đvtt))(?:\s*(?:[²³]|\^\s*[23]|[23]))?\s*\)"
 _ATTACHED_UNIT_RE = r"(?=(?:(?-i:cm|dm|mm|km|m)(?:\s*(?:[²³]|\^\s*[23]|[23]))?|(?i:đvđd|đvdt|đvtt))(?!" + _W_NO_SUP + r")(?![²³^0-9]))"
 _EXPR_END_BOUND = r"(?:(?<=[0-9²³)])" + _ATTACHED_UNIT_RE + r"|(?!" + _W_NO_SUP + r")(?![²³^]))(?![.,]\d)"
+_CAN_SQRT_UNIT = r"(?i:căn(?:\s+bậc\s+(?:hai|2))?(?:\s+của)?)(?=\s*[\d(])"
+_SQRT_PREFIX = rf"(?:√|(?-i:sqrt)|{_CAN_SQRT_UNIT})"
 _SO_ATOM_CORE = (
     r"(?:"
     r"\d+(?:[.,]\d+(?![.,]\d))?"
-    r"|(?:√|(?-i:sqrt))\s*(?:\((?!" + _PAREN_UNIT_RE + r")(?-i:[0-9a-z.,+\-*/^²³√\s]+)\)|\d+(?:[.,]\d+(?![.,]\d))?|(?-i:[a-z])(?!" + _W_NO_SUP + r"))"
+    r"|" + _SQRT_PREFIX + r"\s*(?:\((?!" + _PAREN_UNIT_RE + r")(?-i:[0-9a-z.,+\-*/^²³√\s]+)\)|\d+(?:[.,]\d+(?![.,]\d))?|(?-i:[a-z])(?!" + _W_NO_SUP + r"))"
     r"|\((?!" + _PAREN_UNIT_RE + r")(?=(?-i:[0-9a-z.,+\-*/^²³√\s]*[0-9√²³^+\-*/]))(?-i:[0-9a-z.,+\-*/^²³√\s]+)\)"
     r"|\((?-i:[a-z])\)(?=\s*(?:[²³]|\^\s*[23]))"
     r"|(?-i:a)(?!" + _W_NO_SUP + r")(?!\s*=|\s+la\s+so\b)"
-    r"|(?!(?:" + _PREV_QTY_CHAR + r")(?-i:m)(?:[²³]|\^\s*[23])?(?!" + _W_NO_SUP + r"))(?-i:[b-z])(?!" + _W_NO_SUP + r")(?=\s*(?:[²³√*/]|\^\s*[23]))"
+    r"|(?!(?:" + _PREV_QTY_CHAR + r")(?-i:m)(?:[²³]|\^\s*[23])?(?!" + _W_NO_SUP + r"))(?-i:[b-z])(?!" + _W_NO_SUP + r")(?=\s*(?:[²³√*/]|\^\s*[23]|" + _CAN_SQRT_UNIT + r"))"
     r"|" + _AFTER_EQ_WORD + r"(?-i:[b-z])(?!" + _W_NO_SUP + r")(?!\s*=)"
     r")(?:\s*(?:[²³]|\^\s*[23]))?"
 )
 _SO_CONT_ATOM = (
     r"(?:"
     r"\d+(?:[.,]\d+(?![.,]\d))?"
-    r"|(?:√|(?-i:sqrt))\s*(?:\((?!" + _PAREN_UNIT_RE + r")(?-i:[0-9a-z.,+\-*/^²³√\s]+)\)|\d+(?:[.,]\d+(?![.,]\d))?|(?-i:[a-z])(?!" + _W_NO_SUP + r"))"
+    r"|" + _SQRT_PREFIX + r"\s*(?:\((?!" + _PAREN_UNIT_RE + r")(?-i:[0-9a-z.,+\-*/^²³√\s]+)\)|\d+(?:[.,]\d+(?![.,]\d))?|(?-i:[a-z])(?!" + _W_NO_SUP + r"))"
     r"|\((?!" + _PAREN_UNIT_RE + r")(?=(?-i:[0-9a-z.,+\-*/^²³√\s]*[0-9√²³^+\-*/]))(?-i:[0-9a-z.,+\-*/^²³√\s]+)\)"
     r"|\((?-i:[a-z])\)(?=\s*(?:[²³]|\^\s*[23]))"
     r"|(?-i:[a-z])(?!" + _W_NO_SUP + r")"
@@ -175,12 +177,12 @@ _SO_CONT_ATOM = (
 _SO_SLOT_EXPR = (
     r"(?:"
     r"\d+(?:[.,]\d+(?![.,]\d))?"
-    r"|(?:√|(?-i:sqrt))\s*(?:\((?!" + _PAREN_UNIT_RE + r")(?-i:[0-9a-z.,+\-*/^²³√\s]+)\)|\d+(?:[.,]\d+(?![.,]\d))?|(?-i:[a-z])(?!" + _W_NO_SUP + r"))"
+    r"|" + _SQRT_PREFIX + r"\s*(?:\((?!" + _PAREN_UNIT_RE + r")(?-i:[0-9a-z.,+\-*/^²³√\s]+)\)|\d+(?:[.,]\d+(?![.,]\d))?|(?-i:[a-z])(?!" + _W_NO_SUP + r"))"
     r"|\((?!" + _PAREN_UNIT_RE + r")(?=(?-i:[0-9a-z.,+\-*/^²³√\s]*[0-9√²³^+\-*/]))(?-i:[0-9a-z.,+\-*/^²³√\s]+)\)"
     r"|\((?-i:[a-z])\)(?=\s*(?:[²³]|\^\s*[23]))"
     r"|(?-i:[a-z])(?!" + _W_NO_SUP + r")"
     r")(?:\s*(?:[²³]|\^\s*[23]))?"
-    + r"(?:(?:\s*[*/]\s*|(?=[√]|(?:\((?!" + _PAREN_UNIT_RE + r"))|(?-i:[a-ln-z])(?!" + _W_NO_SUP + r")))" + _SO_CONT_ATOM
+    + r"(?:(?:\s*[*/]\s*|(?=[√]|(?:\((?!" + _PAREN_UNIT_RE + r"))|(?-i:[a-ln-z])(?!" + _W_NO_SUP + r"))|\s+(?=" + _CAN_SQRT_UNIT + r"))" + _SO_CONT_ATOM
     + r"|(?:\s*[+\-]\s*)" + _SO_CONT_ATOM + r")*"
     + _EXPR_END_BOUND
 )
@@ -188,7 +190,7 @@ _SO_SLOT_EXPR = (
 _SO = re.compile(
     r"(?<![\w'^])(?<!\d[.,])"
     + _SO_ATOM_CORE
-    + r"(?:(?:\s*[*/]\s*|(?=[√]|(?:\((?!" + _PAREN_UNIT_RE + r"))|(?-i:[a-ln-z])(?!" + _W_NO_SUP + r")))" + _SO_CONT_ATOM
+    + r"(?:(?:\s*[*/]\s*|(?=[√]|(?:\((?!" + _PAREN_UNIT_RE + r"))|(?-i:[a-ln-z])(?!" + _W_NO_SUP + r"))|\s+(?=" + _CAN_SQRT_UNIT + r"))" + _SO_CONT_ATOM
     + r"|(?:\s*[+\-]\s*)" + _SO_CONT_ATOM + r")*"
     + _EXPR_END_BOUND,
     re.UNICODE,
@@ -587,7 +589,7 @@ class CurvedSectionArgs(_Args):
     through the midpoint of the axis (`ratio` = distance from the apex / height), or through the axis."""
     solid: CurvedName
     section: Annotated[str, Field(min_length=1)]
-    kind: Literal["parallel_to_base_at_distance", "parallel_to_base_at_ratio", "axial_section", "at_distance_from_center",
+    kind: Literal["parallel_to_base_at_distance", "parallel_to_base_at_apex_distance", "parallel_to_base_at_ratio", "axial_section", "at_distance_from_center",
                   "through_center"]
     plane: Annotated[str, Field(min_length=1)] | None = None
     distance: ExactNumber | None = None
@@ -922,7 +924,7 @@ REGISTRY: dict[str, FunctionSpec] = {s.name: s for s in (
     _F("perpendicular_line_plane", PerpendicularLinePlaneArgs, "fact", "Đường thẳng vuông góc với mặt phẳng (SA ⊥ (ABC), "
        "SA vuông góc với mặt phẳng đáy).", (_VUONG,), plane_fields=("plane",), segment_fields=("line",)),
     _F("altitude", AltitudeArgs, "fact", "Đề nói một đoạn LÀ ĐƯỜNG CAO của khối (SA là đường cao của hình chóp S.ABC).",
-       (("đường cao",), ("chóp", "tứ diện")), point_fields=("foot",)),
+       (("đường cao", "chiều cao"), ("chóp", "tứ diện")), point_fields=("foot",)),
     _F("orthogonal_projection", OrthogonalProjectionArgs, "fact", "Đề nói hình chiếu vuông góc của một điểm lên một mặt "
        "phẳng là một điểm.", (("hình chiếu", "chân đường cao", "hạ đường cao", "kẻ đường cao"),),
        plane_fields=("plane",), point_fields=("image",),
@@ -1588,16 +1590,19 @@ def _co_doi_tuong_hinh(c: LoiGoi, de: str = "") -> bool:
                 ok = True
             for dau, cuoi, phan in _tu_nhan(q):
                 if any(_cung_da_giac(p, vertices) for p in phan):
+                    _paren_wrap = dau > 0 and q[dau - 1] == "(" and cuoi < len(q) and q[cuoi] == ")"
+                    q_truoc = q[: dau - 1] if _paren_wrap else q[:dau]
+                    q_sau = q[cuoi + 1 :] if _paren_wrap else q[cuoi:]
                     # the shape noun written right before or after the polygon must name as many vertices as it has
-                    truoc = re.search(rf"(?:{_DA_GIAC_SO.pattern})(?:\s+đều)?\s*$", q[:dau], re.IGNORECASE)
-                    sau = re.match(rf"\s+(?:là\s+(?:một\s+)?)?(?:{_DA_GIAC_SO.pattern})", q[cuoi:], re.IGNORECASE)
+                    truoc = re.search(rf"(?:{_DA_GIAC_SO.pattern})(?:\s+đều)?\s*$", q_truoc, re.IGNORECASE)
+                    sau = re.match(rf"\s+(?:là\s+(?:một\s+)?)?(?:{_DA_GIAC_SO.pattern})", q_sau, re.IGNORECASE)
                     if not all(_so_dinh_khop(t.group(), n) for t in (truoc, sau) if t):
                         return False
                     if re.match(r"\s+(?:là\s+)?(?:(?:tam|tứ|ngũ|lục|đa)\s+giác\s+)?đều\b|\s+(?:là\s+)?hình\s+vuông\b",
-                                q[cuoi:], re.IGNORECASE):
+                                q_sau, re.IGNORECASE):
                         ok = True
                     if re.search(r"(?:(?:tam|tứ|ngũ|lục|đa)\s+giác\s+đều|hình\s+vuông)\s*$",
-                                 q[:dau], re.IGNORECASE):
+                                 q_truoc, re.IGNORECASE):
                         ok = True
                 # Every triangular face of the explicitly named regular tetrahedron is regular ("ABCD" or dotted "O.ABC").
                 if n == 3 and (
@@ -1702,8 +1707,12 @@ def _co_diem_rieng(quotes: tuple[str, ...], ten: str, mp: list[str] | None) -> b
 
 #: Phép BẰNG giữa nhãn đoạn và số (S1, run `hybrid-semantic-hardening`, nhóm B của phần dư): chỉ "=", "bằng", "là", "dài",
 #: "có độ dài (bằng)" — không "≥ > ≈ ≠", "không bằng", "xấp xỉ", "tối đa", "lớn hơn".
-_NOI_BANG = re.compile(r"\s*(?:=\s*(?-i:[A-Z][0-9]*'?[A-Z][0-9]*'?)\s*)*"           # chuỗi bằng "SA = SB = 3"
-                       r"(?:(?:có\s+)?độ dài(?:\s+(?:=|bằng|là))?|=|bằng|là|dài)\s*", re.IGNORECASE)
+_NOI_BANG = re.compile(
+    r"\s*(?:=\s*(?-i:[A-Z][0-9]*'?[A-Z][0-9]*'?)\s*)*"           # chuỗi bằng "SA = SB = 3"
+    r"(?:(?:vuông\s+góc(?:\s+với)?|⊥)\s*(?:(?:mặt\s+phẳng|mp)\s*\([^)]+\)|(?:mặt\s+phẳng\s+|mặt\s+)?đáy(?:\s*\([^)]+\))?)\s*(?:,|và)\s*)?"
+    r"(?:(?:có\s+)?độ dài(?:\s+(?:=|bằng|là))?|=|bằng|là|dài)\s*",
+    re.IGNORECASE,
+)
 #: Sau số, tới hết mệnh đề: chỉ đơn vị, rồi kết mệnh đề hay "và" — không "lần", "hoặc", "là sai", "khi …".
 _THAM_KHAO_HINH = (
     r"\(\s*(?:(?:(?:hình\s+)?minh\s+h[ọo]a(?:\s+như)?|tham\s+khảo|như|xem)\s+hình(?:\s+vẽ)?"
@@ -1806,9 +1815,9 @@ def _km_khoi(m: re.Match[str]) -> str:
 _C_DAY = re.compile(rf"(?:(?:có|với)\s+)?(?:(?:mặt|tứ\s+giác|tam\s+giác)\s+)?đáy(?:\s+(?P<d>{_NHAN}))?\s+(?:là\s+(?:một\s+)?{_HINH}(?:\s+(?P<d2>{_NHAN}))?(?:\s+vuông(?:\s+cân)?\s+(?:tại|ở)\s+{_L1})?|đều|vuông(?:\s+cân)?\s+(?:tại|ở)\s+{_L1})(?![\w'])"
                     rf"(?:(?:\s*,\s*|\s+)(?:(?:và|với)\s+)?(?:có\s+)?(?:(?:các|mọi|mỗi)\s+)?(?:độ\s+dài\s+)?cạnh\s*(?:(?:bằng|=|là)\s*)?{_so_nhom('ds')})?"
                     rf"(?:\s*(?:,\s*)?(?:có\s+)?tâm\s+(?:là\s+)?{_L1}(?![\w']))?", re.IGNORECASE)
-_C_VAI = re.compile(rf"(?:(?:có|với)\s+)?(?P<tatca>tất\s+cả\s+(?:các\s+)?)?(?:(?:các|mọi|mỗi)\s+)?(?:độ\s+dài\s+(?:của\s+)?(?:(?:tất\s+cả\s+(?:các\s+)?|các|mọi|mỗi)\s+)?)?(?P<vai>cạnh\s+đáy|cạnh\s+bên|chiều\s+cao|đường\s+cao|cạnh)(?:\s+(?:của\s+(?:(?:hình|khối)\s+)?|(?:hình|khối)\s+|(?=chóp|lăng\s+trụ|hộp(?:\s+chữ\s+nhật)?|lập\s+phương|tứ\s+diện))"
+_C_VAI = re.compile(rf"(?:(?:có|với)\s+)?(?P<tatca>tất\s+cả\s+(?:các\s+)?)?(?:(?:các|mọi|mỗi)\s+)?(?:độ\s+dài\s+(?:của\s+)?(?:(?:tất\s+cả\s+(?:các\s+)?|các|mọi|mỗi)\s+)?)?(?P<vai>cạnh\s+đáy|cạnh\s+bên|chiều\s+cao|đường\s+cao|cạnh)(?:\s+của\s+nó|\s+(?:của\s+(?:(?:hình|khối)\s+)?|(?:hình|khối)\s+|(?=chóp|lăng\s+trụ|hộp(?:\s+chữ\s+nhật)?|lập\s+phương|tứ\s+diện))"
                     rf"(?P<qn>chóp|lăng\s+trụ|hộp(?:\s+chữ\s+nhật)?|lập\s+phương|tứ\s+diện)(?:\s+(?P<ql>{_NHAN}(?:\.{_NHAN})?))?)?"
-                    rf"\s*(?:đều\s+)?(?:(?:có\s+)?độ\s+dài\s*)?(?:(?:=|bằng|là)\s*)?{_so_nhom('vs')}", re.IGNORECASE)
+                    rf"\s*(?:(?:đều|cùng)\s+)?(?:(?:có\s+)?độ\s+dài\s*)?(?:(?:=|bằng|là|dài(?:\s+(?:bằng|là))?)\s*)?{_so_nhom('vs')}", re.IGNORECASE)
 #: "của <solid>" names the role's owner: its noun must be the bound solid's kind, its label (if any) the bound solid's
 _LOAI_KHOI = {"chóp": ("pyramid", "regular_pyramid"), "tứ diện": ("pyramid", "regular_pyramid"), "lăng trụ": ("prism",),
               "hộp": ("prism",), "hộp chữ nhật": ("prism",), "lập phương": ("prism",)}
@@ -1844,9 +1853,9 @@ _C_DOAN = re.compile(rf"(?:(?:có|với)\s+)?(?:(?:các\s+)?kích\s+thước\s+)
                      rf"(?P<seg>{_L1}{_L1})(?![\w'])"
                      rf"(?:\s*=\s*{_L1}{_L1}(?![\w']))*\s*(?:=|bằng|(?:có\s+)?độ\s+dài(?:\s+bằng)?)\s*{_so_nhom('ss')}",
                      re.IGNORECASE)
-_C_VUONG = re.compile(rf"(?:(?:có|với|biết)\s+)?(?:(?:cạnh\s+bên|cạnh|đường\s+thẳng)\s+)?{_L1}{_L1}\s*(?:vuông\s+góc(?:\s+với)?|vuông|⊥)\s*"
+_C_VUONG = re.compile(rf"(?:(?:có|với|biết)\s+)?(?:(?:đường\s+cao|chiều\s+cao|cạnh\s+bên|cạnh|đường\s+thẳng)\s+)?{_L1}{_L1}\s*(?:vuông\s+góc(?:\s+với)?|vuông|⊥)\s*"
                       rf"(?:mặt\s+phẳng\s+|mp\s*)?(?:\({_NHAN}\)|{_L1}{_L1}\s+và\s+{_L1}{_L1}(?![\w'])(?!\s*(?:=|bằng))|{_NHAN}(?![\w'])"
-                      rf"|(?:mặt\s+(?:phẳng\s+)?)?đáy(?!\w))", re.IGNORECASE)
+                      rf"|(?:mặt\s+(?:phẳng\s+)?)?đáy(?:\s*\(?{_NHAN}\)?)?(?!\w))(?:\s*(?:,\s*|\s+và\s+)(?:có\s+)?độ\s+dài(?:\s+(?:bằng|là))?\s+{_SO.pattern})?", re.IGNORECASE)
 _GOC_MP_DICH = rf"(?:mặt\s+phẳng\s+|mặt\s+|mp\s*)?(?:\({_NHAN}\)|{_NHAN}(?![\w'])|(?:mặt\s+(?:phẳng\s+)?)?đáy(?:\s*\(?{_NHAN}\)?)?(?!\w))"
 _KHONG_DON_VI_VO_HUONG = (
     rf"(?!\s*\(?\s*(?:{_DON_VI_MET_CO_SO}(?:\s*(?:²|\^2|2|³|\^3|3))?(?![^\W0-9_]|[²³^0-9'])"
@@ -1958,9 +1967,9 @@ _C_NOI = re.compile(rf"\s*[,;]\s*(?:và\s+)?|\s+và\s+|\s+(?=biết\s|th[ỏo]a\
 #: Number-free CLOSED premise clauses (review round 4): a face ⊥ a face, the shape of a named triangle/face (optionally
 #: lying in a plane ⊥ the base), equal named segments. They bind nothing; they only keep their sentence parseable.
 _MAT_NHAN = rf"(?:(?:mặt\s+bên|mặt\s+phẳng|mặt|mp)\s*\(?{_L1}{_L1}{_NHAN}\)?|\({_L1}{_L1}{_NHAN}\))"
-_MAT_DICH = rf"(?:mặt\s+phẳng\s+|mặt\s+|mp\s*)?(?:\({_NHAN}\)|{_NHAN}(?![\w'])|đáy(?!\w))"
+_MAT_DICH = rf"(?:mặt\s+phẳng\s+|mặt\s+|mp\s*)?(?:\({_NHAN}\)|{_NHAN}(?![\w'])|đáy(?:\s*\({_NHAN}\))?(?!\w))"
 _C_MAT = re.compile(rf"(?:{_MAT_NHAN}\s+(?:và\s+)?(?:nằm\s+trong\s+mặt\s+phẳng\s+)?vuông\s+góc\s+với\s+{_MAT_DICH}"
-                    rf"|(?:(?:mặt\s+bên|tam\s+giác)\s+)?{_L1}{_L1}{_NHAN}\s+(?:là\s+(?:một\s+)?)?(?:tam\s+giác\s+)?"
+                    rf"|(?:(?:mặt\s+bên|tam\s+giác)\s+)?\(?{_L1}{_L1}{_NHAN}\)?\s+(?:là\s+(?:một\s+)?)?(?:tam\s+giác\s+)?"
                     rf"(?:đều|vuông(?:\s+cân)?(?:\s+tại\s+{_L1})?|cân(?:\s+tại\s+{_L1})?)(?![\w'])"
                     rf"(?:\s+(?:và\s+)?(?:nằm\s+)?trong\s+mặt\s+phẳng\s+vuông\s+góc\s+với\s+{_MAT_DICH})?"
                     rf"|(?:(?:có|với)\s+)?(?:(?:tất\s+cả\s+(?:các\s+)?|mọi\s+|các\s+)cạnh(?:\s+đều)?\s+bằng\s+nhau|(?:các\s+)?cạnh\s+bên(?:\s+đều)?\s+bằng\s+cạnh\s+đáy)"
@@ -3814,9 +3823,15 @@ def _vung_hoi(de: str, a: int, b: int) -> tuple[int, int] | None:
     sau = _SAU_HOP_LE.match(_bo_cum(de[b:c1]))
     if sau is None and _NHAN_CUOI.search(de, a, b):
         sau = _SAU_SAU_NHAN.match(_bo_cum(de[b:c1]))   # /14: "… khối chóp S.ABCD có đáy …" — "có" right after a label
-    if sau and _ham_truoc_goc(_bo_cum(giua), de[a:b]) is not None:
+    giua_in = (
+        _COMPOUND_SPH_SHARED_HOST_LEAD.sub(" ", giua)
+        if _HOST_CUM_SUFFIX_RE.search(de[a:b])
+        else giua
+    )
+    giua_clean = _bo_cum(giua_in)
+    if sau and _ham_truoc_goc(giua_clean, de[a:b]) is not None:
         return (tu, b + sau.end())                     # a trigonometric value OF the asked angle (`_ham_truoc_goc`)
-    return (tu, b + sau.end()) if _GIUA_HOP_LE.fullmatch(_bo_cum(giua)) and sau else None
+    return (tu, b + sau.end()) if _GIUA_HOP_LE.fullmatch(giua_clean) and sau else None
 
 
 #: Run `compositional-semantics-simulation-goals`: a TRIGONOMETRIC VALUE of an angle is asked ("Tính côsin của góc giữa
@@ -4935,9 +4950,9 @@ def _kiem_vung_tien_de(calls: tuple[LoiGoi, ...], de: str, het: int, read_quotes
             gt = [(f, doc_so(v)) for f in _VAI_CONG if (v := getattr(c.args, f, None))]
         if c.fn == "curved_section":       # the closed section grammar reads its distance / ratio AS WRITTEN (OM/OS = 1/4)
             dmc = _doc_mat_cat(" ".join(chuan_hoa(q) for q in c.quotes))     # not `doc`: that name is the read-mask here
-            gt = [(f"{v}{i}", doc_so(m["v"] if v in ("distance", "center_distance") else m["k"]))
+            gt = [(f"{v}{i}", doc_so(m["v"] if v in ("distance", "center_distance", "apex_distance") else m["k"]))
                   for i, (v, m) in enumerate(dmc[1] if dmc else []) if v in ("distance", "axis_point", "axis_ratio",
-                                                                                   "center_distance")]
+                                                                                   "center_distance", "apex_distance")]
         for q in c.quotes:
             if (vt := _vi_tri(de, q)) is None or vt[0] >= het:
                 continue
@@ -5286,7 +5301,7 @@ _NOI_DU_KIEN_CUC_BO = re.compile(r"[\s,;:.?!]*(?:(?:biết|rằng|với|cho|tron
 def _mat_cum(n: str) -> str:
     # Same plane grammar as `_MAT_TOAN_HANG`: "(UVW)", "UVW", "đáy", or "(đi) qua (ba điểm) U, V, W"; a named plane may
     # carry the appositive "đi qua ba điểm U, V, W", which `_mat_cua` checks names the same points.
-    return (rf"(?:(?:hai|2|các)\s+mặt phẳng\s+)?(?:(?:mặt phẳng|mp|mặt bên|mặt đáy)\s*)?"
+    return (rf"(?:(?:hai|2|các)\s+mặt phẳng\s+)?(?:(?:mặt phẳng\s+đáy|mặt phẳng|mp|mặt bên|mặt đáy|đáy)\s*)?"
             rf"(?:\((?P<{n}p>{_NHOM_NHAN})\)|(?:(?:đi\s+)?qua\s+(?:(?:ba|3)\s+điểm\s+)?)?(?<![\w'.])(?P<{n}b>{_NHOM_NHAN}"
             rf"|{_DS_BA_DIEM})|(?:mặt\s+)?(?P<{n}d>đáy))(?![\w'])"
             rf"(?:\s*,?\s*(?:đi\s+)?qua\s+(?:(?:ba|3)\s+điểm\s+)?(?P<{n}dv>{_DS_BA_DIEM}))?")
@@ -5868,17 +5883,30 @@ def _host_khop(m: re.Match, n: str, host_solid: str, calls: tuple[LoiGoi, ...], 
     return has_p and _khoi_khop(m, n, host_solid, khoi_map)
 
 
+_SPH_Q_COMPOUND_TAIL = (
+    r"(?:\s+và\s+(?:thể\s+tích|diện\s+tích(?:\s+(?:xung\s+quanh|toàn\s+phần))?|bán\s+kính(?:\s+đáy)?))?"
+)
 _KHOI_CONG_CUM = (
     r"(?:\s+của)?\s+(?:khối|hình|mặt)\s+(?P<kieu>trụ|nón|cầu)(?:\s+tròn\s+xoay)?"
     r"(?:\s+(?-i:(?P<ten>\([A-Z][0-9]*'?\)|[A-Z][0-9]*'?(?:\.[A-Z][0-9]*'?)?))(?![\w'])(?!\.[A-Z]))?"
     rf"(?:\s+(?:có\s+)?tâm\s+(?:là\s+)?(?P<tam>{_P1})(?![\w']))?"
-    rf"(?P<nt>\s+ngoại\s+tiếp{_host_cum('pk')}(?:\s+đã\s+cho)?)?"
+    rf"(?P<nt>\s+ngoại\s+tiếp{_SPH_Q_COMPOUND_TAIL}{_host_cum('pk')}(?:\s+đã\s+cho)?)?"
 )
 _KHOI_CONG_NOI_TIEP_CUM = (
     r"(?:\s+của)?\s+(?:khối|hình|mặt)\s+(?P<kieu>trụ|nón|cầu)(?:\s+tròn\s+xoay)?"
     r"(?:\s+(?-i:(?P<ten>\([A-Z][0-9]*'?\)|[A-Z][0-9]*'?(?:\.[A-Z][0-9]*'?)?))(?![\w'])(?!\.[A-Z]))?"
     rf"(?:\s+(?:có\s+)?tâm\s+(?:là\s+)?(?P<tam>{_P1})(?![\w']))?"
-    rf"(?P<it>\s+(?:nội\s+tiếp|tiếp\s+xúc\s+với\s+tất\s+cả\s+các\s+mặt\s+của){_host_cum('pk')}(?:\s+đã\s+cho)?)"
+    rf"(?P<it>\s+(?:nội\s+tiếp|tiếp\s+xúc\s+với\s+tất\s+cả\s+các\s+mặt\s+của){_SPH_Q_COMPOUND_TAIL}{_host_cum('pk')}(?:\s+đã\s+cho)?)"
+)
+_HOST_CUM_SUFFIX_RE = re.compile(rf"{_host_cum('h')}\s*$", re.IGNORECASE)
+_COMPOUND_SPH_SHARED_HOST_LEAD = re.compile(
+    r"(?:bán\s+kính|diện\s+tích(?:\s+(?:xung\s+quanh|toàn\s+phần))?|thể\s+tích)"
+    r"(?:\s+của)?\s+(?:khối|hình|mặt)\s+cầu(?:\s+tròn\s+xoay)?"
+    r"(?:\s+(?-i:\([A-Z][0-9]*'?\)|[A-Z][0-9]*'?(?:\.[A-Z][0-9]*'?)?)(?![\w'])(?!\.[A-Z]))?"
+    rf"(?:\s+(?:có\s+)?tâm\s+(?:là\s+)?(?P<tam>{_P1})(?![\w']))?"
+    r"\s+(?:nội\s+tiếp|ngoại\s+tiếp|tiếp\s+xúc\s+với\s+tất\s+cả\s+các\s+mặt)"
+    r"(?=\s*(?:,\s*|\s+và\s+|\s+cùng\s+))",
+    re.IGNORECASE,
 )
 
 
@@ -8751,8 +8779,12 @@ def _tam_da_giac_dung_nguon(
         rf"(?<![\w'])tâm(?:\s+đối\s+xứng)?\s+(?-i:(?<![\w']){pt_esc}(?![\w']))\s+của\s+(?P<obj>{_POLY_CENTER_OBJ})",
         re.IGNORECASE,
     )
+    _poly_dim = (
+        rf"(?:(?:\s*,\s*|\s+)(?:(?:có\s+)?(?:độ\s+dài\s+)?cạnh(?:\s+(?-i:[A-Z][0-9]*'?){{2}})?(?:\s*(?:bằng|là|=|dài))?\s+{_SO.pattern}"
+        rf"|(?-i:[A-Z][0-9]*'?){{2}}\s*(?:=|bằng|là)\s*{_SO.pattern}))*"
+    )
     p3 = re.compile(
-        rf"(?P<obj>{_POLY_CENTER_OBJ})\s+(?:có\s+)?tâm(?:\s+đối\s+xứng)?(?:\s+là)?\s+(?-i:(?<![\w']){pt_esc}(?![\w']))",
+        rf"(?P<obj>{_POLY_CENTER_OBJ}){_poly_dim}(?:\s*,\s*|\s+)(?:có\s+)?tâm(?:\s+đối\s+xứng)?(?:\s+là)?\s+(?-i:(?<![\w']){pt_esc}(?![\w']))",
         re.IGNORECASE,
     )
     for raw_q in quotes:
@@ -8962,7 +8994,8 @@ def _doc_cau_cong(s: str) -> list[tuple[str, re.Match]] | None:
 _TEN_CAU_NT = r"(?-i:\([A-Z][0-9]*'?\))"
 
 
-def _mau_cong_neo(pred_rx: str) -> tuple[re.Pattern, ...]:
+def _mau_cong_neo(pred_rx: str, *, q_pred_rx: str | None = None) -> tuple[re.Pattern, ...]:
+    q_rx = q_pred_rx if q_pred_rx is not None else pred_rx
     return (
         re.compile(
             rf"\s*(?:(?:cho|xét|gọi|biết(?:\s+rằng)?)\s+)?"
@@ -8986,15 +9019,19 @@ def _mau_cong_neo(pred_rx: str) -> tuple[re.Pattern, ...]:
             rf"(?:\s+của)?\s+(?:hình|khối|mặt)\s+(?P<k>trụ|nón|cầu)(?:\s+tròn\s+xoay)?"
             rf"(?:\s+(?P<n2>{_TEN_CAU_NT}))?"
             rf"(?:\s+(?:có\s+)?tâm\s+(?:là\s+)?(?P<c>{_P1})(?![\w']))?"
-            rf"{pred_rx}\s*[.;?!]?\s*",
+            rf"{q_rx}\s*[.;?!]?\s*",
             re.IGNORECASE,
         ),
     )
 
 
-_CAU_CONG_NGOAI_TIEP = _mau_cong_neo(rf"\s+ngoại\s+tiếp{_host_cum('p')}(?:\s+đã\s+cho)?")
+_CAU_CONG_NGOAI_TIEP = _mau_cong_neo(
+    rf"\s+ngoại\s+tiếp{_host_cum('p')}(?:\s+đã\s+cho)?",
+    q_pred_rx=rf"\s+ngoại\s+tiếp{_SPH_Q_COMPOUND_TAIL}{_host_cum('p')}(?:\s+đã\s+cho)?",
+)
 _CAU_CONG_NOI_TIEP = _mau_cong_neo(
-    rf"\s+(?:nội\s+tiếp|tiếp\s+xúc\s+với\s+tất\s+cả\s+các\s+mặt\s+của){_host_cum('p')}(?:\s+đã\s+cho)?"
+    rf"\s+(?:nội\s+tiếp|tiếp\s+xúc\s+với\s+tất\s+cả\s+các\s+mặt\s+của){_host_cum('p')}(?:\s+đã\s+cho)?",
+    q_pred_rx=rf"\s+(?:nội\s+tiếp|tiếp\s+xúc\s+với\s+tất\s+cả\s+các\s+mặt\s+của){_SPH_Q_COMPOUND_TAIL}{_host_cum('p')}(?:\s+đã\s+cho)?",
 )
 _CAU_TIEP_XUC_MAT = (
     re.compile(
@@ -9206,6 +9243,7 @@ _MO_MAT_CAT = (re.compile(rf"\s*(?:(?:cho|gọi)\s+)?(?:một\s+)?mặt\s+phẳn
 _CAU_MAT_CAT = tuple((vai, re.compile(mau, re.IGNORECASE)) for vai, mau in (
     ("parallel", r"song\s+song\s+với\s+(?:mặt\s+phẳng\s+)?(?:mặt\s+)?đáy(?![\w])"),
     ("distance", rf"cách\s+(?:mặt\s+phẳng\s+)?(?:mặt\s+)?đáy\s+(?:một\s+khoảng\s+)?(?:bằng\s+|là\s+)?{_SO_VB}"),
+    ("apex_distance", rf"cách\s+đỉnh(?:\s+(?-i:(?P<ap>{_L})))?(?![\w'])\s+(?:một\s+khoảng\s+)?(?:bằng\s+|là\s+)?{_SO_VB}"),
     ("midpoint", rf"(?:đi\s+)?qua\s+(?:trung\s+điểm|điểm\s+chính\s+giữa)\s+(?:của\s+)?(?:đường\s+cao|đoạn(?:\s+thẳng)?)\s+(?-i:(?P<x>{_L})(?P<y>{_L}))(?![\w'])"),
     ("axial", r"(?:đi\s+)?qua\s+trục(?:\s+của\s+(?:hình|khối)\s+(?:trụ|nón))?(?![\w])"),
     # the general apex ratio (registry /25): "cắt (trục) SO tại M sao cho SM/SO = k" / "cắt trục SO theo tỉ lệ k tính từ đỉnh S"
@@ -9214,7 +9252,7 @@ _CAU_MAT_CAT = tuple((vai, re.compile(mau, re.IGNORECASE)) for vai, mau in (
                    rf"(?-i:(?P<b1>{_L})(?P<b2>{_L}))\s*=\s*(?P<k>\d+(?:/\d+)?)(?![\w'√/])"),
     ("axis_ratio", rf"cắt\s+(?:trục\s+|đường\s+cao\s+)?(?-i:(?P<x>{_L})(?P<y>{_L}))(?![\w'])\s+theo\s+tỉ\s+(?P<w>lệ|số)\s+"
                    rf"(?P<k>\d+(?:/\d+)?)(?![\w'√/])\s+(?:tính\s+)?từ\s+(?:đỉnh\s+|điểm\s+)?(?-i:(?P<z>{_L}))(?![\w'])"),
-    ("cuts", r"cắt\s+(?:hình|khối|mặt)\s+(?P<k2>trụ|nón|cầu)(?:\s+theo\s+(?:một\s+)?(?P<shape>thiết\s+diện|đường\s+tròn|"
+    ("cuts", r"cắt\s+(?:hình|khối|mặt)\s+(?P<k2>trụ|nón|cầu)(?:\s+theo\s+(?:một\s+)?(?P<shape>đường\s+tròn\s+thiết\s+diện|thiết\s+diện|đường\s+tròn|"
              r"hình\s+chữ\s+nhật|tam\s+giác(?:\s+cân)?)(?:\s+giao\s+tuyến)?)?(?![\w])"),
     # a sphere's plane, placed from its centre (seventh continuation): "cách tâm O một khoảng bằng d" / "(đi) qua tâm O"
     ("center_distance", rf"cách\s+tâm(?:\s+(?-i:(?P<c>{_L})))?(?![\w'])\s+(?:một\s+)?(?:khoảng\s+)?(?:bằng\s+|là\s+)?{_SO_VB}"),
@@ -9288,7 +9326,7 @@ def _phan_cong_dung_nguon(c: LoiGoi, calls: tuple[LoiGoi, ...], de: str = "") ->
     kinds = [x for x in [mo.groupdict().get("k")] + [m.groupdict().get("k2") for _v, m in clauses] if x]
     kc = CV.KHOI_CONG[CV.LOAI_TU_NGUON[k.kind]]
     shapes = {" ".join(m["shape"].lower().split()) for v, m in clauses if v == "cuts" and m["shape"]}
-    hop = ({"thiết diện", "đường tròn"} if a.kind != "axial_section" else
+    hop = ({"thiết diện", "đường tròn", "đường tròn thiết diện"} if a.kind != "axial_section" else
            {"thiết diện", "tam giác", "tam giác cân"} if kc.vai_dinh == "đỉnh" else {"thiết diện", "hình chữ nhật"})
     if (not kinds or any(_KIEU_CONG[x.lower()] != k.kind for x in kinds) or mo["mp"] not in (None, a.plane)
             or len(set(vai)) != len(vai) or (mo.groupdict().get("n") or a.solid) != a.solid or shapes - hop):
@@ -9305,13 +9343,24 @@ def _phan_cong_dung_nguon(c: LoiGoi, calls: tuple[LoiGoi, ...], de: str = "") ->
     if tam:
         return "SOURCE_OBJECT_MISMATCH"          # "cách tâm" places a sphere's plane, not a base-parallel one
     if a.kind == "axial_section":
-        return None if "axial" in vai and not {"parallel", "distance", "midpoint"} & set(vai) else "SOURCE_OBJECT_MISMATCH"
+        return None if "axial" in vai and not {"parallel", "distance", "apex_distance", "midpoint"} & set(vai) else "SOURCE_OBJECT_MISMATCH"
     if "parallel" not in vai or "axial" in vai:
         return "SOURCE_OBJECT_MISMATCH"
     if a.kind == "parallel_to_base_at_distance":
+        if "apex_distance" in vai:
+            return "CURVED_WORDING_UNSUPPORTED"
         d = [doc_so(m["v"]) for v, m in clauses if v == "distance"]
         return None if "midpoint" not in vai and a.distance is not None and d == [doc_so(a.distance)] else "UNGROUNDED_VALUE"
-    if None in (k.top, k.center) or "distance" in vai:
+    if a.kind == "parallel_to_base_at_apex_distance":
+        if kc.vai_dinh != "đỉnh" or "distance" in vai or "midpoint" in vai:
+            return "CURVED_WORDING_UNSUPPORTED"
+        ap_matches = [m for v, m in clauses if v == "apex_distance"]
+        if len(ap_matches) != 1:
+            return "CURVED_WORDING_UNSUPPORTED"
+        if ap_matches[0]["ap"] not in (None, k.top):
+            return "SOURCE_OBJECT_MISMATCH"
+        return None if a.distance is not None and doc_so(ap_matches[0]["v"]) == doc_so(a.distance) else "UNGROUNDED_VALUE"
+    if None in (k.top, k.center) or "distance" in vai or "apex_distance" in vai:
         return "SOURCE_OBJECT_MISMATCH"
     axis = {k.top, k.center}
     found = []                                      # (ratio from the apex, named point on the axis)

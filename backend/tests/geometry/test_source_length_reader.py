@@ -151,3 +151,26 @@ def test_so_tron_va_can_van_doc_duoc():
     de = "Cho hình chóp tam giác đều S.ABC có cạnh đáy bằng 3√2, chiều cao bằng 2,5. Tính thể tích khối chóp S.ABC."
     gt = {r.kind: str(r.value) for r in doc_rang_buoc(de) if r.value is not None}
     assert gt.get("height") == "5/2" and "base_equilateral" in gt, gt
+
+
+def test_spoken_can_radical_parses_and_dangling_can_fails_closed():
+    from app.ai.adapter4_route import run_typed_fact_next_v2_route
+    from app.ai.local_geometry_parser import LOCAL_PARSE_COMPLETE, parse_geometry_problem_locally
+
+    ok_text = (
+        "Xét khối chóp S.ABCD có đáy ABCD là hình vuông cạnh bằng a, "
+        "biết đường cao SA vuông góc với đáy (ABCD) và có độ dài a căn 2. "
+        "Hãy tìm góc tạo bởi cạnh SC và mặt phẳng đáy (ABCD)."
+    )
+    parsed = parse_geometry_problem_locally(ok_text, use_cache=False)
+    assert parsed.status == LOCAL_PARSE_COMPLETE and parsed.payload is not None, (parsed.status, parsed.reason_code)
+    r = run_typed_fact_next_v2_route(parsed.payload)
+    assert r.status == "SERVED" and r.answers.get("q1") == "cos²=1/2", (r.status, r.answers)
+
+    bad_text = (
+        "Xét khối chóp S.ABCD có đáy ABCD là hình vuông cạnh bằng a, "
+        "biết đường cao SA vuông góc với đáy (ABCD) và có độ dài a căn. "
+        "Hãy tìm góc tạo bởi cạnh SC và mặt phẳng đáy (ABCD)."
+    )
+    parsed_bad = parse_geometry_problem_locally(bad_text, use_cache=False)
+    assert parsed_bad.status != LOCAL_PARSE_COMPLETE, parsed_bad.status

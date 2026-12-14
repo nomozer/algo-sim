@@ -656,6 +656,7 @@ class DerivedPlaneSectionSpecV2(_PlaneSectionBase):
         "through_point_perpendicular_line",
         "through_point_parallel_two_lines",
         "parallel_to_base_at_distance",
+        "parallel_to_base_at_apex_distance",
         "parallel_to_base_at_ratio",
         "plane_equation",
         "axial_section",
@@ -663,9 +664,24 @@ class DerivedPlaneSectionSpecV2(_PlaneSectionBase):
         "through_center",
         "constrained",
     ]
+    distance_from_apex: NonEmptyText | None = None
     constraints: tuple[PlaneConstraintSpec, ...] = ()
     stated_intersections: tuple[StatedIntersectionSpec, ...] = ()
     declared_boundary: tuple[tuple[NonEmptyText, NonEmptyText], ...] | None = None
+
+    @model_validator(mode="after")
+    def _validate_apex_distance(self) -> "DerivedPlaneSectionSpecV2":
+        if self.plane_kind == "parallel_to_base_at_apex_distance" and not self.distance_from_apex:
+            raise TypedFactNextValidationError(
+                "INVALID_DERIVED_SECTION",
+                f"Section {self.section_id!r} requires 'distance_from_apex'.",
+            )
+        if self.plane_kind != "parallel_to_base_at_apex_distance" and self.distance_from_apex is not None:
+            raise TypedFactNextValidationError(
+                "INVALID_DERIVED_SECTION",
+                f"Section {self.section_id!r} ({self.plane_kind}) forbids 'distance_from_apex'.",
+            )
+        return self
 
     @model_validator(mode="after")
     def _validate_constraints(self) -> "DerivedPlaneSectionSpecV2":
@@ -1195,7 +1211,7 @@ CONSTRUCTED_OUTPUTS = {"midpoint": "point", "point_is_midpoint": "point", "divid
                        "point_divides_segment": "point", "centroid": "point", "point_is_centroid": "point",
                        "intersect_line_line": "point", "intersect_line_plane": "point",
                        "orthogonal_projection": "image", "point_is_foot": "image", "orthogonal_projection_line": "image",
-                       "point_reflection": "image"}
+                       "point_reflection": "image", "altitude": "foot"}
 
 
 def split_edge_key(key: str) -> tuple[str, str]:

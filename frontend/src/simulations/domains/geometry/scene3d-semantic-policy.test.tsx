@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { renderToString } from "react-dom/server";
 import * as THREE from "three";
 import samplesData from "../../../data/geometry-samples.json";
+import advancedSamplesData from "../../../data/advanced-geometry-samples.json";
 import circumFixture from "./scene3d-circumsphere-fixture.json";
 import inCircumFixtures from "./scene3d-inscribed-circumscribed-fixtures.json";
 import supplementalArchetypes from "./scene3d-regression-archetypes-fixtures.json";
@@ -34,6 +35,7 @@ import {
   datKhungNhin,
   dungTrucOxyzSuPham,
   updateCanonicalEdgeVisibility,
+  vatDungGoc,
 } from "./scene3d-view";
 import { veKhongGian } from "./scene3d-chart";
 import { AxoWorkspaceV62 } from "../../../components/SimulationWorkspace";
@@ -51,12 +53,15 @@ import {
   computeStepHighlightTargets,
   formatCycleNotation,
   isCertifiedGivenSceneObject,
+  isCertifiedPerpendicularLinearObject,
   modulateSemanticColor,
   pedagogicalStepList,
   planeSolidEdgeIntersections,
   resolveAdaptivePlaneVisualization,
   resolveCertifiedRightAngleMarkers,
+  resolveLineDisplaySpan,
   resolvePlaneSectionVisibility,
+  resolveSphereReferenceGreatCirclePolicy,
   resolveVerifiedAngleArcs,
   shouldShowSphereReferenceEquator,
   ungroundedFreePointIdsAt,
@@ -1542,5 +1547,115 @@ describe("Unified Visual, Pedagogical & Interaction Repair (§2–§5, §7)", ()
     const legacy = sceneOf(SAMPLES[0]!.id);
     expect(() => resolveCertifiedRightAngleMarkers(legacy, legacy.objects, { stepIndex: 0 })).not.toThrow();
     expect(() => resolveVerifiedAngleArcs(legacy, legacy.objects, { stepIndex: 0 })).not.toThrow();
+  });
+
+  it("SVPR Step 2: AUXILIARY_PLANE stays visible on solid faces, sphere references restrain opacity, multi-lateral prism edges stay neutral, edge_line_ref clamps, 90° arcs suppress, and non-section samples carry zero CUTTING_PLANE", () => {
+    // 1. AUXILIARY_PLANE coinciding with a solid face is not hidden by isHiddenSolidFace
+    const auxFaceScene = {
+      free_objects: ["A", "B", "C"],
+      objects: [
+        { id: "A", type: "point3", origin: "free", depends: [], xyz: ["0", "0", "0"] },
+        { id: "B", type: "point3", origin: "free", depends: [], xyz: ["2", "0", "0"] },
+        { id: "C", type: "point3", origin: "free", depends: [], xyz: ["0", "2", "0"] },
+        {
+          id: "pl_aux_face",
+          type: "plane3",
+          origin: "derived",
+          depends: ["A", "B", "C"],
+          point: ["0", "0", "0"],
+          normal: ["0", "0", "1"],
+          coincides_with_solid_face: true,
+          surface_role: "AUXILIARY_PLANE",
+        },
+        { id: "pl_solid_face", type: "plane3", origin: "derived", depends: ["A", "B", "C"], point: ["0", "0", "0"], normal: ["0", "0", "1"], coincides_with_solid_face: true, surface_role: "SOLID_FACE" },
+      ],
+      events: [{ action: "CREATE", object: "pl_aux_face", step_index: 0 }, { action: "CREATE", object: "pl_solid_face", step_index: 0 }],
+    } as unknown as Scene3D;
+    const hid = auxiliaryHiddenAt(auxFaceScene, 0, false, null);
+    expect(hid.has("pl_aux_face")).toBe(false);
+    expect(hid.has("pl_solid_face")).toBe(true);
+
+    // 2. Inscribed/Circumscribed sphere reference great circles use restrained opacity/stroke
+    for (const sphScene of [
+      inCircumFixtures.insphere_square_pyramid.scene3d as unknown as Scene3D,
+      circumFixture as unknown as Scene3D,
+    ]) {
+      const ball = sphScene.objects.find((o) => o.type === "curved_solid" && o.curved_kind === "ball");
+      expect(ball).toBeDefined();
+      const refPol = resolveSphereReferenceGreatCirclePolicy(sphScene, ball!);
+      expect(refPol.frontOpacity).toBeLessThanOrEqual(0.5);
+      expect(refPol.hiddenOpacity).toBeLessThanOrEqual(0.25);
+    }
+
+    // 3. Multi-lateral right prism edges do not flood teal while single pyramid perpendicular edge does
+    const prismScene = {
+      objects: [
+        { id: "A", type: "point3", xyz: ["0", "0", "0"] },
+        { id: "A'", type: "point3", xyz: ["0", "0", "2"] },
+        { id: "B", type: "point3", xyz: ["2", "0", "0"] },
+        { id: "B'", type: "point3", xyz: ["2", "0", "2"] },
+        { id: "day", type: "polygon3", normal: ["0", "0", "1"], point: ["0", "0", "0"] },
+        { id: "AA'", type: "segment3", depends: ["A", "A'"], formation_roles: ["CONSTRUCT_LATERAL_BOUNDARY", "CONSTRUCT_HEIGHT"], perpendicular_witness: { on: "day", foot: ["0", "0", "0"] } },
+        { id: "BB'", type: "segment3", depends: ["B", "B'"], formation_roles: ["CONSTRUCT_LATERAL_BOUNDARY", "CONSTRUCT_HEIGHT"], perpendicular_witness: { on: "day", foot: ["2", "0", "0"] } },
+      ],
+    } as unknown as Scene3D;
+    expect(isCertifiedPerpendicularLinearObject(prismScene, prismScene.objects[5]!)).toBe(false);
+    expect(isCertifiedPerpendicularLinearObject(prismScene, prismScene.objects[6]!)).toBe(false);
+
+    // 4. edge_line_ref clamps to defining segment endpoints when no collinear point extends outside
+    const spanScene = {
+      free_objects: ["A", "B"],
+      objects: [
+        { id: "A", type: "point3", origin: "free", depends: [], xyz: ["0", "0", "0"] },
+        { id: "B", type: "point3", origin: "free", depends: [], xyz: ["2", "0", "0"] },
+        { id: "edge_line_AB", type: "line3", origin: "derived", display_group: ["edge_line_ref"], depends: ["A", "B"], point: ["0", "0", "0"], direction: ["1", "0", "0"] },
+      ],
+    } as unknown as Scene3D;
+    expect(resolveLineDisplaySpan(spanScene, spanScene.objects[2]!).mode).toBe("clamped_segment");
+
+    // 5. vatDungGoc suppresses curved angle_arc when orthogonal (90°) and draws it for non-90° angles
+    const grp90 = vatDungGoc({
+      id: "ang90",
+      relation: "line_line",
+      vertex: [0, 0, 0],
+      arms: [[1, 0, 0], [0, 1, 0]],
+      rightAngles: [],
+    });
+    expect(grp90.children.some((ch) => ch.userData?.angle_arc === true)).toBe(false);
+    expect(grp90.children.length).toBeGreaterThan(0);
+
+    const grp60 = vatDungGoc({
+      id: "ang60",
+      relation: "line_line",
+      vertex: [0, 0, 0],
+      arms: [[1, 0, 0], [0.5, Math.sqrt(3) / 2, 0]],
+      rightAngles: [],
+    });
+    expect(grp60.children.some((ch) => ch.userData?.angle_arc === true)).toBe(true);
+
+    // 6. Official catalog non-section samples have zero CUTTING_PLANE tags, while genuine sections preserve theirs
+    const advList = (advancedSamplesData as unknown as { samples: SampleItem[] }).samples;
+    const allSamples = [...advList, ...SAMPLES];
+    const nonSectionSamples = new Set([
+      "khoang-cach-diem-mat-phang-nghieng",
+      "goc-nhi-dien-hai-mat-phang",
+      "khoang-cach-hai-duong-cheo-nhau",
+      "oxyz-giao-diem-duong-mat",
+      "mat-phang-tiep-xuc-mat-cau",
+      "chop-mat-cau-ngoai-tiep",
+      "vuong-goc-chop",
+      "mp-vuong-goc-duong",
+      "the-tich-chop",
+    ]);
+    for (const s of allSamples) {
+      const objs = (s.envelope as unknown as { scene3d?: Scene3D })?.scene3d?.objects ?? [];
+      if (nonSectionSamples.has(s.id)) {
+        expect(objs.filter((o) => o.surface_role === "CUTTING_PLANE"), s.id).toHaveLength(0);
+      }
+      if (s.id === "chop-thiet-dien-ba-diem") {
+        expect(objs.find((o) => o.id === "day")?.surface_role).toBe("SOLID_FACE");
+        expect(objs.find((o) => o.id === "mp_MNP")?.surface_role).toBe("CUTTING_PLANE");
+      }
+    }
   });
 });

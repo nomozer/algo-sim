@@ -8,7 +8,7 @@
 
 ## 0. Thứ Tự Đọc Nhanh
 
-[`../AGENTS.md`](../AGENTS.md) → [`RULES.md`](RULES.md) → [`architecture/overview.md`](architecture/overview.md) → [`OPEN_ISSUES.md`](OPEN_ISSUES.md) → [`evaluation/results.md`](evaluation/results.md) → truy vấn **Graphify** (`graphify query/path/explain`) → code & test thực tế.
+[`../AGENTS.md`](../AGENTS.md) → [`RULES.md`](RULES.md) → [`CURRENT_STATE.md`](CURRENT_STATE.md) → [`architecture/overview.md`](architecture/overview.md) → [`OPEN_ISSUES.md`](OPEN_ISSUES.md) → [`evaluation/results.md`](evaluation/results.md) → truy vấn **Graphify** (`graphify query/path/explain`) → code & test thực tế.
 
 ---
 
@@ -16,7 +16,8 @@
 
 | Nhóm chức năng | Tài liệu chính | Phạm vi sở hữu |
 |---|---|---|
-| **Quy tắc & Điều phối** | [`../AGENTS.md`](../AGENTS.md) · [`RULES.md`](RULES.md) · [`../CONTRIBUTING.md`](../CONTRIBUTING.md) | Ranh giới R0, 9 quy tắc kỹ thuật bền vững, vòng đời tài liệu, Graphify, bảo mật xuất bản |
+| **Trạng thái & Chuyển giao** | [`CURRENT_STATE.md`](CURRENT_STATE.md) | Điểm neo duy nhất về phiên bản, cấu hình hiệu lực, cổng kiểm chuẩn, vấn đề mở và chuyển giao ngữ cảnh |
+| **Quy tắc & Điều phối** | [`../AGENTS.md`](../AGENTS.md) · [`RULES.md`](RULES.md) · [`../CONTRIBUTING.md`](../CONTRIBUTING.md) | Ranh giới R0, chuẩn kỹ thuật bền vững, vòng đời tài liệu, Graphify, bảo mật xuất bản |
 | **Kiến trúc & Hợp đồng** | [`architecture/overview.md`](architecture/overview.md) · [`architecture/README.md`](architecture/README.md) · [`decisions/README.md`](decisions/README.md) | Đường đi `Hybrid /4`, tách quyền AI vs Exact Kernel, hợp đồng kiến trúc, ADR nền tảng |
 | **Giao diện & Chuẩn Hình học 2D/3D** | [`../DESIGN.md`](../DESIGN.md) · [`frontend/design-system.md`](frontend/design-system.md) | Token UI web, ngôn ngữ thị giác Scene3D, bảng màu/nét, `Single-Stroke Priority`, `Oxyz`, chuẩn 2D↔3D và 11 bài mẫu |
 | **Phát triển & Kiểm thử** | [`development/setup.md`](development/setup.md) · [`development/testing.md`](development/testing.md) · [`development/storage.md`](development/storage.md) | Cài đặt local/Docker, 4 tầng kiểm thử T0–T3 (`TEST_TIERS`), chính sách chụp ảnh/tạm & dọn dẹp an toàn NTFS junction |

@@ -94,3 +94,32 @@ def test_a_tampered_section_certificate_is_never_served(monkeypatch):
     (cid, p, _o) = S.CASES[0]
     r = run_typed_fact_next_v2_route(p)
     assert r.status == "REFUSED" and r.code == "ENGINE_SELF_CHECK_FAILED"
+
+
+def test_parallel_to_base_at_apex_distance_serves_and_preserves_from_apex_refusal():
+    from app.ai.local_geometry_parser import LOCAL_PARSE_COMPLETE, parse_geometry_problem_locally
+    from app.simulation.geometry_functions import registry as FR
+
+    text = (
+        "Cho hình nón đỉnh S, tâm đáy O, bán kính đáy R = 6, chiều cao SO = 8. "
+        "Mặt phẳng (P) song song với mặt phẳng đáy và cách đỉnh S một khoảng bằng 4 "
+        "cắt hình nón theo đường tròn thiết diện. Tính bán kính đường tròn thiết diện."
+    )
+    parsed = parse_geometry_problem_locally(text, use_cache=False)
+    assert parsed.status == LOCAL_PARSE_COMPLETE and parsed.payload is not None, (parsed.status, parsed.reason_code)
+    r = run_typed_fact_next_v2_route(parsed.payload)
+    assert r.status == "SERVED" and r.answers.get("q1") == "3", (r.status, r.answers)
+
+    # Preserve fail-closed Source Gate refusal when parallel_to_base_at_distance tries to use `cách đỉnh` wording
+    with pytest.raises(FR.TuChoi) as exc:
+        calls = FR.doc_ke_hoach(
+            {
+                "calls": [
+                    {"id": "k", "fn": "curved_solid", "args": {"kind": "cone", "solid": "S.O", "apex": "S", "center": "O", "radius": "6", "height": "8"}, "source": {"quotes": ["Cho hình nón đỉnh S, tâm đáy O, bán kính đáy R = 6, chiều cao SO = 8."]}},
+                    {"id": "td", "fn": "curved_section", "args": {"kind": "parallel_to_base_at_distance", "solid": "S.O", "plane": "(P)", "distance": "4"}, "source": {"quotes": ["Mặt phẳng (P) song song với mặt phẳng đáy và cách đỉnh S một khoảng bằng 4 cắt hình nón theo đường tròn thiết diện."]}},
+                    {"id": "q1", "fn": "ask_curved_section_radius", "args": {"section": "(P)"}, "source": {"quotes": ["Tính bán kính đường tròn thiết diện."]}},
+                ]
+            }
+        )
+        FR.kiem_nguon(calls, text)
+    assert exc.value.code in ("CURVED_WORDING_UNSUPPORTED", "SOURCE_OBJECT_MISMATCH", "SCHEMA_INVALID", "INVALID_ARGUMENTS"), exc.value.code

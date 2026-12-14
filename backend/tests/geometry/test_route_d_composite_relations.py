@@ -136,6 +136,37 @@ def test_symbolic_unit_inscribed_sphere_formats_exact_expressions() -> None:
         assert r.answers["mg1"] == want_text
 
 
+def test_non_euclidean_rational_gram_insphere_serves_regular_tetrahedron() -> None:
+    """Rational Gram insphere (regular tetrahedron under non-Euclidean chart_metric) serves exact radius & volume."""
+    from app.ai.local_geometry_parser import LOCAL_PARSE_COMPLETE, parse_geometry_problem_locally
+
+    for text, want_coef, want_dim, want_unit, want_text in (
+        (
+            "Cho tứ diện đều S.ABC có tất cả các cạnh bằng a. Tính bán kính mặt cầu nội tiếp hình chóp S.ABC.",
+            "√6/12",
+            1,
+            "a",
+            "a√6/12",
+        ),
+        (
+            "Cho tứ diện đều ABCD có cạnh bằng 6. Tính thể tích khối cầu nội tiếp tứ diện ABCD.",
+            "π√6",
+            0,
+            None,
+            "π√6",
+        ),
+    ):
+        parsed = parse_geometry_problem_locally(text)
+        assert parsed.status == LOCAL_PARSE_COMPLETE and parsed.payload is not None, (parsed.status, parsed.reason_code)
+        r = run_typed_fact_next_v2_route(parsed.payload)
+        assert r.status == "SERVED", (text, r.code, r.reason)
+        assert r.scene3d is not None and r.scene3d.get("chart_metric"), "chart_metric must be preserved"
+        q_key = next(iter(r.answer_exact))
+        assert parse_exact(r.answer_exact[q_key]["coef"]) == parse_exact(want_coef)
+        assert r.answer_exact[q_key]["dim"] == want_dim and r.answer_exact[q_key]["unit"] == want_unit
+        assert r.answers[q_key] == want_text
+
+
 def test_metamorphic_scaling_and_representation_and_permutation_invariance() -> None:
     # 1. Representation equivalence: SolidSpec.inscribed_in == GeometricRelationSpecV2(kind="inscribed_in")
     p_field = P.make_inscribed_payload(
@@ -762,4 +793,37 @@ def test_minor_r2_2_irrational_axial_host_top_or_rim_reused_as_sphere_center_ref
         with pytest.raises(R.TuChoi) as exc:
             E._dung_cong_ghep(calls, "Cho hình nón S.O.")
         assert exc.value.code == "INCONSISTENT_FACTS"
+
+
+def test_compound_inscribed_sphere_and_host_volume_goals_and_negative_guard():
+    from app.ai.local_geometry_parser import LOCAL_PARSE_COMPLETE, parse_geometry_problem_locally
+    from app.simulation.geometry_functions import registry as R
+
+    ok_text = (
+        "Cho hình chóp tứ giác đều S.ABCD có cạnh đáy bằng 280a và chiều cao bằng 171a. "
+        "Tính bán kính mặt cầu nội tiếp và thể tích khối chóp S.ABCD."
+    )
+    parsed = parse_geometry_problem_locally(ok_text, use_cache=False)
+    assert parsed.status == LOCAL_PARSE_COMPLETE and parsed.payload is not None, (parsed.status, parsed.reason_code)
+    r = run_typed_fact_next_v2_route(parsed.payload)
+    assert r.status == "SERVED" and r.answers.get("q1") == "1260a/19" and r.answers.get("q2") == "4468800a³", (r.status, r.answers)
+
+    bad_text = (
+        "Cho hình chóp tứ giác đều S.ABCD có cạnh đáy bằng 280a và chiều cao bằng 171a. "
+        "Tính bán kính mặt cầu nội tiếp bằng 2 và thể tích khối chóp S.ABCD."
+    )
+    with pytest.raises(R.TuChoi) as exc:
+        calls = R.doc_ke_hoach(
+            {
+                "calls": [
+                    {"id": "s1", "fn": "regular_pyramid", "args": {"apex": "S", "base": ["A", "B", "C", "D"]}, "source": {"quotes": ["Cho hình chóp tứ giác đều S.ABCD"]}},
+                    {"id": "p1", "fn": "regular_polygon", "args": {"vertices": ["A", "B", "C", "D"], "side": "280a"}, "source": {"quotes": ["Cho hình chóp tứ giác đều S.ABCD có cạnh đáy bằng 280a"]}},
+                    {"id": "p2", "fn": "height", "args": {"solid": "S.ABCD", "value": "171a"}, "source": {"quotes": ["chiều cao bằng 171a"]}},
+                    {"id": "q2", "fn": "ask_volume", "args": {"solid": "S.ABCD"}, "source": {"quotes": ["Tính bán kính mặt cầu nội tiếp bằng 2 và thể tích khối chóp S.ABCD."]}},
+                ]
+            }
+        )
+        R.kiem_nguon(calls, bad_text)
+    assert exc.value.code in ("NOT_ASKED_IN_SOURCE", "SOURCE_PREMISE_UNREAD", "UNGROUNDED_VALUE"), exc.value.code
+    assert parse_geometry_problem_locally(bad_text, use_cache=False).status != LOCAL_PARSE_COMPLETE
 
