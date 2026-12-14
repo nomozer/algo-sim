@@ -4,10 +4,12 @@
 
 ---
 
-## 1. Hạng Mục Đang Xử Lý Trong Đợt Hoàn Thiện Hiện Tại (`system-finalization`)
+## 1. Trạng Thái Đợt Hoàn Thiện Hệ Thống (`system-finalization`, Candidate `170`)
 
-- **Semantic Visibility & Unified Geometry Presentation (3D ↔ 2D, Live vs Sample):** Đang triển khai xử lý tận gốc đồng bộ hiển thị giữa Đề mẫu (`advanced-geometry-samples.json`, `geometry-samples.json`), đề Live, Lưu cá nhân, Chia sẻ `/s/<id>` và 2D Illustration; khắc phục xuất hiện/thu hồi mặt phẳng phụ, `solid_face_plane` khi `CLOSE_SOLID`, `construction_helper` dùng tiếp ở bước sau, trùng dấu vuông góc `⊥`, ký hiệu đường cao/góc vuông đáy/vạch trung điểm và cung góc sớm trước bước kết luận.
-- **Documentation & Repository Cleanup:** Hợp nhất tài liệu sống, dọn file tạm/báo cáo dư thừa dưới `docs/` và `docs/evaluation/geometry/runs/`, cập nhật consumer test & áp dụng Graphify AST.
+- **Đã đóng ở Candidate `170` (`3241b9628` / `172a35e8a`):**
+  - Thống nhất hợp đồng trình bày ngữ nghĩa `Scene3D` ↔ `2D Illustration` (`CACHE_VERSION = "170"`), bao gồm biến đổi toạ độ khung `scene3d-chart.ts::veKhongGian` cho `base_right_angles`, `equal_segment_marks` và `plane_directions`, xuất `41` fixture `fixtures-hybrid-preview-v170`, và gỡ phụ thuộc ngược trong `presentation_adapter.py`.
+  - Hợp nhất cây tài liệu sống dưới `docs/` (`36,385` tệp / `4.51 GiB` ở `ddf319c79` → gọn còn cấu trúc chức năng hiện hành với kiểm tra `audit_docs_information_architecture.py` và `graphify-out/`).
+  - Vượt qua Full Gate A (`FULL_PRODUCT_GATE_PASS`), L6 (`211/211`), PG16 (`22/22`), `370/370` + `54/54` non-dev audit, và nghiệm thu trực quan + toán học live (`16/16` cảnh live, `22/22` bài mẫu, `UNSEEN_01..06`).
 
 ---
 
