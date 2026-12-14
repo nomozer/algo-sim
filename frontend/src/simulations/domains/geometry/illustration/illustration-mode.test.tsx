@@ -1144,4 +1144,64 @@ describe("Illustration Mode Cache Peek & Budgeted rAF Scheduler", () => {
       expect(lineCountStep1).toBeGreaterThanOrEqual(lineCountStep0 + 4);
     }
   });
+
+  it("renders base_right_angles and equal_segment_marks identically in 2D illustration across chart_metric and world coordinates", () => {
+    const mkChartVsWorldScene = (withChartMetric: boolean): Scene3D => {
+      const s = (x: number, y: number, z: number): [string, string, string] => {
+        const fmt = (val: number) => (val === 0.5 ? "1/2" : String(val));
+        return withChartMetric
+          ? [fmt(x), fmt(y), fmt(z)]
+          : [fmt(x * 2), fmt(y * 4), fmt(z * 2)];
+      };
+      return {
+        objects: [
+          { id: "A", label: "A", notation: "A", type: "point3", render: "point_marker", origin: "given", producer: null, depends: [], xyz: s(0, 0, 0) },
+          { id: "B", label: "B", notation: "B", type: "point3", render: "point_marker", origin: "given", producer: null, depends: [], xyz: s(1, 0, 0) },
+          { id: "C", label: "C", notation: "C", type: "point3", render: "point_marker", origin: "given", producer: null, depends: [], xyz: s(1, 1, 0) },
+          { id: "D", label: "D", notation: "D", type: "point3", render: "point_marker", origin: "given", producer: null, depends: [], xyz: s(0, 1, 0) },
+          { id: "S", label: "S", notation: "S", type: "point3", render: "point_marker", origin: "given", producer: null, depends: [], xyz: s(0, 0, 1) },
+          { id: "M", label: "M", notation: "M", type: "point3", render: "point_marker", origin: "derived", producer: "op.midpoint_segment", depends: ["B", "C"], xyz: s(1, 0.5, 0) },
+          {
+            id: "solid_main",
+            type: "solid",
+            render: "mesh",
+            origin: "given",
+            producer: null,
+            depends: ["A", "B", "C", "D", "S"],
+            vertex_ids: ["A", "B", "C", "D", "S"],
+            vertices: [s(0, 0, 0), s(1, 0, 0), s(1, 1, 0), s(0, 1, 0), s(0, 0, 1)],
+            faces: [[0, 3, 2, 1], [0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4]],
+          },
+        ],
+        events: [
+          { step_index: 0, action: "INIT", object: "solid_main", objects: ["A", "B", "C", "D", "S", "solid_main"], depends: [] },
+          { step_index: 1, action: "CREATE", object: "M", objects: ["M"], depends: ["B", "C"] },
+        ],
+        free_objects: ["A", "B", "C", "D", "S"],
+        formation: {
+          steps: [
+            { step_index: 0, step_id: "s0", created_ids: ["A", "B", "C", "D", "S", "solid_main"], visible_ids: ["A", "B", "C", "D", "S", "solid_main"], readout_ids: [] },
+            { step_index: 1, step_id: "s1", created_ids: ["M"], visible_ids: ["A", "B", "C", "D", "S", "solid_main", "M"], readout_ids: [] },
+          ],
+        },
+        ...(withChartMetric ? { chart_metric: [["4", "0", "0"], ["0", "16", "0"], ["0", "0", "4"]] } : {}),
+        base_right_angles: [
+          { vertex_id: "B", arm1_id: "A", arm2_id: "C", at: s(1, 0, 0), u: withChartMetric ? ["-1", "0", "0"] : ["-2", "0", "0"], v: withChartMetric ? ["0", "1", "0"] : ["0", "4", "0"], step_index: 0 },
+          { vertex_id: "C", arm1_id: "B", arm2_id: "D", at: s(1, 1, 0), u: withChartMetric ? ["0", "-1", "0"] : ["0", "-4", "0"], v: withChartMetric ? ["-1", "0", "0"] : ["-2", "0", "0"], step_index: 0 },
+        ],
+        equal_segment_marks: [
+          { midpoint_id: "M", endpoint_a_id: "B", endpoint_b_id: "C", point_a: s(1, 0, 0), midpoint: s(1, 0.5, 0), point_b: s(1, 1, 0), tick_count: 2, step_index: 1 },
+        ],
+      } as unknown as Scene3D;
+    };
+
+    const resAffine = renderIllustrationMode({ scene: mkChartVsWorldScene(true), bypassCache: true });
+    const resWorld = renderIllustrationMode({ scene: mkChartVsWorldScene(false), bypassCache: true });
+    expect(resAffine.ok).toBe(true);
+    expect(resWorld.ok).toBe(true);
+    if (resAffine.ok && resWorld.ok) {
+      expect(resAffine.plan.primitives.filter((p) => p.kind === "polyline").length).toBeGreaterThanOrEqual(2);
+      expect(resAffine.svgMarkup).toBe(resWorld.svgMarkup);
+    }
+  });
 });

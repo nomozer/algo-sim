@@ -90,7 +90,7 @@ function chartCacheSig(scene: Scene3D): string {
       return `${o.id}@${coord}`;
     })
     .join(";");
-  return `${m}|${scene.objects.length}|${scene.events.length}|${objSig}`;
+  return `${m}|${scene.objects.length}|${scene.events.length}|${scene.base_right_angles?.length ?? 0}|${scene.equal_segment_marks?.length ?? 0}|${objSig}`;
 }
 
 /** Cảnh với toạ độ THẾ GIỚI — chính `scene` khi không có metric khung (không sao chép, không đổi một byte). */
@@ -107,6 +107,7 @@ export function veKhongGian(scene: Scene3D): Scene3D {
   const ds = (vs?: ExactVec3[]) => vs?.map(d);
   const nhanChung = (w: NonNullable<NonNullable<SceneObject["annotation"]>["witness"]>) => ({
     ...w, foot: d(w.foot), marker: { ...w.marker, u: d(w.marker.u), v: d(w.marker.v) },
+    ...(w.plane_directions ? { plane_directions: ds(w.plane_directions) } : {}),
     ...(w.from_point ? { from_point: d(w.from_point) } : {}),
     ...(w.second ? { second: { ...w.second, foot: d(w.second.foot),
       marker: { ...w.second.marker, u: d(w.second.marker.u), v: d(w.second.marker.v) } } } : {}),
@@ -146,7 +147,30 @@ export function veKhongGian(scene: Scene3D): Scene3D {
     }
     return r;
   };
-  const ra: Scene3D = { ...scene, objects: scene.objects.map(vat) };
+  const ra: Scene3D = {
+    ...scene,
+    objects: scene.objects.map(vat),
+    ...(scene.base_right_angles
+      ? {
+          base_right_angles: scene.base_right_angles.map((bra) => ({
+            ...bra,
+            at: d(bra.at),
+            u: d(bra.u),
+            v: d(bra.v),
+          })),
+        }
+      : {}),
+    ...(scene.equal_segment_marks
+      ? {
+          equal_segment_marks: scene.equal_segment_marks.map((esm) => ({
+            ...esm,
+            point_a: d(esm.point_a),
+            midpoint: d(esm.midpoint),
+            point_b: d(esm.point_b),
+          })),
+        }
+      : {}),
+  };
   _daVe.add(ra);
   markSceneWorldTransformed(ra);
   registerDerivedSceneParent(ra, scene);
