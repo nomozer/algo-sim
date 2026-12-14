@@ -54,4 +54,3 @@ backend/algosim.db.*.bak
 
 # Graphify local code-intelligence derived graph (reproducible locally)
 graphify-out/
-.graphifyignore
