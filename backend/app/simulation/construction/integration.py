@@ -634,7 +634,7 @@ def analyze_text_with_dynamic_construction(
                 "stage": "MODEL1_SLM_FALLBACK",
                 "parse_status": parsed.status,
                 "failure_code": slm_res.reason_code or parsed.reason_code or "SLM_EXTRACTION_REFUSED",
-                "failure_detail": slm_res.detail or "Model 1 local extraction refused input.",
+                "failure_detail": slm_res.reason_detail or "Model 1 local extraction refused input.",
                 "envelope": None,
                 "route_d": None,
                 "multiplan_bundle": None,

@@ -2019,34 +2019,141 @@ def append_missing_source_planes_and_collect_init_steps(
         other_left = [oid for oid in leftover_given if oid not in left_planes]
         if other_left:
             act0 = "INIT" if not init_steps else "CREATE"
-            pt_lbls = ", ".join(_norm_disp(x, names) for x in other_left[:6] if obj_map[x].get("type") == "point3")
+            pt_ids = [x for x in other_left if obj_map[x].get("type") == "point3"]
+            pt_lbls = ", ".join(_norm_disp(x, names) for x in pt_ids[:6])
+
+            # Derive Exact-Kernel provenance for single given interior points (e.g., base center O, edge midpoint M)
+            base_poly_obj = next(
+                (
+                    o for o in scene_objs
+                    if o.get("type") == "polygon3"
+                    and (o.get("surface_role") == "BASE_REGION" or str(o.get("id") or "").startswith("base_poly_"))
+                    and len(o.get("vertex_ids") or ()) >= 3
+                ),
+                None,
+            )
+            solid_pts_coords: dict[str, E.Vec3] = {}
+            for so in scene_objs:
+                if so.get("type") == "point3" and so.get("xyz"):
+                    try:
+                        solid_pts_coords[so["id"]] = E.Vec3(*(Fraction(str(c)) for c in so["xyz"]))
+                    except Exception:
+                        pass
+            solid_pts_coords.update(frame.points)
+
+            provenance_text: str | None = None
+            provenance_sub: str | None = None
+            if len(pt_ids) == 1 and pt_ids[0] in solid_pts_coords:
+                pid_0 = pt_ids[0]
+                p_vec = solid_pts_coords[pid_0]
+                p_sym = _norm_disp(pid_0, names)
+                two_p = p_vec + p_vec
+                base_vids = list(base_poly_obj.get("vertex_ids") or ()) if base_poly_obj else []
+                base_vecs = [solid_pts_coords.get(v) for v in base_vids]
+                if len(base_vids) == 4 and all(v is not None for v in base_vecs):
+                    v0, v1, v2, v3 = base_vecs  # type: ignore[misc]
+                    if two_p == (v0 + v2) and two_p == (v1 + v3):  # type: ignore[operator]
+                        b_syms = [_norm_disp(v, names) for v in base_vids]
+                        b_name = "".join(b_syms)
+                        provenance_text = (
+                            f"Xác định tâm {p_sym} của đáy {b_name} "
+                            f"(giao điểm hai đường chéo {b_syms[0]}{b_syms[2]} và {b_syms[1]}{b_syms[3]})."
+                        )
+                        provenance_sub = (
+                            f"Hai đường chéo {b_syms[0]}{b_syms[2]} và {b_syms[1]}{b_syms[3]} cắt nhau tại trung điểm mỗi đường, tạo nên tâm đối xứng của hình {b_name}."
+                        )
+                elif len(base_vids) == 3 and all(v is not None for v in base_vecs):
+                    v0, v1, v2 = base_vecs  # type: ignore[misc]
+                    if (p_vec + p_vec + p_vec) == (v0 + v1 + v2):  # type: ignore[operator]
+                        b_name = "".join(_norm_disp(v, names) for v in base_vids)
+                        provenance_text = f"Xác định tâm {p_sym} của tam giác đáy {b_name}."
+                        provenance_sub = f"{p_sym} là tâm đường tròn ngoại tiếp (trọng tâm) của tam giác đáy {b_name}."
+                if provenance_text is None:
+                    for so_e in scene_objs:
+                        if so_e.get("type") != "segment3":
+                            continue
+                        eps_e = list(so_e.get("endpoint_ids") or ())
+                        if len(eps_e) != 2 or pid_0 in eps_e:
+                            continue
+                        va_e = solid_pts_coords.get(str(eps_e[0]))
+                        vb_e = solid_pts_coords.get(str(eps_e[1]))
+                        if va_e is not None and vb_e is not None and va_e != vb_e and two_p == (va_e + vb_e):
+                            sa_e = _norm_disp(str(eps_e[0]), names)
+                            sb_e = _norm_disp(str(eps_e[1]), names)
+                            provenance_text = f"Xác định trung điểm {p_sym} của cạnh {sa_e}{sb_e}."
+                            provenance_sub = f"{p_sym} là trung điểm của đoạn {sa_e}{sb_e} theo giả thiết."
+                            break
+
             _add_step(
                 ids=other_left,
                 focus=other_left,
                 action=act0,
                 roles=["CONSTRUCT_BASE"] if not init_steps else ["CONSTRUCT_LATERAL_BOUNDARY"],
                 text=(
-                    f"Xác định các điểm {pt_lbls} theo giả thiết."
-                    if pt_lbls
-                    else "Xác định các đoạn thẳng bổ sung theo giả thiết."
+                    provenance_text
+                    if provenance_text
+                    else (
+                        f"Xác định các điểm {pt_lbls} theo giả thiết."
+                        if pt_lbls
+                        else "Xác định các đoạn thẳng bổ sung theo giả thiết."
+                    )
                 ),
-                subtitle="Bổ sung các yếu tố hình học liên quan trực tiếp đến giả thiết bài toán.",
+                subtitle=(
+                    provenance_sub
+                    if provenance_sub
+                    else "Bổ sung các yếu tố hình học liên quan trực tiếp đến giả thiết bài toán."
+                ),
             )
+        csolid_val = next(
+            (
+                po.exact_value for po in proof_graph.objects.values()
+                if po.object_kind == "curved_solid3" and getattr(po.exact_value, "kind", None) in ("cone", "cylinder")
+            ),
+            None,
+        )
         for pl_id in left_planes:
             pl_sym = _norm_disp(pl_id, names)
             act_p = "INIT" if not init_steps else "CREATE"
             is_poly_face = str(pl_id).startswith(("mat_", "day_"))
+            pl_proof_obj = proof_graph.objects.get(pl_id)
+            pl_exact = pl_proof_obj.exact_value if pl_proof_obj is not None else None
+            is_curved_cap = str(pl_id).startswith(("pl_base", "pl_top", "mp_day"))
+            if (
+                not is_curved_cap
+                and csolid_val is not None
+                and isinstance(pl_exact, E.Plane3)
+                and getattr(csolid_val, "anchor", None) is not None
+                and getattr(csolid_val, "apex_or_top", None) is not None
+            ):
+                axis_v = csolid_val.apex_or_top - csolid_val.anchor
+                if not axis_v.is_zero() and axis_v.cross(pl_exact.normal).is_zero():
+                    at_base = pl_exact.signed_eval(csolid_val.anchor) == 0
+                    at_top = getattr(csolid_val, "kind", None) == "cylinder" and pl_exact.signed_eval(csolid_val.apex_or_top) == 0
+                    if at_base or at_top:
+                        is_curved_cap = True
             _add_step(
                 ids=[pl_id],
                 focus=[pl_id],
                 action=act_p,
-                roles=["CONSTRUCT_LATERAL_BOUNDARY"] if is_poly_face else ["CONSTRUCT_CUTTING_OBJECT"],
-                text=(
-                    f"Xét mặt phẳng {pl_sym}."
-                    if is_poly_face
-                    else f"Dựng mặt phẳng cắt {pl_sym}."
+                roles=(
+                    ["CONSTRUCT_BASE"]
+                    if is_curved_cap
+                    else (["CONSTRUCT_LATERAL_BOUNDARY"] if is_poly_face else ["CONSTRUCT_CUTTING_OBJECT"])
                 ),
-                subtitle=f"Sử dụng mặt phẳng {pl_sym} để xét quan hệ vuông góc, song song hoặc giao tuyến.",
+                text=(
+                    f"Xác định mặt phẳng đáy {pl_sym}."
+                    if is_curved_cap
+                    else (
+                        f"Xét mặt phẳng {pl_sym}."
+                        if is_poly_face
+                        else f"Dựng mặt phẳng cắt {pl_sym}."
+                    )
+                ),
+                subtitle=(
+                    f"Mặt phẳng đáy {pl_sym} vuông góc với trục và chứa đường tròn đáy của khối tròn xoay."
+                    if is_curved_cap
+                    else f"Sử dụng mặt phẳng {pl_sym} để xét quan hệ vuông góc, song song hoặc giao tuyến."
+                ),
             )
 
     if init_steps and init_steps[0]["action"] != "INIT":
@@ -3097,42 +3204,138 @@ def detect_dihedral_linear_angle_witness(
     if ed_nsq <= 0:
         return None
 
-    pts = dict(frame.points)
+    pts: dict[str, E.Vec3] = dict(frame.points)
+    for oid_p, po_p in sorted(proof_graph.objects.items()):
+        if (
+            po_p.object_kind == "point3"
+            and isinstance(po_p.exact_value, E.Vec3)
+            and oid_p not in pts
+            and not str(oid_p).startswith("dih_tip_")
+        ):
+            pts[oid_p] = po_p.exact_value
+
     on_edge = [pid for pid, pv in sorted(pts.items()) if (pv - edge_ln.point).cross(ed).is_zero()]
     w1_cands = [pid for pid, pv in sorted(pts.items()) if pid not in on_edge and p1_val.signed_eval(pv) == 0]
     w2_cands = [pid for pid, pv in sorted(pts.items()) if pid not in on_edge and p2_val.signed_eval(pv) == 0]
     if not w1_cands or not w2_cands:
         return None
 
-    w2_id = w2_cands[0]
-    w2_vec = pts[w2_id]
-    t2 = _metric_dot(w2_vec - edge_ln.point, ed, frame.chart_metric) / ed_nsq
-    foot_vec = edge_ln.point + ed.scale(t2)
+    # Find visible edge segment endpoints on `edge_ln` so interior feet & exact midpoints take priority
+    on_edge_given = [pid for pid in on_edge if pid in frame.points] or on_edge
+    seg_end_a: E.Vec3 | None = None
+    seg_end_b: E.Vec3 | None = None
+    seg_end_nsq = Fraction(0)
+    for i_s, u_s in enumerate(on_edge_given):
+        for w_s in on_edge_given[i_s + 1 :]:
+            d_s = pts[w_s] - pts[u_s]
+            nsq_s = _metric_norm_sq(d_s, frame.chart_metric)
+            if nsq_s > seg_end_nsq:
+                seg_end_nsq = nsq_s
+                seg_end_a, seg_end_b = pts[u_s], pts[w_s]
 
-    foot_existing_id = next((pid for pid, pv in sorted(pts.items()) if pv == foot_vec), None)
-    # Match an exact tip in plane1 orthogonal to edge at foot_vec (preferring given vertices like A' or D')
+    def _foot_metrics(fv: E.Vec3) -> tuple[bool, bool, bool, str | None]:
+        ex_id = next(
+            (
+                pid for pid, pv in sorted(pts.items(), key=lambda kv: (0 if kv[0] in frame.points else 1, kv[0]))
+                if pv == fv
+            ),
+            None,
+        )
+        is_mid = False
+        on_seg = False
+        strictly_interior = False
+        if seg_end_a is not None and seg_end_b is not None and seg_end_nsq > 0:
+            is_mid = (seg_end_a + seg_end_b) == (fv + fv)
+            t_seg = _metric_dot(fv - seg_end_a, seg_end_b - seg_end_a, frame.chart_metric) / seg_end_nsq
+            on_seg = Fraction(0) <= t_seg <= Fraction(1)
+            strictly_interior = Fraction(0) < t_seg < Fraction(1)
+        return (is_mid, strictly_interior, on_seg, ex_id)
+
+    def _proj(pv: E.Vec3) -> E.Vec3:
+        t_val = _metric_dot(pv - edge_ln.point, ed, frame.chart_metric) / ed_nsq
+        return edge_ln.point + ed.scale(t_val)
+
+    # Tier 0: Exact-Kernel matched pairs (w1, w2) whose orthogonal projections onto `edge_ln` coincide (`f1 == f2`)
+    shared_pair_best: tuple[tuple[int, int, int, int, int, int, str, str], str, str, E.Vec3, str | None] | None = None
+    for c1_id in w1_cands:
+        f1 = _proj(pts[c1_id])
+        d1_c = pts[c1_id] - f1
+        if d1_c.is_zero():
+            continue
+        for c2_id in w2_cands:
+            f2 = _proj(pts[c2_id])
+            if f1 != f2 or (pts[c2_id] - f1).is_zero():
+                continue
+            is_mid, strict_int, on_seg, ex_id = _foot_metrics(f1)
+            rk = (
+                0 if ex_id is not None else 1,
+                0 if is_mid else 1,
+                0 if strict_int else 1,
+                0 if on_seg else 1,
+                0 if c1_id in frame.points else 1,
+                0 if c2_id in frame.points else 1,
+                c1_id,
+                c2_id,
+            )
+            if shared_pair_best is None or rk < shared_pair_best[0]:
+                shared_pair_best = (rk, c1_id, c2_id, f1, ex_id)
+
     tip1_id: str | None = None
     tip1_vec: E.Vec3 | None = None
-    for cand_id in w1_cands:
-        cv = pts[cand_id]
-        if _metric_dot(cv - foot_vec, ed, frame.chart_metric) == 0:
-            tip1_id, tip1_vec = cand_id, cv
-            break
+    w2_id: str
+    w2_vec: E.Vec3
+    foot_vec: E.Vec3
+    foot_existing_id: str | None
 
-    w1_ref = pts[w1_cands[0]]
-    if tip1_vec is None:
-        # Intersect p1 with plane through foot_vec perpendicular to ed
-        perp_cov = M.plane_covector(ed)
-        ray1_dir = p1_val.normal.cross(perp_cov)
-        if ray1_dir.is_zero():
+    if shared_pair_best is not None:
+        _, tip1_id, w2_id, foot_vec, foot_existing_id = shared_pair_best
+        tip1_vec = pts[tip1_id]
+        w2_vec = pts[w2_id]
+        w1_ref = tip1_vec
+    else:
+        # Tier 1: Rank `w2` projections preferring existing foot -> midpoint -> strictly interior to edge -> given vertex
+        w2_scored: list[tuple[tuple[int, int, int, int, int, str], str, E.Vec3, str | None]] = []
+        for cand2 in w2_cands:
+            fv = _proj(pts[cand2])
+            if (pts[cand2] - fv).is_zero():
+                continue
+            is_mid, strict_int, on_seg, ex_id = _foot_metrics(fv)
+            rk2 = (
+                0 if ex_id is not None else 1,
+                0 if is_mid else 1,
+                0 if strict_int else 1,
+                0 if on_seg else 1,
+                0 if cand2 in frame.points else 1,
+                cand2,
+            )
+            w2_scored.append((rk2, cand2, fv, ex_id))
+        if not w2_scored:
             return None
-        if _metric_dot(ray1_dir, w1_ref - foot_vec, frame.chart_metric) < 0:
-            ray1_dir = ray1_dir.scale(Fraction(-1))
-        tip1_vec = foot_vec + ray1_dir
-        used_s = set(names.values()) | set(pts.keys())
-        t1_s = next((ch for ch in "NHKPQRMUVW" if ch not in used_s), "N₁")
-        tip1_id = f"dih_tip_{t1_s}"
-        names[tip1_id] = t1_s
+        w2_scored.sort(key=lambda item: item[0])
+        _, w2_id, foot_vec, foot_existing_id = w2_scored[0]
+        w2_vec = pts[w2_id]
+
+        # Match an exact tip in plane1 orthogonal to edge at foot_vec (preferring given vertices like A' or D')
+        for cand_id in sorted(w1_cands, key=lambda x: (0 if x in frame.points else 1, x)):
+            cv = pts[cand_id]
+            if _metric_dot(cv - foot_vec, ed, frame.chart_metric) == 0:
+                tip1_id, tip1_vec = cand_id, cv
+                break
+
+        w1_ref = pts[w1_cands[0]]
+        if tip1_vec is None:
+            # Intersect p1 with plane through foot_vec perpendicular to ed
+            perp_cov = M.plane_covector(ed)
+            ray1_dir = p1_val.normal.cross(perp_cov)
+            if ray1_dir.is_zero():
+                return None
+            if _metric_dot(ray1_dir, w1_ref - foot_vec, frame.chart_metric) < 0:
+                ray1_dir = ray1_dir.scale(Fraction(-1))
+            tip1_vec = foot_vec + ray1_dir
+            used_s = set(names.values()) | set(pts.keys())
+            t1_s = next((ch for ch in "NHKPQRMUVW" if ch not in used_s), "N₁")
+            tip1_id = f"dih_tip_{t1_s}"
+            names[tip1_id] = t1_s
 
     d1 = tip1_vec - foot_vec
     d2 = w2_vec - foot_vec

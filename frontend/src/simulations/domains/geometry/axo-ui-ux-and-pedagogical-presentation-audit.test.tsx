@@ -891,6 +891,7 @@ describe("AXO — System-Wide UI/UX Hardening & Final Pedagogical Presentation A
     expect(SCENE3D_VIEW_SRC).toMatch(/if\s*\(prevPresentIds\.has\(pt\.id\)\)\s*continue;/);
     expect(SCENE3D_VIEW_SRC).toMatch(/\(!replayRequested\s*&&\s*buoc\s*!==\s*0\)\s*\|\|\s*reduced/);
     expect(SCENE3D_VIEW_SRC).toMatch(/const\s+forwardStep\s*=\s*buoc\s*>\s*prev\.buoc;/);
+    expect(SCENE3D_VIEW_SRC).toMatch(/singleForwardPedStep/);
     expect(SCENE3D_VIEW_SRC).toMatch(/\(!forwardStep\s*&&\s*!isPlaying\s*&&\s*!replayRequested\)\s*\|\|\s*reduced/);
     expect(SCENE3D_VIEW_SRC).toMatch(/const\s+showRadiusBeat\s*=\s*formProg\s*>=\s*0\.22;/);
     expect(SCENE3D_VIEW_SRC).toMatch(/\(formProg\s*-\s*0\.56\)\s*\/\s*0\.44/);

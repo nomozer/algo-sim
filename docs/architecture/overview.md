@@ -59,3 +59,13 @@ Frontend: types -> registry -> store -> components / Scene3DExplorer / Illustrat
 - **Alembic Owns PostgreSQL Schema:** Production Postgres runs strictly via `migration_preflight.py --startup && alembic upgrade head`; `create_all()` applies only to ephemeral local SQLite.
 - **Step-Causal & Unified Geometry Presentation:** Every construction step aligns causally with the active Scene3D objects, symbols, labels, and 2D Illustration; samples and live responses use the exact same styling and semantic visibility rules.
 - **Server-Owned RBAC & Reopen = Zero-AI:** Saved simulations and shared views revalidate envelopes deterministically without calling AI; role checks and diagnostics (`/api/diagnostics/*`) are enforced server-side.
+
+---
+
+## 5. Consolidated Domain & Verification Contracts
+
+- **Occlusion & Scene Identity:** Backend owns canonical `edge_ownership` (`EDGE` vs `OCCLUDER`), `SOLID_FACE` occlusion (`VISIBLE`/`HIDDEN`), and exact camera-ray oracle; `Scene3D` owns only camera framing, interactive isolation, and Single-Stroke Priority deduplication (`scene3d-semantic-policy.ts`).
+- **Deterministic Preview Fixtures:** Offline fixtures (`fixtures-hybrid-preview-v<CACHE_VERSION>`, exported via `backend/scripts/export_hybrid_preview_fixtures.py`) preserve `length_unit`/`display_scale` and enforce explicit learner messaging that geometric visual inspection is not general mathematical proof.
+- **Evaluation Freeze & Cache Verification:** Active candidate integrity is checked via `freeze_evaluation_candidate.py --verify` against `EVALUATION_CANDIDATE.json`, while historical preserved subjects (`research-candidate-168` and prior candidates) remain verified via `--verify-historical`; synchronized `CACHE_VERSION` pins across backend, frontend, and reproducibility docs are enforced by `lock_cache_identity.py --verify`.
+- **Frontend Hosting & Ingestion Boundary:** `frontend/vercel.json` builds `dist` with SPA rewrites excluding `/api/*` and `/assets/*`, `must-revalidate` on `/index.html` and `build-provenance.json`, immutable hashed chunks, and strict security headers; camera multi-capture UI remains fail-closed under `TEXT_ONLY_LOCAL_MODEL1` until independent OCR integration.
+- **Product Capability Authority:** Exact supported solid families, predicates, and obligations are governed by `backend/app/simulation/product_capability.py`, anchored to the immutable W15 baseline snapshot in [`ASSUMPTION_CERTIFICATE_AMENDMENT.md`](ASSUMPTION_CERTIFICATE_AMENDMENT.md) and [`geometry_capability_matrix_v2.json`](geometry_capability_matrix_v2.json).

@@ -32,7 +32,7 @@
 
 ## 6. Actual Supported Capabilities
 - Polyhedral geometry (tetrahedra, regular/right/oblique pyramids, prisms, cubes, cuboids), curved solids (cylinders, cones, spheres, inspheres/circumspheres, frustums/sections), `Oxyz` analytic frames, cross-sections, distances (point-plane, skew lines via `common_perpendicular`), signed/acute dihedrals, and multi-method construction switching (`max_plans = 3`, Student zero-leak Mode A + Teacher Step Editor).
-- Authoritative matrix: [`architecture/ARCHITECTURE_CAPABILITY_MATRIX.md`](architecture/ARCHITECTURE_CAPABILITY_MATRIX.md).
+- Authoritative capability module & consolidated overview: `backend/app/simulation/product_capability.py` · [`architecture/overview.md`](architecture/overview.md).
 
 ## 7. Current Qualification Gates Summary
 - Formal Gate A (`full-gate.mjs`: `FULL_PRODUCT_GATE_PASS`, `16,789` backend pytest passed, `227` Vitest files / `2,537` tests passed, build `PASS`, demo `5/5 + 1/1`, crash `6/6`), Gate B (`211/211` `L1=L4=L6`, `14` policy tests), Gate C (`22/22` PG16), Pooled Non-Dev Audit (`370/370` solved, `0` L4 failures, `54/54` safe rejections), and Latency (`170/170` solved, identical equivalence digest) all passed on frozen Candidate `171`; Gate E (`Docker Linux 4c/4G`) remains `BLOCKED_DOCKER_DAEMON_STOPPED_REQUIRES_START` (`com.docker.service` stopped) — details in [`evaluation/results.md`](evaluation/results.md).

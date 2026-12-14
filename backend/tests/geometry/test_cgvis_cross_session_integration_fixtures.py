@@ -62,8 +62,8 @@ def _eval_http_audit(envelope: dict, target_answers: tuple[str, ...], given_text
 
 def test_cgvis_frozen_ss2_baseline_invariants() -> None:
     lock = json.loads((BACKEND / "cache_identity.lock.json").read_text(encoding="utf-8"))
-    assert str(lock["cache_version"]) == "171"
-    assert M.CACHE_VERSION == "171"
+    assert str(lock["cache_version"]) == "172"
+    assert M.CACHE_VERSION == "172"
     assert P.DEFAULT_SEARCH_ENGINE == "optimized"
     assert P.DEFAULT_MODEL2_POLICY_PROFILE == "v5_shipped"
     assert P.SEARCH_ENGINES[CPSEQ_ENGINE]["stage_b_progress_window"] == 128
@@ -94,7 +94,7 @@ def test_cgvis_g1_rel98_effective_config_and_7_drift_detectors(monkeypatch: pyte
     # Live runtime_identity stability
     rt1 = RI.runtime_identity()
     rt2 = RI.runtime_identity()
-    assert rt1["cache_version"] == "171"
+    assert rt1["cache_version"] == "172"
     assert rt1["stable_capability_hash"] == rt2["stable_capability_hash"]
 
 

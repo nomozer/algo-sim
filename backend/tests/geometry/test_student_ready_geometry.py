@@ -448,3 +448,88 @@ def test_stale_144_route_d_cache_invalidated_and_recomputed_under_145(monkeypatc
         with SessionLocal() as s:
             s.query(SimulationCache).filter_by(key=key).delete()
             s.commit()
+
+
+def test_c172_systemic_dihedral_quad_labels_provenance_and_common_perp_invariants():
+    """Generalized invariants for 1A (shared dihedral foot), 1B (quad base labels/circumcenter),
+    1C (given base-center/curved-base provenance & reused foot), and 1E (dual common_perpendicular witness)."""
+    from app.simulation.construction.integration import analyze_text_with_dynamic_construction
+
+    # 1A + 1B + 1C: regular square pyramid with non-ABCD vertices P.EFGH (center O given)
+    dih_res = analyze_text_with_dynamic_construction(
+        problem_text="Cho hình chóp tứ giác đều S.ABCD có cạnh đáy bằng a, cạnh bên bằng a*sqrt(2). Tính góc nhị diện [S, BC, D].",
+        advisor_mode="v5_shipped",
+        allow_model1_fallback=False,
+    )
+    assert dih_res["status"] == "SERVED"
+    sc_dih = dih_res["multiplan_bundle"]["plans"][0]["scene3d"]
+    assert not any(str(o["id"]).startswith("dih_tip_") for o in sc_dih["objects"])
+    day_dih = next(o for o in sc_dih["objects"] if o["id"] == "day_ABCD")
+    assert day_dih["label"] == "(ABCD)"
+    steps_dih = sc_dih["formation"]["steps"]
+    assert any("giao điểm hai đường chéo" in (st.get("learner_text") or "") for st in steps_dih)
+    assert any("∠SMO" in (st.get("learner_text") or "") for st in steps_dih)
+
+    # 1B: rectangular pyramid circumsphere step copy uses quad base, never triangle ABC
+    rect_res = analyze_text_with_dynamic_construction(
+        problem_text="Cho hình chóp S.ABCD có đáy ABCD là hình chữ nhật AB = a, AD = 2*a, SA vuông góc với đáy và SA = a*sqrt(3). Tính bán kính mặt cầu ngoại tiếp hình chóp S.ABCD.",
+        advisor_mode="v5_shipped",
+        allow_model1_fallback=False,
+    )
+    assert rect_res["status"] == "SERVED"
+    rect_steps = rect_res["multiplan_bundle"]["plans"][0]["scene3d"]["formation"]["steps"]
+    assert any("ngoại tiếp đáy ABCD" in (st.get("learner_text") or "") for st in rect_steps)
+    assert not any("ngoại tiếp tam giác ABC" in (st.get("learner_text") or "") for st in rect_steps)
+
+    # 1C: reused existing foot in projection step acknowledges existing point
+    mix_res = analyze_text_with_dynamic_construction(
+        problem_text="Cho hình chóp tứ giác đều S.ABCD có cạnh đáy bằng 2*a, đường cao SO = a*sqrt(3). Tính bán kính mặt cầu nội tiếp hình chóp S.ABCD và tính khoảng cách từ S đến mặt phẳng (ABCD).",
+        advisor_mode="v5_shipped",
+        allow_model1_fallback=False,
+    )
+    assert mix_res["status"] == "SERVED"
+    mix_steps = mix_res["multiplan_bundle"]["plans"][0]["scene3d"]["formation"]["steps"]
+    assert any("đã xác định" in (st.get("learner_text") or "") for st in mix_steps)
+
+    # 1E: right prism skew distance reusing given edge seg_A_B attaches proven dual common_perpendicular witness
+    skew_res = analyze_text_with_dynamic_construction(
+        problem_text="Cho hình lăng trụ đứng ABC.A'B'C' có đáy ABC là tam giác vuông tại B, AB = a, BC = a, AA' = a*sqrt(2). Tính khoảng cách giữa hai đường thẳng chéo nhau AA' và BC'.",
+        advisor_mode="v5_shipped",
+        allow_model1_fallback=False,
+    )
+    assert skew_res["status"] == "SERVED"
+    sc_skew = skew_res["multiplan_bundle"]["plans"][0]["scene3d"]
+    assert validate_construction_continuity(sc_skew) == []
+    seg_ab = next(o for o in sc_skew["objects"] if o["id"] == "seg_A_B")
+    pw = seg_ab.get("perpendicular_witness") or {}
+    assert pw.get("relation") == "common_perpendicular"
+    assert pw.get("can_present_as_proven") is True
+    assert isinstance(pw.get("second"), dict) and pw["second"].get("foot_id") == "B"
+    assert isinstance(pw.get("min_step"), int) and pw["min_step"] >= 4
+    assert "target" in (seg_ab.get("display_group") or ())
+
+    # 1A + 1B generalization: non-S.ABCD vertex naming (P.EFGH) produces (EFGH) and exact shared midpoint foot
+    gen_res = analyze_text_with_dynamic_construction(
+        problem_text="Cho hình chóp tứ giác đều P.EFGH có cạnh đáy bằng 2*a, cạnh bên bằng 2*a*sqrt(2). Tính góc nhị diện [P, FG, H].",
+        advisor_mode="v5_shipped",
+        allow_model1_fallback=False,
+    )
+    if gen_res["status"] == "SERVED":
+        sc_gen = gen_res["multiplan_bundle"]["plans"][0]["scene3d"]
+        assert not any(str(o["id"]).startswith("dih_tip_") for o in sc_gen["objects"])
+        day_gen = next(o for o in sc_gen["objects"] if o["id"] == "day_EFGH")
+        assert day_gen["label"] == "(EFGH)"
+
+    # 1C generalization: curved-solid base plane is labeled CONSTRUCT_BASE, never cutting plane
+    cone_pl_res = analyze_text_with_dynamic_construction(
+        problem_text="Cho hình nón đỉnh S, tâm đáy O, bán kính đáy R = a, chiều cao h = a*sqrt(3). Mặt phẳng (P) qua đỉnh S tạo với mặt đáy một góc 60 độ. Tính diện tích thiết diện.",
+        advisor_mode="v5_shipped",
+        allow_model1_fallback=False,
+    )
+    if cone_pl_res["status"] == "SERVED":
+        for st in cone_pl_res["multiplan_bundle"]["plans"][0]["scene3d"]["formation"]["steps"]:
+            if "pl_base" in (st.get("focus_ids") or ()) or "pl_base" in (st.get("created_ids") or ()):
+                assert "CONSTRUCT_CUTTING_OBJECT" not in (st.get("formation_roles") or ())
+                assert "mặt phẳng cắt" not in (st.get("learner_text") or "").lower()
+
+

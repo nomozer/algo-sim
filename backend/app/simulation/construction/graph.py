@@ -605,6 +605,24 @@ def learner_display_names(
         return list(dict.fromkeys([*hint, *on]))[:k]
 
     pts_alpha = sorted(pts.keys())
+    solid_face_vertex_lists: list[list[str]] = []
+    coord_to_given_pid = {(pts[pid].x, pts[pid].y, pts[pid].z): pid for pid in pts_alpha}
+    for _oid_s, _o_s in sorted(objs.items()):
+        if _o_s.object_kind == "solid" and hasattr(_o_s.exact_value, "vertices") and hasattr(_o_s.exact_value, "faces"):
+            _poly = _o_s.exact_value
+            _meta_vids = list((_o_s.metadata or {}).get("vertex_ids") or ())
+            _idx_to_pid: dict[int, str] = {}
+            for _idx_v, _vec_v in enumerate(_poly.vertices):
+                if _idx_v < len(_meta_vids) and _meta_vids[_idx_v] in pts and pts[_meta_vids[_idx_v]] == _vec_v:
+                    _idx_to_pid[_idx_v] = str(_meta_vids[_idx_v])
+                else:
+                    _matched = coord_to_given_pid.get((_vec_v.x, _vec_v.y, _vec_v.z))
+                    if _matched:
+                        _idx_to_pid[_idx_v] = _matched
+            for _face in _poly.faces:
+                if len(_face) >= 4 and all(_idx in _idx_to_pid for _idx in _face):
+                    solid_face_vertex_lists.append([_idx_to_pid[_idx] for _idx in _face])
+
     taken_spheres: set[str] = set()
     taken_circles: set[str] = set()
 
@@ -669,6 +687,13 @@ def learner_display_names(
                         trial_s = f"({m_ctx.group(1)})"
                         if trial_s not in taken_planes and trial_s not in used_derived_labels:
                             cand_label = trial_s
+                            break
+            if cand_label is None:
+                for _f_vids in solid_face_vertex_lists:
+                    if all(birth_rank.get(_fv, 0) <= rank_cur and val.signed_eval(pts[_fv]) == 0 for _fv in _f_vids):
+                        trial_face = f"({''.join(disp(p) for p in _f_vids)})"
+                        if trial_face not in taken_planes and trial_face not in used_derived_labels:
+                            cand_label = trial_face
                             break
             if cand_label is None and sup_op == "op.plane_through_three_points" and sup_node is not None:
                 in_pts = [p for p in sup_node.input_object_ids if p in pts and birth_rank.get(p, 0) <= rank_cur and val.signed_eval(pts[p]) == 0]
@@ -1585,6 +1610,10 @@ def _friendly_learner_text(
             "",
         )
         if foot_pt:
+            if foot_pt not in out_objs:
+                return _normalize_vi_math_prose(
+                    f"Từ {sym(p)} hạ đường vuông góc {prep} {fn(tgt)} tại hình chiếu {sym(foot_pt)} đã xác định, thu được đoạn vuông góc {sym(p)}{sym(foot_pt)}."
+                )
             return _normalize_vi_math_prose(
                 f"Từ {sym(p)} hạ đường vuông góc {prep} {fn(tgt)}, xác định hình chiếu {sym(foot_pt)} và đoạn vuông góc {sym(p)}{sym(foot_pt)}."
             )

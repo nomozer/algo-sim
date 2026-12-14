@@ -1357,7 +1357,7 @@ app.add_middleware(_StreamingBodyLimitAndDocsGateMiddleware)
 #       normalizer fixes, restrained sphere great-circle equators, neutral multi-lateral prism edges, 90° angle-arc
 #       suppression + right-angle squares (3D & 2D), co-foot right-angle dedup, and 22-sample `surface_role` cleanup;
 #       rows `170:route-d*` MISS.
-CACHE_VERSION = "171"
+CACHE_VERSION = "172"
 
 #: Chế độ định tuyến Hybrid `/4` do máy chủ sở hữu (`local-native`, `0` gọi AI ngoài):
 #: - `local-only-scoped` (mặc định sản phẩm): local parser / lowering / normalizer v4 / `AxoV9`.

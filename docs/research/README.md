@@ -17,10 +17,6 @@
 | [`HYBRID_ARCHITECTURE_EVALUATION_PROTOCOL.md`](HYBRID_ARCHITECTURE_EVALUATION_PROTOCOL.md) + manifest | tiền đăng ký đánh giá kiến trúc lai (chưa chạy) |
 | [`LLM_ONLY_PAIRED_BASELINE_COLLECTION_PREREGISTRATION.md`](LLM_ONLY_PAIRED_BASELINE_COLLECTION_PREREGISTRATION.md) + registry | tiền đăng ký baseline cặp; `backend/scripts/collect_llm_only_paired_baseline.py` đọc registry |
 
-Ngoại lệ đã ghi: [`RECTANGULAR_BASE_PYRAMID_COMPILER_VERTICAL_SLICE.md`](RECTANGULAR_BASE_PYRAMID_COMPILER_VERTICAL_SLICE.md)
-là **báo cáo wave** (bằng chứng) do wave của nó đặt ở đây; giữ đường dẫn theo luật bất biến của bằng chứng, không phải
-tài liệu nghiên cứu.
-
 Hai tiền đăng ký niêm phong — `HYBRID_ARCHITECTURE_EVALUATION_PROTOCOL.md` và
 `LLM_ONLY_PAIRED_BASELINE_COLLECTION_PREREGISTRATION.md` — giữ nguyên byte, nên 9 link của chúng vẫn là đường dẫn tuyệt
 đối theo máy (`file:///d:/Documents/projects/algo-sim/…`). Bỏ tiền tố ấy là ra đường dẫn trong kho; chữ hiển thị của

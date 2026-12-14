@@ -1,6 +1,6 @@
 # Production & Deployment Readiness
 
-> Consolidates frontend deployment on Vercel (`https://hoclieu.tech`) and backend/PostgreSQL VPS readiness. Detailed Vercel steps live in [`../architecture/VERCEL_FRONTEND_DEPLOYMENT_RUNBOOK.md`](../architecture/VERCEL_FRONTEND_DEPLOYMENT_RUNBOOK.md); environment and PostgreSQL backup/restore procedures live in [`../reference/configuration.md`](../reference/configuration.md).
+> Consolidates frontend deployment on Vercel (`https://hoclieu.tech`) and backend/PostgreSQL VPS readiness. Architecture boundaries live in [`../architecture/overview.md`](../architecture/overview.md); environment and PostgreSQL backup/restore procedures live in [`../reference/configuration.md`](../reference/configuration.md).
 
 ## 1. Current Deployment Status
 

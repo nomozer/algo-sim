@@ -6702,7 +6702,12 @@ export function Scene3DWorkspace({
         : new Set([...stepHighlightTargets.newIds, ...geometryHighlightedAt(scene, buoc)]),
     [hasSelection, tapChon, stepHighlightTargets, scene, buoc],
   );
-  const prevStepSceneRef = useRef<{ scene: Scene3D; buoc: number }>({ scene, buoc });
+  const curPedIndex = activePedStep ? pedSteps.indexOf(activePedStep) : -1;
+  const prevStepSceneRef = useRef<{ scene: Scene3D; buoc: number; pedIndex: number }>({
+    scene,
+    buoc,
+    pedIndex: curPedIndex,
+  });
   const stepEntranceRef = useRef<{
     startMs: number;
     durationMs: number;
@@ -6855,7 +6860,7 @@ export function Scene3DWorkspace({
     const depIdsSorted = [...stepHighlightTargets.depIds].sort();
     const now = typeof performance !== "undefined" ? performance.now() : Date.now();
     if (prev.scene !== scene) {
-      prevStepSceneRef.current = { scene, buoc };
+      prevStepSceneRef.current = { scene, buoc, pedIndex: curPedIndex };
       stepEntranceRef.current = {
         startMs: 0,
         durationMs: 0,
@@ -6876,7 +6881,12 @@ export function Scene3DWorkspace({
     }
     if (prev.buoc !== buoc || replayRequested) {
       const forwardStep = buoc > prev.buoc;
-      prevStepSceneRef.current = { scene, buoc };
+      const singleForwardPedStep =
+        curPedIndex >= 0 && prev.pedIndex >= 0
+          ? curPedIndex === prev.pedIndex + 1
+          : buoc === prev.buoc + 1;
+      const animateSphereStep = isPlaying || replayRequested || (forwardStep && singleForwardPedStep);
+      prevStepSceneRef.current = { scene, buoc, pedIndex: curPedIndex };
       huongNhanRef.current.clear();
       lechNhanRef.current.clear();
       stepEntranceRef.current = {
@@ -6889,20 +6899,24 @@ export function Scene3DWorkspace({
       };
       sphereFormationRef.current = {
         startMs: now,
-        durationMs: (!forwardStep && !isPlaying && !replayRequested) || reduced || sphereFormationSpecs.length === 0 ? 0 : SPHERE_FORMATION_DURATION_MS,
+        durationMs:
+          (!forwardStep && !isPlaying && !replayRequested) || reduced || sphereFormationSpecs.length === 0 || !animateSphereStep
+            ? 0
+            : SPHERE_FORMATION_DURATION_MS,
         reducedMotion: reduced,
         specs: sphereFormationSpecs,
         overrideProgress: null,
       };
       scheduleCommitRender();
     } else {
+      prevStepSceneRef.current.pedIndex = curPedIndex;
       stepEntranceRef.current.newIds = newIdsSorted;
       stepEntranceRef.current.depIds = depIdsSorted;
       stepEntranceRef.current.reducedMotion = reduced;
       sphereFormationRef.current.specs = sphereFormationSpecs;
       sphereFormationRef.current.reducedMotion = reduced;
     }
-  }, [scene, buoc, replayNonce, isPlaying, stepHighlightTargets, sphereFormationSpecs]);
+  }, [scene, buoc, curPedIndex, replayNonce, isPlaying, stepHighlightTargets, sphereFormationSpecs]);
   // Chỉ khi NGƯỜI DÙNG chọn: phân tầng chuỗi nhân quả; null = trung tính.
   const tang = useMemo(() => {
     if (!tuongTac.selected_id) return null;

@@ -62,6 +62,7 @@ import {
   resolveLineDisplaySpan,
   resolvePlaneSectionVisibility,
   resolveSphereReferenceGreatCirclePolicy,
+  resolveStepVisualRoles,
   resolveVerifiedAngleArcs,
   shouldShowSphereReferenceEquator,
   ungroundedFreePointIdsAt,
@@ -1657,5 +1658,78 @@ describe("Unified Visual, Pedagogical & Interaction Repair (§2–§5, §7)", ()
         expect(objs.find((o) => o.id === "mp_MNP")?.surface_role).toBe("CUTTING_PLANE");
       }
     }
+
+    // 7. Coplanar AUXILIARY_PLANE coinciding with solid face is NEVER treated as duplicate-hidden face,
+    //    and two-point derived skew carrier / deps-empty edge_line_ref clamp cleanly inside solid while target lines stay infinite
+    const auxSkewScene = {
+      free_objects: ["S", "A", "B", "C", "B'"],
+      events: [
+        { step_index: 0, action: "INIT", object: null, depends: [], explanation: "Init" },
+        { step_index: 1, action: "CREATE", object: "plane_aux_S_A_B", depends: ["S", "A", "B"], explanation: "Aux plane" },
+        { step_index: 2, action: "CREATE", object: "dt_skew", depends: ["B", "C"], explanation: "Skew line" },
+        { step_index: 3, action: "HIGHLIGHT", object: "seg_A_B", depends: ["A", "B"], explanation: "Common perp" },
+      ],
+      formation: {
+        steps: [
+          { step_index: 0, visible_ids: ["S", "A", "B", "C", "B'", "solid_main", "seg_A_B", "edge_ref_SB"], created_ids: ["S", "A", "B", "C", "B'", "solid_main", "seg_A_B", "edge_ref_SB"], focus_ids: ["solid_main"] },
+          { step_index: 1, visible_ids: ["S", "A", "B", "C", "B'", "solid_main", "seg_A_B", "edge_ref_SB", "plane_aux_S_A_B"], created_ids: ["plane_aux_S_A_B"], focus_ids: ["plane_aux_S_A_B"] },
+          { step_index: 2, visible_ids: ["S", "A", "B", "C", "B'", "solid_main", "seg_A_B", "edge_ref_SB", "plane_aux_S_A_B", "dt_skew"], created_ids: ["dt_skew"], focus_ids: ["dt_skew"] },
+          { step_index: 3, visible_ids: ["S", "A", "B", "C", "B'", "solid_main", "seg_A_B", "edge_ref_SB", "plane_aux_S_A_B", "dt_skew"], created_ids: [], focus_ids: ["seg_A_B"] },
+        ],
+      },
+      diagnostics: { dynamic_planner_used: true },
+      objects: [
+        { id: "S", type: "point3", origin: "free", xyz: ["0", "0", "2"] },
+        { id: "A", type: "point3", origin: "free", xyz: ["0", "0", "0"] },
+        { id: "B", type: "point3", origin: "free", xyz: ["2", "0", "0"] },
+        { id: "C", type: "point3", origin: "free", xyz: ["0", "2", "0"] },
+        { id: "B'", type: "point3", origin: "free", xyz: ["2", "0", "2"] },
+        { id: "solid_main", type: "solid", origin: "given", vertex_ids: ["S", "A", "B", "C"], vertices: [["0", "0", "2"], ["0", "0", "0"], ["2", "0", "0"], ["0", "2", "0"]], faces: [[0, 1, 2], [0, 2, 3], [0, 3, 1], [1, 3, 2]] },
+        {
+          id: "seg_A_B",
+          type: "segment3",
+          origin: "given",
+          depends: ["A", "B"],
+          endpoint_ids: ["A", "B"],
+          point_a: ["0", "0", "0"],
+          point_b: ["2", "0", "0"],
+          display_group: ["given", "target", "perp_witness"],
+          formation_roles: ["CONSTRUCT_BASE"],
+          perpendicular_witness: {
+            relation: "common_perpendicular",
+            from: "B",
+            foot_id: "A",
+            foot: ["0", "0", "0"],
+            on: "edge_ref_SB",
+            marker: { u: ["0", "0", "2"], v: ["2", "0", "0"] },
+            second: { foot_id: "B", foot: ["2", "0", "0"], on: "dt_skew", marker: { u: ["-2", "2", "0"], v: ["-2", "0", "0"] } },
+            can_present_as_proven: true,
+            min_step: 3,
+          },
+        },
+        { id: "edge_ref_SB", type: "line3", origin: "given", display_group: ["given", "edge_line_ref"], depends: [], point: ["0", "0", "0"], direction: ["0", "0", "2"] },
+        { id: "dt_skew", type: "line3", origin: "derived", display_group: ["construction"], depends: ["B", "C"], point: ["2", "0", "0"], direction: ["-2", "2", "0"] },
+        {
+          id: "plane_aux_S_A_B",
+          type: "plane3",
+          render: "surface",
+          origin: "derived",
+          authoritative: false,
+          surface_role: "AUXILIARY_PLANE",
+          depends: ["S", "A", "B"],
+          vertex_ids: ["S", "A", "B"],
+          polygon: [["0", "0", "2"], ["0", "0", "0"], ["2", "0", "0"]],
+          point: ["0", "0", "0"],
+          normal: ["0", "1", "0"],
+        },
+      ],
+    } as unknown as Scene3D;
+    const rolesAux = resolveStepVisualRoles(auxSkewScene, 1, { auxiliaryShown: false, selectedId: null });
+    expect(rolesAux.get("plane_aux_S_A_B")?.visible).toBe(true);
+    expect(rolesAux.get("plane_aux_S_A_B")?.role).toBe("PRIMARY");
+    expect(resolveLineDisplaySpan(auxSkewScene, auxSkewScene.objects.find((o) => o.id === "dt_skew")!).mode).toBe("clamped_segment");
+    expect(resolveLineDisplaySpan(auxSkewScene, auxSkewScene.objects.find((o) => o.id === "edge_ref_SB")!).mode).toBe("clamped_segment");
+    expect(classifySceneObjectSemantics(auxSkewScene, auxSkewScene.objects.find((o) => o.id === "seg_A_B")!, 0).role).toBe("BOUNDARY_AND_INTERSECTION");
+    expect(classifySceneObjectSemantics(auxSkewScene, auxSkewScene.objects.find((o) => o.id === "seg_A_B")!, 3).role).toBe("CERTIFIED_RELATION_MARKER");
   });
 });

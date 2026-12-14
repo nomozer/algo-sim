@@ -1783,7 +1783,7 @@ export function classifySceneObjectSemantics(
   const isSolidFace =
     o.type === "face"
     || Boolean(o.type === "polygon3" && o.parent && groups.includes("face"))
-    || vaiTroMien(o) === "base";
+    || (o.type !== "segment3" && o.type !== "line3" && o.type !== "point3" && vaiTroMien(o) === "base");
 
   if (o.type === "solid" || o.type === "curved_solid" || isSolidFace) {
     return {
@@ -1875,7 +1875,10 @@ export function classifySceneObjectSemantics(
     };
   }
 
-  if (isCertifiedPerpendicularLinearObject(scene, o)) {
+  const pwMinStep = o.perpendicular_witness?.min_step;
+  const pwGatedInactive = typeof pwMinStep === "number" && _step < pwMinStep && o.origin === "given";
+
+  if (!pwGatedInactive && isCertifiedPerpendicularLinearObject(scene, o)) {
     return {
       role: "CERTIFIED_RELATION_MARKER",
       epistemicStatus: isSelected || isHovered ? "explained_focus" : "constructed_result",
@@ -1887,7 +1890,7 @@ export function classifySceneObjectSemantics(
     };
   }
 
-  if (isStudiedSpatialLineOrSegment(scene, o)) {
+  if (!pwGatedInactive && isStudiedSpatialLineOrSegment(scene, o)) {
     return {
       role: "BOUNDARY_AND_INTERSECTION",
       epistemicStatus: isSelected || isHovered
@@ -2184,6 +2187,7 @@ export function classifyCurvedSegmentRole(
 
 function isDuplicateOfSolidFace(scene: Scene3D, planeObj: SceneObject): boolean {
   if (measurementOnlyPlanes(scene).has(planeObj.id)) return true;
+  if (planeObj.surface_role === "AUXILIARY_PLANE") return false;
   const groups = planeObj.display_group ?? [];
   const dependents = scene.objects.filter((x) => !x.parent && (x.depends ?? []).includes(planeObj.id));
   const faceVertexSets = scene.objects.flatMap((o) =>
@@ -8204,28 +8208,47 @@ export function resolveLineDisplaySpan(
   }
 
   const roles = lineObj.formation_roles ?? [];
+  const groups = lineObj.display_group ?? [];
+  const byIdSpan = new Map(scene.objects.map((o) => [o.id, o]));
+  const hasSolidHost = scene.objects.some(
+    (x) => !isSubEntity(x.id) && (x.type === "solid" || x.type === "curved_solid"),
+  );
+  const isEdgeCarrierLine = groups.includes("edge_line_ref") && !groups.includes("target");
+  const pointDepObjs = (lineObj.depends ?? [])
+    .map((id) => byIdSpan.get(id))
+    .filter((o): o is SceneObject => Boolean(o && o.type === "point3" && o.xyz));
+  const isDerivedTwoPointCarrierInSolid =
+    hasSolidHost
+    && lineObj.origin === "derived"
+    && pointDepObjs.length === 2
+    && !groups.includes("target")
+    && (
+      roles.includes("CONSTRUCT_AUXILIARY_GEOMETRY")
+      || !isPrimarySpatialLine(lineObj, scene)
+    );
   const isAuxTwoPointCarrier =
     !isIntersectionLineOrSegment(lineObj, scene)
-    && !isPrimarySpatialLine(lineObj, scene)
-    && (lineObj.depends ?? []).length === 2
     && (
-      (lineObj.origin === "derived" && roles.includes("CONSTRUCT_AUXILIARY_GEOMETRY"))
-      || (lineObj.display_group ?? []).includes("edge_line_ref")
-      || (lineObj.origin as string) === "given"
+      isEdgeCarrierLine
+      || isDerivedTwoPointCarrierInSolid
+      || (
+        !isPrimarySpatialLine(lineObj, scene)
+        && pointDepObjs.length === 2
+        && (roles.includes("CONSTRUCT_AUXILIARY_GEOMETRY") || (lineObj.origin as string) === "given")
+      )
     );
 
   if (isAuxTwoPointCarrier) {
     const exactScene = exactSceneOriginOf(scene);
     const exactById = new Map(exactScene.objects.map((o) => [o.id, o]));
     const exactLineObj = exactById.get(lineObj.id) ?? lineObj;
-    const byId = new Map(scene.objects.map((o) => [o.id, o]));
     // Kiểm tra xem có mặt phẳng cắt nào trong cảnh song song hoàn toàn với đường mang này mà không có điểm giao không
     const lineDirFrac = parseFracVec3((exactLineObj.direction ?? lineObj.direction)!);
     const linePtFrac = parseFracVec3((exactLineObj.point ?? lineObj.point)!);
     const hasConsumerPoint = visObjs.some(
       (o) => !isSubEntity(o.id) && o.type === "point3" && (o.depends ?? []).includes(lineObj.id),
     );
-    if (!hasConsumerPoint) {
+    if (!hasConsumerPoint && !isEdgeCarrierLine && roles.includes("CONSTRUCT_AUXILIARY_GEOMETRY")) {
       const parallelCutPlane = visObjs.find((visO) => {
         const o = exactById.get(visO.id) ?? visO;
         return (
@@ -8244,9 +8267,29 @@ export function resolveLineDisplaySpan(
       }
     }
 
-    const depPts = (lineObj.depends ?? [])
-      .map((id) => byId.get(id))
-      .filter((o): o is SceneObject => Boolean(o && o.type === "point3" && o.xyz));
+    let depPts = pointDepObjs;
+    if (depPts.length < 2 && isEdgeCarrierLine && !vIsZero(lineDirFrac)) {
+      const collinearPts: { obj: SceneObject; proj: number }[] = [];
+      const lp = toVec3((exactLineObj.point ?? lineObj.point)!);
+      const ld = toVec3((exactLineObj.direction ?? lineObj.direction)!);
+      for (const cand of scene.objects) {
+        if (isSubEntity(cand.id) || cand.type !== "point3" || !cand.xyz) continue;
+        const exCand = exactById.get(cand.id) ?? cand;
+        if (!exCand.xyz) continue;
+        const pEx = parseFracVec3(exCand.xyz);
+        if (vIsZero(vCross(vSub(pEx, linePtFrac), lineDirFrac))) {
+          const cv = toVec3(cand.xyz);
+          const proj = (cv[0] - lp[0]) * ld[0] + (cv[1] - lp[1]) * ld[1] + (cv[2] - lp[2]) * ld[2];
+          collinearPts.push({ obj: cand, proj });
+        }
+      }
+      if (collinearPts.length >= 2) {
+        const givenFirst = collinearPts.filter((c) => c.obj.origin === "given");
+        const pool = givenFirst.length >= 2 ? givenFirst : collinearPts;
+        pool.sort((a, b) => a.proj - b.proj);
+        depPts = [pool[0]!.obj, pool[pool.length - 1]!.obj];
+      }
+    }
     if (depPts.length === 2) {
       const [uObj, vObj] = depPts;
       const uExact = exactById.get(uObj.id) ?? uObj;

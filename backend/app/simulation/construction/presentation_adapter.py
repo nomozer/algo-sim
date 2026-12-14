@@ -2482,6 +2482,142 @@ def compile_proof_graph_to_scene3d(
                     break
             deferred_perp_min_step_targets.append((pw_d, matched_dn_ref))
 
+    # Certify Exact-Kernel dual right-angle witnesses & target emphasis for every `op.common_perpendicular_skew_lines`
+    # node (covering both newly constructed `seg_common_perp` and reused existing solid edges such as `seg_A_B`).
+    _seg_by_ep_pair_cp: dict[frozenset[str], dict[str, Any]] = {}
+    for _so_cp in scene_objs:
+        if _so_cp.get("type") == "segment3" and len(_so_cp.get("endpoint_ids") or ()) == 2:
+            _seg_by_ep_pair_cp[frozenset((str(_so_cp["endpoint_ids"][0]), str(_so_cp["endpoint_ids"][1])))] = _so_cp
+    for _nd_cp in proof_graph.nodes:
+        if _nd_cp.producing_operation_id != "op.common_perpendicular_skew_lines":
+            continue
+        _ctx_cp = (_nd_cp.geometry_context or {}).get("inputs") or {}
+        _canon_cp = (_nd_cp.geometry_context or {}).get("canonical_outputs") or {}
+        _l1_id = str(_ctx_cp.get("line1") or (_nd_cp.input_object_ids[0] if len(_nd_cp.input_object_ids) > 0 else ""))
+        _l2_id = str(_ctx_cp.get("line2") or (_nd_cp.input_object_ids[1] if len(_nd_cp.input_object_ids) > 1 else ""))
+        _l1_pg = proof_graph.objects.get(_l1_id)
+        _l2_pg = proof_graph.objects.get(_l2_id)
+        if not (
+            _l1_pg and _l2_pg
+            and isinstance(_l1_pg.exact_value, E.Line3)
+            and isinstance(_l2_pg.exact_value, E.Line3)
+        ):
+            continue
+        _l1_val, _l2_val = _l1_pg.exact_value, _l2_pg.exact_value
+
+        def _cp_oid(slot: str, okind: str) -> str:
+            _ck = _canon_cp.get(slot)
+            if _ck:
+                for _oid in _nd_cp.output_objects:
+                    _po = proof_graph.objects.get(_oid)
+                    if _po and _po.object_kind == okind and _po.canonical_geom_key == _ck:
+                        return _oid
+                for _oid, _po in sorted(proof_graph.objects.items()):
+                    if _po.object_kind == okind and _po.canonical_geom_key == _ck:
+                        return _oid
+            return ""
+
+        _f1_id = _cp_oid("foot1", "point3")
+        _f2_id = _cp_oid("foot2", "point3")
+        _seg_cp_id = _cp_oid("segment", "segment3")
+        if (not _f1_id or not _f2_id) and _seg_cp_id in obj_map:
+            _eps_fb = obj_map[_seg_cp_id].get("endpoint_ids") or ()
+            if len(_eps_fb) == 2:
+                _f1_id = _f1_id or str(_eps_fb[0])
+                _f2_id = _f2_id or str(_eps_fb[1])
+        if not (_f1_id in points_rat_map and _f2_id in points_rat_map):
+            continue
+        _f1_vec = E.Vec3(*points_rat_map[_f1_id])
+        _f2_vec = E.Vec3(*points_rat_map[_f2_id])
+        _d12 = _f2_vec - _f1_vec
+        _d21 = _f1_vec - _f2_vec
+        if _d12.is_zero() or _l1_val.direction.is_zero() or _l2_val.direction.is_zero():
+            continue
+        if (
+            _metric_dot(_l1_val.direction, _d12, frame.chart_metric) != 0
+            or _metric_dot(_l2_val.direction, _d21, frame.chart_metric) != 0
+        ):
+            continue
+
+        _seg_cp_obj = obj_map.get(_seg_cp_id) or _seg_by_ep_pair_cp.get(frozenset((_f1_id, _f2_id)))
+        if _seg_cp_obj is None:
+            continue
+        _eps_cp = [str(x) for x in (_seg_cp_obj.get("endpoint_ids") or ())]
+        if len(_eps_cp) != 2 or _f1_id not in _eps_cp or _f2_id not in _eps_cp or _f1_id == _f2_id:
+            continue
+
+        def _resolve_vis_carrier_id(_lid_raw: str, _lval_raw: E.Line3) -> str:
+            if _lid_raw in obj_map:
+                return _lid_raw
+            for _oid_m, _so_m in obj_map.items():
+                if _so_m.get("type") in ("line3", "segment3"):
+                    _eps_m = _so_m.get("endpoint_ids") or ()
+                    if len(_eps_m) == 2 and all(str(ep) in points_rat_map for ep in _eps_m):
+                        _pa = E.Vec3(*points_rat_map[str(_eps_m[0])])
+                        _pb = E.Vec3(*points_rat_map[str(_eps_m[1])])
+                        if (
+                            (_pa - _lval_raw.point).cross(_lval_raw.direction).is_zero()
+                            and (_pb - _lval_raw.point).cross(_lval_raw.direction).is_zero()
+                        ):
+                            return _oid_m
+            return ""
+
+        _l1_on_id = _resolve_vis_carrier_id(_l1_id, _l1_val)
+        _l2_on_id = _resolve_vis_carrier_id(_l2_id, _l2_val)
+        if not _l1_on_id or not _l2_on_id:
+            continue
+
+        _dg_cp = list(_seg_cp_obj.get("display_group") or [])
+        for _tag in ("target", "distance_witness", "perp_witness"):
+            if _tag not in _dg_cp:
+                _dg_cp.append(_tag)
+        _seg_cp_obj["display_group"] = _dg_cp
+
+        def _orient_along_line(_foot_v: E.Vec3, _lval: E.Line3) -> E.Vec3:
+            _best_dir: E.Vec3 | None = None
+            for _pid_c, _prat_c in sorted(
+                points_rat_map.items(),
+                key=lambda kv: (0 if obj_map.get(kv[0], {}).get("origin") == "given" else 1, kv[0]),
+            ):
+                _pv_c = E.Vec3(*_prat_c)
+                if _pv_c != _foot_v and (_pv_c - _lval.point).cross(_lval.direction).is_zero():
+                    _best_dir = _pv_c - _foot_v
+                    break
+            return _best_dir if (_best_dir is not None and not _best_dir.is_zero()) else _lval.direction
+
+        _u1_cp = _orient_along_line(_f1_vec, _l1_val)
+        _u2_cp = _orient_along_line(_f2_vec, _l2_val)
+        _f1_rat = [str(_f1_vec.x), str(_f1_vec.y), str(_f1_vec.z)]
+        _f2_rat = [str(_f2_vec.x), str(_f2_vec.y), str(_f2_vec.z)]
+        _cp_pw = {
+            "from": _f2_id,
+            "from_point": _f2_rat,
+            "on": _l1_on_id,
+            "foot": _f1_rat,
+            "foot_id": _f1_id,
+            "relation": "common_perpendicular",
+            "marker": {
+                "u": [str(_u1_cp.x), str(_u1_cp.y), str(_u1_cp.z)],
+                "v": [str(_d12.x), str(_d12.y), str(_d12.z)],
+            },
+            "second": {
+                "on": _l2_on_id,
+                "foot": _f2_rat,
+                "foot_id": _f2_id,
+                "marker": {
+                    "u": [str(_u2_cp.x), str(_u2_cp.y), str(_u2_cp.z)],
+                    "v": [str(_d21.x), str(_d21.y), str(_d21.z)],
+                },
+            },
+            "certificate": certificates.CERTIFICATE_SCHEMA,
+            "status": "PROVEN",
+            "rule": "common_perpendicular_skew_lines",
+            "metric_spd": True,
+            "can_present_as_proven": True,
+        }
+        _seg_cp_obj["perpendicular_witness"] = _cp_pw
+        deferred_perp_min_step_targets.append((_cp_pw, f"proof_node:{_nd_cp.node_id}"))
+
     pstep_idx = -1
 
     def _emit_init_style_step(st_spec: dict[str, Any]) -> None:
@@ -4207,9 +4343,33 @@ def compile_proof_graph_to_scene3d(
                 out_sym = _norm_disp(new_vis_objs[0], all_names) if new_vis_objs else "O"
                 rt_wit = detect_right_triangle_hypotenuse_midpoint(frame, tuple(parent_node.input_object_ids[:3]), all_names)
                 if rt_wit is not None:
-                    step_learner_text = f"Lấy trung điểm {out_sym} của cạnh huyền {rt_wit['hypotenuse_sym']} làm tâm đường tròn ngoại tiếp tam giác {rt_wit['tri_sym']}."
-                    step_sub = f"Tam giác {rt_wit['tri_sym']} vuông tại {rt_wit['right_vertex']} nên tâm ngoại tiếp trùng trung điểm cạnh huyền {rt_wit['hypotenuse_sym']}."
-                    step_just = f"Tam giác {rt_wit['tri_sym']} vuông tại {rt_wit['right_vertex']} nên cạnh huyền {rt_wit['hypotenuse_sym']} nhìn góc vuông 90°; trung điểm {out_sym} cách đều cả ba đỉnh."
+                    cyclic_base_sym: str | None = None
+                    out_pt_id = new_vis_objs[0] if new_vis_objs else ""
+                    if out_pt_id in points_rat_map:
+                        out_vec = E.Vec3(*points_rat_map[out_pt_id])
+                        in3 = {str(x) for x in parent_node.input_object_ids[:3]}
+                        for so_b in scene_objs:
+                            if so_b.get("type") != "polygon3":
+                                continue
+                            if so_b.get("surface_role") != "BASE_REGION" and "CONSTRUCT_BASE" not in (so_b.get("formation_roles") or ()):
+                                continue
+                            b_vids = [str(v) for v in (so_b.get("vertex_ids") or ()) if str(v) in points_rat_map]
+                            if len(b_vids) >= 4 and in3.issubset(set(b_vids)):
+                                d0 = _metric_norm_sq(E.Vec3(*points_rat_map[b_vids[0]]) - out_vec, frame.chart_metric)
+                                if d0 > 0 and all(
+                                    _metric_norm_sq(E.Vec3(*points_rat_map[bv]) - out_vec, frame.chart_metric) == d0
+                                    for bv in b_vids[1:]
+                                ):
+                                    cyclic_base_sym = "".join(_norm_disp(bv, all_names) for bv in b_vids)
+                                    break
+                    if cyclic_base_sym:
+                        step_learner_text = f"Lấy trung điểm {out_sym} của đường chéo {rt_wit['hypotenuse_sym']} làm tâm đường tròn ngoại tiếp đáy {cyclic_base_sym}."
+                        step_sub = f"Đáy {cyclic_base_sym} nội tiếp đường tròn tâm {out_sym} là giao điểm hai đường chéo (trung điểm {rt_wit['hypotenuse_sym']})."
+                        step_just = f"Mọi đỉnh của đáy {cyclic_base_sym} đều cách đều trung điểm {out_sym} của đường chéo {rt_wit['hypotenuse_sym']} nên {out_sym} là tâm đường tròn ngoại tiếp đáy."
+                    else:
+                        step_learner_text = f"Lấy trung điểm {out_sym} của cạnh huyền {rt_wit['hypotenuse_sym']} làm tâm đường tròn ngoại tiếp tam giác {rt_wit['tri_sym']}."
+                        step_sub = f"Tam giác {rt_wit['tri_sym']} vuông tại {rt_wit['right_vertex']} nên tâm ngoại tiếp trùng trung điểm cạnh huyền {rt_wit['hypotenuse_sym']}."
+                        step_just = f"Tam giác {rt_wit['tri_sym']} vuông tại {rt_wit['right_vertex']} nên cạnh huyền {rt_wit['hypotenuse_sym']} nhìn góc vuông 90°; trung điểm {out_sym} cách đều cả ba đỉnh."
             elif p_op == "op.circumscribed_sphere_polyhedron" and comp_phase == "equidistant_check":
                 # Check via exact Gram geometry whether center coincides with an edge midpoint whose opposite base vertices subtend 90 deg
                 ctr_c = in_ctx.get("center") or ""
@@ -5148,12 +5308,17 @@ def compile_proof_graph_to_scene3d(
 
     for pw_d, dn_vref in deferred_perp_min_step_targets:
         if dn_vref:
-            sidx_pw = next(
-                (int(st.get("step_index") or 0) for st in formation_steps if dn_vref in (st.get("verification_refs") or ())),
-                None,
-            )
-            if sidx_pw is not None:
-                pw_d["min_step"] = sidx_pw
+            matching_sidxs = [
+                int(st.get("step_index") or 0)
+                for st in formation_steps
+                if dn_vref in (st.get("verification_refs") or ())
+            ]
+            if matching_sidxs:
+                pw_d["min_step"] = (
+                    max(matching_sidxs)
+                    if pw_d.get("rule") == "common_perpendicular_skew_lines"
+                    else matching_sidxs[0]
+                )
 
     _attach_topology(scene_objs)
     for idx_sync in range(min(len(events), len(formation_steps))):

@@ -140,7 +140,7 @@ def test_c171_zero_manual_env_and_invalidates_stale_170_cache(monkeypatch, tmp_p
     monkeypatch.chdir(tmp_path)
 
     assert_cache_policy_at_least(171)
-    assert M.CACHE_VERSION == "171"
+    assert M.CACHE_VERSION == "172"
     assert SCENE3D_BRIDGE_VERSION == "construction-scene3d-bridge/4"
 
     init_db()
@@ -249,7 +249,7 @@ def test_c171_zero_manual_env_and_invalidates_stale_170_cache(monkeypatch, tmp_p
     monkeypatch.chdir(tmp_path)
 
     assert_cache_policy_at_least(171)
-    assert M.CACHE_VERSION == "171"
+    assert M.CACHE_VERSION == "172"
     assert SCENE3D_BRIDGE_VERSION == "construction-scene3d-bridge/4"
 
     init_db()
