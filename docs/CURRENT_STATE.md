@@ -7,12 +7,12 @@
 ## 1. Version & Identity
 - **Product:** AlgoSim — Interactive 3D Spatial Geometry Simulation System (Vietnamese Grades 11–12).
 - **Repository & Branch:** `WT-MAIN`, branch `main` (frontend `package.json`: `"0.1.0"`).
-- **Product / Freeze Commits:** Product `26d3850ed1542c371dbf0eae00daaa701fdfecaf`, Candidate `171` Freeze `d3d0ed6d83473585ab0c5733d0921332aaea0b60` (see [`evaluation/reproducibility.md`](evaluation/reproducibility.md) for full hashes and preserved `research-candidate-168`, `169`, `170` identities).
+- **Product / Candidate / Freeze Commits:** Product `0e7aa5ce31bed922da863111c5cfbf3239277316`, Candidate `fef087cabb716572c2dfb080b04b870e9fc7c32a`, Candidate `172` Freeze `0146161916971395f4da4d39a453c5ef56c53fe6` (plus test/run asset restore `6720b49d3` / `e83bcf89d`; see [`evaluation/reproducibility.md`](evaluation/reproducibility.md) for full hashes and preserved `research-candidate-168`, `169`, `170`, `171` identities).
 
 ## 2. Active Evaluation Candidate & Cache Identity
-- **Active Candidate:** `171` (`CACHE_VERSION = "171"`, `188` measured files, `tree_hash = de166cea7c5ea70b6dcf172bbd51a6c9faea4d4a64a72a4633814d1249261da7`; advancing from Candidate `170`, freeze `172a35e8a905d7a34a46a24585cc3c90c96e0459`).
-- **Cache Version:** `"171"` (sync-locked across `backend/app/main.py`, `frontend/vite.config.ts`, `backend/scripts/lock_cache_identity.py`, and [`evaluation/reproducibility.md`](evaluation/reproducibility.md)).
-- **Preserved References:** Tag `research-candidate-168` (`0d12515989a7863344449bf13f0c8af72acb1098`), Candidate `169`, Candidate `170`, and preview fixture bundles `fixtures-hybrid-preview-v168` / `v170` remain untouched alongside `v171`.
+- **Active Candidate:** `172` (`CACHE_VERSION = "172"`, `188` measured files, `tree_hash = f0adbffb40f4d58fbf0500f861d15aabbb5528fe6ec79e5a1a360ae79fbb56d2`; advancing from Candidate `171`, freeze `d3d0ed6d83473585ab0c5733d0921332aaea0b60`).
+- **Cache Version:** `"172"` (`semantic_environment_hash = e95ade7dbc97d8739a6afc3f7386edb34fe4cd8d107f2b8e9de2e155802b11a3`, sync-locked across `backend/app/main.py`, `frontend/vite.config.ts`, `backend/scripts/lock_cache_identity.py`, and [`evaluation/reproducibility.md`](evaluation/reproducibility.md)).
+- **Preserved References:** Tag `research-candidate-168` (`0d12515989a7863344449bf13f0c8af72acb1098`), Candidates `169` / `170` / `171`, and preview fixture bundles `fixtures-hybrid-preview-v168` / `v170` / `v171` remain untouched alongside `v172` (`41/41` verified).
 
 ## 3. Runtime & Model Configuration
 - **Default Route (`HYBRID_ROUTE_MODE`):** `local-only-scoped` (`ALLOW_LIVE_AI = "0"`, zero external cloud AI calls by default).
@@ -25,31 +25,34 @@
 - Legacy `LLM_ONLY`, `Adapter /3`, and `Compiler C` remain retired; `semantic_program/route.py::verify_and_compile` (`RequestContract`) stays internal (`COMPATIBILITY_REQUIRED`).
 - Full diagram & dependency boundaries: [`architecture/overview.md`](architecture/overview.md).
 
-## 5. Latest Changes (`system-quality-closure`, Candidate `171`)
-- **Backend Root Causes:** Enabled exact rational Gram insphere solving for non-orthogonal regular bases (e.g., regular tetrahedron); preserved `AUXILIARY_PLANE` and `edge_line_ref` step-visibility lifecycles without background face overwrites; extended deterministic parser + `v4` normalizer + closed Source Gate (`căn` units, compound host strip, explicit apex-distance sections, parenthesized polygons, in-order right-triangle legs).
-- **Frontend Visual Grammar (`3D` + `2D Illustration` Parity):** Restrained sphere reference equators, visible `AUXILIARY_PLANE` objects, neutral multi-lateral prism/cuboid edges, clamped `edge_line_ref`/`given` segments, compact solid-face plane bounds, `90°` angle-arc suppression + right-angle squares, co-foot right-angle dedup, and surgical `surface_role` cleanup across the `22` official samples.
-- **Docs & Governance Consolidation:** Cleaned zero-consumer run directories, audited all `11` `ddf319c79` Git-blob fallback consumers, established `docs/CURRENT_STATE.md`, aligned `AGENTS.md` / [`RULES.md`](RULES.md) / [`CONTRIBUTING.md`](../CONTRIBUTING.md), and refreshed local `graphify-out/` (`gitignored`).
+## 5. Latest Changes (`final-quality-acceptance`, Candidate `172`)
+- **Systemic Presentation & Provenance Fixes (`1A`–`1F`):**
+  - `educational_presentation.py`: Exact-Kernel 2-tier shared-projection linear-angle witness selection (`detect_dihedral_linear_angle_witness`, eliminating synthetic `dih_tip_*`), exact base center `O` / triangle-center provenance (`append_missing_source_planes_and_collect_init_steps`), and curved-solid cap classification as `CONSTRUCT_BASE` rather than `CONSTRUCT_CUTTING_OBJECT`.
+  - `graph.py` & `presentation_adapter.py`: Exact 4+-vertex polyhedron face labeling (`day_ABCD -> "(ABCD)"`), base-diagonal circumcenter phrasing on rectangular bases, reused-foot `op.project_point_to_plane` wording (`FIN_MIX_H3`), and step-gated dual `common_perpendicular` witnesses (`min_step >= 4`, supporting reused solid edges such as `seg_A_B`).
+  - `integration.py`: Fixed `slm_res.reason_detail` attribute reference.
+  - `scene3d-semantic-policy.ts` & `scene3d-view.tsx`: Preserved `AUXILIARY_PLANE` visibility over solid faces, gated given-edge perpendicular promotion on `min_step`, clamped derived carrier lines, and gated animated sphere sweeping to single-forward-step advances (`singleForwardPedStep`, settling direct final jumps cleanly).
+- **Physical `docs/` Consolidation:** Folded superseded `docs/architecture/` contracts into [`architecture/overview.md`](architecture/overview.md), removed `2,555` unreferenced historical run files / superseded reports / `.pyc` artifacts (`342.3 MiB` freed) safely with `0` NTFS junctions while preserving all test-referenced helpers, `test_inv_18`, `fi13`, and `test_inv_20` integrity.
 
 ## 6. Actual Supported Capabilities
 - Polyhedral geometry (tetrahedra, regular/right/oblique pyramids, prisms, cubes, cuboids), curved solids (cylinders, cones, spheres, inspheres/circumspheres, frustums/sections), `Oxyz` analytic frames, cross-sections, distances (point-plane, skew lines via `common_perpendicular`), signed/acute dihedrals, and multi-method construction switching (`max_plans = 3`, Student zero-leak Mode A + Teacher Step Editor).
 - Authoritative capability module & consolidated overview: `backend/app/simulation/product_capability.py` · [`architecture/overview.md`](architecture/overview.md).
 
 ## 7. Current Qualification Gates Summary
-- Formal Gate A (`full-gate.mjs`: `FULL_PRODUCT_GATE_PASS`, `16,789` backend pytest passed, `227` Vitest files / `2,537` tests passed, build `PASS`, demo `5/5 + 1/1`, crash `6/6`), Gate B (`211/211` `L1=L4=L6`, `14` policy tests), Gate C (`22/22` PG16), Pooled Non-Dev Audit (`370/370` solved, `0` L4 failures, `54/54` safe rejections), and Latency (`170/170` solved, identical equivalence digest) all passed on frozen Candidate `171`; Gate E (`Docker Linux 4c/4G`) remains `BLOCKED_DOCKER_DAEMON_STOPPED_REQUIRES_START` (`com.docker.service` stopped) — details in [`evaluation/results.md`](evaluation/results.md).
+- Formal Gate A (`full-gate.mjs`: `FULL_PRODUCT_GATE_PASS`, `16,790` backend pytest passed / `10` skipped / `35` deselected / `13` xfailed, `227` Vitest files / `2,537` tests passed, build `5.7 s`, demo `5/5 + 1/1`, crash `6/6`, total `2,937.3 s`), Gate B (`211/211` `L1=L4=L6`, `14/14` policy tests), Gate C (`22/22` PG16), Pooled Non-Dev Audit (`424` dedup: `370/370` solved, `0` L4 failures, `54/54` safe rejections, `4/4` `FIN_MIX_H3`), and Latency (`170/170` solved, `total_wall_ms = 6,386.2`) all passed on frozen Candidate `172`; Gate E (`Docker Linux 4c/4G`) remains `BLOCKED_DOCKER_DAEMON_STOPPED_REQUIRES_START` (`com.docker.service` stopped) — details in [`evaluation/results.md`](evaluation/results.md).
 
 ## 8. Live Verification & Browser Evidence Summary
-- Live Playwright E2E acceptance (`20/20` solvable `LA_*` served including `4/4` `FIN_MIX_H3`, `LA_21` qualitative zero-leak, `5/5` neg/OOS refused, `22/22` official samples, `7/7` solvable unseen + `1/1` contradictory unseen refused), RBAC/Teacher/Admin/Library/Share/Responsive (`390x844`, `768x1024`, `1440x900`), independent mathematical verification (`28/28` served live scenes passed `verify_live_math_c171.py`), and direct BEFORE/AFTER PNG visual inspection are summarized in [`evaluation/results.md`](evaluation/results.md) (evidence stored under `<storage_root>/evidence/system-quality-closure-c171/`).
+- Live Playwright E2E acceptance (`20/20` solvable `LA_*` served + `LA_21` qualitative + `5/5` neg/OOS refused, `22/22` official samples `emptySub=0` `dihTips=0`), pre-registered `12`-case `FRESH_C172_*` suite (`6/10` positive served + `2/2` negative/OOS refused + `4` fail-closed parser/metric refusals with `0` wrong answers), RBAC/Teacher/Admin/Library/Share/Responsive (`390x844`, `768x1024`, `1440x900`), independent mathematical verification (`27/27` served scenes passed `verify_live_math_c172.py`), and direct PNG visual inspection are summarized in [`evaluation/results.md`](evaluation/results.md) (evidence stored under `<storage_root>/evidence/final-quality-acceptance-c172/`).
 
 ## 9. Open Issues & External Blockers
-- External Docker Linux `4c/4G` Gate E (`com.docker.service` status), remote CI (unpushed `main`), backend VPS deployment pending, independent `H-1` holdout, `VACL` offline (`3` C21 templates pending Owner decision), `TEXT_ONLY_LOCAL_MODEL1`, and `3` Windows ACL-locked empty directories — details in [`OPEN_ISSUES.md`](OPEN_ISSUES.md).
+- External Docker Linux `4c/4G` Gate E (`com.docker.service` status), remote CI (unpushed `main`), backend VPS deployment pending, independent `H-1` holdout, `VACL` offline (`3` C21 templates in `refresh_c172/` pending Owner decision), `TEXT_ONLY_LOCAL_MODEL1`, `4` fail-closed `FRESH_C172_*` parser/metric boundaries, and `3` Windows ACL-locked empty directories (+ `3` ACL-locked historical `.pyc`) — details in [`OPEN_ISSUES.md`](OPEN_ISSUES.md).
 
 ## 10. Research Boundaries & Git-Blob Fallback Classification
 - `INDEPENDENT_H1_VALIDATION = NOT_MEASURED` (`94` sealed VMMU samples unopened); `CONTINUAL_LEARNING_EFFECTIVENESS_NOT_ESTABLISHED` (`AXO_VACL_MODE = "off"`).
-- `ddf319c79` Git-blob fallback audit (`11` backend files): `1` `COMPATIBILITY_REQUIRED` (`scripts/reconcile_and_compare_construction_v2.py`), `4` `SAFE_GIT_FALLBACK` (gated tests unpacking immutable baseline blobs when present), `6` `HISTORICAL_EVIDENCE_FALLBACK` (invariant/baseline integrity checks).
+- `ddf319c79` Git-blob fallback audit (`11` backend files): `1` `COMPATIBILITY_REQUIRED` (`scripts/reconcile_and_compare_construction_v2.py`), `4` `SAFE_GIT_FALLBACK`, `6` `HISTORICAL_EVIDENCE_FALLBACK`.
 
 ## 11. Release Status (Strict Separation)
-- **Local Product Qualification:** Local Gate A/B/C/D passed on Candidate `171` (`d3d0ed6d8`); Gate E (`Docker Linux 4c/4G`) blocked on stopped local `com.docker.service`.
-- **Owner Acceptance:** Ready for local inspection on `http://localhost:3000` (with Docker Gate E pending `com.docker.service` start).
+- **Local Product Qualification:** Local Gate A/B/C/D passed on Candidate `172` (`014616191`); Gate E (`Docker Linux 4c/4G`) blocked on stopped local `com.docker.service`.
+- **Owner Acceptance:** Ready for live local inspection on `http://localhost:3000` (with Docker Gate E pending `com.docker.service` start).
 - **Software Release / Tagging:** Held pending Owner acceptance (no `git push`, no `v1.0.0` version bump or release tag).
 - **Production Deployment:** Frontend Vercel verified at `https://hoclieu.tech`; backend VPS & managed PG16 `PENDING`.
 - **Scientific Validation (`H-1`):** `NOT_MEASURED`.
