@@ -2250,7 +2250,9 @@ def append_missing_source_planes_and_collect_init_steps(
         csolid_val = next(
             (
                 po.exact_value for po in proof_graph.objects.values()
-                if po.object_kind == "curved_solid3" and getattr(po.exact_value, "kind", None) in ("cone", "cylinder")
+                if po.object_kind == "curved_solid3"
+                and po.origin == "GIVEN_OBJECT"
+                and getattr(po.exact_value, "kind", None) in ("cone", "cylinder")
             ),
             None,
         )
@@ -2514,7 +2516,7 @@ def collect_solid_boundary_plane_keys(
                             _add_plane_pn(apex_or_top, axis_v)
         if scene_objs is not None:
             for so in scene_objs:
-                if not isinstance(so, dict):
+                if not isinstance(so, dict) or so.get("origin") == "derived":
                     continue
                 stype = so.get("type")
                 if stype == "solid" and so.get("vertices") and so.get("faces"):

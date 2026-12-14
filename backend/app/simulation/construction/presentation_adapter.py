@@ -4612,7 +4612,9 @@ def compile_proof_graph_to_scene3d(
         *(
             po.exact_value
             for po in proof_graph.objects.values()
-            if po.object_kind == "curved_solid3" and isinstance(po.exact_value, CurvedSolidWitness)
+            if po.object_kind == "curved_solid3"
+            and po.origin == "GIVEN_OBJECT"
+            and isinstance(po.exact_value, CurvedSolidWitness)
         ),
     ]
     solid_face_plane_keys: set[str] = collect_solid_boundary_plane_keys(
@@ -5244,6 +5246,10 @@ def compile_proof_graph_to_scene3d(
                     and any(
                         obj_map.get(c_l, {}).get("type") in ("sphere3", "section")
                         or (obj_map.get(c_l, {}).get("type") == "curved_solid" and obj_map.get(c_l, {}).get("curved_kind") == "ball")
+                        or (
+                            obj_map.get(c_l, {}).get("type") == "point3"
+                            and obj_map.get(c_l, {}).get("origin") != "given"
+                        )
                         for c_l in (st_l.get("created_ids") or ())
                     )
                     for st_l in formation_steps

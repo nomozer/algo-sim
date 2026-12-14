@@ -470,7 +470,7 @@ def test_c173_interior_pyramid_altitude_lateral_face_narration_and_projection_pa
         detect_perp_face_altitude_witness,
     )
     from app.simulation.construction.graph import ConstructionProofGraph
-    from app.simulation.construction.objects import ConstructionObject
+    from app.simulation.construction.objects import ConstructionObject, canonical_plane_key
     from app.simulation.construction.operators import GoalSpec
     from app.simulation.construction.state import CurvedSolidWitness, InitialGeometryFrame
     from app.simulation.geometry import exact as E, metric as M, section as S
@@ -534,6 +534,17 @@ def test_c173_interior_pyramid_altitude_lateral_face_narration_and_projection_pa
         poly=poly, curved_solids=frame.curved_solids, chart_metric=metric
     )
     assert len(cap_keys) >= 6
+
+    # Derived sub-solids produced by section cuts must never pollute solid boundary face keys with cutting planes
+    cap_scene_keys = collect_solid_boundary_plane_keys(
+        scene_objs=[
+            {"id": "csolid_main", "type": "curved_solid", "origin": "given", "curved_kind": "cone", "anchor": ["0", "0", "0"], "apex_or_top": ["0", "0", "27"]},
+            {"id": "kn_sub", "type": "curved_solid", "origin": "derived", "curved_kind": "cone", "anchor": ["0", "0", "9"], "apex_or_top": ["0", "0", "27"]},
+        ],
+        chart_metric=metric,
+    )
+    assert canonical_plane_key(E.Plane3(point=_pt(0, 0, 0), normal=_pt(0, 0, 1))) in cap_scene_keys
+    assert canonical_plane_key(E.Plane3(point=_pt(0, 0, 9), normal=_pt(0, 0, 1))) not in cap_scene_keys
 
     # Case B lateral face witness: base is z=0 (M, N, Q, R) with non-equal legs MN=4, MP=8 so I on PR is NOT midpoint.
     # Here b_vec=P(-2,-2,8) & c_vec=R(-2,2,0) with pt_vec=M(-2,-2,0) lie in LATERAL FACE x=-2 (PMR), NOT base z=0!
