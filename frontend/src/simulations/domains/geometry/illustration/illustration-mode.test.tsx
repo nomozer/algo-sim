@@ -1237,4 +1237,213 @@ describe("Illustration Mode Cache Peek & Budgeted rAF Scheduler", () => {
       expect(resAffine.svgMarkup).toBe(resWorld.svgMarkup);
     }
   });
+
+  it("renders active CUTTING_PLANE sheets cleanly, retires them + labels after section completion, and suppresses SOLID_FACE duplicates", () => {
+    const cuttingAndRetiredScene = {
+      objects: [
+        { id: "A", label: "A", notation: "A", type: "point3", render: "point_marker", origin: "given", producer: null, depends: [], xyz: ["0", "0", "0"] },
+        { id: "B", label: "B", notation: "B", type: "point3", render: "point_marker", origin: "given", producer: null, depends: [], xyz: ["4", "0", "0"] },
+        { id: "C", label: "C", notation: "C", type: "point3", render: "point_marker", origin: "given", producer: null, depends: [], xyz: ["4", "4", "0"] },
+        { id: "D", label: "D", notation: "D", type: "point3", render: "point_marker", origin: "given", producer: null, depends: [], xyz: ["0", "4", "0"] },
+        { id: "S", label: "S", notation: "S", type: "point3", render: "point_marker", origin: "given", producer: null, depends: [], xyz: ["0", "0", "4"] },
+        {
+          id: "solid_main",
+          type: "solid",
+          render: "mesh",
+          origin: "given",
+          producer: null,
+          depends: ["A", "B", "C", "D", "S"],
+          vertex_ids: ["A", "B", "C", "D", "S"],
+          vertices: [["0", "0", "0"], ["4", "0", "0"], ["4", "4", "0"], ["0", "4", "0"], ["0", "0", "4"]],
+          faces: [[0, 3, 2, 1], [0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4]],
+        },
+        {
+          id: "day_dup",
+          type: "plane3",
+          label: "(ABCD)",
+          notation: "(ABCD)",
+          render: "surface",
+          origin: "derived",
+          producer: "construct_plane",
+          surface_role: "SOLID_FACE",
+          visual_role: "solid_face_plane",
+          coincides_with_solid_face: true,
+          depends: ["A", "B", "C"],
+          point: ["0", "0", "0"],
+          normal: ["0", "0", "1"],
+        },
+        { id: "O", label: "O", notation: "O", type: "point3", render: "point_marker", origin: "derived", producer: "construct_point.midpoint", is_unused_auxiliary: true, visual_role: "goal_witness", depends: ["A", "C"], xyz: ["2", "2", "0"], visibility_lifecycle: { first_step: 1, hide_after_step: null, active_windows: [[1, 3]], reappear_steps: [] } },
+        { id: "M", label: "M", notation: "M", type: "point3", render: "point_marker", origin: "derived", producer: "construct_point.midpoint", depends: ["S", "A"], xyz: ["0", "0", "2"] },
+        { id: "N", label: "N", notation: "N", type: "point3", render: "point_marker", origin: "derived", producer: "construct_point.midpoint", depends: ["B", "C"], xyz: ["4", "2", "0"] },
+        { id: "P", label: "P", notation: "P", type: "point3", render: "point_marker", origin: "derived", producer: "construct_point.midpoint", depends: ["C", "D"], xyz: ["2", "4", "0"] },
+        {
+          id: "mp_cut",
+          type: "plane3",
+          label: "(MNP)",
+          notation: "(MNP)",
+          render: "surface",
+          origin: "derived",
+          producer: "construct_plane",
+          surface_role: "CUTTING_PLANE",
+          visual_role: "cutting_plane",
+          depends: ["M", "N", "P"],
+          point: ["0", "0", "2"],
+          normal: ["1", "1", "3"],
+          visibility_lifecycle: { first_step: 2, hide_after_step: 2, active_steps: [2], active_windows: [[2, 2]], reappear_steps: [], lifecycle_reason: "retired_after_section_formed" },
+        },
+        {
+          id: "sec_out",
+          type: "section",
+          label: "Thiết diện (MNP)",
+          render: "surface",
+          origin: "derived",
+          producer: "construct_section",
+          surface_role: "SECTION_REGION",
+          visual_role: "section",
+          depends: ["solid_main", "mp_cut"],
+          polygon: [["0", "0", "2"], ["4", "2", "0"], ["2", "4", "0"]],
+          fill_visible: true,
+          closed: true,
+        },
+      ],
+      events: [
+        { step_index: 0, action: "INIT", object: "solid_main", objects: ["A", "B", "C", "D", "S", "solid_main", "day_dup"], depends: [] },
+        { step_index: 1, action: "CREATE", object: "O", objects: ["O"], depends: ["A", "C"] },
+        { step_index: 2, action: "CREATE", object: "mp_cut", objects: ["M", "N", "P", "mp_cut"], depends: ["M", "N", "P"] },
+        { step_index: 3, action: "STEP", object: "sec_out", objects: ["sec_out"], depends: ["solid_main", "mp_cut"], retired_ids: ["mp_cut"] },
+      ],
+      free_objects: ["A", "B", "C", "D", "S"],
+      formation: {
+        steps: [
+          { step_index: 0, step_id: "s0", created_ids: ["A", "B", "C", "D", "S", "solid_main", "day_dup"], visible_ids: ["A", "B", "C", "D", "S", "solid_main", "day_dup"], readout_ids: [], retired_ids: [] },
+          { step_index: 1, step_id: "s1", created_ids: ["O"], visible_ids: ["A", "B", "C", "D", "S", "solid_main", "day_dup", "O"], readout_ids: [], retired_ids: [] },
+          { step_index: 2, step_id: "s2", created_ids: ["M", "N", "P", "mp_cut"], visible_ids: ["A", "B", "C", "D", "S", "solid_main", "day_dup", "O", "M", "N", "P", "mp_cut"], readout_ids: [], retired_ids: [] },
+          { step_index: 3, step_id: "s3", created_ids: ["sec_out"], visible_ids: ["A", "B", "C", "D", "S", "solid_main", "day_dup", "O", "M", "N", "P", "sec_out"], readout_ids: [], retired_ids: ["mp_cut"] },
+        ],
+      },
+      semantic_presentation_contract: {
+        retired_plane_label_policy: "hide_with_plane",
+      },
+    } as unknown as Scene3D;
+
+    // Step 1: O (midpoint of A,C with is_unused_auxiliary=true) is visible and AC diagonal host line is drawn
+    const rStep1 = renderIllustrationMode({ scene: cuttingAndRetiredScene, stepIndex: 1, bypassCache: true });
+    expect(rStep1.ok).toBe(true);
+    if (rStep1.ok) {
+      const labels1 = rStep1.plan.primitives.filter((p) => p.kind === "label").map((p) => p.text);
+      expect(labels1).toContain("O");
+      expect(labels1).not.toContain("(ABCD)");
+      const purpleSheets1 = rStep1.plan.primitives.filter(
+        (p) => p.kind === "polygon" && p.fill.includes("109, 40, 217"),
+      );
+      expect(purpleSheets1.length).toBe(0);
+    }
+
+    // Step 2: active CUTTING_PLANE (MNP) renders dashed violet triangle sheet and (MNP) label
+    const rStep2 = renderIllustrationMode({ scene: cuttingAndRetiredScene, stepIndex: 2, bypassCache: true });
+    expect(rStep2.ok).toBe(true);
+    if (rStep2.ok) {
+      const labels2 = rStep2.plan.primitives.filter((p) => p.kind === "label").map((p) => p.text);
+      expect(labels2).toContain("(MNP)");
+      const cuttingSheet2 = rStep2.plan.primitives.filter(
+        (p) => p.kind === "polygon" && p.strokeDasharray === "4,3",
+      );
+      expect(cuttingSheet2.length).toBeGreaterThanOrEqual(1);
+    }
+
+    // Step 3: section completed -> retired (MNP) sheet and label both vanish; solid_face_plane (ABCD) stays absent
+    const rStep3 = renderIllustrationMode({ scene: cuttingAndRetiredScene, stepIndex: 3, bypassCache: true });
+    expect(rStep3.ok).toBe(true);
+    if (rStep3.ok) {
+      const labels3 = rStep3.plan.primitives.filter((p) => p.kind === "label").map((p) => p.text);
+      expect(labels3).not.toContain("(MNP)");
+      expect(labels3).not.toContain("(ABCD)");
+      const sectionPoly = rStep3.plan.primitives.filter(
+        (p) => p.kind === "polygon" && p.fill === ILLUSTRATION_PALETTE.sectionFill,
+      );
+      expect(sectionPoly.length).toBe(1);
+    }
+  });
+
+  it("renders verified line-plane angle arc in 2D from goal annotation when angle_construction field is omitted (dynamic plan parity)", () => {
+    const dynAngleScene = {
+      chart_metric: [["9", "9", "0"], ["9", "25", "0"], ["0", "0", "49"]],
+      objects: [
+        { id: "P", label: "P", notation: "P", type: "point3", render: "point_marker", origin: "given", producer: null, depends: [], xyz: ["0", "0", "0"] },
+        { id: "Q", label: "Q", notation: "Q", type: "point3", render: "point_marker", origin: "given", producer: null, depends: [], xyz: ["1", "0", "0"] },
+        { id: "R", label: "R", notation: "R", type: "point3", render: "point_marker", origin: "given", producer: null, depends: [], xyz: ["0", "1", "0"] },
+        { id: "V", label: "V", notation: "V", type: "point3", render: "point_marker", origin: "given", producer: null, depends: [], xyz: ["0", "0", "1"] },
+        {
+          id: "solid_main",
+          type: "solid",
+          render: "mesh",
+          origin: "given",
+          producer: null,
+          depends: ["P", "Q", "R", "V"],
+          vertex_ids: ["P", "Q", "R", "V"],
+          vertices: [["0", "0", "0"], ["1", "0", "0"], ["0", "1", "0"], ["0", "0", "1"]],
+          faces: [[0, 2, 1], [0, 1, 3], [1, 2, 3], [2, 0, 3]],
+        },
+        { id: "edge_VR", type: "segment3", render: "segment", origin: "given", depends: ["V", "R"], endpoint_ids: ["V", "R"], point_a: ["0", "0", "1"], point_b: ["0", "1", "0"], display_group: ["target"] },
+        { id: "seg_RP", type: "segment3", render: "segment", origin: "derived", depends: ["R", "P"], endpoint_ids: ["R", "P"], point_a: ["0", "1", "0"], point_b: ["0", "0", "0"], display_group: ["construction"] },
+        {
+          id: "day_PQR",
+          type: "plane3",
+          label: "(PQR)",
+          notation: "(PQR)",
+          render: "surface",
+          origin: "derived",
+          coincides_with_solid_face: true,
+          visual_role: "solid_face_plane",
+          depends: [],
+          point: ["0", "0", "0"],
+          normal: ["0", "0", "1"],
+        },
+        {
+          id: "kq_goal",
+          type: "quantity",
+          render: "readout",
+          origin: "derived",
+          producer: "goal.angle_line_plane",
+          depends: ["edge_VR", "day_PQR", "R", "V", "P", "seg_RP", "Q"],
+          annotation: {
+            role: "result",
+            goal_kind: "angle_line_plane",
+            kind: "angle",
+            subject_ids: ["P", "Q", "R", "V", "edge_VR", "seg_RP"],
+          },
+        },
+      ],
+      events: [
+        { step_index: 0, action: "INIT", object: "solid_main", objects: ["P", "Q", "R", "V", "solid_main", "edge_VR"], depends: [] },
+        { step_index: 1, action: "CREATE", object: "day_PQR", objects: ["day_PQR", "seg_RP", "kq_goal"], depends: ["V", "P", "R"] },
+      ],
+      free_objects: ["P", "Q", "R", "V"],
+      formation: {
+        steps: [
+          { step_index: 0, step_id: "s0", created_ids: ["P", "Q", "R", "V", "solid_main", "edge_VR"], visible_ids: ["P", "Q", "R", "V", "solid_main", "edge_VR"], readout_ids: [] },
+          { step_index: 1, step_id: "s1", created_ids: ["day_PQR", "seg_RP", "kq_goal"], visible_ids: ["P", "Q", "R", "V", "solid_main", "day_PQR", "edge_VR", "seg_RP", "kq_goal"], readout_ids: ["kq_goal"] },
+        ],
+      },
+    } as unknown as Scene3D;
+
+    const res = renderIllustrationMode({ scene: dynAngleScene, stepIndex: 1, bypassCache: true });
+    expect(res.ok).toBe(true);
+    if (res.ok) {
+      const arcPaths = res.plan.primitives.filter((p) => p.kind === "path" && p.stroke === ILLUSTRATION_PALETTE.targetStroke);
+      const arcFills = res.plan.primitives.filter((p) => p.kind === "polygon" && p.fill === ILLUSTRATION_PALETTE.angleArcFill);
+      const labels = res.plan.primitives.filter((p) => p.kind === "label").map((p) => p.text);
+      expect(arcPaths.length).toBeGreaterThanOrEqual(1);
+      expect(arcFills.length).toBeGreaterThanOrEqual(1);
+      expect(labels).not.toContain("(PQR)");
+    }
+  });
+
+  it("wires IllustrationSurface synchronously with an ErrorBoundary in SimulationWorkspace (eliminating dynamic chunk failures)", () => {
+    const wsPath = path.resolve(__dirname, "../../../../components/SimulationWorkspace.tsx");
+    const wsSource = readFileSync(wsPath, "utf8");
+    expect(wsSource).not.toMatch(/lazy\(\(\)\s*=>\s*import\([^)]*IllustrationSurface/);
+    expect(wsSource).toMatch(/import\s+\{\s*IllustrationSurface\s*\}\s+from\s+["'][^"']*IllustrationSurface["']/);
+    expect(wsSource).toContain('mien="illustration-2d"');
+  });
 });

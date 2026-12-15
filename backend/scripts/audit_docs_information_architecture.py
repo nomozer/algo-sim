@@ -754,6 +754,340 @@ def reconcile_test_evidence() -> dict[str, Any]:
     }
 
 
+_HYGIENE_ACL_LOCKED_PYC: frozenset[str] = frozenset(
+    {
+        "docs/evaluation/geometry/runs/composite-geometry/__pycache__/oracle.cpython-312.pyc",
+        "docs/evaluation/geometry/runs/goal-directed-function-discovery/__pycache__/oracle.cpython-312.pyc",
+        "docs/evaluation/geometry/runs/hybrid-semantic-grounding-reliability/__pycache__/oracle.cpython-312.pyc",
+        "docs/evaluation/geometry/runs/sphere-sample-source-authority/__pycache__/oracle_scalar_radius.cpython-312.pyc",
+    }
+)
+
+_HYGIENE_ACL_LOCKED_EMPTY_DIRS: frozenset[str] = frozenset(
+    {
+        "docs/evaluation/geometry/runs/20260927-cross-family-scene3d-product-semantic-repair/inputs/fixtures",
+        "docs/evaluation/geometry/runs/20260927-cross-family-scene3d-product-semantic-repair/logs",
+        "docs/evaluation/geometry/runs/axo-ui-consistency/images",
+        "docs/evaluation/geometry/runs/composite-geometry/results/bh2a",
+        "docs/evaluation/geometry/runs/composite-geometry/results/source-gates",
+        "docs/evaluation/geometry/runs/generalized-goal-entry/results",
+        "docs/evaluation/geometry/runs/generalized-goal-entry/visual/browser-attempt1",
+        "docs/evaluation/geometry/runs/group-a-integration-readiness",
+        "docs/evaluation/geometry/runs/group-a-main-integration",
+        "docs/evaluation/geometry/runs/hybrid-go-main/verification",
+        "docs/evaluation/geometry/runs/hybrid-main-integration/verification",
+        "docs/evaluation/geometry/runs/hybrid-preview-contract-hardening-go-main/verification",
+        "docs/evaluation/geometry/runs/hybrid-v2-wave3-main-integration/tools",
+        "docs/evaluation/geometry/runs/hybrid-v2-wave3-main-integration/verification/post-cleanup",
+    }
+)
+
+_HYGIENE_ALLOWED_RUN_DIRS: frozenset[str] = frozenset(
+    {
+        "20260927-cross-family-scene3d-product-semantic-repair",
+        "20260928-cross-family-hidden-line-occlusion-oracle-and-formation-repair",
+        "axo-construction-proof-integrity-independent-evaluation-controlled-integration",
+        "axo-construction-verified-graph-dynamic-planner-feasibility",
+        "axo-end-to-end-authority-scene3d-usability",
+        "axo-final-educational-viewer-readiness",
+        "axo-final-mathematical-reliability",
+        "axo-hybrid-compositional-geometry-language-grounded-simulation",
+        "axo-hybrid-local-ai-replacement-vietnamese-nlu-offline-cutover",
+        "axo-hybrid-local-model1-finalization-test-consolidation",
+        "axo-hybrid4-capability-scene3d-reliability",
+        "axo-ui-consistency",
+        "b3-distance-browser-e2e",
+        "c0-whole-solid-grounding",
+        "c0-whole-solid-reader",
+        "candidate-166-freeze-final-release-gate",
+        "claude-to-codex-takeover",
+        "closed-loop-construction-policy-intelligence",
+        "composite-geometry",
+        "construction-intelligence-consolidation-educational-simulation-qualification",
+        "construction-intelligence-neuro-symbolic-learning",
+        "construction-planning-scientific-consolidation-efficiency-qualification",
+        "construction-presentation-policy-final-validation",
+        "construction-reasoning-pedagogical-fidelity",
+        "construction-strategy-intelligence-scientific-validation",
+        "contract-driven-goal-composition",
+        "controlled-vision-real-image-validation",
+        "coordinated-integration-reliability-closure",
+        "correctness-ocr-performance-optimization",
+        "cross-session-geometry-validation-integration-support",
+        "deep-compositional-planning-geometry-failure-closure",
+        "deterministic-geometry-language-closure-slm-finetuning",
+        "dimension-aware-verified-construction",
+        "dynamic-construction-planner-model2",
+        "dynamic-construction-quality-closure",
+        "educational-construction-quality-continual-learning-qualification",
+        "exact-dimensions",
+        "final-integration-construction-quality-qualification",
+        "formal-correctness-real-world-acceptance",
+        "general-polygon-base",
+        "generalization-assurance-and-continual-learning-qualification",
+        "generalized-construction-reliability-pedagogical-qualification",
+        "generalized-goal-entry",
+        "geometric-visual-correctness-framing",
+        "geometry-capability-expansion",
+        "geometry-capability-expansion-cross-session-verified-learning",
+        "geometry-generalization-and-pedagogical-construction",
+        "geometry-grounding-safety",
+        "geometry-library-expansion",
+        "goal-directed-function-composition",
+        "goal-directed-function-discovery",
+        "goal-directed-planner-generalization-audit",
+        "goal-directed-section-planning",
+        "goal-driven-construction-final-qualification",
+        "grounded-geometry-language-recovery",
+        "group-a-integration-readiness",
+        "group-a-main-integration",
+        "hybrid-ab-pilot-readiness",
+        "hybrid-backend-integration",
+        "hybrid-compiler-selection",
+        "hybrid-contract-v2",
+        "hybrid-disabled-integration",
+        "hybrid-go-main",
+        "hybrid-independent-h1",
+        "hybrid-live-extraction-retest",
+        "hybrid-live-validation",
+        "hybrid-main-integration",
+        "hybrid-master-backend-replacement",
+        "hybrid-offline-consumer",
+        "hybrid-offline-readiness-finalization",
+        "hybrid-preview-contract-hardening",
+        "hybrid-preview-contract-hardening-go-main",
+        "hybrid-primary-b1-b2-offline",
+        "hybrid-reasoning-generalization",
+        "hybrid-semantic-extraction-v2",
+        "hybrid-semantic-grounding-reliability",
+        "hybrid-semantic-hardening",
+        "hybrid-v2-adapter4-plane-section-certificate",
+        "hybrid-v2-after-main-integration",
+        "hybrid-v2-backend-generalization",
+        "hybrid-v2-holdout-failure-repair",
+        "hybrid-v2-independent-vietnamese-geometry-holdout-wave3",
+        "hybrid-v2-nl-certificates-e2e",
+        "hybrid-v2-planner-generalization",
+        "hybrid-v2-planner-premerge-review",
+        "hybrid-v2-source-kind-consistency",
+        "hybrid-v2-w2-m5-adapter4-category-a-identity-repair",
+        "hybrid-v2-w3-f1-cross-sentence-plane-grounding",
+        "hybrid-v2-w3-f2-ratio-projection-language-grounding",
+        "hybrid-v2-wave2-source-gate-language-generalization",
+        "hybrid-v2-wave3-main-integration",
+        "image-capture-crop-extraction",
+        "independent-nlu-extraction-evaluation",
+        "independent-validation-local-ai-production-readiness",
+        "integrated-security-release",
+        "local-first-cutover-acceptance",
+        "local-first-cutover-completion",
+        "local-native-default-adoption",
+        "local-native-finalization-learned-policy-adoption",
+        "local-semantic-source-gate-reliability",
+        "model1-capability-closure-reliability-coordinated-integration",
+        "oblique-prism",
+        "pedagogical-construction-sequencing",
+        "pedagogical-simulation-integration",
+        "performance-baseline-profiling",
+        "planner-autonomous-composition-and-search-efficiency",
+        "production-runtime-default-cutover",
+        "publication-safety-remediation",
+        "real-world-printed-handwriting-acquisition",
+        "regular-hexagonal-pyramid",
+        "regular-prisms",
+        "regular-square-pyramid-w01",
+        "regular-square-pyramid-w02",
+        "regular-square-pyramid-w03",
+        "regular-square-pyramid-w04",
+        "regular-square-pyramid-w05",
+        "regular-triangular-pyramid-w01",
+        "release-gate-closure-candidate-167",
+        "release-stabilization-validation-readiness",
+        "scene3d-section-inspector-c0",
+        "scene3d-to-hybrid-v2-replacement",
+        "scene3d-visual-correctness",
+        "scientific-research-freeze-reproducibility-audit",
+        "search-engine-optimization-model2-v3",
+        "segment-witness-cache-invalidation",
+        "semantic-extraction-schema-contract",
+        "semantic-extraction-v3-runtime-revision",
+        "semantic-failure-safe-image-segmentation",
+        "semantic-grounding-adaptive-construction",
+        "semantic-presentation-contract-and-ss2-closure",
+        "simulation-coverage-visual-validation",
+        "simulation-visual-consistency-learning-ux",
+        "source-bound-result-planning",
+        "source-gate-hardening",
+        "sphere-sample-source-authority",
+        "stage-b-search-budget-runtime-closure",
+        "standalone-visual-acceptance-feedback-learning-readiness",
+        "step-math-validation",
+        "structural-generalization-confidence-aware-construction-intelligence",
+        "student-ready-geometry-simulation-input-reliability",
+        "system-finalization",
+        "two-line-plane-section",
+        "typedfact-next-adapter3-simulation",
+        "typedfactnext-planner-bridge",
+        "unified-angle-geometry-verified-image-to-3d",
+        "unified-construction-presentation-final-ss2-qualification",
+        "unnamed-pyramid-vertex-binding",
+        "unnamed-regular-pyramid-grounding",
+        "verified-autonomous-continual-learning-implementation",
+        "verified-section-intersection-dihedral-local",
+        "visual-closure-hybrid-readiness",
+        "visual-hybrid-final-corrections",
+        "visual-hybrid-integration",
+        "volume-reasoning",
+        "w09-verify-cleanup",
+        "w10-pedagogical-playback",
+        "w11-pedagogical-polish",
+        "w13-geometry-preregistration",
+        "w14-generic-formation-assumption",
+        "w18-binding-focus",
+        "w20-cleanup-premerge",
+    }
+)
+
+_HYGIENE_ALLOWED_LARGE_RUN_FILES: frozenset[str] = frozenset(
+    {
+        "docs/evaluation/geometry/runs/axo-end-to-end-authority-scene3d-usability/inputs/authority-regressions.json",
+        "docs/evaluation/geometry/runs/axo-hybrid-compositional-geometry-language-grounded-simulation/evidence/v12_responses.jsonl",
+        "docs/evaluation/geometry/runs/axo-hybrid-local-model1-finalization-test-consolidation/evidence/responses.jsonl",
+        "docs/evaluation/geometry/runs/coordinated-integration-reliability-closure/cycle5/fixtures/student_http_projection_fixtures.json",
+        "docs/evaluation/geometry/runs/geometric-visual-correctness-framing/demos/audit_scenes.json",
+        "docs/evaluation/geometry/runs/hybrid-disabled-integration/results/adapter4-consumer-after-review/adapter4-frontend-fixtures.json",
+        "docs/evaluation/geometry/runs/hybrid-disabled-integration/results/adapter4-consumer/adapter4-frontend-fixtures.json",
+        "docs/evaluation/geometry/runs/hybrid-master-backend-replacement/product-integration-frontend-fixtures.json",
+        "docs/evaluation/geometry/runs/hybrid-primary-b1-b2-offline/results/offline/fixtures.json",
+        "docs/evaluation/geometry/runs/hybrid-v2-w3-f2-ratio-projection-language-grounding/closed-input-contract/cic-d1-contract-recovery/target-grammar-identity-recovery/cases.json",
+        "docs/evaluation/geometry/runs/regular-square-pyramid-w05/results/BROWSER_EVIDENCE.json",
+        "docs/evaluation/geometry/runs/scene3d-section-inspector-c0/results/adapter4-export-final/adapter4-fixtures.json",
+        "docs/evaluation/geometry/runs/scene3d-section-inspector-c0/results/adapter4-export-reviewed/adapter4-fixtures.json",
+        "docs/evaluation/geometry/runs/scene3d-section-inspector-c0/results/adapter4-export/adapter4-fixtures.json",
+        "docs/evaluation/geometry/runs/simulation-visual-consistency-learning-ux/demos/audit_scenes.json",
+        "docs/evaluation/geometry/runs/visual-hybrid-integration/integrated/offline/fixtures.json",
+        "docs/evaluation/geometry/runs/w11-pedagogical-polish/results/BROWSER_EVIDENCE.json",
+    }
+)
+
+_HYGIENE_ALLOWED_REPORT_ARTIFACTS: frozenset[str] = frozenset(
+    {
+        "docs/evaluation/geometry/generic-tier-a-browser-closure-20260927/BROWSER_EVIDENCE.json",
+        "docs/evaluation/geometry/photo-problem-to-scene/docs-information-architecture-evidence-provenance-repair/HANDOFF_VALIDATION.json",
+        "docs/evaluation/geometry/photo-problem-to-scene/docs-information-architecture-handoff-hardening/HANDOFF_CONTRACT.json",
+        "docs/evaluation/geometry/runs/axo-construction-verified-graph-dynamic-planner-feasibility/run.json",
+        "docs/evaluation/geometry/runs/axo-hybrid-compositional-geometry-language-grounded-simulation/run.json",
+        "docs/evaluation/geometry/runs/axo-hybrid-local-model1-finalization-test-consolidation/run.json",
+        "docs/evaluation/geometry/runs/construction-planning-scientific-consolidation-efficiency-qualification/run.json",
+        "docs/evaluation/geometry/runs/construction-presentation-policy-final-validation/run.json",
+        "docs/evaluation/geometry/runs/construction-strategy-intelligence-scientific-validation/run.json",
+        "docs/evaluation/geometry/runs/contract-driven-goal-composition/run.json",
+        "docs/evaluation/geometry/runs/coordinated-integration-reliability-closure/run.json",
+        "docs/evaluation/geometry/runs/goal-directed-function-discovery/run.json",
+        "docs/evaluation/geometry/runs/grounded-geometry-language-recovery/run.json",
+        "docs/evaluation/geometry/runs/hybrid-ab-pilot-readiness/run.json",
+        "docs/evaluation/geometry/runs/hybrid-backend-integration/run.json",
+        "docs/evaluation/geometry/runs/hybrid-compiler-selection/run.json",
+        "docs/evaluation/geometry/runs/hybrid-contract-v2/run.json",
+        "docs/evaluation/geometry/runs/hybrid-master-backend-replacement/run.json",
+        "docs/evaluation/geometry/runs/hybrid-reasoning-generalization/run.json",
+        "docs/evaluation/geometry/runs/hybrid-v2-adapter4-plane-section-certificate/run.json",
+        "docs/evaluation/geometry/runs/hybrid-v2-independent-vietnamese-geometry-holdout-wave3/run.json",
+        "docs/evaluation/geometry/runs/hybrid-v2-nl-certificates-e2e/run.json",
+        "docs/evaluation/geometry/runs/hybrid-v2-planner-generalization/run.json",
+        "docs/evaluation/geometry/runs/hybrid-v2-w3-f2-ratio-projection-language-grounding/closed-input-contract/cic-d1-contract-recovery/run.json",
+        "docs/evaluation/geometry/runs/hybrid-v2-w3-f2-ratio-projection-language-grounding/closed-input-contract/cic-d1-contract-recovery/target-grammar-identity-recovery/run.json",
+        "docs/evaluation/geometry/runs/hybrid-v2-w3-f2-ratio-projection-language-grounding/closed-input-contract/run.json",
+        "docs/evaluation/geometry/runs/regular-square-pyramid-w05/results/BROWSER_EVIDENCE.json",
+        "docs/evaluation/geometry/runs/release-stabilization-validation-readiness/run.json",
+        "docs/evaluation/geometry/runs/segment-witness-cache-invalidation/run.json",
+        "docs/evaluation/geometry/runs/source-bound-result-planning/run.json",
+        "docs/evaluation/geometry/runs/sphere-sample-source-authority/run.json",
+        "docs/evaluation/geometry/runs/stage-b-search-budget-runtime-closure/run.json",
+        "docs/evaluation/geometry/runs/standalone-visual-acceptance-feedback-learning-readiness/run.json",
+        "docs/evaluation/geometry/runs/step-math-validation/run.json",
+        "docs/evaluation/geometry/runs/two-line-plane-section/run.json",
+        "docs/evaluation/geometry/runs/visual-hybrid-final-corrections/run.json",
+        "docs/evaluation/geometry/runs/w11-pedagogical-polish/results/BROWSER_EVIDENCE.json",
+        "docs/evaluation/geometry/worktree-recovery/recovered/23368760/diagnostics/docs/evaluation/geometry/runs/20260927-cross-family-scene3d-product-semantic-repair/results/BROWSER_EVIDENCE.json",
+        "docs/evaluation/geometry/worktree-recovery/recovered/c01c453a/diagnostics/docs/evaluation/geometry/runs/20260927-cross-family-scene3d-product-semantic-repair/results/BROWSER_EVIDENCE.json",
+    }
+)
+
+
+def audit_docs_hygiene(repo_root: Path) -> dict[str, Any]:
+    """Chặn phình tài liệu, .pyc lạc, thư mục rỗng và báo cáo/run blob mới phát sinh dưới `docs/`."""
+    docs_dir = repo_root / "docs"
+    runs_dir = docs_dir / "evaluation" / "geometry" / "runs"
+
+    unexpected_pyc: list[str] = []
+    unexpected_empty_dirs: list[str] = []
+    unexpected_run_dirs: list[str] = []
+    unexpected_large_run_files: list[str] = []
+    unexpected_report_artifacts: list[str] = []
+
+    if runs_dir.is_dir():
+        try:
+            for entry in os.scandir(runs_dir):
+                if entry.is_dir(follow_symlinks=False) and entry.name not in _HYGIENE_ALLOWED_RUN_DIRS:
+                    unexpected_run_dirs.append(entry.name)
+        except PermissionError:
+            pass
+
+    def walk_tree(cur: Path) -> None:
+        try:
+            entries = list(os.scandir(cur))
+        except PermissionError:
+            return
+        if cur != docs_dir and not entries:
+            rel_dir = cur.relative_to(repo_root).as_posix()
+            if rel_dir not in _HYGIENE_ACL_LOCKED_EMPTY_DIRS:
+                unexpected_empty_dirs.append(rel_dir)
+            return
+        for ent in entries:
+            ep = Path(ent.path)
+            if ent.is_dir(follow_symlinks=False):
+                walk_tree(ep)
+            elif ent.is_file(follow_symlinks=False):
+                rel = ep.relative_to(repo_root).as_posix()
+                try:
+                    sz = ep.stat(follow_symlinks=False).st_size
+                except PermissionError:
+                    if ep.suffix == ".pyc" and rel not in _HYGIENE_ACL_LOCKED_PYC:
+                        unexpected_pyc.append(rel)
+                    continue
+                if ep.suffix == ".pyc" and rel not in _HYGIENE_ACL_LOCKED_PYC:
+                    unexpected_pyc.append(rel)
+                if rel.startswith("docs/evaluation/geometry/runs/") and sz > 1_048_576:
+                    if rel not in _HYGIENE_ALLOWED_LARGE_RUN_FILES:
+                        unexpected_large_run_files.append(rel)
+                if ent.name.startswith("REPORT") or ent.name.startswith("HANDOFF") or ent.name in (
+                    "run.json",
+                    "BROWSER_EVIDENCE.json",
+                ):
+                    if rel not in _HYGIENE_ALLOWED_REPORT_ARTIFACTS:
+                        unexpected_report_artifacts.append(rel)
+
+    if docs_dir.is_dir():
+        walk_tree(docs_dir)
+
+    valid = (
+        len(unexpected_pyc) == 0
+        and len(unexpected_empty_dirs) == 0
+        and len(unexpected_run_dirs) == 0
+        and len(unexpected_large_run_files) == 0
+        and len(unexpected_report_artifacts) == 0
+    )
+    return {
+        "valid": valid,
+        "unexpected_pyc": sorted(unexpected_pyc),
+        "unexpected_empty_dirs": sorted(unexpected_empty_dirs),
+        "unexpected_run_dirs": sorted(unexpected_run_dirs),
+        "unexpected_large_run_files": sorted(unexpected_large_run_files),
+        "unexpected_report_artifacts": sorted(unexpected_report_artifacts),
+    }
+
+
 def run_full_audit(repo_root: Path | None = None) -> dict[str, Any]:
     """Chạy toàn bộ các kiểm tra audit tài liệu sống."""
     if repo_root is None:
@@ -766,6 +1100,7 @@ def run_full_audit(repo_root: Path | None = None) -> dict[str, Any]:
     stable_mutable = audit_stable_mutable_separation(repo_root)
     secrets = audit_secret_scan(repo_root)
     layout = audit_docs_layout(repo_root)
+    hygiene = audit_docs_hygiene(repo_root)
     recon = reconcile_test_evidence()
 
     overall_valid = (
@@ -776,6 +1111,7 @@ def run_full_audit(repo_root: Path | None = None) -> dict[str, Any]:
         and stable_mutable["valid"]
         and secrets["valid"]
         and layout["valid"]
+        and hygiene["valid"]
         and recon["INVARIANTS"]["BALANCED"]
     )
 
@@ -788,6 +1124,7 @@ def run_full_audit(repo_root: Path | None = None) -> dict[str, Any]:
         "STABLE_MUTABLE": stable_mutable,
         "SECRET_SCAN": secrets,
         "DOCS_LAYOUT": layout,
+        "DOCS_HYGIENE": hygiene,
         "TEST_RECONCILIATION": recon,
     }
 
@@ -813,6 +1150,7 @@ def main() -> int:
         lay = res["DOCS_LAYOUT"]
         print(f"- Docs root closed list: {lay['valid']} ({lay['root_doc_count']} root docs, "
               f"{lay['catalog_count']} catalogued, unclassified {lay['unclassified']})")
+        print(f"- Docs hygiene guard: {res['DOCS_HYGIENE']['valid']}")
         print(f"- Test reconciliation balanced: {res['TEST_RECONCILIATION']['INVARIANTS']['BALANCED']}")
 
     return 0 if res["STATUS"] == "PASS" else 1

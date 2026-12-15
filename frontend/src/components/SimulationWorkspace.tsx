@@ -1,6 +1,5 @@
 import {
   Suspense,
-  lazy,
   useCallback,
   useEffect,
   useMemo,
@@ -177,10 +176,7 @@ import {
   type HybridPreviewView,
 } from "../simulations/domains/geometry/hybrid-preview-adapter";
 
-const WorkspaceIllustration = lazy(() =>
-  import("../simulations/domains/geometry/illustration/IllustrationSurface")
-    .then(({ IllustrationSurface }) => ({ default: IllustrationSurface })),
-);
+import { IllustrationSurface } from "../simulations/domains/geometry/illustration/IllustrationSurface";
 
 /**
  * Workspace V6.2 trong Axo V2.7 (Phase C — P3/P4/P5).
@@ -2790,8 +2786,27 @@ export function AxoWorkspaceV62({
                 />
               </div>
             ) : illustrationMode ? (
-              <Suspense fallback={<div className="empty-state" role="status">Đang tải minh họa 2D…</div>}>
-                <WorkspaceIllustration
+              <ErrorBoundary
+                mien="illustration-2d"
+                resetKey={`${problemSnapshotKey}|${buocHien}|${illustrationMode}`}
+                autoRetryMax={1}
+                autoRetryDelayMs={150}
+                fallback={(thuLai, { retryCount, isAutoRetrying }) => (
+                  <div className="geo3d-recovery-center-wrap">
+                    <AxoViewerRecoverySurface
+                      state={{
+                        phase: isAutoRetrying ? "recovering" : "failed",
+                        reason: "render_crash",
+                        attempt: isAutoRetrying ? retryCount + 1 : retryCount,
+                        maxAttempts: 1,
+                        onRetry: isAutoRetrying ? undefined : thuLai,
+                        onBack: { label: "Chuyển sang 3D", onClick: () => setIllustrationMode(false) },
+                      }}
+                    />
+                  </div>
+                )}
+              >
+                <IllustrationSurface
                   scene={renderedScene}
                   stepIndex={buocHien}
                   sourceKind="workspace"
@@ -2800,7 +2815,7 @@ export function AxoWorkspaceV62({
                   ariaLabel="Minh họa hình học 2D của bước hiện tại"
                   className="ws-illustration"
                 />
-              </Suspense>
+              </ErrorBoundary>
             ) : (
               <ErrorBoundary
                 mien="scene3d-viewer"

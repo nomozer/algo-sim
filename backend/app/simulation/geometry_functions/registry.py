@@ -1611,8 +1611,12 @@ def _co_doi_tuong_hinh(c: LoiGoi, de: str = "") -> bool:
                 ):
                     if (re.search(r"\btứ\s+diện\s+đều\s*$", q[:dau], re.IGNORECASE)
                             or (re.search(r"\btứ\s+diện\s*$", q[:dau], re.IGNORECASE)
-                                and re.match(r"\s+đều(?!\s*(?:bằng|là|thuộc|nằm|vuông\s+góc|song\s+song|cắt|đi\s+qua|=))\b",
-                                             q[cuoi:], re.IGNORECASE))):
+                                and (
+                                    re.match(r"\s+đều(?!\s*(?:bằng|là|thuộc|nằm|vuông\s+góc|song\s+song|cắt|đi\s+qua|=))\b",
+                                             q[cuoi:], re.IGNORECASE)
+                                    or re.match(r"\s*,?\s*(?:có\s+)?(?:tất\s+cả\s+(?:các\s+)?|mọi\s+|mỗi\s+)cạnh\s+đều\b",
+                                                q[cuoi:], re.IGNORECASE)
+                                ))):
                         ok = True
                 if len(phan) == 2 and _cung_da_giac(phan[1 if len(phan[0]) == 1 else 0], vertices):
                     m_k = (
@@ -1822,7 +1826,7 @@ def _km_khoi(m: re.Match[str]) -> str:
 _C_DAY = re.compile(rf"(?:(?:có|với)\s+)?(?:(?:mặt|tứ\s+giác|tam\s+giác)\s+)?đáy(?:\s+(?P<d>{_NHAN}))?\s+(?:là\s+(?:một\s+)?{_HINH}(?:\s+(?P<d2>{_NHAN}))?(?:\s+vuông(?:\s+cân)?\s+(?:tại|ở)\s+{_L1})?|đều|vuông(?:\s+cân)?\s+(?:tại|ở)\s+{_L1})(?![\w'])"
                     rf"(?:(?:\s*,\s*|\s+)(?:(?:và|với)\s+)?(?:có\s+)?(?:(?:các|mọi|mỗi)\s+)?(?:độ\s+dài\s+)?cạnh\s*(?:(?:bằng|=|là)\s*)?{_so_nhom('ds')})?"
                     rf"(?:\s*(?:,\s*)?(?:có\s+)?tâm\s+(?:là\s+)?{_L1}(?![\w']))?", re.IGNORECASE)
-_C_VAI = re.compile(rf"(?:(?:có|với)\s+)?(?P<tatca>tất\s+cả\s+(?:các\s+)?)?(?:(?:các|mọi|mỗi)\s+)?(?:độ\s+dài\s+(?:của\s+)?(?:(?:tất\s+cả\s+(?:các\s+)?|các|mọi|mỗi)\s+)?)?(?P<vai>cạnh\s+đáy|cạnh\s+bên|chiều\s+cao|đường\s+cao|cạnh)(?:\s+của\s+nó|\s+(?:của\s+(?:(?:hình|khối)\s+)?|(?:hình|khối)\s+|(?=chóp|lăng\s+trụ|hộp(?:\s+chữ\s+nhật)?|lập\s+phương|tứ\s+diện))"
+_C_VAI = re.compile(rf"(?:(?:có|với)\s+)?(?:(?P<tatca>tất\s+cả\s+(?:các\s+)?|mọi\s+|mỗi\s+)|(?:các\s+))?(?:độ\s+dài\s+(?:của\s+)?(?:(?P<tatca2>tất\s+cả\s+(?:các\s+)?|mọi\s+|mỗi\s+)|(?:các\s+))?)?(?P<vai>cạnh\s+đáy|cạnh\s+bên|chiều\s+cao|đường\s+cao|cạnh)(?:\s+của\s+nó|\s+(?:của\s+(?:(?:hình|khối)\s+)?|(?:hình|khối)\s+|(?=chóp|lăng\s+trụ|hộp(?:\s+chữ\s+nhật)?|lập\s+phương|tứ\s+diện))"
                     rf"(?P<qn>chóp|lăng\s+trụ|hộp(?:\s+chữ\s+nhật)?|lập\s+phương|tứ\s+diện)(?:\s+(?P<ql>{_NHAN}(?:\.{_NHAN})?))?)?"
                     rf"\s*(?:(?:đều|cùng)\s+)?(?:(?:có\s+)?độ\s+dài\s*)?(?:(?:=|bằng|là|dài(?:\s+(?:bằng|là))?)\s*)?{_so_nhom('vs')}", re.IGNORECASE)
 #: "của <solid>" names the role's owner: its noun must be the bound solid's kind, its label (if any) the bound solid's
@@ -2316,7 +2320,7 @@ def _lien_ket_cau(de: str, a: int, b: int, calls: tuple[LoiGoi, ...]) -> dict[in
                 elif kind == "doan" and _vai_doan_ok(m, khoi, calls):
                     out[x + m.start("ss")] = ("seg", frozenset(re.findall(r"[A-Z][0-9]*'?", m["seg"])))
                 elif kind == "vai" and not mo and _cua_khop(m, khoi, calls):
-                    out[x + m.start("vs")] = ("vai", re.sub(r"\s+", " ", m["vai"].lower()), khoi, moi or bool(m.groupdict().get("tatca")))
+                    out[x + m.start("vs")] = ("vai", re.sub(r"\s+", " ", m["vai"].lower()), khoi, moi or bool(m.groupdict().get("tatca") or m.groupdict().get("tatca2")))
         p = y + 1 if y > p else b
     return out
 
@@ -5894,13 +5898,13 @@ _KHOI_CONG_CUM = (
     r"(?:\s+của)?\s+(?:khối|hình|mặt)\s+(?P<kieu>trụ|nón|cầu)(?:\s+tròn\s+xoay)?"
     r"(?:\s+(?-i:(?P<ten>\([A-Z][0-9]*'?\)|[A-Z][0-9]*'?(?:\.[A-Z][0-9]*'?)?))(?![\w'])(?!\.[A-Z]))?"
     rf"(?:\s+(?:có\s+)?tâm\s+(?:là\s+)?(?P<tam>{_P1})(?![\w']))?"
-    rf"(?P<nt>\s+ngoại\s+tiếp{_SPH_Q_COMPOUND_TAIL}{_host_cum('pk')}(?:\s+đã\s+cho)?)?"
+    rf"(?P<nt>\s+ngoại\s+tiếp(?:\s+của)?{_SPH_Q_COMPOUND_TAIL}{_host_cum('pk')}(?:\s+đã\s+cho)?)?"
 )
 _KHOI_CONG_NOI_TIEP_CUM = (
     r"(?:\s+của)?\s+(?:khối|hình|mặt)\s+(?P<kieu>trụ|nón|cầu)(?:\s+tròn\s+xoay)?"
     r"(?:\s+(?-i:(?P<ten>\([A-Z][0-9]*'?\)|[A-Z][0-9]*'?(?:\.[A-Z][0-9]*'?)?))(?![\w'])(?!\.[A-Z]))?"
     rf"(?:\s+(?:có\s+)?tâm\s+(?:là\s+)?(?P<tam>{_P1})(?![\w']))?"
-    rf"(?P<it>\s+(?:nội\s+tiếp|tiếp\s+xúc\s+với\s+tất\s+cả\s+các\s+mặt\s+của){_SPH_Q_COMPOUND_TAIL}{_host_cum('pk')}(?:\s+đã\s+cho)?)"
+    rf"(?P<it>\s+(?:nội\s+tiếp(?:\s+của)?|tiếp\s+xúc\s+với\s+tất\s+cả\s+các\s+mặt\s+của){_SPH_Q_COMPOUND_TAIL}{_host_cum('pk')}(?:\s+đã\s+cho)?)"
 )
 _HOST_CUM_SUFFIX_RE = re.compile(rf"{_host_cum('h')}\s*$", re.IGNORECASE)
 _COMPOUND_SPH_SHARED_HOST_LEAD = re.compile(
@@ -5908,7 +5912,7 @@ _COMPOUND_SPH_SHARED_HOST_LEAD = re.compile(
     r"(?:\s+của)?\s+(?:khối|hình|mặt)\s+cầu(?:\s+tròn\s+xoay)?"
     r"(?:\s+(?-i:\([A-Z][0-9]*'?\)|[A-Z][0-9]*'?(?:\.[A-Z][0-9]*'?)?)(?![\w'])(?!\.[A-Z]))?"
     rf"(?:\s+(?:có\s+)?tâm\s+(?:là\s+)?(?P<tam>{_P1})(?![\w']))?"
-    r"\s+(?:nội\s+tiếp|ngoại\s+tiếp|tiếp\s+xúc\s+với\s+tất\s+cả\s+các\s+mặt)"
+    r"\s+(?:(?:nội\s+tiếp|ngoại\s+tiếp)(?:\s+của)?|tiếp\s+xúc\s+với\s+tất\s+cả\s+các\s+mặt)"
     r"(?=\s*(?:,\s*|\s+và\s+|\s+cùng\s+))",
     re.IGNORECASE,
 )
@@ -7005,8 +7009,9 @@ def _doc_phep_dung_cau_hoi(de: str, start: int, end: int, calls: tuple[LoiGoi, .
                 if (vt := _vi_tri(de, q)) is not None and start <= vt[0] and vt[1] <= end:
                     if (_CUM_DINH_NGHIA_DIEM.fullmatch(de[vt[0]:vt[1]])
                             or c.fn == "divide_segment" and _ty_so_tron_cau(c, de[vt[0]:vt[1]])
-                            or c.fn == "orthogonal_projection" and _chan_duong_cao_dung_nguon(c, de[vt[0]:vt[1]])):
-                        m_lead = re.search(r"(?<!\w)(?:gọi|lấy|cho)\s+$", de[start:vt[0]], re.IGNORECASE)
+                            or c.fn == "orthogonal_projection" and _chan_duong_cao_dung_nguon(c, de[vt[0]:vt[1]])
+                            or (c.fn in ("midpoint", "centroid") and _tam_da_giac_dung_nguon(c, de, calls, quote_override=de[vt[0]:vt[1]]))):
+                        m_lead = re.search(r"(?<!\w)(?:gọi|lấy|cho|xác\s+định|tìm|dựng|vẽ)\s+$", de[start:vt[0]], re.IGNORECASE)
                         spans.append((start + m_lead.start() if m_lead else vt[0], vt[1]))
         elif c.fn == "intersection_line":
             for q in c.quotes:
@@ -9030,12 +9035,12 @@ def _mau_cong_neo(pred_rx: str, *, q_pred_rx: str | None = None) -> tuple[re.Pat
 
 
 _CAU_CONG_NGOAI_TIEP = _mau_cong_neo(
-    rf"\s+ngoại\s+tiếp{_host_cum('p')}(?:\s+đã\s+cho)?",
-    q_pred_rx=rf"\s+ngoại\s+tiếp{_SPH_Q_COMPOUND_TAIL}{_host_cum('p')}(?:\s+đã\s+cho)?",
+    rf"\s+ngoại\s+tiếp(?:\s+của)?{_host_cum('p')}(?:\s+đã\s+cho)?",
+    q_pred_rx=rf"\s+ngoại\s+tiếp(?:\s+của)?{_SPH_Q_COMPOUND_TAIL}{_host_cum('p')}(?:\s+đã\s+cho)?",
 )
 _CAU_CONG_NOI_TIEP = _mau_cong_neo(
-    rf"\s+(?:nội\s+tiếp|tiếp\s+xúc\s+với\s+tất\s+cả\s+các\s+mặt\s+của){_host_cum('p')}(?:\s+đã\s+cho)?",
-    q_pred_rx=rf"\s+(?:nội\s+tiếp|tiếp\s+xúc\s+với\s+tất\s+cả\s+các\s+mặt\s+của){_SPH_Q_COMPOUND_TAIL}{_host_cum('p')}(?:\s+đã\s+cho)?",
+    rf"\s+(?:nội\s+tiếp(?:\s+của)?|tiếp\s+xúc\s+với\s+tất\s+cả\s+các\s+mặt\s+của){_host_cum('p')}(?:\s+đã\s+cho)?",
+    q_pred_rx=rf"\s+(?:nội\s+tiếp(?:\s+của)?|tiếp\s+xúc\s+với\s+tất\s+cả\s+các\s+mặt\s+của){_SPH_Q_COMPOUND_TAIL}{_host_cum('p')}(?:\s+đã\s+cho)?",
 )
 _CAU_TIEP_XUC_MAT = (
     re.compile(

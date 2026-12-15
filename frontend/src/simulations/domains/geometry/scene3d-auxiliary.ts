@@ -11,7 +11,7 @@
  * Đường chỉ để đo (vd đường BD của "khoảng cách từ S tới BD") KHÔNG ẩn: đó là vật đề gọi tên.
  * Công tắc «Hình phụ» hiện tất cả; chọn hình phụ — hoặc một vật mà chuỗi phụ thuộc chứa nó — cũng hiện nó.
  */
-import type { Scene3D } from "./scene3d-model";
+import type { Scene3D, SceneObject, Vec3 } from "./scene3d-model";
 import {
   clampStep,
   geometryStepOf,
@@ -20,6 +20,7 @@ import {
   measurementOnlyPlanes,
   objectsAt,
   stepCount,
+  toVec3,
 } from "./scene3d-model";
 import { dependencyClosure } from "./interaction-state";
 import { isSubEntity } from "./scene3d-subentities";
@@ -563,4 +564,128 @@ export function geometryStepGroups(scene: Scene3D): MucBuoc[] {
     }
   }
   return ra;
+}
+
+export interface ImplicitMidpointHostSegment {
+  readonly pointId: string;
+  readonly aId: string;
+  readonly bId: string;
+  readonly a: Vec3;
+  readonly b: Vec3;
+}
+
+/**
+ * Shared pure authority (3D + 2D): finds derived midpoint / segment-ratio points whose
+ * two endpoint vertices are both visible in the current step and NOT yet connected by any
+ * visible solid edge, polygon/section edge, segment3, or curved-solid axis.
+ */
+export function implicitMidpointHostSegmentsAt(
+  visibleObjects: readonly SceneObject[],
+): ImplicitMidpointHostSegment[] {
+  const pointById = new Map<string, SceneObject>();
+  const coordById = new Map<string, Vec3>();
+  const existingPairKeys = new Set<string>();
+  const existingSpans: Array<readonly [Vec3, Vec3]> = [];
+
+  for (const o of visibleObjects) {
+    if (o.type === "point3" && o.xyz && !isSubEntity(o.id)) {
+      pointById.set(o.id, o);
+      coordById.set(o.id, toVec3(o.xyz));
+    }
+  }
+
+  for (const o of visibleObjects) {
+    if (o.display_role === "hit_proxy") continue;
+    if (o.type === "solid" && o.vertex_ids && o.faces) {
+      for (const f of o.faces) {
+        for (let i = 0; i < f.length; i += 1) {
+          const u = o.vertex_ids[f[i]!];
+          const v = o.vertex_ids[f[(i + 1) % f.length]!];
+          if (u && v && u !== v) existingPairKeys.add(edgePairKey(u, v));
+          const pu = u ? coordById.get(u) : o.vertices?.[f[i]!] ? toVec3(o.vertices[f[i]!]!) : undefined;
+          const pv = v ? coordById.get(v) : o.vertices?.[f[(i + 1) % f.length]!] ? toVec3(o.vertices[f[(i + 1) % f.length]!]!) : undefined;
+          if (pu && pv) existingSpans.push([pu, pv]);
+        }
+      }
+    } else if (o.type === "polygon3" || o.type === "section") {
+      const vs = o.vertex_ids && o.vertex_ids.length >= 3 ? o.vertex_ids : (o.depends ?? []);
+      for (let i = 0; i < vs.length; i += 1) {
+        const u = vs[i];
+        const v = vs[(i + 1) % vs.length];
+        if (u && v && u !== v && pointById.has(u) && pointById.has(v)) {
+          existingPairKeys.add(edgePairKey(u, v));
+        }
+      }
+      const poly = o.polygon ?? o.vertices ?? [];
+      for (let i = 0; i < poly.length; i += 1) {
+        existingSpans.push([toVec3(poly[i]!), toVec3(poly[(i + 1) % poly.length]!)]);
+      }
+    } else if (o.type === "segment3") {
+      const eps = o.endpoint_ids && o.endpoint_ids.length === 2 ? o.endpoint_ids : (o.depends ?? []);
+      if (eps.length === 2 && eps[0] && eps[1] && eps[0] !== eps[1]) {
+        existingPairKeys.add(edgePairKey(eps[0], eps[1]));
+      }
+      const pa = o.point_a ?? o.endpoints?.[0];
+      const pb = o.point_b ?? o.endpoints?.[1];
+      if (pa && pb) existingSpans.push([toVec3(pa), toVec3(pb)]);
+    } else if (o.type === "curved_solid" && o.anchor && o.apex_or_top && o.curved_kind !== "ball") {
+      existingSpans.push([toVec3(o.anchor), toVec3(o.apex_or_top)]);
+    }
+  }
+
+  const pointOnSeg = (p: Vec3, a: Vec3, b: Vec3): boolean => {
+    const abx = b[0] - a[0];
+    const aby = b[1] - a[1];
+    const abz = b[2] - a[2];
+    const lenSq = abx * abx + aby * aby + abz * abz;
+    if (!(lenSq > 1e-10)) return false;
+    const t = ((p[0] - a[0]) * abx + (p[1] - a[1]) * aby + (p[2] - a[2]) * abz) / lenSq;
+    if (t < -1e-4 || t > 1 + 1e-4) return false;
+    const dx = a[0] + abx * t - p[0];
+    const dy = a[1] + aby * t - p[1];
+    const dz = a[2] + abz * t - p[2];
+    return Math.hypot(dx, dy, dz) <= 1e-3 * Math.max(1, Math.sqrt(lenSq));
+  };
+
+  const out: ImplicitMidpointHostSegment[] = [];
+  const emittedPairs = new Set<string>();
+
+  for (const pt of visibleObjects) {
+    if (pt.type !== "point3" || !pt.xyz || isSubEntity(pt.id) || pt.origin === "given" || pt.origin === "free") {
+      continue;
+    }
+    const opTag = `${pt.producer ?? ""} ${(pt.source as { instruction?: string } | undefined)?.instruction ?? ""}`.toLowerCase();
+    const textTag = `${pt.label ?? ""} ${pt.role ?? ""}`.toLowerCase();
+    const isSegmentPoint =
+      opTag.includes("midpoint")
+      || opTag.includes("construct_point.ratio")
+      || /(?:trung\s+điểm|điểm\s+chia)/u.test(textTag);
+    if (!isSegmentPoint) continue;
+
+    const depPts = (pt.depends ?? []).filter((id) => pointById.has(id));
+    if (depPts.length !== 2 || depPts[0] === depPts[1]) continue;
+    const [aId, bId] = depPts as [string, string];
+    const pairKey = edgePairKey(aId, bId);
+    if (existingPairKeys.has(pairKey) || emittedPairs.has(pairKey)) continue;
+
+    const a = coordById.get(aId)!;
+    const b = coordById.get(bId)!;
+    const p = toVec3(pt.xyz);
+    const abx = b[0] - a[0];
+    const aby = b[1] - a[1];
+    const abz = b[2] - a[2];
+    const lenSq = abx * abx + aby * aby + abz * abz;
+    if (!(lenSq > 1e-10)) continue;
+    const t = ((p[0] - a[0]) * abx + (p[1] - a[1]) * aby + (p[2] - a[2]) * abz) / lenSq;
+    if (!(t > 1e-3 && t < 1 - 1e-3) || !pointOnSeg(p, a, b)) continue;
+
+    if (existingSpans.some(([sa, sb]) => pointOnSeg(a, sa, sb) && pointOnSeg(b, sa, sb))) {
+      continue;
+    }
+
+    emittedPairs.add(pairKey);
+    out.push({ pointId: pt.id, aId, bId, a, b });
+  }
+
+  return out;
 }

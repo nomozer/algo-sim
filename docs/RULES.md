@@ -50,7 +50,7 @@ Không tạo thêm subsystem, layer bọc trung gian hay bảng cấu hình trù
 3. Cập nhật trực tiếp tại chỗ (**Update in Place · Single Source of Truth**): [`CURRENT_STATE.md`](CURRENT_STATE.md) giữ tóm tắt chuyển giao hiện hành (không tạo `CURRENT_STATE_V2.md` hay bản sao theo ngày), còn số liệu/hợp đồng chi tiết cập nhật thẳng tại `architecture/`, `development/`, `reference/`, `evaluation/`, `frontend/`, `deployment/`, `OPEN_ISSUES.md`, `../CHANGELOG.md`.
 4. Không tạo `REPORT.md`, `HANDOFF.md`, `run.json` hay thư mục `runs/` mới cho công việc thường ngày; bằng chứng kỹ thuật thô đặt dưới `<storage_root>`.
 5. Xóa bỏ tài liệu/nội dung cũ ngay khi đã hợp nhất xong vào nguồn chuẩn (không tạo thư mục `archive/` mới) và bảo toàn bằng chứng nghiên cứu còn hiệu lực (**Evidence Preservation**).
-6. Chạy `audit_docs_information_architecture.py`, hygiene tests và `check_publication_safety.py`.
+6. Chạy `audit_docs_information_architecture.py` (gồm `audit_docs_hygiene` chặn `.pyc` lạc, thư mục rỗng, thư mục con mới dưới `runs/`, blob > 1 MiB hay `REPORT*`/`HANDOFF*`/`run.json`/`BROWSER_EVIDENCE.json` phát sinh mới), hygiene tests và `check_publication_safety.py`.
 7. Báo cáo kết quả trực tiếp trong hội thoại.
 
 ### 4.2. Graphify Code Intelligence (Thay thế chỉ mục thủ công)

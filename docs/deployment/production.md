@@ -4,13 +4,13 @@
 
 ## 1. Current Deployment Status
 
-- **Frontend Production (`https://hoclieu.tech`):** `FRONTEND_PRODUCTION_VERIFIED = YES` (Vercel serves SPA static bundle with `build-provenance.json`, `must-revalidate` on `/index.html` and provenance, `immutable` on hashed chunks, SPA rewrites excluding `/api/*` and `/assets/*`, and full security headers).
+- **Frontend Production (`https://hoclieu.tech`):** The C173 record covers the Vercel static bundle, build provenance and static-cache rules. C174 has a local build and a local browser runtime. The production frontend-to-backend connection remains pending.
 - **Backend & PostgreSQL Production:** `BACKEND_DEPLOYMENT_PENDING = true`, `PRODUCTION_DEPLOYMENT_VERIFIED = NO`. No production backend VPS, managed PostgreSQL instance, TLS API subdomain (`api.hoclieu.tech`), or Nginx reverse proxy has been cut over yet.
 
 ## 2. Deployment Architecture Boundary
 
 - **Frontend (`frontend/vercel.json`):** Vercel Root Directory = `frontend`, Build = `npm run build` (`tsc -b && vite build`), Output = `dist`. Never store backend secrets in `VITE_*` variables.
-- **Backend (`backend/Dockerfile`):** Runs as non-root user `app` (`DEV_RELOAD=0`, `ALGOSIM_STARTUP_MODE=1`), single Uvicorn worker (`--host 0.0.0.0 --port 8000` bound to `127.0.0.1` behind Nginx), executing `migration_preflight.py --startup && alembic upgrade head`.
+- **Backend (`backend/Dockerfile`):** Runs one non-root Uvicorn worker with `DEV_RELOAD=0` and `ALGOSIM_STARTUP_MODE=1`. It runs `migration_preflight.py --startup` and `alembic upgrade head` before listening on port 8000. The VPS must bind the host port to loopback for Nginx. The checked-in Compose file uses development credentials, an application source bind mount and a public host port. `docker compose --env-file backend/.env.example config --quiet` parsed that development configuration during C174 qualification.
 - **Linux Native SLM Requirement:** Windows bundles use `llama-server.exe`; Linux VPS production requires extracting the verified Ubuntu runtime (`llama-b12470-bin-ubuntu-x64.tar.gz`) directly inside the target Linux image so ELF `.so` symlinks are preserved cleanly.
 
 ## 3. Remaining Prerequisites Before Production Backend Cutover
@@ -18,4 +18,12 @@
 1. Complete Owner Live Acceptance on `http://localhost:3000`.
 2. Authorize pushing pending finalization/CI fixes to `main` and confirm green GitHub Actions CI run.
 3. Run Docker Linux `4c/4G` Gate E once Docker daemon (`com.docker.service`) is available with Administrator privilege.
-4. Provision target VPS (Ubuntu 22.04/24.04, Nginx TLS, PostgreSQL 16 backup/restore drill, DNS `api.hoclieu.tech`, CORS & HTTPS cookie smoke check).
+4. Provision the VPS, managed PostgreSQL 16 and DNS for `api.hoclieu.tech`. Stage the backend image by recorded Git SHA and image digest. The [Model 1 Dockerfile](../../backend/Dockerfile.model1) checks the Linux runtime archive and takes the model from a read-only mount.
+5. Stage `ALGOSIM_ENV=production`, the managed `DATABASE_URL`, the HTTPS public app URL, the trusted proxy addresses and the release model flags using the backend's secret store. Keep the backend diagnostics and API docs disabled. Confirm the memory and CPU limits, restricted logs, rotation, and health checks on the staged service. [Configuration reference](../reference/configuration.md)
+6. Route browser `/api/*` requests through the production frontend origin. The Vite proxy supplies that path locally. The Vercel configuration currently excludes `/api/*` from the SPA rewrite and has no upstream mapping. Verify an approved upstream mapping in staging with `/api/health`, session cookies, a role-gated request and a local Model 1 analysis.
+
+## 4. Staging Checks and Rollback
+
+- Run `nginx -t` against the staged configuration. The TLS proxy must preserve the `/api/` path and forward the original scheme. Verify health from the reverse proxy and the frontend origin. The backend health payload should show `dbConnected=true`, `db=postgresql`, `localSlmReady=true` and `routeMode=local-only-scoped`.
+- Take a PostgreSQL backup and rehearse restoration to a separate database before applying migrations. Record the migration head, image digest and previous frontend deployment ID. Verify `alembic current` after startup and run a saved-scene reopen and share flow. [Backup and restore procedure](../reference/configuration.md)
+- If post-cutover checks fail, pause writes and route traffic to the previous verified deployment if its schema is compatible. For an incompatible migration, restore the verified backup to a separate database and confirm the previous backend against it before redirecting traffic. Confirm the restored deployment's health and session flow before reopening writes.

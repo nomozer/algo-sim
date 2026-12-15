@@ -458,3 +458,49 @@ def test_fi_16_dirty_user_file_staged_rejected():
     mock_staged = ["docs/RULES.md", "frontend/public/favicon.svg"]
     is_forbidden_staged = any("favicon" in f for f in mock_staged)
     assert is_forbidden_staged is True
+
+
+def test_docs_hygiene_guard_passes_and_rejects_injected_bloat():
+    """Verify `audit_docs_hygiene` passes on clean docs/ and catches stray .pyc, empty dirs, run subdirs, and report/blob additions."""
+    import shutil
+
+    res = A.audit_docs_hygiene(REPO)
+    assert res["valid"] is True, res
+
+    stray_pyc = REPO / "docs" / "__pycache__" / "_temp_stray.pyc"
+    empty_dir = REPO / "docs" / "_temp_empty_hygiene_dir"
+    stray_run_dir = REPO / "docs" / "evaluation" / "geometry" / "runs" / "_temp_stray_run_hygiene"
+    stray_report = REPO / "docs" / "development" / "REPORT_STRAY_HYGIENE.md"
+    stray_browser_ev = REPO / "docs" / "development" / "BROWSER_EVIDENCE.json"
+    try:
+        stray_pyc.parent.mkdir(parents=True, exist_ok=True)
+        stray_pyc.write_bytes(b"\x00\x00")
+        assert stray_pyc.relative_to(REPO).as_posix() in A.audit_docs_hygiene(REPO)["unexpected_pyc"]
+        stray_pyc.unlink()
+        stray_pyc.parent.rmdir()
+
+        empty_dir.mkdir(parents=True, exist_ok=True)
+        assert empty_dir.relative_to(REPO).as_posix() in A.audit_docs_hygiene(REPO)["unexpected_empty_dirs"]
+        empty_dir.rmdir()
+
+        (stray_run_dir / "nested").mkdir(parents=True, exist_ok=True)
+        (stray_run_dir / "nested" / "note.txt").write_text("temp", encoding="utf-8")
+        assert "_temp_stray_run_hygiene" in A.audit_docs_hygiene(REPO)["unexpected_run_dirs"]
+        shutil.rmtree(stray_run_dir)
+
+        stray_report.write_text("# temp report\n", encoding="utf-8")
+        assert stray_report.relative_to(REPO).as_posix() in A.audit_docs_hygiene(REPO)["unexpected_report_artifacts"]
+        stray_report.unlink()
+
+        stray_browser_ev.write_text("{}", encoding="utf-8")
+        bad = A.audit_docs_hygiene(REPO)
+        assert bad["valid"] is False
+        assert stray_browser_ev.relative_to(REPO).as_posix() in bad["unexpected_report_artifacts"]
+    finally:
+        for p in (stray_pyc, stray_report, stray_browser_ev):
+            if p.exists():
+                p.unlink()
+        for d in (stray_pyc.parent, empty_dir, stray_run_dir):
+            if d.exists():
+                shutil.rmtree(d)
+

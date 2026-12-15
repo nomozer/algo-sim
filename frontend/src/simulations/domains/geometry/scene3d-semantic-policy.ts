@@ -75,7 +75,7 @@ import {
   resolveVisibleEqualSegmentMarks,
 } from "./scene3d-annotations";
 export { isCoplanarOrRedundantRightAngleMarker, resolveVisibleEqualSegmentMarks };
-import { auxiliaryHiddenAt, auxiliaryObjects, measurementOnlyLines, ungroundedFreePointIdsAt } from "./scene3d-auxiliary";
+import { auxiliaryHiddenAt, auxiliaryObjects, implicitMidpointHostSegmentsAt, measurementOnlyLines, ungroundedFreePointIdsAt } from "./scene3d-auxiliary";
 export { ungroundedFreePointIdsAt };
 import { diemTaiDinhThietDien, entitiesPresentAt, isSubEntity, laDiemPhuDungMatPhang, parentSolidOf, sectionDetails, withSubEntities } from "./scene3d-subentities";
 import { maTranKhung } from "./scene3d-chart";
@@ -5727,7 +5727,8 @@ function buildReferenceSegmentNode(
     | "CURVED_RADIUS_REFERENCE"
     | "QUANTITY_SPAN_REFERENCE"
     | "COPLANAR_INTERSECTION_GUIDE"
-    | "CARRIER_EXTENSION_GUIDE",
+    | "CARRIER_EXTENSION_GUIDE"
+    | "MIDPOINT_HOST_REFERENCE",
   aVec: Vec3,
   bVec: Vec3,
   dashSize: number,
@@ -6034,6 +6035,23 @@ export function buildContractReferenceGroup(
       ),
     );
     existingSpans.push([p1, p2]);
+  }
+
+  for (const mh of implicitMidpointHostSegmentsAt(visibleObjects)) {
+    if (isCovered(mh.a, mh.b)) continue;
+    refRoot.add(
+      buildReferenceSegmentNode(
+        `midpoint_host:${mh.pointId}`,
+        mh.pointId,
+        "MIDPOINT_HOST_REFERENCE",
+        mh.a,
+        mh.b,
+        dashSize,
+        true,
+        S.colors.line,
+      ),
+    );
+    existingSpans.push([mh.a, mh.b]);
   }
 
   // ── Certified Coplanar Intersection Guides & Carrier Extensions (V9.4.15) ───────────

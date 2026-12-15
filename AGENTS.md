@@ -52,7 +52,7 @@
   3. Cập nhật trực tiếp tại chỗ (**Update in Place · Single Source of Truth**) vào tài liệu chuẩn tắc đang quản lý chủ đề (`docs/CURRENT_STATE.md`, `architecture/`, `development/`, `reference/`, `evaluation/`, `deployment/`, `frontend/`, `OPEN_ISSUES.md`, `CHANGELOG.md`).
   4. Chỉ tạo tài liệu mới khi chưa có chủ sở hữu phù hợp; tuyệt đối không tạo báo cáo `runs/`, `REPORT.md`, `HANDOFF.md`, `CURRENT_STATE_V2.md`, `run.json` hay ADR cho công việc thường ngày.
   5. Hợp nhất hoặc xóa bỏ nội dung/tài liệu bị thay thế khi không cần bảo toàn lịch sử (không tạo thêm `archive/` mới).
-  6. Kiểm tra liên kết, `check_publication_safety.py`, `audit_docs_information_architecture.py` và các guard liên quan.
+  6. Kiểm tra liên kết, `check_publication_safety.py`, `audit_docs_information_architecture.py` (kể cả `audit_docs_hygiene` cấm `.pyc` lạc, thư mục rỗng, thư mục mới dưới `runs/`, blob > 1 MiB hoặc `REPORT*`/`HANDOFF*`/`run.json`/`BROWSER_EVIDENCE.json` ngoài allowlist) và các guard liên quan.
   7. Báo cáo kết quả nhiệm vụ thông thường trực tiếp trong hội thoại.
 - **Tái sử dụng kiểm thử & harness:** Bổ sung regression test vào suite miền sẵn có (không tạo suite theo tên task/session); không làm yếu assertion hay gộp test làm mất ranh giới nghiên cứu `H-1`; harness dùng chung đặt tại `backend/scripts/`.
 - **Đối soát coverage khi dọn tài liệu:** Kiểm tra cả test phát hiện fixture qua glob hoặc manifest. So sánh test ID được thu thập trước và sau khi dọn, giữ corpus còn hiệu lực qua tham chiếu bất biến khi phù hợp.

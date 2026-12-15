@@ -274,4 +274,69 @@ def test_local_parser_benchmark_corpora_zero_ai_zero_wrong_served(monkeypatch: p
                     assert route_out.status == "REFUSED", f"{fname}:{cid} must not be wrongly served"
 
 
+def test_equal_edge_tetrahedron_sphere_of_and_compound_base_center_paraphrases(monkeypatch: pytest.MonkeyPatch):
+    """Verify general Vietnamese phrasing closure for:
+    1) tetrahedron with 'có mọi cạnh đều bằng <expr>' / 'có tất cả các cạnh bằng <expr>',
+    2) circumsphere/insphere questions phrased with 'ngoại tiếp của' / 'nội tiếp của',
+    3) compound & standalone 'Xác định tâm <P> của đáy <BASE> (và tính ...)' without weakening negative refusals."""
+    from app.ai.local_geometry_parser import clear_local_geometry_parser_cache
+
+    clear_local_geometry_parser_cache()
+    monkeypatch.setenv("AXO_SIMULATION_FIRST_MODE", "off")
+
+    for text, expected_ans in (
+        (
+            "Xét tứ diện đều G.HIJ có mọi cạnh đều bằng 4a. Hãy tìm bán kính mặt cầu ngoại tiếp của tứ diện G.HIJ.",
+            "a√6",
+        ),
+        (
+            "Cho tứ diện G.HIJ có mọi cạnh đều bằng 4a. Tính bán kính mặt cầu ngoại tiếp của tứ diện G.HIJ.",
+            "a√6",
+        ),
+        (
+            "Cho tứ diện G.HIJ có tất cả các cạnh bằng 4a. Tính bán kính mặt cầu ngoại tiếp của tứ diện G.HIJ.",
+            "a√6",
+        ),
+        (
+            "Cho hình lập phương M1N1P1Q1.M2N2P2Q2 có cạnh bằng 6a. Tính bán kính mặt cầu nội tiếp của hình lập phương M1N1P1Q1.M2N2P2Q2.",
+            "3a",
+        ),
+        (
+            "Cho hình chóp tứ giác đều E.FGHK có cạnh đáy bằng 6a và chiều cao bằng 4a. Xác định tâm I của đáy FGHK và tính thể tích khối chóp E.FGHK.",
+            "48a³",
+        ),
+        (
+            "Cho hình chóp E.FGHK có đáy FGHK là hình chữ nhật, FG = 3a, FK = 4a, cạnh bên EF vuông góc với mặt phẳng đáy và EF = 5a. Xác định tâm I của đáy FGHK và tính thể tích khối chóp E.FGHK.",
+            "20a³",
+        ),
+    ):
+        clear_local_geometry_parser_cache()
+        parsed = parse_geometry_problem_locally(text, use_cache=False)
+        assert parsed.status == LOCAL_PARSE_COMPLETE, f"{text!r} -> {parsed.status} {parsed.reason_code}"
+        out = run_typed_fact_next_v2_route(parsed.payload)
+        assert out.status == "SERVED", f"{text!r} -> {out.status} {getattr(out, 'code', None)}"
+        assert expected_ans in set(out.answers.values()), f"{text!r} answers={out.answers}"
+
+    # Standalone center determination of a centrally symmetric base succeeds as pure construction
+    standalone = parse_geometry_problem_locally(
+        "Cho hình chóp E.FGHK có đáy FGHK là hình chữ nhật, FG = 3a, FK = 4a, EF vuông góc với đáy và EF = 5a. Xác định tâm I của đáy FGHK.",
+        use_cache=False,
+    )
+    assert standalone.status == LOCAL_PARSE_COMPLETE
+    assert run_typed_fact_next_v2_route(standalone.payload).status == "SERVED"
+
+    # Negative counterexamples remain strictly REFUSED / fail-closed
+    for neg_text in (
+        "Cho hình chóp E.FGHK có đáy FGHK là hình thang vuông tại F và G (FG = 2a, GH = 4a, FK = 2a), EF vuông góc với đáy và EF = 3a. Xác định tâm I của đáy FGHK và tính thể tích khối chóp E.FGHK.",
+        "Cho tứ diện đều G.HIJ có mọi cạnh đều bằng 4a. Tính một nửa bán kính mặt cầu ngoại tiếp của tứ diện G.HIJ.",
+    ):
+        clear_local_geometry_parser_cache()
+        neg_parsed = parse_geometry_problem_locally(neg_text, use_cache=False)
+        if neg_parsed.payload is not None:
+            assert run_typed_fact_next_v2_route(neg_parsed.payload).status == "REFUSED"
+        else:
+            assert neg_parsed.status != LOCAL_PARSE_COMPLETE
+
+
+
 

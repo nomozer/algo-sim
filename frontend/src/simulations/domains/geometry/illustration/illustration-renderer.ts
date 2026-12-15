@@ -1,4 +1,10 @@
-import { auxiliaryHiddenAt, auxiliaryObjects, measurementOnlyLines, ungroundedFreePointIdsAt } from "../scene3d-auxiliary";
+import {
+  auxiliaryHiddenAt,
+  auxiliaryObjects,
+  implicitMidpointHostSegmentsAt,
+  measurementOnlyLines,
+  ungroundedFreePointIdsAt,
+} from "../scene3d-auxiliary";
 import {
   DEFAULT_ANNOTATION_VIEW,
   annotationsAt,
@@ -12,12 +18,14 @@ import {
   altitudeConstructionsAt,
   angleArcPoints,
   angleConstructionsAt,
+  type AngleConstructionShown,
 } from "../scene3d-angle-construction";
 import { veKhongGian } from "../scene3d-chart";
 import {
   doanDuongThang,
   diemNeoDuongThang,
   hopLeScene3D,
+  isObjectActiveAtStepByContract,
   measurementOnlyPlanes,
   objectsAt,
   toNumber,
@@ -424,6 +432,372 @@ function samePlaneSignature(
   return Math.abs(dot3(sub3(pa, pb), na)) < 1e-3;
 }
 
+function isPlaneRetiredOrSolidDuplicate(
+  scene: Scene3D,
+  pl: SceneObject,
+  step: number,
+): boolean {
+  if (pl.type !== "plane3") return false;
+  if (pl.surface_role === "AUXILIARY_PLANE") {
+    return isObjectActiveAtStepByContract(scene, pl, step) === false;
+  }
+  if (
+    pl.coincides_with_solid_face === true
+    || pl.visual_role === "solid_face_plane"
+    || pl.surface_role === "SOLID_FACE"
+  ) {
+    return true;
+  }
+  const lc = pl.visibility_lifecycle as
+    | {
+        hide_after_step?: number | null;
+        reappear_steps?: number[];
+        lifecycle_reason?: string;
+      }
+    | undefined;
+  if (lc?.lifecycle_reason === "retired_after_solid_face_reference") {
+    return true;
+  }
+  if (isObjectActiveAtStepByContract(scene, pl, step) === false) {
+    return true;
+  }
+  const reappear = new Set((lc?.reappear_steps ?? []).map((x) => Number(x)));
+  const ha = lc?.hide_after_step;
+  if (typeof ha === "number" && ha >= 0 && step > ha && !reappear.has(step)) {
+    return true;
+  }
+  if (!reappear.has(step)) {
+    for (const fst of scene.formation?.steps ?? []) {
+      const si = typeof fst.step_index === "number" ? fst.step_index : -1;
+      if (si <= step && (fst.retired_ids ?? []).includes(pl.id)) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+function buildBoundedCuttingSheetPoly(
+  pl: SceneObject,
+  visibleObjects: readonly SceneObject[],
+  quat: Quat4,
+  solidVerts3: readonly Vec3[],
+  coreCenter3: Vec3,
+  coreRadius3: number,
+  basisDir: Vec3,
+  byId: ReadonlyMap<string, SceneObject>,
+): Vec3[] | null {
+  if (Array.isArray(pl.polygon) && pl.polygon.length >= 3) {
+    const pts = pl.polygon.map((v) => safeVec3(v, quat)).filter((x): x is Vec3 => Boolean(x));
+    if (pts.length >= 3) return pts;
+  }
+  const depPts: Vec3[] = [];
+  const seenKeys = new Set<string>();
+  const visSet = new Set(visibleObjects.map((x) => x.id));
+  for (const depId of pl.depends ?? []) {
+    if (!visSet.has(depId)) continue;
+    const depObj = byId.get(depId);
+    if (!depObj || depObj.type !== "point3" || !depObj.xyz) continue;
+    const p3 = safeVec3(depObj.xyz, quat);
+    if (!p3) continue;
+    const key = p3.map((c) => c.toFixed(4)).join("|");
+    if (!seenKeys.has(key)) {
+      seenKeys.add(key);
+      depPts.push(p3);
+    }
+  }
+  if (depPts.length >= 3) {
+    const p0 = depPts[0]!;
+    const p1 = depPts[1]!;
+    const rawN = pl.normal ? safeVec3(pl.normal, quat) : cross3(sub3(p1, p0), sub3(depPts[2]!, p0));
+    const nLen = rawN ? len3(rawN) : 0;
+    if (rawN && nLen > 1e-6) {
+      const n = norm3(rawN);
+      const areaCheck = depPts.slice(2).some((pk) => len3(cross3(sub3(p1, p0), sub3(pk, p0))) > 1e-5);
+      if (areaCheck) {
+        const [uAxis, vAxis] = orthonormalTangentBasis(n);
+        const cx = depPts.reduce((s, p) => s + p[0], 0) / depPts.length;
+        const cy = depPts.reduce((s, p) => s + p[1], 0) / depPts.length;
+        const cz = depPts.reduce((s, p) => s + p[2], 0) / depPts.length;
+        const center: Vec3 = [cx, cy, cz];
+        const sorted = [...depPts].sort((a, b) => {
+          const da = sub3(a, center);
+          const db = sub3(b, center);
+          return Math.atan2(dot3(da, vAxis), dot3(da, uAxis)) - Math.atan2(dot3(db, vAxis), dot3(db, uAxis));
+        });
+        return sorted;
+      }
+    }
+  }
+  const clipped = computeClippedPlaneQuad(
+    pl,
+    visibleObjects,
+    quat,
+    solidVerts3,
+    coreCenter3,
+    coreRadius3,
+    basisDir,
+    false,
+  );
+  return clipped.show && clipped.poly.length >= 3 ? clipped.poly : null;
+}
+
+function resolveLinearEndpointsWorld(
+  obj: SceneObject,
+  byId: ReadonlyMap<string, SceneObject>,
+): readonly [Vec3, Vec3] | null {
+  if (obj.type === "segment3") {
+    const pa = obj.point_a ?? obj.endpoints?.[0];
+    const pb = obj.point_b ?? obj.endpoints?.[1];
+    if (pa && pb) return [toVec3(pa), toVec3(pb)];
+    const pts = (obj.endpoint_ids ?? obj.depends ?? [])
+      .map((id) => byId.get(id))
+      .filter((x): x is SceneObject => Boolean(x && x.type === "point3" && x.xyz));
+    if (pts.length >= 2) return [toVec3(pts[0]!.xyz!), toVec3(pts[1]!.xyz!)];
+    return null;
+  }
+  if (obj.type === "line3") {
+    if (obj.point && obj.direction) {
+      const p0 = toVec3(obj.point);
+      const d = toVec3(obj.direction);
+      if (len3(d) > 1e-8) return [p0, add3(p0, d)];
+    }
+    const pts = (obj.endpoint_ids ?? obj.depends ?? [])
+      .map((id) => byId.get(id))
+      .filter((x): x is SceneObject => Boolean(x && x.type === "point3" && x.xyz));
+    if (pts.length >= 2) return [toVec3(pts[0]!.xyz!), toVec3(pts[1]!.xyz!)];
+  }
+  return null;
+}
+
+function pointOnWorldLine(p: Vec3, a: Vec3, b: Vec3): boolean {
+  const ab = sub3(b, a);
+  const lenAb = len3(ab);
+  if (!(lenAb > 1e-7)) return false;
+  return len3(cross3(sub3(p, a), ab)) <= 1e-4 * Math.max(1, lenAb) * Math.max(1, len3(sub3(p, a)));
+}
+
+function planePointAndNormalWorld(
+  plObj: SceneObject,
+): { readonly p0: Vec3; readonly n: Vec3 } | null {
+  if (plObj.point && plObj.normal) {
+    const n = toVec3(plObj.normal);
+    const l = len3(n);
+    if (l > 1e-8) return { p0: toVec3(plObj.point), n: norm3(n) };
+  }
+  const verts = plObj.polygon ?? plObj.vertices ?? [];
+  if (verts.length >= 3) {
+    const v0 = toVec3(verts[0]!);
+    const v1 = toVec3(verts[1]!);
+    const v2 = toVec3(verts[2]!);
+    const n = cross3(sub3(v1, v0), sub3(v2, v0));
+    if (len3(n) > 1e-8) return { p0: v0, n: norm3(n) };
+  }
+  return null;
+}
+
+function supplementalWitnessAnglesAt(
+  scene: Scene3D,
+  step: number,
+  rawVisible: readonly SceneObject[],
+  presentIds: ReadonlySet<string>,
+  byId: ReadonlyMap<string, SceneObject>,
+  existingAngles: readonly AngleConstructionShown[],
+  targetAngleIds: ReadonlySet<string>,
+): AngleConstructionShown[] {
+  const out: AngleConstructionShown[] = [];
+  const coveredVertices = new Set<string>(
+    existingAngles.map((a) => a.vertex.map((c) => c.toFixed(4)).join("|")),
+  );
+  const pushCandidate = (
+    id: string,
+    relation: AngleConstructionShown["relation"],
+    v: Vec3,
+    armA: Vec3,
+    armB: Vec3,
+    acuteOnly: boolean,
+  ) => {
+    const d0 = sub3(armA, v);
+    let d1 = sub3(armB, v);
+    const l0 = len3(d0);
+    const l1 = len3(d1);
+    if (!(l0 > 1e-5 && l1 > 1e-5)) return;
+    let cosT = dot3(d0, d1) / (l0 * l1);
+    let bEnd = armB;
+    if (acuteOnly && cosT < -1e-6) {
+      d1 = scale3(d1, -1);
+      bEnd = add3(v, d1);
+      cosT = -cosT;
+    }
+    if (Math.abs(cosT) > 0.996 || Math.abs(cosT) < 0.025) return;
+    const vk = v.map((c) => c.toFixed(4)).join("|");
+    if (coveredVertices.has(vk)) return;
+    coveredVertices.add(vk);
+    out.push({ id, relation, vertex: v, arms: [armA, bEnd], rightAngles: [] });
+  };
+
+  // 1) Explicit structural witness metadata on formation steps up to `step`
+  const fSteps = scene.formation?.steps ?? [];
+  for (let i = fSteps.length - 1; i >= 0; i -= 1) {
+    const fst = fSteps[i];
+    if (!fst) continue;
+    const sIdx = typeof fst.step_index === "number" ? fst.step_index : i;
+    if (sIdx > step) continue;
+    const meta = fst.angle_witness_meta;
+    if (!meta || meta.arc_expected === false) continue;
+    const vId = meta.vertex_id ?? meta.apex_id ?? meta.foot_id;
+    if (!vId || !presentIds.has(vId)) continue;
+    const vPt = byId.get(vId);
+    if (!vPt?.xyz) continue;
+
+    const resolveTip = (rayId: string | undefined, tipId: string | undefined): Vec3 | null => {
+      if (tipId && presentIds.has(tipId)) {
+        const tp = byId.get(tipId);
+        if (tp?.xyz) return toVec3(tp.xyz);
+      }
+      if (rayId && presentIds.has(rayId)) {
+        const ro = byId.get(rayId);
+        if (ro) {
+          const eps = ro.endpoint_ids ?? ro.depends ?? [];
+          if (eps.length >= 2 && (eps[0] === vId || eps[1] === vId)) {
+            const otherId = eps[0] === vId ? eps[1] : eps[0];
+            if (otherId && presentIds.has(otherId)) {
+              const op = byId.get(otherId);
+              if (op?.xyz) return toVec3(op.xyz);
+            }
+          }
+        }
+      }
+      return null;
+    };
+
+    const a0 = resolveTip(meta.ray1_id, meta.tip1_id);
+    const a1 = resolveTip(meta.ray2_id, meta.tip2_id);
+    if (!a0 || !a1) continue;
+    const gk = String(meta.goal_kind ?? "");
+    const rel: AngleConstructionShown["relation"] =
+      gk === "angle_line_plane"
+        ? "line_plane"
+        : gk === "dihedral_angle" || gk === "angle_plane_plane"
+          ? "plane_plane"
+          : "line_line";
+    pushCandidate(
+      meta.goal_id ?? `angle_meta:${sIdx}`,
+      rel,
+      toVec3(vPt.xyz),
+      a0,
+      a1,
+      rel !== "plane_plane" && !meta.is_obtuse,
+    );
+  }
+
+  // 2) Active target angle quantities on dynamic planner scenes (`annotation.kind === "angle"`)
+  const qtyStepMap = new Map<string, number>();
+  for (let i = 0; i < fSteps.length; i += 1) {
+    const fst = fSteps[i];
+    if (!fst) continue;
+    const sIdx = typeof fst.step_index === "number" ? fst.step_index : i;
+    for (const rid of [...(fst.readout_ids ?? []), ...(fst.created_ids ?? [])]) {
+      if (rid && !qtyStepMap.has(rid)) qtyStepMap.set(rid, sIdx);
+    }
+  }
+  for (const ev of scene.events ?? []) {
+    if (ev.object && (ev.semantic_kind === "FINAL_RESULT" || ev.action === "MEASURE" || ev.action === "READOUT") && !qtyStepMap.has(ev.object)) {
+      qtyStepMap.set(ev.object, ev.step_index);
+    }
+  }
+
+  for (const q of scene.objects) {
+    if (q.type !== "quantity" || q.value === "0") continue;
+    if (!targetAngleIds.has(q.id) && q.annotation?.kind !== "angle") continue;
+    const qStep = qtyStepMap.get(q.id);
+    if (qStep !== undefined && qStep > step) continue;
+    const isAngleLike =
+      q.annotation?.kind === "angle"
+      || /cos|sin|tan|góc/iu.test(`${q.notation ?? ""} ${q.label ?? ""} ${q.role ?? ""}`);
+    if (!isAngleLike) continue;
+
+    const depIds = [...new Set([...(q.depends ?? []), ...(q.annotation?.subject_ids ?? [])])];
+    const depObjs = depIds.map((id) => byId.get(id)).filter((x): x is SceneObject => Boolean(x));
+
+    // 2A. Line-plane angle witness (vertex = l ∩ P, projection foot H ∈ P with V-H ⟂ H-vertex)
+    const onePlane = depObjs.find((d) => (d.type === "plane3" || d.type === "polygon3") && presentIds.has(d.id));
+    const oneLine = depObjs.find((d) => {
+      if ((d.type !== "line3" && d.type !== "segment3") || !presentIds.has(d.id)) return false;
+      if (!onePlane) return true;
+      const pl = planePointAndNormalWorld(onePlane);
+      const lin = resolveLinearEndpointsWorld(d, byId);
+      if (!pl || !lin) return false;
+      const dir = sub3(lin[1], lin[0]);
+      const dLen = len3(dir);
+      // Skip the perpendicular altitude itself when searching for the inclined studied line
+      return dLen > 1e-7 && Math.abs(dot3(dir, pl.n)) / dLen < 0.999;
+    });
+
+    if (oneLine && onePlane) {
+      const pl = planePointAndNormalWorld(onePlane);
+      const lin = resolveLinearEndpointsWorld(oneLine, byId);
+      if (pl && lin) {
+        const interPt = rawVisible.find((p) => {
+          if (p.type !== "point3" || !p.xyz) return false;
+          const pv = toVec3(p.xyz);
+          return pointOnWorldLine(pv, lin[0], lin[1]) && Math.abs(dot3(sub3(pv, pl.p0), pl.n)) <= 1e-3;
+        });
+        if (interPt?.xyz) {
+          const vPos = toVec3(interPt.xyz);
+          for (const seg of rawVisible) {
+            if (seg.type !== "segment3") continue;
+            const eps = seg.endpoint_ids ?? seg.depends ?? [];
+            if (eps.length < 2 || (eps[0] !== interPt.id && eps[1] !== interPt.id)) continue;
+            const footId = eps[0] === interPt.id ? eps[1] : eps[0];
+            if (!footId || !presentIds.has(footId)) continue;
+            const footPt = byId.get(footId);
+            if (!footPt?.xyz) continue;
+            const fPos = toVec3(footPt.xyz);
+            if (Math.abs(dot3(sub3(fPos, pl.p0), pl.n)) > 1e-3 || len3(sub3(vPos, fPos)) < 1e-5) continue;
+            const topPt = rawVisible.find((cand) => {
+              if (cand.type !== "point3" || !cand.xyz || cand.id === interPt.id || cand.id === footId) return false;
+              const tPos = toVec3(cand.xyz);
+              if (!pointOnWorldLine(tPos, lin[0], lin[1])) return false;
+              const tf = sub3(tPos, fPos);
+              const vf = sub3(vPos, fPos);
+              const ltf = len3(tf);
+              const lvf = len3(vf);
+              return ltf > 1e-5 && lvf > 1e-5 && Math.abs(dot3(tf, vf)) <= 1e-3 * ltf * lvf;
+            });
+            if (topPt?.xyz) {
+              pushCandidate(`qty_lp:${q.id}`, "line_plane", vPos, toVec3(topPt.xyz), fPos, true);
+              break;
+            }
+          }
+        }
+      }
+    }
+
+    // 2B. Two intersecting lines
+    const twoLines = depObjs.filter((d) => (d.type === "line3" || d.type === "segment3") && presentIds.has(d.id));
+    if (twoLines.length === 2) {
+      const l0 = resolveLinearEndpointsWorld(twoLines[0]!, byId);
+      const l1 = resolveLinearEndpointsWorld(twoLines[1]!, byId);
+      if (l0 && l1) {
+        const vPt = rawVisible.find((p) => {
+          if (p.type !== "point3" || !p.xyz) return false;
+          const pv = toVec3(p.xyz);
+          return pointOnWorldLine(pv, l0[0], l0[1]) && pointOnWorldLine(pv, l1[0], l1[1]);
+        });
+        if (vPt?.xyz) {
+          const vw = toVec3(vPt.xyz);
+          const pickTip = (ep: readonly [Vec3, Vec3]): Vec3 =>
+            len3(sub3(ep[1], vw)) >= len3(sub3(ep[0], vw)) ? ep[1] : ep[0];
+          pushCandidate(`qty_ll:${q.id}`, "line_line", vw, pickTip(l0), pickTip(l1), true);
+        }
+      }
+    }
+  }
+
+  return out;
+}
+
 function emptyFailResult(
   reason: IllustrationRejectReason,
   corePointCount = 0,
@@ -585,13 +959,28 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
     if (!veTrenKhung(o)) {
       return false;
     }
-    if (o.is_unused_auxiliary) return false;
+    if (o.is_unused_auxiliary) {
+      const keepExplicitPointWitness =
+        o.type === "point3"
+        && Boolean(o.notation)
+        && !hiddenAux.has(o.id)
+        && (isObjectActiveAtStepByContract(scene, o, step) === true || o.visual_role === "goal_witness");
+      if (!keepExplicitPointWitness) return false;
+    }
     if (o.type === "vector3") return false;
     if (hiddenAux.has(o.id)) {
       if ((o.display_group ?? []).includes("sphere_foundation_ref")) {
         return true;
       }
-      if (o.type === "plane3" && ((o.display_group ?? []).includes("target") || goalDepIds.has(o.id) || o.surface_role === "AUXILIARY_PLANE")) {
+      if (
+        o.type === "plane3"
+        && !isPlaneRetiredOrSolidDuplicate(scene, o, step)
+        && ((o.display_group ?? []).includes("target")
+          || goalDepIds.has(o.id)
+          || o.surface_role === "AUXILIARY_PLANE"
+          || o.surface_role === "CUTTING_PLANE"
+          || (o.formation_roles ?? []).includes("CONSTRUCT_CUTTING_OBJECT"))
+      ) {
         return true;
       }
       if (o.type === "ellipse3" || (o.type === "circle3" && o.surface_role !== "BASE_REGION")) {
@@ -599,6 +988,7 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
       }
       if (
         o.type === "plane3"
+        && !isPlaneRetiredOrSolidDuplicate(scene, o, step)
         && rawVisible.some(
           (x) =>
             (x.type === "ellipse3" || (x.type === "circle3" && x.surface_role !== "BASE_REGION"))
@@ -619,6 +1009,7 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
     }
     if (o.type === "plane3") {
       if (measPlanes.has(o.id)) return false;
+      if (isPlaneRetiredOrSolidDuplicate(scene, o, step)) return false;
       if (o.surface_role === "AUXILIARY_PLANE" && Array.isArray(o.polygon) && o.polygon.length >= 3) return true;
       const isTargetPlane = isTargetPlaneObj(o);
       const dupFace = visibleSolids.some((s) => findMatchingSolidFace(o, s, byId, quat) !== null);
@@ -707,9 +1098,13 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
     }
   }
   const altitudes = altitudeConstructionsAt(scene, step, presentIds);
-  const angles = angleConstructionsAt(scene, step, presentIds).filter((ang) =>
+  const explicitAngles = angleConstructionsAt(scene, step, presentIds).filter((ang) =>
     semantics.targetAngleIds.has(ang.id),
   );
+  const angles = [
+    ...explicitAngles,
+    ...supplementalWitnessAnglesAt(scene, step, rawVisible, presentIds, byId, explicitAngles, semantics.targetAngleIds),
+  ];
   const hasAngleFocus = angles.length > 0;
 
   // Core points for bounding calculation (rotated into display frame)
@@ -844,6 +1239,9 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
   const planeObjects = visibleObjects.filter((o) => o.type === "plane3");
   for (let pi = 0; pi < planeObjects.length; pi += 1) {
     const pl = planeObjects[pi]!;
+    if (isPlaneRetiredOrSolidDuplicate(scene, pl, step)) {
+      continue;
+    }
     if (pl.surface_role === "AUXILIARY_PLANE" && Array.isArray(pl.polygon) && pl.polygon.length >= 3) {
       planesToDraw.push({
         obj: pl,
@@ -926,11 +1324,38 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
       continue;
     }
 
-    // 4. In scenes with solid polyhedra, suppress floating rectangular cutting sheets unless driving a conic
+    // 4. In scenes with solid polyhedra, render active CUTTING_PLANE / AUXILIARY_PLANE bounded sheets,
+    // while suppressing arbitrary unbounded rectangular sheets unless driving a conic.
     const hasConicOnPlane = visibleObjects.some(
       (x) => (x.type === "circle3" || x.type === "ellipse3") && (x.depends ?? []).includes(pl.id),
     );
+    const isCuttingOrAuxRole =
+      pl.surface_role === "CUTTING_PLANE"
+      || pl.surface_role === "AUXILIARY_PLANE"
+      || (pl.formation_roles ?? []).includes("CONSTRUCT_CUTTING_OBJECT");
     if (visibleSolids.length > 0 && !hasConicOnPlane) {
+      if (isCuttingOrAuxRole) {
+        const cuttingPoly = buildBoundedCuttingSheetPoly(
+          pl,
+          visibleObjects,
+          quat,
+          solidVerts3,
+          coreCenter3,
+          coreRadius3,
+          basis.dir,
+          byId,
+        );
+        if (cuttingPoly) {
+          planesToDraw.push({
+            obj: pl,
+            poly3: cuttingPoly,
+            drawSheet: true,
+            isTargetPlane: isTargetPl,
+            hasConicOnPlane: false,
+            isAuxiliaryPlane: pl.surface_role === "AUXILIARY_PLANE",
+          });
+        }
+      }
       continue;
     }
     if (curvedVolumes.length > 0 && planeObjects.length >= 3 && !isTargetPl && !hasConicOnPlane) {
@@ -1664,6 +2089,20 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
     pushClassifiedSpan(a3, b3, color, isTarget || isSkewOrInter ? 1.95 : 1.35, 1.3, "witness", { strokeOpacity: 0.92 });
   }
 
+  for (const mh of implicitMidpointHostSegmentsAt(rawVisible)) {
+    const pa = rotateByQuat(mh.a, quat);
+    const pb = rotateByQuat(mh.b, quat);
+    const k = segKey(pa, pb);
+    if (drawnSegmentKeys.has(k) || segmentMatchesAny(pa, pb, [...allSolidRefs3, ...sectionEdgeRefs3])) {
+      continue;
+    }
+    drawnSegmentKeys.add(k);
+    pushClassifiedSpan(pa, pb, ILLUSTRATION_PALETTE.auxiliaryStroke, 1.0, 0.9, "witness", {
+      forceDashed: true,
+      strokeOpacity: 0.72,
+    });
+  }
+
   const witnessSegKeys = new Set<string>(drawnSegmentKeys);
   const preRightAngles: Array<{ readonly at3: Vec3; readonly u: Vec3; readonly v: Vec3; readonly color: string }> = [];
 
@@ -1837,29 +2276,34 @@ function renderIllustrationModeInner(options: IllustrationModeOptions): Illustra
     }
 
     // 2. Cutting / studied / auxiliary planes
-    for (const { poly3, drawSheet, isTargetPlane, hasConicOnPlane, isAuxiliaryPlane } of planesToDraw) {
+    for (const { obj, poly3, drawSheet, isTargetPlane, hasConicOnPlane, isAuxiliaryPlane } of planesToDraw) {
       if (!drawSheet) continue;
       const pts2 = poly3.map(toPx);
       const isSecondaryConicSheet = hasConicOnPlane && !isTargetPlane;
+      const isCuttingSheet = obj.surface_role === "CUTTING_PLANE" && visibleSolids.length > 0 && !hasConicOnPlane;
       layerPlanes.push({
         kind: "polygon",
         points: pts2,
         fill: isAuxiliaryPlane
           ? "rgba(37, 99, 235, 0.08)"
-          : isTargetPlane
-            ? ILLUSTRATION_PALETTE.planeTargetFill
-            : isSecondaryConicSheet
-              ? "rgba(109, 40, 217, 0.068)"
-              : ILLUSTRATION_PALETTE.planeFill,
+          : isCuttingSheet
+            ? "rgba(109, 40, 217, 0.09)"
+            : isTargetPlane
+              ? ILLUSTRATION_PALETTE.planeTargetFill
+              : isSecondaryConicSheet
+                ? "rgba(109, 40, 217, 0.068)"
+                : ILLUSTRATION_PALETTE.planeFill,
         stroke: isAuxiliaryPlane
           ? "rgba(37, 99, 235, 0.52)"
-          : isTargetPlane
-            ? ILLUSTRATION_PALETTE.planeTargetStroke
-            : isSecondaryConicSheet
-              ? "rgba(109, 40, 217, 0.36)"
-              : ILLUSTRATION_PALETTE.planeStroke,
-        strokeWidth: isAuxiliaryPlane ? 0.95 : isTargetPlane ? 1.15 : isSecondaryConicSheet ? 0.85 : 1.0,
-        ...(isAuxiliaryPlane ? { strokeDasharray: "4,3" } : {}),
+          : isCuttingSheet
+            ? "rgba(109, 40, 217, 0.58)"
+            : isTargetPlane
+              ? ILLUSTRATION_PALETTE.planeTargetStroke
+              : isSecondaryConicSheet
+                ? "rgba(109, 40, 217, 0.36)"
+                : ILLUSTRATION_PALETTE.planeStroke,
+        strokeWidth: isAuxiliaryPlane || isCuttingSheet ? 0.95 : isTargetPlane ? 1.15 : isSecondaryConicSheet ? 0.85 : 1.0,
+        ...(isAuxiliaryPlane || isCuttingSheet ? { strokeDasharray: "4,3" } : {}),
       });
     }
 

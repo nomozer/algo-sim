@@ -25,7 +25,7 @@ import { kyHieuDiem } from "./scene3d-presentation";
 import { DICH_CANH_PX, DICH_DIEM_PX } from "./pick-target";
 import { PHONG_CACH_SCENE3D } from "./scene3d-roles";
 import { chonHuongNhin } from "./scene3d-camera";
-import { auxiliaryHiddenAt } from "./scene3d-auxiliary";
+import { auxiliaryHiddenAt, implicitMidpointHostSegmentsAt } from "./scene3d-auxiliary";
 import { diemTaiDinhThietDien, entitiesPresentAt, withSubEntities } from "./scene3d-subentities";
 import { dongBoNetDayManHinh } from "./scene3d-edge-visibility";
 import {
@@ -1731,5 +1731,51 @@ describe("Unified Visual, Pedagogical & Interaction Repair (§2–§5, §7)", ()
     expect(resolveLineDisplaySpan(auxSkewScene, auxSkewScene.objects.find((o) => o.id === "edge_ref_SB")!).mode).toBe("clamped_segment");
     expect(classifySceneObjectSemantics(auxSkewScene, auxSkewScene.objects.find((o) => o.id === "seg_A_B")!, 0).role).toBe("BOUNDARY_AND_INTERSECTION");
     expect(classifySceneObjectSemantics(auxSkewScene, auxSkewScene.objects.find((o) => o.id === "seg_A_B")!, 3).role).toBe("CERTIFIED_RELATION_MARKER");
+  });
+
+  it("emits dashed diagonal host segments for midpoints of uncovered vertex pairs in both 3D contract references and auxiliary helpers", () => {
+    const midpointDiagScene = {
+      objects: [
+        { id: "A", type: "point3", origin: "given", xyz: ["0", "0", "0"] },
+        { id: "B", type: "point3", origin: "given", xyz: ["4", "0", "0"] },
+        { id: "C", type: "point3", origin: "given", xyz: ["4", "4", "0"] },
+        { id: "D", type: "point3", origin: "given", xyz: ["0", "4", "0"] },
+        { id: "S", type: "point3", origin: "given", xyz: ["0", "0", "4"] },
+        {
+          id: "solid_main",
+          type: "solid",
+          origin: "given",
+          vertex_ids: ["A", "B", "C", "D", "S"],
+          vertices: [["0", "0", "0"], ["4", "0", "0"], ["4", "4", "0"], ["0", "4", "0"], ["0", "0", "4"]],
+          faces: [[0, 3, 2, 1], [0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4]],
+        },
+        {
+          id: "O",
+          type: "point3",
+          origin: "derived",
+          producer: "construct_point.midpoint",
+          depends: ["A", "C"],
+          xyz: ["2", "2", "0"],
+        },
+        {
+          id: "M",
+          type: "point3",
+          origin: "derived",
+          producer: "construct_point.midpoint",
+          depends: ["A", "B"],
+          xyz: ["2", "0", "0"],
+        },
+      ],
+      events: [],
+    } as unknown as Scene3D;
+
+    const hosts = implicitMidpointHostSegmentsAt(midpointDiagScene.objects);
+    expect(hosts.map((h) => `${h.pointId}:${h.aId}-${h.bId}`)).toEqual(["O:A-C"]);
+
+    const refGroup = buildContractReferenceGroup(midpointDiagScene, midpointDiagScene.objects, 0);
+    expect(refGroup).not.toBeNull();
+    const names = refGroup!.children.map((ch) => ch.name);
+    expect(names).toContain("midpoint_host:O");
+    expect(names).not.toContain("midpoint_host:M");
   });
 });
