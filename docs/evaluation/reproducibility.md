@@ -1,6 +1,6 @@
 # Research Reproducibility Guide
 
-> Exact verification procedures to reproduce **Candidate 168** (`research-candidate-168`), **Candidate 169**, **Candidate 170**, **Candidate 171**, **Candidate 172**, and **Candidate 173** without mutating frozen artifacts or research datasets.
+> Exact verification procedures to reproduce **Candidate 168** (`research-candidate-168`), **Candidate 169**, **Candidate 170**, **Candidate 171**, **Candidate 172**, **Candidate 173**, and **Candidate 174** without mutating frozen artifacts or research datasets.
 
 ## 1. Preserved Candidate Identities & Sync-Lock (`DANH TÍNH KHO MÃ`)
 
@@ -16,8 +16,9 @@
 | **171** | System Quality Closure (`CACHE_VERSION = 171`) | Freeze `d3d0ed6d83473585ab0c5733d0921332aaea0b60` (Product `26d3850ed1542c371dbf0eae00daaa701fdfecaf`) | `"171"` (`188` files) | `de166cea7c5ea70b6dcf172bbd51a6c9faea4d4a64a72a4633814d1249261da7` | `0e35e1c5e09e3cef816945509e0407acf0432f59b1b0000673860083ade9cc02` |
 | **172** | Final Quality & Documentation Acceptance (`CACHE_VERSION = 172`) | Freeze `0146161916971395f4da4d39a453c5ef56c53fe6` (Product `0e7aa5ce31bed922da863111c5cfbf3239277316`, Candidate `fef087cabb716572c2dfb080b04b870e9fc7c32a`) | `"172"` (`188` files) | `f0adbffb40f4d58fbf0500f861d15aabbb5528fe6ec79e5a1a360ae79fbb56d2` | `e95ade7dbc97d8739a6afc3f7386edb34fe4cd8d107f2b8e9de2e155802b11a3` |
 | **173** | Construction & Presentation Consolidation (`CACHE_VERSION = 173`) | Freeze `4418a28d057c5007160eb214f40c860efc33ea58` (Product `660bd94582628c5d5538009df2664caa397c0ebe`, Fixtures `617fd251282070d36b07fab331018fd248577c28`) | `"173"` (`188` files) | `62f92cace494b8b055c9dda3add72098c78c93279d8eee3fd4b4cdf6797cdfcd` | `74f117eed23d85975d88e6359719c9076e90381a9667055525335715fb452792` |
+| **174** | Construction Quality & Release Closure (`CACHE_VERSION = 174`) | Freeze `8922d89a1760362813620fa3a73efe73adae5119` (Product `d3a067465e5d68f6b462c29dc15cd0b6c417f58d`) | `"174"` (`188` files) | `1cee5669728dbdec5517ac5e850ee3d024fd6751d66fd098e15218261c5df714` | `587680d17ea9827f4189d8a556a250df5e43c92488e242126500001e3375a2aa` |
 
-The Candidate 174 working cache lock is `4aa78172a272ebd7f1a276df821d81eccb8b62b64bfa2fddb913242f98438dff`. The new live manifest was locked before evaluation at SHA-256 `88ea7794d39fbf34f9de2d764d2d1f644d474fbfc5ea4903498dee7390ea327a`. Runtime evidence lives under `<storage_root>/evidence/construction-quality-closure-c174/`.
+The frozen Candidate 174 cache lock is `587680d17ea9827f4189d8a556a250df5e43c92488e242126500001e3375a2aa` (`tree_hash = 1cee5669728dbdec5517ac5e850ee3d024fd6751d66fd098e15218261c5df714`). Runtime evidence, Gate A–D logs, and visual PNG QA live under `<storage_root>/evidence/construction-quality-closure-c174/`.
 
 Archived manifests live under [`semantic-benchmark/archive/`](semantic-benchmark/archive/).
 

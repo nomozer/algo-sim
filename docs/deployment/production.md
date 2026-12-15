@@ -4,7 +4,7 @@
 
 ## 1. Current Deployment Status
 
-- **Frontend Production (`https://hoclieu.tech`):** The C173 record covers the Vercel static bundle, build provenance and static-cache rules. C174 has a local build and a local browser runtime. The production frontend-to-backend connection remains pending.
+- **Frontend Production (`https://hoclieu.tech`):** The C173 record covers the Vercel static bundle, build provenance and static-cache rules. C174 verified clean production build (`vite build` + `227/227` Vitest files / `2,545` tests) and live Playwright E2E on `http://127.0.0.1:3000` + `http://127.0.0.1:8000` (with local PostgreSQL 16 `22/22` passing via `.superpowers/pgsql16/pgsql/bin`). Production backend VPS & managed PG16 cutover remain pending.
 - **Backend & PostgreSQL Production:** `BACKEND_DEPLOYMENT_PENDING = true`, `PRODUCTION_DEPLOYMENT_VERIFIED = NO`. No production backend VPS, managed PostgreSQL instance, TLS API subdomain (`api.hoclieu.tech`), or Nginx reverse proxy has been cut over yet.
 
 ## 2. Deployment Architecture Boundary
@@ -15,9 +15,9 @@
 
 ## 3. Remaining Prerequisites Before Production Backend Cutover
 
-1. Complete Owner Live Acceptance on `http://localhost:3000`.
+1. Complete Owner Acceptance Review (`OWNER_REVIEW_READY_QUALIFICATION_BLOCKED` locally verified on C174 freeze `8922d89a1`).
 2. Authorize pushing pending finalization/CI fixes to `main` and confirm green GitHub Actions CI run.
-3. Run Docker Linux `4c/4G` Gate E once Docker daemon (`com.docker.service`) is available with Administrator privilege.
+3. Run Docker Linux `4c/4G` Gate E once Docker Desktop Linux engine (`dockerDesktopLinuxEngine`) is started cleanly by host Owner.
 4. Provision the VPS, managed PostgreSQL 16 and DNS for `api.hoclieu.tech`. Stage the backend image by recorded Git SHA and image digest. The [Model 1 Dockerfile](../../backend/Dockerfile.model1) checks the Linux runtime archive and takes the model from a read-only mount.
 5. Stage `ALGOSIM_ENV=production`, the managed `DATABASE_URL`, the HTTPS public app URL, the trusted proxy addresses and the release model flags using the backend's secret store. Keep the backend diagnostics and API docs disabled. Confirm the memory and CPU limits, restricted logs, rotation, and health checks on the staged service. [Configuration reference](../reference/configuration.md)
 6. Route browser `/api/*` requests through the production frontend origin. The Vite proxy supplies that path locally. The Vercel configuration currently excludes `/api/*` from the SPA rewrite and has no upstream mapping. Verify an approved upstream mapping in staging with `/api/health`, session cookies, a role-gated request and a local Model 1 analysis.
