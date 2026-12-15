@@ -14,13 +14,13 @@
  "producer": {
   "adapter_version": "hybrid-preview-adapter/2",
   "backend_app_dirty": false,
-  "commit": "454c9526e421889ea94e7f0a8f45e7c0b8899893",
+  "commit": "4d51a0320230e81b199493c20dc7e2118f41b9b6",
   "envelope_version": "hybrid-route-d-preview/1",
   "inputs_dirty": false,
-  "product_commit": "454c9526e421889ea94e7f0a8f45e7c0b8899893",
+  "product_commit": "4d51a0320230e81b199493c20dc7e2118f41b9b6",
   "source_fingerprint": {
    "files": 188,
-   "measured_system_hash": "2804e8d73b1691e9a65d6f36cf4e2ee54ff50675146a42b6e97b4730cf462556",
+   "measured_system_hash": "321f5ed287d112a7928facfd15bbdd81ccec2125a251d17fbca0020fe334d4ec",
    "rule": "scripts/freeze_evaluation_candidate.py::measured_system_hash"
   }
  },
